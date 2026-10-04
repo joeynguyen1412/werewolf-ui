@@ -1,7 +1,7 @@
 // Seed -> internal `_derived` tokens for one mode.
 // Color math lives in `theme.mjs` (Designer's theme generator: OKLCH, sRGB gamut, WCAG 2 + APCA).
 // `deriveColors` keeps the original stub's input and output shape.
-import { generateTheme, HUES as HUE_SPEC, STATUS } from './theme.mjs';
+import { generateTheme, HUES as HUE_SPEC, STATUS, CONTENT_SOLIDS } from './theme.mjs';
 
 // Fixed OKLCH hues of the hue palette (gray uses the seed hue).
 export const HUES = Object.fromEntries(Object.entries(HUE_SPEC).filter(([, v]) => v).map(([k, v]) => [k, v.h]));
@@ -39,6 +39,9 @@ export function deriveColors(seed, mode) {
     neutral: Object.fromEntries([
       ...NEUTRAL_KEYS.map((k) => [k, h(`background-${k}`)]),
       ...TEXT_KEYS.map((k) => [k, h(k)]),
+      ['disabled', h('background-disabled')],
+      ['glass', h('background-glass')],
+      ['border-glass', h('border-glass')],
     ]),
     accent: {
       solid: h('accent'),
@@ -55,7 +58,14 @@ export function deriveColors(seed, mode) {
     }])),
     // Foreground on the status solids only (color-danger / -success / -warning). The 8 hue solids get none.
     status: Object.fromEntries(Object.keys(STATUS).map((s) => [s, { 'on-solid': h(`text-on-${s}`) }])),
-    overlay: { hover: h('overlay-hover'), pressed: h('overlay-pressed'), scrim: h('overlay-scrim') },
+    overlay: {
+      hover: h('overlay-hover'),
+      pressed: h('overlay-pressed'),
+      scrim: h('overlay-scrim'),
+      // Per solid that carries content: hover-on-accent, pressed-on-accent, hover-on-danger, ...
+      ...Object.fromEntries(Object.keys(CONTENT_SOLIDS).flatMap((s) =>
+        ['hover', 'pressed'].map((state) => [`${state}-on-${s}`, h(`overlay-${state}-on-${s}`)]))),
+    },
   };
 }
 
@@ -82,10 +92,19 @@ export function deriveScales(seed) {
   const px = (n) => `${n}px`;
   return {
     'border-width': '1px',
+    outline: { 'width-focus-ring': '2px', 'offset-focus-ring': '2px' },
     radius: { none: '0px', ...radiusScale(seed['radius-base']), full: '9999px' },
     size: { 'element-sm': px(28 + density), 'element-md': px(36 + density), 'element-lg': px(44 + density) },
-    'duration-fast': '120ms',
-    'ease-standard': [0.2, 0, 0, 1],
+    // Padding, gaps and margins on the 4px grid. Fixed: density changes element heights, not spacing.
+    spacing: { xs: '4px', sm: '8px', md: '12px', lg: '16px', xl: '24px', '2xl': '32px', '3xl': '48px', '4xl': '64px' },
+    duration: { fast: '120ms', medium: '200ms', slow: '320ms' },
+    ease: {
+      standard: [0.2, 0, 0, 1], // state changes in place: hover, press, color
+      enter: [0.05, 0.7, 0.1, 1], // decelerate: things arriving (menus, dialogs)
+      exit: [0.3, 0, 0.8, 0.15], // accelerate: things leaving
+    },
+    scale: { pressed: 0.97 },
+    blur: { sm: '4px', md: '12px', lg: '24px' },
     shadow: {
       low: { color: '#0000001f', offsetX: '0px', offsetY: '1px', blur: '2px', spread: '0px' },
       med: { color: '#00000029', offsetX: '0px', offsetY: '4px', blur: '12px', spread: '0px' },
@@ -113,8 +132,9 @@ export function derivedTokens(seed, mode) {
     if (path.at(-1) === 'leading') return 'number';
     if (String(path.at(-1)).startsWith('weight') || path.at(-1) === 'weight') return 'fontWeight';
     if (String(path.at(-1)).startsWith('family')) return 'fontFamily';
-    if (path[0] === 'ease-standard') return 'cubicBezier';
-    if (path[0] === 'duration-fast') return 'duration';
+    if (path[0] === 'ease') return 'cubicBezier';
+    if (path[0] === 'duration') return 'duration';
+    if (path[0] === 'scale') return 'number';
     if (typeof v === 'string' && v.startsWith('#')) return 'color';
     return 'dimension';
   };

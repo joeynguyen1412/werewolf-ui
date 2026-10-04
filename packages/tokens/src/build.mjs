@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import StyleDictionary from 'style-dictionary';
 import { parse } from 'culori';
 import { derivedTokens } from './derive.mjs';
+import { tailwindCss } from './tailwind.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MODES = ['dark', 'light']; // dark is the default theme
@@ -162,6 +163,9 @@ export async function build({ seedPath = path.join(ROOT, 'tokens/seed.json'), ou
   // One stylesheet: dark on :root, light behind [data-theme="light"].
   const css = MODES.map((m) => fs.readFileSync(`${out}/web/${m}.css`, 'utf8')).join('\n');
   fs.writeFileSync(`${out}/web/werewolf.css`, css);
+  // Tailwind v4: the same variables plus @theme utilities that point at them.
+  const [dark, light] = MODES.map((m) => read(`${out}/json/${m}.json`).tokens);
+  fs.writeFileSync(`${out}/web/tailwind.css`, tailwindCss({ dark, light }));
   return out;
 }
 

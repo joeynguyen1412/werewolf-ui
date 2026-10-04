@@ -71,11 +71,14 @@ function onColor(bg) {
 }
 const bestOn = (bg) => [WHITE, NEAR_BLACK].map((c) => ({ c, r: wcag(c, bg) })).sort((a, b) => b.r - a.r)[0];
 
-/** Walk L from preferL in direction dir until every bg passes the WCAG / APCA targets. */
-function solveText({ H, C, bgs, wcagMin, apcaMin = 0, preferL, dir }) {
+/**
+ * Walk L from preferL in direction dir until every bg passes the WCAG / APCA targets.
+ * `wcagOnly` backgrounds (interactive states) only need the WCAG target.
+ */
+function solveText({ H, C, bgs, wcagOnly = [], wcagMin, apcaMin = 0, preferL, dir }) {
   for (let L = preferL; L >= 0 && L <= 1; L += dir * 0.0025) {
     const c = make(L, C, H);
-    if (bgs.every((bg) => wcag(c, bg) >= wcagMin && apca(c, bg) >= apcaMin)) return c;
+    if (bgs.every((bg) => wcag(c, bg) >= wcagMin && apca(c, bg) >= apcaMin) && wcagOnly.every((bg) => wcag(c, bg) >= wcagMin)) return c;
   }
   throw new Error(`solveText: no L passes (H=${H}, C=${C}, wcag ${wcagMin}, apca ${apcaMin})`);
 }
@@ -96,6 +99,55 @@ function solveSolid(base, page) {
   }
   throw new Error(`solveSolid: no L passes for ${base.css}`);
 }
+
+/** `layer` (with alpha) painted over the opaque `under`, composited like a browser does: in sRGB, from the hex values. */
+export function composite(layer, under) {
+  const top = parse(layer.hex), bottom = parse(under.hex);
+  const a = top.alpha ?? 1;
+  const o = toOklch({ mode: 'rgb', r: top.r * a + bottom.r * (1 - a), g: top.g * a + bottom.g * (1 - a), b: top.b * a + bottom.b * (1 - a) });
+  return make(o.l, o.c ?? 0, o.h ?? 0);
+}
+
+// Glass sits over content nobody controls, so its alpha is solved against the two extremes behind it.
+const BACKDROPS = { black: make(0, 0, 0), white: make(1, 0, 0) };
+/** Lowest alpha of `base` at which every [text, min] pair keeps its WCAG ratio over a black and a white backdrop. */
+function solveGlass(base, texts) {
+  for (let a = 0.5; a < 1; a = r2(a + 0.01)) {
+    const glass = make(base.l, base.c, base.h, a);
+    const ok = Object.values(BACKDROPS).every((bd) => texts.every(([fg, min]) => wcag(fg, composite(glass, bd)) >= min));
+    if (ok) return glass;
+  }
+  return make(base.l, base.c, base.h);
+}
+
+/**
+ * Minimum OKLCH lightness change hover and pressed must make on a solid that carries content.
+ * The generic overlays (white in dark, black in light) are tuned for neutral fills and all but vanish on a
+ * near-white or near-black solid, such as the inverted achromatic accent.
+ */
+export const SOLID_STATE_DELTA_L = { hover: 0.05, pressed: 0.1 };
+/**
+ * Hover and pressed layers for one solid: white or black, whichever reaches both lightness changes at the
+ * lower pressed alpha while the solid's own on-color keeps 4.5:1 on the result.
+ */
+function solidOverlays(fill, on) {
+  const alphaFor = (layerL, target) => {
+    for (let a = 0.01; a <= 0.5; a = r2(a + 0.01)) {
+      const layer = make(layerL, 0, 0, a);
+      const c = composite(layer, fill);
+      if (Math.abs(c.l - fill.l) >= target && wcag(on, c) >= 4.5) return layer;
+    }
+    return null;
+  };
+  const options = [1, 0]
+    .map((layerL) => ({ hover: alphaFor(layerL, SOLID_STATE_DELTA_L.hover), pressed: alphaFor(layerL, SOLID_STATE_DELTA_L.pressed) }))
+    .filter((o) => o.hover && o.pressed)
+    .sort((x, y) => x.pressed.alpha - y.pressed.alpha);
+  if (!options.length) throw new Error(`solidOverlays: no white or black layer changes ${fill.hex} enough while keeping 4.5:1 text`);
+  return options[0];
+}
+/** Solids that carry text and icons, with the token of their on-color. */
+export const CONTENT_SOLIDS = { accent: 'on-accent', danger: 'text-on-danger', success: 'text-on-success', warning: 'text-on-warning' };
 
 /**
  * Achromatic seeds: OKLCH chroma below this counts as grey. gray-tint chroma tops out at 0.02, so tinted
@@ -177,6 +229,15 @@ export function generateTheme(seedIn) {
     t['border']        = n(light ? 0.922 : 0.269);
     t['border-strong'] = n(light ? 0.87 : 0.371);
 
+    // disabled controls: a neutral fill between surface and border, with the disabled text and icon on it.
+    // No contrast minimum (WCAG exempts disabled controls); it only has to read as a control, not as content.
+    t['background-disabled'] = n(light ? 0.945 : 0.235);
+    t['icon-disabled'] = t['text-disabled']; refs[mode]['icon-disabled'] = 'text-disabled';
+
+    // glass: raised at the lowest alpha where primary text keeps 7:1 and secondary 4.5:1 over any backdrop
+    t['background-glass'] = solveGlass(t['background-raised'], [[t['text-primary'], 7], [t['text-secondary'], 4.5]]);
+    t['border-glass'] = light ? make(0, 0, 0, 0.08) : make(1, 0, 0, 0.12);
+
     // accent
     const seedBase = { ...S, cSeed: C };
     const seedOn = bestOn(S), seedPage = wcag(S, page);
@@ -207,6 +268,11 @@ export function generateTheme(seedIn) {
     t['text-on-muted'] = solveText({ H, C, bgs: [t['accent-muted']], wcagMin: 7, apcaMin: 75, preferL: t['text-accent'].l, dir });
     t['focus-ring'] = t['accent'];       refs[mode]['focus-ring'] = 'accent';
 
+    // overlays (fixed by spec). Defined before the hues: soft fills are solved against their pressed state.
+    t['overlay-hover']   = light ? make(0, 0, 0, 0.04) : make(1, 0, 0, 0.06);
+    t['overlay-pressed'] = light ? make(0, 0, 0, 0.08) : make(1, 0, 0, 0.10);
+    t['overlay-scrim']   = light ? make(0, 0, 0, 0.40) : make(0, 0, 0, 0.60);
+
     // hue palette: color-<hue>, color-background-<hue>, color-border-<hue>, color-text-<hue>
     for (const [hue, b] of Object.entries(HUES)) {
       const base = b ? { ...make(b.l, b.c, b.h), cSeed: b.c } : { ...n(0.56), cSeed: grayC };
@@ -215,7 +281,10 @@ export function generateTheme(seedIn) {
       t[hue] = solid.color;
       t[`background-${hue}`] = muted(base, mode);
       t[`border-${hue}`] = make(light ? 0.85 : 0.40, Math.min(base.cSeed * 0.5, 0.1), base.h);
-      t[`text-${hue}`] = solveText({ H: base.h, C: base.cSeed, bgs: [surface, t[`background-${hue}`]], wcagMin: 4.5, apcaMin: 60, preferL: solid.color.l, dir });
+      // Soft fills can be interactive (soft buttons, clickable tags), so the text must also keep WCAG 4.5:1 on the
+      // fill with the pressed overlay on it, the lowest-contrast state (hover is a lighter version of the same layer).
+      const pressedSoft = composite(t['overlay-pressed'], t[`background-${hue}`]);
+      t[`text-${hue}`] = solveText({ H: base.h, C: base.cSeed, bgs: [surface, t[`background-${hue}`]], wcagOnly: [pressedSoft], wcagMin: 4.5, apcaMin: 60, preferL: solid.color.l, dir });
     }
     // status roles reference the hue palette
     for (const [s, hue] of Object.entries(STATUS)) {
@@ -229,10 +298,12 @@ export function generateTheme(seedIn) {
       t[`icon-on-${s}`] = t[`text-on-${s}`];      refs[mode][`icon-on-${s}`] = `text-on-${s}`;
     }
 
-    // overlays (fixed by spec)
-    t['overlay-hover']   = light ? make(0, 0, 0, 0.04) : make(1, 0, 0, 0.06);
-    t['overlay-pressed'] = light ? make(0, 0, 0, 0.08) : make(1, 0, 0, 0.10);
-    t['overlay-scrim']   = light ? make(0, 0, 0, 0.40) : make(0, 0, 0, 0.60);
+    // hover and pressed on the solids that carry content (see solidOverlays)
+    for (const [s, onKey] of Object.entries(CONTENT_SOLIDS)) {
+      const { hover, pressed } = solidOverlays(t[s], t[onKey]);
+      t[`overlay-hover-on-${s}`] = hover;
+      t[`overlay-pressed-on-${s}`] = pressed;
+    }
 
     // ---- checks (all must pass)
     check(mode, 'text-primary', t['text-primary'], 'background-surface', surface, 'wcag', 7);
@@ -259,9 +330,27 @@ export function generateTheme(seedIn) {
       check(mode, `icon-on-${s}`, t[`icon-on-${s}`], s, t[s], 'wcag', 4.5);
     }
     for (const hue of Object.keys(HUES)) {
+      for (const state of ['hover', 'pressed']) {
+        const soft = composite(t[`overlay-${state}`], t[`background-${hue}`]);
+        check(mode, `text-${hue}`, t[`text-${hue}`], `background-${hue} + overlay-${state}`, soft, 'wcag', 4.5);
+      }
       check(mode, hue, t[hue], 'background-page', page, 'wcag', 3);
       check(mode, `text-${hue}`, t[`text-${hue}`], 'background-surface', surface, 'wcag', 4.5);
       check(mode, `text-${hue}`, t[`text-${hue}`], 'background-surface', surface, 'apca', 60);
+    }
+    for (const [name, bd] of Object.entries(BACKDROPS)) {
+      const glass = composite(t['background-glass'], bd);
+      check(mode, 'text-primary', t['text-primary'], `background-glass over ${name}`, glass, 'wcag', 7);
+      check(mode, 'text-secondary', t['text-secondary'], `background-glass over ${name}`, glass, 'wcag', 4.5);
+    }
+    for (const [s, onKey] of Object.entries(CONTENT_SOLIDS)) {
+      for (const [state, min] of Object.entries(SOLID_STATE_DELTA_L)) {
+        const token = `overlay-${state}-on-${s}`;
+        const shown = composite(t[token], t[s]);
+        const value = Math.abs(shown.l - t[s].l);
+        checks.push({ mode, token, on: s, metric: 'delta-l', value: Math.round(value * 1000) / 1000, min, pass: value >= min });
+        check(mode, onKey, t[onKey], `${s} + ${token}`, shown, 'wcag', 4.5);
+      }
     }
     for (const [k, v] of Object.entries(t)) if (!displayable(v._c)) checks.push({ mode, token: k, metric: 'gamut', pass: false });
   }

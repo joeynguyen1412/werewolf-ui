@@ -10,6 +10,6 @@
     "score": "node src/cli.mjs score",
     "judge": "node src/cli.mjs judge",
     "report": "node src/cli.mjs report",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.mjs"
   }
 }

@@ -52,11 +52,16 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       assert.equal(hue.length, 32);
       const status = STATUS.flatMap((s) => [`color-${s}`, `color-background-${s}`, `color-border-${s}`, `color-text-${s}`]);
       const onStatus = STATUS.flatMap((s) => [`color-text-on-${s}`, `color-icon-on-${s}`]);
-      for (const k of [...core, ...hue, ...status, ...onStatus]) assert.ok(t[k], `${mode}: missing ${k}`);
-      // 25 core + 32 hue = 57, plus 12 status aliases and 6 on-status foregrounds = 75 color tokens per mode.
+      const states = ['color-background-disabled', 'color-icon-disabled', 'color-background-glass', 'color-border-glass',
+        ...['accent', ...STATUS].flatMap((s) => [`color-overlay-hover-on-${s}`, `color-overlay-pressed-on-${s}`])];
+      assert.equal(states.length, 12);
+      const all = [...core, ...hue, ...status, ...onStatus, ...states];
+      for (const k of all) assert.ok(t[k], `${mode}: missing ${k}`);
+      // 25 core + 32 hue = 57, plus 12 status aliases, 6 on-status foregrounds, and 12 for disabled, glass and
+      // solid hover/pressed overlays = 87 color tokens per mode.
       const colorNames = Object.keys(t).filter((k) => k.startsWith('color-'));
-      assert.equal(colorNames.length, 75, `${mode}: color token count`);
-      assert.deepEqual(new Set(colorNames), new Set([...core, ...hue, ...status, ...onStatus]), `${mode}: unexpected color tokens`);
+      assert.equal(colorNames.length, 87, `${mode}: color token count`);
+      assert.deepEqual(new Set(colorNames), new Set(all), `${mode}: unexpected color tokens`);
       assert.ok(!Object.keys(t).some((k) => k.startsWith('_derived')), 'internal tokens leaked');
 
       const at = (fg, bg, min) => assert.ok(cr(fg, bg) >= min, `${mode}: ${fg} on ${bg} = ${cr(fg, bg).toFixed(2)} < ${min}`);
