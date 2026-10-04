@@ -16,13 +16,13 @@
   - No separate data-viz tokens. Charts use `color-<hue>` via an exported `chartPalette` (7 hues, gray reserved for "other" / no data, red and green never adjacent).
   - `color-<hue>` is a solid for chart series, status dots, avatars. Never put text on it. Badges and banners use `color-background-<hue>` + `color-text-<hue>` (4.5:1).
   - danger / success / warning are reference aliases to red / green / yellow.
-- Non-color tokens: `border-width`, `radius-none/inner/element/container/full`, `size-element-sm/md/lg`, `duration-fast`, `ease-standard`, `shadow-low/med/high`, `font-size-*`, `font-weight-*`, `font-family-*`, grouped type roles like `heading-1-size/weight/leading`.
+- Non-color tokens: `border-width`, `radius-none/inner/element/container/page/full`, `size-element-sm/md/lg`, `duration-fast`, `ease-standard`, `shadow-low/med/high`, `font-size-*`, `font-weight-*`, `font-family-*`, grouped type roles like `heading-1-size/weight/leading`.
 - Style: dark by default, monochrome base, sparing accent, 1px borders, `radius-element` 8px (pill is a `radius-base` preset), 4px grid, Geist + Geist Mono. Learn the spirit of xAI / Grok / Cursor, use none of their logos, fonts or assets.
 - Accent generator: one seed in, 7 accent tokens out per mode. `color-accent` keeps the chosen color, lightness adjusted only to meet contrast. `color-text-accent` meets 4.5:1 on surface.
 - `wolf lint`: errors on hardcoded hex and unknown token names; suggests the nearest alias, `--fix` replaces.
 - Validation: run an Astryx-style token naming vibe test (5 agents, 10 prompts, 3 blind judges) plus `wolf lint --json` metrics.
 - Investtal design system is company property: reference structure and naming only, copy no code.
-- `gray-tint` is a 0..1 scale: grey chroma = `gray-tint` x 0.02 (0 = pure neutral; old raw chroma 0.005 = 0.25). `wolf theme`, the token build and the docs all use this scale.
+- `gray-tint` is a 0..1 scale: grey chroma = `gray-tint` x 0.02 (0 = pure neutral; old raw chroma 0.005 = 0.25). `npx werewolf-ui theme`, the token build and the docs all use this scale.
 - Accent rule: the seed stays exact unless it fails 3:1 against `color-background-page` (WCAG 1.4.11 non-text contrast, because `color-focus-ring` and button boundaries use the accent), or neither white nor `#0a0a0a` reaches 4.5:1 as `color-text-on-accent`. In either case only lightness is adjusted (hue kept, chroma clamped to sRGB).
 - Charts: `chartPalette` order is red, blue, yellow, teal, green, orange, purple. The first 4 series have min dE2000 11.4 under protan / deutan / tritan simulation in both modes. Charts with more than 4 series must use direct labels or patterns.
 - APCA: `apca-w3` is not used because of its license (W3/WCAG web use only, AGPL otherwise). `colorjs.io` (MIT) is used instead and gives identical Lc values.
