@@ -29,8 +29,11 @@ const buttonVariants = cva(
       variant: {
         solid: "bg-accent text-text-on-accent [&_svg]:text-icon-on-accent hover:overlay-hover-on-accent active:overlay-pressed-on-accent",
         secondary: "border-border bg-background-surface text-text-primary [&_svg]:text-icon-primary hover:overlay-hover active:overlay-pressed",
-        // Soft: the red solid with its near-black label only reaches about 4.5:1. The soft pair holds 4.5:1 in every state.
-        danger: "bg-background-danger text-text-danger [&_svg]:text-text-danger hover:overlay-hover active:overlay-pressed",
+        // Same name as shadcn, so agents guess it first. Label and icon use the danger solid's own on-tokens
+        // (4.53:1) and overlays, the only pairing allowed on color-danger.
+        destructive: "bg-danger text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger active:overlay-pressed-on-danger",
+        // Lighter destructive actions. The soft pair holds 4.5:1 in every state.
+        "destructive-soft": "bg-background-danger text-text-danger [&_svg]:text-text-danger hover:overlay-hover active:overlay-pressed",
       },
       // Icon sizes must match the size prop passed to the Phosphor icon (DESIGN.md 9.1), because CSS width and
       // height override the icon's own attributes.
