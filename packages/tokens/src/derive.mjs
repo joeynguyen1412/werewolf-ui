@@ -93,7 +93,7 @@ export function deriveScales(seed) {
     },
     font: {
       'family-sans': ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-      'family-mono': ['Geist Mono', 'ui-monospace', 'monospace'],
+      'family-mono': ['JetBrains Mono', 'ui-monospace', 'monospace'],
       'size-xs': '12px', 'size-sm': '13px', 'size-md': '14px', 'size-lg': '16px', 'size-xl': '18px',
       'weight-regular': 400, 'weight-medium': 500, 'weight-semibold': 600,
     },

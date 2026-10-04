@@ -113,7 +113,8 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Investtal design system is company property: reference structure and naming only, copy no code.
 - xAI, Grok, Cursor: visual spirit only. No logos, fonts, icons, screenshots or other brand assets.
 - APCA: use `colorjs.io` (MIT). Do not add `apca-w3` (license is web/WCAG use only, AGPL otherwise).
-- Fonts: Geist and Geist Mono (SIL OFL). Do not substitute or bundle other brand fonts.
+- Fonts: Geist (UI) and JetBrains Mono (code, technical text), both SIL OFL 1.1. Commercial use and bundling are allowed; ship the OFL text with any bundled font files and never sell the fonts on their own. Do not substitute or add other fonts.
+- Icons: Phosphor Icons only (MIT, `@phosphor-icons/react` for React). Do not add Lucide, Heroicons, Radix Icons or any other icon pack, including the Lucide icons that shadcn templates import by default. Keep Phosphor's MIT notice with any copied icon code. Icon color comes from `color-icon-*` tokens, never a hardcoded fill.
 - Check the license of any new dependency before adding it and name it in the PR body.
 
 ### Writing docs

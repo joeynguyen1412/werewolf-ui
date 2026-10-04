@@ -29,7 +29,8 @@ Minimal and modern, inspired by xAI, Grok and Cursor in spirit only. No logos, f
 - **1px borders** (`border-width`) define structure. Prefer a border over a shadow.
 - **No or minimal shadows.** Shadows are only for floating layers (menus, popovers, dialogs). Cards on the page use a border.
 - **Small radius by default** (`radius-element` 8px). Pill is an opt-in preset, not the default look.
-- **Type:** Geist for UI text, Geist Mono for code, keyboard shortcuts, technical labels and numbers in tables. Both are SIL OFL.
+- **Type:** Geist for UI text, JetBrains Mono for code, keyboard shortcuts, technical labels and numbers in tables. Both are SIL OFL 1.1.
+- **Icons:** Phosphor Icons only (MIT). No other icon pack.
 - **4px grid** for sizes and spacing.
 
 ## 3. Theming with the seed
@@ -317,12 +318,12 @@ Use `md` by default. Use `lg` for primary touch targets on mobile: 44px matches 
 
 ## 10. Typography
 
-**Draft values.** Fonts: Geist (UI) and Geist Mono (code, labels), with system fallbacks. Fonts are referenced by name; the repo does not bundle font files.
+**Draft values.** Fonts: Geist (UI) and JetBrains Mono (code, labels), with system fallbacks. Fonts are referenced by name; the repo does not bundle font files.
 
 | Token | Value |
 | --- | --- |
 | `font-family-sans` | `Geist, ui-sans-serif, system-ui, sans-serif` |
-| `font-family-mono` | `'Geist Mono', ui-monospace, monospace` |
+| `font-family-mono` | `'JetBrains Mono', ui-monospace, monospace` |
 | `font-size-xs` / `-sm` / `-md` / `-lg` / `-xl` | 12 / 13 / 14 / 16 / 18 px |
 | `font-weight-regular` / `-medium` / `-semibold` | 400 / 500 / 600 |
 
