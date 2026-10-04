@@ -43,15 +43,9 @@ Minimal and modern, inspired by xAI, Grok and Cursor in spirit only. No logos, f
 | `radius-base` | string | `sharp`, `default`, `pill`, or a px value like `"6px"` | The radius scale (section 8) | `default` |
 | `density` | string | `compact`, `default`, `comfortable` (an unknown value falls back to `default`) | `size-element-*` by -4px / 0 / +4px | `default` |
 
-Default accent: **pending**. The candidate is `#0091ce` (oklch(0.6223 0.1361 237.15)). Joey has not confirmed it, and no PR sets it. With the generator on `main`, `#0091ce` stays exact in both modes: 3.53:1 on the white page, 5.60:1 on the dark page, and `#0a0a0a` text on it reaches 5.60:1. It is not a Tailwind v3 default color. Generated values for this candidate (gray-tint 0):
+Default accent: **pending**. Joey chose black: the seed will be `#111111` (not `#000000`, and not a Tailwind v3 default). It is not set yet, and no PR sets it. Do not set `#0091ce`; it was an earlier candidate and is dropped.
 
-| Token | Dark | Light |
-| --- | --- | --- |
-| `color-accent` | `#0091ce` | `#0091ce` |
-| `color-accent-muted` | `#112430` | `#def2ff` |
-| `color-text-accent` | `#4ebfff` | `#0074a6` |
-| `color-text-on-accent` | `#0a0a0a` | `#0a0a0a` |
-| `color-text-on-muted` | `#9ad7ff` | `#00557b` |
+What still blocks it: in dark mode `#111111` is about 1.05:1 against the page, so the generator on `main` lifts it to a grey `#5d5d5d`. A proposed achromatic rule (branch `feat/achromatic-accent`) inverts instead: when the seed has OKLCH chroma below 0.02 and fails 3:1 on the page, the accent becomes that mode's `color-text-primary` (near white in dark) and text on it becomes `#0a0a0a`. Light mode keeps `#111111` exact with white text. Joey still has to pick inversion or the grey button. Final generated values go here once the seed lands.
 
 ## 4. Token architecture
 
@@ -124,7 +118,7 @@ Hues: gray, red, orange, yellow, green, teal, blue, purple. Each hue has exactly
 | `color-border-<hue>` | Border | Outline of the same badges, banners, tags |
 | `color-text-<hue>` | Text and icons | On `color-background-<hue>` or on surface |
 
-Values on `main` (dark / light). Hue values do not depend on the accent (the violet fixture and the `#0091ce` candidate build give the same values). Gray depends on `gray-tint` and the accent hue; the gray row below is the violet fixture (gray-tint 0.25).
+Values on `main` (dark / light). Hue values do not depend on the accent (any seed gives the same values). Gray depends on `gray-tint` and the accent hue; the gray row below is the violet fixture (gray-tint 0.25).
 
 | Hue | `color-<hue>` | `color-background-<hue>` | `color-border-<hue>` | `color-text-<hue>` |
 | --- | --- | --- | --- | --- |
@@ -371,11 +365,11 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 
 | # | Question | Owner | Notes |
 | --- | --- | --- | --- |
-| 1 | Default `seed.accent` | Joey | Candidate `#0091ce`. Build fails until it is set. No PR open |
+| 1 | Default `seed.accent` | Joey | Black `#111111` chosen. Waiting on the achromatic inversion rule and Joey's pick (invert in dark, or keep the grey button). Build fails until it is set |
 | 2 | Sign-off on non-color drafts: sizes, type scale, shadows, motion | Designer | Values in `derive.mjs` are marked draft |
 | 3 | Radius presets status | Designer | `packages/tokens/README.md` says signed off; the comment above `RADIUS_PRESETS` in `derive.mjs` still says draft |
 | 4 | Spacing token names on the 4px grid | Designer | No spacing tokens on `main` |
-| 5 | Icon mapping | Designer | `alias.json` maps `color-icon-primary` to text-primary and `color-icon-secondary` to text-secondary. Inside `theme.mjs` the generator models icon-primary as text-secondary and icon-secondary as text-tertiary. Built output follows `alias.json` |
+| 5 | Icon mapping | Designer | Decided: `alias.json` is correct. `color-icon-primary` = text-primary, `color-icon-secondary` = text-secondary. Icons carry meaning at small sizes, so they stay at 4.5:1 or above, never at the 3:1 tertiary level. `theme.mjs` modeling is being aligned in PR #8 |
 | 6 | Scope of `color-text-on-muted` | Designer | `alias.json` describes it as strong text on "any *-muted background", but it is only checked on `color-accent-muted`. Treat it as accent-muted only |
 | 7 | `color-text-tertiary` usage at 3:1 | Designer | Confirm the guidance in 13 |
 | 8 | Light mode `raised` equals `page` (both white) | Designer | Floating layers rely on border and shadow |

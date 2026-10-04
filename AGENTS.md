@@ -123,13 +123,14 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 
 ## Workflow
 
-1. Never work in the shared checkout `/workspace/werewolf-ui`. Do not switch its branch or edit files there.
-2. Make your own worktree from the latest `main`:
+1. Never commit on `main` or push to it. If your checkout is shared with other agents, do not switch its branch or edit files in it.
+2. Work in your own git worktree or your own clone, branched from the latest `origin/main`. From any existing clone:
    ```bash
-   git -C /workspace/werewolf-ui fetch origin
-   git -C /workspace/werewolf-ui worktree add /workspace/werewolf-ui-<role> -b <type>/<topic> origin/main
-   cd /workspace/werewolf-ui-<role> && npm ci
+   git fetch origin
+   git worktree add ../werewolf-ui-<topic> -b <type>/<topic> origin/main
+   cd ../werewolf-ui-<topic> && npm ci
    ```
+   Or clone fresh: `git clone https://github.com/joeynguyen1412/werewolf-ui.git && cd werewolf-ui && git switch -c <type>/<topic> origin/main && npm ci`.
    Do not touch other agents' worktrees.
 3. Branch names: `feat/...`, `docs/...`, `chore/...`, `fix/...` (as used so far: `feat/theme-generator`, `docs/color-rules`).
 4. Commit messages: Conventional Commits with a scope where it helps, for example `feat(tokens): ...`, `docs(color): ...`, `chore(tokens): ...`.
@@ -152,8 +153,8 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Color foundations doc | Shipped | [docs/foundations/color.md](docs/foundations/color.md), [#4](https://github.com/joeynguyen1412/werewolf-ui/pull/4) |
 | Vibe test harness | Shipped (no round run, no results yet) | `packages/vibe-test/`, [#1](https://github.com/joeynguyen1412/werewolf-ui/pull/1) |
 | Pro pre-sale landing copy | Shipped as draft v0.2 (placeholders for Joey) | [docs/landing/presale.md](docs/landing/presale.md), [#6](https://github.com/joeynguyen1412/werewolf-ui/pull/6) |
-| AGENTS.md, DESIGN.md | Pending (this branch, `docs/agents-design`) | not yet a PR |
-| Default `seed.accent` | Pending: candidate `#0091ce`, waiting for Joey. No PR open | `tokens/seed.json` is `TBD` |
+| AGENTS.md, DESIGN.md | Pending review | [#7](https://github.com/joeynguyen1412/werewolf-ui/pull/7) |
+| Default `seed.accent` | Pending: black `#111111` chosen, waiting on the achromatic inversion rule (`feat/achromatic-accent`). Do not set `#0091ce` | `tokens/seed.json` is `TBD` |
 | Non-color values (sizes, type scale, shadows, motion) | Pending designer sign-off (drafts on `main`) | `packages/tokens/src/derive.mjs` |
 | Pro demand target for the 30-day check | Pending (Joey) | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | What Pro includes, price after 100 keys, refund terms | Pending (Joey) | [docs/landing/presale.md](docs/landing/presale.md) |
