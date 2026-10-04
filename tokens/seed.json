@@ -3,7 +3,7 @@
   "seed": {
     "accent": {
       "$type": "color",
-      "$value": "TBD"
+      "$value": "#111111"
     },
     "gray-tint": {
       "$type": "number",
