@@ -1,0 +1,159 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "button",
+  "title": "Button",
+  "description": "Triggers an action. Solid for the main action in a view, secondary for everything else, danger for destructive actions.",
+  "status": "draft",
+  "element": "button",
+  "a11y": {
+    "role": "button",
+    "keyboard": [
+      { "keys": "Tab", "action": "Moves focus to the button and shows the focus ring." },
+      { "keys": "Enter, Space", "action": "Activates the button." }
+    ],
+    "notes": [
+      "Defaults to type=\"button\" so it never submits a form by accident. Pass type=\"submit\" for form submits.",
+      "Disabled uses the native disabled attribute, so the button leaves the tab order and ignores clicks.",
+      "With asChild (for example a link), use aria-disabled instead of disabled. The disabled styles follow it.",
+      "An icon-only button needs an aria-label.",
+      "Pressed scales the button to scale-pressed. Under prefers-reduced-motion it does not move; the pressed overlay still shows."
+    ]
+  },
+  "anatomy": {
+    "root": "The button element, or the child element when asChild is set.",
+    "icon": "Optional svg before or after the label. 16px by default, colored by the variant."
+  },
+  "props": {
+    "variant": {
+      "type": "enum",
+      "values": ["solid", "secondary", "danger"],
+      "default": "solid",
+      "description": "solid: the main action, on the accent. secondary: neutral actions. danger: destructive actions such as Delete, on the soft red fill (not the red solid, whose label only reaches about 4.5:1)."
+    },
+    "size": {
+      "type": "enum",
+      "values": ["sm", "md", "lg"],
+      "default": "md",
+      "description": "Height from size-element-*. Use lg for primary touch targets on mobile (44px at default density)."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Not interactive. Uses the neutral disabled look for every variant."
+    },
+    "asChild": {
+      "type": "boolean",
+      "default": false,
+      "description": "Render the child element (for example a link) with the button styles instead of a button.",
+      "platforms": ["web"]
+    },
+    "type": {
+      "type": "enum",
+      "values": ["button", "submit", "reset"],
+      "default": "button",
+      "description": "Native button type.",
+      "platforms": ["web"]
+    }
+  },
+  "slots": {
+    "label": { "description": "Short verb or verb phrase, sentence case: Save, Delete project.", "required": true },
+    "icon": { "description": "Optional icon before or after the label." }
+  },
+  "states": ["default", "hover", "pressed", "focus-visible", "disabled"],
+  "tokens": {
+    "base": {
+      "root": {
+        "border-radius": "radius-element",
+        "border-width": "border-width",
+        "font-family": "font-family-sans",
+        "font-weight": "font-weight-medium",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      }
+    },
+    "variants": {
+      "variant": {
+        "solid": {
+          "root": { "background-color": "color-accent", "color": "color-text-on-accent" },
+          "icon": { "color": "color-icon-on-accent" }
+        },
+        "secondary": {
+          "root": { "background-color": "color-background-surface", "border-color": "color-border", "color": "color-text-primary" },
+          "icon": { "color": "color-icon-primary" }
+        },
+        "danger": {
+          "root": { "background-color": "color-background-danger", "color": "color-text-danger" },
+          "icon": { "color": "color-text-danger" }
+        }
+      },
+      "size": {
+        "sm": { "root": { "height": "size-element-sm", "padding-inline": "spacing-md", "gap": "spacing-xs", "font-size": "font-size-sm" } },
+        "md": { "root": { "height": "size-element-md", "padding-inline": "spacing-lg", "gap": "spacing-sm", "font-size": "font-size-md" } },
+        "lg": { "root": { "height": "size-element-lg", "padding-inline": "spacing-xl", "gap": "spacing-sm", "font-size": "font-size-lg" } }
+      }
+    },
+    "states": {
+      "pressed": { "root": { "scale": "scale-pressed" } },
+      "focus-visible": {
+        "root": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "root": { "background-color": "color-background-disabled", "color": "color-text-disabled" },
+        "icon": { "color": "color-icon-disabled" }
+      }
+    },
+    "variantStates": {
+      "variant": {
+        "solid": {
+          "hover": { "root": { "overlay": "color-overlay-hover-on-accent" } },
+          "pressed": { "root": { "overlay": "color-overlay-pressed-on-accent" } }
+        },
+        "secondary": {
+          "hover": { "root": { "overlay": "color-overlay-hover" } },
+          "pressed": { "root": { "overlay": "color-overlay-pressed" } }
+        },
+        "danger": {
+          "hover": { "root": { "overlay": "color-overlay-hover" } },
+          "pressed": { "root": { "overlay": "color-overlay-pressed" } }
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use one solid button per view for the main action.",
+      "Use danger only for destructive actions, and say what is destroyed: Delete project, not OK.",
+      "Put the main action last in a button row (Cancel, then Save)."
+    ],
+    "dont": [
+      "Don't restyle colors through className. Pick a variant; if none fits, raise the gap.",
+      "Don't use danger for warnings or errors that are not an action.",
+      "Don't use a button to navigate. Use asChild with a link so it is a real link."
+    ]
+  },
+  "examples": [
+    { "title": "Default", "code": "<Button>Save</Button>" },
+    {
+      "title": "Variants",
+      "code": "<Button variant=\"solid\">Save</Button>\n<Button variant=\"secondary\">Cancel</Button>\n<Button variant=\"danger\">Delete project</Button>"
+    },
+    {
+      "title": "Sizes",
+      "code": "<Button size=\"sm\">Small</Button>\n<Button size=\"md\">Medium</Button>\n<Button size=\"lg\">Large</Button>"
+    },
+    {
+      "title": "With icon",
+      "code": "<Button variant=\"secondary\">\n  <Plus />\n  New file\n</Button>"
+    },
+    {
+      "title": "As a link",
+      "description": "Keeps link semantics (href, middle click) with button styles.",
+      "code": "<Button asChild variant=\"secondary\">\n  <a href=\"/docs\">Read the docs</a>\n</Button>"
+    },
+    { "title": "Disabled", "code": "<Button disabled>Save</Button>" }
+  ]
+}

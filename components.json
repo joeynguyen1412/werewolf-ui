@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "apps/docs/app/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@/registry/werewolf/components",
+    "ui": "@/registry/werewolf/ui",
+    "lib": "@/registry/werewolf/lib",
+    "utils": "@/registry/werewolf/lib/utils",
+    "hooks": "@/registry/werewolf/hooks"
+  },
+  "registries": {
+    "@werewolf": "http://localhost:3100/r/{name}.json"
+  }
+}

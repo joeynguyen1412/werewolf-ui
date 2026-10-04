@@ -1,0 +1,59 @@
+import { createCn } from "cn/config"
+
+// Every class Werewolf generates from its tokens (dist/tokens/web/tailwind.css), declared per Tailwind property.
+// Without this, cn guesses: anything after `text-` that is not xs..xl counts as a color, so `text-heading-1` is
+// dropped next to `text-text-primary`, and `text-sm` vs `text-text-on-accent` only survives because the guess
+// happens to be right. Token classes like `rounded-element` or `h-element-md` would never dedupe.
+// apps/docs/test/utils.test.ts keeps these lists equal to the token build.
+
+const hues = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple"]
+const statuses = ["danger", "success", "warning"]
+const solids = ["accent", ...hues, ...statuses]
+const fills = [
+  ...["page", "surface", "raised", "sunken", "inverse", "disabled", "glass", ...hues, ...statuses].map((n) => `background-${n}`),
+  "accent-muted",
+  "overlay-scrim",
+  ...solids,
+]
+const texts = [
+  ...["primary", "secondary", "tertiary", "disabled", "inverse", "accent", "on-accent", "on-muted"].map((n) => `text-${n}`),
+  ...[...hues, ...statuses].map((n) => `text-${n}`),
+  ...statuses.map((s) => `text-on-${s}`),
+]
+const icons = [...["primary", "secondary", "disabled", "accent", "on-accent"], ...statuses.map((s) => `on-${s}`)].map((n) => `icon-${n}`)
+const borders = ["border", "border-strong", "border-glass", ...[...hues, ...statuses].map((n) => `border-${n}`)]
+// Hover and pressed layers: the generic pair for neutral fills, and one pair per solid that carries content.
+const overlays = ["hover", "pressed"].flatMap((s) => [`overlay-${s}`, ...["accent", ...statuses].map((x) => `overlay-${s}-on-${x}`)])
+const heights = ["element-sm", "element-md", "element-lg"]
+
+export const werewolfClasses = {
+  theme: {
+    text: ["xs", "sm", "md", "lg", "xl", "heading-1", "heading-2", "heading-3", "body"],
+    font: ["sans", "mono"],
+    "font-weight": ["regular", "medium", "semibold"],
+    radius: ["none", "inner", "element", "container", "page", "full"],
+    shadow: ["low", "med", "high"],
+    ease: ["standard", "enter", "exit"],
+    spacing: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"], // p-md, gap-sm, m-lg, space-y-xs, top-md
+    blur: ["sm", "md", "lg"], // blur-md, backdrop-blur-lg
+  },
+  classGroups: {
+    "bg-color": [{ bg: fills }],
+    "text-color": [{ text: [...texts, ...icons] }],
+    "border-color": [{ border: [...borders, "focus-ring"] }],
+    "divide-color": [{ divide: [...borders, "focus-ring"] }],
+    "outline-color": [{ outline: ["focus-ring"] }],
+    "ring-color": [{ ring: ["focus-ring"] }],
+    "placeholder-color": [{ placeholder: texts }],
+    fill: [{ fill: [...solids, ...icons] }],
+    stroke: [{ stroke: [...solids, ...icons, ...borders] }],
+    h: [{ h: heights }],
+    "min-h": [{ "min-h": heights }],
+    duration: [{ duration: ["fast", "medium", "slow"] }],
+    scale: [{ scale: ["pressed"] }],
+    overlay: overlays,
+    "focus-ring": ["focus-ring"],
+  },
+}
+
+export const cn = createCn({ extend: werewolfClasses })
