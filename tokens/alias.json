@@ -394,6 +394,12 @@
         "$type": "dimension",
         "$value": "{_derived.size.element-lg}"
       }
+    },
+    "target": {
+      "min": {
+        "$type": "dimension",
+        "$value": "{_derived.size.target-min}"
+      }
     }
   },
   "duration": {
@@ -453,6 +459,10 @@
       "xl": {
         "$type": "dimension",
         "$value": "{_derived.font.size-xl}"
+      },
+      "input": {
+        "$type": "dimension",
+        "$value": "{_derived.font.size-input}"
       }
     },
     "weight": {

@@ -42,7 +42,7 @@ Minimal and modern, inspired by xAI, Grok and Cursor in spirit only. No logos, f
 | `accent` | color | A 3 or 6 digit hex | All 7 accent tokens, `color-focus-ring`, and the hue of the greys when `gray-tint` > 0 | `#111111` |
 | `gray-tint` | number | 0 to 1. Grey chroma = `gray-tint` x 0.02 | Chroma of every neutral background, text, icon and border, and of the gray hue | `0` |
 | `radius-base` | string | `sharp`, `default`, `pill`, or a px value like `"6px"` | The radius scale (section 8) | `default` |
-| `density` | string | `compact`, `default`, `comfortable` (an unknown value falls back to `default`) | `size-element-*` by -4px / 0 / +4px | `default` |
+| `density` | string | `compact`, `default`, `comfortable` (an unknown value falls back to `default`) | `size-element-*` by -4px / 0 / +4px on mouse. Touch has a floor (9) | `default` |
 
 Default accent: `#111111` (Joey, 2026-10-04, PRs #9 and #11). Not `#000000`, not a Tailwind v3 default. `#0091ce` was an earlier candidate and is dropped.
 
@@ -312,7 +312,23 @@ Values in px. The presets are listed as signed off in `packages/tokens/README.md
 | `size-element-md` | 32px | 36px | 40px |
 | `size-element-lg` | 40px | 44px | 48px |
 
-Use `md` by default. Use `lg` for primary touch targets on mobile: 44px matches WCAG 2.5.5 (AAA) and Apple's guidance. `sm` and `md` pass only the WCAG 2.5.8 (AA) 24px minimum, so give small controls enough spacing around them.
+Use `md` by default and `lg` for primary actions that need weight.
+
+**Desktop and mobile use one size set, not two breakpoints.** Size depends on the input, not the screen: an iPad with a keyboard and trackpad wants mouse sizes, a touchscreen laptop wants touch sizes. So `werewolf.css` ends with one `@media (pointer: coarse)` block that raises the sizes on touch, for both themes and every density:
+
+| Token | Mouse (`pointer: fine`), default density | Touch (`pointer: coarse`), any density |
+| --- | --- | --- |
+| `size-element-sm` | 28px | unchanged, hit area via `size-target-min` |
+| `size-element-md` | 36px | 44px (Apple minimum target) |
+| `size-element-lg` | 44px | 48px (Material 48dp) |
+| `size-target-min` | 24px (WCAG 2.5.8 AA) | 44px |
+| `font-size-input` | 14px | 16px |
+
+- **Hit area:** a control shorter than 44px on touch (`sm` buttons, checkboxes, icon buttons, close buttons) keeps its visual size and extends its hit area to `size-target-min` with a transparent `::before` (or padding). Leave at least `size-target-min` between the centers of neighbouring targets.
+- **Input text:** inputs, selects and textareas use `font-size-input`. iOS Safari zooms the page when an input's font is under 16px, so it is 16px on touch.
+- **Breakpoints are for layout only:** number of columns, sidebar to tab bar, page padding. Use Tailwind's defaults `sm` 640, `md` 768, `lg` 1024px and add no custom ones. Never change a component's size at a breakpoint.
+- **Build:** non-color tokens live in one `:root` block in `werewolf.css`, theme blocks hold only colors, and the touch block comes last, so `[data-theme="light"]` can never re-declare a size and undo touch. Standalone `dark.css` and `light.css` get the same touch block with their own selector. `packages/tokens/test/touch.test.mjs` checks every density in both themes.
+- **Native (open):** the Swift and Compose outputs still carry the mouse values. Native apps are always touch, so they should use the touch column; tracked in 14, row 14.
 
 **Spacing:** a 4px grid is agreed, but there are **no spacing tokens on `main`** and no naming yet. Until they exist, use multiples of 4px and do not invent `--space-*` or `--spacing-*` names in shipped code. This is an open question (14).
 
@@ -402,7 +418,7 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 - Disabled controls use `color-text-disabled` and must also be non-interactive (`disabled` or `aria-disabled`), not just grey.
 - Dialogs: scrim behind (`color-overlay-scrim`), focus moved into the dialog and returned on close.
 - Motion: respect `prefers-reduced-motion` (11).
-- Touch targets: prefer `size-element-lg` on touch layouts.
+- Touch targets: 44px minimum on touch, handled by the `pointer: coarse` block and `size-target-min` (9).
 
 ## 14. Open design questions
 
@@ -421,3 +437,4 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | 11 | Display P3 output | Designer + dev | Not done; all outputs are sRGB |
 | 12 | Naming variants in the vibe test | Team | Needs a first round (needs an API key or a manual round) |
 | 13 | `info` status alias | Designer | Not in the system; blue is used directly |
+| 14 | Native sizes | Designer + dev | Swift and Compose outputs still use the mouse sizes (`md` 36). Native is always touch: emit the touch column (`md` 44, `lg` 48, `size-target-min` 44) |
