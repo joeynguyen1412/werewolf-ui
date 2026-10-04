@@ -59,3 +59,13 @@ for (const [name, accent] of Object.entries(SEEDS)) {
     }
   });
 }
+
+import { radiusScale } from '../src/derive.mjs';
+test('radius-base presets and px values', () => {
+  assert.deepEqual(radiusScale('default'), radiusScale('8px'));
+  assert.equal(radiusScale('pill').element, '9999px');
+  assert.equal(radiusScale('sharp').inner, '2px');
+  assert.equal(radiusScale('pill').inner, '6px');
+  assert.equal(radiusScale('6px').container, '10px');
+  assert.throws(() => radiusScale('round'), /sharp, default, pill/);
+});

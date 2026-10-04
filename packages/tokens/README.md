@@ -33,6 +33,7 @@ Naming: path segments joined with `-`, `DEFAULT` dropped (`color.border.DEFAULT`
   - Hue solids follow the accent rule (fixed hues: red 25, orange 50, yellow 85, green 150, teal 190, blue 255, purple 300).
   - APCA comes from `colorjs.io` (MIT).
   - `deriveColors` throws if any check fails.
+- `radius-base` takes a preset (`sharp`, `default`, `pill`) or a px value. Preset steps (inner / element / container / page, px) signed off by Designer: `sharp` 2/4/6/8, `default` 4/8/12/16, `pill` 6/full/16/24; `full` is 9999.
 - Non-color values (radius steps, sizes, type scale, shadows) are drafts on a 4px grid, pending Designer sign-off.
 - `tokens/chart-palette.json` order comes from the CVD / CIEDE2000 analysis in `theme.mjs`: red, blue, yellow, teal, green, orange, purple. The first 4 series reach dE00 >= 11.4 under protan, deutan and tritan simulation in both modes (tested >= 10). Series 5-7 fall to 5.3 / 2.2 / 1.5, so charts with more than 4 series need labels or patterns.
 - Shadows and easing are web only in v1. Colors are sRGB; Display P3 output is not done yet.

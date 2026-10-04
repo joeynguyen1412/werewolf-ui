@@ -56,14 +56,30 @@ export function deriveColors(seed, mode) {
   };
 }
 
+// radius-base: a preset name or a px value. DRAFT steps, pending Designer sign-off.
+export const RADIUS_PRESETS = {
+  sharp: { inner: 2, element: 4, container: 6, page: 8 },
+  default: { inner: 4, element: 8, container: 12, page: 16 },
+  pill: { inner: 6, element: 9999, container: 16, page: 24 }, // pill buttons and inputs; full is always 9999
+};
+export function radiusScale(value = 'default') {
+  const px = (n) => `${n}px`;
+  const preset = RADIUS_PRESETS[value];
+  if (preset) return Object.fromEntries(Object.entries(preset).map(([k, n]) => [k, px(n)]));
+  const base = parseFloat(value);
+  if (!Number.isFinite(base) || base < 0) {
+    throw new Error(`seed.radius-base must be one of ${Object.keys(RADIUS_PRESETS).join(', ')} or a px value, got "${value}"`);
+  }
+  return { inner: px(Math.max(base - 4, 0)), element: px(base), container: px(base + 4), page: px(base + 8) };
+}
+
 // Non-color scales. DRAFT values on a 4px grid, pending Designer sign-off.
 export function deriveScales(seed) {
-  const base = parseFloat(seed['radius-base']) || 8;
   const density = { compact: -4, default: 0, comfortable: 4 }[seed.density] ?? 0;
   const px = (n) => `${n}px`;
   return {
     'border-width': '1px',
-    radius: { none: '0px', inner: px(Math.max(base - 4, 2)), element: px(base), container: px(base + 4), page: px(base + 8), full: '9999px' },
+    radius: { none: '0px', ...radiusScale(seed['radius-base']), full: '9999px' },
     size: { 'element-sm': px(28 + density), 'element-md': px(36 + density), 'element-lg': px(44 + density) },
     'duration-fast': '120ms',
     'ease-standard': [0.2, 0, 0, 1],
