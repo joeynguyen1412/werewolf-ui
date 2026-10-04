@@ -26,10 +26,11 @@ export function rules(code) {
   }));
 }
 
-// Status solids (danger/success/warning, or error in the status-error variant) are the one
-// exception to "no text on color-<hue>": text is fine when its color is that status's own
-// on-* token, e.g. --color-text-on-danger on --color-danger. Hue solids have no exception.
-const STATUS_NAMES = new Set([...STATUS, 'error']);
+// Status solids (danger/success/warning, or error in the status-error variant) and color-accent
+// are the only solids text may sit on, and only when its color is that solid's own on-* token,
+// e.g. --color-text-on-danger on --color-danger, --color-text-on-accent on --color-accent.
+// Hue solids have no exception.
+const STATUS_NAMES = new Set([...STATUS, 'error', 'accent']);
 function statusOf(solid) {
   const n = solid.replace(/^color-(fill-)?/, '');
   return STATUS_NAMES.has(n) ? n : null;
