@@ -27,10 +27,10 @@
 - Charts: `chartPalette` order is red, blue, yellow, teal, green, orange, purple. The first 4 series have min dE2000 11.4 under protan / deutan / tritan simulation in both modes. Charts with more than 4 series must use direct labels or patterns.
 - APCA: `apca-w3` is not used because of its license (W3/WCAG web use only, AGPL otherwise). `colorjs.io` (MIT) is used instead and gives identical Lc values.
 - Docs language: English (Joey, 2026-10-04).
+- Default `seed.accent` is `#111111` (Joey, 2026-10-04, PRs #9 and #11). Light keeps it exact with white text; dark inverts it to `color-text-primary` with `#0a0a0a` text (achromatic rule). Links must be underlined because dark text-accent equals text-primary. `#0091ce` is dropped.
 - Business model (Joey, 2026-10-04): free core (tokens, CLI, MCP server). Pro sold as a one-time license key via a pre-sale landing page, $9 for the first 100 keys. If pre-sale demand misses the target within 30 days, stop building Pro.
 - On-status foreground tokens (Chief of Staff + Designer, 2026-10-04): vibe test round 1 showed agents putting text on the danger solid for a Delete button in 5 of 5 naming variants, because no foreground token existed for it. Added `color-text-on-danger`, `color-icon-on-danger`, `color-text-on-success`, `color-icon-on-success`, `color-text-on-warning`, `color-icon-on-warning` per mode. Each is white or `#0a0a0a`, whichever contrasts more with its solid (same rule as `color-text-on-accent`), must reach 4.5:1, and icon equals text. Computed in `theme.mjs`, exposed as `_derived.status.<status>.on-solid`. The rule "never put text or icons on `color-<hue>`" stays for all 8 hues; the only exception is `color-danger`, `color-success` or `color-warning` paired with its own on-token. Color tokens per mode: 57 + 12 status aliases + 6 on-status = 75.
 
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).
-- Default `seed.accent` (build fails while it is `TBD`). Candidate: `#0091ce`, oklch(62.2% 0.136 237), 3.53:1 on white, 5.60:1 with `#0a0a0a` text, not a Tailwind v3 default.
 - Reserve npm org `@werewolf-ui` (Joey must sign in to npm himself).
