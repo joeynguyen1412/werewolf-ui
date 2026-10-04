@@ -165,7 +165,8 @@ export async function build({ seedPath = path.join(ROOT, 'tokens/seed.json'), ou
 
 const SELECTOR = { dark: ':root, [data-theme="dark"]', light: '[data-theme="light"]' };
 const COARSE = '@media (pointer: coarse)';
-const decls = (css) => [...css.matchAll(/^\s*(--[\w-]+):\s*(.+);$/gm)].map(([, n, v]) => [n, v]);
+// Lines may end with a /** description */ comment after the semicolon, so do not anchor on `;$`.
+const decls = (css) => [...css.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map(([, n, v]) => [n, v.trim()]);
 const block = (selector, entries, indent = '') =>
   [`${indent}${selector} {`, ...entries.map(([n, v]) => `${indent}  ${n}: ${v};`), `${indent}}`].join('\n');
 const coarseBlock = (selector, touch) => `${COARSE} {\n${block(selector, Object.entries(touch).map(([n, v]) => [`--${n}`, v]), '  ')}\n}`;
