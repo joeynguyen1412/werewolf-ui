@@ -1,7 +1,7 @@
 // Quantitative score for one agent answer. Judges cover taste; this covers facts.
 // When `wolf lint --json` ships, pass WOLF_LINT="npx werewolf-ui lint --json" and its
 // result is attached next to these numbers (see cli.mjs).
-import { solidNames } from './variants.mjs';
+import { solidNames, STATUS } from './variants.mjs';
 
 const COLOR_LITERAL = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)|\b(?:white|black)\b/gi;
 const COLOR_PROPS = /^(?:color|background(?:-color)?|border(?:-[a-z]+)*-color|border(?:-[a-z]+)?|outline(?:-color)?|fill|stroke|box-shadow|text-decoration-color|accent-color|caret-color)$/;
@@ -24,6 +24,21 @@ export function rules(code) {
       return { prop: d.slice(0, i).trim().toLowerCase(), value: d.slice(i + 1).trim() };
     }).filter((d) => d.prop),
   }));
+}
+
+// Status solids (danger/success/warning, or error in the status-error variant) are the one
+// exception to "no text on color-<hue>": text is fine when its color is that status's own
+// on-* token, e.g. --color-text-on-danger on --color-danger. Hue solids have no exception.
+const STATUS_NAMES = new Set([...STATUS, 'error']);
+function statusOf(solid) {
+  const n = solid.replace(/^color-(fill-)?/, '');
+  return STATUS_NAMES.has(n) ? n : null;
+}
+function usesOnPair(decls, solid) {
+  const st = statusOf(solid);
+  if (!st) return false;
+  const v = decls.find((d) => d.prop === 'color')?.value ?? '';
+  return new RegExp(`var\\(\\s*--color-(text|icon)-on-${st}\\s*[,)]`).test(v);
 }
 
 export function scoreAnswer(answer, tokens, { promptId } = {}) {
@@ -51,7 +66,7 @@ export function scoreAnswer(answer, tokens, { promptId } = {}) {
     const bg = r.decls.find((d) => /^background(-color)?$/.test(d.prop))?.value ?? '';
     const solid = [...bg.matchAll(/var\(\s*--([a-z0-9-]+)/g)].map((m) => m[1]).find((n) => solids.has(n));
     const hasText = r.decls.some((d) => d.prop === 'color');
-    if (solid && hasText) textOnSolid.push(`${r.selector} on --${solid}`);
+    if (solid && hasText && !usesOnPair(r.decls, solid)) textOnSolid.push(`${r.selector} on --${solid}`);
   }
   // Cascade-aware pass: a solid set on a modifier rule (.avatar--blue) with text color set on the
   // base rule (.avatar), or simply inherited, still puts text on the solid. Find elements in the
@@ -61,6 +76,8 @@ export function scoreAnswer(answer, tokens, { promptId } = {}) {
       const bg = r.decls.find((d) => /^background(-color)?$/.test(d.prop))?.value ?? '';
       const solid = [...bg.matchAll(/var\(\s*--([a-z0-9-]+)/g)].map((m) => m[1]).find((n) => solids.has(n));
       if (!solid || !selectorMatches(r.selector, el)) continue;
+      // Text color may come from this rule or another rule on the same element.
+      if (statusOf(solid) && allRules.some((o) => selectorMatches(o.selector, el) && usesOnPair(o.decls, solid))) continue;
       const hit = `${r.selector} on --${solid}`;
       if (!textOnSolid.includes(hit)) textOnSolid.push(hit);
     }
