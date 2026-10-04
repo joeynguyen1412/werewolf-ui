@@ -7,7 +7,7 @@ Status: v1 in planning. Not published yet.
 ## v1 scope
 - React on top of shadcn, published as a shadcn registry (`@werewolf` namespace).
 - Neutral JSON spec per component (`components/<name>.spec.json`), the source of truth for docs, playground and future native codegen.
-- Tokens in DTCG format, two layers: `tokens/seed.json` (user choices) and `tokens/alias.json` (role names). Built with Style Dictionary to web (CSS vars + Tailwind), SwiftUI and Compose.
+- Tokens in DTCG format, two layers: `tokens/seed.json` (user choices) and `tokens/alias.json` (role names). Built with Style Dictionary to CSS variables, JSON, SwiftUI and Compose. A Tailwind export is planned, not built yet.
 - CLI: `npx werewolf-ui ...` (binary alias `wolf` after global install). Every command supports `--yes` and `--json`.
 - MCP server with 5 tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint`.
 - Docs site (Next.js) generated from specs, with `llms.txt` and a `.md` version of every page.

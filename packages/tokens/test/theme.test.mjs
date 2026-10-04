@@ -120,3 +120,13 @@ test(`first 4 chart series: min dE2000 >= ${FIRST4_FLOOR} under each CVD simulat
   }
   console.log(`# achieved first-4 floor: dE00 ${floor.toFixed(2)}`);
 });
+
+test('icon tokens alias text tokens, matching alias.json (Designer decision: icons keep 4.5:1)', () => {
+  const theme = generateTheme({ accent: '#0091ce' });
+  for (const mode of ['light', 'dark']) {
+    assert.equal(theme.refs[mode]['icon-primary'], 'text-primary', mode);
+    assert.equal(theme.refs[mode]['icon-secondary'], 'text-secondary', mode);
+    assert.equal(theme.tokens[mode]['icon-primary'], theme.tokens[mode]['text-primary'], mode);
+    assert.equal(theme.tokens[mode]['icon-secondary'], theme.tokens[mode]['text-secondary'], mode);
+  }
+});

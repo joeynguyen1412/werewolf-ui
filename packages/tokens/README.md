@@ -2,7 +2,7 @@
 
 Builds Werewolf tokens from two DTCG files:
 
-- `tokens/seed.json`: the user's choices (`accent`, `gray-tint`, `radius-base`, `density`). `wolf theme` writes only this file.
+- `tokens/seed.json`: the user's choices (`accent`, `gray-tint`, `radius-base`, `density`). `npx werewolf-ui theme` (planned CLI) writes only this file.
 - `tokens/alias.json`: the public role names. Every value is a reference, never a raw value.
 
 Pipeline: seed -> `_derived` (internal, per mode, computed in OKLCH by `src/derive.mjs`) -> alias -> outputs. `_derived` never ships.
