@@ -8,7 +8,7 @@ import { Button, buttonVariants } from "@/registry/werewolf/ui/button"
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 const classesOf = (markup: string) => new Set(markup.match(/class="([^"]*)"/)?.[1].split(" "))
 const buttonSpec = spec as ComponentSpec
-const variants = buttonSpec.props.variant.values as ("solid" | "secondary" | "danger")[]
+const variants = buttonSpec.props.variant.values as ("solid" | "secondary" | "destructive" | "destructive-soft")[]
 const sizes = buttonSpec.props.size.values as ("sm" | "md" | "lg")[]
 
 describe("Button", () => {

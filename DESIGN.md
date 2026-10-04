@@ -70,7 +70,7 @@ Because `color-text-accent` equals `color-text-primary` in dark, links must be u
 - Name flattening: path segments joined with `-`, `DEFAULT` dropped. `color.border.DEFAULT` becomes `color-border`; `color.text.on-accent` becomes `color-text-on-accent`.
   - CSS: `--color-border`. Dark on `:root, [data-theme="dark"]`, light on `[data-theme="light"]`.
   - SwiftUI and Compose: camelCase, `colorBorder`, one type per mode (`WerewolfDark`, `WerewolfLight`).
-  - Tailwind v4 (**pending review**): `web/tailwind.css` declares the same CSS variables (with the same `:root` / theme / `pointer: coarse` split as `werewolf.css`, so touch sizes hold in both themes) and registers utilities that point at them. A color class is the utility plus the token name without `color-` (`bg-background-surface`, `text-text-on-accent`, `border-border`), and each utility only knows the tokens made for its property. Tailwind's default palette and scales are cleared. Hover and pressed are the `overlay-hover` and `overlay-pressed` utilities, layered on the fill. Full rules: AGENTS.md, "Tailwind classes and components".
+  - Tailwind v4 (class naming approved by Joey, 2026-10-05): `web/tailwind.css` declares the same CSS variables (with the same `:root` / theme / `pointer: coarse` split as `werewolf.css`, so touch sizes hold in both themes) and registers utilities that point at them. A color class is the utility plus the token name without `color-` (`bg-background-surface`, `text-text-on-accent`, `border-border`), and each utility only knows the tokens made for its property. Tailwind's default palette and scales are cleared. Hover and pressed are the `overlay-hover` and `overlay-pressed` utilities, layered on the fill. Full rules: AGENTS.md, "Tailwind classes and components".
 - Colors are sRGB hex in all outputs. Alpha colors are 8 digit hex on web, `opacity` in Swift, ARGB in Kotlin.
 - Shadows and easing are web only in v1 (skipped in native outputs).
 
@@ -400,7 +400,7 @@ Do not use `thin`, `light`, `bold` or `duotone`.
 
 Icon sizes stay the same across densities. Always pass `size` and `weight` on every icon; do not rely on the 1em default, which follows the font size. Do not use `IconContext`: the `@phosphor-icons/react/ssr` icons that React Server Components need cannot read it, so a default set there is silently ignored. Import the `Icon`-suffixed names (`HouseIcon`, not `House`; the bare names are deprecated in 2.1), from `@phosphor-icons/react/ssr` in Server Components and from `@phosphor-icons/react` in client components. Color comes from `color-icon-*` (or `color-text-<hue>` for hue icons, `color-icon-on-*` on solids). Any other size (empty states, illustrations) needs a design decision and must be a multiple of 4px.
 
-### 9.2 Spacing (pending review)
+### 9.2 Spacing
 
 Padding, gaps and margins on the 4px grid. T-shirt steps, like `font-size-*` and `size-element-*`, not a numeric ramp. Density does not change spacing (it changes element heights).
 
@@ -502,7 +502,7 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | 1 | Default `seed.accent` | Joey | Resolved: `#111111`, inverted in dark (#9, #11) |
 | 2 | Sign-off on non-color drafts: sizes, type scale, shadows, motion | Designer | Values in `derive.mjs` are marked draft |
 | 3 | Radius presets status | Designer | `packages/tokens/README.md` says signed off; the comment above `RADIUS_PRESETS` in `derive.mjs` still says draft |
-| 4 | Spacing token names on the 4px grid | Designer | Proposed: `spacing-xs` to `spacing-4xl` (9.2), pending review |
+| 4 | Spacing token names on the 4px grid | Joey | Resolved 2026-10-05: `spacing-xs` to `spacing-4xl` as in 9.2 |
 | 5 | Icon mapping | Designer | Decided: `alias.json` is correct. `color-icon-primary` = text-primary, `color-icon-secondary` = text-secondary. Icons carry meaning at small sizes, so they stay at 4.5:1 or above, never at the 3:1 tertiary level. `theme.mjs` modeling is being aligned in PR #8 |
 | 6 | Scope of `color-text-on-muted` | Designer | `alias.json` describes it as strong text on "any *-muted background", but it is only checked on `color-accent-muted`. Treat it as accent-muted only |
 | 7 | `color-text-tertiary` usage at 3:1 | Designer | Confirm the guidance in 13 |
