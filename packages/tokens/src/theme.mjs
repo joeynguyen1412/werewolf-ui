@@ -164,8 +164,8 @@ export function generateTheme(seedIn) {
     t['text-tertiary']  = solveText({ H, C: grayC, bgs: [surface], wcagMin: 3,   preferL: light ? 0.62 : 0.56, dir });
     t['text-disabled']  = n(light ? 0.78 : 0.40);
     t['text-inverse']   = solveText({ H, C: grayC, bgs: [t['background-inverse']], wcagMin: 7, preferL: light ? 0.985 : 0.205, dir: -dir });
-    t['icon-primary']   = t['text-secondary']; refs[mode]['icon-primary'] = 'text-secondary';
-    t['icon-secondary'] = t['text-tertiary'];  refs[mode]['icon-secondary'] = 'text-tertiary';
+    t['icon-primary']   = t['text-primary'];   refs[mode]['icon-primary'] = 'text-primary';
+    t['icon-secondary'] = t['text-secondary']; refs[mode]['icon-secondary'] = 'text-secondary';
 
     // borders
     t['border']        = n(light ? 0.922 : 0.269);
@@ -222,8 +222,8 @@ export function generateTheme(seedIn) {
     check(mode, 'text-secondary', t['text-secondary'], 'background-surface', surface, 'wcag', 4.5);
     check(mode, 'text-tertiary', t['text-tertiary'], 'background-surface', surface, 'wcag', 3);
     check(mode, 'text-inverse', t['text-inverse'], 'background-inverse', t['background-inverse'], 'wcag', 7);
-    check(mode, 'icon-primary', t['icon-primary'], 'background-surface', surface, 'wcag', 3);
-    check(mode, 'icon-secondary', t['icon-secondary'], 'background-surface', surface, 'wcag', 3);
+    check(mode, 'icon-primary', t['icon-primary'], 'background-surface', surface, 'wcag', 4.5);
+    check(mode, 'icon-secondary', t['icon-secondary'], 'background-surface', surface, 'wcag', 4.5);
     check(mode, 'accent', t['accent'], 'background-page', page, 'wcag', 3);
     check(mode, 'focus-ring', t['focus-ring'], 'background-page', page, 'wcag', 3);
     check(mode, 'on-accent', t['on-accent'], 'accent', t['accent'], 'wcag', 4.5);
