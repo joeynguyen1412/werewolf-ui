@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  wcagContrast, oklch, differenceCiede2000, filterDeficiencyProt, filterDeficiencyDeuter, filterDeficiencyTrit,
+  wcagContrast, oklch, differenceCiede2000, filterDeficiencyProt, filterDeficiencyDeuter, filterDeficiencyTrit, parse, formatHex,
 } from 'culori';
 import Color from 'colorjs.io';
 import { build } from '../src/build.mjs';
@@ -270,4 +270,103 @@ test('on-status: violet fixture build, values pinned and status solids unchanged
       assert.ok(wcag21(t[`color-text-on-${s}`], t[`color-${s}`]) >= 4.5);
     }
   }
+});
+
+// Hover, pressed, disabled and glass. Compositing is redone here from the built hex values (sRGB, like a browser),
+// independent of the generator's own helper.
+const blend = (over, under) => {
+  const o = parse(over), u = parse(under), a = o.alpha ?? 1;
+  return formatHex({ mode: 'rgb', r: o.r * a + u.r * (1 - a), g: o.g * a + u.g * (1 - a), b: o.b * a + u.b * (1 - a) });
+};
+const L = (hex) => oklch(parse(hex)).l;
+const CONTENT_SOLIDS = { accent: 'color-text-on-accent', danger: 'color-text-on-danger', success: 'color-text-on-success', warning: 'color-text-on-warning' };
+const SOLID_DELTA_L = { hover: 0.05, pressed: 0.1 };
+
+test('solid hover/pressed overlays: visible change, on-color keeps 4.5:1, every sample seed x gray-tint, both modes', async () => {
+  let weakest = { d: Infinity };
+  for (const accent of SAMPLES) for (const grayTint of [0, 0.5, 1]) {
+    const out = await buildSeed(accent, grayTint);
+    for (const mode of MODES) {
+      const t = out[mode].tokens;
+      for (const [s, on] of Object.entries(CONTENT_SOLIDS)) {
+        const alphas = {};
+        for (const [state, min] of Object.entries(SOLID_DELTA_L)) {
+          const where = `${accent} gray-tint ${grayTint} ${mode} ${state} on ${s}`;
+          const layer = t[`color-overlay-${state}-on-${s}`];
+          assert.match(layer, /^#(ffffff|000000)[0-9a-f]{2}$/, `${where}: layer must be white or black with alpha, got ${layer}`);
+          const shown = blend(layer, t[`color-${s}`]);
+          const d = Math.abs(L(shown) - L(t[`color-${s}`]));
+          assert.ok(d >= min - 0.002, `${where}: lightness change ${d.toFixed(3)} < ${min}`);
+          assert.ok(wcagContrast(t[on], shown) >= 4.5, `${where}: ${on} on ${shown} = ${wcagContrast(t[on], shown).toFixed(2)} < 4.5`);
+          alphas[state] = parseInt(layer.slice(7), 16);
+          if (state === 'hover' && d < weakest.d) weakest = { d, where };
+        }
+        assert.ok(alphas.pressed > alphas.hover, `${accent} ${mode} ${s}: pressed must be stronger than hover`);
+        assert.equal(t[`color-overlay-hover-on-${s}`].slice(0, 7), t[`color-overlay-pressed-on-${s}`].slice(0, 7), `${accent} ${mode} ${s}: hover and pressed go the same direction`);
+      }
+    }
+  }
+  console.log(`# weakest solid hover: lightness change ${weakest.d.toFixed(3)} (${weakest.where})`);
+});
+
+test('default seed #111111: accent hover darkens the near-white dark accent and lightens the near-black light accent', async () => {
+  const out = await buildSeed('#111111');
+  assert.match(out.dark.tokens['color-overlay-hover-on-accent'], /^#000000/);
+  assert.match(out.light.tokens['color-overlay-hover-on-accent'], /^#ffffff/);
+  // The generic overlays are what made the default solid button look dead: about 1.01:1 change in both modes.
+  for (const mode of MODES) {
+    const t = out[mode].tokens;
+    const generic = blend(t['color-overlay-hover'], t['color-accent']);
+    assert.ok(Math.abs(L(generic) - L(t['color-accent'])) < 0.02, `${mode}: generic hover on accent was expected to be near invisible`);
+  }
+});
+
+test('glass: primary text 7:1 and secondary 4.5:1 over a black and a white backdrop, every sample seed, both modes', async () => {
+  for (const accent of SAMPLES) {
+    const out = await buildSeed(accent, 0.25);
+    for (const mode of MODES) {
+      const t = out[mode].tokens;
+      const glass = t['color-background-glass'];
+      assert.match(glass, /^#[0-9a-f]{8}$/, `${accent} ${mode}: glass must be translucent, got ${glass}`);
+      for (const backdrop of ['#000000', '#ffffff']) {
+        const shown = blend(glass, backdrop);
+        for (const [fg, min] of [['color-text-primary', 7], ['color-text-secondary', 4.5]]) {
+          const r = wcagContrast(t[fg], shown);
+          assert.ok(r >= min, `${accent} ${mode}: ${fg} on glass over ${backdrop} = ${r.toFixed(2)} < ${min}`);
+        }
+      }
+    }
+  }
+});
+
+test('disabled: its own fill, apart from page, surface and raised; icon-disabled = text-disabled', async () => {
+  const out = await buildSeed('#7c5cff', 0.25);
+  for (const mode of MODES) {
+    const t = out[mode].tokens;
+    const fill = t['color-background-disabled'];
+    for (const layer of ['page', 'surface', 'raised']) {
+      assert.ok(Math.abs(L(fill) - L(t[`color-background-${layer}`])) >= 0.02, `${mode}: disabled fill too close to ${layer}`);
+    }
+    assert.equal(t['color-icon-disabled'], t['color-text-disabled']);
+    assert.notEqual(fill, t['color-text-disabled']);
+  }
+});
+
+test('soft pairs stay >= 4.5:1 under the hover and pressed overlays (soft buttons, clickable tags), every sample seed x gray-tint', async () => {
+  let worst = { r: Infinity };
+  for (const accent of SAMPLES) for (const grayTint of [0, 0.5, 1]) {
+    const out = await buildSeed(accent, grayTint);
+    for (const mode of MODES) {
+      const t = out[mode].tokens;
+      for (const hue of [...HUES, 'danger', 'success', 'warning']) {
+        for (const state of ['hover', 'pressed']) {
+          const shown = blend(t[`color-overlay-${state}`], t[`color-background-${hue}`]);
+          const r = wcagContrast(t[`color-text-${hue}`], shown);
+          assert.ok(r >= 4.5, `${accent} gray-tint ${grayTint} ${mode}: text-${hue} on background-${hue} + ${state} = ${r.toFixed(2)} < 4.5`);
+          if (r < worst.r) worst = { r, where: `${accent} gray-tint ${grayTint} ${mode} ${hue} ${state}` };
+        }
+      }
+    }
+  }
+  console.log(`# lowest soft pair under an overlay: ${worst.r.toFixed(2)}:1 (${worst.where})`);
 });

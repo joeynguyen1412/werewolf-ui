@@ -18,6 +18,7 @@ Outputs in `dist/tokens/`:
 | Path | What |
 | --- | --- |
 | `web/werewolf.css` | CSS variables. Dark on `:root`, light under `[data-theme="light"]` |
+| `web/tailwind.css` | Tailwind v4: the same variables plus `@theme` utilities that point at them, with the same `:root` / theme / `pointer: coarse` split as `werewolf.css` (`src/tailwind.mjs`) |
 | `json/<mode>.json` | Flat `name -> value` map plus `chartPalette` (for CLI, MCP, docs) |
 | `ios/Werewolf<Mode>.swift` | SwiftUI `Color` / `CGFloat` constants plus `chartPalette` |
 | `android/Werewolf<Mode>.kt` | Compose `Color` / `dp` / `sp` constants plus `chartPalette` |
@@ -33,7 +34,8 @@ Naming: path segments joined with `-`, `DEFAULT` dropped (`color.border.DEFAULT`
   - `color-text-accent` and `color-text-<hue>` need >= 4.5:1 and APCA Lc >= 60 on surface and on their muted / background color. `color-text-on-muted` needs >= 7:1.
   - Hue solids follow the accent rule (fixed hues: red 25, orange 50, yellow 85, green 150, teal 190, blue 255, purple 300).
   - Only the status solids get a foreground: `color-text-on-danger|success|warning` and `color-icon-on-*` (same value) are white or `#0a0a0a`, whichever contrasts more with `color-danger|success|warning`, and must reach 4.5:1. The 8 hue solids still take no text.
-  - Color tokens per mode: 25 core + 32 hue = 57, plus 12 status aliases and 6 on-status tokens = 75.
+  - Color tokens per mode: 25 core + 32 hue = 57, plus 12 status aliases and 6 on-status tokens = 75, plus 12 for disabled, glass and the hover/pressed overlays on accent and status solids = 87.
+  - Solid overlays: white or black at the lowest alpha that moves the solid by OKLCH L 0.05 (hover) / 0.10 (pressed) with its on-color still at 4.5:1. Glass: raised at the lowest alpha where primary text keeps 7:1 and secondary 4.5:1 over black and white.
   - APCA comes from `colorjs.io` (MIT).
   - `deriveColors` throws if any check fails.
 - `radius-base` takes a preset (`sharp`, `default`, `pill`) or a px value. Preset steps (inner / element / container / page, px) signed off by Designer: `sharp` 2/4/6/8, `default` 4/8/12/16, `pill` 6/full/16/24; `full` is 9999.

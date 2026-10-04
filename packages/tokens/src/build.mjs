@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Build Werewolf tokens: seed.json -> _derived (per mode) -> alias.json -> web / iOS / Android.
 // Usage: node packages/tokens/src/build.mjs [--seed path] [--out dir]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import StyleDictionary from 'style-dictionary';
 import { parse } from 'culori';
 import { derivedTokens, deriveTouchOverrides } from './derive.mjs';
+import { tailwindCss } from './tailwind.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MODES = ['dark', 'light']; // dark is the default theme
@@ -159,7 +159,11 @@ export async function build({ seedPath = path.join(ROOT, 'tokens/seed.json'), ou
     });
     await sd.buildAllPlatforms();
   }
-  writeWebCss(out, deriveTouchOverrides(seed));
+  const touch = deriveTouchOverrides(seed);
+  writeWebCss(out, touch);
+  // Tailwind v4: the same variables (same :root / theme / touch split) plus @theme utilities that point at them.
+  const [dark, light] = MODES.map((m) => read(`${out}/json/${m}.json`).tokens);
+  fs.writeFileSync(`${out}/web/tailwind.css`, tailwindCss({ dark, light, touch }));
   return out;
 }
 

@@ -1,0 +1,123 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { build, readSeed } from '../src/build.mjs';
+import { deriveTouchOverrides } from '../src/derive.mjs';
+import { colorNamespaces, bridges, tailwindCss } from '../src/tailwind.mjs';
+
+const ROOT = path.resolve(import.meta.dirname, '../../..');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-tw-'));
+const seedPath = path.join(dir, 'seed.json');
+fs.writeFileSync(seedPath, fs.readFileSync(path.join(ROOT, 'tokens/fixtures/seed.violet.json')));
+const out = await build({ seedPath, out: path.join(dir, 'out') });
+const json = (mode) => JSON.parse(fs.readFileSync(path.join(out, 'json', `${mode}.json`), 'utf8')).tokens;
+const dark = json('dark');
+const light = json('light');
+const names = Object.keys(dark);
+const touch = deriveTouchOverrides(readSeed(seedPath));
+const css = fs.readFileSync(path.join(out, 'web/tailwind.css'), 'utf8');
+const blockOf = (selector) => {
+  const start = css.indexOf(`${selector} {`);
+  assert.ok(start > -1, `missing block ${selector}`);
+  return css.slice(start, css.indexOf('\n}', start));
+};
+
+test('build writes web/tailwind.css from the same tokens as werewolf.css', () => {
+  assert.equal(css, tailwindCss({ dark, light, touch }));
+  assert.ok(!css.includes('_derived'), 'internal tokens leaked');
+});
+
+test('every color token is reachable through a utility; hover and pressed overlays only through overlay-*', () => {
+  const reachable = new Set(Object.values(colorNamespaces(names)).flat().map((t) => `color-${t}`));
+  const colors = names.filter((n) => n.startsWith('color-'));
+  const unreachable = colors.filter((n) => !reachable.has(n)).sort();
+  const layers = colors.filter((n) => /^color-overlay-(hover|pressed)/.test(n)).sort();
+  assert.equal(layers.length, 10); // generic hover and pressed, plus hover and pressed on accent, danger, success, warning
+  assert.deepEqual(unreachable, layers);
+  for (const n of layers) {
+    const u = n.slice('color-'.length);
+    assert.ok(css.includes(`@utility ${u} {\n  background-image: linear-gradient(var(--${n}), var(--${n}));`), `missing @utility ${u}`);
+  }
+  for (const t of reachable) assert.ok(names.includes(t), `namespace points at unknown token ${t}`);
+});
+
+test('spacing tokens reach padding, margin, gap, space and inset, but not widths', () => {
+  const tw = bridges(names).map(([v]) => v);
+  for (const step of ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl']) {
+    for (const ns of ['padding', 'margin', 'gap', 'space', 'inset']) assert.ok(tw.includes(`--${ns}-${step}`), `--${ns}-${step}`);
+  }
+  // --spacing-* would also feed w-*, max-w-*: max-w-md must stay the container width.
+  assert.ok(!tw.some((v) => v.startsWith('--spacing-')), 'spacing tokens leaked into --spacing-*');
+});
+
+test('focus ring is one utility built from the focus ring tokens', () => {
+  assert.match(css, /@utility focus-ring \{\n {2}--tw-outline-style: solid;\n {2}outline: var\(--outline-width-focus-ring\) solid var\(--color-focus-ring\);\n {2}outline-offset: var\(--outline-offset-focus-ring\);/);
+});
+
+test('each utility only sees tokens made for its property', () => {
+  const ns = colorNamespaces(names);
+  assert.ok(ns['background-color'].every((t) => !/^(text|icon|border)-/.test(t) && !t.startsWith('overlay-h') && !t.startsWith('overlay-p')), 'bg-* exposes a non-fill token');
+  assert.ok(ns['text-color'].every((t) => /^(text|icon)-/.test(t)), 'text-* exposes a non-text token');
+  assert.ok(ns['border-color'].every((t) => t === 'border' || t.startsWith('border-') || t === 'focus-ring'), 'border-* exposes a non-border token');
+  assert.deepEqual(ns['outline-color'], ['focus-ring']);
+  // Solids and soft fills are both fills, under different names: bg-red is the solid, bg-background-red the soft fill.
+  assert.ok(ns['background-color'].includes('red') && ns['background-color'].includes('background-red'));
+});
+
+test('Tailwind defaults that Werewolf replaces are cleared', () => {
+  const theme = blockOf('@theme');
+  for (const ns of ['color', 'font', 'font-weight', 'text', 'radius', 'shadow', 'ease', 'blur']) {
+    assert.ok(theme.includes(`--${ns}-*: initial;`), `--${ns}-* not cleared`);
+  }
+});
+
+test('bridges point at existing tokens only', () => {
+  for (const [tw, token] of bridges(names)) {
+    assert.ok(names.includes(token), `${tw} -> unknown token ${token}`);
+    assert.ok(css.includes(`${tw}: var(--${token});`), `${tw} missing from output`);
+  }
+  const twNames = bridges(names).map(([tw]) => tw);
+  for (const n of ['--text-heading-1', '--text-body', '--text-md', '--font-sans', '--height-element-md', '--default-border-width']) {
+    assert.ok(twNames.includes(n), `missing bridge ${n}`);
+  }
+});
+
+test('shared tokens once in :root, colors and mode-dependent tokens in both theme blocks', () => {
+  const root = blockOf(':root');
+  const d = blockOf(':root, [data-theme="dark"]');
+  const l = blockOf('[data-theme="light"]');
+  assert.match(d, /color-scheme: dark;/);
+  assert.match(l, /color-scheme: light;/);
+  for (const n of names) {
+    const shared = !n.startsWith('color-') && dark[n] === light[n];
+    if (shared) {
+      assert.ok(root.includes(`--${n}: ${dark[n]};`), `:root missing ${n}`);
+      assert.ok(!d.includes(`--${n}:`) && !l.includes(`--${n}:`), `${n} must not be re-declared in a theme block`);
+    } else {
+      assert.ok(d.includes(`--${n}: ${dark[n]};`), `dark block missing ${n}`);
+      assert.ok(l.includes(`--${n}: ${light[n]};`), `light block missing ${n}`);
+    }
+  }
+  for (const n of names.filter((x) => x.startsWith('color-'))) assert.ok(l.includes(`--${n}:`), `light block missing color ${n}`);
+});
+
+test('touch block comes last and no theme block can undo it', () => {
+  const at = css.indexOf('@media (pointer: coarse) {');
+  assert.ok(at > css.indexOf('[data-theme="light"] {'), 'touch block must follow the theme blocks');
+  const media = css.slice(at, css.indexOf('\n}', css.indexOf('\n  }', at)) + 2);
+  assert.ok(Object.keys(touch).length >= 4);
+  for (const [n, v] of Object.entries(touch)) {
+    assert.ok(media.includes(`--${n}: ${v};`), `touch block missing --${n}`);
+    for (const sel of [':root, [data-theme="dark"]', '[data-theme="light"]']) {
+      assert.ok(!blockOf(sel).includes(`--${n}:`), `${sel} re-declares --${n}`);
+    }
+  }
+  assert.throws(() => tailwindCss({ dark, light, touch: { 'color-accent': '#000000' } }), /must be a shared non-color token/);
+});
+
+test('a light map missing a token fails loudly', () => {
+  const { 'color-accent': _, ...partial } = light;
+  assert.throws(() => tailwindCss({ dark, light: partial }), /light mode is missing color-accent/);
+});

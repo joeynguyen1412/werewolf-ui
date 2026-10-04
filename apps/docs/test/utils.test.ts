@@ -1,0 +1,134 @@
+import { beforeAll, describe, expect, test } from "vitest"
+import { cn as plain } from "cn"
+import { bridges, colorNamespaces } from "@werewolf-ui/tokens/tailwind"
+
+import { cn, werewolfClasses } from "@/registry/werewolf/lib/utils"
+import { buildTokens } from "./helpers/tokens"
+
+let names: string[] = []
+beforeAll(async () => {
+  ;({ names } = await buildTokens())
+})
+
+// Flattens a cn class group definition like [{ text: ["text-primary", ...] }] to its literal values.
+const literals = (defs: readonly unknown[]): string[] =>
+  defs.flatMap((d) => (typeof d === "string" ? [d] : Object.values(d as Record<string, string[]>).flat()))
+
+const fontSizes = werewolfClasses.theme.text.map((t) => `text-${t}`)
+const textColors = literals(werewolfClasses.classGroups["text-color"]).map((t) => `text-${t}`)
+
+describe("cn declares every class the token build generates", () => {
+  test("color classes match colorNamespaces per property", () => {
+    const groupOf: Record<string, (keyof typeof werewolfClasses.classGroups)[]> = {
+      "background-color": ["bg-color"],
+      "text-color": ["text-color"],
+      "border-color": ["border-color", "divide-color"], // Tailwind's divide-* falls back to --border-color
+      "outline-color": ["outline-color"],
+      "ring-color": ["ring-color"],
+      "placeholder-color": ["placeholder-color"],
+      fill: ["fill"],
+      stroke: ["stroke"],
+    }
+    for (const [ns, tokens] of Object.entries(colorNamespaces(names))) {
+      for (const group of groupOf[ns]) {
+        expect(new Set(literals(werewolfClasses.classGroups[group])), `${group} vs --${ns}-*`).toEqual(new Set(tokens))
+      }
+    }
+  })
+
+  test("scale classes match the bridges and native token names", () => {
+    const tw = bridges(names)
+      .map(([v]: string[]) => v)
+      .filter((v: string) => !v.startsWith("--text-color-"))
+    const suffixes = (prefix: string) => tw.filter((v: string) => v.startsWith(prefix) && !v.slice(2).includes("--")).map((v: string) => v.slice(prefix.length))
+    const tokenSteps = (prefix: string) => names.filter((n) => n.startsWith(prefix)).map((n) => n.slice(prefix.length))
+
+    expect(new Set(werewolfClasses.theme.text)).toEqual(new Set(suffixes("--text-")))
+    expect(new Set(werewolfClasses.theme.font)).toEqual(new Set(suffixes("--font-")))
+    expect(new Set(literals(werewolfClasses.classGroups.h))).toEqual(new Set(suffixes("--height-")))
+    expect(new Set(literals(werewolfClasses.classGroups.duration))).toEqual(new Set(suffixes("--transition-duration-")))
+    expect(new Set(werewolfClasses.theme.radius)).toEqual(new Set(tokenSteps("radius-")))
+    expect(new Set(werewolfClasses.theme.shadow)).toEqual(new Set(tokenSteps("shadow-")))
+    expect(new Set(werewolfClasses.theme.ease)).toEqual(new Set(tokenSteps("ease-")))
+    expect(new Set(werewolfClasses.theme["font-weight"])).toEqual(new Set(tokenSteps("font-weight-")))
+    expect(new Set(werewolfClasses.theme.spacing)).toEqual(new Set(suffixes("--padding-")))
+    expect(new Set(werewolfClasses.theme.blur)).toEqual(new Set(tokenSteps("blur-")))
+    expect(new Set(literals(werewolfClasses.classGroups.scale))).toEqual(new Set(tokenSteps("scale-")))
+  })
+
+  test("overlay utilities match the hover and pressed layer tokens", () => {
+    const layers = names.filter((n) => /^color-overlay-(hover|pressed)/.test(n)).map((n) => n.slice("color-".length))
+    expect(new Set(werewolfClasses.classGroups.overlay)).toEqual(new Set(layers))
+  })
+})
+
+describe("spacing, blur, scale and focus ring", () => {
+  test("spacing steps dedupe per side, last wins", () => {
+    expect(cn("px-md", "px-lg")).toBe("px-lg")
+    expect(cn("gap-sm", "gap-xs")).toBe("gap-xs")
+    expect(cn("p-md", "px-lg")).toBe("p-md px-lg")
+    expect(cn("px-4", "px-md")).toBe("px-md")
+  })
+
+  test("blur, scale and focus ring", () => {
+    expect(cn("backdrop-blur-md", "backdrop-blur-lg")).toBe("backdrop-blur-lg")
+    expect(cn("active:scale-pressed", "active:scale-100")).toBe("active:scale-100")
+    expect(cn("focus-visible:focus-ring", "hover:overlay-hover-on-accent")).toBe("focus-visible:focus-ring hover:overlay-hover-on-accent")
+    expect(cn("hover:overlay-hover", "hover:overlay-hover-on-accent")).toBe("hover:overlay-hover-on-accent")
+  })
+})
+
+describe("font size and text color never merge", () => {
+  test("text-sm next to text-text-on-accent keeps both, in either order", () => {
+    expect(cn("text-sm", "text-text-on-accent")).toBe("text-sm text-text-on-accent")
+    expect(cn("text-text-on-accent", "text-sm")).toBe("text-text-on-accent text-sm")
+  })
+
+  test("every font size with every text and icon color keeps both", () => {
+    expect(fontSizes.length).toBe(10)
+    expect(textColors.length).toBeGreaterThan(25)
+    for (const size of fontSizes) {
+      for (const color of textColors) {
+        expect(cn(size, color)).toBe(`${size} ${color}`)
+        expect(cn(color, size)).toBe(`${color} ${size}`)
+      }
+    }
+  })
+
+  test("default cn drops a type role next to a color; the Werewolf cn does not", () => {
+    expect(plain("text-heading-1", "text-text-primary")).toBe("text-text-primary")
+    expect(cn("text-heading-1", "text-text-primary")).toBe("text-heading-1 text-text-primary")
+    expect(cn("text-body", "text-text-secondary")).toBe("text-body text-text-secondary")
+  })
+
+  test("two font sizes or two text colors still dedupe, last wins", () => {
+    for (const a of fontSizes) for (const b of fontSizes) if (a !== b) expect(cn(a, b)).toBe(b)
+    expect(cn("text-text-primary", "text-text-on-accent")).toBe("text-text-on-accent")
+    expect(cn("text-icon-primary", "text-text-disabled")).toBe("text-text-disabled")
+  })
+})
+
+describe("other Werewolf scales", () => {
+  test("dedupe within one property, last wins", () => {
+    expect(cn("rounded-element", "rounded-full")).toBe("rounded-full")
+    expect(cn("shadow-low", "shadow-high")).toBe("shadow-high")
+    expect(cn("h-element-md", "h-element-lg")).toBe("h-element-lg")
+    expect(cn("font-medium", "font-semibold")).toBe("font-semibold")
+    expect(cn("duration-fast", "duration-200")).toBe("duration-200")
+    expect(cn("hover:overlay-hover", "hover:overlay-pressed")).toBe("hover:overlay-pressed")
+    expect(cn("bg-accent", "bg-danger")).toBe("bg-danger")
+    expect(cn("bg-red", "bg-background-red")).toBe("bg-background-red")
+    expect(cn("border-border", "border-border-strong")).toBe("border-border-strong")
+  })
+
+  test("different properties stay", () => {
+    expect(cn("font-sans", "font-medium")).toBe("font-sans font-medium")
+    expect(cn("border", "border-border")).toBe("border border-border")
+    expect(cn("disabled:bg-background-gray", "disabled:bg-none")).toBe("disabled:bg-background-gray disabled:bg-none")
+    expect(cn("outline-2", "outline-focus-ring")).toBe("outline-2 outline-focus-ring")
+  })
+
+  test("joins conditionals like clsx", () => {
+    expect(cn("px-4", false && "px-2", { "bg-accent": true, "bg-danger": false }, undefined)).toBe("px-4 bg-accent")
+  })
+})

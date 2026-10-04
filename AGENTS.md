@@ -4,7 +4,7 @@ Operational guide for AI coding agents (Cursor, Claude Code, Codex and others) w
 
 Owner: Joey (product designer). Docs language: English.
 
-Last checked against `main` at `3bc731b` (2026-10-04). If the repo has moved on, trust the repo over this file and fix this file in the same PR.
+Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on, trust the repo over this file and fix this file in the same PR.
 
 ## What Werewolf is
 
@@ -28,18 +28,22 @@ Last checked against `main` at `3bc731b` (2026-10-04). If the repo has moved on,
 | `tokens/fixtures/seed.violet.json` | Test seed: `#7c5cff`, gray-tint 0.25, radius 8px | Shipped |
 | `packages/tokens/src/theme.mjs` | Theme generator: OKLCH color math, WCAG 2 and APCA checks, chart CVD analysis | Shipped |
 | `packages/tokens/src/derive.mjs` | Seed to internal `_derived` tokens (colors from `theme.mjs`, radius, size, type, motion, shadow) | Shipped |
-| `packages/tokens/src/build.mjs` | Style Dictionary build to CSS, JSON, SwiftUI, Compose | Shipped |
-| `packages/tokens/test/` | `theme.test.mjs`, `tokens.test.mjs` | Shipped |
+| `packages/tokens/src/build.mjs` | Style Dictionary build to CSS, JSON, SwiftUI, Compose, Tailwind | Shipped |
+| `packages/tokens/src/tailwind.mjs` | Tailwind v4 output: `@theme` utilities that point at the token variables | Pending review |
+| `packages/tokens/test/` | `theme.test.mjs`, `tokens.test.mjs`, `tailwind.test.mjs` | Shipped |
 | `packages/vibe-test/` | Token naming vibe test harness (agents, blind judges, linter numbers) | Shipped, no round run yet |
 | `docs/DECISIONS.md` | Decision log and open items | Shipped |
 | `docs/foundations/color.md` | Color rules for users of the system | Shipped |
 | `docs/landing/presale.md` | Pro pre-sale landing copy | Draft v0.2 |
 | `packages/cli/` | CLI `werewolf-ui` | Empty (`.gitkeep`) |
 | `packages/mcp/` | MCP server | Empty (`.gitkeep`) |
-| `components/` | Component specs `<name>.spec.json` | Empty (`.gitkeep`) |
-| `apps/docs/` | Next.js docs and playground | Empty (`.gitkeep`) |
+| `components/spec.schema.json` | JSON Schema for component specs | Pending review |
+| `components/<name>.spec.json` | Component specs: props, anatomy, states, token bindings, a11y, examples | `button` (draft, pending review) |
+| `registry.json`, `registry/werewolf/` | shadcn registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils`, `button` (pending review) |
+| `components.json` | shadcn config, declares the `@werewolf` registry (local URL until a domain is set) | Pending review |
+| `apps/docs/` | Next.js playground (`/playground`), serves the registry at `/r/<name>.json`, registry and spec tests | Pending review |
 
-Not in the repo yet: `components.json`, `llms.txt`, Tailwind output, any React component, `.cursor/rules`.
+Not in the repo yet: `llms.txt`, `.cursor/rules`, docs pages beyond the playground.
 
 ## Commands
 
@@ -47,12 +51,15 @@ Node 20 or newer (`engines` in the root `package.json`). npm workspaces (`packag
 
 ```bash
 npm ci                                   # install
-npm test                                 # all workspaces: 19 token tests + 6 vibe-test tests, all must pass
+npm test                                 # all workspaces: 53 token + 22 vibe-test + 64 docs tests, all must pass
 npm test -w @werewolf-ui/tokens          # token tests only
 npm test -w @werewolf-ui/vibe-test       # vibe-test tests only
+npm test -w @werewolf-ui/docs            # registry, spec, class and Button tests only
 
 npm run build:tokens                     # build from tokens/seed.json (accent #111111)
-node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out dist/tokens   # build that works today
+node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out dist/tokens   # build from another seed
+
+npm run dev                              # playground at http://localhost:3100/playground (builds tokens and registry first)
 ```
 
 Build output goes to `dist/tokens/` (git-ignored, never commit it):
@@ -61,6 +68,7 @@ Build output goes to `dist/tokens/` (git-ignored, never commit it):
 | --- | --- |
 | `web/werewolf.css` | CSS variables. Dark on `:root, [data-theme="dark"]`, light on `[data-theme="light"]` |
 | `web/dark.css`, `web/light.css` | The same, one mode per file |
+| `web/tailwind.css` | Tailwind v4: the same variables, plus `@theme` utilities that point at them. Same `:root` / theme / `pointer: coarse` split as `werewolf.css`. Import after `@import "tailwindcss"` |
 | `json/<mode>.json` | `{ tokens: { name: value }, chartPalette: [...] }` for CLI, MCP, docs |
 | `ios/Werewolf<Mode>.swift` | SwiftUI `Color` and `CGFloat` constants plus `chartPalette` |
 | `android/Werewolf<Mode>.kt` | Compose `Color`, `dp`, `sp` constants plus `chartPalette` (package `dev.werewolfui.tokens`) |
@@ -99,7 +107,8 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Never put text or icons on `color-<hue>` solids. Solids are for chart series, status dots and avatars without text. Badges, banners, tags and initial avatars use `color-background-<hue>` with `color-text-<hue>`.
 - The only exception: `color-danger`, `color-success` and `color-warning` take text and icons with their own `color-text-on-<status>` and `color-icon-on-<status>` (for example a solid Delete button). Never pair an on-status token with another fill.
 - On `color-accent`, text and icons use only `color-text-on-accent` and `color-icon-on-accent`. This covers every accent fill, not just buttons: logo marks, brand tiles, project icons, selected chips, unread counts. Never `color-text-primary` or `color-text-accent` there; with the default seed, dark accent equals text-primary, so that text is invisible (1.00:1). `color-accent-muted` is not a solid; use `color-text-on-muted` on it.
-- Hover and pressed are overlays (`color-overlay-hover`, `color-overlay-pressed`) layered on the normal fill. Do not make new hover colors.
+- Hover and pressed are overlays layered on the normal fill. Do not make new hover colors. On `color-accent`, `color-danger`, `color-success` and `color-warning` use that solid's own `color-overlay-hover-on-<solid>` / `color-overlay-pressed-on-<solid>` (pending review); `color-overlay-hover` / `-pressed` are for neutral fills.
+- Disabled controls: `color-background-disabled`, `color-text-disabled`, `color-icon-disabled` (pending review).
 - Charts use `chartPalette` in order. Gray is for "other" and "no data". More than 4 series need direct labels or patterns.
 - Planned: `npx werewolf-ui lint` will reject hardcoded colors and unknown token names and suggest the nearest alias (`--fix` replaces). It does not exist yet, so follow these rules by hand.
 
@@ -109,6 +118,20 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Any control shorter than 44px on touch (`sm`, checkbox, icon button, close button) keeps its look but extends its hit area to `size-target-min` (24px on mouse, 44px on touch) with a transparent `::before` or padding.
 - Inputs, selects and textareas use `font-size-input` (14px on mouse, 16px on touch, so iOS Safari does not zoom the page on focus).
 - Breakpoints are for layout only (columns, sidebar to tab bar, page padding). Use Tailwind's defaults `sm` 640, `md` 768, `lg` 1024px. Do not add custom breakpoints.
+
+### Tailwind classes and components (pending review)
+- A color class is the utility plus the token name without `color-`: `bg-background-surface`, `bg-accent`, `text-text-on-accent`, `text-icon-primary`, `border-border`, `outline-focus-ring`. Each utility only knows the tokens made for its property, so `bg-text-primary` does not exist.
+- Solid and soft fills differ by name: `bg-red` is the solid (no text on it), `bg-background-red` the soft fill for badges.
+- Scales: `rounded-element`, `shadow-med`, `font-medium`, `text-sm` (from `font-size-sm`), `text-heading-1` (size, leading and weight in one), `h-element-md`, `duration-medium`, `ease-enter`, `backdrop-blur-lg`, `scale-pressed`. Plain `border` is `border-width`.
+- Tailwind's own palette, radius, shadow, font weight and type scales are cleared: `bg-red-500`, `text-white`, `rounded-lg`, `font-bold` produce no CSS.
+- Hover and pressed: `hover:overlay-hover active:overlay-pressed` on neutral fills, `hover:overlay-hover-on-accent active:overlay-pressed-on-accent` (and `-on-danger`, ...) on solids. There is no `bg-overlay-hover`.
+- Focus: `focus-visible:focus-ring` (width, offset, color and style in one class). Don't build it from `outline-*` classes, and don't use `transition-colors` on focusable elements (it fades the ring in from the text color).
+- Press feedback: `motion-safe:active:scale-pressed`, with `scale` in the transition property.
+- No `dark:` variants. Tokens switch with `data-theme`; dark is the default.
+- Spacing: `p-md`, `px-lg`, `gap-sm`, `m-xl`, `space-y-xs`, `top-md` (tokens `spacing-xs` to `spacing-4xl`, pending review). They do not feed widths (`max-w-md` is still a container width); for sizes use the numeric scale (`size-4` is 16px). Avoid half steps like `px-1.5`.
+- Merge classes with `cn` from `@/registry/werewolf/lib/utils` (package `cn`, pinned to `0.4.0`, see DECISIONS). A new token that adds a class must be added there too; `apps/docs/test/utils.test.ts` fails until it is.
+- Touch and icons in components: inputs use `text-input`; a control shorter than 44px on touch extends its hit area with `before:absolute before:min-h-(--size-target-min) before:min-w-(--size-target-min)` (see Button); icons are Phosphor with `size` and `weight="regular"`, 16px in sm and md, 20px in lg.
+- Every registry component has a spec. `apps/docs/test/button.test.tsx` checks that each token binding in the spec appears as a class in the component; copy that pattern for new components.
 
 ### Contrast and tests
 - The contrast rules in [DESIGN.md](DESIGN.md) are enforced by `theme.mjs` (it throws on any failed check) and by `packages/tokens/test/`. Keep `npm test` green.
@@ -172,16 +195,19 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | What Pro includes, price after 100 keys, refund terms | Pending (Joey) | [docs/landing/presale.md](docs/landing/presale.md) |
 | npm org `@werewolf-ui` reservation | Pending (Joey signs in to npm) | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Domain `werewolfui.dev` | Pending (candidate only) | not in repo |
-| Spacing tokens | Planned, naming not decided (4px grid agreed) | not in `alias.json` |
+| Spacing, focus ring, motion (`duration-medium/slow`, `ease-enter/exit`, `scale-pressed`), blur tokens | Pending review | `tokens/alias.json`, `packages/tokens/src/derive.mjs` |
+| Solid hover/pressed overlays, disabled and glass colors (12 more, 87 color tokens per mode) | Pending review | `packages/tokens/src/theme.mjs` |
 | Native overlay blend helper | Planned | not in build |
-| Tailwind output | Planned | not in build |
+| Tailwind v4 output | Pending review | `packages/tokens/src/tailwind.mjs` |
 | Display P3 output | Planned | not in build |
 | CLI `npx werewolf-ui`: `init`, `add`, `theme --accent`, `tokens build --platform web\|ios\|android`, `docs`, `lint [--fix]`, all with `--yes` and `--json` | Planned | `packages/cli/` (empty) |
 | MCP server, exactly 5 tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint` | Planned | `packages/mcp/` (empty) |
 | `init` writes agent rules into the user's `AGENTS.md` and `.cursor/rules` | Planned | CLI |
-| Component specs `components/<name>.spec.json` (props, variants, slots, states, token bindings, a11y role, examples) | Planned | `components/` (empty) |
-| Handwritten shadcn React components, published as the `@werewolf` registry (`components.json`) | Planned | not in repo |
-| Docs and playground (Next.js) from specs, `llms.txt`, a `.md` per page | Planned | `apps/docs/` (empty) |
+| Component specs `components/<name>.spec.json` (props, variants, slots, states, token bindings, a11y role, examples) | Pending review: schema and `button` | `components/` |
+| Handwritten shadcn React components, published as the `@werewolf` registry (`components.json`) | Pending review: `button`. Next: input, card, dialog, badge (after Button review) | `registry/werewolf/` |
+| Docs and playground (Next.js) from specs | Pending review: `/playground` (Button, dark and light side by side) | `apps/docs/` |
+| `llms.txt`, a `.md` per docs page | Planned | |
+| Registry item that installs the tokens into a consumer app | Planned (with `npx werewolf-ui init`) | |
 | Native component codegen (SwiftUI, Compose) from specs | Planned for v2 | |
 
 ## Where to read next

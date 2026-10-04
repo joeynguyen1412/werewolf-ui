@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/joeynguyen1412/werewolf-ui/components/spec.schema.json",
+  "title": "Werewolf component spec",
+  "description": "Neutral source of truth for one component. Docs, playground, MCP and future native codegen read this file. Token names are Werewolf alias tokens without the leading `--`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "name", "title", "description", "status", "element", "a11y", "anatomy", "props", "states", "tokens", "examples"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": {
+      "description": "Kebab-case id. Matches the file name (<name>.spec.json) and the registry item (@werewolf/<name>).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "status": {
+      "description": "draft: in review, API may change. stable: reviewed and published.",
+      "enum": ["draft", "stable", "deprecated"]
+    },
+    "element": {
+      "description": "Default rendered HTML element on web.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*$"
+    },
+    "a11y": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "keyboard"],
+      "properties": {
+        "role": { "description": "ARIA role, implicit or explicit.", "type": "string" },
+        "keyboard": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["keys", "action"],
+            "properties": {
+              "keys": { "type": "string" },
+              "action": { "type": "string" }
+            }
+          }
+        },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "anatomy": {
+      "description": "Named parts. `root` is required. Token bindings and slots refer to these names.",
+      "type": "object",
+      "required": ["root"],
+      "properties": { "root": { "type": "string" } },
+      "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9]*$" },
+      "additionalProperties": { "type": "string" }
+    },
+    "props": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9]*$" },
+      "additionalProperties": { "$ref": "#/$defs/prop" }
+    },
+    "slots": {
+      "description": "Content the caller passes in.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description"],
+        "properties": {
+          "description": { "type": "string" },
+          "required": { "type": "boolean" }
+        }
+      }
+    },
+    "states": {
+      "description": "Interactive states the component must render. Each one needs a binding under tokens.states, except `default`.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["default", "hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading"] }
+    },
+    "tokens": {
+      "description": "Which token sets which property on which part. Shape: base -> part -> property -> token; variants -> prop -> value -> part -> property -> token; states -> state -> part -> property -> token; variantStates -> prop -> value -> state -> part -> property -> token (a state that differs per variant, such as the hover overlay of a solid).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base"],
+      "properties": {
+        "base": { "$ref": "#/$defs/partBindings" },
+        "variants": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/$defs/partBindings" }
+          }
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/partBindings" }
+        },
+        "variantStates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": { "$ref": "#/$defs/partBindings" }
+            }
+          }
+        }
+      }
+    },
+    "guidelines": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "do": { "type": "array", "items": { "type": "string" } },
+        "dont": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "examples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "code"],
+        "properties": {
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "code": { "description": "React (TSX) usage.", "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "tokenName": {
+      "description": "An alias token name, e.g. color-text-primary or radius-element. Never a raw value.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "partBindings": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9]*$" },
+      "additionalProperties": {
+        "description": "CSS-like property -> token. `overlay` means: layer this token on top of the part's fill.",
+        "type": "object",
+        "propertyNames": { "pattern": "^[a-z][a-z-]*$" },
+        "additionalProperties": { "$ref": "#/$defs/tokenName" }
+      }
+    },
+    "prop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "description"],
+      "properties": {
+        "type": { "enum": ["enum", "boolean", "string", "number", "node", "function"] },
+        "description": { "type": "string" },
+        "values": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+        "default": {},
+        "required": { "type": "boolean" },
+        "platforms": {
+          "description": "Omit when the prop applies everywhere.",
+          "type": "array",
+          "items": { "enum": ["web", "ios", "android"] }
+        }
+      },
+      "if": { "properties": { "type": { "const": "enum" } } },
+      "then": { "properties": { "values": true }, "required": ["values"] },
+      "else": { "properties": { "values": false } }
+    }
+  }
+}

@@ -27,6 +27,16 @@
         "$value": "{_derived.neutral.inverse}",
         "$description": "Inverted surfaces such as toasts."
       },
+      "disabled": {
+        "$type": "color",
+        "$value": "{_derived.neutral.disabled}",
+        "$description": "Fill of disabled controls. Pairs with color-text-disabled and color-icon-disabled."
+      },
+      "glass": {
+        "$type": "color",
+        "$value": "{_derived.neutral.glass}",
+        "$description": "Translucent raised layer for glass panels, used with a backdrop blur. Primary text keeps 7:1 and secondary 4.5:1 over any backdrop."
+      },
       "gray": {
         "$type": "color",
         "$value": "{_derived.hue.gray.background}"
@@ -186,6 +196,11 @@
         "$type": "color",
         "$value": "{_derived.neutral.text-secondary}"
       },
+      "disabled": {
+        "$type": "color",
+        "$value": "{_derived.neutral.text-disabled}",
+        "$description": "Icons in disabled controls."
+      },
       "accent": {
         "$type": "color",
         "$value": "{_derived.accent.text}"
@@ -215,6 +230,11 @@
       "strong": {
         "$type": "color",
         "$value": "{_derived.neutral.border-strong}"
+      },
+      "glass": {
+        "$type": "color",
+        "$value": "{_derived.neutral.border-glass}",
+        "$description": "Edge of glass panels."
       },
       "gray": {
         "$type": "color",
@@ -292,6 +312,46 @@
         "$type": "color",
         "$value": "{_derived.overlay.scrim}",
         "$description": "Behind dialogs and sheets."
+      },
+      "hover-on-accent": {
+        "$type": "color",
+        "$value": "{_derived.overlay.hover-on-accent}",
+        "$description": "Layer on top of color-accent for hover. Use instead of color-overlay-hover on that solid."
+      },
+      "pressed-on-accent": {
+        "$type": "color",
+        "$value": "{_derived.overlay.pressed-on-accent}",
+        "$description": "Layer on top of color-accent for pressed. Use instead of color-overlay-pressed on that solid."
+      },
+      "hover-on-danger": {
+        "$type": "color",
+        "$value": "{_derived.overlay.hover-on-danger}",
+        "$description": "Layer on top of color-danger for hover. Use instead of color-overlay-hover on that solid."
+      },
+      "pressed-on-danger": {
+        "$type": "color",
+        "$value": "{_derived.overlay.pressed-on-danger}",
+        "$description": "Layer on top of color-danger for pressed. Use instead of color-overlay-pressed on that solid."
+      },
+      "hover-on-success": {
+        "$type": "color",
+        "$value": "{_derived.overlay.hover-on-success}",
+        "$description": "Layer on top of color-success for hover. Use instead of color-overlay-hover on that solid."
+      },
+      "pressed-on-success": {
+        "$type": "color",
+        "$value": "{_derived.overlay.pressed-on-success}",
+        "$description": "Layer on top of color-success for pressed. Use instead of color-overlay-pressed on that solid."
+      },
+      "hover-on-warning": {
+        "$type": "color",
+        "$value": "{_derived.overlay.hover-on-warning}",
+        "$description": "Layer on top of color-warning for hover. Use instead of color-overlay-hover on that solid."
+      },
+      "pressed-on-warning": {
+        "$type": "color",
+        "$value": "{_derived.overlay.pressed-on-warning}",
+        "$description": "Layer on top of color-warning for pressed. Use instead of color-overlay-pressed on that solid."
       }
     },
     "gray": {
@@ -354,6 +414,20 @@
     "$type": "dimension",
     "$value": "{_derived.border-width}"
   },
+  "outline-width": {
+    "focus-ring": {
+      "$type": "dimension",
+      "$value": "{_derived.outline.width-focus-ring}",
+      "$description": "Width of the keyboard focus ring."
+    }
+  },
+  "outline-offset": {
+    "focus-ring": {
+      "$type": "dimension",
+      "$value": "{_derived.outline.offset-focus-ring}",
+      "$description": "Gap between an element and its focus ring."
+    }
+  },
   "radius": {
     "none": {
       "$type": "dimension",
@@ -402,16 +476,79 @@
       }
     }
   },
+  "spacing": {
+    "xs": {
+      "$type": "dimension",
+      "$value": "{_derived.spacing.xs}"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "{_derived.spacing.sm}"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "{_derived.spacing.md}"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "{_derived.spacing.lg}"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "{_derived.spacing.xl}"
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$value": "{_derived.spacing.2xl}"
+    },
+    "3xl": {
+      "$type": "dimension",
+      "$value": "{_derived.spacing.3xl}"
+    },
+    "4xl": {
+      "$type": "dimension",
+      "$value": "{_derived.spacing.4xl}"
+    }
+  },
   "duration": {
     "fast": {
       "$type": "duration",
-      "$value": "{_derived.duration-fast}"
+      "$value": "{_derived.duration.fast}",
+      "$description": "Hover, press, focus, small state changes."
+    },
+    "medium": {
+      "$type": "duration",
+      "$value": "{_derived.duration.medium}",
+      "$description": "Menus, popovers, tooltips, expanding rows."
+    },
+    "slow": {
+      "$type": "duration",
+      "$value": "{_derived.duration.slow}",
+      "$description": "Dialogs, sheets, page-level transitions."
     }
   },
   "ease": {
     "standard": {
       "$type": "cubicBezier",
-      "$value": "{_derived.ease-standard}"
+      "$value": "{_derived.ease.standard}",
+      "$description": "State changes in place: hover, press, color."
+    },
+    "enter": {
+      "$type": "cubicBezier",
+      "$value": "{_derived.ease.enter}",
+      "$description": "Things arriving: menus, dialogs, toasts."
+    },
+    "exit": {
+      "$type": "cubicBezier",
+      "$value": "{_derived.ease.exit}",
+      "$description": "Things leaving."
+    }
+  },
+  "scale": {
+    "pressed": {
+      "$type": "number",
+      "$value": "{_derived.scale.pressed}",
+      "$description": "Scale of a pressed control (press feedback). Skip under prefers-reduced-motion."
     }
   },
   "shadow": {
@@ -426,6 +563,21 @@
     "high": {
       "$type": "shadow",
       "$value": "{_derived.shadow.high}"
+    }
+  },
+  "blur": {
+    "sm": {
+      "$type": "dimension",
+      "$value": "{_derived.blur.sm}"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "{_derived.blur.md}"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "{_derived.blur.lg}",
+      "$description": "Backdrop blur behind glass panels."
     }
   },
   "font": {

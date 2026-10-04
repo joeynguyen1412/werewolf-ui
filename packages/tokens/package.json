@@ -6,7 +6,12 @@
   "description": "Werewolf design tokens: seed + alias (DTCG), built to CSS, JSON, SwiftUI and Compose.",
   "scripts": {
     "build": "node src/build.mjs",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.mjs"
+  },
+  "exports": {
+    "./build": "./src/build.mjs",
+    "./tailwind": "./src/tailwind.mjs",
+    "./package.json": "./package.json"
   },
   "dependencies": {
     "colorjs.io": "^0.5.2",
