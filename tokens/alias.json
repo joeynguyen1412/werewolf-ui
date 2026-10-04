@@ -1,0 +1,502 @@
+{
+  "$description": "Public role tokens. Every value is a reference; nothing here is a raw value. Names flatten to kebab-case, DEFAULT is dropped (color.border.DEFAULT -> color-border).",
+  "color": {
+    "background": {
+      "page": {
+        "$type": "color",
+        "$value": "{_derived.neutral.page}",
+        "$description": "App canvas, the bottom-most layer."
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "{_derived.neutral.surface}",
+        "$description": "Cards, panels, table rows."
+      },
+      "raised": {
+        "$type": "color",
+        "$value": "{_derived.neutral.raised}",
+        "$description": "Popovers, menus, dropdowns, tooltips."
+      },
+      "sunken": {
+        "$type": "color",
+        "$value": "{_derived.neutral.sunken}",
+        "$description": "Inputs, wells, code blocks."
+      },
+      "inverse": {
+        "$type": "color",
+        "$value": "{_derived.neutral.inverse}",
+        "$description": "Inverted surfaces such as toasts."
+      },
+      "gray": {
+        "$type": "color",
+        "$value": "{_derived.hue.gray.background}"
+      },
+      "red": {
+        "$type": "color",
+        "$value": "{_derived.hue.red.background}"
+      },
+      "orange": {
+        "$type": "color",
+        "$value": "{_derived.hue.orange.background}"
+      },
+      "yellow": {
+        "$type": "color",
+        "$value": "{_derived.hue.yellow.background}"
+      },
+      "green": {
+        "$type": "color",
+        "$value": "{_derived.hue.green.background}"
+      },
+      "teal": {
+        "$type": "color",
+        "$value": "{_derived.hue.teal.background}"
+      },
+      "blue": {
+        "$type": "color",
+        "$value": "{_derived.hue.blue.background}"
+      },
+      "purple": {
+        "$type": "color",
+        "$value": "{_derived.hue.purple.background}"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "{color.background.red}"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "{color.background.green}"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{color.background.yellow}"
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": "{_derived.neutral.text-primary}"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{_derived.neutral.text-secondary}"
+      },
+      "tertiary": {
+        "$type": "color",
+        "$value": "{_derived.neutral.text-tertiary}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$value": "{_derived.neutral.text-disabled}"
+      },
+      "inverse": {
+        "$type": "color",
+        "$value": "{_derived.neutral.text-inverse}",
+        "$description": "Text on color-background-inverse."
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{_derived.accent.text}",
+        "$description": "Links and accent text. Meets 4.5:1 on surface."
+      },
+      "on-accent": {
+        "$type": "color",
+        "$value": "{_derived.accent.on-solid}",
+        "$description": "Text on color-accent."
+      },
+      "on-muted": {
+        "$type": "color",
+        "$value": "{_derived.accent.on-muted}",
+        "$description": "Strong text on any *-muted background."
+      },
+      "gray": {
+        "$type": "color",
+        "$value": "{_derived.hue.gray.text}",
+        "$description": "Also used for icons. Meets 4.5:1 on color-background-gray."
+      },
+      "red": {
+        "$type": "color",
+        "$value": "{_derived.hue.red.text}",
+        "$description": "Also used for icons. Meets 4.5:1 on color-background-red."
+      },
+      "orange": {
+        "$type": "color",
+        "$value": "{_derived.hue.orange.text}",
+        "$description": "Also used for icons. Meets 4.5:1 on color-background-orange."
+      },
+      "yellow": {
+        "$type": "color",
+        "$value": "{_derived.hue.yellow.text}",
+        "$description": "Also used for icons. Meets 4.5:1 on color-background-yellow."
+      },
+      "green": {
+        "$type": "color",
+        "$value": "{_derived.hue.green.text}",
+        "$description": "Also used for icons. Meets 4.5:1 on color-background-green."
+      },
+      "teal": {
+        "$type": "color",
+        "$value": "{_derived.hue.teal.text}",
+        "$description": "Also used for icons. Meets 4.5:1 on color-background-teal."
+      },
+      "blue": {
+        "$type": "color",
+        "$value": "{_derived.hue.blue.text}",
+        "$description": "Also used for icons. Meets 4.5:1 on color-background-blue."
+      },
+      "purple": {
+        "$type": "color",
+        "$value": "{_derived.hue.purple.text}",
+        "$description": "Also used for icons. Meets 4.5:1 on color-background-purple."
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "{color.text.red}"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "{color.text.green}"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{color.text.yellow}"
+      }
+    },
+    "icon": {
+      "primary": {
+        "$type": "color",
+        "$value": "{_derived.neutral.text-primary}"
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": "{_derived.neutral.text-secondary}"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "{_derived.accent.text}"
+      },
+      "on-accent": {
+        "$type": "color",
+        "$value": "{_derived.accent.on-solid}"
+      }
+    },
+    "border": {
+      "DEFAULT": {
+        "$type": "color",
+        "$value": "{_derived.neutral.border}"
+      },
+      "strong": {
+        "$type": "color",
+        "$value": "{_derived.neutral.border-strong}"
+      },
+      "gray": {
+        "$type": "color",
+        "$value": "{_derived.hue.gray.border}"
+      },
+      "red": {
+        "$type": "color",
+        "$value": "{_derived.hue.red.border}"
+      },
+      "orange": {
+        "$type": "color",
+        "$value": "{_derived.hue.orange.border}"
+      },
+      "yellow": {
+        "$type": "color",
+        "$value": "{_derived.hue.yellow.border}"
+      },
+      "green": {
+        "$type": "color",
+        "$value": "{_derived.hue.green.border}"
+      },
+      "teal": {
+        "$type": "color",
+        "$value": "{_derived.hue.teal.border}"
+      },
+      "blue": {
+        "$type": "color",
+        "$value": "{_derived.hue.blue.border}"
+      },
+      "purple": {
+        "$type": "color",
+        "$value": "{_derived.hue.purple.border}"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": "{color.border.red}"
+      },
+      "success": {
+        "$type": "color",
+        "$value": "{color.border.green}"
+      },
+      "warning": {
+        "$type": "color",
+        "$value": "{color.border.yellow}"
+      }
+    },
+    "focus-ring": {
+      "$type": "color",
+      "$value": "{_derived.accent.solid}"
+    },
+    "accent": {
+      "DEFAULT": {
+        "$type": "color",
+        "$value": "{_derived.accent.solid}",
+        "$description": "The chosen accent. Buttons, selected states."
+      },
+      "muted": {
+        "$type": "color",
+        "$value": "{_derived.accent.muted}",
+        "$description": "Subtle accent fill."
+      }
+    },
+    "overlay": {
+      "hover": {
+        "$type": "color",
+        "$value": "{_derived.overlay.hover}",
+        "$description": "Layer on top of any fill for hover."
+      },
+      "pressed": {
+        "$type": "color",
+        "$value": "{_derived.overlay.pressed}",
+        "$description": "Layer on top of any fill for pressed."
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "{_derived.overlay.scrim}",
+        "$description": "Behind dialogs and sheets."
+      }
+    },
+    "gray": {
+      "$type": "color",
+      "$value": "{_derived.hue.gray.solid}",
+      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+    },
+    "red": {
+      "$type": "color",
+      "$value": "{_derived.hue.red.solid}",
+      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+    },
+    "orange": {
+      "$type": "color",
+      "$value": "{_derived.hue.orange.solid}",
+      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+    },
+    "yellow": {
+      "$type": "color",
+      "$value": "{_derived.hue.yellow.solid}",
+      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+    },
+    "green": {
+      "$type": "color",
+      "$value": "{_derived.hue.green.solid}",
+      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+    },
+    "teal": {
+      "$type": "color",
+      "$value": "{_derived.hue.teal.solid}",
+      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+    },
+    "blue": {
+      "$type": "color",
+      "$value": "{_derived.hue.blue.solid}",
+      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+    },
+    "purple": {
+      "$type": "color",
+      "$value": "{_derived.hue.purple.solid}",
+      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+    },
+    "danger": {
+      "$type": "color",
+      "$value": "{color.red}",
+      "$description": "Alias of color-red."
+    },
+    "success": {
+      "$type": "color",
+      "$value": "{color.green}",
+      "$description": "Alias of color-green."
+    },
+    "warning": {
+      "$type": "color",
+      "$value": "{color.yellow}",
+      "$description": "Alias of color-yellow."
+    }
+  },
+  "border-width": {
+    "$type": "dimension",
+    "$value": "{_derived.border-width}"
+  },
+  "radius": {
+    "none": {
+      "$type": "dimension",
+      "$value": "{_derived.radius.none}"
+    },
+    "inner": {
+      "$type": "dimension",
+      "$value": "{_derived.radius.inner}"
+    },
+    "element": {
+      "$type": "dimension",
+      "$value": "{_derived.radius.element}"
+    },
+    "container": {
+      "$type": "dimension",
+      "$value": "{_derived.radius.container}"
+    },
+    "page": {
+      "$type": "dimension",
+      "$value": "{_derived.radius.page}"
+    },
+    "full": {
+      "$type": "dimension",
+      "$value": "{_derived.radius.full}"
+    }
+  },
+  "size": {
+    "element": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "{_derived.size.element-sm}"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{_derived.size.element-md}"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{_derived.size.element-lg}"
+      }
+    }
+  },
+  "duration": {
+    "fast": {
+      "$type": "duration",
+      "$value": "{_derived.duration-fast}"
+    }
+  },
+  "ease": {
+    "standard": {
+      "$type": "cubicBezier",
+      "$value": "{_derived.ease-standard}"
+    }
+  },
+  "shadow": {
+    "low": {
+      "$type": "shadow",
+      "$value": "{_derived.shadow.low}"
+    },
+    "med": {
+      "$type": "shadow",
+      "$value": "{_derived.shadow.med}"
+    },
+    "high": {
+      "$type": "shadow",
+      "$value": "{_derived.shadow.high}"
+    }
+  },
+  "font": {
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": "{_derived.font.family-sans}"
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": "{_derived.font.family-mono}"
+      }
+    },
+    "size": {
+      "xs": {
+        "$type": "dimension",
+        "$value": "{_derived.font.size-xs}"
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": "{_derived.font.size-sm}"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{_derived.font.size-md}"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{_derived.font.size-lg}"
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "{_derived.font.size-xl}"
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": "{_derived.font.weight-regular}"
+      },
+      "medium": {
+        "$type": "fontWeight",
+        "$value": "{_derived.font.weight-medium}"
+      },
+      "semibold": {
+        "$type": "fontWeight",
+        "$value": "{_derived.font.weight-semibold}"
+      }
+    }
+  },
+  "heading-1": {
+    "size": {
+      "$type": "dimension",
+      "$value": "{_derived.type.heading-1.size}"
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "$value": "{_derived.type.heading-1.weight}"
+    },
+    "leading": {
+      "$type": "number",
+      "$value": "{_derived.type.heading-1.leading}"
+    }
+  },
+  "heading-2": {
+    "size": {
+      "$type": "dimension",
+      "$value": "{_derived.type.heading-2.size}"
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "$value": "{_derived.type.heading-2.weight}"
+    },
+    "leading": {
+      "$type": "number",
+      "$value": "{_derived.type.heading-2.leading}"
+    }
+  },
+  "heading-3": {
+    "size": {
+      "$type": "dimension",
+      "$value": "{_derived.type.heading-3.size}"
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "$value": "{_derived.type.heading-3.weight}"
+    },
+    "leading": {
+      "$type": "number",
+      "$value": "{_derived.type.heading-3.leading}"
+    }
+  },
+  "body": {
+    "size": {
+      "$type": "dimension",
+      "$value": "{_derived.type.body.size}"
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "$value": "{_derived.type.body.weight}"
+    },
+    "leading": {
+      "$type": "number",
+      "$value": "{_derived.type.body.leading}"
+    }
+  }
+}

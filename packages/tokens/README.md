@@ -1,0 +1,39 @@
+# @werewolf-ui/tokens
+
+Builds Werewolf tokens from two DTCG files:
+
+- `tokens/seed.json`: the user's choices (`accent`, `gray-tint`, `radius-base`, `density`). `wolf theme` writes only this file.
+- `tokens/alias.json`: the public role names. Every value is a reference, never a raw value.
+
+Pipeline: seed -> `_derived` (internal, per mode, computed in OKLCH by `src/derive.mjs`) -> alias -> outputs. `_derived` never ships.
+
+```bash
+npm run build:tokens                      # uses tokens/seed.json (fails while accent is TBD)
+node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out dist/tokens
+npm test
+```
+
+Outputs in `dist/tokens/`:
+
+| Path | What |
+| --- | --- |
+| `web/werewolf.css` | CSS variables. Dark on `:root`, light under `[data-theme="light"]` |
+| `json/<mode>.json` | Flat `name -> value` map plus `chartPalette` (for CLI, MCP, docs) |
+| `ios/Werewolf<Mode>.swift` | SwiftUI `Color` / `CGFloat` constants plus `chartPalette` |
+| `android/Werewolf<Mode>.kt` | Compose `Color` / `dp` / `sp` constants plus `chartPalette` |
+
+Naming: path segments joined with `-`, `DEFAULT` dropped (`color.border.DEFAULT` -> `color-border`). Native names are camelCase (`colorBorder`).
+
+## Status
+- Color math: `src/theme.mjs` (the Designer's theme generator) feeds `deriveColors` in `src/derive.mjs`, which has the same input and output shape as the old stub. Rules:
+  - All math is in OKLCH and every color stays inside sRGB. `gray-tint` is 0..1 and grey chroma = `gray-tint x 0.02`.
+  - Text must reach 7:1 / 4.5:1 / 3:1 on surface (primary / secondary / tertiary).
+  - `color-accent` keeps the seed when the seed is >= 3:1 on the page and white or `#0a0a0a` reaches 4.5:1 on it (the higher ratio wins). Otherwise only lightness changes.
+  - `color-text-accent` and `color-text-<hue>` need >= 4.5:1 and APCA Lc >= 60 on surface and on their muted / background color. `color-text-on-muted` needs >= 7:1.
+  - Hue solids follow the accent rule (fixed hues: red 25, orange 50, yellow 85, green 150, teal 190, blue 255, purple 300).
+  - APCA comes from `colorjs.io` (MIT).
+  - `deriveColors` throws if any check fails.
+- `radius-base` takes a preset (`sharp`, `default`, `pill`) or a px value. Preset steps (inner / element / container / page, px) signed off by Designer: `sharp` 2/4/6/8, `default` 4/8/12/16, `pill` 6/full/16/24; `full` is 9999.
+- Non-color values (radius steps, sizes, type scale, shadows) are drafts on a 4px grid, pending Designer sign-off.
+- `tokens/chart-palette.json` order comes from the CVD / CIEDE2000 analysis in `theme.mjs`: red, blue, yellow, teal, green, orange, purple. The first 4 series reach dE00 >= 11.4 under protan, deutan and tritan simulation in both modes (tested >= 10). Series 5-7 fall to 5.3 / 2.2 / 1.5, so charts with more than 4 series need labels or patterns.
+- Shadows and easing are web only in v1. Colors are sRGB; Display P3 output is not done yet.

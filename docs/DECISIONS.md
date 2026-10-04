@@ -22,6 +22,10 @@
 - `wolf lint`: errors on hardcoded hex and unknown token names; suggests the nearest alias, `--fix` replaces.
 - Validation: run an Astryx-style token naming vibe test (5 agents, 10 prompts, 3 blind judges) plus `wolf lint --json` metrics.
 - Investtal design system is company property: reference structure and naming only, copy no code.
+- `gray-tint` is a 0..1 scale: grey chroma = `gray-tint` x 0.02 (0 = pure neutral; old raw chroma 0.005 = 0.25). `wolf theme`, the token build and the docs all use this scale.
+- Accent rule: the seed stays exact unless it fails 3:1 against `color-background-page` (WCAG 1.4.11 non-text contrast, because `color-focus-ring` and button boundaries use the accent), or neither white nor `#0a0a0a` reaches 4.5:1 as `color-text-on-accent`. In either case only lightness is adjusted (hue kept, chroma clamped to sRGB).
+- Charts: `chartPalette` order is red, blue, yellow, teal, green, orange, purple. The first 4 series have min dE2000 11.4 under protan / deutan / tritan simulation in both modes. Charts with more than 4 series must use direct labels or patterns.
+- APCA: `apca-w3` is not used because of its license (W3/WCAG web use only, AGPL otherwise). `colorjs.io` (MIT) is used instead and gives identical Lc values.
 
 ## Open
 - "Commercial" meaning: paid license/subscription (needs auth + billing in v1) or public portfolio product.

@@ -1,0 +1,125 @@
+// Seed -> internal `_derived` tokens for one mode.
+// Color math lives in `theme.mjs` (Designer's theme generator: OKLCH, sRGB gamut, WCAG 2 + APCA).
+// `deriveColors` keeps the original stub's input and output shape.
+import { generateTheme, HUES as HUE_SPEC } from './theme.mjs';
+
+// Fixed OKLCH hues of the hue palette (gray uses the seed hue).
+export const HUES = Object.fromEntries(Object.entries(HUE_SPEC).filter(([, v]) => v).map(([k, v]) => [k, v.h]));
+
+const NEUTRAL_KEYS = ['page', 'surface', 'raised', 'sunken', 'inverse'];
+const TEXT_KEYS = ['text-primary', 'text-secondary', 'text-tertiary', 'text-disabled', 'text-inverse', 'border', 'border-strong'];
+const PALETTE = ['gray', ...Object.keys(HUES)];
+
+// Both modes come from one generator run; cache it so dark + light builds compute once per seed.
+const cache = new Map();
+export function themeFor(seed) {
+  const key = JSON.stringify([seed.accent, seed['gray-tint'] ?? 0]);
+  if (!cache.has(key)) cache.set(key, generateTheme(seed));
+  return cache.get(key);
+}
+
+/**
+ * @param {{ accent: string, 'gray-tint'?: number }} seed  seed values (accent hex, gray-tint 0..1)
+ * @param {'dark'|'light'} mode
+ * @returns {{ neutral: Record<string,string>, accent: { solid, 'on-solid', muted, text, 'on-muted' },
+ *             hue: Record<string,{ solid, background, border, text }>, overlay: { hover, pressed, scrim } }}  hex strings
+ */
+export function deriveColors(seed, mode) {
+  if (mode !== 'dark' && mode !== 'light') throw new Error(`mode must be "dark" or "light", got "${mode}"`);
+  const theme = themeFor(seed);
+  const failures = theme.checks.filter((c) => !c.pass);
+  if (failures.length) {
+    throw new Error(`theme generator: ${failures.length} contrast/gamut check(s) failed: ` +
+      failures.map((f) => `${f.mode} ${f.token} on ${f.on} ${f.metric} ${f.value} < ${f.min}`).join('; '));
+  }
+  const t = theme.tokens[mode];
+  const h = (k) => t[k].hex;
+  return {
+    neutral: Object.fromEntries([
+      ...NEUTRAL_KEYS.map((k) => [k, h(`background-${k}`)]),
+      ...TEXT_KEYS.map((k) => [k, h(k)]),
+    ]),
+    accent: {
+      solid: h('accent'),
+      'on-solid': h('on-accent'),
+      muted: h('accent-muted'),
+      text: h('text-accent'),
+      'on-muted': h('text-on-muted'),
+    },
+    hue: Object.fromEntries(PALETTE.map((name) => [name, {
+      solid: h(name),
+      background: h(`background-${name}`),
+      border: h(`border-${name}`),
+      text: h(`text-${name}`),
+    }])),
+    overlay: { hover: h('overlay-hover'), pressed: h('overlay-pressed'), scrim: h('overlay-scrim') },
+  };
+}
+
+// radius-base: a preset name or a px value. DRAFT steps, pending Designer sign-off.
+export const RADIUS_PRESETS = {
+  sharp: { inner: 2, element: 4, container: 6, page: 8 },
+  default: { inner: 4, element: 8, container: 12, page: 16 },
+  pill: { inner: 6, element: 9999, container: 16, page: 24 }, // pill buttons and inputs; full is always 9999
+};
+export function radiusScale(value = 'default') {
+  const px = (n) => `${n}px`;
+  const preset = RADIUS_PRESETS[value];
+  if (preset) return Object.fromEntries(Object.entries(preset).map(([k, n]) => [k, px(n)]));
+  const base = parseFloat(value);
+  if (!Number.isFinite(base) || base < 0) {
+    throw new Error(`seed.radius-base must be one of ${Object.keys(RADIUS_PRESETS).join(', ')} or a px value, got "${value}"`);
+  }
+  return { inner: px(Math.max(base - 4, 0)), element: px(base), container: px(base + 4), page: px(base + 8) };
+}
+
+// Non-color scales. DRAFT values on a 4px grid, pending Designer sign-off.
+export function deriveScales(seed) {
+  const density = { compact: -4, default: 0, comfortable: 4 }[seed.density] ?? 0;
+  const px = (n) => `${n}px`;
+  return {
+    'border-width': '1px',
+    radius: { none: '0px', ...radiusScale(seed['radius-base']), full: '9999px' },
+    size: { 'element-sm': px(28 + density), 'element-md': px(36 + density), 'element-lg': px(44 + density) },
+    'duration-fast': '120ms',
+    'ease-standard': [0.2, 0, 0, 1],
+    shadow: {
+      low: { color: '#0000001f', offsetX: '0px', offsetY: '1px', blur: '2px', spread: '0px' },
+      med: { color: '#00000029', offsetX: '0px', offsetY: '4px', blur: '12px', spread: '0px' },
+      high: { color: '#00000033', offsetX: '0px', offsetY: '12px', blur: '32px', spread: '0px' },
+    },
+    font: {
+      'family-sans': ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      'family-mono': ['Geist Mono', 'ui-monospace', 'monospace'],
+      'size-xs': '12px', 'size-sm': '13px', 'size-md': '14px', 'size-lg': '16px', 'size-xl': '18px',
+      'weight-regular': 400, 'weight-medium': 500, 'weight-semibold': 600,
+    },
+    type: {
+      'heading-1': { size: '32px', weight: 500, leading: 1.2 },
+      'heading-2': { size: '24px', weight: 500, leading: 1.25 },
+      'heading-3': { size: '18px', weight: 500, leading: 1.3 },
+      body: { size: '14px', weight: 400, leading: 1.5 },
+    },
+  };
+}
+
+// Wrap plain values as DTCG tokens under `_derived`.
+export function derivedTokens(seed, mode) {
+  const typeOf = (path, v) => {
+    if (path[0] === 'shadow') return 'shadow';
+    if (path.at(-1) === 'leading') return 'number';
+    if (String(path.at(-1)).startsWith('weight') || path.at(-1) === 'weight') return 'fontWeight';
+    if (String(path.at(-1)).startsWith('family')) return 'fontFamily';
+    if (path[0] === 'ease-standard') return 'cubicBezier';
+    if (path[0] === 'duration-fast') return 'duration';
+    if (typeof v === 'string' && v.startsWith('#')) return 'color';
+    return 'dimension';
+  };
+  const wrap = (obj, path = []) => {
+    if (Array.isArray(obj) || typeof obj !== 'object' || obj === null || path[0] === 'shadow' && path.length === 2) {
+      return { $type: typeOf(path, obj), $value: obj };
+    }
+    return Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, wrap(v, [...path, k])]));
+  };
+  return { _derived: { ...wrap(deriveColors(seed, mode)), ...wrap(deriveScales(seed)) } };
+}

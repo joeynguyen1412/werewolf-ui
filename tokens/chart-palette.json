@@ -1,0 +1,12 @@
+{
+  "$description": "Chart series order, CVD-optimised by the theme generator (packages/tokens/src/theme.mjs). Gray is excluded (reserved for \"other\" / no data); red and green are never adjacent. Order = greedy max-min of the worst-case CIEDE2000 between color-<hue> solids under normal, protan, deutan and tritan vision (Machado 2009, severity 1) in both modes. Achieved floor for the first 4 series: dE00 11.42 (yellow vs teal) on the OKLCH values, 11.54 on the shipped hex; tested >= 10. Series 5-7 drop to 5.25 / 2.24 / 1.45, so use more than 4 series only with labels or patterns.",
+  "order": [
+    "red",
+    "blue",
+    "yellow",
+    "teal",
+    "green",
+    "orange",
+    "purple"
+  ]
+}
