@@ -1,6 +1,20 @@
-# Pro pre-sale landing page (copy draft v0.1)
+# Pro pre-sale landing page (copy draft v0.2)
 
-Status: draft for Joey. Anything in [brackets] is a placeholder and must be filled or cut before publishing. No user counts, quotes or reviews anywhere until they are real. SEO title, meta and keywords: Marketer.
+Status: draft for Joey. Anything in [brackets] is a placeholder and must be filled or cut before publishing. No user counts, quotes or reviews until they are real.
+
+Rule for this page: present tense only for what exists on `main`. Everything else is marked **Coming**. Before publishing, re-check every present-tense line against `main`.
+
+Prerequisite: the token build fails while `seed.accent` is `TBD`. The export lines below are only true after the default seed PR is merged and `npm run build:tokens` passes.
+
+## SEO (from Marketer)
+
+- Title (49 chars): `Werewolf UI: A Design System for AI Coding Agents`
+- Meta description: `Design tokens your AI coding agent can read, plus contrast-checked light and dark themes from one accent color. Pro pre-sale: $9 for 100 keys.`
+- OG title: `Stop shipping UI that looks generated` (if hero C is picked)
+- Slug: `/pro`
+- Primary keyword: `design system for AI coding agents`
+- Secondary: `design tokens for Cursor`, `Claude Code design system`, `accessible color theme generator`, `vibe coding UI`. Add `MCP design system` when MCP ships.
+- No search volume data yet. Keywords are hypotheses until checked in Search Console or a keyword tool.
 
 ---
 
@@ -8,39 +22,43 @@ Status: draft for Joey. Anything in [brackets] is a placeholder and must be fill
 
 H1, pick one:
 - A. Your agent builds the app. Werewolf makes it look designed.
-- B. A design system your coding agent actually follows.
+- B. Design tokens your coding agent can actually follow.
 - C. Stop shipping UI that looks generated.
 
 Subhead:
-Werewolf gives Cursor, Claude Code and other MCP-capable agents real design rules: tokens, a CLI and an MCP server. Your app stops looking like every other generated app.
+Werewolf starts with the part agents get wrong most: color. Pick one accent and get a full set of role-named tokens for light and dark mode, contrast-checked, ready for web, iOS and Android.
 
 Primary button: Get Pro for $9
-Secondary link: Start free
+Secondary link: See the free tokens [link once published]
 
 Under the button: One-time payment. [N] of 100 pre-sale keys left. [live count from Polar, hide if it can't be live]
 
 ## The problem
 
-Ask an agent for a dashboard and you get the same purple gradient, the same cards, the same radius on everything. The model can write the code. It just has no system to follow, so it guesses.
+Ask an agent for a dashboard and you get the same purple gradient, the same grey-on-grey text, the same radius on everything. The model can write the code. It just has no system to follow, so it guesses.
 
-## How it works
+## What you get today
 
-1. **Pick one accent color.** Werewolf builds the full accent set for light and dark mode and checks contrast for you. Text on your buttons stays readable without you thinking about it.
-2. **Connect the MCP server.** Your agent can list components, search the docs, generate a theme and lint its own output, inside the chat you already use.
-3. **Run `npx werewolf-ui lint`.** It catches hardcoded hex values and made-up token names. `--fix` swaps in the right token.
+1. **One accent color in, a full theme out.** Werewolf builds the accent, its muted version, and the text and icon colors that sit on it, for light and dark mode. The accent keeps your exact color unless it fails contrast, and then only its lightness changes.
+2. **Token names an agent can read.** `color-text-secondary`, `color-background-raised`, `color-text-on-accent`. The name says where it goes, so the agent doesn't have to guess what `blue-500` is for.
+3. **Eight hues with rules.** Gray, red, orange, yellow, green, teal, blue and purple, each with a solid, a background, a border and a text color. Badges and banners get 4.5:1 text contrast by default.
+4. **Exports for every platform.** CSS variables, JSON, SwiftUI and Jetpack Compose.
 
-## Free, for everyone
+## Coming
 
-- Design tokens with role names an agent can read, like `color-text-secondary` or `color-background-raised`. Exports to CSS variables, Tailwind, JSON, SwiftUI and Compose.
-- The `werewolf-ui` CLI.
-- The MCP server with 5 tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint`.
-- Docs written for agents, with `llms.txt` and a Markdown copy of every page.
+- **CLI.** `npx werewolf-ui` to generate a theme and lint your code for hardcoded colors.
+- **MCP server.** So Cursor, Claude Code and other MCP-capable agents can look up tokens and check their own output in the chat.
+- **Components** built on shadcn.
+- **Tailwind** export.
+- **Agent-ready docs** with `llms.txt`.
 
-[install command once the CLI ships]
+[Order and dates for Coming items: Joey to confirm, or drop dates entirely]
 
-## Pro
+## Free vs Pro
 
-[Joey to define what Pro includes. Nothing below this line until it is decided.]
+The core stays free: the tokens and theme generator now, and the CLI and MCP server when they ship.
+
+**Pro:** [Joey to define what Pro includes. Nothing here until it is decided.]
 
 - [item]
 - [item]
@@ -59,13 +77,13 @@ I'm Joey Nguyen, a product designer. I've worked in UX/UI for 6 years. [one line
 ## FAQ
 
 **Does it work with my tool?**
-Anything that supports MCP can use the server, which includes Cursor and Claude Code. Without MCP, the tokens, CLI and docs still work, and your agent can read the docs through `llms.txt`.
+The tokens are plain CSS variables and JSON, so any project and any agent can use them. Direct agent support through MCP is coming.
 
 **Is it built on shadcn?**
-Yes. If your project already uses shadcn, Werewolf fits in.
+The components will be. They're not out yet.
 
 **What about iOS and Android?**
-SwiftUI and Compose get the tokens and themes now. Native components come later.
+SwiftUI and Compose get the same tokens as the web. Native components come later.
 
 **Is this a subscription?**
 No. You pay once and get a license key.
