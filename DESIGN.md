@@ -316,6 +316,24 @@ Use `md` by default. Use `lg` for primary touch targets on mobile: 44px matches 
 
 **Spacing:** a 4px grid is agreed, but there are **no spacing tokens on `main`** and no naming yet. Until they exist, use multiples of 4px and do not invent `--space-*` or `--spacing-*` names in shipped code. This is an open question (14).
 
+### 9.1 Icon size and weight
+
+Phosphor Icons only (see 2). Phosphor ships six weights; mixing them makes a UI look unfinished, so only two are allowed.
+
+| Weight | Use for |
+| --- | --- |
+| `regular` | Default for every icon |
+| `fill` | Selected or on state only: active nav item, toggled icon button, filled star or bookmark. The off state uses `regular` of the same icon |
+
+Do not use `thin`, `light`, `bold` or `duotone`.
+
+| Where | Icon size |
+| --- | --- |
+| Inputs, selects, `size-element-sm` and `size-element-md` controls, menu items, badges | 16px |
+| `size-element-lg` controls, navigation (sidebar, tab bar) | 20px |
+
+Icon sizes stay the same across densities. Always pass `size` and `weight` explicitly, or set them once with Phosphor's `IconContext`; do not rely on the 1em default, which follows the font size. Color comes from `color-icon-*` (or `color-text-<hue>` for hue icons, `color-icon-on-*` on solids). Any other size (empty states, illustrations) needs a design decision and must be a multiple of 4px.
+
 ## 10. Typography
 
 **Draft values.** Fonts: Geist (UI) and JetBrains Mono (code, labels), with system fallbacks. Fonts are referenced by name; the repo does not bundle font files.
