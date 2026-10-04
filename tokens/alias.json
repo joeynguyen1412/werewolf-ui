@@ -160,6 +160,21 @@
       "warning": {
         "$type": "color",
         "$value": "{color.text.yellow}"
+      },
+      "on-danger": {
+        "$type": "color",
+        "$value": "{_derived.status.danger.on-solid}",
+        "$description": "Text on color-danger. Meets 4.5:1. Pairs with color-danger only, never with color-red."
+      },
+      "on-success": {
+        "$type": "color",
+        "$value": "{_derived.status.success.on-solid}",
+        "$description": "Text on color-success. Meets 4.5:1. Pairs with color-success only, never with color-green."
+      },
+      "on-warning": {
+        "$type": "color",
+        "$value": "{_derived.status.warning.on-solid}",
+        "$description": "Text on color-warning. Meets 4.5:1. Pairs with color-warning only, never with color-yellow."
       }
     },
     "icon": {
@@ -178,6 +193,18 @@
       "on-accent": {
         "$type": "color",
         "$value": "{_derived.accent.on-solid}"
+      },
+      "on-danger": {
+        "$type": "color",
+        "$value": "{_derived.status.danger.on-solid}"
+      },
+      "on-success": {
+        "$type": "color",
+        "$value": "{_derived.status.success.on-solid}"
+      },
+      "on-warning": {
+        "$type": "color",
+        "$value": "{_derived.status.warning.on-solid}"
       }
     },
     "border": {
@@ -310,17 +337,17 @@
     "danger": {
       "$type": "color",
       "$value": "{color.red}",
-      "$description": "Alias of color-red."
+      "$description": "Alias of color-red. Unlike the hue solids, it takes text and icons, but only color-text-on-danger and color-icon-on-danger."
     },
     "success": {
       "$type": "color",
       "$value": "{color.green}",
-      "$description": "Alias of color-green."
+      "$description": "Alias of color-green. Unlike the hue solids, it takes text and icons, but only color-text-on-success and color-icon-on-success."
     },
     "warning": {
       "$type": "color",
       "$value": "{color.yellow}",
-      "$description": "Alias of color-yellow."
+      "$description": "Alias of color-yellow. Unlike the hue solids, it takes text and icons, but only color-text-on-warning and color-icon-on-warning."
     }
   },
   "border-width": {

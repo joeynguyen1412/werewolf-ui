@@ -208,12 +208,11 @@ export function generateTheme(seedIn) {
     t['focus-ring'] = t['accent'];       refs[mode]['focus-ring'] = 'accent';
 
     // hue palette: color-<hue>, color-background-<hue>, color-border-<hue>, color-text-<hue>
-    const on = {};
     for (const [hue, b] of Object.entries(HUES)) {
       const base = b ? { ...make(b.l, b.c, b.h), cSeed: b.c } : { ...n(0.56), cSeed: grayC };
       const solid = solveSolid(base, page);
       if (solid.adjusted) notes.push(`${mode}: color-${hue} base L ${base.l} -> ${solid.color.l} (solid rule: 3:1 vs page, on-color 4.5:1)`);
-      t[hue] = solid.color; on[hue] = solid.on;
+      t[hue] = solid.color;
       t[`background-${hue}`] = muted(base, mode);
       t[`border-${hue}`] = make(light ? 0.85 : 0.40, Math.min(base.cSeed * 0.5, 0.1), base.h);
       t[`text-${hue}`] = solveText({ H: base.h, C: base.cSeed, bgs: [surface, t[`background-${hue}`]], wcagMin: 4.5, apcaMin: 60, preferL: solid.color.l, dir });
@@ -223,7 +222,11 @@ export function generateTheme(seedIn) {
       t[s] = t[hue];                              refs[mode][s] = hue;
       t[`${s}-muted`] = t[`background-${hue}`];   refs[mode][`${s}-muted`] = `background-${hue}`;
       t[`text-${s}`] = t[`text-${hue}`];          refs[mode][`text-${s}`] = `text-${hue}`;
-      t[`on-${s}`] = on[hue];
+      // On-status foreground (status solids only, not the 8 hues): same rule as on-accent, i.e. white or
+      // #0a0a0a, whichever has the higher WCAG ratio on the solid. The solid is used as solveSolid returned
+      // it; nothing here moves it. The `text-on-<status>` check below fails the build if it is below 4.5:1.
+      t[`text-on-${s}`] = bestOn(t[s]).c;
+      t[`icon-on-${s}`] = t[`text-on-${s}`];      refs[mode][`icon-on-${s}`] = `text-on-${s}`;
     }
 
     // overlays (fixed by spec)
@@ -252,7 +255,8 @@ export function generateTheme(seedIn) {
     }
     for (const s of Object.keys(STATUS)) {
       check(mode, s, t[s], 'background-page', page, 'wcag', 3);
-      check(mode, `on-${s}`, t[`on-${s}`], s, t[s], 'wcag', 4.5);
+      check(mode, `text-on-${s}`, t[`text-on-${s}`], s, t[s], 'wcag', 4.5);
+      check(mode, `icon-on-${s}`, t[`icon-on-${s}`], s, t[s], 'wcag', 4.5);
     }
     for (const hue of Object.keys(HUES)) {
       check(mode, hue, t[hue], 'background-page', page, 'wcag', 3);

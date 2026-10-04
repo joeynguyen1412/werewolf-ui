@@ -1,7 +1,7 @@
 // Seed -> internal `_derived` tokens for one mode.
 // Color math lives in `theme.mjs` (Designer's theme generator: OKLCH, sRGB gamut, WCAG 2 + APCA).
 // `deriveColors` keeps the original stub's input and output shape.
-import { generateTheme, HUES as HUE_SPEC } from './theme.mjs';
+import { generateTheme, HUES as HUE_SPEC, STATUS } from './theme.mjs';
 
 // Fixed OKLCH hues of the hue palette (gray uses the seed hue).
 export const HUES = Object.fromEntries(Object.entries(HUE_SPEC).filter(([, v]) => v).map(([k, v]) => [k, v.h]));
@@ -22,7 +22,8 @@ export function themeFor(seed) {
  * @param {{ accent: string, 'gray-tint'?: number }} seed  seed values (accent hex, gray-tint 0..1)
  * @param {'dark'|'light'} mode
  * @returns {{ neutral: Record<string,string>, accent: { solid, 'on-solid', muted, text, 'on-muted' },
- *             hue: Record<string,{ solid, background, border, text }>, overlay: { hover, pressed, scrim } }}  hex strings
+ *             hue: Record<string,{ solid, background, border, text }>,
+ *             status: Record<'danger'|'success'|'warning',{ 'on-solid' }>, overlay: { hover, pressed, scrim } }}  hex strings
  */
 export function deriveColors(seed, mode) {
   if (mode !== 'dark' && mode !== 'light') throw new Error(`mode must be "dark" or "light", got "${mode}"`);
@@ -52,6 +53,8 @@ export function deriveColors(seed, mode) {
       border: h(`border-${name}`),
       text: h(`text-${name}`),
     }])),
+    // Foreground on the status solids only (color-danger / -success / -warning). The 8 hue solids get none.
+    status: Object.fromEntries(Object.keys(STATUS).map((s) => [s, { 'on-solid': h(`text-on-${s}`) }])),
     overlay: { hover: h('overlay-hover'), pressed: h('overlay-pressed'), scrim: h('overlay-scrim') },
   };
 }

@@ -131,7 +131,7 @@ Values on `main` (dark / light). Hue values do not depend on the accent (any see
 | blue | `#127eee` / `#127eee` | `#112238` / `#e4f0ff` | `#20487a` / `#add1ff` | `#82b9ff` / `#006bd0` |
 | purple | `#914de6` / `#914de6` | `#251c36` / `#f1ebff` | `#503975` / `#d6c1ff` | `#c6a5ff` / `#8b45de` |
 
-Total color tokens per mode: 25 core + 32 hue = 57. Status aliases (5.3) add names, not values.
+Total color tokens per mode: 25 core + 32 hue = 57. Status aliases (5.3) add 12 names, not values. The 6 on-status tokens (5.3) bring the total to 75.
 
 Do:
 - Badge or banner: `color-background-<hue>` + `color-text-<hue>`, plus `color-border-<hue>` if it needs an outline. This pair always reaches 4.5:1.
@@ -139,7 +139,7 @@ Do:
 - Status dot next to a label: `color-<hue>` for the dot, a neutral text token for the label.
 
 Don't:
-- Never put text or icons on `color-<hue>`. No token pairs with the solid, so contrast is not guaranteed.
+- Never put text or icons on `color-<hue>`. No token pairs with the solid, so contrast is not guaranteed. The only exception is the status solids with their on-status tokens (5.3).
 - Don't use `color-text-<hue>` for body text. It is for short status labels and icons.
 - Don't lighten, darken or mix hue values. Raise a missing need instead.
 
@@ -148,6 +148,18 @@ Don't:
 `danger`, `success` and `warning` are reference aliases of red, green and yellow. They exist for all four properties: `color-danger`, `color-background-danger`, `color-border-danger`, `color-text-danger` (same for success and warning). `color-text-danger` and `color-text-red` have the same value. Use the status name when the meaning is status, the hue name when it is just a color (a tag, a chart).
 
 There is no `info` alias. Use blue (`color-background-blue`, `color-text-blue`) for informational messages.
+
+#### On-status tokens
+
+The status solids are the only `color-<hue>` values that take text and icons, and only with their own token. Each value is white or `#0a0a0a`, whichever has the higher contrast on that solid (same rule as `color-text-on-accent`), and must reach 4.5:1. Icon and text have the same value. Values below: violet fixture, dark / light (status solids do not depend on the seed).
+
+| Token | Use for | Dark | Light |
+| --- | --- | --- | --- |
+| `color-text-on-danger`, `color-icon-on-danger` | Label and icon on `color-danger` (`#e72c35` / `#e72c35`), 4.53:1 | `#0a0a0a` | `#0a0a0a` |
+| `color-text-on-success`, `color-icon-on-success` | Label and icon on `color-success` (`#17a750` / `#17a750`), 6.30:1 | `#0a0a0a` | `#0a0a0a` |
+| `color-text-on-warning`, `color-icon-on-warning` | Label and icon on `color-warning` (`#edb417` / `#bc8d00`), 10.48:1 / 6.54:1 | `#0a0a0a` | `#0a0a0a` |
+
+Don't pair an on-status token with `color-red`, `color-green`, `color-yellow`, another status solid or a `color-background-<status>`.
 
 ### 5.4 How colors are generated
 
@@ -215,6 +227,7 @@ Every row is a check in `theme.mjs` (both modes) and most are repeated on the bu
 | `color-text-inverse` | `color-background-inverse` | 7:1 |
 | `color-accent`, `color-focus-ring` | `color-background-page` | 3:1 |
 | `color-text-on-accent`, `color-icon-on-accent` | `color-accent` | 4.5:1 |
+| `color-text-on-<status>`, `color-icon-on-<status>` (danger, success, warning) | `color-<status>` | 4.5:1 |
 | `color-text-accent` | `color-background-surface` and `color-accent-muted` | 4.5:1 and APCA Lc 60 |
 | `color-text-on-muted` | `color-accent-muted` | 7:1 (generator also targets APCA Lc 75) |
 | `color-<hue>` (and danger, success, warning) | `color-background-page` | 3:1 |

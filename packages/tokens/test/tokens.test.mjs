@@ -9,6 +9,7 @@ import { build } from '../src/build.mjs';
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const alias = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/alias.json'), 'utf8'));
 const HUES = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple'];
+const STATUS = ['danger', 'success', 'warning'];
 // Hard cases on purpose: yellow and near-black accents.
 const SEEDS = { violet: '#7c5cff', blue: '#2563eb', green: '#16a34a', orange: '#f97316', yellow: '#facc15', nearblack: '#111111' };
 
@@ -19,6 +20,14 @@ function walk(obj, fn, p = []) {
 
 test('alias.json holds references only, no raw values', () => {
   walk(alias, (t, p) => assert.match(String(t.$value), /^\{[^}]+\}$/, `${p.join('.')} is not a reference`));
+});
+
+test('on-status tokens mirror on-accent: text and icon reference the same _derived value', () => {
+  assert.equal(alias.color.text['on-accent'].$value, alias.color.icon['on-accent'].$value);
+  for (const s of STATUS) {
+    assert.equal(alias.color.text[`on-${s}`].$value, `{_derived.status.${s}.on-solid}`);
+    assert.equal(alias.color.icon[`on-${s}`].$value, alias.color.text[`on-${s}`].$value);
+  }
 });
 
 for (const [name, accent] of Object.entries(SEEDS)) {
@@ -40,7 +49,14 @@ for (const [name, accent] of Object.entries(SEEDS)) {
         .concat(['color-accent', 'color-accent-muted', 'color-text-accent', 'color-icon-accent', 'color-text-on-accent', 'color-icon-on-accent', 'color-text-on-muted']);
       assert.equal(core.length, 25);
       const hue = HUES.flatMap((h) => [`color-${h}`, `color-background-${h}`, `color-border-${h}`, `color-text-${h}`]);
-      for (const k of [...core, ...hue]) assert.ok(t[k], `${mode}: missing ${k}`);
+      assert.equal(hue.length, 32);
+      const status = STATUS.flatMap((s) => [`color-${s}`, `color-background-${s}`, `color-border-${s}`, `color-text-${s}`]);
+      const onStatus = STATUS.flatMap((s) => [`color-text-on-${s}`, `color-icon-on-${s}`]);
+      for (const k of [...core, ...hue, ...status, ...onStatus]) assert.ok(t[k], `${mode}: missing ${k}`);
+      // 25 core + 32 hue = 57, plus 12 status aliases and 6 on-status foregrounds = 75 color tokens per mode.
+      const colorNames = Object.keys(t).filter((k) => k.startsWith('color-'));
+      assert.equal(colorNames.length, 75, `${mode}: color token count`);
+      assert.deepEqual(new Set(colorNames), new Set([...core, ...hue, ...status, ...onStatus]), `${mode}: unexpected color tokens`);
       assert.ok(!Object.keys(t).some((k) => k.startsWith('_derived')), 'internal tokens leaked');
 
       const at = (fg, bg, min) => assert.ok(cr(fg, bg) >= min, `${mode}: ${fg} on ${bg} = ${cr(fg, bg).toFixed(2)} < ${min}`);
@@ -50,6 +66,13 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       at('color-text-on-accent', 'color-accent', 4.5);
       at('color-text-on-muted', 'color-accent-muted', 4.5);
       for (const h of HUES) at(`color-text-${h}`, `color-background-${h}`, 4.5);
+      for (const s of STATUS) {
+        at(`color-text-on-${s}`, `color-${s}`, 4.5);
+        at(`color-icon-on-${s}`, `color-${s}`, 4.5);
+        assert.equal(t[`color-icon-on-${s}`], t[`color-text-on-${s}`], `${mode}: icon-on-${s} must equal text-on-${s}`);
+      }
+      // Only the status solids get a foreground; the 8 hue solids keep "never put text on it".
+      for (const h of HUES) assert.ok(!t[`color-text-on-${h}`] && !t[`color-icon-on-${h}`], `${mode}: no on-token for color-${h}`);
       if (name === 'violet') assert.equal(t['color-accent'].toLowerCase(), accent, 'accent must keep the chosen color when contrast allows');
 
       assert.equal(chartPalette.length, 7);
