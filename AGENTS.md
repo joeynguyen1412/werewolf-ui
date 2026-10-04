@@ -97,6 +97,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Never invent a token name. Only names in `alias.json` (as built into `dist/tokens/json/<mode>.json`) exist.
 - If no token fits, stop and raise it. Missing tokens make agents hardcode, so a gap is a bug to report, not a reason to inline a value.
 - Never put text or icons on `color-<hue>` solids. Solids are for chart series, status dots and avatars without text. Badges, banners, tags and initial avatars use `color-background-<hue>` with `color-text-<hue>`.
+- The only exception: `color-danger`, `color-success` and `color-warning` take text and icons with their own `color-text-on-<status>` and `color-icon-on-<status>` (for example a solid Delete button). Never pair an on-status token with another fill.
 - Hover and pressed are overlays (`color-overlay-hover`, `color-overlay-pressed`) layered on the normal fill. Do not make new hover colors.
 - Charts use `chartPalette` in order. Gray is for "other" and "no data". More than 4 series need direct labels or patterns.
 - Planned: `npx werewolf-ui lint` will reject hardcoded colors and unknown token names and suggest the nearest alias (`--fix` replaces). It does not exist yet, so follow these rules by hand.
@@ -145,7 +146,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Area | Status | Where |
 | --- | --- | --- |
 | Decision log | Shipped | [docs/DECISIONS.md](docs/DECISIONS.md), [#5](https://github.com/joeynguyen1412/werewolf-ui/pull/5) |
-| Two-layer DTCG tokens (seed + alias), 57 color tokens per mode plus status aliases | Shipped | `tokens/`, [#3](https://github.com/joeynguyen1412/werewolf-ui/pull/3) |
+| Two-layer DTCG tokens (seed + alias), 75 color tokens per mode (57 + 12 status aliases + 6 on-status) | Shipped | `tokens/`, [#3](https://github.com/joeynguyen1412/werewolf-ui/pull/3) |
 | Style Dictionary build: CSS, JSON, SwiftUI, Compose | Shipped | `packages/tokens/src/build.mjs`, [#3](https://github.com/joeynguyen1412/werewolf-ui/pull/3) |
 | `radius-base` presets (sharp, default, pill) or px | Shipped | `packages/tokens/src/derive.mjs`, [#3](https://github.com/joeynguyen1412/werewolf-ui/pull/3) |
 | Theme generator (OKLCH, WCAG 2 + APCA, accent rule, gray-tint 0..1) | Shipped | `packages/tokens/src/theme.mjs`, [#2](https://github.com/joeynguyen1412/werewolf-ui/pull/2) |

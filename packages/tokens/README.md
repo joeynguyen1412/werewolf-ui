@@ -32,6 +32,8 @@ Naming: path segments joined with `-`, `DEFAULT` dropped (`color.border.DEFAULT`
   - Exception: an achromatic seed (OKLCH chroma < 0.02, which includes `gray-tint` greys) that is below 3:1 on a mode's page is inverted instead. `color-accent` becomes that mode's `color-text-primary` and on-accent takes the higher of white / `#0a0a0a`. `generateTheme().accentInfo[mode].strategy` reports `exact`, `lightness-adjusted` or `inverted`. When inverted, `color-text-accent` matches `color-text-primary`, so links need an underline.
   - `color-text-accent` and `color-text-<hue>` need >= 4.5:1 and APCA Lc >= 60 on surface and on their muted / background color. `color-text-on-muted` needs >= 7:1.
   - Hue solids follow the accent rule (fixed hues: red 25, orange 50, yellow 85, green 150, teal 190, blue 255, purple 300).
+  - Only the status solids get a foreground: `color-text-on-danger|success|warning` and `color-icon-on-*` (same value) are white or `#0a0a0a`, whichever contrasts more with `color-danger|success|warning`, and must reach 4.5:1. The 8 hue solids still take no text.
+  - Color tokens per mode: 25 core + 32 hue = 57, plus 12 status aliases and 6 on-status tokens = 75.
   - APCA comes from `colorjs.io` (MIT).
   - `deriveColors` throws if any check fails.
 - `radius-base` takes a preset (`sharp`, `default`, `pill`) or a px value. Preset steps (inner / element / container / page, px) signed off by Designer: `sharp` 2/4/6/8, `default` 4/8/12/16, `pill` 6/full/16/24; `full` is 9999.

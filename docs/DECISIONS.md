@@ -14,7 +14,7 @@
   - accent: `color-accent`, `color-accent-muted`, `color-text-accent`, `color-icon-accent`, `color-text-on-accent`, `color-icon-on-accent`, `color-text-on-muted`
 - Hue palette (8 hues x 4 tokens = 32): gray, red, orange, yellow, green, teal, blue, purple. Each hue: `color-<hue>`, `color-background-<hue>`, `color-border-<hue>`, `color-text-<hue>`. Icons use `color-text-<hue>`.
   - No separate data-viz tokens. Charts use `color-<hue>` via an exported `chartPalette` (7 hues, gray reserved for "other" / no data, red and green never adjacent).
-  - `color-<hue>` is a solid for chart series, status dots, avatars. Never put text on it. Badges and banners use `color-background-<hue>` + `color-text-<hue>` (4.5:1).
+  - `color-<hue>` is a solid for chart series, status dots, avatars. Never put text on it (the one exception is the status solids with their on-status tokens, see below). Badges and banners use `color-background-<hue>` + `color-text-<hue>` (4.5:1).
   - danger / success / warning are reference aliases to red / green / yellow.
 - Non-color tokens: `border-width`, `radius-none/inner/element/container/page/full`, `size-element-sm/md/lg`, `duration-fast`, `ease-standard`, `shadow-low/med/high`, `font-size-*`, `font-weight-*`, `font-family-*`, grouped type roles like `heading-1-size/weight/leading`.
 - Style: dark by default, monochrome base, sparing accent, 1px borders, `radius-element` 8px (pill is a `radius-base` preset), 4px grid, Geist + Geist Mono. Learn the spirit of xAI / Grok / Cursor, use none of their logos, fonts or assets.
@@ -28,6 +28,7 @@
 - APCA: `apca-w3` is not used because of its license (W3/WCAG web use only, AGPL otherwise). `colorjs.io` (MIT) is used instead and gives identical Lc values.
 - Docs language: English (Joey, 2026-10-04).
 - Business model (Joey, 2026-10-04): free core (tokens, CLI, MCP server). Pro sold as a one-time license key via a pre-sale landing page, $9 for the first 100 keys. If pre-sale demand misses the target within 30 days, stop building Pro.
+- On-status foreground tokens (Chief of Staff + Designer, 2026-10-04): vibe test round 1 showed agents putting text on the danger solid for a Delete button in 5 of 5 naming variants, because no foreground token existed for it. Added `color-text-on-danger`, `color-icon-on-danger`, `color-text-on-success`, `color-icon-on-success`, `color-text-on-warning`, `color-icon-on-warning` per mode. Each is white or `#0a0a0a`, whichever contrasts more with its solid (same rule as `color-text-on-accent`), must reach 4.5:1, and icon equals text. Computed in `theme.mjs`, exposed as `_derived.status.<status>.on-solid`. The rule "never put text or icons on `color-<hue>`" stays for all 8 hues; the only exception is `color-danger`, `color-success` or `color-warning` paired with its own on-token. Color tokens per mode: 57 + 12 status aliases + 6 on-status = 75.
 
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).

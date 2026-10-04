@@ -59,7 +59,11 @@ for (const accent of SAMPLES) {
         at(`color-text-${h}`, 'color-background-surface', 4.5);
         at(`color-text-${h}`, 'color-background-surface', 60, 'apca');
       }
-      for (const s of ['danger', 'success', 'warning']) at(`color-text-${s}`, `color-background-${s}`, 4.5);
+      for (const s of ['danger', 'success', 'warning']) {
+        at(`color-text-${s}`, `color-background-${s}`, 4.5);
+        at(`color-text-on-${s}`, `color-${s}`, 4.5);
+        at(`color-icon-on-${s}`, `color-${s}`, 4.5);
+      }
       assert.ok(['#ffffff', '#0a0a0a'].includes(t['color-text-on-accent']), `${mode}: on-accent ${t['color-text-on-accent']}`);
     }
   });
@@ -213,5 +217,57 @@ test('icon tokens alias text tokens, matching alias.json (Designer decision: ico
     assert.equal(theme.refs[mode]['icon-secondary'], 'text-secondary', mode);
     assert.equal(theme.tokens[mode]['icon-primary'], theme.tokens[mode]['text-primary'], mode);
     assert.equal(theme.tokens[mode]['icon-secondary'], theme.tokens[mode]['text-secondary'], mode);
+  }
+});
+
+// On-status foregrounds (2026-10-04): color-text-on-<status> / color-icon-on-<status> for the danger, success
+// and warning solids only. Same rule as on-accent: white or #0a0a0a, whichever has the higher contrast on the
+// solid, and it must reach 4.5:1. The solids themselves are not changed for it.
+const STATUS = { danger: 'red', success: 'green', warning: 'yellow' };
+const ON = ['#ffffff', '#0a0a0a'];
+const wcag21 = (a, b) => new Color(a).contrast(new Color(b), 'WCAG21'); // colorjs.io cross-check of culori
+const GRAY_TINTS = [0, 0.25, 0.5, 0.75, 1];
+const FIXTURE = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/fixtures/seed.violet.json'), 'utf8')).seed;
+
+test('on-status: >= 4.5:1, higher of white / #0a0a0a, icon = text, for every sample seed x gray-tint, both modes', () => {
+  const seeds = [...new Set([FIXTURE.accent.$value, ...SAMPLES])];
+  let worst = { r: Infinity };
+  for (const accent of seeds) for (const grayTint of GRAY_TINTS) {
+    const theme = generateTheme({ accent, 'gray-tint': grayTint });
+    assert.deepEqual(theme.checks.filter((c) => !c.pass), [], `${accent} gray-tint ${grayTint}`);
+    for (const mode of MODES) {
+      const t = theme.tokens[mode];
+      for (const [s, hue] of Object.entries(STATUS)) {
+        const where = `${accent} gray-tint ${grayTint} ${mode} ${s}`;
+        const solid = t[s].hex, on = t[`text-on-${s}`].hex;
+        assert.equal(solid, t[hue].hex, `${where}: color-${s} must stay the ${hue} solid`);
+        assert.ok(ON.includes(on), `${where}: on-color ${on}`);
+        assert.equal(t[`icon-on-${s}`], t[`text-on-${s}`], `${where}: icon-on must reference text-on`);
+        assert.equal(theme.refs[mode][`icon-on-${s}`], `text-on-${s}`);
+        const [rOn, rOther] = [on, ON.find((x) => x !== on)].map((x) => wcag21(x, solid));
+        assert.ok(rOn >= rOther, `${where}: ${on} ${rOn.toFixed(2)} is not the higher contrast (other ${rOther.toFixed(2)})`);
+        assert.ok(rOn >= 4.5, `${where}: colorjs WCAG21 ${rOn.toFixed(2)} < 4.5`);
+        assert.ok(wcagContrast(on, solid) >= 4.5, `${where}: culori ${wcagContrast(on, solid).toFixed(2)} < 4.5`);
+        if (rOn < worst.r) worst = { r: rOn, where, on, solid };
+      }
+    }
+  }
+  console.log(`# lowest on-status ratio: ${worst.r.toFixed(2)}:1 (${worst.on} on ${worst.solid}, ${worst.where})`);
+});
+
+test('on-status: violet fixture build, values pinned and status solids unchanged', async () => {
+  const out = await buildSeed(FIXTURE.accent.$value, FIXTURE['gray-tint'].$value);
+  // Solids recorded from main before the on-status tokens existed (must not move).
+  const SOLIDS = { dark: { danger: '#e72c35', success: '#17a750', warning: '#edb417' },
+                   light: { danger: '#e72c35', success: '#17a750', warning: '#bc8d00' } };
+  for (const mode of MODES) {
+    const t = out[mode].tokens;
+    for (const s of Object.keys(STATUS)) {
+      assert.equal(t[`color-${s}`], SOLIDS[mode][s], `${mode}: color-${s}`);
+      assert.equal(t[`color-${s}`], t[`color-${STATUS[s]}`], `${mode}: color-${s} = color-${STATUS[s]}`);
+      assert.equal(t[`color-text-on-${s}`], '#0a0a0a', `${mode}: color-text-on-${s}`);
+      assert.equal(t[`color-icon-on-${s}`], '#0a0a0a', `${mode}: color-icon-on-${s}`);
+      assert.ok(wcag21(t[`color-text-on-${s}`], t[`color-${s}`]) >= 4.5);
+    }
   }
 });

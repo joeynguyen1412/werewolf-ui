@@ -34,17 +34,31 @@ Eight hues: gray, red, orange, yellow, green, teal, blue, purple. Each hue has e
 
 `danger`, `success` and `warning` are aliases of red, green and yellow. `color-text-danger` and `color-text-red` give the same value, so use whichever name reads better in context.
 
+## Status solids with text
+
+The three status solids are the only `color-<hue>` values that take text or icons, and only with their own foreground token:
+
+| Solid | Text | Icon |
+| --- | --- | --- |
+| `color-danger` | `color-text-on-danger` | `color-icon-on-danger` |
+| `color-success` | `color-text-on-success` | `color-icon-on-success` |
+| `color-warning` | `color-text-on-warning` | `color-icon-on-warning` |
+
+Each foreground is white or `#0a0a0a`, whichever has the higher contrast on that solid in that mode, the same rule as `color-text-on-accent`. The build fails if it is below 4.5:1. Icon and text tokens have the same value. Use them for buttons filled with a status solid, such as a Delete button. Badges and banners still use `color-background-<hue>` with `color-text-<hue>`.
+
 ## Do
 
 - Build a badge or banner from `color-background-<hue>` with `color-text-<hue>` and, if it needs an outline, `color-border-<hue>`. This pair is guaranteed to reach 4.5:1.
 - Use `color-text-<hue>` for icons in a hue. There is no separate icon token per hue.
 - Use `color-text-on-accent` for labels on an accent button, and `color-text-on-muted` for strong text on `color-accent-muted`.
+- Use `color-text-on-danger` and `color-icon-on-danger` for the label and icon of a button filled with `color-danger`. Same for success and warning.
 - Color charts with `chartPalette`, in its order. It points to `color-<hue>` and skips gray.
 - Use gray for "Other" and "No data" in charts.
 
 ## Don't
 
-- Don't put text or icons on `color-<hue>`. No hue has a text token that pairs with its solid fill, so contrast is not guaranteed. An avatar with initials uses `color-background-<hue>` with `color-text-<hue>`, not the solid.
+- Don't put text or icons on `color-<hue>` for any of the 8 hues. No hue has a text token that pairs with its solid fill, so contrast is not guaranteed. An avatar with initials uses `color-background-<hue>` with `color-text-<hue>`, not the solid. The only exception is `color-danger`, `color-success` or `color-warning` with its own `color-text-on-*` or `color-icon-on-*` token.
+- Don't pair an on-status token with anything else: not with `color-red`, `color-green` or `color-yellow`, not with another status solid, and not with `color-background-<status>`.
 - Don't reorder `chartPalette` or pick chart colors by hand. The order keeps red and green apart and is checked for color blindness.
 - Don't rely on color alone in a chart with more than 4 series. The first 4 colors stay distinguishable for all common types of color blindness. From the 5th series on they don't, so add direct labels or patterns.
 - Don't create new color tokens or lighten and darken existing ones. If a design needs a color that isn't here, raise it instead.
