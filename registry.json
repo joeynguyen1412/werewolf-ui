@@ -8,7 +8,9 @@
       "type": "registry:lib",
       "title": "cn",
       "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens.",
-      "dependencies": ["cn@0.4.0"],
+      "dependencies": [
+        "cn@0.4.0"
+      ],
       "files": [
         {
           "path": "registry/werewolf/lib/utils.ts",
@@ -21,11 +23,34 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "Triggers an action. Variants: solid, secondary, danger. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
-      "dependencies": ["@radix-ui/react-slot@^1.3.3", "class-variance-authority@^0.7.1"],
-      "registryDependencies": ["@werewolf/utils"],
+      "dependencies": [
+        "@radix-ui/react-slot@^1.3.3",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
       "files": [
         {
           "path": "registry/werewolf/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Single-line text field. Sizes: sm, md, lg. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/input.tsx",
           "type": "registry:ui"
         }
       ]

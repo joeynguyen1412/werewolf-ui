@@ -1,0 +1,115 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "input",
+  "title": "Input",
+  "description": "Single-line text field. Sunken fill, sizes sm/md/lg, text-input so iOS Safari does not zoom on focus.",
+  "status": "draft",
+  "element": "input",
+  "a11y": {
+    "role": "textbox",
+    "keyboard": [
+      { "keys": "Tab", "action": "Moves focus to the input and shows the focus ring." },
+      { "keys": "Any printable key", "action": "Inserts text at the caret." }
+    ],
+    "notes": [
+      "Pair with a visible label (htmlFor / id). Placeholder alone is not a label.",
+      "Disabled uses the native disabled attribute, so the input leaves the tab order.",
+      "Invalid uses aria-invalid=\"true\" (and preferably aria-describedby pointing at the error text).",
+      "font-size-input is 14px on mouse and 16px on touch so iOS Safari does not zoom the page on focus."
+    ]
+  },
+  "anatomy": {
+    "root": "The input element.",
+    "placeholder": "Hint text shown when the value is empty. Colored with text-tertiary.",
+    "hitArea": "Transparent ::before centered on the root, never smaller than size-target-min (24px on mouse, 44px on touch). Native inputs may not paint ::before in every browser; see open questions."
+  },
+  "props": {
+    "size": {
+      "type": "enum",
+      "values": ["sm", "md", "lg"],
+      "default": "md",
+      "description": "Height from size-element-*. Use lg for primary touch targets on mobile (44px at default density)."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Not interactive. Neutral disabled look."
+    },
+    "type": {
+      "type": "enum",
+      "values": ["text", "email", "password", "search", "tel", "url", "number"],
+      "default": "text",
+      "description": "Native input type for single-line text-like fields.",
+      "platforms": ["web"]
+    }
+  },
+  "slots": {
+    "value": { "description": "Controlled or uncontrolled text value." }
+  },
+  "states": ["default", "hover", "focus-visible", "disabled", "invalid"],
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-sunken",
+        "border-color": "color-border",
+        "border-radius": "radius-element",
+        "border-width": "border-width",
+        "color": "color-text-primary",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "placeholder": { "color": "color-text-tertiary" },
+      "hitArea": { "min-height": "size-target-min", "min-width": "size-target-min" }
+    },
+    "variants": {
+      "size": {
+        "sm": { "root": { "height": "size-element-sm", "padding-inline": "spacing-md" } },
+        "md": { "root": { "height": "size-element-md", "padding-inline": "spacing-md" } },
+        "lg": { "root": { "height": "size-element-lg", "padding-inline": "spacing-lg" } }
+      }
+    },
+    "states": {
+      "hover": { "root": { "border-color": "color-border-strong" } },
+      "focus-visible": {
+        "root": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "root": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        }
+      },
+      "invalid": { "root": { "border-color": "color-border-danger" } }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Always pair the input with a visible label.",
+      "Use size lg when the field is the main action on a touch-first screen.",
+      "Surface validation with aria-invalid and visible error text, not color alone."
+    ],
+    "dont": [
+      "Don't use placeholder as the only label.",
+      "Don't restyle colors through className. If the sunken field does not fit, raise the gap.",
+      "Don't drop below font-size-input; iOS Safari will zoom the page on focus."
+    ]
+  },
+  "examples": [
+    { "title": "Default", "code": "<Input placeholder=\"Email\" />" },
+    {
+      "title": "Sizes",
+      "code": "<Input size=\"sm\" placeholder=\"Small\" />\n<Input size=\"md\" placeholder=\"Medium\" />\n<Input size=\"lg\" placeholder=\"Large\" />"
+    },
+    { "title": "Disabled", "code": "<Input disabled placeholder=\"Disabled\" />" },
+    {
+      "title": "Invalid",
+      "code": "<Input aria-invalid placeholder=\"Email\" defaultValue=\"not-an-email\" />"
+    }
+  ]
+}

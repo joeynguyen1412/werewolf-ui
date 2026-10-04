@@ -41,12 +41,15 @@ const STATE_VARIANT: Record<string, string> = {
   pressed: "active:",
   "focus-visible": "focus-visible:",
   disabled: "disabled:",
+  invalid: "aria-invalid:",
 }
 
 const PART_VARIANT: Record<string, string> = {
   root: "",
   icon: "[&_svg]:",
   hitArea: "before:",
+  // Placeholder text on the input itself (placeholder:text-*).
+  placeholder: "placeholder:",
 }
 
 // Properties that move things. They only apply when the user has not asked for reduced motion.
