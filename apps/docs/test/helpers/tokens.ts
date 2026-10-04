@@ -7,7 +7,6 @@ export const repoRoot = path.resolve(import.meta.dirname, "../../../..")
 
 type TokenMap = Record<string, string>
 
-/** Builds tokens from the repo's default seed into a temp dir. */
 export async function buildTokens() {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "ww-docs-"))
   await build({ out })

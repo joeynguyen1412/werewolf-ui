@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Build Werewolf tokens: seed.json -> _derived (per mode) -> alias.json -> web / iOS / Android.
 // Usage: node packages/tokens/src/build.mjs [--seed path] [--out dir]
 import fs from 'node:fs';
 import path from 'node:path';

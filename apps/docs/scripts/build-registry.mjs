@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Builds the @werewolf shadcn registry: registry.json + source files -> public/r/<name>.json.
 // Same output shape as `shadcn build` (each file gets its `content` inlined), without the CLI dependency.
 // Usage: node scripts/build-registry.mjs [--out dir]
 import fs from 'node:fs';

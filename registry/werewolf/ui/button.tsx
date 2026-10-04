@@ -32,7 +32,8 @@ const buttonVariants = cva(
         // Soft: the red solid with its near-black label only reaches about 4.5:1. The soft pair holds 4.5:1 in every state.
         danger: "bg-background-danger text-text-danger [&_svg]:text-text-danger hover:overlay-hover active:overlay-pressed",
       },
-      // Icons: 16px in sm and md, 20px in lg (DESIGN.md 9.1). Pass the same size on the Phosphor icon.
+      // Icon sizes must match the size prop passed to the Phosphor icon (DESIGN.md 9.1), because CSS width and
+      // height override the icon's own attributes.
       size: {
         sm: "h-element-sm gap-xs px-md text-sm [&_svg:not([class*='size-'])]:size-4",
         md: "h-element-md gap-sm px-lg text-md [&_svg:not([class*='size-'])]:size-4",

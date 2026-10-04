@@ -1,6 +1,5 @@
-// Tailwind v4 output. One stylesheet, imported after `@import "tailwindcss"`.
-// Tokens keep their public names as CSS variables (same values as werewolf.css). The @theme blocks only
-// register utilities that point at those variables, so a class always resolves to exactly one token.
+// Tailwind v4 output, imported after `@import "tailwindcss"`. Tokens keep their public names as CSS variables
+// because werewolf.css, components and agents all use those names; @theme only maps utilities onto them.
 
 const SOLIDS = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'danger', 'success', 'warning'];
 // Hover and pressed are layers on top of a fill, never a fill: color-overlay-hover, color-overlay-pressed and the
@@ -38,7 +37,10 @@ export function colorNamespaces(names) {
   };
 }
 
-/** Utility bridges from Tailwind's namespaces to Werewolf tokens, as [tailwindVar, werewolfToken]. */
+/**
+ * [tailwindVar, werewolfToken] pairs. Needed because Tailwind reads font sizes from --text-*, heights from
+ * --height-* and padding from --padding-*, names that differ from the Werewolf tokens.
+ */
 export function bridges(names) {
   const has = (n) => names.includes(n);
   const out = [];

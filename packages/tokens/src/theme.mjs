@@ -14,7 +14,7 @@ const r4 = (n) => Math.round(n * 1e4) / 1e4;
 const f4 = (n) => Math.floor(n * 1e4) / 1e4;
 const r2 = (n) => Math.round(n * 100) / 100;
 
-/** Build an in-gamut, rounded OKLCH color. Chroma is clamped to sRGB at fixed L/H. */
+/** Every color goes through here so it stays displayable: chroma is clamped to sRGB at fixed L/H, then rounded. */
 export function make(L, C, H, alpha = 1) {
   L = Math.min(1, Math.max(0, L));
   C = Math.max(0, C);
@@ -62,7 +62,7 @@ const NEAR_BLACK = make(0.1448, 0, 0); // #0a0a0a
 const onName = (c) => (c === WHITE ? 'white' : 'near-black');
 /**
  * on-color rule (round 2): try white AND near-black (#0a0a0a); keep the ones reaching WCAG 4.5:1 on bg;
- * if both pass pick the higher WCAG ratio. Returns null when neither passes (caller then adjusts L).
+ * the higher WCAG ratio wins when both pass. Null means neither passes, so the caller has to adjust L.
  */
 function onColor(bg) {
   const ok = [WHITE, NEAR_BLACK].map((c) => ({ c, r: wcag(c, bg) })).filter((x) => x.r >= 4.5);
@@ -305,7 +305,7 @@ export function generateTheme(seedIn) {
       t[`overlay-pressed-on-${s}`] = pressed;
     }
 
-    // ---- checks (all must pass)
+    // deriveColors throws if any check fails, so a seed that breaks a rule cannot build
     check(mode, 'text-primary', t['text-primary'], 'background-surface', surface, 'wcag', 7);
     check(mode, 'text-secondary', t['text-secondary'], 'background-surface', surface, 'wcag', 4.5);
     check(mode, 'text-tertiary', t['text-tertiary'], 'background-surface', surface, 'wcag', 3);

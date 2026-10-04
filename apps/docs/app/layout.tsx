@@ -4,8 +4,8 @@ import { Geist, JetBrains_Mono } from "next/font/google"
 
 import "./globals.css"
 
-// next/font registers the faces under their real names (Geist, JetBrains Mono), which the font-family-* tokens use.
-// `variable` only pulls the @font-face in; it sets no font-family, so text keeps following the tokens.
+// `variable`, not `className`: the font-family-* tokens already name Geist and JetBrains Mono, and next/font
+// registers the faces under those names, so only the @font-face is needed. className would override the tokens.
 const geist = Geist({ subsets: ["latin"], variable: "--next-font-geist" })
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--next-font-jetbrains-mono" })
 
