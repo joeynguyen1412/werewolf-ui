@@ -15,6 +15,10 @@ Werewolf colors are role tokens. Pick the token by what the color does, not by h
 
 `color-accent` always reaches at least 3:1 against the page and surface backgrounds, because focus rings and button outlines use it. If the chosen seed is too light or too dark for a mode, the theme generator adjusts its lightness in that mode only and reports the change.
 
+Gray and near-black accents work differently. If the seed is achromatic (OKLCH chroma below 0.02, which includes grays tinted by `gray-tint`) and it is below 3:1 against the page in a mode, the generator inverts it instead of adjusting its lightness. In that mode `color-accent` takes the exact value of `color-text-primary`, so it follows `gray-tint`, and `color-text-on-accent` and `color-icon-on-accent` become whichever of white or `#0a0a0a` contrasts more with it. A `#111111` seed stays `#111111` with white labels in light mode and becomes a near-white button with `#0a0a0a` labels in dark mode, instead of a muddy mid-gray. The generator reports which path it took for each mode as `exact`, `lightness-adjusted` or `inverted`. Chromatic seeds are not affected.
+
+When the accent is inverted, `color-text-accent` is close to or the same as `color-text-primary`, so links cannot be told apart from body text by color. Always underline links and other inline accent text, and don't use color alone to show that something is a link or is selected.
+
 Hover and pressed have no colors of their own. Layer `color-overlay-hover` or `color-overlay-pressed` on top of the element's normal background.
 
 ## Hue palette

@@ -29,6 +29,7 @@ Naming: path segments joined with `-`, `DEFAULT` dropped (`color.border.DEFAULT`
   - All math is in OKLCH and every color stays inside sRGB. `gray-tint` is 0..1 and grey chroma = `gray-tint x 0.02`.
   - Text must reach 7:1 / 4.5:1 / 3:1 on surface (primary / secondary / tertiary).
   - `color-accent` keeps the seed when the seed is >= 3:1 on the page and white or `#0a0a0a` reaches 4.5:1 on it (the higher ratio wins). Otherwise only lightness changes.
+  - Exception: an achromatic seed (OKLCH chroma < 0.02, which includes `gray-tint` greys) that is below 3:1 on a mode's page is inverted instead. `color-accent` becomes that mode's `color-text-primary` and on-accent takes the higher of white / `#0a0a0a`. `generateTheme().accentInfo[mode].strategy` reports `exact`, `lightness-adjusted` or `inverted`. When inverted, `color-text-accent` matches `color-text-primary`, so links need an underline.
   - `color-text-accent` and `color-text-<hue>` need >= 4.5:1 and APCA Lc >= 60 on surface and on their muted / background color. `color-text-on-muted` needs >= 7:1.
   - Hue solids follow the accent rule (fixed hues: red 25, orange 50, yellow 85, green 150, teal 190, blue 255, purple 300).
   - APCA comes from `colorjs.io` (MIT).
