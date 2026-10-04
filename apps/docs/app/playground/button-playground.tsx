@@ -145,7 +145,7 @@ export function ButtonPlayground({ spec, values }: { spec: ComponentSpec; values
                             // Static look of each state from the spec, so all of them can be reviewed side by side.
                             className={s === "default" || s === "disabled" ? undefined : stateClasses(spec, { variant, size: "sm" }, s)}
                           >
-                            {variant === "danger" ? "Delete" : "Save"}
+                            {variant.startsWith("destructive") ? "Delete" : "Save"}
                           </Button>
                         </td>
                       ))}

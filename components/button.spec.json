@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "button",
   "title": "Button",
-  "description": "Triggers an action. Solid for the main action in a view, secondary for everything else, danger for destructive actions.",
+  "description": "Triggers an action. Solid for the main action in a view, secondary for everything else, destructive (or destructive-soft) for destructive actions.",
   "status": "draft",
   "element": "button",
   "a11y": {
@@ -27,9 +27,9 @@
   "props": {
     "variant": {
       "type": "enum",
-      "values": ["solid", "secondary", "danger"],
+      "values": ["solid", "secondary", "destructive", "destructive-soft"],
       "default": "solid",
-      "description": "solid: the main action, on the accent. secondary: neutral actions. danger: destructive actions such as Delete, on the soft red fill (not the red solid, whose label only reaches about 4.5:1)."
+      "description": "solid: the main action, on the accent. secondary: neutral actions. destructive: destructive actions such as Delete, on the red solid with color-text-on-danger (4.53:1). destructive-soft: lighter destructive actions on the soft red fill."
     },
     "size": {
       "type": "enum",
@@ -83,7 +83,11 @@
           "root": { "background-color": "color-background-surface", "border-color": "color-border", "color": "color-text-primary" },
           "icon": { "color": "color-icon-primary" }
         },
-        "danger": {
+        "destructive": {
+          "root": { "background-color": "color-danger", "color": "color-text-on-danger" },
+          "icon": { "color": "color-icon-on-danger" }
+        },
+        "destructive-soft": {
           "root": { "background-color": "color-background-danger", "color": "color-text-danger" },
           "icon": { "color": "color-text-danger" }
         }
@@ -118,7 +122,11 @@
           "hover": { "root": { "overlay": "color-overlay-hover" } },
           "pressed": { "root": { "overlay": "color-overlay-pressed" } }
         },
-        "danger": {
+        "destructive": {
+          "hover": { "root": { "overlay": "color-overlay-hover-on-danger" } },
+          "pressed": { "root": { "overlay": "color-overlay-pressed-on-danger" } }
+        },
+        "destructive-soft": {
           "hover": { "root": { "overlay": "color-overlay-hover" } },
           "pressed": { "root": { "overlay": "color-overlay-pressed" } }
         }
@@ -128,12 +136,12 @@
   "guidelines": {
     "do": [
       "Use one solid button per view for the main action.",
-      "Use danger only for destructive actions, and say what is destroyed: Delete project, not OK.",
+      "Use destructive or destructive-soft only for destructive actions, and say what is destroyed: Delete project, not OK.",
       "Put the main action last in a button row (Cancel, then Save)."
     ],
     "dont": [
       "Don't restyle colors through className. Pick a variant; if none fits, raise the gap.",
-      "Don't use danger for warnings or errors that are not an action.",
+      "Don't use destructive for warnings or errors that are not an action.",
       "Don't use a button to navigate. Use asChild with a link so it is a real link."
     ]
   },
@@ -141,7 +149,7 @@
     { "title": "Default", "code": "<Button>Save</Button>" },
     {
       "title": "Variants",
-      "code": "<Button variant=\"solid\">Save</Button>\n<Button variant=\"secondary\">Cancel</Button>\n<Button variant=\"danger\">Delete project</Button>"
+      "code": "<Button variant=\"solid\">Save</Button>\n<Button variant=\"secondary\">Cancel</Button>\n<Button variant=\"destructive\">Delete project</Button>"
     },
     {
       "title": "Sizes",

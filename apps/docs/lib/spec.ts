@@ -140,7 +140,7 @@ const flatten = (bindings: Bindings, scope: string, state?: string): Binding[] =
 const valueOf = (spec: ComponentSpec, selection: Record<string, string>, prop: string) =>
   selection[prop] ?? String(spec.props[prop]?.default)
 
-/** Every binding that applies for one combination of variant props, e.g. { variant: "danger", size: "sm" }. */
+/** Every binding that applies for one combination of variant props, e.g. { variant: "destructive", size: "sm" }. */
 export function bindingsFor(spec: ComponentSpec, selection: Record<string, string>): Binding[] {
   const { base, variants = {}, states = {}, variantStates = {} } = spec.tokens
   return [

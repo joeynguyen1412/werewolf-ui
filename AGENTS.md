@@ -119,7 +119,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Inputs, selects and textareas use `font-size-input` (14px on mouse, 16px on touch, so iOS Safari does not zoom the page on focus).
 - Breakpoints are for layout only (columns, sidebar to tab bar, page padding). Use Tailwind's defaults `sm` 640, `md` 768, `lg` 1024px. Do not add custom breakpoints.
 
-### Tailwind classes and components (pending review)
+### Tailwind classes and components
 - A color class is the utility plus the token name without `color-`: `bg-background-surface`, `bg-accent`, `text-text-on-accent`, `text-icon-primary`, `border-border`, `outline-focus-ring`. Each utility only knows the tokens made for its property, so `bg-text-primary` does not exist.
 - Solid and soft fills differ by name: `bg-red` is the solid (no text on it), `bg-background-red` the soft fill for badges.
 - Scales: `rounded-element`, `shadow-med`, `font-medium`, `text-sm` (from `font-size-sm`), `text-heading-1` (size, leading and weight in one), `h-element-md`, `duration-medium`, `ease-enter`, `backdrop-blur-lg`, `scale-pressed`. Plain `border` is `border-width`.
@@ -128,7 +128,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Focus: `focus-visible:focus-ring` (width, offset, color and style in one class). Don't build it from `outline-*` classes, and don't use `transition-colors` on focusable elements (it fades the ring in from the text color).
 - Press feedback: `motion-safe:active:scale-pressed`, with `scale` in the transition property.
 - No `dark:` variants. Tokens switch with `data-theme`; dark is the default.
-- Spacing: `p-md`, `px-lg`, `gap-sm`, `m-xl`, `space-y-xs`, `top-md` (tokens `spacing-xs` to `spacing-4xl`, pending review). They do not feed widths (`max-w-md` is still a container width); for sizes use the numeric scale (`size-4` is 16px). Avoid half steps like `px-1.5`.
+- Spacing: `p-md`, `px-lg`, `gap-sm`, `m-xl`, `space-y-xs`, `top-md` (tokens `spacing-xs` to `spacing-4xl`). They do not feed widths (`max-w-md` is still a container width); for sizes use the numeric scale (`size-4` is 16px). Numeric padding, margin, gap and space classes (`p-4`, `px-2`, `gap-1.5`, `-mt-2`) are not allowed in components: Tailwind still generates them, but `apps/docs/test/registry-classes.test.ts` fails on any in `registry/`.
 - Merge classes with `cn` from `@/registry/werewolf/lib/utils` (package `cn`, pinned to `0.4.0`, see DECISIONS). A new token that adds a class must be added there too; `apps/docs/test/utils.test.ts` fails until it is.
 - Touch and icons in components: inputs use `text-input`; a control shorter than 44px on touch extends its hit area with `before:absolute before:min-h-(--size-target-min) before:min-w-(--size-target-min)` (see Button); icons are Phosphor with `size` and `weight="regular"`, 16px in sm and md, 20px in lg.
 - Every registry component has a spec. `apps/docs/test/button.test.tsx` checks that each token binding in the spec appears as a class in the component; copy that pattern for new components.
