@@ -26,8 +26,10 @@
 - Accent rule: the seed stays exact unless it fails 3:1 against `color-background-page` (WCAG 1.4.11 non-text contrast, because `color-focus-ring` and button boundaries use the accent), or neither white nor `#0a0a0a` reaches 4.5:1 as `color-text-on-accent`. In either case only lightness is adjusted (hue kept, chroma clamped to sRGB).
 - Charts: `chartPalette` order is red, blue, yellow, teal, green, orange, purple. The first 4 series have min dE2000 11.4 under protan / deutan / tritan simulation in both modes. Charts with more than 4 series must use direct labels or patterns.
 - APCA: `apca-w3` is not used because of its license (W3/WCAG web use only, AGPL otherwise). `colorjs.io` (MIT) is used instead and gives identical Lc values.
+- Docs language: English (Joey, 2026-10-04).
+- Business model (Joey, 2026-10-04): free core (tokens, CLI, MCP server). Pro sold as a one-time license key via a pre-sale landing page, $9 for the first 100 keys. If pre-sale demand misses the target within 30 days, stop building Pro.
 
 ## Open
-- "Commercial" meaning: paid license/subscription (needs auth + billing in v1) or public portfolio product.
-- Docs language: English primary? (Writer's question)
+- Pro pre-sale demand target for the 30-day check (Joey to set).
+- Default `seed.accent` (build fails while it is `TBD`). Candidate: `#0091ce`, oklch(62.2% 0.136 237), 3.53:1 on white, 5.60:1 with `#0a0a0a` text, not a Tailwind v3 default.
 - Reserve npm org `@werewolf-ui` (Joey must sign in to npm himself).
