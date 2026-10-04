@@ -16,7 +16,7 @@ const badgeVariants = cva(
       variant: {
         default: "bg-background-gray text-text-gray [&_svg]:text-text-gray",
         accent: "bg-accent-muted text-text-on-muted [&_svg]:text-text-on-muted",
-        // Soft danger: same rule as Button danger (Joey, 2026-10-04). Never bg-danger + text-on-danger on a badge.
+        // Soft danger, like Button destructive-soft. A badge is a status, not an action: never bg-danger + text-on-danger.
         danger: "bg-background-danger text-text-danger [&_svg]:text-text-danger",
         gray: "bg-background-gray text-text-gray [&_svg]:text-text-gray",
         red: "bg-background-red text-text-red [&_svg]:text-text-red",
