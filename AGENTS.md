@@ -1,0 +1,180 @@
+# AGENTS.md
+
+Operational guide for AI coding agents (Cursor, Claude Code, Codex and others) working on this repo. Read this file first, then [DESIGN.md](DESIGN.md) for design rules and [docs/DECISIONS.md](docs/DECISIONS.md) for the decision log.
+
+Owner: Joey (product designer). Docs language: English.
+
+Last checked against `main` at `3bc731b` (2026-10-04). If the repo has moved on, trust the repo over this file and fix this file in the same PR.
+
+## What Werewolf is
+
+- A commercial design system for vibe coders: people who build UI by prompting AI agents.
+- npm package name: `werewolf-ui`. The plain name `werewolf` and the scope `@werewolf` are taken on npm.
+- shadcn registry namespace: `@werewolf` (planned, to be declared in `components.json`; independent of npm).
+- Base: shadcn for React in v1. SwiftUI and Compose get tokens and theme only in v1. Native components generated from specs are v2.
+- Source of truth: neutral JSON (DTCG tokens now, component specs later).
+- Dark is the default mode.
+- Business: free core (tokens, CLI, MCP server). Pro is a one-time license key, pre-sale $9 for the first 100 keys. Pro stops if pre-sale demand misses the target within 30 days (target not set yet).
+- Domain candidate: `werewolfui.dev` (not purchased, not confirmed). Do not put it in public copy.
+- License: proprietary, all rights reserved (see [README.md](README.md)).
+
+## Repo map
+
+| Path | What is there | State on `main` |
+| --- | --- | --- |
+| `tokens/seed.json` | User choices: `accent`, `gray-tint`, `radius-base`, `density` | `accent` is `TBD`, so the default build fails |
+| `tokens/alias.json` | Public role tokens. Every value is a reference, never a raw value | Shipped |
+| `tokens/chart-palette.json` | Chart series order | Shipped |
+| `tokens/fixtures/seed.violet.json` | Test seed: `#7c5cff`, gray-tint 0.25, radius 8px | Shipped |
+| `packages/tokens/src/theme.mjs` | Theme generator: OKLCH color math, WCAG 2 and APCA checks, chart CVD analysis | Shipped |
+| `packages/tokens/src/derive.mjs` | Seed to internal `_derived` tokens (colors from `theme.mjs`, radius, size, type, motion, shadow) | Shipped |
+| `packages/tokens/src/build.mjs` | Style Dictionary build to CSS, JSON, SwiftUI, Compose | Shipped |
+| `packages/tokens/test/` | `theme.test.mjs`, `tokens.test.mjs` | Shipped |
+| `packages/vibe-test/` | Token naming vibe test harness (agents, blind judges, linter numbers) | Shipped, no round run yet |
+| `docs/DECISIONS.md` | Decision log and open items | Shipped |
+| `docs/foundations/color.md` | Color rules for users of the system | Shipped |
+| `docs/landing/presale.md` | Pro pre-sale landing copy | Draft v0.2 |
+| `packages/cli/` | CLI `werewolf-ui` | Empty (`.gitkeep`) |
+| `packages/mcp/` | MCP server | Empty (`.gitkeep`) |
+| `components/` | Component specs `<name>.spec.json` | Empty (`.gitkeep`) |
+| `apps/docs/` | Next.js docs and playground | Empty (`.gitkeep`) |
+
+Not in the repo yet: `components.json`, `llms.txt`, Tailwind output, any React component, `.cursor/rules`.
+
+## Commands
+
+Node 20 or newer (`engines` in the root `package.json`). npm workspaces (`packages/*`).
+
+```bash
+npm ci                                   # install
+npm test                                 # all workspaces: 19 token tests + 6 vibe-test tests, all must pass
+npm test -w @werewolf-ui/tokens          # token tests only
+npm test -w @werewolf-ui/vibe-test       # vibe-test tests only
+
+npm run build:tokens                     # build from tokens/seed.json; FAILS while seed.accent is "TBD" (expected today)
+node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out dist/tokens   # build that works today
+```
+
+Build output goes to `dist/tokens/` (git-ignored, never commit it):
+
+| File | Content |
+| --- | --- |
+| `web/werewolf.css` | CSS variables. Dark on `:root, [data-theme="dark"]`, light on `[data-theme="light"]` |
+| `web/dark.css`, `web/light.css` | The same, one mode per file |
+| `json/<mode>.json` | `{ tokens: { name: value }, chartPalette: [...] }` for CLI, MCP, docs |
+| `ios/Werewolf<Mode>.swift` | SwiftUI `Color` and `CGFloat` constants plus `chartPalette` |
+| `android/Werewolf<Mode>.kt` | Compose `Color`, `dp`, `sp` constants plus `chartPalette` (package `dev.werewolfui.tokens`) |
+
+Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/README.md). `packages/vibe-test/runs/` is git-ignored.
+
+## Hard rules
+
+### Product name and commands
+- Always write `npx werewolf-ui ...` in docs, code, prompts and error messages.
+- Never write `npx wolf`. An unrelated npm package named `wolf` exists, and `npx wolf` would run it.
+- `wolf` is only a binary alias after a global install (`npm i -g werewolf-ui`). Do not use it in instructions a user copies.
+- Some files on `main` (`docs/DECISIONS.md`, `tokens/seed.json`, `packages/tokens/README.md`) say `wolf theme` or `wolf lint` as shorthand. In anything a user runs, write `npx werewolf-ui theme` and `npx werewolf-ui lint`.
+
+### Tokens
+- Two DTCG layers only: `tokens/seed.json` and `tokens/alias.json`. Do not add a third public layer.
+- No public numeric ramps. Never add `accent-1..12`, `gray-100..900` or similar.
+- Every value in `alias.json` is a reference like `{_derived.neutral.page}`. A test enforces this.
+- `_derived` is internal. It must never appear in any output (a test checks this).
+- Only the theme command (planned) writes `seed.json`. Changing the default seed is a decision for Joey, not a refactor.
+- Adding, renaming or removing a public token is a design decision. Update `alias.json`, [DESIGN.md](DESIGN.md) and [docs/DECISIONS.md](docs/DECISIONS.md) in the same PR, and say so in the PR body.
+
+### Naming
+- Property first: `color-text-secondary`, `color-background-raised`, `radius-element`, `font-size-md`.
+- Hue after property: `color-text-green`, never `color-green-text`.
+- Plain status words: `danger`, `success`, `warning`. They are aliases of red, green, yellow, not new values.
+- `*-on-*` tokens carry a property: `color-text-on-accent`, `color-icon-on-accent`, never `color-on-accent`.
+- Property words are never abbreviated: `font-size-*`, `font-weight-*`, `font-family-*` (not `fs`, `fw`, `ff`). Short forms exist only for scale steps: `xs`, `sm`, `md`, `lg`, `xl` and `shadow-med`.
+- Elevation names, not context names: `shadow-low/med/high`, never `shadow-card` or `shadow-dialog`.
+- See the naming section in [DESIGN.md](DESIGN.md) for the full list and the reasons.
+
+### Colors and styling in code
+- Never hardcode a color (hex, `rgb()`, `hsl()`, `oklch()`, named colors) in components, docs examples or generated code. Use alias tokens, for example `var(--color-text-primary)`.
+- Never invent a token name. Only names in `alias.json` (as built into `dist/tokens/json/<mode>.json`) exist.
+- If no token fits, stop and raise it. Missing tokens make agents hardcode, so a gap is a bug to report, not a reason to inline a value.
+- Never put text or icons on `color-<hue>` solids. Solids are for chart series, status dots and avatars without text. Badges, banners, tags and initial avatars use `color-background-<hue>` with `color-text-<hue>`.
+- Hover and pressed are overlays (`color-overlay-hover`, `color-overlay-pressed`) layered on the normal fill. Do not make new hover colors.
+- Charts use `chartPalette` in order. Gray is for "other" and "no data". More than 4 series need direct labels or patterns.
+- Planned: `npx werewolf-ui lint` will reject hardcoded colors and unknown token names and suggest the nearest alias (`--fix` replaces). It does not exist yet, so follow these rules by hand.
+
+### Contrast and tests
+- The contrast rules in [DESIGN.md](DESIGN.md) are enforced by `theme.mjs` (it throws on any failed check) and by `packages/tokens/test/`. Keep `npm test` green.
+- Never lower a threshold, delete a check or loosen a test to make a change pass. Change the color math instead, or raise the conflict in the PR.
+- If you change color math, run `npm test` and paste the pass count in the PR body.
+
+### Sources, licenses and brand
+- Astryx (Meta): learn from its public naming research only. Never copy Astryx code, docs or text.
+- Investtal design system is company property: reference structure and naming only, copy no code.
+- xAI, Grok, Cursor: visual spirit only. No logos, fonts, icons, screenshots or other brand assets.
+- APCA: use `colorjs.io` (MIT). Do not add `apca-w3` (license is web/WCAG use only, AGPL otherwise).
+- Fonts: Geist and Geist Mono (SIL OFL). Do not substitute or bundle other brand fonts.
+- Check the license of any new dependency before adding it and name it in the PR body.
+
+### Writing docs
+- English only.
+- Never use the em dash character. Use commas, colons or parentheses. Before committing, check with `rg -n "\x{2014}" <files>` (should print nothing).
+- Plain, direct sentences. No marketing filler in technical docs.
+- Present tense only for what exists on `main`. Mark everything else as planned or pending. This applies strictly to landing copy ([docs/landing/presale.md](docs/landing/presale.md)).
+- Never invent metrics, user counts, quotes or dates.
+
+## Workflow
+
+1. Never commit on `main` or push to it. If your checkout is shared with other agents, do not switch its branch or edit files in it.
+2. Work in your own git worktree or your own clone, branched from the latest `origin/main`. From any existing clone:
+   ```bash
+   git fetch origin
+   git worktree add ../werewolf-ui-<topic> -b <type>/<topic> origin/main
+   cd ../werewolf-ui-<topic> && npm ci
+   ```
+   Or clone fresh: `git clone https://github.com/joeynguyen1412/werewolf-ui.git && cd werewolf-ui && git switch -c <type>/<topic> origin/main && npm ci`.
+   Do not touch other agents' worktrees.
+3. Branch names: `feat/...`, `docs/...`, `chore/...`, `fix/...` (as used so far: `feat/theme-generator`, `docs/color-rules`).
+4. Commit messages: Conventional Commits with a scope where it helps, for example `feat(tokens): ...`, `docs(color): ...`, `chore(tokens): ...`.
+5. Open a draft PR. In the body say what changed, which tests ran with the pass count, what is still open, and "Do not merge before Chief of Staff review". Say if the PR is stacked on another branch.
+6. Chief of Staff reviews. Joey merges. Agents do not merge their own PRs.
+7. Record team decisions in `docs/DECISIONS.md` (append under a dated heading). Do not rewrite past entries.
+
+## Status
+
+Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting on a person or PR. **Planned** = agreed scope, no code yet.
+
+| Area | Status | Where |
+| --- | --- | --- |
+| Decision log | Shipped | [docs/DECISIONS.md](docs/DECISIONS.md), [#5](https://github.com/joeynguyen1412/werewolf-ui/pull/5) |
+| Two-layer DTCG tokens (seed + alias), 57 color tokens per mode plus status aliases | Shipped | `tokens/`, [#3](https://github.com/joeynguyen1412/werewolf-ui/pull/3) |
+| Style Dictionary build: CSS, JSON, SwiftUI, Compose | Shipped | `packages/tokens/src/build.mjs`, [#3](https://github.com/joeynguyen1412/werewolf-ui/pull/3) |
+| `radius-base` presets (sharp, default, pill) or px | Shipped | `packages/tokens/src/derive.mjs`, [#3](https://github.com/joeynguyen1412/werewolf-ui/pull/3) |
+| Theme generator (OKLCH, WCAG 2 + APCA, accent rule, gray-tint 0..1) | Shipped | `packages/tokens/src/theme.mjs`, [#2](https://github.com/joeynguyen1412/werewolf-ui/pull/2) |
+| Chart palette order with CVD check | Shipped | `tokens/chart-palette.json`, [#2](https://github.com/joeynguyen1412/werewolf-ui/pull/2) |
+| Color foundations doc | Shipped | [docs/foundations/color.md](docs/foundations/color.md), [#4](https://github.com/joeynguyen1412/werewolf-ui/pull/4) |
+| Vibe test harness | Shipped (no round run, no results yet) | `packages/vibe-test/`, [#1](https://github.com/joeynguyen1412/werewolf-ui/pull/1) |
+| Pro pre-sale landing copy | Shipped as draft v0.2 (placeholders for Joey) | [docs/landing/presale.md](docs/landing/presale.md), [#6](https://github.com/joeynguyen1412/werewolf-ui/pull/6) |
+| AGENTS.md, DESIGN.md | Pending review | [#7](https://github.com/joeynguyen1412/werewolf-ui/pull/7) |
+| Default `seed.accent` | Pending: black `#111111` chosen, waiting on the achromatic inversion rule (`feat/achromatic-accent`). Do not set `#0091ce` | `tokens/seed.json` is `TBD` |
+| Non-color values (sizes, type scale, shadows, motion) | Pending designer sign-off (drafts on `main`) | `packages/tokens/src/derive.mjs` |
+| Pro demand target for the 30-day check | Pending (Joey) | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| What Pro includes, price after 100 keys, refund terms | Pending (Joey) | [docs/landing/presale.md](docs/landing/presale.md) |
+| npm org `@werewolf-ui` reservation | Pending (Joey signs in to npm) | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| Domain `werewolfui.dev` | Pending (candidate only) | not in repo |
+| Spacing tokens | Planned, naming not decided (4px grid agreed) | not in `alias.json` |
+| Native overlay blend helper | Planned | not in build |
+| Tailwind output | Planned | not in build |
+| Display P3 output | Planned | not in build |
+| CLI `npx werewolf-ui`: `init`, `add`, `theme --accent`, `tokens build --platform web\|ios\|android`, `docs`, `lint [--fix]`, all with `--yes` and `--json` | Planned | `packages/cli/` (empty) |
+| MCP server, exactly 5 tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint` | Planned | `packages/mcp/` (empty) |
+| `init` writes agent rules into the user's `AGENTS.md` and `.cursor/rules` | Planned | CLI |
+| Component specs `components/<name>.spec.json` (props, variants, slots, states, token bindings, a11y role, examples) | Planned | `components/` (empty) |
+| Handwritten shadcn React components, published as the `@werewolf` registry (`components.json`) | Planned | not in repo |
+| Docs and playground (Next.js) from specs, `llms.txt`, a `.md` per page | Planned | `apps/docs/` (empty) |
+| Native component codegen (SwiftUI, Compose) from specs | Planned for v2 | |
+
+## Where to read next
+
+- [DESIGN.md](DESIGN.md): principles, the full token catalogue, color generation and contrast rules, naming, accessibility, open design questions.
+- [docs/DECISIONS.md](docs/DECISIONS.md): dated decisions and open items. If DESIGN.md or this file disagrees with it, raise the conflict in your PR instead of picking one silently.
+- [docs/foundations/color.md](docs/foundations/color.md): color rules written for users of the system.
+- [packages/tokens/README.md](packages/tokens/README.md): token pipeline details.
