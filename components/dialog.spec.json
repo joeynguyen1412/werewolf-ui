@@ -1,0 +1,121 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "dialog",
+  "title": "Dialog",
+  "description": "Modal dialog above a scrim. Focus moves into the dialog and returns on close. Shadow-high is reserved for this floating layer.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "dialog",
+    "keyboard": [
+      { "keys": "Escape", "action": "Closes the dialog and returns focus to the trigger." },
+      { "keys": "Tab", "action": "Cycles focus inside the dialog (focus trap)." }
+    ],
+    "notes": [
+      "Uses Radix Dialog for focus trap, Escape to close, and aria-modal.",
+      "Always provide a DialogTitle (visible or sr-only) so the dialog has an accessible name.",
+      "The close control is a DialogClose with an aria label (sr-only \"Close\") and a Phosphor XIcon.",
+      "Do not nest dialogs."
+    ]
+  },
+  "anatomy": {
+    "root": "Radix Root. Controls open state.",
+    "overlay": "Scrim behind the content. color-overlay-scrim.",
+    "content": "The floating panel: raised surface, radius-page, shadow-high, border.",
+    "header": "Top block for title and description.",
+    "title": "Accessible name of the dialog.",
+    "description": "Optional supporting text.",
+    "footer": "Actions row at the bottom.",
+    "close": "Icon button that dismisses the dialog.",
+    "icon": "Phosphor XIcon inside the close control, weight regular, 16px.",
+    "hitArea": "Transparent ::before on the close control, never smaller than size-target-min."
+  },
+  "props": {
+    "open": {
+      "type": "boolean",
+      "description": "Controlled open state.",
+      "platforms": ["web"]
+    }
+  },
+  "slots": {
+    "trigger": { "description": "Element that opens the dialog." },
+    "title": { "description": "Dialog title (required for a11y).", "required": true },
+    "description": { "description": "Optional supporting text." },
+    "content": { "description": "Main body." },
+    "footer": { "description": "Actions." }
+  },
+  "states": ["default", "open"],
+  "tokens": {
+    "base": {
+      "overlay": {
+        "background-color": "color-overlay-scrim"
+      },
+      "content": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "border-radius": "radius-page",
+        "border-width": "border-width",
+        "box-shadow": "shadow-high",
+        "padding": "spacing-xl",
+        "gap": "spacing-lg",
+        "font-family": "font-family-sans",
+        "color": "color-text-primary",
+        "transition-duration": "duration-slow",
+        "transition-timing-function": "ease-enter"
+      },
+      "header": {
+        "gap": "spacing-sm"
+      },
+      "title": {
+        "color": "color-text-primary",
+        "font-size": "font-size-lg",
+        "font-weight": "font-weight-medium"
+      },
+      "description": {
+        "color": "color-text-secondary",
+        "font-size": "font-size-sm"
+      },
+      "footer": {
+        "gap": "spacing-sm"
+      },
+      "close": {
+        "border-radius": "radius-element",
+        "color": "color-icon-secondary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      }
+    },
+    "states": {
+      "open": {
+        "overlay": {
+          "background-color": "color-overlay-scrim"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use a dialog for a short task that should block the page until done or cancelled.",
+      "Put the destructive action in a danger button in the footer, labeled with what is destroyed.",
+      "Return focus to the trigger on close."
+    ],
+    "dont": [
+      "Don't use a dialog for long forms; use a page or sheet.",
+      "Don't omit DialogTitle.",
+      "Don't put a card-style border-only panel in a dialog without shadow-high; this is a floating layer."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "code": "<Dialog>\n  <DialogTrigger asChild>\n    <Button>Edit profile</Button>\n  </DialogTrigger>\n  <DialogContent>\n    <DialogHeader>\n      <DialogTitle>Edit profile</DialogTitle>\n      <DialogDescription>Make changes to your profile here.</DialogDescription>\n    </DialogHeader>\n    <DialogFooter>\n      <Button variant=\"secondary\">Cancel</Button>\n      <Button>Save</Button>\n    </DialogFooter>\n  </DialogContent>\n</Dialog>"
+    }
+  ]
+}

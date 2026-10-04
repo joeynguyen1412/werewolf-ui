@@ -41,12 +41,21 @@ const STATE_VARIANT: Record<string, string> = {
   pressed: "active:",
   "focus-visible": "focus-visible:",
   disabled: "disabled:",
+  open: "data-[state=open]:",
 }
 
 const PART_VARIANT: Record<string, string> = {
   root: "",
   icon: "[&_svg]:",
   hitArea: "before:",
+  // Compound / overlay parts: classes land on that element.
+  header: "",
+  title: "",
+  description: "",
+  content: "",
+  footer: "",
+  overlay: "",
+  close: "",
 }
 
 // Properties that move things. They only apply when the user has not asked for reduced motion.
@@ -108,6 +117,9 @@ export function utilityFor(property: string, token: string): string {
       return `scale-${strip(token, "scale-")}`
     case "backdrop-blur":
       return `backdrop-blur-${strip(token, "blur-")}`
+    case "box-shadow":
+      // shadow-* tokens already match the Tailwind class name.
+      return token
     case "transition-duration":
       return `duration-${strip(token, "duration-")}`
     case "transition-timing-function":
