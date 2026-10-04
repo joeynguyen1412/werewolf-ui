@@ -46,6 +46,7 @@ const STATE_VARIANT: Record<string, string> = {
 const PART_VARIANT: Record<string, string> = {
   root: "",
   icon: "[&_svg]:",
+  hitArea: "before:",
 }
 
 // Properties that move things. They only apply when the user has not asked for reduced motion.
@@ -90,6 +91,11 @@ export function utilityFor(property: string, token: string): string {
       return `text-${strip(token, "font-size-")}`
     case "height":
       return `h-${strip(token, "size-")}`
+    // No utility for size-target-min: the token is used as a variable, under its own name.
+    case "min-height":
+      return `min-h-(--${token})`
+    case "min-width":
+      return `min-w-(--${token})`
     case "padding":
       return `p-${strip(token, "spacing-")}`
     case "padding-inline":

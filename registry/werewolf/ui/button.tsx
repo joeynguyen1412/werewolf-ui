@@ -8,8 +8,11 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // is a token class.
 const buttonVariants = cva(
   [
-    "inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none",
+    "relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none",
     "rounded-element border border-transparent font-sans font-medium",
+    // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch),
+    // so sm stays 28px tall but is still a 44px target for a finger.
+    "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
     // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
     "transition-[color,background-color,border-color,scale] duration-fast ease-standard",
     // Press feedback: shrink to scale-pressed, unless the user asked for reduced motion.
@@ -17,7 +20,7 @@ const buttonVariants = cva(
     "outline-hidden focus-visible:focus-ring",
     "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:bg-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
     "aria-disabled:pointer-events-none aria-disabled:border-transparent aria-disabled:bg-background-disabled aria-disabled:bg-none aria-disabled:text-text-disabled aria-disabled:[&_svg]:text-icon-disabled",
-    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],
   {
     variants: {
@@ -29,10 +32,11 @@ const buttonVariants = cva(
         // Soft: the red solid with its near-black label only reaches about 4.5:1. The soft pair holds 4.5:1 in every state.
         danger: "bg-background-danger text-text-danger [&_svg]:text-text-danger hover:overlay-hover active:overlay-pressed",
       },
+      // Icons: 16px in sm and md, 20px in lg (DESIGN.md 9.1). Pass the same size on the Phosphor icon.
       size: {
-        sm: "h-element-sm gap-xs px-md text-sm",
-        md: "h-element-md gap-sm px-lg text-md",
-        lg: "h-element-lg gap-sm px-xl text-lg",
+        sm: "h-element-sm gap-xs px-md text-sm [&_svg:not([class*='size-'])]:size-4",
+        md: "h-element-md gap-sm px-lg text-md [&_svg:not([class*='size-'])]:size-4",
+        lg: "h-element-lg gap-sm px-xl text-lg [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {

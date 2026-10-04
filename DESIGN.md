@@ -29,7 +29,8 @@ Minimal and modern, inspired by xAI, Grok and Cursor in spirit only. No logos, f
 - **1px borders** (`border-width`) define structure. Prefer a border over a shadow.
 - **No or minimal shadows.** Shadows are only for floating layers (menus, popovers, dialogs). Cards on the page use a border.
 - **Small radius by default** (`radius-element` 8px). Pill is an opt-in preset, not the default look.
-- **Type:** Geist for UI text, Geist Mono for code, keyboard shortcuts, technical labels and numbers in tables. Both are SIL OFL.
+- **Type:** Geist for UI text, JetBrains Mono for code, keyboard shortcuts, technical labels and numbers in tables. Both are SIL OFL 1.1.
+- **Icons:** Phosphor Icons only (MIT). No other icon pack.
 - **4px grid** for sizes and spacing.
 
 ## 3. Theming with the seed
@@ -38,14 +39,25 @@ Minimal and modern, inspired by xAI, Grok and Cursor in spirit only. No logos, f
 
 | Seed | Type | Allowed values | What it changes | Value on `main` |
 | --- | --- | --- | --- | --- |
-| `accent` | color | A 3 or 6 digit hex | All 7 accent tokens, `color-focus-ring`, and the hue of the greys when `gray-tint` > 0 | `TBD` (build fails) |
+| `accent` | color | A 3 or 6 digit hex | All 7 accent tokens, `color-focus-ring`, and the hue of the greys when `gray-tint` > 0 | `#111111` |
 | `gray-tint` | number | 0 to 1. Grey chroma = `gray-tint` x 0.02 | Chroma of every neutral background, text, icon and border, and of the gray hue | `0` |
 | `radius-base` | string | `sharp`, `default`, `pill`, or a px value like `"6px"` | The radius scale (section 8) | `default` |
-| `density` | string | `compact`, `default`, `comfortable` (an unknown value falls back to `default`) | `size-element-*` by -4px / 0 / +4px | `default` |
+| `density` | string | `compact`, `default`, `comfortable` (an unknown value falls back to `default`) | `size-element-*` by -4px / 0 / +4px on mouse. Touch has a floor (9) | `default` |
 
-Default accent: **pending**. Joey chose black: the seed will be `#111111` (not `#000000`, and not a Tailwind v3 default). It is not set yet, and no PR sets it. Do not set `#0091ce`; it was an earlier candidate and is dropped.
+Default accent: `#111111` (Joey, 2026-10-04, PRs #9 and #11). Not `#000000`, not a Tailwind v3 default. `#0091ce` was an earlier candidate and is dropped.
 
-What still blocks it: in dark mode `#111111` is about 1.05:1 against the page, so the generator on `main` lifts it to a grey `#5d5d5d`. A proposed achromatic rule (branch `feat/achromatic-accent`) inverts instead: when the seed has OKLCH chroma below 0.02 and fails 3:1 on the page, the accent becomes that mode's `color-text-primary` (near white in dark) and text on it becomes `#0a0a0a`. Light mode keeps `#111111` exact with white text. Joey still has to pick inversion or the grey button. Final generated values go here once the seed lands.
+Black is achromatic (OKLCH chroma below 0.02), so the achromatic rule applies: in any mode where the seed fails 3:1 on the page, the accent becomes that mode's `color-text-primary` and text on it is white or `#0a0a0a`, whichever contrasts more. Light keeps `#111111` exact. Dark inverts to near white. Generated values (gray-tint 0):
+
+| Token | Dark | Light |
+| --- | --- | --- |
+| `color-accent` | `#f5f5f5` (18.15:1 on page) | `#111111` (18.88:1 on page) |
+| `color-accent-muted` | `#222222` | `#eeeeee` |
+| `color-text-accent` | `#f5f5f5` | `#111111` |
+| `color-text-on-accent` | `#0a0a0a` | `#ffffff` |
+| `color-text-on-muted` | `#f5f5f5` | `#111111` |
+| `color-focus-ring` | `#f5f5f5` | `#111111` |
+
+Because `color-text-accent` equals `color-text-primary` in dark, links must be underlined. Color alone does not mark them.
 
 ## 4. Token architecture
 
@@ -58,7 +70,7 @@ What still blocks it: in dark mode `#111111` is about 1.05:1 against the page, s
 - Name flattening: path segments joined with `-`, `DEFAULT` dropped. `color.border.DEFAULT` becomes `color-border`; `color.text.on-accent` becomes `color-text-on-accent`.
   - CSS: `--color-border`. Dark on `:root, [data-theme="dark"]`, light on `[data-theme="light"]`.
   - SwiftUI and Compose: camelCase, `colorBorder`, one type per mode (`WerewolfDark`, `WerewolfLight`).
-  - Tailwind v4 (**pending review**): `web/tailwind.css` declares the same CSS variables and registers utilities that point at them. A color class is the utility plus the token name without `color-` (`bg-background-surface`, `text-text-on-accent`, `border-border`), and each utility only knows the tokens made for its property. Tailwind's default palette and scales are cleared. Hover and pressed are the `overlay-hover` and `overlay-pressed` utilities, layered on the fill. Full rules: AGENTS.md, "Tailwind classes and components".
+  - Tailwind v4 (**pending review**): `web/tailwind.css` declares the same CSS variables (with the same `:root` / theme / `pointer: coarse` split as `werewolf.css`, so touch sizes hold in both themes) and registers utilities that point at them. A color class is the utility plus the token name without `color-` (`bg-background-surface`, `text-text-on-accent`, `border-border`), and each utility only knows the tokens made for its property. Tailwind's default palette and scales are cleared. Hover and pressed are the `overlay-hover` and `overlay-pressed` utilities, layered on the fill. Full rules: AGENTS.md, "Tailwind classes and components".
 - Colors are sRGB hex in all outputs. Alpha colors are 8 digit hex on web, `opacity` in Swift, ARGB in Kotlin.
 - Shadows and easing are web only in v1 (skipped in native outputs).
 
@@ -266,6 +278,16 @@ Use the `-on-<solid>` pair on that solid only. Use `color-overlay-hover` / `-pre
 
 Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and Compose (overlay composited on a fill) is **planned**, not built.
 
+### 5.7 Charts
+
+- Use `chartPalette` in its order: red, blue, yellow, teal, green, orange, purple. It is exported in `json/<mode>.json`, Swift and Kotlin, and points to `color-<hue>`.
+- Gray is not in the palette. It is reserved for "Other" and "No data".
+- Red and green are never adjacent.
+- The order is a greedy max-min of worst-case CIEDE2000 between solids under normal, protan, deutan and tritan simulation (Machado 2009, severity 1), both modes.
+- First 4 series: min dE2000 11.42 on the OKLCH values (11.54 on the shipped hex). The test requires at least 10.
+- Series 5, 6, 7 drop to 5.25, 2.24, 1.45. A chart with more than 4 series must use direct labels or patterns, not color alone.
+- Don't reorder the palette or pick chart colors by hand. Don't put labels on top of series fills (text on a solid).
+
 ### 5.8 Disabled and glass (pending review)
 
 | Token | Use for | Violet fixture, dark / light |
@@ -279,16 +301,6 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 - Glass: `color-background-raised` at the lowest alpha where `color-text-primary` keeps 7:1 and `color-text-secondary` 4.5:1 over a pure black **and** a pure white backdrop, so text stays readable over any content behind it. That alpha is 0.84 to 0.85 today. Recipe on web: `bg-background-glass backdrop-blur-lg border border-border-glass shadow-med`.
 
 Color tokens per mode: 75 above plus these 12 (8 solid overlays, 4 here) = 87.
-
-### 5.7 Charts
-
-- Use `chartPalette` in its order: red, blue, yellow, teal, green, orange, purple. It is exported in `json/<mode>.json`, Swift and Kotlin, and points to `color-<hue>`.
-- Gray is not in the palette. It is reserved for "Other" and "No data".
-- Red and green are never adjacent.
-- The order is a greedy max-min of worst-case CIEDE2000 between solids under normal, protan, deutan and tritan simulation (Machado 2009, severity 1), both modes.
-- First 4 series: min dE2000 11.42 on the OKLCH values (11.54 on the shipped hex). The test requires at least 10.
-- Series 5, 6, 7 drop to 5.25, 2.24, 1.45. A chart with more than 4 series must use direct labels or patterns, not color alone.
-- Don't reorder the palette or pick chart colors by hand. Don't put labels on top of series fills (text on a solid).
 
 ## 6. Border width and focus ring
 
@@ -352,9 +364,43 @@ Values in px. The presets are listed as signed off in `packages/tokens/README.md
 | `size-element-md` | 32px | 36px | 40px |
 | `size-element-lg` | 40px | 44px | 48px |
 
-Use `md` by default. Use `lg` for primary touch targets on mobile: 44px matches WCAG 2.5.5 (AAA) and Apple's guidance. `sm` and `md` pass only the WCAG 2.5.8 (AA) 24px minimum, so give small controls enough spacing around them.
+Use `md` by default and `lg` for primary actions that need weight.
 
-### 9.1 Spacing (pending review)
+**Desktop and mobile use one size set, not two breakpoints.** Size depends on the input, not the screen: an iPad with a keyboard and trackpad wants mouse sizes, a touchscreen laptop wants touch sizes. So `werewolf.css` ends with one `@media (pointer: coarse)` block that raises the sizes on touch, for both themes and every density:
+
+| Token | Mouse (`pointer: fine`), default density | Touch (`pointer: coarse`), any density |
+| --- | --- | --- |
+| `size-element-sm` | 28px | unchanged, hit area via `size-target-min` |
+| `size-element-md` | 36px | 44px (Apple minimum target) |
+| `size-element-lg` | 44px | 48px (Material 48dp) |
+| `size-target-min` | 24px (WCAG 2.5.8 AA) | 44px |
+| `font-size-input` | 14px | 16px |
+
+- **Hit area:** a control shorter than 44px on touch (`sm` buttons, checkboxes, icon buttons, close buttons) keeps its visual size and extends its hit area to `size-target-min` with a transparent `::before` (or padding). Leave at least `size-target-min` between the centers of neighbouring targets.
+- **Input text:** inputs, selects and textareas use `font-size-input`. iOS Safari zooms the page when an input's font is under 16px, so it is 16px on touch.
+- **Breakpoints are for layout only:** number of columns, sidebar to tab bar, page padding. Use Tailwind's defaults `sm` 640, `md` 768, `lg` 1024px and add no custom ones. Never change a component's size at a breakpoint.
+- **Build:** non-color tokens live in one `:root` block in `werewolf.css`, theme blocks hold only colors, and the touch block comes last, so `[data-theme="light"]` can never re-declare a size and undo touch. Standalone `dark.css` and `light.css` get the same touch block with their own selector. `packages/tokens/test/touch.test.mjs` checks every density in both themes.
+- **Native (open):** the Swift and Compose outputs still carry the mouse values. Native apps are always touch, so they should use the touch column; tracked in 14, row 14.
+
+### 9.1 Icon size and weight
+
+Phosphor Icons only (see 2). Phosphor ships six weights; mixing them makes a UI look unfinished, so only two are allowed.
+
+| Weight | Use for |
+| --- | --- |
+| `regular` | Default for every icon |
+| `fill` | Selected or on state only: active nav item, toggled icon button, filled star or bookmark. The off state uses `regular` of the same icon |
+
+Do not use `thin`, `light`, `bold` or `duotone`.
+
+| Where | Icon size |
+| --- | --- |
+| Inputs, selects, `size-element-sm` and `size-element-md` controls, menu items, badges | 16px |
+| `size-element-lg` controls, navigation (sidebar, tab bar) | 20px |
+
+Icon sizes stay the same across densities. Always pass `size` and `weight` on every icon; do not rely on the 1em default, which follows the font size. Do not use `IconContext`: the `@phosphor-icons/react/ssr` icons that React Server Components need cannot read it, so a default set there is silently ignored. Import the `Icon`-suffixed names (`HouseIcon`, not `House`; the bare names are deprecated in 2.1), from `@phosphor-icons/react/ssr` in Server Components and from `@phosphor-icons/react` in client components. Color comes from `color-icon-*` (or `color-text-<hue>` for hue icons, `color-icon-on-*` on solids). Any other size (empty states, illustrations) needs a design decision and must be a multiple of 4px.
+
+### 9.2 Spacing (pending review)
 
 Padding, gaps and margins on the 4px grid. T-shirt steps, like `font-size-*` and `size-element-*`, not a numeric ramp. Density does not change spacing (it changes element heights).
 
@@ -373,12 +419,12 @@ In Tailwind: `p-md`, `px-lg`, `gap-sm`, `m-xl`, `space-y-xs`, `top-md`. The toke
 
 ## 10. Typography
 
-**Draft values.** Fonts: Geist (UI) and Geist Mono (code, labels), with system fallbacks. Fonts are referenced by name; the repo does not bundle font files.
+**Draft values.** Fonts: Geist (UI) and JetBrains Mono (code, labels), with system fallbacks. Fonts are referenced by name; the repo does not bundle font files.
 
 | Token | Value |
 | --- | --- |
 | `font-family-sans` | `Geist, ui-sans-serif, system-ui, sans-serif` |
-| `font-family-mono` | `'Geist Mono', ui-monospace, monospace` |
+| `font-family-mono` | `'JetBrains Mono', ui-monospace, monospace` |
 | `font-size-xs` / `-sm` / `-md` / `-lg` / `-xl` | 12 / 13 / 14 / 16 / 18 px |
 | `font-weight-regular` / `-medium` / `-semibold` | 400 / 500 / 600 |
 
@@ -447,16 +493,16 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 - Disabled controls use `color-text-disabled` and must also be non-interactive (`disabled` or `aria-disabled`), not just grey.
 - Dialogs: scrim behind (`color-overlay-scrim`), focus moved into the dialog and returned on close.
 - Motion: respect `prefers-reduced-motion` (11).
-- Touch targets: prefer `size-element-lg` on touch layouts.
+- Touch targets: 44px minimum on touch, handled by the `pointer: coarse` block and `size-target-min` (9).
 
 ## 14. Open design questions
 
 | # | Question | Owner | Notes |
 | --- | --- | --- | --- |
-| 1 | Default `seed.accent` | Joey | Black `#111111` chosen. Waiting on the achromatic inversion rule and Joey's pick (invert in dark, or keep the grey button). Build fails until it is set |
+| 1 | Default `seed.accent` | Joey | Resolved: `#111111`, inverted in dark (#9, #11) |
 | 2 | Sign-off on non-color drafts: sizes, type scale, shadows, motion | Designer | Values in `derive.mjs` are marked draft |
 | 3 | Radius presets status | Designer | `packages/tokens/README.md` says signed off; the comment above `RADIUS_PRESETS` in `derive.mjs` still says draft |
-| 4 | Spacing token names on the 4px grid | Designer | Proposed: `spacing-xs` to `spacing-4xl` (9.1), pending review |
+| 4 | Spacing token names on the 4px grid | Designer | Proposed: `spacing-xs` to `spacing-4xl` (9.2), pending review |
 | 5 | Icon mapping | Designer | Decided: `alias.json` is correct. `color-icon-primary` = text-primary, `color-icon-secondary` = text-secondary. Icons carry meaning at small sizes, so they stay at 4.5:1 or above, never at the 3:1 tertiary level. `theme.mjs` modeling is being aligned in PR #8 |
 | 6 | Scope of `color-text-on-muted` | Designer | `alias.json` describes it as strong text on "any *-muted background", but it is only checked on `color-accent-muted`. Treat it as accent-muted only |
 | 7 | `color-text-tertiary` usage at 3:1 | Designer | Confirm the guidance in 13 |
@@ -466,3 +512,4 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | 11 | Display P3 output | Designer + dev | Not done; all outputs are sRGB |
 | 12 | Naming variants in the vibe test | Team | Needs a first round (needs an API key or a manual round) |
 | 13 | `info` status alias | Designer | Not in the system; blue is used directly |
+| 14 | Native sizes | Designer + dev | Swift and Compose outputs still use the mouse sizes (`md` 36). Native is always touch: emit the touch column (`md` 44, `lg` 48, `size-target-min` 44) |

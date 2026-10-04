@@ -22,7 +22,7 @@ Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on,
 
 | Path | What is there | State on `main` |
 | --- | --- | --- |
-| `tokens/seed.json` | User choices: `accent`, `gray-tint`, `radius-base`, `density` | Shipped (`accent` `#111111`) |
+| `tokens/seed.json` | User choices: `accent`, `gray-tint`, `radius-base`, `density` | `accent` is `#111111` (Joey, 2026-10-04); the default build passes |
 | `tokens/alias.json` | Public role tokens. Every value is a reference, never a raw value | Shipped |
 | `tokens/chart-palette.json` | Chart series order | Shipped |
 | `tokens/fixtures/seed.violet.json` | Test seed: `#7c5cff`, gray-tint 0.25, radius 8px | Shipped |
@@ -51,13 +51,12 @@ Node 20 or newer (`engines` in the root `package.json`). npm workspaces (`packag
 
 ```bash
 npm ci                                   # install
-npm test                                 # all workspaces: 48 token + 20 vibe-test + 62 docs tests, all must pass
+npm test                                 # all workspaces: 53 token + 22 vibe-test + 64 docs tests, all must pass
 npm test -w @werewolf-ui/tokens          # token tests only
 npm test -w @werewolf-ui/vibe-test       # vibe-test tests only
-
 npm test -w @werewolf-ui/docs            # registry, spec, class and Button tests only
 
-npm run build:tokens                     # build from tokens/seed.json
+npm run build:tokens                     # build from tokens/seed.json (accent #111111)
 node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out dist/tokens   # build from another seed
 
 npm run dev                              # playground at http://localhost:3100/playground (builds tokens and registry first)
@@ -69,7 +68,7 @@ Build output goes to `dist/tokens/` (git-ignored, never commit it):
 | --- | --- |
 | `web/werewolf.css` | CSS variables. Dark on `:root, [data-theme="dark"]`, light on `[data-theme="light"]` |
 | `web/dark.css`, `web/light.css` | The same, one mode per file |
-| `web/tailwind.css` | Tailwind v4: the same variables, plus `@theme` utilities that point at them. Import after `@import "tailwindcss"` |
+| `web/tailwind.css` | Tailwind v4: the same variables, plus `@theme` utilities that point at them. Same `:root` / theme / `pointer: coarse` split as `werewolf.css`. Import after `@import "tailwindcss"` |
 | `json/<mode>.json` | `{ tokens: { name: value }, chartPalette: [...] }` for CLI, MCP, docs |
 | `ios/Werewolf<Mode>.swift` | SwiftUI `Color` and `CGFloat` constants plus `chartPalette` |
 | `android/Werewolf<Mode>.kt` | Compose `Color`, `dp`, `sp` constants plus `chartPalette` (package `dev.werewolfui.tokens`) |
@@ -107,10 +106,18 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - If no token fits, stop and raise it. Missing tokens make agents hardcode, so a gap is a bug to report, not a reason to inline a value.
 - Never put text or icons on `color-<hue>` solids. Solids are for chart series, status dots and avatars without text. Badges, banners, tags and initial avatars use `color-background-<hue>` with `color-text-<hue>`.
 - The only exception: `color-danger`, `color-success` and `color-warning` take text and icons with their own `color-text-on-<status>` and `color-icon-on-<status>` (for example a solid Delete button). Never pair an on-status token with another fill.
+- On `color-accent`, text and icons use only `color-text-on-accent` and `color-icon-on-accent`. This covers every accent fill, not just buttons: logo marks, brand tiles, project icons, selected chips, unread counts. Never `color-text-primary` or `color-text-accent` there; with the default seed, dark accent equals text-primary, so that text is invisible (1.00:1). `color-accent-muted` is not a solid; use `color-text-on-muted` on it.
 - Hover and pressed are overlays layered on the normal fill. Do not make new hover colors. On `color-accent`, `color-danger`, `color-success` and `color-warning` use that solid's own `color-overlay-hover-on-<solid>` / `color-overlay-pressed-on-<solid>` (pending review); `color-overlay-hover` / `-pressed` are for neutral fills.
 - Disabled controls: `color-background-disabled`, `color-text-disabled`, `color-icon-disabled` (pending review).
 - Charts use `chartPalette` in order. Gray is for "other" and "no data". More than 4 series need direct labels or patterns.
 - Planned: `npx werewolf-ui lint` will reject hardcoded colors and unknown token names and suggest the nearest alias (`--fix` replaces). It does not exist yet, so follow these rules by hand.
+
+### Sizes, touch and breakpoints
+- One size set for every screen. Never add per-breakpoint sizes like `size-element-md-mobile` or `md:h-10`. Size follows the input (finger or mouse), not the screen width.
+- Control heights come only from `size-element-sm/md/lg`. On touch (`@media (pointer: coarse)`) `werewolf.css` raises `md` to 44px and `lg` to 48px for every density and both themes. Do not write your own `pointer` or `hover` media queries for sizes.
+- Any control shorter than 44px on touch (`sm`, checkbox, icon button, close button) keeps its look but extends its hit area to `size-target-min` (24px on mouse, 44px on touch) with a transparent `::before` or padding.
+- Inputs, selects and textareas use `font-size-input` (14px on mouse, 16px on touch, so iOS Safari does not zoom the page on focus).
+- Breakpoints are for layout only (columns, sidebar to tab bar, page padding). Use Tailwind's defaults `sm` 640, `md` 768, `lg` 1024px. Do not add custom breakpoints.
 
 ### Tailwind classes and components (pending review)
 - A color class is the utility plus the token name without `color-`: `bg-background-surface`, `bg-accent`, `text-text-on-accent`, `text-icon-primary`, `border-border`, `outline-focus-ring`. Each utility only knows the tokens made for its property, so `bg-text-primary` does not exist.
@@ -123,6 +130,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - No `dark:` variants. Tokens switch with `data-theme`; dark is the default.
 - Spacing: `p-md`, `px-lg`, `gap-sm`, `m-xl`, `space-y-xs`, `top-md` (tokens `spacing-xs` to `spacing-4xl`, pending review). They do not feed widths (`max-w-md` is still a container width); for sizes use the numeric scale (`size-4` is 16px). Avoid half steps like `px-1.5`.
 - Merge classes with `cn` from `@/registry/werewolf/lib/utils` (package `cn`, pinned to `0.4.0`, see DECISIONS). A new token that adds a class must be added there too; `apps/docs/test/utils.test.ts` fails until it is.
+- Touch and icons in components: inputs use `text-input`; a control shorter than 44px on touch extends its hit area with `before:absolute before:min-h-(--size-target-min) before:min-w-(--size-target-min)` (see Button); icons are Phosphor with `size` and `weight="regular"`, 16px in sm and md, 20px in lg.
 - Every registry component has a spec. `apps/docs/test/button.test.tsx` checks that each token binding in the spec appears as a class in the component; copy that pattern for new components.
 
 ### Contrast and tests
@@ -135,7 +143,10 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Investtal design system is company property: reference structure and naming only, copy no code.
 - xAI, Grok, Cursor: visual spirit only. No logos, fonts, icons, screenshots or other brand assets.
 - APCA: use `colorjs.io` (MIT). Do not add `apca-w3` (license is web/WCAG use only, AGPL otherwise).
-- Fonts: Geist and Geist Mono (SIL OFL). Do not substitute or bundle other brand fonts.
+- Fonts: Geist (UI) and JetBrains Mono (code, technical text), both SIL OFL 1.1. Commercial use and bundling are allowed; ship the OFL text with any bundled font files and never sell the fonts on their own. Do not substitute or add other fonts.
+- Icons: Phosphor Icons only (MIT, `@phosphor-icons/react` for React). Do not add Lucide, Heroicons, Radix Icons or any other icon pack, including the Lucide icons that shadcn templates import by default. Keep Phosphor's MIT notice with any copied icon code. Icon color comes from `color-icon-*` tokens, never a hardcoded fill.
+- Icon weight and size: Phosphor `regular` by default; `fill` only for a selected or on state (active nav item, toggled button, filled star). Never use `thin`, `light`, `bold` or `duotone`. Size is 16px in inputs and `sm`/`md` controls, 20px in `lg` controls and navigation. Always pass `size` and `weight` on every icon; do not rely on the 1em default and do not use `IconContext` (icons imported from `@phosphor-icons/react/ssr`, which Server Components need, ignore it).
+- Icon imports: use the `Icon`-suffixed names (`HouseIcon`, `XIcon`, `CaretDownIcon`), never the bare names (`House`), which are deprecated in `@phosphor-icons/react` 2.1. Requires `@phosphor-icons/react` >= 2.1. In React Server Components import from `@phosphor-icons/react/ssr`, in client components from `@phosphor-icons/react`. Full rules in `DESIGN.md` 9.1.
 - Check the license of any new dependency before adding it and name it in the PR body.
 
 ### Writing docs
@@ -178,7 +189,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Vibe test harness | Shipped (no round run, no results yet) | `packages/vibe-test/`, [#1](https://github.com/joeynguyen1412/werewolf-ui/pull/1) |
 | Pro pre-sale landing copy | Shipped as draft v0.2 (placeholders for Joey) | [docs/landing/presale.md](docs/landing/presale.md), [#6](https://github.com/joeynguyen1412/werewolf-ui/pull/6) |
 | AGENTS.md, DESIGN.md | Pending review | [#7](https://github.com/joeynguyen1412/werewolf-ui/pull/7) |
-| Default `seed.accent` | Shipped: `#111111`. Light keeps it, dark inverts it (achromatic rule). Do not set `#0091ce` | `tokens/seed.json` |
+| Default `seed.accent` | Shipped: `#111111`, exact in light with white text, inverted to `#f5f5f5` in dark with `#0a0a0a` text (#9, #11) | `tokens/seed.json` |
 | Non-color values (sizes, type scale, shadows, motion) | Pending designer sign-off (drafts on `main`) | `packages/tokens/src/derive.mjs` |
 | Pro demand target for the 30-day check | Pending (Joey) | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | What Pro includes, price after 100 keys, refund terms | Pending (Joey) | [docs/landing/presale.md](docs/landing/presale.md) |

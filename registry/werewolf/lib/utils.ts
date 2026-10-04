@@ -28,7 +28,7 @@ const heights = ["element-sm", "element-md", "element-lg"]
 
 export const werewolfClasses = {
   theme: {
-    text: ["xs", "sm", "md", "lg", "xl", "heading-1", "heading-2", "heading-3", "body"],
+    text: ["xs", "sm", "md", "lg", "xl", "input", "heading-1", "heading-2", "heading-3", "body"],
     font: ["sans", "mono"],
     "font-weight": ["regular", "medium", "semibold"],
     radius: ["none", "inner", "element", "container", "page", "full"],

@@ -57,6 +57,22 @@ describe("Button", () => {
     expect(classes.has("transition-colors")).toBe(false)
   })
 
+  test("hit area never smaller than size-target-min, on every size", () => {
+    for (const size of sizes) {
+      const classes = new Set(buttonVariants({ size }).split(/\s+/))
+      for (const c of ["relative", "before:absolute", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"]) {
+        expect(classes.has(c), `${size}: ${c}`).toBe(true)
+      }
+    }
+  })
+
+  test("icon size follows DESIGN.md 9.1: 16px in sm and md, 20px in lg", () => {
+    const icon = (size: "sm" | "md" | "lg") => buttonVariants({ size }).split(/\s+/).filter((c) => c.startsWith("[&_svg:not"))
+    expect(icon("sm")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
+    expect(icon("md")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
+    expect(icon("lg")).toEqual(["[&_svg:not([class*='size-'])]:size-5"])
+  })
+
   test("press feedback: overlay always, scale only without reduced motion, and the scale is animated", () => {
     const classes = classesOf(html(<Button>Save</Button>))
     expect(classes.has("motion-safe:active:scale-pressed")).toBe(true)

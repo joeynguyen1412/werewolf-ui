@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ArrowRight, Check, Copy, Plus } from "lucide-react"
+import { ArrowRightIcon, CheckIcon, CopyIcon, PlusIcon } from "@phosphor-icons/react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -14,7 +14,8 @@ type IconPosition = "none" | "leading" | "trailing"
 
 const MODES: Mode[] = ["dark", "light"]
 const ICON_POSITIONS: IconPosition[] = ["none", "leading", "trailing"]
-
+// DESIGN.md 9.1: icons are 16px in sm and md controls, 20px in lg. Always pass size and weight.
+const iconSize = (size: string) => (size === "lg" ? 20 : 16)
 
 /** Props the playground can toggle: every enum and boolean prop in the spec. */
 function controllable(spec: ComponentSpec) {
@@ -39,14 +40,15 @@ function codeFor(spec: ComponentSpec, selection: Selection, label: string, icon:
     if (asChild && (name === "disabled" || name === "type")) continue // moves to the child, or does not apply
     attrs.push(prop.type === "boolean" ? (value === "true" ? name : `${name}={false}`) : `${name}="${value}"`)
   }
-  const iconName = icon === "leading" ? "Plus" : "ArrowRight"
-  const body = [icon === "leading" && `<${iconName} />`, label, icon === "trailing" && `<${iconName} />`].filter(Boolean) as string[]
+  const iconName = icon === "leading" ? "PlusIcon" : "ArrowRightIcon"
+  const iconTag = `<${iconName} size={${iconSize(selection.size)}} weight="regular" />`
+  const body = [icon === "leading" && iconTag, label, icon === "trailing" && iconTag].filter(Boolean) as string[]
   const open = `<Button${attrs.map((a) => ` ${a}`).join("")}>`
   const inner = asChild
     ? [`  <a href="/docs"${disabled ? " aria-disabled" : ""}>`, ...body.map((l) => `    ${l}`), "  </a>"]
     : body.map((l) => `  ${l}`)
   const imports = [`import { Button } from "@/components/ui/button"`]
-  if (icon !== "none") imports.push(`import { ${iconName} } from "lucide-react"`)
+  if (icon !== "none") imports.push(`import { ${iconName} } from "@phosphor-icons/react"`)
   return [...imports, "", open, ...inner, "</Button>"].join("\n")
 }
 
@@ -89,7 +91,7 @@ export function ButtonPlayground({ spec, values }: { spec: ComponentSpec; values
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               className={cn(
-                "h-element-md w-56 rounded-element border border-border bg-background-sunken px-md text-md text-text-primary",
+                "h-element-md w-56 rounded-element border border-border bg-background-sunken px-md text-input text-text-primary",
                 "outline-hidden transition-[color,background-color,border-color] duration-fast ease-standard hover:border-border-strong",
                 "focus-visible:focus-ring"
               )}
@@ -155,7 +157,7 @@ export function ButtonPlayground({ spec, values }: { spec: ComponentSpec; values
                 <span className="font-mono text-xs text-text-tertiary">size</span>
                 {sizes.map((size) => (
                   <Button key={size} variant={selection.variant as "solid"} size={size as "md"}>
-                    <Plus />
+                    <PlusIcon size={iconSize(size)} weight="regular" />
                     {size}
                   </Button>
                 ))}
@@ -201,9 +203,9 @@ function PreviewButton({ selection, label, icon }: { selection: Selection; label
   const props = { variant: selection.variant as "solid", size: selection.size as "md" }
   const content = (
     <>
-      {icon === "leading" && <Plus />}
+      {icon === "leading" && <PlusIcon size={iconSize(selection.size)} weight="regular" />}
       {label}
-      {icon === "trailing" && <ArrowRight />}
+      {icon === "trailing" && <ArrowRightIcon size={iconSize(selection.size)} weight="regular" />}
     </>
   )
   if (selection.asChild === "true") {
@@ -277,7 +279,7 @@ function CodeBlock({ code }: { code: string }) {
         <code>{code}</code>
       </pre>
       <Button variant="secondary" size="sm" onClick={copy} className="absolute top-md right-md">
-        {copied ? <Check /> : <Copy />}
+        {copied ? <CheckIcon size={16} weight="regular" /> : <CopyIcon size={16} weight="regular" />}
         {copied ? "Copied" : "Copy"}
       </Button>
     </div>

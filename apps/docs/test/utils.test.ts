@@ -85,7 +85,7 @@ describe("font size and text color never merge", () => {
   })
 
   test("every font size with every text and icon color keeps both", () => {
-    expect(fontSizes.length).toBe(9)
+    expect(fontSizes.length).toBe(10)
     expect(textColors.length).toBeGreaterThan(25)
     for (const size of fontSizes) {
       for (const color of textColors) {

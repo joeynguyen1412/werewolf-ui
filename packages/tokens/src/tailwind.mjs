@@ -76,10 +76,18 @@ const decls = (tokens) => Object.entries(tokens).map(([n, v]) => `--${n}: ${v};`
  * @param {{ dark: Record<string, string>, light: Record<string, string> }} modes flat token maps (json/<mode>.json `tokens`)
  * @returns {string} tailwind.css
  */
-export function tailwindCss({ dark, light }) {
+export function tailwindCss({ dark, light, touch = {} }) {
   const names = Object.keys(dark);
   const missing = names.filter((n) => !(n in light));
   if (missing.length) throw new Error(`light mode is missing ${missing.join(', ')}`);
+  // Same split as werewolf.css: non-color tokens equal in both modes live once in :root, so a
+  // [data-theme] block can never re-declare a size and undo the touch block that comes last.
+  const shared = names.filter((n) => !n.startsWith('color-') && dark[n] === light[n]);
+  const isShared = new Set(shared);
+  const byMode = (tokens) => Object.fromEntries(names.filter((n) => !isShared.has(n)).map((n) => [n, tokens[n]]));
+  for (const n of Object.keys(touch)) {
+    if (!isShared.has(n)) throw new Error(`touch override --${n} must be a shared non-color token`);
+  }
 
   const native = names.filter(isNativeName).map((n) => `--${n}: ${dark[n]};`);
   const bridged = bridges(names).map(([tw, token]) => `${tw}: var(--${token});`);
@@ -100,9 +108,14 @@ export function tailwindCss({ dark, light }) {
     '',
     block('@theme inline', bridged),
     '',
-    block(':root, [data-theme="dark"]', ['color-scheme: dark;', ...decls(dark)]),
+    block(':root', decls(Object.fromEntries(shared.map((n) => [n, dark[n]])))),
     '',
-    block('[data-theme="light"]', ['color-scheme: light;', ...decls(light)]),
+    block(':root, [data-theme="dark"]', ['color-scheme: dark;', ...decls(byMode(dark))]),
+    '',
+    block('[data-theme="light"]', ['color-scheme: light;', ...decls(byMode(light))]),
+    '',
+    '/* Touch: bigger controls and input text for fingers, in every theme and density. */',
+    `@media (pointer: coarse) {\n${block(':root', decls(touch)).replace(/^/gm, '  ')}\n}`,
     '',
     '/* Hover and pressed: layer the overlay on the element\'s own fill. On accent and status solids use the -on-<solid> one. */',
     ...layers.map(overlay),

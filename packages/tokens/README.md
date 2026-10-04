@@ -18,7 +18,7 @@ Outputs in `dist/tokens/`:
 | Path | What |
 | --- | --- |
 | `web/werewolf.css` | CSS variables. Dark on `:root`, light under `[data-theme="light"]` |
-| `web/tailwind.css` | Tailwind v4: the same variables plus `@theme` utilities that point at them (`src/tailwind.mjs`) |
+| `web/tailwind.css` | Tailwind v4: the same variables plus `@theme` utilities that point at them, with the same `:root` / theme / `pointer: coarse` split as `werewolf.css` (`src/tailwind.mjs`) |
 | `json/<mode>.json` | Flat `name -> value` map plus `chartPalette` (for CLI, MCP, docs) |
 | `ios/Werewolf<Mode>.swift` | SwiftUI `Color` / `CGFloat` constants plus `chartPalette` |
 | `android/Werewolf<Mode>.kt` | Compose `Color` / `dp` / `sp` constants plus `chartPalette` |

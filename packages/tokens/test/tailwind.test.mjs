@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { build } from '../src/build.mjs';
+import { build, readSeed } from '../src/build.mjs';
+import { deriveTouchOverrides } from '../src/derive.mjs';
 import { colorNamespaces, bridges, tailwindCss } from '../src/tailwind.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
@@ -15,6 +16,7 @@ const json = (mode) => JSON.parse(fs.readFileSync(path.join(out, 'json', `${mode
 const dark = json('dark');
 const light = json('light');
 const names = Object.keys(dark);
+const touch = deriveTouchOverrides(readSeed(seedPath));
 const css = fs.readFileSync(path.join(out, 'web/tailwind.css'), 'utf8');
 const blockOf = (selector) => {
   const start = css.indexOf(`${selector} {`);
@@ -23,7 +25,7 @@ const blockOf = (selector) => {
 };
 
 test('build writes web/tailwind.css from the same tokens as werewolf.css', () => {
-  assert.equal(css, tailwindCss({ dark, light }));
+  assert.equal(css, tailwindCss({ dark, light, touch }));
   assert.ok(!css.includes('_derived'), 'internal tokens leaked');
 });
 
@@ -82,15 +84,37 @@ test('bridges point at existing tokens only', () => {
   }
 });
 
-test('dark is the default and light switches any subtree, with every token in both', () => {
+test('shared tokens once in :root, colors and mode-dependent tokens in both theme blocks', () => {
+  const root = blockOf(':root');
   const d = blockOf(':root, [data-theme="dark"]');
   const l = blockOf('[data-theme="light"]');
   assert.match(d, /color-scheme: dark;/);
   assert.match(l, /color-scheme: light;/);
   for (const n of names) {
-    assert.ok(d.includes(`--${n}: ${dark[n]};`), `dark block missing ${n}`);
-    assert.ok(l.includes(`--${n}: ${light[n]};`), `light block missing ${n}`);
+    const shared = !n.startsWith('color-') && dark[n] === light[n];
+    if (shared) {
+      assert.ok(root.includes(`--${n}: ${dark[n]};`), `:root missing ${n}`);
+      assert.ok(!d.includes(`--${n}:`) && !l.includes(`--${n}:`), `${n} must not be re-declared in a theme block`);
+    } else {
+      assert.ok(d.includes(`--${n}: ${dark[n]};`), `dark block missing ${n}`);
+      assert.ok(l.includes(`--${n}: ${light[n]};`), `light block missing ${n}`);
+    }
   }
+  for (const n of names.filter((x) => x.startsWith('color-'))) assert.ok(l.includes(`--${n}:`), `light block missing color ${n}`);
+});
+
+test('touch block comes last and no theme block can undo it', () => {
+  const at = css.indexOf('@media (pointer: coarse) {');
+  assert.ok(at > css.indexOf('[data-theme="light"] {'), 'touch block must follow the theme blocks');
+  const media = css.slice(at, css.indexOf('\n}', css.indexOf('\n  }', at)) + 2);
+  assert.ok(Object.keys(touch).length >= 4);
+  for (const [n, v] of Object.entries(touch)) {
+    assert.ok(media.includes(`--${n}: ${v};`), `touch block missing --${n}`);
+    for (const sel of [':root, [data-theme="dark"]', '[data-theme="light"]']) {
+      assert.ok(!blockOf(sel).includes(`--${n}:`), `${sel} re-declares --${n}`);
+    }
+  }
+  assert.throws(() => tailwindCss({ dark, light, touch: { 'color-accent': '#000000' } }), /must be a shared non-color token/);
 });
 
 test('a light map missing a token fails loudly', () => {

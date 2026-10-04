@@ -86,6 +86,24 @@ export function radiusScale(value = 'default') {
   return { inner: px(Math.max(base - 4, 0)), element: px(base), container: px(base + 4), page: px(base + 8) };
 }
 
+// Touch overrides, emitted by build.mjs as one `@media (pointer: coarse)` block.
+// Size follows the input method, not the screen width: one size set for every screen,
+// bumped on touch. Density never takes md below 44px or lg below 48px on touch.
+// 44px is Apple's minimum target, 48 matches Material's 48dp. Input text is 16px on
+// touch because iOS Safari zooms the page when an input's font is smaller.
+export const TOUCH = { 'element-md': 44, 'element-lg': 48, 'target-min': 44, 'font-size-input': 16 };
+
+export function deriveTouchOverrides(seed) {
+  const fine = deriveScales(seed).size;
+  const px = (n) => `${n}px`;
+  return {
+    'size-element-md': px(Math.max(TOUCH['element-md'], parseFloat(fine['element-md']))),
+    'size-element-lg': px(Math.max(TOUCH['element-lg'], parseFloat(fine['element-lg']))),
+    'size-target-min': px(TOUCH['target-min']),
+    'font-size-input': px(TOUCH['font-size-input']),
+  };
+}
+
 // Non-color scales. DRAFT values on a 4px grid, pending Designer sign-off.
 export function deriveScales(seed) {
   const density = { compact: -4, default: 0, comfortable: 4 }[seed.density] ?? 0;
@@ -94,7 +112,7 @@ export function deriveScales(seed) {
     'border-width': '1px',
     outline: { 'width-focus-ring': '2px', 'offset-focus-ring': '2px' },
     radius: { none: '0px', ...radiusScale(seed['radius-base']), full: '9999px' },
-    size: { 'element-sm': px(28 + density), 'element-md': px(36 + density), 'element-lg': px(44 + density) },
+    size: { 'element-sm': px(28 + density), 'element-md': px(36 + density), 'element-lg': px(44 + density), 'target-min': px(24) },
     // Padding, gaps and margins on the 4px grid. Fixed: density changes element heights, not spacing.
     spacing: { xs: '4px', sm: '8px', md: '12px', lg: '16px', xl: '24px', '2xl': '32px', '3xl': '48px', '4xl': '64px' },
     duration: { fast: '120ms', medium: '200ms', slow: '320ms' },
@@ -112,8 +130,8 @@ export function deriveScales(seed) {
     },
     font: {
       'family-sans': ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-      'family-mono': ['Geist Mono', 'ui-monospace', 'monospace'],
-      'size-xs': '12px', 'size-sm': '13px', 'size-md': '14px', 'size-lg': '16px', 'size-xl': '18px',
+      'family-mono': ['JetBrains Mono', 'ui-monospace', 'monospace'],
+      'size-xs': '12px', 'size-sm': '13px', 'size-md': '14px', 'size-lg': '16px', 'size-xl': '18px', 'size-input': '14px',
       'weight-regular': 400, 'weight-medium': 500, 'weight-semibold': 600,
     },
     type: {

@@ -1,7 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import type { Metadata } from "next"
-import { Ban, Check } from "lucide-react"
+import { CheckIcon, ProhibitIcon } from "@phosphor-icons/react/ssr"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { MotionDemo } from "./motion-demo"
@@ -178,7 +178,7 @@ export default function TokensPage() {
                   {["", s.hover, s.pressed].map((layer, i) => (
                     <td key={i} className="py-sm pr-md">
                       <span className={cn("flex h-element-sm items-center gap-xs rounded-element px-md text-sm font-medium", s.fill, layer)}>
-                        <Check className="size-4" />
+                        <CheckIcon size={16} weight="regular" />
                         {["Default", "Hover", "Pressed"][i]}
                       </span>
                     </td>
@@ -189,7 +189,7 @@ export default function TokensPage() {
                 <th scope="row" className="py-sm pr-md font-mono text-xs font-regular text-text-secondary">disabled</th>
                 <td className="py-sm pr-md" colSpan={3}>
                   <span className="inline-flex h-element-sm items-center gap-xs rounded-element bg-background-disabled px-md text-sm font-medium text-text-disabled">
-                    <Ban className="size-4 text-icon-disabled" />
+                    <ProhibitIcon size={16} weight="regular" className="text-icon-disabled" />
                     Disabled
                   </span>
                 </td>

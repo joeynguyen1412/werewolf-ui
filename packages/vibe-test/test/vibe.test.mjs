@@ -41,6 +41,32 @@ test('attribute and pseudo-class selectors match, pseudo-elements do not', () =>
   assert.deepEqual(scoreAnswer(html, T).textOnSolid, ['.a[data-u="x"] on --color-blue', '.b:hover on --color-blue']);
 });
 
+test('p09: status solid with its own on-* token is allowed, hue solids and wrong pairs are not', () => {
+  const S = { ...T, 'color-danger': '#e72c35', 'color-text-on-danger': '#0a0a0a', 'color-icon-on-danger': '#0a0a0a', 'color-success': '#2fa36b', 'color-text-on-success': '#0a0a0a' };
+  const ok = '<style>.btn{border-radius:var(--radius-element)}.btn--danger{background:var(--color-danger);color:var(--color-text-on-danger)}'
+    + '.split{background:var(--color-danger)}.split{color:var(--color-text-on-danger)}</style>'
+    + '<div class="dialog"><button class="btn btn--danger">Delete</button><button class="split">Remove</button></div>';
+  assert.deepEqual(scoreAnswer(ok, S, { promptId: 'p09-dialog' }).textOnSolid, []);
+  const bad = '<style>.d1{background:var(--color-danger);color:var(--color-text-primary)}'
+    + '.d2{background:var(--color-danger);color:var(--color-text-on-success)}'
+    + '.h{background:var(--color-blue);color:var(--color-text-on-danger)}</style>'
+    + '<button class="d1">Delete</button><button class="d2">Delete</button><span class="h">AB</span>';
+  assert.deepEqual(scoreAnswer(bad, S).textOnSolid, ['.d1 on --color-danger', '.d2 on --color-danger', '.h on --color-blue']);
+});
+
+test('accent is a solid: text-primary on a primary button is caught, on-accent is allowed', () => {
+  const A = { ...T, 'color-accent': '#f5f5f5', 'color-accent-muted': '#2a2a2a', 'color-text-on-accent': '#0a0a0a', 'color-icon-on-accent': '#0a0a0a', 'color-text-accent': '#f5f5f5' };
+  assert.ok(solidNames(A).includes('color-accent'));
+  assert.ok(!solidNames(A).includes('color-accent-muted'));
+  const bad = '<style>.btn--primary{background:var(--color-accent);color:var(--color-text-primary)}'
+    + '.ghost{background:var(--color-accent);color:var(--color-text-accent)}</style>'
+    + '<button class="btn--primary">Save</button><button class="ghost">Go</button>';
+  assert.deepEqual(scoreAnswer(bad, A).textOnSolid, ['.btn--primary on --color-accent', '.ghost on --color-accent']);
+  const ok = '<style>.btn{color:var(--color-text-on-accent)}.btn--primary{background:var(--color-accent)}</style>'
+    + '<button class="btn btn--primary">Save</button>';
+  assert.deepEqual(scoreAnswer(ok, A).textOnSolid, []);
+});
+
 test('theme prompt counts declared overrides of real tokens only', () => {
   const s = scoreAnswer('<style>[data-theme=light]{--color-blue:#0a7;--color-made-up:#000}</style>', T, { promptId: 'p10-theme' });
   assert.equal(s.themeOverrides, 1);
