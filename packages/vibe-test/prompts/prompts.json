@@ -1,0 +1,25 @@
+{
+  "$description": "10 tasks for the blank-slate agents. Each covers token groups the team needs evidence on. Keep ids stable across rounds so scores compare.",
+  "prompts": [
+    { "id": "p01-alerts", "covers": ["status", "background-hue", "text-hue", "border-hue"],
+      "task": "Build an inline alert component with four variants: info, success, warning, error. Each has an icon, a bold title, a one-line description and a dismiss button." },
+    { "id": "p02-chart", "covers": ["hue-solid", "chart order", "gray as other"],
+      "task": "Build a stacked bar chart legend and the bar segments for 5 series: Organic, Paid, Referral, Email, Other. Plain HTML and CSS, no chart library." },
+    { "id": "p03-button", "covers": ["accent", "on-accent", "overlay", "focus", "radius", "size"],
+      "task": "Build primary, secondary and ghost buttons in small, medium and large sizes, with hover, pressed, focus-visible and disabled states." },
+    { "id": "p04-card-menu", "covers": ["background elevation", "shadow", "border", "radius"],
+      "task": "Build a project card on the page. The card has a kebab button that opens a dropdown menu with 4 items, one of them destructive." },
+    { "id": "p05-form", "covers": ["sunken", "border", "focus", "danger text", "font-size"],
+      "task": "Build a sign-up form with name, email and password fields, helper text, an inline validation error on the email field, and a submit button." },
+    { "id": "p06-app-shell", "covers": ["page/surface", "sidebar", "selected state", "text hierarchy"],
+      "task": "Build an app shell: left sidebar with 6 nav items (one selected, one with a count badge), a top bar with search, and a main content area with a page heading." },
+    { "id": "p07-badges", "covers": ["background-hue", "text-hue", "solid rule"],
+      "task": "Build a set of status badges for an issue tracker: Backlog, Todo, In progress, In review, Done, Canceled, Blocked. Each badge has a small dot and a label." },
+    { "id": "p08-avatars", "covers": ["hue-solid", "on-solid text", "presence dot"],
+      "task": "Build an avatar group of 5 users showing initials on colored circles, each with a presence dot (online, away, busy, offline), plus a +3 overflow chip." },
+    { "id": "p09-dialog", "covers": ["scrim", "raised", "shadow-high", "danger action", "heading tokens"],
+      "task": "Build a confirmation dialog for deleting a workspace, with an overlay behind it, a heading, body text, a typed confirmation input, and Cancel / Delete buttons." },
+    { "id": "p10-theme", "covers": ["theme override coverage"],
+      "task": "Write a light theme override for a healthcare brand whose accent is teal. Override every token you think a theme should change, and nothing else. Output only the CSS block." }
+  ]
+}
