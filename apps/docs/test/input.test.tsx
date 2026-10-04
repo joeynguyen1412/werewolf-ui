@@ -49,13 +49,14 @@ describe("Input", () => {
     expect(classesOf(html(<Input />)).has("text-input")).toBe(true)
   })
 
-  test("hit area never smaller than size-target-min, on every size", () => {
-    for (const size of sizes) {
-      const classes = new Set(inputVariants({ size }).split(/\s+/))
-      for (const c of ["relative", "before:absolute", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"]) {
-        expect(classes.has(c), `${size}: ${c}`).toBe(true)
-      }
-    }
+  test("readonly uses the native attribute and stays focusable", () => {
+    const out = html(<Input readOnly />)
+    expect(out).toMatch(/ readOnly=""/)
+    expect(out).not.toContain("tabindex")
+  })
+
+  test("no ::before hit area: <input> is a replaced element and cannot paint one", () => {
+    expect(inputVariants().split(/\s+/).some((c) => c.startsWith("before:"))).toBe(false)
   })
 })
 

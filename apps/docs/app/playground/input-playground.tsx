@@ -98,6 +98,7 @@ export function InputPlayground({ spec, values }: { spec: ComponentSpec; values:
                     size={selection.size as "md"}
                     type={selection.type as "text"}
                     disabled={selection.disabled === "true"}
+                    readOnly={selection.readOnly === "true"}
                     aria-invalid={invalid || undefined}
                     placeholder={placeholder}
                   />
@@ -113,6 +114,7 @@ export function InputPlayground({ spec, values }: { spec: ComponentSpec; values:
                     <Input
                       size={selection.size as "md"}
                       disabled={selection.disabled === "true"}
+                      readOnly={selection.readOnly === "true"}
                       aria-invalid={invalid || undefined}
                       placeholder={placeholder}
                       className="pl-3xl"
@@ -152,10 +154,11 @@ export function InputPlayground({ spec, values }: { spec: ComponentSpec; values:
                         <Input
                           size="sm"
                           disabled={s === "disabled"}
+                          readOnly={s === "readonly"}
                           aria-invalid={s === "invalid" || undefined}
                           tabIndex={s === "default" ? undefined : -1}
                           placeholder={s}
-                          className={s === "default" || s === "disabled" || s === "invalid" ? undefined : stateClasses(spec, { size: "sm" }, s)}
+                          className={["default", "disabled", "readonly", "invalid"].includes(s) ? undefined : stateClasses(spec, { size: "sm" }, s)}
                         />
                       </td>
                     </tr>

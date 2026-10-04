@@ -7,17 +7,18 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // is a token class.
 const inputVariants = cva(
   [
-    "relative flex w-full min-w-0",
+    "flex w-full min-w-0",
     "rounded-element border border-border bg-background-sunken font-sans text-input text-text-primary",
-    // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
-    // Native <input> may not paint ::before in every browser; flagged in the PR open questions.
-    "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
     // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
     "transition-[color,background-color,border-color] duration-fast ease-standard",
     "outline-hidden focus-visible:focus-ring",
     "hover:border-border-strong",
-    "placeholder:text-text-tertiary",
+    // Readonly keeps the default border on hover too. read-only:hover: outranks hover: (one more pseudo-class).
+    "read-only:hover:border-border",
+    "placeholder:text-text-secondary",
     "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-text-disabled",
+    // border-danger is under 3:1 on the sunken fill; color-danger would pass but border-* only exposes border tokens.
+    // Waiting on Joey (PR open questions). Kept while focused, the ring is outside.
     "aria-invalid:border-border-danger",
   ],
   {

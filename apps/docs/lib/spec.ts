@@ -42,6 +42,8 @@ const STATE_VARIANT: Record<string, string> = {
   "focus-visible": "focus-visible:",
   disabled: "disabled:",
   invalid: "aria-invalid:",
+  // A readonly field differs from default only in what it drops: it keeps the default look on hover.
+  readonly: "read-only:hover:",
 }
 
 const PART_VARIANT: Record<string, string> = {
