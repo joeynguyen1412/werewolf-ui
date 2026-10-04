@@ -4,7 +4,7 @@ Status: draft for Joey. Anything in [brackets] is a placeholder and must be fill
 
 Rule for this page: present tense only for what exists on `main`. Everything else is marked **Coming**. Before publishing, re-check every present-tense line against `main`.
 
-Prerequisite: the token build fails while `seed.accent` is `TBD`. The export lines below are only true after the default seed PR is merged and `npm run build:tokens` passes.
+Checked on `main` at `2f9ca9c`: `npm run build:tokens` passes with the default seed `#111111` and writes CSS, JSON, SwiftUI and Compose files.
 
 ## SEO (from Marketer)
 
@@ -39,7 +39,7 @@ Ask an agent for a dashboard and you get the same purple gradient, the same grey
 
 ## What you get today
 
-1. **One accent color in, a full theme out.** Werewolf builds the accent, its muted version, and the text and icon colors that sit on it, for light and dark mode. The accent keeps your exact color unless it fails contrast, and then only its lightness changes.
+1. **One accent color in, a full theme out.** Werewolf builds the accent, its muted version, and the text and icon colors that sit on it, for light and dark mode. The accent keeps your exact color unless it fails contrast. A colored accent then only changes lightness. A black or gray accent flips instead, so a black button in light mode becomes a near-white button in dark mode.
 2. **Token names an agent can read.** `color-text-secondary`, `color-background-raised`, `color-text-on-accent`. The name says where it goes, so the agent doesn't have to guess what `blue-500` is for.
 3. **Eight hues with rules.** Gray, red, orange, yellow, green, teal, blue and purple, each with a solid, a background, a border and a text color. Badges and banners get 4.5:1 text contrast by default.
 4. **Exports for every platform.** CSS variables, JSON, SwiftUI and Jetpack Compose.
