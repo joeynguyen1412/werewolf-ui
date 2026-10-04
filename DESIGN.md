@@ -1,0 +1,386 @@
+# DESIGN.md
+
+The design source of truth for Werewolf. It says what each token is for, how values are generated, and which rules every component and every agent must follow. Operational rules for agents (commands, workflow, status) are in [AGENTS.md](AGENTS.md). The dated decision log is [docs/DECISIONS.md](docs/DECISIONS.md).
+
+Owner: Joey (product designer). Checked against `main` at `3bc731b` (2026-10-04).
+
+How to read values in this file:
+- **Shipped** values come from the code on `main` (`packages/tokens/src/theme.mjs`, `derive.mjs`) and the built output.
+- **Draft** values are on `main` but still waiting for designer sign-off. Use them, but do not treat them as final.
+- **Pending** or **Planned** items are not on `main`.
+- Example colors are built from the test fixture `tokens/fixtures/seed.violet.json` (accent `#7c5cff`, gray-tint 0.25, radius 8px) unless a section says otherwise. They are examples of the generator's output, not fixed brand values. Your theme comes from your own seed.
+
+## 1. Principles
+
+1. **Role over look.** Pick a token by what the color or size does (`color-text-secondary`), never by how it looks (`gray-500`). There are no public numeric ramps.
+2. **Agents first.** Names must be guessable by an agent that has never seen the system. A missing or unclear token makes agents hardcode values, so naming is tested (vibe test) and gaps are treated as bugs.
+3. **One seed, full theme.** Four choices (accent, gray tint, radius, density) generate every value for dark and light mode. Users theme by changing the seed, not by overriding tokens one by one.
+4. **Contrast is built in.** The generator checks every text and boundary pair and refuses to build a theme that fails. Accessibility is not a manual review step.
+5. **Neutral JSON is the source.** DTCG token files (and later component specs) drive web, iOS, Android, docs and the playground. No platform owns the truth.
+6. **Restraint.** One accent, used sparingly. Structure comes from borders and spacing, not from color, gradients or heavy shadows.
+
+## 2. Visual direction
+
+Minimal and modern, inspired by xAI, Grok and Cursor in spirit only. No logos, fonts, icons or other brand assets from them.
+
+- **Dark by default.** Dark page is near black (`#0a0a0a` at gray-tint 0; OKLCH L 0.145). Light page is white.
+- **Monochrome base.** Greys carry the interface. `gray-tint` can add a little of the accent hue to the greys (0 = pure neutral).
+- **Single restrained accent.** For primary actions, selection, links and focus. Not for decoration or large fills.
+- **1px borders** (`border-width`) define structure. Prefer a border over a shadow.
+- **No or minimal shadows.** Shadows are only for floating layers (menus, popovers, dialogs). Cards on the page use a border.
+- **Small radius by default** (`radius-element` 8px). Pill is an opt-in preset, not the default look.
+- **Type:** Geist for UI text, Geist Mono for code, keyboard shortcuts, technical labels and numbers in tables. Both are SIL OFL.
+- **4px grid** for sizes and spacing.
+
+## 3. Theming with the seed
+
+`tokens/seed.json` holds the only user choices. The planned command `npx werewolf-ui theme --accent "<hex>"` will write only this file.
+
+| Seed | Type | Allowed values | What it changes | Value on `main` |
+| --- | --- | --- | --- | --- |
+| `accent` | color | A 3 or 6 digit hex | All 7 accent tokens, `color-focus-ring`, and the hue of the greys when `gray-tint` > 0 | `TBD` (build fails) |
+| `gray-tint` | number | 0 to 1. Grey chroma = `gray-tint` x 0.02 | Chroma of every neutral background, text, icon and border, and of the gray hue | `0` |
+| `radius-base` | string | `sharp`, `default`, `pill`, or a px value like `"6px"` | The radius scale (section 8) | `default` |
+| `density` | string | `compact`, `default`, `comfortable` (an unknown value falls back to `default`) | `size-element-*` by -4px / 0 / +4px | `default` |
+
+Default accent: **pending**. The candidate is `#0091ce` (oklch(0.6223 0.1361 237.15)). Joey has not confirmed it, and no PR sets it. With the generator on `main`, `#0091ce` stays exact in both modes: 3.53:1 on the white page, 5.60:1 on the dark page, and `#0a0a0a` text on it reaches 5.60:1. It is not a Tailwind v3 default color. Generated values for this candidate (gray-tint 0):
+
+| Token | Dark | Light |
+| --- | --- | --- |
+| `color-accent` | `#0091ce` | `#0091ce` |
+| `color-accent-muted` | `#112430` | `#def2ff` |
+| `color-text-accent` | `#4ebfff` | `#0074a6` |
+| `color-text-on-accent` | `#0a0a0a` | `#0a0a0a` |
+| `color-text-on-muted` | `#9ad7ff` | `#00557b` |
+
+## 4. Token architecture
+
+- Format: DTCG (`$type`, `$value`, `$description`).
+- Two public layers:
+  - `tokens/seed.json`: user choices (section 3).
+  - `tokens/alias.json`: the public role names. Every value is a reference. A test fails if any raw value appears.
+- One internal layer: `_derived`, computed per mode at build time by `packages/tokens/src/derive.mjs` (colors come from `theme.mjs`, all math in OKLCH). `_derived` never ships.
+- Build: Style Dictionary 5 with a custom name transform (`packages/tokens/src/build.mjs`).
+- Name flattening: path segments joined with `-`, `DEFAULT` dropped. `color.border.DEFAULT` becomes `color-border`; `color.text.on-accent` becomes `color-text-on-accent`.
+  - CSS: `--color-border`. Dark on `:root, [data-theme="dark"]`, light on `[data-theme="light"]`.
+  - SwiftUI and Compose: camelCase, `colorBorder`, one type per mode (`WerewolfDark`, `WerewolfLight`).
+- Colors are sRGB hex in all outputs. Alpha colors are 8 digit hex on web, `opacity` in Swift, ARGB in Kotlin.
+- Shadows and easing are web only in v1 (skipped in native outputs).
+
+## 5. Color
+
+### 5.1 Core tokens (25 per mode)
+
+Example values: violet fixture, dark / light.
+
+| Token | Use for | Dark | Light |
+| --- | --- | --- | --- |
+| `color-background-page` | App canvas, the bottom layer | `#0a0a0c` | `#ffffff` |
+| `color-background-surface` | Cards, panels, table rows | `#111113` | `#fafafd` |
+| `color-background-raised` | Popovers, menus, dropdowns, tooltips | `#18181b` | `#ffffff` |
+| `color-background-sunken` | Inputs, wells, code blocks | `#060607` | `#f4f4f7` |
+| `color-background-inverse` | Inverted surfaces such as toasts | `#f5f5f8` | `#171719` |
+| `color-text-primary` | Body text and headings | `#f5f5f8` | `#171719` |
+| `color-text-secondary` | Supporting text, descriptions | `#a4a4a8` | `#5d5d60` |
+| `color-text-tertiary` | Hints, metadata, placeholders (see 13) | `#747477` | `#868689` |
+| `color-text-disabled` | Disabled labels only | `#47474a` | `#b7b7ba` |
+| `color-text-inverse` | Text on `color-background-inverse` | `#171719` | `#fafafd` |
+| `color-icon-primary` | Icons next to primary text | `#f5f5f8` | `#171719` |
+| `color-icon-secondary` | Icons next to secondary text | `#a4a4a8` | `#5d5d60` |
+| `color-border` | Dividers, card and input outlines | `#262629` | `#e5e5e8` |
+| `color-border-strong` | Emphasized outlines, hover outline on inputs | `#404043` | `#d4d4d7` |
+| `color-focus-ring` | Keyboard focus outline. Same value as `color-accent` | `#7c5cff` | `#7c5cff` |
+| `color-accent` | Primary buttons, selected states, checked controls | `#7c5cff` | `#7c5cff` |
+| `color-accent-muted` | Subtle accent fill: selected row, active nav item | `#201d38` | `#edecff` |
+| `color-text-accent` | Links and accent text on surface or accent-muted | `#b2adff` | `#704def` |
+| `color-icon-accent` | Accent icons. Same value as `color-text-accent` | `#b2adff` | `#704def` |
+| `color-text-on-accent` | Labels on `color-accent` | `#0a0a0a` | `#0a0a0a` |
+| `color-icon-on-accent` | Icons on `color-accent` | `#0a0a0a` | `#0a0a0a` |
+| `color-text-on-muted` | Strong text on `color-accent-muted` | `#cccaff` | `#5726cc` |
+| `color-overlay-hover` | Layer over any fill on hover | `#ffffff0f` | `#0000000a` |
+| `color-overlay-pressed` | Layer over any fill when pressed | `#ffffff1a` | `#00000014` |
+| `color-overlay-scrim` | Dimming behind dialogs and sheets | `#00000099` | `#00000066` |
+
+Do:
+- Stack backgrounds in order: page, then surface, then raised for floating layers. Use sunken for inputs and code.
+- Put a `color-border` on cards and inputs. In light mode `raised` and `page` are both white, so a floating layer needs its border (and `shadow-med` or `shadow-high`).
+- Use `color-text-on-accent` and `color-icon-on-accent` on accent buttons. Never assume white.
+- Use `color-focus-ring` for every keyboard focus outline.
+
+Don't:
+- Don't use `color-accent` as a large background or for decoration.
+- Don't put `color-text-accent` on `color-accent` (use `color-text-on-accent`).
+- Don't use `color-text-disabled` for anything that is not disabled.
+- Don't mix layers out of order (raised inside sunken, surface on raised).
+
+### 5.2 Hue palette (8 hues x 4 tokens = 32 per mode)
+
+Hues: gray, red, orange, yellow, green, teal, blue, purple. Each hue has exactly four tokens. Icons use `color-text-<hue>`; there is no `color-icon-<hue>`.
+
+| Token | What it is | Use for |
+| --- | --- | --- |
+| `color-<hue>` | Solid fill | Chart series, status dots, avatars without text |
+| `color-background-<hue>` | Soft fill | Badges, banners, tags, initial avatars |
+| `color-border-<hue>` | Border | Outline of the same badges, banners, tags |
+| `color-text-<hue>` | Text and icons | On `color-background-<hue>` or on surface |
+
+Values on `main` (dark / light). Hue values do not depend on the accent (the violet fixture and the `#0091ce` candidate build give the same values). Gray depends on `gray-tint` and the accent hue; the gray row below is the violet fixture (gray-tint 0.25).
+
+| Hue | `color-<hue>` | `color-background-<hue>` | `color-border-<hue>` | `color-text-<hue>` |
+| --- | --- | --- | --- | --- |
+| gray | `#747477` / `#747477` | `#212122` / `#eeeeef` | `#474749` / `#cdcdcf` | `#b5b5b9` / `#6c6c6f` |
+| red | `#e72c35` / `#e72c35` | `#361715` / `#ffe9e6` | `#742e2b` / `#ffbab3` | `#ff9992` / `#d71127` |
+| orange | `#ec6f00` / `#ec6f00` | `#341a0b` / `#ffeade` | `#6f360f` / `#ffbd98` | `#ff9d64` / `#ae5000` |
+| yellow | `#edb417` / `#bc8d00` | `#2a2009` / `#fbedd1` | `#5b4404` / `#e6ca91` | `#edb417` / `#8a6700` |
+| green | `#17a750` / `#17a750` | `#112716` / `#dbf7e0` | `#1f542e` / `#a6deb1` | `#4dcd73` / `#007e38` |
+| teal | `#00a59e` / `#00a59e` | `#0e2625` / `#d9f5f3` | `#16524f` / `#a0dbd6` | `#35c9c2` / `#007a75` |
+| blue | `#127eee` / `#127eee` | `#112238` / `#e4f0ff` | `#20487a` / `#add1ff` | `#82b9ff` / `#006bd0` |
+| purple | `#914de6` / `#914de6` | `#251c36` / `#f1ebff` | `#503975` / `#d6c1ff` | `#c6a5ff` / `#8b45de` |
+
+Total color tokens per mode: 25 core + 32 hue = 57. Status aliases (5.3) add names, not values.
+
+Do:
+- Badge or banner: `color-background-<hue>` + `color-text-<hue>`, plus `color-border-<hue>` if it needs an outline. This pair always reaches 4.5:1.
+- Initial avatar: `color-background-<hue>` + `color-text-<hue>`.
+- Status dot next to a label: `color-<hue>` for the dot, a neutral text token for the label.
+
+Don't:
+- Never put text or icons on `color-<hue>`. No token pairs with the solid, so contrast is not guaranteed.
+- Don't use `color-text-<hue>` for body text. It is for short status labels and icons.
+- Don't lighten, darken or mix hue values. Raise a missing need instead.
+
+### 5.3 Status aliases
+
+`danger`, `success` and `warning` are reference aliases of red, green and yellow. They exist for all four properties: `color-danger`, `color-background-danger`, `color-border-danger`, `color-text-danger` (same for success and warning). `color-text-danger` and `color-text-red` have the same value. Use the status name when the meaning is status, the hue name when it is just a color (a tag, a chart).
+
+There is no `info` alias. Use blue (`color-background-blue`, `color-text-blue`) for informational messages.
+
+### 5.4 How colors are generated
+
+All math is in OKLCH (culori), every color is clamped to sRGB, and every check runs on both the OKLCH value and its hex fallback (the worse result counts). `generateTheme` in `theme.mjs` produces both modes; `deriveColors` throws if any check fails, so a failing seed cannot build.
+
+**Neutrals.** Hue = accent hue, chroma = `gray-tint` x 0.02 (0 if the accent is achromatic). Fixed lightness:
+
+| Token | Dark L | Light L |
+| --- | --- | --- |
+| background page / surface / raised / sunken / inverse | 0.145 / 0.178 / 0.21 / 0.12 / 0.97 | 1 / 0.985 / 1 / 0.967 / 0.205 |
+| border / border-strong | 0.269 / 0.371 | 0.922 / 0.87 |
+| text-disabled | 0.40 | 0.78 |
+
+Text tokens are solved, not fixed: start at a preferred lightness and step L (0.0025) toward more contrast until the target passes on `color-background-surface`.
+
+| Token | Start L dark / light | Target |
+| --- | --- | --- |
+| `color-text-primary` | 0.97 / 0.205 | 7:1 on surface |
+| `color-text-secondary` | 0.72 / 0.48 | 4.5:1 on surface |
+| `color-text-tertiary` | 0.56 / 0.62 | 3:1 on surface |
+| `color-text-inverse` | 0.205 / 0.985 | 7:1 on inverse |
+
+**Accent rule.** The seed stays exact unless one of these fails in a mode:
+1. The seed reaches 3:1 against `color-background-page` (WCAG 1.4.11 non-text contrast, because `color-focus-ring` and button edges use the accent).
+2. White or `#0a0a0a` reaches 4.5:1 as `color-text-on-accent`.
+
+If either fails, only OKLCH lightness moves (nearest passing L, either direction). Hue is kept and chroma is clamped to sRGB. The generator reports the change as a warning. `color-text-on-accent` is white or `#0a0a0a`, whichever passes with the higher ratio.
+
+Examples from the tests: `#7c5cff` and `#f54e00` stay exact in both modes with `#0a0a0a` text. `#0ea5e9` is 2.77:1 on white, so its light-mode accent moves in lightness; dark stays exact.
+
+**Accent derivatives.**
+- `color-accent-muted`: L 0.25 dark / 0.95 light, chroma = min(seed chroma x 0.25, 0.05), accent hue.
+- `color-text-accent` (and `color-icon-accent`): solved from the accent L to reach 4.5:1 and APCA Lc 60 on both surface and accent-muted.
+- `color-text-on-muted`: solved from the text-accent L to reach 7:1 and APCA Lc 75 on accent-muted.
+- `color-focus-ring` = `color-accent`.
+
+**Hues.** Base OKLCH per hue (gray uses L 0.56 with the neutral chroma and accent hue):
+
+| Hue | L | C | H |
+| --- | --- | --- | --- |
+| red | 0.60 | 0.22 | 25 |
+| orange | 0.68 | 0.19 | 50 |
+| yellow | 0.80 | 0.16 | 85 |
+| green | 0.64 | 0.17 | 150 |
+| teal | 0.65 | 0.12 | 190 |
+| blue | 0.60 | 0.19 | 255 |
+| purple | 0.58 | 0.22 | 300 |
+
+- `color-<hue>`: the base, run through the same rule as the accent (3:1 on page, white or `#0a0a0a` reaches 4.5:1 on it). On `main` this moves red slightly (L 0.6025, both modes) and yellow in light mode (L 0.80 to 0.67, `#bc8d00`).
+- `color-background-<hue>`: L 0.25 dark / 0.95 light, chroma = min(C x 0.25, 0.05).
+- `color-border-<hue>`: L 0.40 dark / 0.85 light, chroma = min(C x 0.5, 0.1).
+- `color-text-<hue>`: solved from the solid's L to reach 4.5:1 and APCA Lc 60 on surface and on its background.
+
+**Overlays.** Fixed values, see 5.6.
+
+### 5.5 Contrast thresholds
+
+Every row is a check in `theme.mjs` (both modes) and most are repeated on the built output in `packages/tokens/test/`.
+
+| Foreground | On | Minimum |
+| --- | --- | --- |
+| `color-text-primary` | `color-background-surface` | 7:1 |
+| `color-text-secondary` | `color-background-surface` | 4.5:1 |
+| `color-text-tertiary` | `color-background-surface` | 3:1 |
+| `color-text-inverse` | `color-background-inverse` | 7:1 |
+| `color-accent`, `color-focus-ring` | `color-background-page` | 3:1 |
+| `color-text-on-accent`, `color-icon-on-accent` | `color-accent` | 4.5:1 |
+| `color-text-accent` | `color-background-surface` and `color-accent-muted` | 4.5:1 and APCA Lc 60 |
+| `color-text-on-muted` | `color-accent-muted` | 7:1 (generator also targets APCA Lc 75) |
+| `color-<hue>` (and danger, success, warning) | `color-background-page` | 3:1 |
+| `color-text-<hue>` (and status text) | `color-background-surface` and `color-background-<hue>` | 4.5:1 and APCA Lc 60 |
+| `color-text-disabled` | none | No minimum (WCAG exempts disabled controls) |
+| Every token | sRGB gamut | Must be displayable |
+
+APCA comes from `colorjs.io` (MIT, APCA 0.0.98G). `apca-w3` is not used because of its license.
+
+### 5.6 Overlays
+
+Hover and pressed have no colors of their own. Layer the overlay on top of the element's normal fill (on web, a pseudo-element or a second background layer).
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `color-overlay-hover` | black 4% (`#0000000a`) | white 6% (`#ffffff0f`) |
+| `color-overlay-pressed` | black 8% (`#00000014`) | white 10% (`#ffffff1a`) |
+| `color-overlay-scrim` | black 40% (`#00000066`) | black 60% (`#00000099`) |
+
+Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and Compose (overlay composited on a fill) is **planned**, not built.
+
+### 5.7 Charts
+
+- Use `chartPalette` in its order: red, blue, yellow, teal, green, orange, purple. It is exported in `json/<mode>.json`, Swift and Kotlin, and points to `color-<hue>`.
+- Gray is not in the palette. It is reserved for "Other" and "No data".
+- Red and green are never adjacent.
+- The order is a greedy max-min of worst-case CIEDE2000 between solids under normal, protan, deutan and tritan simulation (Machado 2009, severity 1), both modes.
+- First 4 series: min dE2000 11.42 on the OKLCH values (11.54 on the shipped hex). The test requires at least 10.
+- Series 5, 6, 7 drop to 5.25, 2.24, 1.45. A chart with more than 4 series must use direct labels or patterns, not color alone.
+- Don't reorder the palette or pick chart colors by hand. Don't put labels on top of series fills (text on a solid).
+
+## 6. Border width
+
+`border-width`: 1px. All borders, dividers and outlines use it. Shipped.
+
+## 7. Elevation (shadow)
+
+**Draft.** Elevation names, not context names. Same values in both modes. Web only in v1.
+
+| Token | Value | Use for |
+| --- | --- | --- |
+| `shadow-low` | `0px 1px 2px 0px #0000001f` | Rarely needed. Small lift, for example a dragged item |
+| `shadow-med` | `0px 4px 12px 0px #00000029` | Menus, popovers, dropdowns on `color-background-raised` |
+| `shadow-high` | `0px 12px 32px 0px #00000033` | Dialogs and sheets above `color-overlay-scrim` |
+
+Don't name shadows after components (`shadow-card`). Don't use shadows on cards that sit on the page; use `color-border`.
+
+## 8. Radius
+
+Set by `seed.radius-base`. `radius-none` is always 0 and `radius-full` is always 9999px.
+
+| Token | Use for | sharp | default | pill | px value `N` |
+| --- | --- | --- | --- | --- | --- |
+| `radius-none` | Tables, full-bleed blocks | 0 | 0 | 0 | 0 |
+| `radius-inner` | Elements inside an element: checkbox, tag inside an input, menu item | 2 | 4 | 6 | max(N - 4, 0) |
+| `radius-element` | Buttons, inputs, badges | 4 | 8 | 9999 | N |
+| `radius-container` | Cards, menus, popovers | 6 | 12 | 16 | N + 4 |
+| `radius-page` | Dialogs, sheets, large panels | 8 | 16 | 24 | N + 8 |
+| `radius-full` | Avatars, status dots, toggles | 9999 | 9999 | 9999 | 9999 |
+
+Values in px. The presets are listed as signed off in `packages/tokens/README.md`, but a code comment in `derive.mjs` still calls them draft (see 14). Nested corners: the inner radius should be smaller than the outer one; use `radius-inner` inside `radius-element` and `radius-element` inside `radius-container`.
+
+## 9. Size and density
+
+**Draft.** Height of interactive elements (buttons, inputs, selects, toggles).
+
+| Token | compact | default | comfortable |
+| --- | --- | --- | --- |
+| `size-element-sm` | 24px | 28px | 32px |
+| `size-element-md` | 32px | 36px | 40px |
+| `size-element-lg` | 40px | 44px | 48px |
+
+Use `md` by default. Use `lg` for primary touch targets on mobile: 44px matches WCAG 2.5.5 (AAA) and Apple's guidance. `sm` and `md` pass only the WCAG 2.5.8 (AA) 24px minimum, so give small controls enough spacing around them.
+
+**Spacing:** a 4px grid is agreed, but there are **no spacing tokens on `main`** and no naming yet. Until they exist, use multiples of 4px and do not invent `--space-*` or `--spacing-*` names in shipped code. This is an open question (14).
+
+## 10. Typography
+
+**Draft values.** Fonts: Geist (UI) and Geist Mono (code, labels), with system fallbacks. Fonts are referenced by name; the repo does not bundle font files.
+
+| Token | Value |
+| --- | --- |
+| `font-family-sans` | `Geist, ui-sans-serif, system-ui, sans-serif` |
+| `font-family-mono` | `'Geist Mono', ui-monospace, monospace` |
+| `font-size-xs` / `-sm` / `-md` / `-lg` / `-xl` | 12 / 13 / 14 / 16 / 18 px |
+| `font-weight-regular` / `-medium` / `-semibold` | 400 / 500 / 600 |
+
+Grouped type roles (each has `-size`, `-weight`, `-leading`):
+
+| Role | Size | Weight | Leading |
+| --- | --- | --- | --- |
+| `heading-1` | 32px | 500 | 1.2 |
+| `heading-2` | 24px | 500 | 1.25 |
+| `heading-3` | 18px | 500 | 1.3 |
+| `body` | 14px | 400 | 1.5 |
+
+Do: use a role group (`heading-2-size` + `heading-2-weight` + `heading-2-leading`) for headings and body; use `font-size-*` for small UI text (labels, captions). Use mono for code, IDs, shortcuts and tabular numbers.
+Don't: mix a role's size with another role's weight; don't use bold (700) since it is not in the scale; don't abbreviate names. Native outputs ship font sizes in `sp` (Compose) and points (SwiftUI).
+
+## 11. Motion
+
+**Draft.** One duration and one easing in v1.
+
+| Token | Value | Use for |
+| --- | --- | --- |
+| `duration-fast` | 120ms | Hover, press, focus, small state changes |
+| `ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Default easing for all transitions (web only in v1) |
+
+Respect `prefers-reduced-motion`: remove movement, keep only opacity or color changes.
+
+## 12. Naming conventions
+
+Rules (property-first naming, learned from Astryx's public naming research; naming only, no Astryx code or docs used):
+
+- **Property prefix always.** Every name starts with what it sets: `color-`, `radius-`, `size-`, `font-size-`, `shadow-`, `duration-`, `ease-`, `border-width`.
+- **Then the role, then the variant.** `color-background-raised`, `color-text-secondary`, `size-element-md`.
+- **Hue after the property.** `color-text-green`, `color-background-green`, never `color-green-text`.
+- **Plain status words.** `danger`, `success`, `warning`. They alias red, green, yellow.
+- **`*-on-*` names carry a property.** `color-text-on-accent`, `color-icon-on-accent`, `color-text-on-muted`. Never a bare `color-on-accent`.
+- **Full words for properties.** `font-size-*`, `font-weight-*`, `font-family-*`. Scale steps are the only short forms (`xs`, `sm`, `md`, `lg`, `xl`, `med`).
+- **Elevation names, not context names.** `shadow-low/med/high`.
+- **No numeric ramps.** No `accent-1..12`, no `gray-500`.
+- **`DEFAULT` is dropped** when flattening: `color.border.DEFAULT` is `color-border`, `color.accent.DEFAULT` is `color-accent`.
+
+Lessons for agents (team guidance from Astryx's public vibe tests; Werewolf's own vibe test round 1 has not run yet, so there are no Werewolf results):
+
+1. Keep the property prefix. Names without it get misused across properties.
+2. Hue after property reads as "what, then which", and agents complete it correctly.
+3. Plain status words beat clever ones.
+4. A bare `on-accent` is ambiguous; `text-on-accent` tells the agent where it goes.
+5. Missing tokens make agents hardcode. The planned `npx werewolf-ui lint` will flag hardcoded values and unknown names and suggest the nearest alias. Until it ships, fill gaps in the system instead of letting agents improvise.
+
+Open naming questions the vibe test is set up to answer (`packages/vibe-test/src/variants.mjs`): page/surface/raised vs ordinal background names, `color-<hue>` vs `color-fill-<hue>`, shared vs separate icon tokens per hue, `danger` vs `error`. Current names stay until a round shows a clear gap.
+
+## 13. Accessibility rules
+
+- Text contrast targets in 5.5 are minimums. Never ship a token pair below them.
+- `color-text-tertiary` reaches only 3:1, which meets WCAG AA for large text (24px, or 18.66px bold) but not for normal text. Use it for placeholders, timestamps and other non-essential text; do not use it for information a user must read to complete a task. (Proposed guidance; see 14.)
+- Focus: every interactive element shows a visible focus outline in `color-focus-ring` (at least 3:1 on the page, guaranteed by the generator). Use `:focus-visible` on web.
+- Never rely on color alone: status needs an icon or a word; charts with more than 4 series need labels or patterns.
+- Text on hue solids is not allowed (5.2).
+- Disabled controls use `color-text-disabled` and must also be non-interactive (`disabled` or `aria-disabled`), not just grey.
+- Dialogs: scrim behind (`color-overlay-scrim`), focus moved into the dialog and returned on close.
+- Motion: respect `prefers-reduced-motion` (11).
+- Touch targets: prefer `size-element-lg` on touch layouts.
+
+## 14. Open design questions
+
+| # | Question | Owner | Notes |
+| --- | --- | --- | --- |
+| 1 | Default `seed.accent` | Joey | Candidate `#0091ce`. Build fails until it is set. No PR open |
+| 2 | Sign-off on non-color drafts: sizes, type scale, shadows, motion | Designer | Values in `derive.mjs` are marked draft |
+| 3 | Radius presets status | Designer | `packages/tokens/README.md` says signed off; the comment above `RADIUS_PRESETS` in `derive.mjs` still says draft |
+| 4 | Spacing token names on the 4px grid | Designer | No spacing tokens on `main` |
+| 5 | Icon mapping | Designer | `alias.json` maps `color-icon-primary` to text-primary and `color-icon-secondary` to text-secondary. Inside `theme.mjs` the generator models icon-primary as text-secondary and icon-secondary as text-tertiary. Built output follows `alias.json` |
+| 6 | Scope of `color-text-on-muted` | Designer | `alias.json` describes it as strong text on "any *-muted background", but it is only checked on `color-accent-muted`. Treat it as accent-muted only |
+| 7 | `color-text-tertiary` usage at 3:1 | Designer | Confirm the guidance in 13 |
+| 8 | Light mode `raised` equals `page` (both white) | Designer | Floating layers rely on border and shadow |
+| 9 | Shadows are the same in both modes | Designer | They are barely visible on the near-black page |
+| 10 | Native overlay blend helper API | Designer + dev | Planned |
+| 11 | Display P3 output | Designer + dev | Not done; all outputs are sRGB |
+| 12 | Naming variants in the vibe test | Team | Needs a first round (needs an API key or a manual round) |
+| 13 | `info` status alias | Designer | Not in the system; blue is used directly |
