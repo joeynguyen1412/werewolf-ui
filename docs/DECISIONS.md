@@ -33,4 +33,3 @@
 
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).
-- Reserve npm org `@werewolf-ui` (Joey must sign in to npm himself).

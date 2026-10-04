@@ -22,7 +22,7 @@ Last checked against `main` at `3bc731b` (2026-10-04). If the repo has moved on,
 
 | Path | What is there | State on `main` |
 | --- | --- | --- |
-| `tokens/seed.json` | User choices: `accent`, `gray-tint`, `radius-base`, `density` | `accent` is `TBD`, so the default build fails |
+| `tokens/seed.json` | User choices: `accent`, `gray-tint`, `radius-base`, `density` | `accent` is `#111111` (Joey, 2026-10-04); the default build passes |
 | `tokens/alias.json` | Public role tokens. Every value is a reference, never a raw value | Shipped |
 | `tokens/chart-palette.json` | Chart series order | Shipped |
 | `tokens/fixtures/seed.violet.json` | Test seed: `#7c5cff`, gray-tint 0.25, radius 8px | Shipped |
@@ -51,7 +51,7 @@ npm test                                 # all workspaces: 19 token tests + 6 vi
 npm test -w @werewolf-ui/tokens          # token tests only
 npm test -w @werewolf-ui/vibe-test       # vibe-test tests only
 
-npm run build:tokens                     # build from tokens/seed.json; FAILS while seed.accent is "TBD" (expected today)
+npm run build:tokens                     # build from tokens/seed.json (accent #111111)
 node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out dist/tokens   # build that works today
 ```
 
@@ -155,7 +155,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Vibe test harness | Shipped (no round run, no results yet) | `packages/vibe-test/`, [#1](https://github.com/joeynguyen1412/werewolf-ui/pull/1) |
 | Pro pre-sale landing copy | Shipped as draft v0.2 (placeholders for Joey) | [docs/landing/presale.md](docs/landing/presale.md), [#6](https://github.com/joeynguyen1412/werewolf-ui/pull/6) |
 | AGENTS.md, DESIGN.md | Pending review | [#7](https://github.com/joeynguyen1412/werewolf-ui/pull/7) |
-| Default `seed.accent` | Pending: black `#111111` chosen, waiting on the achromatic inversion rule (`feat/achromatic-accent`). Do not set `#0091ce` | `tokens/seed.json` is `TBD` |
+| Default `seed.accent` | Shipped: `#111111`, exact in light with white text, inverted to `#f5f5f5` in dark with `#0a0a0a` text (#9, #11) | `tokens/seed.json` |
 | Non-color values (sizes, type scale, shadows, motion) | Pending designer sign-off (drafts on `main`) | `packages/tokens/src/derive.mjs` |
 | Pro demand target for the 30-day check | Pending (Joey) | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | What Pro includes, price after 100 keys, refund terms | Pending (Joey) | [docs/landing/presale.md](docs/landing/presale.md) |
