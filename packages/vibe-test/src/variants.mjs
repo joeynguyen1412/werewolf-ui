@@ -42,6 +42,7 @@ export const VARIANTS = {
 
 // Names the rule "never put text on a solid" applies to, per variant.
 export function solidNames(tokens) {
-  const re = new RegExp(`^color-(fill-)?(${[...HUES, ...STATUS, 'error'].join('|')})$`);
+  // color-accent is a solid too: in dark it equals text-primary, so text-primary on it is 1:1.
+  const re = new RegExp(`^color-(?:(?:fill-)?(?:${[...HUES, ...STATUS, 'error'].join('|')})|accent)$`);
   return Object.keys(tokens).filter((k) => re.test(k));
 }
