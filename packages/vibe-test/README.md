@@ -41,6 +41,16 @@ node packages/vibe-test/src/cli.mjs report --out packages/vibe-test/runs/r1
 
 Options: `--seed <path>` (default `tokens/fixtures/seed.violet.json`), `--mode dark|light`, `--judges 3`. Steps skip answers that already exist, so a round can resume.
 
+Optional env, sent only when set (many reasoning models reject a non-default temperature):
+
+| Env | Applies to |
+| --- | --- |
+| `VIBE_TEMPERATURE` / `VIBE_JUDGE_TEMPERATURE` | `temperature` for agents / judges. On a 400 that mentions temperature, the call retries once without it. |
+| `VIBE_REASONING_EFFORT` / `VIBE_JUDGE_REASONING_EFFORT` | `reasoning_effort` (e.g. `none`, `low`, `medium`, `high`) for agents / judges |
+| `VIBE_PRICES` | JSON price overrides in USD per 1M tokens, e.g. `{"my-model":{"input":1,"cachedInput":0.1,"output":5}}` |
+
+Every API call appends one line to `<out>/usage.jsonl` (step, variant, prompt id, judge number, model, raw `usage`). `report` adds a token and estimated cost table to `report.md` and prints the total. Prices live in `src/pricing.mjs` (OpenAI standard rates as of 2026-10-04). Cache writes count at 1.25x input; long-context surcharges are not modeled, so the cost is an estimate. Do a 1-prompt smoke test first, then check `usage.jsonl` before a full round.
+
 `runs/` is git-ignored. Copy a finished `report.md` to `docs/vibe-test/<date>.md` when the team acts on it.
 
 ## Limits

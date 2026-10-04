@@ -31,13 +31,17 @@ export function scoreAnswer(answer, tokens, { promptId } = {}) {
   const known = new Set(Object.keys(tokens));
   const solids = new Set(solidNames(tokens));
   const refs = [...code.matchAll(/var\(\s*--([a-z0-9-]+)/gi)].map((m) => m[1]);
-  const unknown = [...new Set(refs.filter((r) => !known.has(r)))];
+  // Custom properties the answer declares itself (e.g. --badge-bg: var(--color-blue)) are local
+  // indirections, not hallucinated design tokens.
+  const local = new Set([...code.matchAll(/(?:^|[{;\s"'])--([a-z0-9-]+)\s*:/gi)].map((m) => m[1]).filter((n) => !known.has(n)));
+  const unknown = [...new Set(refs.filter((r) => !known.has(r) && !local.has(r)))];
   const used = [...new Set(refs.filter((r) => known.has(r)))];
 
   let hardcodedColors = 0, hardcodedDims = 0;
   const textOnSolid = [];
   const declared = new Set();
-  for (const r of rules(code)) {
+  const allRules = rules(code);
+  for (const r of allRules) {
     for (const { prop, value } of r.decls) {
       if (prop.startsWith('--')) { if (known.has(prop.slice(2))) declared.add(prop.slice(2)); continue; }
       const noVars = value.replace(/var\([^()]*(?:\([^()]*\))?[^()]*\)/g, '');
@@ -48,6 +52,18 @@ export function scoreAnswer(answer, tokens, { promptId } = {}) {
     const solid = [...bg.matchAll(/var\(\s*--([a-z0-9-]+)/g)].map((m) => m[1]).find((n) => solids.has(n));
     const hasText = r.decls.some((d) => d.prop === 'color');
     if (solid && hasText) textOnSolid.push(`${r.selector} on --${solid}`);
+  }
+  // Cascade-aware pass: a solid set on a modifier rule (.avatar--blue) with text color set on the
+  // base rule (.avatar), or simply inherited, still puts text on the solid. Find elements in the
+  // HTML that carry direct text and match a rule whose background is a solid.
+  for (const el of textElements(code)) {
+    for (const r of allRules) {
+      const bg = r.decls.find((d) => /^background(-color)?$/.test(d.prop))?.value ?? '';
+      const solid = [...bg.matchAll(/var\(\s*--([a-z0-9-]+)/g)].map((m) => m[1]).find((n) => solids.has(n));
+      if (!solid || !selectorMatches(r.selector, el)) continue;
+      const hit = `${r.selector} on --${solid}`;
+      if (!textOnSolid.includes(hit)) textOnSolid.push(hit);
+    }
   }
 
   return {
@@ -72,4 +88,29 @@ export function summarize(scores) {
     textOnSolid: sum('textOnSolid'),
     themeOverrides: scores.find((s) => s.promptId === 'p10-theme')?.themeOverrides ?? null,
   };
+}
+
+// Elements with their own text (text before the first child tag), as { tag, classes, attrs }.
+export function textElements(code) {
+  const html = code.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '').replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
+  return [...html.matchAll(/<([a-z][a-z0-9-]*)(\s[^>]*)?>([^<]*)/gi)]
+    .filter((m) => m[3].replace(/&nbsp;/g, '').trim())
+    .map((m) => ({ tag: m[1].toLowerCase(), attrs: m[2] ?? '', classes: new Set((/\bclass\s*=\s*"([^"]*)"/i.exec(m[2] ?? '')?.[1] ?? '').split(/\s+/).filter(Boolean)) }));
+}
+
+// Heuristic: the last compound of any comma part matches if its tag, classes and [attr=val] are on the element.
+// Pseudo-classes are ignored (a :hover solid under text is still text on a solid); pseudo-elements never match.
+export function selectorMatches(selector, el) {
+  return selector.split(',').some((part) => {
+    const last = part.trim().split(/\s+|>|\+|~/).filter(Boolean).pop() ?? '';
+    if (!last || last.includes('::') || /:(?:before|after)\b/.test(last)) return false;
+    const compound = last.replace(/:[a-z-]+(\([^)]*\))?/gi, '');
+    const tag = /^[a-z][a-z0-9-]*/i.exec(compound)?.[0];
+    const classes = [...compound.matchAll(/\.([a-z0-9_-]+)/gi)].map((m) => m[1]);
+    const attrs = [...compound.matchAll(/\[([a-z-]+)(?:=["']?([^"'\]]*)["']?)?\]/gi)];
+    if (!tag && !classes.length && !attrs.length) return false;
+    if (tag && tag !== el.tag) return false;
+    if (!classes.every((c) => el.classes.has(c))) return false;
+    return attrs.every(([, a, v]) => new RegExp(`\\b${a}\\s*=\\s*["']?${v === undefined ? '' : v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i').test(el.attrs));
+  });
 }

@@ -23,6 +23,24 @@ test('badge on background + text pair is not a violation', () => {
   assert.equal(s.hardcodedColors, 0);
 });
 
+test('locally declared custom properties are not unknown tokens', () => {
+  const s = scoreAnswer('<style>.b{--badge-bg:var(--color-background-blue);background:var(--badge-bg);color:var(--nope)}</style>', T);
+  assert.deepEqual(s.unknownTokens, ['nope']);
+});
+
+test('text on a solid set by a modifier rule is caught through the HTML', () => {
+  const html = '<style>.avatar{color:var(--color-text-primary)}.avatar--blue{background:var(--color-blue)}.dot{background:var(--color-blue)}.ok{background:var(--color-background-blue)}</style>'
+    + '<div class="avatar avatar--blue">AB<span class="dot"></span></div><span class="ok avatar">CD</span>';
+  const s = scoreAnswer(html, T);
+  assert.deepEqual(s.textOnSolid, ['.avatar--blue on --color-blue']);
+});
+
+test('attribute and pseudo-class selectors match, pseudo-elements do not', () => {
+  const html = '<style>.a[data-u="x"]{background:var(--color-blue)}.b:hover{background:var(--color-blue)}.c::before{background:var(--color-blue)}</style>'
+    + '<i class="a" data-u="x">X</i><i class="a" data-u="y">Y</i><i class="b">B</i><i class="c">C</i>';
+  assert.deepEqual(scoreAnswer(html, T).textOnSolid, ['.a[data-u="x"] on --color-blue', '.b:hover on --color-blue']);
+});
+
 test('theme prompt counts declared overrides of real tokens only', () => {
   const s = scoreAnswer('<style>[data-theme=light]{--color-blue:#0a7;--color-made-up:#000}</style>', T, { promptId: 'p10-theme' });
   assert.equal(s.themeOverrides, 1);
