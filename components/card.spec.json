@@ -1,0 +1,82 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "card",
+  "title": "Card",
+  "description": "Bordered surface for grouping related content. Uses radius-container and a border; no shadow (shadows are for floating layers only).",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "group",
+    "keyboard": [],
+    "notes": [
+      "Card is not interactive by itself. Put buttons and links inside; do not make the whole card a button.",
+      "If the card is a single link, wrap the contents with asChild on a link (or put one clear link in the footer) rather than nesting interactive elements.",
+      "Title should be a heading level that fits the page outline (h2 or h3 in most views)."
+    ]
+  },
+  "anatomy": {
+    "root": "The card surface: border, radius-container, background-surface.",
+    "header": "Top block for title and description. Padding and gap from the spacing scale.",
+    "title": "Primary label of the card.",
+    "description": "Supporting text under the title.",
+    "content": "Main body of the card.",
+    "footer": "Actions or meta row at the bottom."
+  },
+  "props": {},
+  "slots": {
+    "header": { "description": "Optional header: title, description, actions." },
+    "content": { "description": "Main body content." },
+    "footer": { "description": "Optional footer actions or meta." }
+  },
+  "states": ["default"],
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
+        "border-radius": "radius-container",
+        "border-width": "border-width",
+        "font-family": "font-family-sans",
+        "color": "color-text-primary"
+      },
+      "header": {
+        "padding": "spacing-xl",
+        "gap": "spacing-sm"
+      },
+      "title": {
+        "color": "color-text-primary",
+        "font-size": "font-size-lg",
+        "font-weight": "font-weight-medium"
+      },
+      "description": {
+        "color": "color-text-secondary",
+        "font-size": "font-size-sm"
+      },
+      "content": {
+        "padding": "spacing-xl"
+      },
+      "footer": {
+        "padding": "spacing-xl",
+        "gap": "spacing-sm"
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use Card to group related content on a page.",
+      "Keep one clear primary action in the footer when the card has actions.",
+      "Prefer a border over a shadow; shadows are for menus, popovers and dialogs."
+    ],
+    "dont": [
+      "Don't put a shadow on a card that sits in the page flow.",
+      "Don't nest cards deeply; flatten the layout instead.",
+      "Don't restyle the fill through className. If surface is wrong, raise the gap."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "code": "<Card>\n  <CardHeader>\n    <CardTitle>Project</CardTitle>\n    <CardDescription>Last edited 2 hours ago.</CardDescription>\n  </CardHeader>\n  <CardContent>Design tokens and components for vibe coders.</CardContent>\n  <CardFooter>\n    <Button variant=\"secondary\">Cancel</Button>\n    <Button>Save</Button>\n  </CardFooter>\n</Card>"
+    }
+  ]
+}

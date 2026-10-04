@@ -47,6 +47,12 @@ const PART_VARIANT: Record<string, string> = {
   root: "",
   icon: "[&_svg]:",
   hitArea: "before:",
+  // Compound parts: classes land on that element, not nested under root.
+  header: "",
+  title: "",
+  description: "",
+  content: "",
+  footer: "",
 }
 
 // Properties that move things. They only apply when the user has not asked for reduced motion.
