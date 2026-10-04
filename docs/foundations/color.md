@@ -13,6 +13,8 @@ Werewolf colors are role tokens. Pick the token by what the color does, not by h
 | Overlay | `color-overlay-hover`, `color-overlay-pressed`, `color-overlay-scrim` | Hover and pressed states on any surface, dimming behind dialogs |
 | Accent | `color-accent`, `color-accent-muted`, `color-text-accent`, `color-icon-accent`, `color-text-on-accent`, `color-icon-on-accent`, `color-text-on-muted` | Primary actions, selected states, links |
 
+`color-accent` always reaches at least 3:1 against the page and surface backgrounds, because focus rings and button outlines use it. If the chosen seed is too light or too dark for a mode, the theme generator adjusts its lightness in that mode only and reports the change.
+
 Hover and pressed have no colors of their own. Layer `color-overlay-hover` or `color-overlay-pressed` on top of the element's normal background.
 
 ## Hue palette
