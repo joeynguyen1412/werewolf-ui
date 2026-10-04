@@ -103,6 +103,13 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Charts use `chartPalette` in order. Gray is for "other" and "no data". More than 4 series need direct labels or patterns.
 - Planned: `npx werewolf-ui lint` will reject hardcoded colors and unknown token names and suggest the nearest alias (`--fix` replaces). It does not exist yet, so follow these rules by hand.
 
+### Sizes, touch and breakpoints
+- One size set for every screen. Never add per-breakpoint sizes like `size-element-md-mobile` or `md:h-10`. Size follows the input (finger or mouse), not the screen width.
+- Control heights come only from `size-element-sm/md/lg`. On touch (`@media (pointer: coarse)`) `werewolf.css` raises `md` to 44px and `lg` to 48px for every density and both themes. Do not write your own `pointer` or `hover` media queries for sizes.
+- Any control shorter than 44px on touch (`sm`, checkbox, icon button, close button) keeps its look but extends its hit area to `size-target-min` (24px on mouse, 44px on touch) with a transparent `::before` or padding.
+- Inputs, selects and textareas use `font-size-input` (14px on mouse, 16px on touch, so iOS Safari does not zoom the page on focus).
+- Breakpoints are for layout only (columns, sidebar to tab bar, page padding). Use Tailwind's defaults `sm` 640, `md` 768, `lg` 1024px. Do not add custom breakpoints.
+
 ### Contrast and tests
 - The contrast rules in [DESIGN.md](DESIGN.md) are enforced by `theme.mjs` (it throws on any failed check) and by `packages/tokens/test/`. Keep `npm test` green.
 - Never lower a threshold, delete a check or loosen a test to make a change pass. Change the color math instead, or raise the conflict in the PR.
