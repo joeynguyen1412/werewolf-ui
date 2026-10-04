@@ -1,0 +1,8 @@
+{
+  "seed": {
+    "accent": { "$type": "color", "$value": "#7c5cff" },
+    "gray-tint": { "$type": "number", "$value": 0.005 },
+    "radius-base": { "$type": "dimension", "$value": "8px" },
+    "density": { "$type": "string", "$value": "default" }
+  }
+}

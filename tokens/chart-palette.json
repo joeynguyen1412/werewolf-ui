@@ -1,0 +1,12 @@
+{
+  "$description": "DRAFT order, pending Designer colorblind / deltaE check. Gray is excluded (reserved for \"other\" / no data). Red and green must never be adjacent.",
+  "order": [
+    "blue",
+    "orange",
+    "teal",
+    "red",
+    "purple",
+    "green",
+    "yellow"
+  ]
+}

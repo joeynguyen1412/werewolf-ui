@@ -1,0 +1,11 @@
+{
+  "name": "werewolf-ui-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "build:tokens": "npm run build -w @werewolf-ui/tokens",
+    "test": "npm test --workspaces --if-present"
+  },
+  "engines": { "node": ">=20" }
+}
