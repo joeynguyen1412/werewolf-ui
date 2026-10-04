@@ -1,5 +1,9 @@
 // Estimated cost from logged usage. Prices are USD per 1M tokens, standard tier, short context,
-// copied from https://developers.openai.com/api/docs/pricing on 2026-10-04. Cache writes
+// checked 2026-10-04. Sources: https://developers.openai.com/api/docs/pricing lists gpt-6-astra,
+// gpt-6.1-sol, gpt-6-luna and gpt-5.6-sol. gpt-5.6-terra and gpt-6-sol are not on that page;
+// their prices come from the per-model pages
+// https://developers.openai.com/api/docs/models/gpt-5.6-terra and
+// https://developers.openai.com/api/docs/models/gpt-6-sol. Cache writes
 // (prompt_tokens_details.cache_write_tokens) are billed at cacheWrite, default 1.25x input.
 // Long-context (>272K) surcharges are not modeled, so treat totals as estimates.
 // Override or extend with env VIBE_PRICES='{"my-model":{"input":1,"cachedInput":0.1,"output":5}}'.
