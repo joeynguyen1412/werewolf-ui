@@ -26,7 +26,7 @@ for (const [name, accent] of Object.entries(SEEDS)) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-'));
     const seedPath = path.join(dir, 'seed.json');
     fs.writeFileSync(seedPath, JSON.stringify({ seed: {
-      accent: { $value: accent }, 'gray-tint': { $value: 0.005 },
+      accent: { $value: accent }, 'gray-tint': { $value: 0.25 },
       'radius-base': { $value: '8px' }, density: { $value: 'default' } } }));
     await build({ seedPath, out: path.join(dir, 'out') });
 
