@@ -2,10 +2,16 @@
   "name": "werewolf-ui-monorepo",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "build:tokens": "npm run build -w @werewolf-ui/tokens",
+    "dev": "npm run dev -w @werewolf-ui/docs",
     "test": "npm test --workspaces --if-present"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

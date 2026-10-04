@@ -2,3 +2,9 @@ node_modules/
 dist/
 .DS_Store
 .env*
+
+# docs app build output
+apps/docs/.next/
+apps/docs/next-env.d.ts
+apps/docs/public/r/
+*.tsbuildinfo

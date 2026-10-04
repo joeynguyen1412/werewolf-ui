@@ -1,0 +1,169 @@
+// Types for components/<name>.spec.json (schema: components/spec.schema.json) and the token -> class mapping.
+
+export type PropSpec = {
+  type: "enum" | "boolean" | "string" | "number" | "node" | "function"
+  description: string
+  values?: string[]
+  default?: unknown
+  required?: boolean
+  platforms?: ("web" | "ios" | "android")[]
+}
+
+/** part -> property -> token */
+export type Bindings = Record<string, Record<string, string>>
+
+export type ComponentSpec = {
+  name: string
+  title: string
+  description: string
+  status: "draft" | "stable" | "deprecated"
+  element: string
+  a11y: { role: string; keyboard: { keys: string; action: string }[]; notes?: string[] }
+  anatomy: Record<string, string>
+  props: Record<string, PropSpec>
+  slots?: Record<string, { description: string; required?: boolean }>
+  states: string[]
+  tokens: {
+    base: Bindings
+    variants?: Record<string, Record<string, Bindings>>
+    states?: Record<string, Bindings>
+    /** prop -> value -> state -> bindings: a state that differs per variant */
+    variantStates?: Record<string, Record<string, Record<string, Bindings>>>
+  }
+  guidelines?: { do?: string[]; dont?: string[] }
+  examples: { title: string; description?: string; code: string }[]
+}
+
+export type Binding = { scope: string; state?: string; part: string; property: string; token: string; className: string }
+
+const STATE_VARIANT: Record<string, string> = {
+  hover: "hover:",
+  pressed: "active:",
+  "focus-visible": "focus-visible:",
+  disabled: "disabled:",
+}
+
+const PART_VARIANT: Record<string, string> = {
+  root: "",
+  icon: "[&_svg]:",
+}
+
+// Properties that move things. They only apply when the user has not asked for reduced motion.
+const MOTION = new Set(["scale"])
+
+const strip = (token: string, prefix: string) => {
+  if (!token.startsWith(prefix)) throw new Error(`expected a ${prefix}* token, got ${token}`)
+  return token.slice(prefix.length)
+}
+
+/** The Tailwind class that applies `token` to `property`, without state, part or motion variants. */
+export function utilityFor(property: string, token: string): string {
+  switch (property) {
+    case "background-color":
+      return `bg-${strip(token, "color-")}`
+    case "color":
+      return `text-${strip(token, "color-")}`
+    case "border-color":
+      return `border-${strip(token, "color-")}`
+    case "overlay":
+      return strip(token, "color-") // color-overlay-hover-on-accent -> overlay-hover-on-accent
+    // The focus ring is one utility made of three tokens.
+    case "outline-color":
+      if (token !== "color-focus-ring") throw new Error(`outline-color only takes color-focus-ring, got ${token}`)
+      return "focus-ring"
+    case "outline-width":
+      if (token !== "outline-width-focus-ring") throw new Error(`outline-width only takes outline-width-focus-ring, got ${token}`)
+      return "focus-ring"
+    case "outline-offset":
+      if (token !== "outline-offset-focus-ring") throw new Error(`outline-offset only takes outline-offset-focus-ring, got ${token}`)
+      return "focus-ring"
+    case "border-radius":
+      return `rounded-${strip(token, "radius-")}`
+    case "border-width":
+      if (token !== "border-width") throw new Error(`border-width takes the border-width token, got ${token}`)
+      return "border"
+    case "font-family":
+      return `font-${strip(token, "font-family-")}`
+    case "font-weight":
+      return `font-${strip(token, "font-weight-")}`
+    case "font-size":
+      return `text-${strip(token, "font-size-")}`
+    case "height":
+      return `h-${strip(token, "size-")}`
+    case "padding":
+      return `p-${strip(token, "spacing-")}`
+    case "padding-inline":
+      return `px-${strip(token, "spacing-")}`
+    case "padding-block":
+      return `py-${strip(token, "spacing-")}`
+    case "gap":
+      return `gap-${strip(token, "spacing-")}`
+    case "scale":
+      return `scale-${strip(token, "scale-")}`
+    case "backdrop-blur":
+      return `backdrop-blur-${strip(token, "blur-")}`
+    case "transition-duration":
+      return `duration-${strip(token, "duration-")}`
+    case "transition-timing-function":
+      return `ease-${strip(token, "ease-")}`
+    default:
+      throw new Error(`no utility mapping for property ${property}`)
+  }
+}
+
+/** Full class for one binding: motion-safe:, then the state, then the part. disabled:[&_svg]:text-icon-disabled. */
+export function classFor({ state, part, property, token }: { state?: string; part: string; property: string; token: string }) {
+  if (!(part in PART_VARIANT)) throw new Error(`no class variant for part ${part}`)
+  if (state && !(state in STATE_VARIANT)) throw new Error(`no class variant for state ${state}`)
+  const motion = MOTION.has(property) ? "motion-safe:" : ""
+  return `${motion}${state ? STATE_VARIANT[state] : ""}${PART_VARIANT[part]}${utilityFor(property, token)}`
+}
+
+const flatten = (bindings: Bindings, scope: string, state?: string): Binding[] =>
+  Object.entries(bindings).flatMap(([part, props]) =>
+    Object.entries(props).map(([property, token]) => ({
+      scope,
+      state,
+      part,
+      property,
+      token,
+      className: classFor({ state, part, property, token }),
+    }))
+  )
+
+const valueOf = (spec: ComponentSpec, selection: Record<string, string>, prop: string) =>
+  selection[prop] ?? String(spec.props[prop]?.default)
+
+/** Every binding that applies for one combination of variant props, e.g. { variant: "danger", size: "sm" }. */
+export function bindingsFor(spec: ComponentSpec, selection: Record<string, string>): Binding[] {
+  const { base, variants = {}, states = {}, variantStates = {} } = spec.tokens
+  return [
+    ...flatten(base, "base"),
+    ...Object.entries(variants).flatMap(([prop, byValue]) => {
+      const value = valueOf(spec, selection, prop)
+      return byValue[value] ? flatten(byValue[value], `${prop}=${value}`) : []
+    }),
+    ...Object.entries(states).flatMap(([state, b]) => flatten(b, state, state)),
+    ...Object.entries(variantStates).flatMap(([prop, byValue]) => {
+      const value = valueOf(spec, selection, prop)
+      return Object.entries(byValue[value] ?? {}).flatMap(([state, b]) => flatten(b, `${state} (${prop}=${value})`, state))
+    }),
+  ]
+}
+
+/** Every state the spec binds, globally or per variant. */
+export function boundStates(spec: ComponentSpec): string[] {
+  const perVariant = Object.values(spec.tokens.variantStates ?? {}).flatMap((byValue) => Object.values(byValue).flatMap((s) => Object.keys(s)))
+  return [...new Set([...Object.keys(spec.tokens.states ?? {}), ...perVariant])]
+}
+
+/**
+ * Classes that show `state` without the interaction, for side-by-side review: the state's bindings with the
+ * state variant left out (hover:overlay-hover-on-accent -> overlay-hover-on-accent).
+ */
+export function stateClasses(spec: ComponentSpec, selection: Record<string, string>, state: string): string {
+  const classes = bindingsFor(spec, selection)
+    .filter((b) => b.state === state)
+    .map((b) => classFor({ part: b.part, property: b.property, token: b.token }))
+  return [...new Set(classes)].join(" ")
+}

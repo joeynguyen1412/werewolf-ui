@@ -1,0 +1,36 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+import { Geist, Geist_Mono } from "next/font/google"
+
+import "./globals.css"
+
+// next/font registers the faces under their real names (Geist, Geist Mono), which the font-family-* tokens use.
+// `variable` only pulls the @font-face in; it sets no font-family, so text keeps following the tokens.
+const geist = Geist({ subsets: ["latin"], variable: "--next-font-geist" })
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--next-font-geist-mono" })
+
+export const metadata: Metadata = {
+  title: "Werewolf playground",
+  description: "Werewolf components in dark and light.",
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
+      <body>
+        <nav aria-label="Docs" className="border-b border-border">
+          <div className="mx-auto flex h-element-lg max-w-6xl items-center gap-lg px-xl font-mono text-sm">
+            <span className="text-text-primary">werewolf-ui</span>
+            <Link className="text-text-secondary hover:text-text-primary focus-visible:focus-ring rounded-inner" href="/playground">
+              Button
+            </Link>
+            <Link className="text-text-secondary hover:text-text-primary focus-visible:focus-ring rounded-inner" href="/tokens">
+              Tokens
+            </Link>
+          </div>
+        </nav>
+        {children}
+      </body>
+    </html>
+  )
+}
