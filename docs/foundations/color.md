@@ -1,0 +1,46 @@
+# Color
+
+Werewolf colors are role tokens. Pick the token by what the color does, not by how it looks. Never write a hex, rgb or oklch value in a component. If no token fits, stop and ask instead of hardcoding; `npx werewolf-ui lint` will flag it.
+
+## Core tokens
+
+| Role | Tokens | Use for |
+| --- | --- | --- |
+| Background | `color-background-page`, `-surface`, `-raised`, `-sunken`, `-inverse` | App canvas, cards, popovers and menus, inputs and wells, inverted blocks |
+| Text | `color-text-primary`, `-secondary`, `-tertiary`, `-disabled`, `-inverse` | Body and headings, supporting text, hints, disabled labels, text on inverse |
+| Icon | `color-icon-primary`, `color-icon-secondary` | Icons next to primary or secondary text |
+| Border | `color-border`, `color-border-strong`, `color-focus-ring` | Dividers and outlines, emphasized outlines, keyboard focus |
+| Overlay | `color-overlay-hover`, `color-overlay-pressed`, `color-overlay-scrim` | Hover and pressed states on any surface, dimming behind dialogs |
+| Accent | `color-accent`, `color-accent-muted`, `color-text-accent`, `color-icon-accent`, `color-text-on-accent`, `color-icon-on-accent`, `color-text-on-muted` | Primary actions, selected states, links |
+
+`color-accent` always reaches at least 3:1 against the page and surface backgrounds, because focus rings and button outlines use it. If the chosen seed is too light or too dark for a mode, the theme generator adjusts its lightness in that mode only and reports the change.
+
+Hover and pressed have no colors of their own. Layer `color-overlay-hover` or `color-overlay-pressed` on top of the element's normal background.
+
+## Hue palette
+
+Eight hues: gray, red, orange, yellow, green, teal, blue, purple. Each hue has exactly four tokens:
+
+| Token | What it is |
+| --- | --- |
+| `color-<hue>` | Solid fill for chart series, status dots and avatars |
+| `color-background-<hue>` | Soft background for badges, banners and tags |
+| `color-border-<hue>` | Border for the same badges, banners and tags |
+| `color-text-<hue>` | Text and icons on `color-background-<hue>` |
+
+`danger`, `success` and `warning` are aliases of red, green and yellow. `color-text-danger` and `color-text-red` give the same value, so use whichever name reads better in context.
+
+## Do
+
+- Build a badge or banner from `color-background-<hue>` with `color-text-<hue>` and, if it needs an outline, `color-border-<hue>`. This pair is guaranteed to reach 4.5:1.
+- Use `color-text-<hue>` for icons in a hue. There is no separate icon token per hue.
+- Use `color-text-on-accent` for labels on an accent button, and `color-text-on-muted` for strong text on `color-accent-muted`.
+- Color charts with `chartPalette`, in its order. It points to `color-<hue>` and skips gray.
+- Use gray for "Other" and "No data" in charts.
+
+## Don't
+
+- Don't put text or icons on `color-<hue>`. No hue has a text token that pairs with its solid fill, so contrast is not guaranteed. An avatar with initials uses `color-background-<hue>` with `color-text-<hue>`, not the solid.
+- Don't reorder `chartPalette` or pick chart colors by hand. The order keeps red and green apart and is checked for color blindness.
+- Don't rely on color alone in a chart with more than 4 series. The first 4 colors stay distinguishable for all common types of color blindness. From the 5th series on they don't, so add direct labels or patterns.
+- Don't create new color tokens or lighten and darken existing ones. If a design needs a color that isn't here, raise it instead.
