@@ -1,0 +1,317 @@
+// Werewolf theme generator core (ported from the Designer prototype, werewolf-theme 0.2.0).
+// Seed -> per-mode role colors in OKLCH, sRGB-gamut, checked for WCAG 2 + APCA, plus the
+// chart-palette CVD / CIEDE2000 analysis. `derive.mjs` maps the result onto `_derived`.
+import {
+  parse, oklch as toOklch, rgb as toRgb, clampChroma, displayable, formatHex, formatHex8,
+  wcagContrast, differenceCiede2000, filterDeficiencyProt, filterDeficiencyDeuter, filterDeficiencyTrit,
+} from 'culori';
+import Color from 'colorjs.io'; // MIT. APCA 0.0.98G; same values as apca-w3 (whose license is web/WCAG-only).
+
+export const GENERATOR_VERSION = '0.2.0';
+
+// ---------------------------------------------------------------- color core
+const r4 = (n) => Math.round(n * 1e4) / 1e4;
+const f4 = (n) => Math.floor(n * 1e4) / 1e4;
+const r2 = (n) => Math.round(n * 100) / 100;
+
+/** Build an in-gamut, rounded OKLCH color. Chroma is clamped to sRGB at fixed L/H. */
+export function make(L, C, H, alpha = 1) {
+  L = Math.min(1, Math.max(0, L));
+  C = Math.max(0, C);
+  H = ((H % 360) + 360) % 360;
+  let c = clampChroma({ mode: 'oklch', l: L, c: C, h: H }, 'oklch');
+  let l = r4(c.l), ch = f4(c.c ?? 0), h = r2(c.h ?? H);
+  if (ch === 0) h = 0;
+  while (ch > 0 && !displayable({ mode: 'oklch', l, c: ch, h })) ch = f4(ch - 0.0001);
+  const col = { mode: 'oklch', l, c: ch, h, alpha };
+  const a = alpha < 1 ? ` / ${alpha}` : '';
+  return {
+    l, c: ch, h, alpha,
+    css: `oklch(${l} ${ch} ${h}${a})`,
+    hex: alpha < 1 ? formatHex8(col) : formatHex(col),
+    _c: col,
+  };
+}
+/** Exact seed: keep the user's hex as the fallback if the rounded oklch round-trips to it. */
+function fromHex(hex) {
+  const o = toOklch(parse(hex));
+  const chroma = o.c ?? 0;
+  const achromatic = chroma < 1e-4 || o.h === undefined;
+  const m = make(o.l, achromatic ? 0 : chroma, achromatic ? 0 : o.h);
+  return { ...m, achromatic, roundTrip: m.hex === hex.toLowerCase() };
+}
+
+const toColorjs = (c) => { const x = toRgb(c); return new Color('srgb', [x.r, x.g, x.b]); };
+const variants = (c) => [c._c, parse(c.hex)]; // what modern browsers render + the hex fallback
+/** Worst-case WCAG 2 ratio over the oklch value and its hex fallback. */
+export function wcag(a, b) {
+  let m = Infinity;
+  for (const x of variants(a)) for (const y of variants(b)) m = Math.min(m, wcagContrast(x, y));
+  return m;
+}
+/** Worst-case |APCA Lc| (text on bg). */
+export function apca(text, bg) {
+  let m = Infinity;
+  for (const x of variants(text)) for (const y of variants(bg))
+    m = Math.min(m, Math.abs(toColorjs(y).contrast(toColorjs(x), 'APCA')));
+  return m;
+}
+
+const WHITE = make(1, 0, 0);
+const NEAR_BLACK = make(0.1448, 0, 0); // #0a0a0a
+const onName = (c) => (c === WHITE ? 'white' : 'near-black');
+/**
+ * on-color rule (round 2): try white AND near-black (#0a0a0a); keep the ones reaching WCAG 4.5:1 on bg;
+ * if both pass pick the higher WCAG ratio. Returns null when neither passes (caller then adjusts L).
+ */
+function onColor(bg) {
+  const ok = [WHITE, NEAR_BLACK].map((c) => ({ c, r: wcag(c, bg) })).filter((x) => x.r >= 4.5);
+  if (!ok.length) return null;
+  return ok.sort((a, b) => b.r - a.r)[0].c;
+}
+const bestOn = (bg) => [WHITE, NEAR_BLACK].map((c) => ({ c, r: wcag(c, bg) })).sort((a, b) => b.r - a.r)[0];
+
+/** Walk L from preferL in direction dir until every bg passes the WCAG / APCA targets. */
+function solveText({ H, C, bgs, wcagMin, apcaMin = 0, preferL, dir }) {
+  for (let L = preferL; L >= 0 && L <= 1; L += dir * 0.0025) {
+    const c = make(L, C, H);
+    if (bgs.every((bg) => wcag(c, bg) >= wcagMin && apca(c, bg) >= apcaMin)) return c;
+  }
+  throw new Error(`solveText: no L passes (H=${H}, C=${C}, wcag ${wcagMin}, apca ${apcaMin})`);
+}
+
+/** Solid fill rule: >=3:1 vs page AND on-color >=4.5:1; otherwise adjust L only (nearest L wins). */
+function solveSolid(base, page) {
+  const passes = (c) => { const on = onColor(c); return on && wcag(c, page) >= 3 ? on : null; };
+  const on0 = passes(base);
+  if (on0) return { color: base, on: on0, adjusted: false };
+  for (let d = 0.0025; d <= 1; d += 0.0025) {
+    for (const s of [-1, 1]) {
+      const L = base.l + s * d;
+      if (L < 0 || L > 1) continue;
+      const c = make(L, base.cSeed ?? base.c, base.h);
+      const on = passes(c);
+      if (on) return { color: c, on, adjusted: true };
+    }
+  }
+  throw new Error(`solveSolid: no L passes for ${base.css}`);
+}
+
+const muted = (base, mode) => make(mode === 'light' ? 0.95 : 0.25, Math.min((base.cSeed ?? base.c) * 0.25, 0.05), base.h);
+
+// Hue palette (fixed OKLCH hues). Status roles reference red / green / yellow.
+export const HUES = {
+  red:    { l: 0.60, c: 0.22, h: 25 },
+  orange: { l: 0.68, c: 0.19, h: 50 },
+  yellow: { l: 0.80, c: 0.16, h: 85 },
+  green:  { l: 0.64, c: 0.17, h: 150 },
+  teal:   { l: 0.65, c: 0.12, h: 190 },
+  blue:   { l: 0.60, c: 0.19, h: 255 },
+  purple: { l: 0.58, c: 0.22, h: 300 },
+  gray:   null, // neutral (seed hue, gray-tint chroma); reserved for "other / no data"
+};
+export const STATUS = { danger: 'red', success: 'green', warning: 'yellow' };
+export const HUE_COLOR_NAMES = Object.keys(HUES).flatMap((h) => [h, `background-${h}`, `border-${h}`, `text-${h}`]);
+
+// ---------------------------------------------------------------- generator
+/**
+ * Accepts the repo seed shape ({ accent, 'gray-tint', 'radius-base', density }) or the prototype
+ * shape ({ accent, grayTint, radius, density }). Only accent and gray-tint affect color.
+ */
+export function normalizeSeed(s) {
+  let hex = String(s.accent ?? '').trim().toLowerCase();
+  if (!hex.startsWith('#')) hex = '#' + hex;
+  if (/^#[0-9a-f]{3}$/.test(hex)) hex = '#' + [...hex.slice(1)].map((x) => x + x).join('');
+  if (!/^#[0-9a-f]{6}$/.test(hex)) throw new Error(`seed.accent must be a hex color, got "${s.accent}"`);
+  const grayTint = Number(s['gray-tint'] ?? s.grayTint ?? 0);
+  if (!(grayTint >= 0 && grayTint <= 1)) throw new Error(`seed.gray-tint must be within 0..1, got "${s['gray-tint'] ?? s.grayTint}"`);
+  return { accent: hex, grayTint };
+}
+
+export function generateTheme(seedIn) {
+  const seed = normalizeSeed(seedIn);
+  const S = fromHex(seed.accent);
+  const H = S.h, C = S.c;
+  const grayC = S.achromatic ? 0 : seed.grayTint * 0.02;
+  const warnings = [], notes = [], checks = [];
+  if (S.achromatic) notes.push('Seed is achromatic (no hue); accent tokens and greys stay neutral (gray-tint has no hue to pick up).');
+  if (!S.roundTrip) notes.push(`Seed oklch rounding gives ${S.hex} as hex fallback (seed ${seed.accent}).`);
+  const tokens = { light: {}, dark: {} };
+  const accentInfo = {};
+  const refs = { light: {}, dark: {} };   // alias references (DTCG "{color.x}")
+  const check = (mode, token, fg, on, bg, metric, min) => {
+    const value = metric === 'wcag' ? wcag(fg, bg) : apca(fg, bg);
+    checks.push({ mode, token, on, metric, value: Math.round(value * 100) / 100, min, pass: value >= min });
+  };
+
+  for (const mode of ['light', 'dark']) {
+    const t = tokens[mode];
+    const light = mode === 'light';
+    const dir = light ? -1 : 1; // direction that increases contrast against the surfaces
+    const n = (L) => make(L, grayC, H);
+
+    // backgrounds
+    t['background-page']    = light ? make(1, 0, 0) : n(0.145);   // white / ~#0a0a0a
+    t['background-surface'] = light ? n(0.985) : n(0.178);
+    t['background-raised']  = light ? make(1, 0, 0) : n(0.21);
+    t['background-sunken']  = light ? n(0.967) : n(0.12);
+    t['background-inverse'] = light ? n(0.205) : n(0.97);
+    const surface = t['background-surface'], page = t['background-page'];
+
+    // text / icon
+    t['text-primary']   = solveText({ H, C: grayC, bgs: [surface], wcagMin: 7,   preferL: light ? 0.205 : 0.97, dir });
+    t['text-secondary'] = solveText({ H, C: grayC, bgs: [surface], wcagMin: 4.5, preferL: light ? 0.48 : 0.72, dir });
+    t['text-tertiary']  = solveText({ H, C: grayC, bgs: [surface], wcagMin: 3,   preferL: light ? 0.62 : 0.56, dir });
+    t['text-disabled']  = n(light ? 0.78 : 0.40);
+    t['text-inverse']   = solveText({ H, C: grayC, bgs: [t['background-inverse']], wcagMin: 7, preferL: light ? 0.985 : 0.205, dir: -dir });
+    t['icon-primary']   = t['text-secondary']; refs[mode]['icon-primary'] = 'text-secondary';
+    t['icon-secondary'] = t['text-tertiary'];  refs[mode]['icon-secondary'] = 'text-tertiary';
+
+    // borders
+    t['border']        = n(light ? 0.922 : 0.269);
+    t['border-strong'] = n(light ? 0.87 : 0.371);
+
+    // accent
+    const seedBase = { ...S, cSeed: C };
+    const acc = solveSolid(seedBase, page);
+    const seedOn = bestOn(S), seedPage = wcag(S, page);
+    if (acc.adjusted) {
+      const why = [];
+      if (seedPage < 3) why.push(`3:1 vs background-page (${seedPage.toFixed(2)})`);
+      if (seedOn.r < 4.5) why.push(`4.5:1 for any on-accent (best: ${onName(seedOn.c)} ${seedOn.r.toFixed(2)})`);
+      warnings.push(`${mode}: color-accent adjusted L ${S.l} -> ${acc.color.l} (${seed.accent} -> ${acc.color.hex}); seed failed ${why.join(' and ')}; ` +
+        `on-accent = ${onName(acc.on)} ${wcag(acc.on, acc.color).toFixed(2)}:1`);
+    }
+    accentInfo[mode] = { exact: !acc.adjusted, accent: acc.color.hex, onAccent: onName(acc.on), onAccentHex: acc.on.hex,
+      ratio: Math.round(wcag(acc.on, acc.color) * 100) / 100, accentVsPage: Math.round(wcag(acc.color, page) * 100) / 100 };
+    t['accent'] = acc.color;
+    t['on-accent'] = acc.on;
+    t['accent-muted'] = muted(seedBase, mode);
+    t['text-accent'] = solveText({ H, C, bgs: [surface, t['accent-muted']], wcagMin: 4.5, apcaMin: 60, preferL: acc.color.l, dir });
+    t['icon-accent'] = t['text-accent']; refs[mode]['icon-accent'] = 'text-accent';
+    // repo token: strong text on accent-muted (7:1, starting from text-accent)
+    t['text-on-muted'] = solveText({ H, C, bgs: [t['accent-muted']], wcagMin: 7, apcaMin: 75, preferL: t['text-accent'].l, dir });
+    t['focus-ring'] = t['accent'];       refs[mode]['focus-ring'] = 'accent';
+
+    // hue palette: color-<hue>, color-background-<hue>, color-border-<hue>, color-text-<hue>
+    const on = {};
+    for (const [hue, b] of Object.entries(HUES)) {
+      const base = b ? { ...make(b.l, b.c, b.h), cSeed: b.c } : { ...n(0.56), cSeed: grayC };
+      const solid = solveSolid(base, page);
+      if (solid.adjusted) notes.push(`${mode}: color-${hue} base L ${base.l} -> ${solid.color.l} (solid rule: 3:1 vs page, on-color 4.5:1)`);
+      t[hue] = solid.color; on[hue] = solid.on;
+      t[`background-${hue}`] = muted(base, mode);
+      t[`border-${hue}`] = make(light ? 0.85 : 0.40, Math.min(base.cSeed * 0.5, 0.1), base.h);
+      t[`text-${hue}`] = solveText({ H: base.h, C: base.cSeed, bgs: [surface, t[`background-${hue}`]], wcagMin: 4.5, apcaMin: 60, preferL: solid.color.l, dir });
+    }
+    // status roles reference the hue palette
+    for (const [s, hue] of Object.entries(STATUS)) {
+      t[s] = t[hue];                              refs[mode][s] = hue;
+      t[`${s}-muted`] = t[`background-${hue}`];   refs[mode][`${s}-muted`] = `background-${hue}`;
+      t[`text-${s}`] = t[`text-${hue}`];          refs[mode][`text-${s}`] = `text-${hue}`;
+      t[`on-${s}`] = on[hue];
+    }
+
+    // overlays (fixed by spec)
+    t['overlay-hover']   = light ? make(0, 0, 0, 0.04) : make(1, 0, 0, 0.06);
+    t['overlay-pressed'] = light ? make(0, 0, 0, 0.08) : make(1, 0, 0, 0.10);
+    t['overlay-scrim']   = light ? make(0, 0, 0, 0.40) : make(0, 0, 0, 0.60);
+
+    // ---- checks (all must pass)
+    check(mode, 'text-primary', t['text-primary'], 'background-surface', surface, 'wcag', 7);
+    check(mode, 'text-secondary', t['text-secondary'], 'background-surface', surface, 'wcag', 4.5);
+    check(mode, 'text-tertiary', t['text-tertiary'], 'background-surface', surface, 'wcag', 3);
+    check(mode, 'text-inverse', t['text-inverse'], 'background-inverse', t['background-inverse'], 'wcag', 7);
+    check(mode, 'icon-primary', t['icon-primary'], 'background-surface', surface, 'wcag', 3);
+    check(mode, 'icon-secondary', t['icon-secondary'], 'background-surface', surface, 'wcag', 3);
+    check(mode, 'accent', t['accent'], 'background-page', page, 'wcag', 3);
+    check(mode, 'focus-ring', t['focus-ring'], 'background-page', page, 'wcag', 3);
+    check(mode, 'on-accent', t['on-accent'], 'accent', t['accent'], 'wcag', 4.5);
+    check(mode, 'text-on-muted', t['text-on-muted'], 'accent-muted', t['accent-muted'], 'wcag', 7);
+    for (const hue of Object.keys(HUES)) check(mode, `text-${hue}`, t[`text-${hue}`], `background-${hue}`, t[`background-${hue}`], 'wcag', 4.5);
+    for (const tk of ['text-accent', ...Object.keys(STATUS).map((s) => `text-${s}`)]) {
+      const mutedName = tk === 'text-accent' ? 'accent-muted' : `${tk.slice(5)}-muted`;
+      check(mode, tk, t[tk], 'background-surface', surface, 'wcag', 4.5);
+      check(mode, tk, t[tk], 'background-surface', surface, 'apca', 60);
+      check(mode, tk, t[tk], mutedName, t[mutedName], 'wcag', 4.5);
+      check(mode, tk, t[tk], mutedName, t[mutedName], 'apca', 60);
+    }
+    for (const s of Object.keys(STATUS)) {
+      check(mode, s, t[s], 'background-page', page, 'wcag', 3);
+      check(mode, `on-${s}`, t[`on-${s}`], s, t[s], 'wcag', 4.5);
+    }
+    for (const hue of Object.keys(HUES)) {
+      check(mode, hue, t[hue], 'background-page', page, 'wcag', 3);
+      check(mode, `text-${hue}`, t[`text-${hue}`], 'background-surface', surface, 'wcag', 4.5);
+      check(mode, `text-${hue}`, t[`text-${hue}`], 'background-surface', surface, 'apca', 60);
+    }
+    for (const [k, v] of Object.entries(t)) if (!displayable(v._c)) checks.push({ mode, token: k, metric: 'gamut', pass: false });
+  }
+
+  const chart = chartAnalysis(tokens);
+  return {
+    generator: `werewolf-theme ${GENERATOR_VERSION}`,
+    seed,
+    seedOklch: S.css,
+    tokens,
+    refs,
+    accentInfo,
+    chart,
+    checks,
+    warnings,
+    notes,
+    summary: {
+      checks: checks.length,
+      failures: checks.filter((c) => !c.pass).length,
+      warnings: warnings.length,
+    },
+  };
+}
+
+// ---------------------------------------------------------------- chart palette: CVD + CIEDE2000
+const VISION = {
+  normal: (c) => c,
+  protan: filterDeficiencyProt(1),
+  deutan: filterDeficiencyDeuter(1),
+  tritan: filterDeficiencyTrit(1),
+};
+const de00 = differenceCiede2000();
+export function chartAnalysis(tokens) {
+  const hues = Object.keys(HUES).filter((h) => h !== 'gray');
+  const perMode = {};
+  // worst-case dE00 between two hues over all vision types and both modes
+  const worst = (a, b) => Math.min(...['light', 'dark'].flatMap((m) =>
+    Object.values(VISION).map((f) => de00(f(tokens[m][a]._c), f(tokens[m][b]._c)))));
+  for (const m of ['light', 'dark']) {
+    perMode[m] = {};
+    for (const [v, f] of Object.entries(VISION)) {
+      const pairs = [];
+      for (let i = 0; i < hues.length; i++) for (let j = i + 1; j < hues.length; j++)
+        pairs.push({ a: hues[i], b: hues[j], dE00: r2(de00(f(tokens[m][hues[i]]._c), f(tokens[m][hues[j]]._c))) });
+      pairs.sort((x, y) => x.dE00 - y.dE00);
+      perMode[m][v] = { min: pairs[0], below10: pairs.filter((p) => p.dE00 < 10) };
+    }
+  }
+  // greedy ordering: start with the hue whose nearest neighbour is farthest; then add the hue that
+  // maximises its minimum worst-case dE00 to all series already placed.
+  const left = [...hues];
+  const nearest = (h, set) => Math.min(...set.filter((x) => x !== h).map((x) => worst(h, x)));
+  left.sort((a, b) => nearest(b, hues) - nearest(a, hues) || a.localeCompare(b));
+  const order = [left.shift()];
+  const steps = [];
+  while (left.length) {
+    left.sort((a, b) => nearest(b, order) - nearest(a, order) || a.localeCompare(b));
+    const next = left.shift();
+    steps.push({ series: order.length + 1, hue: next, minWorstDE00ToPrevious: r2(nearest(next, order)) });
+    order.push(next);
+  }
+  return {
+    reserved: { gray: 'other / no data' },
+    order,
+    chartPalette: order.map((h) => `{color.${h}}`),
+    orderingSteps: steps,
+    perMode,
+    method: 'CIEDE2000 on simulated colors (culori Machado 2009 filters, severity 1) for normal/protan/deutan/tritan; order = greedy max-min of worst-case dE00 across all vision types and both modes.',
+  };
+}
+
