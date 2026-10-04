@@ -38,14 +38,25 @@ Minimal and modern, inspired by xAI, Grok and Cursor in spirit only. No logos, f
 
 | Seed | Type | Allowed values | What it changes | Value on `main` |
 | --- | --- | --- | --- | --- |
-| `accent` | color | A 3 or 6 digit hex | All 7 accent tokens, `color-focus-ring`, and the hue of the greys when `gray-tint` > 0 | `TBD` (build fails) |
+| `accent` | color | A 3 or 6 digit hex | All 7 accent tokens, `color-focus-ring`, and the hue of the greys when `gray-tint` > 0 | `#111111` |
 | `gray-tint` | number | 0 to 1. Grey chroma = `gray-tint` x 0.02 | Chroma of every neutral background, text, icon and border, and of the gray hue | `0` |
 | `radius-base` | string | `sharp`, `default`, `pill`, or a px value like `"6px"` | The radius scale (section 8) | `default` |
 | `density` | string | `compact`, `default`, `comfortable` (an unknown value falls back to `default`) | `size-element-*` by -4px / 0 / +4px | `default` |
 
-Default accent: **pending**. Joey chose black: the seed will be `#111111` (not `#000000`, and not a Tailwind v3 default). It is not set yet, and no PR sets it. Do not set `#0091ce`; it was an earlier candidate and is dropped.
+Default accent: `#111111` (Joey, 2026-10-04, PRs #9 and #11). Not `#000000`, not a Tailwind v3 default. `#0091ce` was an earlier candidate and is dropped.
 
-What still blocks it: in dark mode `#111111` is about 1.05:1 against the page, so the generator on `main` lifts it to a grey `#5d5d5d`. A proposed achromatic rule (branch `feat/achromatic-accent`) inverts instead: when the seed has OKLCH chroma below 0.02 and fails 3:1 on the page, the accent becomes that mode's `color-text-primary` (near white in dark) and text on it becomes `#0a0a0a`. Light mode keeps `#111111` exact with white text. Joey still has to pick inversion or the grey button. Final generated values go here once the seed lands.
+Black is achromatic (OKLCH chroma below 0.02), so the achromatic rule applies: in any mode where the seed fails 3:1 on the page, the accent becomes that mode's `color-text-primary` and text on it is white or `#0a0a0a`, whichever contrasts more. Light keeps `#111111` exact. Dark inverts to near white. Generated values (gray-tint 0):
+
+| Token | Dark | Light |
+| --- | --- | --- |
+| `color-accent` | `#f5f5f5` (18.15:1 on page) | `#111111` (18.88:1 on page) |
+| `color-accent-muted` | `#222222` | `#eeeeee` |
+| `color-text-accent` | `#f5f5f5` | `#111111` |
+| `color-text-on-accent` | `#0a0a0a` | `#ffffff` |
+| `color-text-on-muted` | `#f5f5f5` | `#111111` |
+| `color-focus-ring` | `#f5f5f5` | `#111111` |
+
+Because `color-text-accent` equals `color-text-primary` in dark, links must be underlined. Color alone does not mark them.
 
 ## 4. Token architecture
 
@@ -378,7 +389,7 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 
 | # | Question | Owner | Notes |
 | --- | --- | --- | --- |
-| 1 | Default `seed.accent` | Joey | Black `#111111` chosen. Waiting on the achromatic inversion rule and Joey's pick (invert in dark, or keep the grey button). Build fails until it is set |
+| 1 | Default `seed.accent` | Joey | Resolved: `#111111`, inverted in dark (#9, #11) |
 | 2 | Sign-off on non-color drafts: sizes, type scale, shadows, motion | Designer | Values in `derive.mjs` are marked draft |
 | 3 | Radius presets status | Designer | `packages/tokens/README.md` says signed off; the comment above `RADIUS_PRESETS` in `derive.mjs` still says draft |
 | 4 | Spacing token names on the 4px grid | Designer | No spacing tokens on `main` |

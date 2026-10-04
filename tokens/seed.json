@@ -1,5 +1,5 @@
 {
-  "$description": "User choices. `wolf theme` writes only this file.",
+  "$description": "User choices. `npx werewolf-ui theme` (planned CLI) writes only this file.",
   "seed": {
     "accent": {
       "$type": "color",

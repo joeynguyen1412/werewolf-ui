@@ -8,7 +8,7 @@ Builds Werewolf tokens from two DTCG files:
 Pipeline: seed -> `_derived` (internal, per mode, computed in OKLCH by `src/derive.mjs`) -> alias -> outputs. `_derived` never ships.
 
 ```bash
-npm run build:tokens                      # uses tokens/seed.json (fails while accent is TBD)
+npm run build:tokens                      # uses tokens/seed.json
 node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out dist/tokens
 npm test
 ```
