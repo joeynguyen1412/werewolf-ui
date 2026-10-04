@@ -26,6 +26,7 @@ Naming: path segments joined with `-`, `DEFAULT` dropped (`color.border.DEFAULT`
 
 ## Status
 - The color math in `derive.mjs` is a stub so the pipeline runs end to end. The Designer's theme generator replaces `deriveColors` with the same input and output shape.
+- `radius-base` takes a preset (`sharp`, `default`, `pill`) or a px value. Preset steps are drafts.
 - Non-color values (radius steps, sizes, type scale, shadows) are drafts on a 4px grid, pending Designer sign-off.
 - `tokens/chart-palette.json` order is a draft pending the colorblind / deltaE check.
 - Shadows and easing are web only in v1. Colors are sRGB; Display P3 output is not done yet.
