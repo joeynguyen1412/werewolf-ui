@@ -7,10 +7,12 @@ Werewolf colors are role tokens. Pick the token by what the color does, not by h
 | Role | Tokens | Use for |
 | --- | --- | --- |
 | Background | `color-background-page`, `-surface`, `-raised`, `-sunken`, `-inverse` | App canvas, cards, popovers and menus, inputs and wells, inverted blocks |
+| Background (states, pending review) | `color-background-disabled`, `color-background-glass` | Disabled controls, translucent panels behind a backdrop blur |
 | Text | `color-text-primary`, `-secondary`, `-tertiary`, `-disabled`, `-inverse` | Body and headings, supporting text, hints, disabled labels, text on inverse |
-| Icon | `color-icon-primary`, `color-icon-secondary` | Icons next to primary or secondary text |
-| Border | `color-border`, `color-border-strong`, `color-focus-ring` | Dividers and outlines, emphasized outlines, keyboard focus |
-| Overlay | `color-overlay-hover`, `color-overlay-pressed`, `color-overlay-scrim` | Hover and pressed states on any surface, dimming behind dialogs |
+| Icon | `color-icon-primary`, `color-icon-secondary`, `color-icon-disabled` | Icons next to primary or secondary text, icons in disabled controls |
+| Border | `color-border`, `color-border-strong`, `color-border-glass`, `color-focus-ring` | Dividers and outlines, emphasized outlines, glass edges, keyboard focus |
+| Overlay | `color-overlay-hover`, `color-overlay-pressed`, `color-overlay-scrim` | Hover and pressed states on neutral fills, dimming behind dialogs |
+| Overlay on solids (pending review) | `color-overlay-hover-on-accent`, `color-overlay-pressed-on-accent`, and the same for `danger`, `success`, `warning` | Hover and pressed on those solids |
 | Accent | `color-accent`, `color-accent-muted`, `color-text-accent`, `color-icon-accent`, `color-text-on-accent`, `color-icon-on-accent`, `color-text-on-muted` | Primary actions, selected states, links |
 
 `color-accent` always reaches at least 3:1 against the page and surface backgrounds, because focus rings and button outlines use it. If the chosen seed is too light or too dark for a mode, the theme generator adjusts its lightness in that mode only and reports the change.
@@ -19,7 +21,11 @@ Gray and near-black accents work differently. If the seed is achromatic (OKLCH c
 
 When the accent is inverted, `color-text-accent` is close to or the same as `color-text-primary`, so links cannot be told apart from body text by color. Always underline links and other inline accent text, and don't use color alone to show that something is a link or is selected.
 
-Hover and pressed have no colors of their own. Layer `color-overlay-hover` or `color-overlay-pressed` on top of the element's normal background.
+Hover and pressed have no colors of their own. Layer `color-overlay-hover` or `color-overlay-pressed` on top of the element's normal background. On `color-accent`, `color-danger`, `color-success` and `color-warning`, layer that solid's own `color-overlay-hover-on-<solid>` or `color-overlay-pressed-on-<solid>` instead: the generic layers barely show on a near-white or near-black solid. The generator picks white or black for each one so the change is visible and the label keeps 4.5:1.
+
+Disabled controls use `color-background-disabled` with `color-text-disabled` and `color-icon-disabled`, for every variant. They must also be non-interactive.
+
+Glass panels use `color-background-glass` with a backdrop blur (`blur-lg`) and a `color-border-glass` edge. The glass alpha is chosen so primary and secondary text stay readable over any content behind the panel. Don't put text on a fully transparent blurred layer.
 
 ## Hue palette
 

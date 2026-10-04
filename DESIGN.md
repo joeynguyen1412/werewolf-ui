@@ -58,6 +58,7 @@ What still blocks it: in dark mode `#111111` is about 1.05:1 against the page, s
 - Name flattening: path segments joined with `-`, `DEFAULT` dropped. `color.border.DEFAULT` becomes `color-border`; `color.text.on-accent` becomes `color-text-on-accent`.
   - CSS: `--color-border`. Dark on `:root, [data-theme="dark"]`, light on `[data-theme="light"]`.
   - SwiftUI and Compose: camelCase, `colorBorder`, one type per mode (`WerewolfDark`, `WerewolfLight`).
+  - Tailwind v4 (**pending review**): `web/tailwind.css` declares the same CSS variables and registers utilities that point at them. A color class is the utility plus the token name without `color-` (`bg-background-surface`, `text-text-on-accent`, `border-border`), and each utility only knows the tokens made for its property. Tailwind's default palette and scales are cleared. Hover and pressed are the `overlay-hover` and `overlay-pressed` utilities, layered on the fill. Full rules: AGENTS.md, "Tailwind classes and components".
 - Colors are sRGB hex in all outputs. Alpha colors are 8 digit hex on web, `opacity` in Swift, ARGB in Kotlin.
 - Shadows and easing are web only in v1 (skipped in native outputs).
 
@@ -118,20 +119,20 @@ Hues: gray, red, orange, yellow, green, teal, blue, purple. Each hue has exactly
 | `color-border-<hue>` | Border | Outline of the same badges, banners, tags |
 | `color-text-<hue>` | Text and icons | On `color-background-<hue>` or on surface |
 
-Values on `main` (dark / light). Hue values do not depend on the accent (any seed gives the same values). Gray depends on `gray-tint` and the accent hue; the gray row below is the violet fixture (gray-tint 0.25).
+Values (dark / light). Hue values do not depend on the accent (any seed gives the same values). Gray depends on `gray-tint` and the accent hue; the gray row below is the violet fixture (gray-tint 0.25).
 
 | Hue | `color-<hue>` | `color-background-<hue>` | `color-border-<hue>` | `color-text-<hue>` |
 | --- | --- | --- | --- | --- |
-| gray | `#747477` / `#747477` | `#212122` / `#eeeeef` | `#474749` / `#cdcdcf` | `#b5b5b9` / `#6c6c6f` |
-| red | `#e72c35` / `#e72c35` | `#361715` / `#ffe9e6` | `#742e2b` / `#ffbab3` | `#ff9992` / `#d71127` |
-| orange | `#ec6f00` / `#ec6f00` | `#341a0b` / `#ffeade` | `#6f360f` / `#ffbd98` | `#ff9d64` / `#ae5000` |
-| yellow | `#edb417` / `#bc8d00` | `#2a2009` / `#fbedd1` | `#5b4404` / `#e6ca91` | `#edb417` / `#8a6700` |
-| green | `#17a750` / `#17a750` | `#112716` / `#dbf7e0` | `#1f542e` / `#a6deb1` | `#4dcd73` / `#007e38` |
-| teal | `#00a59e` / `#00a59e` | `#0e2625` / `#d9f5f3` | `#16524f` / `#a0dbd6` | `#35c9c2` / `#007a75` |
-| blue | `#127eee` / `#127eee` | `#112238` / `#e4f0ff` | `#20487a` / `#add1ff` | `#82b9ff` / `#006bd0` |
-| purple | `#914de6` / `#914de6` | `#251c36` / `#f1ebff` | `#503975` / `#d6c1ff` | `#c6a5ff` / `#8b45de` |
+| gray | `#747477` / `#747477` | `#212122` / `#eeeeef` | `#474749` / `#cdcdcf` | `#b5b5b9` / `#606063` |
+| red | `#e72c35` / `#e72c35` | `#361715` / `#ffe9e6` | `#742e2b` / `#ffbab3` | `#ff9992` / `#c3001f` |
+| orange | `#ec6f00` / `#ec6f00` | `#341a0b` / `#ffeade` | `#6f360f` / `#ffbd98` | `#ff9d64` / `#9d4800` |
+| yellow | `#edb417` / `#bc8d00` | `#2a2009` / `#fbedd1` | `#5b4404` / `#e6ca91` | `#edb417` / `#7b5c00` |
+| green | `#17a750` / `#17a750` | `#112716` / `#dbf7e0` | `#1f542e` / `#a6deb1` | `#4dcd73` / `#007132` |
+| teal | `#00a59e` / `#00a59e` | `#0e2625` / `#d9f5f3` | `#16524f` / `#a0dbd6` | `#35c9c2` / `#006d69` |
+| blue | `#127eee` / `#127eee` | `#112238` / `#e4f0ff` | `#20487a` / `#add1ff` | `#82b9ff` / `#0060bb` |
+| purple | `#914de6` / `#914de6` | `#251c36` / `#f1ebff` | `#503975` / `#d6c1ff` | `#c6a5ff` / `#7f37d0` |
 
-Total color tokens per mode: 25 core + 32 hue = 57. Status aliases (5.3) add 12 names, not values. The 6 on-status tokens (5.3) bring the total to 75.
+Total color tokens per mode: 25 core + 32 hue = 57. Status aliases (5.3) add 12 names, not values. The 6 on-status tokens (5.3) bring the total to 75; the solid overlays (5.6) and disabled and glass tokens (5.8) add 12 more, 87 in all.
 
 Do:
 - Badge or banner: `color-background-<hue>` + `color-text-<hue>`, plus `color-border-<hue>` if it needs an outline. This pair always reaches 4.5:1.
@@ -211,7 +212,7 @@ Examples from the tests: `#7c5cff` and `#f54e00` stay exact in both modes with `
 - `color-<hue>`: the base, run through the same rule as the accent (3:1 on page, white or `#0a0a0a` reaches 4.5:1 on it). On `main` this moves red slightly (L 0.6025, both modes) and yellow in light mode (L 0.80 to 0.67, `#bc8d00`).
 - `color-background-<hue>`: L 0.25 dark / 0.95 light, chroma = min(C x 0.25, 0.05).
 - `color-border-<hue>`: L 0.40 dark / 0.85 light, chroma = min(C x 0.5, 0.1).
-- `color-text-<hue>`: solved from the solid's L to reach 4.5:1 and APCA Lc 60 on surface and on its background.
+- `color-text-<hue>`: solved from the solid's L to reach 4.5:1 and APCA Lc 60 on surface and on its background, and (**pending review**) 4.5:1 on its background with `color-overlay-pressed` on it, so soft buttons and clickable tags stay readable while hovered or pressed. This only moves the light-mode values (for example red `#d71127` to `#c3001f`); dark-mode values are unchanged.
 
 **Overlays.** Fixed values, see 5.6.
 
@@ -233,6 +234,9 @@ Every row is a check in `theme.mjs` (both modes) and most are repeated on the bu
 | `color-<hue>` (and danger, success, warning) | `color-background-page` | 3:1 |
 | `color-text-<hue>` (and status text) | `color-background-surface` and `color-background-<hue>` | 4.5:1 and APCA Lc 60 |
 | `color-text-disabled` | none | No minimum (WCAG exempts disabled controls) |
+| On-color of accent, danger, success, warning | that solid with its hover or pressed overlay | 4.5:1, plus OKLCH L change of 0.05 (hover) / 0.10 (pressed) |
+| `color-text-<hue>` (and status text) | `color-background-<hue>` with `color-overlay-hover` or `-pressed` on it | 4.5:1 |
+| `color-text-primary` / `color-text-secondary` | `color-background-glass` over pure black and over pure white | 7:1 / 4.5:1 |
 | Every token | sRGB gamut | Must be displayable |
 
 APCA comes from `colorjs.io` (MIT, APCA 0.0.98G). `apca-w3` is not used because of its license.
@@ -247,7 +251,34 @@ Hover and pressed have no colors of their own. Layer the overlay on top of the e
 | `color-overlay-pressed` | black 8% (`#00000014`) | white 10% (`#ffffff1a`) |
 | `color-overlay-scrim` | black 40% (`#00000066`) | black 60% (`#00000099`) |
 
+**Overlays on solids (pending review).** The generic hover and pressed layers are tuned for neutral fills. On a near-white or near-black solid they vanish: with the default `#111111` seed, hover on `color-accent` changed it by about 1.01:1 in both modes. So each solid that carries content gets its own pair, generated per seed and mode:
+
+| Token | Layer on | Violet fixture, dark / light |
+| --- | --- | --- |
+| `color-overlay-hover-on-accent`, `color-overlay-pressed-on-accent` | `color-accent` | `#ffffff24`, `#ffffff45` / same |
+| `color-overlay-hover-on-danger`, `color-overlay-pressed-on-danger` | `color-danger` | `#ffffff33`, `#ffffff57` / same |
+| `color-overlay-hover-on-success`, `color-overlay-pressed-on-success` | `color-success` | `#ffffff2b`, `#ffffff52` / same |
+| `color-overlay-hover-on-warning`, `color-overlay-pressed-on-warning` | `color-warning` | `#00000017`, `#0000002b` / `#ffffff29`, `#ffffff52` |
+
+How they are generated (`solidOverlays` in `theme.mjs`): the layer is white or black with an alpha. For each, find the lowest alpha where the composited fill moves at least OKLCH L 0.05 (hover) or 0.10 (pressed) from the solid **and** the solid's own on-color still reaches 4.5:1 on the result. Keep the color that needs the lower pressed alpha. The build fails if neither works. With the default seed this darkens the near-white dark accent (`#f5f5f5` to `#e4e4e4` / `#d2d2d2`) and lightens the near-black light accent (`#111111` to `#1d1d1d` / `#292929`). Danger can only lighten, because `#0a0a0a` text sits at 4.53:1 on it.
+
+Use the `-on-<solid>` pair on that solid only. Use `color-overlay-hover` / `-pressed` on everything else (surfaces, secondary buttons, rows).
+
 Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and Compose (overlay composited on a fill) is **planned**, not built.
+
+### 5.8 Disabled and glass (pending review)
+
+| Token | Use for | Violet fixture, dark / light |
+| --- | --- | --- |
+| `color-background-disabled` | Fill of disabled controls (buttons, inputs, toggles) | `#1e1e20` / `#ececf0` |
+| `color-icon-disabled` | Icons in disabled controls. Same value as `color-text-disabled` | `#47474a` / `#b7b7ba` |
+| `color-background-glass` | Translucent raised layer behind a backdrop blur | `#18181bd9` / `#ffffffd6` |
+| `color-border-glass` | Edge of glass panels | `#ffffff1f` / `#00000014` |
+
+- Disabled: neutral fill at OKLCH L 0.235 dark / 0.945 light, between surface and border. No contrast minimum (WCAG exempts disabled controls), but it stays apart from page, surface and raised. Every variant uses the same disabled look.
+- Glass: `color-background-raised` at the lowest alpha where `color-text-primary` keeps 7:1 and `color-text-secondary` 4.5:1 over a pure black **and** a pure white backdrop, so text stays readable over any content behind it. That alpha is 0.84 to 0.85 today. Recipe on web: `bg-background-glass backdrop-blur-lg border border-border-glass shadow-med`.
+
+Color tokens per mode: 75 above plus these 12 (8 solid overlays, 4 here) = 87.
 
 ### 5.7 Charts
 
@@ -259,11 +290,22 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 - Series 5, 6, 7 drop to 5.25, 2.24, 1.45. A chart with more than 4 series must use direct labels or patterns, not color alone.
 - Don't reorder the palette or pick chart colors by hand. Don't put labels on top of series fills (text on a solid).
 
-## 6. Border width
+## 6. Border width and focus ring
 
-`border-width`: 1px. All borders, dividers and outlines use it. Shipped.
+`border-width`: 1px. All borders and dividers use it. Shipped.
 
-## 7. Elevation (shadow)
+Focus ring (**pending review**): drawn as an outline so it never shifts layout.
+
+| Token | Value | Use for |
+| --- | --- | --- |
+| `outline-width-focus-ring` | 2px | Width of the keyboard focus ring |
+| `outline-offset-focus-ring` | 2px | Gap between the element and the ring |
+
+The ring color is `color-focus-ring`. On web, `focus-visible:focus-ring` applies all three.
+
+## 7. Elevation and effects
+
+### 7.1 Shadow
 
 **Draft.** Elevation names, not context names. Same values in both modes. Web only in v1.
 
@@ -274,6 +316,16 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 | `shadow-high` | `0px 12px 32px 0px #00000033` | Dialogs and sheets above `color-overlay-scrim` |
 
 Don't name shadows after components (`shadow-card`). Don't use shadows on cards that sit on the page; use `color-border`.
+
+### 7.2 Blur and glass (pending review)
+
+| Token | Value | Use for |
+| --- | --- | --- |
+| `blur-sm` | 4px | Light softening, for example behind a scrim |
+| `blur-md` | 12px | Sticky headers and toolbars over scrolling content |
+| `blur-lg` | 24px | Glass panels (`color-background-glass`, 5.8) |
+
+Blur is a backdrop effect: it blurs what is behind the layer. Use it with `color-background-glass`, never on a fully transparent layer that holds text (contrast is only guaranteed with the glass fill). Shipped to native as dimensions; how SwiftUI and Compose render it is up to the platform.
 
 ## 8. Radius
 
@@ -302,7 +354,22 @@ Values in px. The presets are listed as signed off in `packages/tokens/README.md
 
 Use `md` by default. Use `lg` for primary touch targets on mobile: 44px matches WCAG 2.5.5 (AAA) and Apple's guidance. `sm` and `md` pass only the WCAG 2.5.8 (AA) 24px minimum, so give small controls enough spacing around them.
 
-**Spacing:** a 4px grid is agreed, but there are **no spacing tokens on `main`** and no naming yet. Until they exist, use multiples of 4px and do not invent `--space-*` or `--spacing-*` names in shipped code. This is an open question (14).
+### 9.1 Spacing (pending review)
+
+Padding, gaps and margins on the 4px grid. T-shirt steps, like `font-size-*` and `size-element-*`, not a numeric ramp. Density does not change spacing (it changes element heights).
+
+| Token | Value | Typical use |
+| --- | --- | --- |
+| `spacing-xs` | 4px | Icon to label inside a small control |
+| `spacing-sm` | 8px | Icon to label, items in a toolbar |
+| `spacing-md` | 12px | Padding of small controls, rows in a dense list |
+| `spacing-lg` | 16px | Padding of controls and cards, gaps between fields |
+| `spacing-xl` | 24px | Padding of large controls and dialogs, gaps between groups |
+| `spacing-2xl` | 32px | Gaps between sections inside a page |
+| `spacing-3xl` | 48px | Gaps between page sections |
+| `spacing-4xl` | 64px | Page margins on wide screens |
+
+In Tailwind: `p-md`, `px-lg`, `gap-sm`, `m-xl`, `space-y-xs`, `top-md`. The tokens do not feed widths or heights (`max-w-md` stays a container width); for sizes, the numeric scale is still the 4px grid (`size-4` is 16px). Avoid half steps like `px-1.5`.
 
 ## 10. Typography
 
@@ -329,20 +396,27 @@ Don't: mix a role's size with another role's weight; don't use bold (700) since 
 
 ## 11. Motion
 
-**Draft.** One duration and one easing in v1.
+**Draft.** `duration-fast` and `ease-standard` were the v1 pair; the rest is **pending review**.
 
 | Token | Value | Use for |
 | --- | --- | --- |
 | `duration-fast` | 120ms | Hover, press, focus, small state changes |
-| `ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Default easing for all transitions (web only in v1) |
+| `duration-medium` | 200ms | Menus, popovers, tooltips, expanding rows |
+| `duration-slow` | 320ms | Dialogs, sheets, page-level transitions |
+| `ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | State changes in place: hover, press, color |
+| `ease-enter` | `cubic-bezier(0.05, 0.7, 0.1, 1)` | Things arriving: decelerates into place |
+| `ease-exit` | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Things leaving: accelerates away |
+| `scale-pressed` | 0.97 | Press feedback on buttons and other pressable controls |
 
-Respect `prefers-reduced-motion`: remove movement, keep only opacity or color changes.
+Easing is web only in v1. Press feedback is `scale-pressed` with `duration-fast` and `ease-standard`, together with the pressed overlay.
+
+Respect `prefers-reduced-motion`: remove movement (no `scale-pressed`, no slides), keep only opacity or color changes. On web, put movement behind `motion-safe:`.
 
 ## 12. Naming conventions
 
 Rules (property-first naming, learned from Astryx's public naming research; naming only, no Astryx code or docs used):
 
-- **Property prefix always.** Every name starts with what it sets: `color-`, `radius-`, `size-`, `font-size-`, `shadow-`, `duration-`, `ease-`, `border-width`.
+- **Property prefix always.** Every name starts with what it sets: `color-`, `radius-`, `size-`, `spacing-`, `font-size-`, `shadow-`, `blur-`, `duration-`, `ease-`, `scale-`, `border-width`, `outline-width-`, `outline-offset-`.
 - **Then the role, then the variant.** `color-background-raised`, `color-text-secondary`, `size-element-md`.
 - **Hue after the property.** `color-text-green`, `color-background-green`, never `color-green-text`.
 - **Plain status words.** `danger`, `success`, `warning`. They alias red, green, yellow.
@@ -366,7 +440,8 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 
 - Text contrast targets in 5.5 are minimums. Never ship a token pair below them.
 - `color-text-tertiary` reaches only 3:1, which meets WCAG AA for large text (24px, or 18.66px bold) but not for normal text. Use it for placeholders, timestamps and other non-essential text; do not use it for information a user must read to complete a task. (Proposed guidance; see 14.)
-- Focus: every interactive element shows a visible focus outline in `color-focus-ring` (at least 3:1 on the page, guaranteed by the generator). Use `:focus-visible` on web.
+- Focus: every interactive element shows a visible focus outline in `color-focus-ring` (at least 3:1 on the page, guaranteed by the generator), `outline-width-focus-ring` wide and `outline-offset-focus-ring` away. Use `:focus-visible` on web. Don't animate the ring's color in.
+- Hover and pressed must be visible on every fill: on accent and status solids, use their `-on-<solid>` overlays (5.6).
 - Never rely on color alone: status needs an icon or a word; charts with more than 4 series need labels or patterns.
 - Text on hue solids is not allowed (5.2).
 - Disabled controls use `color-text-disabled` and must also be non-interactive (`disabled` or `aria-disabled`), not just grey.
@@ -381,7 +456,7 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | 1 | Default `seed.accent` | Joey | Black `#111111` chosen. Waiting on the achromatic inversion rule and Joey's pick (invert in dark, or keep the grey button). Build fails until it is set |
 | 2 | Sign-off on non-color drafts: sizes, type scale, shadows, motion | Designer | Values in `derive.mjs` are marked draft |
 | 3 | Radius presets status | Designer | `packages/tokens/README.md` says signed off; the comment above `RADIUS_PRESETS` in `derive.mjs` still says draft |
-| 4 | Spacing token names on the 4px grid | Designer | No spacing tokens on `main` |
+| 4 | Spacing token names on the 4px grid | Designer | Proposed: `spacing-xs` to `spacing-4xl` (9.1), pending review |
 | 5 | Icon mapping | Designer | Decided: `alias.json` is correct. `color-icon-primary` = text-primary, `color-icon-secondary` = text-secondary. Icons carry meaning at small sizes, so they stay at 4.5:1 or above, never at the 3:1 tertiary level. `theme.mjs` modeling is being aligned in PR #8 |
 | 6 | Scope of `color-text-on-muted` | Designer | `alias.json` describes it as strong text on "any *-muted background", but it is only checked on `color-accent-muted`. Treat it as accent-muted only |
 | 7 | `color-text-tertiary` usage at 3:1 | Designer | Confirm the guidance in 13 |
