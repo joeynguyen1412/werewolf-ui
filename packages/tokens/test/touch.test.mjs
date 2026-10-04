@@ -75,3 +75,15 @@ test('standalone dark.css and light.css carry the touch block with their own sel
     assert.equal(blocks(css).at(-1).media, COARSE);
   }
 });
+
+test('werewolf.css declares every token from dark.css and light.css with the same value', async () => {
+  const read = await buildWith('default');
+  const css = read('werewolf.css');
+  for (const theme of ['dark', 'light']) {
+    const own = blocks(read(`${theme}.css`)).find((b) => !b.media).decls;
+    assert.ok(own.size > 100, `${theme}.css parsed too few tokens (${own.size})`);
+    for (const [n, v] of own) {
+      assert.equal(resolve(css, n, { theme, coarse: false }), v, `werewolf.css ${theme}: ${n}`);
+    }
+  }
+});
