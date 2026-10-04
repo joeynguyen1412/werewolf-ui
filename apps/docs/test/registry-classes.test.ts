@@ -19,13 +19,14 @@ const registryFiles = sourceFiles(path.join(repoRoot, "registry"))
 const docsFiles = ["app", "lib"].flatMap((d) => sourceFiles(path.join(docsRoot, d)))
 const rel = (f: string) => path.relative(repoRoot, f)
 
-/** Class candidates in a component: whitespace-separated words inside double-quoted strings, minus imports and comments. */
+/** Class candidates in a component: whitespace-separated words inside double-quoted strings, minus imports, comments and
+ * quoted object keys such as the "destructive-soft" variant name. */
 function classCandidates(source: string): string[] {
   const code = source
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/^\s*\/\/.*$/gm, "")
     .replace(/^import .*$/gm, "")
-  const strings = [...code.matchAll(/"([^"\n]*)"/g)].map((m) => m[1])
+  const strings = [...code.matchAll(/(^[ \t]*)?"([^"\n]*)"([ \t]*:)?/gm)].filter((m) => !(m[1] !== undefined && m[3])).map((m) => m[2])
   return [...new Set(strings.flatMap((s) => s.split(/\s+/)))].filter((w) => /[-:]/.test(w) && !/^[@./]/.test(w))
 }
 
@@ -74,4 +75,24 @@ describe.each([...registryFiles, ...docsFiles])("%s", (file) => {
     const source = fs.readFileSync(file, "utf8")
     for (const { name, re } of HARDCODED) expect(source.match(re)?.[0], `${rel(file)}: ${name}`).toBeUndefined()
   })
+})
+
+// Tailwind's numeric scale stays on (size-4, w-64 need it), so p-4 or gap-1.5 still produce CSS. Components must use the
+// spacing tokens instead (p-lg, gap-sm), see DECISIONS 2026-10-05. Matches any variant prefix and negative margins.
+const NUMERIC_SPACING = /^(?:[^\s:]+:)*-?(?:p|px|py|ps|pe|pt|pr|pb|pl|m|mx|my|ms|me|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y)-(?:\d+(?:\.\d+)?|px)$/
+
+describe.each(registryFiles.filter((f) => f.endsWith(".tsx")))("%s", (file) => {
+  test("uses spacing tokens, never numeric padding, margin, gap or space classes", () => {
+    const numeric = classCandidates(fs.readFileSync(file, "utf8")).filter((c) => NUMERIC_SPACING.test(c))
+    expect(numeric, `${rel(file)}: use p-md, gap-sm, ... (spacing-xs to spacing-4xl)`).toEqual([])
+  })
+})
+
+test("the numeric spacing check catches what agents write from shadcn habits", () => {
+  for (const bad of ["p-4", "px-2", "py-1.5", "gap-2", "gap-x-1", "space-y-4", "-mt-2", "hover:px-3", "sm:p-6", "m-px"]) {
+    expect(NUMERIC_SPACING.test(bad), bad).toBe(true)
+  }
+  for (const good of ["p-md", "px-lg", "gap-sm", "space-y-xs", "size-4", "w-64", "h-element-md", "-translate-1/2", "top-1/2", "pt-lg"]) {
+    expect(NUMERIC_SPACING.test(good), good).toBe(false)
+  }
 })
