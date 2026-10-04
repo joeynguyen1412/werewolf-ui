@@ -88,6 +88,91 @@ for (const [accent, ratio] of Object.entries(EXACT)) {
   });
 }
 
+// Achromatic inversion: a seed with OKLCH chroma < 0.02 that fails 3:1 on a mode's page becomes that mode's
+// text-primary (shadcn neutral) instead of a lightness-nudged mid-grey. Chromatic seeds keep the old rule.
+const strategyOf = (accent, grayTint = 0) => {
+  const th = generateTheme({ accent, 'gray-tint': grayTint });
+  return { light: th.accentInfo.light.strategy, dark: th.accentInfo.dark.strategy, theme: th };
+};
+
+test('achromatic #111111 light: exact seed, white text-on-accent', async () => {
+  assert.equal(strategyOf('#111111').light, 'exact');
+  const t = (await buildSeed('#111111')).light.tokens;
+  assert.equal(t['color-accent'], '#111111');
+  assert.equal(t['color-text-on-accent'], '#ffffff');
+  assert.equal(t['color-icon-on-accent'], '#ffffff');
+  assert.ok(wcagContrast(t['color-text-on-accent'], t['color-accent']) >= 4.5);
+});
+
+for (const [accent, grayTint] of [['#111111', 0], ['#000000', 0], ['#12161d', 0], ['#12161d', 0.75], ['#0c1019', 0]]) {
+  test(`achromatic ${accent} (gray-tint ${grayTint}) dark: inverted to text-primary with #0a0a0a on it`, async () => {
+    const chroma = oklch(accent).c ?? 0;
+    assert.ok(chroma < 0.02, `fixture chroma ${chroma}`);
+    const { dark, light, theme } = strategyOf(accent, grayTint);
+    assert.equal(dark, 'inverted');
+    assert.equal(light, 'exact');
+    assert.equal(theme.tokens.dark.accent, theme.tokens.dark['text-primary'], 'same L/C/H as text-primary');
+    assert.deepEqual(theme.checks.filter((c) => !c.pass), []);
+
+    const t = (await buildSeed(accent, grayTint)).dark.tokens;
+    assert.equal(t['color-accent'], t['color-text-primary']);
+    assert.equal(t['color-focus-ring'], t['color-accent']);
+    assert.equal(t['color-text-on-accent'], '#0a0a0a');
+    assert.equal(t['color-icon-on-accent'], '#0a0a0a');
+    assert.ok(wcagContrast(t['color-accent'], t['color-background-page']) >= 3);
+    assert.ok(wcagContrast(t['color-focus-ring'], t['color-background-page']) >= 3);
+    assert.ok(wcagContrast(t['color-text-on-accent'], t['color-accent']) >= 4.5);
+    assert.ok(wcagContrast(t['color-text-accent'], t['color-background-surface']) >= 4.5);
+    assert.ok(apca(t['color-text-accent'], t['color-background-surface']) >= 60);
+    assert.ok(wcagContrast(t['color-text-accent'], t['color-accent-muted']) >= 4.5);
+    assert.ok(wcagContrast(t['color-text-on-muted'], t['color-accent-muted']) >= 7);
+  });
+}
+
+test('achromatic light seed #f5f5f5 light: inverted to light text-primary with white on it', () => {
+  const { light, dark, theme } = strategyOf('#f5f5f5');
+  assert.deepEqual([light, dark], ['inverted', 'exact']);
+  const t = theme.tokens.light;
+  assert.equal(t.accent, t['text-primary']);
+  assert.equal(t['on-accent'].hex, '#ffffff');
+  assert.deepEqual(theme.checks.filter((c) => !c.pass), []);
+});
+
+test('inverted accent follows gray-tint (tinted near-black, gray-tint 0.75)', () => {
+  const { theme } = strategyOf('#12161d', 0.75);
+  const a = theme.tokens.dark.accent;
+  assert.ok(a.c > 0.01, `accent chroma ${a.c}`);
+  assert.ok(Math.abs(a.h - oklch('#12161d').h) < 1);
+});
+
+test('dark chromatic seed #1e3a8a: lightness-adjusted, not inverted', async () => {
+  const { light, dark } = strategyOf('#1e3a8a');
+  assert.deepEqual([light, dark], ['exact', 'lightness-adjusted']);
+  const t = (await buildSeed('#1e3a8a')).dark;
+  assert.notEqual(t.tokens['color-accent'], t.tokens['color-text-primary']);
+  assert.ok(Math.abs(oklch(t.tokens['color-accent']).h - oklch('#1e3a8a').h) < 1, 'hue must be kept');
+  assert.equal(t.tokens['color-text-on-accent'], '#ffffff');
+});
+
+test('chroma just above 0.02 (#0e131c) does not invert', () => {
+  const chroma = oklch('#0e131c').c;
+  assert.ok(chroma > 0.02 && chroma < 0.0205, `fixture chroma ${chroma}`);
+  const { dark, theme } = strategyOf('#0e131c');
+  assert.equal(dark, 'lightness-adjusted');
+  assert.notEqual(theme.tokens.dark.accent.hex, theme.tokens.dark['text-primary'].hex);
+});
+
+// Chromatic seeds are untouched by the inversion rule. Values recorded from main before the rule existed.
+test('#0091ce unchanged in both modes', async () => {
+  const { light, dark } = strategyOf('#0091ce');
+  assert.deepEqual([light, dark], ['exact', 'exact']);
+  const out = await buildSeed('#0091ce');
+  const pick = (m) => ['accent', 'text-on-accent', 'accent-muted', 'text-accent', 'text-on-muted', 'focus-ring']
+    .map((k) => out[m].tokens[`color-${k}`]);
+  assert.deepEqual(pick('light'), ['#0091ce', '#0a0a0a', '#def2ff', '#0074a6', '#00557b', '#0091ce']);
+  assert.deepEqual(pick('dark'), ['#0091ce', '#0a0a0a', '#112430', '#4ebfff', '#9ad7ff', '#0091ce']);
+});
+
 // Chart palette: CVD + CIEDE2000.
 const VISION = { normal: (c) => c, protan: filterDeficiencyProt(1), deutan: filterDeficiencyDeuter(1), tritan: filterDeficiencyTrit(1) };
 const de00 = differenceCiede2000();

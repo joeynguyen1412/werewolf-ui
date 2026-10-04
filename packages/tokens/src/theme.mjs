@@ -97,6 +97,12 @@ function solveSolid(base, page) {
   throw new Error(`solveSolid: no L passes for ${base.css}`);
 }
 
+/**
+ * Achromatic seeds: OKLCH chroma below this counts as grey. gray-tint chroma tops out at 0.02, so tinted
+ * greys count too. An achromatic seed that fails 3:1 on a mode's page is inverted (see generateTheme).
+ */
+export const ACHROMATIC_MAX_C = 0.02;
+
 const muted = (base, mode) => make(mode === 'light' ? 0.95 : 0.25, Math.min((base.cSeed ?? base.c) * 0.25, 0.05), base.h);
 
 // Hue palette (fixed OKLCH hues). Status roles reference red / green / yellow.
@@ -173,16 +179,24 @@ export function generateTheme(seedIn) {
 
     // accent
     const seedBase = { ...S, cSeed: C };
-    const acc = solveSolid(seedBase, page);
     const seedOn = bestOn(S), seedPage = wcag(S, page);
-    if (acc.adjusted) {
+    // Achromatic inversion (shadcn neutral): a grey seed that fails 3:1 on this page would only lift to a
+    // muddy mid-grey, so the accent becomes text-primary (same L/C/H, follows gray-tint) with the best on-color.
+    const inverted = C < ACHROMATIC_MAX_C && seedPage < 3;
+    const acc = inverted ? { color: t['text-primary'], on: bestOn(t['text-primary']).c, adjusted: true } : solveSolid(seedBase, page);
+    const strategy = inverted ? 'inverted' : acc.adjusted ? 'lightness-adjusted' : 'exact';
+    if (inverted) {
+      refs[mode]['accent'] = 'text-primary';
+      warnings.push(`${mode}: color-accent inverted (${seed.accent} -> ${acc.color.hex} = text-primary); achromatic seed (C ${C} < ${ACHROMATIC_MAX_C}) ` +
+        `failed 3:1 vs background-page (${seedPage.toFixed(2)}); on-accent = ${onName(acc.on)} ${wcag(acc.on, acc.color).toFixed(2)}:1`);
+    } else if (acc.adjusted) {
       const why = [];
       if (seedPage < 3) why.push(`3:1 vs background-page (${seedPage.toFixed(2)})`);
       if (seedOn.r < 4.5) why.push(`4.5:1 for any on-accent (best: ${onName(seedOn.c)} ${seedOn.r.toFixed(2)})`);
       warnings.push(`${mode}: color-accent adjusted L ${S.l} -> ${acc.color.l} (${seed.accent} -> ${acc.color.hex}); seed failed ${why.join(' and ')}; ` +
         `on-accent = ${onName(acc.on)} ${wcag(acc.on, acc.color).toFixed(2)}:1`);
     }
-    accentInfo[mode] = { exact: !acc.adjusted, accent: acc.color.hex, onAccent: onName(acc.on), onAccentHex: acc.on.hex,
+    accentInfo[mode] = { exact: !acc.adjusted, strategy, accent: acc.color.hex, onAccent: onName(acc.on), onAccentHex: acc.on.hex,
       ratio: Math.round(wcag(acc.on, acc.color) * 100) / 100, accentVsPage: Math.round(wcag(acc.color, page) * 100) / 100 };
     t['accent'] = acc.color;
     t['on-accent'] = acc.on;
