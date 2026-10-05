@@ -61,7 +61,7 @@ Removed: the Tokens section. Token bindings stay in the spec JSON (agents and te
 ## Units
 
 - `lib/doc-sections.ts`: `sectionsFor(spec): { id, title, children? }[]`. Pure. Returns only the sections the page renders, in order. Both `ComponentDoc` and `OnThisPage` consume it, so the outline always matches the page.
-- `lib/usage.ts`: `usage: Record<string, { when: string[]; whenNot: string[] }>`, keyed by registry name, English, written for all 7 components. Plain text only, no token names (the `token-usage` test rejects token names outside `Token`).
+- `lib/usage.ts`: `usage: Record<string, { when: string[]; whenNot: string[] }>`, keyed by registry name, English, written for all 7 components from each component's spec, `DESIGN.md` and the werewolf-design skill. Plain text only, no token names: `apps/docs/test/usage.test.ts` rejects any word that is a token name (the `token-usage` test scans only `.tsx` files, so it does not cover this copy).
 - `lib/previews.ts`: `visualEnums(spec)` returns the enum props worth showing as variants: every enum except native ones (`type`). Values render through the existing preview template with the other controls at their defaults, so each cell is the real component.
 - `component-doc.tsx`: new `UsageSection`, `VariantsSection` (a labelled grid of cells per prop, the prop description, one code block per group), restyled `GuidelinesSection` (two cards, Check / X icons, success / danger colors from status tokens), Slots table under Props, `TokensSection` and the `values` prop removed.
 - `on-this-page.tsx`: client component, takes the sections list, owns the scroll spy.
@@ -69,7 +69,7 @@ Removed: the Tokens section. Token bindings stay in the spec JSON (agents and te
 ## Testing
 
 - Every id in `sectionsFor(spec)` exists in the rendered page, and every h2 / h3 id on the page is in the outline (all specs).
-- Every `registry:ui` component has a usage entry with at least one `when` and one `whenNot`.
+- Every `registry:ui` component has a usage entry with at least one `when` and one `whenNot`, no line is blank or names a token, and every "Use <Name>" names a `registry:ui` component (`apps/docs/test/usage.test.ts`).
 - The Variants section renders every value of every visual enum prop, labelled.
 - The page has no `id="tokens"`.
 - Existing suites stay green: examples round-trip, `token-usage`, `no-references`, component tests that read spec examples.

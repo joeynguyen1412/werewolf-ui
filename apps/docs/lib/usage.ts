@@ -1,28 +1,30 @@
-// When to use each component and what to use instead, shown on its docs page. English, plain text, no token
-// names (the docs show token names only inside Token). Keyed by registry name; a test requires every registry:ui item.
+// When to use each component and what to use instead, shown on its docs page. Every line comes from this repo's own
+// rules: the component's spec (description, guidelines, a11y notes, examples), DESIGN.md or the werewolf-design skill.
+// English, plain text, no token names (the docs show token names only inside Token). Keyed by registry name.
+// usage.test.ts requires every registry:ui item, rejects blank lines and token names, and checks that every
+// "Use <Name>" points at a registry component.
 export type Usage = { when: string[]; whenNot: string[] }
 
 export const usage: Record<string, Usage> = {
   "alert-dialog": {
     when: [
-      "Confirm an action that destroys data or can't be undone, such as deleting a project or revoking access.",
-      "Stop the user before a step with serious consequences, and say what will be lost and for whom.",
+      "Confirm an action that destroys data or can't be undone, such as deleting a project.",
+      "Guard a destructive action against a stray key press or click: focus starts on Cancel, and a scrim click doesn't close the dialog.",
     ],
     whenNot: [
-      "Actions that are easy to undo. Do the action and offer a way to undo it instead.",
-      "Forms, choices or anything that is not destructive. Use Dialog.",
-      "Messages that need no decision. Show them inline, next to what they describe.",
+      "Forms, non-destructive choices, or confirming an action that destroys no data and can be undone. Use Dialog.",
+      "A status that asks for no decision, such as a failed build. Use Badge.",
     ],
   },
   badge: {
     when: [
       "Show the state of an item next to it: Failed, Ready, Expiring.",
-      "Tag an item with a category the user reads but doesn't act on: Design, Pro, Beta.",
+      "Tag an item with a category the user reads but doesn't act on: Design, Beta.",
     ],
     whenNot: [
       "Anything clickable, toggleable or removable, such as filter chips. Use Button.",
       "Naming a design token or another machine value. Use Token.",
-      "Sentences or long labels. A badge holds one or two words.",
+      "Sentences or long labels. Keep a badge label short: Beta, Failed, New.",
     ],
   },
   button: {
@@ -31,30 +33,30 @@ export const usage: Record<string, Usage> = {
       "Mark the one main action of a view with the solid variant.",
     ],
     whenNot: [
-      "Going to another page. Use a link, or Button with asChild around a link so it stays a real link.",
+      "Going to another page. Use a link; for the look of a button, pass asChild and put the link inside, so it stays a real link.",
       "Labels that are not actions, such as a status. Use Badge.",
     ],
   },
   card: {
     when: [
-      "Group related content about one subject, such as a dashboard widget, a gallery item or a settings group.",
-      "Give a self-contained item its own header, body and at most one main action.",
+      "Group related content about one subject, such as a project with its title, a short description and its actions.",
+      "Give the group a header, a body and at most one main action, in the footer.",
     ],
     whenNot: [
       "A single line of text or a lone value. Use a list row.",
       "Content that is already inside a card. Use a divider or spacing instead.",
-      "Rows of dense data. Show rows edge to edge without a card around each one.",
+      "A surface that acts as one button. Card is not a button; to make the whole card clickable, stretch one link over it and put no other buttons or links inside.",
     ],
   },
   dialog: {
     when: [
-      "A short task that should block the page until it is done or cancelled: rename, invite, edit a few fields.",
+      "A short task that should block the page until it is done or cancelled, such as renaming a project.",
       "A confirmation that is not destructive.",
     ],
     whenNot: [
       "Confirming a destructive action. Use AlertDialog.",
-      "Long forms, multi-step flows or reading. Give them their own page.",
-      "Opening another dialog from a dialog.",
+      "Long forms or reading. Give them their own page.",
+      "Opening a dialog from a dialog. Close the first one before the next one opens, or give the flow its own page.",
     ],
   },
   input: {
@@ -63,9 +65,9 @@ export const usage: Record<string, Usage> = {
       "Values the user can copy but not edit, such as an API key, with readOnly.",
     ],
     whenNot: [
-      "Text over several lines. Use a textarea.",
-      "Picking from a short, known list. Use a native select or radio buttons.",
-      "A field without a visible label. Add a label; a placeholder is not one.",
+      "Text over several lines. Use a native textarea.",
+      "Picking from a short, known list. Use a native select or native radio buttons.",
+      "A disabled field for a value the user should still read or copy. Use readOnly instead, so the field stays focusable and the value can be copied.",
     ],
   },
   token: {
@@ -75,7 +77,7 @@ export const usage: Record<string, Usage> = {
     ],
     whenNot: [
       "Status or categories. Use Badge.",
-      "Actions or links on their own. Use Button.",
+      "As a button or link on its own. To make a token copyable, wrap it in a button and give the button the label.",
     ],
   },
 }
