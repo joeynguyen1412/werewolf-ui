@@ -2,16 +2,16 @@
   "$schema": "./spec.schema.json",
   "name": "badge",
   "title": "Badge",
-  "description": "Compact status or category label. Soft fills only: background-<hue> with text-<hue>, or accent-muted with text-on-muted. Never put text on a hue solid.",
+  "description": "Compact status or category label. Soft fills (background-<hue> with text-<hue>, or accent-muted with text-on-muted) or outline (transparent fill, border-border, text-primary). Never put text on a hue solid.",
   "status": "draft",
   "element": "span",
   "a11y": {
-    "role": "status",
+    "role": "generic",
     "keyboard": [],
     "notes": [
       "Badge is not interactive. Don't make it a link or button; put the action on the row or card instead.",
       "Color is not the only cue: keep a short text label (Failed, not only a red dot).",
-      "role=\"status\" is appropriate for live status; static category tags can omit a role."
+      "Root is a plain span with no role, so a badge is never a live region by default. If a badge's text changes and must be announced (a build going from Running to Failed), add role=\"status\" at the call site."
     ]
   },
   "anatomy": {
@@ -196,6 +196,7 @@
     ],
     "dont": [
       "Don't make a badge clickable.",
+      "Don't use Badge for filter chips or removable tags. Anything that toggles or has a remove action is a Button.",
       "Don't put text or icons on a hue solid (bg-red). Solids are for dots and charts.",
       "Don't use the danger solid with text-on-danger for a badge; destructive is the soft pair.",
       "Don't restyle colors through className. Pick a variant; if none fits, raise the gap."

@@ -39,8 +39,8 @@ const badgeCva = cva(
   }
 )
 
-// Run through cn so outline's border-border replaces the base border-transparent even when badgeVariants is used
-// on its own (for example on a link styled as a badge).
+// Run through cn so outline's border-border replaces the base border-transparent even when badgeVariants is
+// called on its own (for example to style a static span in a table cell). Badges are never links or buttons.
 const badgeVariants = (...args: Parameters<typeof badgeCva>) => cn(badgeCva(...args))
 
 type BadgeProps = React.ComponentProps<"span"> & VariantProps<typeof badgeCva>

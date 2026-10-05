@@ -104,3 +104,8 @@ describe("Badge matches components/badge.spec.json", () => {
     }
   })
 })
+
+test("badge is not a live region by default: spec role is generic and the component sets no role", () => {
+  expect(badgeSpec.a11y.role).toBe("generic")
+  expect(renderToStaticMarkup(<Badge>New</Badge>)).not.toContain("role=")
+})
