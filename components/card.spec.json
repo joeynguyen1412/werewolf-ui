@@ -1,0 +1,98 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "card",
+  "title": "Card",
+  "description": "Bordered surface for grouping related content. Uses radius-container and a border; no shadow (shadows are for floating layers only).",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "generic",
+    "keyboard": [],
+    "notes": [
+      "Root is a plain div with no role (same as shadcn). If a card needs to be announced as a group, add role=\"group\" and aria-labelledby pointing at the CardTitle at the call site.",
+      "Card is not interactive by itself. Put buttons and links inside; do not make the whole card a button.",
+      "If the whole card is clickable, use one link stretched over the card (an ::after on the link with absolute inset-0; the root is relative) and no other buttons or links inside.",
+      "Title should be a heading level that fits the page outline (h2 or h3 in most views)."
+    ]
+  },
+  "anatomy": {
+    "root": "The card surface: border, radius-container, background-surface.",
+    "header": "Top block for title and description. Becomes a two-column grid when it holds an action.",
+    "action": "Optional slot at the top right of the header (a button or menu), next to the title and description.",
+    "title": "Primary label of the card.",
+    "description": "Supporting text under the title.",
+    "content": "Main body of the card.",
+    "footer": "Actions or meta row at the bottom."
+  },
+  "props": {},
+  "slots": {
+    "header": {
+      "description": "Optional header: title, description, and an optional CardAction."
+    },
+    "content": {
+      "description": "Main body content."
+    },
+    "footer": {
+      "description": "Optional footer actions or meta."
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
+        "border-radius": "radius-container",
+        "border-width": "border-width",
+        "font-family": "font-family-sans",
+        "color": "color-text-primary"
+      },
+      "header": {
+        "padding": "spacing-xl",
+        "gap": "spacing-sm"
+      },
+      "title": {
+        "color": "color-text-primary",
+        "font-size": "font-size-lg",
+        "font-weight": "font-weight-medium"
+      },
+      "description": {
+        "color": "color-text-secondary",
+        "font-size": "font-size-sm"
+      },
+      "content": {
+        "padding-inline": "spacing-xl",
+        "padding-bottom": "spacing-xl"
+      },
+      "footer": {
+        "padding-inline": "spacing-xl",
+        "padding-bottom": "spacing-xl",
+        "gap": "spacing-sm"
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use Card to group related content; one primary action at most, in the footer.",
+      "Whole card clickable: one link stretched over the card, hover with color-overlay-hover, focus ring on the card. No other buttons inside it.",
+      "Prefer a border over a shadow; shadows are for menus, popovers and dialogs."
+    ],
+    "dont": [
+      "Don't nest cards; use a divider (color-border) or spacing instead.",
+      "Don't use a card for a single line of text or a lone value; use a list row.",
+      "Don't restyle the fill through className. If surface is wrong, raise the gap."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "code": "<Card>\n  <CardHeader>\n    <CardTitle>Project</CardTitle>\n    <CardDescription>Last edited 2 hours ago.</CardDescription>\n  </CardHeader>\n  <CardContent>Design tokens and components for vibe coders.</CardContent>\n  <CardFooter>\n    <Button variant=\"secondary\">Cancel</Button>\n    <Button>Save</Button>\n  </CardFooter>\n</Card>"
+    },
+    {
+      "title": "With action",
+      "code": "<Card>\n  <CardHeader>\n    <CardTitle>Project</CardTitle>\n    <CardDescription>Last edited 2 hours ago.</CardDescription>\n    <CardAction>\n      <Button variant=\"secondary\" size=\"sm\">Share</Button>\n    </CardAction>\n  </CardHeader>\n  <CardContent>Design tokens and components for vibe coders.</CardContent>\n</Card>"
+    }
+  ]
+}
