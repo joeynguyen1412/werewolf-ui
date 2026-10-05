@@ -76,7 +76,7 @@
       "description": "Interactive states the component must render. Each one needs a binding under tokens.states, except `default`.",
       "type": "array",
       "uniqueItems": true,
-      "items": { "enum": ["default", "hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "readonly", "open", "loading"] }
+      "items": { "enum": ["default", "hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading"] }
     },
     "tokens": {
       "description": "Which token sets which property on which part. Shape: base -> part -> property -> token; variants -> prop -> value -> part -> property -> token; states -> state -> part -> property -> token; variantStates -> prop -> value -> state -> part -> property -> token (a state that differs per variant, such as the hover overlay of a solid).",

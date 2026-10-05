@@ -117,6 +117,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - One size set for every screen. Never add per-breakpoint sizes like `size-element-md-mobile` or `md:h-10`. Size follows the input (finger or mouse), not the screen width.
 - Control heights come only from `size-element-sm/md/lg`. On touch (`@media (pointer: coarse)`) `werewolf.css` raises `md` to 44px and `lg` to 48px for every density and both themes. Do not write your own `pointer` or `hover` media queries for sizes.
 - Any control shorter than 44px on touch (`sm`, checkbox, icon button, close button) keeps its look but extends its hit area to `size-target-min` (24px on mouse, 44px on touch) with a transparent `::before` or padding.
+- `<input>` is a replaced element and can't paint `::before`, so Input has no hit-area extension: `sm` stays 28px on touch. Don't add `before:` classes to Input (a test fails); don't use Input `sm` on touch-first screens. To grow a small field's target, wrap it in a padded `<label>` instead.
 - Inputs, selects and textareas use `font-size-input` (14px on mouse, 16px on touch, so iOS Safari does not zoom the page on focus).
 - Breakpoints are for layout only (columns, sidebar to tab bar, page padding). Use Tailwind's defaults `sm` 640, `md` 768, `lg` 1024px. Do not add custom breakpoints.
 

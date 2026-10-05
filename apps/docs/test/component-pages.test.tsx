@@ -56,6 +56,34 @@ describe("component page previews", () => {
   })
 })
 
+describe("Input preview is accessible", () => {
+  const spec = specs.find((s) => s.name === "input")!
+  const render = (values: Record<string, string | boolean>) =>
+    renderToStaticMarkup(<>{renderJsx(previewTree(spec, values), { components: scopeComponents })}</>)
+  const defaults = defaultValues(controlsFor(spec))
+
+  test("has a visible label linked to the input, not just a placeholder", () => {
+    const out = render(defaults)
+    const id = out.match(/<input[^>]* id="([^"]+)"/)?.[1]
+    expect(id).toBeTruthy()
+    expect(out).toMatch(new RegExp(`<label[^>]* for="${id}"[^>]*>[^<]+</label>`))
+  })
+
+  test("an empty label control still leaves a label", () => {
+    expect(render({ ...defaults, label: "" })).toMatch(/<label[^>]*>[^<]+<\/label>/)
+  })
+
+  test("invalid adds error text linked with aria-describedby", () => {
+    const valid = render(defaults)
+    expect(valid).not.toContain("aria-describedby")
+    expect(valid).not.toContain(`aria-invalid="`)
+    const out = render({ ...defaults, "aria-invalid": true })
+    const describedBy = out.match(/aria-describedby="([^"]+)"/)?.[1]
+    expect(out).toContain('aria-invalid="true"')
+    expect(out).toMatch(new RegExp(`<p[^>]* id="${describedBy}"[^>]*class="[^"]*text-text-danger`))
+  })
+})
+
 test("playground routes are gone; redirects live in next.config", () => {
   expect(fs.existsSync(path.join(repoRoot, "apps/docs/app/playground"))).toBe(false)
   const config = fs.readFileSync(path.join(repoRoot, "apps/docs/next.config.mjs"), "utf8")

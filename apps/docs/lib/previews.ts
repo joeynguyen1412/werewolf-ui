@@ -65,15 +65,28 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   input: {
-    content: [text("placeholder", "Email"), text("defaultValue", ""), toggle("aria-invalid", false)],
-    build: (spec, v) => [
-      el("Input", {
-        ...propAttrs(spec, v),
-        "aria-invalid": v["aria-invalid"] === true || undefined,
-        placeholder: String(v.placeholder) || undefined,
-        defaultValue: String(v.defaultValue) || undefined,
-      }),
-    ],
+    // a11y: the preview always has a visible label, and invalid adds error text linked with aria-describedby,
+    // so the code under it is the pattern the spec asks for (never color alone, never placeholder as label).
+    content: [text("label", "Email"), text("placeholder", "you@example.com"), text("defaultValue", ""), toggle("aria-invalid", false)],
+    build: (spec, v) => {
+      const invalid = v["aria-invalid"] === true
+      return [
+        el(
+          "div",
+          { className: "flex w-full max-w-sm flex-col gap-xs" },
+          el("label", { htmlFor: "preview-input", className: "text-sm text-text-primary" }, String(v.label) || "Label"),
+          el("Input", {
+            id: "preview-input",
+            ...propAttrs(spec, v),
+            "aria-invalid": invalid || undefined,
+            "aria-describedby": invalid ? "preview-input-error" : undefined,
+            placeholder: String(v.placeholder) || undefined,
+            defaultValue: String(v.defaultValue) || undefined,
+          }),
+          invalid && el("p", { id: "preview-input-error", className: "text-sm text-text-danger" }, "Enter an email like you@example.com.")
+        ),
+      ]
+    },
   },
   card: {
     content: [toggle("header", true), toggle("action", false), toggle("footer", true)],

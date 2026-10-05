@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, test } from "vitest"
 import Ajv2020 from "ajv/dist/2020.js"
 
 import type { ComponentSpec } from "@/lib/spec"
-import { bindingsFor, boundStates } from "@/lib/spec"
+import { STATE_VARIANT, bindingsFor, boundStates } from "@/lib/spec"
 import { buildTokens, repoRoot } from "./helpers/tokens"
 
 const specDir = path.join(repoRoot, "components")
@@ -24,6 +24,15 @@ function combinations(spec: ComponentSpec): Record<string, string>[] {
     [{}]
   )
 }
+
+test("every state with a class variant is a schema state, and every one is used by a spec", () => {
+  const schemaStates: string[] = schema.properties.states.items.enum
+  const used = new Set(specs.flatMap(({ spec }) => boundStates(spec)))
+  for (const state of Object.keys(STATE_VARIANT)) {
+    expect(schemaStates, state).toContain(state)
+    expect(used.has(state), `${state} has a class variant but no spec binds it (dead mapping)`).toBe(true)
+  }
+})
 
 test("there is at least one spec", () => {
   expect(specFiles).toContain("button.spec.json")
