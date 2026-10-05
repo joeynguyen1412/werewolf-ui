@@ -36,15 +36,13 @@ export type ComponentSpec = {
 
 export type Binding = { scope: string; state?: string; part: string; property: string; token: string; className: string }
 
-const STATE_VARIANT: Record<string, string> = {
+export const STATE_VARIANT: Record<string, string> = {
   hover: "hover:",
   pressed: "active:",
   "focus-visible": "focus-visible:",
   disabled: "disabled:",
   open: "data-[state=open]:",
   invalid: "aria-invalid:",
-  // A readonly field differs from default only in what it drops: it keeps the default look on hover.
-  readonly: "read-only:hover:",
 }
 
 const PART_VARIANT: Record<string, string> = {

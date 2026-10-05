@@ -29,6 +29,10 @@ function classCandidates(source: string): string[] {
     // data-slot values are names (card-header), not classes.
     .replace(/data-slot="[^"]*"/g, "")
   const strings = [...code.matchAll(/(^[ \t]*)?"([^"\n]*)"([ \t]*:)?/gm)].filter((m) => !(m[1] !== undefined && m[3])).map((m) => m[2])
+  // Single-quoted and template strings too (cn('p-4'), `gap-2 ${x}`), read after the double-quoted ones are removed so
+  // the quotes inside [class*='size-'] don't count. Template interpolations are dropped, not guessed.
+  const rest = code.replace(/"[^"\n]*"/g, '""')
+  for (const m of rest.matchAll(/'([^'\n]*)'|`([^`]*)`/g)) strings.push((m[1] ?? m[2]).replace(/\$\{[^}]*\}/g, " "))
   return [...new Set(strings.flatMap((s) => s.split(/\s+/)))].filter((w) => /[-:]/.test(w) && !/^[@./]/.test(w))
 }
 
@@ -67,10 +71,20 @@ test("the check rejects classes Werewolf removed or never had", async () => {
 
 const HARDCODED = [
   { name: "hex color", re: /#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{1,5})?\b(?![-\w])/ },
-  { name: "color function", re: /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color-mix)\(/ },
-  { name: "Tailwind palette class", re: /\b(?:bg|text|border|ring|outline|fill|stroke|from|via|to|divide|placeholder|decoration|shadow|accent|caret)-(?:white|black|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/ },
+  { name: "color function", re: /\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color-mix|color|light-dark)\(/ },
+  { name: "Tailwind palette class", re: /\b(?:bg|text|border(?:-[xytrblse])?|ring(?:-offset)?|inset-ring|inset-shadow|text-shadow|outline|fill|stroke|from|via|to|divide|placeholder|decoration|shadow|accent|caret)-(?:white|black|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/ },
   { name: "dark: variant (tokens switch modes on their own)", re: /\bdark:[a-z[*&]/ },
 ]
+
+test("the hardcoded color check catches what agents write out of habit", () => {
+  const hit = (src: string) => HARDCODED.some(({ re }) => re.test(src))
+  for (const bad of ["#fff", "#1a1a1a", "#ffffff33", "bg-[#0a0a0a]", "rgb(0 0 0)", "rgba(0,0,0,.5)", "hsl(0 0% 0%)", "oklch(0.5 0.1 200)", "color-mix(in oklab, red, blue)", "color(display-p3 1 0 0)", "light-dark(white, black)", "bg-red-500", "text-white", "border-t-gray-200", "border-x-zinc-800", "ring-offset-white", "hover:bg-slate-50", "inset-shadow-black", "dark:bg-accent"]) {
+    expect(hit(bad), bad).toBe(true)
+  }
+  for (const good of ["bg-accent", "text-text-primary", "border-border-control", "ring-1", "text-heading-1", "#preview", "href=\"#install\"", "shadow-raised", "border-t", "to-transparent"]) {
+    expect(hit(good), good).toBe(false)
+  }
+})
 
 describe.each([...registryFiles, ...docsFiles])("%s", (file) => {
   test("hardcodes no colors", () => {
@@ -81,8 +95,8 @@ describe.each([...registryFiles, ...docsFiles])("%s", (file) => {
 
 // Tailwind's numeric scale stays on (size-4, w-64 need it), so p-4 or gap-1.5 still produce CSS. Components must use the
 // spacing tokens instead (p-lg, gap-sm), see DECISIONS 2026-10-05. Matches any variant prefix, negative margins and
-// arbitrary values (p-[13px]). Zero (p-0) stays allowed: there is no zero spacing token.
-const NUMERIC_SPACING = /^(?:[^\s:]+:)*-?(?:p|px|py|ps|pe|pt|pr|pb|pl|m|mx|my|ms|me|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y)-(?:(?!0$)\d+(?:\.\d+)?|px|\[[^\]]*\])$/
+// arbitrary values (p-[13px], p-(--var)). Zero (p-0) stays allowed: there is no zero spacing token.
+const NUMERIC_SPACING = /^(?:[^\s:]+:)*-?(?:p|px|py|ps|pe|pt|pr|pb|pl|m|mx|my|ms|me|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y)-(?:(?!0$)\d+(?:\.\d+)?|px|\[[^\]]*\]|\([^)]*\))$/
 
 describe.each(registryFiles.filter((f) => f.endsWith(".tsx")))("%s", (file) => {
   test("uses spacing tokens, never numeric padding, margin, gap or space classes", () => {
@@ -92,7 +106,7 @@ describe.each(registryFiles.filter((f) => f.endsWith(".tsx")))("%s", (file) => {
 })
 
 test("the numeric spacing check catches what agents write out of habit", () => {
-  for (const bad of ["p-4", "px-2", "py-1.5", "gap-2", "gap-x-1", "space-y-4", "-mt-2", "hover:px-3", "sm:p-6", "m-px", "p-0.5", "p-[13px]", "gap-[6px]", "hover:mt-[2px]", "-mx-[1rem]"]) {
+  for (const bad of ["p-4", "px-2", "py-1.5", "gap-2", "gap-x-1", "space-y-4", "-mt-2", "hover:px-3", "sm:p-6", "m-px", "p-0.5", "p-[13px]", "gap-[6px]", "hover:mt-[2px]", "-mx-[1rem]", "p-(--my-gap)", "gap-(--spacing-md)"]) {
     expect(NUMERIC_SPACING.test(bad), bad).toBe(true)
   }
   for (const good of ["p-md", "px-lg", "gap-sm", "space-y-xs", "size-4", "w-64", "h-element-md", "-translate-1/2", "top-1/2", "pt-lg", "p-0", "pt-0", "gap-0", "-mt-0", "w-[13px]"]) {
