@@ -82,11 +82,11 @@ export default function TokensPage() {
         </p>
       </header>
 
-      <Section title="Spacing" note="Padding, gaps and margins: p-md, px-lg, gap-sm, m-xl, space-y-xs, top-md. Tailwind's numeric scale still works for widths and heights.">
+      <Section title="Spacing" note={<>Padding, gaps and margins: <code className="font-mono text-text-primary">p-md</code>, <code className="font-mono text-text-primary">px-lg</code>, <code className="font-mono text-text-primary">gap-sm</code>, <code className="font-mono text-text-primary">m-xl</code>, <code className="font-mono text-text-primary">space-y-xs</code>, <code className="font-mono text-text-primary">top-md</code>. Tailwind's numeric scale still works for widths and heights.</>}>
         <div className="flex flex-col gap-sm">
           {SPACING.map(([token, cls]) => (
             <div key={token} className="flex items-center gap-lg">
-              <span className="w-36"><Token>{token}</Token></span>
+              <span className="w-36"><Token className="font-mono">{token}</Token></span>
               <code className="w-28 font-mono text-xs text-text-tertiary">{cls.split(" ")[0]}</code>
               <span className="w-12 font-mono text-xs text-text-secondary">{values.dark[token]}</span>
               <span className="h-4 rounded-inner bg-accent" style={{ width: `var(--${token})` }} />
@@ -95,12 +95,12 @@ export default function TokensPage() {
         </div>
       </Section>
 
-      <Section title="Radius" note="Set by seed.radius-base. Nest smaller inside larger: inner in element, element in container.">
+      <Section title="Radius" note={<>Set by <Token className="font-mono">seed.radius-base</Token>. Nest smaller inside larger: inner in element, element in container.</>}>
         <div className="flex flex-wrap gap-xl">
           {RADIUS.map(([token, cls]) => (
             <div key={token} className="flex flex-col items-center gap-sm">
               <span className={cn("size-16 border border-border-strong bg-background-surface", cls)} />
-              <Token>{token}</Token>
+              <Token className="font-mono">{token}</Token>
               <code className="font-mono text-xs text-text-secondary">{cls}</code>
               <span className="font-mono text-xs text-text-tertiary">{values.dark[token]}</span>
             </div>
@@ -108,7 +108,7 @@ export default function TokensPage() {
         </div>
       </Section>
 
-      <Section title="Border and focus ring" note="border is border-width. focus-visible:focus-ring sets outline-width-focus-ring, outline-offset-focus-ring and color-focus-ring in one class.">
+      <Section title="Border and focus ring" note={<><code className="font-mono text-text-primary">border</code> is <Token className="font-mono">border-width</Token>. <code className="font-mono text-text-primary">focus-visible:focus-ring</code> sets <Token className="font-mono">outline-width-focus-ring</Token>, <Token className="font-mono">outline-offset-focus-ring</Token> and <Token className="font-mono">color-focus-ring</Token> in one class.</>}>
         <Modes>
           <div className="flex flex-wrap items-center gap-xl">
             <span className="flex h-element-md items-center rounded-element border border-border px-lg text-sm text-text-secondary">border</span>
@@ -118,7 +118,7 @@ export default function TokensPage() {
         </Modes>
       </Section>
 
-      <Section title="Motion" note="duration-fast for state changes in place, duration-medium for menus and popovers, duration-slow for dialogs and sheets. ease-enter for things arriving, ease-exit for things leaving.">
+      <Section title="Motion" note={<><Token className="font-mono">duration-fast</Token> for state changes in place, <Token className="font-mono">duration-medium</Token> for menus and popovers, <Token className="font-mono">duration-slow</Token> for dialogs and sheets. <Token className="font-mono">ease-enter</Token> for things arriving, <Token className="font-mono">ease-exit</Token> for things leaving.</>}>
         <MotionDemo />
       </Section>
 
@@ -134,7 +134,7 @@ export default function TokensPage() {
         </Modes>
       </Section>
 
-      <Section title="Blur and glass" note="Glass: bg-background-glass backdrop-blur-lg border border-border-glass shadow-med. Its alpha is solved so primary text keeps 7:1 and secondary 4.5:1 over any backdrop.">
+      <Section title="Blur and glass" note={<>Glass: <code className="font-mono text-text-primary">bg-background-glass backdrop-blur-lg border border-border-glass shadow-med</code>. Its alpha is solved so primary text keeps 7:1 and secondary 4.5:1 over any backdrop.</>}>
         <Modes>
           <div className="relative overflow-hidden rounded-container border border-border p-lg">
             <div aria-hidden className="grid grid-cols-8 gap-sm">
@@ -209,7 +209,7 @@ export default function TokensPage() {
               {NEW_TOKENS.map((token) => (
                 <tr key={token} className="border-b border-border">
                   <td className="py-sm pr-lg whitespace-nowrap">
-                    <Token swatch={token.startsWith("color-") ? `var(--${token})` : undefined}>{token}</Token>
+                    <Token swatch={token.startsWith("color-") ? `var(--${token})` : undefined} className="font-mono">{token}</Token>
                   </td>
                   {MODES.map((mode) => (
                     <td key={mode} className="py-sm pr-lg">
@@ -233,12 +233,12 @@ export default function TokensPage() {
   )
 }
 
-function Section({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {
+function Section({ title, note, children }: { title: string; note: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-lg">
       <div className="flex flex-col gap-xs">
         <h2 className="text-heading-3">{title}</h2>
-        <p className="max-w-prose text-sm text-text-secondary">{note}</p>
+        <p className="max-w-prose text-sm leading-6 text-text-secondary">{note}</p>
       </div>
       {children}
     </section>

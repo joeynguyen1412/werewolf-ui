@@ -436,7 +436,7 @@ function TokensSection({ spec, values }: { spec: ComponentSpec; values: TokenVal
                 <td className="py-sm pr-lg text-text-secondary">{r.part}</td>
                 <td className="py-sm pr-lg whitespace-nowrap text-text-secondary">{r.property}</td>
                 <td className="py-sm pr-lg whitespace-nowrap">
-                  <Token swatch={r.token.startsWith("color-") ? `var(--${r.token})` : undefined}>{r.token}</Token>
+                  <Token swatch={r.token.startsWith("color-") ? `var(--${r.token})` : undefined} className="font-mono">{r.token}</Token>
                 </td>
                 <td className="py-sm pr-lg font-mono text-xs whitespace-nowrap text-text-secondary">{r.className}</td>
                 {(["dark", "light"] as const).map((mode) => (

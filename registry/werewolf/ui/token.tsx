@@ -4,12 +4,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/token.spec.json. A pill that names a token (or any short machine
-// value) on a soft hue pair. Height 24px: text-xs line height 16px plus py-xs. One optional leading element,
+// value) on a soft hue pair. Height 24px: text-xs pinned to leading-4 (16px) plus py-xs, so a parent line height never stretches it. One optional leading element,
 // always decorative: a 12px icon passed as a child, or a 12px color swatch from the `swatch` prop.
 const tokenCva = cva(
   [
     "inline-flex shrink-0 items-center whitespace-nowrap align-middle",
-    "rounded-full font-sans text-xs font-medium",
+    "rounded-full font-sans text-xs leading-4 font-medium",
     "gap-xs px-sm py-xs",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3",
   ],
