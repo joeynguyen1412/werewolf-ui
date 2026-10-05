@@ -35,3 +35,38 @@ export function groupColorTokens(names: string[]): { group: ColorGroup; tokens: 
     return { group, tokens }
   })
 }
+
+/** How a swatch is drawn, so each color shows on the surface it is used on. */
+export type SwatchKind =
+  | { kind: "fill" } // plain fill over the mode's page background
+  | { kind: "glass" } // over a checkerboard, so the alpha shows
+  | { kind: "layer"; base: string } // overlay drawn on the fill it sits on
+  | { kind: "text"; base: string } // "Aa" in this color on its solid
+  | { kind: "icon"; base: string } // an icon in this color on its solid
+
+const solidFor = (rest: string) => (rest === "muted" ? "color-accent-muted" : `color-${rest}`)
+
+export function swatchKind(token: string): SwatchKind {
+  const name = token.replace(/^color-/, "")
+  if (name === "background-glass") return { kind: "glass" }
+  const onLayer = name.match(/^overlay-(?:hover|pressed)-on-(.+)$/)
+  if (onLayer) return { kind: "layer", base: `color-${onLayer[1]}` }
+  if (name.startsWith("overlay-")) return { kind: "layer", base: "color-background-page" }
+  const text = name.match(/^text-on-(.+)$/)
+  if (text) return { kind: "text", base: solidFor(text[1]) }
+  const icon = name.match(/^icon-on-(.+)$/)
+  if (icon) return { kind: "icon", base: solidFor(icon[1]) }
+  return { kind: "fill" }
+}
+
+/** Matrix columns for Hues and Status. `<x>` is the hue or status name. */
+export const HUE_COLUMNS = ["color-<x>", "color-background-<x>", "color-text-<x>", "color-border-<x>", "color-text-on-<x>"] as const
+export const STATUS_COLUMNS = [...HUE_COLUMNS, "color-icon-on-<x>"] as const
+
+/** Hue rows in chart order, then any hue the chart skips (gray) at the end. */
+export function hueRows(chartPalette: string[]): string[] {
+  const chart = chartPalette.map((t) => t.replace(/^color-/, ""))
+  return [...chart, ...HUES.filter((h) => !chart.includes(h))]
+}
+
+export const cellToken = (column: string, x: string) => column.replace("<x>", x)

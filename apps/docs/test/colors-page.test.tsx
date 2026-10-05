@@ -47,3 +47,35 @@ test("page renders a section per group with Token names and both mode values", (
   expect(html).toContain('data-theme="dark"')
   expect(html).not.toMatch(/StyleX/i)
 })
+
+test("Hues and Status matrices cover exactly their group's tokens", async () => {
+  const { HUE_COLUMNS, STATUS_COLUMNS, STATUSES, cellToken, hueRows } = await import("@/lib/color-groups")
+  const { readChartPalette } = await import("@/lib/token-values")
+  const groups = groupColorTokens(names)
+  const rows = hueRows(readChartPalette())
+  expect(rows.at(-1)).toBe("gray")
+  expect([...rows].sort()).toEqual([...HUES].sort())
+  const hueCells = rows.flatMap((x) => HUE_COLUMNS.map((c) => cellToken(c, x)))
+  expect(hueCells.sort()).toEqual([...groups.find((g) => g.group === "Hues")!.tokens].sort())
+  const statusCells = STATUSES.flatMap((x) => STATUS_COLUMNS.map((c) => cellToken(c, x)))
+  expect(statusCells.sort()).toEqual([...groups.find((g) => g.group === "Status")!.tokens].sort())
+})
+
+test("swatches sit on the surface the token is used on", async () => {
+  const { swatchKind } = await import("@/lib/color-groups")
+  expect(swatchKind("color-overlay-hover-on-danger")).toEqual({ kind: "layer", base: "color-danger" })
+  expect(swatchKind("color-overlay-scrim")).toEqual({ kind: "layer", base: "color-background-page" })
+  expect(swatchKind("color-background-glass")).toEqual({ kind: "glass" })
+  expect(swatchKind("color-text-on-muted")).toEqual({ kind: "text", base: "color-accent-muted" })
+  expect(swatchKind("color-text-on-teal")).toEqual({ kind: "text", base: "color-teal" })
+  expect(swatchKind("color-icon-on-warning")).toEqual({ kind: "icon", base: "color-warning" })
+  expect(swatchKind("color-border")).toEqual({ kind: "fill" })
+})
+
+test("value column is labelled Light / Dark and the intro is our own copy", () => {
+  const html = renderToStaticMarkup(<ColorsPage />)
+  expect(html).toContain("Light / Dark")
+  expect(html).toContain("named for its job")
+  expect(html).not.toMatch(/raw hex/i)
+  expect((html.match(/>Aa</g) ?? []).length).toBeGreaterThan(9)
+})
