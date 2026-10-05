@@ -159,8 +159,8 @@ export default function ColorsPage() {
       <header className="flex flex-col gap-md border-b border-border pb-2xl">
         <h1 className="text-heading-1">Colors</h1>
         <p className="max-w-prose text-body text-text-secondary">
-          Each token is named for its job, like <code className="font-mono text-text-primary">background-surface</code> or{" "}
-          <code className="font-mono text-text-primary">text-secondary</code>. It has one value for light mode and one for
+          Each token is named for its job, like <Token swatch="var(--color-background-surface)" className="font-mono">background-surface</Token> or{" "}
+          <Token swatch="var(--color-text-secondary)" className="font-mono">text-secondary</Token>. It has one value for light mode and one for
           dark, so a component that uses it follows the theme on its own.
         </p>
         <nav aria-label="Color groups" className="flex flex-wrap gap-sm text-sm">
