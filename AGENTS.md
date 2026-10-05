@@ -37,6 +37,7 @@ Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on,
 | `docs/landing/presale.md` | Pro pre-sale landing copy | Draft v0.2 |
 | `packages/cli/` | CLI `werewolf-ui` | Empty (`.gitkeep`) |
 | `packages/mcp/` | MCP server | Empty (`.gitkeep`) |
+| `skills/werewolf-design/SKILL.md` | Composition rules for agents, shipped to users (DESIGN.md 15) | Pending review |
 | `components/spec.schema.json` | JSON Schema for component specs | Pending review |
 | `components/<name>.spec.json` | Component specs: props, anatomy, states, token bindings, a11y, examples | `button` (draft, pending review) |
 | `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils`, `button` (pending review) |
