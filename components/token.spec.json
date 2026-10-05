@@ -15,7 +15,7 @@
     ]
   },
   "anatomy": {
-    "root": "The pill: soft hue fill, radius-full, compact type, 24px tall.",
+    "root": "The pill: soft hue fill, radius-full, compact type, 20px tall. Text in a paragraph with a Token uses leading-5.",
     "icon": "Optional Phosphor icon before the label, weight regular, 12px.",
     "swatch": "Optional 12px circle filled with the token color, with a border-strong edge."
   },

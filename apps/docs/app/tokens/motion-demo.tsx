@@ -60,7 +60,7 @@ export function MotionDemo() {
           ))}
         </tbody>
       </table>
-      <div className="flex items-center gap-md text-sm leading-6 text-text-secondary">
+      <div className="flex items-center gap-md text-sm leading-5 text-text-secondary">
         <Button>Press me</Button>
         <span>
           Press feedback: <Token className="font-mono">scale-pressed</Token> with{" "}

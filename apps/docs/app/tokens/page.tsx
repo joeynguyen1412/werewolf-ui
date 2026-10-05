@@ -238,7 +238,7 @@ function Section({ title, note, children }: { title: string; note: React.ReactNo
     <section className="flex flex-col gap-lg">
       <div className="flex flex-col gap-xs">
         <h2 className="text-heading-3">{title}</h2>
-        <p className="max-w-prose text-sm leading-6 text-text-secondary">{note}</p>
+        <p className="max-w-prose text-sm leading-5 text-text-secondary">{note}</p>
       </div>
       {children}
     </section>
