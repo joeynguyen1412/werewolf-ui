@@ -41,6 +41,7 @@ const STATE_VARIANT: Record<string, string> = {
   pressed: "active:",
   "focus-visible": "focus-visible:",
   disabled: "disabled:",
+  open: "data-[state=open]:",
   invalid: "aria-invalid:",
   // A readonly field differs from default only in what it drops: it keeps the default look on hover.
   readonly: "read-only:hover:",
@@ -50,6 +51,14 @@ const PART_VARIANT: Record<string, string> = {
   root: "",
   icon: "[&_svg]:",
   hitArea: "before:",
+  // Compound / overlay parts: classes land on that element.
+  header: "",
+  title: "",
+  description: "",
+  content: "",
+  footer: "",
+  overlay: "",
+  close: "",
   // Placeholder text on the input itself (placeholder:text-*).
   placeholder: "placeholder:",
 }
@@ -107,12 +116,17 @@ export function utilityFor(property: string, token: string): string {
       return `px-${strip(token, "spacing-")}`
     case "padding-block":
       return `py-${strip(token, "spacing-")}`
+    case "padding-bottom":
+      return `pb-${strip(token, "spacing-")}`
     case "gap":
       return `gap-${strip(token, "spacing-")}`
     case "scale":
       return `scale-${strip(token, "scale-")}`
     case "backdrop-blur":
       return `backdrop-blur-${strip(token, "blur-")}`
+    case "box-shadow":
+      // shadow-* tokens already match the Tailwind class name.
+      return token
     case "transition-duration":
       return `duration-${strip(token, "duration-")}`
     case "transition-timing-function":
