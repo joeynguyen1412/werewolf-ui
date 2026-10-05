@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "input",
   "title": "Input",
-  "description": "Single-line text field. Sunken fill, sizes sm/md/lg, text-input so iOS Safari does not zoom on focus.",
+  "description": "A single-line text field on a sunken fill, in three sizes. Text is 16px on touch screens so iOS Safari doesn't zoom in on focus.",
   "status": "draft",
   "element": "input",
   "a11y": {
@@ -108,16 +108,16 @@
     ]
   },
   "examples": [
-    { "title": "Default", "code": "<Input placeholder=\"Email\" />" },
+    { "title": "Default", "code": "<label htmlFor=\"email\">Email</label>\n<Input id=\"email\" type=\"email\" placeholder=\"you@example.com\" />" },
     {
       "title": "Sizes",
-      "code": "<Input size=\"sm\" placeholder=\"Small\" />\n<Input size=\"md\" placeholder=\"Medium\" />\n<Input size=\"lg\" placeholder=\"Large\" />"
+      "code": "<Input size=\"sm\" aria-label=\"Small\" placeholder=\"Small\" />\n<Input size=\"md\" aria-label=\"Medium\" placeholder=\"Medium\" />\n<Input size=\"lg\" aria-label=\"Large\" placeholder=\"Large\" />"
     },
-    { "title": "Disabled", "code": "<Input disabled placeholder=\"Disabled\" />" },
-    { "title": "Readonly", "code": "<Input readOnly defaultValue=\"wolf_sk_4f9a...\" />" },
+    { "title": "Disabled", "code": "<Input disabled aria-label=\"Workspace\" defaultValue=\"Personal\" />" },
+    { "title": "Readonly", "code": "<Input readOnly aria-label=\"API key\" defaultValue=\"wolf_sk_4f9a...\" />" },
     {
       "title": "Invalid",
-      "code": "<Input aria-invalid placeholder=\"Email\" defaultValue=\"not-an-email\" />"
+      "code": "<label htmlFor=\"signup-email\">Email</label>\n<Input id=\"signup-email\" type=\"email\" aria-invalid=\"true\" aria-describedby=\"signup-email-error\" defaultValue=\"not-an-email\" />\n<p id=\"signup-email-error\" className=\"text-text-danger\">Enter an email like you@example.com.</p>"
     }
   ]
 }

@@ -75,14 +75,14 @@
   },
   "guidelines": {
     "do": [
-      "Use Card to group related content; one primary action at most, in the footer.",
-      "Whole card clickable: one link stretched over the card, hover with color-overlay-hover, focus ring on the card. No other buttons inside it.",
-      "Prefer a border over a shadow; shadows are for menus, popovers and dialogs."
+      "Use Card to group related content. Give it one primary action at most, in the footer.",
+      "To make the whole card clickable, stretch one link over it, use color-overlay-hover on hover and show the focus ring on the card. Then don't put any other button inside.",
+      "Use a border, not a shadow. Shadows are for menus, popovers and dialogs."
     ],
     "dont": [
-      "Don't nest cards; use a divider (color-border) or spacing instead.",
-      "Don't use a card for a single line of text or a lone value; use a list row.",
-      "Don't restyle the fill through className. If surface is wrong, raise the gap."
+      "Don't put a card inside a card. Use a divider (color-border) or spacing instead.",
+      "Don't use a card for a single line of text or a lone value. Use a list row.",
+      "Don't restyle the fill through className. If the surface color is wrong, open an issue instead of overriding it."
     ]
   },
   "examples": [
