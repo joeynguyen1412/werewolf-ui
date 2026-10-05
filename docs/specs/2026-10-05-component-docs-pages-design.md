@@ -28,8 +28,8 @@ flowchart LR
     S[Sidebar, w-60, md and up]
     subgraph CC["Content column"]
       Bar[Sticky settings bar]
-      subgraph M["main grid, xl: content + 220px"]
-        C[Page content, max-w-3xl]
+      subgraph M["wrapper max-w-6xl: content + 224px column from xl"]
+        C[Page content, fills the column]
         T[On this page, sticky, xl and up]
       end
     end
