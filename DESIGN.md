@@ -395,7 +395,8 @@ Do not use `thin`, `light`, `bold` or `duotone`.
 
 | Where | Icon size |
 | --- | --- |
-| Inputs, selects, `size-element-sm` and `size-element-md` controls, menu items, badges | 16px |
+| Badges (next to `font-size-xs` text) | 12px |
+| Inputs, selects, `size-element-sm` and `size-element-md` controls, menu items | 16px |
 | `size-element-lg` controls, navigation (sidebar, tab bar) | 20px |
 
 Icon sizes stay the same across densities. Always pass `size` and `weight` on every icon; do not rely on the 1em default, which follows the font size. Do not use `IconContext`: the `@phosphor-icons/react/ssr` icons that React Server Components need cannot read it, so a default set there is silently ignored. Import the `Icon`-suffixed names (`HouseIcon`, not `House`; the bare names are deprecated in 2.1), from `@phosphor-icons/react/ssr` in Server Components and from `@phosphor-icons/react` in client components. Color comes from `color-icon-*` (or `color-text-<hue>` for hue icons, `color-icon-on-*` on solids). Any other size (empty states, illustrations) needs a design decision and must be a multiple of 4px.
