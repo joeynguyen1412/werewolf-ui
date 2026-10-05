@@ -13,7 +13,7 @@ Checked on `main` at `eae717c` (CI green): the token build writes CSS, Tailwind,
 - OG title: `Stop shipping UI that looks generated` (if hero C is picked)
 - Slug: `/pro`
 - Primary keyword: `design system for AI coding agents`
-- Secondary: `design tokens for Cursor`, `Claude Code design system`, `accessible color theme generator`, `vibe coding UI`. Add `MCP design system` when MCP ships.
+- Secondary: `design tokens for AI agents`, `accessible color theme generator`, `vibe coding UI`. Add `MCP design system` when MCP ships.
 - No search volume data yet. Keywords are hypotheses until checked in Search Console or a keyword tool.
 
 ---
