@@ -31,7 +31,7 @@ Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on,
 | `packages/tokens/src/build.mjs` | Style Dictionary build to CSS, JSON, SwiftUI, Compose, Tailwind | Shipped |
 | `packages/tokens/src/tailwind.mjs` | Tailwind v4 output: `@theme` utilities that point at the token variables | Pending review |
 | `packages/tokens/test/` | `theme.test.mjs`, `tokens.test.mjs`, `tailwind.test.mjs` | Shipped |
-| `packages/vibe-test/` | Token naming vibe test harness (agents, blind judges, linter numbers) | Shipped, no round run yet |
+| `packages/vibe-test/` | Token naming vibe test harness (agents, blind judges, linter numbers) | Shipped; round 1 ran 2026-10-04, round 2 pending |
 | `docs/DECISIONS.md` | Decision log and open items | Shipped |
 | `docs/foundations/color.md` | Color rules for users of the system | Shipped |
 | `docs/landing/presale.md` | Pro pre-sale landing copy | Draft v0.2 |
@@ -184,7 +184,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Theme generator (OKLCH, WCAG 2 + APCA, accent rule, gray-tint 0..1) | Shipped | `packages/tokens/src/theme.mjs`, [#2](https://github.com/joeynguyen1412/werewolf-ui/pull/2) |
 | Chart palette order with CVD check | Shipped | `tokens/chart-palette.json`, [#2](https://github.com/joeynguyen1412/werewolf-ui/pull/2) |
 | Color foundations doc | Shipped | [docs/foundations/color.md](docs/foundations/color.md), [#4](https://github.com/joeynguyen1412/werewolf-ui/pull/4) |
-| Vibe test harness | Shipped (no round run, no results yet) | `packages/vibe-test/`, [#1](https://github.com/joeynguyen1412/werewolf-ui/pull/1) |
+| Vibe test harness | Shipped; round 1 ran 2026-10-04 (2 judges, no clear winner), round 2 pending | `packages/vibe-test/`, [#1](https://github.com/joeynguyen1412/werewolf-ui/pull/1) |
 | Pro pre-sale landing copy | Shipped as draft v0.2 (placeholders for Joey) | [docs/landing/presale.md](docs/landing/presale.md), [#6](https://github.com/joeynguyen1412/werewolf-ui/pull/6) |
 | AGENTS.md, DESIGN.md | Pending review | [#7](https://github.com/joeynguyen1412/werewolf-ui/pull/7) |
 | Default `seed.accent` | Shipped: `#111111`, exact in light with white text, inverted to `#f5f5f5` in dark with `#0a0a0a` text (#9, #11) | `tokens/seed.json` |
