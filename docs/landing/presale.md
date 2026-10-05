@@ -19,7 +19,7 @@ Status: draft for Joey. Anything in [brackets] is a placeholder and must be fill
 
 Rule for this page: present tense only for what exists on `main`. Everything else is marked **Coming**. Before publishing, re-check every present-tense line against `main`.
 
-Checked on `main` at `eae717c` (CI green): the token build writes CSS, Tailwind, JSON, SwiftUI and Compose files, and `registry.json` lists five components: Button, Input, Card, Dialog, Badge. The registry only runs locally for now, so nothing on this page may say a reader can install components today.
+Checked on `main` at `91d3c6d` (CI green): the token build writes CSS, Tailwind, JSON, SwiftUI and Compose files, the palette has nine hues including pink, and `registry.json` lists six components: Button, Input, Card, Dialog, Badge, Token. The registry only runs locally for now, so nothing on this page may say a reader can install components today.
 
 ## Hero
 
@@ -44,16 +44,16 @@ Ask an agent for a dashboard and you get the same purple gradient, the same grey
 
 1. **One accent color in, a full theme out.** Werewolf builds the accent, its muted version, and the text and icon colors that sit on it, for light and dark mode. The accent keeps your exact color unless it fails contrast. A colored accent then only changes lightness. A black or gray accent flips instead, so a black button in light mode becomes a near-white button in dark mode.
 2. **Token names an agent can read.** `color-text-secondary`, `color-background-raised`, `color-text-on-accent`. The name says where it goes, so the agent doesn't have to guess what `blue-500` is for.
-3. **Eight hues with rules.** Gray, red, orange, yellow, green, teal, blue and purple, each with a solid, a background, a border and a text color. Badges and banners get 4.5:1 text contrast by default.
+3. **Nine hues with rules.** Gray, red, orange, yellow, green, teal, blue, purple and pink, each with a solid, a background, a border and a text color. Text on the soft background gets 4.5:1 contrast, and so does the black or white text picked for each solid. Borders get 3:1.
 4. **Exports for every platform.** CSS variables, a Tailwind v4 theme, JSON, SwiftUI and Jetpack Compose. The Tailwind theme replaces the default palette, so `bg-red-500` and `rounded-lg` don't exist and the agent has to use the token classes.
-5. **The first five React components.** Button, Input, Card, Dialog and Badge. They only use the tokens above, and a test blocks hardcoded colors and spacing in them.
+5. **The first six React components.** Button, Input, Card, Dialog, Badge, and Token for showing a token name right in the page. They only use the tokens above, and a test blocks hardcoded colors and spacing in them.
 
 ## Coming
 
 - **CLI.** `npx werewolf-ui init` to set up the tokens in your project, then `theme` to change the accent and `lint` to catch hardcoded colors.
 - **MCP server.** So Cursor, Claude Code and other MCP-capable agents can look up tokens and check their own output in the chat.
 - **`npx werewolf-ui add <name>`.** Installs a component and every component it depends on into your project. Today the components only install from inside the repo.
-- **More components.** Avatar and Token are next, then AlertDialog.
+- **More components.** Avatar is next, then AlertDialog.
 - **Agent-ready docs** with `llms.txt`.
 
 [Order and dates for Coming items: Joey to confirm, or drop dates entirely]
