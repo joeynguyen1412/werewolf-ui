@@ -1,3 +1,18 @@
+---
+# SEO metadata for the Pro pre-sale page (from Marketer).
+# Keywords are hypotheses, not backed by search-volume data yet. Check them in Search Console or a keyword tool.
+title: "Werewolf UI: A Design System for AI Coding Agents"
+description: "Design tokens your AI coding agent can read, plus contrast-checked light and dark themes from one accent color. Pro pre-sale: $9 for 100 keys."
+og_title: "Stop shipping UI that looks generated" # pending headline choice (matches hero C; H1 not picked yet)
+slug: /pro
+primary_keyword: "design system for AI coding agents"
+secondary_keywords:
+  - "design tokens for AI agents"
+  - "accessible color theme generator"
+  - "vibe coding UI"
+  # Add "MCP design system" when the MCP server ships.
+---
+
 # Pro pre-sale landing page (copy draft v0.3)
 
 Status: draft for Joey. Anything in [brackets] is a placeholder and must be filled or cut before publishing. No user counts, quotes or reviews until they are real.
@@ -5,18 +20,6 @@ Status: draft for Joey. Anything in [brackets] is a placeholder and must be fill
 Rule for this page: present tense only for what exists on `main`. Everything else is marked **Coming**. Before publishing, re-check every present-tense line against `main`.
 
 Checked on `main` at `eae717c` (CI green): the token build writes CSS, Tailwind, JSON, SwiftUI and Compose files, and `registry.json` lists five components: Button, Input, Card, Dialog, Badge. The registry only runs locally for now, so nothing on this page may say a reader can install components today.
-
-## SEO (from Marketer)
-
-- Title (49 chars): `Werewolf UI: A Design System for AI Coding Agents`
-- Meta description: `Design tokens your AI coding agent can read, plus contrast-checked light and dark themes from one accent color. Pro pre-sale: $9 for 100 keys.`
-- OG title: `Stop shipping UI that looks generated` (if hero C is picked)
-- Slug: `/pro`
-- Primary keyword: `design system for AI coding agents`
-- Secondary: `design tokens for AI agents`, `accessible color theme generator`, `vibe coding UI`. Add `MCP design system` when MCP ships.
-- No search volume data yet. Keywords are hypotheses until checked in Search Console or a keyword tool.
-
----
 
 ## Hero
 
