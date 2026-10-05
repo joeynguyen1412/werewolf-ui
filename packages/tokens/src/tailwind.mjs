@@ -30,7 +30,7 @@ export function colorNamespaces(names) {
     'text-color': [...text, ...icon], // text-text-primary, text-icon-on-accent (icons use currentColor)
     'border-color': [...border, 'focus-ring'], // border-border, border-border-strong; divide-* falls back to it
     'outline-color': ['focus-ring'], // outline-focus-ring
-    'ring-color': ['focus-ring'], // ring-focus-ring
+    'ring-color': [...border, 'focus-ring'], // ring-border, ring-border-glass (shadowed layers, DESIGN.md 15 rule 9), ring-focus-ring
     'placeholder-color': text, // placeholder-text-tertiary
     fill: [...solids, ...icon], // fill-red (chart series), fill-icon-primary
     stroke: [...solids, ...icon, ...border], // stroke-blue, stroke-border (grid lines)
