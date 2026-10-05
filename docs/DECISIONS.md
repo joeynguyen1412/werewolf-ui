@@ -21,6 +21,7 @@
 - Accent generator: one seed in, 7 accent tokens out per mode. `color-accent` keeps the chosen color, lightness adjusted only to meet contrast. `color-text-accent` meets 4.5:1 on surface.
 - `wolf lint`: errors on hardcoded hex and unknown token names; suggests the nearest alias, `--fix` replaces.
 - Validation: run a token naming vibe test (5 naming variants, 10 prompts, blind judges; round 1 on 2026-10-04 used 2 judges) plus `wolf lint --json` metrics.
+- Never copy code, docs, text, logos, fonts, icons or screenshots from any other design system, product or company. Learn from structure only.
 - `gray-tint` is a 0..1 scale: grey chroma = `gray-tint` x 0.02 (0 = pure neutral; old raw chroma 0.005 = 0.25). `npx werewolf-ui theme`, the token build and the docs all use this scale.
 - Accent rule: the seed stays exact unless it fails 3:1 against `color-background-page` (WCAG 1.4.11 non-text contrast, because `color-focus-ring` and button boundaries use the accent), or neither white nor `#0a0a0a` reaches 4.5:1 as `color-text-on-accent`. In either case only lightness is adjusted (hue kept, chroma clamped to sRGB).
 - Charts: `chartPalette` order is red, blue, yellow, teal, green, orange, purple. The first 4 series have min dE2000 11.4 under protan / deutan / tritan simulation in both modes. Charts with more than 4 series must use direct labels or patterns.

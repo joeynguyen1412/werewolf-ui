@@ -139,6 +139,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - If you change color math, run `npm test` and paste the pass count in the PR body.
 
 ### Sources, licenses and brand
+- Never copy code, docs, text, logos, fonts, icons or screenshots from any other design system, product or company. Learn from structure only.
 - Never name other design systems, libraries or products as a source or reference in code, docs, specs, tests or commit messages. Describe the behavior instead. Package names may appear only in imports and dependencies. `apps/docs/test/no-references.test.ts` enforces this.
 - APCA: use `colorjs.io` (MIT). Do not add `apca-w3` (license is web/WCAG use only, AGPL otherwise).
 - Fonts: Geist (UI) and JetBrains Mono (code, technical text), both SIL OFL 1.1. Commercial use and bundling are allowed; ship the OFL text with any bundled font files and never sell the fonts on their own. Do not substitute or add other fonts.

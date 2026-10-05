@@ -44,7 +44,8 @@ test("cn is pinned to an exact version", () => {
 
 describe.each(items)("@werewolf/$name", (item) => {
   test("inlines every file with its source", () => {
-    expect(item.$schema).toBe("https://ui.shadcn.com/schema/registry-item.json")
+    expect(item.$schema).toBe(JSON.parse(fs.readFileSync(path.join(repoRoot, "registry.json"), "utf8")).$schema.replace(/registry\.json$/, "registry-item.json"))
+    expect(item.$schema).toMatch(/\/registry-item\.json$/)
     for (const file of item.files) {
       expect(file.content).toBe(fs.readFileSync(path.join(repoRoot, file.path), "utf8"))
     }

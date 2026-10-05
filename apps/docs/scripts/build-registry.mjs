@@ -6,13 +6,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const ITEM_SCHEMA = 'https://ui.shadcn.com/schema/registry-item.json';
 
 /** @returns {{ registry: object, items: object[] }} */
 export function buildRegistry({ root = ROOT } = {}) {
   const registry = JSON.parse(fs.readFileSync(path.join(root, 'registry.json'), 'utf8'));
+  // Item schema sits next to the registry schema declared in registry.json.
+  const itemSchema = registry.$schema.replace(/registry\.json$/, 'registry-item.json');
   const items = registry.items.map((item) => ({
-    $schema: ITEM_SCHEMA,
+    $schema: itemSchema,
     ...item,
     files: item.files.map((file) => ({ ...file, content: fs.readFileSync(path.join(root, file.path), 'utf8') })),
   }));
