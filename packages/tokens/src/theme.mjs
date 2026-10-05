@@ -166,7 +166,7 @@ export const HUES = {
   teal:   { l: 0.65, c: 0.12, h: 190 },
   blue:   { l: 0.60, c: 0.19, h: 255 },
   purple: { l: 0.58, c: 0.22, h: 300 },
-  pink:   { l: 0.66, c: 0.20, h: 350 }, // Designer 2026-10-05: in sRGB, between red and purple; UI hue for Tokenizer
+  pink:   { l: 0.66, c: 0.20, h: 350 }, // Designer 2026-10-05: in sRGB, between red and purple; UI hue for Token
   gray:   null, // neutral (seed hue, gray-tint chroma); reserved for "other / no data"
 };
 // Gray is not a series ("other / no data"). Pink joins after the greedy order as series 8 (Designer, 2026-10-05):
