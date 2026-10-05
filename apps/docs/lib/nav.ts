@@ -12,6 +12,7 @@ export const components = (registry.items as RegistryItem[])
 
 // Components that have an interactive playground. A component without one still gets a page.
 export const demos: Record<string, string> = {
+  badge: "/playground/badge",
   button: "/playground",
   card: "/playground/card",
   dialog: "/playground/dialog",
