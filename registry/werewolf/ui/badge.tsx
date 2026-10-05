@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
-// Token bindings mirror components/badge.spec.json. Soft fills only; never a hue solid with text.
+// Token bindings mirror components/badge.spec.json. Soft fills or outline; never a hue solid.
 // Status variants (destructive, success, warning) for state; hues for categories. Icon 12px regular, before the label.
 const badgeCva = cva(
   [
