@@ -1,0 +1,103 @@
+// @vitest-environment jsdom
+// The docs print token values next to demos that follow the site settings. The printed value must follow them too:
+// the accent and density pickers swap a <style> in <head>, the theme picker sets data-theme, and touch screens get
+// their own sizes. jsdom doesn't cascade custom properties, so getComputedStyle is stubbed with what the page would read.
+import { act } from "react"
+import { createRoot, type Root } from "react-dom/client"
+import { renderToStaticMarkup } from "react-dom/server"
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
+
+import { LiveTokenValue } from "@/app/live-token-value"
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+let container: HTMLDivElement
+let root: Root
+let current: Record<string, string>
+let coarseListeners: (() => void)[]
+
+beforeEach(() => {
+  current = { "--size-element-md": "36px" }
+  coarseListeners = []
+  vi.spyOn(window, "getComputedStyle").mockImplementation(
+    () => ({ getPropertyValue: (name: string) => ` ${current[name] ?? ""}` }) as unknown as CSSStyleDeclaration
+  )
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: (_: string, fn: () => void) => coarseListeners.push(fn),
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia
+  container = document.createElement("div")
+  document.body.append(container)
+  root = createRoot(container)
+})
+
+afterEach(async () => {
+  await act(async () => root.unmount())
+  container.remove()
+  document.head.querySelector("#prefs")?.remove()
+  vi.restoreAllMocks()
+})
+
+const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
+
+test("server markup shows the built value", () => {
+  expect(renderToStaticMarkup(<LiveTokenValue token="size-element-md" fallback="36px" />)).toContain(">36px<")
+})
+
+test("reads the applied value on mount, trimmed", async () => {
+  current["--size-element-md"] = "32px"
+  await act(async () => root.render(<LiveTokenValue token="size-element-md" fallback="36px" />))
+  expect(container.textContent).toBe("32px")
+})
+
+test("follows the density and accent overrides in <head>", async () => {
+  await act(async () => root.render(<LiveTokenValue token="size-element-md" fallback="36px" />))
+  const style = document.createElement("style")
+  style.id = "prefs"
+  current["--size-element-md"] = "40px"
+  document.head.append(style)
+  await settle()
+  expect(container.textContent).toBe("40px")
+  current["--size-element-md"] = "32px"
+  style.textContent = "html:root{--size-element-md:32px}"
+  await settle()
+  expect(container.textContent).toBe("32px")
+})
+
+test("follows the theme attribute and the pointer type", async () => {
+  current["--color-accent"] = "#111111"
+  await act(async () => root.render(<LiveTokenValue token="color-accent" fallback="#111111" />))
+  current["--color-accent"] = "#f5f5f5"
+  document.documentElement.setAttribute("data-theme", "light")
+  await settle()
+  expect(container.textContent).toBe("#f5f5f5")
+  current["--color-accent"] = "#eeeeee"
+  await act(async () => coarseListeners.forEach((fn) => fn()))
+  expect(container.textContent).toBe("#eeeeee")
+})
+
+test("a mode column reads inside that mode", async () => {
+  await act(async () => root.render(<LiveTokenValue token="color-accent" fallback="#111111" mode="light" />))
+  expect(container.querySelector("[data-theme]")?.getAttribute("data-theme")).toBe("light")
+})
+
+test("short hex from the CSS prints in the same long form as the built JSON", async () => {
+  current["--color-accent"] = "#111"
+  current["--color-border-glass"] = "#0001"
+  await act(async () =>
+    root.render(
+      <>
+        <LiveTokenValue token="color-accent" fallback="#111111" />
+        <LiveTokenValue token="color-border-glass" fallback="#00000011" />
+      </>
+    )
+  )
+  expect(container.textContent).toBe("#111111#00000011")
+})
+
+test("falls back to the built value when the variable is missing", async () => {
+  await act(async () => root.render(<LiveTokenValue token="not-a-token" fallback="-" />))
+  expect(container.textContent).toBe("-")
+})

@@ -179,10 +179,6 @@
       "code": "<Token swatch=\"var(--color-accent)\">color-accent</Token>"
     },
     {
-      "title": "Colors",
-      "code": "<Token color=\"blue\">radius-element</Token>\n<Token color=\"teal\">duration-fast</Token>\n<Token color=\"gray\">font-size-xs</Token>"
-    },
-    {
       "title": "With icon",
       "code": "<Token>\n  <RulerIcon size={12} weight=\"regular\" />\n  size-element-md\n</Token>"
     }

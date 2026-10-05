@@ -113,10 +113,6 @@
       "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"email\" className=\"text-sm text-text-primary\">Email</label>\n  <Input id=\"email\" type=\"email\" placeholder=\"you@example.com\" />\n</div>"
     },
     {
-      "title": "Sizes",
-      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"input-size-sm\" className=\"text-sm text-text-primary\">Small</label>\n  <Input id=\"input-size-sm\" size=\"sm\" placeholder=\"Filter rows\" />\n</div>\n<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"input-size-md\" className=\"text-sm text-text-primary\">Medium</label>\n  <Input id=\"input-size-md\" size=\"md\" placeholder=\"Project name\" />\n</div>\n<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"input-size-lg\" className=\"text-sm text-text-primary\">Large</label>\n  <Input id=\"input-size-lg\" size=\"lg\" placeholder=\"Search everything\" />\n</div>"
-    },
-    {
       "title": "Disabled",
       "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"workspace\" className=\"text-sm text-text-primary\">Workspace</label>\n  <Input id=\"workspace\" disabled defaultValue=\"Personal\" />\n</div>"
     },

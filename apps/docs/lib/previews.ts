@@ -1,7 +1,7 @@
 // The interactive preview on each component page: controls from the spec's props, a few content
 // controls per component, and a template that turns the current values into one JSX tree. The same
 // tree is rendered and printed, so the code under the preview is always what is on screen.
-import type { ComponentSpec } from "@/lib/spec"
+import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
 import { importsFor } from "@/lib/example-scope"
 
@@ -109,6 +109,38 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  select: {
+    // Same a11y pattern as Input: a visible label linked to the trigger, and invalid adds linked error text.
+    content: [text("label", "Role"), toggle("aria-invalid", false)],
+    build: (spec, v) => {
+      const invalid = v["aria-invalid"] === true
+      // size goes on the trigger and placeholder on the value; every other prop goes on Select.
+      const { size, placeholder, ...rootAttrs } = propAttrs(spec, v)
+      return [
+        el(
+          "div",
+          { className: "flex w-full max-w-sm flex-col gap-xs" },
+          el("label", { htmlFor: "preview-select", className: "text-sm text-text-primary" }, String(v.label) || "Label"),
+          el(
+            "Select",
+            rootAttrs,
+            el(
+              "SelectTrigger",
+              {
+                id: "preview-select",
+                size,
+                "aria-invalid": invalid || undefined,
+                "aria-describedby": invalid ? "preview-select-error" : undefined,
+              },
+              el("SelectValue", { placeholder: placeholder ?? "Choose a role" })
+            ),
+            el("SelectContent", {}, ...["Viewer", "Editor", "Admin", "Owner"].map((role) => el("SelectItem", { value: role.toLowerCase() }, role)))
+          ),
+          invalid && el("p", { id: "preview-select-error", className: "text-sm text-text-danger" }, "Choose a role for the new member.")
+        ),
+      ]
+    },
+  },
   card: {
     content: [toggle("header", true), toggle("action", false), toggle("footer", true)],
     build: (_spec, v) => [
@@ -173,6 +205,43 @@ export function previewTree(spec: ComponentSpec, values: Values): JsxNode[] {
   const t = TEMPLATES[spec.name]
   if (!t) throw new Error(`no preview template for ${spec.name}`)
   return t.build(spec, values)
+}
+
+// Native HTML enums (button and input type) change behavior, not looks, so Variants skips them.
+const NATIVE_ENUMS = new Set(["type"])
+
+/** Enum props shown in the Variants section, in spec order. Needs a preview template to render them. */
+export function visualEnums(spec: ComponentSpec): [string, PropSpec][] {
+  if (!hasPreview(spec.name)) return []
+  return Object.entries(spec.props).filter(
+    ([name, p]) => p.type === "enum" && !NATIVE_ENUMS.has(name) && (p.values?.length ?? 0) > 0
+  )
+}
+
+const ID_ATTRS = new Set(["id", "htmlFor", "aria-describedby"])
+
+/** Suffix every id and id reference, so several copies of one template can share a page. */
+function suffixIds(nodes: JsxNode[], suffix: string): JsxNode[] {
+  return nodes.map((n) =>
+    n.type === "element"
+      ? {
+          ...n,
+          props: Object.fromEntries(
+            Object.entries(n.props).map(([k, v]) => [k, ID_ATTRS.has(k) && typeof v === "string" ? `${v}-${suffix}` : v])
+          ),
+          children: suffixIds(n.children, suffix),
+        }
+      : n
+  )
+}
+
+/** One preview per value of an enum prop, every other control at its default. */
+export function variantTrees(spec: ComponentSpec, prop: string): { value: string; tree: JsxNode[] }[] {
+  const defaults = defaultValues(controlsFor(spec))
+  return (spec.props[prop]?.values ?? []).map((value) => ({
+    value,
+    tree: suffixIds(previewTree(spec, { ...defaults, [prop]: value }), `${prop}-${value}`),
+  }))
 }
 
 /** The code shown under the preview: imports, any state the tree reads, then the JSX. */

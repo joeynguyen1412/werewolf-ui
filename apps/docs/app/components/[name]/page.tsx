@@ -3,7 +3,6 @@ import { notFound } from "next/navigation"
 
 import { components } from "@/lib/nav"
 import type { ComponentSpec } from "@/lib/spec"
-import { readTokenValues } from "@/lib/token-values"
 import { ComponentDoc } from "../component-doc"
 
 import alertDialogSpec from "@/specs/alert-dialog.spec.json"
@@ -12,6 +11,7 @@ import buttonSpec from "@/specs/button.spec.json"
 import cardSpec from "@/specs/card.spec.json"
 import dialogSpec from "@/specs/dialog.spec.json"
 import inputSpec from "@/specs/input.spec.json"
+import selectSpec from "@/specs/select.spec.json"
 import tokenSpec from "@/specs/token.spec.json"
 
 export const dynamicParams = false
@@ -23,6 +23,7 @@ const SPECS: Record<string, ComponentSpec> = {
   card: cardSpec as ComponentSpec,
   dialog: dialogSpec as ComponentSpec,
   input: inputSpec as ComponentSpec,
+  select: selectSpec as ComponentSpec,
   token: tokenSpec as ComponentSpec,
 }
 
@@ -44,5 +45,5 @@ export default async function ComponentPage({ params }: Props) {
   const spec = SPECS[name]
   if (!component || !spec) notFound()
 
-  return <ComponentDoc spec={spec} values={{ dark: readTokenValues("dark"), light: readTokenValues("light") }} />
+  return <ComponentDoc spec={spec} />
 }

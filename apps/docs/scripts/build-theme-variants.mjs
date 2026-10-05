@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Builds the CSS overrides behind the site-wide accent and density pickers in the docs header.
-// Each variant runs the real token build with one seed value changed and keeps only the custom
-// properties that differ from the default build, so the docs never re-implement the color math.
+// The accent and density pickers in the docs header must show exactly what the token build would produce, so each
+// variant runs the real build with one seed value changed and keeps only the custom properties that differ from the
+// default build. The docs never re-implement the color math.
 // Usage: node scripts/build-theme-variants.mjs [--out file]
 import fs from 'node:fs';
 import os from 'node:os';
@@ -22,11 +22,12 @@ export const ACCENTS = {
 export const DENSITIES = ['compact', 'default', 'comfortable'];
 
 // Blocks of tailwind.css that hold values (not the @theme mappings), and the selector each
-// override is emitted under. `html` raises specificity above the base blocks.
+// override is emitted under. `html` raises specificity above the base blocks. Theme overrides also match nested
+// [data-theme] elements, so dark and light panels inside the page follow the picked accent too.
 const BLOCKS = [
   { find: /^:root \{$/m, emit: 'html:root' },
-  { find: /^:root, \[data-theme="dark"\] \{$/m, emit: 'html[data-theme="dark"]' },
-  { find: /^\[data-theme="light"\] \{$/m, emit: 'html[data-theme="light"]' },
+  { find: /^:root, \[data-theme="dark"\] \{$/m, emit: 'html[data-theme="dark"],html [data-theme="dark"]' },
+  { find: /^\[data-theme="light"\] \{$/m, emit: 'html[data-theme="light"],html [data-theme="light"]' },
   { find: /^ {2}:root \{$/m, emit: 'html:root', media: '(pointer: coarse)' },
 ];
 

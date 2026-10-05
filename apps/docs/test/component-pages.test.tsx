@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 
 import { parseJsx, printJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
-import { controlsFor, hasPreview, propControls, previewCode, previewTree, defaultValues } from "@/lib/previews"
+import { controlsFor, hasPreview, propControls, previewCode, previewTree, defaultValues, variantTrees, visualEnums } from "@/lib/previews"
 import type { ComponentSpec } from "@/lib/spec"
 import { repoRoot } from "./helpers/tokens"
 
@@ -141,4 +141,43 @@ test("playground routes are gone; redirects live in next.config", () => {
   const config = fs.readFileSync(path.join(repoRoot, "apps/docs/next.config.mjs"), "utf8")
   expect(config).toContain("/playground")
   expect(config).toContain("/components/")
+})
+
+describe("variants", () => {
+  const html = (tree: ReturnType<typeof previewTree>) =>
+    renderToStaticMarkup(<>{renderJsx(tree, { components: scopeComponents, values: { open: false, setOpen: () => {} } })}</>)
+
+  test("visual enums skip the native type prop", () => {
+    const byName = Object.fromEntries(specs.map((s) => [s.name, visualEnums(s).map(([n]) => n)]))
+    expect(byName.button).toEqual(["variant", "size"])
+    expect(byName.input).toEqual(["size"])
+    expect(byName.badge).toEqual(["variant"])
+    expect(byName.token).toEqual(["color"])
+    expect(byName.card).toEqual([])
+  })
+
+  test("one tree per value, in spec order, with unique ids across the group", () => {
+    for (const spec of specs) {
+      for (const [prop, p] of visualEnums(spec)) {
+        const trees = variantTrees(spec, prop)
+        expect(trees.map((t) => t.value)).toEqual(p.values)
+        const markup = trees.map((t) => html(t.tree)).join("")
+        const ids = [...markup.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
+        expect(new Set(ids).size, `${spec.name}.${prop}`).toBe(ids.length)
+      }
+    }
+  })
+
+  test("labels follow their suffixed input", () => {
+    const input = specs.find((s) => s.name === "input")!
+    const sm = variantTrees(input, "size").find((t) => t.value === "sm")!
+    expect(html(sm.tree)).toContain('for="preview-input-size-sm"')
+    expect(html(sm.tree)).toContain('id="preview-input-size-sm"')
+  })
+
+  test("a non-default value shows as a prop in the code", () => {
+    const button = specs.find((s) => s.name === "button")!
+    const lg = variantTrees(button, "size").find((t) => t.value === "lg")!
+    expect(printJsx(lg.tree)).toContain('size="lg"')
+  })
 })

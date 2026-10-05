@@ -43,6 +43,10 @@ export const STATE_VARIANT: Record<string, string> = {
   disabled: "disabled:",
   open: "data-[state=open]:",
   invalid: "aria-invalid:",
+  // Set by the select primitive: data-placeholder on the trigger while no value is picked, data-highlighted on the
+  // option under the pointer or the arrow keys.
+  placeholder: "data-placeholder:",
+  highlighted: "data-highlighted:",
 }
 
 const PART_VARIANT: Record<string, string> = {
@@ -58,6 +62,11 @@ const PART_VARIANT: Record<string, string> = {
   overlay: "",
   close: "",
   swatch: "",
+  // Select parts: trigger button, option, its check mark, and the carets of a list that scrolls.
+  trigger: "",
+  item: "",
+  indicator: "",
+  scrollButton: "",
   // Placeholder text on the input itself (placeholder:text-*).
   placeholder: "placeholder:",
 }
