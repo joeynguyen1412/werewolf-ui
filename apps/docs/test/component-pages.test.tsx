@@ -84,6 +84,58 @@ describe("Input preview is accessible", () => {
   })
 })
 
+// Agents copy spec examples, so every Input example must follow the spec's own guideline (a visible label
+// pointing at the input's id, never aria-label alone) in the same field markup as the preview.
+describe("Input examples have a visible label", () => {
+  const spec = specs.find((s) => s.name === "input")!
+  const render = (code: string) =>
+    renderToStaticMarkup(<>{renderJsx(parseJsx(code), { components: scopeComponents, values: { open: false, setOpen: () => {} } })}</>)
+  const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  const idsIn = (markup: string) => [...markup.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])
+  // The invalid preview has every part an example field copies: wrapper, label and error text.
+  const preview = renderToStaticMarkup(
+    <>{renderJsx(previewTree(spec, { ...defaultValues(controlsFor(spec)), "aria-invalid": true }), { components: scopeComponents })}</>
+  )
+  const previewClass = (tag: string) => escape(preview.match(new RegExp(`<${tag}\\b[^>]* class="([^"]+)"`))![1])
+  const field = { wrapper: previewClass("div"), label: previewClass("label"), error: previewClass("p") }
+
+  for (const example of spec.examples) {
+    test(`${example.title}: every field uses the preview's wrapper, label and error classes`, () => {
+      const out = render(example.code)
+      for (const [, id] of out.matchAll(/<input\b[^>]* id="([^"]+)"/g)) {
+        const label = `<label(?=[^>]* for="${escape(id)}")(?=[^>]* class="${field.label}")[^>]*>[^<]+</label>`
+        expect(out, `field ${id}`).toMatch(new RegExp(`<div class="${field.wrapper}">${label}<input\\b[^>]* id="${escape(id)}"`))
+      }
+      for (const [, id] of out.matchAll(/ aria-describedby="([^"]+)"/g)) {
+        const error = `<p(?=[^>]* id="${escape(id)}")(?=[^>]* class="${field.error}")[^>]*>[^<]+</p>`
+        expect(out, `error text ${id} right after its input, inside the wrapper`).toMatch(new RegExp(`/>${error}</div>`))
+      }
+    })
+  }
+
+  for (const example of spec.examples) {
+    test(`${example.title}: every <input> has a <label for> that points at its id`, () => {
+      const out = render(example.code)
+      const inputs = out.match(/<input\b[^>]*>/g) ?? []
+      expect(inputs.length, "example renders no <input>").toBeGreaterThan(0)
+      for (const tag of inputs) {
+        const id = tag.match(/ id="([^"]+)"/)?.[1]
+        expect(id, `${tag} has no id`).toBeTruthy()
+        expect(out, `no visible <label for="${id}">`).toMatch(new RegExp(`<label[^>]* for="${escape(id!)}"[^>]*>[^<]*\\S[^<]*</label>`))
+        expect(tag, "aria-label overrides the visible label").not.toMatch(/ aria-label="/)
+      }
+    })
+  }
+
+  test("example ids are unique on the page (examples, preview, page chrome)", () => {
+    const chrome = ["apps/docs/app/layout.tsx", "apps/docs/app/sidebar.tsx", "apps/docs/app/components/component-doc.tsx"].flatMap((f) =>
+      idsIn(fs.readFileSync(path.join(repoRoot, f), "utf8"))
+    )
+    const ids = [...spec.examples.flatMap((e) => idsIn(render(e.code))), ...idsIn(preview), ...chrome]
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
+  })
+})
+
 test("playground routes are gone; redirects live in next.config", () => {
   expect(fs.existsSync(path.join(repoRoot, "apps/docs/app/playground"))).toBe(false)
   const config = fs.readFileSync(path.join(repoRoot, "apps/docs/next.config.mjs"), "utf8")

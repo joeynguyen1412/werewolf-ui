@@ -108,12 +108,21 @@
     ]
   },
   "examples": [
-    { "title": "Default", "code": "<label htmlFor=\"email\">Email</label>\n<Input id=\"email\" type=\"email\" placeholder=\"you@example.com\" />" },
-    { "title": "Disabled", "code": "<Input disabled aria-label=\"Workspace\" defaultValue=\"Personal\" />" },
-    { "title": "Readonly", "code": "<Input readOnly aria-label=\"API key\" defaultValue=\"wolf_sk_4f9a...\" />" },
+    {
+      "title": "Default",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"email\" className=\"text-sm text-text-primary\">Email</label>\n  <Input id=\"email\" type=\"email\" placeholder=\"you@example.com\" />\n</div>"
+    },
+    {
+      "title": "Disabled",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"workspace\" className=\"text-sm text-text-primary\">Workspace</label>\n  <Input id=\"workspace\" disabled defaultValue=\"Personal\" />\n</div>"
+    },
+    {
+      "title": "Readonly",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"api-key\" className=\"text-sm text-text-primary\">API key</label>\n  <Input id=\"api-key\" readOnly defaultValue=\"wolf_sk_4f9a...\" />\n</div>"
+    },
     {
       "title": "Invalid",
-      "code": "<label htmlFor=\"signup-email\">Email</label>\n<Input id=\"signup-email\" type=\"email\" aria-invalid=\"true\" aria-describedby=\"signup-email-error\" defaultValue=\"not-an-email\" />\n<p id=\"signup-email-error\" className=\"text-text-danger\">Enter an email like you@example.com.</p>"
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"signup-email\" className=\"text-sm text-text-primary\">Email</label>\n  <Input id=\"signup-email\" type=\"email\" aria-invalid=\"true\" aria-describedby=\"signup-email-error\" defaultValue=\"not-an-email\" />\n  <p id=\"signup-email-error\" className=\"text-sm text-text-danger\">Enter an email like you@example.com.</p>\n</div>"
     }
   ]
 }

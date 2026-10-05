@@ -77,7 +77,6 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
 
 export const scopeComponents = Object.fromEntries(Object.entries(exampleScope).map(([n, s]) => [n, s.component]))
 
-/** Import lines for the given element names, one per module, names sorted. Plain HTML tags are skipped. */
 export function importsFor(names: string[]): string[] {
   const byModule = new Map<string, Set<string>>()
   for (const n of names) {
