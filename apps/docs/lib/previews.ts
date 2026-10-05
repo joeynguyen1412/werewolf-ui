@@ -1,0 +1,156 @@
+// The interactive preview on each component page: controls from the spec's props, a few content
+// controls per component, and a template that turns the current values into one JSX tree. The same
+// tree is rendered and printed, so the code under the preview is always what is on screen.
+import type { ComponentSpec } from "@/lib/spec"
+import { el, namesIn, printJsx, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
+import { importsFor } from "@/lib/example-scope"
+
+export type Control =
+  | { name: string; kind: "select"; options: string[]; default: string; description?: string; source: "prop" | "content" }
+  | { name: string; kind: "switch"; default: boolean; description?: string; source: "prop" | "content" }
+  | { name: string; kind: "text"; default: string; description?: string; source: "prop" | "content" }
+
+export type Values = Record<string, string | boolean>
+
+/** One control per spec prop: enum is a select, boolean a switch, string a text field. */
+export function propControls(spec: ComponentSpec): Control[] {
+  return Object.entries(spec.props).flatMap(([name, prop]): Control[] => {
+    const base = { name, description: prop.description, source: "prop" as const }
+    switch (prop.type) {
+      case "enum":
+        return [{ ...base, kind: "select", options: prop.values ?? [], default: String(prop.default ?? prop.values?.[0] ?? "") }]
+      case "boolean":
+        return [{ ...base, kind: "switch", default: prop.default === true }]
+      case "string":
+      case "number":
+        return [{ ...base, kind: "text", default: prop.default === undefined ? "" : String(prop.default) }]
+      default:
+        return [] // node and function props have no control
+    }
+  })
+}
+
+/** Spec props as attributes, only where the value differs from the spec default. */
+function propAttrs(spec: ComponentSpec, values: Values, skip: string[] = []): Record<string, AttrValue | undefined> {
+  const out: Record<string, AttrValue | undefined> = {}
+  for (const c of propControls(spec)) {
+    if (skip.includes(c.name)) continue
+    const v = values[c.name]
+    if (v === undefined || v === c.default || v === "") continue
+    out[c.name] = c.kind === "switch" ? v === true : (v as string)
+  }
+  return out
+}
+
+type Template = { content: Control[]; build: (spec: ComponentSpec, v: Values) => JsxNode[] }
+
+const text = (name: string, value: string): Control => ({ name, kind: "text", default: value, source: "content" })
+const toggle = (name: string, value: boolean): Control => ({ name, kind: "switch", default: value, source: "content" })
+const choice = (name: string, options: string[], value: string): Control => ({ name, kind: "select", options, default: value, source: "content" })
+
+const icon = (name: string, size: number) => el(name, { size, weight: "regular" })
+
+const TEMPLATES: Record<string, Template> = {
+  badge: {
+    content: [text("label", "Beta"), toggle("icon", false)],
+    build: (spec, v) => [el("Badge", propAttrs(spec, v), v.icon && icon("CheckIcon", 12), String(v.label))],
+  },
+  button: {
+    content: [text("label", "Save"), choice("icon", ["none", "leading", "trailing"], "none")],
+    build: (spec, v) => {
+      // DESIGN.md 9.1: icons are 16px in sm and md controls, 20px in lg.
+      const glyph = icon(v.icon === "trailing" ? "ArrowRightIcon" : "PlusIcon", v.size === "lg" ? 20 : 16)
+      const inner = [v.icon === "leading" && glyph, String(v.label), v.icon === "trailing" && glyph]
+      return [el("Button", propAttrs(spec, v), ...(v.asChild ? [el("a", { href: "#preview" }, ...inner)] : inner))]
+    },
+  },
+  input: {
+    content: [text("placeholder", "Email"), text("defaultValue", ""), toggle("aria-invalid", false)],
+    build: (spec, v) => [
+      el("Input", {
+        ...propAttrs(spec, v),
+        "aria-invalid": v["aria-invalid"] === true || undefined,
+        placeholder: String(v.placeholder) || undefined,
+        defaultValue: String(v.defaultValue) || undefined,
+      }),
+    ],
+  },
+  card: {
+    content: [toggle("header", true), toggle("action", false), toggle("footer", true)],
+    build: (_spec, v) => [
+      el(
+        "Card",
+        {},
+        v.header &&
+          el(
+            "CardHeader",
+            {},
+            el("CardTitle", {}, "Project"),
+            el("CardDescription", {}, "Last edited 2 hours ago."),
+            v.action && el("CardAction", {}, el("Button", { variant: "secondary", size: "sm" }, "Share"))
+          ),
+        el("CardContent", {}, "Design tokens and components for vibe coders."),
+        v.footer && el("CardFooter", {}, el("Button", { variant: "secondary" }, "Cancel"), el("Button", {}, "Save"))
+      ),
+    ],
+  },
+  dialog: {
+    content: [text("title", "Rename project")],
+    build: (spec, v) => [
+      el(
+        "Dialog",
+        v.open ? { open: { ref: "open" }, onOpenChange: { ref: "setOpen" } } : {},
+        el("DialogTrigger", { asChild: true }, el("Button", {}, "Rename project")),
+        el(
+          "DialogContent",
+          { ...propAttrs(spec, v, ["open"]) },
+          el("DialogHeader", {}, el("DialogTitle", {}, String(v.title)), el("DialogDescription", {}, "Pick a name your team will recognize.")),
+          el(
+            "DialogFooter",
+            {},
+            el("DialogClose", { asChild: true }, el("Button", { variant: "secondary" }, "Cancel")),
+            el("Button", {}, "Save")
+          )
+        )
+      ),
+    ],
+  },
+  token: {
+    content: [text("label", "spacing-md"), toggle("icon", false)],
+    build: (spec, v) => [el("Token", propAttrs(spec, v), v.icon && icon("RulerIcon", 12), String(v.label))],
+  },
+}
+
+export const hasPreview = (name: string) => name in TEMPLATES
+
+export function controlsFor(spec: ComponentSpec): Control[] {
+  return [...propControls(spec), ...(TEMPLATES[spec.name]?.content ?? [])]
+}
+
+export const defaultValues = (controls: Control[]): Values => Object.fromEntries(controls.map((c) => [c.name, c.default]))
+
+/** Props that do not apply with the current selection. Keep them visible but disabled. */
+export function inactiveControls(name: string, values: Values): Set<string> {
+  if (name === "button" && values.asChild === true) return new Set(["disabled", "type"])
+  return new Set()
+}
+
+export function previewTree(spec: ComponentSpec, values: Values): JsxNode[] {
+  const t = TEMPLATES[spec.name]
+  if (!t) throw new Error(`no preview template for ${spec.name}`)
+  return t.build(spec, values)
+}
+
+/** The code shown under the preview: imports, any state the tree reads, then the JSX. */
+export function previewCode(tree: JsxNode[]): string {
+  const refs = new Set<string>()
+  const walk = (ns: JsxNode[]) =>
+    ns.forEach((n) => {
+      if (n.type !== "element") return
+      Object.values(n.props).forEach((v) => typeof v === "object" && refs.add(v.ref))
+      walk(n.children)
+    })
+  walk(tree)
+  const state = refs.has("open") ? [`const [open, setOpen] = React.useState(true)`, ""] : []
+  return [...importsFor(namesIn(tree)), "", ...state, printJsx(tree)].join("\n")
+}

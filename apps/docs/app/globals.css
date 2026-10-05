@@ -3,5 +3,5 @@
 @import "../../../dist/tokens/web/tailwind.css";
 
 @source "../../../registry";
-/* The playground shows states statically with classes it reads from the specs at runtime (stateClasses). */
+/* Component pages may show states statically with classes read from the specs at runtime (stateClasses). */
 @source inline("overlay-{hover,pressed}{,-on-accent,-on-danger,-on-success,-on-warning} focus-ring motion-safe:scale-pressed");

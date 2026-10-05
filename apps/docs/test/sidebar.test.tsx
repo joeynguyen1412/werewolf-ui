@@ -1,9 +1,10 @@
 import fs from "node:fs"
 import path from "node:path"
-import { describe, expect, test } from "vitest"
+import { beforeAll, describe, expect, test } from "vitest"
+import { build } from "@werewolf-ui/tokens/build"
 import { renderToStaticMarkup } from "react-dom/server"
 
-import { components, componentHref, demos, isActive, nav } from "@/lib/nav"
+import { components, componentHref, isActive, nav } from "@/lib/nav"
 import { NavContent } from "@/app/sidebar"
 import GettingStartedPage, { registryUrl } from "@/app/page"
 import ComponentPage, { dynamicParams, generateStaticParams } from "@/app/components/[name]/page"
@@ -13,6 +14,11 @@ import {
   type HTTPAccessFallbackError,
 } from "next/dist/client/components/http-access-fallback/http-access-fallback"
 import { repoRoot } from "./helpers/tokens"
+
+// Component pages read built token JSON. CI runs tests before build:tokens, so build it when missing.
+beforeAll(async () => {
+  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/dark.json"))) await build({ out: path.join(repoRoot, "dist/tokens") })
+}, 60_000)
 
 const registry = JSON.parse(fs.readFileSync(path.join(repoRoot, "registry.json"), "utf8")) as {
   items: { name: string; type: string }[]
@@ -32,34 +38,16 @@ describe("docs sidebar", () => {
     for (const name of uiNames) expect(markup).toContain(`href="/components/${name}"`)
   })
 
+  test("Foundations has Tokens only, no Playground", () => {
+    expect(nav.find((g) => g.label === "Foundations")!.items.map((i) => i.href)).toEqual(["/tokens"])
+  })
+
   test("only the current page is marked aria-current", () => {
-    const markup = renderToStaticMarkup(<NavContent pathname="/playground/input" />)
-    expect(markup.match(/aria-current="page"/g) ?? []).toHaveLength(0)
+    const markup = renderToStaticMarkup(<NavContent pathname="/components/input" />)
+    expect(markup.match(/aria-current="page"/g)).toHaveLength(1)
     const onTokens = renderToStaticMarkup(<NavContent pathname="/tokens" />)
     expect(onTokens.match(/aria-current="page"/g)).toHaveLength(1)
-    expect(isActive("/playground", "/playground/input")).toBe(false)
-  })
-
-  test("every playground route is linked from its component page", () => {
-    // /playground is the Button demo; every other demo lives in app/playground/<name>/page.tsx.
-    const playgroundDir = path.join(repoRoot, "apps/docs/app/playground")
-    const routes = [
-      "/playground",
-      ...fs
-        .readdirSync(playgroundDir, { withFileTypes: true })
-        .filter((d) => d.isDirectory() && fs.existsSync(path.join(playgroundDir, d.name, "page.tsx")))
-        .map((d) => `/playground/${d.name}`),
-    ]
-    const linked = Object.values(demos)
-    for (const route of routes) expect(linked, `${route} has no link in demos (lib/nav.ts)`).toContain(route)
-  })
-
-  test("every demo link points at a real playground route", () => {
-    for (const [name, href] of Object.entries(demos)) {
-      expect(uiNames, name).toContain(name)
-      const dir = path.join(repoRoot, "apps/docs/app", href)
-      expect(fs.existsSync(path.join(dir, "page.tsx")), href).toBe(true)
-    }
+    expect(isActive("/tokens", "/tokens/extra")).toBe(false)
   })
 })
 
@@ -67,9 +55,7 @@ test("menu and close buttons use the same 20px icon size (nav icons are 20px)", 
   const code = fs.readFileSync(path.join(repoRoot, "apps/docs/app/sidebar.tsx"), "utf8")
   expect(code).toContain('<ListIcon size={20} weight="regular"')
   expect(code).toContain('<XIcon size={20} weight="regular"')
-  // Focus ring comes from focus-ring alone (AGENTS.md), never tuned with outline-* classes.
   expect(code).not.toMatch(/outline-offset/)
-  // Icon colors come from icon-* tokens; the active icon uses icon-accent (4.5:1 on accent-muted by formula).
   expect(code).toContain("aria-[current=page]:[&_svg]:text-icon-accent")
   expect(code).not.toMatch(/\[&_svg\]:text-text-/)
 })
@@ -81,7 +67,7 @@ describe("/components/[name]", () => {
   })
 
   for (const name of uiNames) {
-    test(`${name} page renders its title, description and install command`, async () => {
+    test(`${name} page renders its title and install command`, async () => {
       const component = components.find((c) => c.name === name)!
       const markup = renderToStaticMarkup(await ComponentPage({ params: Promise.resolve({ name }) }))
       expect(markup).toContain(`>${component.title}</h1>`)
@@ -90,7 +76,6 @@ describe("/components/[name]", () => {
   }
 
   test("an unknown name calls notFound", async () => {
-    // notFound() throws an error whose digest is NEXT_HTTP_ERROR_FALLBACK;404. Any other error must fail here.
     const error = await ComponentPage({ params: Promise.resolve({ name: "nope" }) }).then(
       () => null,
       (e: unknown) => e,

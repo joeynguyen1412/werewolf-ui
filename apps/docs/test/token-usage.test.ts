@@ -54,3 +54,24 @@ test("the check catches the plain forms", () => {
   expect(found.map((h) => h.tag)).toEqual(["code", "td"])
   expect(textElements(`<Token>{token}</Token>`).filter(({ tag }) => tag !== "Token")).toEqual([])
 })
+
+test("no token name hides in a plain string prop like note or description", () => {
+  const hits: string[] = []
+  for (const f of files) {
+    for (const m of fs.readFileSync(f, "utf8").matchAll(/\b(note|description|title)="([^"]*)"/g)) {
+      const words = m[2].split(/[\s,.:;()]+/).filter((w) => w.includes("-") || w.includes("."))
+      for (const w of words) if (names.has(w) || w.startsWith("seed.")) hits.push(`${rel(f)}: ${m[1]}="…${w}…"`)
+    }
+  }
+  expect(hits, "pass a ReactNode and wrap token names in <Token>").toEqual([])
+})
+
+test("docs show token names in mono", () => {
+  const hits: string[] = []
+  for (const f of files) {
+    for (const m of fs.readFileSync(f, "utf8").matchAll(/<Token\b([^>]*)>/g)) {
+      if (!/font-mono/.test(m[1])) hits.push(`${rel(f)}: <Token${m[1]}>`)
+    }
+  }
+  expect(hits).toEqual([])
+})

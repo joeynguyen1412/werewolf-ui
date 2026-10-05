@@ -3,17 +3,18 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Werewolf docs and playground (Next.js). Serves the local @werewolf registry at /r/{name}.json.",
+  "description": "Werewolf docs (Next.js). Serves the local @werewolf registry at /r/{name}.json.",
   "scripts": {
     "tokens": "node ../../packages/tokens/src/build.mjs",
     "registry": "node scripts/build-registry.mjs",
-    "predev": "npm run tokens && npm run registry",
+    "predev": "npm run tokens && npm run registry && npm run theme-variants",
     "dev": "next dev --port 3100",
-    "prebuild": "npm run tokens && npm run registry",
+    "prebuild": "npm run tokens && npm run registry && npm run theme-variants",
     "build": "next build",
     "start": "next start --port 3100",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "theme-variants": "node scripts/build-theme-variants.mjs"
   },
   "devDependencies": {
     "@tailwindcss/node": "4.3.3",

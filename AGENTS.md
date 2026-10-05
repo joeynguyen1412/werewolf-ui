@@ -42,7 +42,7 @@ Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on,
 | `components/<name>.spec.json` | Component specs: props, anatomy, states, token bindings, a11y, examples | `button` (draft, pending review) |
 | `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils`, `button` (pending review) |
 | `components.json` | Install config, declares the `@werewolf` registry (local URL until a domain is set) | Pending review |
-| `apps/docs/` | Next.js playground (`/playground`), serves the registry at `/r/<name>.json`, registry and spec tests | Pending review |
+| `apps/docs/` | Next.js docs (`/components/<name>`, `/tokens`), serves the registry at `/r/<name>.json`, registry and spec tests | Pending review |
 
 Not in the repo yet: `llms.txt`, `.cursor/rules`, docs pages beyond the playground.
 
@@ -60,7 +60,7 @@ npm test -w @werewolf-ui/docs            # registry, spec, class and Button test
 npm run build:tokens                     # build from tokens/seed.json (accent #111111)
 node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out dist/tokens   # build from another seed
 
-npm run dev                              # playground at http://localhost:3100/playground (builds tokens and registry first)
+npm run dev                              # docs at http://localhost:3100 (builds tokens, registry and theme variants first)
 ```
 
 Build output goes to `dist/tokens/` (git-ignored, never commit it):
@@ -205,7 +205,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | `init` writes agent rules into the user's `AGENTS.md` and `.cursor/rules` | Planned | CLI |
 | Component specs `components/<name>.spec.json` (props, variants, slots, states, token bindings, a11y role, examples) | Pending review: schema and `button` | `components/` |
 | Handwritten React components, published as the `@werewolf` registry (`components.json`) | Pending review: `button`. Next: input, card, dialog, badge (after Button review) | `registry/werewolf/` |
-| Docs and playground (Next.js) from specs | Pending review: `/playground` (Button, dark and light side by side) | `apps/docs/` |
+| Docs (Next.js) from specs | `/components/<name>` interactive docs, `/tokens` | `apps/docs/` |
 | `llms.txt`, a `.md` per docs page | Planned | |
 | Registry item that installs the tokens into a consumer app | Planned (with `npx werewolf-ui init`) | |
 | Native component codegen (SwiftUI, Compose) from specs | Planned for v2 | |

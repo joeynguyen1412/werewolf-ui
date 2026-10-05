@@ -4,11 +4,11 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { FlaskIcon, ListIcon, PaletteIcon, RocketLaunchIcon, XIcon } from "@phosphor-icons/react"
+import { ListIcon, PaletteIcon, RocketLaunchIcon, XIcon } from "@phosphor-icons/react"
 
 import { isActive, nav, type NavItem } from "@/lib/nav"
 
-const icons = { "getting-started": RocketLaunchIcon, tokens: PaletteIcon, playground: FlaskIcon }
+const icons = { "getting-started": RocketLaunchIcon, tokens: PaletteIcon }
 
 const itemClassName = [
   "flex h-element-md items-center gap-sm rounded-element px-md text-md text-text-secondary",

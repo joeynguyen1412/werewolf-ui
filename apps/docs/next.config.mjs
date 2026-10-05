@@ -7,6 +7,12 @@ const root = path.resolve(import.meta.dirname, '../..');
 const nextConfig = {
   turbopack: { root },
   outputFileTracingRoot: root,
+  async redirects() {
+    return [
+      { source: '/playground', destination: '/components/button', permanent: true },
+      { source: '/playground/:name', destination: '/components/:name', permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;
