@@ -1,5 +1,6 @@
 // Groups every color-* token for the Colors page. Rules run in order and the first match wins,
-// so a token lands in exactly one group: hue, then status, then accent, then its role prefix.
+// so a token lands in exactly one group. Same split as docs/foundations/color.md: overlays (including the
+// on-solid ones) stay in Overlay, text-on-muted belongs to Accent, then hue, status, accent, role prefix.
 export const HUES = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"] as const
 export const STATUSES = ["danger", "success", "warning"] as const
 
@@ -10,13 +11,13 @@ const segments = (token: string) => token.replace(/^color-/, "").split("-")
 
 export function colorGroup(token: string): ColorGroup {
   const s = segments(token)
+  if (s[0] === "overlay") return "Overlay"
   if (s.some((x) => (HUES as readonly string[]).includes(x))) return "Hues"
   if (s.some((x) => (STATUSES as readonly string[]).includes(x))) return "Status"
-  if (s.includes("accent")) return "Accent"
+  if (s.includes("accent") || token === "color-text-on-muted") return "Accent"
   if (s[0] === "background") return "Background"
   if (s[0] === "text") return "Text"
   if (s[0] === "icon") return "Icon"
-  if (s[0] === "overlay") return "Overlay"
   return "Border" // color-border-*, color-focus-ring
 }
 

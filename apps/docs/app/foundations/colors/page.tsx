@@ -9,19 +9,19 @@ export const metadata: Metadata = { title: "Colors · Werewolf docs" }
 type Mode = "light" | "dark"
 const MODES: Mode[] = ["light", "dark"]
 
-const NOTES: Record<ColorGroup, React.ReactNode> = {
-  Background: "Fills for the page and the layers on it: page, surface, raised, sunken, plus inverse, disabled and glass.",
-  Text: "Text on neutral surfaces, from primary down to disabled.",
-  Icon: "Icons on neutral surfaces. An icon on a solid fill uses the matching on-* token.",
-  Border: "Dividers, control outlines and the focus ring.",
-  Overlay: "Hover and pressed layers that sit on top of a fill, and the scrim behind dialogs.",
-  Accent: (
-    <>
-      The brand color, set by <Token className="font-mono">seed.accent</Token>, and what sits on it.
-    </>
-  ),
-  Hues: "Nine hues for tags, charts and categories. Each has a soft background, text, text on the solid fill, a border and the solid itself.",
-  Status: "Danger, success and warning. The same set as a hue, plus icons and overlays for solid fills.",
+// Copy from the "Use for" column and the hue and status sections of docs/foundations/color.md.
+const NOTES: Record<ColorGroup, string> = {
+  Background:
+    "App canvas, cards, popovers and menus, inputs and wells, inverted blocks. Disabled and glass are pending review: disabled controls, translucent panels behind a backdrop blur.",
+  Text: "Body and headings, supporting text, hints, disabled labels, text on inverse.",
+  Icon: "Icons next to primary or secondary text, icons in disabled controls.",
+  Border: "Dividers and outlines, emphasized outlines, form control edges (3:1), glass edges, keyboard focus.",
+  Overlay:
+    "Hover and pressed states on neutral fills, dimming behind dialogs. The on-solid layers are pending review: hover and pressed on accent, danger, success and warning.",
+  Accent: "Primary actions, selected states, links.",
+  Hues: "Nine hues, five tokens each: the solid for chart series, status dots and avatars, a soft background and a border for badges, banners and tags, text on the soft background, and text on the solid.",
+  Status:
+    "Danger, success and warning are aliases of red, green and yellow. They are the only solids that take text and icons, and only with their own on-* tokens.",
 }
 
 const slug = (group: string) => group.toLowerCase()

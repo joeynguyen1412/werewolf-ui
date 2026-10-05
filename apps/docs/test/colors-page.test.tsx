@@ -24,10 +24,12 @@ test("every color token lands in exactly one group, and no group is empty", () =
 
 test("grouping rules", () => {
   expect(colorGroup("color-text-on-red")).toBe("Hues")
-  expect(colorGroup("color-overlay-hover-on-danger")).toBe("Status")
+  expect(colorGroup("color-overlay-hover-on-danger")).toBe("Overlay")
+  expect(colorGroup("color-overlay-pressed-on-accent")).toBe("Overlay")
+  expect(colorGroup("color-icon-on-danger")).toBe("Status")
   expect(colorGroup("color-icon-on-accent")).toBe("Accent")
   expect(colorGroup("color-focus-ring")).toBe("Border")
-  expect(colorGroup("color-text-on-muted")).toBe("Text")
+  expect(colorGroup("color-text-on-muted")).toBe("Accent")
   expect(colorGroup("color-overlay-scrim")).toBe("Overlay")
 })
 
