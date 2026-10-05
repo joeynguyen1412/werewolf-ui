@@ -137,7 +137,7 @@
       "Return focus to the trigger on close."
     ],
     "dont": [
-      "Don't use Dialog to confirm a destructive action. Use AlertDialog (coming soon), which focuses Cancel first and doesn't close on a scrim click.",
+      "Don't use Dialog to confirm a destructive action. Use AlertDialog, which focuses Cancel first and doesn't close on a scrim click.",
       "Don't open a dialog from a dialog.",
       "Don't use a dialog for long forms or reading; use a page or sheet.",
       "Don't leave out DialogTitle. If it shouldn't show, make it sr-only.",

@@ -51,6 +51,27 @@ const choice = (name: string, options: string[], value: string): Control => ({ n
 const icon = (name: string, size: number) => el(name, { size, weight: "regular" })
 
 const TEMPLATES: Record<string, Template> = {
+  "alert-dialog": {
+    content: [],
+    build: (_spec, v) => [
+      el(
+        "AlertDialog",
+        v.open ? { open: { ref: "open" }, onOpenChange: { ref: "setOpen" } } : {},
+        el("AlertDialogTrigger", { asChild: true }, el("Button", { variant: "destructive-soft" }, "Delete project")),
+        el(
+          "AlertDialogContent",
+          {},
+          el(
+            "AlertDialogHeader",
+            {},
+            el("AlertDialogTitle", {}, "Delete project?"),
+            el("AlertDialogDescription", {}, "This removes the project and all its files for everyone on your team. You can't undo it.")
+          ),
+          el("AlertDialogFooter", {}, el("AlertDialogCancel", {}, "Cancel"), el("AlertDialogAction", {}, "Delete project"))
+        )
+      ),
+    ],
+  },
   badge: {
     content: [text("label", "Beta"), toggle("icon", false)],
     build: (spec, v) => [el("Badge", propAttrs(spec, v), v.icon && icon("CheckIcon", 12), String(v.label))],

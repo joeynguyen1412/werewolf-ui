@@ -2,6 +2,17 @@
 import type * as React from "react"
 import { ArrowRightIcon, CheckIcon, PlusIcon, RulerIcon, TrashIcon, UserIcon } from "@phosphor-icons/react"
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/registry/werewolf/ui/alert-dialog"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/registry/werewolf/ui/card"
@@ -22,6 +33,15 @@ const ui = (file: string) => `@/components/ui/${file}`
 const ICONS = "@phosphor-icons/react"
 
 export const exampleScope: Record<string, { component: React.ElementType; from: string }> = {
+  AlertDialog: { component: AlertDialog, from: ui("alert-dialog") },
+  AlertDialogTrigger: { component: AlertDialogTrigger, from: ui("alert-dialog") },
+  AlertDialogContent: { component: AlertDialogContent, from: ui("alert-dialog") },
+  AlertDialogHeader: { component: AlertDialogHeader, from: ui("alert-dialog") },
+  AlertDialogTitle: { component: AlertDialogTitle, from: ui("alert-dialog") },
+  AlertDialogDescription: { component: AlertDialogDescription, from: ui("alert-dialog") },
+  AlertDialogFooter: { component: AlertDialogFooter, from: ui("alert-dialog") },
+  AlertDialogCancel: { component: AlertDialogCancel, from: ui("alert-dialog") },
+  AlertDialogAction: { component: AlertDialogAction, from: ui("alert-dialog") },
   Badge: { component: Badge, from: ui("badge") },
   Button: { component: Button, from: ui("button") },
   Card: { component: Card, from: ui("card") },

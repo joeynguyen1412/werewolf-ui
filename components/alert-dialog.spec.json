@@ -1,0 +1,136 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "alert-dialog",
+  "title": "AlertDialog",
+  "description": "A modal that asks the user to confirm a destructive action. Same look as Dialog but narrower, with no corner close. Focus starts on Cancel, and a scrim click does not close it.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "alertdialog",
+    "keyboard": [
+      {
+        "keys": "Escape",
+        "action": "Cancels: closes the dialog and returns focus to the trigger."
+      },
+      {
+        "keys": "Tab",
+        "action": "Cycles focus inside the dialog (focus trap)."
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "Activates the focused button. Cancel has focus when the dialog opens."
+      }
+    ],
+    "notes": [
+      "role=\"alertdialog\", named by AlertDialogTitle (aria-labelledby) and described by AlertDialogDescription (aria-describedby). Both are required.",
+      "Traps focus and hides the rest of the page from assistive tech (aria-hidden on siblings), same as Dialog.",
+      "Focus moves to AlertDialogCancel on open, so a stray Enter doesn't destroy anything.",
+      "No corner close and no close on a scrim click. Cancel and Escape are the only ways out besides the action.",
+      "Focus returns to the trigger on close."
+    ]
+  },
+  "anatomy": {
+    "root": "Root. Controls open state.",
+    "overlay": "Scrim behind the content. color-overlay-scrim. Clicking it does nothing.",
+    "content": "The floating panel: Dialog's panel, at most max-w-md wide.",
+    "header": "Title and description, left-aligned. No icon in v1.",
+    "title": "Accessible name. States the question (\"Delete project?\").",
+    "description": "Required. Says what will happen and that it can't be undone.",
+    "footer": "Cancel (secondary) then the action (destructive). Cancel sits left on desktop and at the bottom on mobile."
+  },
+  "props": {
+    "open": {
+      "type": "boolean",
+      "description": "Controlled open state.",
+      "platforms": [
+        "web"
+      ]
+    }
+  },
+  "slots": {
+    "trigger": {
+      "description": "Element that opens the dialog."
+    },
+    "title": {
+      "description": "The question, required for a11y.",
+      "required": true
+    },
+    "description": {
+      "description": "What happens if the user confirms. Required.",
+      "required": true
+    },
+    "cancel": {
+      "description": "AlertDialogCancel: closes only. Secondary button by default.",
+      "required": true
+    },
+    "action": {
+      "description": "AlertDialogAction: closes and runs the destructive action. Destructive button by default, labeled with the action.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "open"
+  ],
+  "tokens": {
+    "base": {
+      "overlay": {
+        "background-color": "color-overlay-scrim"
+      },
+      "content": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "border-radius": "radius-page",
+        "border-width": "border-width",
+        "box-shadow": "shadow-high",
+        "padding": "spacing-xl",
+        "gap": "spacing-lg",
+        "font-family": "font-family-sans",
+        "color": "color-text-primary"
+      },
+      "header": {
+        "gap": "spacing-sm"
+      },
+      "title": {
+        "color": "color-text-primary",
+        "font-size": "font-size-lg",
+        "font-weight": "font-weight-medium"
+      },
+      "description": {
+        "color": "color-text-secondary",
+        "font-size": "font-size-sm"
+      },
+      "footer": {
+        "gap": "spacing-sm"
+      }
+    },
+    "states": {
+      "open": {
+        "overlay": {
+          "background-color": "color-overlay-scrim"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use it only to confirm an action that destroys data or can't be undone.",
+      "Write the title as the question and the action button as the verb plus the object (\"Delete project\").",
+      "Say in the description what is lost and for whom.",
+      "Keep Cancel first in the footer markup; the footer puts it left on desktop and at the bottom on mobile."
+    ],
+    "dont": [
+      "Don't label the action \"Continue\", \"OK\" or \"Yes\".",
+      "Don't add a corner close or close on a scrim click.",
+      "Don't move initial focus to the action button.",
+      "Don't use it for forms or non-destructive choices; use Dialog.",
+      "Don't leave out AlertDialogDescription."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Delete project",
+      "code": "<AlertDialog>\n  <AlertDialogTrigger asChild>\n    <Button variant=\"destructive-soft\">Delete project</Button>\n  </AlertDialogTrigger>\n  <AlertDialogContent>\n    <AlertDialogHeader>\n      <AlertDialogTitle>Delete project?</AlertDialogTitle>\n      <AlertDialogDescription>This removes the project and all its files for everyone on your team. You can't undo it.</AlertDialogDescription>\n    </AlertDialogHeader>\n    <AlertDialogFooter>\n      <AlertDialogCancel>Cancel</AlertDialogCancel>\n      <AlertDialogAction>Delete project</AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>"
+    }
+  ]
+}

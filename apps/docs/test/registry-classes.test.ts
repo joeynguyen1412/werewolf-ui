@@ -48,8 +48,11 @@ async function generates(candidate: string) {
 
 describe.each(registryFiles.filter((f) => f.endsWith(".tsx")))("%s", (file) => {
   test("every class resolves against the Werewolf Tailwind theme", async () => {
-    const candidates = classCandidates(fs.readFileSync(file, "utf8"))
-    expect(candidates.length).toBeGreaterThan(10)
+    const source = fs.readFileSync(file, "utf8")
+    const candidates = classCandidates(source)
+    // A component that reuses another one's class strings (AlertDialog imports Dialog's) only adds a few of its own.
+    const reusesClasses = /^import \{[^}]*ClassName[^}]*\} from "@\/registry\/werewolf\/ui\//m.test(source)
+    expect(candidates.length).toBeGreaterThan(reusesClasses ? 0 : 10)
     const unknown: string[] = []
     for (const c of candidates) if (!(await generates(c))) unknown.push(c)
     expect(unknown, `${rel(file)}: classes with no CSS (typo, removed Tailwind default, or wrong property for the token)`).toEqual([])
