@@ -3,8 +3,8 @@
 import * as React from "react"
 import { DesktopIcon, MoonIcon, SunIcon } from "@phosphor-icons/react"
 
-import { cn } from "@/registry/werewolf/lib/utils"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
+import { Tabs, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import {
   applyPrefs,
   PREFS_KEY,
@@ -71,26 +71,16 @@ export function SiteSettings() {
 
   return (
     <div className="flex flex-wrap items-center gap-md">
-      <div role="radiogroup" aria-label="Theme" className="inline-flex gap-xs rounded-element border border-border bg-background-sunken p-xs">
-        {THEMES.map(({ value, label, Icon }) => (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={prefs.theme === value}
-            aria-label={label}
-            title={label}
-            onClick={() => update({ theme: value })}
-            className={cn(
-              "inline-flex size-element-sm items-center justify-center rounded-inner text-icon-secondary",
-              "outline-hidden transition-[color,background-color] duration-fast ease-standard hover:text-icon-primary focus-visible:focus-ring",
-              "aria-checked:bg-background-raised aria-checked:text-icon-primary aria-checked:shadow-low"
-            )}
-          >
-            <Icon size={16} weight={prefs.theme === value ? "fill" : "regular"} aria-hidden />
-          </button>
-        ))}
-      </div>
+      {/* Segmented icon-only Tabs with no panels: what changes is the whole page, so the tabs point at no panel. */}
+      <Tabs value={prefs.theme} onValueChange={(value) => update({ theme: value as ThemePref })}>
+        <TabsList variant="segmented" aria-label="Theme">
+          {THEMES.map(({ value, label, Icon }) => (
+            <TabsTrigger key={value} value={value} iconOnly aria-label={label} title={label} aria-controls={undefined}>
+              <Icon size={16} weight={prefs.theme === value ? "fill" : "regular"} aria-hidden />
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
       <div className="flex items-center gap-sm text-sm text-text-secondary">
         <label htmlFor="site-accent">Accent</label>

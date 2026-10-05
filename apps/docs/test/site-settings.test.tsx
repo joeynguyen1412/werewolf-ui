@@ -25,6 +25,20 @@ describe("SiteSettings markup", () => {
     const visibleSelects = (out.match(/<select\b[^>]*>/g) ?? []).filter((tag) => !tag.includes('aria-hidden="true"'))
     expect(visibleSelects).toEqual([])
   })
+
+  test("Theme is a segmented tab list of three named icon-only tabs that point at no panel", () => {
+    const out = renderToStaticMarkup(<SiteSettings />)
+    const list = out.match(/<div[^>]*role="tablist"[^>]*>/)?.[0] ?? ""
+    expect(list).toContain('aria-label="Theme"')
+    expect(list).toContain('data-variant="segmented"')
+    const tabs = out.match(/<button[^>]*role="tab"[^>]*>/g) ?? []
+    expect(tabs.map((t) => t.match(/aria-label="([^"]*)"/)?.[1])).toEqual(["System", "Light", "Dark"])
+    for (const t of tabs) {
+      expect(t).toContain('data-icon-only="true"')
+      expect(t).not.toContain("aria-controls")
+    }
+    expect(tabs[0]).toContain('aria-selected="true"')
+  })
 })
 
 describe("SiteSettings behavior", () => {
@@ -63,6 +77,17 @@ describe("SiteSettings behavior", () => {
     await settle()
     expect(styleText()).toBe(VARIANTS.accents.blue.css + VARIANTS.densities.compact.css)
     expect(JSON.parse(localStorage.getItem(PREFS_KEY)!).css).toBe(styleText())
+  })
+
+  test("picking a theme tab applies and stores it", async () => {
+    await mount()
+    await settle()
+    const light = document.querySelector<HTMLButtonElement>('[role="tab"][aria-label="Light"]')!
+    // The tabs primitive selects on mousedown.
+    await act(async () => light.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 })))
+    expect(light.getAttribute("aria-selected")).toBe("true")
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light")
+    expect(JSON.parse(localStorage.getItem(PREFS_KEY)!).theme).toBe("light")
   })
 
   test("nothing stored: nothing is written", async () => {
