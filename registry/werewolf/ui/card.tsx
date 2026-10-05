@@ -7,7 +7,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 const cardClassName =
   "relative flex flex-col rounded-container border border-border bg-background-surface font-sans text-text-primary"
 
-// A grid so CardAction can sit top right, next to title and description (same API as shadcn).
+// A grid so CardAction can sit top right, next to title and description.
 // One column; CardAction's col-start-2 adds an implicit auto column only when it is there.
 const cardHeaderClassName = "grid auto-rows-min grid-cols-1 items-start gap-sm p-xl"
 

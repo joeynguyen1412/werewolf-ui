@@ -18,14 +18,14 @@
       }
     ],
     "notes": [
-      "Uses Radix Dialog for the focus trap and Escape to close. Radix hides the rest of the page from assistive tech (aria-hidden on siblings); it does not set aria-modal.",
+      "Traps focus and closes on Escape. Hides the rest of the page from assistive tech (aria-hidden on siblings); it does not set aria-modal.",
       "Always provide a DialogTitle (visible or sr-only) so the dialog has an accessible name.",
       "The corner close is a DialogClose with an sr-only \"Close\" label and a Phosphor XIcon. If showCloseButton is false on DialogContent, the footer must have a Cancel or Close.",
       "Do not nest dialogs."
     ]
   },
   "anatomy": {
-    "root": "Radix Root. Controls open state.",
+    "root": "Root. Controls open state.",
     "overlay": "Scrim behind the content. color-overlay-scrim.",
     "content": "The floating panel: raised surface, radius-page, shadow-high, border.",
     "header": "Top block for title and description.",

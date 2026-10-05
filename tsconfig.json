@@ -1,5 +1,5 @@
 {
-  "$comment": "Type-checks the registry source and lets the shadcn CLI resolve the aliases in components.json.",
+  "$comment": "Type-checks the registry source and lets the install CLI resolve the aliases in components.json.",
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["dom", "dom.iterable", "ES2022"],

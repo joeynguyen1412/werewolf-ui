@@ -61,7 +61,7 @@ describe("Card", () => {
     expect(out).toContain(">Body</div>")
   })
 
-  test("CardAction sits top right of the header, with the shadcn data-slot", () => {
+  test("CardAction sits top right of the header, with the card-action data-slot", () => {
     const out = html(
       <CardHeader>
         <CardTitle>Project</CardTitle>
