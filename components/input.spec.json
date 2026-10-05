@@ -108,7 +108,10 @@
     ]
   },
   "examples": [
-    { "title": "Default", "code": "<label htmlFor=\"email\">Email</label>\n<Input id=\"email\" type=\"email\" placeholder=\"you@example.com\" />" },
+    {
+      "title": "Default",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"email\" className=\"text-sm text-text-primary\">Email</label>\n  <Input id=\"email\" type=\"email\" placeholder=\"you@example.com\" />\n</div>"
+    },
     {
       "title": "Sizes",
       "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"input-size-sm\" className=\"text-sm text-text-primary\">Small</label>\n  <Input id=\"input-size-sm\" size=\"sm\" placeholder=\"Filter rows\" />\n</div>\n<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"input-size-md\" className=\"text-sm text-text-primary\">Medium</label>\n  <Input id=\"input-size-md\" size=\"md\" placeholder=\"Project name\" />\n</div>\n<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"input-size-lg\" className=\"text-sm text-text-primary\">Large</label>\n  <Input id=\"input-size-lg\" size=\"lg\" placeholder=\"Search everything\" />\n</div>"
@@ -123,7 +126,7 @@
     },
     {
       "title": "Invalid",
-      "code": "<label htmlFor=\"signup-email\">Email</label>\n<Input id=\"signup-email\" type=\"email\" aria-invalid=\"true\" aria-describedby=\"signup-email-error\" defaultValue=\"not-an-email\" />\n<p id=\"signup-email-error\" className=\"text-text-danger\">Enter an email like you@example.com.</p>"
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"signup-email\" className=\"text-sm text-text-primary\">Email</label>\n  <Input id=\"signup-email\" type=\"email\" aria-invalid=\"true\" aria-describedby=\"signup-email-error\" defaultValue=\"not-an-email\" />\n  <p id=\"signup-email-error\" className=\"text-sm text-text-danger\">Enter an email like you@example.com.</p>\n</div>"
     }
   ]
 }
