@@ -1,51 +1,131 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, CopyIcon } from "@phosphor-icons/react"
+import { CheckCircleIcon, CheckIcon, CopyIcon, XCircleIcon } from "@phosphor-icons/react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { Input } from "@/registry/werewolf/ui/input"
-import { Token } from "@/registry/werewolf/ui/token"
 import { cn } from "@/registry/werewolf/lib/utils"
-import { bindingsFor, type ComponentSpec } from "@/lib/spec"
+import type { ComponentSpec } from "@/lib/spec"
+import { exampleId, SECTION_TITLES, sectionsFor, variantId, type SectionId } from "@/lib/doc-sections"
+import { usage } from "@/lib/usage"
 import { namesIn, parseJsx, printJsx, renderJsx } from "@/lib/jsx-lite"
 import { importsFor, scopeComponents } from "@/lib/example-scope"
 import {
   controlsFor,
   defaultValues,
-  hasPreview,
   inactiveControls,
   previewCode,
   previewTree,
+  variantTrees,
+  visualEnums,
   type Control,
   type Values,
 } from "@/lib/previews"
+import { OnThisPage } from "./on-this-page"
 
-type TokenValues = { dark: Record<string, string>; light: Record<string, string> }
+// Headings clear the sticky settings bar when reached through an anchor link.
+const anchorClassName = "scroll-mt-(--spacing-4xl)"
 
-export function ComponentDoc({
-  spec,
-  values,
-}: {
-  spec: ComponentSpec
-  values: TokenValues
-}) {
+export function ComponentDoc({ spec }: { spec: ComponentSpec }) {
+  const sections = sectionsFor(spec)
+  const shown = new Set(sections.map((s) => s.id))
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-3xl px-xl py-2xl">
-      <header className="flex flex-col gap-md">
-        <h1 className="text-heading-1">{spec.title}</h1>
-        <p className="max-w-prose text-body text-text-secondary">{spec.description}</p>
-      </header>
+    <div className="mx-auto flex max-w-6xl gap-2xl px-xl py-2xl">
+      <main className="flex min-w-0 flex-1 flex-col gap-3xl">
+        <header className="flex flex-col gap-md">
+          <h1 className="text-heading-1">{spec.title}</h1>
+          <p className="max-w-prose text-body text-text-secondary">{spec.description}</p>
+        </header>
 
-      {hasPreview(spec.name) && <PreviewSection spec={spec} />}
-      <ExamplesSection spec={spec} />
-      <AnatomySection spec={spec} />
-      <PropsSection spec={spec} />
-      <A11ySection spec={spec} />
-      <GuidelinesSection spec={spec} />
-      <TokensSection spec={spec} values={values} />
-      <InstallSection name={spec.name} />
-    </main>
+        {shown.has("preview") && <PreviewSection spec={spec} />}
+        {shown.has("usage") && <UsageSection name={spec.name} />}
+        {shown.has("variants") && <VariantsSection spec={spec} />}
+        {shown.has("examples") && <ExamplesSection spec={spec} />}
+        {shown.has("guidelines") && <GuidelinesSection spec={spec} />}
+        {shown.has("props") && <PropsSection spec={spec} />}
+        {shown.has("anatomy") && <AnatomySection spec={spec} />}
+        {shown.has("a11y") && <A11ySection spec={spec} />}
+        {shown.has("install") && <InstallSection name={spec.name} />}
+      </main>
+      <OnThisPage sections={sections} />
+    </div>
+  )
+}
+
+function Section({ id, className, children }: { id: SectionId; className?: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className={cn("flex flex-col gap-lg", className)}>
+      <h2 id={id} className={cn(anchorClassName, "text-heading-3")}>
+        {SECTION_TITLES[id]}
+      </h2>
+      {children}
+    </section>
+  )
+}
+
+function ListBlock({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div className="flex flex-col gap-sm">
+      <h3 className="text-md font-medium text-text-primary">{title}</h3>
+      <ul className="flex list-disc flex-col gap-sm pl-lg text-sm text-text-secondary">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function UsageSection({ name }: { name: string }) {
+  const { when, whenNot } = usage[name] ?? { when: [], whenNot: [] }
+  return (
+    <Section id="usage">
+      <div className="grid gap-xl md:grid-cols-2">
+        <ListBlock title="When to use" items={when} />
+        <ListBlock title="When not to use" items={whenNot} />
+      </div>
+    </Section>
+  )
+}
+
+function VariantsSection({ spec }: { spec: ComponentSpec }) {
+  return (
+    <Section id="variants" className="gap-2xl">
+      {visualEnums(spec).map(([prop, p]) => (
+        <VariantGroup key={prop} spec={spec} prop={prop} description={p.description} defaultValue={String(p.default ?? "")} />
+      ))}
+    </Section>
+  )
+}
+
+function VariantGroup({ spec, prop, description, defaultValue }: { spec: ComponentSpec; prop: string; description: string; defaultValue: string }) {
+  const variants = React.useMemo(() => variantTrees(spec, prop), [spec, prop])
+  const all = variants.flatMap((v) => v.tree)
+  const id = variantId(prop)
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-md">
+      <div className="flex flex-col gap-xs">
+        <h3 id={id} className={cn(anchorClassName, "font-mono text-md font-medium text-text-primary")}>
+          {prop}
+        </h3>
+        <p className="max-w-prose text-sm text-text-secondary">{description}</p>
+      </div>
+      <ul className="grid grid-cols-2 gap-md sm:grid-cols-3">
+        {variants.map(({ value, tree }) => (
+          <li key={value} className="flex flex-col gap-sm">
+            <div className="flex min-h-24 items-center justify-center rounded-container border border-border bg-background-page p-lg">
+              {renderJsx(tree, { components: scopeComponents, values: { open: false, setOpen: () => {} } })}
+            </div>
+            <p className="flex items-center gap-sm text-sm">
+              <span className="font-mono text-text-primary">{value}</span>
+              {value === defaultValue && <span className="text-text-tertiary">default</span>}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <CodeBlock code={[...importsFor(namesIn(all)), "", printJsx(all)].join("\n")} />
+    </section>
   )
 }
 
@@ -61,10 +141,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
   const reset = () => setValues(defaults)
 
   return (
-    <section aria-labelledby="preview" className="flex flex-col gap-lg">
-      <h2 id="preview" className="text-heading-3">
-        Preview
-      </h2>
+    <Section id="preview">
       <div className="grid gap-lg lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="flex min-h-[240px] items-center justify-center rounded-container border border-border bg-background-page p-xl">
           {renderJsx(tree, { components: scopeComponents, values: { open, setOpen } })}
@@ -72,7 +149,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
         <ControlsPanel controls={controls} values={values} inactive={inactive} onChange={setValues} onReset={reset} />
       </div>
       <CodeBlock code={code} />
-    </section>
+    </Section>
   )
 }
 
@@ -225,14 +302,11 @@ function ControlInput({
 
 function ExamplesSection({ spec }: { spec: ComponentSpec }) {
   return (
-    <section aria-labelledby="examples" className="flex flex-col gap-xl">
-      <h2 id="examples" className="text-heading-3">
-        Examples
-      </h2>
+    <Section id="examples" className="gap-xl">
       {spec.examples.map((example) => (
         <ExampleCard key={example.title} title={example.title} description={example.description} code={example.code} />
       ))}
-    </section>
+    </Section>
   )
 }
 
@@ -242,7 +316,9 @@ function ExampleCard({ title, description, code }: { title: string; description?
   return (
     <div className="flex flex-col gap-md">
       <div className="flex flex-col gap-xs">
-        <h3 className="text-md font-medium text-text-primary">{title}</h3>
+        <h3 id={exampleId(title)} className={cn(anchorClassName, "text-md font-medium text-text-primary")}>
+          {title}
+        </h3>
         {description && <p className="text-sm text-text-secondary">{description}</p>}
       </div>
       <div className="flex min-h-[120px] flex-wrap items-center justify-center gap-md rounded-container border border-border bg-background-page p-xl">
@@ -255,12 +331,8 @@ function ExampleCard({ title, description, code }: { title: string; description?
 
 function AnatomySection({ spec }: { spec: ComponentSpec }) {
   const parts = Object.entries(spec.anatomy)
-  if (!parts.length) return null
   return (
-    <section aria-labelledby="anatomy" className="flex flex-col gap-lg">
-      <h2 id="anatomy" className="text-heading-3">
-        Anatomy
-      </h2>
+    <Section id="anatomy">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
@@ -283,55 +355,84 @@ function AnatomySection({ spec }: { spec: ComponentSpec }) {
           </tbody>
         </table>
       </div>
-    </section>
+    </Section>
   )
 }
 
 function PropsSection({ spec }: { spec: ComponentSpec }) {
   const rows = Object.entries(spec.props)
-  if (!rows.length) return null
+  const slots = Object.entries(spec.slots ?? {})
   return (
-    <section aria-labelledby="props" className="flex flex-col gap-lg">
-      <h2 id="props" className="text-heading-3">
-        Props
-      </h2>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead>
-            <tr className="border-b border-border-strong font-mono text-xs text-text-tertiary">
-              {["Name", "Type", "Values", "Default", "Description"].map((h) => (
-                <th key={h} scope="col" className="py-sm pr-lg font-regular">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(([name, prop]) => (
-              <tr key={name} className="border-b border-border align-top">
-                <td className="py-sm pr-lg font-mono text-text-primary">{name}</td>
-                <td className="py-sm pr-lg font-mono text-xs text-text-secondary">{prop.type}</td>
-                <td className="py-sm pr-lg font-mono text-xs text-text-secondary">{prop.values?.join(" | ") ?? "—"}</td>
-                <td className="py-sm pr-lg font-mono text-xs text-text-secondary">
-                  {prop.default === undefined ? "—" : String(prop.default)}
-                </td>
-                <td className="py-sm text-text-secondary">{prop.description}</td>
+    <Section id="props">
+      {rows.length > 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-border-strong font-mono text-xs text-text-tertiary">
+                {["Name", "Type", "Values", "Default", "Description"].map((h) => (
+                  <th key={h} scope="col" className="py-sm pr-lg font-regular">
+                    {h}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+            </thead>
+            <tbody>
+              {rows.map(([name, prop]) => (
+                <tr key={name} className="border-b border-border align-top">
+                  <td className="py-sm pr-lg font-mono text-text-primary">
+                    {name}
+                    {prop.required && <span className="text-text-tertiary"> required</span>}
+                  </td>
+                  <td className="py-sm pr-lg font-mono text-xs text-text-secondary">{prop.type}</td>
+                  <td className="py-sm pr-lg font-mono text-xs text-text-secondary">{prop.values?.join(" | ") ?? "-"}</td>
+                  <td className="py-sm pr-lg font-mono text-xs text-text-secondary">
+                    {prop.default === undefined ? "-" : String(prop.default)}
+                  </td>
+                  <td className="py-sm text-text-secondary">
+                    {prop.description}
+                    {prop.platforms && <span className="text-text-tertiary"> Only on {prop.platforms.join(", ")}.</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {slots.length > 0 && (
+        <div className="flex flex-col gap-sm">
+          <h3 className="text-md font-medium text-text-primary">Slots</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-border-strong font-mono text-xs text-text-tertiary">
+                  {["Name", "Required", "Description"].map((h) => (
+                    <th key={h} scope="col" className="py-sm pr-lg font-regular">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {slots.map(([name, slot]) => (
+                  <tr key={name} className="border-b border-border align-top">
+                    <td className="py-sm pr-lg font-mono text-text-primary">{name}</td>
+                    <td className="py-sm pr-lg font-mono text-xs text-text-secondary">{slot.required ? "yes" : "no"}</td>
+                    <td className="py-sm text-text-secondary">{slot.description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </Section>
   )
 }
 
 function A11ySection({ spec }: { spec: ComponentSpec }) {
   const { role, keyboard, notes } = spec.a11y
   return (
-    <section aria-labelledby="a11y" className="flex flex-col gap-lg">
-      <h2 id="a11y" className="text-heading-3">
-        Accessibility
-      </h2>
+    <Section id="a11y">
       <p className="text-sm text-text-secondary">
         Role: <code className="font-mono text-text-primary">{role}</code>
       </p>
@@ -366,105 +467,48 @@ function A11ySection({ spec }: { spec: ComponentSpec }) {
           ))}
         </ul>
       )}
-    </section>
+    </Section>
   )
 }
 
 function GuidelinesSection({ spec }: { spec: ComponentSpec }) {
-  const dos = spec.guidelines?.do ?? []
-  const donts = spec.guidelines?.dont ?? []
-  if (!dos.length && !donts.length) return null
   return (
-    <section aria-labelledby="guidelines" className="flex flex-col gap-lg">
-      <h2 id="guidelines" className="text-heading-3">
-        Do and don&apos;t
-      </h2>
+    <Section id="guidelines">
       <div className="grid gap-lg md:grid-cols-2">
-        {dos.length > 0 && (
-          <div className="flex flex-col gap-sm rounded-container border border-border p-lg">
-            <h3 className="text-sm font-medium text-text-primary">Do</h3>
-            <ul className="flex list-disc flex-col gap-sm pl-lg text-sm text-text-secondary">
-              {dos.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {donts.length > 0 && (
-          <div className="flex flex-col gap-sm rounded-container border border-border p-lg">
-            <h3 className="text-sm font-medium text-text-primary">Don&apos;t</h3>
-            <ul className="flex list-disc flex-col gap-sm pl-lg text-sm text-text-secondary">
-              {donts.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <RuleCard kind="do" items={spec.guidelines?.do ?? []} />
+        <RuleCard kind="dont" items={spec.guidelines?.dont ?? []} />
       </div>
-    </section>
+    </Section>
   )
 }
 
-function TokensSection({ spec, values }: { spec: ComponentSpec; values: TokenValues }) {
-  const enumDefaults = Object.fromEntries(
-    Object.entries(spec.props)
-      .filter(([, p]) => p.type === "enum")
-      .map(([k, p]) => [k, String(p.default ?? p.values?.[0] ?? "")])
-  )
-  const rows = bindingsFor(spec, enumDefaults)
-  if (!rows.length) return null
+function RuleCard({ kind, items }: { kind: "do" | "dont"; items: string[] }) {
+  if (!items.length) return null
+  const Icon = kind === "do" ? CheckCircleIcon : XCircleIcon
   return (
-    <section aria-labelledby="tokens" className="flex flex-col gap-lg">
-      <h2 id="tokens" className="text-heading-3">
-        Tokens
-      </h2>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead>
-            <tr className="border-b border-border-strong font-mono text-xs text-text-tertiary">
-              {["scope", "part", "property", "token", "class", "dark", "light"].map((h) => (
-                <th key={h} scope="col" className="py-sm pr-lg font-regular">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={`${r.scope}-${r.part}-${r.property}`} className="border-b border-border">
-                <td className="py-sm pr-lg font-mono text-xs text-text-secondary">{r.scope}</td>
-                <td className="py-sm pr-lg text-text-secondary">{r.part}</td>
-                <td className="py-sm pr-lg whitespace-nowrap text-text-secondary">{r.property}</td>
-                <td className="py-sm pr-lg whitespace-nowrap">
-                  <Token swatch={r.token.startsWith("color-") ? `var(--${r.token})` : undefined} className="font-mono">{r.token}</Token>
-                </td>
-                <td className="py-sm pr-lg font-mono text-xs whitespace-nowrap text-text-secondary">{r.className}</td>
-                {(["dark", "light"] as const).map((mode) => (
-                  <td key={mode} className="py-sm pr-lg font-mono text-xs text-text-secondary">
-                    {values[mode][r.token] ?? "—"}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <div className={cn("flex flex-col gap-md rounded-container border p-lg", kind === "do" ? "border-border-success" : "border-border-danger")}>
+      <h3 className="flex items-center gap-sm text-md font-medium text-text-primary">
+        <Icon size={16} weight="regular" aria-hidden className={kind === "do" ? "text-text-success" : "text-text-danger"} />
+        {kind === "do" ? "Do" : "Don't"}
+      </h3>
+      <ul className="flex list-disc flex-col gap-sm pl-lg text-sm text-text-secondary">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
 function InstallSection({ name }: { name: string }) {
   return (
-    <section aria-labelledby="install" className="flex flex-col gap-sm">
-      <h2 id="install" className="text-heading-3">
-        Install
-      </h2>
+    <Section id="install" className="gap-sm">
       <CodeBlock code={`npx shadcn add @werewolf/${name}`} />
       <p className="text-sm text-text-secondary">
         Needs the <code className="font-mono">@werewolf</code> registry in your{" "}
         <code className="font-mono">components.json</code>. The registry only runs locally for now.
       </p>
-    </section>
+    </Section>
   )
 }
 

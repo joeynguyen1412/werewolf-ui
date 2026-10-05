@@ -3,7 +3,6 @@ import { notFound } from "next/navigation"
 
 import { components } from "@/lib/nav"
 import type { ComponentSpec } from "@/lib/spec"
-import { readTokenValues } from "@/lib/token-values"
 import { ComponentDoc } from "../component-doc"
 
 import alertDialogSpec from "@/specs/alert-dialog.spec.json"
@@ -44,5 +43,5 @@ export default async function ComponentPage({ params }: Props) {
   const spec = SPECS[name]
   if (!component || !spec) notFound()
 
-  return <ComponentDoc spec={spec} values={{ dark: readTokenValues("dark"), light: readTokenValues("light") }} />
+  return <ComponentDoc spec={spec} />
 }
