@@ -1,10 +1,10 @@
-# Pro pre-sale landing page (copy draft v0.2)
+# Pro pre-sale landing page (copy draft v0.3)
 
 Status: draft for Joey. Anything in [brackets] is a placeholder and must be filled or cut before publishing. No user counts, quotes or reviews until they are real.
 
 Rule for this page: present tense only for what exists on `main`. Everything else is marked **Coming**. Before publishing, re-check every present-tense line against `main`.
 
-Checked on `main` at `2f9ca9c`: `npm run build:tokens` passes with the default seed `#111111` and writes CSS, JSON, SwiftUI and Compose files.
+Checked on `main` at `eae717c` (CI green): the token build writes CSS, Tailwind, JSON, SwiftUI and Compose files, and `registry.json` lists five components: Button, Input, Card, Dialog, Badge. The registry only runs locally for now, so nothing on this page may say a reader can install components today.
 
 ## SEO (from Marketer)
 
@@ -13,7 +13,7 @@ Checked on `main` at `2f9ca9c`: `npm run build:tokens` passes with the default s
 - OG title: `Stop shipping UI that looks generated` (if hero C is picked)
 - Slug: `/pro`
 - Primary keyword: `design system for AI coding agents`
-- Secondary: `design tokens for Cursor`, `Claude Code design system`, `accessible color theme generator`, `vibe coding UI`. Add `MCP design system` when MCP ships.
+- Secondary: `design tokens for AI agents`, `accessible color theme generator`, `vibe coding UI`. Add `MCP design system` when MCP ships.
 - No search volume data yet. Keywords are hypotheses until checked in Search Console or a keyword tool.
 
 ---
@@ -42,14 +42,15 @@ Ask an agent for a dashboard and you get the same purple gradient, the same grey
 1. **One accent color in, a full theme out.** Werewolf builds the accent, its muted version, and the text and icon colors that sit on it, for light and dark mode. The accent keeps your exact color unless it fails contrast. A colored accent then only changes lightness. A black or gray accent flips instead, so a black button in light mode becomes a near-white button in dark mode.
 2. **Token names an agent can read.** `color-text-secondary`, `color-background-raised`, `color-text-on-accent`. The name says where it goes, so the agent doesn't have to guess what `blue-500` is for.
 3. **Eight hues with rules.** Gray, red, orange, yellow, green, teal, blue and purple, each with a solid, a background, a border and a text color. Badges and banners get 4.5:1 text contrast by default.
-4. **Exports for every platform.** CSS variables, JSON, SwiftUI and Jetpack Compose.
+4. **Exports for every platform.** CSS variables, a Tailwind v4 theme, JSON, SwiftUI and Jetpack Compose. The Tailwind theme replaces the default palette, so `bg-red-500` and `rounded-lg` don't exist and the agent has to use the token classes.
+5. **The first five React components.** Button, Input, Card, Dialog and Badge. They only use the tokens above, and a test blocks hardcoded colors and spacing in them.
 
 ## Coming
 
-- **CLI.** `npx werewolf-ui` to generate a theme and lint your code for hardcoded colors.
+- **CLI.** `npx werewolf-ui init` to set up the tokens in your project, then `theme` to change the accent and `lint` to catch hardcoded colors.
 - **MCP server.** So Cursor, Claude Code and other MCP-capable agents can look up tokens and check their own output in the chat.
-- **Components** for React, installed from a public registry.
-- **Tailwind** export.
+- **`npx werewolf-ui add <name>`.** Installs a component and every component it depends on into your project. Today the components only install from inside the repo.
+- **More components.** Avatar and Tokenizer are next, then AlertDialog.
 - **Agent-ready docs** with `llms.txt`.
 
 [Order and dates for Coming items: Joey to confirm, or drop dates entirely]
