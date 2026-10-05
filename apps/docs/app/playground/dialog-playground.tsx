@@ -85,8 +85,8 @@ export function DialogPlayground({ spec, values }: { spec: ComponentSpec; values
                   </DialogHeader>
                   <DialogFooter>
                     <DialogClose asChild>
-        <Button variant="secondary">Cancel</Button>
-      </DialogClose>
+                      <Button variant="secondary">Cancel</Button>
+                    </DialogClose>
                     <Button>Save</Button>
                   </DialogFooter>
                 </DialogContent>
