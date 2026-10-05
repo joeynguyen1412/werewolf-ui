@@ -34,6 +34,14 @@ export default async function ComponentPage({ params }: Props) {
         <pre className="rounded-element bg-background-sunken px-md py-sm font-mono text-sm text-text-primary">
           {`npx shadcn add @werewolf/${component.name}`}
         </pre>
+        <p className="text-sm text-text-secondary">
+          Needs the <code className="font-mono">@werewolf</code> registry in your{" "}
+          <code className="font-mono">components.json</code>, and the registry only runs locally for now. See{" "}
+          <Link className="rounded-inner underline hover:text-text-primary focus-visible:focus-ring" href="/">
+            Getting started
+          </Link>
+          .
+        </p>
       </section>
       {demo && (
         <Link className="self-start rounded-inner text-text-secondary underline hover:text-text-primary focus-visible:focus-ring" href={demo}>

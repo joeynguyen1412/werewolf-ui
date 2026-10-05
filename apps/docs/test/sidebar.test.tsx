@@ -5,7 +5,13 @@ import { renderToStaticMarkup } from "react-dom/server"
 
 import { components, componentHref, demos, isActive, nav } from "@/lib/nav"
 import { NavContent } from "@/app/sidebar"
+import GettingStartedPage, { registryUrl } from "@/app/page"
 import ComponentPage, { dynamicParams, generateStaticParams } from "@/app/components/[name]/page"
+import {
+  getAccessFallbackHTTPStatus,
+  isHTTPAccessFallbackError,
+  type HTTPAccessFallbackError,
+} from "next/dist/client/components/http-access-fallback/http-access-fallback"
 import { repoRoot } from "./helpers/tokens"
 
 const registry = JSON.parse(fs.readFileSync(path.join(repoRoot, "registry.json"), "utf8")) as {
@@ -34,6 +40,20 @@ describe("docs sidebar", () => {
     expect(isActive("/playground", "/playground/input")).toBe(false)
   })
 
+  test("every playground route is linked from its component page", () => {
+    // /playground is the Button demo; every other demo lives in app/playground/<name>/page.tsx.
+    const playgroundDir = path.join(repoRoot, "apps/docs/app/playground")
+    const routes = [
+      "/playground",
+      ...fs
+        .readdirSync(playgroundDir, { withFileTypes: true })
+        .filter((d) => d.isDirectory() && fs.existsSync(path.join(playgroundDir, d.name, "page.tsx")))
+        .map((d) => `/playground/${d.name}`),
+    ]
+    const linked = Object.values(demos)
+    for (const route of routes) expect(linked, `${route} has no link in demos (lib/nav.ts)`).toContain(route)
+  })
+
   test("every demo link points at a real playground route", () => {
     for (const [name, href] of Object.entries(demos)) {
       expect(uiNames, name).toContain(name)
@@ -45,8 +65,10 @@ describe("docs sidebar", () => {
 
 test("menu and close buttons use the same 20px icon size (nav icons are 20px)", () => {
   const code = fs.readFileSync(path.join(repoRoot, "apps/docs/app/sidebar.tsx"), "utf8")
-  expect(code).toContain("<ListIcon size={20}")
-  expect(code).toContain("<XIcon size={20}")
+  expect(code).toContain('<ListIcon size={20} weight="regular"')
+  expect(code).toContain('<XIcon size={20} weight="regular"')
+  // Focus ring comes from focus-ring alone (AGENTS.md), never tuned with outline-* classes.
+  expect(code).not.toMatch(/outline-offset/)
 })
 
 describe("/components/[name]", () => {
@@ -65,6 +87,26 @@ describe("/components/[name]", () => {
   }
 
   test("an unknown name calls notFound", async () => {
-    await expect(ComponentPage({ params: Promise.resolve({ name: "nope" }) })).rejects.toThrow()
+    // notFound() throws an error whose digest is NEXT_HTTP_ERROR_FALLBACK;404. Any other error must fail here.
+    const error = await ComponentPage({ params: Promise.resolve({ name: "nope" }) }).then(
+      () => null,
+      (e: unknown) => e,
+    )
+    expect(isHTTPAccessFallbackError(error)).toBe(true)
+    expect(getAccessFallbackHTTPStatus(error as HTTPAccessFallbackError)).toBe(404)
+  })
+})
+
+describe("Getting started", () => {
+  test("says the registry must be declared in components.json and only runs locally", () => {
+    const markup = renderToStaticMarkup(<GettingStartedPage />)
+    expect(markup).toContain("components.json")
+    expect(markup).toContain("only runs locally")
+    expect(markup).toContain(registryUrl)
+  })
+
+  test("the URL shown matches the repo's components.json", () => {
+    const config = JSON.parse(fs.readFileSync(path.join(repoRoot, "components.json"), "utf8"))
+    expect(config.registries["@werewolf"]).toBe(registryUrl)
   })
 })

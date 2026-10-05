@@ -14,7 +14,7 @@ const itemClassName = [
   "flex h-element-md items-center gap-sm rounded-element px-md text-md text-text-secondary",
   "hover:overlay-hover hover:text-text-primary",
   "aria-[current=page]:bg-accent-muted aria-[current=page]:font-medium aria-[current=page]:text-text-on-muted",
-  "outline-hidden focus-visible:focus-ring focus-visible:-outline-offset-2",
+  "outline-hidden focus-visible:focus-ring",
   "[&_svg]:shrink-0 [&_svg]:text-icon-secondary aria-[current=page]:[&_svg]:text-text-on-muted",
 ].join(" ")
 
@@ -71,7 +71,7 @@ export function Sidebar() {
             aria-controls="docs-nav-sheet"
             className="inline-flex h-element-md aspect-square items-center justify-center rounded-element text-icon-secondary outline-hidden hover:overlay-hover focus-visible:focus-ring"
           >
-            <ListIcon size={20} aria-hidden />
+            <ListIcon size={20} weight="regular" aria-hidden />
           </DialogPrimitive.Trigger>
           <DialogPrimitive.Portal>
             <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay-scrim" />
@@ -86,7 +86,7 @@ export function Sidebar() {
                   aria-label="Close navigation"
                   className="inline-flex h-element-md aspect-square items-center justify-center rounded-element text-icon-secondary outline-hidden hover:overlay-hover focus-visible:focus-ring"
                 >
-                  <XIcon size={20} aria-hidden />
+                  <XIcon size={20} weight="regular" aria-hidden />
                 </DialogPrimitive.Close>
               </div>
               <nav aria-label="Docs">
