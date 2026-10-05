@@ -41,6 +41,9 @@ const STATE_VARIANT: Record<string, string> = {
   pressed: "active:",
   "focus-visible": "focus-visible:",
   disabled: "disabled:",
+  invalid: "aria-invalid:",
+  // A readonly field differs from default only in what it drops: it keeps the default look on hover.
+  readonly: "read-only:hover:",
 }
 
 const PART_VARIANT: Record<string, string> = {
@@ -53,6 +56,8 @@ const PART_VARIANT: Record<string, string> = {
   description: "",
   content: "",
   footer: "",
+  // Placeholder text on the input itself (placeholder:text-*).
+  placeholder: "placeholder:",
 }
 
 // Properties that move things. They only apply when the user has not asked for reduced motion.
