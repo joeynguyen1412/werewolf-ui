@@ -5,6 +5,7 @@ import * as React from "react"
 import { Button } from "@/registry/werewolf/ui/button"
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -23,6 +24,7 @@ const MODES: Mode[] = ["dark", "light"]
 const EXAMPLE = `import {
   Dialog,
   DialogTrigger,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -41,7 +43,9 @@ import { Button } from "@/components/ui/button"
       <DialogDescription>Make changes to your profile here.</DialogDescription>
     </DialogHeader>
     <DialogFooter>
-      <Button variant="secondary">Cancel</Button>
+      <DialogClose asChild>
+        <Button variant="secondary">Cancel</Button>
+      </DialogClose>
       <Button>Save</Button>
     </DialogFooter>
   </DialogContent>
@@ -80,7 +84,9 @@ export function DialogPlayground({ spec, values }: { spec: ComponentSpec; values
                     <DialogDescription>Make changes to your profile here. Click save when you are done.</DialogDescription>
                   </DialogHeader>
                   <DialogFooter>
-                    <Button variant="secondary">Cancel</Button>
+                    <DialogClose asChild>
+        <Button variant="secondary">Cancel</Button>
+      </DialogClose>
                     <Button>Save</Button>
                   </DialogFooter>
                 </DialogContent>

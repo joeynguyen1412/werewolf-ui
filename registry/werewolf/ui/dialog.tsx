@@ -17,7 +17,6 @@ const dialogContentClassName = [
   // At least spacing-lg from every viewport edge; taller content scrolls inside the panel.
   "max-h-[calc(100dvh-2*var(--spacing-lg))] overflow-y-auto",
   "gap-lg rounded-page border border-border bg-background-raised p-xl font-sans text-text-primary shadow-high",
-  "duration-slow ease-enter",
   "outline-hidden focus-visible:focus-ring",
 ].join(" ")
 
