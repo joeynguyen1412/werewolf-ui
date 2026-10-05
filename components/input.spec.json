@@ -111,10 +111,16 @@
     { "title": "Default", "code": "<label htmlFor=\"email\">Email</label>\n<Input id=\"email\" type=\"email\" placeholder=\"you@example.com\" />" },
     {
       "title": "Sizes",
-      "code": "<Input size=\"sm\" aria-label=\"Small\" placeholder=\"Small\" />\n<Input size=\"md\" aria-label=\"Medium\" placeholder=\"Medium\" />\n<Input size=\"lg\" aria-label=\"Large\" placeholder=\"Large\" />"
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"input-size-sm\" className=\"text-sm text-text-primary\">Small</label>\n  <Input id=\"input-size-sm\" size=\"sm\" placeholder=\"Filter rows\" />\n</div>\n<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"input-size-md\" className=\"text-sm text-text-primary\">Medium</label>\n  <Input id=\"input-size-md\" size=\"md\" placeholder=\"Project name\" />\n</div>\n<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"input-size-lg\" className=\"text-sm text-text-primary\">Large</label>\n  <Input id=\"input-size-lg\" size=\"lg\" placeholder=\"Search everything\" />\n</div>"
     },
-    { "title": "Disabled", "code": "<Input disabled aria-label=\"Workspace\" defaultValue=\"Personal\" />" },
-    { "title": "Readonly", "code": "<Input readOnly aria-label=\"API key\" defaultValue=\"wolf_sk_4f9a...\" />" },
+    {
+      "title": "Disabled",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"workspace\" className=\"text-sm text-text-primary\">Workspace</label>\n  <Input id=\"workspace\" disabled defaultValue=\"Personal\" />\n</div>"
+    },
+    {
+      "title": "Readonly",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"api-key\" className=\"text-sm text-text-primary\">API key</label>\n  <Input id=\"api-key\" readOnly defaultValue=\"wolf_sk_4f9a...\" />\n</div>"
+    },
     {
       "title": "Invalid",
       "code": "<label htmlFor=\"signup-email\">Email</label>\n<Input id=\"signup-email\" type=\"email\" aria-invalid=\"true\" aria-describedby=\"signup-email-error\" defaultValue=\"not-an-email\" />\n<p id=\"signup-email-error\" className=\"text-text-danger\">Enter an email like you@example.com.</p>"
