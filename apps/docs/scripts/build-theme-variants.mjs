@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Builds the CSS overrides behind the site-wide accent and density pickers in the docs header.
-// Each variant runs the real token build with one seed value changed and keeps only the custom
-// properties that differ from the default build, so the docs never re-implement the color math.
+// The accent and density pickers in the docs header must show exactly what the token build would produce, so each
+// variant runs the real build with one seed value changed and keeps only the custom properties that differ from the
+// default build. The docs never re-implement the color math.
 // Usage: node scripts/build-theme-variants.mjs [--out file]
 import fs from 'node:fs';
 import os from 'node:os';

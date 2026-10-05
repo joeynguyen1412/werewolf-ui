@@ -21,7 +21,7 @@ type Mode = "light" | "dark"
 type Values = Record<Mode, Record<string, string>>
 const MODES: Mode[] = ["light", "dark"]
 
-// Copy from the "Use for" column and the hue and status sections of docs/foundations/color.md.
+// docs/foundations/color.md is the source for this copy ("Use for" column, hue and status sections); edit both together.
 const NOTES: Record<ColorGroup, string> = {
   Background:
     "App canvas, cards, popovers and menus, inputs and wells, inverted blocks. Disabled and glass are pending review: disabled controls, translucent panels behind a backdrop blur.",
