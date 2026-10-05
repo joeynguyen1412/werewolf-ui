@@ -40,7 +40,7 @@ describe("Dialog", () => {
         <DialogTrigger>Open</DialogTrigger>
       </Dialog>
     )
-    expect(out).toContain('data-slot="dialogTrigger"')
+    expect(out).toContain('data-slot="dialog-trigger"')
     expect(out).toContain('aria-haspopup="dialog"')
     expect(out).toContain(">Open</button>")
   })

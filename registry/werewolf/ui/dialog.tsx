@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "@phosphor-icons/react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { Button } from "@/registry/werewolf/ui/button"
 
 // Token bindings mirror components/dialog.spec.json.
 
@@ -12,7 +13,9 @@ const dialogOverlayClassName =
   "fixed inset-0 z-50 bg-overlay-scrim data-[state=open]:bg-overlay-scrim"
 
 const dialogContentClassName = [
-  "fixed top-1/2 left-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2",
+  "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2*var(--spacing-lg))] max-w-lg -translate-x-1/2 -translate-y-1/2",
+  // At least spacing-lg from every viewport edge; taller content scrolls inside the panel.
+  "max-h-[calc(100dvh-2*var(--spacing-lg))] overflow-y-auto",
   "gap-lg rounded-page border border-border bg-background-raised p-xl font-sans text-text-primary shadow-high",
   "duration-slow ease-enter",
   "outline-hidden focus-visible:focus-ring",
@@ -40,62 +43,84 @@ function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>)
 }
 
 function DialogTrigger({ ...props }: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
-  return <DialogPrimitive.Trigger data-slot="dialogTrigger" {...props} />
+  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
 }
 
 function DialogPortal({ ...props }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  return <DialogPrimitive.Portal data-slot="dialogPortal" {...props} />
+  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
 }
 
 function DialogClose({ ...props }: React.ComponentProps<typeof DialogPrimitive.Close>) {
-  return <DialogPrimitive.Close data-slot="dialogClose" {...props} />
+  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
 function DialogOverlay({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
   return (
     <DialogPrimitive.Overlay
-      data-slot="dialogOverlay"
+      data-slot="dialog-overlay"
       className={cn(dialogOverlayClassName, className)}
       {...props}
     />
   )
 }
 
-function DialogContent({ className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content>) {
+function DialogContent({
+  className,
+  children,
+  showCloseButton = true,
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Content> & { showCloseButton?: boolean }) {
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
-        data-slot="dialogContent"
+        data-slot="dialog-content"
         className={cn(dialogContentClassName, className)}
         {...props}
       >
         {children}
-        <DialogPrimitive.Close data-slot="dialogCloseButton" className={dialogCloseClassName}>
-          <XIcon size={16} weight="regular" />
-          <span className="sr-only">Close</span>
-        </DialogPrimitive.Close>
+        {showCloseButton && (
+          <DialogPrimitive.Close data-slot="dialog-close-button" className={dialogCloseClassName}>
+            <XIcon size={16} weight="regular" />
+            <span className="sr-only">Close</span>
+          </DialogPrimitive.Close>
+        )}
       </DialogPrimitive.Content>
     </DialogPortal>
   )
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="dialogHeader" className={cn(dialogHeaderClassName, className)} {...props} />
+  return <div data-slot="dialog-header" className={cn(dialogHeaderClassName, className)} {...props} />
 }
 
-function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="dialogFooter" className={cn(dialogFooterClassName, className)} {...props} />
+// Hide the corner close (showCloseButton={false} on DialogContent) only when the footer has a Cancel or Close.
+function DialogFooter({
+  className,
+  children,
+  showCloseButton = false,
+  ...props
+}: React.ComponentProps<"div"> & { showCloseButton?: boolean }) {
+  return (
+    <div data-slot="dialog-footer" className={cn(dialogFooterClassName, className)} {...props}>
+      {children}
+      {showCloseButton && (
+        <DialogPrimitive.Close asChild>
+          <Button variant="secondary">Close</Button>
+        </DialogPrimitive.Close>
+      )}
+    </div>
+  )
 }
 
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
-  return <DialogPrimitive.Title data-slot="dialogTitle" className={cn(dialogTitleClassName, className)} {...props} />
+  return <DialogPrimitive.Title data-slot="dialog-title" className={cn(dialogTitleClassName, className)} {...props} />
 }
 
 function DialogDescription({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Description>) {
   return (
     <DialogPrimitive.Description
-      data-slot="dialogDescription"
+      data-slot="dialog-description"
       className={cn(dialogDescriptionClassName, className)}
       {...props}
     />

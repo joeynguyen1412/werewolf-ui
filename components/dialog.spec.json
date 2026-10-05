@@ -8,13 +8,19 @@
   "a11y": {
     "role": "dialog",
     "keyboard": [
-      { "keys": "Escape", "action": "Closes the dialog and returns focus to the trigger." },
-      { "keys": "Tab", "action": "Cycles focus inside the dialog (focus trap)." }
+      {
+        "keys": "Escape",
+        "action": "Closes the dialog and returns focus to the trigger."
+      },
+      {
+        "keys": "Tab",
+        "action": "Cycles focus inside the dialog (focus trap)."
+      }
     ],
     "notes": [
-      "Uses Radix Dialog for focus trap, Escape to close, and aria-modal.",
+      "Uses Radix Dialog for the focus trap and Escape to close. Radix hides the rest of the page from assistive tech (aria-hidden on siblings); it does not set aria-modal.",
       "Always provide a DialogTitle (visible or sr-only) so the dialog has an accessible name.",
-      "The close control is a DialogClose with an aria label (sr-only \"Close\") and a Phosphor XIcon.",
+      "The corner close is a DialogClose with an sr-only \"Close\" label and a Phosphor XIcon. If showCloseButton is false on DialogContent, the footer must have a Cancel or Close.",
       "Do not nest dialogs."
     ]
   },
@@ -34,17 +40,41 @@
     "open": {
       "type": "boolean",
       "description": "Controlled open state.",
-      "platforms": ["web"]
+      "platforms": [
+        "web"
+      ]
+    },
+    "showCloseButton": {
+      "type": "boolean",
+      "default": true,
+      "description": "DialogContent: show the corner close button. DialogFooter takes the same prop (default false) to add a secondary Close button.",
+      "platforms": [
+        "web"
+      ]
     }
   },
   "slots": {
-    "trigger": { "description": "Element that opens the dialog." },
-    "title": { "description": "Dialog title (required for a11y).", "required": true },
-    "description": { "description": "Optional supporting text." },
-    "content": { "description": "Main body." },
-    "footer": { "description": "Actions." }
+    "trigger": {
+      "description": "Element that opens the dialog."
+    },
+    "title": {
+      "description": "Dialog title (required for a11y).",
+      "required": true
+    },
+    "description": {
+      "description": "Optional supporting text."
+    },
+    "content": {
+      "description": "Main body."
+    },
+    "footer": {
+      "description": "Actions."
+    }
   },
-  "states": ["default", "open"],
+  "states": [
+    "default",
+    "open"
+  ],
   "tokens": {
     "base": {
       "overlay": {
@@ -102,14 +132,17 @@
   },
   "guidelines": {
     "do": [
-      "Use a dialog for a short task that should block the page until done or cancelled.",
-      "Put the destructive action in a danger button in the footer, labeled with what is destroyed.",
+      "Use a dialog for a short task or a confirmation that should block the page until done or cancelled.",
+      "For a destructive confirm: the title names what is destroyed, the confirm uses the destructive Button variant labeled with the verb (Delete, Remove), Cancel sits next to it, initial focus goes to Cancel, and a scrim click does not close it.",
+      "Keep it at most 512px wide and at least spacing-lg from the viewport edges; long content scrolls inside the panel.",
+      "With reduced motion, only fade; no scale or slide.",
       "Return focus to the trigger on close."
     ],
     "dont": [
-      "Don't use a dialog for long forms; use a page or sheet.",
-      "Don't omit DialogTitle.",
-      "Don't put a card-style border-only panel in a dialog without shadow-high; this is a floating layer."
+      "Don't open a dialog from a dialog.",
+      "Don't use a dialog for long forms or reading; use a page or sheet.",
+      "Don't omit DialogTitle; use sr-only if it shouldn't show.",
+      "Don't put a border-only panel in a dialog without shadow-high; this is a floating layer."
     ]
   },
   "examples": [

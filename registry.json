@@ -47,7 +47,8 @@
         "@phosphor-icons/react@^2.1.10"
       ],
       "registryDependencies": [
-        "@werewolf/utils"
+        "@werewolf/utils",
+        "@werewolf/button"
       ],
       "files": [
         {
