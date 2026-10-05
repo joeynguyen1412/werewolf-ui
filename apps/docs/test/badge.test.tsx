@@ -47,7 +47,7 @@ describe("Badge", () => {
     expect(classes.has("text-text-on-danger")).toBe(false)
   })
 
-  test("variant names match Button and shadcn: destructive, not danger", () => {
+  test("variant names match Button: destructive, not danger", () => {
     expect(badgeSpec.props.variant.values).toContain("destructive")
     expect(badgeSpec.props.variant.values).not.toContain("danger")
   })

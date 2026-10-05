@@ -1,18 +1,19 @@
 #!/usr/bin/env node
-// Same output shape as `shadcn build` (each file gets its `content` inlined), without the CLI dependency.
+// Writes one JSON per registry item with each file's `content` inlined. No CLI dependency.
 // Usage: node scripts/build-registry.mjs [--out dir]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const ITEM_SCHEMA = 'https://ui.shadcn.com/schema/registry-item.json';
 
 /** @returns {{ registry: object, items: object[] }} */
 export function buildRegistry({ root = ROOT } = {}) {
   const registry = JSON.parse(fs.readFileSync(path.join(root, 'registry.json'), 'utf8'));
+  // Item schema sits next to the registry schema declared in registry.json.
+  const itemSchema = registry.$schema.replace(/registry\.json$/, 'registry-item.json');
   const items = registry.items.map((item) => ({
-    $schema: ITEM_SCHEMA,
+    $schema: itemSchema,
     ...item,
     files: item.files.map((file) => ({ ...file, content: fs.readFileSync(path.join(root, file.path), 'utf8') })),
   }));

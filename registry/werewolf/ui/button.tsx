@@ -29,7 +29,7 @@ const buttonVariants = cva(
       variant: {
         solid: "bg-accent text-text-on-accent [&_svg]:text-icon-on-accent hover:overlay-hover-on-accent active:overlay-pressed-on-accent",
         secondary: "border-border bg-background-surface text-text-primary [&_svg]:text-icon-primary hover:overlay-hover active:overlay-pressed",
-        // Same name as shadcn, so agents guess it first. Label and icon use the danger solid's own on-tokens
+        // Agents guess this name first. Label and icon use the danger solid's own on-tokens
         // (4.53:1) and overlays, the only pairing allowed on color-danger.
         destructive: "bg-danger text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger active:overlay-pressed-on-danger",
         // Lighter destructive actions. The soft pair holds 4.5:1 in every state.

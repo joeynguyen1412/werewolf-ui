@@ -241,7 +241,7 @@ export function generateTheme(seedIn) {
     // accent
     const seedBase = { ...S, cSeed: C };
     const seedOn = bestOn(S), seedPage = wcag(S, page);
-    // Achromatic inversion (shadcn neutral): a grey seed that fails 3:1 on this page would only lift to a
+    // Achromatic inversion: a grey seed that fails 3:1 on this page would only lift to a
     // muddy mid-grey, so the accent becomes text-primary (same L/C/H, follows gray-tint) with the best on-color.
     const inverted = C < ACHROMATIC_MAX_C && seedPage < 3;
     const acc = inverted ? { color: t['text-primary'], on: bestOn(t['text-primary']).c, adjusted: true } : solveSolid(seedBase, page);

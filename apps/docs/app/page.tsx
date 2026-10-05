@@ -16,13 +16,13 @@ export default function GettingStartedPage() {
     <main className="mx-auto flex max-w-3xl flex-col gap-xl px-xl py-2xl">
       <h1 className="text-heading-1">Getting started</h1>
       <p className="text-text-secondary">
-        Werewolf is a shadcn registry under the <code className="font-mono">@werewolf</code> namespace. Components
+        Werewolf is a component registry under the <code className="font-mono">@werewolf</code> namespace. Components
         need the Werewolf Tailwind tokens (<code className="font-mono">dist/tokens/web/tailwind.css</code>).
       </p>
       <section aria-labelledby="registry" className="flex flex-col gap-sm">
         <h2 id="registry" className="text-heading-3">Add the registry</h2>
         <p className="text-text-secondary">
-          The <code className="font-mono">@werewolf</code> namespace is not in the public shadcn index. Declare it in your
+          The <code className="font-mono">@werewolf</code> namespace is not in any public index yet. Declare it in your
           project&apos;s <code className="font-mono">components.json</code> first:
         </p>
         <pre className={code}>{registrySnippet}</pre>

@@ -48,7 +48,7 @@ Ask an agent for a dashboard and you get the same purple gradient, the same grey
 
 - **CLI.** `npx werewolf-ui` to generate a theme and lint your code for hardcoded colors.
 - **MCP server.** So Cursor, Claude Code and other MCP-capable agents can look up tokens and check their own output in the chat.
-- **Components** built on shadcn.
+- **Components** for React, installed from a public registry.
 - **Tailwind** export.
 - **Agent-ready docs** with `llms.txt`.
 
@@ -78,9 +78,6 @@ I'm Joey Nguyen, a product designer. I've worked in UX/UI for 6 years. [one line
 
 **Does it work with my tool?**
 The tokens are plain CSS variables and JSON, so any project and any agent can use them. Direct agent support through MCP is coming.
-
-**Is it built on shadcn?**
-The components will be. They're not out yet.
 
 **What about iOS and Android?**
 SwiftUI and Compose get the same tokens as the web. Native components come later.

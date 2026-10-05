@@ -93,7 +93,7 @@ for (const [accent, ratio] of Object.entries(EXACT)) {
 }
 
 // Achromatic inversion: a seed with OKLCH chroma < 0.02 that fails 3:1 on a mode's page becomes that mode's
-// text-primary (shadcn neutral) instead of a lightness-nudged mid-grey. Chromatic seeds keep the old rule.
+// text-primary instead of a lightness-nudged mid-grey. Chromatic seeds keep the old rule.
 const strategyOf = (accent, grayTint = 0) => {
   const th = generateTheme({ accent, 'gray-tint': grayTint });
   return { light: th.accentInfo.light.strategy, dark: th.accentInfo.dark.strategy, theme: th };
