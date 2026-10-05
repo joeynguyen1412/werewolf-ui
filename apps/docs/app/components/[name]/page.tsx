@@ -11,6 +11,7 @@ import buttonSpec from "@/specs/button.spec.json"
 import cardSpec from "@/specs/card.spec.json"
 import dialogSpec from "@/specs/dialog.spec.json"
 import inputSpec from "@/specs/input.spec.json"
+import selectSpec from "@/specs/select.spec.json"
 import tokenSpec from "@/specs/token.spec.json"
 
 export const dynamicParams = false
@@ -22,6 +23,7 @@ const SPECS: Record<string, ComponentSpec> = {
   card: cardSpec as ComponentSpec,
   dialog: dialogSpec as ComponentSpec,
   input: inputSpec as ComponentSpec,
+  select: selectSpec as ComponentSpec,
   token: tokenSpec as ComponentSpec,
 }
 

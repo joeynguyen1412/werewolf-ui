@@ -109,6 +109,38 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  select: {
+    // Same a11y pattern as Input: a visible label linked to the trigger, and invalid adds linked error text.
+    content: [text("label", "Role"), toggle("aria-invalid", false)],
+    build: (spec, v) => {
+      const invalid = v["aria-invalid"] === true
+      // size goes on the trigger and placeholder on the value; every other prop goes on Select.
+      const { size, placeholder, ...rootAttrs } = propAttrs(spec, v)
+      return [
+        el(
+          "div",
+          { className: "flex w-full max-w-sm flex-col gap-xs" },
+          el("label", { htmlFor: "preview-select", className: "text-sm text-text-primary" }, String(v.label) || "Label"),
+          el(
+            "Select",
+            rootAttrs,
+            el(
+              "SelectTrigger",
+              {
+                id: "preview-select",
+                size,
+                "aria-invalid": invalid || undefined,
+                "aria-describedby": invalid ? "preview-select-error" : undefined,
+              },
+              el("SelectValue", { placeholder: placeholder ?? "Choose a role" })
+            ),
+            el("SelectContent", {}, ...["Viewer", "Editor", "Admin", "Owner"].map((role) => el("SelectItem", { value: role.toLowerCase() }, role)))
+          ),
+          invalid && el("p", { id: "preview-select-error", className: "text-sm text-text-danger" }, "Choose a role for the new member.")
+        ),
+      ]
+    },
+  },
   card: {
     content: [toggle("header", true), toggle("action", false), toggle("footer", true)],
     build: (_spec, v) => [

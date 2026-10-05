@@ -64,6 +64,7 @@
 
 ## 2026-10-05 (docs)
 - Component pages (Joey, 2026-10-05): every `/components/<name>` page shows Preview, Usage (when to use, when not to use), Variants, Examples, Do and don't, Props with slots, Anatomy, Accessibility and Install, with "On this page" on the right from the `xl` breakpoint. The token table is gone from component pages; token bindings stay in the spec JSON and the Tokens page lists every token. Usage copy lives in `apps/docs/lib/usage.ts`, not in the spec, and is written only from the repo's own specs, DESIGN.md and the werewolf-design skill. Variants render every value of every enum prop except the native `type`, so spec examples no longer list enum values one by one.
+- Select (Joey, 2026-10-05): new registry component `select` (`registry/werewolf/ui/select.tsx`, `components/select.spec.json`), a custom dropdown on `@radix-ui/react-select` (MIT). The trigger shares Input's fill, border and sizes; the list opens over the trigger on the raised surface with the current option aligned to it. The spec schema gains two states for it, `placeholder` (`data-placeholder:`) and `highlighted` (`data-highlighted:`). The docs props panel uses Select for every enum prop (Joey chose this over keeping segmented buttons for short ones).
 
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).

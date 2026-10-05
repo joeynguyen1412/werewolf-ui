@@ -66,8 +66,19 @@ export const usage: Record<string, Usage> = {
     ],
     whenNot: [
       "Text over several lines. Use a native textarea.",
-      "Picking from a short, known list. Use a native select or native radio buttons.",
+      "Picking one value from a known list. Use Select.",
       "A disabled field for a value the user should still read or copy. Use readOnly instead, so the field stays focusable and the value can be copied.",
+    ],
+  },
+  select: {
+    when: [
+      "Pick one value from a known list of options, such as the role of a team member.",
+      "Fit a choice into the space of one field, next to an Input or Button of the same size.",
+    ],
+    whenNot: [
+      "A yes or no choice. Use a native checkbox.",
+      "Going to another page or running an action. Use a link or Button.",
+      "Text the user types freely. Use Input.",
     ],
   },
   token: {

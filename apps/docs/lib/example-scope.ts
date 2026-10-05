@@ -27,6 +27,7 @@ import {
   DialogTrigger,
 } from "@/registry/werewolf/ui/dialog"
 import { Input } from "@/registry/werewolf/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
 import { Token } from "@/registry/werewolf/ui/token"
 
 const ui = (file: string) => `@/components/ui/${file}`
@@ -60,6 +61,11 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   DialogFooter: { component: DialogFooter, from: ui("dialog") },
   DialogClose: { component: DialogClose, from: ui("dialog") },
   Input: { component: Input, from: ui("input") },
+  Select: { component: Select, from: ui("select") },
+  SelectTrigger: { component: SelectTrigger, from: ui("select") },
+  SelectValue: { component: SelectValue, from: ui("select") },
+  SelectContent: { component: SelectContent, from: ui("select") },
+  SelectItem: { component: SelectItem, from: ui("select") },
   Token: { component: Token, from: ui("token") },
   CheckIcon: { component: CheckIcon, from: ICONS },
   PlusIcon: { component: PlusIcon, from: ICONS },

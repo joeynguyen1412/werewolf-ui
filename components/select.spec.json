@@ -1,0 +1,168 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "select",
+  "title": "Select",
+  "description": "Picks one value from a list. The trigger looks like Input, in the same three sizes; the list opens over it on the raised surface, with the current value aligned to the trigger and marked with a check.",
+  "status": "draft",
+  "element": "button",
+  "a11y": {
+    "role": "combobox",
+    "keyboard": [
+      { "keys": "Tab", "action": "Moves focus to the trigger and shows the focus ring." },
+      { "keys": "Enter, Space, ArrowDown, ArrowUp", "action": "Opens the list with the current value highlighted." },
+      { "keys": "ArrowDown, ArrowUp", "action": "Moves the highlight while the list is open." },
+      { "keys": "Home, End", "action": "Highlights the first or last option." },
+      { "keys": "Enter, Space", "action": "Picks the highlighted option, closes the list and returns focus to the trigger." },
+      { "keys": "Escape", "action": "Closes the list without changing the value and returns focus to the trigger." },
+      { "keys": "A to Z", "action": "Highlights the next option that starts with the typed letters." }
+    ],
+    "notes": [
+      "Give the trigger a visible label: an id on SelectTrigger and a label with htmlFor. aria-label only where the label is shown another way, such as a table column header.",
+      "Invalid: aria-invalid on SelectTrigger plus error text linked with aria-describedby. Never color alone.",
+      "Disabled uses the native disabled attribute on the trigger, so it leaves the tab order.",
+      "The trigger is a button with role combobox and the list a listbox; options are announced with their selected state.",
+      "Single value only. For several values use a group of checkboxes."
+    ]
+  },
+  "anatomy": {
+    "root": "Select. Holds the value and the open state; renders nothing itself.",
+    "trigger": "SelectTrigger: the button that shows the value and opens the list. Same fill, border and sizes as Input.",
+    "value": "SelectValue: the current option's text, or the placeholder when nothing is picked.",
+    "icon": "Phosphor CaretDownIcon at the end of the trigger, weight regular. 16px in sm and md, 20px in lg (DESIGN.md 9.1).",
+    "content": "SelectContent: the floating list on the raised surface, at least as wide as the trigger. Long lists scroll inside it.",
+    "item": "SelectItem: one option. Highlighted on hover and with the arrow keys.",
+    "indicator": "Phosphor CheckIcon (16px, regular) at the end of the selected option.",
+    "hitArea": "Transparent ::before centered on the trigger, never smaller than size-target-min (24px on mouse, 44px on touch), so sm stays a 44px touch target."
+  },
+  "props": {
+    "size": {
+      "type": "enum",
+      "values": ["sm", "md", "lg"],
+      "default": "md",
+      "description": "Trigger height from size-element-*, set on SelectTrigger. Match the Input or Button next to it: md in forms, sm only in dense mouse-first UI, lg for the main field of a screen."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on Select. The trigger can't be focused or opened and uses the neutral disabled look."
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "Set on SelectValue. Shown in the trigger until a value is picked. Not a label."
+    },
+    "defaultValue": {
+      "type": "string",
+      "description": "Set on Select. The value picked on first render, when you don't control it."
+    },
+    "value": {
+      "type": "string",
+      "description": "Set on Select. The picked value, when you control it. Pair it with onValueChange."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "Set on Select. Called with the new value when the user picks an option."
+    },
+    "name": {
+      "type": "string",
+      "description": "Set on Select. Submits the value with a form under this name.",
+      "platforms": ["web"]
+    }
+  },
+  "slots": {
+    "trigger": { "description": "SelectTrigger with a SelectValue inside.", "required": true },
+    "content": { "description": "SelectContent with one SelectItem per option. Item labels are short nouns in sentence case.", "required": true }
+  },
+  "states": ["default", "placeholder", "focus-visible", "highlighted", "disabled", "invalid"],
+  "tokens": {
+    "base": {
+      "trigger": {
+        "background-color": "color-background-sunken",
+        "border-color": "color-border-control",
+        "border-width": "border-width",
+        "border-radius": "radius-element",
+        "color": "color-text-primary",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "gap": "spacing-sm",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "icon": { "color": "color-icon-secondary" },
+      "content": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-container",
+        "box-shadow": "shadow-med",
+        "padding": "spacing-xs",
+        "font-family": "font-family-sans",
+        "color": "color-text-primary"
+      },
+      "item": {
+        "height": "size-element-md",
+        "padding-inline": "spacing-sm",
+        "gap": "spacing-sm",
+        "border-radius": "radius-inner",
+        "font-size": "font-size-md",
+        "color": "color-text-primary"
+      },
+      "indicator": { "color": "color-icon-primary" },
+      "hitArea": { "min-height": "size-target-min", "min-width": "size-target-min" }
+    },
+    "variants": {
+      "size": {
+        "sm": { "trigger": { "height": "size-element-sm", "padding-inline": "spacing-md" } },
+        "md": { "trigger": { "height": "size-element-md", "padding-inline": "spacing-md" } },
+        "lg": { "trigger": { "height": "size-element-lg", "padding-inline": "spacing-lg" } }
+      }
+    },
+    "states": {
+      "placeholder": { "trigger": { "color": "color-text-secondary" } },
+      "focus-visible": {
+        "trigger": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "highlighted": { "item": { "overlay": "color-overlay-hover" } },
+      "disabled": {
+        "trigger": { "background-color": "color-background-disabled", "color": "color-text-disabled" },
+        "icon": { "color": "color-icon-disabled" }
+      },
+      "invalid": { "trigger": { "border-color": "color-border-danger" } }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use Select to pick one value from a known list of options.",
+      "Always pair the trigger with a visible label (htmlFor / id).",
+      "Keep option labels short and in sentence case, and sort them in a way the user expects (by order of use, or alphabetically).",
+      "Use a placeholder only to hint at the action (Choose a role), never instead of the label.",
+      "Match the trigger size to the Input or Button next to it."
+    ],
+    "dont": [
+      "Don't use Select for a yes or no choice. Use a checkbox.",
+      "Don't use Select to navigate or to trigger actions. Use links or Button.",
+      "Don't put icons, descriptions or other controls inside options; an option is one line of text.",
+      "Don't use size sm on touch-first screens.",
+      "Don't restyle colors through className. If a state looks wrong, open an issue instead of overriding it."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"member-role\" className=\"text-sm text-text-primary\">Role</label>\n  <Select>\n    <SelectTrigger id=\"member-role\">\n      <SelectValue placeholder=\"Choose a role\" />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"viewer\">Viewer</SelectItem>\n      <SelectItem value=\"editor\">Editor</SelectItem>\n      <SelectItem value=\"admin\">Admin</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
+    },
+    {
+      "title": "Disabled",
+      "description": "Keeps its value visible but can't be opened.",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"locked-role\" className=\"text-sm text-text-primary\">Role</label>\n  <Select defaultValue=\"owner\" disabled>\n    <SelectTrigger id=\"locked-role\">\n      <SelectValue />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"owner\">Owner</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
+    },
+    {
+      "title": "Invalid",
+      "description": "The danger border plus error text linked with aria-describedby.",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"invite-role\" className=\"text-sm text-text-primary\">Role</label>\n  <Select>\n    <SelectTrigger id=\"invite-role\" aria-invalid aria-describedby=\"invite-role-error\">\n      <SelectValue placeholder=\"Choose a role\" />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"viewer\">Viewer</SelectItem>\n      <SelectItem value=\"editor\">Editor</SelectItem>\n    </SelectContent>\n  </Select>\n  <p id=\"invite-role-error\" className=\"text-sm text-text-danger\">Choose a role for the new member.</p>\n</div>"
+    }
+  ]
+}
