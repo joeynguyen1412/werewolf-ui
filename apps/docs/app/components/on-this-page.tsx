@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import type { DocSection } from "@/lib/doc-sections"
+import { activeIndex, type DocSection } from "@/lib/doc-sections"
 
 // Each link draws its own piece of the left rail, so the current one can take the accent. The accent is a fill
 // (no border utility knows it), so the current link paints it on a pseudo-element laid over its piece of the rail.
@@ -20,24 +20,28 @@ export function OnThisPage({ sections }: { sections: DocSection[] }) {
   const [active, setActive] = React.useState<string | undefined>(ids[0])
 
   React.useEffect(() => {
-    const visible = new Set<string>()
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) visible.add(e.target.id)
-          else visible.delete(e.target.id)
-        }
-        const first = ids.find((id) => visible.has(id))
-        if (first) setActive(first)
-      },
-      // A heading is current while it sits in the top third, under the sticky settings bar (spacing-4xl).
-      { rootMargin: "-64px 0px -66% 0px" }
-    )
-    for (const id of ids) {
-      const heading = document.getElementById(id)
-      if (heading) observer.observe(heading)
+    const headings = ids.map((id) => document.getElementById(id)).filter((h): h is HTMLElement => h !== null)
+    if (!headings.length) return
+    // The headings' own scroll-margin is where an anchor click lands them, so it is also where one becomes current.
+    const line = parseFloat(getComputedStyle(headings[0]).scrollMarginTop) + 1
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1
+      const index = activeIndex(headings.map((h) => h.getBoundingClientRect().top), line, atBottom)
+      setActive(headings[index]?.id)
     }
-    return () => observer.disconnect()
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", schedule)
+    return () => {
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", schedule)
+      cancelAnimationFrame(frame)
+    }
   }, [ids])
 
   const link = (id: string, title: string, nested: boolean) => (

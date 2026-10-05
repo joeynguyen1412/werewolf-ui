@@ -1,8 +1,8 @@
 import fs from "node:fs"
 import path from "node:path"
-import { expect, test } from "vitest"
+import { describe, expect, test } from "vitest"
 
-import { exampleId, sectionsFor, variantId } from "@/lib/doc-sections"
+import { activeIndex, exampleId, sectionsFor, variantId } from "@/lib/doc-sections"
 import type { ComponentSpec } from "@/lib/spec"
 import { repoRoot } from "./helpers/tokens"
 
@@ -57,4 +57,21 @@ test.each(allSpecs.map((s) => [s.name, s] as const))("%s outline ids are unique 
 test("ids are slugs", () => {
   expect(exampleId("As a link")).toBe("example-as-a-link")
   expect(variantId("size")).toBe("variants-size")
+})
+
+describe("activeIndex", () => {
+  // Heading tops in px from the viewport top; a heading counts once it reaches the line under the sticky bar.
+  test("the last heading at or above the line is current", () => {
+    expect(activeIndex([-400, -20, 64, 500], 65, false)).toBe(2)
+    expect(activeIndex([-400, 100, 500], 65, false)).toBe(0)
+  })
+  test("before the first heading reaches the line, the first is current", () => {
+    expect(activeIndex([200, 600], 65, false)).toBe(0)
+  })
+  test("at the bottom of the page the last heading is current, even if it never reached the line", () => {
+    expect(activeIndex([-900, 378, 755], 65, true)).toBe(2)
+  })
+  test("no headings gives -1", () => {
+    expect(activeIndex([], 65, true)).toBe(-1)
+  })
 })
