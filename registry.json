@@ -95,7 +95,7 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "description": "Compact status or category label. Soft fills only. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "description": "Compact status or category label. Soft fills (background-<hue> with text-<hue>) or outline. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
       "dependencies": [
         "class-variance-authority@^0.7.1"
       ],
