@@ -24,6 +24,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link className="text-text-secondary hover:text-text-primary focus-visible:focus-ring rounded-inner" href="/playground">
               Button
             </Link>
+            <Link className="text-text-secondary hover:text-text-primary focus-visible:focus-ring rounded-inner" href="/playground/input">
+              Input
+            </Link>
             <Link className="text-text-secondary hover:text-text-primary focus-visible:focus-ring rounded-inner" href="/tokens">
               Tokens
             </Link>
