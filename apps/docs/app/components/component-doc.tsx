@@ -24,7 +24,7 @@ import {
 } from "@/lib/previews"
 import { OnThisPage } from "./on-this-page"
 
-// Headings clear the sticky settings bar when reached through an anchor link.
+// Headings clear the sticky bar (settings from md, the menu bar below md) when reached through an anchor link.
 const anchorClassName = "scroll-mt-(--spacing-4xl)"
 
 export function ComponentDoc({ spec }: { spec: ComponentSpec }) {

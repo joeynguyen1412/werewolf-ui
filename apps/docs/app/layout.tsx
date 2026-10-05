@@ -33,7 +33,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Sidebar />
           {/* Pages render their own <main>; this wrapper is only the skip-link target. */}
           <div id="content" tabIndex={-1} className="min-w-0 flex-1 outline-hidden">
-            <div className="sticky top-0 z-30 flex justify-end border-b border-border bg-background-page px-md py-sm md:px-xl">
+            {/* Sticky from md only: below md the menu bar is the sticky one, and the settings wrap to two rows. */}
+            <div className="flex justify-end border-b border-border bg-background-page px-md py-sm md:sticky md:top-0 md:z-30 md:px-xl">
               <SiteSettings />
             </div>
             {children}
