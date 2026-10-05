@@ -29,7 +29,7 @@ Glass panels use `color-background-glass` with a backdrop blur (`blur-lg`) and a
 
 ## Hue palette
 
-Eight hues: gray, red, orange, yellow, green, teal, blue, purple. Each hue has exactly four tokens:
+Nine hues: gray, red, orange, yellow, green, teal, blue, purple, pink. Each hue has exactly five tokens:
 
 | Token | What it is |
 | --- | --- |
