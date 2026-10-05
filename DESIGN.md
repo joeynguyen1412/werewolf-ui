@@ -308,7 +308,7 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 | `color-border-glass` | Edge of glass panels | `#ffffff1f` / `#00000014` |
 
 - Disabled: neutral fill at OKLCH L 0.235 dark / 0.945 light, between surface and border. No contrast minimum (WCAG exempts disabled controls), but it stays apart from page, surface and raised. Every variant uses the same disabled look.
-- Glass: `color-background-raised` at the lowest alpha where `color-text-primary` keeps 7:1 and `color-text-secondary` 4.5:1 over a pure black **and** a pure white backdrop, so text stays readable over any content behind it. That alpha is 0.84 to 0.85 today. Recipe on web: `bg-background-glass backdrop-blur-lg border border-border-glass shadow-med`.
+- Glass: `color-background-raised` at the lowest alpha where `color-text-primary` keeps 7:1 and `color-text-secondary` 4.5:1 over a pure black **and** a pure white backdrop, so text stays readable over any content behind it. That alpha is 0.84 to 0.85 today. Recipe on web: `bg-background-glass backdrop-blur-lg ring-1 ring-border-glass shadow-med` (a ring, not a border, see 15 rule 9).
 
 Color tokens per mode: 89 above plus these 12 (8 solid overlays, 4 here) = 101.
 
@@ -337,7 +337,7 @@ The ring color is `color-focus-ring`. On web, `focus-visible:focus-ring` applies
 | `shadow-med` | `0px 4px 12px 0px #00000029` | Menus, popovers, dropdowns on `color-background-raised` |
 | `shadow-high` | `0px 12px 32px 0px #00000033` | Dialogs and sheets above `color-overlay-scrim` |
 
-Don't name shadows after components (`shadow-card`). Don't use shadows on cards that sit on the page; use `color-border`.
+Don't name shadows after components (`shadow-card`). Don't use shadows on cards that sit on the page; use `color-border`. A layer that has a shadow draws its edge with `ring-1 ring-border`, never `border` (15, rule 9).
 
 ### 7.2 Blur and glass (pending review)
 
@@ -362,7 +362,7 @@ Set by `seed.radius-base`. `radius-none` is always 0 and `radius-full` is always
 | `radius-page` | Dialogs, sheets, large panels | 8 | 16 | 24 | N + 8 |
 | `radius-full` | Avatars, status dots, toggles | 9999 | 9999 | 9999 | 9999 |
 
-Values in px. The presets are listed as signed off in `packages/tokens/README.md`, but a code comment in `derive.mjs` still calls them draft (see 14). Nested corners: the inner radius should be smaller than the outer one; use `radius-inner` inside `radius-element` and `radius-element` inside `radius-container`.
+Values in px. The presets are listed as signed off in `packages/tokens/README.md`, but a code comment in `derive.mjs` still calls them draft (see 14). Nested corners must be concentric when the gap between the two edges is 8px or less: outer radius = inner radius + gap. The steps are 4px apart, so `radius-inner` inside `radius-element` and `radius-element` inside `radius-container` are concentric only with a 4px gap (`spacing-xs`). For other gaps up to 8px, compute the inner radius (`max(outer - gap, 0)`); over 8px, use the next step down. Inside `radius-full`, use `radius-full`. See 15, rule 10.
 
 ## 9. Size and density
 
@@ -524,3 +524,27 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | 12 | Naming variants in the vibe test | Team | Round 1 ran 2026-10-04 (5 variants, 10 prompts, 2 judges): no clear winner, current names kept. Round 2 pending |
 | 13 | `info` status alias | Designer | Not in the system; blue is used directly |
 | 14 | Native sizes | Designer + dev | Swift and Compose outputs still use the mouse sizes (`md` 36). Native is always touch: emit the touch column (`md` 44, `lg` 48, `size-target-min` 44) |
+
+## 15. Composition rules
+
+Tokens set the values; these rules set how they combine. The full version, with a reason and a do/avoid example for each rule, is [skills/werewolf-design/SKILL.md](skills/werewolf-design/SKILL.md). That file ships to users' projects (`werewolf-ui init` will install it, see `docs/cli.md`), so agents building with Werewolf read the same rules. Keep both in sync: change a rule here and in the skill in the same PR.
+
+| # | Rule | Werewolf binding |
+| --- | --- | --- |
+| 1 | Content text is 14px | `text-body` for copy, `text-md` in `md` controls. 13px `text-sm` for secondary text and `sm` controls, 12px `text-xs` for badges, tokens, captions. 16px and up only for headings and `lg` controls |
+| 2 | Headings use sentence case | No Title Case, no `uppercase`. Names keep their owner's casing |
+| 3 | Never change letter spacing | No `tracking-*`, no `letter-spacing` |
+| 4 | No bold | Heading weight comes from the role. Emphasis is `font-medium`; `font-semibold` only when medium can't separate two labels. 700 is not in the scale (10) |
+| 5 | Inline code is 0.9em | `font-mono text-[0.9em]` inside sans text |
+| 6 | Related things sit closer | Title to description `gap-xs`/`gap-sm`, field to field `gap-lg`, group to group `gap-xl`. Inner gap at least one step smaller than the outer gap |
+| 7 | Vertical padding around text is one step smaller | For blocks you pad yourself: `px-lg py-md`, not `p-lg`. `h-element-*` controls already handle it |
+| 8 | Icons line up with the first line | Icon in a `h-[1lh]` box, `items-center`; size matches the text (9.1) |
+| 9 | A shadowed layer gets a ring, not a border | `ring-1 ring-border` with `shadow-*`; glass uses `ring-border-glass`. Page cards keep `border border-border` and no shadow |
+| 10 | Nested corners are concentric | Outer = inner + gap when the gap is 8px or less (8) |
+| 11 | No Card inside a Card | Use spacing, `border-t border-border` or a `bg-background-sunken` block |
+| 12 | Sticky bars use a border | `border-b border-border` (or glass with `backdrop-blur-md`), never a shadow |
+| 13 | Hover color changes over 120ms | `transition-[color,background-color,border-color] duration-fast ease-standard`. Never `transition-colors` or `transition-all` (they fade the focus ring) |
+| 14 | Collapsing content keeps its size | Animate a clipping wrapper with `duration-medium`, `ease-enter` / `ease-exit`; the content never shrinks or reflows |
+| 15 | Dialogs stay mounted | Control with `open` and `onOpenChange`, never `{open && <Dialog>}` |
+
+Enforced by tests (planned, in the rules PR): no `font-bold`, no `tracking-*`, no `border` with `shadow-*` on the same element in `registry/`.

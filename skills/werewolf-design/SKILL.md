@@ -1,0 +1,261 @@
+---
+name: werewolf-design
+description: Layout, type and composition rules for building or reviewing UI with Werewolf tokens and components. Use before writing any screen, component or className in a project that has Werewolf installed, and when reviewing UI an agent generated.
+---
+
+# Werewolf design rules
+
+Tokens decide the values. These rules decide how to put them together. Each rule says what to do, why, and shows one thing to write and one to avoid. Class names are the Tailwind utilities that `werewolf-ui init` sets up; the token behind each class has the same name with its property prefix (`text-md` is `font-size-md`, `gap-sm` is `spacing-sm`).
+
+If a rule and a component's own spec disagree, the spec wins for that component. If you need a value no token gives you, stop and say so instead of hardcoding one.
+
+## Type
+
+### 1. Content text is 14px
+
+Body copy, input values, table cells and default (`md`) controls use 14px: `text-body` for paragraphs, `text-md` inside controls. 14px is the size the whole scale is tuned around, and mixing 14 and 15 or 16 in the same block looks like a mistake, not a hierarchy.
+
+- 13px (`text-sm`) is for secondary text next to a primary line: descriptions, helper and error text, `sm` controls.
+- 12px (`text-xs`) is for badges, tokens, captions and timestamps.
+- 16px and up (`text-lg`, `text-heading-*`) is for headings and `lg` controls only.
+
+```tsx
+// Do
+<p className="text-body text-text-primary">Your trial ends in 12 days.</p>
+// Avoid: body copy at 16px to "make it readable"
+<p className="text-lg text-text-primary">Your trial ends in 12 days.</p>
+```
+
+### 2. Headings use sentence case
+
+Capitalize only the first word and proper nouns. Product and feature names keep the casing their owner uses. Title Case and `uppercase` make headings slower to read and louder than the content under them.
+
+```tsx
+// Do
+<h2 className="text-heading-3">Billing history</h2>
+// Avoid
+<h2 className="text-heading-3">Billing History</h2>
+<h2 className="text-heading-3 uppercase">Billing history</h2>
+```
+
+### 3. Never change letter spacing
+
+No `tracking-*` classes and no `letter-spacing` in CSS. Geist and JetBrains Mono are already spaced for the sizes in the scale; tightening or loosening them is how generated UI starts to look generated.
+
+```tsx
+// Do
+<span className="text-xs font-medium text-text-secondary">Last 30 days</span>
+// Avoid
+<span className="text-xs font-medium tracking-wide uppercase text-text-secondary">Last 30 days</span>
+```
+
+### 4. No bold
+
+The scale has regular (400), medium (500) and semibold (600). There is no 700, and `font-bold` does nothing in a Werewolf project.
+
+- Headings: the weight comes with the role (`text-heading-1` to `-3` set it). Don't add a weight class on top.
+- Emphasis inside text, labels, button text: `font-medium`.
+- `font-semibold` only when medium can't separate a label from medium text right next to it.
+
+```tsx
+// Do
+<p className="text-body">Payment failed. <span className="font-medium">Update your card</span> to keep access.</p>
+// Avoid
+<p className="text-body">Payment failed. <b>Update your card</b> to keep access.</p>
+```
+
+### 5. Inline code is 0.9em
+
+Mono text sitting inside a sans sentence looks bigger than the words around it at the same size. Set it to `0.9em` so it follows whatever size the sentence is.
+
+```tsx
+// Do
+<p className="text-body">Run <code className="font-mono text-[0.9em]">npm run build</code> again.</p>
+// Avoid
+<p className="text-body">Run <code className="font-mono">npm run build</code> again.</p>
+```
+
+## Spacing and alignment
+
+### 6. Related things sit closer than unrelated things
+
+A title and its description are one unit, so the gap between them is smaller than the gap to the next unit. If every gap is the same, the reader can't tell what belongs to what.
+
+- Title to description, label to field, label to helper text: `gap-xs` or `gap-sm`.
+- Field to field, header to body inside a card or dialog: `gap-lg`.
+- Group to group: `gap-xl`. Section to section: `gap-2xl` or more.
+
+The inner gap must always be at least one step smaller than the gap outside it.
+
+```tsx
+// Do
+<div className="flex flex-col gap-lg">
+  <div className="flex flex-col gap-xs">
+    <h3 className="text-heading-3">Webhooks</h3>
+    <p className="text-sm text-text-secondary">Send events to your server.</p>
+  </div>
+  <Button>Add endpoint</Button>
+</div>
+// Avoid: one gap for everything
+<div className="flex flex-col gap-md">
+  <h3 className="text-heading-3">Webhooks</h3>
+  <p className="text-sm text-text-secondary">Send events to your server.</p>
+  <Button>Add endpoint</Button>
+</div>
+```
+
+### 7. Vertical padding around text is one step smaller
+
+Line height already adds space above and below the letters, so equal padding on all sides looks taller than it is wide. Around text, use one spacing step less on top and bottom than on the sides. Fixed-height controls (`h-element-*`) already handle this; the rule is for blocks you pad yourself: banners, callouts, list rows, table cells.
+
+```tsx
+// Do
+<div className="rounded-element bg-background-sunken px-lg py-md text-body">Changes are saved automatically.</div>
+// Avoid
+<div className="rounded-element bg-background-sunken p-lg text-body">Changes are saved automatically.</div>
+```
+
+### 8. Icons line up with the first line of text
+
+An icon next to text that can wrap goes in a box exactly one line tall, so it centers on the first line and stays there when the text wraps. Centering it on the whole block makes it drift to the middle of a paragraph. Use the icon size that matches the text (12px with `text-xs`, 16px with `text-sm` and `text-md`, 20px with `text-lg` and up) and `color-icon-*` for its color.
+
+```tsx
+// Do
+<div className="flex gap-sm text-body">
+  <span className="flex h-[1lh] shrink-0 items-center">
+    <InfoIcon size={16} weight="regular" className="text-icon-secondary" aria-hidden />
+  </span>
+  <p>Keys can't be viewed again after you close this dialog.</p>
+</div>
+// Avoid
+<div className="flex items-center gap-sm text-body">
+  <InfoIcon size={16} weight="regular" aria-hidden />
+  <p>Keys can't be viewed again after you close this dialog.</p>
+</div>
+```
+
+## Surfaces
+
+### 9. A layer with a shadow gets a ring, not a border
+
+Floating layers (menus, popovers, dialogs, toasts) use `ring-1 ring-border` for their edge. A ring is drawn with the shadow, outside the layout, so the edge stays sharp and the layer's size doesn't change. Cards that sit on the page have no shadow and keep `border border-border`.
+
+```tsx
+// Do
+<div className="rounded-container bg-background-raised ring-1 ring-border shadow-med">...</div>
+// Avoid
+<div className="rounded-container bg-background-raised border border-border shadow-med">...</div>
+```
+
+Glass panels follow the same rule with `ring-border-glass`.
+
+### 10. Nested corners are concentric
+
+When one rounded shape sits inside another and the gap between their edges is 8px or less, the outer radius equals the inner radius plus the gap. Otherwise the corners pinch at the inside and look wobbly.
+
+Werewolf's radius steps are 4px apart (`radius-inner`, `radius-element`, `radius-container`, `radius-page`), so the steps are concentric exactly when the gap is 4px (`p-xs`):
+
+- `radius-inner` inside `radius-element` with a 4px gap (a token in an input, a segment in a segmented control).
+- `radius-element` inside `radius-container` with a 4px gap (a menu item in a menu).
+
+For any other gap up to 8px, compute the inner radius from the outer one. For gaps over 8px the corners are far enough apart that you just use the next step down. If the outer shape is `rounded-full`, the inner one is `rounded-full` too.
+
+```tsx
+// Do: 4px gap, steps line up
+<div className="rounded-container p-xs ring-1 ring-border shadow-med bg-background-raised">
+  <button className="rounded-element px-md h-element-sm w-full text-left">Rename</button>
+</div>
+// Do: 8px gap, compute it
+<div className="rounded-container p-sm">
+  <div className="rounded-[max(calc(var(--radius-container)-var(--spacing-sm)),0px)]">...</div>
+</div>
+// Avoid: 8px gap with the 4px-gap step
+<div className="rounded-container p-sm">
+  <div className="rounded-element">...</div>
+</div>
+```
+
+### 11. Don't put a Card inside a Card
+
+Two borders and two paddings stacked inside each other waste space and blur what is grouped with what. Inside a Card, separate parts with spacing (rule 6), a divider (`border-t border-border`), or a sunken block (`bg-background-sunken rounded-element`). If the inner part really is its own object, the outer one probably shouldn't be a Card.
+
+```tsx
+// Do
+<Card>
+  <CardHeader>...</CardHeader>
+  <CardContent className="flex flex-col gap-lg">
+    <div className="rounded-element bg-background-sunken px-lg py-md">...</div>
+  </CardContent>
+</Card>
+// Avoid
+<Card>
+  <CardContent>
+    <Card>...</Card>
+  </CardContent>
+</Card>
+```
+
+### 12. Sticky bars are separated by a border
+
+A sticky header, toolbar or footer gets `border-b border-border` (or `border-t` for a footer) against the content scrolling under it. Shadows are reserved for floating layers (rule 9), and a sticky bar is not floating. If content shows through, use the glass recipe with `backdrop-blur-md`.
+
+```tsx
+// Do
+<header className="sticky top-0 bg-background-page border-b border-border">...</header>
+// Avoid
+<header className="sticky top-0 bg-background-page shadow-low">...</header>
+```
+
+## Motion and state
+
+### 13. Hover changes color over 120ms
+
+Hover, press and focus color changes use `duration-fast` (120ms) with `ease-standard`. List the properties instead of using `transition-colors` or `transition-all`: those include `outline-color`, so the focus ring would fade in instead of appearing at once. The ring itself is never animated.
+
+```tsx
+// Do
+<a className="transition-[color,background-color,border-color] duration-fast ease-standard hover:overlay-hover focus-visible:focus-ring">...</a>
+// Avoid
+<a className="transition-colors duration-300 hover:overlay-hover">...</a>
+<a className="transition-all hover:overlay-hover">...</a>
+```
+
+Respect `prefers-reduced-motion`: color can still change, movement (press scale, slides) goes behind `motion-safe:`.
+
+### 14. Collapsing content keeps its size
+
+When a section opens or closes, animate the height of a wrapper that clips (`overflow-hidden`), and let the content inside keep its full width and height the whole time. Don't animate the content's padding, font size or scale, and don't let it reflow while the wrapper shrinks; text that rewraps mid-animation looks broken. Use `duration-medium`, `ease-enter` to open and `ease-exit` to close.
+
+```tsx
+// Do: the wrapper animates, the content stays the same size
+<div className="grid transition-[grid-template-rows] duration-medium ease-enter data-[state=closed]:grid-rows-[0fr] data-[state=open]:grid-rows-[1fr]">
+  <div className="overflow-hidden"><div className="pt-md">...</div></div>
+</div>
+// Avoid: padding and content shrink together
+<div className="transition-all data-[state=closed]:h-0 data-[state=closed]:py-0">...</div>
+```
+
+### 15. Dialogs stay mounted and use `open`
+
+Render the Dialog all the time and show or hide it with `open` and `onOpenChange`. Mounting it only when it should show skips the exit animation and can lose track of where focus should go back when it closes.
+
+```tsx
+// Do
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogContent>...</DialogContent>
+</Dialog>
+// Avoid
+{open && (
+  <Dialog open onOpenChange={setOpen}>
+    <DialogContent>...</DialogContent>
+  </Dialog>
+)}
+```
+
+## Before you hand UI back
+
+- Every value is a token class; no hex, no px outside arbitrary values the rules above show.
+- No `font-bold`, no `tracking-*`, no Title Case headings.
+- No `border` together with a `shadow-*` on the same element.
+- Inner gaps are smaller than outer gaps.
+- Nested radii follow rule 10.
