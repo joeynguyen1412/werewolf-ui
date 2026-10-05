@@ -10,7 +10,7 @@ Werewolf colors are role tokens. Pick the token by what the color does, not by h
 | Background (states, pending review) | `color-background-disabled`, `color-background-glass` | Disabled controls, translucent panels behind a backdrop blur |
 | Text | `color-text-primary`, `-secondary`, `-tertiary`, `-disabled`, `-inverse` | Body and headings, supporting text, hints, disabled labels, text on inverse |
 | Icon | `color-icon-primary`, `color-icon-secondary`, `color-icon-disabled` | Icons next to primary or secondary text, icons in disabled controls |
-| Border | `color-border`, `color-border-strong`, `color-border-glass`, `color-focus-ring` | Dividers and outlines, emphasized outlines, glass edges, keyboard focus |
+| Border | `color-border`, `color-border-strong`, `color-border-control`, `color-border-glass`, `color-focus-ring` | Dividers and outlines, emphasized outlines, form control edges (3:1), glass edges, keyboard focus |
 | Overlay | `color-overlay-hover`, `color-overlay-pressed`, `color-overlay-scrim` | Hover and pressed states on neutral fills, dimming behind dialogs |
 | Overlay on solids (pending review) | `color-overlay-hover-on-accent`, `color-overlay-pressed-on-accent`, and the same for `danger`, `success`, `warning` | Hover and pressed on those solids |
 | Accent | `color-accent`, `color-accent-muted`, `color-text-accent`, `color-icon-accent`, `color-text-on-accent`, `color-icon-on-accent`, `color-text-on-muted` | Primary actions, selected states, links |
@@ -35,8 +35,9 @@ Eight hues: gray, red, orange, yellow, green, teal, blue, purple. Each hue has e
 | --- | --- |
 | `color-<hue>` | Solid fill for chart series, status dots and avatars |
 | `color-background-<hue>` | Soft background for badges, banners and tags |
-| `color-border-<hue>` | Border for the same badges, banners and tags |
+| `color-border-<hue>` | Border for the same badges, banners and tags. 3:1 on every background |
 | `color-text-<hue>` | Text and icons on `color-background-<hue>` |
+| `color-text-on-<hue>` | Text on `color-<hue>`, for the solid Avatar fallback. White or near-black, 4.5:1 |
 
 `danger`, `success` and `warning` are aliases of red, green and yellow. `color-text-danger` and `color-text-red` give the same value, so use whichever name reads better in context.
 
@@ -58,12 +59,12 @@ Each foreground is white or `#0a0a0a`, whichever has the higher contrast on that
 - Use `color-text-<hue>` for icons in a hue. There is no separate icon token per hue.
 - Use `color-text-on-accent` for labels on an accent button, and `color-text-on-muted` for strong text on `color-accent-muted`.
 - Use `color-text-on-danger` and `color-icon-on-danger` for the label and icon of a button filled with `color-danger`. Same for success and warning.
-- Color charts with `chartPalette`, in its order. It points to `color-<hue>` and skips gray.
+- Color charts with `chartPalette`, in its order. It points to `color-<hue>`, skips gray and puts pink last.
 - Use gray for "Other" and "No data" in charts.
 
 ## Don't
 
-- Don't put text or icons on `color-<hue>` for any of the 8 hues. No hue has a text token that pairs with its solid fill, so contrast is not guaranteed. An avatar with initials uses `color-background-<hue>` with `color-text-<hue>`, not the solid. The only exception is `color-danger`, `color-success` or `color-warning` with its own `color-text-on-*` or `color-icon-on-*` token.
+- Don't put text on `color-<hue>` unless it is `color-text-on-<hue>`, and don't put icons on a hue solid (no `color-icon-on-<hue>` exists). An avatar with initials uses `color-background-<hue>` with `color-text-<hue>` (soft), or `color-<hue>` with `color-text-on-<hue>` (solid, inside a Tokenizer or on a photo or gradient). `color-danger`, `color-success` and `color-warning` take their own `color-text-on-*` and `color-icon-on-*` tokens.
 - Don't pair an on-status token with anything else: not with `color-red`, `color-green` or `color-yellow`, not with another status solid, and not with `color-background-<status>`.
 - Don't reorder `chartPalette` or pick chart colors by hand. The order keeps red and green apart and is checked for color blindness.
 - Don't rely on color alone in a chart with more than 4 series. The first 4 colors stay distinguishable for all common types of color blindness. From the 5th series on they don't, so add direct labels or patterns.

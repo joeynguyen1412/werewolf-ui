@@ -93,7 +93,7 @@ describe.each(specs)("$file", ({ file, spec }) => {
 
   test("text on a solid hue uses only the matching on-status token", () => {
     // DESIGN.md 5.2/5.3: never put text or icons on color-<hue>; status solids take only their own on-token.
-    const solids = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple"]
+    const solids = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"]
     for (const selection of combinations(spec)) {
       const rows = bindingsFor(spec, selection)
       const fill = rows.filter((b) => b.property === "background-color" && b.scope !== "disabled").map((b) => b.token.slice("color-".length))

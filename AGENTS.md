@@ -104,7 +104,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Never hardcode a color (hex, `rgb()`, `hsl()`, `oklch()`, named colors) in components, docs examples or generated code. Use alias tokens, for example `var(--color-text-primary)`.
 - Never invent a token name. Only names in `alias.json` (as built into `dist/tokens/json/<mode>.json`) exist.
 - If no token fits, stop and raise it. Missing tokens make agents hardcode, so a gap is a bug to report, not a reason to inline a value.
-- Never put text or icons on `color-<hue>` solids. Solids are for chart series, status dots and avatars without text. Badges, banners, tags and initial avatars use `color-background-<hue>` with `color-text-<hue>`.
+- Text on a `color-<hue>` solid only with `color-text-on-<hue>` (solid Avatar fallback). Never icons on hue solids. Badges, banners, tags and soft initial avatars use `color-background-<hue>` with `color-text-<hue>`.
 - The only exception: `color-danger`, `color-success` and `color-warning` take text and icons with their own `color-text-on-<status>` and `color-icon-on-<status>` (for example a solid Delete button). Never pair an on-status token with another fill.
 - On `color-accent`, text and icons use only `color-text-on-accent` and `color-icon-on-accent`. This covers every accent fill, not just buttons: logo marks, brand tiles, project icons, selected chips, unread counts. Never `color-text-primary` or `color-text-accent` there; with the default seed, dark accent equals text-primary, so that text is invisible (1.00:1). `color-accent-muted` is not a solid; use `color-text-on-muted` on it.
 - Hover and pressed are overlays layered on the normal fill. Do not make new hover colors. On `color-accent`, `color-danger`, `color-success` and `color-warning` use that solid's own `color-overlay-hover-on-<solid>` / `color-overlay-pressed-on-<solid>` (pending review); `color-overlay-hover` / `-pressed` are for neutral fills.
@@ -121,7 +121,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 
 ### Tailwind classes and components
 - A color class is the utility plus the token name without `color-`: `bg-background-surface`, `bg-accent`, `text-text-on-accent`, `text-icon-primary`, `border-border`, `outline-focus-ring`. Each utility only knows the tokens made for its property, so `bg-text-primary` does not exist.
-- Solid and soft fills differ by name: `bg-red` is the solid (no text on it), `bg-background-red` the soft fill for badges.
+- Solid and soft fills differ by name: `bg-red` is the solid (text only with `text-text-on-red`), `bg-background-red` the soft fill for badges.
 - Scales: `rounded-element`, `shadow-med`, `font-medium`, `text-sm` (from `font-size-sm`), `text-heading-1` (size, leading and weight in one), `h-element-md`, `duration-medium`, `ease-enter`, `backdrop-blur-lg`, `scale-pressed`. Plain `border` is `border-width`.
 - Tailwind's own palette, radius, shadow, font weight and type scales are cleared: `bg-red-500`, `text-white`, `rounded-lg`, `font-bold` produce no CSS.
 - Hover and pressed: `hover:overlay-hover active:overlay-pressed` on neutral fills, `hover:overlay-hover-on-accent active:overlay-pressed-on-accent` (and `-on-danger`, ...) on solids. There is no `bg-overlay-hover`.
@@ -196,7 +196,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | npm org `@werewolf-ui` reservation | Pending (Joey signs in to npm) | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Domain `werewolfui.dev` | Pending (candidate only) | not in repo |
 | Spacing, focus ring, motion (`duration-medium/slow`, `ease-enter/exit`, `scale-pressed`), blur tokens | Pending review | `tokens/alias.json`, `packages/tokens/src/derive.mjs` |
-| Solid hover/pressed overlays, disabled and glass colors (12 more, 87 color tokens per mode) | Pending review | `packages/tokens/src/theme.mjs` |
+| Solid hover/pressed overlays, disabled and glass colors (12 more, 101 color tokens per mode with border-control, pink and text-on-<hue>) | Pending review | `packages/tokens/src/theme.mjs` |
 | Native overlay blend helper | Planned | not in build |
 | Tailwind v4 output | Pending review | `packages/tokens/src/tailwind.mjs` |
 | Display P3 output | Planned | not in build |

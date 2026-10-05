@@ -10,11 +10,11 @@ import {
 } from 'culori';
 import Color from 'colorjs.io';
 import { build } from '../src/build.mjs';
-import { generateTheme } from '../src/theme.mjs';
+import { generateTheme, HUES as HUE_SEEDS } from '../src/theme.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const SAMPLES = ['#7c5cff', '#f54e00', '#0ea5e9', '#22c55e', '#eab308', '#111111'];
-const HUES = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple'];
+const HUES = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'];
 const MODES = ['dark', 'light'];
 const apca = (fg, bg) => Math.abs(new Color(bg).contrast(new Color(fg), 'APCA'));
 
@@ -56,9 +56,14 @@ for (const accent of SAMPLES) {
       for (const h of HUES) {
         at(`color-${h}`, 'color-background-page', 3);
         at(`color-text-${h}`, `color-background-${h}`, 4.5);
+        at(`color-text-on-${h}`, `color-${h}`, 4.5);
         at(`color-text-${h}`, 'color-background-surface', 4.5);
         at(`color-text-${h}`, 'color-background-surface', 60, 'apca');
       }
+      // Edges that identify a control or a hue chip: 3:1 on every background (DECISIONS 2026-10-05).
+      for (const b of ['color-border-control', ...HUES.map((h) => `color-border-${h}`)])
+        for (const bg of ['page', 'surface', 'raised', 'sunken']) at(b, `color-background-${bg}`, 3);
+      assert.equal(t['color-border-gray'], t['color-border-control'], `${accent} ${mode}: border-gray matches border-control`);
       for (const s of ['danger', 'success', 'warning']) {
         at(`color-text-${s}`, `color-background-${s}`, 4.5);
         at(`color-text-on-${s}`, `color-${s}`, 4.5);
@@ -183,10 +188,11 @@ const de00 = differenceCiede2000();
 const CHART = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/chart-palette.json'), 'utf8')).order;
 const FIRST4_FLOOR = 10; // required; achieved 11.42 on OKLCH / 11.54 on shipped hex (yellow vs teal)
 
-test('chart-palette.json matches the generator order (7 hues, no gray, red/green apart)', () => {
+test('chart-palette.json matches the generator order (8 hues, no gray, pink last, red/green apart)', () => {
   for (const accent of SAMPLES) assert.deepEqual(generateTheme({ accent }).chart.order, CHART, accent);
-  assert.equal(CHART.length, 7);
+  assert.equal(CHART.length, 8);
   assert.ok(!CHART.includes('gray'));
+  assert.equal(CHART.at(-1), 'pink');
   assert.ok(Math.abs(CHART.indexOf('red') - CHART.indexOf('green')) > 1);
 });
 
@@ -369,4 +375,9 @@ test('soft pairs stay >= 4.5:1 under the hover and pressed overlays (soft button
     }
   }
   console.log(`# lowest soft pair under an overlay: ${worst.r.toFixed(2)}:1 (${worst.where})`);
+});
+
+test('pink seed is inside sRGB, so its solid ships unclipped', () => {
+  const { l, c, h } = HUE_SEEDS.pink;
+  assert.ok(new Color('oklch', [l, c, h]).inGamut('srgb'));
 });

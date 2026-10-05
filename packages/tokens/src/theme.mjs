@@ -166,8 +166,13 @@ export const HUES = {
   teal:   { l: 0.65, c: 0.12, h: 190 },
   blue:   { l: 0.60, c: 0.19, h: 255 },
   purple: { l: 0.58, c: 0.22, h: 300 },
+  pink:   { l: 0.66, c: 0.20, h: 350 }, // Designer 2026-10-05: in sRGB, between red and purple; UI hue for Tokenizer
   gray:   null, // neutral (seed hue, gray-tint chroma); reserved for "other / no data"
 };
+// Gray is not a series ("other / no data"). Pink joins after the greedy order as series 8 (Designer, 2026-10-05):
+// in the greedy pool it would take series 3 and reshuffle the tested first 4.
+export const CHART_EXCLUDE = ['gray', 'pink'];
+export const CHART_TAIL = ['pink'];
 export const STATUS = { danger: 'red', success: 'green', warning: 'yellow' };
 export const HUE_COLOR_NAMES = Object.keys(HUES).flatMap((h) => [h, `background-${h}`, `border-${h}`, `text-${h}`]);
 
@@ -225,9 +230,13 @@ export function generateTheme(seedIn) {
     t['icon-primary']   = t['text-primary'];   refs[mode]['icon-primary'] = 'text-primary';
     t['icon-secondary'] = t['text-secondary']; refs[mode]['icon-secondary'] = 'text-secondary';
 
-    // borders
+    // borders. border and border-strong are decorative (dividers, card edges) and have no minimum.
     t['border']        = n(light ? 0.922 : 0.269);
     t['border-strong'] = n(light ? 0.87 : 0.371);
+    // Borders that identify a control or a state (WCAG 1.4.11) need 3:1 on every background they can sit on.
+    const controlBgs = ['page', 'surface', 'raised', 'sunken'].map((k) => t[`background-${k}`]);
+    // Default edge of form controls (Input). Lightness only, walking from border-strong until 3:1.
+    t['border-control'] = solveText({ H, C: grayC, bgs: controlBgs, wcagMin: 3, preferL: light ? 0.87 : 0.371, dir });
 
     // disabled controls: a neutral fill between surface and border, with the disabled text and icon on it.
     // No contrast minimum (WCAG exempts disabled controls); it only has to read as a control, not as content.
@@ -279,8 +288,13 @@ export function generateTheme(seedIn) {
       const solid = solveSolid(base, page);
       if (solid.adjusted) notes.push(`${mode}: color-${hue} base L ${base.l} -> ${solid.color.l} (solid rule: 3:1 vs page, on-color 4.5:1)`);
       t[hue] = solid.color;
+      // Text on the solid (solid Avatar fallback, DECISIONS 2026-10-05): white or #0a0a0a, whichever has the higher
+      // WCAG ratio, same rule as on-accent. solveSolid already guarantees one of them reaches 4.5:1.
+      t[`text-on-${hue}`] = bestOn(t[hue]).c;
       t[`background-${hue}`] = muted(base, mode);
-      t[`border-${hue}`] = make(light ? 0.85 : 0.40, Math.min(base.cSeed * 0.5, 0.1), base.h);
+      // Same chroma as before; only L moves, from the old fixed L toward more contrast until 3:1 on all four
+      // backgrounds (DECISIONS 2026-10-05). gray lands on border-control.
+      t[`border-${hue}`] = solveText({ H: base.h, C: Math.min(base.cSeed * 0.5, 0.1), bgs: controlBgs, wcagMin: 3, preferL: light ? 0.85 : 0.40, dir });
       // Soft fills can be interactive (soft buttons, clickable tags), so the text must also keep WCAG 4.5:1 on the
       // fill with the pressed overlay on it, the lowest-contrast state (hover is a lighter version of the same layer).
       const pressedSoft = composite(t['overlay-pressed'], t[`background-${hue}`]);
@@ -291,7 +305,7 @@ export function generateTheme(seedIn) {
       t[s] = t[hue];                              refs[mode][s] = hue;
       t[`${s}-muted`] = t[`background-${hue}`];   refs[mode][`${s}-muted`] = `background-${hue}`;
       t[`text-${s}`] = t[`text-${hue}`];          refs[mode][`text-${s}`] = `text-${hue}`;
-      // On-status foreground (status solids only, not the 8 hues): same rule as on-accent, i.e. white or
+      // On-status foreground: same rule as on-accent, i.e. white or
       // #0a0a0a, whichever has the higher WCAG ratio on the solid. The solid is used as solveSolid returned
       // it; nothing here moves it. The `text-on-<status>` check below fails the build if it is below 4.5:1.
       t[`text-on-${s}`] = bestOn(t[s]).c;
@@ -317,6 +331,9 @@ export function generateTheme(seedIn) {
     check(mode, 'on-accent', t['on-accent'], 'accent', t['accent'], 'wcag', 4.5);
     check(mode, 'text-on-muted', t['text-on-muted'], 'accent-muted', t['accent-muted'], 'wcag', 7);
     for (const hue of Object.keys(HUES)) check(mode, `text-${hue}`, t[`text-${hue}`], `background-${hue}`, t[`background-${hue}`], 'wcag', 4.5);
+    for (const hue of Object.keys(HUES)) check(mode, `text-on-${hue}`, t[`text-on-${hue}`], hue, t[hue], 'wcag', 4.5);
+    for (const k of ['border-control', ...Object.keys(HUES).map((hue) => `border-${hue}`)])
+      for (const bg of ['page', 'surface', 'raised', 'sunken']) check(mode, k, t[k], `background-${bg}`, t[`background-${bg}`], 'wcag', 3);
     for (const tk of ['text-accent', ...Object.keys(STATUS).map((s) => `text-${s}`)]) {
       const mutedName = tk === 'text-accent' ? 'accent-muted' : `${tk.slice(5)}-muted`;
       check(mode, tk, t[tk], 'background-surface', surface, 'wcag', 4.5);
@@ -384,7 +401,7 @@ const VISION = {
 };
 const de00 = differenceCiede2000();
 export function chartAnalysis(tokens) {
-  const hues = Object.keys(HUES).filter((h) => h !== 'gray');
+  const hues = Object.keys(HUES).filter((h) => !CHART_EXCLUDE.includes(h));
   const perMode = {};
   // worst-case dE00 between two hues over all vision types and both modes
   const worst = (a, b) => Math.min(...['light', 'dark'].flatMap((m) =>
@@ -412,6 +429,7 @@ export function chartAnalysis(tokens) {
     steps.push({ series: order.length + 1, hue: next, minWorstDE00ToPrevious: r2(nearest(next, order)) });
     order.push(next);
   }
+  order.push(...CHART_TAIL);
   return {
     reserved: { gray: 'other / no data' },
     order,

@@ -38,7 +38,7 @@
     "readOnly": {
       "type": "boolean",
       "default": false,
-      "description": "The value can be read, selected and copied but not edited. Same look as default without hover; keeps the focus ring."
+      "description": "The value can be read, selected and copied but not edited. Same look as default; keeps the focus ring."
     },
     "type": {
       "type": "enum",
@@ -51,12 +51,12 @@
   "slots": {
     "value": { "description": "Controlled or uncontrolled text value." }
   },
-  "states": ["default", "hover", "focus-visible", "disabled", "readonly", "invalid"],
+  "states": ["default", "focus-visible", "disabled", "invalid"],
   "tokens": {
     "base": {
       "root": {
         "background-color": "color-background-sunken",
-        "border-color": "color-border",
+        "border-color": "color-border-control",
         "border-radius": "radius-element",
         "border-width": "border-width",
         "color": "color-text-primary",
@@ -75,7 +75,6 @@
       }
     },
     "states": {
-      "hover": { "root": { "border-color": "color-border-strong" } },
       "focus-visible": {
         "root": {
           "outline-color": "color-focus-ring",
@@ -89,7 +88,6 @@
           "color": "color-text-disabled"
         }
       },
-      "readonly": { "root": { "border-color": "color-border" } },
       "invalid": { "root": { "border-color": "color-border-danger" } }
     }
   },
@@ -98,14 +96,14 @@
       "Always pair the input with a visible label (htmlFor / id).",
       "Match the input size to the button next to it: md in forms, sm only in dense mouse-first UI (table filters, toolbars), lg for the single main field of a screen (search hero, sign-in on mobile).",
       "Invalid: aria-invalid=\"true\", the danger border, plus error text in color-text-danger linked with aria-describedby. Never color alone.",
-      "Readonly: native readOnly, same look as default without hover, still focusable with the focus ring. Use it for values the user can copy but not edit (API key, generated URL).",
+      "Readonly: native readOnly, same look as default, still focusable with the focus ring. Use it for values the user can copy but not edit (API key, generated URL).",
       "Keep the danger border while focused; the focus ring is drawn outside it."
     ],
     "dont": [
       "Don't use placeholder as the label or for required info; it disappears on typing.",
       "Don't use size sm on touch-first screens. md is already 44px and lg 48px on touch.",
       "Don't use disabled for values the user should still read or copy; use readOnly.",
-      "Don't show hover styles on disabled or readonly inputs.",
+      "Don't add a hover border change. border-control already marks the field.",
       "Don't drop below font-size-input or restyle colors through className."
     ]
   },

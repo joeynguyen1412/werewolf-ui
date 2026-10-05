@@ -7,7 +7,7 @@ import { generateTheme, HUES as HUE_SPEC, STATUS, CONTENT_SOLIDS } from './theme
 export const HUES = Object.fromEntries(Object.entries(HUE_SPEC).filter(([, v]) => v).map(([k, v]) => [k, v.h]));
 
 const NEUTRAL_KEYS = ['page', 'surface', 'raised', 'sunken', 'inverse'];
-const TEXT_KEYS = ['text-primary', 'text-secondary', 'text-tertiary', 'text-disabled', 'text-inverse', 'border', 'border-strong'];
+const TEXT_KEYS = ['text-primary', 'text-secondary', 'text-tertiary', 'text-disabled', 'text-inverse', 'border', 'border-strong', 'border-control'];
 const PALETTE = ['gray', ...Object.keys(HUES)];
 
 // Both modes come from one generator run; cache it so dark + light builds compute once per seed.
@@ -55,8 +55,9 @@ export function deriveColors(seed, mode) {
       background: h(`background-${name}`),
       border: h(`border-${name}`),
       text: h(`text-${name}`),
+      'on-solid': h(`text-on-${name}`),
     }])),
-    // Foreground on the status solids only (color-danger / -success / -warning). The 8 hue solids get none.
+    // Foreground on the status solids (color-danger / -success / -warning). Same values as text-on-red / green / yellow.
     status: Object.fromEntries(Object.keys(STATUS).map((s) => [s, { 'on-solid': h(`text-on-${s}`) }])),
     overlay: {
       hover: h('overlay-hover'),

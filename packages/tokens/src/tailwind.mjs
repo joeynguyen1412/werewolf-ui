@@ -1,7 +1,7 @@
 // Tailwind v4 output, imported after `@import "tailwindcss"`. Tokens keep their public names as CSS variables
 // because werewolf.css, components and agents all use those names; @theme only maps utilities onto them.
 
-const SOLIDS = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'danger', 'success', 'warning'];
+const SOLIDS = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink', 'danger', 'success', 'warning'];
 // Hover and pressed are layers on top of a fill, never a fill: color-overlay-hover, color-overlay-pressed and the
 // per-solid ones (color-overlay-hover-on-accent, ...). They get overlay-* utilities and no bg-* utility, so
 // `hover:bg-overlay-hover` (which would replace the fill) does not exist.

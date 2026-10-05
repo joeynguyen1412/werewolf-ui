@@ -95,7 +95,8 @@ Example values: violet fixture, dark / light.
 | `color-icon-primary` | Icons next to primary text | `#f5f5f8` | `#171719` |
 | `color-icon-secondary` | Icons next to secondary text | `#a4a4a8` | `#5d5d60` |
 | `color-border` | Dividers, card and input outlines | `#262629` | `#e5e5e8` |
-| `color-border-strong` | Emphasized outlines, hover outline on inputs | `#404043` | `#d4d4d7` |
+| `color-border-strong` | Emphasized outlines | `#404043` | `#d4d4d7` |
+| `color-border-control` | Default edge of form controls (Input). 3:1 on page, surface, raised and sunken; no hover change | `#646468` | `#8c8c90` |
 | `color-focus-ring` | Keyboard focus outline. Same value as `color-accent` | `#7c5cff` | `#7c5cff` |
 | `color-accent` | Primary buttons, selected states, checked controls | `#7c5cff` | `#7c5cff` |
 | `color-accent-muted` | Subtle accent fill: selected row, active nav item | `#201d38` | `#edecff` |
@@ -120,13 +121,14 @@ Don't:
 - Don't use `color-text-disabled` for anything that is not disabled.
 - Don't mix layers out of order (raised inside sunken, surface on raised).
 
-### 5.2 Hue palette (8 hues x 4 tokens = 32 per mode)
+### 5.2 Hue palette (9 hues x 5 tokens = 45 per mode)
 
-Hues: gray, red, orange, yellow, green, teal, blue, purple. Each hue has exactly four tokens. Icons use `color-text-<hue>`; there is no `color-icon-<hue>`.
+Hues: gray, red, orange, yellow, green, teal, blue, purple, pink. Each hue has exactly five tokens. Icons use `color-text-<hue>`; there is no `color-icon-<hue>`.
 
 | Token | What it is | Use for |
 | --- | --- | --- |
-| `color-<hue>` | Solid fill | Chart series, status dots, avatars without text |
+| `color-<hue>` | Solid fill | Chart series, status dots, solid avatars |
+| `color-text-on-<hue>` | Text on the solid | Initials on a solid avatar (Tokenizer, photo or gradient behind) |
 | `color-background-<hue>` | Soft fill | Badges, banners, tags, initial avatars |
 | `color-border-<hue>` | Border | Outline of the same badges, banners, tags |
 | `color-text-<hue>` | Text and icons | On `color-background-<hue>` or on surface |
@@ -135,24 +137,27 @@ Values (dark / light). Hue values do not depend on the accent (any seed gives th
 
 | Hue | `color-<hue>` | `color-background-<hue>` | `color-border-<hue>` | `color-text-<hue>` |
 | --- | --- | --- | --- | --- |
-| gray | `#747477` / `#747477` | `#212122` / `#eeeeef` | `#474749` / `#cdcdcf` | `#b5b5b9` / `#606063` |
-| red | `#e72c35` / `#e72c35` | `#361715` / `#ffe9e6` | `#742e2b` / `#ffbab3` | `#ff9992` / `#c3001f` |
-| orange | `#ec6f00` / `#ec6f00` | `#341a0b` / `#ffeade` | `#6f360f` / `#ffbd98` | `#ff9d64` / `#9d4800` |
-| yellow | `#edb417` / `#bc8d00` | `#2a2009` / `#fbedd1` | `#5b4404` / `#e6ca91` | `#edb417` / `#7b5c00` |
-| green | `#17a750` / `#17a750` | `#112716` / `#dbf7e0` | `#1f542e` / `#a6deb1` | `#4dcd73` / `#007132` |
-| teal | `#00a59e` / `#00a59e` | `#0e2625` / `#d9f5f3` | `#16524f` / `#a0dbd6` | `#35c9c2` / `#006d69` |
-| blue | `#127eee` / `#127eee` | `#112238` / `#e4f0ff` | `#20487a` / `#add1ff` | `#82b9ff` / `#0060bb` |
-| purple | `#914de6` / `#914de6` | `#251c36` / `#f1ebff` | `#503975` / `#d6c1ff` | `#c6a5ff` / `#7f37d0` |
+| gray | `#747477` / `#747477` | `#212122` / `#eeeeef` | `#646466` / `#8d8d8e` | `#b5b5b9` / `#606063` |
+| red | `#e72c35` / `#e72c35` | `#361715` / `#ffe9e6` | `#9a4f4a` / `#c77871` | `#ff9992` / `#c3001f` |
+| orange | `#ec6f00` / `#ec6f00` | `#341a0b` / `#ffeade` | `#925531` / `#be7e59` | `#ff9d64` / `#9d4800` |
+| yellow | `#edb417` / `#bc8d00` | `#2a2009` / `#fbedd1` | `#7a6129` / `#a48a53` | `#edb417` / `#7b5c00` |
+| green | `#17a750` / `#17a750` | `#112716` / `#dbf7e0` | `#3c7048` / `#64996f` | `#4dcd73` / `#007132` |
+| teal | `#00a59e` / `#00a59e` | `#0e2625` / `#d9f5f3` | `#356e6a` / `#5e9793` | `#35c9c2` / `#006d69` |
+| blue | `#127eee` / `#127eee` | `#112238` / `#e4f0ff` | `#3d669a` / `#658fc6` | `#82b9ff` / `#0060bb` |
+| purple | `#914de6` / `#914de6` | `#251c36` / `#f1ebff` | `#715998` / `#9982c4` | `#c6a5ff` / `#7f37d0` |
+| pink | `#e652a3` / `#e652a3` | `#331725` / `#ffe7f1` | `#934f71` / `#c0779a` | `#ff92c8` / `#b31a77` |
 
-Total color tokens per mode: 25 core + 32 hue = 57. Status aliases (5.3) add 12 names, not values. The 6 on-status tokens (5.3) bring the total to 75; the solid overlays (5.6) and disabled and glass tokens (5.8) add 12 more, 87 in all.
+`color-text-on-<hue>` (text on the solid, used by the solid Avatar fallback) is white or `#0a0a0a`, whichever contrasts more: `#0a0a0a` for red, orange, yellow, green, teal, blue and pink; white for gray and purple. Lowest ratio 4.53 (red), tested >= 4.5 in both modes. There is no `color-icon-on-<hue>`.
+
+Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status aliases (5.3) add 12 names, not values. The 6 on-status tokens (5.3) bring the total to 89; the solid overlays (5.6) and disabled and glass tokens (5.8) add 12 more, 101 in all.
 
 Do:
 - Badge or banner: `color-background-<hue>` + `color-text-<hue>`, plus `color-border-<hue>` if it needs an outline. This pair always reaches 4.5:1.
-- Initial avatar: `color-background-<hue>` + `color-text-<hue>`.
+- Initial avatar: `color-background-<hue>` + `color-text-<hue>` (soft, default), or `color-<hue>` + `color-text-on-<hue>` (solid, inside a Tokenizer or on a photo or gradient).
 - Status dot next to a label: `color-<hue>` for the dot, a neutral text token for the label.
 
 Don't:
-- Never put text or icons on `color-<hue>`. No token pairs with the solid, so contrast is not guaranteed. The only exception is the status solids with their on-status tokens (5.3).
+- Put text on `color-<hue>` only with `color-text-on-<hue>`; any other text token on a solid is not contrast-checked. No icons on hue solids (there is no `color-icon-on-<hue>`). Status solids take their own on-status tokens (5.3).
 - Don't use `color-text-<hue>` for body text. It is for short status labels and icons.
 - Don't lighten, darken or mix hue values. Raise a missing need instead.
 
@@ -184,6 +189,7 @@ All math is in OKLCH (culori), every color is clamped to sRGB, and every check r
 | --- | --- | --- |
 | background page / surface / raised / sunken / inverse | 0.145 / 0.178 / 0.21 / 0.12 / 0.97 | 1 / 0.985 / 1 / 0.967 / 0.205 |
 | border / border-strong | 0.269 / 0.371 | 0.922 / 0.87 |
+| border-control | solved: 3:1 on page, surface, raised, sunken | solved, same rule |
 | text-disabled | 0.40 | 0.78 |
 
 Text tokens are solved, not fixed: start at a preferred lightness and step L (0.0025) toward more contrast until the target passes on `color-background-surface`.
@@ -220,10 +226,12 @@ Examples from the tests: `#7c5cff` and `#f54e00` stay exact in both modes with `
 | teal | 0.65 | 0.12 | 190 |
 | blue | 0.60 | 0.19 | 255 |
 | purple | 0.58 | 0.22 | 300 |
+| pink | 0.66 | 0.20 | 350 |
 
 - `color-<hue>`: the base, run through the same rule as the accent (3:1 on page, white or `#0a0a0a` reaches 4.5:1 on it). On `main` this moves red slightly (L 0.6025, both modes) and yellow in light mode (L 0.80 to 0.67, `#bc8d00`).
 - `color-background-<hue>`: L 0.25 dark / 0.95 light, chroma = min(C x 0.25, 0.05).
-- `color-border-<hue>`: L 0.40 dark / 0.85 light, chroma = min(C x 0.5, 0.1).
+- `color-border-<hue>`: chroma = min(C x 0.5, 0.1); L starts at 0.40 dark / 0.85 light and steps toward more contrast until 3:1 on page, surface, raised and sunken. Gray lands on the same value as `color-border-control`.
+- `color-text-on-<hue>`: white or `#0a0a0a`, whichever has the higher WCAG ratio on `color-<hue>` (same rule as on-accent).
 - `color-text-<hue>`: solved from the solid's L to reach 4.5:1 and APCA Lc 60 on surface and on its background, and (**pending review**) 4.5:1 on its background with `color-overlay-pressed` on it, so soft buttons and clickable tags stay readable while hovered or pressed. This only moves the light-mode values (for example red `#d71127` to `#c3001f`); dark-mode values are unchanged.
 
 **Overlays.** Fixed values, see 5.6.
@@ -244,6 +252,8 @@ Every row is a check in `theme.mjs` (both modes) and most are repeated on the bu
 | `color-text-accent` | `color-background-surface` and `color-accent-muted` | 4.5:1 and APCA Lc 60 |
 | `color-text-on-muted` | `color-accent-muted` | 7:1 (generator also targets APCA Lc 75) |
 | `color-<hue>` (and danger, success, warning) | `color-background-page` | 3:1 |
+| `color-border-control`, `color-border-<hue>` (and status borders) | page, surface, raised and sunken | 3:1 |
+| `color-text-on-<hue>` | `color-<hue>` | 4.5:1 |
 | `color-text-<hue>` (and status text) | `color-background-surface` and `color-background-<hue>` | 4.5:1 and APCA Lc 60 |
 | `color-text-disabled` | none | No minimum (WCAG exempts disabled controls) |
 | On-color of accent, danger, success, warning | that solid with its hover or pressed overlay | 4.5:1, plus OKLCH L change of 0.05 (hover) / 0.10 (pressed) |
@@ -300,7 +310,7 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 - Disabled: neutral fill at OKLCH L 0.235 dark / 0.945 light, between surface and border. No contrast minimum (WCAG exempts disabled controls), but it stays apart from page, surface and raised. Every variant uses the same disabled look.
 - Glass: `color-background-raised` at the lowest alpha where `color-text-primary` keeps 7:1 and `color-text-secondary` 4.5:1 over a pure black **and** a pure white backdrop, so text stays readable over any content behind it. That alpha is 0.84 to 0.85 today. Recipe on web: `bg-background-glass backdrop-blur-lg border border-border-glass shadow-med`.
 
-Color tokens per mode: 75 above plus these 12 (8 solid overlays, 4 here) = 87.
+Color tokens per mode: 89 above plus these 12 (8 solid overlays, 4 here) = 101.
 
 ## 6. Border width and focus ring
 

@@ -2,7 +2,7 @@
 // and changes ONE naming decision, so a score gap can be pinned on that decision.
 // Add a variant here when the team has a new naming question.
 
-export const HUES = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple'];
+export const HUES = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'];
 export const STATUS = ['danger', 'success', 'warning'];
 
 const renameAll = (map) => (tokens) =>
