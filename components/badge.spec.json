@@ -24,7 +24,8 @@
       "values": [
         "default",
         "accent",
-        "danger",
+        "outline",
+        "destructive",
         "success",
         "warning",
         "red",
@@ -36,7 +37,7 @@
         "purple"
       ],
       "default": "default",
-      "description": "default: neutral soft (background-gray + text-gray). accent: accent-muted with text-on-muted. Status: danger, success, warning use their soft pair (background-<status> + text-<status>), never the solid. Hues: soft background-<hue> + text-<hue>, for categories."
+      "description": "default: neutral soft (background-gray + text-gray). accent: accent-muted with text-on-muted. outline: transparent with a decorative color-border and text-primary. Status: destructive (danger tokens), success, warning use their soft pair (background-<status> + text-<status>), never the solid. Hues: soft background-<hue> + text-<hue>, for categories."
     }
   },
   "slots": {
@@ -83,7 +84,16 @@
             "color": "color-text-on-muted"
           }
         },
-        "danger": {
+        "outline": {
+          "root": {
+            "border-color": "color-border",
+            "color": "color-text-primary"
+          },
+          "icon": {
+            "color": "color-icon-primary"
+          }
+        },
+        "destructive": {
           "root": {
             "background-color": "color-background-danger",
             "color": "color-text-danger"
@@ -178,15 +188,16 @@
   },
   "guidelines": {
     "do": [
-      "Use the status variants (danger, success, warning) for state, and hues for categories.",
+      "Use the status variants (destructive, success, warning) for state, and hues for categories.",
       "Keep labels short: Beta, Failed, New.",
       "Show at most one status badge per row or card.",
-      "Put the icon (12px, regular) before the label."
+      "Put the icon (12px, regular) before the label.",
+      "Use outline for a quiet neutral label next to filled badges."
     ],
     "dont": [
       "Don't make a badge clickable.",
       "Don't put text or icons on a hue solid (bg-red). Solids are for dots and charts.",
-      "Don't use the danger solid with text-on-danger for a badge; use the soft pair.",
+      "Don't use the danger solid with text-on-danger for a badge; destructive is the soft pair.",
       "Don't restyle colors through className. Pick a variant; if none fits, raise the gap."
     ]
   },
@@ -197,7 +208,7 @@
     },
     {
       "title": "Variants",
-      "code": "<Badge variant=\"accent\">Pro</Badge>\n<Badge variant=\"danger\">Failed</Badge>\n<Badge variant=\"success\">Ready</Badge>\n<Badge variant=\"warning\">Expiring</Badge>\n<Badge variant=\"blue\">Design</Badge>"
+      "code": "<Badge variant=\"accent\">Pro</Badge>\n<Badge variant=\"outline\">Draft</Badge>\n<Badge variant=\"destructive\">Failed</Badge>\n<Badge variant=\"success\">Ready</Badge>\n<Badge variant=\"warning\">Expiring</Badge>\n<Badge variant=\"blue\">Design</Badge>"
     },
     {
       "title": "With icon",

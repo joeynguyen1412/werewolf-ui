@@ -11,7 +11,8 @@ const badgeSpec = spec as ComponentSpec
 const variants = badgeSpec.props.variant.values as (
   | "default"
   | "accent"
-  | "danger"
+  | "outline"
+  | "destructive"
   | "success"
   | "warning"
   | "red"
@@ -38,12 +39,25 @@ describe("Badge", () => {
     expect(classes.has("rounded-element")).toBe(false)
   })
 
-  test("danger is soft, never a solid danger fill", () => {
-    const classes = new Set(badgeVariants({ variant: "danger" }).split(/\s+/))
+  test("destructive is soft (danger tokens), never a solid danger fill", () => {
+    const classes = new Set(badgeVariants({ variant: "destructive" }).split(/\s+/))
     expect(classes.has("bg-background-danger")).toBe(true)
     expect(classes.has("text-text-danger")).toBe(true)
     expect(classes.has("bg-danger")).toBe(false)
     expect(classes.has("text-text-on-danger")).toBe(false)
+  })
+
+  test("variant names match Button and shadcn: destructive, not danger", () => {
+    expect(badgeSpec.props.variant.values).toContain("destructive")
+    expect(badgeSpec.props.variant.values).not.toContain("danger")
+  })
+
+  test("outline is transparent with a border and primary text", () => {
+    const classes = new Set(badgeVariants({ variant: "outline" }).split(/\s+/))
+    expect(classes.has("bg-transparent")).toBe(true)
+    expect(classes.has("border-border")).toBe(true)
+    expect(classes.has("text-text-primary")).toBe(true)
+    expect(classes.has("border-transparent")).toBe(false)
   })
 
   test("there is no gray variant (it duplicated default)", () => {
