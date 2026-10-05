@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
 import { Geist, JetBrains_Mono } from "next/font/google"
 
+import { prefsScript } from "@/lib/site-prefs"
 import { Sidebar } from "./sidebar"
+import { SiteSettings } from "./site-settings"
 import "./globals.css"
 
 // `variable`, not `className`: the font-family-* tokens already name Geist and JetBrains Mono, and next/font
@@ -16,7 +18,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} ${mono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${mono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: prefsScript }} />
+      </head>
       <body>
         <a
           href="#content"
@@ -28,6 +33,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Sidebar />
           {/* Pages render their own <main>; this wrapper is only the skip-link target. */}
           <div id="content" tabIndex={-1} className="min-w-0 flex-1 outline-hidden">
+            <div className="sticky top-0 z-30 flex justify-end border-b border-border bg-background-page px-md py-sm md:px-xl">
+              <SiteSettings />
+            </div>
             {children}
           </div>
         </div>

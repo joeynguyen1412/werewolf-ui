@@ -1,23 +1,17 @@
-import fs from "node:fs"
-import path from "node:path"
 import type { Metadata } from "next"
 import { CheckIcon, ProhibitIcon } from "@phosphor-icons/react/ssr"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Token } from "@/registry/werewolf/ui/token"
+import { readTokenValues } from "@/lib/token-values"
 import { MotionDemo } from "./motion-demo"
 
-export const metadata: Metadata = { title: "Tokens · Werewolf playground" }
+export const metadata: Metadata = { title: "Tokens · Werewolf docs" }
 
 type Mode = "dark" | "light"
 const MODES: Mode[] = ["dark", "light"]
 
 // Built token values, only to print them next to the names. Styling never reads them.
-function readTokens(mode: Mode): Record<string, string> {
-  const file = path.join(process.cwd(), "../../dist/tokens/json", `${mode}.json`)
-  return JSON.parse(fs.readFileSync(file, "utf8")).tokens
-}
-
 // Literal class strings so Tailwind sees them.
 const SPACING = [
   ["spacing-xs", "p-xs gap-xs"],
@@ -77,7 +71,7 @@ const NEW_TOKENS = [
 ]
 
 export default function TokensPage() {
-  const values = { dark: readTokens("dark"), light: readTokens("light") }
+  const values = { dark: readTokenValues("dark"), light: readTokenValues("light") }
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-3xl px-xl py-2xl">
       <header className="flex flex-col gap-md border-b border-border pb-2xl">
