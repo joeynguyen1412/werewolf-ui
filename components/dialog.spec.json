@@ -133,12 +133,13 @@
   "guidelines": {
     "do": [
       "Use a dialog for a short task or a confirmation that should block the page until done or cancelled.",
-      "For a destructive confirm: the title names what is destroyed, the confirm uses the destructive Button variant labeled with the verb (Delete, Remove), Cancel sits next to it, initial focus goes to Cancel, and a scrim click does not close it.",
       "Keep it at most 512px wide and at least spacing-lg from the viewport edges; long content scrolls inside the panel.",
+      "Let Escape, the close button and a scrim click close it.",
       "With reduced motion, only fade; no scale or slide.",
       "Return focus to the trigger on close."
     ],
     "dont": [
+      "Don't use a dialog to confirm a destructive action; use AlertDialog (focus on Cancel, scrim click does not close).",
       "Don't open a dialog from a dialog.",
       "Don't use a dialog for long forms or reading; use a page or sheet.",
       "Don't omit DialogTitle; use sr-only if it shouldn't show.",

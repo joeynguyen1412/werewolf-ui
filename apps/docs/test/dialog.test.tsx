@@ -1,8 +1,11 @@
+import fs from "node:fs"
+import path from "node:path"
 import { describe, expect, test } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 
 import spec from "../../../components/dialog.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
+import { repoRoot } from "./helpers/tokens"
 import {
   Dialog,
   DialogTrigger,
@@ -82,6 +85,43 @@ describe("Dialog matches components/dialog.spec.json", () => {
     const missing = bindingsFor(dialogSpec, {})
       .filter((b) => !classes.has(b.className))
       .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
+    expect(missing).toEqual([])
+  })
+})
+
+// Radix 1.1.23 does not warn when DialogTitle is missing, so the repo checks it statically: every file (and every
+// spec example) that renders <DialogContent must also render <DialogTitle>. Code outside the repo is wolf lint's job.
+describe("every DialogContent has a DialogTitle", () => {
+  const skip = new Set(["node_modules", ".next", "dist", ".git", "test"])
+  const walk = (dir: string): string[] =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      if (skip.has(e.name)) return []
+      const full = path.join(dir, e.name)
+      return e.isDirectory() ? walk(full) : /\.(tsx|jsx|mdx)$/.test(e.name) ? [full] : []
+    })
+  const sources = [path.join(repoRoot, "registry"), path.join(repoRoot, "apps/docs")].flatMap(walk)
+  const specExamples = fs
+    .readdirSync(path.join(repoRoot, "components"))
+    .filter((f) => f.endsWith(".spec.json"))
+    .flatMap((f) => {
+      const parsed = JSON.parse(fs.readFileSync(path.join(repoRoot, "components", f), "utf8"))
+      return (parsed.examples ?? []).map((e: { title: string; code: string }) => ({ where: `${f} example "${e.title}"`, code: e.code }))
+    })
+
+  test("source files", () => {
+    const missing = sources
+      .filter((file) => {
+        const code = fs.readFileSync(file, "utf8")
+        return code.includes("<DialogContent") && !code.includes("<DialogTitle")
+      })
+      .map((file) => path.relative(repoRoot, file))
+    expect(missing).toEqual([])
+  })
+
+  test("spec examples", () => {
+    const missing = specExamples
+      .filter((e: { code: string }) => e.code.includes("<DialogContent") && !e.code.includes("<DialogTitle"))
+      .map((e: { where: string }) => e.where)
     expect(missing).toEqual([])
   })
 })
