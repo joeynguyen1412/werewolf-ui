@@ -1,0 +1,47 @@
+// The sections a component page renders, in order. ComponentDoc renders exactly these and OnThisPage lists them,
+// so the outline can't drift from the page.
+import type { ComponentSpec } from "@/lib/spec"
+import { hasPreview, visualEnums } from "@/lib/previews"
+
+export const SECTION_TITLES = {
+  preview: "Preview",
+  usage: "Usage",
+  variants: "Variants",
+  examples: "Examples",
+  guidelines: "Do and don't",
+  props: "Props",
+  anatomy: "Anatomy",
+  a11y: "Accessibility",
+  install: "Install",
+} as const
+
+export type SectionId = keyof typeof SECTION_TITLES
+export type DocSection = { id: SectionId; title: string; children?: { id: string; title: string }[] }
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+export const exampleId = (title: string) => `example-${slug(title)}`
+export const variantId = (prop: string) => `variants-${slug(prop)}`
+
+export function sectionsFor(spec: ComponentSpec): DocSection[] {
+  const enums = visualEnums(spec)
+  const rules = (spec.guidelines?.do?.length ?? 0) + (spec.guidelines?.dont?.length ?? 0)
+  const api = Object.keys(spec.props).length + Object.keys(spec.slots ?? {}).length
+  const shown: Record<SectionId, boolean> = {
+    preview: hasPreview(spec.name),
+    usage: true,
+    variants: enums.length > 0,
+    examples: spec.examples.length > 0,
+    guidelines: rules > 0,
+    props: api > 0,
+    anatomy: Object.keys(spec.anatomy).length > 0,
+    a11y: true,
+    install: true,
+  }
+  const children: Partial<Record<SectionId, DocSection["children"]>> = {
+    variants: enums.map(([name]) => ({ id: variantId(name), title: name })),
+    examples: spec.examples.map((e) => ({ id: exampleId(e.title), title: e.title })),
+  }
+  return (Object.keys(SECTION_TITLES) as SectionId[])
+    .filter((id) => shown[id])
+    .map((id) => ({ id, title: SECTION_TITLES[id], ...(children[id] ? { children: children[id] } : {}) }))
+}
