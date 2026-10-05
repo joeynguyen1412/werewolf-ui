@@ -10,8 +10,8 @@ Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on,
 
 - A commercial design system for vibe coders: people who build UI by prompting AI agents.
 - npm package name: `werewolf-ui`. The plain name `werewolf` and the scope `@werewolf` are taken on npm.
-- shadcn registry namespace: `@werewolf` (planned, to be declared in `components.json`; independent of npm).
-- Base: shadcn for React in v1. SwiftUI and Compose get tokens and theme only in v1. Native components generated from specs are v2.
+- Registry namespace: `@werewolf` (planned, to be declared in `components.json`; independent of npm).
+- Handwritten React components in v1. SwiftUI and Compose get tokens and theme only in v1. Native components generated from specs are v2.
 - Source of truth: neutral JSON (DTCG tokens now, component specs later).
 - Dark is the default mode.
 - Business: free core (tokens, CLI, MCP server). Pro is a one-time license key, pre-sale $9 for the first 100 keys. Pro stops if pre-sale demand misses the target within 30 days (target not set yet).
@@ -31,7 +31,7 @@ Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on,
 | `packages/tokens/src/build.mjs` | Style Dictionary build to CSS, JSON, SwiftUI, Compose, Tailwind | Shipped |
 | `packages/tokens/src/tailwind.mjs` | Tailwind v4 output: `@theme` utilities that point at the token variables | Pending review |
 | `packages/tokens/test/` | `theme.test.mjs`, `tokens.test.mjs`, `tailwind.test.mjs` | Shipped |
-| `packages/vibe-test/` | Token naming vibe test harness (agents, blind judges, linter numbers) | Shipped, no round run yet |
+| `packages/vibe-test/` | Token naming vibe test harness (agents, blind judges, linter numbers) | Shipped; round 1 ran 2026-10-04, round 2 pending |
 | `docs/DECISIONS.md` | Decision log and open items | Shipped |
 | `docs/foundations/color.md` | Color rules for users of the system | Shipped |
 | `docs/landing/presale.md` | Pro pre-sale landing copy | Draft v0.2 |
@@ -39,8 +39,8 @@ Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on,
 | `packages/mcp/` | MCP server | Empty (`.gitkeep`) |
 | `components/spec.schema.json` | JSON Schema for component specs | Pending review |
 | `components/<name>.spec.json` | Component specs: props, anatomy, states, token bindings, a11y, examples | `button` (draft, pending review) |
-| `registry.json`, `registry/werewolf/` | shadcn registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils`, `button` (pending review) |
-| `components.json` | shadcn config, declares the `@werewolf` registry (local URL until a domain is set) | Pending review |
+| `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils`, `button` (pending review) |
+| `components.json` | Install config, declares the `@werewolf` registry (local URL until a domain is set) | Pending review |
 | `apps/docs/` | Next.js playground (`/playground`), serves the registry at `/r/<name>.json`, registry and spec tests | Pending review |
 
 Not in the repo yet: `llms.txt`, `.cursor/rules`, docs pages beyond the playground.
@@ -139,12 +139,11 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - If you change color math, run `npm test` and paste the pass count in the PR body.
 
 ### Sources, licenses and brand
-- Astryx (Meta): learn from its public naming research only. Never copy Astryx code, docs or text.
-- Investtal design system is company property: reference structure and naming only, copy no code.
-- xAI, Grok, Cursor: visual spirit only. No logos, fonts, icons, screenshots or other brand assets.
+- Never copy code, docs, text, logos, fonts, icons or screenshots from any other design system, product or company. Learn from structure only.
+- Never name other design systems, libraries or products as a source or reference in code, docs, specs, tests or commit messages. Describe the behavior instead. Package names may appear only in imports and dependencies. `apps/docs/test/no-references.test.ts` enforces this.
 - APCA: use `colorjs.io` (MIT). Do not add `apca-w3` (license is web/WCAG use only, AGPL otherwise).
 - Fonts: Geist (UI) and JetBrains Mono (code, technical text), both SIL OFL 1.1. Commercial use and bundling are allowed; ship the OFL text with any bundled font files and never sell the fonts on their own. Do not substitute or add other fonts.
-- Icons: Phosphor Icons only (MIT, `@phosphor-icons/react` for React). Do not add Lucide, Heroicons, Radix Icons or any other icon pack, including the Lucide icons that shadcn templates import by default. Keep Phosphor's MIT notice with any copied icon code. Icon color comes from `color-icon-*` tokens, never a hardcoded fill.
+- Icons: Phosphor Icons only (MIT, `@phosphor-icons/react` for React). Do not add any other icon pack. Keep Phosphor's MIT notice with any copied icon code. Icon color comes from `color-icon-*` tokens, never a hardcoded fill.
 - Icon weight and size: Phosphor `regular` by default; `fill` only for a selected or on state (active nav item, toggled button, filled star). Never use `thin`, `light`, `bold` or `duotone`. Size is 16px in inputs and `sm`/`md` controls, 20px in `lg` controls and navigation. Always pass `size` and `weight` on every icon; do not rely on the 1em default and do not use `IconContext` (icons imported from `@phosphor-icons/react/ssr`, which Server Components need, ignore it).
 - Icon imports: use the `Icon`-suffixed names (`HouseIcon`, `XIcon`, `CaretDownIcon`), never the bare names (`House`), which are deprecated in `@phosphor-icons/react` 2.1. Requires `@phosphor-icons/react` >= 2.1. In React Server Components import from `@phosphor-icons/react/ssr`, in client components from `@phosphor-icons/react`. Full rules in `DESIGN.md` 9.1.
 - Check the license of any new dependency before adding it and name it in the PR body.
@@ -186,7 +185,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Theme generator (OKLCH, WCAG 2 + APCA, accent rule, gray-tint 0..1) | Shipped | `packages/tokens/src/theme.mjs`, [#2](https://github.com/joeynguyen1412/werewolf-ui/pull/2) |
 | Chart palette order with CVD check | Shipped | `tokens/chart-palette.json`, [#2](https://github.com/joeynguyen1412/werewolf-ui/pull/2) |
 | Color foundations doc | Shipped | [docs/foundations/color.md](docs/foundations/color.md), [#4](https://github.com/joeynguyen1412/werewolf-ui/pull/4) |
-| Vibe test harness | Shipped (no round run, no results yet) | `packages/vibe-test/`, [#1](https://github.com/joeynguyen1412/werewolf-ui/pull/1) |
+| Vibe test harness | Shipped; round 1 ran 2026-10-04 (2 judges, no clear winner), round 2 pending | `packages/vibe-test/`, [#1](https://github.com/joeynguyen1412/werewolf-ui/pull/1) |
 | Pro pre-sale landing copy | Shipped as draft v0.2 (placeholders for Joey) | [docs/landing/presale.md](docs/landing/presale.md), [#6](https://github.com/joeynguyen1412/werewolf-ui/pull/6) |
 | AGENTS.md, DESIGN.md | Pending review | [#7](https://github.com/joeynguyen1412/werewolf-ui/pull/7) |
 | Default `seed.accent` | Shipped: `#111111`, exact in light with white text, inverted to `#f5f5f5` in dark with `#0a0a0a` text (#9, #11) | `tokens/seed.json` |
@@ -204,7 +203,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | MCP server, exactly 5 tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint` | Planned | `packages/mcp/` (empty) |
 | `init` writes agent rules into the user's `AGENTS.md` and `.cursor/rules` | Planned | CLI |
 | Component specs `components/<name>.spec.json` (props, variants, slots, states, token bindings, a11y role, examples) | Pending review: schema and `button` | `components/` |
-| Handwritten shadcn React components, published as the `@werewolf` registry (`components.json`) | Pending review: `button`. Next: input, card, dialog, badge (after Button review) | `registry/werewolf/` |
+| Handwritten React components, published as the `@werewolf` registry (`components.json`) | Pending review: `button`. Next: input, card, dialog, badge (after Button review) | `registry/werewolf/` |
 | Docs and playground (Next.js) from specs | Pending review: `/playground` (Button, dark and light side by side) | `apps/docs/` |
 | `llms.txt`, a `.md` per docs page | Planned | |
 | Registry item that installs the tokens into a consumer app | Planned (with `npx werewolf-ui init`) | |

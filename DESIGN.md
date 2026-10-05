@@ -21,7 +21,7 @@ How to read values in this file:
 
 ## 2. Visual direction
 
-Minimal and modern, inspired by xAI, Grok and Cursor in spirit only. No logos, fonts, icons or other brand assets from them.
+Minimal and modern.
 
 - **Dark by default.** Dark page is near black (`#0a0a0a` at gray-tint 0; OKLCH L 0.145). Light page is white.
 - **Monochrome base.** Greys carry the interface. `gray-tint` can add a little of the accent hue to the greys (0 = pure neutral).
@@ -381,8 +381,8 @@ Use `md` by default and `lg` for primary actions that need weight.
 | Token | Mouse (`pointer: fine`), default density | Touch (`pointer: coarse`), any density |
 | --- | --- | --- |
 | `size-element-sm` | 28px | unchanged, hit area via `size-target-min` |
-| `size-element-md` | 36px | 44px (Apple minimum target) |
-| `size-element-lg` | 44px | 48px (Material 48dp) |
+| `size-element-md` | 36px | 44px (minimum touch target) |
+| `size-element-lg` | 44px | 48px |
 | `size-target-min` | 24px (WCAG 2.5.8 AA) | 44px |
 | `font-size-input` | 14px | 16px |
 
@@ -471,7 +471,7 @@ Respect `prefers-reduced-motion`: remove movement (no `scale-pressed`, no slides
 
 ## 12. Naming conventions
 
-Rules (property-first naming, learned from Astryx's public naming research; naming only, no Astryx code or docs used):
+Rules (property-first naming):
 
 - **Property prefix always.** Every name starts with what it sets: `color-`, `radius-`, `size-`, `spacing-`, `font-size-`, `shadow-`, `blur-`, `duration-`, `ease-`, `scale-`, `border-width`, `outline-width-`, `outline-offset-`.
 - **Then the role, then the variant.** `color-background-raised`, `color-text-secondary`, `size-element-md`.
@@ -483,7 +483,7 @@ Rules (property-first naming, learned from Astryx's public naming research; nami
 - **No numeric ramps.** No `accent-1..12`, no `gray-500`.
 - **`DEFAULT` is dropped** when flattening: `color.border.DEFAULT` is `color-border`, `color.accent.DEFAULT` is `color-accent`.
 
-Lessons for agents (team guidance from Astryx's public vibe tests; Werewolf's own vibe test round 1 has not run yet, so there are no Werewolf results):
+Lessons for agents (team hypotheses; round 1 of the vibe test, 2026-10-04, found no clear winner among naming variants, so these stay unproven until round 2):
 
 1. Keep the property prefix. Names without it get misused across properties.
 2. Hue after property reads as "what, then which", and agents complete it correctly.
@@ -521,6 +521,6 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | 9 | Shadows are the same in both modes | Designer | They are barely visible on the near-black page |
 | 10 | Native overlay blend helper API | Designer + dev | Planned |
 | 11 | Display P3 output | Designer + dev | Not done; all outputs are sRGB |
-| 12 | Naming variants in the vibe test | Team | Needs a first round (needs an API key or a manual round) |
+| 12 | Naming variants in the vibe test | Team | Round 1 ran 2026-10-04 (5 variants, 10 prompts, 2 judges): no clear winner, current names kept. Round 2 pending |
 | 13 | `info` status alias | Designer | Not in the system; blue is used directly |
 | 14 | Native sizes | Designer + dev | Swift and Compose outputs still use the mouse sizes (`md` 36). Native is always touch: emit the touch column (`md` 44, `lg` 48, `size-target-min` 44) |

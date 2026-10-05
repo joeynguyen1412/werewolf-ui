@@ -91,7 +91,7 @@ describe.each(registryFiles.filter((f) => f.endsWith(".tsx")))("%s", (file) => {
   })
 })
 
-test("the numeric spacing check catches what agents write from shadcn habits", () => {
+test("the numeric spacing check catches what agents write out of habit", () => {
   for (const bad of ["p-4", "px-2", "py-1.5", "gap-2", "gap-x-1", "space-y-4", "-mt-2", "hover:px-3", "sm:p-6", "m-px", "p-0.5", "p-[13px]", "gap-[6px]", "hover:mt-[2px]", "-mx-[1rem]"]) {
     expect(NUMERIC_SPACING.test(bad), bad).toBe(true)
   }

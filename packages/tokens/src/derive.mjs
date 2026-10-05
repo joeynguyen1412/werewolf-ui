@@ -90,7 +90,7 @@ export function radiusScale(value = 'default') {
 // Touch overrides, emitted by build.mjs as one `@media (pointer: coarse)` block.
 // Size follows the input method, not the screen width: one size set for every screen,
 // bumped on touch. Density never takes md below 44px or lg below 48px on touch.
-// 44px is Apple's minimum target, 48 matches Material's 48dp. Input text is 16px on
+// 44px and 48px are common minimum touch targets. Input text is 16px on
 // touch because iOS Safari zooms the page when an input's font is smaller.
 export const TOUCH = { 'element-md': 44, 'element-lg': 48, 'target-min': 44, 'font-size-input': 16 };
 

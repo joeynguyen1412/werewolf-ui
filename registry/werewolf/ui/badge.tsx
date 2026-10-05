@@ -17,7 +17,7 @@ const badgeCva = cva(
       variant: {
         default: "bg-background-gray text-text-gray [&_svg]:text-text-gray",
         accent: "bg-accent-muted text-text-on-muted [&_svg]:text-text-on-muted",
-        // Soft danger, like Button destructive-soft. Variant named like Button and shadcn; tokens stay danger.
+        // Soft danger, like Button destructive-soft. Variant named like Button; tokens stay danger.
         // A badge is a status, not an action: never bg-danger + text-on-danger.
         destructive: "bg-background-danger text-text-danger [&_svg]:text-text-danger",
         success: "bg-background-success text-text-success [&_svg]:text-text-success",
