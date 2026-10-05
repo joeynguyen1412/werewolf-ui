@@ -1,10 +1,10 @@
-# Pro pre-sale landing page (copy draft v0.2)
+# Pro pre-sale landing page (copy draft v0.3)
 
 Status: draft for Joey. Anything in [brackets] is a placeholder and must be filled or cut before publishing. No user counts, quotes or reviews until they are real.
 
 Rule for this page: present tense only for what exists on `main`. Everything else is marked **Coming**. Before publishing, re-check every present-tense line against `main`.
 
-Checked on `main` at `2f9ca9c`: `npm run build:tokens` passes with the default seed `#111111` and writes CSS, JSON, SwiftUI and Compose files.
+Checked on `main` at `eae717c` (CI green): the token build writes CSS, Tailwind, JSON, SwiftUI and Compose files, and `registry.json` lists five components: Button, Input, Card, Dialog, Badge. The registry only runs locally for now, so nothing on this page may say a reader can install components today.
 
 ## SEO (from Marketer)
 
@@ -42,14 +42,15 @@ Ask an agent for a dashboard and you get the same purple gradient, the same grey
 1. **One accent color in, a full theme out.** Werewolf builds the accent, its muted version, and the text and icon colors that sit on it, for light and dark mode. The accent keeps your exact color unless it fails contrast. A colored accent then only changes lightness. A black or gray accent flips instead, so a black button in light mode becomes a near-white button in dark mode.
 2. **Token names an agent can read.** `color-text-secondary`, `color-background-raised`, `color-text-on-accent`. The name says where it goes, so the agent doesn't have to guess what `blue-500` is for.
 3. **Eight hues with rules.** Gray, red, orange, yellow, green, teal, blue and purple, each with a solid, a background, a border and a text color. Badges and banners get 4.5:1 text contrast by default.
-4. **Exports for every platform.** CSS variables, JSON, SwiftUI and Jetpack Compose.
+4. **Exports for every platform.** CSS variables, a Tailwind v4 theme, JSON, SwiftUI and Jetpack Compose. The Tailwind theme replaces the default palette, so `bg-red-500` and `rounded-lg` don't exist and the agent has to use the token classes.
+5. **The first components, built on shadcn.** Button, Input, Card, Dialog and Badge keep shadcn's component and variant names, like `CardHeader` and `variant="destructive"`, so an agent that knows shadcn guesses right. They only use the tokens above, and a test blocks hardcoded spacing.
 
 ## Coming
 
 - **CLI.** `npx werewolf-ui` to generate a theme and lint your code for hardcoded colors.
 - **MCP server.** So Cursor, Claude Code and other MCP-capable agents can look up tokens and check their own output in the chat.
-- **Components** built on shadcn.
-- **Tailwind** export.
+- **Public shadcn registry.** So `npx shadcn add @werewolf/button` works from any project. Today it only runs from the repo.
+- **More components.** Avatar and Tokenizer are next, then AlertDialog.
 - **Agent-ready docs** with `llms.txt`.
 
 [Order and dates for Coming items: Joey to confirm, or drop dates entirely]
@@ -80,7 +81,7 @@ I'm Joey Nguyen, a product designer. I've worked in UX/UI for 6 years. [one line
 The tokens are plain CSS variables and JSON, so any project and any agent can use them. Direct agent support through MCP is coming.
 
 **Is it built on shadcn?**
-The components will be. They're not out yet.
+Yes. The first five components (Button, Input, Card, Dialog, Badge) keep shadcn's component and variant names. The public registry to install them is coming.
 
 **What about iOS and Android?**
 SwiftUI and Compose get the same tokens as the web. Native components come later.
