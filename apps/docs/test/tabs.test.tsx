@@ -1,0 +1,291 @@
+// @vitest-environment jsdom
+// Markup and token bindings, then keyboard behavior in jsdom. Checklist: WAI-ARIA APG tabs pattern, automatic activation.
+import { act } from "react"
+import { createRoot, type Root } from "react-dom/client"
+import { renderToStaticMarkup } from "react-dom/server"
+import { afterEach, beforeEach, describe, expect, test } from "vitest"
+
+import spec from "../../../components/tabs.spec.json"
+import { bindingsFor, type ComponentSpec } from "@/lib/spec"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  tabsContentClassName,
+  tabsListVariants,
+  tabsRootClassName,
+  tabsTriggerVariants,
+} from "@/registry/werewolf/ui/tabs"
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+const tabsSpec = spec as ComponentSpec
+type Variant = "underline" | "segmented"
+type Size = "sm" | "md" | "lg"
+const variants = tabsSpec.props.variant.values as Variant[]
+const sizes = tabsSpec.props.size.values as Size[]
+const split = (classes: string) => classes.split(/\s+/).filter(Boolean)
+const classesOf = (markup: string, slot: string) => new Set(markup.match(new RegExp(`<[^>]*data-slot="${slot}"[^>]*>`))?.[0].match(/class="([^"]*)"/)?.[1].split(" "))
+
+function Sections({ variant, size, activationMode }: { variant?: Variant; size?: Size; activationMode?: "automatic" | "manual" }) {
+  return (
+    <Tabs defaultValue="overview" activationMode={activationMode}>
+      <TabsList variant={variant} size={size}>
+        <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsTrigger value="activity">Activity</TabsTrigger>
+        <TabsTrigger value="billing" disabled>
+          Billing
+        </TabsTrigger>
+        <TabsTrigger value="settings">Settings</TabsTrigger>
+      </TabsList>
+      <TabsContent value="overview">Overview panel</TabsContent>
+      <TabsContent value="activity">Activity panel</TabsContent>
+      <TabsContent value="billing">Billing panel</TabsContent>
+      <TabsContent value="settings">Settings panel</TabsContent>
+    </Tabs>
+  )
+}
+
+describe("Tabs markup", () => {
+  test("a tablist of tab buttons with the spec defaults, and the selected panel", () => {
+    const out = renderToStaticMarkup(<Sections />)
+    expect(out).toMatch(/^<div /)
+    expect(out).toContain('role="tablist"')
+    expect(out).toContain(`data-variant="${tabsSpec.props.variant.default}"`)
+    expect(out).toContain(`data-size="${tabsSpec.props.size.default}"`)
+    expect(out.match(/role="tab"/g)).toHaveLength(4)
+    expect(out).toMatch(/<button type="button" role="tab" aria-selected="true"[^>]*>Overview<\/button>/)
+    expect(out).toMatch(/role="tabpanel"[^>]*>Overview panel</)
+    expect(out).not.toContain("Activity panel")
+  })
+
+  test("variant and size set on the list reach every trigger", () => {
+    const out = renderToStaticMarkup(<Sections variant="segmented" size="lg" />)
+    const trigger = classesOf(out, "tabs-trigger")
+    expect(trigger.has("rounded-inner")).toBe(true)
+    expect(trigger.has("aria-selected:bg-background-raised")).toBe(true)
+    expect(trigger.has("text-lg")).toBe(true)
+    expect(trigger.has("aria-selected:after:bg-accent")).toBe(false)
+  })
+
+  test("disabled uses the native attribute", () => {
+    expect(renderToStaticMarkup(<Sections />)).toMatch(/<button[^>]* disabled=""[^>]*>Billing<\/button>/)
+  })
+
+  test("an icon-only tab is square, keeps its aria-label, and drops the label padding", () => {
+    const out = renderToStaticMarkup(
+      <Tabs defaultValue="grid">
+        <TabsList variant="segmented">
+          <TabsTrigger value="grid" iconOnly aria-label="Grid">
+            <svg />
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    )
+    expect(out).toContain('aria-label="Grid"')
+    expect(out).toContain('data-icon-only="true"')
+    const trigger = classesOf(out, "tabs-trigger")
+    expect(trigger.has("aspect-square")).toBe(true)
+    expect(trigger.has("px-0")).toBe(true)
+    expect(trigger.has("px-md")).toBe(false)
+  })
+
+  test("className overrides the conflicting class instead of stacking", () => {
+    const out = renderToStaticMarkup(
+      <Tabs>
+        <TabsList>
+          <TabsTrigger value="a" className="rounded-full">
+            A
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+    )
+    const trigger = classesOf(out, "tabs-trigger")
+    expect(trigger.has("rounded-full")).toBe(true)
+    expect(trigger.has("rounded-element")).toBe(false)
+  })
+
+  test("a visible focus ring on tabs and panels, never faded in through transition-colors", () => {
+    for (const classes of [split(tabsTriggerVariants()), split(tabsContentClassName)]) {
+      expect(classes).toContain("focus-visible:focus-ring")
+      expect(classes).not.toContain("transition-colors")
+      expect(classes).not.toContain("outline-none")
+    }
+  })
+
+  test("hit area never smaller than size-target-min, on every size", () => {
+    for (const size of sizes) {
+      const classes = new Set(split(tabsTriggerVariants({ size })))
+      for (const c of ["relative", "before:absolute", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"]) {
+        expect(classes.has(c), `${size}: ${c}`).toBe(true)
+      }
+    }
+  })
+
+  test("icon size follows DESIGN.md 9.1: 16px in sm and md, 20px in lg", () => {
+    const icon = (size: Size) => split(tabsTriggerVariants({ size })).filter((c) => c.startsWith("[&_svg:not"))
+    expect(icon("sm")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
+    expect(icon("md")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
+    expect(icon("lg")).toEqual(["[&_svg:not([class*='size-'])]:size-5"])
+  })
+
+  test("only underline draws the bar, only segmented fills the selected tab", () => {
+    const underline = split(tabsTriggerVariants({ variant: "underline" }))
+    const segmented = split(tabsTriggerVariants({ variant: "segmented" }))
+    expect(underline.filter((c) => /^aria-selected:(after:)?bg-/.test(c))).toEqual(["aria-selected:after:bg-accent"])
+    expect(segmented.filter((c) => /^aria-selected:(after:)?bg-/.test(c))).toEqual(["aria-selected:bg-background-raised"])
+  })
+})
+
+// Type check only (tsc): an icon-only tab without a name does not compile.
+export function IconOnlyNeedsALabel() {
+  return (
+    <>
+      {/* @ts-expect-error iconOnly requires aria-label */}
+      <TabsTrigger value="grid" iconOnly>
+        <svg />
+      </TabsTrigger>
+      <TabsTrigger value="grid" iconOnly aria-label="Grid">
+        <svg />
+      </TabsTrigger>
+    </>
+  )
+}
+
+// Which class string carries each part's bindings.
+const PART_CLASSES: Record<string, (variant: Variant, size: Size) => string> = {
+  root: () => tabsRootClassName,
+  list: (variant, size) => tabsListVariants({ variant, size }),
+  trigger: (variant, size) => tabsTriggerVariants({ variant, size }),
+  icon: (variant, size) => tabsTriggerVariants({ variant, size }),
+  underline: (variant, size) => tabsTriggerVariants({ variant, size }),
+  hitArea: (variant, size) => tabsTriggerVariants({ variant, size }),
+  content: () => tabsContentClassName,
+}
+
+const TOKEN_UTILITY = /^(?:[^\s:]+:)*(?:bg|text|border|rounded|h|p|px|py|pb|gap|font|duration|ease|shadow|backdrop-blur|scale|overlay)-|^(?:[^\s:]+:)*min-[hw]-\(--|^(?:[^\s:]+:)*(?:border|focus-ring)$/
+const UNBOUND_ON_PURPOSE: Record<string, string> = {
+  "after:h-0.5": "no token sets the thickness of a selection bar; 2px from the numeric size scale",
+}
+
+describe("Tabs matches components/tabs.spec.json", () => {
+  for (const variant of variants) {
+    for (const size of sizes) {
+      test(`variant=${variant} size=${size} applies every bound token on its part`, () => {
+        const missing = bindingsFor(tabsSpec, { variant, size })
+          .filter((b) => !split(PART_CLASSES[b.part](variant, size)).includes(b.className))
+          .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
+        expect(missing).toEqual([])
+      })
+
+      test(`variant=${variant} size=${size} has no token class the spec doesn't bind`, () => {
+        const bound = new Set(bindingsFor(tabsSpec, { variant, size }).map((b) => b.className))
+        const all = new Set(Object.values(PART_CLASSES).flatMap((f) => split(f(variant, size))))
+        const extra = [...all].filter((c) => TOKEN_UTILITY.test(c) && !bound.has(c) && !(c in UNBOUND_ON_PURPOSE))
+        expect(extra, "add a binding to tabs.spec.json or list it in UNBOUND_ON_PURPOSE with a reason").toEqual([])
+      })
+    }
+  }
+
+  test("every allowed exception is still in the component", () => {
+    const all = new Set(variants.flatMap((variant) => split(tabsTriggerVariants({ variant }))))
+    for (const c of Object.keys(UNBOUND_ON_PURPOSE)) expect(all.has(c), c).toBe(true)
+  })
+})
+
+describe("Tabs keyboard (APG tabs, automatic activation)", () => {
+  let container: HTMLDivElement
+  let root: Root
+
+  const mount = async (node: React.ReactElement) => {
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+    await act(async () => root.render(node))
+  }
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    container.remove()
+  })
+
+  const tab = (name: string) => [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((t) => t.textContent === name)!
+  const panel = () => document.querySelector('[role="tabpanel"]:not([hidden])')
+  const press = async (key: string) => {
+    const target = (document.activeElement ?? document.body) as HTMLElement
+    await act(async () => {
+      target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }))
+      // Focus moves in a timeout after arrow keys.
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+  }
+  const focus = async (name: string) => act(async () => tab(name).focus())
+
+  describe("automatic", () => {
+    beforeEach(() => mount(<Sections />))
+
+    test("each panel is labelled by its tab, and the tab controls it", () => {
+      const overview = tab("Overview")
+      expect(overview.getAttribute("aria-controls")).toBe(panel()?.id)
+      expect(panel()?.getAttribute("aria-labelledby")).toBe(overview.id)
+      expect(panel()?.getAttribute("tabindex")).toBe("0")
+    })
+
+    test("Tab into the list lands on the selected tab, which then is the only tab in the tab order", async () => {
+      // The list is the one tab stop until a tab has had focus; keyboard focus on it moves on to the selected tab.
+      const list = document.querySelector<HTMLElement>('[role="tablist"]')!
+      expect(list.getAttribute("tabindex")).toBe("0")
+      await act(async () => list.focus())
+      expect(document.activeElement).toBe(tab("Overview"))
+      const inOrder = [...document.querySelectorAll('[role="tab"]')].filter((t) => t.getAttribute("tabindex") === "0")
+      expect(inOrder.map((t) => t.textContent)).toEqual(["Overview"])
+    })
+
+    test("ArrowRight moves focus to the next tab and selects it", async () => {
+      await focus("Overview")
+      await press("ArrowRight")
+      expect(document.activeElement).toBe(tab("Activity"))
+      expect(tab("Activity").getAttribute("aria-selected")).toBe("true")
+      expect(tab("Overview").getAttribute("aria-selected")).toBe("false")
+      expect(panel()?.textContent).toBe("Activity panel")
+    })
+
+    test("arrow keys skip a disabled tab", async () => {
+      await focus("Activity")
+      await press("ArrowRight")
+      expect(document.activeElement).toBe(tab("Settings"))
+      expect(panel()?.textContent).toBe("Settings panel")
+    })
+
+    test("ArrowLeft on the first tab wraps to the last", async () => {
+      await focus("Overview")
+      await press("ArrowLeft")
+      expect(document.activeElement).toBe(tab("Settings"))
+      expect(panel()?.textContent).toBe("Settings panel")
+    })
+
+    test("End and Home move to the last and first tab", async () => {
+      await focus("Overview")
+      await press("End")
+      expect(document.activeElement).toBe(tab("Settings"))
+      await press("Home")
+      expect(document.activeElement).toBe(tab("Overview"))
+      expect(panel()?.textContent).toBe("Overview panel")
+    })
+  })
+
+  describe("manual", () => {
+    beforeEach(() => mount(<Sections activationMode="manual" />))
+
+    test("arrow keys only move focus; Enter selects", async () => {
+      await focus("Overview")
+      await press("ArrowRight")
+      expect(document.activeElement).toBe(tab("Activity"))
+      expect(panel()?.textContent).toBe("Overview panel")
+      await press("Enter")
+      expect(tab("Activity").getAttribute("aria-selected")).toBe("true")
+      expect(panel()?.textContent).toBe("Activity panel")
+    })
+  })
+})

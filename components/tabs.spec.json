@@ -1,0 +1,196 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "tabs",
+  "title": "Tabs",
+  "description": "Switches between panels of related content in place. Two looks: underline, a bar under the selected tab on a baseline across the row, and segmented, a raised segment in a sunken track. Each tab shows text, an icon and text, or only an icon.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "tablist",
+    "keyboard": [
+      { "keys": "Tab", "action": "Moves focus into the tab list, onto the selected tab. Tab again moves focus to the selected panel." },
+      { "keys": "ArrowRight, ArrowLeft", "action": "Moves focus to the next or previous tab and selects it. Wraps from the last tab to the first and back." },
+      { "keys": "Home, End", "action": "Moves focus to the first or last tab and selects it." }
+    ],
+    "notes": [
+      "TabsList is the tablist, each TabsTrigger a button with role tab, aria-selected and aria-controls, each TabsContent a tabpanel labelled by its tab.",
+      "The selected tab follows focus, so arrow keys show each panel right away. For panels that load slowly, pass activationMode=\"manual\" on Tabs: arrow keys only move focus, and Enter or Space selects.",
+      "An icon-only tab has no visible text, so it needs an aria-label. TypeScript requires one when iconOnly is set.",
+      "A disabled tab uses the native disabled attribute: it can't be selected, and arrow keys skip it.",
+      "Selection is never shown by color alone: underline adds the bar, segmented the raised segment, on top of the stronger text color.",
+      "The panel is focusable, so keyboard users can reach its text even when it holds no control. It shows the focus ring."
+    ]
+  },
+  "anatomy": {
+    "root": "Tabs. Holds the selected value and stacks the list above the panels.",
+    "list": "TabsList: the row of tabs. Sets variant and size for every tab in it, and takes the size-element-* height so it lines up with a Button or Input of the same size.",
+    "trigger": "TabsTrigger: one tab. Stretches to the height of the list.",
+    "icon": "Optional Phosphor icon before the label, weight regular; fill is allowed on the selected tab only. 16px in sm and md, 20px in lg (DESIGN.md 9.1).",
+    "underline": "The selection bar of the underline variant: an ::after on the selected tab, laid over the list's baseline.",
+    "content": "TabsContent: the panel of one tab. Only the selected one is rendered.",
+    "hitArea": "Transparent ::before centered on each tab, never smaller than size-target-min (24px on mouse, 44px on touch), so small tabs stay a 44px touch target."
+  },
+  "props": {
+    "variant": {
+      "type": "enum",
+      "values": ["underline", "segmented"],
+      "default": "underline",
+      "description": "Set on TabsList. underline: sections of a page or a card. segmented: switching views of the same content in a small space, such as Grid and List, or a filter next to other controls."
+    },
+    "size": {
+      "type": "enum",
+      "values": ["sm", "md", "lg"],
+      "default": "md",
+      "description": "Set on TabsList. List height from size-element-*. Match the Button or Input next to it; use lg for the main sections of a screen on touch."
+    },
+    "iconOnly": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on TabsTrigger. A square tab that shows only its icon. Needs aria-label."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on TabsTrigger. The tab can't be selected, and arrow keys skip it."
+    },
+    "defaultValue": {
+      "type": "string",
+      "description": "Set on Tabs. The value of the tab selected on first render, when you don't control it."
+    },
+    "value": {
+      "type": "string",
+      "description": "Set on Tabs. The value of the selected tab, when you control it. Pair it with onValueChange."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "Set on Tabs. Called with the value of the newly selected tab."
+    }
+  },
+  "slots": {
+    "list": { "description": "TabsList with one TabsTrigger per tab. Each TabsTrigger has a value.", "required": true },
+    "label": { "description": "The text of a tab: one or two words, sentence case. Overview, Activity, Settings. With iconOnly it moves to aria-label." },
+    "icon": { "description": "Optional icon before the label, or alone with iconOnly." },
+    "content": { "description": "One TabsContent per tab, with the same value as its TabsTrigger.", "required": true }
+  },
+  "states": ["default", "hover", "pressed", "focus-visible", "selected", "disabled"],
+  "tokens": {
+    "base": {
+      "root": { "gap": "spacing-lg" },
+      "list": { "gap": "spacing-xs" },
+      "trigger": {
+        "color": "color-text-secondary",
+        "font-family": "font-family-sans",
+        "font-weight": "font-weight-medium",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "icon": { "color": "color-icon-secondary" },
+      "hitArea": { "min-height": "size-target-min", "min-width": "size-target-min" }
+    },
+    "variants": {
+      "variant": {
+        "underline": {
+          "list": { "border-bottom-width": "border-width", "border-color": "color-border", "padding-bottom": "spacing-xs" },
+          "trigger": { "border-radius": "radius-element" }
+        },
+        "segmented": {
+          "list": {
+            "background-color": "color-background-sunken",
+            "border-width": "border-width",
+            "border-color": "color-border",
+            "border-radius": "radius-element",
+            "padding": "spacing-xs"
+          },
+          "trigger": { "border-radius": "radius-inner" }
+        }
+      },
+      "size": {
+        "sm": {
+          "list": { "height": "size-element-sm" },
+          "trigger": { "padding-inline": "spacing-sm", "gap": "spacing-xs", "font-size": "font-size-sm" }
+        },
+        "md": {
+          "list": { "height": "size-element-md" },
+          "trigger": { "padding-inline": "spacing-md", "gap": "spacing-sm", "font-size": "font-size-md" }
+        },
+        "lg": {
+          "list": { "height": "size-element-lg" },
+          "trigger": { "padding-inline": "spacing-lg", "gap": "spacing-sm", "font-size": "font-size-lg" }
+        }
+      }
+    },
+    "states": {
+      "hover": { "trigger": { "overlay": "color-overlay-hover" } },
+      "pressed": { "trigger": { "overlay": "color-overlay-pressed" } },
+      "focus-visible": {
+        "trigger": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        },
+        "content": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "selected": {
+        "trigger": { "color": "color-text-primary" },
+        "icon": { "color": "color-icon-primary" }
+      },
+      "disabled": {
+        "trigger": { "color": "color-text-disabled" },
+        "icon": { "color": "color-icon-disabled" }
+      }
+    },
+    "variantStates": {
+      "variant": {
+        "underline": {
+          "selected": { "underline": { "background-color": "color-accent" } }
+        },
+        "segmented": {
+          "selected": { "trigger": { "background-color": "color-background-raised", "box-shadow": "shadow-low" } }
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use underline for the sections of a page or a card: Overview, Activity, Settings.",
+      "Use segmented to switch between views of the same content in a small space, such as Grid and List.",
+      "Keep labels to one or two words in sentence case, and few enough tabs that the row fits without scrolling.",
+      "In one list, give every tab an icon or none of them.",
+      "Use iconOnly only for views whose icon is clear on its own, such as Grid and List, and give each one an aria-label.",
+      "Match the list size to the Button or Input next to it."
+    ],
+    "dont": [
+      "Don't use tabs to go to another page. Tabs swap panels in place; use links to navigate.",
+      "Don't use tabs for the steps of a flow that must be done in order.",
+      "Don't use tabs to run an action. A tab selects a panel; use Button for actions.",
+      "Don't put tabs inside a tab panel.",
+      "Don't restyle colors through className. Pick a variant. If none fits, open an issue instead of overriding it."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "description": "Underline tabs for the sections of a page.",
+      "code": "<Tabs defaultValue=\"overview\" className=\"w-full max-w-md\">\n  <TabsList>\n    <TabsTrigger value=\"overview\">Overview</TabsTrigger>\n    <TabsTrigger value=\"activity\">Activity</TabsTrigger>\n    <TabsTrigger value=\"settings\">Settings</TabsTrigger>\n  </TabsList>\n  <TabsContent value=\"overview\" className=\"text-sm text-text-secondary\">Tokens, components and docs for this project.</TabsContent>\n  <TabsContent value=\"activity\" className=\"text-sm text-text-secondary\">Changes from your team in the last 30 days.</TabsContent>\n  <TabsContent value=\"settings\" className=\"text-sm text-text-secondary\">Name, members and access.</TabsContent>\n</Tabs>"
+    },
+    {
+      "title": "With icons",
+      "description": "An icon before every label, never on only some tabs.",
+      "code": "<Tabs defaultValue=\"overview\" className=\"w-full max-w-md\">\n  <TabsList>\n    <TabsTrigger value=\"overview\">\n      <HouseIcon size={16} weight=\"regular\" />\n      Overview\n    </TabsTrigger>\n    <TabsTrigger value=\"activity\">\n      <ChartLineIcon size={16} weight=\"regular\" />\n      Activity\n    </TabsTrigger>\n    <TabsTrigger value=\"settings\">\n      <GearSixIcon size={16} weight=\"regular\" />\n      Settings\n    </TabsTrigger>\n  </TabsList>\n  <TabsContent value=\"overview\" className=\"text-sm text-text-secondary\">Tokens, components and docs for this project.</TabsContent>\n  <TabsContent value=\"activity\" className=\"text-sm text-text-secondary\">Changes from your team in the last 30 days.</TabsContent>\n  <TabsContent value=\"settings\" className=\"text-sm text-text-secondary\">Name, members and access.</TabsContent>\n</Tabs>"
+    },
+    {
+      "title": "Icon only",
+      "description": "A segmented view switcher. Each tab names its view in aria-label.",
+      "code": "<Tabs defaultValue=\"grid\">\n  <TabsList variant=\"segmented\">\n    <TabsTrigger value=\"grid\" iconOnly aria-label=\"Grid\">\n      <SquaresFourIcon size={16} weight=\"regular\" />\n    </TabsTrigger>\n    <TabsTrigger value=\"list\" iconOnly aria-label=\"List\">\n      <ListIcon size={16} weight=\"regular\" />\n    </TabsTrigger>\n  </TabsList>\n  <TabsContent value=\"grid\" className=\"text-sm text-text-secondary\">Files as a grid of thumbnails.</TabsContent>\n  <TabsContent value=\"list\" className=\"text-sm text-text-secondary\">Files as a list with size and date.</TabsContent>\n</Tabs>"
+    },
+    {
+      "title": "Disabled tab",
+      "description": "Stays in the row but can't be selected; arrow keys skip it.",
+      "code": "<Tabs defaultValue=\"overview\" className=\"w-full max-w-md\">\n  <TabsList>\n    <TabsTrigger value=\"overview\">Overview</TabsTrigger>\n    <TabsTrigger value=\"activity\">Activity</TabsTrigger>\n    <TabsTrigger value=\"billing\" disabled>Billing</TabsTrigger>\n  </TabsList>\n  <TabsContent value=\"overview\" className=\"text-sm text-text-secondary\">Tokens, components and docs for this project.</TabsContent>\n  <TabsContent value=\"activity\" className=\"text-sm text-text-secondary\">Changes from your team in the last 30 days.</TabsContent>\n  <TabsContent value=\"billing\" className=\"text-sm text-text-secondary\">Plan and invoices.</TabsContent>\n</Tabs>"
+    }
+  ]
+}
