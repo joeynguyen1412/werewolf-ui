@@ -429,7 +429,11 @@ export function chartAnalysis(tokens) {
     steps.push({ series: order.length + 1, hue: next, minWorstDE00ToPrevious: r2(nearest(next, order)) });
     order.push(next);
   }
-  order.push(...CHART_TAIL);
+  // Tail hues are appended, not placed by the greedy step, but get the same number for the record.
+  for (const h of CHART_TAIL) {
+    steps.push({ series: order.length + 1, hue: h, minWorstDE00ToPrevious: r2(nearest(h, order)) });
+    order.push(h);
+  }
   return {
     reserved: { gray: 'other / no data' },
     order,
