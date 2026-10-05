@@ -38,8 +38,8 @@ describe("docs sidebar", () => {
     for (const name of uiNames) expect(markup).toContain(`href="/components/${name}"`)
   })
 
-  test("Foundations has Tokens only, no Playground", () => {
-    expect(nav.find((g) => g.label === "Foundations")!.items.map((i) => i.href)).toEqual(["/tokens"])
+  test("Foundations has Colors and Tokens, no Playground", () => {
+    expect(nav.find((g) => g.label === "Foundations")!.items.map((i) => i.href)).toEqual(["/foundations/colors", "/tokens"])
   })
 
   test("only the current page is marked aria-current", () => {
