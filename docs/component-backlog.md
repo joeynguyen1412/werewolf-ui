@@ -12,7 +12,7 @@ Build order for registry components that are not on `main` yet. Specs use the sa
 - Icons: Phosphor, `regular` default, `fill` only when selected/on; 16px in sm/md, 20px in lg.
 - No hardcoded colors or spacing. No copied copy from other libraries.
 - Compound parts use `data-slot` kebab-case and named exports.
-- Prefer MIT Radix primitives when behavior needs focus trap, portal, or roving tabindex.
+- Prefer an MIT focus-trap / portal / roving-tabindex primitive when the control needs that behavior.
 
 Suggested build order is the section order below.
 
@@ -29,7 +29,7 @@ Suggested build order is the section order below.
 | `size` | `sm` \| `md` \| `lg` | `md` | Circle; map to fixed sizes (e.g. 24 / 32 / 40) from spacing or a dedicated size if added |
 | `src` | string? | — | Image URL; falls back to initials/icon when missing or error |
 | `alt` | string | — | Required when `src` is set |
-| `delayMs` | number? | — | Optional image load delay (Radix-style) |
+| `delayMs` | number? | — | Optional image load delay before showing fallback |
 
 **Slots / parts:** `root`, `image`, `fallback` (initials or icon).
 
@@ -95,7 +95,7 @@ Groups label + control + description + error. Prefer this over ad-hoc stacks in 
 | `required` | boolean | `false` | |
 | `name` / `value` | string? | — | Form |
 
-**Exports:** `Checkbox` (button role or Radix). Optional `CheckboxGroup` later.
+**Exports:** `Checkbox` (button role or a checkbox primitive). Optional `CheckboxGroup` later.
 
 **States:** default, hover, pressed, focus-visible, checked, indeterminate, disabled, invalid.
 
@@ -258,7 +258,7 @@ Groups label + control + description + error. Prefer this over ad-hoc stacks in 
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `value` / `defaultValue` | number[] | — | Radix multi-thumb ready; v1 single thumb OK |
+| `value` / `defaultValue` | number[] | — | Multi-thumb ready; v1 single thumb OK |
 | `min` / `max` / `step` | number | 0 / 100 / 1 | |
 | `disabled` | boolean | `false` | |
 | `orientation` | `horizontal` \| `vertical` | `horizontal` | |
@@ -334,7 +334,7 @@ Groups label + control + description + error. Prefer this over ad-hoc stacks in 
 | `placeholder` | string? | — | |
 | `emptyText` | string | — | When filter has no hits; Writer supplies final copy |
 
-**Exports:** `Combobox`, `ComboboxTrigger` / Input, `ComboboxContent`, `ComboboxItem`, `ComboboxEmpty` (names can follow Radix/cmdk shape you pick; keep consistent).
+**Exports:** `Combobox`, `ComboboxTrigger` / Input, `ComboboxContent`, `ComboboxItem`, `ComboboxEmpty` (pick one naming shape and keep it consistent).
 
 **Notes:** Builds on Select patterns + filter input. Prefer after Select/Popover are stable.
 
