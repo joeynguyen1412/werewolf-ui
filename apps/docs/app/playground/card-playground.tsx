@@ -5,6 +5,7 @@ import * as React from "react"
 import { Button } from "@/registry/werewolf/ui/button"
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -24,6 +25,7 @@ const EXAMPLE = `import {
   CardHeader,
   CardTitle,
   CardDescription,
+  CardAction,
   CardContent,
   CardFooter,
 } from "@/components/ui/card"
@@ -33,6 +35,9 @@ import { Button } from "@/components/ui/button"
   <CardHeader>
     <CardTitle>Project</CardTitle>
     <CardDescription>Last edited 2 hours ago.</CardDescription>
+    <CardAction>
+      <Button variant="secondary" size="sm">Share</Button>
+    </CardAction>
   </CardHeader>
   <CardContent>Design tokens and components for vibe coders.</CardContent>
   <CardFooter>
@@ -68,6 +73,9 @@ export function CardPlayground({ spec, values }: { spec: ComponentSpec; values: 
                 <CardHeader>
                   <CardTitle>Project</CardTitle>
                   <CardDescription>Last edited 2 hours ago.</CardDescription>
+                  <CardAction>
+                    <Button variant="secondary" size="sm">Share</Button>
+                  </CardAction>
                 </CardHeader>
                 <CardContent className="text-sm text-text-secondary">
                   Design tokens and components for vibe coders.

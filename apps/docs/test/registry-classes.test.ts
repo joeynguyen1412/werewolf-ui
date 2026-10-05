@@ -26,6 +26,8 @@ function classCandidates(source: string): string[] {
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/^\s*\/\/.*$/gm, "")
     .replace(/^import .*$/gm, "")
+    // data-slot values are names (card-header), not classes.
+    .replace(/data-slot="[^"]*"/g, "")
   const strings = [...code.matchAll(/(^[ \t]*)?"([^"\n]*)"([ \t]*:)?/gm)].filter((m) => !(m[1] !== undefined && m[3])).map((m) => m[2])
   return [...new Set(strings.flatMap((s) => s.split(/\s+/)))].filter((w) => /[-:]/.test(w) && !/^[@./]/.test(w))
 }

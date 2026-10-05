@@ -7,38 +7,46 @@ import { cn } from "@/registry/werewolf/lib/utils"
 const cardClassName =
   "flex flex-col rounded-container border border-border bg-background-surface font-sans text-text-primary"
 
-const cardHeaderClassName = "flex flex-col gap-sm p-xl"
+// A grid so CardAction can sit top right, next to title and description (same API as shadcn).
+const cardHeaderClassName = "grid auto-rows-min items-start gap-sm p-xl has-data-[slot=card-action]:grid-cols-[1fr_auto]"
 
 const cardTitleClassName = "text-lg font-medium text-text-primary"
 
 const cardDescriptionClassName = "text-sm text-text-secondary"
 
-const cardContentClassName = "p-xl pt-0"
+const cardActionClassName = "col-start-2 row-span-2 row-start-1 self-start justify-self-end"
 
-const cardFooterClassName = "flex items-center gap-sm p-xl pt-0"
+// No top padding: the header above already has spacing-xl, two paddings would make a 48px gap.
+const cardContentClassName = "px-xl pb-xl"
+
+const cardFooterClassName = "flex items-center gap-sm px-xl pb-xl"
 
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="card" className={cn(cardClassName, className)} {...props} />
 }
 
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="cardHeader" className={cn(cardHeaderClassName, className)} {...props} />
+  return <div data-slot="card-header" className={cn(cardHeaderClassName, className)} {...props} />
 }
 
 function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
-  return <h3 data-slot="cardTitle" className={cn(cardTitleClassName, className)} {...props} />
+  return <h3 data-slot="card-title" className={cn(cardTitleClassName, className)} {...props} />
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<"p">) {
-  return <p data-slot="cardDescription" className={cn(cardDescriptionClassName, className)} {...props} />
+  return <p data-slot="card-description" className={cn(cardDescriptionClassName, className)} {...props} />
+}
+
+function CardAction({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="card-action" className={cn(cardActionClassName, className)} {...props} />
 }
 
 function CardContent({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="cardContent" className={cn(cardContentClassName, className)} {...props} />
+  return <div data-slot="card-content" className={cn(cardContentClassName, className)} {...props} />
 }
 
 function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="cardFooter" className={cn(cardFooterClassName, className)} {...props} />
+  return <div data-slot="card-footer" className={cn(cardFooterClassName, className)} {...props} />
 }
 
 export {
@@ -46,12 +54,14 @@ export {
   CardHeader,
   CardTitle,
   CardDescription,
+  CardAction,
   CardContent,
   CardFooter,
   cardClassName,
   cardHeaderClassName,
   cardTitleClassName,
   cardDescriptionClassName,
+  cardActionClassName,
   cardContentClassName,
   cardFooterClassName,
 }

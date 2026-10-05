@@ -5,11 +5,13 @@ import spec from "../../../components/card.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
+  cardActionClassName,
   cardClassName,
   cardContentClassName,
   cardDescriptionClassName,
@@ -29,6 +31,7 @@ const allTokenClasses = () =>
       cardHeaderClassName,
       cardTitleClassName,
       cardDescriptionClassName,
+      cardActionClassName,
       cardContentClassName,
       cardFooterClassName,
     ]
@@ -49,13 +52,30 @@ describe("Card", () => {
       </Card>
     )
     expect(out).toContain('data-slot="card"')
-    expect(out).toContain('data-slot="cardHeader"')
-    expect(out).toContain('data-slot="cardTitle"')
-    expect(out).toContain('data-slot="cardDescription"')
-    expect(out).toContain('data-slot="cardContent"')
-    expect(out).toContain('data-slot="cardFooter"')
+    expect(out).toContain('data-slot="card-header"')
+    expect(out).toContain('data-slot="card-title"')
+    expect(out).toContain('data-slot="card-description"')
+    expect(out).toContain('data-slot="card-content"')
+    expect(out).toContain('data-slot="card-footer"')
     expect(out).toContain(">Project</h3>")
     expect(out).toContain(">Body</div>")
+  })
+
+  test("CardAction sits top right of the header, with the shadcn data-slot", () => {
+    const out = html(
+      <CardHeader>
+        <CardTitle>Project</CardTitle>
+        <CardAction>Share</CardAction>
+      </CardHeader>
+    )
+    expect(out).toContain('data-slot="card-action"')
+    expect(cardHeaderClassName).toContain("has-data-[slot=card-action]:grid-cols-[1fr_auto]")
+  })
+
+  test("content and footer have no top padding, the header already spaces them", () => {
+    for (const c of [cardContentClassName, cardFooterClassName]) {
+      expect(c.split(/\s+/).some((x) => /^(p|pt|py)-/.test(x) && x !== "pt-0"), c).toBe(false)
+    }
   })
 
   test("className overrides the conflicting class instead of stacking", () => {

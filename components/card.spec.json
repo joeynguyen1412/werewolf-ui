@@ -10,13 +10,14 @@
     "keyboard": [],
     "notes": [
       "Card is not interactive by itself. Put buttons and links inside; do not make the whole card a button.",
-      "If the card is a single link, wrap the contents with asChild on a link (or put one clear link in the footer) rather than nesting interactive elements.",
+      "If the whole card is clickable, use one link stretched over the card (an ::after on the link covering the root) and no other buttons or links inside.",
       "Title should be a heading level that fits the page outline (h2 or h3 in most views)."
     ]
   },
   "anatomy": {
     "root": "The card surface: border, radius-container, background-surface.",
-    "header": "Top block for title and description. Padding and gap from the spacing scale.",
+    "header": "Top block for title and description. Becomes a two-column grid when it holds an action.",
+    "action": "Optional slot at the top right of the header (a button or menu), next to the title and description.",
     "title": "Primary label of the card.",
     "description": "Supporting text under the title.",
     "content": "Main body of the card.",
@@ -24,7 +25,7 @@
   },
   "props": {},
   "slots": {
-    "header": { "description": "Optional header: title, description, actions." },
+    "header": { "description": "Optional header: title, description, and an optional CardAction." },
     "content": { "description": "Main body content." },
     "footer": { "description": "Optional footer actions or meta." }
   },
@@ -53,23 +54,25 @@
         "font-size": "font-size-sm"
       },
       "content": {
-        "padding": "spacing-xl"
+        "padding-inline": "spacing-xl",
+        "padding-bottom": "spacing-xl"
       },
       "footer": {
-        "padding": "spacing-xl",
+        "padding-inline": "spacing-xl",
+        "padding-bottom": "spacing-xl",
         "gap": "spacing-sm"
       }
     }
   },
   "guidelines": {
     "do": [
-      "Use Card to group related content on a page.",
-      "Keep one clear primary action in the footer when the card has actions.",
+      "Use Card to group related content; one primary action at most, in the footer.",
+      "Whole card clickable: one link stretched over the card, hover with color-overlay-hover, focus ring on the card. No other buttons inside it.",
       "Prefer a border over a shadow; shadows are for menus, popovers and dialogs."
     ],
     "dont": [
-      "Don't put a shadow on a card that sits in the page flow.",
-      "Don't nest cards deeply; flatten the layout instead.",
+      "Don't nest cards; use a divider (color-border) or spacing instead.",
+      "Don't use a card for a single line of text or a lone value; use a list row.",
       "Don't restyle the fill through className. If surface is wrong, raise the gap."
     ]
   },
@@ -77,6 +80,10 @@
     {
       "title": "Default",
       "code": "<Card>\n  <CardHeader>\n    <CardTitle>Project</CardTitle>\n    <CardDescription>Last edited 2 hours ago.</CardDescription>\n  </CardHeader>\n  <CardContent>Design tokens and components for vibe coders.</CardContent>\n  <CardFooter>\n    <Button variant=\"secondary\">Cancel</Button>\n    <Button>Save</Button>\n  </CardFooter>\n</Card>"
+    },
+    {
+      "title": "With action",
+      "code": "<Card>\n  <CardHeader>\n    <CardTitle>Project</CardTitle>\n    <CardDescription>Last edited 2 hours ago.</CardDescription>\n    <CardAction>\n      <Button variant=\"secondary\" size=\"sm\">Share</Button>\n    </CardAction>\n  </CardHeader>\n  <CardContent>Design tokens and components for vibe coders.</CardContent>\n</Card>"
     }
   ]
 }

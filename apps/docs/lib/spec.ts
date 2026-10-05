@@ -108,6 +108,8 @@ export function utilityFor(property: string, token: string): string {
       return `px-${strip(token, "spacing-")}`
     case "padding-block":
       return `py-${strip(token, "spacing-")}`
+    case "padding-bottom":
+      return `pb-${strip(token, "spacing-")}`
     case "gap":
       return `gap-${strip(token, "spacing-")}`
     case "scale":
