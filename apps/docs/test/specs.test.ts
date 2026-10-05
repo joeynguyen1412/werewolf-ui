@@ -116,3 +116,9 @@ describe.each(specs)("$file", ({ file, spec }) => {
     }
   })
 })
+
+test("no example only lists the values of an enum prop (the Variants section shows them)", () => {
+  for (const { file, spec } of specs) {
+    for (const e of spec.examples) expect(["Variants", "Sizes", "Colors"], `${file}: ${e.title}`).not.toContain(e.title)
+  }
+})

@@ -109,10 +109,6 @@
   },
   "examples": [
     { "title": "Default", "code": "<label htmlFor=\"email\">Email</label>\n<Input id=\"email\" type=\"email\" placeholder=\"you@example.com\" />" },
-    {
-      "title": "Sizes",
-      "code": "<Input size=\"sm\" aria-label=\"Small\" placeholder=\"Small\" />\n<Input size=\"md\" aria-label=\"Medium\" placeholder=\"Medium\" />\n<Input size=\"lg\" aria-label=\"Large\" placeholder=\"Large\" />"
-    },
     { "title": "Disabled", "code": "<Input disabled aria-label=\"Workspace\" defaultValue=\"Personal\" />" },
     { "title": "Readonly", "code": "<Input readOnly aria-label=\"API key\" defaultValue=\"wolf_sk_4f9a...\" />" },
     {

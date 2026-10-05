@@ -62,5 +62,8 @@
 - Color tokens per mode: 87 to 101 (+1 border-control, +4 pink, +9 text-on).
 - Chip is named `Token` (Joey, 2026-10-05): the pill that names a token, tag or choice is `Token` (`registry/werewolf/ui/token.tsx`, `data-slot="token"`, `@werewolf/token`). `Tokenizer` is kept for a later multi-select input that renders `Token` chips, since that is what an agent expects the name to mean. Docs show every token name with `Token`; `apps/docs/test/token-usage.test.ts` fails on a token name in plain `<code>`.
 
+## 2026-10-05 (docs)
+- Component pages (Joey, 2026-10-05): every `/components/<name>` page shows Preview, Usage (when to use, when not to use), Variants, Examples, Do and don't, Props with slots, Anatomy, Accessibility and Install, with "On this page" on the right from the `xl` breakpoint. The token table is gone from component pages; token bindings stay in the spec JSON and the Tokens page lists every token. Usage copy lives in `apps/docs/lib/usage.ts`, not in the spec, and is written only from the repo's own specs, DESIGN.md and the werewolf-design skill. Variants render every value of every enum prop except the native `type`, so spec examples no longer list enum values one by one.
+
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).

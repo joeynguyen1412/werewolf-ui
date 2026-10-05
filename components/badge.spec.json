@@ -208,10 +208,6 @@
       "code": "<Badge>Beta</Badge>"
     },
     {
-      "title": "Variants",
-      "code": "<Badge variant=\"accent\">Pro</Badge>\n<Badge variant=\"outline\">Draft</Badge>\n<Badge variant=\"destructive\">Failed</Badge>\n<Badge variant=\"success\">Ready</Badge>\n<Badge variant=\"warning\">Expiring</Badge>\n<Badge variant=\"blue\">Design</Badge>"
-    },
-    {
       "title": "With icon",
       "code": "<Badge variant=\"success\">\n  <CheckIcon size={12} weight=\"regular\" />\n  Ready\n</Badge>"
     }

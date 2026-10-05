@@ -151,14 +151,6 @@
   "examples": [
     { "title": "Default", "code": "<Button>Save</Button>" },
     {
-      "title": "Variants",
-      "code": "<Button variant=\"solid\">Save</Button>\n<Button variant=\"secondary\">Cancel</Button>\n<Button variant=\"destructive\">Delete project</Button>"
-    },
-    {
-      "title": "Sizes",
-      "code": "<Button size=\"sm\">Small</Button>\n<Button size=\"md\">Medium</Button>\n<Button size=\"lg\">Large</Button>"
-    },
-    {
       "title": "With icon",
       "code": "<Button variant=\"secondary\">\n  <PlusIcon size={16} weight=\"regular\" />\n  New file\n</Button>"
     },
