@@ -8,7 +8,7 @@ import { build } from '../src/build.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const alias = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/alias.json'), 'utf8'));
-const HUES = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple'];
+const HUES = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'];
 const STATUS = ['danger', 'success', 'warning'];
 // Hard cases on purpose: yellow and near-black accents.
 const SEEDS = { violet: '#7c5cff', blue: '#2563eb', green: '#16a34a', orange: '#f97316', yellow: '#facc15', nearblack: '#111111' };
@@ -44,12 +44,12 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       const cr = (fg, bg) => wcagContrast(t[fg], t[bg]);
       const core = ['page', 'surface', 'raised', 'sunken', 'inverse'].map((k) => `color-background-${k}`)
         .concat(['primary', 'secondary', 'tertiary', 'disabled', 'inverse'].map((k) => `color-text-${k}`))
-        .concat(['color-icon-primary', 'color-icon-secondary', 'color-border', 'color-border-strong', 'color-focus-ring'])
+        .concat(['color-icon-primary', 'color-icon-secondary', 'color-border', 'color-border-strong', 'color-border-control', 'color-focus-ring'])
         .concat(['hover', 'pressed', 'scrim'].map((k) => `color-overlay-${k}`))
         .concat(['color-accent', 'color-accent-muted', 'color-text-accent', 'color-icon-accent', 'color-text-on-accent', 'color-icon-on-accent', 'color-text-on-muted']);
-      assert.equal(core.length, 25);
-      const hue = HUES.flatMap((h) => [`color-${h}`, `color-background-${h}`, `color-border-${h}`, `color-text-${h}`]);
-      assert.equal(hue.length, 32);
+      assert.equal(core.length, 26);
+      const hue = HUES.flatMap((h) => [`color-${h}`, `color-background-${h}`, `color-border-${h}`, `color-text-${h}`, `color-text-on-${h}`]);
+      assert.equal(hue.length, 45);
       const status = STATUS.flatMap((s) => [`color-${s}`, `color-background-${s}`, `color-border-${s}`, `color-text-${s}`]);
       const onStatus = STATUS.flatMap((s) => [`color-text-on-${s}`, `color-icon-on-${s}`]);
       const states = ['color-background-disabled', 'color-icon-disabled', 'color-background-glass', 'color-border-glass',
@@ -57,10 +57,10 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       assert.equal(states.length, 12);
       const all = [...core, ...hue, ...status, ...onStatus, ...states];
       for (const k of all) assert.ok(t[k], `${mode}: missing ${k}`);
-      // 25 core + 32 hue = 57, plus 12 status aliases, 6 on-status foregrounds, and 12 for disabled, glass and
-      // solid hover/pressed overlays = 87 color tokens per mode.
+      // 26 core + 45 hue = 71, plus 12 status aliases, 6 on-status foregrounds, and 12 for disabled, glass and
+      // solid hover/pressed overlays = 101 color tokens per mode.
       const colorNames = Object.keys(t).filter((k) => k.startsWith('color-'));
-      assert.equal(colorNames.length, 87, `${mode}: color token count`);
+      assert.equal(colorNames.length, 101, `${mode}: color token count`);
       assert.deepEqual(new Set(colorNames), new Set(all), `${mode}: unexpected color tokens`);
       assert.ok(!Object.keys(t).some((k) => k.startsWith('_derived')), 'internal tokens leaked');
 
@@ -76,11 +76,18 @@ for (const [name, accent] of Object.entries(SEEDS)) {
         at(`color-icon-on-${s}`, `color-${s}`, 4.5);
         assert.equal(t[`color-icon-on-${s}`], t[`color-text-on-${s}`], `${mode}: icon-on-${s} must equal text-on-${s}`);
       }
-      // Only the status solids get a foreground; the 8 hue solids keep "never put text on it".
-      for (const h of HUES) assert.ok(!t[`color-text-on-${h}`] && !t[`color-icon-on-${h}`], `${mode}: no on-token for color-${h}`);
+      // Every hue solid gets a text-on (white or #0a0a0a, the higher one) at 4.5:1; no icon-on for hues.
+      for (const h of HUES) {
+        at(`color-text-on-${h}`, `color-${h}`, 4.5);
+        assert.ok(['#ffffff', '#0a0a0a'].includes(t[`color-text-on-${h}`]), `${mode}: text-on-${h} ${t[`color-text-on-${h}`]}`);
+        const other = t[`color-text-on-${h}`] === '#ffffff' ? '#0a0a0a' : '#ffffff';
+        assert.ok(cr(`color-text-on-${h}`, `color-${h}`) >= wcagContrast(other, t[`color-${h}`]), `${mode}: text-on-${h} is the higher of the two`);
+        assert.ok(!t[`color-icon-on-${h}`], `${mode}: no icon-on for color-${h}`);
+      }
       if (name === 'violet') assert.equal(t['color-accent'].toLowerCase(), accent, 'accent must keep the chosen color when contrast allows');
 
-      assert.equal(chartPalette.length, 7);
+      assert.equal(chartPalette.length, 8);
+      assert.equal(chartPalette.at(-1), "color-pink");
       assert.ok(!chartPalette.includes('color-gray'));
       const iR = chartPalette.indexOf('color-red'), iG = chartPalette.indexOf('color-green');
       assert.ok(Math.abs(iR - iG) > 1, 'red and green must not be adjacent');

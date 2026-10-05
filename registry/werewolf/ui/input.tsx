@@ -8,17 +8,14 @@ import { cn } from "@/registry/werewolf/lib/utils"
 const inputVariants = cva(
   [
     "flex w-full min-w-0",
-    "rounded-element border border-border bg-background-sunken font-sans text-input text-text-primary",
+    "rounded-element border border-border-control bg-background-sunken font-sans text-input text-text-primary",
     // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
     "transition-[color,background-color,border-color] duration-fast ease-standard",
     "outline-hidden focus-visible:focus-ring",
-    "hover:border-border-strong",
-    // Readonly keeps the default border on hover too. read-only:hover: outranks hover: (one more pseudo-class).
-    "read-only:hover:border-border",
     "placeholder:text-text-secondary",
     "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-text-disabled",
-    // border-danger is under 3:1 on the sunken fill; color-danger would pass but border-* only exposes border tokens.
-    // Waiting on Joey (PR open questions). Kept while focused, the ring is outside.
+    // border-control and border-danger both reach 3:1 on every background (DECISIONS 2026-10-05). No hover change:
+    // the edge already identifies the control. Kept while focused, the ring is outside.
     "aria-invalid:border-border-danger",
   ],
   {

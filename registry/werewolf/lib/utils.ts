@@ -6,7 +6,7 @@ import { createCn } from "cn/config"
 // happens to be right. Token classes like `rounded-element` or `h-element-md` would never dedupe.
 // apps/docs/test/utils.test.ts keeps these lists equal to the token build.
 
-const hues = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple"]
+const hues = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"]
 const statuses = ["danger", "success", "warning"]
 const solids = ["accent", ...hues, ...statuses]
 const fills = [
@@ -18,10 +18,10 @@ const fills = [
 const texts = [
   ...["primary", "secondary", "tertiary", "disabled", "inverse", "accent", "on-accent", "on-muted"].map((n) => `text-${n}`),
   ...[...hues, ...statuses].map((n) => `text-${n}`),
-  ...statuses.map((s) => `text-on-${s}`),
+  ...[...hues, ...statuses].map((s) => `text-on-${s}`),
 ]
 const icons = [...["primary", "secondary", "disabled", "accent", "on-accent"], ...statuses.map((s) => `on-${s}`)].map((n) => `icon-${n}`)
-const borders = ["border", "border-strong", "border-glass", ...[...hues, ...statuses].map((n) => `border-${n}`)]
+const borders = ["border", "border-strong", "border-control", "border-glass", ...[...hues, ...statuses].map((n) => `border-${n}`)]
 // Hover and pressed layers: the generic pair for neutral fills, and one pair per solid that carries content.
 const overlays = ["hover", "pressed"].flatMap((s) => [`overlay-${s}`, ...["accent", ...statuses].map((x) => `overlay-${s}-on-${x}`)])
 const heights = ["element-sm", "element-md", "element-lg"]

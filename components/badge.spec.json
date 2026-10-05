@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "badge",
   "title": "Badge",
-  "description": "Compact status or category label. Soft fills (background-<hue> with text-<hue>, or accent-muted with text-on-muted) or outline (transparent fill, border-border, text-primary). Never put text on a hue solid.",
+  "description": "Compact status or category label. Soft fills (background-<hue> with text-<hue>, or accent-muted with text-on-muted) or outline (transparent fill, border-border, text-primary). Never use a hue solid; solids with text-on-<hue> are for Avatar.",
   "status": "draft",
   "element": "span",
   "a11y": {

@@ -69,6 +69,10 @@
         "$type": "color",
         "$value": "{_derived.hue.purple.background}"
       },
+      "pink": {
+        "$type": "color",
+        "$value": "{_derived.hue.pink.background}"
+      },
       "danger": {
         "$type": "color",
         "$value": "{color.background.red}"
@@ -159,6 +163,11 @@
         "$value": "{_derived.hue.purple.text}",
         "$description": "Also used for icons. Meets 4.5:1 on color-background-purple."
       },
+      "pink": {
+        "$type": "color",
+        "$value": "{_derived.hue.pink.text}",
+        "$description": "Also used for icons. Meets 4.5:1 on color-background-pink."
+      },
       "danger": {
         "$type": "color",
         "$value": "{color.text.red}"
@@ -174,17 +183,62 @@
       "on-danger": {
         "$type": "color",
         "$value": "{_derived.status.danger.on-solid}",
-        "$description": "Text on color-danger. Meets 4.5:1. Pairs with color-danger only, never with color-red."
+        "$description": "Text on color-danger. Meets 4.5:1. Pairs with color-danger. Same value as color-text-on-red."
       },
       "on-success": {
         "$type": "color",
         "$value": "{_derived.status.success.on-solid}",
-        "$description": "Text on color-success. Meets 4.5:1. Pairs with color-success only, never with color-green."
+        "$description": "Text on color-success. Meets 4.5:1. Pairs with color-success. Same value as color-text-on-green."
       },
       "on-warning": {
         "$type": "color",
         "$value": "{_derived.status.warning.on-solid}",
-        "$description": "Text on color-warning. Meets 4.5:1. Pairs with color-warning only, never with color-yellow."
+        "$description": "Text on color-warning. Meets 4.5:1. Pairs with color-warning. Same value as color-text-on-yellow."
+      },
+      "on-gray": {
+        "$type": "color",
+        "$value": "{_derived.hue.gray.on-solid}",
+        "$description": "Text on color-gray (solid Avatar fallback). White or #0a0a0a, whichever is higher; meets 4.5:1."
+      },
+      "on-red": {
+        "$type": "color",
+        "$value": "{_derived.hue.red.on-solid}",
+        "$description": "Text on color-red (solid Avatar fallback). White or #0a0a0a, whichever is higher; meets 4.5:1."
+      },
+      "on-orange": {
+        "$type": "color",
+        "$value": "{_derived.hue.orange.on-solid}",
+        "$description": "Text on color-orange (solid Avatar fallback). White or #0a0a0a, whichever is higher; meets 4.5:1."
+      },
+      "on-yellow": {
+        "$type": "color",
+        "$value": "{_derived.hue.yellow.on-solid}",
+        "$description": "Text on color-yellow (solid Avatar fallback). White or #0a0a0a, whichever is higher; meets 4.5:1."
+      },
+      "on-green": {
+        "$type": "color",
+        "$value": "{_derived.hue.green.on-solid}",
+        "$description": "Text on color-green (solid Avatar fallback). White or #0a0a0a, whichever is higher; meets 4.5:1."
+      },
+      "on-teal": {
+        "$type": "color",
+        "$value": "{_derived.hue.teal.on-solid}",
+        "$description": "Text on color-teal (solid Avatar fallback). White or #0a0a0a, whichever is higher; meets 4.5:1."
+      },
+      "on-blue": {
+        "$type": "color",
+        "$value": "{_derived.hue.blue.on-solid}",
+        "$description": "Text on color-blue (solid Avatar fallback). White or #0a0a0a, whichever is higher; meets 4.5:1."
+      },
+      "on-purple": {
+        "$type": "color",
+        "$value": "{_derived.hue.purple.on-solid}",
+        "$description": "Text on color-purple (solid Avatar fallback). White or #0a0a0a, whichever is higher; meets 4.5:1."
+      },
+      "on-pink": {
+        "$type": "color",
+        "$value": "{_derived.hue.pink.on-solid}",
+        "$description": "Text on color-pink (solid Avatar fallback). White or #0a0a0a, whichever is higher; meets 4.5:1."
       }
     },
     "icon": {
@@ -231,6 +285,11 @@
         "$type": "color",
         "$value": "{_derived.neutral.border-strong}"
       },
+      "control": {
+        "$type": "color",
+        "$value": "{_derived.neutral.border-control}",
+        "$description": "Default edge of form controls (Input). Reaches 3:1 on page, surface, raised and sunken."
+      },
       "glass": {
         "$type": "color",
         "$value": "{_derived.neutral.border-glass}",
@@ -267,6 +326,10 @@
       "purple": {
         "$type": "color",
         "$value": "{_derived.hue.purple.border}"
+      },
+      "pink": {
+        "$type": "color",
+        "$value": "{_derived.hue.pink.border}"
       },
       "danger": {
         "$type": "color",
@@ -357,42 +420,47 @@
     "gray": {
       "$type": "color",
       "$value": "{_derived.hue.gray.solid}",
-      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+      "$description": "Solid fill for chart series, status dots, avatars. Text on it only with color-text-on-gray."
     },
     "red": {
       "$type": "color",
       "$value": "{_derived.hue.red.solid}",
-      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+      "$description": "Solid fill for chart series, status dots, avatars. Text on it only with color-text-on-red."
     },
     "orange": {
       "$type": "color",
       "$value": "{_derived.hue.orange.solid}",
-      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+      "$description": "Solid fill for chart series, status dots, avatars. Text on it only with color-text-on-orange."
     },
     "yellow": {
       "$type": "color",
       "$value": "{_derived.hue.yellow.solid}",
-      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+      "$description": "Solid fill for chart series, status dots, avatars. Text on it only with color-text-on-yellow."
     },
     "green": {
       "$type": "color",
       "$value": "{_derived.hue.green.solid}",
-      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+      "$description": "Solid fill for chart series, status dots, avatars. Text on it only with color-text-on-green."
     },
     "teal": {
       "$type": "color",
       "$value": "{_derived.hue.teal.solid}",
-      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+      "$description": "Solid fill for chart series, status dots, avatars. Text on it only with color-text-on-teal."
     },
     "blue": {
       "$type": "color",
       "$value": "{_derived.hue.blue.solid}",
-      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+      "$description": "Solid fill for chart series, status dots, avatars. Text on it only with color-text-on-blue."
     },
     "purple": {
       "$type": "color",
       "$value": "{_derived.hue.purple.solid}",
-      "$description": "Solid fill for chart series, status dots, avatars. Never put text on it."
+      "$description": "Solid fill for chart series, status dots, avatars. Text on it only with color-text-on-purple."
+    },
+    "pink": {
+      "$type": "color",
+      "$value": "{_derived.hue.pink.solid}",
+      "$description": "Solid fill for chart series, status dots, avatars. Text on it only with color-text-on-pink."
     },
     "danger": {
       "$type": "color",
