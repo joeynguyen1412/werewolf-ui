@@ -535,7 +535,7 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 2 | Headings use sentence case | No Title Case, no `uppercase`. Names keep their owner's casing |
 | 3 | Never change letter spacing | No `tracking-*`, no `letter-spacing` |
 | 4 | No bold | Heading weight comes from the role. Emphasis is `font-medium`; `font-semibold` only when medium can't separate two labels. 700 is not in the scale (10) |
-| 5 | Inline code is 0.9em | `font-mono text-[0.9em]` inside sans text |
+| 5 | Inline code is 0.9em | `code-inline` (mono family at `0.9em`) inside sans text |
 | 6 | Related things sit closer | Title to description `gap-xs`/`gap-sm`, field to field `gap-lg`, group to group `gap-xl`. Inner gap at least one step smaller than the outer gap |
 | 7 | Vertical padding around text is one step smaller | For blocks you pad yourself: `px-lg py-md`, not `p-lg`. `h-element-*` controls already handle it |
 | 8 | Icons line up with the first line | Icon in a `h-[1lh]` box, `items-center`; size matches the text (9.1) |

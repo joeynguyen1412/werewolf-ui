@@ -53,6 +53,7 @@ export const werewolfClasses = {
     scale: [{ scale: ["pressed"] }],
     overlay: overlays,
     "focus-ring": ["focus-ring"],
+    "code-inline": ["code-inline"],
   },
 }
 
