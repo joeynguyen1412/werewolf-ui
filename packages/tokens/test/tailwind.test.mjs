@@ -62,6 +62,9 @@ test('each utility only sees tokens made for its property', () => {
   assert.ok(ns['text-color'].every((t) => /^(text|icon)-/.test(t)), 'text-* exposes a non-text token');
   assert.ok(ns['border-color'].every((t) => t === 'border' || t.startsWith('border-') || t === 'focus-ring'), 'border-* exposes a non-border token');
   assert.deepEqual(ns['outline-color'], ['focus-ring']);
+  // Shadowed layers draw their edge with ring-1 ring-border / ring-border-glass (DESIGN.md 15 rule 9).
+  assert.ok(ns['ring-color'].includes('border') && ns['ring-color'].includes('border-glass'), 'ring-border or ring-border-glass missing');
+  assert.ok(ns['ring-color'].every((t) => t === 'border' || t.startsWith('border-') || t === 'focus-ring'), 'ring-* exposes a non-border token');
   // Solids and soft fills are both fills, under different names: bg-red is the solid, bg-background-red the soft fill.
   assert.ok(ns['background-color'].includes('red') && ns['background-color'].includes('background-red'));
 });
