@@ -92,6 +92,26 @@
       ]
     },
     {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "AlertDialog",
+      "description": "Confirmation for a destructive action: Dialog's look, focus on Cancel, no close on a scrim click. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "dependencies": [
+        "@radix-ui/react-alert-dialog@^1.1.23"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/button",
+        "@werewolf/dialog"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/alert-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",

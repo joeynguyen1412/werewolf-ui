@@ -1,0 +1,115 @@
+"use client"
+
+import * as React from "react"
+import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+import { Button } from "@/registry/werewolf/ui/button"
+import {
+  dialogContentClassName,
+  dialogDescriptionClassName,
+  dialogFooterClassName,
+  dialogHeaderClassName,
+  dialogOverlayClassName,
+  dialogTitleClassName,
+} from "@/registry/werewolf/ui/dialog"
+
+// Token bindings mirror components/alert-dialog.spec.json. Same look as Dialog (classes imported, not copied), narrower
+// panel. The primitive gives role="alertdialog", aria-labelledby / aria-describedby, the focus trap, Escape to cancel,
+// no close on a scrim click, and focus on Cancel when it opens. No corner close: Cancel or Escape are the way out.
+const alertDialogContentClassName = cn(dialogContentClassName, "max-w-md")
+
+function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
+  return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
+}
+
+function AlertDialogTrigger({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Trigger>) {
+  return <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />
+}
+
+function AlertDialogPortal({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Portal>) {
+  return <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />
+}
+
+function AlertDialogOverlay({ className, ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Overlay>) {
+  return (
+    <AlertDialogPrimitive.Overlay
+      data-slot="alert-dialog-overlay"
+      className={cn(dialogOverlayClassName, className)}
+      {...props}
+    />
+  )
+}
+
+function AlertDialogContent({ className, ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
+  return (
+    <AlertDialogPortal>
+      <AlertDialogOverlay />
+      <AlertDialogPrimitive.Content
+        data-slot="alert-dialog-content"
+        className={cn(alertDialogContentClassName, className)}
+        {...props}
+      />
+    </AlertDialogPortal>
+  )
+}
+
+function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="alert-dialog-header" className={cn(dialogHeaderClassName, className)} {...props} />
+}
+
+// Cancel first in the markup: left on desktop, bottom on mobile (flex-col-reverse), same as Dialog.
+function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="alert-dialog-footer" className={cn(dialogFooterClassName, className)} {...props} />
+}
+
+function AlertDialogTitle({ className, ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Title>) {
+  return (
+    <AlertDialogPrimitive.Title data-slot="alert-dialog-title" className={cn(dialogTitleClassName, className)} {...props} />
+  )
+}
+
+function AlertDialogDescription({ className, ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Description>) {
+  return (
+    <AlertDialogPrimitive.Description
+      data-slot="alert-dialog-description"
+      className={cn(dialogDescriptionClassName, className)}
+      {...props}
+    />
+  )
+}
+
+type ActionProps = React.ComponentProps<typeof Button>
+
+// The button that does the destructive thing. Label it with the action ("Delete project"), never "Continue" or "OK".
+function AlertDialogAction({ variant = "destructive", ...props }: ActionProps) {
+  return (
+    <AlertDialogPrimitive.Action asChild>
+      <Button data-slot="alert-dialog-action" variant={variant} {...props} />
+    </AlertDialogPrimitive.Action>
+  )
+}
+
+// Only closes. It gets focus when the dialog opens, so a stray Enter loses nothing.
+function AlertDialogCancel({ variant = "secondary", ...props }: ActionProps) {
+  return (
+    <AlertDialogPrimitive.Cancel asChild>
+      <Button data-slot="alert-dialog-cancel" variant={variant} {...props} />
+    </AlertDialogPrimitive.Cancel>
+  )
+}
+
+export {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogOverlay,
+  AlertDialogPortal,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  alertDialogContentClassName,
+}
