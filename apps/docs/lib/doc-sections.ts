@@ -22,6 +22,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 export const exampleId = (title: string) => `example-${slug(title)}`
 export const variantId = (prop: string) => `variants-${slug(prop)}`
 
+/** Only the sections the page renders, in page order, with variant and example anchors nested. */
 export function sectionsFor(spec: ComponentSpec): DocSection[] {
   const enums = visualEnums(spec)
   const rules = (spec.guidelines?.do?.length ?? 0) + (spec.guidelines?.dont?.length ?? 0)
