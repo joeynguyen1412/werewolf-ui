@@ -32,6 +32,7 @@
     "content": "SelectContent: the floating list on the raised surface, at least as wide as the trigger. Long lists scroll inside it.",
     "item": "SelectItem: one option. Highlighted on hover and with the arrow keys.",
     "indicator": "Phosphor CheckIcon (16px, regular) at the end of the selected option.",
+    "scrollButton": "SelectContent shows a caret at the top or bottom while more options are out of view; pointing at it scrolls the list. Phosphor CaretUpIcon or CaretDownIcon, 16px, regular.",
     "hitArea": "Transparent ::before centered on the trigger, never smaller than size-target-min (24px on mouse, 44px on touch), so sm stays a 44px touch target."
   },
   "props": {
@@ -107,6 +108,7 @@
         "color": "color-text-primary"
       },
       "indicator": { "color": "color-icon-primary" },
+      "scrollButton": { "padding-block": "spacing-xs", "color": "color-icon-secondary" },
       "hitArea": { "min-height": "size-target-min", "min-width": "size-target-min" }
     },
     "variants": {

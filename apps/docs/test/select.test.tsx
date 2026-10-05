@@ -16,6 +16,7 @@ import {
   selectContentClassName,
   selectIndicatorClassName,
   selectItemClassName,
+  selectScrollButtonClassName,
   selectTriggerVariants,
 } from "@/registry/werewolf/ui/select"
 
@@ -102,6 +103,7 @@ const PART_CLASSES: Record<string, (size: (typeof sizes)[number]) => string> = {
   content: () => selectContentClassName,
   item: () => selectItemClassName,
   indicator: () => selectIndicatorClassName,
+  scrollButton: () => selectScrollButtonClassName,
 }
 
 const TOKEN_UTILITY = /^(?:[^\s:]+:)*(?:bg|text|border|rounded|h|p|px|py|pb|gap|font|duration|ease|shadow|backdrop-blur|scale|overlay)-|^(?:[^\s:]+:)*min-[hw]-\(--|^(?:[^\s:]+:)*(?:border|focus-ring)$/

@@ -62,10 +62,11 @@ const PART_VARIANT: Record<string, string> = {
   overlay: "",
   close: "",
   swatch: "",
-  // Select parts: trigger button, option and its check mark.
+  // Select parts: trigger button, option, its check mark, and the carets of a list that scrolls.
   trigger: "",
   item: "",
   indicator: "",
+  scrollButton: "",
   // Placeholder text on the input itself (placeholder:text-*).
   placeholder: "placeholder:",
 }

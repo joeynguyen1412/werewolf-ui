@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as SelectPrimitive from "@radix-ui/react-select"
-import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react"
+import { CaretDownIcon, CaretUpIcon, CheckIcon } from "@phosphor-icons/react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -49,6 +49,9 @@ const selectItemClassName = [
 
 const selectIndicatorClassName = "flex items-center text-icon-primary"
 
+// Only rendered while options are out of view above or below.
+const selectScrollButtonClassName = "flex cursor-default items-center justify-center py-xs text-icon-secondary"
+
 function Select({ ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />
 }
@@ -81,7 +84,13 @@ function SelectContent({ className, children, ...props }: React.ComponentProps<t
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content data-slot="select-content" className={cn(selectContentClassName, className)} {...props}>
+        <SelectPrimitive.ScrollUpButton data-slot="select-scroll-up" className={selectScrollButtonClassName}>
+          <CaretUpIcon size={16} weight="regular" />
+        </SelectPrimitive.ScrollUpButton>
         <SelectPrimitive.Viewport>{children}</SelectPrimitive.Viewport>
+        <SelectPrimitive.ScrollDownButton data-slot="select-scroll-down" className={selectScrollButtonClassName}>
+          <CaretDownIcon size={16} weight="regular" />
+        </SelectPrimitive.ScrollDownButton>
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
   )
@@ -107,6 +116,7 @@ export {
   selectContentClassName,
   selectIndicatorClassName,
   selectItemClassName,
+  selectScrollButtonClassName,
   selectTriggerVariants,
   type SelectTriggerProps,
 }
