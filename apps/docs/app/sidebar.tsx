@@ -15,7 +15,7 @@ const itemClassName = [
   "hover:overlay-hover hover:text-text-primary",
   "aria-[current=page]:bg-accent-muted aria-[current=page]:font-medium aria-[current=page]:text-text-on-muted",
   "outline-hidden focus-visible:focus-ring",
-  "[&_svg]:shrink-0 [&_svg]:text-icon-secondary aria-[current=page]:[&_svg]:text-text-on-muted",
+  "[&_svg]:shrink-0 [&_svg]:text-icon-secondary aria-[current=page]:[&_svg]:text-icon-accent",
 ].join(" ")
 
 function NavLink({ item, pathname, onNavigate }: { item: NavItem; pathname: string; onNavigate?: () => void }) {

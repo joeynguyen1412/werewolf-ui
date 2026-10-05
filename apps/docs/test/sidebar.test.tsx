@@ -69,6 +69,9 @@ test("menu and close buttons use the same 20px icon size (nav icons are 20px)", 
   expect(code).toContain('<XIcon size={20} weight="regular"')
   // Focus ring comes from focus-ring alone (AGENTS.md), never tuned with outline-* classes.
   expect(code).not.toMatch(/outline-offset/)
+  // Icon colors come from icon-* tokens; the active icon uses icon-accent (4.5:1 on accent-muted by formula).
+  expect(code).toContain("aria-[current=page]:[&_svg]:text-icon-accent")
+  expect(code).not.toMatch(/\[&_svg\]:text-text-/)
 })
 
 describe("/components/[name]", () => {
