@@ -9,14 +9,14 @@
     "role": "status",
     "keyboard": [],
     "notes": [
-      "Badge is not interactive by default. If it must be a link or button, wrap it or pass asChild patterns at the call site.",
+      "Badge is not interactive. Don't make it a link or button; put the action on the row or card instead.",
       "Color is not the only cue: keep a short text label (Failed, not only a red dot).",
       "role=\"status\" is appropriate for live status; static category tags can omit a role."
     ]
   },
   "anatomy": {
-    "root": "The badge surface: soft fill, pill radius, compact type.",
-    "icon": "Optional Phosphor icon before the label, weight regular, 16px."
+    "root": "The badge surface: soft fill, radius-element, compact type.",
+    "icon": "Optional Phosphor icon before the label, weight regular, 12px."
   },
   "props": {
     "variant": {
@@ -25,7 +25,8 @@
         "default",
         "accent",
         "danger",
-        "gray",
+        "success",
+        "warning",
         "red",
         "orange",
         "yellow",
@@ -35,7 +36,7 @@
         "purple"
       ],
       "default": "default",
-      "description": "default and gray: neutral soft. accent: accent-muted with text-on-muted. danger: soft danger (background-danger + text-danger), never the danger solid. Hues: soft background-<hue> + text-<hue>."
+      "description": "default: neutral soft (background-gray + text-gray). accent: accent-muted with text-on-muted. Status: danger, success, warning use their soft pair (background-<status> + text-<status>), never the solid. Hues: soft background-<hue> + text-<hue>, for categories."
     }
   },
   "slots": {
@@ -53,7 +54,7 @@
   "tokens": {
     "base": {
       "root": {
-        "border-radius": "radius-full",
+        "border-radius": "radius-element",
         "font-family": "font-family-sans",
         "font-size": "font-size-xs",
         "font-weight": "font-weight-medium",
@@ -91,13 +92,22 @@
             "color": "color-text-danger"
           }
         },
-        "gray": {
+        "success": {
           "root": {
-            "background-color": "color-background-gray",
-            "color": "color-text-gray"
+            "background-color": "color-background-success",
+            "color": "color-text-success"
           },
           "icon": {
-            "color": "color-text-gray"
+            "color": "color-text-success"
+          }
+        },
+        "warning": {
+          "root": {
+            "background-color": "color-background-warning",
+            "color": "color-text-warning"
+          },
+          "icon": {
+            "color": "color-text-warning"
           }
         },
         "red": {
@@ -168,11 +178,13 @@
   },
   "guidelines": {
     "do": [
-      "Use soft fills for badges and tags: background-<hue> with text-<hue>.",
+      "Use the status variants (danger, success, warning) for state, and hues for categories.",
       "Keep labels short: Beta, Failed, New.",
-      "Use danger only for destructive or failed status, not for every error in a form."
+      "Show at most one status badge per row or card.",
+      "Put the icon (12px, regular) before the label."
     ],
     "dont": [
+      "Don't make a badge clickable.",
       "Don't put text or icons on a hue solid (bg-red). Solids are for dots and charts.",
       "Don't use the danger solid with text-on-danger for a badge; use the soft pair.",
       "Don't restyle colors through className. Pick a variant; if none fits, raise the gap."
@@ -185,11 +197,11 @@
     },
     {
       "title": "Variants",
-      "code": "<Badge variant=\"accent\">Pro</Badge>\n<Badge variant=\"danger\">Failed</Badge>\n<Badge variant=\"green\">Ready</Badge>\n<Badge variant=\"blue\">Info</Badge>"
+      "code": "<Badge variant=\"accent\">Pro</Badge>\n<Badge variant=\"danger\">Failed</Badge>\n<Badge variant=\"success\">Ready</Badge>\n<Badge variant=\"warning\">Expiring</Badge>\n<Badge variant=\"blue\">Design</Badge>"
     },
     {
       "title": "With icon",
-      "code": "<Badge variant=\"green\">\n  <CheckIcon size={16} weight=\"regular\" />\n  Ready\n</Badge>"
+      "code": "<Badge variant=\"success\">\n  <CheckIcon size={12} weight=\"regular\" />\n  Ready\n</Badge>"
     }
   ]
 }

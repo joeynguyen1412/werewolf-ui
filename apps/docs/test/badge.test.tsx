@@ -12,7 +12,8 @@ const variants = badgeSpec.props.variant.values as (
   | "default"
   | "accent"
   | "danger"
-  | "gray"
+  | "success"
+  | "warning"
   | "red"
   | "orange"
   | "yellow"
@@ -32,9 +33,9 @@ describe("Badge", () => {
   })
 
   test("className overrides the conflicting class instead of stacking", () => {
-    const classes = classesOf(html(<Badge className="rounded-element">Beta</Badge>))
-    expect(classes.has("rounded-element")).toBe(true)
-    expect(classes.has("rounded-full")).toBe(false)
+    const classes = classesOf(html(<Badge className="rounded-full">Beta</Badge>))
+    expect(classes.has("rounded-full")).toBe(true)
+    expect(classes.has("rounded-element")).toBe(false)
   })
 
   test("danger is soft, never a solid danger fill", () => {
@@ -45,15 +46,19 @@ describe("Badge", () => {
     expect(classes.has("text-text-on-danger")).toBe(false)
   })
 
+  test("there is no gray variant (it duplicated default)", () => {
+    expect(badgeSpec.props.variant.values).not.toContain("gray")
+  })
+
   test("accent uses muted fill with on-muted text", () => {
     const classes = new Set(badgeVariants({ variant: "accent" }).split(/\s+/))
     expect(classes.has("bg-accent-muted")).toBe(true)
     expect(classes.has("text-text-on-muted")).toBe(true)
   })
 
-  test("icon size follows DESIGN.md 9.1: 16px", () => {
+  test("icon size is 12px (size-3)", () => {
     const icon = badgeVariants().split(/\s+/).filter((c) => c.startsWith("[&_svg:not"))
-    expect(icon).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
+    expect(icon).toEqual(["[&_svg:not([class*='size-'])]:size-3"])
   })
 })
 

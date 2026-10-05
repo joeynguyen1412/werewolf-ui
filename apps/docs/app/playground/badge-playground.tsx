@@ -38,10 +38,10 @@ export function BadgePlayground({ spec, values }: { spec: ComponentSpec; values:
     "",
     selection.variant === "default"
       ? withIcon
-        ? `<Badge>\n  <CheckIcon size={16} weight="regular" />\n  ${label}\n</Badge>`
+        ? `<Badge>\n  <CheckIcon size={12} weight="regular" />\n  ${label}\n</Badge>`
         : `<Badge>${label}</Badge>`
       : withIcon
-        ? `<Badge variant="${selection.variant}">\n  <CheckIcon size={16} weight="regular" />\n  ${label}\n</Badge>`
+        ? `<Badge variant="${selection.variant}">\n  <CheckIcon size={12} weight="regular" />\n  ${label}\n</Badge>`
         : `<Badge variant="${selection.variant}">${label}</Badge>`,
   ]
     .filter((l) => l !== undefined)
@@ -95,7 +95,7 @@ export function BadgePlayground({ spec, values }: { spec: ComponentSpec; values:
             <ThemePanel key={mode} mode={mode} className="min-h-36">
               <div className="flex flex-1 items-center justify-center pb-xl">
                 <Badge variant={selection.variant as "default"}>
-                  {withIcon && <CheckIcon size={16} weight="regular" />}
+                  {withIcon && <CheckIcon size={12} weight="regular" />}
                   {label}
                 </Badge>
               </div>
