@@ -196,6 +196,14 @@ test('chart-palette.json matches the generator order (8 hues, no gray, pink last
   assert.ok(Math.abs(CHART.indexOf('red') - CHART.indexOf('green')) > 1);
 });
 
+test('chart-palette.json $description states the generator floor for series 5-8, pink included', () => {
+  const desc = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/chart-palette.json'), 'utf8')).$description;
+  const steps = generateTheme({ accent: SAMPLES[0] }).chart.orderingSteps.filter((s) => s.series >= 5);
+  assert.deepEqual(steps.map((s) => s.series), [5, 6, 7, 8]);
+  assert.equal(steps.at(-1).hue, 'pink');
+  assert.ok(desc.includes(`Series 5-8 drop to ${steps.map((s) => s.minWorstDE00ToPrevious.toFixed(2)).join(' / ')}`), desc);
+});
+
 test(`first 4 chart series: min dE2000 >= ${FIRST4_FLOOR} under each CVD simulation, both modes`, async () => {
   let floor = Infinity;
   for (const accent of SAMPLES) {
