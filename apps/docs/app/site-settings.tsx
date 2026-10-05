@@ -4,6 +4,7 @@ import * as React from "react"
 import { DesktopIcon, MoonIcon, SunIcon } from "@phosphor-icons/react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
 import {
   applyPrefs,
   PREFS_KEY,
@@ -23,10 +24,8 @@ const THEMES: { value: ThemePref; label: string; Icon: typeof SunIcon }[] = [
 
 const LIGHT_QUERY = "(prefers-color-scheme: light)"
 
-const fieldClassName = cn(
-  "h-element-sm rounded-element border border-border-control bg-background-sunken px-sm text-sm text-text-primary",
-  "outline-hidden transition-[color,background-color,border-color] duration-fast ease-standard focus-visible:focus-ring"
-)
+const variantCss = (variants: ThemeVariants, accent: string, density: string) =>
+  (variants.accents[accent]?.css ?? "") + (variants.densities[density]?.css ?? "")
 
 /** Light/dark, accent and density for the whole docs site. Components read the page tokens directly. */
 export function SiteSettings() {
@@ -34,11 +33,20 @@ export function SiteSettings() {
   const [prefs, setPrefs] = React.useState<Omit<SitePrefs, "css">>({ theme: "system", accent: "", density: "" })
 
   React.useEffect(() => {
-    const stored = readPrefs(localStorage.getItem(PREFS_KEY))
-    setPrefs({ theme: stored.theme ?? "system", accent: stored.accent ?? "", density: stored.density ?? "" })
+    const raw = localStorage.getItem(PREFS_KEY)
+    const stored = readPrefs(raw)
+    const initial = { theme: stored.theme ?? "system", accent: stored.accent ?? "", density: stored.density ?? "" }
+    setPrefs(initial)
     fetch(VARIANTS_URL)
       .then((r) => (r.ok ? r.json() : null))
-      .then((v: ThemeVariants | null) => v && setVariants(v))
+      .then((v: ThemeVariants | null) => {
+        if (!v) return
+        setVariants(v)
+        // The stored CSS comes from the build the choice was made on; rebuild it from this build's variants.
+        if (!raw) return
+        const css = variantCss(v, initial.accent || v.defaults.accent, initial.density || v.defaults.density)
+        applyPrefs({ ...initial, css }, window.matchMedia(LIGHT_QUERY).matches)
+      })
       .catch(() => {})
   }, [])
 
@@ -57,9 +65,7 @@ export function SiteSettings() {
   function update(next: Partial<Omit<SitePrefs, "css">>) {
     const merged = { ...prefs, accent, density, ...next }
     setPrefs(merged)
-    const css = variants
-      ? (variants.accents[merged.accent]?.css ?? "") + (variants.densities[merged.density]?.css ?? "")
-      : ""
+    const css = variants ? variantCss(variants, merged.accent, merged.density) : ""
     applyPrefs({ ...merged, css }, window.matchMedia(LIGHT_QUERY).matches)
   }
 
@@ -86,34 +92,39 @@ export function SiteSettings() {
         ))}
       </div>
 
-      <label className="flex items-center gap-sm text-sm text-text-secondary">
-        Accent
-        <select
-          className={fieldClassName}
-          value={accent}
-          disabled={!variants}
-          onChange={(e) => update({ accent: e.target.value })}
-        >
-          {variants &&
-            Object.entries(variants.accents).map(([name, { hex }]) => (
-              <option key={name} value={name}>
-                {name} {hex}
-              </option>
-            ))}
-        </select>
-      </label>
+      <div className="flex items-center gap-sm text-sm text-text-secondary">
+        <label htmlFor="site-accent">Accent</label>
+        <Select value={accent} onValueChange={(value) => update({ accent: value })} disabled={!variants}>
+          <SelectTrigger id="site-accent" size="sm" className="w-40">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {variants &&
+              Object.entries(variants.accents).map(([name, { hex }]) => (
+                <SelectItem key={name} value={name}>
+                  {name} {hex}
+                </SelectItem>
+              ))}
+          </SelectContent>
+        </Select>
+      </div>
 
-      <label className="flex items-center gap-sm text-sm text-text-secondary">
-        Density
-        <select
-          className={fieldClassName}
-          value={density}
-          disabled={!variants}
-          onChange={(e) => update({ density: e.target.value })}
-        >
-          {variants && Object.keys(variants.densities).map((name) => <option key={name} value={name}>{name}</option>)}
-        </select>
-      </label>
+      <div className="flex items-center gap-sm text-sm text-text-secondary">
+        <label htmlFor="site-density">Density</label>
+        <Select value={density} onValueChange={(value) => update({ density: value })} disabled={!variants}>
+          <SelectTrigger id="site-density" size="sm" className="w-36">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {variants &&
+              Object.keys(variants.densities).map((name) => (
+                <SelectItem key={name} value={name}>
+                  {name}
+                </SelectItem>
+              ))}
+          </SelectContent>
+        </Select>
+      </div>
     </div>
   )
 }
