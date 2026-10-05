@@ -54,6 +54,7 @@ test('spacing tokens reach padding, margin, gap, space and inset, but not widths
 
 test('focus ring is one utility built from the focus ring tokens', () => {
   assert.match(css, /@utility focus-ring \{\n {2}--tw-outline-style: solid;\n {2}outline: var\(--outline-width-focus-ring\) solid var\(--color-focus-ring\);\n {2}outline-offset: var\(--outline-offset-focus-ring\);/);
+  assert.match(css, /@utility code-inline \{\n {2}font-family: var\(--font-family-mono\);\n {2}font-size: 0\.9em;/);
 });
 
 test('each utility only sees tokens made for its property', () => {
