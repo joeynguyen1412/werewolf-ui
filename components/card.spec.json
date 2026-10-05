@@ -6,11 +6,12 @@
   "status": "draft",
   "element": "div",
   "a11y": {
-    "role": "group",
+    "role": "generic",
     "keyboard": [],
     "notes": [
+      "Root is a plain div with no role (same as shadcn). If a card needs to be announced as a group, add role=\"group\" and aria-labelledby pointing at the CardTitle at the call site.",
       "Card is not interactive by itself. Put buttons and links inside; do not make the whole card a button.",
-      "If the whole card is clickable, use one link stretched over the card (an ::after on the link covering the root) and no other buttons or links inside.",
+      "If the whole card is clickable, use one link stretched over the card (an ::after on the link with absolute inset-0; the root is relative) and no other buttons or links inside.",
       "Title should be a heading level that fits the page outline (h2 or h3 in most views)."
     ]
   },
@@ -25,11 +26,19 @@
   },
   "props": {},
   "slots": {
-    "header": { "description": "Optional header: title, description, and an optional CardAction." },
-    "content": { "description": "Main body content." },
-    "footer": { "description": "Optional footer actions or meta." }
+    "header": {
+      "description": "Optional header: title, description, and an optional CardAction."
+    },
+    "content": {
+      "description": "Main body content."
+    },
+    "footer": {
+      "description": "Optional footer actions or meta."
+    }
   },
-  "states": ["default"],
+  "states": [
+    "default"
+  ],
   "tokens": {
     "base": {
       "root": {

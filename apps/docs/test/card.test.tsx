@@ -69,13 +69,26 @@ describe("Card", () => {
       </CardHeader>
     )
     expect(out).toContain('data-slot="card-action"')
-    expect(cardHeaderClassName).toContain("has-data-[slot=card-action]:grid-cols-[1fr_auto]")
+    const header = cardHeaderClassName.split(/\s+/)
+    expect(header).toContain("grid-cols-1")
+    expect(header.some((c) => c.includes("["))).toBe(false)
+    expect(cardActionClassName.split(/\s+/)).toContain("col-start-2")
   })
 
-  test("content and footer have no top padding, the header already spaces them", () => {
+  test("content and footer have no top padding after the header, the header already spaces them", () => {
     for (const c of [cardContentClassName, cardFooterClassName]) {
       expect(c.split(/\s+/).some((x) => /^(p|pt|py)-/.test(x) && x !== "pt-0"), c).toBe(false)
     }
+  })
+
+  test("content or footer as the first child (no header) gets spacing-xl on top", () => {
+    for (const c of [cardContentClassName, cardFooterClassName]) {
+      expect(c.split(/\s+/), c).toContain("first:pt-xl")
+    }
+  })
+
+  test("root is relative so a stretched link can cover it", () => {
+    expect(classesOf(html(<Card>x</Card>)).has("relative")).toBe(true)
   })
 
   test("className overrides the conflicting class instead of stacking", () => {
