@@ -1,45 +1,22 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { CheckIcon, ProhibitIcon } from "@phosphor-icons/react/ssr"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Token } from "@/registry/werewolf/ui/token"
 import { readTokenValues } from "@/lib/token-values"
+import { groupTokens } from "@/lib/token-groups"
 import { MotionDemo } from "./motion-demo"
 
 export const metadata: Metadata = { title: "Tokens · Werewolf docs" }
 
 type Mode = "dark" | "light"
+type Values = Record<Mode, Record<string, string>>
 const MODES: Mode[] = ["dark", "light"]
 
-// Built token values, only to print them next to the names. Styling never reads them.
-// Literal class strings so Tailwind sees them.
-const SPACING = [
-  ["spacing-xs", "p-xs gap-xs"],
-  ["spacing-sm", "p-sm gap-sm"],
-  ["spacing-md", "p-md gap-md"],
-  ["spacing-lg", "p-lg gap-lg"],
-  ["spacing-xl", "p-xl gap-xl"],
-  ["spacing-2xl", "p-2xl gap-2xl"],
-  ["spacing-3xl", "p-3xl gap-3xl"],
-  ["spacing-4xl", "p-4xl gap-4xl"],
-] as const
-const RADIUS = [
-  ["radius-inner", "rounded-inner"],
-  ["radius-element", "rounded-element"],
-  ["radius-container", "rounded-container"],
-  ["radius-page", "rounded-page"],
-  ["radius-full", "rounded-full"],
-] as const
-const SHADOWS = [
-  ["shadow-low", "shadow-low"],
-  ["shadow-med", "shadow-med"],
-  ["shadow-high", "shadow-high"],
-] as const
-const BLURS = [
-  ["blur-sm", "backdrop-blur-sm"],
-  ["blur-md", "backdrop-blur-md"],
-  ["blur-lg", "backdrop-blur-lg"],
-] as const
+// Every section lists its tokens from the build (lib/token-groups.ts), so a new token appears in its section on its
+// own. Demos that draw one item per token read the token through var(), since Tailwind can't see class names built
+// at runtime. The demos below with literal classes show states, not one item per token.
 const SOLIDS = [
   { name: "accent", fill: "bg-accent text-text-on-accent", hover: "overlay-hover-on-accent", pressed: "overlay-pressed-on-accent" },
   { name: "danger", fill: "bg-danger text-text-on-danger", hover: "overlay-hover-on-danger", pressed: "overlay-pressed-on-danger" },
@@ -51,45 +28,48 @@ const SOLIDS = [
 // Busy content behind blur and glass. Solids carry no text, as the color rules require.
 const BACKDROP = ["bg-red", "bg-blue", "bg-yellow", "bg-teal", "bg-purple", "bg-green", "bg-orange", "bg-accent"]
 
-const NEW_TOKENS = [
-  "color-background-disabled",
-  "color-icon-disabled",
-  "color-background-glass",
-  "color-border-glass",
-  ...["accent", "danger", "success", "warning"].flatMap((s) => [`color-overlay-hover-on-${s}`, `color-overlay-pressed-on-${s}`]),
-  "outline-width-focus-ring",
-  "outline-offset-focus-ring",
-  ...SPACING.map(([t]) => t),
-  "duration-fast",
-  "duration-medium",
-  "duration-slow",
-  "ease-standard",
-  "ease-enter",
-  "ease-exit",
-  "scale-pressed",
-  ...BLURS.map(([t]) => t),
-]
+const step = (token: string, prefix: string) => token.slice(prefix.length)
+const cssVar = (token: string) => `var(--${token})`
 
 export default function TokensPage() {
-  const values = { dark: readTokenValues("dark"), light: readTokenValues("light") }
+  const values: Values = { dark: readTokenValues("dark"), light: readTokenValues("light") }
+  const groups = groupTokens(Object.keys(values.dark))
+  // Type roles are the tokens named <role>-size, such as heading-1-size or body-size.
+  const roles = groups.Typography.filter((t) => t.endsWith("-size") && !t.startsWith("font-")).map((t) => t.slice(0, -"-size".length))
+
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-3xl px-xl py-2xl">
       <header className="flex flex-col gap-md border-b border-border pb-2xl">
         <h1 className="text-heading-1">Tokens</h1>
         <p className="max-w-prose text-body text-text-secondary">
-          Spacing, radius, border and focus ring, motion, effects, and the state colors for disabled controls and solids.
-          Colors are shown in both modes; sizes and motion are the same in both.
+          Every token except colors, grouped by what it sets, with its built value. Colors have their own page,{" "}
+          <Link href="/foundations/colors" className="text-text-primary underline underline-offset-2">
+            Colors
+          </Link>
+          ; the state and glass colors also show here next to their demos. Values are the same in both modes unless a table shows dark and light.
         </p>
       </header>
 
-      <Section title="Spacing" note={<>Padding, gaps and margins: <code className="font-mono text-text-primary">p-md</code>, <code className="font-mono text-text-primary">px-lg</code>, <code className="font-mono text-text-primary">gap-sm</code>, <code className="font-mono text-text-primary">m-xl</code>, <code className="font-mono text-text-primary">space-y-xs</code>, <code className="font-mono text-text-primary">top-md</code>. Tailwind's numeric scale still works for widths and heights.</>}>
+      <Section title="Spacing" note={<>Padding, gaps and margins: <code className="font-mono text-text-primary">p-md</code>, <code className="font-mono text-text-primary">px-lg</code>, <code className="font-mono text-text-primary">gap-sm</code>, <code className="font-mono text-text-primary">m-xl</code>, <code className="font-mono text-text-primary">space-y-xs</code>, <code className="font-mono text-text-primary">top-md</code>. Tailwind&apos;s numeric scale still works for widths and heights.</>}>
         <div className="flex flex-col gap-sm">
-          {SPACING.map(([token, cls]) => (
+          {groups.Spacing.map((token) => (
             <div key={token} className="flex items-center gap-lg">
               <span className="w-36"><Token className="font-mono">{token}</Token></span>
-              <code className="w-28 font-mono text-xs text-text-tertiary">{cls.split(" ")[0]}</code>
+              <code className="w-28 font-mono text-xs text-text-tertiary">p-{step(token, "spacing-")}</code>
               <span className="w-12 font-mono text-xs text-text-secondary">{values.dark[token]}</span>
-              <span className="h-4 rounded-inner bg-accent" style={{ width: `var(--${token})` }} />
+              <span className="h-4 rounded-inner bg-accent" style={{ width: cssVar(token) }} />
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Size" note={<>Control heights, used as <code className="font-mono text-text-primary">h-element-md</code>, and the smallest hit area. On touch screens <Token className="font-mono">size-element-md</Token> grows to 44px, <Token className="font-mono">size-element-lg</Token> to 48px and <Token className="font-mono">size-target-min</Token> to 44px; the values below are for a mouse.</>}>
+        <div className="flex flex-col gap-sm">
+          {groups.Size.map((token) => (
+            <div key={token} className="flex items-center gap-lg">
+              <span className="w-36"><Token className="font-mono">{token}</Token></span>
+              <span className="w-12 font-mono text-xs text-text-secondary">{values.dark[token]}</span>
+              <span className="w-16 rounded-inner bg-accent" style={{ height: cssVar(token) }} />
             </div>
           ))}
         </div>
@@ -97,11 +77,11 @@ export default function TokensPage() {
 
       <Section title="Radius" note={<>Set by <Token className="font-mono">seed.radius-base</Token>. Nest smaller inside larger: inner in element, element in container.</>}>
         <div className="flex flex-wrap gap-xl">
-          {RADIUS.map(([token, cls]) => (
+          {groups.Radius.map((token) => (
             <div key={token} className="flex flex-col items-center gap-sm">
-              <span className={cn("size-16 border border-border-strong bg-background-surface", cls)} />
+              <span className="size-16 border border-border-strong bg-background-surface" style={{ borderRadius: cssVar(token) }} />
               <Token className="font-mono">{token}</Token>
-              <code className="font-mono text-xs text-text-secondary">{cls}</code>
+              <code className="font-mono text-xs text-text-secondary">rounded-{step(token, "radius-")}</code>
               <span className="font-mono text-xs text-text-tertiary">{values.dark[token]}</span>
             </div>
           ))}
@@ -116,22 +96,42 @@ export default function TokensPage() {
             <span className="focus-ring flex h-element-md items-center rounded-element border border-border px-lg text-sm text-text-secondary">focus-ring</span>
           </div>
         </Modes>
+        <TokenTable tokens={groups["Border and focus ring"]} values={values} />
+      </Section>
+
+      <Section title="Typography" note={<>Geist for UI text, JetBrains Mono for code. A type role sets size, weight and leading in one class: <code className="font-mono text-text-primary">text-heading-1</code>, <code className="font-mono text-text-primary">text-body</code>. Sizes on their own: <code className="font-mono text-text-primary">text-sm</code>; inputs use <code className="font-mono text-text-primary">text-input</code> (16px on touch, so iOS Safari doesn&apos;t zoom).</>}>
+        <div className="flex flex-col gap-md">
+          {roles.map((role) => (
+            <div key={role} className="flex items-baseline gap-lg">
+              <code className="w-28 shrink-0 font-mono text-xs text-text-tertiary">text-{role}</code>
+              <span
+                className="text-text-primary"
+                style={{ fontSize: cssVar(`${role}-size`), fontWeight: cssVar(`${role}-weight`), lineHeight: cssVar(`${role}-leading`) }}
+              >
+                Invite people to your workspace
+              </span>
+            </div>
+          ))}
+        </div>
+        <TokenTable tokens={groups.Typography} values={values} />
       </Section>
 
       <Section title="Motion" note={<><Token className="font-mono">duration-fast</Token> for state changes in place, <Token className="font-mono">duration-medium</Token> for menus and popovers, <Token className="font-mono">duration-slow</Token> for dialogs and sheets. <Token className="font-mono">ease-enter</Token> for things arriving, <Token className="font-mono">ease-exit</Token> for things leaving.</>}>
         <MotionDemo />
+        <TokenTable tokens={groups.Motion} values={values} />
       </Section>
 
       <Section title="Shadow" note="Floating layers only. Cards on the page use a border.">
         <Modes>
           <div className="grid grid-cols-3 gap-lg">
-            {SHADOWS.map(([token, cls]) => (
-              <div key={token} className={cn("flex h-24 items-end rounded-container border border-border bg-background-raised p-md", cls)}>
-                <code className="font-mono text-xs text-text-secondary">{cls}</code>
+            {groups.Shadow.map((token) => (
+              <div key={token} className="flex h-24 flex-col items-start justify-end gap-xs rounded-container border border-border bg-background-raised p-md" style={{ boxShadow: cssVar(token) }}>
+                <Token className="font-mono">{token}</Token>
               </div>
             ))}
           </div>
         </Modes>
+        <TokenTable tokens={groups.Shadow} values={values} />
       </Section>
 
       <Section title="Blur and glass" note={<>Glass: <code className="font-mono text-text-primary">bg-background-glass backdrop-blur-lg border border-border-glass shadow-med</code>. Its alpha is solved so primary text keeps 7:1 and secondary 4.5:1 over any backdrop.</>}>
@@ -143,9 +143,13 @@ export default function TokensPage() {
               ))}
             </div>
             <div className="absolute inset-x-lg top-lg flex gap-sm">
-              {BLURS.map(([token, cls]) => (
-                <span key={token} className={cn("flex h-12 flex-1 items-center justify-center rounded-element border border-border-glass", cls)}>
-                  <code className="rounded-inner bg-background-glass px-xs font-mono text-xs text-text-primary">{cls}</code>
+              {groups["Blur and glass"].filter((t) => t.startsWith("blur-")).map((token) => (
+                <span
+                  key={token}
+                  className="flex h-12 flex-1 items-center justify-center rounded-element border border-border-glass"
+                  style={{ backdropFilter: `blur(${cssVar(token)})`, WebkitBackdropFilter: `blur(${cssVar(token)})` }}
+                >
+                  <code className="rounded-inner bg-background-glass px-xs font-mono text-xs text-text-primary">backdrop-{token}</code>
                 </span>
               ))}
             </div>
@@ -155,6 +159,7 @@ export default function TokensPage() {
             </div>
           </div>
         </Modes>
+        <TokenTable tokens={groups["Blur and glass"]} values={values} />
       </Section>
 
       <Section title="Hover, pressed and disabled" note="Accent and status solids get their own hover and pressed layers (overlay-hover-on-accent, ...). Neutral fills keep overlay-hover and overlay-pressed.">
@@ -193,41 +198,7 @@ export default function TokensPage() {
             </tbody>
           </table>
         </Modes>
-      </Section>
-
-      <Section title="New tokens" note="Added in this round, with their built values.">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-border-strong font-mono text-xs text-text-tertiary">
-                {["token", "dark", "light"].map((h) => (
-                  <th key={h} scope="col" className="py-sm pr-lg font-regular">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {NEW_TOKENS.map((token) => (
-                <tr key={token} className="border-b border-border">
-                  <td className="py-sm pr-lg whitespace-nowrap">
-                    <Token swatch={token.startsWith("color-") ? `var(--${token})` : undefined} className="font-mono">{token}</Token>
-                  </td>
-                  {MODES.map((mode) => (
-                    <td key={mode} className="py-sm pr-lg">
-                      <span className="flex items-center gap-sm font-mono text-xs text-text-secondary">
-                        {token.startsWith("color-") && (
-                          <span data-theme={mode} className="inline-flex rounded-inner border border-border">
-                            <span className="size-4 rounded-inner" style={{ backgroundColor: `var(--${token})` }} />
-                          </span>
-                        )}
-                        {values[mode][token]}
-                      </span>
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <TokenTable tokens={groups["Hover, pressed and disabled"]} values={values} />
       </Section>
     </main>
   )
@@ -254,6 +225,49 @@ function Modes({ children }: { children: React.ReactNode }) {
           {children}
         </div>
       ))}
+    </div>
+  )
+}
+
+/** A section's tokens with their built values: one value column, or dark and light when any value differs. */
+function TokenTable({ tokens, values }: { tokens: string[]; values: Values }) {
+  const byMode = tokens.some((t) => values.dark[t] !== values.light[t])
+  const modes: Mode[] = byMode ? MODES : ["dark"]
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr className="border-b border-border-strong font-mono text-xs text-text-tertiary">
+            {["token", ...(byMode ? MODES : ["value"])].map((h) => (
+              <th key={h} scope="col" className="py-sm pr-lg font-regular">{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {tokens.map((token) => {
+            const color = token.startsWith("color-")
+            return (
+              <tr key={token} className="border-b border-border">
+                <td className="py-sm pr-lg whitespace-nowrap">
+                  <Token swatch={color ? cssVar(token) : undefined} className="font-mono">{token}</Token>
+                </td>
+                {modes.map((mode) => (
+                  <td key={mode} className="py-sm pr-lg">
+                    <span className="flex items-center gap-sm font-mono text-xs text-text-secondary">
+                      {color && (
+                        <span data-theme={mode} className="inline-flex rounded-inner border border-border">
+                          <span className="size-4 rounded-inner" style={{ backgroundColor: cssVar(token) }} />
+                        </span>
+                      )}
+                      {values[mode][token]}
+                    </span>
+                  </td>
+                ))}
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
     </div>
   )
 }
