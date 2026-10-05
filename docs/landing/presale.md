@@ -50,7 +50,7 @@ Ask an agent for a dashboard and you get the same purple gradient, the same grey
 - **CLI.** `npx werewolf-ui init` to set up the tokens in your project, then `theme` to change the accent and `lint` to catch hardcoded colors.
 - **MCP server.** So Cursor, Claude Code and other MCP-capable agents can look up tokens and check their own output in the chat.
 - **`npx werewolf-ui add <name>`.** Installs a component and every component it depends on into your project. Today the components only install from inside the repo.
-- **More components.** Avatar and Tokenizer are next, then AlertDialog.
+- **More components.** Avatar and Token are next, then AlertDialog.
 - **Agent-ready docs** with `llms.txt`.
 
 [Order and dates for Coming items: Joey to confirm, or drop dates entirely]

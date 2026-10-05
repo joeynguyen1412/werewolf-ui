@@ -108,6 +108,24 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "token",
+      "type": "registry:ui",
+      "title": "Token",
+      "description": "Pill that names a token or short machine value, on a soft hue pair (pink by default), with an optional 12px icon or color swatch. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/token.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

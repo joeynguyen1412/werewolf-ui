@@ -1,0 +1,190 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "token",
+  "title": "Token",
+  "description": "Pill that names a design token or another short machine value (color-accent, spacing-md). Soft hue pair, pink by default, so it reads as a value and not a status. One optional leading element: a 12px icon, or a 12px swatch that shows a color token in the active mode.",
+  "status": "draft",
+  "element": "span",
+  "a11y": {
+    "role": "generic",
+    "keyboard": [],
+    "notes": [
+      "Token is not interactive. To make a token copyable, wrap it in a button and give the button the label.",
+      "The swatch and icon are decorative (aria-hidden). The text is the token name, so the meaning never depends on color.",
+      "Text stays selectable, so a reader can copy the token name."
+    ]
+  },
+  "anatomy": {
+    "root": "The pill: soft hue fill, radius-full, compact type, 24px tall.",
+    "icon": "Optional Phosphor icon before the label, weight regular, 12px.",
+    "swatch": "Optional 12px circle filled with the token color, with a border-strong edge."
+  },
+  "props": {
+    "color": {
+      "type": "enum",
+      "values": [
+        "pink",
+        "red",
+        "orange",
+        "yellow",
+        "green",
+        "teal",
+        "blue",
+        "purple",
+        "gray"
+      ],
+      "default": "pink",
+      "description": "Soft pair: background-<hue> with text-<hue>. Never the solid. pink is the default so tokens stand apart from status badges."
+    },
+    "swatch": {
+      "type": "string",
+      "description": "CSS color for the leading swatch, usually var(--color-<token>) so it follows light and dark. Leave it out for tokens that are not colors."
+    }
+  },
+  "slots": {
+    "label": {
+      "description": "The token name or value, as written in code.",
+      "required": true
+    },
+    "icon": {
+      "description": "Optional leading icon. Use either an icon or a swatch, not both."
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "border-radius": "radius-full",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "padding-inline": "spacing-sm",
+        "padding-block": "spacing-xs",
+        "gap": "spacing-xs"
+      },
+      "swatch": {
+        "border-radius": "radius-full",
+        "border-width": "border-width",
+        "border-color": "color-border-strong"
+      }
+    },
+    "variants": {
+      "color": {
+        "pink": {
+          "root": {
+            "background-color": "color-background-pink",
+            "color": "color-text-pink"
+          },
+          "icon": {
+            "color": "color-text-pink"
+          }
+        },
+        "red": {
+          "root": {
+            "background-color": "color-background-red",
+            "color": "color-text-red"
+          },
+          "icon": {
+            "color": "color-text-red"
+          }
+        },
+        "orange": {
+          "root": {
+            "background-color": "color-background-orange",
+            "color": "color-text-orange"
+          },
+          "icon": {
+            "color": "color-text-orange"
+          }
+        },
+        "yellow": {
+          "root": {
+            "background-color": "color-background-yellow",
+            "color": "color-text-yellow"
+          },
+          "icon": {
+            "color": "color-text-yellow"
+          }
+        },
+        "green": {
+          "root": {
+            "background-color": "color-background-green",
+            "color": "color-text-green"
+          },
+          "icon": {
+            "color": "color-text-green"
+          }
+        },
+        "teal": {
+          "root": {
+            "background-color": "color-background-teal",
+            "color": "color-text-teal"
+          },
+          "icon": {
+            "color": "color-text-teal"
+          }
+        },
+        "blue": {
+          "root": {
+            "background-color": "color-background-blue",
+            "color": "color-text-blue"
+          },
+          "icon": {
+            "color": "color-text-blue"
+          }
+        },
+        "purple": {
+          "root": {
+            "background-color": "color-background-purple",
+            "color": "color-text-purple"
+          },
+          "icon": {
+            "color": "color-text-purple"
+          }
+        },
+        "gray": {
+          "root": {
+            "background-color": "color-background-gray",
+            "color": "color-text-gray"
+          },
+          "icon": {
+            "color": "color-text-gray"
+          }
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use it wherever docs or UI show a token name, in tables and inside running text.",
+      "Add a swatch for color tokens, pointing at the token itself: swatch=\"var(--color-accent)\".",
+      "Keep the label exactly as it is written in code."
+    ],
+    "dont": [
+      "Don't use it for status or categories; that is Badge.",
+      "Don't put an icon and a swatch in the same token.",
+      "Don't use it as a button or link on its own."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "code": "<Token>spacing-md</Token>"
+    },
+    {
+      "title": "Color token",
+      "description": "The swatch reads the token, so it changes with the mode.",
+      "code": "<Token swatch=\"var(--color-accent)\">color-accent</Token>"
+    },
+    {
+      "title": "Colors",
+      "code": "<Token color=\"blue\">radius-element</Token>\n<Token color=\"teal\">duration-fast</Token>\n<Token color=\"gray\">font-size-xs</Token>"
+    },
+    {
+      "title": "With icon",
+      "code": "<Token>\n  <RulerIcon size={12} weight=\"regular\" />\n  size-element-md\n</Token>"
+    }
+  ]
+}

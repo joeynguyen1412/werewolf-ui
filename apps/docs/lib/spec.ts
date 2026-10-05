@@ -59,6 +59,7 @@ const PART_VARIANT: Record<string, string> = {
   footer: "",
   overlay: "",
   close: "",
+  swatch: "",
   // Placeholder text on the input itself (placeholder:text-*).
   placeholder: "placeholder:",
 }

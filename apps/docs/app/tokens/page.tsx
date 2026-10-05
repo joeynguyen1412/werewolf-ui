@@ -4,6 +4,7 @@ import type { Metadata } from "next"
 import { CheckIcon, ProhibitIcon } from "@phosphor-icons/react/ssr"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { Token } from "@/registry/werewolf/ui/token"
 import { MotionDemo } from "./motion-demo"
 
 export const metadata: Metadata = { title: "Tokens · Werewolf playground" }
@@ -91,7 +92,7 @@ export default function TokensPage() {
         <div className="flex flex-col gap-sm">
           {SPACING.map(([token, cls]) => (
             <div key={token} className="flex items-center gap-lg">
-              <code className="w-36 font-mono text-sm text-text-primary">{token}</code>
+              <span className="w-36"><Token>{token}</Token></span>
               <code className="w-28 font-mono text-xs text-text-tertiary">{cls.split(" ")[0]}</code>
               <span className="w-12 font-mono text-xs text-text-secondary">{values.dark[token]}</span>
               <span className="h-4 rounded-inner bg-accent" style={{ width: `var(--${token})` }} />
@@ -105,6 +106,7 @@ export default function TokensPage() {
           {RADIUS.map(([token, cls]) => (
             <div key={token} className="flex flex-col items-center gap-sm">
               <span className={cn("size-16 border border-border-strong bg-background-surface", cls)} />
+              <Token>{token}</Token>
               <code className="font-mono text-xs text-text-secondary">{cls}</code>
               <span className="font-mono text-xs text-text-tertiary">{values.dark[token]}</span>
             </div>
@@ -212,7 +214,9 @@ export default function TokensPage() {
             <tbody>
               {NEW_TOKENS.map((token) => (
                 <tr key={token} className="border-b border-border">
-                  <td className="py-sm pr-lg font-mono whitespace-nowrap text-text-primary">{token}</td>
+                  <td className="py-sm pr-lg whitespace-nowrap">
+                    <Token swatch={token.startsWith("color-") ? `var(--${token})` : undefined}>{token}</Token>
+                  </td>
                   {MODES.map((mode) => (
                     <td key={mode} className="py-sm pr-lg">
                       <span className="flex items-center gap-sm font-mono text-xs text-text-secondary">

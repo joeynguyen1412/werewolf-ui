@@ -64,7 +64,7 @@ Each foreground is white or `#0a0a0a`, whichever has the higher contrast on that
 
 ## Don't
 
-- Don't put text on `color-<hue>` unless it is `color-text-on-<hue>`, and don't put icons on a hue solid (no `color-icon-on-<hue>` exists). An avatar with initials uses `color-background-<hue>` with `color-text-<hue>` (soft), or `color-<hue>` with `color-text-on-<hue>` (solid, inside a Tokenizer or on a photo or gradient). `color-danger`, `color-success` and `color-warning` take their own `color-text-on-*` and `color-icon-on-*` tokens.
+- Don't put text on `color-<hue>` unless it is `color-text-on-<hue>`, and don't put icons on a hue solid (no `color-icon-on-<hue>` exists). An avatar with initials uses `color-background-<hue>` with `color-text-<hue>` (soft), or `color-<hue>` with `color-text-on-<hue>` (solid, inside a Token or on a photo or gradient). `color-danger`, `color-success` and `color-warning` take their own `color-text-on-*` and `color-icon-on-*` tokens.
 - Don't pair an on-status token with anything else: not with `color-red`, `color-green` or `color-yellow`, not with another status solid, and not with `color-background-<status>`.
 - Don't reorder `chartPalette` or pick chart colors by hand. The order keeps red and green apart and is checked for color blindness.
 - Don't rely on color alone in a chart with more than 4 series. The first 4 colors stay distinguishable for all common types of color blindness. From the 5th series on they don't, so add direct labels or patterns.

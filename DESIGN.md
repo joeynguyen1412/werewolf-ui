@@ -128,7 +128,7 @@ Hues: gray, red, orange, yellow, green, teal, blue, purple, pink. Each hue has e
 | Token | What it is | Use for |
 | --- | --- | --- |
 | `color-<hue>` | Solid fill | Chart series, status dots, solid avatars |
-| `color-text-on-<hue>` | Text on the solid | Initials on a solid avatar (Tokenizer, photo or gradient behind) |
+| `color-text-on-<hue>` | Text on the solid | Initials on a solid avatar (Token, photo or gradient behind) |
 | `color-background-<hue>` | Soft fill | Badges, banners, tags, initial avatars |
 | `color-border-<hue>` | Border | Outline of the same badges, banners, tags |
 | `color-text-<hue>` | Text and icons | On `color-background-<hue>` or on surface |
@@ -153,7 +153,7 @@ Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status aliases 
 
 Do:
 - Badge or banner: `color-background-<hue>` + `color-text-<hue>`, plus `color-border-<hue>` if it needs an outline. This pair always reaches 4.5:1.
-- Initial avatar: `color-background-<hue>` + `color-text-<hue>` (soft, default), or `color-<hue>` + `color-text-on-<hue>` (solid, inside a Tokenizer or on a photo or gradient).
+- Initial avatar: `color-background-<hue>` + `color-text-<hue>` (soft, default), or `color-<hue>` + `color-text-on-<hue>` (solid, inside a Token or on a photo or gradient).
 - Status dot next to a label: `color-<hue>` for the dot, a neutral text token for the label.
 
 Don't:

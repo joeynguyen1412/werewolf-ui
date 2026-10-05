@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { Button } from "@/registry/werewolf/ui/button"
+import { Token } from "@/registry/werewolf/ui/token"
 import { cn } from "@/registry/werewolf/lib/utils"
 
 // Literal class strings so Tailwind sees them.
@@ -32,14 +33,14 @@ export function MotionDemo() {
           <tr className="border-b border-border font-mono text-xs text-text-tertiary">
             <th scope="col" className="py-sm pr-md font-regular" />
             {EASES.map((e) => (
-              <th key={e.token} scope="col" className="py-sm pr-md font-regular">{e.token}</th>
+              <th key={e.token} scope="col" className="py-sm pr-md font-regular"><Token>{e.token}</Token></th>
             ))}
           </tr>
         </thead>
         <tbody>
           {DURATIONS.map((d) => (
             <tr key={d.token} className="border-b border-border last:border-b-0">
-              <th scope="row" className="py-md pr-md font-mono text-xs font-regular text-text-secondary">{d.token}</th>
+              <th scope="row" className="py-md pr-md font-regular"><Token>{d.token}</Token></th>
               {EASES.map((e) => (
                 <td key={e.token} className="py-md pr-md">
                   <div className="relative h-element-sm rounded-full bg-background-sunken">
@@ -62,9 +63,9 @@ export function MotionDemo() {
       <div className="flex items-center gap-md text-sm text-text-secondary">
         <Button>Press me</Button>
         <span>
-          Press feedback: <code className="font-mono text-text-primary">scale-pressed</code> with{" "}
-          <code className="font-mono text-text-primary">duration-fast</code> and{" "}
-          <code className="font-mono text-text-primary">ease-standard</code>, plus the pressed overlay. No movement under
+          Press feedback: <Token>scale-pressed</Token> with{" "}
+          <Token>duration-fast</Token> and{" "}
+          <Token>ease-standard</Token>, plus the pressed overlay. No movement under
           reduced motion.
         </span>
       </div>

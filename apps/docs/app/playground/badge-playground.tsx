@@ -5,6 +5,7 @@ import { CheckIcon } from "@phosphor-icons/react"
 
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { cn } from "@/registry/werewolf/lib/utils"
+import { Token } from "@/registry/werewolf/ui/token"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 
 type Mode = "dark" | "light"
@@ -217,7 +218,7 @@ function TokenTable({ spec, selection, values }: { spec: ComponentSpec; selectio
                 <td className="py-sm pr-lg font-mono text-xs text-text-secondary">{r.scope}</td>
                 <td className="py-sm pr-lg text-text-secondary">{r.part}</td>
                 <td className="py-sm pr-lg whitespace-nowrap text-text-secondary">{r.property}</td>
-                <td className="py-sm pr-lg font-mono whitespace-nowrap text-text-primary">{r.token}</td>
+                <td className="py-sm pr-lg whitespace-nowrap"><Token swatch={r.token.startsWith("color-") ? `var(--${r.token})` : undefined}>{r.token}</Token></td>
                 <td className="py-sm pr-lg font-mono text-xs whitespace-nowrap text-text-secondary">{r.className}</td>
                 {MODES.map((mode) => (
                   <td key={mode} className="py-sm pr-lg">
