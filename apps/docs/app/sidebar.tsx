@@ -86,7 +86,7 @@ export function Sidebar() {
                   aria-label="Close navigation"
                   className="inline-flex h-element-md aspect-square items-center justify-center rounded-element text-icon-secondary outline-hidden hover:overlay-hover focus-visible:focus-ring"
                 >
-                  <XIcon size={16} aria-hidden />
+                  <XIcon size={20} aria-hidden />
                 </DialogPrimitive.Close>
               </div>
               <nav aria-label="Docs">

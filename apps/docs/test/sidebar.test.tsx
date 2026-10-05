@@ -43,6 +43,12 @@ describe("docs sidebar", () => {
   })
 })
 
+test("menu and close buttons use the same 20px icon size (nav icons are 20px)", () => {
+  const code = fs.readFileSync(path.join(repoRoot, "apps/docs/app/sidebar.tsx"), "utf8")
+  expect(code).toContain("<ListIcon size={20}")
+  expect(code).toContain("<XIcon size={20}")
+})
+
 describe("/components/[name]", () => {
   test("a page is generated for every registry:ui item, and other names 404", () => {
     expect(generateStaticParams().map((p) => p.name)).toEqual(uiNames)
