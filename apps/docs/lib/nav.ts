@@ -1,6 +1,6 @@
 import registry from "../../../registry.json"
 
-export type NavItem = { title: string; href: string; icon?: "getting-started" | "tokens" }
+export type NavItem = { title: string; href: string; icon?: "getting-started" | "colors" | "tokens" }
 export type NavGroup = { label: string; items: NavItem[] }
 
 type RegistryItem = { name: string; type: string; title?: string; description?: string }
@@ -16,7 +16,10 @@ export const nav: NavGroup[] = [
   { label: "Getting started", items: [{ title: "Getting started", href: "/", icon: "getting-started" }] },
   {
     label: "Foundations",
-    items: [{ title: "Tokens", href: "/tokens", icon: "tokens" }],
+    items: [
+      { title: "Colors", href: "/foundations/colors", icon: "colors" },
+      { title: "Tokens", href: "/tokens", icon: "tokens" },
+    ],
   },
   { label: "Components", items: components.map((c) => ({ title: c.title, href: componentHref(c.name) })) },
 ]
