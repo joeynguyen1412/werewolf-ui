@@ -76,6 +76,25 @@
       ]
     },
     {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Switches between panels in place. Variants: underline, segmented. Sizes: sm, md, lg. Tabs show text, an icon and text, or only an icon. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "dependencies": [
+        "@radix-ui/react-tabs@^1.1.21",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "card",
       "type": "registry:ui",
       "title": "Card",

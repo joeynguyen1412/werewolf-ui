@@ -47,6 +47,8 @@ export const STATE_VARIANT: Record<string, string> = {
   // option under the pointer or the arrow keys.
   placeholder: "data-placeholder:",
   highlighted: "data-highlighted:",
+  // The tab (or other option) the user picked. aria-selected="true", set by the tabs primitive.
+  selected: "aria-selected:",
 }
 
 const PART_VARIANT: Record<string, string> = {
@@ -67,6 +69,9 @@ const PART_VARIANT: Record<string, string> = {
   item: "",
   indicator: "",
   scrollButton: "",
+  // Tabs parts: the row of tabs, and the selection bar drawn as an ::after on the selected tab.
+  list: "",
+  underline: "after:",
   // Placeholder text on the input itself (placeholder:text-*).
   placeholder: "placeholder:",
 }
@@ -105,6 +110,9 @@ export function utilityFor(property: string, token: string): string {
     case "border-width":
       if (token !== "border-width") throw new Error(`border-width takes the border-width token, got ${token}`)
       return "border"
+    case "border-bottom-width":
+      if (token !== "border-width") throw new Error(`border-bottom-width takes the border-width token, got ${token}`)
+      return "border-b"
     case "font-family":
       return `font-${strip(token, "font-family-")}`
     case "font-weight":

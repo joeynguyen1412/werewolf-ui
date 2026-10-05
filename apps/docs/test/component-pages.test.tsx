@@ -161,7 +161,8 @@ describe("variants", () => {
       for (const [prop, p] of visualEnums(spec)) {
         const trees = variantTrees(spec, prop)
         expect(trees.map((t) => t.value)).toEqual(p.values)
-        const markup = trees.map((t) => html(t.tree)).join("")
+        // One render, like VariantGroup: ids from useId (tabs, for one) are only unique within one React tree.
+        const markup = html(trees.flatMap((t) => t.tree))
         const ids = [...markup.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
         expect(new Set(ids).size, `${spec.name}.${prop}`).toBe(ids.length)
       }

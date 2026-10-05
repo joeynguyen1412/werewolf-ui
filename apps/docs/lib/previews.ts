@@ -181,6 +181,46 @@ const TEMPLATES: Record<string, Template> = {
       ),
     ],
   },
+  tabs: {
+    // variant and size go on TabsList, iconOnly on every tab, disabled on the last one. The preview always starts on
+    // Overview, so defaultValue and value have no control here (see inactiveControls).
+    content: [toggle("icon", false)],
+    build: (spec, v) => {
+      const { variant, size, iconOnly, disabled } = propAttrs(spec, v, ["defaultValue", "value"])
+      const sections = [
+        { value: "overview", label: "Overview", icon: "HouseIcon", text: "Tokens, components and docs for this project." },
+        { value: "activity", label: "Activity", icon: "ChartLineIcon", text: "Changes from your team in the last 30 days." },
+        { value: "settings", label: "Settings", icon: "GearSixIcon", text: "Name, members and access." },
+      ]
+      // An icon-only tab always shows its icon, and its label moves to aria-label.
+      const withIcon = v.icon === true || iconOnly === true
+      return [
+        el(
+          "Tabs",
+          { defaultValue: "overview", className: "w-full max-w-md" },
+          el(
+            "TabsList",
+            { variant, size },
+            ...sections.map((s, i) =>
+              el(
+                "TabsTrigger",
+                {
+                  value: s.value,
+                  iconOnly,
+                  "aria-label": iconOnly ? s.label : undefined,
+                  disabled: i === sections.length - 1 ? disabled : undefined,
+                },
+                // DESIGN.md 9.1: icons are 16px in sm and md controls, 20px in lg.
+                withIcon && icon(s.icon, v.size === "lg" ? 20 : 16),
+                !iconOnly && s.label
+              )
+            )
+          ),
+          ...sections.map((s) => el("TabsContent", { value: s.value, className: "text-sm text-text-secondary" }, s.text))
+        ),
+      ]
+    },
+  },
   token: {
     content: [text("label", "spacing-md"), toggle("icon", false)],
     build: (spec, v) => [el("Token", propAttrs(spec, v), v.icon && icon("RulerIcon", 12), String(v.label))],
@@ -198,6 +238,7 @@ export const defaultValues = (controls: Control[]): Values => Object.fromEntries
 /** Props that do not apply with the current selection. Keep them visible but disabled. */
 export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "button" && values.asChild === true) return new Set(["disabled", "type"])
+  if (name === "tabs") return new Set(["defaultValue", "value", ...(values.iconOnly === true ? ["icon"] : [])])
   return new Set()
 }
 
