@@ -81,6 +81,18 @@ export const usage: Record<string, Usage> = {
       "Text the user types freely. Use Input.",
     ],
   },
+  tabs: {
+    when: [
+      "Split one page or card into a few sections the user switches between in place: Overview, Activity, Settings.",
+      "Switch between views of the same content in a small space, such as files as a grid or a list, with the segmented look.",
+    ],
+    whenNot: [
+      "Going to another page. Use a link; tabs swap panels in place.",
+      "Running an action, such as saving or exporting. Use Button.",
+      "Picking a value for a form field. Use Select.",
+      "The steps of a flow that must be done in order.",
+    ],
+  },
   token: {
     when: [
       "Show a design token name or another short machine value, in tables or inside running text.",

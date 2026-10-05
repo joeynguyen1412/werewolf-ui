@@ -115,7 +115,8 @@ function VariantGroup({ spec, prop, description, defaultValue }: { spec: Compone
       <ul className="grid grid-cols-2 gap-md sm:grid-cols-3">
         {variants.map(({ value, tree }) => (
           <li key={value} className="flex flex-col gap-sm">
-            <div className="flex min-h-24 items-center justify-center rounded-container border border-border bg-background-page p-lg">
+            {/* A preview wider than the card (a row of lg tabs) scrolls inside it; safe centering keeps its start reachable. */}
+            <div className="flex min-h-24 items-center justify-center-safe overflow-x-auto rounded-container border border-border bg-background-page p-lg">
               {renderJsx(tree, { components: scopeComponents, values: { open: false, setOpen: () => {} } })}
             </div>
             <p className="flex items-center gap-sm text-sm">

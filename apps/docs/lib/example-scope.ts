@@ -1,6 +1,18 @@
 // Everything a spec example or preview may render, and the import line each name needs.
 import type * as React from "react"
-import { ArrowRightIcon, CheckIcon, PlusIcon, RulerIcon, TrashIcon, UserIcon } from "@phosphor-icons/react"
+import {
+  ArrowRightIcon,
+  ChartLineIcon,
+  CheckIcon,
+  GearSixIcon,
+  HouseIcon,
+  ListIcon,
+  PlusIcon,
+  RulerIcon,
+  SquaresFourIcon,
+  TrashIcon,
+  UserIcon,
+} from "@phosphor-icons/react"
 
 import {
   AlertDialog,
@@ -28,6 +40,7 @@ import {
 } from "@/registry/werewolf/ui/dialog"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { Token } from "@/registry/werewolf/ui/token"
 
 const ui = (file: string) => `@/components/ui/${file}`
@@ -66,6 +79,10 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   SelectValue: { component: SelectValue, from: ui("select") },
   SelectContent: { component: SelectContent, from: ui("select") },
   SelectItem: { component: SelectItem, from: ui("select") },
+  Tabs: { component: Tabs, from: ui("tabs") },
+  TabsList: { component: TabsList, from: ui("tabs") },
+  TabsTrigger: { component: TabsTrigger, from: ui("tabs") },
+  TabsContent: { component: TabsContent, from: ui("tabs") },
   Token: { component: Token, from: ui("token") },
   CheckIcon: { component: CheckIcon, from: ICONS },
   PlusIcon: { component: PlusIcon, from: ICONS },
@@ -73,6 +90,11 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   TrashIcon: { component: TrashIcon, from: ICONS },
   UserIcon: { component: UserIcon, from: ICONS },
   RulerIcon: { component: RulerIcon, from: ICONS },
+  HouseIcon: { component: HouseIcon, from: ICONS },
+  ChartLineIcon: { component: ChartLineIcon, from: ICONS },
+  GearSixIcon: { component: GearSixIcon, from: ICONS },
+  SquaresFourIcon: { component: SquaresFourIcon, from: ICONS },
+  ListIcon: { component: ListIcon, from: ICONS },
 }
 
 export const scopeComponents = Object.fromEntries(Object.entries(exampleScope).map(([n, s]) => [n, s.component]))
