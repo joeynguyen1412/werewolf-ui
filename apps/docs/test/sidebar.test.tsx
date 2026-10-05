@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
-import { describe, expect, test } from "vitest"
+import { beforeAll, describe, expect, test } from "vitest"
+import { build } from "@werewolf-ui/tokens/build"
 import { renderToStaticMarkup } from "react-dom/server"
 
 import { components, componentHref, isActive, nav } from "@/lib/nav"
@@ -13,6 +14,11 @@ import {
   type HTTPAccessFallbackError,
 } from "next/dist/client/components/http-access-fallback/http-access-fallback"
 import { repoRoot } from "./helpers/tokens"
+
+// Component pages read built token JSON. CI runs tests before build:tokens, so build it when missing.
+beforeAll(async () => {
+  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/dark.json"))) await build({ out: path.join(repoRoot, "dist/tokens") })
+}, 60_000)
 
 const registry = JSON.parse(fs.readFileSync(path.join(repoRoot, "registry.json"), "utf8")) as {
   items: { name: string; type: string }[]
