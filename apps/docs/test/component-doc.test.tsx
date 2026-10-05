@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 
 import { ComponentDoc } from "@/app/components/component-doc"
 import { sectionsFor, variantId } from "@/lib/doc-sections"
-import { visualEnums } from "@/lib/previews"
+import { controlsFor, hasPreview, visualEnums } from "@/lib/previews"
 import { usage } from "@/lib/usage"
 import type { ComponentSpec } from "@/lib/spec"
 import { repoRoot } from "./helpers/tokens"
@@ -54,5 +54,16 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
 
   test("has no token table", () => {
     expect(markup).not.toContain('id="tokens"')
+  })
+
+  test.runIf(hasPreview(spec.name))("every enum control in the props panel is a Select named after its prop", () => {
+    expect(markup).not.toContain('role="radiogroup"')
+    // Select renders a hidden native select for form submission on the server; only visible ones are banned.
+    const visibleSelects = [...markup.matchAll(/<select\b[^>]*>/g)].map((m) => m[0]).filter((tag) => !tag.includes('aria-hidden="true"'))
+    expect(visibleSelects).toEqual([])
+    const comboboxes = [...markup.matchAll(/<button[^>]*role="combobox"[^>]*>/g)].map((m) => m[0])
+    for (const control of controlsFor(spec).filter((c) => c.kind === "select")) {
+      expect(comboboxes.some((b) => b.includes(`aria-label="${control.name}"`)), control.name).toBe(true)
+    }
   })
 })

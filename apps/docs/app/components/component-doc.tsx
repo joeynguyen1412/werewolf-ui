@@ -5,6 +5,7 @@ import { CheckCircleIcon, CheckIcon, CopyIcon, XCircleIcon } from "@phosphor-ico
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { Input } from "@/registry/werewolf/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
 import { cn } from "@/registry/werewolf/lib/utils"
 import type { ComponentSpec } from "@/lib/spec"
 import { exampleId, SECTION_TITLES, sectionsFor, variantId, type SectionId } from "@/lib/doc-sections"
@@ -238,53 +239,21 @@ function ControlInput({
     )
   }
 
-  if (control.kind === "select" && control.options.length <= 4) {
-    return (
-      <div
-        role="radiogroup"
-        aria-label={control.name}
-        className={cn("inline-flex max-w-[160px] flex-wrap justify-end gap-xs rounded-element border border-border bg-background-sunken p-xs", disabled && "opacity-50")}
-      >
-        {control.options.map((option) => (
-          <button
-            key={option}
-            type="button"
-            role="radio"
-            aria-checked={value === option}
-            disabled={disabled}
-            onClick={() => onChange(option)}
-            className={cn(
-              "h-element-sm rounded-inner px-sm font-mono text-xs text-text-secondary",
-              "outline-hidden transition-[color,background-color] duration-fast ease-standard focus-visible:focus-ring",
-              "aria-checked:bg-background-raised aria-checked:text-text-primary aria-checked:shadow-low",
-              "disabled:pointer-events-none"
-            )}
-          >
-            {option}
-          </button>
-        ))}
-      </div>
-    )
-  }
-
   if (control.kind === "select") {
+    // Prop values are code, so the trigger and options are mono.
     return (
-      <select
-        aria-label={control.name}
-        disabled={disabled}
-        value={String(value)}
-        onChange={(e) => onChange(e.target.value)}
-        className={cn(
-          "h-element-sm max-w-[160px] rounded-element border border-border-control bg-background-sunken px-sm font-mono text-sm text-text-primary",
-          "outline-hidden focus-visible:focus-ring disabled:opacity-50"
-        )}
-      >
-        {control.options.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
+      <Select value={String(value)} onValueChange={onChange} disabled={disabled}>
+        <SelectTrigger size="sm" aria-label={control.name} className="max-w-[160px] font-mono">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {control.options.map((option) => (
+            <SelectItem key={option} value={option} className="font-mono">
+              {option}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     )
   }
 
