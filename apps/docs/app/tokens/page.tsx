@@ -6,6 +6,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { Token } from "@/registry/werewolf/ui/token"
 import { readTokenValues } from "@/lib/token-values"
 import { groupTokens } from "@/lib/token-groups"
+import { LiveTokenValue } from "@/app/live-token-value"
 import { MotionDemo } from "./motion-demo"
 
 export const metadata: Metadata = { title: "Tokens · Werewolf docs" }
@@ -42,11 +43,11 @@ export default function TokensPage() {
       <header className="flex flex-col gap-md border-b border-border pb-2xl">
         <h1 className="text-heading-1">Tokens</h1>
         <p className="max-w-prose text-body text-text-secondary">
-          Every token except colors, grouped by what it sets, with its built value. Colors have their own page,{" "}
+          Every token except colors, grouped by what it sets. Values follow the theme, accent and density settings at the top of the page. Colors have their own page,{" "}
           <Link href="/foundations/colors" className="text-text-primary underline underline-offset-2">
             Colors
           </Link>
-          ; the state and glass colors also show here next to their demos. Values are the same in both modes unless a table shows dark and light.
+          ; the state and glass colors also show here next to their demos. A table shows dark and light only where they differ.
         </p>
       </header>
 
@@ -56,19 +57,19 @@ export default function TokensPage() {
             <div key={token} className="flex items-center gap-lg">
               <span className="w-36"><Token className="font-mono">{token}</Token></span>
               <code className="w-28 font-mono text-xs text-text-tertiary">p-{step(token, "spacing-")}</code>
-              <span className="w-12 font-mono text-xs text-text-secondary">{values.dark[token]}</span>
+              <span className="w-12 font-mono text-xs text-text-secondary"><LiveTokenValue token={token} fallback={values.dark[token]} /></span>
               <span className="h-4 rounded-inner bg-accent" style={{ width: cssVar(token) }} />
             </div>
           ))}
         </div>
       </Section>
 
-      <Section title="Size" note={<>Control heights, used as <code className="font-mono text-text-primary">h-element-md</code>, and the smallest hit area. On touch screens <Token className="font-mono">size-element-md</Token> grows to 44px, <Token className="font-mono">size-element-lg</Token> to 48px and <Token className="font-mono">size-target-min</Token> to 44px; the values below are for a mouse.</>}>
+      <Section title="Size" note={<>Control heights, used as <code className="font-mono text-text-primary">h-element-md</code>, and the smallest hit area. On touch screens <Token className="font-mono">size-element-md</Token> grows to 44px, <Token className="font-mono">size-element-lg</Token> to 48px and <Token className="font-mono">size-target-min</Token> to 44px, so the values below change on a touch screen and with Density.</>}>
         <div className="flex flex-col gap-sm">
           {groups.Size.map((token) => (
             <div key={token} className="flex items-center gap-lg">
               <span className="w-36"><Token className="font-mono">{token}</Token></span>
-              <span className="w-12 font-mono text-xs text-text-secondary">{values.dark[token]}</span>
+              <span className="w-12 font-mono text-xs text-text-secondary"><LiveTokenValue token={token} fallback={values.dark[token]} /></span>
               <span className="w-16 rounded-inner bg-accent" style={{ height: cssVar(token) }} />
             </div>
           ))}
@@ -82,7 +83,7 @@ export default function TokensPage() {
               <span className="size-16 border border-border-strong bg-background-surface" style={{ borderRadius: cssVar(token) }} />
               <Token className="font-mono">{token}</Token>
               <code className="font-mono text-xs text-text-secondary">rounded-{step(token, "radius-")}</code>
-              <span className="font-mono text-xs text-text-tertiary">{values.dark[token]}</span>
+              <span className="font-mono text-xs text-text-tertiary"><LiveTokenValue token={token} fallback={values.dark[token]} /></span>
             </div>
           ))}
         </div>
@@ -229,7 +230,7 @@ function Modes({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** A section's tokens with their built values: one value column, or dark and light when any value differs. */
+/** A section's tokens with their current values: one value column, or dark and light when any value differs. */
 function TokenTable({ tokens, values }: { tokens: string[]; values: Values }) {
   const byMode = tokens.some((t) => values.dark[t] !== values.light[t])
   const modes: Mode[] = byMode ? MODES : ["dark"]
@@ -259,7 +260,7 @@ function TokenTable({ tokens, values }: { tokens: string[]; values: Values }) {
                           <span className="size-4 rounded-inner" style={{ backgroundColor: cssVar(token) }} />
                         </span>
                       )}
-                      {values[mode][token]}
+                      <LiveTokenValue token={token} fallback={values[mode][token]} mode={byMode ? mode : undefined} />
                     </span>
                   </td>
                 ))}

@@ -22,11 +22,12 @@ export const ACCENTS = {
 export const DENSITIES = ['compact', 'default', 'comfortable'];
 
 // Blocks of tailwind.css that hold values (not the @theme mappings), and the selector each
-// override is emitted under. `html` raises specificity above the base blocks.
+// override is emitted under. `html` raises specificity above the base blocks. Theme overrides also match nested
+// [data-theme] elements, so dark and light panels inside the page follow the picked accent too.
 const BLOCKS = [
   { find: /^:root \{$/m, emit: 'html:root' },
-  { find: /^:root, \[data-theme="dark"\] \{$/m, emit: 'html[data-theme="dark"]' },
-  { find: /^\[data-theme="light"\] \{$/m, emit: 'html[data-theme="light"]' },
+  { find: /^:root, \[data-theme="dark"\] \{$/m, emit: 'html[data-theme="dark"],html [data-theme="dark"]' },
+  { find: /^\[data-theme="light"\] \{$/m, emit: 'html[data-theme="light"],html [data-theme="light"]' },
   { find: /^ {2}:root \{$/m, emit: 'html:root', media: '(pointer: coarse)' },
 ];
 

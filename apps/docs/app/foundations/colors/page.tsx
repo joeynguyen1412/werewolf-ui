@@ -3,6 +3,7 @@ import { CheckIcon } from "@phosphor-icons/react/ssr"
 
 import { Token } from "@/registry/werewolf/ui/token"
 import { readChartPalette, readTokenValues } from "@/lib/token-values"
+import { LiveTokenValue } from "@/app/live-token-value"
 import {
   HUE_COLUMNS,
   STATUSES,
@@ -46,14 +47,14 @@ const CHECKER = {
 }
 
 /** One mode's swatch, drawn on the surface the token is used on, with that mode's values via data-theme. */
-function Swatch({ token, mode, value }: { token: string; mode: Mode; value: string }) {
+function Swatch({ token, mode }: { token: string; mode: Mode }) {
   const k = swatchKind(token)
   const base = k.kind === "fill" ? "var(--color-background-page)" : k.kind === "glass" ? undefined : `var(--${k.base})`
   const fg = `var(--${token})`
   return (
     <span
       data-theme={mode}
-      title={`${token}, ${mode}: ${value}`}
+      title={`${token}, ${mode}`}
       className="inline-flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-inner border border-border-strong"
       style={k.kind === "glass" ? CHECKER : { backgroundColor: base }}
     >
@@ -71,11 +72,11 @@ function Swatch({ token, mode, value }: { token: string; mode: Mode; value: stri
   )
 }
 
-function Pair({ token, values }: { token: string; values: Values }) {
+function Pair({ token }: { token: string }) {
   return (
     <span className="flex items-center gap-xs">
       {MODES.map((mode) => (
-        <Swatch key={mode} token={token} mode={mode} value={values[mode][token]} />
+        <Swatch key={mode} token={token} mode={mode} />
       ))}
     </span>
   )
@@ -98,9 +99,9 @@ function TokenTable({ tokens, values }: { tokens: string[]; values: Values }) {
             </td>
             <td className={cellPad}>
               <span className="flex items-center gap-sm">
-                <Pair token={token} values={values} />
+                <Pair token={token} />
                 <span className="font-mono text-xs whitespace-nowrap text-text-secondary">
-                  {values.light[token]} / {values.dark[token]}
+                  <LiveTokenValue token={token} fallback={values.light[token]} mode="light" /> / <LiveTokenValue token={token} fallback={values.dark[token]} mode="dark" />
                 </span>
               </span>
             </td>
@@ -135,9 +136,9 @@ function Matrix({ label, rows, columns, values }: { label: string; rows: string[
               return (
                 <td key={c} className={cellPad} data-token={token}>
                   <span className="flex flex-col gap-xs">
-                    <Pair token={token} values={values} />
+                    <Pair token={token} />
                     <span className="font-mono text-xs whitespace-nowrap text-text-tertiary">
-                      {values.light[token]} / {values.dark[token]}
+                      <LiveTokenValue token={token} fallback={values.light[token]} mode="light" /> / <LiveTokenValue token={token} fallback={values.dark[token]} mode="dark" />
                     </span>
                   </span>
                 </td>
