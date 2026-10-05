@@ -50,6 +50,12 @@ const PART_VARIANT: Record<string, string> = {
   root: "",
   icon: "[&_svg]:",
   hitArea: "before:",
+  // Compound parts: classes land on that element, not nested under root.
+  header: "",
+  title: "",
+  description: "",
+  content: "",
+  footer: "",
   // Placeholder text on the input itself (placeholder:text-*).
   placeholder: "placeholder:",
 }
@@ -107,6 +113,8 @@ export function utilityFor(property: string, token: string): string {
       return `px-${strip(token, "spacing-")}`
     case "padding-block":
       return `py-${strip(token, "spacing-")}`
+    case "padding-bottom":
+      return `pb-${strip(token, "spacing-")}`
     case "gap":
       return `gap-${strip(token, "spacing-")}`
     case "scale":

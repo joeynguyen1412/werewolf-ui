@@ -54,6 +54,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Bordered surface for grouping related content. Compound: Header, Title, Description, Content, Footer. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/card.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
