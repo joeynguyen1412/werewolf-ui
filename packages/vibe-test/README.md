@@ -1,6 +1,6 @@
 # @werewolf-ui/vibe-test
 
-Checks whether AI agents use Werewolf token names correctly, before the names ship. The method follows the idea of Astryx's public token naming vibe tests (naming method only, no code or text reused).
+Checks whether AI agents use Werewolf token names correctly, before the names ship.
 
 ## How a round works
 

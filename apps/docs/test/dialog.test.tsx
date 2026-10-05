@@ -91,7 +91,7 @@ describe("Dialog matches components/dialog.spec.json", () => {
   })
 })
 
-// Radix 1.1.23 does not warn when DialogTitle is missing, so the repo checks it statically. The TypeScript parser reads
+// The dialog primitive (1.1.23) does not warn when DialogTitle is missing, so the repo checks it statically. The TypeScript parser reads
 // real JSX only (strings, template literals and comments are not JSX), and each <DialogContent> element must contain
 // its own <DialogTitle>. Code outside the repo is wolf lint's job.
 describe("every DialogContent has a DialogTitle", () => {

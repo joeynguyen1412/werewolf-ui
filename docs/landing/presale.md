@@ -43,13 +43,13 @@ Ask an agent for a dashboard and you get the same purple gradient, the same grey
 2. **Token names an agent can read.** `color-text-secondary`, `color-background-raised`, `color-text-on-accent`. The name says where it goes, so the agent doesn't have to guess what `blue-500` is for.
 3. **Eight hues with rules.** Gray, red, orange, yellow, green, teal, blue and purple, each with a solid, a background, a border and a text color. Badges and banners get 4.5:1 text contrast by default.
 4. **Exports for every platform.** CSS variables, a Tailwind v4 theme, JSON, SwiftUI and Jetpack Compose. The Tailwind theme replaces the default palette, so `bg-red-500` and `rounded-lg` don't exist and the agent has to use the token classes.
-5. **The first components, built on shadcn.** Button, Input, Card, Dialog and Badge keep shadcn's component and variant names, like `CardHeader` and `variant="destructive"`, so an agent that knows shadcn guesses right. They only use the tokens above, and a test blocks hardcoded spacing.
+5. **The first five React components.** Button, Input, Card, Dialog and Badge. They only use the tokens above, and a test blocks hardcoded colors and spacing in them.
 
 ## Coming
 
-- **CLI.** `npx werewolf-ui` to generate a theme and lint your code for hardcoded colors.
+- **CLI.** `npx werewolf-ui init` to set up the tokens in your project, then `theme` to change the accent and `lint` to catch hardcoded colors.
 - **MCP server.** So Cursor, Claude Code and other MCP-capable agents can look up tokens and check their own output in the chat.
-- **Public shadcn registry.** So `npx shadcn add @werewolf/button` works from any project. Today it only runs from the repo.
+- **`npx werewolf-ui add <name>`.** Installs a component and every component it depends on into your project. Today the components only install from inside the repo.
 - **More components.** Avatar and Tokenizer are next, then AlertDialog.
 - **Agent-ready docs** with `llms.txt`.
 
@@ -79,9 +79,6 @@ I'm Joey Nguyen, a product designer. I've worked in UX/UI for 6 years. [one line
 
 **Does it work with my tool?**
 The tokens are plain CSS variables and JSON, so any project and any agent can use them. Direct agent support through MCP is coming.
-
-**Is it built on shadcn?**
-Yes. The first five components (Button, Input, Card, Dialog, Badge) keep shadcn's component and variant names. The public registry to install them is coming.
 
 **What about iOS and Android?**
 SwiftUI and Compose get the same tokens as the web. Native components come later.

@@ -10,8 +10,8 @@ Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on,
 
 - A commercial design system for vibe coders: people who build UI by prompting AI agents.
 - npm package name: `werewolf-ui`. The plain name `werewolf` and the scope `@werewolf` are taken on npm.
-- shadcn registry namespace: `@werewolf` (planned, to be declared in `components.json`; independent of npm).
-- Base: shadcn for React in v1. SwiftUI and Compose get tokens and theme only in v1. Native components generated from specs are v2.
+- Registry namespace: `@werewolf` (planned, to be declared in `components.json`; independent of npm).
+- Handwritten React components in v1. SwiftUI and Compose get tokens and theme only in v1. Native components generated from specs are v2.
 - Source of truth: neutral JSON (DTCG tokens now, component specs later).
 - Dark is the default mode.
 - Business: free core (tokens, CLI, MCP server). Pro is a one-time license key, pre-sale $9 for the first 100 keys. Pro stops if pre-sale demand misses the target within 30 days (target not set yet).
@@ -39,8 +39,8 @@ Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on,
 | `packages/mcp/` | MCP server | Empty (`.gitkeep`) |
 | `components/spec.schema.json` | JSON Schema for component specs | Pending review |
 | `components/<name>.spec.json` | Component specs: props, anatomy, states, token bindings, a11y, examples | `button` (draft, pending review) |
-| `registry.json`, `registry/werewolf/` | shadcn registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils`, `button` (pending review) |
-| `components.json` | shadcn config, declares the `@werewolf` registry (local URL until a domain is set) | Pending review |
+| `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils`, `button` (pending review) |
+| `components.json` | Install config, declares the `@werewolf` registry (local URL until a domain is set) | Pending review |
 | `apps/docs/` | Next.js playground (`/playground`), serves the registry at `/r/<name>.json`, registry and spec tests | Pending review |
 
 Not in the repo yet: `llms.txt`, `.cursor/rules`, docs pages beyond the playground.
@@ -139,12 +139,10 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - If you change color math, run `npm test` and paste the pass count in the PR body.
 
 ### Sources, licenses and brand
-- Astryx (Meta): learn from its public naming research only. Never copy Astryx code, docs or text.
-- Investtal design system is company property: reference structure and naming only, copy no code.
-- xAI, Grok, Cursor: visual spirit only. No logos, fonts, icons, screenshots or other brand assets.
+- Never name other design systems, libraries or products as a source or reference in code, docs, specs, tests or commit messages. Describe the behavior instead. Package names may appear only in imports and dependencies. `apps/docs/test/no-references.test.ts` enforces this.
 - APCA: use `colorjs.io` (MIT). Do not add `apca-w3` (license is web/WCAG use only, AGPL otherwise).
 - Fonts: Geist (UI) and JetBrains Mono (code, technical text), both SIL OFL 1.1. Commercial use and bundling are allowed; ship the OFL text with any bundled font files and never sell the fonts on their own. Do not substitute or add other fonts.
-- Icons: Phosphor Icons only (MIT, `@phosphor-icons/react` for React). Do not add Lucide, Heroicons, Radix Icons or any other icon pack, including the Lucide icons that shadcn templates import by default. Keep Phosphor's MIT notice with any copied icon code. Icon color comes from `color-icon-*` tokens, never a hardcoded fill.
+- Icons: Phosphor Icons only (MIT, `@phosphor-icons/react` for React). Do not add any other icon pack. Keep Phosphor's MIT notice with any copied icon code. Icon color comes from `color-icon-*` tokens, never a hardcoded fill.
 - Icon weight and size: Phosphor `regular` by default; `fill` only for a selected or on state (active nav item, toggled button, filled star). Never use `thin`, `light`, `bold` or `duotone`. Size is 16px in inputs and `sm`/`md` controls, 20px in `lg` controls and navigation. Always pass `size` and `weight` on every icon; do not rely on the 1em default and do not use `IconContext` (icons imported from `@phosphor-icons/react/ssr`, which Server Components need, ignore it).
 - Icon imports: use the `Icon`-suffixed names (`HouseIcon`, `XIcon`, `CaretDownIcon`), never the bare names (`House`), which are deprecated in `@phosphor-icons/react` 2.1. Requires `@phosphor-icons/react` >= 2.1. In React Server Components import from `@phosphor-icons/react/ssr`, in client components from `@phosphor-icons/react`. Full rules in `DESIGN.md` 9.1.
 - Check the license of any new dependency before adding it and name it in the PR body.
@@ -204,7 +202,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | MCP server, exactly 5 tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint` | Planned | `packages/mcp/` (empty) |
 | `init` writes agent rules into the user's `AGENTS.md` and `.cursor/rules` | Planned | CLI |
 | Component specs `components/<name>.spec.json` (props, variants, slots, states, token bindings, a11y role, examples) | Pending review: schema and `button` | `components/` |
-| Handwritten shadcn React components, published as the `@werewolf` registry (`components.json`) | Pending review: `button`. Next: input, card, dialog, badge (after Button review) | `registry/werewolf/` |
+| Handwritten React components, published as the `@werewolf` registry (`components.json`) | Pending review: `button`. Next: input, card, dialog, badge (after Button review) | `registry/werewolf/` |
 | Docs and playground (Next.js) from specs | Pending review: `/playground` (Button, dark and light side by side) | `apps/docs/` |
 | `llms.txt`, a `.md` per docs page | Planned | |
 | Registry item that installs the tokens into a consumer app | Planned (with `npx werewolf-ui init`) | |

@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
-// Token bindings mirror components/badge.spec.json. Soft fills only; never a hue solid with text.
+// Token bindings mirror components/badge.spec.json. Soft fills or outline; never a hue solid.
 // Status variants (destructive, success, warning) for state; hues for categories. Icon 12px regular, before the label.
 const badgeCva = cva(
   [
@@ -17,7 +17,7 @@ const badgeCva = cva(
       variant: {
         default: "bg-background-gray text-text-gray [&_svg]:text-text-gray",
         accent: "bg-accent-muted text-text-on-muted [&_svg]:text-text-on-muted",
-        // Soft danger, like Button destructive-soft. Variant named like Button and shadcn; tokens stay danger.
+        // Soft danger, like Button destructive-soft. Variant named like Button; tokens stay danger.
         // A badge is a status, not an action: never bg-danger + text-on-danger.
         destructive: "bg-background-danger text-text-danger [&_svg]:text-text-danger",
         success: "bg-background-success text-text-success [&_svg]:text-text-success",

@@ -10,7 +10,7 @@ export const PROMPTS = JSON.parse(
 
 // The agent gets nothing but this. No design system names, no categories, no hints.
 export const AGENT_SYSTEM = `You are a front-end developer with NO prior knowledge of any design system,
-component library or CSS framework (no Tailwind, Material, shadcn, Radix or similar).
+component library or CSS framework, Tailwind included.
 You are given a flat list of CSS custom properties with their values. Use them as var(--name).
 For each task, reply with ONE fenced \`\`\`html block containing self-contained HTML with a <style> tag.
 Do not invent custom properties that are not in the list. If nothing in the list fits, write the raw value.`;

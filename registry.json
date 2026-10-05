@@ -75,7 +75,7 @@
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
-      "description": "Modal dialog with scrim and focus trap (Radix). Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "description": "Modal dialog with scrim and focus trap. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
       "dependencies": [
         "@radix-ui/react-dialog@^1.1.23",
         "@phosphor-icons/react@^2.1.10"
@@ -95,7 +95,7 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "description": "Compact status or category label. Soft fills only. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "description": "Compact status or category label. Soft fills (background-<hue> with text-<hue>) or outline. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
       "dependencies": [
         "class-variance-authority@^0.7.1"
       ],

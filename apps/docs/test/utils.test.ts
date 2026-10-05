@@ -128,7 +128,7 @@ describe("other Werewolf scales", () => {
     expect(cn("outline-2", "outline-focus-ring")).toBe("outline-2 outline-focus-ring")
   })
 
-  test("joins conditionals like clsx", () => {
+  test("joins conditional classes", () => {
     expect(cn("px-4", false && "px-2", { "bg-accent": true, "bg-danger": false }, undefined)).toBe("px-4 bg-accent")
   })
 })
