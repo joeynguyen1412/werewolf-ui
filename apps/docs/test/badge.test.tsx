@@ -1,0 +1,111 @@
+import { describe, expect, test } from "vitest"
+import { renderToStaticMarkup } from "react-dom/server"
+
+import spec from "../../../components/badge.spec.json"
+import { bindingsFor, type ComponentSpec } from "@/lib/spec"
+import { Badge, badgeVariants } from "@/registry/werewolf/ui/badge"
+
+const html = (node: React.ReactElement) => renderToStaticMarkup(node)
+const classesOf = (markup: string) => new Set(markup.match(/class="([^"]*)"/)?.[1].split(" "))
+const badgeSpec = spec as ComponentSpec
+const variants = badgeSpec.props.variant.values as (
+  | "default"
+  | "accent"
+  | "outline"
+  | "destructive"
+  | "success"
+  | "warning"
+  | "red"
+  | "orange"
+  | "yellow"
+  | "green"
+  | "teal"
+  | "blue"
+  | "purple"
+)[]
+
+describe("Badge", () => {
+  test("renders a span with the spec defaults", () => {
+    const out = html(<Badge>Beta</Badge>)
+    expect(out).toMatch(/^<span /)
+    expect(out).toContain('data-slot="badge"')
+    expect(out).toContain(`data-variant="${badgeSpec.props.variant.default}"`)
+    expect(out).toContain(">Beta</span>")
+  })
+
+  test("className overrides the conflicting class instead of stacking", () => {
+    const classes = classesOf(html(<Badge className="rounded-full">Beta</Badge>))
+    expect(classes.has("rounded-full")).toBe(true)
+    expect(classes.has("rounded-element")).toBe(false)
+  })
+
+  test("destructive is soft (danger tokens), never a solid danger fill", () => {
+    const classes = new Set(badgeVariants({ variant: "destructive" }).split(/\s+/))
+    expect(classes.has("bg-background-danger")).toBe(true)
+    expect(classes.has("text-text-danger")).toBe(true)
+    expect(classes.has("bg-danger")).toBe(false)
+    expect(classes.has("text-text-on-danger")).toBe(false)
+  })
+
+  test("variant names match Button and shadcn: destructive, not danger", () => {
+    expect(badgeSpec.props.variant.values).toContain("destructive")
+    expect(badgeSpec.props.variant.values).not.toContain("danger")
+  })
+
+  test("outline is transparent with a border and primary text", () => {
+    const classes = new Set(badgeVariants({ variant: "outline" }).split(/\s+/))
+    expect(classes.has("bg-transparent")).toBe(true)
+    expect(classes.has("border-border")).toBe(true)
+    expect(classes.has("text-text-primary")).toBe(true)
+    expect(classes.has("border-transparent")).toBe(false)
+  })
+
+  test("there is no gray variant (it duplicated default)", () => {
+    expect(badgeSpec.props.variant.values).not.toContain("gray")
+  })
+
+  test("accent uses muted fill with on-muted text", () => {
+    const classes = new Set(badgeVariants({ variant: "accent" }).split(/\s+/))
+    expect(classes.has("bg-accent-muted")).toBe(true)
+    expect(classes.has("text-text-on-muted")).toBe(true)
+  })
+
+  test("icon size is 12px (size-3)", () => {
+    const icon = badgeVariants().split(/\s+/).filter((c) => c.startsWith("[&_svg:not"))
+    expect(icon).toEqual(["[&_svg:not([class*='size-'])]:size-3"])
+  })
+})
+
+describe("Badge matches components/badge.spec.json", () => {
+  for (const variant of variants) {
+    test(`variant=${variant} applies every bound token`, () => {
+      const classes = new Set(badgeVariants({ variant }).split(/\s+/))
+      const missing = bindingsFor(badgeSpec, { variant })
+        .filter((b) => !classes.has(b.className))
+        .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
+      expect(missing).toEqual([])
+    })
+  }
+
+  test("no variant leaks another variant's fill", () => {
+    for (const variant of variants) {
+      const classes = badgeVariants({ variant }).split(/\s+/)
+      const fills = classes.filter((c) => /^bg-(?!none)/.test(c))
+      expect(fills, variant).toHaveLength(1)
+    }
+  })
+
+  test("no hue solid is used for text badges", () => {
+    for (const variant of variants) {
+      const classes = new Set(badgeVariants({ variant }).split(/\s+/))
+      for (const solid of ["bg-red", "bg-orange", "bg-yellow", "bg-green", "bg-teal", "bg-blue", "bg-purple", "bg-gray", "bg-danger"]) {
+        expect(classes.has(solid), `${variant} ${solid}`).toBe(false)
+      }
+    }
+  })
+})
+
+test("badge is not a live region by default: spec role is generic and the component sets no role", () => {
+  expect(badgeSpec.a11y.role).toBe("generic")
+  expect(renderToStaticMarkup(<Badge>New</Badge>)).not.toContain("role=")
+})

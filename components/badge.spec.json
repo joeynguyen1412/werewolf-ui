@@ -1,0 +1,219 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "badge",
+  "title": "Badge",
+  "description": "Compact status or category label. Soft fills (background-<hue> with text-<hue>, or accent-muted with text-on-muted) or outline (transparent fill, border-border, text-primary). Never put text on a hue solid.",
+  "status": "draft",
+  "element": "span",
+  "a11y": {
+    "role": "generic",
+    "keyboard": [],
+    "notes": [
+      "Badge is not interactive. Don't make it a link or button; put the action on the row or card instead.",
+      "Color is not the only cue: keep a short text label (Failed, not only a red dot).",
+      "Root is a plain span with no role, so a badge is never a live region by default. If a badge's text changes and must be announced (a build going from Running to Failed), add role=\"status\" at the call site."
+    ]
+  },
+  "anatomy": {
+    "root": "The badge surface: soft fill, radius-element, compact type.",
+    "icon": "Optional Phosphor icon before the label, weight regular, 12px."
+  },
+  "props": {
+    "variant": {
+      "type": "enum",
+      "values": [
+        "default",
+        "accent",
+        "outline",
+        "destructive",
+        "success",
+        "warning",
+        "red",
+        "orange",
+        "yellow",
+        "green",
+        "teal",
+        "blue",
+        "purple"
+      ],
+      "default": "default",
+      "description": "default: neutral soft (background-gray + text-gray). accent: accent-muted with text-on-muted. outline: transparent with a decorative color-border and text-primary. Status: destructive (danger tokens), success, warning use their soft pair (background-<status> + text-<status>), never the solid. Hues: soft background-<hue> + text-<hue>, for categories."
+    }
+  },
+  "slots": {
+    "label": {
+      "description": "Short label, sentence case or a single status word.",
+      "required": true
+    },
+    "icon": {
+      "description": "Optional leading icon."
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "border-radius": "radius-element",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "padding-inline": "spacing-sm",
+        "padding-block": "spacing-xs",
+        "gap": "spacing-xs"
+      }
+    },
+    "variants": {
+      "variant": {
+        "default": {
+          "root": {
+            "background-color": "color-background-gray",
+            "color": "color-text-gray"
+          },
+          "icon": {
+            "color": "color-text-gray"
+          }
+        },
+        "accent": {
+          "root": {
+            "background-color": "color-accent-muted",
+            "color": "color-text-on-muted"
+          },
+          "icon": {
+            "color": "color-text-on-muted"
+          }
+        },
+        "outline": {
+          "root": {
+            "border-color": "color-border",
+            "color": "color-text-primary"
+          },
+          "icon": {
+            "color": "color-icon-primary"
+          }
+        },
+        "destructive": {
+          "root": {
+            "background-color": "color-background-danger",
+            "color": "color-text-danger"
+          },
+          "icon": {
+            "color": "color-text-danger"
+          }
+        },
+        "success": {
+          "root": {
+            "background-color": "color-background-success",
+            "color": "color-text-success"
+          },
+          "icon": {
+            "color": "color-text-success"
+          }
+        },
+        "warning": {
+          "root": {
+            "background-color": "color-background-warning",
+            "color": "color-text-warning"
+          },
+          "icon": {
+            "color": "color-text-warning"
+          }
+        },
+        "red": {
+          "root": {
+            "background-color": "color-background-red",
+            "color": "color-text-red"
+          },
+          "icon": {
+            "color": "color-text-red"
+          }
+        },
+        "orange": {
+          "root": {
+            "background-color": "color-background-orange",
+            "color": "color-text-orange"
+          },
+          "icon": {
+            "color": "color-text-orange"
+          }
+        },
+        "yellow": {
+          "root": {
+            "background-color": "color-background-yellow",
+            "color": "color-text-yellow"
+          },
+          "icon": {
+            "color": "color-text-yellow"
+          }
+        },
+        "green": {
+          "root": {
+            "background-color": "color-background-green",
+            "color": "color-text-green"
+          },
+          "icon": {
+            "color": "color-text-green"
+          }
+        },
+        "teal": {
+          "root": {
+            "background-color": "color-background-teal",
+            "color": "color-text-teal"
+          },
+          "icon": {
+            "color": "color-text-teal"
+          }
+        },
+        "blue": {
+          "root": {
+            "background-color": "color-background-blue",
+            "color": "color-text-blue"
+          },
+          "icon": {
+            "color": "color-text-blue"
+          }
+        },
+        "purple": {
+          "root": {
+            "background-color": "color-background-purple",
+            "color": "color-text-purple"
+          },
+          "icon": {
+            "color": "color-text-purple"
+          }
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use the status variants (destructive, success, warning) for state, and hues for categories.",
+      "Keep labels short: Beta, Failed, New.",
+      "Show at most one status badge per row or card.",
+      "Put the icon (12px, regular) before the label.",
+      "Use outline for a quiet neutral label next to filled badges."
+    ],
+    "dont": [
+      "Don't make a badge clickable.",
+      "Don't use Badge for filter chips or removable tags. Anything that toggles or has a remove action is a Button.",
+      "Don't put text or icons on a hue solid (bg-red). Solids are for dots and charts.",
+      "Don't use the danger solid with text-on-danger for a badge; destructive is the soft pair.",
+      "Don't restyle colors through className. Pick a variant; if none fits, raise the gap."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "code": "<Badge>Beta</Badge>"
+    },
+    {
+      "title": "Variants",
+      "code": "<Badge variant=\"accent\">Pro</Badge>\n<Badge variant=\"outline\">Draft</Badge>\n<Badge variant=\"destructive\">Failed</Badge>\n<Badge variant=\"success\">Ready</Badge>\n<Badge variant=\"warning\">Expiring</Badge>\n<Badge variant=\"blue\">Design</Badge>"
+    },
+    {
+      "title": "With icon",
+      "code": "<Badge variant=\"success\">\n  <CheckIcon size={12} weight=\"regular\" />\n  Ready\n</Badge>"
+    }
+  ]
+}
