@@ -66,11 +66,11 @@ The scale has regular (400), medium (500) and semibold (600). There is no 700, a
 
 ### 5. Inline code is 0.9em
 
-Mono text sitting inside a sans sentence looks bigger than the words around it at the same size. Set it to `0.9em` so it follows whatever size the sentence is.
+Mono text sitting inside a sans sentence looks bigger than the words around it at the same size. Use `code-inline`: it sets the mono family at `0.9em`, so it follows whatever size the sentence is.
 
 ```tsx
 // Do
-<p className="text-body">Run <code className="font-mono text-[0.9em]">npm run build</code> again.</p>
+<p className="text-body">Run <code className="code-inline">npm run build</code> again.</p>
 // Avoid
 <p className="text-body">Run <code className="font-mono">npm run build</code> again.</p>
 ```
