@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "badge",
   "title": "Badge",
-  "description": "Compact status or category label. Soft fills (background-<hue> with text-<hue>, or accent-muted with text-on-muted) or outline (transparent fill, border-border, text-primary). Never use a hue solid; solids with text-on-<hue> are for Avatar.",
+  "description": "A short label for a status or a category. It uses a soft fill, or an outline when it should stay quiet. It never uses a solid hue. Solids with text-on-<hue> are for Avatar.",
   "status": "draft",
   "element": "span",
   "a11y": {
@@ -37,7 +37,7 @@
         "purple"
       ],
       "default": "default",
-      "description": "default: neutral soft (background-gray + text-gray). accent: accent-muted with text-on-muted. outline: transparent with a decorative color-border and text-primary. Status: destructive (danger tokens), success, warning use their soft pair (background-<status> + text-<status>), never the solid. Hues: soft background-<hue> + text-<hue>, for categories."
+      "description": "default is a neutral gray label. accent uses the muted accent. outline has no fill, only a thin border. destructive, success and warning show a status. red, orange, yellow, green, teal, blue and purple mark a category. Every filled variant pairs the soft background with its matching text color, never the solid."
     }
   },
   "slots": {
@@ -199,7 +199,7 @@
       "Don't use Badge for filter chips or removable tags. Anything that toggles or has a remove action is a Button.",
       "Don't put text or icons on a hue solid (bg-red). Solids are for dots and charts.",
       "Don't use the danger solid with text-on-danger for a badge; destructive is the soft pair.",
-      "Don't restyle colors through className. Pick a variant; if none fits, raise the gap."
+      "Don't restyle colors through className. Pick a variant. If none fits, open an issue instead of overriding it."
     ]
   },
   "examples": [

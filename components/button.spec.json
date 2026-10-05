@@ -142,7 +142,7 @@
       "Put the main action last in a button row (Cancel, then Save)."
     ],
     "dont": [
-      "Don't restyle colors through className. Pick a variant; if none fits, raise the gap.",
+      "Don't restyle colors through className. Pick a variant. If none fits, open an issue instead of overriding it.",
       "Don't use destructive for warnings or errors that are not an action.",
       "Don't put destructive and destructive-soft side by side. The solid one loses its weight; pick one per group.",
       "Don't use a button to navigate. Use asChild with a link so it is a real link."

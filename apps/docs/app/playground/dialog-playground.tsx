@@ -35,12 +35,12 @@ import { Button } from "@/components/ui/button"
 
 <Dialog>
   <DialogTrigger asChild>
-    <Button>Edit profile</Button>
+    <Button>Rename project</Button>
   </DialogTrigger>
   <DialogContent>
     <DialogHeader>
-      <DialogTitle>Edit profile</DialogTitle>
-      <DialogDescription>Make changes to your profile here.</DialogDescription>
+      <DialogTitle>Rename project</DialogTitle>
+      <DialogDescription>Pick a name your team will recognize.</DialogDescription>
     </DialogHeader>
     <DialogFooter>
       <DialogClose asChild>
@@ -76,12 +76,12 @@ export function DialogPlayground({ spec, values }: { spec: ComponentSpec; values
             <ThemePanel key={mode} mode={mode}>
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button>Edit profile</Button>
+                  <Button>Rename project</Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Edit profile</DialogTitle>
-                    <DialogDescription>Make changes to your profile here. Click save when you are done.</DialogDescription>
+                    <DialogTitle>Rename project</DialogTitle>
+                    <DialogDescription>Pick a name your team will recognize.</DialogDescription>
                   </DialogHeader>
                   <DialogFooter>
                     <DialogClose asChild>
