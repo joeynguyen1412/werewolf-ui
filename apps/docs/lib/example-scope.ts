@@ -2,8 +2,10 @@
 import type * as React from "react"
 import {
   ArrowRightIcon,
+  CalendarBlankIcon,
   ChartLineIcon,
   CheckIcon,
+  CircleDashedIcon,
   DotsThreeIcon,
   EnvelopeSimpleIcon,
   GearSixIcon,
@@ -15,6 +17,7 @@ import {
   PlusIcon,
   RulerIcon,
   SquaresFourIcon,
+  TagIcon,
   TrashIcon,
   UserIcon,
 } from "@phosphor-icons/react"
@@ -48,6 +51,7 @@ import {
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Label } from "@/registry/werewolf/ui/label"
+import { Metadata, MetadataItem } from "@/registry/werewolf/ui/metadata"
 import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/ui/radio-group"
 import {
   Select,
@@ -104,6 +108,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   FieldError: { component: FieldError, from: ui("field") },
   Input: { component: Input, from: ui("input") },
   Label: { component: Label, from: ui("label") },
+  Metadata: { component: Metadata, from: ui("metadata") },
+  MetadataItem: { component: MetadataItem, from: ui("metadata") },
   RadioGroup: { component: RadioGroup, from: ui("radio-group") },
   RadioGroupItem: { component: RadioGroupItem, from: ui("radio-group") },
   Select: { component: Select, from: ui("select") },
@@ -138,6 +144,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   EnvelopeSimpleIcon: { component: EnvelopeSimpleIcon, from: ICONS },
   LockSimpleIcon: { component: LockSimpleIcon, from: ICONS },
   DotsThreeIcon: { component: DotsThreeIcon, from: ICONS },
+  CircleDashedIcon: { component: CircleDashedIcon, from: ICONS },
+  CalendarBlankIcon: { component: CalendarBlankIcon, from: ICONS },
+  TagIcon: { component: TagIcon, from: ICONS },
 }
 
 // Handlers an example or preview may name, such as onRemove={removeToken}. The docs render examples without app

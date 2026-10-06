@@ -188,6 +188,29 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  metadata: {
+    // A details panel: the value slot holds text, a Badge, an Avatar with the name, and a row of Badges. The icon
+    // control gives every label an icon, or none, as the spec asks.
+    content: [toggle("icon", false)],
+    build: (spec, v) => {
+      const lead = (name: string) => (v.icon === true ? { leadingIcon: icon(name, 16) } : {})
+      return [
+        el(
+          "Metadata",
+          { ...propAttrs(spec, v), className: "w-full max-w-sm" },
+          el("MetadataItem", { label: "Status", ...lead("CircleDashedIcon") }, el("Badge", { variant: "success" }, "Ready")),
+          el("MetadataItem", { label: "Owner", ...lead("UserIcon") }, el("Avatar", { alt: "", size: "sm" }, "AL"), "Ada Lovelace"),
+          el("MetadataItem", { label: "Created", ...lead("CalendarBlankIcon") }, "Oct 6, 2026"),
+          el(
+            "MetadataItem",
+            { label: "Tags", ...lead("TagIcon") },
+            el("Badge", { variant: "blue" }, "Design"),
+            el("Badge", { variant: "purple" }, "Tokens")
+          )
+        ),
+      ]
+    },
+  },
   "radio-group": {
     // Three plans under a visible heading that names the group. The preview starts on Pro, so value and defaultValue
     // have no control here (see inactiveControls).

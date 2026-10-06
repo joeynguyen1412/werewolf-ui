@@ -101,6 +101,8 @@ const PART_VARIANT: Record<string, string> = {
   label: "",
   control: "",
   error: "",
+  // Metadata: the dd that holds a value.
+  value: "",
 }
 
 // Parts drawn by a wrapper around a native control. The control's state shows on the wrapper through :has(), so

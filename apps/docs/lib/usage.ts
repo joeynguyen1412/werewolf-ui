@@ -118,6 +118,18 @@ export const usage: Record<string, Usage> = {
       "Replacing it with a placeholder, which disappears as soon as the user types.",
     ],
   },
+  metadata: {
+    when: [
+      "Show read-only facts about one item, each with its name: status, owner, dates, tags, an ID.",
+      "A details panel beside the main content, with the names in one column and the values lined up next to them.",
+      "A row of key facts, each name above its value, such as the plan, seats and renewal date of a subscription.",
+    ],
+    whenNot: [
+      "Values the user edits. Use Field, which links the label to the control.",
+      "Many records that share the same names, such as a list of projects. That is a table, with the names once in its header.",
+      "A status alone next to an item, with no name for it. Use Badge.",
+    ],
+  },
   "radio-group": {
     when: [
       "Pick exactly one of two to five options the user should see and compare at once, such as a plan.",
