@@ -629,6 +629,24 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "metadata",
+      "type": "registry:ui",
+      "title": "Metadata",
+      "description": "Read-only label and value pairs in a description list: <MetadataItem label=\"Owner\">. The value is a slot for text or any component; leadingIcon puts an icon before the label. Orientations: horizontal, vertical. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/metadata.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

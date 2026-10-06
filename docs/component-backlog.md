@@ -4,7 +4,7 @@ Build order for registry components that are not on `main` yet, the props each o
 
 Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
 
-**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider, Accordion, Toast, Breadcrumb, Pagination, Table, Combobox and Tokenizer are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider, Accordion, Toast, Breadcrumb, Pagination, Table, Combobox, Tokenizer and Metadata are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
 
 ## Priority
 
@@ -39,7 +39,7 @@ One name per idea across every component, so an agent that learned one component
 | Hue of a soft or solid pair | `color` | Token, Avatar, Progress |
 | Height | `size` (`sm` \| `md` \| `lg`) | every control with a height |
 | Width of a floating panel | `size` (`sm` \| `md` \| `lg` \| `xl` \| `full`) | Dialog, Sheet |
-| Decorative icon before or after the text | `leadingIcon`, `trailingIcon` | Input, Select, Combobox, Button (P2), Accordion, DropdownMenu item |
+| Decorative icon before or after the text | `leadingIcon`, `trailingIcon` | Input, Select, Combobox, Button (P2), Accordion, DropdownMenu item, MetadataItem (`leadingIcon` only) |
 | Square control with only an icon | `iconOnly` (requires `aria-label`) | Button, TabsTrigger, Toggle |
 | Fills its container | `fullWidth` | TabsList, Button (P3) |
 | Async work in progress | `loading` | Button, Input, Combobox, AlertDialogAction |
@@ -49,7 +49,7 @@ One name per idea across every component, so an agent that learned one component
 | Value | `value`, `defaultValue`, `onValueChange` | Select, Tabs, RadioGroup, Slider, Combobox, Tokenizer, Accordion |
 | Checked | `checked`, `defaultChecked`, `onCheckedChange` | Checkbox, Switch, DropdownMenu CheckboxItem |
 | Position of a floating panel | `side`, `align`, `sideOffset` | Tooltip, Popover, DropdownMenu, Select (P3) |
-| Orientation | `orientation` (`horizontal` \| `vertical`) | Tabs (P2), RadioGroup, Separator, Slider, Field |
+| Orientation | `orientation` (`horizontal` \| `vertical`) | Tabs (P2), RadioGroup, Separator, Slider, Field, Metadata |
 
 Avoid two ways to do one thing. When a prop duplicates composition that already works (an icon as a Button child and `leadingIcon`), the spec names one as the way to write it and the other as an alias, so generated code stays consistent.
 

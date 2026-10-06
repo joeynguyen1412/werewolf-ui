@@ -5,12 +5,14 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
-// Token bindings mirror components/tooltip.spec.json. A short text hint for the element it wraps, on the same raised
-// surface as Select's list: border, raised fill, shadow-med. Text only; anything a user acts on belongs in a Popover.
+// Token bindings mirror components/tooltip.spec.json. A short text hint for the element it wraps, on the inverse
+// surface: light on a dark page, dark on a light one, so it reads as a passing hint, not as a menu or a card. The fill
+// already stands apart from the page, so the border is transparent; it still shows in forced-colors mode, which drops
+// the fill and the shadow. Text only; anything a user acts on belongs in a Popover.
 const tooltipContentClassName = [
   "z-50 max-w-xs",
-  "rounded-element border border-border bg-background-raised px-sm py-xs shadow-med",
-  "font-sans text-sm text-text-primary",
+  "rounded-element border border-transparent bg-background-inverse px-sm py-xs shadow-med",
+  "font-sans text-sm text-text-inverse",
 ].join(" ")
 
 // spacing-xs (4px) between the trigger and the tooltip. The primitive places the tooltip in px, so it takes a number.

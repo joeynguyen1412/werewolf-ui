@@ -97,4 +97,17 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
       expect(comboboxes.some((b) => b.includes(`aria-label="${control.name}"`)), control.name).toBe(true)
     }
   })
+
+  test.runIf(hasPreview(spec.name))("every boolean control in the props panel is the registry Switch, sm, named after its prop", () => {
+    const panel = markup.match(/>Props<\/p>[\s\S]*?<\/ul>/)?.[0] ?? ""
+    const switches = [...panel.matchAll(/<button[^>]*role="switch"[^>]*>/g)].map((m) => m[0])
+    const booleans = controlsFor(spec).filter((c) => c.kind === "switch")
+    expect(switches).toHaveLength(booleans.length)
+    for (const control of booleans) {
+      const tag = switches.find((b) => b.includes(`aria-label="${control.name}"`))
+      expect(tag, control.name).toBeDefined()
+      expect(tag, control.name).toContain('data-slot="switch"')
+      expect(tag, control.name).toContain('data-size="sm"')
+    }
+  })
 })

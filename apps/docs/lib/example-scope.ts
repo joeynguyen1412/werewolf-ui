@@ -2,8 +2,10 @@
 import type * as React from "react"
 import {
   ArrowRightIcon,
+  CalendarBlankIcon,
   ChartLineIcon,
   CheckIcon,
+  CircleDashedIcon,
   CopyIcon,
   DotsThreeIcon,
   EnvelopeSimpleIcon,
@@ -17,6 +19,7 @@ import {
   PlusIcon,
   RulerIcon,
   SquaresFourIcon,
+  TagIcon,
   TrashIcon,
   UserIcon,
 } from "@phosphor-icons/react"
@@ -74,6 +77,7 @@ import {
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Label } from "@/registry/werewolf/ui/label"
+import { Metadata, MetadataItem } from "@/registry/werewolf/ui/metadata"
 import {
   Pagination,
   PaginationContent,
@@ -195,6 +199,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   FieldError: { component: FieldError, from: ui("field") },
   Input: { component: Input, from: ui("input") },
   Label: { component: Label, from: ui("label") },
+  Metadata: { component: Metadata, from: ui("metadata") },
+  MetadataItem: { component: MetadataItem, from: ui("metadata") },
   Pagination: { component: Pagination, from: ui("pagination") },
   PaginationContent: { component: PaginationContent, from: ui("pagination") },
   PaginationItem: { component: PaginationItem, from: ui("pagination") },
@@ -271,6 +277,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   DotsThreeIcon: { component: DotsThreeIcon, from: ICONS },
   PencilSimpleIcon: { component: PencilSimpleIcon, from: ICONS },
   CopyIcon: { component: CopyIcon, from: ICONS },
+  CircleDashedIcon: { component: CircleDashedIcon, from: ICONS },
+  CalendarBlankIcon: { component: CalendarBlankIcon, from: ICONS },
+  TagIcon: { component: TagIcon, from: ICONS },
 }
 
 // Handlers an example or preview may name, such as onRemove={removeToken}. The docs render examples without app

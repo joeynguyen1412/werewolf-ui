@@ -6,6 +6,7 @@ import { CheckCircleIcon, CheckIcon, CopyIcon, XCircleIcon } from "@phosphor-ico
 import { Button } from "@/registry/werewolf/ui/button"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
+import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { cn } from "@/registry/werewolf/lib/utils"
 import type { ComponentSpec } from "@/lib/spec"
@@ -119,8 +120,8 @@ function VariantGroup({ spec, prop, description, defaultValue }: { spec: Compone
         {/* Each value takes its own width (at least 7rem, so short ones line up in columns) and the row wraps only
             when the next one does not fit: a size set stays on one row, a wide preview moves down whole instead
             of being cut. Items in a row stretch to the tallest, so previews center on one line and labels share
-            the line below them. */}
-        <ul className="flex flex-wrap justify-center gap-x-md gap-y-xl p-xl">
+            the line below them. gap-x-2xl keeps two wide previews (two lists, two fields) from reading as one. */}
+        <ul className="flex flex-wrap justify-center gap-x-2xl gap-y-xl p-xl">
           {variants.map(({ value, tree }) => (
             <li key={value} className="flex max-w-full min-w-28 flex-col items-center gap-md">
               {/* A preview wider than the cell (lg tabs on a phone) scrolls; safe centering keeps its start reachable. */}
@@ -265,31 +266,10 @@ function ControlInput({
   disabled: boolean
   onChange: (v: string | boolean) => void
 }) {
+  // sm, like the Select and Input next to it.
   if (control.kind === "switch") {
     return (
-      <button
-        type="button"
-        role="switch"
-        aria-checked={value === true}
-        aria-label={control.name}
-        disabled={disabled}
-        onClick={() => onChange(!(value === true))}
-        className={cn(
-          "relative h-element-sm w-10 shrink-0 rounded-full border border-border-control bg-background-sunken",
-          "outline-hidden transition-[background-color,border-color] duration-fast ease-standard focus-visible:focus-ring",
-          "aria-checked:border-transparent aria-checked:bg-accent",
-          "disabled:pointer-events-none disabled:opacity-50"
-        )}
-      >
-        <span
-          aria-hidden
-          className={cn(
-            "absolute top-1/2 left-xs size-4 -translate-y-1/2 rounded-full bg-background-raised shadow-low",
-            "transition-transform duration-fast ease-standard",
-            value === true && "translate-x-4"
-          )}
-        />
-      </button>
+      <Switch size="sm" aria-label={control.name} disabled={disabled} checked={value === true} onCheckedChange={onChange} />
     )
   }
 

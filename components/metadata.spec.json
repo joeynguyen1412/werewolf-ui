@@ -1,0 +1,142 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "metadata",
+  "title": "Metadata",
+  "description": "Read-only label and value pairs that describe one item: its status, owner, dates, tags. The value is a slot, so it takes text or any component (Badge, Avatar with a name, a link, a small Button). Horizontal puts the labels in one column beside the values; vertical puts each label above its value.",
+  "status": "draft",
+  "element": "dl",
+  "a11y": {
+    "role": "term and definition (description list)",
+    "keyboard": [],
+    "notes": [
+      "Metadata is a description list: each label is a dt and its value a dd, grouped in a div, so screen readers read every label with its value and announce the number of items.",
+      "The leading icon is decorative and hidden from screen readers; the label text names the value.",
+      "To name the whole list, put a heading above it and point aria-labelledby on Metadata at the heading.",
+      "Controls inside a value (a link, a Button) keep their own name and focus order. A label is not a control's name: give an icon-only button its own aria-label."
+    ]
+  },
+  "anatomy": {
+    "root": "Metadata: the dl. Horizontal: a two-column grid, labels in the first column as wide as the longest label (at most 40% of the list) and values in the second. Vertical: a grid of one column, items gap-lg; add grid-cols-* to lay them in a row.",
+    "item": "MetadataItem: one label and value pair, a div around a dt and a dd. Horizontal: a row on the list's two columns (subgrid). Vertical: the label above the value, gap-xs.",
+    "label": "The dt: 13px secondary text, with the optional icon before it (gap-xs). Horizontal: at least one sm control tall, text centered.",
+    "icon": "Optional leading icon in the label: 16px, secondary icon color, level with the first line of the label, hidden from screen readers.",
+    "value": "The dd: 14px primary text in a row that wraps (gap-sm), so text and components line up. Horizontal: at least one sm control tall, content centered, so a line of text and a 28px button both sit level with the label."
+  },
+  "props": {
+    "orientation": {
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "horizontal",
+      "description": "On Metadata, sets every item. horizontal: labels in one column beside the values, for a details panel. vertical: each label above its value, for a narrow column or a row of key facts. On one MetadataItem, overrides it for that item, such as a long description under horizontal rows."
+    },
+    "label": {
+      "type": "node",
+      "required": true,
+      "description": "Set on MetadataItem. The name of the value: Status, Owner, Created. One to three words, sentence case, no colon."
+    },
+    "leadingIcon": {
+      "type": "node",
+      "description": "Set on MetadataItem. Decorative Phosphor icon before the label: size={16} weight=\"regular\". Leave it out for no icon. Give every item in a list an icon, or none."
+    }
+  },
+  "slots": {
+    "items": {
+      "description": "One MetadataItem per pair.",
+      "required": true
+    },
+    "value": {
+      "description": "The children of MetadataItem: text, or components such as a Badge, an Avatar with the name after it, a link or a small Button. Several components sit in a row that wraps.",
+      "required": true
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "label": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary",
+        "gap": "spacing-xs"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "value": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-md",
+        "color": "color-text-primary",
+        "gap": "spacing-sm"
+      }
+    },
+    "variants": {
+      "orientation": {
+        "horizontal": {
+          "root": {
+            "column-gap": "spacing-lg",
+            "row-gap": "spacing-xs"
+          },
+          "label": {
+            "min-height": "size-element-sm"
+          },
+          "value": {
+            "min-height": "size-element-sm"
+          }
+        },
+        "vertical": {
+          "root": {
+            "gap": "spacing-lg"
+          },
+          "item": {
+            "gap": "spacing-xs"
+          }
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use Metadata for read-only facts about one item: status, owner, dates, tags, IDs.",
+      "Keep labels short: one to three words, sentence case, no colon.",
+      "Give every item a value. When there is none, write it: None, Not set.",
+      "Pick horizontal for a details panel; vertical for a narrow column, or for a row of key facts with grid-cols-* on Metadata.",
+      "Wrap a sentence that holds a link in a span, so it stays one line of running text instead of separate pieces."
+    ],
+    "dont": [
+      "Don't put a form control in a value to edit it. A value the user fills in needs Field, with a label linked to the control.",
+      "Don't use Metadata for many records that share the same labels; use Table.",
+      "Don't make labels bold or colored. The value is what the user reads; the label only names it.",
+      "Don't mix items with and without icons in one list."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "code": "<Metadata className=\"w-full max-w-sm\">\n  <MetadataItem label=\"Status\">\n    <Badge variant=\"success\">Ready</Badge>\n  </MetadataItem>\n  <MetadataItem label=\"Owner\">\n    <Avatar alt=\"\" size=\"sm\">AL</Avatar>\n    Ada Lovelace\n  </MetadataItem>\n  <MetadataItem label=\"Created\">Oct 6, 2026</MetadataItem>\n  <MetadataItem label=\"Tags\">\n    <Badge variant=\"blue\">Design</Badge>\n    <Badge variant=\"purple\">Tokens</Badge>\n  </MetadataItem>\n</Metadata>"
+    },
+    {
+      "title": "With icons",
+      "description": "The icon names nothing on its own, so it is hidden from screen readers. Every label gets one, or none does.",
+      "code": "<Metadata className=\"w-full max-w-sm\">\n  <MetadataItem label=\"Status\" leadingIcon={<CircleDashedIcon size={16} weight=\"regular\" />}>\n    <Badge variant=\"warning\">In review</Badge>\n  </MetadataItem>\n  <MetadataItem label=\"Owner\" leadingIcon={<UserIcon size={16} weight=\"regular\" />}>\n    <Avatar alt=\"\" size=\"sm\">AL</Avatar>\n    Ada Lovelace\n  </MetadataItem>\n  <MetadataItem label=\"Due\" leadingIcon={<CalendarBlankIcon size={16} weight=\"regular\" />}>Oct 20, 2026</MetadataItem>\n  <MetadataItem label=\"Tags\" leadingIcon={<TagIcon size={16} weight=\"regular\" />}>\n    <Badge variant=\"blue\">Design</Badge>\n  </MetadataItem>\n</Metadata>"
+    },
+    {
+      "title": "Key facts in a row",
+      "description": "Vertical items on a grid of three columns: each label above its value.",
+      "code": "<Metadata orientation=\"vertical\" className=\"w-full max-w-lg grid-cols-3\">\n  <MetadataItem label=\"Plan\">Pro</MetadataItem>\n  <MetadataItem label=\"Seats\">12 of 20</MetadataItem>\n  <MetadataItem label=\"Renews\">Nov 1, 2026</MetadataItem>\n</Metadata>"
+    },
+    {
+      "title": "A long value under the rows",
+      "description": "One vertical item in a horizontal list takes the full width, for a value that needs the room.",
+      "code": "<Metadata className=\"w-full max-w-sm\">\n  <MetadataItem label=\"Status\">\n    <Badge variant=\"success\">Ready</Badge>\n  </MetadataItem>\n  <MetadataItem label=\"Region\">Europe</MetadataItem>\n  <MetadataItem label=\"Description\" orientation=\"vertical\">Design tokens and components for teams that build their interface with an agent.</MetadataItem>\n</Metadata>"
+    },
+    {
+      "title": "With an action",
+      "description": "A value can hold a control. The label does not name it, so the button carries its own words.",
+      "code": "<Metadata className=\"w-full max-w-sm\">\n  <MetadataItem label=\"Workspace ID\">\n    <span className=\"font-mono\">ws_4f2a9c</span>\n    <Button variant=\"secondary\" size=\"sm\">Copy ID</Button>\n  </MetadataItem>\n  <MetadataItem label=\"Created\">Oct 6, 2026</MetadataItem>\n</Metadata>"
+    }
+  ]
+}
