@@ -12,13 +12,16 @@ import buttonSpec from "@/specs/button.spec.json"
 import cardSpec from "@/specs/card.spec.json"
 import checkboxSpec from "@/specs/checkbox.spec.json"
 import dialogSpec from "@/specs/dialog.spec.json"
+import dropdownMenuSpec from "@/specs/dropdown-menu.spec.json"
 import fieldSpec from "@/specs/field.spec.json"
 import inputSpec from "@/specs/input.spec.json"
 import labelSpec from "@/specs/label.spec.json"
+import popoverSpec from "@/specs/popover.spec.json"
 import progressSpec from "@/specs/progress.spec.json"
 import radioGroupSpec from "@/specs/radio-group.spec.json"
 import selectSpec from "@/specs/select.spec.json"
 import separatorSpec from "@/specs/separator.spec.json"
+import sheetSpec from "@/specs/sheet.spec.json"
 import skeletonSpec from "@/specs/skeleton.spec.json"
 import spinnerSpec from "@/specs/spinner.spec.json"
 import switchSpec from "@/specs/switch.spec.json"
@@ -37,13 +40,17 @@ const SPECS: Record<string, ComponentSpec> = {
   card: cardSpec as ComponentSpec,
   checkbox: checkboxSpec as ComponentSpec,
   dialog: dialogSpec as ComponentSpec,
+  "dropdown-menu": dropdownMenuSpec as ComponentSpec,
   field: fieldSpec as ComponentSpec,
   input: inputSpec as ComponentSpec,
   label: labelSpec as ComponentSpec,
+  popover: popoverSpec as ComponentSpec,
   progress: progressSpec as ComponentSpec,
   "radio-group": radioGroupSpec as ComponentSpec,
   select: selectSpec as ComponentSpec,
   separator: separatorSpec as ComponentSpec,
+  // Its compound variants bind a different corner per side, so the JSON type is a union and needs the wider cast.
+  sheet: sheetSpec as unknown as ComponentSpec,
   skeleton: skeletonSpec as ComponentSpec,
   spinner: spinnerSpec as ComponentSpec,
   switch: switchSpec as ComponentSpec,

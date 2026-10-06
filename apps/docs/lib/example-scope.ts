@@ -4,6 +4,7 @@ import {
   ArrowRightIcon,
   ChartLineIcon,
   CheckIcon,
+  CopyIcon,
   DotsThreeIcon,
   EnvelopeSimpleIcon,
   GearSixIcon,
@@ -12,6 +13,7 @@ import {
   ListIcon,
   LockSimpleIcon,
   MagnifyingGlassIcon,
+  PencilSimpleIcon,
   PlusIcon,
   RulerIcon,
   SquaresFourIcon,
@@ -45,9 +47,23 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/registry/werewolf/ui/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from "@/registry/werewolf/ui/dropdown-menu"
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Label } from "@/registry/werewolf/ui/label"
+import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/popover"
 import { Progress } from "@/registry/werewolf/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/ui/radio-group"
 import {
@@ -61,6 +77,16 @@ import {
   SelectValue,
 } from "@/registry/werewolf/ui/select"
 import { Separator } from "@/registry/werewolf/ui/separator"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/registry/werewolf/ui/sheet"
 import { Skeleton } from "@/registry/werewolf/ui/skeleton"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
 import { Switch } from "@/registry/werewolf/ui/switch"
@@ -101,6 +127,17 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   DialogDescription: { component: DialogDescription, from: ui("dialog") },
   DialogFooter: { component: DialogFooter, from: ui("dialog") },
   DialogClose: { component: DialogClose, from: ui("dialog") },
+  DropdownMenu: { component: DropdownMenu, from: ui("dropdown-menu") },
+  DropdownMenuTrigger: { component: DropdownMenuTrigger, from: ui("dropdown-menu") },
+  DropdownMenuContent: { component: DropdownMenuContent, from: ui("dropdown-menu") },
+  DropdownMenuItem: { component: DropdownMenuItem, from: ui("dropdown-menu") },
+  DropdownMenuCheckboxItem: { component: DropdownMenuCheckboxItem, from: ui("dropdown-menu") },
+  DropdownMenuRadioGroup: { component: DropdownMenuRadioGroup, from: ui("dropdown-menu") },
+  DropdownMenuRadioItem: { component: DropdownMenuRadioItem, from: ui("dropdown-menu") },
+  DropdownMenuLabel: { component: DropdownMenuLabel, from: ui("dropdown-menu") },
+  DropdownMenuSeparator: { component: DropdownMenuSeparator, from: ui("dropdown-menu") },
+  DropdownMenuShortcut: { component: DropdownMenuShortcut, from: ui("dropdown-menu") },
+  DropdownMenuGroup: { component: DropdownMenuGroup, from: ui("dropdown-menu") },
   Field: { component: Field, from: ui("field") },
   FieldLabel: { component: FieldLabel, from: ui("field") },
   FieldControl: { component: FieldControl, from: ui("field") },
@@ -108,6 +145,11 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   FieldError: { component: FieldError, from: ui("field") },
   Input: { component: Input, from: ui("input") },
   Label: { component: Label, from: ui("label") },
+  Popover: { component: Popover, from: ui("popover") },
+  PopoverTrigger: { component: PopoverTrigger, from: ui("popover") },
+  PopoverContent: { component: PopoverContent, from: ui("popover") },
+  PopoverAnchor: { component: PopoverAnchor, from: ui("popover") },
+  PopoverClose: { component: PopoverClose, from: ui("popover") },
   Progress: { component: Progress, from: ui("progress") },
   RadioGroup: { component: RadioGroup, from: ui("radio-group") },
   RadioGroupItem: { component: RadioGroupItem, from: ui("radio-group") },
@@ -120,6 +162,14 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   SelectLabel: { component: SelectLabel, from: ui("select") },
   SelectSeparator: { component: SelectSeparator, from: ui("select") },
   Separator: { component: Separator, from: ui("separator") },
+  Sheet: { component: Sheet, from: ui("sheet") },
+  SheetTrigger: { component: SheetTrigger, from: ui("sheet") },
+  SheetContent: { component: SheetContent, from: ui("sheet") },
+  SheetHeader: { component: SheetHeader, from: ui("sheet") },
+  SheetTitle: { component: SheetTitle, from: ui("sheet") },
+  SheetDescription: { component: SheetDescription, from: ui("sheet") },
+  SheetFooter: { component: SheetFooter, from: ui("sheet") },
+  SheetClose: { component: SheetClose, from: ui("sheet") },
   Skeleton: { component: Skeleton, from: ui("skeleton") },
   Spinner: { component: Spinner, from: ui("spinner") },
   Switch: { component: Switch, from: ui("switch") },
@@ -146,6 +196,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   EnvelopeSimpleIcon: { component: EnvelopeSimpleIcon, from: ICONS },
   LockSimpleIcon: { component: LockSimpleIcon, from: ICONS },
   DotsThreeIcon: { component: DotsThreeIcon, from: ICONS },
+  PencilSimpleIcon: { component: PencilSimpleIcon, from: ICONS },
+  CopyIcon: { component: CopyIcon, from: ICONS },
 }
 
 // Handlers an example or preview may name, such as onRemove={removeToken}. The docs render examples without app

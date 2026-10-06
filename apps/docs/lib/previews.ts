@@ -55,6 +55,12 @@ const choice = (name: string, options: string[], value: string): Control => ({ n
 
 const icon = (name: string, size: number) => el(name, { size, weight: "regular" })
 
+// A number control's text as a number, so it prints as sideOffset={8}, not sideOffset="8".
+const toNumber = (value: AttrValue | undefined) => (value === undefined || Number.isNaN(Number(value)) ? undefined : Number(value))
+
+// The open control controls the root with the page's own state, so the printed code shows how to do it.
+const controlled = (open: AttrValue | undefined) => (open ? { open: { ref: "open" }, onOpenChange: { ref: "setOpen" } } : {})
+
 const TEMPLATES: Record<string, Template> = {
   "alert-dialog": {
     content: [],
@@ -103,6 +109,32 @@ const TEMPLATES: Record<string, Template> = {
       const inner = iconOnly ? [glyph] : [v.icon === "leading" && glyph, String(v.label), v.icon === "trailing" && glyph]
       const attrs = { ...propAttrs(spec, v), "aria-label": iconOnly ? String(v.label) || "Save" : undefined }
       return [el("Button", attrs, ...(v.asChild ? [el("a", { href: "#preview" }, ...inner)] : inner))]
+    },
+  },
+  "dropdown-menu": {
+    // open and modal go on DropdownMenu; side, align, sideOffset and loop on the content; the item props on Rename.
+    // defaultOpen has no control here.
+    content: [],
+    build: (spec, v) => {
+      const { open, modal, side, align, sideOffset, loop, destructive, disabled, inset, shortcut, asChild } = propAttrs(spec, v, ["defaultOpen"])
+      const rename = asChild
+        ? el("DropdownMenuItem", { asChild: true, destructive, disabled, inset }, el("a", { href: "#preview" }, "Rename"))
+        : el("DropdownMenuItem", { destructive, disabled, inset, shortcut, leadingIcon: inset ? undefined : icon("PencilSimpleIcon", 16) }, "Rename")
+      return [
+        el(
+          "DropdownMenu",
+          { ...controlled(open), modal },
+          el("DropdownMenuTrigger", { asChild: true }, el("Button", { variant: "secondary" }, "Options")),
+          el(
+            "DropdownMenuContent",
+            { side, align, sideOffset: toNumber(sideOffset), loop },
+            rename,
+            el("DropdownMenuItem", { leadingIcon: icon("CopyIcon", 16), shortcut: "⌘D" }, "Duplicate"),
+            el("DropdownMenuSeparator"),
+            el("DropdownMenuItem", { destructive: true, leadingIcon: icon("TrashIcon", 16) }, "Delete project")
+          )
+        ),
+      ]
     },
   },
   field: {
@@ -184,6 +216,26 @@ const TEMPLATES: Record<string, Template> = {
           { className: "flex w-full max-w-sm flex-col gap-xs" },
           el("Label", { htmlFor: htmlFor ?? "preview-label", ...attrs }, String(v.label) || "Label"),
           el("Input", { id: "preview-label", required: attrs.required, disabled: attrs.disabled })
+        ),
+      ]
+    },
+  },
+  popover: {
+    // open and modal go on Popover; side, align and sideOffset on PopoverContent. defaultOpen has no control here.
+    content: [],
+    build: (spec, v) => {
+      const { open, modal, sideOffset, ...contentAttrs } = propAttrs(spec, v, ["defaultOpen"])
+      return [
+        el(
+          "Popover",
+          { ...controlled(open), modal },
+          el("PopoverTrigger", { asChild: true }, el("Button", { variant: "secondary" }, "Share")),
+          el(
+            "PopoverContent",
+            { ...contentAttrs, sideOffset: toNumber(sideOffset), "aria-label": "Share this project", className: "flex flex-col gap-md" },
+            el("Field", {}, el("FieldLabel", {}, "Link"), el("FieldControl", {}, el("Input", { readOnly: true, defaultValue: "https://example.com/p/42" }))),
+            el("PopoverClose", { asChild: true }, el("Button", {}, "Done"))
+          )
         ),
       ]
     },
@@ -363,6 +415,37 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  sheet: {
+    // Each prop goes on the part that owns it. defaultOpen has no control, because the preview opens on a press.
+    content: [text("title", "Edit project")],
+    build: (spec, v) => {
+      const { open, ...contentAttrs } = propAttrs(spec, v, ["defaultOpen"])
+      return [
+        el(
+          "Sheet",
+          controlled(open),
+          el("SheetTrigger", { asChild: true }, el("Button", { variant: "secondary" }, "Edit project")),
+          el(
+            "SheetContent",
+            contentAttrs,
+            el(
+              "SheetHeader",
+              {},
+              el("SheetTitle", {}, String(v.title) || "Edit project"),
+              el("SheetDescription", {}, "Changes are visible to everyone on your team.")
+            ),
+            el("Field", {}, el("FieldLabel", {}, "Name"), el("FieldControl", {}, el("Input", { defaultValue: "Werewolf" }))),
+            el(
+              "SheetFooter",
+              {},
+              el("SheetClose", { asChild: true }, el("Button", { variant: "secondary" }, "Cancel")),
+              el("Button", {}, "Save")
+            )
+          )
+        ),
+      ]
+    },
+  },
   skeleton: {
     // Each shape in the layout it stands in for: lines of text, an avatar, an image. lines only applies to text.
     content: [],
@@ -520,7 +603,9 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "tabs") return new Set(["defaultValue", "value", ...(values.iconOnly === true ? ["icon"] : [])])
   // The preview opens on click; a default open state would only apply on first render.
   if (name === "select") return new Set(["open", "defaultOpen"])
-  if (name === "dialog" || name === "alert-dialog") return new Set(["defaultOpen"])
+  if (name === "dialog" || name === "alert-dialog" || name === "popover" || name === "sheet") return new Set(["defaultOpen"])
+  // A link item is the link itself, so there is nowhere to put the shortcut.
+  if (name === "dropdown-menu") return new Set(["defaultOpen", ...(values.asChild === true ? ["shortcut"] : [])])
   // The preview links the label to its own input, and one label takes one marker.
   if (name === "label") {
     return new Set(["htmlFor", ...(values.required === true ? ["optional"] : []), ...(values.tooltip !== true ? ["tooltipLabel"] : [])])
