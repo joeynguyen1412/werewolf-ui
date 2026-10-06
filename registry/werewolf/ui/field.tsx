@@ -69,7 +69,6 @@ type FieldProps = Omit<React.ComponentProps<"div">, "id"> &
     required?: boolean
     /** Dims the label and disables the control. */
     disabled?: boolean
-    /** Sets aria-invalid on the control. A FieldError with text does the same on its own. */
     invalid?: boolean
   }
 

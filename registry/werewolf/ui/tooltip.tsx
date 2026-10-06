@@ -25,9 +25,7 @@ type TooltipProps = {
   align?: "start" | "center" | "end"
   /** Space between the trigger and the tooltip, in px. */
   sideOffset?: number
-  /** Wait in ms before a hover opens the tooltip. Focus opens it at once. */
   delayDuration?: number
-  /** Renders the trigger alone, for example while a toolbar is busy. */
   disabled?: boolean
   open?: boolean
   defaultOpen?: boolean
