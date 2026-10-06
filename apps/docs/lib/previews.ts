@@ -134,6 +134,30 @@ const TEMPLATES: Record<string, Template> = {
     content: [text("label", "Beta"), toggle("icon", false)],
     build: (spec, v) => [el("Badge", propAttrs(spec, v), v.icon && icon("CheckIcon", 12), String(v.label))],
   },
+  breadcrumb: {
+    // A three-step path; asChild applies to the links, which then wrap a plain anchor like a router link would.
+    content: [],
+    build: (spec, v) => {
+      const { asChild } = propAttrs(spec, v)
+      const link = (href: string, text: string) =>
+        asChild ? el("BreadcrumbLink", { asChild: true }, el("a", { href }, text)) : el("BreadcrumbLink", { href }, text)
+      return [
+        el(
+          "Breadcrumb",
+          {},
+          el(
+            "BreadcrumbList",
+            {},
+            el("BreadcrumbItem", {}, link("#projects", "Projects")),
+            el("BreadcrumbSeparator"),
+            el("BreadcrumbItem", {}, link("#werewolf", "Werewolf")),
+            el("BreadcrumbSeparator"),
+            el("BreadcrumbItem", {}, el("BreadcrumbPage", {}, "Settings"))
+          )
+        ),
+      ]
+    },
+  },
   button: {
     content: [text("label", "Save"), choice("icon", ["none", "leading", "trailing"], "none")],
     build: (spec, v) => {
@@ -252,6 +276,24 @@ const TEMPLATES: Record<string, Template> = {
           el("Label", { htmlFor: htmlFor ?? "preview-label", ...attrs }, String(v.label) || "Label"),
           el("Input", { id: "preview-label", required: attrs.required, disabled: attrs.disabled })
         ),
+      ]
+    },
+  },
+  pagination: {
+    // Page 4 of 12 with buttons. getHref and onPageChange are functions, so they have no control; isActive belongs to
+    // a hand-built layout (see inactiveControls).
+    content: [],
+    propDefaults: { page: "4", pageCount: "12" },
+    build: (spec, v) => {
+      const { page, pageCount, siblingCount } = propAttrs(spec, v, ["isActive"])
+      const count = Math.max(toNumber(pageCount) ?? 1, 1)
+      return [
+        el("Pagination", {
+          page: Math.min(Math.max(toNumber(page) ?? 1, 1), count),
+          pageCount: count,
+          siblingCount: toNumber(siblingCount),
+          onPageChange: { ref: "goToPage" },
+        }),
       ]
     },
   },
@@ -545,6 +587,37 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  table: {
+    // A short invoice table; align applies to the Status column, numeric to the Amount column, where it starts on.
+    content: [],
+    propDefaults: { numeric: true },
+    build: (spec, v) => {
+      const { align, numeric } = propAttrs(spec, v)
+      const rows = [
+        { id: "INV-001", status: "Paid", amount: "$250.00" },
+        { id: "INV-002", status: "Due", amount: "$1,200.00" },
+      ]
+      return [
+        el(
+          "Table",
+          { className: "max-w-md" },
+          el("TableCaption", {}, "Invoices for 2026."),
+          el(
+            "TableHeader",
+            {},
+            el("TableRow", {}, el("TableHead", {}, "Invoice"), el("TableHead", { align }, "Status"), el("TableHead", { numeric }, "Amount"))
+          ),
+          el(
+            "TableBody",
+            {},
+            ...rows.map((row) =>
+              el("TableRow", {}, el("TableCell", {}, row.id), el("TableCell", { align }, row.status), el("TableCell", { numeric }, row.amount))
+            )
+          )
+        ),
+      ]
+    },
+  },
   tabs: {
     // variant and size go on TabsList, iconOnly on every tab, disabled on the last one. The preview always starts on
     // Overview, so defaultValue and value have no control here (see inactiveControls).
@@ -706,6 +779,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "radio-group") return new Set(["value", "defaultValue"])
   if (name === "separator" && values.orientation === "vertical") return new Set(["label"])
   if (name === "slider") return new Set(["value"])
+  if (name === "pagination") return new Set(["isActive"])
   // The preview shows the toast with the page's own state.
   if (name === "toast") return new Set(["open"])
   if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])

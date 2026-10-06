@@ -35,6 +35,15 @@ import {
 } from "@/registry/werewolf/ui/alert-dialog"
 import { Avatar } from "@/registry/werewolf/ui/avatar"
 import { Badge } from "@/registry/werewolf/ui/badge"
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/registry/werewolf/ui/breadcrumb"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/registry/werewolf/ui/card"
@@ -64,6 +73,15 @@ import {
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Label } from "@/registry/werewolf/ui/label"
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/registry/werewolf/ui/pagination"
 import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/popover"
 import { Progress } from "@/registry/werewolf/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/ui/radio-group"
@@ -92,6 +110,16 @@ import { Skeleton } from "@/registry/werewolf/ui/skeleton"
 import { Slider } from "@/registry/werewolf/ui/slider"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
 import { Switch } from "@/registry/werewolf/ui/switch"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/registry/werewolf/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { Textarea } from "@/registry/werewolf/ui/textarea"
 import { Toast, ToastAction, Toaster } from "@/registry/werewolf/ui/toast"
@@ -117,6 +145,13 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   AlertDialogAction: { component: AlertDialogAction, from: ui("alert-dialog") },
   Avatar: { component: Avatar, from: ui("avatar") },
   Badge: { component: Badge, from: ui("badge") },
+  Breadcrumb: { component: Breadcrumb, from: ui("breadcrumb") },
+  BreadcrumbList: { component: BreadcrumbList, from: ui("breadcrumb") },
+  BreadcrumbItem: { component: BreadcrumbItem, from: ui("breadcrumb") },
+  BreadcrumbLink: { component: BreadcrumbLink, from: ui("breadcrumb") },
+  BreadcrumbPage: { component: BreadcrumbPage, from: ui("breadcrumb") },
+  BreadcrumbSeparator: { component: BreadcrumbSeparator, from: ui("breadcrumb") },
+  BreadcrumbEllipsis: { component: BreadcrumbEllipsis, from: ui("breadcrumb") },
   Button: { component: Button, from: ui("button") },
   Card: { component: Card, from: ui("card") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
@@ -152,6 +187,13 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   FieldError: { component: FieldError, from: ui("field") },
   Input: { component: Input, from: ui("input") },
   Label: { component: Label, from: ui("label") },
+  Pagination: { component: Pagination, from: ui("pagination") },
+  PaginationContent: { component: PaginationContent, from: ui("pagination") },
+  PaginationItem: { component: PaginationItem, from: ui("pagination") },
+  PaginationLink: { component: PaginationLink, from: ui("pagination") },
+  PaginationPrevious: { component: PaginationPrevious, from: ui("pagination") },
+  PaginationNext: { component: PaginationNext, from: ui("pagination") },
+  PaginationEllipsis: { component: PaginationEllipsis, from: ui("pagination") },
   Popover: { component: Popover, from: ui("popover") },
   PopoverTrigger: { component: PopoverTrigger, from: ui("popover") },
   PopoverContent: { component: PopoverContent, from: ui("popover") },
@@ -181,6 +223,14 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Slider: { component: Slider, from: ui("slider") },
   Spinner: { component: Spinner, from: ui("spinner") },
   Switch: { component: Switch, from: ui("switch") },
+  Table: { component: Table, from: ui("table") },
+  TableHeader: { component: TableHeader, from: ui("table") },
+  TableBody: { component: TableBody, from: ui("table") },
+  TableFooter: { component: TableFooter, from: ui("table") },
+  TableRow: { component: TableRow, from: ui("table") },
+  TableHead: { component: TableHead, from: ui("table") },
+  TableCell: { component: TableCell, from: ui("table") },
+  TableCaption: { component: TableCaption, from: ui("table") },
   Tabs: { component: Tabs, from: ui("tabs") },
   TabsList: { component: TabsList, from: ui("tabs") },
   TabsTrigger: { component: TabsTrigger, from: ui("tabs") },
@@ -212,10 +262,13 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
 }
 
 // Handlers an example or preview may name, such as onRemove={removeToken}. The docs render examples without app
-// state, so they do nothing; the printed code shows where the app's own handler goes.
-export const exampleHandlers: Record<string, () => void> = {
+// state, so they do nothing (pageHref only makes a same-page link); the printed code shows where the app's own
+// handler goes.
+export const exampleHandlers: Record<string, (...args: never[]) => unknown> = {
   removeToken: () => {},
   undo: () => {},
+  goToPage: () => {},
+  pageHref: (page: number) => `#page-${page}`,
 }
 
 export const scopeComponents = Object.fromEntries(Object.entries(exampleScope).map(([n, s]) => [n, s.component]))

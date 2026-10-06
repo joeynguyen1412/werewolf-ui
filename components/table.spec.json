@@ -1,0 +1,125 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "table",
+  "title": "Table",
+  "description": "Rows of data that compare along columns: members, invoices, deployments. Rows run edge to edge with a divider under each, header text is secondary, and a body row takes the neutral hover overlay. Numbers sit at the end of their cell in mono with tabular figures.",
+  "status": "draft",
+  "element": "table",
+  "a11y": {
+    "role": "table",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves through the controls inside cells; the table itself is not focusable."
+      }
+    ],
+    "notes": [
+      "A native table: screen readers read each cell with its column header. TableHead sets scope=\"col\" by default; set scope=\"row\" on a header cell that names its row.",
+      "Name the table with a TableCaption, or aria-label or aria-labelledby when the name is a heading above it.",
+      "A wide table scrolls sideways inside its container instead of widening the page."
+    ]
+  },
+  "anatomy": {
+    "root": "Table: a full-width table, 14px primary text, inside a container that scrolls sideways.",
+    "header": "TableHeader: the header rows. They don't highlight on hover.",
+    "row": "TableRow: a row with a divider under it and the neutral hover overlay. The last body row has no divider.",
+    "head": "TableHead: a header cell, the md control height, 13px medium secondary text on one line.",
+    "cell": "TableCell: a data cell, px-md py-sm. align sets start, center or end; numeric sets mono, tabular figures and end.",
+    "footer": "TableFooter: totals on the sunken fill, medium text, a divider above.",
+    "caption": "TableCaption: the name of the table, under it, 13px secondary text."
+  },
+  "props": {
+    "align": {
+      "type": "enum",
+      "values": [
+        "start",
+        "center",
+        "end"
+      ],
+      "default": "start",
+      "description": "Set on TableHead and TableCell. Where the content sits in the cell. end for numbers, center only for short status marks."
+    },
+    "numeric": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on TableHead and TableCell. A number column: end-aligned, mono, tabular figures, so digits line up."
+    }
+  },
+  "slots": {
+    "header": {
+      "description": "TableHeader with one TableRow of TableHead cells."
+    },
+    "body": {
+      "description": "TableBody with one TableRow per item.",
+      "required": true
+    },
+    "caption": {
+      "description": "TableCaption, or aria-label on Table."
+    }
+  },
+  "states": [
+    "default",
+    "hover"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-md",
+        "color": "color-text-primary"
+      },
+      "row": {
+        "border-color": "color-border",
+        "border-bottom-width": "border-width",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "head": {
+        "height": "size-element-md",
+        "padding-inline": "spacing-md",
+        "font-size": "font-size-sm",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary"
+      },
+      "cell": {
+        "padding-inline": "spacing-md",
+        "padding-block": "spacing-sm"
+      },
+      "footer": {
+        "background-color": "color-background-sunken",
+        "border-color": "color-border",
+        "border-top-width": "border-width",
+        "font-weight": "font-weight-medium"
+      },
+      "caption": {
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      }
+    },
+    "states": {
+      "hover": {
+        "row": {
+          "overlay": "color-overlay-hover"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use numeric on every cell of a number column, the header too.",
+      "Put the table on a surface with its own edge (a Card, a page section); the table has none.",
+      "Name it with a caption, or aria-label when a heading above says what it is."
+    ],
+    "dont": [
+      "Don't wrap each row in a Card; rows are the layout.",
+      "Don't center text columns; start-align them.",
+      "Don't use a table for layout or for a single list of items."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Invoices",
+      "code": "<Table>\n  <TableCaption>Invoices for 2026.</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Invoice</TableHead>\n      <TableHead>Status</TableHead>\n      <TableHead numeric>Amount</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    <TableRow>\n      <TableCell>INV-001</TableCell>\n      <TableCell>\n        <Badge variant=\"success\">Paid</Badge>\n      </TableCell>\n      <TableCell numeric>$250.00</TableCell>\n    </TableRow>\n    <TableRow>\n      <TableCell>INV-002</TableCell>\n      <TableCell>\n        <Badge variant=\"warning\">Due</Badge>\n      </TableCell>\n      <TableCell numeric>$1,200.00</TableCell>\n    </TableRow>\n  </TableBody>\n  <TableFooter>\n    <TableRow>\n      <TableCell>Total</TableCell>\n      <TableCell />\n      <TableCell numeric>$1,450.00</TableCell>\n    </TableRow>\n  </TableFooter>\n</Table>"
+    }
+  ]
+}

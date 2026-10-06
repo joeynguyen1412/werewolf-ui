@@ -51,6 +51,17 @@ export const usage: Record<string, Usage> = {
       "Sentences or long labels. Keep a badge label short: Beta, Failed, New.",
     ],
   },
+  breadcrumb: {
+    when: [
+      "Show where a page sits on pages two or more levels deep, above the page title: Projects, Werewolf, Settings.",
+      "Let users go back up to any parent page in one step.",
+    ],
+    whenNot: [
+      "The steps of a flow, such as checkout.",
+      "The main navigation of the app.",
+      "Sections of one page. Use Tabs.",
+    ],
+  },
   button: {
     when: [
       "Trigger an action on the current page: save, submit a form, open a dialog, delete an item.",
@@ -138,6 +149,17 @@ export const usage: Record<string, Usage> = {
       "A control with a description or an error. Use Field, which links them to the control and sets the label for you.",
       "Text that names no control, such as the title of a section. Use a heading.",
       "Replacing it with a placeholder, which disappears as soon as the user types.",
+    ],
+  },
+  pagination: {
+    when: [
+      "Move between pages of a long list or table, with the total number of pages known.",
+      "Lists whose pages have a URL, so a page can be shared and reloaded.",
+    ],
+    whenNot: [
+      "A short list. Show it whole.",
+      "The steps of a flow.",
+      "Sections of one page. Use Tabs.",
     ],
   },
   popover: {
@@ -246,6 +268,17 @@ export const usage: Record<string, Usage> = {
     whenNot: [
       "A choice that waits for Save, or accepting terms. Use Checkbox.",
       "Picking one of several options. Use RadioGroup.",
+    ],
+  },
+  table: {
+    when: [
+      "Rows of data the user compares along columns: members, invoices, deployments.",
+      "Numbers that line up down a column, such as amounts or counts.",
+    ],
+    whenNot: [
+      "A single list of items with one or two lines each. Use a list of rows instead.",
+      "A grid of cards, such as projects with images. Use Card.",
+      "Layout. Use flex or grid classes.",
     ],
   },
   tabs: {
