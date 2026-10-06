@@ -1,0 +1,206 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "toast",
+  "title": "Toast",
+  "description": "A short message about something the user just did, in the corner of the screen: Changes saved, Link copied, Upload failed. It closes on its own after a few seconds. Mount one Toaster at the root of the app and call toast({ title }) from an event handler; a Toast element shown with state works too.",
+  "status": "draft",
+  "element": "li",
+  "a11y": {
+    "role": "status",
+    "keyboard": [
+      {
+        "keys": "F8",
+        "action": "Moves focus to the toasts, so a keyboard user can reach an action or dismiss them."
+      },
+      {
+        "keys": "Tab",
+        "action": "Moves through the action and the Dismiss button of each toast."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the focused toast."
+      }
+    ],
+    "notes": [
+      "Every toast is announced politely, after what a screen reader is reading. It never takes focus.",
+      "The timer pauses while the pointer is over a toast or focus is inside it, and while the window is in the background.",
+      "A ToastAction needs altText: how to do the same without the toast (Undo from the History panel). A toast can close before anyone reaches it, so the action must also exist elsewhere.",
+      "The status icon is decorative; the title says what happened, so the state never relies on color alone.",
+      "It rises in only when the user allows motion, and fades in otherwise. It closes at once."
+    ]
+  },
+  "anatomy": {
+    "root": "Toast: the raised surface with a border, radius-container and shadow-med, px-lg py-md, gap-md between its parts.",
+    "viewport": "Toaster: the stack in the end corner at the bottom of the screen, 384px wide at most, gap-sm between toasts, p-lg from the edges.",
+    "icon": "The status icon for success, danger and warning: Phosphor, 16px, regular, in the status text color, level with the title.",
+    "title": "What happened: 14px medium primary text.",
+    "description": "Optional second line: 13px secondary text.",
+    "action": "ToastAction: one small secondary Button, such as Undo.",
+    "close": "The Dismiss button: a 24px icon button with a Phosphor X, 16px, secondary.",
+    "hitArea": "Transparent ::before on the Dismiss button, never smaller than size-target-min."
+  },
+  "props": {
+    "variant": {
+      "type": "enum",
+      "values": [
+        "default",
+        "success",
+        "danger",
+        "warning"
+      ],
+      "default": "default",
+      "description": "default has no icon. success, danger and warning add their status icon; the surface stays neutral."
+    },
+    "title": {
+      "type": "node",
+      "required": true,
+      "description": "What happened, in a few words, past tense: Changes saved."
+    },
+    "description": {
+      "type": "node",
+      "description": "One more sentence when the title is not enough."
+    },
+    "duration": {
+      "type": "number",
+      "default": 4000,
+      "description": "How long it stays, in ms. Make it longer for a toast with an action or a long description."
+    },
+    "action": {
+      "type": "node",
+      "description": "One ToastAction, such as Undo. Its altText says where else to do it."
+    },
+    "dismissible": {
+      "type": "boolean",
+      "default": true,
+      "description": "The Dismiss button. Keep it, so a toast never sits over content the user needs."
+    },
+    "open": {
+      "type": "boolean",
+      "description": "Set on Toast shown with state. Whether it is shown. Pair it with onOpenChange."
+    },
+    "onOpenChange": {
+      "type": "function",
+      "description": "Set on Toast shown with state. Called with false when the time is up, or on Dismiss, Escape or a swipe."
+    }
+  },
+  "slots": {
+    "toaster": {
+      "description": "One Toaster, mounted once at the root of the app.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-container",
+        "box-shadow": "shadow-med",
+        "padding-inline": "spacing-lg",
+        "padding-block": "spacing-md",
+        "gap": "spacing-md",
+        "font-family": "font-family-sans",
+        "color": "color-text-primary",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-enter"
+      },
+      "viewport": {
+        "gap": "spacing-sm",
+        "padding": "spacing-lg"
+      },
+      "title": {
+        "font-size": "font-size-md",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary"
+      },
+      "description": {
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      },
+      "close": {
+        "border-radius": "radius-element",
+        "color": "color-icon-secondary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      }
+    },
+    "variants": {
+      "variant": {
+        "default": {},
+        "success": {
+          "icon": {
+            "color": "color-text-success"
+          }
+        },
+        "danger": {
+          "icon": {
+            "color": "color-text-danger"
+          }
+        },
+        "warning": {
+          "icon": {
+            "color": "color-text-warning"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "close": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "close": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "focus-visible": {
+        "close": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Confirm an action the user just took: Changes saved, Link copied.",
+      "Write the title in the past tense, and keep it to a few words.",
+      "Mount one Toaster at the root of the app, and call toast() after the action is done."
+    ],
+    "dont": [
+      "Don't put an error that blocks work in a toast; show it in the page, next to what failed.",
+      "Don't use it for a question or a decision; use AlertDialog.",
+      "Don't put the only way to do something in a toast action; it closes on its own."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Saved",
+      "description": "Shown with state here; in an app, call toast({ variant: \"success\", title: \"Changes saved\" }).",
+      "code": "<Toaster>\n  <Toast open={open} onOpenChange={setOpen} variant=\"success\" title=\"Changes saved\" />\n</Toaster>"
+    },
+    {
+      "title": "With an action",
+      "description": "A longer duration, since the user has to reach the button. The action also lives in the History panel.",
+      "code": "<Toaster>\n  <Toast\n    open={open}\n    onOpenChange={setOpen}\n    title=\"Project archived\"\n    description=\"It is hidden from your project list.\"\n    duration={8000}\n    action={<ToastAction altText=\"Undo from the History panel\" onClick={undo}>Undo</ToastAction>}\n  />\n</Toaster>"
+    },
+    {
+      "title": "Failed",
+      "code": "<Toaster>\n  <Toast open={open} onOpenChange={setOpen} variant=\"danger\" title=\"Upload failed\" description=\"The file is larger than 25 MB.\" />\n</Toaster>"
+    }
+  ]
+}

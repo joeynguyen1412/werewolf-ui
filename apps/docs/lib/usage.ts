@@ -282,6 +282,17 @@ export const usage: Record<string, Usage> = {
       "Picking from known options. Use Select.",
     ],
   },
+  toast: {
+    when: [
+      "Confirm an action the user just took, without stopping them: Changes saved, Link copied.",
+      "Offer a quick undo right after an action, when the same undo also exists elsewhere.",
+    ],
+    whenNot: [
+      "An error that blocks work. Show it in the page, next to what failed, for example with Field.",
+      "A question or a decision. Use AlertDialog.",
+      "A state that lasts, such as a failed build. Use Badge.",
+    ],
+  },
   token: {
     when: [
       "Show a design token name or another short machine value, in tables or inside running text.",

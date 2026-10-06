@@ -29,6 +29,7 @@ import spinnerSpec from "@/specs/spinner.spec.json"
 import switchSpec from "@/specs/switch.spec.json"
 import tabsSpec from "@/specs/tabs.spec.json"
 import textareaSpec from "@/specs/textarea.spec.json"
+import toastSpec from "@/specs/toast.spec.json"
 import tokenSpec from "@/specs/token.spec.json"
 import tooltipSpec from "@/specs/tooltip.spec.json"
 
@@ -60,6 +61,7 @@ const SPECS: Record<string, ComponentSpec> = {
   switch: switchSpec as ComponentSpec,
   tabs: tabsSpec as ComponentSpec,
   textarea: textareaSpec as ComponentSpec,
+  toast: toastSpec as ComponentSpec,
   token: tokenSpec as ComponentSpec,
   tooltip: tooltipSpec as ComponentSpec,
 }

@@ -104,6 +104,8 @@ const PART_VARIANT: Record<string, string> = {
   track: "",
   range: "",
   body: "",
+  // Toast: the stack in the corner of the screen.
+  viewport: "",
   // Progress: the column that holds the label row and the track, and the value text at the end of the label row.
   // Separator with a label: the row around it, and the line on each side. Skeleton: the column of text lines.
   wrapper: "",
