@@ -53,6 +53,9 @@ export const STATE_VARIANT: Record<string, string> = {
   highlighted: "data-highlighted:",
   // The tab (or other option) the user picked. aria-selected="true", set by the tabs primitive.
   selected: "aria-selected:",
+  // A checkbox (or switch) that is on, or partly on. aria-checked="true" and aria-checked="mixed", set by the primitive.
+  checked: "aria-checked:",
+  indeterminate: "aria-[checked=mixed]:",
 }
 
 const PART_VARIANT: Record<string, string> = {
@@ -207,13 +210,14 @@ export function classFor({
   stateAttribute?: string
 }) {
   if (!(part in PART_VARIANT)) throw new Error(`no class variant for part ${part}`)
-  if (state && !(state in STATE_VARIANT)) throw new Error(`no class variant for state ${state}`)
+  const states = state ? state.split("+") : []
+  for (const s of states) if (!(s in STATE_VARIANT)) throw new Error(`no class variant for state ${s}`)
   const motion = MOTION.has(property) ? "motion-safe:" : ""
   const stateVariant = !state
     ? ""
     : stateAttribute
       ? `${part === "root" ? "" : "in-"}${stateAttribute}:`
-      : `${WRAPPER_PARTS.has(part) ? "has-" : ""}${STATE_VARIANT[state]}`
+      : states.map((s) => `${WRAPPER_PARTS.has(part) ? "has-" : ""}${STATE_VARIANT[s]}`).join("")
   return `${motion}${stateVariant}${PART_VARIANT[part]}${utilityFor(property, token)}`
 }
 
