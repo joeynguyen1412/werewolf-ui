@@ -94,6 +94,7 @@ import { Spinner } from "@/registry/werewolf/ui/spinner"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { Textarea } from "@/registry/werewolf/ui/textarea"
+import { Toast, ToastAction, Toaster } from "@/registry/werewolf/ui/toast"
 import { Token } from "@/registry/werewolf/ui/token"
 import { Tooltip } from "@/registry/werewolf/ui/tooltip"
 
@@ -185,6 +186,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   TabsTrigger: { component: TabsTrigger, from: ui("tabs") },
   TabsContent: { component: TabsContent, from: ui("tabs") },
   Textarea: { component: Textarea, from: ui("textarea") },
+  Toaster: { component: Toaster, from: ui("toast") },
+  Toast: { component: Toast, from: ui("toast") },
+  ToastAction: { component: ToastAction, from: ui("toast") },
   Token: { component: Token, from: ui("token") },
   Tooltip: { component: Tooltip, from: ui("tooltip") },
   CheckIcon: { component: CheckIcon, from: ICONS },
@@ -211,6 +215,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
 // state, so they do nothing; the printed code shows where the app's own handler goes.
 export const exampleHandlers: Record<string, () => void> = {
   removeToken: () => {},
+  undo: () => {},
 }
 
 export const scopeComponents = Object.fromEntries(Object.entries(exampleScope).map(([n, s]) => [n, s.component]))

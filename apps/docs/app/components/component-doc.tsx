@@ -125,7 +125,8 @@ function VariantGroup({ spec, prop, description, defaultValue }: { spec: Compone
             <li key={value} className="flex max-w-full min-w-28 flex-col items-center gap-md">
               {/* A preview wider than the cell (lg tabs on a phone) scrolls; safe centering keeps its start reachable. */}
               <div className="flex max-w-full flex-1 items-center justify-center-safe overflow-x-auto">
-                {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open: false, setOpen: () => {} } })}
+                {/* open is true, so something shown by state (a toast) shows in every cell; dialogs open only on a control. */}
+                {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open: true, setOpen: () => {} } })}
               </div>
               <p className="flex items-center gap-sm text-sm">
                 <span className="font-mono text-text-primary">{value}</span>
@@ -153,7 +154,13 @@ function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: st
         </TabsList>
         <CopyButton code={code} />
       </div>
-      <TabsContent value="preview">{children}</TabsContent>
+      {/* A toast stack is fixed to the corner of the screen; in a demo it stays in the cell, next to its code. */}
+      <TabsContent
+        value="preview"
+        className="[&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-96 [&_[data-slot=toast-viewport]]:max-w-full [&_[data-slot=toast-viewport]]:p-0"
+      >
+        {children}
+      </TabsContent>
       <TabsContent value="code">
         <pre className="overflow-x-auto rounded-b-container bg-background-sunken p-lg font-mono text-sm text-text-primary">
           <code>{code}</code>
@@ -171,6 +178,8 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
   const tree = previewTree(spec, values)
   const code = previewCode(tree)
   const [open, setOpen] = React.useState(true)
+  // Something shown by state (a toast that closed on its own) shows again when a control changes.
+  React.useEffect(() => setOpen(true), [values])
 
   const reset = () => setValues(defaults)
 
@@ -326,7 +335,6 @@ function ExamplesSection({ spec }: { spec: ComponentSpec }) {
 
 function ExampleCard({ title, description, code }: { title: string; description?: string; code: string }) {
   const tree = React.useMemo(() => parseJsx(code), [code])
-  const [open, setOpen] = React.useState(false)
   const id = exampleId(title)
   return (
     <div className="flex flex-col gap-md">
@@ -336,9 +344,10 @@ function ExampleCard({ title, description, code }: { title: string; description?
         </h3>
         {description && <p className="text-sm text-text-secondary">{description}</p>}
       </div>
-      <DemoCell code={[...importsFor(namesIn(tree)), "", printJsx(tree)].join("\n")} labelledBy={id}>
+      <DemoCell code={previewCode(tree)} labelledBy={id}>
         <div className="flex min-h-[120px] flex-wrap items-center justify-center gap-md p-xl">
-          {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open, setOpen } })}
+          {/* Shown by state, an example (a toast) stays open, so it can be read next to its code. */}
+          {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open: true, setOpen: () => {} } })}
         </div>
       </DemoCell>
     </div>

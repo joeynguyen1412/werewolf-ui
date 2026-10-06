@@ -4,7 +4,7 @@ Build order for registry components that are not on `main` yet, the props each o
 
 Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
 
-**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider and Accordion are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider, Accordion and Toast are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
 
 ## Priority
 
@@ -325,12 +325,12 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `variant` | `default` \| `success` \| `danger` \| `warning` | `default` | P1 | Status icon on a neutral surface |
-| `title` | string | | P1 | |
-| `description` | string? | | P1 | |
-| `duration` | number | `4000` | P1 | Paused while hovered or focused |
-| `action` | `{ label, onClick }`? | | P1 | One button; the same action must also be reachable outside the toast |
-| `dismissible` | boolean | `true` | P1 | Close button, named "Dismiss" |
+| `variant` | `default` \| `success` \| `danger` \| `warning` | `default` | Done | Status icon on a neutral surface |
+| `title` | node | | Done | Required by the type |
+| `description` | node? | | Done | |
+| `duration` | number | `4000` | Done | Paused while hovered or focused |
+| `action` | `ToastAction` element? | | Done | One button; the same action must also be reachable outside the toast. An element instead of `{ label, onClick }`, so the type can require its `altText` (DECISIONS) |
+| `dismissible` | boolean | `true` | Done | Close button, named "Dismiss" |
 | `icon` | node? | | P2 | Replaces the status icon |
 | `id` | string? | | P2 | Update or replace a toast that is already shown |
 | `onDismiss` | fn | | P2 | |
@@ -338,9 +338,9 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | Toaster `position` | `top-right` \| `top-center` \| `bottom-right` \| `bottom-center` | `bottom-right` | P2 | |
 | Toaster `max` | number | `3` | P2 | Older toasts collapse |
 
-**Exports:** `Toaster` (viewport), `toast()` helper, `Toast`, `ToastTitle`, `ToastDescription`, `ToastClose`, `ToastAction`.
+**Exports:** `Toaster` (viewport), `toast()` helper with `toast.dismiss(id?)`, `Toast`, `ToastTitle`, `ToastDescription`, `ToastClose`, `ToastAction` (Done).
 
-**Notes:** inverse or raised surface (DESIGN lists toasts under inverse). Never takes focus like a dialog. Status toasts are a polite live region; errors that block work belong in the page, not a toast.
+**Notes:** raised surface, not inverse: the status icons use the status text colors, which are made for the normal surfaces (DECISIONS). Never takes focus like a dialog. Status toasts are a polite live region; errors that block work belong in the page, not a toast.
 
 ### 15. Progress
 

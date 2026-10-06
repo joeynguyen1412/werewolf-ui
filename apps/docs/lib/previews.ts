@@ -626,6 +626,30 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  toast: {
+    // A toast is shown by state: the page's open state, which shows it again whenever a control changes. title and
+    // description are node props, so they get text controls; action adds an Undo.
+    content: [text("title", "Changes saved"), text("description", "Your project is up to date."), toggle("action", false)],
+    build: (spec, v) => {
+      const { duration, ...attrs } = propAttrs(spec, v, ["open"])
+      return [
+        el(
+          "Toaster",
+          {},
+          el("Toast", {
+            open: { ref: "open" },
+            onOpenChange: { ref: "setOpen" },
+            ...attrs,
+            title: String(v.title) || "Changes saved",
+            description: String(v.description) || undefined,
+            duration: toNumber(duration),
+            action:
+              v.action === true ? el("ToastAction", { altText: "Undo from the History panel", onClick: { ref: "undo" } }, "Undo") : undefined,
+          })
+        ),
+      ]
+    },
+  },
   token: {
     content: [text("label", "spacing-md"), toggle("icon", false), toggle("avatar", false), toggle("removable", false)],
     build: (spec, v) => {
@@ -682,6 +706,8 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "radio-group") return new Set(["value", "defaultValue"])
   if (name === "separator" && values.orientation === "vertical") return new Set(["label"])
   if (name === "slider") return new Set(["value"])
+  // The preview shows the toast with the page's own state.
+  if (name === "toast") return new Set(["open"])
   if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])
   if (name === "skeleton" && values.shape !== "text") return new Set(["lines"])
   if (name === "field" && values.required === true) return new Set(["optional"])
