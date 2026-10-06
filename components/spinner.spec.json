@@ -1,0 +1,94 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "spinner",
+  "title": "Spinner",
+  "description": "A turning arc that shows work is running when the amount is unknown: loading a list, checking a value. Its name is read by screen readers and never shown.",
+  "status": "draft",
+  "element": "span",
+  "a11y": {
+    "role": "status",
+    "keyboard": [],
+    "notes": [
+      "The root is a status region, and label (Loading by default) is its visually hidden text. Name what loads: Loading comments.",
+      "The arc is decorative (aria-hidden); the label carries the meaning.",
+      "It turns only when the user allows motion. Under prefers-reduced-motion it holds still, and the label still says what is happening.",
+      "Remove it when the work is done, and move focus to the result only if the user asked for it."
+    ]
+  },
+  "anatomy": {
+    "root": "An inline box the size of the icon, in an icon color.",
+    "icon": "Phosphor CircleNotch, regular: 16px (sm), 20px (md) or 24px (lg). It turns under motion-safe.",
+    "label": "Visually hidden text that names what is loading."
+  },
+  "props": {
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "sm (16px) inside sm and md controls; md (20px) inside lg controls; lg (24px) on its own in a region that loads."
+    },
+    "tone": {
+      "type": "enum",
+      "values": [
+        "secondary",
+        "accent",
+        "current"
+      ],
+      "default": "secondary",
+      "description": "secondary on surfaces; accent when the spinner is the main thing on screen; current takes the text color around it, such as a label inside a Button."
+    },
+    "label": {
+      "type": "string",
+      "default": "Loading",
+      "description": "What is loading, for screen readers: Loading comments. Never shown."
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {},
+    "variants": {
+      "tone": {
+        "secondary": {
+          "root": {
+            "color": "color-icon-secondary"
+          }
+        },
+        "accent": {
+          "root": {
+            "color": "color-icon-accent"
+          }
+        },
+        "current": {}
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Name what loads in the label: Loading comments.",
+      "Put it where the content will appear, so the eye is already there when it does.",
+      "Use tone current inside a control, so it takes the control's text color."
+    ],
+    "dont": [
+      "Don't use it when the amount of work is known, such as an upload. Use Progress.",
+      "Don't use it for a whole page or list whose layout you know. Use Skeleton.",
+      "Don't show several spinners for one task."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Loading a list",
+      "code": "<div className=\"flex items-center gap-sm text-sm text-text-secondary\">\n  <Spinner size=\"sm\" label=\"Loading comments\" />\n  <span aria-hidden=\"true\">Loading comments</span>\n</div>"
+    },
+    {
+      "title": "On its own",
+      "description": "lg and accent when it is the only thing in the region.",
+      "code": "<Spinner size=\"lg\" tone=\"accent\" label=\"Loading dashboard\" />"
+    }
+  ]
+}

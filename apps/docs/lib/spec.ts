@@ -98,6 +98,12 @@ const PART_VARIANT: Record<string, string> = {
   row: "",
   // The thumb of a switch.
   thumb: "",
+  // Progress: the column that holds the label row and the track, and the value text at the end of the label row.
+  // Separator with a label: the row around it, and the line on each side. Skeleton: the column of text lines.
+  wrapper: "",
+  value: "",
+  line: "",
+  lines: "",
   label: "",
   control: "",
   error: "",
@@ -147,6 +153,9 @@ export function utilityFor(property: string, token: string): string {
     case "border-top-width":
       if (token !== "border-width") throw new Error(`border-top-width takes the border-width token, got ${token}`)
       return "border-t"
+    case "border-inline-start-width":
+      if (token !== "border-width") throw new Error(`border-inline-start-width takes the border-width token, got ${token}`)
+      return "border-s"
     case "font-family":
       return `font-${strip(token, "font-family-")}`
     case "font-weight":

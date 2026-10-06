@@ -188,6 +188,27 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  progress: {
+    // value starts at 40, so the preview shows a fill; empty it for the indeterminate bar. label has a text control
+    // because it is a node prop; an empty label names the bar with aria-label instead.
+    content: [text("label", "Uploading report.pdf")],
+    propDefaults: { value: "40" },
+    build: (spec, v) => {
+      const { value, max, ...attrs } = propAttrs(spec, v)
+      const num = (s: AttrValue | undefined) => (s === undefined || Number.isNaN(Number(s)) ? undefined : Number(s))
+      const name = String(v.label)
+      return [
+        el("Progress", {
+          label: name || undefined,
+          "aria-label": name ? undefined : "Upload",
+          value: num(value),
+          max: num(max),
+          ...attrs,
+          className: "max-w-sm",
+        }),
+      ]
+    },
+  },
   "radio-group": {
     // Three plans under a visible heading that names the group. The preview starts on Pro, so value and defaultValue
     // have no control here (see inactiveControls).
@@ -311,6 +332,52 @@ const TEMPLATES: Record<string, Template> = {
         ),
       ]
     },
+  },
+  separator: {
+    // Horizontal between two stacked lines, vertical between links in a row, so each orientation shows where it goes.
+    // A label only goes on a horizontal line.
+    content: [text("label", "")],
+    build: (spec, v) => {
+      const attrs = propAttrs(spec, v)
+      if (v.orientation === "vertical") {
+        return [
+          el(
+            "div",
+            { className: "flex items-center gap-md text-sm text-text-secondary" },
+            el("span", {}, "Docs"),
+            el("Separator", attrs),
+            el("span", {}, "Changelog"),
+            el("Separator", attrs),
+            el("span", {}, "Status")
+          ),
+        ]
+      }
+      return [
+        el(
+          "div",
+          { className: "flex w-full max-w-xs flex-col gap-md" },
+          el("p", { className: "text-sm text-text-primary" }, "Account"),
+          el("Separator", { ...attrs, label: String(v.label) || undefined }),
+          el("p", { className: "text-sm text-text-primary" }, "Billing")
+        ),
+      ]
+    },
+  },
+  skeleton: {
+    // Each shape in the layout it stands in for: lines of text, an avatar, an image. lines only applies to text.
+    content: [],
+    propDefaults: { lines: "2" },
+    build: (spec, v) => {
+      const { lines, ...attrs } = propAttrs(spec, v)
+      if (v.shape === "circular") return [el("Skeleton", attrs)]
+      if (v.shape === "rectangular") return [el("Skeleton", { ...attrs, className: "w-64" })]
+      const count = Number(lines)
+      return [el("Skeleton", { ...attrs, lines: Number.isInteger(count) && count > 1 ? count : undefined, className: "w-64 text-sm" })]
+    },
+  },
+  spinner: {
+    content: [],
+    build: (spec, v) => [el("Spinner", propAttrs(spec, v))],
   },
   switch: {
     // label and description are node props, so the preview gives them text controls. checked prints as defaultChecked,
@@ -461,6 +528,8 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "tooltip") return new Set(["defaultOpen"])
   if (name === "checkbox" || name === "switch") return new Set(["defaultChecked"])
   if (name === "radio-group") return new Set(["value", "defaultValue"])
+  if (name === "separator" && values.orientation === "vertical") return new Set(["label"])
+  if (name === "skeleton" && values.shape !== "text") return new Set(["lines"])
   if (name === "field" && values.required === true) return new Set(["optional"])
   if (name === "token") {
     return new Set([...(values.removable !== true ? ["removeLabel"] : []), ...(values.avatar === true ? ["icon"] : [])])

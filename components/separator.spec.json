@@ -1,0 +1,112 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "separator",
+  "title": "Separator",
+  "description": "A thin line that splits content into groups: sections of a card, items in a toolbar, links in a footer. Horizontal by default; vertical between items in a row. label puts a word in the middle, such as or between two ways to sign in.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "none",
+    "keyboard": [],
+    "notes": [
+      "Decorative by default: screen readers skip it, since headings and lists already tell them where groups start.",
+      "Set decorative={false} when the line is the only thing that splits two groups; it becomes a separator, and a vertical one says so with aria-orientation.",
+      "With a label, the text is read where it stands. Leave a labelled line decorative: a separator role hides the text inside it from screen readers.",
+      "A separator is never focusable and takes no keyboard input."
+    ]
+  },
+  "anatomy": {
+    "root": "The line: a 1px border in the divider color, the top border when horizontal (full width) and the start border when vertical (full height of the row).",
+    "wrapper": "With label: the row that holds a line on each side of the label, gap-md. It takes the root's role and className.",
+    "line": "With label: each line, the top border in the divider color, sharing the width that is left.",
+    "label": "With label: 13px secondary text in the middle, on one line."
+  },
+  "props": {
+    "orientation": {
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "horizontal",
+      "description": "horizontal splits stacked content; vertical splits items in a row, such as toolbar buttons."
+    },
+    "decorative": {
+      "type": "boolean",
+      "default": true,
+      "description": "Hidden from screen readers. Set false when the line is the only thing that splits two groups."
+    },
+    "label": {
+      "type": "node",
+      "description": "A word or two in the middle of a horizontal line: or. Keep it short; a group that needs a name gets a heading."
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "border-color": "color-border"
+      },
+      "wrapper": {
+        "gap": "spacing-md"
+      },
+      "line": {
+        "border-color": "color-border",
+        "border-top-width": "border-width"
+      },
+      "label": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      }
+    },
+    "variants": {
+      "orientation": {
+        "horizontal": {
+          "root": {
+            "border-top-width": "border-width"
+          }
+        },
+        "vertical": {
+          "root": {
+            "border-inline-start-width": "border-width"
+          }
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use spacing first; add a separator when spacing alone doesn't show where one group ends.",
+      "Give it room on both sides with the gap of its parent, one step larger than the gap inside each group."
+    ],
+    "dont": [
+      "Don't put a separator under every row of a list or table; rows have their own borders.",
+      "Don't use it to frame content on all sides; that is a Card.",
+      "Don't use it as a heading. A label is a word such as or; a group that needs a name gets a heading."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Between sections",
+      "code": "<div className=\"flex flex-col gap-lg\">\n  <p className=\"text-sm text-text-primary\">Signed in as ada@example.com</p>\n  <Separator />\n  <p className=\"text-sm text-text-secondary\">Billing and invoices</p>\n</div>"
+    },
+    {
+      "title": "In a row",
+      "description": "Vertical, between links. It stretches to the height of the row.",
+      "code": "<div className=\"flex items-center gap-md text-sm text-text-secondary\">\n  <a href=\"#docs\">Docs</a>\n  <Separator orientation=\"vertical\" />\n  <a href=\"#changelog\">Changelog</a>\n  <Separator orientation=\"vertical\" />\n  <a href=\"#status\">Status</a>\n</div>"
+    },
+    {
+      "title": "With a label",
+      "description": "or between two ways to sign in. The label is read where it stands.",
+      "code": "<div className=\"flex w-full max-w-xs flex-col gap-lg\">\n  <Button variant=\"secondary\">Continue with email</Button>\n  <Separator label=\"or\" />\n  <Button variant=\"secondary\">Continue with a passkey</Button>\n</div>"
+    },
+    {
+      "title": "Read by screen readers",
+      "description": "Nothing else splits these two groups, so the line is a separator.",
+      "code": "<div className=\"flex flex-col gap-md\">\n  <p className=\"text-sm text-text-primary\">Your projects</p>\n  <Separator decorative={false} />\n  <p className=\"text-sm text-text-primary\">Shared with you</p>\n</div>"
+    }
+  ]
+}
