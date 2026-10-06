@@ -1,0 +1,388 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "avatar",
+  "title": "Avatar",
+  "description": "A circle that stands for a person, team or workspace: their photo, or one or two initials on a hue pair when there is no photo or it fails to load. Soft by default; solid inside a Token or on a photo or gradient.",
+  "status": "draft",
+  "element": "span",
+  "a11y": {
+    "role": "img",
+    "keyboard": [],
+    "notes": [
+      "alt names the avatar on the root (role img with aria-label), so the name is the same whether the photo loads or the initials show, and the initials are never read out letter by letter. The type requires alt.",
+      "When the name is written next to the avatar, as in a comment header or a member list, pass alt=\"\": the avatar is hidden from screen readers, so the name is not read twice.",
+      "Avatar is not interactive. To open a profile, put the avatar and the name inside one link, and name the link.",
+      "The hue is decoration. Never let it carry meaning such as a role or a status on its own.",
+      "Solid initials use text-on-<hue>, which meets 4.5:1 on every hue in both modes. There is no icon token for a hue solid, so an icon fallback is for the soft variant only."
+    ]
+  },
+  "anatomy": {
+    "root": "The circle: radius-full, the hue fill, and the name of the avatar. 24, 32 or 40px.",
+    "image": "The photo, cropped to fill the circle. Rendered only once it has loaded.",
+    "fallback": "The children: one or two initials in medium weight, shown until the photo loads and when it fails or is missing.",
+    "icon": "Optional Phosphor icon as the fallback on the soft variant, weight regular, 12px in sm, 16px in md, 20px in lg."
+  },
+  "props": {
+    "variant": {
+      "type": "enum",
+      "values": [
+        "soft",
+        "solid"
+      ],
+      "default": "soft",
+      "description": "soft: background-<hue> with text-<hue>, for lists and comment headers. solid: the <hue> solid with text-on-<hue>, inside a Token or on a photo or gradient where the soft fill would not stand out."
+    },
+    "color": {
+      "type": "enum",
+      "values": [
+        "gray",
+        "red",
+        "orange",
+        "yellow",
+        "green",
+        "teal",
+        "blue",
+        "purple",
+        "pink"
+      ],
+      "default": "gray",
+      "description": "The hue pair behind the initials. Never the accent. To keep one person's color across a page, pick the hue from something stable, such as their user id."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "sm 24px for dense lists and table rows, md 32px for comment headers and member lists, lg 40px for profile headers."
+    },
+    "src": {
+      "type": "string",
+      "description": "Photo URL. The initials show until it loads, and stay if it fails."
+    },
+    "alt": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the person, team or workspace: Ada Lovelace. Pass an empty string when the name is written next to the avatar."
+    }
+  },
+  "slots": {
+    "fallback": {
+      "description": "One or two initials, such as AL. On the soft variant, an icon for someone without a name.",
+      "required": true
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "border-radius": "radius-full",
+        "font-family": "font-family-sans",
+        "font-weight": "font-weight-medium"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "root": {
+            "font-size": "font-size-xs"
+          }
+        },
+        "md": {
+          "root": {
+            "font-size": "font-size-sm"
+          }
+        },
+        "lg": {
+          "root": {
+            "font-size": "font-size-lg"
+          }
+        }
+      }
+    },
+    "compoundVariants": [
+      {
+        "when": {
+          "variant": "soft",
+          "color": "gray"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-background-gray",
+            "color": "color-text-gray"
+          },
+          "icon": {
+            "color": "color-text-gray"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "soft",
+          "color": "red"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-background-red",
+            "color": "color-text-red"
+          },
+          "icon": {
+            "color": "color-text-red"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "soft",
+          "color": "orange"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-background-orange",
+            "color": "color-text-orange"
+          },
+          "icon": {
+            "color": "color-text-orange"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "soft",
+          "color": "yellow"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-background-yellow",
+            "color": "color-text-yellow"
+          },
+          "icon": {
+            "color": "color-text-yellow"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "soft",
+          "color": "green"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-background-green",
+            "color": "color-text-green"
+          },
+          "icon": {
+            "color": "color-text-green"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "soft",
+          "color": "teal"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-background-teal",
+            "color": "color-text-teal"
+          },
+          "icon": {
+            "color": "color-text-teal"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "soft",
+          "color": "blue"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-background-blue",
+            "color": "color-text-blue"
+          },
+          "icon": {
+            "color": "color-text-blue"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "soft",
+          "color": "purple"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-background-purple",
+            "color": "color-text-purple"
+          },
+          "icon": {
+            "color": "color-text-purple"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "soft",
+          "color": "pink"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-background-pink",
+            "color": "color-text-pink"
+          },
+          "icon": {
+            "color": "color-text-pink"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "solid",
+          "color": "gray"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-gray",
+            "color": "color-text-on-gray"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "solid",
+          "color": "red"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-red",
+            "color": "color-text-on-red"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "solid",
+          "color": "orange"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-orange",
+            "color": "color-text-on-orange"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "solid",
+          "color": "yellow"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-yellow",
+            "color": "color-text-on-yellow"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "solid",
+          "color": "green"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-green",
+            "color": "color-text-on-green"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "solid",
+          "color": "teal"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-teal",
+            "color": "color-text-on-teal"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "solid",
+          "color": "blue"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-blue",
+            "color": "color-text-on-blue"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "solid",
+          "color": "purple"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-purple",
+            "color": "color-text-on-purple"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "solid",
+          "color": "pink"
+        },
+        "bindings": {
+          "root": {
+            "background-color": "color-pink",
+            "color": "color-text-on-pink"
+          }
+        }
+      }
+    ]
+  },
+  "guidelines": {
+    "do": [
+      "Pass the person's name as alt, or alt=\"\" when the name is written next to the avatar.",
+      "Always pass initials as children, even with src, so a slow or broken photo still shows something.",
+      "Use solid inside a Token or on a photo or gradient; use soft everywhere else.",
+      "Keep one hue per person across the page."
+    ],
+    "dont": [
+      "Don't put an icon on a solid avatar; there is no icon token for a hue solid.",
+      "Don't use the accent or a status color as the fill.",
+      "Don't let the avatar replace a visible name in lists, comments or assignee fields.",
+      "Don't use it for logos or product images; use a native img."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "code": "<Avatar alt=\"Ada Lovelace\">AL</Avatar>"
+    },
+    {
+      "title": "With photo",
+      "description": "The initials show until the photo loads, and stay if it fails.",
+      "code": "<Avatar src=\"/avatars/ada.jpg\" alt=\"Ada Lovelace\" color=\"blue\">\n  AL\n</Avatar>"
+    },
+    {
+      "title": "Next to a name",
+      "description": "The name is written next to the avatar, so alt is empty and the avatar is hidden from screen readers.",
+      "code": "<div className=\"flex items-center gap-sm\">\n  <Avatar alt=\"\" color=\"teal\" size=\"sm\">\n    GH\n  </Avatar>\n  <span className=\"text-sm text-text-primary\">Grace Hopper</span>\n</div>"
+    },
+    {
+      "title": "Without a name",
+      "description": "An icon on the soft variant, for a guest or a deleted account.",
+      "code": "<Avatar alt=\"Guest\">\n  <UserIcon size={16} weight=\"regular\" />\n</Avatar>"
+    }
+  ]
+}

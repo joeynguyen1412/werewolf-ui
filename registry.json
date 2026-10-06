@@ -173,7 +173,7 @@
       "name": "token",
       "type": "registry:ui",
       "title": "Token",
-      "description": "Pill that names a token or short machine value, on a soft hue pair (pink by default), with an optional 12px icon or color swatch, and an optional remove button (onRemove, removeLabel). Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "description": "Pill that names a token or short machine value, on a soft hue pair (pink by default), with an optional 12px icon, color swatch or 16px avatar, and an optional remove button (onRemove, removeLabel). Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "class-variance-authority@^0.7.1"
@@ -184,6 +184,25 @@
       "files": [
         {
           "path": "registry/werewolf/ui/token.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A person, team or workspace as a photo, or one or two initials on a hue pair when there is no photo. Variants: soft, solid. Sizes: sm, md, lg. The name goes on alt, required. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "dependencies": [
+        "@radix-ui/react-avatar@^1.2.7",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/avatar.tsx",
           "type": "registry:ui"
         }
       ]

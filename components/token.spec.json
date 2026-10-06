@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "token",
   "title": "Token",
-  "description": "Pill that names a design token or another short machine value (color-accent, spacing-md). Soft hue pair, pink by default, so it reads as a value and not a status. One optional leading element: a 12px icon, or a 12px swatch that shows a color token in the active mode. With onRemove it ends in a remove button, for picked values the user can take out.",
+  "description": "Pill that names a design token or another short machine value (color-accent, spacing-md). Soft hue pair, pink by default, so it reads as a value and not a status. One optional leading element: a 12px icon, a 12px swatch that shows a color token in the active mode, or a 16px Avatar for a person or team. With onRemove it ends in a remove button, for picked values the user can take out.",
   "status": "draft",
   "element": "span",
   "a11y": {
@@ -16,6 +16,7 @@
       "The remove button is a real button named by removeLabel, which must include the value (Remove spacing-md), since a page often holds several. The type requires removeLabel with onRemove.",
       "After a remove, move focus to the next token's remove button or back to the field the tokens belong to, so focus is not lost with the button.",
       "The remove button is 16px but its hit area is size-target-min (24px on mouse, 44px on touch).",
+      "The leading avatar is hidden from screen readers (aria-hidden), since the label names the person.",
       "The swatch and icon are decorative (aria-hidden). The text is the token name, so the meaning never depends on color.",
       "Text stays selectable, so a reader can copy the token name."
     ]
@@ -24,6 +25,7 @@
     "root": "The pill: soft hue fill, radius-full, compact type, 20px tall. Text in a paragraph with a Token uses leading-5.",
     "icon": "Optional Phosphor icon before the label, weight regular, 12px.",
     "swatch": "Optional 12px circle filled with the token color, with a border-strong edge.",
+    "avatar": "Optional Avatar before the label, drawn at 16px with 12px initials and pulled into the pill's padding, so the token stays 20px tall. Solid, since the soft fill would not stand out on the pill.",
     "remove": "Optional remove button at the end: a 16px circle around a 12px X in the token's hue. Neutral hover and pressed overlays, focus ring.",
     "hitArea": "Transparent ::before centered on the remove button, never smaller than size-target-min (24px on mouse, 44px on touch)."
   },
@@ -47,6 +49,10 @@
     "swatch": {
       "type": "string",
       "description": "CSS color for the leading swatch, usually var(--color-<token>) so it follows light and dark. Leave it out for tokens that are not colors."
+    },
+    "avatar": {
+      "type": "node",
+      "description": "A solid Avatar before the label, for a value that is a person or a team, such as a recipient: <Avatar variant=\"solid\" color=\"blue\" alt=\"\">A</Avatar>. One initial; the token sets its size."
     },
     "onRemove": {
       "type": "function",
@@ -197,11 +203,12 @@
       "Use it wherever docs or UI show a token name, in tables and inside running text.",
       "Add a swatch for color tokens, pointing at the token itself: swatch=\"var(--color-accent)\".",
       "Keep the label exactly as it is written in code.",
-      "Give a removable token a removeLabel with its value: Remove spacing-md."
+      "Give a removable token a removeLabel with its value: Remove spacing-md.",
+      "For a value that is a person or a team, lead with a solid Avatar and one initial."
     ],
     "dont": [
       "Don't use it for status or categories; that is Badge.",
-      "Don't put an icon and a swatch in the same token.",
+      "Don't put more than one leading element (icon, swatch or avatar) in the same token.",
       "Don't use it as a button or link on its own.",
       "Don't make a token removable when the user can't add it back; removing must be something they can undo."
     ]
@@ -224,6 +231,11 @@
       "title": "Removable",
       "description": "A picked value the user can take out. removeLabel names the button with the value.",
       "code": "<Token color=\"blue\" onRemove={removeToken} removeLabel=\"Remove font-size-md\">font-size-md</Token>"
+    },
+    {
+      "title": "With avatar",
+      "description": "A recipient the user picked. The token names the person, so the avatar's alt is empty.",
+      "code": "<Token\n  color=\"gray\"\n  avatar={<Avatar variant=\"solid\" color=\"blue\" alt=\"\">A</Avatar>}\n  onRemove={removeToken}\n  removeLabel=\"Remove ada@example.com\"\n>\n  ada@example.com\n</Token>"
     }
   ]
 }

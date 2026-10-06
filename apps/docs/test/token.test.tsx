@@ -4,7 +4,8 @@ import { RulerIcon } from "@phosphor-icons/react"
 
 import spec from "../../../components/token.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { Token, tokenRemoveClassName, tokenSwatchClassName, tokenVariants } from "@/registry/werewolf/ui/token"
+import { Avatar } from "@/registry/werewolf/ui/avatar"
+import { Token, tokenAvatarClassName, tokenRemoveClassName, tokenSwatchClassName, tokenVariants } from "@/registry/werewolf/ui/token"
 
 const tokenSpec = spec as ComponentSpec
 type Color = NonNullable<Parameters<typeof tokenVariants>[0]>["color"] & string
@@ -78,11 +79,33 @@ describe("Token", () => {
     expect(classes).not.toContain("px-sm")
   })
 
-  test("every spec example uses only Token and Phosphor icons", () => {
+  test("every spec example uses only Token, a leading Avatar and Phosphor icons", () => {
     for (const ex of tokenSpec.examples) {
       const tags = [...ex.code.matchAll(/<([A-Z]\w*)/g)].map((m) => m[1])
-      for (const t of tags) expect(t === "Token" || t.endsWith("Icon"), `${ex.title}: <${t}>`).toBe(true)
+      for (const t of tags) expect(t === "Token" || t === "Avatar" || t.endsWith("Icon"), `${ex.title}: <${t}>`).toBe(true)
+      // DESIGN.md 5.2: inside a Token the avatar is solid, and the token's label names the person.
+      for (const tag of ex.code.match(/<Avatar\b[^>]*>/g) ?? []) {
+        expect(tag, ex.title).toContain('variant="solid"')
+        expect(tag, ex.title).toContain('alt=""')
+      }
     }
+  })
+
+  test("a leading avatar is 16px with 12px initials, pulled into the padding, and hidden from screen readers", () => {
+    const markup = html(
+      <Token color="gray" avatar={<Avatar variant="solid" color="blue" alt="Ada">A</Avatar>}>
+        ada@example.com
+      </Token>
+    )
+    expect(markup).toMatch(/<span data-slot="token-avatar" aria-hidden="true" class="[^"]*"><span[^>]*data-slot="avatar"/)
+    const wrapper = new Set(tokenAvatarClassName.split(" "))
+    for (const c of ["-my-xs", "-ms-xs", "[&>[data-slot=avatar]]:size-4", "[&>[data-slot=avatar]]:text-xs"]) expect(wrapper).toContain(c)
+    // The avatar comes first, before the label.
+    expect(markup.indexOf("token-avatar")).toBeLessThan(markup.indexOf("ada@example.com"))
+  })
+
+  test("no avatar element without the avatar prop", () => {
+    expect(html(<Token>spacing-md</Token>)).not.toContain("token-avatar")
   })
 })
 
