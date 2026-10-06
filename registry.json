@@ -22,7 +22,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "Triggers an action. Variants: solid, secondary, destructive, destructive-soft. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "description": "Triggers an action. Variants: solid, secondary, ghost, destructive, destructive-soft. Sizes: sm, md, lg. iconOnly for a square icon button with a required aria-label. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
       "dependencies": [
         "@radix-ui/react-slot@^1.3.3",
         "class-variance-authority@^0.7.1"
@@ -41,7 +41,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "Single-line text field. Sizes: sm, md, lg. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "description": "Single-line text field. Sizes: sm, md, lg. Optional decorative leadingIcon and trailingIcon. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
       "dependencies": [
         "class-variance-authority@^0.7.1"
       ],
@@ -59,7 +59,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "Picks one value from a list. Sizes: sm, md, lg. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "description": "Picks one value from a list. Sizes: sm, md, lg. Options can be grouped under headings (SelectGroup, SelectLabel, SelectSeparator). Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
       "dependencies": [
         "@radix-ui/react-select@^2.3.7",
         "@phosphor-icons/react@^2.1.10",
@@ -79,7 +79,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "Switches between panels in place. Variants: underline, segmented. Sizes: sm, md, lg. Tabs show text, an icon and text, or only an icon. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "description": "Switches between panels in place. Variants: underline, segmented. Sizes: sm, md, lg. Tabs show text, an icon and text, or only an icon. fullWidth splits the width equally. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
       "dependencies": [
         "@radix-ui/react-tabs@^1.1.21",
         "class-variance-authority@^0.7.1"
@@ -114,10 +114,11 @@
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
-      "description": "Modal dialog with scrim and focus trap. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "description": "Modal dialog with scrim and focus trap. Sizes: sm, md, lg, xl, full. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
       "dependencies": [
         "@radix-ui/react-dialog@^1.1.23",
-        "@phosphor-icons/react@^2.1.10"
+        "@phosphor-icons/react@^2.1.10",
+        "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
         "@werewolf/utils",
@@ -172,8 +173,9 @@
       "name": "token",
       "type": "registry:ui",
       "title": "Token",
-      "description": "Pill that names a token or short machine value, on a soft hue pair (pink by default), with an optional 12px icon or color swatch. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "description": "Pill that names a token or short machine value, on a soft hue pair (pink by default), with an optional 12px icon or color swatch, and an optional remove button (onRemove, removeLabel). Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
       "dependencies": [
+        "@phosphor-icons/react@^2.1.10",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [

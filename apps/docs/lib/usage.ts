@@ -22,7 +22,8 @@ export const usage: Record<string, Usage> = {
       "Tag an item with a category the user reads but doesn't act on: Design, Beta.",
     ],
     whenNot: [
-      "Anything clickable, toggleable or removable, such as filter chips. Use Button.",
+      "Anything clickable or toggleable. Use Button.",
+      "A picked value the user can take out, such as an active filter. Use Token with a remove button.",
       "Naming a design token or another machine value. Use Token.",
       "Sentences or long labels. Keep a badge label short: Beta, Failed, New.",
     ],
@@ -31,6 +32,7 @@ export const usage: Record<string, Usage> = {
     when: [
       "Trigger an action on the current page: save, submit a form, open a dialog, delete an item.",
       "Mark the one main action of a view with the solid variant.",
+      "Quiet actions that repeat on every row or sit in a toolbar, with the ghost variant. An icon alone, with iconOnly and a label for screen readers.",
     ],
     whenNot: [
       "Going to another page. Use a link; for the look of a button, pass asChild and put the link inside, so it stays a real link.",
@@ -52,6 +54,7 @@ export const usage: Record<string, Usage> = {
     when: [
       "A short task that should block the page until it is done or cancelled, such as renaming a project.",
       "A confirmation that is not destructive.",
+      "A task that needs room, such as a table or a preview, with a larger size.",
     ],
     whenNot: [
       "Confirming a destructive action. Use AlertDialog.",
@@ -63,6 +66,7 @@ export const usage: Record<string, Usage> = {
     when: [
       "Single-line text the user types: a name, an email address, a search term, a number.",
       "Values the user can copy but not edit, such as an API key, with readOnly.",
+      "A field whose icon says what goes in, such as a magnifying glass for search, with leadingIcon.",
     ],
     whenNot: [
       "Text over several lines. Use a native textarea.",
@@ -74,6 +78,7 @@ export const usage: Record<string, Usage> = {
     when: [
       "Pick one value from a known list of options, such as the role of a team member.",
       "Fit a choice into the space of one field, next to an Input or Button of the same size.",
+      "A longer list split into labelled groups, with a line between them.",
     ],
     whenNot: [
       "A yes or no choice. Use a native checkbox.",
@@ -85,6 +90,7 @@ export const usage: Record<string, Usage> = {
     when: [
       "Split one page or card into a few sections the user switches between in place: Overview, Activity, Settings.",
       "Switch between views of the same content in a small space, such as files as a grid or a list, with the segmented look.",
+      "A segmented control across a phone screen, every tab an equal share, with fullWidth.",
     ],
     whenNot: [
       "Going to another page. Use a link; tabs swap panels in place.",
@@ -97,6 +103,7 @@ export const usage: Record<string, Usage> = {
     when: [
       "Show a design token name or another short machine value, in tables or inside running text.",
       "Show the color of a color token with a swatch next to its name.",
+      "Show values the user picked and can take out again, such as active filters, with onRemove.",
     ],
     whenNot: [
       "Status or categories. Use Badge.",

@@ -23,10 +23,16 @@ const tabsListVariants = cva("items-stretch gap-xs", {
       md: "h-element-md",
       lg: "h-element-lg",
     },
+    // The list fills its container and the tabs share it equally: a segmented control across a phone screen.
+    fullWidth: {
+      true: "flex w-full",
+      false: "",
+    },
   },
   defaultVariants: {
     variant: "underline",
     size: "md",
+    fullWidth: false,
   },
 })
 
@@ -69,11 +75,17 @@ const tabsTriggerVariants = cva(
         true: "aspect-square px-0",
         false: "",
       },
+      // Equal shares of a full-width list: flex-basis 0, so a long label does not take more than its share.
+      fullWidth: {
+        true: "min-w-0 flex-1",
+        false: "",
+      },
     },
     defaultVariants: {
       variant: "underline",
       size: "md",
       iconOnly: false,
+      fullWidth: false,
     },
   }
 )
@@ -83,10 +95,11 @@ const tabsContentClassName = "outline-hidden focus-visible:focus-ring"
 type TabsListVariant = NonNullable<VariantProps<typeof tabsListVariants>["variant"]>
 type TabsListSize = NonNullable<VariantProps<typeof tabsListVariants>["size"]>
 
-// The list owns variant and size; its triggers read them here, so they are set once per list.
-const TabsListContext = React.createContext<{ variant: TabsListVariant; size: TabsListSize }>({
+// The list owns variant, size and fullWidth; its triggers read them here, so they are set once per list.
+const TabsListContext = React.createContext<{ variant: TabsListVariant; size: TabsListSize; fullWidth: boolean }>({
   variant: "underline",
   size: "md",
+  fullWidth: false,
 })
 
 function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
@@ -95,14 +108,18 @@ function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive
 
 type TabsListProps = React.ComponentProps<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVariants>
 
-function TabsList({ className, variant = "underline", size = "md", ...props }: TabsListProps) {
-  const context = React.useMemo(() => ({ variant: variant ?? "underline", size: size ?? "md" }), [variant, size])
+function TabsList({ className, variant = "underline", size = "md", fullWidth = false, ...props }: TabsListProps) {
+  const context = React.useMemo(
+    () => ({ variant: variant ?? "underline", size: size ?? "md", fullWidth: fullWidth ?? false }),
+    [variant, size, fullWidth]
+  )
   return (
     <TabsListContext.Provider value={context}>
       <TabsPrimitive.List
         data-slot="tabs-list"
         data-variant={context.variant}
         data-size={context.size}
+        data-full-width={context.fullWidth || undefined}
         className={cn(tabsListVariants(context), className)}
         {...props}
       />
@@ -121,12 +138,12 @@ type TabsTriggerProps = React.ComponentProps<typeof TabsPrimitive.Trigger> &
   )
 
 function TabsTrigger({ className, iconOnly = false, ...props }: TabsTriggerProps) {
-  const { variant, size } = React.useContext(TabsListContext)
+  const { variant, size, fullWidth } = React.useContext(TabsListContext)
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       data-icon-only={iconOnly || undefined}
-      className={cn(tabsTriggerVariants({ variant, size, iconOnly }), className)}
+      className={cn(tabsTriggerVariants({ variant, size, iconOnly, fullWidth }), className)}
       {...props}
     />
   )

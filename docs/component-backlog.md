@@ -1,398 +1,575 @@
 # Component backlog
 
-Build order for registry components that are not on `main` yet. Specs use the same shape as `components/button.spec.json`: props, slots, states, anatomy, token bindings, a11y, examples.
+Build order for registry components that are not on `main` yet, the props each one should have, and the gaps in the components that are. Specs use the same shape as `components/button.spec.json`: props, slots, states, anatomy, token bindings, a11y, examples.
 
-**Already on main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token.
+Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
 
-**Shared rules for every new control**
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+
+## Priority
+
+Every prop row has a priority, so a long prop list still ships in small PRs.
+
+| Priority | Meaning |
+| --- | --- |
+| **P1** | Ships with the component (new components) or in the next PR (shipped components). Agents reach for it on the first prompt. |
+| **P2** | Next pass, once the P1 API has had review. Common, but there is a workaround (composition, `className`, a native element). |
+| **P3** | When a product screen needs it. Niche, or it needs a decision first. |
+| **Done** | On this branch, pending review (see DECISIONS 2026-10-06). |
+
+## Shared rules for every new control
 
 - Sizes `sm` | `md` | `lg` map to `size-element-*` when the control has a height.
 - Disabled uses `background-disabled` + `text-disabled` / `icon-disabled` for every variant.
-- Hit area: if visual size is under 44px on touch, extend with transparent `::before` to `size-target-min` (except replaced elements like `<input>` / `<textarea>`).
-- Icons: Phosphor, `regular` default, `fill` only when selected/on; 16px in sm/md, 20px in lg.
-- No hardcoded colors or spacing. No copied copy from other libraries.
-- Compound parts use `data-slot` kebab-case and named exports.
-- Prefer an MIT focus-trap / portal / roving-tabindex primitive when the control needs that behavior.
+- Hit area: if the visual size is under 44px on touch, extend it with a transparent `::before` to `size-target-min` (except replaced elements like `<input>` / `<textarea>`).
+- Icons: Phosphor, `regular` by default, `fill` only when selected or on; 16px in sm/md, 20px in lg.
+- No hardcoded colors or spacing. No copy taken from other libraries.
+- Compound parts use `data-slot` in kebab-case and named exports.
+- Prefer the MIT `@radix-ui/react-*` primitives when behavior needs a focus trap, a portal or roving tabindex.
+- Everything an icon-only control needs to be named is enforced by the type (`iconOnly` requires `aria-label`, `onRemove` requires `removeLabel`), not only by docs.
 
-Suggested build order is the section order below.
+## Prop naming conventions
 
----
+One name per idea across every component, so an agent that learned one component guesses the next one right. A new component uses these names or explains in its spec why not.
 
-## 1. Avatar
+| Idea | Prop names | Used by (shipped or planned) |
+| --- | --- | --- |
+| Look | `variant` | Button, Badge, Tabs, Card, Avatar, Toast, Accordion, Sidebar |
+| Hue of a soft or solid pair | `color` | Token, Avatar, Progress |
+| Height | `size` (`sm` \| `md` \| `lg`) | every control with a height |
+| Width of a floating panel | `size` (`sm` \| `md` \| `lg` \| `xl` \| `full`) | Dialog, Sheet |
+| Decorative icon before or after the text | `leadingIcon`, `trailingIcon` | Input, Select, Combobox, Button (P2), Accordion, DropdownMenu item |
+| Square control with only an icon | `iconOnly` (requires `aria-label`) | Button, TabsTrigger, Toggle |
+| Fills its container | `fullWidth` | TabsList, Button (P3) |
+| Async work in progress | `loading` | Button, Input, Combobox, AlertDialogAction |
+| Invalid value | `invalid` (sets `aria-invalid`) | every form control (P2), Field passes it down |
+| A built-in close or remove button | `show<Name>Button`, or `on<Action>` + `<action>Label` | `showCloseButton` on Dialog, Sheet, Popover; `onRemove` + `removeLabel` on Token |
+| Open state | `open`, `defaultOpen`, `onOpenChange` | Dialog, AlertDialog, Select, Popover, DropdownMenu, Sheet, Combobox, Tooltip |
+| Value | `value`, `defaultValue`, `onValueChange` | Select, Tabs, RadioGroup, Slider, Combobox, Tokenizer, Accordion |
+| Checked | `checked`, `defaultChecked`, `onCheckedChange` | Checkbox, Switch, DropdownMenu CheckboxItem |
+| Position of a floating panel | `side`, `align`, `sideOffset` | Tooltip, Popover, DropdownMenu, Select (P3) |
+| Orientation | `orientation` (`horizontal` \| `vertical`) | Tabs (P2), RadioGroup, Separator, Slider, Field |
 
-**Why first:** locked in DECISIONS (soft/solid); Token leading avatar lands with this PR; presale "Coming" lists it next.
+Avoid two ways to do one thing. When a prop duplicates composition that already works (an icon as a Button child and `leadingIcon`), the spec names one as the way to write it and the other as an alias, so generated code stays consistent.
 
-| Prop | Type | Default | Notes |
+## Gaps in shipped components
+
+| Component | Prop or export | Priority | Notes |
 | --- | --- | --- | --- |
-| `variant` | `soft` \| `solid` | `soft` | soft: `background-<hue>` + `text-<hue>`; solid: `<hue>` + `text-on-<hue>` |
-| `color` | `gray` \| `red` \| `orange` \| `yellow` \| `green` \| `teal` \| `blue` \| `purple` \| `pink` | `gray` | Hue pair only; never accent as a fill here |
-| `size` | `sm` \| `md` \| `lg` | `md` | Circle; map to fixed sizes (e.g. 24 / 32 / 40) from spacing or a dedicated size if added |
-| `src` | string? | — | Image URL; falls back to initials/icon when missing or error |
-| `alt` | string | — | Required when `src` is set |
-| `delayMs` | number? | — | Optional image load delay before showing fallback |
+| **Input** | `leadingIcon`, `trailingIcon` | Done | Decorative. With an icon, a group wrapper draws the field box; the input's focus ring, disabled look and danger border show on it through `:has()`. A press on the icon focuses the input. |
+| | `leadingText`, `trailingText` | P2 | Fixed text such as `https://`, `USD`, `kg`. Not named `prefix`: that is an existing HTML attribute. |
+| | `clearable` + `onClear` | P2 | A clear button when there is a value; Escape clears a search field. Named button ("Clear search"). |
+| | `showPasswordToggle` | P2 | `type="password"` only. Button with `aria-pressed`, label "Show password". |
+| | `loading` | P2 | Spinner at the end while a value is checked or searched. Needs Spinner. |
+| | `invalid` | P2 | Sets `aria-invalid`. Same on every form control. |
+| | `InputGroup`, `InputGroupAddon`, `InputGroupButton` | P2 | Compound for real controls inside the field (a button, a Kbd hint). The icon props stay decorative. |
+| | `type`: `date`, `time`, `file` | P3 | Native pickers need their own styling review. |
+| **Button** | `variant="ghost"` | Done | No fill or border until hover; neutral overlays. |
+| | `iconOnly` | Done | Square; the type requires `aria-label`. |
+| | `variant="soft"` | P2 | `accent-muted` + `text-on-muted`. For a strong but not main action. |
+| | `loading` + `loadingText` | P2 | Keeps the width, swaps the leading icon for Spinner, sets `aria-busy`, blocks clicks. Needs Spinner. |
+| | `leadingIcon`, `trailingIcon` | P2 | Alias for an icon child, so the icon size always matches the button size. Spec picks one as the way to write it. |
+| | `variant="link"` | P3 | Text-only action inside running text. |
+| | `fullWidth` | P3 | `className="w-full"` works today. |
+| **Select** | `SelectGroup`, `SelectLabel`, `SelectSeparator` | Done | Groups are labelled by their heading; the separator is decorative. |
+| | Spec: `required`, `open`, `defaultOpen`, `onOpenChange`, `dir` | Done | The primitive already supports them; now documented. |
+| | Item `leadingIcon`, `description` | P2 | Today's guideline says an option is one line of text; changing it is a design decision. |
+| | Trigger `leadingIcon`, `invalid` | P2 | A globe for language, a flag for country. |
+| | Content `position` (`item-aligned` \| `popper`), `side`, `align` | P3 | `item-aligned` is the current behavior. |
+| **Tabs** | `TabsList fullWidth` | Done | Tabs share the width equally. |
+| | `orientation="vertical"` | P2 | Settings pages with a side list of sections. |
+| | Overflow scroll for a long underline row | P2 | Behavior, no prop. |
+| | Example: a tab with a count (Badge) | P2 | Composition, no prop. |
+| | `activationMode` | P3 | The primitive supports `manual`; document when a panel is slow to render. |
+| **Badge** | `pink` | Done | Badge now has every category hue Token and Avatar have. |
+| | `dot` | P2 | A leading status dot on the `<hue>` solid. |
+| | `size` | P3 | `sm` \| `md`. |
+| **Token** | `onRemove` + `removeLabel` | Done | 16px remove button inside the 20px pill, `size-target-min` hit area. Tokenizer builds on it. |
+| | Leading `avatar` | P1 | Lands with the Avatar PR. |
+| | `disabled` | P2 | With `onRemove`: the value stays, the button goes. |
+| | `selected` (filter chip) | P3 | Makes Token a control (`aria-pressed`, hit area). Needs a decision: Token or Toggle. |
+| **Card** | `variant` (`outline` \| `elevated` \| `sunken`) | P2 | Elevated: `background-raised` + `shadow-low`. |
+| | `size` (padding) | P2 | Dense dashboards. |
+| | `interactive` / `asChild` | P2 | The whole card is one link: hover overlay, focus ring, no other controls inside. |
+| | `CardMedia` | P3 | Full-bleed image at the top. |
+| **Dialog** | `DialogContent size` (`sm` \| `md` \| `lg` \| `xl` \| `full`) | Done | `md` is the old 512px. |
+| | Spec: `defaultOpen`, `onOpenChange`, `modal` | Done | |
+| | `DialogBody` | P2 | Scrolls on its own; header and footer stay put. |
+| | `dismissible` | P3 | Stop a scrim click from closing a dialog with unsaved input. |
+| **AlertDialog** | Spec: `defaultOpen`, `onOpenChange` | Done | |
+| | Action `loading` | P2 | Keeps the dialog open while the action runs. Needs Button `loading`. |
+| | `AlertDialogMedia`, `size` | P3 | A warning icon above the title; `sm` \| `md`. |
 
-**Slots / parts:** `root`, `image`, `fallback` (initials or icon).
+## New components, in build order
 
-**Exports:** `Avatar`, `AvatarImage`, `AvatarFallback`.
+### 1. Avatar
 
-**Notes:** `radius-full`. Initials use one or two characters, `font-medium`. No `icon-on-<hue>` on solid (text only). Soft is default for lists; solid for Token leading and busy backgrounds.
+**Why first:** soft and solid are locked in DECISIONS; Token's leading avatar lands with this PR; the presale "Coming" list names it next.
 
----
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `variant` | `soft` \| `solid` | `soft` | P1 | soft: `background-<hue>` + `text-<hue>`; solid: `<hue>` + `text-on-<hue>` |
+| `color` | `gray` \| `red` \| `orange` \| `yellow` \| `green` \| `teal` \| `blue` \| `purple` \| `pink` | `gray` | P1 | Hue pair only; never accent as a fill here |
+| `size` | `sm` \| `md` \| `lg` | `md` | P1 | Circle, 24 / 32 / 40. No size token yet, see [Open questions](#open-questions) |
+| `src` | string? | | P1 | Image URL; falls back to initials or icon when missing or broken |
+| `alt` | string | | P1 | Required when `src` is set |
+| `delayMs` | number? | | P2 | Wait before showing the fallback, so a fast image doesn't flash initials |
+| `name` | string? | | P2 | Derives the initials (one or two letters) and, without `color`, a stable hue from the name |
+| `status` | `online` \| `away` \| `busy` \| `offline` | | P2 | Dot on the edge: `success` / `warning` / `danger` / `gray` solid with a `background-surface` ring. Also named in text (`aria-label` or visually hidden) |
+| `shape` | `circle` \| `square` | `circle` | P2 | Square (`radius-element`) for workspaces and orgs |
+| `size` `xs`, `xl` | | | P3 | 20 / 48 for dense lists and profile headers |
+| `AvatarGroup` | `max`, `size` | | P2 | Overlapping stack with a `+N` avatar; the group names the total |
 
-## 2. Label
+**Slots / parts:** `root`, `image`, `fallback` (initials or icon), `status`.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `htmlFor` | string? | — | Associates with control id |
-| `required` | boolean | `false` | Shows required marker; marker must not rely on color alone |
+**Exports:** `Avatar`, `AvatarImage`, `AvatarFallback`, `AvatarGroup` (P2).
 
-**Slots:** `root` (text), optional `hint` sibling is owned by Field, not Label.
+**Notes:** `radius-full`. Initials use one or two characters, `font-medium`. No `icon-on-<hue>` on solid (text only). Soft is the default for lists; solid for Token leading and busy backgrounds.
+
+### 2. Label
+
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `htmlFor` | string? | | P1 | Points at the control's id |
+| `required` | boolean | `false` | P1 | Shows a required marker; the marker must not rely on color alone |
+| `optional` | boolean | `false` | P2 | "(optional)" after the text, for forms where most fields are required |
+| `disabled` | boolean | `false` | P2 | `text-disabled`, matches a disabled control |
+| `size` | `sm` \| `md` | `md` | P3 | Follows the control size in dense forms |
+
+**Slots:** `root` (text). A `hint` sibling belongs to Field, not Label.
 
 **Notes:** `text-sm text-text-primary`. Not a substitute for Input's visible label rule.
 
----
+### 3. Field (form field shell)
 
-## 3. Field (form field shell)
+Groups label, control, description and error. Prefer it over hand-built stacks in examples.
 
-Groups label + control + description + error. Prefer this over ad-hoc stacks in examples.
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `name` | string? | | P1 | Optional; form wiring |
+| `orientation` | `vertical` \| `horizontal` | `vertical` | P1 | Horizontal: label beside the control |
+| `id` | string? | auto | P1 | Generated when missing; the control, description and error ids derive from it |
+| `required`, `disabled`, `invalid` | boolean | `false` | P1 | Passed down to Label and the control through context, so they are set once |
+| `label`, `description`, `error` | string? | | P2 | Shortcut for the common case, instead of the compound parts |
+| `showCount` + `maxLength` | | | P2 | "12 / 80" under the control, announced politely, not on every key |
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `name` | string? | — | Optional; wiring for forms |
-| `orientation` | `vertical` \| `horizontal` | `vertical` | Horizontal: label beside control |
+**Exports:** `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `FieldControl` (slot or wrapper).
 
-**Exports:** `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `FieldControl` (slot/wrapper).
+**A11y:** description and error wired with `aria-describedby`; an error sets `aria-invalid` on the control.
 
-**A11y:** Description and error wired with `aria-describedby`; error sets `aria-invalid` on the control.
+**Notes:** `gap-xs` from label to control; the error uses `text-text-danger`. Matches the Input preview pattern.
 
-**Notes:** Gap `gap-xs` label→control, error uses `text-text-danger`. Matches Input preview pattern.
+### 4. Textarea
 
----
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `size` | `sm` \| `md` \| `lg` | `md` | P1 | Padding and type aligned with Input; min-height per size |
+| `disabled` | boolean | `false` | P1 | |
+| `readOnly` | boolean | `false` | P1 | Same look as default; no hover restyle |
+| `rows` | number? | | P1 | Native rows |
+| `resize` | `none` \| `vertical` \| `both` | `vertical` | P1 | |
+| `invalid` | boolean | `false` | P2 | Sets `aria-invalid` |
+| `autoResize` | boolean | `false` | P2 | Grows with the text between `minRows` and `maxRows`, then scrolls |
+| `minRows`, `maxRows` | number? | | P2 | With `autoResize` |
+| `maxLength` + `showCount` | | | P2 | Same counter as Field |
 
-## 4. Textarea
+**States:** default, focus-visible, disabled, invalid (`aria-invalid` sets `border-border-danger`).
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `size` | `sm` \| `md` \| `lg` | `md` | Padding/type scale aligned with Input; min-height per size |
-| `disabled` | boolean | `false` | |
-| `readOnly` | boolean | `false` | Same look as default; no hover restyle |
-| `rows` | number? | — | Native rows |
-| `resize` | `none` \| `vertical` \| `both` | `vertical` | Token-friendly; avoid arbitrary resize classes if a utility exists |
+**Notes:** same fill and border as Input (`background-sunken`, `border-control`). `text-input` so iOS does not zoom. No `::before` hit area. Always pair with Label or Field in docs.
 
-**States:** default, focus-visible, disabled, invalid (`aria-invalid` → `border-border-danger`).
+### 5. Checkbox
 
-**Notes:** Same fill/border as Input (`background-sunken` or whatever Input uses, `border-control`). `text-input` so iOS does not zoom. No `::before` hit area. Always pair with Label/Field in docs.
-
----
-
-## 5. Checkbox
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `checked` | boolean \| `indeterminate` | — | Controlled |
-| `defaultChecked` | boolean | `false` | |
-| `disabled` | boolean | `false` | |
-| `required` | boolean | `false` | |
-| `name` / `value` | string? | — | Form |
-
-**Exports:** `Checkbox` (button role or a checkbox primitive). Optional `CheckboxGroup` later.
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `checked` | boolean \| `indeterminate` | | P1 | Controlled |
+| `defaultChecked` | boolean | `false` | P1 | |
+| `onCheckedChange` | fn | | P1 | Called with `true`, `false` or `indeterminate` |
+| `disabled` | boolean | `false` | P1 | |
+| `required` | boolean | `false` | P1 | |
+| `name` / `value` | string? | | P1 | Form |
+| `invalid` | boolean | `false` | P2 | Danger edge plus error text through Field |
+| `label`, `description` | string? | | P2 | Shortcut for a label (and a second line) next to the box, clickable |
+| `size` | `sm` \| `md` | `md` | P3 | |
+| `CheckboxGroup` | `value[]`, `onValueChange`, `orientation` | | P2 | A labelled group (`fieldset` + `legend`) |
 
 **States:** default, hover, pressed, focus-visible, checked, indeterminate, disabled, invalid.
 
-**Notes:** Box uses `radius-inner`. Checked fill `accent` with check icon `text-on-accent` (or equivalent). Hit area → `size-target-min`. Label is external (Field) or `children` next to the box.
+**Notes:** box uses `radius-inner`. Checked fill `accent` with the check in `icon-on-accent`. Hit area to `size-target-min`. The label is external (Field) or `children` next to the box.
 
----
+### 6. RadioGroup
 
-## 6. RadioGroup
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` / `defaultValue` | string | — | |
-| `onValueChange` | fn | — | |
-| `disabled` | boolean | `false` | |
-| `orientation` | `vertical` \| `horizontal` | `vertical` | |
-| `name` | string? | — | |
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `value` / `defaultValue` | string | | P1 | |
+| `onValueChange` | fn | | P1 | |
+| `disabled` | boolean | `false` | P1 | |
+| `orientation` | `vertical` \| `horizontal` | `vertical` | P1 | |
+| `name` | string? | | P1 | |
+| `required` | boolean | `false` | P1 | |
+| `loop` | boolean | `true` | P2 | Arrow keys wrap from last to first |
+| `variant` | `default` \| `card` | `default` | P2 | Card: each option is a bordered tile with a title and description (plan pickers) |
+| `size` | `sm` \| `md` | `md` | P3 | Same scale as Checkbox |
 
 **Exports:** `RadioGroup`, `RadioGroupItem`.
 
-**Item props:** `value`, `disabled`, `id`.
+**Item props:** `value`, `disabled`, `id` (P1); `label`, `description` (P2).
 
-**Notes:** Same size language as Checkbox. One tab stop in the group; arrows move selection (APG).
+**Notes:** same size language as Checkbox. One tab stop for the group; arrows move the selection (APG).
 
----
+### 7. Switch
 
-## 7. Switch
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `checked` / `defaultChecked` | boolean | `false` | P1 | |
+| `onCheckedChange` | fn | | P1 | |
+| `disabled` | boolean | `false` | P1 | |
+| `size` | `sm` \| `md` | `md` | P1 | Track height; keep the touch hit area |
+| `name` / `value` | string? | | P1 | Form |
+| `required` | boolean | `false` | P2 | |
+| `label`, `description` | string? | | P2 | Shortcut for the label and a second line |
+| `labelPosition` | `start` \| `end` | `end` | P2 | Settings rows put the switch at the end |
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `checked` / `defaultChecked` | boolean | `false` | |
-| `onCheckedChange` | fn | — | |
-| `disabled` | boolean | `false` | |
-| `size` | `sm` \| `md` | `md` | Track height; keep touch hit area |
+**Notes:** track `radius-full`. Off: sunken with a border; on: `accent`. Thumb raised, `shadow-low` if needed. Never for mutually exclusive choices (use RadioGroup). The change applies at once; a switch that needs Save is a Checkbox.
 
-**Notes:** Track `radius-full`. Off: sunken/border; on: `accent`. Thumb raised/white with shadow-low if needed. Do not use for mutually exclusive choices (use Radio). Label external.
+### 8. Separator
 
----
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `orientation` | `horizontal` \| `vertical` | `horizontal` | P1 | |
+| `decorative` | boolean | `true` | P1 | When false, `role="separator"` |
+| `label` | string? | | P2 | Text in the middle, such as "or" between two sign-in options |
+| `variant` | `solid` \| `dashed` | `solid` | P3 | |
 
-## 8. Separator
+**Notes:** `border-border`, 1px (`border-t` / `border-s`). Used in menus, card sections and toolbars.
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `orientation` | `horizontal` \| `vertical` | `horizontal` | |
-| `decorative` | boolean | `true` | If false, expose `role="separator"` |
+### 9. Skeleton
 
-**Notes:** `bg-border` or `border-border` 1px. Used in menus, card sections, toolbars.
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `shape` | `text` \| `circular` \| `rectangular` | `text` | P1 | circular for an avatar; text for a line |
+| `width` / `height` | string? | | P1 | Prefer `className` with size utilities |
+| `lines` | number | `1` | P2 | Several text lines, the last one shorter |
+| `animate` | boolean | `true` | P2 | Pulse; none under `prefers-reduced-motion` |
 
----
+**Notes:** muted fill (`background-sunken`). `aria-hidden`; the region that loads sets `aria-busy`.
 
-## 9. Skeleton
+### 10. Tooltip
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `shape` | `text` \| `circular` \| `rectangular` | `text` | circular → avatar pulse; text → line |
-| `width` / `height` | string? | — | Prefer className + tokens over arbitrary where possible |
-
-**Notes:** Pulse or shimmer with muted fill (`background-sunken` / disabled). `aria-hidden` when decorative; page should use `aria-busy` on the live region.
-
----
-
-## 10. Tooltip
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `delayDuration` | number | `200` | Match `duration-medium` spirit |
-| `side` | `top` \| `right` \| `bottom` \| `left` | `top` | |
-| `sideOffset` | number | `4` | spacing-xs |
-| `disabled` | boolean | `false` | |
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `content` | node | | P1 | Shortcut: `<Tooltip content="Copy">` around the trigger, no compound parts needed |
+| `delayDuration` | number | `200` | P1 | |
+| `side` | `top` \| `right` \| `bottom` \| `left` | `top` | P1 | |
+| `align` | `start` \| `center` \| `end` | `center` | P1 | |
+| `sideOffset` | number | `4` | P1 | `spacing-xs` |
+| `disabled` | boolean | `false` | P1 | |
+| `open` / `defaultOpen` / `onOpenChange` | | | P2 | Controlled for tours and tests |
+| `shortcut` | string? | | P2 | Kbd after the text: "Copy ⌘C" |
+| `showArrow` | boolean | `false` | P3 | |
+| Provider `skipDelayDuration` | number | `300` | P2 | Moving between toolbar buttons shows the next tooltip at once |
 
 **Exports:** `TooltipProvider`, `Tooltip`, `TooltipTrigger`, `TooltipContent`.
 
-**Notes:** Surface `background-raised` + `shadow-med` + `ring-1 ring-border` (not `border` with shadow). `text-sm`. Esc and blur dismiss. No rich interactive content (use Popover).
+**Notes:** surface `background-raised` + `shadow-med` + an edge (border or ring, see [Open questions](#open-questions)). `text-sm`. Escape and blur dismiss. No interactive content (use Popover). Never the only name of an icon button: the button still needs `aria-label`.
 
----
+### 11. Popover
 
-## 11. Popover
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `open` / `defaultOpen` | boolean | | P1 | |
+| `onOpenChange` | fn | | P1 | |
+| `modal` | boolean | `false` | P1 | |
+| Content `side`, `align`, `sideOffset` | | | P1 | |
+| Content `showCloseButton` | boolean | `false` | P2 | Corner close like Dialog |
+| Content `showArrow` | boolean | `false` | P3 | |
+| Content `collisionPadding` | number | `8` | P3 | |
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `open` / `defaultOpen` | boolean | — | |
-| `onOpenChange` | fn | — | |
-| `modal` | boolean | `false` | |
+**Exports:** `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverClose` (P2).
 
-**Exports:** `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`.
+**Notes:** same raised surface as Tooltip and Select content. Focus returns to the trigger on close. For a menu of actions, use DropdownMenu.
 
-**Content props:** `side`, `align`, `sideOffset`.
+### 12. DropdownMenu
 
-**Notes:** Same raised surface recipe as Tooltip/Select content. Focus return on close. For menus of actions, prefer DropdownMenu.
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `open` / `defaultOpen` / `onOpenChange` | | | P1 | |
+| `modal` | boolean | `true` | P1 | |
+| `dir` | `ltr` \| `rtl` | | P2 | |
+| Content `side`, `align`, `sideOffset`, `loop` | | | P1 | |
 
----
+**Exports:** `DropdownMenu`, `Trigger`, `Content`, `Item`, `CheckboxItem`, `RadioGroup`, `RadioItem`, `Label`, `Separator`, `Shortcut`, `Group`, `Portal` (P1); `Sub`, `SubTrigger`, `SubContent` (P2).
 
-## 12. DropdownMenu
+**Item props:** `disabled`, `destructive` (danger text), `inset` (P1); `leadingIcon`, `shortcut` (string, instead of the compound part), `asChild` for links (P1); `description` (P2).
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `open` / `onOpenChange` | — | — | |
-| `dir` | `ltr` \| `rtl` | — | Optional |
+**Notes:** `shadow-med`, `radius-container`, `background-raised`, an edge (see [Open questions](#open-questions)). Item height `size-element-md`, `radius-inner`. Keyboard per the APG menu pattern. Shortcut text: mono, `text-text-tertiary`.
 
-**Exports:** `DropdownMenu`, `Trigger`, `Content`, `Item`, `CheckboxItem`, `RadioItem`, `Label`, `Separator`, `Shortcut`, `Sub`, `SubTrigger`, `SubContent`, `Group`, `Portal`.
+### 13. Sheet (drawer)
 
-**Item props:** `disabled`, `destructive` (boolean → danger text), `inset`.
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `side` | `top` \| `right` \| `bottom` \| `left` | `right` | P1 | |
+| `open` / `defaultOpen` / `onOpenChange` | | | P1 | |
+| `showCloseButton` | boolean | `true` | P1 | Unlike AlertDialog |
+| `size` | `sm` \| `md` \| `lg` \| `full` | `md` | P1 | Width for left and right, height for top and bottom |
+| `dismissible` | boolean | `true` | P3 | |
+| `showHandle` | boolean | `false` | P3 | Grab handle on a bottom sheet |
 
-**Notes:** `shadow-med`, `radius-container`, `background-raised`, `ring-1 ring-border`. Item height ~ `size-element-sm`/`md`, `radius-inner`. Keyboard per APG menu. Shortcut text: mono, `text-text-tertiary`.
+**Exports:** the same compound shape as Dialog: `Sheet`, `Trigger`, `Portal`, `Overlay`, `Content`, `Header`, `Body` (P2), `Footer`, `Title`, `Description`, `Close`.
 
----
+**Notes:** scrim `overlay-scrim`. Content `radius-page` on the inner corners, `shadow-high`, `background-raised`. Motion `duration-slow` + `ease-enter` / `ease-exit`, a fade only under reduced motion. Escape and a scrim click dismiss (unlike AlertDialog).
 
-## 13. Sheet (drawer)
+### 14. Toast
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `side` | `top` \| `right` \| `bottom` \| `left` | `right` | |
-| `open` / `onOpenChange` | — | — | |
-| `showCloseButton` | boolean | `true` | Unlike AlertDialog |
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `variant` | `default` \| `success` \| `danger` \| `warning` | `default` | P1 | Status icon on a neutral surface |
+| `title` | string | | P1 | |
+| `description` | string? | | P1 | |
+| `duration` | number | `4000` | P1 | Paused while hovered or focused |
+| `action` | `{ label, onClick }`? | | P1 | One button; the same action must also be reachable outside the toast |
+| `dismissible` | boolean | `true` | P1 | Close button, named "Dismiss" |
+| `icon` | node? | | P2 | Replaces the status icon |
+| `id` | string? | | P2 | Update or replace a toast that is already shown |
+| `onDismiss` | fn | | P2 | |
+| `toast.promise` | | | P2 | One toast that moves from loading to success or error |
+| Toaster `position` | `top-right` \| `top-center` \| `bottom-right` \| `bottom-center` | `bottom-right` | P2 | |
+| Toaster `max` | number | `3` | P2 | Older toasts collapse |
 
-**Exports:** Same compound shape as Dialog: `Sheet`, `Trigger`, `Portal`, `Overlay`, `Content`, `Header`, `Footer`, `Title`, `Description`, `Close`.
+**Exports:** `Toaster` (viewport), `toast()` helper, `Toast`, `ToastTitle`, `ToastDescription`, `ToastClose`, `ToastAction`.
 
-**Notes:** Scrim `overlay-scrim`. Content `radius-page` on the inner corners, `shadow-high`, `background-surface` or raised. Motion `duration-slow` + `ease-enter`/`exit`. Esc and scrim dismiss (unlike AlertDialog).
+**Notes:** inverse or raised surface (DESIGN lists toasts under inverse). Never takes focus like a dialog. Status toasts are a polite live region; errors that block work belong in the page, not a toast.
 
----
+### 15. Progress
 
-## 14. Toast
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `value` | number \| `null` | | P1 | `null` is indeterminate |
+| `max` | number | `100` | P1 | |
+| `size` | `sm` \| `md` | `md` | P1 | Track thickness |
+| `label` | `none` \| `percent` \| `value` | `none` | P1 | Visible text is optional; `aria-valuetext` is always set |
+| `formatValue` | fn | | P2 | "3 of 12 files" |
+| `color` | `accent` \| `success` \| `warning` \| `danger` | `accent` | P2 | Status only when the value means it (storage almost full) |
+| `shape` | `linear` \| `circular` | `linear` | P3 | |
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `variant` | `default` \| `success` \| `danger` \| `warning` | `default` | Soft status fills or icon + neutral surface |
-| `duration` | number | `4000` | |
-| `action` | `{ label, onClick }`? | — | Optional button |
+**Notes:** track sunken, fill accent. Indeterminate motion stops under `prefers-reduced-motion`.
 
-**Exports:** `ToastProvider` / viewport, `toast()` helper or `Toaster`, `Toast`, `ToastTitle`, `ToastDescription`, `ToastClose`, `ToastAction`.
+### 16. Spinner (loading icon)
 
-**Notes:** Inverse or raised surface per DESIGN (toasts listed under inverse). Do not block focus like a dialog. Stack from a corner; max visible count documented in spec.
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `size` | `sm` \| `md` \| `lg` | `md` | P1 | 16 / 20 / 24 |
+| `label` | string | `"Loading"` | P1 | Visually hidden by default |
+| `tone` | `secondary` \| `accent` \| `current` | `secondary` | P1 | `current` takes the text color, for Button `loading` on any variant |
 
----
+**Notes:** Phosphor `CircleNotchIcon` or an SVG arc. Slower or still under reduced motion. Prefer Progress when the amount is known.
 
-## 15. Progress
+### 17. Slider
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` | number \| `null` | — | `null` → indeterminate |
-| `max` | number | `100` | |
-| `size` | `sm` \| `md` | `md` | Track thickness |
-| `label` | `none` \| `percent` \| `value` | `none` | Visible text optional; always expose valuetext to AT |
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `value` / `defaultValue` | number[] | | P1 | Several thumbs ready; one thumb in v1 is fine |
+| `onValueChange` | fn | | P1 | While dragging |
+| `onValueCommit` | fn | | P1 | On release; for saving or fetching |
+| `min` / `max` / `step` | number | 0 / 100 / 1 | P1 | |
+| `disabled` | boolean | `false` | P1 | |
+| `orientation` | `horizontal` \| `vertical` | `horizontal` | P1 | |
+| `name` | string? | | P2 | Form |
+| `size` | `sm` \| `md` | `md` | P2 | Track and thumb |
+| `showValue` + `formatValue` | | | P2 | Value above the thumb while dragging, and as `aria-valuetext` |
+| `marks` | `{ value, label? }[]` | | P2 | Ticks under the track |
+| `minStepsBetweenThumbs` | number | `0` | P3 | Range sliders |
 
-**Notes:** Track sunken; fill accent. Indeterminate: motion under `prefers-reduced-motion` safe.
+**Exports:** `Slider`, `SliderTrack`, `SliderRange`, `SliderThumb` (or a single compound).
 
----
+**Notes:** track sunken, range accent, thumb raised with a focus ring. Thumb hit area at least `size-target-min`. Every thumb needs a name (`aria-label` per thumb in a range).
 
-## 16. Spinner (loading icon)
+### 18. Accordion
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `size` | `sm` \| `md` \| `lg` | `md` | 16 / 20 / 24 |
-| `label` | string | `"Loading"` | Visually hidden by default |
-
-**Notes:** Phosphor `CircleNotch` or SVG arc; `text-icon-secondary` / accent. Prefer Progress for determinate.
-
----
-
-## 17. Slider
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `value` / `defaultValue` | number[] | — | Multi-thumb ready; v1 single thumb OK |
-| `min` / `max` / `step` | number | 0 / 100 / 1 | |
-| `disabled` | boolean | `false` | |
-| `orientation` | `horizontal` \| `vertical` | `horizontal` | |
-
-**Exports:** `Slider`, `SliderTrack`, `SliderRange`, `SliderThumb` (or single compound).
-
-**Notes:** Track sunken; range accent; thumb raised + focus ring. Hit area on thumb ≥ `size-target-min`.
-
----
-
-## 18. Accordion
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `type` | `single` \| `multiple` | `single` | |
-| `collapsible` | boolean | `true` | For single |
-| `value` / `defaultValue` | string \| string[] | — | |
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `type` | `single` \| `multiple` | `single` | P1 | |
+| `collapsible` | boolean | `true` | P1 | For single |
+| `value` / `defaultValue` / `onValueChange` | string \| string[] | | P1 | |
+| `headingLevel` | `2` \| `3` \| `4` | `3` | P1 | The trigger sits in a real heading at the right level for the page |
+| Item `disabled` | boolean | `false` | P1 | |
+| Trigger `leadingIcon` | node | | P2 | |
+| `variant` | `default` \| `card` | `default` | P2 | Card: each item is a bordered tile |
 
 **Exports:** `Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionContent`.
 
-**Notes:** Trigger row height `size-element-md`; chevron rotates. Content motion `duration-medium`. Borders `border-border` between items.
+**Notes:** trigger row `size-element-md`; the caret turns. Content motion `duration-medium`, none under reduced motion. `border-border` between items.
 
----
+### 19. Breadcrumb
 
-## 19. Breadcrumb
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `separator` | node | caret | P2 | Phosphor caret by default |
+| `maxItems` | number? | | P2 | Collapses the middle into a menu behind `BreadcrumbEllipsis` |
 
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| — | — | — | Mostly compound; no variant prop in v1 |
+**Exports:** `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink` (with `asChild`), `BreadcrumbPage`, `BreadcrumbSeparator`, `BreadcrumbEllipsis` (P1).
 
-**Exports:** `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage`, `BreadcrumbSeparator`, `BreadcrumbEllipsis`.
+**Notes:** the current page is text (`text-primary`, `aria-current="page"`), ancestors are links (`text-secondary`, underline on hover). `aria-label="Breadcrumb"` on the nav.
 
-**Notes:** Current page is text (`text-primary`), ancestors are links (`text-secondary` / accent underline). Separator: Phosphor caret or `/` in mono. `aria-label="Breadcrumb"`.
+### 20. Pagination
 
----
-
-## 20. Pagination
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `page` | number | — | Controlled |
-| `pageCount` | number | — | |
-| `onPageChange` | fn | — | |
-| `siblingCount` | number | `1` | |
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `page` | number | | P1 | Controlled |
+| `pageCount` | number | | P1 | |
+| `onPageChange` | fn | | P1 | |
+| `siblingCount` | number | `1` | P1 | |
+| `getHref` | fn? | | P1 | Real links when pages have URLs; buttons otherwise |
+| `boundaryCount` | number | `1` | P2 | Pages always shown at each end |
+| `showFirstLast` | boolean | `false` | P2 | |
+| `size` | `sm` \| `md` | `md` | P2 | |
+| `variant` | `full` \| `compact` \| `simple` | `full` | P2 | simple: "Page 2 of 10" with previous and next only |
+| `disabled` | boolean | `false` | P3 | While a page loads |
 
 **Exports:** `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, `PaginationEllipsis`.
 
-**Notes:** Links or buttons styled like `Button` secondary/sm. Disabled prev/next at ends. `aria-current="page"`.
+**Notes:** items look like Button `secondary` / `ghost` at `sm`. Previous and next disabled at the ends. `aria-current="page"` on the current page; the nav is labelled "Pagination".
 
----
+### 21. Table
 
-## 21. Table
-
-| Prop | Type | Default | Notes |
-| --- | --- | --- | --- |
-| — | — | — | Presentational wrappers first; data features later |
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| Cell `align` | `start` \| `center` \| `end` | `start` | P1 | Numbers end-aligned |
+| Cell `numeric` | boolean | `false` | P1 | Mono, tabular figures, end-aligned |
+| `size` | `sm` \| `md` \| `lg` | `md` | P2 | Row height (density) |
+| `stickyHeader` | boolean | `false` | P2 | |
+| `striped` | boolean | `false` | P3 | |
+| Head `sortDirection` | `ascending` \| `descending` \| `none` | | P2 | Sets `aria-sort`, shows the caret |
+| Head `onSort` | fn | | P2 | Turns the header into a button |
+| Row `selected` | boolean | `false` | P2 | With a Checkbox column; `aria-selected` |
+| `TableEmpty` | | | P2 | One full-width row for "no results" |
 
 **Exports:** `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.
 
-**Notes:** `radius-none` full-bleed OK. Header `text-secondary` / `font-medium`. Row hover `overlay-hover`. Numeric cells: mono tabular. Checkbox column uses Checkbox. Sorting headers: button + Phosphor caret; v1 can document without built-in sort state.
+**Notes:** full-bleed with `radius-none` is fine. Header `text-secondary` / `font-medium`. Row hover `overlay-hover`. Data features beyond sorting state are out of scope for v1.
 
----
+### 22. Combobox (searchable select)
 
-## 22. Combobox (searchable select)
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `value` / `defaultValue` | string | | P1 | |
+| `onValueChange` | fn | | P1 | |
+| `open` / `onOpenChange` | | | P1 | |
+| `disabled` | boolean | `false` | P1 | |
+| `size` | `sm` \| `md` \| `lg` | `md` | P1 | Trigger uses Input sizing |
+| `placeholder` | string? | | P1 | |
+| `emptyText` | string | | P1 | When the filter has no hits; Writer supplies final copy |
+| `name` | string? | | P1 | Form |
+| `invalid` | boolean | `false` | P2 | |
+| `onSearchChange` | fn | | P2 | Async search; the app filters |
+| `loading` | boolean | `false` | P2 | Spinner and a polite "Loading" while results arrive |
+| `clearable` | boolean | `false` | P2 | |
+| `leadingIcon` | node | | P2 | |
+| `creatable` | boolean | `false` | P3 | "Create <text>" as the last option |
+| `multiple` | boolean | `false` | P3 | Or Tokenizer, see below |
 
-| Prop | Type | Default | Notes |
+**Exports:** `Combobox`, `ComboboxInput`, `ComboboxContent`, `ComboboxItem`, `ComboboxGroup`, `ComboboxEmpty`. Pick one naming shape and keep it across Combobox and Tokenizer.
+
+**Notes:** builds on the Select list and an Input. Do after Select and Popover are stable. APG combobox with list autocomplete.
+
+### 23. Tokenizer (multi-value chips)
+
+**Name reserved** (DECISIONS): a multi-value input that renders `Token` chips. Do not ship it under the name `Token`.
+
+| Prop | Type | Default | Priority | Notes |
+| --- | --- | --- | --- | --- |
+| `value` / `defaultValue` | string[] | `[]` | P1 | |
+| `onValueChange` | fn | | P1 | |
+| `placeholder` | string? | | P1 | |
+| `disabled` | boolean | `false` | P1 | |
+| `size` | `sm` \| `md` \| `lg` | `md` | P1 | |
+| `max` | number? | | P1 | Optional cap |
+| `name` | string? | | P1 | One hidden input per value |
+| `separators` | string[] | `["Enter", ","]` | P2 | Keys that turn the text into a token; paste splits on them too |
+| `validate` | fn | | P2 | Rejects a value with a message (not an email) |
+| `allowDuplicates` | boolean | `false` | P2 | |
+| `suggestions` | string[] | | P2 | Reuses the Combobox list |
+| `maxVisible` | number? | | P3 | "+3 more" after N tokens |
+| `invalid` | boolean | `false` | P2 | |
+
+**Exports:** `Tokenizer`, `TokenizerInput`, `TokenizerList` (or a single root). Each value is a `Token` with `onRemove`; Backspace in an empty input removes the last one, and focus moves to the input after a remove.
+
+**Notes:** field look matches Input.
+
+### 24. Calendar / DatePicker (later)
+
+Ship only when a product screen needs it. A thin Calendar grid plus a Popover DatePicker.
+
+| Prop (DatePicker) | Type | Priority | Notes |
 | --- | --- | --- | --- |
-| `value` / `defaultValue` | string | — | |
-| `onValueChange` | fn | — | |
-| `open` / `onOpenChange` | — | — | |
-| `disabled` | boolean | `false` | |
-| `size` | `sm` \| `md` \| `lg` | `md` | Trigger = Input sizing |
-| `placeholder` | string? | — | |
-| `emptyText` | string | — | When filter has no hits; Writer supplies final copy |
+| `value` / `onValueChange` | Date \| range | P1 | v1 single date |
+| `mode` | `single` \| `range` | P2 | |
+| `disabled` | boolean \| fn | P1 | A function disables single days |
+| `minDate` / `maxDate` | Date | P1 | |
+| `locale` | string | P1 | |
+| `weekStartsOn` | `0` to `6` | P2 | Follows the locale by default |
+| `numberOfMonths` | number | P3 | Two for ranges |
+| `placeholder`, `clearable`, `size`, `invalid` | | P2 | Same as Input |
 
-**Exports:** `Combobox`, `ComboboxTrigger` / Input, `ComboboxContent`, `ComboboxItem`, `ComboboxEmpty` (pick one naming shape and keep it consistent).
+**Notes:** separate PR; heavy a11y (APG date picker dialog). Not required for the MVP registry.
 
-**Notes:** Builds on Select patterns + filter input. Prefer after Select/Popover are stable.
+### 25. Sidebar / Navigation (later)
 
----
+App shell navigation. A large surface; design it after Avatar, Sheet and Tooltip exist.
 
-## 23. Tokenizer (multi-value chips)
+**Likely exports:** `SidebarProvider`, `Sidebar`, `SidebarHeader`, `SidebarContent`, `SidebarFooter`, `SidebarSection`, `SidebarItem`, `SidebarTrigger`.
 
-**Name reserved** (DECISIONS): multi-select input that renders `Token` chips. Do not ship under the name `Token`.
-
-| Prop | Type | Default | Notes |
+| Prop | Type | Priority | Notes |
 | --- | --- | --- | --- |
-| `value` / `defaultValue` | string[] | `[]` | |
-| `onValueChange` | fn | — | |
-| `placeholder` | string? | — | |
-| `disabled` | boolean | `false` | |
-| `size` | `sm` \| `md` \| `lg` | `md` | |
-| `max` | number? | — | Optional cap |
+| `collapsed` / `defaultCollapsed` / `onCollapsedChange` | boolean | P1 | |
+| `collapsible` | `icon` \| `offcanvas` \| `none` | P1 | icon: a rail of icons with Tooltips |
+| `side` | `left` \| `right` | P2 | |
+| `variant` | `default` \| `inset` \| `floating` | P3 | |
+| Item `active` | boolean | P1 | `aria-current="page"`; the icon switches to `fill` (DESIGN 9.1) |
+| Item `asChild` / `href` | | P1 | Items are links |
+| Item `count` | number? | P2 | Badge after the label |
 
-**Exports:** `Tokenizer`, `TokenizerInput`, `TokenizerList` (or single root). Uses `Token` for each value; backspace removes last; paste splits.
+**Notes:** below the `md` breakpoint the sidebar becomes a Sheet. A keyboard shortcut to toggle it is documented in its Tooltip.
 
-**Notes:** Field chrome matches Input. Suggestions list can reuse Combobox list.
+## Proposed new components
 
----
+Not in the build order yet. For Chief of Staff to place.
 
-## 24. Calendar / DatePicker (later)
-
-Ship only when needed for product UI. Prefer a thin Calendar grid + Popover DatePicker.
-
-| Prop (DatePicker) | Type | Notes |
+| Component | Why | Key props |
 | --- | --- | --- |
-| `value` / `onChange` | Date \| range | v1 single date |
-| `disabled` | boolean \| fn | |
-| `locale` | string | |
+| **Alert** (inline banner) | DESIGN mentions banners; nothing on main shows a status inside the page. Name check: agents may confuse it with AlertDialog | `variant` (`info` \| `success` \| `warning` \| `danger`), `title`, `icon`, `action`, `dismissible` |
+| **Kbd** | Shortcut hints in Tooltip, DropdownMenu, Input | `size`; mono, `radius-inner`, sunken fill |
+| **Toggle**, **ToggleGroup** | Toolbar on/off buttons (bold, italic), single or multiple choice | `pressed` / `onPressedChange`, `variant`, `size`, `iconOnly`; group `type`, `value` |
+| **Collapsible** | One show-more section without Accordion | `open` / `defaultOpen` / `onOpenChange` |
+| **ScrollArea** | Scrollable panels with a styled scrollbar | `orientation`, `type` |
+| **EmptyState** | No results, first use | `icon`, `title`, `description`, `action` |
+| **Link** | Underlined text links (dark `text-accent` equals `text-primary`, so links must be underlined) | `variant` (`default` \| `subtle`), `external` |
+| **NumberInput** | Quantities with step buttons | `min`, `max`, `step`, `format`, the Input props |
+| **InputOTP** | One-time codes | `length`, `pattern`, `onComplete` |
+| **FileUpload** (dropzone) | Attachments | `accept`, `multiple`, `maxSize`, `onFilesChange` |
+| **Command** (palette) | Search everything, run actions | `open`, groups, empty text; shares the Combobox list |
+| **HoverCard** | Preview of a linked user or item | `openDelay`, `closeDelay`, `side` |
+| **ContextMenu** | Right-click menus | same items as DropdownMenu |
+| **Stepper** | Steps of a flow in order (Tabs must not be used for this) | `steps`, `current`, `orientation` |
 
-**Notes:** Separate PR; heavy a11y. Not required for MVP registry.
+## Open questions
 
----
-
-## 25. Sidebar / Navigation (later)
-
-App shell nav. Large surface; design after Avatar, Sheet, and Tooltip exist.
-
-**Likely exports:** `SidebarProvider`, `Sidebar`, `SidebarHeader`, `SidebarContent`, `SidebarFooter`, `SidebarItem`, `SidebarSection`.
-
-**Props to expect:** `collapsed` boolean, `collapsible` mode; item `active` uses icon `fill` (DESIGN 9.1).
-
----
+1. **Edge of floating surfaces.** This backlog first said `ring-1 ring-border` (not `border` with a shadow) for Tooltip, Popover and DropdownMenu, but Select content and Dialog ship `border border-border` with a shadow. Pick one for every floating surface and update the shipped ones in the same PR.
+2. **Avatar sizes.** 24 / 32 / 40px have no token. Use the numeric size scale (`size-6`, `size-8`, `size-10`) or add `size-avatar-*` tokens (a design decision, Joey).
+3. **Disabled ghost button.** The shared rule gives every variant the disabled fill, so a disabled ghost icon button in a toolbar shows a box. Keep the rule, or let ghost stay transparent when disabled.
+4. **Alert vs AlertDialog.** Keep `Alert` (what agents expect for an inline banner) or name it `Banner` to avoid the mix-up.
+5. **Token as a control.** A selectable filter chip is either `Token selected` or a `Toggle`. One of them, not both.
+6. **Select options with icons or descriptions.** The Select spec says an option is one line of text. Allow `leadingIcon` and `description` on items (P2), or send those lists to Combobox.
 
 ## Done checklist per component
 
-1. `components/<name>.spec.json` + registry file under `registry/werewolf/ui/`.
-2. Entry in `registry.json` with MIT deps only.
-3. Docs preview + usage in `apps/docs/lib/usage.ts` + examples without library-stock copy.
-4. Tests: markup, token bindings both ways, a11y/keyboard where APG applies.
-5. Update `docs/landing/presale.md` Coming list only after merge (Writer).
+1. `components/<name>.spec.json` and the registry file under `registry/werewolf/ui/`.
+2. An entry in `registry.json` with MIT dependencies only.
+3. Docs preview and usage in `apps/docs/lib/usage.ts`, examples without copy from another library.
+4. Tests: markup, token bindings both ways, a11y and keyboard where an APG pattern applies, and a type check for every prop the type requires.
+5. Update the `docs/landing/presale.md` Coming list only after merge (Writer).
 
 ## Out of scope for this backlog
 
-- Chart primitives (tokens + `chartPalette` only for now).
-- Native SwiftUI/Compose components (v2).
+- Chart primitives (tokens and `chartPalette` only for now).
+- Native SwiftUI and Compose components (v2).
 - Pro-only packs (undecided).

@@ -2,7 +2,7 @@
 // controls per component, and a template that turns the current values into one JSX tree. The same
 // tree is rendered and printed, so the code under the preview is always what is on screen.
 import type { ComponentSpec, PropSpec } from "@/lib/spec"
-import { el, namesIn, printJsx, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
+import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
 import { importsFor } from "@/lib/example-scope"
 
 export type Control =
@@ -79,18 +79,29 @@ const TEMPLATES: Record<string, Template> = {
   button: {
     content: [text("label", "Save"), choice("icon", ["none", "leading", "trailing"], "none")],
     build: (spec, v) => {
+      // An icon-only button always shows an icon, and its label moves to aria-label.
+      const iconOnly = v.iconOnly === true
       // DESIGN.md 9.1: icons are 16px in sm and md controls, 20px in lg.
-      const glyph = icon(v.icon === "trailing" ? "ArrowRightIcon" : "PlusIcon", v.size === "lg" ? 20 : 16)
-      const inner = [v.icon === "leading" && glyph, String(v.label), v.icon === "trailing" && glyph]
-      return [el("Button", propAttrs(spec, v), ...(v.asChild ? [el("a", { href: "#preview" }, ...inner)] : inner))]
+      const glyph = icon(v.icon === "trailing" && !iconOnly ? "ArrowRightIcon" : "PlusIcon", v.size === "lg" ? 20 : 16)
+      const inner = iconOnly ? [glyph] : [v.icon === "leading" && glyph, String(v.label), v.icon === "trailing" && glyph]
+      const attrs = { ...propAttrs(spec, v), "aria-label": iconOnly ? String(v.label) || "Save" : undefined }
+      return [el("Button", attrs, ...(v.asChild ? [el("a", { href: "#preview" }, ...inner)] : inner))]
     },
   },
   input: {
     // a11y: the preview always has a visible label, and invalid adds error text linked with aria-describedby,
     // so the code under it is the pattern the spec asks for (never color alone, never placeholder as label).
-    content: [text("label", "Email"), text("placeholder", "you@example.com"), text("defaultValue", ""), toggle("aria-invalid", false)],
+    content: [
+      text("label", "Email"),
+      text("placeholder", "you@example.com"),
+      text("defaultValue", ""),
+      choice("icon", ["none", "leading", "trailing"], "none"),
+      toggle("aria-invalid", false),
+    ],
     build: (spec, v) => {
       const invalid = v["aria-invalid"] === true
+      // DESIGN.md 9.1: icons are 16px in sm and md controls, 20px in lg.
+      const glyph = icon("EnvelopeSimpleIcon", v.size === "lg" ? 20 : 16)
       return [
         el(
           "div",
@@ -103,6 +114,8 @@ const TEMPLATES: Record<string, Template> = {
             "aria-describedby": invalid ? "preview-input-error" : undefined,
             placeholder: String(v.placeholder) || undefined,
             defaultValue: String(v.defaultValue) || undefined,
+            leadingIcon: v.icon === "leading" ? glyph : undefined,
+            trailingIcon: v.icon === "trailing" ? glyph : undefined,
           }),
           invalid && el("p", { id: "preview-input-error", className: "text-sm text-text-danger" }, "Enter an email like you@example.com.")
         ),
@@ -111,11 +124,19 @@ const TEMPLATES: Record<string, Template> = {
   },
   select: {
     // Same a11y pattern as Input: a visible label linked to the trigger, and invalid adds linked error text.
-    content: [text("label", "Role"), toggle("aria-invalid", false)],
+    content: [text("label", "Role"), toggle("groups", false), toggle("aria-invalid", false)],
     build: (spec, v) => {
       const invalid = v["aria-invalid"] === true
-      // size goes on the trigger and placeholder on the value; every other prop goes on Select.
-      const { size, placeholder, ...rootAttrs } = propAttrs(spec, v)
+      // Each prop goes on the part that owns it. open and defaultOpen would pin the list open on page load.
+      const { size, placeholder, ...rootAttrs } = propAttrs(spec, v, ["open", "defaultOpen"])
+      const option = (role: string) => el("SelectItem", { value: role.toLowerCase().replace(/ /g, "-") }, role)
+      const options = v.groups
+        ? [
+            el("SelectGroup", {}, el("SelectLabel", {}, "Workspace"), ...["Viewer", "Editor"].map(option)),
+            el("SelectSeparator"),
+            el("SelectGroup", {}, el("SelectLabel", {}, "Billing"), ...["Billing viewer", "Billing admin"].map(option)),
+          ]
+        : ["Viewer", "Editor", "Admin", "Owner"].map(option)
       return [
         el(
           "div",
@@ -134,7 +155,7 @@ const TEMPLATES: Record<string, Template> = {
               },
               el("SelectValue", { placeholder: placeholder ?? "Choose a role" })
             ),
-            el("SelectContent", {}, ...["Viewer", "Editor", "Admin", "Owner"].map((role) => el("SelectItem", { value: role.toLowerCase() }, role)))
+            el("SelectContent", {}, ...options)
           ),
           invalid && el("p", { id: "preview-select-error", className: "text-sm text-text-danger" }, "Choose a role for the new member.")
         ),
@@ -162,31 +183,35 @@ const TEMPLATES: Record<string, Template> = {
   },
   dialog: {
     content: [text("title", "Rename project")],
-    build: (spec, v) => [
-      el(
-        "Dialog",
-        v.open ? { open: { ref: "open" }, onOpenChange: { ref: "setOpen" } } : {},
-        el("DialogTrigger", { asChild: true }, el("Button", {}, "Rename project")),
+    build: (spec, v) => {
+      // open and modal go on Dialog; size and showCloseButton on DialogContent. defaultOpen has no control here.
+      const { open, modal, ...contentAttrs } = propAttrs(spec, v, ["defaultOpen"])
+      return [
         el(
-          "DialogContent",
-          { ...propAttrs(spec, v, ["open"]) },
-          el("DialogHeader", {}, el("DialogTitle", {}, String(v.title)), el("DialogDescription", {}, "Pick a name your team will recognize.")),
+          "Dialog",
+          { ...(open ? { open: { ref: "open" }, onOpenChange: { ref: "setOpen" } } : {}), modal },
+          el("DialogTrigger", { asChild: true }, el("Button", {}, "Rename project")),
           el(
-            "DialogFooter",
-            {},
-            el("DialogClose", { asChild: true }, el("Button", { variant: "secondary" }, "Cancel")),
-            el("Button", {}, "Save")
+            "DialogContent",
+            contentAttrs,
+            el("DialogHeader", {}, el("DialogTitle", {}, String(v.title)), el("DialogDescription", {}, "Pick a name your team will recognize.")),
+            el(
+              "DialogFooter",
+              {},
+              el("DialogClose", { asChild: true }, el("Button", { variant: "secondary" }, "Cancel")),
+              el("Button", {}, "Save")
+            )
           )
-        )
-      ),
-    ],
+        ),
+      ]
+    },
   },
   tabs: {
     // variant and size go on TabsList, iconOnly on every tab, disabled on the last one. The preview always starts on
     // Overview, so defaultValue and value have no control here (see inactiveControls).
     content: [toggle("icon", false)],
     build: (spec, v) => {
-      const { variant, size, iconOnly, disabled } = propAttrs(spec, v, ["defaultValue", "value"])
+      const { variant, size, iconOnly, disabled, fullWidth } = propAttrs(spec, v, ["defaultValue", "value"])
       const sections = [
         { value: "overview", label: "Overview", icon: "HouseIcon", text: "Tokens, components and docs for this project." },
         { value: "activity", label: "Activity", icon: "ChartLineIcon", text: "Changes from your team in the last 30 days." },
@@ -200,7 +225,7 @@ const TEMPLATES: Record<string, Template> = {
           { defaultValue: "overview", className: "w-full max-w-md" },
           el(
             "TabsList",
-            { variant, size },
+            { variant, size, fullWidth },
             ...sections.map((s, i) =>
               el(
                 "TabsTrigger",
@@ -222,8 +247,24 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   token: {
-    content: [text("label", "spacing-md"), toggle("icon", false)],
-    build: (spec, v) => [el("Token", propAttrs(spec, v), v.icon && icon("RulerIcon", 12), String(v.label))],
+    content: [text("label", "spacing-md"), toggle("icon", false), toggle("removable", false)],
+    build: (spec, v) => {
+      // A removable token always names its button with the value, unless the removeLabel control says otherwise.
+      const removable = v.removable === true
+      const { removeLabel, ...attrs } = propAttrs(spec, v)
+      return [
+        el(
+          "Token",
+          {
+            ...attrs,
+            onRemove: removable ? { ref: "removeToken" } : undefined,
+            removeLabel: removable ? (removeLabel ?? `Remove ${String(v.label)}`) : undefined,
+          },
+          v.icon && icon("RulerIcon", 12),
+          String(v.label)
+        ),
+      ]
+    },
   },
 }
 
@@ -237,8 +278,14 @@ export const defaultValues = (controls: Control[]): Values => Object.fromEntries
 
 /** Props that do not apply with the current selection. Keep them visible but disabled. */
 export function inactiveControls(name: string, values: Values): Set<string> {
-  if (name === "button" && values.asChild === true) return new Set(["disabled", "type"])
+  if (name === "button") {
+    return new Set([...(values.asChild === true ? ["disabled", "type"] : []), ...(values.iconOnly === true ? ["icon"] : [])])
+  }
   if (name === "tabs") return new Set(["defaultValue", "value", ...(values.iconOnly === true ? ["icon"] : [])])
+  // The preview opens on click; a default open state would only apply on first render.
+  if (name === "select") return new Set(["open", "defaultOpen"])
+  if (name === "dialog" || name === "alert-dialog") return new Set(["defaultOpen"])
+  if (name === "token" && values.removable !== true) return new Set(["removeLabel"])
   return new Set()
 }
 
@@ -248,8 +295,8 @@ export function previewTree(spec: ComponentSpec, values: Values): JsxNode[] {
   return t.build(spec, values)
 }
 
-// Native HTML enums (button and input type) change behavior, not looks, so Variants skips them.
-const NATIVE_ENUMS = new Set(["type"])
+// Native HTML enums (button and input type, reading direction) change behavior, not looks, so Variants skips them.
+const NATIVE_ENUMS = new Set(["type", "dir"])
 
 /** Enum props shown in the Variants section, in spec order. Needs a preview template to render them. */
 export function visualEnums(spec: ComponentSpec): [string, PropSpec][] {
@@ -287,14 +334,7 @@ export function variantTrees(spec: ComponentSpec, prop: string): { value: string
 
 /** The code shown under the preview: imports, any state the tree reads, then the JSX. */
 export function previewCode(tree: JsxNode[]): string {
-  const refs = new Set<string>()
-  const walk = (ns: JsxNode[]) =>
-    ns.forEach((n) => {
-      if (n.type !== "element") return
-      Object.values(n.props).forEach((v) => typeof v === "object" && refs.add(v.ref))
-      walk(n.children)
-    })
-  walk(tree)
+  const refs = refsIn(tree)
   const state = refs.has("open") ? [`const [open, setOpen] = React.useState(true)`, ""] : []
   return [...importsFor(namesIn(tree)), "", ...state, printJsx(tree)].join("\n")
 }

@@ -22,6 +22,7 @@ const variants = badgeSpec.props.variant.values as (
   | "teal"
   | "blue"
   | "purple"
+  | "pink"
 )[]
 
 describe("Badge", () => {
@@ -64,6 +65,11 @@ describe("Badge", () => {
     expect(badgeSpec.props.variant.values).not.toContain("gray")
   })
 
+  test("has every category hue Token has, so a category keeps its color", () => {
+    const hues = ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"]
+    for (const hue of hues) expect(badgeSpec.props.variant.values, hue).toContain(hue)
+  })
+
   test("accent uses muted fill with on-muted text", () => {
     const classes = new Set(badgeVariants({ variant: "accent" }).split(/\s+/))
     expect(classes.has("bg-accent-muted")).toBe(true)
@@ -98,7 +104,7 @@ describe("Badge matches components/badge.spec.json", () => {
   test("no hue solid is used for text badges", () => {
     for (const variant of variants) {
       const classes = new Set(badgeVariants({ variant }).split(/\s+/))
-      for (const solid of ["bg-red", "bg-orange", "bg-yellow", "bg-green", "bg-teal", "bg-blue", "bg-purple", "bg-gray", "bg-danger"]) {
+      for (const solid of ["bg-red", "bg-orange", "bg-yellow", "bg-green", "bg-teal", "bg-blue", "bg-purple", "bg-pink", "bg-gray", "bg-danger"]) {
         expect(classes.has(solid), `${variant} ${solid}`).toBe(false)
       }
     }

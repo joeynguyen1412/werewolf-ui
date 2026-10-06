@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "button",
   "title": "Button",
-  "description": "Triggers an action. Solid for the main action in a view, secondary for everything else, destructive (or destructive-soft) for destructive actions.",
+  "description": "Triggers an action. Solid for the main action in a view, secondary for everything else, ghost for quiet actions in toolbars and rows, destructive (or destructive-soft) for destructive actions. iconOnly makes a square button with a required aria-label.",
   "status": "draft",
   "element": "button",
   "a11y": {
@@ -15,7 +15,7 @@
       "Defaults to type=\"button\" so it never submits a form by accident. Pass type=\"submit\" for form submits.",
       "Disabled uses the native disabled attribute, so the button leaves the tab order and ignores clicks.",
       "With asChild (for example a link), use aria-disabled instead of disabled. The disabled styles follow it.",
-      "An icon-only button needs an aria-label.",
+      "An icon-only button needs an aria-label. With iconOnly the type requires it, so the code does not compile without one.",
       "Pressed scales the button to scale-pressed. Under prefers-reduced-motion it does not move; the pressed overlay still shows."
     ]
   },
@@ -27,15 +27,20 @@
   "props": {
     "variant": {
       "type": "enum",
-      "values": ["solid", "secondary", "destructive", "destructive-soft"],
+      "values": ["solid", "secondary", "ghost", "destructive", "destructive-soft"],
       "default": "solid",
-      "description": "solid: the main action, on the accent. secondary: neutral actions. destructive: destructive actions such as Delete, on the red solid with color-text-on-danger (4.53:1). destructive-soft: lighter destructive actions on the soft red fill."
+      "description": "solid: the main action, on the accent. secondary: neutral actions. ghost: neutral actions with no fill or border until hover, for toolbars, icon buttons and actions inside rows. destructive: destructive actions such as Delete, on the red solid with color-text-on-danger (4.53:1). destructive-soft: lighter destructive actions on the soft red fill."
     },
     "size": {
       "type": "enum",
       "values": ["sm", "md", "lg"],
       "default": "md",
       "description": "Height from size-element-*. Use lg for primary touch targets on mobile (44px at default density)."
+    },
+    "iconOnly": {
+      "type": "boolean",
+      "default": false,
+      "description": "Square button that shows only an icon: as wide as it is tall, no label padding. Requires aria-label (the type enforces it). Pass the icon with the size of the button: 16 in sm and md, 20 in lg."
     },
     "disabled": {
       "type": "boolean",
@@ -83,6 +88,10 @@
           "root": { "background-color": "color-background-surface", "border-color": "color-border", "color": "color-text-primary" },
           "icon": { "color": "color-icon-primary" }
         },
+        "ghost": {
+          "root": { "color": "color-text-primary" },
+          "icon": { "color": "color-icon-primary" }
+        },
         "destructive": {
           "root": { "background-color": "color-danger", "color": "color-text-on-danger" },
           "icon": { "color": "color-icon-on-danger" }
@@ -122,6 +131,10 @@
           "hover": { "root": { "overlay": "color-overlay-hover" } },
           "pressed": { "root": { "overlay": "color-overlay-pressed" } }
         },
+        "ghost": {
+          "hover": { "root": { "overlay": "color-overlay-hover" } },
+          "pressed": { "root": { "overlay": "color-overlay-pressed" } }
+        },
         "destructive": {
           "hover": { "root": { "overlay": "color-overlay-hover-on-danger" } },
           "pressed": { "root": { "overlay": "color-overlay-pressed-on-danger" } }
@@ -139,13 +152,17 @@
       "Use destructive or destructive-soft only for destructive actions, and say what is destroyed: Delete project, not OK.",
       "Use destructive (solid) for the one main destructive action that can't be undone, such as the confirm button in a Delete project dialog. At most one per view.",
       "Use destructive-soft for secondary or repeated destructive actions, such as Delete on each table row or in a menu.",
-      "Put the main action last in a button row (Cancel, then Save)."
+      "Put the main action last in a button row (Cancel, then Save).",
+      "Use ghost for actions that repeat on every row or sit in a toolbar, so the page is not a wall of boxes.",
+      "Give every iconOnly button an aria-label that names the action (More actions, Close), and use a familiar icon."
     ],
     "dont": [
       "Don't restyle colors through className. Pick a variant. If none fits, open an issue instead of overriding it.",
       "Don't use destructive for warnings or errors that are not an action.",
       "Don't put destructive and destructive-soft side by side. The solid one loses its weight; pick one per group.",
-      "Don't use a button to navigate. Use asChild with a link so it is a real link."
+      "Don't use a button to navigate. Use asChild with a link so it is a real link.",
+      "Don't use ghost for the main action of a view: without a fill it does not read as the next step. Use solid.",
+      "Don't use iconOnly for an action the icon alone does not make clear. Show the label."
     ]
   },
   "examples": [
@@ -158,6 +175,11 @@
       "title": "As a link",
       "description": "Keeps link semantics (href, middle click) with button styles.",
       "code": "<Button asChild variant=\"secondary\">\n  <a href=\"/docs\">Read the docs</a>\n</Button>"
+    },
+    {
+      "title": "Icon only",
+      "description": "A quiet square button in a row or toolbar. aria-label names the action.",
+      "code": "<Button variant=\"ghost\" iconOnly aria-label=\"More actions\">\n  <DotsThreeIcon size={16} weight=\"regular\" />\n</Button>"
     },
     { "title": "Disabled", "code": "<Button disabled>Save</Button>" }
   ]
