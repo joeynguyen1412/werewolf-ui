@@ -443,12 +443,14 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `size` | `sm` \| `md` \| `lg` | `md` | P2 | Row height (density) |
 | `stickyHeader` | boolean | `false` | P2 | |
 | `striped` | boolean | `false` | P3 | |
-| Head `sortDirection` | `ascending` \| `descending` \| `none` | | P2 | Sets `aria-sort`, shows the caret |
-| Head `onSort` | fn | | P2 | Turns the header into a button |
-| Row `selected` | boolean | `false` | P2 | With a Checkbox column; `aria-selected` |
-| `TableEmpty` | | | P2 | One full-width row for "no results" |
+| Head `sortDirection` | `ascending` \| `descending` \| `none` | `none` | Done | Sets `aria-sort` on the sorted column, shows the caret (Joey asked, 2026-10-06) |
+| Head `onSort` | fn | | Done | Turns the header into a button |
+| Row `selected` | boolean | `false` | Done | With a Checkbox column; the muted accent fill. Not `aria-selected`, which a plain table doesn't support: the row's Checkbox says it |
+| `TableEmpty` | `colSpan` | | Done | One full-width row for "no results" |
+| Cell and head `fit` | boolean | `false` | Done | The column takes only the room its content needs: a Checkbox, a row's actions |
+| `TableToolbar`, `TableActions` | | | Done | Bars above and below the table: search, filters and actions; the count and Pagination |
 
-**Exports:** `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.
+**Exports:** `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`, `TableEmpty`, `TableToolbar`, `TableActions`. Cells hold any component (Avatar with a name, Badge, Checkbox, a DropdownMenu of row actions).
 
 **Notes:** full-bleed with `radius-none` is fine. Header `text-secondary` / `font-medium`. Row hover `overlay-hover`. Data features beyond sorting state are out of scope for v1.
 

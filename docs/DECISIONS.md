@@ -162,5 +162,14 @@
 - Combobox list width (proposed): set from the field's width when the list opens. The primitive's anchor-width variable carries the vendor's name, which `no-references.test.ts` rejects.
 - Fix found in the docs: inside a Field, FieldControl passes a `ref` to its child, and a spread `...props` after the component's own `ref` replaced it. Combobox then saw no input and blocked the press that should focus it. Combobox and Tokenizer now give both refs the input; a test renders each inside a Field.
 
+## 2026-10-06 (table slots)
+- Table slots (Joey asked, 2026-10-06: toolbar and footer, row and cell slots, sortable headers; proposed, pending review). Cells already hold any component; the spec and examples now show it: an Avatar with a name and an email, a Badge, a Checkbox to pick the row, a DropdownMenu of row actions named with the row.
+- `TableToolbar` (a `gap-sm` row that wraps) and `TableActions` (its end, `ms-auto`) are the bars above the table (search Input, filters, action Buttons) and below it (the count of results and Pagination). They are plain layout around the table, so the table keeps no outer frame.
+- `fit` on `TableHead` and `TableCell` shrinks a column to its content (`w-px whitespace-nowrap`), for a Checkbox or an actions column.
+- `TableRow selected` fills the row with `color-accent-muted` and `color-text-on-muted` (DESIGN.md lists the muted accent for a selected row). It sets `data-selected`, not `aria-selected`, which a plain table row doesn't support; the row's Checkbox tells screen readers. The spec can't bind a state that comes from a boolean on a part other than the root, so the anatomy describes it and the test checks the classes.
+- `TableHead sortDirection` (`none` default, `ascending`, `descending`) and `onSort`: with `onSort` the header holds a button with its text and a 16px Phosphor caret (up-down, up or down, secondary, decorative), pulled into the cell's padding, primary text on hover, a focus ring and a `size-target-min` hit area. `aria-sort` goes only on the column the table is sorted by. The app sorts the rows and sets `sortDirection`.
+- `TableEmpty colSpan` is one row across every column, 13px secondary text, centered, `py-2xl`, so the headers stay when nothing matches.
+- The registry item now depends on `@phosphor-icons/react` (the ssr entry, so Table still renders in Server Components). Examples may name `sortBy`, a handler that does nothing in the docs.
+
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).
