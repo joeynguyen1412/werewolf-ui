@@ -26,6 +26,7 @@ Every prop row has a priority, so a long prop list still ships in small PRs.
 - No hardcoded colors or spacing. No copy taken from other libraries.
 - Compound parts use `data-slot` in kebab-case and named exports.
 - Prefer the MIT `@radix-ui/react-*` primitives when behavior needs a focus trap, a portal or roving tabindex.
+- Checkbox, RadioGroupItem and Switch take `label` and `description` (Joey, 2026-10-06) and lay them out with the shared `LabelRow` from `label.tsx`: the control, then the Label pointing at it, then the description outside the label, linked with `aria-describedby`. The type allows `description` only with `label`.
 - Everything an icon-only control needs to be named is enforced by the type (`iconOnly` requires `aria-label`, `onRemove` requires `removeLabel`), not only by docs.
 
 ## Prop naming conventions
@@ -189,7 +190,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `required` | boolean | `false` | Done | |
 | `name` / `value` | string? | | Done | Form; a hidden input submits `value` (default `on`) while the box is on |
 | `invalid` | boolean | `false` | P2 | Danger edge plus error text through Field |
-| `label`, `description` | string? | | P2 | Shortcut for a label (and a second line) next to the box, clickable |
+| `label`, `description` | node? | | Done | Label after the box (a press toggles it) and a second line under it, through `LabelRow` |
 | `size` | `sm` \| `md` | `md` | P3 | |
 | `CheckboxGroup` | `value[]`, `onValueChange`, `orientation` | | P2 | A labelled group (`fieldset` + `legend`) |
 
@@ -213,7 +214,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 **Exports:** `RadioGroup`, `RadioGroupItem`.
 
-**Item props:** `value`, `disabled`, `id` (P1); `label`, `description` (P2).
+**Item props:** `value`, `disabled`, `id`, `label`, `description` (P1; `label` and `description` through `LabelRow`, like Checkbox).
 
 **Notes:** same size language as Checkbox. One tab stop for the group; arrows move the selection (APG).
 
@@ -227,7 +228,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `size` | `sm` \| `md` | `md` | P1 | Track height; keep the touch hit area |
 | `name` / `value` | string? | | P1 | Form |
 | `required` | boolean | `false` | P2 | |
-| `label`, `description` | string? | | P2 | Shortcut for the label and a second line |
+| `label`, `description` | node? | | P1 | Through `LabelRow`, like Checkbox (Joey, 2026-10-06) |
 | `labelPosition` | `start` \| `end` | `end` | P2 | Settings rows put the switch at the end |
 
 **Notes:** track `radius-full`. Off: sunken with a border; on: `accent`. Thumb raised, `shadow-low` if needed. Never for mutually exclusive choices (use RadioGroup). The change applies at once; a switch that needs Save is a Checkbox.
