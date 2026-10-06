@@ -29,6 +29,8 @@ export type ComponentSpec = {
     states?: Record<string, Bindings>
     /** prop -> value -> state -> bindings: a state that differs per variant */
     variantStates?: Record<string, Record<string, Record<string, Bindings>>>
+    /** Bindings that apply only when two or more props have given values at once: { variant: "solid", color: "blue" } */
+    compoundVariants?: { when: Record<string, string>; bindings: Bindings }[]
   }
   guidelines?: { do?: string[]; dont?: string[] }
   examples: { title: string; description?: string; code: string }[]
@@ -196,13 +198,16 @@ const valueOf = (spec: ComponentSpec, selection: Record<string, string>, prop: s
 
 /** Every binding that applies for one combination of variant props, e.g. { variant: "destructive", size: "sm" }. */
 export function bindingsFor(spec: ComponentSpec, selection: Record<string, string>): Binding[] {
-  const { base, variants = {}, states = {}, variantStates = {} } = spec.tokens
+  const { base, variants = {}, states = {}, variantStates = {}, compoundVariants = [] } = spec.tokens
   return [
     ...flatten(base, "base"),
     ...Object.entries(variants).flatMap(([prop, byValue]) => {
       const value = valueOf(spec, selection, prop)
       return byValue[value] ? flatten(byValue[value], `${prop}=${value}`) : []
     }),
+    ...compoundVariants
+      .filter(({ when }) => Object.entries(when).every(([prop, value]) => valueOf(spec, selection, prop) === value))
+      .flatMap(({ when, bindings }) => flatten(bindings, Object.entries(when).map(([p, v]) => `${p}=${v}`).join(", "))),
     ...Object.entries(states).flatMap(([state, b]) => flatten(b, state, state)),
     ...Object.entries(variantStates).flatMap(([prop, byValue]) => {
       const value = valueOf(spec, selection, prop)

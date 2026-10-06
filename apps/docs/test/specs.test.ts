@@ -19,7 +19,8 @@ beforeAll(async () => {
 
 /** Every combination of the spec's variant props, e.g. [{ variant: "solid", size: "sm" }, ...]. */
 function combinations(spec: ComponentSpec): Record<string, string>[] {
-  return Object.keys(spec.tokens.variants ?? {}).reduce<Record<string, string>[]>(
+  const props = new Set([...Object.keys(spec.tokens.variants ?? {}), ...(spec.tokens.compoundVariants ?? []).flatMap((c) => Object.keys(c.when))])
+  return [...props].reduce<Record<string, string>[]>(
     (acc, prop) => acc.flatMap((sel) => (spec.props[prop].values ?? []).map((v) => ({ ...sel, [prop]: v }))),
     [{}]
   )
@@ -80,6 +81,30 @@ describe.each(specs)("$file", ({ file, spec }) => {
     }
   })
 
+  test("compound variants name enum props and their values, each combination once", () => {
+    const seen = new Set<string>()
+    for (const { when } of spec.tokens.compoundVariants ?? []) {
+      for (const [prop, value] of Object.entries(when)) {
+        expect(spec.props[prop]?.type, `${prop} must be an enum prop`).toBe("enum")
+        expect(spec.props[prop].values, prop).toContain(value)
+      }
+      const key = JSON.stringify(Object.entries(when).sort())
+      expect(seen.has(key), `${key} is listed twice`).toBe(false)
+      seen.add(key)
+    }
+  })
+
+  test("a compound variant never sets a property that base or a single-prop variant also sets", () => {
+    const single = [spec.tokens.base, ...Object.values(spec.tokens.variants ?? {}).flatMap((byValue) => Object.values(byValue))]
+    for (const { when, bindings } of spec.tokens.compoundVariants ?? []) {
+      for (const [part, props] of Object.entries(bindings)) {
+        for (const property of Object.keys(props)) {
+          for (const b of single) expect(b[part]?.[property], `${JSON.stringify(when)} ${part}.${property} is set twice`).toBeUndefined()
+        }
+      }
+    }
+  })
+
   test("a per-variant state never also sets the same property globally", () => {
     for (const byValue of Object.values(spec.tokens.variantStates ?? {})) {
       for (const states of Object.values(byValue)) {
@@ -100,14 +125,19 @@ describe.each(specs)("$file", ({ file, spec }) => {
     }
   })
 
-  test("text on a solid hue uses only the matching on-status token", () => {
-    // DESIGN.md 5.2/5.3: never put text or icons on color-<hue>; status solids take only their own on-token.
+  test("text on a solid hue uses only the matching on-token, and no icon sits on a hue solid", () => {
+    // DESIGN.md 5.2/5.3: text on color-<hue> only with color-text-on-<hue> (the solid Avatar), never an icon (there is
+    // no color-icon-on-<hue>); status solids take only their own on-tokens.
     const solids = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"]
     for (const selection of combinations(spec)) {
       const rows = bindingsFor(spec, selection)
       const fill = rows.filter((b) => b.property === "background-color" && b.scope !== "disabled").map((b) => b.token.slice("color-".length))
       for (const f of fill) {
-        expect(solids, `${JSON.stringify(selection)} puts content on color-${f}`).not.toContain(f)
+        if (solids.includes(f)) {
+          const fg = rows.filter((b) => b.property === "color" && b.scope !== "disabled")
+          expect(fg.length, `${JSON.stringify(selection)} fills color-${f} with no text color`).toBeGreaterThan(0)
+          for (const b of fg) expect(`${b.part} ${b.token}`, JSON.stringify(selection)).toBe(`root color-text-on-${f}`)
+        }
         if (["danger", "success", "warning"].includes(f)) {
           const fg = rows.filter((b) => (b.property === "color") && b.scope !== "disabled").map((b) => b.token)
           for (const t of fg) expect(t, JSON.stringify(selection)).toMatch(new RegExp(`^color-(text|icon)-on-${f}$`))

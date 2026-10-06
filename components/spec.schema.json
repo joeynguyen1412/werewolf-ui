@@ -79,7 +79,7 @@
       "items": { "enum": ["default", "hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted"] }
     },
     "tokens": {
-      "description": "Which token sets which property on which part. Shape: base -> part -> property -> token; variants -> prop -> value -> part -> property -> token; states -> state -> part -> property -> token; variantStates -> prop -> value -> state -> part -> property -> token (a state that differs per variant, such as the hover overlay of a solid).",
+      "description": "Which token sets which property on which part. Shape: base -> part -> property -> token; variants -> prop -> value -> part -> property -> token; states -> state -> part -> property -> token; variantStates -> prop -> value -> state -> part -> property -> token (a state that differs per variant, such as the hover overlay of a solid); compoundVariants -> [{ when: { prop: value, ... }, bindings: part -> property -> token }] (bindings that apply only when two or more props have given values at once, such as the fill of variant=solid with color=blue).",
       "type": "object",
       "additionalProperties": false,
       "required": ["base"],
@@ -103,6 +103,23 @@
             "additionalProperties": {
               "type": "object",
               "additionalProperties": { "$ref": "#/$defs/partBindings" }
+            }
+          }
+        },
+        "compoundVariants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["when", "bindings"],
+            "properties": {
+              "when": {
+                "description": "Enum prop -> value, for two props or more. A single prop belongs under variants.",
+                "type": "object",
+                "minProperties": 2,
+                "additionalProperties": { "type": "string" }
+              },
+              "bindings": { "$ref": "#/$defs/partBindings" }
             }
           }
         }
