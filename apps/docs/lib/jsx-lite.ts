@@ -1,14 +1,15 @@
 // A tiny JSX subset, so a preview and the code shown under it are one string: no eval, no compiler.
-// Supported: elements, self-closing tags, string / number / boolean / identifier attributes, element attributes
-// (leadingIcon={<Icon />}), bare boolean attributes, and text children. Whitespace follows the JSX rules.
+// Supported: elements, self-closing tags, string / number / boolean / identifier attributes, arrays of strings and
+// numbers (defaultValue={[20, 80]}), element attributes (leadingIcon={<Icon />}), bare boolean attributes, and text
+// children. Whitespace follows the JSX rules.
 import * as React from "react"
 
 export type JsxElement = { type: "element"; name: string; props: Record<string, AttrValue>; children: JsxNode[] }
 export type JsxNode = JsxElement | { type: "text"; value: string }
-export type AttrValue = string | number | boolean | { ref: string } | JsxElement
+export type AttrValue = string | number | boolean | (string | number)[] | { ref: string } | JsxElement
 
-const isRef = (v: AttrValue): v is { ref: string } => typeof v === "object" && "ref" in v
-const isElement = (v: AttrValue): v is JsxElement => typeof v === "object" && "type" in v
+const isRef = (v: AttrValue): v is { ref: string } => typeof v === "object" && !Array.isArray(v) && "ref" in v
+const isElement = (v: AttrValue): v is JsxElement => typeof v === "object" && !Array.isArray(v) && "type" in v
 
 export const el = (name: string, props: Record<string, AttrValue | undefined> = {}, ...children: (JsxNode | string | false | null | undefined)[]): JsxElement => ({
   type: "element",
@@ -76,6 +77,15 @@ export function parseJsx(source: string): JsxNode[] {
     if (/^-?\d+(\.\d+)?$/.test(expr)) return Number(expr)
     const str = /^(["'])(.*)\1$/.exec(expr)
     if (str) return str[2]
+    const list = /^\[(.*)\]$/.exec(expr)
+    if (list) {
+      const items = list[1].trim() ? list[1].split(",").map((item) => item.trim()) : []
+      return items.map((item) => {
+        if (/^-?\d+(\.\d+)?$/.test(item)) return Number(item)
+        const quoted = /^(["'])(.*)\1$/.exec(item)
+        return quoted ? quoted[2] : fail(`unsupported array item ${item}`)
+      })
+    }
     if (/^[A-Za-z_$][\w$]*$/.test(expr)) return { ref: expr }
     return fail(`unsupported expression {${expr}}`)
   }
@@ -143,9 +153,11 @@ const attr = (key: string, v: AttrValue): string =>
       ? `${key}=${JSON.stringify(v)}`
       : typeof v === "number"
         ? `${key}={${v}}`
-        : typeof v === "object"
-          ? `${key}={${isRef(v) ? v.ref : printJsx([v])}}`
-          : `${key}={false}`
+        : Array.isArray(v)
+          ? `${key}={[${v.map((item) => (typeof item === "string" ? JSON.stringify(item) : item)).join(", ")}]}`
+          : typeof v === "object"
+            ? `${key}={${isRef(v) ? v.ref : printJsx([v])}}`
+            : `${key}={false}`
 
 /** Text-only elements stay on one line, so printed examples read the way people write JSX by hand. */
 export function printJsx(nodes: JsxNode[], depth = 0): string {
@@ -173,7 +185,7 @@ export function renderJsx(nodes: JsxNode[], scope: Scope): React.ReactNode[] {
     if (!type) throw new Error(`<${n.name}> is not in the example scope`)
     const props: Record<string, unknown> = { key: index }
     for (const [k, v] of Object.entries(n.props)) {
-      if (typeof v !== "object") props[k] = v
+      if (typeof v !== "object" || Array.isArray(v)) props[k] = v
       else if (isElement(v)) props[k] = renderJsx([v], scope)[0]
       else {
         if (!scope.values || !(v.ref in scope.values)) throw new Error(`{${v.ref}} is not in the example scope`)
@@ -205,9 +217,8 @@ export function refsIn(nodes: JsxNode[]): Set<string> {
     ns.forEach((n) => {
       if (n.type !== "element") return
       for (const v of Object.values(n.props)) {
-        if (typeof v !== "object") continue
         if (isRef(v)) refs.add(v.ref)
-        else walk([v])
+        else if (isElement(v)) walk([v])
       }
       walk(n.children)
     })

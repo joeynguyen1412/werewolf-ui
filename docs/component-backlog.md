@@ -4,7 +4,7 @@ Build order for registry components that are not on `main` yet, the props each o
 
 Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
 
-**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Metadata is built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider, Accordion, Toast, Breadcrumb, Pagination, Table, Combobox, Tokenizer and Metadata are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
 
 ## Priority
 
@@ -238,9 +238,9 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `orientation` | `horizontal` \| `vertical` | `horizontal` | P1 | |
-| `decorative` | boolean | `true` | P1 | When false, `role="separator"` |
-| `label` | string? | | P2 | Text in the middle, such as "or" between two sign-in options |
+| `orientation` | `horizontal` \| `vertical` | `horizontal` | Done | |
+| `decorative` | boolean | `true` | Done | When false, `role="separator"`; a vertical one adds `aria-orientation` |
+| `label` | node? | | Done | Text in the middle, such as "or" between two sign-in options. Horizontal only (the type rejects it on vertical). Shipped with P1, see DECISIONS 2026-10-06 (separator, skeleton, spinner, progress) |
 | `variant` | `solid` \| `dashed` | `solid` | P3 | |
 
 **Notes:** `border-border`, 1px (`border-t` / `border-s`). Used in menus, card sections and toolbars.
@@ -249,12 +249,12 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `shape` | `text` \| `circular` \| `rectangular` | `text` | P1 | circular for an avatar; text for a line |
-| `width` / `height` | string? | | P1 | Prefer `className` with size utilities |
-| `lines` | number | `1` | P2 | Several text lines, the last one shorter |
-| `animate` | boolean | `true` | P2 | Pulse; none under `prefers-reduced-motion` |
+| `shape` | `text` \| `circular` \| `rectangular` | `text` | Done | circular for an avatar; text for a line |
+| `width` / `height` | number \| string? | | Done | Inline style for runtime values; prefer `className` with size utilities |
+| `lines` | number | `1` | Done | Several text lines, the last one shorter. Shipped with P1 |
+| `animate` | boolean | `true` | P2 | The pulse ships on, under `motion-safe`; the prop to turn it off is still P2 |
 
-**Notes:** muted fill (`background-sunken`). `aria-hidden`; the region that loads sets `aria-busy`.
+**Notes:** soft gray fill (`background-gray`), not `background-sunken`: on the dark page sunken is one step darker and barely shows (DECISIONS). `aria-hidden`; the region that loads sets `aria-busy`.
 
 ### 10. Tooltip
 
@@ -279,15 +279,15 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `open` / `defaultOpen` | boolean | | P1 | |
-| `onOpenChange` | fn | | P1 | |
-| `modal` | boolean | `false` | P1 | |
-| Content `side`, `align`, `sideOffset` | | | P1 | |
+| `open` / `defaultOpen` | boolean | | Done | |
+| `onOpenChange` | fn | | Done | |
+| `modal` | boolean | `false` | Done | |
+| Content `side`, `align`, `sideOffset` | | `bottom`, `center`, `4` | Done | |
 | Content `showCloseButton` | boolean | `false` | P2 | Corner close like Dialog |
 | Content `showArrow` | boolean | `false` | P3 | |
-| Content `collisionPadding` | number | `8` | P3 | |
+| Content `collisionPadding` | number | `8` | P3 | The 8px default ships; documenting the prop is P3 |
 
-**Exports:** `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverClose` (P2).
+**Exports:** `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverClose` (Done; `PopoverClose` shipped with P1, it only wraps the primitive's close).
 
 **Notes:** same raised surface as Tooltip and Select content. Focus returns to the trigger on close. For a menu of actions, use DropdownMenu.
 
@@ -295,42 +295,42 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `open` / `defaultOpen` / `onOpenChange` | | | P1 | |
-| `modal` | boolean | `true` | P1 | |
+| `open` / `defaultOpen` / `onOpenChange` | | | Done | |
+| `modal` | boolean | `true` | Done | |
 | `dir` | `ltr` \| `rtl` | | P2 | |
-| Content `side`, `align`, `sideOffset`, `loop` | | | P1 | |
+| Content `side`, `align`, `sideOffset`, `loop` | | `bottom`, `start`, `4`, `false` | Done | `align` defaults to `start`, not the primitive's `center` |
 
-**Exports:** `DropdownMenu`, `Trigger`, `Content`, `Item`, `CheckboxItem`, `RadioGroup`, `RadioItem`, `Label`, `Separator`, `Shortcut`, `Group`, `Portal` (P1); `Sub`, `SubTrigger`, `SubContent` (P2).
+**Exports:** `DropdownMenu`, `Trigger`, `Content`, `Item`, `CheckboxItem`, `RadioGroup`, `RadioItem`, `Label`, `Separator`, `Shortcut`, `Group`, `Portal` (Done); `Sub`, `SubTrigger`, `SubContent` (P2).
 
-**Item props:** `disabled`, `destructive` (danger text), `inset` (P1); `leadingIcon`, `shortcut` (string, instead of the compound part), `asChild` for links (P1); `description` (P2).
+**Item props:** `disabled`, `destructive` (danger text), `inset` (Done); `leadingIcon`, `shortcut` (string, instead of the compound part), `asChild` for links (Done; with `asChild`, put the icon inside the link); `description` (P2).
 
-**Notes:** `shadow-med`, `radius-container`, `background-raised`, an edge (see [Open questions](#open-questions)). Item height `size-element-md`, `radius-inner`. Keyboard per the APG menu pattern. Shortcut text: mono, `text-text-tertiary`.
+**Notes:** `shadow-med`, `radius-container`, `background-raised`, `border border-border` like Select's list (see [Open questions](#open-questions)). Item height `size-element-md`, `radius-inner`. Keyboard per the APG menu pattern. Shortcut text: mono, `text-text-tertiary`.
 
 ### 13. Sheet (drawer)
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `side` | `top` \| `right` \| `bottom` \| `left` | `right` | P1 | |
-| `open` / `defaultOpen` / `onOpenChange` | | | P1 | |
-| `showCloseButton` | boolean | `true` | P1 | Unlike AlertDialog |
-| `size` | `sm` \| `md` \| `lg` \| `full` | `md` | P1 | Width for left and right, height for top and bottom |
+| `side` | `top` \| `right` \| `bottom` \| `left` | `right` | Done | |
+| `open` / `defaultOpen` / `onOpenChange` | | | Done | |
+| `showCloseButton` | boolean | `true` | Done | Unlike AlertDialog |
+| `size` | `sm` \| `md` \| `lg` \| `full` | `md` | Done | Width for left and right (320 / 448 / 672px), height for top and bottom (a third, half, three quarters); `full` covers the screen with no corners |
 | `dismissible` | boolean | `true` | P3 | |
 | `showHandle` | boolean | `false` | P3 | Grab handle on a bottom sheet |
 
-**Exports:** the same compound shape as Dialog: `Sheet`, `Trigger`, `Portal`, `Overlay`, `Content`, `Header`, `Body` (P2), `Footer`, `Title`, `Description`, `Close`.
+**Exports:** the same compound shape as Dialog: `Sheet`, `Trigger`, `Portal`, `Overlay`, `Content`, `Header`, `Body` (P2), `Footer`, `Title`, `Description`, `Close` (Done, except `Body`).
 
-**Notes:** scrim `overlay-scrim`. Content `radius-page` on the inner corners, `shadow-high`, `background-raised`. Motion `duration-slow` + `ease-enter` / `ease-exit`, a fade only under reduced motion. Escape and a scrim click dismiss (unlike AlertDialog).
+**Notes:** scrim `overlay-scrim`. Content `radius-page` on the inner corners, `shadow-high`, `background-raised`. Motion `duration-slow` + `ease-enter` on open, a fade only under reduced motion; the exit (`ease-exit`) is not built, it closes at once (DECISIONS). Escape and a scrim click dismiss (unlike AlertDialog).
 
 ### 14. Toast
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `variant` | `default` \| `success` \| `danger` \| `warning` | `default` | P1 | Status icon on a neutral surface |
-| `title` | string | | P1 | |
-| `description` | string? | | P1 | |
-| `duration` | number | `4000` | P1 | Paused while hovered or focused |
-| `action` | `{ label, onClick }`? | | P1 | One button; the same action must also be reachable outside the toast |
-| `dismissible` | boolean | `true` | P1 | Close button, named "Dismiss" |
+| `variant` | `default` \| `success` \| `danger` \| `warning` | `default` | Done | Status icon on a neutral surface |
+| `title` | node | | Done | Required by the type |
+| `description` | node? | | Done | |
+| `duration` | number | `4000` | Done | Paused while hovered or focused |
+| `action` | `ToastAction` element? | | Done | One button; the same action must also be reachable outside the toast. An element instead of `{ label, onClick }`, so the type can require its `altText` (DECISIONS) |
+| `dismissible` | boolean | `true` | Done | Close button, named "Dismiss" |
 | `icon` | node? | | P2 | Replaces the status icon |
 | `id` | string? | | P2 | Update or replace a toast that is already shown |
 | `onDismiss` | fn | | P2 | |
@@ -338,69 +338,71 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | Toaster `position` | `top-right` \| `top-center` \| `bottom-right` \| `bottom-center` | `bottom-right` | P2 | |
 | Toaster `max` | number | `3` | P2 | Older toasts collapse |
 
-**Exports:** `Toaster` (viewport), `toast()` helper, `Toast`, `ToastTitle`, `ToastDescription`, `ToastClose`, `ToastAction`.
+**Exports:** `Toaster` (viewport), `toast()` helper with `toast.dismiss(id?)`, `Toast`, `ToastTitle`, `ToastDescription`, `ToastClose`, `ToastAction` (Done).
 
-**Notes:** inverse or raised surface (DESIGN lists toasts under inverse). Never takes focus like a dialog. Status toasts are a polite live region; errors that block work belong in the page, not a toast.
+**Notes:** raised surface, not inverse: the status icons use the status text colors, which are made for the normal surfaces (DECISIONS). Never takes focus like a dialog. Status toasts are a polite live region; errors that block work belong in the page, not a toast.
 
 ### 15. Progress
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `value` | number \| `null` | | P1 | `null` is indeterminate |
-| `max` | number | `100` | P1 | |
-| `size` | `sm` \| `md` | `md` | P1 | Track thickness |
-| `label` | `none` \| `percent` \| `value` | `none` | P1 | Visible text is optional; `aria-valuetext` is always set |
+| `value` | number \| `null` | | Done | `null` or no value is indeterminate |
+| `max` | number | `100` | Done | |
+| `size` | `sm` \| `md` | `md` | Done | Track thickness: 4 / 8px |
+| `label` | node? | | Done | The visible name above the bar, like Checkbox and Switch `label`. Without it the type requires `aria-label` or `aria-labelledby` |
+| `showValue` | boolean | `false` | Done | The percentage at the end of the label row; `aria-valuetext` is always set. Replaces the planned `label` enum (`none` \| `percent` \| `value`), so `label` means the name everywhere and matches Slider's `showValue` |
 | `formatValue` | fn | | P2 | "3 of 12 files" |
 | `color` | `accent` \| `success` \| `warning` \| `danger` | `accent` | P2 | Status only when the value means it (storage almost full) |
 | `shape` | `linear` \| `circular` | `linear` | P3 | |
 
-**Notes:** track sunken, fill accent. Indeterminate motion stops under `prefers-reduced-motion`.
+**Notes:** track `background-gray` (not sunken, which barely shows on the dark page), fill accent. Indeterminate is a third of the track in the middle that pulses; it holds still under `prefers-reduced-motion`.
 
 ### 16. Spinner (loading icon)
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `size` | `sm` \| `md` \| `lg` | `md` | P1 | 16 / 20 / 24 |
-| `label` | string | `"Loading"` | P1 | Visually hidden by default |
-| `tone` | `secondary` \| `accent` \| `current` | `secondary` | P1 | `current` takes the text color, for Button `loading` on any variant |
+| `size` | `sm` \| `md` \| `lg` | `md` | Done | 16 / 20 / 24 |
+| `label` | string | `"Loading"` | Done | Visually hidden; the root is `role="status"` |
+| `tone` | `secondary` \| `accent` \| `current` | `secondary` | Done | `current` takes the text color, for Button `loading` on any variant |
 
-**Notes:** Phosphor `CircleNotchIcon` or an SVG arc. Slower or still under reduced motion. Prefer Progress when the amount is known.
+**Notes:** Phosphor `CircleNotchIcon`, regular. Still under reduced motion. Prefer Progress when the amount is known.
 
 ### 17. Slider
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `value` / `defaultValue` | number[] | | P1 | Several thumbs ready; one thumb in v1 is fine |
-| `onValueChange` | fn | | P1 | While dragging |
-| `onValueCommit` | fn | | P1 | On release; for saving or fetching |
-| `min` / `max` / `step` | number | 0 / 100 / 1 | P1 | |
-| `disabled` | boolean | `false` | P1 | |
-| `orientation` | `horizontal` \| `vertical` | `horizontal` | P1 | |
-| `name` | string? | | P2 | Form |
+| `value` / `defaultValue` | number[] | | Done | One thumb per value, so a range is two values |
+| `onValueChange` | fn | | Done | While dragging |
+| `onValueCommit` | fn | | Done | On release; for saving or fetching |
+| `min` / `max` / `step` | number | 0 / 100 / 1 | Done | |
+| `disabled` | boolean | `false` | Done | |
+| `orientation` | `horizontal` \| `vertical` | `horizontal` | Done | |
+| `aria-label` / `aria-labelledby`, `thumbLabels` | string, string[] | | Done | The type requires a name, which every thumb takes; `thumbLabels` names each thumb of a range |
+| `name` | string? | | Done | Form; the primitive already submits it, so it is documented with P1 |
 | `size` | `sm` \| `md` | `md` | P2 | Track and thumb |
 | `showValue` + `formatValue` | | | P2 | Value above the thumb while dragging, and as `aria-valuetext` |
 | `marks` | `{ value, label? }[]` | | P2 | Ticks under the track |
 | `minStepsBetweenThumbs` | number | `0` | P3 | Range sliders |
 
-**Exports:** `Slider`, `SliderTrack`, `SliderRange`, `SliderThumb` (or a single compound).
+**Exports:** `Slider`, a single component that draws one thumb per value (Done).
 
-**Notes:** track sunken, range accent, thumb raised with a focus ring. Thumb hit area at least `size-target-min`. Every thumb needs a name (`aria-label` per thumb in a range).
+**Notes:** track `background-gray` like Progress (not sunken, which barely shows on the dark page), range accent, thumb raised with the control border and a focus ring. Thumb hit area at least `size-target-min`. Every thumb needs a name (`aria-label` per thumb in a range).
 
 ### 18. Accordion
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `type` | `single` \| `multiple` | `single` | P1 | |
-| `collapsible` | boolean | `true` | P1 | For single |
-| `value` / `defaultValue` / `onValueChange` | string \| string[] | | P1 | |
-| `headingLevel` | `2` \| `3` \| `4` | `3` | P1 | The trigger sits in a real heading at the right level for the page |
-| Item `disabled` | boolean | `false` | P1 | |
+| `type` | `single` \| `multiple` | `single` | Done | |
+| `collapsible` | boolean | `true` | Done | For single; the primitive defaults to `false` |
+| `value` / `defaultValue` / `onValueChange` | string \| string[] | | Done | |
+| `headingLevel` | `2` \| `3` \| `4` | `3` | Done | The trigger sits in a real heading at the right level for the page |
+| Item `disabled` | boolean | `false` | Done | |
 | Trigger `leadingIcon` | node | | P2 | |
 | `variant` | `default` \| `card` | `default` | P2 | Card: each item is a bordered tile |
 
 **Exports:** `Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionContent`.
 
-**Notes:** trigger row `size-element-md`; the caret turns. Content motion `duration-medium`, none under reduced motion. `border-border` between items.
+**Notes:** trigger row at least `size-element-md`; the caret turns. Content opens with `duration-medium` (a grow and fade, only a fade under reduced motion) and closes at once (DECISIONS). `border-border` between items.
 
 ### 19. Breadcrumb
 
@@ -409,7 +411,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `separator` | node | caret | P2 | Phosphor caret by default |
 | `maxItems` | number? | | P2 | Collapses the middle into a menu behind `BreadcrumbEllipsis` |
 
-**Exports:** `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink` (with `asChild`), `BreadcrumbPage`, `BreadcrumbSeparator`, `BreadcrumbEllipsis` (P1).
+**Exports:** `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink` (with `asChild`), `BreadcrumbPage`, `BreadcrumbSeparator`, `BreadcrumbEllipsis` (Done).
 
 **Notes:** the current page is text (`text-primary`, `aria-current="page"`), ancestors are links (`text-secondary`, underline on hover). `aria-label="Breadcrumb"` on the nav.
 
@@ -417,18 +419,18 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `page` | number | | P1 | Controlled |
-| `pageCount` | number | | P1 | |
-| `onPageChange` | fn | | P1 | |
-| `siblingCount` | number | `1` | P1 | |
-| `getHref` | fn? | | P1 | Real links when pages have URLs; buttons otherwise |
+| `page` | number | | Done | Controlled |
+| `pageCount` | number | | Done | |
+| `onPageChange` | fn | | Done | |
+| `siblingCount` | number | `1` | Done | |
+| `getHref` | fn? | | Done | Real links when pages have URLs; buttons otherwise |
 | `boundaryCount` | number | `1` | P2 | Pages always shown at each end |
 | `showFirstLast` | boolean | `false` | P2 | |
 | `size` | `sm` \| `md` | `md` | P2 | |
 | `variant` | `full` \| `compact` \| `simple` | `full` | P2 | simple: "Page 2 of 10" with previous and next only |
 | `disabled` | boolean | `false` | P3 | While a page loads |
 
-**Exports:** `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, `PaginationEllipsis`.
+**Exports:** `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, `PaginationEllipsis` (Done). `Pagination` with `page` and `pageCount` draws every part; with children it holds your own `PaginationContent`.
 
 **Notes:** items look like Button `secondary` / `ghost` at `sm`. Previous and next disabled at the ends. `aria-current="page"` on the current page; the nav is labelled "Pagination".
 
@@ -436,17 +438,19 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| Cell `align` | `start` \| `center` \| `end` | `start` | P1 | Numbers end-aligned |
-| Cell `numeric` | boolean | `false` | P1 | Mono, tabular figures, end-aligned |
+| Cell `align` | `start` \| `center` \| `end` | `start` | Done | Numbers end-aligned |
+| Cell `numeric` | boolean | `false` | Done | Mono, tabular figures, end-aligned; on `TableHead` too |
 | `size` | `sm` \| `md` \| `lg` | `md` | P2 | Row height (density) |
 | `stickyHeader` | boolean | `false` | P2 | |
 | `striped` | boolean | `false` | P3 | |
-| Head `sortDirection` | `ascending` \| `descending` \| `none` | | P2 | Sets `aria-sort`, shows the caret |
-| Head `onSort` | fn | | P2 | Turns the header into a button |
-| Row `selected` | boolean | `false` | P2 | With a Checkbox column; `aria-selected` |
-| `TableEmpty` | | | P2 | One full-width row for "no results" |
+| Head `sortDirection` | `ascending` \| `descending` \| `none` | `none` | Done | Sets `aria-sort` on the sorted column, shows the caret (Joey asked, 2026-10-06) |
+| Head `onSort` | fn | | Done | Turns the header into a button |
+| Row `selected` | boolean | `false` | Done | With a Checkbox column; the muted accent fill. Not `aria-selected`, which a plain table doesn't support: the row's Checkbox says it |
+| `TableEmpty` | `colSpan` | | Done | One full-width row for "no results" |
+| Cell and head `fit` | boolean | `false` | Done | The column takes only the room its content needs: a Checkbox, a row's actions |
+| `TableToolbar`, `TableActions` | | | Done | Bars above and below the table: search, filters and actions; the count and Pagination |
 
-**Exports:** `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.
+**Exports:** `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`, `TableEmpty`, `TableToolbar`, `TableActions`. Cells hold any component (Avatar with a name, Badge, Checkbox, a DropdownMenu of row actions).
 
 **Notes:** full-bleed with `radius-none` is fine. Header `text-secondary` / `font-medium`. Row hover `overlay-hover`. Data features beyond sorting state are out of scope for v1.
 
@@ -454,14 +458,14 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `value` / `defaultValue` | string | | P1 | |
-| `onValueChange` | fn | | P1 | |
-| `open` / `onOpenChange` | | | P1 | |
-| `disabled` | boolean | `false` | P1 | |
-| `size` | `sm` \| `md` \| `lg` | `md` | P1 | Trigger uses Input sizing |
-| `placeholder` | string? | | P1 | |
-| `emptyText` | string | | P1 | When the filter has no hits; Writer supplies final copy |
-| `name` | string? | | P1 | Form |
+| `value` / `defaultValue` | string | | Done | |
+| `onValueChange` | fn | | Done | |
+| `open` / `onOpenChange` | | | Done | |
+| `disabled` | boolean | `false` | Done | |
+| `size` | `sm` \| `md` \| `lg` | `md` | Done | Trigger uses Input sizing |
+| `placeholder` | string? | | Done | |
+| `emptyText` | string | | Done | When the filter has no hits; Writer supplies final copy |
+| `name` | string? | | Done | Form |
 | `invalid` | boolean | `false` | P2 | |
 | `onSearchChange` | fn | | P2 | Async search; the app filters |
 | `loading` | boolean | `false` | P2 | Spinner and a polite "Loading" while results arrive |
@@ -470,7 +474,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `creatable` | boolean | `false` | P3 | "Create <text>" as the last option |
 | `multiple` | boolean | `false` | P3 | Or Tokenizer, see below |
 
-**Exports:** `Combobox`, `ComboboxInput`, `ComboboxContent`, `ComboboxItem`, `ComboboxGroup`, `ComboboxEmpty`. Pick one naming shape and keep it across Combobox and Tokenizer.
+**Exports:** `Combobox`, `ComboboxItem`, `ComboboxGroup` (Done). One root, like Tokenizer: `Combobox` reads its items and groups from its children and draws the field, the list and `emptyText` itself, so `ComboboxInput`, `ComboboxContent` and `ComboboxEmpty` are not separate parts (DECISIONS).
 
 **Notes:** builds on the Select list and an Input. Do after Select and Popover are stable. APG combobox with list autocomplete.
 
@@ -480,13 +484,13 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `value` / `defaultValue` | string[] | `[]` | P1 | |
-| `onValueChange` | fn | | P1 | |
-| `placeholder` | string? | | P1 | |
-| `disabled` | boolean | `false` | P1 | |
-| `size` | `sm` \| `md` \| `lg` | `md` | P1 | |
-| `max` | number? | | P1 | Optional cap |
-| `name` | string? | | P1 | One hidden input per value |
+| `value` / `defaultValue` | string[] | `[]` | Done | |
+| `onValueChange` | fn | | Done | |
+| `placeholder` | string? | | Done | |
+| `disabled` | boolean | `false` | Done | |
+| `size` | `sm` \| `md` \| `lg` | `md` | Done | |
+| `max` | number? | | Done | Optional cap |
+| `name` | string? | | Done | One hidden input per value |
 | `separators` | string[] | `["Enter", ","]` | P2 | Keys that turn the text into a token; paste splits on them too |
 | `validate` | fn | | P2 | Rejects a value with a message (not an email) |
 | `allowDuplicates` | boolean | `false` | P2 | |
@@ -494,7 +498,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `maxVisible` | number? | | P3 | "+3 more" after N tokens |
 | `invalid` | boolean | `false` | P2 | |
 
-**Exports:** `Tokenizer`, `TokenizerInput`, `TokenizerList` (or a single root). Each value is a `Token` with `onRemove`; Backspace in an empty input removes the last one, and focus moves to the input after a remove.
+**Exports:** `Tokenizer`, a single root (Done). Each value is a `Token` with `onRemove`; Backspace in an empty input removes the last one, and focus moves to the input after a remove.
 
 **Notes:** field look matches Input.
 

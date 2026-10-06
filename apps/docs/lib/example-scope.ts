@@ -6,6 +6,7 @@ import {
   ChartLineIcon,
   CheckIcon,
   CircleDashedIcon,
+  CopyIcon,
   DotsThreeIcon,
   EnvelopeSimpleIcon,
   GearSixIcon,
@@ -14,6 +15,7 @@ import {
   ListIcon,
   LockSimpleIcon,
   MagnifyingGlassIcon,
+  PencilSimpleIcon,
   PlusIcon,
   RulerIcon,
   SquaresFourIcon,
@@ -22,6 +24,7 @@ import {
   UserIcon,
 } from "@phosphor-icons/react"
 
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,8 +38,18 @@ import {
 } from "@/registry/werewolf/ui/alert-dialog"
 import { Avatar } from "@/registry/werewolf/ui/avatar"
 import { Badge } from "@/registry/werewolf/ui/badge"
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/registry/werewolf/ui/breadcrumb"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
+import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/registry/werewolf/ui/card"
 import {
   Dialog,
@@ -48,10 +61,34 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/registry/werewolf/ui/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from "@/registry/werewolf/ui/dropdown-menu"
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Label } from "@/registry/werewolf/ui/label"
 import { Metadata, MetadataItem } from "@/registry/werewolf/ui/metadata"
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/registry/werewolf/ui/pagination"
+import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/popover"
+import { Progress } from "@/registry/werewolf/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/ui/radio-group"
 import {
   Select,
@@ -63,16 +100,49 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/registry/werewolf/ui/select"
+import { Separator } from "@/registry/werewolf/ui/separator"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/registry/werewolf/ui/sheet"
+import { Skeleton } from "@/registry/werewolf/ui/skeleton"
+import { Slider } from "@/registry/werewolf/ui/slider"
+import { Spinner } from "@/registry/werewolf/ui/spinner"
 import { Switch } from "@/registry/werewolf/ui/switch"
+import {
+  Table,
+  TableActions,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableEmpty,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableToolbar,
+} from "@/registry/werewolf/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { Textarea } from "@/registry/werewolf/ui/textarea"
+import { Toast, ToastAction, Toaster } from "@/registry/werewolf/ui/toast"
 import { Token } from "@/registry/werewolf/ui/token"
+import { Tokenizer } from "@/registry/werewolf/ui/tokenizer"
 import { Tooltip } from "@/registry/werewolf/ui/tooltip"
 
 const ui = (file: string) => `@/components/ui/${file}`
 const ICONS = "@phosphor-icons/react"
 
 export const exampleScope: Record<string, { component: React.ElementType; from: string }> = {
+  Accordion: { component: Accordion, from: ui("accordion") },
+  AccordionItem: { component: AccordionItem, from: ui("accordion") },
+  AccordionTrigger: { component: AccordionTrigger, from: ui("accordion") },
+  AccordionContent: { component: AccordionContent, from: ui("accordion") },
   AlertDialog: { component: AlertDialog, from: ui("alert-dialog") },
   AlertDialogTrigger: { component: AlertDialogTrigger, from: ui("alert-dialog") },
   AlertDialogContent: { component: AlertDialogContent, from: ui("alert-dialog") },
@@ -84,9 +154,19 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   AlertDialogAction: { component: AlertDialogAction, from: ui("alert-dialog") },
   Avatar: { component: Avatar, from: ui("avatar") },
   Badge: { component: Badge, from: ui("badge") },
+  Breadcrumb: { component: Breadcrumb, from: ui("breadcrumb") },
+  BreadcrumbList: { component: BreadcrumbList, from: ui("breadcrumb") },
+  BreadcrumbItem: { component: BreadcrumbItem, from: ui("breadcrumb") },
+  BreadcrumbLink: { component: BreadcrumbLink, from: ui("breadcrumb") },
+  BreadcrumbPage: { component: BreadcrumbPage, from: ui("breadcrumb") },
+  BreadcrumbSeparator: { component: BreadcrumbSeparator, from: ui("breadcrumb") },
+  BreadcrumbEllipsis: { component: BreadcrumbEllipsis, from: ui("breadcrumb") },
   Button: { component: Button, from: ui("button") },
   Card: { component: Card, from: ui("card") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
+  Combobox: { component: Combobox, from: ui("combobox") },
+  ComboboxItem: { component: ComboboxItem, from: ui("combobox") },
+  ComboboxGroup: { component: ComboboxGroup, from: ui("combobox") },
   CardHeader: { component: CardHeader, from: ui("card") },
   CardTitle: { component: CardTitle, from: ui("card") },
   CardDescription: { component: CardDescription, from: ui("card") },
@@ -101,6 +181,17 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   DialogDescription: { component: DialogDescription, from: ui("dialog") },
   DialogFooter: { component: DialogFooter, from: ui("dialog") },
   DialogClose: { component: DialogClose, from: ui("dialog") },
+  DropdownMenu: { component: DropdownMenu, from: ui("dropdown-menu") },
+  DropdownMenuTrigger: { component: DropdownMenuTrigger, from: ui("dropdown-menu") },
+  DropdownMenuContent: { component: DropdownMenuContent, from: ui("dropdown-menu") },
+  DropdownMenuItem: { component: DropdownMenuItem, from: ui("dropdown-menu") },
+  DropdownMenuCheckboxItem: { component: DropdownMenuCheckboxItem, from: ui("dropdown-menu") },
+  DropdownMenuRadioGroup: { component: DropdownMenuRadioGroup, from: ui("dropdown-menu") },
+  DropdownMenuRadioItem: { component: DropdownMenuRadioItem, from: ui("dropdown-menu") },
+  DropdownMenuLabel: { component: DropdownMenuLabel, from: ui("dropdown-menu") },
+  DropdownMenuSeparator: { component: DropdownMenuSeparator, from: ui("dropdown-menu") },
+  DropdownMenuShortcut: { component: DropdownMenuShortcut, from: ui("dropdown-menu") },
+  DropdownMenuGroup: { component: DropdownMenuGroup, from: ui("dropdown-menu") },
   Field: { component: Field, from: ui("field") },
   FieldLabel: { component: FieldLabel, from: ui("field") },
   FieldControl: { component: FieldControl, from: ui("field") },
@@ -110,6 +201,19 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Label: { component: Label, from: ui("label") },
   Metadata: { component: Metadata, from: ui("metadata") },
   MetadataItem: { component: MetadataItem, from: ui("metadata") },
+  Pagination: { component: Pagination, from: ui("pagination") },
+  PaginationContent: { component: PaginationContent, from: ui("pagination") },
+  PaginationItem: { component: PaginationItem, from: ui("pagination") },
+  PaginationLink: { component: PaginationLink, from: ui("pagination") },
+  PaginationPrevious: { component: PaginationPrevious, from: ui("pagination") },
+  PaginationNext: { component: PaginationNext, from: ui("pagination") },
+  PaginationEllipsis: { component: PaginationEllipsis, from: ui("pagination") },
+  Popover: { component: Popover, from: ui("popover") },
+  PopoverTrigger: { component: PopoverTrigger, from: ui("popover") },
+  PopoverContent: { component: PopoverContent, from: ui("popover") },
+  PopoverAnchor: { component: PopoverAnchor, from: ui("popover") },
+  PopoverClose: { component: PopoverClose, from: ui("popover") },
+  Progress: { component: Progress, from: ui("progress") },
   RadioGroup: { component: RadioGroup, from: ui("radio-group") },
   RadioGroupItem: { component: RadioGroupItem, from: ui("radio-group") },
   Select: { component: Select, from: ui("select") },
@@ -120,13 +224,40 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   SelectGroup: { component: SelectGroup, from: ui("select") },
   SelectLabel: { component: SelectLabel, from: ui("select") },
   SelectSeparator: { component: SelectSeparator, from: ui("select") },
+  Separator: { component: Separator, from: ui("separator") },
+  Sheet: { component: Sheet, from: ui("sheet") },
+  SheetTrigger: { component: SheetTrigger, from: ui("sheet") },
+  SheetContent: { component: SheetContent, from: ui("sheet") },
+  SheetHeader: { component: SheetHeader, from: ui("sheet") },
+  SheetTitle: { component: SheetTitle, from: ui("sheet") },
+  SheetDescription: { component: SheetDescription, from: ui("sheet") },
+  SheetFooter: { component: SheetFooter, from: ui("sheet") },
+  SheetClose: { component: SheetClose, from: ui("sheet") },
+  Skeleton: { component: Skeleton, from: ui("skeleton") },
+  Slider: { component: Slider, from: ui("slider") },
+  Spinner: { component: Spinner, from: ui("spinner") },
   Switch: { component: Switch, from: ui("switch") },
+  Table: { component: Table, from: ui("table") },
+  TableHeader: { component: TableHeader, from: ui("table") },
+  TableBody: { component: TableBody, from: ui("table") },
+  TableFooter: { component: TableFooter, from: ui("table") },
+  TableRow: { component: TableRow, from: ui("table") },
+  TableHead: { component: TableHead, from: ui("table") },
+  TableCell: { component: TableCell, from: ui("table") },
+  TableCaption: { component: TableCaption, from: ui("table") },
+  TableEmpty: { component: TableEmpty, from: ui("table") },
+  TableToolbar: { component: TableToolbar, from: ui("table") },
+  TableActions: { component: TableActions, from: ui("table") },
   Tabs: { component: Tabs, from: ui("tabs") },
   TabsList: { component: TabsList, from: ui("tabs") },
   TabsTrigger: { component: TabsTrigger, from: ui("tabs") },
   TabsContent: { component: TabsContent, from: ui("tabs") },
   Textarea: { component: Textarea, from: ui("textarea") },
+  Toaster: { component: Toaster, from: ui("toast") },
+  Toast: { component: Toast, from: ui("toast") },
+  ToastAction: { component: ToastAction, from: ui("toast") },
   Token: { component: Token, from: ui("token") },
+  Tokenizer: { component: Tokenizer, from: ui("tokenizer") },
   Tooltip: { component: Tooltip, from: ui("tooltip") },
   CheckIcon: { component: CheckIcon, from: ICONS },
   PlusIcon: { component: PlusIcon, from: ICONS },
@@ -144,15 +275,22 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   EnvelopeSimpleIcon: { component: EnvelopeSimpleIcon, from: ICONS },
   LockSimpleIcon: { component: LockSimpleIcon, from: ICONS },
   DotsThreeIcon: { component: DotsThreeIcon, from: ICONS },
+  PencilSimpleIcon: { component: PencilSimpleIcon, from: ICONS },
+  CopyIcon: { component: CopyIcon, from: ICONS },
   CircleDashedIcon: { component: CircleDashedIcon, from: ICONS },
   CalendarBlankIcon: { component: CalendarBlankIcon, from: ICONS },
   TagIcon: { component: TagIcon, from: ICONS },
 }
 
 // Handlers an example or preview may name, such as onRemove={removeToken}. The docs render examples without app
-// state, so they do nothing; the printed code shows where the app's own handler goes.
-export const exampleHandlers: Record<string, () => void> = {
+// state, so they do nothing (pageHref only makes a same-page link); the printed code shows where the app's own
+// handler goes.
+export const exampleHandlers: Record<string, (...args: never[]) => unknown> = {
   removeToken: () => {},
+  undo: () => {},
+  goToPage: () => {},
+  sortBy: () => {},
+  pageHref: (page: number) => `#page-${page}`,
 }
 
 export const scopeComponents = Object.fromEntries(Object.entries(exampleScope).map(([n, s]) => [n, s.component]))

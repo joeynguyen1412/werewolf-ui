@@ -1,0 +1,111 @@
+"use client"
+
+import * as React from "react"
+import * as AccordionPrimitive from "@radix-ui/react-accordion"
+import { CaretDownIcon } from "@phosphor-icons/react"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+
+// Token bindings mirror components/accordion.spec.json. Sections that open in place: a row per section with its title
+// and a caret that turns, a divider under each section.
+const accordionClassName = "flex w-full flex-col"
+
+const accordionItemClassName = "border-b border-border"
+
+const accordionTriggerClassName = [
+  "flex min-h-(--size-element-md) flex-1 items-center justify-between gap-sm py-md text-start",
+  "rounded-inner font-sans text-md font-medium text-text-primary",
+  "outline-hidden hover:underline focus-visible:focus-ring",
+  "disabled:pointer-events-none disabled:text-text-disabled",
+  // The caret: 16px, secondary, half a turn when open, only when the user allows motion.
+  "[&_svg]:shrink-0 [&_svg]:text-icon-secondary disabled:[&_svg]:text-icon-disabled",
+  "[&_svg]:motion-safe:transition-transform [&_svg]:duration-medium [&_svg]:ease-standard data-[state=open]:[&_svg]:rotate-180",
+].join(" ")
+
+// Opens by growing from no height to its own, and fading in, only when the user allows motion; without it, it only
+// fades. It closes at once. The height needs a browser that can animate to auto; elsewhere it opens in one step.
+const accordionContentClassName = [
+  "overflow-hidden font-sans text-sm text-text-secondary",
+  "[interpolate-size:allow-keywords] transition-[height,opacity] duration-medium ease-enter",
+  "starting:opacity-0 motion-safe:starting:h-0",
+].join(" ")
+
+// The padding sits inside the part that grows, so nothing shows while it starts from no height.
+const accordionBodyClassName = "pb-md"
+
+type HeadingLevel = 2 | 3 | 4
+
+// The level of the heading around each trigger, set once on Accordion so it fits the page's outline.
+const HeadingLevelContext = React.createContext<HeadingLevel>(3)
+
+type Own = {
+  /** The level of the heading that holds each trigger: 3 under a page's h2 sections. */
+  headingLevel?: HeadingLevel
+}
+
+type AccordionProps =
+  | (Omit<AccordionPrimitive.AccordionSingleProps, "type"> & Own & { type?: "single" })
+  | (Omit<AccordionPrimitive.AccordionMultipleProps, "type"> & Own & { type: "multiple" })
+
+// single opens one section at a time and, unlike the primitive, can close it again by default (collapsible).
+function Accordion(props: AccordionProps) {
+  if (props.type === "multiple") {
+    const { className, headingLevel = 3, ...rest } = props
+    return (
+      <HeadingLevelContext.Provider value={headingLevel}>
+        <AccordionPrimitive.Root data-slot="accordion" {...rest} type="multiple" className={cn(accordionClassName, className)} />
+      </HeadingLevelContext.Provider>
+    )
+  }
+  const { className, headingLevel = 3, collapsible = true, ...rest } = props
+  return (
+    <HeadingLevelContext.Provider value={headingLevel}>
+      <AccordionPrimitive.Root
+        data-slot="accordion"
+        {...rest}
+        type="single"
+        collapsible={collapsible}
+        className={cn(accordionClassName, className)}
+      />
+    </HeadingLevelContext.Provider>
+  )
+}
+
+function AccordionItem({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Item>) {
+  return <AccordionPrimitive.Item data-slot="accordion-item" className={cn(accordionItemClassName, className)} {...props} />
+}
+
+function AccordionTrigger({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
+  const Heading = `h${React.useContext(HeadingLevelContext)}` as const
+  return (
+    <AccordionPrimitive.Header asChild>
+      <Heading data-slot="accordion-heading" className="flex">
+        <AccordionPrimitive.Trigger data-slot="accordion-trigger" className={cn(accordionTriggerClassName, className)} {...props}>
+          {children}
+          <CaretDownIcon size={16} weight="regular" aria-hidden="true" />
+        </AccordionPrimitive.Trigger>
+      </Heading>
+    </AccordionPrimitive.Header>
+  )
+}
+
+function AccordionContent({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
+  return (
+    <AccordionPrimitive.Content data-slot="accordion-content" className={accordionContentClassName} {...props}>
+      <div className={cn(accordionBodyClassName, className)}>{children}</div>
+    </AccordionPrimitive.Content>
+  )
+}
+
+export {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+  accordionBodyClassName,
+  accordionClassName,
+  accordionContentClassName,
+  accordionItemClassName,
+  accordionTriggerClassName,
+  type AccordionProps,
+}

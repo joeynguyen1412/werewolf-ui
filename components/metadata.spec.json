@@ -108,7 +108,7 @@
     ],
     "dont": [
       "Don't put a form control in a value to edit it. A value the user fills in needs Field, with a label linked to the control.",
-      "Don't use Metadata for many records that share the same labels; that is a table.",
+      "Don't use Metadata for many records that share the same labels; use Table.",
       "Don't make labels bold or colored. The value is what the user reads; the label only names it.",
       "Don't mix items with and without icons in one list."
     ]

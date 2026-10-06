@@ -55,7 +55,48 @@ const choice = (name: string, options: string[], value: string): Control => ({ n
 
 const icon = (name: string, size: number) => el(name, { size, weight: "regular" })
 
+// A number control's text as a number, so it prints as sideOffset={8}, not sideOffset="8".
+const toNumber = (value: AttrValue | undefined) => (value === undefined || Number.isNaN(Number(value)) ? undefined : Number(value))
+
+// The open control controls the root with the page's own state, so the printed code shows how to do it.
+const controlled = (open: AttrValue | undefined) => (open ? { open: { ref: "open" }, onOpenChange: { ref: "setOpen" } } : {})
+
 const TEMPLATES: Record<string, Template> = {
+  accordion: {
+    // Three questions with the first one open. With type multiple, defaultValue becomes an array. disabled goes on
+    // the last section; value has no control here (see inactiveControls).
+    content: [],
+    propDefaults: { defaultValue: "refunds" },
+    build: (spec, v) => {
+      const { type, collapsible, defaultValue, headingLevel, disabled } = propAttrs(spec, v, ["value"])
+      const multiple = type === "multiple"
+      const sections = [
+        { value: "refunds", title: "Can I get a refund?", text: "Yes, within 14 days of your purchase." },
+        { value: "seats", title: "Can I add more people later?", text: "Add or remove seats at any time from Billing." },
+        { value: "cancel", title: "What happens when I cancel?", text: "Your projects stay readable for 30 days." },
+      ]
+      return [
+        el(
+          "Accordion",
+          {
+            type,
+            collapsible: multiple ? undefined : collapsible,
+            defaultValue: defaultValue === undefined ? undefined : multiple ? [String(defaultValue)] : defaultValue,
+            headingLevel: toNumber(headingLevel),
+            className: "max-w-md",
+          },
+          ...sections.map((section, i) =>
+            el(
+              "AccordionItem",
+              { value: section.value, disabled: i === sections.length - 1 ? disabled : undefined },
+              el("AccordionTrigger", {}, section.title),
+              el("AccordionContent", {}, section.text)
+            )
+          )
+        ),
+      ]
+    },
+  },
   "alert-dialog": {
     content: [],
     build: (_spec, v) => [
@@ -93,6 +134,30 @@ const TEMPLATES: Record<string, Template> = {
     content: [text("label", "Beta"), toggle("icon", false)],
     build: (spec, v) => [el("Badge", propAttrs(spec, v), v.icon && icon("CheckIcon", 12), String(v.label))],
   },
+  breadcrumb: {
+    // A three-step path; asChild applies to the links, which then wrap a plain anchor like a router link would.
+    content: [],
+    build: (spec, v) => {
+      const { asChild } = propAttrs(spec, v)
+      const link = (href: string, text: string) =>
+        asChild ? el("BreadcrumbLink", { asChild: true }, el("a", { href }, text)) : el("BreadcrumbLink", { href }, text)
+      return [
+        el(
+          "Breadcrumb",
+          {},
+          el(
+            "BreadcrumbList",
+            {},
+            el("BreadcrumbItem", {}, link("#projects", "Projects")),
+            el("BreadcrumbSeparator"),
+            el("BreadcrumbItem", {}, link("#werewolf", "Werewolf")),
+            el("BreadcrumbSeparator"),
+            el("BreadcrumbItem", {}, el("BreadcrumbPage", {}, "Settings"))
+          )
+        ),
+      ]
+    },
+  },
   button: {
     content: [text("label", "Save"), choice("icon", ["none", "leading", "trailing"], "none")],
     build: (spec, v) => {
@@ -103,6 +168,32 @@ const TEMPLATES: Record<string, Template> = {
       const inner = iconOnly ? [glyph] : [v.icon === "leading" && glyph, String(v.label), v.icon === "trailing" && glyph]
       const attrs = { ...propAttrs(spec, v), "aria-label": iconOnly ? String(v.label) || "Save" : undefined }
       return [el("Button", attrs, ...(v.asChild ? [el("a", { href: "#preview" }, ...inner)] : inner))]
+    },
+  },
+  "dropdown-menu": {
+    // open and modal go on DropdownMenu; side, align, sideOffset and loop on the content; the item props on Rename.
+    // defaultOpen has no control here.
+    content: [],
+    build: (spec, v) => {
+      const { open, modal, side, align, sideOffset, loop, destructive, disabled, inset, shortcut, asChild } = propAttrs(spec, v, ["defaultOpen"])
+      const rename = asChild
+        ? el("DropdownMenuItem", { asChild: true, destructive, disabled, inset }, el("a", { href: "#preview" }, "Rename"))
+        : el("DropdownMenuItem", { destructive, disabled, inset, shortcut, leadingIcon: inset ? undefined : icon("PencilSimpleIcon", 16) }, "Rename")
+      return [
+        el(
+          "DropdownMenu",
+          { ...controlled(open), modal },
+          el("DropdownMenuTrigger", { asChild: true }, el("Button", { variant: "secondary" }, "Options")),
+          el(
+            "DropdownMenuContent",
+            { side, align, sideOffset: toNumber(sideOffset), loop },
+            rename,
+            el("DropdownMenuItem", { leadingIcon: icon("CopyIcon", 16), shortcut: "⌘D" }, "Duplicate"),
+            el("DropdownMenuSeparator"),
+            el("DropdownMenuItem", { destructive: true, leadingIcon: icon("TrashIcon", 16) }, "Delete project")
+          )
+        ),
+      ]
     },
   },
   field: {
@@ -211,6 +302,65 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  pagination: {
+    // Page 4 of 12 with buttons. getHref and onPageChange are functions, so they have no control; isActive belongs to
+    // a hand-built layout (see inactiveControls).
+    content: [],
+    propDefaults: { page: "4", pageCount: "12" },
+    build: (spec, v) => {
+      const { page, pageCount, siblingCount } = propAttrs(spec, v, ["isActive"])
+      const count = Math.max(toNumber(pageCount) ?? 1, 1)
+      return [
+        el("Pagination", {
+          page: Math.min(Math.max(toNumber(page) ?? 1, 1), count),
+          pageCount: count,
+          siblingCount: toNumber(siblingCount),
+          onPageChange: { ref: "goToPage" },
+        }),
+      ]
+    },
+  },
+  popover: {
+    // open and modal go on Popover; side, align and sideOffset on PopoverContent. defaultOpen has no control here.
+    content: [],
+    build: (spec, v) => {
+      const { open, modal, sideOffset, ...contentAttrs } = propAttrs(spec, v, ["defaultOpen"])
+      return [
+        el(
+          "Popover",
+          { ...controlled(open), modal },
+          el("PopoverTrigger", { asChild: true }, el("Button", { variant: "secondary" }, "Share")),
+          el(
+            "PopoverContent",
+            { ...contentAttrs, sideOffset: toNumber(sideOffset), "aria-label": "Share this project", className: "flex flex-col gap-md" },
+            el("Field", {}, el("FieldLabel", {}, "Link"), el("FieldControl", {}, el("Input", { readOnly: true, defaultValue: "https://example.com/p/42" }))),
+            el("PopoverClose", { asChild: true }, el("Button", {}, "Done"))
+          )
+        ),
+      ]
+    },
+  },
+  progress: {
+    // value starts at 40, so the preview shows a fill; empty it for the indeterminate bar. label has a text control
+    // because it is a node prop; an empty label names the bar with aria-label instead.
+    content: [text("label", "Uploading report.pdf")],
+    propDefaults: { value: "40" },
+    build: (spec, v) => {
+      const { value, max, ...attrs } = propAttrs(spec, v)
+      const num = (s: AttrValue | undefined) => (s === undefined || Number.isNaN(Number(s)) ? undefined : Number(s))
+      const name = String(v.label)
+      return [
+        el("Progress", {
+          label: name || undefined,
+          "aria-label": name ? undefined : "Upload",
+          value: num(value),
+          max: num(max),
+          ...attrs,
+          className: "max-w-sm",
+        }),
+      ]
+    },
+  },
   "radio-group": {
     // Three plans under a visible heading that names the group. The preview starts on Pro, so value and defaultValue
     // have no control here (see inactiveControls).
@@ -310,6 +460,31 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  combobox: {
+    // Inside a Field, as the spec asks. value and the open state have no control here (see inactiveControls).
+    content: [text("label", "Fruit")],
+    propDefaults: { placeholder: "Search fruits", emptyText: "No fruit found." },
+    build: (spec, v) => {
+      const attrs = propAttrs(spec, v, ["value", "open", "defaultOpen"])
+      const fruits = ["Apricot", "Banana", "Cherry", "Grape", "Lemon", "Mango", "Peach", "Pear"]
+      return [
+        el(
+          "Field",
+          { className: "w-full max-w-sm" },
+          el("FieldLabel", {}, String(v.label) || "Label"),
+          el(
+            "FieldControl",
+            {},
+            el(
+              "Combobox",
+              { ...attrs, emptyText: String(v.emptyText) || "No fruit found." },
+              ...fruits.map((fruit) => el("ComboboxItem", { value: fruit.toLowerCase() }, fruit))
+            )
+          )
+        ),
+      ]
+    },
+  },
   dialog: {
     content: [text("title", "Rename project")],
     build: (spec, v) => {
@@ -335,6 +510,115 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  separator: {
+    // Horizontal between two stacked lines, vertical between links in a row, so each orientation shows where it goes.
+    // A label only goes on a horizontal line.
+    content: [text("label", "")],
+    build: (spec, v) => {
+      const attrs = propAttrs(spec, v)
+      if (v.orientation === "vertical") {
+        return [
+          el(
+            "div",
+            { className: "flex items-center gap-md text-sm text-text-secondary" },
+            el("span", {}, "Docs"),
+            el("Separator", attrs),
+            el("span", {}, "Changelog"),
+            el("Separator", attrs),
+            el("span", {}, "Status")
+          ),
+        ]
+      }
+      return [
+        el(
+          "div",
+          { className: "flex w-full max-w-xs flex-col gap-md" },
+          el("p", { className: "text-sm text-text-primary" }, "Account"),
+          el("Separator", { ...attrs, label: String(v.label) || undefined }),
+          el("p", { className: "text-sm text-text-primary" }, "Billing")
+        ),
+      ]
+    },
+  },
+  sheet: {
+    // Each prop goes on the part that owns it. defaultOpen has no control, because the preview opens on a press.
+    content: [text("title", "Edit project")],
+    build: (spec, v) => {
+      const { open, ...contentAttrs } = propAttrs(spec, v, ["defaultOpen"])
+      return [
+        el(
+          "Sheet",
+          controlled(open),
+          el("SheetTrigger", { asChild: true }, el("Button", { variant: "secondary" }, "Edit project")),
+          el(
+            "SheetContent",
+            contentAttrs,
+            el(
+              "SheetHeader",
+              {},
+              el("SheetTitle", {}, String(v.title) || "Edit project"),
+              el("SheetDescription", {}, "Changes are visible to everyone on your team.")
+            ),
+            el("Field", {}, el("FieldLabel", {}, "Name"), el("FieldControl", {}, el("Input", { defaultValue: "Werewolf" }))),
+            el(
+              "SheetFooter",
+              {},
+              el("SheetClose", { asChild: true }, el("Button", { variant: "secondary" }, "Cancel")),
+              el("Button", {}, "Save")
+            )
+          )
+        ),
+      ]
+    },
+  },
+  skeleton: {
+    // Each shape in the layout it stands in for: lines of text, an avatar, an image. lines only applies to text.
+    content: [],
+    propDefaults: { lines: "2" },
+    build: (spec, v) => {
+      const { lines, ...attrs } = propAttrs(spec, v)
+      if (v.shape === "circular") return [el("Skeleton", attrs)]
+      if (v.shape === "rectangular") return [el("Skeleton", { ...attrs, className: "w-64" })]
+      const count = Number(lines)
+      return [el("Skeleton", { ...attrs, lines: Number.isInteger(count) && count > 1 ? count : undefined, className: "w-64 text-sm" })]
+    },
+  },
+  slider: {
+    // A visible label names the thumb. defaultValue takes one number, or two separated by a comma for a range, which
+    // also names each thumb. value has no control here (see inactiveControls).
+    content: [],
+    propDefaults: { defaultValue: "60" },
+    build: (spec, v) => {
+      const { defaultValue, min, max, step, ...attrs } = propAttrs(spec, v, ["value"])
+      const values = String(defaultValue ?? "")
+        .split(",")
+        .map((n) => n.trim())
+        .filter((n) => n !== "" && !Number.isNaN(Number(n)))
+        .map(Number)
+      const range = values.length > 1
+      const vertical = v.orientation === "vertical"
+      return [
+        el(
+          "div",
+          { className: vertical ? "flex h-40 flex-col items-center gap-sm" : "flex w-full max-w-xs flex-col gap-sm" },
+          el("span", { id: "preview-slider-label", className: "text-sm font-medium text-text-primary" }, range ? "Price" : "Volume"),
+          el("Slider", {
+            "aria-labelledby": "preview-slider-label",
+            thumbLabels: range ? ["Minimum price", "Maximum price"] : undefined,
+            defaultValue: values.length ? values : undefined,
+            min: toNumber(min),
+            max: toNumber(max),
+            step: toNumber(step),
+            ...attrs,
+          })
+        ),
+      ]
+    },
+  },
+  spinner: {
+    content: [],
+    build: (spec, v) => [el("Spinner", propAttrs(spec, v))],
+  },
   switch: {
     // label and description are node props, so the preview gives them text controls. checked prints as defaultChecked,
     // so the preview can still be toggled.
@@ -348,6 +632,56 @@ const TEMPLATES: Record<string, Template> = {
           defaultChecked: checked ?? defaultChecked,
           ...attrs,
         }),
+      ]
+    },
+  },
+  table: {
+    // A short invoice table. sortDirection goes on the Invoice header (sortable), align on Status, numeric on Amount,
+    // fit on the actions column, selected on the first row. numeric starts on.
+    content: [],
+    propDefaults: { numeric: true },
+    build: (spec, v) => {
+      const { align, numeric, fit, sortDirection, selected } = propAttrs(spec, v)
+      const rows = [
+        { id: "INV-001", status: "Paid", amount: "$250.00" },
+        { id: "INV-002", status: "Due", amount: "$1,200.00" },
+      ]
+      return [
+        el(
+          "Table",
+          { className: "max-w-lg" },
+          el("TableCaption", {}, "Invoices for 2026."),
+          el(
+            "TableHeader",
+            {},
+            el(
+              "TableRow",
+              {},
+              el("TableHead", { sortDirection, onSort: { ref: "sortBy" } }, "Invoice"),
+              el("TableHead", { align }, "Status"),
+              el("TableHead", { numeric }, "Amount"),
+              el("TableHead", { fit }, el("span", { className: "sr-only" }, "Actions"))
+            )
+          ),
+          el(
+            "TableBody",
+            {},
+            ...rows.map((row, i) =>
+              el(
+                "TableRow",
+                { selected: i === 0 ? selected : undefined },
+                el("TableCell", {}, row.id),
+                el("TableCell", { align }, row.status),
+                el("TableCell", { numeric }, row.amount),
+                el(
+                  "TableCell",
+                  { fit },
+                  el("Button", { variant: "ghost", size: "sm", iconOnly: true, "aria-label": `Actions for ${row.id}` }, icon("DotsThreeIcon", 16))
+                )
+              )
+            )
+          )
+        ),
       ]
     },
   },
@@ -412,6 +746,27 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  tokenizer: {
+    // Inside a Field, as the spec asks. defaultValue takes values separated by commas; value has no control here.
+    content: [text("label", "Invite people")],
+    propDefaults: { defaultValue: "ada@example.com, grace@example.com", placeholder: "Add an email" },
+    build: (spec, v) => {
+      const { defaultValue, max, ...attrs } = propAttrs(spec, v, ["value"])
+      const values = String(defaultValue ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+      return [
+        el(
+          "Field",
+          { className: "w-full max-w-md" },
+          el("FieldLabel", {}, String(v.label) || "Label"),
+          el("FieldControl", {}, el("Tokenizer", { ...attrs, max: toNumber(max), defaultValue: values.length ? values : undefined })),
+          el("FieldDescription", {}, "Press Enter or a comma after each address.")
+        ),
+      ]
+    },
+  },
   textarea: {
     // Inside a Field, as the spec asks: the label and description link to the textarea on their own.
     content: [text("label", "Description"), text("placeholder", "What is this project about?"), toggle("error", false)],
@@ -428,6 +783,30 @@ const TEMPLATES: Record<string, Template> = {
           v.error === true
             ? el("FieldError", {}, "Tell us in a sentence or two.")
             : el("FieldDescription", {}, "Shown on the project card.")
+        ),
+      ]
+    },
+  },
+  toast: {
+    // A toast is shown by state: the page's open state, which shows it again whenever a control changes. title and
+    // description are node props, so they get text controls; action adds an Undo.
+    content: [text("title", "Changes saved"), text("description", "Your project is up to date."), toggle("action", false)],
+    build: (spec, v) => {
+      const { duration, ...attrs } = propAttrs(spec, v, ["open"])
+      return [
+        el(
+          "Toaster",
+          {},
+          el("Toast", {
+            open: { ref: "open" },
+            onOpenChange: { ref: "setOpen" },
+            ...attrs,
+            title: String(v.title) || "Changes saved",
+            description: String(v.description) || undefined,
+            duration: toNumber(duration),
+            action:
+              v.action === true ? el("ToastAction", { altText: "Undo from the History panel", onClick: { ref: "undo" } }, "Undo") : undefined,
+          })
         ),
       ]
     },
@@ -476,7 +855,9 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "tabs") return new Set(["defaultValue", "value", ...(values.iconOnly === true ? ["icon"] : [])])
   // The preview opens on click; a default open state would only apply on first render.
   if (name === "select") return new Set(["open", "defaultOpen"])
-  if (name === "dialog" || name === "alert-dialog") return new Set(["defaultOpen"])
+  if (name === "dialog" || name === "alert-dialog" || name === "popover" || name === "sheet") return new Set(["defaultOpen"])
+  // A link item is the link itself, so there is nowhere to put the shortcut.
+  if (name === "dropdown-menu") return new Set(["defaultOpen", ...(values.asChild === true ? ["shortcut"] : [])])
   // The preview links the label to its own input, and one label takes one marker.
   if (name === "label") {
     return new Set(["htmlFor", ...(values.required === true ? ["optional"] : []), ...(values.tooltip !== true ? ["tooltipLabel"] : [])])
@@ -484,6 +865,15 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "tooltip") return new Set(["defaultOpen"])
   if (name === "checkbox" || name === "switch") return new Set(["defaultChecked"])
   if (name === "radio-group") return new Set(["value", "defaultValue"])
+  if (name === "separator" && values.orientation === "vertical") return new Set(["label"])
+  if (name === "slider") return new Set(["value"])
+  if (name === "pagination") return new Set(["isActive"])
+  if (name === "combobox") return new Set(["value", "open", "defaultOpen"])
+  if (name === "tokenizer") return new Set(["value"])
+  // The preview shows the toast with the page's own state.
+  if (name === "toast") return new Set(["open"])
+  if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])
+  if (name === "skeleton" && values.shape !== "text") return new Set(["lines"])
   if (name === "field" && values.required === true) return new Set(["optional"])
   if (name === "token") {
     return new Set([...(values.removable !== true ? ["removeLabel"] : []), ...(values.avatar === true ? ["icon"] : [])])
@@ -510,7 +900,7 @@ export function visualEnums(spec: ComponentSpec): [string, PropSpec][] {
   )
 }
 
-const ID_ATTRS = new Set(["id", "htmlFor", "aria-describedby"])
+const ID_ATTRS = new Set(["id", "htmlFor", "aria-describedby", "aria-labelledby"])
 
 /** Suffix every id and id reference, so several copies of one template can share a page. */
 function suffixIds(nodes: JsxNode[], suffix: string): JsxNode[] {

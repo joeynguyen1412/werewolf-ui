@@ -1,0 +1,163 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "tokenizer",
+  "title": "Tokenizer",
+  "description": "A field that collects several short values as Tokens: email addresses, tags, labels. Typing and pressing Enter or a comma adds a token; each token has a remove button, and Backspace in the empty field removes the last one. It has Input's box and grows a line at a time as the tokens wrap.",
+  "status": "draft",
+  "element": "input",
+  "a11y": {
+    "role": "textbox",
+    "keyboard": [
+      {
+        "keys": "Enter, comma",
+        "action": "Turns the typed text into a token. Enter with no text submits the form as usual."
+      },
+      {
+        "keys": "Backspace",
+        "action": "In the empty field, removes the last token."
+      },
+      {
+        "keys": "Tab",
+        "action": "Moves through the tokens' remove buttons and the field."
+      }
+    ],
+    "notes": [
+      "Name the field with a Field label, or aria-label: the tokens are read before it, in order.",
+      "Each remove button is named Remove and the value; removeLabel changes the words. After a remove, focus goes back to the field.",
+      "The box shows the focus ring only while the text field has focus; a remove button draws its own.",
+      "A value already in the list, or one past max, is not added.",
+      "With name, each value is submitted under it in a hidden input."
+    ]
+  },
+  "anatomy": {
+    "root": "Tokenizer: the field box and what it holds.",
+    "group": "The field box: Input's sunken fill, control border and corners, at least the size-element height, gap-xs between tokens, py-xs. It shows the text field's focus ring, disabled look and danger border.",
+    "token": "A Token per value, with a remove button named with the value. Disabled tokens have no button.",
+    "placeholder": "Placeholder text in the text field, only while there are no tokens."
+  },
+  "props": {
+    "defaultValue": {
+      "type": "string",
+      "description": "The values on first render, as an array: [\"ada@example.com\"]."
+    },
+    "value": {
+      "type": "string",
+      "description": "The values as an array, when you control them. Pair it with onValueChange."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "Called with every value after one is added or removed."
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "What to type, shown while there are no tokens: Add an email. Not a label."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "Least height of the box from size-element-*; it grows as tokens wrap. Match the Input or Button next to it: md in forms, sm only in dense mouse-first UI, lg for the main field of a screen."
+    },
+    "max": {
+      "type": "number",
+      "description": "The most values it takes. At the cap the field takes no more text, and Backspace still removes."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Can't be typed in, and the tokens lose their remove buttons."
+    },
+    "name": {
+      "type": "string",
+      "description": "Form name. Each value is submitted under it."
+    },
+    "removeLabel": {
+      "type": "function",
+      "description": "Names each remove button from its value: (value) => `Remove ${value}` by default."
+    }
+  },
+  "states": [
+    "default",
+    "disabled",
+    "invalid"
+  ],
+  "tokens": {
+    "base": {
+      "group": {
+        "background-color": "color-background-sunken",
+        "border-color": "color-border-control",
+        "border-radius": "radius-element",
+        "border-width": "border-width",
+        "color": "color-text-primary",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard",
+        "gap": "spacing-xs",
+        "padding-block": "spacing-xs"
+      },
+      "placeholder": {
+        "color": "color-text-secondary"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "group": {
+            "min-height": "size-element-sm"
+          }
+        },
+        "md": {
+          "group": {
+            "min-height": "size-element-md"
+          }
+        },
+        "lg": {
+          "group": {
+            "min-height": "size-element-lg"
+          }
+        }
+      }
+    },
+    "states": {
+      "disabled": {
+        "group": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        }
+      },
+      "invalid": {
+        "group": {
+          "border-color": "color-border-danger"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use it for several short values of the same kind: emails, tags.",
+      "Say in the placeholder or a description which key adds a value.",
+      "Check each value in onValueChange and explain a rejected one in a FieldError."
+    ],
+    "dont": [
+      "Don't use it to pick from a known list; use Combobox or Checkbox.",
+      "Don't use it for one value; use Input.",
+      "Don't put long text in a token."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Invite by email",
+      "code": "<Field className=\"w-full max-w-md\">\n  <FieldLabel>Invite people</FieldLabel>\n  <FieldControl>\n    <Tokenizer defaultValue={[\"ada@example.com\", \"grace@example.com\"]} placeholder=\"Add an email\" />\n  </FieldControl>\n  <FieldDescription>Press Enter or a comma after each address.</FieldDescription>\n</Field>"
+    },
+    {
+      "title": "With a cap",
+      "description": "max stops adding at three tags.",
+      "code": "<Field className=\"w-full max-w-md\">\n  <FieldLabel>Tags</FieldLabel>\n  <FieldControl>\n    <Tokenizer size=\"sm\" max={3} defaultValue={[\"design\", \"tokens\"]} placeholder=\"Add a tag\" />\n  </FieldControl>\n</Field>"
+    }
+  ]
+}

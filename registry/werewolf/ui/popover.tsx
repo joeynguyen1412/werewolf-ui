@@ -1,0 +1,64 @@
+"use client"
+
+import * as React from "react"
+import * as PopoverPrimitive from "@radix-ui/react-popover"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+
+// Token bindings mirror components/popover.spec.json. A panel the user acts in, anchored to its trigger, on the same
+// raised surface as Tooltip and Select's list: border, raised fill, shadow-med. Container corners, since it holds
+// controls. Never wider than the screen minus spacing-sm on each side, the same margin it keeps from the edges.
+const popoverContentClassName = [
+  "z-50 w-72 max-w-[calc(100vw-2*var(--spacing-sm))]",
+  "rounded-container border border-border bg-background-raised px-lg py-md shadow-med",
+  "font-sans text-md text-text-primary",
+  "outline-hidden",
+].join(" ")
+
+// spacing-xs (4px) between the trigger and the panel, and spacing-sm (8px) from the edge of the screen. The primitive
+// places the panel in px, so it takes numbers.
+const POPOVER_SIDE_OFFSET = 4
+const POPOVER_COLLISION_PADDING = 8
+
+function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
+  return <PopoverPrimitive.Root data-slot="popover" {...props} />
+}
+
+function PopoverTrigger({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
+  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
+}
+
+// Positions the panel against another element than the trigger, such as a whole input group.
+function PopoverAnchor({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Anchor>) {
+  return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />
+}
+
+// A Done or Cancel button inside the panel; focus goes back to the trigger.
+function PopoverClose({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Close>) {
+  return <PopoverPrimitive.Close data-slot="popover-close" {...props} />
+}
+
+function PopoverContent({
+  className,
+  side = "bottom",
+  align = "center",
+  sideOffset = POPOVER_SIDE_OFFSET,
+  collisionPadding = POPOVER_COLLISION_PADDING,
+  ...props
+}: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+  return (
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Content
+        data-slot="popover-content"
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
+        className={cn(popoverContentClassName, className)}
+        {...props}
+      />
+    </PopoverPrimitive.Portal>
+  )
+}
+
+export { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger, popoverContentClassName }

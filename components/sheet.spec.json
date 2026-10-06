@@ -1,0 +1,350 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "sheet",
+  "title": "Sheet",
+  "description": "A dialog that slides in from an edge of the screen and runs along it: details of a row, filters, settings, a form next to the page it changes. It shares Dialog's scrim, raised surface and close button; only the side that faces the content has a border and page corners.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "dialog",
+    "keyboard": [
+      {
+        "keys": "Escape",
+        "action": "Closes the sheet and returns focus to the trigger."
+      },
+      {
+        "keys": "Tab",
+        "action": "Cycles focus inside the sheet (focus trap)."
+      }
+    ],
+    "notes": [
+      "A modal dialog: it traps focus, hides the rest of the page from assistive tech and closes on Escape or a scrim press.",
+      "Always provide a SheetTitle (visible or sr-only), so the sheet has a name.",
+      "The corner close is a button with a visually hidden Close label and a Phosphor X. With showCloseButton={false}, the footer must have a Cancel or Close.",
+      "It slides in only when the user allows motion; under prefers-reduced-motion it fades in. It closes at once.",
+      "Do not open a sheet from a sheet."
+    ]
+  },
+  "anatomy": {
+    "root": "Sheet. Holds the open state.",
+    "overlay": "The scrim behind the sheet, the same as Dialog's.",
+    "content": "The panel: raised fill, shadow-high, p-xl, gap-lg. It covers the full length of its side; the border and the page corners are only on the side that faces the content.",
+    "header": "Top block for the title and description, gap-sm.",
+    "title": "The name of the sheet: 16px medium.",
+    "description": "Optional supporting text: 13px secondary.",
+    "footer": "Actions at the end of the panel, however short the content is.",
+    "close": "Icon button in the corner that closes the sheet, the same as Dialog's.",
+    "icon": "Phosphor X in the close button, regular, 16px.",
+    "hitArea": "Transparent ::before on the close button, never smaller than size-target-min."
+  },
+  "props": {
+    "open": {
+      "type": "boolean",
+      "description": "Set on Sheet. Whether it is open, when you control it. Pair it with onOpenChange.",
+      "platforms": [
+        "web"
+      ]
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on Sheet. Opens it on first render, when you don't control it.",
+      "platforms": [
+        "web"
+      ]
+    },
+    "onOpenChange": {
+      "type": "function",
+      "description": "Set on Sheet. Called with true or false when it opens or closes (trigger, close button, Escape, scrim).",
+      "platforms": [
+        "web"
+      ]
+    },
+    "side": {
+      "type": "enum",
+      "values": [
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ],
+      "default": "right",
+      "description": "Set on SheetContent. The edge it slides in from. right for details and forms next to a list; left for navigation; bottom for short choices on a phone; top rarely."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "full"
+      ],
+      "default": "md",
+      "description": "Set on SheetContent. Widest it gets on the left and right (sm 320px, md 448px, lg 672px), tallest on the top and bottom (a third, half, three quarters of the screen). full covers the screen along that side, with no corners."
+    },
+    "showCloseButton": {
+      "type": "boolean",
+      "default": true,
+      "description": "Set on SheetContent. The corner close button. Hide it only when the footer has a Cancel or Close.",
+      "platforms": [
+        "web"
+      ]
+    }
+  },
+  "slots": {
+    "trigger": {
+      "description": "SheetTrigger with asChild around a Button."
+    },
+    "title": {
+      "description": "SheetTitle, required for a11y.",
+      "required": true
+    },
+    "description": {
+      "description": "Optional SheetDescription."
+    },
+    "content": {
+      "description": "The body: fields, details, a list. It scrolls with the panel."
+    },
+    "footer": {
+      "description": "SheetFooter with the actions."
+    }
+  },
+  "states": [
+    "default",
+    "open"
+  ],
+  "tokens": {
+    "base": {
+      "overlay": {
+        "background-color": "color-overlay-scrim"
+      },
+      "content": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "box-shadow": "shadow-high",
+        "padding": "spacing-xl",
+        "gap": "spacing-lg",
+        "font-family": "font-family-sans",
+        "color": "color-text-primary",
+        "transition-duration": "duration-slow",
+        "transition-timing-function": "ease-enter"
+      },
+      "header": {
+        "gap": "spacing-sm"
+      },
+      "title": {
+        "color": "color-text-primary",
+        "font-size": "font-size-lg",
+        "font-weight": "font-weight-medium"
+      },
+      "description": {
+        "color": "color-text-secondary",
+        "font-size": "font-size-sm"
+      },
+      "footer": {
+        "gap": "spacing-sm"
+      },
+      "close": {
+        "border-radius": "radius-element",
+        "color": "color-icon-secondary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      }
+    },
+    "variants": {
+      "side": {
+        "top": {
+          "content": {
+            "border-bottom-width": "border-width"
+          }
+        },
+        "right": {
+          "content": {
+            "border-inline-start-width": "border-width"
+          }
+        },
+        "bottom": {
+          "content": {
+            "border-top-width": "border-width"
+          }
+        },
+        "left": {
+          "content": {
+            "border-inline-end-width": "border-width"
+          }
+        }
+      }
+    },
+    "states": {
+      "open": {
+        "overlay": {
+          "background-color": "color-overlay-scrim"
+        }
+      }
+    },
+    "compoundVariants": [
+      {
+        "when": {
+          "side": "top",
+          "size": "sm"
+        },
+        "bindings": {
+          "content": {
+            "border-bottom-radius": "radius-page"
+          }
+        }
+      },
+      {
+        "when": {
+          "side": "top",
+          "size": "md"
+        },
+        "bindings": {
+          "content": {
+            "border-bottom-radius": "radius-page"
+          }
+        }
+      },
+      {
+        "when": {
+          "side": "top",
+          "size": "lg"
+        },
+        "bindings": {
+          "content": {
+            "border-bottom-radius": "radius-page"
+          }
+        }
+      },
+      {
+        "when": {
+          "side": "right",
+          "size": "sm"
+        },
+        "bindings": {
+          "content": {
+            "border-start-radius": "radius-page"
+          }
+        }
+      },
+      {
+        "when": {
+          "side": "right",
+          "size": "md"
+        },
+        "bindings": {
+          "content": {
+            "border-start-radius": "radius-page"
+          }
+        }
+      },
+      {
+        "when": {
+          "side": "right",
+          "size": "lg"
+        },
+        "bindings": {
+          "content": {
+            "border-start-radius": "radius-page"
+          }
+        }
+      },
+      {
+        "when": {
+          "side": "bottom",
+          "size": "sm"
+        },
+        "bindings": {
+          "content": {
+            "border-top-radius": "radius-page"
+          }
+        }
+      },
+      {
+        "when": {
+          "side": "bottom",
+          "size": "md"
+        },
+        "bindings": {
+          "content": {
+            "border-top-radius": "radius-page"
+          }
+        }
+      },
+      {
+        "when": {
+          "side": "bottom",
+          "size": "lg"
+        },
+        "bindings": {
+          "content": {
+            "border-top-radius": "radius-page"
+          }
+        }
+      },
+      {
+        "when": {
+          "side": "left",
+          "size": "sm"
+        },
+        "bindings": {
+          "content": {
+            "border-end-radius": "radius-page"
+          }
+        }
+      },
+      {
+        "when": {
+          "side": "left",
+          "size": "md"
+        },
+        "bindings": {
+          "content": {
+            "border-end-radius": "radius-page"
+          }
+        }
+      },
+      {
+        "when": {
+          "side": "left",
+          "size": "lg"
+        },
+        "bindings": {
+          "content": {
+            "border-end-radius": "radius-page"
+          }
+        }
+      }
+    ]
+  },
+  "guidelines": {
+    "do": [
+      "Use it for work next to the page: the details of a row, filters, a short form.",
+      "Give it a title, and put the main action in the footer.",
+      "Keep it open while the user works in it; close it when the action is done."
+    ],
+    "dont": [
+      "Don't use it for a short confirmation; use AlertDialog or Dialog.",
+      "Don't open a sheet from a sheet.",
+      "Don't use it for a menu of actions; use DropdownMenu."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Edit details",
+      "code": "<Sheet>\n  <SheetTrigger asChild>\n    <Button variant=\"secondary\">Edit project</Button>\n  </SheetTrigger>\n  <SheetContent>\n    <SheetHeader>\n      <SheetTitle>Edit project</SheetTitle>\n      <SheetDescription>Changes are visible to everyone on your team.</SheetDescription>\n    </SheetHeader>\n    <Field>\n      <FieldLabel>Name</FieldLabel>\n      <FieldControl>\n        <Input defaultValue=\"Werewolf\" />\n      </FieldControl>\n    </Field>\n    <SheetFooter>\n      <SheetClose asChild>\n        <Button variant=\"secondary\">Cancel</Button>\n      </SheetClose>\n      <Button>Save</Button>\n    </SheetFooter>\n  </SheetContent>\n</Sheet>"
+    },
+    {
+      "title": "From the bottom",
+      "description": "Short choices on a phone, with the main action one tap away.",
+      "code": "<Sheet>\n  <SheetTrigger asChild>\n    <Button variant=\"secondary\">Sort</Button>\n  </SheetTrigger>\n  <SheetContent side=\"bottom\" size=\"sm\">\n    <SheetHeader>\n      <SheetTitle>Sort projects</SheetTitle>\n    </SheetHeader>\n    <RadioGroup aria-label=\"Sort projects\" defaultValue=\"recent\">\n      <RadioGroupItem value=\"recent\" label=\"Recently edited\" />\n      <RadioGroupItem value=\"name\" label=\"Name\" />\n    </RadioGroup>\n  </SheetContent>\n</Sheet>"
+    }
+  ]
+}

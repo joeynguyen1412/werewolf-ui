@@ -1,0 +1,101 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "skeleton",
+  "title": "Skeleton",
+  "description": "A gray block that holds the place of content while it loads, in the shape of what will replace it: a line of text, an avatar, an image. It pulses unless the user asked for reduced motion.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "none",
+    "keyboard": [],
+    "notes": [
+      "Hidden from screen readers (aria-hidden). Set aria-busy=\"true\" on the region that loads, and remove it when the content is in.",
+      "The pulse is an opacity change, and it stops under prefers-reduced-motion; the block stays.",
+      "Never focusable. Controls in the loading region stay out of the tab order until they exist."
+    ]
+  },
+  "anatomy": {
+    "root": "The block: the soft gray fill. text is 1em tall and full width with inner corners; circular is a 32px circle; rectangular is full width at 16 by 9 with element corners.",
+    "lines": "With lines: the column that holds the lines, gap-sm, the last line two thirds wide."
+  },
+  "props": {
+    "shape": {
+      "type": "enum",
+      "values": [
+        "text",
+        "circular",
+        "rectangular"
+      ],
+      "default": "text",
+      "description": "text stands in for one line of the text around it; circular for an avatar; rectangular for an image or a block of media."
+    },
+    "width": {
+      "type": "string",
+      "description": "Width for a value known only at runtime, such as a column width. Otherwise set a size class with className (w-48)."
+    },
+    "height": {
+      "type": "string",
+      "description": "Height for a value known only at runtime. Otherwise set a size class with className (h-24). With lines, the height of each line."
+    },
+    "lines": {
+      "type": "number",
+      "default": 1,
+      "description": "Text only: that many lines in a column, the last one shorter, like the end of a paragraph. className and width go on the column."
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-gray"
+      },
+      "lines": {
+        "gap": "spacing-sm"
+      }
+    },
+    "variants": {
+      "shape": {
+        "text": {
+          "root": {
+            "border-radius": "radius-inner"
+          }
+        },
+        "circular": {
+          "root": {
+            "border-radius": "radius-full"
+          }
+        },
+        "rectangular": {
+          "root": {
+            "border-radius": "radius-element"
+          }
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Match the layout of the content that replaces it, so nothing jumps when it loads.",
+      "Use lines for a paragraph: the last line is shorter, like real text.",
+      "Set aria-busy on the region that loads."
+    ],
+    "dont": [
+      "Don't use it for an action that takes a moment, such as saving. Use Spinner.",
+      "Don't use it when the amount of work is known, such as an upload. Use Progress.",
+      "Don't put text, icons or controls inside it."
+    ]
+  },
+  "examples": [
+    {
+      "title": "A comment loading",
+      "description": "An avatar and two lines of text, in the layout of the comment that replaces them.",
+      "code": "<div aria-busy=\"true\" className=\"flex w-full max-w-sm items-start gap-md\">\n  <Skeleton shape=\"circular\" />\n  <div className=\"flex flex-1 flex-col gap-sm text-sm\">\n    <Skeleton className=\"w-32\" />\n    <Skeleton lines={2} />\n  </div>\n</div>"
+    },
+    {
+      "title": "A card loading",
+      "code": "<div aria-busy=\"true\" className=\"flex w-64 flex-col gap-md\">\n  <Skeleton shape=\"rectangular\" />\n  <Skeleton className=\"text-md w-40\" />\n</div>"
+    }
+  ]
+}

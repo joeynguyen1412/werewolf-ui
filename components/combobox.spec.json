@@ -1,0 +1,249 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "combobox",
+  "title": "Combobox",
+  "description": "Picks one value from a long list by typing to filter it: a country, a person, a repository. It has Input's box with a caret, and opens Select's list under the field; the arrow keys move through the matches and Enter picks one.",
+  "status": "draft",
+  "element": "input",
+  "a11y": {
+    "role": "combobox",
+    "keyboard": [
+      {
+        "keys": "Type",
+        "action": "Filters the options to those that contain the text, and opens the list."
+      },
+      {
+        "keys": "ArrowDown, ArrowUp",
+        "action": "Opens the list, or moves through the matches; disabled options are skipped."
+      },
+      {
+        "keys": "Enter",
+        "action": "Picks the highlighted option and closes the list."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the list and puts back the picked option's text."
+      },
+      {
+        "keys": "Tab",
+        "action": "Closes the list and moves on."
+      }
+    ],
+    "notes": [
+      "The field is a combobox with aria-expanded, aria-controls and aria-autocomplete=\"list\"; the highlighted option is its aria-activedescendant, so focus stays in the field.",
+      "Name it with a Field label or aria-label. The options are read with their selected state; a group is named by its heading.",
+      "When no option matches, the list says emptyText.",
+      "With name, the picked value is submitted under it in a hidden input."
+    ]
+  },
+  "anatomy": {
+    "root": "Combobox: the field and its list.",
+    "group": "The field box: Input's sunken fill, control border, corners and sizes, with the text field and the caret. It shows the field's focus ring, disabled look and danger border.",
+    "groupIcon": "Phosphor CaretDown at the end, regular, 16px (20px in lg), secondary.",
+    "placeholder": "Placeholder text while nothing is picked or typed.",
+    "content": "The list under the field, as wide as it: Select's raised surface. It scrolls past 288px.",
+    "item": "An option, Select's option look: the md control height, inner corners, the neutral hover overlay when highlighted.",
+    "indicator": "Phosphor Check, 16px, at the end of the picked option.",
+    "groupLabel": "The heading of a ComboboxGroup, Select's group heading.",
+    "empty": "emptyText when nothing matches: 13px secondary text."
+  },
+  "props": {
+    "defaultValue": {
+      "type": "string",
+      "description": "The value picked on first render, when you don't control it."
+    },
+    "value": {
+      "type": "string",
+      "description": "The picked value, when you control it. Pair it with onValueChange."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "Called with the value of the option the user picks."
+    },
+    "open": {
+      "type": "boolean",
+      "description": "Whether the list is open, when you control it. Pair it with onOpenChange."
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Opens the list on first render."
+    },
+    "onOpenChange": {
+      "type": "function",
+      "description": "Called with true or false when the list opens or closes."
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "What to type, shown while the field is empty: Search countries. Not a label."
+    },
+    "emptyText": {
+      "type": "string",
+      "required": true,
+      "description": "What the list says when the text matches no option: No country found."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "Field height from size-element-*. Match the Input or Button next to it: md in forms, sm only in dense mouse-first UI, lg for the main field of a screen."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Can't be focused or opened; the neutral disabled look."
+    },
+    "name": {
+      "type": "string",
+      "description": "Form name. The picked value is submitted under it."
+    }
+  },
+  "slots": {
+    "items": {
+      "description": "ComboboxItem elements (value, the text, optional textValue and disabled), or ComboboxGroup elements with a heading around them. Keep them direct children.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "focus-visible",
+    "highlighted",
+    "disabled",
+    "invalid"
+  ],
+  "tokens": {
+    "base": {
+      "group": {
+        "background-color": "color-background-sunken",
+        "border-color": "color-border-control",
+        "border-radius": "radius-element",
+        "border-width": "border-width",
+        "color": "color-text-primary",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "groupIcon": {
+        "color": "color-icon-secondary"
+      },
+      "placeholder": {
+        "color": "color-text-secondary"
+      },
+      "content": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-container",
+        "box-shadow": "shadow-med",
+        "padding": "spacing-xs",
+        "font-family": "font-family-sans",
+        "color": "color-text-primary"
+      },
+      "item": {
+        "height": "size-element-md",
+        "border-radius": "radius-inner",
+        "padding-inline": "spacing-sm",
+        "gap": "spacing-sm",
+        "font-size": "font-size-md",
+        "color": "color-text-primary"
+      },
+      "indicator": {
+        "color": "color-icon-primary"
+      },
+      "groupLabel": {
+        "height": "size-element-sm",
+        "padding-inline": "spacing-sm",
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary"
+      },
+      "empty": {
+        "padding-inline": "spacing-sm",
+        "padding-block": "spacing-sm",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "group": {
+            "height": "size-element-sm",
+            "padding-inline": "spacing-md",
+            "gap": "spacing-xs"
+          }
+        },
+        "md": {
+          "group": {
+            "height": "size-element-md",
+            "padding-inline": "spacing-md",
+            "gap": "spacing-sm"
+          }
+        },
+        "lg": {
+          "group": {
+            "height": "size-element-lg",
+            "padding-inline": "spacing-lg",
+            "gap": "spacing-sm"
+          }
+        }
+      }
+    },
+    "states": {
+      "focus-visible": {
+        "group": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "highlighted": {
+        "item": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "disabled": {
+        "group": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        },
+        "groupIcon": {
+          "color": "color-icon-disabled"
+        }
+      },
+      "invalid": {
+        "group": {
+          "border-color": "color-border-danger"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use it for lists too long to scan, where users know what they look for.",
+      "Write emptyText that says what was not found: No country found.",
+      "Put it in a Field with a visible label."
+    ],
+    "dont": [
+      "Don't use it for a short list; use Select or RadioGroup.",
+      "Don't use it for free text; use Input.",
+      "Don't use it for several values; use Tokenizer or Checkbox."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Country",
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Country</FieldLabel>\n  <FieldControl>\n    <Combobox placeholder=\"Search countries\" emptyText=\"No country found.\">\n      <ComboboxItem value=\"de\">Germany</ComboboxItem>\n      <ComboboxItem value=\"jp\">Japan</ComboboxItem>\n      <ComboboxItem value=\"vn\">Vietnam</ComboboxItem>\n      <ComboboxItem value=\"us\">United States</ComboboxItem>\n    </Combobox>\n  </FieldControl>\n</Field>"
+    },
+    {
+      "title": "Groups",
+      "description": "A heading over each group; a disabled option stays in the list but can't be picked.",
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Assignee</FieldLabel>\n  <FieldControl>\n    <Combobox defaultValue=\"ada\" emptyText=\"No one found.\">\n      <ComboboxGroup heading=\"Design\">\n        <ComboboxItem value=\"ada\">Ada Lovelace</ComboboxItem>\n        <ComboboxItem value=\"grace\">Grace Hopper</ComboboxItem>\n      </ComboboxGroup>\n      <ComboboxGroup heading=\"Engineering\">\n        <ComboboxItem value=\"alan\">Alan Turing</ComboboxItem>\n        <ComboboxItem value=\"edsger\" disabled>Edsger Dijkstra</ComboboxItem>\n      </ComboboxGroup>\n    </Combobox>\n  </FieldControl>\n</Field>"
+    }
+  ]
+}

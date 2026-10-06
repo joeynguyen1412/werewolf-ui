@@ -6,6 +6,17 @@
 export type Usage = { when: string[]; whenNot: string[] }
 
 export const usage: Record<string, Usage> = {
+  accordion: {
+    when: [
+      "Long pages of questions and answers, or groups of settings the user opens one at a time.",
+      "Details most people skip, kept on the page for those who need them.",
+    ],
+    whenNot: [
+      "Switching between views of the same content. Use Tabs.",
+      "Content everyone needs. Keep it on the page, open.",
+      "A section inside another accordion section.",
+    ],
+  },
   "alert-dialog": {
     when: [
       "Confirm an action that destroys data or can't be undone, such as deleting a project.",
@@ -38,6 +49,17 @@ export const usage: Record<string, Usage> = {
       "A picked value the user can take out, such as an active filter. Use Token with a remove button.",
       "Naming a design token or another machine value. Use Token.",
       "Sentences or long labels. Keep a badge label short: Beta, Failed, New.",
+    ],
+  },
+  breadcrumb: {
+    when: [
+      "Show where a page sits on pages two or more levels deep, above the page title: Projects, Werewolf, Settings.",
+      "Let users go back up to any parent page in one step.",
+    ],
+    whenNot: [
+      "The steps of a flow, such as checkout.",
+      "The main navigation of the app.",
+      "Sections of one page. Use Tabs.",
     ],
   },
   button: {
@@ -73,6 +95,17 @@ export const usage: Record<string, Usage> = {
       "Running an action, such as deleting the selected rows. Use Button.",
     ],
   },
+  combobox: {
+    when: [
+      "Pick one value from a list too long to scan, by typing part of it: a country, a person, a repository.",
+      "A list whose options the user already knows by name.",
+    ],
+    whenNot: [
+      "A short list of options. Use Select, or RadioGroup to show them all.",
+      "Free text. Use Input.",
+      "Several values. Use Tokenizer, or Checkbox for a short list.",
+    ],
+  },
   dialog: {
     when: [
       "A short task that should block the page until it is done or cancelled, such as renaming a project.",
@@ -83,6 +116,17 @@ export const usage: Record<string, Usage> = {
       "Confirming a destructive action. Use AlertDialog.",
       "Long forms or reading. Give them their own page.",
       "Opening a dialog from a dialog. Close the first one before the next one opens, or give the flow its own page.",
+    ],
+  },
+  "dropdown-menu": {
+    when: [
+      "Several actions on one item behind one button: Rename, Duplicate, Delete.",
+      "Options that turn on and off, or one of several, in a toolbar or a header.",
+    ],
+    whenNot: [
+      "Picking a value in a form. Use Select.",
+      "Fields or other controls. Use Popover.",
+      "The main action of a screen, or the only way to do a common action. Use Button.",
     ],
   },
   field: {
@@ -126,8 +170,41 @@ export const usage: Record<string, Usage> = {
     ],
     whenNot: [
       "Values the user edits. Use Field, which links the label to the control.",
-      "Many records that share the same names, such as a list of projects. That is a table, with the names once in its header.",
+      "Many records that share the same names, such as a list of projects. Use Table, with the names once in its header.",
       "A status alone next to an item, with no name for it. Use Badge.",
+    ],
+  },
+  pagination: {
+    when: [
+      "Move between pages of a long list or table, with the total number of pages known.",
+      "Lists whose pages have a URL, so a page can be shared and reloaded.",
+    ],
+    whenNot: [
+      "A short list. Show it whole.",
+      "The steps of a flow.",
+      "Sections of one page. Use Tabs.",
+    ],
+  },
+  popover: {
+    when: [
+      "A few controls next to the button that opens them: a share link, filters, a quick setting.",
+      "Content the user acts in without leaving the page, which closes on Escape or a press outside.",
+    ],
+    whenNot: [
+      "A list of actions. Use DropdownMenu.",
+      "A hint on hover or focus, with no controls. Use Tooltip.",
+      "A long form, or input the user must not lose on a press outside. Use Dialog.",
+    ],
+  },
+  progress: {
+    when: [
+      "Show how much of a task is done when the amount is known: an upload, an import, the files of a sync.",
+      "A task long enough for the user to wait on, named above the bar.",
+    ],
+    whenNot: [
+      "Work whose amount is never known, such as checking a value. Use Spinner.",
+      "Content whose layout you know while it loads, such as a list. Use Skeleton.",
+      "The steps of a flow the user moves through, such as a setup wizard.",
     ],
   },
   "radio-group": {
@@ -153,6 +230,59 @@ export const usage: Record<string, Usage> = {
       "Text the user types freely. Use Input.",
     ],
   },
+  separator: {
+    when: [
+      "Split content into groups where spacing alone doesn't show where one ends: sections of a card, groups of menu items.",
+      "Split items in a row, such as links in a footer or buttons in a toolbar.",
+    ],
+    whenNot: [
+      "Framing content on all sides. Use Card.",
+      "A line under every row of a list or table; rows have their own borders.",
+      "Naming a group. Write a heading.",
+    ],
+  },
+  sheet: {
+    when: [
+      "Work next to the page: the details of a row, filters, a short form.",
+      "Navigation on a narrow screen, from the start edge, or a few choices on a phone, from the bottom.",
+    ],
+    whenNot: [
+      "Confirming an action that destroys data. Use AlertDialog.",
+      "A focused task that stands on its own, such as renaming a project. Use Dialog.",
+      "A menu of actions. Use DropdownMenu.",
+    ],
+  },
+  skeleton: {
+    when: [
+      "Hold the place of content whose layout you know while it loads: a list of comments, a card, a profile.",
+      "Keep the page from jumping when the content comes in.",
+    ],
+    whenNot: [
+      "An action that takes a moment, such as saving. Use Spinner.",
+      "Work whose amount is known, such as an upload. Use Progress.",
+    ],
+  },
+  slider: {
+    when: [
+      "Pick a number where the feel matters more than the exact value: volume, zoom, brightness.",
+      "Pick a range between two values, such as a price filter.",
+    ],
+    whenNot: [
+      "An exact number, such as a quantity. Use Input.",
+      "A few named choices. Use RadioGroup, or Select for a long list.",
+      "Showing how much of a task is done. Use Progress.",
+    ],
+  },
+  spinner: {
+    when: [
+      "Show that work runs when its length is unknown: loading comments, checking a value.",
+      "A small region or a control that waits, right where the result will appear.",
+    ],
+    whenNot: [
+      "Work whose amount is known, such as an upload. Use Progress.",
+      "A page or list whose layout you know while it loads. Use Skeleton.",
+    ],
+  },
   switch: {
     when: [
       "Turn a setting on or off where the change applies at once, such as email notifications.",
@@ -161,6 +291,17 @@ export const usage: Record<string, Usage> = {
     whenNot: [
       "A choice that waits for Save, or accepting terms. Use Checkbox.",
       "Picking one of several options. Use RadioGroup.",
+    ],
+  },
+  table: {
+    when: [
+      "Rows of data the user compares along columns: members, invoices, deployments.",
+      "Numbers that line up down a column, such as amounts or counts.",
+    ],
+    whenNot: [
+      "A single list of items with one or two lines each. Use a list of rows instead.",
+      "A grid of cards, such as projects with images. Use Card.",
+      "Layout. Use flex or grid classes.",
     ],
   },
   tabs: {
@@ -187,6 +328,17 @@ export const usage: Record<string, Usage> = {
       "The only name of an icon button. Give the button aria-label as well.",
     ],
   },
+  tokenizer: {
+    when: [
+      "Collect several short values of the same kind in one field: email addresses, tags.",
+      "Values the user types freely, each shown as a removable chip.",
+    ],
+    whenNot: [
+      "One value. Use Input.",
+      "Picking from a known list. Use Combobox, or Checkbox for a short list.",
+      "Showing values the user can't change. Use Token.",
+    ],
+  },
   textarea: {
     when: [
       "Text over several lines: a description, a comment, a message to the team.",
@@ -195,6 +347,17 @@ export const usage: Record<string, Usage> = {
     whenNot: [
       "A single line, such as a name, an email or a search. Use Input.",
       "Picking from known options. Use Select.",
+    ],
+  },
+  toast: {
+    when: [
+      "Confirm an action the user just took, without stopping them: Changes saved, Link copied.",
+      "Offer a quick undo right after an action, when the same undo also exists elsewhere.",
+    ],
+    whenNot: [
+      "An error that blocks work. Show it in the page, next to what failed, for example with Field.",
+      "A question or a decision. Use AlertDialog.",
+      "A state that lasts, such as a failed build. Use Badge.",
     ],
   },
   token: {

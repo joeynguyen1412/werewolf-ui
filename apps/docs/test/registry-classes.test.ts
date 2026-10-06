@@ -54,8 +54,9 @@ describe.each(registryFiles.filter((f) => f.endsWith(".tsx")))("%s", (file) => {
   test("every class resolves against the Werewolf Tailwind theme", async () => {
     const source = fs.readFileSync(file, "utf8")
     const candidates = classCandidates(source)
-    // A component that reuses another one's class strings (AlertDialog imports Dialog's) only adds a few of its own.
-    const reusesClasses = /^import \{[^}]*ClassName[^}]*\} from "@\/registry\/werewolf\/ui\//m.test(source)
+    // A component that reuses another one's class strings (AlertDialog imports Dialog's, Pagination Button's variants)
+    // only adds a few of its own.
+    const reusesClasses = /^import \{[^}]*(?:ClassName|Variants)\b[^}]*\} from "@\/registry\/werewolf\/ui\//m.test(source)
     expect(candidates.length).toBeGreaterThan(reusesClasses ? 0 : 10)
     const unknown: string[] = []
     for (const c of candidates) if (!(await generates(c))) unknown.push(c)

@@ -1,0 +1,184 @@
+// @vitest-environment jsdom
+// Markup and token bindings, then typing and the keyboard in jsdom. Checklist: WAI-ARIA APG combobox with list
+// autocomplete.
+import { act } from "react"
+import { createRoot, type Root } from "react-dom/client"
+import { renderToStaticMarkup } from "react-dom/server"
+import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest"
+
+import spec from "../../../components/combobox.spec.json"
+import { parseJsx, renderJsx } from "@/lib/jsx-lite"
+import { scopeComponents } from "@/lib/example-scope"
+import { bindingsFor, type ComponentSpec } from "@/lib/spec"
+import { inputGroupVariants, inputInGroupClassName } from "@/registry/werewolf/ui/input"
+import { selectContentClassName, selectIndicatorClassName, selectLabelClassName } from "@/registry/werewolf/ui/select"
+import { Combobox, ComboboxGroup, ComboboxItem, comboboxEmptyClassName, comboboxItemClassName } from "@/registry/werewolf/ui/combobox"
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+const comboboxSpec = spec as ComponentSpec
+type Size = "sm" | "md" | "lg"
+const sizes = comboboxSpec.props.size.values as Size[]
+
+function Fruits(props: Partial<React.ComponentProps<typeof Combobox>>) {
+  return (
+    <Combobox aria-label="Fruit" emptyText="No fruit found." {...props}>
+      <ComboboxItem value="apricot">Apricot</ComboboxItem>
+      <ComboboxItem value="banana" disabled>
+        Banana
+      </ComboboxItem>
+      <ComboboxItem value="cherry">Cherry</ComboboxItem>
+      <ComboboxGroup heading="Citrus">
+        <ComboboxItem value="lemon">Lemon</ComboboxItem>
+      </ComboboxGroup>
+    </Combobox>
+  )
+}
+
+describe("Combobox markup", () => {
+  test("a closed combobox field that shows the picked option's text", () => {
+    const out = renderToStaticMarkup(<Fruits defaultValue="cherry" />)
+    expect(out).toMatch(/<input role="combobox" data-slot="combobox-input" aria-expanded="false" aria-controls="[^"]+" aria-autocomplete="list"/)
+    expect(out).toContain('value="Cherry"')
+    expect(out).not.toContain('role="listbox"')
+  })
+
+  test("with name, a hidden input carries the picked value", () => {
+    expect(renderToStaticMarkup(<Fruits name="fruit" defaultValue="apricot" />)).toContain('<input type="hidden" name="fruit" value="apricot"/>')
+  })
+})
+
+describe("Combobox in the browser", () => {
+  let container: HTMLDivElement
+  let root: Root
+
+  beforeAll(() => {
+    // jsdom has no layout; the floating list only needs these to exist.
+    globalThis.ResizeObserver ??= class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver
+    Element.prototype.scrollIntoView ??= () => {}
+  })
+
+  beforeEach(() => {
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    container.remove()
+  })
+
+  const input = () => container.querySelector('[role="combobox"]') as HTMLInputElement
+  const options = () => [...document.querySelectorAll('[role="option"]')] as HTMLElement[]
+  const active = () => document.getElementById(input().getAttribute("aria-activedescendant") ?? "")?.textContent
+  const key = async (k: string) =>
+    act(async () => {
+      input().dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }))
+    })
+  const type = async (text: string) =>
+    act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!
+      setter.call(input(), text)
+      input().dispatchEvent(new Event("input", { bubbles: true }))
+    })
+
+  test("ArrowDown opens the list with focus kept in the field; the arrows skip a disabled option", async () => {
+    await act(async () => root.render(<Fruits />))
+    await act(async () => input().focus())
+    await key("ArrowDown")
+    expect(input().getAttribute("aria-expanded")).toBe("true")
+    expect(document.activeElement).toBe(input())
+    expect(active()).toBe("Apricot")
+    await key("ArrowDown")
+    expect(active()).toBe("Cherry")
+  })
+
+  test("typing filters the options and highlights the first match; Enter picks it", async () => {
+    const picked: string[] = []
+    await act(async () => root.render(<Fruits onValueChange={(v) => picked.push(v)} />))
+    await type("e")
+    expect(options().map((o) => o.textContent)).toEqual(["Cherry", "Lemon"])
+    expect(active()).toBe("Cherry")
+    await key("ArrowDown")
+    await key("Enter")
+    expect(picked).toEqual(["lemon"])
+    expect(input().value).toBe("Lemon")
+    expect(input().getAttribute("aria-expanded")).toBe("false")
+  })
+
+  test("inside a Field, a press on the field focuses it: the Field's ref and the combobox's own both reach the input", async () => {
+    await act(async () => root.render(<>{renderJsx(parseJsx(comboboxSpec.examples[0].code), { components: scopeComponents })}</>))
+    const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true })
+    input().dispatchEvent(down)
+    expect(down.defaultPrevented).toBe(false)
+  })
+
+  test("no match shows emptyText", async () => {
+    await act(async () => root.render(<Fruits />))
+    await type("kiwi")
+    expect(options()).toHaveLength(0)
+    expect(document.querySelector('[data-slot="combobox-empty"]')!.textContent).toBe("No fruit found.")
+  })
+
+  test("Escape closes the list and puts back the picked option's text", async () => {
+    await act(async () => root.render(<Fruits defaultValue="apricot" />))
+    await type("ch")
+    await key("Escape")
+    expect(input().getAttribute("aria-expanded")).toBe("false")
+    expect(input().value).toBe("Apricot")
+  })
+
+  test("a press on an option picks it; the picked option is selected and grouped options are named by their heading", async () => {
+    await act(async () => root.render(<Fruits defaultValue="lemon" />))
+    await key("ArrowDown")
+    expect(options().find((o) => o.textContent === "Lemon")!.getAttribute("aria-selected")).toBe("true")
+    expect(document.querySelector('[role="group"]')!.getAttribute("aria-label")).toBe("Citrus")
+    await act(async () => options()[0].click())
+    expect(input().value).toBe("Apricot")
+  })
+})
+
+describe("Combobox matches components/combobox.spec.json", () => {
+  test.each(sizes)("size=%s applies every bound token", (size) => {
+    const group = new Set(inputGroupVariants({ size }).split(" "))
+    const byPart: Record<string, Set<string>> = {
+      group,
+      groupIcon: group,
+      placeholder: new Set(inputInGroupClassName.split(" ")),
+      content: new Set(selectContentClassName.split(" ")),
+      item: new Set(comboboxItemClassName.split(" ")),
+      indicator: new Set(selectIndicatorClassName.split(" ")),
+      groupLabel: new Set(selectLabelClassName.split(" ")),
+      empty: new Set(comboboxEmptyClassName.split(" ")),
+    }
+    const missing = bindingsFor(comboboxSpec, { size })
+      .filter((b) => !byPart[b.part]?.has(b.className))
+      .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
+    expect(missing).toEqual([])
+  })
+
+  test("every example labels its field", () => {
+    for (const example of comboboxSpec.examples) {
+      const out = renderToStaticMarkup(<>{renderJsx(parseJsx(example.code), { components: scopeComponents })}</>)
+      const id = out.match(/<input role="combobox"[^>]* id="([^"]+)"/)![1]
+      expect(out, example.title).toContain(`for="${id}"`)
+    }
+  })
+})
+
+// Type check only (tsc): the list always has something to say when nothing matches.
+export function ComboboxNeedsEmptyText() {
+  return (
+    <>
+      {/* @ts-expect-error emptyText is required */}
+      <Combobox aria-label="Fruit">
+        <ComboboxItem value="apricot">Apricot</ComboboxItem>
+      </Combobox>
+    </>
+  )
+}
