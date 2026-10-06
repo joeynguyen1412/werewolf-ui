@@ -4,7 +4,7 @@ Build order for registry components that are not on `main` yet, the props each o
 
 Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
 
-**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip. Textarea and Checkbox are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox. RadioGroup and Switch are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
 
 ## Priority
 
@@ -202,19 +202,20 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `value` / `defaultValue` | string | | P1 | |
-| `onValueChange` | fn | | P1 | |
-| `disabled` | boolean | `false` | P1 | |
-| `orientation` | `vertical` \| `horizontal` | `vertical` | P1 | |
-| `name` | string? | | P1 | |
-| `required` | boolean | `false` | P1 | |
-| `loop` | boolean | `true` | P2 | Arrow keys wrap from last to first |
+| `value` / `defaultValue` | string | | Done | |
+| `onValueChange` | fn | | Done | |
+| `disabled` | boolean | `false` | Done | On the group it dims every label too |
+| `orientation` | `vertical` \| `horizontal` | `vertical` | Done | Column `gap-md`; row `gap-x-lg gap-y-md`, wraps |
+| `name` | string? | | Done | |
+| `required` | boolean | `false` | Done | |
+| `aria-labelledby` or `aria-label` | string | | Done | The type requires one: a group is always named |
+| `loop` | boolean | `true` | P2 | Arrow keys wrap from last to first (the primitive's default already) |
 | `variant` | `default` \| `card` | `default` | P2 | Card: each option is a bordered tile with a title and description (plan pickers) |
 | `size` | `sm` \| `md` | `md` | P3 | Same scale as Checkbox |
 
 **Exports:** `RadioGroup`, `RadioGroupItem`.
 
-**Item props:** `value`, `disabled`, `id`, `label`, `description` (P1; `label` and `description` through `LabelRow`, like Checkbox).
+**Item props:** `value`, `disabled`, `id`, `label`, `description` (Done; `label` and `description` through `LabelRow`, like Checkbox).
 
 **Notes:** same size language as Checkbox. One tab stop for the group; arrows move the selection (APG).
 
@@ -222,16 +223,16 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `checked` / `defaultChecked` | boolean | `false` | P1 | |
-| `onCheckedChange` | fn | | P1 | |
-| `disabled` | boolean | `false` | P1 | |
-| `size` | `sm` \| `md` | `md` | P1 | Track height; keep the touch hit area |
-| `name` / `value` | string? | | P1 | Form |
-| `required` | boolean | `false` | P2 | |
-| `label`, `description` | node? | | P1 | Through `LabelRow`, like Checkbox (Joey, 2026-10-06) |
+| `checked` / `defaultChecked` | boolean | `false` | Done | |
+| `onCheckedChange` | fn | | Done | |
+| `disabled` | boolean | `false` | Done | |
+| `size` | `sm` \| `md` | `md` | Done | 36 by 20px or 28 by 16px; `size-target-min` hit area |
+| `name` / `value` | string? | | Done | Form |
+| `required` | boolean | `false` | Done | |
+| `label`, `description` | node? | | Done | Through `LabelRow`, like Checkbox (Joey, 2026-10-06) |
 | `labelPosition` | `start` \| `end` | `end` | P2 | Settings rows put the switch at the end |
 
-**Notes:** track `radius-full`. Off: sunken with a border; on: `accent`. Thumb raised, `shadow-low` if needed. Never for mutually exclusive choices (use RadioGroup). The change applies at once; a switch that needs Save is a Checkbox.
+**Notes:** track `radius-full`. Off: sunken with a border; on: `accent`. The thumb is `bg-current` in the track's icon color (secondary off, on-accent on), not a raised fill. Never for mutually exclusive choices (use RadioGroup). The change applies at once; a switch that needs Save is a Checkbox.
 
 ### 8. Separator
 
