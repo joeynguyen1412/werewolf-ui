@@ -12,6 +12,7 @@ import {
   DialogTrigger,
   dialogCloseClassName,
   dialogContentClassName,
+  dialogContentVariants,
   dialogDescriptionClassName,
   dialogFooterClassName,
   dialogHeaderClassName,
@@ -57,6 +58,24 @@ describe("Dialog", () => {
     // No open/close animation yet, so no transition classes that would do nothing.
     expect(classes.has("duration-slow")).toBe(false)
     expect(classes.has("ease-enter")).toBe(false)
+  })
+
+  test("size sets only the widest the panel gets (full also the height); md is the default", () => {
+    const sizes = dialogSpec.props.size.values as ("sm" | "md" | "lg" | "xl" | "full")[]
+    expect(dialogSpec.props.size.default).toBe("md")
+    const widths = Object.fromEntries(sizes.map((size) => [size, dialogContentVariants({ size }).split(/\s+/).filter((c) => c.startsWith("max-w-"))]))
+    expect(widths).toEqual({ sm: ["max-w-md"], md: ["max-w-lg"], lg: ["max-w-2xl"], xl: ["max-w-4xl"], full: ["max-w-none"] })
+    expect(dialogContentClassName).toBe(dialogContentVariants({ size: "md" }))
+    const base = new Set(dialogContentVariants({ size: "sm" }).split(/\s+/))
+    for (const size of sizes) {
+      const classes = new Set(dialogContentVariants({ size }).split(/\s+/))
+      // Every size keeps the viewport margin, the scroll and the surface; only the width (and full's height) changes.
+      for (const c of ["w-[calc(100%-2*var(--spacing-lg))]", "max-h-[calc(100dvh-2*var(--spacing-lg))]", "overflow-y-auto", "shadow-high"]) {
+        expect(classes.has(c), `${size}: ${c}`).toBe(true)
+      }
+      const added = [...classes].filter((c) => !base.has(c) && !c.startsWith("max-w-"))
+      expect(added, size).toEqual(size === "full" ? ["h-[calc(100dvh-2*var(--spacing-lg))]"] : [])
+    }
   })
 
   test("overlay uses the scrim token", () => {

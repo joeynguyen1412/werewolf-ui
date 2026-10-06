@@ -49,6 +49,13 @@ const selectItemClassName = [
 
 const selectIndicatorClassName = "flex items-center text-icon-primary"
 
+// The heading of a group of options: one step smaller than an option, secondary text, the same inline padding so the
+// two line up. Not focusable; the group is labelled by it.
+const selectLabelClassName = "flex h-element-sm items-center px-sm text-xs font-medium text-text-secondary"
+
+// A line between groups, across the full list: -mx-xs cancels the list padding.
+const selectSeparatorClassName = "-mx-xs my-xs border-t border-border"
+
 // Only rendered while options are out of view above or below.
 const selectScrollButtonClassName = "flex cursor-default items-center justify-center py-xs text-icon-secondary"
 
@@ -96,6 +103,20 @@ function SelectContent({ className, children, ...props }: React.ComponentProps<t
   )
 }
 
+// Options under one heading. role="group", labelled by the SelectLabel inside it.
+function SelectGroup({ ...props }: React.ComponentProps<typeof SelectPrimitive.Group>) {
+  return <SelectPrimitive.Group data-slot="select-group" {...props} />
+}
+
+function SelectLabel({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Label>) {
+  return <SelectPrimitive.Label data-slot="select-label" className={cn(selectLabelClassName, className)} {...props} />
+}
+
+// Decorative (aria-hidden): the groups already tell assistive tech where one set of options ends.
+function SelectSeparator({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Separator>) {
+  return <SelectPrimitive.Separator data-slot="select-separator" className={cn(selectSeparatorClassName, className)} {...props} />
+}
+
 function SelectItem({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Item>) {
   return (
     <SelectPrimitive.Item data-slot="select-item" className={cn(selectItemClassName, className)} {...props}>
@@ -110,13 +131,18 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
 export {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
   selectContentClassName,
   selectIndicatorClassName,
   selectItemClassName,
+  selectLabelClassName,
   selectScrollButtonClassName,
+  selectSeparatorClassName,
   selectTriggerVariants,
   type SelectTriggerProps,
 }

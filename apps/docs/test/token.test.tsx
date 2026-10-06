@@ -4,7 +4,7 @@ import { RulerIcon } from "@phosphor-icons/react"
 
 import spec from "../../../components/token.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { Token, tokenSwatchClassName, tokenVariants } from "@/registry/werewolf/ui/token"
+import { Token, tokenRemoveClassName, tokenSwatchClassName, tokenVariants } from "@/registry/werewolf/ui/token"
 
 const tokenSpec = spec as ComponentSpec
 type Color = NonNullable<Parameters<typeof tokenVariants>[0]>["color"] & string
@@ -23,7 +23,7 @@ describe("Token", () => {
 
   test.each(colors)("color=%s applies every bound token and only the soft pair", (color) => {
     const classes = new Set(tokenVariants({ color }).split(/\s+/))
-    const rows = bindingsFor(tokenSpec, { color }).filter((b) => b.part !== "swatch")
+    const rows = bindingsFor(tokenSpec, { color }).filter((b) => b.part === "root" || b.part === "icon")
     for (const r of rows) expect(classes, `${color}: ${r.className}`).toContain(r.className)
     expect([...classes].filter((c) => /^bg-/.test(c))).toEqual([`bg-background-${color}`])
     expect([...classes].some((c) => /text-on-/.test(c))).toBe(false)
@@ -36,6 +36,31 @@ describe("Token", () => {
     const swatch = new Set(tokenSwatchClassName.split(" "))
     expect(swatch).toContain("size-3")
     for (const r of bindingsFor(tokenSpec, {}).filter((b) => b.part === "swatch")) expect(swatch).toContain(r.className)
+  })
+
+  test("no remove button without onRemove", () => {
+    expect(html(<Token>spacing-md</Token>)).not.toContain("token-remove")
+  })
+
+  test("onRemove adds a named remove button after the label, with a 12px X", () => {
+    const markup = html(
+      <Token onRemove={() => {}} removeLabel="Remove spacing-md">
+        spacing-md
+      </Token>
+    )
+    expect(markup).toMatch(/>spacing-md<button type="button" data-slot="token-remove" aria-label="Remove spacing-md"[^>]*><svg[^>]*width="12"/)
+    expect(markup).toMatch(/<\/button><\/span>$/)
+  })
+
+  test("the remove button is bound to the spec, with a focus ring and a size-target-min hit area", () => {
+    const remove = new Set(tokenRemoveClassName.split(/\s+/))
+    const rows = bindingsFor(tokenSpec, {}).filter((b) => b.part === "remove" || b.part === "hitArea")
+    expect(rows.length).toBeGreaterThan(0)
+    for (const r of rows) expect(remove, `${r.scope} ${r.part}.${r.property}`).toContain(r.className)
+    for (const c of ["relative", "before:absolute", "focus-visible:focus-ring", "hover:overlay-hover", "active:overlay-pressed"]) expect(remove).toContain(c)
+    expect(remove).not.toContain("transition-colors")
+    // Neutral overlays: the soft fill is not a solid.
+    expect([...remove].some((c) => /overlay-(hover|pressed)-on-/.test(c))).toBe(false)
   })
 
   test("no swatch element without the swatch prop", () => {
@@ -60,3 +85,16 @@ describe("Token", () => {
     }
   })
 })
+
+// Type check only (tsc): a removable token must name its remove button.
+export function RemovableNeedsALabel() {
+  return (
+    <>
+      {/* @ts-expect-error onRemove requires removeLabel */}
+      <Token onRemove={() => {}}>spacing-md</Token>
+      <Token onRemove={() => {}} removeLabel="Remove spacing-md">
+        spacing-md
+      </Token>
+    </>
+  )
+}

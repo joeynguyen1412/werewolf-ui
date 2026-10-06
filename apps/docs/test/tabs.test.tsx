@@ -91,6 +91,33 @@ describe("Tabs markup", () => {
     expect(trigger.has("px-md")).toBe(false)
   })
 
+  test("fullWidth fills the container and splits it equally, segmented track included", () => {
+    const out = renderToStaticMarkup(
+      <Tabs defaultValue="day">
+        <TabsList variant="segmented" fullWidth>
+          <TabsTrigger value="day">Day</TabsTrigger>
+          <TabsTrigger value="week">Week</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    )
+    expect(out).toContain('data-full-width="true"')
+    const list = classesOf(out, "tabs-list")
+    expect(list.has("w-full")).toBe(true)
+    expect(list.has("w-fit")).toBe(false)
+    expect(list.has("flex")).toBe(true)
+    expect(list.has("inline-flex")).toBe(false)
+    const trigger = classesOf(out, "tabs-trigger")
+    expect(trigger.has("flex-1")).toBe(true)
+    expect(trigger.has("min-w-0")).toBe(true)
+  })
+
+  test("without fullWidth the tabs keep their own width", () => {
+    const out = renderToStaticMarkup(<Sections variant="segmented" />)
+    expect(out).not.toContain("data-full-width")
+    expect(classesOf(out, "tabs-list").has("w-fit")).toBe(true)
+    expect(classesOf(out, "tabs-trigger").has("flex-1")).toBe(false)
+  })
+
   test("className overrides the conflicting class instead of stacking", () => {
     const out = renderToStaticMarkup(
       <Tabs>

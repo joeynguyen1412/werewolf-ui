@@ -11,7 +11,7 @@ import type { ComponentSpec } from "@/lib/spec"
 import { exampleId, SECTION_TITLES, sectionsFor, variantId, type SectionId } from "@/lib/doc-sections"
 import { usage } from "@/lib/usage"
 import { namesIn, parseJsx, printJsx, renderJsx } from "@/lib/jsx-lite"
-import { importsFor, scopeComponents } from "@/lib/example-scope"
+import { exampleHandlers, importsFor, scopeComponents } from "@/lib/example-scope"
 import {
   controlsFor,
   defaultValues,
@@ -117,7 +117,7 @@ function VariantGroup({ spec, prop, description, defaultValue }: { spec: Compone
           <li key={value} className="flex flex-col gap-sm">
             {/* A preview wider than the card (a row of lg tabs) scrolls inside it; safe centering keeps its start reachable. */}
             <div className="flex min-h-24 items-center justify-center-safe overflow-x-auto rounded-container border border-border bg-background-page p-lg">
-              {renderJsx(tree, { components: scopeComponents, values: { open: false, setOpen: () => {} } })}
+              {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open: false, setOpen: () => {} } })}
             </div>
             <p className="flex items-center gap-sm text-sm">
               <span className="font-mono text-text-primary">{value}</span>
@@ -146,7 +146,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
     <Section id="preview">
       <div className="grid gap-lg lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="flex min-h-[240px] items-center justify-center rounded-container border border-border bg-background-page p-xl">
-          {renderJsx(tree, { components: scopeComponents, values: { open, setOpen } })}
+          {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open, setOpen } })}
         </div>
         <ControlsPanel controls={controls} values={values} inactive={inactive} onChange={setValues} onReset={reset} />
       </div>
@@ -292,7 +292,7 @@ function ExampleCard({ title, description, code }: { title: string; description?
         {description && <p className="text-sm text-text-secondary">{description}</p>}
       </div>
       <div className="flex min-h-[120px] flex-wrap items-center justify-center gap-md rounded-container border border-border bg-background-page p-xl">
-        {renderJsx(tree, { components: scopeComponents, values: { open, setOpen } })}
+        {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open, setOpen } })}
       </div>
       <CodeBlock code={[...importsFor(namesIn(tree)), "", printJsx(tree)].join("\n")} />
     </div>

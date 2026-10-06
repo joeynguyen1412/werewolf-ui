@@ -34,10 +34,11 @@
         "green",
         "teal",
         "blue",
-        "purple"
+        "purple",
+        "pink"
       ],
       "default": "default",
-      "description": "default is a neutral gray label. accent uses the muted accent. outline has no fill, only a thin border. destructive, success and warning show a status. red, orange, yellow, green, teal, blue and purple mark a category. Every filled variant pairs the soft background with its matching text color, never the solid."
+      "description": "default is a neutral gray label. accent uses the muted accent. outline has no fill, only a thin border. destructive, success and warning show a status. red, orange, yellow, green, teal, blue, purple and pink mark a category. Every filled variant pairs the soft background with its matching text color, never the solid."
     }
   },
   "slots": {
@@ -181,6 +182,15 @@
           },
           "icon": {
             "color": "color-text-purple"
+          }
+        },
+        "pink": {
+          "root": {
+            "background-color": "color-background-pink",
+            "color": "color-text-pink"
+          },
+          "icon": {
+            "color": "color-text-pink"
           }
         }
       }

@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "dialog",
   "title": "Dialog",
-  "description": "A modal window above a scrim. Focus moves into it when it opens and goes back to the trigger when it closes. It uses shadow-high, the shadow kept for floating layers.",
+  "description": "A modal window above a scrim, in five widths. Focus moves into it when it opens and goes back to the trigger when it closes. It uses shadow-high, the shadow kept for floating layers.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -39,10 +39,39 @@
   "props": {
     "open": {
       "type": "boolean",
-      "description": "Controlled open state.",
+      "description": "Set on Dialog. Whether the dialog is open, when you control it. Pair it with onOpenChange.",
       "platforms": [
         "web"
       ]
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on Dialog. Opens the dialog on first render, when you don't control it.",
+      "platforms": [
+        "web"
+      ]
+    },
+    "onOpenChange": {
+      "type": "function",
+      "description": "Set on Dialog. Called with true or false when the dialog opens or closes (trigger, close button, Escape, scrim).",
+      "platforms": [
+        "web"
+      ]
+    },
+    "modal": {
+      "type": "boolean",
+      "default": true,
+      "description": "Set on Dialog. true traps focus and hides the rest of the page from assistive tech. Keep it true; false only for a panel the user works next to, which is better as a sheet.",
+      "platforms": [
+        "web"
+      ]
+    },
+    "size": {
+      "type": "enum",
+      "values": ["sm", "md", "lg", "xl", "full"],
+      "default": "md",
+      "description": "Set on DialogContent. Widest the panel gets: sm 448px (short confirmations), md 512px (forms of a few fields), lg 672px, xl 896px (tables, previews), full the whole viewport minus spacing-lg on each side, in height too. On a narrow screen every size fills the width minus spacing-lg."
     },
     "showCloseButton": {
       "type": "boolean",
@@ -131,7 +160,7 @@
   "guidelines": {
     "do": [
       "Use a dialog for a short task or a confirmation that should block the page until done or cancelled.",
-      "Keep it at most 512px wide and at least spacing-lg from the viewport edges; long content scrolls inside the panel.",
+      "Pick the smallest size that fits the content: sm for a sentence and two buttons, md for a short form, lg or xl for tables and previews. Long content scrolls inside the panel, which stays spacing-lg from the viewport edges.",
       "Let Escape, the close button and a scrim click close it.",
       "Open and close without animation (current behavior). If an animation is added later, reduced motion gets a fade only.",
       "Return focus to the trigger on close."
@@ -139,7 +168,8 @@
     "dont": [
       "Don't use Dialog to confirm a destructive action. Use AlertDialog, which focuses Cancel first and doesn't close on a scrim click.",
       "Don't open a dialog from a dialog.",
-      "Don't use a dialog for long forms or reading; use a page or sheet.",
+      "Don't use a dialog for long forms or reading; use a page or sheet. A bigger size does not make a long form short.",
+      "Don't use size full for a short task; the user loses sight of the page they came from.",
       "Don't leave out DialogTitle. If it shouldn't show, make it sr-only.",
       "Don't remove shadow-high from the panel. A dialog floats above the page, so a border alone isn't enough."
     ]

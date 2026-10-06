@@ -3,6 +3,7 @@
 import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "@phosphor-icons/react"
+import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
@@ -12,13 +13,33 @@ import { Button } from "@/registry/werewolf/ui/button"
 const dialogOverlayClassName =
   "fixed inset-0 z-50 bg-overlay-scrim data-[state=open]:bg-overlay-scrim"
 
-const dialogContentClassName = [
-  "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2*var(--spacing-lg))] max-w-lg -translate-x-1/2 -translate-y-1/2",
-  // At least spacing-lg from every viewport edge; taller content scrolls inside the panel.
-  "max-h-[calc(100dvh-2*var(--spacing-lg))] overflow-y-auto",
-  "gap-lg rounded-page border border-border bg-background-raised p-xl font-sans text-text-primary shadow-high",
-  "outline-hidden focus-visible:focus-ring",
-].join(" ")
+const dialogContentVariants = cva(
+  [
+    "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2*var(--spacing-lg))] -translate-x-1/2 -translate-y-1/2",
+    // At least spacing-lg from every viewport edge; taller content scrolls inside the panel.
+    "max-h-[calc(100dvh-2*var(--spacing-lg))] overflow-y-auto",
+    "gap-lg rounded-page border border-border bg-background-raised p-xl font-sans text-text-primary shadow-high",
+    "outline-hidden focus-visible:focus-ring",
+  ],
+  {
+    variants: {
+      // Widest the panel gets; on a narrow screen every size is the viewport minus spacing-lg on each side.
+      size: {
+        sm: "max-w-md",
+        md: "max-w-lg",
+        lg: "max-w-2xl",
+        xl: "max-w-4xl",
+        // The whole viewport minus spacing-lg on each side, in both directions: editors and previews.
+        full: "h-[calc(100dvh-2*var(--spacing-lg))] max-w-none",
+      },
+    },
+    defaultVariants: {
+      size: "md",
+    },
+  }
+)
+
+const dialogContentClassName = dialogContentVariants()
 
 const dialogHeaderClassName = "flex flex-col gap-sm text-left"
 
@@ -63,18 +84,17 @@ function DialogOverlay({ className, ...props }: React.ComponentProps<typeof Dial
   )
 }
 
-function DialogContent({
-  className,
-  children,
-  showCloseButton = true,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & { showCloseButton?: boolean }) {
+type DialogContentProps = React.ComponentProps<typeof DialogPrimitive.Content> &
+  VariantProps<typeof dialogContentVariants> & { showCloseButton?: boolean }
+
+function DialogContent({ className, children, size = "md", showCloseButton = true, ...props }: DialogContentProps) {
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
-        className={cn(dialogContentClassName, className)}
+        data-size={size}
+        className={cn(dialogContentVariants({ size }), className)}
         {...props}
       >
         {children}
@@ -139,9 +159,11 @@ export {
   DialogTrigger,
   dialogOverlayClassName,
   dialogContentClassName,
+  dialogContentVariants,
   dialogHeaderClassName,
   dialogFooterClassName,
   dialogTitleClassName,
   dialogDescriptionClassName,
   dialogCloseClassName,
+  type DialogContentProps,
 }

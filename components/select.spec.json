@@ -21,7 +21,9 @@
       "Invalid: aria-invalid on SelectTrigger plus error text linked with aria-describedby. Never color alone.",
       "Disabled uses the native disabled attribute on the trigger, so it leaves the tab order.",
       "The trigger is a button with role combobox and the list a listbox; options are announced with their selected state.",
-      "Single value only. For several values use a group of checkboxes."
+      "Single value only. For several values use a group of checkboxes.",
+      "SelectGroup has role group and is labelled by its SelectLabel, so a screen reader announces the heading when the highlight enters the group. SelectLabel is not focusable and the arrow keys skip it.",
+      "SelectSeparator is decorative (aria-hidden)."
     ]
   },
   "anatomy": {
@@ -32,6 +34,9 @@
     "content": "SelectContent: the floating list on the raised surface, at least as wide as the trigger. Long lists scroll inside it.",
     "item": "SelectItem: one option. Highlighted on hover and with the arrow keys.",
     "indicator": "Phosphor CheckIcon (16px, regular) at the end of the selected option.",
+    "optionGroup": "SelectGroup: options under one heading. Renders no box of its own.",
+    "groupLabel": "SelectLabel: the heading of a group, smaller than an option, in secondary text. Not selectable.",
+    "separator": "SelectSeparator: a line across the full list between two groups.",
     "scrollButton": "SelectContent shows a caret at the top or bottom while more options are out of view; pointing at it scrolls the list. Phosphor CaretUpIcon or CaretDownIcon, 16px, regular.",
     "hitArea": "Transparent ::before centered on the trigger, never smaller than size-target-min (24px on mouse, 44px on touch), so sm stays a 44px touch target."
   },
@@ -67,11 +72,36 @@
       "type": "string",
       "description": "Set on Select. Submits the value with a form under this name.",
       "platforms": ["web"]
+    },
+    "required": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on Select. A form can't be submitted until a value is picked. Say it in the label too, not only with this prop.",
+      "platforms": ["web"]
+    },
+    "open": {
+      "type": "boolean",
+      "description": "Set on Select. Whether the list is open, when you control it. Pair it with onOpenChange."
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on Select. Opens the list on first render, when you don't control it."
+    },
+    "onOpenChange": {
+      "type": "function",
+      "description": "Set on Select. Called with true or false when the list opens or closes."
+    },
+    "dir": {
+      "type": "enum",
+      "values": ["ltr", "rtl"],
+      "description": "Set on Select. Reading direction of the list and its keyboard. Leave it out to follow the page.",
+      "platforms": ["web"]
     }
   },
   "slots": {
     "trigger": { "description": "SelectTrigger with a SelectValue inside.", "required": true },
-    "content": { "description": "SelectContent with one SelectItem per option. Item labels are short nouns in sentence case.", "required": true }
+    "content": { "description": "SelectContent with one SelectItem per option. Item labels are short nouns in sentence case. Long lists: SelectGroup with a SelectLabel per group, SelectSeparator between groups.", "required": true }
   },
   "states": ["default", "placeholder", "focus-visible", "highlighted", "disabled", "invalid"],
   "tokens": {
@@ -108,6 +138,14 @@
         "color": "color-text-primary"
       },
       "indicator": { "color": "color-icon-primary" },
+      "groupLabel": {
+        "height": "size-element-sm",
+        "padding-inline": "spacing-sm",
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary"
+      },
+      "separator": { "border-top-width": "border-width", "border-color": "color-border" },
       "scrollButton": { "padding-block": "spacing-xs", "color": "color-icon-secondary" },
       "hitArea": { "min-height": "size-target-min", "min-width": "size-target-min" }
     },
@@ -141,7 +179,8 @@
       "Always pair the trigger with a visible label (htmlFor / id).",
       "Keep option labels short and in sentence case, and sort them in a way the user expects (by order of use, or alphabetically).",
       "Use a placeholder only to hint at the action (Choose a role), never instead of the label.",
-      "Match the trigger size to the Input or Button next to it."
+      "Match the trigger size to the Input or Button next to it.",
+      "Split a long list into groups with a SelectLabel heading each (Workspace, Billing), and a SelectSeparator between them."
     ],
     "dont": [
       "Don't use Select for a yes or no choice. Use a checkbox.",
@@ -155,6 +194,11 @@
     {
       "title": "Default",
       "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"member-role\" className=\"text-sm text-text-primary\">Role</label>\n  <Select>\n    <SelectTrigger id=\"member-role\">\n      <SelectValue placeholder=\"Choose a role\" />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"viewer\">Viewer</SelectItem>\n      <SelectItem value=\"editor\">Editor</SelectItem>\n      <SelectItem value=\"admin\">Admin</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
+    },
+    {
+      "title": "Grouped options",
+      "description": "Each group is labelled by its heading; the line between groups is decorative.",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"member-access\" className=\"text-sm text-text-primary\">Access</label>\n  <Select>\n    <SelectTrigger id=\"member-access\">\n      <SelectValue placeholder=\"Choose access\" />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectGroup>\n        <SelectLabel>Workspace</SelectLabel>\n        <SelectItem value=\"viewer\">Viewer</SelectItem>\n        <SelectItem value=\"editor\">Editor</SelectItem>\n      </SelectGroup>\n      <SelectSeparator />\n      <SelectGroup>\n        <SelectLabel>Billing</SelectLabel>\n        <SelectItem value=\"billing-viewer\">Billing viewer</SelectItem>\n        <SelectItem value=\"billing-admin\">Billing admin</SelectItem>\n      </SelectGroup>\n    </SelectContent>\n  </Select>\n</div>"
     },
     {
       "title": "Disabled",
