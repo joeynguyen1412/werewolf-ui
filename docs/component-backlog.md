@@ -4,7 +4,7 @@ Build order for registry components that are not on `main` yet, the props each o
 
 Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
 
-**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox. RadioGroup and Switch are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner and Progress are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
 
 ## Priority
 
@@ -238,9 +238,9 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `orientation` | `horizontal` \| `vertical` | `horizontal` | P1 | |
-| `decorative` | boolean | `true` | P1 | When false, `role="separator"` |
-| `label` | string? | | P2 | Text in the middle, such as "or" between two sign-in options |
+| `orientation` | `horizontal` \| `vertical` | `horizontal` | Done | |
+| `decorative` | boolean | `true` | Done | When false, `role="separator"`; a vertical one adds `aria-orientation` |
+| `label` | node? | | Done | Text in the middle, such as "or" between two sign-in options. Horizontal only (the type rejects it on vertical). Shipped with P1, see DECISIONS 2026-10-06 (separator, skeleton, spinner, progress) |
 | `variant` | `solid` \| `dashed` | `solid` | P3 | |
 
 **Notes:** `border-border`, 1px (`border-t` / `border-s`). Used in menus, card sections and toolbars.
@@ -249,12 +249,12 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `shape` | `text` \| `circular` \| `rectangular` | `text` | P1 | circular for an avatar; text for a line |
-| `width` / `height` | string? | | P1 | Prefer `className` with size utilities |
-| `lines` | number | `1` | P2 | Several text lines, the last one shorter |
-| `animate` | boolean | `true` | P2 | Pulse; none under `prefers-reduced-motion` |
+| `shape` | `text` \| `circular` \| `rectangular` | `text` | Done | circular for an avatar; text for a line |
+| `width` / `height` | number \| string? | | Done | Inline style for runtime values; prefer `className` with size utilities |
+| `lines` | number | `1` | Done | Several text lines, the last one shorter. Shipped with P1 |
+| `animate` | boolean | `true` | P2 | The pulse ships on, under `motion-safe`; the prop to turn it off is still P2 |
 
-**Notes:** muted fill (`background-sunken`). `aria-hidden`; the region that loads sets `aria-busy`.
+**Notes:** soft gray fill (`background-gray`), not `background-sunken`: on the dark page sunken is one step darker and barely shows (DECISIONS). `aria-hidden`; the region that loads sets `aria-busy`.
 
 ### 10. Tooltip
 
@@ -346,25 +346,26 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `value` | number \| `null` | | P1 | `null` is indeterminate |
-| `max` | number | `100` | P1 | |
-| `size` | `sm` \| `md` | `md` | P1 | Track thickness |
-| `label` | `none` \| `percent` \| `value` | `none` | P1 | Visible text is optional; `aria-valuetext` is always set |
+| `value` | number \| `null` | | Done | `null` or no value is indeterminate |
+| `max` | number | `100` | Done | |
+| `size` | `sm` \| `md` | `md` | Done | Track thickness: 4 / 8px |
+| `label` | node? | | Done | The visible name above the bar, like Checkbox and Switch `label`. Without it the type requires `aria-label` or `aria-labelledby` |
+| `showValue` | boolean | `false` | Done | The percentage at the end of the label row; `aria-valuetext` is always set. Replaces the planned `label` enum (`none` \| `percent` \| `value`), so `label` means the name everywhere and matches Slider's `showValue` |
 | `formatValue` | fn | | P2 | "3 of 12 files" |
 | `color` | `accent` \| `success` \| `warning` \| `danger` | `accent` | P2 | Status only when the value means it (storage almost full) |
 | `shape` | `linear` \| `circular` | `linear` | P3 | |
 
-**Notes:** track sunken, fill accent. Indeterminate motion stops under `prefers-reduced-motion`.
+**Notes:** track `background-gray` (not sunken, which barely shows on the dark page), fill accent. Indeterminate is a third of the track in the middle that pulses; it holds still under `prefers-reduced-motion`.
 
 ### 16. Spinner (loading icon)
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `size` | `sm` \| `md` \| `lg` | `md` | P1 | 16 / 20 / 24 |
-| `label` | string | `"Loading"` | P1 | Visually hidden by default |
-| `tone` | `secondary` \| `accent` \| `current` | `secondary` | P1 | `current` takes the text color, for Button `loading` on any variant |
+| `size` | `sm` \| `md` \| `lg` | `md` | Done | 16 / 20 / 24 |
+| `label` | string | `"Loading"` | Done | Visually hidden; the root is `role="status"` |
+| `tone` | `secondary` \| `accent` \| `current` | `secondary` | Done | `current` takes the text color, for Button `loading` on any variant |
 
-**Notes:** Phosphor `CircleNotchIcon` or an SVG arc. Slower or still under reduced motion. Prefer Progress when the amount is known.
+**Notes:** Phosphor `CircleNotchIcon`, regular. Still under reduced motion. Prefer Progress when the amount is known.
 
 ### 17. Slider
 
