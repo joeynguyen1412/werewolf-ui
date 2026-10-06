@@ -10,7 +10,7 @@ import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { Checkbox, checkboxClassName } from "@/registry/werewolf/ui/checkbox"
-import { Label } from "@/registry/werewolf/ui/label"
+import { Label, labelDescriptionClassName, labelRowClassName, labelRowControlClassName } from "@/registry/werewolf/ui/label"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -59,6 +59,50 @@ describe("Checkbox markup", () => {
     const list = out.match(/class="([^"]*)"/)![1].split(" ")
     expect(list).toContain("rounded-full")
     expect(list).not.toContain("rounded-inner")
+  })
+})
+
+describe("Checkbox with label and description", () => {
+  const digest = (props: Partial<React.ComponentProps<typeof Checkbox>> = {}) => (
+    <Checkbox label="Weekly digest" description="A summary of your team's activity, every Monday." {...props} />
+  )
+
+  test("the row holds the box, then the label pointing at it, then the description outside the label", () => {
+    const out = html(digest())
+    const id = out.match(/role="checkbox"[^>]* id="([^"]+)"/)?.[1]
+    expect(id).toBeTruthy()
+    expect(out).toMatch(new RegExp(`^<div data-slot="label-row" class="${labelRowClassName}"><span class="${labelRowControlClassName.replace(/[[\]()-]/g, "\\$&")}"><button`))
+    expect(out).toMatch(new RegExp(`<label data-slot="label"[^>]* for="${id}">Weekly digest</label>`))
+    expect(out.match(/<label[^>]*>(.*?)<\/label>/)?.[1]).toBe("Weekly digest")
+  })
+
+  test("the description is linked with aria-describedby and keeps any id passed in", () => {
+    const out = html(digest({ "aria-describedby": "hint" }))
+    const description = out.match(/data-slot="label-description" id="([^"]+)"/)![1]
+    expect(out).toMatch(new RegExp(`role="checkbox"[^>]* aria-describedby="hint ${description}"`))
+    expect(out).toContain(`class="${labelDescriptionClassName}">A summary of your team&#x27;s activity, every Monday.</p>`)
+  })
+
+  test("without a description nothing extra is rendered or linked", () => {
+    const out = html(<Checkbox label="Email me product updates" />)
+    expect(out).not.toContain("label-description")
+    expect(out).not.toContain("aria-describedby")
+  })
+
+  test("an id passed in is the box's, and the label points at it", () => {
+    const out = html(digest({ id: "digest" }))
+    expect(out).toMatch(/role="checkbox"[^>]* id="digest"/)
+    expect(out).toContain('for="digest"')
+  })
+
+  test("required and disabled reach the label", () => {
+    expect(html(digest({ required: true }))).toContain('data-slot="label-marker"')
+    expect(html(digest({ disabled: true }))).toMatch(/<label[^>]* data-disabled=""/)
+  })
+
+  test("className goes on the row; without label it stays on the box", () => {
+    expect(html(digest({ className: "w-full" }))).toMatch(/^<div data-slot="label-row" class="[^"]* w-full"/)
+    expect(html(<Checkbox aria-label="Rows" className="w-full" />)).toMatch(/^<button[^>]* class="[^"]* w-full"/)
   })
 })
 
@@ -128,6 +172,15 @@ describe("Checkbox in the browser", () => {
     expect(box().getAttribute("aria-checked")).toBe("true")
   })
 
+  test("a press on the label prop toggles it; the name is the label alone and the description describes it", () => {
+    act(() => root.render(<Checkbox label="Weekly digest" description="Every Monday." />))
+    expect([...box().labels!].map((l) => l.textContent)).toEqual(["Weekly digest"])
+    const described = box().getAttribute("aria-describedby")!
+    expect(document.getElementById(described)!.textContent).toBe("Every Monday.")
+    act(() => container.querySelector("label")!.click())
+    expect(box().getAttribute("aria-checked")).toBe("true")
+  })
+
   test("disabled can't be toggled", () => {
     act(() => root.render(<Checkbox aria-label="SSO" disabled />))
     act(() => box().click())
@@ -150,8 +203,13 @@ describe("Checkbox in the browser", () => {
 
 describe("Checkbox matches components/checkbox.spec.json", () => {
   test("every bound token is a class, compound states joined in order (aria-checked:hover:)", () => {
+    // The box's own parts, then the row and description, which come from the shared LabelRow.
+    const byPart: Record<string, Set<string>> = {
+      row: new Set(labelRowClassName.split(" ")),
+      description: new Set(labelDescriptionClassName.split(" ")),
+    }
     const missing = bindingsFor(checkboxSpec, {})
-      .filter((b) => !classes.has(b.className))
+      .filter((b) => !(byPart[b.part] ?? classes).has(b.className))
       .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
     expect(missing).toEqual([])
   })
@@ -172,3 +230,14 @@ describe("Checkbox matches components/checkbox.spec.json", () => {
     }
   })
 })
+
+// Type check only (tsc): a description is a second line under a label, so it needs one.
+export function DescriptionNeedsALabel() {
+  return (
+    <>
+      {/* @ts-expect-error description requires label */}
+      <Checkbox description="Every Monday." aria-label="Weekly digest" />
+      <Checkbox label="Weekly digest" description="Every Monday." />
+    </>
+  )
+}

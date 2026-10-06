@@ -5,6 +5,7 @@ import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
 import { CheckIcon, MinusIcon } from "@phosphor-icons/react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { LabelRow } from "@/registry/werewolf/ui/label"
 
 // Token bindings mirror components/checkbox.spec.json. A 16px box: sunken with the control border when off, the
 // accent with an on-accent check when on, a minus when partly on. Overlays layer on the fill, and a checked box takes
@@ -27,17 +28,58 @@ const checkboxClassName = [
   "aria-checked:disabled:bg-background-disabled aria-[checked=mixed]:disabled:bg-background-disabled",
 ].join(" ")
 
-type CheckboxProps = React.ComponentProps<typeof CheckboxPrimitive.Root>
+// A description is a second line under the label, so it comes only with one.
+type CheckboxProps = React.ComponentProps<typeof CheckboxPrimitive.Root> &
+  (
+    | { label?: undefined; description?: undefined }
+    | {
+        /** The visible name, after the box. A press on it toggles the box. */
+        label: React.ReactNode
+        /** A second line under the label, linked to the box with aria-describedby. */
+        description?: React.ReactNode
+      }
+  )
 
-function Checkbox({ className, ...props }: CheckboxProps) {
-  return (
-    <CheckboxPrimitive.Root data-slot="checkbox" className={cn(checkboxClassName, className)} {...props}>
+function Checkbox({
+  className,
+  label,
+  description,
+  id: idProp,
+  "aria-describedby": describedBy,
+  ...props
+}: CheckboxProps) {
+  const generatedId = React.useId()
+  const descriptionId = React.useId()
+  const id = idProp ?? (label ? generatedId : undefined)
+  const box = (
+    <CheckboxPrimitive.Root
+      data-slot="checkbox"
+      id={id}
+      aria-describedby={[describedBy, description ? descriptionId : undefined].filter(Boolean).join(" ") || undefined}
+      className={cn(checkboxClassName, !label && className)}
+      {...props}
+    >
       <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" className="flex items-center justify-center">
         {/* The indicator shows on and partly on; the box's data-state picks the glyph. Icons as in a 16px control. */}
         <CheckIcon size={16} weight="regular" className="in-data-[state=indeterminate]:hidden" />
         <MinusIcon size={16} weight="regular" className="hidden in-data-[state=indeterminate]:block" />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
+  )
+  if (!label) return box
+  // className goes on the row, the outer element, as with a Label that has a tooltip.
+  return (
+    <LabelRow
+      id={id!}
+      label={label}
+      description={description}
+      descriptionId={descriptionId}
+      required={props.required}
+      disabled={props.disabled}
+      className={className}
+    >
+      {box}
+    </LabelRow>
   )
 }
 

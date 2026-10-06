@@ -248,22 +248,15 @@ const TEMPLATES: Record<string, Template> = {
     ],
   },
   checkbox: {
-    // A box with a Label next to it. The state control prints as defaultChecked, so the preview can still be toggled.
-    content: [text("label", "Email me product updates")],
+    // label and description are node props, so the preview gives them text controls. The state control prints as
+    // defaultChecked, so the preview can still be toggled.
+    content: [text("label", "Weekly digest"), text("description", "A summary of your team's activity, every Monday.")],
     build: (spec, v) => {
       const { checked, defaultChecked, ...attrs } = propAttrs(spec, v, ["onCheckedChange"])
       const start = checked === "true" ? true : checked === "indeterminate" ? "indeterminate" : defaultChecked
+      const label = String(v.label) || "Label"
       return [
-        el(
-          "div",
-          { className: "flex items-center gap-sm" },
-          el("Checkbox", { id: "preview-checkbox", defaultChecked: start, ...attrs }),
-          el(
-            "Label",
-            { htmlFor: "preview-checkbox", required: attrs.required, disabled: attrs.disabled },
-            String(v.label) || "Label"
-          )
-        ),
+        el("Checkbox", { label, description: String(v.description) || undefined, defaultChecked: start, ...attrs }),
       ]
     },
   },

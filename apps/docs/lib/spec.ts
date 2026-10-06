@@ -93,8 +93,9 @@ const PART_VARIANT: Record<string, string> = {
   // the error text.
   marker: "",
   optional: "",
-  // The info button after a label.
+  // The info button after a label, and the row that lays out a checkbox, radio or switch with its label.
   info: "",
+  row: "",
   label: "",
   control: "",
   error: "",

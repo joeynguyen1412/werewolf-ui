@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "checkbox",
   "title": "Checkbox",
-  "description": "A 16px box that turns one option on or off, or shows that a group is partly on. Sunken with the control border when off; the accent with a check when on, or a minus when partly on. Name it with a Label next to it.",
+  "description": "A 16px box that turns one option on or off, or shows that a group is partly on. Sunken with the control border when off; the accent with a check when on, or a minus when partly on. label puts its name after it, and description a second line under the name.",
   "status": "draft",
   "element": "button",
   "a11y": {
@@ -18,7 +18,8 @@
       }
     ],
     "notes": [
-      "Name every box: a Label with htmlFor next to it (a press on the label toggles the box), or aria-label when the name is shown elsewhere, such as a row in a table.",
+      "Name every box: the label prop (a press on it toggles the box), or aria-label when the name is shown elsewhere, such as a row in a table. A separate Label with htmlFor also works when the layout needs it.",
+      "description is linked with aria-describedby and sits outside the label element, so screen readers read it after the name instead of as part of it.",
       "Partly on is aria-checked=\"mixed\", for a box that selects a list of which only some items are on.",
       "Enter does not toggle a checkbox, as in a native one: it submits the form.",
       "The box is 16px but its hit area is size-target-min (24px on mouse, 44px on touch).",
@@ -29,9 +30,20 @@
   "anatomy": {
     "root": "The box: 16px, radius-inner, control border on the sunken fill. On and partly on, the accent fills it to the edge.",
     "icon": "The check (on) or the minus (partly on): Phosphor regular, 16px, in the on-accent icon color.",
-    "hitArea": "Transparent ::before centered on the box, never smaller than size-target-min (24px on mouse, 44px on touch)."
+    "hitArea": "Transparent ::before centered on the box, never smaller than size-target-min (24px on mouse, 44px on touch).",
+    "label": "With label: a Label after the box, level with the box on its first line. It follows required and disabled.",
+    "description": "With description: 13px secondary text under the label, gap-xs.",
+    "row": "With label: the row that holds the box, then the Label and the description, gap-sm. RadioGroup and Switch share it."
   },
   "props": {
+    "label": {
+      "type": "node",
+      "description": "The visible name, after the box. A press on it toggles the box. Short, sentence case: Email me product updates."
+    },
+    "description": {
+      "type": "node",
+      "description": "A second line under the label: what turning it on does. Needs label."
+    },
     "checked": {
       "type": "enum",
       "values": [
@@ -103,6 +115,14 @@
       "hitArea": {
         "min-height": "size-target-min",
         "min-width": "size-target-min"
+      },
+      "description": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      },
+      "row": {
+        "gap": "spacing-sm"
       }
     },
     "states": {
@@ -180,34 +200,39 @@
   },
   "guidelines": {
     "do": [
-      "Put a Label next to every box, after it, and point it at the box's id.",
+      "Name it with the label prop; add a description when the name alone doesn't say what turning it on does.",
       "Use it for a choice that takes effect when the form is saved, or to pick several items.",
       "Use partly on for a box that selects a list of which only some items are on."
     ],
     "dont": [
       "Don't use it for a setting that applies at once; that is a switch.",
       "Don't use it to pick exactly one of several options; use Select.",
-      "Don't put the label before the box, or more than one label on a box."
+      "Don't put the name before the box, or the description inside the label."
     ]
   },
   "examples": [
     {
       "title": "Default",
-      "code": "<div className=\"flex items-center gap-sm\">\n  <Checkbox id=\"updates\" />\n  <Label htmlFor=\"updates\">Email me product updates</Label>\n</div>"
+      "code": "<Checkbox label=\"Email me product updates\" />"
+    },
+    {
+      "title": "With a description",
+      "description": "The description is read after the name.",
+      "code": "<Checkbox\n  label=\"Weekly digest\"\n  description=\"A summary of your team's activity, every Monday.\"\n  defaultChecked\n/>"
     },
     {
       "title": "Required",
       "description": "The form can't be sent until the box is on. The asterisk is on the label; required on the box is what screen readers announce.",
-      "code": "<div className=\"flex items-center gap-sm\">\n  <Checkbox id=\"terms\" required />\n  <Label htmlFor=\"terms\" required>\n    I accept the terms\n  </Label>\n</div>"
+      "code": "<Checkbox label=\"I accept the terms\" required />"
     },
     {
       "title": "Partly on",
-      "description": "A box that selects every row, while only some rows are selected.",
+      "description": "A box that selects every row, while only some rows are selected. The table shows the name, so the box takes aria-label.",
       "code": "<Checkbox defaultChecked=\"indeterminate\" aria-label=\"Select all rows\" />"
     },
     {
       "title": "Disabled",
-      "code": "<div className=\"flex items-center gap-sm\">\n  <Checkbox id=\"sso\" disabled defaultChecked />\n  <Label htmlFor=\"sso\" disabled>\n    Sign in with SSO\n  </Label>\n</div>"
+      "code": "<Checkbox\n  label=\"Sign in with SSO\"\n  description=\"Your admin turned this on for everyone.\"\n  disabled\n  defaultChecked\n/>"
     }
   ]
 }
