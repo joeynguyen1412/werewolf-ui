@@ -4,7 +4,7 @@ Build order for registry components that are not on `main` yet, the props each o
 
 Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
 
-**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner and Progress are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu and Sheet are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
 
 ## Priority
 
@@ -279,15 +279,15 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `open` / `defaultOpen` | boolean | | P1 | |
-| `onOpenChange` | fn | | P1 | |
-| `modal` | boolean | `false` | P1 | |
-| Content `side`, `align`, `sideOffset` | | | P1 | |
+| `open` / `defaultOpen` | boolean | | Done | |
+| `onOpenChange` | fn | | Done | |
+| `modal` | boolean | `false` | Done | |
+| Content `side`, `align`, `sideOffset` | | `bottom`, `center`, `4` | Done | |
 | Content `showCloseButton` | boolean | `false` | P2 | Corner close like Dialog |
 | Content `showArrow` | boolean | `false` | P3 | |
-| Content `collisionPadding` | number | `8` | P3 | |
+| Content `collisionPadding` | number | `8` | P3 | The 8px default ships; documenting the prop is P3 |
 
-**Exports:** `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverClose` (P2).
+**Exports:** `Popover`, `PopoverTrigger`, `PopoverContent`, `PopoverAnchor`, `PopoverClose` (Done; `PopoverClose` shipped with P1, it only wraps the primitive's close).
 
 **Notes:** same raised surface as Tooltip and Select content. Focus returns to the trigger on close. For a menu of actions, use DropdownMenu.
 
@@ -295,31 +295,31 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `open` / `defaultOpen` / `onOpenChange` | | | P1 | |
-| `modal` | boolean | `true` | P1 | |
+| `open` / `defaultOpen` / `onOpenChange` | | | Done | |
+| `modal` | boolean | `true` | Done | |
 | `dir` | `ltr` \| `rtl` | | P2 | |
-| Content `side`, `align`, `sideOffset`, `loop` | | | P1 | |
+| Content `side`, `align`, `sideOffset`, `loop` | | `bottom`, `start`, `4`, `false` | Done | `align` defaults to `start`, not the primitive's `center` |
 
-**Exports:** `DropdownMenu`, `Trigger`, `Content`, `Item`, `CheckboxItem`, `RadioGroup`, `RadioItem`, `Label`, `Separator`, `Shortcut`, `Group`, `Portal` (P1); `Sub`, `SubTrigger`, `SubContent` (P2).
+**Exports:** `DropdownMenu`, `Trigger`, `Content`, `Item`, `CheckboxItem`, `RadioGroup`, `RadioItem`, `Label`, `Separator`, `Shortcut`, `Group`, `Portal` (Done); `Sub`, `SubTrigger`, `SubContent` (P2).
 
-**Item props:** `disabled`, `destructive` (danger text), `inset` (P1); `leadingIcon`, `shortcut` (string, instead of the compound part), `asChild` for links (P1); `description` (P2).
+**Item props:** `disabled`, `destructive` (danger text), `inset` (Done); `leadingIcon`, `shortcut` (string, instead of the compound part), `asChild` for links (Done; with `asChild`, put the icon inside the link); `description` (P2).
 
-**Notes:** `shadow-med`, `radius-container`, `background-raised`, an edge (see [Open questions](#open-questions)). Item height `size-element-md`, `radius-inner`. Keyboard per the APG menu pattern. Shortcut text: mono, `text-text-tertiary`.
+**Notes:** `shadow-med`, `radius-container`, `background-raised`, `border border-border` like Select's list (see [Open questions](#open-questions)). Item height `size-element-md`, `radius-inner`. Keyboard per the APG menu pattern. Shortcut text: mono, `text-text-tertiary`.
 
 ### 13. Sheet (drawer)
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `side` | `top` \| `right` \| `bottom` \| `left` | `right` | P1 | |
-| `open` / `defaultOpen` / `onOpenChange` | | | P1 | |
-| `showCloseButton` | boolean | `true` | P1 | Unlike AlertDialog |
-| `size` | `sm` \| `md` \| `lg` \| `full` | `md` | P1 | Width for left and right, height for top and bottom |
+| `side` | `top` \| `right` \| `bottom` \| `left` | `right` | Done | |
+| `open` / `defaultOpen` / `onOpenChange` | | | Done | |
+| `showCloseButton` | boolean | `true` | Done | Unlike AlertDialog |
+| `size` | `sm` \| `md` \| `lg` \| `full` | `md` | Done | Width for left and right (320 / 448 / 672px), height for top and bottom (a third, half, three quarters); `full` covers the screen with no corners |
 | `dismissible` | boolean | `true` | P3 | |
 | `showHandle` | boolean | `false` | P3 | Grab handle on a bottom sheet |
 
-**Exports:** the same compound shape as Dialog: `Sheet`, `Trigger`, `Portal`, `Overlay`, `Content`, `Header`, `Body` (P2), `Footer`, `Title`, `Description`, `Close`.
+**Exports:** the same compound shape as Dialog: `Sheet`, `Trigger`, `Portal`, `Overlay`, `Content`, `Header`, `Body` (P2), `Footer`, `Title`, `Description`, `Close` (Done, except `Body`).
 
-**Notes:** scrim `overlay-scrim`. Content `radius-page` on the inner corners, `shadow-high`, `background-raised`. Motion `duration-slow` + `ease-enter` / `ease-exit`, a fade only under reduced motion. Escape and a scrim click dismiss (unlike AlertDialog).
+**Notes:** scrim `overlay-scrim`. Content `radius-page` on the inner corners, `shadow-high`, `background-raised`. Motion `duration-slow` + `ease-enter` on open, a fade only under reduced motion; the exit (`ease-exit`) is not built, it closes at once (DECISIONS). Escape and a scrim click dismiss (unlike AlertDialog).
 
 ### 14. Toast
 
