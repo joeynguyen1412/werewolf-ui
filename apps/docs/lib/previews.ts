@@ -437,6 +437,31 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  combobox: {
+    // Inside a Field, as the spec asks. value and the open state have no control here (see inactiveControls).
+    content: [text("label", "Fruit")],
+    propDefaults: { placeholder: "Search fruits", emptyText: "No fruit found." },
+    build: (spec, v) => {
+      const attrs = propAttrs(spec, v, ["value", "open", "defaultOpen"])
+      const fruits = ["Apricot", "Banana", "Cherry", "Grape", "Lemon", "Mango", "Peach", "Pear"]
+      return [
+        el(
+          "Field",
+          { className: "w-full max-w-sm" },
+          el("FieldLabel", {}, String(v.label) || "Label"),
+          el(
+            "FieldControl",
+            {},
+            el(
+              "Combobox",
+              { ...attrs, emptyText: String(v.emptyText) || "No fruit found." },
+              ...fruits.map((fruit) => el("ComboboxItem", { value: fruit.toLowerCase() }, fruit))
+            )
+          )
+        ),
+      ]
+    },
+  },
   dialog: {
     content: [text("title", "Rename project")],
     build: (spec, v) => {
@@ -679,6 +704,27 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  tokenizer: {
+    // Inside a Field, as the spec asks. defaultValue takes values separated by commas; value has no control here.
+    content: [text("label", "Invite people")],
+    propDefaults: { defaultValue: "ada@example.com, grace@example.com", placeholder: "Add an email" },
+    build: (spec, v) => {
+      const { defaultValue, max, ...attrs } = propAttrs(spec, v, ["value"])
+      const values = String(defaultValue ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+      return [
+        el(
+          "Field",
+          { className: "w-full max-w-md" },
+          el("FieldLabel", {}, String(v.label) || "Label"),
+          el("FieldControl", {}, el("Tokenizer", { ...attrs, max: toNumber(max), defaultValue: values.length ? values : undefined })),
+          el("FieldDescription", {}, "Press Enter or a comma after each address.")
+        ),
+      ]
+    },
+  },
   textarea: {
     // Inside a Field, as the spec asks: the label and description link to the textarea on their own.
     content: [text("label", "Description"), text("placeholder", "What is this project about?"), toggle("error", false)],
@@ -780,6 +826,8 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "separator" && values.orientation === "vertical") return new Set(["label"])
   if (name === "slider") return new Set(["value"])
   if (name === "pagination") return new Set(["isActive"])
+  if (name === "combobox") return new Set(["value", "open", "defaultOpen"])
+  if (name === "tokenizer") return new Set(["value"])
   // The preview shows the toast with the page's own state.
   if (name === "toast") return new Set(["open"])
   if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])

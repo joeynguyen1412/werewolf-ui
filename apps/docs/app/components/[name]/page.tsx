@@ -13,6 +13,7 @@ import breadcrumbSpec from "@/specs/breadcrumb.spec.json"
 import buttonSpec from "@/specs/button.spec.json"
 import cardSpec from "@/specs/card.spec.json"
 import checkboxSpec from "@/specs/checkbox.spec.json"
+import comboboxSpec from "@/specs/combobox.spec.json"
 import dialogSpec from "@/specs/dialog.spec.json"
 import dropdownMenuSpec from "@/specs/dropdown-menu.spec.json"
 import fieldSpec from "@/specs/field.spec.json"
@@ -34,6 +35,7 @@ import tabsSpec from "@/specs/tabs.spec.json"
 import textareaSpec from "@/specs/textarea.spec.json"
 import toastSpec from "@/specs/toast.spec.json"
 import tokenSpec from "@/specs/token.spec.json"
+import tokenizerSpec from "@/specs/tokenizer.spec.json"
 import tooltipSpec from "@/specs/tooltip.spec.json"
 
 export const dynamicParams = false
@@ -47,6 +49,7 @@ const SPECS: Record<string, ComponentSpec> = {
   button: buttonSpec as ComponentSpec,
   card: cardSpec as ComponentSpec,
   checkbox: checkboxSpec as ComponentSpec,
+  combobox: comboboxSpec as ComponentSpec,
   dialog: dialogSpec as ComponentSpec,
   "dropdown-menu": dropdownMenuSpec as ComponentSpec,
   field: fieldSpec as ComponentSpec,
@@ -69,6 +72,7 @@ const SPECS: Record<string, ComponentSpec> = {
   textarea: textareaSpec as ComponentSpec,
   toast: toastSpec as ComponentSpec,
   token: tokenSpec as ComponentSpec,
+  tokenizer: tokenizerSpec as ComponentSpec,
   tooltip: tooltipSpec as ComponentSpec,
 }
 

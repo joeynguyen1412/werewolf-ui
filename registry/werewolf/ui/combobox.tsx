@@ -1,0 +1,318 @@
+"use client"
+
+import * as React from "react"
+import * as PopoverPrimitive from "@radix-ui/react-popover"
+import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react"
+import { type VariantProps } from "class-variance-authority"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+import { inputGroupVariants, inputInGroupClassName } from "@/registry/werewolf/ui/input"
+import {
+  selectContentClassName,
+  selectIndicatorClassName,
+  selectItemClassName,
+  selectLabelClassName,
+} from "@/registry/werewolf/ui/select"
+
+// Token bindings mirror components/combobox.spec.json. A text field with Input's box and a caret, over Select's list:
+// typing filters the options, the arrow keys move through them and Enter picks one.
+const comboboxListClassName = "max-h-72 overflow-y-auto outline-hidden"
+
+const comboboxItemClassName = cn(selectItemClassName, "data-disabled:pointer-events-none data-disabled:text-text-disabled")
+
+// Shown when the text matches no option.
+const comboboxEmptyClassName = "px-sm py-sm text-sm text-text-secondary"
+
+// spacing-xs (4px) between the field and the list, spacing-sm (8px) from the edge of the screen.
+const COMBOBOX_SIDE_OFFSET = 4
+const COMBOBOX_COLLISION_PADDING = 8
+
+type ComboboxItemProps = {
+  value: string
+  /** What the option shows. */
+  children: React.ReactNode
+  /** The text typing matches and the field shows once picked, when children is not plain text. */
+  textValue?: string
+  disabled?: boolean
+}
+
+type ComboboxGroupProps = {
+  /** The heading over the group's options. */
+  heading: string
+  children: React.ReactNode
+}
+
+// Combobox reads its items and groups from its children, so these only describe an option and draw nothing alone.
+// Keep them direct children of Combobox or of a ComboboxGroup.
+function ComboboxItem(_props: ComboboxItemProps) {
+  return null
+}
+
+function ComboboxGroup(_props: ComboboxGroupProps) {
+  return null
+}
+
+// The field needs its own ref, and a parent (FieldControl) may pass one too: both get the input.
+function useInputRef(ref: React.Ref<HTMLInputElement> | undefined) {
+  const inputRef = React.useRef<HTMLInputElement>(null)
+  const setRef = React.useCallback(
+    (node: HTMLInputElement | null) => {
+      inputRef.current = node
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref]
+  )
+  return [inputRef, setRef] as const
+}
+
+type Option = { value: string; label: React.ReactNode; text: string; disabled: boolean; group?: string }
+
+const textOf = (node: React.ReactNode): string => {
+  if (typeof node === "string" || typeof node === "number") return String(node)
+  if (Array.isArray(node)) return node.map(textOf).join("")
+  if (React.isValidElement(node)) return textOf((node.props as { children?: React.ReactNode }).children)
+  return ""
+}
+
+function optionsIn(children: React.ReactNode, group?: string): Option[] {
+  return React.Children.toArray(children).flatMap((child): Option[] => {
+    if (!React.isValidElement(child)) return []
+    if (child.type === ComboboxGroup) {
+      const { heading, children: items } = child.props as ComboboxGroupProps
+      return optionsIn(items, heading)
+    }
+    if (child.type !== ComboboxItem) return []
+    const { value, children: label, textValue, disabled = false } = child.props as ComboboxItemProps
+    return [{ value, label, text: textValue ?? textOf(label), disabled, group }]
+  })
+}
+
+type ComboboxProps = Omit<React.ComponentProps<"input">, "value" | "defaultValue" | "size" | "onChange" | "children"> &
+  VariantProps<typeof inputGroupVariants> & {
+    /** The picked value, when you control it. Pair it with onValueChange. */
+    value?: string
+    /** The value picked on first render, when you don't control it. */
+    defaultValue?: string
+    onValueChange?: (value: string) => void
+    open?: boolean
+    defaultOpen?: boolean
+    onOpenChange?: (open: boolean) => void
+    /** What the list says when the text matches no option: "No country found." */
+    emptyText: string
+    /** ComboboxItem and ComboboxGroup elements. */
+    children: React.ReactNode
+  }
+
+function Combobox({
+  className,
+  size = "md",
+  value: valueProp,
+  defaultValue = "",
+  onValueChange,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  emptyText,
+  name,
+  disabled = false,
+  children,
+  onKeyDown,
+  ref,
+  ...props
+}: ComboboxProps) {
+  const options = React.useMemo(() => optionsIn(children), [children])
+  const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue)
+  const value = valueProp ?? uncontrolledValue
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
+  const open = openProp ?? uncontrolledOpen
+  // The text the user typed; null while they haven't, so the field shows the picked option.
+  const [query, setQuery] = React.useState<string | null>(null)
+  const [highlighted, setHighlighted] = React.useState<string | null>(null)
+  const [width, setWidth] = React.useState<number>()
+  const boxRef = React.useRef<HTMLDivElement>(null)
+  const [inputRef, setInputRef] = useInputRef(ref)
+  const listId = React.useId()
+
+  const selected = options.find((o) => o.value === value)
+  const shown = query ? options.filter((o) => o.text.toLowerCase().includes(query.toLowerCase())) : options
+  const enabled = shown.filter((o) => !o.disabled)
+  const idOf = (v: string) => `${listId}${options.findIndex((o) => o.value === v)}`
+
+  const setOpen = (next: boolean) => {
+    if (next === open) return
+    // The list is as wide as the field.
+    if (next) setWidth(boxRef.current?.offsetWidth)
+    else setQuery(null)
+    if (openProp === undefined) setUncontrolledOpen(next)
+    onOpenChange?.(next)
+  }
+
+  const pick = (option: Option) => {
+    if (valueProp === undefined) setUncontrolledValue(option.value)
+    onValueChange?.(option.value)
+    setOpen(false)
+  }
+
+  const move = (step: 1 | -1) => {
+    if (!enabled.length) return
+    const at = enabled.findIndex((o) => o.value === highlighted)
+    const next = at === -1 ? (step === 1 ? 0 : enabled.length - 1) : Math.min(Math.max(at + step, 0), enabled.length - 1)
+    setHighlighted(enabled[next].value)
+    document.getElementById(idOf(enabled[next].value))?.scrollIntoView({ block: "nearest" })
+  }
+
+  const openAt = (start: "selected" | "first" | "last") => {
+    setOpen(true)
+    const first = start === "last" ? enabled[enabled.length - 1] : enabled[0]
+    setHighlighted(start === "selected" && selected && !selected.disabled ? selected.value : (first?.value ?? null))
+  }
+
+  const groups = [...new Set(shown.map((o) => o.group))]
+  const item = (option: Option) => (
+    <li
+      key={option.value}
+      id={idOf(option.value)}
+      role="option"
+      data-slot="combobox-item"
+      aria-selected={option.value === value}
+      aria-disabled={option.disabled || undefined}
+      data-disabled={option.disabled ? "" : undefined}
+      data-highlighted={option.value === highlighted ? "" : undefined}
+      className={comboboxItemClassName}
+      // Keeps focus in the field, so typing goes on.
+      onMouseDown={(event) => event.preventDefault()}
+      onPointerMove={() => option.disabled || setHighlighted(option.value)}
+      onClick={() => option.disabled || pick(option)}
+    >
+      {option.label}
+      {option.value === value && (
+        <span data-slot="combobox-indicator" className={selectIndicatorClassName}>
+          <CheckIcon size={16} weight="regular" />
+        </span>
+      )}
+    </li>
+  )
+
+  return (
+    <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+      <PopoverPrimitive.Anchor asChild>
+        <div
+          ref={boxRef}
+          data-slot="combobox"
+          data-size={size}
+          className={cn(inputGroupVariants({ size }), className)}
+          // A press on the box or the caret focuses the field and opens or closes the list.
+          onMouseDown={(event) => {
+            if (disabled || event.target === inputRef.current) return
+            event.preventDefault()
+            inputRef.current?.focus()
+            if (open) setOpen(false)
+            else openAt("selected")
+          }}
+        >
+          <input
+            ref={setInputRef}
+            role="combobox"
+            data-slot="combobox-input"
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={open && highlighted !== null ? idOf(highlighted) : undefined}
+            autoComplete="off"
+            className={inputInGroupClassName}
+            value={query ?? selected?.text ?? ""}
+            disabled={disabled}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setOpen(true)
+              const text = event.target.value.toLowerCase()
+              setHighlighted(options.find((o) => !o.disabled && o.text.toLowerCase().includes(text))?.value ?? null)
+            }}
+            onClick={() => (open ? undefined : openAt("selected"))}
+            onKeyDown={(event) => {
+              onKeyDown?.(event)
+              if (event.defaultPrevented) return
+              if (event.key === "ArrowDown") {
+                event.preventDefault()
+                if (open) move(1)
+                else openAt("selected")
+              } else if (event.key === "ArrowUp") {
+                event.preventDefault()
+                if (open) move(-1)
+                else openAt("last")
+              } else if (event.key === "Enter" && open) {
+                const option = enabled.find((o) => o.value === highlighted)
+                if (option) {
+                  event.preventDefault()
+                  pick(option)
+                }
+              } else if (event.key === "Escape" && open) {
+                event.preventDefault()
+                setOpen(false)
+              } else if (event.key === "Tab" && open) {
+                setOpen(false)
+              }
+            }}
+            {...props}
+          />
+          <CaretDownIcon size={size === "lg" ? 20 : 16} weight="regular" aria-hidden="true" />
+          {name && <input type="hidden" name={name} value={value} />}
+        </div>
+      </PopoverPrimitive.Anchor>
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Content
+          data-slot="combobox-content"
+          // A layer around the listbox, not a dialog: focus never moves into it.
+          role="presentation"
+          side="bottom"
+          align="start"
+          sideOffset={COMBOBOX_SIDE_OFFSET}
+          collisionPadding={COMBOBOX_COLLISION_PADDING}
+          className={selectContentClassName}
+          style={{ width }}
+          // Focus stays in the field while the list is open, and a press on the field doesn't count as outside.
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          onCloseAutoFocus={(event) => event.preventDefault()}
+          onInteractOutside={(event) => {
+            if (boxRef.current?.contains(event.target as Node)) event.preventDefault()
+          }}
+        >
+          <ul id={listId} role="listbox" className={comboboxListClassName}>
+            {groups.map((group) =>
+              group === undefined ? (
+                shown.filter((o) => o.group === undefined).map(item)
+              ) : (
+                <li key={group} role="presentation">
+                  <ul role="group" aria-label={group}>
+                    <li role="presentation" aria-hidden="true" data-slot="combobox-label" className={selectLabelClassName}>
+                      {group}
+                    </li>
+                    {shown.filter((o) => o.group === group).map(item)}
+                  </ul>
+                </li>
+              )
+            )}
+          </ul>
+          {shown.length === 0 && (
+            <p data-slot="combobox-empty" role="status" className={comboboxEmptyClassName}>
+              {emptyText}
+            </p>
+          )}
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
+  )
+}
+
+export {
+  Combobox,
+  ComboboxGroup,
+  ComboboxItem,
+  comboboxEmptyClassName,
+  comboboxItemClassName,
+  comboboxListClassName,
+  type ComboboxGroupProps,
+  type ComboboxItemProps,
+  type ComboboxProps,
+}

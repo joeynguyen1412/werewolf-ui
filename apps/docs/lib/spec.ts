@@ -111,6 +111,8 @@ const PART_VARIANT: Record<string, string> = {
   current: "",
   step: "",
   ellipsis: "",
+  // Combobox: the text shown when nothing matches.
+  empty: "",
   // Table: a header cell, a data cell and the caption.
   head: "",
   cell: "",

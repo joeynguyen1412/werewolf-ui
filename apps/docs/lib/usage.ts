@@ -95,6 +95,17 @@ export const usage: Record<string, Usage> = {
       "Running an action, such as deleting the selected rows. Use Button.",
     ],
   },
+  combobox: {
+    when: [
+      "Pick one value from a list too long to scan, by typing part of it: a country, a person, a repository.",
+      "A list whose options the user already knows by name.",
+    ],
+    whenNot: [
+      "A short list of options. Use Select, or RadioGroup to show them all.",
+      "Free text. Use Input.",
+      "Several values. Use Tokenizer, or Checkbox for a short list.",
+    ],
+  },
   dialog: {
     when: [
       "A short task that should block the page until it is done or cancelled, such as renaming a project.",
@@ -303,6 +314,17 @@ export const usage: Record<string, Usage> = {
       "Anything a user must read to finish a task. Write it on the page, or in the description of a Field.",
       "Links, buttons or other controls inside the hint. Use Dialog for anything the user acts on.",
       "The only name of an icon button. Give the button aria-label as well.",
+    ],
+  },
+  tokenizer: {
+    when: [
+      "Collect several short values of the same kind in one field: email addresses, tags.",
+      "Values the user types freely, each shown as a removable chip.",
+    ],
+    whenNot: [
+      "One value. Use Input.",
+      "Picking from a known list. Use Combobox, or Checkbox for a short list.",
+      "Showing values the user can't change. Use Token.",
     ],
   },
   textarea: {
