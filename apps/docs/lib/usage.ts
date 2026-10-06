@@ -74,6 +74,16 @@ export const usage: Record<string, Usage> = {
       "Opening a dialog from a dialog. Close the first one before the next one opens, or give the flow its own page.",
     ],
   },
+  field: {
+    when: [
+      "Any form control with a label, and a description or an error message to go with it.",
+      "Set required, disabled or invalid once, for the label and the control together.",
+    ],
+    whenNot: [
+      "Two or more controls under one name, such as a date split into day, month and year. Give each its own Field.",
+      "A control with no visible label, such as a search box in a toolbar. Name it with aria-label instead.",
+    ],
+  },
   input: {
     when: [
       "Single-line text the user types: a name, an email address, a search term, a number.",
@@ -84,6 +94,17 @@ export const usage: Record<string, Usage> = {
       "Text over several lines. Use a native textarea.",
       "Picking one value from a known list. Use Select.",
       "A disabled field for a value the user should still read or copy. Use readOnly instead, so the field stays focusable and the value can be copied.",
+    ],
+  },
+  label: {
+    when: [
+      "Name a form control with text that stays on screen while the user types.",
+      "Mark a required field, or an optional one in a form where most fields are required.",
+    ],
+    whenNot: [
+      "A control with a description or an error. Use Field, which links them to the control and sets the label for you.",
+      "Text that names no control, such as the title of a section. Use a heading.",
+      "Replacing it with a placeholder, which disappears as soon as the user types.",
     ],
   },
   select: {
@@ -109,6 +130,17 @@ export const usage: Record<string, Usage> = {
       "Running an action, such as saving or exporting. Use Button.",
       "Picking a value for a form field. Use Select.",
       "The steps of a flow that must be done in order.",
+    ],
+  },
+  tooltip: {
+    when: [
+      "Name what an icon button does for sighted users, in the same words as its aria-label.",
+      "Show a detail some users want but nobody needs, such as the full date behind 2 hours ago.",
+    ],
+    whenNot: [
+      "Anything a user must read to finish a task. Write it on the page, or in the description of a Field.",
+      "Links, buttons or other controls inside the hint. Use Dialog for anything the user acts on.",
+      "The only name of an icon button. Give the button aria-label as well.",
     ],
   },
   token: {

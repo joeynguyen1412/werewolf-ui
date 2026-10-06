@@ -105,6 +105,32 @@ const TEMPLATES: Record<string, Template> = {
       return [el("Button", attrs, ...(v.asChild ? [el("a", { href: "#preview" }, ...inner)] : inner))]
     },
   },
+  field: {
+    // Field owns the ids, so the preview sets none: the label, input, description and error link on their own. The
+    // error control adds a FieldError, which marks the input invalid by itself.
+    content: [
+      text("label", "Email"),
+      text("description", "We send receipts to this address."),
+      toggle("error", false),
+      toggle("optional", false),
+      toggle("tooltip", false),
+    ],
+    build: (spec, v) => {
+      const optional = v.optional === true && v.required !== true
+      const tooltip =
+        v.tooltip === true ? { tooltip: "Receipts and invoices go here.", tooltipLabel: `About ${String(v.label) || "this field"}` } : {}
+      return [
+        el(
+          "Field",
+          { ...propAttrs(spec, v), className: "w-full max-w-sm" },
+          el("FieldLabel", { optional: optional || undefined, ...tooltip }, String(v.label) || "Label"),
+          el("FieldControl", {}, el("Input", { type: "email", placeholder: "you@example.com" })),
+          String(v.description) && el("FieldDescription", {}, String(v.description)),
+          v.error === true && el("FieldError", {}, "Enter an email like you@example.com.")
+        ),
+      ]
+    },
+  },
   input: {
     // a11y: the preview always has a visible label, and invalid adds error text linked with aria-describedby,
     // so the code under it is the pattern the spec asks for (never color alone, never placeholder as label).
@@ -135,6 +161,29 @@ const TEMPLATES: Record<string, Template> = {
             trailingIcon: v.icon === "trailing" ? glyph : undefined,
           }),
           invalid && el("p", { id: "preview-input-error", className: "text-sm text-text-danger" }, "Enter an email like you@example.com.")
+        ),
+      ]
+    },
+  },
+  label: {
+    // A label always names a real control, so the preview pairs it with an Input and links them. required and
+    // disabled go on the input too, as the spec asks.
+    content: [text("label", "API key"), toggle("tooltip", false)],
+    build: (spec, v) => {
+      const { htmlFor, tooltipLabel, ...attrs } = propAttrs(spec, v, ["htmlFor"])
+      // One marker per label: required wins when both switches are on.
+      if (attrs.required) delete attrs.optional
+      // A tooltip button is always named, with the field in the name unless the tooltipLabel control says otherwise.
+      if (v.tooltip === true) {
+        attrs.tooltip = "Find it under Settings, then API."
+        attrs.tooltipLabel = tooltipLabel ?? `About ${String(v.label) || "this field"}`
+      }
+      return [
+        el(
+          "div",
+          { className: "flex w-full max-w-sm flex-col gap-xs" },
+          el("Label", { htmlFor: htmlFor ?? "preview-label", ...attrs }, String(v.label) || "Label"),
+          el("Input", { id: "preview-label", required: attrs.required, disabled: attrs.disabled })
         ),
       ]
     },
@@ -263,6 +312,27 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  tooltip: {
+    // The trigger is an icon button, named with aria-label in the same words as the tooltip.
+    content: [text("label", "Copy link")],
+    build: (spec, v) => {
+      const { sideOffset, delayDuration, ...attrs } = propAttrs(spec, v, ["defaultOpen"])
+      const label = String(v.label) || "Copy link"
+      // Number props print as numbers: sideOffset={8}, not sideOffset="8".
+      const numbers = Object.fromEntries(
+        Object.entries({ sideOffset, delayDuration })
+          .filter(([, n]) => n !== undefined && !Number.isNaN(Number(n)))
+          .map(([k, n]) => [k, Number(n)])
+      )
+      return [
+        el(
+          "Tooltip",
+          { content: label, ...attrs, ...numbers },
+          el("Button", { variant: "secondary", iconOnly: true, "aria-label": label }, icon("LinkIcon", 16))
+        ),
+      ]
+    },
+  },
   token: {
     content: [text("label", "spacing-md"), toggle("icon", false), toggle("avatar", false), toggle("removable", false)],
     build: (spec, v) => {
@@ -308,6 +378,12 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   // The preview opens on click; a default open state would only apply on first render.
   if (name === "select") return new Set(["open", "defaultOpen"])
   if (name === "dialog" || name === "alert-dialog") return new Set(["defaultOpen"])
+  // The preview links the label to its own input, and one label takes one marker.
+  if (name === "label") {
+    return new Set(["htmlFor", ...(values.required === true ? ["optional"] : []), ...(values.tooltip !== true ? ["tooltipLabel"] : [])])
+  }
+  if (name === "tooltip") return new Set(["defaultOpen"])
+  if (name === "field" && values.required === true) return new Set(["optional"])
   if (name === "token") {
     return new Set([...(values.removable !== true ? ["removeLabel"] : []), ...(values.avatar === true ? ["icon"] : [])])
   }

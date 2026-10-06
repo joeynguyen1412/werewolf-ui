@@ -8,6 +8,7 @@ import {
   EnvelopeSimpleIcon,
   GearSixIcon,
   HouseIcon,
+  LinkIcon,
   ListIcon,
   LockSimpleIcon,
   MagnifyingGlassIcon,
@@ -43,7 +44,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/registry/werewolf/ui/dialog"
+import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
 import { Input } from "@/registry/werewolf/ui/input"
+import { Label } from "@/registry/werewolf/ui/label"
 import {
   Select,
   SelectContent,
@@ -56,6 +59,7 @@ import {
 } from "@/registry/werewolf/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { Token } from "@/registry/werewolf/ui/token"
+import { Tooltip } from "@/registry/werewolf/ui/tooltip"
 
 const ui = (file: string) => `@/components/ui/${file}`
 const ICONS = "@phosphor-icons/react"
@@ -88,7 +92,13 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   DialogDescription: { component: DialogDescription, from: ui("dialog") },
   DialogFooter: { component: DialogFooter, from: ui("dialog") },
   DialogClose: { component: DialogClose, from: ui("dialog") },
+  Field: { component: Field, from: ui("field") },
+  FieldLabel: { component: FieldLabel, from: ui("field") },
+  FieldControl: { component: FieldControl, from: ui("field") },
+  FieldDescription: { component: FieldDescription, from: ui("field") },
+  FieldError: { component: FieldError, from: ui("field") },
   Input: { component: Input, from: ui("input") },
+  Label: { component: Label, from: ui("label") },
   Select: { component: Select, from: ui("select") },
   SelectTrigger: { component: SelectTrigger, from: ui("select") },
   SelectValue: { component: SelectValue, from: ui("select") },
@@ -102,6 +112,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   TabsTrigger: { component: TabsTrigger, from: ui("tabs") },
   TabsContent: { component: TabsContent, from: ui("tabs") },
   Token: { component: Token, from: ui("token") },
+  Tooltip: { component: Tooltip, from: ui("tooltip") },
   CheckIcon: { component: CheckIcon, from: ICONS },
   PlusIcon: { component: PlusIcon, from: ICONS },
   ArrowRightIcon: { component: ArrowRightIcon, from: ICONS },
@@ -113,6 +124,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   GearSixIcon: { component: GearSixIcon, from: ICONS },
   SquaresFourIcon: { component: SquaresFourIcon, from: ICONS },
   ListIcon: { component: ListIcon, from: ICONS },
+  LinkIcon: { component: LinkIcon, from: ICONS },
   MagnifyingGlassIcon: { component: MagnifyingGlassIcon, from: ICONS },
   EnvelopeSimpleIcon: { component: EnvelopeSimpleIcon, from: ICONS },
   LockSimpleIcon: { component: LockSimpleIcon, from: ICONS },

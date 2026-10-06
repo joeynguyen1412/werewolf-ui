@@ -1,0 +1,146 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "field",
+  "title": "Field",
+  "description": "One form field: a label, one control, an optional description and an error. Field owns the ids, so the label names the control and the control is described by its description and error, and it passes required, disabled and invalid to both at once.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "generic",
+    "keyboard": [],
+    "notes": [
+      "FieldLabel points at the control (htmlFor), so a press on the label focuses it and screen readers read the label as its name.",
+      "FieldControl gives the control the field's id, and aria-describedby with the description and the error, so screen readers read them after the name.",
+      "A FieldError with text sets aria-invalid on the control. The error is words, so it never relies on the red edge alone.",
+      "FieldError is not a live region. After a submit, move focus to the first invalid field; its error is read with it.",
+      "required puts the asterisk on the label and required on the control, which is what screen readers announce."
+    ]
+  },
+  "anatomy": {
+    "root": "The field: a column with the label above the control, or a grid with the label in the first third beside it.",
+    "label": "FieldLabel: a Label that points at the control and follows the field's required and disabled.",
+    "control": "FieldControl: wraps the one control (Input, SelectTrigger) and gives it the id, name, state and descriptions. Adds no element.",
+    "description": "FieldDescription: 13px secondary text under the control. Renders only with text.",
+    "error": "FieldError: 13px danger text under the control. Renders only with text, and then marks the control invalid."
+  },
+  "props": {
+    "orientation": {
+      "type": "enum",
+      "values": [
+        "vertical",
+        "horizontal"
+      ],
+      "default": "vertical",
+      "description": "vertical: the label above the control, for most forms. horizontal: the label beside the control in the first third, for settings pages with short values."
+    },
+    "id": {
+      "type": "string",
+      "description": "Id of the control, for a label or link elsewhere on the page. Generated when left out."
+    },
+    "name": {
+      "type": "string",
+      "description": "Form name, passed to the control. For a Select, set name on Select instead."
+    },
+    "required": {
+      "type": "boolean",
+      "default": false,
+      "description": "Puts the asterisk on the label and sets required on the control."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Dims the label and disables the control."
+    },
+    "invalid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Sets aria-invalid on the control. A FieldError with text does it on its own; set invalid only when the error shows somewhere else."
+    }
+  },
+  "slots": {
+    "label": {
+      "description": "FieldLabel with the name of the field.",
+      "required": true
+    },
+    "control": {
+      "description": "FieldControl around one control: Input, or the SelectTrigger of a Select.",
+      "required": true
+    },
+    "description": {
+      "description": "Optional FieldDescription: what to enter, or why it is needed. One short sentence."
+    },
+    "error": {
+      "description": "Optional FieldError: what is wrong and how to fix it. Render it only while the value is invalid."
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "description": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      },
+      "error": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "color": "color-text-danger"
+      }
+    },
+    "variants": {
+      "orientation": {
+        "vertical": {
+          "root": {
+            "gap": "spacing-xs"
+          }
+        },
+        "horizontal": {
+          "root": {
+            "column-gap": "spacing-md",
+            "row-gap": "spacing-xs"
+          }
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use Field for every form control that has a label, so the ids are always linked.",
+      "Write the error as what to do: Enter an email like you@example.com.",
+      "Stack fields in a column with gap-lg between them.",
+      "Set required, disabled and invalid on Field, not on the label and the control one by one."
+    ],
+    "dont": [
+      "Don't put more than one control in a Field; give each its own.",
+      "Don't set id on the control inside FieldControl; set it on Field, or the label stops pointing at it.",
+      "Don't show an error before the user has left the field or submitted the form.",
+      "Don't use the description for an error; use FieldError."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Email</FieldLabel>\n  <FieldControl>\n    <Input type=\"email\" placeholder=\"you@example.com\" />\n  </FieldControl>\n  <FieldDescription>We send receipts to this address.</FieldDescription>\n</Field>"
+    },
+    {
+      "title": "Required",
+      "code": "<Field className=\"w-full max-w-sm\" required>\n  <FieldLabel>Workspace name</FieldLabel>\n  <FieldControl>\n    <Input />\n  </FieldControl>\n</Field>"
+    },
+    {
+      "title": "With an error",
+      "description": "The error text marks the input invalid and is read after its name.",
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Email</FieldLabel>\n  <FieldControl>\n    <Input type=\"email\" defaultValue=\"not-an-email\" />\n  </FieldControl>\n  <FieldError>Enter an email like you@example.com.</FieldError>\n</Field>"
+    },
+    {
+      "title": "With a select",
+      "description": "FieldControl goes around the trigger, so the label opens the list. name and required go on Select.",
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Role</FieldLabel>\n  <Select>\n    <FieldControl>\n      <SelectTrigger>\n        <SelectValue placeholder=\"Choose a role\" />\n      </SelectTrigger>\n    </FieldControl>\n    <SelectContent>\n      <SelectItem value=\"viewer\">Viewer</SelectItem>\n      <SelectItem value=\"editor\">Editor</SelectItem>\n      <SelectItem value=\"admin\">Admin</SelectItem>\n    </SelectContent>\n  </Select>\n  <FieldDescription>Admins can invite people and change billing.</FieldDescription>\n</Field>"
+    },
+    {
+      "title": "Disabled",
+      "code": "<Field className=\"w-full max-w-sm\" disabled>\n  <FieldLabel>Region</FieldLabel>\n  <FieldControl>\n    <Input defaultValue=\"Europe\" />\n  </FieldControl>\n  <FieldDescription>Set when the workspace was created.</FieldDescription>\n</Field>"
+    }
+  ]
+}

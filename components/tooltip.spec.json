@@ -1,0 +1,135 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "tooltip",
+  "title": "Tooltip",
+  "description": "A short text hint for the element it wraps, shown on hover and on keyboard focus. Raised surface with a border and a medium shadow, 13px text. Text only: anything a user acts on belongs in a popover or a dialog.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "tooltip",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Focus on the trigger opens the tooltip at once."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the tooltip; focus stays on the trigger."
+      }
+    ],
+    "notes": [
+      "The trigger must take focus (a button or a link), so keyboard users get the hint too. The tooltip text is read as the trigger's description.",
+      "A tooltip never names an icon button on its own: the button still needs aria-label.",
+      "Hover doesn't exist on touch screens. Don't put anything a user needs only in a tooltip.",
+      "The tooltip stays open while the pointer moves onto it, so it can be read at any zoom."
+    ]
+  },
+  "anatomy": {
+    "root": "The tooltip: raised fill, border, radius-element, shadow-med, 13px primary text, at most 320px wide.",
+    "trigger": "The child element it describes. Gets aria-describedby while the tooltip is open."
+  },
+  "props": {
+    "content": {
+      "type": "node",
+      "required": true,
+      "description": "The hint: a few words of plain text, sentence case, no period for a fragment. Copy link, Archived 3 days ago."
+    },
+    "side": {
+      "type": "enum",
+      "values": [
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ],
+      "default": "top",
+      "description": "Side of the trigger the tooltip opens on. It flips when there is no room."
+    },
+    "align": {
+      "type": "enum",
+      "values": [
+        "start",
+        "center",
+        "end"
+      ],
+      "default": "center",
+      "description": "Alignment along the trigger's edge."
+    },
+    "sideOffset": {
+      "type": "number",
+      "default": 4,
+      "description": "Gap between the trigger and the tooltip in px; 4 matches spacing-xs."
+    },
+    "delayDuration": {
+      "type": "number",
+      "default": 200,
+      "description": "Wait in ms before a hover opens the tooltip. Focus opens it at once."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Renders the trigger without a tooltip."
+    },
+    "open": {
+      "type": "boolean",
+      "description": "Controlled open state, for a tour or a test. Pair it with onOpenChange."
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "description": "Open on first render, when you don't control it."
+    },
+    "onOpenChange": {
+      "type": "function",
+      "description": "Called with true or false when hover, focus or Escape opens or closes the tooltip."
+    }
+  },
+  "slots": {
+    "trigger": {
+      "description": "One element that takes focus: a Button, a link. The tooltip describes it.",
+      "required": true
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-raised",
+        "color": "color-text-primary",
+        "border-width": "border-width",
+        "border-color": "color-border",
+        "border-radius": "radius-element",
+        "box-shadow": "shadow-med",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "padding-inline": "spacing-sm",
+        "padding-block": "spacing-xs"
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Name what an icon button does, in the same words as its aria-label.",
+      "Add a fact the user may want but doesn't need: a full date behind a relative one, a shortcut.",
+      "Keep it to a few words on one line."
+    ],
+    "dont": [
+      "Don't put links, buttons or other controls in a tooltip.",
+      "Don't use a tooltip as the only name of an icon button.",
+      "Don't put anything a user needs to finish a task only in a tooltip.",
+      "Don't wrap an element that can't take focus, such as plain text or a disabled button."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "code": "<Tooltip content=\"Copy link\">\n  <Button variant=\"secondary\" iconOnly aria-label=\"Copy link\">\n    <LinkIcon size={16} weight=\"regular\" />\n  </Button>\n</Tooltip>"
+    },
+    {
+      "title": "Extra detail",
+      "description": "A full date behind a relative one, for the few users who want it.",
+      "code": "<Tooltip content=\"6 October 2026, 14:32\" side=\"bottom\">\n  <Button variant=\"ghost\" size=\"sm\">\n    Edited 2 hours ago\n  </Button>\n</Tooltip>"
+    }
+  ]
+}

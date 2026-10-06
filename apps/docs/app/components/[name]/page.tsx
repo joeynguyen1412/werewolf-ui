@@ -11,10 +11,13 @@ import badgeSpec from "@/specs/badge.spec.json"
 import buttonSpec from "@/specs/button.spec.json"
 import cardSpec from "@/specs/card.spec.json"
 import dialogSpec from "@/specs/dialog.spec.json"
+import fieldSpec from "@/specs/field.spec.json"
 import inputSpec from "@/specs/input.spec.json"
+import labelSpec from "@/specs/label.spec.json"
 import selectSpec from "@/specs/select.spec.json"
 import tabsSpec from "@/specs/tabs.spec.json"
 import tokenSpec from "@/specs/token.spec.json"
+import tooltipSpec from "@/specs/tooltip.spec.json"
 
 export const dynamicParams = false
 
@@ -25,10 +28,13 @@ const SPECS: Record<string, ComponentSpec> = {
   button: buttonSpec as ComponentSpec,
   card: cardSpec as ComponentSpec,
   dialog: dialogSpec as ComponentSpec,
+  field: fieldSpec as ComponentSpec,
   input: inputSpec as ComponentSpec,
+  label: labelSpec as ComponentSpec,
   select: selectSpec as ComponentSpec,
   tabs: tabsSpec as ComponentSpec,
   token: tokenSpec as ComponentSpec,
+  tooltip: tooltipSpec as ComponentSpec,
 }
 
 export function generateStaticParams() {
