@@ -118,6 +118,17 @@ export const usage: Record<string, Usage> = {
       "Replacing it with a placeholder, which disappears as soon as the user types.",
     ],
   },
+  progress: {
+    when: [
+      "Show how much of a task is done when the amount is known: an upload, an import, the files of a sync.",
+      "A task long enough for the user to wait on, named above the bar.",
+    ],
+    whenNot: [
+      "Work whose amount is never known, such as checking a value. Use Spinner.",
+      "Content whose layout you know while it loads, such as a list. Use Skeleton.",
+      "The steps of a flow the user moves through, such as a setup wizard.",
+    ],
+  },
   "radio-group": {
     when: [
       "Pick exactly one of two to five options the user should see and compare at once, such as a plan.",
@@ -139,6 +150,37 @@ export const usage: Record<string, Usage> = {
       "A yes or no choice. Use a native checkbox.",
       "Going to another page or running an action. Use a link or Button.",
       "Text the user types freely. Use Input.",
+    ],
+  },
+  separator: {
+    when: [
+      "Split content into groups where spacing alone doesn't show where one ends: sections of a card, groups of menu items.",
+      "Split items in a row, such as links in a footer or buttons in a toolbar.",
+    ],
+    whenNot: [
+      "Framing content on all sides. Use Card.",
+      "A line under every row of a list or table; rows have their own borders.",
+      "Naming a group. Write a heading.",
+    ],
+  },
+  skeleton: {
+    when: [
+      "Hold the place of content whose layout you know while it loads: a list of comments, a card, a profile.",
+      "Keep the page from jumping when the content comes in.",
+    ],
+    whenNot: [
+      "An action that takes a moment, such as saving. Use Spinner.",
+      "Work whose amount is known, such as an upload. Use Progress.",
+    ],
+  },
+  spinner: {
+    when: [
+      "Show that work runs when its length is unknown: loading comments, checking a value.",
+      "A small region or a control that waits, right where the result will appear.",
+    ],
+    whenNot: [
+      "Work whose amount is known, such as an upload. Use Progress.",
+      "A page or list whose layout you know while it loads. Use Skeleton.",
     ],
   },
   switch: {

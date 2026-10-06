@@ -48,6 +48,7 @@ import {
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Label } from "@/registry/werewolf/ui/label"
+import { Progress } from "@/registry/werewolf/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/ui/radio-group"
 import {
   Select,
@@ -59,6 +60,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/registry/werewolf/ui/select"
+import { Separator } from "@/registry/werewolf/ui/separator"
+import { Skeleton } from "@/registry/werewolf/ui/skeleton"
+import { Spinner } from "@/registry/werewolf/ui/spinner"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { Textarea } from "@/registry/werewolf/ui/textarea"
@@ -104,6 +108,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   FieldError: { component: FieldError, from: ui("field") },
   Input: { component: Input, from: ui("input") },
   Label: { component: Label, from: ui("label") },
+  Progress: { component: Progress, from: ui("progress") },
   RadioGroup: { component: RadioGroup, from: ui("radio-group") },
   RadioGroupItem: { component: RadioGroupItem, from: ui("radio-group") },
   Select: { component: Select, from: ui("select") },
@@ -114,6 +119,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   SelectGroup: { component: SelectGroup, from: ui("select") },
   SelectLabel: { component: SelectLabel, from: ui("select") },
   SelectSeparator: { component: SelectSeparator, from: ui("select") },
+  Separator: { component: Separator, from: ui("separator") },
+  Skeleton: { component: Skeleton, from: ui("skeleton") },
+  Spinner: { component: Spinner, from: ui("spinner") },
   Switch: { component: Switch, from: ui("switch") },
   Tabs: { component: Tabs, from: ui("tabs") },
   TabsList: { component: TabsList, from: ui("tabs") },
