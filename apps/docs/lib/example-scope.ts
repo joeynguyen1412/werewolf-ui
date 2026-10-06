@@ -128,6 +128,7 @@ import {
   TableRow,
   TableToolbar,
 } from "@/registry/werewolf/ui/table"
+import { TableRowSelect, TableSelectAll, TableSelection, TableSelectionBar } from "@/registry/werewolf/ui/table-selection"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { Textarea } from "@/registry/werewolf/ui/textarea"
 import { Toast, ToastAction, Toaster } from "@/registry/werewolf/ui/toast"
@@ -248,6 +249,10 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   TableEmpty: { component: TableEmpty, from: ui("table") },
   TableToolbar: { component: TableToolbar, from: ui("table") },
   TableActions: { component: TableActions, from: ui("table") },
+  TableSelection: { component: TableSelection, from: ui("table-selection") },
+  TableSelectionBar: { component: TableSelectionBar, from: ui("table-selection") },
+  TableSelectAll: { component: TableSelectAll, from: ui("table-selection") },
+  TableRowSelect: { component: TableRowSelect, from: ui("table-selection") },
   Tabs: { component: Tabs, from: ui("tabs") },
   TabsList: { component: TabsList, from: ui("tabs") },
   TabsTrigger: { component: TabsTrigger, from: ui("tabs") },

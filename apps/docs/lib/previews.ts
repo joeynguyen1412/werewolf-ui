@@ -870,6 +870,8 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "pagination") return new Set(["isActive"])
   if (name === "combobox") return new Set(["value", "open", "defaultOpen"])
   if (name === "tokenizer") return new Set(["value"])
+  // The invoice preview picks no rows; row picking shows in the Members and Many rows picked examples.
+  if (name === "table") return new Set(["defaultValue", "value", "label", "max"])
   // The preview shows the toast with the page's own state.
   if (name === "toast") return new Set(["open"])
   if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])

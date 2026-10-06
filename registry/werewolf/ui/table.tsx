@@ -17,10 +17,12 @@ const tableBodyClassName = "[&_tr:last-child]:border-b-0"
 const tableFooterClassName = "border-t border-border bg-background-sunken font-medium [&_tr]:border-b-0 [&_tr]:hover:bg-none"
 
 // Not transition-colors: a row can hold controls, and it would fade their focus ring in from the text color. A
-// selected row takes the muted accent, with its own strong text color.
+// selected row takes the muted accent, with its own strong text color: set by the selected prop, or by a checked
+// TableRowSelect inside it.
 const tableRowClassName = [
   "border-b border-border transition-[background-color] duration-fast ease-standard hover:overlay-hover",
   "data-selected:bg-accent-muted data-selected:text-text-on-muted",
+  "has-[[data-slot=table-row-select][aria-checked=true]]:bg-accent-muted has-[[data-slot=table-row-select][aria-checked=true]]:text-text-on-muted",
 ].join(" ")
 
 const tableCaptionClassName = "mt-md text-sm text-text-secondary"

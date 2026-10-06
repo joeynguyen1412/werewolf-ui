@@ -26,6 +26,7 @@ import {
   tableSortButtonClassName,
   tableToolbarClassName,
 } from "@/registry/werewolf/ui/table"
+import { tableSelectionBarClassName } from "@/registry/werewolf/ui/table-selection"
 
 const tableSpec = spec as ComponentSpec
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
@@ -153,6 +154,7 @@ describe("Table matches components/table.spec.json", () => {
       empty: new Set(tableEmptyClassName.split(" ")),
       toolbar: new Set(tableToolbarClassName.split(" ")),
       actions: new Set(tableActionsClassName.split(" ")),
+      selectionBar: new Set(tableSelectionBarClassName.split(" ")),
     }
     const missing = bindingsFor(tableSpec, {})
       .filter((b) => !byPart[b.part]?.has(b.className))
