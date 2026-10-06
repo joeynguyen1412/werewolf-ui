@@ -530,6 +530,62 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "The path to the current page: Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink (asChild), BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "dependencies": [
+        "@phosphor-icons/react@^2.1.10",
+        "@radix-ui/react-slot@^1.3.3"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/breadcrumb.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Moves between pages: Pagination with page, pageCount, siblingCount and getHref (links) or onPageChange (buttons); or PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext, PaginationEllipsis for your own layout. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "dependencies": [
+        "@phosphor-icons/react@^2.1.10"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "type": "registry:ui",
+      "title": "Table",
+      "description": "Rows of data: Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell (align, numeric), TableCaption. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/table.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

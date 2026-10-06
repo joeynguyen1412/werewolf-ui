@@ -9,6 +9,7 @@ import accordionSpec from "@/specs/accordion.spec.json"
 import alertDialogSpec from "@/specs/alert-dialog.spec.json"
 import avatarSpec from "@/specs/avatar.spec.json"
 import badgeSpec from "@/specs/badge.spec.json"
+import breadcrumbSpec from "@/specs/breadcrumb.spec.json"
 import buttonSpec from "@/specs/button.spec.json"
 import cardSpec from "@/specs/card.spec.json"
 import checkboxSpec from "@/specs/checkbox.spec.json"
@@ -17,6 +18,7 @@ import dropdownMenuSpec from "@/specs/dropdown-menu.spec.json"
 import fieldSpec from "@/specs/field.spec.json"
 import inputSpec from "@/specs/input.spec.json"
 import labelSpec from "@/specs/label.spec.json"
+import paginationSpec from "@/specs/pagination.spec.json"
 import popoverSpec from "@/specs/popover.spec.json"
 import progressSpec from "@/specs/progress.spec.json"
 import radioGroupSpec from "@/specs/radio-group.spec.json"
@@ -27,6 +29,7 @@ import skeletonSpec from "@/specs/skeleton.spec.json"
 import sliderSpec from "@/specs/slider.spec.json"
 import spinnerSpec from "@/specs/spinner.spec.json"
 import switchSpec from "@/specs/switch.spec.json"
+import tableSpec from "@/specs/table.spec.json"
 import tabsSpec from "@/specs/tabs.spec.json"
 import textareaSpec from "@/specs/textarea.spec.json"
 import toastSpec from "@/specs/toast.spec.json"
@@ -40,6 +43,7 @@ const SPECS: Record<string, ComponentSpec> = {
   "alert-dialog": alertDialogSpec as ComponentSpec,
   avatar: avatarSpec as ComponentSpec,
   badge: badgeSpec as ComponentSpec,
+  breadcrumb: breadcrumbSpec as ComponentSpec,
   button: buttonSpec as ComponentSpec,
   card: cardSpec as ComponentSpec,
   checkbox: checkboxSpec as ComponentSpec,
@@ -48,6 +52,7 @@ const SPECS: Record<string, ComponentSpec> = {
   field: fieldSpec as ComponentSpec,
   input: inputSpec as ComponentSpec,
   label: labelSpec as ComponentSpec,
+  pagination: paginationSpec as ComponentSpec,
   popover: popoverSpec as ComponentSpec,
   progress: progressSpec as ComponentSpec,
   "radio-group": radioGroupSpec as ComponentSpec,
@@ -59,6 +64,7 @@ const SPECS: Record<string, ComponentSpec> = {
   slider: sliderSpec as ComponentSpec,
   spinner: spinnerSpec as ComponentSpec,
   switch: switchSpec as ComponentSpec,
+  table: tableSpec as ComponentSpec,
   tabs: tabsSpec as ComponentSpec,
   textarea: textareaSpec as ComponentSpec,
   toast: toastSpec as ComponentSpec,

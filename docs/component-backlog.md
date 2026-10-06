@@ -4,7 +4,7 @@ Build order for registry components that are not on `main` yet, the props each o
 
 Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
 
-**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider, Accordion and Toast are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider, Accordion, Toast, Breadcrumb, Pagination and Table are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
 
 ## Priority
 
@@ -411,7 +411,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `separator` | node | caret | P2 | Phosphor caret by default |
 | `maxItems` | number? | | P2 | Collapses the middle into a menu behind `BreadcrumbEllipsis` |
 
-**Exports:** `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink` (with `asChild`), `BreadcrumbPage`, `BreadcrumbSeparator`, `BreadcrumbEllipsis` (P1).
+**Exports:** `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink` (with `asChild`), `BreadcrumbPage`, `BreadcrumbSeparator`, `BreadcrumbEllipsis` (Done).
 
 **Notes:** the current page is text (`text-primary`, `aria-current="page"`), ancestors are links (`text-secondary`, underline on hover). `aria-label="Breadcrumb"` on the nav.
 
@@ -419,18 +419,18 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `page` | number | | P1 | Controlled |
-| `pageCount` | number | | P1 | |
-| `onPageChange` | fn | | P1 | |
-| `siblingCount` | number | `1` | P1 | |
-| `getHref` | fn? | | P1 | Real links when pages have URLs; buttons otherwise |
+| `page` | number | | Done | Controlled |
+| `pageCount` | number | | Done | |
+| `onPageChange` | fn | | Done | |
+| `siblingCount` | number | `1` | Done | |
+| `getHref` | fn? | | Done | Real links when pages have URLs; buttons otherwise |
 | `boundaryCount` | number | `1` | P2 | Pages always shown at each end |
 | `showFirstLast` | boolean | `false` | P2 | |
 | `size` | `sm` \| `md` | `md` | P2 | |
 | `variant` | `full` \| `compact` \| `simple` | `full` | P2 | simple: "Page 2 of 10" with previous and next only |
 | `disabled` | boolean | `false` | P3 | While a page loads |
 
-**Exports:** `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, `PaginationEllipsis`.
+**Exports:** `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, `PaginationEllipsis` (Done). `Pagination` with `page` and `pageCount` draws every part; with children it holds your own `PaginationContent`.
 
 **Notes:** items look like Button `secondary` / `ghost` at `sm`. Previous and next disabled at the ends. `aria-current="page"` on the current page; the nav is labelled "Pagination".
 
@@ -438,8 +438,8 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| Cell `align` | `start` \| `center` \| `end` | `start` | P1 | Numbers end-aligned |
-| Cell `numeric` | boolean | `false` | P1 | Mono, tabular figures, end-aligned |
+| Cell `align` | `start` \| `center` \| `end` | `start` | Done | Numbers end-aligned |
+| Cell `numeric` | boolean | `false` | Done | Mono, tabular figures, end-aligned; on `TableHead` too |
 | `size` | `sm` \| `md` \| `lg` | `md` | P2 | Row height (density) |
 | `stickyHeader` | boolean | `false` | P2 | |
 | `striped` | boolean | `false` | P3 | |

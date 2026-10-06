@@ -106,6 +106,15 @@ const PART_VARIANT: Record<string, string> = {
   body: "",
   // Toast: the stack in the corner of the screen.
   viewport: "",
+  // Breadcrumb and Pagination: a link, the current page, a previous or next step, the mark for left-out steps.
+  link: "",
+  current: "",
+  step: "",
+  ellipsis: "",
+  // Table: a header cell, a data cell and the caption.
+  head: "",
+  cell: "",
+  caption: "",
   // Progress: the column that holds the label row and the track, and the value text at the end of the label row.
   // Separator with a label: the row around it, and the line on each side. Skeleton: the column of text lines.
   wrapper: "",

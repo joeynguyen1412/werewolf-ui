@@ -1,0 +1,112 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "breadcrumb",
+  "title": "Breadcrumb",
+  "description": "The path from the top of the app to the current page: Projects, Werewolf, Settings. Each ancestor is a link in secondary text; the current page is primary text, not a link. A caret sits between them.",
+  "status": "draft",
+  "element": "nav",
+  "a11y": {
+    "role": "navigation",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves through the links; the current page and the carets are not focusable."
+      }
+    ],
+    "notes": [
+      "The nav is named Breadcrumb, so screen readers list it with the page's landmarks. Pass aria-label to rename it.",
+      "The steps are an ordered list. The current page carries aria-current=\"page\".",
+      "The carets and the ellipsis are decorative and hidden from screen readers. A collapsed path goes in a DropdownMenu whose trigger is named, such as Show the full path.",
+      "The caret turns around in a right-to-left page."
+    ]
+  },
+  "anatomy": {
+    "root": "Breadcrumb: a nav named Breadcrumb.",
+    "list": "BreadcrumbList: the steps in a row that wraps, 13px secondary text, gap-sm.",
+    "item": "BreadcrumbItem: one step.",
+    "link": "BreadcrumbLink: an ancestor, a link in secondary text that turns primary and underlined on hover. asChild takes the app's own link component.",
+    "current": "BreadcrumbPage: the current page in primary text, aria-current=\"page\".",
+    "separator": "BreadcrumbSeparator: a Phosphor CaretRight, 16px, regular, secondary; pass children for another mark.",
+    "ellipsis": "BreadcrumbEllipsis: Phosphor DotsThree, 16px, for the steps left out of a long path."
+  },
+  "props": {
+    "asChild": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on BreadcrumbLink. Renders the child (the app's router link) with the link's look."
+    }
+  },
+  "slots": {
+    "list": {
+      "description": "BreadcrumbList with a BreadcrumbItem per step and a BreadcrumbSeparator between steps. The last item holds a BreadcrumbPage.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "focus-visible"
+  ],
+  "tokens": {
+    "base": {
+      "list": {
+        "gap": "spacing-sm",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      },
+      "link": {
+        "border-radius": "radius-inner",
+        "color": "color-text-secondary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "current": {
+        "color": "color-text-primary"
+      },
+      "separator": {
+        "color": "color-icon-secondary"
+      },
+      "ellipsis": {
+        "color": "color-icon-secondary"
+      }
+    },
+    "states": {
+      "hover": {
+        "link": {
+          "color": "color-text-primary"
+        }
+      },
+      "focus-visible": {
+        "link": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Show it on pages two or more levels deep, above the page title.",
+      "Name each step as its page is titled.",
+      "Collapse the middle of a long path into a menu, and keep the first and the last two steps."
+    ],
+    "dont": [
+      "Don't make the current page a link.",
+      "Don't use it for the steps of a flow; it shows where a page sits, not progress.",
+      "Don't use it as the only navigation of the app."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Path",
+      "code": "<Breadcrumb>\n  <BreadcrumbList>\n    <BreadcrumbItem>\n      <BreadcrumbLink href=\"#projects\">Projects</BreadcrumbLink>\n    </BreadcrumbItem>\n    <BreadcrumbSeparator />\n    <BreadcrumbItem>\n      <BreadcrumbLink href=\"#werewolf\">Werewolf</BreadcrumbLink>\n    </BreadcrumbItem>\n    <BreadcrumbSeparator />\n    <BreadcrumbItem>\n      <BreadcrumbPage>Settings</BreadcrumbPage>\n    </BreadcrumbItem>\n  </BreadcrumbList>\n</Breadcrumb>"
+    },
+    {
+      "title": "Long path",
+      "description": "The middle steps sit in a menu behind a named trigger.",
+      "code": "<Breadcrumb>\n  <BreadcrumbList>\n    <BreadcrumbItem>\n      <BreadcrumbLink href=\"#projects\">Projects</BreadcrumbLink>\n    </BreadcrumbItem>\n    <BreadcrumbSeparator />\n    <BreadcrumbItem>\n      <DropdownMenu>\n        <DropdownMenuTrigger asChild>\n          <Button variant=\"ghost\" size=\"sm\" iconOnly aria-label=\"Show the full path\">\n            <BreadcrumbEllipsis />\n          </Button>\n        </DropdownMenuTrigger>\n        <DropdownMenuContent>\n          <DropdownMenuItem asChild>\n            <a href=\"#werewolf\">Werewolf</a>\n          </DropdownMenuItem>\n          <DropdownMenuItem asChild>\n            <a href=\"#components\">Components</a>\n          </DropdownMenuItem>\n        </DropdownMenuContent>\n      </DropdownMenu>\n    </BreadcrumbItem>\n    <BreadcrumbSeparator />\n    <BreadcrumbItem>\n      <BreadcrumbPage>Button</BreadcrumbPage>\n    </BreadcrumbItem>\n  </BreadcrumbList>\n</Breadcrumb>"
+    }
+  ]
+}
