@@ -247,6 +247,19 @@ const TEMPLATES: Record<string, Template> = {
       ),
     ],
   },
+  checkbox: {
+    // label and description are node props, so the preview gives them text controls. The state control prints as
+    // defaultChecked, so the preview can still be toggled.
+    content: [text("label", "Weekly digest"), text("description", "A summary of your team's activity, every Monday.")],
+    build: (spec, v) => {
+      const { checked, defaultChecked, ...attrs } = propAttrs(spec, v, ["onCheckedChange"])
+      const start = checked === "true" ? true : checked === "indeterminate" ? "indeterminate" : defaultChecked
+      const label = String(v.label) || "Label"
+      return [
+        el("Checkbox", { label, description: String(v.description) || undefined, defaultChecked: start, ...attrs }),
+      ]
+    },
+  },
   dialog: {
     content: [text("title", "Rename project")],
     build: (spec, v) => {
@@ -333,6 +346,26 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  textarea: {
+    // Inside a Field, as the spec asks: the label and description link to the textarea on their own.
+    content: [text("label", "Description"), text("placeholder", "What is this project about?"), toggle("error", false)],
+    build: (spec, v) => {
+      const { rows, ...attrs } = propAttrs(spec, v)
+      // Number props print as numbers: rows={6}, not rows="6".
+      const lines = rows !== undefined && !Number.isNaN(Number(rows)) ? Number(rows) : undefined
+      return [
+        el(
+          "Field",
+          { className: "w-full max-w-md" },
+          el("FieldLabel", {}, String(v.label) || "Label"),
+          el("FieldControl", {}, el("Textarea", { ...attrs, rows: lines, placeholder: String(v.placeholder) || undefined })),
+          v.error === true
+            ? el("FieldError", {}, "Tell us in a sentence or two.")
+            : el("FieldDescription", {}, "Shown on the project card.")
+        ),
+      ]
+    },
+  },
   token: {
     content: [text("label", "spacing-md"), toggle("icon", false), toggle("avatar", false), toggle("removable", false)],
     build: (spec, v) => {
@@ -383,6 +416,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
     return new Set(["htmlFor", ...(values.required === true ? ["optional"] : []), ...(values.tooltip !== true ? ["tooltipLabel"] : [])])
   }
   if (name === "tooltip") return new Set(["defaultOpen"])
+  if (name === "checkbox") return new Set(["defaultChecked"])
   if (name === "field" && values.required === true) return new Set(["optional"])
   if (name === "token") {
     return new Set([...(values.removable !== true ? ["removeLabel"] : []), ...(values.avatar === true ? ["icon"] : [])])

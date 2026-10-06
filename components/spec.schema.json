@@ -73,10 +73,16 @@
       }
     },
     "states": {
-      "description": "Interactive states the component must render. Each one needs a binding under tokens.states, except `default`.",
+      "description": "Interactive states the component must render. Each one needs a binding under tokens.states, except `default`. A state joined with + holds only while both do: checked+hover is the hover of a checked box.",
       "type": "array",
       "uniqueItems": true,
-      "items": { "enum": ["default", "hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted"] }
+      "items": {
+        "enum": [
+          "default", "hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted",
+          "checked", "indeterminate",
+          "checked+hover", "checked+pressed", "checked+disabled", "indeterminate+hover", "indeterminate+pressed", "indeterminate+disabled"
+        ]
+      }
     },
     "tokens": {
       "description": "Which token sets which property on which part. Shape: base -> part -> property -> token; variants -> prop -> value -> part -> property -> token; states -> state -> part -> property -> token; variantStates -> prop -> value -> state -> part -> property -> token (a state that differs per variant, such as the hover overlay of a solid); compoundVariants -> [{ when: { prop: value, ... }, bindings: part -> property -> token }] (bindings that apply only when two or more props have given values at once, such as the fill of variant=solid with color=blue).",

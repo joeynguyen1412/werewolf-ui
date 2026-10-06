@@ -33,6 +33,7 @@ import {
 import { Avatar } from "@/registry/werewolf/ui/avatar"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
+import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/registry/werewolf/ui/card"
 import {
   Dialog,
@@ -58,6 +59,7 @@ import {
   SelectValue,
 } from "@/registry/werewolf/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
+import { Textarea } from "@/registry/werewolf/ui/textarea"
 import { Token } from "@/registry/werewolf/ui/token"
 import { Tooltip } from "@/registry/werewolf/ui/tooltip"
 
@@ -78,6 +80,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Badge: { component: Badge, from: ui("badge") },
   Button: { component: Button, from: ui("button") },
   Card: { component: Card, from: ui("card") },
+  Checkbox: { component: Checkbox, from: ui("checkbox") },
   CardHeader: { component: CardHeader, from: ui("card") },
   CardTitle: { component: CardTitle, from: ui("card") },
   CardDescription: { component: CardDescription, from: ui("card") },
@@ -111,6 +114,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   TabsList: { component: TabsList, from: ui("tabs") },
   TabsTrigger: { component: TabsTrigger, from: ui("tabs") },
   TabsContent: { component: TabsContent, from: ui("tabs") },
+  Textarea: { component: Textarea, from: ui("textarea") },
   Token: { component: Token, from: ui("token") },
   Tooltip: { component: Tooltip, from: ui("tooltip") },
   CheckIcon: { component: CheckIcon, from: ICONS },

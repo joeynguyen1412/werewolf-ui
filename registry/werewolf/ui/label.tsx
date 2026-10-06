@@ -130,4 +130,56 @@ function Label({ className, required = false, optional = false, disabled = false
   )
 }
 
-export { Label, labelClassName, labelGroupClassName, labelInfoClassName, labelOptionalClassName, type LabelProps }
+// A checkbox, radio or switch with its label after it and an optional description under the label. The row is
+// text-sm, so the control's slot (h-lh) is one label line tall and the control sits level with the first line however
+// the label wraps.
+const labelRowClassName = "flex items-start gap-sm text-sm"
+const labelRowControlClassName = "flex h-lh shrink-0 items-center"
+const labelRowTextClassName = "flex min-w-0 flex-col gap-xs"
+const labelDescriptionClassName = "font-sans text-sm text-text-secondary"
+
+type LabelRowProps = {
+  /** The control: a Checkbox, a RadioGroupItem, a Switch. It must carry `id`, and `descriptionId` in aria-describedby. */
+  children: React.ReactNode
+  id: string
+  label: React.ReactNode
+  description?: React.ReactNode
+  descriptionId: string
+  required?: boolean
+  disabled?: boolean
+  className?: string
+}
+
+// The description sits outside the <label>, so it describes the control instead of joining its name.
+function LabelRow({ children, id, label, description, descriptionId, required, disabled, className }: LabelRowProps) {
+  return (
+    <div data-slot="label-row" className={cn(labelRowClassName, className)}>
+      <span className={labelRowControlClassName}>{children}</span>
+      <div className={labelRowTextClassName}>
+        <Label htmlFor={id} required={required} disabled={disabled}>
+          {label}
+        </Label>
+        {description && (
+          <p data-slot="label-description" id={descriptionId} className={labelDescriptionClassName}>
+            {description}
+          </p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export {
+  Label,
+  LabelRow,
+  labelClassName,
+  labelDescriptionClassName,
+  labelGroupClassName,
+  labelInfoClassName,
+  labelOptionalClassName,
+  labelRowClassName,
+  labelRowControlClassName,
+  labelRowTextClassName,
+  type LabelProps,
+  type LabelRowProps,
+}

@@ -1,0 +1,238 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "checkbox",
+  "title": "Checkbox",
+  "description": "A 16px box that turns one option on or off, or shows that a group is partly on. Sunken with the control border when off; the accent with a check when on, or a minus when partly on. label puts its name after it, and description a second line under the name.",
+  "status": "draft",
+  "element": "button",
+  "a11y": {
+    "role": "checkbox",
+    "keyboard": [
+      {
+        "keys": "Space",
+        "action": "Turns the box on or off. A partly on box turns on."
+      },
+      {
+        "keys": "Tab",
+        "action": "Moves focus to the next box; each checkbox is its own tab stop."
+      }
+    ],
+    "notes": [
+      "Name every box: the label prop (a press on it toggles the box), or aria-label when the name is shown elsewhere, such as a row in a table. A separate Label with htmlFor also works when the layout needs it.",
+      "description is linked with aria-describedby and sits outside the label element, so screen readers read it after the name instead of as part of it.",
+      "Partly on is aria-checked=\"mixed\", for a box that selects a list of which only some items are on.",
+      "Enter does not toggle a checkbox, as in a native one: it submits the form.",
+      "The box is 16px but its hit area is size-target-min (24px on mouse, 44px on touch).",
+      "Inside a form, a hidden input carries name and value, so the form submits it like a native checkbox.",
+      "On and off differ by the check or minus as well as the fill, so the state never relies on color alone."
+    ]
+  },
+  "anatomy": {
+    "root": "The box: 16px, radius-inner, control border on the sunken fill. On and partly on, the accent fills it to the edge.",
+    "icon": "The check (on) or the minus (partly on): Phosphor regular, 16px, in the on-accent icon color.",
+    "hitArea": "Transparent ::before centered on the box, never smaller than size-target-min (24px on mouse, 44px on touch).",
+    "label": "With label: a Label after the box, level with the box on its first line. It follows required and disabled.",
+    "description": "With description: 13px secondary text under the label, gap-xs.",
+    "row": "With label: the row that holds the box, then the Label and the description, gap-sm. RadioGroup and Switch share it."
+  },
+  "props": {
+    "label": {
+      "type": "node",
+      "description": "The visible name, after the box. A press on it toggles the box. Short, sentence case: Email me product updates."
+    },
+    "description": {
+      "type": "node",
+      "description": "A second line under the label: what turning it on does. Needs label."
+    },
+    "checked": {
+      "type": "enum",
+      "values": [
+        "false",
+        "true",
+        "indeterminate"
+      ],
+      "default": "false",
+      "description": "Controlled state: true, false or \"indeterminate\" (partly on). Pair it with onCheckedChange."
+    },
+    "defaultChecked": {
+      "type": "boolean",
+      "default": false,
+      "description": "On at first render, when you don't control it. Also takes \"indeterminate\"."
+    },
+    "onCheckedChange": {
+      "type": "function",
+      "description": "Called with true or false when the user toggles the box."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Can't be focused or toggled. Disable its Label too."
+    },
+    "required": {
+      "type": "boolean",
+      "default": false,
+      "description": "Must be on to submit the form, such as accepting the terms. Mark its Label required too."
+    },
+    "name": {
+      "type": "string",
+      "description": "Form name. The form submits value under this name while the box is on."
+    },
+    "value": {
+      "type": "string",
+      "default": "on",
+      "description": "Value submitted while the box is on."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "checked",
+    "indeterminate",
+    "checked+hover",
+    "checked+pressed",
+    "indeterminate+hover",
+    "indeterminate+pressed",
+    "disabled",
+    "checked+disabled",
+    "indeterminate+disabled",
+    "invalid"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "border-radius": "radius-inner",
+        "border-width": "border-width",
+        "border-color": "color-border-control",
+        "background-color": "color-background-sunken",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "icon": {
+        "color": "color-icon-on-accent"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      },
+      "description": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      },
+      "row": {
+        "gap": "spacing-sm"
+      }
+    },
+    "states": {
+      "hover": {
+        "root": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "root": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "focus-visible": {
+        "root": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "checked": {
+        "root": {
+          "background-color": "color-accent"
+        }
+      },
+      "indeterminate": {
+        "root": {
+          "background-color": "color-accent"
+        }
+      },
+      "checked+hover": {
+        "root": {
+          "overlay": "color-overlay-hover-on-accent"
+        }
+      },
+      "checked+pressed": {
+        "root": {
+          "overlay": "color-overlay-pressed-on-accent"
+        }
+      },
+      "indeterminate+hover": {
+        "root": {
+          "overlay": "color-overlay-hover-on-accent"
+        }
+      },
+      "indeterminate+pressed": {
+        "root": {
+          "overlay": "color-overlay-pressed-on-accent"
+        }
+      },
+      "disabled": {
+        "root": {
+          "background-color": "color-background-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      },
+      "checked+disabled": {
+        "root": {
+          "background-color": "color-background-disabled"
+        }
+      },
+      "indeterminate+disabled": {
+        "root": {
+          "background-color": "color-background-disabled"
+        }
+      },
+      "invalid": {
+        "root": {
+          "border-color": "color-border-danger"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Name it with the label prop; add a description when the name alone doesn't say what turning it on does.",
+      "Use it for a choice that takes effect when the form is saved, or to pick several items.",
+      "Use partly on for a box that selects a list of which only some items are on."
+    ],
+    "dont": [
+      "Don't use it for a setting that applies at once; that is a switch.",
+      "Don't use it to pick exactly one of several options; use Select.",
+      "Don't put the name before the box, or the description inside the label."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "code": "<Checkbox label=\"Email me product updates\" />"
+    },
+    {
+      "title": "With a description",
+      "description": "The description is read after the name.",
+      "code": "<Checkbox\n  label=\"Weekly digest\"\n  description=\"A summary of your team's activity, every Monday.\"\n  defaultChecked\n/>"
+    },
+    {
+      "title": "Required",
+      "description": "The form can't be sent until the box is on. The asterisk is on the label; required on the box is what screen readers announce.",
+      "code": "<Checkbox label=\"I accept the terms\" required />"
+    },
+    {
+      "title": "Partly on",
+      "description": "A box that selects every row, while only some rows are selected. The table shows the name, so the box takes aria-label.",
+      "code": "<Checkbox defaultChecked=\"indeterminate\" aria-label=\"Select all rows\" />"
+    },
+    {
+      "title": "Disabled",
+      "code": "<Checkbox\n  label=\"Sign in with SSO\"\n  description=\"Your admin turned this on for everyone.\"\n  disabled\n  defaultChecked\n/>"
+    }
+  ]
+}

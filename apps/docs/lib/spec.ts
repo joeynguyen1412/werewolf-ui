@@ -53,6 +53,9 @@ export const STATE_VARIANT: Record<string, string> = {
   highlighted: "data-highlighted:",
   // The tab (or other option) the user picked. aria-selected="true", set by the tabs primitive.
   selected: "aria-selected:",
+  // A checkbox (or switch) that is on, or partly on. aria-checked="true" and aria-checked="mixed", set by the primitive.
+  checked: "aria-checked:",
+  indeterminate: "aria-[checked=mixed]:",
 }
 
 const PART_VARIANT: Record<string, string> = {
@@ -90,8 +93,9 @@ const PART_VARIANT: Record<string, string> = {
   // the error text.
   marker: "",
   optional: "",
-  // The info button after a label.
+  // The info button after a label, and the row that lays out a checkbox, radio or switch with its label.
   info: "",
+  row: "",
   label: "",
   control: "",
   error: "",
@@ -147,6 +151,9 @@ export function utilityFor(property: string, token: string): string {
       return `font-${strip(token, "font-weight-")}`
     case "font-size":
       return `text-${strip(token, "font-size-")}`
+    // Leading tokens are ratios (body-leading 1.5), used as a variable so the line height follows the font size.
+    case "line-height":
+      return `leading-(--${token})`
     case "height":
       return `h-${strip(token, "size-")}`
     // No utility for size-target-min: the token is used as a variable, under its own name.
@@ -204,13 +211,14 @@ export function classFor({
   stateAttribute?: string
 }) {
   if (!(part in PART_VARIANT)) throw new Error(`no class variant for part ${part}`)
-  if (state && !(state in STATE_VARIANT)) throw new Error(`no class variant for state ${state}`)
+  const states = state ? state.split("+") : []
+  for (const s of states) if (!(s in STATE_VARIANT)) throw new Error(`no class variant for state ${s}`)
   const motion = MOTION.has(property) ? "motion-safe:" : ""
   const stateVariant = !state
     ? ""
     : stateAttribute
       ? `${part === "root" ? "" : "in-"}${stateAttribute}:`
-      : `${WRAPPER_PARTS.has(part) ? "has-" : ""}${STATE_VARIANT[state]}`
+      : states.map((s) => `${WRAPPER_PARTS.has(part) ? "has-" : ""}${STATE_VARIANT[s]}`).join("")
   return `${motion}${stateVariant}${PART_VARIANT[part]}${utilityFor(property, token)}`
 }
 
