@@ -131,9 +131,11 @@ describe("every DialogContent has a DialogTitle", () => {
     })
 
   test("the check ignores strings and comments, and checks each dialog on its own", () => {
-    const stringOnly = `const EXAMPLE = "<DialogContent><DialogTitle>x</DialogTitle></DialogContent>"
-// <DialogTitle>in a comment</DialogTitle>
-export const A = () => <DialogContent><p>no title</p></DialogContent>`
+    const stringOnly = [
+      `const EXAMPLE = "<DialogContent><DialogTitle>x</DialogTitle></DialogContent>"`,
+      "// <DialogTitle>in a comment</DialogTitle>",
+      `export const A = () => <DialogContent><p>no title</p></DialogContent>`,
+    ].join("\n")
     expect(dialogContentsWithoutTitle(stringOnly)).toBe(1)
     const twoDialogs = `export const B = () => (
   <>

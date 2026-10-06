@@ -127,8 +127,7 @@ const TEMPLATES: Record<string, Template> = {
     content: [text("label", "Role"), toggle("groups", false), toggle("aria-invalid", false)],
     build: (spec, v) => {
       const invalid = v["aria-invalid"] === true
-      // size goes on the trigger and placeholder on the value; every other prop goes on Select. The preview list
-      // opens on click, so open and defaultOpen have no control here (see inactiveControls).
+      // Each prop goes on the part that owns it. open and defaultOpen would pin the list open on page load.
       const { size, placeholder, ...rootAttrs } = propAttrs(spec, v, ["open", "defaultOpen"])
       const option = (role: string) => el("SelectItem", { value: role.toLowerCase().replace(/ /g, "-") }, role)
       const options = v.groups

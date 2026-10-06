@@ -147,7 +147,7 @@ const attr = (key: string, v: AttrValue): string =>
           ? `${key}={${isRef(v) ? v.ref : printJsx([v])}}`
           : `${key}={false}`
 
-/** Prints nodes as JSX, two spaces per level. Elements with only text stay on one line. */
+/** Text-only elements stay on one line, so printed examples read the way people write JSX by hand. */
 export function printJsx(nodes: JsxNode[], depth = 0): string {
   const pad = "  ".repeat(depth)
   return nodes
