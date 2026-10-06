@@ -4,7 +4,7 @@ Build order for registry components that are not on `main` yet, the props each o
 
 Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
 
-**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token. Avatar is built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar. Label, Field and Tooltip are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
 
 ## Priority
 
@@ -130,15 +130,16 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `htmlFor` | string? | | P1 | Points at the control's id |
-| `required` | boolean | `false` | P1 | Shows a required marker; the marker must not rely on color alone |
-| `optional` | boolean | `false` | P2 | "(optional)" after the text, for forms where most fields are required |
-| `disabled` | boolean | `false` | P2 | `text-disabled`, matches a disabled control |
+| `htmlFor` | string? | | Done | Points at the control's id |
+| `required` | boolean | `false` | Done | An asterisk in the label's own color, hidden from screen readers; the control's `required` is what they announce |
+| `optional` | boolean | `false` | Done | "(optional)" after the text, regular weight, secondary text. The type rejects `required` with `optional` |
+| `disabled` | boolean | `false` | Done | `text-disabled` through `data-disabled` (a label has no `:disabled`) |
+| `tooltip` + `tooltipLabel` | node, string | | Done | Info button after the label with a Tooltip; the type requires the button's name. The button sits outside `<label>`, so it never joins the control's name. A press toggles it, for touch screens |
 | `size` | `sm` \| `md` | `md` | P3 | Follows the control size in dense forms |
 
 **Slots:** `root` (text). A `hint` sibling belongs to Field, not Label.
 
-**Notes:** `text-sm text-text-primary`. Not a substitute for Input's visible label rule.
+**Notes:** `text-sm font-medium text-text-primary`. Not a substitute for Input's visible label rule.
 
 ### 3. Field (form field shell)
 
@@ -146,10 +147,10 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `name` | string? | | P1 | Optional; form wiring |
-| `orientation` | `vertical` \| `horizontal` | `vertical` | P1 | Horizontal: label beside the control |
-| `id` | string? | auto | P1 | Generated when missing; the control, description and error ids derive from it |
-| `required`, `disabled`, `invalid` | boolean | `false` | P1 | Passed down to Label and the control through context, so they are set once |
+| `name` | string? | | Done | Optional; form wiring. For a Select, `name` goes on Select |
+| `orientation` | `vertical` \| `horizontal` | `vertical` | Done | Horizontal: label in the first third, beside the control |
+| `id` | string? | auto | Done | Id of the control, generated when missing. The description and error get their own generated ids |
+| `required`, `disabled`, `invalid` | boolean | `false` | Done | Passed down to Label and the control through context, so they are set once. A FieldError with text sets `invalid` on its own |
 | `label`, `description`, `error` | string? | | P2 | Shortcut for the common case, instead of the compound parts |
 | `showCount` + `maxLength` | | | P2 | "12 / 80" under the control, announced politely, not on every key |
 
@@ -257,20 +258,20 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `content` | node | | P1 | Shortcut: `<Tooltip content="Copy">` around the trigger, no compound parts needed |
-| `delayDuration` | number | `200` | P1 | |
-| `side` | `top` \| `right` \| `bottom` \| `left` | `top` | P1 | |
-| `align` | `start` \| `center` \| `end` | `center` | P1 | |
-| `sideOffset` | number | `4` | P1 | `spacing-xs` |
-| `disabled` | boolean | `false` | P1 | |
-| `open` / `defaultOpen` / `onOpenChange` | | | P2 | Controlled for tours and tests |
+| `content` | node | | Done | `<Tooltip content="Copy">` around the trigger: the one way to write it in v1 |
+| `delayDuration` | number | `200` | Done | |
+| `side` | `top` \| `right` \| `bottom` \| `left` | `top` | Done | |
+| `align` | `start` \| `center` \| `end` | `center` | Done | |
+| `sideOffset` | number | `4` | Done | `spacing-xs` |
+| `disabled` | boolean | `false` | Done | |
+| `open` / `defaultOpen` / `onOpenChange` | | | Done | Controlled; Label's info button needs it |
 | `shortcut` | string? | | P2 | Kbd after the text: "Copy ⌘C" |
 | `showArrow` | boolean | `false` | P3 | |
 | Provider `skipDelayDuration` | number | `300` | P2 | Moving between toolbar buttons shows the next tooltip at once |
 
-**Exports:** `TooltipProvider`, `Tooltip`, `TooltipTrigger`, `TooltipContent`.
+**Exports:** `Tooltip` (with `content`). `TooltipProvider` (shared delays) and the compound parts come with `skipDelayDuration` (P2).
 
-**Notes:** surface `background-raised` + `shadow-med` + an edge (border or ring, see [Open questions](#open-questions)). `text-sm`. Escape and blur dismiss. No interactive content (use Popover). Never the only name of an icon button: the button still needs `aria-label`.
+**Notes:** surface `background-raised` + `shadow-med` + `border border-border`, like Select's list (see [Open questions](#open-questions)). `text-sm`. Escape and blur dismiss. No interactive content (use Popover). Never the only name of an icon button: the button still needs `aria-label`.
 
 ### 11. Popover
 
