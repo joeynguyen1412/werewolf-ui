@@ -449,8 +449,11 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `TableEmpty` | `colSpan` | | Done | One full-width row for "no results" |
 | Cell and head `fit` | boolean | `false` | Done | The column takes only the room its content needs: a Checkbox, a row's actions |
 | `TableToolbar`, `TableActions` | | | Done | Bars above and below the table: search, filters and actions; the count and Pagination |
+| `TableSelection` | `defaultValue`, `value`, `onValueChange` | | Done | Row picking (Joey asked, 2026-10-06): the header checkbox follows the rows, picked rows take the muted accent, a status region reads the count |
+| `TableSelectAll`, `TableRowSelect` | `value`, `label` on the row's | | Done | The header and row checkboxes; a row's is named "Select <label>" |
+| `TableSelectionBar` | `max` (3) | | Done | Shows while a row is picked: the count, up to `max` names then +N, Select all, the app's actions, Clear selection |
 
-**Exports:** `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`, `TableEmpty`, `TableToolbar`, `TableActions`. Cells hold any component (Avatar with a name, Badge, Checkbox, a DropdownMenu of row actions).
+**Exports:** `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`, `TableEmpty`, `TableToolbar`, `TableActions`, and from `table-selection.tsx`: `TableSelection`, `TableSelectAll`, `TableRowSelect`, `TableSelectionBar`. Cells hold any component (Avatar with a name, Badge, Checkbox, a DropdownMenu of row actions).
 
 **Notes:** full-bleed with `radius-none` is fine. Header `text-secondary` / `font-medium`. Row hover `overlay-hover`. Data features beyond sorting state are out of scope for v1.
 

@@ -184,5 +184,16 @@
 - Docs: boolean props in the Props panel use the registry Switch (`size="sm"`, like the Select and Input next to it) instead of a hand-built one; a test checks every boolean control is it.
 - Badge is 24px tall (Joey, 2026-10-06; was 28px): a fixed `h-6` with the label centered replaces `py-xs` (12px text at 1.5 leading plus padding and border made 28px). 24px has no size token, so it uses the numeric size scale like Avatar; the spec drops `padding-block`.
 
+## 2026-10-06 (table selection)
+- Table row selection (Joey asked, 2026-10-06; proposed, pending review). The Members example had three independent checkboxes, so the header box never followed the rows, and no bar showed what was picked. New parts in `registry/werewolf/ui/table-selection.tsx`, a client file of its own in the `table` registry item, so `Table` itself stays usable in Server Components:
+  - `TableSelection` holds the picked values (`defaultValue`, `value`, `onValueChange`; the shared value names) and lays out the bar, toolbars and table in a `gap-md` column. It keeps a polite status region that reads "N of M rows selected".
+  - `TableRowSelect value label`: the row's Checkbox, named "Select <label>". It registers its value and label when it mounts, so the bar can name rows without a second list of items to keep in step. A checked one paints its row with the muted accent through `:has()` on `TableRow`, so `TableRow` takes no new prop (`selected` still works for apps that wire rows by hand).
+  - `TableSelectAll`: on when every row on screen is picked, partly on (mixed) when some are. A press on partly on picks the rest; a press on on clears them.
+  - `TableSelectionBar max`: shows only while a row is picked, above the toolbar (Joey picked an extra bar over replacing the toolbar). The count, the names in the order they were picked (up to `max`, default 3, then "+N", with "more" for screen readers), then Select all (gone once all are picked), the app's actions as children, and Clear selection. A page surface like Card: `border border-border`, `radius-container`, `background-surface`, `px-lg py-md`. The count and names keep at least 16rem (`basis-64`), so on a narrow screen the buttons wrap under them.
+  - Focus never drops: Select all moves focus to Clear selection, Clear selection to the header checkbox, before the pressed button goes away.
+- Rows register after they mount, so server markup checks the picked rows but shows no bar and an unchecked header until the client renders. Selection is client state, so this was taken over a required `items` list (which the docs' JSX subset also can't print).
+- Limits for review: the count covers the rows on screen; values picked on another page stay in the value and in "+N", but are not named. The bar's built-in labels are English.
+- The spec mapping gains the part `selectionBar`. In the docs, the Table preview leaves the selection props inactive; the Members and Many rows picked examples show them.
+
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).
