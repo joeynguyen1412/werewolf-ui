@@ -573,17 +573,23 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "Rows of data: Table, TableHeader, TableBody, TableFooter, TableRow (selected), TableHead (align, numeric, fit, sortDirection, onSort), TableCell (align, numeric, fit), TableCaption, TableEmpty, and TableToolbar with TableActions for the bars above and below. Cells hold any component. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "description": "Rows of data: Table, TableHeader, TableBody, TableFooter, TableRow (selected), TableHead (align, numeric, fit, sortDirection, onSort), TableCell (align, numeric, fit), TableCaption, TableEmpty, and TableToolbar with TableActions for the bars above and below. Cells hold any component. Row picking: TableSelection (defaultValue, value, onValueChange) with TableSelectAll, TableRowSelect (value, label) and TableSelectionBar (max). Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
-        "@werewolf/utils"
+        "@werewolf/utils",
+        "@werewolf/button",
+        "@werewolf/checkbox"
       ],
       "files": [
         {
           "path": "registry/werewolf/ui/table.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/ui/table-selection.tsx",
           "type": "registry:ui"
         }
       ]

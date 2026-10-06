@@ -297,6 +297,7 @@ export const usage: Record<string, Usage> = {
     when: [
       "Rows of data the user compares along columns: members, invoices, deployments.",
       "Numbers that line up down a column, such as amounts or counts.",
+      "Rows the user picks and then acts on together, such as removing several members, with TableSelection.",
     ],
     whenNot: [
       "A single list of items with one or two lines each. Use a list of rows instead.",

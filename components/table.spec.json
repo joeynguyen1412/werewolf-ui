@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "table",
   "title": "Table",
-  "description": "Rows of data that compare along columns: members, invoices, deployments. Rows run edge to edge with a divider under each, header text is secondary, and a body row takes the neutral hover overlay. Cells hold any component: an Avatar and a name, a Badge, a Checkbox to pick the row, a DropdownMenu of row actions. Headers can sort, a TableToolbar above and below holds search, actions, the count and Pagination, and TableEmpty says when there are no rows.",
+  "description": "Rows of data that compare along columns: members, invoices, deployments. Rows run edge to edge with a divider under each, header text is secondary, and a body row takes the neutral hover overlay. Cells hold any component: an Avatar and a name, a Badge, a Checkbox to pick the row, a DropdownMenu of row actions. Headers can sort, a TableToolbar above and below holds search, actions, the count and Pagination, and TableEmpty says when there are no rows. TableSelection adds row picking: a checkbox per row, one in the header that follows them, and a bar that counts and names the picked rows.",
   "status": "draft",
   "element": "table",
   "a11y": {
@@ -24,7 +24,10 @@
       "A sortable header is a button inside the header cell; the cell carries aria-sort (ascending or descending) only for the column the table is sorted by.",
       "Pick rows with a Checkbox in a fit cell, named for its row (Select Ada Lovelace); a header Checkbox picks every row. selected only paints the row: the Checkbox tells screen readers.",
       "Give an icon-only actions button a name with the row in it: Actions for Ada Lovelace.",
-      "TableEmpty is one row across every column, so the table still has its headers when nothing matches."
+      "TableEmpty is one row across every column, so the table still has its headers when nothing matches.",
+      "TableSelectAll is a mixed checkbox: aria-checked is mixed while some rows are picked. A press then picks the rest; a press when all are picked clears them.",
+      "TableSelection keeps a status region that reads the count (\"2 of 5 rows selected\") whenever it changes.",
+      "Select all and Clear selection go away once pressed, so focus moves first: to Clear selection after Select all, to the header checkbox after Clear selection."
     ]
   },
   "anatomy": {
@@ -39,7 +42,11 @@
     "icon": "The sort caret: Phosphor CaretUpDown, CaretUp or CaretDown, 16px, regular, secondary.",
     "empty": "TableEmpty: one row across colSpan columns, 13px secondary text, centered, py-2xl.",
     "toolbar": "TableToolbar: a row above or below the table, gap-sm, that wraps: a search Input, filters, the count of results.",
-    "actions": "TableActions: the end of a toolbar, gap-sm: buttons that act on the table, or Pagination."
+    "actions": "TableActions: the end of a toolbar, gap-sm: buttons that act on the table, or Pagination.",
+    "selection": "TableSelection: a column (gap-md) around the bar, the toolbars and the table. Holds the picked rows and announces their count in a status region.",
+    "selectAll": "TableSelectAll: the Checkbox in the header's fit cell. On when every row on screen is picked, partly on when some are.",
+    "rowSelect": "TableRowSelect: the Checkbox in a row's fit cell, named \"Select <label>\". A checked one paints its row with the muted accent.",
+    "selectionBar": "TableSelectionBar: shows only while a row is picked. The count, up to max names then +N, Select all, the app's actions, Clear selection. Border, radius-container, surface fill."
   },
   "props": {
     "align": {
@@ -84,6 +91,27 @@
     "colSpan": {
       "type": "number",
       "description": "Set on TableEmpty. How many columns the table has, so the row spans them all."
+    },
+    "defaultValue": {
+      "type": "string",
+      "description": "Set on TableSelection. Values of the rows picked on first render, as an array: [\"ada\"]. Each value is a TableRowSelect's value."
+    },
+    "value": {
+      "type": "string",
+      "description": "Set on TableSelection: the picked values as an array, when you control them. Pair it with onValueChange. TableRowSelect takes one value, its row's id."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "Set on TableSelection. Called with the new array of picked values."
+    },
+    "label": {
+      "type": "string",
+      "description": "Set on TableRowSelect, with its value. The row's name: TableSelectionBar shows it, and it names the checkbox \"Select <label>\"."
+    },
+    "max": {
+      "type": "number",
+      "default": 3,
+      "description": "Set on TableSelectionBar. How many names show before the rest becomes +N."
     }
   },
   "slots": {
@@ -105,6 +133,9 @@
     },
     "empty": {
       "description": "TableEmpty in TableBody when there are no rows."
+    },
+    "selection": {
+      "description": "TableSelection around the bar, the toolbars and the table, with TableSelectAll in the header's first fit cell, a TableRowSelect in each row's, and TableSelectionBar above the toolbar. Children of the bar are the app's actions on the picked rows (Export, Delete)."
     }
   },
   "states": [
@@ -165,6 +196,15 @@
       },
       "actions": {
         "gap": "spacing-sm"
+      },
+      "selectionBar": {
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-container",
+        "padding-inline": "spacing-lg",
+        "padding-block": "spacing-md",
+        "gap": "spacing-md"
       }
     },
     "states": {
@@ -191,12 +231,15 @@
       "Put the table on a surface with its own edge (a Card, a page section); the table has none.",
       "Name it with a caption, or aria-label when a heading above says what it is.",
       "Put search and the main action in a TableToolbar above the table, and the count with Pagination in one below.",
-      "Use fit for a Checkbox column and an actions column, so the data columns get the width."
+      "Use fit for a Checkbox column and an actions column, so the data columns get the width.",
+      "For rows the user picks and then acts on together, wrap the table in TableSelection; it keeps the header checkbox, the rows and the bar in step.",
+      "Put the actions on the picked rows (Export, Delete) in TableSelectionBar, as sm buttons."
     ],
     "dont": [
       "Don't wrap each row in a Card; rows are the layout.",
       "Don't center text columns; start-align them.",
-      "Don't use a table for layout or for a single list of items."
+      "Don't use a table for layout or for a single list of items.",
+      "Don't wire Checkbox cells by hand when TableSelection fits; the header checkbox and the bar drift out of step."
     ]
   },
   "examples": [
@@ -206,8 +249,13 @@
     },
     {
       "title": "Members",
-      "description": "Search and an action above, a Checkbox column, a sortable name, an Avatar and an email in one cell, a Badge, row actions at the end, and the count with Pagination below.",
-      "code": "<div className=\"flex w-full flex-col gap-md\">\n  <TableToolbar>\n    <Input aria-label=\"Search members\" placeholder=\"Search members\" leadingIcon={<MagnifyingGlassIcon size={16} weight=\"regular\" />} className=\"max-w-xs\" />\n    <TableActions>\n      <Button>Invite</Button>\n    </TableActions>\n  </TableToolbar>\n  <Table aria-label=\"Members\">\n    <TableHeader>\n      <TableRow>\n        <TableHead fit>\n          <Checkbox aria-label=\"Select all members\" defaultChecked=\"indeterminate\" />\n        </TableHead>\n        <TableHead sortDirection=\"ascending\" onSort={sortBy}>Name</TableHead>\n        <TableHead>Role</TableHead>\n        <TableHead fit>\n          <span className=\"sr-only\">Actions</span>\n        </TableHead>\n      </TableRow>\n    </TableHeader>\n    <TableBody>\n      <TableRow selected>\n        <TableCell fit>\n          <Checkbox aria-label=\"Select Ada Lovelace\" defaultChecked />\n        </TableCell>\n        <TableCell>\n          <div className=\"flex items-center gap-sm\">\n            <Avatar alt=\"\" color=\"blue\">AL</Avatar>\n            <div className=\"flex flex-col\">\n              <span className=\"font-medium\">Ada Lovelace</span>\n              <span className=\"text-sm text-text-secondary\">ada@example.com</span>\n            </div>\n          </div>\n        </TableCell>\n        <TableCell>\n          <Badge>Owner</Badge>\n        </TableCell>\n        <TableCell fit>\n          <DropdownMenu>\n            <DropdownMenuTrigger asChild>\n              <Button variant=\"ghost\" size=\"sm\" iconOnly aria-label=\"Actions for Ada Lovelace\">\n                <DotsThreeIcon size={16} weight=\"regular\" />\n              </Button>\n            </DropdownMenuTrigger>\n            <DropdownMenuContent align=\"end\">\n              <DropdownMenuItem>Change role</DropdownMenuItem>\n              <DropdownMenuItem destructive>Remove from team</DropdownMenuItem>\n            </DropdownMenuContent>\n          </DropdownMenu>\n        </TableCell>\n      </TableRow>\n      <TableRow>\n        <TableCell fit>\n          <Checkbox aria-label=\"Select Grace Hopper\" />\n        </TableCell>\n        <TableCell>\n          <div className=\"flex items-center gap-sm\">\n            <Avatar alt=\"\" color=\"green\">GH</Avatar>\n            <div className=\"flex flex-col\">\n              <span className=\"font-medium\">Grace Hopper</span>\n              <span className=\"text-sm text-text-secondary\">grace@example.com</span>\n            </div>\n          </div>\n        </TableCell>\n        <TableCell>\n          <Badge variant=\"outline\">Editor</Badge>\n        </TableCell>\n        <TableCell fit>\n          <DropdownMenu>\n            <DropdownMenuTrigger asChild>\n              <Button variant=\"ghost\" size=\"sm\" iconOnly aria-label=\"Actions for Grace Hopper\">\n                <DotsThreeIcon size={16} weight=\"regular\" />\n              </Button>\n            </DropdownMenuTrigger>\n            <DropdownMenuContent align=\"end\">\n              <DropdownMenuItem>Change role</DropdownMenuItem>\n              <DropdownMenuItem destructive>Remove from team</DropdownMenuItem>\n            </DropdownMenuContent>\n          </DropdownMenu>\n        </TableCell>\n      </TableRow>\n    </TableBody>\n  </Table>\n  <TableToolbar>\n    <span className=\"text-sm text-text-secondary\">2 of 24 members</span>\n    <TableActions>\n      <Pagination page={1} pageCount={12} onPageChange={goToPage} />\n    </TableActions>\n  </TableToolbar>\n</div>"
+      "description": "Rows picked with TableSelection: the header checkbox follows the rows, and the bar above counts and names the picked ones, with the actions on them. Search and an action above the table, a sortable name, an Avatar and an email in one cell, a Badge, row actions at the end, the count with Pagination below.",
+      "code": "<TableSelection defaultValue={[\"ada\"]}>\n  <TableSelectionBar>\n    <Button variant=\"secondary\" size=\"sm\">Export</Button>\n    <Button variant=\"destructive-soft\" size=\"sm\">Remove</Button>\n  </TableSelectionBar>\n  <TableToolbar>\n    <Input aria-label=\"Search members\" placeholder=\"Search members\" leadingIcon={<MagnifyingGlassIcon size={16} weight=\"regular\" />} className=\"max-w-xs\" />\n    <TableActions>\n      <Button>Invite</Button>\n    </TableActions>\n  </TableToolbar>\n  <Table aria-label=\"Members\">\n    <TableHeader>\n      <TableRow>\n        <TableHead fit>\n          <TableSelectAll aria-label=\"Select all members\" />\n        </TableHead>\n        <TableHead sortDirection=\"ascending\" onSort={sortBy}>Name</TableHead>\n        <TableHead>Role</TableHead>\n        <TableHead fit>\n          <span className=\"sr-only\">Actions</span>\n        </TableHead>\n      </TableRow>\n    </TableHeader>\n    <TableBody>\n      <TableRow>\n        <TableCell fit>\n          <TableRowSelect value=\"ada\" label=\"Ada Lovelace\" />\n        </TableCell>\n        <TableCell>\n          <div className=\"flex items-center gap-sm\">\n            <Avatar alt=\"\" color=\"blue\">AL</Avatar>\n            <div className=\"flex flex-col\">\n              <span className=\"font-medium\">Ada Lovelace</span>\n              <span className=\"text-sm text-text-secondary\">ada@example.com</span>\n            </div>\n          </div>\n        </TableCell>\n        <TableCell>\n          <Badge>Owner</Badge>\n        </TableCell>\n        <TableCell fit>\n          <DropdownMenu>\n            <DropdownMenuTrigger asChild>\n              <Button variant=\"ghost\" size=\"sm\" iconOnly aria-label=\"Actions for Ada Lovelace\">\n                <DotsThreeIcon size={16} weight=\"regular\" />\n              </Button>\n            </DropdownMenuTrigger>\n            <DropdownMenuContent align=\"end\">\n              <DropdownMenuItem>Change role</DropdownMenuItem>\n              <DropdownMenuItem destructive>Remove from team</DropdownMenuItem>\n            </DropdownMenuContent>\n          </DropdownMenu>\n        </TableCell>\n      </TableRow>\n      <TableRow>\n        <TableCell fit>\n          <TableRowSelect value=\"grace\" label=\"Grace Hopper\" />\n        </TableCell>\n        <TableCell>\n          <div className=\"flex items-center gap-sm\">\n            <Avatar alt=\"\" color=\"green\">GH</Avatar>\n            <div className=\"flex flex-col\">\n              <span className=\"font-medium\">Grace Hopper</span>\n              <span className=\"text-sm text-text-secondary\">grace@example.com</span>\n            </div>\n          </div>\n        </TableCell>\n        <TableCell>\n          <Badge variant=\"outline\">Editor</Badge>\n        </TableCell>\n        <TableCell fit>\n          <DropdownMenu>\n            <DropdownMenuTrigger asChild>\n              <Button variant=\"ghost\" size=\"sm\" iconOnly aria-label=\"Actions for Grace Hopper\">\n                <DotsThreeIcon size={16} weight=\"regular\" />\n              </Button>\n            </DropdownMenuTrigger>\n            <DropdownMenuContent align=\"end\">\n              <DropdownMenuItem>Change role</DropdownMenuItem>\n              <DropdownMenuItem destructive>Remove from team</DropdownMenuItem>\n            </DropdownMenuContent>\n          </DropdownMenu>\n        </TableCell>\n      </TableRow>\n    </TableBody>\n  </Table>\n  <TableToolbar>\n    <span className=\"text-sm text-text-secondary\">2 of 24 members</span>\n    <TableActions>\n      <Pagination page={1} pageCount={12} onPageChange={goToPage} />\n    </TableActions>\n  </TableToolbar>\n</TableSelection>"
+    },
+    {
+      "title": "Many rows picked",
+      "description": "Past three names the bar shows the rest as a count. max on TableSelectionBar changes how many names show.",
+      "code": "<TableSelection defaultValue={[\"ada\", \"grace\", \"alan\", \"katherine\", \"linus\"]}>\n  <TableSelectionBar>\n    <Button variant=\"destructive-soft\" size=\"sm\">Remove</Button>\n  </TableSelectionBar>\n  <Table aria-label=\"Members\">\n    <TableHeader>\n      <TableRow>\n        <TableHead fit>\n          <TableSelectAll aria-label=\"Select all members\" />\n        </TableHead>\n        <TableHead>Name</TableHead>\n        <TableHead>Role</TableHead>\n      </TableRow>\n    </TableHeader>\n    <TableBody>\n      <TableRow>\n        <TableCell fit>\n          <TableRowSelect value=\"ada\" label=\"Ada Lovelace\" />\n        </TableCell>\n        <TableCell>Ada Lovelace</TableCell>\n        <TableCell>Owner</TableCell>\n      </TableRow>\n      <TableRow>\n        <TableCell fit>\n          <TableRowSelect value=\"grace\" label=\"Grace Hopper\" />\n        </TableCell>\n        <TableCell>Grace Hopper</TableCell>\n        <TableCell>Editor</TableCell>\n      </TableRow>\n      <TableRow>\n        <TableCell fit>\n          <TableRowSelect value=\"alan\" label=\"Alan Turing\" />\n        </TableCell>\n        <TableCell>Alan Turing</TableCell>\n        <TableCell>Editor</TableCell>\n      </TableRow>\n      <TableRow>\n        <TableCell fit>\n          <TableRowSelect value=\"katherine\" label=\"Katherine Johnson\" />\n        </TableCell>\n        <TableCell>Katherine Johnson</TableCell>\n        <TableCell>Viewer</TableCell>\n      </TableRow>\n      <TableRow>\n        <TableCell fit>\n          <TableRowSelect value=\"linus\" label=\"Linus Torvalds\" />\n        </TableCell>\n        <TableCell>Linus Torvalds</TableCell>\n        <TableCell>Viewer</TableCell>\n      </TableRow>\n      <TableRow>\n        <TableCell fit>\n          <TableRowSelect value=\"margaret\" label=\"Margaret Hamilton\" />\n        </TableCell>\n        <TableCell>Margaret Hamilton</TableCell>\n        <TableCell>Viewer</TableCell>\n      </TableRow>\n    </TableBody>\n  </Table>\n</TableSelection>"
     },
     {
       "title": "No results",

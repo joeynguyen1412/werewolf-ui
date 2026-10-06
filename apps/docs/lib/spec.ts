@@ -129,6 +129,8 @@ const PART_VARIANT: Record<string, string> = {
   label: "",
   control: "",
   error: "",
+  // Table: the bar that counts and names the picked rows.
+  selectionBar: "",
 }
 
 // Parts drawn by a wrapper around a native control. The control's state shows on the wrapper through :has(), so
