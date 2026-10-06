@@ -100,6 +100,10 @@ const PART_VARIANT: Record<string, string> = {
   thumb: "",
   // DropdownMenu: the keyboard shortcut at the end of an item.
   shortcut: "",
+  // Slider: the track and the accent range on it. Accordion: the padded block inside the part that opens.
+  track: "",
+  range: "",
+  body: "",
   // Progress: the column that holds the label row and the track, and the value text at the end of the label row.
   // Separator with a label: the row around it, and the line on each side. Skeleton: the column of text lines.
   wrapper: "",

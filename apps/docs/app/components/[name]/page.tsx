@@ -5,6 +5,7 @@ import { components } from "@/lib/nav"
 import type { ComponentSpec } from "@/lib/spec"
 import { ComponentDoc } from "../component-doc"
 
+import accordionSpec from "@/specs/accordion.spec.json"
 import alertDialogSpec from "@/specs/alert-dialog.spec.json"
 import avatarSpec from "@/specs/avatar.spec.json"
 import badgeSpec from "@/specs/badge.spec.json"
@@ -23,6 +24,7 @@ import selectSpec from "@/specs/select.spec.json"
 import separatorSpec from "@/specs/separator.spec.json"
 import sheetSpec from "@/specs/sheet.spec.json"
 import skeletonSpec from "@/specs/skeleton.spec.json"
+import sliderSpec from "@/specs/slider.spec.json"
 import spinnerSpec from "@/specs/spinner.spec.json"
 import switchSpec from "@/specs/switch.spec.json"
 import tabsSpec from "@/specs/tabs.spec.json"
@@ -33,6 +35,7 @@ import tooltipSpec from "@/specs/tooltip.spec.json"
 export const dynamicParams = false
 
 const SPECS: Record<string, ComponentSpec> = {
+  accordion: accordionSpec as ComponentSpec,
   "alert-dialog": alertDialogSpec as ComponentSpec,
   avatar: avatarSpec as ComponentSpec,
   badge: badgeSpec as ComponentSpec,
@@ -52,6 +55,7 @@ const SPECS: Record<string, ComponentSpec> = {
   // Its compound variants bind a different corner per side, so the JSON type is a union and needs the wider cast.
   sheet: sheetSpec as unknown as ComponentSpec,
   skeleton: skeletonSpec as ComponentSpec,
+  slider: sliderSpec as ComponentSpec,
   spinner: spinnerSpec as ComponentSpec,
   switch: switchSpec as ComponentSpec,
   tabs: tabsSpec as ComponentSpec,

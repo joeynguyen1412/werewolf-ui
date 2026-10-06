@@ -1,0 +1,170 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "accordion",
+  "title": "Accordion",
+  "description": "A stack of sections that open in place, one at a time or several: questions and answers, groups of settings, long details. Each section is a row with its title and a caret that turns, and a divider under it.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "region",
+    "keyboard": [
+      {
+        "keys": "Space, Enter",
+        "action": "Opens or closes the focused section."
+      },
+      {
+        "keys": "ArrowDown, ArrowUp",
+        "action": "Moves focus to the next or previous section title."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Moves focus to the first or last section title."
+      },
+      {
+        "keys": "Tab",
+        "action": "Moves from a title into the open content, then on."
+      }
+    ],
+    "notes": [
+      "Each title is a button with aria-expanded inside a real heading, h3 by default; set headingLevel so it fits the page's outline.",
+      "An open section is a region named by its title.",
+      "The caret is decorative; aria-expanded says whether it is open.",
+      "It opens with a short grow and fade only when the user allows motion, and closes at once."
+    ]
+  },
+  "anatomy": {
+    "root": "Accordion: a column as wide as its parent.",
+    "item": "AccordionItem: one section, with a divider under it.",
+    "trigger": "AccordionTrigger: the title row, a button inside a heading. At least the md control height, 14px medium text, the caret at the end.",
+    "icon": "Phosphor CaretDown, 16px, regular, secondary, at the end of the title; half a turn when open.",
+    "content": "AccordionContent: the part that opens, 13px secondary text.",
+    "body": "The padded block inside the content, pb-md, so nothing shows while it grows."
+  },
+  "props": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "single",
+        "multiple"
+      ],
+      "default": "single",
+      "description": "Set on Accordion. single opens one section at a time; multiple lets several stay open, for settings the user compares."
+    },
+    "collapsible": {
+      "type": "boolean",
+      "default": true,
+      "description": "Set on Accordion, with type single. The open section closes when its title is pressed again."
+    },
+    "defaultValue": {
+      "type": "string",
+      "description": "Set on Accordion. The value of the section open on first render (an array of values with type multiple)."
+    },
+    "value": {
+      "type": "string",
+      "description": "Set on Accordion. The open section, when you control it. Pair it with onValueChange."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "Set on Accordion. Called with the open value (or values) when a section opens or closes."
+    },
+    "headingLevel": {
+      "type": "enum",
+      "values": [
+        "2",
+        "3",
+        "4"
+      ],
+      "default": "3",
+      "description": "Set on Accordion. The heading level of every title: one below the heading the accordion sits under."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on AccordionItem, or on Accordion for every section. The title can't be pressed and dims."
+    }
+  },
+  "slots": {
+    "item": {
+      "description": "One AccordionItem per section, each with a unique value, an AccordionTrigger and an AccordionContent.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "focus-visible",
+    "disabled"
+  ],
+  "tokens": {
+    "base": {
+      "item": {
+        "border-color": "color-border",
+        "border-bottom-width": "border-width"
+      },
+      "trigger": {
+        "min-height": "size-element-md",
+        "padding-block": "spacing-md",
+        "gap": "spacing-sm",
+        "border-radius": "radius-inner",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-md",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary"
+      },
+      "icon": {
+        "color": "color-icon-secondary",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-standard"
+      },
+      "content": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-enter"
+      },
+      "body": {
+        "padding-bottom": "spacing-md"
+      }
+    },
+    "states": {
+      "focus-visible": {
+        "trigger": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "trigger": {
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Write titles the user scans for: a question, or the name of a group of settings.",
+      "Set headingLevel to one below the heading the accordion sits under.",
+      "Use type multiple when users compare sections side by side."
+    ],
+    "dont": [
+      "Don't hide what everyone needs; keep it on the page.",
+      "Don't use it to switch between views of the same content; use Tabs.",
+      "Don't put an accordion inside an accordion section."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Questions",
+      "code": "<Accordion defaultValue=\"refunds\" className=\"max-w-md\">\n  <AccordionItem value=\"refunds\">\n    <AccordionTrigger>Can I get a refund?</AccordionTrigger>\n    <AccordionContent>Yes, within 14 days of your purchase.</AccordionContent>\n  </AccordionItem>\n  <AccordionItem value=\"seats\">\n    <AccordionTrigger>Can I add more people later?</AccordionTrigger>\n    <AccordionContent>Add or remove seats at any time from Billing.</AccordionContent>\n  </AccordionItem>\n</Accordion>"
+    },
+    {
+      "title": "Several open",
+      "description": "type multiple keeps every section the user opened.",
+      "code": "<Accordion type=\"multiple\" headingLevel={4} className=\"max-w-md\">\n  <AccordionItem value=\"email\">\n    <AccordionTrigger>Email</AccordionTrigger>\n    <AccordionContent>Mentions, replies and weekly digests.</AccordionContent>\n  </AccordionItem>\n  <AccordionItem value=\"push\">\n    <AccordionTrigger>Push</AccordionTrigger>\n    <AccordionContent>Mentions and replies only.</AccordionContent>\n  </AccordionItem>\n  <AccordionItem value=\"sms\" disabled>\n    <AccordionTrigger>Text messages</AccordionTrigger>\n    <AccordionContent>Not available on your plan.</AccordionContent>\n  </AccordionItem>\n</Accordion>"
+    }
+  ]
+}

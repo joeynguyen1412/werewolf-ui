@@ -21,6 +21,7 @@ import {
   UserIcon,
 } from "@phosphor-icons/react"
 
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -88,6 +89,7 @@ import {
   SheetTrigger,
 } from "@/registry/werewolf/ui/sheet"
 import { Skeleton } from "@/registry/werewolf/ui/skeleton"
+import { Slider } from "@/registry/werewolf/ui/slider"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
@@ -99,6 +101,10 @@ const ui = (file: string) => `@/components/ui/${file}`
 const ICONS = "@phosphor-icons/react"
 
 export const exampleScope: Record<string, { component: React.ElementType; from: string }> = {
+  Accordion: { component: Accordion, from: ui("accordion") },
+  AccordionItem: { component: AccordionItem, from: ui("accordion") },
+  AccordionTrigger: { component: AccordionTrigger, from: ui("accordion") },
+  AccordionContent: { component: AccordionContent, from: ui("accordion") },
   AlertDialog: { component: AlertDialog, from: ui("alert-dialog") },
   AlertDialogTrigger: { component: AlertDialogTrigger, from: ui("alert-dialog") },
   AlertDialogContent: { component: AlertDialogContent, from: ui("alert-dialog") },
@@ -171,6 +177,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   SheetFooter: { component: SheetFooter, from: ui("sheet") },
   SheetClose: { component: SheetClose, from: ui("sheet") },
   Skeleton: { component: Skeleton, from: ui("skeleton") },
+  Slider: { component: Slider, from: ui("slider") },
   Spinner: { component: Spinner, from: ui("spinner") },
   Switch: { component: Switch, from: ui("switch") },
   Tabs: { component: Tabs, from: ui("tabs") },

@@ -6,6 +6,17 @@
 export type Usage = { when: string[]; whenNot: string[] }
 
 export const usage: Record<string, Usage> = {
+  accordion: {
+    when: [
+      "Long pages of questions and answers, or groups of settings the user opens one at a time.",
+      "Details most people skip, kept on the page for those who need them.",
+    ],
+    whenNot: [
+      "Switching between views of the same content. Use Tabs.",
+      "Content everyone needs. Keep it on the page, open.",
+      "A section inside another accordion section.",
+    ],
+  },
   "alert-dialog": {
     when: [
       "Confirm an action that destroys data or can't be undone, such as deleting a project.",
@@ -204,6 +215,17 @@ export const usage: Record<string, Usage> = {
     whenNot: [
       "An action that takes a moment, such as saving. Use Spinner.",
       "Work whose amount is known, such as an upload. Use Progress.",
+    ],
+  },
+  slider: {
+    when: [
+      "Pick a number where the feel matters more than the exact value: volume, zoom, brightness.",
+      "Pick a range between two values, such as a price filter.",
+    ],
+    whenNot: [
+      "An exact number, such as a quantity. Use Input.",
+      "A few named choices. Use RadioGroup, or Select for a long list.",
+      "Showing how much of a task is done. Use Progress.",
     ],
   },
   spinner: {
