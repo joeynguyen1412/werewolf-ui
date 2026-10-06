@@ -4,7 +4,7 @@ Build order for registry components that are not on `main` yet, the props each o
 
 Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
 
-**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider, Accordion, Toast, Breadcrumb, Pagination and Table are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider, Accordion, Toast, Breadcrumb, Pagination, Table, Combobox and Tokenizer are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
 
 ## Priority
 
@@ -456,14 +456,14 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `value` / `defaultValue` | string | | P1 | |
-| `onValueChange` | fn | | P1 | |
-| `open` / `onOpenChange` | | | P1 | |
-| `disabled` | boolean | `false` | P1 | |
-| `size` | `sm` \| `md` \| `lg` | `md` | P1 | Trigger uses Input sizing |
-| `placeholder` | string? | | P1 | |
-| `emptyText` | string | | P1 | When the filter has no hits; Writer supplies final copy |
-| `name` | string? | | P1 | Form |
+| `value` / `defaultValue` | string | | Done | |
+| `onValueChange` | fn | | Done | |
+| `open` / `onOpenChange` | | | Done | |
+| `disabled` | boolean | `false` | Done | |
+| `size` | `sm` \| `md` \| `lg` | `md` | Done | Trigger uses Input sizing |
+| `placeholder` | string? | | Done | |
+| `emptyText` | string | | Done | When the filter has no hits; Writer supplies final copy |
+| `name` | string? | | Done | Form |
 | `invalid` | boolean | `false` | P2 | |
 | `onSearchChange` | fn | | P2 | Async search; the app filters |
 | `loading` | boolean | `false` | P2 | Spinner and a polite "Loading" while results arrive |
@@ -472,7 +472,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `creatable` | boolean | `false` | P3 | "Create <text>" as the last option |
 | `multiple` | boolean | `false` | P3 | Or Tokenizer, see below |
 
-**Exports:** `Combobox`, `ComboboxInput`, `ComboboxContent`, `ComboboxItem`, `ComboboxGroup`, `ComboboxEmpty`. Pick one naming shape and keep it across Combobox and Tokenizer.
+**Exports:** `Combobox`, `ComboboxItem`, `ComboboxGroup` (Done). One root, like Tokenizer: `Combobox` reads its items and groups from its children and draws the field, the list and `emptyText` itself, so `ComboboxInput`, `ComboboxContent` and `ComboboxEmpty` are not separate parts (DECISIONS).
 
 **Notes:** builds on the Select list and an Input. Do after Select and Popover are stable. APG combobox with list autocomplete.
 
@@ -482,13 +482,13 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `value` / `defaultValue` | string[] | `[]` | P1 | |
-| `onValueChange` | fn | | P1 | |
-| `placeholder` | string? | | P1 | |
-| `disabled` | boolean | `false` | P1 | |
-| `size` | `sm` \| `md` \| `lg` | `md` | P1 | |
-| `max` | number? | | P1 | Optional cap |
-| `name` | string? | | P1 | One hidden input per value |
+| `value` / `defaultValue` | string[] | `[]` | Done | |
+| `onValueChange` | fn | | Done | |
+| `placeholder` | string? | | Done | |
+| `disabled` | boolean | `false` | Done | |
+| `size` | `sm` \| `md` \| `lg` | `md` | Done | |
+| `max` | number? | | Done | Optional cap |
+| `name` | string? | | Done | One hidden input per value |
 | `separators` | string[] | `["Enter", ","]` | P2 | Keys that turn the text into a token; paste splits on them too |
 | `validate` | fn | | P2 | Rejects a value with a message (not an email) |
 | `allowDuplicates` | boolean | `false` | P2 | |
@@ -496,7 +496,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `maxVisible` | number? | | P3 | "+3 more" after N tokens |
 | `invalid` | boolean | `false` | P2 | |
 
-**Exports:** `Tokenizer`, `TokenizerInput`, `TokenizerList` (or a single root). Each value is a `Token` with `onRemove`; Backspace in an empty input removes the last one, and focus moves to the input after a remove.
+**Exports:** `Tokenizer`, a single root (Done). Each value is a `Token` with `onRemove`; Backspace in an empty input removes the last one, and focus moves to the input after a remove.
 
 **Notes:** field look matches Input.
 
