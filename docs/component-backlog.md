@@ -4,7 +4,7 @@ Build order for registry components that are not on `main` yet, the props each o
 
 Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
 
-**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu and Sheet are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider and Accordion are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
 
 ## Priority
 
@@ -371,37 +371,38 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `value` / `defaultValue` | number[] | | P1 | Several thumbs ready; one thumb in v1 is fine |
-| `onValueChange` | fn | | P1 | While dragging |
-| `onValueCommit` | fn | | P1 | On release; for saving or fetching |
-| `min` / `max` / `step` | number | 0 / 100 / 1 | P1 | |
-| `disabled` | boolean | `false` | P1 | |
-| `orientation` | `horizontal` \| `vertical` | `horizontal` | P1 | |
-| `name` | string? | | P2 | Form |
+| `value` / `defaultValue` | number[] | | Done | One thumb per value, so a range is two values |
+| `onValueChange` | fn | | Done | While dragging |
+| `onValueCommit` | fn | | Done | On release; for saving or fetching |
+| `min` / `max` / `step` | number | 0 / 100 / 1 | Done | |
+| `disabled` | boolean | `false` | Done | |
+| `orientation` | `horizontal` \| `vertical` | `horizontal` | Done | |
+| `aria-label` / `aria-labelledby`, `thumbLabels` | string, string[] | | Done | The type requires a name, which every thumb takes; `thumbLabels` names each thumb of a range |
+| `name` | string? | | Done | Form; the primitive already submits it, so it is documented with P1 |
 | `size` | `sm` \| `md` | `md` | P2 | Track and thumb |
 | `showValue` + `formatValue` | | | P2 | Value above the thumb while dragging, and as `aria-valuetext` |
 | `marks` | `{ value, label? }[]` | | P2 | Ticks under the track |
 | `minStepsBetweenThumbs` | number | `0` | P3 | Range sliders |
 
-**Exports:** `Slider`, `SliderTrack`, `SliderRange`, `SliderThumb` (or a single compound).
+**Exports:** `Slider`, a single component that draws one thumb per value (Done).
 
-**Notes:** track sunken, range accent, thumb raised with a focus ring. Thumb hit area at least `size-target-min`. Every thumb needs a name (`aria-label` per thumb in a range).
+**Notes:** track `background-gray` like Progress (not sunken, which barely shows on the dark page), range accent, thumb raised with the control border and a focus ring. Thumb hit area at least `size-target-min`. Every thumb needs a name (`aria-label` per thumb in a range).
 
 ### 18. Accordion
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `type` | `single` \| `multiple` | `single` | P1 | |
-| `collapsible` | boolean | `true` | P1 | For single |
-| `value` / `defaultValue` / `onValueChange` | string \| string[] | | P1 | |
-| `headingLevel` | `2` \| `3` \| `4` | `3` | P1 | The trigger sits in a real heading at the right level for the page |
-| Item `disabled` | boolean | `false` | P1 | |
+| `type` | `single` \| `multiple` | `single` | Done | |
+| `collapsible` | boolean | `true` | Done | For single; the primitive defaults to `false` |
+| `value` / `defaultValue` / `onValueChange` | string \| string[] | | Done | |
+| `headingLevel` | `2` \| `3` \| `4` | `3` | Done | The trigger sits in a real heading at the right level for the page |
+| Item `disabled` | boolean | `false` | Done | |
 | Trigger `leadingIcon` | node | | P2 | |
 | `variant` | `default` \| `card` | `default` | P2 | Card: each item is a bordered tile |
 
 **Exports:** `Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionContent`.
 
-**Notes:** trigger row `size-element-md`; the caret turns. Content motion `duration-medium`, none under reduced motion. `border-border` between items.
+**Notes:** trigger row at least `size-element-md`; the caret turns. Content opens with `duration-medium` (a grow and fade, only a fade under reduced motion) and closes at once (DECISIONS). `border-border` between items.
 
 ### 19. Breadcrumb
 
