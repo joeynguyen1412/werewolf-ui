@@ -15,7 +15,7 @@
     ]
   },
   "anatomy": {
-    "root": "The badge surface: soft fill, radius-element, compact type.",
+    "root": "The badge surface: 24px tall (h-6 on the numeric size scale, no size token yet), soft fill, radius-element, compact type.",
     "icon": "Optional Phosphor icon before the label, weight regular, 12px."
   },
   "props": {
@@ -61,7 +61,6 @@
         "font-size": "font-size-xs",
         "font-weight": "font-weight-medium",
         "padding-inline": "spacing-sm",
-        "padding-block": "spacing-xs",
         "gap": "spacing-xs"
       }
     },

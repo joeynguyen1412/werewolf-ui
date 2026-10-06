@@ -9,7 +9,8 @@ const badgeCva = cva(
   [
     "inline-flex shrink-0 items-center justify-center whitespace-nowrap",
     "rounded-element border border-transparent font-sans text-xs font-medium",
-    "gap-xs px-sm py-xs",
+    // 24px tall from the numeric size scale (no size token, like Avatar); the label centers in it, no block padding.
+    "h-6 gap-xs px-sm",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3",
   ],
   {

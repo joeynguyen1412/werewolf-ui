@@ -80,6 +80,14 @@ describe("Badge", () => {
     const icon = badgeVariants().split(/\s+/).filter((c) => c.startsWith("[&_svg:not"))
     expect(icon).toEqual(["[&_svg:not([class*='size-'])]:size-3"])
   })
+
+  test("is 24px tall (h-6) with the label centered, not padded to height", () => {
+    for (const variant of variants) {
+      const classes = badgeVariants({ variant }).split(/\s+/)
+      expect(classes, variant).toContain("h-6")
+      expect(classes.filter((c) => /^(py|pt|pb)-/.test(c)), variant).toEqual([])
+    }
+  })
 })
 
 describe("Badge matches components/badge.spec.json", () => {
