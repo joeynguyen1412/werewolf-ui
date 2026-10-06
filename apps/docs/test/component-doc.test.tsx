@@ -57,7 +57,10 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
   })
 
   test.runIf(hasPreview(spec.name))("every enum control in the props panel is a Select named after its prop", () => {
-    expect(markup).not.toContain('role="radiogroup"')
+    // Only the panel: a RadioGroup page shows a real radio group in its preview and examples.
+    const panel = markup.match(/>Props<\/p>[\s\S]*?<\/ul>/)?.[0] ?? ""
+    expect(panel.length).toBeGreaterThan(0)
+    expect(panel).not.toContain('role="radiogroup"')
     // Select renders a hidden native select for form submission on the server; only visible ones are banned.
     const visibleSelects = [...markup.matchAll(/<select\b[^>]*>/g)].map((m) => m[0]).filter((tag) => !tag.includes('aria-hidden="true"'))
     expect(visibleSelects).toEqual([])
