@@ -107,5 +107,10 @@
 - A disabled Textarea has no `pointer-events-none`, unlike Input, so a long disabled value still scrolls; it shows `cursor-not-allowed` instead. Examples and the preview put it in a Field.
 - Input usage now points multi-line text at Textarea.
 
+## 2026-10-06 (checkbox)
+- Checkbox (proposed, pending review): new registry component `checkbox` on `@radix-ui/react-checkbox` (MIT): a 16px box, `radius-inner`, `border-control` on `background-sunken`. On and partly on (`aria-checked="true"`, `"mixed"`) fill it with `color-accent` to the edge (`border-transparent`) with a Phosphor check or minus, regular, 16px, in `color-icon-on-accent`; the box's `data-state` picks the glyph. `size-target-min` hit area, focus ring, `disabled` and `aria-invalid` like Input. P1 is the box alone; a Label next to it names it, and the `label` and `description` shortcut is P2.
+- Overlays on a checked box use the accent's own pair. The spec schema gains the states `checked` (`aria-checked:`) and `indeterminate` (`aria-[checked=mixed]:`), and states joined with `+` that hold only while both do (`checked+hover` is `aria-checked:hover:overlay-hover-on-accent`). Their two attributes outrank the plain `hover:` or `disabled:` class, so the order of the CSS never decides the look.
+- The fill weight of the Phosphor check is a filled square with the check cut out, so it can't sit on a filled box; the check stays regular in both states. Open for review: at 16px its stroke is 1px.
+
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).

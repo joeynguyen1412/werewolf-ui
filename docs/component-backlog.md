@@ -4,7 +4,7 @@ Build order for registry components that are not on `main` yet, the props each o
 
 Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
 
-**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip. Textarea is built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip. Textarea and Checkbox are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
 
 ## Priority
 
@@ -182,12 +182,12 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `checked` | boolean \| `indeterminate` | | P1 | Controlled |
-| `defaultChecked` | boolean | `false` | P1 | |
-| `onCheckedChange` | fn | | P1 | Called with `true`, `false` or `indeterminate` |
-| `disabled` | boolean | `false` | P1 | |
-| `required` | boolean | `false` | P1 | |
-| `name` / `value` | string? | | P1 | Form |
+| `checked` | boolean \| `indeterminate` | | Done | Controlled |
+| `defaultChecked` | boolean | `false` | Done | Also takes `indeterminate` |
+| `onCheckedChange` | fn | | Done | Called with `true` or `false` (a press never sets partly on) |
+| `disabled` | boolean | `false` | Done | |
+| `required` | boolean | `false` | Done | |
+| `name` / `value` | string? | | Done | Form; a hidden input submits `value` (default `on`) while the box is on |
 | `invalid` | boolean | `false` | P2 | Danger edge plus error text through Field |
 | `label`, `description` | string? | | P2 | Shortcut for a label (and a second line) next to the box, clickable |
 | `size` | `sm` \| `md` | `md` | P3 | |
@@ -195,7 +195,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 **States:** default, hover, pressed, focus-visible, checked, indeterminate, disabled, invalid.
 
-**Notes:** box uses `radius-inner`. Checked fill `accent` with the check in `icon-on-accent`. Hit area to `size-target-min`. The label is external (Field) or `children` next to the box.
+**Notes:** 16px box, `radius-inner`, `border-control` on `background-sunken`. Checked fill `accent` with the check (or the minus) in `icon-on-accent`, 16px regular. Hit area to `size-target-min`. The label is external (Field) or `children` next to the box.
 
 ### 6. RadioGroup
 
