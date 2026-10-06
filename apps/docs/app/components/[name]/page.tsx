@@ -15,7 +15,9 @@ import dialogSpec from "@/specs/dialog.spec.json"
 import fieldSpec from "@/specs/field.spec.json"
 import inputSpec from "@/specs/input.spec.json"
 import labelSpec from "@/specs/label.spec.json"
+import radioGroupSpec from "@/specs/radio-group.spec.json"
 import selectSpec from "@/specs/select.spec.json"
+import switchSpec from "@/specs/switch.spec.json"
 import tabsSpec from "@/specs/tabs.spec.json"
 import textareaSpec from "@/specs/textarea.spec.json"
 import tokenSpec from "@/specs/token.spec.json"
@@ -34,7 +36,9 @@ const SPECS: Record<string, ComponentSpec> = {
   field: fieldSpec as ComponentSpec,
   input: inputSpec as ComponentSpec,
   label: labelSpec as ComponentSpec,
+  "radio-group": radioGroupSpec as ComponentSpec,
   select: selectSpec as ComponentSpec,
+  switch: switchSpec as ComponentSpec,
   tabs: tabsSpec as ComponentSpec,
   textarea: textareaSpec as ComponentSpec,
   token: tokenSpec as ComponentSpec,

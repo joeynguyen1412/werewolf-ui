@@ -96,6 +96,8 @@ const PART_VARIANT: Record<string, string> = {
   // The info button after a label, and the row that lays out a checkbox, radio or switch with its label.
   info: "",
   row: "",
+  // The thumb of a switch.
+  thumb: "",
   label: "",
   control: "",
   error: "",

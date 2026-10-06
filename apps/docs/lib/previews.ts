@@ -188,6 +188,33 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  "radio-group": {
+    // Three plans under a visible heading that names the group. The preview starts on Pro, so value and defaultValue
+    // have no control here (see inactiveControls).
+    content: [toggle("descriptions", true)],
+    build: (spec, v) => {
+      const { orientation, disabled, required, name } = propAttrs(spec, v, ["value", "defaultValue"])
+      const plans = [
+        { value: "free", label: "Free", description: "Up to 3 projects." },
+        { value: "pro", label: "Pro", description: "Unlimited projects and version history." },
+        { value: "team", label: "Team", description: "Pro, plus shared libraries and roles." },
+      ]
+      return [
+        el(
+          "div",
+          { className: "flex flex-col gap-sm" },
+          el("span", { id: "preview-plan-heading", className: "text-sm font-medium text-text-primary" }, "Plan"),
+          el(
+            "RadioGroup",
+            { "aria-labelledby": "preview-plan-heading", defaultValue: "pro", orientation, disabled, required, name },
+            ...plans.map((p) =>
+              el("RadioGroupItem", { value: p.value, label: p.label, description: v.descriptions === true ? p.description : undefined })
+            )
+          )
+        ),
+      ]
+    },
+  },
   select: {
     // Same a11y pattern as Input: a visible label linked to the trigger, and invalid adds linked error text.
     content: [text("label", "Role"), toggle("groups", false), toggle("aria-invalid", false)],
@@ -282,6 +309,22 @@ const TEMPLATES: Record<string, Template> = {
             )
           )
         ),
+      ]
+    },
+  },
+  switch: {
+    // label and description are node props, so the preview gives them text controls. checked prints as defaultChecked,
+    // so the preview can still be toggled.
+    content: [text("label", "Email notifications"), text("description", "Get an email when someone mentions you.")],
+    build: (spec, v) => {
+      const { checked, defaultChecked, ...attrs } = propAttrs(spec, v, ["onCheckedChange"])
+      return [
+        el("Switch", {
+          label: String(v.label) || "Label",
+          description: String(v.description) || undefined,
+          defaultChecked: checked ?? defaultChecked,
+          ...attrs,
+        }),
       ]
     },
   },
@@ -416,7 +459,8 @@ export function inactiveControls(name: string, values: Values): Set<string> {
     return new Set(["htmlFor", ...(values.required === true ? ["optional"] : []), ...(values.tooltip !== true ? ["tooltipLabel"] : [])])
   }
   if (name === "tooltip") return new Set(["defaultOpen"])
-  if (name === "checkbox") return new Set(["defaultChecked"])
+  if (name === "checkbox" || name === "switch") return new Set(["defaultChecked"])
+  if (name === "radio-group") return new Set(["value", "defaultValue"])
   if (name === "field" && values.required === true) return new Set(["optional"])
   if (name === "token") {
     return new Set([...(values.removable !== true ? ["removeLabel"] : []), ...(values.avatar === true ? ["icon"] : [])])

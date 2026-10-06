@@ -205,8 +205,8 @@
       "Use partly on for a box that selects a list of which only some items are on."
     ],
     "dont": [
-      "Don't use it for a setting that applies at once; that is a switch.",
-      "Don't use it to pick exactly one of several options; use Select.",
+      "Don't use it for a setting that applies at once; use Switch.",
+      "Don't use it to pick exactly one of several options; use RadioGroup.",
       "Don't put the name before the box, or the description inside the label."
     ]
   },

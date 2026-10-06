@@ -68,8 +68,8 @@ export const usage: Record<string, Usage> = {
       "Pick any number of items from a list, such as rows in a table, each with its own box.",
     ],
     whenNot: [
-      "A setting that applies at once, such as dark mode. That is a switch.",
-      "Picking exactly one of several options. Use Select.",
+      "A setting that applies at once, such as dark mode. Use Switch.",
+      "Picking exactly one of several options. Use RadioGroup, or Select for a long list.",
       "Running an action, such as deleting the selected rows. Use Button.",
     ],
   },
@@ -118,6 +118,17 @@ export const usage: Record<string, Usage> = {
       "Replacing it with a placeholder, which disappears as soon as the user types.",
     ],
   },
+  "radio-group": {
+    when: [
+      "Pick exactly one of two to five options the user should see and compare at once, such as a plan.",
+      "Options that need a second line to say what they mean.",
+    ],
+    whenNot: [
+      "More than five options, or options the user already knows, such as a country. Use Select.",
+      "Turning one setting on or off. Use Switch.",
+      "Picking several options. Use Checkbox.",
+    ],
+  },
   select: {
     when: [
       "Pick one value from a known list of options, such as the role of a team member.",
@@ -128,6 +139,16 @@ export const usage: Record<string, Usage> = {
       "A yes or no choice. Use a native checkbox.",
       "Going to another page or running an action. Use a link or Button.",
       "Text the user types freely. Use Input.",
+    ],
+  },
+  switch: {
+    when: [
+      "Turn a setting on or off where the change applies at once, such as email notifications.",
+      "A row of settings on a settings page, each with its own switch.",
+    ],
+    whenNot: [
+      "A choice that waits for Save, or accepting terms. Use Checkbox.",
+      "Picking one of several options. Use RadioGroup.",
     ],
   },
   tabs: {
