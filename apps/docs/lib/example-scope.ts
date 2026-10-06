@@ -58,6 +58,7 @@ import {
   SelectValue,
 } from "@/registry/werewolf/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
+import { Textarea } from "@/registry/werewolf/ui/textarea"
 import { Token } from "@/registry/werewolf/ui/token"
 import { Tooltip } from "@/registry/werewolf/ui/tooltip"
 
@@ -111,6 +112,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   TabsList: { component: TabsList, from: ui("tabs") },
   TabsTrigger: { component: TabsTrigger, from: ui("tabs") },
   TabsContent: { component: TabsContent, from: ui("tabs") },
+  Textarea: { component: Textarea, from: ui("textarea") },
   Token: { component: Token, from: ui("token") },
   Tooltip: { component: Tooltip, from: ui("tooltip") },
   CheckIcon: { component: CheckIcon, from: ICONS },

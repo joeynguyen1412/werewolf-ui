@@ -102,5 +102,10 @@
 - Tooltip (proposed, pending review): new registry component `tooltip` on `@radix-ui/react-tooltip` (MIT): `<Tooltip content side align>` around one focusable trigger, with `delayDuration`, `sideOffset`, `disabled` and `open`, `defaultOpen`, `onOpenChange` (P2, needed by Label). Surface: `background-raised`, `border border-border`, `radius-element`, `shadow-med`, `text-sm`, `px-sm py-xs`, `max-w-xs`. The border follows Select's list, so backlog open question 1 leans to border; the shipped surfaces don't change. Each Tooltip has its own provider for now; `TooltipProvider` with `skipDelayDuration` and compound parts are P2.
 - Spec schema: `stateAttributes` maps a state that comes from a prop to the data attribute the root sets (Label: `disabled` to `data-disabled`), so its bindings read `data-disabled:` on the root and `in-data-disabled:` inside it. The class mapping gains `column-gap` and `row-gap` and the parts `marker`, `optional`, `info`, `label`, `control` and `error`.
 
+## 2026-10-06 (textarea)
+- Textarea (proposed, pending review): new registry component `textarea` with Input's field box: `background-sunken`, `border-control`, `radius-element`, `font-size-input` (16px on touch), the same focus ring, disabled and invalid looks, and no hover or read-only restyle. Lines use `body-leading` (1.5, a ratio, so it follows the 14px or 16px text) through `leading-(--body-leading)`; the spec mapping gains `line-height`. Padding follows Input (`px-md`, `px-md`, `px-lg`) with `py-xs`, `py-sm`, `py-md`, so one line plus padding is the Input height, and `min-h-(--size-element-*)` keeps a resized textarea from getting shorter than that. `resize`: `vertical` (default), `none`, `both`. `rows` defaults to 3.
+- A disabled Textarea has no `pointer-events-none`, unlike Input, so a long disabled value still scrolls; it shows `cursor-not-allowed` instead. Examples and the preview put it in a Field.
+- Input usage now points multi-line text at Textarea.
+
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).

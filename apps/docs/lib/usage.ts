@@ -91,7 +91,7 @@ export const usage: Record<string, Usage> = {
       "A field whose icon says what goes in, such as a magnifying glass for search, with leadingIcon.",
     ],
     whenNot: [
-      "Text over several lines. Use a native textarea.",
+      "Text over several lines. Use Textarea.",
       "Picking one value from a known list. Use Select.",
       "A disabled field for a value the user should still read or copy. Use readOnly instead, so the field stays focusable and the value can be copied.",
     ],
@@ -141,6 +141,16 @@ export const usage: Record<string, Usage> = {
       "Anything a user must read to finish a task. Write it on the page, or in the description of a Field.",
       "Links, buttons or other controls inside the hint. Use Dialog for anything the user acts on.",
       "The only name of an icon button. Give the button aria-label as well.",
+    ],
+  },
+  textarea: {
+    when: [
+      "Text over several lines: a description, a comment, a message to the team.",
+      "A value the user pastes in, such as a list of addresses, one per line.",
+    ],
+    whenNot: [
+      "A single line, such as a name, an email or a search. Use Input.",
+      "Picking from known options. Use Select.",
     ],
   },
   token: {

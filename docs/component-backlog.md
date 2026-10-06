@@ -4,7 +4,7 @@ Build order for registry components that are not on `main` yet, the props each o
 
 Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
 
-**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar. Label, Field and Tooltip are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip. Textarea is built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
 
 ## Priority
 
@@ -164,19 +164,19 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `size` | `sm` \| `md` \| `lg` | `md` | P1 | Padding and type aligned with Input; min-height per size |
-| `disabled` | boolean | `false` | P1 | |
-| `readOnly` | boolean | `false` | P1 | Same look as default; no hover restyle |
-| `rows` | number? | | P1 | Native rows |
-| `resize` | `none` \| `vertical` \| `both` | `vertical` | P1 | |
-| `invalid` | boolean | `false` | P2 | Sets `aria-invalid` |
+| `size` | `sm` \| `md` \| `lg` | `md` | Done | Padding and min-height match the Input of the same size; one line plus padding is the Input height |
+| `disabled` | boolean | `false` | Done | Unlike Input, no `pointer-events-none`, so a long disabled value still scrolls |
+| `readOnly` | boolean | `false` | Done | Same look as default; no hover restyle |
+| `rows` | number? | `3` | Done | Native rows |
+| `resize` | `none` \| `vertical` \| `both` | `vertical` | Done | |
+| `invalid` | boolean | `false` | P2 | Sets `aria-invalid`. Works today through `aria-invalid` or a FieldError |
 | `autoResize` | boolean | `false` | P2 | Grows with the text between `minRows` and `maxRows`, then scrolls |
 | `minRows`, `maxRows` | number? | | P2 | With `autoResize` |
 | `maxLength` + `showCount` | | | P2 | Same counter as Field |
 
 **States:** default, focus-visible, disabled, invalid (`aria-invalid` sets `border-border-danger`).
 
-**Notes:** same fill and border as Input (`background-sunken`, `border-control`). `text-input` so iOS does not zoom. No `::before` hit area. Always pair with Label or Field in docs.
+**Notes:** same fill and border as Input (`background-sunken`, `border-control`). `text-input` so iOS does not zoom, at `body-leading`. No `::before` hit area. Always pair with Label or Field in docs.
 
 ### 5. Checkbox
 
