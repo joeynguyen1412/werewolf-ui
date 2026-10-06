@@ -52,6 +52,34 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
     }
   })
 
+  test("the values of one enum share one preview cell, so they compare side by side", () => {
+    for (const [prop] of visualEnums(spec)) {
+      const group = markup.match(new RegExp(`<section[^>]*aria-labelledby="${variantId(prop)}"[^>]*>[\\s\\S]*?</section>`))?.[0] ?? ""
+      expect(group.match(/bg-background-page/g), prop).toHaveLength(1)
+    }
+  })
+
+  test("the preview, every example and every variant is one cell: Preview and Code tabs, Copy on the same row", () => {
+    // Each cell's tab list is named by the heading above it.
+    const cells = sectionsFor(spec).flatMap((s) =>
+      s.id === "preview" ? [s.id] : s.id === "examples" || s.id === "variants" ? (s.children ?? []).map((c) => c.id) : []
+    )
+    for (const id of cells) {
+      const start = markup.search(new RegExp(`<div(?=[^>]*role="tablist")(?=[^>]*aria-labelledby="${id}")[^>]*>`))
+      expect(start, id).toBeGreaterThan(-1)
+      // From the cell's tab list to its first panel: the tab row. Copy is on it, outside the panels, so both tabs show it.
+      const row = markup.slice(start, markup.indexOf('role="tabpanel"', start))
+      const tabs = [...row.matchAll(/<button[^>]*role="tab"[^>]*>([^<]*)<\/button>/g)].map((m) => m[1])
+      expect(tabs, id).toEqual(["Preview", "Code"])
+      expect(row, id).toContain("Copy</button>")
+    }
+  })
+
+  test("only Install keeps a code block outside a cell", () => {
+    // Code panels render when their tab is picked, so the server markup has just the install command.
+    expect(markup.match(/<pre\b/g)).toHaveLength(1)
+  })
+
   test("has no token table", () => {
     expect(markup).not.toContain('id="tokens"')
   })

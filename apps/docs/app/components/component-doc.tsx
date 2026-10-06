@@ -6,6 +6,7 @@ import { CheckCircleIcon, CheckIcon, CopyIcon, XCircleIcon } from "@phosphor-ico
 import { Button } from "@/registry/werewolf/ui/button"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { cn } from "@/registry/werewolf/lib/utils"
 import type { ComponentSpec } from "@/lib/spec"
 import { exampleId, SECTION_TITLES, sectionsFor, variantId, type SectionId } from "@/lib/doc-sections"
@@ -103,6 +104,7 @@ function VariantsSection({ spec }: { spec: ComponentSpec }) {
 function VariantGroup({ spec, prop, description, defaultValue }: { spec: ComponentSpec; prop: string; description: string; defaultValue: string }) {
   const variants = React.useMemo(() => variantTrees(spec, prop), [spec, prop])
   const all = variants.flatMap((v) => v.tree)
+  const code = [...importsFor(namesIn(all)), "", printJsx(all)].join("\n")
   const id = variantId(prop)
   return (
     <section aria-labelledby={id} className="flex flex-col gap-md">
@@ -112,22 +114,52 @@ function VariantGroup({ spec, prop, description, defaultValue }: { spec: Compone
         </h3>
         <p className="max-w-prose text-sm text-text-secondary">{description}</p>
       </div>
-      <ul className="grid grid-cols-2 gap-md sm:grid-cols-3">
-        {variants.map(({ value, tree }) => (
-          <li key={value} className="flex flex-col gap-sm">
-            {/* A preview wider than the card (a row of lg tabs) scrolls inside it; safe centering keeps its start reachable. */}
-            <div className="flex min-h-24 items-center justify-center-safe overflow-x-auto rounded-container border border-border bg-background-page p-lg">
-              {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open: false, setOpen: () => {} } })}
-            </div>
-            <p className="flex items-center gap-sm text-sm">
-              <span className="font-mono text-text-primary">{value}</span>
-              {value === defaultValue && <span className="text-text-tertiary">default</span>}
-            </p>
-          </li>
-        ))}
-      </ul>
-      <CodeBlock code={[...importsFor(namesIn(all)), "", printJsx(all)].join("\n")} />
+      {/* All values of the prop in one cell, so they compare side by side. */}
+      <DemoCell code={code} labelledBy={id}>
+        {/* Each value takes its own width (at least 7rem, so short ones line up in columns) and the row wraps only
+            when the next one does not fit: a size set stays on one row, a wide preview moves down whole instead
+            of being cut. Items in a row stretch to the tallest, so previews center on one line and labels share
+            the line below them. */}
+        <ul className="flex flex-wrap justify-center gap-x-md gap-y-xl p-xl">
+          {variants.map(({ value, tree }) => (
+            <li key={value} className="flex max-w-full min-w-28 flex-col items-center gap-md">
+              {/* A preview wider than the cell (lg tabs on a phone) scrolls; safe centering keeps its start reachable. */}
+              <div className="flex max-w-full flex-1 items-center justify-center-safe overflow-x-auto">
+                {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open: false, setOpen: () => {} } })}
+              </div>
+              <p className="flex items-center gap-sm text-sm">
+                <span className="font-mono text-text-primary">{value}</span>
+                {value === defaultValue && <span className="text-text-tertiary">default</span>}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </DemoCell>
     </section>
+  )
+}
+
+/**
+ * A demo and its code as the two tabs of one cell. Copy sits on the tab row, outside the panels, so it shows on both
+ * tabs. The tab list is named by the heading above the cell.
+ */
+function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: string; children: React.ReactNode }) {
+  return (
+    <Tabs defaultValue="preview" className="gap-0 rounded-container border border-border bg-background-page">
+      <div className="flex items-center justify-between gap-md border-b border-border px-md py-sm">
+        <TabsList variant="segmented" size="sm" aria-labelledby={labelledBy}>
+          <TabsTrigger value="preview">Preview</TabsTrigger>
+          <TabsTrigger value="code">Code</TabsTrigger>
+        </TabsList>
+        <CopyButton code={code} />
+      </div>
+      <TabsContent value="preview">{children}</TabsContent>
+      <TabsContent value="code">
+        <pre className="overflow-x-auto rounded-b-container bg-background-sunken p-lg font-mono text-sm text-text-primary">
+          <code>{code}</code>
+        </pre>
+      </TabsContent>
+    </Tabs>
   )
 }
 
@@ -142,15 +174,25 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
 
   const reset = () => setValues(defaults)
 
+  // The props panel is part of the Preview tab, so the Code tab gets the full width of the cell. Values live here,
+  // so they survive a switch to Code and back.
   return (
     <Section id="preview">
-      <div className="grid gap-lg lg:grid-cols-[minmax(0,1fr)_280px]">
-        <div className="flex min-h-[240px] items-center justify-center rounded-container border border-border bg-background-page p-xl">
-          {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open, setOpen } })}
+      <DemoCell code={code} labelledBy="preview">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="flex min-h-[240px] items-center justify-center p-xl">
+            {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open, setOpen } })}
+          </div>
+          <ControlsPanel
+            controls={controls}
+            values={values}
+            inactive={inactive}
+            onChange={setValues}
+            onReset={reset}
+            className="border-t border-border lg:border-t-0 lg:border-l"
+          />
         </div>
-        <ControlsPanel controls={controls} values={values} inactive={inactive} onChange={setValues} onReset={reset} />
-      </div>
-      <CodeBlock code={code} />
+      </DemoCell>
     </Section>
   )
 }
@@ -161,15 +203,17 @@ function ControlsPanel({
   inactive,
   onChange,
   onReset,
+  className,
 }: {
   controls: Control[]
   values: Values
   inactive: Set<string>
   onChange: (v: Values) => void
   onReset: () => void
+  className?: string
 }) {
   return (
-    <div className="flex flex-col gap-md rounded-container border border-border p-md">
+    <div className={cn("flex flex-col gap-md p-md", className)}>
       <div className="flex items-center justify-between gap-sm">
         <p className="text-sm font-medium text-text-primary">Props</p>
         <Button type="button" variant="secondary" size="sm" onClick={onReset}>
@@ -283,18 +327,20 @@ function ExamplesSection({ spec }: { spec: ComponentSpec }) {
 function ExampleCard({ title, description, code }: { title: string; description?: string; code: string }) {
   const tree = React.useMemo(() => parseJsx(code), [code])
   const [open, setOpen] = React.useState(false)
+  const id = exampleId(title)
   return (
     <div className="flex flex-col gap-md">
       <div className="flex flex-col gap-xs">
-        <h3 id={exampleId(title)} className={cn(anchorClassName, "text-md font-medium text-text-primary")}>
+        <h3 id={id} className={cn(anchorClassName, "text-md font-medium text-text-primary")}>
           {title}
         </h3>
         {description && <p className="text-sm text-text-secondary">{description}</p>}
       </div>
-      <div className="flex min-h-[120px] flex-wrap items-center justify-center gap-md rounded-container border border-border bg-background-page p-xl">
-        {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open, setOpen } })}
-      </div>
-      <CodeBlock code={[...importsFor(namesIn(tree)), "", printJsx(tree)].join("\n")} />
+      <DemoCell code={[...importsFor(namesIn(tree)), "", printJsx(tree)].join("\n")} labelledBy={id}>
+        <div className="flex min-h-[120px] flex-wrap items-center justify-center gap-md p-xl">
+          {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open, setOpen } })}
+        </div>
+      </DemoCell>
     </div>
   )
 }
@@ -483,6 +529,17 @@ function InstallSection({ name }: { name: string }) {
 }
 
 function CodeBlock({ code }: { code: string }) {
+  return (
+    <div className="relative">
+      <pre className="overflow-x-auto rounded-container border border-border bg-background-sunken p-lg pr-28 font-mono text-sm text-text-primary">
+        <code>{code}</code>
+      </pre>
+      <CopyButton code={code} className="absolute top-md right-md" />
+    </div>
+  )
+}
+
+function CopyButton({ code, className }: { code: string; className?: string }) {
   const [copied, setCopied] = React.useState(false)
   const copy = async () => {
     await navigator.clipboard.writeText(code)
@@ -490,14 +547,9 @@ function CodeBlock({ code }: { code: string }) {
     setTimeout(() => setCopied(false), 2000)
   }
   return (
-    <div className="relative">
-      <pre className="overflow-x-auto rounded-container border border-border bg-background-sunken p-lg pr-28 font-mono text-sm text-text-primary">
-        <code>{code}</code>
-      </pre>
-      <Button type="button" variant="secondary" size="sm" onClick={copy} className="absolute top-md right-md">
-        {copied ? <CheckIcon size={16} weight="regular" /> : <CopyIcon size={16} weight="regular" />}
-        {copied ? "Copied" : "Copy"}
-      </Button>
-    </div>
+    <Button type="button" variant="secondary" size="sm" onClick={copy} className={className}>
+      {copied ? <CheckIcon size={16} weight="regular" /> : <CopyIcon size={16} weight="regular" />}
+      {copied ? "Copied" : "Copy"}
+    </Button>
   )
 }
