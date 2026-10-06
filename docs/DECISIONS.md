@@ -182,6 +182,7 @@
 - Tooltip is inverse (Joey, 2026-10-06): `color-background-inverse` with `color-text-inverse`, the opposite of the current mode (light in dark mode, dark in light mode), so a hint never reads as a menu or a card. It was `background-raised` with `text-primary` and `border-border`. The border is now transparent: the inverse fill stands apart from the page, and the transparent border still shows in forced-colors mode, which drops the fill and the shadow. `radius-element`, `shadow-med`, `text-sm` and the padding stay. No new token: in `alias.json` and DESIGN.md, `color-background-raised` now lists popovers, menus, dropdowns and toasts (Toast uses it), and `color-background-inverse` lists tooltips. Backlog open question 1 (the edge of floating surfaces) no longer covers Tooltip: it has no visible edge.
 - Docs: the values in a Variants cell sit `gap-x-2xl` apart (was `gap-x-md`) on every page, so two wide previews, such as two Metadata lists or two Fields, never read as one.
 - Docs: boolean props in the Props panel use the registry Switch (`size="sm"`, like the Select and Input next to it) instead of a hand-built one; a test checks every boolean control is it.
+- Badge is 24px tall (Joey, 2026-10-06; was 28px): a fixed `h-6` with the label centered replaces `py-xs` (12px text at 1.5 leading plus padding and border made 28px). 24px has no size token, so it uses the numeric size scale like Avatar; the spec drops `padding-block`.
 
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).
