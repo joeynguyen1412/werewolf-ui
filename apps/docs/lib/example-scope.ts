@@ -113,13 +113,16 @@ import { Spinner } from "@/registry/werewolf/ui/spinner"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import {
   Table,
+  TableActions,
   TableBody,
   TableCaption,
   TableCell,
+  TableEmpty,
   TableFooter,
   TableHead,
   TableHeader,
   TableRow,
+  TableToolbar,
 } from "@/registry/werewolf/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { Textarea } from "@/registry/werewolf/ui/textarea"
@@ -236,6 +239,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   TableHead: { component: TableHead, from: ui("table") },
   TableCell: { component: TableCell, from: ui("table") },
   TableCaption: { component: TableCaption, from: ui("table") },
+  TableEmpty: { component: TableEmpty, from: ui("table") },
+  TableToolbar: { component: TableToolbar, from: ui("table") },
+  TableActions: { component: TableActions, from: ui("table") },
   Tabs: { component: Tabs, from: ui("tabs") },
   TabsList: { component: TabsList, from: ui("tabs") },
   TabsTrigger: { component: TabsTrigger, from: ui("tabs") },
@@ -274,6 +280,7 @@ export const exampleHandlers: Record<string, (...args: never[]) => unknown> = {
   removeToken: () => {},
   undo: () => {},
   goToPage: () => {},
+  sortBy: () => {},
   pageHref: (page: number) => `#page-${page}`,
 }
 
