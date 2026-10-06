@@ -4,7 +4,7 @@ Build order for registry components that are not on `main` yet, the props each o
 
 Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
 
-**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token. Avatar is built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
 
 ## Priority
 
@@ -15,7 +15,7 @@ Every prop row has a priority, so a long prop list still ships in small PRs.
 | **P1** | Ships with the component (new components) or in the next PR (shipped components). Agents reach for it on the first prompt. |
 | **P2** | Next pass, once the P1 API has had review. Common, but there is a workaround (composition, `className`, a native element). |
 | **P3** | When a product screen needs it. Niche, or it needs a decision first. |
-| **Done** | On this branch, pending review (see DECISIONS 2026-10-06). |
+| **Done** | Built, pending review (see DECISIONS 2026-10-06). |
 
 ## Shared rules for every new control
 
@@ -85,7 +85,7 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 | | `dot` | P2 | A leading status dot on the `<hue>` solid. |
 | | `size` | P3 | `sm` \| `md`. |
 | **Token** | `onRemove` + `removeLabel` | Done | 16px remove button inside the 20px pill, `size-target-min` hit area. Tokenizer builds on it. |
-| | Leading `avatar` | P1 | Lands with the Avatar PR. |
+| | Leading `avatar` | Done | A solid Avatar passed as a node, drawn at 16px with 12px initials and pulled into the padding, so the token stays 20px tall. Hidden from screen readers: the label names the person. |
 | | `disabled` | P2 | With `onRemove`: the value stays, the button goes. |
 | | `selected` (filter chip) | P3 | Makes Token a control (`aria-pressed`, hit area). Needs a decision: Token or Toggle. |
 | **Card** | `variant` (`outline` \| `elevated` \| `sunken`) | P2 | Elevated: `background-raised` + `shadow-low`. |
@@ -108,11 +108,11 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `variant` | `soft` \| `solid` | `soft` | P1 | soft: `background-<hue>` + `text-<hue>`; solid: `<hue>` + `text-on-<hue>` |
-| `color` | `gray` \| `red` \| `orange` \| `yellow` \| `green` \| `teal` \| `blue` \| `purple` \| `pink` | `gray` | P1 | Hue pair only; never accent as a fill here |
-| `size` | `sm` \| `md` \| `lg` | `md` | P1 | Circle, 24 / 32 / 40. No size token yet, see [Open questions](#open-questions) |
-| `src` | string? | | P1 | Image URL; falls back to initials or icon when missing or broken |
-| `alt` | string | | P1 | Required when `src` is set |
+| `variant` | `soft` \| `solid` | `soft` | Done | soft: `background-<hue>` + `text-<hue>`; solid: `<hue>` + `text-on-<hue>` |
+| `color` | `gray` \| `red` \| `orange` \| `yellow` \| `green` \| `teal` \| `blue` \| `purple` \| `pink` | `gray` | Done | Hue pair only; never accent as a fill here |
+| `size` | `sm` \| `md` \| `lg` | `md` | Done | Circle, 24 / 32 / 40 from the numeric size scale (`size-6`, `size-8`, `size-10`). No size token yet, see [Open questions](#open-questions) |
+| `src` | string? | | Done | Image URL; the children (initials, or an icon on soft) show until it loads and stay when it fails |
+| `alt` | string | | Done | Always required by the type. Names the root (`role="img"`), so the photo and the initials share one name; `alt=""` hides an avatar whose name is written next to it |
 | `delayMs` | number? | | P2 | Wait before showing the fallback, so a fast image doesn't flash initials |
 | `name` | string? | | P2 | Derives the initials (one or two letters) and, without `color`, a stable hue from the name |
 | `status` | `online` \| `away` \| `busy` \| `offline` | | P2 | Dot on the edge: `success` / `warning` / `danger` / `gray` solid with a `background-surface` ring. Also named in text (`aria-label` or visually hidden) |
@@ -122,7 +122,7 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 
 **Slots / parts:** `root`, `image`, `fallback` (initials or icon), `status`.
 
-**Exports:** `Avatar`, `AvatarImage`, `AvatarFallback`, `AvatarGroup` (P2).
+**Exports:** `Avatar` (photo and fallback in one element, see DECISIONS 2026-10-06 (avatar)), `AvatarGroup` (P2).
 
 **Notes:** `radius-full`. Initials use one or two characters, `font-medium`. No `icon-on-<hue>` on solid (text only). Soft is the default for lists; solid for Token leading and busy backgrounds.
 
@@ -554,7 +554,7 @@ Not in the build order yet. For Chief of Staff to place.
 ## Open questions
 
 1. **Edge of floating surfaces.** This backlog first said `ring-1 ring-border` (not `border` with a shadow) for Tooltip, Popover and DropdownMenu, but Select content and Dialog ship `border border-border` with a shadow. Pick one for every floating surface and update the shipped ones in the same PR.
-2. **Avatar sizes.** 24 / 32 / 40px have no token. Use the numeric size scale (`size-6`, `size-8`, `size-10`) or add `size-avatar-*` tokens (a design decision, Joey).
+2. **Avatar sizes.** 24 / 32 / 40px have no token. Use the numeric size scale (`size-6`, `size-8`, `size-10`) or add `size-avatar-*` tokens (a design decision, Joey). Avatar ships on the numeric scale for now; moving to tokens later does not change its API.
 3. **Disabled ghost button.** The shared rule gives every variant the disabled fill, so a disabled ghost icon button in a toolbar shows a box. Keep the rule, or let ghost stay transparent when disabled.
 4. **Alert vs AlertDialog.** Keep `Alert` (what agents expect for an inline banner) or name it `Banner` to avoid the mix-up.
 5. **Token as a control.** A selectable filter chip is either `Token selected` or a `Toggle`. One of them, not both.

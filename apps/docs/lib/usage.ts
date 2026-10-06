@@ -16,6 +16,18 @@ export const usage: Record<string, Usage> = {
       "A status that asks for no decision, such as a failed build. Use Badge.",
     ],
   },
+  avatar: {
+    when: [
+      "Show who a piece of content belongs to: a comment author, an assignee, the members of a team.",
+      "Stand in for a missing or slow photo with one or two initials on a soft hue.",
+    ],
+    whenNot: [
+      "A logo, a product image or a picture in content. Use a native img.",
+      "A person picked as a value, such as a recipient in a field. Use Token with a leading avatar.",
+      "A status such as online or busy. Use Badge next to the name.",
+      "The only place a name appears in a list or comment. Write the name next to the avatar.",
+    ],
+  },
   badge: {
     when: [
       "Show the state of an item next to it: Failed, Ready, Expiring.",

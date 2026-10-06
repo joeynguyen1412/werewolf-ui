@@ -6,6 +6,7 @@ import type { ComponentSpec } from "@/lib/spec"
 import { ComponentDoc } from "../component-doc"
 
 import alertDialogSpec from "@/specs/alert-dialog.spec.json"
+import avatarSpec from "@/specs/avatar.spec.json"
 import badgeSpec from "@/specs/badge.spec.json"
 import buttonSpec from "@/specs/button.spec.json"
 import cardSpec from "@/specs/card.spec.json"
@@ -19,6 +20,7 @@ export const dynamicParams = false
 
 const SPECS: Record<string, ComponentSpec> = {
   "alert-dialog": alertDialogSpec as ComponentSpec,
+  avatar: avatarSpec as ComponentSpec,
   badge: badgeSpec as ComponentSpec,
   button: buttonSpec as ComponentSpec,
   card: cardSpec as ComponentSpec,

@@ -7,7 +7,8 @@ import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/token.spec.json. A pill that names a token (or any short machine
 // value) on a soft hue pair. Height 20px: text-xs at leading-none (12px) plus py-xs, so a parent line height never stretches it. One optional leading element,
-// always decorative: a 12px icon passed as a child, or a 12px color swatch from the `swatch` prop.
+// always decorative: a 12px icon passed as a child, a 12px color swatch from the `swatch` prop, or a 16px Avatar from
+// the `avatar` prop.
 const tokenCva = cva(
   [
     "inline-flex shrink-0 items-center whitespace-nowrap align-middle",
@@ -40,6 +41,12 @@ const tokenVariants = (...args: Parameters<typeof tokenCva>) => cn(tokenCva(...a
 // The swatch sits on the soft fill, so it gets a strong border to stay visible when its color is close to the fill.
 const tokenSwatchClassName = "size-3 shrink-0 rounded-full border border-border-strong"
 
+// The avatar is drawn at 16px with 12px initials whatever size it was given, and pulled into the pill's padding
+// (-my-xs, -ms-xs) like the remove button, so the token stays 20px tall. Hidden from screen readers: the label names
+// the person.
+const tokenAvatarClassName =
+  "-my-xs -ms-xs inline-flex shrink-0 [&>[data-slot=avatar]]:size-4 [&>[data-slot=avatar]]:text-xs [&>[data-slot=avatar]]:leading-none"
+
 // A 16px circle around the 12px X, pulled into the pill's padding (-my-xs, -me-xs) so the token stays 20px tall and
 // both ends look even. The icon takes the pill's hue from the root. Hover and pressed layer the neutral overlays on
 // the soft fill (it is not a solid).
@@ -57,6 +64,8 @@ type TokenProps = Omit<React.ComponentProps<"span">, "color"> &
   VariantProps<typeof tokenCva> & {
     /** Any CSS color, usually var(--color-<token>) so it follows the active mode. */
     swatch?: string
+    /** A solid Avatar before the label, for a person or team: <Avatar variant="solid" color="blue" alt="">A</Avatar>. */
+    avatar?: React.ReactNode
   } & (
     | { onRemove?: undefined; removeLabel?: undefined }
     | {
@@ -67,9 +76,14 @@ type TokenProps = Omit<React.ComponentProps<"span">, "color"> &
       }
   )
 
-function Token({ className, color = "pink", swatch, onRemove, removeLabel, children, ...props }: TokenProps) {
+function Token({ className, color = "pink", swatch, avatar, onRemove, removeLabel, children, ...props }: TokenProps) {
   return (
     <span data-slot="token" data-color={color} className={cn(tokenVariants({ color }), className)} {...props}>
+      {avatar && (
+        <span data-slot="token-avatar" aria-hidden="true" className={tokenAvatarClassName}>
+          {avatar}
+        </span>
+      )}
       {swatch && (
         <span
           data-slot="token-swatch"
@@ -88,4 +102,4 @@ function Token({ className, color = "pink", swatch, onRemove, removeLabel, child
   )
 }
 
-export { Token, tokenVariants, tokenRemoveClassName, tokenSwatchClassName, type TokenProps }
+export { Token, tokenVariants, tokenAvatarClassName, tokenRemoveClassName, tokenSwatchClassName, type TokenProps }

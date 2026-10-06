@@ -42,7 +42,12 @@ function propAttrs(spec: ComponentSpec, values: Values, skip: string[] = []): Re
   return out
 }
 
-type Template = { content: Control[]; build: (spec: ComponentSpec, v: Values) => JsxNode[] }
+type Template = {
+  content: Control[]
+  /** Starting values for prop controls the spec gives no default, such as a required name. */
+  propDefaults?: Values
+  build: (spec: ComponentSpec, v: Values) => JsxNode[]
+}
 
 const text = (name: string, value: string): Control => ({ name, kind: "text", default: value, source: "content" })
 const toggle = (name: string, value: boolean): Control => ({ name, kind: "switch", default: value, source: "content" })
@@ -71,6 +76,18 @@ const TEMPLATES: Record<string, Template> = {
         )
       ),
     ],
+  },
+  avatar: {
+    // The preview starts with a name, so the printed code shows alt filled in; an emptied alt control prints alt="",
+    // the decorative case. The icon fallback is for the soft variant only.
+    content: [text("initials", "AL"), toggle("icon", false)],
+    propDefaults: { alt: "Ada Lovelace" },
+    build: (spec, v) => {
+      const { alt, ...attrs } = propAttrs(spec, v)
+      const withIcon = v.icon === true && v.variant !== "solid"
+      const glyph = icon("UserIcon", v.size === "lg" ? 20 : v.size === "sm" ? 12 : 16)
+      return [el("Avatar", { ...attrs, alt: alt ?? "" }, withIcon ? glyph : String(v.initials) || "AL")]
+    },
   },
   badge: {
     content: [text("label", "Beta"), toggle("icon", false)],
@@ -247,20 +264,24 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   token: {
-    content: [text("label", "spacing-md"), toggle("icon", false), toggle("removable", false)],
+    content: [text("label", "spacing-md"), toggle("icon", false), toggle("avatar", false), toggle("removable", false)],
     build: (spec, v) => {
       // A removable token always names its button with the value, unless the removeLabel control says otherwise.
       const removable = v.removable === true
+      // One leading element: the avatar replaces the icon. Solid with one initial; the label names the person.
+      const avatar = v.avatar === true
+      const initial = String(v.label).charAt(0).toUpperCase() || "A"
       const { removeLabel, ...attrs } = propAttrs(spec, v)
       return [
         el(
           "Token",
           {
             ...attrs,
+            avatar: avatar ? el("Avatar", { variant: "solid", color: "blue", alt: "" }, initial) : undefined,
             onRemove: removable ? { ref: "removeToken" } : undefined,
             removeLabel: removable ? (removeLabel ?? `Remove ${String(v.label)}`) : undefined,
           },
-          v.icon && icon("RulerIcon", 12),
+          v.icon && !avatar && icon("RulerIcon", 12),
           String(v.label)
         ),
       ]
@@ -271,7 +292,9 @@ const TEMPLATES: Record<string, Template> = {
 export const hasPreview = (name: string) => name in TEMPLATES
 
 export function controlsFor(spec: ComponentSpec): Control[] {
-  return [...propControls(spec), ...(TEMPLATES[spec.name]?.content ?? [])]
+  const t = TEMPLATES[spec.name]
+  const props = propControls(spec).map((c) => (t?.propDefaults && c.name in t.propDefaults ? ({ ...c, default: t.propDefaults[c.name] } as Control) : c))
+  return [...props, ...(t?.content ?? [])]
 }
 
 export const defaultValues = (controls: Control[]): Values => Object.fromEntries(controls.map((c) => [c.name, c.default]))
@@ -285,7 +308,11 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   // The preview opens on click; a default open state would only apply on first render.
   if (name === "select") return new Set(["open", "defaultOpen"])
   if (name === "dialog" || name === "alert-dialog") return new Set(["defaultOpen"])
-  if (name === "token" && values.removable !== true) return new Set(["removeLabel"])
+  if (name === "token") {
+    return new Set([...(values.removable !== true ? ["removeLabel"] : []), ...(values.avatar === true ? ["icon"] : [])])
+  }
+  // No icon on a hue solid (DESIGN.md 5.2): the solid avatar shows initials only.
+  if (name === "avatar" && values.variant === "solid") return new Set(["icon"])
   return new Set()
 }
 

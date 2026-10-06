@@ -40,8 +40,8 @@ Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on,
 | `packages/mcp/` | MCP server | Empty (`.gitkeep`) |
 | `skills/werewolf-design/SKILL.md` | Composition rules for agents, shipped to users (DESIGN.md 15) | Pending review |
 | `components/spec.schema.json` | JSON Schema for component specs | Pending review |
-| `components/<name>.spec.json` | Component specs: props, anatomy, states, token bindings, a11y, examples | `button` (draft, pending review) |
-| `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils`, `button` (pending review) |
+| `components/<name>.spec.json` | Component specs: props, anatomy, states, token bindings, a11y, examples | One per registry component, all `draft` |
+| `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils`, `button`, `input`, `select`, `tabs`, `card`, `dialog`, `alert-dialog`, `badge`, `token` on `main`; `avatar` pending review |
 | `components.json` | Install config, declares the `@werewolf` registry (local URL until a domain is set) | Pending review |
 | `apps/docs/` | Next.js docs (`/components/<name>`, `/tokens`), serves the registry at `/r/<name>.json`, registry and spec tests | Pending review |
 
@@ -205,8 +205,8 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | CLI `npx werewolf-ui`: `init`, `add`, `theme --accent`, `tokens build --platform web\|ios\|android`, `docs`, `lint [--fix]`, all with `--yes` and `--json` | Planned | `packages/cli/` (empty) |
 | MCP server, exactly 5 tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint` | Planned | `packages/mcp/` (empty) |
 | `init` writes agent rules into the user's `AGENTS.md` and `.cursor/rules` | Planned | CLI |
-| Component specs `components/<name>.spec.json` (props, variants, slots, states, token bindings, a11y role, examples) | Pending review: schema and `button` | `components/` |
-| Handwritten React components, published as the `@werewolf` registry (`components.json`) | Pending review: `button`. Next: input, card, dialog, badge (after Button review) | `registry/werewolf/` |
+| Component specs `components/<name>.spec.json` (props, variants, slots, states, token bindings, a11y role, examples) | Draft specs for every registry component; schema gains `compoundVariants` (pending review) | `components/` |
+| Handwritten React components, published as the `@werewolf` registry (`components.json`) | On `main`: Button, Input, Select, Tabs, Card, Dialog, AlertDialog, Badge, Token. Avatar pending review. Next: the build order in `docs/component-backlog.md` | `registry/werewolf/` |
 | Docs (Next.js) from specs | `/components/<name>` interactive docs, `/tokens` | `apps/docs/` |
 | `llms.txt`, a `.md` per docs page | Planned | |
 | Registry item that installs the tokens into a consumer app | Planned (with `npx werewolf-ui init`) | |

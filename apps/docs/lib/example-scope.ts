@@ -29,6 +29,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/registry/werewolf/ui/alert-dialog"
+import { Avatar } from "@/registry/werewolf/ui/avatar"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/registry/werewolf/ui/card"
@@ -69,6 +70,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   AlertDialogFooter: { component: AlertDialogFooter, from: ui("alert-dialog") },
   AlertDialogCancel: { component: AlertDialogCancel, from: ui("alert-dialog") },
   AlertDialogAction: { component: AlertDialogAction, from: ui("alert-dialog") },
+  Avatar: { component: Avatar, from: ui("avatar") },
   Badge: { component: Badge, from: ui("badge") },
   Button: { component: Button, from: ui("button") },
   Card: { component: Card, from: ui("card") },
