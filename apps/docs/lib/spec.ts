@@ -147,6 +147,9 @@ export function utilityFor(property: string, token: string): string {
       return `font-${strip(token, "font-weight-")}`
     case "font-size":
       return `text-${strip(token, "font-size-")}`
+    // Leading tokens are ratios (body-leading 1.5), used as a variable so the line height follows the font size.
+    case "line-height":
+      return `leading-(--${token})`
     case "height":
       return `h-${strip(token, "size-")}`
     // No utility for size-target-min: the token is used as a variable, under its own name.

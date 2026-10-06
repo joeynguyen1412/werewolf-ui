@@ -1,0 +1,171 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "textarea",
+  "title": "Textarea",
+  "description": "Text field over several lines, for a description, a comment or a message. Input's field box: the same sunken fill, control border, radius, 14px text (16px on touch) and states. One line plus its padding matches the Input height of the same size.",
+  "status": "draft",
+  "element": "textarea",
+  "a11y": {
+    "role": "textbox",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves focus in and out of the textarea; inside it, Tab is not captured."
+      },
+      {
+        "keys": "Enter",
+        "action": "Starts a new line. It never submits the form."
+      }
+    ],
+    "notes": [
+      "Name it with a visible label. Inside a Field, FieldLabel points at it and FieldControl links its description and error.",
+      "A placeholder is a hint, not a label: it disappears as soon as the user types.",
+      "aria-invalid shows the danger border; pair it with error text, since the border alone relies on color. A FieldError does both.",
+      "A textarea is a replaced element, so it has no ::before hit area. It is never shorter than a control of its size.",
+      "Disabled text can still scroll, so nothing in a long value is lost from view."
+    ]
+  },
+  "anatomy": {
+    "root": "The textarea element: sunken fill, control border, radius-element, 14px text at body leading (16px on touch, so iOS doesn't zoom). Never shorter than size-element-* of its size.",
+    "placeholder": "Hint text shown when the value is empty. Colored with text-secondary, so it reaches 4.5:1 on the sunken fill."
+  },
+  "props": {
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "Padding and minimum height, matching the Input of the same size. Use the size of the other fields in the form."
+    },
+    "resize": {
+      "type": "enum",
+      "values": [
+        "none",
+        "vertical",
+        "both"
+      ],
+      "default": "vertical",
+      "description": "Which way the user can drag the corner. vertical keeps the width of the form; none for a fixed box, such as a chat composer."
+    },
+    "rows": {
+      "type": "number",
+      "default": 3,
+      "description": "Visible lines before the text scrolls. Pick it for the text you expect: 3 for a comment, 6 or more for a description."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Can't be focused or edited. Prefer readOnly for a value the user should still read and copy."
+    },
+    "readOnly": {
+      "type": "boolean",
+      "default": false,
+      "description": "Can be focused, scrolled and copied, but not edited. Same look as an editable textarea."
+    }
+  },
+  "states": [
+    "default",
+    "focus-visible",
+    "disabled",
+    "invalid"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-sunken",
+        "border-color": "color-border-control",
+        "border-radius": "radius-element",
+        "border-width": "border-width",
+        "color": "color-text-primary",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "line-height": "body-leading",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "placeholder": {
+        "color": "color-text-secondary"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "root": {
+            "min-height": "size-element-sm",
+            "padding-inline": "spacing-md",
+            "padding-block": "spacing-xs"
+          }
+        },
+        "md": {
+          "root": {
+            "min-height": "size-element-md",
+            "padding-inline": "spacing-md",
+            "padding-block": "spacing-sm"
+          }
+        },
+        "lg": {
+          "root": {
+            "min-height": "size-element-lg",
+            "padding-inline": "spacing-lg",
+            "padding-block": "spacing-md"
+          }
+        }
+      }
+    },
+    "states": {
+      "focus-visible": {
+        "root": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "root": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        }
+      },
+      "invalid": {
+        "root": {
+          "border-color": "color-border-danger"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Put it in a Field, so it has a visible label and its description and error are linked.",
+      "Set rows for the text you expect, so the box shows how much to write.",
+      "Use the same size as the other fields in the form."
+    ],
+    "dont": [
+      "Don't use it for a single line, such as a name or an email; use Input.",
+      "Don't use a placeholder instead of a label.",
+      "Don't make Enter submit the form; people expect a new line."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "code": "<Field className=\"w-full max-w-md\">\n  <FieldLabel>Description</FieldLabel>\n  <FieldControl>\n    <Textarea placeholder=\"What is this project about?\" />\n  </FieldControl>\n  <FieldDescription>Shown on the project card.</FieldDescription>\n</Field>"
+    },
+    {
+      "title": "With an error",
+      "description": "The error text marks the textarea invalid and is read after its name.",
+      "code": "<Field className=\"w-full max-w-md\" required>\n  <FieldLabel>Reason for leaving</FieldLabel>\n  <FieldControl>\n    <Textarea rows={4} />\n  </FieldControl>\n  <FieldError>Tell us in a sentence or two.</FieldError>\n</Field>"
+    },
+    {
+      "title": "Read only",
+      "description": "Focusable and copyable, but not editable.",
+      "code": "<Field className=\"w-full max-w-md\">\n  <FieldLabel>Webhook payload</FieldLabel>\n  <FieldControl>\n    <Textarea readOnly rows={4} defaultValue=\"event: project.created\" />\n  </FieldControl>\n</Field>"
+    },
+    {
+      "title": "Disabled",
+      "code": "<Field className=\"w-full max-w-md\" disabled>\n  <FieldLabel>Notes</FieldLabel>\n  <FieldControl>\n    <Textarea defaultValue=\"Archived projects can't be edited.\" />\n  </FieldControl>\n</Field>"
+    }
+  ]
+}

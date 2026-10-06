@@ -333,6 +333,26 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  textarea: {
+    // Inside a Field, as the spec asks: the label and description link to the textarea on their own.
+    content: [text("label", "Description"), text("placeholder", "What is this project about?"), toggle("error", false)],
+    build: (spec, v) => {
+      const { rows, ...attrs } = propAttrs(spec, v)
+      // Number props print as numbers: rows={6}, not rows="6".
+      const lines = rows !== undefined && !Number.isNaN(Number(rows)) ? Number(rows) : undefined
+      return [
+        el(
+          "Field",
+          { className: "w-full max-w-md" },
+          el("FieldLabel", {}, String(v.label) || "Label"),
+          el("FieldControl", {}, el("Textarea", { ...attrs, rows: lines, placeholder: String(v.placeholder) || undefined })),
+          v.error === true
+            ? el("FieldError", {}, "Tell us in a sentence or two.")
+            : el("FieldDescription", {}, "Shown on the project card.")
+        ),
+      ]
+    },
+  },
   token: {
     content: [text("label", "spacing-md"), toggle("icon", false), toggle("avatar", false), toggle("removable", false)],
     build: (spec, v) => {
