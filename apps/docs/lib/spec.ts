@@ -113,10 +113,13 @@ const PART_VARIANT: Record<string, string> = {
   ellipsis: "",
   // Combobox: the text shown when nothing matches.
   empty: "",
-  // Table: a header cell, a data cell and the caption.
+  // Table: a header cell, a data cell, the caption, the sort button in a header, and the bars above and below it.
   head: "",
   cell: "",
   caption: "",
+  sort: "",
+  toolbar: "",
+  actions: "",
   // Progress: the column that holds the label row and the track, and the value text at the end of the label row.
   // Separator with a label: the row around it, and the line on each side. Skeleton: the column of text lines.
   wrapper: "",

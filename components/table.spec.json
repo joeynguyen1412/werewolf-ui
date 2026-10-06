@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "table",
   "title": "Table",
-  "description": "Rows of data that compare along columns: members, invoices, deployments. Rows run edge to edge with a divider under each, header text is secondary, and a body row takes the neutral hover overlay. Numbers sit at the end of their cell in mono with tabular figures.",
+  "description": "Rows of data that compare along columns: members, invoices, deployments. Rows run edge to edge with a divider under each, header text is secondary, and a body row takes the neutral hover overlay. Cells hold any component: an Avatar and a name, a Badge, a Checkbox to pick the row, a DropdownMenu of row actions. Headers can sort, a TableToolbar above and below holds search, actions, the count and Pagination, and TableEmpty says when there are no rows.",
   "status": "draft",
   "element": "table",
   "a11y": {
@@ -10,23 +10,36 @@
     "keyboard": [
       {
         "keys": "Tab",
-        "action": "Moves through the controls inside cells; the table itself is not focusable."
+        "action": "Moves through the sort buttons in the headers and the controls inside cells; the table itself is not focusable."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "On a sortable header, sorts by that column."
       }
     ],
     "notes": [
       "A native table: screen readers read each cell with its column header. TableHead sets scope=\"col\" by default; set scope=\"row\" on a header cell that names its row.",
       "Name the table with a TableCaption, or aria-label or aria-labelledby when the name is a heading above it.",
-      "A wide table scrolls sideways inside its container instead of widening the page."
+      "A wide table scrolls sideways inside its container instead of widening the page.",
+      "A sortable header is a button inside the header cell; the cell carries aria-sort (ascending or descending) only for the column the table is sorted by.",
+      "Pick rows with a Checkbox in a fit cell, named for its row (Select Ada Lovelace); a header Checkbox picks every row. selected only paints the row: the Checkbox tells screen readers.",
+      "Give an icon-only actions button a name with the row in it: Actions for Ada Lovelace.",
+      "TableEmpty is one row across every column, so the table still has its headers when nothing matches."
     ]
   },
   "anatomy": {
     "root": "Table: a full-width table, 14px primary text, inside a container that scrolls sideways.",
     "header": "TableHeader: the header rows. They don't highlight on hover.",
-    "row": "TableRow: a row with a divider under it and the neutral hover overlay. The last body row has no divider.",
+    "row": "TableRow: a row with a divider under it and the neutral hover overlay. The last body row has no divider. selected fills it with the muted accent and its strong text color.",
     "head": "TableHead: a header cell, the md control height, 13px medium secondary text on one line.",
-    "cell": "TableCell: a data cell, px-md py-sm. align sets start, center or end; numeric sets mono, tabular figures and end.",
+    "cell": "TableCell: a data cell, px-md py-sm, that holds text or any component. align sets start, center or end; numeric sets mono, tabular figures and end; fit shrinks the column to its content.",
     "footer": "TableFooter: totals on the sunken fill, medium text, a divider above.",
-    "caption": "TableCaption: the name of the table, under it, 13px secondary text."
+    "caption": "TableCaption: the name of the table, under it, 13px secondary text.",
+    "sort": "With onSort: a button in the header cell with the header's text and a caret, primary text on hover, a size-target-min hit area.",
+    "icon": "The sort caret: Phosphor CaretUpDown, CaretUp or CaretDown, 16px, regular, secondary.",
+    "empty": "TableEmpty: one row across colSpan columns, 13px secondary text, centered, py-2xl.",
+    "toolbar": "TableToolbar: a row above or below the table, gap-sm, that wraps: a search Input, filters, the count of results.",
+    "actions": "TableActions: the end of a toolbar, gap-sm: buttons that act on the table, or Pagination."
   },
   "props": {
     "align": {
@@ -43,9 +56,40 @@
       "type": "boolean",
       "default": false,
       "description": "Set on TableHead and TableCell. A number column: end-aligned, mono, tabular figures, so digits line up."
+    },
+    "fit": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on TableHead and TableCell. The column takes only the room its content needs: a Checkbox, a row's actions."
+    },
+    "sortDirection": {
+      "type": "enum",
+      "values": [
+        "none",
+        "ascending",
+        "descending"
+      ],
+      "default": "none",
+      "description": "Set on a sortable TableHead. How the table is sorted by this column; sets aria-sort and the caret."
+    },
+    "onSort": {
+      "type": "function",
+      "description": "Set on TableHead. Makes the header a button that sorts by the column. Sort the rows yourself, then set sortDirection."
+    },
+    "selected": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on TableRow. The row is picked with its Checkbox: the muted accent fill."
+    },
+    "colSpan": {
+      "type": "number",
+      "description": "Set on TableEmpty. How many columns the table has, so the row spans them all."
     }
   },
   "slots": {
+    "toolbar": {
+      "description": "TableToolbar above the table (search, filters, TableActions with buttons) and one below it (the count, TableActions with Pagination)."
+    },
     "header": {
       "description": "TableHeader with one TableRow of TableHead cells."
     },
@@ -55,11 +99,18 @@
     },
     "caption": {
       "description": "TableCaption, or aria-label on Table."
+    },
+    "cells": {
+      "description": "Any component in a TableCell: Avatar with a name, Badge, Checkbox in a fit cell, a DropdownMenu of row actions in a fit cell at the end."
+    },
+    "empty": {
+      "description": "TableEmpty in TableBody when there are no rows."
     }
   },
   "states": [
     "default",
-    "hover"
+    "hover",
+    "focus-visible"
   ],
   "tokens": {
     "base": {
@@ -94,12 +145,42 @@
       "caption": {
         "font-size": "font-size-sm",
         "color": "color-text-secondary"
+      },
+      "sort": {
+        "border-radius": "radius-inner",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "empty": {
+        "padding-inline": "spacing-md",
+        "padding-block": "spacing-2xl",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      },
+      "toolbar": {
+        "gap": "spacing-sm"
+      },
+      "actions": {
+        "gap": "spacing-sm"
       }
     },
     "states": {
       "hover": {
         "row": {
           "overlay": "color-overlay-hover"
+        },
+        "sort": {
+          "color": "color-text-primary"
+        }
+      },
+      "focus-visible": {
+        "sort": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
         }
       }
     }
@@ -108,7 +189,9 @@
     "do": [
       "Use numeric on every cell of a number column, the header too.",
       "Put the table on a surface with its own edge (a Card, a page section); the table has none.",
-      "Name it with a caption, or aria-label when a heading above says what it is."
+      "Name it with a caption, or aria-label when a heading above says what it is.",
+      "Put search and the main action in a TableToolbar above the table, and the count with Pagination in one below.",
+      "Use fit for a Checkbox column and an actions column, so the data columns get the width."
     ],
     "dont": [
       "Don't wrap each row in a Card; rows are the layout.",
@@ -120,6 +203,15 @@
     {
       "title": "Invoices",
       "code": "<Table>\n  <TableCaption>Invoices for 2026.</TableCaption>\n  <TableHeader>\n    <TableRow>\n      <TableHead>Invoice</TableHead>\n      <TableHead>Status</TableHead>\n      <TableHead numeric>Amount</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    <TableRow>\n      <TableCell>INV-001</TableCell>\n      <TableCell>\n        <Badge variant=\"success\">Paid</Badge>\n      </TableCell>\n      <TableCell numeric>$250.00</TableCell>\n    </TableRow>\n    <TableRow>\n      <TableCell>INV-002</TableCell>\n      <TableCell>\n        <Badge variant=\"warning\">Due</Badge>\n      </TableCell>\n      <TableCell numeric>$1,200.00</TableCell>\n    </TableRow>\n  </TableBody>\n  <TableFooter>\n    <TableRow>\n      <TableCell>Total</TableCell>\n      <TableCell />\n      <TableCell numeric>$1,450.00</TableCell>\n    </TableRow>\n  </TableFooter>\n</Table>"
+    },
+    {
+      "title": "Members",
+      "description": "Search and an action above, a Checkbox column, a sortable name, an Avatar and an email in one cell, a Badge, row actions at the end, and the count with Pagination below.",
+      "code": "<div className=\"flex w-full flex-col gap-md\">\n  <TableToolbar>\n    <Input aria-label=\"Search members\" placeholder=\"Search members\" leadingIcon={<MagnifyingGlassIcon size={16} weight=\"regular\" />} className=\"max-w-xs\" />\n    <TableActions>\n      <Button>Invite</Button>\n    </TableActions>\n  </TableToolbar>\n  <Table aria-label=\"Members\">\n    <TableHeader>\n      <TableRow>\n        <TableHead fit>\n          <Checkbox aria-label=\"Select all members\" defaultChecked=\"indeterminate\" />\n        </TableHead>\n        <TableHead sortDirection=\"ascending\" onSort={sortBy}>Name</TableHead>\n        <TableHead>Role</TableHead>\n        <TableHead fit>\n          <span className=\"sr-only\">Actions</span>\n        </TableHead>\n      </TableRow>\n    </TableHeader>\n    <TableBody>\n      <TableRow selected>\n        <TableCell fit>\n          <Checkbox aria-label=\"Select Ada Lovelace\" defaultChecked />\n        </TableCell>\n        <TableCell>\n          <div className=\"flex items-center gap-sm\">\n            <Avatar alt=\"\" color=\"blue\">AL</Avatar>\n            <div className=\"flex flex-col\">\n              <span className=\"font-medium\">Ada Lovelace</span>\n              <span className=\"text-sm text-text-secondary\">ada@example.com</span>\n            </div>\n          </div>\n        </TableCell>\n        <TableCell>\n          <Badge>Owner</Badge>\n        </TableCell>\n        <TableCell fit>\n          <DropdownMenu>\n            <DropdownMenuTrigger asChild>\n              <Button variant=\"ghost\" size=\"sm\" iconOnly aria-label=\"Actions for Ada Lovelace\">\n                <DotsThreeIcon size={16} weight=\"regular\" />\n              </Button>\n            </DropdownMenuTrigger>\n            <DropdownMenuContent align=\"end\">\n              <DropdownMenuItem>Change role</DropdownMenuItem>\n              <DropdownMenuItem destructive>Remove from team</DropdownMenuItem>\n            </DropdownMenuContent>\n          </DropdownMenu>\n        </TableCell>\n      </TableRow>\n      <TableRow>\n        <TableCell fit>\n          <Checkbox aria-label=\"Select Grace Hopper\" />\n        </TableCell>\n        <TableCell>\n          <div className=\"flex items-center gap-sm\">\n            <Avatar alt=\"\" color=\"green\">GH</Avatar>\n            <div className=\"flex flex-col\">\n              <span className=\"font-medium\">Grace Hopper</span>\n              <span className=\"text-sm text-text-secondary\">grace@example.com</span>\n            </div>\n          </div>\n        </TableCell>\n        <TableCell>\n          <Badge variant=\"outline\">Editor</Badge>\n        </TableCell>\n        <TableCell fit>\n          <DropdownMenu>\n            <DropdownMenuTrigger asChild>\n              <Button variant=\"ghost\" size=\"sm\" iconOnly aria-label=\"Actions for Grace Hopper\">\n                <DotsThreeIcon size={16} weight=\"regular\" />\n              </Button>\n            </DropdownMenuTrigger>\n            <DropdownMenuContent align=\"end\">\n              <DropdownMenuItem>Change role</DropdownMenuItem>\n              <DropdownMenuItem destructive>Remove from team</DropdownMenuItem>\n            </DropdownMenuContent>\n          </DropdownMenu>\n        </TableCell>\n      </TableRow>\n    </TableBody>\n  </Table>\n  <TableToolbar>\n    <span className=\"text-sm text-text-secondary\">2 of 24 members</span>\n    <TableActions>\n      <Pagination page={1} pageCount={12} onPageChange={goToPage} />\n    </TableActions>\n  </TableToolbar>\n</div>"
+    },
+    {
+      "title": "No results",
+      "code": "<Table aria-label=\"Members\">\n  <TableHeader>\n    <TableRow>\n      <TableHead>Name</TableHead>\n      <TableHead>Role</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    <TableEmpty colSpan={2}>No members match your search.</TableEmpty>\n  </TableBody>\n</Table>"
     }
   ]
 }

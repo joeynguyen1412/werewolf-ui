@@ -613,11 +613,12 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   table: {
-    // A short invoice table; align applies to the Status column, numeric to the Amount column, where it starts on.
+    // A short invoice table. sortDirection goes on the Invoice header (sortable), align on Status, numeric on Amount,
+    // fit on the actions column, selected on the first row. numeric starts on.
     content: [],
     propDefaults: { numeric: true },
     build: (spec, v) => {
-      const { align, numeric } = propAttrs(spec, v)
+      const { align, numeric, fit, sortDirection, selected } = propAttrs(spec, v)
       const rows = [
         { id: "INV-001", status: "Paid", amount: "$250.00" },
         { id: "INV-002", status: "Due", amount: "$1,200.00" },
@@ -625,18 +626,36 @@ const TEMPLATES: Record<string, Template> = {
       return [
         el(
           "Table",
-          { className: "max-w-md" },
+          { className: "max-w-lg" },
           el("TableCaption", {}, "Invoices for 2026."),
           el(
             "TableHeader",
             {},
-            el("TableRow", {}, el("TableHead", {}, "Invoice"), el("TableHead", { align }, "Status"), el("TableHead", { numeric }, "Amount"))
+            el(
+              "TableRow",
+              {},
+              el("TableHead", { sortDirection, onSort: { ref: "sortBy" } }, "Invoice"),
+              el("TableHead", { align }, "Status"),
+              el("TableHead", { numeric }, "Amount"),
+              el("TableHead", { fit }, el("span", { className: "sr-only" }, "Actions"))
+            )
           ),
           el(
             "TableBody",
             {},
-            ...rows.map((row) =>
-              el("TableRow", {}, el("TableCell", {}, row.id), el("TableCell", { align }, row.status), el("TableCell", { numeric }, row.amount))
+            ...rows.map((row, i) =>
+              el(
+                "TableRow",
+                { selected: i === 0 ? selected : undefined },
+                el("TableCell", {}, row.id),
+                el("TableCell", { align }, row.status),
+                el("TableCell", { numeric }, row.amount),
+                el(
+                  "TableCell",
+                  { fit },
+                  el("Button", { variant: "ghost", size: "sm", iconOnly: true, "aria-label": `Actions for ${row.id}` }, icon("DotsThreeIcon", 16))
+                )
+              )
             )
           )
         ),

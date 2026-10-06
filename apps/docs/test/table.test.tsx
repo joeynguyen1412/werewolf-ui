@@ -3,19 +3,28 @@ import { describe, expect, test } from "vitest"
 
 import spec from "../../../components/table.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
+import { parseJsx, renderJsx } from "@/lib/jsx-lite"
+import { scopeComponents } from "@/lib/example-scope"
 import {
   Table,
+  TableActions,
   TableBody,
   TableCell,
+  TableEmpty,
   TableHead,
   TableHeader,
   TableRow,
+  TableToolbar,
+  tableActionsClassName,
   tableCaptionClassName,
   tableCellVariants,
   tableClassName,
+  tableEmptyClassName,
   tableFooterClassName,
   tableHeadVariants,
   tableRowClassName,
+  tableSortButtonClassName,
+  tableToolbarClassName,
 } from "@/registry/werewolf/ui/table"
 
 const tableSpec = spec as ComponentSpec
@@ -67,6 +76,69 @@ describe("Table markup", () => {
   })
 })
 
+describe("Table slots", () => {
+  test("a sortable header is a button with a caret; aria-sort only on the sorted column", () => {
+    const sorted = html(
+      <TableHead sortDirection="descending" onSort={() => {}}>
+        Name
+      </TableHead>
+    )
+    expect(sorted).toMatch(/^<th data-slot="table-head" scope="col" aria-sort="descending"[^>]*><button type="button" data-slot="table-sort"[^>]*>Name<svg/)
+    const unsorted = html(<TableHead onSort={() => {}}>Role</TableHead>)
+    expect(unsorted).not.toContain("aria-sort")
+    expect(unsorted).toContain("<button")
+    expect(html(<TableHead>Role</TableHead>)).not.toContain("<button")
+  })
+
+  test("a sort button keeps a size-target-min hit area and the caret is decorative", () => {
+    expect(tableSortButtonClassName.split(" ")).toEqual(expect.arrayContaining(["before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"]))
+    expect(html(<TableHead onSort={() => {}}>Role</TableHead>)).toMatch(/<svg[^>]* aria-hidden="true"/)
+  })
+
+  test("selected paints the row with the muted accent and its strong text color", () => {
+    expect(html(<TableRow selected />)).toContain(`data-selected=""`)
+    expect(tableRowClassName.split(" ")).toEqual(expect.arrayContaining(["data-selected:bg-accent-muted", "data-selected:text-text-on-muted"]))
+    expect(html(<TableRow />)).not.toContain(`data-selected=""`)
+  })
+
+  test("fit shrinks a column to its content", () => {
+    expect(tableCellVariants({ fit: true }).split(" ")).toEqual(expect.arrayContaining(["w-px", "whitespace-nowrap"]))
+  })
+
+  test("TableEmpty is one row across every column", () => {
+    expect(html(<TableEmpty colSpan={3}>No members match your search.</TableEmpty>)).toMatch(
+      /^<tr data-slot="table-empty"><td colSpan="3" class="[^"]+">No members match your search\.<\/td><\/tr>$/
+    )
+  })
+
+  test("a toolbar wraps, and TableActions sits at its end", () => {
+    const out = html(
+      <TableToolbar>
+        <span>2 of 24</span>
+        <TableActions>
+          <button type="button">Invite</button>
+        </TableActions>
+      </TableToolbar>
+    )
+    expect(out).toMatch(/^<div data-slot="table-toolbar"/)
+    expect(tableToolbarClassName.split(" ")).toContain("flex-wrap")
+    expect(tableActionsClassName.split(" ")).toContain("ms-auto")
+  })
+
+  test("every Checkbox and icon button in an example is named", () => {
+    for (const example of tableSpec.examples) {
+      const out = renderToStaticMarkup(
+        <>{renderJsx(parseJsx(example.code), { components: scopeComponents, values: { sortBy: () => {}, goToPage: () => {} } })}</>
+      )
+      for (const [tag] of out.matchAll(/<button[^>]*role="checkbox"[^>]*>/g)) expect(tag, example.title).toMatch(/aria-label="[^"]+"/)
+      for (const [, attrs, inner] of out.matchAll(/<button([^>]*)>((?:(?!<\/button>).)*)<\/button>/g)) {
+        const named = /aria-label="[^"]+"/.test(attrs) || inner.replace(/<[^>]+>/g, "").trim().length > 0
+        expect(named, `${example.title}: ${attrs}`).toBe(true)
+      }
+    }
+  })
+})
+
 describe("Table matches components/table.spec.json", () => {
   test("every bound token is a class on its part", () => {
     const byPart: Record<string, Set<string>> = {
@@ -76,6 +148,11 @@ describe("Table matches components/table.spec.json", () => {
       cell: new Set(tableCellVariants().split(" ")),
       footer: new Set(tableFooterClassName.split(" ")),
       caption: new Set(tableCaptionClassName.split(" ")),
+      sort: new Set(tableSortButtonClassName.split(" ")),
+      icon: new Set(tableSortButtonClassName.split(" ")),
+      empty: new Set(tableEmptyClassName.split(" ")),
+      toolbar: new Set(tableToolbarClassName.split(" ")),
+      actions: new Set(tableActionsClassName.split(" ")),
     }
     const missing = bindingsFor(tableSpec, {})
       .filter((b) => !byPart[b.part]?.has(b.className))

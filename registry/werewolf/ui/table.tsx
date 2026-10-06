@@ -1,5 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
+// The ssr entry needs no React context, so Table stays usable in Server Components (DESIGN.md 9.1).
+import { CaretDownIcon, CaretUpDownIcon, CaretUpIcon } from "@phosphor-icons/react/ssr"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -14,12 +16,17 @@ const tableHeaderClassName = "[&_tr]:hover:bg-none"
 const tableBodyClassName = "[&_tr:last-child]:border-b-0"
 const tableFooterClassName = "border-t border-border bg-background-sunken font-medium [&_tr]:border-b-0 [&_tr]:hover:bg-none"
 
-// Not transition-colors: a row can hold controls, and it would fade their focus ring in from the text color.
-const tableRowClassName = "border-b border-border transition-[background-color] duration-fast ease-standard hover:overlay-hover"
+// Not transition-colors: a row can hold controls, and it would fade their focus ring in from the text color. A
+// selected row takes the muted accent, with its own strong text color.
+const tableRowClassName = [
+  "border-b border-border transition-[background-color] duration-fast ease-standard hover:overlay-hover",
+  "data-selected:bg-accent-muted data-selected:text-text-on-muted",
+].join(" ")
 
 const tableCaptionClassName = "mt-md text-sm text-text-secondary"
 
-// Numbers end-aligned in mono with tabular figures, so digits line up down a column.
+// Numbers end-aligned in mono with tabular figures, so digits line up down a column. fit shrinks a column to its
+// content: a checkbox, a row's actions.
 const tableCellCva = cva("align-middle", {
   variants: {
     align: {
@@ -31,10 +38,15 @@ const tableCellCva = cva("align-middle", {
       true: "font-mono text-end tabular-nums",
       false: "",
     },
+    fit: {
+      true: "w-px whitespace-nowrap",
+      false: "",
+    },
   },
   defaultVariants: {
     align: "start",
     numeric: false,
+    fit: false,
   },
 })
 
@@ -43,6 +55,23 @@ const tableDataClassName = "px-md py-sm"
 
 const tableHeadVariants = (...args: Parameters<typeof tableCellCva>) => cn(tableCellCva(...args), tableHeadClassName)
 const tableCellVariants = (...args: Parameters<typeof tableCellCva>) => cn(tableCellCva(...args), tableDataClassName)
+
+// A sortable header is a button with the header's text and a caret, pulled into the cell's padding so the label
+// stays where it was. Hover shows primary text; the 24px hit area keeps it a target.
+const tableSortButtonClassName = [
+  "relative -mx-xs inline-flex items-center gap-xs rounded-inner px-xs",
+  "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
+  "transition-[color] duration-fast ease-standard",
+  "outline-hidden hover:text-text-primary focus-visible:focus-ring",
+  "[&_svg]:shrink-0 [&_svg]:text-icon-secondary",
+].join(" ")
+
+// The bars above and below a table: search, filters and actions on top; the count and Pagination under it.
+const tableToolbarClassName = "flex flex-wrap items-center gap-sm"
+const tableActionsClassName = "ms-auto flex flex-wrap items-center gap-sm"
+
+// One full-width row when there is nothing to show.
+const tableEmptyClassName = "px-md py-2xl text-center text-sm text-text-secondary"
 
 type CellProps = VariantProps<typeof tableCellCva>
 
@@ -67,36 +96,105 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return <tfoot data-slot="table-footer" className={cn(tableFooterClassName, className)} {...props} />
 }
 
-function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
-  return <tr data-slot="table-row" className={cn(tableRowClassName, className)} {...props} />
+type TableRowProps = React.ComponentProps<"tr"> & {
+  /** Picked with the row's Checkbox: the muted accent fill. The Checkbox says so to screen readers. */
+  selected?: boolean
 }
 
-// Column headers default to scope="col", so screen readers read them with each cell.
-function TableHead({ className, align, numeric, scope = "col", ...props }: React.ComponentProps<"th"> & CellProps) {
-  return <th data-slot="table-head" scope={scope} className={cn(tableHeadVariants({ align, numeric }), className)} {...props} />
+function TableRow({ className, selected = false, ...props }: TableRowProps) {
+  return <tr data-slot="table-row" data-selected={selected ? "" : undefined} className={cn(tableRowClassName, className)} {...props} />
 }
 
-function TableCell({ className, align, numeric, ...props }: React.ComponentProps<"td"> & CellProps) {
-  return <td data-slot="table-cell" className={cn(tableCellVariants({ align, numeric }), className)} {...props} />
+type SortDirection = "ascending" | "descending" | "none"
+
+type TableHeadProps = React.ComponentProps<"th"> &
+  CellProps & {
+    /** How the column is sorted. Sets aria-sort and picks the caret. */
+    sortDirection?: SortDirection
+    /** Makes the header a button that sorts by the column. */
+    onSort?: () => void
+  }
+
+const SORT_ICONS = { ascending: CaretUpIcon, descending: CaretDownIcon, none: CaretUpDownIcon } as const
+
+// Column headers default to scope="col", so screen readers read them with each cell. aria-sort only on the column
+// the table is sorted by.
+function TableHead({ className, align, numeric, fit, scope = "col", sortDirection, onSort, children, ...props }: TableHeadProps) {
+  const SortIcon = SORT_ICONS[sortDirection ?? "none"]
+  return (
+    <th
+      data-slot="table-head"
+      scope={scope}
+      aria-sort={sortDirection && sortDirection !== "none" ? sortDirection : undefined}
+      className={cn(tableHeadVariants({ align, numeric, fit }), className)}
+      {...props}
+    >
+      {onSort ? (
+        <button type="button" data-slot="table-sort" onClick={onSort} className={tableSortButtonClassName}>
+          {children}
+          <SortIcon size={16} weight="regular" aria-hidden="true" />
+        </button>
+      ) : (
+        children
+      )}
+    </th>
+  )
+}
+
+function TableCell({ className, align, numeric, fit, ...props }: React.ComponentProps<"td"> & CellProps) {
+  return <td data-slot="table-cell" className={cn(tableCellVariants({ align, numeric, fit }), className)} {...props} />
 }
 
 function TableCaption({ className, ...props }: React.ComponentProps<"caption">) {
   return <caption data-slot="table-caption" className={cn(tableCaptionClassName, className)} {...props} />
 }
 
+type TableEmptyProps = Omit<React.ComponentProps<"td">, "colSpan"> & {
+  /** How many columns the table has, so the row spans them all. */
+  colSpan: number
+}
+
+// Goes in TableBody in place of the rows: "No members match your search."
+function TableEmpty({ className, colSpan, ...props }: TableEmptyProps) {
+  return (
+    <tr data-slot="table-empty">
+      <td colSpan={colSpan} className={cn(tableEmptyClassName, className)} {...props} />
+    </tr>
+  )
+}
+
+function TableToolbar({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="table-toolbar" className={cn(tableToolbarClassName, className)} {...props} />
+}
+
+// The end of a toolbar: buttons that act on the table, or Pagination.
+function TableActions({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="table-actions" className={cn(tableActionsClassName, className)} {...props} />
+}
+
 export {
   Table,
+  TableActions,
   TableBody,
   TableCaption,
   TableCell,
+  TableEmpty,
   TableFooter,
   TableHead,
   TableHeader,
   TableRow,
+  TableToolbar,
+  tableActionsClassName,
   tableCaptionClassName,
   tableCellVariants,
   tableClassName,
+  tableEmptyClassName,
   tableFooterClassName,
   tableHeadVariants,
   tableRowClassName,
+  tableSortButtonClassName,
+  tableToolbarClassName,
+  type SortDirection,
+  type TableHeadProps,
+  type TableRowProps,
 }
