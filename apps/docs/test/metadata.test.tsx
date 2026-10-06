@@ -27,7 +27,6 @@ type Orientation = "horizontal" | "vertical"
 const orientations = metadataSpec.props.orientation.values as Orientation[]
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 
-// Parse the markup, so the tests read the tree instead of matching strings.
 function dom(node: React.ReactElement) {
   const host = document.createElement("div")
   host.innerHTML = html(node)
