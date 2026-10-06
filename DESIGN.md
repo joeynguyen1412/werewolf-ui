@@ -84,9 +84,9 @@ Example values: violet fixture, dark / light.
 | --- | --- | --- | --- |
 | `color-background-page` | App canvas, the bottom layer | `#0a0a0c` | `#ffffff` |
 | `color-background-surface` | Cards, panels, table rows | `#111113` | `#fafafd` |
-| `color-background-raised` | Popovers, menus, dropdowns, tooltips | `#18181b` | `#ffffff` |
+| `color-background-raised` | Popovers, menus, dropdowns | `#18181b` | `#ffffff` |
 | `color-background-sunken` | Inputs, wells, code blocks | `#060607` | `#f4f4f7` |
-| `color-background-inverse` | Inverted surfaces such as toasts | `#f5f5f8` | `#171719` |
+| `color-background-inverse` | Inverted surfaces such as tooltips and toasts | `#f5f5f8` | `#171719` |
 | `color-text-primary` | Body text and headings | `#f5f5f8` | `#171719` |
 | `color-text-secondary` | Supporting text, descriptions | `#a4a4a8` | `#5d5d60` |
 | `color-text-tertiary` | Hints, metadata, placeholders (see 13) | `#747477` | `#868689` |
