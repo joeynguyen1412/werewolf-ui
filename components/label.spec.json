@@ -1,0 +1,177 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "label",
+  "title": "Label",
+  "description": "The visible name of a form control: 13px medium text that stays on screen while the user types. Marks a required field with an asterisk, or an optional one with \"(optional)\", and can add an info button with a tooltip for extra help. Inside a Field, use FieldLabel, which points at the control on its own.",
+  "status": "draft",
+  "element": "label",
+  "a11y": {
+    "role": "generic",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "With tooltip: moves focus to the info button and opens the tooltip."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "With tooltip: opens or closes the tooltip."
+      },
+      {
+        "keys": "Escape",
+        "action": "With tooltip: closes the tooltip."
+      }
+    ],
+    "notes": [
+      "htmlFor must match the id of the control, so a press on the label focuses the control and screen readers read the label as its name. Inside a Field, FieldLabel sets it.",
+      "The required asterisk is a shape, so it never relies on color, and it is hidden from screen readers. Set required on the control too: that is what screen readers announce.",
+      "\"(optional)\" stays in the accessible name, since no attribute says a field is optional.",
+      "A placeholder is not a label: it disappears as soon as the user types.",
+      "The info button sits outside the label element, so its name never becomes part of the control's name. The type requires tooltipLabel with tooltip, and the label should include the field: About API keys.",
+      "The tooltip opens on hover and focus, and a press toggles it, so it works on touch screens too. Its text is read as the button's description.",
+      "Keep what the user needs to fill the field in a description under it (FieldDescription), not only in the tooltip."
+    ]
+  },
+  "anatomy": {
+    "root": "The label element: 13px medium primary text, the marker after it with a small gap. With a tooltip, the root is a row that holds the label and the info button.",
+    "marker": "The required asterisk, in the label's own color, hidden from screen readers.",
+    "optional": "\"(optional)\" in regular weight and secondary text.",
+    "info": "Optional info button after the label: a 20px circle around a 16px Phosphor info icon in the secondary icon color, neutral hover and pressed overlays, focus ring. Opens the tooltip.",
+    "hitArea": "Transparent ::before centered on the info button, never smaller than size-target-min (24px on mouse, 44px on touch)."
+  },
+  "props": {
+    "htmlFor": {
+      "type": "string",
+      "description": "The id of the control this label names. FieldLabel sets it for you."
+    },
+    "required": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shows an asterisk after the text. Also set required on the control. Can't be combined with optional."
+    },
+    "optional": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shows \"(optional)\" after the text, for a form where most fields are required. Mark the few required fields or the few optional ones, not both."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Dims the label to match a disabled control. Sets data-disabled."
+    },
+    "tooltip": {
+      "type": "node",
+      "description": "Extra help behind an info button after the label, such as where to find a value. A few words of plain text. Needs tooltipLabel."
+    },
+    "tooltipLabel": {
+      "type": "string",
+      "description": "Name of the info button, with the field in it: About API keys. Required with tooltip."
+    }
+  },
+  "slots": {
+    "label": {
+      "description": "The name of the field, in sentence case and without a colon: Email, Project name.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "disabled"
+  ],
+  "stateAttributes": {
+    "disabled": "data-disabled"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary",
+        "gap": "spacing-xs"
+      },
+      "optional": {
+        "font-weight": "font-weight-regular",
+        "color": "color-text-secondary"
+      },
+      "info": {
+        "color": "color-icon-secondary",
+        "border-radius": "radius-full",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      }
+    },
+    "states": {
+      "hover": {
+        "info": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "info": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "focus-visible": {
+        "info": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "root": {
+          "color": "color-text-disabled"
+        },
+        "optional": {
+          "color": "color-text-disabled"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Give every form control a visible label, above it or beside it.",
+      "Write the name in sentence case without a colon: Email, Project name.",
+      "Prefer Field, which wires the label, the control, its description and its error.",
+      "Mark the few required fields when most are optional, or the few optional ones when most are required.",
+      "Use the tooltip for help some users need, such as where to find a value; name its button with the field: About API keys."
+    ],
+    "dont": [
+      "Don't use a placeholder or aria-label instead of a visible label.",
+      "Don't mark both required and optional fields in one form.",
+      "Don't put a label on text that names no control; use a heading or a paragraph.",
+      "Don't hide what every user needs in the tooltip; write it in the field's description."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <Label htmlFor=\"project-name\">Project name</Label>\n  <Input id=\"project-name\" />\n</div>"
+    },
+    {
+      "title": "Required",
+      "description": "The asterisk is for sighted users; required on the input is what screen readers announce.",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <Label htmlFor=\"workspace-name\" required>\n    Workspace name\n  </Label>\n  <Input id=\"workspace-name\" required />\n</div>"
+    },
+    {
+      "title": "Optional",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <Label htmlFor=\"company\" optional>\n    Company\n  </Label>\n  <Input id=\"company\" />\n</div>"
+    },
+    {
+      "title": "Disabled",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <Label htmlFor=\"region\" disabled>\n    Region\n  </Label>\n  <Input id=\"region\" disabled defaultValue=\"Europe\" />\n</div>"
+    },
+    {
+      "title": "With a tooltip",
+      "description": "The info button names the field, and its tooltip is read as the button's description.",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <Label htmlFor=\"api-key\" tooltip=\"Find it under Settings, then API.\" tooltipLabel=\"About API keys\">\n    API key\n  </Label>\n  <Input id=\"api-key\" />\n</div>"
+    }
+  ]
+}

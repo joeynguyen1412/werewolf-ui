@@ -32,6 +32,8 @@ export type ComponentSpec = {
     /** Bindings that apply only when two or more props have given values at once: { variant: "solid", color: "blue" } */
     compoundVariants?: { when: Record<string, string>; bindings: Bindings }[]
   }
+  /** States that come from a prop instead of the browser: state -> data attribute on the root, e.g. disabled -> data-disabled */
+  stateAttributes?: Record<string, string>
   guidelines?: { do?: string[]; dont?: string[] }
   examples: { title: string; description?: string; code: string }[]
 }
@@ -84,6 +86,15 @@ const PART_VARIANT: Record<string, string> = {
   // Select: the heading of a group of options, and the line between groups.
   groupLabel: "",
   separator: "",
+  // Label and Field parts: the required marker, the field's label, its control (the element FieldControl wraps) and
+  // the error text.
+  marker: "",
+  optional: "",
+  // The info button after a label.
+  info: "",
+  label: "",
+  control: "",
+  error: "",
 }
 
 // Parts drawn by a wrapper around a native control. The control's state shows on the wrapper through :has(), so
@@ -153,6 +164,10 @@ export function utilityFor(property: string, token: string): string {
       return `pb-${strip(token, "spacing-")}`
     case "gap":
       return `gap-${strip(token, "spacing-")}`
+    case "column-gap":
+      return `gap-x-${strip(token, "spacing-")}`
+    case "row-gap":
+      return `gap-y-${strip(token, "spacing-")}`
     case "scale":
       return `scale-${strip(token, "scale-")}`
     case "backdrop-blur":
@@ -171,17 +186,35 @@ export function utilityFor(property: string, token: string): string {
 
 /**
  * Full class for one binding: motion-safe:, then the state, then the part. disabled:[&_svg]:text-icon-disabled.
- * On a wrapper part the state reads the control inside: has-disabled:[&_svg]:text-icon-disabled.
+ * On a wrapper part the state reads the control inside: has-disabled:[&_svg]:text-icon-disabled. A state the
+ * component sets as a data attribute on its root (a disabled label has no :disabled) reads that attribute:
+ * data-disabled:text-text-disabled on the root, in-data-disabled:text-text-disabled on a part inside it.
  */
-export function classFor({ state, part, property, token }: { state?: string; part: string; property: string; token: string }) {
+export function classFor({
+  state,
+  part,
+  property,
+  token,
+  stateAttribute,
+}: {
+  state?: string
+  part: string
+  property: string
+  token: string
+  stateAttribute?: string
+}) {
   if (!(part in PART_VARIANT)) throw new Error(`no class variant for part ${part}`)
   if (state && !(state in STATE_VARIANT)) throw new Error(`no class variant for state ${state}`)
   const motion = MOTION.has(property) ? "motion-safe:" : ""
-  const stateVariant = state ? `${WRAPPER_PARTS.has(part) ? "has-" : ""}${STATE_VARIANT[state]}` : ""
+  const stateVariant = !state
+    ? ""
+    : stateAttribute
+      ? `${part === "root" ? "" : "in-"}${stateAttribute}:`
+      : `${WRAPPER_PARTS.has(part) ? "has-" : ""}${STATE_VARIANT[state]}`
   return `${motion}${stateVariant}${PART_VARIANT[part]}${utilityFor(property, token)}`
 }
 
-const flatten = (bindings: Bindings, scope: string, state?: string): Binding[] =>
+const flatten = (bindings: Bindings, scope: string, state?: string, attributes: Record<string, string> = {}): Binding[] =>
   Object.entries(bindings).flatMap(([part, props]) =>
     Object.entries(props).map(([property, token]) => ({
       scope,
@@ -189,7 +222,7 @@ const flatten = (bindings: Bindings, scope: string, state?: string): Binding[] =
       part,
       property,
       token,
-      className: classFor({ state, part, property, token }),
+      className: classFor({ state, part, property, token, stateAttribute: state ? attributes[state] : undefined }),
     }))
   )
 
@@ -208,10 +241,10 @@ export function bindingsFor(spec: ComponentSpec, selection: Record<string, strin
     ...compoundVariants
       .filter(({ when }) => Object.entries(when).every(([prop, value]) => valueOf(spec, selection, prop) === value))
       .flatMap(({ when, bindings }) => flatten(bindings, Object.entries(when).map(([p, v]) => `${p}=${v}`).join(", "))),
-    ...Object.entries(states).flatMap(([state, b]) => flatten(b, state, state)),
+    ...Object.entries(states).flatMap(([state, b]) => flatten(b, state, state, spec.stateAttributes)),
     ...Object.entries(variantStates).flatMap(([prop, byValue]) => {
       const value = valueOf(spec, selection, prop)
-      return Object.entries(byValue[value] ?? {}).flatMap(([state, b]) => flatten(b, `${state} (${prop}=${value})`, state))
+      return Object.entries(byValue[value] ?? {}).flatMap(([state, b]) => flatten(b, `${state} (${prop}=${value})`, state, spec.stateAttributes))
     }),
   ]
 }

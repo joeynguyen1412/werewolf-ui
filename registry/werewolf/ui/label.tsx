@@ -1,0 +1,133 @@
+"use client"
+
+import * as React from "react"
+import { InfoIcon } from "@phosphor-icons/react"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+import { Tooltip } from "@/registry/werewolf/ui/tooltip"
+
+// Token bindings mirror components/label.spec.json. The visible name of a form control: 13px medium primary text
+// (labels are font-medium). A label has no :disabled, so disabled is a prop that sets data-disabled.
+const labelClassName = [
+  "inline-flex items-baseline gap-xs",
+  "font-sans text-sm font-medium text-text-primary",
+  "data-disabled:text-text-disabled",
+].join(" ")
+
+// "(optional)" reads as a note on the label, not part of the name: regular weight, secondary text.
+const labelOptionalClassName = "font-regular text-text-secondary in-data-disabled:text-text-disabled"
+
+// With a tooltip, the label and its info button sit side by side. The button stays outside the <label>, or its name
+// would become part of the control's name ("Email More about Email").
+const labelGroupClassName = "inline-flex items-center gap-xs"
+
+// A 20px circle around the 16px info icon, with the neutral hover and pressed overlays and a size-target-min hit area,
+// like Token's remove button. Not transition-colors: it would fade the focus ring in from the text color.
+const labelInfoClassName = [
+  "relative inline-flex size-5 shrink-0 items-center justify-center rounded-full text-icon-secondary",
+  "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
+  "transition-[background-color] duration-fast ease-standard",
+  "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
+].join(" ")
+
+// A form marks either the few required fields or the few optional ones, never both on one label. A tooltip button
+// has only an icon, so it must be named.
+type LabelProps = React.ComponentProps<"label"> & {
+  /** Matches a disabled control next to it. */
+  disabled?: boolean
+} & (
+    | {
+        /** Shows a required marker after the text. Also set required on the control: that is what screen readers announce. */
+        required?: boolean
+        optional?: undefined
+      }
+    | {
+        required?: undefined
+        /** Shows "(optional)" after the text, for a form where most fields are required. */
+        optional?: boolean
+      }
+  ) &
+  (
+    | { tooltip?: undefined; tooltipLabel?: undefined }
+    | {
+        /** Extra help behind an info button after the label. Keep what the user needs to fill the field in a description. */
+        tooltip: React.ReactNode
+        /** Name of the info button, with the field in it: "About API keys". */
+        tooltipLabel: string
+      }
+  )
+
+// FieldLabel passes its own data-slot through the label's props.
+type WithSlot = {
+  "data-slot": string
+}
+
+// The tooltip opens on hover and focus, and a press toggles it, so it also opens on touch screens, where nothing hovers.
+function LabelInfo({ content, label }: { content: React.ReactNode; label: string }) {
+  const [open, setOpen] = React.useState(false)
+  return (
+    <Tooltip content={content} open={open} onOpenChange={setOpen}>
+      <button
+        type="button"
+        data-slot="label-info"
+        aria-label={label}
+        className={labelInfoClassName}
+        onClick={(event) => {
+          // The primitive closes the tooltip on a press; a press here toggles it instead.
+          event.preventDefault()
+          setOpen((o) => !o)
+        }}
+      >
+        <InfoIcon size={16} weight="regular" />
+      </button>
+    </Tooltip>
+  )
+}
+
+function Label({ className, required = false, optional = false, disabled = false, tooltip, tooltipLabel, children, ...props }: LabelProps) {
+  const text = (
+    <>
+      {children}
+      {/* The marker is a shape, so it doesn't rely on color, and it takes the label's own color. Hidden from screen
+          readers: the control's required attribute says it once, in their words. */}
+      {required && (
+        <span data-slot="label-marker" aria-hidden="true">
+          *
+        </span>
+      )}
+      {optional && (
+        <span data-slot="label-optional" className={labelOptionalClassName}>
+          (optional)
+        </span>
+      )}
+    </>
+  )
+
+  if (!tooltip) {
+    return (
+      <label data-slot="label" data-disabled={disabled ? "" : undefined} className={cn(labelClassName, className)} {...props}>
+        {text}
+      </label>
+    )
+  }
+
+  // className and a data-slot passed in (FieldLabel's) go on the outer element, so a Field lays out the label and
+  // its button as one part.
+  const {
+    "data-slot": slot = "label",
+    ...labelProps
+  } = props as typeof props & Partial<WithSlot>
+  const group = {
+    "data-slot": slot,
+  }
+  return (
+    <span {...group} className={cn(labelGroupClassName, className)}>
+      <label data-slot="label-text" data-disabled={disabled ? "" : undefined} className={labelClassName} {...labelProps}>
+        {text}
+      </label>
+      <LabelInfo content={tooltip} label={tooltipLabel!} />
+    </span>
+  )
+}
+
+export { Label, labelClassName, labelGroupClassName, labelInfoClassName, labelOptionalClassName, type LabelProps }
