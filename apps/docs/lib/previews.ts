@@ -62,6 +62,41 @@ const toNumber = (value: AttrValue | undefined) => (value === undefined || Numbe
 const controlled = (open: AttrValue | undefined) => (open ? { open: { ref: "open" }, onOpenChange: { ref: "setOpen" } } : {})
 
 const TEMPLATES: Record<string, Template> = {
+  accordion: {
+    // Three questions with the first one open. With type multiple, defaultValue becomes an array. disabled goes on
+    // the last section; value has no control here (see inactiveControls).
+    content: [],
+    propDefaults: { defaultValue: "refunds" },
+    build: (spec, v) => {
+      const { type, collapsible, defaultValue, headingLevel, disabled } = propAttrs(spec, v, ["value"])
+      const multiple = type === "multiple"
+      const sections = [
+        { value: "refunds", title: "Can I get a refund?", text: "Yes, within 14 days of your purchase." },
+        { value: "seats", title: "Can I add more people later?", text: "Add or remove seats at any time from Billing." },
+        { value: "cancel", title: "What happens when I cancel?", text: "Your projects stay readable for 30 days." },
+      ]
+      return [
+        el(
+          "Accordion",
+          {
+            type,
+            collapsible: multiple ? undefined : collapsible,
+            defaultValue: defaultValue === undefined ? undefined : multiple ? [String(defaultValue)] : defaultValue,
+            headingLevel: toNumber(headingLevel),
+            className: "max-w-md",
+          },
+          ...sections.map((section, i) =>
+            el(
+              "AccordionItem",
+              { value: section.value, disabled: i === sections.length - 1 ? disabled : undefined },
+              el("AccordionTrigger", {}, section.title),
+              el("AccordionContent", {}, section.text)
+            )
+          )
+        ),
+      ]
+    },
+  },
   "alert-dialog": {
     content: [],
     build: (_spec, v) => [
@@ -458,6 +493,38 @@ const TEMPLATES: Record<string, Template> = {
       return [el("Skeleton", { ...attrs, lines: Number.isInteger(count) && count > 1 ? count : undefined, className: "w-64 text-sm" })]
     },
   },
+  slider: {
+    // A visible label names the thumb. defaultValue takes one number, or two separated by a comma for a range, which
+    // also names each thumb. value has no control here (see inactiveControls).
+    content: [],
+    propDefaults: { defaultValue: "60" },
+    build: (spec, v) => {
+      const { defaultValue, min, max, step, ...attrs } = propAttrs(spec, v, ["value"])
+      const values = String(defaultValue ?? "")
+        .split(",")
+        .map((n) => n.trim())
+        .filter((n) => n !== "" && !Number.isNaN(Number(n)))
+        .map(Number)
+      const range = values.length > 1
+      const vertical = v.orientation === "vertical"
+      return [
+        el(
+          "div",
+          { className: vertical ? "flex h-40 flex-col items-center gap-sm" : "flex w-full max-w-xs flex-col gap-sm" },
+          el("span", { id: "preview-slider-label", className: "text-sm font-medium text-text-primary" }, range ? "Price" : "Volume"),
+          el("Slider", {
+            "aria-labelledby": "preview-slider-label",
+            thumbLabels: range ? ["Minimum price", "Maximum price"] : undefined,
+            defaultValue: values.length ? values : undefined,
+            min: toNumber(min),
+            max: toNumber(max),
+            step: toNumber(step),
+            ...attrs,
+          })
+        ),
+      ]
+    },
+  },
   spinner: {
     content: [],
     build: (spec, v) => [el("Spinner", propAttrs(spec, v))],
@@ -614,6 +681,8 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "checkbox" || name === "switch") return new Set(["defaultChecked"])
   if (name === "radio-group") return new Set(["value", "defaultValue"])
   if (name === "separator" && values.orientation === "vertical") return new Set(["label"])
+  if (name === "slider") return new Set(["value"])
+  if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])
   if (name === "skeleton" && values.shape !== "text") return new Set(["lines"])
   if (name === "field" && values.required === true) return new Set(["optional"])
   if (name === "token") {
@@ -641,7 +710,7 @@ export function visualEnums(spec: ComponentSpec): [string, PropSpec][] {
   )
 }
 
-const ID_ATTRS = new Set(["id", "htmlFor", "aria-describedby"])
+const ID_ATTRS = new Set(["id", "htmlFor", "aria-describedby", "aria-labelledby"])
 
 /** Suffix every id and id reference, so several copies of one template can share a page. */
 function suffixIds(nodes: JsxNode[], suffix: string): JsxNode[] {
