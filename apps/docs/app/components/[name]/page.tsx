@@ -10,6 +10,7 @@ import avatarSpec from "@/specs/avatar.spec.json"
 import badgeSpec from "@/specs/badge.spec.json"
 import buttonSpec from "@/specs/button.spec.json"
 import cardSpec from "@/specs/card.spec.json"
+import checkboxSpec from "@/specs/checkbox.spec.json"
 import dialogSpec from "@/specs/dialog.spec.json"
 import fieldSpec from "@/specs/field.spec.json"
 import inputSpec from "@/specs/input.spec.json"
@@ -28,6 +29,7 @@ const SPECS: Record<string, ComponentSpec> = {
   badge: badgeSpec as ComponentSpec,
   button: buttonSpec as ComponentSpec,
   card: cardSpec as ComponentSpec,
+  checkbox: checkboxSpec as ComponentSpec,
   dialog: dialogSpec as ComponentSpec,
   field: fieldSpec as ComponentSpec,
   input: inputSpec as ComponentSpec,

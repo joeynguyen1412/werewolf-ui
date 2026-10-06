@@ -33,6 +33,7 @@ import {
 import { Avatar } from "@/registry/werewolf/ui/avatar"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
+import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/registry/werewolf/ui/card"
 import {
   Dialog,
@@ -79,6 +80,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Badge: { component: Badge, from: ui("badge") },
   Button: { component: Button, from: ui("button") },
   Card: { component: Card, from: ui("card") },
+  Checkbox: { component: Checkbox, from: ui("checkbox") },
   CardHeader: { component: CardHeader, from: ui("card") },
   CardTitle: { component: CardTitle, from: ui("card") },
   CardDescription: { component: CardDescription, from: ui("card") },

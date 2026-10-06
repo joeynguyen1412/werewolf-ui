@@ -62,6 +62,17 @@ export const usage: Record<string, Usage> = {
       "A surface that acts as one button. Card is not a button; to make the whole card clickable, stretch one link over it and put no other buttons or links inside.",
     ],
   },
+  checkbox: {
+    when: [
+      "Turn one option on or off when the change takes effect on save, such as accepting the terms.",
+      "Pick any number of items from a list, such as rows in a table, each with its own box.",
+    ],
+    whenNot: [
+      "A setting that applies at once, such as dark mode. That is a switch.",
+      "Picking exactly one of several options. Use Select.",
+      "Running an action, such as deleting the selected rows. Use Button.",
+    ],
+  },
   dialog: {
     when: [
       "A short task that should block the page until it is done or cancelled, such as renaming a project.",
