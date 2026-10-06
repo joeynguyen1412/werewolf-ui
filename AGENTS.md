@@ -34,6 +34,7 @@ Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on,
 | `packages/vibe-test/` | Token naming vibe test harness (agents, blind judges, linter numbers) | Shipped; round 1 ran 2026-10-04, round 2 pending |
 | `docs/DECISIONS.md` | Decision log and open items | Shipped |
 | `docs/foundations/color.md` | Color rules for users of the system | Shipped |
+| `docs/component-backlog.md` | Build order for new components, props with priorities (P1, P2, P3), gaps in shipped components, shared prop names | Pending review |
 | `docs/landing/presale.md` | Pro pre-sale landing copy | Draft v0.2 |
 | `packages/cli/` | CLI `werewolf-ui` | Empty (`.gitkeep`) |
 | `packages/mcp/` | MCP server | Empty (`.gitkeep`) |

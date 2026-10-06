@@ -31,6 +31,8 @@ const badgeCva = cva(
         teal: "bg-background-teal text-text-teal [&_svg]:text-text-teal",
         blue: "bg-background-blue text-text-blue [&_svg]:text-text-blue",
         purple: "bg-background-purple text-text-purple [&_svg]:text-text-purple",
+        // Every hue Token and Avatar have, so a category keeps its color across components.
+        pink: "bg-background-pink text-text-pink [&_svg]:text-text-pink",
       },
     },
     defaultVariants: {

@@ -41,7 +41,22 @@
   "props": {
     "open": {
       "type": "boolean",
-      "description": "Controlled open state.",
+      "description": "Set on AlertDialog. Whether the dialog is open, when you control it. Pair it with onOpenChange.",
+      "platforms": [
+        "web"
+      ]
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on AlertDialog. Opens the dialog on first render, when you don't control it.",
+      "platforms": [
+        "web"
+      ]
+    },
+    "onOpenChange": {
+      "type": "function",
+      "description": "Set on AlertDialog. Called with true or false when the dialog opens or closes (trigger, Cancel, Action, Escape). Close it yourself after an async action by controlling open.",
       "platforms": [
         "web"
       ]

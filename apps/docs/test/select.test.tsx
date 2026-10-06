@@ -10,13 +10,18 @@ import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
   selectContentClassName,
   selectIndicatorClassName,
   selectItemClassName,
+  selectLabelClassName,
   selectScrollButtonClassName,
+  selectSeparatorClassName,
   selectTriggerVariants,
 } from "@/registry/werewolf/ui/select"
 
@@ -104,6 +109,8 @@ const PART_CLASSES: Record<string, (size: (typeof sizes)[number]) => string> = {
   item: () => selectItemClassName,
   indicator: () => selectIndicatorClassName,
   scrollButton: () => selectScrollButtonClassName,
+  groupLabel: () => selectLabelClassName,
+  separator: () => selectSeparatorClassName,
 }
 
 const TOKEN_UTILITY = /^(?:[^\s:]+:)*(?:bg|text|border|rounded|h|p|px|py|pb|gap|font|duration|ease|shadow|backdrop-blur|scale|overlay)-|^(?:[^\s:]+:)*min-[hw]-\(--|^(?:[^\s:]+:)*(?:border|focus-ring)$/
@@ -178,6 +185,37 @@ describe("Select keyboard (APG select-only combobox)", () => {
     await act(async () => trigger().focus())
     await press("Enter")
   }
+
+  test("groups are labelled by their heading, the arrow keys skip headings, and the separator is hidden", async () => {
+    await act(async () =>
+      root.render(
+        <Select onValueChange={(v) => picked.push(v)}>
+          <SelectTrigger id="role">
+            <SelectValue placeholder="Choose access" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectLabel>Workspace</SelectLabel>
+              <SelectItem value="viewer">Viewer</SelectItem>
+            </SelectGroup>
+            <SelectSeparator />
+            <SelectGroup>
+              <SelectLabel>Billing</SelectLabel>
+              <SelectItem value="billing-admin">Billing admin</SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      )
+    )
+    await open()
+    const groups = [...document.querySelectorAll('[role="group"]')]
+    expect(groups).toHaveLength(2)
+    expect(groups.map((g) => document.getElementById(g.getAttribute("aria-labelledby")!)?.textContent)).toEqual(["Workspace", "Billing"])
+    expect(document.querySelector('[data-slot="select-separator"]')?.getAttribute("aria-hidden")).toBe("true")
+    expect(document.activeElement?.textContent).toBe("Viewer")
+    await press("ArrowDown")
+    expect(document.activeElement?.textContent).toBe("Billing admin")
+  })
 
   test("Enter opens the list and moves focus into it", async () => {
     expect(trigger().getAttribute("aria-expanded")).toBe("false")

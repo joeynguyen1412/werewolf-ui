@@ -34,6 +34,9 @@ const buttonVariants = cva(
         destructive: "bg-danger text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger active:overlay-pressed-on-danger",
         // Lighter destructive actions. The soft pair holds 4.5:1 in every state.
         "destructive-soft": "bg-background-danger text-text-danger [&_svg]:text-text-danger hover:overlay-hover active:overlay-pressed",
+        // No fill and no border until hover: toolbars, icon buttons, actions inside a card or row that would be noisy
+        // as secondary. Same text and icon colors as secondary.
+        ghost: "bg-transparent text-text-primary [&_svg]:text-icon-primary hover:overlay-hover active:overlay-pressed",
       },
       // Icon sizes must match the size prop passed to the Phosphor icon (DESIGN.md 9.1), because CSS width and
       // height override the icon's own attributes.
@@ -42,20 +45,33 @@ const buttonVariants = cva(
         md: "h-element-md gap-sm px-lg text-md [&_svg:not([class*='size-'])]:size-4",
         lg: "h-element-lg gap-sm px-xl text-lg [&_svg:not([class*='size-'])]:size-5",
       },
+      // Square: as wide as the size makes it tall, the icon centered.
+      iconOnly: {
+        true: "aspect-square px-0",
+        false: "",
+      },
     },
     defaultVariants: {
       variant: "solid",
       size: "md",
+      iconOnly: false,
     },
   }
 )
 
+// An icon-only button has no visible text, so it must carry its name in aria-label.
 type ButtonProps = React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
+  Omit<VariantProps<typeof buttonVariants>, "iconOnly"> & {
     asChild?: boolean
-  }
+  } & (
+    | { iconOnly?: false }
+    | {
+        iconOnly: true
+        "aria-label": string
+      }
+  )
 
-function Button({ className, variant = "solid", size = "md", asChild = false, type, ...props }: ButtonProps) {
+function Button({ className, variant = "solid", size = "md", iconOnly = false, asChild = false, type, ...props }: ButtonProps) {
   const Comp = asChild ? Slot : "button"
 
   return (
@@ -63,9 +79,10 @@ function Button({ className, variant = "solid", size = "md", asChild = false, ty
       data-slot="button"
       data-variant={variant}
       data-size={size}
+      data-icon-only={iconOnly || undefined}
       // A plain <button> defaults to type="button" so it never submits a form by accident.
       type={asChild ? type : (type ?? "button")}
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={cn(buttonVariants({ variant, size, iconOnly }), className)}
       {...props}
     />
   )

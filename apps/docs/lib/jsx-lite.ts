@@ -1,14 +1,16 @@
 // A tiny JSX subset, so a preview and the code shown under it are one string: no eval, no compiler.
-// Supported: elements, self-closing tags, string / number / boolean / identifier attributes, bare
-// boolean attributes, and text children. Whitespace follows the JSX rules.
+// Supported: elements, self-closing tags, string / number / boolean / identifier attributes, element attributes
+// (leadingIcon={<Icon />}), bare boolean attributes, and text children. Whitespace follows the JSX rules.
 import * as React from "react"
 
-export type AttrValue = string | number | boolean | { ref: string }
-export type JsxNode =
-  | { type: "element"; name: string; props: Record<string, AttrValue>; children: JsxNode[] }
-  | { type: "text"; value: string }
+export type JsxElement = { type: "element"; name: string; props: Record<string, AttrValue>; children: JsxNode[] }
+export type JsxNode = JsxElement | { type: "text"; value: string }
+export type AttrValue = string | number | boolean | { ref: string } | JsxElement
 
-export const el = (name: string, props: Record<string, AttrValue | undefined> = {}, ...children: (JsxNode | string | false | null | undefined)[]): JsxNode => ({
+const isRef = (v: AttrValue): v is { ref: string } => typeof v === "object" && "ref" in v
+const isElement = (v: AttrValue): v is JsxElement => typeof v === "object" && "type" in v
+
+export const el = (name: string, props: Record<string, AttrValue | undefined> = {}, ...children: (JsxNode | string | false | null | undefined)[]): JsxElement => ({
   type: "element",
   name,
   props: Object.fromEntries(Object.entries(props).filter(([, v]) => v !== undefined)) as Record<string, AttrValue>,
@@ -55,6 +57,16 @@ export function parseJsx(source: string): JsxNode[] {
       return v
     }
     if (source[i] !== "{") fail("expected a value")
+    // An element as the value: leadingIcon={<MagnifyingGlassIcon size={16} weight="regular" />}
+    i++
+    ws()
+    if (source[i] === "<") {
+      const node = element()
+      ws()
+      if (source[i++] !== "}") fail("expected } after the element")
+      return node
+    }
+    i--
     const end = source.indexOf("}", i)
     if (end < 0) fail("unterminated expression")
     const expr = source.slice(i + 1, end).trim()
@@ -68,7 +80,7 @@ export function parseJsx(source: string): JsxNode[] {
     return fail(`unsupported expression {${expr}}`)
   }
 
-  function element(): JsxNode {
+  function element(): JsxElement {
     i++ // <
     const tag = name()
     const props: Record<string, AttrValue> = {}
@@ -124,10 +136,18 @@ export function parseJsx(source: string): JsxNode[] {
   return nodes()
 }
 
-const attr = (key: string, v: AttrValue) =>
-  v === true ? key : typeof v === "string" ? `${key}=${JSON.stringify(v)}` : typeof v === "number" ? `${key}={${v}}` : typeof v === "object" ? `${key}={${v.ref}}` : `${key}={false}`
+const attr = (key: string, v: AttrValue): string =>
+  v === true
+    ? key
+    : typeof v === "string"
+      ? `${key}=${JSON.stringify(v)}`
+      : typeof v === "number"
+        ? `${key}={${v}}`
+        : typeof v === "object"
+          ? `${key}={${isRef(v) ? v.ref : printJsx([v])}}`
+          : `${key}={false}`
 
-/** Prints nodes as JSX, two spaces per level. Elements with only text stay on one line. */
+/** Text-only elements stay on one line, so printed examples read the way people write JSX by hand. */
 export function printJsx(nodes: JsxNode[], depth = 0): string {
   const pad = "  ".repeat(depth)
   return nodes
@@ -153,19 +173,44 @@ export function renderJsx(nodes: JsxNode[], scope: Scope): React.ReactNode[] {
     if (!type) throw new Error(`<${n.name}> is not in the example scope`)
     const props: Record<string, unknown> = { key: index }
     for (const [k, v] of Object.entries(n.props)) {
-      if (typeof v === "object") {
+      if (typeof v !== "object") props[k] = v
+      else if (isElement(v)) props[k] = renderJsx([v], scope)[0]
+      else {
         if (!scope.values || !(v.ref in scope.values)) throw new Error(`{${v.ref}} is not in the example scope`)
         props[k] = scope.values[v.ref]
-      } else props[k] = v
+      }
     }
     return React.createElement(type, props, ...renderJsx(n.children, scope))
   })
 }
 
-/** Every element name used, depth first, without duplicates. */
+/** Every element name used, depth first, without duplicates. Includes elements passed as attributes. */
 export function namesIn(nodes: JsxNode[]): string[] {
   const seen = new Set<string>()
-  const walk = (ns: JsxNode[]) => ns.forEach((n) => n.type === "element" && (seen.add(n.name), walk(n.children)))
+  const walk = (ns: JsxNode[]) =>
+    ns.forEach((n) => {
+      if (n.type !== "element") return
+      seen.add(n.name)
+      walk(Object.values(n.props).filter(isElement))
+      walk(n.children)
+    })
   walk(nodes)
   return [...seen]
+}
+
+/** Identifiers the nodes read from the scope ({open}, {setOpen}), including inside element attributes. */
+export function refsIn(nodes: JsxNode[]): Set<string> {
+  const refs = new Set<string>()
+  const walk = (ns: JsxNode[]) =>
+    ns.forEach((n) => {
+      if (n.type !== "element") return
+      for (const v of Object.values(n.props)) {
+        if (typeof v !== "object") continue
+        if (isRef(v)) refs.add(v.ref)
+        else walk([v])
+      }
+      walk(n.children)
+    })
+  walk(nodes)
+  return refs
 }

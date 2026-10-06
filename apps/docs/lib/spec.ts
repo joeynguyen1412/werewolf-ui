@@ -74,7 +74,19 @@ const PART_VARIANT: Record<string, string> = {
   underline: "after:",
   // Placeholder text on the input itself (placeholder:text-*).
   placeholder: "placeholder:",
+  // Input with an icon: the wrapper that draws the field box, and the icons inside it (classes land on the wrapper).
+  group: "",
+  groupIcon: "[&_svg]:",
+  // Token: the remove button after the label.
+  remove: "",
+  // Select: the heading of a group of options, and the line between groups.
+  groupLabel: "",
+  separator: "",
 }
+
+// Parts drawn by a wrapper around a native control. The control's state shows on the wrapper through :has(), so
+// focus-visible on the input inside becomes has-focus-visible: on the group.
+const WRAPPER_PARTS = new Set(["group", "groupIcon"])
 
 // Properties that move things. They only apply when the user has not asked for reduced motion.
 const MOTION = new Set(["scale"])
@@ -113,6 +125,9 @@ export function utilityFor(property: string, token: string): string {
     case "border-bottom-width":
       if (token !== "border-width") throw new Error(`border-bottom-width takes the border-width token, got ${token}`)
       return "border-b"
+    case "border-top-width":
+      if (token !== "border-width") throw new Error(`border-top-width takes the border-width token, got ${token}`)
+      return "border-t"
     case "font-family":
       return `font-${strip(token, "font-family-")}`
     case "font-weight":
@@ -152,12 +167,16 @@ export function utilityFor(property: string, token: string): string {
   }
 }
 
-/** Full class for one binding: motion-safe:, then the state, then the part. disabled:[&_svg]:text-icon-disabled. */
+/**
+ * Full class for one binding: motion-safe:, then the state, then the part. disabled:[&_svg]:text-icon-disabled.
+ * On a wrapper part the state reads the control inside: has-disabled:[&_svg]:text-icon-disabled.
+ */
 export function classFor({ state, part, property, token }: { state?: string; part: string; property: string; token: string }) {
   if (!(part in PART_VARIANT)) throw new Error(`no class variant for part ${part}`)
   if (state && !(state in STATE_VARIANT)) throw new Error(`no class variant for state ${state}`)
   const motion = MOTION.has(property) ? "motion-safe:" : ""
-  return `${motion}${state ? STATE_VARIANT[state] : ""}${PART_VARIANT[part]}${utilityFor(property, token)}`
+  const stateVariant = state ? `${WRAPPER_PARTS.has(part) ? "has-" : ""}${STATE_VARIANT[state]}` : ""
+  return `${motion}${stateVariant}${PART_VARIANT[part]}${utilityFor(property, token)}`
 }
 
 const flatten = (bindings: Bindings, scope: string, state?: string): Binding[] =>

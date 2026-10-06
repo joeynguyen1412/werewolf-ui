@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 
 import { parseJsx, printJsx, renderJsx } from "@/lib/jsx-lite"
-import { scopeComponents } from "@/lib/example-scope"
+import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { controlsFor, hasPreview, propControls, previewCode, previewTree, defaultValues, variantTrees, visualEnums } from "@/lib/previews"
 import type { ComponentSpec } from "@/lib/spec"
 import { repoRoot } from "./helpers/tokens"
@@ -37,7 +37,7 @@ describe("component page previews", () => {
         const again = parseJsx(printJsx(tree))
         expect(printJsx(again)).toBe(printJsx(tree))
         const markup = renderToStaticMarkup(
-          <>{renderJsx(tree, { components: scopeComponents, values: { open: false, setOpen: () => {} } })}</>
+          <>{renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open: false, setOpen: () => {} } })}</>
         )
         expect(markup.length, `${spec.name} / ${example.title}`).toBeGreaterThan(0)
       }
@@ -51,7 +51,7 @@ describe("component page previews", () => {
       const tree = previewTree(spec, values)
       const code = previewCode(tree)
       expect(code).toContain(`from "@`)
-      expect(renderToStaticMarkup(<>{renderJsx(tree, { components: scopeComponents, values: { open: true, setOpen: () => {} } })}</>).length).toBeGreaterThan(0)
+      expect(renderToStaticMarkup(<>{renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open: true, setOpen: () => {} } })}</>).length).toBeGreaterThan(0)
     }
   })
 })
@@ -73,6 +73,17 @@ describe("Input preview is accessible", () => {
     expect(render({ ...defaults, label: "" })).toMatch(/<label[^>]*>[^<]+<\/label>/)
   })
 
+  test("the icon control puts the icon in the group; the label still points at the input", () => {
+    for (const position of ["leading", "trailing"]) {
+      const out = render({ ...defaults, icon: position })
+      expect(out).toContain('data-slot="input-group"')
+      expect(out).toMatch(new RegExp(`<span data-slot="input-icon" data-position="${position}" aria-hidden="true"`))
+      const id = out.match(/<input[^>]* id="([^"]+)"/)?.[1]
+      expect(out).toMatch(new RegExp(`<label[^>]* for="${id}"[^>]*>[^<]+</label>`))
+    }
+    expect(render(defaults)).not.toContain("input-group")
+  })
+
   test("invalid adds error text linked with aria-describedby", () => {
     const valid = render(defaults)
     expect(valid).not.toContain("aria-describedby")
@@ -89,7 +100,7 @@ describe("Input preview is accessible", () => {
 describe("Input examples have a visible label", () => {
   const spec = specs.find((s) => s.name === "input")!
   const render = (code: string) =>
-    renderToStaticMarkup(<>{renderJsx(parseJsx(code), { components: scopeComponents, values: { open: false, setOpen: () => {} } })}</>)
+    renderToStaticMarkup(<>{renderJsx(parseJsx(code), { components: scopeComponents, values: { ...exampleHandlers, open: false, setOpen: () => {} } })}</>)
   const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
   const idsIn = (markup: string) => [...markup.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])
   // The invalid preview has every part an example field copies: wrapper, label and error text.
@@ -98,17 +109,22 @@ describe("Input examples have a visible label", () => {
   )
   const previewClass = (tag: string) => escape(preview.match(new RegExp(`<${tag}\\b[^>]* class="([^"]+)"`))![1])
   const field = { wrapper: previewClass("div"), label: previewClass("label"), error: previewClass("p") }
+  // An input with leadingIcon or trailingIcon sits in a group: the group opens before it (after the leading icon)
+  // and closes after it (after the trailing icon).
+  const icon = '<span data-slot="input-icon"[^>]*>[^]*?</span>'
+  const groupOpen = `(?:<div data-slot="input-group"[^>]*>(?:${icon})?)?`
+  const groupClose = `(?:(?:${icon})?</div>)?`
 
   for (const example of spec.examples) {
     test(`${example.title}: every field uses the preview's wrapper, label and error classes`, () => {
       const out = render(example.code)
       for (const [, id] of out.matchAll(/<input\b[^>]* id="([^"]+)"/g)) {
         const label = `<label(?=[^>]* for="${escape(id)}")(?=[^>]* class="${field.label}")[^>]*>[^<]+</label>`
-        expect(out, `field ${id}`).toMatch(new RegExp(`<div class="${field.wrapper}">${label}<input\\b[^>]* id="${escape(id)}"`))
+        expect(out, `field ${id}`).toMatch(new RegExp(`<div class="${field.wrapper}">${label}${groupOpen}<input\\b[^>]* id="${escape(id)}"`))
       }
       for (const [, id] of out.matchAll(/ aria-describedby="([^"]+)"/g)) {
         const error = `<p(?=[^>]* id="${escape(id)}")(?=[^>]* class="${field.error}")[^>]*>[^<]+</p>`
-        expect(out, `error text ${id} right after its input, inside the wrapper`).toMatch(new RegExp(`/>${error}</div>`))
+        expect(out, `error text ${id} right after its input, inside the wrapper`).toMatch(new RegExp(`/>${groupClose}${error}</div>`))
       }
     })
   }
@@ -145,7 +161,7 @@ test("playground routes are gone; redirects live in next.config", () => {
 
 describe("variants", () => {
   const html = (tree: ReturnType<typeof previewTree>) =>
-    renderToStaticMarkup(<>{renderJsx(tree, { components: scopeComponents, values: { open: false, setOpen: () => {} } })}</>)
+    renderToStaticMarkup(<>{renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open: false, setOpen: () => {} } })}</>)
 
   test("visual enums skip the native type prop", () => {
     const byName = Object.fromEntries(specs.map((s) => [s.name, visualEnums(s).map(([n]) => n)]))
@@ -154,6 +170,8 @@ describe("variants", () => {
     expect(byName.badge).toEqual(["variant"])
     expect(byName.token).toEqual(["color"])
     expect(byName.card).toEqual([])
+    expect(byName.select).toEqual(["size"])
+    expect(byName.dialog).toEqual(["size"])
   })
 
   test("one tree per value, in spec order, with unique ids across the group", () => {

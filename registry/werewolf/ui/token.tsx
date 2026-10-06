@@ -1,5 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
+// The ssr entry needs no React context, so Token stays usable in Server Components (DESIGN.md 9.1).
+import { XIcon } from "@phosphor-icons/react/ssr"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -38,13 +40,34 @@ const tokenVariants = (...args: Parameters<typeof tokenCva>) => cn(tokenCva(...a
 // The swatch sits on the soft fill, so it gets a strong border to stay visible when its color is close to the fill.
 const tokenSwatchClassName = "size-3 shrink-0 rounded-full border border-border-strong"
 
+// A 16px circle around the 12px X, pulled into the pill's padding (-my-xs, -me-xs) so the token stays 20px tall and
+// both ends look even. The icon takes the pill's hue from the root. Hover and pressed layer the neutral overlays on
+// the soft fill (it is not a solid).
+const tokenRemoveClassName = [
+  "relative -my-xs -me-xs inline-flex size-4 shrink-0 items-center justify-center rounded-full",
+  // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
+  "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
+  // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
+  "transition-[background-color] duration-fast ease-standard",
+  "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
+].join(" ")
+
+// A removable token must name its remove button: "Remove spacing-md", not "Remove".
 type TokenProps = Omit<React.ComponentProps<"span">, "color"> &
   VariantProps<typeof tokenCva> & {
     /** Any CSS color, usually var(--color-<token>) so it follows the active mode. */
     swatch?: string
-  }
+  } & (
+    | { onRemove?: undefined; removeLabel?: undefined }
+    | {
+        /** Shows a remove button after the label. */
+        onRemove: (event: React.MouseEvent<HTMLButtonElement>) => void
+        /** Accessible name of the remove button, with the value: "Remove spacing-md". */
+        removeLabel: string
+      }
+  )
 
-function Token({ className, color = "pink", swatch, children, ...props }: TokenProps) {
+function Token({ className, color = "pink", swatch, onRemove, removeLabel, children, ...props }: TokenProps) {
   return (
     <span data-slot="token" data-color={color} className={cn(tokenVariants({ color }), className)} {...props}>
       {swatch && (
@@ -56,8 +79,13 @@ function Token({ className, color = "pink", swatch, children, ...props }: TokenP
         />
       )}
       {children}
+      {onRemove && (
+        <button type="button" data-slot="token-remove" aria-label={removeLabel} onClick={onRemove} className={tokenRemoveClassName}>
+          <XIcon size={12} weight="regular" />
+        </button>
+      )}
     </span>
   )
 }
 
-export { Token, tokenVariants, tokenSwatchClassName, type TokenProps }
+export { Token, tokenVariants, tokenRemoveClassName, tokenSwatchClassName, type TokenProps }

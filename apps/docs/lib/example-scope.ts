@@ -4,9 +4,13 @@ import {
   ArrowRightIcon,
   ChartLineIcon,
   CheckIcon,
+  DotsThreeIcon,
+  EnvelopeSimpleIcon,
   GearSixIcon,
   HouseIcon,
   ListIcon,
+  LockSimpleIcon,
+  MagnifyingGlassIcon,
   PlusIcon,
   RulerIcon,
   SquaresFourIcon,
@@ -39,7 +43,16 @@ import {
   DialogTrigger,
 } from "@/registry/werewolf/ui/dialog"
 import { Input } from "@/registry/werewolf/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/werewolf/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { Token } from "@/registry/werewolf/ui/token"
 
@@ -79,6 +92,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   SelectValue: { component: SelectValue, from: ui("select") },
   SelectContent: { component: SelectContent, from: ui("select") },
   SelectItem: { component: SelectItem, from: ui("select") },
+  SelectGroup: { component: SelectGroup, from: ui("select") },
+  SelectLabel: { component: SelectLabel, from: ui("select") },
+  SelectSeparator: { component: SelectSeparator, from: ui("select") },
   Tabs: { component: Tabs, from: ui("tabs") },
   TabsList: { component: TabsList, from: ui("tabs") },
   TabsTrigger: { component: TabsTrigger, from: ui("tabs") },
@@ -95,6 +111,16 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   GearSixIcon: { component: GearSixIcon, from: ICONS },
   SquaresFourIcon: { component: SquaresFourIcon, from: ICONS },
   ListIcon: { component: ListIcon, from: ICONS },
+  MagnifyingGlassIcon: { component: MagnifyingGlassIcon, from: ICONS },
+  EnvelopeSimpleIcon: { component: EnvelopeSimpleIcon, from: ICONS },
+  LockSimpleIcon: { component: LockSimpleIcon, from: ICONS },
+  DotsThreeIcon: { component: DotsThreeIcon, from: ICONS },
+}
+
+// Handlers an example or preview may name, such as onRemove={removeToken}. The docs render examples without app
+// state, so they do nothing; the printed code shows where the app's own handler goes.
+export const exampleHandlers: Record<string, () => void> = {
+  removeToken: () => {},
 }
 
 export const scopeComponents = Object.fromEntries(Object.entries(exampleScope).map(([n, s]) => [n, s.component]))

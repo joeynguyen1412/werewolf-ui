@@ -2,14 +2,20 @@
   "$schema": "./spec.schema.json",
   "name": "token",
   "title": "Token",
-  "description": "Pill that names a design token or another short machine value (color-accent, spacing-md). Soft hue pair, pink by default, so it reads as a value and not a status. One optional leading element: a 12px icon, or a 12px swatch that shows a color token in the active mode.",
+  "description": "Pill that names a design token or another short machine value (color-accent, spacing-md). Soft hue pair, pink by default, so it reads as a value and not a status. One optional leading element: a 12px icon, or a 12px swatch that shows a color token in the active mode. With onRemove it ends in a remove button, for picked values the user can take out.",
   "status": "draft",
   "element": "span",
   "a11y": {
     "role": "generic",
-    "keyboard": [],
+    "keyboard": [
+      { "keys": "Tab", "action": "With onRemove: moves focus to the remove button and shows the focus ring." },
+      { "keys": "Enter, Space", "action": "With onRemove: removes the token." }
+    ],
     "notes": [
-      "Token is not interactive. To make a token copyable, wrap it in a button and give the button the label.",
+      "Token itself is not interactive. To make a token copyable, wrap it in a button and give the button the label.",
+      "The remove button is a real button named by removeLabel, which must include the value (Remove spacing-md), since a page often holds several. The type requires removeLabel with onRemove.",
+      "After a remove, move focus to the next token's remove button or back to the field the tokens belong to, so focus is not lost with the button.",
+      "The remove button is 16px but its hit area is size-target-min (24px on mouse, 44px on touch).",
       "The swatch and icon are decorative (aria-hidden). The text is the token name, so the meaning never depends on color.",
       "Text stays selectable, so a reader can copy the token name."
     ]
@@ -17,7 +23,9 @@
   "anatomy": {
     "root": "The pill: soft hue fill, radius-full, compact type, 20px tall. Text in a paragraph with a Token uses leading-5.",
     "icon": "Optional Phosphor icon before the label, weight regular, 12px.",
-    "swatch": "Optional 12px circle filled with the token color, with a border-strong edge."
+    "swatch": "Optional 12px circle filled with the token color, with a border-strong edge.",
+    "remove": "Optional remove button at the end: a 16px circle around a 12px X in the token's hue. Neutral hover and pressed overlays, focus ring.",
+    "hitArea": "Transparent ::before centered on the remove button, never smaller than size-target-min (24px on mouse, 44px on touch)."
   },
   "props": {
     "color": {
@@ -39,6 +47,14 @@
     "swatch": {
       "type": "string",
       "description": "CSS color for the leading swatch, usually var(--color-<token>) so it follows light and dark. Leave it out for tokens that are not colors."
+    },
+    "onRemove": {
+      "type": "function",
+      "description": "Called when the remove button is pressed. Setting it shows the button. Use for values the user picked and can take out again, such as filters or the values of a multi-value field."
+    },
+    "removeLabel": {
+      "type": "string",
+      "description": "Accessible name of the remove button, with the value in it: Remove spacing-md. Required with onRemove."
     }
   },
   "slots": {
@@ -51,7 +67,10 @@
     }
   },
   "states": [
-    "default"
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible"
   ],
   "tokens": {
     "base": {
@@ -68,6 +87,23 @@
         "border-radius": "radius-full",
         "border-width": "border-width",
         "border-color": "color-border-strong"
+      },
+      "remove": {
+        "border-radius": "radius-full",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "hitArea": { "min-height": "size-target-min", "min-width": "size-target-min" }
+    },
+    "states": {
+      "hover": { "remove": { "overlay": "color-overlay-hover" } },
+      "pressed": { "remove": { "overlay": "color-overlay-pressed" } },
+      "focus-visible": {
+        "remove": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
       }
     },
     "variants": {
@@ -160,12 +196,14 @@
     "do": [
       "Use it wherever docs or UI show a token name, in tables and inside running text.",
       "Add a swatch for color tokens, pointing at the token itself: swatch=\"var(--color-accent)\".",
-      "Keep the label exactly as it is written in code."
+      "Keep the label exactly as it is written in code.",
+      "Give a removable token a removeLabel with its value: Remove spacing-md."
     ],
     "dont": [
       "Don't use it for status or categories; that is Badge.",
       "Don't put an icon and a swatch in the same token.",
-      "Don't use it as a button or link on its own."
+      "Don't use it as a button or link on its own.",
+      "Don't make a token removable when the user can't add it back; removing must be something they can undo."
     ]
   },
   "examples": [
@@ -181,6 +219,11 @@
     {
       "title": "With icon",
       "code": "<Token>\n  <RulerIcon size={12} weight=\"regular\" />\n  size-element-md\n</Token>"
+    },
+    {
+      "title": "Removable",
+      "description": "A picked value the user can take out. removeLabel names the button with the value.",
+      "code": "<Token color=\"blue\" onRemove={removeToken} removeLabel=\"Remove font-size-md\">font-size-md</Token>"
     }
   ]
 }

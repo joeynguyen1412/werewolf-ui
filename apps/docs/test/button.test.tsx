@@ -8,7 +8,7 @@ import { Button, buttonVariants } from "@/registry/werewolf/ui/button"
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 const classesOf = (markup: string) => new Set(markup.match(/class="([^"]*)"/)?.[1].split(" "))
 const buttonSpec = spec as ComponentSpec
-const variants = buttonSpec.props.variant.values as ("solid" | "secondary" | "destructive" | "destructive-soft")[]
+const variants = buttonSpec.props.variant.values as ("solid" | "secondary" | "ghost" | "destructive" | "destructive-soft")[]
 const sizes = buttonSpec.props.size.values as ("sm" | "md" | "lg")[]
 
 describe("Button", () => {
@@ -73,6 +73,35 @@ describe("Button", () => {
     expect(icon("lg")).toEqual(["[&_svg:not([class*='size-'])]:size-5"])
   })
 
+  test("ghost has no fill or border, neutral text, and the neutral overlays", () => {
+    const classes = new Set(buttonVariants({ variant: "ghost" }).split(/\s+/))
+    expect(classes.has("bg-transparent")).toBe(true)
+    expect(classes.has("border-transparent")).toBe(true)
+    expect(classes.has("text-text-primary")).toBe(true)
+    expect(classes.has("[&_svg]:text-icon-primary")).toBe(true)
+    expect(classes.has("hover:overlay-hover")).toBe(true)
+    expect(classes.has("active:overlay-pressed")).toBe(true)
+    expect([...classes].some((c) => /overlay-(hover|pressed)-on-/.test(c))).toBe(false)
+  })
+
+  test("an icon-only button is square, keeps its aria-label, and drops the label padding", () => {
+    for (const size of sizes) {
+      const out = html(
+        <Button variant="ghost" size={size} iconOnly aria-label="More actions">
+          <svg />
+        </Button>
+      )
+      expect(out).toContain('aria-label="More actions"')
+      expect(out).toContain('data-icon-only="true"')
+      const classes = classesOf(out)
+      expect(classes.has("aspect-square"), size).toBe(true)
+      expect(classes.has("px-0"), size).toBe(true)
+      expect([...classes].filter((c) => /^px-(?!0$)/.test(c)), size).toEqual([])
+      expect(classes.has(`h-element-${size}`), size).toBe(true)
+    }
+    expect(html(<Button>Save</Button>)).not.toContain("data-icon-only")
+  })
+
   test("press feedback: overlay always, scale only without reduced motion, and the scale is animated", () => {
     const classes = classesOf(html(<Button>Save</Button>))
     expect(classes.has("motion-safe:active:scale-pressed")).toBe(true)
@@ -103,3 +132,18 @@ describe("Button matches components/button.spec.json", () => {
     }
   })
 })
+
+// Type check only (tsc): an icon-only button without a name does not compile.
+export function IconOnlyNeedsALabel() {
+  return (
+    <>
+      {/* @ts-expect-error iconOnly requires aria-label */}
+      <Button iconOnly>
+        <svg />
+      </Button>
+      <Button iconOnly aria-label="Close">
+        <svg />
+      </Button>
+    </>
+  )
+}
