@@ -48,6 +48,7 @@ import {
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Label } from "@/registry/werewolf/ui/label"
+import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/ui/radio-group"
 import {
   Select,
   SelectContent,
@@ -58,6 +59,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/registry/werewolf/ui/select"
+import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { Textarea } from "@/registry/werewolf/ui/textarea"
 import { Token } from "@/registry/werewolf/ui/token"
@@ -102,6 +104,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   FieldError: { component: FieldError, from: ui("field") },
   Input: { component: Input, from: ui("input") },
   Label: { component: Label, from: ui("label") },
+  RadioGroup: { component: RadioGroup, from: ui("radio-group") },
+  RadioGroupItem: { component: RadioGroupItem, from: ui("radio-group") },
   Select: { component: Select, from: ui("select") },
   SelectTrigger: { component: SelectTrigger, from: ui("select") },
   SelectValue: { component: SelectValue, from: ui("select") },
@@ -110,6 +114,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   SelectGroup: { component: SelectGroup, from: ui("select") },
   SelectLabel: { component: SelectLabel, from: ui("select") },
   SelectSeparator: { component: SelectSeparator, from: ui("select") },
+  Switch: { component: Switch, from: ui("switch") },
   Tabs: { component: Tabs, from: ui("tabs") },
   TabsList: { component: TabsList, from: ui("tabs") },
   TabsTrigger: { component: TabsTrigger, from: ui("tabs") },

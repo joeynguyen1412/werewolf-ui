@@ -1,0 +1,223 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "radio-group",
+  "title": "RadioGroup",
+  "description": "One choice out of a few options the user compares side by side. Each option is a 16px circle with its label after it and an optional description under the label; the picked one fills with the accent and shows an on-accent dot.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "radiogroup",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves focus into the group, to the picked option (or the first one), and out of it. The group is one tab stop."
+      },
+      {
+        "keys": "Arrow keys",
+        "action": "Move to the next or previous option and pick it, wrapping from the last to the first."
+      },
+      {
+        "keys": "Space",
+        "action": "Picks the focused option when none is picked."
+      }
+    ],
+    "notes": [
+      "Name the group: aria-labelledby with the id of the visible heading over it, or aria-label. The type requires one of them.",
+      "Name every option with the label prop; a press on the label picks it. description is linked with aria-describedby and read after the name.",
+      "A disabled group dims every label; a disabled option is skipped by the arrow keys.",
+      "Inside a form, a hidden input carries name and the picked value.",
+      "The picked option differs from the others by its dot as well as its fill, so the choice never relies on color alone."
+    ]
+  },
+  "anatomy": {
+    "root": "RadioGroup: the options in a column (gap-md), or in a row that wraps (gap-x-lg, gap-y-md).",
+    "item": "RadioGroupItem: a 16px circle, control border on the sunken fill. Picked, the accent fills it to the edge.",
+    "indicator": "The dot in a picked circle: 6px, in the on-accent icon color (the indicator's ::after in currentColor).",
+    "hitArea": "Transparent ::before centered on the circle, never smaller than size-target-min (24px on mouse, 44px on touch).",
+    "row": "With label: the row that holds the circle, then the Label and the description, gap-sm. Shared with Checkbox and Switch.",
+    "label": "With label: a Label after the circle, level with it on its first line.",
+    "description": "With description: 13px secondary text under the label, gap-xs."
+  },
+  "props": {
+    "orientation": {
+      "type": "enum",
+      "values": [
+        "vertical",
+        "horizontal"
+      ],
+      "default": "vertical",
+      "description": "Set on RadioGroup. vertical for options with descriptions or long labels; horizontal for two or three short ones. Arrow keys follow it."
+    },
+    "defaultValue": {
+      "type": "string",
+      "description": "Set on RadioGroup. The value picked on first render, when you don't control it. Pick a sensible default when one exists."
+    },
+    "value": {
+      "type": "string",
+      "description": "Set on RadioGroup. The picked value, when you control it. Pair it with onValueChange."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "Set on RadioGroup. Called with the value of the newly picked option."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "On RadioGroup, disables every option and dims the labels; on one RadioGroupItem, only that option."
+    },
+    "required": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on RadioGroup. An option must be picked to submit the form."
+    },
+    "name": {
+      "type": "string",
+      "description": "Set on RadioGroup. Form name; the form submits the picked value under it."
+    },
+    "label": {
+      "type": "node",
+      "description": "Set on RadioGroupItem. The visible name, after the circle. A press on it picks the option."
+    },
+    "description": {
+      "type": "node",
+      "description": "Set on RadioGroupItem. A second line under the label: what this option means. Needs label."
+    }
+  },
+  "slots": {
+    "items": {
+      "description": "Two to five RadioGroupItem, each with a value and a label.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "checked",
+    "checked+hover",
+    "checked+pressed",
+    "disabled",
+    "checked+disabled",
+    "invalid"
+  ],
+  "tokens": {
+    "base": {
+      "item": {
+        "border-radius": "radius-full",
+        "border-width": "border-width",
+        "border-color": "color-border-control",
+        "background-color": "color-background-sunken",
+        "color": "color-icon-on-accent",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      },
+      "row": {
+        "gap": "spacing-sm"
+      },
+      "description": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      }
+    },
+    "variants": {
+      "orientation": {
+        "vertical": {
+          "root": {
+            "gap": "spacing-md"
+          }
+        },
+        "horizontal": {
+          "root": {
+            "column-gap": "spacing-lg",
+            "row-gap": "spacing-md"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "item": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "item": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "focus-visible": {
+        "item": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "checked": {
+        "item": {
+          "background-color": "color-accent"
+        }
+      },
+      "checked+hover": {
+        "item": {
+          "overlay": "color-overlay-hover-on-accent"
+        }
+      },
+      "checked+pressed": {
+        "item": {
+          "overlay": "color-overlay-pressed-on-accent"
+        }
+      },
+      "disabled": {
+        "item": {
+          "background-color": "color-background-disabled",
+          "color": "color-icon-disabled"
+        }
+      },
+      "checked+disabled": {
+        "item": {
+          "background-color": "color-background-disabled"
+        }
+      },
+      "invalid": {
+        "item": {
+          "border-color": "color-border-danger"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use it for two to five options the user should see and compare at once.",
+      "Put a visible heading over the group and point aria-labelledby at it.",
+      "Pick a default when one option is the usual choice.",
+      "Add a description when the label alone doesn't say what the option means."
+    ],
+    "dont": [
+      "Don't use it for more than five options; use Select.",
+      "Don't use it to turn one setting on or off; use Switch.",
+      "Don't use it to pick several options; use Checkbox."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Default",
+      "description": "A visible heading names the group through aria-labelledby.",
+      "code": "<div className=\"flex flex-col gap-sm\">\n  <span id=\"plan-heading\" className=\"text-sm font-medium text-text-primary\">\n    Plan\n  </span>\n  <RadioGroup aria-labelledby=\"plan-heading\" defaultValue=\"pro\">\n    <RadioGroupItem value=\"free\" label=\"Free\" description=\"Up to 3 projects.\" />\n    <RadioGroupItem value=\"pro\" label=\"Pro\" description=\"Unlimited projects and version history.\" />\n    <RadioGroupItem value=\"team\" label=\"Team\" description=\"Pro, plus shared libraries and roles.\" />\n  </RadioGroup>\n</div>"
+    },
+    {
+      "title": "Short options in a row",
+      "code": "<RadioGroup aria-label=\"Theme\" orientation=\"horizontal\" defaultValue=\"system\">\n  <RadioGroupItem value=\"system\" label=\"System\" />\n  <RadioGroupItem value=\"light\" label=\"Light\" />\n  <RadioGroupItem value=\"dark\" label=\"Dark\" />\n</RadioGroup>"
+    },
+    {
+      "title": "A disabled option",
+      "description": "The arrow keys skip it.",
+      "code": "<RadioGroup aria-label=\"Region\" defaultValue=\"eu\">\n  <RadioGroupItem value=\"eu\" label=\"Europe\" />\n  <RadioGroupItem value=\"us\" label=\"United States\" />\n  <RadioGroupItem value=\"ap\" label=\"Asia Pacific\" description=\"Coming later this year.\" disabled />\n</RadioGroup>"
+    }
+  ]
+}
