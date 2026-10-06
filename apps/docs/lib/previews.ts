@@ -247,6 +247,19 @@ const TEMPLATES: Record<string, Template> = {
       ),
     ],
   },
+  checkbox: {
+    // label and description are node props, so the preview gives them text controls. The state control prints as
+    // defaultChecked, so the preview can still be toggled.
+    content: [text("label", "Weekly digest"), text("description", "A summary of your team's activity, every Monday.")],
+    build: (spec, v) => {
+      const { checked, defaultChecked, ...attrs } = propAttrs(spec, v, ["onCheckedChange"])
+      const start = checked === "true" ? true : checked === "indeterminate" ? "indeterminate" : defaultChecked
+      const label = String(v.label) || "Label"
+      return [
+        el("Checkbox", { label, description: String(v.description) || undefined, defaultChecked: start, ...attrs }),
+      ]
+    },
+  },
   dialog: {
     content: [text("title", "Rename project")],
     build: (spec, v) => {
@@ -403,6 +416,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
     return new Set(["htmlFor", ...(values.required === true ? ["optional"] : []), ...(values.tooltip !== true ? ["tooltipLabel"] : [])])
   }
   if (name === "tooltip") return new Set(["defaultOpen"])
+  if (name === "checkbox") return new Set(["defaultChecked"])
   if (name === "field" && values.required === true) return new Set(["optional"])
   if (name === "token") {
     return new Set([...(values.removable !== true ? ["removeLabel"] : []), ...(values.avatar === true ? ["icon"] : [])])

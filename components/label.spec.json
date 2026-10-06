@@ -141,7 +141,8 @@
       "Write the name in sentence case without a colon: Email, Project name.",
       "Prefer Field, which wires the label, the control, its description and its error.",
       "Mark the few required fields when most are optional, or the few optional ones when most are required.",
-      "Use the tooltip for help some users need, such as where to find a value; name its button with the field: About API keys."
+      "Use the tooltip for help some users need, such as where to find a value; name its button with the field: About API keys.",
+      "Next to a checkbox, use its label and description props; they lay out the row and link the ids."
     ],
     "dont": [
       "Don't use a placeholder or aria-label instead of a visible label.",

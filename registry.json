@@ -281,6 +281,26 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A 16px box that turns one option on or off, or shows partly on (indeterminate). label puts its name after it, description a second line under the name. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "dependencies": [
+        "@radix-ui/react-checkbox@^1.3.12",
+        "@phosphor-icons/react@^2.1.10"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/label"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
