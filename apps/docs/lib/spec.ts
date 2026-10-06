@@ -98,6 +98,8 @@ const PART_VARIANT: Record<string, string> = {
   row: "",
   // The thumb of a switch.
   thumb: "",
+  // DropdownMenu: the keyboard shortcut at the end of an item.
+  shortcut: "",
   // Progress: the column that holds the label row and the track, and the value text at the end of the label row.
   // Separator with a label: the row around it, and the line on each side. Skeleton: the column of text lines.
   wrapper: "",
@@ -156,6 +158,18 @@ export function utilityFor(property: string, token: string): string {
     case "border-inline-start-width":
       if (token !== "border-width") throw new Error(`border-inline-start-width takes the border-width token, got ${token}`)
       return "border-s"
+    case "border-inline-end-width":
+      if (token !== "border-width") throw new Error(`border-inline-end-width takes the border-width token, got ${token}`)
+      return "border-e"
+    // Both corners on one side: a sheet rounds only the side that faces the content.
+    case "border-top-radius":
+      return `rounded-t-${strip(token, "radius-")}`
+    case "border-bottom-radius":
+      return `rounded-b-${strip(token, "radius-")}`
+    case "border-start-radius":
+      return `rounded-s-${strip(token, "radius-")}`
+    case "border-end-radius":
+      return `rounded-e-${strip(token, "radius-")}`
     case "font-family":
       return `font-${strip(token, "font-family-")}`
     case "font-weight":
@@ -206,7 +220,9 @@ export function utilityFor(property: string, token: string): string {
  * Full class for one binding: motion-safe:, then the state, then the part. disabled:[&_svg]:text-icon-disabled.
  * On a wrapper part the state reads the control inside: has-disabled:[&_svg]:text-icon-disabled. A state the
  * component sets as a data attribute on its root (a disabled label has no :disabled) reads that attribute:
- * data-disabled:text-text-disabled on the root, in-data-disabled:text-text-disabled on a part inside it.
+ * data-disabled:text-text-disabled on the root, in-data-disabled:text-text-disabled on a part inside it. A part that
+ * is drawn by the root's own classes, such as its icons or its ::before, reads the attribute on the root without in-,
+ * because the class sits on the root itself.
  */
 export function classFor({
   state,
@@ -228,7 +244,7 @@ export function classFor({
   const stateVariant = !state
     ? ""
     : stateAttribute
-      ? `${part === "root" ? "" : "in-"}${stateAttribute}:`
+      ? `${part === "root" || PART_VARIANT[part] !== "" ? "" : "in-"}${stateAttribute}:`
       : states.map((s) => `${WRAPPER_PARTS.has(part) ? "has-" : ""}${STATE_VARIANT[s]}`).join("")
   return `${motion}${stateVariant}${PART_VARIANT[part]}${utilityFor(property, token)}`
 }

@@ -1,0 +1,136 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "popover",
+  "title": "Popover",
+  "description": "A small panel anchored to the button that opens it, for content the user acts in without leaving the page: a short form, filters, a share link. It sits on the raised surface with a border and a medium shadow, and closes on Escape, an outside press or its trigger.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "dialog",
+    "keyboard": [
+      {
+        "keys": "Space, Enter",
+        "action": "On the trigger: opens or closes the popover. Focus moves to the first focusable element inside, or to the panel."
+      },
+      {
+        "keys": "Tab",
+        "action": "Moves through the controls inside. With modal, focus stays inside; otherwise it can leave, and the popover stays open."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the popover and returns focus to the trigger."
+      }
+    ],
+    "notes": [
+      "The trigger gets aria-expanded and aria-controls, and the panel is a dialog. Name it with aria-label or aria-labelledby when it has no heading.",
+      "An outside press closes it. Put anything the user must not lose (unsaved input) in a Dialog instead.",
+      "Not for a list of actions: that is a DropdownMenu, which has menu semantics and arrow keys.",
+      "Not for a hint on hover: that is a Tooltip, which holds no controls."
+    ]
+  },
+  "anatomy": {
+    "root": "Popover. Holds the open state; renders nothing itself.",
+    "trigger": "PopoverTrigger: the button that opens it, usually a Button with asChild.",
+    "content": "PopoverContent: the panel. Raised fill, border, radius-container, shadow-med, px-lg py-md, 288px wide and never wider than the screen minus spacing-sm on each side.",
+    "anchor": "PopoverAnchor (optional): another element to position the panel against.",
+    "close": "PopoverClose (optional): a button inside that closes it, such as Done."
+  },
+  "props": {
+    "open": {
+      "type": "boolean",
+      "description": "Set on Popover. Whether it is open, when you control it. Pair it with onOpenChange."
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on Popover. Opens it on first render, when you don't control it."
+    },
+    "onOpenChange": {
+      "type": "function",
+      "description": "Set on Popover. Called with true or false when it opens or closes (trigger, Escape, an outside press, PopoverClose)."
+    },
+    "modal": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on Popover. true keeps focus inside and hides the rest of the page from assistive tech until it closes. Leave it false for a panel the user works next to."
+    },
+    "side": {
+      "type": "enum",
+      "values": [
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ],
+      "default": "bottom",
+      "description": "Set on PopoverContent. The side of the trigger it opens on. It flips when there is no room."
+    },
+    "align": {
+      "type": "enum",
+      "values": [
+        "start",
+        "center",
+        "end"
+      ],
+      "default": "center",
+      "description": "Set on PopoverContent. How it lines up with the trigger along that side. Use start or end when the trigger sits near an edge."
+    },
+    "sideOffset": {
+      "type": "number",
+      "default": 4,
+      "description": "Set on PopoverContent. Space between the trigger and the panel, in px. 4 is spacing-xs."
+    }
+  },
+  "slots": {
+    "trigger": {
+      "description": "PopoverTrigger with asChild around a Button.",
+      "required": true
+    },
+    "content": {
+      "description": "PopoverContent with a heading or an aria-label, and the controls.",
+      "required": true
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "content": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-container",
+        "box-shadow": "shadow-med",
+        "padding-inline": "spacing-lg",
+        "padding-block": "spacing-md",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-md",
+        "color": "color-text-primary"
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Keep it short: a few controls, a link to copy, a set of filters.",
+      "Give the panel a heading, or an aria-label when it has none.",
+      "Apply changes at once, or close it with a PopoverClose button such as Done."
+    ],
+    "dont": [
+      "Don't put a list of actions in it; use DropdownMenu.",
+      "Don't use it for a long form or anything the user must not lose on an outside press; use Dialog.",
+      "Don't open it on hover; use Tooltip for a hint."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Share link",
+      "code": "<Popover>\n  <PopoverTrigger asChild>\n    <Button variant=\"secondary\">Share</Button>\n  </PopoverTrigger>\n  <PopoverContent aria-labelledby=\"share-heading\" className=\"flex flex-col gap-md\">\n    <p id=\"share-heading\" className=\"text-md font-medium\">Share this project</p>\n    <Field>\n      <FieldLabel>Link</FieldLabel>\n      <FieldControl>\n        <Input readOnly defaultValue=\"https://example.com/p/42\" />\n      </FieldControl>\n    </Field>\n    <PopoverClose asChild>\n      <Button>Done</Button>\n    </PopoverClose>\n  </PopoverContent>\n</Popover>"
+    },
+    {
+      "title": "Next to an edge",
+      "description": "align end keeps the panel on screen when the trigger sits at the right of a toolbar.",
+      "code": "<Popover>\n  <PopoverTrigger asChild>\n    <Button variant=\"secondary\" iconOnly aria-label=\"Filters\">\n      <ListIcon size={16} weight=\"regular\" />\n    </Button>\n  </PopoverTrigger>\n  <PopoverContent align=\"end\" aria-label=\"Filters\" className=\"flex flex-col gap-md\">\n    <Checkbox label=\"Only my projects\" />\n    <Checkbox label=\"Show archived\" />\n  </PopoverContent>\n</Popover>"
+    }
+  ]
+}

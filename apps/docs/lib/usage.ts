@@ -85,6 +85,17 @@ export const usage: Record<string, Usage> = {
       "Opening a dialog from a dialog. Close the first one before the next one opens, or give the flow its own page.",
     ],
   },
+  "dropdown-menu": {
+    when: [
+      "Several actions on one item behind one button: Rename, Duplicate, Delete.",
+      "Options that turn on and off, or one of several, in a toolbar or a header.",
+    ],
+    whenNot: [
+      "Picking a value in a form. Use Select.",
+      "Fields or other controls. Use Popover.",
+      "The main action of a screen, or the only way to do a common action. Use Button.",
+    ],
+  },
   field: {
     when: [
       "Any form control with a label, and a description or an error message to go with it.",
@@ -116,6 +127,17 @@ export const usage: Record<string, Usage> = {
       "A control with a description or an error. Use Field, which links them to the control and sets the label for you.",
       "Text that names no control, such as the title of a section. Use a heading.",
       "Replacing it with a placeholder, which disappears as soon as the user types.",
+    ],
+  },
+  popover: {
+    when: [
+      "A few controls next to the button that opens them: a share link, filters, a quick setting.",
+      "Content the user acts in without leaving the page, which closes on Escape or a press outside.",
+    ],
+    whenNot: [
+      "A list of actions. Use DropdownMenu.",
+      "A hint on hover or focus, with no controls. Use Tooltip.",
+      "A long form, or input the user must not lose on a press outside. Use Dialog.",
     ],
   },
   progress: {
@@ -161,6 +183,17 @@ export const usage: Record<string, Usage> = {
       "Framing content on all sides. Use Card.",
       "A line under every row of a list or table; rows have their own borders.",
       "Naming a group. Write a heading.",
+    ],
+  },
+  sheet: {
+    when: [
+      "Work next to the page: the details of a row, filters, a short form.",
+      "Navigation on a narrow screen, from the start edge, or a few choices on a phone, from the bottom.",
+    ],
+    whenNot: [
+      "Confirming an action that destroys data. Use AlertDialog.",
+      "A focused task that stands on its own, such as renaming a project. Use Dialog.",
+      "A menu of actions. Use DropdownMenu.",
     ],
   },
   skeleton: {

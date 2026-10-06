@@ -1,0 +1,239 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "dropdown-menu",
+  "title": "DropdownMenu",
+  "description": "A list of actions behind a button: Rename, Duplicate, Delete. It opens on the raised surface with items the height and look of Select's options, and moves with the arrow keys. Items can carry a leading icon and a shortcut, turn options on and off, or pick one of several.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "menu",
+    "keyboard": [
+      {
+        "keys": "Space, Enter, ArrowDown",
+        "action": "On the trigger: opens the menu and focuses the first item."
+      },
+      {
+        "keys": "ArrowUp, ArrowDown",
+        "action": "Moves between items, skipping disabled ones. With loop, it wraps from the last to the first."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Focuses the first or the last item."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "Runs the item and closes the menu. On a checkbox or radio item, turns it on or picks it."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the menu and returns focus to the trigger."
+      },
+      {
+        "keys": "A letter",
+        "action": "Focuses the next item whose label starts with it."
+      }
+    ],
+    "notes": [
+      "The trigger gets aria-haspopup and aria-expanded; the list is a menu of menuitem, menuitemcheckbox and menuitemradio.",
+      "Name an icon-only trigger with aria-label: More actions.",
+      "A destructive item says what it destroys (Delete project) and opens an AlertDialog; danger text is not the only warning.",
+      "The shortcut text is read with the label. The app handles the shortcut itself; the menu only shows it.",
+      "A group heading (DropdownMenuLabel) is not focusable."
+    ]
+  },
+  "anatomy": {
+    "root": "DropdownMenuItem: one action. The md control height (44px on touch), inner corners, 14px primary text, a leading icon in the primary icon color, the neutral hover overlay when highlighted. destructive turns the text and icon to the danger text color.",
+    "menu": "DropdownMenu. Holds the open state; renders nothing itself.",
+    "trigger": "DropdownMenuTrigger: the button that opens the menu, usually a Button with asChild.",
+    "content": "DropdownMenuContent: the floating list on the raised surface, at least 192px wide, the same surface as Select's list. It scrolls when it is taller than the screen minus spacing-sm at the top and bottom.",
+    "icon": "The leading icon of an item (leadingIcon), Phosphor, 16px, regular.",
+    "indicator": "The check of a DropdownMenuCheckboxItem (Phosphor check, 16px, regular) or the 6px dot of a DropdownMenuRadioItem, before the label.",
+    "groupLabel": "DropdownMenuLabel: the heading of a group, one step smaller than an item, in secondary text.",
+    "separator": "DropdownMenuSeparator: a line across the full menu between two groups.",
+    "shortcut": "The shortcut at the end of an item (shortcut or DropdownMenuShortcut): 12px mono in tertiary text."
+  },
+  "props": {
+    "open": {
+      "type": "boolean",
+      "description": "Set on DropdownMenu. Whether it is open, when you control it. Pair it with onOpenChange."
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on DropdownMenu. Opens it on first render, when you don't control it."
+    },
+    "onOpenChange": {
+      "type": "function",
+      "description": "Set on DropdownMenu. Called with true or false when it opens or closes."
+    },
+    "modal": {
+      "type": "boolean",
+      "default": true,
+      "description": "Set on DropdownMenu. true keeps the rest of the page out of reach (no hover, no scroll) while the menu is open."
+    },
+    "side": {
+      "type": "enum",
+      "values": [
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ],
+      "default": "bottom",
+      "description": "Set on DropdownMenuContent. The side of the trigger it opens on. It flips when there is no room."
+    },
+    "align": {
+      "type": "enum",
+      "values": [
+        "start",
+        "center",
+        "end"
+      ],
+      "default": "start",
+      "description": "Set on DropdownMenuContent. start lines the menu up with the trigger's start edge; end for a trigger at the end of a row."
+    },
+    "sideOffset": {
+      "type": "number",
+      "default": 4,
+      "description": "Set on DropdownMenuContent. Space between the trigger and the menu, in px. 4 is spacing-xs."
+    },
+    "loop": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on DropdownMenuContent. The arrow keys wrap from the last item to the first."
+    },
+    "destructive": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on DropdownMenuItem. Danger text for an action that deletes or can't be undone. Confirm it with an AlertDialog."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on an item. It can't be highlighted or run, and the arrow keys skip it."
+    },
+    "inset": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on DropdownMenuItem or DropdownMenuLabel. Lines the label up with items that have an icon or a check."
+    },
+    "leadingIcon": {
+      "type": "node",
+      "description": "Set on DropdownMenuItem. A decorative 16px icon before the label: <PencilSimpleIcon size={16} weight=\"regular\" />."
+    },
+    "shortcut": {
+      "type": "string",
+      "description": "Set on DropdownMenuItem. The keyboard shortcut at the end: ⌘D. The app handles the key itself."
+    },
+    "asChild": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on DropdownMenuItem. Renders the child (a link) as the item, for actions that go to another page. leadingIcon and shortcut don't apply; put the icon inside the link."
+    }
+  },
+  "slots": {
+    "trigger": {
+      "description": "DropdownMenuTrigger with asChild around a Button.",
+      "required": true
+    },
+    "content": {
+      "description": "DropdownMenuContent with one DropdownMenuItem per action, in the order users need them, destructive ones last. Group long menus with DropdownMenuLabel and DropdownMenuSeparator.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "highlighted",
+    "disabled"
+  ],
+  "stateAttributes": {
+    "disabled": "data-disabled"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "height": "size-element-md",
+        "border-radius": "radius-inner",
+        "padding-inline": "spacing-sm",
+        "gap": "spacing-sm",
+        "font-size": "font-size-md",
+        "color": "color-text-primary"
+      },
+      "icon": {
+        "color": "color-icon-primary"
+      },
+      "content": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-container",
+        "box-shadow": "shadow-med",
+        "padding": "spacing-xs",
+        "font-family": "font-family-sans",
+        "color": "color-text-primary"
+      },
+      "indicator": {
+        "color": "color-icon-primary"
+      },
+      "groupLabel": {
+        "height": "size-element-sm",
+        "padding-inline": "spacing-sm",
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary"
+      },
+      "separator": {
+        "border-color": "color-border",
+        "border-top-width": "border-width"
+      },
+      "shortcut": {
+        "font-family": "font-family-mono",
+        "font-size": "font-size-xs",
+        "color": "color-text-tertiary"
+      }
+    },
+    "states": {
+      "highlighted": {
+        "root": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "disabled": {
+        "root": {
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Start each item with a verb: Rename, Duplicate, Delete.",
+      "Put destructive actions last, after a separator, and confirm them with an AlertDialog.",
+      "Name an icon-only trigger with aria-label, such as More actions."
+    ],
+    "dont": [
+      "Don't use it to pick a value in a form; use Select.",
+      "Don't put fields or other controls in it; use Popover.",
+      "Don't hide the only way to do a common action in a menu; give it a Button."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Actions",
+      "code": "<DropdownMenu>\n  <DropdownMenuTrigger asChild>\n    <Button variant=\"secondary\" iconOnly aria-label=\"More actions\">\n      <DotsThreeIcon size={16} weight=\"regular\" />\n    </Button>\n  </DropdownMenuTrigger>\n  <DropdownMenuContent align=\"end\">\n    <DropdownMenuItem leadingIcon={<PencilSimpleIcon size={16} weight=\"regular\" />}>Rename</DropdownMenuItem>\n    <DropdownMenuItem leadingIcon={<CopyIcon size={16} weight=\"regular\" />} shortcut=\"⌘D\">Duplicate</DropdownMenuItem>\n    <DropdownMenuSeparator />\n    <DropdownMenuItem destructive leadingIcon={<TrashIcon size={16} weight=\"regular\" />}>Delete project</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>"
+    },
+    {
+      "title": "Groups and choices",
+      "description": "A checkbox item turns an option on or off; radio items pick one. In an app, pair checked with onCheckedChange and value with onValueChange.",
+      "code": "<DropdownMenu>\n  <DropdownMenuTrigger asChild>\n    <Button variant=\"secondary\">View</Button>\n  </DropdownMenuTrigger>\n  <DropdownMenuContent>\n    <DropdownMenuLabel inset>Show</DropdownMenuLabel>\n    <DropdownMenuCheckboxItem checked>Grid</DropdownMenuCheckboxItem>\n    <DropdownMenuCheckboxItem>Rulers</DropdownMenuCheckboxItem>\n    <DropdownMenuSeparator />\n    <DropdownMenuLabel inset>Sort by</DropdownMenuLabel>\n    <DropdownMenuRadioGroup value=\"edited\">\n      <DropdownMenuRadioItem value=\"edited\">Last edited</DropdownMenuRadioItem>\n      <DropdownMenuRadioItem value=\"name\">Name</DropdownMenuRadioItem>\n    </DropdownMenuRadioGroup>\n  </DropdownMenuContent>\n</DropdownMenu>"
+    },
+    {
+      "title": "Links",
+      "description": "asChild makes a link the item, for actions that go to another page.",
+      "code": "<DropdownMenu>\n  <DropdownMenuTrigger asChild>\n    <Button variant=\"secondary\">Account</Button>\n  </DropdownMenuTrigger>\n  <DropdownMenuContent>\n    <DropdownMenuItem asChild>\n      <a href=\"#profile\">Profile</a>\n    </DropdownMenuItem>\n    <DropdownMenuItem asChild>\n      <a href=\"#billing\">Billing</a>\n    </DropdownMenuItem>\n    <DropdownMenuItem disabled>Team settings</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>"
+    }
+  ]
+}
