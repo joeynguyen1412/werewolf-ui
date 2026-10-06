@@ -45,10 +45,8 @@ describe("Switch markup", () => {
   })
 
   test("the thumb keeps 2px from the inner edge at both ends, per size", () => {
-    // md: 36px track with a 1px border is 34px inside; a 14px thumb at 2px slides to 34 - 14 - 2 = 18px (translate-x-4.5).
     expect(switchVariants({ size: "md" }).split(" ")).toEqual(expect.arrayContaining(["w-9", "h-5"]))
     expect(switchThumbVariants({ size: "md" }).split(" ")).toEqual(expect.arrayContaining(["size-3.5", "translate-x-0.5", "data-[state=checked]:translate-x-4.5"]))
-    // sm: 28px track, 26px inside; a 10px thumb slides to 26 - 10 - 2 = 14px (translate-x-3.5).
     expect(switchVariants({ size: "sm" }).split(" ")).toEqual(expect.arrayContaining(["w-7", "h-4"]))
     expect(switchThumbVariants({ size: "sm" }).split(" ")).toEqual(expect.arrayContaining(["size-2.5", "data-[state=checked]:translate-x-3.5"]))
   })
