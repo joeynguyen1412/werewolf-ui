@@ -46,6 +46,7 @@ import {
 } from "@/registry/werewolf/ui/breadcrumb"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
+import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/registry/werewolf/ui/card"
 import {
   Dialog,
@@ -124,6 +125,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui
 import { Textarea } from "@/registry/werewolf/ui/textarea"
 import { Toast, ToastAction, Toaster } from "@/registry/werewolf/ui/toast"
 import { Token } from "@/registry/werewolf/ui/token"
+import { Tokenizer } from "@/registry/werewolf/ui/tokenizer"
 import { Tooltip } from "@/registry/werewolf/ui/tooltip"
 
 const ui = (file: string) => `@/components/ui/${file}`
@@ -155,6 +157,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Button: { component: Button, from: ui("button") },
   Card: { component: Card, from: ui("card") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
+  Combobox: { component: Combobox, from: ui("combobox") },
+  ComboboxItem: { component: ComboboxItem, from: ui("combobox") },
+  ComboboxGroup: { component: ComboboxGroup, from: ui("combobox") },
   CardHeader: { component: CardHeader, from: ui("card") },
   CardTitle: { component: CardTitle, from: ui("card") },
   CardDescription: { component: CardDescription, from: ui("card") },
@@ -240,6 +245,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Toast: { component: Toast, from: ui("toast") },
   ToastAction: { component: ToastAction, from: ui("toast") },
   Token: { component: Token, from: ui("token") },
+  Tokenizer: { component: Tokenizer, from: ui("tokenizer") },
   Tooltip: { component: Tooltip, from: ui("tooltip") },
   CheckIcon: { component: CheckIcon, from: ICONS },
   PlusIcon: { component: PlusIcon, from: ICONS },

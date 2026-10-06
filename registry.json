@@ -586,6 +586,48 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "tokenizer",
+      "type": "registry:ui",
+      "title": "Tokenizer",
+      "description": "A field that collects several short values as Tokens: Enter or a comma adds one, Backspace removes the last. value, defaultValue, onValueChange, max, name, size (sm, md, lg), removeLabel. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/input",
+        "@werewolf/token"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/tokenizer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Picks one value from a long list by typing to filter it: Combobox (value, defaultValue, onValueChange, open, emptyText, placeholder, size, name) with ComboboxItem and ComboboxGroup children. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "dependencies": [
+        "@phosphor-icons/react@^2.1.10",
+        "@radix-ui/react-popover@^1.2.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/input",
+        "@werewolf/select"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/combobox.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
