@@ -161,7 +161,7 @@ const TEMPLATES: Record<string, Template> = {
   calendar: {
     // The DatePicker form, the one a form uses. Date props (value, defaultValue, minDate, maxDate, locale) have
     // no preview control; the controls below cover the rest.
-    content: [text("placeholder", "Pick a date")],
+    content: [],
     build: (spec, v) => {
       const { placeholder, disabled, weekStartsOn } = propAttrs(spec, v, ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange"])
       return [el("DatePicker", { placeholder: String(v.placeholder) || "Pick a date", disabled, weekStartsOn: toNumber(weekStartsOn), className: "max-w-md" })]
@@ -584,29 +584,30 @@ const TEMPLATES: Record<string, Template> = {
     // The preview collapses the sidebar itself; collapsed is the controlled pair, so only defaultCollapsed is shown.
     content: [text("label", "Workspace")],
     build: (spec, v) => {
-      const { collapsed, defaultCollapsed, onCollapsedChange, asChild, ...attrs } = propAttrs(
+      const { collapsible, side } = propAttrs(
         spec,
         v,
         ["collapsed", "defaultCollapsed", "onCollapsedChange", "asChild", "active", "href", "count", "disabled"]
       )
       const href = String(v.href || "#")
-      const count = toNumber(v.count)
+      const count = v.count === "" ? undefined : toNumber(v.count)
       const firstAttrs = { active: v.active === true || undefined, count, href }
       return [
         el(
           "SidebarProvider",
-          { ...attrs, defaultCollapsed: defaultCollapsed ?? undefined },
+          { collapsible, side, defaultCollapsed: v.defaultCollapsed === true || undefined },
+          el("SidebarTrigger", { label: "Toggle navigation" }),
           el("Sidebar", {}, el(
             "SidebarContent",
             {},
             el(
               "SidebarSection",
               { label: String(v.label) || "Workspace" },
-              el("SidebarItem", firstAttrs, icon("HouseIcon", 20), "Overview"),
-              el("SidebarItem", { href }, icon("ChartLineIcon", 20), "Reports"),
-              el("SidebarItem", { href, disabled: v.disabled === true || undefined }, icon("GearSixIcon", 20), "Settings")
+              el("SidebarItem", { ...firstAttrs, leadingIcon: icon("HouseIcon", 20) }, "Overview"),
+              el("SidebarItem", { href, leadingIcon: icon("ChartLineIcon", 20) }, "Reports"),
+              el("SidebarItem", { href, disabled: v.disabled === true || undefined, leadingIcon: icon("GearSixIcon", 20) }, "Settings")
             ),
-            el("SidebarSection", { label: "Account" }, el("SidebarItem", { href }, icon("UserIcon", 20), "Profile"))
+            el("SidebarSection", { label: "Account" }, el("SidebarItem", { href, leadingIcon: icon("UserIcon", 20) }, "Profile"))
           ))
         ),
       ]
@@ -916,8 +917,9 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   // The preview shows the toast with the page's own state.
   if (name === "toast") return new Set(["open"])
   if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])
-  // The preview collapses with its own state, so collapsed has no control; a fixed sidebar cannot collapse at all.
-  if (name === "sidebar") return new Set(["collapsed", ...(values.collapsible === "none" ? ["defaultCollapsed"] : [])])
+  // The trigger owns collapse state; changing an initial default would not update a mounted provider.
+  if (name === "sidebar") return new Set(["collapsed", "defaultCollapsed", "asChild"])
+  if (name === "calendar") return new Set(["value", "defaultValue", "minDate", "maxDate", "locale"])
   if (name === "skeleton" && values.shape !== "text") return new Set(["lines"])
   if (name === "field" && values.required === true) return new Set(["optional"])
   if (name === "token") {

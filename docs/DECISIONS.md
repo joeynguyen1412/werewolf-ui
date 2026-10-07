@@ -204,5 +204,12 @@
 - The spec mapping gains the part `gloss` and the properties `gloss-highlight` and `gloss-shade`; both map to the `gloss-on-<solid>` class.
 - Native: the gloss layers ship as alpha colors like the other overlays. A SwiftUI and Compose helper is not built. Glossy success and warning are not in scope.
 
+## 2026-10-08 (calendar and sidebar audit)
+- Calendar / DatePicker and Sidebar remain proposed, pending review. The audit carries the local `feat/calendar-sidebar` work onto current main in `fix/calendar-sidebar-audit`; it adds no public tokens.
+- Calendar and DatePicker distinguish an omitted `value` (internal state) from an explicit `value={undefined}` (controlled empty selection). Their initial month contains the selected date unless the caller supplies a month. DatePicker forwards button attributes for labels and hints, names its dialog, focuses a day on open, and restores trigger focus on close.
+- Sidebar items preserve the caller's link element with `asChild`. Disabled links suppress activation and leave the tab order; native anchors lose their destination, while router adapters retain required destination props. An offcanvas sidebar is inert while hidden. Mobile sheets show full labels regardless of desktop collapse, return focus to their trigger, and close when the viewport reaches md.
+- Docs previews include navigation triggers and pass icons through `leadingIcon`. Controls that require Date or locale objects, controlled state, or a different composition stay inactive. Calendar's placeholder has one control.
+- Open scope from the backlog: range selection, additional field variants and the sidebar keyboard shortcut remain planned. No shortcut is claimed or assigned by this audit.
+
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).

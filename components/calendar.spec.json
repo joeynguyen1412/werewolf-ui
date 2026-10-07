@@ -31,9 +31,9 @@
     ],
     "notes": [
       "One day button at a time is tabbable; the arrow keys move focus inside the grid, following the WAI-ARIA APG grid pattern.",
-      "The picked day's cell has aria-selected, the disabled days have aria-disabled, and the caption is a polite live region, so a screen reader hears the month it lands on.",
+      "The picked day's cell has aria-selected, the disabled days have native disabled buttons, and the caption is a polite live region, so a screen reader hears the month it lands on.",
       "The weekday header row is a real row of column headers.",
-      "In DatePicker the trigger opens a dialog; a picked date closes it and focus returns to the trigger."
+      "In DatePicker the trigger opens a dialog; opening focuses the selected day (or today), a picked date closes it, and focus returns to the trigger. The trigger accepts id, aria-label and aria-describedby for form labels and hints."
     ]
   },
   "anatomy": {
@@ -47,7 +47,7 @@
   "props": {
     "value": {
       "type": "string",
-      "description": "Set on Calendar and DatePicker. The picked Date, when you control it. Pair it with onValueChange."
+      "description": "Set on Calendar and DatePicker. The picked Date, when you control it. An explicit undefined clears the selection; omitting value uses internal state. Pair it with onValueChange."
     },
     "defaultValue": {
       "type": "string",

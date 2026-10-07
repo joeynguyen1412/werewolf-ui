@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 
 import { parseJsx, printJsx, renderJsx } from "@/lib/jsx-lite"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
-import { controlsFor, hasPreview, propControls, previewCode, previewTree, defaultValues, variantTrees, visualEnums } from "@/lib/previews"
+import { controlsFor, hasPreview, propControls, previewCode, previewTree, defaultValues, inactiveControls, variantTrees, visualEnums } from "@/lib/previews"
 import type { ComponentSpec } from "@/lib/spec"
 import { repoRoot } from "./helpers/tokens"
 
@@ -16,6 +16,25 @@ const specs = fs
   .map((f) => JSON.parse(fs.readFileSync(path.join(specsDir, f), "utf8")) as ComponentSpec)
 
 describe("component page previews", () => {
+  test("calendar controls are unique and unsupported object fields are inactive", () => {
+    const spec = specs.find((s) => s.name === "calendar")!
+    const names = controlsFor(spec).map((control) => control.name)
+    expect(names.filter((name) => name === "placeholder")).toHaveLength(1)
+    expect([...inactiveControls("calendar", {})]).toEqual(expect.arrayContaining(["value", "defaultValue", "minDate", "maxDate", "locale"]))
+  })
+
+  test("sidebar preview includes a trigger, slot icons, and a working initial collapse", () => {
+    const spec = specs.find((s) => s.name === "sidebar")!
+    const tree = previewTree(spec, { ...defaultValues(controlsFor(spec)), defaultCollapsed: true })
+    const code = previewCode(tree)
+    expect(code).toContain("<SidebarTrigger")
+    expect(code).toContain("defaultCollapsed")
+    expect(code).toContain("leadingIcon={<HouseIcon")
+    expect(code).not.toContain("count={0}")
+    const markup = renderToStaticMarkup(<>{renderJsx(tree, { components: scopeComponents })}</>)
+    expect(markup).toContain('data-collapsed="true"')
+  })
+
   test("every registry component with a preview has a control for each controllable prop", () => {
     for (const spec of specs) {
       if (!hasPreview(spec.name)) continue

@@ -90,6 +90,27 @@ describe("Calendar in the browser", () => {
 
   const dayButtons = () => [...container.querySelectorAll("td[data-day] button")] as HTMLButtonElement[]
 
+  test("a controlled empty value cannot accept a date without a parent update", async () => {
+    const onValueChange = vi.fn()
+    await act(async () => root.render(<Grid value={undefined} onValueChange={onValueChange} />))
+    await act(async () => dayButtons()[0].click())
+    expect(onValueChange).toHaveBeenCalledOnce()
+    expect(container.querySelector('[aria-selected="true"]')).toBeNull()
+  })
+
+  test("clearing a controlled value removes the selected day", async () => {
+    const onValueChange = vi.fn()
+    await act(async () => root.render(<Grid value={new Date(2026, 10, 14)} onValueChange={onValueChange} />))
+    await act(async () => dayButtons()[0].click())
+    await act(async () => root.render(<Grid value={undefined} onValueChange={onValueChange} />))
+    expect(container.querySelector('[aria-selected="true"]')).toBeNull()
+  })
+
+  test("the initial month contains the default selection", async () => {
+    await act(async () => root.render(<Calendar defaultValue={new Date(2030, 2, 14)} />))
+    expect(container.querySelector('[aria-selected="true"]')?.getAttribute("data-day")).toBe("2030-03-14")
+  })
+
   test("one day is tabbable; the arrow keys move focus inside the grid", async () => {
     await act(async () => root.render(<Grid />))
     const tabbable = dayButtons().filter((b) => b.tabIndex === 0)
@@ -154,6 +175,39 @@ describe("DatePicker in the browser", () => {
   })
 
   const trigger = () => container.querySelector('[data-slot="date-picker-trigger"]') as HTMLButtonElement
+
+  test("a controlled empty DatePicker waits for its parent to accept a selection", async () => {
+    const onValueChange = vi.fn()
+    await act(async () => root.render(<DatePicker value={undefined} onValueChange={onValueChange} />))
+    await act(async () => trigger().click())
+    const day = document.querySelector("td[data-day]:not([data-outside]) button") as HTMLButtonElement
+    await act(async () => day.click())
+    expect(onValueChange).toHaveBeenCalledOnce()
+    expect(trigger().textContent).toBe("Pick a date")
+  })
+
+  test("a labeled field forwards its id and description to the trigger", async () => {
+    await act(async () => root.render(<><label htmlFor="booking-date">Booking date</label><DatePicker id="booking-date" aria-describedby="date-help" /><p id="date-help">Choose a day</p></>))
+    expect(trigger().id).toBe("booking-date")
+    expect(trigger().getAttribute("aria-describedby")).toBe("date-help")
+  })
+
+  test("opening a selected date shows its month and names the dialog", async () => {
+    await act(async () => root.render(<DatePicker defaultValue={new Date(2030, 2, 14)} />))
+    await act(async () => trigger().click())
+    const dialog = document.querySelector('[role="dialog"]')
+    expect(dialog?.getAttribute("aria-label")).toBeTruthy()
+    expect(dialog?.querySelector('[aria-selected="true"]')?.getAttribute("data-day")).toBe("2030-03-14")
+  })
+
+  test("opening focuses the selected day; Escape returns focus to the trigger", async () => {
+    await act(async () => root.render(<DatePicker defaultValue={new Date(2030, 2, 14)} />))
+    await act(async () => trigger().click())
+    expect(document.activeElement?.closest("td")?.getAttribute("data-day")).toBe("2030-03-14")
+    await act(async () => document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })))
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
+    expect(document.activeElement).toBe(trigger())
+  })
 
   test("the trigger shows the placeholder until a date is picked, then the formatted date", async () => {
     await act(async () => root.render(<DatePicker placeholder="When does it start?" />))

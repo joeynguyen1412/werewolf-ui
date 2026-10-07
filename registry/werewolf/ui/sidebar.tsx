@@ -16,7 +16,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 const sidebarClassName = [
   "hidden h-full w-64 shrink-0 flex-col border border-border bg-background-surface",
   // The rail is 56px from the numeric size scale, wide enough for a 20px navigation icon with padding.
-  "transition-[width] duration-medium md:flex",
+  "motion-safe:transition-[width] duration-medium md:flex",
 ].join(" ")
 
 const sidebarHeaderClassName = "flex flex-col gap-sm p-md"
@@ -54,6 +54,7 @@ type SidebarContextValue = {
   rail: boolean
   mobileOpen: boolean
   setMobileOpen: (open: boolean) => void
+  mobileTriggerRef: React.RefObject<HTMLButtonElement | null>
 }
 
 const SidebarContext = React.createContext<SidebarContextValue | null>(null)
@@ -91,6 +92,17 @@ function SidebarProvider({
   const [uncontrolledCollapsed, setUncontrolledCollapsed] = React.useState(defaultCollapsed)
   const collapsed = collapsedProp ?? uncontrolledCollapsed
   const [mobileOpen, setMobileOpen] = React.useState(false)
+  const mobileTriggerRef = React.useRef<HTMLButtonElement>(null)
+
+  React.useEffect(() => {
+    if (!window.matchMedia) return
+    const desktop = window.matchMedia("(width >= 48rem)")
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMobileOpen(false)
+    }
+    desktop.addEventListener("change", closeOnDesktop)
+    return () => desktop.removeEventListener("change", closeOnDesktop)
+  }, [])
 
   const setCollapsed = React.useCallback(
     (next: boolean) => {
@@ -109,6 +121,7 @@ function SidebarProvider({
       rail: collapsible === "icon" && collapsed,
       mobileOpen,
       setMobileOpen,
+      mobileTriggerRef,
     }),
     [collapsed, collapsible, side, setCollapsed, mobileOpen]
   )
@@ -121,7 +134,8 @@ type SidebarProps = React.ComponentProps<"aside">
 // The sidebar itself: the desktop column, hidden below md, plus a Sheet that opens on the same edge on small screens.
 // Both render the same children.
 function Sidebar({ className, children, ...props }: SidebarProps) {
-  const { collapsed, collapsible, side, rail, mobileOpen, setMobileOpen } = useSidebar()
+  const context = useSidebar()
+  const { collapsed, collapsible, side, rail, mobileOpen, setMobileOpen, mobileTriggerRef } = context
   const hidden = collapsible === "offcanvas" && collapsed
 
   return (
@@ -138,14 +152,27 @@ function Sidebar({ className, children, ...props }: SidebarProps) {
           className
         )}
         {...props}
+        inert={hidden || undefined}
+        aria-hidden={hidden || undefined}
       >
         {children}
       </aside>
       {/* Below md the sidebar is a Sheet from the same edge, with the same content. The title names the dialog. */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side={side} size="sm" className="w-72 gap-0 p-0">
+        <SheetContent
+          side={side}
+          size="sm"
+          className="w-72 gap-0 p-0"
+          aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            mobileTriggerRef.current?.focus()
+          }}
+        >
           <SheetTitle className="sr-only">Sidebar</SheetTitle>
-          {children}
+          <SidebarContext.Provider value={{ ...context, rail: false }}>
+            {children}
+          </SidebarContext.Provider>
         </SheetContent>
       </Sheet>
     </>
@@ -217,10 +244,14 @@ function SidebarItem({
   disabled = false,
   className,
   children,
+  onClick,
+  onClickCapture,
   ...props
 }: SidebarItemProps) {
   const { rail, side } = useSidebar()
-  const Comp = (asChild ? Slot : href ? "a" : "button") as React.ElementType
+  const Comp = (asChild ? Slot : href !== undefined ? "a" : "button") as React.ElementType
+  const child = asChild ? React.Children.only(children) as React.ReactElement<React.ComponentProps<"a">> : null
+  const label = child ? child.props.children : children
 
   // Only the current page gets fill; DESIGN.md 9.1. Phosphor icons take weight as a prop.
   const icon =
@@ -228,29 +259,18 @@ function SidebarItem({
       ? React.cloneElement(leadingIcon, { weight: "fill" } as React.HTMLAttributes<never>)
       : leadingIcon
 
-  const item = (
-    <Comp
-      data-slot="sidebar-item"
-      data-active={active || undefined}
-      aria-current={active ? "page" : undefined}
-      href={href}
-      // A button item never submits a form by accident.
-      type={(!asChild && !href ? "button" : undefined) as "button" | undefined}
-      disabled={asChild ? (disabled || undefined) : href ? undefined : (disabled || undefined)}
-      aria-disabled={href && disabled ? true : undefined}
-      className={cn(sidebarItemClassName, active && sidebarItemActiveClassName, rail && sidebarItemRailClassName, className)}
-      {...props}
-    >
+  const content = (
+    <>
       {icon}
-      {rail ? (
+      {rail && icon ? (
         <span className="sr-only">
-          {children}
+          {label}
           {count !== undefined ? ` (${count})` : ""}
         </span>
       ) : (
         <>
           <span data-slot="sidebar-item-label" className="truncate">
-            {children}
+            {label}
           </span>
           {count !== undefined && (
             <Badge data-slot="sidebar-item-count" className="ms-auto">
@@ -259,12 +279,50 @@ function SidebarItem({
           )}
         </>
       )}
+    </>
+  )
+
+  const blockActivation = (event: React.MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+  }
+
+  const item = (
+    <Comp
+      data-slot="sidebar-item"
+      data-active={active || undefined}
+      aria-current={active ? "page" : undefined}
+      href={disabled ? undefined : href}
+      // A button item never submits a form by accident.
+      type={!asChild && href === undefined ? "button" : undefined}
+      disabled={href === undefined && !asChild ? (disabled || undefined) : undefined}
+      className={cn(
+        sidebarItemClassName,
+        active && sidebarItemActiveClassName,
+        rail && sidebarItemRailClassName,
+        disabled && "pointer-events-none text-text-disabled [&_svg]:text-icon-disabled",
+        className
+      )}
+      {...props}
+      aria-disabled={disabled || undefined}
+      tabIndex={disabled ? -1 : props.tabIndex}
+      onClick={disabled ? blockActivation : onClick}
+      onClickCapture={disabled ? blockActivation : onClickCapture}
+    >
+      {child ? React.cloneElement(child, disabled ? {
+        // Router adapters may require href even while disabled; capture blocks their activation.
+        href: typeof child.type === "string" ? undefined : child.props.href,
+        "aria-disabled": true,
+        tabIndex: -1,
+        onClick: blockActivation,
+        onClickCapture: blockActivation,
+      } : {}, content) : content}
     </Comp>
   )
 
   if (!rail) return item
   return (
-    <Tooltip content={count !== undefined ? `${String(children)} (${count})` : children} side={side === "left" ? "right" : "left"}>
+    <Tooltip content={<>{label}{count !== undefined ? ` (${count})` : ""}</>} side={side === "left" ? "right" : "left"}>
       {item}
     </Tooltip>
   )
@@ -277,8 +335,8 @@ type SidebarTriggerProps = React.ComponentProps<typeof Button> & {
 
 // Toggles the sidebar: collapse on md and up, the Sheet below it. On a fixed sidebar (collapsible none) the desktop
 // button is not rendered.
-function SidebarTrigger({ label = "Toggle sidebar", className, ...props }: SidebarTriggerProps) {
-  const { collapsed, collapsible, setCollapsed, setMobileOpen } = useSidebar()
+function SidebarTrigger({ label = "Toggle sidebar", className, onClick, ...props }: SidebarTriggerProps) {
+  const { collapsed, collapsible, setCollapsed, mobileOpen, setMobileOpen, mobileTriggerRef } = useSidebar()
 
   return (
     <>
@@ -288,7 +346,11 @@ function SidebarTrigger({ label = "Toggle sidebar", className, ...props }: Sideb
             variant="ghost"
             iconOnly
             aria-label={label}
-            onClick={() => setCollapsed(!collapsed)}
+            aria-expanded={!collapsed}
+            onClick={(event) => {
+              onClick?.(event)
+              if (!event.defaultPrevented) setCollapsed(!collapsed)
+            }}
             className={cn("hidden md:inline-flex", className)}
             {...props}
           >
@@ -301,7 +363,14 @@ function SidebarTrigger({ label = "Toggle sidebar", className, ...props }: Sideb
           variant="ghost"
           iconOnly
           aria-label={label}
-          onClick={() => setMobileOpen(true)}
+          aria-expanded={mobileOpen}
+          onClick={(event) => {
+            onClick?.(event)
+            if (!event.defaultPrevented) {
+              mobileTriggerRef.current = event.currentTarget
+              setMobileOpen(true)
+            }
+          }}
           className={cn("md:hidden", className)}
           {...props}
         >

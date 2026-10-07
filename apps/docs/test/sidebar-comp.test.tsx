@@ -5,7 +5,7 @@ import { HouseIcon } from "@phosphor-icons/react"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { afterEach, beforeEach, describe, expect, test } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import spec from "../../../components/sidebar.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
@@ -99,9 +99,34 @@ describe("Sidebar markup", () => {
     expect(out).toMatch(/aria-label="Workspace"/)
   })
 
-  test("offcanvas collapse removes the desktop column from the flow", () => {
+  test.each([false, true])("asChild keeps the router link and its label when collapsed=%s", (collapsed) => {
+    const out = renderToStaticMarkup(
+      <SidebarProvider defaultCollapsed={collapsed}>
+        <SidebarItem asChild leadingIcon={<HouseIcon size={20} weight="regular" />} count={3}>
+          <a href="/reports">Reports</a>
+        </SidebarItem>
+      </SidebarProvider>
+    )
+    const doc = new DOMParser().parseFromString(out, "text/html")
+    const item = doc.querySelector('[data-slot="sidebar-item"]')!
+    expect(item.tagName).toBe("A")
+    expect(item.getAttribute("href")).toBe("/reports")
+    expect(item.textContent).toContain("Reports")
+    expect(item.querySelector("a")).toBeNull()
+  })
+
+  test("an iconless item keeps a visible label on the rail", () => {
+    const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Nav defaultCollapsed />), "text/html")
+    const settings = doc.querySelector('[href="/settings"]')!
+    expect(settings.querySelector('[data-slot="sidebar-item-label"]')?.textContent).toBe("Settings")
+    expect(settings.querySelector(".sr-only")).toBeNull()
+  })
+
+  test("offcanvas collapse removes the desktop column from the flow and keyboard navigation", () => {
     const out = renderToStaticMarkup(<Nav collapsible="offcanvas" defaultCollapsed />)
     expect(out).toMatch(/class="[^"]*w-0 overflow-hidden/)
+    expect(out).toContain('inert=""')
+    expect(out).toContain('aria-hidden="true"')
   })
 })
 
@@ -110,6 +135,7 @@ describe("Sidebar in the browser", () => {
   let root: Root
 
   beforeEach(() => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
     container = document.createElement("div")
     document.body.append(container)
     root = createRoot(container)
@@ -118,6 +144,7 @@ describe("Sidebar in the browser", () => {
   afterEach(async () => {
     await act(async () => root.unmount())
     container.remove()
+    vi.unstubAllGlobals()
   })
 
   const items = () => [...container.querySelectorAll('[data-slot="sidebar-item"]')] as HTMLElement[]
@@ -171,6 +198,106 @@ describe("Sidebar in the browser", () => {
     expect(pressed).toBe(0)
     const out = renderToStaticMarkup(<Nav />)
     expect(out).not.toMatch(/aria-disabled="true"/)
+  })
+
+  test.each([false, true])("disabled links suppress navigation and handlers with asChild=%s", async (asChild) => {
+    const pressed = vi.fn()
+    await act(async () => root.render(
+      <SidebarProvider>
+        {asChild ? (
+          <SidebarItem asChild disabled onClick={pressed}>
+            <a href="#locked" onClick={pressed}>Locked</a>
+          </SidebarItem>
+        ) : <SidebarItem href="#locked" disabled onClick={pressed}>Locked</SidebarItem>}
+      </SidebarProvider>
+    ))
+    const item = items()[0]
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true })
+    await act(async () => item.dispatchEvent(click))
+    expect(pressed).not.toHaveBeenCalled()
+    expect(click.defaultPrevented).toBe(true)
+    expect(item.getAttribute("aria-disabled")).toBe("true")
+    expect(item.getAttribute("href")).toBeNull()
+    expect(item.tabIndex).toBe(-1)
+  })
+
+  test("trigger click handlers compose with toggling and can prevent it", async () => {
+    const clicked = vi.fn()
+    const changed = vi.fn()
+    await act(async () => root.render(
+      <SidebarProvider onCollapsedChange={changed}>
+        <SidebarTrigger onClick={clicked} />
+      </SidebarProvider>
+    ))
+    const trigger = container.querySelector("button")!
+    await act(async () => trigger.click())
+    expect(clicked).toHaveBeenCalledOnce()
+    expect(changed).toHaveBeenCalledWith(true)
+    await act(async () => root.render(
+      <SidebarProvider onCollapsedChange={changed}>
+        <SidebarTrigger onClick={(event) => event.preventDefault()} />
+      </SidebarProvider>
+    ))
+    await act(async () => trigger.click())
+    expect(changed).toHaveBeenCalledOnce()
+  })
+
+  test("a disabled router adapter keeps its required destination but cannot activate", async () => {
+    const pressed = vi.fn()
+    function RouterLink({ href, ...props }: React.ComponentProps<"a">) {
+      if (href === undefined) throw new Error("A router link needs its destination")
+      return <a {...props} href={href} />
+    }
+    await act(async () => root.render(
+      <SidebarProvider>
+        <SidebarItem asChild disabled>
+          <RouterLink href="#locked" onClick={pressed}>Locked</RouterLink>
+        </SidebarItem>
+      </SidebarProvider>
+    ))
+    const item = items()[0]
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true })
+    await act(async () => item.dispatchEvent(click))
+    expect(pressed).not.toHaveBeenCalled()
+    expect(click.defaultPrevented).toBe(true)
+    expect(item.tabIndex).toBe(-1)
+  })
+
+  test("the mobile Sheet shows full labels after desktop collapse and returns focus on close", async () => {
+    await act(async () => root.render(<Nav defaultCollapsed />))
+    const mobile = [...container.querySelectorAll("button")].find((button) => button.className.includes("md:hidden"))!
+    await act(async () => { mobile.focus(); mobile.click() })
+    const sheet = document.querySelector('[data-slot="sheet-content"]')!
+    expect(sheet.querySelector('[data-slot="sidebar-section-label"]')?.textContent).toBe("Workspace")
+    expect(sheet.querySelector('[data-slot="sidebar-item-label"]')?.textContent).toBe("Overview")
+    await act(async () => sheet.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })))
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 10)))
+    expect(document.activeElement).toBe(mobile)
+  })
+
+  test("the mobile Sheet closes when the viewport becomes desktop", async () => {
+    const media = new EventTarget() as MediaQueryList
+    Object.defineProperty(media, "matches", { value: false, writable: true })
+    vi.stubGlobal("matchMedia", vi.fn(() => media))
+    await act(async () => root.render(<Nav />))
+    const mobile = [...container.querySelectorAll("button")].find((button) => button.className.includes("md:hidden"))!
+    await act(async () => mobile.click())
+    expect(document.querySelector('[data-slot="sheet-content"]')).not.toBeNull()
+    Object.defineProperty(media, "matches", { value: true })
+    await act(async () => media.dispatchEvent(new Event("change")))
+    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull()
+  })
+
+  test("a rich label and count stay readable in the rail tooltip", async () => {
+    await act(async () => root.render(
+      <SidebarProvider defaultCollapsed>
+        <SidebarItem href="#reports" leadingIcon={<HouseIcon size={20} weight="regular" />} count={3}>
+          <strong>Reports</strong>
+        </SidebarItem>
+      </SidebarProvider>
+    ))
+    await act(async () => items()[0].focus())
+    expect(document.querySelector('[role="tooltip"]')?.textContent).toBe("Reports (3)")
   })
 
   test("an item outside a SidebarProvider throws instead of rendering unnamed", () => {

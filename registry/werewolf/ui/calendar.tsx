@@ -16,11 +16,11 @@ import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/calendar.spec.json. A thin month grid: a caption row with the previous and next
 // month buttons over it, a row of weekday names, then the weeks of days. One day is picked (single mode in v1).
-const calendarRootClassName = "p-md font-sans text-text-primary"
+const calendarRootClassName = "relative w-fit p-md font-sans text-text-primary"
 
 const calendarMonthsClassName = "flex flex-col gap-md"
 
-const calendarMonthClassName = "relative flex flex-col gap-sm pt-md"
+const calendarMonthClassName = "flex flex-col gap-sm"
 
 // The caption row; the navigation buttons are laid over it, from edge to edge of the padding.
 const calendarCaptionClassName = "flex h-element-md items-center justify-center text-md font-medium text-text-primary"
@@ -73,12 +73,12 @@ const datePickerTriggerClassName = [
 ].join(" ")
 
 /** A function disables single days; true disables the whole calendar. */
-export type DateDisabled = boolean | ((date: Date) => boolean)
+type DateDisabled = boolean | ((date: Date) => boolean)
 
-export type WeekStartsOn = 0 | 1 | 2 | 3 | 4 | 5 | 6
+type WeekStartsOn = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
 type CalendarValueProps = {
-  /** The picked date, when you control it. Pair it with onValueChange. */
+  /** The picked date, when you control it. Explicit undefined means no selection. Pair it with onValueChange. */
   value?: Date
   /** The date picked on first render, when you don't control it. */
   defaultValue?: Date
@@ -109,7 +109,6 @@ type CalendarProps = Omit<
   | "weekStartsOn"
   | "classNames"
   | "components"
-  | "className"
 > &
   CalendarValueProps
 
@@ -140,9 +139,11 @@ function CalendarChevron({ orientation, className }: { orientation?: string; cla
   return <Icon size={16} weight="regular" aria-hidden="true" className={className} />
 }
 
-function Calendar({ value, defaultValue, onValueChange, disabled, minDate, maxDate, locale, weekStartsOn, className, ...props }: CalendarProps) {
+function Calendar(calendarProps: CalendarProps) {
+  const { value, defaultValue, onValueChange, disabled, minDate, maxDate, locale, weekStartsOn, className, ...props } = calendarProps
   const [internal, setInternal] = React.useState<Date | undefined>(defaultValue)
-  const date = value !== undefined ? value : internal
+  const controlled = Object.prototype.hasOwnProperty.call(calendarProps, "value")
+  const date = controlled ? value : internal
 
   // minDate and maxDate both fence navigation and disable the days outside them, on top of the caller's own matcher.
   const disabledMatchers = [
@@ -156,8 +157,9 @@ function Calendar({ value, defaultValue, onValueChange, disabled, minDate, maxDa
       data-slot="calendar"
       mode="single"
       selected={date}
+      defaultMonth={date}
       onSelect={(selected) => {
-        setInternal(selected)
+        if (!controlled) setInternal(selected)
         onValueChange?.(selected)
       }}
       disabled={disabledMatchers}
@@ -176,45 +178,54 @@ function Calendar({ value, defaultValue, onValueChange, disabled, minDate, maxDa
 type DatePickerProps = CalendarValueProps & {
   /** Text shown while no date is picked. */
   placeholder?: string
-} & Omit<React.ComponentProps<typeof Popover>, "open" | "onOpenChange" | "children" | "defaultOpen">
+  /** Whether the popover blocks interaction outside it. */
+  modal?: boolean
+} & Omit<React.ComponentProps<"button">, "value" | "defaultValue" | "disabled" | "children" | "type">
 
-function DatePicker({
-  value,
-  defaultValue,
-  onValueChange,
-  disabled,
-  minDate,
-  maxDate,
-  locale,
-  weekStartsOn,
-  placeholder = "Pick a date",
-  className,
-  ...props
-}: DatePickerProps) {
+function DatePicker(datePickerProps: DatePickerProps) {
+  const {
+    value,
+    defaultValue,
+    onValueChange,
+    disabled,
+    minDate,
+    maxDate,
+    locale,
+    weekStartsOn,
+    placeholder = "Pick a date",
+    modal,
+    className,
+    "aria-label": ariaLabel,
+    ...props
+  } = datePickerProps
   const [internal, setInternal] = React.useState<Date | undefined>(defaultValue)
   const [open, setOpen] = React.useState(false)
-  const date = value !== undefined ? value : internal
+  const controlled = Object.prototype.hasOwnProperty.call(datePickerProps, "value")
+  const date = controlled ? value : internal
 
   return (
-    <Popover open={open} onOpenChange={setOpen} {...props}>
+    <Popover open={open} onOpenChange={setOpen} modal={modal}>
       <PopoverTrigger asChild>
         <button
           type="button"
           data-slot="date-picker-trigger"
           disabled={disabled === true}
+          aria-label={ariaLabel}
           className={cn(datePickerTriggerClassName, className)}
+          {...props}
         >
           <CalendarIcon size={16} weight="regular" aria-hidden="true" data-slot="date-picker-icon" />
-          <span className={date ? undefined : "text-text-secondary"}>
+          <span className={date || disabled === true ? undefined : "text-text-secondary"}>
             {date ? format(date, "PPP", { locale }) : placeholder}
           </span>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-0">
+      <PopoverContent align="start" aria-label={ariaLabel ?? placeholder} className="w-auto p-0">
         <Calendar
+          autoFocus
           value={date}
           onValueChange={(picked) => {
-            setInternal(picked)
+            if (!controlled) setInternal(picked)
             onValueChange?.(picked)
             // A picked date is the answer; close so the popover never needs a Done button.
             if (picked) setOpen(false)

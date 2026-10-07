@@ -4,7 +4,7 @@ Operational guide for AI coding agents (Cursor, Claude Code, Codex and others) w
 
 Owner: Joey (product designer). Docs language: English.
 
-Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on, trust the repo over this file and fix this file in the same PR.
+The original status snapshot below was checked against `main` at `66bd488` (2026-10-04). Calendar and Sidebar were audited against `origin/main` at `a02843c` (2026-10-08); both remain pending review. Older status rows are historical, not a current merge inventory. If the repo has moved on, trust the repo over this file and fix this file in the same PR.
 
 ## What Werewolf is
 
@@ -43,6 +43,7 @@ Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on,
 | `components/<name>.spec.json` | Component specs: props, anatomy, states, token bindings, a11y, examples | One per registry component, all `draft` |
 | `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils`, `button`, `input`, `select`, `tabs`, `card`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `switch` on `main`; `separator`, `skeleton`, `spinner`, `progress`, `popover`, `dropdown-menu`, `sheet`, `slider`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata` pending review |
 | `components.json` | Install config, declares the `@werewolf` registry (local URL until a domain is set) | Pending review |
+| `registry/werewolf/ui/calendar.tsx`, `sidebar.tsx` | Calendar / DatePicker and Sidebar navigation, with behavioral regression tests | Pending review |
 | `apps/docs/` | Next.js docs (`/components/<name>`, `/tokens`), serves the registry at `/r/<name>.json`, registry and spec tests | Pending review |
 
 Not in the repo yet: `llms.txt`, `.cursor/rules`, docs pages beyond the playground.
@@ -53,7 +54,7 @@ Node 20 or newer (`engines` in the root `package.json`). npm workspaces (`packag
 
 ```bash
 npm ci                                   # install
-npm test                                 # all workspaces: 53 token + 22 vibe-test + 64 docs tests, all must pass
+npm test                                 # all workspaces, all must pass; counts grow with regression coverage
 npm test -w @werewolf-ui/tokens          # token tests only
 npm test -w @werewolf-ui/vibe-test       # vibe-test tests only
 npm test -w @werewolf-ui/docs            # registry, spec, class and Button tests only

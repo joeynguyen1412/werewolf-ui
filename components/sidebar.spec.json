@@ -24,7 +24,7 @@
     "notes": [
       "The current page's item sets aria-current=\"page\" and its icon switches to the fill weight; the state never relies on color alone.",
       "Each SidebarSection is a nav named by its label; on the icon rail the label stays as the nav's accessible name.",
-      "On the rail the item's label moves into a Tooltip and an sr-only span, so the name is never the tooltip alone.",
+      "On the rail an item with an icon moves its label into a Tooltip and an sr-only span. Items without icons keep visible text. Mobile sheets always show full labels.",
       "The Sheet names itself with an sr-only title; the trigger button carries the same name in aria-label.",
       "Sidebar parts must sit inside a SidebarProvider; without it they throw."
     ]
@@ -98,7 +98,7 @@
     "disabled": {
       "type": "boolean",
       "default": false,
-      "description": "Set on SidebarItem. The item can't be pressed and dims."
+      "description": "Set on SidebarItem. The item cannot activate and dims, including links and slotted router links. Disabled items leave the tab order."
     }
   },
   "slots": {
@@ -199,7 +199,7 @@
   "examples": [
     {
       "title": "App navigation",
-      "code": "<SidebarProvider>\n  <Sidebar>\n    <SidebarHeader>\n      <p className=\"px-sm font-sans text-md font-medium text-text-primary\">Acme</p>\n    </SidebarHeader>\n    <SidebarContent>\n      <SidebarSection label=\"Workspace\">\n        <SidebarItem active leadingIcon={<HouseIcon size={20} weight=\"regular\" />} href=\"#\">\n          Overview\n        </SidebarItem>\n        <SidebarItem leadingIcon={<ChartLineIcon size={20} weight=\"regular\" />} href=\"#\">\n          Reports\n        </SidebarItem>\n      </SidebarSection>\n      <SidebarSection label=\"Account\">\n        <SidebarItem leadingIcon={<GearSixIcon size={20} weight=\"regular\" />} count={2} href=\"#\">\n          Settings\n        </SidebarItem>\n      </SidebarSection>\n    </SidebarContent>\n    <SidebarFooter>\n      <Button variant=\"secondary\" className=\"w-full\">Invite people</Button>\n    </SidebarFooter>\n  </Sidebar>\n</SidebarProvider>"
+      "code": "<SidebarProvider>\n  <SidebarTrigger label=\"Toggle navigation\" />\n  <Sidebar>\n    <SidebarHeader>\n      <p className=\"px-sm font-sans text-md font-medium text-text-primary\">Acme</p>\n    </SidebarHeader>\n    <SidebarContent>\n      <SidebarSection label=\"Workspace\">\n        <SidebarItem active leadingIcon={<HouseIcon size={20} weight=\"regular\" />} href=\"#\">\n          Overview\n        </SidebarItem>\n        <SidebarItem leadingIcon={<ChartLineIcon size={20} weight=\"regular\" />} href=\"#\">\n          Reports\n        </SidebarItem>\n      </SidebarSection>\n      <SidebarSection label=\"Account\">\n        <SidebarItem leadingIcon={<GearSixIcon size={20} weight=\"regular\" />} count={2} href=\"#\">\n          Settings\n        </SidebarItem>\n      </SidebarSection>\n    </SidebarContent>\n    <SidebarFooter>\n      <Button variant=\"secondary\" className=\"w-full\">Invite people</Button>\n    </SidebarFooter>\n  </Sidebar>\n</SidebarProvider>"
     },
     {
       "title": "Offcanvas with a trigger",
