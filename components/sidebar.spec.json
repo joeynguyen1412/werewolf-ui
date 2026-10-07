@@ -30,15 +30,15 @@
     ]
   },
   "anatomy": {
-    "root": "Sidebar: the desktop column, hidden below md, 256px wide (56px on the icon rail), bordered on the edge that faces the content.",
+    "root": "Sidebar: the desktop column, hidden below md, 256px wide, bordered only on the edge that faces the content. On the icon rail it is one square md item wide plus spacing-sm on each side (52px plus the border on mouse, 60px on touch), and the header, content and footer pad with spacing-sm.",
     "header": "SidebarHeader: the block above the scrolling content, such as the workspace name.",
     "content": "SidebarContent: the scrolling group of sections.",
     "footer": "SidebarFooter: the block pinned at the end, with a Separator above it.",
     "section": "SidebarSection: a nav of related items, named by its label.",
     "label": "The section heading: 12px medium secondary text, hidden on the icon rail.",
-    "item": "SidebarItem: one destination, a link with href, a button without one, or any element with asChild. At least the md control height, 14px medium text, a Badge after the label with count.",
+    "item": "SidebarItem: one destination, a link with href, a button without one, or any element with asChild. At least the md control height, 14px medium text, a Badge after the label with count. On the icon rail an item with an icon is a square of the md control height.",
     "icon": "The item's leading Phosphor icon at 20px, regular weight, filled on the active item.",
-    "trigger": "SidebarTrigger: a ghost icon button that collapses the sidebar on md and up, opens the Sheet below it, named by its label."
+    "trigger": "SidebarTrigger: one ghost icon button that collapses the sidebar on md and up and opens the Sheet below it, named by its label. With collapsible none it shows only below md."
   },
   "props": {
     "collapsed": {
@@ -155,7 +155,9 @@
         "font-family": "font-family-sans",
         "font-size": "font-size-md",
         "font-weight": "font-weight-medium",
-        "color": "color-text-secondary"
+        "color": "color-text-secondary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
       },
       "icon": {
         "color": "color-icon-secondary"

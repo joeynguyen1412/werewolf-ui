@@ -2,6 +2,7 @@
 // Markup and token bindings, then collapsing and the small-screen Sheet in jsdom. Checklist: the sidebar lands on
 // navigation landmarks and names every icon-only control.
 import { HouseIcon } from "@phosphor-icons/react"
+import * as React from "react"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -25,11 +26,22 @@ import {
   sidebarItemActiveClassName,
   sidebarItemClassName,
   sidebarItemRailClassName,
+  sidebarItemRailIconClassName,
+  sidebarRailClassName,
+  sidebarRailPaddingClassName,
   sidebarSectionClassName,
   sidebarSectionLabelClassName,
 } from "@/registry/werewolf/ui/sidebar"
 
 const sidebarSpec = spec as ComponentSpec
+
+// A stand-in for matchMedia at one width: desktop is md and up. Returns the query so a test can change it.
+function stubViewport(desktop: boolean) {
+  const media = new EventTarget() as MediaQueryList
+  Object.defineProperty(media, "matches", { value: desktop, writable: true })
+  vi.stubGlobal("matchMedia", vi.fn(() => media))
+  return media
+}
 
 function Nav(props: Partial<React.ComponentProps<typeof SidebarProvider>>) {
   return (
@@ -122,6 +134,39 @@ describe("Sidebar markup", () => {
     expect(settings.querySelector(".sr-only")).toBeNull()
   })
 
+  test("the column draws its border only on the edge that faces the content", () => {
+    const classes = (side: "left" | "right") => {
+      const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Nav side={side} />), "text/html")
+      return doc.querySelector('[data-slot="sidebar"]')!.className.split(" ")
+    }
+    expect(classes("left")).toEqual(expect.arrayContaining(["border-e", "border-border"]))
+    expect(classes("left")).not.toContain("border")
+    expect(classes("left")).not.toContain("border-s")
+    expect(classes("right")).toEqual(expect.arrayContaining(["border-s", "border-border"]))
+    expect(classes("right")).not.toContain("border-e")
+  })
+
+  test("the rail is one square item wide and pads its parts with spacing-sm", () => {
+    const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Nav defaultCollapsed />), "text/html")
+    const has = (selector: string, className: string) =>
+      doc.querySelector(selector)!.className.split(" ").includes(className)
+    expect(has('[data-slot="sidebar"]', sidebarRailClassName)).toBe(true)
+    for (const part of ["sidebar-header", "sidebar-content", "sidebar-footer"]) {
+      expect(has(`[data-slot="${part}"]`, "p-sm"), part).toBe(true)
+      expect(has(`[data-slot="${part}"]`, "p-md"), part).toBe(false)
+    }
+    // An item with an icon is square; the iconless footer item keeps its width for its label.
+    expect(has('[href="/overview"]', sidebarItemRailIconClassName)).toBe(true)
+    expect(has('[href="/settings"]', sidebarItemRailIconClassName)).toBe(false)
+  })
+
+  test("expanded, the parts keep spacing-md and items keep their full width", () => {
+    const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Nav />), "text/html")
+    expect(doc.querySelector('[data-slot="sidebar"]')!.className).not.toContain(sidebarRailClassName)
+    expect(doc.querySelector('[data-slot="sidebar-content"]')!.className.split(" ")).toContain("p-md")
+    expect(doc.querySelector('[href="/overview"]')!.className).not.toContain(sidebarItemRailIconClassName)
+  })
+
   test("offcanvas collapse removes the desktop column from the flow and keyboard navigation", () => {
     const out = renderToStaticMarkup(<Nav collapsible="offcanvas" defaultCollapsed />)
     expect(out).toMatch(/class="[^"]*w-0 overflow-hidden/)
@@ -151,21 +196,28 @@ describe("Sidebar in the browser", () => {
 
   test("the desktop trigger collapses and expands, and onCollapsedChange reports it", async () => {
     const changes: boolean[] = []
+    stubViewport(true)
     await act(async () => root.render(<Nav onCollapsedChange={(c) => changes.push(c)} />))
     const trigger = container.querySelector('[data-slot="button"][aria-label="Toggle sidebar"]') as HTMLButtonElement
-    expect(trigger.className).toContain("md:inline-flex")
+    expect(trigger.getAttribute("aria-expanded")).toBe("true")
     await act(async () => trigger.click())
     expect(changes).toEqual([true])
-    expect(container.querySelector('[data-slot="sidebar"]')!.className).toContain("w-14")
+    expect(trigger.getAttribute("aria-expanded")).toBe("false")
+    expect(container.querySelector('[data-slot="sidebar"]')!.className).toContain(sidebarRailClassName)
+    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull()
     await act(async () => trigger.click())
     expect(changes).toEqual([true, false])
   })
 
   test("the small-screen trigger opens the Sheet with the same items and an Escape closes it", async () => {
-    await act(async () => root.render(<Nav />))
-    const triggers = [...container.querySelectorAll('[data-slot="button"][aria-label="Toggle sidebar"]')] as HTMLButtonElement[]
-    const mobile = triggers.find((t) => t.className.includes("md:hidden"))!
+    stubViewport(false)
+    const changed = vi.fn()
+    await act(async () => root.render(<Nav onCollapsedChange={changed} />))
+    const mobile = container.querySelector('[data-slot="button"][aria-label="Toggle sidebar"]') as HTMLButtonElement
+    expect(mobile.getAttribute("aria-expanded")).toBe("false")
     await act(async () => mobile.click())
+    expect(changed).not.toHaveBeenCalled()
+    expect(mobile.getAttribute("aria-expanded")).toBe("true")
     const sheet = document.querySelector('[data-slot="sheet-content"]') as HTMLElement
     expect(sheet).not.toBeNull()
     expect(sheet.getAttribute("data-side")).toBe("left")
@@ -264,8 +316,9 @@ describe("Sidebar in the browser", () => {
   })
 
   test("the mobile Sheet shows full labels after desktop collapse and returns focus on close", async () => {
+    stubViewport(false)
     await act(async () => root.render(<Nav defaultCollapsed />))
-    const mobile = [...container.querySelectorAll("button")].find((button) => button.className.includes("md:hidden"))!
+    const mobile = container.querySelector('[aria-label="Toggle sidebar"]') as HTMLButtonElement
     await act(async () => { mobile.focus(); mobile.click() })
     const sheet = document.querySelector('[data-slot="sheet-content"]')!
     expect(sheet.querySelector('[data-slot="sidebar-section-label"]')?.textContent).toBe("Workspace")
@@ -276,6 +329,7 @@ describe("Sidebar in the browser", () => {
   })
 
   test("using an item in the mobile Sheet closes it, also for a router link that prevents the default", async () => {
+    stubViewport(false)
     await act(async () =>
       root.render(
         <SidebarProvider>
@@ -292,7 +346,7 @@ describe("Sidebar in the browser", () => {
         </SidebarProvider>
       )
     )
-    const mobile = [...container.querySelectorAll("button")].find((button) => button.className.includes("md:hidden"))!
+    const mobile = container.querySelector('[aria-label="Toggle sidebar"]') as HTMLButtonElement
     await act(async () => mobile.click())
     const sheet = document.querySelector('[data-slot="sheet-content"]')!
     const link = sheet.querySelector('[data-slot="sidebar-item"]') as HTMLAnchorElement
@@ -301,16 +355,34 @@ describe("Sidebar in the browser", () => {
   })
 
   test("the mobile Sheet closes when the viewport becomes desktop", async () => {
-    const media = new EventTarget() as MediaQueryList
-    Object.defineProperty(media, "matches", { value: false, writable: true })
-    vi.stubGlobal("matchMedia", vi.fn(() => media))
+    const media = stubViewport(false)
     await act(async () => root.render(<Nav />))
-    const mobile = [...container.querySelectorAll("button")].find((button) => button.className.includes("md:hidden"))!
+    const mobile = container.querySelector('[aria-label="Toggle sidebar"]') as HTMLButtonElement
     await act(async () => mobile.click())
     expect(document.querySelector('[data-slot="sheet-content"]')).not.toBeNull()
     Object.defineProperty(media, "matches", { value: true })
     await act(async () => media.dispatchEvent(new Event("change")))
     expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull()
+  })
+
+  test("the trigger is one button, so a caller's id and ref land on one element", async () => {
+    const ref = React.createRef<HTMLButtonElement>()
+    await act(async () => root.render(
+      <SidebarProvider>
+        <SidebarTrigger id="nav-toggle" ref={ref} data-testid="toggle" />
+      </SidebarProvider>
+    ))
+    expect(document.querySelectorAll("#nav-toggle")).toHaveLength(1)
+    expect(document.querySelectorAll('[data-testid="toggle"]')).toHaveLength(1)
+    expect(ref.current).toBe(document.getElementById("nav-toggle"))
+  })
+
+  test("on a fixed sidebar the trigger only shows below md", async () => {
+    await act(async () => root.render(<SidebarProvider collapsible="none"><SidebarTrigger /></SidebarProvider>))
+    expect(container.querySelectorAll("button")).toHaveLength(1)
+    expect(container.querySelector("button")!.className.split(" ")).toContain("md:hidden")
+    await act(async () => root.render(<SidebarProvider collapsible="icon"><SidebarTrigger /></SidebarProvider>))
+    expect(container.querySelector("button")!.className.split(" ")).not.toContain("md:hidden")
   })
 
   test("a rich label and count stay readable in the rail tooltip", async () => {
@@ -354,6 +426,21 @@ describe("Sidebar classes", () => {
     expect(sidebarItemRailClassName.split(" ")).toContain("px-0")
   })
 
+  test("items fade hover over duration-fast and hide the default outline before the focus ring", () => {
+    const classes = sidebarItemClassName.split(" ")
+    expect(classes).toEqual(expect.arrayContaining(["transition-[color,background-color]", "duration-fast", "ease-standard"]))
+    // transition-colors would fade the focus ring in from the text color.
+    expect(classes).not.toContain("transition-colors")
+    expect(classes.indexOf("outline-hidden")).toBeGreaterThan(-1)
+    expect(classes.indexOf("outline-hidden")).toBeLessThan(classes.indexOf("focus-visible:focus-ring"))
+  })
+
+  test("the rail width and padding follow the md control height and spacing-sm tokens", () => {
+    expect(sidebarRailClassName).toBe("w-[calc(var(--size-element-md)+2*var(--spacing-sm)+var(--border-width))]")
+    expect(sidebarRailPaddingClassName).toBe("p-sm")
+    expect(sidebarItemRailIconClassName).toBe("size-(--size-element-md)")
+  })
+
   test("the active item fills with the sunken pair", () => {
     expect(sidebarItemActiveClassName.split(" ")).toEqual(["bg-background-sunken", "text-text-primary", "[&_svg]:text-icon-primary"])
   })
@@ -394,7 +481,7 @@ describe("Sidebar matches components/sidebar.spec.json", () => {
     ] as const) {
       const layoutFree = classes
         .split(" ")
-        .filter((c) => !/^(flex|flex-col|flex-1|min-h-0|overflow-y-auto|items-center|mt-auto|truncate|\[&_svg\]:shrink-0|disabled:pointer-events-none)$/.test(c))
+        .filter((c) => !/^(flex|flex-col|flex-1|min-h-0|overflow-y-auto|items-center|mt-auto|truncate|\[&_svg\]:shrink-0|disabled:pointer-events-none|outline-hidden|transition-\[color,background-color\])$/.test(c))
         .join(" ")
       for (const c of layoutFree.split(" ").filter(Boolean)) {
         const boundPart = /(?:^|:)\[&_svg\]:/.test(c) ? "icon" : part
