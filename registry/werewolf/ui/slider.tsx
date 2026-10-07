@@ -76,8 +76,9 @@ const selectionSizes: Record<SliderSize, { frame: string; thumb: string; label: 
   },
 }
 
-const selectionTrackClassName = "relative grow rounded-container border border-border-control bg-background-gray data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full"
-const selectionRangeClassName = "absolute rounded-element border border-border-control bg-background-raised shadow-low data-[orientation=horizontal]:top-1 data-[orientation=horizontal]:bottom-1 data-[orientation=vertical]:left-1 data-[orientation=vertical]:right-1 in-data-disabled:bg-background-disabled"
+const selectionTrackClassName = "relative grow rounded-container border border-border-control bg-background-gray data-[orientation=horizontal]:w-full data-[orientation=horizontal]:overflow-hidden data-[orientation=vertical]:h-full"
+// Extend the raised interval past the thumbs so each grip has room inside its visible edge.
+const selectionRangeClassName = "absolute rounded-element border border-border-control bg-background-raised shadow-low data-[orientation=horizontal]:-mx-lg data-[orientation=horizontal]:top-1 data-[orientation=horizontal]:bottom-1 data-[orientation=vertical]:left-1 data-[orientation=vertical]:right-1 in-data-disabled:bg-background-disabled"
 const selectionThumbClassName = [
   "relative block w-4 shrink-0 rounded-element text-icon-secondary outline-hidden focus-visible:focus-ring",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
@@ -132,7 +133,6 @@ type SliderProps = React.ComponentProps<typeof SliderPrimitive.Root> &
     thumbLabels?: string[]
     /** standard keeps the compact track; selection draws a raised interval with value labels. */
     variant?: SliderVariant
-    /** Sets the track, handle and value label scale. */
     size?: SliderSize
   }
 
