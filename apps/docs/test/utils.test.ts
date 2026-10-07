@@ -60,6 +60,13 @@ describe("cn declares every class the token build generates", () => {
     const layers = names.filter((n) => /^color-overlay-(hover|pressed)/.test(n)).map((n) => n.slice("color-".length))
     expect(new Set(werewolfClasses.classGroups.overlay)).toEqual(new Set(layers))
   })
+
+  test("gloss utilities match the solids that have highlight and shade tokens", () => {
+    const solids = names.flatMap((n) => n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1] ?? [])
+    expect(solids.length).toBeGreaterThan(0)
+    for (const s of solids) expect(names).toContain(`color-overlay-shade-on-${s}`)
+    expect(new Set(werewolfClasses.classGroups.gloss)).toEqual(new Set(solids.map((s) => `gloss-on-${s}`)))
+  })
 })
 
 describe("spacing, blur, scale and focus ring", () => {
@@ -75,6 +82,12 @@ describe("spacing, blur, scale and focus ring", () => {
     expect(cn("active:scale-pressed", "active:scale-100")).toBe("active:scale-100")
     expect(cn("focus-visible:focus-ring", "hover:overlay-hover-on-accent")).toBe("focus-visible:focus-ring hover:overlay-hover-on-accent")
     expect(cn("hover:overlay-hover", "hover:overlay-hover-on-accent")).toBe("hover:overlay-hover-on-accent")
+  })
+
+  test("gloss dedupes with itself, and stays next to the fill, the overlays and the shadows", () => {
+    expect(cn("gloss-on-accent", "gloss-on-danger")).toBe("gloss-on-danger")
+    expect(cn("bg-accent", "gloss-on-accent", "hover:overlay-hover-on-accent", "shadow-med")).toBe("bg-accent gloss-on-accent hover:overlay-hover-on-accent shadow-med")
+    expect(cn("disabled:shadow-none", "disabled:inset-shadow-none", "disabled:bg-none")).toBe("disabled:shadow-none disabled:inset-shadow-none disabled:bg-none")
   })
 })
 

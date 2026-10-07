@@ -149,6 +149,8 @@ Floating layers (menus, popovers, dialogs, toasts) use `ring-1 ring-border` for 
 
 Glass panels follow the same rule with `ring-border-glass`.
 
+The glossy Button variants (`glossy`, `destructive-glossy`) are the one control with a shadow, and they draw their own edges (pending review). Use the variant; don't build a raised control out of `shadow-*` classes and gradients.
+
 ### 10. Nested corners are concentric
 
 When one rounded shape sits inside another and the gap between their edges is 8px or less, the outer radius equals the inner radius plus the gap. Otherwise the corners pinch at the inside and look wobbly.
@@ -257,5 +259,6 @@ Render the Dialog all the time and show or hide it with `open` and `onOpenChange
 - Every value is a token class; no hex, no px outside arbitrary values the rules above show.
 - No `font-bold`, no `tracking-*`, no Title Case headings.
 - No `border` together with a `shadow-*` on the same element.
+- At most one glossy Button per view, and never next to a solid one: `glossy` replaces `solid`, it doesn't add a level.
 - Inner gaps are smaller than outer gaps.
 - Nested radii follow rule 10.

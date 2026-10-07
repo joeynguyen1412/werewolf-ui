@@ -415,6 +415,26 @@
         "$type": "color",
         "$value": "{_derived.overlay.pressed-on-warning}",
         "$description": "Layer on top of color-warning for pressed. Use instead of color-overlay-pressed on that solid."
+      },
+      "highlight-on-accent": {
+        "$type": "color",
+        "$value": "{_derived.overlay.highlight-on-accent}",
+        "$description": "White layer at the top of a glossy color-accent fill, and its top inner edge. Text on it keeps 4.5:1. Only through the gloss-on-accent utility."
+      },
+      "shade-on-accent": {
+        "$type": "color",
+        "$value": "{_derived.overlay.shade-on-accent}",
+        "$description": "Black layer at the bottom of a glossy color-accent fill, and its bottom inner edge. Text on it keeps 4.5:1; fully transparent when it can't. Only through the gloss-on-accent utility."
+      },
+      "highlight-on-danger": {
+        "$type": "color",
+        "$value": "{_derived.overlay.highlight-on-danger}",
+        "$description": "White layer at the top of a glossy color-danger fill, and its top inner edge. Text on it keeps 4.5:1. Only through the gloss-on-danger utility."
+      },
+      "shade-on-danger": {
+        "$type": "color",
+        "$value": "{_derived.overlay.shade-on-danger}",
+        "$description": "Black layer at the bottom of a glossy color-danger fill, and its bottom inner edge. Text on it keeps 4.5:1; fully transparent when it can't. Only through the gloss-on-danger utility."
       }
     },
     "gray": {

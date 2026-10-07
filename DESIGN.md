@@ -17,7 +17,7 @@ How to read values in this file:
 3. **One seed, full theme.** Four choices (accent, gray tint, radius, density) generate every value for dark and light mode. Users theme by changing the seed, not by overriding tokens one by one.
 4. **Contrast is built in.** The generator checks every text and boundary pair and refuses to build a theme that fails. Accessibility is not a manual review step.
 5. **Neutral JSON is the source.** DTCG token files (and later component specs) drive web, iOS, Android, docs and the playground. No platform owns the truth.
-6. **Restraint.** One accent, used sparingly. Structure comes from borders and spacing, not from color, gradients or heavy shadows.
+6. **Restraint.** One accent, used sparingly. Structure comes from borders and spacing, not from color, gradients or heavy shadows. One exception (pending review): the glossy Button variants (5.6) may raise the one main action of a view with a sheen and a shadow.
 
 ## 2. Visual direction
 
@@ -149,7 +149,7 @@ Values (dark / light). Hue values do not depend on the accent (any seed gives th
 
 `color-text-on-<hue>` (text on the solid, used by the solid Avatar fallback) is white or `#0a0a0a`, whichever contrasts more: `#0a0a0a` for red, orange, yellow, green, teal, blue and pink; white for gray and purple. Lowest ratio 4.53 (red), tested >= 4.5 in both modes. There is no `color-icon-on-<hue>`.
 
-Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status aliases (5.3) add 12 names, not values. The 6 on-status tokens (5.3) bring the total to 89; the solid overlays (5.6) and disabled and glass tokens (5.8) add 12 more, 101 in all.
+Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status aliases (5.3) add 12 names, not values. The 6 on-status tokens (5.3) bring the total to 89; the solid overlays (5.6) and disabled and glass tokens (5.8) add 12 more, 101; the gloss layers (5.6) add 4, 105 in all.
 
 Do:
 - Badge or banner: `color-background-<hue>` + `color-text-<hue>`, plus `color-border-<hue>` if it needs an outline. This pair always reaches 4.5:1.
@@ -286,6 +286,17 @@ How they are generated (`solidOverlays` in `theme.mjs`): the layer is white or b
 
 Use the `-on-<solid>` pair on that solid only. Use `color-overlay-hover` / `-pressed` on everything else (surfaces, secondary buttons, rows).
 
+**Gloss on solids (pending review).** The glossy Button variants (`glossy` on `color-accent`, `destructive-glossy` on `color-danger`) raise the solid off the page: a sheen lit from above, a highlight edge along the top inside, a shade edge along the bottom, and `shadow-med` (`shadow-low` when pressed). This is the one exception to principle 6. Two layers per solid, generated per seed and mode:
+
+| Token | Layer on | Default seed, dark / light | Violet fixture, dark / light |
+| --- | --- | --- | --- |
+| `color-overlay-highlight-on-accent`, `color-overlay-shade-on-accent` | `color-accent` | `#ffffff33`, `#00000033` / same | `#ffffff33`, `#00000000` / same |
+| `color-overlay-highlight-on-danger`, `color-overlay-shade-on-danger` | `color-danger` | `#ffffff33`, `#00000000` / same | same |
+
+How they are generated (`glossLayers` in `theme.mjs`): the highlight is white and the shade black. Each takes the highest alpha up to 0.2 at which the solid's on-color keeps 4.5:1 on its end of the sheen, at rest and under that solid's hover and pressed overlays. A layer that can't keep it at any alpha is fully transparent: on a mid-tone solid with `#0a0a0a` text (danger, the violet accent) darkening lowers the contrast, so only the highlight shows. The top of the sheen must be at least OKLCH L 0.05 lighter than the bottom. When 0.2 doesn't get there, the cap rises in 0.01 steps up to 0.3, so the layer contrast doesn't hold back makes up for the other (an `#fb6e00` accent's highlight in dark mode). The build fails if 0.3 isn't enough; across 1,512 sampled seeds it always was (lowest change 0.051). Danger, the same in every theme, lands at 0.053.
+
+On web, one utility draws both layers: `gloss-on-accent` / `gloss-on-danger` paints the sheen as a background image and the edges as inset shadows that show through the element's `shadow-*` class. The hover and pressed overlays paint over the sheen instead of replacing it. Don't use the gloss layers as fills on their own, and don't put gloss on anything but these two Button variants.
+
 Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and Compose (overlay composited on a fill) is **planned**, not built.
 
 ### 5.7 Charts
@@ -310,7 +321,7 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 - Disabled: neutral fill at OKLCH L 0.235 dark / 0.945 light, between surface and border. No contrast minimum (WCAG exempts disabled controls), but it stays apart from page, surface and raised. Every variant uses the same disabled look.
 - Glass: `color-background-raised` at the lowest alpha where `color-text-primary` keeps 7:1 and `color-text-secondary` 4.5:1 over a pure black **and** a pure white backdrop, so text stays readable over any content behind it. That alpha is 0.84 to 0.85 today. Recipe on web: `bg-background-glass backdrop-blur-lg ring-1 ring-border-glass shadow-med` (a ring, not a border, see 15 rule 9).
 
-Color tokens per mode: 89 above plus these 12 (8 solid overlays, 4 here) = 101.
+Color tokens per mode: 89 above plus these 12 (8 solid overlays, 4 here) = 101, plus the 4 gloss layers (5.6) = 105.
 
 ## 6. Border width and focus ring
 

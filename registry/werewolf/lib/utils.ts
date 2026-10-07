@@ -24,6 +24,8 @@ const icons = [...["primary", "secondary", "disabled", "accent", "on-accent"], .
 const borders = ["border", "border-strong", "border-control", "border-glass", ...[...hues, ...statuses].map((n) => `border-${n}`)]
 // Hover and pressed layers: the generic pair for neutral fills, and one pair per solid that carries content.
 const overlays = ["hover", "pressed"].flatMap((s) => [`overlay-${s}`, ...["accent", ...statuses].map((x) => `overlay-${s}-on-${x}`)])
+// Sheen and inner edges on a solid with a glossy Button.
+const glosses = ["accent", "danger"].map((s) => `gloss-on-${s}`)
 const heights = ["element-sm", "element-md", "element-lg"]
 
 export const werewolfClasses = {
@@ -52,6 +54,7 @@ export const werewolfClasses = {
     duration: [{ duration: ["fast", "medium", "slow"] }],
     scale: [{ scale: ["pressed"] }],
     overlay: overlays,
+    gloss: glosses,
     "focus-ring": ["focus-ring"],
     "code-inline": ["code-inline"],
   },

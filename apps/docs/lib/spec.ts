@@ -62,6 +62,8 @@ const PART_VARIANT: Record<string, string> = {
   root: "",
   icon: "[&_svg]:",
   hitArea: "before:",
+  // Glossy Button: the sheen and inner edges are drawn by a class on the root itself.
+  gloss: "",
   // Compound / overlay parts: classes land on that element.
   header: "",
   title: "",
@@ -156,6 +158,11 @@ export function utilityFor(property: string, token: string): string {
       return `border-${strip(token, "color-")}`
     case "overlay":
       return strip(token, "color-") // color-overlay-hover-on-accent -> overlay-hover-on-accent
+    // One utility draws both gloss layers: color-overlay-highlight-on-accent and -shade-on-accent -> gloss-on-accent.
+    case "gloss-highlight":
+      return `gloss-on-${strip(token, "color-overlay-highlight-on-")}`
+    case "gloss-shade":
+      return `gloss-on-${strip(token, "color-overlay-shade-on-")}`
     // The focus ring is one utility made of three tokens.
     case "outline-color":
       if (token !== "color-focus-ring") throw new Error(`outline-color only takes color-focus-ring, got ${token}`)

@@ -1,7 +1,7 @@
 // Seed -> internal `_derived` tokens for one mode.
 // Color math lives in `theme.mjs` (Designer's theme generator: OKLCH, sRGB gamut, WCAG 2 + APCA).
 // `deriveColors` keeps the original stub's input and output shape.
-import { generateTheme, HUES as HUE_SPEC, STATUS, CONTENT_SOLIDS } from './theme.mjs';
+import { generateTheme, HUES as HUE_SPEC, STATUS, CONTENT_SOLIDS, GLOSSY_SOLIDS } from './theme.mjs';
 
 // Fixed OKLCH hues of the hue palette (gray uses the seed hue).
 export const HUES = Object.fromEntries(Object.entries(HUE_SPEC).filter(([, v]) => v).map(([k, v]) => [k, v.h]));
@@ -66,6 +66,9 @@ export function deriveColors(seed, mode) {
       // Per solid that carries content: hover-on-accent, pressed-on-accent, hover-on-danger, ...
       ...Object.fromEntries(Object.keys(CONTENT_SOLIDS).flatMap((s) =>
         ['hover', 'pressed'].map((state) => [`${state}-on-${s}`, h(`overlay-${state}-on-${s}`)]))),
+      // Gloss on the solids with a glossy Button: highlight-on-accent, shade-on-accent, highlight-on-danger, ...
+      ...Object.fromEntries(GLOSSY_SOLIDS.flatMap((s) =>
+        ['highlight', 'shade'].map((layer) => [`${layer}-on-${s}`, h(`overlay-${layer}-on-${s}`)]))),
     },
   };
 }

@@ -29,17 +29,31 @@ test('build writes web/tailwind.css from the same tokens as werewolf.css', () =>
   assert.ok(!css.includes('_derived'), 'internal tokens leaked');
 });
 
-test('every color token is reachable through a utility; hover and pressed overlays only through overlay-*', () => {
+test('every color token is reachable through a utility; hover and pressed overlays only through overlay-*, gloss layers only through gloss-on-*', () => {
   const reachable = new Set(Object.values(colorNamespaces(names)).flat().map((t) => `color-${t}`));
   const colors = names.filter((n) => n.startsWith('color-'));
   const unreachable = colors.filter((n) => !reachable.has(n)).sort();
   const layers = colors.filter((n) => /^color-overlay-(hover|pressed)/.test(n)).sort();
+  const gloss = colors.filter((n) => /^color-overlay-(highlight|shade)-on-/.test(n)).sort();
   assert.equal(layers.length, 10); // generic hover and pressed, plus hover and pressed on accent, danger, success, warning
-  assert.deepEqual(unreachable, layers);
+  assert.equal(gloss.length, 4); // highlight and shade on accent and danger
+  assert.deepEqual(unreachable, [...layers, ...gloss].sort());
+  // Each overlay keeps a gloss under it, so hovering a glossy button doesn't flatten it.
   for (const n of layers) {
     const u = n.slice('color-'.length);
-    assert.ok(css.includes(`@utility ${u} {\n  background-image: linear-gradient(var(--${n}), var(--${n}));`), `missing @utility ${u}`);
+    assert.ok(css.includes(`@utility ${u} {\n  background-image: linear-gradient(var(--${n}), var(--${n})), var(--werewolf-gloss, none);`), `missing @utility ${u}`);
   }
+  for (const s of ['accent', 'danger']) {
+    const [hl, sh] = [`--color-overlay-highlight-on-${s}`, `--color-overlay-shade-on-${s}`];
+    assert.ok(css.includes(`@utility gloss-on-${s} {
+  --werewolf-gloss: linear-gradient(var(${hl}), var(${sh}));
+  --tw-inset-shadow: inset 0 var(--border-width) 0 var(${hl}), inset 0 calc(var(--border-width) * -1) 0 var(${sh});
+  background-image: var(--werewolf-gloss);
+  background-origin: border-box;
+}`), `missing @utility gloss-on-${s}`);
+  }
+  // Not inherited: a child with an overlay must not pick up its glossy parent's sheen.
+  assert.ok(css.includes('@property --werewolf-gloss {\n  syntax: "*";\n  inherits: false;\n}'), 'missing @property --werewolf-gloss');
   for (const t of reachable) assert.ok(names.includes(t), `namespace points at unknown token ${t}`);
 });
 
@@ -59,7 +73,7 @@ test('focus ring is one utility built from the focus ring tokens', () => {
 
 test('each utility only sees tokens made for its property', () => {
   const ns = colorNamespaces(names);
-  assert.ok(ns['background-color'].every((t) => !/^(text|icon|border)-/.test(t) && !t.startsWith('overlay-h') && !t.startsWith('overlay-p')), 'bg-* exposes a non-fill token');
+  assert.ok(ns['background-color'].every((t) => !/^(text|icon|border)-/.test(t) && !/^overlay-(hover|pressed|highlight|shade)/.test(t)), 'bg-* exposes a non-fill token');
   assert.ok(ns['text-color'].every((t) => /^(text|icon)-/.test(t)), 'text-* exposes a non-text token');
   assert.ok(ns['border-color'].every((t) => t === 'border' || t.startsWith('border-') || t === 'focus-ring'), 'border-* exposes a non-border token');
   assert.deepEqual(ns['outline-color'], ['focus-ring']);

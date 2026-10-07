@@ -149,6 +149,40 @@ function solidOverlays(fill, on) {
 /** Solids that carry text and icons, with the token of their on-color. */
 export const CONTENT_SOLIDS = { accent: 'on-accent', danger: 'text-on-danger', success: 'text-on-success', warning: 'text-on-warning' };
 
+/** Solids with a glossy Button variant: lit from above, a white highlight at the top and a black shade at the bottom. */
+export const GLOSSY_SOLIDS = ['accent', 'danger'];
+/**
+ * Gloss layer alpha: `usual` is enough to read as raised without the solid looking like another color. Only a sheen
+ * that would stay below GLOSS_MIN_DELTA_L may go further, up to `boosted`.
+ */
+export const GLOSS_MAX_ALPHA = { usual: 0.2, boosted: 0.3 };
+/** Minimum OKLCH lightness change between the top and the bottom of a glossy solid, so the sheen reads. */
+export const GLOSS_MIN_DELTA_L = 0.05;
+/**
+ * Highlight and shade for one solid. Each takes the highest alpha up to a cap at which the on-color keeps 4.5:1 at
+ * its end of the gradient, at rest and under the solid's own hover and pressed layers. A layer that can't keep it at
+ * any alpha stays at 0: a mid-tone solid with dark text gets no shade, only the highlight. The cap starts at
+ * GLOSS_MAX_ALPHA.usual and rises in 0.01 steps, up to `boosted`, until the top is GLOSS_MIN_DELTA_L lighter than the
+ * bottom, so the layer that contrast doesn't hold back makes up for the one it does (an orange accent's highlight).
+ */
+function glossLayers(fill, on, states) {
+  const strongest = (layerL, max) => {
+    let best = make(layerL, 0, 0, 0);
+    for (let a = 0.01; a <= max; a = r2(a + 0.01)) {
+      const layer = make(layerL, 0, 0, a);
+      const end = composite(layer, fill);
+      if (![end, ...states.map((s) => composite(s, end))].every((bg) => wcag(on, bg) >= 4.5)) break;
+      best = layer;
+    }
+    return best;
+  };
+  for (let max = GLOSS_MAX_ALPHA.usual; ; max = r2(max + 0.01)) {
+    const layers = { highlight: strongest(1, max), shade: strongest(0, max) };
+    const spread = composite(layers.highlight, fill).l - composite(layers.shade, fill).l;
+    if (spread >= GLOSS_MIN_DELTA_L || max >= GLOSS_MAX_ALPHA.boosted) return layers;
+  }
+}
+
 /**
  * Achromatic seeds: OKLCH chroma below this counts as grey. gray-tint chroma tops out at 0.02, so tinted
  * greys count too. An achromatic seed that fails 3:1 on a mode's page is inverted (see generateTheme).
@@ -318,6 +352,12 @@ export function generateTheme(seedIn) {
       t[`overlay-hover-on-${s}`] = hover;
       t[`overlay-pressed-on-${s}`] = pressed;
     }
+    // gloss on the solids with a glossy Button (see glossLayers); solved under that solid's hover and pressed
+    for (const s of GLOSSY_SOLIDS) {
+      const { highlight, shade } = glossLayers(t[s], t[CONTENT_SOLIDS[s]], [t[`overlay-hover-on-${s}`], t[`overlay-pressed-on-${s}`]]);
+      t[`overlay-highlight-on-${s}`] = highlight;
+      t[`overlay-shade-on-${s}`] = shade;
+    }
 
     // deriveColors throws if any check fails, so a seed that breaks a rule cannot build
     check(mode, 'text-primary', t['text-primary'], 'background-surface', surface, 'wcag', 7);
@@ -368,6 +408,20 @@ export function generateTheme(seedIn) {
         checks.push({ mode, token, on: s, metric: 'delta-l', value: Math.round(value * 1000) / 1000, min, pass: value >= min });
         check(mode, onKey, t[onKey], `${s} + ${token}`, shown, 'wcag', 4.5);
       }
+    }
+    for (const s of GLOSSY_SOLIDS) {
+      const onKey = CONTENT_SOLIDS[s];
+      const ends = {};
+      for (const layer of ['highlight', 'shade']) {
+        const token = `overlay-${layer}-on-${s}`;
+        ends[layer] = composite(t[token], t[s]);
+        check(mode, onKey, t[onKey], `${s} + ${token}`, ends[layer], 'wcag', 4.5);
+        for (const state of ['hover', 'pressed']) {
+          check(mode, onKey, t[onKey], `${s} + ${token} + overlay-${state}-on-${s}`, composite(t[`overlay-${state}-on-${s}`], ends[layer]), 'wcag', 4.5);
+        }
+      }
+      const value = ends.highlight.l - ends.shade.l;
+      checks.push({ mode, token: `overlay-highlight-on-${s}`, on: `overlay-shade-on-${s}`, metric: 'delta-l', value: Math.round(value * 1000) / 1000, min: GLOSS_MIN_DELTA_L, pass: value >= GLOSS_MIN_DELTA_L });
     }
     for (const [k, v] of Object.entries(t)) if (!displayable(v._c)) checks.push({ mode, token: k, metric: 'gamut', pass: false });
   }
