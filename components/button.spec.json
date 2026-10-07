@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "button",
   "title": "Button",
-  "description": "Triggers an action. Solid for the main action in a view, secondary for everything else, ghost for quiet actions in toolbars and rows, destructive (or destructive-soft) for destructive actions. iconOnly makes a square button with a required aria-label.",
+  "description": "Triggers an action. Solid for the main action in a view, secondary for everything else, ghost for quiet actions in toolbars and rows, destructive (or destructive-soft) for destructive actions. glossy and destructive-glossy are raised versions of solid and destructive. iconOnly makes a square button with a required aria-label.",
   "status": "draft",
   "element": "button",
   "a11y": {
@@ -16,20 +16,22 @@
       "Disabled uses the native disabled attribute, so the button leaves the tab order and ignores clicks.",
       "With asChild (for example a link), use aria-disabled instead of disabled. The disabled styles follow it.",
       "An icon-only button needs an aria-label. With iconOnly the type requires it, so the code does not compile without one.",
-      "Pressed scales the button to scale-pressed. Under prefers-reduced-motion it does not move; the pressed overlay still shows."
+      "Pressed scales the button to scale-pressed. Under prefers-reduced-motion it does not move; the pressed overlay still shows.",
+      "The glossy variants keep the label at 4.5:1 or more over the whole sheen, at rest, hovered and pressed: the theme generator solves the gloss layers for it and fails the build otherwise."
     ]
   },
   "anatomy": {
     "root": "The button element, or the child element when asChild is set.",
     "icon": "Optional Phosphor icon before or after the label, weight regular. 16px in sm and md, 20px in lg (DESIGN.md 9.1). Colored by the variant.",
-    "hitArea": "Transparent ::before centered on the root, never smaller than size-target-min (24px on mouse, 44px on touch), so sm stays a 44px touch target."
+    "hitArea": "Transparent ::before centered on the root, never smaller than size-target-min (24px on mouse, 44px on touch), so sm stays a 44px touch target.",
+    "gloss": "glossy and destructive-glossy only: a sheen from the highlight layer at the top to the shade layer at the bottom, painted over the fill, plus a highlight edge along the top inside and a shade edge along the bottom. Drawn by the root's gloss-on-<solid> class, under the hover and pressed overlays."
   },
   "props": {
     "variant": {
       "type": "enum",
-      "values": ["solid", "secondary", "ghost", "destructive", "destructive-soft"],
+      "values": ["solid", "secondary", "ghost", "destructive", "destructive-soft", "glossy", "destructive-glossy"],
       "default": "solid",
-      "description": "solid: the main action, on the accent. secondary: neutral actions. ghost: neutral actions with no fill or border until hover, for toolbars, icon buttons and actions inside rows. destructive: destructive actions such as Delete, on the red solid with color-text-on-danger (4.53:1). destructive-soft: lighter destructive actions on the soft red fill."
+      "description": "solid: the main action, on the accent. secondary: neutral actions. ghost: neutral actions with no fill or border until hover, for toolbars, icon buttons and actions inside rows. destructive: destructive actions such as Delete, on the red solid with color-text-on-danger (4.53:1). destructive-soft: lighter destructive actions on the soft red fill. glossy: the main action, raised: the accent fill under a sheen lit from above, with inner edges and a med shadow. destructive-glossy: the same raised look on the red solid."
     },
     "size": {
       "type": "enum",
@@ -99,6 +101,16 @@
         "destructive-soft": {
           "root": { "background-color": "color-background-danger", "color": "color-text-danger" },
           "icon": { "color": "color-text-danger" }
+        },
+        "glossy": {
+          "root": { "background-color": "color-accent", "color": "color-text-on-accent", "box-shadow": "shadow-med" },
+          "gloss": { "gloss-highlight": "color-overlay-highlight-on-accent", "gloss-shade": "color-overlay-shade-on-accent" },
+          "icon": { "color": "color-icon-on-accent" }
+        },
+        "destructive-glossy": {
+          "root": { "background-color": "color-danger", "color": "color-text-on-danger", "box-shadow": "shadow-med" },
+          "gloss": { "gloss-highlight": "color-overlay-highlight-on-danger", "gloss-shade": "color-overlay-shade-on-danger" },
+          "icon": { "color": "color-icon-on-danger" }
         }
       },
       "size": {
@@ -142,6 +154,14 @@
         "destructive-soft": {
           "hover": { "root": { "overlay": "color-overlay-hover" } },
           "pressed": { "root": { "overlay": "color-overlay-pressed" } }
+        },
+        "glossy": {
+          "hover": { "root": { "overlay": "color-overlay-hover-on-accent" } },
+          "pressed": { "root": { "overlay": "color-overlay-pressed-on-accent", "box-shadow": "shadow-low" } }
+        },
+        "destructive-glossy": {
+          "hover": { "root": { "overlay": "color-overlay-hover-on-danger" } },
+          "pressed": { "root": { "overlay": "color-overlay-pressed-on-danger", "box-shadow": "shadow-low" } }
         }
       }
     }
@@ -154,7 +174,9 @@
       "Use destructive-soft for secondary or repeated destructive actions, such as Delete on each table row or in a menu.",
       "Put the main action last in a button row (Cancel, then Save).",
       "Use ghost for actions that repeat on every row or sit in a toolbar, so the page is not a wall of boxes.",
-      "Give every iconOnly button an aria-label that names the action (More actions, Close), and use a familiar icon."
+      "Give every iconOnly button an aria-label that names the action (More actions, Close), and use a familiar icon.",
+      "Use glossy instead of solid when the main action should stand off the page, such as the call to action on a landing or empty state. It is still the one main action in its view.",
+      "Use destructive-glossy only where destructive would go: the one main destructive action of a view, in a view that already uses glossy."
     ],
     "dont": [
       "Don't restyle colors through className. Pick a variant. If none fits, open an issue instead of overriding it.",
@@ -162,7 +184,9 @@
       "Don't put destructive and destructive-soft side by side. The solid one loses its weight; pick one per group.",
       "Don't use a button to navigate. Use asChild with a link so it is a real link.",
       "Don't use ghost for the main action of a view: without a fill it does not read as the next step. Use solid.",
-      "Don't use iconOnly for an action the icon alone does not make clear. Show the label."
+      "Don't use iconOnly for an action the icon alone does not make clear. Show the label.",
+      "Don't put glossy and solid in the same view, or use glossy for secondary actions. A raised button reads as the main one; mixing the two looks like two styles, not two levels.",
+      "Don't use the glossy variants in dense UI (tables, toolbars, forms with many actions). The sheen and shadow are for one prominent action."
     ]
   },
   "examples": [
@@ -180,6 +204,11 @@
       "title": "Icon only",
       "description": "A quiet square button in a row or toolbar. aria-label names the action.",
       "code": "<Button variant=\"ghost\" iconOnly aria-label=\"More actions\">\n  <DotsThreeIcon size={16} weight=\"regular\" />\n</Button>"
+    },
+    {
+      "title": "Glossy",
+      "description": "The main action, raised off the page. Use it in place of solid, not next to it.",
+      "code": "<Button variant=\"glossy\" size=\"lg\">Get started</Button>"
     },
     { "title": "Disabled", "code": "<Button disabled>Save</Button>" }
   ]

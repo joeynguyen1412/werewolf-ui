@@ -335,6 +335,65 @@ test('default seed #111111: accent hover darkens the near-white dark accent and 
   }
 });
 
+// Glossy Button: the solid under a white highlight at the top and a black shade at the bottom.
+const GLOSSY_SOLIDS = { accent: 'color-text-on-accent', danger: 'color-text-on-danger' };
+const GLOSS_MAX_ALPHA = { usual: 0x33, boosted: 0x4d }; // 0.2, 0.3
+const GLOSS_MIN_DELTA_L = 0.05;
+
+test('gloss layers on accent and danger: white highlight, black shade, at most 0.2 alpha unless the sheen needs more, on-color keeps 4.5:1 at both ends and under hover and pressed, every sample seed x gray-tint, both modes', async () => {
+  let weakest = { d: Infinity };
+  for (const accent of SAMPLES) for (const grayTint of [0, 0.5, 1]) {
+    const out = await buildSeed(accent, grayTint);
+    for (const mode of MODES) {
+      const t = out[mode].tokens;
+      for (const [s, on] of Object.entries(GLOSSY_SOLIDS)) {
+        const where = `${accent} gray-tint ${grayTint} ${mode} ${s}`;
+        const fill = t[`color-${s}`];
+        const highlight = t[`color-overlay-highlight-on-${s}`];
+        const shade = t[`color-overlay-shade-on-${s}`];
+        assert.match(highlight, /^#ffffff[0-9a-f]{2}$/, `${where}: highlight must be white with alpha, got ${highlight}`);
+        assert.match(shade, /^#000000[0-9a-f]{2}$/, `${where}: shade must be black with alpha, got ${shade}`);
+        for (const layer of [highlight, shade]) {
+          assert.ok(parseInt(layer.slice(7), 16) <= GLOSS_MAX_ALPHA.boosted, `${where}: ${layer} is stronger than 0.3 alpha`);
+          const end = blend(layer, fill);
+          const shown = [['at rest', end], ...['hover', 'pressed'].map((state) => [state, blend(t[`color-overlay-${state}-on-${s}`], end)])];
+          for (const [state, bg] of shown) {
+            const r = wcagContrast(t[on], bg);
+            assert.ok(r >= 4.5, `${where}: ${on} on ${s} + ${layer} ${state} = ${r.toFixed(2)} < 4.5`);
+          }
+        }
+        // The sheen has to read: the top of the button is visibly lighter than the bottom.
+        const d = L(blend(highlight, fill)) - L(blend(shade, fill));
+        assert.ok(d >= GLOSS_MIN_DELTA_L, `${where}: gloss lightness change ${d.toFixed(3)} < ${GLOSS_MIN_DELTA_L}`);
+        // Past 0.2 only as far as the sheen needs: it then stops just above the minimum.
+        const boosted = [highlight, shade].some((layer) => parseInt(layer.slice(7), 16) > GLOSS_MAX_ALPHA.usual);
+        if (boosted) assert.ok(d < GLOSS_MIN_DELTA_L + 0.02, `${where}: boosted past 0.2 although the sheen already reads (${d.toFixed(3)})`);
+        if (d < weakest.d) weakest = { d, where };
+      }
+    }
+  }
+  console.log(`# weakest gloss: lightness change ${weakest.d.toFixed(3)} (${weakest.where})`);
+});
+
+test('default seed #111111: the accent gloss runs at full strength in both modes', async () => {
+  const out = await buildSeed('#111111');
+  for (const mode of MODES) {
+    const t = out[mode].tokens;
+    assert.equal(t['color-overlay-highlight-on-accent'], '#ffffff33', `${mode}: highlight`);
+    assert.equal(t['color-overlay-shade-on-accent'], '#00000033', `${mode}: shade`);
+  }
+});
+
+test('orange seed #fb6e00, dark: dark text costs the accent its shade, so the highlight grows past 0.2 until the sheen reads', async () => {
+  const t = (await buildSeed('#fb6e00')).dark.tokens;
+  assert.equal(t['color-text-on-accent'], '#0a0a0a');
+  assert.equal(t['color-overlay-shade-on-accent'], '#00000000');
+  const alpha = parseInt(t['color-overlay-highlight-on-accent'].slice(7), 16);
+  assert.ok(alpha > GLOSS_MAX_ALPHA.usual && alpha <= GLOSS_MAX_ALPHA.boosted, `highlight alpha ${alpha}`);
+  const d = L(blend(t['color-overlay-highlight-on-accent'], t['color-accent'])) - L(t['color-accent']);
+  assert.ok(d >= GLOSS_MIN_DELTA_L, `lightness change ${d.toFixed(3)}`);
+});
+
 test('glass: primary text 7:1 and secondary 4.5:1 over a black and a white backdrop, every sample seed, both modes', async () => {
   for (const accent of SAMPLES) {
     const out = await buildSeed(accent, 0.25);

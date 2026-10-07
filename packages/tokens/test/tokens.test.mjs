@@ -55,12 +55,14 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       const states = ['color-background-disabled', 'color-icon-disabled', 'color-background-glass', 'color-border-glass',
         ...['accent', ...STATUS].flatMap((s) => [`color-overlay-hover-on-${s}`, `color-overlay-pressed-on-${s}`])];
       assert.equal(states.length, 12);
-      const all = [...core, ...hue, ...status, ...onStatus, ...states];
+      const gloss = ['accent', 'danger'].flatMap((s) => [`color-overlay-highlight-on-${s}`, `color-overlay-shade-on-${s}`]);
+      const all = [...core, ...hue, ...status, ...onStatus, ...states, ...gloss];
       for (const k of all) assert.ok(t[k], `${mode}: missing ${k}`);
       // 26 core + 45 hue = 71, plus 12 status aliases, 6 on-status foregrounds, and 12 for disabled, glass and
-      // solid hover/pressed overlays = 101 color tokens per mode.
+      // solid hover/pressed overlays = 101, plus 4 gloss layers (highlight and shade on accent and danger) = 105 color
+      // tokens per mode.
       const colorNames = Object.keys(t).filter((k) => k.startsWith('color-'));
-      assert.equal(colorNames.length, 101, `${mode}: color token count`);
+      assert.equal(colorNames.length, 105, `${mode}: color token count`);
       assert.deepEqual(new Set(colorNames), new Set(all), `${mode}: unexpected color tokens`);
       assert.ok(!Object.keys(t).some((k) => k.startsWith('_derived')), 'internal tokens leaked');
 

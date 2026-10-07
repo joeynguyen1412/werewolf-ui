@@ -14,12 +14,14 @@ const buttonVariants = cva(
     // so sm stays 28px tall but is still a 44px target for a finger.
     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
     // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
-    "transition-[color,background-color,border-color,scale] duration-fast ease-standard",
+    // box-shadow: a glossy button settles from shadow-med to shadow-low when pressed.
+    "transition-[color,background-color,border-color,box-shadow,scale] duration-fast ease-standard",
     // Press feedback: shrink to scale-pressed, unless the user asked for reduced motion.
     "motion-safe:active:scale-pressed",
     "outline-hidden focus-visible:focus-ring",
-    "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:bg-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
-    "aria-disabled:pointer-events-none aria-disabled:border-transparent aria-disabled:bg-background-disabled aria-disabled:bg-none aria-disabled:text-text-disabled aria-disabled:[&_svg]:text-icon-disabled",
+    // Disabled is flat on every variant: bg-none drops the gloss sheen, the shadow classes its drop shadow and edges.
+    "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:bg-none disabled:shadow-none disabled:inset-shadow-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
+    "aria-disabled:pointer-events-none aria-disabled:border-transparent aria-disabled:bg-background-disabled aria-disabled:bg-none aria-disabled:shadow-none aria-disabled:inset-shadow-none aria-disabled:text-text-disabled aria-disabled:[&_svg]:text-icon-disabled",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],
   {
@@ -37,6 +39,11 @@ const buttonVariants = cva(
         // No fill and no border until hover: toolbars, icon buttons, actions inside a card or row that would be noisy
         // as secondary. Same text and icon colors as secondary.
         ghost: "bg-transparent text-text-primary [&_svg]:text-icon-primary hover:overlay-hover active:overlay-pressed",
+        // Raised versions of solid and destructive: the same fill and on-colors under a sheen lit from above, with
+        // inner edges and a med shadow that drops to low when pressed. The gloss layers are solved per theme so the
+        // label keeps 4.5:1 across the whole sheen, under hover and pressed too.
+        glossy: "bg-accent gloss-on-accent shadow-med text-text-on-accent [&_svg]:text-icon-on-accent hover:overlay-hover-on-accent active:overlay-pressed-on-accent active:shadow-low",
+        "destructive-glossy": "bg-danger gloss-on-danger shadow-med text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger active:overlay-pressed-on-danger active:shadow-low",
       },
       // Icon sizes must match the size prop passed to the Phosphor icon (DESIGN.md 9.1), because CSS width and
       // height override the icon's own attributes.

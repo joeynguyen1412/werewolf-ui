@@ -6,6 +6,10 @@ const SOLIDS = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'pur
 // per-solid ones (color-overlay-hover-on-accent, ...). They get overlay-* utilities and no bg-* utility, so
 // `hover:bg-overlay-hover` (which would replace the fill) does not exist.
 const isLayer = (n) => /^overlay-(hover|pressed)(-on-[a-z]+)?$/.test(n);
+// Gloss layers (color-overlay-highlight-on-accent, color-overlay-shade-on-accent, ...) are never used alone: one
+// gloss-on-<solid> utility draws both as a sheen and as inner edges. The edges ride on --tw-inset-shadow, so they
+// show through any shadow-* class on the same element (glossy Button uses shadow-med).
+const glossSolid = (n) => n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1];
 // Tailwind namespaces that take the spacing tokens: p-md, m-sm, gap-lg, space-y-xs, top-md. Not --spacing-*:
 // Tailwind reads that one for widths too, and `max-w-md` would turn into 12px.
 const SPACING_NAMESPACES = ['padding', 'margin', 'gap', 'space', 'inset'];
@@ -94,7 +98,23 @@ export function tailwindCss({ dark, light, touch = {} }) {
   const native = names.filter(isNativeName).map((n) => `--${n}: ${dark[n]};`);
   const bridged = bridges(names).map(([tw, token]) => `${tw}: var(--${token});`);
   const layers = names.filter((n) => n.startsWith('color-') && isLayer(n.slice('color-'.length))).map((n) => n.slice('color-'.length));
-  const overlay = (n) => `@utility ${n} {\n  background-image: linear-gradient(var(--color-${n}), var(--color-${n}));\n}`;
+  // An overlay paints over the gloss when there is one (--werewolf-gloss, set by gloss-on-*), so hovering a glossy
+  // fill doesn't flatten it. Everywhere else the variable is unset and the second layer is none.
+  const overlay = (n) => `@utility ${n} {\n  background-image: linear-gradient(var(--color-${n}), var(--color-${n})), var(--werewolf-gloss, none);\n}`;
+  const glossy = names.map(glossSolid).filter(Boolean);
+  // background-origin border-box: the sheen spans a transparent border too. From the padding box it would repeat into
+  // the border, a dark line above the top edge and a light one under the bottom.
+  const gloss = (s) => {
+    const [hl, sh] = [`--color-overlay-highlight-on-${s}`, `--color-overlay-shade-on-${s}`];
+    return `@utility gloss-on-${s} {
+  --werewolf-gloss: linear-gradient(var(${hl}), var(${sh}));
+  --tw-inset-shadow: inset 0 var(--border-width) 0 var(${hl}), inset 0 calc(var(--border-width) * -1) 0 var(${sh});
+  background-image: var(--werewolf-gloss);
+  background-origin: border-box;
+}`;
+  };
+  // Not inherited, so a child with an overlay doesn't pick up its glossy parent's sheen.
+  const glossProperty = `@property --werewolf-gloss {\n  syntax: "*";\n  inherits: false;\n}`;
   // One class for the whole focus ring, so nobody has to remember style + width + offset + color.
   const focusRing = `@utility focus-ring {
   --tw-outline-style: solid;
@@ -127,6 +147,10 @@ export function tailwindCss({ dark, light, touch = {} }) {
     '',
     '/* Hover and pressed: layer the overlay on the element\'s own fill. On accent and status solids use the -on-<solid> one. */',
     ...layers.map(overlay),
+    '',
+    '/* Gloss: a lit-from-above sheen and inner edges on a solid (glossy Button). Pair with bg-<solid> and a shadow-* class. */',
+    glossProperty,
+    ...glossy.map(gloss),
     '',
     '/* Keyboard focus: focus-visible:focus-ring */',
     focusRing,

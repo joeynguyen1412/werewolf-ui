@@ -8,7 +8,7 @@ import { Button, buttonVariants } from "@/registry/werewolf/ui/button"
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 const classesOf = (markup: string) => new Set(markup.match(/class="([^"]*)"/)?.[1].split(" "))
 const buttonSpec = spec as ComponentSpec
-const variants = buttonSpec.props.variant.values as ("solid" | "secondary" | "ghost" | "destructive" | "destructive-soft")[]
+const variants = buttonSpec.props.variant.values as ("solid" | "secondary" | "ghost" | "destructive" | "destructive-soft" | "glossy" | "destructive-glossy")[]
 const sizes = buttonSpec.props.size.values as ("sm" | "md" | "lg")[]
 
 describe("Button", () => {
@@ -107,7 +107,26 @@ describe("Button", () => {
     expect(classes.has("motion-safe:active:scale-pressed")).toBe(true)
     expect(classes.has("active:scale-pressed")).toBe(false)
     expect(classes.has("active:overlay-pressed-on-accent")).toBe(true)
-    expect(classes.has("transition-[color,background-color,border-color,scale]")).toBe(true)
+    expect(classes.has("transition-[color,background-color,border-color,box-shadow,scale]")).toBe(true)
+  })
+
+  test("glossy variants: the solid's fill and on-colors under its own gloss, a med shadow that drops to low when pressed", () => {
+    for (const [variant, solid] of [["glossy", "accent"], ["destructive-glossy", "danger"]] as const) {
+      const classes = new Set(buttonVariants({ variant }).split(/\s+/))
+      for (const c of [`bg-${solid}`, `gloss-on-${solid}`, "shadow-med", "active:shadow-low", `hover:overlay-hover-on-${solid}`, `active:overlay-pressed-on-${solid}`]) {
+        expect(classes.has(c), `${variant}: ${c}`).toBe(true)
+      }
+      const other = solid === "accent" ? "danger" : "accent"
+      expect([...classes].filter((c) => c.includes(`-on-${other}`)), variant).toEqual([])
+    }
+    expect(classesOf(html(<Button variant="glossy">Save</Button>)).has("gloss-on-accent")).toBe(true)
+  })
+
+  test("disabled is flat on every variant: no gloss, no shadow, no inner edges", () => {
+    const classes = new Set(buttonVariants({ variant: "glossy" }).split(/\s+/))
+    for (const state of ["disabled", "aria-disabled"]) {
+      for (const c of ["bg-none", "shadow-none", "inset-shadow-none"]) expect(classes.has(`${state}:${c}`), `${state}:${c}`).toBe(true)
+    }
   })
 })
 
