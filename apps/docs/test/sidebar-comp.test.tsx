@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Markup and token bindings, then collapsing and the small-screen Sheet in jsdom. Checklist: the sidebar lands on
-// navigation landmarks and names every icon-only control.
+// one navigation landmark with named groups and names every icon-only control.
 import { HouseIcon } from "@phosphor-icons/react"
 import * as React from "react"
 import { act } from "react"
@@ -31,6 +31,8 @@ import {
   sidebarRailPaddingClassName,
   sidebarSectionClassName,
   sidebarSectionLabelClassName,
+  sidebarSectionListClassName,
+  useSidebar,
 } from "@/registry/werewolf/ui/sidebar"
 
 const sidebarSpec = spec as ComponentSpec
@@ -70,12 +72,59 @@ function Nav(props: Partial<React.ComponentProps<typeof SidebarProvider>>) {
 }
 
 describe("Sidebar markup", () => {
-  test("the desktop column is an aside with named nav sections and link items", () => {
+  test("the desktop column is an aside with one named nav, labelled groups and list items", () => {
     const out = renderToStaticMarkup(<Nav />)
-    expect(out).toMatch(/<aside data-slot="sidebar"[^>]*>/)
-    expect(out).toMatch(/<nav data-slot="sidebar-section" aria-label="Workspace"[^>]*>/)
-    expect(out).toMatch(/<div data-slot="sidebar-section-label"[^>]*>Workspace<\/div>/)
+    const doc = new DOMParser().parseFromString(out, "text/html")
+    const aside = doc.querySelector("aside")!
+    expect(aside.getAttribute("data-slot")).toBe("sidebar")
+    // One landmark for the whole content, named by SidebarContent's default label.
+    const navs = doc.querySelectorAll("nav")
+    expect(navs).toHaveLength(1)
+    expect(navs[0].getAttribute("data-slot")).toBe("sidebar-content")
+    expect(navs[0].getAttribute("aria-label")).toBe("Main")
+    // The section is a group named by its visible heading.
+    const group = doc.querySelector('[data-slot="sidebar-section"]')!
+    expect(group.tagName).toBe("DIV")
+    expect(group.getAttribute("role")).toBe("group")
+    const heading = doc.getElementById(group.getAttribute("aria-labelledby")!)!
+    expect(heading.getAttribute("data-slot")).toBe("sidebar-section-label")
+    expect(heading.textContent).toBe("Workspace")
+    // Its items are a list, one item per entry.
+    const list = group.querySelector('ul[data-slot="sidebar-section-list"]')!
+    expect([...list.children].map((li) => li.tagName)).toEqual(["LI", "LI"])
+    expect(list.querySelectorAll('li > a[data-slot="sidebar-item"]')).toHaveLength(2)
     expect(out.match(/<a data-slot="sidebar-item"[^>]*href="/g)).toHaveLength(3)
+  })
+
+  test("the content label renames the landmark, and an unnamed section is not a group", () => {
+    const out = renderToStaticMarkup(
+      <SidebarProvider>
+        <Sidebar>
+          <SidebarContent label="Project">
+            <SidebarSection>
+              <SidebarItem href="/a">A</SidebarItem>
+              {null}
+              {false}
+            </SidebarSection>
+          </SidebarContent>
+        </Sidebar>
+      </SidebarProvider>
+    )
+    const doc = new DOMParser().parseFromString(out, "text/html")
+    expect(doc.querySelector("nav")!.getAttribute("aria-label")).toBe("Project")
+    const section = doc.querySelector('[data-slot="sidebar-section"]')!
+    expect(section.hasAttribute("role")).toBe(false)
+    // Empty children make no empty list items.
+    expect(section.querySelectorAll("li")).toHaveLength(1)
+  })
+
+  test("useSidebar is exported and reads the provider state", () => {
+    const Probe = () => {
+      const { collapsed, collapsible, side } = useSidebar()
+      return <i data-state={`${collapsed} ${collapsible} ${side}`} />
+    }
+    const out = renderToStaticMarkup(<SidebarProvider defaultCollapsed><Probe /></SidebarProvider>)
+    expect(out).toMatch(/data-state="true icon left"/)
   })
 
   test("the active item marks the current page and shows its count in a Badge", () => {
@@ -106,9 +155,9 @@ describe("Sidebar markup", () => {
     expect(out).toMatch(/data-slot="sidebar-item"[^>]*class="[^"]*justify-center/)
     expect(out).toMatch(/<span class="sr-only">Overview<\/span>/)
     expect(out).toMatch(/<span class="sr-only">Reports \(3\)<\/span>/)
-    // The section label is gone; the nav keeps its accessible name.
+    // The section label is gone; the group keeps its name in aria-label.
     expect(out).not.toMatch(/data-slot="sidebar-section-label"/)
-    expect(out).toMatch(/aria-label="Workspace"/)
+    expect(out).toMatch(/<div data-slot="sidebar-section" role="group" aria-label="Workspace"/)
   })
 
   test.each([false, true])("asChild keeps the router link and its label when collapsed=%s", (collapsed) => {
@@ -397,6 +446,43 @@ describe("Sidebar in the browser", () => {
     expect(document.querySelector('[role="tooltip"]')?.textContent).toBe("Reports (3)")
   })
 
+  test("a disabled rail item stays out of the tab order but its Tooltip opens on hover", async () => {
+    vi.useFakeTimers()
+    try {
+      await act(async () => root.render(
+        <SidebarProvider defaultCollapsed>
+          <SidebarItem href="#locked" disabled leadingIcon={<HouseIcon size={20} weight="regular" />}>
+            Locked
+          </SidebarItem>
+        </SidebarProvider>
+      ))
+      const item = items()[0]
+      expect(item.tabIndex).toBe(-1)
+      expect(item.className.split(" ")).toContain("pointer-events-none")
+      // The wrapper hosts the Tooltip trigger and keeps pointer events.
+      const host = container.querySelector<HTMLElement>('[data-slot="sidebar-item-tooltip-host"]')!
+      expect(host.contains(item)).toBe(true)
+      expect(host.className.split(" ")).not.toContain("pointer-events-none")
+      expect(host.hasAttribute("tabindex")).toBe(false)
+      const move = new MouseEvent("pointermove", { bubbles: true })
+      Object.defineProperty(move, "pointerType", { value: "mouse" })
+      await act(async () => host.dispatchEvent(move))
+      await act(async () => vi.advanceTimersByTime(2000))
+      expect(document.querySelector('[role="tooltip"]')?.textContent).toBe("Locked")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test("an enabled rail item needs no tooltip host", async () => {
+    await act(async () => root.render(
+      <SidebarProvider defaultCollapsed>
+        <SidebarItem href="#open" leadingIcon={<HouseIcon size={20} weight="regular" />}>Open</SidebarItem>
+      </SidebarProvider>
+    ))
+    expect(container.querySelector('[data-slot="sidebar-item-tooltip-host"]')).toBeNull()
+  })
+
   test("an item outside a SidebarProvider throws instead of rendering unnamed", () => {
     expect(() => renderToStaticMarkup(<SidebarItem href="/x">Orphan</SidebarItem>)).toThrow(/SidebarProvider/)
   })
@@ -441,14 +527,19 @@ describe("Sidebar classes", () => {
     expect(sidebarItemRailIconClassName).toBe("size-(--size-element-md)")
   })
 
-  test("the active item fills with the sunken pair", () => {
-    expect(sidebarItemActiveClassName.split(" ")).toEqual(["bg-background-sunken", "text-text-primary", "[&_svg]:text-icon-primary"])
+  test("the active item fills with the muted accent pair and the accent icon", () => {
+    expect(sidebarItemActiveClassName.split(" ")).toEqual(["bg-accent-muted", "text-text-on-muted", "[&_svg]:text-icon-accent"])
+  })
+
+  test("a section's list keeps the section gap", () => {
+    expect(sidebarSectionListClassName).toBe(sidebarSectionClassName)
   })
 })
 
 describe("Sidebar matches components/sidebar.spec.json", () => {
   test("every bound token is a class on its part", () => {
-    const item = new Set([...sidebarItemClassName.split(" "), ...sidebarItemActiveClassName.split(" ")])
+    const item = new Set(sidebarItemClassName.split(" "))
+    const active = new Set(sidebarItemActiveClassName.split(" "))
     const byPart: Record<string, Set<string>> = {
       root: new Set(sidebarClassName.split(" ")),
       header: new Set(sidebarHeaderClassName.split(" ")),
@@ -458,6 +549,8 @@ describe("Sidebar matches components/sidebar.spec.json", () => {
       label: new Set(sidebarSectionLabelClassName.split(" ")),
       item,
       icon: item,
+      current: active,
+      currentIcon: active,
     }
     const missing = bindingsFor(sidebarSpec, {})
       .filter((b) => !byPart[b.part]?.has(b.className))
@@ -471,6 +564,10 @@ describe("Sidebar matches components/sidebar.spec.json", () => {
       for (const c of classes.split(" ")) expect(bound.has(`${part} ${c}`), `${part}: ${c} is not bound in the spec`).toBe(true)
     }
     check("label", sidebarSectionLabelClassName)
+    for (const c of sidebarItemActiveClassName.split(" ")) {
+      const part = c.startsWith("[&_svg]:") ? "currentIcon" : "current"
+      expect(bound.has(`${part} ${c}`), `active: ${c} is not bound in the spec`).toBe(true)
+    }
     // Layout-only classes (flex, min-h-0, overflow-y-auto, mt-auto, pointer-events) carry no token, so they are left out.
     for (const [part, classes] of [
       ["content", sidebarContentClassName],

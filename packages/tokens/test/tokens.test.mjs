@@ -72,6 +72,8 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       at('color-text-accent', 'color-background-surface', 4.5);
       at('color-text-on-accent', 'color-accent', 4.5);
       at('color-text-on-muted', 'color-accent-muted', 4.5);
+      // The active Sidebar item: accent icon on the muted fill (no icon-on-muted token exists).
+      at('color-icon-accent', 'color-accent-muted', 4.5);
       for (const h of HUES) at(`color-text-${h}`, `color-background-${h}`, 4.5);
       for (const s of STATUS) {
         at(`color-text-on-${s}`, `color-${s}`, 4.5);

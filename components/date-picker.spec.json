@@ -67,7 +67,7 @@
     },
     "locale": {
       "type": "string",
-      "description": "A date-fns Locale for the trigger text and the Calendar's month and weekday names. The default is enUS."
+      "description": "A date-fns Locale object for the trigger text and the Calendar's month and weekday names. The default is enUS."
     },
     "weekStartsOn": {
       "type": "enum",

@@ -77,7 +77,7 @@
     },
     "locale": {
       "type": "string",
-      "description": "A date-fns Locale for month and weekday names. The default is enUS."
+      "description": "A date-fns Locale object for month and weekday names. The default is enUS."
     },
     "weekStartsOn": {
       "type": "enum",

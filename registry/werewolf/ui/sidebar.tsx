@@ -34,6 +34,9 @@ const sidebarFooterClassName = "mt-auto flex flex-col gap-md p-md"
 
 const sidebarSectionClassName = "flex flex-col gap-xs"
 
+// The items of a section are a list; the list keeps the section's gap between items.
+const sidebarSectionListClassName = "flex flex-col gap-xs"
+
 const sidebarSectionLabelClassName = "px-sm py-xs font-sans text-xs font-medium text-text-secondary"
 
 const sidebarItemClassName = [
@@ -46,8 +49,10 @@ const sidebarItemClassName = [
   "disabled:pointer-events-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
 ].join(" ")
 
-// The current page: a sunken fill, primary text and icon, the icon also switches to its fill weight.
-const sidebarItemActiveClassName = "bg-background-sunken text-text-primary [&_svg]:text-icon-primary"
+// The current page: the muted accent fill DESIGN.md 5.1 lists for the active nav item, its strong text, and the accent
+// icon (no icon-on-muted token exists; icon-accent is solved to 4.5:1 on accent-muted). The icon also switches to its
+// fill weight.
+const sidebarItemActiveClassName = "bg-accent-muted text-text-on-muted [&_svg]:text-icon-accent"
 
 // On the icon rail the item centers its icon; the label moves to the Tooltip and to screen readers.
 const sidebarItemRailClassName = "justify-center px-0"
@@ -210,11 +215,18 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
+type SidebarContentProps = React.ComponentProps<"nav"> & {
+  /** Names the navigation landmark the content is. Pass another name when the page has more than one navigation. */
+  label?: string
+}
+
+// The scrolling content is the sidebar's one navigation landmark; its sections are named groups inside it.
+function SidebarContent({ label = "Main", className, ...props }: SidebarContentProps) {
   const rail = useRail()
   return (
-    <div
+    <nav
       data-slot="sidebar-content"
+      aria-label={label}
       className={cn(sidebarContentClassName, rail && sidebarRailPaddingClassName, className)}
       {...props}
     />
@@ -237,29 +249,41 @@ function SidebarFooter({ className, children, ...props }: React.ComponentProps<"
   )
 }
 
-type SidebarSectionProps = React.ComponentProps<"nav"> & {
+type SidebarSectionProps = React.ComponentProps<"div"> & {
   /** Names the group for screen readers and shows as its heading. Hidden on the icon rail. */
   label?: string
 }
 
-// A named group of items. On the rail the label moves to the nav's aria-label only.
+// A named group of items: role group, labelled by its visible heading, or by aria-label on the rail where the heading
+// is hidden. Each child becomes a list item, so pass items directly, not inside a fragment.
 function SidebarSection({ label, className, children, ...props }: SidebarSectionProps) {
   const { rail } = useSidebar()
+  const labelId = React.useId()
+  const showLabel = Boolean(label) && !rail
   return (
-    <nav data-slot="sidebar-section" aria-label={label} className={cn(sidebarSectionClassName, className)} {...props}>
-      {label && !rail && (
-        <div data-slot="sidebar-section-label" className={sidebarSectionLabelClassName}>
+    <div
+      data-slot="sidebar-section"
+      role={label ? "group" : undefined}
+      aria-labelledby={showLabel ? labelId : undefined}
+      aria-label={label && !showLabel ? label : undefined}
+      className={cn(sidebarSectionClassName, className)}
+      {...props}
+    >
+      {showLabel && (
+        <div id={labelId} data-slot="sidebar-section-label" className={sidebarSectionLabelClassName}>
           {label}
         </div>
       )}
-      {children}
-    </nav>
+      <ul data-slot="sidebar-section-list" className={sidebarSectionListClassName}>
+        {React.Children.map(children, (child) => (child === null || child === undefined || typeof child === "boolean" ? null : <li>{child}</li>))}
+      </ul>
+    </div>
   )
 }
 
 type SidebarItemProps = Omit<React.ComponentProps<"a">, "children" | "type"> & {
   children: React.ReactNode
-  /** The page this item points to: aria-current="page", a sunken fill, and the icon switches to its fill weight. */
+  /** The page this item points to: aria-current="page", the muted accent fill, and the icon switches to its fill weight. */
   active?: boolean
   /** For router links: the item's classes, state and disabled handling move onto its only child. */
   asChild?: boolean
@@ -370,7 +394,15 @@ function SidebarItem({
   if (!rail) return item
   return (
     <Tooltip content={<>{label}{count !== undefined ? ` (${count})` : ""}</>} side={side === "left" ? "right" : "left"}>
-      {item}
+      {disabled ? (
+        // A disabled item takes no pointer events and leaves the tab order, so a wrapper hosts the Tooltip trigger:
+        // hovering it still shows the name on the rail.
+        <span data-slot="sidebar-item-tooltip-host" className="flex w-fit">
+          {item}
+        </span>
+      ) : (
+        item
+      )}
     </Tooltip>
   )
 }
@@ -451,4 +483,7 @@ export {
   sidebarRailPaddingClassName,
   sidebarSectionClassName,
   sidebarSectionLabelClassName,
+  sidebarSectionListClassName,
+  useSidebar,
+  type SidebarContextValue,
 }

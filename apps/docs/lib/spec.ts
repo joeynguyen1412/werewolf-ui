@@ -111,6 +111,8 @@ const PART_VARIANT: Record<string, string> = {
   // Breadcrumb and Pagination: a link, the current page, a previous or next step, the mark for left-out steps.
   link: "",
   current: "",
+  // Sidebar: the icon of the current page's item (classes land on the item).
+  currentIcon: "[&_svg]:",
   step: "",
   ellipsis: "",
   // Combobox: the text shown when nothing matches.

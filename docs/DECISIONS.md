@@ -228,5 +228,13 @@
 - Sidebar items fade hover with `transition-[color,background-color] duration-fast ease-standard` (DESIGN.md 15, rule 13) and take `outline-hidden` before `focus-visible:focus-ring`, like Button. The spec binds the duration and easing.
 - Sidebar border (fix): the column drew `border` on all four sides minus the start, so a top and bottom line showed; it now draws only the edge that faces the content, as the spec says.
 
+## 2026-10-08 (sidebar and range review decisions, Chief of Staff)
+- Sidebar active item (decided): the current page fills with `color-accent-muted` and `color-text-on-muted`, as DESIGN.md 5.1 lists for the active nav item, not `color-background-sunken`. Its icon takes `color-icon-accent`: there is no icon-on-muted token, and the generator already holds text-accent (which icon-accent equals) at 4.5:1 on accent-muted; `tokens.test.mjs` now checks icon-accent on accent-muted at 4.5:1 for every seed in both modes. Measured on the surface, default seed dark: the fill is 1.19:1 against the surface (sunken was 1.07:1), text 14.59:1 at rest. Violet seed light: fill 1.12:1, text 7.06:1, icon 4.51:1 at rest, 4.15:1 under the hover overlay and 3.78:1 pressed, still above the 3:1 non-text minimum. The state also shows by `aria-current` and the fill icon weight, not only by color. The spec binds it as the `current` and `currentIcon` parts. A dedicated icon-on-muted token is left open.
+- Range end names (decided): the words stay "start of range" and "end of range", and a one-day range gets both. `rangeStartLabel` and `rangeEndLabel` stay as the overrides.
+- `locale` descriptions (decided): they may say "A date-fns Locale object", since the type is the API. AGENTS.md records this as the one exception to the package-name rule under "Sources, licenses and brand".
+- Sidebar landmarks (fix): SidebarContent is the one `nav`, named by its `label` prop (default "Main"); each SidebarSection is a `role="group"` labelled by its visible heading (by `aria-label` on the rail, where the heading hides) with its items in a `ul`, one `li` per child. Sections were each a `nav`, so a sidebar with three sections made three landmarks. The aside keeps the complementary role, and the spec now says so (it claimed navigation).
+- `useSidebar` is exported, with its `SidebarContextValue` type, for custom parts that read the collapsed state.
+- Disabled rail items (fix): they stay out of the tab order and take no pointer events, but a wrapper now hosts the Tooltip trigger, so hovering one still shows its name.
+
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).

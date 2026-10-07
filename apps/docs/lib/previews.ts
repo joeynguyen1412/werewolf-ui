@@ -621,13 +621,15 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   sidebar: {
-    // The trigger in the preview collapses the sidebar; collapsed, defaultCollapsed and asChild have no control.
-    content: [text("label", "Workspace")],
+    // The trigger in the preview collapses the sidebar; collapsed, defaultCollapsed and asChild have no control. The
+    // label control names the first section (SidebarContent keeps its default name).
+    content: [],
+    propDefaults: { label: "Workspace" },
     build: (spec, v) => {
       const { collapsible, side } = propAttrs(
         spec,
         v,
-        ["collapsed", "defaultCollapsed", "onCollapsedChange", "asChild", "active", "href", "count", "disabled"]
+        ["collapsed", "defaultCollapsed", "onCollapsedChange", "asChild", "active", "href", "count", "disabled", "label"]
       )
       const href = String(v.href || "#")
       const count = v.count === "" ? undefined : toNumber(v.count)

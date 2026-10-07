@@ -126,7 +126,7 @@ type CalendarSharedProps = {
   minDate?: Date
   /** No day after this date can be picked or navigated to. */
   maxDate?: Date
-  /** A date-fns Locale for month and weekday names. The default is enUS. */
+  /** A date-fns Locale object for month and weekday names. The default is enUS. */
   locale?: Locale
   /** The first day of the week: 0 Sunday or 1 Monday. Follows the locale when not set. */
   weekStartsOn?: WeekStartsOn

@@ -6,7 +6,7 @@
   "status": "draft",
   "element": "aside",
   "a11y": {
-    "role": "navigation",
+    "role": "complementary",
     "keyboard": [
       {
         "keys": "Tab",
@@ -22,9 +22,10 @@
       }
     ],
     "notes": [
+      "The root is an aside (complementary). SidebarContent inside it is the one navigation landmark, named by its label (default \"Main\").",
+      "Each SidebarSection is a group named by its visible label (aria-labelledby), or by aria-label on the icon rail where the label is hidden. Its items are a list.",
       "The current page's item sets aria-current=\"page\" and its icon switches to the fill weight; the state never relies on color alone.",
-      "Each SidebarSection is a nav named by its label; on the icon rail the label stays as the nav's accessible name.",
-      "On the rail an item with an icon moves its label into a Tooltip and an sr-only span. Items without icons keep visible text. Mobile sheets always show full labels.",
+      "On the rail an item with an icon moves its label into a Tooltip and an sr-only span. Items without icons keep visible text. A disabled item stays out of the tab order, and its Tooltip still opens on hover. Mobile sheets always show full labels.",
       "The Sheet names itself with an sr-only title; the trigger button carries the same name in aria-label.",
       "Sidebar parts must sit inside a SidebarProvider; without it they throw."
     ]
@@ -32,11 +33,13 @@
   "anatomy": {
     "root": "Sidebar: the desktop column, hidden below md, 256px wide, bordered only on the edge that faces the content. On the icon rail it is one square md item wide plus spacing-sm on each side (52px plus the border on mouse, 60px on touch), and the header, content and footer pad with spacing-sm.",
     "header": "SidebarHeader: the block above the scrolling content, such as the workspace name.",
-    "content": "SidebarContent: the scrolling group of sections.",
+    "content": "SidebarContent: the scrolling group of sections, a nav named by its label (default \"Main\").",
     "footer": "SidebarFooter: the block pinned at the end, with a Separator above it.",
-    "section": "SidebarSection: a nav of related items, named by its label.",
+    "section": "SidebarSection: a group of related items, named by its label, with the items in a list.",
     "label": "The section heading: 12px medium secondary text, hidden on the icon rail.",
     "item": "SidebarItem: one destination, a link with href, a button without one, or any element with asChild. At least the md control height, 14px medium text, a Badge after the label with count. On the icon rail an item with an icon is a square of the md control height.",
+    "current": "The active item, the page the user is on: the muted accent fill with its strong text.",
+    "currentIcon": "The active item's icon in the accent icon color, at the fill weight.",
     "icon": "The item's leading Phosphor icon at 20px, regular weight, filled on the active item.",
     "trigger": "SidebarTrigger: one ghost icon button that collapses the sidebar on md and up and opens the Sheet below it, named by its label. With collapsible none it shows only below md."
   },
@@ -73,10 +76,15 @@
       "default": "left",
       "description": "Set on SidebarProvider. The edge the sidebar sits on; the Sheet opens from the same edge."
     },
+    "label": {
+      "type": "string",
+      "default": "Main",
+      "description": "Set on SidebarContent, the name of its navigation landmark; set on SidebarSection, the group's heading and name (hidden on the icon rail)."
+    },
     "active": {
       "type": "boolean",
       "default": false,
-      "description": "Set on SidebarItem. The page this item points to: aria-current=\"page\", a sunken fill, and the fill icon weight."
+      "description": "Set on SidebarItem. The page this item points to: aria-current=\"page\", the muted accent fill with its strong text, and the fill icon weight."
     },
     "asChild": {
       "type": "boolean",
@@ -98,7 +106,7 @@
     "disabled": {
       "type": "boolean",
       "default": false,
-      "description": "Set on SidebarItem. The item cannot activate and dims, including links and slotted router links. Disabled items leave the tab order."
+      "description": "Set on SidebarItem. The item cannot activate and dims, including links and slotted router links. Disabled items leave the tab order; on the icon rail their Tooltip still opens on hover."
     }
   },
   "slots": {
@@ -161,6 +169,13 @@
       },
       "icon": {
         "color": "color-icon-secondary"
+      },
+      "current": {
+        "background-color": "color-accent-muted",
+        "color": "color-text-on-muted"
+      },
+      "currentIcon": {
+        "color": "color-icon-accent"
       }
     },
     "states": {
