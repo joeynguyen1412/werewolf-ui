@@ -546,5 +546,6 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 13 | Hover color changes over 120ms | `transition-[color,background-color,border-color] duration-fast ease-standard`. Never `transition-colors` or `transition-all` (they fade the focus ring) |
 | 14 | Collapsing content keeps its size | Animate a clipping wrapper with `duration-medium`, `ease-enter` / `ease-exit`; the content never shrinks or reflows |
 | 15 | Dialogs stay mounted | Control with `open` and `onOpenChange`, never `{open && <Dialog>}` |
+| 16 | Scrollbars have no frame | Track and corner are transparent, with no border or background. Only the thumb takes an existing color token. A scroll container does not gain a border or fill just for its scrollbar |
 
 Enforced by tests (planned, in the rules PR): no `font-bold`, no `tracking-*`, no `border` with `shadow-*` on the same element in `registry/`.

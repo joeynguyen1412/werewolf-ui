@@ -122,6 +122,9 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Inputs, selects and textareas use `font-size-input` (14px on mouse, 16px on touch, so iOS Safari does not zoom the page on focus).
 - Breakpoints are for layout only (columns, sidebar to tab bar, page padding). Use Tailwind's defaults `sm` 640, `md` 768, `lg` 1024px. Do not add custom breakpoints.
 
+### Scrollbars
+- Keep scrollbar tracks and corners transparent, with no border or surrounding frame. Color only the thumb with an existing alias token. Do not add a background or border to a scroll container solely to decorate its scrollbar.
+
 ### Tailwind classes and components
 - A color class is the utility plus the token name without `color-`: `bg-background-surface`, `bg-accent`, `text-text-on-accent`, `text-icon-primary`, `border-border`, `outline-focus-ring`. Each utility only knows the tokens made for its property, so `bg-text-primary` does not exist.
 - Solid and soft fills differ by name: `bg-red` is the solid (text only with `text-text-on-red`), `bg-background-red` the soft fill for badges.

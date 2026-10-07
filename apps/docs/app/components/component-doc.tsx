@@ -123,9 +123,9 @@ function VariantGroup({ spec, prop, description, defaultValue }: { spec: Compone
             the line below them. gap-x-2xl keeps two wide previews (two lists, two fields) from reading as one. */}
         <ul className="flex flex-wrap justify-center gap-x-2xl gap-y-xl p-xl">
           {variants.map(({ value, tree }) => (
-            <li key={value} className="flex max-w-full min-w-28 flex-col items-center gap-md">
+            <li key={value} className={cn("flex max-w-full min-w-28 flex-col items-center gap-md", spec.name === "slider" && "min-w-48")}>
               {/* A preview wider than the cell (lg tabs on a phone) scrolls; safe centering keeps its start reachable. */}
-              <div className="flex max-w-full flex-1 items-center justify-center-safe overflow-x-auto">
+              <div className={cn("flex max-w-full flex-1 items-center justify-center-safe", spec.name === "slider" ? "w-full overflow-visible" : "overflow-x-auto")}>
                 {/* open is true, so something shown by state (a toast) shows in every cell; dialogs open only on a control. */}
                 {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open: true, setOpen: () => {} } })}
               </div>

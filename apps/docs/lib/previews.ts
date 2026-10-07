@@ -597,20 +597,21 @@ const TEMPLATES: Record<string, Template> = {
         .map(Number)
       const range = values.length > 1
       const vertical = v.orientation === "vertical"
+      const slider = el("Slider", {
+        "aria-labelledby": "preview-slider-label",
+        thumbLabels: range ? ["Minimum price", "Maximum price"] : undefined,
+        defaultValue: values.length ? values : undefined,
+        min: toNumber(min),
+        max: toNumber(max),
+        step: toNumber(step),
+        ...attrs,
+      })
       return [
         el(
           "div",
-          { className: vertical ? "flex h-40 flex-col items-center gap-sm" : "flex w-full max-w-xs flex-col gap-sm" },
+          { className: vertical ? "flex min-h-48 flex-col items-center gap-sm" : "flex w-full min-w-48 max-w-xs flex-col gap-sm" },
           el("span", { id: "preview-slider-label", className: "text-sm font-medium text-text-primary" }, range ? "Price" : "Volume"),
-          el("Slider", {
-            "aria-labelledby": "preview-slider-label",
-            thumbLabels: range ? ["Minimum price", "Maximum price"] : undefined,
-            defaultValue: values.length ? values : undefined,
-            min: toNumber(min),
-            max: toNumber(max),
-            step: toNumber(step),
-            ...attrs,
-          })
+          vertical ? el("div", { className: "h-40" }, slider) : slider
         ),
       ]
     },

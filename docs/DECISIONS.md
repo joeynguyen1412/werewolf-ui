@@ -198,5 +198,9 @@
 ## 2026-10-07 (slider selection variant)
 - Slider selection (proposed, pending review): `variant="selection"` draws a soft gray container with a raised interval and two marked handles. A horizontal selection shows min, max and the live values below the track; the visible numbers are hidden from screen readers because each thumb announces its value. The standard compact slider stays the default. `size="sm" | "md" | "lg"` scales either variant, and the selection track uses the existing `size-element-*` tokens. No new token or dependency is needed.
 
+## 2026-10-07 (slider previews and scrollbars)
+- Slider variant previews keep at least 192px of width for a horizontal track and enough height for the label above a vertical track. The docs preview layout owns these limits; the Slider component still fills its parent.
+- Scrollbar tracks and corners have no border or background. Only the thumb is colored with an existing alias token. Scroll containers do not gain a frame or fill solely for the scrollbar.
+
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).

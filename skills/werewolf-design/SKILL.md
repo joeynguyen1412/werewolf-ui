@@ -252,6 +252,14 @@ Render the Dialog all the time and show or hide it with `open` and `onOpenChange
 )}
 ```
 
+## Scrollbars
+
+### 16. Scrollbars have no frame
+
+Keep the scrollbar track and corner transparent, with no border or background. Only the thumb takes an existing color token. Do not add a border or fill to a scroll container just to frame its scrollbar; use one only when the content surface itself needs it.
+
+The docs apply this rule globally with `scrollbar-color` and the matching WebKit scrollbar selectors. Use the same treatment in an app that installs the components.
+
 ## Before you hand UI back
 
 - Every value is a token class; no hex, no px outside arbitrary values the rules above show.
@@ -259,3 +267,4 @@ Render the Dialog all the time and show or hide it with `open` and `onOpenChange
 - No `border` together with a `shadow-*` on the same element.
 - Inner gaps are smaller than outer gaps.
 - Nested radii follow rule 10.
+- Scrollbar tracks and corners have no border or background.

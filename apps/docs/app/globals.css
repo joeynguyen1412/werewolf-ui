@@ -7,3 +7,20 @@
 @source "../../../components";
 /* Component pages may show states statically with classes read from the specs at runtime (stateClasses). */
 @source inline("overlay-{hover,pressed}{,-on-accent,-on-danger,-on-success,-on-warning} focus-ring motion-safe:scale-pressed");
+
+:root {
+  scrollbar-color: var(--color-border-control) transparent;
+}
+
+::-webkit-scrollbar,
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+  border: 0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-control);
+  border: 0;
+  border-radius: var(--radius-full);
+}
