@@ -3,7 +3,7 @@
 import * as React from "react"
 import * as SliderPrimitive from "@radix-ui/react-slider"
 
-import { cn } from "@/registry/werewolf/lib/utils"
+import { cn, rangeEdgeMargin } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/slider.spec.json. A 4px track in the soft gray fill, like Progress, with an accent
 // range up to the thumb. The thumb is a 16px circle on the raised fill with the control border, so it stands out on
@@ -76,9 +76,8 @@ const selectionSizes: Record<SliderSize, { frame: string; thumb: string; label: 
   },
 }
 
-const selectionTrackClassName = "relative grow rounded-container border border-border-control bg-background-gray data-[orientation=horizontal]:w-full data-[orientation=horizontal]:overflow-hidden data-[orientation=vertical]:h-full"
-// Extend the raised interval past the thumbs so each grip has room inside its visible edge.
-const selectionRangeClassName = "absolute rounded-element border border-border-control bg-background-raised shadow-low data-[orientation=horizontal]:-mx-sm data-[orientation=horizontal]:top-1 data-[orientation=horizontal]:bottom-1 data-[orientation=vertical]:left-1 data-[orientation=vertical]:right-1 in-data-disabled:bg-background-disabled"
+const selectionTrackClassName = "relative grow rounded-container border border-border bg-background-gray data-[orientation=horizontal]:w-full data-[orientation=horizontal]:overflow-hidden data-[orientation=vertical]:h-full"
+const selectionRangeClassName = "absolute rounded-element border border-border bg-background-raised shadow-low data-[orientation=horizontal]:top-1 data-[orientation=horizontal]:bottom-1 data-[orientation=vertical]:left-1 data-[orientation=vertical]:right-1 in-data-disabled:bg-background-disabled"
 const selectionThumbClassName = [
   "relative block w-4 shrink-0 rounded-element text-icon-secondary outline-hidden focus-visible:focus-ring",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
@@ -136,19 +135,20 @@ type SliderProps = React.ComponentProps<typeof SliderPrimitive.Root> &
     size?: SliderSize
   }
 
-function SliderParts({ count, variant, size, thumbLabels, ariaLabel, ariaLabelledby }: {
+function SliderParts({ count, variant, size, thumbLabels, ariaLabel, ariaLabelledby, rangeStyle }: {
   count: number
   variant: SliderVariant
   size: SliderSize
   thumbLabels?: string[]
   ariaLabel?: string
   ariaLabelledby?: string
+  rangeStyle?: React.CSSProperties
 }) {
   const isSelection = variant === "selection"
   return (
     <>
       <SliderPrimitive.Track data-slot="slider-track" className={isSelection ? cn(selectionTrackClassName, selectionSizes[size].frame) : cn(sliderTrackClassName, standardSizes[size].track)}>
-        <SliderPrimitive.Range data-slot="slider-range" className={isSelection ? selectionRangeClassName : sliderRangeClassName} />
+        <SliderPrimitive.Range data-slot="slider-range" className={isSelection ? selectionRangeClassName : sliderRangeClassName} style={rangeStyle} />
       </SliderPrimitive.Track>
       {Array.from({ length: count }, (_, i) => (
         <SliderPrimitive.Thumb
@@ -177,19 +177,24 @@ function Slider({
   onValueChange,
   ...props
 }: SliderProps) {
-  // One thumb per value, so a range is two values. Without a value, one thumb at min.
-  const count = (value ?? defaultValue ?? [min]).length
   const [uncontrolledValues, setUncontrolledValues] = React.useState(defaultValue ?? [min])
   const values = value ?? uncontrolledValues
+  const count = values.length
   const isSelection = variant === "selection"
   const isVertical = props.orientation === "vertical"
+  const percents = values.map((current) => valuePercent(current, min, max))
+  const rangeStyle: React.CSSProperties | undefined = isSelection && !isVertical && percents.length > 0
+    ? {
+        marginInlineStart: rangeEdgeMargin(percents.length > 1 ? Math.min(...percents) : 0),
+        marginInlineEnd: rangeEdgeMargin(100 - Math.max(...percents)),
+      }
+    : undefined
   const control = (
     <SliderPrimitive.Root
       data-slot="slider"
       data-variant={variant}
       data-size={size}
-      value={value}
-      defaultValue={defaultValue}
+      value={values}
       min={min}
       max={max}
       onValueChange={(nextValues) => {
@@ -199,7 +204,7 @@ function Slider({
       className={cn(sliderClassName, isSelection ? selectionSizes[size].frame : standardSizes[size].root, !isSelection && className)}
       {...props}
     >
-      <SliderParts count={count} variant={variant} size={size} thumbLabels={thumbLabels} ariaLabel={ariaLabel} ariaLabelledby={ariaLabelledby} />
+      <SliderParts count={count} variant={variant} size={size} thumbLabels={thumbLabels} ariaLabel={ariaLabel} ariaLabelledby={ariaLabelledby} rangeStyle={rangeStyle} />
     </SliderPrimitive.Root>
   )
   if (!isSelection || isVertical) return control

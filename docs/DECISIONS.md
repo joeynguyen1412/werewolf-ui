@@ -202,5 +202,8 @@
 - Slider variant previews keep at least 192px of width for a horizontal track and enough height for the label above a vertical track. The docs preview layout owns these limits; the Slider component still fills its parent.
 - Scrollbar tracks and corners have no border or background. Only the thumb is colored with an existing alias token. Scroll containers do not gain a frame or fill solely for the scrollbar.
 
+## 2026-10-07 (slider selection edges)
+- The selection track keeps `color-background-gray`, matching the standard Slider track. Its outer and raised interval borders use the softer `color-border`. The raised interval expands around each handle only as far as the track allows, preserving rounded corners at 0 and 100.
+
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).

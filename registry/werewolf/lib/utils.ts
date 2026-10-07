@@ -58,3 +58,8 @@ export const werewolfClasses = {
 }
 
 export const cn = createCn({ extend: werewolfClasses })
+
+// Let a raised slider interval surround its handle without crossing the track edge.
+export function rangeEdgeMargin(availablePercent: number) {
+  return availablePercent <= 0 ? "0px" : `max(calc(-1 * var(--spacing-sm)), -${availablePercent}%)`
+}

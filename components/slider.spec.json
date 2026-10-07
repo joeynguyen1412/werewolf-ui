@@ -156,13 +156,13 @@
           "track": {
             "border-radius": "radius-container",
             "border-width": "border-width",
-            "border-color": "color-border-control",
+            "border-color": "color-border",
             "background-color": "color-background-gray"
           },
           "range": {
             "border-radius": "radius-element",
             "border-width": "border-width",
-            "border-color": "color-border-control",
+            "border-color": "color-border",
             "background-color": "color-background-raised",
             "box-shadow": "shadow-low"
           },
