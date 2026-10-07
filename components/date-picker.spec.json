@@ -68,6 +68,11 @@
       "type": "string",
       "default": "Pick a date",
       "description": "Text shown in the trigger while no date is picked. It also names the dialog when there is no aria-label."
+    },
+    "modal": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the open popover blocks interaction with the rest of the page."
     }
   },
   "slots": {},

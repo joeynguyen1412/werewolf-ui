@@ -44,12 +44,19 @@ function DatePicker(datePickerProps: DatePickerProps) {
     modal,
     className,
     "aria-label": ariaLabel,
+    "aria-describedby": ariaDescribedBy,
+    "aria-labelledby": ariaLabelledBy,
     ...props
   } = datePickerProps
   const [internal, setInternal] = React.useState<Date | undefined>(defaultValue)
   const [open, setOpen] = React.useState(false)
   const controlled = Object.prototype.hasOwnProperty.call(datePickerProps, "value")
   const date = controlled ? value : internal
+  const valueId = React.useId()
+  // A label (htmlFor, aria-label or aria-labelledby) replaces the button's text as its name, so the picked date joins
+  // the description, ahead of the caller's hint. Without one the text is the name already.
+  const labeled = props.id !== undefined || ariaLabel !== undefined || ariaLabelledBy !== undefined
+  const describedBy = [labeled ? valueId : undefined, ariaDescribedBy].filter(Boolean).join(" ") || undefined
 
   return (
     <Popover open={open} onOpenChange={setOpen} modal={modal}>
@@ -59,11 +66,13 @@ function DatePicker(datePickerProps: DatePickerProps) {
           data-slot="date-picker-trigger"
           disabled={disabled === true}
           aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+          aria-describedby={describedBy}
           className={cn(datePickerTriggerClassName, className)}
           {...props}
         >
           <CalendarBlankIcon size={16} weight="regular" aria-hidden="true" data-slot="date-picker-icon" />
-          <span className={date || disabled === true ? undefined : "text-text-secondary"}>
+          <span id={valueId} className={date || disabled === true ? undefined : "text-text-secondary"}>
             {date ? format(date, "PPP", { locale }) : placeholder}
           </span>
         </button>

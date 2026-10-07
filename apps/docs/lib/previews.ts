@@ -172,8 +172,8 @@ const TEMPLATES: Record<string, Template> = {
     // the rest.
     content: [],
     build: (spec, v) => {
-      const { disabled, weekStartsOn } = propAttrs(spec, v, ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange"])
-      return [el("DatePicker", { placeholder: String(v.placeholder) || "Pick a date", disabled, weekStartsOn: toNumber(weekStartsOn), className: "max-w-md" })]
+      const { disabled, weekStartsOn, modal } = propAttrs(spec, v, ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange"])
+      return [el("DatePicker", { placeholder: String(v.placeholder) || "Pick a date", disabled, weekStartsOn: toNumber(weekStartsOn), modal, className: "max-w-md" })]
     },
   },
   button: {
@@ -590,7 +590,7 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   sidebar: {
-    // The preview collapses the sidebar itself; collapsed is the controlled pair, so only defaultCollapsed is shown.
+    // The trigger in the preview collapses the sidebar; collapsed, defaultCollapsed and asChild have no control.
     content: [text("label", "Workspace")],
     build: (spec, v) => {
       const { collapsible, side } = propAttrs(

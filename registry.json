@@ -118,7 +118,7 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "DatePicker",
-      "description": "A field-looking trigger that opens a Calendar in a Popover, for picking one date in a form. The same value props as Calendar, plus placeholder. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "description": "A field-looking trigger that opens a Calendar in a Popover, for picking one date in a form. The same value props as Calendar, plus placeholder and modal. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "date-fns@^4"

@@ -27,8 +27,9 @@ const calendarNavButtonClassName = [
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "transition-[color,background-color] duration-fast ease-standard",
   "outline-hidden focus-visible:focus-ring hover:overlay-hover active:overlay-pressed",
-  "aria-disabled:pointer-events-none aria-disabled:text-icon-disabled",
-  "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
+  "aria-disabled:pointer-events-none",
+  // The svg carries its own color class, so the disabled color targets the svg too.
+  "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary aria-disabled:[&_svg]:text-icon-disabled",
 ].join(" ")
 
 const calendarGridClassName = "w-full border-collapse"
@@ -40,13 +41,14 @@ const calendarDayClassName = [
   "p-0 text-center align-middle",
   "rounded-element",
   "aria-selected:bg-accent aria-selected:text-text-on-accent",
-  "data-today:underline",
 ].join(" ")
 
 // The button inside the day cell: the md control height, square. Inside a selected cell the hover and pressed
-// overlays are the accent solid's own, not the neutral ones.
+// overlays are the accent solid's own, not the neutral ones. Today's underline is drawn here, because the cell's
+// text-decoration does not reach an inline-flex child.
 const calendarDayButtonClassName = [
   "inline-flex aspect-square h-element-md items-center justify-center rounded-element font-medium text-md",
+  "[[data-today]_&]:underline",
   "transition-[color,background-color] duration-fast ease-standard",
   "outline-hidden focus-visible:focus-ring",
   "hover:overlay-hover active:overlay-pressed",

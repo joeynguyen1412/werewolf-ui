@@ -71,7 +71,7 @@ type SidebarProviderProps = {
   collapsed?: boolean
   /** Collapsed on first render. */
   defaultCollapsed?: boolean
-  /** Called with the next collapsed state when the SidebarTrigger or setCollapsed changes it. */
+  /** Called with the next collapsed state when the SidebarTrigger changes it. */
   onCollapsedChange?: (collapsed: boolean) => void
   /** icon keeps a rail of icons with Tooltips; offcanvas hides the sidebar on desktop entirely; none fixes it open. */
   collapsible?: SidebarCollapsible
@@ -248,7 +248,7 @@ function SidebarItem({
   onClickCapture,
   ...props
 }: SidebarItemProps) {
-  const { rail, side } = useSidebar()
+  const { rail, side, mobileOpen, setMobileOpen } = useSidebar()
   const Comp = (asChild ? Slot : href !== undefined ? "a" : "button") as React.ElementType
   const child = asChild ? React.Children.only(children) as React.ReactElement<React.ComponentProps<"a">> : null
   const label = child ? child.props.children : children
@@ -287,6 +287,13 @@ function SidebarItem({
     event.stopPropagation()
   }
 
+  // Picking a destination in the small-screen Sheet closes it. A router link prevents the default to navigate on the
+  // client, so this does not check defaultPrevented.
+  const activate = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    onClick?.(event)
+    if (mobileOpen) setMobileOpen(false)
+  }
+
   const item = (
     <Comp
       data-slot="sidebar-item"
@@ -306,7 +313,7 @@ function SidebarItem({
       {...props}
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : props.tabIndex}
-      onClick={disabled ? blockActivation : onClick}
+      onClick={disabled ? blockActivation : activate}
       onClickCapture={disabled ? blockActivation : onClickCapture}
     >
       {child ? React.cloneElement(child, disabled ? {

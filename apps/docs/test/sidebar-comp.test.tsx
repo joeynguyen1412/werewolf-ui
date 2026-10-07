@@ -275,6 +275,31 @@ describe("Sidebar in the browser", () => {
     expect(document.activeElement).toBe(mobile)
   })
 
+  test("using an item in the mobile Sheet closes it, also for a router link that prevents the default", async () => {
+    await act(async () =>
+      root.render(
+        <SidebarProvider>
+          <SidebarTrigger />
+          <Sidebar>
+            <SidebarContent>
+              <SidebarSection label="Workspace">
+                <SidebarItem asChild>
+                  <a href="/reports" onClick={(event) => event.preventDefault()}>Reports</a>
+                </SidebarItem>
+              </SidebarSection>
+            </SidebarContent>
+          </Sidebar>
+        </SidebarProvider>
+      )
+    )
+    const mobile = [...container.querySelectorAll("button")].find((button) => button.className.includes("md:hidden"))!
+    await act(async () => mobile.click())
+    const sheet = document.querySelector('[data-slot="sheet-content"]')!
+    const link = sheet.querySelector('[data-slot="sidebar-item"]') as HTMLAnchorElement
+    await act(async () => link.click())
+    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull()
+  })
+
   test("the mobile Sheet closes when the viewport becomes desktop", async () => {
     const media = new EventTarget() as MediaQueryList
     Object.defineProperty(media, "matches", { value: false, writable: true })

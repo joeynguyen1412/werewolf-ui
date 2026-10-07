@@ -46,7 +46,22 @@ describe("DatePicker in the browser", () => {
   test("a labeled field forwards its id and description to the trigger", async () => {
     await act(async () => root.render(<><label htmlFor="booking-date">Booking date</label><DatePicker id="booking-date" aria-describedby="date-help" /><p id="date-help">Choose a day</p></>))
     expect(trigger().id).toBe("booking-date")
-    expect(trigger().getAttribute("aria-describedby")).toBe("date-help")
+    expect(trigger().getAttribute("aria-describedby")?.split(" ")).toContain("date-help")
+  })
+
+  test("a labeled trigger keeps the picked date in its description", async () => {
+    await act(async () =>
+      root.render(<><label htmlFor="booking-date">Booking date</label><DatePicker id="booking-date" aria-describedby="date-help" defaultValue={new Date(2030, 2, 14)} /><p id="date-help">Choose a day</p></>)
+    )
+    const ids = trigger().getAttribute("aria-describedby")!.split(" ")
+    const texts = ids.map((id) => document.getElementById(id)?.textContent)
+    // The date first, then the caller's hint.
+    expect(texts).toEqual(["March 14th, 2030", "Choose a day"])
+  })
+
+  test("an unlabeled trigger is named by its text, so nothing repeats it in the description", async () => {
+    await act(async () => root.render(<DatePicker defaultValue={new Date(2030, 2, 14)} />))
+    expect(trigger().hasAttribute("aria-describedby")).toBe(false)
   })
 
   test("opening a selected date shows its month and names the dialog", async () => {

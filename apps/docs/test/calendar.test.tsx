@@ -166,8 +166,15 @@ describe("Calendar classes", () => {
     )
   })
 
-  test("today is underlined, never filled", () => {
-    expect(calendarDayClassName).toContain("data-today:underline")
+  test("today is underlined on the day button, never filled", () => {
+    // text-decoration on the cell does not reach the inline-flex button inside it, so the button draws it.
+    expect(calendarDayButtonClassName.split(" ")).toContain("[[data-today]_&]:underline")
+    expect(calendarDayClassName).not.toContain("underline")
+  })
+
+  test("a disabled month caret takes the disabled icon color", () => {
+    // The svg has its own color class, so the disabled color has to target the svg too.
+    expect(calendarNavButtonClassName.split(" ")).toContain("aria-disabled:[&_svg]:text-icon-disabled")
   })
 })
 
