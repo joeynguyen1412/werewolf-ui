@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { format } from "date-fns"
-import { CalendarIcon } from "@phosphor-icons/react"
+import { CalendarBlankIcon } from "@phosphor-icons/react"
 
 import { Calendar, type CalendarProps } from "@/registry/werewolf/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/popover"
@@ -62,7 +62,7 @@ function DatePicker(datePickerProps: DatePickerProps) {
           className={cn(datePickerTriggerClassName, className)}
           {...props}
         >
-          <CalendarIcon size={16} weight="regular" aria-hidden="true" data-slot="date-picker-icon" />
+          <CalendarBlankIcon size={16} weight="regular" aria-hidden="true" data-slot="date-picker-icon" />
           <span className={date || disabled === true ? undefined : "text-text-secondary"}>
             {date ? format(date, "PPP", { locale }) : placeholder}
           </span>

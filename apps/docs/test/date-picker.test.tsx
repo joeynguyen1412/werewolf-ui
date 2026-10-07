@@ -3,6 +3,8 @@
 // opens a named dialog, focus moves to a day, Escape and a pick return focus to the trigger).
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
+import { renderToStaticMarkup } from "react-dom/server"
+import { CalendarBlankIcon } from "@phosphor-icons/react"
 import { afterEach, beforeEach, describe, expect, expectTypeOf, test, vi } from "vitest"
 
 import spec from "../../../components/date-picker.spec.json"
@@ -96,6 +98,12 @@ describe("DatePicker in the browser", () => {
   test("disabled true disables the trigger itself", async () => {
     await act(async () => root.render(<DatePicker disabled />))
     expect(trigger().disabled).toBe(true)
+  })
+
+  test("the trigger icon is the plain calendar, with no date drawn inside", async () => {
+    await act(async () => root.render(<DatePicker />))
+    const blank = renderToStaticMarkup(<CalendarBlankIcon size={16} weight="regular" />).match(/ d="([^"]+)"/)![1]
+    expect(trigger().querySelector("svg path")?.getAttribute("d")).toBe(blank)
   })
 })
 
