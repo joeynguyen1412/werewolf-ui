@@ -31,6 +31,26 @@ describe("component page previews", () => {
     expect([...inactiveControls("calendar", {})]).toEqual(expect.arrayContaining(["value", "defaultValue", "minDate", "maxDate", "locale"]))
   })
 
+  test.each(["calendar", "date-picker"])("%s previews mode and numberOfMonths; the range words wait for range mode", (name) => {
+    const spec = specs.find((s) => s.name === name)!
+    const names = controlsFor(spec).map((control) => control.name)
+    expect(names).toEqual(expect.arrayContaining(["mode", "numberOfMonths", "rangeStartLabel", "rangeEndLabel"]))
+    expect([...inactiveControls(name, {})]).toEqual(expect.arrayContaining(["rangeStartLabel", "rangeEndLabel"]))
+    expect([...inactiveControls(name, { mode: "range" })]).not.toContain("rangeStartLabel")
+    const defaults = defaultValues(controlsFor(spec))
+    const tag = name === "calendar" ? "<Calendar" : "<DatePicker"
+    const single = previewCode(previewTree(spec, { ...defaults, rangeStartLabel: "arrival" }))
+    expect(single).toContain(tag)
+    expect(single).not.toContain("mode=")
+    expect(single).not.toContain("rangeStartLabel")
+    const range = previewCode(previewTree(spec, { ...defaults, mode: "range", numberOfMonths: "2", rangeStartLabel: "arrival" }))
+    expect(range).toContain('mode="range"')
+    expect(range).toContain("numberOfMonths={2}")
+    expect(range).toContain('rangeStartLabel="arrival"')
+    // Nothing is picked in a variant cell, so single and range would look the same.
+    expect(visualEnums(spec).map(([n]) => n)).not.toContain("mode")
+  })
+
   test("sidebar preview includes a trigger, slot icons, and a working initial collapse", () => {
     const spec = specs.find((s) => s.name === "sidebar")!
     const tree = previewTree(spec, { ...defaultValues(controlsFor(spec)), defaultCollapsed: true })

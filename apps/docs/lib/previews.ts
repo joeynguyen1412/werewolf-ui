@@ -160,20 +160,51 @@ const TEMPLATES: Record<string, Template> = {
   },
   calendar: {
     // Date props (value, defaultValue, minDate, maxDate, locale) have no preview control; the controls below cover
-    // the rest.
+    // the rest. The range end words only apply in range mode.
     content: [],
     build: (spec, v) => {
-      const { disabled, weekStartsOn } = propAttrs(spec, v, ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange"])
-      return [el("Calendar", { disabled, weekStartsOn: toNumber(weekStartsOn) })]
+      const range = v.mode === "range"
+      const { disabled, weekStartsOn, mode, numberOfMonths, rangeStartLabel, rangeEndLabel } = propAttrs(
+        spec,
+        v,
+        ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange", ...(range ? [] : ["rangeStartLabel", "rangeEndLabel"])]
+      )
+      return [
+        el("Calendar", {
+          mode,
+          numberOfMonths: toNumber(numberOfMonths),
+          disabled,
+          weekStartsOn: toNumber(weekStartsOn),
+          rangeStartLabel,
+          rangeEndLabel,
+        }),
+      ]
     },
   },
   "date-picker": {
     // Date props (value, defaultValue, minDate, maxDate, locale) have no preview control; the controls below cover
-    // the rest.
+    // the rest. The range end words only apply in range mode.
     content: [],
     build: (spec, v) => {
-      const { disabled, weekStartsOn, modal } = propAttrs(spec, v, ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange"])
-      return [el("DatePicker", { placeholder: String(v.placeholder) || "Pick a date", disabled, weekStartsOn: toNumber(weekStartsOn), modal, className: "max-w-md" })]
+      const range = v.mode === "range"
+      const { disabled, weekStartsOn, modal, mode, numberOfMonths, rangeStartLabel, rangeEndLabel } = propAttrs(
+        spec,
+        v,
+        ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange", ...(range ? [] : ["rangeStartLabel", "rangeEndLabel"])]
+      )
+      return [
+        el("DatePicker", {
+          mode,
+          numberOfMonths: toNumber(numberOfMonths),
+          placeholder: String(v.placeholder) || "Pick a date",
+          disabled,
+          weekStartsOn: toNumber(weekStartsOn),
+          modal,
+          rangeStartLabel,
+          rangeEndLabel,
+          className: "max-w-md",
+        }),
+      ]
     },
   },
   button: {
@@ -928,7 +959,16 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])
   // The trigger owns collapse state; changing an initial default would not update a mounted provider.
   if (name === "sidebar") return new Set(["collapsed", "defaultCollapsed", "asChild"])
-  if (name === "calendar" || name === "date-picker") return new Set(["value", "defaultValue", "minDate", "maxDate", "locale"])
+  if (name === "calendar" || name === "date-picker") {
+    return new Set([
+      "value",
+      "defaultValue",
+      "minDate",
+      "maxDate",
+      "locale",
+      ...(values.mode !== "range" ? ["rangeStartLabel", "rangeEndLabel"] : []),
+    ])
+  }
   if (name === "skeleton" && values.shape !== "text") return new Set(["lines"])
   if (name === "field" && values.required === true) return new Set(["optional"])
   if (name === "token") {
@@ -948,8 +988,12 @@ export function previewTree(spec: ComponentSpec, values: Values): JsxNode[] {
 // Native HTML enums (button and input type, reading direction) change behavior, not looks, so Variants skips them.
 const NATIVE_ENUMS = new Set(["type", "dir"])
 
-// Enums that only change what opens behind a trigger; every copy of the closed trigger would look the same.
-const HIDDEN_ENUMS: Record<string, Set<string>> = { "date-picker": new Set(["weekStartsOn"]) }
+// Enums that only change what opens behind a trigger, or that look the same until the user picks (mode: one date and
+// a range look alike with nothing picked); every copy would look the same.
+const HIDDEN_ENUMS: Record<string, Set<string>> = {
+  calendar: new Set(["mode"]),
+  "date-picker": new Set(["weekStartsOn", "mode"]),
+}
 
 /** Enum props shown in the Variants section, in spec order. Needs a preview template to render them. */
 export function visualEnums(spec: ComponentSpec): [string, PropSpec][] {

@@ -43,7 +43,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `components/<name>.spec.json` | Component specs: props, anatomy, states, token bindings, a11y, examples | One per registry component, all `draft` |
 | `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils`, `button`, `input`, `select`, `tabs`, `card`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `switch` on `main`; `separator`, `skeleton`, `spinner`, `progress`, `popover`, `dropdown-menu`, `sheet`, `slider`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata` pending review |
 | `components.json` | Install config, declares the `@werewolf` registry (local URL until a domain is set) | Pending review |
-| `registry/werewolf/ui/calendar.tsx`, `date-picker.tsx`, `sidebar.tsx` | Calendar, DatePicker (two components, two docs pages) and Sidebar navigation, with behavioral regression tests | Pending review |
+| `registry/werewolf/ui/calendar.tsx`, `date-picker.tsx`, `sidebar.tsx` | Calendar, DatePicker (two components, two docs pages, single date or range with `mode`) and Sidebar navigation, with behavioral regression tests | Pending review |
 | `apps/docs/` | Next.js docs (`/components/<name>`, `/tokens`), serves the registry at `/r/<name>.json`, registry and spec tests | Pending review |
 
 Not in the repo yet: `llms.txt`, `.cursor/rules`, docs pages beyond the playground.

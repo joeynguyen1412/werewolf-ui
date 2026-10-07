@@ -511,13 +511,16 @@ Ship only when a product screen needs it. A thin Calendar grid plus a Popover Da
 
 | Prop (DatePicker) | Type | Priority | Notes |
 | --- | --- | --- | --- |
-| `value` / `onValueChange` | Date \| range | P1 | v1 single date |
-| `mode` | `single` \| `range` | P2 | |
+| `value` / `onValueChange` | Date \| range | P1 | A Date, or a `DateRange` (`{ from, to }`) with `mode="range"` |
+| `mode` | `single` \| `range` | P2 | Done (pending review): on Calendar and DatePicker. DatePicker sends only a complete range. Design: `docs/specs/2026-10-08-calendar-range-design.md` |
 | `disabled` | boolean \| fn | P1 | A function disables single days |
 | `minDate` / `maxDate` | Date | P1 | |
 | `locale` | string | P1 | |
 | `weekStartsOn` | `0` or `1` | P2 | Done: Sunday or Monday only (Joey, 2026-10-08). Follows the locale by default |
-| `numberOfMonths` | number | P3 | Two for ranges |
+| `numberOfMonths` | number | P3 | Done (pending review): side by side from `sm`, stacked below it |
+| `rangeStartLabel` / `rangeEndLabel` | string | P2 | Done (pending review): words added to the range ends' accessible names, English defaults |
+| Minimum and maximum range length | number | P3 | Planned |
+| Preset ranges ("Last 7 days") | | P3 | Planned |
 | `placeholder`, `clearable`, `size`, `invalid` | | P2 | Same as Input |
 
 **Notes:** separate PR; heavy a11y (APG date picker dialog). Not required for the MVP registry.

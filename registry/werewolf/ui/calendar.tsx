@@ -1,25 +1,27 @@
 "use client"
 
 import * as React from "react"
-import { DayPicker } from "react-day-picker"
+import { DayButton, DayPicker, type DateRange, type DayButtonProps } from "react-day-picker"
 import { endOfMonth, startOfMonth, type Locale } from "date-fns"
 import { CaretDownIcon, CaretLeftIcon, CaretRightIcon, CaretUpIcon } from "@phosphor-icons/react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/calendar.spec.json. A thin month grid: a caption row with the previous and next
-// month buttons over it, a row of weekday names, then the weeks of days. One day is picked (single mode in v1).
+// month buttons over it, a row of weekday names, then the weeks of days. Picks one date, or a range with mode range.
 const calendarRootClassName = "relative w-fit p-md font-sans text-text-primary"
 
-const calendarMonthsClassName = "flex flex-col gap-md"
+// Several months sit side by side from sm and stack below it.
+const calendarMonthsClassName = "flex flex-col gap-xl sm:flex-row"
 
 const calendarMonthClassName = "flex flex-col gap-sm"
 
 // The caption row; the navigation buttons are laid over it, from edge to edge of the padding.
 const calendarCaptionClassName = "flex h-element-md items-center justify-center text-md font-medium text-text-primary"
 
+// As tall as the caption row, so the sm navigation buttons center on the month name (on touch too, where md grows).
 const calendarNavClassName =
-  "pointer-events-none absolute inset-x-md top-md flex items-center justify-between"
+  "pointer-events-none absolute inset-x-md top-md flex h-element-md items-center justify-between"
 
 // An icon button under 44px keeps its look and grows its target to size-target-min, like Button.
 const calendarNavButtonClassName = [
@@ -46,15 +48,41 @@ const calendarDayClassName = [
 // The button inside the day cell: the md control height, square. Inside a selected cell the hover and pressed
 // overlays are the accent solid's own, not the neutral ones. Today's underline is drawn here, because the cell's
 // text-decoration does not reach an inline-flex child.
-const calendarDayButtonClassName = [
+const calendarDayButtonBase = [
   "inline-flex aspect-square h-element-md items-center justify-center rounded-element font-medium text-md",
   "[[data-today]_&]:underline",
   "transition-[color,background-color] duration-fast ease-standard",
   "outline-hidden focus-visible:focus-ring",
   "hover:overlay-hover active:overlay-pressed",
+]
+
+const calendarDayButtonClassName = [
+  ...calendarDayButtonBase,
   "[[data-selected]_&]:hover:overlay-hover-on-accent [[data-selected]_&]:active:overlay-pressed-on-accent",
   "disabled:pointer-events-none disabled:text-text-disabled",
 ].join(" ")
+
+// Range mode. Every day in a range has aria-selected and data-selected, so the fills come from the range modifier
+// classes below, one fill per cell, and the cell has no corners of its own. The on-accent overlays read the
+// data-range-end attribute CalendarDayButton sets on the two ends (and on a start that has no end yet); the muted
+// middle keeps the neutral overlays.
+const calendarRangeDayClassName = "p-0 text-center align-middle"
+
+const calendarRangeDayButtonClassName = [
+  ...calendarDayButtonBase,
+  "data-range-end:hover:overlay-hover-on-accent data-range-end:active:overlay-pressed-on-accent",
+  "disabled:pointer-events-none disabled:text-text-disabled",
+].join(" ")
+
+// The ends: the accent solid, rounded on the outer side and square toward the band. A one-day range gets both.
+const calendarRangeStartClassName = "rounded-s-element bg-accent text-text-on-accent"
+const calendarRangeEndClassName = "rounded-e-element bg-accent text-text-on-accent"
+
+// The days between the ends: one continuous band, square at both ends of each week row.
+const calendarRangeMiddleClassName = "bg-accent-muted text-text-on-muted"
+
+// The start before an end is picked looks like a single pick.
+const calendarRangeAnchorClassName = "rounded-element bg-accent text-text-on-accent"
 
 /** A function disables single days; true disables the whole calendar. */
 type DateDisabled = boolean | ((date: Date) => boolean)
@@ -62,13 +90,36 @@ type DateDisabled = boolean | ((date: Date) => boolean)
 /** 0 is Sunday, 1 is Monday. */
 type WeekStartsOn = 0 | 1
 
-type CalendarValueProps = {
+/** One date, the default mode. */
+type CalendarSingleValueProps = {
+  mode?: "single"
   /** The picked date, when you control it. Explicit undefined means no selection. Pair it with onValueChange. */
   value?: Date
   /** The date picked on first render, when you don't control it. */
   defaultValue?: Date
   /** A second click on the picked day unpicks it, which sends undefined. */
   onValueChange?: (date: Date | undefined) => void
+}
+
+/** A start and an end date. */
+type CalendarRangeValueProps = {
+  mode: "range"
+  /** The picked range, when you control it. Explicit undefined means no selection. Pair it with onValueChange. */
+  value?: DateRange
+  /** The range picked on first render, when you don't control it. */
+  defaultValue?: DateRange
+  /**
+   * Called on every click: { from } after the first, { from, to } after the second, in date order. A click after a
+   * complete range starts a new one; a click on the day of a one-day range sends undefined.
+   */
+  onValueChange?: (range: DateRange | undefined) => void
+  /** Added to the start day's accessible name. Translate it with the locale. */
+  rangeStartLabel?: string
+  /** Added to the end day's accessible name. Translate it with the locale. */
+  rangeEndLabel?: string
+}
+
+type CalendarSharedProps = {
   /** true disables every day; a function receives a date and returns whether that day is disabled. */
   disabled?: DateDisabled
   /** No day before this date can be picked or navigated to. */
@@ -79,6 +130,8 @@ type CalendarValueProps = {
   locale?: Locale
   /** The first day of the week: 0 Sunday or 1 Monday. Follows the locale when not set. */
   weekStartsOn?: WeekStartsOn
+  /** How many months show at once, side by side from sm and stacked below it. Two suit ranges that cross a month. */
+  numberOfMonths?: number
 }
 
 type CalendarProps = Omit<
@@ -87,15 +140,22 @@ type CalendarProps = Omit<
   | "selected"
   | "defaultSelected"
   | "onSelect"
+  | "required"
   | "disabled"
   | "startMonth"
   | "endMonth"
   | "locale"
   | "weekStartsOn"
+  | "numberOfMonths"
   | "classNames"
   | "components"
+  | "excludeDisabled"
+  | "resetOnSelect"
+  | "min"
+  | "max"
 > &
-  CalendarValueProps
+  CalendarSharedProps &
+  (CalendarSingleValueProps | CalendarRangeValueProps)
 
 const calendarClassNames = {
   months: calendarMonthsClassName,
@@ -111,6 +171,46 @@ const calendarClassNames = {
   day_button: calendarDayButtonClassName,
 }
 
+const calendarRangeClassNames = {
+  ...calendarClassNames,
+  day: calendarRangeDayClassName,
+  day_button: calendarRangeDayButtonClassName,
+  range_start: calendarRangeStartClassName,
+  range_middle: calendarRangeMiddleClassName,
+  range_end: calendarRangeEndClassName,
+}
+
+// A custom modifier for the start of a range that has no end yet.
+const RANGE_ANCHOR = "rangeAnchor"
+
+const CalendarRangeLabelsContext = React.createContext<{ start: string; end: string } | null>(null)
+
+// The date library's own day button (it keeps the focus handling), plus two things a range needs: the data attribute
+// that gives the ends their on-accent overlays, and the words that name the ends. The library names each day button
+// with aria-label, which wins over any text inside the button, so the words join that label.
+function CalendarDayButton({ day, modifiers, ...props }: DayButtonProps) {
+  const {
+    "aria-label": name,
+    ...rest
+  } = props
+  const labels = React.useContext(CalendarRangeLabelsContext)
+  const start = Boolean(labels && (modifiers.range_start || modifiers[RANGE_ANCHOR]))
+  const end = Boolean(labels && modifiers.range_end)
+  // A one-day range is both ends, so it gets both words.
+  const words = [name, start ? labels?.start : undefined, end ? labels?.end : undefined].filter(Boolean)
+  return (
+    <DayButton
+      day={day}
+      modifiers={modifiers}
+      {...rest}
+      data-range-end={start || end ? "" : undefined}
+      aria-label={words.join(", ") || undefined}
+    />
+  )
+}
+
+const calendarComponents = { Chevron: CalendarChevron, DayButton: CalendarDayButton }
+
 // The navigation caret, 16px regular; the dropdowns are off, so it only ever points left or right.
 const CHEVRON_BY_ORIENTATION: Record<string, typeof CaretLeftIcon> = {
   left: CaretLeftIcon,
@@ -124,11 +224,40 @@ function CalendarChevron({ orientation, className }: { orientation?: string; cla
   return <Icon size={16} weight="regular" aria-hidden="true" className={className} />
 }
 
+// The props as one loose shape, read once at the top; the public union keeps callers type-safe.
+type CalendarAnyProps = Omit<CalendarProps, "mode" | "value" | "defaultValue" | "onValueChange"> & {
+  mode?: "single" | "range"
+  value?: Date | DateRange
+  defaultValue?: Date | DateRange
+  onValueChange?: (value: never) => void
+  rangeStartLabel?: string
+  rangeEndLabel?: string
+}
+
 function Calendar(calendarProps: CalendarProps) {
-  const { value, defaultValue, onValueChange, disabled, minDate, maxDate, locale, weekStartsOn, className, ...props } = calendarProps
-  const [internal, setInternal] = React.useState<Date | undefined>(defaultValue)
+  const {
+    mode = "single",
+    value,
+    defaultValue,
+    onValueChange,
+    disabled,
+    minDate,
+    maxDate,
+    locale,
+    weekStartsOn,
+    numberOfMonths = 1,
+    rangeStartLabel = "start of range",
+    rangeEndLabel = "end of range",
+    className,
+    modifiers,
+    modifiersClassNames,
+    ...props
+  } = calendarProps as CalendarAnyProps
+  const [internal, setInternal] = React.useState<Date | DateRange | undefined>(defaultValue)
   const controlled = Object.prototype.hasOwnProperty.call(calendarProps, "value")
-  const date = controlled ? value : internal
+  const selected = controlled ? value : internal
+  const report = onValueChange as ((next: Date | DateRange | undefined) => void) | undefined
+  const labels = React.useMemo(() => ({ start: rangeStartLabel, end: rangeEndLabel }), [rangeStartLabel, rangeEndLabel])
 
   // minDate and maxDate both fence navigation and disable the days outside them, on top of the caller's own matcher.
   const disabledMatchers = [
@@ -137,24 +266,59 @@ function Calendar(calendarProps: CalendarProps) {
     disabled,
   ].filter((matcher) => matcher !== undefined)
 
+  const shared = {
+    "data-slot": "calendar",
+    disabled: disabledMatchers,
+    startMonth: minDate ? startOfMonth(minDate) : undefined,
+    endMonth: maxDate ? endOfMonth(maxDate) : undefined,
+    locale,
+    weekStartsOn,
+    numberOfMonths,
+    className: cn(calendarRootClassName, className),
+    components: calendarComponents,
+  }
+
+  if (mode === "range") {
+    const range = selected as DateRange | undefined
+    const anchor = range?.from && !range.to ? range.from : undefined
+    return (
+      <CalendarRangeLabelsContext.Provider value={labels}>
+        <DayPicker
+          {...shared}
+          mode="range"
+          // The first click only ever sets the start, and a click after a complete range starts a new one.
+          resetOnSelect
+          // A range never spans a disabled day; such a second click starts a new range instead.
+          excludeDisabled
+          selected={range}
+          defaultMonth={range?.from}
+          onSelect={(next) => {
+            if (!controlled) setInternal(next)
+            report?.(next)
+          }}
+          classNames={calendarRangeClassNames}
+          modifiers={{ ...modifiers, [RANGE_ANCHOR]: anchor ?? [] }}
+          modifiersClassNames={{ ...modifiersClassNames, [RANGE_ANCHOR]: calendarRangeAnchorClassName }}
+          {...props}
+        />
+      </CalendarRangeLabelsContext.Provider>
+    )
+  }
+
+  const date = selected as Date | undefined
   return (
     <DayPicker
-      data-slot="calendar"
+      {...shared}
       mode="single"
       selected={date}
       defaultMonth={date}
-      onSelect={(selected) => {
-        if (!controlled) setInternal(selected)
-        onValueChange?.(selected)
+      onSelect={(next) => {
+        if (!controlled) setInternal(next)
+        report?.(next)
       }}
-      disabled={disabledMatchers}
-      startMonth={minDate ? startOfMonth(minDate) : undefined}
-      endMonth={maxDate ? endOfMonth(maxDate) : undefined}
-      locale={locale}
-      weekStartsOn={weekStartsOn}
-      className={cn(calendarRootClassName, className)}
       classNames={calendarClassNames}
-      components={{ Chevron: CalendarChevron }}
+      modifiers={modifiers}
+      modifiersClassNames={modifiersClassNames}
       {...props}
     />
   )
@@ -163,6 +327,7 @@ function Calendar(calendarProps: CalendarProps) {
 export {
   Calendar,
   CalendarChevron,
+  CalendarDayButton,
   calendarCaptionClassName,
   calendarDayButtonClassName,
   calendarDayClassName,
@@ -171,9 +336,19 @@ export {
   calendarMonthsClassName,
   calendarNavButtonClassName,
   calendarNavClassName,
+  calendarRangeAnchorClassName,
+  calendarRangeDayButtonClassName,
+  calendarRangeDayClassName,
+  calendarRangeEndClassName,
+  calendarRangeMiddleClassName,
+  calendarRangeStartClassName,
   calendarRootClassName,
   calendarWeekdayClassName,
   type CalendarProps,
+  type CalendarRangeValueProps,
+  type CalendarSharedProps,
+  type CalendarSingleValueProps,
   type DateDisabled,
+  type DateRange,
   type WeekStartsOn,
 }
