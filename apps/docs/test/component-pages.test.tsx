@@ -16,10 +16,18 @@ const specs = fs
   .map((f) => JSON.parse(fs.readFileSync(path.join(specsDir, f), "utf8")) as ComponentSpec)
 
 describe("component page previews", () => {
-  test("calendar controls are unique and unsupported object fields are inactive", () => {
-    const spec = specs.find((s) => s.name === "calendar")!
+  test("date-picker controls are unique and unsupported object fields are inactive", () => {
+    const spec = specs.find((s) => s.name === "date-picker")!
     const names = controlsFor(spec).map((control) => control.name)
     expect(names.filter((name) => name === "placeholder")).toHaveLength(1)
+    expect([...inactiveControls("date-picker", {})]).toEqual(expect.arrayContaining(["value", "defaultValue", "minDate", "maxDate", "locale"]))
+  })
+
+  test("calendar previews the inline grid, not the DatePicker", () => {
+    const spec = specs.find((s) => s.name === "calendar")!
+    const code = previewCode(previewTree(spec, defaultValues(controlsFor(spec))))
+    expect(code).toContain("<Calendar")
+    expect(code).not.toContain("DatePicker")
     expect([...inactiveControls("calendar", {})]).toEqual(expect.arrayContaining(["value", "defaultValue", "minDate", "maxDate", "locale"]))
   })
 
@@ -191,6 +199,9 @@ describe("variants", () => {
     expect(byName.card).toEqual([])
     expect(byName.select).toEqual(["size"])
     expect(byName.dialog).toEqual(["size"])
+    expect(byName.calendar).toEqual(["weekStartsOn"])
+    // The closed trigger looks the same for every first weekday.
+    expect(byName["date-picker"]).toEqual([])
   })
 
   test("one tree per value, in spec order, with unique ids across the group", () => {

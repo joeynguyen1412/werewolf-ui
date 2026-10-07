@@ -159,11 +159,20 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   calendar: {
-    // The DatePicker form, the one a form uses. Date props (value, defaultValue, minDate, maxDate, locale) have
-    // no preview control; the controls below cover the rest.
+    // Date props (value, defaultValue, minDate, maxDate, locale) have no preview control; the controls below cover
+    // the rest.
     content: [],
     build: (spec, v) => {
-      const { placeholder, disabled, weekStartsOn } = propAttrs(spec, v, ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange"])
+      const { disabled, weekStartsOn } = propAttrs(spec, v, ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange"])
+      return [el("Calendar", { disabled, weekStartsOn: toNumber(weekStartsOn) })]
+    },
+  },
+  "date-picker": {
+    // Date props (value, defaultValue, minDate, maxDate, locale) have no preview control; the controls below cover
+    // the rest.
+    content: [],
+    build: (spec, v) => {
+      const { disabled, weekStartsOn } = propAttrs(spec, v, ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange"])
       return [el("DatePicker", { placeholder: String(v.placeholder) || "Pick a date", disabled, weekStartsOn: toNumber(weekStartsOn), className: "max-w-md" })]
     },
   },
@@ -919,7 +928,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])
   // The trigger owns collapse state; changing an initial default would not update a mounted provider.
   if (name === "sidebar") return new Set(["collapsed", "defaultCollapsed", "asChild"])
-  if (name === "calendar") return new Set(["value", "defaultValue", "minDate", "maxDate", "locale"])
+  if (name === "calendar" || name === "date-picker") return new Set(["value", "defaultValue", "minDate", "maxDate", "locale"])
   if (name === "skeleton" && values.shape !== "text") return new Set(["lines"])
   if (name === "field" && values.required === true) return new Set(["optional"])
   if (name === "token") {
@@ -939,11 +948,15 @@ export function previewTree(spec: ComponentSpec, values: Values): JsxNode[] {
 // Native HTML enums (button and input type, reading direction) change behavior, not looks, so Variants skips them.
 const NATIVE_ENUMS = new Set(["type", "dir"])
 
+// Enums that only change what opens behind a trigger; every copy of the closed trigger would look the same.
+const HIDDEN_ENUMS: Record<string, Set<string>> = { "date-picker": new Set(["weekStartsOn"]) }
+
 /** Enum props shown in the Variants section, in spec order. Needs a preview template to render them. */
 export function visualEnums(spec: ComponentSpec): [string, PropSpec][] {
   if (!hasPreview(spec.name)) return []
   return Object.entries(spec.props).filter(
-    ([name, p]) => p.type === "enum" && !NATIVE_ENUMS.has(name) && (p.values?.length ?? 0) > 0
+    ([name, p]) =>
+      p.type === "enum" && !NATIVE_ENUMS.has(name) && !HIDDEN_ENUMS[spec.name]?.has(name) && (p.values?.length ?? 0) > 0
   )
 }
 

@@ -75,14 +75,13 @@ export const usage: Record<string, Usage> = {
   },
   calendar: {
     when: [
-      "Picking one date in a form, next to other fields, with the DatePicker form of Calendar.",
       "A whole month on the page when the date is the point of the screen, such as availability or booking.",
       "Limiting the choice to real dates, with disabled days or a min and max date.",
     ],
     whenNot: [
+      "Picking one date in a form, next to other fields. Use DatePicker.",
       "Picking a week or a range of dates; the single-date pick is all there is so far.",
       "Showing events on their dates. This is a picker, not a schedule.",
-      "Entering a date as text, such as a birth date the user knows by heart. Use Input.",
     ],
   },
   card: {
@@ -116,6 +115,17 @@ export const usage: Record<string, Usage> = {
       "A short list of options. Use Select, or RadioGroup to show them all.",
       "Free text. Use Input.",
       "Several values. Use Tokenizer, or Checkbox for a short list.",
+    ],
+  },
+  "date-picker": {
+    when: [
+      "Picking one date in a form, next to other fields, with the same field look as Input.",
+      "Limiting the choice to real dates, with disabled days or a min and max date.",
+    ],
+    whenNot: [
+      "A whole month on the page when the date is the point of the screen. Use Calendar.",
+      "Picking a week or a range of dates; the single-date pick is all there is so far.",
+      "Entering a date as text, such as a birth date the user knows by heart. Use Input.",
     ],
   },
   dialog: {

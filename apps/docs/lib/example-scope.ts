@@ -49,7 +49,8 @@ import {
 } from "@/registry/werewolf/ui/breadcrumb"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
-import { Calendar, DatePicker } from "@/registry/werewolf/ui/calendar"
+import { Calendar } from "@/registry/werewolf/ui/calendar"
+import { DatePicker } from "@/registry/werewolf/ui/date-picker"
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/registry/werewolf/ui/card"
 import {
@@ -174,7 +175,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   BreadcrumbSeparator: { component: BreadcrumbSeparator, from: ui("breadcrumb") },
   BreadcrumbEllipsis: { component: BreadcrumbEllipsis, from: ui("breadcrumb") },
   Calendar: { component: Calendar, from: ui("calendar") },
-  DatePicker: { component: DatePicker, from: ui("calendar") },
+  DatePicker: { component: DatePicker, from: ui("date-picker") },
   Button: { component: Button, from: ui("button") },
   Card: { component: Card, from: ui("card") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },

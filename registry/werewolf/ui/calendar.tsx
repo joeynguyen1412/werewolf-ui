@@ -2,16 +2,9 @@
 
 import * as React from "react"
 import { DayPicker } from "react-day-picker"
-import { endOfMonth, format, startOfMonth, type Locale } from "date-fns"
-import {
-  CalendarIcon,
-  CaretDownIcon,
-  CaretLeftIcon,
-  CaretRightIcon,
-  CaretUpIcon,
-} from "@phosphor-icons/react"
+import { endOfMonth, startOfMonth, type Locale } from "date-fns"
+import { CaretDownIcon, CaretLeftIcon, CaretRightIcon, CaretUpIcon } from "@phosphor-icons/react"
 
-import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/popover"
 import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/calendar.spec.json. A thin month grid: a caption row with the previous and next
@@ -59,17 +52,6 @@ const calendarDayButtonClassName = [
   "hover:overlay-hover active:overlay-pressed",
   "[[data-selected]_&]:hover:overlay-hover-on-accent [[data-selected]_&]:active:overlay-pressed-on-accent",
   "disabled:pointer-events-none disabled:text-text-disabled",
-].join(" ")
-
-// The DatePicker trigger, the same field look as Input md: sunken fill, control border, input font size.
-const datePickerTriggerClassName = [
-  "inline-flex w-full min-w-0 items-center justify-start gap-sm",
-  "h-element-md rounded-element border border-border-control bg-background-sunken px-md",
-  "font-sans text-input text-text-primary",
-  "transition-[color,background-color,border-color] duration-fast ease-standard",
-  "outline-hidden focus-visible:focus-ring",
-  "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
-  "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
 ].join(" ")
 
 /** A function disables single days; true disables the whole calendar. */
@@ -175,76 +157,9 @@ function Calendar(calendarProps: CalendarProps) {
   )
 }
 
-type DatePickerProps = CalendarValueProps & {
-  /** Text shown while no date is picked. */
-  placeholder?: string
-  /** Whether the popover blocks interaction outside it. */
-  modal?: boolean
-} & Omit<React.ComponentProps<"button">, "value" | "defaultValue" | "disabled" | "children" | "type">
-
-function DatePicker(datePickerProps: DatePickerProps) {
-  const {
-    value,
-    defaultValue,
-    onValueChange,
-    disabled,
-    minDate,
-    maxDate,
-    locale,
-    weekStartsOn,
-    placeholder = "Pick a date",
-    modal,
-    className,
-    "aria-label": ariaLabel,
-    ...props
-  } = datePickerProps
-  const [internal, setInternal] = React.useState<Date | undefined>(defaultValue)
-  const [open, setOpen] = React.useState(false)
-  const controlled = Object.prototype.hasOwnProperty.call(datePickerProps, "value")
-  const date = controlled ? value : internal
-
-  return (
-    <Popover open={open} onOpenChange={setOpen} modal={modal}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          data-slot="date-picker-trigger"
-          disabled={disabled === true}
-          aria-label={ariaLabel}
-          className={cn(datePickerTriggerClassName, className)}
-          {...props}
-        >
-          <CalendarIcon size={16} weight="regular" aria-hidden="true" data-slot="date-picker-icon" />
-          <span className={date || disabled === true ? undefined : "text-text-secondary"}>
-            {date ? format(date, "PPP", { locale }) : placeholder}
-          </span>
-        </button>
-      </PopoverTrigger>
-      <PopoverContent align="start" aria-label={ariaLabel ?? placeholder} className="w-auto p-0">
-        <Calendar
-          autoFocus
-          value={date}
-          onValueChange={(picked) => {
-            if (!controlled) setInternal(picked)
-            onValueChange?.(picked)
-            // A picked date is the answer; close so the popover never needs a Done button.
-            if (picked) setOpen(false)
-          }}
-          disabled={disabled}
-          minDate={minDate}
-          maxDate={maxDate}
-          locale={locale}
-          weekStartsOn={weekStartsOn}
-        />
-      </PopoverContent>
-    </Popover>
-  )
-}
-
 export {
   Calendar,
   CalendarChevron,
-  DatePicker,
   calendarCaptionClassName,
   calendarDayButtonClassName,
   calendarDayClassName,
@@ -255,9 +170,7 @@ export {
   calendarNavClassName,
   calendarRootClassName,
   calendarWeekdayClassName,
-  datePickerTriggerClassName,
   type CalendarProps,
-  type DatePickerProps,
   type DateDisabled,
   type WeekStartsOn,
 }

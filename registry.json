@@ -97,20 +97,40 @@
     {
       "name": "calendar",
       "type": "registry:ui",
-      "title": "Calendar / DatePicker",
-      "description": "Pick a date: a month grid (Calendar) or a DatePicker that opens it in a Popover from a field-like trigger. value, defaultValue, onValueChange, disabled days, minDate, maxDate, locale and weekStartsOn. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "title": "Calendar",
+      "description": "A month grid for picking one date inline. value, defaultValue, onValueChange, disabled days, minDate, maxDate, locale and weekStartsOn. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "react-day-picker@^9",
         "date-fns@^4"
       ],
       "registryDependencies": [
-        "@werewolf/utils",
-        "@werewolf/popover"
+        "@werewolf/utils"
       ],
       "files": [
         {
           "path": "registry/werewolf/ui/calendar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "DatePicker",
+      "description": "A field-looking trigger that opens a Calendar in a Popover, for picking one date in a form. The same value props as Calendar, plus placeholder. Needs the Werewolf Tailwind tokens (dist/tokens/web/tailwind.css).",
+      "dependencies": [
+        "@phosphor-icons/react@^2.1.10",
+        "date-fns@^4"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/calendar",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/date-picker.tsx",
           "type": "registry:ui"
         }
       ]
