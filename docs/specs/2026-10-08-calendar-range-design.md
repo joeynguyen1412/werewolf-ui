@@ -10,7 +10,7 @@ Calendar and DatePicker can pick a range of dates (a start and an end) as well a
 
 - One prop, `mode="single" | "range"`, on both Calendar and DatePicker. No new component names.
 - `numberOfMonths` prop, default 1. Two months sit side by side from the `sm` breakpoint and stack below it.
-- After a complete range, the next click starts a new range: the clicked day becomes the new start and the end is cleared.
+- After a complete range, the next click starts a new range: the clicked day becomes the new start and the end is cleared. One exception: clicking the day of a one-day range clears it.
 
 ## Scope
 
@@ -33,7 +33,7 @@ Out:
 ## API
 
 ```ts
-import { type DateRange } from "react-day-picker" // re-exported from calendar.tsx: { from: Date | undefined; to?: Date }
+// DateRange comes from the date library and is re-exported from calendar.tsx: { from: Date | undefined; to?: Date }
 
 type CalendarSingle = {
   mode?: "single"
@@ -94,7 +94,7 @@ sequenceDiagram
 - While the popover is open, DatePicker keeps a draft. It calls `onValueChange` only with a complete range, or with `undefined` when the user clears a one-day range. A form value is therefore always empty or complete, never start-only.
 - Closing the popover (Escape, outside click) with a start-only draft drops the draft. The trigger keeps the previous value.
 - Opening shows the month of `value.from`, or today.
-- Trigger text: `Nov 3, 2026 – Nov 14, 2026` (date-fns `PP` for each end, joined by an en dash with spaces), in the caller's locale. A one-day range shows one date. Single mode keeps `PPP`.
+- Trigger text: `Nov 3, 2026 – Nov 14, 2026` (the `PP` long-date format for each end, joined by an en dash with spaces), in the caller's locale. A one-day range shows one date. Single mode keeps `PPP`.
 - The dialog name stays `aria-label` or the placeholder.
 
 ## Visual
@@ -110,7 +110,7 @@ sequenceDiagram
 - The band wraps at the end of a week row; each row's band is square at both ends except where a range end sits.
 - Today keeps its underline on every fill.
 
-Implementation note: in single mode the cell's fill comes from `aria-selected:` as today. In range mode every day in the range has `aria-selected`, so the range fills come from the date library's `range_start`, `range_middle` and `range_end` modifier classes instead, and the range-mode day class drops the `aria-selected:` fill. That keeps each fill at one specificity, with no override fight. The range end buttons get the on-accent overlays from a data attribute set by a thin `DayButton` wrapper (the date library's own `DayButton` inside, so focus handling is unchanged).
+Implementation note: in single mode the cell's fill comes from `aria-selected:` as today. In range mode every day in the range has `aria-selected`, so the range fills come from the date library's `range_start`, `range_middle` and `range_end` modifier classes instead, and the range-mode day class drops the `aria-selected:` fill. That keeps each fill at one specificity, with no override fight. The date library also sets `data-selected` on every day in the range, so the day button's `[[data-selected]_&]:` on-accent overlays must go in range mode too; otherwise the muted middle band would get on-accent overlays. The range end buttons get the on-accent overlays from a data attribute set by a thin `DayButton` wrapper (the date library's own `DayButton` inside, so focus handling is unchanged).
 
 ## Spec changes
 
@@ -144,5 +144,5 @@ Docs: Calendar and DatePicker previews have `mode` and `numberOfMonths` controls
 
 ## Risks
 
-- The date library's range API (`resetOnSelect`, `excludeDisabled`, modifier class names) is v9-specific. The registry pins `react-day-picker@^9`; tests cover the behavior, so a breaking minor would show up.
+- The date library's range API (`resetOnSelect`, `excludeDisabled`, modifier class names) is specific to its current major version. The registry pins that major; tests cover the behavior, so a breaking minor would show up.
 - Two months below `sm` stack and make the popover tall. The default stays one month; the guidelines say to use two only where ranges often cross a month.

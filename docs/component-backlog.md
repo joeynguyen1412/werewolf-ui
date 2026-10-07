@@ -516,7 +516,7 @@ Ship only when a product screen needs it. A thin Calendar grid plus a Popover Da
 | `disabled` | boolean \| fn | P1 | A function disables single days |
 | `minDate` / `maxDate` | Date | P1 | |
 | `locale` | string | P1 | |
-| `weekStartsOn` | `0` to `6` | P2 | Follows the locale by default |
+| `weekStartsOn` | `0` or `1` | P2 | Done: Sunday or Monday only (Joey, 2026-10-08). Follows the locale by default |
 | `numberOfMonths` | number | P3 | Two for ranges |
 | `placeholder`, `clearable`, `size`, `invalid` | | P2 | Same as Input |
 

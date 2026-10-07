@@ -4,7 +4,7 @@ Operational guide for AI coding agents (Cursor, Claude Code, Codex and others) w
 
 Owner: Joey (product designer). Docs language: English.
 
-The original status snapshot below was checked against `main` at `66bd488` (2026-10-04). Calendar, DatePicker and Sidebar were audited against `origin/main` at `a02843c` (2026-10-08); both remain pending review. Older status rows are historical, not a current merge inventory. If the repo has moved on, trust the repo over this file and fix this file in the same PR.
+The original status snapshot below was checked against `main` at `66bd488` (2026-10-04). Calendar, DatePicker and Sidebar were audited against `origin/main` at `a02843c` (2026-10-08); all three remain pending review. Older status rows are historical, not a current merge inventory. If the repo has moved on, trust the repo over this file and fix this file in the same PR.
 
 ## What Werewolf is
 
