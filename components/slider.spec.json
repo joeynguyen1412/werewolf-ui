@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "slider",
   "title": "Slider",
-  "description": "Picks a number, or a range of two, by dragging a thumb along a track: a volume, a price range, a zoom level. The track is the soft gray fill with an accent range up to the thumb; the arrow keys move it one step.",
+  "description": "Picks a number or a range by dragging one or two handles. The standard variant has a compact accent track; selection shows a raised interval, handle marks and values below the track.",
   "status": "draft",
   "element": "span",
   "a11y": {
@@ -31,17 +31,19 @@
     ],
     "notes": [
       "Each thumb is a slider with aria-valuenow, aria-valuemin and aria-valuemax. The type requires aria-label or aria-labelledby on Slider, which every thumb takes; give each thumb of a range its own name with thumbLabels (Minimum price, Maximum price).",
-      "Show the value in text next to the slider when it matters; the thumb's position alone is hard to read exactly.",
-      "The thumb is 16px, but its hit area is size-target-min (24px on mouse, 44px on touch).",
+      "The selection variant shows the bounds and current values below a horizontal track. These visual values are hidden from screen readers, which read each thumb value.",
+      "Every handle has a size-target-min hit area (24px on mouse, 44px on touch), including the smaller visual handles.",
       "Disabled slides nowhere and turns the range and the thumb to the disabled color."
     ]
   },
   "anatomy": {
-    "root": "Slider: a row as wide as its parent (a column when vertical), 20px tall, that holds the track and the thumbs.",
-    "track": "The track: 4px, radius-full, the soft gray fill.",
-    "range": "The range: the accent fill from min to the thumb, or between the two thumbs of a range.",
-    "thumb": "A thumb: a 16px circle on the raised fill with the control border. Hover and pressed layer the neutral overlays; focus shows the ring.",
-    "hitArea": "Transparent ::before centered on each thumb, never smaller than size-target-min."
+    "root": "Slider: a row as wide as its parent, or a column when vertical. The horizontal selection variant sits above a value row.",
+    "track": "The standard track is a compact soft gray line. The selection track is a raised-height soft gray container.",
+    "range": "The standard accent fill reaches the thumb or joins two thumbs. The selection range is a raised panel between two handles.",
+    "thumb": "A standard thumb is a circle. A selection handle is a vertical mark, with a focus ring around its target.",
+    "hitArea": "Transparent ::before centered on each thumb, never smaller than size-target-min.",
+    "label": "The minimum and maximum values under a horizontal selection track.",
+    "value": "The current values under a horizontal selection track, positioned below their handles. Close values use two rows."
   },
   "props": {
     "defaultValue": {
@@ -92,6 +94,25 @@
     "name": {
       "type": "string",
       "description": "Form name. Inside a form, each value is submitted under it."
+    },
+    "variant": {
+      "type": "enum",
+      "values": [
+        "standard",
+        "selection"
+      ],
+      "default": "standard",
+      "description": "standard uses a compact accent track. selection shows a raised interval and current values below a horizontal track."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "The track, handle and value text scale. Selection tracks use size-element-sm, size-element-md or size-element-lg."
     }
   },
   "states": [
@@ -106,27 +127,123 @@
   },
   "tokens": {
     "base": {
-      "track": {
-        "border-radius": "radius-full",
-        "background-color": "color-background-gray"
-      },
-      "range": {
-        "border-radius": "radius-full",
-        "background-color": "color-accent"
-      },
-      "thumb": {
-        "border-radius": "radius-full",
-        "border-width": "border-width",
-        "border-color": "color-border-control",
-        "background-color": "color-background-raised",
-        "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard"
-      },
       "hitArea": {
         "min-height": "size-target-min",
         "min-width": "size-target-min"
       }
     },
+    "variants": {
+      "variant": {
+        "standard": {
+          "track": {
+            "border-radius": "radius-full",
+            "background-color": "color-background-gray"
+          },
+          "range": {
+            "border-radius": "radius-full",
+            "background-color": "color-accent"
+          },
+          "thumb": {
+            "border-radius": "radius-full",
+            "border-width": "border-width",
+            "border-color": "color-border-control",
+            "background-color": "color-background-raised",
+            "transition-duration": "duration-fast",
+            "transition-timing-function": "ease-standard"
+          }
+        },
+        "selection": {
+          "track": {
+            "border-radius": "radius-container",
+            "border-width": "border-width",
+            "border-color": "color-border-control",
+            "background-color": "color-background-gray"
+          },
+          "range": {
+            "border-radius": "radius-element",
+            "border-width": "border-width",
+            "border-color": "color-border-control",
+            "background-color": "color-background-raised",
+            "box-shadow": "shadow-low"
+          },
+          "thumb": {
+            "border-radius": "radius-element",
+            "color": "color-icon-secondary"
+          },
+          "label": {
+            "color": "color-text-secondary"
+          },
+          "value": {
+            "font-family": "font-family-sans",
+            "border-radius": "radius-element",
+            "background-color": "color-accent",
+            "color": "color-text-on-accent"
+          }
+        }
+      }
+    },
+    "compoundVariants": [
+      {
+        "when": {
+          "variant": "selection",
+          "size": "sm"
+        },
+        "bindings": {
+          "root": {
+            "height": "size-element-sm"
+          },
+          "track": {
+            "height": "size-element-sm"
+          },
+          "label": {
+            "font-size": "font-size-xs"
+          },
+          "value": {
+            "font-size": "font-size-xs"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "selection",
+          "size": "md"
+        },
+        "bindings": {
+          "root": {
+            "height": "size-element-md"
+          },
+          "track": {
+            "height": "size-element-md"
+          },
+          "label": {
+            "font-size": "font-size-sm"
+          },
+          "value": {
+            "font-size": "font-size-sm"
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "selection",
+          "size": "lg"
+        },
+        "bindings": {
+          "root": {
+            "height": "size-element-lg"
+          },
+          "track": {
+            "height": "size-element-lg"
+          },
+          "label": {
+            "font-size": "font-size-md"
+          },
+          "value": {
+            "font-size": "font-size-md"
+          }
+        }
+      }
+    ],
     "states": {
       "hover": {
         "thumb": {
@@ -144,13 +261,36 @@
           "outline-width": "outline-width-focus-ring",
           "outline-offset": "outline-offset-focus-ring"
         }
-      },
-      "disabled": {
-        "range": {
-          "color": "color-icon-disabled"
+      }
+    },
+    "variantStates": {
+      "variant": {
+        "standard": {
+          "disabled": {
+            "range": {
+              "color": "color-icon-disabled"
+            },
+            "thumb": {
+              "color": "color-icon-disabled"
+            }
+          }
         },
-        "thumb": {
-          "color": "color-icon-disabled"
+        "selection": {
+          "disabled": {
+            "range": {
+              "background-color": "color-background-disabled"
+            },
+            "thumb": {
+              "color": "color-icon-disabled"
+            },
+            "label": {
+              "color": "color-text-disabled"
+            },
+            "value": {
+              "background-color": "color-background-disabled",
+              "color": "color-text-disabled"
+            }
+          }
         }
       }
     }
@@ -159,7 +299,8 @@
     "do": [
       "Use it when the exact number matters less than the feel: volume, zoom, a rough price range.",
       "Show the value next to it, and let users type an exact one in an Input when it matters.",
-      "Save in onValueCommit, not in onValueChange, so a drag doesn't send a request per step."
+      "Save in onValueCommit, not in onValueChange, so a drag doesn't send a request per step.",
+      "Use selection with two values when the chosen interval and its endpoints should stay visible; give the two handles separate names."
     ],
     "dont": [
       "Don't use it for a precise number such as a quantity; use Input.",
@@ -176,6 +317,11 @@
       "title": "Price range",
       "description": "Two values make two thumbs, each with its own name.",
       "code": "<Slider\n  aria-label=\"Price\"\n  thumbLabels={[\"Minimum price\", \"Maximum price\"]}\n  defaultValue={[20, 80]}\n  step={5}\n  className=\"max-w-xs\"\n/>"
+    },
+    {
+      "title": "Selection range",
+      "description": "A raised interval with values below it. Choose sm, md or lg for its size.",
+      "code": "<Slider aria-label=\"Price\" thumbLabels={[\"Minimum price\", \"Maximum price\"]} variant=\"selection\" size=\"lg\" defaultValue={[35, 76]} className=\"max-w-xs\" />"
     },
     {
       "title": "Disabled",

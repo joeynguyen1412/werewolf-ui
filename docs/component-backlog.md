@@ -1,10 +1,10 @@
 # Component backlog
 
-Build order for registry components that are not on `main` yet, the props each one should have, and the gaps in the components that are. Specs use the same shape as `components/button.spec.json`: props, slots, states, anatomy, token bindings, a11y, examples.
+Build order and follow-up props for registry components. Specs use the same shape as `components/button.spec.json`: props, slots, states, anatomy, token bindings, a11y, examples.
 
-Status: proposed, pending Chief of Staff review. Everything below is planned unless a row says otherwise.
+Status: the 33 UI components below are on `main`. Prop priorities remain proposed until reviewed; each row says whether that prop is done.
 
-**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider, Accordion, Toast, Breadcrumb, Pagination, Table, Combobox, Tokenizer and Metadata are built and pending review. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
+**On main (do not rebuild):** Button, Input, Select, Tabs, Card (+ CardAction), Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch, Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider, Accordion, Toast, Breadcrumb, Pagination, Table, Combobox, Tokenizer and Metadata. Their missing props are in [Gaps in shipped components](#gaps-in-shipped-components).
 
 ## Priority
 
@@ -379,7 +379,8 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `orientation` | `horizontal` \| `vertical` | `horizontal` | Done | |
 | `aria-label` / `aria-labelledby`, `thumbLabels` | string, string[] | | Done | The type requires a name, which every thumb takes; `thumbLabels` names each thumb of a range |
 | `name` | string? | | Done | Form; the primitive already submits it, so it is documented with P1 |
-| `size` | `sm` \| `md` | `md` | P2 | Track and thumb |
+| `variant` | `standard` \| `selection` | `standard` | Done | Selection shows a raised interval with handles and values below a horizontal track |
+| `size` | `sm` \| `md` \| `lg` | `md` | Done | Track, handle and visible value text |
 | `showValue` + `formatValue` | | | P2 | Value above the thumb while dragging, and as `aria-valuetext` |
 | `marks` | `{ value, label? }[]` | | P2 | Ticks under the track |
 | `minStepsBetweenThumbs` | number | `0` | P3 | Range sliders |

@@ -25,7 +25,7 @@ describe("Slider in the browser", () => {
       observe() {}
       unobserve() {}
       disconnect() {}
-    } as unknown as typeof ResizeObserver
+    }
   })
 
   beforeEach(() => {
@@ -62,6 +62,49 @@ describe("Slider in the browser", () => {
     expect(thumbs().map((t) => t.getAttribute("aria-label"))).toEqual(["Minimum price", "Maximum price"])
   })
 
+  test("selection shows the bounds and live values under two handles", async () => {
+    await act(async () =>
+      root.render(<Slider aria-label="Price" thumbLabels={["Minimum price", "Maximum price"]} variant="selection" size="lg" defaultValue={[35, 76]} />)
+    )
+    expect(thumbs()).toHaveLength(2)
+    expect(container.querySelector('[data-slot="slider-track"]')?.className).toContain("h-element-lg")
+    expect([...container.querySelectorAll('[data-slot="slider-bound"]')].map((n) => n.textContent)).toEqual(["0", "100"])
+    expect([...container.querySelectorAll('[data-slot="slider-value"]')].map((n) => n.textContent)).toEqual(["35", "76"])
+    expect(container.querySelector('[data-slot="slider-values"]')?.getAttribute("aria-hidden")).toBe("true")
+    await key(thumbs()[0], "ArrowRight")
+    expect([...container.querySelectorAll('[data-slot="slider-value"]')].map((n) => n.textContent)).toEqual(["36", "76"])
+  })
+
+  test("the default style remains a compact single-thumb slider", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} />))
+    expect(container.querySelector('[data-slot="slider-values"]')).toBeNull()
+    expect(container.querySelector('[data-slot="slider-track"]')?.className).toContain("h-1")
+    expect(thumbs()[0].className).toContain("size-4")
+  })
+
+  test("controlled selection values follow the value prop", async () => {
+    const props = { "aria-label": "Price", thumbLabels: ["Minimum price", "Maximum price"], variant: "selection" as const }
+    await act(async () => root.render(<Slider {...props} value={[25, 75]} />))
+    expect([...container.querySelectorAll('[data-slot="slider-value"]')].map((n) => n.textContent)).toEqual(["25", "75"])
+    await act(async () => root.render(<Slider {...props} value={[30, 70]} />))
+    expect([...container.querySelectorAll('[data-slot="slider-value"]')].map((n) => n.textContent)).toEqual(["30", "70"])
+  })
+
+  test("selection values at the ends take the place of the bound labels", async () => {
+    await act(async () => root.render(<Slider aria-label="Price" thumbLabels={["Minimum price", "Maximum price"]} variant="selection" defaultValue={[0, 100]} />))
+    expect([...container.querySelectorAll('[data-slot="slider-bound"]')].every((n) => n.hasAttribute("hidden"))).toBe(true)
+    expect([...container.querySelectorAll('[data-slot="slider-value"]')].map((n) => n.className)).toEqual([
+      expect.stringContaining("translate-x-0"),
+      expect.stringContaining("-translate-x-full"),
+    ])
+  })
+
+  test("nearby selection values use separate rows", async () => {
+    await act(async () => root.render(<Slider aria-label="Price" thumbLabels={["Minimum price", "Maximum price"]} variant="selection" defaultValue={[35, 36]} />))
+    expect(container.querySelector('[data-slot="slider-values"]')?.className).toContain("h-12")
+    expect(container.querySelectorAll('[data-slot="slider-value"]')[1].className).toContain("top-6")
+  })
+
   test("aria-labelledby names every thumb", async () => {
     await act(async () => root.render(<Slider aria-labelledby="volume-label" defaultValue={[10]} />))
     expect(thumbs()[0].getAttribute("aria-labelledby")).toBe("volume-label")
@@ -90,6 +133,20 @@ describe("Slider in the browser", () => {
 })
 
 describe("Slider classes", () => {
+  test.each([
+    { size: "sm", track: "data-[orientation=horizontal]:h-0.5", thumb: "size-3" },
+    { size: "lg", track: "data-[orientation=horizontal]:h-1.5", thumb: "size-5" },
+  ] as const)("standard size=$size scales its track and thumb", ({ size, track, thumb }) => {
+    const container = document.createElement("div")
+    container.innerHTML = renderToStaticMarkup(<Slider aria-label="Volume" size={size} defaultValue={[60]} />)
+    const trackClasses = container.querySelector('[data-slot="slider-track"]')?.className.split(" ") ?? []
+    const thumbClasses = container.querySelector('[data-slot="slider-thumb"]')?.className.split(" ") ?? []
+    expect(trackClasses).toContain(track)
+    expect(trackClasses).not.toContain("data-[orientation=horizontal]:h-1")
+    expect(thumbClasses).toContain(thumb)
+    expect(thumbClasses).not.toContain("size-4")
+  })
+
   test("the range and thumb take the disabled icon color through bg-current when the slider is disabled", () => {
     for (const classes of [sliderRangeClassName, sliderThumbClassName]) {
       expect(classes.split(" ")).toEqual(expect.arrayContaining(["in-data-disabled:bg-current", "in-data-disabled:text-icon-disabled"]))
@@ -115,6 +172,25 @@ describe("Slider matches components/slider.spec.json", () => {
       hitArea: thumb,
     }
     const missing = bindingsFor(sliderSpec, {})
+      .filter((b) => !byPart[b.part]?.has(b.className))
+      .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
+    expect(missing).toEqual([])
+  })
+
+  test.each(["sm", "md", "lg"] as const)("selection size=%s applies every bound token", (size) => {
+    const container = document.createElement("div")
+    container.innerHTML = renderToStaticMarkup(<Slider aria-label="Price" thumbLabels={["Minimum price", "Maximum price"]} variant="selection" size={size} defaultValue={[35, 76]} />)
+    const classes = (slot: string) => new Set((container.querySelector(`[data-slot="${slot}"]`)?.className ?? "").split(" "))
+    const byPart: Record<string, Set<string>> = {
+      root: classes("slider"),
+      track: classes("slider-track"),
+      range: classes("slider-range"),
+      thumb: classes("slider-thumb"),
+      hitArea: classes("slider-thumb"),
+      label: classes("slider-bound"),
+      value: classes("slider-value"),
+    }
+    const missing = bindingsFor(sliderSpec, { variant: "selection", size })
       .filter((b) => !byPart[b.part]?.has(b.className))
       .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
     expect(missing).toEqual([])

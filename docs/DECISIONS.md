@@ -195,5 +195,8 @@
 - Limits for review: the count covers the rows on screen; values picked on another page stay in the value and in "+N", but are not named. The bar's built-in labels are English.
 - The spec mapping gains the part `selectionBar`. In the docs, the Table preview leaves the selection props inactive; the Members and Many rows picked examples show them.
 
+## 2026-10-07 (slider selection variant)
+- Slider selection (proposed, pending review): `variant="selection"` draws a soft gray container with a raised interval and two marked handles. A horizontal selection shows min, max and the live values below the track; the visible numbers are hidden from screen readers because each thumb announces its value. The standard compact slider stays the default. `size="sm" | "md" | "lg"` scales either variant, and the selection track uses the existing `size-element-*` tokens. No new token or dependency is needed.
+
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).

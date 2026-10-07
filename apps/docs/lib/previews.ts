@@ -587,7 +587,7 @@ const TEMPLATES: Record<string, Template> = {
     // A visible label names the thumb. defaultValue takes one number, or two separated by a comma for a range, which
     // also names each thumb. value has no control here (see inactiveControls).
     content: [],
-    propDefaults: { defaultValue: "60" },
+    propDefaults: { defaultValue: "35, 76" },
     build: (spec, v) => {
       const { defaultValue, min, max, step, ...attrs } = propAttrs(spec, v, ["value"])
       const values = String(defaultValue ?? "")

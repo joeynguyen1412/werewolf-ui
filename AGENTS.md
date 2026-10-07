@@ -4,13 +4,13 @@ Operational guide for AI coding agents (Cursor, Claude Code, Codex and others) w
 
 Owner: Joey (product designer). Docs language: English.
 
-Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on, trust the repo over this file and fix this file in the same PR.
+Last checked against `main` at `3cf0127` (2026-10-07). If the repo has moved on, trust the repo over this file and fix this file in the same PR.
 
 ## What Werewolf is
 
 - A commercial design system for vibe coders: people who build UI by prompting AI agents.
 - npm package name: `werewolf-ui`. The plain name `werewolf` and the scope `@werewolf` are taken on npm.
-- Registry namespace: `@werewolf` (planned, to be declared in `components.json`; independent of npm).
+- Registry namespace: `@werewolf` (declared in `components.json`; independent of npm).
 - Handwritten React components in v1. SwiftUI and Compose get tokens and theme only in v1. Native components generated from specs are v2.
 - Source of truth: neutral JSON (DTCG tokens now, component specs later).
 - Dark is the default mode.
@@ -29,21 +29,21 @@ Last checked against `main` at `66bd488` (2026-10-04). If the repo has moved on,
 | `packages/tokens/src/theme.mjs` | Theme generator: OKLCH color math, WCAG 2 and APCA checks, chart CVD analysis | Shipped |
 | `packages/tokens/src/derive.mjs` | Seed to internal `_derived` tokens (colors from `theme.mjs`, radius, size, type, motion, shadow) | Shipped |
 | `packages/tokens/src/build.mjs` | Style Dictionary build to CSS, JSON, SwiftUI, Compose, Tailwind | Shipped |
-| `packages/tokens/src/tailwind.mjs` | Tailwind v4 output: `@theme` utilities that point at the token variables | Pending review |
+| `packages/tokens/src/tailwind.mjs` | Tailwind v4 output: `@theme` utilities that point at the token variables | On `main` |
 | `packages/tokens/test/` | `theme.test.mjs`, `tokens.test.mjs`, `tailwind.test.mjs` | Shipped |
 | `packages/vibe-test/` | Token naming vibe test harness (agents, blind judges, linter numbers) | Shipped; round 1 ran 2026-10-04, round 2 pending |
 | `docs/DECISIONS.md` | Decision log and open items | Shipped |
 | `docs/foundations/color.md` | Color rules for users of the system | Shipped |
-| `docs/component-backlog.md` | Build order for new components, props with priorities (P1, P2, P3), gaps in shipped components, shared prop names | Pending review |
+| `docs/component-backlog.md` | Build order for new components, props with priorities (P1, P2, P3), gaps in shipped components, shared prop names | On `main` |
 | `docs/landing/presale.md` | Pro pre-sale landing copy | Draft v0.2 |
 | `packages/cli/` | CLI `werewolf-ui` | Empty (`.gitkeep`) |
 | `packages/mcp/` | MCP server | Empty (`.gitkeep`) |
-| `skills/werewolf-design/SKILL.md` | Composition rules for agents, shipped to users (DESIGN.md 15) | Pending review |
-| `components/spec.schema.json` | JSON Schema for component specs | Pending review |
+| `skills/werewolf-design/SKILL.md` | Composition rules for agents, shipped to users (DESIGN.md 15) | On `main` |
+| `components/spec.schema.json` | JSON Schema for component specs | On `main` |
 | `components/<name>.spec.json` | Component specs: props, anatomy, states, token bindings, a11y, examples | One per registry component, all `draft` |
-| `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils`, `button`, `input`, `select`, `tabs`, `card`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `switch` on `main`; `separator`, `skeleton`, `spinner`, `progress`, `popover`, `dropdown-menu`, `sheet`, `slider`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata` pending review |
-| `components.json` | Install config, declares the `@werewolf` registry (local URL until a domain is set) | Pending review |
-| `apps/docs/` | Next.js docs (`/components/<name>`, `/tokens`), serves the registry at `/r/<name>.json`, registry and spec tests | Pending review |
+| `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | All 34 registry items, including Slider, are on `main`; component specs remain drafts |
+| `components.json` | Install config, declares the `@werewolf` registry (local URL until a domain is set) | On `main` |
+| `apps/docs/` | Next.js docs (`/components/<name>`, `/tokens`), serves the registry at `/r/<name>.json`, registry and spec tests | On `main` |
 
 Not in the repo yet: `llms.txt`, `.cursor/rules`, docs pages beyond the playground.
 
@@ -53,10 +53,10 @@ Node 20 or newer (`engines` in the root `package.json`). npm workspaces (`packag
 
 ```bash
 npm ci                                   # install
-npm test                                 # all workspaces: 53 token + 22 vibe-test + 64 docs tests, all must pass
+npm test                                 # all workspaces, all tests must pass
 npm test -w @werewolf-ui/tokens          # token tests only
 npm test -w @werewolf-ui/vibe-test       # vibe-test tests only
-npm test -w @werewolf-ui/docs            # registry, spec, class and Button tests only
+npm test -w @werewolf-ui/docs            # registry, spec, class and component tests
 
 npm run build:tokens                     # build from tokens/seed.json (accent #111111)
 node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out dist/tokens   # build from another seed
@@ -190,23 +190,23 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Color foundations doc | Shipped | [docs/foundations/color.md](docs/foundations/color.md), [#4](https://github.com/joeynguyen1412/werewolf-ui/pull/4) |
 | Vibe test harness | Shipped; round 1 ran 2026-10-04 (2 judges, no clear winner), round 2 pending | `packages/vibe-test/`, [#1](https://github.com/joeynguyen1412/werewolf-ui/pull/1) |
 | Pro pre-sale landing copy | Shipped as draft v0.2 (placeholders for Joey) | [docs/landing/presale.md](docs/landing/presale.md), [#6](https://github.com/joeynguyen1412/werewolf-ui/pull/6) |
-| AGENTS.md, DESIGN.md | Pending review | [#7](https://github.com/joeynguyen1412/werewolf-ui/pull/7) |
+| AGENTS.md, DESIGN.md | On `main`, review continues as the system grows | [#7](https://github.com/joeynguyen1412/werewolf-ui/pull/7) |
 | Default `seed.accent` | Shipped: `#111111`, exact in light with white text, inverted to `#f5f5f5` in dark with `#0a0a0a` text (#9, #11) | `tokens/seed.json` |
 | Non-color values (sizes, type scale, shadows, motion) | Pending designer sign-off (drafts on `main`) | `packages/tokens/src/derive.mjs` |
 | Pro demand target for the 30-day check | Pending (Joey) | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | What Pro includes, price after 100 keys, refund terms | Pending (Joey) | [docs/landing/presale.md](docs/landing/presale.md) |
 | npm org `@werewolf-ui` reservation | Pending (Joey signs in to npm) | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Domain `werewolfui.dev` | Pending (candidate only) | not in repo |
-| Spacing, focus ring, motion (`duration-medium/slow`, `ease-enter/exit`, `scale-pressed`), blur tokens | Pending review | `tokens/alias.json`, `packages/tokens/src/derive.mjs` |
-| Solid hover/pressed overlays, disabled and glass colors (12 more, 101 color tokens per mode with border-control, pink and text-on-<hue>) | Pending review | `packages/tokens/src/theme.mjs` |
+| Spacing, focus ring, motion (`duration-medium/slow`, `ease-enter/exit`, `scale-pressed`), blur tokens | On `main`, designer sign-off pending | `tokens/alias.json`, `packages/tokens/src/derive.mjs` |
+| Solid hover/pressed overlays, disabled and glass colors (12 more, 101 color tokens per mode with border-control, pink and text-on-<hue>) | On `main`, designer sign-off pending | `packages/tokens/src/theme.mjs` |
 | Native overlay blend helper | Planned | not in build |
-| Tailwind v4 output | Pending review | `packages/tokens/src/tailwind.mjs` |
+| Tailwind v4 output | On `main` | `packages/tokens/src/tailwind.mjs` |
 | Display P3 output | Planned | not in build |
 | CLI `npx werewolf-ui`: `init`, `add`, `theme --accent`, `tokens build --platform web\|ios\|android`, `docs`, `lint [--fix]`, all with `--yes` and `--json` | Planned | `packages/cli/` (empty) |
 | MCP server, exactly 5 tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint` | Planned | `packages/mcp/` (empty) |
 | `init` writes agent rules into the user's `AGENTS.md` and `.cursor/rules` | Planned | CLI |
-| Component specs `components/<name>.spec.json` (props, variants, slots, states, token bindings, a11y role, examples) | Draft specs for every registry component; schema gains `compoundVariants`, `stateAttributes` and the checked states (pending review) | `components/` |
-| Handwritten React components, published as the `@werewolf` registry (`components.json`) | On `main`: Button, Input, Select, Tabs, Card, Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider, Accordion, Toast, Breadcrumb, Pagination, Table, Tokenizer, Combobox, Metadata pending review. Next: the build order in `docs/component-backlog.md` | `registry/werewolf/` |
+| Component specs `components/<name>.spec.json` (props, variants, slots, states, token bindings, a11y role, examples) | Draft specs for every registry component; schema supports `compoundVariants`, `stateAttributes` and the checked states | `components/` |
+| Handwritten React components, published as the `@werewolf` registry (`components.json`) | All registry components through Metadata are on `main`. The build order and prop gaps are in `docs/component-backlog.md` | `registry/werewolf/` |
 | Docs (Next.js) from specs | `/components/<name>` interactive docs, `/tokens` | `apps/docs/` |
 | `llms.txt`, a `.md` per docs page | Planned | |
 | Registry item that installs the tokens into a consumer app | Planned (with `npx werewolf-ui init`) | |
