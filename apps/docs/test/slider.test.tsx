@@ -98,16 +98,16 @@ describe("Slider in the browser", () => {
       expect.stringContaining("-translate-x-full"),
     ])
     const range = container.querySelector('[data-slot="slider-range"]') as HTMLElement
-    expect(range.style.marginInlineStart).toBe("0px")
-    expect(range.style.marginInlineEnd).toBe("0px")
+    expect(range.style.marginInlineStart).toContain("var(--spacing-xs) - 0%")
+    expect(range.style.marginInlineEnd).toContain("var(--spacing-xs) - 0%")
     await key(thumbs()[0], "ArrowRight")
-    expect(range.style.marginInlineStart).toContain("-1%")
+    expect(range.style.marginInlineStart).toContain("var(--spacing-xs) - 1%")
     await key(thumbs()[0], "Home")
-    expect(range.style.marginInlineStart).toBe("0px")
+    expect(range.style.marginInlineStart).toContain("var(--spacing-xs) - 0%")
     await act(async () => root.render(<Slider aria-label="Price" thumbLabels={["Minimum price", "Maximum price"]} variant="selection" value={[0, 99]} />))
-    expect(range.style.marginInlineEnd).toContain("-1%")
+    expect(range.style.marginInlineEnd).toContain("var(--spacing-xs) - 1%")
     await act(async () => root.render(<Slider aria-label="Price" thumbLabels={["Minimum price", "Maximum price"]} variant="selection" value={[0, 100]} />))
-    expect(range.style.marginInlineEnd).toBe("0px")
+    expect(range.style.marginInlineEnd).toContain("var(--spacing-xs) - 0%")
   })
 
   test("nearby selection values use separate rows", async () => {

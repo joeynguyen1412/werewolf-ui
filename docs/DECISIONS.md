@@ -205,5 +205,8 @@
 ## 2026-10-07 (slider selection edges)
 - The selection track keeps `color-background-gray`, matching the standard Slider track. Its outer and raised interval borders use the softer `color-border`. The raised interval expands around each handle only as far as the track allows, preserving rounded corners at 0 and 100.
 
+## 2026-10-07 (slider selection end spacing)
+- At 0 and 100, the raised interval leaves `spacing-xs` of gray track visible on both ends. Its edge follows the handle inward while retaining room for the grip.
+
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).
