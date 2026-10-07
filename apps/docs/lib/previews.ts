@@ -158,6 +158,15 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  calendar: {
+    // The DatePicker form, the one a form uses. Date props (value, defaultValue, minDate, maxDate, locale) have
+    // no preview control; the controls below cover the rest.
+    content: [text("placeholder", "Pick a date")],
+    build: (spec, v) => {
+      const { placeholder, disabled, weekStartsOn } = propAttrs(spec, v, ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange"])
+      return [el("DatePicker", { placeholder: String(v.placeholder) || "Pick a date", disabled, weekStartsOn: toNumber(weekStartsOn), className: "max-w-md" })]
+    },
+  },
   button: {
     content: [text("label", "Save"), choice("icon", ["none", "leading", "trailing"], "none")],
     build: (spec, v) => {
@@ -571,6 +580,38 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  sidebar: {
+    // The preview collapses the sidebar itself; collapsed is the controlled pair, so only defaultCollapsed is shown.
+    content: [text("label", "Workspace")],
+    build: (spec, v) => {
+      const { collapsed, defaultCollapsed, onCollapsedChange, asChild, ...attrs } = propAttrs(
+        spec,
+        v,
+        ["collapsed", "defaultCollapsed", "onCollapsedChange", "asChild", "active", "href", "count", "disabled"]
+      )
+      const href = String(v.href || "#")
+      const count = toNumber(v.count)
+      const firstAttrs = { active: v.active === true || undefined, count, href }
+      return [
+        el(
+          "SidebarProvider",
+          { ...attrs, defaultCollapsed: defaultCollapsed ?? undefined },
+          el("Sidebar", {}, el(
+            "SidebarContent",
+            {},
+            el(
+              "SidebarSection",
+              { label: String(v.label) || "Workspace" },
+              el("SidebarItem", firstAttrs, icon("HouseIcon", 20), "Overview"),
+              el("SidebarItem", { href }, icon("ChartLineIcon", 20), "Reports"),
+              el("SidebarItem", { href, disabled: v.disabled === true || undefined }, icon("GearSixIcon", 20), "Settings")
+            ),
+            el("SidebarSection", { label: "Account" }, el("SidebarItem", { href }, icon("UserIcon", 20), "Profile"))
+          ))
+        ),
+      ]
+    },
+  },
   skeleton: {
     // Each shape in the layout it stands in for: lines of text, an avatar, an image. lines only applies to text.
     content: [],
@@ -875,6 +916,8 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   // The preview shows the toast with the page's own state.
   if (name === "toast") return new Set(["open"])
   if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])
+  // The preview collapses with its own state, so collapsed has no control; a fixed sidebar cannot collapse at all.
+  if (name === "sidebar") return new Set(["collapsed", ...(values.collapsible === "none" ? ["defaultCollapsed"] : [])])
   if (name === "skeleton" && values.shape !== "text") return new Set(["lines"])
   if (name === "field" && values.required === true) return new Set(["optional"])
   if (name === "token") {

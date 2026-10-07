@@ -1,0 +1,179 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "calendar",
+  "title": "Calendar / DatePicker",
+  "description": "A month grid for picking one date, and the same grid in a popover behind a field-looking trigger. The grid itself is Calendar, for inline ranges of settings or booking surfaces; DatePicker is the field form for forms.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "grid",
+    "keyboard": [
+      {
+        "keys": "Space, Enter",
+        "action": "Picks the focused day."
+      },
+      {
+        "keys": "ArrowDown, ArrowUp, ArrowLeft, ArrowRight",
+        "action": "Moves focus to the day a week later or earlier, or the day before or after, skipping disabled days."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Moves focus to the first or last day of the week."
+      },
+      {
+        "keys": "PageUp, PageDown",
+        "action": "Moves focus to the same day in the previous or next month. Shift goes by year."
+      },
+      {
+        "keys": "Escape",
+        "action": "In DatePicker, closes the popover and returns focus to the trigger."
+      }
+    ],
+    "notes": [
+      "One day button at a time is tabbable; the arrow keys move focus inside the grid, following the WAI-ARIA APG grid pattern.",
+      "The picked day's cell has aria-selected, the disabled days have aria-disabled, and the caption is a polite live region, so a screen reader hears the month it lands on.",
+      "The weekday header row is a real row of column headers.",
+      "In DatePicker the trigger opens a dialog; a picked date closes it and focus returns to the trigger."
+    ]
+  },
+  "anatomy": {
+    "root": "Calendar: the month view, padded md, one month in v1.",
+    "label": "The caption row: the month and year, md medium text, centered between the navigation buttons.",
+    "icon": "Phosphor CaretLeft and CaretRight, 16px, regular, secondary, in the previous and next month buttons.",
+    "head": "One weekday column header, xs medium secondary text.",
+    "item": "One day: the cell and its button. The button is the md control height, square; the cell carries the selected fill.",
+    "trigger": "DatePicker's button: the same field look as Input md, with a decorative calendar icon at the start and the picked date or the placeholder as its text."
+  },
+  "props": {
+    "value": {
+      "type": "string",
+      "description": "Set on Calendar and DatePicker. The picked Date, when you control it. Pair it with onValueChange."
+    },
+    "defaultValue": {
+      "type": "string",
+      "description": "Set on Calendar and DatePicker. The Date picked on first render, when you don't control it."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "Set on Calendar and DatePicker. Called with the picked Date, or undefined when the user unpicks it."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on Calendar and DatePicker. true disables every day; a function receives a Date and disables single days, such as weekends or past dates."
+    },
+    "minDate": {
+      "type": "string",
+      "description": "Set on Calendar and DatePicker. No day before this Date can be picked or navigated to."
+    },
+    "maxDate": {
+      "type": "string",
+      "description": "Set on Calendar and DatePicker. No day after this Date can be picked or navigated to."
+    },
+    "locale": {
+      "type": "string",
+      "description": "Set on Calendar and DatePicker. A date-fns Locale for month, weekday and trigger text. The default is enUS."
+    },
+    "weekStartsOn": {
+      "type": "enum",
+      "values": ["0", "1", "2", "3", "4", "5", "6"],
+      "description": "Set on Calendar and DatePicker. The first day of the week, 0 Sunday to 6 Saturday. Follows the locale when not set."
+    },
+    "placeholder": {
+      "type": "string",
+      "default": "Pick a date",
+      "description": "Set on DatePicker only. Text shown in the trigger while no date is picked."
+    }
+  },
+  "slots": {},
+  "states": ["default", "focus-visible", "disabled", "selected"],
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans",
+        "color": "color-text-primary"
+      },
+      "label": {
+        "font-size": "font-size-md",
+        "font-weight": "font-weight-medium",
+        "height": "size-element-md"
+      },
+      "head": {
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary"
+      },
+      "item": {
+        "height": "size-element-md",
+        "border-radius": "radius-element",
+        "font-size": "font-size-md",
+        "font-weight": "font-weight-medium"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "trigger": {
+        "height": "size-element-md",
+        "border-radius": "radius-element",
+        "border-color": "color-border-control",
+        "background-color": "color-background-sunken",
+        "color": "color-text-primary",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input"
+      }
+    },
+    "states": {
+      "focus-visible": {
+        "item": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        },
+        "trigger": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "item": {
+          "color": "color-text-disabled"
+        },
+        "trigger": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        }
+      },
+      "selected": {
+        "item": {
+          "background-color": "color-accent",
+          "color": "color-text-on-accent"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use DatePicker in forms, next to Input fields with the same md size.",
+      "Use Calendar inline when the date is the page's whole purpose, such as a booking or availability surface.",
+      "Disable days that can never be picked, such as past days or closed days, over a minDate and maxDate."
+    ],
+    "dont": [
+      "Don't build a week or range picker on top of it; v1 picks a single date.",
+      "Don't show two calendars side by side; that comes with range mode.",
+      "Don't put long text in the trigger; it shows one formatted date."
+    ]
+  },
+  "examples": [
+    {
+      "title": "In a form",
+      "description": "DatePicker is the field form: a trigger with the field look, and the grid in a popover.",
+      "code": "<DatePicker placeholder=\"When does it start?\" />"
+    },
+    {
+      "title": "Inline",
+      "description": "Calendar on the page, for when the date is the point of the screen.",
+      "code": "<Calendar weekStartsOn={1} />"
+    }
+  ]
+}
