@@ -195,6 +195,8 @@ describe("Calendar types", () => {
     expectTypeOf<CalendarProps["onValueChange"]>().toEqualTypeOf<((date: Date | undefined) => void) | undefined>()
     expectTypeOf<NonNullable<CalendarProps["value"]>>().toEqualTypeOf<Date>()
     expectTypeOf<NonNullable<CalendarProps["weekStartsOn"]>>().toEqualTypeOf<WeekStartsOn>()
+    // A week starts on Sunday or Monday, nothing else.
+    expectTypeOf<WeekStartsOn>().toEqualTypeOf<0 | 1>()
   })
 
   test("disabled takes a boolean or a function of one date", () => {

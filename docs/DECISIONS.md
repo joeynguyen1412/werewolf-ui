@@ -215,6 +215,7 @@
 - Calendar and DatePicker are two registry components with their own docs pages: `calendar` (the inline month grid) and `date-picker` (the field trigger that opens a Calendar in a Popover). `date-picker` depends on `calendar` and `popover`; `calendar` no longer depends on `popover`.
 - Each has its own spec. The trigger tokens move from `calendar.spec.json` to `date-picker.spec.json` unchanged; no public token is added or renamed.
 - DatePicker takes Calendar's value props (`value`, `defaultValue`, `onValueChange`, `disabled`, `minDate`, `maxDate`, `locale`, `weekStartsOn`) plus `placeholder` and `modal`. Its behavior is unchanged.
+- `weekStartsOn` takes only `0` (Sunday) or `1` (Monday) on both components (Joey). Unset, it still follows the locale.
 
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).

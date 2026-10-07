@@ -57,7 +57,8 @@ const calendarDayButtonClassName = [
 /** A function disables single days; true disables the whole calendar. */
 type DateDisabled = boolean | ((date: Date) => boolean)
 
-type WeekStartsOn = 0 | 1 | 2 | 3 | 4 | 5 | 6
+/** 0 is Sunday, 1 is Monday. */
+type WeekStartsOn = 0 | 1
 
 type CalendarValueProps = {
   /** The picked date, when you control it. Explicit undefined means no selection. Pair it with onValueChange. */
@@ -74,7 +75,7 @@ type CalendarValueProps = {
   maxDate?: Date
   /** A date-fns Locale for month and weekday names. The default is enUS. */
   locale?: Locale
-  /** The first day of the week. Follows the locale when not set. */
+  /** The first day of the week: 0 Sunday or 1 Monday. Follows the locale when not set. */
   weekStartsOn?: WeekStartsOn
 }
 

@@ -70,8 +70,8 @@
     },
     "weekStartsOn": {
       "type": "enum",
-      "values": ["0", "1", "2", "3", "4", "5", "6"],
-      "description": "The first day of the week, 0 Sunday to 6 Saturday. Follows the locale when not set."
+      "values": ["0", "1"],
+      "description": "The first day of the week: 0 Sunday or 1 Monday. Follows the locale when not set."
     }
   },
   "slots": {},
