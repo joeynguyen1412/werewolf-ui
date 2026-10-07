@@ -71,7 +71,7 @@ type SidebarProviderProps = {
   collapsed?: boolean
   /** Collapsed on first render. */
   defaultCollapsed?: boolean
-  /** Called with the next collapsed state when the SidebarTrigger changes it. */
+  /** Only SidebarTrigger toggles collapse, so this fires once per trigger press. */
   onCollapsedChange?: (collapsed: boolean) => void
   /** icon keeps a rail of icons with Tooltips; offcanvas hides the sidebar on desktop entirely; none fixes it open. */
   collapsible?: SidebarCollapsible
@@ -222,7 +222,7 @@ type SidebarItemProps = Omit<React.ComponentProps<"a">, "children" | "type"> & {
   children: React.ReactNode
   /** The page this item points to: aria-current="page", a sunken fill, and the icon switches to its fill weight. */
   active?: boolean
-  /** Render the item as the single child element, which is then usually a router link. */
+  /** For router links: the item's classes, state and disabled handling move onto its only child. */
   asChild?: boolean
   /** With it the item is a link; without it a button, so it still works before routing exists. */
   href?: string

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// The trigger, then opening, picking and closing in jsdom. Checklist: WAI-ARIA APG date picker dialog (the trigger
-// opens a named dialog, focus moves to a day, Escape and a pick return focus to the trigger).
+// Checked against the WAI-ARIA APG date picker dialog pattern: a named dialog, focus on a day when it opens, and
+// focus back on the trigger after Escape or a pick.
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"

@@ -67,7 +67,7 @@ type CalendarValueProps = {
   value?: Date
   /** The date picked on first render, when you don't control it. */
   defaultValue?: Date
-  /** Called with the picked date, or undefined when the user unpicks it. */
+  /** A second click on the picked day unpicks it, which sends undefined. */
   onValueChange?: (date: Date | undefined) => void
   /** true disables every day; a function receives a date and returns whether that day is disabled. */
   disabled?: DateDisabled
