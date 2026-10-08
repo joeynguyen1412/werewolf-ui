@@ -256,6 +256,20 @@ Render the Dialog all the time and show or hide it with `open` and `onOpenChange
 )}
 ```
 
+## Size
+
+### 16. Element sizes come from nine classes
+
+Control heights, widths and square slots such as icon buttons come from exactly these 9 classes, so they line up with Button and Input of the same size. Mouse values are for the default density (compact is 4px smaller, comfortable 4px larger); touch raises `md` and `lg` in every density.
+
+| Step | Height | Width | Width and height | Mouse | Touch (`pointer: coarse`) |
+| --- | --- | --- | --- | --- | --- |
+| sm | `h-element-sm` | `w-element-sm` | `size-element-sm` | 28px | 28px, hit area via `size-target-min` |
+| md | `h-element-md` | `w-element-md` | `size-element-md` | 36px | 44px |
+| lg | `h-element-lg` | `w-element-lg` | `size-element-lg` | 44px | 48px |
+
+Not valid: no `-xs` element size (`sm` is the smallest control that keeps the minimum target size), no `h-sm`, `w-sm` or `h-md` shorthand. Use these classes.
+
 ## Before you hand UI back
 
 - Every value is a token class; no hex, no px outside arbitrary values the rules above show.

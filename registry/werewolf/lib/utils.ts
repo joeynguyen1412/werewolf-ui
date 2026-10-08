@@ -50,6 +50,8 @@ export const werewolfClasses = {
     fill: [{ fill: [...solids, ...icons] }],
     stroke: [{ stroke: [...solids, ...icons, ...borders] }],
     h: [{ h: heights }],
+    w: [{ w: heights }], // w-element-md, same steps as h-element-*
+    size: [{ size: heights }], // size-element-md
     "min-h": [{ "min-h": heights }],
     duration: [{ duration: ["fast", "medium", "slow"] }],
     scale: [{ scale: ["pressed"] }],

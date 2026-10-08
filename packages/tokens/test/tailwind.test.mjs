@@ -135,6 +135,27 @@ test('touch block comes last and no theme block can undo it', () => {
   assert.throws(() => tailwindCss({ dark, light, touch: { 'color-accent': '#000000' } }), /must be a shared non-color token/);
 });
 
+test('w-element-* and size-element-* match h-element-* on mouse and grow with it on touch', () => {
+  const inline = blockOf('@theme inline');
+  const media = css.slice(css.indexOf('@media (pointer: coarse) {'));
+  const valueIn = (block, v) => block.match(new RegExp(`\\n\\s*${v}: ([^;]+);`))?.[1];
+  const resolve = (v, coarse) => (coarse && valueIn(media, v)) || valueIn(blockOf(':root'), v);
+  const steps = { sm: ['28px', '28px'], md: ['36px', '44px'], lg: ['44px', '48px'] }; // [mouse, touch], fixture density default
+  for (const [s, [mouse, touchPx]] of Object.entries(steps)) {
+    const h = valueIn(inline, `--height-element-${s}`);
+    assert.equal(valueIn(inline, `--width-element-${s}`), h, `--width-element-${s} differs from --height-element-${s}`);
+    assert.equal(h, `var(--size-element-${s})`);
+    assert.equal(valueIn(blockOf('@theme'), `--size-element-${s}`), mouse, `size-element-${s} utility missing`);
+    assert.equal(resolve(`--size-element-${s}`, false), mouse, `${s} on mouse`);
+    assert.equal(resolve(`--size-element-${s}`, true), touchPx, `${s} on touch`);
+  }
+  // The coarse-pointer block raises md and lg, so every class that reads them (h-, w-, size-element-*) grows too.
+  assert.equal(touch['size-element-md'], '44px');
+  assert.equal(touch['size-element-lg'], '48px');
+  // Nothing below 28px: no xs element size in any namespace.
+  assert.ok(!/element-xs/.test(css), 'an element-xs size leaked into tailwind.css');
+});
+
 test('a light map missing a token fails loudly', () => {
   const { 'color-accent': _, ...partial } = light;
   assert.throws(() => tailwindCss({ dark, light: partial }), /light mode is missing color-accent/);

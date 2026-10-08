@@ -404,6 +404,16 @@ Use `md` by default and `lg` for primary actions that need weight.
 - **Build:** non-color tokens live in one `:root` block in `werewolf.css`, theme blocks hold only colors, and the touch block comes last, so `[data-theme="light"]` can never re-declare a size and undo touch. Standalone `dark.css` and `light.css` get the same touch block with their own selector. `packages/tokens/test/touch.test.mjs` checks every density in both themes.
 - **Native (open):** the Swift and Compose outputs still carry the mouse values. Native apps are always touch, so they should use the touch column; tracked in 14, row 14.
 
+In Tailwind, `h-element-*`, `w-element-*` and `size-element-*` read these tokens, so they follow density and touch (default density shown):
+
+| Step | Height | Width | Width and height | Mouse | Touch (`pointer: coarse`) |
+| --- | --- | --- | --- | --- | --- |
+| sm | `h-element-sm` | `w-element-sm` | `size-element-sm` | 28px | 28px, hit area via `size-target-min` |
+| md | `h-element-md` | `w-element-md` | `size-element-md` | 36px | 44px |
+| lg | `h-element-lg` | `w-element-lg` | `size-element-lg` | 44px | 48px |
+
+Not valid: no `-xs` element size (`sm` is the smallest control that keeps the minimum target size), no `h-sm`, `w-sm` or `h-md` shorthand. Use these classes.
+
 ### 9.1 Icon size and weight
 
 Phosphor Icons only (see 2). Phosphor ships six weights; mixing them makes a UI look unfinished, so only two are allowed.
@@ -558,5 +568,6 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 13 | Hover color changes over 120ms | `transition-[color,background-color,border-color] duration-fast ease-standard`. Never `transition-colors` or `transition-all` (they fade the focus ring) |
 | 14 | Collapsing content keeps its size | Animate a clipping wrapper with `duration-medium`, `ease-enter` / `ease-exit`; the content never shrinks or reflows |
 | 15 | Dialogs stay mounted | Control with `open` and `onOpenChange`, never `{open && <Dialog>}` |
+| 16 | Element sizes come from nine classes | `h-element-*`, `w-element-*`, `size-element-*` in `sm`, `md`, `lg`. No `-xs` step and no t-shirt shorthand (9) |
 
 Enforced by tests (planned, in the rules PR): no `font-bold`, no `tracking-*`, no `border` with `shadow-*` on the same element in `registry/`.
