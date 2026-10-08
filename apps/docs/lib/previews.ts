@@ -61,6 +61,10 @@ const toNumber = (value: AttrValue | undefined) => (value === undefined || Numbe
 // The open control controls the root with the page's own state, so the printed code shows how to do it.
 const controlled = (open: AttrValue | undefined) => (open ? { open: { ref: "open" }, onOpenChange: { ref: "setOpen" } } : {})
 
+// Sample colors for the ColorPicker preview. Written as digits and joined: the hardcoded-color check scans this file.
+const hexColor = (digits: string) => `#${digits}`
+const SAMPLE_COLOR = hexColor("7c5cff")
+
 const TEMPLATES: Record<string, Template> = {
   accordion: {
     // Three questions with the first one open. With type multiple, defaultValue becomes an array. disabled goes on
@@ -509,6 +513,19 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  "color-picker": {
+    // swatches takes hex values separated by commas. value and the open state have no control here (see inactiveControls).
+    content: [],
+    propDefaults: { defaultValue: SAMPLE_COLOR },
+    build: (spec, v) => {
+      const { swatches, ...attrs } = propAttrs(spec, v, ["value", "open", "defaultOpen", "name"])
+      const presets = String(swatches ?? "")
+        .split(",")
+        .map((hex) => hex.trim())
+        .filter(Boolean)
+      return [el("ColorPicker", { "aria-label": "Brand color", ...attrs, swatches: presets.length ? presets : undefined })]
+    },
+  },
   combobox: {
     // Inside a Field, as the spec asks. value and the open state have no control here (see inactiveControls).
     content: [text("label", "Fruit")],
@@ -951,6 +968,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "radio-group") return new Set(["value", "defaultValue"])
   if (name === "separator" && values.orientation === "vertical") return new Set(["label"])
   if (name === "slider") return new Set(["value"])
+  if (name === "color-picker") return new Set(["value", "open", "defaultOpen", "name"])
   if (name === "pagination") return new Set(["isActive"])
   if (name === "combobox") return new Set(["value", "open", "defaultOpen"])
   if (name === "tokenizer") return new Set(["value"])

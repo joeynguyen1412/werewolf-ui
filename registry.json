@@ -35,7 +35,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "Triggers an action. Variants: solid, secondary, ghost, destructive, destructive-soft. Sizes: sm, md, lg. iconOnly for a square icon button with a required aria-label. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Triggers an action. Variants: solid, secondary, ghost, destructive, destructive-soft. Sizes: sm, md, lg. iconOnly for a square icon button with a required aria-label.",
       "dependencies": [
         "@radix-ui/react-slot@^1.3.3",
         "class-variance-authority@^0.7.1"
@@ -55,7 +55,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "Single-line text field. Sizes: sm, md, lg. Optional decorative leadingIcon and trailingIcon. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Single-line text field. Sizes: sm, md, lg. Optional decorative leadingIcon and trailingIcon.",
       "dependencies": [
         "class-variance-authority@^0.7.1"
       ],
@@ -74,7 +74,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "Picks one value from a list. Sizes: sm, md, lg. Options can be grouped under headings (SelectGroup, SelectLabel, SelectSeparator). Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Picks one value from a list. Sizes: sm, md, lg. Options can be grouped under headings (SelectGroup, SelectLabel, SelectSeparator).",
       "dependencies": [
         "@radix-ui/react-select@^2.3.7",
         "@phosphor-icons/react@^2.1.10",
@@ -95,7 +95,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "Switches between panels in place. Variants: underline, segmented. Sizes: sm, md, lg. Tabs show text, an icon and text, or only an icon. fullWidth splits the width equally. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Switches between panels in place. Variants: underline, segmented. Sizes: sm, md, lg. Tabs show text, an icon and text, or only an icon. fullWidth splits the width equally.",
       "dependencies": [
         "@radix-ui/react-tabs@^1.1.21",
         "class-variance-authority@^0.7.1"
@@ -115,7 +115,7 @@
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar",
-      "description": "A month grid for picking one date inline. value, defaultValue, onValueChange, disabled days, minDate, maxDate, locale and weekStartsOn. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "A month grid for picking one date inline. value, defaultValue, onValueChange, disabled days, minDate, maxDate, locale and weekStartsOn.",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "react-day-picker@^9",
@@ -136,7 +136,7 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "DatePicker",
-      "description": "A field-looking trigger that opens a Calendar in a Popover, for picking one date in a form. The same value props as Calendar, plus placeholder and modal. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "A field-looking trigger that opens a Calendar in a Popover, for picking one date in a form. The same value props as Calendar, plus placeholder and modal.",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "date-fns@^4"
@@ -158,7 +158,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "Bordered surface for grouping related content. Compound: Header, Title, Description, Content, Footer. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Bordered surface for grouping related content. Compound: Header, Title, Description, Content, Footer.",
       "dependencies": [],
       "registryDependencies": [
         "@werewolf/utils",
@@ -175,7 +175,7 @@
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
-      "description": "Modal dialog with scrim and focus trap. Sizes: sm, md, lg, xl, full. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Modal dialog with scrim and focus trap. Sizes: sm, md, lg, xl, full.",
       "dependencies": [
         "@radix-ui/react-dialog@^1.1.23",
         "@phosphor-icons/react@^2.1.10",
@@ -197,7 +197,7 @@
       "name": "alert-dialog",
       "type": "registry:ui",
       "title": "AlertDialog",
-      "description": "Confirmation for a destructive action: Dialog's look, focus on Cancel, no close on a scrim click. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Confirmation for a destructive action: Dialog's look, focus on Cancel, no close on a scrim click.",
       "dependencies": [
         "@radix-ui/react-alert-dialog@^1.1.23"
       ],
@@ -218,7 +218,7 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "description": "Compact status or category label. Soft fills (background-<hue> with text-<hue>) or outline. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Compact status or category label. Soft fills (background-<hue> with text-<hue>) or outline.",
       "dependencies": [
         "class-variance-authority@^0.7.1"
       ],
@@ -237,7 +237,7 @@
       "name": "token",
       "type": "registry:ui",
       "title": "Token",
-      "description": "Pill that names a token or short machine value, on a soft hue pair (pink by default), with an optional 12px icon, color swatch or 16px avatar, and an optional remove button (onRemove, removeLabel). Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Pill that names a token or short machine value, on a soft hue pair (pink by default), with an optional 12px icon, color swatch or 16px avatar, and an optional remove button (onRemove, removeLabel).",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "class-variance-authority@^0.7.1"
@@ -257,7 +257,7 @@
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
-      "description": "A person, team or workspace as a photo, or one or two initials on a hue pair when there is no photo. Variants: soft, solid. Sizes: sm, md, lg. The name goes on alt, required. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "A person, team or workspace as a photo, or one or two initials on a hue pair when there is no photo. Variants: soft, solid. Sizes: sm, md, lg. The name goes on alt, required.",
       "dependencies": [
         "@radix-ui/react-avatar@^1.2.7",
         "class-variance-authority@^0.7.1"
@@ -277,7 +277,7 @@
       "name": "label",
       "type": "registry:ui",
       "title": "Label",
-      "description": "Visible name of a form control, with an optional required marker or \"(optional)\" note, and an optional info button with a tooltip. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Visible name of a form control, with an optional required marker or \"(optional)\" note, and an optional info button with a tooltip.",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10"
       ],
@@ -297,7 +297,7 @@
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
-      "description": "One form field: FieldLabel, FieldControl, FieldDescription and FieldError, with the ids linked and required, disabled and invalid set once. Orientations: vertical, horizontal. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "One form field: FieldLabel, FieldControl, FieldDescription and FieldError, with the ids linked and required, disabled and invalid set once. Orientations: vertical, horizontal.",
       "dependencies": [
         "@radix-ui/react-slot@^1.3.3",
         "class-variance-authority@^0.7.1"
@@ -318,7 +318,7 @@
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "Short text hint for the element it wraps, on hover and keyboard focus: <Tooltip content=\"Copy link\">. Sides: top, right, bottom, left. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Short text hint for the element it wraps, on hover and keyboard focus: <Tooltip content=\"Copy link\">. Sides: top, right, bottom, left.",
       "dependencies": [
         "@radix-ui/react-tooltip@^1.3.0"
       ],
@@ -337,7 +337,7 @@
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
-      "description": "Text field over several lines, with Input's look and states. Sizes: sm, md, lg. resize: none, vertical, both. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Text field over several lines, with Input's look and states. Sizes: sm, md, lg. resize: none, vertical, both.",
       "dependencies": [
         "class-variance-authority@^0.7.1"
       ],
@@ -356,7 +356,7 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
-      "description": "A 16px box that turns one option on or off, or shows partly on (indeterminate). label puts its name after it, description a second line under the name. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "A 16px box that turns one option on or off, or shows partly on (indeterminate). label puts its name after it, description a second line under the name.",
       "dependencies": [
         "@radix-ui/react-checkbox@^1.3.12",
         "@phosphor-icons/react@^2.1.10"
@@ -377,7 +377,7 @@
       "name": "radio-group",
       "type": "registry:ui",
       "title": "RadioGroup",
-      "description": "One choice out of a few options: RadioGroup with RadioGroupItem, each with a label and an optional description. Orientations: vertical, horizontal. The group needs aria-labelledby or aria-label. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "One choice out of a few options: RadioGroup with RadioGroupItem, each with a label and an optional description. Orientations: vertical, horizontal. The group needs aria-labelledby or aria-label.",
       "dependencies": [
         "@radix-ui/react-radio-group@^1.4.8",
         "class-variance-authority@^0.7.1"
@@ -398,7 +398,7 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "Turns a setting on or off at once. Sizes: sm, md. label puts its name after it, description a second line under the name. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Turns a setting on or off at once. Sizes: sm, md. label puts its name after it, description a second line under the name.",
       "dependencies": [
         "@radix-ui/react-switch@^1.3.8",
         "class-variance-authority@^0.7.1"
@@ -419,7 +419,7 @@
       "name": "separator",
       "type": "registry:ui",
       "title": "Separator",
-      "description": "A 1px line that splits content into groups. Orientations: horizontal, vertical. Decorative by default; decorative={false} makes it a separator for screen readers. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "A 1px line that splits content into groups. Orientations: horizontal, vertical. Decorative by default; decorative={false} makes it a separator for screen readers.",
       "dependencies": [
         "class-variance-authority@^0.7.1"
       ],
@@ -438,7 +438,7 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
-      "description": "A gray block that holds the place of content while it loads. Shapes: text, circular, rectangular. Hidden from screen readers; set aria-busy on the region that loads. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "A gray block that holds the place of content while it loads. Shapes: text, circular, rectangular. Hidden from screen readers; set aria-busy on the region that loads.",
       "dependencies": [
         "class-variance-authority@^0.7.1"
       ],
@@ -457,7 +457,7 @@
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
-      "description": "A turning arc for work of unknown length, with a visually hidden label. Sizes: sm, md, lg. Tones: secondary, accent, current. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "A turning arc for work of unknown length, with a visually hidden label. Sizes: sm, md, lg. Tones: secondary, accent, current.",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "class-variance-authority@^0.7.1"
@@ -477,7 +477,7 @@
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
-      "description": "A bar for how much of a task is done; no value makes it indeterminate. Sizes: sm, md. label names it, showValue adds the percentage; without label it needs aria-label or aria-labelledby. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "A bar for how much of a task is done; no value makes it indeterminate. Sizes: sm, md. label names it, showValue adds the percentage; without label it needs aria-label or aria-labelledby.",
       "dependencies": [
         "class-variance-authority@^0.7.1"
       ],
@@ -496,7 +496,7 @@
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
-      "description": "A panel anchored to its trigger for a short form, filters or a share link: Popover, PopoverTrigger, PopoverContent, PopoverAnchor, PopoverClose. Content takes side, align and sideOffset. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "A panel anchored to its trigger for a short form, filters or a share link: Popover, PopoverTrigger, PopoverContent, PopoverAnchor, PopoverClose. Content takes side, align and sideOffset.",
       "dependencies": [
         "@radix-ui/react-popover@^1.2.0"
       ],
@@ -515,7 +515,7 @@
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "DropdownMenu",
-      "description": "A menu of actions behind a button: DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem (destructive, inset, leadingIcon, shortcut, asChild), DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuGroup, DropdownMenuPortal. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "A menu of actions behind a button: DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem (destructive, inset, leadingIcon, shortcut, asChild), DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuGroup, DropdownMenuPortal.",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "@radix-ui/react-dropdown-menu@^2.1.25"
@@ -535,7 +535,7 @@
       "name": "sheet",
       "type": "registry:ui",
       "title": "Sheet",
-      "description": "A dialog that slides in from an edge: Sheet, SheetTrigger, SheetContent (side: top, right, bottom, left; size: sm, md, lg, full; showCloseButton), SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose. Every SheetContent needs a SheetTitle. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "A dialog that slides in from an edge: Sheet, SheetTrigger, SheetContent (side: top, right, bottom, left; size: sm, md, lg, full; showCloseButton), SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose. Every SheetContent needs a SheetTitle.",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "@radix-ui/react-dialog@^1.1.23",
@@ -557,7 +557,7 @@
       "name": "sidebar",
       "type": "registry:ui",
       "title": "Sidebar",
-      "description": "App shell navigation: SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarFooter, SidebarSection, SidebarItem, SidebarTrigger. Collapses to an icon rail with Tooltips, or to a Sheet below the md breakpoint. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "App shell navigation: SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarFooter, SidebarSection, SidebarItem, SidebarTrigger. Collapses to an icon rail with Tooltips, or to a Sheet below the md breakpoint.",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "@radix-ui/react-slot@^1.3.3"
@@ -582,7 +582,7 @@
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
-      "description": "Picks a number, or a range of two, by dragging a thumb: one thumb per value. Orientations: horizontal, vertical. Needs aria-label or aria-labelledby; thumbLabels names each thumb of a range. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Picks a number, or a range of two, by dragging a thumb: one thumb per value. Orientations: horizontal, vertical. Needs aria-label or aria-labelledby; thumbLabels names each thumb of a range.",
       "dependencies": [
         "@radix-ui/react-slider@^1.5.0"
       ],
@@ -598,10 +598,30 @@
       ]
     },
     {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "ColorPicker",
+      "description": "Picks a color from a 2D saturation and brightness area, a hue bar and a hex field, in a Popover. value is a hex string; onValueChange fires while dragging, onValueCommit on release.",
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/input",
+        "@werewolf/label",
+        "@werewolf/popover",
+        "@werewolf/sheet"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/color-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
-      "description": "Sections that open in place: Accordion (type single or multiple, collapsible, headingLevel), AccordionItem, AccordionTrigger, AccordionContent. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Sections that open in place: Accordion (type single or multiple, collapsible, headingLevel), AccordionItem, AccordionTrigger, AccordionContent.",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "@radix-ui/react-accordion@^1.2.21"
@@ -621,7 +641,7 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "A short message after an action, in the corner of the screen: mount one Toaster at the root and call toast({ title, description, variant, action, duration }). Variants: default, success, danger, warning. Also Toast, ToastTitle, ToastDescription, ToastAction (altText required), ToastClose for toasts shown with state. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "A short message after an action, in the corner of the screen: mount one Toaster at the root and call toast({ title, description, variant, action, duration }). Variants: default, success, danger, warning. Also Toast, ToastTitle, ToastDescription, ToastAction (altText required), ToastClose for toasts shown with state.",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "@radix-ui/react-toast@^1.2.24",
@@ -643,7 +663,7 @@
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
-      "description": "The path to the current page: Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink (asChild), BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "The path to the current page: Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink (asChild), BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis.",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "@radix-ui/react-slot@^1.3.3"
@@ -663,7 +683,7 @@
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
-      "description": "Moves between pages: Pagination with page, pageCount, siblingCount and getHref (links) or onPageChange (buttons); or PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext, PaginationEllipsis for your own layout. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Moves between pages: Pagination with page, pageCount, siblingCount and getHref (links) or onPageChange (buttons); or PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext, PaginationEllipsis for your own layout.",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10"
       ],
@@ -683,7 +703,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "Rows of data: Table, TableHeader, TableBody, TableFooter, TableRow (selected), TableHead (align, numeric, fit, sortDirection, onSort), TableCell (align, numeric, fit), TableCaption, TableEmpty, and TableToolbar with TableActions for the bars above and below. Cells hold any component. Row picking: TableSelection (defaultValue, value, onValueChange) with TableSelectAll, TableRowSelect (value, label) and TableSelectionBar (max). Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Rows of data: Table, TableHeader, TableBody, TableFooter, TableRow (selected), TableHead (align, numeric, fit, sortDirection, onSort), TableCell (align, numeric, fit), TableCaption, TableEmpty, and TableToolbar with TableActions for the bars above and below. Cells hold any component. Row picking: TableSelection (defaultValue, value, onValueChange) with TableSelectAll, TableRowSelect (value, label) and TableSelectionBar (max).",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "class-variance-authority@^0.7.1"
@@ -709,7 +729,7 @@
       "name": "tokenizer",
       "type": "registry:ui",
       "title": "Tokenizer",
-      "description": "A field that collects several short values as Tokens: Enter or a comma adds one, Backspace removes the last. value, defaultValue, onValueChange, max, name, size (sm, md, lg), removeLabel. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "A field that collects several short values as Tokens: Enter or a comma adds one, Backspace removes the last. value, defaultValue, onValueChange, max, name, size (sm, md, lg), removeLabel.",
       "dependencies": [
         "class-variance-authority@^0.7.1"
       ],
@@ -730,7 +750,7 @@
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
-      "description": "Picks one value from a long list by typing to filter it: Combobox (value, defaultValue, onValueChange, open, emptyText, placeholder, size, name) with ComboboxItem and ComboboxGroup children. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Picks one value from a long list by typing to filter it: Combobox (value, defaultValue, onValueChange, open, emptyText, placeholder, size, name) with ComboboxItem and ComboboxGroup children.",
       "dependencies": [
         "@phosphor-icons/react@^2.1.10",
         "@radix-ui/react-popover@^1.2.0",
@@ -753,7 +773,7 @@
       "name": "metadata",
       "type": "registry:ui",
       "title": "Metadata",
-      "description": "Read-only label and value pairs in a description list: <MetadataItem label=\"Owner\">. The value is a slot for text or any component; leadingIcon puts an icon before the label. Orientations: horizontal, vertical. Installs the Werewolf tokens (styles/werewolf.css) with it.",
+      "description": "Read-only label and value pairs in a description list: <MetadataItem label=\"Owner\">. The value is a slot for text or any component; leadingIcon puts an icon before the label. Orientations: horizontal, vertical.",
       "dependencies": [
         "class-variance-authority@^0.7.1"
       ],

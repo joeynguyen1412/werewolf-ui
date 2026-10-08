@@ -105,6 +105,17 @@ export const usage: Record<string, Usage> = {
       "Running an action, such as deleting the selected rows. Use Button.",
     ],
   },
+  "color-picker": {
+    when: [
+      "Any color is a valid answer: a brand or accent color, a label color, a chart series color.",
+      "A color the user wants to see change the page while they drag.",
+    ],
+    whenNot: [
+      "A few named colors. Use RadioGroup with swatches.",
+      "A color with transparency. It picks opaque colors only.",
+      "A hex value typed from a design file with nothing else to adjust. Use Input.",
+    ],
+  },
   combobox: {
     when: [
       "Pick one value from a list too long to scan, by typing part of it: a country, a person, a repository.",
