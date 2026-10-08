@@ -40,17 +40,18 @@ export function writeRegistry({ root = ROOT, out = path.join(root, 'apps/docs/pu
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'registry.json'), JSON.stringify(registry, null, 2) + '\n');
   for (const item of items) fs.writeFileSync(path.join(out, `${item.name}.json`), JSON.stringify(item, null, 2) + '\n');
-  return { out, names: items.map((i) => i.name) };
+  return { out, items, names: items.map((i) => i.name) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = (k) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : undefined; };
   const out = arg('--out');
   // --base http://localhost:3100 points the published dependency URLs at a local server for testing.
-  const { out: dir, names } = writeRegistry({ ...(out && { out: path.resolve(out) }), base: arg('--base') });
+  const { out: dir, items, names } = writeRegistry({ ...(out && { out: path.resolve(out) }), base: arg('--base') });
   console.log(`Built registry (${names.join(', ')}) to ${path.relative(process.cwd(), dir)}`);
   // The same file the `tokens` item installs, for people who set up by hand.
-  const css = path.join(ROOT, 'apps/docs/public/tokens.css');
-  fs.writeFileSync(css, buildRegistry({ base: arg('--base') }).items.find((i) => i.name === 'tokens').files[0].content);
+  // Written next to the r/ folder, so --out moves both together.
+  const css = path.join(path.dirname(dir), 'tokens.css');
+  fs.writeFileSync(css, items.find((i) => i.name === 'tokens').files[0].content);
   console.log(`Wrote ${path.relative(process.cwd(), css)}`);
 }

@@ -31,8 +31,8 @@ const copy: Translated<Copy> = {
     },
     tokens: {
       title: "3. Import the tokens once",
-      text: 'Add this to your root CSS file, after `@import "tailwindcss"`.',
-      note: "Do this once. Every component after that just works.",
+      text: 'In your root CSS file, after `@import "tailwindcss"`, import `styles/werewolf.css` with a path relative to that CSS file.',
+      note: 'In a Next.js app the root CSS file is usually `app/globals.css`, so the line is `@import "../styles/werewolf.css";`. Do this once. Every component after that just works.',
     },
     agent: {
       title: "4. Give your agent the rules",
@@ -60,8 +60,8 @@ const copy: Translated<Copy> = {
     },
     tokens: {
       title: "3. Import token một lần",
-      text: 'Thêm dòng này vào file CSS gốc, ngay sau `@import "tailwindcss"`.',
-      note: "Chỉ cần làm một lần, các component cài sau sẽ tự có style.",
+      text: 'Trong file CSS gốc, ngay sau `@import "tailwindcss"`, import `styles/werewolf.css` bằng đường dẫn tính từ file CSS đó.',
+      note: 'Với app Next.js, file CSS gốc thường là `app/globals.css`, nên dòng cần thêm là `@import "../styles/werewolf.css";`. Chỉ cần làm một lần, các component cài sau sẽ tự có style.',
     },
     agent: {
       title: "4. Đưa luật cho agent",
@@ -79,7 +79,7 @@ const copy: Translated<Copy> = {
   },
 }
 
-export const IMPORT_LINE = '@import "./styles/werewolf.css";'
+export const IMPORT_LINE = '@import "../styles/werewolf.css";'
 
 export function installationDoc(lang: Lang): Doc {
   const c = copy[lang]

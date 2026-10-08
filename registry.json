@@ -22,7 +22,7 @@
       "name": "tokens",
       "type": "registry:file",
       "title": "Tokens",
-      "description": "The Werewolf design tokens as Tailwind v4 CSS: colors, type, spacing, radius and motion for light and dark. Installs to styles/werewolf.css. Import it once, after @import \"tailwindcss\".",
+      "description": "The Werewolf design tokens as Tailwind v4 CSS: colors, type, spacing, radius and motion for light and dark. Installs to styles/werewolf.css. Import it once in your root CSS, after @import \"tailwindcss\", with a path relative to that file (from app/globals.css: @import \"../styles/werewolf.css\").",
       "files": [
         {
           "path": "dist/tokens/web/tailwind.css",

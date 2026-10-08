@@ -124,7 +124,7 @@ describe("Installation", () => {
     const md = docToMarkdown(doc)
     expect(md).toContain("React 19 and Tailwind CSS v4.")
     expect(md).toContain("npx shadcn add https://werewolf-ui.vercel.app/r/button.json")
-    expect(md).toContain('@import "./styles/werewolf.css";')
+    expect(md).toContain('@import "../styles/werewolf.css";')
     expect(md).toContain("`npx werewolf-ui add <name>` replaces step 2.")
     expect(md).not.toContain("components.json")
     expect(doc.outro).toBe("Prefer to set it up by hand? [Download tokens.css](/tokens.css).")
@@ -170,10 +170,11 @@ describe("Design skill", () => {
 })
 
 describe("Typography", () => {
-  const dark = JSON.parse(fs.readFileSync(path.join(repoRoot, "dist/tokens/json/dark.json"), "utf8")).tokens as Record<
-    string,
-    string
-  >
+  // Read in beforeAll, not while collecting: the file-level beforeAll above builds the tokens first on CI.
+  let dark: Record<string, string>
+  beforeAll(() => {
+    dark = JSON.parse(fs.readFileSync(path.join(repoRoot, "dist/tokens/json/dark.json"), "utf8")).tokens
+  })
 
   test("type roles and sizes are read from the token build", () => {
     const doc = typographyDoc("en", dark, parseSkill())

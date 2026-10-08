@@ -1,7 +1,7 @@
 // A tiny JSX subset, so a preview and the code shown under it are one string: no eval, no compiler.
-// Supported: elements, self-closing tags, string / number / boolean / identifier attributes, arrays of strings and
-// numbers (defaultValue={[20, 80]}), element attributes (leadingIcon={<Icon />}), bare boolean attributes, and text
-// children. Whitespace follows the JSX rules.
+// Supported: elements, self-closing tags, string / number / boolean / identifier attributes (a field of one too, as in
+// alt={user.name}), arrays of strings and numbers (defaultValue={[20, 80]}), element attributes
+// (leadingIcon={<Icon />}), bare boolean attributes, and text children. Whitespace follows the JSX rules.
 import * as React from "react"
 
 export type JsxElement = { type: "element"; name: string; props: Record<string, AttrValue>; children: JsxNode[] }
@@ -86,7 +86,7 @@ export function parseJsx(source: string): JsxNode[] {
         return quoted ? quoted[2] : fail(`unsupported array item ${item}`)
       })
     }
-    if (/^[A-Za-z_$][\w$]*$/.test(expr)) return { ref: expr }
+    if (/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/.test(expr)) return { ref: expr }
     return fail(`unsupported expression {${expr}}`)
   }
 
@@ -188,8 +188,10 @@ export function renderJsx(nodes: JsxNode[], scope: Scope): React.ReactNode[] {
       if (typeof v !== "object" || Array.isArray(v)) props[k] = v
       else if (isElement(v)) props[k] = renderJsx([v], scope)[0]
       else {
-        if (!scope.values || !(v.ref in scope.values)) throw new Error(`{${v.ref}} is not in the example scope`)
-        props[k] = scope.values[v.ref]
+        // A ref is a name from the scope ({open}) or a field of one ({user.name}).
+        const [root, ...path] = v.ref.split(".")
+        if (!scope.values || !(root in scope.values)) throw new Error(`{${v.ref}} is not in the example scope`)
+        props[k] = path.reduce<unknown>((obj, key) => (obj as Record<string, unknown> | undefined)?.[key], scope.values[root])
       }
     }
     return React.createElement(type, props, ...renderJsx(n.children, scope))

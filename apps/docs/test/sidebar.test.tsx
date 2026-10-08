@@ -121,7 +121,8 @@ describe("Installation", () => {
   test("is one install command and one import line, with no components.json step", () => {
     const markup = page("en")
     expect(markup).toContain(`npx shadcn add ${registryItemUrl("button")}`)
-    expect(markup).toContain("@import &quot;./styles/werewolf.css&quot;;")
+    expect(markup).toContain("@import &quot;../styles/werewolf.css&quot;;")
+    expect(markup).toContain("app/globals.css")
     expect(markup).toContain('href="/tokens.css"')
     expect(markup).not.toContain("components.json")
     expect(markup).not.toContain("only runs locally")
