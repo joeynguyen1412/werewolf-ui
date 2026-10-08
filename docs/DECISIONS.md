@@ -329,3 +329,8 @@
 - The theme control returns to the System, Light and Dark icon segments. The accent trigger shows its swatch and the word Accent in both languages, without a separate label or toolbar row. The hex field remains inside the picker.
 - ColorPicker gains optional triggerLabel for its input variant. It replaces visible hex text with a UI label while retaining the current hex in the accessible name. Default input and swatch triggers keep their existing behavior. The docs preview disables this prop when variant is swatch.
 - This revision is stacked on the revert of PR #94. It retains measured header height for responsive wrapping and sticky navigation. No public tokens or dependencies change.
+
+## 2026-10-08: element size classes (approved, pending review)
+
+- An agent test found most invalid classes were guessed element sizes (`h-element-xs`, `w-element-md`, bare t-shirt shorthand). The Tailwind output now has `w-element-sm/md/lg` with the same values as `h-element-*`, and `size-element-sm/md/lg` as a class (before, only the token existed). All read `--size-element-*`, so they follow density and the touch raise. No `xs` step: `sm` is the smallest control.
+- The 9 classes are listed in DESIGN.md 9 and skill rule 16. `apps/docs/test/element-sizes.test.ts` fails on any other element-size-like class in registry components, spec examples, the skill and DESIGN.md.
