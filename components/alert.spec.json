@@ -1,0 +1,210 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "alert",
+  "title": "Alert",
+  "description": "An inline banner with a title, optional body and caller-supplied actions. Use info, success, warning or danger to communicate the kind of message. Static banners are named sections; opt into status or alert for dynamic updates.",
+  "status": "draft",
+  "element": "section",
+  "a11y": {
+    "role": "region",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Focus a supplied action or the dismissal button."
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "Activate the focused dismissal button."
+      }
+    ],
+    "notes": [
+      "The title names the section unless aria-label or aria-labelledby supplies a different name.",
+      "Variant alone does not create a live region. Use role=\"status\" for polite updates or role=\"alert\" for urgent updates.",
+      "The icon is decorative; the title and body carry the message.",
+      "Dismissal remains under parent control. Alert never hides itself."
+    ]
+  },
+  "anatomy": {
+    "root": "Named section with a soft status fill and matching text and border.",
+    "icon": "Decorative variant icon, replaced by icon or hidden with icon={null}.",
+    "content": "Column that holds the title, body and optional actions.",
+    "title": "Heading that names the section by default.",
+    "body": "Optional body with the same contrast-safe status text as the title.",
+    "actions": "Caller-supplied action below the message.",
+    "close": "Optional dismissal button, named by dismissLabel.",
+    "hitArea": "Transparent minimum target around the dismissal button."
+  },
+  "props": {
+    "variant": {
+      "type": "enum",
+      "description": "The message type. info uses the blue soft pair; the other values use status pairs.",
+      "values": [
+        "info",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "default": "info"
+    },
+    "title": {
+      "type": "node",
+      "description": "Short heading that names the banner.",
+      "required": true
+    },
+    "icon": {
+      "type": "node",
+      "description": "Decorative icon replacing the variant icon. null hides the icon."
+    },
+    "action": {
+      "type": "node",
+      "description": "An action such as Button or Link, supplied by the caller."
+    },
+    "dismissible": {
+      "type": "boolean",
+      "description": "Shows a dismissal button. true requires dismissLabel and onDismiss.",
+      "default": false
+    },
+    "dismissLabel": {
+      "type": "string",
+      "description": "Accessible name of the dismissal button, required when dismissible is true."
+    },
+    "onDismiss": {
+      "type": "function",
+      "description": "Called when the dismissal button is activated. The parent removes the banner. Required when dismissible is true."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "border-width": "border-width",
+        "border-radius": "radius-container",
+        "padding": "spacing-lg",
+        "gap": "spacing-md",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm"
+      },
+      "content": {
+        "gap": "spacing-xs"
+      },
+      "title": {
+        "font-weight": "font-weight-medium"
+      },
+      "body": {
+        "font-size": "font-size-sm"
+      },
+      "actions": {
+        "padding-block": "spacing-xs"
+      },
+      "close": {
+        "border-radius": "radius-inner",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      }
+    },
+    "variants": {
+      "variant": {
+        "info": {
+          "root": {
+            "background-color": "color-background-blue",
+            "border-color": "color-border-blue",
+            "color": "color-text-blue"
+          },
+          "icon": {
+            "color": "color-text-blue"
+          }
+        },
+        "success": {
+          "root": {
+            "background-color": "color-background-success",
+            "border-color": "color-border-success",
+            "color": "color-text-success"
+          },
+          "icon": {
+            "color": "color-text-success"
+          }
+        },
+        "warning": {
+          "root": {
+            "background-color": "color-background-warning",
+            "border-color": "color-border-warning",
+            "color": "color-text-warning"
+          },
+          "icon": {
+            "color": "color-text-warning"
+          }
+        },
+        "danger": {
+          "root": {
+            "background-color": "color-background-danger",
+            "border-color": "color-border-danger",
+            "color": "color-text-danger"
+          },
+          "icon": {
+            "color": "color-text-danger"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "close": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "close": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "focus-visible": {
+        "close": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Write a short title and explain the next step in the body.",
+      "Use caller-supplied actions to resolve a warning or error.",
+      "Provide dismissLabel and remove the banner in onDismiss when dismissal is allowed."
+    ],
+    "dont": [
+      "Do not use Alert for confirmation dialogs; use AlertDialog.",
+      "Do not announce every static banner as an alert.",
+      "Do not rely on the icon or color alone to communicate the message."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Inline guidance",
+      "code": "<Alert title=\"Your workspace is ready\">Invite a teammate to start reviewing projects together.</Alert>"
+    },
+    {
+      "title": "With an action",
+      "code": "<Alert variant=\"warning\" title=\"Storage is nearly full\" action={<Link href=\"#storage\">Manage storage</Link>}>Remove unused files before your next upload.</Alert>"
+    },
+    {
+      "title": "Dismissible update",
+      "description": "The parent removes the banner when onDismiss runs. Supply a specific accessible name for the close button.",
+      "code": "<Alert variant=\"success\" title=\"Changes saved\" role=\"status\" dismissible dismissLabel=\"Dismiss saved changes message\" onDismiss={dismissAlert}>Your project settings are up to date.</Alert>"
+    }
+  ],
+  "slots": {
+    "children": {
+      "description": "Optional message body."
+    }
+  }
+}

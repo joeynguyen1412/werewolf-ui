@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "vitest"
@@ -24,9 +25,24 @@ const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => HTML_ESCAPE
 
 describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) => {
   const markup = renderToStaticMarkup(<ComponentDoc spec={spec} />)
+  const page = document.createElement("div")
+  page.innerHTML = markup
 
-  test("every h2 and h3 with an id is in the outline, in order", () => {
-    expect([...markup.matchAll(/<h[23][^>]* id="([^"]+)"/g)].map((m) => m[1])).toEqual(outline(spec))
+  test("every documentation h2 and h3 appears in the outline, in order", () => {
+    const headings = [...page.querySelectorAll("h2[data-doc-heading], h3[data-doc-heading]")]
+    expect(headings.map((heading) => heading.id)).toEqual(outline(spec))
+  })
+
+  test("titles within section demos name their own sections", () => {
+    const demos = page.querySelectorAll('section[data-slot="alert"], section[data-slot="empty-state"]')
+    for (const demo of demos) {
+      const titleId = demo.getAttribute("aria-labelledby")
+      expect(titleId).toBeTruthy()
+      const title = demo.querySelector("h3")
+      expect(title?.id).toBe(titleId)
+      expect(title?.textContent).toBeTruthy()
+      expect(outline(spec)).not.toContain(titleId)
+    }
   })
 
   test("On this page links to every outline item", () => {
@@ -47,7 +63,9 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
 
   test("variants show every value of every visual enum, labelled", () => {
     for (const [prop, p] of visualEnums(spec)) {
-      const group = markup.match(new RegExp(`<section[^>]*aria-labelledby="${variantId(prop)}"[^>]*>[\\s\\S]*?</section>`))?.[0] ?? ""
+      const section = page.querySelector(`section[aria-labelledby="${variantId(prop)}"]`)
+      expect(section, prop).not.toBeNull()
+      const group = section?.innerHTML ?? ""
       for (const value of p.values!) expect(group, `${prop}=${value}`).toContain(`>${value}</span>`)
       // A coded value also shows its human label (weekStartsOn 1 is Monday).
       for (const value of p.values!) {
@@ -59,7 +77,9 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
 
   test("the values of one enum share one preview cell, so they compare side by side", () => {
     for (const [prop] of visualEnums(spec)) {
-      const group = markup.match(new RegExp(`<section[^>]*aria-labelledby="${variantId(prop)}"[^>]*>[\\s\\S]*?</section>`))?.[0] ?? ""
+      const section = page.querySelector(`section[aria-labelledby="${variantId(prop)}"]`)
+      expect(section, prop).not.toBeNull()
+      const group = section?.innerHTML ?? ""
       expect(group.match(/bg-background-page/g), prop).toHaveLength(1)
     }
   })

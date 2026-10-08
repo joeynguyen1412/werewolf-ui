@@ -20,6 +20,8 @@ import {
   RulerIcon,
   SquaresFourIcon,
   TagIcon,
+  TextBIcon,
+  TrayIcon,
   TrashIcon,
   UserIcon,
 } from "@phosphor-icons/react"
@@ -149,10 +151,31 @@ import { Token } from "@/registry/werewolf/ui/token"
 import { Tokenizer } from "@/registry/werewolf/ui/tokenizer"
 import { Tooltip } from "@/registry/werewolf/ui/tooltip"
 
+import { Alert } from "@/registry/werewolf/ui/alert"
+import { Kbd, KbdGroup } from "@/registry/werewolf/ui/kbd"
+import { Toggle } from "@/registry/werewolf/ui/toggle"
+import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
+import { Link } from "@/registry/werewolf/ui/link"
+import { EmptyState } from "@/registry/werewolf/ui/empty-state"
+import { Command, CommandDialog, CommandGroup, CommandItem, CommandSeparator, CommandShortcut } from "@/registry/werewolf/ui/command"
 const ui = (file: string) => `@/components/ui/${file}`
 const ICONS = "@phosphor-icons/react"
 
 export const exampleScope: Record<string, { component: React.ElementType; from: string }> = {
+  CommandShortcut: { component: CommandShortcut, from: ui("command") },
+  CommandSeparator: { component: CommandSeparator, from: ui("command") },
+  CommandItem: { component: CommandItem, from: ui("command") },
+  CommandGroup: { component: CommandGroup, from: ui("command") },
+  CommandDialog: { component: CommandDialog, from: ui("command") },
+  Command: { component: Command, from: ui("command") },
+  EmptyState: { component: EmptyState, from: ui("empty-state") },
+  Link: { component: Link, from: ui("link") },
+  ToggleGroupItem: { component: ToggleGroupItem, from: ui("toggle-group") },
+  ToggleGroup: { component: ToggleGroup, from: ui("toggle-group") },
+  Toggle: { component: Toggle, from: ui("toggle") },
+  KbdGroup: { component: KbdGroup, from: ui("kbd") },
+  Kbd: { component: Kbd, from: ui("kbd") },
+  Alert: { component: Alert, from: ui("alert") },
   Accordion: { component: Accordion, from: ui("accordion") },
   AccordionItem: { component: AccordionItem, from: ui("accordion") },
   AccordionTrigger: { component: AccordionTrigger, from: ui("accordion") },
@@ -309,6 +332,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   CircleDashedIcon: { component: CircleDashedIcon, from: ICONS },
   CalendarBlankIcon: { component: CalendarBlankIcon, from: ICONS },
   TagIcon: { component: TagIcon, from: ICONS },
+  TextBIcon: { component: TextBIcon, from: ICONS },
+  TrayIcon: { component: TrayIcon, from: ICONS },
 }
 
 // Sample data a preview may read, such as alt={user.name} on Avatar. The printed code declares the same value.
@@ -317,7 +342,14 @@ export const sampleUser = { name: "Ada Lovelace" }
 // Handlers an example or preview may name, such as onRemove={removeToken}. The docs render examples without app
 // state, so they do nothing (pageHref only makes a same-page link); the printed code shows where the app's own
 // handler goes. The sample data rides along, so every render scope has it.
-export const exampleHandlers: Record<string, unknown> = {
+export const exampleHandlers = {
+  noIcon: null,
+  dismissAlert: () => {},
+  selectCommand: (_value: string) => {},
+  commandOpen: false,
+  setCommandOpen: (_open: boolean) => {},
+  openCommand: () => {},
+  createProject: () => {},
   removeToken: () => {},
   undo: () => {},
   goToPage: () => {},
@@ -335,8 +367,9 @@ export function importsFor(names: string[]): string[] {
   for (const n of names) {
     const entry = exampleScope[n]
     if (!entry) continue
-    if (!byModule.has(entry.from)) byModule.set(entry.from, new Set())
-    byModule.get(entry.from)!.add(n)
+    const names = byModule.get(entry.from) ?? new Set<string>()
+    names.add(n)
+    byModule.set(entry.from, names)
   }
   return [...byModule]
     .sort(([a], [b]) => (a.startsWith("@/") === b.startsWith("@/") ? a.localeCompare(b) : a.startsWith("@/") ? 1 : -1))

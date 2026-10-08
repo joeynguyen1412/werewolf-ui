@@ -25,6 +25,10 @@ const HUES: Record<string, string> = {
 };
 
 const vi: PreviewLabels = {
+  "toggle-group": {
+    type: { single: "Một lựa chọn", multiple: "Nhiều lựa chọn" },
+    dir: { ltr: "Trái sang phải", rtl: "Phải sang trái" },
+  },
   calendar: { weekStartsOn: WEEK_START },
   "date-picker": { weekStartsOn: WEEK_START },
   checkbox: {
