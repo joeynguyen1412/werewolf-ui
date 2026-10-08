@@ -5,9 +5,22 @@ import { renderToStaticMarkup } from "react-dom/server"
 
 import { parseJsx, printJsx, renderJsx } from "@/lib/jsx-lite"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
-import { controlsFor, hasPreview, propControls, previewCode, previewTree, defaultValues, inactiveControls, variantTrees, visualEnums } from "@/lib/previews"
+import {
+  AVATAR_SAMPLE_SRC,
+  PANEL_HIDDEN,
+  controlsFor,
+  hasPreview,
+  propControls,
+  previewCode,
+  previewTree,
+  defaultValues,
+  inactiveControls,
+  variantTrees,
+  visualEnums,
+  type Control,
+} from "@/lib/previews"
 import type { ComponentSpec } from "@/lib/spec"
-import { repoRoot } from "./helpers/tokens"
+import { buildTokens, repoRoot } from "./helpers/tokens"
 
 const specsDir = path.join(repoRoot, "components")
 const specs = fs
@@ -248,5 +261,178 @@ describe("variants", () => {
     const button = specs.find((s) => s.name === "button")!
     const lg = variantTrees(button, "size").find((t) => t.value === "lg")!
     expect(printJsx(lg.tree)).toContain('size="lg"')
+  })
+})
+
+describe("props panel: readable labels, unit selects, no-op controls hidden", () => {
+  const spec = (name: string) => specs.find((s) => s.name === name)!
+  const control = (name: string, prop: string) => controlsFor(spec(name)).find((c) => c.name === prop)
+  const select = (name: string, prop: string) => {
+    const c = control(name, prop)
+    expect(c?.kind, `${name}.${prop}`).toBe("select")
+    return c as Extract<Control, { kind: "select" }>
+  }
+  const code = (name: string, values: Record<string, string | boolean> = {}) =>
+    previewCode(previewTree(spec(name), { ...defaultValues(controlsFor(spec(name))), ...values }))
+  const html = (name: string, values: Record<string, string | boolean> = {}) =>
+    renderToStaticMarkup(
+      <>
+        {renderJsx(previewTree(spec(name), { ...defaultValues(controlsFor(spec(name))), ...values }), {
+          components: scopeComponents,
+          values: { ...exampleHandlers, open: true, setOpen: () => {} },
+        })}
+      </>
+    )
+
+  test.each(["calendar", "date-picker"])("%s weekStartsOn reads Sunday / Monday; the code prints the number", (name) => {
+    const c = select(name, "weekStartsOn")
+    expect(c.options).toEqual(["0", "1"])
+    expect(c.options.map((o) => c.labels?.[o])).toEqual(["Sunday", "Monday"])
+    const out = code(name, { weekStartsOn: "1" })
+    expect(out).toContain("weekStartsOn={1}")
+    expect(out).not.toContain("Monday")
+    expect(code(name)).not.toContain("weekStartsOn")
+  })
+
+  test("select dir and checkbox checked have human labels; the code keeps the prop value", () => {
+    const dir = select("select", "dir")
+    expect(dir.options.map((o) => dir.labels?.[o])).toEqual(["Left to right", "Right to left"])
+    expect(code("select", { dir: "rtl" })).toContain('dir="rtl"')
+    const checked = select("checkbox", "checked")
+    expect(checked.options.map((o) => checked.labels?.[o])).toEqual(["Off", "On", "Mixed"])
+    expect(code("checkbox", { checked: "indeterminate" })).toContain('defaultChecked="indeterminate"')
+  })
+
+  test.each(["popover", "dropdown-menu", "tooltip"])("%s sideOffset offers 4, 8 and 12 px only and prints a number", (name) => {
+    const c = select(name, "sideOffset")
+    expect(c.options).toEqual(["4", "8", "12"])
+    expect(c.options.map((o) => c.labels?.[o])).toEqual(["4 px", "8 px", "12 px"])
+    expect(c.default).toBe("4")
+    expect(code(name, { sideOffset: "8" })).toContain("sideOffset={8}")
+    expect(code(name)).not.toContain("sideOffset")
+  })
+
+  test("toast duration and tooltip delayDuration are selects with units; the code prints milliseconds", () => {
+    const duration = select("toast", "duration")
+    expect(duration.options).toEqual(["4000", "8000"])
+    expect(duration.options.map((o) => duration.labels?.[o])).toEqual(["4 s", "8 s"])
+    expect(duration.default).toBe("4000")
+    expect(code("toast", { duration: "8000" })).toContain("duration={8000}")
+    const delay = select("tooltip", "delayDuration")
+    expect(delay.options).toEqual(["0", "200", "700"])
+    expect(delay.options.map((o) => delay.labels?.[o])).toEqual(["0 ms", "200 ms", "700 ms"])
+    expect(delay.default).toBe("200")
+    expect(code("tooltip", { delayDuration: "700" })).toContain("delayDuration={700}")
+  })
+
+  test("token swatch picks a hue token, labelled, and prints var(--color-<hue>)", async () => {
+    const c = select("token", "swatch")
+    const hues = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"]
+    expect(c.options).toEqual(["none", ...hues.map((h) => `var(--color-${h})`)])
+    expect(c.labels?.none).toBe("None")
+    expect(c.labels?.["var(--color-blue)"]).toBe("Blue")
+    expect(c.default).toBe("none")
+    expect(code("token")).not.toContain("swatch")
+    expect(code("token", { swatch: "var(--color-blue)" })).toContain('swatch="var(--color-blue)"')
+    // Every option is a real token, never a raw color.
+    const { names } = await buildTokens()
+    for (const option of c.options.slice(1)) expect(names, option).toContain(option.slice("var(--".length, -1))
+  }, 60_000)
+
+  test("combobox and select defaultValue offer the preview's own items, plus None", () => {
+    const fruit = select("combobox", "defaultValue")
+    const items = (name: string, tag: string) => [...code(name, name === "select" ? { groups: false } : {}).matchAll(new RegExp(`<${tag} value="([^"]+)">([^<]+)<`, "g"))]
+    expect(fruit.options).toEqual(["none", ...items("combobox", "ComboboxItem").map((m) => m[1])])
+    for (const [, value, text] of items("combobox", "ComboboxItem")) expect(fruit.labels?.[value]).toBe(text)
+    expect(code("combobox")).not.toContain("defaultValue")
+    expect(code("combobox", { defaultValue: "mango" })).toContain('defaultValue="mango"')
+
+    const role = select("select", "defaultValue")
+    for (const [, value, text] of items("select", "SelectItem")) expect(role.labels?.[value]).toBe(text)
+    for (const [, value, text] of [...code("select", { groups: true }).matchAll(/<SelectItem value="([^"]+)">([^<]+)</g)]) {
+      expect(role.labels?.[value]).toBe(text)
+    }
+    expect(code("select", { defaultValue: "editor" })).toContain('defaultValue="editor"')
+    // Owner is not in the grouped list, so the code leaves it out instead of naming a missing item.
+    expect(code("select", { defaultValue: "owner", groups: true })).not.toContain("defaultValue")
+    expect([...inactiveControls("select", {})]).toContain("value")
+  })
+
+  const hidden: Record<string, string[]> = {
+    checkbox: ["name", "value", "required"],
+    switch: ["name", "value", "required"],
+    "radio-group": ["name", "required"],
+    select: ["name", "required"],
+    slider: ["name"],
+    field: ["name", "id"],
+    tokenizer: ["name"],
+    button: ["type", "asChild"],
+    avatar: ["alt", "src"],
+    spinner: ["label"],
+    separator: ["decorative"],
+    accordion: ["headingLevel"],
+    dialog: ["modal"],
+    popover: ["modal"],
+    "dropdown-menu": ["modal", "loop", "asChild"],
+    "date-picker": ["modal"],
+    input: ["readOnly"],
+    textarea: ["readOnly"],
+    breadcrumb: ["asChild"],
+    table: ["colSpan"],
+  }
+
+  test.each(Object.entries(hidden))("%s: props that change nothing on screen have no panel control", (name, props) => {
+    const names = controlsFor(spec(name)).map((c) => c.name)
+    for (const prop of props) {
+      expect(names, `${name}.${prop}`).not.toContain(prop)
+      // They stay documented: the Props table lists every spec prop.
+      expect(Object.keys(spec(name).props), `${name}.${prop}`).toContain(prop)
+    }
+    // The preview still renders with the spec defaults.
+    expect(html(name).length).toBeGreaterThan(0)
+  })
+
+  test("the hidden list matches the central map, and visible markers stay", () => {
+    for (const [name, props] of Object.entries(PANEL_HIDDEN)) {
+      for (const prop of props) expect(hidden[name], `${name}.${prop}`).toContain(prop)
+    }
+    expect(controlsFor(spec("field")).map((c) => c.name)).toContain("required")
+    expect(controlsFor(spec("label")).map((c) => c.name)).toContain("required")
+    expect(controlsFor(spec("input")).map((c) => c.name)).toContain("type")
+    expect(controlsFor(spec("breadcrumb"))).toEqual([])
+  })
+
+  test("avatar code always names the avatar with alt={user.name}; the photo switch sets the sample image", () => {
+    const out = code("avatar")
+    expect(out).toContain("alt={user.name}")
+    expect(out).toContain('const user = { name: "Ada Lovelace" }')
+    expect(out.indexOf("const user")).toBeLessThan(out.indexOf("<Avatar"))
+    expect(out).not.toContain("src=")
+    // The printed form stays inside the JSX subset.
+    const jsx = out.slice(out.indexOf("<Avatar"))
+    expect(printJsx(parseJsx(jsx))).toBe(jsx)
+    expect(html("avatar")).toContain('aria-label="Ada Lovelace"')
+    expect(control("avatar", "photo")).toMatchObject({ kind: "switch", default: false })
+    const photo = code("avatar", { photo: true })
+    expect(photo).toContain(`src="${AVATAR_SAMPLE_SRC}"`)
+    expect(photo).toContain(">AL</Avatar>")
+    for (const v of variantTrees(spec("avatar"), "size")) expect(printJsx(v.tree)).toContain("alt={user.name}")
+  })
+
+  test("the avatar sample is a self-made SVG in apps/docs/public, served from the site root", () => {
+    expect(AVATAR_SAMPLE_SRC.startsWith("/")).toBe(true)
+    const file = path.join(repoRoot, "apps/docs/public", AVATAR_SAMPLE_SRC)
+    expect(fs.existsSync(file)).toBe(true)
+    const svg = fs.readFileSync(file, "utf8")
+    expect(svg).toMatch(/^<svg\b/)
+    // No hotlinked or embedded stock image.
+    expect(svg).not.toMatch(/<image\b|href=|url\(/)
+  })
+
+  test("spinner code always prints label=\"Loading\"; accordion code never prints headingLevel", () => {
+    expect(code("spinner")).toContain('label="Loading"')
+    expect(code("spinner", { size: "lg" })).toContain('label="Loading"')
+    expect(code("accordion")).not.toContain("headingLevel")
+    expect(visualEnums(spec("accordion")).map(([n]) => n)).not.toContain("headingLevel")
   })
 })
