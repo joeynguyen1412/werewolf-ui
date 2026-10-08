@@ -23,26 +23,28 @@
       "The change applies at once. A choice that waits for Save is a Checkbox.",
       "On and off differ by the thumb's position as well as the fill, so the state never relies on color alone.",
       "The thumb slides only when the user allows motion; under prefers-reduced-motion it jumps.",
-      "The track is 20px (16px at sm) tall, but its hit area is size-target-min (24px on mouse, 44px on touch)."
+      "At default density on mouse the track is 16px (sm), 20px (md) or 24px (lg) tall, but its hit area is never smaller than size-target-min (24px on mouse, 44px on touch). On touch md and lg grow with size-element-md and -lg; sm keeps its look and relies on the hit area.",
+      "In a right-to-left page the thumb starts at the right and slides left when on."
     ]
   },
   "anatomy": {
-    "root": "The track: radius-full, control border on the sunken fill; on, the accent fills it to the edge. md is 36 by 20px, sm 28 by 16px.",
-    "thumb": "The thumb: a circle 2px from the inner edge, 14px (md) or 10px (sm), in the track's icon color: secondary when off, on-accent when on.",
+    "root": "The track: radius-full, control border on the sunken fill; on, the accent fills it to the edge. As wide as size-element-* and as tall as half of it plus the two borders, so it follows density and touch. Default density, mouse: sm 28 by 16px, md 36 by 20px, lg 44 by 24px; touch: md 44 by 24px, lg 48 by 26px.",
+    "thumb": "The thumb: a circle half of spacing-xs (2px) from the inner edge, the inside height minus spacing-xs: 10px (sm), 14px (md) or 18px (lg) at default density on mouse. It takes the track's icon color: secondary when off, on-accent when on.",
     "hitArea": "Transparent ::before centered on the track, never shorter than size-target-min (24px on mouse, 44px on touch).",
     "row": "With label: the row that holds the switch, then the Label and the description, gap-sm. Shared with Checkbox and RadioGroup.",
-    "label": "With label: a Label after the switch, level with it on its first line.",
-    "description": "With description: 13px secondary text under the label, gap-xs."
+    "label": "With label: a Label after the switch, level with it on its first line. 12px at sm, 13px at md, 14px at lg.",
+    "description": "With description: secondary text under the label, gap-xs, the same size as the label."
   },
   "props": {
     "size": {
       "type": "enum",
       "values": [
         "sm",
-        "md"
+        "md",
+        "lg"
       ],
       "default": "md",
-      "description": "md for settings pages; sm in dense rows such as a table."
+      "description": "Track width from size-element-*, so it follows density and touch; the label and description step with it (12, 13, 14px). md for settings pages; sm in dense rows and toolbars, such as a table or a props panel; lg next to lg Inputs and Buttons."
     },
     "label": {
       "type": "node",
@@ -117,8 +119,44 @@
       },
       "description": {
         "font-family": "font-family-sans",
-        "font-size": "font-size-sm",
         "color": "color-text-secondary"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "root": {
+            "width": "size-element-sm"
+          },
+          "label": {
+            "font-size": "font-size-xs"
+          },
+          "description": {
+            "font-size": "font-size-xs"
+          }
+        },
+        "md": {
+          "root": {
+            "width": "size-element-md"
+          },
+          "label": {
+            "font-size": "font-size-sm"
+          },
+          "description": {
+            "font-size": "font-size-sm"
+          }
+        },
+        "lg": {
+          "root": {
+            "width": "size-element-lg"
+          },
+          "label": {
+            "font-size": "font-size-md"
+          },
+          "description": {
+            "font-size": "font-size-md"
+          }
+        }
       }
     },
     "states": {
@@ -178,7 +216,8 @@
     "do": [
       "Use it for a setting that takes effect at once, and apply the change in onCheckedChange.",
       "Name the setting in the label, and say what on does in the description.",
-      "Use sm in dense rows, such as a table, where the name sits in another column (aria-label)."
+      "Use sm in dense rows and toolbars, such as a table or a props panel, where the name sits in another column (aria-label).",
+      "Match the size of the controls around it: md with md Inputs on a settings page, lg with lg Inputs and Buttons."
     ],
     "dont": [
       "Don't use it in a form that waits for Save; use Checkbox.",
@@ -201,8 +240,13 @@
     },
     {
       "title": "In a table row",
-      "description": "The name is in another column, so the switch takes aria-label.",
+      "description": "sm, for dense rows and toolbars. The name is in another column, so the switch takes aria-label.",
       "code": "<Switch size=\"sm\" aria-label=\"Enable the deploy webhook\" defaultChecked />"
+    },
+    {
+      "title": "Next to large controls",
+      "description": "lg matches lg Inputs and Buttons; the label and description step up with it (14px). The Variants section shows sm, md and lg side by side.",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-lg\">\n  <Input size=\"lg\" aria-label=\"Workspace name\" defaultValue=\"Acme\" />\n  <Switch\n    size=\"lg\"\n    label=\"Public workspace\"\n    description=\"Anyone with the link can view it.\"\n  />\n</div>"
     }
   ]
 }

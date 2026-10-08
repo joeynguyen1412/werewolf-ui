@@ -351,6 +351,17 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 - An agent test found most invalid classes were guessed element sizes (`h-element-xs`, `w-element-md`, bare t-shirt shorthand). The Tailwind output now has `w-element-sm/md/lg` with the same values as `h-element-*`, and `size-element-sm/md/lg` as a class (before, only the token existed). All read `--size-element-*`, so they follow density and the touch raise. No `xs` step: `sm` is the smallest control.
 - The 9 classes are listed in DESIGN.md 9 and skill rule 16. `apps/docs/test/element-sizes.test.ts` fails on any other element-size-like class in registry components, spec examples, the skill and DESIGN.md.
 
+## 2026-10-09: Switch sizes from the element scale (Joey asked; pending review)
+
+- Switch `size` is `sm`, `md` (default) or `lg`, the same prop name, values and default as Button, Input and Toggle, with `data-size` on the track. Checkbox and RadioGroup keep no size prop; this change touches Switch, the shared `LabelRow` (an optional size), the spec mapping and the site's Switch uses.
+- Track and thumb read tokens, not numeric steps: the track is as wide as `size-element-*` (`w-element-*`) and as tall as half of it plus the two borders, so its inside is 2:1. The thumb is the inside height minus `spacing-xs`, half of `spacing-xs` from the edge, and travels the track's width minus its height when on. At default density on mouse: sm 28 by 16px (thumb 10px), md 36 by 20px (14px), lg 44 by 24px (18px). sm and md are unchanged from before.
+- Touch and density follow the element scale like Button: on touch md is 44 by 24px (thumb 18px) and lg 48 by 26px (thumb 20px); sm keeps its look. Every size keeps the `size-target-min` hit area (24px on mouse, 44px on touch), so the rule for short controls holds without a size-specific case.
+- Label and description step one font size per size step, as Button's text does: 12px at sm, 13px at md (unchanged, the same as Checkbox, RadioGroup and Label), 14px at lg. The shared `LabelRow` takes an optional `size` for this; without it (Checkbox, RadioGroup) the markup is unchanged.
+- Right-to-left: the thumb now starts at the right and slides left (`rtl:` variants of the same offsets). Before, it moved right and left the track in an RTL page.
+- The spec mapping gains `width` (`w-element-*`), so the track width is a token binding.
+- Docs site: the props panel booleans stay `sm` (a dense toolbar next to `sm` Selects and Inputs); the home page settings card keeps `md`, now written out, next to its `md` Input. No other site page uses Switch.
+- Open for review: 12px labels at sm (a step below Button sm's 13px, to keep md at the 13px every form label uses).
+
 ## 2026-10-09: component token and prop audit (Forms)
 
 - ColorPicker: the Sheet preset size is `max-md:size-element-lg` instead of `max-md:size-(--size-element-lg)`, the size class from 2026-10-08. Same value.

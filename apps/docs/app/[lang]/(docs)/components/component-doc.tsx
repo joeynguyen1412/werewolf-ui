@@ -346,7 +346,7 @@ function ControlInput({
   onChange: (v: string | boolean) => void
 }) {
   const previewLabel = usePreviewLabel()
-  // sm, like the Select and Input next to it.
+  // sm, like the Select and Input next to it: the props panel is a dense toolbar.
   if (control.kind === "switch") {
     return (
       <Switch

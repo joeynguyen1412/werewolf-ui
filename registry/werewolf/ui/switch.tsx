@@ -27,10 +27,14 @@ const switchCva = cva(
   ],
   {
     variants: {
-      // Width and height include the 1px border; the thumb keeps 2px from the inner edge at both ends.
+      // Sizes come from the element scale, so they follow density and touch like Button: the track is as wide as
+      // size-element-* and as tall as half of it plus the two borders, so the inside of the track is 2:1. At default
+      // density: sm 28 by 16, md 36 by 20, lg 44 by 24 on mouse; on touch md is 44 by 24 and lg 48 by 26, sm keeps
+      // its look and relies on the hit area.
       size: {
-        sm: "h-4 w-7",
-        md: "h-5 w-9",
+        sm: "w-element-sm h-[calc(var(--size-element-sm)/2+2*var(--border-width))]",
+        md: "w-element-md h-[calc(var(--size-element-md)/2+2*var(--border-width))]",
+        lg: "w-element-lg h-[calc(var(--size-element-lg)/2+2*var(--border-width))]",
       },
     },
     defaultVariants: {
@@ -41,14 +45,32 @@ const switchCva = cva(
 
 const switchVariants = (...args: Parameters<typeof switchCva>) => cn(switchCva(...args))
 
-// Slides on transform only, and not at all under prefers-reduced-motion.
+// The thumb keeps half of spacing-xs (2px) from the inside edge all round: it is the inside height minus spacing-xs,
+// starts half of spacing-xs in, and travels the track's width minus its height when on. Slides on transform only, and
+// not at all under prefers-reduced-motion. In a right-to-left page it starts at the right and travels left.
 const switchThumbCva = cva(
-  "pointer-events-none block translate-x-0.5 rounded-full bg-current motion-safe:transition-transform motion-safe:duration-fast motion-safe:ease-standard",
+  [
+    "pointer-events-none block rounded-full bg-current motion-safe:transition-transform motion-safe:duration-fast motion-safe:ease-standard",
+    "translate-x-[calc(var(--spacing-xs)/2)] rtl:-translate-x-[calc(var(--spacing-xs)/2)]",
+  ],
   {
     variants: {
       size: {
-        sm: "size-2.5 data-[state=checked]:translate-x-3.5",
-        md: "size-3.5 data-[state=checked]:translate-x-4.5",
+        sm: [
+          "size-[calc(var(--size-element-sm)/2-var(--spacing-xs))]",
+          "data-[state=checked]:translate-x-[calc(var(--size-element-sm)/2-2*var(--border-width)+var(--spacing-xs)/2)]",
+          "rtl:data-[state=checked]:-translate-x-[calc(var(--size-element-sm)/2-2*var(--border-width)+var(--spacing-xs)/2)]",
+        ],
+        md: [
+          "size-[calc(var(--size-element-md)/2-var(--spacing-xs))]",
+          "data-[state=checked]:translate-x-[calc(var(--size-element-md)/2-2*var(--border-width)+var(--spacing-xs)/2)]",
+          "rtl:data-[state=checked]:-translate-x-[calc(var(--size-element-md)/2-2*var(--border-width)+var(--spacing-xs)/2)]",
+        ],
+        lg: [
+          "size-[calc(var(--size-element-lg)/2-var(--spacing-xs))]",
+          "data-[state=checked]:translate-x-[calc(var(--size-element-lg)/2-2*var(--border-width)+var(--spacing-xs)/2)]",
+          "rtl:data-[state=checked]:-translate-x-[calc(var(--size-element-lg)/2-2*var(--border-width)+var(--spacing-xs)/2)]",
+        ],
       },
     },
     defaultVariants: {
@@ -105,6 +127,7 @@ function Switch({
       descriptionId={descriptionId}
       required={props.required}
       disabled={props.disabled}
+      size={size ?? "md"}
       className={className}
     >
       {track}

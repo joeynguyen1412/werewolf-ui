@@ -119,7 +119,8 @@ function LiveDemo({ copy }: { copy: HomeCopy["demoUi"] }) {
               <Input placeholder={copy.card.namePlaceholder} />
             </FieldControl>
           </Field>
-          <Switch label={copy.card.notifications} defaultChecked />
+          {/* md, like the Input above it: a settings row in a form card. */}
+          <Switch size="md" label={copy.card.notifications} defaultChecked />
         </CardContent>
         <CardFooter>
           <Button variant="secondary">{copy.card.cancel}</Button>
