@@ -1,0 +1,210 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "sidebar",
+  "title": "Sidebar",
+  "description": "App shell navigation beside the page: a column of sections and items from the start edge, with a trigger that collapses it to a rail of icons (each named by a Tooltip) or hides it. Below the md breakpoint the same content opens in a Sheet.",
+  "status": "draft",
+  "element": "aside",
+  "a11y": {
+    "role": "navigation",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves from item to item; items are links or buttons in the page order."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "A button item activates; a link item follows its href."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the Sheet the sidebar becomes on a small screen."
+      }
+    ],
+    "notes": [
+      "The current page's item sets aria-current=\"page\" and its icon switches to the fill weight; the state never relies on color alone.",
+      "Each SidebarSection is a nav named by its label; on the icon rail the label stays as the nav's accessible name.",
+      "On the rail an item with an icon moves its label into a Tooltip and an sr-only span. Items without icons keep visible text. Mobile sheets always show full labels.",
+      "The Sheet names itself with an sr-only title; the trigger button carries the same name in aria-label.",
+      "Sidebar parts must sit inside a SidebarProvider; without it they throw."
+    ]
+  },
+  "anatomy": {
+    "root": "Sidebar: the desktop column, hidden below md, 256px wide (56px on the icon rail), bordered on the edge that faces the content.",
+    "header": "SidebarHeader: the block above the scrolling content, such as the workspace name.",
+    "content": "SidebarContent: the scrolling group of sections.",
+    "footer": "SidebarFooter: the block pinned at the end, with a Separator above it.",
+    "section": "SidebarSection: a nav of related items, named by its label.",
+    "label": "The section heading: 12px medium secondary text, hidden on the icon rail.",
+    "item": "SidebarItem: one destination, a link with href, a button without one, or any element with asChild. At least the md control height, 14px medium text, a Badge after the label with count.",
+    "icon": "The item's leading Phosphor icon at 20px, regular weight, filled on the active item.",
+    "trigger": "SidebarTrigger: a ghost icon button that collapses the sidebar on md and up, opens the Sheet below it, named by its label."
+  },
+  "props": {
+    "collapsed": {
+      "type": "boolean",
+      "description": "Set on SidebarProvider. The collapsed state, when you control it. Pair it with onCollapsedChange."
+    },
+    "defaultCollapsed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on SidebarProvider. Collapsed on first render."
+    },
+    "onCollapsedChange": {
+      "type": "function",
+      "description": "Set on SidebarProvider. Called with the next collapsed state."
+    },
+    "collapsible": {
+      "type": "enum",
+      "values": [
+        "icon",
+        "offcanvas",
+        "none"
+      ],
+      "default": "icon",
+      "description": "Set on SidebarProvider. icon keeps a rail of icons with Tooltips when collapsed; offcanvas hides the sidebar on desktop entirely; none fixes it open."
+    },
+    "side": {
+      "type": "enum",
+      "values": [
+        "left",
+        "right"
+      ],
+      "default": "left",
+      "description": "Set on SidebarProvider. The edge the sidebar sits on; the Sheet opens from the same edge."
+    },
+    "active": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on SidebarItem. The page this item points to: aria-current=\"page\", a sunken fill, and the fill icon weight."
+    },
+    "asChild": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on SidebarItem. Renders the item as the single child element, typically a router link."
+    },
+    "href": {
+      "type": "string",
+      "description": "Set on SidebarItem. With it the item is a link; without it a button."
+    },
+    "count": {
+      "type": "number",
+      "description": "Set on SidebarItem. A number after the label in a Badge; on the rail it moves into the Tooltip."
+    },
+    "leadingIcon": {
+      "type": "node",
+      "description": "Set on SidebarItem. The Phosphor icon before the label, 20px regular; the active item renders it filled."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on SidebarItem. The item cannot activate and dims, including links and slotted router links. Disabled items leave the tab order."
+    }
+  },
+  "slots": {
+    "header": {
+      "description": "SidebarHeader above the scrolling content.",
+      "required": false
+    },
+    "content": {
+      "description": "SidebarContent with one or more SidebarSection of SidebarItem.",
+      "required": true
+    },
+    "footer": {
+      "description": "SidebarFooter pinned at the end.",
+      "required": false
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "focus-visible",
+    "disabled"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-surface",
+        "border-color": "color-border"
+      },
+      "header": {
+        "padding": "spacing-md",
+        "gap": "spacing-sm"
+      },
+      "content": {
+        "padding": "spacing-md",
+        "gap": "spacing-lg"
+      },
+      "footer": {
+        "padding": "spacing-md",
+        "gap": "spacing-md"
+      },
+      "label": {
+        "padding-inline": "spacing-sm",
+        "padding-block": "spacing-xs",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary"
+      },
+      "item": {
+        "min-height": "size-element-md",
+        "padding-inline": "spacing-sm",
+        "gap": "spacing-sm",
+        "border-radius": "radius-element",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-md",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      }
+    },
+    "states": {
+      "hover": {
+        "item": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "focus-visible": {
+        "item": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "item": {
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Give every section a label; it names the nav and orients the reader.",
+      "Mark exactly one item active, the page the user is on.",
+      "Keep the footer for identity and account actions, not navigation."
+    ],
+    "dont": [
+      "Don't switch between views of the same content; use Tabs.",
+      "Don't put controls other than items inside the content; put them in the header or footer.",
+      "Don't nest a sidebar inside a sidebar."
+    ]
+  },
+  "examples": [
+    {
+      "title": "App navigation",
+      "code": "<SidebarProvider>\n  <SidebarTrigger label=\"Toggle navigation\" />\n  <Sidebar>\n    <SidebarHeader>\n      <p className=\"px-sm font-sans text-md font-medium text-text-primary\">Acme</p>\n    </SidebarHeader>\n    <SidebarContent>\n      <SidebarSection label=\"Workspace\">\n        <SidebarItem active leadingIcon={<HouseIcon size={20} weight=\"regular\" />} href=\"#\">\n          Overview\n        </SidebarItem>\n        <SidebarItem leadingIcon={<ChartLineIcon size={20} weight=\"regular\" />} href=\"#\">\n          Reports\n        </SidebarItem>\n      </SidebarSection>\n      <SidebarSection label=\"Account\">\n        <SidebarItem leadingIcon={<GearSixIcon size={20} weight=\"regular\" />} count={2} href=\"#\">\n          Settings\n        </SidebarItem>\n      </SidebarSection>\n    </SidebarContent>\n    <SidebarFooter>\n      <Button variant=\"secondary\" className=\"w-full\">Invite people</Button>\n    </SidebarFooter>\n  </Sidebar>\n</SidebarProvider>"
+    },
+    {
+      "title": "Offcanvas with a trigger",
+      "description": "collapsible offcanvas hides the sidebar on desktop; the trigger toggles it and opens the Sheet on a small screen.",
+      "code": "<SidebarProvider collapsible=\"offcanvas\" defaultCollapsed>\n  <SidebarTrigger label=\"Toggle navigation\" />\n  <Sidebar>\n    <SidebarContent>\n      <SidebarSection label=\"Menu\">\n        <SidebarItem leadingIcon={<SquaresFourIcon size={20} weight=\"regular\" />} active>\n          Projects\n        </SidebarItem>\n      </SidebarSection>\n    </SidebarContent>\n  </Sidebar>\n</SidebarProvider>"
+    }
+  ]
+}

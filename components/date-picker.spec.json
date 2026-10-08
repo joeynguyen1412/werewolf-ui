@@ -1,0 +1,133 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "date-picker",
+  "title": "DatePicker",
+  "description": "A field-looking trigger that opens a Calendar in a popover, for picking one date in a form. It takes the same value props as Calendar.",
+  "status": "draft",
+  "element": "button",
+  "a11y": {
+    "role": "button",
+    "keyboard": [
+      {
+        "keys": "Space, Enter",
+        "action": "On the trigger, opens the popover and focuses the selected day, or today."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the popover and returns focus to the trigger."
+      }
+    ],
+    "notes": [
+      "The trigger opens a dialog named by aria-label or the placeholder; inside it, the Calendar grid keeps its own keyboard model.",
+      "A picked date closes the dialog and focus returns to the trigger.",
+      "The trigger accepts id, aria-label and aria-describedby, so a Label and a hint can name and describe it like any field."
+    ]
+  },
+  "anatomy": {
+    "root": "The trigger button: the same field look as Input md.",
+    "icon": "A decorative Phosphor CalendarBlank icon at the start, 16px, regular, secondary.",
+    "label": "The picked date, formatted long, or the placeholder in secondary text.",
+    "content": "The Popover that holds a Calendar."
+  },
+  "props": {
+    "value": {
+      "type": "string",
+      "description": "The picked Date, when you control it. An explicit undefined clears the selection; omitting value uses internal state. Pair it with onValueChange."
+    },
+    "defaultValue": {
+      "type": "string",
+      "description": "The Date picked on first render, when you don't control it."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "Called with the picked Date, or undefined when the user unpicks it."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "true disables the trigger; a function receives a Date and disables single days in the Calendar, such as weekends or past dates."
+    },
+    "minDate": {
+      "type": "string",
+      "description": "No day before this Date can be picked or navigated to."
+    },
+    "maxDate": {
+      "type": "string",
+      "description": "No day after this Date can be picked or navigated to."
+    },
+    "locale": {
+      "type": "string",
+      "description": "A date-fns Locale for the trigger text and the Calendar's month and weekday names. The default is enUS."
+    },
+    "weekStartsOn": {
+      "type": "enum",
+      "values": ["0", "1"],
+      "description": "The first day of the week in the Calendar: 0 Sunday or 1 Monday. Follows the locale when not set."
+    },
+    "placeholder": {
+      "type": "string",
+      "default": "Pick a date",
+      "description": "Text shown in the trigger while no date is picked. It also names the dialog when there is no aria-label."
+    },
+    "modal": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the open popover blocks interaction with the rest of the page."
+    }
+  },
+  "slots": {},
+  "states": ["default", "focus-visible", "disabled"],
+  "tokens": {
+    "base": {
+      "root": {
+        "height": "size-element-md",
+        "border-radius": "radius-element",
+        "border-color": "color-border-control",
+        "background-color": "color-background-sunken",
+        "color": "color-text-primary",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      }
+    },
+    "states": {
+      "focus-visible": {
+        "root": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "root": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use DatePicker in forms, next to Input fields with the same md size.",
+      "Name it with a Label pointing at its id, and describe it with aria-describedby, like any field.",
+      "Disable days that can never be picked, such as past days or closed days, over a minDate and maxDate."
+    ],
+    "dont": [
+      "Don't use it when the date is the whole screen; put a Calendar on the page instead.",
+      "Don't put long text in the trigger; it shows one formatted date.",
+      "Don't use it for dates the user knows by heart, such as a birth date; an Input is faster."
+    ]
+  },
+  "examples": [
+    {
+      "title": "In a form",
+      "description": "The trigger has the field look, and the grid opens in a popover.",
+      "code": "<DatePicker placeholder=\"When does it start?\" />"
+    }
+  ]
+}

@@ -49,6 +49,8 @@ import {
 } from "@/registry/werewolf/ui/breadcrumb"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
+import { Calendar } from "@/registry/werewolf/ui/calendar"
+import { DatePicker } from "@/registry/werewolf/ui/date-picker"
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/registry/werewolf/ui/card"
 import {
@@ -111,6 +113,16 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/registry/werewolf/ui/sheet"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarItem,
+  SidebarProvider,
+  SidebarSection,
+  SidebarTrigger,
+} from "@/registry/werewolf/ui/sidebar"
 import { Skeleton } from "@/registry/werewolf/ui/skeleton"
 import { Slider } from "@/registry/werewolf/ui/slider"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
@@ -162,6 +174,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   BreadcrumbPage: { component: BreadcrumbPage, from: ui("breadcrumb") },
   BreadcrumbSeparator: { component: BreadcrumbSeparator, from: ui("breadcrumb") },
   BreadcrumbEllipsis: { component: BreadcrumbEllipsis, from: ui("breadcrumb") },
+  Calendar: { component: Calendar, from: ui("calendar") },
+  DatePicker: { component: DatePicker, from: ui("date-picker") },
   Button: { component: Button, from: ui("button") },
   Card: { component: Card, from: ui("card") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
@@ -234,6 +248,14 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   SheetDescription: { component: SheetDescription, from: ui("sheet") },
   SheetFooter: { component: SheetFooter, from: ui("sheet") },
   SheetClose: { component: SheetClose, from: ui("sheet") },
+  SidebarProvider: { component: SidebarProvider, from: ui("sidebar") },
+  Sidebar: { component: Sidebar, from: ui("sidebar") },
+  SidebarTrigger: { component: SidebarTrigger, from: ui("sidebar") },
+  SidebarHeader: { component: SidebarHeader, from: ui("sidebar") },
+  SidebarContent: { component: SidebarContent, from: ui("sidebar") },
+  SidebarFooter: { component: SidebarFooter, from: ui("sidebar") },
+  SidebarSection: { component: SidebarSection, from: ui("sidebar") },
+  SidebarItem: { component: SidebarItem, from: ui("sidebar") },
   Skeleton: { component: Skeleton, from: ui("skeleton") },
   Slider: { component: Slider, from: ui("slider") },
   Spinner: { component: Spinner, from: ui("spinner") },

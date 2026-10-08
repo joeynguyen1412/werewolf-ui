@@ -158,6 +158,24 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  calendar: {
+    // Date props (value, defaultValue, minDate, maxDate, locale) have no preview control; the controls below cover
+    // the rest.
+    content: [],
+    build: (spec, v) => {
+      const { disabled, weekStartsOn } = propAttrs(spec, v, ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange"])
+      return [el("Calendar", { disabled, weekStartsOn: toNumber(weekStartsOn) })]
+    },
+  },
+  "date-picker": {
+    // Date props (value, defaultValue, minDate, maxDate, locale) have no preview control; the controls below cover
+    // the rest.
+    content: [],
+    build: (spec, v) => {
+      const { disabled, weekStartsOn, modal } = propAttrs(spec, v, ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange"])
+      return [el("DatePicker", { placeholder: String(v.placeholder) || "Pick a date", disabled, weekStartsOn: toNumber(weekStartsOn), modal, className: "max-w-md" })]
+    },
+  },
   button: {
     content: [text("label", "Save"), choice("icon", ["none", "leading", "trailing"], "none")],
     build: (spec, v) => {
@@ -571,6 +589,39 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  sidebar: {
+    // The trigger in the preview collapses the sidebar; collapsed, defaultCollapsed and asChild have no control.
+    content: [text("label", "Workspace")],
+    build: (spec, v) => {
+      const { collapsible, side } = propAttrs(
+        spec,
+        v,
+        ["collapsed", "defaultCollapsed", "onCollapsedChange", "asChild", "active", "href", "count", "disabled"]
+      )
+      const href = String(v.href || "#")
+      const count = v.count === "" ? undefined : toNumber(v.count)
+      const firstAttrs = { active: v.active === true || undefined, count, href }
+      return [
+        el(
+          "SidebarProvider",
+          { collapsible, side, defaultCollapsed: v.defaultCollapsed === true || undefined },
+          el("SidebarTrigger", { label: "Toggle navigation" }),
+          el("Sidebar", {}, el(
+            "SidebarContent",
+            {},
+            el(
+              "SidebarSection",
+              { label: String(v.label) || "Workspace" },
+              el("SidebarItem", { ...firstAttrs, leadingIcon: icon("HouseIcon", 20) }, "Overview"),
+              el("SidebarItem", { href, leadingIcon: icon("ChartLineIcon", 20) }, "Reports"),
+              el("SidebarItem", { href, disabled: v.disabled === true || undefined, leadingIcon: icon("GearSixIcon", 20) }, "Settings")
+            ),
+            el("SidebarSection", { label: "Account" }, el("SidebarItem", { href, leadingIcon: icon("UserIcon", 20) }, "Profile"))
+          ))
+        ),
+      ]
+    },
+  },
   skeleton: {
     // Each shape in the layout it stands in for: lines of text, an avatar, an image. lines only applies to text.
     content: [],
@@ -875,6 +926,9 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   // The preview shows the toast with the page's own state.
   if (name === "toast") return new Set(["open"])
   if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])
+  // The trigger owns collapse state; changing an initial default would not update a mounted provider.
+  if (name === "sidebar") return new Set(["collapsed", "defaultCollapsed", "asChild"])
+  if (name === "calendar" || name === "date-picker") return new Set(["value", "defaultValue", "minDate", "maxDate", "locale"])
   if (name === "skeleton" && values.shape !== "text") return new Set(["lines"])
   if (name === "field" && values.required === true) return new Set(["optional"])
   if (name === "token") {
@@ -894,11 +948,15 @@ export function previewTree(spec: ComponentSpec, values: Values): JsxNode[] {
 // Native HTML enums (button and input type, reading direction) change behavior, not looks, so Variants skips them.
 const NATIVE_ENUMS = new Set(["type", "dir"])
 
+// Enums that only change what opens behind a trigger; every copy of the closed trigger would look the same.
+const HIDDEN_ENUMS: Record<string, Set<string>> = { "date-picker": new Set(["weekStartsOn"]) }
+
 /** Enum props shown in the Variants section, in spec order. Needs a preview template to render them. */
 export function visualEnums(spec: ComponentSpec): [string, PropSpec][] {
   if (!hasPreview(spec.name)) return []
   return Object.entries(spec.props).filter(
-    ([name, p]) => p.type === "enum" && !NATIVE_ENUMS.has(name) && (p.values?.length ?? 0) > 0
+    ([name, p]) =>
+      p.type === "enum" && !NATIVE_ENUMS.has(name) && !HIDDEN_ENUMS[spec.name]?.has(name) && (p.values?.length ?? 0) > 0
   )
 }
 

@@ -204,5 +204,18 @@
 - The spec mapping gains the part `gloss` and the properties `gloss-highlight` and `gloss-shade`; both map to the `gloss-on-<solid>` class.
 - Native: the gloss layers ship as alpha colors like the other overlays. A SwiftUI and Compose helper is not built. Glossy success and warning are not in scope.
 
+## 2026-10-08 (calendar and sidebar audit)
+- Calendar / DatePicker and Sidebar remain proposed, pending review. The audit carries the local `feat/calendar-sidebar` work onto current main in `fix/calendar-sidebar-audit`; it adds no public tokens.
+- Calendar and DatePicker distinguish an omitted `value` (internal state) from an explicit `value={undefined}` (controlled empty selection). Their initial month contains the selected date unless the caller supplies a month. DatePicker forwards button attributes for labels and hints, names its dialog, focuses a day on open, and restores trigger focus on close.
+- Sidebar items preserve the caller's link element with `asChild`. Disabled links suppress activation and leave the tab order; native anchors lose their destination, while router adapters retain required destination props. An offcanvas sidebar is inert while hidden. Mobile sheets show full labels regardless of desktop collapse, return focus to their trigger, and close when the viewport reaches md.
+- Docs previews include navigation triggers and pass icons through `leadingIcon`. Controls that require Date or locale objects, controlled state, or a different composition stay inactive. Calendar's placeholder has one control.
+- Open scope from the backlog: range selection, additional field variants and the sidebar keyboard shortcut remain planned. No shortcut is claimed or assigned by this audit.
+
+## 2026-10-08 (calendar and date picker split)
+- Calendar and DatePicker are two registry components with their own docs pages: `calendar` (the inline month grid) and `date-picker` (the field trigger that opens a Calendar in a Popover). `date-picker` depends on `calendar` and `popover`; `calendar` no longer depends on `popover`.
+- Each has its own spec. The trigger tokens move from `calendar.spec.json` to `date-picker.spec.json` unchanged; no public token is added or renamed.
+- DatePicker takes Calendar's value props (`value`, `defaultValue`, `onValueChange`, `disabled`, `minDate`, `maxDate`, `locale`, `weekStartsOn`) plus `placeholder` and `modal`. Its behavior is unchanged.
+- `weekStartsOn` takes only `0` (Sunday) or `1` (Monday) on both components (Joey). Unset, it still follows the locale.
+
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).

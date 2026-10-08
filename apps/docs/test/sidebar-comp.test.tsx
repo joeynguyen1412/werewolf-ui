@@ -1,0 +1,405 @@
+// @vitest-environment jsdom
+// Markup and token bindings, then collapsing and the small-screen Sheet in jsdom. Checklist: the sidebar lands on
+// navigation landmarks and names every icon-only control.
+import { HouseIcon } from "@phosphor-icons/react"
+import { act } from "react"
+import { createRoot, type Root } from "react-dom/client"
+import { renderToStaticMarkup } from "react-dom/server"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+
+import spec from "../../../components/sidebar.spec.json"
+import { bindingsFor, type ComponentSpec } from "@/lib/spec"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarItem,
+  SidebarProvider,
+  SidebarSection,
+  SidebarTrigger,
+  sidebarClassName,
+  sidebarContentClassName,
+  sidebarFooterClassName,
+  sidebarHeaderClassName,
+  sidebarItemActiveClassName,
+  sidebarItemClassName,
+  sidebarItemRailClassName,
+  sidebarSectionClassName,
+  sidebarSectionLabelClassName,
+} from "@/registry/werewolf/ui/sidebar"
+
+const sidebarSpec = spec as ComponentSpec
+
+function Nav(props: Partial<React.ComponentProps<typeof SidebarProvider>>) {
+  return (
+    <SidebarProvider {...props}>
+      <SidebarTrigger />
+      <Sidebar>
+        <SidebarHeader>
+          <p className="px-sm font-sans text-md font-medium text-text-primary">Acme</p>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarSection label="Workspace">
+            <SidebarItem active leadingIcon={<HouseIcon size={20} weight="regular" />} href="/overview">
+              Overview
+            </SidebarItem>
+            <SidebarItem leadingIcon={<HouseIcon size={20} weight="regular" />} href="/reports" count={3}>
+              Reports
+            </SidebarItem>
+          </SidebarSection>
+        </SidebarContent>
+        <SidebarFooter>
+          <SidebarItem href="/settings">Settings</SidebarItem>
+        </SidebarFooter>
+      </Sidebar>
+    </SidebarProvider>
+  )
+}
+
+describe("Sidebar markup", () => {
+  test("the desktop column is an aside with named nav sections and link items", () => {
+    const out = renderToStaticMarkup(<Nav />)
+    expect(out).toMatch(/<aside data-slot="sidebar"[^>]*>/)
+    expect(out).toMatch(/<nav data-slot="sidebar-section" aria-label="Workspace"[^>]*>/)
+    expect(out).toMatch(/<div data-slot="sidebar-section-label"[^>]*>Workspace<\/div>/)
+    expect(out.match(/<a data-slot="sidebar-item"[^>]*href="/g)).toHaveLength(3)
+  })
+
+  test("the active item marks the current page and shows its count in a Badge", () => {
+    const out = renderToStaticMarkup(<Nav />)
+    expect(out).toMatch(/<a data-slot="sidebar-item" data-active="true" aria-current="page"[^>]*href="\/overview"/)
+    expect(out).toMatch(/<span data-slot="sidebar-item-count"[^>]*>3<\/span>/)
+  })
+
+  test("an item without href is a button, and the footer sits under a separator", () => {
+    const out = renderToStaticMarkup(
+      <SidebarProvider>
+        <Sidebar>
+          <SidebarContent>
+            <SidebarItem>A destination</SidebarItem>
+          </SidebarContent>
+          <SidebarFooter>
+            <SidebarItem href="/settings">Settings</SidebarItem>
+          </SidebarFooter>
+        </Sidebar>
+      </SidebarProvider>
+    )
+    expect(out).toMatch(/<button data-slot="sidebar-item"[^>]*type="button"/)
+    expect(out).toMatch(/data-slot="separator"/)
+  })
+
+  test("the icon rail hides the labels and names each item in screen-reader text", () => {
+    const out = renderToStaticMarkup(<Nav defaultCollapsed />)
+    expect(out).toMatch(/data-slot="sidebar-item"[^>]*class="[^"]*justify-center/)
+    expect(out).toMatch(/<span class="sr-only">Overview<\/span>/)
+    expect(out).toMatch(/<span class="sr-only">Reports \(3\)<\/span>/)
+    // The section label is gone; the nav keeps its accessible name.
+    expect(out).not.toMatch(/data-slot="sidebar-section-label"/)
+    expect(out).toMatch(/aria-label="Workspace"/)
+  })
+
+  test.each([false, true])("asChild keeps the router link and its label when collapsed=%s", (collapsed) => {
+    const out = renderToStaticMarkup(
+      <SidebarProvider defaultCollapsed={collapsed}>
+        <SidebarItem asChild leadingIcon={<HouseIcon size={20} weight="regular" />} count={3}>
+          <a href="/reports">Reports</a>
+        </SidebarItem>
+      </SidebarProvider>
+    )
+    const doc = new DOMParser().parseFromString(out, "text/html")
+    const item = doc.querySelector('[data-slot="sidebar-item"]')!
+    expect(item.tagName).toBe("A")
+    expect(item.getAttribute("href")).toBe("/reports")
+    expect(item.textContent).toContain("Reports")
+    expect(item.querySelector("a")).toBeNull()
+  })
+
+  test("an iconless item keeps a visible label on the rail", () => {
+    const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Nav defaultCollapsed />), "text/html")
+    const settings = doc.querySelector('[href="/settings"]')!
+    expect(settings.querySelector('[data-slot="sidebar-item-label"]')?.textContent).toBe("Settings")
+    expect(settings.querySelector(".sr-only")).toBeNull()
+  })
+
+  test("offcanvas collapse removes the desktop column from the flow and keyboard navigation", () => {
+    const out = renderToStaticMarkup(<Nav collapsible="offcanvas" defaultCollapsed />)
+    expect(out).toMatch(/class="[^"]*w-0 overflow-hidden/)
+    expect(out).toContain('inert=""')
+    expect(out).toContain('aria-hidden="true"')
+  })
+})
+
+describe("Sidebar in the browser", () => {
+  let container: HTMLDivElement
+  let root: Root
+
+  beforeEach(() => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    container.remove()
+    vi.unstubAllGlobals()
+  })
+
+  const items = () => [...container.querySelectorAll('[data-slot="sidebar-item"]')] as HTMLElement[]
+
+  test("the desktop trigger collapses and expands, and onCollapsedChange reports it", async () => {
+    const changes: boolean[] = []
+    await act(async () => root.render(<Nav onCollapsedChange={(c) => changes.push(c)} />))
+    const trigger = container.querySelector('[data-slot="button"][aria-label="Toggle sidebar"]') as HTMLButtonElement
+    expect(trigger.className).toContain("md:inline-flex")
+    await act(async () => trigger.click())
+    expect(changes).toEqual([true])
+    expect(container.querySelector('[data-slot="sidebar"]')!.className).toContain("w-14")
+    await act(async () => trigger.click())
+    expect(changes).toEqual([true, false])
+  })
+
+  test("the small-screen trigger opens the Sheet with the same items and an Escape closes it", async () => {
+    await act(async () => root.render(<Nav />))
+    const triggers = [...container.querySelectorAll('[data-slot="button"][aria-label="Toggle sidebar"]')] as HTMLButtonElement[]
+    const mobile = triggers.find((t) => t.className.includes("md:hidden"))!
+    await act(async () => mobile.click())
+    const sheet = document.querySelector('[data-slot="sheet-content"]') as HTMLElement
+    expect(sheet).not.toBeNull()
+    expect(sheet.getAttribute("data-side")).toBe("left")
+    expect(sheet.querySelectorAll('[data-slot="sidebar-item"]')).toHaveLength(3)
+    expect(sheet.querySelector('[data-slot="sheet-title"]')!.className).toContain("sr-only")
+    await act(async () => {
+      sheet.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+    })
+    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull()
+  })
+
+  test("a disabled button item can't be pressed; a link item is not disabled", async () => {
+    let pressed = 0
+    await act(async () =>
+      root.render(
+        <SidebarProvider>
+          <Sidebar>
+            <SidebarContent>
+              <SidebarItem disabled onClick={() => pressed++}>
+                Locked
+              </SidebarItem>
+            </SidebarContent>
+          </Sidebar>
+        </SidebarProvider>
+      )
+    )
+    const item = items()[0] as HTMLButtonElement
+    expect(item.disabled).toBe(true)
+    await act(async () => item.click())
+    expect(pressed).toBe(0)
+    const out = renderToStaticMarkup(<Nav />)
+    expect(out).not.toMatch(/aria-disabled="true"/)
+  })
+
+  test.each([false, true])("disabled links suppress navigation and handlers with asChild=%s", async (asChild) => {
+    const pressed = vi.fn()
+    await act(async () => root.render(
+      <SidebarProvider>
+        {asChild ? (
+          <SidebarItem asChild disabled onClick={pressed}>
+            <a href="#locked" onClick={pressed}>Locked</a>
+          </SidebarItem>
+        ) : <SidebarItem href="#locked" disabled onClick={pressed}>Locked</SidebarItem>}
+      </SidebarProvider>
+    ))
+    const item = items()[0]
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true })
+    await act(async () => item.dispatchEvent(click))
+    expect(pressed).not.toHaveBeenCalled()
+    expect(click.defaultPrevented).toBe(true)
+    expect(item.getAttribute("aria-disabled")).toBe("true")
+    expect(item.getAttribute("href")).toBeNull()
+    expect(item.tabIndex).toBe(-1)
+  })
+
+  test("trigger click handlers compose with toggling and can prevent it", async () => {
+    const clicked = vi.fn()
+    const changed = vi.fn()
+    await act(async () => root.render(
+      <SidebarProvider onCollapsedChange={changed}>
+        <SidebarTrigger onClick={clicked} />
+      </SidebarProvider>
+    ))
+    const trigger = container.querySelector("button")!
+    await act(async () => trigger.click())
+    expect(clicked).toHaveBeenCalledOnce()
+    expect(changed).toHaveBeenCalledWith(true)
+    await act(async () => root.render(
+      <SidebarProvider onCollapsedChange={changed}>
+        <SidebarTrigger onClick={(event) => event.preventDefault()} />
+      </SidebarProvider>
+    ))
+    await act(async () => trigger.click())
+    expect(changed).toHaveBeenCalledOnce()
+  })
+
+  test("a disabled router adapter keeps its required destination but cannot activate", async () => {
+    const pressed = vi.fn()
+    function RouterLink({ href, ...props }: React.ComponentProps<"a">) {
+      if (href === undefined) throw new Error("A router link needs its destination")
+      return <a {...props} href={href} />
+    }
+    await act(async () => root.render(
+      <SidebarProvider>
+        <SidebarItem asChild disabled>
+          <RouterLink href="#locked" onClick={pressed}>Locked</RouterLink>
+        </SidebarItem>
+      </SidebarProvider>
+    ))
+    const item = items()[0]
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true })
+    await act(async () => item.dispatchEvent(click))
+    expect(pressed).not.toHaveBeenCalled()
+    expect(click.defaultPrevented).toBe(true)
+    expect(item.tabIndex).toBe(-1)
+  })
+
+  test("the mobile Sheet shows full labels after desktop collapse and returns focus on close", async () => {
+    await act(async () => root.render(<Nav defaultCollapsed />))
+    const mobile = [...container.querySelectorAll("button")].find((button) => button.className.includes("md:hidden"))!
+    await act(async () => { mobile.focus(); mobile.click() })
+    const sheet = document.querySelector('[data-slot="sheet-content"]')!
+    expect(sheet.querySelector('[data-slot="sidebar-section-label"]')?.textContent).toBe("Workspace")
+    expect(sheet.querySelector('[data-slot="sidebar-item-label"]')?.textContent).toBe("Overview")
+    await act(async () => sheet.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })))
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 10)))
+    expect(document.activeElement).toBe(mobile)
+  })
+
+  test("using an item in the mobile Sheet closes it, also for a router link that prevents the default", async () => {
+    await act(async () =>
+      root.render(
+        <SidebarProvider>
+          <SidebarTrigger />
+          <Sidebar>
+            <SidebarContent>
+              <SidebarSection label="Workspace">
+                <SidebarItem asChild>
+                  <a href="/reports" onClick={(event) => event.preventDefault()}>Reports</a>
+                </SidebarItem>
+              </SidebarSection>
+            </SidebarContent>
+          </Sidebar>
+        </SidebarProvider>
+      )
+    )
+    const mobile = [...container.querySelectorAll("button")].find((button) => button.className.includes("md:hidden"))!
+    await act(async () => mobile.click())
+    const sheet = document.querySelector('[data-slot="sheet-content"]')!
+    const link = sheet.querySelector('[data-slot="sidebar-item"]') as HTMLAnchorElement
+    await act(async () => link.click())
+    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull()
+  })
+
+  test("the mobile Sheet closes when the viewport becomes desktop", async () => {
+    const media = new EventTarget() as MediaQueryList
+    Object.defineProperty(media, "matches", { value: false, writable: true })
+    vi.stubGlobal("matchMedia", vi.fn(() => media))
+    await act(async () => root.render(<Nav />))
+    const mobile = [...container.querySelectorAll("button")].find((button) => button.className.includes("md:hidden"))!
+    await act(async () => mobile.click())
+    expect(document.querySelector('[data-slot="sheet-content"]')).not.toBeNull()
+    Object.defineProperty(media, "matches", { value: true })
+    await act(async () => media.dispatchEvent(new Event("change")))
+    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull()
+  })
+
+  test("a rich label and count stay readable in the rail tooltip", async () => {
+    await act(async () => root.render(
+      <SidebarProvider defaultCollapsed>
+        <SidebarItem href="#reports" leadingIcon={<HouseIcon size={20} weight="regular" />} count={3}>
+          <strong>Reports</strong>
+        </SidebarItem>
+      </SidebarProvider>
+    ))
+    await act(async () => items()[0].focus())
+    expect(document.querySelector('[role="tooltip"]')?.textContent).toBe("Reports (3)")
+  })
+
+  test("an item outside a SidebarProvider throws instead of rendering unnamed", () => {
+    expect(() => renderToStaticMarkup(<SidebarItem href="/x">Orphan</SidebarItem>)).toThrow(/SidebarProvider/)
+  })
+
+  test("the active item's icon switches to the fill weight", async () => {
+    const FillSpy = (props: { weight?: string }) => <i data-weight={props.weight ?? "regular"} />
+    await act(async () =>
+      root.render(
+        <SidebarProvider>
+          <Sidebar>
+            <SidebarContent>
+              <SidebarItem active leadingIcon={<FillSpy />}>Here</SidebarItem>
+              <SidebarItem leadingIcon={<FillSpy />}>There</SidebarItem>
+            </SidebarContent>
+          </Sidebar>
+        </SidebarProvider>
+      )
+    )
+    expect(items()[0].querySelector("i")!.getAttribute("data-weight")).toBe("fill")
+    expect(items()[1].querySelector("i")!.getAttribute("data-weight")).toBe("regular")
+  })
+})
+
+describe("Sidebar classes", () => {
+  test("the rail keeps the icon column narrow and the trigger stays an icon button", () => {
+    expect(sidebarItemRailClassName.split(" ")).toContain("justify-center")
+    expect(sidebarItemRailClassName.split(" ")).toContain("px-0")
+  })
+
+  test("the active item fills with the sunken pair", () => {
+    expect(sidebarItemActiveClassName.split(" ")).toEqual(["bg-background-sunken", "text-text-primary", "[&_svg]:text-icon-primary"])
+  })
+})
+
+describe("Sidebar matches components/sidebar.spec.json", () => {
+  test("every bound token is a class on its part", () => {
+    const item = new Set([...sidebarItemClassName.split(" "), ...sidebarItemActiveClassName.split(" ")])
+    const byPart: Record<string, Set<string>> = {
+      root: new Set(sidebarClassName.split(" ")),
+      header: new Set(sidebarHeaderClassName.split(" ")),
+      content: new Set(sidebarContentClassName.split(" ")),
+      footer: new Set(sidebarFooterClassName.split(" ")),
+      section: new Set(sidebarSectionClassName.split(" ")),
+      label: new Set(sidebarSectionLabelClassName.split(" ")),
+      item,
+      icon: item,
+    }
+    const missing = bindingsFor(sidebarSpec, {})
+      .filter((b) => !byPart[b.part]?.has(b.className))
+      .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
+    expect(missing).toEqual([])
+  })
+
+  test("every token class on the parts comes from a binding", () => {
+    const bound = new Set(bindingsFor(sidebarSpec, {}).map((b) => `${b.part} ${b.className}`))
+    const check = (part: string, classes: string) => {
+      for (const c of classes.split(" ")) expect(bound.has(`${part} ${c}`), `${part}: ${c} is not bound in the spec`).toBe(true)
+    }
+    check("label", sidebarSectionLabelClassName)
+    // Layout-only classes (flex, min-h-0, overflow-y-auto, mt-auto, pointer-events) carry no token, so they are left out.
+    for (const [part, classes] of [
+      ["content", sidebarContentClassName],
+      ["header", sidebarHeaderClassName],
+      ["footer", sidebarFooterClassName],
+      // Icon classes live on the item element under an [&_svg]: prefix, but the spec binds them to the icon part.
+      ["item", sidebarItemClassName],
+    ] as const) {
+      const layoutFree = classes
+        .split(" ")
+        .filter((c) => !/^(flex|flex-col|flex-1|min-h-0|overflow-y-auto|items-center|mt-auto|truncate|\[&_svg\]:shrink-0|disabled:pointer-events-none)$/.test(c))
+        .join(" ")
+      for (const c of layoutFree.split(" ").filter(Boolean)) {
+        const boundPart = /(?:^|:)\[&_svg\]:/.test(c) ? "icon" : part
+        expect(bound.has(`${boundPart} ${c}`), `${part}: ${c} is not bound in the spec`).toBe(true)
+      }
+    }
+  })
+})
