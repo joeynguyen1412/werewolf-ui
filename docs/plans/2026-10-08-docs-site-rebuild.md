@@ -24,7 +24,7 @@ Checked on `main` at `c43c7d2`: 36 registry components, the docs site at `werewo
 | Home (marketing) | `/` | New |
 | Docs | `/docs/...` (see section 4) | Rebuilt from current pages |
 | Components | `/components`, `/components/<name>` | Index page is new, detail pages stay |
-| Blocks | `/blocks` | Coming soon page |
+| Features | `/features` | Coming soon page |
 | Pricing | `/pricing` | Coming soon page |
 
 The current home page (Getting started) moves to `/docs/installation`. Old routes `/foundations/colors` and `/tokens` redirect to their new paths so shared links keep working.
@@ -33,7 +33,7 @@ The current home page (Getting started) moves to `/docs/installation`. Old route
 
 Left: wordmark `werewolf-ui`, links to `/`.
 
-Middle, in this order: **Docs**, **Components**, **Blocks** with a `Soon` badge, **Pricing** with a `Soon` badge. Blocks and Pricing stay clickable and open their coming soon pages.
+Middle, in this order: **Docs**, **Components**, **Features** with a `Soon` badge, **Pricing** with a `Soon` badge. Features and Pricing stay clickable and open their coming soon pages.
 
 Right, in this order:
 1. Accent color picker (2.1).
@@ -56,10 +56,14 @@ Copy:
 - Invalid input: `Use a 6-digit hex, like #7c5cff.`
 - Reset link: `Reset to default`
 - Under the field, small: `Saved in this browser.`
+- Export, at the bottom of the panel: **Copy CSS** and **Download werewolf.css**. After copy: `Copied`. Help line under them: `Same file the install gives you, built from your color. Replace styles/werewolf.css with it.`
 
 Density: the current Density select moves into this panel, below the hex field, label `Density`. It is not in Joey's list, so keep it low-key rather than drop a working feature. Chief can cut it.
 
-Engineering note: today the accents come precomputed from `theme-variants.json`. A free color means generating the theme in the browser, and the contrast check from `DESIGN.md` principle 4 must still run there. The site must never show a theme the build would refuse.
+Engineering notes:
+- Today the accents come precomputed from `theme-variants.json`. A free color means building a theme on demand, and the contrast check from `DESIGN.md` principle 4 must still run. The site must never show a theme the build would refuse.
+- `derive.mjs`, `theme.mjs` and `tailwind.mjs` are plain JS and can run in the browser. `build.mjs` cannot: it needs `node:fs` and a Node-only token build step to resolve `alias.json`. Pick one: a server route (for example `/tokens.css?accent=<hex>`) or a separate alias resolver that runs in the browser.
+- Either way, add a test: with the default accent, the file the picker exports is byte-identical to `/tokens.css`. That is what keeps a picked theme and the installed default the same file.
 
 ### 2.2 Mode switch
 
@@ -102,13 +106,20 @@ Intro: `Werewolf is a set of tokens and React components. Your project needs bot
 
 Sections:
 1. **Requirements.** React 19 and Tailwind CSS v4.
-2. **Add the tokens.** Import the Werewolf Tailwind file after `@import "tailwindcss"`.
-3. **Add the registry.** The `components.json` snippet with the `@werewolf` namespace pointing at `https://werewolf-ui.vercel.app/r/{name}.json`.
-4. **Add a component.** `npx shadcn add @werewolf/button`, then a short "it pulls in what it needs" line.
-5. **Give your agent the rules.** One line plus a link to Design skill.
-6. **Coming.** `npx werewolf-ui init` sets up the tokens and the design skill in one step, and `npx werewolf-ui add <name>` replaces step 4.
+2. **Add a component.** `npx shadcn add https://werewolf-ui.vercel.app/r/button.json`. Copy: `This also adds styles/werewolf.css, the tokens every component uses, and any other component it needs.`
+3. **Import the tokens once.** Add `@import "./styles/werewolf.css";` to your root CSS file, after `@import "tailwindcss"`. Copy: `Do this once. Every component after that just works.`
+4. **Give your agent the rules.** One line plus a link to Design skill.
+5. **Pick your own accent.** `Use the accent picker in the header, then copy or download the file and replace styles/werewolf.css.`
+6. **Coming.** `npx werewolf-ui init` sets up the tokens and the design skill in one step, and `npx werewolf-ui add <name>` replaces step 2.
 
-Blocker for step 2: there is no public way to get the tokens today. `dist/` is gitignored and no registry item or URL serves `tailwind.css`. Before this page ships, the build needs to publish the tokens file (a registry item or a static file on the docs site). Without it, steps 3 and 4 install components that render unstyled.
+Below the steps, small: `Prefer to set it up by hand? Download tokens.css.` linking to `/tokens.css`.
+
+How the tokens get published (decided by Chief):
+- A registry item `tokens`, type `registry:file`, holding `tailwind.css` from `dist/tokens/web/`. It is built at deploy time like the other `/r/*` files; `dist/` stays out of git. It installs to `styles/werewolf.css`.
+- Every component lists `@werewolf/tokens` in `registryDependencies`, so any install brings the tokens along.
+- The docs site also serves the same file at `/tokens.css`.
+
+Keeping it to one step: today every component also depends on `@werewolf/utils`, and `@werewolf/...` names only resolve if the user first adds the `@werewolf` registry to their `components.json` (the repo's own `components.json` still points at `localhost:3100`). So the deploy build must rewrite every `@werewolf/<name>` dependency in the published `/r/*` files to its full URL. If that rewrite is dropped, the page needs a `components.json` step before step 2, with the snippet pointing at `https://werewolf-ui.vercel.app/r/{name}.json`.
 
 This page replaces the current Getting started text, which still says the registry only runs locally.
 
@@ -172,14 +183,16 @@ Store the group as a field on each item in `registry.json` so the nav stays gene
 
 36 in total, matching `registry.json` on `main`. In the docs sidebar under Components, the same group labels appear as headings, groups in the order above, components A to Z inside each group.
 
-## 6. Blocks (coming soon)
+## 6. Features (coming soon)
+
+Replaces Blocks (Joey, 2026-10-08).
 
 - Badge: `Coming soon`
-- H1: `Blocks`
-- Body: `Ready-made sections for real screens, built only from Werewolf components and tokens. They're not ready yet.`
+- H1: `Features`
+- Body: `This page isn't ready yet.`
 - Link: **Browse components** to `/components`
 
-No email signup on this page: there is nothing to send it to yet.
+No email signup on this page: there is nothing to send it to yet. The body stays one neutral line until Joey says what Features will show.
 
 ## 7. Pricing (coming soon)
 
@@ -192,11 +205,11 @@ Nothing else here until Joey decides on pricing.
 
 ## 8. Page titles
 
-`<Page> · Werewolf docs` for docs pages, as now. Home: `Werewolf: design tokens and components for AI coding agents` (Marketer can change it). Blocks and Pricing: `Blocks · Werewolf`, `Pricing · Werewolf`.
+`<Page> · Werewolf docs` for docs pages, as now. Home: `Werewolf: design tokens and components for AI coding agents` (Marketer can change it). Features and Pricing: `Features · Werewolf`, `Pricing · Werewolf`.
 
 ## 9. Open items
 
-1. Tokens file has no public download (4.1). Needs a build change before Installation ships.
+1. What the Features page will show: Joey, when he's ready.
 2. Home H1 and closing line: Marketer.
 3. Joey's own line on the home page.
 4. Keep or drop Density in the picker panel: Chief.
