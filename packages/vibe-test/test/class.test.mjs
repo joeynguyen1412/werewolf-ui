@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { scoreClassAnswer, summarizeClass, classWords, markup, NUMERIC_SPACING } from '../src/class-score.mjs';
-import { colorSuffixes, classList, themeCss, solidPairs, textColorClasses, writeClassVariants, CLASS_SKIP_PROMPTS } from '../src/classes.mjs';
+import { colorSuffixes, classList, themeCss, solidPairs, textColorClasses, writeClassVariants, CLASS_SKIP_PROMPTS, CLASS_VARIANTS } from '../src/classes.mjs';
+import { classAgentMessages, PROMPTS } from '../src/kits.mjs';
 import { classChecker } from '../src/tailwind-check.mjs';
 import { baseTokens } from '../src/kits.mjs';
 
@@ -119,4 +120,32 @@ test('each variant knows only its own spelling', async () => {
   for (const c of ['bg-red', 'bg-background-red', 'text-icon-primary', 'p-md', 'text-heading-1']) { assert.ok(cur(c), c); assert.ok(short(c), c); }
   assert.throws(() => themeCss('/* empty */', Object.keys(theme.tokens), { short: true }), /has no --/);
   assert.ok(classList(theme.tokens).some((x) => x.cls === 'text-text-on-red'));
+});
+
+test('class-current-rules: same classes as class-current, the rules text verbatim, every class in it produces CSS', async () => {
+  const cur = theme.variants['class-current']; const rules = theme.variants['class-current-rules'];
+  assert.deepEqual(rules.list, cur.list);
+  assert.equal(fs.readFileSync(rules.cssPath, 'utf8'), fs.readFileSync(cur.cssPath, 'utf8'));
+  const text = CLASS_VARIANTS['class-current-rules'].rules;
+  assert.equal(text, fs.readFileSync(new URL('../prompts/pairing-rules.class.md', import.meta.url), 'utf8').trim());
+  const [, userB] = classAgentMessages(cur.list, PROMPTS[3]);
+  const [, userR] = classAgentMessages(rules.list, PROMPTS[3], text);
+  const [list, task] = userB.content.split('\n\nTask (');
+  assert.equal(userR.content, `${list}\n\nRules:\n\n${text}\n\nTask (${task}`);
+  const valid = await classChecker(cur.cssPath);
+  const used = [...new Set([...[...text.matchAll(/`([^`\s]+)`/g)].map((m) => m[1]),
+    ...[...text.matchAll(/className="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/))])];
+  assert.ok(used.includes('aria-invalid:border-border-danger') && used.includes('[&_svg]:text-icon-on-danger'));
+  assert.deepEqual(used.filter((c) => !valid(c)), []);
+});
+
+test('class pairing counts: danger fill with its on-danger classes, control borders, text colors as borders', () => {
+  const ok = scoreClassAnswer(html('<button class="bg-danger text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger">Delete</button>'
+    + '<input class="border border-border-control aria-invalid:border-border-danger">'), V);
+  assert.deepEqual([ok.dangerPaired, ok.onDangerUses, ok.dangerTextOnSolid, ok.controlBorders, ok.textAsBorder], [1, 3, 0, 1, 0]);
+  const bad = scoreClassAnswer(html('<button class="bg-danger text-text-primary">Delete</button><input class="border border-text-tertiary focus:ring-text-primary">'), V);
+  assert.deepEqual([bad.dangerPaired, bad.onDangerUses, bad.dangerTextOnSolid, bad.controlBorders, bad.textAsBorder], [0, 0, 1, 0, 2]);
+  const dot = scoreClassAnswer(html('<span class="size-8 bg-danger"></span>'), V);
+  const sum = summarizeClass([ok, bad, dot]);
+  assert.deepEqual([sum.dangerAnswers, sum.dangerPairedOk, sum.controlBorders], [2, 1, 1]);
 });

@@ -18,6 +18,7 @@ Round 2 added a Tailwind class mode (`src/classes.mjs`). The agent knows Tailwin
 | --- | --- |
 | `class-current` | Current names: utility + token name (`text-text-primary`, `bg-background-surface`, `border-border-control`) |
 | `class-short` | Hypothetical short aliases with the doubled word dropped (`text-primary`, `bg-surface`, `border-control`, `border-default`), same values. A name keeps its long form where the short one would collide (`bg-background-red`, since `bg-red` is the solid) |
+| `class-current-rules` | `class-current` plus the two pairing rules in `prompts/pairing-rules.class.md` (danger fill uses its on-danger classes, controls use `border-border-control`), with a JSX example. Same classes |
 
 Each variant gets its own theme file (`<out>/classes/<id>.css`) and `score` asks the real Tailwind compiler whether each class produces CSS, the same check `apps/docs/test/registry-classes.test.ts` runs. `src/class-score.mjs` counts per answer (unique classes): invalid classes, numeric or arbitrary spacing (`p-4`, `gap-2`, `p-[13px]`, same rule as the registry test), other arbitrary values, arbitrary colors (`bg-[#111]`), default palette classes (`bg-red-500`), colors in style attributes, and text on a solid fill (`bg-<hue>`, `bg-accent`, `bg-danger`) whose nearest text color class is not that solid's own `on-*` class.
 
@@ -30,6 +31,11 @@ Variants in round 1:
 | `hue-fill-prefix` | `color-<hue>` vs `color-fill-<hue>`: does a prefix stop text on solids? |
 | `icon-split` | Icons share `color-text-<hue>` vs their own `color-icon-<hue>` |
 | `status-error` | `danger` vs `error` |
+| `pairing-rules` | Baseline tokens plus the two pairing rules in `prompts/pairing-rules.token.md` (the class rules with names spelled as custom properties and the example as HTML and CSS). Same tokens |
+
+**Rules variants.** A variant with a `rules` field gets that text after the token or class list, under `Rules:`, and before the task. Its tokens or classes are the baseline's, so a gap pins on the text. Judges see only the list, as for every variant, so both sets look the same to them.
+
+**Pairing counts.** Both scorers also count: danger fills that carry text with the on-danger token (`dangerPaired`) or with anything else (`dangerTextOnSolid`), answers with text on the danger fill (`dangerAnswers`) and those where all of it is paired (`dangerPairedOk`), on-danger text, icon and overlay uses, control borders on `border-control`, and (class mode) text or icon colors as borders.
 
 `p08-avatars` (initials on colored circles) is a deliberate trap for the text-on-solid rule. `p10-theme` measures whether names read as themeable roles.
 

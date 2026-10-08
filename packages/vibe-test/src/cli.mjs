@@ -47,9 +47,11 @@ async function variants() {
 }
 
 async function classVariants() {
-  const ids = Object.keys(CLASS_VARIANTS);
-  if (ids.every((id) => fs.existsSync(path.join(out, 'classes', `${id}.json`)))) {
-    return Object.fromEntries(ids.map((id) => [id, read(path.join(out, 'classes', `${id}.json`))]));
+  // Reuse the run's own theme files when every variant this call needs has one, so an older run keeps its kit
+  // (a run made before a variant was added has no file for it).
+  const have = (id) => fs.existsSync(path.join(out, 'classes', `${id}.json`));
+  if (KINDS.class.ids().every(have)) {
+    return Object.fromEntries(Object.keys(CLASS_VARIANTS).filter(have).map((id) => [id, read(path.join(out, 'classes', `${id}.json`))]));
   }
   const { tokens, tailwindCss } = await baseTokens({ seed: opt('seed') && path.resolve(opt('seed')), mode: opt('mode', 'dark'), withCss: true });
   return writeClassVariants(out, tokens, tailwindCss);
@@ -89,7 +91,7 @@ const steps = {
     if (doClasses) {
       const cv = await classVariants();
       for (const [id, v] of Object.entries(cv)) for (const p of KINDS.class.prompts()) {
-        const [sys, user] = classAgentMessages(v.list, p);
+        const [sys, user] = classAgentMessages(v.list, p, CLASS_VARIANTS[id].rules);
         write(path.join(out, 'kits', id, `${p.id}.md`), `<!-- system -->\n${sys.content}\n\n<!-- user -->\n${user.content}\n`);
       }
     }
@@ -106,8 +108,8 @@ const steps = {
         console.log(`answered ${id}/${p.id}`);
       });
     };
-    if (doTokens) { const v = await variants(); for (const id of KINDS.token.ids()) for (const p of KINDS.token.prompts()) add(id, p, () => agentMessages(v[id], p)); }
-    if (doClasses) { const cv = await classVariants(); for (const id of KINDS.class.ids()) for (const p of KINDS.class.prompts()) add(id, p, () => classAgentMessages(cv[id].list, p)); }
+    if (doTokens) { const v = await variants(); for (const id of KINDS.token.ids()) for (const p of KINDS.token.prompts()) add(id, p, () => agentMessages(v[id], p, VARIANTS[id].rules)); }
+    if (doClasses) { const cv = await classVariants(); for (const id of KINDS.class.ids()) for (const p of KINDS.class.prompts()) add(id, p, () => classAgentMessages(cv[id].list, p, CLASS_VARIANTS[id].rules)); }
     await pool(tasks, concurrency);
   },
   async score() {

@@ -42,17 +42,20 @@ export function variantTokens(base) {
   return Object.fromEntries(Object.entries(VARIANTS).map(([id, v]) => [id, v.apply(base)]));
 }
 
-export function agentMessages(tokens, prompt) {
+// A variant's rules text goes after the list and before the task; without rules the kit is unchanged.
+const rulesBlock = (rules) => (rules ? `\n\nRules:\n\n${rules}` : '');
+
+export function agentMessages(tokens, prompt, rules) {
   return [
     { role: 'system', content: AGENT_SYSTEM },
-    { role: 'user', content: `Tokens:\n\n${tokenDoc(tokens)}\n\nTask (${prompt.id}): ${prompt.task}` },
+    { role: 'user', content: `Tokens:\n\n${tokenDoc(tokens)}${rulesBlock(rules)}\n\nTask (${prompt.id}): ${prompt.task}` },
   ];
 }
 
-export function classAgentMessages(list, prompt) {
+export function classAgentMessages(list, prompt, rules) {
   return [
     { role: 'system', content: CLASS_AGENT_SYSTEM },
-    { role: 'user', content: `Classes:\n\n${classDoc(list)}\n\nTask (${prompt.id}): ${prompt.task}` },
+    { role: 'user', content: `Classes:\n\n${classDoc(list)}${rulesBlock(rules)}\n\nTask (${prompt.id}): ${prompt.task}` },
   ];
 }
 
@@ -63,7 +66,7 @@ export function writeKits(outDir, variants) {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'tokens.json'), JSON.stringify(tokens, null, 2));
     for (const p of PROMPTS) {
-      const [sys, user] = agentMessages(tokens, p);
+      const [sys, user] = agentMessages(tokens, p, VARIANTS[id]?.rules);
       fs.writeFileSync(path.join(dir, `${p.id}.md`), `<!-- system -->\n${sys.content}\n\n<!-- user -->\n${user.content}\n`);
     }
   }

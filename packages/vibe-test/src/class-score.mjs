@@ -62,6 +62,7 @@ export function scoreClassAnswer(answer, variant, { promptId } = {}) {
   const stack = [];
   const textOnSolid = [];
   const flagged = new Set();
+  const paired = new Set();
   for (const n of nodes) {
     if (n.type === 'open') { if (!n.selfClosing) stack.push(n); continue; }
     if (n.type === 'close') { const i = stack.map((s) => s.tag).lastIndexOf(n.tag); if (i > -1) stack.length = i; continue; }
@@ -73,9 +74,17 @@ export function scoreClassAnswer(answer, variant, { promptId } = {}) {
       if (!bg) continue;
       const allowed = variant.solids[bg];
       if (allowed && !allowed.includes(textColor) && !flagged.has(el)) { flagged.add(el); textOnSolid.push(`${bg}${textColor ? ` + ${textColor}` : ''}: ${n.text.slice(0, 24)}`); }
+      else if (allowed && allowed.includes(textColor) && /^bg-(?:fill-)?(?:danger|error)$/.test(bg)) paired.add(el);
       break;
     }
   }
+
+  // Pairing counts (round 2 follow-up), per class occurrence: on-danger classes (text, icon, overlay, under any
+  // variant prefix), control borders, and text or icon colors used as borders.
+  const all = nodes.flatMap((n) => n.classes ?? []);
+  const onDangerUses = all.filter((c) => /-on-(?:danger|error)$/.test(c)).length;
+  const controlBorders = all.filter((c) => /^(?:[^\s:]+:)*border(?:-[xytrblse])?-(?:border-)?control$/.test(c)).length;
+  const textAsBorder = all.filter((c) => /^(?:[^\s:]+:)*(?:border(?:-[xytrblse])?|ring|outline|divide)-(?:text|icon)-/.test(c)).length;
 
   return {
     promptId,
@@ -87,6 +96,11 @@ export function scoreClassAnswer(answer, variant, { promptId } = {}) {
     palette,              // Tailwind default palette habits: bg-red-500, text-white (also invalid)
     styleColors,          // hex / color functions in style attributes or a <style> block
     textOnSolid,
+    dangerPaired: [...paired].filter((el) => !flagged.has(el)).length, // danger-solid elements whose text uses its on-* class
+    dangerTextOnSolid: textOnSolid.filter((t) => /^bg-(?:fill-)?(?:danger|error)\b/.test(t)).length,
+    onDangerUses,
+    controlBorders,
+    textAsBorder,
   };
 }
 
@@ -106,6 +120,12 @@ export function summarizeClass(scores) {
     palette: n('palette'),
     styleColors: n('styleColors'),
     textOnSolid: n('textOnSolid'),
+    dangerAnswers: scores.filter((s) => s.dangerPaired + s.dangerTextOnSolid > 0).length,
+    dangerPairedOk: scores.filter((s) => s.dangerPaired > 0 && s.dangerTextOnSolid === 0).length,
+    dangerTextOnSolid: n('dangerTextOnSolid'),
+    onDangerUses: n('onDangerUses'),
+    controlBorders: n('controlBorders'),
+    textAsBorder: n('textAsBorder'),
     topInvalid: Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([c, k]) => `${c} (${k})`),
   };
 }

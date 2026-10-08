@@ -4,11 +4,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { colorNamespaces } from '../../tokens/src/tailwind.mjs';
+import { rulesText } from './variants.mjs';
 
 export const CLASS_VARIANTS = {
   'class-current': {
     question: 'Current class names: utility + token name (text-text-primary, bg-background-surface, border-border-control).',
     short: false,
+  },
+  'class-current-rules': {
+    question: 'class-current plus two pairing rules with a JSX example (bg-danger with its on-danger classes, controls use border-border-control). Same classes; only the rules text differs.',
+    short: false,
+    rules: rulesText('pairing-rules.class.md'),
   },
   'class-short': {
     question: 'Hypothetical short aliases: the doubled word dropped (text-primary, bg-surface, border-control), same values. A name keeps its long form where the short one would collide (bg-background-red vs the solid bg-red).',

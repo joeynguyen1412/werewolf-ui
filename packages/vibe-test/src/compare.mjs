@@ -7,8 +7,10 @@ import { CLASS_VARIANTS } from './classes.mjs';
 const readIf = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {});
 const fmt = (x) => (x === undefined || x === null ? '-' : String(x));
 
-export const TOKEN_METRICS = ['prompts', 'unknownTokens', 'hardcodedColors', 'textOnSolid', 'textAsBorder', 'fgAsFill', 'overlayUses'];
-export const CLASS_METRICS = ['invalid', 'invalidRate', 'numericSpacing', 'arbitrary', 'arbitraryColors', 'palette', 'textOnSolid'];
+export const TOKEN_METRICS = ['prompts', 'unknownTokens', 'hardcodedColors', 'textOnSolid', 'textAsBorder', 'fgAsFill', 'overlayUses',
+  'dangerAnswers', 'dangerPairedOk', 'dangerTextOnSolid', 'onDangerUses', 'controlBorders'];
+export const CLASS_METRICS = ['invalid', 'invalidRate', 'numericSpacing', 'arbitrary', 'arbitraryColors', 'palette', 'styleColors', 'textOnSolid',
+  'dangerAnswers', 'dangerPairedOk', 'dangerTextOnSolid', 'onDangerUses', 'controlBorders', 'textAsBorder'];
 
 /** Noise between two runs: mean and max absolute gap in judge average over the variants both judged. */
 export function judgeNoise(a, b) {

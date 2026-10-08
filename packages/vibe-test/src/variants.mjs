@@ -1,6 +1,12 @@
 // Naming variants. Each one starts from the real Werewolf token set (same values)
 // and changes ONE naming decision, so a score gap can be pinned on that decision.
 // Add a variant here when the team has a new naming question.
+import fs from 'node:fs';
+import path from 'node:path';
+
+// A variant may also carry `rules`: usage text appended to the kit after the token list, with the tokens unchanged,
+// so a gap pins on the text (round 2 follow-up: the Designer's pairing rules, prompts/pairing-rules.token.md).
+export const rulesText = (file) => fs.readFileSync(path.join(import.meta.dirname, '../prompts', file), 'utf8').trim();
 
 export const HUES = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'];
 export const STATUS = ['danger', 'success', 'warning'];
@@ -37,6 +43,11 @@ export const VARIANTS = {
   'status-error': {
     question: 'Status name: danger vs error.',
     apply: (t) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k.replace(/-danger\b/, '-error'), v])),
+  },
+  'pairing-rules': {
+    question: 'Baseline names plus two pairing rules with examples (danger fill uses its on-tokens, controls use border-control). Same tokens; only the rules text differs.',
+    apply: (t) => ({ ...t }),
+    rules: rulesText('pairing-rules.token.md'),
   },
 };
 
