@@ -350,3 +350,13 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 
 - An agent test found most invalid classes were guessed element sizes (`h-element-xs`, `w-element-md`, bare t-shirt shorthand). The Tailwind output now has `w-element-sm/md/lg` with the same values as `h-element-*`, and `size-element-sm/md/lg` as a class (before, only the token existed). All read `--size-element-*`, so they follow density and the touch raise. No `xs` step: `sm` is the smallest control.
 - The 9 classes are listed in DESIGN.md 9 and skill rule 16. `apps/docs/test/element-sizes.test.ts` fails on any other element-size-like class in registry components, spec examples, the skill and DESIGN.md.
+
+## 2026-10-09: component token and prop audit (Forms)
+
+- ColorPicker: the Sheet preset size is `max-md:size-element-lg` instead of `max-md:size-(--size-element-lg)`, the size class from 2026-10-08. Same value.
+- ColorPicker: the props type takes every aria attribute, but only `aria-label` and `aria-labelledby` were read, so `aria-describedby` from a Field or `aria-required` was dropped. The other aria attributes now reach the trigger, and `aria-invalid` marks it like `invalid`.
+- ColorPicker spec: the preset example hexes are plain example values instead of a third-party palette.
+- Slider spec: added the `thumbLabels` prop, which the code already had.
+- Calendar spec: added the day hover and pressed overlays, the root padding and the day motion tokens, which the code already used.
+- DatePicker spec: added the trigger padding, gap and motion tokens, which the code already used.
+- No props removed.

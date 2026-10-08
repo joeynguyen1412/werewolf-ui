@@ -113,12 +113,16 @@
     "base": {
       "root": {
         "height": "size-element-md",
+        "padding-inline": "spacing-md",
+        "gap": "spacing-sm",
         "border-radius": "radius-element",
         "border-color": "color-border-control",
         "background-color": "color-background-sunken",
         "color": "color-text-primary",
         "font-family": "font-family-sans",
-        "font-size": "font-size-input"
+        "font-size": "font-size-input",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
       },
       "icon": {
         "color": "color-icon-secondary"

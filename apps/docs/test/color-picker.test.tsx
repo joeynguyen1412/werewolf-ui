@@ -409,6 +409,17 @@ describe("ColorPicker in the browser", () => {
     expect(container.querySelector('[data-slot="color-picker"]')!.hasAttribute("data-invalid")).toBe(true)
   })
 
+  test("other aria attributes reach the trigger; aria-invalid marks it like invalid", async () => {
+    await act(async () =>
+      root.render(<ColorPicker aria-label="Accent" aria-describedby="accent-help" aria-required aria-invalid />)
+    )
+    expect(trigger().getAttribute("aria-describedby")).toBe("accent-help")
+    expect(trigger().getAttribute("aria-required")).toBe("true")
+    expect(trigger().getAttribute("aria-invalid")).toBe("true")
+    await act(async () => root.render(<ColorPicker aria-label="Accent" aria-invalid="false" />))
+    expect(trigger().hasAttribute("aria-invalid")).toBe(false)
+  })
+
   test("name renders a hidden input with the committed hex", async () => {
     await act(async () =>
       root.render(<ColorPicker aria-label="Accent" name="brand" defaultValue={VIOLET} defaultOpen />)
