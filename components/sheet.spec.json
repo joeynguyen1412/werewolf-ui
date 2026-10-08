@@ -111,6 +111,9 @@
   },
   "states": [
     "default",
+    "hover",
+    "pressed",
+    "focus-visible",
     "open"
   ],
   "tokens": {
@@ -183,6 +186,28 @@
       }
     },
     "states": {
+      "hover": {
+        "close": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "close": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "focus-visible": {
+        "content": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        },
+        "close": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
       "open": {
         "overlay": {
           "background-color": "color-overlay-scrim"
