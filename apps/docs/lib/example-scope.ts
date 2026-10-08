@@ -311,10 +311,13 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   TagIcon: { component: TagIcon, from: ICONS },
 }
 
+// Sample data a preview may read, such as alt={user.name} on Avatar. The printed code declares the same value.
+export const sampleUser = { name: "Ada Lovelace" }
+
 // Handlers an example or preview may name, such as onRemove={removeToken}. The docs render examples without app
 // state, so they do nothing (pageHref only makes a same-page link); the printed code shows where the app's own
-// handler goes.
-export const exampleHandlers: Record<string, (...args: never[]) => unknown> = {
+// handler goes. The sample data rides along, so every render scope has it.
+export const exampleHandlers: Record<string, unknown> = {
   removeToken: () => {},
   undo: () => {},
   goToPage: () => {},
@@ -322,6 +325,7 @@ export const exampleHandlers: Record<string, (...args: never[]) => unknown> = {
   previewColor: () => {},
   saveColor: () => {},
   pageHref: (page: number) => `#page-${page}`,
+  user: sampleUser,
 }
 
 export const scopeComponents = Object.fromEntries(Object.entries(exampleScope).map(([n, s]) => [n, s.component]))

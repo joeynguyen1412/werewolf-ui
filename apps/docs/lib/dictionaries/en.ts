@@ -136,7 +136,7 @@ export const en = {
     copied: "Copied",
     onlyOn: "Only on {platforms}.",
     installNote:
-      'This also adds `styles/werewolf.css`, the tokens every component uses, and any other component it needs. Import that file once in your root CSS, after `@import "tailwindcss"`.',
+      'This also adds `styles/werewolf.css`, the tokens every component uses, and any other component it needs. Import that file once in your root CSS, after `@import "tailwindcss"`, with a path relative to that CSS file (from `app/globals.css` it is `@import "../styles/werewolf.css"`).',
   },
   titles: {
     suffix: "Werewolf docs",

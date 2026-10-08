@@ -124,7 +124,7 @@ describe("Installation", () => {
     const md = docToMarkdown(doc)
     expect(md).toContain("React 19 and Tailwind CSS v4.")
     expect(md).toContain("npx shadcn add https://werewolf-ui.vercel.app/r/button.json")
-    expect(md).toContain('@import "./styles/werewolf.css";')
+    expect(md).toContain('@import "../styles/werewolf.css";')
     expect(md).toContain("`npx werewolf-ui add <name>` replaces step 2.")
     expect(md).not.toContain("components.json")
     expect(doc.outro).toBe("Prefer to set it up by hand? [Download tokens.css](/tokens.css).")

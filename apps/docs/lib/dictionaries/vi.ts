@@ -136,7 +136,7 @@ export const vi: Dictionary = {
     copied: "Đã copy",
     onlyOn: "Chỉ trên {platforms}.",
     installNote:
-      'Lệnh này thêm luôn `styles/werewolf.css`, bộ token mà mọi component dùng, và các component khác mà nó cần. Import file đó một lần trong CSS gốc, ngay sau `@import "tailwindcss"`.',
+      'Lệnh này thêm luôn `styles/werewolf.css`, bộ token mà mọi component dùng, và các component khác mà nó cần. Import file đó một lần trong CSS gốc, ngay sau `@import "tailwindcss"`, với đường dẫn tính từ file CSS đó (từ `app/globals.css` là `@import "../styles/werewolf.css"`).',
   },
   titles: {
     suffix: "Tài liệu Werewolf",
