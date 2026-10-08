@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { CaretDownIcon } from "@phosphor-icons/react/ssr"
 
 import { format, getDictionary } from "@/lib/dictionaries"
 import type { Lang } from "@/lib/i18n"
@@ -30,13 +29,11 @@ export default async function ComponentsIndexPage({ params }: Props) {
         <p className="text-text-secondary">{format(dict.index.intro, { count: components.length })}</p>
       </header>
       {COMPONENT_GROUPS.map((group) => (
-        <details key={group} open className="group border-t border-border pt-md">
-          <summary className="flex min-h-(--size-target-min) cursor-pointer list-none items-center gap-md rounded-element py-sm outline-hidden focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
-            <h2 className="flex-1 text-heading-3">{dict.groups[group]}</h2>
-            <span className="font-mono text-sm text-text-secondary">{componentsIn(group).length}</span>
-            <CaretDownIcon size={20} weight="regular" className="text-icon-secondary group-open:rotate-180" aria-hidden />
-          </summary>
-          <ul className="grid gap-md pt-md sm:grid-cols-2 lg:grid-cols-3">
+        <section key={group} aria-labelledby={`group-${group}`} className="flex flex-col gap-md">
+          <h2 id={`group-${group}`} className="text-heading-3">
+            {dict.groups[group]}
+          </h2>
+          <ul className="grid gap-md sm:grid-cols-2 lg:grid-cols-3">
             {componentsIn(group).map((c) => (
               <li key={c.name}>
                 <Link
@@ -44,12 +41,12 @@ export default async function ComponentsIndexPage({ params }: Props) {
                   className="flex h-full flex-col gap-xs rounded-container border border-border bg-background-surface p-lg outline-hidden hover:overlay-hover focus-visible:focus-ring"
                 >
                   <span className="text-md font-medium text-text-primary">{c.title}</span>
-                  <span className="line-clamp-3 text-sm text-text-secondary">{firstSentence(c.description)}</span>
+                  <span className="text-sm text-text-secondary">{firstSentence(c.description)}</span>
                 </Link>
               </li>
             ))}
           </ul>
-        </details>
+        </section>
       ))}
     </main>
   )

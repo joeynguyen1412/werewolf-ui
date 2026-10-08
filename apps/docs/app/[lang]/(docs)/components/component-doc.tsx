@@ -34,7 +34,7 @@ import { registryItemUrl } from "@/lib/site-url.mjs"
 import { OnThisPage } from "@/components/on-this-page"
 
 // Headings clear the sticky bar (settings from md, the menu bar below md) when reached through an anchor link.
-const anchorClassName = "scroll-mt-[calc(var(--site-header-height,8rem)+var(--size-element-lg)+var(--spacing-lg))] md:scroll-mt-[calc(var(--site-header-height,8rem)+var(--spacing-lg))]"
+const anchorClassName = "scroll-mt-(--spacing-4xl)"
 
 const DocText = React.createContext(getDictionary("en").componentDoc)
 const useText = () => React.useContext(DocText)

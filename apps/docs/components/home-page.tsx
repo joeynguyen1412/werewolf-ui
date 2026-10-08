@@ -37,7 +37,7 @@ export function HomePage({ lang, tokenNames }: { lang: Lang; tokenNames: Readonl
         <h1 className="max-w-3xl text-heading-1">{c.h1}</h1>
         <p className="max-w-2xl text-lg text-text-secondary">{c.subhead}</p>
         <div className="flex flex-wrap gap-md">
-          <Button asChild size="lg" variant="glossy">
+          <Button asChild size="lg">
             <Link href={getStarted}>{dict.header.getStarted}</Link>
           </Button>
           <Button asChild size="lg" variant="secondary">
@@ -95,7 +95,7 @@ export function HomePage({ lang, tokenNames }: { lang: Lang; tokenNames: Readonl
 
       <section className={`${sectionClassName} items-start border-t border-border`}>
         <p className="max-w-2xl text-heading-3">{c.cta}</p>
-        <Button asChild size="lg" variant="glossy">
+        <Button asChild size="lg">
           <Link href={getStarted}>{dict.header.getStarted}</Link>
         </Button>
       </section>
@@ -123,7 +123,7 @@ function LiveDemo({ copy }: { copy: HomeCopy["demoUi"] }) {
         </CardContent>
         <CardFooter>
           <Button variant="secondary">{copy.card.cancel}</Button>
-          <Button variant="glossy">{copy.card.save}</Button>
+          <Button>{copy.card.save}</Button>
         </CardFooter>
       </Card>
       <Card>

@@ -8,8 +8,6 @@ export const vi: Dictionary = {
     openNavigation: "Mở menu",
     closeNavigation: "Đóng menu",
     docsMenu: "Menu tài liệu",
-    componentsMenu: "Menu component",
-    componentsNavigation: "Component",
     mainNavigation: "Chính",
     docsNavigation: "Tài liệu",
   },

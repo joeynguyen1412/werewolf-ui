@@ -35,29 +35,23 @@ const uiNames = registry.items.filter((i) => i.type === "registry:ui").map((i) =
 
 describe("docs sidebar", () => {
   const nav = navFor("en", en)
-  const componentNav = navFor("en", en, "components")
 
-  test("keeps guides separate from the collapsible component categories", () => {
-    expect(nav.map((g) => g.label)).toEqual(["Get started", "Foundations"])
-    expect(componentNav.map((g) => g.label)).toEqual(COMPONENT_GROUPS)
-    expect(componentNav.every((g) => g.collapsible)).toBe(true)
+  test("has Get started, Foundations, then one section per component group, in order", () => {
+    expect(nav.map((g) => g.label)).toEqual(["Get started", "Foundations", ...COMPONENT_GROUPS])
   })
 
   test("every registry:ui item is listed once, under its group, A to Z, and nothing else", () => {
-    const links = componentNav.flatMap((g) => g.items.map((i) => i.href))
+    const links = nav.slice(2).flatMap((g) => g.items.map((i) => i.href))
     expect([...links].sort()).toEqual(uiNames.map((n) => componentHref(n)).sort())
     for (const group of COMPONENT_GROUPS) {
       const titles = componentsIn(group).map((c) => c.title)
       expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, "en")))
-      expect(componentNav.find((g) => g.label === group)!.items.map((i) => i.title)).toEqual(titles)
+      expect(nav.find((g) => g.label === group)!.items.map((i) => i.title)).toEqual(titles)
     }
   })
 
   test("Vietnamese labels the groups and prefixes every link with /vi", () => {
     const viNav = navFor("vi", vi)
-    const viComponents = navFor("vi", vi, "components")
-    expect(viComponents.map((g) => g.label)).toEqual(COMPONENT_GROUPS.map((group) => vi.groups[group]))
-    expect(viComponents.flatMap((g) => g.items).every((i) => i.href.startsWith("/vi/components/"))).toBe(true)
     expect(viNav.map((g) => g.label).slice(0, 2)).toEqual(["Bắt đầu", "Nền tảng"])
     expect(viNav.flatMap((g) => g.items).every((i) => i.href.startsWith("/vi/"))).toBe(true)
   })
@@ -74,14 +68,13 @@ describe("docs sidebar", () => {
 
   test("renders in the Werewolf Sidebar with one current page", () => {
     const markup = renderToStaticMarkup(
-      <DocsShell nav={nav} componentNav={componentNav} componentLabel="Components" componentMenuLabel="Components menu" label="Docs" menuLabel="Docs menu" copyPage={null}>
+      <DocsShell nav={nav} label="Docs" menuLabel="Docs menu" copyPage={null}>
         <p>page</p>
       </DocsShell>
     )
     expect(markup).toContain('data-slot="sidebar"')
     expect(markup).toContain('aria-label="Docs"')
-    expect(markup).not.toContain(`href="/components/`)
-    expect(markup).toContain(`href="/docs/installation"`)
+    for (const name of uiNames) expect(markup).toContain(`href="/components/${name}"`)
     expect(isActive("/docs/tokens", "/docs/tokens/extra")).toBe(false)
   })
 })

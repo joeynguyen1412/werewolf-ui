@@ -9,8 +9,6 @@ export const en = {
     openNavigation: "Open navigation",
     closeNavigation: "Close navigation",
     docsMenu: "Docs menu",
-    componentsMenu: "Components menu",
-    componentsNavigation: "Components",
     mainNavigation: "Main",
     docsNavigation: "Docs",
   },

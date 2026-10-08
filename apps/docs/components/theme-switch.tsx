@@ -3,15 +3,14 @@
 import * as React from "react"
 import { DesktopIcon, MoonIcon, SunIcon } from "@phosphor-icons/react"
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
+import { Tabs, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import type { Dictionary } from "@/lib/dictionaries"
 import { PREFS_KEY, readPrefs, resolveTheme, savePrefs, type ThemePref } from "@/lib/site-prefs"
 
 const LIGHT_QUERY = "(prefers-color-scheme: light)"
 
-/** A labelled mode picker shows the current preference in text. */
+/** System, Light and Dark, icon only, names in aria-label and title. */
 export function ThemeSwitch({ dict }: { dict: Dictionary["header"] }) {
-  const labelId = React.useId()
   const [theme, setTheme] = React.useState<ThemePref>("system")
 
   React.useEffect(() => {
@@ -32,32 +31,23 @@ export function ThemeSwitch({ dict }: { dict: Dictionary["header"] }) {
     { value: "light", label: dict.light, Icon: SunIcon },
     { value: "dark", label: dict.dark, Icon: MoonIcon },
   ]
-  const selected = options.find((option) => option.value === theme)!
+
   return (
-    <div className="flex min-w-0 flex-col gap-xs sm:w-40">
-      <span id={labelId} className="text-xs font-medium text-text-secondary">{dict.theme}</span>
-      <Select value={theme} onValueChange={(value) => {
+    // Segmented icon-only Tabs with no panels: what changes is the whole page, so the tabs point at no panel.
+    <Tabs
+      value={theme}
+      onValueChange={(value) => {
         setTheme(value as ThemePref)
         savePrefs({ theme: value as ThemePref })
-      }}>
-        <SelectTrigger size="sm" aria-labelledby={labelId}>
-          <SelectValue>
-            <span className="flex items-center gap-sm">
-              <selected.Icon size={16} weight="regular" aria-hidden />
-              {selected.label}
-            </span>
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent position="popper" align="end">
-          {options.map(({ value, label, Icon }) => (
-            <SelectItem key={value} value={value}>
-              <span className="flex items-center gap-sm">
-                <Icon size={16} weight="regular" aria-hidden />{label}
-              </span>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+      }}
+    >
+      <TabsList variant="segmented" size="sm" aria-label={dict.theme}>
+        {options.map(({ value, label, Icon }) => (
+          <TabsTrigger key={value} value={value} iconOnly aria-label={label} title={label} aria-controls={undefined}>
+            <Icon size={16} weight={theme === value ? "fill" : "regular"} aria-hidden />
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   )
 }
