@@ -244,8 +244,9 @@ Decided by Chief. Vietnamese copy for everything Writer owns is in [2026-10-08-d
 - **Tests.** Every English page has a Vietnamese page. A missing translation key fails the build instead of quietly showing English.
 
 Engineering (Engineer):
-- Pages live under `app/[lang]/`. Middleware rewrites unprefixed paths to `/en`, and `generateStaticParams` returns `en` and `vi` so pages still render statically. The middleware `matcher` skips `/r/*`, `/tokens.css`, `/llms.txt`, the `.md` files and `_next`.
+- Pages live under `app/[lang]/`. Middleware rewrites unprefixed paths to `/en`, and `generateStaticParams` returns `en` and `vi` so pages still render statically. The middleware `matcher` skips `_next`, `/api` and every path with a file extension (`/r/*.json`, `/tokens.css`, `/llms.txt`, the `.md` files, `/sitemap.xml`, `/robots.txt`, favicon and everything in `public/`), so none of them get rewritten to `/en/...` and 404.
 - `<html lang>` comes from `lang` in the layout, not a fixed `en`.
+- SEO plumbing ships in the site shell PR, not with the pages: `hreflang` en, vi and x-default, self-canonical, and `sitemap.xml` with both versions (section 11). Pages added later only supply their titles.
 - Cookie scope (decided by Chief, as Engineer proposed): the cookie only applies on the root `/`. Any deeper path keeps the language in its URL, so an English link someone shares never sends the reader to `/vi`.
 
 ## 9. Features (coming soon)
