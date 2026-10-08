@@ -7,7 +7,7 @@ import { createCn } from "cn/config"
 // apps/docs/test/utils.test.ts keeps these lists equal to the token build.
 
 const hues = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"]
-const statuses = ["danger", "success", "warning"]
+const statuses = ["danger", "success", "warning", "info"]
 const solids = ["accent", ...hues, ...statuses]
 const fills = [
   ...["page", "surface", "raised", "sunken", "inverse", "disabled", "glass", ...hues, ...statuses].map((n) => `background-${n}`),

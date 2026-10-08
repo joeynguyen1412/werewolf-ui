@@ -3,15 +3,23 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { wcagContrast } from 'culori';
+import { wcagContrast, parse, formatHex } from 'culori';
 import { build } from '../src/build.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const alias = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/alias.json'), 'utf8'));
 const HUES = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'];
-const STATUS = ['danger', 'success', 'warning'];
+const STATUS = ['danger', 'success', 'warning', 'info'];
+// Status solids that take white text and icons (DECISIONS 2026-10-09).
+const WHITE_ON = ['danger', 'info'];
 // Hard cases on purpose: yellow and near-black accents.
 const SEEDS = { violet: '#7c5cff', blue: '#2563eb', green: '#16a34a', orange: '#f97316', yellow: '#facc15', nearblack: '#111111' };
+
+// A layer with alpha over an opaque fill, composited in sRGB like a browser.
+function blend(over, under) {
+  const o = parse(over), u = parse(under), a = o.alpha ?? 1;
+  return formatHex({ mode: 'rgb', r: o.r * a + u.r * (1 - a), g: o.g * a + u.g * (1 - a), b: o.b * a + u.b * (1 - a) });
+}
 
 function walk(obj, fn, p = []) {
   if (obj && typeof obj === 'object' && '$value' in obj) return fn(obj, p);
@@ -54,15 +62,15 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       const onStatus = STATUS.flatMap((s) => [`color-text-on-${s}`, `color-icon-on-${s}`]);
       const states = ['color-background-disabled', 'color-icon-disabled', 'color-background-glass', 'color-border-glass',
         ...['accent', ...STATUS].flatMap((s) => [`color-overlay-hover-on-${s}`, `color-overlay-pressed-on-${s}`])];
-      assert.equal(states.length, 12);
+      assert.equal(states.length, 14);
       const gloss = ['accent', 'danger'].flatMap((s) => [`color-overlay-highlight-on-${s}`, `color-overlay-shade-on-${s}`]);
       const all = [...core, ...hue, ...status, ...onStatus, ...states, ...gloss];
       for (const k of all) assert.ok(t[k], `${mode}: missing ${k}`);
       // 26 core + 45 hue = 71, plus 12 status aliases, 6 on-status foregrounds, and 12 for disabled, glass and
-      // solid hover/pressed overlays = 101, plus 4 gloss layers (highlight and shade on accent and danger) = 105 color
-      // tokens per mode.
+      // solid hover/pressed overlays = 101, plus 4 gloss layers (highlight and shade on accent and danger) = 105, plus
+      // the info set (solid, soft fill, border, text, text-on, icon-on, hover-on, pressed-on) = 113 color tokens per mode.
       const colorNames = Object.keys(t).filter((k) => k.startsWith('color-'));
-      assert.equal(colorNames.length, 105, `${mode}: color token count`);
+      assert.equal(colorNames.length, 113, `${mode}: color token count`);
       assert.deepEqual(new Set(colorNames), new Set(all), `${mode}: unexpected color tokens`);
       assert.ok(!Object.keys(t).some((k) => k.startsWith('_derived')), 'internal tokens leaked');
 
@@ -75,6 +83,20 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       // The active Sidebar item: accent icon on the muted fill (no icon-on-muted token exists).
       at('color-icon-accent', 'color-accent-muted', 4.5);
       for (const h of HUES) at(`color-text-${h}`, `color-background-${h}`, 4.5);
+      // White text and icons on the danger and info solids, at rest and under their own hover and pressed layers.
+      for (const s of WHITE_ON) {
+        assert.equal(t[`color-text-on-${s}`], '#ffffff', `${mode}: text-on-${s}`);
+        assert.equal(t[`color-icon-on-${s}`], '#ffffff', `${mode}: icon-on-${s}`);
+        for (const state of [null, 'hover', 'pressed']) {
+          const fill = state ? blend(t[`color-overlay-${state}-on-${s}`], t[`color-${s}`]) : t[`color-${s}`];
+          const r = wcagContrast('#ffffff', fill);
+          assert.ok(r >= 4.5, `${mode}: white on color-${s}${state ? ` + ${state}` : ''} = ${r.toFixed(2)} < 4.5`);
+        }
+      }
+      // The soft fill, text and border of a status stay aliases of its hue.
+      for (const [s, h] of [['danger', 'red'], ['success', 'green'], ['warning', 'yellow'], ['info', 'blue']]) {
+        for (const role of ['background', 'border', 'text']) assert.equal(t[`color-${role}-${s}`], t[`color-${role}-${h}`], `${mode}: ${role}-${s} = ${role}-${h}`);
+      }
       for (const s of STATUS) {
         at(`color-text-on-${s}`, `color-${s}`, 4.5);
         at(`color-icon-on-${s}`, `color-${s}`, 4.5);
