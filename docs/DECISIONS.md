@@ -392,3 +392,4 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 ## 2026-10-09: component token and prop audit (Data display)
 
 - Badge accent: the icon takes `color-icon-accent` instead of `color-text-on-muted`, the icon on accent-muted that the Sidebar active item and Toggle on state use (no icon-on-muted token, see the locked Sidebar entry). Spec and test updated. No props removed.
+- Badge status variants (Designer call, wave 2, decided-keep): `destructive`, `success` and `warning` stay as named aliases even though they match the `red`, `green` and `yellow` hue variants today. The status names carry meaning and follow the status tokens if those change.
