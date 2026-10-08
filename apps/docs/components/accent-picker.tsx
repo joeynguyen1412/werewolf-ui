@@ -156,8 +156,8 @@ export function AccentPicker({ dict }: { dict: Dictionary["accent"] }) {
         {changed && (
           <div className="flex flex-col gap-xs" data-slot="accent-used">
             <div className="flex items-center gap-md text-sm text-text-secondary">
-              <Chip label={dict.picked} color={used.picked} />
-              <Chip label={dict.used} color={used.used} />
+              <AccentSample label={dict.picked} color={used.picked} />
+              <AccentSample label={dict.used} color={used.used} />
             </div>
             <p className="text-sm text-text-secondary">{used.notice === "flipped" ? dict.flipped : dict.adjusted}</p>
           </div>
@@ -205,7 +205,7 @@ export function AccentPicker({ dict }: { dict: Dictionary["accent"] }) {
   )
 }
 
-function Chip({ label, color }: { label: string; color: string }) {
+function AccentSample({ label, color }: { label: string; color: string }) {
   return (
     <span className="inline-flex items-center gap-xs">
       <span
