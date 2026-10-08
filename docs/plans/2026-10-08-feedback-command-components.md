@@ -60,7 +60,7 @@ Files: AGENTS.md, docs/component-backlog.md, docs/DECISIONS.md, approved design 
 - [x] Run `npm test`, `npm run typecheck -w @werewolf-ui/docs`, `npm run build -w @werewolf-ui/docs`, and `git diff --check`.
 - [x] Review complete branch for spec compliance and code quality; fix material findings and rerun affected tests.
 - [x] Drive new docs previews and keyboard flows in the real browser in dark and light modes; record any verification limitations.
-- [ ] Commit, push this feature branch and open a draft PR with exact pass counts, dependency licenses and "Do not merge before Chief of Staff review". Attach the PR to this chat.
+- [x] Commit, push this feature branch and open a draft PR with exact pass counts, dependency licenses and "Do not merge before Chief of Staff review". Attach the PR to this chat.
 
 ## Review and browser evidence
 
@@ -71,3 +71,5 @@ Browser QA covers all seven pages, both themes, Command filtering/activation/dia
 Simplification reuses the existing Dialog, Kbd, selection styles and class merger. No speculative framework, token or shortcut listener is added. The repository has no lint/format script or Biome configuration, so the generic format/lint gate is not applicable; registry class, naming and token tests remain required.
 
 Final verification: `npm test` passes 2,693 tests (66 tokens, 22 vibe-test, 2,605 docs), with 44 conditional docs skips and zero failures. Docs typecheck and production build pass. Whitespace, deslop and TypeScript legibility checks pass.
+
+Delivery: draft PR [#93](https://github.com/joeynguyen1412/werewolf-ui/pull/93), attached to the requesting chat. Chief of Staff review and Joey merge remain pending.
