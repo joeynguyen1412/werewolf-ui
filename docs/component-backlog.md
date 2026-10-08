@@ -226,7 +226,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `checked` / `defaultChecked` | boolean | `false` | Done | |
 | `onCheckedChange` | fn | | Done | |
 | `disabled` | boolean | `false` | Done | |
-| `size` | `sm` \| `md` | `md` | Done | 36 by 20px or 28 by 16px; `size-target-min` hit area |
+| `size` | `sm` \| `md` \| `lg` | `md` | Done | Track as wide as `size-element-*` and half as tall plus the border (28 by 16, 36 by 20, 44 by 24px at default density on mouse), so it follows density and touch; label and description 12, 13, 14px; `size-target-min` hit area (2026-10-09) |
 | `name` / `value` | string? | | Done | Form |
 | `required` | boolean | `false` | Done | |
 | `label`, `description` | node? | | Done | Through `LabelRow`, like Checkbox (Joey, 2026-10-06) |

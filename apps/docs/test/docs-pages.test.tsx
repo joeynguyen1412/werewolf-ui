@@ -378,6 +378,12 @@ describe("home page", () => {
       expect(html, slot).toContain(`data-slot="${slot}`)
   })
 
+  test("the live demo's settings switch is md, like the Input in the same card", () => {
+    const html = page("en")
+    expect(html).toMatch(/<button[^>]*role="switch"[^>]*data-slot="switch" data-size="md"/)
+    expect(html).toMatch(/<input[^>]*data-size="md"/)
+  })
+
   test("the Markdown version keeps the facts", () => {
     const md = docToMarkdown(homeDoc("en", components.length, { getStarted: "Get started" }))
     expect(md).toContain(`**${components.length} React components.**`)

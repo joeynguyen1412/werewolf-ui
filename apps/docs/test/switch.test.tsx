@@ -9,15 +9,39 @@ import spec from "../../../components/switch.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { labelDescriptionClassName, labelRowClassName } from "@/registry/werewolf/ui/label"
+import { labelClassName, labelDescriptionClassName, labelRowClassName, labelRowSizeClassName } from "@/registry/werewolf/ui/label"
 import { Switch, switchThumbVariants, switchVariants } from "@/registry/werewolf/ui/switch"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const switchSpec = spec as ComponentSpec
-type Size = "sm" | "md"
+type Size = "sm" | "md" | "lg"
 const sizes = switchSpec.props.size.values as Size[]
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
+const classesOf = (markup: string, slot: string) => new Set(markup.match(new RegExp(`data-slot="${slot}"[^>]*class="([^"]*)"`))![1].split(" "))
+const classesOfTag = (markup: string, tag: string) => new Set(markup.match(new RegExp(`<${tag}[^>]*class="([^"]*)"`))![1].split(" "))
+
+// Default density on mouse, then on touch, from the token values in DESIGN.md 9: size-element-sm|md|lg, border-width
+// 1px, spacing-xs 4px. Track width, track height, thumb, thumb offset when on.
+const MOUSE = { sm: 28, md: 36, lg: 44 }
+const TOUCH = { sm: 28, md: 44, lg: 48 }
+const geometry = (element: number) => {
+  const border = 1
+  const xs = 4
+  const height = element / 2 + 2 * border
+  const thumb = element / 2 - xs
+  return { width: element, height, thumb, off: xs / 2, on: element / 2 - 2 * border + xs / 2 }
+}
+// Evaluates one of the component's calc() classes for a given element size, the way the browser would.
+const evaluate = (cls: string, element: number) => {
+  const expr = cls
+    .match(/\[calc\((.*)\)\]$/)![1]
+    .replace(/var\(--size-element-(sm|md|lg)\)/g, String(element))
+    .replace(/var\(--border-width\)/g, "1")
+    .replace(/var\(--spacing-xs\)/g, "4")
+  expect(expr, cls).toMatch(/^[\d+\-*/. ()]+$/)
+  return Function(`return (${expr})`)() as number
+}
 
 describe("Switch markup", () => {
   test("a switch button, off, with its thumb", () => {
@@ -44,11 +68,90 @@ describe("Switch markup", () => {
     }
   })
 
-  test("the thumb keeps 2px from the inner edge at both ends, per size", () => {
-    expect(switchVariants({ size: "md" }).split(" ")).toEqual(expect.arrayContaining(["w-9", "h-5"]))
-    expect(switchThumbVariants({ size: "md" }).split(" ")).toEqual(expect.arrayContaining(["size-3.5", "translate-x-0.5", "data-[state=checked]:translate-x-4.5"]))
-    expect(switchVariants({ size: "sm" }).split(" ")).toEqual(expect.arrayContaining(["w-7", "h-4"]))
-    expect(switchThumbVariants({ size: "sm" }).split(" ")).toEqual(expect.arrayContaining(["size-2.5", "data-[state=checked]:translate-x-3.5"]))
+  test.each(sizes)("size=%s: data-size, a track as wide as size-element-* and the thumb from the same token", (size) => {
+    const out = html(<Switch size={size} aria-label="Dark mode" />)
+    expect(out).toContain(`data-size="${size}"`)
+    const track = classesOf(out, "switch")
+    expect(track).toContain(`w-element-${size}`)
+    expect(track).toContain(`h-[calc(var(--size-element-${size})/2+2*var(--border-width))]`)
+    const thumb = classesOf(out, "switch-thumb")
+    expect(thumb).toContain(`size-[calc(var(--size-element-${size})/2-var(--spacing-xs))]`)
+    // No hardcoded px and no numeric size steps: every dimension reads a token.
+    for (const c of [...switchVariants({ size }).split(" "), ...switchThumbVariants({ size }).split(" ")]) {
+      expect(c, c).not.toMatch(/\d+px|^(?:[\w-]+:)*-?(?:h|w|size|translate-x)-\d/)
+    }
+  })
+
+  test.each(sizes)("size=%s: the thumb keeps 2px from the inner edge at both ends, on mouse and on touch", (size) => {
+    const trackHeight = switchVariants({ size }).split(" ").find((c) => c.startsWith("h-["))!
+    const thumbClasses = switchThumbVariants({ size }).split(" ")
+    const thumbSize = thumbClasses.find((c) => c.startsWith("size-["))!
+    const off = thumbClasses.find((c) => c.startsWith("translate-x-["))!
+    const on = thumbClasses.find((c) => c.startsWith("data-[state=checked]:translate-x-["))!
+    for (const element of [MOUSE[size], TOUCH[size]]) {
+      const want = geometry(element)
+      expect(evaluate(trackHeight, element)).toBe(want.height)
+      expect(evaluate(thumbSize, element)).toBe(want.thumb)
+      expect(evaluate(off, element)).toBe(want.off)
+      expect(evaluate(on, element)).toBe(want.on)
+      // Inside the 1px border: 2px before the thumb when off, 2px after it when on.
+      expect(want.off).toBe(2)
+      expect(want.width - 2 - (want.on + want.thumb)).toBe(2)
+      expect(want.height - 2 - want.thumb).toBe(4)
+    }
+  })
+
+  test("the sizes at default density on mouse: sm 28 by 16 (thumb 10), md 36 by 20 (14), lg 44 by 24 (18)", () => {
+    expect(geometry(MOUSE.sm)).toMatchObject({ width: 28, height: 16, thumb: 10, on: 14 })
+    expect(geometry(MOUSE.md)).toMatchObject({ width: 36, height: 20, thumb: 14, on: 18 })
+    expect(geometry(MOUSE.lg)).toMatchObject({ width: 44, height: 24, thumb: 18, on: 22 })
+  })
+
+  test.each(sizes)("size=%s: in a right-to-left page the thumb starts at the right and travels left", (size) => {
+    const thumb = switchThumbVariants({ size }).split(" ")
+    const off = thumb.find((c) => c.startsWith("translate-x-["))!
+    const on = thumb.find((c) => c.startsWith("data-[state=checked]:translate-x-["))!
+    expect(thumb).toContain(`rtl:-${off}`)
+    expect(thumb).toContain(`rtl:data-[state=checked]:-${on.slice("data-[state=checked]:".length)}`)
+  })
+
+  test.each(sizes)("size=%s: focus ring, hover, checked, disabled and invalid classes are the same at every size", (size) => {
+    const track = switchVariants({ size }).split(" ")
+    for (const c of [
+      "focus-visible:focus-ring",
+      "outline-hidden",
+      "hover:overlay-hover",
+      "aria-checked:bg-accent",
+      "aria-checked:hover:overlay-hover-on-accent",
+      "disabled:bg-background-disabled",
+      "disabled:pointer-events-none",
+      "aria-invalid:border-border-danger",
+      "before:min-h-(--size-target-min)",
+      "before:min-w-(--size-target-min)",
+    ]) {
+      expect(track, c).toContain(c)
+    }
+    expect(switchThumbVariants({ size }).split(" ")).toContain("motion-safe:transition-transform")
+  })
+
+  test.each(sizes)("size=%s: the label and description step with the size; md matches Checkbox and RadioGroup", (size) => {
+    const out = html(<Switch size={size} label="Email notifications" description="When someone mentions you." />)
+    const want = { sm: "text-xs", md: "text-sm", lg: "text-md" }[size]
+    for (const classes of [classesOf(out, "label-row"), classesOfTag(out, "label"), classesOf(out, "label-description")]) {
+      expect(classes).toContain(want)
+      for (const other of ["text-xs", "text-sm", "text-md"].filter((c) => c !== want)) expect(classes).not.toContain(other)
+    }
+    if (size === "md") {
+      expect(out).toMatch(new RegExp(`^<div data-slot="label-row" class="${labelRowClassName}">`))
+      expect(out).toContain(`class="${labelClassName}"`)
+      expect(out).toContain(`class="${labelDescriptionClassName}"`)
+    }
+  })
+
+  test("no size is md", () => {
+    expect(html(<Switch aria-label="A" />)).toBe(html(<Switch size="md" aria-label="A" />))
+    expect(html(<Switch label="A" description="B" id="x" />)).toBe(html(<Switch size="md" label="A" description="B" id="x" />))
+    expect(labelRowSizeClassName.md).toBe("")
   })
 
   test("the thumb slides only with motion allowed, and only on transform", () => {
@@ -124,13 +227,20 @@ describe("Switch in the browser", () => {
 })
 
 describe("Switch matches components/switch.spec.json", () => {
+  test("the spec lists sm, md and lg, md by default", () => {
+    expect(sizes).toEqual(["sm", "md", "lg"])
+    expect(switchSpec.props.size.default).toBe("md")
+  })
+
   test.each(sizes)("size=%s applies every bound token", (size) => {
-    const track = new Set(switchVariants({ size }).split(/\s+/))
+    const out = html(<Switch size={size} label="Email notifications" description="When someone mentions you." />)
+    const track = classesOf(out, "switch")
     const byPart: Record<string, Set<string>> = {
       root: track,
       hitArea: track,
-      row: new Set(labelRowClassName.split(" ")),
-      description: new Set(labelDescriptionClassName.split(" ")),
+      row: classesOf(out, "label-row"),
+      label: classesOfTag(out, "label"),
+      description: classesOf(out, "label-description"),
     }
     const missing = bindingsFor(switchSpec, { size })
       .filter((b) => !byPart[b.part]?.has(b.className))
