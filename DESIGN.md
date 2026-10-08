@@ -149,7 +149,7 @@ Values (dark / light). Hue values do not depend on the accent (any seed gives th
 
 `color-text-on-<hue>` (text on the solid, used by the solid Avatar fallback) is white or `#0a0a0a`, whichever contrasts more: `#0a0a0a` for red, orange, yellow, green, teal, blue and pink; white for gray and purple. Lowest ratio 4.53 (red), tested >= 4.5 in both modes. There is no `color-icon-on-<hue>`.
 
-Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status aliases (5.3) add 12 names, not values. The 6 on-status tokens (5.3) bring the total to 89; the solid overlays (5.6) and disabled and glass tokens (5.8) add 12 more, 101; the gloss layers (5.6) add 4, 105 in all.
+Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status tokens (5.3) add 16 names (4 statuses x 4 properties). The 8 on-status tokens (5.3) bring the total to 95; the solid overlays (5.6) and disabled and glass tokens (5.8) add 14 more, 109; the gloss layers (5.6) add 4, 113 in all.
 
 Do:
 - Badge or banner: `color-background-<hue>` + `color-text-<hue>`, plus `color-border-<hue>` if it needs an outline. This pair always reaches 4.5:1.
@@ -161,23 +161,24 @@ Don't:
 - Don't use `color-text-<hue>` for body text. It is for short status labels and icons.
 - Don't lighten, darken or mix hue values. Raise a missing need instead.
 
-### 5.3 Status aliases
+### 5.3 Status tokens
 
-`danger`, `success` and `warning` are reference aliases of red, green and yellow. They exist for all four properties: `color-danger`, `color-background-danger`, `color-border-danger`, `color-text-danger` (same for success and warning). `color-text-danger` and `color-text-red` have the same value. Use the status name when the meaning is status, the hue name when it is just a color (a tag, a chart).
+`danger`, `success`, `warning` and `info` come from red, green, yellow and blue. They exist for all four properties: `color-danger`, `color-background-danger`, `color-border-danger`, `color-text-danger` (same for success, warning and info). The soft fill, text and border are reference aliases of the hue: `color-text-danger` and `color-text-red` have the same value, and so do `color-text-info` and `color-text-blue`. Use the status name when the meaning is status, the hue name when it is just a color (a tag, a chart).
 
-There is no `info` alias. Use blue (`color-background-blue`, `color-text-blue`) for informational messages.
+The solids differ in one way. `color-success` and `color-warning` are aliases of `color-green` and `color-yellow`. `color-danger` and `color-info` are generated: the hue with OKLCH L stepped down (0.0025 steps, hue and chroma kept) to the lightest value where white reaches 4.5:1, so labels and icons on them are white in every theme. Neither red nor blue reaches that at its base (white on `color-red` is 4.36:1, on `color-blue` 4.00:1), and darkening the hues themselves would also change charts, avatars and tags. Result: `color-danger` is `#e42732` (red is `#e72c35`), `color-info` is `#0075e2` (blue is `#127eee`), both modes, every seed. The build fails if one step lighter would still pass (the solid must not overshoot) or if white falls under 4.5:1.
 
 #### On-status tokens
 
-The status solids are the only `color-<hue>` values that take text and icons, and only with their own token. Each value is white or `#0a0a0a`, whichever has the higher contrast on that solid (same rule as `color-text-on-accent`), and must reach 4.5:1. Icon and text have the same value. Values below: violet fixture, dark / light (status solids do not depend on the seed).
+The status solids are the only hue-based solids that take text and icons, and only with their own token. Each value is white or `#0a0a0a`, whichever has the higher contrast on that solid (same rule as `color-text-on-accent`), and must reach 4.5:1. Danger and info are solved for white (above), so the rule picks white for them. Icon and text have the same value. Values below: violet fixture, dark / light (status solids do not depend on the seed).
 
 | Token | Use for | Dark | Light |
 | --- | --- | --- | --- |
-| `color-text-on-danger`, `color-icon-on-danger` | Label and icon on `color-danger` (`#e72c35` / `#e72c35`), 4.53:1 | `#0a0a0a` | `#0a0a0a` |
+| `color-text-on-danger`, `color-icon-on-danger` | Label and icon on `color-danger` (`#e42732` / `#e42732`), 4.53:1 | `#ffffff` | `#ffffff` |
 | `color-text-on-success`, `color-icon-on-success` | Label and icon on `color-success` (`#17a750` / `#17a750`), 6.30:1 | `#0a0a0a` | `#0a0a0a` |
 | `color-text-on-warning`, `color-icon-on-warning` | Label and icon on `color-warning` (`#edb417` / `#bc8d00`), 10.48:1 / 6.54:1 | `#0a0a0a` | `#0a0a0a` |
+| `color-text-on-info`, `color-icon-on-info` | Label and icon on `color-info` (`#0075e2` / `#0075e2`), 4.52:1 | `#ffffff` | `#ffffff` |
 
-Don't pair an on-status token with `color-red`, `color-green`, `color-yellow`, another status solid or a `color-background-<status>`.
+Don't pair an on-status token with `color-red`, `color-green`, `color-yellow`, `color-blue`, another status solid or a `color-background-<status>`. White on `color-red` or `color-blue` fails 4.5:1; use `color-danger` or `color-info` when a solid carries white text.
 
 ### 5.4 How colors are generated
 
@@ -248,15 +249,16 @@ Every row is a check in `theme.mjs` (both modes) and most are repeated on the bu
 | `color-text-inverse` | `color-background-inverse` | 7:1 |
 | `color-accent`, `color-focus-ring` | `color-background-page` | 3:1 |
 | `color-text-on-accent`, `color-icon-on-accent` | `color-accent` | 4.5:1 |
-| `color-text-on-<status>`, `color-icon-on-<status>` (danger, success, warning) | `color-<status>` | 4.5:1 |
+| `color-text-on-<status>`, `color-icon-on-<status>` (danger, success, warning, info) | `color-<status>` | 4.5:1 |
+| White (`color-text-on-danger`, `color-text-on-info`) | `color-danger`, `color-info` at rest, hover and pressed (and both gloss ends on danger) | 4.5:1 |
 | `color-text-accent` | `color-background-surface` and `color-accent-muted` | 4.5:1 and APCA Lc 60 |
 | `color-text-on-muted` | `color-accent-muted` | 7:1 (generator also targets APCA Lc 75) |
-| `color-<hue>` (and danger, success, warning) | `color-background-page` | 3:1 |
+| `color-<hue>` (and danger, success, warning, info) | `color-background-page` | 3:1 |
 | `color-border-control`, `color-border-<hue>` (and status borders) | page, surface, raised and sunken | 3:1 |
 | `color-text-on-<hue>` | `color-<hue>` | 4.5:1 |
 | `color-text-<hue>` (and status text) | `color-background-surface` and `color-background-<hue>` | 4.5:1 and APCA Lc 60 |
 | `color-text-disabled` | none | No minimum (WCAG exempts disabled controls) |
-| On-color of accent, danger, success, warning | that solid with its hover or pressed overlay | 4.5:1, plus OKLCH L change of 0.05 (hover) / 0.10 (pressed) |
+| On-color of accent, danger, success, warning, info | that solid with its hover or pressed overlay | 4.5:1, plus OKLCH L change of 0.05 (hover) / 0.10 (pressed) |
 | `color-text-<hue>` (and status text) | `color-background-<hue>` with `color-overlay-hover` or `-pressed` on it | 4.5:1 |
 | `color-text-primary` / `color-text-secondary` | `color-background-glass` over pure black and over pure white | 7:1 / 4.5:1 |
 | Every token | sRGB gamut | Must be displayable |
@@ -278,11 +280,12 @@ Hover and pressed have no colors of their own. Layer the overlay on top of the e
 | Token | Layer on | Violet fixture, dark / light |
 | --- | --- | --- |
 | `color-overlay-hover-on-accent`, `color-overlay-pressed-on-accent` | `color-accent` | `#ffffff24`, `#ffffff45` / same |
-| `color-overlay-hover-on-danger`, `color-overlay-pressed-on-danger` | `color-danger` | `#ffffff33`, `#ffffff57` / same |
+| `color-overlay-hover-on-danger`, `color-overlay-pressed-on-danger` | `color-danger` | `#0000001f`, `#0000003b` / same |
 | `color-overlay-hover-on-success`, `color-overlay-pressed-on-success` | `color-success` | `#ffffff2b`, `#ffffff52` / same |
 | `color-overlay-hover-on-warning`, `color-overlay-pressed-on-warning` | `color-warning` | `#00000017`, `#0000002b` / `#ffffff29`, `#ffffff52` |
+| `color-overlay-hover-on-info`, `color-overlay-pressed-on-info` | `color-info` | `#0000001f`, `#0000003d` / same |
 
-How they are generated (`solidOverlays` in `theme.mjs`): the layer is white or black with an alpha. For each, find the lowest alpha where the composited fill moves at least OKLCH L 0.05 (hover) or 0.10 (pressed) from the solid **and** the solid's own on-color still reaches 4.5:1 on the result. Keep the color that needs the lower pressed alpha. The build fails if neither works. With the default seed this darkens the near-white dark accent (`#f5f5f5` to `#e4e4e4` / `#d2d2d2`) and lightens the near-black light accent (`#111111` to `#1d1d1d` / `#292929`). Danger can only lighten, because `#0a0a0a` text sits at 4.53:1 on it.
+How they are generated (`solidOverlays` in `theme.mjs`): the layer is white or black with an alpha. For each, find the lowest alpha where the composited fill moves at least OKLCH L 0.05 (hover) or 0.10 (pressed) from the solid **and** the solid's own on-color still reaches 4.5:1 on the result. Keep the color that needs the lower pressed alpha. The build fails if neither works. With the default seed this darkens the near-white dark accent (`#f5f5f5` to `#e4e4e4` / `#d2d2d2`) and lightens the near-black light accent (`#111111` to `#1d1d1d` / `#292929`). Danger and info can only darken, because their white text sits at 4.53:1 and 4.52:1 on them.
 
 Use the `-on-<solid>` pair on that solid only. Use `color-overlay-hover` / `-pressed` on everything else (surfaces, secondary buttons, rows).
 
@@ -291,9 +294,9 @@ Use the `-on-<solid>` pair on that solid only. Use `color-overlay-hover` / `-pre
 | Token | Layer on | Default seed, dark / light | Violet fixture, dark / light |
 | --- | --- | --- | --- |
 | `color-overlay-highlight-on-accent`, `color-overlay-shade-on-accent` | `color-accent` | `#ffffff33`, `#00000033` / same | `#ffffff33`, `#00000000` / same |
-| `color-overlay-highlight-on-danger`, `color-overlay-shade-on-danger` | `color-danger` | `#ffffff33`, `#00000000` / same | same |
+| `color-overlay-highlight-on-danger`, `color-overlay-shade-on-danger` | `color-danger` | `#ffffff00`, `#00000033` / same | same |
 
-How they are generated (`glossLayers` in `theme.mjs`): the highlight is white and the shade black. Each takes the highest alpha up to 0.2 at which the solid's on-color keeps 4.5:1 on its end of the sheen, at rest and under that solid's hover and pressed overlays. A layer that can't keep it at any alpha is fully transparent: on a mid-tone solid with `#0a0a0a` text (danger, the violet accent) darkening lowers the contrast, so only the highlight shows. The top of the sheen must be at least OKLCH L 0.05 lighter than the bottom. When 0.2 doesn't get there, the cap rises in 0.01 steps up to 0.3, so the layer contrast doesn't hold back makes up for the other (an `#fb6e00` accent's highlight in dark mode). The build fails if 0.3 isn't enough; across 1,512 sampled seeds it always was (lowest change 0.051). Danger, the same in every theme, lands at 0.053.
+How they are generated (`glossLayers` in `theme.mjs`): the highlight is white and the shade black. Each takes the highest alpha up to 0.2 at which the solid's on-color keeps 4.5:1 on its end of the sheen, at rest and under that solid's hover and pressed overlays. A layer that can't keep it at any alpha is fully transparent: on a mid-tone solid with `#0a0a0a` text (the violet accent) darkening lowers the contrast, so only the highlight shows; on a solid that sits right at 4.5:1 with white text (danger) lightening lowers it, so only the shade shows. The top of the sheen must be at least OKLCH L 0.05 lighter than the bottom. When 0.2 doesn't get there, the cap rises in 0.01 steps up to 0.3, so the layer contrast doesn't hold back makes up for the other (an `#fb6e00` accent's highlight in dark mode). The build fails if 0.3 isn't enough; across 1,512 sampled seeds it always was (lowest change 0.051). Danger, the same in every theme, lands at 0.090 (shade only).
 
 On web, one utility draws both layers: `gloss-on-accent` / `gloss-on-danger` paints the sheen as a background image and the edges as inset shadows that show through the element's `shadow-*` class. The hover and pressed overlays paint over the sheen instead of replacing it. Don't use the gloss layers as fills on their own, and don't put gloss on anything but these two Button variants.
 
@@ -321,7 +324,7 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 - Disabled: neutral fill at OKLCH L 0.235 dark / 0.945 light, between surface and border. No contrast minimum (WCAG exempts disabled controls), but it stays apart from page, surface and raised. Every variant uses the same disabled look.
 - Glass: `color-background-raised` at the lowest alpha where `color-text-primary` keeps 7:1 and `color-text-secondary` 4.5:1 over a pure black **and** a pure white backdrop, so text stays readable over any content behind it. That alpha is 0.84 to 0.85 today. Recipe on web: `bg-background-glass backdrop-blur-lg ring-1 ring-border-glass shadow-med` (a ring, not a border, see 15 rule 9).
 
-Color tokens per mode: 89 above plus these 12 (8 solid overlays, 4 here) = 101, plus the 4 gloss layers (5.6) = 105.
+Color tokens per mode: 95 above plus these 14 (10 solid overlays, 4 here) = 109, plus the 4 gloss layers (5.6) = 113.
 
 ## 6. Border width and focus ring
 
@@ -498,7 +501,7 @@ Rules (property-first naming):
 - **Property prefix always.** Every name starts with what it sets: `color-`, `radius-`, `size-`, `spacing-`, `font-size-`, `shadow-`, `blur-`, `duration-`, `ease-`, `scale-`, `border-width`, `outline-width-`, `outline-offset-`.
 - **Then the role, then the variant.** `color-background-raised`, `color-text-secondary`, `size-element-md`.
 - **Hue after the property.** `color-text-green`, `color-background-green`, never `color-green-text`.
-- **Plain status words.** `danger`, `success`, `warning`. They alias red, green, yellow.
+- **Plain status words.** `danger`, `success`, `warning`, `info`. They come from red, green, yellow, blue (5.3).
 - **`*-on-*` names carry a property.** `color-text-on-accent`, `color-icon-on-accent`, `color-text-on-muted`. Never a bare `color-on-accent`.
 - **Full words for properties.** `font-size-*`, `font-weight-*`, `font-family-*`. Scale steps are the only short forms (`xs`, `sm`, `md`, `lg`, `xl`, `med`).
 - **Elevation names, not context names.** `shadow-low/med/high`.
@@ -544,7 +547,7 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | 10 | Native overlay blend helper API | Designer + dev | Planned |
 | 11 | Display P3 output | Designer + dev | Not done; all outputs are sRGB |
 | 12 | Naming variants in the vibe test | Team | Round 1 ran 2026-10-04 (5 variants, 10 prompts, 2 judges): no clear winner, current names kept. Round 2 ran 2026-10-08, completed with a GLM agent and a second-vendor judge (2 repeats, 3 judges, token and class mode): no variant beat the run-to-run gap on automated counts, current token and class names kept; judges preferred short class names by about 3/25 (reference only). Pairing-rules variant next (`docs/vibe-test/2026-10-08-r2.md`) |
-| 13 | `info` status alias | Designer | Not in the system; blue is used directly |
+| 13 | `info` status alias | Designer | Resolved 2026-10-09: `info` status tokens from blue (5.3) |
 | 14 | Native sizes | Designer + dev | Swift and Compose outputs still use the mouse sizes (`md` 36). Native is always touch: emit the touch column (`md` 44, `lg` 48, `size-target-min` 44) |
 
 ## 15. Composition rules
