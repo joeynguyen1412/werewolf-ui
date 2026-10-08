@@ -1,0 +1,390 @@
+{
+  "$schema": "../../../components/spec.schema.json",
+  "name": "color-picker",
+  "title": "ColorPicker",
+  "description": "Pick any color. A trigger shows the current color; it opens a panel with a saturation and brightness area, a hue bar and a hex field. The value is always a 6-digit hex string.",
+  "status": "draft",
+  "element": "button",
+  "a11y": {
+    "role": "button",
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "action": "On the trigger: open the panel. Focus moves to the area thumb."
+      },
+      {
+        "keys": "Escape",
+        "action": "Close the panel (Popover or Sheet). Focus returns to the trigger. Commits the color if it changed."
+      },
+      {
+        "keys": "Tab / Shift+Tab",
+        "action": "Move between area thumb, hue thumb, hex field and swatches inside the panel."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "action": "On the area: saturation down or up 1%. On the hue bar: hue down or up 1 degree."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "action": "On the area: brightness down or up 1%. On the hue bar: same as Left and Right."
+      },
+      {
+        "keys": "Shift+Arrow",
+        "action": "Step 10% on the area, 10 degrees on the hue bar."
+      },
+      {
+        "keys": "PageUp / PageDown",
+        "action": "Same as Shift+Arrow."
+      },
+      {
+        "keys": "Home / End",
+        "action": "On the area: saturation 0% or 100%. On the hue bar: 0 or 359 degrees."
+      },
+      {
+        "keys": "Enter",
+        "action": "In the hex field: commit the typed value if valid. If not valid, keep the field invalid and the color unchanged."
+      }
+    ],
+    "notes": [
+      "aria-label (or aria-labelledby) is required: it says what the color is for, e.g. \"Accent color\". The trigger's accessible name is that label plus the current hex, e.g. \"Accent color, #7c5cff\".",
+      "The area thumb and the hue thumb are each role=\"slider\", named by areaLabel and hueLabel. A slider has only one aria-valuenow: on the area it follows the axis that last changed (saturation for Left/Right, brightness for Up/Down), so every key press is read back. aria-valuetext is the hex plus that axis, built from the label props, e.g. \"#7c5cff, saturation 64%\" or, on a Vietnamese page, \"#7c5cff, độ bão hòa 64%\". On the hue bar it is the hex plus degrees, e.g. \"#7c5cff, 252°\".",
+      "Screen readers on phones only offer increase and decrease, so they reach one axis of the area. The hex field is the main way for screen reader users to pick a color; the area and hue bar are for pointer and keyboard. Never hide the hex field when there is no other text entry nearby.",
+      "The hex field is an Input labeled by hexLabel. It accepts 3 or 6 digits, with or without #, any case, and writes back lowercase 6-digit hex on commit.",
+      "Every thumb and swatch keeps a ::before hit area of at least size-target-min (24px mouse, 44px touch).",
+      "No alpha channel in v1. No color names are announced: the component ships no color library, so hex is the only spoken value.",
+      "Hue keeps its own state while saturation or brightness is 0, so moving back up from black or gray does not jump the hue to red.",
+      "Below md the panel opens as a Sheet from the bottom. The Sheet title is the picker's aria-label (visually hidden is fine). Closing it by swipe, scrim or Escape commits like Escape and returns focus to the trigger.",
+      "Every built-in string (areaLabel, hueLabel, saturationLabel, brightnessLabel, hexLabel) is a prop so apps can translate it. The component holds no copy of its own beyond those English defaults."
+    ]
+  },
+  "anatomy": {
+    "root": "ColorPicker. Holds the value and the open state; renders nothing itself. Built on Popover.",
+    "trigger": "ColorPickerTrigger: the button that opens the panel. variant input looks like Input (same fill, border, sizes) with the swatch at the start and the hex in font-family-mono after it. variant swatch is a square button of size-element-* with only the swatch inside, for toolbars and headers.",
+    "swatch": "A square of the current color, 16px in sm and md, 20px in lg, radius-inner, 1px color-border-strong so white and near-page colors still show their edge. Its fill is the value itself, not a token.",
+    "content": "ColorPickerContent: from md up, PopoverContent with the same surface, border, radius, shadow and padding as Popover, 288px wide (never wider than the screen minus spacing-sm each side). Below md, a Sheet with side=\"bottom\" holding the same children, full width minus the Sheet padding. Children stack with gap spacing-md.",
+    "area": "ColorPickerArea: the saturation (x) and brightness (y) field for the current hue. Full content width, aspect ratio 8:5 in both Popover and Sheet (256 by 160 at 288px), radius-inner, touch-action none so a drag never scrolls the page or swipes the Sheet closed. Its gradient is computed from the hue, not a token.",
+    "areaThumb": "16px circle that marks the current saturation and brightness: solid color-background-raised fill, 1px color-border-strong edge, shadow-low. Raised fill and strong border are a light and dark pair in both modes, so the thumb shows on any color. The point is its center; it may overhang the area edge by half its width.",
+    "hue": "ColorPickerHue: horizontal bar of all hues, full content width, 12px tall, radius-full, touch-action none. Its gradient is computed, not a token.",
+    "hueThumb": "Same 16px thumb as areaThumb, vertically centered on the bar.",
+    "hexField": "ColorPickerInput: Input, font-family-mono, the swatch as its leading slot, maxLength 7. Size sm in the Popover, lg in the Sheet. Commits on Enter and on blur; Escape reverts to the last valid value.",
+    "swatches": "ColorPickerSwatches: optional row of preset colors under the hex field, gap spacing-xs, wraps. Each preset is a radius-inner button with the same border as swatch: 20px in the Popover, size-element-lg in the Sheet. The one equal to the value is selected.",
+    "hitArea": "Transparent ::before centered on the trigger, each thumb and each preset, never smaller than size-target-min."
+  },
+  "props": {
+    "value": {
+      "type": "string",
+      "description": "Controlled color, lowercase 6-digit hex like \"#7c5cff\". Pair with onValueChange."
+    },
+    "defaultValue": {
+      "type": "string",
+      "default": "#111111",
+      "description": "Starting color when uncontrolled."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "(value: string) => void. Fires on every change while dragging, on each key step and on a valid hex commit. Can fire many times per second; the caller decides whether to throttle."
+    },
+    "onValueCommit": {
+      "type": "function",
+      "description": "(value: string) => void. Fires once when the pointer is released, after a key step, on a valid hex commit, and when the panel closes with a changed color. Save or send the value here, not in onValueChange."
+    },
+    "open": {
+      "type": "boolean",
+      "description": "Controlled open state of the panel. Pair with onOpenChange."
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Starting open state when uncontrolled."
+    },
+    "onOpenChange": {
+      "type": "function",
+      "description": "(open: boolean) => void."
+    },
+    "variant": {
+      "type": "enum",
+      "values": [
+        "input",
+        "swatch"
+      ],
+      "default": "input",
+      "description": "input shows swatch and hex like a field, for forms. swatch is a square swatch-only button, for toolbars and headers."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "Trigger height from size-element-*, same as Input. The panel does not change with size."
+    },
+    "swatches": {
+      "type": "string",
+      "description": "Optional string[] of hex values shown as presets under the hex field, e.g. [\"#e5484d\", \"#30a46c\"]. Leave empty to hide the row. (The spec schema has no array type, so it is declared as string.)"
+    },
+    "showHexField": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show the hex field. It is the main way for screen reader users to pick a color, so turn it off only when another text entry for the same value sits right next to the picker."
+    },
+    "align": {
+      "type": "enum",
+      "values": [
+        "start",
+        "center",
+        "end"
+      ],
+      "default": "start",
+      "description": "Panel alignment against the trigger, same as Popover. Ignored below md, where the panel is a bottom Sheet."
+    },
+    "areaLabel": {
+      "type": "string",
+      "default": "Saturation and brightness",
+      "description": "Accessible name of the area thumb. Pass a translated string in other languages."
+    },
+    "hueLabel": {
+      "type": "string",
+      "default": "Hue",
+      "description": "Accessible name of the hue thumb."
+    },
+    "saturationLabel": {
+      "type": "string",
+      "default": "saturation",
+      "description": "Axis word read in the area's aria-valuetext after the hex, e.g. \"#7c5cff, saturation 64%\"."
+    },
+    "brightnessLabel": {
+      "type": "string",
+      "default": "brightness",
+      "description": "Axis word read in the area's aria-valuetext when brightness changed, e.g. \"#7c5cff, brightness 40%\"."
+    },
+    "hexLabel": {
+      "type": "string",
+      "default": "Hex",
+      "description": "Visible label of the hex field."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Trigger can't be focused or opened."
+    },
+    "invalid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Marks the trigger invalid in a form (aria-invalid). The hex field also shows invalid on its own while the typed text is not a color."
+    },
+    "name": {
+      "type": "string",
+      "description": "Form field name. Renders a hidden input with the committed hex."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "open",
+    "disabled",
+    "invalid"
+  ],
+  "stateAttributes": {
+    "open": "data-open",
+    "disabled": "data-disabled",
+    "invalid": "data-invalid"
+  },
+  "tokens": {
+    "base": {
+      "trigger": {
+        "background-color": "color-background-surface",
+        "border-color": "color-border-control",
+        "border-width": "border-width",
+        "border-radius": "radius-element",
+        "color": "color-text-primary",
+        "font-family": "font-family-mono",
+        "font-size": "font-size-input",
+        "gap": "spacing-sm",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "swatch": {
+        "border-color": "color-border-strong",
+        "border-width": "border-width",
+        "border-radius": "radius-inner"
+      },
+      "content": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-container",
+        "box-shadow": "shadow-med",
+        "padding-inline": "spacing-lg",
+        "padding-block": "spacing-md",
+        "gap": "spacing-md",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-md",
+        "color": "color-text-primary"
+      },
+      "area": {
+        "border-radius": "radius-inner"
+      },
+      "areaThumb": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border-strong",
+        "border-width": "border-width",
+        "border-radius": "radius-full",
+        "box-shadow": "shadow-low",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "hue": {
+        "border-radius": "radius-full"
+      },
+      "hueThumb": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border-strong",
+        "border-width": "border-width",
+        "border-radius": "radius-full",
+        "box-shadow": "shadow-low",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "hexField": {
+        "font-family": "font-family-mono",
+        "border-radius": "radius-element"
+      },
+      "swatches": {
+        "gap": "spacing-xs"
+      }
+    },
+    "variants": {
+      "variant": {
+        "input": {
+          "trigger": {
+            "padding-inline": "spacing-md"
+          }
+        },
+        "swatch": {
+          "trigger": {
+            "padding-inline": "spacing-sm"
+          }
+        }
+      },
+      "size": {
+        "sm": {
+          "trigger": {
+            "height": "size-element-sm"
+          }
+        },
+        "md": {
+          "trigger": {
+            "height": "size-element-md"
+          }
+        },
+        "lg": {
+          "trigger": {
+            "height": "size-element-lg"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "trigger": {
+          "overlay": "color-overlay-hover"
+        },
+        "areaThumb": {
+          "overlay": "color-overlay-hover"
+        },
+        "hueThumb": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "trigger": {
+          "overlay": "color-overlay-pressed"
+        },
+        "areaThumb": {
+          "overlay": "color-overlay-pressed"
+        },
+        "hueThumb": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "focus-visible": {
+        "trigger": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        },
+        "areaThumb": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        },
+        "hueThumb": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "open": {
+        "trigger": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "disabled": {
+        "trigger": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        },
+        "swatch": {
+          "border-color": "color-border"
+        }
+      },
+      "invalid": {
+        "trigger": {
+          "border-color": "color-border-danger"
+        },
+        "hexField": {
+          "border-color": "color-border-danger"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use it when any color is a valid answer: brand or accent color, label color, chart series color.",
+      "Save in onValueCommit. Use onValueChange only for live preview.",
+      "Give it an aria-label that says what the color is for.",
+      "Use variant swatch in tight spaces like a header or toolbar, variant input in forms.",
+      "Keep contrast fixes, history like recently used colors, and saving to storage in the app. The component only picks a hex.",
+      "Pass translated aria-label, areaLabel, hueLabel, saturationLabel, brightnessLabel and hexLabel on non-English pages."
+    ],
+    "dont": [
+      "Don't use it to choose between a few named colors. Use RadioGroup or SegmentedControl with color swatches.",
+      "Don't add a color library for it. Hex, RGB and HSV conversion is a few lines inside the component.",
+      "Don't use the native color input inside it; it looks different on every platform.",
+      "Don't change the theme on every onValueChange without throttling to one update per frame.",
+      "Don't put it in a Dialog footer or a Menu; the panel needs its own space."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Basic",
+      "code": "<ColorPicker aria-label=\"Brand color\" defaultValue=\"#7c5cff\" />"
+    },
+    {
+      "title": "Live preview, save on release",
+      "code": "<ColorPicker aria-label=\"Accent color\" value={color} onValueChange={setColor} onValueCommit={saveColor} />"
+    },
+    {
+      "title": "Swatch trigger with presets",
+      "code": "<ColorPicker aria-label=\"Label color\" variant=\"swatch\" size=\"sm\" swatches={[\"#e5484d\", \"#f5a524\", \"#30a46c\", \"#0091ff\", \"#7c5cff\"]} defaultValue=\"#30a46c\" />"
+    },
+    {
+      "title": "Disabled",
+      "code": "<ColorPicker aria-label=\"Brand color\" defaultValue=\"#7c5cff\" disabled />"
+    }
+  ]
+}
