@@ -389,6 +389,41 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 
 - ToggleGroup spec: added the `iconOnly` prop. `ToggleGroupItem` already accepted it (square item, `aria-label` required by the type), but the spec did not list it. No code change. No props removed.
 
+## 2026-10-09: component token and prop audit (Data display)
+
+- Badge accent: the icon takes `color-icon-accent` instead of `color-text-on-muted`, the icon on accent-muted that the Sidebar active item and Toggle on state use (no icon-on-muted token, see the locked Sidebar entry). Spec and test updated. No props removed.
+- Badge status variants (Designer call, wave 2, decided-keep): `destructive`, `success` and `warning` stay as named aliases even though they match the `red`, `green` and `yellow` hue variants today. The status names carry meaning and follow the status tokens if those change.
+
+## 2026-10-09: component audit, Designer calls (Actions)
+
+- Button `secondary` and Toggle `outline` (decided-keep): they keep `color-border`, not `color-border-control`. A button's label identifies it, and the 3:1 control border is for fields.
+
+## 2026-10-09: component token and prop audit (Navigation)
+
+- Sidebar: the rail item with an icon is `size-element-md` instead of `size-(--size-element-md)`, the size class from 2026-10-08. Same value. No props removed.
+- Sidebar (Designer call, wave 2): items get `active:overlay-pressed` with the hover overlay, like other items. The active item keeps its accent-muted fill. Spec gains the `pressed` state.
+- Link (Designer call, wave 2): the default link's icon is `color-icon-accent` next to its accent text, instead of `color-icon-secondary`. The subtle link keeps `color-icon-secondary`. The spec binds the icon per variant.
+
+## 2026-10-09: component token and prop audit (Forms)
+
+- ColorPicker: the Sheet preset size is `max-md:size-element-lg` instead of `max-md:size-(--size-element-lg)`, the size class from 2026-10-08. Same value.
+- ColorPicker: the props type takes every aria attribute, but only `aria-label` and `aria-labelledby` were read, so `aria-describedby` from a Field or `aria-required` was dropped. The other aria attributes now reach the trigger, and `aria-invalid` marks it like `invalid`.
+- ColorPicker spec: the preset example hexes are plain example values instead of a third-party palette.
+- Slider spec: added the `thumbLabels` prop, which the code already had.
+- Calendar spec: added the day hover and pressed overlays, the root padding and the day motion tokens, which the code already used.
+- DatePicker spec: added the trigger padding, gap and motion tokens, which the code already used.
+- No props removed.
+- DatePicker (Designer call, wave 2): `aria-invalid` on the trigger draws `color-border-danger`, like Input and Select. Spec gains the `invalid` state; test added.
+
+## 2026-10-09: component token and prop audit (Overlays)
+
+- Dialog and Sheet close button: added `active:overlay-pressed`, so the pressed state matches every other icon button. The specs now bind the close hover and pressed overlays and the content and close focus ring, which the code already had.
+- Command: item icons use `color-icon-primary` next to primary text, as DropdownMenu items do, instead of `color-icon-secondary`. Spec updated.
+- No props removed.
+- Overlay scrim (Designer call, wave 2): removed `data-[state=open]:bg-overlay-scrim` from the shared overlay (Dialog, AlertDialog, Sheet) and the `open` state from their specs. The overlay only renders while open, so the base `bg-overlay-scrim` already covers it.
+- AlertDialog (Designer call, wave 2): the spec binds the content focus ring the shared content class already draws.
+- DropdownMenu (Designer call, wave 2): the spec binds the destructive item's `color-text-danger` text and icon as the `destructive` and `destructiveIcon` parts, which the code already used. The spec mapping gains the two parts (classes land on the item).
+
 ## 2026-10-09: component token and prop audit (Feedback)
 
 - Alert: the banner pads `px-lg py-md` instead of `p-lg`, per DESIGN.md rule 7 (vertical padding around text is one step smaller), as Toast already does. 4px less height at the top and bottom. Spec updated. No props removed.

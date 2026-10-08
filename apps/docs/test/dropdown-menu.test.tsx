@@ -176,6 +176,8 @@ describe("DropdownMenu matches components/dropdown-menu.spec.json", () => {
       groupLabel: new Set(dropdownMenuLabelClassName.split(" ")),
       separator: new Set(dropdownMenuSeparatorClassName.split(" ")),
       shortcut: new Set(dropdownMenuShortcutClassName.split(" ")),
+      destructive: new Set(dropdownMenuItemDestructiveClassName.split(" ")),
+      destructiveIcon: new Set(dropdownMenuItemDestructiveClassName.split(" ")),
     }
     const missing = bindingsFor(menuSpec, {})
       .filter((b) => !byPart[b.part]?.has(b.className))

@@ -92,6 +92,10 @@
     "name": {
       "type": "string",
       "description": "Form name. Inside a form, each value is submitted under it."
+    },
+    "thumbLabels": {
+      "type": "string",
+      "description": "Optional string[] with one accessible name per thumb, in order, for a range (Minimum price, Maximum price). Each name replaces aria-label on its thumb. (The spec schema has no array type, so it is declared as string.)"
     }
   },
   "states": [

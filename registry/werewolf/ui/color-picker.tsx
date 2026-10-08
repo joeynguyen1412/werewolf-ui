@@ -135,7 +135,7 @@ const colorPickerSwatchesClassName = "flex flex-wrap gap-xs"
 // A preset is 20px in the Popover and the lg control height in the Sheet, both with the swatch's edge.
 const colorPickerPresetClassName = [
   "relative size-5 shrink-0 cursor-pointer rounded-inner border border-border-strong",
-  "max-md:size-(--size-element-lg)",
+  "max-md:size-element-lg",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "outline-hidden focus-visible:focus-ring aria-pressed:ring-2 aria-pressed:ring-border-strong",
 ].join(" ")
@@ -589,6 +589,8 @@ function ColorPicker({
   className,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
+  "aria-invalid": ariaInvalid,
+  ...aria
 }: ColorPickerProps) {
   const state = useColorState({
     value,
@@ -628,6 +630,8 @@ function ColorPicker({
   }
 
   // The trigger's name is what the color is for plus the color, as in "Accent color" then the hex.
+  // Other aria attributes (aria-describedby from a Field, aria-required) go to the trigger.
+  const triggerInvalid = invalid || (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== "false")
 
   const trigger = (
     <button
@@ -636,7 +640,8 @@ function ColorPicker({
       data-variant={variant}
       data-size={size}
       disabled={disabled}
-      aria-invalid={invalid || undefined}
+      {...aria}
+      aria-invalid={triggerInvalid || undefined}
       className={cn(
         colorPickerTriggerClassName,
         colorPickerTriggerSizeClassName[size],

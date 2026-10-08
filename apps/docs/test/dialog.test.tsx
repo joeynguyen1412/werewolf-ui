@@ -81,7 +81,8 @@ describe("Dialog", () => {
   test("overlay uses the scrim token", () => {
     const classes = new Set(dialogOverlayClassName.split(/\s+/))
     expect(classes.has("bg-overlay-scrim")).toBe(true)
-    expect(classes.has("data-[state=open]:bg-overlay-scrim")).toBe(true)
+    // The overlay only renders while open, so an open-state copy of the scrim would change nothing.
+    expect(classes.has("data-[state=open]:bg-overlay-scrim")).toBe(false)
   })
 
   test("close control keeps a size-target-min hit area and Phosphor-sized target", () => {

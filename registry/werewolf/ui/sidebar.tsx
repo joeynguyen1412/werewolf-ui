@@ -45,7 +45,7 @@ const sidebarItemClassName = [
   "[&_svg]:shrink-0 [&_svg]:text-icon-secondary",
   // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
   "transition-[color,background-color] duration-fast ease-standard",
-  "outline-hidden hover:overlay-hover focus-visible:focus-ring",
+  "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
   "disabled:pointer-events-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
 ].join(" ")
 
@@ -58,7 +58,7 @@ const sidebarItemActiveClassName = "bg-accent-muted text-text-on-muted [&_svg]:t
 const sidebarItemRailClassName = "justify-center px-0"
 
 // An item with an icon is a square of the md control height on the rail, so its hover fill is square too.
-const sidebarItemRailIconClassName = "size-(--size-element-md)"
+const sidebarItemRailIconClassName = "size-element-md"
 
 // Tailwind's md breakpoint, the width where the desktop column replaces the Sheet.
 const DESKTOP_QUERY = "(width >= 48rem)"

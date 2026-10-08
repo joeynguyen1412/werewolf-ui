@@ -213,7 +213,7 @@ describe("Sidebar markup", () => {
     const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Nav />), "text/html")
     expect(doc.querySelector('[data-slot="sidebar"]')!.className).not.toContain(sidebarRailClassName)
     expect(doc.querySelector('[data-slot="sidebar-content"]')!.className.split(" ")).toContain("p-md")
-    expect(doc.querySelector('[href="/overview"]')!.className).not.toContain(sidebarItemRailIconClassName)
+    expect(doc.querySelector('[href="/overview"]')!.className.split(" ")).not.toContain(sidebarItemRailIconClassName)
   })
 
   test("offcanvas collapse removes the desktop column from the flow and keyboard navigation", () => {
@@ -514,6 +514,7 @@ describe("Sidebar classes", () => {
 
   test("items fade hover over duration-fast and hide the default outline before the focus ring", () => {
     const classes = sidebarItemClassName.split(" ")
+    expect(classes).toEqual(expect.arrayContaining(["hover:overlay-hover", "active:overlay-pressed"]))
     expect(classes).toEqual(expect.arrayContaining(["transition-[color,background-color]", "duration-fast", "ease-standard"]))
     // transition-colors would fade the focus ring in from the text color.
     expect(classes).not.toContain("transition-colors")
@@ -524,7 +525,7 @@ describe("Sidebar classes", () => {
   test("the rail width and padding follow the md control height and spacing-sm tokens", () => {
     expect(sidebarRailClassName).toBe("w-[calc(var(--size-element-md)+2*var(--spacing-sm)+var(--border-width))]")
     expect(sidebarRailPaddingClassName).toBe("p-sm")
-    expect(sidebarItemRailIconClassName).toBe("size-(--size-element-md)")
+    expect(sidebarItemRailIconClassName).toBe("size-element-md")
   })
 
   test("the active item fills with the muted accent pair and the accent icon", () => {

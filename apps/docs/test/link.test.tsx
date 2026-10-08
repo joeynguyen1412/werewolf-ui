@@ -44,6 +44,8 @@ describe("Link markup", () => {
     const icon = anchor.querySelector("svg")
     expect(icon?.getAttribute("aria-hidden")).toBe("true")
     expect(icon?.getAttribute("width")).toBe("16")
+    expect(anchor.classList.contains("[&_svg]:text-icon-accent")).toBe(true)
+    expect(anchorFor(<Link href="#guide" variant="subtle" external>Guide</Link>).classList.contains("[&_svg]:text-icon-secondary")).toBe(true)
   })
 
   test("new-tab links retain caller rel values and deduplicate safe values", () => {

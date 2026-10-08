@@ -126,7 +126,7 @@
     },
     "swatches": {
       "type": "string",
-      "description": "Optional string[] of hex values shown as presets under the hex field, e.g. [\"#e5484d\", \"#30a46c\"]. Leave empty to hide the row. (The spec schema has no array type, so it is declared as string.)"
+      "description": "Optional string[] of hex values shown as presets under the hex field, e.g. [\"#d93a3a\", \"#2a9d5c\"]. Leave empty to hide the row. (The spec schema has no array type, so it is declared as string.)"
     },
     "showHexField": {
       "type": "boolean",
@@ -404,7 +404,7 @@
     },
     {
       "title": "Swatch trigger with presets",
-      "code": "<ColorPicker aria-label=\"Label color\" variant=\"swatch\" size=\"sm\" swatches={[\"#e5484d\", \"#f5a524\", \"#30a46c\", \"#0091ff\", \"#7c5cff\"]} defaultValue=\"#30a46c\" />"
+      "code": "<ColorPicker aria-label=\"Label color\" variant=\"swatch\" size=\"sm\" swatches={[\"#d93a3a\", \"#e0a020\", \"#2a9d5c\", \"#2f7de1\", \"#7c5cff\"]} defaultValue=\"#2a9d5c\" />"
     },
     {
       "title": "Disabled",
