@@ -204,7 +204,13 @@ describe("Input examples have a visible label", () => {
   }
 
   test("example ids are unique on the page (examples, preview, page chrome)", () => {
-    const chrome = ["apps/docs/app/layout.tsx", "apps/docs/app/sidebar.tsx", "apps/docs/app/components/component-doc.tsx"].flatMap((f) =>
+    const chrome = [
+      "apps/docs/app/[lang]/layout.tsx",
+      "apps/docs/components/docs-sidebar.tsx",
+      "apps/docs/components/accent-picker.tsx",
+      "apps/docs/components/site-header.tsx",
+      "apps/docs/app/[lang]/(docs)/components/component-doc.tsx",
+    ].flatMap((f) =>
       idsIn(fs.readFileSync(path.join(repoRoot, f), "utf8"))
     )
     const ids = [...spec.examples.flatMap((e) => idsIn(render(e.code))), ...idsIn(preview), ...chrome]

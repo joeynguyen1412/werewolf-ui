@@ -1,0 +1,234 @@
+// @vitest-environment jsdom
+import { act } from "react"
+import { createRoot, type Root } from "react-dom/client"
+import { renderToStaticMarkup } from "react-dom/server"
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
+
+import { AccentPicker } from "@/components/accent-picker"
+import { LanguageSwitch } from "@/components/language-switch"
+import { SiteHeader } from "@/components/site-header"
+import { ThemeSwitch } from "@/components/theme-switch"
+import { getDictionary } from "@/lib/dictionaries"
+import { PREFS_KEY, PREFS_STYLE_ID } from "@/lib/site-prefs"
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+const push = vi.fn()
+let pathname = "/docs/tokens"
+vi.mock("next/navigation", () => ({
+  usePathname: () => pathname,
+  useRouter: () => ({ push }),
+}))
+
+const en = getDictionary("en")
+const vi_ = getDictionary("vi")
+const hex = (digits: string) => `#${digits}`
+
+describe("SiteHeader markup", () => {
+  test("wordmark, the four sections with Soon on Features and Pricing, then the four controls in order", () => {
+    const out = renderToStaticMarkup(<SiteHeader lang="en" />)
+    expect(out).toMatch(/<a[^>]*href="\/"[^>]*>werewolf-ui<\/a>/)
+    const links = [...out.matchAll(/<a[^>]*href="(\/[^"]*)"[^>]*>(.*?)<\/a>/g)].map((m) => [
+      m[1],
+      m[2].replace(/<[^>]+>/g, ""),
+    ])
+    expect(links.slice(0, 5)).toEqual([
+      ["/", "werewolf-ui"],
+      ["/docs/installation", "Docs"],
+      ["/components", "Components"],
+      ["/features", "FeaturesSoon"],
+      ["/pricing", "PricingSoon"],
+    ])
+    const order = ["Accent color", `aria-label="Theme"`, `aria-label="Language"`, "Get started"].map((s) =>
+      out.indexOf(s)
+    )
+    expect(order.every((i) => i > -1)).toBe(true)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(out).toContain('href="/docs/installation"')
+  })
+
+  test("Vietnamese links keep the /vi prefix and use the Vietnamese labels", () => {
+    const out = renderToStaticMarkup(<SiteHeader lang="vi" />)
+    expect(out).toContain('href="/vi/docs/installation"')
+    expect(out).toContain('href="/vi/features"')
+    for (const label of ["Tài liệu", "Component", "Tính năng", "Bảng giá", "Sắp có", "Cài vào dự án", "Màu accent"])
+      expect(out).toContain(label)
+  })
+
+  test("the section links also sit in the menu sheet below lg, behind a named button", () => {
+    const out = renderToStaticMarkup(<SiteHeader lang="en" />)
+    const tag = (re: RegExp) => out.match(re)?.[0] ?? ""
+    expect(tag(/<button[^>]*aria-label="Open navigation"[^>]*>/)).toContain("lg:hidden")
+    expect(tag(/<nav[^>]*aria-label="Main"[^>]*>/)).toContain("hidden lg:block")
+  })
+
+  test("there is no search box yet", () => {
+    expect(renderToStaticMarkup(<SiteHeader lang="en" />)).not.toMatch(/search/i)
+  })
+})
+
+describe("header controls in the browser", () => {
+  let container: HTMLDivElement
+  let root: Root
+
+  beforeAll(() => {
+    Element.prototype.scrollIntoView ??= () => {}
+    globalThis.ResizeObserver ??= class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver
+  })
+
+  beforeEach(() => {
+    window.innerWidth = 1280
+    window.matchMedia = ((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    })) as unknown as typeof window.matchMedia
+    localStorage.clear()
+    document.cookie = "werewolf-lang=; max-age=0; path=/"
+    document.getElementById(PREFS_STYLE_ID)?.remove()
+    document.documentElement.removeAttribute("data-theme")
+    push.mockClear()
+    pathname = "/docs/tokens"
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    container.remove()
+    document.body.innerHTML = ""
+  })
+
+  const press = (el: Element) =>
+    act(async () => {
+      el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }))
+      el.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }))
+      ;(el as HTMLElement).click()
+    })
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 600)))
+  const type = (input: HTMLInputElement, value: string) =>
+    act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value)
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+
+  test("the mode switch has three named icon-only tabs, applies the choice and saves it", async () => {
+    await act(async () => root.render(<ThemeSwitch dict={en.header} />))
+    const tabs = [...container.querySelectorAll('[role="tab"]')]
+    expect(tabs.map((t) => t.getAttribute("aria-label"))).toEqual(["System", "Light", "Dark"])
+    expect(container.querySelector('[role="tablist"]')!.getAttribute("aria-label")).toBe("Theme")
+    await press(tabs[1])
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light")
+    expect(JSON.parse(localStorage.getItem(PREFS_KEY)!).theme).toBe("light")
+  })
+
+  test("the language switch saves a cookie and goes to the same page in the other language", async () => {
+    await act(async () => root.render(<LanguageSwitch lang="en" dict={en.header} />))
+    const tabs = [...container.querySelectorAll('[role="tab"]')]
+    expect(tabs.map((t) => [t.textContent, t.getAttribute("aria-label")])).toEqual([
+      ["EN", "English"],
+      ["VI", "Tiếng Việt"],
+    ])
+    expect(container.querySelector('[role="tablist"]')!.getAttribute("aria-label")).toBe("Language")
+    await press(tabs[1])
+    expect(document.cookie).toContain("werewolf-lang=vi")
+    expect(push).toHaveBeenCalledWith("/vi/docs/tokens")
+  })
+
+  test("from Vietnamese it goes back to the unprefixed English page", async () => {
+    pathname = "/vi/components/button"
+    await act(async () => root.render(<LanguageSwitch lang="vi" dict={vi_.header} />))
+    expect(container.querySelector('[role="tablist"]')!.getAttribute("aria-label")).toBe("Ngôn ngữ")
+    await press(container.querySelectorAll('[role="tab"]')[0])
+    expect(push).toHaveBeenCalledWith("/components/button")
+  })
+
+  test("typing a color re-themes the page, saves it, and shows Picked and Used when the generator changes it", async () => {
+    await act(async () => root.render(<AccentPicker dict={en.accent} />))
+    const trigger = container.querySelector('[data-slot="color-picker-trigger"]') as HTMLElement
+    expect(trigger.getAttribute("aria-label")).toBe(`Accent color, ${hex("111111")}`)
+    await press(trigger)
+    await settle()
+    // The default accent is flipped in dark mode, so the panel already explains it.
+    const used = () => document.querySelector('[data-slot="accent-used"]')
+    expect(used()?.textContent).toContain("Flipped for dark mode so it stays visible.")
+
+    const input = document.querySelector('[data-slot="color-picker-hex"] input') as HTMLInputElement
+    await type(input, "e5484d")
+    await act(async () => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })))
+    await settle()
+
+    const style = document.getElementById(PREFS_STYLE_ID)!
+    expect(style.textContent).toContain("--color-accent")
+    const prefs = JSON.parse(localStorage.getItem(PREFS_KEY)!)
+    expect(prefs.accent).toBe(hex("e5484d"))
+    expect(prefs.css).toBe(style.textContent)
+    expect(trigger.getAttribute("aria-label")).toBe(`Accent color, ${hex("e5484d")}`)
+    expect(document.documentElement.hasAttribute("data-theme-dragging")).toBe(false)
+  })
+
+  test("the panel has the copy from the plan: help line, density control, reset, saved note and export", async () => {
+    await act(async () => root.render(<AccentPicker dict={en.accent} />))
+    await press(container.querySelector('[data-slot="color-picker-trigger"]')!)
+    await settle()
+    const panel = document.querySelector('[data-slot="color-picker-content"]')!.textContent!
+    for (const text of [
+      "Accent",
+      "Hex",
+      "Pick any color. Every page re-themes from it.",
+      "Density",
+      "Compact",
+      "Default",
+      "Comfortable",
+      "Reset to default",
+      "Saved in this browser.",
+      "Copy CSS",
+      "Download werewolf.css",
+      "Same file the install gives you, built from your color. Replace styles/werewolf.css with it.",
+    ]) {
+      expect(panel).toContain(text)
+    }
+    const density = document.querySelector('[aria-labelledby="accent-density-label"]')!
+    expect(density.getAttribute("role")).toBe("tablist")
+    expect(density.getAttribute("data-variant")).toBe("segmented")
+  })
+
+  test("Reset to default clears the saved accent and the override", async () => {
+    localStorage.setItem(
+      PREFS_KEY,
+      JSON.stringify({
+        theme: "dark",
+        accent: hex("e5484d"),
+        density: "",
+        css: "x{}",
+      })
+    )
+    await act(async () => root.render(<AccentPicker dict={en.accent} />))
+    await settle()
+    const trigger = container.querySelector('[data-slot="color-picker-trigger"]') as HTMLElement
+    expect(trigger.getAttribute("aria-label")).toBe(`Accent color, ${hex("e5484d")}`)
+    await press(trigger)
+    await settle()
+    const reset = [...document.querySelectorAll("button")].find((b) => b.textContent === "Reset to default")!
+    await press(reset)
+    await settle()
+    const prefs = JSON.parse(localStorage.getItem(PREFS_KEY)!)
+    expect(prefs).toMatchObject({ accent: "", density: "", css: "" })
+    expect(trigger.getAttribute("aria-label")).toBe(`Accent color, ${hex("111111")}`)
+  })
+
+  test("a stored accent that is not a hex is ignored", async () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ accent: "blue" }))
+    await act(async () => root.render(<AccentPicker dict={en.accent} />))
+    await settle()
+    expect(
+      (container.querySelector('[data-slot="color-picker-trigger"]') as HTMLElement).getAttribute("aria-label")
+    ).toBe(`Accent color, ${hex("111111")}`)
+  })
+})

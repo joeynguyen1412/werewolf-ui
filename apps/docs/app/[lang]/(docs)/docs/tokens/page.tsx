@@ -6,10 +6,17 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { Token } from "@/registry/werewolf/ui/token"
 import { readTokenValues } from "@/lib/token-values"
 import { groupTokens } from "@/lib/token-groups"
-import { LiveTokenValue } from "@/app/live-token-value"
+import { LiveTokenValue } from "@/components/live-token-value"
+import { getDictionary } from "@/lib/dictionaries"
+import { localePath, type Lang } from "@/lib/i18n"
+import { pageMetadata } from "@/lib/seo"
 import { MotionDemo } from "./motion-demo"
 
-export const metadata: Metadata = { title: "Tokens · Werewolf docs" }
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const lang = (await params).lang as Lang
+  const dict = getDictionary(lang)
+  return pageMetadata({ lang, path: "/docs/tokens", title: `${dict.nav.tokens} · ${dict.titles.suffix}` })
+}
 
 type Mode = "dark" | "light"
 type Values = Record<Mode, Record<string, string>>
@@ -32,7 +39,8 @@ const BACKDROP = ["bg-red", "bg-blue", "bg-yellow", "bg-teal", "bg-purple", "bg-
 const step = (token: string, prefix: string) => token.slice(prefix.length)
 const cssVar = (token: string) => `var(--${token})`
 
-export default function TokensPage() {
+export default async function TokensPage({ params }: { params: Promise<{ lang: string }> }) {
+  const lang = (await params).lang as Lang
   const values: Values = { dark: readTokenValues("dark"), light: readTokenValues("light") }
   const groups = groupTokens(Object.keys(values.dark))
   // Type roles are the tokens named <role>-size, such as heading-1-size or body-size.
@@ -44,7 +52,7 @@ export default function TokensPage() {
         <h1 className="text-heading-1">Tokens</h1>
         <p className="max-w-prose text-body text-text-secondary">
           Every token except colors, grouped by what it sets. Values follow the theme, accent and density settings at the top of the page. Colors have their own page,{" "}
-          <Link href="/foundations/colors" className="text-text-primary underline underline-offset-2">
+          <Link href={localePath(lang, "/docs/foundations/colors")} className="text-text-primary underline underline-offset-2">
             Colors
           </Link>
           ; the state and glass colors also show here next to their demos. A table shows dark and light only where they differ.

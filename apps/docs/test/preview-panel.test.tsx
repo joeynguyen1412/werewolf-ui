@@ -7,7 +7,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeAll, expect, test } from "vitest"
 
-import { ComponentDoc } from "@/app/components/component-doc"
+import { ComponentDoc } from "@/app/[lang]/(docs)/components/component-doc"
 import type { ComponentSpec } from "@/lib/spec"
 import { repoRoot } from "./helpers/tokens"
 

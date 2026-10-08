@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { components } from "@/lib/nav"
+import { getDictionary } from "@/lib/dictionaries"
+import type { Lang } from "@/lib/i18n"
+import { componentPath, components, firstSentence } from "@/lib/nav"
+import { pageMetadata } from "@/lib/seo"
 import type { ComponentSpec } from "@/lib/spec"
 import { ComponentDoc } from "../component-doc"
 
@@ -90,12 +93,18 @@ export function generateStaticParams() {
   return components.map((c) => ({ name: c.name }))
 }
 
-type Props = { params: Promise<{ name: string }> }
+type Props = { params: Promise<{ lang: string; name: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { name } = await params
+  const { lang, name } = await params
   const component = components.find((c) => c.name === name)
-  return { title: component ? `${component.title} · Werewolf docs` : "Not found" }
+  if (!component) return { title: "Not found" }
+  return pageMetadata({
+    lang: lang as Lang,
+    path: componentPath(name),
+    title: `${component.title} · ${getDictionary(lang as Lang).titles.suffix}`,
+    description: firstSentence(component.description),
+  })
 }
 
 export default async function ComponentPage({ params }: Props) {

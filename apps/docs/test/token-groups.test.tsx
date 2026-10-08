@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { build } from "@werewolf-ui/tokens/build"
 
 import { groupTokens, TOKEN_SECTIONS, tokenSection } from "@/lib/token-groups"
-import TokensPage from "@/app/tokens/page"
+import TokensPage from "@/app/[lang]/(docs)/docs/tokens/page"
 import { buildTokens, repoRoot } from "./helpers/tokens"
 
 let names: string[] = []
@@ -37,8 +37,8 @@ test("a new token with a known prefix joins its section without code changes", (
   expect(tokenSection("duration-instant")).toBe("Motion")
 })
 
-test("the Tokens page shows every token in its own section and has no catch-all section", () => {
-  const markup = renderToStaticMarkup(TokensPage())
+test("the Tokens page shows every token in its own section and has no catch-all section", async () => {
+  const markup = renderToStaticMarkup(await TokensPage({ params: Promise.resolve({ lang: "en" }) }))
   expect(markup).not.toContain("New tokens")
   // Split the page at each h2; the text before the first h2 is the header.
   const sections = new Map(

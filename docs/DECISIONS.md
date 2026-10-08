@@ -258,6 +258,18 @@
 - Escape in the hex field reverts typed text first; the next Escape closes the panel (through the content's `onEscapeKeyDown`).
 - The panel is chosen by `window.innerWidth >= 768`, not `matchMedia`: the repo's class check reads any hyphenated string in a registry file as a Tailwind class. The same check is why the gradient function name is joined from parts.
 
+## 2026-10-08: site shell, languages and accent picker (docs site rebuild, PR 3)
+
+- Routes live under `app/[lang]/`. `proxy.ts` (Next 16's name for middleware) rewrites unprefixed paths to `/en`, lets `/vi` through and redirects `/en/...` to the unprefixed URL. Its matcher skips `_next`, `/api` and every path with a file extension. The language cookie only applies on the root `/`. `generateStaticParams` returns `en` and `vi`, so pages stay static.
+- Interface text is in `lib/dictionaries/en.ts` and `vi.ts`. `vi` is typed as the English shape, and a test fails on a missing or untranslated key. Page copy for the home page, Installation and the other docs pages arrives with PR 4.
+- SEO plumbing is in the shell: `hreflang` en, vi and x-default, a canonical that is the page itself, `sitemap.xml` with both versions.
+- Docs pages moved: Getting started is `/docs/installation`, Colors is `/docs/foundations/colors`, Tokens is `/docs/tokens`. The old `/foundations/colors` and `/tokens` redirect (also under `/vi`).
+- Registry items carry their component group in `categories` (one of Actions, Forms, Overlays, Navigation, Layout, Data display, Feedback); a test checks every `registry:ui` item has exactly one. The docs sidebar is the Werewolf Sidebar (`collapsible="none"`, 256px) and lists the groups in that order, A to Z inside each.
+- The accent picker is the ColorPicker plus docs-only logic: `lib/theme.ts` builds the theme with `resolve.mjs` (same code as the token build), diffs it against the default for the live override, and loads on first use. It replaces the Accent select, the Density select and `build-theme-variants.mjs`. Density is a segmented control in the picker panel. A test checks the exported file is byte-identical to `/tokens.css` for the default, and to a token build for another accent and for another density.
+- The header collapses its section links into a Sheet below `lg` (not `md`): at `md` the links and the four controls do not fit one row, and the docs sidebar sticks below a one-row header.
+- ColorPicker gained `title`, `hexPlaceholder`, `hexError` and `children` in PR 2 so the panel can carry the docs-only rows without copy inside the component.
+- Pages for Design skill, Typography and Iconography are not in the sidebar yet; they come with PR 4.
+
 ## 2026-10-08: preview panel shows only what changes the preview (Joey approved the scope)
 
 - The props panel on a component page only has a control when changing it changes what the preview shows. Form-only props (`name` on every form control, ColorPicker included, the submitted `value`, Field `id`, Button `type`), assistive-tech-only props (Avatar `alt`, Spinner `label`, Separator `decorative`, Accordion `headingLevel`), props with no visible change in a demo (`modal`, `loop`, `readOnly`, `required` on Checkbox, Switch, RadioGroup and Select, `asChild`) and Table `colSpan` leave the panel; the Props table and the spec still list them, and the preview uses their spec default. `required` stays on Field and Label (they show a marker) and Input keeps `type`. The list is one map, `PANEL_HIDDEN` in `apps/docs/lib/previews.ts`. A page left with no control (Breadcrumb) shows no panel.
