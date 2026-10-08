@@ -47,14 +47,14 @@
     ],
     "notes": [
       "aria-label (or aria-labelledby) is required: it says what the color is for, e.g. \"Accent color\". The trigger's accessible name is that label plus the current hex, e.g. \"Accent color, #7c5cff\".",
-      "The area thumb and the hue thumb are each role=\"slider\", named by areaLabel and hueLabel. aria-valuetext is the hex alone, so it changes on every step and reads the same in any language. A slider has only one aria-valuenow: on the area it follows the axis that last changed (saturation for Left/Right, brightness for Up/Down), so every key press is read back.",
+      "The area thumb and the hue thumb are each role=\"slider\", named by areaLabel and hueLabel. A slider has only one aria-valuenow: on the area it follows the axis that last changed (saturation for Left/Right, brightness for Up/Down), so every key press is read back. aria-valuetext is the hex plus that axis, built from the label props, e.g. \"#7c5cff, saturation 64%\" or, on a Vietnamese page, \"#7c5cff, độ bão hòa 64%\". On the hue bar it is the hex plus degrees, e.g. \"#7c5cff, 252°\".",
       "Screen readers on phones only offer increase and decrease, so they reach one axis of the area. The hex field is the main way for screen reader users to pick a color; the area and hue bar are for pointer and keyboard. Never hide the hex field when there is no other text entry nearby.",
       "The hex field is an Input labeled by hexLabel. It accepts 3 or 6 digits, with or without #, any case, and writes back lowercase 6-digit hex on commit.",
       "Every thumb and swatch keeps a ::before hit area of at least size-target-min (24px mouse, 44px touch).",
       "No alpha channel in v1. No color names are announced: the component ships no color library, so hex is the only spoken value.",
       "Hue keeps its own state while saturation or brightness is 0, so moving back up from black or gray does not jump the hue to red.",
       "Below md the panel opens as a Sheet from the bottom. The Sheet title is the picker's aria-label (visually hidden is fine). Closing it by swipe, scrim or Escape commits like Escape and returns focus to the trigger.",
-      "Every built-in string (areaLabel, hueLabel, hexLabel) is a prop so apps can translate it. The component holds no copy of its own beyond those English defaults."
+      "Every built-in string (areaLabel, hueLabel, saturationLabel, brightnessLabel, hexLabel) is a prop so apps can translate it. The component holds no copy of its own beyond those English defaults."
     ]
   },
   "anatomy": {
@@ -148,6 +148,16 @@
       "type": "string",
       "default": "Hue",
       "description": "Accessible name of the hue thumb."
+    },
+    "saturationLabel": {
+      "type": "string",
+      "default": "saturation",
+      "description": "Axis word read in the area's aria-valuetext after the hex, e.g. \"#7c5cff, saturation 64%\"."
+    },
+    "brightnessLabel": {
+      "type": "string",
+      "default": "brightness",
+      "description": "Axis word read in the area's aria-valuetext when brightness changed, e.g. \"#7c5cff, brightness 40%\"."
     },
     "hexLabel": {
       "type": "string",
@@ -349,7 +359,7 @@
       "Give it an aria-label that says what the color is for.",
       "Use variant swatch in tight spaces like a header or toolbar, variant input in forms.",
       "Keep contrast fixes, history like recently used colors, and saving to storage in the app. The component only picks a hex.",
-      "Pass translated areaLabel, hueLabel, hexLabel and aria-label on non-English pages."
+      "Pass translated aria-label, areaLabel, hueLabel, saturationLabel, brightnessLabel and hexLabel on non-English pages."
     ],
     "dont": [
       "Don't use it to choose between a few named colors. Use RadioGroup or SegmentedControl with color swatches.",
