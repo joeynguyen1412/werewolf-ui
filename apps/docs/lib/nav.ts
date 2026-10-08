@@ -54,11 +54,16 @@ export function navFor(lang: Lang, dict: Dictionary): NavGroup[] {
   return [
     {
       label: dict.nav.getStarted,
-      items: [item(dict.nav.installation, docsPath("installation"))],
+      items: [item(dict.nav.installation, docsPath("installation")), item(dict.nav.designSkill, docsPath("design-skill"))],
     },
     {
       label: dict.nav.foundations,
-      items: [item(dict.nav.colors, docsPath("foundations/colors")), item(dict.nav.tokens, docsPath("tokens"))],
+      items: [
+        item(dict.nav.colors, docsPath("foundations/colors")),
+        item(dict.nav.typography, docsPath("typography")),
+        item(dict.nav.iconography, docsPath("iconography")),
+        item(dict.nav.tokens, docsPath("tokens")),
+      ],
     },
     ...COMPONENT_GROUPS.map((group) => ({
       label: dict.groups[group],

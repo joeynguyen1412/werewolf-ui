@@ -1,6 +1,9 @@
 import type { Metadata } from "next"
 
+import { HomePage } from "@/components/home-page"
 import { getDictionary } from "@/lib/dictionaries"
+import { tokenNames } from "@/lib/docs"
+import { homeCopy } from "@/lib/docs/home"
 import type { Lang } from "@/lib/i18n"
 import { pageMetadata } from "@/lib/seo"
 
@@ -9,15 +12,10 @@ type Props = { params: Promise<{ lang: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lang = (await params).lang as Lang
   const { titles } = getDictionary(lang)
-  return pageMetadata({ lang, path: "/", title: titles.home, description: titles.homeDescription })
+  return pageMetadata({ lang, path: "/", title: titles.home, description: titles.homeDescription, ogTitle: homeCopy(lang).h1 })
 }
 
-// The home page copy and sections arrive in the next PR; the shell needs a page at the root.
-export default async function HomePage({ params }: Props) {
+export default async function Home({ params }: Props) {
   const lang = (await params).lang as Lang
-  return (
-    <main className="mx-auto max-w-[720px] px-md py-3xl md:px-xl">
-      <h1 className="text-heading-1">{getDictionary(lang).titles.home}</h1>
-    </main>
-  )
+  return <HomePage lang={lang} tokenNames={tokenNames()} />
 }

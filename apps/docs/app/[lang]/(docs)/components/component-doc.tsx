@@ -10,7 +10,7 @@ import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { cn } from "@/registry/werewolf/lib/utils"
 import type { ComponentSpec } from "@/lib/spec"
-import { exampleId, SECTION_TITLES, sectionsFor, variantId, type SectionId } from "@/lib/doc-sections"
+import { exampleId, sectionsFor, variantId, type SectionId } from "@/lib/doc-sections"
 import { usage } from "@/lib/usage"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
@@ -26,43 +26,53 @@ import {
   type Control,
   type Values,
 } from "@/lib/previews"
+import { Inline } from "@/components/doc-view"
+import { format, getDictionary } from "@/lib/dictionaries"
+import type { Lang } from "@/lib/i18n"
 import { registryItemUrl } from "@/lib/site-url.mjs"
-import { OnThisPage } from "./on-this-page"
+import { OnThisPage } from "@/components/on-this-page"
 
 // Headings clear the sticky bar (settings from md, the menu bar below md) when reached through an anchor link.
 const anchorClassName = "scroll-mt-(--spacing-4xl)"
 
-export function ComponentDoc({ spec }: { spec: ComponentSpec }) {
-  const sections = sectionsFor(spec)
+const DocText = React.createContext(getDictionary("en").componentDoc)
+const useText = () => React.useContext(DocText)
+
+export function ComponentDoc({ spec, lang = "en" }: { spec: ComponentSpec; lang?: Lang }) {
+  const dict = getDictionary(lang)
+  const sections = sectionsFor(spec, dict.componentDoc.sections)
   const shown = new Set(sections.map((s) => s.id))
   return (
-    <div className="mx-auto flex max-w-6xl gap-2xl px-xl py-2xl">
-      <main className="flex min-w-0 flex-1 flex-col gap-3xl">
-        <header className="flex flex-col gap-md">
-          <h1 className="text-heading-1">{spec.title}</h1>
-          <p className="max-w-prose text-body text-text-secondary">{spec.description}</p>
-        </header>
+    <DocText.Provider value={dict.componentDoc}>
+      <div className="mx-auto flex max-w-6xl gap-2xl px-md py-2xl md:px-xl">
+        <main className="flex min-w-0 flex-1 flex-col gap-3xl">
+          <header className="flex flex-col gap-md">
+            <h1 className="text-heading-1">{spec.title}</h1>
+            <p className="max-w-prose text-body text-text-secondary">{spec.description}</p>
+          </header>
 
-        {shown.has("preview") && <PreviewSection spec={spec} />}
-        {shown.has("usage") && <UsageSection name={spec.name} />}
-        {shown.has("variants") && <VariantsSection spec={spec} />}
-        {shown.has("examples") && <ExamplesSection spec={spec} />}
-        {shown.has("guidelines") && <GuidelinesSection spec={spec} />}
-        {shown.has("props") && <PropsSection spec={spec} />}
-        {shown.has("anatomy") && <AnatomySection spec={spec} />}
-        {shown.has("a11y") && <A11ySection spec={spec} />}
-        {shown.has("install") && <InstallSection name={spec.name} />}
-      </main>
-      <OnThisPage sections={sections} />
-    </div>
+          {shown.has("preview") && <PreviewSection spec={spec} />}
+          {shown.has("usage") && <UsageSection name={spec.name} />}
+          {shown.has("variants") && <VariantsSection spec={spec} />}
+          {shown.has("examples") && <ExamplesSection spec={spec} />}
+          {shown.has("guidelines") && <GuidelinesSection spec={spec} />}
+          {shown.has("props") && <PropsSection spec={spec} />}
+          {shown.has("anatomy") && <AnatomySection spec={spec} />}
+          {shown.has("a11y") && <A11ySection spec={spec} />}
+          {shown.has("install") && <InstallSection name={spec.name} />}
+        </main>
+        <OnThisPage sections={sections} label={dict.nav.onThisPage} />
+      </div>
+    </DocText.Provider>
   )
 }
 
 function Section({ id, className, children }: { id: SectionId; className?: string; children: React.ReactNode }) {
+  const t = useText()
   return (
     <section aria-labelledby={id} className={cn("flex flex-col gap-lg", className)}>
       <h2 id={id} className={cn(anchorClassName, "text-heading-3")}>
-        {SECTION_TITLES[id]}
+        {t.sections[id]}
       </h2>
       {children}
     </section>
@@ -83,12 +93,13 @@ function ListBlock({ title, items }: { title: string; items: string[] }) {
 }
 
 function UsageSection({ name }: { name: string }) {
+  const t = useText()
   const { when, whenNot } = usage[name] ?? { when: [], whenNot: [] }
   return (
     <Section id="usage">
       <div className="grid gap-xl md:grid-cols-2">
-        <ListBlock title="When to use" items={when} />
-        <ListBlock title="When not to use" items={whenNot} />
+        <ListBlock title={t.whenToUse} items={when} />
+        <ListBlock title={t.whenNotToUse} items={whenNot} />
       </div>
     </Section>
   )
@@ -98,13 +109,30 @@ function VariantsSection({ spec }: { spec: ComponentSpec }) {
   return (
     <Section id="variants" className="gap-2xl">
       {visualEnums(spec).map(([prop, p]) => (
-        <VariantGroup key={prop} spec={spec} prop={prop} description={p.description} defaultValue={String(p.default ?? "")} />
+        <VariantGroup
+          key={prop}
+          spec={spec}
+          prop={prop}
+          description={p.description}
+          defaultValue={String(p.default ?? "")}
+        />
       ))}
     </Section>
   )
 }
 
-function VariantGroup({ spec, prop, description, defaultValue }: { spec: ComponentSpec; prop: string; description: string; defaultValue: string }) {
+function VariantGroup({
+  spec,
+  prop,
+  description,
+  defaultValue,
+}: {
+  spec: ComponentSpec
+  prop: string
+  description: string
+  defaultValue: string
+}) {
+  const t = useText()
   const variants = React.useMemo(() => variantTrees(spec, prop), [spec, prop])
   const all = variants.flatMap((v) => v.tree)
   const code = previewCode(all)
@@ -129,12 +157,15 @@ function VariantGroup({ spec, prop, description, defaultValue }: { spec: Compone
               {/* A preview wider than the cell (lg tabs on a phone) scrolls; safe centering keeps its start reachable. */}
               <div className="flex max-w-full flex-1 items-center justify-center-safe overflow-x-auto">
                 {/* open is true, so something shown by state (a toast) shows in every cell; dialogs open only on a control. */}
-                {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open: true, setOpen: () => {} } })}
+                {renderJsx(tree, {
+                  components: scopeComponents,
+                  values: { ...exampleHandlers, open: true, setOpen: () => {} },
+                })}
               </div>
               <p className="flex items-center gap-sm text-sm">
                 <span className="font-mono text-text-primary">{value}</span>
                 {optionLabel(spec.name, prop, value) && <span className="text-text-secondary">{optionLabel(spec.name, prop, value)}</span>}
-                {value === defaultValue && <span className="text-text-tertiary">default</span>}
+                {value === defaultValue && <span className="text-text-tertiary">{t.defaultMark}</span>}
               </p>
             </li>
           ))}
@@ -149,12 +180,13 @@ function VariantGroup({ spec, prop, description, defaultValue }: { spec: Compone
  * tabs. The tab list is named by the heading above the cell.
  */
 function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: string; children: React.ReactNode }) {
+  const t = useText()
   return (
     <Tabs defaultValue="preview" className="gap-0 rounded-container border border-border bg-background-page">
       <div className="flex items-center justify-between gap-md border-b border-border px-md py-sm">
         <TabsList variant="segmented" size="sm" aria-labelledby={labelledBy}>
-          <TabsTrigger value="preview">Preview</TabsTrigger>
-          <TabsTrigger value="code">Code</TabsTrigger>
+          <TabsTrigger value="preview">{t.previewTab}</TabsTrigger>
+          <TabsTrigger value="code">{t.codeTab}</TabsTrigger>
         </TabsList>
         <CopyButton code={code} />
       </div>
@@ -228,12 +260,13 @@ function ControlsPanel({
   onReset: () => void
   className?: string
 }) {
+  const t = useText()
   return (
     <div className={cn("flex flex-col gap-md p-md", className)}>
       <div className="flex items-center justify-between gap-sm">
-        <p className="text-sm font-medium text-text-primary">Props</p>
+        <p className="text-sm font-medium text-text-primary">{t.propsPanel}</p>
         <Button type="button" variant="secondary" size="sm" onClick={onReset}>
-          Reset
+          {t.reset}
         </Button>
       </div>
       <ul className="flex flex-col gap-md">
@@ -275,7 +308,13 @@ function ControlInput({
   // sm, like the Select and Input next to it.
   if (control.kind === "switch") {
     return (
-      <Switch size="sm" aria-label={control.name} disabled={disabled} checked={value === true} onCheckedChange={onChange} />
+      <Switch
+        size="sm"
+        aria-label={control.name}
+        disabled={disabled}
+        checked={value === true}
+        onCheckedChange={onChange}
+      />
     )
   }
 
@@ -335,7 +374,10 @@ function ExampleCard({ title, description, code }: { title: string; description?
       <DemoCell code={previewCode(tree)} labelledBy={id}>
         <div className="flex min-h-[120px] flex-wrap items-center justify-center gap-md p-xl">
           {/* Shown by state, an example (a toast) stays open, so it can be read next to its code. */}
-          {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open: true, setOpen: () => {} } })}
+          {renderJsx(tree, {
+            components: scopeComponents,
+            values: { ...exampleHandlers, open: true, setOpen: () => {} },
+          })}
         </div>
       </DemoCell>
     </div>
@@ -343,6 +385,7 @@ function ExampleCard({ title, description, code }: { title: string; description?
 }
 
 function AnatomySection({ spec }: { spec: ComponentSpec }) {
+  const t = useText()
   const parts = Object.entries(spec.anatomy)
   return (
     <Section id="anatomy">
@@ -351,10 +394,10 @@ function AnatomySection({ spec }: { spec: ComponentSpec }) {
           <thead>
             <tr className="border-b border-border-strong font-mono text-xs text-text-tertiary">
               <th scope="col" className="py-sm pr-lg font-regular">
-                Part
+                {t.part}
               </th>
               <th scope="col" className="py-sm font-regular">
-                Description
+                {t.description}
               </th>
             </tr>
           </thead>
@@ -373,6 +416,7 @@ function AnatomySection({ spec }: { spec: ComponentSpec }) {
 }
 
 function PropsSection({ spec }: { spec: ComponentSpec }) {
+  const t = useText()
   const rows = Object.entries(spec.props)
   const slots = Object.entries(spec.slots ?? {})
   return (
@@ -382,7 +426,7 @@ function PropsSection({ spec }: { spec: ComponentSpec }) {
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-border-strong font-mono text-xs text-text-tertiary">
-                {["Name", "Type", "Values", "Default", "Description"].map((h) => (
+                {[t.name, t.type, t.values, t.defaultColumn, t.description].map((h) => (
                   <th key={h} scope="col" className="py-sm pr-lg font-regular">
                     {h}
                   </th>
@@ -394,16 +438,23 @@ function PropsSection({ spec }: { spec: ComponentSpec }) {
                 <tr key={name} className="border-b border-border align-top">
                   <td className="py-sm pr-lg font-mono text-text-primary">
                     {name}
-                    {prop.required && <span className="text-text-tertiary"> required</span>}
+                    {prop.required && <span className="text-text-tertiary"> {t.requiredMark}</span>}
                   </td>
                   <td className="py-sm pr-lg font-mono text-xs text-text-secondary">{prop.type}</td>
-                  <td className="py-sm pr-lg font-mono text-xs text-text-secondary">{prop.values?.join(" | ") ?? "-"}</td>
+                  <td className="py-sm pr-lg font-mono text-xs text-text-secondary">
+                    {prop.values?.join(" | ") ?? "-"}
+                  </td>
                   <td className="py-sm pr-lg font-mono text-xs text-text-secondary">
                     {prop.default === undefined ? "-" : String(prop.default)}
                   </td>
                   <td className="py-sm text-text-secondary">
                     {prop.description}
-                    {prop.platforms && <span className="text-text-tertiary"> Only on {prop.platforms.join(", ")}.</span>}
+                    {prop.platforms && (
+                      <span className="text-text-tertiary">
+                        {" "}
+                        {format(t.onlyOn, { platforms: prop.platforms.join(", ") })}
+                      </span>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -413,12 +464,12 @@ function PropsSection({ spec }: { spec: ComponentSpec }) {
       )}
       {slots.length > 0 && (
         <div className="flex flex-col gap-sm">
-          <h3 className="text-md font-medium text-text-primary">Slots</h3>
+          <h3 className="text-md font-medium text-text-primary">{t.slots}</h3>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-border-strong font-mono text-xs text-text-tertiary">
-                  {["Name", "Required", "Description"].map((h) => (
+                  {[t.name, t.requiredColumn, t.description].map((h) => (
                     <th key={h} scope="col" className="py-sm pr-lg font-regular">
                       {h}
                     </th>
@@ -429,7 +480,9 @@ function PropsSection({ spec }: { spec: ComponentSpec }) {
                 {slots.map(([name, slot]) => (
                   <tr key={name} className="border-b border-border align-top">
                     <td className="py-sm pr-lg font-mono text-text-primary">{name}</td>
-                    <td className="py-sm pr-lg font-mono text-xs text-text-secondary">{slot.required ? "yes" : "no"}</td>
+                    <td className="py-sm pr-lg font-mono text-xs text-text-secondary">
+                      {slot.required ? t.yes : t.no}
+                    </td>
                     <td className="py-sm text-text-secondary">{slot.description}</td>
                   </tr>
                 ))}
@@ -443,11 +496,12 @@ function PropsSection({ spec }: { spec: ComponentSpec }) {
 }
 
 function A11ySection({ spec }: { spec: ComponentSpec }) {
+  const t = useText()
   const { role, keyboard, notes } = spec.a11y
   return (
     <Section id="a11y">
       <p className="text-sm text-text-secondary">
-        Role: <code className="font-mono text-text-primary">{role}</code>
+        {t.role}: <code className="font-mono text-text-primary">{role}</code>
       </p>
       {keyboard.length > 0 && (
         <div className="overflow-x-auto">
@@ -455,10 +509,10 @@ function A11ySection({ spec }: { spec: ComponentSpec }) {
             <thead>
               <tr className="border-b border-border-strong font-mono text-xs text-text-tertiary">
                 <th scope="col" className="py-sm pr-lg font-regular">
-                  Keys
+                  {t.keys}
                 </th>
                 <th scope="col" className="py-sm font-regular">
-                  Action
+                  {t.action}
                 </th>
               </tr>
             </thead>
@@ -496,13 +550,24 @@ function GuidelinesSection({ spec }: { spec: ComponentSpec }) {
 }
 
 function RuleCard({ kind, items }: { kind: "do" | "dont"; items: string[] }) {
+  const t = useText()
   if (!items.length) return null
   const Icon = kind === "do" ? CheckCircleIcon : XCircleIcon
   return (
-    <div className={cn("flex flex-col gap-md rounded-container border p-lg", kind === "do" ? "border-border-success" : "border-border-danger")}>
+    <div
+      className={cn(
+        "flex flex-col gap-md rounded-container border p-lg",
+        kind === "do" ? "border-border-success" : "border-border-danger"
+      )}
+    >
       <h3 className="flex items-center gap-sm text-md font-medium text-text-primary">
-        <Icon size={16} weight="regular" aria-hidden className={kind === "do" ? "text-text-success" : "text-text-danger"} />
-        {kind === "do" ? "Do" : "Don't"}
+        <Icon
+          size={16}
+          weight="regular"
+          aria-hidden
+          className={kind === "do" ? "text-text-success" : "text-text-danger"}
+        />
+        {kind === "do" ? t.do : t.dont}
       </h3>
       <ul className="flex list-disc flex-col gap-sm pl-lg text-sm text-text-secondary">
         {items.map((item) => (
@@ -514,15 +579,12 @@ function RuleCard({ kind, items }: { kind: "do" | "dont"; items: string[] }) {
 }
 
 function InstallSection({ name }: { name: string }) {
+  const t = useText()
   return (
     <Section id="install" className="gap-sm">
       <CodeBlock code={`npx shadcn add ${registryItemUrl(name)}`} />
       <p className="text-sm text-text-secondary">
-        This also adds <code className="font-mono">styles/werewolf.css</code>, the tokens every component uses, and any
-        other component it needs. Import that file once in your root CSS, after{" "}
-        <code className="font-mono">@import &quot;tailwindcss&quot;</code>, with a path relative to that CSS file (from{" "}
-        <code className="font-mono">app/globals.css</code> it is{" "}
-        <code className="font-mono">@import &quot;../styles/werewolf.css&quot;</code>).
+        <Inline text={t.installNote} lang="en" tokenNames={new Set()} />
       </p>
     </Section>
   )
@@ -540,6 +602,7 @@ function CodeBlock({ code }: { code: string }) {
 }
 
 function CopyButton({ code, className }: { code: string; className?: string }) {
+  const t = useText()
   const [copied, setCopied] = React.useState(false)
   const copy = async () => {
     await navigator.clipboard.writeText(code)
@@ -549,7 +612,7 @@ function CopyButton({ code, className }: { code: string; className?: string }) {
   return (
     <Button type="button" variant="secondary" size="sm" onClick={copy} className={className}>
       {copied ? <CheckIcon size={16} weight="regular" /> : <CopyIcon size={16} weight="regular" />}
-      {copied ? "Copied" : "Copy"}
+      {copied ? t.copied : t.copy}
     </Button>
   )
 }

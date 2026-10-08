@@ -108,10 +108,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ComponentPage({ params }: Props) {
-  const { name } = await params
+  const { lang, name } = await params
   const component = components.find((c) => c.name === name)
   const spec = SPECS[name]
   if (!component || !spec) notFound()
 
-  return <ComponentDoc spec={spec} />
+  return <ComponentDoc spec={spec} lang={lang as Lang} />
 }

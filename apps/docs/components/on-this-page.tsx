@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import { activeIndex, type DocSection } from "@/lib/doc-sections"
+import { activeIndex } from "@/lib/doc-sections"
 
 // Each link draws its own piece of the left rail, so the current one can take the accent. The accent is a fill
 // (no border utility knows it), so the current link paints it on a pseudo-element laid over its piece of the rail.
@@ -15,7 +15,9 @@ const linkClassName = [
   "outline-hidden focus-visible:focus-ring",
 ].join(" ")
 
-export function OnThisPage({ sections }: { sections: DocSection[] }) {
+type Outline = { id: string; title: string; children?: { id: string; title: string }[] }[]
+
+export function OnThisPage({ sections, label = "On this page" }: { sections: Outline; label?: string }) {
   const ids = React.useMemo(() => sections.flatMap((s) => [s.id, ...(s.children ?? []).map((c) => c.id)]), [sections])
   const [active, setActive] = React.useState<string | undefined>(ids[0])
 
@@ -57,8 +59,8 @@ export function OnThisPage({ sections }: { sections: DocSection[] }) {
 
   return (
     <aside className="sticky top-4xl hidden max-h-[calc(100dvh-var(--spacing-4xl))] w-56 shrink-0 self-start overflow-y-auto xl:block">
-      <nav aria-label="On this page" className="flex flex-col gap-sm">
-        <p className="text-xs font-medium text-text-secondary">On this page</p>
+      <nav aria-label={label} className="flex flex-col gap-sm">
+        <p className="text-xs font-medium text-text-secondary">{label}</p>
         <ul>
           {sections.map((s) => (
             <li key={s.id}>
