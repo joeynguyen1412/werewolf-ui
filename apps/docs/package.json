@@ -7,14 +7,13 @@
   "scripts": {
     "tokens": "node ../../packages/tokens/src/build.mjs",
     "registry": "node scripts/build-registry.mjs",
-    "predev": "npm run tokens && npm run registry && npm run theme-variants",
+    "predev": "npm run tokens && npm run registry",
     "dev": "next dev --port 3100",
-    "prebuild": "npm run tokens && npm run registry && npm run theme-variants",
+    "prebuild": "npm run tokens && npm run registry",
     "build": "next build",
     "start": "next start --port 3100",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "theme-variants": "node scripts/build-theme-variants.mjs"
+    "test": "vitest run"
   },
   "devDependencies": {
     "@tailwindcss/node": "4.3.3",

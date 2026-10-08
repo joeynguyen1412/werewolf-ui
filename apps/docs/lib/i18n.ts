@@ -1,0 +1,24 @@
+// English lives at the root and Vietnamese under /vi. The registry files, tokens.css and llms.txt have no prefix.
+export const locales = ["en", "vi"] as const
+export type Lang = (typeof locales)[number]
+export const defaultLang: Lang = "en"
+
+export const LANG_COOKIE = "werewolf-lang"
+
+export const isLang = (value: string | undefined): value is Lang => locales.includes(value as Lang)
+
+/** "/docs/tokens" -> "/docs/tokens" (en) or "/vi/docs/tokens" (vi). "/" -> "/" or "/vi". */
+export function localePath(lang: Lang, path: string): string {
+  const clean = path.startsWith("/") ? path : `/${path}`
+  if (lang === defaultLang) return clean
+  return clean === "/" ? `/${lang}` : `/${lang}${clean}`
+}
+
+/** The language a public pathname is in, and the same page without the prefix. */
+export function parsePathname(pathname: string): { lang: Lang; path: string } {
+  const [, first, ...rest] = pathname.split("/")
+  if (first !== defaultLang && isLang(first)) return { lang: first, path: `/${rest.join("/")}` }
+  return { lang: defaultLang, path: pathname || "/" }
+}
+
+export const otherLang = (lang: Lang): Lang => (lang === "en" ? "vi" : "en")

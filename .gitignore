@@ -8,5 +8,4 @@ apps/docs/.next/
 apps/docs/next-env.d.ts
 apps/docs/public/r/
 apps/docs/public/tokens.css
-apps/docs/public/theme-variants.json
 *.tsbuildinfo

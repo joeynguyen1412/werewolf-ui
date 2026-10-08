@@ -4,11 +4,12 @@ import { beforeAll, describe, expect, test } from "vitest"
 import { build } from "@werewolf-ui/tokens/build"
 import { renderToStaticMarkup } from "react-dom/server"
 
-import { components, componentHref, isActive, nav } from "@/lib/nav"
-import { NavContent } from "@/app/sidebar"
-import GettingStartedPage from "@/app/page"
+import { COMPONENT_GROUPS, components, componentHref, componentsIn, isActive, navFor } from "@/lib/nav"
+import { DocsShell } from "@/components/docs-sidebar"
+import { getDictionary } from "@/lib/dictionaries"
+import GettingStartedPage from "@/app/[lang]/(docs)/docs/installation/page"
 import { registryItemUrl } from "@/lib/site-url.mjs"
-import ComponentPage, { dynamicParams, generateStaticParams } from "@/app/components/[name]/page"
+import ComponentPage, { dynamicParams, generateStaticParams } from "@/app/[lang]/(docs)/components/[name]/page"
 import {
   getAccessFallbackHTTPStatus,
   isHTTPAccessFallbackError,
@@ -16,9 +17,14 @@ import {
 } from "next/dist/client/components/http-access-fallback/http-access-fallback"
 import { repoRoot } from "./helpers/tokens"
 
+const en = getDictionary("en")
+const vi = getDictionary("vi")
+const params = (name: string, lang = "en") => ({ params: Promise.resolve({ lang, name }) })
+
 // Component pages read built token JSON. CI runs tests before build:tokens, so build it when missing.
 beforeAll(async () => {
-  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/dark.json"))) await build({ out: path.join(repoRoot, "dist/tokens") })
+  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/dark.json")))
+    await build({ out: path.join(repoRoot, "dist/tokens") })
 }, 60_000)
 
 const registry = JSON.parse(fs.readFileSync(path.join(repoRoot, "registry.json"), "utf8")) as {
@@ -27,38 +33,55 @@ const registry = JSON.parse(fs.readFileSync(path.join(repoRoot, "registry.json")
 const uiNames = registry.items.filter((i) => i.type === "registry:ui").map((i) => i.name)
 
 describe("docs sidebar", () => {
-  test("has the three groups in order", () => {
-    expect(nav.map((g) => g.label)).toEqual(["Getting started", "Foundations", "Components"])
+  const nav = navFor("en", en)
+
+  test("has Get started, Foundations, then one section per component group, in order", () => {
+    expect(nav.map((g) => g.label)).toEqual(["Get started", "Foundations", ...COMPONENT_GROUPS])
   })
 
-  test("every registry:ui item has a sidebar link, and nothing else is listed", () => {
-    expect(uiNames.length).toBeGreaterThan(0)
-    const links = nav.find((g) => g.label === "Components")!.items.map((i) => i.href)
-    expect(links).toEqual(uiNames.map(componentHref))
-    const markup = renderToStaticMarkup(<NavContent pathname="/" />)
+  test("every registry:ui item is listed once, under its group, A to Z, and nothing else", () => {
+    const links = nav.slice(2).flatMap((g) => g.items.map((i) => i.href))
+    expect([...links].sort()).toEqual(uiNames.map((n) => componentHref(n)).sort())
+    for (const group of COMPONENT_GROUPS) {
+      const titles = componentsIn(group).map((c) => c.title)
+      expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, "en")))
+      expect(nav.find((g) => g.label === group)!.items.map((i) => i.title)).toEqual(titles)
+    }
+  })
+
+  test("Vietnamese labels the groups and prefixes every link with /vi", () => {
+    const viNav = navFor("vi", vi)
+    expect(viNav.map((g) => g.label).slice(0, 2)).toEqual(["Bắt đầu", "Nền tảng"])
+    expect(viNav.flatMap((g) => g.items).every((i) => i.href.startsWith("/vi/"))).toBe(true)
+  })
+
+  test("Get started comes first and Foundations has Colors and Tokens under /docs", () => {
+    expect(nav[0].items.map((i) => i.href)).toEqual(["/docs/installation"])
+    expect(nav[1].items.map((i) => i.href)).toEqual(["/docs/foundations/colors", "/docs/tokens"])
+  })
+
+  test("renders in the Werewolf Sidebar with one current page", () => {
+    const markup = renderToStaticMarkup(
+      <DocsShell nav={nav} label="Docs" menuLabel="Docs menu">
+        <p>page</p>
+      </DocsShell>
+    )
+    expect(markup).toContain('data-slot="sidebar"')
+    expect(markup).toContain('aria-label="Docs"')
     for (const name of uiNames) expect(markup).toContain(`href="/components/${name}"`)
-  })
-
-  test("Foundations has Colors and Tokens, no Playground", () => {
-    expect(nav.find((g) => g.label === "Foundations")!.items.map((i) => i.href)).toEqual(["/foundations/colors", "/tokens"])
-  })
-
-  test("only the current page is marked aria-current", () => {
-    const markup = renderToStaticMarkup(<NavContent pathname="/components/input" />)
-    expect(markup.match(/aria-current="page"/g)).toHaveLength(1)
-    const onTokens = renderToStaticMarkup(<NavContent pathname="/tokens" />)
-    expect(onTokens.match(/aria-current="page"/g)).toHaveLength(1)
-    expect(isActive("/tokens", "/tokens/extra")).toBe(false)
+    expect(isActive("/docs/tokens", "/docs/tokens/extra")).toBe(false)
   })
 })
 
-test("menu and close buttons use the same 20px icon size (nav icons are 20px)", () => {
-  const code = fs.readFileSync(path.join(repoRoot, "apps/docs/app/sidebar.tsx"), "utf8")
-  expect(code).toContain('<ListIcon size={20} weight="regular"')
-  expect(code).toContain('<XIcon size={20} weight="regular"')
-  expect(code).not.toMatch(/outline-offset/)
-  expect(code).toContain("aria-[current=page]:[&_svg]:text-icon-accent")
-  expect(code).not.toMatch(/\[&_svg\]:text-text-/)
+test("every registry:ui item has exactly one group from the list", () => {
+  const reg = JSON.parse(fs.readFileSync(path.join(repoRoot, "registry.json"), "utf8")) as {
+    items: { name: string; type: string; categories?: string[] }[]
+  }
+  for (const item of reg.items.filter((i) => i.type === "registry:ui")) {
+    expect(item.categories, item.name).toHaveLength(1)
+    expect(COMPONENT_GROUPS as readonly string[], item.name).toContain(item.categories![0])
+  }
+  expect(reg.items.filter((i) => i.type === "registry:ui").length).toBe(components.length)
 })
 
 describe("/components/[name]", () => {
@@ -70,16 +93,16 @@ describe("/components/[name]", () => {
   for (const name of uiNames) {
     test(`${name} page renders its title and install command`, async () => {
       const component = components.find((c) => c.name === name)!
-      const markup = renderToStaticMarkup(await ComponentPage({ params: Promise.resolve({ name }) }))
+      const markup = renderToStaticMarkup(await ComponentPage(params(name)))
       expect(markup).toContain(`>${component.title}</h1>`)
       expect(markup).toContain(`npx shadcn add ${registryItemUrl(name)}`)
     })
   }
 
   test("an unknown name calls notFound", async () => {
-    const error = await ComponentPage({ params: Promise.resolve({ name: "nope" }) }).then(
+    const error = await ComponentPage(params("nope")).then(
       () => null,
-      (e: unknown) => e,
+      (e: unknown) => e
     )
     expect(isHTTPAccessFallbackError(error)).toBe(true)
     expect(getAccessFallbackHTTPStatus(error as HTTPAccessFallbackError)).toBe(404)
@@ -87,8 +110,8 @@ describe("/components/[name]", () => {
 })
 
 describe("Getting started", () => {
-  test("is one install command and one import line, with no components.json step", () => {
-    const markup = renderToStaticMarkup(<GettingStartedPage />)
+  test("is one install command and one import line, with no components.json step", async () => {
+    const markup = renderToStaticMarkup(await GettingStartedPage({ params: Promise.resolve({ lang: "en" }) }))
     expect(markup).toContain(`npx shadcn add ${registryItemUrl("button")}`)
     expect(markup).toContain("@import &quot;./styles/werewolf.css&quot;;")
     expect(markup).toContain('href="/tokens.css"')

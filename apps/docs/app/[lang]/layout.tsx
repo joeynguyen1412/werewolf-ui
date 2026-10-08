@@ -1,25 +1,41 @@
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
 import { Geist, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 
+import { SiteHeader } from "@/components/site-header"
+import { getDictionary } from "@/lib/dictionaries"
+import { isLang, locales } from "@/lib/i18n"
 import { prefsScript } from "@/lib/site-prefs"
-import { Sidebar } from "./sidebar"
-import { SiteSettings } from "./site-settings"
-import "./globals.css"
+import { SITE_URL } from "@/lib/site-url.mjs"
+import "../globals.css"
 
 // `variable`, not `className`: the font-family-* tokens already name Geist and JetBrains Mono, and next/font
 // registers the faces under those names, so only the @font-face is needed. className would override the tokens.
 const geist = Geist({ subsets: ["latin"], variable: "--next-font-geist" })
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--next-font-jetbrains-mono" })
 
+export const dynamicParams = false
+export const generateStaticParams = () => locales.map((lang) => ({ lang }))
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Werewolf docs",
   description: "Werewolf components in dark and light.",
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode
+  params: Promise<{ lang: string }>
+}) {
+  const { lang } = await params
+  if (!isLang(lang)) notFound()
+  const dict = getDictionary(lang)
   return (
-    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${mono.variable}`}>
+    <html lang={lang} suppressHydrationWarning className={`${geist.variable} ${mono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: prefsScript }} />
       </head>
@@ -28,18 +44,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="#content"
           className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-sm focus-visible:left-sm focus-visible:z-50 focus-visible:rounded-element focus-visible:bg-background-raised focus-visible:px-md focus-visible:py-sm focus-visible:focus-ring"
         >
-          Skip to content
+          {dict.site.skipToContent}
         </a>
-        <div className="md:flex">
-          <Sidebar />
-          {/* Pages render their own <main>; this wrapper is only the skip-link target. */}
-          <div id="content" tabIndex={-1} className="min-w-0 flex-1 outline-hidden">
-            {/* Sticky from md only: below md the menu bar is the sticky one, and the settings wrap to two rows. */}
-            <div className="flex justify-end border-b border-border bg-background-page px-md py-sm md:sticky md:top-0 md:z-30 md:px-xl">
-              <SiteSettings />
-            </div>
-            {children}
-          </div>
+        <SiteHeader lang={lang} />
+        {/* Pages render their own <main>; this wrapper is only the skip-link target. */}
+        <div id="content" tabIndex={-1} className="outline-hidden">
+          {children}
         </div>
         <Analytics />
       </body>

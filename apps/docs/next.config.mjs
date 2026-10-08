@@ -11,6 +11,11 @@ const nextConfig = {
     return [
       { source: '/playground', destination: '/components/button', permanent: true },
       { source: '/playground/:name', destination: '/components/:name', permanent: true },
+      // The docs moved under /docs. Old links keep working, in both languages.
+      { source: '/foundations/colors', destination: '/docs/foundations/colors', permanent: true },
+      { source: '/tokens', destination: '/docs/tokens', permanent: true },
+      { source: '/vi/foundations/colors', destination: '/vi/docs/foundations/colors', permanent: true },
+      { source: '/vi/tokens', destination: '/vi/docs/tokens', permanent: true },
     ];
   },
 };

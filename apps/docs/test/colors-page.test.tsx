@@ -4,7 +4,7 @@ import { beforeAll, expect, test } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 import { build } from "@werewolf-ui/tokens/build"
 
-import ColorsPage from "@/app/foundations/colors/page"
+import ColorsPage from "@/app/[lang]/(docs)/docs/foundations/colors/page"
 import { COLOR_GROUPS, HUES, colorGroup, groupColorTokens } from "@/lib/color-groups"
 import { buildTokens, repoRoot } from "./helpers/tokens"
 

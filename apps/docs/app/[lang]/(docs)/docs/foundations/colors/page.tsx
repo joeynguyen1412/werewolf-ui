@@ -3,7 +3,10 @@ import { CheckIcon } from "@phosphor-icons/react/ssr"
 
 import { Token } from "@/registry/werewolf/ui/token"
 import { readChartPalette, readTokenValues } from "@/lib/token-values"
-import { LiveTokenValue } from "@/app/live-token-value"
+import { LiveTokenValue } from "@/components/live-token-value"
+import { getDictionary } from "@/lib/dictionaries"
+import { type Lang } from "@/lib/i18n"
+import { pageMetadata } from "@/lib/seo"
 import {
   HUE_COLUMNS,
   STATUSES,
@@ -15,7 +18,11 @@ import {
   type ColorGroup,
 } from "@/lib/color-groups"
 
-export const metadata: Metadata = { title: "Colors · Werewolf docs" }
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const lang = (await params).lang as Lang
+  const dict = getDictionary(lang)
+  return pageMetadata({ lang, path: "/docs/foundations/colors", title: `${dict.nav.colors} · ${dict.titles.suffix}` })
+}
 
 type Mode = "light" | "dark"
 type Values = Record<Mode, Record<string, string>>

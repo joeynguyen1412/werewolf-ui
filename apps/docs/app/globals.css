@@ -7,3 +7,10 @@
 @source "../../../components";
 /* Component pages may show states statically with classes read from the specs at runtime (stateClasses). */
 @source inline("overlay-{hover,pressed}{,-on-accent,-on-danger,-on-success,-on-warning} focus-ring motion-safe:scale-pressed");
+
+/* While the accent is dragged the theme changes every frame, so nothing fades behind it. */
+html[data-theme-dragging] *,
+html[data-theme-dragging] *::before,
+html[data-theme-dragging] *::after {
+  transition: none !important;
+}

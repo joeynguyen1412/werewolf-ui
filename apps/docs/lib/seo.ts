@@ -1,0 +1,48 @@
+import type { Metadata } from "next"
+
+import { localePath, type Lang } from "@/lib/i18n"
+import { components, componentPath } from "@/lib/nav"
+
+/** Every public page, without a language prefix. The sitemap lists each one in both languages. */
+export const sitePaths = (): string[] => [
+  "/",
+  "/docs/installation",
+  "/docs/foundations/colors",
+  "/docs/tokens",
+  "/components",
+  ...components.map((c) => componentPath(c.name)),
+  "/features",
+  "/pricing",
+]
+
+/** Links to the same page in each language, and x-default pointing at English. */
+export const languageAlternates = (path: string) => ({
+  en: localePath("en", path),
+  vi: localePath("vi", path),
+  "x-default": localePath("en", path),
+})
+
+/**
+ * Title, description and the alternate links for one page. The canonical URL is the page's own, so the Vietnamese
+ * page never points at the English one (search engines would drop it).
+ */
+export function pageMetadata({
+  lang,
+  path,
+  title,
+  description,
+  ogTitle,
+}: {
+  lang: Lang
+  path: string
+  title: string
+  description?: string
+  ogTitle?: string
+}): Metadata {
+  return {
+    title,
+    description,
+    alternates: { canonical: localePath(lang, path), languages: languageAlternates(path) },
+    openGraph: { title: ogTitle ?? title, description, locale: lang === "vi" ? "vi_VN" : "en_US", type: "website" },
+  }
+}
