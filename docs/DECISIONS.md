@@ -350,3 +350,7 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 
 - An agent test found most invalid classes were guessed element sizes (`h-element-xs`, `w-element-md`, bare t-shirt shorthand). The Tailwind output now has `w-element-sm/md/lg` with the same values as `h-element-*`, and `size-element-sm/md/lg` as a class (before, only the token existed). All read `--size-element-*`, so they follow density and the touch raise. No `xs` step: `sm` is the smallest control.
 - The 9 classes are listed in DESIGN.md 9 and skill rule 16. `apps/docs/test/element-sizes.test.ts` fails on any other element-size-like class in registry components, spec examples, the skill and DESIGN.md.
+
+## 2026-10-09: component token and prop audit (Actions)
+
+- ToggleGroup spec: added the `iconOnly` prop. `ToggleGroupItem` already accepted it (square item, `aria-label` required by the type), but the spec did not list it. No code change. No props removed.
