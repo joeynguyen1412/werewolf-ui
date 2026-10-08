@@ -11,7 +11,7 @@ import { Button } from "@/registry/werewolf/ui/button"
 // Token bindings mirror components/dialog.spec.json.
 
 const dialogOverlayClassName =
-  "fixed inset-0 z-50 bg-overlay-scrim data-[state=open]:bg-overlay-scrim"
+  "fixed inset-0 z-50 bg-overlay-scrim"
 
 const dialogContentVariants = cva(
   [
@@ -54,7 +54,7 @@ const dialogCloseClassName = [
   "rounded-element text-icon-secondary",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "transition-[color,background-color,border-color] duration-fast ease-standard",
-  "outline-hidden hover:overlay-hover focus-visible:focus-ring",
+  "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
 ].join(" ")
 

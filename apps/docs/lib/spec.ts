@@ -100,8 +100,11 @@ const PART_VARIANT: Record<string, string> = {
   row: "",
   // The thumb of a switch.
   thumb: "",
-  // DropdownMenu: the keyboard shortcut at the end of an item.
+  // DropdownMenu: the keyboard shortcut at the end of an item, and a destructive item and its icon (classes land on
+  // the item).
   shortcut: "",
+  destructive: "",
+  destructiveIcon: "[&_svg]:",
   // Slider: the track and the accent range on it. Accordion: the padded block inside the part that opens.
   track: "",
   range: "",

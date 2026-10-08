@@ -12,7 +12,7 @@ const commandInputClassName = [
   "h-element-md w-full rounded-element border border-border-control bg-background-sunken px-md text-input text-text-primary",
   "placeholder:text-text-secondary outline-hidden focus-visible:focus-ring",
 ].join(" ")
-const commandItemClassName = cn(comboboxItemClassName, "justify-start [&_svg]:shrink-0 [&_svg]:text-icon-secondary data-disabled:[&_svg]:text-icon-disabled")
+const commandItemClassName = cn(comboboxItemClassName, "justify-start [&_svg]:shrink-0 [&_svg]:text-icon-primary data-disabled:[&_svg]:text-icon-disabled")
 const commandShortcutClassName = "ms-auto shrink-0"
 const commandSeparatorClassName = cn(selectSeparatorClassName, "mx-0")
 

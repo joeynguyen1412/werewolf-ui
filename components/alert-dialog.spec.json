@@ -85,7 +85,7 @@
   },
   "states": [
     "default",
-    "open"
+    "focus-visible"
   ],
   "tokens": {
     "base": {
@@ -120,9 +120,11 @@
       }
     },
     "states": {
-      "open": {
-        "overlay": {
-          "background-color": "color-overlay-scrim"
+      "focus-visible": {
+        "content": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
         }
       }
     }

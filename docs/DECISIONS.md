@@ -414,3 +414,12 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 - DatePicker spec: added the trigger padding, gap and motion tokens, which the code already used.
 - No props removed.
 - DatePicker (Designer call, wave 2): `aria-invalid` on the trigger draws `color-border-danger`, like Input and Select. Spec gains the `invalid` state; test added.
+
+## 2026-10-09: component token and prop audit (Overlays)
+
+- Dialog and Sheet close button: added `active:overlay-pressed`, so the pressed state matches every other icon button. The specs now bind the close hover and pressed overlays and the content and close focus ring, which the code already had.
+- Command: item icons use `color-icon-primary` next to primary text, as DropdownMenu items do, instead of `color-icon-secondary`. Spec updated.
+- No props removed.
+- Overlay scrim (Designer call, wave 2): removed `data-[state=open]:bg-overlay-scrim` from the shared overlay (Dialog, AlertDialog, Sheet) and the `open` state from their specs. The overlay only renders while open, so the base `bg-overlay-scrim` already covers it.
+- AlertDialog (Designer call, wave 2): the spec binds the content focus ring the shared content class already draws.
+- DropdownMenu (Designer call, wave 2): the spec binds the destructive item's `color-text-danger` text and icon as the `destructive` and `destructiveIcon` parts, which the code already used. The spec mapping gains the two parts (classes land on the item).
