@@ -69,6 +69,11 @@
       "default": false,
       "description": "Prevents focus and selection and uses disabled colors."
     },
+    "iconOnly": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on ToggleGroupItem. Makes the item square. Requires aria-label on an icon-only item."
+    },
     "type": {
       "type": "enum",
       "values": [
