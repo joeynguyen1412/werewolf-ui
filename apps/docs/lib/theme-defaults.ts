@@ -1,5 +1,4 @@
-// The default seed, without the color math: the accent picker needs these on every page, and the math (lib/theme.ts)
-// loads only when someone uses the picker.
+// The default seed without the color math, which lib/theme.ts loads only when the picker is used.
 import seedFile from "../../../tokens/seed.json"
 
 export const DENSITIES = ["compact", "default", "comfortable"] as const
