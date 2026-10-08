@@ -30,6 +30,7 @@ const SOLIDS = [
   { name: "danger", fill: "bg-danger text-text-on-danger", hover: "overlay-hover-on-danger", pressed: "overlay-pressed-on-danger" },
   { name: "success", fill: "bg-success text-text-on-success", hover: "overlay-hover-on-success", pressed: "overlay-pressed-on-success" },
   { name: "warning", fill: "bg-warning text-text-on-warning", hover: "overlay-hover-on-warning", pressed: "overlay-pressed-on-warning" },
+  { name: "info", fill: "bg-info text-text-on-info", hover: "overlay-hover-on-info", pressed: "overlay-pressed-on-info" },
   { name: "surface", fill: "bg-background-surface text-text-primary border border-border", hover: "overlay-hover", pressed: "overlay-pressed" },
   { name: "danger soft", fill: "bg-background-danger text-text-danger", hover: "overlay-hover", pressed: "overlay-pressed" },
 ]

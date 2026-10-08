@@ -10,7 +10,7 @@ import {
 } from 'culori';
 import Color from 'colorjs.io';
 import { build } from '../src/build.mjs';
-import { generateTheme, HUES as HUE_SEEDS } from '../src/theme.mjs';
+import { generateTheme, HUES as HUE_SEEDS, make, wcag as wcagOf } from '../src/theme.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const SAMPLES = ['#7c5cff', '#f54e00', '#0ea5e9', '#22c55e', '#eab308', '#111111'];
@@ -64,7 +64,7 @@ for (const accent of SAMPLES) {
       for (const b of ['color-border-control', ...HUES.map((h) => `color-border-${h}`)])
         for (const bg of ['page', 'surface', 'raised', 'sunken']) at(b, `color-background-${bg}`, 3);
       assert.equal(t['color-border-gray'], t['color-border-control'], `${accent} ${mode}: border-gray matches border-control`);
-      for (const s of ['danger', 'success', 'warning']) {
+      for (const s of ['danger', 'success', 'warning', 'info']) {
         at(`color-text-${s}`, `color-background-${s}`, 4.5);
         at(`color-text-on-${s}`, `color-${s}`, 4.5);
         at(`color-icon-on-${s}`, `color-${s}`, 4.5);
@@ -234,10 +234,12 @@ test('icon tokens alias text tokens, matching alias.json (Designer decision: ico
   }
 });
 
-// On-status foregrounds (2026-10-04): color-text-on-<status> / color-icon-on-<status> for the danger, success
-// and warning solids only. Same rule as on-accent: white or #0a0a0a, whichever has the higher contrast on the
-// solid, and it must reach 4.5:1. The solids themselves are not changed for it.
-const STATUS = { danger: 'red', success: 'green', warning: 'yellow' };
+// On-status foregrounds (2026-10-04): color-text-on-<status> / color-icon-on-<status> for the status solids. Same
+// rule as on-accent: white or #0a0a0a, whichever has the higher contrast on the solid, and it must reach 4.5:1.
+// success and warning stay their hue solid. danger and info (2026-10-09) are their hue darkened, hue and chroma kept,
+// to the lightest 0.0025 L step where white reaches 4.5:1, so their on-color is white.
+const STATUS = { danger: 'red', success: 'green', warning: 'yellow', info: 'blue' };
+const WHITE_ON = ['danger', 'info'];
 const ON = ['#ffffff', '#0a0a0a'];
 const wcag21 = (a, b) => new Color(a).contrast(new Color(b), 'WCAG21'); // colorjs.io cross-check of culori
 const GRAY_TINTS = [0, 0.25, 0.5, 0.75, 1];
@@ -254,7 +256,16 @@ test('on-status: >= 4.5:1, higher of white / #0a0a0a, icon = text, for every sam
       for (const [s, hue] of Object.entries(STATUS)) {
         const where = `${accent} gray-tint ${grayTint} ${mode} ${s}`;
         const solid = t[s].hex, on = t[`text-on-${s}`].hex;
-        assert.equal(solid, t[hue].hex, `${where}: color-${s} must stay the ${hue} solid`);
+        if (WHITE_ON.includes(s)) {
+          assert.equal(on, '#ffffff', `${where}: on-color must be white`);
+          // Hue and chroma kept, only darker, and only by the smallest step: one step lighter fails white 4.5:1.
+          assert.equal(t[s].h, t[hue].h, `${where}: hue`);
+          assert.ok(t[s].l <= t[hue].l, `${where}: may only get darker`);
+          // The generator's own color and contrast functions (worst case of the oklch value and its hex fallback).
+          if (t[s].l < t[hue].l) assert.ok(wcagOf(make(1, 0, 0), make(t[s].l + 0.0025, HUE_SEEDS[hue].c, t[s].h)) < 4.5, `${where}: one step lighter also passes, so it overshoots`);
+        } else {
+          assert.equal(solid, t[hue].hex, `${where}: color-${s} must stay the ${hue} solid`);
+        }
         assert.ok(ON.includes(on), `${where}: on-color ${on}`);
         assert.equal(t[`icon-on-${s}`], t[`text-on-${s}`], `${where}: icon-on must reference text-on`);
         assert.equal(theme.refs[mode][`icon-on-${s}`], `text-on-${s}`);
@@ -269,21 +280,50 @@ test('on-status: >= 4.5:1, higher of white / #0a0a0a, icon = text, for every sam
   console.log(`# lowest on-status ratio: ${worst.r.toFixed(2)}:1 (${worst.on} on ${worst.solid}, ${worst.where})`);
 });
 
-test('on-status: violet fixture build, values pinned and status solids unchanged', async () => {
+test('on-status: violet fixture build, values pinned', async () => {
   const out = await buildSeed(FIXTURE.accent.$value, FIXTURE['gray-tint'].$value);
-  // Solids recorded from main before the on-status tokens existed (must not move).
-  const SOLIDS = { dark: { danger: '#e72c35', success: '#17a750', warning: '#edb417' },
-                   light: { danger: '#e72c35', success: '#17a750', warning: '#bc8d00' } };
+  // success and warning: recorded from main before the on-status tokens existed (must not move). danger: #e72c35
+  // until 2026-10-09 (white 4.36:1, #0a0a0a 4.53:1), now darkened for white. info: new, from blue #127eee.
+  const SOLIDS = { dark: { danger: '#e42732', success: '#17a750', warning: '#edb417', info: '#0075e2' },
+                   light: { danger: '#e42732', success: '#17a750', warning: '#bc8d00', info: '#0075e2' } };
+  const ONS = { danger: '#ffffff', success: '#0a0a0a', warning: '#0a0a0a', info: '#ffffff' };
   for (const mode of MODES) {
     const t = out[mode].tokens;
     for (const s of Object.keys(STATUS)) {
       assert.equal(t[`color-${s}`], SOLIDS[mode][s], `${mode}: color-${s}`);
-      assert.equal(t[`color-${s}`], t[`color-${STATUS[s]}`], `${mode}: color-${s} = color-${STATUS[s]}`);
-      assert.equal(t[`color-text-on-${s}`], '#0a0a0a', `${mode}: color-text-on-${s}`);
-      assert.equal(t[`color-icon-on-${s}`], '#0a0a0a', `${mode}: color-icon-on-${s}`);
+      if (!WHITE_ON.includes(s)) assert.equal(t[`color-${s}`], t[`color-${STATUS[s]}`], `${mode}: color-${s} = color-${STATUS[s]}`);
+      assert.equal(t[`color-text-on-${s}`], ONS[s], `${mode}: color-text-on-${s}`);
+      assert.equal(t[`color-icon-on-${s}`], ONS[s], `${mode}: color-icon-on-${s}`);
       assert.ok(wcag21(t[`color-text-on-${s}`], t[`color-${s}`]) >= 4.5);
     }
   }
+});
+
+test('white on every danger and info fill state is >= 4.5:1: at rest, hover, pressed, and the glossy danger ends, every sample seed x gray-tint, both modes', async () => {
+  let worst = { r: Infinity };
+  for (const accent of [...new Set([FIXTURE.accent.$value, ...SAMPLES])]) for (const grayTint of [0, 0.5, 1]) {
+    const out = await buildSeed(accent, grayTint);
+    for (const mode of MODES) {
+      const t = out[mode].tokens;
+      for (const s of WHITE_ON) {
+        const fill = t[`color-${s}`];
+        const states = [['rest', fill], ...['hover', 'pressed'].map((st) => [st, blend(t[`color-overlay-${st}-on-${s}`], fill)])];
+        if (s === 'danger') {
+          for (const layer of ['highlight', 'shade']) {
+            const end = blend(t[`color-overlay-${layer}-on-danger`], fill);
+            states.push([`gloss ${layer}`, end], ...['hover', 'pressed'].map((st) => [`gloss ${layer} + ${st}`, blend(t[`color-overlay-${st}-on-danger`], end)]));
+          }
+        }
+        for (const [state, bg] of states) {
+          const where = `${accent} gray-tint ${grayTint} ${mode} ${s} ${state}`;
+          const r = wcag21('#ffffff', bg);
+          assert.ok(r >= 4.5 && wcagContrast('#ffffff', bg) >= 4.5, `${where}: white on ${bg} = ${r.toFixed(2)} < 4.5`);
+          if (r < worst.r) worst = { r, where };
+        }
+      }
+    }
+  }
+  console.log(`# lowest white on a danger or info fill: ${worst.r.toFixed(2)}:1 (${worst.where})`);
 });
 
 // Hover, pressed, disabled and glass. Compositing is redone here from the built hex values (sRGB, like a browser),
@@ -293,7 +333,7 @@ const blend = (over, under) => {
   return formatHex({ mode: 'rgb', r: o.r * a + u.r * (1 - a), g: o.g * a + u.g * (1 - a), b: o.b * a + u.b * (1 - a) });
 };
 const L = (hex) => oklch(parse(hex)).l;
-const CONTENT_SOLIDS = { accent: 'color-text-on-accent', danger: 'color-text-on-danger', success: 'color-text-on-success', warning: 'color-text-on-warning' };
+const CONTENT_SOLIDS = { accent: 'color-text-on-accent', danger: 'color-text-on-danger', success: 'color-text-on-success', warning: 'color-text-on-warning', info: 'color-text-on-info' };
 const SOLID_DELTA_L = { hover: 0.05, pressed: 0.1 };
 
 test('solid hover/pressed overlays: visible change, on-color keeps 4.5:1, every sample seed x gray-tint, both modes', async () => {
@@ -431,7 +471,7 @@ test('soft pairs stay >= 4.5:1 under the hover and pressed overlays (soft button
     const out = await buildSeed(accent, grayTint);
     for (const mode of MODES) {
       const t = out[mode].tokens;
-      for (const hue of [...HUES, 'danger', 'success', 'warning']) {
+      for (const hue of [...HUES, 'danger', 'success', 'warning', 'info']) {
         for (const state of ['hover', 'pressed']) {
           const shown = blend(t[`color-overlay-${state}`], t[`color-background-${hue}`]);
           const r = wcagContrast(t[`color-text-${hue}`], shown);
