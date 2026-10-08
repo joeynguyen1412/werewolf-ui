@@ -1,0 +1,76 @@
+// Seed + alias.json -> flat token maps and tailwind.css. Plain JS with no Node imports, so the build and the
+// browser (the docs accent picker) run the same code and produce the same bytes. Alias JSON is passed in.
+import { derivedTokens, deriveTouchOverrides } from './derive.mjs';
+import { tailwindCss } from './tailwind.mjs';
+
+const isToken = (n) => n !== null && typeof n === 'object' && '$value' in n;
+
+function* leaves(tree, path = []) {
+  for (const [k, v] of Object.entries(tree)) {
+    if (k.startsWith('$')) continue;
+    if (isToken(v)) yield { path: [...path, k], token: v };
+    else if (v && typeof v === 'object') yield* leaves(v, [...path, k]);
+  }
+}
+
+// color.border.DEFAULT -> color-border
+const nameOf = (path) => path.filter((p) => p !== 'DEFAULT').join('-');
+
+const lookup = (tree, ref) => {
+  let node = tree;
+  for (const key of ref.split('.')) node = node?.[key];
+  if (!isToken(node)) throw new Error(`Unknown token reference {${ref}}`);
+  return node;
+};
+
+function resolveValue(tree, token, seen = []) {
+  const v = token.$value;
+  const m = typeof v === 'string' ? /^\{([^}]+)\}$/.exec(v) : null;
+  if (!m) return { $type: token.$type, $value: v };
+  if (seen.includes(m[1])) throw new Error(`Circular token reference {${m[1]}}`);
+  const target = resolveValue(tree, lookup(tree, m[1]), [...seen, m[1]]);
+  return { $type: token.$type ?? target.$type, $value: target.$value };
+}
+
+const family = (f) => (/\s/.test(f) ? `'${f}'` : f);
+
+// DTCG value -> CSS string. Only the types the build uses.
+export function toCss({ $type, $value: v }) {
+  switch ($type) {
+    case 'fontFamily': return Array.isArray(v) ? v.map(family).join(', ') : v;
+    case 'cubicBezier': return `cubic-bezier(${v.join(', ')})`;
+    case 'shadow': return `${v.offsetX} ${v.offsetY} ${v.blur} ${v.spread} ${v.color}`;
+    default: return v;
+  }
+}
+
+/**
+ * Public tokens for one mode, as { name: css value } in alias order. `_derived` is never in the result.
+ * @param {object} alias parsed tokens/alias.json
+ * @param {object} derived result of derivedTokens(seed, mode)
+ */
+export function resolveTokens(alias, derived) {
+  const tree = { ...alias, ...derived };
+  return Object.fromEntries([...leaves(tree)]
+    .filter(({ path }) => path[0] !== '_derived')
+    .map(({ path, token }) => [nameOf(path), toCss(resolveValue(tree, token))]));
+}
+
+/** Same shape as the json/<mode>.json file. */
+export function tokensJson(tokens, chart) {
+  return JSON.stringify({ tokens, chartPalette: chart.map((h) => `color-${h}`) }, null, 2) + '\n';
+}
+
+/**
+ * Everything a seed produces for the web, from one code path.
+ * @param {{ accent: string, 'gray-tint'?: number, 'radius-base'?: string, density?: string }} seed plain seed values
+ * @param {object} alias parsed tokens/alias.json
+ */
+export function resolveTheme(seed, alias) {
+  const dark = resolveTokens(alias, derivedTokens(seed, 'dark'));
+  const light = resolveTokens(alias, derivedTokens(seed, 'light'));
+  const touch = deriveTouchOverrides(seed);
+  return { dark, light, touch, tailwind: tailwindCss({ dark, light, touch }) };
+}
+
+export const tokensCss = (seed, alias) => resolveTheme(seed, alias).tailwind;

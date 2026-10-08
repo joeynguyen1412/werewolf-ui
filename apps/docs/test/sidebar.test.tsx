@@ -6,7 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server"
 
 import { components, componentHref, isActive, nav } from "@/lib/nav"
 import { NavContent } from "@/app/sidebar"
-import GettingStartedPage, { registryUrl } from "@/app/page"
+import GettingStartedPage from "@/app/page"
+import { registryItemUrl } from "@/lib/site-url.mjs"
 import ComponentPage, { dynamicParams, generateStaticParams } from "@/app/components/[name]/page"
 import {
   getAccessFallbackHTTPStatus,
@@ -71,7 +72,7 @@ describe("/components/[name]", () => {
       const component = components.find((c) => c.name === name)!
       const markup = renderToStaticMarkup(await ComponentPage({ params: Promise.resolve({ name }) }))
       expect(markup).toContain(`>${component.title}</h1>`)
-      expect(markup).toContain(`npx shadcn add @werewolf/${name}`)
+      expect(markup).toContain(`npx shadcn add ${registryItemUrl(name)}`)
     })
   }
 
@@ -86,15 +87,18 @@ describe("/components/[name]", () => {
 })
 
 describe("Getting started", () => {
-  test("says the registry must be declared in components.json and only runs locally", () => {
+  test("is one install command and one import line, with no components.json step", () => {
     const markup = renderToStaticMarkup(<GettingStartedPage />)
-    expect(markup).toContain("components.json")
-    expect(markup).toContain("only runs locally")
-    expect(markup).toContain(registryUrl)
+    expect(markup).toContain(`npx shadcn add ${registryItemUrl("button")}`)
+    expect(markup).toContain("@import &quot;../styles/werewolf.css&quot;;")
+    expect(markup).toContain("app/globals.css")
+    expect(markup).toContain('href="/tokens.css"')
+    expect(markup).not.toContain("components.json")
+    expect(markup).not.toContain("only runs locally")
   })
 
-  test("the URL shown matches the repo's components.json", () => {
+  test("the registry URL in components.json matches the one the install command uses", () => {
     const config = JSON.parse(fs.readFileSync(path.join(repoRoot, "components.json"), "utf8"))
-    expect(config.registries["@werewolf"]).toBe(registryUrl)
+    expect(config.registries["@werewolf"]).toBe(registryItemUrl("{name}"))
   })
 })

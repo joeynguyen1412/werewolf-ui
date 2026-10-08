@@ -1,0 +1,55 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { build, readSeed } from '../src/build.mjs';
+import { resolveTheme, resolveTokens, tokensCss } from '../src/resolve.mjs';
+
+const ROOT = path.resolve(import.meta.dirname, '../../..');
+const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
+const alias = read('tokens/alias.json');
+
+test('resolve.mjs imports nothing from Node, so the browser can run it', () => {
+  for (const f of ['resolve.mjs', 'derive.mjs', 'theme.mjs', 'tailwind.mjs']) {
+    const src = fs.readFileSync(path.join(ROOT, 'packages/tokens/src', f), 'utf8');
+    assert.ok(!/from ['"]node:/.test(src), `${f} imports a node: module`);
+  }
+});
+
+test('default seed: tokensCss is byte-identical to the built web/tailwind.css', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-resolve-'));
+  const out = await build({ out: dir });
+  const seed = readSeed(path.join(ROOT, 'tokens/seed.json'));
+  assert.equal(tokensCss(seed, alias), fs.readFileSync(path.join(out, 'web/tailwind.css'), 'utf8'));
+});
+
+test('another seed: tokensCss still matches the build', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-resolve-'));
+  const seedPath = path.join(ROOT, 'tokens/fixtures/seed.violet.json');
+  const out = await build({ seedPath, out: dir });
+  assert.equal(tokensCss(readSeed(seedPath), alias), fs.readFileSync(path.join(out, 'web/tailwind.css'), 'utf8'));
+});
+
+test('values use the CSS forms the Style Dictionary build produced', () => {
+  const seed = readSeed(path.join(ROOT, 'tokens/seed.json'));
+  const { dark } = resolveTheme(seed, alias);
+  assert.equal(dark['shadow-med'], '0px 4px 12px 0px #00000029');
+  assert.equal(dark['ease-enter'], 'cubic-bezier(0.05, 0.7, 0.1, 1)');
+  assert.equal(dark['font-family-mono'], "'JetBrains Mono', ui-monospace, monospace");
+  assert.equal(dark['font-family-sans'], 'Geist, ui-sans-serif, system-ui, sans-serif');
+  assert.equal(dark['scale-pressed'], 0.97);
+  assert.ok('color-border' in dark && !('color-border-DEFAULT' in dark), 'DEFAULT is dropped from names');
+});
+
+test('no _derived name or reference leaks into the result', () => {
+  const seed = readSeed(path.join(ROOT, 'tokens/seed.json'));
+  const { dark, light, tailwind } = resolveTheme(seed, alias);
+  for (const t of [...Object.keys(dark), ...Object.values(dark), ...Object.keys(light)]) assert.ok(!String(t).includes('_derived'));
+  assert.ok(!tailwind.includes('_derived'));
+});
+
+test('unknown and circular references throw', () => {
+  assert.throws(() => resolveTokens({ a: { $type: 'color', $value: '{_derived.x}' } }, {}), /Unknown token reference/);
+  assert.throws(() => resolveTokens({ a: { $type: 'color', $value: '{b}' }, b: { $type: 'color', $value: '{a}' } }, {}), /Circular/);
+});
