@@ -245,7 +245,7 @@ Decided by Chief. Vietnamese copy for everything Writer owns is in [2026-10-08-d
 Engineering (Engineer):
 - Pages live under `app/[lang]/`. Middleware rewrites unprefixed paths to `/en`, and `generateStaticParams` returns `en` and `vi` so pages still render statically. The middleware `matcher` skips `/r/*`, `/tokens.css`, `/llms.txt`, the `.md` files and `_next`.
 - `<html lang>` comes from `lang` in the layout, not a fixed `en`.
-- Cookie scope, proposed by Engineer and waiting on Chief: the cookie only applies on the root `/`. Any deeper path keeps the language in its URL, so an English link someone shares never sends the reader to `/vi`.
+- Cookie scope (decided by Chief, as Engineer proposed): the cookie only applies on the root `/`. Any deeper path keeps the language in its URL, so an English link someone shares never sends the reader to `/vi`.
 
 ## 9. Features (coming soon)
 
@@ -282,4 +282,3 @@ SEO for the two languages (Marketer):
 1. What the Features page will show: Joey, when he's ready.
 2. Home H1: Marketer picked one, with two backups (section 3). Joey can swap.
 3. Joey's own line on the home page, in English and Vietnamese.
-4. Cookie scope for the language switch (section 8): Chief.
