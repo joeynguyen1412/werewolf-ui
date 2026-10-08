@@ -389,6 +389,15 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 
 - ToggleGroup spec: added the `iconOnly` prop. `ToggleGroupItem` already accepted it (square item, `aria-label` required by the type), but the spec did not list it. No code change. No props removed.
 
+## 2026-10-09: component token and prop audit (Data display)
+
+- Badge accent: the icon takes `color-icon-accent` instead of `color-text-on-muted`, the icon on accent-muted that the Sidebar active item and Toggle on state use (no icon-on-muted token, see the locked Sidebar entry). Spec and test updated. No props removed.
+- Badge status variants (Designer call, wave 2, decided-keep): `destructive`, `success` and `warning` stay as named aliases even though they match the `red`, `green` and `yellow` hue variants today. The status names carry meaning and follow the status tokens if those change.
+
+## 2026-10-09: component audit, Designer calls (Actions)
+
+- Button `secondary` and Toggle `outline` (decided-keep): they keep `color-border`, not `color-border-control`. A button's label identifies it, and the 3:1 control border is for fields.
+
 ## 2026-10-09: component token and prop audit (Navigation)
 
 - Sidebar: the rail item with an icon is `size-element-md` instead of `size-(--size-element-md)`, the size class from 2026-10-08. Same value. No props removed.

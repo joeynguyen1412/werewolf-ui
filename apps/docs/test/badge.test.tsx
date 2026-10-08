@@ -70,10 +70,11 @@ describe("Badge", () => {
     for (const hue of hues) expect(badgeSpec.props.variant.values, hue).toContain(hue)
   })
 
-  test("accent uses muted fill with on-muted text", () => {
+  test("accent uses muted fill with on-muted text and the accent icon", () => {
     const classes = new Set(badgeVariants({ variant: "accent" }).split(/\s+/))
     expect(classes.has("bg-accent-muted")).toBe(true)
     expect(classes.has("text-text-on-muted")).toBe(true)
+    expect(classes.has("[&_svg]:text-icon-accent")).toBe(true)
   })
 
   test("icon size is 12px (size-3)", () => {
