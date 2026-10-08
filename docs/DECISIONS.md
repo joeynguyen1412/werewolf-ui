@@ -397,3 +397,9 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 ## 2026-10-09: component audit, Designer calls (Actions)
 
 - Button `secondary` and Toggle `outline` (decided-keep): they keep `color-border`, not `color-border-control`. A button's label identifies it, and the 3:1 control border is for fields.
+
+## 2026-10-09: component token and prop audit (Navigation)
+
+- Sidebar: the rail item with an icon is `size-element-md` instead of `size-(--size-element-md)`, the size class from 2026-10-08. Same value. No props removed.
+- Sidebar (Designer call, wave 2): items get `active:overlay-pressed` with the hover overlay, like other items. The active item keeps its accent-muted fill. Spec gains the `pressed` state.
+- Link (Designer call, wave 2): the default link's icon is `color-icon-accent` next to its accent text, instead of `color-icon-secondary`. The subtle link keeps `color-icon-secondary`. The spec binds the icon per variant.
