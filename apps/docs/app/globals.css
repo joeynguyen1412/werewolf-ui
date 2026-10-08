@@ -8,6 +8,29 @@
 /* Component pages may show states statically with classes read from the specs at runtime (stateClasses). */
 @source inline("overlay-{hover,pressed}{,-on-accent,-on-danger,-on-success,-on-warning} focus-ring motion-safe:scale-pressed");
 
+/* Scrollbars: transparent track (no background, no border), token-colored thumb only. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+  border: none;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border: none;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-border-control);
+}
+
 /* While the accent is dragged the theme changes every frame, so nothing fades behind it. */
 html[data-theme-dragging] *,
 html[data-theme-dragging] *::before,
