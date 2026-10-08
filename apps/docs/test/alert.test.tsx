@@ -15,7 +15,8 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 // JSON imports widen literals; the shared schema tests validate this local spec.
 const alertSpec = spec as ComponentSpec
 const variants = ["info", "success", "warning", "danger"] as const
-const TOKEN_UTILITY = /^(?:[^\s:]+:)*(?:bg|text|border|rounded|h|p|px|py|pb|gap|font|duration|ease|shadow|backdrop-blur|scale|overlay)-|^(?:[^\s:]+:)*min-[hw]-\(--|^(?:[^\s:]+:)*(?:border|focus-ring)$/
+// h-lh (one line of the current line height) is a CSS unit, not a token, so the unbound check skips it.
+const TOKEN_UTILITY = /^(?!h-lh$)(?:[^\s:]+:)*(?:bg|text|border|rounded|h|p|px|py|pb|gap|font|duration|ease|shadow|backdrop-blur|scale|overlay)-|^(?:[^\s:]+:)*min-[hw]-\(--|^(?:[^\s:]+:)*(?:border|focus-ring)$/
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 function sectionFor(node: React.ReactElement): HTMLElement {
   const wrapper = document.createElement("div")
@@ -52,12 +53,23 @@ describe("Alert markup", () => {
     for (const variant of variants) {
       const section = sectionFor(<Alert variant={variant} title="Update" />)
       expect(section.querySelector('[data-slot="alert-icon"]')?.getAttribute("aria-hidden")).toBe("true")
-      expect(section.querySelector("svg")?.getAttribute("width")).toBe("20")
+      expect(section.querySelector("svg")?.getAttribute("width")).toBe("16")
     }
     const custom = sectionFor(<Alert title="Custom" icon={<span>i</span>} />)
     expect(custom.querySelector('[data-slot="alert-icon"]')?.textContent).toBe("i")
     expect(custom.querySelector("svg")).toBeNull()
     expect(sectionFor(<Alert title="Text only" icon={null} />).querySelector('[data-slot="alert-icon"]')).toBeNull()
+  })
+
+  test("only the icon takes the status color; it sits in a box one line tall, level with the first line", () => {
+    for (const variant of variants) {
+      const section = sectionFor(<Alert variant={variant} title="Update">Body</Alert>)
+      const icon = section.querySelector('[data-slot="alert-icon"]')!
+      expect([...icon.classList]).toEqual(expect.arrayContaining(["flex", "h-lh", "items-center", `[&_svg]:text-text-${variant}`]))
+      expect(section.classList.contains("text-text-primary")).toBe(true)
+      for (const element of [section, ...section.querySelectorAll('[data-slot="alert-title"], [data-slot="alert-body"]')])
+        expect([...element.classList].filter((c) => c.startsWith(`text-text-${variant}`)), element.getAttribute("data-slot") ?? "root").toEqual([])
+    }
   })
 
   test("actions and native attributes remain caller supplied", () => {

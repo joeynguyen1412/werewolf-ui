@@ -388,3 +388,4 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 ## 2026-10-09: component token and prop audit (Feedback)
 
 - Alert: the banner pads `px-lg py-md` instead of `p-lg`, per DESIGN.md rule 7 (vertical padding around text is one step smaller), as Toast already does. 4px less height at the top and bottom. Spec updated. No props removed.
+- Alert (Designer call, wave 2): the status color is only on the icon. Title and body are `color-text-primary` (the title keeps font-weight-medium), and the close icon is `color-icon-primary`. The icon is 16px, not 20px, in a box one line tall (`h-lh`) so it stays level with the first line of the title. The fill and border keep the status soft pair. Spec and tests updated.
