@@ -269,7 +269,13 @@ Nothing else here until Joey decides on pricing.
 
 ## 11. Page titles
 
-`<Page> · Werewolf docs` for docs pages, as now. Home: `Werewolf: design tokens and components for AI coding agents` (Marketer: keep). Home meta description: `Design tokens your AI coding agent can read, a light and dark theme from one accent color, and React components built on those tokens.` Home Open Graph title: same as the H1. Features and Pricing: `Features · Werewolf`, `Pricing · Werewolf`.
+`<Page> · Werewolf docs` for docs pages, as now. Home: `Werewolf: design tokens and components for AI coding agents` (Marketer: keep). Home meta description: `Design tokens your AI coding agent can read, a light and dark theme from one accent color, and React components built on those tokens.` Home Open Graph title: same as the H1.
+
+SEO for the two languages (Marketer):
+- Every page links to itself and its other-language version with `<link rel="alternate" hreflang="en">` and `hreflang="vi"`, plus `hreflang="x-default"` pointing at the English page.
+- Each version's canonical URL is itself. The `/vi` page never sets its canonical to the English page, or search engines drop it.
+- `sitemap.xml` lists both versions of every page, each entry with the same alternate links.
+- Titles, meta descriptions and Open Graph tags are translated, not copied. Vietnamese ones are in the Vietnamese copy file, section 11. Features and Pricing: `Features · Werewolf`, `Pricing · Werewolf`.
 
 ## 12. Open items
 
