@@ -138,7 +138,7 @@ describe.each(specs)("$file", ({ file, spec }) => {
           expect(fg.length, `${JSON.stringify(selection)} fills color-${f} with no text color`).toBeGreaterThan(0)
           for (const b of fg) expect(`${b.part} ${b.token}`, JSON.stringify(selection)).toBe(`root color-text-on-${f}`)
         }
-        if (["danger", "success", "warning"].includes(f)) {
+        if (["danger", "success", "warning", "info"].includes(f)) {
           const fg = rows.filter((b) => (b.property === "color") && b.scope !== "disabled").map((b) => b.token)
           for (const t of fg) expect(t, JSON.stringify(selection)).toMatch(new RegExp(`^color-(text|icon)-on-${f}$`))
         }

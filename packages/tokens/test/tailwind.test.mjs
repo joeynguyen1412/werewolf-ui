@@ -35,7 +35,7 @@ test('every color token is reachable through a utility; hover and pressed overla
   const unreachable = colors.filter((n) => !reachable.has(n)).sort();
   const layers = colors.filter((n) => /^color-overlay-(hover|pressed)/.test(n)).sort();
   const gloss = colors.filter((n) => /^color-overlay-(highlight|shade)-on-/.test(n)).sort();
-  assert.equal(layers.length, 10); // generic hover and pressed, plus hover and pressed on accent, danger, success, warning
+  assert.equal(layers.length, 12); // generic hover and pressed, plus hover and pressed on accent, danger, success, warning, info
   assert.equal(gloss.length, 4); // highlight and shade on accent and danger
   assert.deepEqual(unreachable, [...layers, ...gloss].sort());
   // Each overlay keeps a gloss under it, so hovering a glossy button doesn't flatten it.
