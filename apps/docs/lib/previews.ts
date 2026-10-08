@@ -3,10 +3,19 @@
 // tree is rendered and printed, so the code under the preview is always what is on screen.
 import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
-import { importsFor } from "@/lib/example-scope"
+import { importsFor, sampleUser } from "@/lib/example-scope"
 
 export type Control =
-  | { name: string; kind: "select"; options: string[]; default: string; description?: string; source: "prop" | "content" }
+  | {
+      name: string
+      kind: "select"
+      options: string[]
+      /** Human words for coded values ("1" is Monday). The panel shows them; the value and the printed code stay the prop value. */
+      labels?: Record<string, string>
+      default: string
+      description?: string
+      source: "prop" | "content"
+    }
   | { name: string; kind: "switch"; default: boolean; description?: string; source: "prop" | "content" }
   | { name: string; kind: "text"; default: string; description?: string; source: "prop" | "content" }
 
@@ -30,13 +39,65 @@ export function propControls(spec: ComponentSpec): Control[] {
   })
 }
 
+// The None choice of a select that stands in for a text field (swatch, defaultValue): the prop is left out.
+const NONE = "none"
+
+// Labels for coded values, in ONE place: component, then prop, then value. English for now; the nesting gives every
+// label a stable path (previews.<component>.<prop>.<value>), so the site's translation keys can take over later. For a
+// number or string prop, the keys are also the options, in order: the panel offers those values instead of a text field.
+// Numbers carry their unit in the label and print as plain numbers (sideOffset={8}).
+const HUE_LABELS = { gray: "Gray", red: "Red", orange: "Orange", yellow: "Yellow", green: "Green", teal: "Teal", blue: "Blue", purple: "Purple", pink: "Pink" }
+// The preview's own options, so a defaultValue choice always names an item the preview renders.
+const FRUITS = ["Apricot", "Banana", "Cherry", "Grape", "Lemon", "Mango", "Peach", "Pear"]
+const ROLES = ["Viewer", "Editor", "Admin", "Owner"]
+const ROLE_GROUPS = { Workspace: ["Viewer", "Editor"], Billing: ["Billing viewer", "Billing admin"] }
+const roleValue = (role: string) => role.toLowerCase().replace(/ /g, "-")
+const fruitValue = (fruit: string) => fruit.toLowerCase()
+const byValue = (texts: string[], value: (text: string) => string) => Object.fromEntries(texts.map((t) => [value(t), t]))
+const WEEK_START = { "0": "Sunday", "1": "Monday" }
+const SIDE_OFFSET = { "4": "4 px", "8": "8 px", "12": "12 px" } // spacing-xs, spacing-sm, spacing-md
+
+export const PREVIEW_LABELS: Record<string, Record<string, Record<string, string>>> = {
+  calendar: { weekStartsOn: WEEK_START },
+  "date-picker": { weekStartsOn: WEEK_START },
+  checkbox: { checked: { false: "Off", true: "On", indeterminate: "Mixed" } },
+  combobox: { defaultValue: { [NONE]: "None", ...byValue(FRUITS, fruitValue) } },
+  "dropdown-menu": { sideOffset: SIDE_OFFSET },
+  popover: { sideOffset: SIDE_OFFSET },
+  select: {
+    dir: { ltr: "Left to right", rtl: "Right to left" },
+    defaultValue: { [NONE]: "None", ...byValue([...new Set([...ROLES, ...Object.values(ROLE_GROUPS).flat()])], roleValue) },
+  },
+  toast: { duration: { "4000": "4 s", "8000": "8 s" } },
+  token: {
+    swatch: { [NONE]: "None", ...Object.fromEntries(Object.entries(HUE_LABELS).map(([hue, label]) => [`var(--color-${hue})`, label])) },
+  },
+  tooltip: { sideOffset: SIDE_OFFSET, delayDuration: { "0": "0 ms", "200": "200 ms", "700": "700 ms" } },
+}
+
+/** The human label for a coded value, or undefined when the value is shown as code. */
+export const optionLabel = (component: string, prop: string, value: string): string | undefined => PREVIEW_LABELS[component]?.[prop]?.[value]
+
+/** Adds the labels to a prop control. A number or string prop with labels becomes a select of the labelled values. */
+function withLabels(spec: ComponentSpec, c: Control): Control {
+  const labels = PREVIEW_LABELS[spec.name]?.[c.name]
+  if (!labels) return c
+  if (c.kind === "select") return { ...c, labels }
+  const options = Object.keys(labels)
+  const fallback = options.includes(NONE) ? NONE : options[0]
+  return { ...c, kind: "select", options, labels, default: options.includes(String(c.default)) ? String(c.default) : fallback }
+}
+
+// The None choice only exists on selects that stand in for a text field; an enum value "none" (resize) is real.
+const isNone = (spec: ComponentSpec, name: string, v: string | boolean) => v === NONE && spec.props[name]?.type !== "enum"
+
 /** Spec props as attributes, only where the value differs from the spec default. */
 function propAttrs(spec: ComponentSpec, values: Values, skip: string[] = []): Record<string, AttrValue | undefined> {
   const out: Record<string, AttrValue | undefined> = {}
-  for (const c of propControls(spec)) {
+  for (const c of propControls(spec).map((control) => withLabels(spec, control))) {
     if (skip.includes(c.name)) continue
     const v = values[c.name]
-    if (v === undefined || v === c.default || v === "") continue
+    if (v === undefined || v === c.default || v === "" || isNone(spec, c.name, v)) continue
     out[c.name] = c.kind === "switch" ? v === true : (v as string)
   }
   return out
@@ -44,6 +105,8 @@ function propAttrs(spec: ComponentSpec, values: Values, skip: string[] = []): Re
 
 type Template = {
   content: Control[]
+  /** Prop controls a content control stands in for, such as avatar src (the photo switch sets a sample image). */
+  replaces?: string[]
   /** Starting values for prop controls the spec gives no default, such as a required name. */
   propDefaults?: Values
   build: (spec: ComponentSpec, v: Values) => JsxNode[]
@@ -55,6 +118,9 @@ const choice = (name: string, options: string[], value: string): Control => ({ n
 
 const icon = (name: string, size: number) => el(name, { size, weight: "regular" })
 
+// A self-made illustration in apps/docs/public, so the photo switch never loads a stock photo or a real person.
+export const AVATAR_SAMPLE_SRC = "/preview/avatar.svg"
+
 // A number control's text as a number, so it prints as sideOffset={8}, not sideOffset="8".
 const toNumber = (value: AttrValue | undefined) => (value === undefined || Number.isNaN(Number(value)) ? undefined : Number(value))
 
@@ -64,11 +130,12 @@ const controlled = (open: AttrValue | undefined) => (open ? { open: { ref: "open
 const TEMPLATES: Record<string, Template> = {
   accordion: {
     // Three questions with the first one open. With type multiple, defaultValue becomes an array. disabled goes on
-    // the last section; value has no control here (see inactiveControls).
+    // the last section; value has no control here (see inactiveControls). headingLevel only changes the outline screen
+    // readers announce, so the preview leaves it at the spec default and never prints it.
     content: [],
     propDefaults: { defaultValue: "refunds" },
     build: (spec, v) => {
-      const { type, collapsible, defaultValue, headingLevel, disabled } = propAttrs(spec, v, ["value"])
+      const { type, collapsible, defaultValue, disabled } = propAttrs(spec, v, ["value", "headingLevel"])
       const multiple = type === "multiple"
       const sections = [
         { value: "refunds", title: "Can I get a refund?", text: "Yes, within 14 days of your purchase." },
@@ -82,7 +149,6 @@ const TEMPLATES: Record<string, Template> = {
             type,
             collapsible: multiple ? undefined : collapsible,
             defaultValue: defaultValue === undefined ? undefined : multiple ? [String(defaultValue)] : defaultValue,
-            headingLevel: toNumber(headingLevel),
             className: "max-w-md",
           },
           ...sections.map((section, i) =>
@@ -119,15 +185,16 @@ const TEMPLATES: Record<string, Template> = {
     ],
   },
   avatar: {
-    // The preview starts with a name, so the printed code shows alt filled in; an emptied alt control prints alt="",
-    // the decorative case. The icon fallback is for the soft variant only.
-    content: [text("initials", "AL"), toggle("icon", false)],
-    propDefaults: { alt: "Ada Lovelace" },
+    // The code always names the avatar from the data it shows (alt={user.name}), the pattern an app copies. The photo
+    // switch sets src to a sample illustration; the initials (or the icon, soft variant only) stay as the fallback.
+    content: [toggle("photo", false), text("initials", "AL"), toggle("icon", false)],
+    replaces: ["src"],
     build: (spec, v) => {
-      const { alt, ...attrs } = propAttrs(spec, v)
+      const attrs = propAttrs(spec, v, ["src", "alt"])
       const withIcon = v.icon === true && v.variant !== "solid"
       const glyph = icon("UserIcon", v.size === "lg" ? 20 : v.size === "sm" ? 12 : 16)
-      return [el("Avatar", { ...attrs, alt: alt ?? "" }, withIcon ? glyph : String(v.initials) || "AL")]
+      const src = v.photo === true ? AVATAR_SAMPLE_SRC : undefined
+      return [el("Avatar", { ...attrs, src, alt: { ref: "user.name" } }, withIcon ? glyph : String(v.initials) || "AL")]
     },
   },
   badge: {
@@ -135,12 +202,10 @@ const TEMPLATES: Record<string, Template> = {
     build: (spec, v) => [el("Badge", propAttrs(spec, v), v.icon && icon("CheckIcon", 12), String(v.label))],
   },
   breadcrumb: {
-    // A three-step path; asChild applies to the links, which then wrap a plain anchor like a router link would.
+    // A three-step path. asChild (a router link) looks the same as the plain link, so the preview has no control for it.
     content: [],
-    build: (spec, v) => {
-      const { asChild } = propAttrs(spec, v)
-      const link = (href: string, text: string) =>
-        asChild ? el("BreadcrumbLink", { asChild: true }, el("a", { href }, text)) : el("BreadcrumbLink", { href }, text)
+    build: () => {
+      const link = (href: string, text: string) => el("BreadcrumbLink", { href }, text)
       return [
         el(
           "Breadcrumb",
@@ -187,7 +252,7 @@ const TEMPLATES: Record<string, Template> = {
     content: [],
     build: (spec, v) => {
       const range = v.mode === "range"
-      const { disabled, weekStartsOn, modal, mode, numberOfMonths, rangeStartLabel, rangeEndLabel } = propAttrs(
+      const { disabled, weekStartsOn, mode, numberOfMonths, rangeStartLabel, rangeEndLabel } = propAttrs(
         spec,
         v,
         ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange", ...(range ? [] : ["rangeStartLabel", "rangeEndLabel"])]
@@ -199,7 +264,6 @@ const TEMPLATES: Record<string, Template> = {
           placeholder: String(v.placeholder) || "Pick a date",
           disabled,
           weekStartsOn: toNumber(weekStartsOn),
-          modal,
           rangeStartLabel,
           rangeEndLabel,
           className: "max-w-md",
@@ -215,27 +279,29 @@ const TEMPLATES: Record<string, Template> = {
       // DESIGN.md 9.1: icons are 16px in sm and md controls, 20px in lg.
       const glyph = icon(v.icon === "trailing" && !iconOnly ? "ArrowRightIcon" : "PlusIcon", v.size === "lg" ? 20 : 16)
       const inner = iconOnly ? [glyph] : [v.icon === "leading" && glyph, String(v.label), v.icon === "trailing" && glyph]
-      const attrs = { ...propAttrs(spec, v), "aria-label": iconOnly ? String(v.label) || "Save" : undefined }
-      return [el("Button", attrs, ...(v.asChild ? [el("a", { href: "#preview" }, ...inner)] : inner))]
+      const attrs = { ...propAttrs(spec, v, ["asChild", "type"]), "aria-label": iconOnly ? String(v.label) || "Save" : undefined }
+      return [el("Button", attrs, ...inner)]
     },
   },
   "dropdown-menu": {
-    // open and modal go on DropdownMenu; side, align, sideOffset and loop on the content; the item props on Rename.
-    // defaultOpen has no control here.
+    // open goes on DropdownMenu; side, align and sideOffset on the content; the item props on Rename. defaultOpen has
+    // no control here.
     content: [],
     build: (spec, v) => {
-      const { open, modal, side, align, sideOffset, loop, destructive, disabled, inset, shortcut, asChild } = propAttrs(spec, v, ["defaultOpen"])
-      const rename = asChild
-        ? el("DropdownMenuItem", { asChild: true, destructive, disabled, inset }, el("a", { href: "#preview" }, "Rename"))
-        : el("DropdownMenuItem", { destructive, disabled, inset, shortcut, leadingIcon: inset ? undefined : icon("PencilSimpleIcon", 16) }, "Rename")
+      const { open, side, align, sideOffset, destructive, disabled, inset, shortcut } = propAttrs(spec, v, ["defaultOpen"])
+      const rename = el(
+        "DropdownMenuItem",
+        { destructive, disabled, inset, shortcut, leadingIcon: inset ? undefined : icon("PencilSimpleIcon", 16) },
+        "Rename"
+      )
       return [
         el(
           "DropdownMenu",
-          { ...controlled(open), modal },
+          controlled(open),
           el("DropdownMenuTrigger", { asChild: true }, el("Button", { variant: "secondary" }, "Options")),
           el(
             "DropdownMenuContent",
-            { side, align, sideOffset: toNumber(sideOffset), loop },
+            { side, align, sideOffset: toNumber(sideOffset) },
             rename,
             el("DropdownMenuItem", { leadingIcon: icon("CopyIcon", 16), shortcut: "⌘D" }, "Duplicate"),
             el("DropdownMenuSeparator"),
@@ -370,14 +436,14 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   popover: {
-    // open and modal go on Popover; side, align and sideOffset on PopoverContent. defaultOpen has no control here.
+    // open goes on Popover; side, align and sideOffset on PopoverContent. defaultOpen has no control here.
     content: [],
     build: (spec, v) => {
-      const { open, modal, sideOffset, ...contentAttrs } = propAttrs(spec, v, ["defaultOpen"])
+      const { open, sideOffset, ...contentAttrs } = propAttrs(spec, v, ["defaultOpen", "modal"])
       return [
         el(
           "Popover",
-          { ...controlled(open), modal },
+          controlled(open),
           el("PopoverTrigger", { asChild: true }, el("Button", { variant: "secondary" }, "Share")),
           el(
             "PopoverContent",
@@ -415,7 +481,7 @@ const TEMPLATES: Record<string, Template> = {
     // have no control here (see inactiveControls).
     content: [toggle("descriptions", true)],
     build: (spec, v) => {
-      const { orientation, disabled, required, name } = propAttrs(spec, v, ["value", "defaultValue"])
+      const { orientation, disabled } = propAttrs(spec, v, ["value", "defaultValue"])
       const plans = [
         { value: "free", label: "Free", description: "Up to 3 projects." },
         { value: "pro", label: "Pro", description: "Unlimited projects and version history." },
@@ -428,7 +494,7 @@ const TEMPLATES: Record<string, Template> = {
           el("span", { id: "preview-plan-heading", className: "text-sm font-medium text-text-primary" }, "Plan"),
           el(
             "RadioGroup",
-            { "aria-labelledby": "preview-plan-heading", defaultValue: "pro", orientation, disabled, required, name },
+            { "aria-labelledby": "preview-plan-heading", defaultValue: "pro", orientation, disabled },
             ...plans.map((p) =>
               el("RadioGroupItem", { value: p.value, label: p.label, description: v.descriptions === true ? p.description : undefined })
             )
@@ -442,16 +508,20 @@ const TEMPLATES: Record<string, Template> = {
     content: [text("label", "Role"), toggle("groups", false), toggle("aria-invalid", false)],
     build: (spec, v) => {
       const invalid = v["aria-invalid"] === true
-      // Each prop goes on the part that owns it. open and defaultOpen would pin the list open on page load.
-      const { size, placeholder, ...rootAttrs } = propAttrs(spec, v, ["open", "defaultOpen"])
-      const option = (role: string) => el("SelectItem", { value: role.toLowerCase().replace(/ /g, "-") }, role)
+      // Each prop goes on the part that owns it. open and defaultOpen would pin the list open on page load; value has
+      // no control here (see inactiveControls).
+      const { size, placeholder, defaultValue, ...rootAttrs } = propAttrs(spec, v, ["open", "defaultOpen", "value"])
+      const option = (role: string) => el("SelectItem", { value: roleValue(role) }, role)
+      const groups = Object.entries(ROLE_GROUPS)
       const options = v.groups
-        ? [
-            el("SelectGroup", {}, el("SelectLabel", {}, "Workspace"), ...["Viewer", "Editor"].map(option)),
-            el("SelectSeparator"),
-            el("SelectGroup", {}, el("SelectLabel", {}, "Billing"), ...["Billing viewer", "Billing admin"].map(option)),
-          ]
-        : ["Viewer", "Editor", "Admin", "Owner"].map(option)
+        ? groups.flatMap(([label, roles], i) => [
+            i > 0 && el("SelectSeparator"),
+            el("SelectGroup", {}, el("SelectLabel", {}, label), ...roles.map(option)),
+          ])
+        : ROLES.map(option)
+      // The defaultValue choices cover both layouts; one the current list lacks is left out, so the code never points
+      // at a missing item.
+      const shown = (v.groups ? groups.flatMap(([, roles]) => roles) : ROLES).map(roleValue)
       return [
         el(
           "div",
@@ -459,7 +529,7 @@ const TEMPLATES: Record<string, Template> = {
           el("label", { htmlFor: "preview-select", className: "text-sm text-text-primary" }, String(v.label) || "Label"),
           el(
             "Select",
-            rootAttrs,
+            { ...rootAttrs, defaultValue: shown.includes(String(defaultValue)) ? defaultValue : undefined },
             el(
               "SelectTrigger",
               {
@@ -515,7 +585,6 @@ const TEMPLATES: Record<string, Template> = {
     propDefaults: { placeholder: "Search fruits", emptyText: "No fruit found." },
     build: (spec, v) => {
       const attrs = propAttrs(spec, v, ["value", "open", "defaultOpen"])
-      const fruits = ["Apricot", "Banana", "Cherry", "Grape", "Lemon", "Mango", "Peach", "Pear"]
       return [
         el(
           "Field",
@@ -527,7 +596,7 @@ const TEMPLATES: Record<string, Template> = {
             el(
               "Combobox",
               { ...attrs, emptyText: String(v.emptyText) || "No fruit found." },
-              ...fruits.map((fruit) => el("ComboboxItem", { value: fruit.toLowerCase() }, fruit))
+              ...FRUITS.map((fruit) => el("ComboboxItem", { value: fruitValue(fruit) }, fruit))
             )
           )
         ),
@@ -537,12 +606,12 @@ const TEMPLATES: Record<string, Template> = {
   dialog: {
     content: [text("title", "Rename project")],
     build: (spec, v) => {
-      // open and modal go on Dialog; size and showCloseButton on DialogContent. defaultOpen has no control here.
-      const { open, modal, ...contentAttrs } = propAttrs(spec, v, ["defaultOpen"])
+      // open goes on Dialog; size and showCloseButton on DialogContent. defaultOpen has no control here.
+      const { open, ...contentAttrs } = propAttrs(spec, v, ["defaultOpen", "modal"])
       return [
         el(
           "Dialog",
-          { ...(open ? { open: { ref: "open" }, onOpenChange: { ref: "setOpen" } } : {}), modal },
+          open ? { open: { ref: "open" }, onOpenChange: { ref: "setOpen" } } : {},
           el("DialogTrigger", { asChild: true }, el("Button", {}, "Rename project")),
           el(
             "DialogContent",
@@ -700,8 +769,9 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   spinner: {
+    // label is the default, but the code always prints it, so a copied spinner keeps its name for screen readers.
     content: [],
-    build: (spec, v) => [el("Spinner", propAttrs(spec, v))],
+    build: (spec, v) => [el("Spinner", { ...propAttrs(spec, v, ["label"]), label: "Loading" })],
   },
   switch: {
     // label and description are node props, so the preview gives them text controls. checked prints as defaultChecked,
@@ -923,9 +993,44 @@ const TEMPLATES: Record<string, Template> = {
 
 export const hasPreview = (name: string) => name in TEMPLATES
 
+// The panel only shows a prop when changing it changes what the preview shows. These props stay in the Props table
+// and the spec, but have no panel control, and the preview uses their spec default:
+// - form-only: name, the submitted value, the field id and the button type act on submit, not on screen;
+// - assistive tech only: alt, the spinner label, decorative and headingLevel change what is announced (the code
+//   prints alt and the spinner label anyway, see the templates);
+// - no visible change in a demo: modal, loop, readOnly, required on controls without a marker, asChild;
+// - colSpan: the preview table has no cell to span.
+// required stays on Field and Label, which show it with a marker; input type stays (password and number look different).
+export const PANEL_HIDDEN: Record<string, Set<string>> = {
+  accordion: new Set(["headingLevel"]),
+  avatar: new Set(["alt"]),
+  breadcrumb: new Set(["asChild"]),
+  button: new Set(["type", "asChild"]),
+  checkbox: new Set(["name", "value", "required"]),
+  "date-picker": new Set(["modal"]),
+  dialog: new Set(["modal"]),
+  "dropdown-menu": new Set(["modal", "loop", "asChild"]),
+  field: new Set(["id", "name"]),
+  input: new Set(["readOnly"]),
+  popover: new Set(["modal"]),
+  "radio-group": new Set(["name", "required"]),
+  select: new Set(["name", "required"]),
+  separator: new Set(["decorative"]),
+  slider: new Set(["name"]),
+  spinner: new Set(["label"]),
+  switch: new Set(["name", "value", "required"]),
+  table: new Set(["colSpan"]),
+  textarea: new Set(["readOnly"]),
+  tokenizer: new Set(["name"]),
+}
+
 export function controlsFor(spec: ComponentSpec): Control[] {
   const t = TEMPLATES[spec.name]
-  const props = propControls(spec).map((c) => (t?.propDefaults && c.name in t.propDefaults ? ({ ...c, default: t.propDefaults[c.name] } as Control) : c))
+  const hidden = PANEL_HIDDEN[spec.name]
+  const props = propControls(spec)
+    .filter((c) => !hidden?.has(c.name) && !t?.replaces?.includes(c.name))
+    .map((c) => withLabels(spec, c))
+    .map((c) => (t?.propDefaults && c.name in t.propDefaults ? ({ ...c, default: t.propDefaults[c.name] } as Control) : c))
   return [...props, ...(t?.content ?? [])]
 }
 
@@ -933,15 +1038,12 @@ export const defaultValues = (controls: Control[]): Values => Object.fromEntries
 
 /** Props that do not apply with the current selection. Keep them visible but disabled. */
 export function inactiveControls(name: string, values: Values): Set<string> {
-  if (name === "button") {
-    return new Set([...(values.asChild === true ? ["disabled", "type"] : []), ...(values.iconOnly === true ? ["icon"] : [])])
-  }
+  if (name === "button") return new Set(values.iconOnly === true ? ["icon"] : [])
   if (name === "tabs") return new Set(["defaultValue", "value", ...(values.iconOnly === true ? ["icon"] : [])])
-  // The preview opens on click; a default open state would only apply on first render.
-  if (name === "select") return new Set(["open", "defaultOpen"])
+  // The preview opens on click; a default open state would only apply on first render. A fixed value would lock it.
+  if (name === "select") return new Set(["open", "defaultOpen", "value"])
   if (name === "dialog" || name === "alert-dialog" || name === "popover" || name === "sheet") return new Set(["defaultOpen"])
-  // A link item is the link itself, so there is nowhere to put the shortcut.
-  if (name === "dropdown-menu") return new Set(["defaultOpen", ...(values.asChild === true ? ["shortcut"] : [])])
+  if (name === "dropdown-menu") return new Set(["defaultOpen"])
   // The preview links the label to its own input, and one label takes one marker.
   if (name === "label") {
     return new Set(["htmlFor", ...(values.required === true ? ["optional"] : []), ...(values.tooltip !== true ? ["tooltipLabel"] : [])])
@@ -992,7 +1094,9 @@ const NATIVE_ENUMS = new Set(["type", "dir"])
 
 // Enums that only change what opens behind a trigger, or that look the same until the user picks (mode: one date and
 // a range look alike with nothing picked); every copy would look the same.
+// headingLevel only changes what screen readers announce.
 const HIDDEN_ENUMS: Record<string, Set<string>> = {
+  accordion: new Set(["headingLevel"]),
   calendar: new Set(["mode"]),
   "date-picker": new Set(["weekStartsOn", "mode"]),
 }
@@ -1032,9 +1136,12 @@ export function variantTrees(spec: ComponentSpec, prop: string): { value: string
   }))
 }
 
-/** The code shown under the preview: imports, any state the tree reads, then the JSX. */
+/** The code shown under the preview: imports, any data or state the tree reads, then the JSX. */
 export function previewCode(tree: JsxNode[]): string {
-  const refs = refsIn(tree)
-  const state = refs.has("open") ? [`const [open, setOpen] = React.useState(true)`, ""] : []
-  return [...importsFor(namesIn(tree)), "", ...state, printJsx(tree)].join("\n")
+  const roots = new Set([...refsIn(tree)].map((ref) => ref.split(".")[0]))
+  const setup = [
+    ...(roots.has("user") ? [`const user = { name: ${JSON.stringify(sampleUser.name)} }`] : []),
+    ...(roots.has("open") ? [`const [open, setOpen] = React.useState(true)`] : []),
+  ]
+  return [...importsFor(namesIn(tree)), "", ...(setup.length ? [...setup, ""] : []), printJsx(tree)].join("\n")
 }

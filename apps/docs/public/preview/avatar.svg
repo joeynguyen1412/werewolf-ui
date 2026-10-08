@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <!-- Sample avatar for the docs previews: a self-made, abstract illustration, not a photo of anyone. -->
+  <rect width="80" height="80" fill="#127eee"/>
+  <circle cx="66" cy="12" r="24" fill="#82b9ff" fill-opacity="0.35"/>
+  <circle cx="10" cy="70" r="14" fill="#82b9ff" fill-opacity="0.2"/>
+  <path d="M12 80c2-16 13-26 28-26s26 10 28 26z" fill="#e652a3"/>
+  <path d="M33 54h14v6a7 7 0 0 1-14 0z" fill="#ec6f00"/>
+  <circle cx="40" cy="35" r="16" fill="#edb417"/>
+  <path d="M24 33c0-11 7-17 16-17s16 6 16 15c-5-1-9-4-11-8-4 6-12 10-21 10z" fill="#251c36"/>
+  <circle cx="34" cy="38" r="2" fill="#251c36"/>
+  <circle cx="46" cy="38" r="2" fill="#251c36"/>
+  <path d="M35 44q5 4 10 0" fill="none" stroke="#251c36" stroke-width="2" stroke-linecap="round"/>
+</svg>
