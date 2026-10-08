@@ -1,0 +1,144 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "link",
+  "title": "Link",
+  "description": "An always-underlined navigation link with default or subtle emphasis. Render an anchor directly, or use asChild to style a router adapter while preserving its link behavior.",
+  "status": "draft",
+  "element": "a",
+  "a11y": {
+    "role": "link",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Focus the link."
+      },
+      {
+        "keys": "Enter",
+        "action": "Follow the focused link."
+      }
+    ],
+    "notes": [
+      "Both variants keep an underline so the link is distinguishable without color alone.",
+      "The external icon is decorative and does not change the accessible name.",
+      "external does not force a new tab. An explicit target=\"_blank\" adds noopener noreferrer without dropping existing rel values.",
+      "asChild preserves the child destination, native attributes, event handlers and ref."
+    ]
+  },
+  "anatomy": {
+    "root": "Anchor or caller-supplied link with an underline and visible keyboard focus.",
+    "icon": "Decorative external-link icon, present only when external is true."
+  },
+  "props": {
+    "variant": {
+      "type": "enum",
+      "description": "default uses accent text; subtle uses secondary text.",
+      "values": [
+        "default",
+        "subtle"
+      ],
+      "default": "default"
+    },
+    "external": {
+      "type": "boolean",
+      "description": "Adds a decorative external-link icon. Does not change the target.",
+      "default": false
+    },
+    "asChild": {
+      "type": "boolean",
+      "description": "Styles a single child link or router adapter without a nested anchor.",
+      "default": false
+    },
+    "href": {
+      "type": "string",
+      "description": "Destination for the native anchor. A child router adapter may supply its own destination."
+    },
+    "target": {
+      "type": "string",
+      "description": "Native navigation target. _blank merges noopener and noreferrer into rel."
+    },
+    "rel": {
+      "type": "string",
+      "description": "Relationship values. Existing values are retained when safe values are added for _blank."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "focus-visible"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "border-radius": "radius-inner",
+        "font-family": "font-family-sans",
+        "gap": "spacing-xs",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      }
+    },
+    "variants": {
+      "variant": {
+        "default": {
+          "root": {
+            "color": "color-text-accent"
+          }
+        },
+        "subtle": {
+          "root": {
+            "color": "color-text-secondary"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "root": {
+          "color": "color-text-primary"
+        }
+      },
+      "focus-visible": {
+        "root": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use meaningful destination text.",
+      "Use asChild for router adapters with their own destination props.",
+      "Make opening a new tab an explicit choice with target=\"_blank\"."
+    ],
+    "dont": [
+      "Do not use Link for actions that do not navigate; use Button.",
+      "Do not use external as a substitute for target.",
+      "Do not nest anchors."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Inline navigation",
+      "code": "<p className=\"text-sm text-text-primary\">Read the <Link href=\"#installation\">installation guide</Link> before creating your first theme.</p>"
+    },
+    {
+      "title": "External destination",
+      "code": "<Link external href=\"https://example.com/guide\" target=\"_blank\" rel=\"help\">Open the guide</Link>"
+    },
+    {
+      "title": "Composed link",
+      "description": "A single child provides the destination. Use the same composition with an application router adapter.",
+      "code": "<Link asChild variant=\"subtle\"><a href=\"#project\">View project</a></Link>"
+    }
+  ],
+  "slots": {
+    "children": {
+      "description": "Visible destination name, or the single child link when asChild is true.",
+      "required": true
+    }
+  }
+}

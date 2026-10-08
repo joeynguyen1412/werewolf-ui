@@ -15,6 +15,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 // JSON imports widen literals; the shared schema tests validate this local spec.
 const kbdSpec = spec as ComponentSpec
 const sizes = ["sm", "md"] as const
+const TOKEN_UTILITY = /^(?:[^\s:]+:)*(?:bg|text|border|rounded|h|p|px|py|pb|gap|font|duration|ease|shadow|backdrop-blur|scale|overlay)-|^(?:[^\s:]+:)*min-[hw]-\(--|^(?:[^\s:]+:)*(?:border|focus-ring)$/
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 
 describe("Kbd", () => {
@@ -58,6 +59,12 @@ describe("Kbd spec", () => {
   test.each(sizes)("size=%s applies every bound token", (size) => {
     const classes: Record<string, Set<string>> = { root: new Set(kbdVariants({ size }).split(/\s+/)), group: new Set(kbdGroupClassName.split(/\s+/)) }
     for (const binding of bindingsFor(kbdSpec, { size })) expect(classes[binding.part].has(binding.className), `${binding.part}.${binding.property}`).toBe(true)
+  })
+
+  test.each(sizes)("size=%s has no unbound token class", (size) => {
+    const bound = new Set(bindingsFor(kbdSpec, { size }).map((binding) => binding.className))
+    const classes = [...kbdVariants({ size }).split(/\s+/), ...kbdGroupClassName.split(/\s+/)]
+    expect(classes.filter((className) => TOKEN_UTILITY.test(className) && !bound.has(className))).toEqual([])
   })
 
   test("all shortcut examples have readable names and run in the JSX subset", () => {
