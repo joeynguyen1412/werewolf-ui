@@ -1,16 +1,17 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ListIcon } from "@phosphor-icons/react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/registry/werewolf/ui/sheet"
 import type { Dictionary } from "@/lib/dictionaries"
-import type { Lang } from "@/lib/i18n"
+import { localePath, type Lang } from "@/lib/i18n"
 import { SiteNav } from "./site-nav"
 
-/** Below md the section links live in a sheet. */
+/** Below xl the section links live in a sheet. */
 export function MobileMenu({ lang, dict }: { lang: Lang; dict: Dictionary }) {
   const [open, setOpen] = React.useState(false)
   const pathname = usePathname()
@@ -20,7 +21,7 @@ export function MobileMenu({ lang, dict }: { lang: Lang; dict: Dictionary }) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" iconOnly aria-label={dict.site.openNavigation} className="lg:hidden">
+        <Button variant="ghost" iconOnly aria-label={dict.site.openNavigation} className="xl:hidden">
           <ListIcon size={16} weight="regular" />
         </Button>
       </SheetTrigger>
@@ -28,6 +29,9 @@ export function MobileMenu({ lang, dict }: { lang: Lang; dict: Dictionary }) {
         <SheetTitle>{dict.site.name}</SheetTitle>
         <SheetDescription className="sr-only">{dict.site.mainNavigation}</SheetDescription>
         <SiteNav lang={lang} dict={dict.header} label={dict.site.mainNavigation} onNavigate={() => setOpen(false)} />
+        <Button asChild variant="glossy" onClick={() => setOpen(false)}>
+          <Link href={localePath(lang, "/docs/installation")}>{dict.header.getStarted}</Link>
+        </Button>
       </SheetContent>
     </Sheet>
   )

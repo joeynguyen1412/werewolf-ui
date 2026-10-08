@@ -59,7 +59,7 @@
   },
   "anatomy": {
     "root": "ColorPicker. Holds the value and the open state; renders nothing itself. Built on Popover.",
-    "trigger": "ColorPickerTrigger: the button that opens the panel. variant input looks like Input (same fill, border, sizes) with the swatch at the start and the hex in font-family-mono after it. variant swatch is a square button of size-element-* with only the swatch inside, for toolbars and headers.",
+    "trigger": "ColorPickerTrigger: the button that opens the panel. variant input looks like Input (same fill, border, sizes) with the swatch at the start and the hex in font-family-mono after it. variant swatch is a square button of size-element-* with only the swatch inside, for toolbars and headers. triggerLabel replaces the visible hex with a UI label in font-family-sans, keeping the hex in its accessible name.",
     "swatch": "A square of the current color, 16px in sm and md, 20px in lg, radius-inner, 1px color-border-strong so white and near-page colors still show their edge. Its fill is the value itself, not a token.",
     "content": "ColorPickerContent: from md up, PopoverContent with the same surface, border, radius, shadow and padding as Popover, 288px wide (never wider than the screen minus spacing-sm each side). Below md, a Sheet with side=\"bottom\" holding the same children, full width minus the Sheet padding. Children stack with gap spacing-md.",
     "area": "ColorPickerArea: the saturation (x) and brightness (y) field for the current hue. Full content width, aspect ratio 8:5 in both Popover and Sheet (256 by 160 at 288px), radius-inner, touch-action none so a drag never scrolls the page or swipes the Sheet closed. Its gradient is computed from the hue, not a token.",
@@ -109,6 +109,10 @@
       ],
       "default": "input",
       "description": "input shows swatch and hex like a field, for forms. swatch is a square swatch-only button, for toolbars and headers."
+    },
+    "triggerLabel": {
+      "type": "string",
+      "description": "Visible text in place of the hex on an input trigger, such as Accent. The swatch stays visible and the accessible name still includes the current hex. Ignored on a swatch trigger."
     },
     "size": {
       "type": "enum",
@@ -389,6 +393,10 @@
     {
       "title": "Basic",
       "code": "<ColorPicker aria-label=\"Brand color\" defaultValue=\"#7c5cff\" />"
+    },
+    {
+      "title": "Named trigger",
+      "code": "<ColorPicker aria-label=\"Accent color\" triggerLabel=\"Accent\" />"
     },
     {
       "title": "Live preview, save on release",

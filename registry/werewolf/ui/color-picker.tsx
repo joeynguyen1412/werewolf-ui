@@ -532,6 +532,8 @@ type ColorPickerProps = React.AriaAttributes &
     onOpenChange?: (open: boolean) => void
     /** input looks like a field, for forms. swatch is a square swatch-only button, for toolbars and headers. */
     variant?: "input" | "swatch"
+    /** Visible text instead of the hex on an input trigger. Its accessible name still includes the current hex. */
+    triggerLabel?: string
     size?: "sm" | "md" | "lg"
     /** Hex presets under the hex field. */
     swatches?: string[]
@@ -567,6 +569,7 @@ function ColorPicker({
   defaultOpen = false,
   onOpenChange,
   variant = "input",
+  triggerLabel,
   size = "md",
   swatches = [],
   showHexField = true,
@@ -644,9 +647,10 @@ function ColorPicker({
       aria-labelledby={ariaLabel ? undefined : `${ariaLabelledby} ${hexId}`}
     >
       <Swatch color={state.hex} size={size} />
-      <span id={hexId} className={variant === "input" ? undefined : "sr-only"}>
+      <span id={hexId} className={variant === "input" && !triggerLabel ? undefined : "sr-only"}>
         {state.hex}
       </span>
+      {variant === "input" && triggerLabel && <span className="font-sans">{triggerLabel}</span>}
     </button>
   )
 

@@ -137,7 +137,8 @@ export function AccentPicker({ dict }: { dict: Dictionary["accent"] }) {
     <ColorPicker
       aria-label={dict.trigger}
       title={dict.title}
-      variant="swatch"
+      variant="input"
+      triggerLabel={dict.title}
       size="sm"
       align="end"
       value={accent}
