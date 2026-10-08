@@ -15,6 +15,7 @@ import {
   groupColorTokens,
   hueRows,
   swatchKind,
+  COLOR_NOTES as NOTES,
   type ColorGroup,
 } from "@/lib/color-groups"
 
@@ -27,21 +28,6 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 type Mode = "light" | "dark"
 type Values = Record<Mode, Record<string, string>>
 const MODES: Mode[] = ["light", "dark"]
-
-// docs/foundations/color.md is the source for this copy ("Use for" column, hue and status sections); edit both together.
-const NOTES: Record<ColorGroup, string> = {
-  Background:
-    "App canvas, cards, popovers and menus, inputs and wells, inverted blocks. Disabled and glass are pending review: disabled controls, translucent panels behind a backdrop blur.",
-  Text: "Body and headings, supporting text, hints, disabled labels, text on inverse.",
-  Icon: "Icons next to primary or secondary text, icons in disabled controls.",
-  Border: "Dividers and outlines, emphasized outlines, form control edges (3:1), glass edges, keyboard focus.",
-  Overlay:
-    "Hover and pressed states on neutral fills, dimming behind dialogs. The on-solid layers are pending review: hover and pressed on accent, danger, success and warning.",
-  Accent: "Primary actions, selected states, links.",
-  Hues: "Nine hues, five tokens each: the solid for chart series, status dots and avatars, a soft background and a border for badges, banners and tags, text on the soft background, and text on the solid.",
-  Status:
-    "Danger, success and warning are aliases of red, green and yellow. They are the only solids that take text and icons, and only with their own on-* tokens.",
-}
 
 const slug = (group: string) => group.toLowerCase()
 const cellPad = "px-lg py-md"

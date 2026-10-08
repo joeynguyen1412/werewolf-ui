@@ -1,3 +1,4 @@
+import { CopyPageButton } from "@/components/copy-page-button"
 import { DocsShell } from "@/components/docs-sidebar"
 import { getDictionary } from "@/lib/dictionaries"
 import type { Lang } from "@/lib/i18n"
@@ -13,7 +14,9 @@ export default async function DocsLayout({
   const lang = (await params).lang as Lang
   const dict = getDictionary(lang)
   return (
-    <DocsShell nav={navFor(lang, dict)} label={dict.site.docsNavigation} menuLabel={dict.site.docsMenu}>
+    <DocsShell nav={navFor(lang, dict)} label={dict.site.docsNavigation} menuLabel={dict.site.docsMenu}
+      copyPage={<CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} />}
+    >
       {children}
     </DocsShell>
   )

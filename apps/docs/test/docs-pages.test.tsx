@@ -75,7 +75,7 @@ describe("every written docs page exists in both languages", () => {
 
   test.each(DOC_SLUGS)("%s uses no em dash and no empty text", (slug) => {
     for (const lang of locales) {
-      for (const text of strings(loadDoc(slug, lang))) expect(text, `${slug} ${lang}`).not.toContain("—")
+      for (const text of strings(loadDoc(slug, lang))) expect(text, `${slug} ${lang}`).not.toContain("\u2014")
     }
   })
 
@@ -380,7 +380,7 @@ describe("home page", () => {
     const md = docToMarkdown(homeDoc("en", components.length, { getStarted: "Get started" }))
     expect(md).toContain(`**${components.length} React components.**`)
     expect(md).toContain("Made by Joey Nguyen, a product designer with 6 years in UX/UI.")
-    expect(md).not.toContain("—")
+    expect(md).not.toContain("\u2014")
   })
 
   test("title and description are the plan's, and the Open Graph title is the H1", async () => {
@@ -396,7 +396,7 @@ describe("home page", () => {
   })
 
   test("no copy uses the em dash", () => {
-    for (const lang of locales) expect(JSON.stringify(homeCopy(lang))).not.toContain("—")
+    for (const lang of locales) expect(JSON.stringify(homeCopy(lang))).not.toContain("\u2014")
   })
 })
 

@@ -51,7 +51,7 @@ describe("dictionaries", () => {
   })
 
   test("neither language uses the em dash", () => {
-    for (const s of [...strings(en), ...strings(vi)]) expect(s).not.toContain("—")
+    for (const s of [...strings(en), ...strings(vi)]) expect(s).not.toContain("\u2014")
   })
 
   test("format fills placeholders and throws on a missing value", () => {
