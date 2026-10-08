@@ -361,3 +361,7 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 - The spec mapping gains `width` (`w-element-*`), so the track width is a token binding.
 - Docs site: the props panel booleans stay `sm` (a dense toolbar next to `sm` Selects and Inputs); the home page settings card keeps `md`, now written out, next to its `md` Input. No other site page uses Switch.
 - Open for review: 12px labels at sm (a step below Button sm's 13px, to keep md at the 13px every form label uses).
+
+## 2026-10-09: component token and prop audit (Feedback)
+
+- Alert: the banner pads `px-lg py-md` instead of `p-lg`, per DESIGN.md rule 7 (vertical padding around text is one step smaller), as Toast already does. 4px less height at the top and bottom. Spec updated. No props removed.

@@ -84,7 +84,8 @@
       "root": {
         "border-width": "border-width",
         "border-radius": "radius-container",
-        "padding": "spacing-lg",
+        "padding-inline": "spacing-lg",
+        "padding-block": "spacing-md",
         "gap": "spacing-md",
         "font-family": "font-family-sans",
         "font-size": "font-size-sm"

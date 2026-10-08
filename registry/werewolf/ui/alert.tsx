@@ -6,7 +6,7 @@ import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon, XIcon } from
 import { cn } from "@/registry/werewolf/lib/utils"
 
 type AlertVariant = "info" | "success" | "warning" | "danger"
-const alertClassName = "flex items-start gap-md rounded-container border p-lg font-sans text-sm"
+const alertClassName = "flex items-start gap-md rounded-container border px-lg py-md font-sans text-sm"
 const alertColors: Record<AlertVariant, string> = {
   info: "border-border-blue bg-background-blue text-text-blue",
   success: "border-border-success bg-background-success text-text-success",
