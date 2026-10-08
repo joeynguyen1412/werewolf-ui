@@ -12,7 +12,6 @@ export type DocSlug = (typeof DOC_SLUGS)[number]
 
 export const isDocSlug = (slug: string): slug is DocSlug => (DOC_SLUGS as readonly string[]).includes(slug)
 
-/** Reads the token build and the skill file, so call it on the server. */
 export function loadDoc(slug: DocSlug, lang: Lang): Doc {
   switch (slug) {
     case "installation":

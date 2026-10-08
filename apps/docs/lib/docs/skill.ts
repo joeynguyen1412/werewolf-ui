@@ -15,7 +15,6 @@ export type Skill = {
   checklist: { title: string; blocks: Block[] } | null
 }
 
-/** Next runs with cwd apps/docs; vitest often runs from the monorepo root. */
 function readSkillFile(): string {
   const candidates = [path.join(process.cwd(), SKILL_FILE), path.join(process.cwd(), "../..", SKILL_FILE)]
   const file = candidates.find((f) => fs.existsSync(f))

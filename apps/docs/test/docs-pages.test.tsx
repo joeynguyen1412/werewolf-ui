@@ -383,6 +383,18 @@ describe("home page", () => {
     expect(md).not.toContain("—")
   })
 
+  test("title and description are the plan's, and the Open Graph title is the H1", async () => {
+    const { generateMetadata } = await import("@/app/[lang]/page")
+    for (const lang of locales) {
+      const meta = await generateMetadata({ params: Promise.resolve({ lang }) })
+      expect(meta.title).toBe(getDictionary(lang).titles.home)
+      expect(meta.description).toBe(getDictionary(lang).titles.homeDescription)
+      expect(meta.openGraph?.title).toBe(homeCopy(lang).h1)
+    }
+    const en = await generateMetadata({ params: Promise.resolve({ lang: "en" }) })
+    expect(en.title).toBe("Werewolf: design tokens and components for AI coding agents")
+  })
+
   test("no copy uses the em dash", () => {
     for (const lang of locales) expect(JSON.stringify(homeCopy(lang))).not.toContain("—")
   })
