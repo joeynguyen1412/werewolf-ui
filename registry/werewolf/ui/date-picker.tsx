@@ -24,6 +24,8 @@ const datePickerTriggerClassName = [
   "outline-hidden focus-visible:focus-ring",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
   "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
+  // Invalid draws the danger border, like Input; the ring stays outside while focused.
+  "aria-invalid:border-border-danger",
 ].join(" ")
 
 type DatePickerProps = CalendarSharedProps & {

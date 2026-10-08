@@ -115,6 +115,11 @@ describe("DatePicker in the browser", () => {
     expect(trigger().disabled).toBe(true)
   })
 
+  test("aria-invalid reaches the trigger, which draws the danger border", async () => {
+    await act(async () => root.render(<DatePicker aria-invalid />))
+    expect(trigger().getAttribute("aria-invalid")).toBe("true")
+  })
+
   test("the trigger icon is the plain calendar, with no date drawn inside", async () => {
     await act(async () => root.render(<DatePicker />))
     const blank = renderToStaticMarkup(<CalendarBlankIcon size={16} weight="regular" />).match(/ d="([^"]+)"/)![1]
@@ -231,6 +236,7 @@ describe("DatePicker classes", () => {
         "focus-visible:focus-ring",
         "disabled:bg-background-disabled",
         "disabled:text-text-disabled",
+        "aria-invalid:border-border-danger",
       ])
     )
   })

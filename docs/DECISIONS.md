@@ -394,3 +394,4 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 - Calendar spec: added the day hover and pressed overlays, the root padding and the day motion tokens, which the code already used.
 - DatePicker spec: added the trigger padding, gap and motion tokens, which the code already used.
 - No props removed.
+- DatePicker (Designer call, wave 2): `aria-invalid` on the trigger draws `color-border-danger`, like Input and Select. Spec gains the `invalid` state; test added.

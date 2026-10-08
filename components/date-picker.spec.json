@@ -107,7 +107,8 @@
   "states": [
     "default",
     "focus-visible",
-    "disabled"
+    "disabled",
+    "invalid"
   ],
   "tokens": {
     "base": {
@@ -143,6 +144,11 @@
         },
         "icon": {
           "color": "color-icon-disabled"
+        }
+      },
+      "invalid": {
+        "root": {
+          "border-color": "color-border-danger"
         }
       }
     }
