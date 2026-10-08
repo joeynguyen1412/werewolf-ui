@@ -165,9 +165,13 @@ const steps = {
           continue;
         }
         tasks.push(async () => {
-          const text = await chat(msgs, { role: 'judge', usageFile, meta: { step: 'judge', kind: k, variant: ids.join(','), promptId: p.id, judge: j + 1 } });
-          let verdict;
-          try { verdict = parseVerdict(text); } catch { write(f.replace(/\.json$/, '.raw.txt'), text); throw new Error(`judge ${j + 1} ${p.id}: reply was not JSON, saved .raw.txt`); }
+          // Some gateways return an empty or cut-off reply now and then; ask again before giving up.
+          let verdict; let text = '';
+          for (let attempt = 0; attempt < 3 && !verdict; attempt++) {
+            text = await chat(msgs, { role: 'judge', usageFile, meta: { step: 'judge', kind: k, variant: ids.join(','), promptId: p.id, judge: j + 1 } });
+            try { verdict = parseVerdict(text); } catch { if (attempt < 2) console.error(`judge ${j + 1} ${p.id}: reply was not JSON, asking again`); }
+          }
+          if (!verdict) { write(f.replace(/\.json$/, '.raw.txt'), text ?? ''); throw new Error(`judge ${j + 1} ${p.id}: reply was not JSON 3 times, saved .raw.txt`); }
           const row = { judge: j + 1, promptId: p.id, map, verdict };
           rows.push(row); write(f, row);
           console.log(`judged ${k} judge-${j + 1}/${p.id}`);
