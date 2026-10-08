@@ -170,10 +170,11 @@ describe("Design skill", () => {
 })
 
 describe("Typography", () => {
-  const dark = JSON.parse(fs.readFileSync(path.join(repoRoot, "dist/tokens/json/dark.json"), "utf8")).tokens as Record<
-    string,
-    string
-  >
+  // Read in beforeAll, not while collecting: the file-level beforeAll above builds the tokens first on CI.
+  let dark: Record<string, string>
+  beforeAll(() => {
+    dark = JSON.parse(fs.readFileSync(path.join(repoRoot, "dist/tokens/json/dark.json"), "utf8")).tokens
+  })
 
   test("type roles and sizes are read from the token build", () => {
     const doc = typographyDoc("en", dark, parseSkill())
