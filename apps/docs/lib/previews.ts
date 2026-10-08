@@ -58,6 +58,10 @@ const WEEK_START = { "0": "Sunday", "1": "Monday" }
 const SIDE_OFFSET = { "4": "4 px", "8": "8 px", "12": "12 px" } // spacing-xs, spacing-sm, spacing-md
 
 export const PREVIEW_LABELS: Record<string, Record<string, Record<string, string>>> = {
+  "toggle-group": {
+    type: { single: "One option", multiple: "Several options" },
+    dir: { ltr: "Left to right", rtl: "Right to left" },
+  },
   calendar: { weekStartsOn: WEEK_START },
   "date-picker": { weekStartsOn: WEEK_START },
   checkbox: { checked: { false: "Off", true: "On", indeterminate: "Mixed" } },
@@ -132,6 +136,81 @@ const hexColor = (digits: string) => `#${digits}`
 const SAMPLE_COLOR = hexColor("7c5cff")
 
 const TEMPLATES: Record<string, Template> = {
+  alert: {
+    content: [text("title", "Upload complete"), text("body", "Your files are ready to share."), toggle("icon", true), toggle("action", false)],
+    replaces: ["title", "icon", "action"],
+    build: (spec, v) => [el("Alert", {
+      ...propAttrs(spec, v, ["title", "dismissLabel", "role"]),
+      title: String(v.title) || "Upload complete",
+      icon: v.icon === false ? { ref: "noIcon" } : undefined,
+      action: v.action === true ? el("Link", { href: "#files" }, "View files") : undefined,
+      dismissLabel: v.dismissible === true ? "Dismiss notification" : undefined,
+      onDismiss: v.dismissible === true ? { ref: "dismissAlert" } : undefined,
+    }, String(v.body))],
+  },
+  kbd: {
+    content: [text("key", "K")],
+    build: (spec, v) => [el("KbdGroup", {},
+      el("Kbd", { ...propAttrs(spec, v), "aria-label": "Command" }, "⌘"),
+      el("Kbd", propAttrs(spec, v), String(v.key) || "K"),
+    )],
+  },
+  toggle: {
+    content: [text("label", "Pin item"), toggle("icon", false)],
+    build: (spec, v) => {
+      const iconOnly = v.iconOnly === true
+      return [el("Toggle", {
+        ...propAttrs(spec, v, ["pressed", "aria-label", "asChild", "type"]),
+        "aria-label": iconOnly ? String(v.label) || "Pin item" : undefined,
+      }, (iconOnly || v.icon === true) && icon("PlusIcon", v.size === "lg" ? 20 : 16), !iconOnly && (String(v.label) || "Pin item"))]
+    },
+  },
+  "toggle-group": {
+    content: [],
+    build: (spec, v) => {
+      const attrs = propAttrs(spec, v, ["value", "defaultValue", "type", "aria-label", "aria-labelledby", "loop"])
+      return [el("ToggleGroup", {
+        ...attrs,
+        type: v.type === "multiple" ? "multiple" : "single",
+        defaultValue: v.type === "multiple" ? ["left"] : "left",
+        "aria-label": "Text alignment",
+      }, ...["Left", "Center", "Right"].map((label) => el("ToggleGroupItem", { value: label.toLowerCase() }, label)))]
+    },
+  },
+  link: {
+    content: [text("label", "Read the guide")],
+    build: (spec, v) => [el("Link", { ...propAttrs(spec, v, ["asChild", "href"]), href: "#guide" }, String(v.label) || "Read the guide")],
+  },
+  "empty-state": {
+    content: [text("title", "No projects yet"), text("description", "Create a project to keep your work together."), toggle("icon", true), toggle("action", true)],
+    replaces: ["title", "description", "icon", "action"],
+    build: (spec, v) => [el("EmptyState", {
+      ...propAttrs(spec, v, ["title", "description", "role"]),
+      title: String(v.title) || "No projects yet",
+      description: String(v.description) || undefined,
+      icon: v.icon === true ? icon("SquaresFourIcon", 20) : undefined,
+      action: v.action === true ? el("Button", { onClick: { ref: "createProject" } }, "Create project") : undefined,
+    })],
+  },
+  command: {
+    content: [],
+    build: (spec, v) => [el("Command", {
+      label: "Search commands",
+      ...propAttrs(spec, v, ["label", "search", "loop", "open", "defaultOpen", "title", "description", "heading", "value", "textValue", "disabled"]),
+      className: "w-full max-w-md",
+    },
+      el("CommandGroup", { heading: "Workspace" },
+        el("CommandItem", { value: "new-project", disabled: v.disabled === true ? true : undefined, keywords: ["create"], leadingIcon: icon("PlusIcon", 16), onSelect: { ref: "selectCommand" }, shortcut: el("CommandShortcut", { "aria-label": "Command N" }, "⌘ N") }, "New project"),
+        el("CommandItem", { value: "search-projects", leadingIcon: icon("MagnifyingGlassIcon", 16), onSelect: { ref: "selectCommand" } }, "Search projects"),
+      ),
+      el("CommandSeparator"),
+      el("CommandGroup", { heading: "Account" },
+        el("CommandItem", { value: "settings", leadingIcon: icon("GearSixIcon", 16), onSelect: { ref: "selectCommand" } }, "Settings"),
+        el("CommandItem", { value: "billing", disabled: true, onSelect: { ref: "selectCommand" } }, "Billing"),
+      ),
+    )],
+  },
+
   accordion: {
     // Three questions with the first one open. With type multiple, defaultValue becomes an array. disabled goes on
     // the last section; value has no control here (see inactiveControls). headingLevel only changes the outline screen
@@ -1019,6 +1098,11 @@ export const hasPreview = (name: string) => name in TEMPLATES
 // - colSpan: the preview table has no cell to span.
 // required stays on Field and Label, which show it with a marker; input type stays (password and number look different).
 export const PANEL_HIDDEN: Record<string, Set<string>> = {
+  alert: new Set(["dismissLabel"]),
+  toggle: new Set(["pressed"]),
+  "toggle-group": new Set(["value", "defaultValue", "loop"]),
+  link: new Set(["asChild", "href", "target", "rel"]),
+  command: new Set(["label", "search", "loop", "open", "defaultOpen", "title", "description", "heading", "value", "textValue"]),
   accordion: new Set(["headingLevel"]),
   avatar: new Set(["alt"]),
   breadcrumb: new Set(["asChild"]),
@@ -1158,9 +1242,21 @@ export function variantTrees(spec: ComponentSpec, prop: string): { value: string
 /** The code shown under the preview: imports, any data or state the tree reads, then the JSX. */
 export function previewCode(tree: JsxNode[]): string {
   const roots = new Set([...refsIn(tree)].map((ref) => ref.split(".")[0]))
+  const usesState = roots.has("open") || roots.has("commandOpen") || roots.has("openCommand")
   const setup = [
     ...(roots.has("user") ? [`const user = { name: ${JSON.stringify(sampleUser.name)} }`] : []),
-    ...(roots.has("open") ? [`const [open, setOpen] = React.useState(true)`] : []),
+    ...(roots.has("open") ? [`const [open, setOpen] = useState(true)`] : []),
+    ...(roots.has("commandOpen") || roots.has("openCommand") ? [
+      `const [commandOpen, setCommandOpen] = useState(false)`,
+      `const openCommand = () => setCommandOpen(true)`,
+    ] : []),
+    ...(roots.has("noIcon") ? [`const noIcon = null`] : []),
+    ...(roots.has("dismissAlert") ? [`const dismissAlert = () => { /* Remove the alert from application state. */ }`] : []),
+    ...(roots.has("selectCommand") ? [`const selectCommand = (value: string) => { /* Run the selected action. */ }`] : []),
+    ...(roots.has("createProject") ? [`const createProject = () => { /* Create a project in your application. */ }`] : []),
   ]
-  return [...importsFor(namesIn(tree)), "", ...(setup.length ? [...setup, ""] : []), printJsx(tree)].join("\n")
+  return [
+    ...(usesState ? ['import { useState } from "react"'] : []),
+    ...importsFor(namesIn(tree)), "", ...(setup.length ? [...setup, ""] : []), printJsx(tree),
+  ].join("\n")
 }

@@ -6,6 +6,34 @@
 export type Usage = { when: string[]; whenNot: string[] }
 
 export const usage: Record<string, Usage> = {
+  alert: {
+    when: ["Show a message that belongs to the current page, such as a saved setting or a failed upload.", "Explain a condition and offer an optional next step beside it."],
+    whenNot: ["A destructive choice that requires confirmation. Use AlertDialog.", "A short message that disappears after an action. Use Toast.", "An empty successful result. Use EmptyState."],
+  },
+  kbd: {
+    when: ["Show a keyboard shortcut beside the action it activates.", "Describe a sequence of keys in instructions."],
+    whenNot: ["An interactive key or action. Use Button.", "Registering a keyboard shortcut. Add the handler in your application."],
+  },
+  toggle: {
+    when: ["Turn one option on or off, such as pinning an item or applying emphasis.", "Keep a toolbar action selected until the user turns it off."],
+    whenNot: ["An action with no persistent on state. Use Button.", "A setting submitted in a form. Use Switch.", "Related selection options. Use ToggleGroup."],
+  },
+  "toggle-group": {
+    when: ["Pick one or several related toolbar options, such as alignment or text formatting.", "Keep a compact set of choices together with arrow-key navigation."],
+    whenNot: ["One choice must always remain selected. Use RadioGroup.", "Switching between content panels. Use Tabs.", "A single independent option. Use Toggle."],
+  },
+  link: {
+    when: ["Navigate to a page, resource or section from text.", "Place an underlined destination within a sentence."],
+    whenNot: ["An action that changes the current page without navigating. Use Button.", "A path through parent pages. Use Breadcrumb."],
+  },
+  "empty-state": {
+    when: ["Explain why a successful view has no content yet and offer its first action.", "Explain that filters returned no matches and offer a way to adjust them."],
+    whenNot: ["Content is still loading. Use Skeleton or Spinner.", "An operation failed. Use Alert.", "A table has no rows. Use Table with its empty content."],
+  },
+  command: {
+    when: ["Find and run actions from a searchable list, inline or in a dialog.", "Let users navigate to a destination by searching its name or keywords."],
+    whenNot: ["Pick a form value from a searchable list. Use Combobox.", "A short fixed menu with no search. Use DropdownMenu.", "Registering global shortcuts. Add the handler in your application."],
+  },
   accordion: {
     when: [
       "Long pages of questions and answers, or groups of settings the user opens one at a time.",
