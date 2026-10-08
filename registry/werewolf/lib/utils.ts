@@ -33,7 +33,7 @@ export const werewolfClasses = {
     text: ["xs", "sm", "md", "lg", "xl", "input", "heading-1", "heading-2", "heading-3", "body"],
     font: ["sans", "mono"],
     "font-weight": ["regular", "medium", "semibold"],
-    radius: ["none", "inner", "element", "container", "page", "full"],
+    radius: ["none", "inner", "item", "element", "container", "page", "full"],
     shadow: ["low", "med", "high"],
     ease: ["standard", "enter", "exit"],
     spacing: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"], // p-md, gap-sm, m-lg, space-y-xs, top-md

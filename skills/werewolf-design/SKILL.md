@@ -160,6 +160,8 @@ Werewolf's radius steps are 4px apart (`radius-inner`, `radius-element`, `radius
 - `radius-inner` inside `radius-element` with a 4px gap (a token in an input, a segment in a segmented control).
 - `radius-element` inside `radius-container` with a 4px gap (a menu item in a menu).
 
+A menu, select or combobox list has `p-xs` plus a 1px border, so its rows sit 5px in from the outer edge. Use `rounded-item` (`radius-item`, the container radius minus 5px) on those rows, not `rounded-inner`.
+
 For any other gap up to 8px, compute the inner radius from the outer one. For gaps over 8px the corners are far enough apart that you just use the next step down. If the outer shape is `rounded-full`, the inner one is `rounded-full` too.
 
 ```tsx

@@ -79,15 +79,22 @@ export const RADIUS_PRESETS = {
   default: { inner: 4, element: 8, container: 12, page: 16 },
   pill: { inner: 6, element: 9999, container: 16, page: 24 }, // pill buttons and inputs; full is always 9999
 };
+// radius-item: a row inside a container (menu item, select option). The row sits spacing-xs (4px) plus the 1px
+// border in from the container's outer edge, so a concentric corner is the container radius minus 5px.
+export const ITEM_INSET = 5;
 export function radiusScale(value = 'default') {
   const px = (n) => `${n}px`;
   const preset = RADIUS_PRESETS[value];
-  if (preset) return Object.fromEntries(Object.entries(preset).map(([k, n]) => [k, px(n)]));
-  const base = parseFloat(value);
-  if (!Number.isFinite(base) || base < 0) {
-    throw new Error(`seed.radius-base must be one of ${Object.keys(RADIUS_PRESETS).join(', ')} or a px value, got "${value}"`);
+  let steps = preset;
+  if (!steps) {
+    const base = parseFloat(value);
+    if (!Number.isFinite(base) || base < 0) {
+      throw new Error(`seed.radius-base must be one of ${Object.keys(RADIUS_PRESETS).join(', ')} or a px value, got "${value}"`);
+    }
+    steps = { inner: Math.max(base - 4, 0), element: base, container: base + 4, page: base + 8 };
   }
-  return { inner: px(Math.max(base - 4, 0)), element: px(base), container: px(base + 4), page: px(base + 8) };
+  const { inner, element, container, page } = steps;
+  return { inner: px(inner), item: px(Math.max(container - ITEM_INSET, 0)), element: px(element), container: px(container), page: px(page) };
 }
 
 // Touch overrides, emitted by build.mjs as one `@media (pointer: coarse)` block.

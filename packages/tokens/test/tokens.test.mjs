@@ -99,12 +99,24 @@ for (const [name, accent] of Object.entries(SEEDS)) {
   });
 }
 
-import { radiusScale } from '../src/derive.mjs';
+import { radiusScale, ITEM_INSET, deriveScales, deriveTouchOverrides } from '../src/derive.mjs';
 test('radius-base presets and px values', () => {
   assert.deepEqual(radiusScale('default'), radiusScale('8px'));
   assert.equal(radiusScale('pill').element, '9999px');
   assert.equal(radiusScale('sharp').inner, '2px');
   assert.equal(radiusScale('pill').inner, '6px');
   assert.equal(radiusScale('6px').container, '10px');
+  // radius-item: concentric with radius-container across the 5px inset (spacing-xs + 1px border)
+  assert.deepEqual(['sharp', 'default', 'pill', '6px', '0px'].map((v) => radiusScale(v).item), ['1px', '7px', '11px', '5px', '0px']);
   assert.throws(() => radiusScale('round'), /sharp, default, pill/);
+});
+
+test('radius-item inset tracks spacing-xs plus the border width, on every density and on touch', () => {
+  for (const density of ['compact', 'default', 'comfortable']) {
+    const seed = { 'radius-base': 'default', density };
+    const scales = deriveScales(seed);
+    assert.equal(ITEM_INSET, parseFloat(scales.spacing.xs) + parseFloat(scales['border-width']));
+    const touch = deriveTouchOverrides(seed);
+    assert.ok(!('spacing-xs' in touch) && !('border-width' in touch), 'touch must not change the item inset');
+  }
 });

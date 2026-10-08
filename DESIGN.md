@@ -367,7 +367,8 @@ Set by `seed.radius-base`. `radius-none` is always 0 and `radius-full` is always
 | Token | Use for | sharp | default | pill | px value `N` |
 | --- | --- | --- | --- | --- | --- |
 | `radius-none` | Tables, full-bleed blocks | 0 | 0 | 0 | 0 |
-| `radius-inner` | Elements inside an element: checkbox, tag inside an input, menu item | 2 | 4 | 6 | max(N - 4, 0) |
+| `radius-inner` | Elements inside an element: checkbox, tag inside an input | 2 | 4 | 6 | max(N - 4, 0) |
+| `radius-item` | Rows inside a container with `p-xs` and a 1px border: menu item, select and combobox option | 1 | 7 | 11 | max(container - 5, 0) |
 | `radius-element` | Buttons, inputs, badges | 4 | 8 | 9999 | N |
 | `radius-container` | Cards, menus, popovers | 6 | 12 | 16 | N + 4 |
 | `radius-page` | Dialogs, sheets, large panels | 8 | 16 | 24 | N + 8 |
