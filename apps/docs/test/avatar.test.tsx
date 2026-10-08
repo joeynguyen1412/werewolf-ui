@@ -106,7 +106,7 @@ describe("Avatar matches components/avatar.spec.json", () => {
   test("never the accent or a status color as the fill", () => {
     expect(avatarSpec.props.color.values).not.toContain("accent")
     for (const selection of combos) {
-      expect(avatarVariants(selection)).not.toMatch(/\bbg-(accent|danger|success|warning|background-(danger|success|warning))\b/)
+      expect(avatarVariants(selection)).not.toMatch(/\bbg-(accent|danger|success|warning|info|background-(danger|success|warning|info))\b/)
     }
   })
 

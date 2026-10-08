@@ -84,6 +84,10 @@
       "warning": {
         "$type": "color",
         "$value": "{color.background.yellow}"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "{color.background.blue}"
       }
     },
     "text": {
@@ -180,10 +184,14 @@
         "$type": "color",
         "$value": "{color.text.yellow}"
       },
+      "info": {
+        "$type": "color",
+        "$value": "{color.text.blue}"
+      },
       "on-danger": {
         "$type": "color",
         "$value": "{_derived.status.danger.on-solid}",
-        "$description": "Text on color-danger. Meets 4.5:1. Pairs with color-danger. Same value as color-text-on-red."
+        "$description": "Text on color-danger. White, at least 4.5:1, also under its hover and pressed overlays. Pairs with color-danger."
       },
       "on-success": {
         "$type": "color",
@@ -194,6 +202,11 @@
         "$type": "color",
         "$value": "{_derived.status.warning.on-solid}",
         "$description": "Text on color-warning. Meets 4.5:1. Pairs with color-warning. Same value as color-text-on-yellow."
+      },
+      "on-info": {
+        "$type": "color",
+        "$value": "{_derived.status.info.on-solid}",
+        "$description": "Text on color-info. White, at least 4.5:1, also under its hover and pressed overlays. Pairs with color-info."
       },
       "on-gray": {
         "$type": "color",
@@ -274,6 +287,10 @@
       "on-warning": {
         "$type": "color",
         "$value": "{_derived.status.warning.on-solid}"
+      },
+      "on-info": {
+        "$type": "color",
+        "$value": "{_derived.status.info.on-solid}"
       }
     },
     "border": {
@@ -342,6 +359,10 @@
       "warning": {
         "$type": "color",
         "$value": "{color.border.yellow}"
+      },
+      "info": {
+        "$type": "color",
+        "$value": "{color.border.blue}"
       }
     },
     "focus-ring": {
@@ -416,6 +437,16 @@
         "$value": "{_derived.overlay.pressed-on-warning}",
         "$description": "Layer on top of color-warning for pressed. Use instead of color-overlay-pressed on that solid."
       },
+      "hover-on-info": {
+        "$type": "color",
+        "$value": "{_derived.overlay.hover-on-info}",
+        "$description": "Layer on top of color-info for hover. Use instead of color-overlay-hover on that solid."
+      },
+      "pressed-on-info": {
+        "$type": "color",
+        "$value": "{_derived.overlay.pressed-on-info}",
+        "$description": "Layer on top of color-info for pressed. Use instead of color-overlay-pressed on that solid."
+      },
       "highlight-on-accent": {
         "$type": "color",
         "$value": "{_derived.overlay.highlight-on-accent}",
@@ -484,8 +515,8 @@
     },
     "danger": {
       "$type": "color",
-      "$value": "{color.red}",
-      "$description": "Alias of color-red. Unlike the hue solids, it takes text and icons, but only color-text-on-danger and color-icon-on-danger."
+      "$value": "{_derived.status.danger.solid}",
+      "$description": "The red hue, darkened just enough for white text and icons (4.5:1). Unlike the hue solids, it takes text and icons, but only color-text-on-danger and color-icon-on-danger."
     },
     "success": {
       "$type": "color",
@@ -496,6 +527,11 @@
       "$type": "color",
       "$value": "{color.yellow}",
       "$description": "Alias of color-yellow. Unlike the hue solids, it takes text and icons, but only color-text-on-warning and color-icon-on-warning."
+    },
+    "info": {
+      "$type": "color",
+      "$value": "{_derived.status.info.solid}",
+      "$description": "The blue hue, darkened just enough for white text and icons (4.5:1). Unlike the hue solids, it takes text and icons, but only color-text-on-info and color-icon-on-info."
     }
   },
   "border-width": {

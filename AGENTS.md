@@ -98,7 +98,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 ### Naming
 - Property first: `color-text-secondary`, `color-background-raised`, `radius-element`, `font-size-md`.
 - Hue after property: `color-text-green`, never `color-green-text`.
-- Plain status words: `danger`, `success`, `warning`. They are aliases of red, green, yellow, not new values.
+- Plain status words: `danger`, `success`, `warning`, `info`. Their soft fill, text and border are aliases of red, green, yellow, blue. `color-success` and `color-warning` alias their hue; `color-danger` and `color-info` are their hue darkened just enough for white text (DESIGN.md 5.3).
 - `*-on-*` tokens carry a property: `color-text-on-accent`, `color-icon-on-accent`, never `color-on-accent`.
 - Property words are never abbreviated: `font-size-*`, `font-weight-*`, `font-family-*` (not `fs`, `fw`, `ff`). Short forms exist only for scale steps: `xs`, `sm`, `md`, `lg`, `xl` and `shadow-med`.
 - Elevation names, not context names: `shadow-low/med/high`, never `shadow-card` or `shadow-dialog`.
@@ -109,9 +109,9 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Never invent a token name. Only names in `alias.json` (as built into `dist/tokens/json/<mode>.json`) exist.
 - If no token fits, stop and raise it. Missing tokens make agents hardcode, so a gap is a bug to report, not a reason to inline a value.
 - Text on a `color-<hue>` solid only with `color-text-on-<hue>` (solid Avatar fallback). Never icons on hue solids. Badges, banners, tags and soft initial avatars use `color-background-<hue>` with `color-text-<hue>`.
-- The only exception: `color-danger`, `color-success` and `color-warning` take text and icons with their own `color-text-on-<status>` and `color-icon-on-<status>` (for example a solid Delete button). Never pair an on-status token with another fill.
+- The only exception: `color-danger`, `color-success`, `color-warning` and `color-info` take text and icons with their own `color-text-on-<status>` and `color-icon-on-<status>` (for example a solid Delete button). Never pair an on-status token with another fill.
 - On `color-accent`, text and icons use only `color-text-on-accent` and `color-icon-on-accent`. This covers every accent fill, not just buttons: logo marks, brand tiles, project icons, selected chips, unread counts. Never `color-text-primary` or `color-text-accent` there; with the default seed, dark accent equals text-primary, so that text is invisible (1.00:1). `color-accent-muted` is not a solid; use `color-text-on-muted` on it.
-- Hover and pressed are overlays layered on the normal fill. Do not make new hover colors. On `color-accent`, `color-danger`, `color-success` and `color-warning` use that solid's own `color-overlay-hover-on-<solid>` / `color-overlay-pressed-on-<solid>` (pending review); `color-overlay-hover` / `-pressed` are for neutral fills.
+- Hover and pressed are overlays layered on the normal fill. Do not make new hover colors. On `color-accent`, `color-danger`, `color-success`, `color-warning` and `color-info` use that solid's own `color-overlay-hover-on-<solid>` / `color-overlay-pressed-on-<solid>` (pending review); `color-overlay-hover` / `-pressed` are for neutral fills.
 - Disabled controls: `color-background-disabled`, `color-text-disabled`, `color-icon-disabled` (pending review).
 - Charts use `chartPalette` in order. Gray is for "other" and "no data". More than 4 series need direct labels or patterns.
 - Planned: `npx werewolf-ui lint` will reject hardcoded colors and unknown token names and suggest the nearest alias (`--fix` replaces). It does not exist yet, so follow these rules by hand.
@@ -204,6 +204,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Spacing, focus ring, motion (`duration-medium/slow`, `ease-enter/exit`, `scale-pressed`), blur tokens | Pending review | `tokens/alias.json`, `packages/tokens/src/derive.mjs` |
 | Solid hover/pressed overlays, disabled and glass colors (12 more, 101 color tokens per mode with border-control, pink and text-on-<hue>) | Pending review | `packages/tokens/src/theme.mjs` |
 | Gloss layers for the glossy Button variants (4 more, 105 color tokens per mode) and the `gloss-on-<solid>` utility | Pending review | `packages/tokens/src/theme.mjs`, `packages/tokens/src/tailwind.mjs` |
+| Danger solid darkened for white text and icons; `info` status tokens from blue (8 more, 113 color tokens per mode) | Pending review | `packages/tokens/src/theme.mjs`, `tokens/alias.json` |
 | Native overlay blend helper | Planned | not in build |
 | Tailwind v4 output | Pending review | `packages/tokens/src/tailwind.mjs` |
 | Display P3 output | Planned | not in build |

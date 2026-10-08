@@ -12,7 +12,7 @@ Werewolf colors are role tokens. Pick the token by what the color does, not by h
 | Icon | `color-icon-primary`, `color-icon-secondary`, `color-icon-disabled` | Icons next to primary or secondary text, icons in disabled controls |
 | Border | `color-border`, `color-border-strong`, `color-border-control`, `color-border-glass`, `color-focus-ring` | Dividers and outlines, emphasized outlines, form control edges (3:1), glass edges, keyboard focus |
 | Overlay | `color-overlay-hover`, `color-overlay-pressed`, `color-overlay-scrim` | Hover and pressed states on neutral fills, dimming behind dialogs |
-| Overlay on solids (pending review) | `color-overlay-hover-on-accent`, `color-overlay-pressed-on-accent`, and the same for `danger`, `success`, `warning` | Hover and pressed on those solids |
+| Overlay on solids (pending review) | `color-overlay-hover-on-accent`, `color-overlay-pressed-on-accent`, and the same for `danger`, `success`, `warning`, `info` | Hover and pressed on those solids |
 | Gloss on solids (pending review) | `color-overlay-highlight-on-accent`, `color-overlay-shade-on-accent`, and the same for `danger` | The sheen and inner edges of the glossy Button variants |
 | Accent | `color-accent`, `color-accent-muted`, `color-text-accent`, `color-icon-accent`, `color-text-on-accent`, `color-icon-on-accent`, `color-text-on-muted` | Primary actions, selected states, links |
 
@@ -22,7 +22,7 @@ Gray and near-black accents work differently. If the seed is achromatic (OKLCH c
 
 When the accent is inverted, `color-text-accent` is close to or the same as `color-text-primary`, so links cannot be told apart from body text by color. Always underline links and other inline accent text, and don't use color alone to show that something is a link or is selected.
 
-Hover and pressed have no colors of their own. Layer `color-overlay-hover` or `color-overlay-pressed` on top of the element's normal background. On `color-accent`, `color-danger`, `color-success` and `color-warning`, layer that solid's own `color-overlay-hover-on-<solid>` or `color-overlay-pressed-on-<solid>` instead: the generic layers barely show on a near-white or near-black solid. The generator picks white or black for each one so the change is visible and the label keeps 4.5:1.
+Hover and pressed have no colors of their own. Layer `color-overlay-hover` or `color-overlay-pressed` on top of the element's normal background. On `color-accent`, `color-danger`, `color-success`, `color-warning` and `color-info`, layer that solid's own `color-overlay-hover-on-<solid>` or `color-overlay-pressed-on-<solid>` instead: the generic layers barely show on a near-white or near-black solid. The generator picks white or black for each one so the change is visible and the label keeps 4.5:1.
 
 The glossy Button variants put a sheen on `color-accent` or `color-danger`: `color-overlay-highlight-on-<solid>` at the top and `color-overlay-shade-on-<solid>` at the bottom. The generator keeps the label at 4.5:1 across the sheen, so a layer can be fully transparent. Use them only through the Button variants (on web, the `gloss-on-<solid>` utility), never as a fill.
 
@@ -42,33 +42,34 @@ Nine hues: gray, red, orange, yellow, green, teal, blue, purple, pink. Each hue 
 | `color-text-<hue>` | Text and icons on `color-background-<hue>` |
 | `color-text-on-<hue>` | Text on `color-<hue>`, for the solid Avatar fallback. White or near-black, 4.5:1 |
 
-`danger`, `success` and `warning` are aliases of red, green and yellow. `color-text-danger` and `color-text-red` give the same value, so use whichever name reads better in context.
+`danger`, `success`, `warning` and `info` come from red, green, yellow and blue. Their soft background, text and border are aliases of the hue: `color-text-danger` and `color-text-red` give the same value, so use whichever name reads better in context. The solids `color-success` and `color-warning` are aliases of `color-green` and `color-yellow`. The solids `color-danger` and `color-info` are red and blue darkened just enough for white text, so they are a little darker than `color-red` and `color-blue`.
 
 ## Status solids with text
 
-The three status solids are the only `color-<hue>` values that take text or icons, and only with their own foreground token:
+The four status solids are the only solid colors besides the accent that take text or icons, and only with their own foreground token:
 
 | Solid | Text | Icon |
 | --- | --- | --- |
 | `color-danger` | `color-text-on-danger` | `color-icon-on-danger` |
 | `color-success` | `color-text-on-success` | `color-icon-on-success` |
 | `color-warning` | `color-text-on-warning` | `color-icon-on-warning` |
+| `color-info` | `color-text-on-info` | `color-icon-on-info` |
 
-Each foreground is white or `#0a0a0a`, whichever has the higher contrast on that solid in that mode, the same rule as `color-text-on-accent`. The build fails if it is below 4.5:1. Icon and text tokens have the same value. Use them for buttons filled with a status solid, such as a Delete button. Badges and banners still use `color-background-<hue>` with `color-text-<hue>`.
+Each foreground is white or `#0a0a0a`, whichever has the higher contrast on that solid in that mode, the same rule as `color-text-on-accent`. The build fails if it is below 4.5:1. On `color-danger` and `color-info` it is always white: the generator darkens those solids (lightness only, the hue stays) to the lightest step where white reaches 4.5:1, and the build fails if it isn't white. Icon and text tokens have the same value. Use them for buttons filled with a status solid, such as a Delete button. Badges and banners still use `color-background-<hue>` with `color-text-<hue>`.
 
 ## Do
 
 - Build a badge or banner from `color-background-<hue>` with `color-text-<hue>` and, if it needs an outline, `color-border-<hue>`. This pair is guaranteed to reach 4.5:1.
 - Use `color-text-<hue>` for icons in a hue. There is no separate icon token per hue.
 - Use `color-text-on-accent` for labels on an accent button, and `color-text-on-muted` for strong text on `color-accent-muted`.
-- Use `color-text-on-danger` and `color-icon-on-danger` for the label and icon of a button filled with `color-danger`. Same for success and warning.
+- Use `color-text-on-danger` and `color-icon-on-danger` for the label and icon of a button filled with `color-danger`. Same for success, warning and info.
 - Color charts with `chartPalette`, in its order. It points to `color-<hue>`, skips gray and puts pink last.
 - Use gray for "Other" and "No data" in charts.
 
 ## Don't
 
-- Don't put text on `color-<hue>` unless it is `color-text-on-<hue>`, and don't put icons on a hue solid (no `color-icon-on-<hue>` exists). An avatar with initials uses `color-background-<hue>` with `color-text-<hue>` (soft), or `color-<hue>` with `color-text-on-<hue>` (solid, inside a Token or on a photo or gradient). `color-danger`, `color-success` and `color-warning` take their own `color-text-on-*` and `color-icon-on-*` tokens.
-- Don't pair an on-status token with anything else: not with `color-red`, `color-green` or `color-yellow`, not with another status solid, and not with `color-background-<status>`.
+- Don't put text on `color-<hue>` unless it is `color-text-on-<hue>`, and don't put icons on a hue solid (no `color-icon-on-<hue>` exists). An avatar with initials uses `color-background-<hue>` with `color-text-<hue>` (soft), or `color-<hue>` with `color-text-on-<hue>` (solid, inside a Token or on a photo or gradient). `color-danger`, `color-success`, `color-warning` and `color-info` take their own `color-text-on-*` and `color-icon-on-*` tokens.
+- Don't pair an on-status token with anything else: not with `color-red`, `color-green`, `color-yellow` or `color-blue`, not with another status solid, and not with `color-background-<status>`.
 - Don't reorder `chartPalette` or pick chart colors by hand. The order keeps red and green apart and is checked for color blindness.
 - Don't rely on color alone in a chart with more than 4 series. The first 4 colors stay distinguishable for all common types of color blindness. From the 5th series on they don't, so add direct labels or patterns.
 - Don't create new color tokens or lighten and darken existing ones. If a design needs a color that isn't here, raise it instead.

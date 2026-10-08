@@ -100,6 +100,20 @@ function solveSolid(base, page) {
   throw new Error(`solveSolid: no L passes for ${base.css}`);
 }
 
+/**
+ * Status solid that carries white text and icons (DECISIONS 2026-10-09): the hue solid, darkened in solveSolid's
+ * 0.0025 L steps (hue and chroma kept) to the lightest step where white reaches WCAG 4.5:1, still 3:1 vs page.
+ */
+function solveWhiteSolid(hueSolid, cSeed, page) {
+  for (let d = 0; d <= 1; d += 0.0025) {
+    const L = hueSolid.l - d;
+    if (L < 0) break;
+    const c = make(L, cSeed, hueSolid.h);
+    if (wcag(WHITE, c) >= 4.5 && wcag(c, page) >= 3) return c;
+  }
+  throw new Error(`solveWhiteSolid: no L gives white 4.5:1 on ${hueSolid.css}`);
+}
+
 /** `layer` (with alpha) painted over the opaque `under`, composited like a browser does: in sRGB, from the hex values. */
 export function composite(layer, under) {
   const top = parse(layer.hex), bottom = parse(under.hex);
@@ -147,7 +161,7 @@ function solidOverlays(fill, on) {
   return options[0];
 }
 /** Solids that carry text and icons, with the token of their on-color. */
-export const CONTENT_SOLIDS = { accent: 'on-accent', danger: 'text-on-danger', success: 'text-on-success', warning: 'text-on-warning' };
+export const CONTENT_SOLIDS = { accent: 'on-accent', danger: 'text-on-danger', success: 'text-on-success', warning: 'text-on-warning', info: 'text-on-info' };
 
 /** Solids with a glossy Button variant: lit from above, a white highlight at the top and a black shade at the bottom. */
 export const GLOSSY_SOLIDS = ['accent', 'danger'];
@@ -207,7 +221,13 @@ export const HUES = {
 // in the greedy pool it would take series 3 and reshuffle the tested first 4.
 export const CHART_EXCLUDE = ['gray', 'pink'];
 export const CHART_TAIL = ['pink'];
-export const STATUS = { danger: 'red', success: 'green', warning: 'yellow' };
+export const STATUS = { danger: 'red', success: 'green', warning: 'yellow', info: 'blue' };
+/**
+ * Status solids that take white text and icons (Joey, 2026-10-09). Their solid is the hue solid darkened just enough
+ * for white (solveWhiteSolid); the soft fill, text and border stay aliases of the hue. The other status solids are
+ * aliases of their hue solid.
+ */
+export const WHITE_ON_STATUS = ['danger', 'info'];
 export const HUE_COLOR_NAMES = Object.keys(HUES).flatMap((h) => [h, `background-${h}`, `border-${h}`, `text-${h}`]);
 
 // ---------------------------------------------------------------- generator
@@ -336,12 +356,17 @@ export function generateTheme(seedIn) {
     }
     // status roles reference the hue palette
     for (const [s, hue] of Object.entries(STATUS)) {
-      t[s] = t[hue];                              refs[mode][s] = hue;
+      if (WHITE_ON_STATUS.includes(s)) {
+        t[s] = solveWhiteSolid(t[hue], HUES[hue].c, page);
+        if (t[s].hex !== t[hue].hex) notes.push(`${mode}: color-${s} L ${t[hue].l} -> ${t[s].l} (${t[hue].hex} -> ${t[s].hex}) so white text reaches 4.5:1`);
+      } else {
+        t[s] = t[hue];                            refs[mode][s] = hue;
+      }
       t[`${s}-muted`] = t[`background-${hue}`];   refs[mode][`${s}-muted`] = `background-${hue}`;
       t[`text-${s}`] = t[`text-${hue}`];          refs[mode][`text-${s}`] = `text-${hue}`;
-      // On-status foreground: same rule as on-accent, i.e. white or
-      // #0a0a0a, whichever has the higher WCAG ratio on the solid. The solid is used as solveSolid returned
-      // it; nothing here moves it. The `text-on-<status>` check below fails the build if it is below 4.5:1.
+      // On-status foreground: same rule as on-accent, i.e. white or #0a0a0a, whichever has the higher WCAG ratio on
+      // the solid. On the WHITE_ON_STATUS solids that is white; a check below fails the build if it isn't. The
+      // `text-on-<status>` check below fails the build if it is below 4.5:1.
       t[`text-on-${s}`] = bestOn(t[s]).c;
       t[`icon-on-${s}`] = t[`text-on-${s}`];      refs[mode][`icon-on-${s}`] = `text-on-${s}`;
     }
@@ -380,6 +405,10 @@ export function generateTheme(seedIn) {
       check(mode, tk, t[tk], 'background-surface', surface, 'apca', 60);
       check(mode, tk, t[tk], mutedName, t[mutedName], 'wcag', 4.5);
       check(mode, tk, t[tk], mutedName, t[mutedName], 'apca', 60);
+    }
+    for (const s of WHITE_ON_STATUS) {
+      checks.push({ mode, token: `text-on-${s}`, on: s, metric: 'white', value: t[`text-on-${s}`].hex, min: WHITE.hex, pass: t[`text-on-${s}`] === WHITE });
+      check(mode, `text-on-${s}`, WHITE, s, t[s], 'wcag', 4.5);
     }
     for (const s of Object.keys(STATUS)) {
       check(mode, s, t[s], 'background-page', page, 'wcag', 3);
