@@ -360,6 +360,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
 
   const hidden: Record<string, string[]> = {
     checkbox: ["name", "value", "required"],
+    "color-picker": ["name"],
     switch: ["name", "value", "required"],
     "radio-group": ["name", "required"],
     select: ["name", "required"],

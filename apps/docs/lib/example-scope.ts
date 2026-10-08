@@ -51,6 +51,7 @@ import { Button } from "@/registry/werewolf/ui/button"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Calendar } from "@/registry/werewolf/ui/calendar"
 import { DatePicker } from "@/registry/werewolf/ui/date-picker"
+import { ColorPicker } from "@/registry/werewolf/ui/color-picker"
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/registry/werewolf/ui/card"
 import {
@@ -179,6 +180,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Button: { component: Button, from: ui("button") },
   Card: { component: Card, from: ui("card") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
+  ColorPicker: { component: ColorPicker, from: ui("color-picker") },
   Combobox: { component: Combobox, from: ui("combobox") },
   ComboboxItem: { component: ComboboxItem, from: ui("combobox") },
   ComboboxGroup: { component: ComboboxGroup, from: ui("combobox") },
@@ -320,6 +322,8 @@ export const exampleHandlers: Record<string, unknown> = {
   undo: () => {},
   goToPage: () => {},
   sortBy: () => {},
+  previewColor: () => {},
+  saveColor: () => {},
   pageHref: (page: number) => `#page-${page}`,
   user: sampleUser,
 }
