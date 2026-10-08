@@ -113,8 +113,7 @@
     "default",
     "hover",
     "pressed",
-    "focus-visible",
-    "open"
+    "focus-visible"
   ],
   "tokens": {
     "base": {
@@ -206,11 +205,6 @@
           "outline-color": "color-focus-ring",
           "outline-width": "outline-width-focus-ring",
           "outline-offset": "outline-offset-focus-ring"
-        }
-      },
-      "open": {
-        "overlay": {
-          "background-color": "color-overlay-scrim"
         }
       }
     },

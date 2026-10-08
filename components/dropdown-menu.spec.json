@@ -43,6 +43,8 @@
   },
   "anatomy": {
     "root": "DropdownMenuItem: one action. The md control height (44px on touch), inner corners, 14px primary text, a leading icon in the primary icon color, the neutral hover overlay when highlighted. destructive turns the text and icon to the danger text color.",
+    "destructive": "A destructive DropdownMenuItem (destructive): danger text on the same neutral row and highlight. Classes land on the item.",
+    "destructiveIcon": "The leading icon of a destructive item, in the danger text color (there is no danger icon token).",
     "menu": "DropdownMenu. Holds the open state; renders nothing itself.",
     "trigger": "DropdownMenuTrigger: the button that opens the menu, usually a Button with asChild.",
     "content": "DropdownMenuContent: the floating list on the raised surface, at least 192px wide, the same surface as Select's list. It scrolls when it is taller than the screen minus spacing-sm at the top and bottom.",
@@ -161,6 +163,12 @@
       },
       "icon": {
         "color": "color-icon-primary"
+      },
+      "destructive": {
+        "color": "color-text-danger"
+      },
+      "destructiveIcon": {
+        "color": "color-text-danger"
       },
       "content": {
         "background-color": "color-background-raised",

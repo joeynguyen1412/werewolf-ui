@@ -11,7 +11,7 @@ import { Button } from "@/registry/werewolf/ui/button"
 // Token bindings mirror components/dialog.spec.json.
 
 const dialogOverlayClassName =
-  "fixed inset-0 z-50 bg-overlay-scrim data-[state=open]:bg-overlay-scrim"
+  "fixed inset-0 z-50 bg-overlay-scrim"
 
 const dialogContentVariants = cva(
   [
