@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, test } from "vitest"
 
 import spec from "../../../components/kbd.spec.json"
-import { parseJsx, renderJsx } from "@/lib/jsx-lite"
+import { parseJsx, printJsx, renderJsx } from "@/lib/jsx-lite"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Kbd, KbdGroup, kbdGroupClassName, kbdVariants } from "@/registry/werewolf/ui/kbd"
@@ -56,6 +56,13 @@ describe("Kbd", () => {
 })
 
 describe("Kbd spec", () => {
+  test("examples survive printing without losing text spacing", () => {
+    for (const example of kbdSpec.examples) {
+      const parsed = parseJsx(example.code)
+      expect(parseJsx(printJsx(parsed))).toEqual(parsed)
+    }
+  })
+
   test.each(sizes)("size=%s applies every bound token", (size) => {
     const classes: Record<string, Set<string>> = { root: new Set(kbdVariants({ size }).split(/\s+/)), group: new Set(kbdGroupClassName.split(/\s+/)) }
     for (const binding of bindingsFor(kbdSpec, { size })) expect(classes[binding.part].has(binding.className), `${binding.part}.${binding.property}`).toBe(true)

@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, test } from "vitest"
 
 import spec from "../../../components/link.spec.json"
-import { parseJsx, renderJsx } from "@/lib/jsx-lite"
+import { parseJsx, printJsx, renderJsx } from "@/lib/jsx-lite"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { Link } from "@/registry/werewolf/ui/link"
 
@@ -126,6 +126,13 @@ describe("Link composition", () => {
 })
 
 describe("Link spec", () => {
+  test("examples survive printing without losing text spacing", () => {
+    for (const example of linkSpec.examples) {
+      const parsed = parseJsx(example.code)
+      expect(parseJsx(printJsx(parsed))).toEqual(parsed)
+    }
+  })
+
   test.each(variants)("variant=%s applies every token to its part", (variant) => {
     const anchor = anchorFor(<Link variant={variant} external href="#guide">Guide</Link>)
     for (const binding of bindingsFor(linkSpec, { variant })) expect(anchor.classList.contains(binding.className), `${binding.part}.${binding.property}`).toBe(true)

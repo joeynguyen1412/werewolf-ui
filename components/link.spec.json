@@ -123,7 +123,7 @@
   "examples": [
     {
       "title": "Inline navigation",
-      "code": "<p className=\"text-sm text-text-primary\">Read the <Link href=\"#installation\">installation guide</Link> before creating your first theme.</p>"
+      "code": "<p className=\"text-sm text-text-primary\"><span>Read the </span><Link href=\"#installation\">installation guide</Link><span> before creating your first theme.</span></p>"
     },
     {
       "title": "External destination",

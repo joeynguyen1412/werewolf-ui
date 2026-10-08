@@ -82,7 +82,7 @@
     },
     {
       "title": "Beside an action",
-      "code": "<Button variant=\"secondary\">Open search <KbdGroup aria-label=\"Control K\"><Kbd size=\"sm\" aria-label=\"Control\">Ctrl</Kbd><Kbd size=\"sm\">K</Kbd></KbdGroup></Button>"
+      "code": "<Button variant=\"secondary\"><span>Open search</span><KbdGroup aria-label=\"Control K\"><Kbd size=\"sm\" aria-label=\"Control\">Ctrl</Kbd><Kbd size=\"sm\">K</Kbd></KbdGroup></Button>"
     }
   ],
   "slots": {
