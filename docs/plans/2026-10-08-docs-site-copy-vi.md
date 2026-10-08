@@ -69,7 +69,7 @@ The language options stay `EN` and `VI` on screen, with names `English` and `Ti�
    - **[count] component React.** `Form, overlay, điều hướng, bảng và nhiều thứ khác. Component chỉ dùng token, và có test chặn màu hay khoảng cách viết cứng.`
    - **Dùng được trên mọi nền tảng.** `CSS variables, theme Tailwind, JSON, SwiftUI và Jetpack Compose, tất cả từ cùng một bộ token.`
 4. Built for coding agents: **Làm cho người code bằng agent.** `Werewolf có sẵn một design skill: file luật để agent đọc trước khi viết UI. Gồm chữ, khoảng cách, bề mặt và chuyển động, mỗi luật có một cách nên viết và một cách nên tránh.` Link: **Đọc design skill**. Coming: `Sắp có: CLI để cài token và thêm component, và MCP server để agent tra token ngay trong chat.`
-5. Who makes it: `Joey Nguyen làm ra Werewolf. Joey là product designer, đã làm UX/UI 6 năm.` Plus Joey's line, drafted by Marketer, **waiting for Joey**: `Mình làm Werewolf cho những ai build sản phẩm bằng AI agent. Bạn lo ý tưởng, còn Werewolf cho agent một hệ thống để làm theo, nên sản phẩm trông chuẩn ngay từ màn hình đầu.`
+5. Who makes it: `Joey Nguyen làm ra Werewolf. Joey là product designer, đã làm UX/UI 6 năm.` Plus Joey's line, drafted by Marketer, **approved by Joey 2026-10-08**: `Mình làm Werewolf cho những ai build sản phẩm bằng AI agent. Bạn lo ý tưởng, còn Werewolf cho agent một hệ thống để làm theo, nên sản phẩm trông chuẩn ngay từ màn hình đầu.`
 6. Closing CTA:
    - Line: `Cắm vào một lần. Từ đó, màn hình nào agent viết ra cũng trông như cùng một sản phẩm.`
    - Button: **Cài vào dự án**.
@@ -144,7 +144,12 @@ Index intro: `[count] component, cùng dựng trên một bộ token. Mở từn
 
 - Badge: `Sắp có`
 - H1: `Tính năng`
-- Body: `Trang này chưa xong.`
+- Intro: `Trang này sẽ có:`
+- List:
+  - `Block dựng sẵn cho các trường hợp dùng phổ biến, ghép từ chính các component và token của Werewolf.`
+  - `Chart dùng chung bộ token.`
+  - `Component cho màn hình mobile.`
+- Closing line: `Sau các mục này sẽ còn thêm.`
 - Link: **Xem các component**
 
 ## 10. Pricing (coming soon)

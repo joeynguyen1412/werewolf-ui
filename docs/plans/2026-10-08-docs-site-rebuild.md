@@ -94,7 +94,7 @@ Order of sections. Marketer writes the copy marked **[Marketer]**. Writer drafte
    - **[count] React components.** `Forms, overlays, navigation, tables and more. They only use the tokens, and a test blocks hardcoded colors and spacing.` Count from `registry.json`.
    - **Every platform.** `CSS variables, a Tailwind theme, JSON, SwiftUI and Jetpack Compose from the same tokens.`
 4. **Built for coding agents.** `Werewolf ships a design skill: a rules file your agent reads before it writes UI. Type, spacing, surfaces and motion, each rule with one thing to write and one to avoid.` Link: **Read the design skill** to `/docs/design-skill`. Coming line: `Coming: a CLI to set up tokens and add components, and an MCP server so agents can look up tokens in the chat.`
-5. **Who makes it [Joey].** `Made by Joey Nguyen, a product designer with 6 years in UX/UI.` Plus Joey's line, drafted by Marketer from his story, **waiting for Joey**: `I made Werewolf for people who build with AI agents. You bring the idea, and Werewolf gives your agent a system to follow, so it looks designed from the first screen.`
+5. **Who makes it [Joey].** `Made by Joey Nguyen, a product designer with 6 years in UX/UI.` Plus Joey's line, drafted by Marketer from his story, **approved by Joey 2026-10-08**: `I made Werewolf for people who build with AI agents. You bring the idea, and Werewolf gives your agent a system to follow, so it looks designed from the first screen.`
 6. **Closing CTA [Marketer].**
    - Line: `Plug it in once. Every screen your agent writes after that looks like part of the same product.`
    - Button: **Get started** (solid, to `/docs/installation`).
@@ -254,10 +254,15 @@ Replaces Blocks (Joey, 2026-10-08).
 
 - Badge: `Coming soon`
 - H1: `Features`
-- Body: `This page isn't ready yet.`
+- Intro: `Coming to this page:`
+- List:
+  - `Ready-made blocks for common use cases, built from the same components and tokens.`
+  - `Charts built on the same tokens.`
+  - `Components for mobile screens.`
+- Closing line: `More will follow after these.`
 - Link: **Browse components** to `/components`
 
-No email signup on this page: there is nothing to send it to yet. The body stays one neutral line until Joey says what Features will show.
+Scope from Joey (2026-10-08): ready-made blocks, charts, mobile components, with more later. No launch dates and no email signup: there is nothing to send it to yet. Items are plain text, not links, until each one ships.
 
 ## 10. Pricing (coming soon)
 
@@ -282,6 +287,4 @@ Features and Pricing titles: `Features · Werewolf`, `Pricing · Werewolf`.
 
 ## 12. Open items
 
-1. What the Features page will show: Joey, when he's ready.
-2. Home H1: Marketer picked one, with two backups (section 3). Waiting for Joey to pick or keep.
-3. Joey's line on the home page: Marketer drafted it in English and Vietnamese (section 3, item 5). Waiting for Joey.
+None. Joey approved the structure and copy on 2026-10-08 (current H1 and his line in section 3 included). Polish comes after the site is built.
