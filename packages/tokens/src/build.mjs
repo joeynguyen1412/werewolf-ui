@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import StyleDictionary from 'style-dictionary';
 import { parse } from 'culori';
 import { derivedTokens, deriveTouchOverrides } from './derive.mjs';
-import { tailwindCss } from './tailwind.mjs';
+import { resolveTheme, tokensJson } from './resolve.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MODES = ['dark', 'light']; // dark is the default theme
@@ -107,14 +107,6 @@ function registerFormats(chart) {
       '',
     ].join('\n'),
   });
-  StyleDictionary.registerFormat({
-    name: 'werewolf/json-flat',
-    format: ({ dictionary }) =>
-      JSON.stringify({
-        tokens: Object.fromEntries(dictionary.allTokens.map((t) => [t.name, value(t)])),
-        chartPalette: chart.map((h) => `color-${h}`),
-      }, null, 2) + '\n',
-  });
 }
 
 export async function build({ seedPath = path.join(ROOT, 'tokens/seed.json'), out = path.join(ROOT, 'dist/tokens') } = {}) {
@@ -140,11 +132,6 @@ export async function build({ seedPath = path.join(ROOT, 'tokens/seed.json'), ou
             options: { selector: mode === 'dark' ? ':root, [data-theme="dark"]' : '[data-theme="light"]', outputReferences: false },
           }],
         },
-        json: {
-          transforms: ['attribute/cti', 'name/werewolf', 'fontFamily/css', 'cubicBezier/css', 'shadow/css/shorthand'],
-          buildPath: `${out}/json/`,
-          files: [{ destination: `${mode}.json`, format: 'werewolf/json-flat', filter: publicOnly }],
-        },
         ios: {
           transforms: ['attribute/cti', 'name/werewolf', 'fontFamily/css'],
           buildPath: `${out}/ios/`,
@@ -161,9 +148,11 @@ export async function build({ seedPath = path.join(ROOT, 'tokens/seed.json'), ou
   }
   const touch = deriveTouchOverrides(seed);
   writeWebCss(out, touch);
-  // Tailwind v4: the same variables (same :root / theme / touch split) plus @theme utilities that point at them.
-  const [dark, light] = MODES.map((m) => read(`${out}/json/${m}.json`).tokens);
-  fs.writeFileSync(`${out}/web/tailwind.css`, tailwindCss({ dark, light, touch }));
+  // JSON and Tailwind v4 come from resolve.mjs, the same code the docs site runs in the browser.
+  const theme = resolveTheme(seed, alias);
+  fs.mkdirSync(`${out}/json`, { recursive: true });
+  for (const mode of MODES) fs.writeFileSync(`${out}/json/${mode}.json`, tokensJson(theme[mode], chart));
+  fs.writeFileSync(`${out}/web/tailwind.css`, theme.tailwind);
   return out;
 }
 

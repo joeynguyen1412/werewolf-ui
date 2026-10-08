@@ -25,6 +25,7 @@ import {
   type Control,
   type Values,
 } from "@/lib/previews"
+import { registryItemUrl } from "@/lib/site-url.mjs"
 import { OnThisPage } from "./on-this-page"
 
 // Headings clear the sticky bar (settings from md, the menu bar below md) when reached through an anchor link.
@@ -508,10 +509,11 @@ function RuleCard({ kind, items }: { kind: "do" | "dont"; items: string[] }) {
 function InstallSection({ name }: { name: string }) {
   return (
     <Section id="install" className="gap-sm">
-      <CodeBlock code={`npx shadcn add @werewolf/${name}`} />
+      <CodeBlock code={`npx shadcn add ${registryItemUrl(name)}`} />
       <p className="text-sm text-text-secondary">
-        Needs the <code className="font-mono">@werewolf</code> registry in your{" "}
-        <code className="font-mono">components.json</code>. The registry only runs locally for now.
+        This also adds <code className="font-mono">styles/werewolf.css</code>, the tokens every component uses, and any
+        other component it needs. Import that file once in your root CSS, after{" "}
+        <code className="font-mono">@import &quot;tailwindcss&quot;</code>.
       </p>
     </Section>
   )

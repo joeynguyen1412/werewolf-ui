@@ -2,12 +2,9 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { componentHref, components } from "@/lib/nav"
+import { registryItemUrl } from "@/lib/site-url.mjs"
 
 export const metadata: Metadata = { title: "Getting started · Werewolf docs" }
-
-// Same URL as the repo's components.json. Local only until the registry has a domain.
-export const registryUrl = "http://localhost:3100/r/{name}.json"
-const registrySnippet = JSON.stringify({ registries: { "@werewolf": registryUrl } }, null, 2)
 
 const code = "overflow-x-auto rounded-element bg-background-sunken px-md py-sm font-mono text-sm text-text-primary"
 
@@ -16,25 +13,26 @@ export default function GettingStartedPage() {
     <main className="mx-auto flex max-w-3xl flex-col gap-xl px-xl py-2xl">
       <h1 className="text-heading-1">Getting started</h1>
       <p className="text-text-secondary">
-        Werewolf is a component registry under the <code className="font-mono">@werewolf</code> namespace. Components
-        need the Werewolf Tailwind tokens (<code className="font-mono">dist/tokens/web/tailwind.css</code>).
+        Werewolf is a set of tokens and React components. Your project needs both: the tokens give every value, and the
+        components only use the tokens.
       </p>
-      <section aria-labelledby="registry" className="flex flex-col gap-sm">
-        <h2 id="registry" className="text-heading-3">Add the registry</h2>
-        <p className="text-text-secondary">
-          The <code className="font-mono">@werewolf</code> namespace is not in any public index yet. Declare it in your
-          project&apos;s <code className="font-mono">components.json</code> first:
-        </p>
-        <pre className={code}>{registrySnippet}</pre>
-        <p className="text-text-secondary">
-          For now the registry only runs locally: clone this repo and run <code className="font-mono">npm run dev</code>,
-          which serves it at <code className="font-mono">{registryUrl}</code>. There is no public URL yet.
-        </p>
-      </section>
       <section aria-labelledby="add" className="flex flex-col gap-sm">
         <h2 id="add" className="text-heading-3">Add a component</h2>
-        <p className="text-text-secondary">With the registry running, from your project:</p>
-        <pre className={code}>npx shadcn add @werewolf/button</pre>
+        <pre className={code}>{`npx shadcn add ${registryItemUrl("button")}`}</pre>
+        <p className="text-text-secondary">
+          This also adds <code className="font-mono">styles/werewolf.css</code>, the tokens every component uses, and
+          any other component it needs.
+        </p>
+      </section>
+      <section aria-labelledby="tokens" className="flex flex-col gap-sm">
+        <h2 id="tokens" className="text-heading-3">Import the tokens once</h2>
+        <p className="text-text-secondary">
+          Add this to your root CSS file, after <code className="font-mono">@import &quot;tailwindcss&quot;</code>:
+        </p>
+        <pre className={code}>{'@import "./styles/werewolf.css";'}</pre>
+        <p className="text-sm text-text-secondary">
+          Prefer to set it up by hand? <a className="underline" href="/tokens.css">Download tokens.css</a>.
+        </p>
       </section>
       <section aria-labelledby="components" className="flex flex-col gap-sm">
         <h2 id="components" className="text-heading-3">Components</h2>

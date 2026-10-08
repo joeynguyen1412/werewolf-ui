@@ -3,7 +3,11 @@ import os from "node:os"
 import path from "node:path"
 import { describe, expect, test } from "vitest"
 
+import { readSeed } from "@werewolf-ui/tokens/build"
+import { tokensCss } from "@werewolf-ui/tokens/resolve"
+
 import { buildRegistry, writeRegistry } from "../scripts/build-registry.mjs"
+import { registryItemUrl } from "../lib/site-url.mjs"
 import { repoRoot } from "./helpers/tokens"
 
 type RegistryFile = { path: string; type: string; content: string }
@@ -24,9 +28,10 @@ const packageName = (spec: string) => spec.replace(/^(@?[^@]+).*$/, "$1")
 const importsOf = (source: string) => [...source.matchAll(/^import\s[^"']*["']([^"']+)["']/gm)].map((m) => m[1])
 const PEERS = ["react", "react-dom"] // provided by the consumer's app
 
-test("components.json declares the @werewolf registry with a {name} URL", () => {
+test("components.json declares the @werewolf registry with a public {name} URL", () => {
   expect(registry.name).toBe("werewolf")
-  expect(components.registries["@werewolf"]).toMatch(/\{name\}\.json$/)
+  expect(components.registries["@werewolf"]).toMatch(/^https:\/\/.+\/r\/\{name\}\.json$/)
+  expect(components.registries["@werewolf"]).not.toContain("localhost")
   expect(components.aliases.utils).toBe("@/registry/werewolf/lib/utils")
 })
 
@@ -47,6 +52,7 @@ describe.each(items)("@werewolf/$name", (item) => {
     expect(item.$schema).toBe(JSON.parse(fs.readFileSync(path.join(repoRoot, "registry.json"), "utf8")).$schema.replace(/registry\.json$/, "registry-item.json"))
     expect(item.$schema).toMatch(/\/registry-item\.json$/)
     for (const file of item.files) {
+      if (file.path.startsWith("dist/")) continue // generated, see the tokens item below
       expect(file.content).toBe(fs.readFileSync(path.join(repoRoot, file.path), "utf8"))
     }
   })
@@ -61,9 +67,11 @@ describe.each(items)("@werewolf/$name", (item) => {
 
   test("declares every registry file it imports", () => {
     const local = item.files.flatMap((f) => importsOf(f.content)).filter((s) => s.startsWith("@/registry/werewolf/"))
-    const expected = local.map((s) => `@werewolf/${s === "@/registry/werewolf/lib/utils" ? "utils" : path.basename(s)}`)
+    const names = local.map((s) => (s === "@/registry/werewolf/lib/utils" ? "utils" : path.basename(s)))
+    // Every component also installs the tokens its classes read.
+    const expected = [...names, ...(item.type === "registry:ui" ? ["tokens"] : [])].map((n) => registryItemUrl(n))
     expect(new Set(item.registryDependencies ?? [])).toEqual(new Set(expected))
-    for (const dep of expected) expect(items.map((i) => `@werewolf/${i.name}`)).toContain(dep)
+    for (const name of names) expect(items.map((i) => i.name)).toContain(name)
   })
 
   if (item.type === "registry:ui") {
@@ -77,4 +85,42 @@ test("writeRegistry writes one JSON per item plus the index", () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "ww-r-"))
   writeRegistry({ out })
   expect(fs.readdirSync(out).sort()).toEqual(["registry.json", ...items.map((i) => `${i.name}.json`)].sort())
+})
+
+describe("one-step install", () => {
+  const tokens = items.find((i) => i.name === "tokens")!
+  const alias = JSON.parse(fs.readFileSync(path.join(repoRoot, "tokens/alias.json"), "utf8"))
+
+  test("the tokens item installs the Tailwind build as styles/werewolf.css", () => {
+    expect(tokens.type).toBe("registry:file")
+    expect(tokens.files).toHaveLength(1)
+    expect(tokens.files[0]).toMatchObject({ path: "dist/tokens/web/tailwind.css", type: "registry:file", target: "styles/werewolf.css" })
+    expect(tokens.files[0].content).toBe(tokensCss(readSeed(path.join(repoRoot, "tokens/seed.json")), alias))
+  })
+
+  test("every registry:ui item depends on the tokens item", () => {
+    for (const item of items.filter((i) => i.type === "registry:ui")) {
+      expect(item.registryDependencies, item.name).toContain(registryItemUrl("tokens"))
+    }
+  })
+
+  test("published files have no @werewolf/ names, only full URLs", () => {
+    for (const item of items) {
+      for (const dep of item.registryDependencies ?? []) expect(dep, item.name).toMatch(/^https:\/\/[^/]+\/r\/[a-z-]+\.json$/)
+    }
+    // The source registry.json keeps the short names.
+    expect(JSON.stringify(registry)).toContain("@werewolf/tokens")
+  })
+
+  test("--base points the dependency URLs at another origin", () => {
+    const local = (buildRegistry({ base: "http://localhost:3100" }).items as RegistryItem[]).find((i) => i.name === "button")!
+    expect(local.registryDependencies).toEqual(["http://localhost:3100/r/utils.json", "http://localhost:3100/r/tokens.json"])
+  })
+
+  test("the tokens file is byte-identical to the token build output", async () => {
+    const { build } = await import("@werewolf-ui/tokens/build")
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), "ww-tokens-"))
+    await build({ out })
+    expect(tokens.files[0].content).toBe(fs.readFileSync(path.join(out, "web/tailwind.css"), "utf8"))
+  })
 })

@@ -11,6 +11,7 @@
   "exports": {
     "./build": "./src/build.mjs",
     "./tailwind": "./src/tailwind.mjs",
+    "./resolve": "./src/resolve.mjs",
     "./package.json": "./package.json"
   },
   "dependencies": {
