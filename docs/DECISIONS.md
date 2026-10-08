@@ -311,3 +311,21 @@
 - Command filters caller-ordered labels and keywords, keeps focus in the search input, highlights enabled mounted options and runs actions rather than storing a form value. CommandDialog adds the existing modal focus/dismissal behavior and restores the opener. No global shortcut is installed. Pointer and keyboard activation both respect IME composition; unfocused inline Commands do not request scrolling.
 - All seven components have registry items, specs, preview controls, usage guidance and runnable examples. Generated HTML, Markdown and llms.txt read the same spec map. New preview enum labels have Vietnamese translations.
 - Composition Escape does not dismiss CommandDialog. A nonmodal outside dismissal preserves the outside control's focus; Escape and activation restore the opener. Item IDs encode UTF-16 code units, including incomplete Unicode sequences, without changing callback values.
+
+## 2026-10-08: site frame and separate component navigation (pending review)
+
+- Joey requested a clearer page frame, glossy site CTAs, labelled appearance pickers and component navigation only in Components.
+- The header and page share one centered frame, capped at 1536px with token borders. Navigation sits above the appearance controls. Section links move into the mobile menu below xl; the install CTA is also available there.
+- Site install CTAs and the home demo's primary action use the existing glossy Button variant. No public tokens or dependencies change.
+- The accent trigger shows a swatch and hex value below its label. Theme shows the saved System, Light or Dark preference in a labelled Select, while retaining OS following and browser persistence.
+- Docs navigation contains Get started and Foundations. Components navigation contains the seven registry categories, with counts and native disclosure controls. Sidebar categories start collapsed; the current component's category opens on navigation. The catalogue categories start expanded and also expand and collapse, with descriptions limited to three visible lines for scanning.
+- Header measurement is a separate client wrapper; the header composition stays on the server. Sticky rails and anchor offsets follow its actual height, including the extra mobile navigation bar for anchor targets.
+- English and Vietnamese share the same navigation behavior. Browser checks cover desktop and mobile, disclosure activation by keyboard, theme changes and accent entry.
+
+
+## 2026-10-08: compact appearance controls (pending review)
+
+- Joey keeps the centered page frame, glossy CTAs and separate collapsible component navigation, and requests the original segmented theme control and accent placement in the navigation row.
+- The theme control returns to the System, Light and Dark icon segments. The accent trigger shows its swatch and the word Accent in both languages, without a separate label or toolbar row. The hex field remains inside the picker.
+- ColorPicker gains optional triggerLabel for its input variant. It replaces visible hex text with a UI label while retaining the current hex in the accessible name. Default input and swatch triggers keep their existing behavior. The docs preview disables this prop when variant is swatch.
+- This revision is stacked on the revert of PR #94. It retains measured header height for responsive wrapping and sticky navigation. No public tokens or dependencies change.

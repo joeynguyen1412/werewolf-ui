@@ -14,7 +14,13 @@ export default async function DocsLayout({
   const lang = (await params).lang as Lang
   const dict = getDictionary(lang)
   return (
-    <DocsShell nav={navFor(lang, dict)} label={dict.site.docsNavigation} menuLabel={dict.site.docsMenu}
+    <DocsShell
+      nav={navFor(lang, dict)}
+      componentNav={navFor(lang, dict, "components")}
+      label={dict.site.docsNavigation}
+      menuLabel={dict.site.docsMenu}
+      componentLabel={dict.site.componentsNavigation}
+      componentMenuLabel={dict.site.componentsMenu}
       copyPage={<CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} />}
     >
       {children}
