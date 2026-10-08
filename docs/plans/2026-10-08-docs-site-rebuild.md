@@ -94,7 +94,7 @@ Order of sections. Marketer writes the copy marked **[Marketer]**. Writer drafte
    - **[count] React components.** `Forms, overlays, navigation, tables and more. They only use the tokens, and a test blocks hardcoded colors and spacing.` Count from `registry.json`.
    - **Every platform.** `CSS variables, a Tailwind theme, JSON, SwiftUI and Jetpack Compose from the same tokens.`
 4. **Built for coding agents.** `Werewolf ships a design skill: a rules file your agent reads before it writes UI. Type, spacing, surfaces and motion, each rule with one thing to write and one to avoid.` Link: **Read the design skill** to `/docs/design-skill`. Coming line: `Coming: a CLI to set up tokens and add components, and an MCP server so agents can look up tokens in the chat.`
-5. **Who makes it [Joey].** `Made by Joey Nguyen, a product designer with 6 years in UX/UI.` Plus Joey's line, drafted by Marketer from his story, **waiting for Joey**: `I made Werewolf for people who build with AI agents. You bring the idea, and the system makes sure it looks designed from the first screen.`
+5. **Who makes it [Joey].** `Made by Joey Nguyen, a product designer with 6 years in UX/UI.` Plus Joey's line, drafted by Marketer from his story, **waiting for Joey**: `I made Werewolf for people who build with AI agents. You bring the idea, and Werewolf gives your agent a system to follow, so it looks designed from the first screen.`
 6. **Closing CTA [Marketer].**
    - Line: `Plug it in once. Every screen your agent writes after that looks like part of the same product.`
    - Button: **Get started** (solid, to `/docs/installation`).
