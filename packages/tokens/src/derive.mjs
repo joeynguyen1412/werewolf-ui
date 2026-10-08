@@ -23,7 +23,7 @@ export function themeFor(seed) {
  * @param {'dark'|'light'} mode
  * @returns {{ neutral: Record<string,string>, accent: { solid, 'on-solid', muted, text, 'on-muted' },
  *             hue: Record<string,{ solid, background, border, text }>,
- *             status: Record<'danger'|'success'|'warning',{ 'on-solid' }>, overlay: { hover, pressed, scrim } }}  hex strings
+ *             status: Record<'danger'|'success'|'warning'|'info',{ solid, 'on-solid' }>, overlay: { hover, pressed, scrim } }}  hex strings
  */
 export function deriveColors(seed, mode) {
   if (mode !== 'dark' && mode !== 'light') throw new Error(`mode must be "dark" or "light", got "${mode}"`);
@@ -57,8 +57,9 @@ export function deriveColors(seed, mode) {
       text: h(`text-${name}`),
       'on-solid': h(`text-on-${name}`),
     }])),
-    // Foreground on the status solids (color-danger / -success / -warning). Same values as text-on-red / green / yellow.
-    status: Object.fromEntries(Object.keys(STATUS).map((s) => [s, { 'on-solid': h(`text-on-${s}`) }])),
+    // The status solids and their foreground. color-success and color-warning alias their hue solid in alias.json;
+    // color-danger and color-info read `solid` here, the hue darkened for white text (WHITE_ON_STATUS).
+    status: Object.fromEntries(Object.keys(STATUS).map((s) => [s, { solid: h(s), 'on-solid': h(`text-on-${s}`) }])),
     overlay: {
       hover: h('overlay-hover'),
       pressed: h('overlay-pressed'),
