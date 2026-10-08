@@ -1,0 +1,221 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "toggle",
+  "title": "Toggle",
+  "description": "A button that turns a formatting option or view mode on or off. The selected state uses a soft accent fill.",
+  "status": "draft",
+  "element": "button",
+  "a11y": {
+    "role": "button",
+    "keyboard": [
+      {
+        "keys": "Space, Enter",
+        "action": "Toggles pressed state."
+      },
+      {
+        "keys": "Tab",
+        "action": "Moves focus to the next control."
+      }
+    ],
+    "notes": [
+      "Text children provide the accessible name. iconOnly requires aria-label.",
+      "aria-pressed exposes the on or off state. Keep the label stable when state changes.",
+      "The button defaults to type=\"button\" and does not submit its form.",
+      "Pass size and weight to every icon. Use regular off and optionally fill on."
+    ]
+  },
+  "anatomy": {
+    "root": "The toggle button, transparent by default or a bordered surface in outline. On uses the soft accent pair.",
+    "icon": "An optional decorative icon, 16px in sm and md and 20px in lg.",
+    "hitArea": "A transparent pseudo-element that extends the button target to size-target-min."
+  },
+  "props": {
+    "variant": {
+      "type": "enum",
+      "values": [
+        "default",
+        "outline"
+      ],
+      "default": "default",
+      "description": "Transparent when off, or a surface with a neutral border for outline."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "Control height and icon size. Small controls keep a minimum hit area."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Prevents focus and selection and uses disabled colors."
+    },
+    "iconOnly": {
+      "type": "boolean",
+      "default": false,
+      "description": "Makes the button square. Requires aria-label on an icon-only button."
+    },
+    "pressed": {
+      "type": "boolean",
+      "description": "Controlled on or off state. Pair with onPressedChange."
+    },
+    "defaultPressed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Initial state when uncontrolled."
+    },
+    "onPressedChange": {
+      "type": "function",
+      "description": "Receives the requested boolean state after activation."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "selected",
+    "disabled",
+    "selected+disabled"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "border-radius": "radius-element",
+        "border-width": "border-width",
+        "font-family": "font-family-sans",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "icon": {
+        "color": "color-icon-primary"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      }
+    },
+    "variants": {
+      "variant": {
+        "default": {},
+        "outline": {
+          "root": {
+            "background-color": "color-background-surface",
+            "border-color": "color-border"
+          }
+        }
+      },
+      "size": {
+        "sm": {
+          "root": {
+            "height": "size-element-sm",
+            "font-size": "font-size-sm",
+            "gap": "spacing-xs",
+            "padding-inline": "spacing-md"
+          }
+        },
+        "md": {
+          "root": {
+            "height": "size-element-md",
+            "font-size": "font-size-md",
+            "gap": "spacing-sm",
+            "padding-inline": "spacing-lg"
+          }
+        },
+        "lg": {
+          "root": {
+            "height": "size-element-lg",
+            "font-size": "font-size-lg",
+            "gap": "spacing-sm",
+            "padding-inline": "spacing-xl"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "root": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "root": {
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
+        }
+      },
+      "focus-visible": {
+        "root": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "selected": {
+        "root": {
+          "background-color": "color-accent-muted",
+          "color": "color-text-on-muted"
+        },
+        "icon": {
+          "color": "color-icon-accent"
+        }
+      },
+      "disabled": {
+        "root": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      },
+      "selected+disabled": {
+        "root": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      }
+    }
+  },
+  "stateAttributes": {
+    "selected": "data-[state=on]",
+    "selected+disabled": "data-[state=on]:disabled"
+  },
+  "guidelines": {
+    "do": [
+      "Use a stable label that names the option.",
+      "Use iconOnly with aria-label for compact formatting controls."
+    ],
+    "dont": [
+      "Do not use a Toggle for an action that has no persistent state.",
+      "Do not use it for a setting that applies at once; use Switch."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Formatting",
+      "code": "<Toggle>Bold</Toggle>"
+    },
+    {
+      "title": "Selected initially",
+      "code": "<Toggle variant=\"outline\" defaultPressed>Grid view</Toggle>"
+    },
+    {
+      "title": "Icon only",
+      "code": "<Toggle iconOnly aria-label=\"Bold\"><TextBIcon size={16} weight=\"regular\" /></Toggle>"
+    },
+    {
+      "title": "Disabled selection",
+      "code": "<Toggle disabled defaultPressed>Locked format</Toggle>"
+    }
+  ]
+}

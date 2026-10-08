@@ -1,0 +1,261 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "toggle-group",
+  "title": "ToggleGroup",
+  "description": "A named group of toggle buttons for one optional choice or several independent options. Arrow keys move focus without changing selection.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "radiogroup (single), toolbar (multiple)",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Enters the group at one item, then leaves the group."
+      },
+      {
+        "keys": "ArrowLeft, ArrowRight",
+        "action": "Moves focus in a horizontal group, skips disabled items, and respects text direction."
+      },
+      {
+        "keys": "ArrowUp, ArrowDown",
+        "action": "Moves focus in a vertical group and skips disabled items."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Moves focus to the first or last enabled item."
+      },
+      {
+        "keys": "Space, Enter",
+        "action": "Toggles the focused item."
+      }
+    ],
+    "notes": [
+      "A group requires aria-label or aria-labelledby.",
+      "Single items expose role=\"radio\" and aria-checked. Multiple items expose aria-pressed.",
+      "Pressing a selected single item clears selection. Use RadioGroup when a choice must remain selected.",
+      "Items require unique non-empty value strings. Icon-only items require aria-label.",
+      "Group size and variant are item defaults. An item can override either default.",
+      "Arrow keys move focus; they do not select. loop defaults to true."
+    ]
+  },
+  "anatomy": {
+    "root": "The toggle button, transparent by default or a bordered surface in outline. On uses the soft accent pair.",
+    "icon": "An optional decorative icon, 16px in sm and md and 20px in lg.",
+    "hitArea": "A transparent pseudo-element that extends the button target to size-target-min.",
+    "wrapper": "The named group with token spacing, horizontal by default and vertical when requested."
+  },
+  "props": {
+    "variant": {
+      "type": "enum",
+      "values": [
+        "default",
+        "outline"
+      ],
+      "default": "default",
+      "description": "Transparent when off, or a surface with a neutral border for outline."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "Control height and icon size. Small controls keep a minimum hit area."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Prevents focus and selection and uses disabled colors."
+    },
+    "type": {
+      "type": "enum",
+      "values": [
+        "single",
+        "multiple"
+      ],
+      "required": true,
+      "description": "single takes string values and permits deselection. multiple takes string arrays."
+    },
+    "value": {
+      "type": "node",
+      "description": "Controlled selection: a string for single or a string array for multiple. Every item requires its own unique value."
+    },
+    "defaultValue": {
+      "type": "node",
+      "description": "Initial selection when uncontrolled: a string for single or a string array for multiple."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "Receives a string for single or a string array for multiple. Clearing single selection reports an empty string."
+    },
+    "orientation": {
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "horizontal",
+      "description": "Controls layout and the arrow keys used for navigation."
+    },
+    "dir": {
+      "type": "enum",
+      "values": [
+        "ltr",
+        "rtl"
+      ],
+      "default": "ltr",
+      "description": "Text direction, inherited when omitted. RTL reverses horizontal arrows."
+    },
+    "loop": {
+      "type": "boolean",
+      "default": true,
+      "description": "Wraps arrow navigation at either end when true."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "selected",
+    "disabled",
+    "selected+disabled"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "border-radius": "radius-element",
+        "border-width": "border-width",
+        "font-family": "font-family-sans",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "icon": {
+        "color": "color-icon-primary"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      },
+      "wrapper": {
+        "gap": "spacing-xs"
+      }
+    },
+    "variants": {
+      "variant": {
+        "default": {},
+        "outline": {
+          "root": {
+            "background-color": "color-background-surface",
+            "border-color": "color-border"
+          }
+        }
+      },
+      "size": {
+        "sm": {
+          "root": {
+            "height": "size-element-sm",
+            "font-size": "font-size-sm",
+            "gap": "spacing-xs",
+            "padding-inline": "spacing-md"
+          }
+        },
+        "md": {
+          "root": {
+            "height": "size-element-md",
+            "font-size": "font-size-md",
+            "gap": "spacing-sm",
+            "padding-inline": "spacing-lg"
+          }
+        },
+        "lg": {
+          "root": {
+            "height": "size-element-lg",
+            "font-size": "font-size-lg",
+            "gap": "spacing-sm",
+            "padding-inline": "spacing-xl"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "root": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "root": {
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
+        }
+      },
+      "focus-visible": {
+        "root": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "selected": {
+        "root": {
+          "background-color": "color-accent-muted",
+          "color": "color-text-on-muted"
+        },
+        "icon": {
+          "color": "color-icon-accent"
+        }
+      },
+      "disabled": {
+        "root": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      },
+      "selected+disabled": {
+        "root": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      }
+    }
+  },
+  "stateAttributes": {
+    "selected": "data-[state=on]",
+    "selected+disabled": "data-[state=on]:disabled"
+  },
+  "guidelines": {
+    "do": [
+      "Name the group and keep each item label stable.",
+      "Use single for an optional view choice and multiple for independent formatting options."
+    ],
+    "dont": [
+      "Do not use single when exactly one choice must remain; use RadioGroup.",
+      "Do not repeat item values within a group."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Optional alignment",
+      "code": "<ToggleGroup type=\"single\" aria-label=\"Text alignment\" defaultValue=\"left\"><ToggleGroupItem value=\"left\">Left</ToggleGroupItem><ToggleGroupItem value=\"center\">Center</ToggleGroupItem><ToggleGroupItem value=\"right\">Right</ToggleGroupItem></ToggleGroup>"
+    },
+    {
+      "title": "Independent formatting",
+      "code": "<ToggleGroup type=\"multiple\" aria-label=\"Text formatting\" defaultValue={[\"bold\"]}><ToggleGroupItem value=\"bold\">Bold</ToggleGroupItem><ToggleGroupItem value=\"italic\">Italic</ToggleGroupItem></ToggleGroup>"
+    },
+    {
+      "title": "Vertical view choices",
+      "code": "<ToggleGroup type=\"single\" aria-label=\"View\" orientation=\"vertical\" variant=\"outline\"><ToggleGroupItem value=\"grid\">Grid</ToggleGroupItem><ToggleGroupItem value=\"list\">List</ToggleGroupItem></ToggleGroup>"
+    }
+  ]
+}
