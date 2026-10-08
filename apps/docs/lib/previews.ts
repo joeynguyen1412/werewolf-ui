@@ -1153,7 +1153,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "radio-group") return new Set(["value", "defaultValue"])
   if (name === "separator" && values.orientation === "vertical") return new Set(["label"])
   if (name === "slider") return new Set(["value"])
-  if (name === "color-picker") return new Set(["value", "open", "defaultOpen"])
+  if (name === "color-picker") return new Set(["value", "open", "defaultOpen", ...(values.variant === "swatch" ? ["triggerLabel"] : [])])
   if (name === "pagination") return new Set(["isActive"])
   if (name === "combobox") return new Set(["value", "open", "defaultOpen"])
   if (name === "tokenizer") return new Set(["value"])

@@ -298,6 +298,26 @@ describe("ColorPicker in the browser", () => {
     expect(document.querySelector('[data-slot="color-picker-hex"] label')!.textContent).toBe("Mã hex")
   })
 
+  test("a named trigger keeps its label while the selected hex changes in its accessible name", async () => {
+    await act(async () => root.render(<ColorPicker aria-label="Accent color" triggerLabel="Accent" defaultValue={VIOLET} defaultOpen />))
+    const visibleLabel = () => [...trigger().querySelectorAll("span")].filter((span) => !span.classList.contains("sr-only")).map((span) => span.textContent).join("")
+    expect(visibleLabel()).toBe("Accent")
+    expect(trigger().getAttribute("aria-label")).toBe(`Accent color, ${VIOLET}`)
+    await type(hexInput(), "e5484d")
+    await key(hexInput(), "Enter")
+    expect(visibleLabel()).toBe("Accent")
+    expect(trigger().getAttribute("aria-label")).toBe(`Accent color, ${hex("e5484d")}`)
+    expect(hexInput().value).toBe(hex("e5484d"))
+  })
+
+  test("a named trigger preserves the selected hex when labelled by an external label", async () => {
+    await act(async () => root.render(<><span id="brand-label">Brand color</span><ColorPicker aria-labelledby="brand-label" triggerLabel="Brand" defaultValue={VIOLET} /></>))
+    const name = trigger().getAttribute("aria-labelledby")!.split(" ").map((id) => document.getElementById(id)?.textContent).join(" ")
+    expect(name).toBe(`Brand color ${VIOLET}`)
+    await act(async () => root.render(<ColorPicker aria-label="Accent color" variant="swatch" triggerLabel="Accent" defaultValue={VIOLET} />))
+    expect(trigger().textContent).not.toContain("Accent")
+  })
+
   test("title, hexPlaceholder, hexError and children render in the panel", async () => {
     await act(async () =>
       root.render(
