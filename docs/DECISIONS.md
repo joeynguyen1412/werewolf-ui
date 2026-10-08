@@ -311,3 +311,13 @@
 - Command filters caller-ordered labels and keywords, keeps focus in the search input, highlights enabled mounted options and runs actions rather than storing a form value. CommandDialog adds the existing modal focus/dismissal behavior and restores the opener. No global shortcut is installed. Pointer and keyboard activation both respect IME composition; unfocused inline Commands do not request scrolling.
 - All seven components have registry items, specs, preview controls, usage guidance and runnable examples. Generated HTML, Markdown and llms.txt read the same spec map. New preview enum labels have Vietnamese translations.
 - Composition Escape does not dismiss CommandDialog. A nonmodal outside dismissal preserves the outside control's focus; Escape and activation restore the opener. Item IDs encode UTF-16 code units, including incomplete Unicode sequences, without changing callback values.
+
+## 2026-10-08: site frame and separate component navigation (pending review)
+
+- Joey requested a clearer page frame, glossy site CTAs, labelled appearance pickers and component navigation only in Components.
+- The header and page share one centered frame, capped at 1536px with token borders. Navigation sits above the appearance controls. Section links move into the mobile menu below xl; the install CTA is also available there.
+- Site install CTAs and the home demo's primary action use the existing glossy Button variant. No public tokens or dependencies change.
+- The accent trigger shows a swatch and hex value below its label. Theme shows the saved System, Light or Dark preference in a labelled Select, while retaining OS following and browser persistence.
+- Docs navigation contains Get started and Foundations. Components navigation contains the seven registry categories, with counts and native disclosure controls. Sidebar categories start collapsed; the current component's category opens on navigation. The catalogue categories start expanded and also expand and collapse, with descriptions limited to three visible lines for scanning.
+- Header measurement is a separate client wrapper; the header composition stays on the server. Sticky rails and anchor offsets follow its actual height, including the extra mobile navigation bar for anchor targets.
+- English and Vietnamese share the same navigation behavior. Browser checks cover desktop and mobile, disclosure activation by keyboard, theme changes and accent entry.
