@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { scoreAnswer } from '../src/score.mjs';
 import { VARIANTS, solidNames } from '../src/variants.mjs';
-import { blindMap, aggregate } from '../src/judge.mjs';
+import { blindMap, aggregate, aggregatePrompts, judgePromptMessages } from '../src/judge.mjs';
+import { judgeNoise } from '../src/compare.mjs';
 import { baseTokens, variantTokens, PROMPTS } from '../src/kits.mjs';
 
 const T = { 'color-text-primary': '#fff', 'color-blue': '#4c9fff', 'color-background-blue': '#12253c', 'color-text-blue': '#5fa1f3', 'radius-element': '8px' };
@@ -98,4 +99,37 @@ test('variants build from the real token set and change one decision each', asyn
   assert.ok(v['status-error']['color-text-error'] && !v['status-error']['color-text-danger']);
   assert.ok(solidNames(v['hue-fill-prefix']).includes('color-fill-red'));
   assert.equal(PROMPTS.length, 10);
+});
+
+test('hue solid with its own text-on-<hue> token is allowed only when the token exists', () => {
+  const H = { ...T, 'color-text-on-blue': '#0a0a0a' };
+  const css = '<style>.av{background:var(--color-blue);color:var(--color-text-on-blue)}</style><span class="av">AB</span>';
+  assert.deepEqual(scoreAnswer(css, H).textOnSolid, []);
+  assert.equal(scoreAnswer(css, T).textOnSolid.length, 1, 'r1 token set had no text-on-<hue>');
+});
+
+test('text tokens as borders and foreground tokens as fills are counted', () => {
+  const s = scoreAnswer('<style>.a{border:1px solid var(--color-text-tertiary);outline-color:var(--color-icon-accent)}'
+    + '.b:hover{background:var(--color-text-accent)}.c{background:var(--color-border)}.d{background:var(--color-overlay-hover)}</style>', T);
+  assert.equal(s.textAsBorder, 2);
+  assert.equal(s.fgAsFill, 1, 'a border token as a divider fill is fine');
+  assert.equal(s.overlayUses, 1);
+});
+
+test('per-prompt judging: one prompt per packet, judges count once per variant', () => {
+  const m = judgePromptMessages({ P: 'a', Q: 'b' }, { a: { 'color-x': '#000' }, b: { 'color-y': '#000' } },
+    { a: { 'p01-alerts': 'A1', 'p02-chart': 'A2' }, b: { 'p01-alerts': 'B1' } }, PROMPTS[0]);
+  assert.match(m[1].content, /## Set P[\s\S]*--color-x[\s\S]*A1[\s\S]*## Set Q[\s\S]*B1/);
+  assert.ok(!m[1].content.includes('A2'));
+  const v = (n) => ({ discoverability: n, coverage: n, correctness: n, maintainability: n, consistency: n });
+  const r = aggregatePrompts([
+    { judge: 1, promptId: 'p1', map: { P: 'a', Q: 'b' }, verdict: { P: v(4), Q: v(3) } },
+    { judge: 1, promptId: 'p2', map: { P: 'b', Q: 'a' }, verdict: { P: v(5), Q: v(2) } },
+    { judge: 2, promptId: 'p1', map: { P: 'a', Q: 'b' }, verdict: { P: v(5), Q: v(5) } },
+  ]);
+  assert.equal(r.a.judges.join(), '15,25'); // judge 1: mean of 4 and 2 per dimension
+  assert.equal(r.a.avg, 20);
+  assert.equal(r.a.spread, 10);
+  assert.deepEqual(r.b.byPrompt, { p1: 20, p2: 25 });
+  assert.deepEqual(judgeNoise(r, { a: { avg: 19 }, b: { avg: 23 } }), { n: 2, mean: 0.75, max: 1 });
 });

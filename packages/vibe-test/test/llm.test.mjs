@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { chat, roleConfig, requestBody } from '../src/llm.mjs';
+import { chat, roleConfig, requestBody, retryDelay, retryable } from '../src/llm.mjs';
 import { priceFor, callCost, summarizeUsage, priceTable, DEFAULT_PRICES } from '../src/pricing.mjs';
 
 const KEYS = ['VIBE_API_BASE', 'VIBE_API_KEY', 'VIBE_MODEL', 'VIBE_JUDGE_MODEL', 'VIBE_TEMPERATURE',
@@ -89,6 +89,35 @@ test('retry gives up after one second failure', async () => {
   mockFetch(new Response('bad temperature', { status: 400 }), new Response('bad temperature again', { status: 400 }));
   await assert.rejects(chat(msgs), /LLM 400: bad temperature again/);
   assert.equal(calls.length, 2);
+});
+
+test('429 rate limit waits as asked and retries; quota 429 and 4xx do not', async () => {
+  const waits = [];
+  const sleep = async (s) => { waits.push(s); };
+  const limited = () => new Response('{"error":{"message":"Request too large for gpt-x on tokens per min (TPM): Limit 10000, Requested 12000. Please try again in 1.5s."}}',
+    { status: 429, headers: { 'x-ratelimit-reset-tokens': '6s' } });
+  mockFetch(limited, () => new Response('upstream', { status: 503 }), reply('done'));
+  assert.equal(await chat(msgs, { sleep }), 'done');
+  assert.equal(calls.length, 3);
+  assert.ok(waits[0] >= 1.5 && waits[0] < 2.5, `honors "try again in 1.5s", got ${waits[0]}`);
+  assert.ok(waits[1] >= 4 && waits[1] < 5, 'no hint: exponential backoff 4 s on the second retry');
+  process.env.VIBE_MAX_RETRIES = '1';
+  mockFetch(limited, limited);
+  await assert.rejects(chat(msgs, { sleep }), /LLM 429: .*Limit 10000/);
+  assert.equal(calls.length, 2, 'gives up after VIBE_MAX_RETRIES');
+  delete process.env.VIBE_MAX_RETRIES;
+  assert.equal(retryable(429, '{"error":{"type":"insufficient_quota"}}'), false);
+  assert.equal(retryable(401, 'bad key'), false);
+  assert.equal(retryable(500, ''), true);
+});
+
+test('retryDelay reads retry-after-ms, retry-after and reset headers', () => {
+  const h = (o) => new Headers(o);
+  assert.ok(Math.abs(retryDelay(h({ 'retry-after-ms': '250' }), '', 0) - 0.25) <= 0.75);
+  assert.ok(retryDelay(h({ 'retry-after': '7' }), '', 0) >= 7);
+  assert.ok(retryDelay(h({ 'x-ratelimit-reset-tokens': '1m30s' }), '', 0) >= 90);
+  assert.ok(retryDelay(h({ 'x-ratelimit-reset-tokens': '20ms' }), '', 0) < 1);
+  assert.ok(retryDelay(h({}), '', 9) <= 60.75, 'backoff capped at 60 s');
 });
 
 test('usage is appended to usage.jsonl with model, step, variant and prompt id', async () => {

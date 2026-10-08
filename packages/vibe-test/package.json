@@ -3,13 +3,18 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Token naming vibe test: blank-slate agents build UI from a token list, blind judges score the naming, a linter counts hardcodes and unknown names.",
+  "description": "Naming vibe test: blank-slate agents build UI from a token list or a Tailwind class list, blind judges score the naming, a linter counts hardcodes, unknown names and classes that produce no CSS.",
   "scripts": {
     "kits": "node src/cli.mjs kits",
     "run": "node src/cli.mjs run",
     "score": "node src/cli.mjs score",
     "judge": "node src/cli.mjs judge",
     "report": "node src/cli.mjs report",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "compare": "node src/cli.mjs compare"
+  },
+  "dependencies": {
+    "@tailwindcss/node": "4.3.3",
+    "tailwindcss": "4.3.3"
   }
 }

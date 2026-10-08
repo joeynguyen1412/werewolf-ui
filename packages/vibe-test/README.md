@@ -1,14 +1,25 @@
 # @werewolf-ui/vibe-test
 
-Checks whether AI agents use Werewolf token names correctly, before the names ship.
+Checks whether AI agents use Werewolf token names and Tailwind class names correctly, before the names ship.
 
 ## How a round works
 
 1. **Variants.** `src/variants.mjs` takes the real token set built from `alias.json` and makes variants. Each variant changes exactly one naming decision, so a score gap points at that decision. Values never change.
 2. **Blank-slate agents.** For each variant, one agent gets only an alphabetical `--name: value` list (no groups, no hints) and the 10 tasks in `prompts/prompts.json`. It is told it knows no design system.
-3. **Linter numbers.** `score` counts per answer: unknown token names, hardcoded colors, hardcoded sizes/radii/durations, text placed on a `color-<hue>` solid (against the rule in DECISIONS.md), and how many real tokens the theme task overrides. Set `WOLF_LINT="npx werewolf-ui lint --json"` once the CLI ships and its output is attached too.
-4. **Blind judges.** 3 judges get every variant behind letters (P, Q, R...), with a rotated mapping so no variant sits in the same slot twice. Each scores 5 dimensions from 1 to 5 (25 max) and names harmful and helpful tokens.
-5. **Report.** `report.md` puts judge averages, spread and linter numbers in one table.
+3. **Linter numbers.** `score` counts per answer: unknown token names, hardcoded colors, hardcoded sizes/radii/durations, text placed on a solid without that solid's own `on-*` token (DECISIONS.md), text or icon tokens used as borders, text or icon tokens used as fills, overlay token uses, and how many real tokens the theme task overrides. Set `WOLF_LINT="npx werewolf-ui lint --json"` once the CLI ships and its output is attached too.
+4. **Blind judges.** 3 judges, one call per judge per prompt: each call gets one task with every variant's answer behind letters (P, Q, R...). The mapping rotates by judge and prompt, so no variant sits in the same slot for two judges on a prompt. Each scores 5 dimensions from 1 to 5; a judge's scores are averaged over prompts (25 max), then judges are averaged. Spread is the gap between the highest and lowest judge total.
+5. **Report.** `report.md` puts judge averages, spread and linter numbers in one table per mode. `compare --runs a,b,c` puts several runs side by side with the noise between them.
+
+## Class mode
+
+Round 2 added a Tailwind class mode (`src/classes.mjs`). The agent knows Tailwind but gets the theme's utility class list instead of CSS variables: every color, spacing, radius, shadow, type and motion class that `packages/tokens/src/tailwind.mjs` generates, flat and alphabetical with values. It builds the same tasks as static HTML with classes (p10, a CSS variable theme block, is skipped).
+
+| id | Question |
+| --- | --- |
+| `class-current` | Current names: utility + token name (`text-text-primary`, `bg-background-surface`, `border-border-control`) |
+| `class-short` | Hypothetical short aliases with the doubled word dropped (`text-primary`, `bg-surface`, `border-control`, `border-default`), same values. A name keeps its long form where the short one would collide (`bg-background-red`, since `bg-red` is the solid) |
+
+Each variant gets its own theme file (`<out>/classes/<id>.css`) and `score` asks the real Tailwind compiler whether each class produces CSS, the same check `apps/docs/test/registry-classes.test.ts` runs. `src/class-score.mjs` counts per answer (unique classes): invalid classes, numeric or arbitrary spacing (`p-4`, `gap-2`, `p-[13px]`, same rule as the registry test), other arbitrary values, arbitrary colors (`bg-[#111]`), default palette classes (`bg-red-500`), colors in style attributes, and text on a solid fill (`bg-<hue>`, `bg-accent`, `bg-danger`) whose nearest text color class is not that solid's own `on-*` class.
 
 Variants in round 1:
 
@@ -39,7 +50,11 @@ node packages/vibe-test/src/cli.mjs judge --out packages/vibe-test/runs/r1   # w
 node packages/vibe-test/src/cli.mjs report --out packages/vibe-test/runs/r1
 ```
 
-Options: `--seed <path>` (default `tokens/fixtures/seed.violet.json`), `--mode dark|light`, `--judges 3`. Steps skip answers that already exist, so a round can resume.
+Options: `--seed <path>` (default `tokens/fixtures/seed.violet.json`), `--mode dark|light`, `--judges 3`, `--kind token|class|all` (default all), `--prompts p01-alerts,p03-button`, `--variants baseline,class-current`, `--concurrency 4`. Steps skip answers and judge calls that already exist, so a round can resume. Smoke test: `node src/cli.mjs all --out runs/smoke --prompts p03-button --variants baseline,bg-ordinal,class-current,class-short --judges 1`.
+
+```bash
+node packages/vibe-test/src/cli.mjs compare --out packages/vibe-test/runs/r2 --runs packages/vibe-test/runs/r1,packages/vibe-test/runs/r2a,packages/vibe-test/runs/r2b
+```
 
 Optional env, sent only when set (many reasoning models reject a non-default temperature):
 
@@ -47,6 +62,7 @@ Optional env, sent only when set (many reasoning models reject a non-default tem
 | --- | --- |
 | `VIBE_TEMPERATURE` / `VIBE_JUDGE_TEMPERATURE` | `temperature` for agents / judges. On a 400 that mentions temperature, the call retries once without it. |
 | `VIBE_REASONING_EFFORT` / `VIBE_JUDGE_REASONING_EFFORT` | `reasoning_effort` (e.g. `none`, `low`, `medium`, `high`) for agents / judges |
+| `VIBE_MAX_RETRIES` | Retries on a rate limit (429 that is not a quota stop) or a 5xx, default 6. The wait honors `retry-after-ms`, `retry-after`, the "try again in 1.5s" hint and `x-ratelimit-reset-*`; otherwise backoff 2, 4, 8 ... s, capped at 60 s. A quota or billing 429 fails at once |
 | `VIBE_PRICES` | JSON price overrides in USD per 1M tokens, e.g. `{"my-model":{"input":1,"cachedInput":0.1,"output":5}}` |
 
 Every API call appends one line to `<out>/usage.jsonl` (step, variant, prompt id, judge number, model, raw `usage`). `report` adds a token and estimated cost table to `report.md` and prints the total. Prices live in `src/pricing.mjs` (OpenAI standard rates as of 2026-10-04). Cache writes count at 1.25x input; long-context surcharges are not modeled, so the cost is an estimate. Do a 1-prompt smoke test first, then check `usage.jsonl` before a full round.
@@ -56,4 +72,5 @@ Every API call appends one line to `<out>/usage.jsonl` (step, variant, prompt id
 ## Limits
 
 - The CSS reader in `score.mjs` is a heuristic for agent snippets, not a parser. Treat linter numbers as signals, and read the answers when a number looks off.
-- One run per variant is noisy. Repeat a round (new `--out`) before changing a name on a small gap.
+- The class scorer reads static HTML. Classes built at runtime (`className={color}`) are not seen.
+- One run per variant is noisy. Repeat a round (new `--out`) before changing a name on a small gap. Round 2 measured the noise: see `docs/vibe-test/2026-10-08-r2.md`.

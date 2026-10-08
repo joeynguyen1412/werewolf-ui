@@ -301,3 +301,13 @@
 - The props panel and the Variants captions show `PREVIEW_LABELS` in the page language. Vietnamese comes from `apps/docs/lib/dictionaries/preview-labels.ts` (section 13 of the VI copy file), keyed component, prop, value; English reads `PREVIEW_LABELS` itself. Units and the preview's sample item names stay as they are. A test fails when a new label has no Vietnamese version or a translation points at a value that no longer exists.
 - The accent picker's sample helper is `AccentSample`, not `Chip`, since Chip became Token.
 - `app/robots.ts` allows every page and links the sitemap.
+
+## 2026-10-08: vibe test round 2
+
+Findings only; no token or class names changed. Full report: `docs/vibe-test/2026-10-08-r2.md`.
+- Incomplete: the API account ran out of credits (HTTP 429 `insufficient_quota`, "You have no credits remaining") after $3.26 of an $11.60 projection. Done: 86 of 100 token answers (4 of 5 variants in both repeats), class mode only in a 1-prompt smoke test, no full-round judge call. Same models and settings as round 1.
+- Harness: Tailwind class mode (`class-current` vs hypothetical `class-short` aliases, validity checked with the Tailwind compiler), judges per prompt instead of one 100,000-token packet, retry with backoff on rate limits, and new counts for text tokens as borders and text or icon tokens as fills.
+- Noise: two identical runs (r2a, r2b) differ per variant by about as much as round 1 and round 2 differ on most linter counts (text on solid 3.25 vs 3.1 mean gap per variant). A single run cannot separate naming variants on these counts.
+- Recurring harms on the current token set (4 complete variants, r1 / r2a / r2b): text tokens as borders 8 / 5 / 6, mostly input borders in the form task despite `color-border-control`; text or icon tokens as fills 6 / 6 / 7; text on a solid 28 / 22 / 17, against a looser rule in round 2 since `color-text-on-<hue>` exists. None of these shows a drop beyond noise.
+- Delete button: 6 of 8 round 2 answers put text on `color-danger` without `color-text-on-danger` (5 used `color-text-primary`). Only the `color-fill-<hue>` variant used `color-text-on-danger`, in both repeats.
+- Class naming (`text-text-primary` vs `text-primary`): no data yet. In the 1-prompt smoke test both variants had 0 invalid classes and 0 numeric spacing classes, which says nothing at n = 1.

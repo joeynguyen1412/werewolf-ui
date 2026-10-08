@@ -495,7 +495,7 @@ Rules (property-first naming):
 - **No numeric ramps.** No `accent-1..12`, no `gray-500`.
 - **`DEFAULT` is dropped** when flattening: `color.border.DEFAULT` is `color-border`, `color.accent.DEFAULT` is `color-accent`.
 
-Lessons for agents (team hypotheses; round 1 of the vibe test, 2026-10-04, found no clear winner among naming variants, so these stay unproven until round 2):
+Lessons for agents (team hypotheses; round 1 of the vibe test, 2026-10-04, found no clear winner among naming variants, and round 2, 2026-10-08, stopped incomplete with no judge scores, so these stay unproven):
 
 1. Keep the property prefix. Names without it get misused across properties.
 2. Hue after property reads as "what, then which", and agents complete it correctly.
@@ -533,7 +533,7 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | 9 | Shadows are the same in both modes | Designer | They are barely visible on the near-black page |
 | 10 | Native overlay blend helper API | Designer + dev | Planned |
 | 11 | Display P3 output | Designer + dev | Not done; all outputs are sRGB |
-| 12 | Naming variants in the vibe test | Team | Round 1 ran 2026-10-04 (5 variants, 10 prompts, 2 judges): no clear winner, current names kept. Round 2 pending |
+| 12 | Naming variants in the vibe test | Team | Round 1 ran 2026-10-04 (5 variants, 10 prompts, 2 judges): no clear winner, current names kept. Round 2 ran 2026-10-08 but stopped when API credits ran out (86 of 100 token answers, no judges, class mode only in a 1-prompt smoke test); linter numbers show no clear change. Finishing round 2 pending (`docs/vibe-test/2026-10-08-r2.md`) |
 | 13 | `info` status alias | Designer | Not in the system; blue is used directly |
 | 14 | Native sizes | Designer + dev | Swift and Compose outputs still use the mouse sizes (`md` 36). Native is always touch: emit the touch column (`md` 44, `lg` 48, `size-target-min` 44) |
 
