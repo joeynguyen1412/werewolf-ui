@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 
 import { ComponentDoc } from "@/app/components/component-doc"
 import { sectionsFor, variantId } from "@/lib/doc-sections"
-import { controlsFor, hasPreview, visualEnums } from "@/lib/previews"
+import { controlsFor, hasPreview, optionLabel, visualEnums } from "@/lib/previews"
 import { usage } from "@/lib/usage"
 import type { ComponentSpec } from "@/lib/spec"
 import { repoRoot } from "./helpers/tokens"
@@ -49,6 +49,11 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
     for (const [prop, p] of visualEnums(spec)) {
       const group = markup.match(new RegExp(`<section[^>]*aria-labelledby="${variantId(prop)}"[^>]*>[\\s\\S]*?</section>`))?.[0] ?? ""
       for (const value of p.values!) expect(group, `${prop}=${value}`).toContain(`>${value}</span>`)
+      // A coded value also shows its human label (weekStartsOn 1 is Monday).
+      for (const value of p.values!) {
+        const label = optionLabel(spec.name, prop, value)
+        if (label) expect(group, `${prop}=${value}`).toContain(`>${label}</span>`)
+      }
     }
   })
 
@@ -84,7 +89,11 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
     expect(markup).not.toContain('id="tokens"')
   })
 
-  test.runIf(hasPreview(spec.name))("every enum control in the props panel is a Select named after its prop", () => {
+  test.runIf(hasPreview(spec.name) && controlsFor(spec).length === 0)("a preview with nothing to change has no props panel", () => {
+    expect(markup).not.toContain(">Props</p>")
+  })
+
+  test.runIf(hasPreview(spec.name) && controlsFor(spec).length > 0)("every enum control in the props panel is a Select named after its prop", () => {
     // Only the panel: a RadioGroup page shows a real radio group in its preview and examples.
     const panel = markup.match(/>Props<\/p>[\s\S]*?<\/ul>/)?.[0] ?? ""
     expect(panel.length).toBeGreaterThan(0)
