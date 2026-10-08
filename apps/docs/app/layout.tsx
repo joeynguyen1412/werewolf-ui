@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Geist, JetBrains_Mono } from "next/font/google"
+import { Analytics } from "@vercel/analytics/next"
 
 import { prefsScript } from "@/lib/site-prefs"
 import { Sidebar } from "./sidebar"
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </div>
         </div>
+        <Analytics />
       </body>
     </html>
   )
