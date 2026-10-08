@@ -7,6 +7,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vi
 import { AccentPicker } from "@/components/accent-picker"
 import { LanguageSwitch } from "@/components/language-switch"
 import { SiteHeader } from "@/components/site-header"
+import { DocsShell } from "@/components/docs-sidebar"
+import { navFor } from "@/lib/nav"
 import { ThemeSwitch } from "@/components/theme-switch"
 import { getDictionary } from "@/lib/dictionaries"
 import { PREFS_KEY, PREFS_STYLE_ID } from "@/lib/site-prefs"
@@ -25,7 +27,7 @@ const vi_ = getDictionary("vi")
 const hex = (digits: string) => `#${digits}`
 
 describe("SiteHeader markup", () => {
-  test("wordmark, the four sections with Soon on Features and Pricing, then the four controls in order", () => {
+  test("wordmark, sections, then accent, theme, language and CTA in one navigation row", () => {
     const out = renderToStaticMarkup(<SiteHeader lang="en" />)
     expect(out).toMatch(/<a[^>]*href="\/"[^>]*>werewolf-ui<\/a>/)
     const links = [...out.matchAll(/<a[^>]*href="(\/[^"]*)"[^>]*>(.*?)<\/a>/g)].map((m) => [
@@ -55,11 +57,11 @@ describe("SiteHeader markup", () => {
       expect(out).toContain(label)
   })
 
-  test("the section links also sit in the menu sheet below lg, behind a named button", () => {
+  test("the section links also sit in the menu sheet below xl, behind a named button", () => {
     const out = renderToStaticMarkup(<SiteHeader lang="en" />)
     const tag = (re: RegExp) => out.match(re)?.[0] ?? ""
-    expect(tag(/<button[^>]*aria-label="Open navigation"[^>]*>/)).toContain("lg:hidden")
-    expect(tag(/<nav[^>]*aria-label="Main"[^>]*>/)).toContain("hidden lg:block")
+    expect(tag(/<button[^>]*aria-label="Open navigation"[^>]*>/)).toContain("xl:hidden")
+    expect(tag(/<nav[^>]*aria-label="Main"[^>]*>/)).toContain("hidden xl:block")
   })
 
   test("there is no search box yet", () => {
@@ -118,14 +120,59 @@ describe("header controls in the browser", () => {
       input.dispatchEvent(new Event("input", { bubbles: true }))
     })
 
-  test("the mode switch has three named icon-only tabs, applies the choice and saves it", async () => {
+  test("the segmented mode switch applies and restores the selected preference", async () => {
     await act(async () => root.render(<ThemeSwitch dict={en.header} />))
     const tabs = [...container.querySelectorAll('[role="tab"]')]
     expect(tabs.map((t) => t.getAttribute("aria-label"))).toEqual(["System", "Light", "Dark"])
     expect(container.querySelector('[role="tablist"]')!.getAttribute("aria-label")).toBe("Theme")
+    expect(container.querySelector('[role="tablist"]')!.getAttribute("data-variant")).toBe("segmented")
     await press(tabs[1])
+    expect(tabs[1].getAttribute("aria-selected")).toBe("true")
     expect(document.documentElement.getAttribute("data-theme")).toBe("light")
     expect(JSON.parse(localStorage.getItem(PREFS_KEY)!).theme).toBe("light")
+    await act(async () => root.render(null))
+    await act(async () => root.render(<ThemeSwitch dict={en.header} />))
+    expect(container.querySelector('[aria-label="Light"]')?.getAttribute("aria-selected")).toBe("true")
+  })
+
+  test("sidebar follows the page area and opens the category of a newly visited component", async () => {
+    const shell = () => <DocsShell nav={navFor("en", en)} componentNav={navFor("en", en, "components")}
+      label="Docs" menuLabel="Docs menu" componentLabel="Components" componentMenuLabel="Components menu" copyPage={null}><p>Page</p></DocsShell>
+    pathname = "/components"
+    await act(async () => root.render(shell()))
+    const categories = [...container.querySelectorAll("details")]
+    expect(categories).toHaveLength(7)
+    expect(categories.every((category) => !category.open)).toBe(true)
+    pathname = "/en/components/button"
+    await act(async () => root.render(shell()))
+    expect(container.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe("/components/button")
+    expect(container.querySelector('a[href="/components/button"]')!.closest("details")!.open).toBe(true)
+    expect(container.querySelector('a[href="/docs/installation"]')).toBeNull()
+    pathname = "/docs/tokens"
+    await act(async () => root.render(shell()))
+    expect(container.querySelector('a[href="/docs/installation"]')).not.toBeNull()
+    expect(container.querySelector('a[href="/components/button"]')).toBeNull()
+    pathname = "/components/button"
+    await act(async () => root.render(shell()))
+    expect(container.querySelector('a[href="/docs/installation"]')).toBeNull()
+    const actions = container.querySelector('a[href="/components/button"]')!.closest("details")!
+    expect(actions.open).toBe(true)
+    const forms = container.querySelector('a[href="/components/input"]')!.closest("details")!
+    expect(forms.open).toBe(false)
+    await act(async () => {
+      actions.open = false
+      actions.dispatchEvent(new Event("toggle"))
+    })
+    expect(actions.open).toBe(false)
+    pathname = "/components/input"
+    await act(async () => root.render(shell()))
+    expect(forms.open).toBe(true)
+    expect(container.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe("/components/input")
+    pathname = "/vi/components/command"
+    await act(async () => root.render(<DocsShell nav={navFor("vi", vi_)} componentNav={navFor("vi", vi_, "components")}
+      label="Tài liệu" menuLabel="Menu tài liệu" componentLabel="Component" componentMenuLabel="Menu component" copyPage={null}><p>Page</p></DocsShell>))
+    expect(container.querySelector('a[href="/vi/components/command"]')!.closest("details")!.open).toBe(true)
+    expect(container.querySelector('a[href="/vi/docs/installation"]')).toBeNull()
   })
 
   test("the language switch saves a cookie and goes to the same page in the other language", async () => {
@@ -153,6 +200,7 @@ describe("header controls in the browser", () => {
     await act(async () => root.render(<AccentPicker dict={en.accent} />))
     const trigger = container.querySelector('[data-slot="color-picker-trigger"]') as HTMLElement
     expect(trigger.getAttribute("aria-label")).toBe(`Accent color, ${hex("111111")}`)
+    expect([...trigger.querySelectorAll("span")].filter((span) => !span.classList.contains("sr-only")).map((span) => span.textContent).join("")).toBe("Accent")
     await press(trigger)
     await settle()
     // The default accent is flipped in dark mode, so the panel already explains it.

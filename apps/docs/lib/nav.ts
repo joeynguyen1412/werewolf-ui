@@ -3,7 +3,7 @@ import type { Dictionary } from "@/lib/dictionaries"
 import { localePath, type Lang } from "@/lib/i18n"
 
 export type NavItem = { title: string; href: string }
-export type NavGroup = { label: string; items: NavItem[] }
+export type NavGroup = { label: string; items: NavItem[]; collapsible?: boolean }
 
 type RegistryItem = {
   name: string
@@ -45,12 +45,17 @@ export const docsPath = (page: string) => `/docs/${page}`
 export const componentPath = (name: string) => `/components/${name}`
 export const componentHref = (name: string, lang: Lang = "en") => localePath(lang, componentPath(name))
 
-/** The docs sidebar: Get started, Foundations, then one section per component group. */
-export function navFor(lang: Lang, dict: Dictionary): NavGroup[] {
+/** Guides and components have separate sidebars. */
+export function navFor(lang: Lang, dict: Dictionary, area: "docs" | "components" = "docs"): NavGroup[] {
   const item = (title: string, path: string): NavItem => ({
     title,
     href: localePath(lang, path),
   })
+  if (area === "components") return COMPONENT_GROUPS.map((group) => ({
+    label: dict.groups[group],
+    collapsible: true,
+    items: componentsIn(group).map((c) => item(c.title, componentPath(c.name))),
+  }))
   return [
     {
       label: dict.nav.getStarted,
@@ -65,10 +70,6 @@ export function navFor(lang: Lang, dict: Dictionary): NavGroup[] {
         item(dict.nav.tokens, docsPath("tokens")),
       ],
     },
-    ...COMPONENT_GROUPS.map((group) => ({
-      label: dict.groups[group],
-      items: componentsIn(group).map((c) => item(c.title, componentPath(c.name))),
-    })),
   ]
 }
 

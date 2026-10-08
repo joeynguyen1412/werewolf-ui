@@ -1,0 +1,69 @@
+"use client"
+
+import * as React from "react"
+import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon, XIcon } from "@phosphor-icons/react"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+
+type AlertVariant = "info" | "success" | "warning" | "danger"
+const alertClassName = "flex items-start gap-md rounded-container border p-lg font-sans text-sm"
+const alertColors: Record<AlertVariant, string> = {
+  info: "border-border-blue bg-background-blue text-text-blue",
+  success: "border-border-success bg-background-success text-text-success",
+  warning: "border-border-warning bg-background-warning text-text-warning",
+  danger: "border-border-danger bg-background-danger text-text-danger",
+}
+const alertIconColors: Record<AlertVariant, string> = {
+  info: "[&_svg]:text-text-blue",
+  success: "[&_svg]:text-text-success",
+  warning: "[&_svg]:text-text-warning",
+  danger: "[&_svg]:text-text-danger",
+}
+const alertIcons = { info: InfoIcon, success: CheckCircleIcon, warning: WarningIcon, danger: WarningCircleIcon }
+const alertCloseClassName = [
+  "relative inline-flex size-5 shrink-0 items-center justify-center rounded-inner",
+  "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
+  "transition-[background-color] duration-fast ease-standard hover:overlay-hover active:overlay-pressed",
+  "outline-hidden focus-visible:focus-ring",
+].join(" ")
+
+type AlertProps = Omit<React.ComponentProps<"section">, "title"> & {
+  variant?: AlertVariant
+  title: React.ReactNode
+  icon?: React.ReactNode
+  action?: React.ReactNode
+} & (
+  | { dismissible?: false; dismissLabel?: never; onDismiss?: never }
+  | { dismissible: true; dismissLabel: string; onDismiss: () => void }
+)
+
+function Alert({
+  className, variant = "info", title, icon, action, children, dismissible = false, dismissLabel, onDismiss,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  ...props
+}: AlertProps) {
+  const titleId = React.useId()
+  const Icon = alertIcons[variant]
+
+  return (
+    <section
+      data-slot="alert"
+      data-variant={variant}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : titleId)}
+      className={cn(alertClassName, alertColors[variant], className)}
+      {...props}
+    >
+      {icon !== null && <span data-slot="alert-icon" aria-hidden="true" className={cn("shrink-0", alertIconColors[variant])}>{icon ?? <Icon size={20} weight="regular" />}</span>}
+      <div data-slot="alert-content" className="flex min-w-0 flex-1 flex-col gap-xs">
+        <h3 data-slot="alert-title" id={titleId} className="font-medium">{title}</h3>
+        {children != null && <div data-slot="alert-body" className="text-sm">{children}</div>}
+        {action != null && <div data-slot="alert-actions" className="py-xs">{action}</div>}
+      </div>
+      {dismissible && <button data-slot="alert-close" type="button" aria-label={dismissLabel} className={alertCloseClassName} onClick={onDismiss}><XIcon size={16} weight="regular" aria-hidden="true" /></button>}
+    </section>
+  )
+}
+
+export { Alert, type AlertProps, type AlertVariant }

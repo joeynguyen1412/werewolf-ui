@@ -3,6 +3,7 @@ import type { ComponentSpec } from "@/lib/spec"
 
 import accordionSpec from "@/specs/accordion.spec.json"
 import alertDialogSpec from "@/specs/alert-dialog.spec.json"
+import alertSpec from "@/specs/alert.spec.json"
 import avatarSpec from "@/specs/avatar.spec.json"
 import badgeSpec from "@/specs/badge.spec.json"
 import breadcrumbSpec from "@/specs/breadcrumb.spec.json"
@@ -12,12 +13,16 @@ import cardSpec from "@/specs/card.spec.json"
 import checkboxSpec from "@/specs/checkbox.spec.json"
 import colorPickerSpec from "@/specs/color-picker.spec.json"
 import comboboxSpec from "@/specs/combobox.spec.json"
+import commandSpec from "@/specs/command.spec.json"
 import datePickerSpec from "@/specs/date-picker.spec.json"
 import dialogSpec from "@/specs/dialog.spec.json"
 import dropdownMenuSpec from "@/specs/dropdown-menu.spec.json"
+import emptyStateSpec from "@/specs/empty-state.spec.json"
 import fieldSpec from "@/specs/field.spec.json"
 import inputSpec from "@/specs/input.spec.json"
+import kbdSpec from "@/specs/kbd.spec.json"
 import labelSpec from "@/specs/label.spec.json"
+import linkSpec from "@/specs/link.spec.json"
 import metadataSpec from "@/specs/metadata.spec.json"
 import paginationSpec from "@/specs/pagination.spec.json"
 import popoverSpec from "@/specs/popover.spec.json"
@@ -35,12 +40,15 @@ import tableSpec from "@/specs/table.spec.json"
 import tabsSpec from "@/specs/tabs.spec.json"
 import textareaSpec from "@/specs/textarea.spec.json"
 import toastSpec from "@/specs/toast.spec.json"
+import toggleGroupSpec from "@/specs/toggle-group.spec.json"
+import toggleSpec from "@/specs/toggle.spec.json"
 import tokenSpec from "@/specs/token.spec.json"
 import tokenizerSpec from "@/specs/tokenizer.spec.json"
 import tooltipSpec from "@/specs/tooltip.spec.json"
 
 export const SPECS: Record<string, ComponentSpec> = {
   accordion: accordionSpec as ComponentSpec,
+  alert: alertSpec as ComponentSpec,
   "alert-dialog": alertDialogSpec as ComponentSpec,
   avatar: avatarSpec as ComponentSpec,
   badge: badgeSpec as ComponentSpec,
@@ -51,12 +59,16 @@ export const SPECS: Record<string, ComponentSpec> = {
   checkbox: checkboxSpec as ComponentSpec,
   "color-picker": colorPickerSpec as ComponentSpec,
   combobox: comboboxSpec as ComponentSpec,
+  command: commandSpec as ComponentSpec,
   "date-picker": datePickerSpec as ComponentSpec,
   dialog: dialogSpec as ComponentSpec,
   "dropdown-menu": dropdownMenuSpec as ComponentSpec,
+  "empty-state": emptyStateSpec as ComponentSpec,
   field: fieldSpec as ComponentSpec,
   input: inputSpec as ComponentSpec,
+  kbd: kbdSpec as ComponentSpec,
   label: labelSpec as ComponentSpec,
+  link: linkSpec as ComponentSpec,
   metadata: metadataSpec as ComponentSpec,
   pagination: paginationSpec as ComponentSpec,
   popover: popoverSpec as ComponentSpec,
@@ -64,8 +76,8 @@ export const SPECS: Record<string, ComponentSpec> = {
   "radio-group": radioGroupSpec as ComponentSpec,
   select: selectSpec as ComponentSpec,
   separator: separatorSpec as ComponentSpec,
-  // Its compound variants bind a different corner per side, so the JSON type is a union and needs the wider cast.
-  sheet: sheetSpec as unknown as ComponentSpec,
+  // Schema tests validate the compound-corner JSON; the intersection preserves its inferred union and the docs interface.
+  sheet: sheetSpec as typeof sheetSpec & ComponentSpec,
   sidebar: sidebarSpec as ComponentSpec,
   skeleton: skeletonSpec as ComponentSpec,
   slider: sliderSpec as ComponentSpec,
@@ -75,6 +87,8 @@ export const SPECS: Record<string, ComponentSpec> = {
   tabs: tabsSpec as ComponentSpec,
   textarea: textareaSpec as ComponentSpec,
   toast: toastSpec as ComponentSpec,
+  toggle: toggleSpec as ComponentSpec,
+  "toggle-group": toggleGroupSpec as ComponentSpec,
   token: tokenSpec as ComponentSpec,
   tokenizer: tokenizerSpec as ComponentSpec,
   tooltip: tooltipSpec as ComponentSpec,

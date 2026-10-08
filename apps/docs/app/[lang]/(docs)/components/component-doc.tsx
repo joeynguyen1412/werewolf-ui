@@ -34,7 +34,7 @@ import { registryItemUrl } from "@/lib/site-url.mjs"
 import { OnThisPage } from "@/components/on-this-page"
 
 // Headings clear the sticky bar (settings from md, the menu bar below md) when reached through an anchor link.
-const anchorClassName = "scroll-mt-(--spacing-4xl)"
+const anchorClassName = "scroll-mt-[calc(var(--site-header-height,8rem)+var(--size-element-lg)+var(--spacing-lg))] md:scroll-mt-[calc(var(--site-header-height,8rem)+var(--spacing-lg))]"
 
 const DocText = React.createContext(getDictionary("en").componentDoc)
 const useText = () => React.useContext(DocText)
@@ -81,7 +81,7 @@ function Section({ id, className, children }: { id: SectionId; className?: strin
   const t = useText()
   return (
     <section aria-labelledby={id} className={cn("flex flex-col gap-lg", className)}>
-      <h2 id={id} className={cn(anchorClassName, "text-heading-3")}>
+      <h2 data-doc-heading id={id} className={cn(anchorClassName, "text-heading-3")}>
         {t.sections[id]}
       </h2>
       {children}
@@ -151,7 +151,7 @@ function VariantGroup({
   return (
     <section aria-labelledby={id} className="flex flex-col gap-md">
       <div className="flex flex-col gap-xs">
-        <h3 id={id} className={cn(anchorClassName, "font-mono text-md font-medium text-text-primary")}>
+        <h3 data-doc-heading id={id} className={cn(anchorClassName, "font-mono text-md font-medium text-text-primary")}>
           {prop}
         </h3>
         <p className="max-w-prose text-sm text-text-secondary">{description}</p>
@@ -217,16 +217,38 @@ function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: st
   )
 }
 
+function useExampleValues(initialOpen: boolean) {
+  const [open, setOpen] = React.useState(initialOpen)
+  const [commandOpen, setCommandOpen] = React.useState(false)
+  const [alertVisible, setAlertVisible] = React.useState(true)
+  const [selectedCommand, setSelectedCommand] = React.useState("")
+  const values = {
+    ...exampleHandlers,
+    open,
+    setOpen,
+    commandOpen,
+    setCommandOpen,
+    openCommand: () => setCommandOpen(true),
+    dismissAlert: () => setAlertVisible(false),
+    selectCommand: (value: string) => setSelectedCommand(value),
+  }
+  return { values, alertVisible, setAlertVisible, selectedCommand }
+}
+
 function PreviewSection({ spec }: { spec: ComponentSpec }) {
+  const t = useText()
   const controls = React.useMemo(() => controlsFor(spec), [spec])
   const defaults = React.useMemo(() => defaultValues(controls), [controls])
   const [values, setValues] = React.useState<Values>(defaults)
   const inactive = inactiveControls(spec.name, values)
   const tree = previewTree(spec, values)
   const code = previewCode(tree)
-  const [open, setOpen] = React.useState(true)
+  const example = useExampleValues(true)
   // Something shown by state (a toast that closed on its own) shows again when a control changes.
-  React.useEffect(() => setOpen(true), [values])
+  React.useEffect(() => {
+    example.values.setOpen(true)
+    example.setAlertVisible(true)
+  }, [values, example.values.setOpen, example.setAlertVisible])
 
   const reset = () => setValues(defaults)
 
@@ -237,8 +259,9 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
       <DemoCell code={code} labelledBy="preview">
         {/* A component with nothing to change in its preview (Breadcrumb) gets no panel, and the demo the full width. */}
         <div className={cn("grid", controls.length > 0 && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
-          <div className="flex min-h-[240px] items-center justify-center p-xl">
-            {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open, setOpen } })}
+          <div key={JSON.stringify(values)} className="flex min-h-[240px] flex-col items-center justify-center gap-md p-xl">
+            {(spec.name !== "alert" || example.alertVisible) && renderJsx(tree, { components: scopeComponents, values: example.values })}
+            {spec.name === "command" && example.selectedCommand && <p role="status" className="text-sm text-text-secondary">{t.selected}: {example.selectedCommand}</p>}
           </div>
           {controls.length > 0 && (
             <ControlsPanel
@@ -380,12 +403,14 @@ function ExamplesSection({ spec }: { spec: ComponentSpec }) {
 }
 
 function ExampleCard({ title, description, code }: { title: string; description?: string; code: string }) {
+  const t = useText()
   const tree = React.useMemo(() => parseJsx(code), [code])
+  const example = useExampleValues(true)
   const id = exampleId(title)
   return (
     <div className="flex flex-col gap-md">
       <div className="flex flex-col gap-xs">
-        <h3 id={id} className={cn(anchorClassName, "text-md font-medium text-text-primary")}>
+        <h3 data-doc-heading id={id} className={cn(anchorClassName, "text-md font-medium text-text-primary")}>
           {title}
         </h3>
         {description && <p className="text-sm text-text-secondary">{description}</p>}
@@ -393,10 +418,11 @@ function ExampleCard({ title, description, code }: { title: string; description?
       <DemoCell code={previewCode(tree)} labelledBy={id}>
         <div className="flex min-h-[120px] flex-wrap items-center justify-center gap-md p-xl">
           {/* Shown by state, an example (a toast) stays open, so it can be read next to its code. */}
-          {renderJsx(tree, {
+          {renderJsx(example.alertVisible ? tree : tree.filter((node) => node.type !== "element" || node.name !== "Alert"), {
             components: scopeComponents,
-            values: { ...exampleHandlers, open: true, setOpen: () => {} },
+            values: { ...example.values, open: true, setOpen: () => {} },
           })}
+          {example.selectedCommand && <p role="status" className="text-sm text-text-secondary">{t.selected}: {example.selectedCommand}</p>}
         </div>
       </DemoCell>
     </div>

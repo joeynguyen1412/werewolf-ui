@@ -365,6 +365,11 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
   })
 
   const hidden: Record<string, string[]> = {
+    alert: ["dismissLabel"],
+    toggle: ["pressed"],
+    "toggle-group": ["value", "defaultValue", "loop"],
+    link: ["asChild", "href", "target", "rel"],
+    command: ["label", "search", "loop", "open", "defaultOpen", "title", "description", "heading", "value", "textValue"],
     checkbox: ["name", "value", "required"],
     "color-picker": ["name"],
     switch: ["name", "value", "required"],

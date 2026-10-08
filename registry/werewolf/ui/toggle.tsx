@@ -1,0 +1,66 @@
+"use client"
+
+import * as React from "react"
+import * as TogglePrimitive from "@radix-ui/react-toggle"
+import { cva, type VariantProps } from "class-variance-authority"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+
+const toggleVariants = cva(
+  [
+    "relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none",
+    "rounded-element border border-transparent font-sans font-medium text-text-primary [&_svg]:text-icon-primary",
+    "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
+    "transition-[color,background-color,border-color,scale] duration-fast ease-standard",
+    "motion-safe:active:scale-pressed outline-hidden focus-visible:focus-ring",
+    "hover:overlay-hover active:overlay-pressed",
+    "data-[state=on]:bg-accent-muted data-[state=on]:text-text-on-muted data-[state=on]:[&_svg]:text-icon-accent",
+    "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
+    // Selected styles are more specific than disabled alone, so selected disabled items bind the disabled pair too.
+    "data-[state=on]:disabled:bg-background-disabled data-[state=on]:disabled:text-text-disabled data-[state=on]:disabled:[&_svg]:text-icon-disabled",
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+  ],
+  {
+    variants: {
+      variant: {
+        default: "bg-transparent",
+        outline: "border-border bg-background-surface",
+      },
+      size: {
+        sm: "h-element-sm gap-xs px-md text-sm [&_svg:not([class*='size-'])]:size-4",
+        md: "h-element-md gap-sm px-lg text-md [&_svg:not([class*='size-'])]:size-4",
+        lg: "h-element-lg gap-sm px-xl text-lg [&_svg:not([class*='size-'])]:size-5",
+      },
+      iconOnly: {
+        true: "aspect-square px-0",
+        false: "",
+      },
+    },
+    defaultVariants: { variant: "default", size: "md", iconOnly: false },
+  }
+)
+
+type ToggleStyleProps = Omit<VariantProps<typeof toggleVariants>, "iconOnly">
+type ToggleIconProps =
+  | { iconOnly?: false }
+  | {
+      iconOnly: true
+      "aria-label": string
+    }
+type ToggleProps = Omit<React.ComponentProps<typeof TogglePrimitive.Root>, "asChild"> & ToggleStyleProps & ToggleIconProps
+
+function Toggle({ className, variant = "default", size = "md", iconOnly = false, type = "button", ...props }: ToggleProps) {
+  return (
+    <TogglePrimitive.Root
+      data-slot="toggle"
+      data-variant={variant}
+      data-size={size}
+      data-icon-only={iconOnly || undefined}
+      type={type}
+      className={cn(toggleVariants({ variant, size, iconOnly }), className)}
+      {...props}
+    />
+  )
+}
+
+export { Toggle, toggleVariants, type ToggleProps, type ToggleStyleProps, type ToggleIconProps }

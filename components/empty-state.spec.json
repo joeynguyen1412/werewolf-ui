@@ -1,0 +1,92 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "empty-state",
+  "title": "EmptyState",
+  "description": "A named section for an empty successful result. It shows a title with an optional description, decorative icon and caller-supplied action. Compose it inside an existing container.",
+  "status": "draft",
+  "element": "section",
+  "a11y": {
+    "role": "region",
+    "keyboard": [],
+    "notes": [
+      "The title names the section unless aria-label or aria-labelledby provides a different name.",
+      "No live region is added by default. A caller can set role=\"status\" when results change.",
+      "The icon is decorative. Title and description explain the empty result."
+    ]
+  },
+  "anatomy": {
+    "root": "Centered named section with token spacing and no card border.",
+    "title": "Heading that names the section by default.",
+    "description": "Optional secondary text explaining why the result is empty.",
+    "icon": "Optional decorative icon in the secondary icon color.",
+    "actions": "Caller-supplied action such as Button or Link."
+  },
+  "props": {
+    "title": {
+      "type": "node",
+      "description": "Short heading naming the empty result.",
+      "required": true
+    },
+    "description": {
+      "type": "node",
+      "description": "Explanation or next step for the empty result."
+    },
+    "icon": {
+      "type": "node",
+      "description": "Decorative icon supplied by the caller."
+    },
+    "action": {
+      "type": "node",
+      "description": "Caller-supplied action that helps the user proceed."
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "padding": "spacing-2xl",
+        "gap": "spacing-lg",
+        "font-family": "font-family-sans"
+      },
+      "title": {
+        "color": "color-text-primary",
+        "font-size": "font-size-lg",
+        "font-weight": "font-weight-medium"
+      },
+      "description": {
+        "color": "color-text-secondary",
+        "font-size": "font-size-sm"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "actions": {
+        "gap": "spacing-sm"
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Explain why there is no content and give a useful next step.",
+      "Use a first-use message before any content exists and a different message when filters hide content.",
+      "Compose inside an existing page section or Card."
+    ],
+    "dont": [
+      "Do not use an empty state for loading or errors.",
+      "Do not add a second card border around the component.",
+      "Do not announce static empty sections as live regions."
+    ]
+  },
+  "examples": [
+    {
+      "title": "First use",
+      "code": "<EmptyState title=\"No projects yet\" description=\"Create a project to keep your ideas and files together.\" icon={<TrayIcon size={20} weight=\"regular\" />} action={<Button>Create project</Button>} />"
+    },
+    {
+      "title": "Filtered results",
+      "code": "<EmptyState title=\"No matching projects\" description=\"Try another search or clear the filters to see all projects.\" icon={<MagnifyingGlassIcon size={20} weight=\"regular\" />} action={<Link href=\"#all-projects\">View all projects</Link>} />"
+    }
+  ]
+}
