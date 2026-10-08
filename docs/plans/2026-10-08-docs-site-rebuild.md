@@ -253,10 +253,15 @@ Replaces Blocks (Joey, 2026-10-08).
 
 - Badge: `Coming soon`
 - H1: `Features`
-- Body: `This page isn't ready yet.`
+- Intro: `Coming to this page:`
+- List:
+  - `Ready-made blocks for common use cases, built from the same components and tokens.`
+  - `Charts built on the same tokens.`
+  - `Components for mobile screens.`
+- Closing line: `More will follow after these.`
 - Link: **Browse components** to `/components`
 
-No email signup on this page: there is nothing to send it to yet. The body stays one neutral line until Joey says what Features will show.
+Scope from Joey (2026-10-08): ready-made blocks, charts, mobile components, with more later. No launch dates and no email signup: there is nothing to send it to yet. Items are plain text, not links, until each one ships.
 
 ## 10. Pricing (coming soon)
 
@@ -279,6 +284,5 @@ SEO for the two languages (Marketer):
 
 ## 12. Open items
 
-1. What the Features page will show: Joey, when he's ready.
-2. Home H1: Marketer picked one, with two backups (section 3). Joey can swap.
-3. Joey's own line on the home page, in English and Vietnamese.
+1. Home H1: Marketer picked one, with two backups (section 3). Joey can swap.
+2. Joey's own line on the home page, in English and Vietnamese.

@@ -144,7 +144,12 @@ Index intro: `[count] component, cùng dựng trên một bộ token. Mở từn
 
 - Badge: `Sắp có`
 - H1: `Tính năng`
-- Body: `Trang này chưa xong.`
+- Intro: `Trang này sẽ có:`
+- List:
+  - `Block dựng sẵn cho các trường hợp dùng phổ biến, ghép từ chính các component và token của Werewolf.`
+  - `Chart dùng chung bộ token.`
+  - `Component cho màn hình mobile.`
+- Closing line: `Sau các mục này sẽ còn thêm.`
 - Link: **Xem các component**
 
 ## 10. Pricing (coming soon)
