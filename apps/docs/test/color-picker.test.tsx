@@ -298,6 +298,33 @@ describe("ColorPicker in the browser", () => {
     expect(document.querySelector('[data-slot="color-picker-hex"] label')!.textContent).toBe("Mã hex")
   })
 
+  test("title, hexPlaceholder, hexError and children render in the panel", async () => {
+    await act(async () =>
+      root.render(
+        <ColorPicker aria-label="Accent color" title="Accent" hexPlaceholder="#111111" hexError="Use a 6-digit hex." defaultOpen>
+          <button data-testid="reset">Reset</button>
+        </ColorPicker>
+      )
+    )
+    const content = q('[data-slot="color-picker-content"]')
+    expect(content.firstElementChild!.textContent).toBe("Accent")
+    expect(hexInput().placeholder).toBe("#111111")
+    expect(content.lastElementChild!.getAttribute("data-testid")).toBe("reset")
+    expect(document.querySelector('[role="alert"]')).toBeNull()
+    await type(hexInput(), "#12")
+    const alert = document.querySelector('[role="alert"]')!
+    expect(alert.textContent).toBe("Use a 6-digit hex.")
+    expect(hexInput().getAttribute("aria-describedby")).toBe(alert.id)
+  })
+
+  test("below md the title is the visible name of the sheet", async () => {
+    window.innerWidth = 375
+    await act(async () => root.render(<ColorPicker aria-label="Accent color" title="Accent" defaultOpen />))
+    const title = document.querySelector('[data-slot="sheet-title"]')!
+    expect(title.textContent).toBe("Accent")
+    expect(title.className).not.toContain("sr-only")
+  })
+
   test("controlled: follows value, and onValueChange reports what the picker wants", async () => {
     const changes: string[] = []
     function Controlled() {

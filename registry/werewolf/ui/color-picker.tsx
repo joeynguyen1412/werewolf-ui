@@ -126,6 +126,10 @@ const colorPickerHexFieldClassName = "rounded-element font-mono in-data-invalid:
 
 const colorPickerHexRowClassName = "flex flex-col gap-xs"
 
+const colorPickerHexErrorClassName = "font-sans text-sm text-text-danger"
+
+const colorPickerTitleClassName = "font-sans text-md font-medium text-text-primary"
+
 const colorPickerSwatchesClassName = "flex flex-wrap gap-xs"
 
 // A preset is 20px in the Popover and the lg control height in the Sheet, both with the swatch's edge.
@@ -205,6 +209,8 @@ type ColorPickerContextValue = {
   saturationLabel: string
   brightnessLabel: string
   hexLabel: string
+  hexPlaceholder: string | undefined
+  hexError: string | undefined
   showHexField: boolean
   swatches: string[]
   areaThumbRef: React.RefObject<HTMLDivElement | null>
@@ -415,9 +421,10 @@ function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function ColorPickerInput() {
-  const { state, hexLabel, isDesktop, revertHexRef } = useColorPicker()
+  const { state, hexLabel, hexPlaceholder, hexError, isDesktop, revertHexRef } = useColorPicker()
   const { hex, hsv, apply, commit } = state
   const id = React.useId()
+  const errorId = `${id}-error`
   const [draft, setDraft] = React.useState<string | null>(null)
   const text = draft ?? hex
   const invalid = draft !== null && normalizeHex(draft) === null
@@ -452,7 +459,9 @@ function ColorPickerInput() {
         spellCheck={false}
         autoComplete="off"
         value={text}
+        placeholder={hexPlaceholder}
         aria-invalid={invalid || undefined}
+        aria-describedby={invalid && hexError ? errorId : undefined}
         leadingIcon={<Swatch color={hex} size={isDesktop ? "sm" : "lg"} className="pointer-events-none" />}
         className={colorPickerHexFieldClassName}
         onChange={(e) => setDraft(e.target.value)}
@@ -464,6 +473,11 @@ function ColorPickerInput() {
           }
         }}
       />
+      {invalid && hexError && (
+        <p id={errorId} role="alert" className={colorPickerHexErrorClassName}>
+          {hexError}
+        </p>
+      )}
     </div>
   )
 }
@@ -529,6 +543,14 @@ type ColorPickerProps = React.AriaAttributes &
     saturationLabel?: string
     brightnessLabel?: string
     hexLabel?: string
+    /** Placeholder of the hex field. */
+    hexPlaceholder?: string
+    /** Shown under the hex field, with role alert, while the typed text is not a color. */
+    hexError?: string
+    /** A visible heading at the top of the panel. It also names the Sheet below md. */
+    title?: string
+    /** App-specific content under the presets: a reset link, a help line, export buttons. */
+    children?: React.ReactNode
     disabled?: boolean
     invalid?: boolean
     /** Form field name. Renders a hidden input with the committed hex. */
@@ -554,6 +576,10 @@ function ColorPicker({
   saturationLabel = "saturation",
   brightnessLabel = "brightness",
   hexLabel = "Hex",
+  hexPlaceholder,
+  hexError,
+  title,
+  children,
   disabled = false,
   invalid = false,
   name,
@@ -588,6 +614,8 @@ function ColorPicker({
     saturationLabel,
     brightnessLabel,
     hexLabel,
+    hexPlaceholder,
+    hexError,
     showHexField,
     swatches,
     areaThumbRef,
@@ -624,10 +652,12 @@ function ColorPicker({
 
   const Panel = (
     <>
+      {isDesktop && title && <p className={colorPickerTitleClassName}>{title}</p>}
       <ColorPickerArea />
       <ColorPickerHue />
       {showHexField && <ColorPickerInput />}
       <ColorPickerSwatches />
+      {children}
     </>
   )
 
@@ -681,7 +711,7 @@ function ColorPicker({
                 if (revertHexRef.current?.()) e.preventDefault()
               }}
             >
-              <SheetTitle className="sr-only">{ariaLabel ?? ariaLabelledby}</SheetTitle>
+              <SheetTitle className={title ? undefined : "sr-only"}>{title ?? ariaLabel ?? ariaLabelledby}</SheetTitle>
               {Panel}
             </SheetContent>
           </Sheet>

@@ -164,6 +164,22 @@
       "default": "Hex",
       "description": "Visible label of the hex field."
     },
+    "hexPlaceholder": {
+      "type": "string",
+      "description": "Placeholder of the hex field."
+    },
+    "hexError": {
+      "type": "string",
+      "description": "Shown under the hex field, with role=\"alert\", while the typed text is not a color. Pass it translated."
+    },
+    "title": {
+      "type": "string",
+      "description": "A visible heading at the top of the panel. It also names the Sheet below md; without it the Sheet is named by aria-label, visually hidden."
+    },
+    "children": {
+      "type": "node",
+      "description": "App-specific content under the presets, such as a reset link, a help line or export buttons. The component itself holds no copy beyond its label props."
+    },
     "disabled": {
       "type": "boolean",
       "default": false,
