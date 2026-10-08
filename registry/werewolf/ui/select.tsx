@@ -43,7 +43,7 @@ const selectContentClassName = [
 
 const selectItemClassName = [
   "flex h-element-md w-full cursor-default items-center justify-between gap-sm select-none",
-  "rounded-inner px-sm text-md text-text-primary",
+  "rounded-item px-sm text-md text-text-primary",
   "outline-hidden data-highlighted:overlay-hover",
 ].join(" ")
 

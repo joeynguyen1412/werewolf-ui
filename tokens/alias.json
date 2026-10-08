@@ -525,6 +525,11 @@
       "$type": "dimension",
       "$value": "{_derived.radius.inner}"
     },
+    "item": {
+      "$type": "dimension",
+      "$value": "{_derived.radius.item}",
+      "$description": "Rows inside a container with spacing-xs padding and a 1px border (menu items, select options): radius-container minus 5px, so the corners are concentric."
+    },
     "element": {
       "$type": "dimension",
       "$value": "{_derived.radius.element}"

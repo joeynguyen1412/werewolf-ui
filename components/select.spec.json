@@ -133,7 +133,7 @@
         "height": "size-element-md",
         "padding-inline": "spacing-sm",
         "gap": "spacing-sm",
-        "border-radius": "radius-inner",
+        "border-radius": "radius-item",
         "font-size": "font-size-md",
         "color": "color-text-primary"
       },

@@ -39,7 +39,7 @@ Naming: path segments joined with `-`, `DEFAULT` dropped (`color.border.DEFAULT`
   - Gloss layers (glossy Button): white highlight and black shade on accent and danger, each at the highest alpha up to 0.2 where the on-color keeps 4.5:1, also under that solid's hover and pressed; 0 when none does. Top and bottom must differ by OKLCH L >= 0.05; when they don't at 0.2, the cap rises up to 0.3.
   - APCA comes from `colorjs.io` (MIT).
   - `deriveColors` throws if any check fails.
-- `radius-base` takes a preset (`sharp`, `default`, `pill`) or a px value. Preset steps (inner / element / container / page, px) signed off by Designer: `sharp` 2/4/6/8, `default` 4/8/12/16, `pill` 6/full/16/24; `full` is 9999.
+- `radius-base` takes a preset (`sharp`, `default`, `pill`) or a px value. Preset steps (inner / element / container / page, px) signed off by Designer: `sharp` 2/4/6/8, `default` 4/8/12/16, `pill` 6/full/16/24; `full` is 9999. `radius-item` is derived from the container step: `max(container - 5, 0)` (`sharp` 1, `default` 7, `pill` 11), for rows inside a `p-xs` container with a 1px border.
 - Non-color values (radius steps, sizes, type scale, shadows) are drafts on a 4px grid, pending Designer sign-off.
 - `tokens/chart-palette.json` order comes from the CVD / CIEDE2000 analysis in `theme.mjs`: red, blue, yellow, teal, green, orange, purple, then pink appended as series 8. The first 4 series reach dE00 >= 11.4 under protan, deutan and tritan simulation in both modes (tested >= 10). Series 5-7 fall to 5.3 / 2.2 / 1.5, so charts with more than 4 series need labels or patterns.
 - Shadows and easing are web only in v1. Colors are sRGB; Display P3 output is not done yet.

@@ -106,5 +106,7 @@ test('radius-base presets and px values', () => {
   assert.equal(radiusScale('sharp').inner, '2px');
   assert.equal(radiusScale('pill').inner, '6px');
   assert.equal(radiusScale('6px').container, '10px');
+  // radius-item: concentric with radius-container across the 5px inset (spacing-xs + 1px border)
+  assert.deepEqual(['sharp', 'default', 'pill', '6px', '0px'].map((v) => radiusScale(v).item), ['1px', '7px', '11px', '5px', '0px']);
   assert.throws(() => radiusScale('round'), /sharp, default, pill/);
 });

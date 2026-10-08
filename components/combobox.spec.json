@@ -146,7 +146,7 @@
       },
       "item": {
         "height": "size-element-md",
-        "border-radius": "radius-inner",
+        "border-radius": "radius-item",
         "padding-inline": "spacing-sm",
         "gap": "spacing-sm",
         "font-size": "font-size-md",

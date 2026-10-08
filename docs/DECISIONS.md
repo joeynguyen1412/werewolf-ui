@@ -238,3 +238,8 @@
 
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).
+
+## 2026-10-08: radius-item for menu rows (Chief of Staff, from Joey's review)
+
+- Joey saw menu items with sharper corners than the menu around them. Cause: DropdownMenu, Select and Combobox rows used `radius-inner` (4px default) inside `radius-container` (12px), but the rows sit 5px in (`p-xs` plus the 1px border), so a concentric corner is 7px. **Locked:** new token `radius-item` = `max(radius-container - 5px, 0)` (sharp 1, default 7, pill 11), used by DropdownMenu, Select and Combobox rows. DESIGN.md 8 and the design skill updated. `radius-inner` keeps its other uses.
+- Active sidebar item contrast with the violet seed, light mode (rest / hover / pressed on `accent-muted`): label `text-on-muted` 7.06 / 6.49 / 5.91, icon `icon-accent` 4.51 / 4.14 / 3.78. **Locked:** no `icon-on-muted` token. Reason: the icon meets 3:1 for graphical objects (WCAG 1.4.11) in every state, including on the rail where the icon is the only visible part of the item.
