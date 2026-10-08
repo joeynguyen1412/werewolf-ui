@@ -37,7 +37,8 @@ export function DocsShell({
   copyPage: React.ReactNode
   children: React.ReactNode
 }) {
-  const pathname = usePathname() ?? "/"
+  // Unprefixed English URLs are rewritten to /en on the server. Use the public path in both renders.
+  const pathname = (usePathname() ?? "/").replace(/^\/en(?=\/|$)/, "") || "/"
   const path = parsePathname(pathname).path
   const isComponents = path === "/components" || path.startsWith("/components/")
   return (

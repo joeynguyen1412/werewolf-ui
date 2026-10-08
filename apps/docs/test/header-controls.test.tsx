@@ -148,6 +148,11 @@ describe("header controls in the browser", () => {
     const categories = [...container.querySelectorAll("details")]
     expect(categories).toHaveLength(7)
     expect(categories.every((category) => !category.open)).toBe(true)
+    pathname = "/en/components/button"
+    await act(async () => root.render(shell()))
+    expect(container.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe("/components/button")
+    expect(container.querySelector('a[href="/components/button"]')!.closest("details")!.open).toBe(true)
+    expect(container.querySelector('a[href="/docs/installation"]')).toBeNull()
     pathname = "/docs/tokens"
     await act(async () => root.render(shell()))
     expect(container.querySelector('a[href="/docs/installation"]')).not.toBeNull()
