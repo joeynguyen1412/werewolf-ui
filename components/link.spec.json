@@ -74,9 +74,6 @@
         "gap": "spacing-xs",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
-      },
-      "icon": {
-        "color": "color-icon-secondary"
       }
     },
     "variants": {
@@ -84,11 +81,17 @@
         "default": {
           "root": {
             "color": "color-text-accent"
+          },
+          "icon": {
+            "color": "color-icon-accent"
           }
         },
         "subtle": {
           "root": {
             "color": "color-text-secondary"
+          },
+          "icon": {
+            "color": "color-icon-secondary"
           }
         }
       }
