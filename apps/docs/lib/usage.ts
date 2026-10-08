@@ -80,7 +80,6 @@ export const usage: Record<string, Usage> = {
     ],
     whenNot: [
       "Picking one date in a form, next to other fields. Use DatePicker.",
-      "Picking a week or a range of dates; the single-date pick is all there is so far.",
       "Showing events on their dates. This is a picker, not a schedule.",
     ],
   },
@@ -124,7 +123,6 @@ export const usage: Record<string, Usage> = {
     ],
     whenNot: [
       "A whole month on the page when the date is the point of the screen. Use Calendar.",
-      "Picking a week or a range of dates; the single-date pick is all there is so far.",
       "Entering a date as text, such as a birth date the user knows by heart. Use Input.",
     ],
   },

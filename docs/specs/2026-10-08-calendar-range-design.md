@@ -1,6 +1,6 @@
 # Calendar and DatePicker range selection: design
 
-Date: 2026-10-08. Status: draft, waiting for Joey's approval.
+Date: 2026-10-08. Status: approved by Chief of Staff (2026-10-08) as written; implemented in `feat/calendar-range`, pending review. Additions after approval are listed under "Changes during the build" at the end.
 
 ## Goal
 
@@ -146,3 +146,9 @@ Docs: Calendar and DatePicker previews have `mode` and `numberOfMonths` controls
 
 - The date library's range API (`resetOnSelect`, `excludeDisabled`, modifier class names) is specific to its current major version. The registry pins that major; tests cover the behavior, so a breaking minor would show up.
 - Two months below `sm` stack and make the popover tall. The default stays one month; the guidelines say to use two only where ranges often cross a month.
+
+## Changes during the build
+
+- Range end names (team review, 2026-10-08): the start and end day buttons add "start of range" and "end of range" to their accessible names. The date library names every day button with `aria-label`, which wins over any text inside the button, so the words join that label instead of an sr-only span. A one-day range gets both words. `rangeStartLabel` and `rangeEndLabel` on Calendar (passed through by DatePicker) replace the English defaults, since Calendar takes a locale.
+- A start without an end (the first click in an inline Calendar) is drawn like a single pick (`color-accent`, `radius-element`) through a custom modifier, because the date library sets the range end modifiers only once both ends exist.
+- The months row uses `gap-xl` between months.

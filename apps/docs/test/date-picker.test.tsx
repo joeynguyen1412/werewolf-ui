@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, expectTypeOf, test, vi } from 
 
 import spec from "../../../components/date-picker.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { type CalendarProps } from "@/registry/werewolf/ui/calendar"
+import { type CalendarProps, type DateRange } from "@/registry/werewolf/ui/calendar"
 import { DatePicker, datePickerTriggerClassName, type DatePickerProps } from "@/registry/werewolf/ui/date-picker"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -122,6 +122,103 @@ describe("DatePicker in the browser", () => {
   })
 })
 
+describe("DatePicker in range mode", () => {
+  let container: HTMLDivElement
+  let root: Root
+
+  beforeEach(() => {
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    container.remove()
+  })
+
+  const trigger = () => container.querySelector('[data-slot="date-picker-trigger"]') as HTMLButtonElement
+  const popover = () => document.querySelector('[data-slot="popover-content"]')
+  const day = (iso: string) => document.querySelector(`td[data-day="${iso}"] button`) as HTMLButtonElement
+  const nov = (d: number) => new Date(2026, 10, d)
+  const escape = () =>
+    act(async () => (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })))
+
+  test("the popover stays open after the start, then closes after the end with one onValueChange", async () => {
+    const onValueChange = vi.fn()
+    // The previous range only sets the month the popover opens on.
+    await act(async () => root.render(<DatePicker mode="range" defaultValue={{ from: nov(1), to: nov(2) }} onValueChange={onValueChange} />))
+    await act(async () => trigger().click())
+    await act(async () => day("2026-11-05").click())
+    expect(popover()).not.toBeNull()
+    expect(onValueChange).not.toHaveBeenCalled()
+    await act(async () => day("2026-11-10").click())
+    expect(popover()).toBeNull()
+    expect(onValueChange).toHaveBeenCalledOnce()
+    expect(onValueChange).toHaveBeenCalledWith({ from: nov(5), to: nov(10) })
+    expect(trigger().textContent).toBe("Nov 5, 2026 \u2013 Nov 10, 2026")
+  })
+
+  test("Escape with only a start sends nothing and keeps the previous value", async () => {
+    const onValueChange = vi.fn()
+    await act(async () => root.render(<DatePicker mode="range" defaultValue={{ from: nov(3), to: nov(14) }} onValueChange={onValueChange} />))
+    await act(async () => trigger().click())
+    // The draft starts from the value, so the first click after a complete range starts a new one.
+    await act(async () => day("2026-11-20").click())
+    expect(popover()).not.toBeNull()
+    await escape()
+    expect(popover()).toBeNull()
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(trigger().textContent).toBe("Nov 3, 2026 \u2013 Nov 14, 2026")
+    // Opening again shows the kept range, not the dropped start.
+    await act(async () => trigger().click())
+    expect(day("2026-11-03").closest("td")!.getAttribute("aria-selected")).toBe("true")
+    expect(day("2026-11-20").closest("td")!.hasAttribute("aria-selected")).toBe(false)
+  })
+
+  test("the trigger shows both ends of a range, and one date for a one-day range", async () => {
+    await act(async () => root.render(<DatePicker mode="range" value={{ from: nov(3), to: nov(14) }} />))
+    expect(trigger().textContent).toBe("Nov 3, 2026 \u2013 Nov 14, 2026")
+    await act(async () => root.render(<DatePicker mode="range" value={{ from: nov(3), to: nov(3) }} />))
+    expect(trigger().textContent).toBe("Nov 3, 2026")
+    await act(async () => root.render(<DatePicker mode="range" value={undefined} placeholder="Check-in to check-out" />))
+    expect(trigger().textContent).toBe("Check-in to check-out")
+  })
+
+  test("a controlled empty range waits for its parent, like single mode", async () => {
+    const onValueChange = vi.fn()
+    await act(async () => root.render(<DatePicker mode="range" value={undefined} onValueChange={onValueChange} />))
+    await act(async () => trigger().click())
+    const days = [...document.querySelectorAll("td[data-day]:not([data-outside]) button")] as HTMLButtonElement[]
+    await act(async () => days[0].click())
+    await act(async () => days[3].click())
+    expect(onValueChange).toHaveBeenCalledOnce()
+    expect(trigger().textContent).toBe("Pick a date")
+  })
+
+  test("clearing a one-day range sends undefined", async () => {
+    const onValueChange = vi.fn()
+    await act(async () => root.render(<DatePicker mode="range" defaultValue={{ from: nov(3), to: nov(3) }} onValueChange={onValueChange} />))
+    await act(async () => trigger().click())
+    await act(async () => day("2026-11-03").click())
+    expect(onValueChange).toHaveBeenCalledWith(undefined)
+    await escape()
+    expect(trigger().textContent).toBe("Pick a date")
+  })
+
+  test("numberOfMonths and the range end words reach the Calendar", async () => {
+    await act(async () =>
+      root.render(
+        <DatePicker mode="range" numberOfMonths={2} defaultValue={{ from: nov(5), to: nov(10) }} rangeStartLabel="arrival" rangeEndLabel="departure" />
+      )
+    )
+    await act(async () => trigger().click())
+    expect(document.querySelectorAll('[data-slot="popover-content"] [role="grid"]')).toHaveLength(2)
+    expect(day("2026-11-05").getAttribute("aria-label")).toMatch(/, arrival$/)
+    expect(day("2026-11-10").getAttribute("aria-label")).toMatch(/, departure$/)
+  })
+})
+
 describe("DatePicker classes", () => {
   test("the trigger has the Input field look", () => {
     expect(datePickerTriggerClassName.split(" ")).toEqual(
@@ -152,9 +249,15 @@ describe("DatePicker matches components/date-picker.spec.json", () => {
 })
 
 describe("DatePicker types", () => {
-  test("the value props are Calendar's", () => {
-    expectTypeOf<DatePickerProps["onValueChange"]>().toEqualTypeOf<((date: Date | undefined) => void) | undefined>()
-    expectTypeOf<DatePickerProps["value"]>().toEqualTypeOf<CalendarProps["value"]>()
+  test("the value props are Calendar's, narrowed by mode", () => {
+    type Single = Extract<DatePickerProps, { mode?: "single" }>
+    type Range = Extract<DatePickerProps, { mode: "range" }>
+    expectTypeOf<Single["onValueChange"]>().toEqualTypeOf<((date: Date | undefined) => void) | undefined>()
+    expectTypeOf<Single["value"]>().toEqualTypeOf<Extract<CalendarProps, { mode?: "single" }>["value"]>()
+    expectTypeOf<Range["onValueChange"]>().toEqualTypeOf<((range: DateRange | undefined) => void) | undefined>()
+    expectTypeOf<Range["value"]>().toEqualTypeOf<DateRange | undefined>()
     expectTypeOf<DatePickerProps["disabled"]>().toEqualTypeOf<CalendarProps["disabled"]>()
+    // @ts-expect-error a Date is not a range
+    void (<DatePicker mode="range" value={new Date()} />)
   })
 })

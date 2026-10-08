@@ -13,11 +13,18 @@ import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/sidebar.spec.json. App shell navigation: a column of sections and items beside
 // the page, from the start edge by default. Below the md breakpoint the same content opens in a Sheet.
+// Only the edge that faces the content draws the border; the side classes on the element add it.
 const sidebarClassName = [
-  "hidden h-full w-64 shrink-0 flex-col border border-border bg-background-surface",
-  // The rail is 56px from the numeric size scale, wide enough for a 20px navigation icon with padding.
+  "hidden h-full w-64 shrink-0 flex-col border-border bg-background-surface",
   "motion-safe:transition-[width] duration-medium md:flex",
 ].join(" ")
+
+// The icon rail: one square md item plus spacing-sm on each side and the border, so it follows the touch size too
+// (52px plus the border on mouse, 60px on touch).
+const sidebarRailClassName = "w-[calc(var(--size-element-md)+2*var(--spacing-sm)+var(--border-width))]"
+
+// On the rail the header, content and footer pad with spacing-sm, so a square item fits the rail exactly.
+const sidebarRailPaddingClassName = "p-sm"
 
 const sidebarHeaderClassName = "flex flex-col gap-sm p-md"
 
@@ -27,21 +34,34 @@ const sidebarFooterClassName = "mt-auto flex flex-col gap-md p-md"
 
 const sidebarSectionClassName = "flex flex-col gap-xs"
 
+// The items of a section are a list; the list keeps the section's gap between items.
+const sidebarSectionListClassName = "flex flex-col gap-xs"
+
 const sidebarSectionLabelClassName = "px-sm py-xs font-sans text-xs font-medium text-text-secondary"
 
 const sidebarItemClassName = [
   "flex min-h-(--size-element-md) items-center gap-sm rounded-element px-sm",
   "font-sans text-md font-medium text-text-secondary",
   "[&_svg]:shrink-0 [&_svg]:text-icon-secondary",
-  "hover:overlay-hover focus-visible:focus-ring",
+  // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
+  "transition-[color,background-color] duration-fast ease-standard",
+  "outline-hidden hover:overlay-hover focus-visible:focus-ring",
   "disabled:pointer-events-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
 ].join(" ")
 
-// The current page: a sunken fill, primary text and icon, the icon also switches to its fill weight.
-const sidebarItemActiveClassName = "bg-background-sunken text-text-primary [&_svg]:text-icon-primary"
+// The current page: the muted accent fill DESIGN.md 5.1 lists for the active nav item, its strong text, and the accent
+// icon (no icon-on-muted token exists; icon-accent is solved to 4.5:1 on accent-muted). The icon also switches to its
+// fill weight.
+const sidebarItemActiveClassName = "bg-accent-muted text-text-on-muted [&_svg]:text-icon-accent"
 
 // On the icon rail the item centers its icon; the label moves to the Tooltip and to screen readers.
 const sidebarItemRailClassName = "justify-center px-0"
+
+// An item with an icon is a square of the md control height on the rail, so its hover fill is square too.
+const sidebarItemRailIconClassName = "size-(--size-element-md)"
+
+// Tailwind's md breakpoint, the width where the desktop column replaces the Sheet.
+const DESKTOP_QUERY = "(width >= 48rem)"
 
 type SidebarCollapsible = "icon" | "offcanvas" | "none"
 
@@ -96,7 +116,7 @@ function SidebarProvider({
 
   React.useEffect(() => {
     if (!window.matchMedia) return
-    const desktop = window.matchMedia("(width >= 48rem)")
+    const desktop = window.matchMedia(DESKTOP_QUERY)
     const closeOnDesktop = () => {
       if (desktop.matches) setMobileOpen(false)
     }
@@ -146,8 +166,8 @@ function Sidebar({ className, children, ...props }: SidebarProps) {
         data-collapsed={collapsed || undefined}
         className={cn(
           sidebarClassName,
-          side === "left" ? "border-s-0 border-e" : "border-e-0 border-s",
-          rail && "w-14",
+          side === "left" ? "border-e" : "border-s",
+          rail && sidebarRailClassName,
           hidden && "w-0 overflow-hidden border-transparent",
           className
         )}
@@ -179,17 +199,48 @@ function Sidebar({ className, children, ...props }: SidebarProps) {
   )
 }
 
-function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sidebar-header" className={cn(sidebarHeaderClassName, className)} {...props} />
+// The header, content and footer read the rail without requiring a provider, so they still render on their own.
+function useRail(): boolean {
+  return React.useContext(SidebarContext)?.rail ?? false
 }
 
-function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sidebar-content" className={cn(sidebarContentClassName, className)} {...props} />
+function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
+  const rail = useRail()
+  return (
+    <div
+      data-slot="sidebar-header"
+      className={cn(sidebarHeaderClassName, rail && sidebarRailPaddingClassName, className)}
+      {...props}
+    />
+  )
+}
+
+type SidebarContentProps = React.ComponentProps<"nav"> & {
+  /** Names the navigation landmark the content is. Pass another name when the page has more than one navigation. */
+  label?: string
+}
+
+// The scrolling content is the sidebar's one navigation landmark; its sections are named groups inside it.
+function SidebarContent({ label = "Main", className, ...props }: SidebarContentProps) {
+  const rail = useRail()
+  return (
+    <nav
+      data-slot="sidebar-content"
+      aria-label={label}
+      className={cn(sidebarContentClassName, rail && sidebarRailPaddingClassName, className)}
+      {...props}
+    />
+  )
 }
 
 function SidebarFooter({ className, children, ...props }: React.ComponentProps<"div">) {
+  const rail = useRail()
   return (
-    <footer data-slot="sidebar-footer" className={cn(sidebarFooterClassName, className)} {...props}>
+    <footer
+      data-slot="sidebar-footer"
+      className={cn(sidebarFooterClassName, rail && sidebarRailPaddingClassName, className)}
+      {...props}
+    >
       <Separator />
       <div data-slot="sidebar-footer-actions" className="flex flex-col gap-sm">
         {children}
@@ -198,29 +249,41 @@ function SidebarFooter({ className, children, ...props }: React.ComponentProps<"
   )
 }
 
-type SidebarSectionProps = React.ComponentProps<"nav"> & {
+type SidebarSectionProps = React.ComponentProps<"div"> & {
   /** Names the group for screen readers and shows as its heading. Hidden on the icon rail. */
   label?: string
 }
 
-// A named group of items. On the rail the label moves to the nav's aria-label only.
+// A named group of items: role group, labelled by its visible heading, or by aria-label on the rail where the heading
+// is hidden. Each child becomes a list item, so pass items directly, not inside a fragment.
 function SidebarSection({ label, className, children, ...props }: SidebarSectionProps) {
   const { rail } = useSidebar()
+  const labelId = React.useId()
+  const showLabel = Boolean(label) && !rail
   return (
-    <nav data-slot="sidebar-section" aria-label={label} className={cn(sidebarSectionClassName, className)} {...props}>
-      {label && !rail && (
-        <div data-slot="sidebar-section-label" className={sidebarSectionLabelClassName}>
+    <div
+      data-slot="sidebar-section"
+      role={label ? "group" : undefined}
+      aria-labelledby={showLabel ? labelId : undefined}
+      aria-label={label && !showLabel ? label : undefined}
+      className={cn(sidebarSectionClassName, className)}
+      {...props}
+    >
+      {showLabel && (
+        <div id={labelId} data-slot="sidebar-section-label" className={sidebarSectionLabelClassName}>
           {label}
         </div>
       )}
-      {children}
-    </nav>
+      <ul data-slot="sidebar-section-list" className={sidebarSectionListClassName}>
+        {React.Children.map(children, (child) => (child === null || child === undefined || typeof child === "boolean" ? null : <li>{child}</li>))}
+      </ul>
+    </div>
   )
 }
 
 type SidebarItemProps = Omit<React.ComponentProps<"a">, "children" | "type"> & {
   children: React.ReactNode
-  /** The page this item points to: aria-current="page", a sunken fill, and the icon switches to its fill weight. */
+  /** The page this item points to: aria-current="page", the muted accent fill, and the icon switches to its fill weight. */
   active?: boolean
   /** For router links: the item's classes, state and disabled handling move onto its only child. */
   asChild?: boolean
@@ -307,6 +370,7 @@ function SidebarItem({
         sidebarItemClassName,
         active && sidebarItemActiveClassName,
         rail && sidebarItemRailClassName,
+        rail && icon && sidebarItemRailIconClassName,
         disabled && "pointer-events-none text-text-disabled [&_svg]:text-icon-disabled",
         className
       )}
@@ -330,7 +394,15 @@ function SidebarItem({
   if (!rail) return item
   return (
     <Tooltip content={<>{label}{count !== undefined ? ` (${count})` : ""}</>} side={side === "left" ? "right" : "left"}>
-      {item}
+      {disabled ? (
+        // A disabled item takes no pointer events and leaves the tab order, so a wrapper hosts the Tooltip trigger:
+        // hovering it still shows the name on the rail.
+        <span data-slot="sidebar-item-tooltip-host" className="flex w-fit">
+          {item}
+        </span>
+      ) : (
+        item
+      )}
     </Tooltip>
   )
 }
@@ -340,51 +412,53 @@ type SidebarTriggerProps = React.ComponentProps<typeof Button> & {
   label?: string
 }
 
-// Toggles the sidebar: collapse on md and up, the Sheet below it. On a fixed sidebar (collapsible none) the desktop
-// button is not rendered.
+function subscribeDesktop(onChange: () => void) {
+  if (!window.matchMedia) return () => {}
+  const query = window.matchMedia(DESKTOP_QUERY)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
+
+// Without matchMedia (tests, old runtimes) the desktop behavior wins. The server renders the small-screen state.
+function useDesktop(): boolean {
+  return React.useSyncExternalStore(
+    subscribeDesktop,
+    () => (window.matchMedia ? window.matchMedia(DESKTOP_QUERY).matches : true),
+    () => false
+  )
+}
+
+// Toggles the sidebar: collapse on md and up, the Sheet below it. One button, so the caller's id, ref and other
+// props land on one element. On a fixed sidebar (collapsible none) it only shows below md.
 function SidebarTrigger({ label = "Toggle sidebar", className, onClick, ...props }: SidebarTriggerProps) {
   const { collapsed, collapsible, setCollapsed, mobileOpen, setMobileOpen, mobileTriggerRef } = useSidebar()
+  const desktop = useDesktop()
 
   return (
-    <>
-      {collapsible !== "none" && (
-        <Tooltip content={label}>
-          <Button
-            variant="ghost"
-            iconOnly
-            aria-label={label}
-            aria-expanded={!collapsed}
-            onClick={(event) => {
-              onClick?.(event)
-              if (!event.defaultPrevented) setCollapsed(!collapsed)
-            }}
-            className={cn("hidden md:inline-flex", className)}
-            {...props}
-          >
-            <SidebarIcon size={16} weight="regular" />
-          </Button>
-        </Tooltip>
-      )}
-      <Tooltip content={label}>
-        <Button
-          variant="ghost"
-          iconOnly
-          aria-label={label}
-          aria-expanded={mobileOpen}
-          onClick={(event) => {
-            onClick?.(event)
-            if (!event.defaultPrevented) {
-              mobileTriggerRef.current = event.currentTarget
-              setMobileOpen(true)
-            }
-          }}
-          className={cn("md:hidden", className)}
-          {...props}
-        >
-          <SidebarIcon size={16} weight="regular" />
-        </Button>
-      </Tooltip>
-    </>
+    <Tooltip content={label}>
+      <Button
+        variant="ghost"
+        iconOnly
+        aria-label={label}
+        aria-expanded={desktop ? !collapsed : mobileOpen}
+        onClick={(event) => {
+          onClick?.(event)
+          if (event.defaultPrevented) return
+          // Read the width at press time, so a resize between renders never toggles the wrong thing.
+          const wide = window.matchMedia ? window.matchMedia(DESKTOP_QUERY).matches : true
+          if (wide) {
+            setCollapsed(!collapsed)
+          } else {
+            mobileTriggerRef.current = event.currentTarget
+            setMobileOpen(true)
+          }
+        }}
+        className={cn(collapsible === "none" && "md:hidden", className)}
+        {...props}
+      >
+        <SidebarIcon size={16} weight="regular" />
+      </Button>
+    </Tooltip>
   )
 }
 
@@ -404,6 +478,12 @@ export {
   sidebarItemActiveClassName,
   sidebarItemClassName,
   sidebarItemRailClassName,
+  sidebarItemRailIconClassName,
+  sidebarRailClassName,
+  sidebarRailPaddingClassName,
   sidebarSectionClassName,
   sidebarSectionLabelClassName,
+  sidebarSectionListClassName,
+  useSidebar,
+  type SidebarContextValue,
 }

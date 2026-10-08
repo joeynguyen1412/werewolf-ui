@@ -1,10 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { format } from "date-fns"
+import { format, isSameDay, type Locale } from "date-fns"
 import { CalendarBlankIcon } from "@phosphor-icons/react"
 
-import { Calendar, type CalendarProps } from "@/registry/werewolf/ui/calendar"
+import {
+  Calendar,
+  type CalendarRangeValueProps,
+  type CalendarSharedProps,
+  type CalendarSingleValueProps,
+  type DateRange,
+} from "@/registry/werewolf/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/popover"
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -20,18 +26,40 @@ const datePickerTriggerClassName = [
   "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
 ].join(" ")
 
-type DatePickerProps = Pick<
-  CalendarProps,
-  "value" | "defaultValue" | "onValueChange" | "disabled" | "minDate" | "maxDate" | "locale" | "weekStartsOn"
-> & {
-  /** Text shown while no date is picked. */
+type DatePickerProps = CalendarSharedProps & {
+  /** Text shown while nothing is picked. */
   placeholder?: string
   /** Whether the popover blocks interaction outside it. */
   modal?: boolean
-} & Omit<React.ComponentProps<"button">, "value" | "defaultValue" | "disabled" | "children" | "type">
+} & (CalendarSingleValueProps | CalendarRangeValueProps) &
+  Omit<React.ComponentProps<"button">, "value" | "defaultValue" | "disabled" | "children" | "type">
+
+// The props as one loose shape, read once at the top; the public union keeps callers type-safe.
+type DatePickerAnyProps = Omit<DatePickerProps, "mode" | "value" | "defaultValue" | "onValueChange"> & {
+  mode?: "single" | "range"
+  value?: Date | DateRange
+  defaultValue?: Date | DateRange
+  onValueChange?: (value: never) => void
+  rangeStartLabel?: string
+  rangeEndLabel?: string
+}
+
+// The trigger text: PPP for one date; PP for each end of a range, joined by an en dash. A one-day range shows one date.
+function formatValue(value: Date | DateRange, locale: Locale | undefined): string {
+  if (value instanceof Date) return format(value, "PPP", { locale })
+  const { from, to } = value
+  if (!from) return ""
+  if (!to || isSameDay(from, to)) return format(from, "PP", { locale })
+  return `${format(from, "PP", { locale })} \u2013 ${format(to, "PP", { locale })}`
+}
+
+function isEmpty(value: Date | DateRange | undefined): boolean {
+  return value === undefined || (!(value instanceof Date) && !value.from)
+}
 
 function DatePicker(datePickerProps: DatePickerProps) {
   const {
+    mode = "single",
     value,
     defaultValue,
     onValueChange,
@@ -40,6 +68,9 @@ function DatePicker(datePickerProps: DatePickerProps) {
     maxDate,
     locale,
     weekStartsOn,
+    numberOfMonths,
+    rangeStartLabel,
+    rangeEndLabel,
     placeholder = "Pick a date",
     modal,
     className,
@@ -47,19 +78,45 @@ function DatePicker(datePickerProps: DatePickerProps) {
     "aria-describedby": ariaDescribedBy,
     "aria-labelledby": ariaLabelledBy,
     ...props
-  } = datePickerProps
-  const [internal, setInternal] = React.useState<Date | undefined>(defaultValue)
+  } = datePickerProps as DatePickerAnyProps
+  const [internal, setInternal] = React.useState<Date | DateRange | undefined>(defaultValue)
   const [open, setOpen] = React.useState(false)
+  // Range mode only: the range being picked while the popover is open. The app hears about it once it is complete.
+  const [draft, setDraft] = React.useState<DateRange | undefined>(undefined)
   const controlled = Object.prototype.hasOwnProperty.call(datePickerProps, "value")
-  const date = controlled ? value : internal
+  const current = controlled ? value : internal
+  const report = onValueChange as ((next: Date | DateRange | undefined) => void) | undefined
   const valueId = React.useId()
   // A label (htmlFor, aria-label or aria-labelledby) replaces the button's text as its name, so the picked date joins
   // the description, ahead of the caller's hint. Without one the text is the name already.
   const labeled = props.id !== undefined || ariaLabel !== undefined || ariaLabelledBy !== undefined
   const describedBy = [labeled ? valueId : undefined, ariaDescribedBy].filter(Boolean).join(" ") || undefined
+  const empty = isEmpty(current)
+
+  const commit = (next: Date | DateRange | undefined) => {
+    if (!controlled) setInternal(next)
+    report?.(next)
+  }
+
+  // Opening starts the draft from the value; closing (Escape, an outside click) drops it, so a start without an end
+  // never reaches the app.
+  const onOpenChange = (next: boolean) => {
+    if (next) setDraft(current as DateRange | undefined)
+    setOpen(next)
+  }
+
+  const calendarShared = {
+    autoFocus: true,
+    disabled,
+    minDate,
+    maxDate,
+    locale,
+    weekStartsOn,
+    numberOfMonths,
+  }
 
   return (
-    <Popover open={open} onOpenChange={setOpen} modal={modal}>
+    <Popover open={open} onOpenChange={onOpenChange} modal={modal}>
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -72,27 +129,42 @@ function DatePicker(datePickerProps: DatePickerProps) {
           {...props}
         >
           <CalendarBlankIcon size={16} weight="regular" aria-hidden="true" data-slot="date-picker-icon" />
-          <span id={valueId} className={date || disabled === true ? undefined : "text-text-secondary"}>
-            {date ? format(date, "PPP", { locale }) : placeholder}
+          <span id={valueId} className={empty && disabled !== true ? "truncate text-text-secondary" : "truncate"}>
+            {current && !empty ? formatValue(current, locale) : placeholder}
           </span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" aria-label={ariaLabel ?? placeholder} className="w-auto p-0">
-        <Calendar
-          autoFocus
-          value={date}
-          onValueChange={(picked) => {
-            if (!controlled) setInternal(picked)
-            onValueChange?.(picked)
-            // A picked date is the answer; close so the popover never needs a Done button.
-            if (picked) setOpen(false)
-          }}
-          disabled={disabled}
-          minDate={minDate}
-          maxDate={maxDate}
-          locale={locale}
-          weekStartsOn={weekStartsOn}
-        />
+        {mode === "range" ? (
+          <Calendar
+            {...calendarShared}
+            mode="range"
+            value={draft}
+            rangeStartLabel={rangeStartLabel}
+            rangeEndLabel={rangeEndLabel}
+            onValueChange={(next) => {
+              setDraft(next)
+              if (next === undefined) {
+                // Clicking the day of a one-day range clears it.
+                commit(undefined)
+              } else if (next.from && next.to) {
+                // A complete range is the answer; close so the popover never needs a Done button.
+                commit(next)
+                setOpen(false)
+              }
+            }}
+          />
+        ) : (
+          <Calendar
+            {...calendarShared}
+            value={current as Date | undefined}
+            onValueChange={(picked) => {
+              commit(picked)
+              // A picked date is the answer; close so the popover never needs a Done button.
+              if (picked) setOpen(false)
+            }}
+          />
+        )}
       </PopoverContent>
     </Popover>
   )

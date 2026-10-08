@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "calendar",
   "title": "Calendar",
-  "description": "A month grid for picking one date inline, for booking or availability surfaces where the date is the point of the screen. In a form, use DatePicker, which opens this grid in a popover.",
+  "description": "A month grid for picking one date or a range of dates inline, for booking or availability surfaces where the date is the point of the screen. In a form, use DatePicker, which opens this grid in a popover.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -26,30 +26,41 @@
       }
     ],
     "notes": [
-      "One day button at a time is tabbable; the arrow keys move focus inside the grid, following the WAI-ARIA APG grid pattern.",
+      "One day button at a time is tabbable; the arrow keys move focus inside the grid, following the WAI-ARIA APG grid pattern. With several months they cross from one month into the next.",
       "The picked day's cell has aria-selected, the disabled days have native disabled buttons, and the caption is a polite live region, so a screen reader hears the month it lands on.",
+      "In range mode every day in the range has aria-selected. The start and end buttons add rangeStartLabel and rangeEndLabel (\"start of range\", \"end of range\") to their accessible names; a one-day range gets both. The ends differ from the middle by fill and shape, and the DatePicker trigger or the caption names the dates, so the state never relies on color alone.",
       "The weekday header row is a real row of column headers."
     ]
   },
   "anatomy": {
-    "root": "The month view, padded md, one month in v1.",
+    "root": "The month view, padded md. With numberOfMonths above 1 the months sit side by side from sm and stack below it.",
     "label": "The caption row: the month and year, md medium text, centered between the navigation buttons.",
     "icon": "Phosphor CaretLeft and CaretRight, 16px, regular, secondary, in the previous and next month buttons.",
     "head": "One weekday column header, xs medium secondary text.",
-    "item": "One day: the cell and its button. The button is the md control height, square; the cell carries the selected fill."
+    "item": "One day: the cell and its button. The button is the md control height, square; the cell carries the selected fill. In range mode the two ends take the accent solid, rounded on the outer side and square toward the band.",
+    "range": "A day between the two ends of a range; the cells form one band."
   },
   "props": {
+    "mode": {
+      "type": "enum",
+      "values": [
+        "single",
+        "range"
+      ],
+      "default": "single",
+      "description": "single picks one Date; range picks a start and an end ({ from, to }). After a complete range the next click starts a new one; a click on the day of a one-day range clears it. A range never spans a disabled day."
+    },
     "value": {
       "type": "string",
-      "description": "The picked Date, when you control it. An explicit undefined clears the selection; omitting value uses internal state. Pair it with onValueChange."
+      "description": "The picked Date, or in range mode the picked range ({ from, to }), when you control it. An explicit undefined clears the selection; omitting value uses internal state. Pair it with onValueChange."
     },
     "defaultValue": {
       "type": "string",
-      "description": "The Date picked on first render, when you don't control it."
+      "description": "The Date, or in range mode the range, picked on first render, when you don't control it."
     },
     "onValueChange": {
       "type": "function",
-      "description": "Called with the picked Date, or undefined when the user unpicks it."
+      "description": "Called with the picked Date, or undefined when the user unpicks it. In range mode it is called on every click: { from } after the first, { from, to } after the second, undefined when a one-day range is cleared."
     },
     "disabled": {
       "type": "boolean",
@@ -66,16 +77,39 @@
     },
     "locale": {
       "type": "string",
-      "description": "A date-fns Locale for month and weekday names. The default is enUS."
+      "description": "A date-fns Locale object for month and weekday names. The default is enUS."
     },
     "weekStartsOn": {
       "type": "enum",
-      "values": ["0", "1"],
+      "values": [
+        "0",
+        "1"
+      ],
       "description": "The first day of the week: 0 Sunday or 1 Monday. Follows the locale when not set."
+    },
+    "numberOfMonths": {
+      "type": "number",
+      "default": 1,
+      "description": "How many months show at once, side by side from sm and stacked below it. Use two for ranges that often cross a month."
+    },
+    "rangeStartLabel": {
+      "type": "string",
+      "default": "start of range",
+      "description": "Range mode. Added to the start day's accessible name; translate it with the locale."
+    },
+    "rangeEndLabel": {
+      "type": "string",
+      "default": "end of range",
+      "description": "Range mode. Added to the end day's accessible name; translate it with the locale."
     }
   },
   "slots": {},
-  "states": ["default", "focus-visible", "disabled", "selected"],
+  "states": [
+    "default",
+    "focus-visible",
+    "disabled",
+    "selected"
+  ],
   "tokens": {
     "base": {
       "root": {
@@ -100,6 +134,10 @@
       },
       "icon": {
         "color": "color-icon-secondary"
+      },
+      "range": {
+        "background-color": "color-accent-muted",
+        "color": "color-text-on-muted"
       }
     },
     "states": {
@@ -127,11 +165,11 @@
     "do": [
       "Use Calendar inline when the date is the page's whole purpose, such as a booking or availability surface.",
       "Use DatePicker instead in forms, next to Input fields.",
-      "Disable days that can never be picked, such as past days or closed days, over a minDate and maxDate."
+      "Disable days that can never be picked, such as past days or closed days, over a minDate and maxDate.",
+      "Use two months for ranges that often cross a month."
     ],
     "dont": [
-      "Don't build a week or range picker on top of it; v1 picks a single date.",
-      "Don't show two calendars side by side; that comes with range mode.",
+      "Don't use a range for one date; keep the single mode.",
       "Don't put a Calendar in your own popover for a form field; DatePicker already does that, with the focus handling."
     ]
   },
@@ -140,6 +178,11 @@
       "title": "Inline",
       "description": "Calendar on the page, for when the date is the point of the screen.",
       "code": "<Calendar weekStartsOn={1} />"
+    },
+    {
+      "title": "A range",
+      "description": "Two months for a range that crosses a month. The first click sets the start, the second the end.",
+      "code": "<Calendar mode=\"range\" numberOfMonths={2} />"
     }
   ]
 }
