@@ -184,3 +184,21 @@ test('judge rejects a bad --judges value', () => {
   assert.throws(() => execFileSync(process.execPath, [path.join(import.meta.dirname, '../src/cli.mjs'), 'judge', '--out', tmp(), '--judges', '0'],
     { encoding: 'utf8', env, stdio: 'pipe' }), /--judges must be a positive integer/);
 });
+
+test('foldStream joins SSE deltas and keeps model and usage', async () => {
+  const { foldStream, requestBody } = await import('../src/llm.mjs');
+  const sse = [
+    'data: {"model":"m1","choices":[{"delta":{"role":"assistant","content":"Hel"}}]}',
+    '',
+    'data: {"model":"m1","choices":[{"delta":{"content":"lo"}}]}',
+    'data: {"model":"m1","choices":[],"usage":{"prompt_tokens":3,"completion_tokens":2}}',
+    'data: [DONE]',
+  ].join('\n');
+  const j = foldStream(sse);
+  assert.equal(j.choices[0].message.content, 'Hello');
+  assert.equal(j.model, 'm1');
+  assert.deepEqual(j.usage, { prompt_tokens: 3, completion_tokens: 2 });
+  assert.throws(() => foldStream('data: {"error":{"message":"boom"}}'), /boom/);
+  assert.deepEqual(requestBody([], { model: 'x', stream: true }).stream_options, { include_usage: true });
+  assert.equal('stream' in requestBody([], { model: 'x' }), false);
+});

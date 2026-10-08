@@ -63,6 +63,7 @@ Optional env, sent only when set (many reasoning models reject a non-default tem
 | `VIBE_TEMPERATURE` / `VIBE_JUDGE_TEMPERATURE` | `temperature` for agents / judges. On a 400 that mentions temperature, the call retries once without it. |
 | `VIBE_REASONING_EFFORT` / `VIBE_JUDGE_REASONING_EFFORT` | `reasoning_effort` (e.g. `none`, `low`, `medium`, `high`) for agents / judges |
 | `VIBE_MAX_RETRIES` | Retries on a rate limit (429 that is not a quota stop) or a 5xx, default 6. The wait honors `retry-after-ms`, `retry-after`, the "try again in 1.5s" hint and `x-ratelimit-reset-*`; otherwise backoff 2, 4, 8 ... s, capped at 60 s. A quota or billing 429 fails at once |
+| `VIBE_STREAM=1` | Stream replies. Use it behind a gateway that cuts long requests (a 524 after about 100 s). Usage still lands in `usage.jsonl` when the API sends it. |
 | `VIBE_PRICES` | JSON price overrides in USD per 1M tokens, e.g. `{"my-model":{"input":1,"cachedInput":0.1,"output":5}}` |
 
 Every API call appends one line to `<out>/usage.jsonl` (step, variant, prompt id, judge number, model, raw `usage`). `report` adds a token and estimated cost table to `report.md` and prints the total. Prices live in `src/pricing.mjs` (OpenAI standard rates as of 2026-10-04). Cache writes count at 1.25x input; long-context surcharges are not modeled, so the cost is an estimate. Do a 1-prompt smoke test first, then check `usage.jsonl` before a full round.

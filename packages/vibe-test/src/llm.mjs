@@ -7,6 +7,7 @@
 //   VIBE_TEMPERATURE / VIBE_JUDGE_TEMPERATURE
 //   VIBE_REASONING_EFFORT / VIBE_JUDGE_REASONING_EFFORT   e.g. none|low|medium|high
 //   VIBE_MAX_RETRIES   retries on a rate limit (429, not quota) or 5xx, default 6
+//   VIBE_STREAM=1      stream replies (SSE). Use behind proxies that cut idle requests, e.g. a 524 after 100 s.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -28,11 +29,28 @@ export function roleConfig(role = 'agent', env = process.env) {
   };
 }
 
-export function requestBody(messages, { model, temperature, reasoningEffort } = {}) {
+export function requestBody(messages, { model, temperature, reasoningEffort, stream = false } = {}) {
   const body = { model, messages };
   if (temperature !== undefined && !Number.isNaN(temperature)) body.temperature = temperature;
   if (reasoningEffort) body.reasoning_effort = reasoningEffort;
+  if (stream) { body.stream = true; body.stream_options = { include_usage: true }; }
   return body;
+}
+
+// Folds an OpenAI-style SSE stream into the shape of a non-streamed reply: { model, usage, choices: [{ message: { content } }] }.
+export function foldStream(text) {
+  let content = ''; let model = null; let usage = null;
+  for (const line of String(text).split(/\r?\n/)) {
+    const m = /^data:\s*(.*)$/.exec(line);
+    if (!m || m[1] === '[DONE]' || !m[1].trim()) continue;
+    let chunk;
+    try { chunk = JSON.parse(m[1]); } catch { continue; }
+    if (chunk.error) throw new Error(`LLM stream error: ${JSON.stringify(chunk.error).slice(0, 300)}`);
+    model ??= chunk.model ?? null;
+    if (chunk.usage) usage = chunk.usage;
+    content += chunk.choices?.[0]?.delta?.content ?? '';
+  }
+  return { model, usage, choices: [{ message: { content } }] };
 }
 
 // Appends one JSON line per call: { ts, step, variant, promptId, judge, model, responseModel, usage }.
@@ -100,7 +118,7 @@ export async function chat(messages, opts = {}) {
       await sleep(s);
     }
   };
-  let body = requestBody(messages, cfg);
+  let body = requestBody(messages, { ...cfg, stream: /^(1|true|yes)$/i.test(process.env.VIBE_STREAM ?? '') });
   let res = await send(body);
   if (!res.ok) {
     const text = await res.text();
@@ -113,7 +131,7 @@ export async function chat(messages, opts = {}) {
       throw new Error(`LLM ${res.status}: ${text.slice(0, 300)}`);
     }
   }
-  const json = await res.json();
+  const json = body.stream ? foldStream(await res.text()) : await res.json();
   logUsage(usageFile, meta, body.model, json);
   return json.choices[0].message.content;
 }
