@@ -424,7 +424,7 @@ function ColorPickerInput() {
   const { state, hexLabel, hexPlaceholder, hexError, isDesktop, revertHexRef } = useColorPicker()
   const { hex, hsv, apply, commit } = state
   const id = React.useId()
-  const errorId = `${id}-error`
+  const errorId = React.useId()
   const [draft, setDraft] = React.useState<string | null>(null)
   const text = draft ?? hex
   const invalid = draft !== null && normalizeHex(draft) === null
