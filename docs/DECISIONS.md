@@ -423,3 +423,8 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 - Overlay scrim (Designer call, wave 2): removed `data-[state=open]:bg-overlay-scrim` from the shared overlay (Dialog, AlertDialog, Sheet) and the `open` state from their specs. The overlay only renders while open, so the base `bg-overlay-scrim` already covers it.
 - AlertDialog (Designer call, wave 2): the spec binds the content focus ring the shared content class already draws.
 - DropdownMenu (Designer call, wave 2): the spec binds the destructive item's `color-text-danger` text and icon as the `destructive` and `destructiveIcon` parts, which the code already used. The spec mapping gains the two parts (classes land on the item).
+
+## 2026-10-09: component token and prop audit (Feedback)
+
+- Alert: the banner pads `px-lg py-md` instead of `p-lg`, per DESIGN.md rule 7 (vertical padding around text is one step smaller), as Toast already does. 4px less height at the top and bottom. Spec updated. No props removed.
+- Alert (Designer call, wave 2): the status color is only on the icon. Title and body are `color-text-primary` (the title keeps font-weight-medium), and the close icon is `color-icon-primary`. The icon is 16px, not 20px, in a box one line tall (`h-lh`) so it stays level with the first line of the title. The fill and border keep the status soft pair. Spec and tests updated.

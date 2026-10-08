@@ -25,11 +25,11 @@
     ]
   },
   "anatomy": {
-    "root": "Named section with a soft status fill and matching text and border.",
-    "icon": "Decorative variant icon, replaced by icon or hidden with icon={null}.",
+    "root": "Named section with a soft status fill and border, and primary text.",
+    "icon": "Decorative 16px variant icon in the status color, in a box one line tall so it stays level with the first line of the title. Replaced by icon or hidden with icon={null}.",
     "content": "Column that holds the title, body and optional actions.",
     "title": "Heading that names the section by default.",
-    "body": "Optional body with the same contrast-safe status text as the title.",
+    "body": "Optional body in primary text, like the title.",
     "actions": "Caller-supplied action below the message.",
     "close": "Optional dismissal button, named by dismissLabel.",
     "hitArea": "Transparent minimum target around the dismissal button."
@@ -84,10 +84,12 @@
       "root": {
         "border-width": "border-width",
         "border-radius": "radius-container",
-        "padding": "spacing-lg",
+        "padding-inline": "spacing-lg",
+        "padding-block": "spacing-md",
         "gap": "spacing-md",
         "font-family": "font-family-sans",
-        "font-size": "font-size-sm"
+        "font-size": "font-size-sm",
+        "color": "color-text-primary"
       },
       "content": {
         "gap": "spacing-xs"
@@ -102,6 +104,7 @@
         "padding-block": "spacing-xs"
       },
       "close": {
+        "color": "color-icon-primary",
         "border-radius": "radius-inner",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
@@ -116,8 +119,7 @@
         "info": {
           "root": {
             "background-color": "color-background-info",
-            "border-color": "color-border-info",
-            "color": "color-text-info"
+            "border-color": "color-border-info"
           },
           "icon": {
             "color": "color-text-info"
@@ -126,8 +128,7 @@
         "success": {
           "root": {
             "background-color": "color-background-success",
-            "border-color": "color-border-success",
-            "color": "color-text-success"
+            "border-color": "color-border-success"
           },
           "icon": {
             "color": "color-text-success"
@@ -136,8 +137,7 @@
         "warning": {
           "root": {
             "background-color": "color-background-warning",
-            "border-color": "color-border-warning",
-            "color": "color-text-warning"
+            "border-color": "color-border-warning"
           },
           "icon": {
             "color": "color-text-warning"
@@ -146,8 +146,7 @@
         "danger": {
           "root": {
             "background-color": "color-background-danger",
-            "border-color": "color-border-danger",
-            "color": "color-text-danger"
+            "border-color": "color-border-danger"
           },
           "icon": {
             "color": "color-text-danger"

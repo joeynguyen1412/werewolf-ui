@@ -6,12 +6,12 @@ import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon, XIcon } from
 import { cn } from "@/registry/werewolf/lib/utils"
 
 type AlertVariant = "info" | "success" | "warning" | "danger"
-const alertClassName = "flex items-start gap-md rounded-container border p-lg font-sans text-sm"
+const alertClassName = "flex items-start gap-md rounded-container border px-lg py-md font-sans text-sm text-text-primary"
 const alertColors: Record<AlertVariant, string> = {
-  info: "border-border-info bg-background-info text-text-info",
-  success: "border-border-success bg-background-success text-text-success",
-  warning: "border-border-warning bg-background-warning text-text-warning",
-  danger: "border-border-danger bg-background-danger text-text-danger",
+  info: "border-border-info bg-background-info",
+  success: "border-border-success bg-background-success",
+  warning: "border-border-warning bg-background-warning",
+  danger: "border-border-danger bg-background-danger",
 }
 const alertIconColors: Record<AlertVariant, string> = {
   info: "[&_svg]:text-text-info",
@@ -19,9 +19,12 @@ const alertIconColors: Record<AlertVariant, string> = {
   warning: "[&_svg]:text-text-warning",
   danger: "[&_svg]:text-text-danger",
 }
+// The status color is only on the icon; title and body are primary text. The icon sits in a box one line tall
+// (h-lh), so it stays level with the title's first line however the title wraps.
+const alertIconClassName = "flex h-lh shrink-0 items-center"
 const alertIcons = { info: InfoIcon, success: CheckCircleIcon, warning: WarningIcon, danger: WarningCircleIcon }
 const alertCloseClassName = [
-  "relative inline-flex size-5 shrink-0 items-center justify-center rounded-inner",
+  "relative inline-flex size-5 shrink-0 items-center justify-center rounded-inner text-icon-primary",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "transition-[background-color] duration-fast ease-standard hover:overlay-hover active:overlay-pressed",
   "outline-hidden focus-visible:focus-ring",
@@ -55,7 +58,7 @@ function Alert({
       className={cn(alertClassName, alertColors[variant], className)}
       {...props}
     >
-      {icon !== null && <span data-slot="alert-icon" aria-hidden="true" className={cn("shrink-0", alertIconColors[variant])}>{icon ?? <Icon size={20} weight="regular" />}</span>}
+      {icon !== null && <span data-slot="alert-icon" aria-hidden="true" className={cn(alertIconClassName, alertIconColors[variant])}>{icon ?? <Icon size={16} weight="regular" />}</span>}
       <div data-slot="alert-content" className="flex min-w-0 flex-1 flex-col gap-xs">
         <h3 data-slot="alert-title" id={titleId} className="font-medium">{title}</h3>
         {children != null && <div data-slot="alert-body" className="text-sm">{children}</div>}
