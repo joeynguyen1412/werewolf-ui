@@ -1,0 +1,94 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "kbd",
+  "title": "Kbd",
+  "description": "A keyboard shortcut hint rendered as a native kbd element. KbdGroup arranges the separate keys in a shortcut sequence. These components display shortcuts without registering keyboard handlers.",
+  "status": "draft",
+  "element": "kbd",
+  "a11y": {
+    "role": "none",
+    "keyboard": [],
+    "notes": [
+      "Kbd is not focusable and does not take keyboard input.",
+      "Give shortcut symbols readable names, such as aria-label=\"Command\" for \u2318.",
+      "A displayed shortcut is only a hint. The application owns shortcut handling."
+    ]
+  },
+  "anatomy": {
+    "root": "Native kbd with mono type, sunken fill, neutral border and primary text.",
+    "group": "Inline KbdGroup wrapper with token spacing between keys."
+  },
+  "props": {
+    "size": {
+      "type": "enum",
+      "description": "Small or medium shortcut hint.",
+      "values": [
+        "sm",
+        "md"
+      ],
+      "default": "md"
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-mono",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary",
+        "background-color": "color-background-sunken",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-inner",
+        "padding-block": "spacing-xs"
+      },
+      "group": {
+        "gap": "spacing-xs"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "root": {
+            "font-size": "font-size-xs",
+            "padding-inline": "spacing-xs"
+          }
+        },
+        "md": {
+          "root": {
+            "font-size": "font-size-sm",
+            "padding-inline": "spacing-sm"
+          }
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Render each key in its own Kbd and combine keys with KbdGroup.",
+      "Use readable names for symbols that assistive technology may pronounce ambiguously."
+    ],
+    "dont": [
+      "Do not make Kbd clickable or focusable.",
+      "Do not display a shortcut that the application does not support."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Shortcut sequence",
+      "code": "<KbdGroup aria-label=\"Command K\"><Kbd aria-label=\"Command\">\u2318</Kbd><Kbd>K</Kbd></KbdGroup>"
+    },
+    {
+      "title": "Beside an action",
+      "code": "<Button variant=\"secondary\">Open search <KbdGroup aria-label=\"Control K\"><Kbd size=\"sm\" aria-label=\"Control\">Ctrl</Kbd><Kbd size=\"sm\">K</Kbd></KbdGroup></Button>"
+    }
+  ],
+  "slots": {
+    "children": {
+      "description": "Key label or shortcut symbol.",
+      "required": true
+    }
+  }
+}
