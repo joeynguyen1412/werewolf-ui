@@ -269,3 +269,13 @@
 - The header collapses its section links into a Sheet below `lg` (not `md`): at `md` the links and the four controls do not fit one row, and the docs sidebar sticks below a one-row header.
 - ColorPicker gained `title`, `hexPlaceholder`, `hexError` and `children` in PR 2 so the panel can carry the docs-only rows without copy inside the component.
 - Pages for Design skill, Typography and Iconography are not in the sidebar yet; they come with PR 4.
+
+## 2026-10-08: docs pages, home and component pages (docs site rebuild, PR 4)
+
+- A written docs page is data (`lib/docs/types.ts`): sections of blocks (paragraph, code, list, table, steps, live demo) with a small inline markup. `components/doc-view.tsx` renders it as React and `lib/docs/markdown.ts` prints the same data as Markdown, so the `.md` versions in PR 5 come from the same source as the pages. English and Vietnamese are typed to the same shape, and a test checks both have the same sections and block types.
+- Installation, Design skill, Typography and Iconography are one dynamic route, `/docs/[slug]`. Colors and Tokens keep their own routes.
+- The Design skill page is rendered from `skills/werewolf-design/SKILL.md` (groups, rule titles, rule text, code). A test compares the page's rules with the file. Rule text stays English in `/vi`, like other generated text.
+- Typography reads sizes, weights, leading and font stacks from the token build. A token missing from the build fails the page build.
+- A code span that is a token name renders as a Token, like in the rest of the docs.
+- The home page copy is in `lib/docs/home.ts` (English from the plan, Vietnamese from the copy file). The component count is read from `registry.json`. The live screen is built from real components (Card, Field, Input, Switch, Table, Badge, Dialog).
+- Component pages are translated where the page writes the words (section titles, tabs, table headings, Do and Don't, Copy). Descriptions, props and examples that come from specs stay English in both versions.

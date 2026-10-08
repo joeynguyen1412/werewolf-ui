@@ -1,0 +1,136 @@
+import { registryItemUrl } from "@/lib/site-url.mjs"
+import type { Lang } from "@/lib/i18n"
+import type { Doc, Translated } from "./types"
+
+type Copy = {
+  title: string
+  description: string
+  intro: string
+  requirements: { title: string; text: string }
+  add: { title: string; text: string }
+  tokens: { title: string; text: string; note: string }
+  agent: { title: string; text: string }
+  accent: { title: string; text: string }
+  coming: { title: string; text: string }
+  byHand: string
+}
+
+const copy: Translated<Copy> = {
+  en: {
+    title: "Installation",
+    description: "Add Werewolf to a React and Tailwind project: one command and one import line.",
+    intro:
+      "Werewolf is a set of tokens and React components. Your project needs both: the tokens give every value, and the components only use the tokens.",
+    requirements: {
+      title: "1. Requirements",
+      text: "React 19 and Tailwind CSS v4.",
+    },
+    add: {
+      title: "2. Add a component",
+      text: "This also adds `styles/werewolf.css`, the tokens every component uses, and any other component it needs.",
+    },
+    tokens: {
+      title: "3. Import the tokens once",
+      text: 'Add this to your root CSS file, after `@import "tailwindcss"`.',
+      note: "Do this once. Every component after that just works.",
+    },
+    agent: {
+      title: "4. Give your agent the rules",
+      text: "Have your agent read the [design skill](/docs/design-skill) before it writes UI.",
+    },
+    accent: {
+      title: "5. Pick your own accent",
+      text: "Use the accent picker in the header, then copy or download the file and replace `styles/werewolf.css`.",
+    },
+    coming: {
+      title: "6. Coming",
+      text: "`npx werewolf-ui init` sets up the tokens and the design skill in one step, and `npx werewolf-ui add <name>` replaces step 2.",
+    },
+    byHand: "Prefer to set it up by hand? [Download tokens.css](/tokens.css).",
+  },
+  vi: {
+    title: "Cài đặt",
+    description: "Thêm Werewolf vào project React và Tailwind: một lệnh và một dòng import.",
+    intro:
+      "Werewolf gồm token và component React. Project của bạn cần cả hai: token quyết định mọi giá trị, còn component chỉ dùng token.",
+    requirements: { title: "1. Yêu cầu", text: "React 19 và Tailwind CSS v4." },
+    add: {
+      title: "2. Thêm một component",
+      text: "Lệnh này thêm luôn `styles/werewolf.css`, bộ token mà mọi component dùng, cùng các component khác mà nó cần.",
+    },
+    tokens: {
+      title: "3. Import token một lần",
+      text: 'Thêm dòng này vào file CSS gốc, ngay sau `@import "tailwindcss"`.',
+      note: "Chỉ cần làm một lần, các component cài sau sẽ tự có style.",
+    },
+    agent: {
+      title: "4. Đưa luật cho agent",
+      text: "Cho agent đọc [design skill](/docs/design-skill) trước khi viết UI.",
+    },
+    accent: {
+      title: "5. Chọn màu accent riêng",
+      text: "Dùng ô chọn màu trên header, rồi copy hoặc tải file về và thay `styles/werewolf.css`.",
+    },
+    coming: {
+      title: "6. Sắp có",
+      text: "`npx werewolf-ui init` sẽ cài token và design skill trong một bước, và `npx werewolf-ui add <name>` sẽ thay cho bước 2.",
+    },
+    byHand: "Muốn tự cài tay? [Tải tokens.css](/tokens.css).",
+  },
+}
+
+export const IMPORT_LINE = '@import "./styles/werewolf.css";'
+
+export function installationDoc(lang: Lang): Doc {
+  const c = copy[lang]
+  return {
+    path: "/docs/installation",
+    title: c.title,
+    description: c.description,
+    intro: c.intro,
+    sections: [
+      {
+        id: "requirements",
+        title: c.requirements.title,
+        blocks: [{ type: "p", text: c.requirements.text }],
+      },
+      {
+        id: "add-a-component",
+        title: c.add.title,
+        blocks: [
+          {
+            type: "code",
+            lang: "bash",
+            code: `npx shadcn add ${registryItemUrl("button")}`,
+          },
+          { type: "p", text: c.add.text },
+        ],
+      },
+      {
+        id: "import-the-tokens",
+        title: c.tokens.title,
+        blocks: [
+          { type: "p", text: c.tokens.text },
+          { type: "code", lang: "css", code: IMPORT_LINE },
+          { type: "p", text: c.tokens.note },
+        ],
+      },
+      {
+        id: "agent-rules",
+        title: c.agent.title,
+        blocks: [{ type: "p", text: c.agent.text }],
+      },
+      {
+        id: "accent",
+        title: c.accent.title,
+        blocks: [{ type: "p", text: c.accent.text }],
+      },
+      {
+        id: "coming",
+        title: c.coming.title,
+        blocks: [{ type: "p", text: c.coming.text }],
+      },
+    ],
+    outro: c.byHand,
+  }
+}

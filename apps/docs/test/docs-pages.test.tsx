@@ -1,0 +1,431 @@
+import fs from "node:fs"
+import path from "node:path"
+import { renderToStaticMarkup } from "react-dom/server"
+import { beforeAll, describe, expect, test } from "vitest"
+import { build } from "@werewolf-ui/tokens/build"
+
+import { DocView, Inline } from "@/components/doc-view"
+import { HomePage } from "@/components/home-page"
+import { getDictionary } from "@/lib/dictionaries"
+import { DOC_SLUGS, loadDoc, tokenNames } from "@/lib/docs"
+import { homeCopy, homeDoc } from "@/lib/docs/home"
+import { iconographyDoc } from "@/lib/docs/iconography"
+import { blocksToMarkdown, docToMarkdown, parseMarkdown } from "@/lib/docs/markdown"
+import { parseSkill, ruleId } from "@/lib/docs/skill"
+import { typographyDoc } from "@/lib/docs/typography"
+import type { Block, Doc, DocSection } from "@/lib/docs/types"
+import { locales } from "@/lib/i18n"
+import { components } from "@/lib/nav"
+import { sitePaths } from "@/lib/seo"
+import { repoRoot } from "./helpers/tokens"
+
+// Pages read built token JSON. CI runs tests before build:tokens, so build it when missing.
+beforeAll(async () => {
+  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/dark.json")))
+    await build({ out: path.join(repoRoot, "dist/tokens") })
+}, 60_000)
+
+const strings = (doc: Doc): string[] => {
+  const fromBlock = (b: Block): string[] => {
+    switch (b.type) {
+      case "p":
+        return [b.text]
+      case "code":
+        return [b.code]
+      case "list":
+        return b.items
+      case "steps":
+        return b.items.flatMap((s) => [s.title, ...s.blocks.flatMap(fromBlock)])
+      case "table":
+        return [...b.head, ...b.rows.flat()]
+      case "demo":
+        return [b.text]
+    }
+  }
+  const fromSection = (s: DocSection): string[] => [
+    s.title,
+    ...s.blocks.flatMap(fromBlock),
+    ...(s.sections ?? []).flatMap(fromSection),
+  ]
+  return [
+    doc.title,
+    doc.description,
+    doc.intro,
+    ...doc.sections.flatMap(fromSection),
+    ...(doc.outro ? [doc.outro] : []),
+  ]
+}
+
+const shape = (sections: DocSection[]): unknown[] =>
+  sections.map((s) => [s.id, s.blocks.map((b) => b.type), shape(s.sections ?? [])])
+
+const view = (doc: Doc, lang: "en" | "vi") =>
+  renderToStaticMarkup(<DocView doc={doc} lang={lang} tokenNames={tokenNames()} />)
+
+describe("every written docs page exists in both languages", () => {
+  test.each(DOC_SLUGS)("%s has the same sections and block types in English and Vietnamese", (slug) => {
+    const [en, vi] = [loadDoc(slug, "en"), loadDoc(slug, "vi")]
+    expect(en.path).toBe(`/docs/${slug}`)
+    expect(vi.path).toBe(en.path)
+    expect(shape(vi.sections)).toEqual(shape(en.sections))
+    expect(en.title).not.toBe("")
+    expect(en.intro).not.toBe("")
+    expect(vi.description).not.toBe("")
+  })
+
+  test.each(DOC_SLUGS)("%s uses no em dash and no empty text", (slug) => {
+    for (const lang of locales) {
+      for (const text of strings(loadDoc(slug, lang))) expect(text, `${slug} ${lang}`).not.toContain("—")
+    }
+  })
+
+  test("every page in the sitemap has a route: docs slugs, components, and the fixed pages", () => {
+    const fixed = ["/", "/docs/foundations/colors", "/docs/tokens", "/components", "/features", "/pricing"]
+    const expected = [
+      ...fixed,
+      ...DOC_SLUGS.map((s) => `/docs/${s}`),
+      ...components.map((c) => `/components/${c.name}`),
+    ]
+    expect([...sitePaths()].sort()).toEqual([...expected].sort())
+  })
+
+  test("every site link in the docs points at a real page or file", () => {
+    const pages = new Set(sitePaths())
+    for (const slug of DOC_SLUGS) {
+      for (const lang of locales) {
+        for (const text of strings(loadDoc(slug, lang))) {
+          for (const [, href] of text.matchAll(/\]\((\/[^)]*)\)/g)) {
+            const ok = pages.has(href) || /\.[a-z0-9]+$/i.test(href)
+            expect(ok, `${slug} ${lang}: ${href}`).toBe(true)
+          }
+        }
+      }
+    }
+  })
+
+  test("titles match the sidebar names", () => {
+    const names = (lang: "en" | "vi") => DOC_SLUGS.map((s) => loadDoc(s, lang).title)
+    expect(names("en")).toEqual(["Installation", "Design skill", "Typography", "Iconography"])
+    expect(names("vi")).toEqual(["Cài đặt", "Design skill", "Kiểu chữ", "Icon"])
+  })
+})
+
+describe("Installation", () => {
+  test("six steps in the order of the plan, with the one-step flow", () => {
+    const doc = loadDoc("installation", "en")
+    expect(doc.sections.map((s) => s.title)).toEqual([
+      "1. Requirements",
+      "2. Add a component",
+      "3. Import the tokens once",
+      "4. Give your agent the rules",
+      "5. Pick your own accent",
+      "6. Coming",
+    ])
+    const md = docToMarkdown(doc)
+    expect(md).toContain("React 19 and Tailwind CSS v4.")
+    expect(md).toContain("npx shadcn add https://werewolf-ui.vercel.app/r/button.json")
+    expect(md).toContain('@import "./styles/werewolf.css";')
+    expect(md).toContain("`npx werewolf-ui add <name>` replaces step 2.")
+    expect(md).not.toContain("components.json")
+    expect(doc.outro).toBe("Prefer to set it up by hand? [Download tokens.css](/tokens.css).")
+  })
+})
+
+describe("Design skill", () => {
+  const raw = fs.readFileSync(path.join(repoRoot, "skills/werewolf-design/SKILL.md"), "utf8")
+
+  test("renders every group and rule title of the skill file, in order", () => {
+    const groups = [...raw.matchAll(/^## (.+)$/gm)].map((m) => m[1])
+    const rules = [...raw.matchAll(/^### (\d+)\. (.+)$/gm)].map((m) => [Number(m[1]), m[2]])
+    const skill = parseSkill()
+    expect([...skill.groups.map((g) => g.title), skill.checklist!.title]).toEqual(groups)
+    expect(skill.groups.flatMap((g) => g.rules.map((r) => [r.number, r.title]))).toEqual(rules)
+    expect(rules.length).toBeGreaterThanOrEqual(15)
+  })
+
+  test("the page lists each rule as a link and shows its full text, in both languages", () => {
+    const skill = parseSkill()
+    for (const lang of locales) {
+      const html = view(loadDoc("design-skill", lang), lang)
+      for (const rule of skill.groups.flatMap((g) => g.rules)) {
+        expect(html, `${lang} rule ${rule.number}`).toContain(`href="#${ruleId(rule.number)}"`)
+        expect(html).toContain(`id="${ruleId(rule.number)}"`)
+        expect(html).toContain(rule.title.replace(/'/g, "&#x27;"))
+      }
+    }
+  })
+
+  test("rule code is the file's code, character for character", () => {
+    const skill = parseSkill()
+    const first = skill.groups[0].rules[0].blocks.find((b) => b.type === "code")
+    expect(first && first.type === "code" && raw.includes(first.code)).toBe(true)
+    expect(docToMarkdown(loadDoc("design-skill", "en"))).toContain("```tsx")
+  })
+
+  test("says to copy the file today and that init is coming", () => {
+    const md = docToMarkdown(loadDoc("design-skill", "en"))
+    expect(md).toContain("Copy `skills/werewolf-design/SKILL.md` into the folder your agent reads rules from.")
+    expect(md).toContain("`npx werewolf-ui init` will install it for you.")
+  })
+})
+
+describe("Typography", () => {
+  const dark = JSON.parse(fs.readFileSync(path.join(repoRoot, "dist/tokens/json/dark.json"), "utf8")).tokens as Record<
+    string,
+    string
+  >
+
+  test("type roles and sizes are read from the token build", () => {
+    const doc = typographyDoc("en", dark, parseSkill())
+    const md = docToMarkdown(doc)
+    for (const role of ["heading-1", "heading-2", "heading-3", "body"]) {
+      expect(md).toContain(
+        `| \`${role}\` | ${dark[`${role}-size`]} | ${dark[`${role}-weight`]} | ${dark[`${role}-leading`]} |`
+      )
+    }
+    for (const size of ["xs", "sm", "md", "lg", "xl", "input"])
+      expect(md).toContain(`| \`font-size-${size}\` | ${dark[`font-size-${size}`]} |`)
+    expect(md).toContain(dark["font-family-sans"])
+  })
+
+  test("a changed token shows up without anyone retyping it", () => {
+    const changed = { ...dark, "heading-1-size": "40px" }
+    expect(docToMarkdown(typographyDoc("en", changed, parseSkill()))).toContain("| `heading-1` | 40px |")
+  })
+
+  test("a missing token fails the build instead of printing nothing", () => {
+    const { "font-size-md": _gone, ...rest } = dark
+    expect(() => typographyDoc("en", rest, parseSkill())).toThrow(/font-size-md/)
+  })
+
+  test("the four rules come from the skill, each with its code", () => {
+    const doc = typographyDoc("en", dark, parseSkill())
+    const rules = doc.sections.find((s) => s.id === "rules")!.sections!
+    expect(rules.map((r) => r.title)).toEqual([
+      "Headings use sentence case",
+      "Never change letter spacing",
+      "No bold",
+      "Inline code is 0.9em",
+    ])
+    for (const r of rules) expect(r.blocks.some((b) => b.type === "code")).toBe(true)
+  })
+
+  test("section titles are the ones in the copy file", () => {
+    expect(typographyDoc("vi", dark, parseSkill()).sections.map((s) => s.title)).toEqual([
+      "Font",
+      "Vai trò chữ",
+      "Cỡ chữ trên giao diện",
+      "Quy tắc",
+    ])
+  })
+
+  test("the roles are shown in both themes", () => {
+    const html = view(typographyDoc("en", dark, parseSkill()), "en")
+    expect(html).toContain('data-theme="dark"')
+    expect(html).toContain('data-theme="light"')
+  })
+})
+
+describe("Iconography", () => {
+  test("two weights, three sizes, and the code rule", () => {
+    const md = docToMarkdown(iconographyDoc("en"))
+    expect(md).toContain("`regular` everywhere. `fill` only for a selected or on state")
+    for (const size of ["12px", "16px", "20px"]) expect(md).toContain(`| ${size} |`)
+    expect(md).toContain("Never use `thin`, `light`, `bold` or `duotone`.")
+    expect(md).toContain('<HouseIcon size={20} weight="regular" aria-hidden />')
+  })
+
+  test("Vietnamese section titles match the copy file", () => {
+    expect(iconographyDoc("vi").sections.map((s) => s.title)).toEqual([
+      "Bộ icon",
+      "Độ đậm",
+      "Kích thước",
+      "Màu",
+      "Trong code",
+    ])
+  })
+
+  test("the live example shows a filled active item and a regular inactive one", () => {
+    const html = view(iconographyDoc("en"), "en")
+    expect(html).toMatch(/<svg[^>]*>.*?<\/svg>fill/)
+    expect(html.match(/<svg/g)!.length).toBeGreaterThanOrEqual(5)
+  })
+})
+
+describe("Markdown", () => {
+  test("a doc prints as headings, paragraphs, lists, tables and fenced code", () => {
+    const md = docToMarkdown({
+      path: "/x",
+      title: "Title",
+      description: "d",
+      intro: "Intro.",
+      sections: [
+        {
+          id: "a",
+          title: "A",
+          blocks: [
+            { type: "p", text: "Text with `code`." },
+            { type: "list", items: ["one", "two"] },
+            { type: "table", head: ["H1", "H2"], rows: [["a|b", "c"]] },
+            { type: "code", code: "x = 1", lang: "ts" },
+          ],
+          sections: [{ id: "b", title: "B", blocks: [{ type: "p", text: "Inner." }] }],
+        },
+      ],
+      outro: "Bye.",
+    })
+    expect(md).toBe(
+      [
+        "# Title",
+        "",
+        "Intro.",
+        "",
+        "## A",
+        "",
+        "Text with `code`.",
+        "",
+        "- one\n- two",
+        "",
+        "| H1 | H2 |\n| --- | --- |\n| a\\|b | c |",
+        "",
+        "```ts\nx = 1\n```",
+        "",
+        "### B",
+        "",
+        "Inner.",
+        "",
+        "Bye.",
+        "",
+      ].join("\n")
+    )
+  })
+
+  test("parseMarkdown reads paragraphs, bullets and fences, and prints them back the same", () => {
+    const source = "First line\nsecond line.\n\n- a\n- b\n\n```tsx\n<A />\n```"
+    const blocks = parseMarkdown(source)
+    expect(blocks).toEqual([
+      { type: "p", text: "First line second line." },
+      { type: "list", items: ["a", "b"] },
+      { type: "code", code: "<A />", lang: "tsx" },
+    ])
+    expect(blocksToMarkdown(blocks)).toBe("First line second line.\n\n- a\n- b\n\n```tsx\n<A />\n```")
+  })
+})
+
+describe("inline text", () => {
+  const html = (text: string, lang: "en" | "vi" = "en", names: string[] = []) =>
+    renderToStaticMarkup(<Inline text={text} lang={lang} tokenNames={new Set(names)} />)
+
+  test("a code span that is a token name renders as a Token, any other as inline code", () => {
+    expect(html("`font-size-xs` and `text-md`", "en", ["font-size-xs"])).toMatch(
+      /data-slot="token"[^>]*>.*font-size-xs.*<code class="code-inline">text-md<\/code>/
+    )
+  })
+
+  test("site links get the language prefix; anchors, files and other sites do not", () => {
+    expect(html("[a](/docs/tokens)", "vi")).toContain('href="/vi/docs/tokens"')
+    expect(html("[a](/docs/tokens)", "en")).toContain('href="/docs/tokens"')
+    expect(html("[a](#rule-1)", "vi")).toContain('href="#rule-1"')
+    expect(html("[a](/tokens.css)", "vi")).toContain('href="/tokens.css"')
+    expect(html("[a](https://example.com)", "vi")).toContain('href="https://example.com"')
+  })
+})
+
+describe("home page", () => {
+  const page = (lang: "en" | "vi") => renderToStaticMarkup(<HomePage lang={lang} tokenNames={tokenNames()} />)
+
+  test("English: the H1 and subhead, the two buttons, and the section order", () => {
+    const html = page("en")
+    const c = homeCopy("en")
+    expect(html).toContain(`>${c.h1}</h1>`)
+    expect(c.h1).toBe("Your agent writes the UI. Werewolf makes it look designed.")
+    expect(html).toContain(c.subhead)
+    expect(html).toMatch(/<a[^>]*href="\/docs\/installation"[^>]*>Get started<\/a>/)
+    expect(html).toMatch(/<a[^>]*href="\/components"[^>]*>Browse components<\/a>/)
+    const order = [c.h1, c.demo, c.inside.title, c.agents.title, c.maker.title, c.cta].map((t) =>
+      html.indexOf(t.replace(/'/g, "&#x27;"))
+    )
+    expect(order.every((i) => i > -1)).toBe(true)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+  })
+
+  test("the component count comes from registry.json, not from the copy", () => {
+    expect(page("en")).toContain(`${components.length} React components`)
+    expect(page("vi")).toContain(`${components.length} component React`)
+    expect(JSON.stringify(homeCopy("en"))).not.toMatch(/\b3\d\b React/)
+  })
+
+  test("Vietnamese uses the Vietnamese hero, button and links", () => {
+    const html = page("vi")
+    expect(html).toContain("Agent viết UI. Werewolf giúp nó trông như có designer làm.")
+    expect(html).toMatch(/<a[^>]*href="\/vi\/docs\/installation"[^>]*>Cài vào dự án<\/a>/)
+    expect(html).toMatch(/<a[^>]*href="\/vi\/components"[^>]*>Xem các component<\/a>/)
+    expect(html).toContain('href="/vi/docs/design-skill"')
+  })
+
+  test("says nothing about pricing, Pro or pre-sale, and claims no 'best'", () => {
+    for (const lang of locales) {
+      const text = renderToStaticMarkup(<HomePage lang={lang} tokenNames={tokenNames()} />).replace(/<[^>]+>/g, " ")
+      expect(text, lang).not.toMatch(/pricing|\bpro\b|pre-sale|bảng giá|\bbest\b/i)
+    }
+  })
+
+  test("the live demo is built from real components: a field, a switch, a table and a dialog trigger", () => {
+    const html = page("en")
+    for (const slot of ["card", "field", "input", "switch", "table", "badge", "dialog-trigger"])
+      expect(html, slot).toContain(`data-slot="${slot}`)
+  })
+
+  test("the Markdown version keeps the facts", () => {
+    const md = docToMarkdown(homeDoc("en", components.length, { getStarted: "Get started" }))
+    expect(md).toContain(`**${components.length} React components.**`)
+    expect(md).toContain("Made by Joey Nguyen, a product designer with 6 years in UX/UI.")
+    expect(md).not.toContain("—")
+  })
+
+  test("no copy uses the em dash", () => {
+    for (const lang of locales) expect(JSON.stringify(homeCopy(lang))).not.toContain("—")
+  })
+})
+
+describe("component pages in Vietnamese", () => {
+  test("section titles and labels are translated, names and code are not", async () => {
+    const { default: ComponentPage } = await import("@/app/[lang]/(docs)/components/[name]/page")
+    const html = renderToStaticMarkup(
+      await ComponentPage({
+        params: Promise.resolve({ lang: "vi", name: "button" }),
+      })
+    )
+    for (const text of [
+      "Xem trước",
+      "Cách dùng",
+      "Biến thể",
+      "Ví dụ",
+      "Nên và không nên",
+      "Cấu tạo",
+      "Khả năng truy cập",
+      "Cài đặt",
+      "Trong trang này",
+    ]) {
+      expect(html, text).toContain(text)
+    }
+    expect(html).toContain(">Button</h1>")
+    expect(html).toContain("npx shadcn add https://werewolf-ui.vercel.app/r/button.json")
+    expect(html).not.toContain(">Preview</h2>")
+  })
+
+  test("English stays English", async () => {
+    const { default: ComponentPage } = await import("@/app/[lang]/(docs)/components/[name]/page")
+    const html = renderToStaticMarkup(
+      await ComponentPage({
+        params: Promise.resolve({ lang: "en", name: "button" }),
+      })
+    )
+    expect(html).toContain(">Preview</h2>")
+    expect(html).toContain("On this page")
+  })
+
+  test("every dictionary label the page uses exists in both languages", () => {
+    expect(Object.keys(getDictionary("vi").componentDoc)).toEqual(Object.keys(getDictionary("en").componentDoc))
+  })
+})

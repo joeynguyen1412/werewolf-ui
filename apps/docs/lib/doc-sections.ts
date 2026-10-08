@@ -23,7 +23,7 @@ export const exampleId = (title: string) => `example-${slug(title)}`
 export const variantId = (prop: string) => `variants-${slug(prop)}`
 
 /** Only the sections the page renders, in page order, with variant and example anchors nested. */
-export function sectionsFor(spec: ComponentSpec): DocSection[] {
+export function sectionsFor(spec: ComponentSpec, titles: Record<SectionId, string> = SECTION_TITLES): DocSection[] {
   const enums = visualEnums(spec)
   const rules = (spec.guidelines?.do?.length ?? 0) + (spec.guidelines?.dont?.length ?? 0)
   const api = Object.keys(spec.props).length + Object.keys(spec.slots ?? {}).length
@@ -44,7 +44,7 @@ export function sectionsFor(spec: ComponentSpec): DocSection[] {
   }
   return (Object.keys(SECTION_TITLES) as SectionId[])
     .filter((id) => shown[id])
-    .map((id) => ({ id, title: SECTION_TITLES[id], ...(children[id] ? { children: children[id] } : {}) }))
+    .map((id) => ({ id, title: titles[id], ...(children[id] ? { children: children[id] } : {}) }))
 }
 
 /**

@@ -35,10 +35,11 @@ describe("dictionaries", () => {
       "Tiếng Việt",
       "#111111",
       "Copy CSS",
-      "Token",
-      "Component",
-      "Overlay",
-      "Form",
+      "Design skill",
+      "Props",
+      "Code",
+      "Role",
+      "Copy",
       "Kind",
     ])
     const same = keys(en).filter((k) => {

@@ -7,7 +7,10 @@ import { components, componentPath } from "@/lib/nav"
 export const sitePaths = (): string[] => [
   "/",
   "/docs/installation",
+  "/docs/design-skill",
   "/docs/foundations/colors",
+  "/docs/typography",
+  "/docs/iconography",
   "/docs/tokens",
   "/components",
   ...components.map((c) => componentPath(c.name)),

@@ -7,7 +7,8 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { COMPONENT_GROUPS, components, componentHref, componentsIn, isActive, navFor } from "@/lib/nav"
 import { DocsShell } from "@/components/docs-sidebar"
 import { getDictionary } from "@/lib/dictionaries"
-import GettingStartedPage from "@/app/[lang]/(docs)/docs/installation/page"
+import { DocView } from "@/components/doc-view"
+import { installationDoc } from "@/lib/docs/installation"
 import { registryItemUrl } from "@/lib/site-url.mjs"
 import ComponentPage, { dynamicParams, generateStaticParams } from "@/app/[lang]/(docs)/components/[name]/page"
 import {
@@ -55,9 +56,14 @@ describe("docs sidebar", () => {
     expect(viNav.flatMap((g) => g.items).every((i) => i.href.startsWith("/vi/"))).toBe(true)
   })
 
-  test("Get started comes first and Foundations has Colors and Tokens under /docs", () => {
-    expect(nav[0].items.map((i) => i.href)).toEqual(["/docs/installation"])
-    expect(nav[1].items.map((i) => i.href)).toEqual(["/docs/foundations/colors", "/docs/tokens"])
+  test("Get started comes first, then Foundations, all under /docs", () => {
+    expect(nav[0].items.map((i) => i.href)).toEqual(["/docs/installation", "/docs/design-skill"])
+    expect(nav[1].items.map((i) => i.href)).toEqual([
+      "/docs/foundations/colors",
+      "/docs/typography",
+      "/docs/iconography",
+      "/docs/tokens",
+    ])
   })
 
   test("renders in the Werewolf Sidebar with one current page", () => {
@@ -109,14 +115,23 @@ describe("/components/[name]", () => {
   })
 })
 
-describe("Getting started", () => {
-  test("is one install command and one import line, with no components.json step", async () => {
-    const markup = renderToStaticMarkup(await GettingStartedPage({ params: Promise.resolve({ lang: "en" }) }))
+describe("Installation", () => {
+  const page = (lang: "en" | "vi") => renderToStaticMarkup(<DocView doc={installationDoc(lang)} lang={lang} tokenNames={new Set()} />)
+
+  test("is one install command and one import line, with no components.json step", () => {
+    const markup = page("en")
     expect(markup).toContain(`npx shadcn add ${registryItemUrl("button")}`)
     expect(markup).toContain("@import &quot;./styles/werewolf.css&quot;;")
     expect(markup).toContain('href="/tokens.css"')
     expect(markup).not.toContain("components.json")
     expect(markup).not.toContain("only runs locally")
+  })
+
+  test("Vietnamese keeps the commands and links to the Vietnamese design skill page", () => {
+    const markup = page("vi")
+    expect(markup).toContain(`npx shadcn add ${registryItemUrl("button")}`)
+    expect(markup).toContain('href="/vi/docs/design-skill"')
+    expect(markup).toContain('href="/tokens.css"')
   })
 
   test("the registry URL in components.json matches the one the install command uses", () => {
