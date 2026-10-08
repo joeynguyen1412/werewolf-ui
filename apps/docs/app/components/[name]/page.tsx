@@ -14,6 +14,7 @@ import buttonSpec from "@/specs/button.spec.json"
 import calendarSpec from "@/specs/calendar.spec.json"
 import cardSpec from "@/specs/card.spec.json"
 import checkboxSpec from "@/specs/checkbox.spec.json"
+import colorPickerSpec from "@/specs/color-picker.spec.json"
 import comboboxSpec from "@/specs/combobox.spec.json"
 import datePickerSpec from "@/specs/date-picker.spec.json"
 import dialogSpec from "@/specs/dialog.spec.json"
@@ -54,6 +55,7 @@ const SPECS: Record<string, ComponentSpec> = {
   calendar: calendarSpec as ComponentSpec,
   card: cardSpec as ComponentSpec,
   checkbox: checkboxSpec as ComponentSpec,
+  "color-picker": colorPickerSpec as ComponentSpec,
   combobox: comboboxSpec as ComponentSpec,
   "date-picker": datePickerSpec as ComponentSpec,
   dialog: dialogSpec as ComponentSpec,

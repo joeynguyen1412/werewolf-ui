@@ -135,6 +135,14 @@ const PART_VARIANT: Record<string, string> = {
   error: "",
   // Table: the bar that counts and names the picked rows.
   selectionBar: "",
+  // ColorPicker: the saturation and brightness area and its thumb, the hue bar and its thumb, the hex field and the
+  // row of presets.
+  area: "",
+  areaThumb: "",
+  hue: "",
+  hueThumb: "",
+  hexField: "",
+  swatches: "",
 }
 
 // Parts drawn by a wrapper around a native control. The control's state shows on the wrapper through :has(), so

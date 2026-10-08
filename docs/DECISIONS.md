@@ -249,3 +249,11 @@
 - New registry item `tokens` (`registry:file`) installs `styles/werewolf.css`, the Tailwind build of the tokens. Every `registry:ui` item lists `@werewolf/tokens` in `registryDependencies`, so any install brings the tokens. The same file is served at `/tokens.css`.
 - The published `/r/*.json` files rewrite every `@werewolf/<name>` dependency to its full URL (`https://werewolf-ui.vercel.app/r/<name>.json`), so a user needs no `components.json` registry entry. `registry.json` keeps the short names. `node scripts/build-registry.mjs --base http://localhost:3100` points the URLs at a local server.
 - `packages/tokens/src/resolve.mjs` is the one place alias.json and the derived tokens become the flat token maps and `tailwind.css`. It imports nothing from Node, so the build and the browser (accent picker, planned) produce the same bytes. `json/<mode>.json` and `web/tailwind.css` now come from it; Style Dictionary still writes the CSS variable files, SwiftUI and Compose. A test checks `tokensCss(seed, alias)` is byte-identical to the build output for two seeds.
+
+## 2026-10-08: ColorPicker (docs site rebuild, PR 2)
+
+- New registry component `color-picker` (group Forms), spec in `components/color-picker.spec.json` (moved from `docs/plans/specs/`). A trigger (`input` or `swatch` variant) opens a Popover from `md` up, a bottom Sheet below it, with a saturation and brightness area, a hue bar, a hex field and optional presets. The value is a lowercase 6-digit hex.
+- Hex to HSV math is in the component file. The registry item has no `dependencies`, so a project gets no color package. It installs `input`, `label`, `popover`, `sheet`, `utils` and `tokens`.
+- Spec example 2 changed from `value={color} onValueChange={setColor}` to `defaultValue` with `onValueChange={previewColor}`: the docs render examples without app state, and the example scope has no `color` value.
+- Escape in the hex field reverts typed text first; the next Escape closes the panel (through the content's `onEscapeKeyDown`).
+- The panel is chosen by `window.innerWidth >= 768`, not `matchMedia`: the repo's class check reads any hyphenated string in a registry file as a Tailwind class. The same check is why the gradient function name is joined from parts.

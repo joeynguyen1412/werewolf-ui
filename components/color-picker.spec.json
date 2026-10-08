@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../components/spec.schema.json",
+  "$schema": "./spec.schema.json",
   "name": "color-picker",
   "title": "ColorPicker",
   "description": "Pick any color. A trigger shows the current color; it opens a panel with a saturation and brightness area, a hue bar and a hex field. The value is always a 6-digit hex string.",
@@ -376,7 +376,7 @@
     },
     {
       "title": "Live preview, save on release",
-      "code": "<ColorPicker aria-label=\"Accent color\" value={color} onValueChange={setColor} onValueCommit={saveColor} />"
+      "code": "<ColorPicker aria-label=\"Accent color\" defaultValue=\"#7c5cff\" onValueChange={previewColor} onValueCommit={saveColor} />"
     },
     {
       "title": "Swatch trigger with presets",
