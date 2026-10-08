@@ -12,12 +12,13 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import type { ComponentSpec } from "@/lib/spec"
 import { exampleId, SECTION_TITLES, sectionsFor, variantId, type SectionId } from "@/lib/doc-sections"
 import { usage } from "@/lib/usage"
-import { namesIn, parseJsx, printJsx, renderJsx } from "@/lib/jsx-lite"
-import { exampleHandlers, importsFor, scopeComponents } from "@/lib/example-scope"
+import { parseJsx, renderJsx } from "@/lib/jsx-lite"
+import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import {
   controlsFor,
   defaultValues,
   inactiveControls,
+  optionLabel,
   previewCode,
   previewTree,
   variantTrees,
@@ -106,7 +107,7 @@ function VariantsSection({ spec }: { spec: ComponentSpec }) {
 function VariantGroup({ spec, prop, description, defaultValue }: { spec: ComponentSpec; prop: string; description: string; defaultValue: string }) {
   const variants = React.useMemo(() => variantTrees(spec, prop), [spec, prop])
   const all = variants.flatMap((v) => v.tree)
-  const code = [...importsFor(namesIn(all)), "", printJsx(all)].join("\n")
+  const code = previewCode(all)
   const id = variantId(prop)
   return (
     <section aria-labelledby={id} className="flex flex-col gap-md">
@@ -132,6 +133,7 @@ function VariantGroup({ spec, prop, description, defaultValue }: { spec: Compone
               </div>
               <p className="flex items-center gap-sm text-sm">
                 <span className="font-mono text-text-primary">{value}</span>
+                {optionLabel(spec.name, prop, value) && <span className="text-text-secondary">{optionLabel(spec.name, prop, value)}</span>}
                 {value === defaultValue && <span className="text-text-tertiary">default</span>}
               </p>
             </li>
@@ -190,18 +192,21 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
   return (
     <Section id="preview">
       <DemoCell code={code} labelledBy="preview">
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_280px]">
+        {/* A component with nothing to change in its preview (Breadcrumb) gets no panel, and the demo the full width. */}
+        <div className={cn("grid", controls.length > 0 && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
           <div className="flex min-h-[240px] items-center justify-center p-xl">
             {renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open, setOpen } })}
           </div>
-          <ControlsPanel
-            controls={controls}
-            values={values}
-            inactive={inactive}
-            onChange={setValues}
-            onReset={reset}
-            className="border-t border-border lg:border-t-0 lg:border-l"
-          />
+          {controls.length > 0 && (
+            <ControlsPanel
+              controls={controls}
+              values={values}
+              inactive={inactive}
+              onChange={setValues}
+              onReset={reset}
+              className="border-t border-border lg:border-t-0 lg:border-l"
+            />
+          )}
         </div>
       </DemoCell>
     </Section>
@@ -275,16 +280,18 @@ function ControlInput({
   }
 
   if (control.kind === "select") {
-    // Prop values are code, so the trigger and options are mono.
+    // Prop values are code, so they are mono. A value with a human label (Monday, 8 px) shows the label in the UI font;
+    // the value and the printed code stay the prop value.
+    const label = (option: string) => control.labels?.[option]
     return (
       <Select value={String(value)} onValueChange={onChange} disabled={disabled}>
-        <SelectTrigger size="sm" aria-label={control.name} className="max-w-[160px] font-mono">
+        <SelectTrigger size="sm" aria-label={control.name} className={cn("max-w-[160px]", !label(String(value)) && "font-mono")}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {control.options.map((option) => (
-            <SelectItem key={option} value={option} className="font-mono">
-              {option}
+            <SelectItem key={option} value={option} className={cn(!label(option) && "font-mono")}>
+              {label(option) ?? option}
             </SelectItem>
           ))}
         </SelectContent>
@@ -513,7 +520,9 @@ function InstallSection({ name }: { name: string }) {
       <p className="text-sm text-text-secondary">
         This also adds <code className="font-mono">styles/werewolf.css</code>, the tokens every component uses, and any
         other component it needs. Import that file once in your root CSS, after{" "}
-        <code className="font-mono">@import &quot;tailwindcss&quot;</code>.
+        <code className="font-mono">@import &quot;tailwindcss&quot;</code>, with a path relative to that CSS file (from{" "}
+        <code className="font-mono">app/globals.css</code> it is{" "}
+        <code className="font-mono">@import &quot;../styles/werewolf.css&quot;</code>).
       </p>
     </Section>
   )

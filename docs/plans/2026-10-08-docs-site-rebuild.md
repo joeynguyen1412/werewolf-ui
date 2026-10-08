@@ -128,7 +128,7 @@ Intro: `Werewolf is a set of tokens and React components. Your project needs bot
 Sections:
 1. **Requirements.** React 19 and Tailwind CSS v4.
 2. **Add a component.** `npx shadcn add https://werewolf-ui.vercel.app/r/button.json`. Copy: `This also adds styles/werewolf.css, the tokens every component uses, and any other component it needs.`
-3. **Import the tokens once.** Add `@import "./styles/werewolf.css";` to your root CSS file, after `@import "tailwindcss"`. Copy: `Do this once. Every component after that just works.`
+3. **Import the tokens once.** In your root CSS file, after `@import "tailwindcss"`, import `styles/werewolf.css` with a path relative to that CSS file. Copy: `In a Next.js app the root CSS file is usually app/globals.css, so the line is @import "../styles/werewolf.css";. Do this once. Every component after that just works.` (Matches the fix Chief made in #82.)
 4. **Give your agent the rules.** One line plus a link to Design skill.
 5. **Pick your own accent.** `Use the accent picker in the header, then copy or download the file and replace styles/werewolf.css.`
 6. **Coming.** `npx werewolf-ui init` sets up the tokens and the design skill in one step, and `npx werewolf-ui add <name>` replaces step 2.

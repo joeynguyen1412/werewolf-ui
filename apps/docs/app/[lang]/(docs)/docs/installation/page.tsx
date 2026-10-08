@@ -35,9 +35,10 @@ export default async function GettingStartedPage({ params }: { params: Promise<{
       <section aria-labelledby="tokens" className="flex flex-col gap-sm">
         <h2 id="tokens" className="text-heading-3">Import the tokens once</h2>
         <p className="text-text-secondary">
-          Add this to your root CSS file, after <code className="font-mono">@import &quot;tailwindcss&quot;</code>:
+          Add this to your root CSS file, after <code className="font-mono">@import &quot;tailwindcss&quot;</code>. The
+          path is relative to that file. In a Next.js app it is <code className="font-mono">app/globals.css</code>:
         </p>
-        <pre className={code}>{'@import "./styles/werewolf.css";'}</pre>
+        <pre className={code}>{'@import "../styles/werewolf.css";'}</pre>
         <p className="text-sm text-text-secondary">
           Prefer to set it up by hand? <a className="underline" href="/tokens.css">Download tokens.css</a>.
         </p>

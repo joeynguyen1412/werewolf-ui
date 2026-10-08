@@ -99,7 +99,7 @@ Intro: `Werewolf gồm token và component React. Project của bạn cần cả
 
 1. **Yêu cầu.** React 19 và Tailwind CSS v4.
 2. **Thêm một component.** `Lệnh này thêm luôn styles/werewolf.css, bộ token mà mọi component dùng, cùng các component khác mà nó cần.`
-3. **Import token một lần.** `Thêm @import "./styles/werewolf.css"; vào file CSS gốc, ngay sau @import "tailwindcss". Chỉ cần làm một lần, các component cài sau sẽ tự có style.`
+3. **Import token một lần.** `Trong file CSS gốc, ngay sau @import "tailwindcss", import styles/werewolf.css bằng đường dẫn tính từ file CSS đó. Với app Next.js, file CSS gốc thường là app/globals.css, nên dòng cần thêm là @import "../styles/werewolf.css";. Chỉ cần làm một lần, các component cài sau sẽ tự có style.`
 4. **Đưa luật cho agent.** `Cho agent đọc design skill trước khi viết UI.` Link: **Design skill**.
 5. **Chọn màu accent riêng.** `Dùng ô chọn màu trên header, rồi copy hoặc tải file về và thay styles/werewolf.css.`
 6. **Sắp có.** `npx werewolf-ui init sẽ cài token và design skill trong một bước, và npx werewolf-ui add <name> sẽ thay cho bước 2.`
