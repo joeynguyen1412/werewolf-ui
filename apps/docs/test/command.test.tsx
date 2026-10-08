@@ -1,0 +1,214 @@
+// @vitest-environment jsdom
+import * as React from "react"
+import { act } from "react"
+import { createRoot, type Root } from "react-dom/client"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+import spec from "../../../components/command.spec.json"
+import { bindingsFor, type ComponentSpec } from "@/lib/spec"
+import { comboboxEmptyClassName } from "@/registry/werewolf/ui/combobox"
+import { selectLabelClassName, selectSeparatorClassName } from "@/registry/werewolf/ui/select"
+import { kbdVariants } from "@/registry/werewolf/ui/kbd"
+import { Command, CommandDialog, CommandGroup, CommandItem, CommandSeparator, commandClassName, commandInputClassName, commandItemClassName } from "@/registry/werewolf/ui/command"
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+let host: HTMLDivElement
+let root: Root
+beforeEach(() => {
+  host = document.createElement("div")
+  document.body.append(host)
+  root = createRoot(host)
+  Element.prototype.scrollIntoView ??= () => {}
+})
+afterEach(async () => {
+  await act(async () => root.unmount())
+  host.remove()
+})
+function field() {
+  const input = document.querySelector<HTMLInputElement>('[data-slot="command-input"]')
+  if (!input) throw new Error("Command input is missing")
+  return input
+}
+const options = () => [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+const active = () => document.getElementById(field().getAttribute("aria-activedescendant") ?? "")
+async function key(value: string, isComposing = false) {
+  await act(async () => field().dispatchEvent(new KeyboardEvent("keydown", { key: value, isComposing, bubbles: true, cancelable: true })))
+}
+async function type(value: string) {
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set
+  if (!setter) throw new Error("Native input value setter is missing")
+  await act(async () => {
+    setter.call(field(), value)
+    field().dispatchEvent(new Event("input", { bubbles: true }))
+  })
+}
+function Actions({ onSelect = () => {}, ...props }: Partial<React.ComponentProps<typeof Command>> & { onSelect?: (value: string) => void }) {
+  return <Command label="Find an action" emptyText="No matching actions." {...props}>
+    <CommandGroup heading="Workspace">
+      <CommandItem value="create" keywords={["new", "add"]} onSelect={onSelect}>Create project</CommandItem>
+      <CommandItem value="remove" disabled onSelect={onSelect}>Remove project</CommandItem>
+    </CommandGroup>
+    <CommandSeparator />
+    <CommandGroup heading="Settings">
+      <CommandItem value="profile" onSelect={onSelect}>Edit profile</CommandItem>
+      <CommandItem value="theme" onSelect={onSelect}>Change theme</CommandItem>
+    </CommandGroup>
+  </Command>
+}
+
+describe("Command keyboard and search", () => {
+  test("names input and list, keeps focus in the field and highlights a mounted result", async () => {
+    await act(async () => root.render(<Actions />))
+    await act(async () => field().focus())
+    expect(field().getAttribute("aria-label")).toBe("Find an action")
+    expect(document.getElementById(field().getAttribute("aria-controls") ?? "")?.getAttribute("role")).toBe("listbox")
+    expect(active()?.textContent).toBe("Create project")
+    await key("ArrowDown")
+    expect(active()?.textContent).toBe("Edit profile")
+    expect(document.activeElement).toBe(field())
+  })
+  test("search matches trimmed case-insensitive labels and keywords, and hides empty groups and separators", async () => {
+    await act(async () => root.render(<Actions />))
+    await type("  NEW  ")
+    expect(options().map(o => o.textContent)).toEqual(["Create project"])
+    expect(document.querySelectorAll('[role="group"]')).toHaveLength(1)
+    expect(document.querySelectorAll('[data-slot="command-separator"]')).toHaveLength(0)
+    expect(active()?.textContent).toBe("Create project")
+  })
+  test("End, Home and arrows wrap enabled results; Enter activates exactly once", async () => {
+    const pick = vi.fn()
+    await act(async () => root.render(<Actions onSelect={pick} />))
+    await key("End")
+    expect(active()?.textContent).toBe("Change theme")
+    await key("ArrowDown")
+    expect(active()?.textContent).toBe("Create project")
+    await key("ArrowUp")
+    expect(active()?.textContent).toBe("Change theme")
+    await key("Home")
+    await key("Enter")
+    expect(pick).toHaveBeenCalledExactlyOnceWith("create")
+  })
+  test("loop=false clamps navigation at the first and last enabled results", async () => {
+    await act(async () => root.render(<Actions loop={false} />))
+    await key("ArrowUp")
+    expect(active()?.textContent).toBe("Create project")
+    await key("End")
+    await key("ArrowDown")
+    expect(active()?.textContent).toBe("Change theme")
+  })
+  test("no matches clears active descendant and announces the empty status", async () => {
+    await act(async () => root.render(<Actions />))
+    await type("missing")
+    expect(options()).toHaveLength(0)
+    expect(field().hasAttribute("aria-activedescendant")).toBe(false)
+    expect(document.querySelector('[role="status"]')?.textContent).toBe("No matching actions.")
+  })
+  test("an all-disabled list has no active result and cannot activate", async () => {
+    const pick = vi.fn()
+    await act(async () => root.render(<Command label="Actions"><CommandItem value="locked" disabled onSelect={pick}>Locked</CommandItem></Command>))
+    expect(field().hasAttribute("aria-activedescendant")).toBe(false)
+    await key("Enter")
+    await act(async () => options()[0].click())
+    expect(pick).not.toHaveBeenCalled()
+  })
+  test("pointer activation runs once and a disabled result remains inactive", async () => {
+    const pick = vi.fn()
+    await act(async () => root.render(<Actions onSelect={pick} />))
+    await act(async () => options()[1].click())
+    expect(pick).not.toHaveBeenCalled()
+    await act(async () => options()[2].click())
+    expect(pick).toHaveBeenCalledExactlyOnceWith("profile")
+  })
+  test("Enter while composing does not activate the highlighted result", async () => {
+    const pick = vi.fn()
+    await act(async () => root.render(<Actions onSelect={pick} />))
+    await key("Enter", true)
+    expect(pick).not.toHaveBeenCalled()
+  })
+  test("controlled search reports changes without overriding the owner's value", async () => {
+    const changed = vi.fn()
+    await act(async () => root.render(<Actions search="profile" onSearchChange={changed} />))
+    expect(options().map(o => o.textContent)).toEqual(["Edit profile"])
+    await type("theme")
+    expect(changed).toHaveBeenCalledWith("theme")
+    expect(field().value).toBe("profile")
+    expect(options().map(o => o.textContent)).toEqual(["Edit profile"])
+  })
+  test("removed or disabled highlighted results fall back to an enabled mounted result", async () => {
+    await act(async () => root.render(<Actions />))
+    await key("End")
+    await act(async () => root.render(<Command label="Actions"><CommandItem value="first">First</CommandItem><CommandItem value="theme" disabled>Change theme</CommandItem></Command>))
+    expect(active()?.textContent).toBe("First")
+    expect(active()?.getAttribute("aria-selected")).toBe("true")
+  })
+  test("custom labels use textValue and shortcuts are excluded from searchable text", async () => {
+    await act(async () => root.render(<Command label="Actions"><CommandItem value="profile" textValue="Account" shortcut="P"><strong>Profile</strong></CommandItem></Command>))
+    await type("account")
+    expect(options()).toHaveLength(1)
+    await type("profile")
+    expect(options()).toHaveLength(0)
+  })
+  test("forwards native attributes/ref and inline Escape remains available to its owner", async () => {
+    const ref = React.createRef<HTMLDivElement>()
+    const handler = vi.fn()
+    await act(async () => root.render(<Command label="Actions" id="action-box" ref={ref} onKeyDown={handler}><CommandItem value="first">First</CommandItem></Command>))
+    await key("Escape")
+    expect(ref.current?.id).toBe("action-box")
+    expect(handler).toHaveBeenCalledOnce()
+  })
+})
+
+describe("CommandDialog", () => {
+  function Palette() {
+    const [open, setOpen] = React.useState(false)
+    return <><button onClick={() => setOpen(true)}>Open commands</button><CommandDialog title="Workspace actions" open={open} onOpenChange={setOpen}><Actions /></CommandDialog></>
+  }
+  async function openPalette() {
+    const button = host.querySelector("button")
+    if (!button) throw new Error("Palette trigger is missing")
+    await act(async () => { button.focus(); button.click() })
+    return button
+  }
+  test("focuses search, names the dialog and restores external trigger focus on Escape", async () => {
+    await act(async () => root.render(<Palette />))
+    const trigger = await openPalette()
+    expect(document.querySelector('[role="dialog"]')?.getAttribute("aria-labelledby")).toBeTruthy()
+    expect(document.activeElement).toBe(field())
+    await key("Escape")
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
+  })
+  test("activation closes the dialog and reopening resets uncontrolled search", async () => {
+    await act(async () => root.render(<Palette />))
+    await openPalette()
+    await type("profile")
+    await key("Enter")
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    await openPalette()
+    expect(field().value).toBe("")
+    expect(options()).toHaveLength(4)
+  })
+})
+
+export function CommandNeedsNames() {
+  return <>
+    {/* @ts-expect-error the search field requires its label */}
+    <Command><CommandItem value="first">First</CommandItem></Command>
+    {/* @ts-expect-error the dialog requires a title */}
+    <CommandDialog><Command label="Actions" /></CommandDialog>
+  </>
+}
+
+// Spec binding coverage uses the class vocabulary of the same composed parts.
+
+test("Command applies every token bound by its spec", () => {
+  const classes = (value: string) => new Set(value.split(/\s+/))
+  const byPart: Record<string, Set<string>> = {
+    content: classes(commandClassName), root: classes(commandItemClassName), icon: classes(commandItemClassName),
+    control: classes(commandInputClassName), placeholder: classes(commandInputClassName),
+    groupLabel: classes(selectLabelClassName), separator: classes(selectSeparatorClassName),
+    empty: classes(comboboxEmptyClassName), shortcut: classes(kbdVariants({ size: "sm" })),
+  }
+  const missing = bindingsFor(spec as ComponentSpec, {}).filter(binding => !byPart[binding.part]?.has(binding.className))
+  expect(missing.map(binding => `${binding.part}: ${binding.className}`)).toEqual([])
+})

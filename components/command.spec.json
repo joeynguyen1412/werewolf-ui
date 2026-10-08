@@ -1,0 +1,268 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "command",
+  "title": "Command",
+  "description": "Find and run an action by typing. Use Command inline or CommandDialog for a palette, with grouped results and keyboard navigation.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "combobox",
+    "keyboard": [
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "action": "Move the highlight through enabled visible commands without leaving the search field."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Highlight the first or last enabled visible command."
+      },
+      {
+        "keys": "Enter",
+        "action": "Activate the highlighted command once; never activate while composing text."
+      },
+      {
+        "keys": "Escape",
+        "action": "Close CommandDialog and restore focus to the opener. Inline Command leaves Escape to its owner."
+      },
+      {
+        "keys": "Tab / Shift+Tab",
+        "action": "Follow normal focus order inline; stay inside the dialog when modal."
+      }
+    ],
+    "notes": [
+      "label is required and names both the search field and listbox.",
+      "aria-activedescendant references only an enabled mounted option. aria-selected follows the current highlight.",
+      "Each CommandGroup is named by its heading. Disabled items are announced as disabled.",
+      "CommandDialog requires title and focuses the search field on open. It resets uncontrolled search on close.",
+      "Use unique item values and plain non-interactive content. Actions belong in onSelect; do not nest links or buttons inside an option."
+    ]
+  },
+  "anatomy": {
+    "root": "An enabled command or a disabled result.",
+    "control": "Search input with combobox semantics.",
+    "placeholder": "Hint shown in the empty search input.",
+    "list": "Scrollable result list.",
+    "icon": "Decorative icon before a command label.",
+    "groupLabel": "Visible heading of a result group.",
+    "separator": "Decorative line between visible groups.",
+    "empty": "Status text when no command matches.",
+    "shortcut": "A mono keyboard hint using Kbd.",
+    "content": "Inline raised panel containing its search field and results."
+  },
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "Accessible name of the search input and results list."
+    },
+    "placeholder": {
+      "type": "string",
+      "default": "Search actions…",
+      "description": "Visible hint in the search input."
+    },
+    "emptyText": {
+      "type": "string",
+      "default": "No results found.",
+      "description": "Status shown when no command matches the query."
+    },
+    "search": {
+      "type": "string",
+      "description": "Controlled search text. The parent updates it through onSearchChange."
+    },
+    "defaultSearch": {
+      "type": "string",
+      "default": "",
+      "description": "Initial search text for an uncontrolled Command."
+    },
+    "onSearchChange": {
+      "type": "function",
+      "description": "Called with the new search text whenever the user types."
+    },
+    "loop": {
+      "type": "boolean",
+      "default": true,
+      "description": "Wrap arrow navigation from the last enabled result to the first."
+    },
+    "open": {
+      "type": "boolean",
+      "description": "Controlled open state of CommandDialog."
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Initial open state of an uncontrolled CommandDialog."
+    },
+    "onOpenChange": {
+      "type": "function",
+      "description": "Called when CommandDialog opens or closes."
+    },
+    "heading": {
+      "type": "string",
+      "required": true,
+      "description": "Visible and accessible heading of CommandGroup."
+    },
+    "value": {
+      "type": "string",
+      "required": true,
+      "description": "Unique CommandItem identifier passed to onSelect. It is not a persisted form selection."
+    },
+    "keywords": {
+      "type": "node",
+      "description": "An array of additional search words on CommandItem."
+    },
+    "leadingIcon": {
+      "type": "node",
+      "description": "Decorative CommandItem icon. Use a regular 16px icon."
+    },
+    "shortcut": {
+      "type": "node",
+      "description": "Keyboard hint after an item. Displays text only; does not register a shortcut."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "A disabled CommandItem stays visible but cannot highlight or activate."
+    },
+    "onSelect": {
+      "type": "function",
+      "description": "CommandItem callback receiving its value. CommandDialog closes after activation."
+    },
+    "textValue": {
+      "type": "string",
+      "description": "Searchable label for CommandItem when children contain a custom node."
+    },
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "CommandDialog uses the title prop to name its dialog. Required on CommandDialog, absent on inline Command."
+    },
+    "description": {
+      "type": "string",
+      "description": "CommandDialog uses the description prop for an optional accessible description."
+    }
+  },
+  "states": [
+    "default",
+    "highlighted",
+    "disabled",
+    "focus-visible"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "height": "size-element-md",
+        "padding-inline": "spacing-sm",
+        "border-radius": "radius-item",
+        "font-size": "font-size-md",
+        "color": "color-text-primary",
+        "gap": "spacing-sm"
+      },
+      "control": {
+        "height": "size-element-md",
+        "background-color": "color-background-sunken",
+        "color": "color-text-primary",
+        "border-color": "color-border-control",
+        "border-width": "border-width",
+        "border-radius": "radius-element",
+        "padding-inline": "spacing-md",
+        "font-size": "font-size-input"
+      },
+      "placeholder": {
+        "color": "color-text-secondary"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "groupLabel": {
+        "height": "size-element-sm",
+        "padding-inline": "spacing-sm",
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary"
+      },
+      "separator": {
+        "border-top-width": "border-width",
+        "border-color": "color-border"
+      },
+      "empty": {
+        "padding-inline": "spacing-sm",
+        "padding-block": "spacing-sm",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      },
+      "shortcut": {
+        "font-family": "font-family-mono",
+        "font-size": "font-size-xs",
+        "border-radius": "radius-inner",
+        "background-color": "color-background-sunken",
+        "border-width": "border-width",
+        "border-color": "color-border",
+        "color": "color-text-primary",
+        "padding-inline": "spacing-xs",
+        "padding-block": "spacing-xs"
+      },
+      "content": {
+        "background-color": "color-background-raised",
+        "color": "color-text-primary",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-container",
+        "padding": "spacing-xs",
+        "gap": "spacing-sm",
+        "font-family": "font-family-sans"
+      }
+    },
+    "states": {
+      "highlighted": {
+        "root": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "disabled": {
+        "icon": {
+          "color": "color-icon-disabled"
+        },
+        "root": {
+          "color": "color-text-disabled"
+        }
+      },
+      "focus-visible": {
+        "control": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      }
+    }
+  },
+  "stateAttributes": {
+    "disabled": "data-disabled"
+  },
+  "guidelines": {
+    "do": [
+      "Use short verb-led labels and organize related actions into groups.",
+      "Provide textValue for a custom label and keywords for alternative names.",
+      "Let the application register its own global shortcut and handle action side effects."
+    ],
+    "dont": [
+      "Do not use Command to submit a form value; use Combobox.",
+      "Do not use live remote search or nested command pages in this version.",
+      "Do not present a shortcut hint for a shortcut the application does not implement."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Workspace actions",
+      "code": "<Command label=\"Find a workspace action\" placeholder=\"Search workspace…\">\n  <CommandGroup heading=\"Workspace\">\n    <CommandItem value=\"create\" keywords={[\"new\", \"add\"]} onSelect={selectCommand}>Create project</CommandItem>\n    <CommandItem value=\"archive\" disabled>Archive project</CommandItem>\n  </CommandGroup>\n  <CommandSeparator />\n  <CommandGroup heading=\"Account\">\n    <CommandItem value=\"profile\" onSelect={selectCommand}>Edit profile</CommandItem>\n  </CommandGroup>\n</Command>"
+    },
+    {
+      "title": "In a dialog",
+      "description": "The parent owns the open state and the action handlers. Closing returns focus to the button.",
+      "code": "<div>\n  <Button variant=\"secondary\" onClick={openCommand}>Open commands</Button>\n  <CommandDialog title=\"Workspace actions\" open={commandOpen} onOpenChange={setCommandOpen}>\n    <Command label=\"Find an action\">\n      <CommandItem value=\"create\" onSelect={selectCommand}>Create project</CommandItem>\n      <CommandItem value=\"profile\" onSelect={selectCommand}>Edit profile</CommandItem>\n    </Command>\n  </CommandDialog>\n</div>"
+    },
+    {
+      "title": "Custom search words",
+      "code": "<Command label=\"Find a setting\" emptyText=\"No settings match.\">\n  <CommandGroup heading=\"Settings\">\n    <CommandItem value=\"appearance\" textValue=\"Appearance\" keywords={[\"theme\", \"dark\", \"light\"]} onSelect={selectCommand}>Appearance</CommandItem>\n    <CommandItem value=\"notifications\" onSelect={selectCommand}>Notifications</CommandItem>\n  </CommandGroup>\n</Command>"
+    }
+  ]
+}
