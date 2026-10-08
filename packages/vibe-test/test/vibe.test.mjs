@@ -2,8 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { scoreAnswer } from '../src/score.mjs';
 import { VARIANTS, solidNames } from '../src/variants.mjs';
-import { blindMap, aggregate } from '../src/judge.mjs';
-import { baseTokens, variantTokens, PROMPTS } from '../src/kits.mjs';
+import { blindMap, aggregate, aggregatePrompts, judgePromptMessages } from '../src/judge.mjs';
+import { judgeNoise } from '../src/compare.mjs';
+import { baseTokens, variantTokens, agentMessages, PROMPTS } from '../src/kits.mjs';
+import { scoreAnswer as score, summarize } from '../src/score.mjs';
 
 const T = { 'color-text-primary': '#fff', 'color-blue': '#4c9fff', 'color-background-blue': '#12253c', 'color-text-blue': '#5fa1f3', 'radius-element': '8px' };
 
@@ -98,4 +100,83 @@ test('variants build from the real token set and change one decision each', asyn
   assert.ok(v['status-error']['color-text-error'] && !v['status-error']['color-text-danger']);
   assert.ok(solidNames(v['hue-fill-prefix']).includes('color-fill-red'));
   assert.equal(PROMPTS.length, 10);
+});
+
+test('hue solid with its own text-on-<hue> token is allowed only when the token exists', () => {
+  const H = { ...T, 'color-text-on-blue': '#0a0a0a' };
+  const css = '<style>.av{background:var(--color-blue);color:var(--color-text-on-blue)}</style><span class="av">AB</span>';
+  assert.deepEqual(scoreAnswer(css, H).textOnSolid, []);
+  assert.equal(scoreAnswer(css, T).textOnSolid.length, 1, 'r1 token set had no text-on-<hue>');
+});
+
+test('text tokens as borders and foreground tokens as fills are counted', () => {
+  const s = scoreAnswer('<style>.a{border:1px solid var(--color-text-tertiary);outline-color:var(--color-icon-accent)}'
+    + '.b:hover{background:var(--color-text-accent)}.c{background:var(--color-border)}.d{background:var(--color-overlay-hover)}</style>', T);
+  assert.equal(s.textAsBorder, 2);
+  assert.equal(s.fgAsFill, 1, 'a border token as a divider fill is fine');
+  assert.equal(s.overlayUses, 1);
+});
+
+test('per-prompt judging: one prompt per packet, judges count once per variant', () => {
+  const m = judgePromptMessages({ P: 'a', Q: 'b' }, { a: { 'color-x': '#000' }, b: { 'color-y': '#000' } },
+    { a: { 'p01-alerts': 'A1', 'p02-chart': 'A2' }, b: { 'p01-alerts': 'B1' } }, PROMPTS[0]);
+  assert.match(m[1].content, /## Set P[\s\S]*--color-x[\s\S]*A1[\s\S]*## Set Q[\s\S]*B1/);
+  assert.ok(!m[1].content.includes('A2'));
+  const v = (n) => ({ discoverability: n, coverage: n, correctness: n, maintainability: n, consistency: n });
+  const r = aggregatePrompts([
+    { judge: 1, promptId: 'p1', map: { P: 'a', Q: 'b' }, verdict: { P: v(4), Q: v(3) } },
+    { judge: 1, promptId: 'p2', map: { P: 'b', Q: 'a' }, verdict: { P: v(5), Q: v(2) } },
+    { judge: 2, promptId: 'p1', map: { P: 'a', Q: 'b' }, verdict: { P: v(5), Q: v(5) } },
+  ]);
+  assert.equal(r.a.judges.join(), '15,25'); // judge 1: mean of 4 and 2 per dimension
+  assert.equal(r.a.avg, 20);
+  assert.equal(r.a.spread, 10);
+  assert.deepEqual(r.b.byPrompt, { p1: 20, p2: 25 });
+  assert.deepEqual(judgeNoise(r, { a: { avg: 19 }, b: { avg: 23 } }), { n: 2, mean: 0.75, max: 1 });
+});
+
+test('pairing-rules: same tokens as baseline, kit differs only by the rules text, every rule name is a real token', async () => {
+  const base = await baseTokens();
+  const v = variantTokens(base);
+  assert.deepEqual(v['pairing-rules'], v.baseline);
+  const rules = VARIANTS['pairing-rules'].rules;
+  assert.match(rules, /^### Pairing rule 1: danger fill[\s\S]*### Pairing rule 2: control borders/);
+  const [sysB, userB] = agentMessages(v.baseline, PROMPTS[8], VARIANTS.baseline.rules);
+  const [sysR, userR] = agentMessages(v['pairing-rules'], PROMPTS[8], rules);
+  assert.equal(VARIANTS.baseline.rules, undefined);
+  assert.ok(!userB.content.includes('Rules:'), 'baseline kit unchanged');
+  assert.equal(sysR.content, sysB.content);
+  const [list, task] = userB.content.split('\n\nTask (');
+  assert.equal(userR.content, `${list}\n\nRules:\n\n${rules}\n\nTask (${task}`);
+  const names = [...rules.matchAll(/--([a-z0-9-]+)/g)].map((m) => m[1]).filter((n) => !n.endsWith('-'));
+  assert.ok(names.length >= 8);
+  assert.deepEqual(names.filter((n) => !(n in base)), [], 'rules name only tokens the kit has');
+});
+
+test('danger pairing and control border counts', () => {
+  const S = { ...T, 'color-danger': '#e72c35', 'color-text-on-danger': '#0a0a0a', 'color-icon-on-danger': '#0a0a0a',
+    'color-overlay-hover-on-danger': '#fff3', 'color-border-control': '#646468', 'color-text-tertiary': '#888' };
+  const ok = score('<style>.del{background:var(--color-danger);color:var(--color-text-on-danger)}.del svg{color:var(--color-icon-on-danger)}'
+    + '.del:hover{background-image:linear-gradient(var(--color-overlay-hover-on-danger),var(--color-overlay-hover-on-danger))}'
+    + '.f{border:1px solid var(--color-border-control)}</style><button class="del">Delete</button>', S, { promptId: 'p09-dialog' });
+  assert.equal(ok.dangerPaired, 1, 'the hover rule carries no text');
+  assert.equal(ok.onDangerUses, 4);
+  assert.equal(ok.dangerTextOnSolid, 0);
+  assert.equal(ok.controlBorders, 1);
+  const bad = score('<style>.del{background:var(--color-danger);color:var(--color-text-primary)}.b{background:var(--color-blue);color:var(--color-text-primary)}'
+    + '.f{border:1px solid var(--color-text-tertiary)}</style><button class="del">Delete</button>', S);
+  assert.equal(bad.dangerTextOnSolid, 1, 'only the danger hit, not the blue one');
+  assert.equal(bad.controlBorders, 0);
+  assert.equal(bad.textAsBorder, 1);
+  const none = score('<style>.x{color:var(--color-text-primary)}.dot{background:var(--color-danger)}</style><span class="dot"></span>', S);
+  assert.equal(none.dangerPaired + none.dangerTextOnSolid, 0, 'a status dot without text is not a danger button');
+  const sum = summarize([ok, bad, none]);
+  assert.deepEqual([sum.dangerAnswers, sum.dangerPairedOk, sum.dangerTextOnSolid, sum.controlBorders], [2, 1, 1, 1]);
+});
+
+test('the last background in a rule wins: a fill overridden in the same rule is not counted', () => {
+  const S = { ...T, 'color-danger': '#e72c35', 'color-accent': '#f5f5f5', 'color-text-on-accent': '#0a0a0a' };
+  const s = score('<style>.btn{background:var(--color-danger);background:var(--color-accent);color:var(--color-text-on-accent)}</style><button class="btn">Sign up</button>', S);
+  assert.deepEqual(s.textOnSolid, []);
+  assert.equal(score('<style>.b{background:var(--color-accent);background:var(--color-danger);color:var(--color-text-on-accent)}</style>', S).dangerTextOnSolid, 1);
 });
