@@ -79,7 +79,12 @@ Unchanged: the segmented control with System, Light and Dark, icon only, names i
 
 Order of sections. Marketer writes the copy marked **[Marketer]**. Writer drafted the factual blocks below so they match `main`; Marketer can rework the wording but not the facts.
 
-1. **Hero [Marketer].** H1, one-line subhead, **Get started** (to `/docs/installation`) and a secondary link **Browse components** (to `/components`). H1 options A, B and C already exist in `docs/landing/presale.md`; reuse them or write new ones.
+1. **Hero [Marketer].**
+   - H1: `Your agent writes the UI. Werewolf makes it look designed.`
+   - Subhead: `Tokens named for their job, a light and dark theme from one accent color, and React components built only on those tokens, so your coding agent follows a system instead of guessing.`
+   - Buttons: **Get started** (solid, to `/docs/installation`) and **Browse components** (secondary, to `/components`).
+   - No count in the hero. The count lives in the What's inside card, read from `registry.json`.
+   - Backup H1s if Joey prefers: `Design tokens your coding agent can actually follow.` or `Stop shipping UI that looks generated.` The first H1 is the pick because it names who does the work and what changes for the reader. The last one is negative and fits a problem section better than the top of the page.
 2. **Live theme demo.** A small app screen built from real components (a form, a table, a dialog trigger). Above it: `Change the accent in the header. This screen, and the whole site, re-themes in light and dark.`
 3. **What's inside** (factual draft, four cards):
    - **Tokens named for their job.** `Names like text-secondary or background-raised tell your agent where a color goes, so it doesn't guess.`
@@ -88,7 +93,10 @@ Order of sections. Marketer writes the copy marked **[Marketer]**. Writer drafte
    - **Every platform.** `CSS variables, a Tailwind theme, JSON, SwiftUI and Jetpack Compose from the same tokens.`
 4. **Built for coding agents.** `Werewolf ships a design skill: a rules file your agent reads before it writes UI. Type, spacing, surfaces and motion, each rule with one thing to write and one to avoid.` Link: **Read the design skill** to `/docs/design-skill`. Coming line: `Coming: a CLI to set up tokens and add components, and an MCP server so agents can look up tokens in the chat.`
 5. **Who makes it [Joey].** `Made by Joey Nguyen, a product designer with 6 years in UX/UI.` Plus [one line in Joey's own words].
-6. **Closing CTA [Marketer].** One line plus **Get started**.
+6. **Closing CTA [Marketer].**
+   - Line: `Set it up once. Every screen your agent writes after that follows the system.`
+   - Button: **Get started** (solid, to `/docs/installation`).
+   - It matches the Installation page (one install, one import), so it stays true only while the install stays one step. If the `@werewolf/x` rewrite is dropped, use the backup: `Give your agent a design system before it writes the next screen.`
 
 No pricing, Pro or pre-sale copy on the home page until Pricing exists.
 
@@ -244,10 +252,10 @@ Nothing else here until Joey decides on pricing.
 
 ## 10. Page titles
 
-`<Page> · Werewolf docs` for docs pages, as now. Home: `Werewolf: design tokens and components for AI coding agents` (Marketer can change it). Features and Pricing: `Features · Werewolf`, `Pricing · Werewolf`.
+`<Page> · Werewolf docs` for docs pages, as now. Home: `Werewolf: design tokens and components for AI coding agents` (Marketer: keep). Home meta description: `Design tokens your AI coding agent can read, a light and dark theme from one accent color, and React components built on those tokens.` Home Open Graph title: same as the H1. Features and Pricing: `Features · Werewolf`, `Pricing · Werewolf`.
 
 ## 11. Open items
 
 1. What the Features page will show: Joey, when he's ready.
-2. Home H1 and closing line: Marketer.
+2. Home H1: Marketer picked one, with two backups (section 3). Joey can swap.
 3. Joey's own line on the home page.
