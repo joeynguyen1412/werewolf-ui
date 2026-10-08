@@ -59,9 +59,9 @@ The language options stay `EN` and `VI` on screen, with names `English` and `Ti�
 
 1. Hero:
    - H1: `Agent viết UI. Werewolf giúp nó trông như có designer làm.`
-   - Subhead: `Token đặt tên theo việc nó làm, đủ theme sáng và tối từ một màu accent, và component React chỉ dùng đúng bộ token đó. Agent của bạn làm theo một hệ thống, không phải đoán.`
+   - Subhead: `Bạn đang vibe code một sản phẩm? Cắm Werewolf vào một lần, agent sẽ dựng mọi màn hình từ cùng một bộ token, theme và component, kèm tài liệu viết sẵn cho nó đọc. Sản phẩm trông chuẩn ngay từ màn hình đầu tiên, không phải đợi làm lại.`
    - Buttons: **Cài vào dự án** (same label as the header button) and **Xem các component**.
-   - Backup H1s, same order as the English ones: `Design token mà agent của bạn làm theo được.` and `Đừng ship UI trông như máy làm nữa.`
+   - Backup H1s, same order as the English ones: `Vibe code mà sản phẩm vẫn chuẩn từ ngày đầu.` and `Đừng ship UI trông như máy làm nữa.`
 2. Live theme demo: `Đổi màu accent trên header. Màn hình này, và cả trang, đổi theme theo, ở cả chế độ sáng lẫn tối.`
 3. What's inside:
    - **Token đặt tên theo việc nó làm.** `Tên như text-secondary hay background-raised cho agent biết màu đó đặt ở đâu, nên nó không phải đoán.`
@@ -69,9 +69,9 @@ The language options stay `EN` and `VI` on screen, with names `English` and `Ti�
    - **[count] component React.** `Form, overlay, điều hướng, bảng và nhiều thứ khác. Component chỉ dùng token, và có test chặn màu hay khoảng cách viết cứng.`
    - **Dùng được trên mọi nền tảng.** `CSS variables, theme Tailwind, JSON, SwiftUI và Jetpack Compose, tất cả từ cùng một bộ token.`
 4. Built for coding agents: **Làm cho người code bằng agent.** `Werewolf có sẵn một design skill: file luật để agent đọc trước khi viết UI. Gồm chữ, khoảng cách, bề mặt và chuyển động, mỗi luật có một cách nên viết và một cách nên tránh.` Link: **Đọc design skill**. Coming: `Sắp có: CLI để cài token và thêm component, và MCP server để agent tra token ngay trong chat.`
-5. Who makes it: `Joey Nguyen làm ra Werewolf. Joey là product designer, đã làm UX/UI 6 năm.` Plus [một câu Joey tự viết].
+5. Who makes it: `Joey Nguyen làm ra Werewolf. Joey là product designer, đã làm UX/UI 6 năm.` Plus Joey's line, drafted by Marketer, **approved by Joey 2026-10-08**: `Mình làm Werewolf cho những ai build sản phẩm bằng AI agent. Bạn lo ý tưởng, còn Werewolf cho agent một hệ thống để làm theo, nên sản phẩm trông chuẩn ngay từ màn hình đầu.`
 6. Closing CTA:
-   - Line: `Cài một lần. Từ đó, màn hình nào agent viết ra cũng theo đúng hệ thống.`
+   - Line: `Cắm vào một lần. Từ đó, màn hình nào agent viết ra cũng trông như cùng một sản phẩm.`
    - Button: **Cài vào dự án**.
    - Backup if the install stops being one step: `Đưa cho agent một design system trước khi nó viết màn hình tiếp theo.`
 
@@ -161,6 +161,6 @@ Index intro: `[count] component, cùng dựng trên một bộ token. Mở từn
 
 ## 11. Page titles
 
-`<Trang> · Tài liệu Werewolf` for docs pages. `Tính năng · Werewolf`, `Bảng giá · Werewolf`. Home title: `Werewolf: design token và component cho AI coding agent`. Home meta description: `Design token mà AI coding agent đọc được, đủ theme sáng và tối từ một màu accent, cùng component React dựng trên bộ token đó.` Home Open Graph title: same as the H1.
+`<Trang> · Tài liệu Werewolf` for docs pages. `Tính năng · Werewolf`, `Bảng giá · Werewolf`. Home title: `Werewolf: design token và component cho AI coding agent`. Home meta description: `Design token, theme và component React mà AI coding agent đọc được, để sản phẩm bạn vibe code trông chuẩn ngay từ màn hình đầu.` Home Open Graph title: same as the H1.
 
 The button label is `Cài vào dự án`, not `Cài đặt`: on a Vietnamese UI `Cài đặt` reads as Settings (Researcher). The Installation page itself keeps the name `Cài đặt` in the sidebar, where it sits next to other page names and reads correctly.
