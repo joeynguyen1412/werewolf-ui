@@ -6,7 +6,7 @@
 /* Spec examples render on the component pages, so their classes (w-32, gap-md) must exist even when no component uses them. */
 @source "../../../components";
 /* Component pages may show states statically with classes read from the specs at runtime (stateClasses). */
-@source inline("overlay-{hover,pressed}{,-on-accent,-on-danger,-on-success,-on-warning} focus-ring motion-safe:scale-pressed");
+@source inline("overlay-{hover,pressed}{,-on-accent,-on-danger,-on-success,-on-warning,-on-info} focus-ring motion-safe:scale-pressed");
 
 /* Scrollbars: transparent track (no background, no border), token-colored thumb only. */
 * {

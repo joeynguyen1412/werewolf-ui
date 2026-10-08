@@ -2,7 +2,7 @@
 // so a token lands in exactly one group. Same split as docs/foundations/color.md: overlays (including the
 // on-solid ones) stay in Overlay, text-on-muted belongs to Accent, then hue, status, accent, role prefix.
 export const HUES = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"] as const
-export const STATUSES = ["danger", "success", "warning"] as const
+export const STATUSES = ["danger", "success", "warning", "info"] as const
 
 export const COLOR_GROUPS = ["Background", "Text", "Icon", "Border", "Overlay", "Accent", "Hues", "Status"] as const
 export type ColorGroup = (typeof COLOR_GROUPS)[number]
@@ -79,9 +79,9 @@ export const COLOR_NOTES: Record<ColorGroup, string> = {
   Icon: "Icons next to primary or secondary text, icons in disabled controls.",
   Border: "Dividers and outlines, emphasized outlines, form control edges (3:1), glass edges, keyboard focus.",
   Overlay:
-    "Hover and pressed states on neutral fills, dimming behind dialogs. The on-solid layers are pending review: hover and pressed on accent, danger, success and warning.",
+    "Hover and pressed states on neutral fills, dimming behind dialogs. The on-solid layers are pending review: hover and pressed on accent, danger, success, warning and info.",
   Accent: "Primary actions, selected states, links.",
   Hues: "Nine hues, five tokens each: the solid for chart series, status dots and avatars, a soft background and a border for badges, banners and tags, text on the soft background, and text on the solid.",
   Status:
-    "Danger, success and warning are aliases of red, green and yellow. They are the only solids that take text and icons, and only with their own on-* tokens.",
+    "Danger, success, warning and info come from red, green, yellow and blue. Success and warning are aliases of their hue. The danger and info solids are their hue darkened just enough for white text; their soft fill, text and border are aliases of the hue. They are the only solids that take text and icons, and only with their own on-* tokens.",
 }

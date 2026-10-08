@@ -362,6 +362,29 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 - Docs site: the props panel booleans stay `sm` (a dense toolbar next to `sm` Selects and Inputs); the home page settings card keeps `md`, now written out, next to its `md` Input. No other site page uses Switch.
 - Open for review: 12px labels at sm (a step below Button sm's 13px, to keep md at the 13px every form label uses).
 
+## 2026-10-09: danger takes white text; info status tokens (Joey asked; pending review)
+
+- Joey asked for the error/destructive red to be darkened just enough that text and icons on it are white with enough contrast, and for info tokens from blue.
+- `color-danger` is now generated instead of aliasing `color-red`: red's OKLCH L is stepped down in the generator's 0.0025 steps (hue 25 and chroma 0.22 kept) to the lightest value where white reaches 4.5:1. `color-red` itself does not change, so charts, avatars and tags keep their red. The build fails if one step lighter would still pass, so the solid cannot overshoot.
+- Danger before and after (same in both modes and for every seed, accent, gray tint and density, because hue solids do not depend on the seed):
+
+  | | Before | After |
+  | --- | --- | --- |
+  | `color-danger` | `#e72c35`, oklch(0.6025 0.22 25) | `#e42732`, oklch(0.5925 0.22 25) |
+  | `color-text-on-danger`, `color-icon-on-danger` | `#0a0a0a` (4.53:1) | `#ffffff` |
+  | White on danger at rest | 4.36:1 (fails) | 4.53:1 |
+  | White on danger hover / pressed | not used | 5.63:1 / 6.90:1 |
+  | Hover / pressed overlay | white `#ffffff33` / `#ffffff57` | black `#0000001f` / `#0000003b` |
+  | Danger vs page, dark / light | 4.53:1 / 4.36:1 | 4.35:1 / 4.53:1 (floor 3:1) |
+  | Gloss highlight / shade | `#ffffff33` / `#00000000`, L spread 0.053 | `#ffffff00` / `#00000033`, L spread 0.090 |
+
+- The soft danger set is unchanged and still aliases red: `color-text-danger` `#ff9992` / `#c3001f` (9.19:1 / 6.02:1 on surface, 7.92:1 / 5.38:1 on `color-background-danger`), `color-border-danger` `#9a4f4a` / `#c77871` (lowest 3.03:1 / 3.00:1).
+- `destructive-glossy` loses its top highlight: with white text sitting at 4.53:1, any lightening breaks 4.5:1, so `glossLayers` keeps only the shade (white is 4.53:1 at the top end and 6.51:1 at the bottom end). Open for review.
+- New public tokens: `info` with all the roles the other statuses have, 8 per mode (105 to 113 color tokens): `color-info`, `color-background-info`, `color-text-info`, `color-border-info`, `color-text-on-info`, `color-icon-on-info`, `color-overlay-hover-on-info`, `color-overlay-pressed-on-info`. The soft fill, text and border alias blue; the solid is blue solved for white the same way as danger, because white on `color-blue` is only 4.00:1 (`#0a0a0a` 4.94:1). Values, dark / light: `color-info` `#0075e2` (white 4.52:1, hover 5.59:1, pressed 6.94:1; 4.36:1 / 4.52:1 on page), on-info `#ffffff`, overlays `#0000001f` / `#0000003d` both modes, `color-background-info` `#112238` / `#e4f0ff`, `color-text-info` `#82b9ff` / `#0060bb` (9.28:1 / 5.93:1 on surface, 7.87:1 / 5.36:1 on `color-background-info`, 5.79:1 / 4.51:1 under the pressed overlay), `color-border-info` `#3d669a` / `#658fc6` (lowest 3.01:1 / 3.02:1). No gloss for info.
+- Contrast floors are unchanged. A new token test asserts white reaches 4.5:1 on danger and info at rest, hover and pressed, and on both gloss ends of danger with hover and pressed, for sampled seeds and gray tints in both modes.
+- Alert's info variant now uses the info tokens instead of the blue ones (same values, no visual change). Badge (only a `blue` category) and Toast (no info variant) are left for the component audit.
+- DESIGN.md 5.3 is renamed Status tokens, and open question 13 (`info` alias) is resolved.
+
 ## 2026-10-09: component token and prop audit (Actions)
 
 - ToggleGroup spec: added the `iconOnly` prop. `ToggleGroupItem` already accepted it (square item, `aria-label` required by the type), but the spec did not list it. No code change. No props removed.
