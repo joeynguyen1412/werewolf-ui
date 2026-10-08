@@ -1,6 +1,6 @@
 # Alert, Kbd, Toggle, ToggleGroup, Link, EmptyState and Command
 
-Date: 2026-10-08. Status: proposed, awaiting Joey's approval before implementation.
+Date: 2026-10-08. Status: approved by Joey in chat on 2026-10-08; implemented in `feat/feedback-command-components`, pending Chief of Staff review.
 
 ## Goal and scope
 
@@ -106,3 +106,12 @@ CommandItem --> Kbd : shortcut hint
 ## Deferred scope
 
 No new public tokens, native components, global shortcut listeners, asynchronous Command search, fuzzy ranking, nested command pages or selectable Token changes. No custom animation is proposed; interactive controls follow the existing focus, overlay and transition conventions.
+
+## Changes during implementation
+
+- ToggleGroup uses the installed selection primitive's semantics: single choice is a radiogroup with radio items; multiple choice is a toolbar of pressed buttons. Arrow navigation moves focus without activating. Single choice may still clear to an empty string.
+- The spec schema adds the selected+disabled state and permits the explicit data-[state=on] selectors used by toggle primitives, including their disabled combination. This records the disabled overrides that win over selected styling; no public token changes.
+- Command item token bindings use the root part and the outer panel uses content, matching the existing menu spec convention. Shortcut bindings include the medium font weight supplied by Kbd.
+- Command guards the shared activation path during composition, including pointer activation, and scrolls its active result only while its search input is focused. Both review findings have regression coverage.
+- CommandDialog keeps composition Escape inside the input and preserves outside focus after nonmodal dismissal. Command IDs encode UTF-16 code units so arbitrary string values cannot throw or collide. The separator remains within the list width.
+- Docs selection feedback follows the page language. Existing Toast examples keep their fixed open state while Command examples use independent dialog state.

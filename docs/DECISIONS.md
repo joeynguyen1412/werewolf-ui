@@ -301,3 +301,13 @@
 - The props panel and the Variants captions show `PREVIEW_LABELS` in the page language. Vietnamese comes from `apps/docs/lib/dictionaries/preview-labels.ts` (section 13 of the VI copy file), keyed component, prop, value; English reads `PREVIEW_LABELS` itself. Units and the preview's sample item names stay as they are. A test fails when a new label has no Vietnamese version or a translation points at a value that no longer exists.
 - The accent picker's sample helper is `AccentSample`, not `Chip`, since Chip became Token.
 - `app/robots.ts` allows every page and links the sitemap.
+
+## 2026-10-08: Alert, Kbd, Toggle, ToggleGroup, Link, EmptyState and Command
+
+- Joey approved `docs/specs/2026-10-08-feedback-command-components-design.md` in chat. Seven registry components, their draft JSON specs and docs previews are implemented in `feat/feedback-command-components`, pending Chief of Staff review. No public tokens change.
+- Alert is a named inline section with info, success, warning and danger soft pairs. Static banners do not become live regions automatically. Dismissal requires a named button and an owner callback. Kbd is a native keyboard hint; KbdGroup composes shortcut sequences without installing keyboard handlers.
+- Toggle and ToggleGroup share default/outline styles and sm/md/lg control heights. On uses accent-muted, text-on-muted and icon-accent. Single groups may clear their selected value; multiple groups toggle independently. The spec schema records selected+disabled and explicit data-state selectors so disabled styling wins over the selected pair.
+- Link stays underlined for default and subtle variants. It preserves caller link elements through asChild, merges safe rel values for target=_blank, and leaves new-tab behavior to the caller. EmptyState is a named section with optional description, icon and action nodes.
+- Command filters caller-ordered labels and keywords, keeps focus in the search input, highlights enabled mounted options and runs actions rather than storing a form value. CommandDialog adds the existing modal focus/dismissal behavior and restores the opener. No global shortcut is installed. Pointer and keyboard activation both respect IME composition; unfocused inline Commands do not request scrolling.
+- All seven components have registry items, specs, preview controls, usage guidance and runnable examples. Generated HTML, Markdown and llms.txt read the same spec map. New preview enum labels have Vietnamese translations.
+- Composition Escape does not dismiss CommandDialog. A nonmodal outside dismissal preserves the outside control's focus; Escape and activation restore the opener. Item IDs encode UTF-16 code units, including incomplete Unicode sequences, without changing callback values.

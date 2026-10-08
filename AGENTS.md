@@ -4,7 +4,7 @@ Operational guide for AI coding agents (Cursor, Claude Code, Codex and others) w
 
 Owner: Joey (product designer). Docs language: English.
 
-The original status snapshot below was checked against `main` at `66bd488` (2026-10-04). Calendar, DatePicker and Sidebar were audited against `origin/main` at `a02843c` (2026-10-08); all three remain pending review. Older status rows are historical, not a current merge inventory. If the repo has moved on, trust the repo over this file and fix this file in the same PR.
+The original status snapshot below was checked against `main` at `66bd488` (2026-10-04). Calendar, DatePicker and Sidebar were audited against `origin/main` at `a02843c` (2026-10-08); all three remain pending review. Older status rows are historical, not a current merge inventory. If the repo has moved on, trust the repo over this file and fix this file in the same PR. Registry source inventory for this work was checked against `origin/main` at `e8a1d7f` (2026-10-08). Alert, Kbd, Toggle, ToggleGroup, Link, EmptyState and Command are implemented in this PR and remain pending review.
 
 ## What Werewolf is
 
@@ -41,9 +41,10 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `skills/werewolf-design/SKILL.md` | Composition rules for agents, shipped to users (DESIGN.md 15) | Pending review |
 | `components/spec.schema.json` | JSON Schema for component specs | Pending review |
 | `components/<name>.spec.json` | Component specs: props, anatomy, states, token bindings, a11y, examples | One per registry component, all `draft` |
-| `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils`, `button`, `input`, `select`, `tabs`, `card`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `switch` on `main`; `separator`, `skeleton`, `spinner`, `progress`, `popover`, `dropdown-menu`, `sheet`, `slider`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata`, `color-picker` pending review |
+| `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils` and all existing component files, including `separator`, `skeleton`, `spinner`, `progress`, `popover`, `dropdown-menu`, `sheet`, `slider`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `table-selection`, `tokenizer`, `combobox`, `metadata` and `color-picker`, exist on the verified `origin/main`; prior review labels in the historical status table are not a merge inventory |
 | `components.json` | Install config, declares the `@werewolf` registry (local URL until a domain is set) | Pending review |
 | `registry/werewolf/ui/calendar.tsx`, `date-picker.tsx`, `sidebar.tsx` | Calendar, DatePicker (two components, two docs pages, single date or range with `mode`) and Sidebar navigation, with behavioral regression tests | Pending review |
+| `registry/werewolf/ui/alert.tsx`, `kbd.tsx`, `toggle.tsx`, `toggle-group.tsx`, `link.tsx`, `empty-state.tsx`, `command.tsx` | Seven new registry components with draft specs, docs and regression tests | Implemented in this PR, pending review |
 | `apps/docs/` | Next.js docs (`/components/<name>`, `/tokens`), serves the registry at `/r/<name>.json`, registry and spec tests | Pending review |
 
 Not in the repo yet: `.cursor/rules`.

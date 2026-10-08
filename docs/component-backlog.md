@@ -545,21 +545,21 @@ App shell navigation. A large surface; design it after Avatar, Sheet and Tooltip
 
 ## Proposed new components
 
-Not in the build order yet. For Chief of Staff to place.
+The seven requested components below are built in `feat/feedback-command-components`, pending Chief of Staff review. Other rows remain proposed and await placement in the build order.
 
 | Component | Why | Key props |
 | --- | --- | --- |
-| **Alert** (inline banner) | DESIGN mentions banners; nothing on main shows a status inside the page. Name check: agents may confuse it with AlertDialog | `variant` (`info` \| `success` \| `warning` \| `danger`), `title`, `icon`, `action`, `dismissible` |
-| **Kbd** | Shortcut hints in Tooltip, DropdownMenu, Input | `size`; mono, `radius-inner`, sunken fill |
-| **Toggle**, **ToggleGroup** | Toolbar on/off buttons (bold, italic), single or multiple choice | `pressed` / `onPressedChange`, `variant`, `size`, `iconOnly`; group `type`, `value` |
+| **Alert** (inline banner) | DESIGN mentions banners; nothing on main shows a status inside the page. Name check: agents may confuse it with AlertDialog | `variant`, `title`, `icon`, `action`, `dismissible`, `dismissLabel`, `onDismiss` (built, pending review) |
+| **Kbd** | Shortcut hints in Tooltip, DropdownMenu, Input | `size`; KbdGroup; native mono hint, radius-inner, sunken fill (built, pending review) |
+| **Toggle**, **ToggleGroup** | Toolbar on/off buttons (bold, italic), single or multiple choice | pressed state, default/outline, sizes, iconOnly; single/multiple groups with named keyboard navigation (built, pending review) |
 | **Collapsible** | One show-more section without Accordion | `open` / `defaultOpen` / `onOpenChange` |
 | **ScrollArea** | Scrollable panels with a styled scrollbar | `orientation`, `type` |
-| **EmptyState** | No results, first use | `icon`, `title`, `description`, `action` |
-| **Link** | Underlined text links (dark `text-accent` equals `text-primary`, so links must be underlined) | `variant` (`default` \| `subtle`), `external` |
+| **EmptyState** | No results, first use | `icon`, `title`, `description`, `action` (built, pending review) |
+| **Link** | Underlined text links (dark `text-accent` equals `text-primary`, so links must be underlined) | `variant` (`default` \| `subtle`), `external`, `asChild`; always underlined (built, pending review) |
 | **NumberInput** | Quantities with step buttons | `min`, `max`, `step`, `format`, the Input props |
 | **InputOTP** | One-time codes | `length`, `pattern`, `onComplete` |
 | **FileUpload** (dropzone) | Attachments | `accept`, `multiple`, `maxSize`, `onFilesChange` |
-| **Command** (palette) | Search everything, run actions | `open`, groups, empty text; shares the Combobox list |
+| **Command** (palette) | Search everything, run actions | inline Command and CommandDialog, search, groups, item actions, disabled results and shortcuts (built, pending review) |
 | **HoverCard** | Preview of a linked user or item | `openDelay`, `closeDelay`, `side` |
 | **ContextMenu** | Right-click menus | same items as DropdownMenu |
 | **Stepper** | Steps of a flow in order (Tabs must not be used for this) | `steps`, `current`, `orientation` |
@@ -569,7 +569,7 @@ Not in the build order yet. For Chief of Staff to place.
 1. **Edge of floating surfaces.** This backlog first said `ring-1 ring-border` (not `border` with a shadow) for Tooltip, Popover and DropdownMenu, but Select content and Dialog ship `border border-border` with a shadow. Pick one for every floating surface and update the shipped ones in the same PR.
 2. **Avatar sizes.** 24 / 32 / 40px have no token. Use the numeric size scale (`size-6`, `size-8`, `size-10`) or add `size-avatar-*` tokens (a design decision, Joey). Avatar ships on the numeric scale for now; moving to tokens later does not change its API.
 3. **Disabled ghost button.** The shared rule gives every variant the disabled fill, so a disabled ghost icon button in a toolbar shows a box. Keep the rule, or let ghost stay transparent when disabled.
-4. **Alert vs AlertDialog.** Keep `Alert` (what agents expect for an inline banner) or name it `Banner` to avoid the mix-up.
+4. **Alert vs AlertDialog.** Resolved by Joey's approved spec: Alert is the inline banner; AlertDialog remains the modal confirmation (built, pending review).
 5. **Token as a control.** A selectable filter chip is either `Token selected` or a `Toggle`. One of them, not both.
 6. **Select options with icons or descriptions.** The Select spec says an option is one line of text. Allow `leadingIcon` and `description` on items (P2), or send those lists to Combobox.
 
