@@ -8,13 +8,13 @@ import { cn } from "@/registry/werewolf/lib/utils"
 type AlertVariant = "info" | "success" | "warning" | "danger"
 const alertClassName = "flex items-start gap-md rounded-container border p-lg font-sans text-sm"
 const alertColors: Record<AlertVariant, string> = {
-  info: "border-border-blue bg-background-blue text-text-blue",
+  info: "border-border-info bg-background-info text-text-info",
   success: "border-border-success bg-background-success text-text-success",
   warning: "border-border-warning bg-background-warning text-text-warning",
   danger: "border-border-danger bg-background-danger text-text-danger",
 }
 const alertIconColors: Record<AlertVariant, string> = {
-  info: "[&_svg]:text-text-blue",
+  info: "[&_svg]:text-text-info",
   success: "[&_svg]:text-text-success",
   warning: "[&_svg]:text-text-warning",
   danger: "[&_svg]:text-text-danger",
