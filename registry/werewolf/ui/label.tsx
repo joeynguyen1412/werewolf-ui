@@ -138,6 +138,15 @@ const labelRowControlClassName = "flex h-lh shrink-0 items-center"
 const labelRowTextClassName = "flex min-w-0 flex-col gap-xs"
 const labelDescriptionClassName = "font-sans text-sm text-text-secondary"
 
+// A control with a size prop (Switch) steps its label and description one font size per size step, like Button's
+// text: xs at sm, the default sm at md, md at lg. The row takes the same size, so its h-lh slot stays one label line
+// tall. md adds nothing, so a row without a size (Checkbox, RadioGroup) renders exactly as before.
+const labelRowSizeClassName = {
+  sm: "text-xs",
+  md: "",
+  lg: "text-md",
+} as const
+
 type LabelRowProps = {
   /** The control: a Checkbox, a RadioGroupItem, a Switch. It must carry `id`, and `descriptionId` in aria-describedby. */
   children: React.ReactNode
@@ -147,20 +156,23 @@ type LabelRowProps = {
   descriptionId: string
   required?: boolean
   disabled?: boolean
+  /** The control's size; the label and description text follow it. Default md (13px). */
+  size?: keyof typeof labelRowSizeClassName
   className?: string
 }
 
 // The description sits outside the <label>, so it describes the control instead of joining its name.
-function LabelRow({ children, id, label, description, descriptionId, required, disabled, className }: LabelRowProps) {
+function LabelRow({ children, id, label, description, descriptionId, required, disabled, size = "md", className }: LabelRowProps) {
+  const text = labelRowSizeClassName[size]
   return (
-    <div data-slot="label-row" className={cn(labelRowClassName, className)}>
+    <div data-slot="label-row" className={cn(labelRowClassName, text, className)}>
       <span className={labelRowControlClassName}>{children}</span>
       <div className={labelRowTextClassName}>
-        <Label htmlFor={id} required={required} disabled={disabled}>
+        <Label htmlFor={id} required={required} disabled={disabled} className={text || undefined}>
           {label}
         </Label>
         {description && (
-          <p data-slot="label-description" id={descriptionId} className={labelDescriptionClassName}>
+          <p data-slot="label-description" id={descriptionId} className={cn(labelDescriptionClassName, text)}>
             {description}
           </p>
         )}
@@ -179,6 +191,7 @@ export {
   labelOptionalClassName,
   labelRowClassName,
   labelRowControlClassName,
+  labelRowSizeClassName,
   labelRowTextClassName,
   type LabelProps,
   type LabelRowProps,

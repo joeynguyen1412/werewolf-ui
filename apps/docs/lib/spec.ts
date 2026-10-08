@@ -220,6 +220,9 @@ export function utilityFor(property: string, token: string): string {
       return `leading-(--${token})`
     case "height":
       return `h-${strip(token, "size-")}`
+    // size-element-* only: w-element-sm|md|lg (a Switch track is as wide as the element size).
+    case "width":
+      return `w-${strip(token, "size-")}`
     // No utility for size-target-min: the token is used as a variable, under its own name.
     case "min-height":
       return `min-h-(--${token})`
