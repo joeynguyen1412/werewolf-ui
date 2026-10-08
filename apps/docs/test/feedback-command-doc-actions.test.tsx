@@ -26,15 +26,16 @@ afterEach(async () => {
   container?.remove()
   root = undefined
   container = undefined
+  vi.useRealTimers()
 })
 
-async function renderDoc(spec: ComponentSpec) {
+async function renderDoc(spec: ComponentSpec, lang: "en" | "vi" = "en") {
   const element = document.createElement("div")
   container = element
   document.body.append(element)
   const mountedRoot = createRoot(element)
   root = mountedRoot
-  await act(async () => mountedRoot.render(<ComponentDoc spec={spec} />))
+  await act(async () => mountedRoot.render(<ComponentDoc spec={spec} lang={lang} />))
   const preview = element.querySelector<HTMLElement>('section[aria-labelledby="preview"]')
   if (!preview) throw new Error("Missing component preview")
   return preview
@@ -78,4 +79,21 @@ test("command dialog example opens, selects and restores focus with its own stat
   expect(document.querySelector('[role="dialog"]')).toBeNull()
   await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
   expect(container?.textContent).toContain("Selected: create")
+})
+
+test("Vietnamese command selection feedback uses the page language", async () => {
+  const preview = await renderDoc(SPECS.command, "vi")
+  const item = preview.querySelector<HTMLElement>('[role="option"]')
+  if (!item) throw new Error("Missing command option")
+  await act(async () => item.click())
+  expect(preview.textContent).toContain("Đã chọn: new-project")
+})
+
+test("Toast examples remain readable after their automatic close timers", async () => {
+  vi.useFakeTimers()
+  await renderDoc(SPECS.toast)
+  const examples = container?.querySelector('section[aria-labelledby="examples"]')
+  expect(examples?.querySelectorAll('[data-slot="toast"]')).toHaveLength(3)
+  await act(async () => { await vi.advanceTimersByTimeAsync(10000) })
+  expect(examples?.querySelectorAll('[data-slot="toast"][data-state="open"]')).toHaveLength(3)
 })

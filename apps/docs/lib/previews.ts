@@ -519,7 +519,6 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   popover: {
-    // open goes on Popover; side, align and sideOffset on PopoverContent. defaultOpen has no control here.
     content: [],
     build: (spec, v) => {
       const { open, sideOffset, ...contentAttrs } = propAttrs(spec, v, ["defaultOpen", "modal"])
@@ -702,7 +701,6 @@ const TEMPLATES: Record<string, Template> = {
   dialog: {
     content: [text("title", "Rename project")],
     build: (spec, v) => {
-      // open goes on Dialog; size and showCloseButton on DialogContent. defaultOpen has no control here.
       const { open, ...contentAttrs } = propAttrs(spec, v, ["defaultOpen", "modal"])
       return [
         el(

@@ -236,6 +236,7 @@ function useExampleValues(initialOpen: boolean) {
 }
 
 function PreviewSection({ spec }: { spec: ComponentSpec }) {
+  const t = useText()
   const controls = React.useMemo(() => controlsFor(spec), [spec])
   const defaults = React.useMemo(() => defaultValues(controls), [controls])
   const [values, setValues] = React.useState<Values>(defaults)
@@ -260,7 +261,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
         <div className={cn("grid", controls.length > 0 && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
           <div key={JSON.stringify(values)} className="flex min-h-[240px] flex-col items-center justify-center gap-md p-xl">
             {(spec.name !== "alert" || example.alertVisible) && renderJsx(tree, { components: scopeComponents, values: example.values })}
-            {spec.name === "command" && example.selectedCommand && <p role="status" className="text-sm text-text-secondary">Selected: {example.selectedCommand}</p>}
+            {spec.name === "command" && example.selectedCommand && <p role="status" className="text-sm text-text-secondary">{t.selected}: {example.selectedCommand}</p>}
           </div>
           {controls.length > 0 && (
             <ControlsPanel
@@ -402,6 +403,7 @@ function ExamplesSection({ spec }: { spec: ComponentSpec }) {
 }
 
 function ExampleCard({ title, description, code }: { title: string; description?: string; code: string }) {
+  const t = useText()
   const tree = React.useMemo(() => parseJsx(code), [code])
   const example = useExampleValues(true)
   const id = exampleId(title)
@@ -418,9 +420,9 @@ function ExampleCard({ title, description, code }: { title: string; description?
           {/* Shown by state, an example (a toast) stays open, so it can be read next to its code. */}
           {renderJsx(example.alertVisible ? tree : tree.filter((node) => node.type !== "element" || node.name !== "Alert"), {
             components: scopeComponents,
-            values: example.values,
+            values: { ...example.values, open: true, setOpen: () => {} },
           })}
-          {example.selectedCommand && <p role="status" className="text-sm text-text-secondary">Selected: {example.selectedCommand}</p>}
+          {example.selectedCommand && <p role="status" className="text-sm text-text-secondary">{t.selected}: {example.selectedCommand}</p>}
         </div>
       </DemoCell>
     </div>

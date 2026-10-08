@@ -76,8 +76,8 @@ export const SPECS: Record<string, ComponentSpec> = {
   "radio-group": radioGroupSpec as ComponentSpec,
   select: selectSpec as ComponentSpec,
   separator: separatorSpec as ComponentSpec,
-  // Its compound variants bind a different corner per side, so the JSON type is a union and needs the wider cast.
-  sheet: sheetSpec as unknown as ComponentSpec,
+  // Schema tests validate the compound-corner JSON; the intersection preserves its inferred union and the docs interface.
+  sheet: sheetSpec as typeof sheetSpec & ComponentSpec,
   sidebar: sidebarSpec as ComponentSpec,
   skeleton: skeletonSpec as ComponentSpec,
   slider: sliderSpec as ComponentSpec,

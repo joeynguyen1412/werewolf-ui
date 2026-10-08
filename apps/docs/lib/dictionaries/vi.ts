@@ -114,6 +114,7 @@ export const vi: Dictionary = {
     previewTab: "Xem trước",
     codeTab: "Code",
     reset: "Đặt lại",
+    selected: "Đã chọn",
     propsPanel: "Props",
     defaultMark: "mặc định",
     requiredMark: "bắt buộc",

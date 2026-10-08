@@ -114,6 +114,7 @@ export const en = {
     previewTab: "Preview",
     codeTab: "Code",
     reset: "Reset",
+    selected: "Selected",
     propsPanel: "Props",
     defaultMark: "default",
     requiredMark: "required",
