@@ -513,7 +513,9 @@ function InstallSection({ name }: { name: string }) {
       <p className="text-sm text-text-secondary">
         This also adds <code className="font-mono">styles/werewolf.css</code>, the tokens every component uses, and any
         other component it needs. Import that file once in your root CSS, after{" "}
-        <code className="font-mono">@import &quot;tailwindcss&quot;</code>.
+        <code className="font-mono">@import &quot;tailwindcss&quot;</code>, with a path relative to that CSS file (from{" "}
+        <code className="font-mono">app/globals.css</code> it is{" "}
+        <code className="font-mono">@import &quot;../styles/werewolf.css&quot;</code>).
       </p>
     </Section>
   )
