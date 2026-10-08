@@ -8,9 +8,13 @@ type LinkVariant = "default" | "subtle"
 const linkClassName = [
   "inline-flex items-center gap-xs rounded-inner font-sans underline underline-offset-4",
   "transition-[color] duration-fast ease-standard outline-hidden focus-visible:focus-ring hover:text-text-primary",
-  "[&_svg]:shrink-0 [&_svg]:text-icon-secondary",
+  "[&_svg]:shrink-0",
 ].join(" ")
-const linkColors: Record<LinkVariant, string> = { default: "text-text-accent", subtle: "text-text-secondary" }
+// The icon follows the link: accent next to accent text, secondary next to subtle text.
+const linkColors: Record<LinkVariant, string> = {
+  default: "text-text-accent [&_svg]:text-icon-accent",
+  subtle: "text-text-secondary [&_svg]:text-icon-secondary",
+}
 
 type LinkProps = React.ComponentProps<"a"> & { variant?: LinkVariant; external?: boolean; asChild?: boolean }
 
