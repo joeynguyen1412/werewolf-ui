@@ -126,6 +126,7 @@
   "states": [
     "default",
     "hover",
+    "pressed",
     "focus-visible",
     "disabled"
   ],
@@ -182,6 +183,11 @@
       "hover": {
         "item": {
           "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "item": {
+          "overlay": "color-overlay-pressed"
         }
       },
       "focus-visible": {

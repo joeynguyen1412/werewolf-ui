@@ -45,7 +45,7 @@ const sidebarItemClassName = [
   "[&_svg]:shrink-0 [&_svg]:text-icon-secondary",
   // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
   "transition-[color,background-color] duration-fast ease-standard",
-  "outline-hidden hover:overlay-hover focus-visible:focus-ring",
+  "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
   "disabled:pointer-events-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
 ].join(" ")
 
