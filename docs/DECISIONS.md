@@ -295,3 +295,9 @@
 - Coded values get human labels in the panel (`weekStartsOn` 0 and 1 read Sunday and Monday, `dir` reads Left to right, Checkbox `checked` reads Off, On, Mixed); the value and the printed code stay the prop value. Labels live in one map, `PREVIEW_LABELS`, keyed by component, prop and value, English for now so the site's translation keys can take them over later.
 - Numbers are selects with the unit in the label, and print as numbers: `sideOffset` 4, 8 or 12 px (spacing-xs, sm, md; no off-grid values), Toast `duration` 4 or 8 s, Tooltip `delayDuration` 0, 200 or 700 ms. Free text that only takes a known set becomes a select of that set: Token `swatch` picks one of the 9 hue tokens and prints `swatch="var(--color-<hue>)"`, Combobox and Select `defaultValue` pick one of the preview's own items, each with a None choice. The Avatar `src` field is a photo switch that shows a self-made sample illustration (`apps/docs/public/preview/avatar.svg`).
 - Accessibility props are always printed in the preview code, even at their default: Avatar prints `alt={user.name}` with `const user = { name: "Ada Lovelace" }` above it, Spinner prints `label="Loading"`. `headingLevel` is never printed and Variants skip it.
+
+## 2026-10-08: Vietnamese preview labels, robots.txt (after the docs site rebuild)
+
+- The props panel and the Variants captions show `PREVIEW_LABELS` in the page language. Vietnamese comes from `apps/docs/lib/dictionaries/preview-labels.ts` (section 13 of the VI copy file), keyed component, prop, value; English reads `PREVIEW_LABELS` itself. Units and the preview's sample item names stay as they are. A test fails when a new label has no Vietnamese version or a translation points at a value that no longer exists.
+- The accent picker's sample helper is `AccentSample`, not `Chip`, since Chip became Token.
+- `app/robots.ts` allows every page and links the sitemap.

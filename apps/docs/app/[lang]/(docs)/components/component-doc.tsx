@@ -28,6 +28,7 @@ import {
 } from "@/lib/previews"
 import { Inline } from "@/components/doc-view"
 import { format, getDictionary } from "@/lib/dictionaries"
+import { previewLabels } from "@/lib/dictionaries/preview-labels"
 import type { Lang } from "@/lib/i18n"
 import { registryItemUrl } from "@/lib/site-url.mjs"
 import { OnThisPage } from "@/components/on-this-page"
@@ -37,12 +38,20 @@ const anchorClassName = "scroll-mt-(--spacing-4xl)"
 
 const DocText = React.createContext(getDictionary("en").componentDoc)
 const useText = () => React.useContext(DocText)
+const DocLang = React.createContext<Lang>("en")
+/** The label for a coded value in the page language: the translation, else PREVIEW_LABELS. */
+function usePreviewLabel() {
+  const labels = previewLabels[React.useContext(DocLang)]
+  return (component: string, prop: string, value: string) =>
+    labels[component]?.[prop]?.[value] ?? optionLabel(component, prop, value)
+}
 
 export function ComponentDoc({ spec, lang = "en" }: { spec: ComponentSpec; lang?: Lang }) {
   const dict = getDictionary(lang)
   const sections = sectionsFor(spec, dict.componentDoc.sections)
   const shown = new Set(sections.map((s) => s.id))
   return (
+    <DocLang.Provider value={lang}>
     <DocText.Provider value={dict.componentDoc}>
       <div className="mx-auto flex max-w-6xl gap-2xl px-md py-2xl md:px-xl">
         <main className="flex min-w-0 flex-1 flex-col gap-3xl">
@@ -64,6 +73,7 @@ export function ComponentDoc({ spec, lang = "en" }: { spec: ComponentSpec; lang?
         <OnThisPage sections={sections} label={dict.nav.onThisPage} />
       </div>
     </DocText.Provider>
+    </DocLang.Provider>
   )
 }
 
@@ -133,6 +143,7 @@ function VariantGroup({
   defaultValue: string
 }) {
   const t = useText()
+  const previewLabel = usePreviewLabel()
   const variants = React.useMemo(() => variantTrees(spec, prop), [spec, prop])
   const all = variants.flatMap((v) => v.tree)
   const code = previewCode(all)
@@ -164,7 +175,7 @@ function VariantGroup({
               </div>
               <p className="flex items-center gap-sm text-sm">
                 <span className="font-mono text-text-primary">{value}</span>
-                {optionLabel(spec.name, prop, value) && <span className="text-text-secondary">{optionLabel(spec.name, prop, value)}</span>}
+                {previewLabel(spec.name, prop, value) && <span className="text-text-secondary">{previewLabel(spec.name, prop, value)}</span>}
                 {value === defaultValue && <span className="text-text-tertiary">{t.defaultMark}</span>}
               </p>
             </li>
@@ -231,6 +242,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
           </div>
           {controls.length > 0 && (
             <ControlsPanel
+              component={spec.name}
               controls={controls}
               values={values}
               inactive={inactive}
@@ -246,6 +258,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
 }
 
 function ControlsPanel({
+  component,
   controls,
   values,
   inactive,
@@ -253,6 +266,7 @@ function ControlsPanel({
   onReset,
   className,
 }: {
+  component: string
   controls: Control[]
   values: Values
   inactive: Set<string>
@@ -281,6 +295,7 @@ function ControlsPanel({
                 <span className="truncate font-mono">{c.name}</span>
               </span>
               <ControlInput
+                component={component}
                 control={c}
                 value={current}
                 disabled={disabled}
@@ -295,16 +310,19 @@ function ControlsPanel({
 }
 
 function ControlInput({
+  component,
   control,
   value,
   disabled,
   onChange,
 }: {
+  component: string
   control: Control
   value: string | boolean
   disabled: boolean
   onChange: (v: string | boolean) => void
 }) {
+  const previewLabel = usePreviewLabel()
   // sm, like the Select and Input next to it.
   if (control.kind === "switch") {
     return (
@@ -321,7 +339,8 @@ function ControlInput({
   if (control.kind === "select") {
     // Prop values are code, so they are mono. A value with a human label (Monday, 8 px) shows the label in the UI font;
     // the value and the printed code stay the prop value.
-    const label = (option: string) => control.labels?.[option]
+    const label = (option: string) =>
+      control.labels?.[option] === undefined ? undefined : previewLabel(component, control.name, option)
     return (
       <Select value={String(value)} onValueChange={onChange} disabled={disabled}>
         <SelectTrigger size="sm" aria-label={control.name} className={cn("max-w-[160px]", !label(String(value)) && "font-mono")}>

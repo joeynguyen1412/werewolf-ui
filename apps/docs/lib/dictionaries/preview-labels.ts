@@ -1,0 +1,51 @@
+import type { Lang } from "@/lib/i18n";
+
+/**
+ * Translations of PREVIEW_LABELS (apps/docs/lib/previews.ts), keyed component, prop, value, from section 13 of
+ * docs/plans/2026-10-08-docs-site-copy-vi.md. English reads PREVIEW_LABELS itself. Units (8 px, 200 ms) and the
+ * preview's sample item names (Apricot, Editor) stay as they are in both languages.
+ */
+export type PreviewLabels = Record<
+  string,
+  Record<string, Record<string, string>>
+>;
+
+const WEEK_START = { "0": "Chủ nhật", "1": "Thứ hai" };
+const NONE = "Không có";
+const HUES: Record<string, string> = {
+  gray: "Xám",
+  red: "Đỏ",
+  orange: "Cam",
+  yellow: "Vàng",
+  green: "Xanh lá",
+  teal: "Xanh ngọc",
+  blue: "Xanh dương",
+  purple: "Tím",
+  pink: "Hồng",
+};
+
+const vi: PreviewLabels = {
+  calendar: { weekStartsOn: WEEK_START },
+  "date-picker": { weekStartsOn: WEEK_START },
+  checkbox: {
+    checked: { false: "Tắt", true: "Bật", indeterminate: "Hỗn hợp" },
+  },
+  combobox: { defaultValue: { none: NONE } },
+  select: {
+    dir: { ltr: "Trái sang phải", rtl: "Phải sang trái" },
+    defaultValue: { none: NONE },
+  },
+  token: {
+    swatch: {
+      none: NONE,
+      ...Object.fromEntries(
+        Object.entries(HUES).map(([hue, label]) => [
+          `var(--color-${hue})`,
+          label,
+        ]),
+      ),
+    },
+  },
+};
+
+export const previewLabels: Record<Lang, PreviewLabels> = { en: {}, vi };
