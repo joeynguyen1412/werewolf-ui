@@ -7,7 +7,7 @@ Owners:
 - Marketer: home page hero and value copy (section 3 marks where).
 - Researcher: checks the home and docs structure against common patterns. Findings go in as principles only, with no product or library names.
 
-Checked on `main` at `c43c7d2`: 36 registry components, the docs site at `werewolf-ui.vercel.app` builds from `main`, and the CLI in `packages/cli/` is still empty.
+Checked on `main` at `c43c7d2`: 36 registry components (37 once ColorPicker in 5.3 lands), the docs site at `werewolf-ui.vercel.app` builds from `main`, and the CLI in `packages/cli/` is still empty.
 
 ## Rules for every page
 
@@ -46,6 +46,11 @@ On small screens the middle links and the picker move into the menu sheet. Mode 
 
 Replaces the current Accent select. The reader picks any color instead of choosing from a fixed list. The whole site re-themes live, which is the main demo of the product.
 
+The UI is the new ColorPicker component (5.3). Everything about theming the site lives in the docs app, not in the component:
+- While dragging, the theme updates on `requestAnimationFrame` (from `onValueChange`), and transitions on `:root` are turned off so the page doesn't fade 120ms behind every frame.
+- `localStorage` is written only on `onValueCommit` (release).
+- When the generator adjusts the color for contrast, show two swatches side by side, `Picked` and `Used`, then the explanation line below. Seeing the change matters more than reading about it.
+
 Copy:
 - Trigger: a swatch of the current accent. Accessible name: `Accent color`.
 - Panel title: `Accent`
@@ -58,12 +63,13 @@ Copy:
 - Under the field, small: `Saved in this browser.`
 - Export, at the bottom of the panel: **Copy CSS** and **Download werewolf.css**. After copy: `Copied`. Help line under them: `Same file the install gives you, built from your color. Replace styles/werewolf.css with it.`
 
-Density: the current Density select moves into this panel, below the hex field, label `Density`. It is not in Joey's list, so keep it low-key rather than drop a working feature. Chief can cut it.
+Density (kept, decided by Chief): moves into this panel below the hex field as a segmented control, label `Density`, not a select. Enums of four values or fewer use segmented controls.
 
 Engineering notes:
 - Today the accents come precomputed from `theme-variants.json`. A free color means building a theme on demand, and the contrast check from `DESIGN.md` principle 4 must still run. The site must never show a theme the build would refuse.
-- `derive.mjs`, `theme.mjs` and `tailwind.mjs` are plain JS and can run in the browser. `build.mjs` cannot: it needs `node:fs` and a Node-only token build step to resolve `alias.json`. Pick one: a server route (for example `/tokens.css?accent=<hex>`) or a separate alias resolver that runs in the browser.
-- Either way, add a test: with the default accent, the file the picker exports is byte-identical to `/tokens.css`. That is what keeps a picked theme and the installed default the same file.
+- `derive.mjs`, `theme.mjs` and `tailwind.mjs` are plain JS and run in the browser. `build.mjs` does not: it needs `node:fs` and a Node-only step to resolve `alias.json`. Decided (Chief): move the `alias.json` resolve into one plain JS function that both `build.mjs` and the browser call, so there is only one way tokens get generated. The live preview while dragging needs this too.
+- The contrast adjustment that produces the `Used` color stays here, with the color library the token build already uses. None of it goes into the component.
+- Add a test: with the default accent, the file the picker exports is byte-identical to `/tokens.css`. That is what keeps a picked theme and the installed default the same file.
 
 ### 2.2 Mode switch
 
@@ -87,6 +93,11 @@ Order of sections. Marketer writes the copy marked **[Marketer]**. Writer drafte
 No pricing, Pro or pre-sale copy on the home page until Pricing exists.
 
 ## 4. Docs
+
+Layout (Designer):
+- The left menu is the Werewolf Sidebar component, 256px wide. Below `md` it becomes a Sheet, as the Sidebar already does.
+- Text content is capped at 720px (`max-w-[720px]`). Component pages are wider to fit the preview and the control panel.
+- From `xl` up, an "On this page" column sits on the right.
 
 Sidebar, in this order. Joey's six pages are all here; Installation comes first because **Get started** lands on it.
 
@@ -119,7 +130,11 @@ How the tokens get published (decided by Chief):
 - Every component lists `@werewolf/tokens` in `registryDependencies`, so any install brings the tokens along.
 - The docs site also serves the same file at `/tokens.css`.
 
-Keeping it to one step: today every component also depends on `@werewolf/utils`, and `@werewolf/...` names only resolve if the user first adds the `@werewolf` registry to their `components.json` (the repo's own `components.json` still points at `localhost:3100`). So the deploy build must rewrite every `@werewolf/<name>` dependency in the published `/r/*` files to its full URL. If that rewrite is dropped, the page needs a `components.json` step before step 2, with the snippet pointing at `https://werewolf-ui.vercel.app/r/{name}.json`.
+Keeping it to one step (decided by Chief): today every component also depends on `@werewolf/utils`, and `@werewolf/...` names only resolve if the user first adds the `@werewolf` registry to their `components.json`. So:
+- The deploy build rewrites every `@werewolf/<name>` dependency in the published `/r/*` files to its full URL.
+- The repo's own `components.json` stops pointing at `localhost:3100`.
+
+The page then has no `components.json` step: one install command and one import line.
 
 This page replaces the current Getting started text, which still says the registry only runs locally.
 
@@ -174,16 +189,40 @@ Store the group as a field on each item in `registry.json` so the nav stays gene
 | Group | Components |
 | --- | --- |
 | Actions | Button, DropdownMenu |
-| Forms | Input, Textarea, Select, Combobox, Checkbox, RadioGroup, Switch, Slider, Tokenizer, Calendar, DatePicker, Field, Label |
+| Forms | Input, Textarea, Select, Combobox, Checkbox, RadioGroup, Switch, Slider, ColorPicker, Tokenizer, Calendar, DatePicker, Field, Label |
 | Overlays | Dialog, AlertDialog, Sheet, Popover, Tooltip, Toast |
 | Navigation | Tabs, Breadcrumb, Pagination, Sidebar |
 | Layout | Card, Accordion, Separator |
 | Data display | Table, Metadata, Avatar, Badge, Token |
 | Feedback | Progress, Spinner, Skeleton |
 
-36 in total, matching `registry.json` on `main`. In the docs sidebar under Components, the same group labels appear as headings, groups in the order above, components A to Z inside each group.
+37 in total: the 36 in `registry.json` on `main` plus ColorPicker. In the docs sidebar under Components, the same group labels appear as headings, groups in the order above, components A to Z inside each group.
 
-## 6. Features (coming soon)
+### 5.3 ColorPicker (new component)
+
+Joey asked for the picker to be a component too. Registry item `color-picker`, group Forms. Designer writes `components/color-picker.spec.json`.
+
+- **Layout.** A Popover, 280px wide. Inside: a 2D area for saturation and brightness, a hue bar under it, then an `sm` Hex input with a swatch at its start. No `<input type="color">`: every browser draws it differently and it can't be themed.
+- **Keyboard.** The 2D area and the hue bar are each a `role="slider"` with `aria-valuetext` reading out the hex. Arrow keys step 1%, Shift + arrow steps 10%.
+- **API, same shape as Slider.** `value` is a hex string. `onValueChange` fires while dragging, `onValueCommit` fires on release.
+- **No color library.** Hex to HSV and back is about 30 lines, written in the component file. The component must not add a color package to the user's project. Test: `color-picker` in `registry.json` has no `dependencies` beyond the packages Popover already uses.
+- **Not in the component:** the `Picked` and `Used` swatches, contrast adjustment, the `requestAnimationFrame` theme update, turning off transitions and saving to `localStorage`. Those are the docs site's theme logic (2.1).
+
+Description for `registry.json`: `Picks a color from a 2D saturation and brightness area, a hue bar and a hex field, in a Popover. value is a hex string; onValueChange fires while dragging, onValueCommit on release.`
+
+## 6. Agent-readable docs (first release)
+
+Decided by Chief: ships with the rebuild, because coding-agent users are who the product is for. Today `/llms.txt` returns 404.
+
+- **`/llms.txt`.** Opening line: `Werewolf: design tokens and React components for AI coding agents. Each link below is a Markdown version of a docs page.` Then two lists, Docs and Components, each line a title, the `.md` URL and the first sentence of the page or registry description.
+- **A `.md` for every page** at the same path plus `.md` (for example `/components/button.md`), generated from the same source as the page, like the design skill page.
+- **Copy page button** at the top right of every docs and component page. Label `Copy page`, after copy `Copied`. It copies that page's Markdown so the reader can paste it into their agent.
+
+## 7. Next: search
+
+Search with ⌘K / Ctrl K, finding components and tokens, comes in phase 2 together with a Command component, which the repo doesn't have yet. The first release shows no search box on the header, not even a disabled one.
+
+## 8. Features (coming soon)
 
 Replaces Blocks (Joey, 2026-10-08).
 
@@ -194,7 +233,7 @@ Replaces Blocks (Joey, 2026-10-08).
 
 No email signup on this page: there is nothing to send it to yet. The body stays one neutral line until Joey says what Features will show.
 
-## 7. Pricing (coming soon)
+## 9. Pricing (coming soon)
 
 - Badge: `Coming soon`
 - H1: `Pricing`
@@ -203,13 +242,12 @@ No email signup on this page: there is nothing to send it to yet. The body stays
 
 Nothing else here until Joey decides on pricing.
 
-## 8. Page titles
+## 10. Page titles
 
 `<Page> · Werewolf docs` for docs pages, as now. Home: `Werewolf: design tokens and components for AI coding agents` (Marketer can change it). Features and Pricing: `Features · Werewolf`, `Pricing · Werewolf`.
 
-## 9. Open items
+## 11. Open items
 
 1. What the Features page will show: Joey, when he's ready.
 2. Home H1 and closing line: Marketer.
 3. Joey's own line on the home page.
-4. Keep or drop Density in the picker panel: Chief.
