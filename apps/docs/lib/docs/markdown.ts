@@ -55,7 +55,7 @@ export function docToMarkdown(doc: Doc): string {
 
 /**
  * Markdown to blocks, for text that already lives in a Markdown file (the design skill). Handles paragraphs, flat
- * bullet lists and fenced code, which is all that file uses.
+ * bullet lists, fenced code and simple tables (no escaped pipes), which is all that file uses.
  */
 export function parseMarkdown(source: string): Block[] {
   const blocks: Block[] = []
@@ -71,6 +71,12 @@ export function parseMarkdown(source: string): Block[] {
       for (i++; i < lines.length && !lines[i].startsWith(FENCE); i++) code.push(lines[i])
       i++
       blocks.push({ type: "code", code: code.join("\n"), lang })
+    } else if (line.startsWith("|") && /^\|[\s:|-]+\|$/.test(lines[i + 1] ?? "")) {
+      const cells = (row: string) => row.trim().slice(1, -1).split("|").map((c) => c.trim())
+      const head = cells(line)
+      const rows: string[][] = []
+      for (i += 2; i < lines.length && lines[i].startsWith("|"); i++) rows.push(cells(lines[i]))
+      blocks.push({ type: "table", head, rows })
     } else if (/^[-*] /.test(line)) {
       const items: string[] = []
       while (i < lines.length && /^[-*] /.test(lines[i])) items.push(lines[i++].slice(2))

@@ -43,7 +43,7 @@ export function colorNamespaces(names) {
 
 /**
  * [tailwindVar, werewolfToken] pairs. Needed because Tailwind reads font sizes from --text-*, heights from
- * --height-* and padding from --padding-*, names that differ from the Werewolf tokens.
+ * --height-*, widths from --width-* and padding from --padding-*, names that differ from the Werewolf tokens.
  */
 export function bridges(names) {
   const has = (n) => names.includes(n);
@@ -58,7 +58,11 @@ export function bridges(names) {
     const role = n.replace(/-size$/, '');
     out.push([`--text-${role}`, n], [`--text-${role}--line-height`, `${role}-leading`], [`--text-${role}--font-weight`, `${role}-weight`]);
   }
-  for (const n of names.filter((n) => n.startsWith('size-element-'))) out.push([`--height-${n.slice('size-'.length)}`, n]); // h-element-md
+  for (const n of names.filter((n) => n.startsWith('size-element-'))) {
+    // h-element-md. w-element-md pairs with it: agents guess that name, so it exists with the same values and the
+    // same touch raise (both point at --size-element-*, which the pointer: coarse block overrides).
+    out.push([`--height-${n.slice('size-'.length)}`, n], [`--width-${n.slice('size-'.length)}`, n]);
+  }
   for (const n of names.filter((n) => n.startsWith('spacing-'))) {
     for (const ns of SPACING_NAMESPACES) out.push([`--${ns}-${n.slice('spacing-'.length)}`, n]); // p-md, gap-sm
   }
@@ -72,8 +76,8 @@ export function bridges(names) {
 }
 
 // Tokens whose names already match a Tailwind namespace: rounded-element, shadow-med, ease-enter, font-medium,
-// backdrop-blur-lg, scale-pressed.
-const isNativeName = (n) => /^(radius|shadow|ease|font-weight|blur|scale)-/.test(n);
+// backdrop-blur-lg, scale-pressed, size-element-md (width and height in one, follows touch like h-element-md).
+const isNativeName = (n) => /^(radius|shadow|ease|font-weight|blur|scale|size-element)-/.test(n);
 
 const block = (selector, lines) => `${selector} {\n${lines.map((l) => `  ${l}`).join('\n')}\n}`;
 const decls = (tokens) => Object.entries(tokens).map(([n, v]) => `--${n}: ${v};`);

@@ -301,15 +301,16 @@ describe("Markdown", () => {
     )
   })
 
-  test("parseMarkdown reads paragraphs, bullets and fences, and prints them back the same", () => {
-    const source = "First line\nsecond line.\n\n- a\n- b\n\n```tsx\n<A />\n```"
+  test("parseMarkdown reads paragraphs, bullets, fences and tables, and prints them back the same", () => {
+    const source = "First line\nsecond line.\n\n- a\n- b\n\n```tsx\n<A />\n```\n\n| Step | Mouse |\n| --- | --- |\n| `sm` | 28px |"
     const blocks = parseMarkdown(source)
     expect(blocks).toEqual([
       { type: "p", text: "First line second line." },
       { type: "list", items: ["a", "b"] },
       { type: "code", code: "<A />", lang: "tsx" },
+      { type: "table", head: ["Step", "Mouse"], rows: [["`sm`", "28px"]] },
     ])
-    expect(blocksToMarkdown(blocks)).toBe("First line second line.\n\n- a\n- b\n\n```tsx\n<A />\n```")
+    expect(blocksToMarkdown(blocks)).toBe(source.replace("line\nsecond", "line second"))
   })
 })
 

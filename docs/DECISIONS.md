@@ -345,3 +345,8 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 - Recurring harms on the current token set (4 complete variants, r1 / r2a / r2b): text tokens as borders 8 / 5 / 6, mostly input borders in the form task despite `color-border-control`; text or icon tokens as fills 6 / 6 / 7; text on a solid 28 / 22 / 17, against a looser rule in round 2 since `color-text-on-<hue>` exists. None of these shows a drop beyond noise.
 - Delete button: 6 of 8 round 2 answers put text on `color-danger` without `color-text-on-danger` (5 used `color-text-primary`). Only the `color-fill-<hue>` variant used `color-text-on-danger`, in both repeats.
 - Class naming (`text-text-primary` vs `text-primary`): no data yet. In the 1-prompt smoke test both variants had 0 invalid classes and 0 numeric spacing classes, which says nothing at n = 1.
+
+## 2026-10-08: element size classes (approved, pending review)
+
+- An agent test found most invalid classes were guessed element sizes (`h-element-xs`, `w-element-md`, bare t-shirt shorthand). The Tailwind output now has `w-element-sm/md/lg` with the same values as `h-element-*`, and `size-element-sm/md/lg` as a class (before, only the token existed). All read `--size-element-*`, so they follow density and the touch raise. No `xs` step: `sm` is the smallest control.
+- The 9 classes are listed in DESIGN.md 9 and skill rule 16. `apps/docs/test/element-sizes.test.ts` fails on any other element-size-like class in registry components, spec examples, the skill and DESIGN.md.
