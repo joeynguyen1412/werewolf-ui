@@ -385,6 +385,10 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 - Alert's info variant now uses the info tokens instead of the blue ones (same values, no visual change). Badge (only a `blue` category) and Toast (no info variant) are left for the component audit.
 - DESIGN.md 5.3 is renamed Status tokens, and open question 13 (`info` alias) is resolved.
 
+## 2026-10-09: component token and prop audit (Actions)
+
+- ToggleGroup spec: added the `iconOnly` prop. `ToggleGroupItem` already accepted it (square item, `aria-label` required by the type), but the spec did not list it. No code change. No props removed.
+
 ## 2026-10-09: component token and prop audit (Navigation)
 
 - Sidebar: the rail item with an icon is `size-element-md` instead of `size-(--size-element-md)`, the size class from 2026-10-08. Same value. No props removed.
