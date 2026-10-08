@@ -82,10 +82,11 @@ Order of sections. Marketer writes the copy marked **[Marketer]**. Writer drafte
 
 1. **Hero [Marketer].**
    - H1: `Your agent writes the UI. Werewolf makes it look designed.`
-   - Subhead: `Tokens named for their job, a light and dark theme from one accent color, and React components built only on those tokens, so your coding agent follows a system instead of guessing.`
+   - Subhead: `Vibe coding a product? Plug Werewolf in once and your agent builds every screen from the same tokens, theme and components, with docs written for it to read. It looks right from the first screen, not after a redesign.`
    - Buttons: **Get started** (solid, to `/docs/installation`) and **Browse components** (secondary, to `/components`).
    - No count in the hero. The count lives in the What's inside card, read from `registry.json`.
-   - Backup H1s if Joey prefers: `Design tokens your coding agent can actually follow.` or `Stop shipping UI that looks generated.` The first H1 is the pick because it names who does the work and what changes for the reader. The last one is negative and fits a problem section better than the top of the page.
+   - Backup H1s if Joey prefers: `Vibe code a product that looks designed from day one.` or `Stop shipping UI that looks generated.` The first H1 is the pick because it names who does the work and what changes for the reader. The last one is negative and fits a problem section better than the top of the page.
+   - The story (Joey, 2026-10-08): vibe coders ship a product that looks right from the start, the system is built for agents to use, and it is plug and play. Never write "best" or "the best for agents" on the page: there is no data for it yet (vibe test round 1, 2026-10-04, had no clear winner). Show it with what exists: the design skill, `/llms.txt`, a `.md` version of each page and tokens named for their job. Revisit after round 2.
 2. **Live theme demo.** A small app screen built from real components (a form, a table, a dialog trigger). Above it: `Change the accent in the header. This screen, and the whole site, re-themes in light and dark.`
 3. **What's inside** (factual draft, four cards):
    - **Tokens named for their job.** `Names like text-secondary or background-raised tell your agent where a color goes, so it doesn't guess.`
@@ -93,9 +94,9 @@ Order of sections. Marketer writes the copy marked **[Marketer]**. Writer drafte
    - **[count] React components.** `Forms, overlays, navigation, tables and more. They only use the tokens, and a test blocks hardcoded colors and spacing.` Count from `registry.json`.
    - **Every platform.** `CSS variables, a Tailwind theme, JSON, SwiftUI and Jetpack Compose from the same tokens.`
 4. **Built for coding agents.** `Werewolf ships a design skill: a rules file your agent reads before it writes UI. Type, spacing, surfaces and motion, each rule with one thing to write and one to avoid.` Link: **Read the design skill** to `/docs/design-skill`. Coming line: `Coming: a CLI to set up tokens and add components, and an MCP server so agents can look up tokens in the chat.`
-5. **Who makes it [Joey].** `Made by Joey Nguyen, a product designer with 6 years in UX/UI.` Plus [one line in Joey's own words].
+5. **Who makes it [Joey].** `Made by Joey Nguyen, a product designer with 6 years in UX/UI.` Plus Joey's line, drafted by Marketer from his story, **waiting for Joey**: `I made Werewolf for people who build with AI agents. You bring the idea, and the system makes sure it looks designed from the first screen.`
 6. **Closing CTA [Marketer].**
-   - Line: `Set it up once. Every screen your agent writes after that follows the system.`
+   - Line: `Plug it in once. Every screen your agent writes after that looks like part of the same product.`
    - Button: **Get started** (solid, to `/docs/installation`).
    - It matches the Installation page (one install, one import), so it stays true only while the install stays one step. If the `@werewolf/x` rewrite is dropped, use the backup: `Give your agent a design system before it writes the next screen.`
 
@@ -269,16 +270,18 @@ Nothing else here until Joey decides on pricing.
 
 ## 11. Page titles
 
-`<Page> · Werewolf docs` for docs pages, as now. Home: `Werewolf: design tokens and components for AI coding agents` (Marketer: keep). Home meta description: `Design tokens your AI coding agent can read, a light and dark theme from one accent color, and React components built on those tokens.` Home Open Graph title: same as the H1.
+`<Page> · Werewolf docs` for docs pages, as now. Home: `Werewolf: design tokens and components for AI coding agents` (Marketer: keep). Home meta description: `Design tokens, themes and React components your AI coding agent can read, so what you vibe code looks designed from the first screen.` Home Open Graph title: same as the H1.
 
 SEO for the two languages (Marketer):
 - Every page links to itself and its other-language version with `<link rel="alternate" hreflang="en">` and `hreflang="vi"`, plus `hreflang="x-default"` pointing at the English page.
 - Each version's canonical URL is itself. The `/vi` page never sets its canonical to the English page, or search engines drop it.
 - `sitemap.xml` lists both versions of every page, each entry with the same alternate links.
-- Titles, meta descriptions and Open Graph tags are translated, not copied. Vietnamese ones are in the Vietnamese copy file, section 11. Features and Pricing: `Features · Werewolf`, `Pricing · Werewolf`.
+- Titles, meta descriptions and Open Graph tags are translated, not copied. Vietnamese ones are in the Vietnamese copy file, section 11.
+
+Features and Pricing titles: `Features · Werewolf`, `Pricing · Werewolf`.
 
 ## 12. Open items
 
 1. What the Features page will show: Joey, when he's ready.
-2. Home H1: Marketer picked one, with two backups (section 3). Joey can swap.
-3. Joey's own line on the home page, in English and Vietnamese.
+2. Home H1: Marketer picked one, with two backups (section 3). Waiting for Joey to pick or keep.
+3. Joey's line on the home page: Marketer drafted it in English and Vietnamese (section 3, item 5). Waiting for Joey.
