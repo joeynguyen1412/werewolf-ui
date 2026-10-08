@@ -164,3 +164,23 @@ Index intro: `[count] component, cùng dựng trên một bộ token. Mở từn
 `<Trang> · Tài liệu Werewolf` for docs pages. `Tính năng · Werewolf`, `Bảng giá · Werewolf`. Home title: `Werewolf: design token và component cho AI coding agent`. Home meta description: `Design token, theme và component React mà AI coding agent đọc được, để sản phẩm bạn vibe code trông chuẩn ngay từ màn hình đầu.` Home Open Graph title: same as the H1.
 
 The button label is `Cài vào dự án`, not `Cài đặt`: on a Vietnamese UI `Cài đặt` reads as Settings (Researcher). The Installation page itself keeps the name `Cài đặt` in the sidebar, where it sits next to other page names and reads correctly.
+
+## 13. Preview labels (`PREVIEW_LABELS` in `apps/docs/lib/previews.ts`, from #86)
+
+For the site shell PR to load as translation keys `previews.<component>.<prop>.<value>`. Code under the preview always prints the real value and stays English.
+
+| Key | English | Tiếng Việt |
+|---|---|---|
+| `calendar` / `date-picker` `.weekStartsOn.0` | Sunday | Chủ nhật |
+| `calendar` / `date-picker` `.weekStartsOn.1` | Monday | Thứ hai |
+| `checkbox.checked.false` | Off | Tắt |
+| `checkbox.checked.true` | On | Bật |
+| `checkbox.checked.indeterminate` | Mixed | Hỗn hợp |
+| `select.dir.ltr` | Left to right | Trái sang phải |
+| `select.dir.rtl` | Right to left | Phải sang trái |
+| `*.none` (Combobox, Select, Token) | None | Không có |
+| `token.swatch` hues | Gray, Red, Orange, Yellow, Green, Teal, Blue, Purple, Pink | Xám, Đỏ, Cam, Vàng, Xanh lá, Xanh ngọc, Xanh dương, Tím, Hồng |
+
+Keep as is in both languages:
+- Units: `4 px`, `8 px`, `12 px`, `4 s`, `8 s`, `0 ms`, `200 ms`, `700 ms`.
+- Combobox and Select `defaultValue` options (Apricot, Banana..., Viewer, Editor...). They name items the preview renders, so they follow the preview's sample content, which stays English until the samples themselves are translated.
