@@ -1,0 +1,152 @@
+# Docs site rebuild: Vietnamese copy
+
+Vietnamese version of the copy in [2026-10-08-docs-site-rebuild.md](2026-10-08-docs-site-rebuild.md). Section numbers match that file. The hero and closing CTA are Marketer's.
+
+How this copy is written:
+- Plain Vietnamese the way developers here talk. Words devs already use in English stay English: component, token, prop, theme, accent, hex, dark mode, CSS, agent.
+- Address the reader as "bạn". No "quý khách", no exclamation marks.
+- No stock phrases like "Bắt đầu ngay", "Khám phá", "Trải nghiệm", "Giải pháp toàn diện".
+- Component, prop and token names and code are never translated.
+- No em dash character.
+
+## 2. Header
+
+| English | Tiếng Việt |
+| --- | --- |
+| Docs | Tài liệu |
+| Components | Component |
+| Features | Tính năng |
+| Pricing | Bảng giá |
+| Soon (badge) | Sắp có |
+| Get started | Cài đặt |
+| Open navigation | Mở menu |
+| Close navigation | Đóng menu |
+| Skip to content | Chuyển tới nội dung |
+
+### 2.1 Accent color picker
+
+| English | Tiếng Việt |
+| --- | --- |
+| Accent color (trigger name) | Màu accent |
+| Accent (panel title) | Accent |
+| Hex | Hex |
+| Pick any color. Every page re-themes from it. | Chọn màu nào cũng được. Cả trang đổi theme theo màu đó. |
+| Picked / Used | Đã chọn / Đang dùng |
+| Adjusted for contrast. Same hue, different lightness. | Đã chỉnh cho đủ tương phản. Giữ hue, chỉ đổi độ sáng. |
+| Flipped for dark mode so it stays visible. | Đã đảo màu ở dark mode để vẫn nhìn rõ. |
+| Use a 6-digit hex, like #7c5cff. | Nhập mã hex 6 ký tự, ví dụ #7c5cff. |
+| Reset to default | Về màu mặc định |
+| Saved in this browser. | Lưu trên trình duyệt này. |
+| Density | Mật độ |
+| Copy CSS | Copy CSS |
+| Download werewolf.css | Tải werewolf.css |
+| Copied | Đã copy |
+| Same file the install gives you, built from your color. Replace styles/werewolf.css with it. | Đây đúng là file bạn nhận khi cài, chỉ khác là sinh từ màu bạn chọn. Thay file styles/werewolf.css bằng file này. |
+
+### 2.2 Mode switch and language switch
+
+| English | Tiếng Việt |
+| --- | --- |
+| Theme (group name) | Chế độ màu |
+| System | Theo máy |
+| Light | Sáng |
+| Dark | Tối |
+| Language (group name) | Ngôn ngữ |
+
+The language options stay `EN` and `VI` on screen, with names `English` and `Tiếng Việt` in both versions.
+
+## 3. Home page
+
+1. Hero: [Marketer]
+2. Live theme demo: `Đổi màu accent trên header. Màn hình này, và cả trang, đổi theme theo, ở cả chế độ sáng lẫn tối.`
+3. What's inside:
+   - **Token đặt tên theo việc nó làm.** `Tên như text-secondary hay background-raised cho agent biết màu đó đặt ở đâu, nên nó không phải đoán.`
+   - **Một màu accent, đủ cả theme.** `Chọn một màu là có đủ token cho chế độ sáng và tối. Chữ và viền được kiểm tra độ tương phản trước khi theme được build.`
+   - **[count] component React.** `Form, overlay, điều hướng, bảng và nhiều thứ khác. Component chỉ dùng token, và có test chặn màu hay khoảng cách viết cứng.`
+   - **Dùng được trên mọi nền tảng.** `CSS variables, theme Tailwind, JSON, SwiftUI và Jetpack Compose, tất cả từ cùng một bộ token.`
+4. Built for coding agents: **Làm cho người code bằng agent.** `Werewolf có sẵn một design skill: file luật để agent đọc trước khi viết UI. Gồm chữ, khoảng cách, bề mặt và chuyển động, mỗi luật có một cách nên viết và một cách nên tránh.` Link: **Đọc design skill**. Coming: `Sắp có: CLI để cài token và thêm component, và MCP server để agent tra token ngay trong chat.`
+5. Who makes it: `Joey Nguyen làm ra Werewolf. Joey là product designer, đã làm UX/UI 6 năm.` Plus [một câu Joey tự viết].
+6. Closing CTA: [Marketer]
+
+## 4. Docs
+
+Sidebar:
+
+| English | Tiếng Việt |
+| --- | --- |
+| Get started (group) | Bắt đầu |
+| Installation | Cài đặt |
+| Design skill | Design skill |
+| Foundations (group) | Nền tảng |
+| Colors | Màu sắc |
+| Typography | Kiểu chữ |
+| Iconography | Icon |
+| Tokens | Token |
+| On this page | Trong trang này |
+| Copy page | Copy trang |
+| Copied | Đã copy |
+
+### 4.1 Installation
+
+Intro: `Werewolf gồm token và component React. Project của bạn cần cả hai: token quyết định mọi giá trị, còn component chỉ dùng token.`
+
+1. **Yêu cầu.** React 19 và Tailwind CSS v4.
+2. **Thêm một component.** `Lệnh này thêm luôn styles/werewolf.css, bộ token mà mọi component dùng, cùng các component khác mà nó cần.`
+3. **Import token một lần.** `Thêm @import "./styles/werewolf.css"; vào file CSS gốc, ngay sau @import "tailwindcss". Chỉ cần làm một lần, các component cài sau sẽ tự có style.`
+4. **Đưa luật cho agent.** `Cho agent đọc design skill trước khi viết UI.` Link: **Design skill**.
+5. **Chọn màu accent riêng.** `Dùng ô chọn màu trên header, rồi copy hoặc tải file về và thay styles/werewolf.css.`
+6. **Sắp có.** `npx werewolf-ui init sẽ cài token và design skill trong một bước, và npx werewolf-ui add <name> sẽ thay cho bước 2.`
+
+Under the steps: `Muốn tự cài tay? Tải tokens.css.`
+
+### 4.2 Design skill
+
+Intro: `Design skill là file luật cho agent code. Token quyết định giá trị, còn skill quyết định cách ghép chúng lại: cỡ chữ, khoảng cách, góc bo, chuyển động. Agent đọc file này trước khi viết một màn hình.`
+
+1. **Trong file có gì.** Rule titles render from the skill file and stay English in the first release, like other generated text.
+2. **Dùng ngay bây giờ.** `Copy file skills/werewolf-design/SKILL.md vào thư mục mà agent của bạn đọc luật.`
+3. **Sắp có.** `npx werewolf-ui init sẽ cài file này giúp bạn.`
+
+### 4.3 Typography
+
+Intro: `Hai font: Geist cho chữ trên giao diện, JetBrains Mono cho code, ID, phím tắt và số trong bảng. Chữ nội dung cỡ 14px, và cả thang chữ được chỉnh quanh cỡ này.`
+
+Section titles: `Font`, `Vai trò chữ`, `Cỡ chữ trên giao diện`, `Quy tắc`.
+
+### 4.4 Iconography
+
+Intro: `Một bộ icon, hai độ đậm, ba cỡ. Trộn nhiều độ đậm là cách nhanh nhất khiến màn hình trông như làm dở, nên chỉ dùng regular và fill.`
+
+Section titles: `Bộ icon`, `Độ đậm`, `Kích thước`, `Màu`, `Trong code`.
+
+## 5. Components
+
+Index intro: `[count] component, cùng dựng trên một bộ token. Mở từng cái để xem ở chế độ sáng và tối, các prop và cách cài.`
+
+| Group | Nhóm |
+| --- | --- |
+| Actions | Hành động |
+| Forms | Form |
+| Overlays | Overlay |
+| Navigation | Điều hướng |
+| Layout | Bố cục |
+| Data display | Hiển thị dữ liệu |
+| Feedback | Trạng thái |
+
+## 9. Features (coming soon)
+
+- Badge: `Sắp có`
+- H1: `Tính năng`
+- Body: `Trang này chưa xong.`
+- Link: **Xem các component**
+
+## 10. Pricing (coming soon)
+
+- Badge: `Sắp có`
+- H1: `Bảng giá`
+- Body: `Bảng giá chưa có.`
+- Link: **Cài đặt**
+
+## 11. Page titles
+
+`<Trang> · Tài liệu Werewolf` for docs pages. `Tính năng · Werewolf`, `Bảng giá · Werewolf`. Home title: Marketer.

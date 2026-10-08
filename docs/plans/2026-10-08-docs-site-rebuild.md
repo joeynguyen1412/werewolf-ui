@@ -11,7 +11,7 @@ Checked on `main` at `c43c7d2`: 36 registry components (37 once ColorPicker in 5
 
 ## Rules for every page
 
-- English. No em dash character.
+- English first, with a Vietnamese version of every page (section 8). No em dash character in either.
 - Present tense only for what is on `main`. Anything else is marked Coming.
 - No user counts, quotes, reviews or prices.
 - No other design system, library or product named as a source (`no-references.test.ts`).
@@ -38,9 +38,10 @@ Middle, in this order: **Docs**, **Components**, **Features** with a `Soon` badg
 Right, in this order:
 1. Accent color picker (2.1).
 2. Mode switch (2.2).
-3. **Get started** button, solid, links to `/docs/installation`.
+3. Language switch EN / VI (section 8).
+4. **Get started** button, solid, links to `/docs/installation`.
 
-On small screens the middle links and the picker move into the menu sheet. Mode switch and Get started stay in the bar.
+On small screens the middle links move into the menu sheet. The picker opens as a bottom Sheet (5.3). Mode switch, language switch and Get started stay in the bar.
 
 ### 2.1 Accent color picker
 
@@ -208,11 +209,12 @@ Store the group as a field on each item in `registry.json` so the nav stays gene
 
 ### 5.3 ColorPicker (new component)
 
-Joey asked for the picker to be a component too. Registry item `color-picker`, group Forms. Designer writes `components/color-picker.spec.json`.
+Joey asked for the picker to be a component too. Registry item `color-picker`, group Forms. The spec is in draft PR #78 (`docs/plans/specs/color-picker.spec.json`); the coding agent moves it to `components/`, adds its six parts (`area`, `areaThumb`, `hue`, `hueThumb`, `hexField`, `swatches`) to `PART_VARIANT` in `apps/docs/lib/spec.ts`, and registers the component in the docs scope and the registry. The spec wins where this summary differs.
 
-- **Layout.** A Popover, 280px wide. Inside: a 2D area for saturation and brightness, a hue bar under it, then an `sm` Hex input with a swatch at its start. No `<input type="color">`: every browser draws it differently and it can't be themed.
-- **Keyboard.** The 2D area and the hue bar are each a `role="slider"` with `aria-valuetext` reading out the hex. Arrow keys step 1%, Shift + arrow steps 10%.
-- **API, same shape as Slider.** `value` is a hex string. `onValueChange` fires while dragging, `onValueCommit` fires on release.
+- **Layout.** A Popover, 288px wide to match Popover. Inside: a 2D area for saturation and brightness, a hue bar under it, then an `sm` Hex input with a swatch at its start. Thumbs use the raised background with a strong border; outlines are only for the focus ring. No `<input type="color">`: every browser draws it differently and it can't be themed.
+- **Mobile (Joey).** Below `md`, the content opens in a Sheet from the bottom instead of a Popover, with the same inside. Full width minus padding, the 2D area keeps an 8:5 ratio, size `lg` so the Hex field and swatches don't get cut on short phones. The 2D area and hue bar set `touch-action: none` so dragging doesn't scroll or swipe the Sheet closed. The Sheet's title is the picker's `aria-label`. Closing the Sheet commits like Escape and returns focus to the trigger.
+- **Keyboard.** The 2D area and the hue bar are each a `role="slider"` with `aria-valuetext` reading out the hex. Arrow keys step 1%, Shift + arrow steps 10%. On the 2D area, `aria-valuenow` and `aria-valuetext` follow the axis that just changed, so each key press is read out. A slider has one value and mobile screen readers only offer increase and decrease, so the Hex field is the main way for screen reader users to pick a color.
+- **API, same shape as Slider.** `value` is a hex string. `swatches` is typed `string` in the spec (the schema has no array type) and described as `string[]` of hex values. `onValueChange` fires while dragging, `onValueCommit` fires on release.
 - **No color library.** Hex to HSV and back is about 30 lines, written in the component file. The component must not add a color package to the user's project. Test: `color-picker` in `registry.json` has no `dependencies` beyond the packages Popover already uses.
 - **Not in the component:** the `Picked` and `Used` swatches, contrast adjustment, the `requestAnimationFrame` theme update, turning off transitions and saving to `localStorage`. Those are the docs site's theme logic (2.1).
 
@@ -230,7 +232,22 @@ Decided by Chief: ships with the rebuild, because coding-agent users are who the
 
 Search with ⌘K / Ctrl K, finding components and tokens, comes in phase 2 together with a Command component, which the repo doesn't have yet. The first release shows no search box on the header, not even a disabled one.
 
-## 8. Features (coming soon)
+## 8. English and Vietnamese
+
+Decided by Chief. Vietnamese copy for everything Writer owns is in [2026-10-08-docs-site-copy-vi.md](2026-10-08-docs-site-copy-vi.md). Marketer writes the Vietnamese hero and CTA. No machine-translation stock phrases.
+
+- **Routes.** English stays at the root. Vietnamese lives under `/vi/...`. `/r/*`, `/tokens.css` and `/llms.txt` have no language prefix, so install links never change.
+- **Switch.** A segmented EN / VI control in the header, next to the mode switch. Accessible name `Language`; options `English` and `Tiếng Việt`, shown as `EN` and `VI`. The choice is saved in a cookie. No automatic redirect from the browser language. Every page has `hreflang` links to its other version.
+- **What's translated.** Home, the six Docs pages, the written parts of component pages, interface text, and the coming soon pages. Component, prop and token names and code stay in English. Prop and token descriptions generated from `spec.json` stay English in both versions for now; translating them is phase 2, since the spec needs a place to hold translations.
+- **Agent files.** `/llms.txt` is English only. Every page has a `.md` in both languages, and Copy page copies the language being viewed.
+- **Tests.** Every English page has a Vietnamese page. A missing translation key fails the build instead of quietly showing English.
+
+Engineering (Engineer):
+- Pages live under `app/[lang]/`. Middleware rewrites unprefixed paths to `/en`, and `generateStaticParams` returns `en` and `vi` so pages still render statically. The middleware `matcher` skips `/r/*`, `/tokens.css`, `/llms.txt`, the `.md` files and `_next`.
+- `<html lang>` comes from `lang` in the layout, not a fixed `en`.
+- Cookie scope, proposed by Engineer and waiting on Chief: the cookie only applies on the root `/`. Any deeper path keeps the language in its URL, so an English link someone shares never sends the reader to `/vi`.
+
+## 9. Features (coming soon)
 
 Replaces Blocks (Joey, 2026-10-08).
 
@@ -241,7 +258,7 @@ Replaces Blocks (Joey, 2026-10-08).
 
 No email signup on this page: there is nothing to send it to yet. The body stays one neutral line until Joey says what Features will show.
 
-## 9. Pricing (coming soon)
+## 10. Pricing (coming soon)
 
 - Badge: `Coming soon`
 - H1: `Pricing`
@@ -250,12 +267,13 @@ No email signup on this page: there is nothing to send it to yet. The body stays
 
 Nothing else here until Joey decides on pricing.
 
-## 10. Page titles
+## 11. Page titles
 
 `<Page> · Werewolf docs` for docs pages, as now. Home: `Werewolf: design tokens and components for AI coding agents` (Marketer: keep). Home meta description: `Design tokens your AI coding agent can read, a light and dark theme from one accent color, and React components built on those tokens.` Home Open Graph title: same as the H1. Features and Pricing: `Features · Werewolf`, `Pricing · Werewolf`.
 
-## 11. Open items
+## 12. Open items
 
 1. What the Features page will show: Joey, when he's ready.
 2. Home H1: Marketer picked one, with two backups (section 3). Joey can swap.
-3. Joey's own line on the home page.
+3. Joey's own line on the home page, in English and Vietnamese.
+4. Cookie scope for the language switch (section 8): Chief.
