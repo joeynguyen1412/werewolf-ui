@@ -14,7 +14,7 @@
       },
       {
         "keys": "Escape",
-        "action": "Close the panel. Focus returns to the trigger. Commits the color if it changed."
+        "action": "Close the panel (Popover or Sheet). Focus returns to the trigger. Commits the color if it changed."
       },
       {
         "keys": "Tab / Shift+Tab",
@@ -47,24 +47,27 @@
     ],
     "notes": [
       "aria-label (or aria-labelledby) is required: it says what the color is for, e.g. \"Accent color\". The trigger's accessible name is that label plus the current hex, e.g. \"Accent color, #7c5cff\".",
-      "The area thumb and the hue thumb are each role=\"slider\" with aria-valuetext reading the full hex and the changed axis, e.g. \"#7c5cff, saturation 64%\". The area gets aria-roledescription=\"2D slider\" because it moves on two axes.",
-      "The hex field is an Input with the visible label \"Hex\" (copy owned by Writer). It accepts 3 or 6 digits, with or without #, any case, and writes back lowercase 6-digit hex on commit.",
+      "The area thumb and the hue thumb are each role=\"slider\", named by areaLabel and hueLabel. aria-valuetext is the hex alone, so it changes on every step and reads the same in any language. A slider has only one aria-valuenow: on the area it follows the axis that last changed (saturation for Left/Right, brightness for Up/Down), so every key press is read back.",
+      "Screen readers on phones only offer increase and decrease, so they reach one axis of the area. The hex field is the main way for screen reader users to pick a color; the area and hue bar are for pointer and keyboard. Never hide the hex field when there is no other text entry nearby.",
+      "The hex field is an Input labeled by hexLabel. It accepts 3 or 6 digits, with or without #, any case, and writes back lowercase 6-digit hex on commit.",
       "Every thumb and swatch keeps a ::before hit area of at least size-target-min (24px mouse, 44px touch).",
       "No alpha channel in v1. No color names are announced: the component ships no color library, so hex is the only spoken value.",
-      "Hue keeps its own state while saturation or brightness is 0, so moving back up from black or gray does not jump the hue to red."
+      "Hue keeps its own state while saturation or brightness is 0, so moving back up from black or gray does not jump the hue to red.",
+      "Below md the panel opens as a Sheet from the bottom. The Sheet title is the picker's aria-label (visually hidden is fine). Closing it by swipe, scrim or Escape commits like Escape and returns focus to the trigger.",
+      "Every built-in string (areaLabel, hueLabel, hexLabel) is a prop so apps can translate it. The component holds no copy of its own beyond those English defaults."
     ]
   },
   "anatomy": {
     "root": "ColorPicker. Holds the value and the open state; renders nothing itself. Built on Popover.",
     "trigger": "ColorPickerTrigger: the button that opens the panel. variant input looks like Input (same fill, border, sizes) with the swatch at the start and the hex in font-family-mono after it. variant swatch is a square button of size-element-* with only the swatch inside, for toolbars and headers.",
     "swatch": "A square of the current color, 16px in sm and md, 20px in lg, radius-inner, 1px color-border-strong so white and near-page colors still show their edge. Its fill is the value itself, not a token.",
-    "content": "ColorPickerContent: PopoverContent with the same surface, border, radius, shadow and padding as Popover, 288px wide (never wider than the screen minus spacing-sm each side). Children stack with gap spacing-md.",
-    "area": "ColorPickerArea: the saturation (x) and brightness (y) field for the current hue. Full content width, aspect ratio 8:5 (256 by 160 at 288px), radius-inner. Its gradient is computed from the hue, not a token.",
+    "content": "ColorPickerContent: from md up, PopoverContent with the same surface, border, radius, shadow and padding as Popover, 288px wide (never wider than the screen minus spacing-sm each side). Below md, a Sheet with side=\"bottom\" holding the same children, full width minus the Sheet padding. Children stack with gap spacing-md.",
+    "area": "ColorPickerArea: the saturation (x) and brightness (y) field for the current hue. Full content width, aspect ratio 8:5 in both Popover and Sheet (256 by 160 at 288px), radius-inner, touch-action none so a drag never scrolls the page or swipes the Sheet closed. Its gradient is computed from the hue, not a token.",
     "areaThumb": "16px circle that marks the current saturation and brightness: solid color-background-raised fill, 1px color-border-strong edge, shadow-low. Raised fill and strong border are a light and dark pair in both modes, so the thumb shows on any color. The point is its center; it may overhang the area edge by half its width.",
-    "hue": "ColorPickerHue: horizontal bar of all hues, full content width, 12px tall, radius-full. Its gradient is computed, not a token.",
+    "hue": "ColorPickerHue: horizontal bar of all hues, full content width, 12px tall, radius-full, touch-action none. Its gradient is computed, not a token.",
     "hueThumb": "Same 16px thumb as areaThumb, vertically centered on the bar.",
-    "hexField": "ColorPickerInput: Input size sm, font-family-mono, the swatch as its leading slot, maxLength 7. Commits on Enter and on blur; Escape reverts to the last valid value.",
-    "swatches": "ColorPickerSwatches: optional row of preset colors under the hex field, gap spacing-xs, wraps. Each preset is a 20px radius-inner button with the same border as swatch; the one equal to the value is selected.",
+    "hexField": "ColorPickerInput: Input, font-family-mono, the swatch as its leading slot, maxLength 7. Size sm in the Popover, lg in the Sheet. Commits on Enter and on blur; Escape reverts to the last valid value.",
+    "swatches": "ColorPickerSwatches: optional row of preset colors under the hex field, gap spacing-xs, wraps. Each preset is a radius-inner button with the same border as swatch: 20px in the Popover, size-element-lg in the Sheet. The one equal to the value is selected.",
     "hitArea": "Transparent ::before centered on the trigger, each thumb and each preset, never smaller than size-target-min."
   },
   "props": {
@@ -119,12 +122,12 @@
     },
     "swatches": {
       "type": "string",
-      "description": "Optional array of hex strings shown as presets under the hex field. Leave empty to hide the row."
+      "description": "Optional string[] of hex values shown as presets under the hex field, e.g. [\"#e5484d\", \"#30a46c\"]. Leave empty to hide the row. (The spec schema has no array type, so it is declared as string.)"
     },
     "showHexField": {
       "type": "boolean",
       "default": true,
-      "description": "Show the hex field. Turn off only when the value is shown somewhere else nearby."
+      "description": "Show the hex field. It is the main way for screen reader users to pick a color, so turn it off only when another text entry for the same value sits right next to the picker."
     },
     "align": {
       "type": "enum",
@@ -134,7 +137,22 @@
         "end"
       ],
       "default": "start",
-      "description": "Panel alignment against the trigger, same as Popover."
+      "description": "Panel alignment against the trigger, same as Popover. Ignored below md, where the panel is a bottom Sheet."
+    },
+    "areaLabel": {
+      "type": "string",
+      "default": "Saturation and brightness",
+      "description": "Accessible name of the area thumb. Pass a translated string in other languages."
+    },
+    "hueLabel": {
+      "type": "string",
+      "default": "Hue",
+      "description": "Accessible name of the hue thumb."
+    },
+    "hexLabel": {
+      "type": "string",
+      "default": "Hex",
+      "description": "Visible label of the hex field."
     },
     "disabled": {
       "type": "boolean",
@@ -330,7 +348,8 @@
       "Save in onValueCommit. Use onValueChange only for live preview.",
       "Give it an aria-label that says what the color is for.",
       "Use variant swatch in tight spaces like a header or toolbar, variant input in forms.",
-      "Keep contrast fixes, history like recently used colors, and saving to storage in the app. The component only picks a hex."
+      "Keep contrast fixes, history like recently used colors, and saving to storage in the app. The component only picks a hex.",
+      "Pass translated areaLabel, hueLabel, hexLabel and aria-label on non-English pages."
     ],
     "dont": [
       "Don't use it to choose between a few named colors. Use RadioGroup or SegmentedControl with color swatches.",
