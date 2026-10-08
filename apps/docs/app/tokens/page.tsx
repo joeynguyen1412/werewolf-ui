@@ -76,7 +76,7 @@ export default function TokensPage() {
         </div>
       </Section>
 
-      <Section title="Radius" note={<>Set by <Token className="font-mono">seed.radius-base</Token>. Nest smaller inside larger: inner in element, element in container.</>}>
+      <Section title="Radius" note={<>Set by <Token className="font-mono">seed.radius-base</Token>. Nest smaller inside larger: inner in element, element in container. Rows inside a padded menu use item, so their corners line up with the menu's.</>}>
         <div className="flex flex-wrap gap-xl">
           {groups.Radius.map((token) => (
             <div key={token} className="flex flex-col items-center gap-sm">
