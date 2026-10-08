@@ -14,6 +14,7 @@ const commandInputClassName = [
 ].join(" ")
 const commandItemClassName = cn(comboboxItemClassName, "justify-start [&_svg]:shrink-0 [&_svg]:text-icon-secondary data-disabled:[&_svg]:text-icon-disabled")
 const commandShortcutClassName = "ms-auto shrink-0"
+const commandSeparatorClassName = cn(selectSeparatorClassName, "mx-0")
 
 type CommandItemProps = {
   value: string
@@ -101,6 +102,9 @@ function adjacentOption(options: Option[], activeValue: string | undefined, dire
   const index = loop ? (next + options.length) % options.length : Math.max(0, Math.min(options.length - 1, next))
   return options[index]?.value
 }
+function optionId(listId: string, value: string) {
+  return `${listId}_${value.split("").map(character => character.charCodeAt(0).toString(16)).join("_")}`
+}
 
 function CommandOption({ option, id, active, onHighlight, onActivate }: {
   option: Option
@@ -130,12 +134,12 @@ function CommandResults({ entries, listId, label, activeValue, onHighlight, onAc
   onHighlight: (value: string) => void
   onActivate: (option: Option) => void
 }) {
-  const item = (option: Option) => <CommandOption key={option.value} option={option} id={`${listId}_${encodeURIComponent(option.value)}`}
+  const item = (option: Option) => <CommandOption key={option.value} option={option} id={optionId(listId, option.value)}
     active={option.value === activeValue} onHighlight={onHighlight} onActivate={onActivate} />
   return <ul id={listId} role="listbox" aria-label={label} data-slot="command-list" className={comboboxListClassName}>
     {entries.map((entry, index) => {
       if (entry.kind === "item") return item(entry.option)
-      if (entry.kind === "separator") return <li key={`separator${index}`} role="presentation" aria-hidden="true" data-slot="command-separator" className={selectSeparatorClassName} />
+      if (entry.kind === "separator") return <li key={`separator${index}`} role="presentation" aria-hidden="true" data-slot="command-separator" className={commandSeparatorClassName} />
       return <li key={`group${index}`} role="presentation">
         <ul role="group" aria-label={entry.heading} data-slot="command-group">
           <li role="presentation" aria-hidden="true" data-slot="command-label" className={selectLabelClassName}>{entry.heading}</li>
@@ -169,17 +173,22 @@ function Command({ className, label, placeholder = "Search actions…", emptyTex
   const state = useCommandState({ label, children, search, defaultSearch, onSearchChange, loop })
   const closeDialog = React.useContext(CommandDialogContext)
   const listId = React.useId()
-  const activeId = state.activeValue === undefined ? undefined : `${listId}_${encodeURIComponent(state.activeValue)}`
-  React.useEffect(() => { if (activeId) document.getElementById(activeId)?.scrollIntoView?.({ block: "nearest" }) }, [activeId])
+  const inputRef = React.useRef<HTMLInputElement>(null)
+  const composing = React.useRef(false)
+  const activeId = state.activeValue === undefined ? undefined : optionId(listId, state.activeValue)
+  React.useEffect(() => {
+    const input = inputRef.current
+    if (input && input.ownerDocument.activeElement === input && activeId) input.ownerDocument.getElementById(activeId)?.scrollIntoView?.({ block: "nearest" })
+  }, [activeId])
   const activate = (option: Option) => {
-    if (option.disabled) return
+    if (option.disabled || composing.current) return
     option.onSelect?.(option.value)
     closeDialog?.()
   }
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     native.onKeyDown?.(event)
     if (!(event.target instanceof HTMLInputElement) || event.target !== event.currentTarget.querySelector("input")) return
-    if (event.nativeEvent.isComposing || event.keyCode === 229 || event.defaultPrevented) return
+    if (composing.current || event.nativeEvent.isComposing || event.keyCode === 229 || event.defaultPrevented) return
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
       event.preventDefault(); state.navigate(event.key)
     } else if (event.key === "Enter") {
@@ -189,8 +198,9 @@ function Command({ className, label, placeholder = "Search actions…", emptyTex
     }
   }
   return <div data-slot="command" className={cn(commandClassName, className)} {...native} onKeyDown={onKeyDown}>
-    <input data-slot="command-input" role="combobox" aria-label={label} aria-expanded="true" aria-controls={listId}
+    <input ref={inputRef} data-slot="command-input" role="combobox" aria-label={label} aria-expanded="true" aria-controls={listId}
       aria-autocomplete="list" aria-activedescendant={activeId} autoComplete="off" placeholder={placeholder}
+      onCompositionStart={() => { composing.current = true }} onCompositionEnd={() => { composing.current = false }}
       className={commandInputClassName} value={state.query} onChange={event => state.changeSearch(event.target.value)} />
     <CommandResults entries={state.entries} listId={listId} label={label} activeValue={state.activeValue} onHighlight={state.setHighlighted} onActivate={activate} />
     {state.options.length === 0 && <p data-slot="command-empty" role="status" className={comboboxEmptyClassName}>{emptyText}</p>}
@@ -201,6 +211,8 @@ function CommandDialog({ title, description, children, open, defaultOpen = false
   const isOpen = open ?? internalOpen
   const returnFocus = React.useRef<HTMLElement | null>(null)
   const contentRef = React.useRef<HTMLDivElement>(null)
+  const composing = React.useRef(false)
+  const interactedOutside = React.useRef(false)
   const descriptionId = React.useId()
   const changeOpen = (next: boolean) => {
     if (open === undefined) setInternalOpen(next)
@@ -208,12 +220,21 @@ function CommandDialog({ title, description, children, open, defaultOpen = false
   }
   return <Dialog open={isOpen} onOpenChange={changeOpen} {...props}>
     <DialogContent ref={contentRef} aria-describedby={description ? descriptionId : undefined}
+      onInteractOutside={() => { interactedOutside.current = true }}
+      onCompositionStartCapture={() => { composing.current = true }}
+      onCompositionEndCapture={() => { composing.current = false }}
+      onEscapeKeyDown={event => {
+        if (composing.current || event.isComposing || event.keyCode === 229) event.preventDefault()
+      }}
       onOpenAutoFocus={event => {
+        composing.current = false
+        interactedOutside.current = false
         returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
         contentRef.current?.querySelector<HTMLInputElement>('[data-slot="command-input"]')?.focus()
         event.preventDefault()
       }}
       onCloseAutoFocus={event => {
+        if (props.modal === false && interactedOutside.current) return
         if (returnFocus.current?.isConnected) { event.preventDefault(); returnFocus.current.focus() }
       }}
     >
@@ -228,6 +249,6 @@ function CommandDialog({ title, description, children, open, defaultOpen = false
 
 export {
   Command, CommandDialog, CommandGroup, CommandItem, CommandSeparator, CommandShortcut,
-  commandClassName, commandInputClassName, commandItemClassName, commandShortcutClassName,
+  commandClassName, commandInputClassName, commandItemClassName, commandShortcutClassName, commandSeparatorClassName,
   type CommandProps, type CommandDialogProps, type CommandGroupProps, type CommandItemProps,
 }

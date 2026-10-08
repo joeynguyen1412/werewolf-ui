@@ -44,6 +44,10 @@ describe("ToggleGroup markup", () => {
         const itemClasses = new Set(toggleVariants({ size, variant }).split(/\s+/))
         const missing = bindingsFor(groupSpec, { size, variant }).filter((binding) => !(binding.part === "wrapper" ? rootClasses : itemClasses).has(binding.className))
         expect(missing).toEqual([])
+        const bound = new Set(bindingsFor(groupSpec, { size, variant }).map(binding => binding.className))
+        const tokenUtility = /^(?:bg-(?:background|accent)|text-(?:text|icon|xs|sm|md|lg)|border(?:$|-border)|rounded-|font-(?:sans|medium)|(?:px|py|gap)-(?:xs|sm|md|lg|xl)|h-element|overlay-|focus-ring|duration-|ease-|scale-pressed|min-[hw]-\(--size-target-min\))/
+        const undocumented = [...rootClasses, ...itemClasses].filter(utility => tokenUtility.test(utility.split(":").at(-1) ?? "") && !bound.has(utility))
+        expect(undocumented).toEqual([])
       }
     }
   })

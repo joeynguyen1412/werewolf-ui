@@ -199,7 +199,8 @@
         "border-color": "color-border",
         "color": "color-text-primary",
         "padding-inline": "spacing-xs",
-        "padding-block": "spacing-xs"
+        "padding-block": "spacing-xs",
+        "font-weight": "font-weight-medium"
       },
       "content": {
         "background-color": "color-background-raised",

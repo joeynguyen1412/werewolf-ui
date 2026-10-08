@@ -6,9 +6,9 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import spec from "../../../components/command.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { comboboxEmptyClassName } from "@/registry/werewolf/ui/combobox"
-import { selectLabelClassName, selectSeparatorClassName } from "@/registry/werewolf/ui/select"
+import { selectLabelClassName } from "@/registry/werewolf/ui/select"
 import { kbdVariants } from "@/registry/werewolf/ui/kbd"
-import { Command, CommandDialog, CommandGroup, CommandItem, CommandSeparator, commandClassName, commandInputClassName, commandItemClassName } from "@/registry/werewolf/ui/command"
+import { Command, CommandDialog, CommandGroup, CommandItem, CommandSeparator, commandClassName, commandInputClassName, commandItemClassName, commandSeparatorClassName } from "@/registry/werewolf/ui/command"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -23,6 +23,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount())
   host.remove()
+  vi.restoreAllMocks()
 })
 function field() {
   const input = document.querySelector<HTMLInputElement>('[data-slot="command-input"]')
@@ -125,6 +126,27 @@ describe("Command keyboard and search", () => {
     await key("Enter", true)
     expect(pick).not.toHaveBeenCalled()
   })
+  test("pointer activation is suppressed throughout IME composition", async () => {
+    const pick = vi.fn()
+    await act(async () => root.render(<Actions onSelect={pick} />))
+    await act(async () => field().dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })))
+    await act(async () => options()[0].click())
+    expect(pick).not.toHaveBeenCalled()
+    await act(async () => field().dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })))
+    await act(async () => options()[0].click())
+    expect(pick).toHaveBeenCalledExactlyOnceWith("create")
+  })
+  test("mounting or updating an unfocused inline list does not scroll the page", async () => {
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView")
+    await act(async () => root.render(<Actions />))
+    expect(scroll).not.toHaveBeenCalled()
+    await act(async () => root.render(<Actions search="profile" />))
+    expect(scroll).not.toHaveBeenCalled()
+    await act(async () => field().focus())
+    await act(async () => root.render(<Actions />))
+    await key("End")
+    expect(scroll).toHaveBeenCalled()
+  })
   test("controlled search reports changes without overriding the owner's value", async () => {
     const changed = vi.fn()
     await act(async () => root.render(<Actions search="profile" onSearchChange={changed} />))
@@ -147,6 +169,22 @@ describe("Command keyboard and search", () => {
     expect(options()).toHaveLength(1)
     await type("profile")
     expect(options()).toHaveLength(0)
+  })
+  test("arbitrary string identifiers produce distinct valid active descendants", async () => {
+    const pick = vi.fn()
+    await act(async () => root.render(<Command label="Actions">
+      <CommandItem value={"\ud800"} onSelect={pick}>Malformed character</CommandItem>
+      <CommandItem value={"\ufffd"}>Replacement character</CommandItem>
+      <CommandItem value="two words / 🐺">Unicode action</CommandItem>
+    </Command>))
+    const ids = options().map(option => option.id)
+    expect(new Set(ids).size).toBe(3)
+    expect(ids.every(id => !/\s/.test(id))).toBe(true)
+    expect(active()?.textContent).toBe("Malformed character")
+    await key("Enter")
+    expect(pick).toHaveBeenCalledExactlyOnceWith("\ud800")
+    await key("End")
+    expect(active()?.textContent).toBe("Unicode action")
   })
   test("forwards native attributes/ref and inline Escape remains available to its owner", async () => {
     const ref = React.createRef<HTMLDivElement>()
@@ -188,6 +226,32 @@ describe("CommandDialog", () => {
     expect(field().value).toBe("")
     expect(options()).toHaveLength(4)
   })
+  test("Escape cancels composition without dismissing the dialog, then closes normally", async () => {
+    await act(async () => root.render(<Palette />))
+    await openPalette()
+    await act(async () => field().dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })))
+    await key("Escape")
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+    await act(async () => field().dispatchEvent(new CompositionEvent("compositionend", { bubbles: true })))
+    await key("Escape", true)
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+    await key("Escape")
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+  })
+  test("a nonmodal dialog preserves focus on an outside control after dismissal", async () => {
+    function NonModalPalette() {
+      const [open, setOpen] = React.useState(false)
+      return <><button onClick={() => setOpen(true)}>Open commands</button><button id="outside">Other action</button>
+        <CommandDialog modal={false} title="Actions" open={open} onOpenChange={setOpen}><Actions /></CommandDialog></>
+    }
+    await act(async () => root.render(<NonModalPalette />))
+    await openPalette()
+    const outside = document.getElementById("outside")
+    if (!outside) throw new Error("Outside control is missing")
+    await act(async () => outside.focus())
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    await vi.waitFor(() => expect(document.activeElement).toBe(outside))
+  })
 })
 
 export function CommandNeedsNames() {
@@ -206,9 +270,17 @@ test("Command applies every token bound by its spec", () => {
   const byPart: Record<string, Set<string>> = {
     content: classes(commandClassName), root: classes(commandItemClassName), icon: classes(commandItemClassName),
     control: classes(commandInputClassName), placeholder: classes(commandInputClassName),
-    groupLabel: classes(selectLabelClassName), separator: classes(selectSeparatorClassName),
+    groupLabel: classes(selectLabelClassName), separator: classes(commandSeparatorClassName),
     empty: classes(comboboxEmptyClassName), shortcut: classes(kbdVariants({ size: "sm" })),
   }
   const missing = bindingsFor(spec as ComponentSpec, {}).filter(binding => !byPart[binding.part]?.has(binding.className))
   expect(missing.map(binding => `${binding.part}: ${binding.className}`)).toEqual([])
+  const tokenUtility = /^(?:bg-(?:background|accent|danger|success|warning)|text-(?:text|icon|input|xs|sm|md|lg|xl)|border(?:$|-border)|rounded-|font-(?:sans|mono|regular|medium|semibold)|[ph]-(?:xs|sm|md|lg|xl)|(?:px|py|gap)-(?:xs|sm|md|lg|xl)|h-element|overlay-|focus-ring|duration-|ease-|scale-pressed)/
+  const bindings = bindingsFor(spec as ComponentSpec, {})
+  const undocumented = Object.entries(byPart).filter(([part]) => part !== "icon" && part !== "placeholder").flatMap(([part, utilities]) => {
+    const parts = part === "root" ? ["root", "icon"] : part === "control" ? ["control", "placeholder"] : [part]
+    return [...utilities].filter(utility => tokenUtility.test(utility.split(":").at(-1) ?? "") && !bindings.some(binding => parts.includes(binding.part) && binding.className === utility))
+      .map(utility => `${part}: ${utility}`)
+  })
+  expect(undocumented).toEqual([])
 })
