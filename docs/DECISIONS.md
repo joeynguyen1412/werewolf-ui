@@ -280,6 +280,15 @@
 - The home page copy is in `lib/docs/home.ts` (English from the plan, Vietnamese from the copy file). The component count is read from `registry.json`. The live screen is built from real components (Card, Field, Input, Switch, Table, Badge, Dialog).
 - Component pages are translated where the page writes the words (section titles, tabs, table headings, Do and Don't, Copy). Descriptions, props and examples that come from specs stay English in both versions.
 
+## 2026-10-08: agent-readable docs (docs site rebuild, PR 5)
+
+- `/llms.txt` (English only) opens with the plan's line as a quote, then a Docs list (Installation, Design skill, Colors, Typography, Iconography, Tokens) and a Components list. Each line is the title, the absolute `.md` URL and the first sentence of the page or registry description.
+- Every public page has a `.md` at its path plus `.md`, in both languages: `/docs/installation.md`, `/vi/docs/installation.md`, `/components/button.md`. The home page is `/index.md` (`/vi/index.md`), since `/.md` is not a path. `next.config.mjs` rewrites `/vi/:path+.md` and `/:path+.md` to a static route under `app/md/`; `proxy.ts` already skips paths with an extension.
+- A page and its `.md` come from one source: the data models in `lib/docs/` (written pages, home, coming soon) or the token build and component specs (Colors, Tokens, components). Links inside a Markdown file are absolute and point at the `.md` of the linked page in the same language; files such as `/tokens.css` keep their path.
+- Every page's metadata links its Markdown version (`alternates.types`, `text/markdown`).
+- Copy page sits top right above every docs and component page (in the docs layout). It fetches the page's own `.md` on press and copies it, so it copies the language being viewed and the page carries no second copy of the text. Labels: Copy page and Copied (Copy trang and Đã copy).
+- The component specs map moved to `lib/specs.ts`, shared by the page, the Markdown route and llms.txt.
+
 ## 2026-10-08: preview panel shows only what changes the preview (Joey approved the scope)
 
 - The props panel on a component page only has a control when changing it changes what the preview shows. Form-only props (`name` on every form control, ColorPicker included, the submitted `value`, Field `id`, Button `type`), assistive-tech-only props (Avatar `alt`, Spinner `label`, Separator `decorative`, Accordion `headingLevel`), props with no visible change in a demo (`modal`, `loop`, `readOnly`, `required` on Checkbox, Switch, RadioGroup and Select, `asChild`) and Table `colSpan` leave the panel; the Props table and the spec still list them, and the preview uses their spec default. `required` stays on Field and Label (they show a marker) and Input keeps `type`. The list is one map, `PANEL_HIDDEN` in `apps/docs/lib/previews.ts`. A page left with no control (Breadcrumb) shows no panel.

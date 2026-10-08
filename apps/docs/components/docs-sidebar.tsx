@@ -18,11 +18,14 @@ export function DocsShell({
   nav,
   label,
   menuLabel,
+  copyPage,
   children,
 }: {
   nav: NavGroup[]
   label: string
   menuLabel: string
+  /** The Copy page button, shown top right above every docs and component page. */
+  copyPage: React.ReactNode
   children: React.ReactNode
 }) {
   const pathname = usePathname()
@@ -35,7 +38,10 @@ export function DocsShell({
         <div className="hidden md:sticky md:top-14 md:block md:h-[calc(100dvh-3.5rem)] md:shrink-0">
           <DocsSidebar nav={nav} label={label} pathname={pathname} />
         </div>
-        <div className="min-w-0 flex-1">{children}</div>
+        <div className="min-w-0 flex-1">
+          <div className="flex justify-end px-md pt-md md:px-xl">{copyPage}</div>
+          {children}
+        </div>
       </div>
     </SidebarProvider>
   )

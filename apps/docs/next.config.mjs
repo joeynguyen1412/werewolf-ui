@@ -7,6 +7,13 @@ const root = path.resolve(import.meta.dirname, '../..');
 const nextConfig = {
   turbopack: { root },
   outputFileTracingRoot: root,
+  // /docs/installation.md and /vi/docs/installation.md are the Markdown routes under app/md.
+  async rewrites() {
+    return [
+      { source: '/vi/:path+.md', destination: '/md/vi/:path+' },
+      { source: '/:path+.md', destination: '/md/en/:path+' },
+    ];
+  },
   async redirects() {
     return [
       { source: '/playground', destination: '/components/button', permanent: true },

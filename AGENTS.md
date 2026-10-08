@@ -46,7 +46,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `registry/werewolf/ui/calendar.tsx`, `date-picker.tsx`, `sidebar.tsx` | Calendar, DatePicker (two components, two docs pages, single date or range with `mode`) and Sidebar navigation, with behavioral regression tests | Pending review |
 | `apps/docs/` | Next.js docs (`/components/<name>`, `/tokens`), serves the registry at `/r/<name>.json`, registry and spec tests | Pending review |
 
-Not in the repo yet: `llms.txt`, `.cursor/rules`, docs pages beyond the playground.
+Not in the repo yet: `.cursor/rules`.
 
 ## Commands
 
@@ -212,7 +212,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Component specs `components/<name>.spec.json` (props, variants, slots, states, token bindings, a11y role, examples) | Draft specs for every registry component; schema gains `compoundVariants`, `stateAttributes` and the checked states (pending review) | `components/` |
 | Handwritten React components, published as the `@werewolf` registry (`components.json`) | On `main`: Button, Input, Select, Tabs, Card, Dialog, AlertDialog, Badge, Token, Avatar, Label, Field, Tooltip, Textarea, Checkbox, RadioGroup, Switch. Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider, Accordion, Toast, Breadcrumb, Pagination, Table, Tokenizer, Combobox, Metadata, ColorPicker pending review. Next: the build order in `docs/component-backlog.md` | `registry/werewolf/` |
 | Docs (Next.js) from specs | `/components/<name>` interactive docs, `/tokens` | `apps/docs/` |
-| `llms.txt`, a `.md` per docs page | Planned | |
+| `/llms.txt`, a `.md` per page (`/docs/installation.md`, `/vi/...`) and a Copy page button | Pending review | `apps/docs/lib/docs/`, `apps/docs/app/llms.txt/` |
 | Registry item that installs the tokens into a consumer app | Planned (with `npx werewolf-ui init`) | |
 | Native component codegen (SwiftUI, Compose) from specs | Planned for v2 | |
 

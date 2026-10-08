@@ -22,3 +22,6 @@ export function parsePathname(pathname: string): { lang: Lang; path: string } {
 }
 
 export const otherLang = (lang: Lang): Lang => (lang === "en" ? "vi" : "en")
+
+/** URL path of a page's Markdown version: the page path plus .md. The home page is /index.md. */
+export const markdownPath = (path: string, lang: Lang) => (path === "/" ? localePath(lang, "/index.md") : `${localePath(lang, path)}.md`)

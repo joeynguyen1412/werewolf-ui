@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { localePath, type Lang } from "@/lib/i18n"
+import { localePath, markdownPath, type Lang } from "@/lib/i18n"
 import { components, componentPath } from "@/lib/nav"
 
 /** Every public page, without a language prefix. The sitemap lists each one in both languages. */
@@ -45,7 +45,11 @@ export function pageMetadata({
   return {
     title,
     description,
-    alternates: { canonical: localePath(lang, path), languages: languageAlternates(path) },
+    alternates: {
+      canonical: localePath(lang, path),
+      languages: languageAlternates(path),
+      types: { "text/markdown": markdownPath(path, lang) },
+    },
     openGraph: { title: ogTitle ?? title, description, locale: lang === "vi" ? "vi_VN" : "en_US", type: "website" },
   }
 }
