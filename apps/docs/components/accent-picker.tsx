@@ -134,78 +134,74 @@ export function AccentPicker({ dict }: { dict: Dictionary["accent"] }) {
   const changed = used && used.notice
 
   return (
-    <div className="flex min-w-0 flex-col gap-xs sm:w-44">
-      <span className="text-xs font-medium text-text-secondary">{dict.trigger}</span>
-      <ColorPicker
-        aria-label={dict.trigger}
-        title={dict.title}
-        variant="input"
-        className="w-full"
-        size="sm"
-        align="end"
-        value={accent}
-        onValueChange={preview}
-        onValueCommit={(hex) => void commit(hex, latest.current.density)}
-        onOpenChange={(open) => open && void evaluate(accent, density).catch(() => {})}
-        hexLabel={dict.hex}
-        hexPlaceholder={dict.placeholder}
-        hexError={dict.invalid}
-        areaLabel={dict.areaLabel}
-        hueLabel={dict.hueLabel}
-        saturationLabel={dict.saturationLabel}
-        brightnessLabel={dict.brightnessLabel}
-      >
-        <div className="flex flex-col gap-sm">
-          {changed && (
-            <div className="flex flex-col gap-xs" data-slot="accent-used">
-              <div className="flex items-center gap-md text-sm text-text-secondary">
-                <AccentSample label={dict.picked} color={used.picked} />
-                <AccentSample label={dict.used} color={used.used} />
-              </div>
-              <p className="text-sm text-text-secondary">{used.notice === "flipped" ? dict.flipped : dict.adjusted}</p>
+    <ColorPicker
+      aria-label={dict.trigger}
+      title={dict.title}
+      variant="swatch"
+      size="sm"
+      align="end"
+      value={accent}
+      onValueChange={preview}
+      onValueCommit={(hex) => void commit(hex, latest.current.density)}
+      onOpenChange={(open) => open && void evaluate(accent, density).catch(() => {})}
+      hexLabel={dict.hex}
+      hexPlaceholder={dict.placeholder}
+      hexError={dict.invalid}
+      areaLabel={dict.areaLabel}
+      hueLabel={dict.hueLabel}
+      saturationLabel={dict.saturationLabel}
+      brightnessLabel={dict.brightnessLabel}
+    >
+      <div className="flex flex-col gap-sm">
+        {changed && (
+          <div className="flex flex-col gap-xs" data-slot="accent-used">
+            <div className="flex items-center gap-md text-sm text-text-secondary">
+              <AccentSample label={dict.picked} color={used.picked} />
+              <AccentSample label={dict.used} color={used.used} />
             </div>
-          )}
-          <p className="text-sm text-text-secondary">{dict.help}</p>
-          <div className="flex flex-col gap-xs">
-            <span id="accent-density-label" className="text-sm font-medium text-text-primary">
-              {dict.density}
-            </span>
-            <Tabs
-              value={density}
-              onValueChange={(value) => {
-                setDensity(value)
-                void commit(latest.current.accent, value)
-              }}
-            >
-              <TabsList variant="segmented" size="sm" fullWidth aria-labelledby="accent-density-label">
-                {DENSITIES.map((value) => (
-                  <TabsTrigger key={value} value={value} aria-controls={undefined}>
-                    {densityLabel[value]}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+            <p className="text-sm text-text-secondary">{used.notice === "flipped" ? dict.flipped : dict.adjusted}</p>
           </div>
-          <div className="flex items-center justify-between gap-md text-sm text-text-secondary">
-            <Button variant="ghost" size="sm" onClick={reset}>
-              {dict.reset}
-            </Button>
-            <span>{dict.saved}</span>
-          </div>
-          <div className="flex flex-col gap-xs">
-            <div className="flex gap-sm">
-              <Button variant="secondary" size="sm" onClick={copy}>
-                {copied ? dict.copied : dict.copyCss}
-              </Button>
-              <Button variant="secondary" size="sm" onClick={download}>
-                {dict.downloadCss}
-              </Button>
-            </div>
-            <p className="text-sm text-text-secondary">{dict.exportHelp}</p>
-          </div>
+        )}
+        <p className="text-sm text-text-secondary">{dict.help}</p>
+        <div className="flex flex-col gap-xs">
+          <span id="accent-density-label" className="text-sm font-medium text-text-primary">
+            {dict.density}
+          </span>
+          <Tabs
+            value={density}
+            onValueChange={(value) => {
+              setDensity(value)
+              void commit(latest.current.accent, value)
+            }}
+          >
+            <TabsList variant="segmented" size="sm" fullWidth aria-labelledby="accent-density-label">
+              {DENSITIES.map((value) => (
+                <TabsTrigger key={value} value={value} aria-controls={undefined}>
+                  {densityLabel[value]}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
         </div>
-      </ColorPicker>
-    </div>
+        <div className="flex items-center justify-between gap-md text-sm text-text-secondary">
+          <Button variant="ghost" size="sm" onClick={reset}>
+            {dict.reset}
+          </Button>
+          <span>{dict.saved}</span>
+        </div>
+        <div className="flex flex-col gap-xs">
+          <div className="flex gap-sm">
+            <Button variant="secondary" size="sm" onClick={copy}>
+              {copied ? dict.copied : dict.copyCss}
+            </Button>
+            <Button variant="secondary" size="sm" onClick={download}>
+              {dict.downloadCss}
+            </Button>
+          </div>
+          <p className="text-sm text-text-secondary">{dict.exportHelp}</p>
+        </div>
+      </div>
+    </ColorPicker>
   )
 }
 

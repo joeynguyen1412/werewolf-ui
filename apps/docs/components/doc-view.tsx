@@ -192,7 +192,7 @@ function SectionView({ section, level, ctx }: { section: DocSection; level: 2 | 
         : "text-md font-medium text-text-primary"
   return (
     <section aria-labelledby={section.id} className={cn("flex flex-col gap-md", level === 2 && "gap-lg")}>
-      <Heading id={section.id} className={cn("scroll-mt-[calc(var(--site-header-height,8rem)+var(--size-element-lg)+var(--spacing-lg))] md:scroll-mt-[calc(var(--site-header-height,8rem)+var(--spacing-lg))]", headingClass)}>
+      <Heading id={section.id} className={cn("scroll-mt-(--spacing-4xl)", headingClass)}>
         {section.title}
       </Heading>
       {section.blocks.map((block, i) => (
