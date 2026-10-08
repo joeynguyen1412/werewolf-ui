@@ -388,3 +388,7 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 ## 2026-10-09: component token and prop audit (Actions)
 
 - ToggleGroup spec: added the `iconOnly` prop. `ToggleGroupItem` already accepted it (square item, `aria-label` required by the type), but the spec did not list it. No code change. No props removed.
+
+## 2026-10-09: component audit, Designer calls (Actions)
+
+- Button `secondary` and Toggle `outline` (decided-keep): they keep `color-border`, not `color-border-control`. A button's label identifies it, and the 3:1 control border is for fields.
