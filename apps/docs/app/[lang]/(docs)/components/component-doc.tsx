@@ -81,7 +81,7 @@ function Section({ id, className, children }: { id: SectionId; className?: strin
   const t = useText()
   return (
     <section aria-labelledby={id} className={cn("flex flex-col gap-lg", className)}>
-      <h2 id={id} className={cn(anchorClassName, "text-heading-3")}>
+      <h2 data-doc-heading id={id} className={cn(anchorClassName, "text-heading-3")}>
         {t.sections[id]}
       </h2>
       {children}
@@ -151,7 +151,7 @@ function VariantGroup({
   return (
     <section aria-labelledby={id} className="flex flex-col gap-md">
       <div className="flex flex-col gap-xs">
-        <h3 id={id} className={cn(anchorClassName, "font-mono text-md font-medium text-text-primary")}>
+        <h3 data-doc-heading id={id} className={cn(anchorClassName, "font-mono text-md font-medium text-text-primary")}>
           {prop}
         </h3>
         <p className="max-w-prose text-sm text-text-secondary">{description}</p>
@@ -408,7 +408,7 @@ function ExampleCard({ title, description, code }: { title: string; description?
   return (
     <div className="flex flex-col gap-md">
       <div className="flex flex-col gap-xs">
-        <h3 id={id} className={cn(anchorClassName, "text-md font-medium text-text-primary")}>
+        <h3 data-doc-heading id={id} className={cn(anchorClassName, "text-md font-medium text-text-primary")}>
           {title}
         </h3>
         {description && <p className="text-sm text-text-secondary">{description}</p>}
