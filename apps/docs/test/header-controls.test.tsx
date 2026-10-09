@@ -29,7 +29,7 @@ const hex = (digits: string) => `#${digits}`
 describe("SiteHeader markup", () => {
   test("wordmark, sections, then accent, theme, language and CTA in one navigation row", () => {
     const out = renderToStaticMarkup(<SiteHeader lang="en" />)
-    expect(out).toMatch(/<a[^>]*href="\/"[^>]*>werewolf-ui<\/a>/)
+    expect(out).toMatch(/<a[^>]*href="\/"[^>]*><svg[^>]*>.*?<\/svg>werewolf-ui<\/a>/)
     const links = [...out.matchAll(/<a[^>]*href="(\/[^"]*)"[^>]*>(.*?)<\/a>/g)].map((m) => [
       m[1],
       m[2].replace(/<[^>]+>/g, ""),
