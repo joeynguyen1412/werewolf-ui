@@ -11,6 +11,7 @@ export const TOKEN_SECTIONS = [
   "Motion",
   "Shadow",
   "Blur and material",
+  "Opacity",
   "Hover, pressed and disabled",
 ] as const
 export type TokenSection = (typeof TOKEN_SECTIONS)[number]
@@ -30,6 +31,7 @@ const RULES: [RegExp, TokenHome][] = [
   [/^(?:duration-|ease-|scale-)/, "Motion"],
   [/^shadow-/, "Shadow"],
   [/^(?:blur|saturate)-/, "Blur and material"],
+  [/^opacity-/, "Opacity"],
 ]
 
 export function tokenSection(name: string): TokenHome {

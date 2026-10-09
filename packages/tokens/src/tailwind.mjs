@@ -20,7 +20,9 @@ const SPACING_NAMESPACES = ['padding', 'margin', 'gap', 'space', 'inset'];
 
 // Namespaces Tailwind ships defaults for that Werewolf replaces. Cleared so only Werewolf values exist:
 // no `bg-red-500`, `text-white`, `rounded-lg`, `shadow-md`, `font-bold`, `blur-xl`.
-const RESETS = ['color', 'font', 'font-weight', 'text', 'radius', 'shadow', 'inset-shadow', 'drop-shadow', 'text-shadow', 'ease', 'blur'];
+// Opacity is cleared too, so the only named steps are the three role tokens. Tailwind still accepts bare numbers
+// (opacity-60) without a theme; apps/docs/test/registry-classes.test.ts rejects them in components.
+const RESETS = ['color', 'font', 'font-weight', 'text', 'radius', 'shadow', 'inset-shadow', 'drop-shadow', 'text-shadow', 'ease', 'blur', 'opacity'];
 
 /**
  * Which color tokens (name without `color-`) each Tailwind color namespace may use.
@@ -82,8 +84,9 @@ export function bridges(names) {
 }
 
 // Tokens whose names already match a Tailwind namespace: rounded-element, shadow-med, ease-enter, font-medium,
-// backdrop-blur-lg, scale-pressed, size-element-md (width and height in one, follows touch like h-element-md).
-const isNativeName = (n) => /^(radius|shadow|ease|font-weight|blur|scale|size-element)-/.test(n);
+// backdrop-blur-lg, scale-pressed, opacity-pending, size-element-md (width and height in one, follows touch like
+// h-element-md).
+const isNativeName = (n) => /^(radius|shadow|ease|font-weight|blur|scale|opacity|size-element)-/.test(n);
 
 const block = (selector, lines) => `${selector} {\n${lines.map((l) => `  ${l}`).join('\n')}\n}`;
 const decls = (tokens) => Object.entries(tokens).map(([n, v]) => `--${n}: ${v};`);
@@ -139,6 +142,8 @@ export function tailwindCss({ dark, light, touch = {} }) {
     const out = [
       `@utility material-${level} {`,
       `  background-color: var(--color-background-material-${level});`,
+      // A transparent border, kept (never removed), so forced colors paint it as a system-color outline.
+      '  border: var(--border-width) solid transparent;',
       `  -webkit-backdrop-filter: ${filter};`,
       `  backdrop-filter: ${filter};`,
       '  --tw-inset-shadow: inset 0 var(--border-width) 0 var(--color-overlay-highlight-on-material), inset 0 0 0 var(--border-width) var(--color-border-material-edge);',
@@ -158,7 +163,7 @@ export function tailwindCss({ dark, light, touch = {} }) {
     out.push(
       nest('@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))', solid(level)),
       nest('@media (prefers-reduced-transparency: reduce)', solid(level)),
-      nest('@media (forced-colors: active)', ['background-color: Canvas;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', 'border: 1px solid CanvasText;', 'box-shadow: none;']),
+      nest('@media (forced-colors: active)', ['background-color: Canvas;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', 'border-color: CanvasText;', 'box-shadow: none;']),
       '}',
     );
     return out.join('\n');

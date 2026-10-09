@@ -195,6 +195,24 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
         <TokenTable tokens={groups["Blur and material"]} values={values} />
       </Section>
 
+      <Section title="Opacity" note={<>Three roles and no free scale: <Token className="font-mono">opacity-pending</Token> on content kept on screen while the next content loads, <Token className="font-mono">opacity-disabled</Token> on non-text content in a disabled control (a swatch, an image), <Token className="font-mono">opacity-subtle</Token> on decorative imagery. Never use opacity to make text lighter; secondary text uses <Token className="font-mono">color-text-secondary</Token>, which keeps its contrast.</>}>
+        <Modes>
+          <div className="grid grid-cols-3 gap-lg">
+            {groups.Opacity.map((token) => (
+              <div key={token} className="flex flex-col gap-sm">
+                <div className="flex h-24 items-center justify-center rounded-container border border-border bg-background-surface p-md">
+                  <div className="flex w-full flex-col gap-xs" style={{ opacity: cssVar(token) }} aria-hidden>
+                    <OpacitySample token={token} />
+                  </div>
+                </div>
+                <Token className="font-mono">{token}</Token>
+              </div>
+            ))}
+          </div>
+        </Modes>
+        <TokenTable tokens={groups.Opacity} values={values} />
+      </Section>
+
       <Section title="Hover, pressed and disabled" note="Accent and status solids get their own hover and pressed layers (overlay-hover-on-accent, ...). Neutral fills keep overlay-hover and overlay-pressed.">
         <Modes>
           <table className="w-full border-collapse text-left">
@@ -234,6 +252,34 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
         <TokenTable tokens={groups["Hover, pressed and disabled"]} values={values} />
       </Section>
     </main>
+  )
+}
+
+// What each role is for, drawn at that opacity. Pending dims real content, text included, only while it waits;
+// disabled and subtle never carry text.
+function OpacitySample({ token }: { token: string }) {
+  if (token === "opacity-pending") {
+    return (
+      <>
+        <span className="text-sm text-text-primary">Revenue is up this month.</span>
+        <span className="text-sm text-text-secondary">Updated a moment ago</span>
+      </>
+    )
+  }
+  if (token === "opacity-disabled") {
+    return (
+      <span className="flex justify-center gap-sm">
+        {["bg-red", "bg-blue", "bg-green", "bg-accent"].map((c) => (
+          <span key={c} className={cn("size-6 rounded-inner border border-border-strong", c)} />
+        ))}
+      </span>
+    )
+  }
+  return (
+    <span className="relative mx-auto block h-12 w-full overflow-hidden rounded-inner bg-background-gray">
+      <span className="absolute -top-lg right-xl size-12 rounded-full bg-blue" />
+      <span className="absolute -bottom-xl left-lg size-10 rounded-full bg-purple" />
+    </span>
   )
 }
 

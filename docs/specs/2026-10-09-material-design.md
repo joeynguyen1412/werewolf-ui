@@ -89,7 +89,7 @@ Each fallback swaps the glass for the level's solid surface token at full opacit
 
 - `@supports` is the real fallback. The `backdrop-filter` and `-webkit-backdrop-filter` forms are both tested and both written on every level, because one engine still needs the prefix.
 - `prefers-reduced-transparency: reduce` also goes solid, but it is only an extra: Safari, including on iPhone, does not support the query, so nothing may rely on it.
-- Forced colors: solid `Canvas` fill and a 1px `CanvasText` border, no blur, no highlights, no shadow.
+- Forced colors: solid `Canvas` fill and a 1px `CanvasText` border, no blur, no highlights, no shadow. (approved 2026-10-09) The utilities always carry a transparent 1px border, so forced colors have an edge to paint.
 
 ## 4. Refraction
 

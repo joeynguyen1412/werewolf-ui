@@ -187,7 +187,9 @@ test('material utilities: fill, blur and saturation, highlights, and every fallb
     assert.ok(body.includes('@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))'), `${level}: @supports fallback`);
     assert.ok(body.includes('@media (prefers-reduced-transparency: reduce)'), `${level}: reduced transparency`);
     assert.equal(body.split(`background-color: var(--color-${solid});`).length - 1, 2, `${level}: solid ${solid} in both fallbacks`);
-    assert.match(body, /@media \(forced-colors: active\) \{\n {4}background-color: Canvas;[\s\S]*border: 1px solid CanvasText;/, `${level}: forced colors`);
+    assert.ok(body.includes('  border: var(--border-width) solid transparent;'), `${level}: transparent border kept for forced colors`);
+    assert.match(body, /@media \(forced-colors: active\) \{\n {4}background-color: Canvas;[\s\S]*border-color: CanvasText;/, `${level}: forced colors`);
+    assert.ok(!/\/\d/.test(body.replace(/\/\*[\s\S]*?\*\//g, '')), `${level}: no slash alpha`);
     // Refraction never comes from @supports url(): only material-refract has it, only under the root attribute.
     assert.equal(body.includes('--werewolf-refract-filter'), level === 'refract', `${level}: refraction filter`);
     assert.ok(!/@supports[^{]*url\(/.test(body), `${level}: refraction must not be gated on @supports url()`);

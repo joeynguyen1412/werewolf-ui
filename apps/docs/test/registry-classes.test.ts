@@ -117,3 +117,49 @@ test("the numeric spacing check catches what agents write out of habit", () => {
     expect(NUMERIC_SPACING.test(good), good).toBe(false)
   }
 })
+
+// Opacity has three role tokens and no free scale (DECISIONS 2026-10-09): opacity-disabled, opacity-pending and
+// opacity-subtle. Tailwind still accepts bare numbers (opacity-60) without a theme, so this check rejects any other
+// opacity class, arbitrary ones (opacity-[.5], opacity-(--x)) and alpha modifiers on color classes (bg-accent/50,
+// text-text-primary/60), the other way to make something see-through. Allowed besides the tokens: opacity-0 and
+// opacity-100, the two ends of a fade (an Image or a Toast that is not shown yet, then fully shown). They hide or show
+// a thing, they never dim it.
+const OPACITY_ENDPOINTS = new Set(["0", "100"])
+const OPACITY_CLASS = /^(?:[^\s:]+:)*opacity-(.+)$/
+const COLOR_ALPHA = /^(?:[^\s:]+:)*(?:bg|text|border(?:-[xytrblse])?|ring|outline|fill|stroke|divide|placeholder|decoration|caret|accent|from|via|to|shadow)-[a-z][\w-]*\/(?:\d+|\[[^\]]*\]|\([^)]*\))$/
+// text-sm/6 sets a line height, not an alpha: font size classes are not colors.
+const FONT_SIZE_LEADING = /^(?:[^\s:]+:)*text-(?:xs|sm|md|lg|xl|input|body|heading-\d)\//
+
+function rawOpacity(candidate: string, roles: Set<string>): boolean {
+  const m = OPACITY_CLASS.exec(candidate)
+  if (m) return !roles.has(m[1]) && !OPACITY_ENDPOINTS.has(m[1])
+  return COLOR_ALPHA.test(candidate) && !FONT_SIZE_LEADING.test(candidate)
+}
+
+let opacityRoles = new Set<string>()
+beforeAll(async () => {
+  const { names } = await buildTokens()
+  opacityRoles = new Set(names.filter((n) => n.startsWith("opacity-")).map((n) => n.slice("opacity-".length)))
+})
+
+test("opacity has exactly the three role tokens", () => {
+  expect([...opacityRoles].sort()).toEqual(["disabled", "pending", "subtle"])
+})
+
+const docsComponentFiles = sourceFiles(path.join(docsRoot, "components"))
+describe.each([...registryFiles, ...docsFiles, ...docsComponentFiles].filter((f) => f.endsWith(".tsx")))("%s", (file) => {
+  test("uses the opacity role tokens, never a raw opacity step or a color alpha", () => {
+    const raw = classCandidates(fs.readFileSync(file, "utf8")).filter((c) => rawOpacity(c, opacityRoles))
+    expect(raw, `${rel(file)}: use opacity-pending, opacity-disabled or opacity-subtle; secondary text uses the text tokens`).toEqual([])
+  })
+})
+
+test("the raw opacity check catches what agents write out of habit", () => {
+  const roles = new Set(["disabled", "pending", "subtle"])
+  for (const bad of ["opacity-60", "opacity-50", "disabled:opacity-50", "data-pending:opacity-60", "data-pending:[&_tbody]:opacity-60", "hover:opacity-80", "opacity-[.5]", "opacity-(--my-dim)", "opacity-5", "text-text-primary/60", "bg-accent/50", "hover:bg-background-surface/80", "border-border/50", "bg-overlay-scrim/[.3]"]) {
+    expect(rawOpacity(bad, roles), bad).toBe(true)
+  }
+  for (const good of ["opacity-pending", "disabled:opacity-disabled", "data-pending:[&_tbody]:opacity-pending", "opacity-subtle", "opacity-0", "starting:opacity-0", "data-loaded:opacity-100", "transition-opacity", "text-sm/6", "text-body/5", "-translate-1/2", "top-1/2", "w-1/2", "aspect-8/5"]) {
+    expect(rawOpacity(good, roles), good).toBe(false)
+  }
+})

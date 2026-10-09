@@ -47,7 +47,7 @@
     "selectAll": "TableSelectAll: the Checkbox in the header's fit cell. On when every row on screen is picked, partly on when some are.",
     "rowSelect": "TableRowSelect: the Checkbox in a row's fit cell, named \"Select <label>\". A checked one paints its row with the muted accent.",
     "selectionBar": "TableSelectionBar: shows only while a row is picked. The count, up to max names then +N, Select all, the app's actions, Clear selection. Border, radius-container, surface fill.",
-    "body": "The body rows. With pending they stay on screen and dim slightly (duration-medium); the container is marked aria-busy, with a polite status next to it."
+    "body": "The body rows. With pending they stay on screen and dim to opacity-pending (duration-medium); the container is marked aria-busy, with a polite status next to it."
   },
   "props": {
     "align": {
@@ -117,7 +117,7 @@
     "pending": {
       "type": "boolean",
       "default": false,
-      "description": "Table: the next page, sort or filter is still loading. Change it in a transition (useTransition) so the current rows stay, and pass its isPending: the rows dim slightly and the table is marked aria-busy instead of going blank."
+      "description": "Table: the next page, sort or filter is still loading. Change it in a transition (useTransition) so the current rows stay, and pass its isPending: the rows dim to opacity-pending and the table is marked aria-busy instead of going blank."
     },
     "pendingLabel": {
       "type": "string",
