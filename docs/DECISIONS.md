@@ -449,3 +449,12 @@ Joey asked that changing page, tab or page of results never flashes an empty or 
 - Docs site, tabs: both panels of a demo cell (Preview, Code) stay mounted in one grid cell, the inactive one invisible, so the cell is as tall as the taller panel and switching tabs never moves the page. Measured in headless Chrome: the next section moved 185px and layout shift was 0.033 on Preview to Code before, 0px and 0 after.
 - Docs site, images: the site has no raster images of its own (the Avatar sample is an SVG). A test fails on a plain `<img>` in the site's code and on a `next/image` without `placeholder="blur"`. The Image page uses a self-made sample illustration (`public/preview/image.webp`) with its 16 by 9 blurred copy inlined (about 100 bytes).
 - Vibe test: the class list shows `duration-loop` as `animate-pulse` (the class that reads it), since there is no `duration-loop` class.
+
+## 2026-10-09: material (glass) token group, spec (Designer; pending Joey's review)
+
+Spec: [docs/specs/2026-10-09-material-design.md](specs/2026-10-09-material-design.md). Docs only; no tokens or components change yet.
+
+- Three levels named by role: `material-thin` (header, nav bar, tab bar; 12px blur), `material-thick` (sheet, popover, dialog, menus; 20px blur) and `material-refract` (fixed-size elements only; 20px blur). Blur is capped at 20px.
+- Contrast guarantee: each level's surface opacity is the minimum at which `color-text-primary` and `color-text-secondary` keep 4.5:1 over a pure black and a pure white backdrop, blur not counted, rounded up to 0.05. Default seed, light / dark: thin 0.90 / 0.85, thick 0.85 / 0.90, refract 0.85 / 0.90. The glass is less transparent than decorative glass so text stays readable.
+- Fallback: `@supports not` backdrop blur (with and without the `-webkit-` prefix) switches to the solid surface token at full opacity. Reduced transparency also goes solid, as an extra only. Forced colors: solid with a system border.
+- Refraction (glass that bends the background at its edges) is progressive enhancement, Chromium-based browsers only, switched on by a runtime check, never by `@supports`. Everywhere else it renders exactly as `material-thick` with the edge highlight. Only on fixed-size elements, never on elements that resize or animate their size.
