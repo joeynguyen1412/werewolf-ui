@@ -325,7 +325,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `variant` | `default` \| `success` \| `danger` \| `warning` | `default` | Done | Status icon on a neutral surface |
+| `variant` | `default` \| `success` \| `danger` \| `warning` \| `info` | `default` | Done | Status icon on a neutral surface |
 | `title` | node | | Done | Required by the type |
 | `description` | node? | | Done | |
 | `duration` | number | `4000` | Done | Paused while hovered or focused |

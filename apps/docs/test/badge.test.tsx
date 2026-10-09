@@ -15,6 +15,7 @@ const variants = badgeSpec.props.variant.values as (
   | "destructive"
   | "success"
   | "warning"
+  | "info"
   | "red"
   | "orange"
   | "yellow"
@@ -51,6 +52,15 @@ describe("Badge", () => {
   test("variant names match Button: destructive, not danger", () => {
     expect(badgeSpec.props.variant.values).toContain("destructive")
     expect(badgeSpec.props.variant.values).not.toContain("danger")
+  })
+
+  test("info is soft (info tokens), like the other status variants", () => {
+    const classes = new Set(badgeVariants({ variant: "info" }).split(/\s+/))
+    expect(classes.has("bg-background-info")).toBe(true)
+    expect(classes.has("text-text-info")).toBe(true)
+    expect(classes.has("[&_svg]:text-text-info")).toBe(true)
+    expect(classes.has("bg-info")).toBe(false)
+    expect(classes.has("text-text-on-info")).toBe(false)
   })
 
   test("outline is transparent with a border and primary text", () => {
@@ -113,7 +123,7 @@ describe("Badge matches components/badge.spec.json", () => {
   test("no hue solid is used for text badges", () => {
     for (const variant of variants) {
       const classes = new Set(badgeVariants({ variant }).split(/\s+/))
-      for (const solid of ["bg-red", "bg-orange", "bg-yellow", "bg-green", "bg-teal", "bg-blue", "bg-purple", "bg-pink", "bg-gray", "bg-danger"]) {
+      for (const solid of ["bg-red", "bg-orange", "bg-yellow", "bg-green", "bg-teal", "bg-blue", "bg-purple", "bg-pink", "bg-gray", "bg-danger", "bg-info"]) {
         expect(classes.has(solid), `${variant} ${solid}`).toBe(false)
       }
     }

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as ToastPrimitive from "@radix-ui/react-toast"
-import { CheckCircleIcon, WarningCircleIcon, WarningIcon, XIcon } from "@phosphor-icons/react"
+import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon, XIcon } from "@phosphor-icons/react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -28,6 +28,7 @@ const toastIconCva = cva("flex h-lh shrink-0 items-center text-md", {
       success: "[&_svg]:text-text-success",
       danger: "[&_svg]:text-text-danger",
       warning: "[&_svg]:text-text-warning",
+      info: "[&_svg]:text-text-info",
     },
   },
   defaultVariants: {
@@ -54,6 +55,7 @@ const STATUS_ICONS = {
   success: CheckCircleIcon,
   danger: WarningCircleIcon,
   warning: WarningIcon,
+  info: InfoIcon,
 } as const
 
 type ToastVariant = NonNullable<VariantProps<typeof toastIconCva>["variant"]>

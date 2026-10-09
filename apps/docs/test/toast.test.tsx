@@ -22,7 +22,7 @@ import {
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const toastSpec = spec as ComponentSpec
-type Variant = "default" | "success" | "danger" | "warning"
+type Variant = "default" | "success" | "danger" | "warning" | "info"
 const variants = toastSpec.props.variant.values as Variant[]
 
 let container: HTMLDivElement
@@ -130,6 +130,11 @@ describe("Toast markup", () => {
 })
 
 describe("Toast matches components/toast.spec.json", () => {
+  test("info has its status icon in the info text color", () => {
+    expect(variants).toContain("info")
+    expect(toastIconVariants({ variant: "info" }).split(" ")).toContain("[&_svg]:text-text-info")
+  })
+
   test.each(variants)("variant=%s applies every bound token", (variant) => {
     const close = new Set(toastCloseClassName.split(" "))
     const byPart: Record<string, Set<string>> = {

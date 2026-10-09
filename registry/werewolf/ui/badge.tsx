@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/badge.spec.json. Soft fills or outline; never a hue solid.
-// Status variants (destructive, success, warning) for state; hues for categories. Icon 12px regular, before the label.
+// Status variants (destructive, success, warning, info) for state; hues for categories. Icon 12px regular, before the label.
 const badgeCva = cva(
   [
     "inline-flex shrink-0 items-center justify-center whitespace-nowrap",
@@ -23,6 +23,7 @@ const badgeCva = cva(
         destructive: "bg-background-danger text-text-danger [&_svg]:text-text-danger",
         success: "bg-background-success text-text-success [&_svg]:text-text-success",
         warning: "bg-background-warning text-text-warning [&_svg]:text-text-warning",
+        info: "bg-background-info text-text-info [&_svg]:text-text-info",
         // Decorative outline: the text carries the meaning and a badge is not a control, so WCAG 1.4.11 does not apply.
         outline: "border-border bg-transparent text-text-primary [&_svg]:text-icon-primary",
         red: "bg-background-red text-text-red [&_svg]:text-text-red",
