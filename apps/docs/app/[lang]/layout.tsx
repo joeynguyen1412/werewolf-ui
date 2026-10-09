@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { Geist, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 
+import { NavPendingProvider } from "@/components/nav-pending"
 import { SiteHeader } from "@/components/site-header"
 import { getDictionary } from "@/lib/dictionaries"
 import { isLang, locales } from "@/lib/i18n"
@@ -47,11 +48,14 @@ export default async function RootLayout({
           {dict.site.skipToContent}
         </a>
         <div className="mx-auto min-h-dvh w-full max-w-[1536px] border-x border-border">
-          <SiteHeader lang={lang} />
-          {/* Pages render their own <main>; this wrapper is only the skip-link target. */}
-          <div id="content" tabIndex={-1} className="outline-hidden">
-            {children}
-          </div>
+          {/* Header and docs links report a page on its way, so the docs content area can hold or skeleton it. */}
+          <NavPendingProvider>
+            <SiteHeader lang={lang} />
+            {/* Pages render their own <main>; this wrapper is only the skip-link target. */}
+            <div id="content" tabIndex={-1} className="outline-hidden">
+              {children}
+            </div>
+          </NavPendingProvider>
         </div>
         <Analytics />
       </body>

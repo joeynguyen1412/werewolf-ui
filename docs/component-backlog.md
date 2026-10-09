@@ -252,7 +252,9 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `shape` | `text` \| `circular` \| `rectangular` | `text` | Done | circular for an avatar; text for a line |
 | `width` / `height` | number \| string? | | Done | Inline style for runtime values; prefer `className` with size utilities |
 | `lines` | number | `1` | Done | Several text lines, the last one shorter. Shipped with P1 |
-| `animate` | boolean | `true` | P2 | The pulse ships on, under `motion-safe`; the prop to turn it off is still P2 |
+| `animate` | boolean | `true` | P2 | The pulse ships on, under `motion-safe`, timed by `duration-loop`; the prop to turn it off is still P2 |
+| `shape="control"` + `size` | `sm` \| `md` \| `lg` | `md` | Done | A control-sized block (`h-element-*`, `radius-element`); `size` also gives circular the Avatar sizes (DECISIONS 2026-10-09) |
+| `SkeletonGroup`, `useSkeletonDelay` | | | Done | The loading region (`aria-busy`, a polite "Loading"); show a skeleton only after 150ms, keep it 300ms (DECISIONS 2026-10-09) |
 
 **Notes:** soft gray fill (`background-gray`), not `background-sunken`: on the dark page sunken is one step darker and barely shows (DECISIONS). `aria-hidden`; the region that loads sets `aria-busy`.
 
@@ -428,7 +430,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `showFirstLast` | boolean | `false` | P2 | |
 | `size` | `sm` \| `md` | `md` | P2 | |
 | `variant` | `full` \| `compact` \| `simple` | `full` | P2 | simple: "Page 2 of 10" with previous and next only |
-| `disabled` | boolean | `false` | P3 | While a page loads |
+| `disabled` | boolean | `false` | P3 | While a page loads. For now keep the rows with Table `pending` (Done, DECISIONS 2026-10-09) |
 
 **Exports:** `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationLink`, `PaginationPrevious`, `PaginationNext`, `PaginationEllipsis` (Done). `Pagination` with `page` and `pageCount` draws every part; with children it holds your own `PaginationContent`.
 
@@ -452,6 +454,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `TableSelection` | `defaultValue`, `value`, `onValueChange` | | Done | Row picking (Joey asked, 2026-10-06): the header checkbox follows the rows, picked rows take the muted accent, a status region reads the count |
 | `TableSelectAll`, `TableRowSelect` | `value`, `label` on the row's | | Done | The header and row checkboxes; a row's is named "Select <label>" |
 | `TableSelectionBar` | `max` (3) | | Done | Shows while a row is picked: the count, up to `max` names then +N, Select all, the app's actions, Clear selection |
+| `pending` + `pendingLabel` | boolean, string | `false`, `"Loading"` | Done | The next page, sort or filter is loading: rows stay, dim slightly, `aria-busy`, polite status (DECISIONS 2026-10-09) |
 
 **Exports:** `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`, `TableEmpty`, `TableToolbar`, `TableActions`, and from `table-selection.tsx`: `TableSelection`, `TableSelectAll`, `TableRowSelect`, `TableSelectionBar`. Cells hold any component (Avatar with a name, Badge, Checkbox, a DropdownMenu of row actions).
 
@@ -560,6 +563,7 @@ The seven requested components below are built in `feat/feedback-command-compone
 | **InputOTP** | One-time codes | `length`, `pattern`, `onComplete` |
 | **FileUpload** (dropzone) | Attachments | `accept`, `multiple`, `maxSize`, `onFilesChange` |
 | **Command** (palette) | Search everything, run actions | inline Command and CommandDialog, search, groups, item actions, disabled results and shortcuts (built, pending review) |
+| **Image** | Joey asked (2026-10-09): images on the site and in apps must never show an empty box or pop in | `src`, `alt`, `placeholderSrc` (inline blurred data URL), `ratio`; the full image fades in once loaded, no fade under reduced motion (built, pending review) |
 | **HoverCard** | Preview of a linked user or item | `openDelay`, `closeDelay`, `side` |
 | **ContextMenu** | Right-click menus | same items as DropdownMenu |
 | **Stepper** | Steps of a flow in order (Tabs must not be used for this) | `steps`, `current`, `orientation` |

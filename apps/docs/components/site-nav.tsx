@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Badge } from "@/registry/werewolf/ui/badge"
+import { LinkPending } from "@/components/nav-pending"
 import type { Dictionary } from "@/lib/dictionaries"
 import { localePath, parsePathname, type Lang } from "@/lib/i18n"
 
@@ -64,6 +65,7 @@ export function SiteNav({
               >
                 {link.label}
                 {link.soon && <Badge>{dict.soon}</Badge>}
+                <LinkPending href={localePath(lang, link.path)} />
               </Link>
             </li>
           )

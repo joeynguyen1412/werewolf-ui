@@ -100,9 +100,15 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
     }
   })
 
-  test("only Install keeps a code block outside a cell", () => {
-    // Code panels render when their tab is picked, so the server markup has just the install command.
-    expect(markup.match(/<pre\b/g)).toHaveLength(1)
+  test("only Install keeps a code block outside a cell; each cell's code stays mounted, invisible until picked", () => {
+    // Both panels of a cell share one grid cell, so switching tabs never changes the cell's height. The code panel is
+    // in the server markup, inactive and invisible (not drawn, not focusable, not read out).
+    const codePanels = (markup.match(/<div[^>]*role="tabpanel"[^>]*>/g) ?? []).filter((p) => /id="[^"]*-content-code"/.test(p))
+    expect(markup.match(/<pre\b/g)).toHaveLength(1 + codePanels.length)
+    for (const panel of codePanels) {
+      expect(panel).toContain('data-state="inactive"')
+      expect(panel).toContain("data-[state=inactive]:invisible")
+    }
   })
 
   test("has no token table", () => {
