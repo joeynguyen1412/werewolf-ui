@@ -135,6 +135,12 @@ export function deriveScales(seed) {
       exit: [0.3, 0, 0.8, 0.15], // accelerate: things leaving
     },
     scale: { pressed: 0.97 },
+    // Opacity by role, three steps and no free scale. Never used to make text lighter: secondary text uses the text
+    // tokens, which keep their contrast. pending: content kept on screen while the next content loads (primary text
+    // under it still reaches 4.5:1 in both modes). disabled: non-text content in a disabled control (a swatch, an
+    // image), two steps under pending so disabled never reads as loading. subtle: decorative imagery that should
+    // recede, under disabled so decoration never outweighs a control.
+    opacity: { disabled: 0.4, pending: 0.6, subtle: 0.3 },
     blur: { sm: '4px', md: '12px', lg: '24px' },
     shadow: {
       low: { color: '#0000001f', offsetX: '0px', offsetY: '1px', blur: '2px', spread: '0px' },
@@ -165,7 +171,7 @@ export function derivedTokens(seed, mode) {
     if (String(path.at(-1)).startsWith('family')) return 'fontFamily';
     if (path[0] === 'ease') return 'cubicBezier';
     if (path[0] === 'duration') return 'duration';
-    if (path[0] === 'scale') return 'number';
+    if (path[0] === 'scale' || path[0] === 'opacity') return 'number';
     if (typeof v === 'string' && v.startsWith('#')) return 'color';
     return 'dimension';
   };

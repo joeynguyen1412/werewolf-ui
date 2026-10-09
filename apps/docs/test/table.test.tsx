@@ -63,7 +63,7 @@ describe("Table markup", () => {
       </TableBody>
     )
     const out = html(<Table aria-label="Invoices" pending pendingLabel="Loading page 2">{rows}</Table>)
-    expect(out).toMatch(/^<span data-slot="table-pending-status" role="status" aria-live="polite" class="sr-only">Loading page 2<\/span><div data-slot="table-container" data-pending="true" aria-busy="true" class="[^"]*data-pending:\[&amp;_tbody\]:opacity-60/)
+    expect(out).toMatch(/^<span data-slot="table-pending-status" role="status" aria-live="polite" class="sr-only">Loading page 2<\/span><div data-slot="table-container" data-pending="true" aria-busy="true" class="[^"]*data-pending:\[&amp;_tbody\]:opacity-pending/)
     expect(out).toContain("INV-001")
     expect(html(<Table pending>{rows}</Table>)).toContain(">Loading</span>")
     const idle = html(<Table>{rows}</Table>)

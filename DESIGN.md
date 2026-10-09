@@ -363,6 +363,29 @@ Don't name shadows after components (`shadow-card`). Don't use shadows on cards 
 
 Blur is a backdrop effect: it blurs what is behind the layer. One exception (pending review): Image blurs its own small placeholder with `blur-lg` as a filter, to smooth a few pixels scaled up to the frame; there is no text on it. Use it with `color-background-glass`, never on a fully transparent layer that holds text (contrast is only guaranteed with the glass fill). Shipped to native as dimensions; how SwiftUI and Compose render it is up to the platform.
 
+### 7.3 Opacity (pending review)
+
+Three tokens by role, the same in every theme, seed and density. There is no opacity scale: never write another step (`opacity-60`, `opacity-[.5]`) or an alpha on a color class (`text-text-primary/60`, `bg-accent/50`).
+
+| Token | Value | Use for |
+| --- | --- | --- |
+| `opacity-pending` | 0.6 | Content kept on screen while the next content loads, with `aria-busy` (`pending` on TabsContent and Table, see 11). Only while pending |
+| `opacity-disabled` | 0.4 | Non-text content in a disabled control whose color no token sets: a color swatch, an image, a photo avatar |
+| `opacity-subtle` | 0.3 | Decorative imagery that should recede, such as a placeholder illustration. Never text, meaningful icons or controls |
+
+Why these values:
+- `opacity-pending` is the lowest 0.1 step at which `color-text-primary` under the dim still reaches 4.5:1 on page, surface, raised and sunken in both modes (default seed: 6.69:1 dark, 4.62:1 light on surface; 0.5 would give 3.37:1 in light). The waiting content stays readable, and the dim is as visible as it can be. It is the value the pending states already used, so nothing changes on screen. `color-text-secondary` drops to about 2.6:1 to 3.5:1 while pending; that is the cost of a visible dim, and it lasts only as long as the load.
+- `opacity-disabled` is two steps under pending, so a disabled thing never reads as one that is loading. With the default seed, primary-contrast content at 0.4 lands at 3.6:1 dark / 2.5:1 light on surface, between `color-text-disabled` (2.1:1 / 1.9:1) and `color-text-tertiary` (4.0:1 / 3.5:1), so a swatch or picture still shows what it holds but reads as off.
+- `opacity-subtle` is under disabled, so decoration never outweighs a control, even a disabled one, and still shows its shape.
+
+Rules:
+- **Never use opacity to make text lighter.** Secondary and supporting text use `color-text-secondary` or `color-text-tertiary`, which are solved for their contrast (5.5). Text at an opacity has no checked contrast: it changes with whatever is behind it.
+- Disabled labels and icons use `color-text-disabled` and `color-icon-disabled`, not `opacity-disabled`. The token is for the parts of a disabled control that tokens can't recolor.
+- A fade between hidden and shown uses `opacity-0` and `opacity-100` (an Image fading in, a Toast entering). Those hide or show a thing; they never dim it, so they are the only opacity classes besides the three tokens.
+- `apps/docs/test/registry-classes.test.ts` fails on any other opacity class or color alpha in registry components and the docs site.
+
+On web, `opacity-pending`, `opacity-disabled` and `opacity-subtle` are utilities, and Tailwind's own opacity theme is cleared. Native outputs carry `opacityPending`, `opacityDisabled` and `opacitySubtle` as numbers.
+
 ## 8. Radius
 
 Set by `seed.radius-base`. `radius-none` is always 0 and `radius-full` is always 9999px.
@@ -495,13 +518,13 @@ Easing is web only in v1. Press feedback is `scale-pressed` with `duration-fast`
 
 Respect `prefers-reduced-motion`: remove movement (no `scale-pressed`, no slides), keep only opacity or color changes. On web, put movement behind `motion-safe:`. Loops (`animate-pulse`) go behind `motion-safe:` too, so they do not run at all.
 
-Loading (pending review): content never goes blank while the next content loads. A tab, a page of a table or a filter keeps what is on screen, dimmed slightly and marked `aria-busy` (`pending` on TabsContent and Table). A Skeleton in the layout of the content shows only when there is nothing to keep, after about 150ms and for at least 300ms. A skeleton giving way to content, a pending dim and an image fading in over its blurred placeholder all use `duration-medium`; under reduced motion they change in one step. See 15, rules 17 and 18.
+Loading (pending review): content never goes blank while the next content loads. A tab, a page of a table or a filter keeps what is on screen, dimmed to `opacity-pending` (7.3) and marked `aria-busy` (`pending` on TabsContent and Table). A Skeleton in the layout of the content shows only when there is nothing to keep, after about 150ms and for at least 300ms. A skeleton giving way to content, a pending dim and an image fading in over its blurred placeholder all use `duration-medium`; under reduced motion they change in one step. See 15, rules 17 and 18.
 
 ## 12. Naming conventions
 
 Rules (property-first naming):
 
-- **Property prefix always.** Every name starts with what it sets: `color-`, `radius-`, `size-`, `spacing-`, `font-size-`, `shadow-`, `blur-`, `duration-`, `ease-`, `scale-`, `border-width`, `outline-width-`, `outline-offset-`.
+- **Property prefix always.** Every name starts with what it sets: `color-`, `radius-`, `size-`, `spacing-`, `font-size-`, `shadow-`, `blur-`, `opacity-`, `duration-`, `ease-`, `scale-`, `border-width`, `outline-width-`, `outline-offset-`.
 - **Then the role, then the variant.** `color-background-raised`, `color-text-secondary`, `size-element-md`.
 - **Hue after the property.** `color-text-green`, `color-background-green`, never `color-green-text`.
 - **Plain status words.** `danger`, `success`, `warning`, `info`. They come from red, green, yellow, blue (5.3).
@@ -529,6 +552,7 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 - Hover and pressed must be visible on every fill: on accent and status solids, use their `-on-<solid>` overlays (5.6).
 - Never rely on color alone: status needs an icon or a word; charts with more than 4 series need labels or patterns.
 - Text on hue solids is not allowed (5.2).
+- Never make text lighter with opacity. Secondary text uses the text tokens, which keep their contrast; opacity is only the three role tokens (7.3).
 - Disabled controls use `color-text-disabled` and must also be non-interactive (`disabled` or `aria-disabled`), not just grey.
 - Dialogs: scrim behind (`color-overlay-scrim`), focus moved into the dialog and returned on close.
 - Motion: respect `prefers-reduced-motion` (11).
@@ -575,7 +599,8 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 14 | Collapsing content keeps its size | Animate a clipping wrapper with `duration-medium`, `ease-enter` / `ease-exit`; the content never shrinks or reflows |
 | 15 | Dialogs stay mounted | Control with `open` and `onOpenChange`, never `{open && <Dialog>}` |
 | 16 | Element sizes come from nine classes | `h-element-*`, `w-element-*`, `size-element-*` in `sm`, `md`, `lg`. No `-xs` step and no t-shirt shorthand (9) |
-| 17 | Never blank content while the next content loads | Change it in a transition and mark it `pending` (TabsContent, Table): slight dim, `aria-busy`. Skeleton only for a first load, after about 150ms, at least 300ms (`useSkeletonDelay`), in `SkeletonGroup`; lines at the text's own size (`h-lh`), controls `shape="control"` at the control's `size` (pending review) |
+| 17 | Never blank content while the next content loads | Change it in a transition and mark it `pending` (TabsContent, Table): `opacity-pending`, `aria-busy`. Skeleton only for a first load, after about 150ms, at least 300ms (`useSkeletonDelay`), in `SkeletonGroup`; lines at the text's own size (`h-lh`), controls `shape="control"` at the control's `size` (pending review) |
 | 18 | Images keep their space and fade in | `Image` with `ratio` and an inline blurred `placeholderSrc`; the full image fades in with `duration-medium`, no fade under reduced motion. In Next.js, `next/image` with `placeholder="blur"` for static images (pending review) |
+| 19 | Opacity comes from three role tokens | `opacity-pending` (content while it loads), `opacity-disabled` (non-text content in a disabled control), `opacity-subtle` (decorative imagery). No other step, no color alpha (`/60`), never on text to make it lighter: use `text-text-secondary` (7.3) (pending review) |
 
-Enforced by tests (planned, in the rules PR): no `font-bold`, no `tracking-*`, no `border` with `shadow-*` on the same element in `registry/`.
+Enforced by tests (planned, in the rules PR): no `font-bold`, no `tracking-*`, no `border` with `shadow-*` on the same element in `registry/`. Rule 19 is enforced now: `apps/docs/test/registry-classes.test.ts` fails on a raw opacity class or a color alpha in `registry/` and the docs site.

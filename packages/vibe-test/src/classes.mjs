@@ -73,6 +73,7 @@ export function classList(tokens, { short = false } = {}) {
     else if (n === 'duration-loop') add('animate-pulse', `${v} per cycle, opacity pulse loop`);
     else if ((m = /^duration-(.+)$/.exec(n))) add(`duration-${m[1]}`, v);
     else if ((m = /^scale-(.+)$/.exec(n))) add(`scale-${m[1]}`, v);
+    else if ((m = /^opacity-(.+)$/.exec(n))) add(`opacity-${m[1]}`, v);
     else if ((m = /^blur-(.+)$/.exec(n))) { add(`blur-${m[1]}`, v); add(`backdrop-blur-${m[1]}`, v); }
     else if ((m = /^size-element-(.+)$/.exec(n))) add(`h-element-${m[1]}`, v);
     else if ((m = /^spacing-(.+)$/.exec(n))) for (const u of SPACING_UTILS) add(`${u}-${m[1]}`, v);

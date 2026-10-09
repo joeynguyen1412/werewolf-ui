@@ -685,6 +685,23 @@
       "$description": "Scale of a pressed control (press feedback). Skip under prefers-reduced-motion."
     }
   },
+  "opacity": {
+    "disabled": {
+      "$type": "number",
+      "$value": "{_derived.opacity.disabled}",
+      "$description": "Non-text content in a disabled control whose color no token sets: a color swatch, an image, a photo avatar. Labels and icons use color-text-disabled and color-icon-disabled instead. Never on text."
+    },
+    "pending": {
+      "$type": "number",
+      "$value": "{_derived.opacity.pending}",
+      "$description": "Content kept on screen while the next content loads (TabsContent and Table pending), with aria-busy. Primary text under it keeps 4.5:1. Only while pending, never to make text lighter."
+    },
+    "subtle": {
+      "$type": "number",
+      "$value": "{_derived.opacity.subtle}",
+      "$description": "Decorative imagery that should recede, such as a placeholder illustration. Never on text, icons that carry meaning or controls."
+    }
+  },
   "shadow": {
     "low": {
       "$type": "shadow",

@@ -90,12 +90,12 @@ const tabsTriggerVariants = cva(
   }
 )
 
-// pending: the next tab is still loading. The panel on screen stays (never blanked), dims slightly with
+// pending: the next tab is still loading. The panel on screen stays (never blanked), dims to opacity-pending with
 // duration-medium, and is marked aria-busy; a polite status next to it says pendingLabel. No fade under reduced motion.
 const tabsContentClassName = [
   "outline-hidden focus-visible:focus-ring",
   "transition-opacity duration-medium ease-standard motion-reduce:transition-none",
-  "data-pending:opacity-60",
+  "data-pending:opacity-pending",
 ].join(" ")
 const tabsPendingStatusClassName = "sr-only"
 

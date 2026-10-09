@@ -274,7 +274,7 @@ Not valid: no `-xs` element size (`sm` is the smallest control that keeps the mi
 
 ### 17. Never blank content while the next content loads
 
-When the user changes page, tab, filter or page of a table, keep what is on screen until the next content is ready. Make the change in a transition (`useTransition`) and mark the region pending: `pending` on `TabsContent` and `Table` dims it slightly and sets `aria-busy`. Show a Skeleton only when there is nothing to keep (the first load), only after about 150ms, and for at least 300ms once shown (`useSkeletonDelay`), so it never flashes. Shape the skeleton like the content: text lines at the same font size (each line is `h-lh` tall), controls at the same `size` (`shape="control"`), the same corners. Wrap it in `SkeletonGroup`, which sets `aria-busy` and says "Loading" in a polite status. The pulse runs on `duration-loop` and stops under reduced motion.
+When the user changes page, tab, filter or page of a table, keep what is on screen until the next content is ready. Make the change in a transition (`useTransition`) and mark the region pending: `pending` on `TabsContent` and `Table` dims it to `opacity-pending` and sets `aria-busy`. Show a Skeleton only when there is nothing to keep (the first load), only after about 150ms, and for at least 300ms once shown (`useSkeletonDelay`), so it never flashes. Shape the skeleton like the content: text lines at the same font size (each line is `h-lh` tall), controls at the same `size` (`shape="control"`), the same corners. Wrap it in `SkeletonGroup`, which sets `aria-busy` and says "Loading" in a polite status. The pulse runs on `duration-loop` and stops under reduced motion.
 
 ```tsx
 // Do
@@ -297,6 +297,23 @@ Reserve an image's space before it loads (`ratio`, an aspect class or a height),
 <img src={post.cover} alt={post.coverAlt} />
 ```
 
+## Opacity
+
+### 19. Opacity comes from three role tokens
+
+There is no opacity scale. Use one of three tokens, by what the dim is for: `opacity-pending` on content kept on screen while the next content loads (`pending` on `TabsContent` and `Table` already applies it), `opacity-disabled` on non-text content in a disabled control whose color no token sets (a color swatch, an image, a photo avatar), `opacity-subtle` on decorative imagery that should recede. Never write another step (`opacity-50`, `opacity-[.7]`) or an alpha on a color class (`text-text-primary/60`, `bg-accent/50`). Fading something in or out goes between `opacity-0` and `opacity-100`; that hides or shows it, it doesn't dim it.
+
+Never use opacity to make text lighter. Secondary text uses `text-text-secondary` (hints and metadata `text-text-tertiary`), which are solved to keep their contrast on every background; text at an opacity takes whatever is behind it and has no checked contrast. Disabled labels and icons use `text-text-disabled` and `text-icon-disabled`, not `opacity-disabled`.
+
+```tsx
+// Do
+<p className="text-sm text-text-secondary">Updated 5 minutes ago</p>
+<span className="size-4 rounded-inner opacity-disabled" style={{ background: value }} />
+// Avoid
+<p className="text-sm text-text-primary opacity-60">Updated 5 minutes ago</p>
+<button disabled className="disabled:opacity-50">Save</button>
+```
+
 ## Before you hand UI back
 
 - Every value is a token class; no hex, no px outside arbitrary values the rules above show.
@@ -306,3 +323,4 @@ Reserve an image's space before it loads (`ratio`, an aspect class or a height),
 - Inner gaps are smaller than outer gaps.
 - Nested radii follow rule 10.
 - Nothing on screen goes blank while the next content loads; skeletons match the layout they stand in for (rule 17).
+- No opacity class but `opacity-pending`, `opacity-disabled`, `opacity-subtle` (and `opacity-0` / `opacity-100` for a fade), no color alpha like `/60`, and no text made lighter with opacity (rule 19).

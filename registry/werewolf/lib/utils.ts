@@ -55,6 +55,8 @@ export const werewolfClasses = {
     "min-h": [{ "min-h": heights }],
     duration: [{ duration: ["fast", "medium", "slow"] }],
     scale: [{ scale: ["pressed"] }],
+    // Three role steps, no free scale: opacity-disabled, opacity-pending, opacity-subtle.
+    opacity: [{ opacity: ["disabled", "pending", "subtle"] }],
     overlay: overlays,
     gloss: glosses,
     "focus-ring": ["focus-ring"],
