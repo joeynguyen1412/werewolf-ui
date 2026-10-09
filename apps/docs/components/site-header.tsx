@@ -5,6 +5,7 @@ import { getDictionary } from "@/lib/dictionaries"
 import { localePath, type Lang } from "@/lib/i18n"
 import { AccentPicker } from "./accent-picker"
 import { LanguageSwitch } from "./language-switch"
+import { LogoMark } from "./logo-mark"
 import { MobileMenu } from "./mobile-menu"
 import { SiteNav } from "./site-nav"
 import { ThemeSwitch } from "./theme-switch"
@@ -19,8 +20,9 @@ export function SiteHeader({ lang }: { lang: Lang }) {
         <MobileMenu lang={lang} dict={dict} />
         <Link
           href={localePath(lang, "/")}
-          className="rounded-element font-mono text-md text-text-primary outline-hidden focus-visible:focus-ring"
+          className="flex items-center gap-sm rounded-element font-mono text-md text-text-primary outline-hidden focus-visible:focus-ring"
         >
+          <LogoMark />
           {dict.site.name}
         </Link>
         <SiteNav lang={lang} dict={dict.header} label={dict.site.mainNavigation} className="hidden xl:block" />
