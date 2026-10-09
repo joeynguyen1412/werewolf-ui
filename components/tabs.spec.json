@@ -36,7 +36,7 @@
     "trigger": "TabsTrigger: one tab. Stretches to the height of the list.",
     "icon": "Optional Phosphor icon before the label, weight regular; fill is allowed on the selected tab only. 16px in sm and md, 20px in lg (DESIGN.md 9.1).",
     "underline": "The selection bar of the underline variant: an ::after on the selected tab, laid over the list's baseline.",
-    "content": "TabsContent: the panel of one tab. Only the selected one is rendered. With pending it stays on screen, dims slightly (duration-medium) and is marked aria-busy, with a polite status next to it.",
+    "content": "TabsContent: the panel of one tab. Only the selected one is rendered. With pending it stays on screen, dims to opacity-pending (duration-medium) and is marked aria-busy, with a polite status next to it.",
     "hitArea": "Transparent ::before centered on each tab, never smaller than size-target-min (24px on mouse, 44px on touch), so small tabs stay a 44px touch target."
   },
   "props": {
@@ -89,7 +89,7 @@
     "pending": {
       "type": "boolean",
       "default": false,
-      "description": "TabsContent: the tab the user picked is still loading. Switch tabs in a transition (useTransition) so the current panel stays on screen, and pass its isPending: the panel dims slightly and is marked aria-busy instead of going blank."
+      "description": "TabsContent: the tab the user picked is still loading. Switch tabs in a transition (useTransition) so the current panel stays on screen, and pass its isPending: the panel dims to opacity-pending and is marked aria-busy instead of going blank."
     },
     "pendingLabel": {
       "type": "string",

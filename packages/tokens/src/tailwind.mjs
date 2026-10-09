@@ -16,7 +16,9 @@ const SPACING_NAMESPACES = ['padding', 'margin', 'gap', 'space', 'inset'];
 
 // Namespaces Tailwind ships defaults for that Werewolf replaces. Cleared so only Werewolf values exist:
 // no `bg-red-500`, `text-white`, `rounded-lg`, `shadow-md`, `font-bold`, `blur-xl`.
-const RESETS = ['color', 'font', 'font-weight', 'text', 'radius', 'shadow', 'inset-shadow', 'drop-shadow', 'text-shadow', 'ease', 'blur'];
+// Opacity is cleared too, so the only named steps are the three role tokens. Tailwind still accepts bare numbers
+// (opacity-60) without a theme; apps/docs/test/registry-classes.test.ts rejects them in components.
+const RESETS = ['color', 'font', 'font-weight', 'text', 'radius', 'shadow', 'inset-shadow', 'drop-shadow', 'text-shadow', 'ease', 'blur', 'opacity'];
 
 /**
  * Which color tokens (name without `color-`) each Tailwind color namespace may use.
@@ -78,8 +80,9 @@ export function bridges(names) {
 }
 
 // Tokens whose names already match a Tailwind namespace: rounded-element, shadow-med, ease-enter, font-medium,
-// backdrop-blur-lg, scale-pressed, size-element-md (width and height in one, follows touch like h-element-md).
-const isNativeName = (n) => /^(radius|shadow|ease|font-weight|blur|scale|size-element)-/.test(n);
+// backdrop-blur-lg, scale-pressed, opacity-pending, size-element-md (width and height in one, follows touch like
+// h-element-md).
+const isNativeName = (n) => /^(radius|shadow|ease|font-weight|blur|scale|opacity|size-element)-/.test(n);
 
 const block = (selector, lines) => `${selector} {\n${lines.map((l) => `  ${l}`).join('\n')}\n}`;
 const decls = (tokens) => Object.entries(tokens).map(([n, v]) => `--${n}: ${v};`);
