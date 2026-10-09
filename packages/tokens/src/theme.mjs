@@ -122,14 +122,26 @@ export function composite(layer, under) {
   return make(o.l, o.c ?? 0, o.h ?? 0);
 }
 
-// Glass sits over content nobody controls, so its alpha is solved against the two extremes behind it.
+// Glass (the material levels) sits over content nobody controls, so its alpha is solved against the two extremes behind it.
+// Compositing is a per-channel weighted average and luminance rises with every channel, so any backdrop lands
+// between these two; blur and saturation are not counted as help (they leave black and white as they are).
 const BACKDROPS = { black: make(0, 0, 0), white: make(1, 0, 0) };
-/** Lowest alpha of `base` at which every [text, min] pair keeps its WCAG ratio over a black and a white backdrop. */
-function solveGlass(base, texts) {
-  for (let a = 0.5; a < 1; a = r2(a + 0.01)) {
-    const glass = make(base.l, base.c, base.h, a);
-    const ok = Object.values(BACKDROPS).every((bd) => texts.every(([fg, min]) => wcag(fg, composite(glass, bd)) >= min));
-    if (ok) return glass;
+// The text that must stay readable on every material level, and its WCAG minimum (spec 2026-10-09, section 2).
+export const MATERIAL_TEXTS = [['text-primary', 4.5], ['text-secondary', 4.5]];
+// The material opacities sit on a 0.05 grid: the lowest passing step is the exact minimum rounded up.
+export const MATERIAL_ALPHA_STEP = 0.05;
+/**
+ * Lowest alpha of `base` on the 0.05 grid at which every [text, min] pair keeps its WCAG ratio over a black and a
+ * white backdrop: the exact minimum rounded up to 0.05. Composited from the hex values, as a browser paints it.
+ */
+function solveMaterial(base, texts) {
+  for (let i = 1; i <= 1 / MATERIAL_ALPHA_STEP; i++) {
+    const a = r2(i * MATERIAL_ALPHA_STEP);
+    // Checked at the 8-bit alpha just under the step (0.85 -> 216/255), so a step only passes on its own merit,
+    // never because the hex rounding happens to lift it (0.85 is written as d9, 0.851).
+    const probe = make(base.l, base.c, base.h, Math.floor(a * 255) / 255);
+    const ok = Object.values(BACKDROPS).every((bd) => texts.every(([fg, min]) => wcag(fg, composite(probe, bd)) >= min));
+    if (ok) return make(base.l, base.c, base.h, a);
   }
   return make(base.l, base.c, base.h);
 }
@@ -297,9 +309,14 @@ export function generateTheme(seedIn) {
     t['background-disabled'] = n(light ? 0.945 : 0.235);
     t['icon-disabled'] = t['text-disabled']; refs[mode]['icon-disabled'] = 'text-disabled';
 
-    // glass: raised at the lowest alpha where primary text keeps 7:1 and secondary 4.5:1 over any backdrop
-    t['background-glass'] = solveGlass(t['background-raised'], [[t['text-primary'], 7], [t['text-secondary'], 4.5]]);
-    t['border-glass'] = light ? make(0, 0, 0, 0.08) : make(1, 0, 0, 0.12);
+    // material (glass): the level's surface at the lowest alpha, rounded up to 0.05, where primary and secondary
+    // text keep 4.5:1 over any backdrop. thin is a bar on the page (surface); thick is a floating layer (raised).
+    // material-refract refers to thick in alias.json. Edge and top highlights are white in both modes.
+    const materialTexts = MATERIAL_TEXTS.map(([k, min]) => [t[k], min]);
+    t['background-material-thin'] = solveMaterial(t['background-surface'], materialTexts);
+    t['background-material-thick'] = solveMaterial(t['background-raised'], materialTexts);
+    t['border-material-edge'] = make(1, 0, 0, light ? 0.6 : 0.12);
+    t['overlay-highlight-on-material'] = make(1, 0, 0, light ? 0.8 : 0.16);
 
     // accent
     const seedBase = { ...S, cSeed: C };
@@ -424,10 +441,11 @@ export function generateTheme(seedIn) {
       check(mode, `text-${hue}`, t[`text-${hue}`], 'background-surface', surface, 'wcag', 4.5);
       check(mode, `text-${hue}`, t[`text-${hue}`], 'background-surface', surface, 'apca', 60);
     }
-    for (const [name, bd] of Object.entries(BACKDROPS)) {
-      const glass = composite(t['background-glass'], bd);
-      check(mode, 'text-primary', t['text-primary'], `background-glass over ${name}`, glass, 'wcag', 7);
-      check(mode, 'text-secondary', t['text-secondary'], `background-glass over ${name}`, glass, 'wcag', 4.5);
+    for (const level of ['thin', 'thick']) {
+      for (const [name, bd] of Object.entries(BACKDROPS)) {
+        const shown = composite(t[`background-material-${level}`], bd);
+        for (const [k, min] of MATERIAL_TEXTS) check(mode, k, t[k], `background-material-${level} over ${name}`, shown, 'wcag', min);
+      }
     }
     for (const [s, onKey] of Object.entries(CONTENT_SOLIDS)) {
       for (const [state, min] of Object.entries(SOLID_STATE_DELTA_L)) {

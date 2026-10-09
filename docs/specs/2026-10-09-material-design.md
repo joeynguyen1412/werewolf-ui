@@ -1,6 +1,6 @@
 # material (glass) tokens: design
 
-Date: 2026-10-09. Status: design decisions by Designer, proposed for Joey's review. Docs only: no tokens, utilities or components change in this PR. The implementation PR follows after approval.
+Date: 2026-10-09. Status: approved by Chief of Staff (2026-10-09) with the answers in section 7; implemented in `feat/material`, pending review. Changes made at approval are marked "(approved 2026-10-09)".
 
 ## Goal
 
@@ -31,10 +31,10 @@ Out (implementation PR, after approval):
 - Saturation boost is a backdrop `saturate()` factor. It keeps the colors behind the glass alive after the tint has washed them out. It rises with the level because the thicker levels cover more of the backdrop. It does not change black, white or grays, so it never changes the contrast numbers below.
 - Tint: the thin level is a bar that belongs to the page, so it takes `color-background-surface`. The thick and refract levels are floating layers and take `color-background-raised`, the same fill Sheet, Popover, Dialog and DropdownMenu use today. The refract level shares the thick tint because it renders exactly as `material-thick` wherever refraction is off.
 - Every level has a 1px edge highlight, drawn as an inner border, and a subtle top highlight, a 1px lighter line along the top inner edge. Both are shared by all three levels (section 6 lists the tokens):
-  - Edge highlight: white at 12% in dark (the value of `color-border-glass`), white at 60% in light.
+  - Edge highlight: white at 12% in dark (the value of the old glass edge), white at 60% in light.
   - Top highlight: white at 16% in dark, white at 80% in light.
   - Both sit inside the element, so they never add to its size. Neither carries text, so neither enters the contrast check.
-- A level that casts a shadow (thick and refract, as floating layers) keeps the shadow rule: `shadow-med` for popovers and menus, `shadow-high` for sheets and dialogs, and `ring-1 ring-border-glass` as the outer edge (DESIGN.md 15, rule 9). The thin level is a bar and gets no shadow (rule 12).
+- A level that casts a shadow (thick and refract, as floating layers) keeps the shadow rule: `shadow-med` for popovers and menus, `shadow-high` for sheets and dialogs, and `ring-1 ring-border` as the outer edge (DESIGN.md 15, rule 9). (approved 2026-10-09: `color-border-glass` is removed with the old glass recipe, so the ring is the plain one every shadowed layer uses.) The thin level is a bar and gets no shadow (rule 12).
 
 ## 2. Contrast guarantee
 
@@ -56,7 +56,7 @@ Method: composite in sRGB from the token hex values, as a browser does, round ea
 Ratios in the last two columns are at the rounded opacity. Secondary text is the binding pair everywhere: over black in light, over white in dark.
 
 - The guarantee covers `color-text-primary` and `color-text-secondary` only. `color-text-tertiary` is a 3:1 role (DESIGN.md 13) and is not for text a user must read on glass.
-- The opacities depend on the seed (`gray-tint` moves the greys). The implementation solves them at build time in `theme.mjs`, the way `solveGlass` already solves `color-background-glass`, rounds up to 0.05, and checks them in `theme.test.mjs` for the default and violet seeds, so a seed can never ship glass below 4.5:1.
+- The opacities depend on the seed (`gray-tint` moves the greys). The implementation solves them at build time in `theme.mjs` (`solveMaterial`, which replaced the old glass solver), rounds up to 0.05, and checks them in `theme.test.mjs` for every sample seed, so a seed can never ship glass below 4.5:1.
 - Saturation and refraction never lower these numbers: saturation leaves black and white as they are, and refraction only moves backdrop pixels around, so the backdrop is still somewhere between black and white.
 
 ## 3. Fallbacks
@@ -105,7 +105,7 @@ So refraction is never switched on through `@supports`:
 
 Fixed-size elements only. The displacement map must match the element's size and corner radius, so refraction goes only on elements with a fixed size and radius: a tab bar, a floating action button (`size-element-lg`), a nav bar. Never on an element that resizes, reflows with its content or animates its size; a mismatched map warps the edge in the wrong place. Those elements use `material-thick` instead.
 
-Performance: before the implementation PR merges, the material levels must be checked for scroll and animation smoothness on an older iPhone. Results go in the implementation PR.
+Performance: before the implementation PR merges, the material levels must be checked for scroll and animation smoothness on an older iPhone. (approved 2026-10-09) Before refraction is used in any component, a manual check of scrolling and animation on an older iPhone and on a low-end Android phone is required; the tokens PR ships the refraction switch but no component uses it yet.
 
 ## 5. Usage rules
 
@@ -121,7 +121,7 @@ These go into `DESIGN.md` and `skills/werewolf-design/SKILL.md` in the implement
 
 ## 6. Token names (proposal)
 
-Property first, then the role, then the variant (DESIGN.md 12), so the user-facing words `material-thin` and the others come after the property prefix, the way `color-background-glass` and `blur-lg` read today. Two new property prefixes are needed: `saturate-` and `opacity-`.
+Property first, then the role, then the variant (DESIGN.md 12), so the user-facing words `material-thin` and the others come after the property prefix, the way `blur-lg` reads. One new property prefix is needed: `saturate-`. (approved 2026-10-09: no `opacity-material-*` tokens ship; the alpha is solved at build time and baked into the `color-background-material-*` colors, so it follows the palette.)
 
 | Token | Type | Light | Dark | Notes |
 | --- | --- | --- | --- | --- |
@@ -131,11 +131,8 @@ Property first, then the role, then the variant (DESIGN.md 12), so the user-faci
 | `saturate-material-thin` | number | 1.4 | 1.4 | New prefix `saturate-` |
 | `saturate-material-thick` | number | 1.6 | 1.6 | |
 | `saturate-material-refract` | number | 1.8 | 1.8 | |
-| `opacity-material-thin` | number | 0.90 | 0.85 | Solved at build time (section 2). New prefix `opacity-` |
-| `opacity-material-thick` | number | 0.85 | 0.90 | Solved at build time |
-| `opacity-material-refract` | number | 0.85 | 0.90 | Refers to `opacity-material-thick` |
-| `color-background-material-thin` | color | `#fafafae6` | `#111111d9` | `color-background-surface` at `opacity-material-thin` |
-| `color-background-material-thick` | color | `#ffffffd9` | `#181818e6` | `color-background-raised` at `opacity-material-thick` |
+| `color-background-material-thin` | color | `#fafafae6` | `#111111d9` | `color-background-surface` at the solved alpha |
+| `color-background-material-thick` | color | `#ffffffd9` | `#181818e6` | `color-background-raised` at the solved alpha |
 | `color-background-material-refract` | color | `#ffffffd9` | `#181818e6` | Refers to `color-background-material-thick` |
 | `color-border-material-edge` | color | `#ffffff99` | `#ffffff1f` | 1px inner edge highlight, all levels |
 | `color-overlay-highlight-on-material` | color | `#ffffffcc` | `#ffffff29` | Top highlight, all levels; named like `color-overlay-highlight-on-accent` |
@@ -145,13 +142,13 @@ Light and dark hex values are the default seed. The fallback solids are the exis
 Tailwind utilities, one class per level that draws the whole recipe, like `gloss-on-accent` does today:
 - `material-thin`, `material-thick`, `material-refract`: the tinted fill, `backdrop-filter` and `-webkit-backdrop-filter` with the level's blur and saturation, the inner edge highlight and the top highlight as inset shadows, and the fallbacks of section 3.
 - `material-refract` adds the displacement filter only under `[data-material-refract]` (section 4).
-- Native: SwiftUI and Compose get the tokens (colors, blur as a dimension, saturation and opacity as numbers). How each platform renders blur is up to the platform, as for `blur-*` today. Refraction is web only.
+- Native: SwiftUI and Compose get the tokens (colors, blur as a dimension, saturation as a number). How each platform renders blur is up to the platform, as for `blur-*` today. Refraction is web only.
 
 Color tokens per mode would grow by 5 (3 backgrounds, 1 border, 1 overlay).
 
-## 7. Open questions for Joey
+## 7. Answers (Chief of Staff, 2026-10-09)
 
-1. Does `material-thick` replace the current glass recipe (`color-background-glass`, `blur-lg` 24px)? `blur-lg` is above the new 20px cap, and the glass fill holds primary text to 7:1 where material uses 4.5:1 for both texts.
-2. Saturation 1.4 / 1.6 / 1.8: approve, or one value for all three levels?
-3. Should the refraction performance check also cover a low-end Android phone, since only Chromium-based browsers draw refraction?
-4. Do we ship `opacity-material-*` at all, or only the `color-background-material-*` colors with the alpha baked in, as `color-background-glass` does?
+1. `material-thick` replaces the old glass recipe. `color-background-glass` and `color-border-glass` are removed, every consumer moves to the `material-*` utilities, and `blur-lg` stays only for the blurred Image placeholder.
+2. Saturation stays 1.4 / 1.6 / 1.8.
+3. The manual performance check before refraction is used in components covers an older iPhone and a low-end Android phone.
+4. No `opacity-material-*` tokens. Only the color tokens ship, with the alpha baked in and solved at build time in `theme.mjs`.

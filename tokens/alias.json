@@ -32,10 +32,22 @@
         "$value": "{_derived.neutral.disabled}",
         "$description": "Fill of disabled controls. Pairs with color-text-disabled and color-icon-disabled."
       },
-      "glass": {
-        "$type": "color",
-        "$value": "{_derived.neutral.glass}",
-        "$description": "Translucent raised layer for glass panels, used with a backdrop blur. Primary text keeps 7:1 and secondary 4.5:1 over any backdrop."
+      "material": {
+        "thin": {
+          "$type": "color",
+          "$value": "{_derived.material.thin}",
+          "$description": "Fill of material-thin (header, nav bar, tab bar): color-background-surface at the lowest alpha, rounded up to 0.05, where primary and secondary text keep 4.5:1 over any backdrop. Only through the material-thin utility."
+        },
+        "thick": {
+          "$type": "color",
+          "$value": "{_derived.material.thick}",
+          "$description": "Fill of material-thick (sheet, popover, dialog, menus): color-background-raised at the lowest alpha, rounded up to 0.05, where primary and secondary text keep 4.5:1 over any backdrop. Only through the material-thick utility."
+        },
+        "refract": {
+          "$type": "color",
+          "$value": "{color.background.material.thick}",
+          "$description": "Fill of material-refract (fixed-size elements only). Same as color-background-material-thick. Only through the material-refract utility."
+        }
       },
       "gray": {
         "$type": "color",
@@ -307,10 +319,12 @@
         "$value": "{_derived.neutral.border-control}",
         "$description": "Default edge of form controls (Input). Reaches 3:1 on page, surface, raised and sunken."
       },
-      "glass": {
-        "$type": "color",
-        "$value": "{_derived.neutral.border-glass}",
-        "$description": "Edge of glass panels."
+      "material": {
+        "edge": {
+          "$type": "color",
+          "$value": "{_derived.material.edge}",
+          "$description": "1px inner edge highlight of every material level. Only through the material-* utilities."
+        }
       },
       "gray": {
         "$type": "color",
@@ -466,6 +480,11 @@
         "$type": "color",
         "$value": "{_derived.overlay.shade-on-danger}",
         "$description": "Black layer at the bottom of a glossy color-danger fill, and its bottom inner edge. Text on it keeps 4.5:1; fully transparent when it can't. Only through the gloss-on-danger utility."
+      },
+      "highlight-on-material": {
+        "$type": "color",
+        "$value": "{_derived.material.highlight}",
+        "$description": "1px top highlight along the top inner edge of every material level. Carries no text. Only through the material-* utilities."
       }
     },
     "gray": {
@@ -711,7 +730,43 @@
     "lg": {
       "$type": "dimension",
       "$value": "{_derived.blur.lg}",
-      "$description": "Backdrop blur behind glass panels."
+      "$description": "Strong blur. The blurred Image placeholder uses it as a filter. Glass layers use the material-* utilities, not this."
+    },
+    "material": {
+      "thin": {
+        "$type": "dimension",
+        "$value": "{blur.md}",
+        "$description": "Backdrop blur of material-thin."
+      },
+      "thick": {
+        "$type": "dimension",
+        "$value": "{_derived.blur.material-thick}",
+        "$description": "Backdrop blur of material-thick. 20px is the cap for every material level."
+      },
+      "refract": {
+        "$type": "dimension",
+        "$value": "{blur.material.thick}",
+        "$description": "Backdrop blur of material-refract."
+      }
+    }
+  },
+  "saturate": {
+    "material": {
+      "thin": {
+        "$type": "number",
+        "$value": "{_derived.saturate.material-thin}",
+        "$description": "Backdrop saturate() factor of material-thin."
+      },
+      "thick": {
+        "$type": "number",
+        "$value": "{_derived.saturate.material-thick}",
+        "$description": "Backdrop saturate() factor of material-thick."
+      },
+      "refract": {
+        "$type": "number",
+        "$value": "{_derived.saturate.material-refract}",
+        "$description": "Backdrop saturate() factor of material-refract."
+      }
     }
   },
   "font": {

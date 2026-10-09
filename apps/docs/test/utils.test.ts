@@ -64,10 +64,23 @@ describe("cn declares every class the token build generates", () => {
   })
 
   test("gloss utilities match the solids that have highlight and shade tokens", () => {
-    const solids = names.flatMap((n) => n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1] ?? [])
+    const solids = names.flatMap((n) => (n === "color-overlay-highlight-on-material" ? [] : n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1] ?? []))
     expect(solids.length).toBeGreaterThan(0)
     for (const s of solids) expect(names).toContain(`color-overlay-shade-on-${s}`)
     expect(new Set(werewolfClasses.classGroups.gloss)).toEqual(new Set(solids.map((s) => `gloss-on-${s}`)))
+  })
+})
+
+describe("material", () => {
+  test("material utilities match the material fill tokens", () => {
+    const levels = names.flatMap((n) => n.match(/^color-background-material-([a-z]+)$/)?.[1] ?? [])
+    expect(new Set(levels)).toEqual(new Set(["thin", "thick", "refract"]))
+    expect(new Set(werewolfClasses.classGroups.material)).toEqual(new Set(levels.map((l) => `material-${l}`)))
+  })
+
+  test("material levels dedupe, last wins", () => {
+    expect(cn("material-thin", "material-thick")).toBe("material-thick")
+    expect(cn("material-thick shadow-med", "material-refract")).toBe("shadow-med material-refract")
   })
 })
 

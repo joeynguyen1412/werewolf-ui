@@ -147,7 +147,7 @@ Floating layers (menus, popovers, dialogs, toasts) use `ring-1 ring-border` for 
 <div className="rounded-container bg-background-raised border border-border shadow-med">...</div>
 ```
 
-Glass panels follow the same rule with `ring-border-glass`.
+Glass layers follow the same rule: `material-thick` with `ring-1 ring-border` and a `shadow-*` (rule 19).
 
 The glossy Button variants (`glossy`, `destructive-glossy`) are the one control with a shadow, and they draw their own edges (pending review). Use the variant; don't build a raised control out of `shadow-*` classes and gradients.
 
@@ -201,7 +201,7 @@ Two borders and two paddings stacked inside each other waste space and blur what
 
 ### 12. Sticky bars are separated by a border
 
-A sticky header, toolbar or footer gets `border-b border-border` (or `border-t` for a footer) against the content scrolling under it. Shadows are reserved for floating layers (rule 9), and a sticky bar is not floating. If content shows through, use the glass recipe with `backdrop-blur-md`.
+A sticky header, toolbar or footer gets `border-b border-border` (or `border-t` for a footer) against the content scrolling under it. Shadows are reserved for floating layers (rule 9), and a sticky bar is not floating. If content should show through, use `material-thin`, which draws its own edge highlight and goes solid where blur is missing (rule 19).
 
 ```tsx
 // Do
@@ -297,6 +297,26 @@ Reserve an image's space before it loads (`ratio`, an aspect class or a height),
 <img src={post.cover} alt={post.coverAlt} />
 ```
 
+## Glass
+
+### 19. Glass only on floating layers, two at most
+
+Glass is one class per level: `material-thin` for bars (header, nav bar, tab bar), `material-thick` for sheets, popovers, dialogs and menus, `material-refract` for fixed-size elements only (tab bar, floating action button, nav bar). The class draws the fill, the blur, the edge and top highlights, and the solid fallbacks; never build glass from `bg-*`, `backdrop-blur-*` and an alpha color yourself. Its fill is just opaque enough for `text-text-primary` and `text-text-secondary` to keep 4.5:1 over anything behind it, so use only those two for text on glass.
+
+- At most two glass layers visible on a screen at once. No glass on glass beyond that, so a menu over a glass sheet is the limit.
+- Only floating and overlay layers. Never the page background, never a Card, never inside a long scrolling list or on list rows.
+- `material-refract` only on an element whose size and corner radius never change. Anything that resizes, reflows with its content or animates its size uses `material-thick`. Refraction draws only in Chromium-based browsers, after `enableMaterialRefraction()` from the `material` registry item marks the root; everywhere else it looks exactly like `material-thick`. Before a component uses it, check scrolling and animation by hand on an older iPhone and on a low-end Android phone.
+- Under reduced motion, no animated highlight: anything that moves a highlight goes behind `motion-safe:`.
+
+```tsx
+// Do
+<SheetContent className="material-thick ring-1 ring-border shadow-high">...</SheetContent>
+<header className="sticky top-0 material-thin">...</header>
+// Avoid
+<div className="bg-background-raised/60 backdrop-blur-lg">...</div>
+<li className="material-thin">...</li>
+```
+
 ## Before you hand UI back
 
 - Every value is a token class; no hex, no px outside arbitrary values the rules above show.
@@ -306,3 +326,4 @@ Reserve an image's space before it loads (`ratio`, an aspect class or a height),
 - Inner gaps are smaller than outer gaps.
 - Nested radii follow rule 10.
 - Nothing on screen goes blank while the next content loads; skeletons match the layout they stand in for (rule 17).
+- At most two glass layers on a screen, only on floating layers, `material-refract` only on fixed-size elements (rule 19).
