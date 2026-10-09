@@ -10,7 +10,7 @@ const hues = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purpl
 const statuses = ["danger", "success", "warning", "info"]
 const solids = ["accent", ...hues, ...statuses]
 const fills = [
-  ...["page", "surface", "raised", "sunken", "inverse", "disabled", "glass", ...hues, ...statuses].map((n) => `background-${n}`),
+  ...["page", "surface", "raised", "sunken", "inverse", "disabled", ...hues, ...statuses].map((n) => `background-${n}`),
   "accent-muted",
   "overlay-scrim",
   ...solids,
@@ -21,11 +21,13 @@ const texts = [
   ...[...hues, ...statuses].map((s) => `text-on-${s}`),
 ]
 const icons = [...["primary", "secondary", "disabled", "accent", "on-accent"], ...statuses.map((s) => `on-${s}`)].map((n) => `icon-${n}`)
-const borders = ["border", "border-strong", "border-control", "border-glass", ...[...hues, ...statuses].map((n) => `border-${n}`)]
+const borders = ["border", "border-strong", "border-control", ...[...hues, ...statuses].map((n) => `border-${n}`)]
 // Hover and pressed layers: the generic pair for neutral fills, and one pair per solid that carries content.
 const overlays = ["hover", "pressed"].flatMap((s) => [`overlay-${s}`, ...["accent", ...statuses].map((x) => `overlay-${s}-on-${x}`)])
 // Sheen and inner edges on a solid with a glossy Button.
 const glosses = ["accent", "danger"].map((s) => `gloss-on-${s}`)
+// Glass layers: fill, backdrop blur and saturation, edge and top highlights, and the solid fallbacks in one class.
+const materials = ["thin", "thick", "refract"].map((l) => `material-${l}`)
 const heights = ["element-sm", "element-md", "element-lg"]
 
 export const werewolfClasses = {
@@ -37,7 +39,7 @@ export const werewolfClasses = {
     shadow: ["low", "med", "high"],
     ease: ["standard", "enter", "exit"],
     spacing: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"], // p-md, gap-sm, m-lg, space-y-xs, top-md
-    blur: ["sm", "md", "lg"], // blur-md, backdrop-blur-lg
+    blur: ["sm", "md", "lg", "material-thin", "material-thick", "material-refract"], // blur-md, backdrop-blur-lg
   },
   classGroups: {
     "bg-color": [{ bg: fills }],
@@ -59,6 +61,7 @@ export const werewolfClasses = {
     opacity: [{ opacity: ["disabled", "pending", "subtle"] }],
     overlay: overlays,
     gloss: glosses,
+    material: materials,
     "focus-ring": ["focus-ring"],
     "code-inline": ["code-inline"],
   },

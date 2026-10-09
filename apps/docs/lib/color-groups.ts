@@ -39,7 +39,7 @@ export function groupColorTokens(names: string[]): { group: ColorGroup; tokens: 
 /** How a swatch is drawn, so each color shows on the surface it is used on. */
 export type SwatchKind =
   | { kind: "fill" } // plain fill over the mode's page background
-  | { kind: "glass" } // over a checkerboard, so the alpha shows
+  | { kind: "glass" } // over a checkerboard, so the alpha shows (the material colors)
   | { kind: "layer"; base: string } // overlay drawn on the fill it sits on
   | { kind: "text"; base: string } // "Aa" in this color on its solid
   | { kind: "icon"; base: string } // an icon in this color on its solid
@@ -48,7 +48,7 @@ const solidFor = (rest: string) => (rest === "muted" ? "color-accent-muted" : `c
 
 export function swatchKind(token: string): SwatchKind {
   const name = token.replace(/^color-/, "")
-  if (name === "background-glass") return { kind: "glass" }
+  if (/(^|-)material(-|$)/.test(name)) return { kind: "glass" }
   const onLayer = name.match(/^overlay-(?:hover|pressed)-on-(.+)$/)
   if (onLayer) return { kind: "layer", base: `color-${onLayer[1]}` }
   if (name.startsWith("overlay-")) return { kind: "layer", base: "color-background-page" }
@@ -74,12 +74,12 @@ export const cellToken = (column: string, x: string) => column.replace("<x>", x)
 // docs/foundations/color.md is the source for this copy ("Use for" column, hue and status sections); edit both together.
 export const COLOR_NOTES: Record<ColorGroup, string> = {
   Background:
-    "App canvas, cards, popovers and menus, inputs and wells, inverted blocks. Disabled and glass are pending review: disabled controls, translucent panels behind a backdrop blur.",
+    "App canvas, cards, popovers and menus, inputs and wells, inverted blocks. Disabled and material are pending review: disabled controls, and the see-through fills of the material levels, used only through the material-* utilities.",
   Text: "Body and headings, supporting text, hints, disabled labels, text on inverse.",
   Icon: "Icons next to primary or secondary text, icons in disabled controls.",
-  Border: "Dividers and outlines, emphasized outlines, form control edges (3:1), glass edges, keyboard focus.",
+  Border: "Dividers and outlines, emphasized outlines, form control edges (3:1), the material edge highlight, keyboard focus.",
   Overlay:
-    "Hover and pressed states on neutral fills, dimming behind dialogs. The on-solid layers are pending review: hover and pressed on accent, danger, success, warning and info.",
+    "Hover and pressed states on neutral fills, dimming behind dialogs. The on-solid layers are pending review: hover and pressed on accent, danger, success, warning and info, and the material top highlight.",
   Accent: "Primary actions, selected states, links.",
   Hues: "Nine hues, five tokens each: the solid for chart series, status dots and avatars, a soft background and a border for badges, banners and tags, text on the soft background, and text on the solid.",
   Status:

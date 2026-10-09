@@ -98,9 +98,10 @@ const colorPickerTriggerVariantClassName = {
 }
 
 // The fill is the color itself (inline style). The edge is the strong border so white and near-page colors show.
+// Disabled: the color itself dims to opacity-disabled, since no token can grey out a fill that is the value.
 const colorPickerSwatchClassName = [
   "pointer-events-none shrink-0 rounded-inner border border-border-strong",
-  "in-data-disabled:border-border",
+  "in-data-disabled:border-border in-data-disabled:opacity-disabled",
 ].join(" ")
 
 const colorPickerSwatchSizeClassName = {
@@ -109,7 +110,9 @@ const colorPickerSwatchSizeClassName = {
   lg: "size-5",
 }
 
-const colorPickerContentClassName = [popoverContentClassName, "flex flex-col gap-md"].join(" ")
+// The panel is portaled, so it carries data-disabled itself. A disabled picker opened from code (open or defaultOpen)
+// dims as a whole, swatches and color area included, instead of showing full color.
+const colorPickerContentClassName = [popoverContentClassName, "flex flex-col gap-md data-disabled:opacity-disabled"].join(" ")
 
 // Touch-none: a drag on the area or the bar must not scroll the page or swipe the Sheet closed.
 const colorPickerAreaClassName = "relative aspect-8/5 w-full shrink-0 cursor-crosshair touch-none rounded-inner"
@@ -687,6 +690,7 @@ function ColorPicker({
             <PopoverContent
               data-slot="color-picker-content"
               data-invalid={panelInvalid}
+              data-disabled={disabled ? "" : undefined}
               align={align}
               className={colorPickerContentClassName}
               onOpenAutoFocus={(e) => {
@@ -707,10 +711,11 @@ function ColorPicker({
             <SheetContent
               data-slot="color-picker-content"
               data-invalid={panelInvalid}
+              data-disabled={disabled ? "" : undefined}
               side="bottom"
               size="lg"
               aria-describedby={undefined}
-              className="gap-md"
+              className="gap-md data-disabled:opacity-disabled"
               onOpenAutoFocus={(e) => {
                 e.preventDefault()
                 areaThumbRef.current?.focus()

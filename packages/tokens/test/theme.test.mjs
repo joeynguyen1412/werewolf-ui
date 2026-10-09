@@ -434,20 +434,73 @@ test('orange seed #fb6e00, dark: dark text costs the accent its shade, so the hi
   assert.ok(d >= GLOSS_MIN_DELTA_L, `lightness change ${d.toFixed(3)}`);
 });
 
-test('glass: primary text 7:1 and secondary 4.5:1 over a black and a white backdrop, every sample seed, both modes', async () => {
-  for (const accent of SAMPLES) {
-    const out = await buildSeed(accent, 0.25);
+// Glass (spec 2026-10-09): each material fill keeps primary and secondary text at 4.5:1 over a pure black and a pure
+// white backdrop, blur not counted, and its alpha is the exact minimum rounded up to 0.05.
+const MATERIAL_FILLS = { thin: 'color-background-surface', thick: 'color-background-raised', refract: 'color-background-raised' };
+const MATERIAL_TEXTS = ['color-text-primary', 'color-text-secondary'];
+// Lowest alpha (0.0001 steps) of `tint` at which every text keeps 4.5:1 over black and white, unrounded compositing.
+const exactMinAlpha = (tint, texts) => {
+  const c = parse(tint);
+  const over = (a, v) => formatHex({ mode: 'rgb', r: c.r * a + v * (1 - a), g: c.g * a + v * (1 - a), b: c.b * a + v * (1 - a) });
+  for (let a = 0; a <= 1; a = Math.round((a + 0.0001) * 1e4) / 1e4) {
+    if (texts.every((fg) => [0, 1].every((v) => wcagContrast(fg, over(a, v)) >= 4.5))) return a;
+  }
+  return 1;
+};
+// The 0.05 step a fill must sit on: the exact minimum rounded up. The generator checks each step at the 8-bit alpha
+// just under it (0.85 -> 216/255), so a minimum within one 8-bit step under a 0.05 mark may take the next step.
+const stepsFor = (a) => {
+  const up = Math.min(1, Math.ceil(a * 20 - 1e-9) / 20);
+  return Math.floor(up * 255) / 255 - a < 1.5 / 255 ? [up, Math.min(1, Math.round((up + 0.05) * 100) / 100)] : [up];
+};
+
+test('material: primary and secondary text 4.5:1 over a black and a white backdrop, every sample seed x gray-tint, both modes', async () => {
+  for (const accent of SAMPLES) for (const grayTint of [0, 0.5, 1]) {
+    const out = await buildSeed(accent, grayTint);
     for (const mode of MODES) {
       const t = out[mode].tokens;
-      const glass = t['color-background-glass'];
-      assert.match(glass, /^#[0-9a-f]{8}$/, `${accent} ${mode}: glass must be translucent, got ${glass}`);
-      for (const backdrop of ['#000000', '#ffffff']) {
-        const shown = blend(glass, backdrop);
-        for (const [fg, min] of [['color-text-primary', 7], ['color-text-secondary', 4.5]]) {
-          const r = wcagContrast(t[fg], shown);
-          assert.ok(r >= min, `${accent} ${mode}: ${fg} on glass over ${backdrop} = ${r.toFixed(2)} < ${min}`);
+      for (const [level, base] of Object.entries(MATERIAL_FILLS)) {
+        const fill = t[`color-background-material-${level}`];
+        assert.match(fill, /^#[0-9a-f]{8}$/, `${accent} ${mode}: material-${level} must be translucent, got ${fill}`);
+        assert.equal(fill.slice(0, 7), t[base], `${accent} ${mode}: material-${level} is ${base} with alpha`);
+        for (const backdrop of ['#000000', '#ffffff']) {
+          const shown = blend(fill, backdrop);
+          for (const fg of MATERIAL_TEXTS) {
+            const r = wcagContrast(t[fg], shown);
+            assert.ok(r >= 4.5, `${accent} ${mode}: ${fg} on material-${level} over ${backdrop} = ${r.toFixed(2)} < 4.5`);
+          }
         }
+        // The alpha is the exact minimum rounded up to the next 0.05, nothing more.
+        const alpha = parseInt(fill.slice(7), 16) / 255;
+        const a = exactMinAlpha(t[base], MATERIAL_TEXTS.map((k) => t[k]));
+        const step = Math.round(alpha * 20) / 20;
+        assert.ok(stepsFor(a).includes(step), `${accent} ${mode}: material-${level} alpha ${alpha.toFixed(3)}, exact minimum ${a}`);
       }
+      assert.equal(t['color-background-material-refract'], t['color-background-material-thick'], `${mode}: refract = thick`);
+    }
+  }
+});
+
+test('material: default seed values (spec 2026-10-09 table)', async () => {
+  const out = await buildSeed('#111111', 0);
+  const want = {
+    light: { thin: '#fafafae6', thick: '#ffffffd9', edge: '#ffffff99', highlight: '#ffffffcc' },
+    dark: { thin: '#111111d9', thick: '#181818e6', edge: '#ffffff1f', highlight: '#ffffff29' },
+  };
+  for (const mode of MODES) {
+    const t = out[mode].tokens;
+    assert.equal(t['color-background-material-thin'], want[mode].thin, `${mode} thin`);
+    assert.equal(t['color-background-material-thick'], want[mode].thick, `${mode} thick`);
+    assert.equal(t['color-border-material-edge'], want[mode].edge, `${mode} edge`);
+    assert.equal(t['color-overlay-highlight-on-material'], want[mode].highlight, `${mode} highlight`);
+    assert.equal(t['blur-material-thin'], '12px');
+    assert.equal(t['blur-material-thick'], '20px');
+    assert.equal(t['blur-material-refract'], '20px');
+    assert.deepEqual(['thin', 'thick', 'refract'].map((l) => Number(t[`saturate-material-${l}`])), [1.4, 1.6, 1.8]);
+    for (const n of Object.keys(t)) {
+      assert.ok(!n.startsWith('opacity-material'), `${mode}: ${n} must not ship (alpha is baked into the material colors)`);
+      assert.ok(!/glass/.test(n), `${mode}: old glass token ${n} still ships`);
+      if (n.startsWith('blur-material')) assert.ok(parseFloat(t[n]) <= 20, `${n} above the 20px cap`);
     }
   }
 });

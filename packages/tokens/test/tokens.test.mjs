@@ -60,17 +60,22 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       assert.equal(hue.length, 45);
       const status = STATUS.flatMap((s) => [`color-${s}`, `color-background-${s}`, `color-border-${s}`, `color-text-${s}`]);
       const onStatus = STATUS.flatMap((s) => [`color-text-on-${s}`, `color-icon-on-${s}`]);
-      const states = ['color-background-disabled', 'color-icon-disabled', 'color-background-glass', 'color-border-glass',
+      const states = ['color-background-disabled', 'color-icon-disabled',
         ...['accent', ...STATUS].flatMap((s) => [`color-overlay-hover-on-${s}`, `color-overlay-pressed-on-${s}`])];
-      assert.equal(states.length, 14);
+      assert.equal(states.length, 12);
+      // Glass (2026-10-09): three material fills, the edge highlight and the top highlight. They replace the old
+      // color-background-glass and color-border-glass.
+      const material = [...['thin', 'thick', 'refract'].map((l) => `color-background-material-${l}`),
+        'color-border-material-edge', 'color-overlay-highlight-on-material'];
       const gloss = ['accent', 'danger'].flatMap((s) => [`color-overlay-highlight-on-${s}`, `color-overlay-shade-on-${s}`]);
-      const all = [...core, ...hue, ...status, ...onStatus, ...states, ...gloss];
+      const all = [...core, ...hue, ...status, ...onStatus, ...states, ...gloss, ...material];
       for (const k of all) assert.ok(t[k], `${mode}: missing ${k}`);
       // 26 core + 45 hue = 71, plus 12 status aliases, 6 on-status foregrounds, and 12 for disabled, glass and
       // solid hover/pressed overlays = 101, plus 4 gloss layers (highlight and shade on accent and danger) = 105, plus
-      // the info set (solid, soft fill, border, text, text-on, icon-on, hover-on, pressed-on) = 113 color tokens per mode.
+      // the info set (solid, soft fill, border, text, text-on, icon-on, hover-on, pressed-on) = 113, minus the 2 old
+      // glass colors, plus the 5 material colors = 116 color tokens per mode.
       const colorNames = Object.keys(t).filter((k) => k.startsWith('color-'));
-      assert.equal(colorNames.length, 113, `${mode}: color token count`);
+      assert.equal(colorNames.length, 116, `${mode}: color token count`);
       assert.deepEqual(new Set(colorNames), new Set(all), `${mode}: unexpected color tokens`);
       assert.ok(!Object.keys(t).some((k) => k.startsWith('_derived')), 'internal tokens leaked');
 

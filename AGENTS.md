@@ -129,6 +129,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Solid and soft fills differ by name: `bg-red` is the solid (text only with `text-text-on-red`), `bg-background-red` the soft fill for badges.
 - Scales: `rounded-element`, `shadow-med`, `font-medium`, `text-sm` (from `font-size-sm`), `text-heading-1` (size, leading and weight in one), `h-element-md`, `duration-medium`, `ease-enter`, `backdrop-blur-lg`, `scale-pressed`, `opacity-pending`. Plain `border` is `border-width`.
 - Tailwind's own palette, radius, shadow, font weight and type scales are cleared: `bg-red-500`, `text-white`, `rounded-lg`, `font-bold` produce no CSS.
+- Glass (pending review): `material-thin` (bars), `material-thick` (sheets, popovers, dialogs, menus), `material-refract` (fixed-size elements only). One class draws fill, blur, saturation, highlights and the solid fallbacks; the material colors have no `bg-*` class. Refraction only after `enableMaterialRefraction()` (`registry/werewolf/lib/material.ts`). Rules: DESIGN.md 7.2 and 15 rule 20.
 - Gloss (pending review): `gloss-on-accent` and `gloss-on-danger` draw the sheen and inner edges of the glossy Button variants, with `shadow-med`. Only Button uses them; don't add gloss to other components or use `color-overlay-highlight-*` / `-shade-*` as fills.
 - Hover and pressed: `hover:overlay-hover active:overlay-pressed` on neutral fills, `hover:overlay-hover-on-accent active:overlay-pressed-on-accent` (and `-on-danger`, ...) on solids. There is no `bg-overlay-hover`.
 - Focus: `focus-visible:focus-ring` (width, offset, color and style in one class). Don't build it from `outline-*` classes, and don't use `transition-colors` on focusable elements (it fades the ring in from the text color).
@@ -209,6 +210,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Solid hover/pressed overlays, disabled and glass colors (12 more, 101 color tokens per mode with border-control, pink and text-on-<hue>) | Pending review | `packages/tokens/src/theme.mjs` |
 | Gloss layers for the glossy Button variants (4 more, 105 color tokens per mode) and the `gloss-on-<solid>` utility | Pending review | `packages/tokens/src/theme.mjs`, `packages/tokens/src/tailwind.mjs` |
 | Danger solid darkened for white text and icons; `info` status tokens from blue (8 more, 113 color tokens per mode) | Pending review | `packages/tokens/src/theme.mjs`, `tokens/alias.json` |
+| Glass (material) levels: `blur-material-*`, `saturate-material-*`, 5 material colors (116 color tokens per mode), `material-*` utilities, the refraction check; replace the glass colors | Pending review | `packages/tokens/src/theme.mjs`, `packages/tokens/src/tailwind.mjs`, `registry/werewolf/lib/material.ts`, DESIGN.md 5.8, 7.2, 15 rule 20 |
 | Native overlay blend helper | Planned | not in build |
 | Tailwind v4 output | Pending review | `packages/tokens/src/tailwind.mjs` |
 | Display P3 output | Planned | not in build |

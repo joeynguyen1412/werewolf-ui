@@ -58,6 +58,10 @@ export const STATE_VARIANT: Record<string, string> = {
   indeterminate: "aria-[checked=mixed]:",
 }
 
+// Parts rendered in a portal (a Popover or Sheet panel), outside the root that carries the state attribute. The
+// component copies the attribute onto the part, so the state reads it on the part itself: data-disabled:, not in-.
+const PORTALED_PARTS = new Set(["content"])
+
 const PART_VARIANT: Record<string, string> = {
   root: "",
   icon: "[&_svg]:",
@@ -255,6 +259,9 @@ export function utilityFor(property: string, token: string): string {
       return `scale-${strip(token, "scale-")}`
     case "backdrop-blur":
       return `backdrop-blur-${strip(token, "blur-")}`
+    // Role opacity tokens only (opacity-pending, opacity-disabled, opacity-subtle).
+    case "opacity":
+      return `opacity-${strip(token, "opacity-")}`
     case "box-shadow":
       // shadow-* tokens already match the Tailwind class name.
       return token
@@ -280,7 +287,8 @@ export function utilityFor(property: string, token: string): string {
  * component sets as a data attribute on its root (a disabled label has no :disabled) reads that attribute:
  * data-disabled:text-text-disabled on the root, in-data-disabled:text-text-disabled on a part inside it. A part that
  * is drawn by the root's own classes, such as its icons or its ::before, reads the attribute on the root without in-,
- * because the class sits on the root itself.
+ * because the class sits on the root itself. A portaled part (content) carries the attribute itself, so it reads it
+ * without in- too.
  */
 export function classFor({
   state,
@@ -302,7 +310,7 @@ export function classFor({
   const stateVariant = !state
     ? ""
     : stateAttribute
-      ? `${part === "root" || PART_VARIANT[part] !== "" ? "" : "in-"}${stateAttribute}:`
+      ? `${part === "root" || PART_VARIANT[part] !== "" || PORTALED_PARTS.has(part) ? "" : "in-"}${stateAttribute}:`
       : states.map((s) => `${WRAPPER_PARTS.has(part) ? "has-" : ""}${STATE_VARIANT[s]}`).join("")
   return `${motion}${stateVariant}${PART_VARIANT[part]}${utilityFor(property, token)}`
 }

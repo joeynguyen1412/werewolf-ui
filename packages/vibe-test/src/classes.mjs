@@ -26,7 +26,7 @@ export const CLASS_VARIANTS = {
 export const CLASS_SKIP_PROMPTS = new Set(['p10-theme']);
 
 const PREFIX = { 'background-color': 'bg', 'text-color': 'text', 'border-color': 'border', 'outline-color': 'outline', 'ring-color': 'ring', 'placeholder-color': 'placeholder', fill: 'fill', stroke: 'stroke' };
-// The word a short alias drops per namespace: bg-background-surface -> bg-surface, ring-border-glass -> ring-glass.
+// The word a short alias drops per namespace: bg-background-surface -> bg-surface, border-border-strong -> border-strong.
 const DOUBLED = { 'background-color': 'background', 'text-color': 'text', 'border-color': 'border', 'ring-color': 'border', 'placeholder-color': 'text', stroke: 'border' };
 
 /**
@@ -61,6 +61,9 @@ export function classList(tokens, { short = false } = {}) {
     const v = tokens[n];
     let m;
     if ((m = /^color-(overlay-(?:hover|pressed)(?:-on-[a-z]+)?)$/.exec(n))) add(m[1], `${v} layered over the fill`);
+    // Glass: one class per level draws the fill, blur, saturation, highlights and fallbacks; the highlight has no class.
+    else if ((m = /^color-background-material-([a-z]+)$/.exec(n))) add(`material-${m[1]}`, `${v} fill, backdrop blur ${tokens[`blur-material-${m[1]}`]} and saturate ${tokens[`saturate-material-${m[1]}`]}, edge and top highlights, solid fallback`);
+    else if (n === 'color-overlay-highlight-on-material' || n === 'color-border-material-edge') continue;
     else if ((m = /^color-overlay-highlight-on-([a-z]+)$/.exec(n))) add(`gloss-on-${m[1]}`, `sheen ${v} to ${tokens[`color-overlay-shade-on-${m[1]}`]} with inner edges`);
     else if ((m = /^font-family-(.+)$/.exec(n))) add(`font-${m[1]}`, v);
     else if ((m = /^font-size-(.+)$/.exec(n))) add(`text-${m[1]}`, v);
