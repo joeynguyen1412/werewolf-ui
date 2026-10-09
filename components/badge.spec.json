@@ -28,6 +28,7 @@
         "destructive",
         "success",
         "warning",
+        "info",
         "red",
         "orange",
         "yellow",
@@ -38,7 +39,7 @@
         "pink"
       ],
       "default": "default",
-      "description": "default is a neutral gray label. accent uses the muted accent. outline has no fill, only a thin border. destructive, success and warning show a status. red, orange, yellow, green, teal, blue, purple and pink mark a category. Every filled variant pairs the soft background with its matching text color, never the solid."
+      "description": "default is a neutral gray label. accent uses the muted accent. outline has no fill, only a thin border. destructive, success, warning and info show a status. red, orange, yellow, green, teal, blue, purple and pink mark a category. Every filled variant pairs the soft background with its matching text color, never the solid."
     }
   },
   "slots": {
@@ -120,6 +121,15 @@
             "color": "color-text-warning"
           }
         },
+        "info": {
+          "root": {
+            "background-color": "color-background-info",
+            "color": "color-text-info"
+          },
+          "icon": {
+            "color": "color-text-info"
+          }
+        },
         "red": {
           "root": {
             "background-color": "color-background-red",
@@ -197,7 +207,7 @@
   },
   "guidelines": {
     "do": [
-      "Use the status variants (destructive, success, warning) for state, and hues for categories.",
+      "Use the status variants (destructive, success, warning, info) for state, and hues for categories.",
       "Keep labels short: Beta, Failed, New.",
       "Show at most one status badge per row or card.",
       "Put the icon (12px, regular) before the label.",
@@ -219,6 +229,10 @@
     {
       "title": "With icon",
       "code": "<Badge variant=\"success\">\n  <CheckIcon size={12} weight=\"regular\" />\n  Ready\n</Badge>"
+    },
+    {
+      "title": "Info",
+      "code": "<Badge variant=\"info\">Scheduled</Badge>"
     }
   ]
 }

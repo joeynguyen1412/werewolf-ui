@@ -32,7 +32,7 @@
   "anatomy": {
     "root": "Toast: the raised surface with a border, radius-container and shadow-med, px-lg py-md, gap-md between its parts.",
     "viewport": "Toaster: the stack in the end corner at the bottom of the screen, 384px wide at most, gap-sm between toasts, p-lg from the edges.",
-    "icon": "The status icon for success, danger and warning: Phosphor, 16px, regular, in the status text color, level with the title.",
+    "icon": "The status icon for success, danger, warning and info: Phosphor, 16px, regular, in the status text color, level with the title.",
     "title": "What happened: 14px medium primary text.",
     "description": "Optional second line: 13px secondary text.",
     "action": "ToastAction: one small secondary Button, such as Undo.",
@@ -46,10 +46,11 @@
         "default",
         "success",
         "danger",
-        "warning"
+        "warning",
+        "info"
       ],
       "default": "default",
-      "description": "default has no icon. success, danger and warning add their status icon; the surface stays neutral."
+      "description": "default has no icon. success, danger, warning and info add their status icon; the surface stays neutral."
     },
     "title": {
       "type": "node",
@@ -152,6 +153,11 @@
           "icon": {
             "color": "color-text-warning"
           }
+        },
+        "info": {
+          "icon": {
+            "color": "color-text-info"
+          }
         }
       }
     },
@@ -201,6 +207,10 @@
     {
       "title": "Failed",
       "code": "<Toaster>\n  <Toast open={open} onOpenChange={setOpen} variant=\"danger\" title=\"Upload failed\" description=\"The file is larger than 25 MB.\" />\n</Toaster>"
+    },
+    {
+      "title": "Info",
+      "code": "<Toaster>\n  <Toast open={open} onOpenChange={setOpen} variant=\"info\" title=\"Export started\" description=\"The file downloads when it is ready.\" />\n</Toaster>"
     }
   ]
 }

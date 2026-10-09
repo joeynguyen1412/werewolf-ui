@@ -93,7 +93,9 @@ test("Toast examples remain readable after their automatic close timers", async 
   vi.useFakeTimers()
   await renderDoc(SPECS.toast)
   const examples = container?.querySelector('section[aria-labelledby="examples"]')
-  expect(examples?.querySelectorAll('[data-slot="toast"]')).toHaveLength(3)
+  // One toast per example.
+  const count = SPECS.toast.examples.length
+  expect(examples?.querySelectorAll('[data-slot="toast"]')).toHaveLength(count)
   await act(async () => { await vi.advanceTimersByTimeAsync(10000) })
-  expect(examples?.querySelectorAll('[data-slot="toast"][data-state="open"]')).toHaveLength(3)
+  expect(examples?.querySelectorAll('[data-slot="toast"][data-state="open"]')).toHaveLength(count)
 })

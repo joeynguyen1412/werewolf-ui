@@ -428,3 +428,7 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 
 - Alert: the banner pads `px-lg py-md` instead of `p-lg`, per DESIGN.md rule 7 (vertical padding around text is one step smaller), as Toast already does. 4px less height at the top and bottom. Spec updated. No props removed.
 - Alert (Designer call, wave 2): the status color is only on the icon. Title and body are `color-text-primary` (the title keeps font-weight-medium), and the close icon is `color-icon-primary`. The icon is 16px, not 20px, in a box one line tall (`h-lh`) so it stays level with the first line of the title. The fill and border keep the status soft pair. Spec and tests updated.
+
+## 2026-10-09: info variant for Badge and Toast
+
+- Badge and Toast (Designer call): both gain an `info` variant using the info tokens from #104, for parity with Alert. Badge `info` is the soft pair like the other status variants: `bg-background-info`, `text-text-info`, and the icon in `text-text-info`. Like `destructive`, `success` and `warning`, it is a named status alias (it matches `blue` today). Toast `info` adds Phosphor's Info icon in `color-text-info`; the surface stays neutral. Specs, tests and examples updated. No props removed.

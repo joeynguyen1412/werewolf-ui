@@ -731,7 +731,7 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "A short message after an action, in the corner of the screen: mount one Toaster at the root and call toast({ title, description, variant, action, duration }). Variants: default, success, danger, warning. Also Toast, ToastTitle, ToastDescription, ToastAction (altText required), ToastClose for toasts shown with state.",
+      "description": "A short message after an action, in the corner of the screen: mount one Toaster at the root and call toast({ title, description, variant, action, duration }). Variants: default, success, danger, warning, info. Also Toast, ToastTitle, ToastDescription, ToastAction (altText required), ToastClose for toasts shown with state.",
       "categories": [
         "Overlays"
       ],
