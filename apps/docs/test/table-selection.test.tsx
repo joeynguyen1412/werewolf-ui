@@ -89,7 +89,8 @@ describe("TableSelection in the browser", () => {
   const row = (label: string) => container.querySelector<HTMLButtonElement>(`[aria-label="Select ${label}"]`)!
   const bar = () => container.querySelector<HTMLElement>("[data-slot=table-selection-bar]")
   const button = (name: string) => [...container.querySelectorAll("button")].find((b) => b.textContent === name)
-  const status = () => container.querySelector('[role="status"]')!.textContent
+  // The selection count, not the Table's own pending status.
+  const status = () => container.querySelector('[role="status"]:not([data-slot=table-pending-status])')!.textContent
 
   test("each row checkbox is named after its label", () => {
     act(() => root.render(<Members />))

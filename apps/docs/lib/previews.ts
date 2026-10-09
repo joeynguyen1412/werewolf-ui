@@ -3,7 +3,7 @@
 // tree is rendered and printed, so the code under the preview is always what is on screen.
 import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
-import { importsFor, sampleUser } from "@/lib/example-scope"
+import { importsFor, samplePhoto, sampleUser } from "@/lib/example-scope"
 
 export type Control =
   | {
@@ -147,6 +147,19 @@ const TEMPLATES: Record<string, Template> = {
       dismissLabel: v.dismissible === true ? "Dismiss notification" : undefined,
       onDismiss: v.dismissible === true ? { ref: "dismissAlert" } : undefined,
     }, String(v.body))],
+  },
+  image: {
+    // loaded off shows the frame before the image arrives: only the blurred copy. blurred off drops placeholderSrc,
+    // so the frame shows the gray fill.
+    content: [toggle("loaded", true), toggle("blurred", true), choice("ratio", ["16 / 9", "4 / 3", "1 / 1"], "16 / 9")],
+    replaces: ["src", "alt", "placeholderSrc", "ratio"],
+    build: (_spec, v) => [el("Image", {
+      src: v.loaded === true ? { ref: "photo.src" } : undefined,
+      placeholderSrc: v.blurred === true ? { ref: "photo.placeholder" } : undefined,
+      alt: { ref: "photo.alt" },
+      ratio: String(v.ratio),
+      className: "w-80",
+    })],
   },
   kbd: {
     content: [text("key", "K")],
@@ -823,8 +836,9 @@ const TEMPLATES: Record<string, Template> = {
     content: [],
     propDefaults: { lines: "2" },
     build: (spec, v) => {
-      const { lines, ...attrs } = propAttrs(spec, v)
-      if (v.shape === "circular") return [el("Skeleton", attrs)]
+      const { lines, size, ...attrs } = propAttrs(spec, v)
+      if (v.shape === "circular") return [el("Skeleton", { ...attrs, size })]
+      if (v.shape === "control") return [el("Skeleton", { ...attrs, size, className: "w-64" })]
       if (v.shape === "rectangular") return [el("Skeleton", { ...attrs, className: "w-64" })]
       const count = Number(lines)
       return [el("Skeleton", { ...attrs, lines: Number.isInteger(count) && count > 1 ? count : undefined, className: "w-64 text-sm" })]
@@ -1116,6 +1130,7 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   "radio-group": new Set(["name", "required"]),
   select: new Set(["name", "required"]),
   separator: new Set(["decorative"]),
+  skeleton: new Set(["label"]),
   slider: new Set(["name"]),
   spinner: new Set(["label"]),
   switch: new Set(["name", "value", "required"]),
@@ -1174,7 +1189,9 @@ export function inactiveControls(name: string, values: Values): Set<string> {
       ...(values.mode !== "range" ? ["rangeStartLabel", "rangeEndLabel"] : []),
     ])
   }
-  if (name === "skeleton" && values.shape !== "text") return new Set(["lines"])
+  if (name === "skeleton") {
+    return new Set([...(values.shape !== "text" ? ["lines"] : []), ...(values.shape !== "circular" && values.shape !== "control" ? ["size"] : [])])
+  }
   if (name === "field" && values.required === true) return new Set(["optional"])
   if (name === "token") {
     return new Set([...(values.removable !== true ? ["removeLabel"] : []), ...(values.avatar === true ? ["icon"] : [])])
@@ -1243,6 +1260,7 @@ export function previewCode(tree: JsxNode[]): string {
   const usesState = roots.has("open") || roots.has("commandOpen") || roots.has("openCommand")
   const setup = [
     ...(roots.has("user") ? [`const user = { name: ${JSON.stringify(sampleUser.name)} }`] : []),
+    ...(roots.has("photo") ? [`const photo = ${JSON.stringify(samplePhoto, null, 2).replace(/"(\w+)":/g, "$1:")}`] : []),
     ...(roots.has("open") ? [`const [open, setOpen] = useState(true)`] : []),
     ...(roots.has("commandOpen") || roots.has("openCommand") ? [
       `const [commandOpen, setCommandOpen] = useState(false)`,

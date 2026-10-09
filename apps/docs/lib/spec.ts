@@ -146,6 +146,11 @@ const PART_VARIANT: Record<string, string> = {
   hueThumb: "",
   hexField: "",
   swatches: "",
+  // Skeleton text: the bar drawn as a ::before, one em tall, in the middle of a box one line tall.
+  bar: "before:",
+  // Image: the photo, and the small blurred copy under it that shows until the photo loads.
+  image: "",
+  blurred: "",
 }
 
 // Parts drawn by a wrapper around a native control. The control's state shows on the wrapper through :has(), so
@@ -153,7 +158,8 @@ const PART_VARIANT: Record<string, string> = {
 const WRAPPER_PARTS = new Set(["group", "groupIcon"])
 
 // Properties that move things. They only apply when the user has not asked for reduced motion.
-const MOTION = new Set(["scale"])
+// animation-duration: a loop (the Skeleton pulse) does not run at all under reduced motion.
+const MOTION = new Set(["scale", "animation-duration"])
 
 const strip = (token: string, prefix: string) => {
   if (!token.startsWith(prefix)) throw new Error(`expected a ${prefix}* token, got ${token}`)
@@ -254,6 +260,13 @@ export function utilityFor(property: string, token: string): string {
       return token
     case "transition-duration":
       return `duration-${strip(token, "duration-")}`
+    // The pulse takes its cycle from duration-loop (animate-pulse reads it in the token build). No other loop yet.
+    case "animation-duration":
+      if (token !== "duration-loop") throw new Error(`animation-duration only takes duration-loop, got ${token}`)
+      return "animate-pulse"
+    // A blur filter on the element itself (the blurred copy under an Image), not a backdrop.
+    case "filter-blur":
+      return `blur-${strip(token, "blur-")}`
     case "transition-timing-function":
       return `ease-${strip(token, "ease-")}`
     default:

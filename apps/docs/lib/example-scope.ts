@@ -126,7 +126,7 @@ import {
   SidebarSection,
   SidebarTrigger,
 } from "@/registry/werewolf/ui/sidebar"
-import { Skeleton } from "@/registry/werewolf/ui/skeleton"
+import { Skeleton, SkeletonGroup } from "@/registry/werewolf/ui/skeleton"
 import { Slider } from "@/registry/werewolf/ui/slider"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
 import { Switch } from "@/registry/werewolf/ui/switch"
@@ -153,6 +153,7 @@ import { Tooltip } from "@/registry/werewolf/ui/tooltip"
 
 import { Alert } from "@/registry/werewolf/ui/alert"
 import { Kbd, KbdGroup } from "@/registry/werewolf/ui/kbd"
+import { Image } from "@/registry/werewolf/ui/image"
 import { Toggle } from "@/registry/werewolf/ui/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
 import { Link } from "@/registry/werewolf/ui/link"
@@ -173,6 +174,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   ToggleGroupItem: { component: ToggleGroupItem, from: ui("toggle-group") },
   ToggleGroup: { component: ToggleGroup, from: ui("toggle-group") },
   Toggle: { component: Toggle, from: ui("toggle") },
+  Image: { component: Image, from: ui("image") },
   KbdGroup: { component: KbdGroup, from: ui("kbd") },
   Kbd: { component: Kbd, from: ui("kbd") },
   Alert: { component: Alert, from: ui("alert") },
@@ -282,6 +284,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   SidebarSection: { component: SidebarSection, from: ui("sidebar") },
   SidebarItem: { component: SidebarItem, from: ui("sidebar") },
   Skeleton: { component: Skeleton, from: ui("skeleton") },
+  SkeletonGroup: { component: SkeletonGroup, from: ui("skeleton") },
   Slider: { component: Slider, from: ui("slider") },
   Spinner: { component: Spinner, from: ui("spinner") },
   Switch: { component: Switch, from: ui("switch") },
@@ -339,6 +342,14 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
 // Sample data a preview may read, such as alt={user.name} on Avatar. The printed code declares the same value.
 export const sampleUser = { name: "Ada Lovelace" }
 
+// A self-made illustration in apps/docs/public for the Image preview, with its 16 by 9 blurred copy inlined as a data
+// URL (about 100 bytes), the way an app would store it next to the image.
+export const samplePhoto = {
+  src: "/preview/image.webp",
+  placeholder: "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoQAAkAA4BaJQBOgCIfphDw8AD+vHG0aMGwi8/yX2fQS0b/tpRtPIXVO/hCeZK3qAA=",
+  alt: "Hills at dusk under a pink sky",
+}
+
 // Handlers an example or preview may name, such as onRemove={removeToken}. The docs render examples without app
 // state, so they do nothing (pageHref only makes a same-page link); the printed code shows where the app's own
 // handler goes. The sample data rides along, so every render scope has it.
@@ -358,6 +369,7 @@ export const exampleHandlers = {
   saveColor: () => {},
   pageHref: (page: number) => `#page-${page}`,
   user: sampleUser,
+  photo: samplePhoto,
 }
 
 export const scopeComponents = Object.fromEntries(Object.entries(exampleScope).map(([n, s]) => [n, s.component]))

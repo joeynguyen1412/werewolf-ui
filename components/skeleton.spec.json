@@ -2,21 +2,23 @@
   "$schema": "./spec.schema.json",
   "name": "skeleton",
   "title": "Skeleton",
-  "description": "A gray block that holds the place of content while it loads, in the shape of what will replace it: a line of text, an avatar, an image. It pulses unless the user asked for reduced motion.",
+  "description": "A gray block that holds the place of content while it loads, in the shape and size of what will replace it: a line of text, an avatar, a control, an image. It pulses unless the user asked for reduced motion.",
   "status": "draft",
   "element": "div",
   "a11y": {
     "role": "none",
     "keyboard": [],
     "notes": [
-      "Hidden from screen readers (aria-hidden). Set aria-busy=\"true\" on the region that loads, and remove it when the content is in.",
-      "The pulse is an opacity change, and it stops under prefers-reduced-motion; the block stays.",
+      "Hidden from screen readers (aria-hidden). The region that loads sets aria-busy=\"true\" and says \"Loading\" in a polite status; SkeletonGroup does both. Remove both when the content is in.",
+      "The pulse is an opacity loop timed by duration-loop, and it does not run at all under prefers-reduced-motion; the block stays.",
       "Never focusable. Controls in the loading region stay out of the tab order until they exist."
     ]
   },
   "anatomy": {
-    "root": "The block: the soft gray fill. text is 1em tall and full width with inner corners; circular is a 32px circle; rectangular is full width at 16 by 9 with element corners.",
-    "lines": "With lines: the column that holds the lines, gap-sm, the last line two thirds wide."
+    "root": "The block in the soft gray fill. text is a box one line tall (the line height of its font size) with a bar one em tall in the middle, inner corners; circular is an Avatar-sized circle; control is a control-sized block (element height, element corners); rectangular is full width at 16 by 9 with element corners.",
+    "bar": "text only: the bar inside the line box, drawn as a ::before.",
+    "lines": "With lines: the column that holds the lines, with no gap, so it is as tall as the same number of real lines. The last line is two thirds wide.",
+    "group": "SkeletonGroup: the region that loads, with aria-busy, and a visually hidden polite status next to it that reads label."
   },
   "props": {
     "shape": {
@@ -24,10 +26,21 @@
       "values": [
         "text",
         "circular",
-        "rectangular"
+        "rectangular",
+        "control"
       ],
       "default": "text",
-      "description": "text stands in for one line of the text around it; circular for an avatar; rectangular for an image or a block of media."
+      "description": "text stands in for one line of the text around it; circular for an avatar; control for a Button, Input or Select; rectangular for an image or a block of media."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "circular and control only. circular takes the Avatar sizes (24, 32, 40px); control the element heights, so it matches a control of the same size."
     },
     "width": {
       "type": "string",
@@ -41,6 +54,11 @@
       "type": "number",
       "default": 1,
       "description": "Text only: that many lines in a column, the last one shorter, like the end of a paragraph. className and width go on the column."
+    },
+    "label": {
+      "type": "string",
+      "default": "Loading",
+      "description": "SkeletonGroup only: what screen readers hear while the region loads."
     }
   },
   "states": [
@@ -49,53 +67,102 @@
   "tokens": {
     "base": {
       "root": {
-        "background-color": "color-background-gray"
-      },
-      "lines": {
-        "gap": "spacing-sm"
+        "animation-duration": "duration-loop"
       }
     },
     "variants": {
       "shape": {
         "text": {
-          "root": {
+          "bar": {
+            "background-color": "color-background-gray",
             "border-radius": "radius-inner"
           }
         },
         "circular": {
           "root": {
+            "background-color": "color-background-gray",
             "border-radius": "radius-full"
           }
         },
         "rectangular": {
           "root": {
+            "background-color": "color-background-gray",
+            "border-radius": "radius-element"
+          }
+        },
+        "control": {
+          "root": {
+            "background-color": "color-background-gray",
             "border-radius": "radius-element"
           }
         }
       }
-    }
+    },
+    "compoundVariants": [
+      {
+        "when": {
+          "shape": "control",
+          "size": "sm"
+        },
+        "bindings": {
+          "root": {
+            "height": "size-element-sm"
+          }
+        }
+      },
+      {
+        "when": {
+          "shape": "control",
+          "size": "md"
+        },
+        "bindings": {
+          "root": {
+            "height": "size-element-md"
+          }
+        }
+      },
+      {
+        "when": {
+          "shape": "control",
+          "size": "lg"
+        },
+        "bindings": {
+          "root": {
+            "height": "size-element-lg"
+          }
+        }
+      }
+    ]
   },
   "guidelines": {
     "do": [
-      "Match the layout of the content that replaces it, so nothing jumps when it loads.",
+      "Match the layout of the content that replaces it, so nothing jumps when it loads: text lines in the same font size, controls at the same size, the same corners.",
       "Use lines for a paragraph: the last line is shorter, like real text.",
-      "Set aria-busy on the region that loads."
+      "Wrap the region in SkeletonGroup, or set aria-busy and a polite \"Loading\" status yourself.",
+      "Show it only when loading takes longer than about 150ms, and keep it at least about 300ms once shown (useSkeletonDelay), so it never flashes.",
+      "For a tab, a page of a table or a filter, keep the previous content on screen with a pending state instead of a skeleton."
     ],
     "dont": [
       "Don't use it for an action that takes a moment, such as saving. Use Spinner.",
       "Don't use it when the amount of work is known, such as an upload. Use Progress.",
-      "Don't put text, icons or controls inside it."
+      "Don't put text, icons or controls inside it.",
+      "Don't blank content that is already on screen to show a skeleton."
     ]
   },
   "examples": [
     {
       "title": "A comment loading",
       "description": "An avatar and two lines of text, in the layout of the comment that replaces them.",
-      "code": "<div aria-busy=\"true\" className=\"flex w-full max-w-sm items-start gap-md\">\n  <Skeleton shape=\"circular\" />\n  <div className=\"flex flex-1 flex-col gap-sm text-sm\">\n    <Skeleton className=\"w-32\" />\n    <Skeleton lines={2} />\n  </div>\n</div>"
+      "code": "<SkeletonGroup className=\"flex w-full max-w-sm items-start gap-md\">\n  <Skeleton shape=\"circular\" />\n  <div className=\"flex flex-1 flex-col text-sm\">\n    <Skeleton className=\"w-32\" />\n    <Skeleton lines={2} />\n  </div>\n</SkeletonGroup>"
     },
     {
       "title": "A card loading",
-      "code": "<div aria-busy=\"true\" className=\"flex w-64 flex-col gap-md\">\n  <Skeleton shape=\"rectangular\" />\n  <Skeleton className=\"text-md w-40\" />\n</div>"
+      "code": "<SkeletonGroup className=\"flex w-64 flex-col gap-md\">\n  <Skeleton shape=\"rectangular\" />\n  <Skeleton className=\"text-md w-40\" />\n</SkeletonGroup>"
+    },
+    {
+      "title": "A form loading",
+      "description": "A label line at the label's size and a control at the field's size, so the form does not move when it arrives.",
+      "code": "<SkeletonGroup label=\"Loading settings\" className=\"flex w-64 flex-col gap-sm\">\n  <Skeleton className=\"w-24 text-sm\" />\n  <Skeleton shape=\"control\" />\n</SkeletonGroup>"
     }
   ]
 }

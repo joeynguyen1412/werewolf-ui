@@ -46,7 +46,8 @@
     "selection": "TableSelection: a column (gap-md) around the bar, the toolbars and the table. Holds the picked rows and announces their count in a status region.",
     "selectAll": "TableSelectAll: the Checkbox in the header's fit cell. On when every row on screen is picked, partly on when some are.",
     "rowSelect": "TableRowSelect: the Checkbox in a row's fit cell, named \"Select <label>\". A checked one paints its row with the muted accent.",
-    "selectionBar": "TableSelectionBar: shows only while a row is picked. The count, up to max names then +N, Select all, the app's actions, Clear selection. Border, radius-container, surface fill."
+    "selectionBar": "TableSelectionBar: shows only while a row is picked. The count, up to max names then +N, Select all, the app's actions, Clear selection. Border, radius-container, surface fill.",
+    "body": "The body rows. With pending they stay on screen and dim slightly (duration-medium); the container is marked aria-busy, with a polite status next to it."
   },
   "props": {
     "align": {
@@ -112,6 +113,16 @@
       "type": "number",
       "default": 3,
       "description": "Set on TableSelectionBar. How many names show before the rest becomes +N."
+    },
+    "pending": {
+      "type": "boolean",
+      "default": false,
+      "description": "Table: the next page, sort or filter is still loading. Change it in a transition (useTransition) so the current rows stay, and pass its isPending: the rows dim slightly and the table is marked aria-busy instead of going blank."
+    },
+    "pendingLabel": {
+      "type": "string",
+      "default": "Loading",
+      "description": "Table: read by screen readers in a polite status while pending."
     }
   },
   "slots": {
@@ -205,6 +216,10 @@
         "padding-inline": "spacing-lg",
         "padding-block": "spacing-md",
         "gap": "spacing-md"
+      },
+      "body": {
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-standard"
       }
     },
     "states": {
@@ -233,13 +248,15 @@
       "Put search and the main action in a TableToolbar above the table, and the count with Pagination in one below.",
       "Use fit for a Checkbox column and an actions column, so the data columns get the width.",
       "For rows the user picks and then acts on together, wrap the table in TableSelection; it keeps the header checkbox, the rows and the bar in step.",
-      "Put the actions on the picked rows (Export, Delete) in TableSelectionBar, as sm buttons."
+      "Put the actions on the picked rows (Export, Delete) in TableSelectionBar, as sm buttons.",
+      "When a page, sort or filter loads from the server, change it in a transition (useTransition) and pass isPending as pending: the current rows stay until the next ones arrive. Use Skeleton rows only for the first load."
     ],
     "dont": [
       "Don't wrap each row in a Card; rows are the layout.",
       "Don't center text columns; start-align them.",
       "Don't use a table for layout or for a single list of items.",
-      "Don't wire Checkbox cells by hand when TableSelection fits; the header checkbox and the bar drift out of step."
+      "Don't wire Checkbox cells by hand when TableSelection fits; the header checkbox and the bar drift out of step.",
+      "Don't empty the table or swap the rows for a spinner while the next page loads; the layout jumps and the user loses their place."
     ]
   },
   "examples": [
@@ -260,6 +277,11 @@
     {
       "title": "No results",
       "code": "<Table aria-label=\"Members\">\n  <TableHeader>\n    <TableRow>\n      <TableHead>Name</TableHead>\n      <TableHead>Role</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    <TableEmpty colSpan={2}>No members match your search.</TableEmpty>\n  </TableBody>\n</Table>"
+    },
+    {
+      "title": "Next page loading",
+      "description": "The user asked for page 2, which is still loading: page 1 stays, dimmed and marked busy. In an app, pending is the isPending of the transition that changes the page.",
+      "code": "<Table pending pendingLabel=\"Loading page 2\" aria-label=\"Invoices\">\n  <TableHeader>\n    <TableRow>\n      <TableHead>Invoice</TableHead>\n      <TableHead numeric>Amount</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    <TableRow>\n      <TableCell>INV-001</TableCell>\n      <TableCell numeric>$250.00</TableCell>\n    </TableRow>\n    <TableRow>\n      <TableCell>INV-002</TableCell>\n      <TableCell numeric>$150.00</TableCell>\n    </TableRow>\n  </TableBody>\n</Table>"
     }
   ]
 }

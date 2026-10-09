@@ -382,6 +382,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     avatar: ["alt", "src"],
     spinner: ["label"],
     separator: ["decorative"],
+    skeleton: ["label"],
     accordion: ["headingLevel"],
     dialog: ["modal"],
     popover: ["modal"],

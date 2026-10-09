@@ -16,6 +16,7 @@ import {
   TableRow,
   TableToolbar,
   tableActionsClassName,
+  tableBodyClassName,
   tableCaptionClassName,
   tableCellVariants,
   tableClassName,
@@ -47,8 +48,28 @@ describe("Table markup", () => {
         </TableBody>
       </Table>
     )
-    expect(out).toMatch(/^<div data-slot="table-container" class="relative w-full overflow-x-auto"><table data-slot="table" class="[^"]+" aria-label="Invoices">/)
+    expect(out).toMatch(
+      /^<span data-slot="table-pending-status" role="status" aria-live="polite" class="sr-only"><\/span><div data-slot="table-container" class="relative w-full overflow-x-auto [^"]*"><table data-slot="table" class="[^"]+" aria-label="Invoices">/
+    )
     expect(out).toContain('<th data-slot="table-head" scope="col"')
+  })
+
+  test("pending keeps the rows, dims the body, marks the table busy and says so in a polite status next to it", () => {
+    const rows = (
+      <TableBody>
+        <TableRow>
+          <TableCell>INV-001</TableCell>
+        </TableRow>
+      </TableBody>
+    )
+    const out = html(<Table aria-label="Invoices" pending pendingLabel="Loading page 2">{rows}</Table>)
+    expect(out).toMatch(/^<span data-slot="table-pending-status" role="status" aria-live="polite" class="sr-only">Loading page 2<\/span><div data-slot="table-container" data-pending="true" aria-busy="true" class="[^"]*data-pending:\[&amp;_tbody\]:opacity-60/)
+    expect(out).toContain("INV-001")
+    expect(html(<Table pending>{rows}</Table>)).toContain(">Loading</span>")
+    const idle = html(<Table>{rows}</Table>)
+    expect(idle).not.toContain("aria-busy")
+    expect(idle).not.toContain("data-pending=")
+    expect(tableBodyClassName.split(" ")).toEqual(expect.arrayContaining(["transition-opacity", "duration-medium", "motion-reduce:transition-none"]))
   })
 
   test("numeric cells are end-aligned, mono and tabular, on the header too", () => {
@@ -145,6 +166,7 @@ describe("Table matches components/table.spec.json", () => {
     const byPart: Record<string, Set<string>> = {
       root: new Set(tableClassName.split(" ")),
       row: new Set(tableRowClassName.split(" ")),
+      body: new Set(tableBodyClassName.split(" ")),
       head: new Set(tableHeadVariants().split(" ")),
       cell: new Set(tableCellVariants().split(" ")),
       footer: new Set(tableFooterClassName.split(" ")),
