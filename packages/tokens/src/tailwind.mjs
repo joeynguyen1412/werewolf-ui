@@ -66,7 +66,9 @@ export function bridges(names) {
   for (const n of names.filter((n) => n.startsWith('spacing-'))) {
     for (const ns of SPACING_NAMESPACES) out.push([`--${ns}-${n.slice('spacing-'.length)}`, n]); // p-md, gap-sm
   }
-  for (const n of names.filter((n) => n.startsWith('duration-'))) out.push([`--transition-duration-${n.slice('duration-'.length)}`, n]); // duration-fast
+  // duration-fast. duration-loop is the length of a repeating animation, not a transition, so it gets no duration-*
+  // class; animate-pulse reads it instead (see pulse below).
+  for (const n of names.filter((n) => n.startsWith('duration-') && n !== 'duration-loop')) out.push([`--transition-duration-${n.slice('duration-'.length)}`, n]);
   if (has('border-width')) out.push(['--default-border-width', 'border-width']); // plain `border`
   if (has('duration-fast')) out.push(['--default-transition-duration', 'duration-fast']); // plain `transition-colors`
   if (has('ease-standard')) out.push(['--default-transition-timing-function', 'ease-standard']);
@@ -101,6 +103,9 @@ export function tailwindCss({ dark, light, touch = {} }) {
 
   const native = names.filter(isNativeName).map((n) => `--${n}: ${dark[n]};`);
   const bridged = bridges(names).map(([tw, token]) => `${tw}: var(--${token});`);
+  // animate-pulse (Skeleton, indeterminate Progress) keeps its keyframes and takes its cycle from duration-loop.
+  // Components put it behind motion-safe:, so under prefers-reduced-motion it does not run at all.
+  if (names.includes('duration-loop')) bridged.push('--animate-pulse: pulse var(--duration-loop) ease-in-out infinite;');
   const layers = names.filter((n) => n.startsWith('color-') && isLayer(n.slice('color-'.length))).map((n) => n.slice('color-'.length));
   // An overlay paints over the gloss when there is one (--werewolf-gloss, set by gloss-on-*), so hovering a glossy
   // fill doesn't flatten it. Everywhere else the variable is unset and the second layer is none.

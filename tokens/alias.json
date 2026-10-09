@@ -654,6 +654,11 @@
       "$type": "duration",
       "$value": "{_derived.duration.slow}",
       "$description": "Dialogs, sheets, page-level transitions."
+    },
+    "loop": {
+      "$type": "duration",
+      "$value": "{_derived.duration.loop}",
+      "$description": "One cycle of a repeating animation, such as the Skeleton pulse. Not for transitions. Stop the loop under prefers-reduced-motion."
     }
   },
   "ease": {

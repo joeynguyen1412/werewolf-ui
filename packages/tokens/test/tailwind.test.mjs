@@ -160,3 +160,11 @@ test('a light map missing a token fails loudly', () => {
   const { 'color-accent': _, ...partial } = light;
   assert.throws(() => tailwindCss({ dark, light: partial }), /light mode is missing color-accent/);
 });
+
+test('duration-loop times the pulse loop and is not a transition duration', () => {
+  assert.equal(dark['duration-loop'], '2000ms');
+  const theme = blockOf('@theme inline');
+  assert.match(theme, /--animate-pulse: pulse var\(--duration-loop\) ease-in-out infinite;/);
+  assert.ok(!theme.includes('--transition-duration-loop'), 'duration-loop must not become a duration-* transition class');
+  assert.ok(bridges(names).every(([, token]) => token !== 'duration-loop'));
+});

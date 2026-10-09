@@ -69,6 +69,8 @@ export function classList(tokens, { short = false } = {}) {
     else if ((m = /^radius-(.+)$/.exec(n))) add(`rounded-${m[1]}`, v);
     else if ((m = /^shadow-(.+)$/.exec(n))) add(`shadow-${m[1]}`, v);
     else if ((m = /^ease-(.+)$/.exec(n))) add(`ease-${m[1]}`, v);
+    // duration-loop is a loop, not a transition: the class that reads it is animate-pulse (one cycle of the pulse).
+    else if (n === 'duration-loop') add('animate-pulse', `${v} per cycle, opacity pulse loop`);
     else if ((m = /^duration-(.+)$/.exec(n))) add(`duration-${m[1]}`, v);
     else if ((m = /^scale-(.+)$/.exec(n))) add(`scale-${m[1]}`, v);
     else if ((m = /^blur-(.+)$/.exec(n))) { add(`blur-${m[1]}`, v); add(`backdrop-blur-${m[1]}`, v); }
