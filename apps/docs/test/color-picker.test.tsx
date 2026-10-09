@@ -403,6 +403,21 @@ describe("ColorPicker in the browser", () => {
     expect(q('[data-slot="color-picker-content"]')).toBeNull()
   })
 
+  test("disabled dims the color: the trigger swatch and the whole panel take opacity-disabled", async () => {
+    await act(async () => root.render(<ColorPicker aria-label="Accent" defaultValue={VIOLET} disabled defaultOpen />))
+    const swatch = trigger().querySelector("span[style]")!
+    expect(swatch.className).toContain("in-data-disabled:opacity-disabled")
+    expect(swatch.closest("[data-disabled]")).not.toBeNull()
+    const content = q('[data-slot="color-picker-content"]')!
+    expect(content.hasAttribute("data-disabled")).toBe(true)
+    expect(content.className).toContain("data-disabled:opacity-disabled")
+  })
+
+  test("an enabled panel does not dim", async () => {
+    await act(async () => root.render(<ColorPicker aria-label="Accent" defaultValue={VIOLET} defaultOpen />))
+    expect(q('[data-slot="color-picker-content"]')!.hasAttribute("data-disabled")).toBe(false)
+  })
+
   test("invalid sets aria-invalid on the trigger and data-invalid on the root", async () => {
     await act(async () => root.render(<ColorPicker aria-label="Accent" invalid />))
     expect(trigger().getAttribute("aria-invalid")).toBe("true")

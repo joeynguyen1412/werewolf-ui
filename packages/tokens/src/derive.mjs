@@ -40,9 +40,14 @@ export function deriveColors(seed, mode) {
       ...NEUTRAL_KEYS.map((k) => [k, h(`background-${k}`)]),
       ...TEXT_KEYS.map((k) => [k, h(k)]),
       ['disabled', h('background-disabled')],
-      ['glass', h('background-glass')],
-      ['border-glass', h('border-glass')],
     ]),
+    // material (glass) levels, solved in theme.mjs; refract refers to thick in alias.json.
+    material: {
+      thin: h('background-material-thin'),
+      thick: h('background-material-thick'),
+      edge: h('border-material-edge'),
+      highlight: h('overlay-highlight-on-material'),
+    },
     accent: {
       solid: h('accent'),
       'on-solid': h('on-accent'),
@@ -136,7 +141,16 @@ export function deriveScales(seed) {
       exit: [0.3, 0, 0.8, 0.15], // accelerate: things leaving
     },
     scale: { pressed: 0.97 },
-    blur: { sm: '4px', md: '12px', lg: '24px' },
+    // Opacity by role, three steps and no free scale. Never used to make text lighter: secondary text uses the text
+    // tokens, which keep their contrast. pending: content kept on screen while the next content loads (primary text
+    // under it still reaches 4.5:1 in both modes). disabled: non-text content in a disabled control (a swatch, an
+    // image), two steps under pending so disabled never reads as loading. subtle: decorative imagery that should
+    // recede, under disabled so decoration never outweighs a control.
+    opacity: { disabled: 0.4, pending: 0.6, subtle: 0.3 },
+    // material-thick 20px is the cap for every material level (material-thin refers to blur-md in alias.json).
+    blur: { sm: '4px', md: '12px', lg: '24px', 'material-thick': '20px' },
+    // Backdrop saturate() factor per material level: keeps the colors behind the glass alive under the tint.
+    saturate: { 'material-thin': 1.4, 'material-thick': 1.6, 'material-refract': 1.8 },
     font: {
       'family-sans': ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       'family-mono': ['JetBrains Mono', 'ui-monospace', 'monospace'],
@@ -184,7 +198,7 @@ export function derivedTokens(seed, mode) {
     if (String(path.at(-1)).startsWith('family')) return 'fontFamily';
     if (path[0] === 'ease') return 'cubicBezier';
     if (path[0] === 'duration') return 'duration';
-    if (path[0] === 'scale') return 'number';
+    if (path[0] === 'scale' || path[0] === 'opacity' || path[0] === 'saturate') return 'number';
     if (typeof v === 'string' && v.startsWith('#')) return 'color';
     return 'dimension';
   };

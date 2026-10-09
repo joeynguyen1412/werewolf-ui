@@ -8,9 +8,9 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // Token bindings mirror components/table.spec.json. Rows of data edge to edge: a divider under each row, secondary
 // header text, the neutral hover overlay on body rows. No outer border or corners; put it on a surface that has them.
 const tableContainerClassName = "relative w-full overflow-x-auto"
-// pending: the next page, sort or filter is still loading. The rows on screen stay (never blanked) and dim slightly
-// with duration-medium; the container is marked aria-busy and a polite status next to it says pendingLabel.
-const tableContainerPendingClassName = "data-pending:[&_tbody]:opacity-60"
+// pending: the next page, sort or filter is still loading. The rows on screen stay (never blanked) and dim to
+// opacity-pending with duration-medium; the container is marked aria-busy and a polite status next to it says pendingLabel.
+const tableContainerPendingClassName = "data-pending:[&_tbody]:opacity-pending"
 const tablePendingStatusClassName = "sr-only"
 
 const tableClassName = "w-full caption-bottom border-collapse font-sans text-md text-text-primary"

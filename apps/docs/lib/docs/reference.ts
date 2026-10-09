@@ -48,7 +48,7 @@ export function tokensDoc(lang: Lang, dark: Tokens, light: Tokens): Doc {
   return {
     path: "/docs/tokens",
     title: dict.nav.tokens,
-    description: "Spacing, size, radius, type, motion, shadow and blur tokens with their values.",
+    description: "Spacing, size, radius, type, motion, shadow, blur, material and opacity tokens with their values.",
     intro: TOKENS_INTRO,
     sections: TOKEN_SECTIONS.map((section) => ({
       id: section.toLowerCase().replace(/[^a-z0-9]+/g, "-"),

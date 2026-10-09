@@ -147,9 +147,9 @@ Floating layers (menus, popovers, dialogs, toasts) use `ring-1 ring-border` for 
 <div className="rounded-container bg-background-raised border border-border shadow-med">...</div>
 ```
 
-Glass panels follow the same rule with `ring-border-glass`.
+Glass layers follow the same rule: `material-thick` with `ring-1 ring-border` and a `shadow-*` (rule 19).
 
-In dark mode the `shadow-*` tokens already carry the layer's edge (pending review): a darker shadow plus a 1px light line inside the top edge. Put the layer on `bg-background-raised` and use the shadow class; don't add a highlight of your own (no light `border-t`, no `inset-shadow-*`, no extra ring), or the edge shows twice. A layer that draws its own edge highlight sets `--werewolf-shadow-edge: 0 0 #0000` to drop the built-in one.
+In dark mode the `shadow-*` tokens already carry the layer's edge (pending review): a darker shadow plus a 1px light line inside the top edge. Put the layer on `bg-background-raised` and use the shadow class; don't add a highlight of your own (no light `border-t`, no `inset-shadow-*`, no extra ring), or the edge shows twice. A layer that draws its own edge highlight sets `--werewolf-shadow-edge: 0 0 #0000` to drop the built-in one; the `material-*` classes already do.
 
 The glossy Button variants (`glossy`, `destructive-glossy`) are the one control with a shadow, and they draw their own edges (pending review). Use the variant; don't build a raised control out of `shadow-*` classes and gradients.
 
@@ -203,7 +203,7 @@ Two borders and two paddings stacked inside each other waste space and blur what
 
 ### 12. Sticky bars are separated by a border
 
-A sticky header, toolbar or footer gets `border-b border-border` (or `border-t` for a footer) against the content scrolling under it. Shadows are reserved for floating layers (rule 9), and a sticky bar is not floating. If content shows through, use the glass recipe with `backdrop-blur-md`.
+A sticky header, toolbar or footer gets `border-b border-border` (or `border-t` for a footer) against the content scrolling under it. Shadows are reserved for floating layers (rule 9), and a sticky bar is not floating. If content should show through, use `material-thin`, which draws its own edge highlight and goes solid where blur is missing (rule 19).
 
 ```tsx
 // Do
@@ -276,7 +276,7 @@ Not valid: no `-xs` element size (`sm` is the smallest control that keeps the mi
 
 ### 17. Never blank content while the next content loads
 
-When the user changes page, tab, filter or page of a table, keep what is on screen until the next content is ready. Make the change in a transition (`useTransition`) and mark the region pending: `pending` on `TabsContent` and `Table` dims it slightly and sets `aria-busy`. Show a Skeleton only when there is nothing to keep (the first load), only after about 150ms, and for at least 300ms once shown (`useSkeletonDelay`), so it never flashes. Shape the skeleton like the content: text lines at the same font size (each line is `h-lh` tall), controls at the same `size` (`shape="control"`), the same corners. Wrap it in `SkeletonGroup`, which sets `aria-busy` and says "Loading" in a polite status. The pulse runs on `duration-loop` and stops under reduced motion.
+When the user changes page, tab, filter or page of a table, keep what is on screen until the next content is ready. Make the change in a transition (`useTransition`) and mark the region pending: `pending` on `TabsContent` and `Table` dims it to `opacity-pending` and sets `aria-busy`. Show a Skeleton only when there is nothing to keep (the first load), only after about 150ms, and for at least 300ms once shown (`useSkeletonDelay`), so it never flashes. Shape the skeleton like the content: text lines at the same font size (each line is `h-lh` tall), controls at the same `size` (`shape="control"`), the same corners. Wrap it in `SkeletonGroup`, which sets `aria-busy` and says "Loading" in a polite status. The pulse runs on `duration-loop` and stops under reduced motion.
 
 ```tsx
 // Do
@@ -299,6 +299,43 @@ Reserve an image's space before it loads (`ratio`, an aspect class or a height),
 <img src={post.cover} alt={post.coverAlt} />
 ```
 
+## Opacity
+
+### 19. Opacity comes from three role tokens
+
+There is no opacity scale. Use one of three tokens, by what the dim is for: `opacity-pending` on content kept on screen while the next content loads (`pending` on `TabsContent` and `Table` already applies it), `opacity-disabled` on non-text content in a disabled control whose color no token sets (a color swatch, an image, a photo avatar), `opacity-subtle` on decorative imagery that should recede. Never write another step (`opacity-50`, `opacity-[.7]`) or an alpha on a color class (`text-text-primary/60`, `bg-accent/50`). Fading something in or out goes between `opacity-0` and `opacity-100`; that hides or shows it, it doesn't dim it.
+
+Never use opacity to make text lighter. Secondary text uses `text-text-secondary` (hints and metadata `text-text-tertiary`), which are solved to keep their contrast on every background; text at an opacity takes whatever is behind it and has no checked contrast. Disabled labels and icons use `text-text-disabled` and `text-icon-disabled`, not `opacity-disabled`.
+
+```tsx
+// Do
+<p className="text-sm text-text-secondary">Updated 5 minutes ago</p>
+<span className="size-4 rounded-inner opacity-disabled" style={{ background: value }} />
+// Avoid
+<p className="text-sm text-text-primary opacity-60">Updated 5 minutes ago</p>
+<button disabled className="disabled:opacity-50">Save</button>
+```
+
+## Glass
+
+### 20. Glass only on floating layers, two at most
+
+Glass is one class per level: `material-thin` for bars (header, nav bar, tab bar), `material-thick` for sheets, popovers, dialogs and menus, `material-refract` for fixed-size elements only (tab bar, floating action button, nav bar). The class draws the fill, the blur, the edge and top highlights, and the solid fallbacks; never build glass from `bg-*`, `backdrop-blur-*` and an alpha color yourself. Its fill is just opaque enough for `text-text-primary` and `text-text-secondary` to keep 4.5:1 over anything behind it, so use only those two for text on glass.
+
+- At most two glass layers visible on a screen at once. No glass on glass beyond that, so a menu over a glass sheet is the limit.
+- Only floating and overlay layers. Never the page background, never a Card, never inside a long scrolling list or on list rows.
+- `material-refract` only on an element whose size and corner radius never change. Anything that resizes, reflows with its content or animates its size uses `material-thick`. Refraction draws only in Chromium-based browsers, after `enableMaterialRefraction()` from the `material` registry item marks the root; everywhere else it looks exactly like `material-thick`. Before a component uses it, check scrolling and animation by hand on an older iPhone and on a low-end Android phone.
+- Under reduced motion, no animated highlight: anything that moves a highlight goes behind `motion-safe:`.
+
+```tsx
+// Do
+<SheetContent className="material-thick ring-1 ring-border shadow-high">...</SheetContent>
+<header className="sticky top-0 material-thin">...</header>
+// Avoid
+<div className="bg-background-raised/60 backdrop-blur-lg">...</div>
+<li className="material-thin">...</li>
+```
+
 ## Before you hand UI back
 
 - Every value is a token class; no hex, no px outside arbitrary values the rules above show.
@@ -308,3 +345,5 @@ Reserve an image's space before it loads (`ratio`, an aspect class or a height),
 - Inner gaps are smaller than outer gaps.
 - Nested radii follow rule 10.
 - Nothing on screen goes blank while the next content loads; skeletons match the layout they stand in for (rule 17).
+- No opacity class but `opacity-pending`, `opacity-disabled`, `opacity-subtle` (and `opacity-0` / `opacity-100` for a fade), no color alpha like `/60`, and no text made lighter with opacity (rule 19).
+- At most two glass layers on a screen, only on floating layers, `material-refract` only on fixed-size elements (rule 20).

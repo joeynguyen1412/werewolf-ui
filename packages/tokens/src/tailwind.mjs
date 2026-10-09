@@ -9,21 +9,27 @@ const isLayer = (n) => /^overlay-(hover|pressed)(-on-[a-z]+)?$/.test(n);
 // Gloss layers (color-overlay-highlight-on-accent, color-overlay-shade-on-accent, ...) are never used alone: one
 // gloss-on-<solid> utility draws both as a sheen and as inner edges. The edges ride on --tw-inset-shadow, so they
 // show through any shadow-* class on the same element (glossy Button uses shadow-med).
-const glossSolid = (n) => n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1];
+const glossSolid = (n) => n !== 'color-overlay-highlight-on-material' && n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1];
+// The material (glass) colors are only drawn through the material-* utilities, which carry the blur, the highlights and
+// every fallback. A bare bg-background-material-thin would be see-through with no blur and no solid fallback.
+const isMaterial = (n) => /(^|-)material(-|$)/.test(n);
+export const MATERIAL_LEVELS = { thin: 'background-surface', thick: 'background-raised', refract: 'background-raised' };
 // Tailwind namespaces that take the spacing tokens: p-md, m-sm, gap-lg, space-y-xs, top-md. Not --spacing-*:
 // Tailwind reads that one for widths too, and `max-w-md` would turn into 12px.
 const SPACING_NAMESPACES = ['padding', 'margin', 'gap', 'space', 'inset'];
 
 // Namespaces Tailwind ships defaults for that Werewolf replaces. Cleared so only Werewolf values exist:
 // no `bg-red-500`, `text-white`, `rounded-lg`, `shadow-md`, `font-bold`, `blur-xl`.
-const RESETS = ['color', 'font', 'font-weight', 'text', 'radius', 'shadow', 'inset-shadow', 'drop-shadow', 'text-shadow', 'ease', 'blur'];
+// Opacity is cleared too, so the only named steps are the three role tokens. Tailwind still accepts bare numbers
+// (opacity-60) without a theme; apps/docs/test/registry-classes.test.ts rejects them in components.
+const RESETS = ['color', 'font', 'font-weight', 'text', 'radius', 'shadow', 'inset-shadow', 'drop-shadow', 'text-shadow', 'ease', 'blur', 'opacity'];
 
 /**
  * Which color tokens (name without `color-`) each Tailwind color namespace may use.
  * Each utility only sees the tokens made for its property: `bg-text-primary` and `text-background-page` do not exist.
  */
 export function colorNamespaces(names) {
-  const color = names.filter((n) => n.startsWith('color-')).map((n) => n.slice('color-'.length));
+  const color = names.filter((n) => n.startsWith('color-') && !isMaterial(n)).map((n) => n.slice('color-'.length));
   const solids = color.filter((n) => n === 'accent' || SOLIDS.includes(n));
   const fill = color.filter((n) => n.startsWith('background-') || n === 'accent-muted' || n === 'overlay-scrim' || solids.includes(n));
   const text = color.filter((n) => n.startsWith('text-'));
@@ -34,7 +40,7 @@ export function colorNamespaces(names) {
     'text-color': [...text, ...icon], // text-text-primary, text-icon-on-accent (icons use currentColor)
     'border-color': [...border, 'focus-ring'], // border-border, border-border-strong; divide-* falls back to it
     'outline-color': ['focus-ring'], // outline-focus-ring
-    'ring-color': [...border, 'focus-ring'], // ring-border, ring-border-glass (shadowed layers, DESIGN.md 15 rule 9), ring-focus-ring
+    'ring-color': [...border, 'focus-ring'], // ring-border (shadowed layers, DESIGN.md 15 rule 9), ring-focus-ring
     'placeholder-color': text, // placeholder-text-tertiary
     fill: [...solids, ...icon], // fill-red (chart series), fill-icon-primary
     stroke: [...solids, ...icon, ...border], // stroke-blue, stroke-border (grid lines)
@@ -78,10 +84,10 @@ export function bridges(names) {
 }
 
 // Tokens whose names already match a Tailwind namespace: rounded-element, ease-enter, font-medium,
-// backdrop-blur-lg, scale-pressed, size-element-md (width and height in one, follows touch like h-element-md).
-// Not shadow-*: a @theme shadow is copied into the utility with one value for every theme, and shadows differ per
-// mode. shadow-low/med/high are written as utilities below instead.
-const isNativeName = (n) => /^(radius|ease|font-weight|blur|scale|size-element)-/.test(n);
+// backdrop-blur-lg, scale-pressed, opacity-pending, size-element-md (width and height in one, follows touch like
+// h-element-md). Not shadow-*: a @theme shadow is copied into the utility with one value for every theme, and
+// shadows differ per mode. shadow-low/med/high are written as utilities below instead.
+const isNativeName = (n) => /^(radius|ease|font-weight|blur|scale|opacity|size-element)-/.test(n);
 
 // Split a shadow token into its drop layers and its edge (DESIGN.md 7.1). The edge is the token's inset layers, a
 // light line inside the top edge in dark; light has none. Top-level commas only: a color could hold parentheses.
@@ -167,6 +173,49 @@ export function tailwindCss({ dark, light, touch = {} }) {
 }`;
   // Not inherited, so a child with an overlay doesn't pick up its glossy parent's sheen.
   const glossProperty = `@property --werewolf-gloss {\n  syntax: "*";\n  inherits: false;\n}`;
+  // The material (glass) levels. The edge and top highlights ride on --tw-inset-shadow, like gloss, so a shadow-* or ring-*
+  // class on the same element adds to them instead of replacing them. box-shadow repeats Tailwind's own composition
+  // so the highlights show on a bar with no shadow class too.
+  const boxShadow = 'box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);';
+  // The solid fallback drops the material highlights, so it hands the edge back to shadow-* (initial: the mode's edge).
+  const solid = (level) => [`background-color: var(--color-${MATERIAL_LEVELS[level]});`, '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', '--tw-inset-shadow: 0 0 #0000;', '--werewolf-shadow-edge: initial;'];
+  const nest = (head, lines) => `  ${head} {\n${lines.map((l) => `    ${l}`).join('\n')}\n  }`;
+  const material = (level) => {
+    const filter = `blur(var(--blur-material-${level})) saturate(var(--saturate-material-${level}))`;
+    const out = [
+      `@utility material-${level} {`,
+      `  background-color: var(--color-background-material-${level});`,
+      // A transparent border, kept (never removed), so forced colors paint it as a system-color outline.
+      '  border: var(--border-width) solid transparent;',
+      `  -webkit-backdrop-filter: ${filter};`,
+      `  backdrop-filter: ${filter};`,
+      '  --tw-inset-shadow: inset 0 var(--border-width) 0 var(--color-overlay-highlight-on-material), inset 0 0 0 var(--border-width) var(--color-border-material-edge);',
+      // The level draws its own edge, so a shadow-* class on it drops the dark shadow edge instead of adding a second.
+      `  --werewolf-shadow-edge: ${NO_SHADOW};`,
+      `  ${boxShadow}`,
+    ];
+    if (level === 'refract') {
+      // The displacement filter (an SVG filter sized to the element, set on --werewolf-refract-filter) is added only
+      // when the runtime check has marked the root, the browser blurs backdrops, and no solid fallback applies.
+      out.push(nest('@media (forced-colors: none) and (prefers-reduced-transparency: no-preference)', [
+        '@supports (backdrop-filter: blur(1px)) {',
+        '  :root[data-material-refract] & {',
+        `    backdrop-filter: var(--werewolf-refract-filter) ${filter};`,
+        '  }',
+        '}',
+      ]));
+    }
+    out.push(
+      nest('@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))', solid(level)),
+      nest('@media (prefers-reduced-transparency: reduce)', solid(level)),
+      nest('@media (forced-colors: active)', ['background-color: Canvas;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', 'border-color: CanvasText;', 'box-shadow: none;']),
+      '}',
+    );
+    return out.join('\n');
+  };
+  // Neutral until a component sets url(#its-filter), so material-refract never loses its blur when no map is present.
+  const materialProperty = `@property --werewolf-refract-filter {\n  syntax: "*";\n  inherits: false;\n  initial-value: blur(0px);\n}`;
+
   // One class for the whole focus ring, so nobody has to remember style + width + offset + color.
   const focusRing = `@utility focus-ring {
   --tw-outline-style: solid;
@@ -179,6 +228,8 @@ export function tailwindCss({ dark, light, touch = {} }) {
   font-family: var(--font-family-mono);
   font-size: 0.9em;
 }`;
+
+  const materials = Object.keys(MATERIAL_LEVELS).filter((l) => names.includes(`color-background-material-${l}`));
 
   return [
     '/* Generated by @werewolf-ui/tokens. Do not edit. */',
@@ -208,6 +259,14 @@ export function tailwindCss({ dark, light, touch = {} }) {
     glossProperty,
     ...glossy.map(gloss),
     '',
+    ...(materials.length ? [
+      '/* Glass, the material levels: material-thin (bars), material-thick (sheets, popovers, dialogs, menus), material-refract (fixed-size',
+      '   elements only). Solid fill without backdrop blur, under reduced transparency and in forced colors. Refraction only',
+      '   under [data-material-refract] on the root, set by a runtime check, never by @supports. */',
+      materialProperty,
+      ...materials.map(material),
+      '',
+    ] : []),
     '/* Keyboard focus: focus-visible:focus-ring */',
     focusRing,
     '',

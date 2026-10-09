@@ -56,6 +56,7 @@ describe("cn declares every class the token build generates", () => {
     expect(new Set(werewolfClasses.theme.spacing)).toEqual(new Set(suffixes("--padding-")))
     expect(new Set(werewolfClasses.theme.blur)).toEqual(new Set(tokenSteps("blur-")))
     expect(new Set(literals(werewolfClasses.classGroups.scale))).toEqual(new Set(tokenSteps("scale-")))
+    expect(new Set(literals(werewolfClasses.classGroups.opacity))).toEqual(new Set(tokenSteps("opacity-")))
   })
 
   test("overlay utilities match the hover and pressed layer tokens", () => {
@@ -64,14 +65,27 @@ describe("cn declares every class the token build generates", () => {
   })
 
   test("gloss utilities match the solids that have highlight and shade tokens", () => {
-    const solids = names.flatMap((n) => n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1] ?? [])
+    const solids = names.flatMap((n) => (n === "color-overlay-highlight-on-material" ? [] : n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1] ?? []))
     expect(solids.length).toBeGreaterThan(0)
     for (const s of solids) expect(names).toContain(`color-overlay-shade-on-${s}`)
     expect(new Set(werewolfClasses.classGroups.gloss)).toEqual(new Set(solids.map((s) => `gloss-on-${s}`)))
   })
 })
 
-describe("spacing, blur, scale and focus ring", () => {
+describe("material", () => {
+  test("material utilities match the material fill tokens", () => {
+    const levels = names.flatMap((n) => n.match(/^color-background-material-([a-z]+)$/)?.[1] ?? [])
+    expect(new Set(levels)).toEqual(new Set(["thin", "thick", "refract"]))
+    expect(new Set(werewolfClasses.classGroups.material)).toEqual(new Set(levels.map((l) => `material-${l}`)))
+  })
+
+  test("material levels dedupe, last wins", () => {
+    expect(cn("material-thin", "material-thick")).toBe("material-thick")
+    expect(cn("material-thick shadow-med", "material-refract")).toBe("shadow-med material-refract")
+  })
+})
+
+describe("spacing, blur, scale, opacity and focus ring", () => {
   test("spacing steps dedupe per side, last wins", () => {
     expect(cn("px-md", "px-lg")).toBe("px-lg")
     expect(cn("gap-sm", "gap-xs")).toBe("gap-xs")
@@ -79,9 +93,11 @@ describe("spacing, blur, scale and focus ring", () => {
     expect(cn("px-4", "px-md")).toBe("px-md")
   })
 
-  test("blur, scale and focus ring", () => {
+  test("blur, scale, opacity and focus ring", () => {
     expect(cn("backdrop-blur-md", "backdrop-blur-lg")).toBe("backdrop-blur-lg")
     expect(cn("active:scale-pressed", "active:scale-100")).toBe("active:scale-100")
+    expect(cn("data-pending:opacity-pending", "data-pending:opacity-disabled")).toBe("data-pending:opacity-disabled")
+    expect(cn("opacity-0", "opacity-subtle")).toBe("opacity-subtle")
     expect(cn("focus-visible:focus-ring", "hover:overlay-hover-on-accent")).toBe("focus-visible:focus-ring hover:overlay-hover-on-accent")
     expect(cn("hover:overlay-hover", "hover:overlay-hover-on-accent")).toBe("hover:overlay-hover-on-accent")
   })

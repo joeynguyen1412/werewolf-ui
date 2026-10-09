@@ -29,15 +29,18 @@ test('build writes web/tailwind.css from the same tokens as werewolf.css', () =>
   assert.ok(!css.includes('_derived'), 'internal tokens leaked');
 });
 
-test('every color token is reachable through a utility; hover and pressed overlays only through overlay-*, gloss layers only through gloss-on-*', () => {
+test('every color token is reachable through a utility; hover and pressed overlays only through overlay-*, gloss layers only through gloss-on-*, material colors only through material-*', () => {
   const reachable = new Set(Object.values(colorNamespaces(names)).flat().map((t) => `color-${t}`));
   const colors = names.filter((n) => n.startsWith('color-'));
   const unreachable = colors.filter((n) => !reachable.has(n)).sort();
   const layers = colors.filter((n) => /^color-overlay-(hover|pressed)/.test(n)).sort();
-  const gloss = colors.filter((n) => /^color-overlay-(highlight|shade)-on-/.test(n)).sort();
+  const material = colors.filter((n) => /material/.test(n)).sort();
+  const gloss = colors.filter((n) => /^color-overlay-(highlight|shade)-on-/.test(n) && !material.includes(n)).sort();
   assert.equal(layers.length, 12); // generic hover and pressed, plus hover and pressed on accent, danger, success, warning, info
   assert.equal(gloss.length, 4); // highlight and shade on accent and danger
-  assert.deepEqual(unreachable, [...layers, ...gloss].sort());
+  assert.equal(material.length, 5); // three fills, the edge and the top highlight
+  for (const n of material) assert.ok(/@utility material-thin \{[^}]*/.test(css) && css.includes(`var(--${n})`), `${n} unused by material-*`);
+  assert.deepEqual(unreachable, [...layers, ...gloss, ...material].sort());
   // Each overlay keeps a gloss under it, so hovering a glossy button doesn't flatten it.
   for (const n of layers) {
     const u = n.slice('color-'.length);
@@ -78,8 +81,10 @@ test('each utility only sees tokens made for its property', () => {
   assert.ok(ns['text-color'].every((t) => /^(text|icon)-/.test(t)), 'text-* exposes a non-text token');
   assert.ok(ns['border-color'].every((t) => t === 'border' || t.startsWith('border-') || t === 'focus-ring'), 'border-* exposes a non-border token');
   assert.deepEqual(ns['outline-color'], ['focus-ring']);
-  // Shadowed layers draw their edge with ring-1 ring-border / ring-border-glass (DESIGN.md 15 rule 9).
-  assert.ok(ns['ring-color'].includes('border') && ns['ring-color'].includes('border-glass'), 'ring-border or ring-border-glass missing');
+  // Shadowed layers draw their edge with ring-1 ring-border (DESIGN.md 15 rule 9).
+  assert.ok(ns['ring-color'].includes('border'), 'ring-border missing');
+  // The material colors are only drawn through the material-* utilities.
+  assert.ok(Object.values(ns).flat().every((t) => !/material/.test(t)), 'a material color leaked into a color utility');
   assert.ok(ns['ring-color'].every((t) => t === 'border' || t.startsWith('border-') || t === 'focus-ring'), 'ring-* exposes a non-border token');
   // Solids and soft fills are both fills, under different names: bg-red is the solid, bg-background-red the soft fill.
   assert.ok(ns['background-color'].includes('red') && ns['background-color'].includes('background-red'));
@@ -191,4 +196,38 @@ test('shadow-low/med/high follow the theme and split off the dark edge, which a 
   // Set on one element (gloss, material) it replaces that element's edge only: not inherited.
   assert.ok(css.includes('@property --werewolf-shadow-edge {\n  syntax: "*";\n  inherits: false;\n}'));
   assert.deepEqual(splitShadow('0 1px 2px rgb(0 0 0 / 0.5), inset 0 1px 0 #fff'), { drop: '0 1px 2px rgb(0 0 0 / 0.5)', edge: 'inset 0 1px 0 #fff' });
+});
+
+test('material utilities: fill, blur and saturation, highlights, and every fallback', () => {
+  for (const level of ['thin', 'thick', 'refract']) {
+    const start = css.indexOf(`@utility material-${level} {`);
+    assert.ok(start >= 0, `material-${level} missing`);
+    const body = css.slice(start, css.indexOf('\n}\n', start));
+    const filter = `blur(var(--blur-material-${level})) saturate(var(--saturate-material-${level}))`;
+    assert.ok(body.includes(`background-color: var(--color-background-material-${level});`), `${level}: fill`);
+    assert.ok(body.includes(`-webkit-backdrop-filter: ${filter};`) && body.includes(`  backdrop-filter: ${filter};`), `${level}: backdrop filter`);
+    assert.ok(body.includes('var(--color-overlay-highlight-on-material)') && body.includes('var(--color-border-material-edge)'), `${level}: highlights`);
+    const solid = level === 'thin' ? 'background-surface' : 'background-raised';
+    assert.ok(body.includes('@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))'), `${level}: @supports fallback`);
+    assert.ok(body.includes('@media (prefers-reduced-transparency: reduce)'), `${level}: reduced transparency`);
+    assert.equal(body.split(`background-color: var(--color-${solid});`).length - 1, 2, `${level}: solid ${solid} in both fallbacks`);
+    // The level draws its own edge, so it drops the dark shadow edge; the solid fallbacks (no highlights) hand it back.
+    assert.ok(body.includes('\n  --werewolf-shadow-edge: 0 0 #0000;'), `${level}: drops the shadow edge`);
+    assert.equal(body.split('--werewolf-shadow-edge: initial;').length - 1, 2, `${level}: shadow edge back in both solid fallbacks`);
+    assert.ok(body.includes('  border: var(--border-width) solid transparent;'), `${level}: transparent border kept for forced colors`);
+    assert.match(body, /@media \(forced-colors: active\) \{\n {4}background-color: Canvas;[\s\S]*border-color: CanvasText;/, `${level}: forced colors`);
+    assert.ok(!/\/\d/.test(body.replace(/\/\*[\s\S]*?\*\//g, '')), `${level}: no slash alpha`);
+    // Refraction never comes from @supports url(): only material-refract has it, only under the root attribute.
+    assert.equal(body.includes('--werewolf-refract-filter'), level === 'refract', `${level}: refraction filter`);
+    assert.ok(!/@supports[^{]*url\(/.test(body), `${level}: refraction must not be gated on @supports url()`);
+  }
+  const refract = css.slice(css.indexOf('@utility material-refract {'));
+  assert.match(refract, /:root\[data-material-refract\] & \{\n\s*backdrop-filter: var\(--werewolf-refract-filter\) blur/);
+  assert.ok(css.includes('@property --werewolf-refract-filter {'), 'refraction filter property');
+  assert.ok(!/gloss-on-material/.test(css), 'material highlight must not make a gloss utility');
+});
+
+test('no opacity-material tokens: the alpha is baked into the material colors', () => {
+  assert.ok(!names.some((n) => n.startsWith('opacity-material')), 'opacity-material-* must not ship');
+  assert.ok(!css.includes('--opacity-material'), 'opacity-material-* in tailwind.css');
 });

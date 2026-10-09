@@ -85,12 +85,12 @@ test("a mode column reads inside that mode", async () => {
 
 test("short hex from the CSS prints in the same long form as the built JSON", async () => {
   current["--color-accent"] = "#111"
-  current["--color-border-glass"] = "#0001"
+  current["--color-border-material-edge"] = "#0001"
   await act(async () =>
     root.render(
       <>
         <LiveTokenValue token="color-accent" fallback="#111111" />
-        <LiveTokenValue token="color-border-glass" fallback="#00000011" />
+        <LiveTokenValue token="color-border-material-edge" fallback="#00000011" />
       </>
     )
   )

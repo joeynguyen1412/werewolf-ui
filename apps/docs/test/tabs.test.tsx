@@ -332,7 +332,7 @@ describe("TabsContent pending", () => {
     )
     expect(out).toContain('<span data-slot="tabs-pending-status" role="status" aria-live="polite" class="sr-only">Loading B</span>')
     expect(out).toMatch(/data-slot="tabs-content" data-pending="true" aria-busy="true"[^>]*>Panel A</)
-    expect(tabsContentClassName.split(" ")).toEqual(expect.arrayContaining(["data-pending:opacity-60", "duration-medium", "motion-reduce:transition-none"]))
+    expect(tabsContentClassName.split(" ")).toEqual(expect.arrayContaining(["data-pending:opacity-pending", "duration-medium", "motion-reduce:transition-none"]))
   })
 
   test("not pending: no busy mark, and the status is there but empty", () => {

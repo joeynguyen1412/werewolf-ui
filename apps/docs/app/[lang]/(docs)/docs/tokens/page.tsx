@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { CheckIcon, ProhibitIcon } from "@phosphor-icons/react/ssr"
+import { CheckIcon, PlusIcon, ProhibitIcon } from "@phosphor-icons/react/ssr"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Token } from "@/registry/werewolf/ui/token"
@@ -34,7 +34,7 @@ const SOLIDS = [
   { name: "surface", fill: "bg-background-surface text-text-primary border border-border", hover: "overlay-hover", pressed: "overlay-pressed" },
   { name: "danger soft", fill: "bg-background-danger text-text-danger", hover: "overlay-hover", pressed: "overlay-pressed" },
 ]
-// Busy content behind blur and glass. Solids carry no text, as the color rules require.
+// Busy content behind blur and the material levels. Solids carry no text, as the color rules require.
 const BACKDROP = ["bg-red", "bg-blue", "bg-yellow", "bg-teal", "bg-purple", "bg-green", "bg-orange", "bg-accent"]
 
 const step = (token: string, prefix: string) => token.slice(prefix.length)
@@ -56,7 +56,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
           <Link href={localePath(lang, "/docs/foundations/colors")} className="text-text-primary underline underline-offset-2">
             Colors
           </Link>
-          ; the state and glass colors also show here next to their demos. A table shows dark and light only where they differ.
+          ; the state and material colors also show here next to their demos. A table shows dark and light only where they differ.
         </p>
       </header>
 
@@ -144,32 +144,73 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
         <TokenTable tokens={groups.Shadow} values={values} />
       </Section>
 
-      <Section title="Blur and glass" note={<>Glass: <code className="font-mono text-text-primary">bg-background-glass backdrop-blur-lg border border-border-glass shadow-med</code>. Its alpha is solved so primary text keeps 7:1 and secondary 4.5:1 over any backdrop.</>}>
+      <Section
+        title="Blur and material"
+        note={
+          <>
+            Glass layers come in three levels, one class each: <code className="font-mono text-text-primary">material-thin</code> for bars,{" "}
+            <code className="font-mono text-text-primary">material-thick</code> for sheets, popovers, dialogs and menus,{" "}
+            <code className="font-mono text-text-primary">material-refract</code> for fixed-size elements only. The class draws the fill, the backdrop blur and
+            saturation, a 1px edge highlight and a top highlight, and turns solid where backdrop blur is missing, under reduced transparency and in forced
+            colors. Each fill is solved so primary and secondary text keep 4.5:1 over any backdrop, blur not counted, so it is less see-through than
+            decorative glass. At most two glass layers on a screen, never on list rows, cards or the page.
+          </>
+        }
+      >
         <Modes>
-          <div className="relative overflow-hidden rounded-container border border-border p-lg">
-            <div aria-hidden className="grid grid-cols-8 gap-sm">
-              {[...BACKDROP, ...BACKDROP.slice().reverse(), ...BACKDROP].map((c, i) => (
+          <div className="relative overflow-hidden rounded-container border border-border">
+            <div aria-hidden className="grid grid-cols-8 gap-sm p-lg">
+              {[...BACKDROP, ...BACKDROP.slice().reverse(), ...BACKDROP, ...BACKDROP.slice().reverse(), ...BACKDROP].map((c, i) => (
                 <span key={i} className={cn("h-12 rounded-inner", c)} />
               ))}
             </div>
-            <div className="absolute inset-x-lg top-lg flex gap-sm">
-              {groups["Blur and glass"].filter((t) => t.startsWith("blur-")).map((token) => (
+            <div className="absolute inset-x-0 top-0 flex h-element-lg items-center justify-between px-lg material-thin">
+              <p className="text-sm font-medium text-text-primary">material-thin</p>
+              <p className="text-sm text-text-secondary">Bar</p>
+            </div>
+            <div className="absolute inset-x-lg top-1/2 flex -translate-y-1/2 gap-sm">
+              {groups["Blur and material"].filter((t) => /^blur-(?!material)/.test(t)).map((token) => (
                 <span
                   key={token}
-                  className="flex h-12 flex-1 items-center justify-center rounded-element border border-border-glass"
+                  className="flex h-12 flex-1 items-center justify-center rounded-element"
                   style={{ backdropFilter: `blur(${cssVar(token)})`, WebkitBackdropFilter: `blur(${cssVar(token)})` }}
                 >
-                  <code className="rounded-inner bg-background-glass px-xs font-mono text-xs text-text-primary">backdrop-{token}</code>
+                  <code className="rounded-inner bg-background-raised px-xs font-mono text-xs text-text-primary">backdrop-{token}</code>
                 </span>
               ))}
             </div>
-            <div className="absolute bottom-md left-2xl w-72 rounded-container border border-border-glass bg-background-glass p-lg shadow-med backdrop-blur-lg">
-              <p className="font-medium text-text-primary">Glass panel</p>
+            <div className="absolute bottom-md left-lg w-64 rounded-container p-lg shadow-med ring-1 ring-border material-thick">
+              <p className="font-medium text-text-primary">material-thick</p>
               <p className="text-sm text-text-secondary">Secondary text stays readable over anything behind it.</p>
             </div>
+            <span
+              aria-label="material-refract"
+              role="img"
+              className="absolute right-lg bottom-md flex size-element-lg items-center justify-center rounded-full shadow-med material-refract"
+            >
+              <PlusIcon size={20} weight="regular" className="text-icon-primary" aria-hidden />
+            </span>
           </div>
         </Modes>
-        <TokenTable tokens={groups["Blur and glass"]} values={values} />
+        <TokenTable tokens={groups["Blur and material"]} values={values} />
+      </Section>
+
+      <Section title="Opacity" note={<>Three roles and no free scale: <Token className="font-mono">opacity-pending</Token> on content kept on screen while the next content loads, <Token className="font-mono">opacity-disabled</Token> on non-text content in a disabled control (a swatch, an image), <Token className="font-mono">opacity-subtle</Token> on decorative imagery. Never use opacity to make text lighter; secondary text uses <Token className="font-mono">color-text-secondary</Token>, which keeps its contrast.</>}>
+        <Modes>
+          <div className="grid grid-cols-3 gap-lg">
+            {groups.Opacity.map((token) => (
+              <div key={token} className="flex flex-col gap-sm">
+                <div className="flex h-24 items-center justify-center rounded-container border border-border bg-background-surface p-md">
+                  <div className="flex w-full flex-col gap-xs" style={{ opacity: cssVar(token) }} aria-hidden>
+                    <OpacitySample token={token} />
+                  </div>
+                </div>
+                <Token className="font-mono">{token}</Token>
+              </div>
+            ))}
+          </div>
+        </Modes>
+        <TokenTable tokens={groups.Opacity} values={values} />
       </Section>
 
       <Section title="Hover, pressed and disabled" note="Accent and status solids get their own hover and pressed layers (overlay-hover-on-accent, ...). Neutral fills keep overlay-hover and overlay-pressed.">
@@ -211,6 +252,34 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
         <TokenTable tokens={groups["Hover, pressed and disabled"]} values={values} />
       </Section>
     </main>
+  )
+}
+
+// What each role is for, drawn at that opacity. Pending dims real content, text included, only while it waits;
+// disabled and subtle never carry text.
+function OpacitySample({ token }: { token: string }) {
+  if (token === "opacity-pending") {
+    return (
+      <>
+        <span className="text-sm text-text-primary">Revenue is up this month.</span>
+        <span className="text-sm text-text-secondary">Updated a moment ago</span>
+      </>
+    )
+  }
+  if (token === "opacity-disabled") {
+    return (
+      <span className="flex justify-center gap-sm">
+        {["bg-red", "bg-blue", "bg-green", "bg-accent"].map((c) => (
+          <span key={c} className={cn("size-6 rounded-inner border border-border-strong", c)} />
+        ))}
+      </span>
+    )
+  }
+  return (
+    <span className="relative mx-auto block h-12 w-full overflow-hidden rounded-inner bg-background-gray">
+      <span className="absolute -top-lg right-xl size-12 rounded-full bg-blue" />
+      <span className="absolute -bottom-xl left-lg size-10 rounded-full bg-purple" />
+    </span>
   )
 }
 

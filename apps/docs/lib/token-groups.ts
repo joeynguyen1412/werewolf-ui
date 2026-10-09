@@ -10,14 +10,15 @@ export const TOKEN_SECTIONS = [
   "Typography",
   "Motion",
   "Shadow",
-  "Blur and glass",
+  "Blur and material",
+  "Opacity",
   "Hover, pressed and disabled",
 ] as const
 export type TokenSection = (typeof TOKEN_SECTIONS)[number]
 export type TokenHome = TokenSection | "Colors"
 
 const RULES: [RegExp, TokenHome][] = [
-  [/^color-(?:background|border)-glass$/, "Blur and glass"],
+  [/^color-[a-z-]*material/, "Blur and material"],
   [/^color-overlay-(?:hover|pressed)(?:-on-|$)/, "Hover, pressed and disabled"],
   [/^color-[a-z]+-disabled$/, "Hover, pressed and disabled"],
   [/^color-focus-ring$/, "Border and focus ring"],
@@ -29,7 +30,8 @@ const RULES: [RegExp, TokenHome][] = [
   [/^(?:font-|heading-|body-)/, "Typography"],
   [/^(?:duration-|ease-|scale-)/, "Motion"],
   [/^shadow-/, "Shadow"],
-  [/^blur-/, "Blur and glass"],
+  [/^(?:blur|saturate)-/, "Blur and material"],
+  [/^opacity-/, "Opacity"],
 ]
 
 export function tokenSection(name: string): TokenHome {
