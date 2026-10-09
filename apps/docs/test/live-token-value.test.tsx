@@ -101,3 +101,9 @@ test("falls back to the built value when the variable is missing", async () => {
   await act(async () => root.render(<LiveTokenValue token="not-a-token" fallback="-" />))
   expect(container.textContent).toBe("-")
 })
+
+test("prints the JSON hex form inside a value with several colors (a dark shadow and its edge)", async () => {
+  current["--shadow-low"] = "0px 1px 3px 0px #0006, inset 0px 1px 0px 0px #ffffff1a"
+  await act(async () => root.render(<LiveTokenValue token="shadow-low" fallback="" mode="dark" />))
+  expect(container.textContent).toBe("0px 1px 3px 0px #00000066, inset 0px 1px 0px 0px #ffffff1a")
+})

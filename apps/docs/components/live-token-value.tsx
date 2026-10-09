@@ -16,9 +16,10 @@ function subscribe(onChange: () => void) {
   }
 }
 
-// The CSS build writes 3- and 4-digit hex where the JSON has 6 and 8 digits; print the JSON form.
+// The CSS build writes 3- and 4-digit hex where the JSON has 6 and 8 digits; print the JSON form. Also inside a value
+// with several colors, such as a dark shadow with its edge layer.
 const longHex = (value: string) =>
-  /^#[0-9a-f]{3,4}$/i.test(value) ? `#${[...value.slice(1)].map((c) => c + c).join("")}` : value
+  value.replace(/#([0-9a-f]{3,4})(?![0-9a-f])/gi, (_, hex: string) => `#${[...hex].map((c) => c + c).join("")}`)
 
 /**
  * A token's value as the page applies it now. Server markup shows the built value. With `mode`, the value is read

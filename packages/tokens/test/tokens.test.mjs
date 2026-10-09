@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { wcagContrast, parse, formatHex } from 'culori';
-import { build } from '../src/build.mjs';
+import { build, readSeed as readSeedFile } from '../src/build.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const alias = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/alias.json'), 'utf8'));
@@ -78,6 +78,17 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       at('color-text-primary', 'color-background-page', 7);
       at('color-text-secondary', 'color-background-surface', 4.5);
       at('color-text-accent', 'color-background-surface', 4.5);
+      // Floating layers (Dialog, Sheet, Popover, menus, Toast) sit on raised, the lightest dark background: text keeps
+      // its surface targets there too (DESIGN.md 7.1, elevation through surface lightness).
+      at('color-text-primary', 'color-background-raised', 7);
+      at('color-text-secondary', 'color-background-raised', 4.5);
+      at('color-text-tertiary', 'color-background-raised', 3);
+      at('color-text-accent', 'color-background-raised', 4.5);
+      if (mode === 'dark') {
+        // Elevation through lightness: each layer above the page is lighter than the one below it.
+        const L = (k) => parse(t[`color-background-${k}`]).r;
+        assert.ok(L('page') < L('surface') && L('surface') < L('raised'), `${mode}: page < surface < raised`);
+      }
       at('color-text-on-accent', 'color-accent', 4.5);
       at('color-text-on-muted', 'color-accent-muted', 4.5);
       // The active Sidebar item: accent icon on the muted fill (no icon-on-muted token exists).
@@ -140,5 +151,46 @@ test('radius-item inset tracks spacing-xs plus the border width, on every densit
     assert.equal(ITEM_INSET, parseFloat(scales.spacing.xs) + parseFloat(scales['border-width']));
     const touch = deriveTouchOverrides(seed);
     assert.ok(!('spacing-xs' in touch) && !('border-width' in touch), 'touch must not change the item inset');
+  }
+});
+
+import { SHADOW_DROP, SHADOW_EDGE, deriveShadows } from '../src/derive.mjs';
+import { resolveTheme } from '../src/resolve.mjs';
+test('shadows differ per mode: light keeps its values, dark is darker and carries the edge on every level', () => {
+  const seed = readSeedFile(path.join(ROOT, 'tokens/seed.json'));
+  const { dark, light } = resolveTheme(seed, alias);
+  const levels = ['low', 'med', 'high'];
+  // Light is unchanged (DECISIONS 2026-10-09: dark elevation).
+  assert.deepEqual(levels.map((l) => light[`shadow-${l}`]),
+    ['0px 1px 2px 0px #0000001f', '0px 4px 12px 0px #00000029', '0px 12px 32px 0px #00000033']);
+  const alpha = (c) => parse(c).alpha ?? 1;
+  for (const l of levels) {
+    assert.notEqual(dark[`shadow-${l}`], light[`shadow-${l}`], `shadow-${l} must differ per mode`);
+    const [drop, ...edge] = deriveShadows('dark')[l];
+    // Stronger on a near-black page: at least 40% black, and no tighter than light.
+    assert.ok(alpha(drop.color) >= 0.4, `dark shadow-${l} alpha ${alpha(drop.color)}`);
+    assert.ok(parseFloat(drop.blur) >= parseFloat(SHADOW_DROP.light[l].blur), `dark shadow-${l} blur`);
+    assert.deepEqual(edge, SHADOW_EDGE.dark, `dark shadow-${l} carries the edge`);
+    assert.ok(dark[`shadow-${l}`].endsWith(', inset 0px 1px 0px 0px #ffffff1a'), dark[`shadow-${l}`]);
+    assert.ok(!light[`shadow-${l}`].includes('inset'), `light shadow-${l} has no edge`);
+  }
+  // Each step up is at least as dark and as wide as the one below.
+  for (const mode of ['dark', 'light']) {
+    const d = SHADOW_DROP[mode];
+    assert.ok(alpha(d.low.color) <= alpha(d.med.color) && alpha(d.med.color) <= alpha(d.high.color), `${mode}: alpha order`);
+    assert.ok(parseFloat(d.low.blur) < parseFloat(d.med.blur) && parseFloat(d.med.blur) < parseFloat(d.high.blur), `${mode}: blur order`);
+  }
+});
+
+test('the dark edge is a faint light line inside the top edge: inset only, so it never draws a second outline next to a border', () => {
+  assert.equal(SHADOW_EDGE.light.length, 0);
+  for (const e of SHADOW_EDGE.dark) {
+    assert.equal(e.inset, true, 'edge must be inset (an outer ring would sit next to the border)');
+    const c = parse(e.color);
+    assert.ok(c.r === 1 && c.g === 1 && c.b === 1, 'edge is white at low alpha');
+    // Visible on raised but not a glow: 6% to 16% white.
+    assert.ok(c.alpha >= 0.06 && c.alpha <= 0.16, `edge alpha ${c.alpha}`);
+    assert.equal(e.offsetY, '1px');
+    assert.equal(e.blur, '0px');
   }
 });

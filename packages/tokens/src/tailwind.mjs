@@ -77,9 +77,41 @@ export function bridges(names) {
   return out;
 }
 
-// Tokens whose names already match a Tailwind namespace: rounded-element, shadow-med, ease-enter, font-medium,
+// Tokens whose names already match a Tailwind namespace: rounded-element, ease-enter, font-medium,
 // backdrop-blur-lg, scale-pressed, size-element-md (width and height in one, follows touch like h-element-md).
-const isNativeName = (n) => /^(radius|shadow|ease|font-weight|blur|scale|size-element)-/.test(n);
+// Not shadow-*: a @theme shadow is copied into the utility with one value for every theme, and shadows differ per
+// mode. shadow-low/med/high are written as utilities below instead.
+const isNativeName = (n) => /^(radius|ease|font-weight|blur|scale|size-element)-/.test(n);
+
+// Split a shadow token into its drop layers and its edge (DESIGN.md 7.1). The edge is the token's inset layers, a
+// light line inside the top edge in dark; light has none. Top-level commas only: a color could hold parentheses.
+const NO_SHADOW = '0 0 #0000';
+export function splitShadow(value) {
+  const layers = [];
+  let depth = 0, start = 0;
+  for (let i = 0; i < value.length; i++) {
+    if (value[i] === '(') depth++;
+    else if (value[i] === ')') depth--;
+    else if (value[i] === ',' && depth === 0) { layers.push(value.slice(start, i).trim()); start = i + 1; }
+  }
+  layers.push(value.slice(start).trim());
+  const edge = layers.filter((l) => l.startsWith('inset '));
+  const drop = layers.filter((l) => !l.startsWith('inset '));
+  return { drop: drop.join(', ') || NO_SHADOW, edge: edge.join(', ') || NO_SHADOW };
+}
+
+// Per mode: --werewolf-shadow-<level> (drop layers only) and --werewolf-shadow-edge-default (the edge every level
+// shares). Internal variables of the Tailwind output, not tokens.
+export function shadowLayers(tokens) {
+  const levels = Object.keys(tokens).filter((n) => /^shadow-[a-z]+$/.test(n));
+  const split = levels.map((n) => [n, splitShadow(tokens[n])]);
+  const edges = new Set(split.map(([, s]) => s.edge));
+  if (edges.size > 1) throw new Error(`shadow levels must share one edge, got ${[...edges].join(' | ')}`);
+  return [
+    ...split.map(([n, s]) => `--werewolf-${n}: ${s.drop};`),
+    ...(levels.length ? [`--werewolf-shadow-edge-default: ${[...edges][0]};`] : []),
+  ];
+}
 
 const block = (selector, lines) => `${selector} {\n${lines.map((l) => `  ${l}`).join('\n')}\n}`;
 const decls = (tokens) => Object.entries(tokens).map(([n, v]) => `--${n}: ${v};`);
@@ -118,10 +150,21 @@ export function tailwindCss({ dark, light, touch = {} }) {
     return `@utility gloss-on-${s} {
   --werewolf-gloss: linear-gradient(var(${hl}), var(${sh}));
   --tw-inset-shadow: inset 0 var(--border-width) 0 var(${hl}), inset 0 calc(var(--border-width) * -1) 0 var(${sh});
+  --werewolf-shadow-edge: ${NO_SHADOW};
   background-image: var(--werewolf-gloss);
   background-origin: border-box;
 }`;
   };
+  // shadow-low/med/high: the mode's drop layers plus its edge. --werewolf-shadow-edge replaces the edge on one
+  // element: gloss sets it to nothing (the gloss draws its own edges), and so can any layer with its own edge
+  // (material). Not inherited, so a menu inside such a layer keeps its edge. The fallbacks keep box-shadow valid when
+  // no Tailwind shadow or ring utility has registered the --tw-* properties.
+  const shadowNames = names.filter((n) => /^shadow-[a-z]+$/.test(n));
+  const shadowProperty = `@property --werewolf-shadow-edge {\n  syntax: "*";\n  inherits: false;\n}`;
+  const shadow = (n) => `@utility ${n} {
+  --tw-shadow: var(--werewolf-${n}), var(--werewolf-shadow-edge, var(--werewolf-shadow-edge-default));
+  box-shadow: var(--tw-inset-shadow, ${NO_SHADOW}), var(--tw-inset-ring-shadow, ${NO_SHADOW}), var(--tw-ring-offset-shadow, ${NO_SHADOW}), var(--tw-ring-shadow, ${NO_SHADOW}), var(--tw-shadow);
+}`;
   // Not inherited, so a child with an overlay doesn't pick up its glossy parent's sheen.
   const glossProperty = `@property --werewolf-gloss {\n  syntax: "*";\n  inherits: false;\n}`;
   // One class for the whole focus ring, so nobody has to remember style + width + offset + color.
@@ -147,15 +190,19 @@ export function tailwindCss({ dark, light, touch = {} }) {
     '',
     block(':root', decls(Object.fromEntries(shared.map((n) => [n, dark[n]])))),
     '',
-    block(':root, [data-theme="dark"]', ['color-scheme: dark;', ...decls(byMode(dark))]),
+    block(':root, [data-theme="dark"]', ['color-scheme: dark;', ...decls(byMode(dark)), ...shadowLayers(dark)]),
     '',
-    block('[data-theme="light"]', ['color-scheme: light;', ...decls(byMode(light))]),
+    block('[data-theme="light"]', ['color-scheme: light;', ...decls(byMode(light)), ...shadowLayers(light)]),
     '',
     '/* Touch: bigger controls and input text for fingers, in every theme and density. */',
     `@media (pointer: coarse) {\n${block(':root', decls(touch)).replace(/^/gm, '  ')}\n}`,
     '',
     '/* Hover and pressed: layer the overlay on the element\'s own fill. On accent and status solids use the -on-<solid> one. */',
     ...layers.map(overlay),
+    '',
+    '/* Shadows: drop layers per mode plus the dark edge. Set --werewolf-shadow-edge on an element to replace its edge. */',
+    shadowProperty,
+    ...shadowNames.map(shadow),
     '',
     '/* Gloss: a lit-from-above sheen and inner edges on a solid (glossy Button). Pair with bg-<solid> and a shadow-* class. */',
     glossProperty,

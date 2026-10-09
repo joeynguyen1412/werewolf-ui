@@ -131,7 +131,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
         <TokenTable tokens={groups.Motion} values={values} />
       </Section>
 
-      <Section title="Shadow" note="Floating layers only. Cards on the page use a border.">
+      <Section title="Shadow" note="Floating layers only. Cards on the page use a border. In dark each level is darker and ends with a 1px light line inside the top edge, so a raised layer stands off the near-black page.">
         <Modes>
           <div className="grid grid-cols-3 gap-lg">
             {groups.Shadow.map((token) => (

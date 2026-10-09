@@ -39,7 +39,9 @@ export function toCss({ $type, $value: v }) {
   switch ($type) {
     case 'fontFamily': return Array.isArray(v) ? v.map(family).join(', ') : v;
     case 'cubicBezier': return `cubic-bezier(${v.join(', ')})`;
-    case 'shadow': return `${v.offsetX} ${v.offsetY} ${v.blur} ${v.spread} ${v.color}`;
+    // Same string as Style Dictionary's shadow/css/shorthand: layers joined with ", ", inset layers prefixed.
+    case 'shadow': return (Array.isArray(v) ? v : [v])
+      .map((s) => `${s.inset ? 'inset ' : ''}${s.offsetX} ${s.offsetY} ${s.blur} ${s.spread} ${s.color}`).join(', ');
     default: return v;
   }
 }
