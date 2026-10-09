@@ -149,6 +149,8 @@ Floating layers (menus, popovers, dialogs, toasts) use `ring-1 ring-border` for 
 
 Glass layers follow the same rule: `material-thick` with `ring-1 ring-border` and a `shadow-*` (rule 19).
 
+In dark mode the `shadow-*` tokens already carry the layer's edge (pending review): a darker shadow plus a 1px light line inside the top edge. Put the layer on `bg-background-raised` and use the shadow class; don't add a highlight of your own (no light `border-t`, no `inset-shadow-*`, no extra ring), or the edge shows twice. A layer that draws its own edge highlight sets `--werewolf-shadow-edge: 0 0 #0000` to drop the built-in one; the `material-*` classes already do.
+
 The glossy Button variants (`glossy`, `destructive-glossy`) are the one control with a shadow, and they draw their own edges (pending review). Use the variant; don't build a raised control out of `shadow-*` classes and gradients.
 
 ### 10. Nested corners are concentric

@@ -491,3 +491,22 @@ Spec: [docs/specs/2026-10-09-material-design.md](specs/2026-10-09-material-desig
 ## 2026-10-09: disabled ColorPicker dims its color (pending review)
 
 - ColorPicker: when disabled, the trigger swatch takes `opacity-disabled` (non-text content in a disabled control, the case the role token is for), and so does the whole panel when a disabled picker is opened from code (`open` or `defaultOpen`). Before, both showed the color at full strength. The panel is portaled, so it carries `data-disabled` itself; the spec mapping reads a state on a portaled `content` part without `in-`. Spec (`disabled` state: `swatch.opacity`, `content.opacity`) and tests updated. No props changed.
+
+## 2026-10-09: dark elevation (Joey asked; pending review)
+
+Joey: shadows are hard to see in dark mode. `shadow-low/med/high` were one set of values for both modes, black at 12%, 16% and 20%, which barely darkens the near-black page, so raised layers (popovers, menus, dialogs, sheets, toasts, tooltips) did not stand off it.
+
+- Shadows are now per mode (DESIGN.md 7.1). Light is unchanged. Dark is darker and slightly wider, and every dark level ends with the same edge layer, `inset 0px 1px 0px 0px #ffffff1a` (a 1px line of white at 10% inside the top edge). Before and after, dark:
+
+| Token | Before (both modes) | After, dark | After, light |
+| --- | --- | --- | --- |
+| `shadow-low` | `0px 1px 2px 0px #0000001f` | `0px 1px 3px 0px #00000066, inset 0px 1px 0px 0px #ffffff1a` | unchanged |
+| `shadow-med` | `0px 4px 12px 0px #00000029` | `0px 4px 16px 0px #00000080, inset 0px 1px 0px 0px #ffffff1a` | unchanged |
+| `shadow-high` | `0px 12px 32px 0px #00000033` | `0px 16px 40px 0px #00000099, inset 0px 1px 0px 0px #ffffff1a` | unchanged |
+
+- Edge values were picked from headless Chrome renders of Popover, DropdownMenu, Select, Toast, Tooltip, Command, Dialog, Sheet, segmented Tabs and the glossy Buttons on the default seed, with white at 6%, 10% and 16%: 6% was hard to tell from the border, 16% started to read as a glow, 10% is the pick (measured on the Popover's top edge: the line renders at sRGB 37, 47 and 61 between a border at 38 and the raised fill at 24). Rendered light mode is pixel-identical before and after.
+- The edge is inset only, no outer ring. Every shadowed panel already draws a 1px `border-border` (Tooltip a transparent one), and an outer ring would sit right next to it as a second outline. The inset line sits inside the border instead. No component changes; borders stay (forced-colors mode drops every shadow and paints borders in the system color, so the border is a panel's only outline there; a docs test now checks the panels keep it).
+- Surfaces: no change. Dark raised (`#181818`) is already lighter than surface (`#111111`) and page (`#0a0a0a`). The contrast tests now also check text on raised for every test seed and both modes: primary 7:1, secondary 4.5:1, tertiary 3:1 (default seed, dark: 16.29, 7.12, 3.80). The tertiary target stays 3:1 as in DESIGN.md 5.1.
+- Tailwind output: `shadow-*` are no longer `@theme` values (Tailwind copies a `@theme` shadow into the utility once, so both modes would get the dark value). They are utilities that read per-mode variables: the drop layers (`--werewolf-shadow-<level>`) plus `var(--werewolf-shadow-edge, var(--werewolf-shadow-edge-default))`. `--werewolf-shadow-edge` is registered as not inherited; setting it on an element replaces that element's edge only. `gloss-on-*` sets it to `0 0 #0000`, so the glossy Button keeps only its own gloss edges. These are internal variables of the Tailwind output, not tokens; no public token was added, renamed or removed.
+- Glass: this closes the dependency noted in the material tokens entry above. The `material-*` utilities draw their own edge and top highlights, so they set `--werewolf-shadow-edge: 0 0 #0000` and `material-thick` with `shadow-med` or `shadow-high` shows one edge in dark, not two. Their solid fallbacks (no backdrop blur, reduced transparency) drop the material highlights, so there they set it back to `initial` and the layer gets the shadow edge like any raised layer.
+- Native outputs are unchanged: shadows are still web only.

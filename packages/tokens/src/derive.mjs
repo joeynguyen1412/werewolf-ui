@@ -121,7 +121,8 @@ export function deriveTouchOverrides(seed) {
   };
 }
 
-// Non-color scales. DRAFT values on a 4px grid, pending Designer sign-off.
+// Non-color scales that are the same in both modes. DRAFT values on a 4px grid, pending Designer sign-off.
+// Shadows differ per mode: deriveShadows below.
 export function deriveScales(seed) {
   const density = { compact: -4, default: 0, comfortable: 4 }[seed.density] ?? 0;
   const px = (n) => `${n}px`;
@@ -150,11 +151,6 @@ export function deriveScales(seed) {
     blur: { sm: '4px', md: '12px', lg: '24px', 'material-thick': '20px' },
     // Backdrop saturate() factor per material level: keeps the colors behind the glass alive under the tint.
     saturate: { 'material-thin': 1.4, 'material-thick': 1.6, 'material-refract': 1.8 },
-    shadow: {
-      low: { color: '#0000001f', offsetX: '0px', offsetY: '1px', blur: '2px', spread: '0px' },
-      med: { color: '#00000029', offsetX: '0px', offsetY: '4px', blur: '12px', spread: '0px' },
-      high: { color: '#00000033', offsetX: '0px', offsetY: '12px', blur: '32px', spread: '0px' },
-    },
     font: {
       'family-sans': ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       'family-mono': ['JetBrains Mono', 'ui-monospace', 'monospace'],
@@ -168,6 +164,29 @@ export function deriveScales(seed) {
       body: { size: '14px', weight: 400, leading: 1.5 },
     },
   };
+}
+
+// Shadows, per mode (DRAFT, pending Designer sign-off). Light keeps the original values. On a near-black page a
+// 12 to 20% black shadow barely shows, so dark uses a darker, slightly wider shadow (40 / 50 / 60%) and adds
+// SHADOW_EDGE to every level.
+const drop = (alpha, y, blur) => ({ color: `#000000${alpha}`, offsetX: '0px', offsetY: `${y}px`, blur: `${blur}px`, spread: '0px' });
+export const SHADOW_DROP = {
+  light: { low: drop('1f', 1, 2), med: drop('29', 4, 12), high: drop('33', 12, 32) },
+  dark: { low: drop('66', 1, 3), med: drop('80', 4, 16), high: drop('99', 16, 40) },
+};
+// The edge of a raised layer in dark: a 1px light line along the inside of the top edge, as if lit from above. It is
+// an inset layer, so it sits inside the element's own border and never draws a second outline next to it. It is the
+// only inset layer of a shadow token; the Tailwind output relies on that to split it off (tailwind.mjs), so a layer
+// with its own edge (gloss, material) can turn it off. Light has no edge: raised and page are both white there, and
+// the border draws the outline.
+export const SHADOW_EDGE = {
+  light: [],
+  dark: [{ inset: true, color: '#ffffff1a', offsetX: '0px', offsetY: '1px', blur: '0px', spread: '0px' }],
+};
+export function deriveShadows(mode) {
+  if (mode !== 'dark' && mode !== 'light') throw new Error(`mode must be "dark" or "light", got "${mode}"`);
+  const edge = SHADOW_EDGE[mode];
+  return Object.fromEntries(Object.entries(SHADOW_DROP[mode]).map(([level, d]) => [level, edge.length ? [d, ...edge] : d]));
 }
 
 // Wrap plain values as DTCG tokens under `_derived`.
@@ -189,5 +208,5 @@ export function derivedTokens(seed, mode) {
     }
     return Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, wrap(v, [...path, k])]));
   };
-  return { _derived: { ...wrap(deriveColors(seed, mode)), ...wrap(deriveScales(seed)) } };
+  return { _derived: { ...wrap(deriveColors(seed, mode)), ...wrap(deriveScales(seed)), ...wrap({ shadow: deriveShadows(mode) }) } };
 }

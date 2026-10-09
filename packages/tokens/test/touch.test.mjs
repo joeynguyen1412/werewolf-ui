@@ -58,9 +58,10 @@ for (const density of ['compact', 'default', 'comfortable']) {
     // Fine pointer keeps the density scale.
     const md = { compact: '32px', default: '36px', comfortable: '40px' }[density];
     assert.equal(resolve(css, '--size-element-md', { theme: 'light', coarse: false }), md);
-    // Theme blocks must not declare any size or font token, or they would undo the touch block.
+    // Theme blocks must not declare any size or font token, or they would undo the touch block. Only colors and
+    // shadows (which differ per mode) live there.
     for (const b of blocks(css).filter((x) => !x.media && x.selector !== ':root')) {
-      for (const n of b.decls.keys()) assert.ok(n.startsWith('--color-'), `${b.selector} declares ${n}`);
+      for (const n of b.decls.keys()) assert.ok(/^--(color|shadow)-/.test(n), `${b.selector} declares ${n}`);
     }
     // The touch block is the last block in the file.
     assert.equal(blocks(css).at(-1).media, COARSE);

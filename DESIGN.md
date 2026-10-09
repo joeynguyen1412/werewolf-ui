@@ -348,15 +348,25 @@ The ring color is `color-focus-ring`. On web, `focus-visible:focus-ring` applies
 
 ### 7.1 Shadow
 
-**Draft.** Elevation names, not context names. Same values in both modes. Web only in v1.
+**Draft.** Elevation names, not context names. Values differ per mode (pending review, 2026-10-09). Web only in v1.
 
-| Token | Value | Use for |
-| --- | --- | --- |
-| `shadow-low` | `0px 1px 2px 0px #0000001f` | Rarely needed. Small lift, for example a dragged item |
-| `shadow-med` | `0px 4px 12px 0px #00000029` | Menus, popovers, dropdowns on `color-background-raised` |
-| `shadow-high` | `0px 12px 32px 0px #00000033` | Dialogs and sheets above `color-overlay-scrim` |
+| Token | Light | Dark | Use for |
+| --- | --- | --- | --- |
+| `shadow-low` | `0px 1px 2px 0px #0000001f` | `0px 1px 3px 0px #00000066, inset 0px 1px 0px 0px #ffffff1a` | Rarely needed. Small lift, for example a dragged item or the selected segment of segmented Tabs |
+| `shadow-med` | `0px 4px 12px 0px #00000029` | `0px 4px 16px 0px #00000080, inset 0px 1px 0px 0px #ffffff1a` | Menus, popovers, dropdowns and toasts on `color-background-raised`, tooltips |
+| `shadow-high` | `0px 12px 32px 0px #00000033` | `0px 16px 40px 0px #00000099, inset 0px 1px 0px 0px #ffffff1a` | Dialogs and sheets above `color-overlay-scrim` |
 
-Don't name shadows after components (`shadow-card`). Don't use shadows on cards that sit on the page; use `color-border`. A layer that has a shadow draws its edge with `ring-1 ring-border`, never `border` (15, rule 9).
+Elevation in dark comes from three things together, because a black shadow can barely darken a near-black page:
+
+- **Surface lightness.** Each layer above the page is lighter: page, then surface, then raised (`#0a0a0a`, `#111111`, `#181818` with the default seed). Floating layers use `color-background-raised`. Text keeps its targets on raised as on surface (primary 7:1, secondary 4.5:1, tertiary 3:1); `packages/tokens/test/tokens.test.mjs` checks this for every test seed.
+- **A darker shadow.** 40%, 50% and 60% black instead of 12%, 16% and 20%, with a slightly wider blur.
+- **An edge.** Every dark level ends with the same layer, `inset 0px 1px 0px 0px #ffffff1a`: a 1px line of white at 10% along the inside of the top edge, as if lit from above. It is part of the token, so every component with a `shadow-*` class gets it with no change. It is inset, so it sits inside the layer's own border (or ring) and never draws a second outline beside it. Light has no edge: the border does that job there.
+
+Light values are unchanged.
+
+The edge can be turned off on one element. In the Tailwind output the `shadow-*` utilities draw the mode's drop shadow plus `var(--werewolf-shadow-edge, <the mode's edge>)`. Setting `--werewolf-shadow-edge` on an element replaces that element's edge (it is not inherited, so a menu inside it keeps its own): `gloss-on-*` sets it to `0 0 #0000` because the glossy Button draws its own edges, and so do the `material-*` utilities (7.2), which draw their own edge and top highlights; their solid fallbacks drop those highlights and hand the edge back to `shadow-*`. Plain CSS that reads `var(--shadow-med)` gets the whole token, edge included.
+
+Don't name shadows after components (`shadow-card`). Don't use shadows on cards that sit on the page; use `color-border`. A layer that has a shadow draws its edge with `ring-1 ring-border`, never `border` (15, rule 9). Shipped floating panels still draw `border border-border` (open in `docs/component-backlog.md`); keep that border, transparent if it must not show (Tooltip), never removed: forced-colors mode drops every shadow and paints borders in the system color, so the border is the panel's only outline there.
 
 ### 7.2 Blur and material (pending review)
 
@@ -595,7 +605,7 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | 6 | Scope of `color-text-on-muted` | Designer | `alias.json` describes it as strong text on "any *-muted background", but it is only checked on `color-accent-muted`. Treat it as accent-muted only |
 | 7 | `color-text-tertiary` usage at 3:1 | Designer | Confirm the guidance in 13 |
 | 8 | Light mode `raised` equals `page` (both white) | Designer | Floating layers rely on border and shadow |
-| 9 | Shadows are the same in both modes | Designer | They are barely visible on the near-black page |
+| 9 | Shadows are the same in both modes | Designer | Addressed 2026-10-09 (pending review): dark shadows are darker and carry a light top edge, see 7.1 |
 | 10 | Native overlay blend helper API | Designer + dev | Planned |
 | 11 | Display P3 output | Designer + dev | Not done; all outputs are sRGB |
 | 12 | Naming variants in the vibe test | Team | Round 1 ran 2026-10-04 (5 variants, 10 prompts, 2 judges): no clear winner, current names kept. Round 2 ran 2026-10-08, completed with a GLM agent and a second-vendor judge (2 repeats, 3 judges, token and class mode): no variant beat the run-to-run gap on automated counts, current token and class names kept; judges preferred short class names by about 3/25 (reference only). Pairing-rules variant next (`docs/vibe-test/2026-10-08-r2.md`) |
@@ -616,7 +626,7 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 6 | Related things sit closer | Title to description `gap-xs`/`gap-sm`, field to field `gap-lg`, group to group `gap-xl`. Inner gap at least one step smaller than the outer gap |
 | 7 | Vertical padding around text is one step smaller | For blocks you pad yourself: `px-lg py-md`, not `p-lg`. `h-element-*` controls already handle it |
 | 8 | Icons line up with the first line | Icon in a `h-[1lh]` box, `items-center`; size matches the text (9.1) |
-| 9 | A shadowed layer gets a ring, not a border | `ring-1 ring-border` with `shadow-*`, glass layers too. Page cards keep `border border-border` and no shadow |
+| 9 | A shadowed layer gets a ring, not a border | `ring-1 ring-border` with `shadow-*`, glass layers too. Page cards keep `border border-border` and no shadow. In dark, `shadow-*` already draws a light top edge (7.1): add no highlight of your own |
 | 10 | Nested corners are concentric | Outer = inner + gap when the gap is 8px or less (8) |
 | 11 | No Card inside a Card | Use spacing, `border-t border-border` or a `bg-background-sunken` block |
 | 12 | Sticky bars use a border | `border-b border-border` (or `material-thin`), never a shadow |

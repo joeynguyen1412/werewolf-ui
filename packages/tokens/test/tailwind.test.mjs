@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { build, readSeed } from '../src/build.mjs';
 import { deriveTouchOverrides } from '../src/derive.mjs';
-import { colorNamespaces, bridges, tailwindCss } from '../src/tailwind.mjs';
+import { colorNamespaces, bridges, tailwindCss, splitShadow } from '../src/tailwind.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-tw-'));
@@ -51,6 +51,7 @@ test('every color token is reachable through a utility; hover and pressed overla
     assert.ok(css.includes(`@utility gloss-on-${s} {
   --werewolf-gloss: linear-gradient(var(${hl}), var(${sh}));
   --tw-inset-shadow: inset 0 var(--border-width) 0 var(${hl}), inset 0 calc(var(--border-width) * -1) 0 var(${sh});
+  --werewolf-shadow-edge: 0 0 #0000;
   background-image: var(--werewolf-gloss);
   background-origin: border-box;
 }`), `missing @utility gloss-on-${s}`);
@@ -174,6 +175,29 @@ test('duration-loop times the pulse loop and is not a transition duration', () =
   assert.ok(bridges(names).every(([, token]) => token !== 'duration-loop'));
 });
 
+test('shadow-low/med/high follow the theme and split off the dark edge, which a layer can replace', () => {
+  // Not in @theme: Tailwind would copy one value into the utility for both themes.
+  assert.ok(!/--shadow-(low|med|high):/.test(blockOf('@theme')), 'shadow tokens must not be @theme values');
+  const darkBlock = blockOf(':root, [data-theme="dark"]');
+  const lightBlock = blockOf('[data-theme="light"]');
+  for (const l of ['low', 'med', 'high']) {
+    const d = splitShadow(dark[`shadow-${l}`]), li = splitShadow(light[`shadow-${l}`]);
+    assert.ok(darkBlock.includes(`--werewolf-shadow-${l}: ${d.drop};`), `dark drop ${l}`);
+    assert.ok(lightBlock.includes(`--werewolf-shadow-${l}: ${li.drop};`), `light drop ${l}`);
+    assert.ok(!d.drop.includes('inset'), 'the drop layers carry no edge');
+    assert.equal(`${d.drop}, ${d.edge}`, dark[`shadow-${l}`], 'drop + edge is the whole token');
+    assert.equal(li.drop, light[`shadow-${l}`], 'light is the token as it is');
+    assert.ok(css.includes(`@utility shadow-${l} {
+  --tw-shadow: var(--werewolf-shadow-${l}), var(--werewolf-shadow-edge, var(--werewolf-shadow-edge-default));`), `missing @utility shadow-${l}`);
+  }
+  assert.ok(darkBlock.includes(`--werewolf-shadow-edge-default: ${splitShadow(dark['shadow-med']).edge};`));
+  assert.ok(darkBlock.includes('--werewolf-shadow-edge-default: inset '), 'dark edge is an inset layer');
+  assert.ok(lightBlock.includes('--werewolf-shadow-edge-default: 0 0 #0000;'), 'light has no edge');
+  // Set on one element (gloss, material) it replaces that element's edge only: not inherited.
+  assert.ok(css.includes('@property --werewolf-shadow-edge {\n  syntax: "*";\n  inherits: false;\n}'));
+  assert.deepEqual(splitShadow('0 1px 2px rgb(0 0 0 / 0.5), inset 0 1px 0 #fff'), { drop: '0 1px 2px rgb(0 0 0 / 0.5)', edge: 'inset 0 1px 0 #fff' });
+});
+
 test('material utilities: fill, blur and saturation, highlights, and every fallback', () => {
   for (const level of ['thin', 'thick', 'refract']) {
     const start = css.indexOf(`@utility material-${level} {`);
@@ -187,6 +211,9 @@ test('material utilities: fill, blur and saturation, highlights, and every fallb
     assert.ok(body.includes('@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))'), `${level}: @supports fallback`);
     assert.ok(body.includes('@media (prefers-reduced-transparency: reduce)'), `${level}: reduced transparency`);
     assert.equal(body.split(`background-color: var(--color-${solid});`).length - 1, 2, `${level}: solid ${solid} in both fallbacks`);
+    // The level draws its own edge, so it drops the dark shadow edge; the solid fallbacks (no highlights) hand it back.
+    assert.ok(body.includes('\n  --werewolf-shadow-edge: 0 0 #0000;'), `${level}: drops the shadow edge`);
+    assert.equal(body.split('--werewolf-shadow-edge: initial;').length - 1, 2, `${level}: shadow edge back in both solid fallbacks`);
     assert.ok(body.includes('  border: var(--border-width) solid transparent;'), `${level}: transparent border kept for forced colors`);
     assert.match(body, /@media \(forced-colors: active\) \{\n {4}background-color: Canvas;[\s\S]*border-color: CanvasText;/, `${level}: forced colors`);
     assert.ok(!/\/\d/.test(body.replace(/\/\*[\s\S]*?\*\//g, '')), `${level}: no slash alpha`);

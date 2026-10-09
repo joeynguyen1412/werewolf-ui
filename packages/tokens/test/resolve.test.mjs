@@ -33,8 +33,9 @@ test('another seed: tokensCss still matches the build', async () => {
 
 test('values use the CSS forms the Style Dictionary build produced', () => {
   const seed = readSeed(path.join(ROOT, 'tokens/seed.json'));
-  const { dark } = resolveTheme(seed, alias);
-  assert.equal(dark['shadow-med'], '0px 4px 12px 0px #00000029');
+  const { dark, light } = resolveTheme(seed, alias);
+  assert.equal(dark['shadow-med'], '0px 4px 16px 0px #00000080, inset 0px 1px 0px 0px #ffffff1a');
+  assert.equal(light['shadow-med'], '0px 4px 12px 0px #00000029');
   assert.equal(dark['ease-enter'], 'cubic-bezier(0.05, 0.7, 0.1, 1)');
   assert.equal(dark['font-family-mono'], "'JetBrains Mono', ui-monospace, monospace");
   assert.equal(dark['font-family-sans'], 'Geist, ui-sans-serif, system-ui, sans-serif');
