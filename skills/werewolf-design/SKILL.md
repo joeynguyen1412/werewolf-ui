@@ -270,6 +270,33 @@ Control heights, widths and square slots such as icon buttons come from exactly 
 
 Not valid: no `-xs` element size (`sm` is the smallest control that keeps the minimum target size), no `h-sm`, `w-sm` or `h-md` shorthand. Use these classes.
 
+## Loading
+
+### 17. Never blank content while the next content loads
+
+When the user changes page, tab, filter or page of a table, keep what is on screen until the next content is ready. Make the change in a transition (`useTransition`) and mark the region pending: `pending` on `TabsContent` and `Table` dims it slightly and sets `aria-busy`. Show a Skeleton only when there is nothing to keep (the first load), only after about 150ms, and for at least 300ms once shown (`useSkeletonDelay`), so it never flashes. Shape the skeleton like the content: text lines at the same font size (each line is `h-lh` tall), controls at the same `size` (`shape="control"`), the same corners. Wrap it in `SkeletonGroup`, which sets `aria-busy` and says "Loading" in a polite status. The pulse runs on `duration-loop` and stops under reduced motion.
+
+```tsx
+// Do
+const [isPending, startTransition] = useTransition()
+<Tabs value={tab} onValueChange={(next) => startTransition(() => setTab(next))}>
+  <TabsContent value={tab} pending={isPending}>...</TabsContent>
+</Tabs>
+// Avoid
+{isLoading ? <Spinner /> : <TabsContent value={tab}>...</TabsContent>}
+```
+
+### 18. Images keep their space and fade in
+
+Reserve an image's space before it loads (`ratio`, an aspect class or a height), show a small blurred version of it at once, and fade the full image in over it when it has loaded. Use `Image` with `placeholderSrc`: a data URL of a few hundred bytes made when the image is added, so it needs no request. In a Next.js app, `next/image` with `placeholder="blur"` does the same for static images. No fade under reduced motion.
+
+```tsx
+// Do
+<Image src={post.cover} placeholderSrc={post.coverBlur} alt={post.coverAlt} ratio="16 / 9" />
+// Avoid
+<img src={post.cover} alt={post.coverAlt} />
+```
+
 ## Before you hand UI back
 
 - Every value is a token class; no hex, no px outside arbitrary values the rules above show.
@@ -278,3 +305,4 @@ Not valid: no `-xs` element size (`sm` is the smallest control that keeps the mi
 - At most one glossy Button per view, and never next to a solid one: `glossy` replaces `solid`, it doesn't add a level.
 - Inner gaps are smaller than outer gaps.
 - Nested radii follow rule 10.
+- Nothing on screen goes blank while the next content loads; skeletons match the layout they stand in for (rule 17).

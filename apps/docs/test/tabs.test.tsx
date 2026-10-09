@@ -316,3 +316,32 @@ describe("Tabs keyboard (APG tabs, automatic activation)", () => {
     })
   })
 })
+
+describe("TabsContent pending", () => {
+  test("keeps the panel, dims it, marks it busy and says pendingLabel in a polite status next to it", () => {
+    const out = renderToStaticMarkup(
+      <Tabs defaultValue="a">
+        <TabsList aria-label="Sections">
+          <TabsTrigger value="a">A</TabsTrigger>
+          <TabsTrigger value="b">B</TabsTrigger>
+        </TabsList>
+        <TabsContent value="a" pending pendingLabel="Loading B">
+          Panel A
+        </TabsContent>
+      </Tabs>
+    )
+    expect(out).toContain('<span data-slot="tabs-pending-status" role="status" aria-live="polite" class="sr-only">Loading B</span>')
+    expect(out).toMatch(/data-slot="tabs-content" data-pending="true" aria-busy="true"[^>]*>Panel A</)
+    expect(tabsContentClassName.split(" ")).toEqual(expect.arrayContaining(["data-pending:opacity-60", "duration-medium", "motion-reduce:transition-none"]))
+  })
+
+  test("not pending: no busy mark, and the status is there but empty", () => {
+    const out = renderToStaticMarkup(
+      <Tabs defaultValue="a">
+        <TabsContent value="a">Panel A</TabsContent>
+      </Tabs>
+    )
+    expect(out).toContain('role="status" aria-live="polite" class="sr-only"></span>')
+    expect(out).not.toContain("aria-busy")
+  })
+})

@@ -10,6 +10,13 @@ export const usage: Record<string, Usage> = {
     when: ["Show a message that belongs to the current page, such as a saved setting or a failed upload.", "Explain a condition and offer an optional next step beside it."],
     whenNot: ["A destructive choice that requires confirmation. Use AlertDialog.", "A short message that disappears after an action. Use Toast.", "An empty successful result. Use EmptyState."],
   },
+  image: {
+    when: [
+      "Show a photo, cover or illustration whose space must be kept while it loads.",
+      "Show a blurred version of the picture first and fade to the full image once it loads.",
+    ],
+    whenNot: ["A person, team or workspace picture. Use Avatar.", "Content whose layout is known but whose data is still loading. Use Skeleton."],
+  },
   kbd: {
     when: ["Show a keyboard shortcut beside the action it activates.", "Describe a sequence of keys in instructions."],
     whenNot: ["An interactive key or action. Use Button.", "Registering a keyboard shortcut. Add the handler in your application."],

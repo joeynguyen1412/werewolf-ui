@@ -124,7 +124,8 @@
     "do": [
       "Give pages a URL with getHref when the list has one, so a page can be shared and reloaded.",
       "Keep it under the list it pages, and move focus to the top of the list after a page change.",
-      "Say how many results there are near the list, not only the page count."
+      "Say how many results there are near the list, not only the page count.",
+      "When the next page loads from the server, change page in a transition (useTransition) and keep the current rows on screen with Table pending, instead of blanking the list."
     ],
     "dont": [
       "Don't use it for the steps of a flow.",

@@ -5,6 +5,7 @@ export const vi: Dictionary = {
   site: {
     name: "werewolf-ui",
     skipToContent: "Chuyển tới nội dung",
+    loadingPage: "Đang tải trang",
     openNavigation: "Mở menu",
     closeNavigation: "Đóng menu",
     docsMenu: "Menu tài liệu",

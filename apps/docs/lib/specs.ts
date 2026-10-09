@@ -21,6 +21,7 @@ import emptyStateSpec from "@/specs/empty-state.spec.json"
 import fieldSpec from "@/specs/field.spec.json"
 import inputSpec from "@/specs/input.spec.json"
 import kbdSpec from "@/specs/kbd.spec.json"
+import imageSpec from "@/specs/image.spec.json"
 import labelSpec from "@/specs/label.spec.json"
 import linkSpec from "@/specs/link.spec.json"
 import metadataSpec from "@/specs/metadata.spec.json"
@@ -67,6 +68,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   field: fieldSpec as ComponentSpec,
   input: inputSpec as ComponentSpec,
   kbd: kbdSpec as ComponentSpec,
+  image: imageSpec as ComponentSpec,
   label: labelSpec as ComponentSpec,
   link: linkSpec as ComponentSpec,
   metadata: metadataSpec as ComponentSpec,

@@ -361,7 +361,7 @@ Don't name shadows after components (`shadow-card`). Don't use shadows on cards 
 | `blur-md` | 12px | Sticky headers and toolbars over scrolling content |
 | `blur-lg` | 24px | Glass panels (`color-background-glass`, 5.8) |
 
-Blur is a backdrop effect: it blurs what is behind the layer. Use it with `color-background-glass`, never on a fully transparent layer that holds text (contrast is only guaranteed with the glass fill). Shipped to native as dimensions; how SwiftUI and Compose render it is up to the platform.
+Blur is a backdrop effect: it blurs what is behind the layer. One exception (pending review): Image blurs its own small placeholder with `blur-lg` as a filter, to smooth a few pixels scaled up to the frame; there is no text on it. Use it with `color-background-glass`, never on a fully transparent layer that holds text (contrast is only guaranteed with the glass fill). Shipped to native as dimensions; how SwiftUI and Compose render it is up to the platform.
 
 ## 8. Radius
 
@@ -485,6 +485,7 @@ Don't: mix a role's size with another role's weight; don't use bold (700) since 
 | `duration-fast` | 120ms | Hover, press, focus, small state changes |
 | `duration-medium` | 200ms | Menus, popovers, tooltips, expanding rows |
 | `duration-slow` | 320ms | Dialogs, sheets, page-level transitions |
+| `duration-loop` | 2000ms | One cycle of a repeating animation: the Skeleton pulse and the indeterminate Progress (pending review). Not a transition: it has no `duration-*` class; `animate-pulse` reads it |
 | `ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | State changes in place: hover, press, color |
 | `ease-enter` | `cubic-bezier(0.05, 0.7, 0.1, 1)` | Things arriving: decelerates into place |
 | `ease-exit` | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Things leaving: accelerates away |
@@ -492,7 +493,9 @@ Don't: mix a role's size with another role's weight; don't use bold (700) since 
 
 Easing is web only in v1. Press feedback is `scale-pressed` with `duration-fast` and `ease-standard`, together with the pressed overlay.
 
-Respect `prefers-reduced-motion`: remove movement (no `scale-pressed`, no slides), keep only opacity or color changes. On web, put movement behind `motion-safe:`.
+Respect `prefers-reduced-motion`: remove movement (no `scale-pressed`, no slides), keep only opacity or color changes. On web, put movement behind `motion-safe:`. Loops (`animate-pulse`) go behind `motion-safe:` too, so they do not run at all.
+
+Loading (pending review): content never goes blank while the next content loads. A tab, a page of a table or a filter keeps what is on screen, dimmed slightly and marked `aria-busy` (`pending` on TabsContent and Table). A Skeleton in the layout of the content shows only when there is nothing to keep, after about 150ms and for at least 300ms. A skeleton giving way to content, a pending dim and an image fading in over its blurred placeholder all use `duration-medium`; under reduced motion they change in one step. See 15, rules 17 and 18.
 
 ## 12. Naming conventions
 
@@ -572,5 +575,7 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 14 | Collapsing content keeps its size | Animate a clipping wrapper with `duration-medium`, `ease-enter` / `ease-exit`; the content never shrinks or reflows |
 | 15 | Dialogs stay mounted | Control with `open` and `onOpenChange`, never `{open && <Dialog>}` |
 | 16 | Element sizes come from nine classes | `h-element-*`, `w-element-*`, `size-element-*` in `sm`, `md`, `lg`. No `-xs` step and no t-shirt shorthand (9) |
+| 17 | Never blank content while the next content loads | Change it in a transition and mark it `pending` (TabsContent, Table): slight dim, `aria-busy`. Skeleton only for a first load, after about 150ms, at least 300ms (`useSkeletonDelay`), in `SkeletonGroup`; lines at the text's own size (`h-lh`), controls `shape="control"` at the control's `size` (pending review) |
+| 18 | Images keep their space and fade in | `Image` with `ratio` and an inline blurred `placeholderSrc`; the full image fades in with `duration-medium`, no fade under reduced motion. In Next.js, `next/image` with `placeholder="blur"` for static images (pending review) |
 
 Enforced by tests (planned, in the rules PR): no `font-bold`, no `tracking-*`, no `border` with `shadow-*` on the same element in `registry/`.

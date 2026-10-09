@@ -1,0 +1,84 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "image",
+  "title": "Image",
+  "description": "An image that never shows an empty box or pops in. The frame keeps its size from ratio, a small blurred version of the picture shows at once, and the full image fades in over it once it has loaded.",
+  "status": "draft",
+  "element": "span",
+  "a11y": {
+    "role": "img",
+    "keyboard": [],
+    "notes": [
+      "alt is required by the type. Describe what the image shows; pass alt=\"\" only for a decorative image.",
+      "The blurred copy is hidden from screen readers (alt=\"\" and aria-hidden), so the image is read once.",
+      "No fade under prefers-reduced-motion: the full image appears in one step.",
+      "A failed image shows the browser's broken-image box with the alt text, not an endless placeholder."
+    ]
+  },
+  "anatomy": {
+    "root": "The frame: element corners, the soft gray fill, clips what is inside. ratio sets its aspect ratio, so the space is kept before anything loads.",
+    "blurred": "placeholderSrc: a few pixels of the same picture, scaled to the frame and blurred, shown at once.",
+    "image": "The full image on top. Transparent until it has loaded, then it fades in with duration-medium."
+  },
+  "props": {
+    "src": {
+      "type": "string",
+      "description": "The full image. Until it is set and has loaded, the blurred copy (or the gray frame) shows. A new src shows the blurred copy again until the new image loads."
+    },
+    "alt": {
+      "type": "string",
+      "required": true,
+      "description": "What the image shows, for screen readers. \"\" for a decorative image."
+    },
+    "placeholderSrc": {
+      "type": "string",
+      "description": "A small blurred version of the same image, best an inline data URL of a few hundred bytes (16 by 9 pixels is enough), made when the image is added (at build time or on upload), so it shows with the page and needs no request. Without it the frame shows the soft gray fill."
+    },
+    "ratio": {
+      "type": "string",
+      "description": "Width to height of the frame, such as 16 / 9 or \"4 / 3\". Reserves the space before anything loads, so nothing moves. Or set an aspect class (aspect-video) or a height with className."
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-gray",
+        "border-radius": "radius-element"
+      },
+      "blurred": {
+        "filter-blur": "blur-lg"
+      },
+      "image": {
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-standard"
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Always reserve the space: ratio, an aspect class or a fixed height.",
+      "Make placeholderSrc when the image is added, at build time or on upload, and inline it as a data URL.",
+      "Serve the full image at the size it is shown (srcSet and sizes pass through to the image)."
+    ],
+    "dont": [
+      "Don't load placeholderSrc from a URL of its own: it would need a placeholder too.",
+      "Don't use it for an avatar. Use Avatar, which shows initials until the photo loads.",
+      "Don't put text over the image; its contrast is not checked."
+    ]
+  },
+  "examples": [
+    {
+      "title": "A cover image",
+      "description": "The blurred copy shows at once, and the full image fades in over it.",
+      "code": "<Image src={photo.src} placeholderSrc={photo.placeholder} alt={photo.alt} ratio=\"16 / 9\" className=\"w-80\" />"
+    },
+    {
+      "title": "Still loading",
+      "description": "Without src yet, the blurred copy holds the frame.",
+      "code": "<Image placeholderSrc={photo.placeholder} alt={photo.alt} ratio=\"16 / 9\" className=\"w-80\" />"
+    }
+  ]
+}

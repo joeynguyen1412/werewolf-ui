@@ -90,7 +90,14 @@ const tabsTriggerVariants = cva(
   }
 )
 
-const tabsContentClassName = "outline-hidden focus-visible:focus-ring"
+// pending: the next tab is still loading. The panel on screen stays (never blanked), dims slightly with
+// duration-medium, and is marked aria-busy; a polite status next to it says pendingLabel. No fade under reduced motion.
+const tabsContentClassName = [
+  "outline-hidden focus-visible:focus-ring",
+  "transition-opacity duration-medium ease-standard motion-reduce:transition-none",
+  "data-pending:opacity-60",
+].join(" ")
+const tabsPendingStatusClassName = "sr-only"
 
 type TabsListVariant = NonNullable<VariantProps<typeof tabsListVariants>["variant"]>
 type TabsListSize = NonNullable<VariantProps<typeof tabsListVariants>["size"]>
@@ -149,8 +156,33 @@ function TabsTrigger({ className, iconOnly = false, ...props }: TabsTriggerProps
   )
 }
 
-function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Content>) {
-  return <TabsPrimitive.Content data-slot="tabs-content" className={cn(tabsContentClassName, className)} {...props} />
+type TabsContentProps = React.ComponentProps<typeof TabsPrimitive.Content> & {
+  /**
+   * The tab the user picked is still loading. Switch tabs in a transition (useTransition) so this panel stays on
+   * screen, and pass its isPending here: the panel dims and is marked busy instead of going blank.
+   */
+  pending?: boolean
+  /** Read by screen readers while pending. Default "Loading". */
+  pendingLabel?: string
+}
+
+function TabsContent({ className, pending = false, pendingLabel = "Loading", ...props }: TabsContentProps) {
+  return (
+    <>
+      {/* Next to the panel, not inside it: some screen readers hold back what changes inside an aria-busy region. */}
+      {/* Always there, empty until pending, so screen readers are already listening when the label arrives. */}
+      <span data-slot="tabs-pending-status" role="status" aria-live="polite" className={tabsPendingStatusClassName}>
+        {pending ? pendingLabel : null}
+      </span>
+      <TabsPrimitive.Content
+        data-slot="tabs-content"
+        data-pending={pending || undefined}
+        aria-busy={pending || undefined}
+        className={cn(tabsContentClassName, className)}
+        {...props}
+      />
+    </>
+  )
 }
 
 export {
@@ -162,6 +194,7 @@ export {
   tabsListVariants,
   tabsRootClassName,
   tabsTriggerVariants,
+  type TabsContentProps,
   type TabsListProps,
   type TabsTriggerProps,
 }

@@ -186,6 +186,10 @@ function VariantGroup({
   )
 }
 
+// One cell of the stack: both panels share row and column 1, the inactive one is invisible, and the content fills the
+// cell, so a short code block still reaches the bottom edge.
+const demoPanelClassName = "col-start-1 row-start-1 flex flex-col data-[state=inactive]:invisible [&>*]:flex-1"
+
 /**
  * A demo and its code as the two tabs of one cell. Copy sits on the tab row, outside the panels, so it shows on both
  * tabs. The tab list is named by the heading above the cell.
@@ -201,18 +205,26 @@ function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: st
         </TabsList>
         <CopyButton code={code} />
       </div>
-      {/* A toast stack is fixed to the corner of the screen; in a demo it stays in the cell, next to its code. */}
-      <TabsContent
-        value="preview"
-        className="[&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-96 [&_[data-slot=toast-viewport]]:max-w-full [&_[data-slot=toast-viewport]]:p-0"
-      >
-        {children}
-      </TabsContent>
-      <TabsContent value="code">
-        <pre className="overflow-x-auto rounded-b-container bg-background-sunken p-lg font-mono text-sm text-text-primary">
-          <code>{code}</code>
-        </pre>
-      </TabsContent>
+      {/* Both panels stay mounted in one grid cell, so the cell is as tall as the taller of the two and switching tabs
+          never moves the page below it. The other panel is invisible: not drawn, not focusable, not read out. */}
+      <div className="grid">
+        {/* A toast stack is fixed to the corner of the screen; in a demo it stays in the cell, next to its code. */}
+        <TabsContent
+          value="preview"
+          forceMount
+          className={cn(
+            demoPanelClassName,
+            "[&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-96 [&_[data-slot=toast-viewport]]:max-w-full [&_[data-slot=toast-viewport]]:p-0"
+          )}
+        >
+          {children}
+        </TabsContent>
+        <TabsContent value="code" forceMount className={demoPanelClassName}>
+          <pre className="overflow-x-auto rounded-b-container bg-background-sunken p-lg font-mono text-sm text-text-primary">
+            <code>{code}</code>
+          </pre>
+        </TabsContent>
+      </div>
     </Tabs>
   )
 }

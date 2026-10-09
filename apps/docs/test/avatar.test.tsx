@@ -8,7 +8,7 @@ import { UserIcon } from "@phosphor-icons/react"
 
 import spec from "../../../components/avatar.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { Avatar, avatarVariants } from "@/registry/werewolf/ui/avatar"
+import { Avatar, avatarImageClassName, avatarVariants } from "@/registry/werewolf/ui/avatar"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -78,8 +78,9 @@ describe("Avatar", () => {
 describe("Avatar matches components/avatar.spec.json", () => {
   test.each(combos)("variant=$variant color=$color size=$size applies every bound token", (selection) => {
     const classes = new Set(avatarVariants(selection).split(/\s+/))
+    const image = new Set(avatarImageClassName.split(/\s+/))
     const missing = bindingsFor(avatarSpec, selection)
-      .filter((b) => !classes.has(b.className))
+      .filter((b) => !(b.part === "image" ? image : classes).has(b.className))
       .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
     expect(missing).toEqual([])
   })
@@ -193,3 +194,10 @@ export function AvatarNeedsAlt() {
     </>
   )
 }
+
+describe("Avatar photo", () => {
+  test("fades in once loaded with an existing duration token, and not under reduced motion", () => {
+    const classes = avatarImageClassName.split(" ")
+    expect(classes).toEqual(expect.arrayContaining(["starting:opacity-0", "transition-opacity", "duration-medium", "motion-reduce:transition-none"]))
+  })
+})

@@ -69,6 +69,11 @@ const avatarCva = cva(
 
 const avatarVariants = (...args: Parameters<typeof avatarCva>) => cn(avatarCva(...args))
 
+// The photo is rendered only once it has loaded, and fades in over the initials' fill with duration-medium (from
+// @starting-style), so it never pops in. No fade under prefers-reduced-motion.
+const avatarImageClassName =
+  "size-full object-cover transition-opacity duration-medium ease-standard starting:opacity-0 motion-reduce:transition-none"
+
 type AvatarProps = Omit<React.ComponentProps<typeof AvatarPrimitive.Root>, "color" | "children"> &
   VariantProps<typeof avatarCva> & {
     /** Photo URL. Until it loads, or when it fails, the children show instead. */
@@ -97,7 +102,7 @@ function Avatar({ className, variant = "soft", color = "gray", size = "md", src,
       className={cn(avatarVariants({ variant, color, size }), className)}
       {...props}
     >
-      {src && <AvatarPrimitive.Image data-slot="avatar-image" src={src} alt="" className="size-full object-cover" />}
+      {src && <AvatarPrimitive.Image data-slot="avatar-image" src={src} alt="" className={avatarImageClassName} />}
       <AvatarPrimitive.Fallback data-slot="avatar-fallback" className="inline-flex size-full items-center justify-center">
         {children}
       </AvatarPrimitive.Fallback>
@@ -105,4 +110,4 @@ function Avatar({ className, variant = "soft", color = "gray", size = "md", src,
   )
 }
 
-export { Avatar, avatarVariants, type AvatarProps }
+export { Avatar, avatarImageClassName, avatarVariants, type AvatarProps }

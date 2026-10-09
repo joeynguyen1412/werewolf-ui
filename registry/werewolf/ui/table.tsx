@@ -8,12 +8,17 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // Token bindings mirror components/table.spec.json. Rows of data edge to edge: a divider under each row, secondary
 // header text, the neutral hover overlay on body rows. No outer border or corners; put it on a surface that has them.
 const tableContainerClassName = "relative w-full overflow-x-auto"
+// pending: the next page, sort or filter is still loading. The rows on screen stay (never blanked) and dim slightly
+// with duration-medium; the container is marked aria-busy and a polite status next to it says pendingLabel.
+const tableContainerPendingClassName = "data-pending:[&_tbody]:opacity-60"
+const tablePendingStatusClassName = "sr-only"
 
 const tableClassName = "w-full caption-bottom border-collapse font-sans text-md text-text-primary"
 
 // Header rows don't highlight on hover; the last body row needs no divider under it.
 const tableHeaderClassName = "[&_tr]:hover:bg-none"
-const tableBodyClassName = "[&_tr:last-child]:border-b-0"
+// The body fades to and from its pending dim (Table pending), with no fade under reduced motion.
+const tableBodyClassName = "[&_tr:last-child]:border-b-0 transition-opacity duration-medium ease-standard motion-reduce:transition-none"
 const tableFooterClassName = "border-t border-border bg-background-sunken font-medium [&_tr]:border-b-0 [&_tr]:hover:bg-none"
 
 // Not transition-colors: a row can hold controls, and it would fade their focus ring in from the text color. A
@@ -78,11 +83,33 @@ const tableEmptyClassName = "px-md py-2xl text-center text-sm text-text-secondar
 type CellProps = VariantProps<typeof tableCellCva>
 
 // A wide table scrolls sideways inside its container instead of widening the page.
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+type TableProps = React.ComponentProps<"table"> & {
+  /**
+   * The next page, sort or filter is still loading. Change it in a transition (useTransition) so the current rows
+   * stay, and pass its isPending here: the rows dim and the table is marked busy instead of going blank.
+   */
+  pending?: boolean
+  /** Read by screen readers while pending. Default "Loading". */
+  pendingLabel?: string
+}
+
+function Table({ className, pending = false, pendingLabel = "Loading", ...props }: TableProps) {
   return (
-    <div data-slot="table-container" className={tableContainerClassName}>
-      <table data-slot="table" className={cn(tableClassName, className)} {...props} />
-    </div>
+    <>
+      {/* Next to the table, not inside it: some screen readers hold back what changes inside an aria-busy region. */}
+      {/* Always there, empty until pending, so screen readers are already listening when the label arrives. */}
+      <span data-slot="table-pending-status" role="status" aria-live="polite" className={tablePendingStatusClassName}>
+        {pending ? pendingLabel : null}
+      </span>
+      <div
+        data-slot="table-container"
+        data-pending={pending || undefined}
+        aria-busy={pending || undefined}
+        className={cn(tableContainerClassName, tableContainerPendingClassName)}
+      >
+        <table data-slot="table" className={cn(tableClassName, className)} {...props} />
+      </div>
+    </>
   )
 }
 
@@ -187,6 +214,7 @@ export {
   TableRow,
   TableToolbar,
   tableActionsClassName,
+  tableBodyClassName,
   tableCaptionClassName,
   tableCellVariants,
   tableClassName,
@@ -196,7 +224,9 @@ export {
   tableRowClassName,
   tableSortButtonClassName,
   tableToolbarClassName,
+  tableContainerPendingClassName,
   type SortDirection,
+  type TableProps,
   type TableHeadProps,
   type TableRowProps,
 }

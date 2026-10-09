@@ -127,7 +127,8 @@ export function deriveScales(seed) {
     size: { 'element-sm': px(28 + density), 'element-md': px(36 + density), 'element-lg': px(44 + density), 'target-min': px(24) },
     // Padding, gaps and margins on the 4px grid. Fixed: density changes element heights, not spacing.
     spacing: { xs: '4px', sm: '8px', md: '12px', lg: '16px', xl: '24px', '2xl': '32px', '3xl': '48px', '4xl': '64px' },
-    duration: { fast: '120ms', medium: '200ms', slow: '320ms' },
+    // loop: one cycle of a repeating animation (the Skeleton pulse), not a transition.
+    duration: { fast: '120ms', medium: '200ms', slow: '320ms', loop: '2000ms' },
     ease: {
       standard: [0.2, 0, 0, 1], // state changes in place: hover, press, color
       enter: [0.05, 0.7, 0.1, 1], // decelerate: things arriving (menus, dialogs)

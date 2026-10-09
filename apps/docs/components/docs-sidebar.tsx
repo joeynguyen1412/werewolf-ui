@@ -15,6 +15,7 @@ import {
 } from "@/registry/werewolf/ui/sidebar"
 import { isActive, type NavGroup } from "@/lib/nav"
 import { parsePathname } from "@/lib/i18n"
+import { LinkPending, NavPendingContent } from "@/components/nav-pending"
 
 // The measured header height keeps both the desktop rail and mobile menu below it.
 export function DocsShell({
@@ -25,6 +26,7 @@ export function DocsShell({
   label,
   menuLabel,
   copyPage,
+  loadingLabel = "Loading page",
   children,
 }: {
   nav: NavGroup[]
@@ -35,6 +37,8 @@ export function DocsShell({
   menuLabel: string
   /** The Copy page button, shown top right above every docs and component page. */
   copyPage: React.ReactNode
+  /** Read by screen readers while the next page's skeleton shows. */
+  loadingLabel?: string
   children: React.ReactNode
 }) {
   // Unprefixed English URLs are rewritten to /en on the server. Use the public path in both renders.
@@ -53,7 +57,7 @@ export function DocsShell({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex justify-end px-md pt-md md:px-xl">{copyPage}</div>
-          {children}
+          <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
         </div>
       </div>
     </SidebarProvider>
@@ -70,7 +74,10 @@ function DocsSidebar({ nav, label, pathname }: { nav: NavGroup[]; label: string;
           <SidebarSection key={group.label} label={group.label}>
             {group.items.map((item) => (
               <SidebarItem key={item.href} asChild active={isActive(item.href, pathname)}>
-                <Link href={item.href}>{item.title}</Link>
+                <Link href={item.href} prefetch>
+                  {item.title}
+                  <LinkPending href={item.href} />
+                </Link>
               </SidebarItem>
             ))}
           </SidebarSection>
@@ -97,7 +104,10 @@ function ComponentSection({ group, pathname }: { group: NavGroup; pathname: stri
         {group.items.map((item) => (
           <li key={item.href}>
             <SidebarItem asChild active={isActive(item.href, pathname)}>
-              <Link href={item.href}>{item.title}</Link>
+              <Link href={item.href} prefetch>
+                {item.title}
+                <LinkPending href={item.href} />
+              </Link>
             </SidebarItem>
           </li>
         ))}

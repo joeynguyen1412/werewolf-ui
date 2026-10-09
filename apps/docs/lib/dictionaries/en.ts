@@ -6,6 +6,7 @@ export const en = {
   site: {
     name: "werewolf-ui",
     skipToContent: "Skip to content",
+    loadingPage: "Loading page",
     openNavigation: "Open navigation",
     closeNavigation: "Close navigation",
     docsMenu: "Docs menu",
