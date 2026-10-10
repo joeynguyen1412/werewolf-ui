@@ -244,8 +244,8 @@ export const HUE_COLOR_NAMES = Object.keys(HUES).flatMap((h) => [h, `background-
 
 // ---------------------------------------------------------------- generator
 /**
- * Accepts the repo seed shape ({ accent, 'gray-tint', 'radius-base', density }) or the prototype
- * shape ({ accent, grayTint, radius, density }). Only accent and gray-tint affect color.
+ * Accepts the repo seed shape ({ accent, 'gray-tint', 'radius-base' }) or the prototype
+ * shape ({ accent, grayTint, radius }). Only accent and gray-tint affect color.
  */
 export function normalizeSeed(s) {
   let hex = String(s.accent ?? '').trim().toLowerCase();

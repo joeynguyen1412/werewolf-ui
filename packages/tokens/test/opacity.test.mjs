@@ -13,7 +13,6 @@ const alias = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/alias.json'), '
 const ROLES = ['opacity-disabled', 'opacity-pending', 'opacity-subtle'];
 const ACCENTS = { default: '#111111', violet: '#7c5cff', yellow: '#facc15', blue: '#2563eb', white: '#ffffff', black: '#000000' };
 const TINTS = [0, 0.25, 1];
-const DENSITIES = ['compact', 'default', 'comfortable'];
 const RADII = ['sharp', 'default', 'pill', '6px'];
 
 // Content at an opacity over an opaque background, composited in sRGB like a browser.
@@ -25,10 +24,9 @@ function dim(fg, bg, a) {
 const themes = [];
 for (const [name, accent] of Object.entries(ACCENTS)) {
   for (const tint of TINTS) {
-    for (const density of DENSITIES) {
-      const radius = RADII[(TINTS.indexOf(tint) + DENSITIES.indexOf(density)) % RADII.length];
-      const { dark, light } = resolveTheme({ accent, 'gray-tint': tint, 'radius-base': radius, density }, alias);
-      themes.push({ label: `${name} tint ${tint} ${density} ${radius}`, dark, light });
+    for (const radius of RADII) {
+      const { dark, light } = resolveTheme({ accent, 'gray-tint': tint, 'radius-base': radius }, alias);
+      themes.push({ label: `${name} tint ${tint} ${radius}`, dark, light });
     }
   }
 }

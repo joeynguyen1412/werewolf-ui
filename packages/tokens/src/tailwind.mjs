@@ -245,7 +245,7 @@ export function tailwindCss({ dark, light, touch = {} }) {
     '',
     block('[data-theme="light"]', ['color-scheme: light;', ...decls(byMode(light)), ...shadowLayers(light)]),
     '',
-    '/* Touch: bigger controls and input text for fingers, in every theme and density. */',
+    '/* Touch: bigger controls and input text for fingers, in every theme. */',
     `@media (pointer: coarse) {\n${block(':root', decls(touch)).replace(/^/gm, '  ')}\n}`,
     '',
     '/* Hover and pressed: layer the overlay on the element\'s own fill. On accent and status solids use the -on-<solid> one. */',

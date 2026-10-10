@@ -615,6 +615,10 @@
       "lg": {
         "$type": "dimension",
         "$value": "{_derived.size.element-lg}"
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "{_derived.size.element-xl}"
       }
     },
     "target": {

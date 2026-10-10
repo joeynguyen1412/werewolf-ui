@@ -23,7 +23,7 @@ async function buildSeed(accent, grayTint = 0) {
   const seedPath = path.join(dir, 'seed.json');
   fs.writeFileSync(seedPath, JSON.stringify({ seed: {
     accent: { $value: accent }, 'gray-tint': { $value: grayTint },
-    'radius-base': { $value: '8px' }, density: { $value: 'default' } } }));
+    'radius-base': { $value: '8px' } } }));
   await build({ seedPath, out: path.join(dir, 'out') });
   return Object.fromEntries(MODES.map((m) => [m, JSON.parse(fs.readFileSync(path.join(dir, 'out/json', `${m}.json`), 'utf8'))]));
 }

@@ -104,18 +104,18 @@ export function radiusScale(value = 'default') {
 }
 
 // Touch overrides, emitted by build.mjs as one `@media (pointer: coarse)` block.
-// Size follows the input method, not the screen width: one size set for every screen,
-// bumped on touch. Density never takes md below 44px or lg below 48px on touch.
-// 44px and 48px are common minimum touch targets. Input text is 16px on
-// touch because iOS Safari zooms the page when an input's font is smaller.
-export const TOUCH = { 'element-md': 44, 'element-lg': 48, 'target-min': 44, 'font-size-input': 16 };
+// Size follows the input method, not the screen width: one size set for every screen, raised on touch.
+// On touch md, lg and xl move up the size ladder (36, 44, 48px) and stay three distinct heights; sm keeps its look
+// and every control reaches 44px through size-target-min. Input text is 16px on touch because iOS Safari zooms the
+// page when an input's font is smaller.
+export const TOUCH = { 'element-md': 36, 'element-lg': 44, 'element-xl': 48, 'target-min': 44, 'font-size-input': 16 };
 
-export function deriveTouchOverrides(seed) {
-  const fine = deriveScales(seed).size;
+export function deriveTouchOverrides() {
   const px = (n) => `${n}px`;
   return {
-    'size-element-md': px(Math.max(TOUCH['element-md'], parseFloat(fine['element-md']))),
-    'size-element-lg': px(Math.max(TOUCH['element-lg'], parseFloat(fine['element-lg']))),
+    'size-element-md': px(TOUCH['element-md']),
+    'size-element-lg': px(TOUCH['element-lg']),
+    'size-element-xl': px(TOUCH['element-xl']),
     'size-target-min': px(TOUCH['target-min']),
     'font-size-input': px(TOUCH['font-size-input']),
   };
@@ -124,14 +124,13 @@ export function deriveTouchOverrides(seed) {
 // Non-color scales that are the same in both modes. DRAFT values on a 4px grid, pending Designer sign-off.
 // Shadows differ per mode: deriveShadows below.
 export function deriveScales(seed) {
-  const density = { compact: -4, default: 0, comfortable: 4 }[seed.density] ?? 0;
-  const px = (n) => `${n}px`;
   return {
     'border-width': '1px',
     outline: { 'width-focus-ring': '2px', 'offset-focus-ring': '2px' },
     radius: { none: '0px', ...radiusScale(seed['radius-base']), full: '9999px' },
-    size: { 'element-sm': px(28 + density), 'element-md': px(36 + density), 'element-lg': px(44 + density), 'target-min': px(24) },
-    // Padding, gaps and margins on the 4px grid. Fixed: density changes element heights, not spacing.
+    // Control heights on mouse: one ladder for every seed (DESIGN.md 9). md is the default control. Touch: TOUCH above.
+    size: { 'element-sm': '28px', 'element-md': '32px', 'element-lg': '36px', 'element-xl': '44px', 'target-min': '24px' },
+    // Padding, gaps and margins on the 4px grid.
     spacing: { xs: '4px', sm: '8px', md: '12px', lg: '16px', xl: '24px', '2xl': '32px', '3xl': '48px', '4xl': '64px' },
     // loop: one cycle of a repeating animation (the Skeleton pulse), not a transition.
     duration: { fast: '120ms', medium: '200ms', slow: '320ms', loop: '2000ms' },
