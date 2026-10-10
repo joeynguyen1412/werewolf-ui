@@ -35,7 +35,8 @@
       "values": [
         "sm",
         "md",
-        "lg"
+        "lg",
+        "xl"
       ],
       "default": "md",
       "description": "Padding and minimum height, matching the Input of the same size. Use the size of the other fields in the form."
@@ -103,12 +104,19 @@
           "root": {
             "min-height": "size-element-md",
             "padding-inline": "spacing-md",
-            "padding-block": "spacing-sm"
+            "padding-block": "spacing-xs"
           }
         },
         "lg": {
           "root": {
             "min-height": "size-element-lg",
+            "padding-inline": "spacing-md",
+            "padding-block": "spacing-sm"
+          }
+        },
+        "xl": {
+          "root": {
+            "min-height": "size-element-xl",
             "padding-inline": "spacing-lg",
             "padding-block": "spacing-md"
           }

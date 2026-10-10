@@ -22,7 +22,7 @@
   },
   "anatomy": {
     "root": "The button element, or the child element when asChild is set.",
-    "icon": "Optional Phosphor icon before or after the label, weight regular. 16px in sm and md, 20px in lg (DESIGN.md 9.1). Colored by the variant.",
+    "icon": "Optional Phosphor icon before or after the label, weight regular. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1). Colored by the variant.",
     "hitArea": "Transparent ::before centered on the root, never smaller than size-target-min (24px on mouse, 44px on touch), so sm stays a 44px touch target.",
     "gloss": "glossy and destructive-glossy only: a sheen from the highlight layer at the top to the shade layer at the bottom, painted over the fill, plus a highlight edge along the top inside and a shade edge along the bottom. Drawn by the root's gloss-on-<solid> class, under the hover and pressed overlays."
   },
@@ -35,14 +35,14 @@
     },
     "size": {
       "type": "enum",
-      "values": ["sm", "md", "lg"],
+      "values": ["sm", "md", "lg", "xl"],
       "default": "md",
-      "description": "Height from size-element-*. Use lg for primary touch targets on mobile (44px at default density)."
+      "description": "Height from size-element-*: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse. On touch md grows to 36px, lg to 44px and xl to 48px; sm keeps its look and a 44px hit area. Use lg or xl for bigger targets, such as the main action of a mobile screen. Text is 13px in sm, 14px in md and lg, 16px in xl."
     },
     "iconOnly": {
       "type": "boolean",
       "default": false,
-      "description": "Square button that shows only an icon: as wide as it is tall, no label padding. Requires aria-label (the type enforces it). Pass the icon with the size of the button: 16 in sm and md, 20 in lg."
+      "description": "Square button that shows only an icon: as wide as it is tall, no label padding. Requires aria-label (the type enforces it). Pass the icon with the size of the button: 16 in sm, md and lg, 20 in xl."
     },
     "disabled": {
       "type": "boolean",
@@ -115,8 +115,9 @@
       },
       "size": {
         "sm": { "root": { "height": "size-element-sm", "padding-inline": "spacing-md", "gap": "spacing-xs", "font-size": "font-size-sm" } },
-        "md": { "root": { "height": "size-element-md", "padding-inline": "spacing-lg", "gap": "spacing-sm", "font-size": "font-size-md" } },
-        "lg": { "root": { "height": "size-element-lg", "padding-inline": "spacing-xl", "gap": "spacing-sm", "font-size": "font-size-lg" } }
+        "md": { "root": { "height": "size-element-md", "padding-inline": "spacing-md", "gap": "spacing-sm", "font-size": "font-size-md" } },
+        "lg": { "root": { "height": "size-element-lg", "padding-inline": "spacing-lg", "gap": "spacing-sm", "font-size": "font-size-md" } },
+        "xl": { "root": { "height": "size-element-xl", "padding-inline": "spacing-xl", "gap": "spacing-sm", "font-size": "font-size-lg" } }
       }
     },
     "states": {
@@ -208,7 +209,7 @@
     {
       "title": "Glossy",
       "description": "The main action, raised off the page. Use it in place of solid, not next to it.",
-      "code": "<Button variant=\"glossy\" size=\"lg\">Get started</Button>"
+      "code": "<Button variant=\"glossy\" size=\"xl\">Get started</Button>"
     },
     { "title": "Disabled", "code": "<Button disabled>Save</Button>" }
   ]

@@ -27,14 +27,15 @@ const switchCva = cva(
   ],
   {
     variants: {
-      // Sizes come from the element scale, so they follow density and touch like Button: the track is as wide as
-      // size-element-* and as tall as half of it plus the two borders, so the inside of the track is 2:1. At default
-      // density: sm 28 by 16, md 36 by 20, lg 44 by 24 on mouse; on touch md is 44 by 24 and lg 48 by 26, sm keeps
-      // its look and relies on the hit area.
+      // Sizes come from the element scale, so they follow touch like Button: the track is as wide as size-element-*
+      // and as tall as half of it plus the two borders, so the inside of the track is 2:1. On mouse: sm 28 by 16,
+      // md 32 by 18, lg 36 by 20, xl 44 by 24; on touch md is 36 by 20, lg 44 by 24 and xl 48 by 26, sm keeps its
+      // look and relies on the hit area.
       size: {
         sm: "w-element-sm h-[calc(var(--size-element-sm)/2+2*var(--border-width))]",
         md: "w-element-md h-[calc(var(--size-element-md)/2+2*var(--border-width))]",
         lg: "w-element-lg h-[calc(var(--size-element-lg)/2+2*var(--border-width))]",
+        xl: "w-element-xl h-[calc(var(--size-element-xl)/2+2*var(--border-width))]",
       },
     },
     defaultVariants: {
@@ -70,6 +71,11 @@ const switchThumbCva = cva(
           "size-[calc(var(--size-element-lg)/2-var(--spacing-xs))]",
           "data-[state=checked]:translate-x-[calc(var(--size-element-lg)/2-2*var(--border-width)+var(--spacing-xs)/2)]",
           "rtl:data-[state=checked]:-translate-x-[calc(var(--size-element-lg)/2-2*var(--border-width)+var(--spacing-xs)/2)]",
+        ],
+        xl: [
+          "size-[calc(var(--size-element-xl)/2-var(--spacing-xs))]",
+          "data-[state=checked]:translate-x-[calc(var(--size-element-xl)/2-2*var(--border-width)+var(--spacing-xs)/2)]",
+          "rtl:data-[state=checked]:-translate-x-[calc(var(--size-element-xl)/2-2*var(--border-width)+var(--spacing-xs)/2)]",
         ],
       },
     },
@@ -127,7 +133,8 @@ function Switch({
       descriptionId={descriptionId}
       required={props.required}
       disabled={props.disabled}
-      size={size ?? "md"}
+      // The label and description step 12, 13 and 14px for sm, md and lg; xl keeps the lg text (14px).
+      size={size === "xl" ? "lg" : (size ?? "md")}
       className={className}
     >
       {track}

@@ -15,7 +15,7 @@ const dropdownMenuContentClassName = [
   "outline-hidden",
 ].join(" ")
 
-// One row per action: the md control height (44px on touch), item corners (concentric with the menu), the neutral hover overlay on the item
+// One row per action: the md control height (32px on mouse, 36px on touch), item corners (concentric with the menu), the neutral hover overlay on the item
 // under the pointer or the arrow keys. Icons are 16px in the primary icon color, before the label.
 const dropdownMenuItemClassName = [
   "relative flex h-element-md w-full cursor-default items-center gap-sm select-none",

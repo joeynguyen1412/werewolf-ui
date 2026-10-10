@@ -12,7 +12,7 @@ import { Toggle, toggleVariants } from "@/registry/werewolf/ui/toggle"
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const toggleSpec = spec as ComponentSpec
-const sizes = ["sm", "md", "lg"] as const
+const sizes = ["sm", "md", "lg", "xl"] as const
 const variants = ["default", "outline"] as const
 const tokenUtility = /^(?:bg-(?:background-|accent)|text-(?:text-|icon-|sm$|md$|lg$)|border-border|rounded-element$|font-(?:sans|medium)$|h-element-|gap-(?:xs|sm)$|px-(?:md|lg|xl)$|duration-fast$|ease-standard$|overlay-(?:hover|pressed)$|focus-ring$|scale-pressed$|min-[hw]-\(--size-target-min\)$)/
 
@@ -60,10 +60,15 @@ describe("Toggle markup and styles", () => {
     })
   }
 
-  test("icons follow control size", () => {
+  test("the spec lists the same four sizes", () => {
+    expect(toggleSpec.props.size.values).toEqual([...sizes])
+  })
+
+  test("icons follow control size: 16px in sm, md and lg, 20px in xl", () => {
     expect(toggleVariants({ size: "sm" })).toContain("[&_svg:not([class*='size-'])]:size-4")
     expect(toggleVariants({ size: "md" })).toContain("[&_svg:not([class*='size-'])]:size-4")
-    expect(toggleVariants({ size: "lg" })).toContain("[&_svg:not([class*='size-'])]:size-5")
+    expect(toggleVariants({ size: "lg" })).toContain("[&_svg:not([class*='size-'])]:size-4")
+    expect(toggleVariants({ size: "xl" })).toContain("[&_svg:not([class*='size-'])]:size-5")
   })
 })
 

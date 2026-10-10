@@ -11,7 +11,7 @@ import { Field, FieldControl, FieldError, FieldLabel } from "@/registry/werewolf
 import { Textarea, textareaVariants } from "@/registry/werewolf/ui/textarea"
 
 const textareaSpec = spec as ComponentSpec
-type Size = "sm" | "md" | "lg"
+type Size = "sm" | "md" | "lg" | "xl"
 type Resize = "none" | "vertical" | "both"
 const sizes = textareaSpec.props.size.values as Size[]
 const resizes = textareaSpec.props.resize.values as Resize[]
@@ -99,6 +99,8 @@ describe("Textarea matches components/textarea.spec.json", () => {
 
   test("padding and minimum height line up with Input of the same size", () => {
     const input = inputSpec as ComponentSpec
+    expect(sizes).toEqual(input.props.size.values)
+    expect(sizes).toEqual(["sm", "md", "lg", "xl"])
     for (const size of sizes) {
       const t = textareaSpec.tokens.variants!.size[size].root
       const i = input.tokens.variants!.size[size].root

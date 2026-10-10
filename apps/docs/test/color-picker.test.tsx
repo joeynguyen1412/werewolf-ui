@@ -480,6 +480,19 @@ describe("ColorPicker classes", () => {
   test("the area is 8:5", () => {
     expect(colorPickerAreaClassName.split(" ")).toContain("aspect-8/5")
   })
+
+  test("each size: the trigger at its element height, the swatch at the icon size (16px up to lg, 20px in xl)", () => {
+    const sizes = pickerSpec.props.size.values as ("sm" | "md" | "lg" | "xl")[]
+    expect(sizes).toEqual(["sm", "md", "lg", "xl"])
+    for (const size of sizes) {
+      const out = renderToStaticMarkup(<ColorPicker aria-label="Accent" size={size} defaultValue={VIOLET} />)
+      const trigger = out.match(/<button[^>]*data-slot="color-picker-trigger"[^>]*>/)![0]
+      expect(trigger, size).toContain(`data-size="${size}"`)
+      expect(trigger.match(/class="([^"]*)"/)![1].split(" "), size).toContain(`h-element-${size}`)
+      const swatch = out.match(/<span[^>]*data-slot="color-picker-swatch"[^>]*>/)![0].match(/class="([^"]*)"/)![1].split(" ")
+      expect(swatch, size).toContain(size === "xl" ? "size-5" : "size-4")
+    }
+  })
 })
 
 describe("ColorPicker matches components/color-picker.spec.json", () => {
@@ -491,6 +504,7 @@ describe("ColorPicker matches components/color-picker.spec.json", () => {
         colorPickerTriggerSizeClassName.sm,
         colorPickerTriggerSizeClassName.md,
         colorPickerTriggerSizeClassName.lg,
+        colorPickerTriggerSizeClassName.xl,
         colorPickerTriggerVariantClassName.input,
         colorPickerTriggerVariantClassName.swatch
       ),
@@ -504,7 +518,7 @@ describe("ColorPicker matches components/color-picker.spec.json", () => {
       swatches: set(colorPickerSwatchesClassName),
     }
     const missing = ["input", "swatch"]
-      .flatMap((variant) => ["sm", "md", "lg"].flatMap((size) => bindingsFor(pickerSpec, { variant, size })))
+      .flatMap((variant) => (pickerSpec.props.size.values ?? []).flatMap((size) => bindingsFor(pickerSpec, { variant, size })))
       .filter((b) => !byPart[b.part]?.has(b.className))
       .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
     expect([...new Set(missing)]).toEqual([])

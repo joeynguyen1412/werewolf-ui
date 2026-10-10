@@ -28,7 +28,7 @@ const overlays = ["hover", "pressed"].flatMap((s) => [`overlay-${s}`, ...["accen
 const glosses = ["accent", "danger"].map((s) => `gloss-on-${s}`)
 // Glass layers: fill, backdrop blur and saturation, edge and top highlights, and the solid fallbacks in one class.
 const materials = ["thin", "thick", "refract"].map((l) => `material-${l}`)
-const heights = ["element-sm", "element-md", "element-lg"]
+const heights = ["element-sm", "element-md", "element-lg", "element-xl"]
 
 export const werewolfClasses = {
   theme: {

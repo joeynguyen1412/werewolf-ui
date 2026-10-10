@@ -14,7 +14,7 @@ import { Tokenizer, tokenizerInputClassName, tokenizerVariants } from "@/registr
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const tokenizerSpec = spec as ComponentSpec
-type Size = "sm" | "md" | "lg"
+type Size = "sm" | "md" | "lg" | "xl"
 const sizes = tokenizerSpec.props.size.values as Size[]
 
 describe("Tokenizer markup", () => {
@@ -41,7 +41,10 @@ describe("Tokenizer markup", () => {
   })
 
   test("the box grows from the control height as tokens wrap", () => {
-    expect(tokenizerVariants({ size: "sm" }).split(" ")).toEqual(expect.arrayContaining(["min-h-(--size-element-sm)", "flex-wrap"]))
+    expect(sizes).toEqual(["sm", "md", "lg", "xl"])
+    for (const size of sizes) {
+      expect(tokenizerVariants({ size }).split(" "), size).toEqual(expect.arrayContaining(["min-h-(--size-element-" + size + ")", "flex-wrap"]))
+    }
   })
 })
 

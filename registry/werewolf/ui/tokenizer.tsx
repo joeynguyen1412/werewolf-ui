@@ -27,6 +27,7 @@ const tokenizerCva = cva(
         sm: "min-h-(--size-element-sm)",
         md: "min-h-(--size-element-md)",
         lg: "min-h-(--size-element-lg)",
+        xl: "min-h-(--size-element-xl)",
       },
     },
     defaultVariants: {

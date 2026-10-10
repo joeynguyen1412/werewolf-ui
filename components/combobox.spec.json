@@ -39,7 +39,7 @@
   "anatomy": {
     "root": "Combobox: the field and its list.",
     "group": "The field box: Input's sunken fill, control border, corners and sizes, with the text field and the caret. It shows the field's focus ring, disabled look and danger border.",
-    "groupIcon": "Phosphor CaretDown at the end, regular, 16px (20px in lg), secondary.",
+    "groupIcon": "Phosphor CaretDown at the end, regular, 16px (20px in xl), secondary.",
     "placeholder": "Placeholder text while nothing is picked or typed.",
     "content": "The list under the field, as wide as it: Select's raised surface. It scrolls past 288px.",
     "item": "An option, Select's option look: the md control height, inner corners, the neutral hover overlay when highlighted.",
@@ -87,10 +87,11 @@
       "values": [
         "sm",
         "md",
-        "lg"
+        "lg",
+        "xl"
       ],
       "default": "md",
-      "description": "Field height from size-element-*. Match the Input or Button next to it: md in forms, sm only in dense mouse-first UI, lg for the main field of a screen."
+      "description": "Field height from size-element-*. Match the Input or Button next to it: md in forms, sm only in dense mouse-first UI, lg or xl for the main field of a screen and on touch-first screens."
     },
     "disabled": {
       "type": "boolean",
@@ -188,6 +189,13 @@
         "lg": {
           "group": {
             "height": "size-element-lg",
+            "padding-inline": "spacing-md",
+            "gap": "spacing-sm"
+          }
+        },
+        "xl": {
+          "group": {
+            "height": "size-element-xl",
             "padding-inline": "spacing-lg",
             "gap": "spacing-sm"
           }

@@ -17,7 +17,7 @@ import { Combobox, ComboboxGroup, ComboboxItem, comboboxEmptyClassName, combobox
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const comboboxSpec = spec as ComponentSpec
-type Size = "sm" | "md" | "lg"
+type Size = "sm" | "md" | "lg" | "xl"
 const sizes = comboboxSpec.props.size.values as Size[]
 
 function Fruits(props: Partial<React.ComponentProps<typeof Combobox>>) {

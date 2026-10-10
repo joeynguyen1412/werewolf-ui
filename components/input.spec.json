@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "input",
   "title": "Input",
-  "description": "A single-line text field on a sunken fill, in three sizes, with an optional decorative icon before or after the text. Text is 16px on touch screens so iOS Safari doesn't zoom in on focus.",
+  "description": "A single-line text field on a sunken fill, in four sizes, with an optional decorative icon before or after the text. Text is 16px on touch screens so iOS Safari doesn't zoom in on focus.",
   "status": "draft",
   "element": "input",
   "a11y": {
@@ -25,14 +25,14 @@
     "root": "The input element. Alone, it is the field box. With an icon it fills the group and draws no box of its own.",
     "placeholder": "Hint text shown when the value is empty. Colored with text-secondary, so it reaches 4.5:1 on the sunken fill.",
     "group": "The field box when leadingIcon or trailingIcon is set: a wrapper with the same fill, border, radius and height as the input alone. It shows the input's focus ring, disabled look and danger border through :has(). className lands here.",
-    "groupIcon": "The leading or trailing icon inside the group, weight regular. 16px in sm and md, 20px in lg (DESIGN.md 9.1). Decorative."
+    "groupIcon": "The leading or trailing icon inside the group, weight regular. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1). Decorative."
   },
   "props": {
     "size": {
       "type": "enum",
-      "values": ["sm", "md", "lg"],
+      "values": ["sm", "md", "lg", "xl"],
       "default": "md",
-      "description": "Height from size-element-*: sm 28px, md 36px, lg 44px with a mouse. On touch, md grows to 44px and lg to 48px; sm does not, so don't use sm on touch-first screens."
+      "description": "Height from size-element-*: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse. On touch, md grows to 36px, lg to 44px and xl to 48px; sm does not, so don't use sm on touch-first screens."
     },
     "disabled": {
       "type": "boolean",
@@ -53,7 +53,7 @@
     },
     "leadingIcon": {
       "type": "node",
-      "description": "Decorative Phosphor icon before the text, such as a magnifying glass in a search field. Pass size and weight=\"regular\": 16 in sm and md, 20 in lg."
+      "description": "Decorative Phosphor icon before the text, such as a magnifying glass in a search field. Pass size and weight=\"regular\": 16 in sm, md and lg, 20 in xl."
     },
     "trailingIcon": {
       "type": "node",
@@ -102,8 +102,12 @@
           "group": { "height": "size-element-md", "padding-inline": "spacing-md", "gap": "spacing-sm" }
         },
         "lg": {
-          "root": { "height": "size-element-lg", "padding-inline": "spacing-lg" },
-          "group": { "height": "size-element-lg", "padding-inline": "spacing-lg", "gap": "spacing-sm" }
+          "root": { "height": "size-element-lg", "padding-inline": "spacing-md" },
+          "group": { "height": "size-element-lg", "padding-inline": "spacing-md", "gap": "spacing-sm" }
+        },
+        "xl": {
+          "root": { "height": "size-element-xl", "padding-inline": "spacing-lg" },
+          "group": { "height": "size-element-xl", "padding-inline": "spacing-lg", "gap": "spacing-sm" }
         }
       }
     },
@@ -140,16 +144,16 @@
   "guidelines": {
     "do": [
       "Always pair the input with a visible label (htmlFor / id).",
-      "Match the input size to the button next to it: md in forms, sm only in dense mouse-first UI (table filters, toolbars), lg for the single main field of a screen (search hero, sign-in on mobile).",
+      "Match the input size to the button next to it: md in forms, sm only in dense mouse-first UI (table filters, toolbars), lg or xl for the single main field of a screen (search hero, sign-in on mobile).",
       "Invalid: aria-invalid=\"true\", the danger border, plus error text in color-text-danger linked with aria-describedby. Never color alone.",
       "Readonly: native readOnly, same look as default, still focusable with the focus ring. Use it for values the user can copy but not edit (API key, generated URL).",
       "Keep the danger border while focused; the focus ring is drawn outside it.",
       "Use leadingIcon for an icon that says what kind of value goes in: a magnifying glass for search, an envelope for email.",
-      "Pass the icon with size and weight=\"regular\" that match the input size: 16 in sm and md, 20 in lg."
+      "Pass the icon with size and weight=\"regular\" that match the input size: 16 in sm, md and lg, 20 in xl."
     ],
     "dont": [
       "Don't use placeholder as the label or for required info; it disappears on typing.",
-      "Don't use size sm on touch-first screens. md is already 44px and lg 48px on touch.",
+      "Don't use size sm on touch-first screens. On touch md is already 36px, lg 44px and xl 48px.",
       "Don't use disabled for values the user should still read or copy; use readOnly.",
       "Don't add a hover border change. border-control already marks the field.",
       "Don't drop below font-size-input or restyle colors through className.",

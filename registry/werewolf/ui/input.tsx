@@ -25,7 +25,8 @@ const inputVariants = cva(
       size: {
         sm: "h-element-sm px-md",
         md: "h-element-md px-md",
-        lg: "h-element-lg px-lg",
+        lg: "h-element-lg px-md",
+        xl: "h-element-xl px-lg",
       },
     },
     defaultVariants: {
@@ -49,11 +50,12 @@ const inputGroupVariants = cva(
   {
     variants: {
       // Icon sizes must match the size prop passed to the Phosphor icon (DESIGN.md 9.1), because CSS width and
-      // height override the icon's own attributes. Gaps follow Button.
+      // height override the icon's own attributes: 16px up to lg, 20px in xl. Gaps follow Button.
       size: {
         sm: "h-element-sm gap-xs px-md [&_svg:not([class*='size-'])]:size-4",
         md: "h-element-md gap-sm px-md [&_svg:not([class*='size-'])]:size-4",
-        lg: "h-element-lg gap-sm px-lg [&_svg:not([class*='size-'])]:size-5",
+        lg: "h-element-lg gap-sm px-md [&_svg:not([class*='size-'])]:size-4",
+        xl: "h-element-xl gap-sm px-lg [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {

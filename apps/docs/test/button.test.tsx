@@ -9,7 +9,8 @@ const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 const classesOf = (markup: string) => new Set(markup.match(/class="([^"]*)"/)?.[1].split(" "))
 const buttonSpec = spec as ComponentSpec
 const variants = buttonSpec.props.variant.values as ("solid" | "secondary" | "ghost" | "destructive" | "destructive-soft" | "glossy" | "destructive-glossy")[]
-const sizes = buttonSpec.props.size.values as ("sm" | "md" | "lg")[]
+type Size = "sm" | "md" | "lg" | "xl"
+const sizes = buttonSpec.props.size.values as Size[]
 
 describe("Button", () => {
   test("renders a type=button element with the spec defaults", () => {
@@ -66,11 +67,25 @@ describe("Button", () => {
     }
   })
 
-  test("icon size follows DESIGN.md 9.1: 16px in sm and md, 20px in lg", () => {
-    const icon = (size: "sm" | "md" | "lg") => buttonVariants({ size }).split(/\s+/).filter((c) => c.startsWith("[&_svg:not"))
+  test("sizes are the four element steps, md by default", () => {
+    expect(sizes).toEqual(["sm", "md", "lg", "xl"])
+    expect(buttonSpec.props.size.default).toBe("md")
+    for (const size of sizes) expect(buttonVariants({ size }).split(/\s+/), size).toContain(`h-element-${size}`)
+  })
+
+  test("icon size follows DESIGN.md 9.1: 16px in sm, md and lg, 20px in xl", () => {
+    const icon = (size: Size) => buttonVariants({ size }).split(/\s+/).filter((c) => c.startsWith("[&_svg:not"))
     expect(icon("sm")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
     expect(icon("md")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
-    expect(icon("lg")).toEqual(["[&_svg:not([class*='size-'])]:size-5"])
+    expect(icon("lg")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
+    expect(icon("xl")).toEqual(["[&_svg:not([class*='size-'])]:size-5"])
+  })
+
+  test("text is 13px in sm, 14px in md and lg, 16px in xl; padding grows from lg", () => {
+    const pick = (size: Size, re: RegExp) => buttonVariants({ size }).split(/\s+/).filter((c) => re.test(c))
+    expect(sizes.map((size) => pick(size, /^text-(?:xs|sm|md|lg|xl)$/))).toEqual([["text-sm"], ["text-md"], ["text-md"], ["text-lg"]])
+    expect(sizes.map((size) => pick(size, /^px-/))).toEqual([["px-md"], ["px-md"], ["px-lg"], ["px-xl"]])
+    expect(sizes.map((size) => pick(size, /^gap-/))).toEqual([["gap-xs"], ["gap-sm"], ["gap-sm"], ["gap-sm"]])
   })
 
   test("ghost has no fill or border, neutral text, and the neutral overlays", () => {

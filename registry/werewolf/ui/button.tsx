@@ -45,12 +45,14 @@ const buttonVariants = cva(
         glossy: "bg-accent gloss-on-accent shadow-med text-text-on-accent [&_svg]:text-icon-on-accent hover:overlay-hover-on-accent active:overlay-pressed-on-accent active:shadow-low",
         "destructive-glossy": "bg-danger gloss-on-danger shadow-med text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger active:overlay-pressed-on-danger active:shadow-low",
       },
+      // One step per element height: text 13px in sm, 14px in md and lg, 16px in xl; icons 16px up to lg, 20px in xl.
       // Icon sizes must match the size prop passed to the Phosphor icon (DESIGN.md 9.1), because CSS width and
       // height override the icon's own attributes.
       size: {
         sm: "h-element-sm gap-xs px-md text-sm [&_svg:not([class*='size-'])]:size-4",
-        md: "h-element-md gap-sm px-lg text-md [&_svg:not([class*='size-'])]:size-4",
-        lg: "h-element-lg gap-sm px-xl text-lg [&_svg:not([class*='size-'])]:size-5",
+        md: "h-element-md gap-sm px-md text-md [&_svg:not([class*='size-'])]:size-4",
+        lg: "h-element-lg gap-sm px-lg text-md [&_svg:not([class*='size-'])]:size-4",
+        xl: "h-element-xl gap-sm px-xl text-lg [&_svg:not([class*='size-'])]:size-5",
       },
       // Square: as wide as the size makes it tall, the icon centered.
       iconOnly: {

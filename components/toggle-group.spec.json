@@ -40,7 +40,7 @@
   },
   "anatomy": {
     "root": "The toggle button, transparent by default or a bordered surface in outline. On uses the soft accent pair.",
-    "icon": "An optional decorative icon, 16px in sm and md and 20px in lg.",
+    "icon": "An optional decorative icon, 16px in sm, md and lg and 20px in xl.",
     "hitArea": "A transparent pseudo-element that extends the button target to size-target-min.",
     "wrapper": "The named group with token spacing, horizontal by default and vertical when requested."
   },
@@ -59,10 +59,11 @@
       "values": [
         "sm",
         "md",
-        "lg"
+        "lg",
+        "xl"
       ],
       "default": "md",
-      "description": "Control height and icon size. Small controls keep a minimum hit area."
+      "description": "Control height, text and icon size, the same steps as Button: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse; on touch md is 36px, lg 44px and xl 48px. Small controls keep a minimum hit area."
     },
     "disabled": {
       "type": "boolean",
@@ -174,12 +175,20 @@
             "height": "size-element-md",
             "font-size": "font-size-md",
             "gap": "spacing-sm",
-            "padding-inline": "spacing-lg"
+            "padding-inline": "spacing-md"
           }
         },
         "lg": {
           "root": {
             "height": "size-element-lg",
+            "font-size": "font-size-md",
+            "gap": "spacing-sm",
+            "padding-inline": "spacing-lg"
+          }
+        },
+        "xl": {
+          "root": {
+            "height": "size-element-xl",
             "font-size": "font-size-lg",
             "gap": "spacing-sm",
             "padding-inline": "spacing-xl"

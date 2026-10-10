@@ -27,7 +27,8 @@ const selectTriggerVariants = cva(
       size: {
         sm: "h-element-sm px-md",
         md: "h-element-md px-md",
-        lg: "h-element-lg px-lg",
+        lg: "h-element-lg px-md",
+        xl: "h-element-xl px-lg",
       },
     },
     defaultVariants: {
@@ -79,8 +80,8 @@ function SelectTrigger({ className, size = "md", children, ...props }: SelectTri
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        {/* DESIGN.md 9.1: 16px in sm and md controls, 20px in lg. */}
-        <CaretDownIcon size={size === "lg" ? 20 : 16} weight="regular" />
+        {/* DESIGN.md 9.1: 16px in sm, md and lg controls, 20px in xl. */}
+        <CaretDownIcon size={size === "xl" ? 20 : 16} weight="regular" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )

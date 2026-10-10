@@ -57,9 +57,11 @@ describe("Skeleton markup", () => {
   })
 
   test("size follows Avatar for circular and the element heights for control", () => {
-    const sizes = ["sm", "md", "lg"] as const
-    expect(sizes.map((size) => skeletonVariants({ shape: "circular", size }).split(" ").find((c) => c.startsWith("size-")))).toEqual(["size-6", "size-8", "size-10"])
-    expect(sizes.map((size) => skeletonVariants({ shape: "control", size }).split(" ").find((c) => c.startsWith("h-")))).toEqual(["h-element-sm", "h-element-md", "h-element-lg"])
+    const sizes = ["sm", "md", "lg", "xl"] as const
+    expect(skeletonSpec.props.size.values).toEqual([...sizes])
+    // Avatar has no xl, so an xl circle is the lg one.
+    expect(sizes.map((size) => skeletonVariants({ shape: "circular", size }).split(" ").find((c) => c.startsWith("size-")))).toEqual(["size-6", "size-8", "size-10", "size-10"])
+    expect(sizes.map((size) => skeletonVariants({ shape: "control", size }).split(" ").find((c) => c.startsWith("h-")))).toEqual(["h-element-sm", "h-element-md", "h-element-lg", "h-element-xl"])
     expect(html(<Skeleton shape="control" size="lg" />)).toContain('data-size="lg"')
     expect(html(<Skeleton />)).not.toContain("data-size")
   })
@@ -92,7 +94,7 @@ describe("Skeleton markup", () => {
 })
 
 describe("Skeleton matches components/skeleton.spec.json", () => {
-  test.each(shapes.flatMap((shape) => (["sm", "md", "lg"] as const).map((size) => [shape, size] as const)))("shape=%s size=%s applies every bound token", (shape, size) => {
+  test.each(shapes.flatMap((shape) => (["sm", "md", "lg", "xl"] as const).map((size) => [shape, size] as const)))("shape=%s size=%s applies every bound token", (shape, size) => {
     const byPart: Record<string, Set<string>> = {
       root: new Set(skeletonVariants({ shape, size }).split(/\s+/)),
       bar: new Set(skeletonVariants({ shape, size }).split(/\s+/)),

@@ -28,10 +28,10 @@ import {
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const selectSpec = spec as ComponentSpec
-const sizes = selectSpec.props.size.values as ("sm" | "md" | "lg")[]
+const sizes = selectSpec.props.size.values as ("sm" | "md" | "lg" | "xl")[]
 const split = (classes: string) => classes.split(/\s+/).filter(Boolean)
 
-function Roles({ onValueChange, size }: { onValueChange?: (v: string) => void; size?: "sm" | "md" | "lg" }) {
+function Roles({ onValueChange, size }: { onValueChange?: (v: string) => void; size?: (typeof sizes)[number] }) {
   return (
     <Select onValueChange={onValueChange}>
       <SelectTrigger id="role" size={size}>
@@ -58,10 +58,11 @@ describe("Select markup", () => {
     expect(out).toContain('data-placeholder=""')
   })
 
-  test("the caret is 16px in sm and md and 20px in lg (DESIGN.md 9.1)", () => {
+  test("the caret is 16px in sm, md and lg and 20px in xl (DESIGN.md 9.1)", () => {
+    expect(sizes).toEqual(["sm", "md", "lg", "xl"])
     for (const size of sizes) {
       const out = renderToStaticMarkup(<Roles size={size} />)
-      expect(out, size).toMatch(new RegExp(`<svg[^>]*width="${size === "lg" ? 20 : 16}"`))
+      expect(out, size).toMatch(new RegExp(`<svg[^>]*width="${size === "xl" ? 20 : 16}"`))
     }
   })
 
