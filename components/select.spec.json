@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "select",
   "title": "Select",
-  "description": "Picks one value from a list. The trigger looks like Input, in the same three sizes; the list opens over it on the raised surface, with the current value aligned to the trigger and marked with a check.",
+  "description": "Picks one value from a list. The trigger looks like Input, in the same four sizes; the list opens over it on the raised surface, with the current value aligned to the trigger and marked with a check.",
   "status": "draft",
   "element": "button",
   "a11y": {
@@ -30,7 +30,7 @@
     "root": "Select. Holds the value and the open state; renders nothing itself.",
     "trigger": "SelectTrigger: the button that shows the value and opens the list. Same fill, border and sizes as Input.",
     "value": "SelectValue: the current option's text, or the placeholder when nothing is picked.",
-    "icon": "Phosphor CaretDownIcon at the end of the trigger, weight regular. 16px in sm and md, 20px in lg (DESIGN.md 9.1).",
+    "icon": "Phosphor CaretDownIcon at the end of the trigger, weight regular. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1).",
     "content": "SelectContent: the floating list on the raised surface, at least as wide as the trigger. Long lists scroll inside it.",
     "item": "SelectItem: one option. Highlighted on hover and with the arrow keys.",
     "indicator": "Phosphor CheckIcon (16px, regular) at the end of the selected option.",
@@ -43,9 +43,9 @@
   "props": {
     "size": {
       "type": "enum",
-      "values": ["sm", "md", "lg"],
+      "values": ["sm", "md", "lg", "xl"],
       "default": "md",
-      "description": "Trigger height from size-element-*, set on SelectTrigger. Match the Input or Button next to it: md in forms, sm only in dense mouse-first UI, lg for the main field of a screen."
+      "description": "Trigger height from size-element-*, set on SelectTrigger: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse; on touch md is 36px, lg 44px and xl 48px. Match the Input or Button next to it: md in forms, sm only in dense mouse-first UI, lg or xl for the main field of a screen."
     },
     "disabled": {
       "type": "boolean",
@@ -153,7 +153,8 @@
       "size": {
         "sm": { "trigger": { "height": "size-element-sm", "padding-inline": "spacing-md" } },
         "md": { "trigger": { "height": "size-element-md", "padding-inline": "spacing-md" } },
-        "lg": { "trigger": { "height": "size-element-lg", "padding-inline": "spacing-lg" } }
+        "lg": { "trigger": { "height": "size-element-lg", "padding-inline": "spacing-md" } },
+        "xl": { "trigger": { "height": "size-element-xl", "padding-inline": "spacing-lg" } }
       }
     },
     "states": {

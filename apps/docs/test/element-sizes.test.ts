@@ -5,9 +5,10 @@ import { compile } from "@tailwindcss/node"
 
 import { buildTokens, repoRoot } from "./helpers/tokens"
 
-// Agents guess element size classes that do not exist (h-sm, w-element-xs, h-element-xs). These are the only ones;
-// the table in skills/werewolf-design/SKILL.md and DESIGN.md 9 lists them. No xs: sm is the smallest control.
-const VALID = new Set(["h", "w", "size"].flatMap((p) => ["sm", "md", "lg"].map((s) => `${p}-element-${s}`)))
+// Agents guess element size classes that do not exist (h-sm, w-element-xs, h-element-xs). These are the only ones:
+// one four-step ladder, sm, md, lg and xl, the same set on every screen (touch raises the values, not the names). The
+// table in skills/werewolf-design/SKILL.md and DESIGN.md 9 lists them. No xs: sm is the smallest control.
+const VALID = new Set(["h", "w", "size"].flatMap((p) => ["sm", "md", "lg", "xl"].map((s) => `${p}-element-${s}`)))
 
 // Anything that looks like an element size: h-, w-, size-, min-/max-h- and min-/max-w-element-<step>, and bare
 // h-<t-shirt> or w-<t-shirt>. Not preceded by a word character or a hyphen, so max-w-md (a container width) and
@@ -35,16 +36,16 @@ const sources: [string, string][] = [
 describe.each(sources)("%s", (file, text) => {
   test("uses only valid element size classes", () => {
     const invalid = scan(text).filter((c) => !VALID.has(c))
-    expect(invalid, `${file}: element sizes are h-, w- and size-element-sm|md|lg`).toEqual([])
+    expect(invalid, `${file}: element sizes are h-, w- and size-element-sm|md|lg|xl`).toEqual([])
   })
 })
 
 test("the scan catches the guesses and skips look-alikes", () => {
-  for (const bad of ["h-sm", "w-md", "hover:h-lg", "h-element-xs", "w-element-xs", "size-element-xl", "min-w-element-md", "max-w-element-sm", "h-element-md-mobile"]) {
+  for (const bad of ["h-sm", "w-md", "hover:h-lg", "h-xl", "h-element-xs", "w-element-xs", "size-element-xs", "min-w-element-md", "max-w-element-sm", "h-element-md-mobile", "h-element-xl-mobile", "h-element-2xl"]) {
     expect(scan(`<div className="${bad}" />`), bad).toEqual([bad.replace(/^.*:/, "")])
     expect(VALID.has(bad.replace(/^.*:/, "")), bad).toBe(false)
   }
-  for (const other of ["max-w-md", "max-w-sm", "w-full", "size-4", "size-(--size-element-lg)", "min-h-(--size-element-sm)", "--height-element-md", "rounded-element"]) {
+  for (const other of ["max-w-md", "max-w-sm", "w-full", "size-4", "size-(--size-element-lg)", "min-h-(--size-element-sm)", "min-h-(--size-element-xl)", "--height-element-md", "rounded-element"]) {
     expect(scan(`<div className="${other}" />`).filter((c) => !VALID.has(c)), other).toEqual([])
   }
   expect(scan("Not valid: no `h-sm` shorthand.")).toEqual([])
@@ -62,6 +63,6 @@ describe("the valid set matches the Tailwind output", () => {
 
   test("every valid class generates CSS, the guesses do not", async () => {
     for (const c of VALID) expect(await generates(c), c).toBe(true)
-    for (const c of ["h-sm", "h-md", "h-element-xs", "w-element-xs", "size-element-xs", "h-element-xl"]) expect(await generates(c), c).toBe(false)
+    for (const c of ["h-sm", "h-md", "h-element-xs", "w-element-xs", "size-element-xs", "h-element-2xl"]) expect(await generates(c), c).toBe(false)
   }, 60_000)
 })

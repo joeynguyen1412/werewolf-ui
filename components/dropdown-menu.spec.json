@@ -42,7 +42,7 @@
     ]
   },
   "anatomy": {
-    "root": "DropdownMenuItem: one action. The md control height (44px on touch), inner corners, 14px primary text, a leading icon in the primary icon color, the neutral hover overlay when highlighted. destructive turns the text and icon to the danger text color.",
+    "root": "DropdownMenuItem: one action. The md control height (32px on mouse, 36px on touch), inner corners, 14px primary text, a leading icon in the primary icon color, the neutral hover overlay when highlighted. destructive turns the text and icon to the danger text color.",
     "destructive": "A destructive DropdownMenuItem (destructive): danger text on the same neutral row and highlight. Classes land on the item.",
     "destructiveIcon": "The leading icon of a destructive item, in the danger text color (there is no danger icon token).",
     "menu": "DropdownMenu. Holds the open state; renders nothing itself.",

@@ -37,7 +37,7 @@ describe("ToggleGroup markup", () => {
   })
 
   test("item styles and root spacing match spec bindings", () => {
-    for (const size of ["sm", "md", "lg"] as const) {
+    for (const size of ["sm", "md", "lg", "xl"] as const) {
       for (const variant of ["default", "outline"] as const) {
         const out = renderToStaticMarkup(<ToggleGroup type="multiple" aria-label="Format" size={size} variant={variant}><ToggleGroupItem value="bold">Bold</ToggleGroupItem></ToggleGroup>)
         const rootClasses = new Set(out.match(/class="([^"]*)"/)?.[1].split(/\s+/))

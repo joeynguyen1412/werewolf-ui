@@ -23,8 +23,9 @@ const textareaCva = cva(
     variants: {
       size: {
         sm: "min-h-(--size-element-sm) px-md py-xs",
-        md: "min-h-(--size-element-md) px-md py-sm",
-        lg: "min-h-(--size-element-lg) px-lg py-md",
+        md: "min-h-(--size-element-md) px-md py-xs",
+        lg: "min-h-(--size-element-lg) px-md py-sm",
+        xl: "min-h-(--size-element-xl) px-lg py-md",
       },
       resize: {
         none: "resize-none",

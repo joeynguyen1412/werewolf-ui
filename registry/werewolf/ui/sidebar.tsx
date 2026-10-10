@@ -20,7 +20,7 @@ const sidebarClassName = [
 ].join(" ")
 
 // The icon rail: one square md item plus spacing-sm on each side and the border, so it follows the touch size too
-// (52px plus the border on mouse, 60px on touch).
+// (49px with the border on mouse, 53px on touch).
 const sidebarRailClassName = "w-[calc(var(--size-element-md)+2*var(--spacing-sm)+var(--border-width))]"
 
 // On the rail the header, content and footer pad with spacing-sm, so a square item fits the rail exactly.

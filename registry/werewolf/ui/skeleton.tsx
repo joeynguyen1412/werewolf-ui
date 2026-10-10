@@ -26,15 +26,18 @@ const skeletonCva = cva("shrink-0 motion-safe:animate-pulse", {
       control: "w-full rounded-element bg-background-gray",
     },
     // Only circular and control have sizes: they follow Avatar and the element heights.
-    size: { sm: "", md: "", lg: "" },
+    size: { sm: "", md: "", lg: "", xl: "" },
   },
   compoundVariants: [
     { shape: "circular", size: "sm", className: "size-6" },
     { shape: "circular", size: "md", className: "size-8" },
     { shape: "circular", size: "lg", className: "size-10" },
+    // Avatar has no xl, so an xl circle is the lg one (40px).
+    { shape: "circular", size: "xl", className: "size-10" },
     { shape: "control", size: "sm", className: "h-element-sm" },
     { shape: "control", size: "md", className: "h-element-md" },
     { shape: "control", size: "lg", className: "h-element-lg" },
+    { shape: "control", size: "xl", className: "h-element-xl" },
   ],
   defaultVariants: {
     shape: "text",

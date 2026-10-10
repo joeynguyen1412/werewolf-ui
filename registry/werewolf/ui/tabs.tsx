@@ -22,6 +22,7 @@ const tabsListVariants = cva("items-stretch gap-xs", {
       sm: "h-element-sm",
       md: "h-element-md",
       lg: "h-element-lg",
+      xl: "h-element-xl",
     },
     // The list fills its container and the tabs share it equally: a segmented control across a phone screen.
     fullWidth: {
@@ -63,12 +64,14 @@ const tabsTriggerVariants = cva(
         // radius-inner inside the track's radius-element, 4px apart (concentric corners).
         segmented: "rounded-inner aria-selected:bg-background-raised aria-selected:shadow-low",
       },
-      // Icon sizes must match the size prop passed to the Phosphor icon (DESIGN.md 9.1), because CSS width and
-      // height override the icon's own attributes.
+      // Text and icons step like Button (13px text in sm, 14px in md and lg, 16px in xl; 16px icons up to lg, 20px in
+      // xl), padding one step tighter than Button. Icon sizes must match the size prop passed to the Phosphor icon
+      // (DESIGN.md 9.1), because CSS width and height override the icon's own attributes.
       size: {
         sm: "gap-xs px-sm text-sm [&_svg:not([class*='size-'])]:size-4",
-        md: "gap-sm px-md text-md [&_svg:not([class*='size-'])]:size-4",
-        lg: "gap-sm px-lg text-lg [&_svg:not([class*='size-'])]:size-5",
+        md: "gap-sm px-sm text-md [&_svg:not([class*='size-'])]:size-4",
+        lg: "gap-sm px-md text-md [&_svg:not([class*='size-'])]:size-4",
+        xl: "gap-sm px-lg text-lg [&_svg:not([class*='size-'])]:size-5",
       },
       // Square: as wide as the list makes it tall, the icon centered.
       iconOnly: {

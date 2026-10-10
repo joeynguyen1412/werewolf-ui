@@ -65,13 +65,13 @@ export function tokensJson(tokens, chart) {
 
 /**
  * Everything a seed produces for the web, from one code path.
- * @param {{ accent: string, 'gray-tint'?: number, 'radius-base'?: string, density?: string }} seed plain seed values
+ * @param {{ accent: string, 'gray-tint'?: number, 'radius-base'?: string }} seed plain seed values
  * @param {object} alias parsed tokens/alias.json
  */
 export function resolveTheme(seed, alias) {
   const dark = resolveTokens(alias, derivedTokens(seed, 'dark'));
   const light = resolveTokens(alias, derivedTokens(seed, 'light'));
-  const touch = deriveTouchOverrides(seed);
+  const touch = deriveTouchOverrides();
   return { dark, light, touch, tailwind: tailwindCss({ dark, light, touch }) };
 }
 

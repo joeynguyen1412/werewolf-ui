@@ -64,8 +64,8 @@ const copy: Translated<Copy> = {
         "font-size-xs": "Badges, tokens, captions and timestamps.",
         "font-size-sm":
           "Secondary text next to a primary line: descriptions, helper and error text, and `sm` controls.",
-        "font-size-md": "Body copy, input values, table cells and default (`md`) controls.",
-        "font-size-lg": "Headings and `lg` controls.",
+        "font-size-md": "Body copy, input values, table cells, and default (`md`) and `lg` controls.",
+        "font-size-lg": "Headings and `xl` controls.",
         "font-size-xl": "Larger headings.",
         "font-size-input":
           "Inputs, selects and textareas. 16px on touch screens, so iOS Safari does not zoom the page on focus.",
@@ -108,8 +108,8 @@ const copy: Translated<Copy> = {
       uses: {
         "font-size-xs": "Badge, token, chú thích và mốc thời gian.",
         "font-size-sm": "Chữ phụ cạnh dòng chính: mô tả, chữ gợi ý và chữ báo lỗi, và control `sm`.",
-        "font-size-md": "Đoạn văn, giá trị trong input, ô trong bảng và control mặc định (`md`).",
-        "font-size-lg": "Tiêu đề và control `lg`.",
+        "font-size-md": "Đoạn văn, giá trị trong input, ô trong bảng, và control mặc định (`md`) và `lg`.",
+        "font-size-lg": "Tiêu đề và control `xl`.",
         "font-size-xl": "Tiêu đề lớn hơn.",
         "font-size-input":
           "Input, select và textarea. Cỡ 16px trên màn hình cảm ứng, để iOS Safari không phóng to trang khi focus.",

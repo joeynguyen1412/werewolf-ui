@@ -13,10 +13,6 @@
       "$type": "string",
       "$value": "default",
       "$description": "sharp | default | pill, or a px value like \"6px\""
-    },
-    "density": {
-      "$type": "string",
-      "$value": "default"
     }
   }
 }

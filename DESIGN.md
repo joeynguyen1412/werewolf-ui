@@ -14,7 +14,7 @@ How to read values in this file:
 
 1. **Role over look.** Pick a token by what the color or size does (`color-text-secondary`), never by how it looks (`gray-500`). There are no public numeric ramps.
 2. **Agents first.** Names must be guessable by an agent that has never seen the system. A missing or unclear token makes agents hardcode values, so naming is tested (vibe test) and gaps are treated as bugs.
-3. **One seed, full theme.** Four choices (accent, gray tint, radius, density) generate every value for dark and light mode. Users theme by changing the seed, not by overriding tokens one by one.
+3. **One seed, full theme.** Three choices (accent, gray tint, radius) generate every value for dark and light mode. Users theme by changing the seed, not by overriding tokens one by one.
 4. **Contrast is built in.** The generator checks every text and boundary pair and refuses to build a theme that fails. Accessibility is not a manual review step.
 5. **Neutral JSON is the source.** DTCG token files (and later component specs) drive web, iOS, Android, docs and the playground. No platform owns the truth.
 6. **Restraint.** One accent, used sparingly. Structure comes from borders and spacing, not from color, gradients or heavy shadows. One exception (pending review): the glossy Button variants (5.6) may raise the one main action of a view with a sheen and a shadow.
@@ -42,7 +42,8 @@ Minimal and modern.
 | `accent` | color | A 3 or 6 digit hex | All 7 accent tokens, `color-focus-ring`, and the hue of the greys when `gray-tint` > 0 | `#111111` |
 | `gray-tint` | number | 0 to 1. Grey chroma = `gray-tint` x 0.02 | Chroma of every neutral background, text, icon and border, and of the gray hue | `0` |
 | `radius-base` | string | `sharp`, `default`, `pill`, or a px value like `"6px"` | The radius scale (section 8) | `default` |
-| `density` | string | `compact`, `default`, `comfortable` (an unknown value falls back to `default`) | `size-element-*` by -4px / 0 / +4px on mouse. Touch has a floor (9) | `default` |
+
+`density` was removed from the seed on 2026-10-10: control height comes from each component's `size` prop (9). The build throws on a seed that still sets `density`.
 
 Default accent: `#111111` (Joey, 2026-10-04, PRs #9 and #11). Not `#000000`, not a Tailwind v3 default. `#0091ce` was an earlier candidate and is dropped.
 
@@ -400,7 +401,7 @@ Glass is three levels, one utility each, which draw the fill (5.8), the backdrop
 
 ### 7.3 Opacity (pending review)
 
-Three tokens by role, the same in every theme, seed and density. There is no opacity scale: never write another step (`opacity-60`, `opacity-[.5]`) or an alpha on a color class (`text-text-primary/60`, `bg-accent/50`).
+Three tokens by role, the same in every theme and seed. There is no opacity scale: never write another step (`opacity-60`, `opacity-[.5]`) or an alpha on a color class (`text-text-primary/60`, `bg-accent/50`).
 
 | Token | Value | Use for |
 | --- | --- | --- |
@@ -437,43 +438,52 @@ Set by `seed.radius-base`. `radius-none` is always 0 and `radius-full` is always
 
 Values in px. The presets are listed as signed off in `packages/tokens/README.md`, but a code comment in `derive.mjs` still calls them draft (see 14). Nested corners must be concentric when the gap between the two edges is 8px or less: outer radius = inner radius + gap. The steps are 4px apart, so `radius-inner` inside `radius-element` and `radius-element` inside `radius-container` are concentric only with a 4px gap (`spacing-xs`). For other gaps up to 8px, compute the inner radius (`max(outer - gap, 0)`); over 8px, use the next step down. Inside `radius-full`, use `radius-full`. See 15, rule 10.
 
-## 9. Size and density
+## 9. Size
 
-**Draft.** Height of interactive elements (buttons, inputs, selects, toggles).
+**Draft.** Height of interactive elements (buttons, toggles, inputs, selects, tabs). One ladder of four steps, the same for every seed. Dense or roomy UI is chosen per region with the `size` prop (`sm`, `md`, `lg`, `xl`), not by a global setting.
 
-| Token | compact | default | comfortable |
-| --- | --- | --- | --- |
-| `size-element-sm` | 24px | 28px | 32px |
-| `size-element-md` | 32px | 36px | 40px |
-| `size-element-lg` | 40px | 44px | 48px |
+**Desktop and mobile use one size set, not two breakpoints.** Size depends on the input, not the screen: an iPad with a keyboard and trackpad wants mouse sizes, a touchscreen laptop wants touch sizes. So `werewolf.css` (and `tailwind.css`) ends with one `@media (pointer: coarse)` block that raises the sizes on touch, for both themes:
 
-Use `md` by default and `lg` for primary actions that need weight.
-
-**Desktop and mobile use one size set, not two breakpoints.** Size depends on the input, not the screen: an iPad with a keyboard and trackpad wants mouse sizes, a touchscreen laptop wants touch sizes. So `werewolf.css` ends with one `@media (pointer: coarse)` block that raises the sizes on touch, for both themes and every density:
-
-| Token | Mouse (`pointer: fine`), default density | Touch (`pointer: coarse`), any density |
+| Token | Mouse (`pointer: fine`) | Touch (`pointer: coarse`) |
 | --- | --- | --- |
-| `size-element-sm` | 28px | unchanged, hit area via `size-target-min` |
-| `size-element-md` | 36px | 44px (minimum touch target) |
-| `size-element-lg` | 44px | 48px |
+| `size-element-sm` | 28px | 28px, unchanged; hit area via `size-target-min` |
+| `size-element-md` | 32px (the default control) | 36px |
+| `size-element-lg` | 36px | 44px (minimum touch target) |
+| `size-element-xl` | 44px | 48px |
 | `size-target-min` | 24px (WCAG 2.5.8 AA) | 44px |
 | `font-size-input` | 14px | 16px |
 
-- **Hit area:** a control shorter than 44px on touch (`sm` buttons, checkboxes, icon buttons, close buttons) keeps its visual size and extends its hit area to `size-target-min` with a transparent `::before` (or padding). Leave at least `size-target-min` between the centers of neighbouring targets.
+On touch, `md`, `lg` and `xl` each move up the ladder and stay three distinct heights; `sm` keeps its look.
+
+Each step is a bundle. A control of a given size takes its height and the text, icon, gap and padding of the same row:
+
+| Step | Mouse | Touch | Text | Icon | Gap | Button and Toggle padding | Field padding (Input, Select, Textarea) | Typical use |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `sm` | 28px | 28px, hit area 44px | `text-sm` 13px | 16px | `gap-xs` | `px-md` | `px-md` | Toolbars, tables, dense menus, props panels |
+| `md` (default) | 32px | 36px | `text-md` 14px | 16px | `gap-sm` | `px-md` | `px-md` | Everywhere, by default |
+| `lg` | 36px | 44px | `text-md` 14px | 16px | `gap-sm` | `px-lg` | `px-md` | Roomy forms and settings |
+| `xl` | 44px | 48px | `text-lg` 16px | 20px | `gap-sm` | `px-xl` | `px-lg` | The primary action, touch-first screens |
+
+- **One step per region.** Do not mix two neighbouring steps in one row (an `md` Input next to an `lg` Button): a 4px difference with a mouse reads as a mistake, not a hierarchy. A toolbar is all `sm`; a form is all `md` or all `lg`.
+- **Hit area:** a control shorter than 44px on touch (`sm` and `md` controls, checkboxes, icon buttons, close buttons) keeps its visual size and extends its hit area to `size-target-min` with a transparent `::before` (or padding). Leave at least `size-target-min` between the centers of neighbouring targets.
+- **Inputs can't extend their hit area:** `<input>` and `<textarea>` are replaced elements and cannot paint `::before`. On touch, Input `sm` is 28px and `md` is 36px, both under 44px. On touch-first screens use Input `lg` (44px on touch) or `xl` (48px), or wrap the field in a padded `<label>`.
 - **Input text:** inputs, selects and textareas use `font-size-input`. iOS Safari zooms the page when an input's font is under 16px, so it is 16px on touch.
 - **Breakpoints are for layout only:** number of columns, sidebar to tab bar, page padding. Use Tailwind's defaults `sm` 640, `md` 768, `lg` 1024px and add no custom ones. Never change a component's size at a breakpoint.
-- **Build:** non-color tokens live in one `:root` block in `werewolf.css`, theme blocks hold only colors, and the touch block comes last, so `[data-theme="light"]` can never re-declare a size and undo touch. Standalone `dark.css` and `light.css` get the same touch block with their own selector. `packages/tokens/test/touch.test.mjs` checks every density in both themes.
+- **Build:** non-color tokens live in one `:root` block in `werewolf.css`, theme blocks hold only colors, and the touch block comes last, so `[data-theme="light"]` can never re-declare a size and undo touch. Standalone `dark.css` and `light.css` get the same touch block with their own selector. `packages/tokens/test/touch.test.mjs` checks the ladder in both themes and that a seed with `density` fails the build.
 - **Native (open):** the Swift and Compose outputs still carry the mouse values. Native apps are always touch, so they should use the touch column; tracked in 14, row 14.
 
-In Tailwind, `h-element-*`, `w-element-*` and `size-element-*` read these tokens, so they follow density and touch (default density shown):
+Components whose `size` prop is a control height accept `sm`, `md`, `lg` and `xl`, with `md` as the default: Button, Toggle, ToggleGroup, Input, Select, Combobox, Tabs, Textarea, Tokenizer, Switch, ColorPicker and Skeleton (`shape="control"`; a circular `xl` equals the `lg` circle, because Avatar has no `xl`). Parts that read `size-element-md` themselves (table header, calendar navigation, Command, dropdown menu items, sidebar rail, accordion title) are 32px on mouse and 36px on touch.
+
+In Tailwind, `h-element-*`, `w-element-*` and `size-element-*` read these tokens, so they follow touch. 12 classes:
 
 | Step | Height | Width | Width and height | Mouse | Touch (`pointer: coarse`) |
 | --- | --- | --- | --- | --- | --- |
 | sm | `h-element-sm` | `w-element-sm` | `size-element-sm` | 28px | 28px, hit area via `size-target-min` |
-| md | `h-element-md` | `w-element-md` | `size-element-md` | 36px | 44px |
-| lg | `h-element-lg` | `w-element-lg` | `size-element-lg` | 44px | 48px |
+| md | `h-element-md` | `w-element-md` | `size-element-md` | 32px | 36px |
+| lg | `h-element-lg` | `w-element-lg` | `size-element-lg` | 36px | 44px |
+| xl | `h-element-xl` | `w-element-xl` | `size-element-xl` | 44px | 48px |
 
-Not valid: no `-xs` element size (`sm` is the smallest control that keeps the minimum target size), no `h-sm`, `w-sm` or `h-md` shorthand. Use these classes.
+Not valid: no `-xs` element size (`sm` is the smallest control), no `h-sm`, `w-sm` or `h-md` shorthand. Use these classes.
 
 ### 9.1 Icon size and weight
 
@@ -489,22 +499,22 @@ Do not use `thin`, `light`, `bold` or `duotone`.
 | Where | Icon size |
 | --- | --- |
 | Badges (next to `font-size-xs` text) | 12px |
-| Inputs, selects, `size-element-sm` and `size-element-md` controls, menu items | 16px |
-| `size-element-lg` controls, navigation (sidebar, tab bar) | 20px |
+| Inputs, selects, `sm`, `md` and `lg` controls, menu items | 16px |
+| `xl` controls (inputs and selects too), navigation (sidebar, tab bar) | 20px |
 
-Icon sizes stay the same across densities. Always pass `size` and `weight` on every icon; do not rely on the 1em default, which follows the font size. Do not use `IconContext`: the `@phosphor-icons/react/ssr` icons that React Server Components need cannot read it, so a default set there is silently ignored. Import the `Icon`-suffixed names (`HouseIcon`, not `House`; the bare names are deprecated in 2.1), from `@phosphor-icons/react/ssr` in Server Components and from `@phosphor-icons/react` in client components. Color comes from `color-icon-*` (or `color-text-<hue>` for hue icons, `color-icon-on-*` on solids). Any other size (empty states, illustrations) needs a design decision and must be a multiple of 4px.
+Always pass `size` and `weight` on every icon; do not rely on the 1em default, which follows the font size. Do not use `IconContext`: the `@phosphor-icons/react/ssr` icons that React Server Components need cannot read it, so a default set there is silently ignored. Import the `Icon`-suffixed names (`HouseIcon`, not `House`; the bare names are deprecated in 2.1), from `@phosphor-icons/react/ssr` in Server Components and from `@phosphor-icons/react` in client components. Color comes from `color-icon-*` (or `color-text-<hue>` for hue icons, `color-icon-on-*` on solids). Any other size (empty states, illustrations) needs a design decision and must be a multiple of 4px.
 
 ### 9.2 Spacing
 
-Padding, gaps and margins on the 4px grid. T-shirt steps, like `font-size-*` and `size-element-*`, not a numeric ramp. Density does not change spacing (it changes element heights).
+Padding, gaps and margins on the 4px grid. T-shirt steps, like `font-size-*` and `size-element-*`, not a numeric ramp. The padding and gap of each control size are in the bundle table (9).
 
 | Token | Value | Typical use |
 | --- | --- | --- |
-| `spacing-xs` | 4px | Icon to label inside a small control |
+| `spacing-xs` | 4px | Icon to label inside an `sm` control |
 | `spacing-sm` | 8px | Icon to label, items in a toolbar |
-| `spacing-md` | 12px | Padding of small controls, rows in a dense list |
-| `spacing-lg` | 16px | Padding of controls and cards, gaps between fields |
-| `spacing-xl` | 24px | Padding of large controls and dialogs, gaps between groups |
+| `spacing-md` | 12px | Padding of `sm` and `md` controls and of `lg` fields, rows in a dense list |
+| `spacing-lg` | 16px | Padding of `lg` buttons, `xl` fields and cards, gaps between fields |
+| `spacing-xl` | 24px | Padding of `xl` buttons and dialogs, gaps between groups |
 | `spacing-2xl` | 32px | Gaps between sections inside a page |
 | `spacing-3xl` | 48px | Gaps between page sections |
 | `spacing-4xl` | 64px | Page margins on wide screens |
@@ -591,14 +601,14 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 - Disabled controls use `color-text-disabled` and must also be non-interactive (`disabled` or `aria-disabled`), not just grey.
 - Dialogs: scrim behind (`color-overlay-scrim`), focus moved into the dialog and returned on close.
 - Motion: respect `prefers-reduced-motion` (11).
-- Touch targets: 44px minimum on touch, handled by the `pointer: coarse` block and `size-target-min` (9).
+- Touch targets: 44px minimum on touch, handled by the `pointer: coarse` block and `size-target-min` (9). Controls shorter than 44px on touch (`sm`, `md`) keep their look and extend their hit area; inputs can't, so touch-first screens use Input `lg` or `xl` (9).
 
 ## 14. Open design questions
 
 | # | Question | Owner | Notes |
 | --- | --- | --- | --- |
 | 1 | Default `seed.accent` | Joey | Resolved: `#111111`, inverted in dark (#9, #11) |
-| 2 | Sign-off on non-color drafts: sizes, type scale, shadows, motion | Designer | Values in `derive.mjs` are marked draft |
+| 2 | Sign-off on non-color drafts: sizes, type scale, shadows, motion | Designer | Values in `derive.mjs` are marked draft. Sizes: Joey set the four-step ladder (`sm` 28, `md` 32, `lg` 36, `xl` 44px on mouse) and removed density on 2026-10-10 (9) |
 | 3 | Radius presets status | Designer | `packages/tokens/README.md` says signed off; the comment above `RADIUS_PRESETS` in `derive.mjs` still says draft |
 | 4 | Spacing token names on the 4px grid | Joey | Resolved 2026-10-05: `spacing-xs` to `spacing-4xl` as in 9.2 |
 | 5 | Icon mapping | Designer | Decided: `alias.json` is correct. `color-icon-primary` = text-primary, `color-icon-secondary` = text-secondary. Icons carry meaning at small sizes, so they stay at 4.5:1 or above, never at the 3:1 tertiary level. `theme.mjs` modeling is being aligned in PR #8 |
@@ -610,7 +620,7 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | 11 | Display P3 output | Designer + dev | Not done; all outputs are sRGB |
 | 12 | Naming variants in the vibe test | Team | Round 1 ran 2026-10-04 (5 variants, 10 prompts, 2 judges): no clear winner, current names kept. Round 2 ran 2026-10-08, completed with a GLM agent and a second-vendor judge (2 repeats, 3 judges, token and class mode): no variant beat the run-to-run gap on automated counts, current token and class names kept; judges preferred short class names by about 3/25 (reference only). Pairing-rules variant next (`docs/vibe-test/2026-10-08-r2.md`) |
 | 13 | `info` status alias | Designer | Resolved 2026-10-09: `info` status tokens from blue (5.3) |
-| 14 | Native sizes | Designer + dev | Swift and Compose outputs still use the mouse sizes (`md` 36). Native is always touch: emit the touch column (`md` 44, `lg` 48, `size-target-min` 44) |
+| 14 | Native sizes | Designer + dev | Swift and Compose outputs still use the mouse sizes (`md` 32). Native is always touch: emit the touch column (`md` 36, `lg` 44, `xl` 48, `size-target-min` 44) |
 
 ## 15. Composition rules
 
@@ -618,7 +628,7 @@ Tokens set the values; these rules set how they combine. The full version, with 
 
 | # | Rule | Werewolf binding |
 | --- | --- | --- |
-| 1 | Content text is 14px | `text-body` for copy, `text-md` in `md` controls. 13px `text-sm` for secondary text and `sm` controls, 12px `text-xs` for badges, tokens, captions. 16px and up only for headings and `lg` controls |
+| 1 | Content text is 14px | `text-body` for copy, `text-md` in `md` and `lg` controls. 13px `text-sm` for secondary text and `sm` controls, 12px `text-xs` for badges, tokens, captions. 16px and up only for headings and `xl` controls |
 | 2 | Headings use sentence case | No Title Case, no `uppercase`. Names keep their owner's casing |
 | 3 | Never change letter spacing | No `tracking-*`, no `letter-spacing` |
 | 4 | No bold | Heading weight comes from the role. Emphasis is `font-medium`; `font-semibold` only when medium can't separate two labels. 700 is not in the scale (10) |
@@ -633,7 +643,7 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 13 | Hover color changes over 120ms | `transition-[color,background-color,border-color] duration-fast ease-standard`. Never `transition-colors` or `transition-all` (they fade the focus ring) |
 | 14 | Collapsing content keeps its size | Animate a clipping wrapper with `duration-medium`, `ease-enter` / `ease-exit`; the content never shrinks or reflows |
 | 15 | Dialogs stay mounted | Control with `open` and `onOpenChange`, never `{open && <Dialog>}` |
-| 16 | Element sizes come from nine classes | `h-element-*`, `w-element-*`, `size-element-*` in `sm`, `md`, `lg`. No `-xs` step and no t-shirt shorthand (9) |
+| 16 | Element sizes come from twelve classes | `h-element-*`, `w-element-*`, `size-element-*` in `sm`, `md`, `lg`, `xl`; `md` is the default. One step per region, never two neighbouring steps in one row. No `-xs` step and no t-shirt shorthand (9) |
 | 17 | Never blank content while the next content loads | Change it in a transition and mark it `pending` (TabsContent, Table): `opacity-pending`, `aria-busy`. Skeleton only for a first load, after about 150ms, at least 300ms (`useSkeletonDelay`), in `SkeletonGroup`; lines at the text's own size (`h-lh`), controls `shape="control"` at the control's `size` (pending review) |
 | 18 | Images keep their space and fade in | `Image` with `ratio` and an inline blurred `placeholderSrc`; the full image fades in with `duration-medium`, no fade under reduced motion. In Next.js, `next/image` with `placeholder="blur"` for static images (pending review) |
 | 19 | Opacity comes from three role tokens | `opacity-pending` (content while it loads), `opacity-disabled` (non-text content in a disabled control), `opacity-subtle` (decorative imagery). No other step, no color alpha (`/60`), never on text to make it lighter: use `text-text-secondary` (7.3) (pending review) |

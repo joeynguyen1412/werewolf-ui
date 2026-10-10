@@ -31,7 +31,7 @@
     ]
   },
   "anatomy": {
-    "root": "Sidebar: the desktop column, hidden below md, 256px wide, bordered only on the edge that faces the content. On the icon rail it is one square md item wide plus spacing-sm on each side (52px plus the border on mouse, 60px on touch), and the header, content and footer pad with spacing-sm.",
+    "root": "Sidebar: the desktop column, hidden below md, 256px wide, bordered only on the edge that faces the content. On the icon rail it is one square md item wide plus spacing-sm on each side (49px with the border on mouse, 53px on touch), and the header, content and footer pad with spacing-sm.",
     "header": "SidebarHeader: the block above the scrolling content, such as the workspace name.",
     "content": "SidebarContent: the scrolling group of sections, a nav named by its label (default \"Main\").",
     "footer": "SidebarFooter: the block pinned at the end, with a Separator above it.",

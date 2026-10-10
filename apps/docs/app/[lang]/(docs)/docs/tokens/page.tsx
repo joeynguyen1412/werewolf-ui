@@ -52,7 +52,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
       <header className="flex flex-col gap-md border-b border-border pb-2xl">
         <h1 className="text-heading-1">Tokens</h1>
         <p className="max-w-prose text-body text-text-secondary">
-          Every token except colors, grouped by what it sets. Values follow the theme, accent and density settings at the top of the page. Colors have their own page,{" "}
+          Every token except colors, grouped by what it sets. Values follow the theme and accent settings at the top of the page. Colors have their own page,{" "}
           <Link href={localePath(lang, "/docs/foundations/colors")} className="text-text-primary underline underline-offset-2">
             Colors
           </Link>
@@ -73,7 +73,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
         </div>
       </Section>
 
-      <Section title="Size" note={<>Control heights, used as <code className="font-mono text-text-primary">h-element-md</code>, and the smallest hit area. On touch screens <Token className="font-mono">size-element-md</Token> grows to 44px, <Token className="font-mono">size-element-lg</Token> to 48px and <Token className="font-mono">size-target-min</Token> to 44px, so the values below change on a touch screen and with Density.</>}>
+      <Section title="Size" note={<>Control heights, one ladder of four steps, used as <code className="font-mono text-text-primary">h-element-md</code>, and the smallest hit area. md is the default control; for a dense region set <code className="font-mono text-text-primary">size=&quot;sm&quot;</code> on its controls. On touch screens <Token className="font-mono">size-element-md</Token> grows to 36px, <Token className="font-mono">size-element-lg</Token> to 44px, <Token className="font-mono">size-element-xl</Token> to 48px and <Token className="font-mono">size-target-min</Token> to 44px, so the values below change on a touch screen. <Token className="font-mono">size-element-sm</Token> stays 28px.</>}>
         <div className="flex flex-col gap-sm">
           {groups.Size.map((token) => (
             <div key={token} className="flex items-center gap-lg">
@@ -186,7 +186,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
             <span
               aria-label="material-refract"
               role="img"
-              className="absolute right-lg bottom-md flex size-element-lg items-center justify-center rounded-full shadow-med material-refract"
+              className="absolute right-lg bottom-md flex size-element-xl items-center justify-center rounded-full shadow-med material-refract"
             >
               <PlusIcon size={20} weight="regular" className="text-icon-primary" aria-hidden />
             </span>

@@ -23,16 +23,16 @@
       "The change applies at once. A choice that waits for Save is a Checkbox.",
       "On and off differ by the thumb's position as well as the fill, so the state never relies on color alone.",
       "The thumb slides only when the user allows motion; under prefers-reduced-motion it jumps.",
-      "At default density on mouse the track is 16px (sm), 20px (md) or 24px (lg) tall, but its hit area is never smaller than size-target-min (24px on mouse, 44px on touch). On touch md and lg grow with size-element-md and -lg; sm keeps its look and relies on the hit area.",
+      "On mouse the track is 16px (sm), 18px (md), 20px (lg) or 24px (xl) tall, but its hit area is never smaller than size-target-min (24px on mouse, 44px on touch). On touch md, lg and xl grow with size-element-md, -lg and -xl; sm keeps its look and relies on the hit area.",
       "In a right-to-left page the thumb starts at the right and slides left when on."
     ]
   },
   "anatomy": {
-    "root": "The track: radius-full, control border on the sunken fill; on, the accent fills it to the edge. As wide as size-element-* and as tall as half of it plus the two borders, so it follows density and touch. Default density, mouse: sm 28 by 16px, md 36 by 20px, lg 44 by 24px; touch: md 44 by 24px, lg 48 by 26px.",
-    "thumb": "The thumb: a circle half of spacing-xs (2px) from the inner edge, the inside height minus spacing-xs: 10px (sm), 14px (md) or 18px (lg) at default density on mouse. It takes the track's icon color: secondary when off, on-accent when on.",
+    "root": "The track: radius-full, control border on the sunken fill; on, the accent fills it to the edge. As wide as size-element-* and as tall as half of it plus the two borders, so it follows touch. Mouse: sm 28 by 16px, md 32 by 18px, lg 36 by 20px, xl 44 by 24px; touch: md 36 by 20px, lg 44 by 24px, xl 48 by 26px.",
+    "thumb": "The thumb: a circle half of spacing-xs (2px) from the inner edge, the inside height minus spacing-xs: 10px (sm), 12px (md), 14px (lg) or 18px (xl) on mouse. It takes the track's icon color: secondary when off, on-accent when on.",
     "hitArea": "Transparent ::before centered on the track, never shorter than size-target-min (24px on mouse, 44px on touch).",
     "row": "With label: the row that holds the switch, then the Label and the description, gap-sm. Shared with Checkbox and RadioGroup.",
-    "label": "With label: a Label after the switch, level with it on its first line. 12px at sm, 13px at md, 14px at lg.",
+    "label": "With label: a Label after the switch, level with it on its first line. 12px at sm, 13px at md, 14px at lg and xl.",
     "description": "With description: secondary text under the label, gap-xs, the same size as the label."
   },
   "props": {
@@ -41,10 +41,11 @@
       "values": [
         "sm",
         "md",
-        "lg"
+        "lg",
+        "xl"
       ],
       "default": "md",
-      "description": "Track width from size-element-*, so it follows density and touch; the label and description step with it (12, 13, 14px). md for settings pages; sm in dense rows and toolbars, such as a table or a props panel; lg next to lg Inputs and Buttons."
+      "description": "Track width from size-element-*, so it follows touch; the label and description step with it (12, 13, 14px, and 14px at xl). md for settings pages; sm in dense rows and toolbars, such as a table or a props panel; lg and xl next to Inputs and Buttons of the same size."
     },
     "label": {
       "type": "node",
@@ -156,6 +157,17 @@
           "description": {
             "font-size": "font-size-md"
           }
+        },
+        "xl": {
+          "root": {
+            "width": "size-element-xl"
+          },
+          "label": {
+            "font-size": "font-size-md"
+          },
+          "description": {
+            "font-size": "font-size-md"
+          }
         }
       }
     },
@@ -217,7 +229,7 @@
       "Use it for a setting that takes effect at once, and apply the change in onCheckedChange.",
       "Name the setting in the label, and say what on does in the description.",
       "Use sm in dense rows and toolbars, such as a table or a props panel, where the name sits in another column (aria-label).",
-      "Match the size of the controls around it: md with md Inputs on a settings page, lg with lg Inputs and Buttons."
+      "Match the size of the controls around it: md with md Inputs on a settings page, lg or xl with Inputs and Buttons of the same size."
     ],
     "dont": [
       "Don't use it in a form that waits for Save; use Checkbox.",
@@ -245,7 +257,7 @@
     },
     {
       "title": "Next to large controls",
-      "description": "lg matches lg Inputs and Buttons; the label and description step up with it (14px). The Variants section shows sm, md and lg side by side.",
+      "description": "lg matches lg Inputs and Buttons; the label and description step up with it (14px). The Variants section shows every size side by side.",
       "code": "<div className=\"flex w-full max-w-sm flex-col gap-lg\">\n  <Input size=\"lg\" aria-label=\"Workspace name\" defaultValue=\"Acme\" />\n  <Switch\n    size=\"lg\"\n    label=\"Public workspace\"\n    description=\"Anyone with the link can view it.\"\n  />\n</div>"
     }
   ]

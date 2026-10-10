@@ -5,16 +5,17 @@ import os from 'node:os';
 import path from 'node:path';
 import { build } from '../src/build.mjs';
 
-// One size set for every screen; touch (pointer: coarse) bumps it. See DESIGN.md 9.
-const TOUCH = { '--size-element-md': '44px', '--size-element-lg': '48px', '--size-target-min': '44px', '--font-size-input': '16px' };
+// One size set for every screen; touch (pointer: coarse) moves md, lg and xl up the ladder. See DESIGN.md 9.
+const MOUSE = { '--size-element-sm': '28px', '--size-element-md': '32px', '--size-element-lg': '36px', '--size-element-xl': '44px', '--size-target-min': '24px', '--font-size-input': '14px' };
+const TOUCH = { '--size-element-md': '36px', '--size-element-lg': '44px', '--size-element-xl': '48px', '--size-target-min': '44px', '--font-size-input': '16px' };
 const COARSE = '@media (pointer: coarse)';
 
-async function buildWith(density) {
+async function buildWith(extra = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-touch-'));
   const seedPath = path.join(dir, 'seed.json');
   fs.writeFileSync(seedPath, JSON.stringify({ seed: {
     accent: { $value: '#111111' }, 'gray-tint': { $value: 0 },
-    'radius-base': { $value: '8px' }, density: { $value: density } } }));
+    'radius-base': { $value: '8px' }, ...extra } }));
   await build({ seedPath, out: path.join(dir, 'out') });
   return (f) => fs.readFileSync(path.join(dir, 'out/web', f), 'utf8');
 }
@@ -45,31 +46,38 @@ function resolve(css, name, { theme, coarse }) {
   return ownVal ?? rootVal;
 }
 
-for (const density of ['compact', 'default', 'comfortable']) {
-  test(`touch sizes in werewolf.css, both themes, density ${density}`, async () => {
-    const read = await buildWith(density);
-    const css = read('werewolf.css');
-    for (const theme of ['dark', 'light']) {
-      for (const [n, v] of Object.entries(TOUCH)) {
-        assert.equal(resolve(css, n, { theme, coarse: true }), v, `${theme} touch: ${n}`);
-      }
-      assert.ok(parseFloat(resolve(css, '--font-size-input', { theme, coarse: true })) >= 16, `${theme}: input text below 16px on touch`);
+test('touch sizes in werewolf.css, both themes', async () => {
+  const read = await buildWith();
+  const css = read('werewolf.css');
+  for (const theme of ['dark', 'light']) {
+    for (const [n, v] of Object.entries(MOUSE)) {
+      assert.equal(resolve(css, n, { theme, coarse: false }), v, `${theme} mouse: ${n}`);
     }
-    // Fine pointer keeps the density scale.
-    const md = { compact: '32px', default: '36px', comfortable: '40px' }[density];
-    assert.equal(resolve(css, '--size-element-md', { theme: 'light', coarse: false }), md);
-    // Theme blocks must not declare any size or font token, or they would undo the touch block. Only colors and
-    // shadows (which differ per mode) live there.
-    for (const b of blocks(css).filter((x) => !x.media && x.selector !== ':root')) {
-      for (const n of b.decls.keys()) assert.ok(/^--(color|shadow)-/.test(n), `${b.selector} declares ${n}`);
+    for (const [n, v] of Object.entries(TOUCH)) {
+      assert.equal(resolve(css, n, { theme, coarse: true }), v, `${theme} touch: ${n}`);
     }
-    // The touch block is the last block in the file.
-    assert.equal(blocks(css).at(-1).media, COARSE);
-  });
-}
+    // sm keeps its look on touch; its hit area grows through size-target-min.
+    assert.equal(resolve(css, '--size-element-sm', { theme, coarse: true }), '28px', `${theme} touch: sm`);
+    // md, lg and xl stay three distinct heights on touch, in ladder order.
+    const steps = ['md', 'lg', 'xl'].map((s) => parseFloat(resolve(css, `--size-element-${s}`, { theme, coarse: true })));
+    assert.ok(steps[0] < steps[1] && steps[1] < steps[2], `${theme}: touch steps collapse ${steps}`);
+    assert.ok(parseFloat(resolve(css, '--font-size-input', { theme, coarse: true })) >= 16, `${theme}: input text below 16px on touch`);
+  }
+  // Theme blocks must not declare any size or font token, or they would undo the touch block. Only colors and
+  // shadows (which differ per mode) live there.
+  for (const b of blocks(css).filter((x) => !x.media && x.selector !== ':root')) {
+    for (const n of b.decls.keys()) assert.ok(/^--(color|shadow)-/.test(n), `${b.selector} declares ${n}`);
+  }
+  // The touch block is the last block in the file.
+  assert.equal(blocks(css).at(-1).media, COARSE);
+});
+
+test('a seed with density fails the build with a pointer to the size prop', async () => {
+  await assert.rejects(buildWith({ density: { $value: 'compact' } }), /seed\.density was removed/);
+});
 
 test('standalone dark.css and light.css carry the touch block with their own selector', async () => {
-  const read = await buildWith('compact');
+  const read = await buildWith();
   for (const theme of ['dark', 'light']) {
     const css = read(`${theme}.css`);
     for (const [n, v] of Object.entries(TOUCH)) assert.equal(resolve(css, n, { theme, coarse: true }), v, `${theme}.css: ${n}`);
@@ -78,7 +86,7 @@ test('standalone dark.css and light.css carry the touch block with their own sel
 });
 
 test('werewolf.css declares every token from dark.css and light.css with the same value', async () => {
-  const read = await buildWith('default');
+  const read = await buildWith();
   const css = read('werewolf.css');
   for (const theme of ['dark', 'light']) {
     const own = blocks(read(`${theme}.css`)).find((b) => !b.media).decls;

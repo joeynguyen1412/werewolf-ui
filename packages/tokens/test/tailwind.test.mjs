@@ -146,7 +146,7 @@ test('w-element-* and size-element-* match h-element-* on mouse and grow with it
   const media = css.slice(css.indexOf('@media (pointer: coarse) {'));
   const valueIn = (block, v) => block.match(new RegExp(`\\n\\s*${v}: ([^;]+);`))?.[1];
   const resolve = (v, coarse) => (coarse && valueIn(media, v)) || valueIn(blockOf(':root'), v);
-  const steps = { sm: ['28px', '28px'], md: ['36px', '44px'], lg: ['44px', '48px'] }; // [mouse, touch], fixture density default
+  const steps = { sm: ['28px', '28px'], md: ['32px', '36px'], lg: ['36px', '44px'], xl: ['44px', '48px'] }; // [mouse, touch]
   for (const [s, [mouse, touchPx]] of Object.entries(steps)) {
     const h = valueIn(inline, `--height-element-${s}`);
     assert.equal(valueIn(inline, `--width-element-${s}`), h, `--width-element-${s} differs from --height-element-${s}`);
@@ -155,9 +155,10 @@ test('w-element-* and size-element-* match h-element-* on mouse and grow with it
     assert.equal(resolve(`--size-element-${s}`, false), mouse, `${s} on mouse`);
     assert.equal(resolve(`--size-element-${s}`, true), touchPx, `${s} on touch`);
   }
-  // The coarse-pointer block raises md and lg, so every class that reads them (h-, w-, size-element-*) grows too.
-  assert.equal(touch['size-element-md'], '44px');
-  assert.equal(touch['size-element-lg'], '48px');
+  // The coarse-pointer block raises md, lg and xl, so every class that reads them (h-, w-, size-element-*) grows too.
+  assert.equal(touch['size-element-md'], '36px');
+  assert.equal(touch['size-element-lg'], '44px');
+  assert.equal(touch['size-element-xl'], '48px');
   // Nothing below 28px: no xs element size in any namespace.
   assert.ok(!/element-xs/.test(css), 'an element-xs size leaked into tailwind.css');
 });

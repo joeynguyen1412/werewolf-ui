@@ -256,7 +256,7 @@ function Combobox({
             }}
             {...props}
           />
-          <CaretDownIcon size={size === "lg" ? 20 : 16} weight="regular" aria-hidden="true" />
+          <CaretDownIcon size={size === "xl" ? 20 : 16} weight="regular" aria-hidden="true" />
           {name && <input type="hidden" name={name} value={value} />}
         </div>
       </PopoverPrimitive.Anchor>

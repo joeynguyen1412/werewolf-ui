@@ -34,7 +34,7 @@
     "root": "Tabs. Holds the selected value and stacks the list above the panels.",
     "list": "TabsList: the row of tabs. Sets variant and size for every tab in it, and takes the size-element-* height so it lines up with a Button or Input of the same size.",
     "trigger": "TabsTrigger: one tab. Stretches to the height of the list.",
-    "icon": "Optional Phosphor icon before the label, weight regular; fill is allowed on the selected tab only. 16px in sm and md, 20px in lg (DESIGN.md 9.1).",
+    "icon": "Optional Phosphor icon before the label, weight regular; fill is allowed on the selected tab only. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1).",
     "underline": "The selection bar of the underline variant: an ::after on the selected tab, laid over the list's baseline.",
     "content": "TabsContent: the panel of one tab. Only the selected one is rendered. With pending it stays on screen, dims to opacity-pending (duration-medium) and is marked aria-busy, with a polite status next to it.",
     "hitArea": "Transparent ::before centered on each tab, never smaller than size-target-min (24px on mouse, 44px on touch), so small tabs stay a 44px touch target."
@@ -54,10 +54,11 @@
       "values": [
         "sm",
         "md",
-        "lg"
+        "lg",
+        "xl"
       ],
       "default": "md",
-      "description": "Set on TabsList. List height from size-element-*. Match the Button or Input next to it; use lg for the main sections of a screen on touch."
+      "description": "Set on TabsList. List height from size-element-*: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse; on touch md is 36px, lg 44px and xl 48px. Match the Button or Input next to it; use lg or xl for the main sections of a screen on touch."
     },
     "iconOnly": {
       "type": "boolean",
@@ -189,7 +190,7 @@
             "height": "size-element-md"
           },
           "trigger": {
-            "padding-inline": "spacing-md",
+            "padding-inline": "spacing-sm",
             "gap": "spacing-sm",
             "font-size": "font-size-md"
           }
@@ -197,6 +198,16 @@
         "lg": {
           "list": {
             "height": "size-element-lg"
+          },
+          "trigger": {
+            "padding-inline": "spacing-md",
+            "gap": "spacing-sm",
+            "font-size": "font-size-md"
+          }
+        },
+        "xl": {
+          "list": {
+            "height": "size-element-xl"
           },
           "trigger": {
             "padding-inline": "spacing-lg",

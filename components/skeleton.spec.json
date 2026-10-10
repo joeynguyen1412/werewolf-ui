@@ -37,10 +37,11 @@
       "values": [
         "sm",
         "md",
-        "lg"
+        "lg",
+        "xl"
       ],
       "default": "md",
-      "description": "circular and control only. circular takes the Avatar sizes (24, 32, 40px); control the element heights, so it matches a control of the same size."
+      "description": "circular and control only. circular takes the Avatar sizes (24, 32, 40px; Avatar has no xl, so xl is the 40px lg circle); control the element heights, so it matches a control of the same size."
     },
     "width": {
       "type": "string",
@@ -129,6 +130,17 @@
         "bindings": {
           "root": {
             "height": "size-element-lg"
+          }
+        }
+      },
+      {
+        "when": {
+          "shape": "control",
+          "size": "xl"
+        },
+        "bindings": {
+          "root": {
+            "height": "size-element-xl"
           }
         }
       }

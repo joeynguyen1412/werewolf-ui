@@ -14,7 +14,7 @@ import { Input, inputGroupVariants, inputIconClassName, inputInGroupClassName, i
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 const classesOf = (markup: string) => new Set(markup.match(/class="([^"]*)"/)?.[1].split(" "))
 const inputSpec = spec as ComponentSpec
-const sizes = inputSpec.props.size.values as ("sm" | "md" | "lg")[]
+const sizes = inputSpec.props.size.values as ("sm" | "md" | "lg" | "xl")[]
 
 describe("Input", () => {
   test("renders an input with the spec defaults", () => {
@@ -127,11 +127,13 @@ describe("Input with icons", () => {
     expect(group.filter((c) => /^(?:[^\s:]+:)*(?:focus|focus-visible|focus-within|has-focus-visible|hover):border-/.test(c))).toEqual([])
   })
 
-  test("icon size follows DESIGN.md 9.1: 16px in sm and md, 20px in lg", () => {
-    const icon = (size: "sm" | "md" | "lg") => inputGroupVariants({ size }).split(/\s+/).filter((c) => c.startsWith("[&_svg:not"))
+  test("icon size follows DESIGN.md 9.1: 16px in sm, md and lg, 20px in xl", () => {
+    const icon = (size: (typeof sizes)[number]) => inputGroupVariants({ size }).split(/\s+/).filter((c) => c.startsWith("[&_svg:not"))
+    expect(sizes).toEqual(["sm", "md", "lg", "xl"])
     expect(icon("sm")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
     expect(icon("md")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
-    expect(icon("lg")).toEqual(["[&_svg:not([class*='size-'])]:size-5"])
+    expect(icon("lg")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
+    expect(icon("xl")).toEqual(["[&_svg:not([class*='size-'])]:size-5"])
   })
 
   test("no ::before hit area on the group either: it is a text field, its target is the whole box", () => {

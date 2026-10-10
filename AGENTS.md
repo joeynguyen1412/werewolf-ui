@@ -22,7 +22,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 
 | Path | What is there | State on `main` |
 | --- | --- | --- |
-| `tokens/seed.json` | User choices: `accent`, `gray-tint`, `radius-base`, `density` | `accent` is `#111111` (Joey, 2026-10-04); the default build passes |
+| `tokens/seed.json` | User choices: `accent`, `gray-tint`, `radius-base` (`density` was removed on 2026-10-10; the build throws if a seed still sets it) | `accent` is `#111111` (Joey, 2026-10-04); the default build passes |
 | `tokens/alias.json` | Public role tokens. Every value is a reference, never a raw value | Shipped |
 | `tokens/chart-palette.json` | Chart series order | Shipped |
 | `tokens/fixtures/seed.violet.json` | Test seed: `#7c5cff`, gray-tint 0.25, radius 8px | Shipped |
@@ -118,16 +118,17 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 
 ### Sizes, touch and breakpoints
 - One size set for every screen. Never add per-breakpoint sizes like `size-element-md-mobile` or `md:h-10`. Size follows the input (finger or mouse), not the screen width.
-- Control heights come only from `size-element-sm/md/lg`. On touch (`@media (pointer: coarse)`) `werewolf.css` raises `md` to 44px and `lg` to 48px for every density and both themes. Do not write your own `pointer` or `hover` media queries for sizes.
-- Any control shorter than 44px on touch (`sm`, checkbox, icon button, close button) keeps its look but extends its hit area to `size-target-min` (24px on mouse, 44px on touch) with a transparent `::before` or padding.
-- `<input>` is a replaced element and can't paint `::before`, so Input has no hit-area extension: `sm` stays 28px on touch. Don't add `before:` classes to Input (a test fails); don't use Input `sm` on touch-first screens. To grow a small field's target, wrap it in a padded `<label>` instead.
+- Control heights come only from `size-element-sm/md/lg/xl`: 28, 32, 36 and 44px on mouse, `md` is the default. On touch (`@media (pointer: coarse)`) `werewolf.css` and `tailwind.css` raise `md` to 36px, `lg` to 44px and `xl` to 48px in both themes; `sm` stays 28px. Do not write your own `pointer` or `hover` media queries for sizes.
+- Dense or roomy UI is chosen per region, not by a global setting. Pick the `size` prop per region (`sm` for toolbars, tables, dense menus and props panels, `md` by default, `lg` for roomy forms and settings, `xl` for the primary action and touch-first screens), and never put two neighbouring steps in one row. Each step fixes its text, icon, gap and padding (DESIGN.md 9).
+- Any control shorter than 44px on touch (`sm`, `md`, checkbox, icon button, close button) keeps its look but extends its hit area to `size-target-min` (24px on mouse, 44px on touch) with a transparent `::before` or padding.
+- `<input>` and `<textarea>` are replaced elements and can't paint `::before`, so Input has no hit-area extension: `sm` stays 28px and `md` is 36px on touch. Don't add `before:` classes to Input (a test fails); on touch-first screens use Input `lg` (44px on touch) or `xl` (48px). To grow a smaller field's target, wrap it in a padded `<label>` instead.
 - Inputs, selects and textareas use `font-size-input` (14px on mouse, 16px on touch, so iOS Safari does not zoom the page on focus).
 - Breakpoints are for layout only (columns, sidebar to tab bar, page padding). Use Tailwind's defaults `sm` 640, `md` 768, `lg` 1024px. Do not add custom breakpoints.
 
 ### Tailwind classes and components
 - A color class is the utility plus the token name without `color-`: `bg-background-surface`, `bg-accent`, `text-text-on-accent`, `text-icon-primary`, `border-border`, `outline-focus-ring`. Each utility only knows the tokens made for its property, so `bg-text-primary` does not exist.
 - Solid and soft fills differ by name: `bg-red` is the solid (text only with `text-text-on-red`), `bg-background-red` the soft fill for badges.
-- Scales: `rounded-element`, `shadow-med`, `font-medium`, `text-sm` (from `font-size-sm`), `text-heading-1` (size, leading and weight in one), `h-element-md`, `duration-medium`, `ease-enter`, `backdrop-blur-lg`, `scale-pressed`, `opacity-pending`. Plain `border` is `border-width`.
+- Scales: `rounded-element`, `shadow-med`, `font-medium`, `text-sm` (from `font-size-sm`), `text-heading-1` (size, leading and weight in one), `h-element-md` (12 element size classes: `h-`, `w-` and `size-element-sm/md/lg/xl`), `duration-medium`, `ease-enter`, `backdrop-blur-lg`, `scale-pressed`, `opacity-pending`. Plain `border` is `border-width`.
 - Tailwind's own palette, radius, shadow, font weight and type scales are cleared: `bg-red-500`, `text-white`, `rounded-lg`, `font-bold` produce no CSS.
 - Glass (pending review): `material-thin` (bars), `material-thick` (sheets, popovers, dialogs, menus), `material-refract` (fixed-size elements only). One class draws fill, blur, saturation, highlights and the solid fallbacks; the material colors have no `bg-*` class. Refraction only after `enableMaterialRefraction()` (`registry/werewolf/lib/material.ts`). Rules: DESIGN.md 7.2 and 15 rule 20.
 - Gloss (pending review): `gloss-on-accent` and `gloss-on-danger` draw the sheen and inner edges of the glossy Button variants, with `shadow-med`. Only Button uses them; don't add gloss to other components or use `color-overlay-highlight-*` / `-shade-*` as fills.
@@ -139,7 +140,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - No `dark:` variants. Tokens switch with `data-theme`; dark is the default.
 - Spacing: `p-md`, `px-lg`, `gap-sm`, `m-xl`, `space-y-xs`, `top-md` (tokens `spacing-xs` to `spacing-4xl`). They do not feed widths (`max-w-md` is still a container width); for sizes use the numeric scale (`size-4` is 16px). Numeric and arbitrary padding, margin, gap and space classes (`p-4`, `px-2`, `gap-1.5`, `-mt-2`, `p-[13px]`) are not allowed in components (zero is fine: `p-0`, `pt-0`): Tailwind still generates them, but `apps/docs/test/registry-classes.test.ts` fails on any in `registry/`.
 - Merge classes with `cn` from `@/registry/werewolf/lib/utils` (package `cn`, pinned to `0.4.0`, see DECISIONS). A new token that adds a class must be added there too; `apps/docs/test/utils.test.ts` fails until it is.
-- Touch and icons in components: inputs use `text-input`; a control shorter than 44px on touch extends its hit area with `before:absolute before:min-h-(--size-target-min) before:min-w-(--size-target-min)` (see Button); icons are Phosphor with `size` and `weight="regular"`, 16px in sm and md, 20px in lg.
+- Touch and icons in components: inputs use `text-input`; a control shorter than 44px on touch extends its hit area with `before:absolute before:min-h-(--size-target-min) before:min-w-(--size-target-min)` (see Button); icons are Phosphor with `size` and `weight="regular"`, 16px in sm, md and lg, 20px in xl.
 - Every registry component has a spec. `apps/docs/test/button.test.tsx` checks that each token binding in the spec appears as a class in the component; copy that pattern for new components.
 
 ### Contrast and tests
@@ -154,7 +155,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - APCA: use `colorjs.io` (MIT). Do not add `apca-w3` (license is web/WCAG use only, AGPL otherwise).
 - Fonts: Geist (UI) and JetBrains Mono (code, technical text), both SIL OFL 1.1. Commercial use and bundling are allowed; ship the OFL text with any bundled font files and never sell the fonts on their own. Do not substitute or add other fonts.
 - Icons: Phosphor Icons only (MIT, `@phosphor-icons/react` for React). Do not add any other icon pack. Keep Phosphor's MIT notice with any copied icon code. Icon color comes from `color-icon-*` tokens, never a hardcoded fill.
-- Icon weight and size: Phosphor `regular` by default; `fill` only for a selected or on state (active nav item, toggled button, filled star). Never use `thin`, `light`, `bold` or `duotone`. Size is 16px in inputs and `sm`/`md` controls, 20px in `lg` controls and navigation. Always pass `size` and `weight` on every icon; do not rely on the 1em default and do not use `IconContext` (icons imported from `@phosphor-icons/react/ssr`, which Server Components need, ignore it).
+- Icon weight and size: Phosphor `regular` by default; `fill` only for a selected or on state (active nav item, toggled button, filled star). Never use `thin`, `light`, `bold` or `duotone`. Size is 16px in inputs, selects and `sm`/`md`/`lg` controls, 20px in `xl` controls and navigation. Always pass `size` and `weight` on every icon; do not rely on the 1em default and do not use `IconContext` (icons imported from `@phosphor-icons/react/ssr`, which Server Components need, ignore it).
 - Icon imports: use the `Icon`-suffixed names (`HouseIcon`, `XIcon`, `CaretDownIcon`), never the bare names (`House`), which are deprecated in `@phosphor-icons/react` 2.1. Requires `@phosphor-icons/react` >= 2.1. In React Server Components import from `@phosphor-icons/react/ssr`, in client components from `@phosphor-icons/react`. Full rules in `DESIGN.md` 9.1.
 - Check the license of any new dependency before adding it and name it in the PR body.
 
@@ -200,6 +201,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | AGENTS.md, DESIGN.md | Pending review | [#7](https://github.com/joeynguyen1412/werewolf-ui/pull/7) |
 | Default `seed.accent` | Shipped: `#111111`, exact in light with white text, inverted to `#f5f5f5` in dark with `#0a0a0a` text (#9, #11) | `tokens/seed.json` |
 | Non-color values (sizes, type scale, shadows, motion) | Pending designer sign-off (drafts on `main`) | `packages/tokens/src/derive.mjs` |
+| Unified size scale: `size-element-sm/md/lg/xl` (28, 32, 36, 44px on mouse; 28, 36, 44, 48px on touch), `density` removed from the seed, control components take `size` `sm`/`md`/`lg`/`xl` | Pending review (Joey decided 2026-10-10) | `packages/tokens/src/derive.mjs`, `tokens/alias.json`, DESIGN.md 9, [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Pro demand target for the 30-day check | Pending (Joey) | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | What Pro includes, price after 100 keys, refund terms | Pending (Joey) | [docs/landing/presale.md](docs/landing/presale.md) |
 | npm org `@werewolf-ui` reservation | Pending (Joey signs in to npm) | [docs/DECISIONS.md](docs/DECISIONS.md) |

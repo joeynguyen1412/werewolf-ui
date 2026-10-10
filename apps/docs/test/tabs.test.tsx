@@ -22,7 +22,7 @@ import {
 
 const tabsSpec = spec as ComponentSpec
 type Variant = "underline" | "segmented"
-type Size = "sm" | "md" | "lg"
+type Size = "sm" | "md" | "lg" | "xl"
 const variants = tabsSpec.props.variant.values as Variant[]
 const sizes = tabsSpec.props.size.values as Size[]
 const split = (classes: string) => classes.split(/\s+/).filter(Boolean)
@@ -61,7 +61,7 @@ describe("Tabs markup", () => {
   })
 
   test("variant and size set on the list reach every trigger", () => {
-    const out = renderToStaticMarkup(<Sections variant="segmented" size="lg" />)
+    const out = renderToStaticMarkup(<Sections variant="segmented" size="xl" />)
     const trigger = classesOf(out, "tabs-trigger")
     expect(trigger.has("rounded-inner")).toBe(true)
     expect(trigger.has("aria-selected:bg-background-raised")).toBe(true)
@@ -150,11 +150,20 @@ describe("Tabs markup", () => {
     }
   })
 
-  test("icon size follows DESIGN.md 9.1: 16px in sm and md, 20px in lg", () => {
+  test("icon size follows DESIGN.md 9.1: 16px in sm, md and lg, 20px in xl", () => {
     const icon = (size: Size) => split(tabsTriggerVariants({ size })).filter((c) => c.startsWith("[&_svg:not"))
+    expect(sizes).toEqual(["sm", "md", "lg", "xl"])
     expect(icon("sm")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
     expect(icon("md")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
-    expect(icon("lg")).toEqual(["[&_svg:not([class*='size-'])]:size-5"])
+    expect(icon("lg")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
+    expect(icon("xl")).toEqual(["[&_svg:not([class*='size-'])]:size-5"])
+  })
+
+  test("triggers keep Button's text steps with one step less padding", () => {
+    const pick = (size: Size, re: RegExp) => split(tabsTriggerVariants({ size })).filter((c) => re.test(c))
+    expect(sizes.map((size) => pick(size, /^text-(?:xs|sm|md|lg|xl)$/))).toEqual([["text-sm"], ["text-md"], ["text-md"], ["text-lg"]])
+    expect(sizes.map((size) => pick(size, /^px-/))).toEqual([["px-sm"], ["px-sm"], ["px-md"], ["px-lg"]])
+    expect(sizes.map((size) => split(tabsListVariants({ size })).filter((c) => c.startsWith("h-element-")))).toEqual([["h-element-sm"], ["h-element-md"], ["h-element-lg"], ["h-element-xl"]])
   })
 
   test("only underline draws the bar, only segmented fills the selected tab", () => {

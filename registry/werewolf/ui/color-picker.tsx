@@ -89,7 +89,10 @@ const colorPickerTriggerSizeClassName = {
   sm: "h-element-sm",
   md: "h-element-md",
   lg: "h-element-lg",
+  xl: "h-element-xl",
 }
+
+type ColorPickerSize = keyof typeof colorPickerTriggerSizeClassName
 
 // A swatch trigger is a square of the control height, so the swatch sits in the middle.
 const colorPickerTriggerVariantClassName = {
@@ -104,10 +107,12 @@ const colorPickerSwatchClassName = [
   "in-data-disabled:border-border in-data-disabled:opacity-disabled",
 ].join(" ")
 
-const colorPickerSwatchSizeClassName = {
+// The swatch takes the place of the control's icon, so it follows the icon sizes: 16px up to lg, 20px in xl.
+const colorPickerSwatchSizeClassName: Record<ColorPickerSize, string> = {
   sm: "size-4",
   md: "size-4",
-  lg: "size-5",
+  lg: "size-4",
+  xl: "size-5",
 }
 
 // The panel is portaled, so it carries data-disabled itself. A disabled picker opened from code (open or defaultOpen)
@@ -246,7 +251,7 @@ function useIsDesktop() {
 
 // --- Parts ----------------------------------------------------------------------------------------------------
 
-function Swatch({ color, size, className }: { color: string; size: "sm" | "md" | "lg"; className?: string }) {
+function Swatch({ color, size, className }: { color: string; size: ColorPickerSize; className?: string }) {
   return (
     <span
       data-slot="color-picker-swatch"
@@ -537,7 +542,7 @@ type ColorPickerProps = React.AriaAttributes &
     variant?: "input" | "swatch"
     /** Visible text instead of the hex on an input trigger. Its accessible name still includes the current hex. */
     triggerLabel?: string
-    size?: "sm" | "md" | "lg"
+    size?: ColorPickerSize
     /** Hex presets under the hex field. */
     swatches?: string[]
     /** The hex field is the main way for screen reader users to pick a color. */

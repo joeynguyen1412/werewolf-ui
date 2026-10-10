@@ -138,8 +138,8 @@ const labelRowControlClassName = "flex h-lh shrink-0 items-center"
 const labelRowTextClassName = "flex min-w-0 flex-col gap-xs"
 const labelDescriptionClassName = "font-sans text-sm text-text-secondary"
 
-// A control with a size prop (Switch) steps its label and description one font size per size step, like Button's
-// text: xs at sm, the default sm at md, md at lg. The row takes the same size, so its h-lh slot stays one label line
+// A control with a size prop (Switch) steps its label and description one font size per size step: xs at sm, the
+// default sm at md, md at lg (Switch passes lg for xl too). The row takes the same size, so its h-lh slot stays one label line
 // tall. md adds nothing, so a row without a size (Checkbox, RadioGroup) renders exactly as before.
 const labelRowSizeClassName = {
   sm: "text-xs",

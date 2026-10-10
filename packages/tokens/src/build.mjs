@@ -21,6 +21,9 @@ export function readSeed(seedPath) {
   if (!parse(String(seed.accent))) {
     throw new Error(`seed.accent is "${seed.accent}". Set it first, e.g. \`npx werewolf-ui theme --accent "#7c5cff"\`.`);
   }
+  if ('density' in seed) {
+    throw new Error('seed.density was removed: control height comes from the size prop (sm, md, lg, xl). Delete density from the seed file.');
+  }
   return seed;
 }
 
@@ -146,7 +149,7 @@ export async function build({ seedPath = path.join(ROOT, 'tokens/seed.json'), ou
     });
     await sd.buildAllPlatforms();
   }
-  const touch = deriveTouchOverrides(seed);
+  const touch = deriveTouchOverrides();
   writeWebCss(out, touch);
   // JSON and Tailwind v4 come from resolve.mjs, the same code the docs site runs in the browser.
   const theme = resolveTheme(seed, alias);

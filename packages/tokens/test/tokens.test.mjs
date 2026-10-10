@@ -44,7 +44,7 @@ for (const [name, accent] of Object.entries(SEEDS)) {
     const seedPath = path.join(dir, 'seed.json');
     fs.writeFileSync(seedPath, JSON.stringify({ seed: {
       accent: { $value: accent }, 'gray-tint': { $value: 0.25 },
-      'radius-base': { $value: '8px' }, density: { $value: 'default' } } }));
+      'radius-base': { $value: '8px' } } }));
     await build({ seedPath, out: path.join(dir, 'out') });
 
     for (const mode of ['dark', 'light']) {
@@ -149,14 +149,11 @@ test('radius-base presets and px values', () => {
   assert.throws(() => radiusScale('round'), /sharp, default, pill/);
 });
 
-test('radius-item inset tracks spacing-xs plus the border width, on every density and on touch', () => {
-  for (const density of ['compact', 'default', 'comfortable']) {
-    const seed = { 'radius-base': 'default', density };
-    const scales = deriveScales(seed);
-    assert.equal(ITEM_INSET, parseFloat(scales.spacing.xs) + parseFloat(scales['border-width']));
-    const touch = deriveTouchOverrides(seed);
-    assert.ok(!('spacing-xs' in touch) && !('border-width' in touch), 'touch must not change the item inset');
-  }
+test('radius-item inset tracks spacing-xs plus the border width, on mouse and on touch', () => {
+  const scales = deriveScales({ 'radius-base': 'default' });
+  assert.equal(ITEM_INSET, parseFloat(scales.spacing.xs) + parseFloat(scales['border-width']));
+  const touch = deriveTouchOverrides();
+  assert.ok(!('spacing-xs' in touch) && !('border-width' in touch), 'touch must not change the item inset');
 });
 
 import { SHADOW_DROP, SHADOW_EDGE, deriveShadows } from '../src/derive.mjs';
