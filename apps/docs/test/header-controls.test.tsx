@@ -221,19 +221,16 @@ describe("header controls in the browser", () => {
     expect(document.documentElement.hasAttribute("data-theme-dragging")).toBe(false)
   })
 
-  test("the panel has the copy from the plan: help line, density control, reset, saved note and export", async () => {
+  test("the panel has the copy from the plan: help line, reset, saved note and export, and picks only the accent", async () => {
     await act(async () => root.render(<AccentPicker dict={en.accent} />))
     await press(container.querySelector('[data-slot="color-picker-trigger"]')!)
     await settle()
-    const panel = document.querySelector('[data-slot="color-picker-content"]')!.textContent!
+    const content = document.querySelector('[data-slot="color-picker-content"]')!
+    const panel = content.textContent!
     for (const text of [
       "Accent",
       "Hex",
       "Pick any color. Every page re-themes from it.",
-      "Density",
-      "Compact",
-      "Default",
-      "Comfortable",
       "Reset to default",
       "Saved in this browser.",
       "Copy CSS",
@@ -242,9 +239,9 @@ describe("header controls in the browser", () => {
     ]) {
       expect(panel).toContain(text)
     }
-    const density = document.querySelector('[aria-labelledby="accent-density-label"]')!
-    expect(density.getAttribute("role")).toBe("tablist")
-    expect(density.getAttribute("data-variant")).toBe("segmented")
+    // Dense UI is chosen per region with the size prop, not by a site-wide setting.
+    for (const text of ["Density", "Compact", "Comfortable"]) expect(panel).not.toContain(text)
+    expect(content.querySelector('[role="tablist"]')).toBeNull()
   })
 
   test("Reset to default clears the saved accent and the override", async () => {
@@ -253,7 +250,6 @@ describe("header controls in the browser", () => {
       JSON.stringify({
         theme: "dark",
         accent: hex("e5484d"),
-        density: "",
         css: "x{}",
       })
     )
@@ -267,8 +263,38 @@ describe("header controls in the browser", () => {
     await press(reset)
     await settle()
     const prefs = JSON.parse(localStorage.getItem(PREFS_KEY)!)
-    expect(prefs).toMatchObject({ accent: "", density: "", css: "" })
+    expect(prefs).toEqual({ theme: "dark", accent: "", css: "" })
     expect(trigger.getAttribute("aria-label")).toBe(`Accent color, ${hex("111111")}`)
+  })
+
+  test("prefs saved by an older build with a density are read without errors, and the density and its CSS go away", async () => {
+    // The default accent with a density: the stored CSS only held the density's sizes, so it is cleared.
+    localStorage.setItem(
+      PREFS_KEY,
+      JSON.stringify({ theme: "dark", accent: "", density: "compact", css: "html:root{--size-element-md:32px}" })
+    )
+    await act(async () => root.render(<AccentPicker dict={en.accent} />))
+    await settle()
+    expect(JSON.parse(localStorage.getItem(PREFS_KEY)!)).toEqual({ theme: "dark", accent: "", css: "" })
+    expect(document.getElementById(PREFS_STYLE_ID)!.textContent).toBe("")
+    await act(async () => root.unmount())
+
+    // A picked accent with a density: the accent stays, and its CSS is rebuilt from the accent alone.
+    localStorage.setItem(
+      PREFS_KEY,
+      JSON.stringify({ theme: "dark", accent: hex("e5484d"), density: "comfortable", css: "html:root{--size-element-md:40px}" })
+    )
+    root = createRoot(container)
+    await act(async () => root.render(<AccentPicker dict={en.accent} />))
+    await settle()
+    const prefs = JSON.parse(localStorage.getItem(PREFS_KEY)!)
+    expect(Object.keys(prefs).sort()).toEqual(["accent", "css", "theme"])
+    expect(prefs.accent).toBe(hex("e5484d"))
+    expect(prefs.css).toContain("--color-accent")
+    expect(prefs.css).not.toContain("--size-")
+    expect(
+      (container.querySelector('[data-slot="color-picker-trigger"]') as HTMLElement).getAttribute("aria-label")
+    ).toBe(`Accent color, ${hex("e5484d")}`)
   })
 
   test("a stored accent that is not a hex is ignored", async () => {

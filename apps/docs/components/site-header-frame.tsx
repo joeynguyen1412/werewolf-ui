@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-/** Keep sticky navigation aligned when language, density or viewport changes the header height. */
+/** Keep sticky navigation aligned when language, pointer type or viewport changes the header height. */
 export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
   const header = React.useRef<HTMLElement>(null)
   React.useEffect(() => {

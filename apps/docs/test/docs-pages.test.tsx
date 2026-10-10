@@ -186,6 +186,9 @@ describe("Typography", () => {
     }
     for (const size of ["xs", "sm", "md", "lg", "xl", "input"])
       expect(md).toContain(`| \`font-size-${size}\` | ${dark[`font-size-${size}`]} |`)
+    // Control text: sm on font-size-sm, md and lg on font-size-md, xl on font-size-lg.
+    expect(md).toContain("default (`md`) and `lg` controls.")
+    expect(md).toContain(`| \`font-size-lg\` | ${dark["font-size-lg"]} | Headings and \`xl\` controls. |`)
     expect(md).toContain(dark["font-family-sans"])
   })
 
@@ -232,6 +235,11 @@ describe("Iconography", () => {
     const md = docToMarkdown(iconographyDoc("en"))
     expect(md).toContain("`regular` everywhere. `fill` only for a selected or on state")
     for (const size of ["12px", "16px", "20px"]) expect(md).toContain(`| ${size} |`)
+    // The four control sizes: 16px icons up to lg, 20px only in xl controls and navigation.
+    expect(md).toContain("| 16px | Inputs, selects, menu items, and `sm`, `md` and `lg` controls. |")
+    expect(md).toContain("| 20px | `xl` controls, and navigation")
+    expect(docToMarkdown(iconographyDoc("vi"))).toContain("| 20px | Control `xl`, và điều hướng")
+    expect(md).not.toMatch(/densit/i)
     expect(md).toContain("Never use `thin`, `light`, `bold` or `duotone`.")
     expect(md).toContain('<HouseIcon size={20} weight="regular" aria-hidden />')
   })

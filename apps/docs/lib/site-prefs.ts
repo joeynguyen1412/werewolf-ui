@@ -1,12 +1,11 @@
-// Site-wide docs preferences: light/dark, accent and density. Stored in localStorage and applied by
+// Site-wide docs preferences: light/dark and accent. Stored in localStorage and applied by
 // an inline script in <head> before first paint, so the page never flashes the wrong theme.
 
 export type ThemePref = "system" | "light" | "dark"
-/** accent is a hex string, or "" for the default. css is the override the accent and density produce. */
+/** accent is a hex string, or "" for the default. css is the override the accent produces. */
 export type SitePrefs = {
   theme: ThemePref
   accent: string
-  density: string
   css: string
 }
 
@@ -62,7 +61,6 @@ export function savePrefs(patch: Partial<SitePrefs>): SitePrefs {
   const next: SitePrefs = {
     theme: stored.theme ?? "system",
     accent: stored.accent ?? "",
-    density: stored.density ?? "",
     css: stored.css ?? "",
     ...patch,
   }

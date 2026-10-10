@@ -7,7 +7,6 @@ import { build } from "@werewolf-ui/tokens/build"
 import { buildRegistry } from "../scripts/build-registry.mjs"
 import {
   DEFAULT_ACCENT,
-  DEFAULT_DENSITY,
   accentNotice,
   exportCss,
   overrideCss,
@@ -36,21 +35,26 @@ async function buildWith(change: Record<string, string>) {
 
 describe("the exported file", () => {
   test("with the default accent it is byte-identical to /tokens.css and the tokens registry item", () => {
-    expect(exportCss(DEFAULT_ACCENT, DEFAULT_DENSITY)).toBe(registryTokens())
+    expect(exportCss(DEFAULT_ACCENT)).toBe(registryTokens())
   })
 
   test("with another accent it is byte-identical to the token build for that seed", async () => {
     expect(exportCss(hex("7c3aed"))).toBe(await buildWith({ accent: hex("7c3aed") }))
   })
 
-  test("with another density it is byte-identical to the token build for that seed", async () => {
-    expect(exportCss(DEFAULT_ACCENT, "compact")).toBe(await buildWith({ density: "compact" }))
+  test("with any accent it carries the one size ladder and its touch raise", () => {
+    const css = exportCss(hex("7c3aed"))
+    for (const [step, px] of Object.entries({ sm: 28, md: 32, lg: 36, xl: 44 })) {
+      expect(css).toContain(`--size-element-${step}: ${px}px;`)
+    }
+    const touch = css.slice(css.indexOf("@media (pointer: coarse)"))
+    expect(touch).toMatch(/^[^}]*--size-element-md: 36px;\s*--size-element-lg: 44px;\s*--size-element-xl: 48px;/)
   })
 }, 60_000)
 
 describe("the live override", () => {
   test("the default theme overrides nothing", () => {
-    expect(overrideCss(themeFor(DEFAULT_ACCENT, DEFAULT_DENSITY))).toBe("")
+    expect(overrideCss(themeFor(DEFAULT_ACCENT))).toBe("")
   })
 
   test("another accent overrides only what changes, in both modes, at raised specificity", () => {
@@ -63,11 +67,24 @@ describe("the live override", () => {
     expect(css.length).toBeLessThan(exportCss(hex("e5484d")).length / 4)
   })
 
-  test("a density change overrides the shared sizes and keeps the whole touch block", () => {
-    const css = overrideCss(themeFor(DEFAULT_ACCENT, "compact"))
-    expect(css).toContain("html:root{")
-    expect(css).toContain("--size-element-md:")
-    expect(css).toMatch(/@media \(pointer: coarse\)\{html:root\{[^}]*--size-element-md:44px/)
+  test("no accent overrides a size, so the base file's touch sizes stay in charge", () => {
+    for (const accent of [hex("e5484d"), hex("000000"), hex("ffffff"), hex("7c5cff")]) {
+      const css = overrideCss(themeFor(accent))
+      expect(css, accent).not.toContain("html:root{")
+      expect(css, accent).not.toContain("--size-")
+    }
+  })
+
+  test("a changed shared value keeps the whole touch block, so the raised-specificity root can't beat it", () => {
+    const base = themeFor(DEFAULT_ACCENT)
+    const radius = { "radius-element": "2px" }
+    const css = overrideCss({ ...base, dark: { ...base.dark, ...radius }, light: { ...base.light, ...radius } })
+    expect(css).toContain("html:root{--radius-element:2px}")
+    expect(css).toMatch(/@media \(pointer: coarse\)\{html:root\{--size-element-md:36px;--size-element-lg:44px;--size-element-xl:48px;/)
+  })
+
+  test("themes are cached by accent", () => {
+    expect(themeFor(hex("7c5cff"))).toBe(themeFor(hex("7c5cff")))
   })
 
   test("every accent the picker can reach passes the generator's contrast checks, or the theme is refused", () => {

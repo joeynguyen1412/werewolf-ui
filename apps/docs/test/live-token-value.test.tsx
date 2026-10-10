@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The docs print token values next to demos that follow the site settings. The printed value must follow them too:
-// the accent and density pickers swap a <style> in <head>, the theme picker sets data-theme, and touch screens get
-// their own sizes. jsdom doesn't cascade custom properties, so getComputedStyle is stubbed with what the page would read.
+// the accent picker swaps a <style> in <head>, the theme picker sets data-theme, and touch screens get their own
+// sizes. jsdom doesn't cascade custom properties, so getComputedStyle is stubbed with what the page would read.
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -17,7 +17,7 @@ let current: Record<string, string>
 let coarseListeners: (() => void)[]
 
 beforeEach(() => {
-  current = { "--size-element-md": "36px" }
+  current = { "--size-element-md": "32px" }
   coarseListeners = []
   vi.spyOn(window, "getComputedStyle").mockImplementation(
     () => ({ getPropertyValue: (name: string) => ` ${current[name] ?? ""}` }) as unknown as CSSStyleDeclaration
@@ -43,27 +43,29 @@ afterEach(async () => {
 const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
 
 test("server markup shows the built value", () => {
-  expect(renderToStaticMarkup(<LiveTokenValue token="size-element-md" fallback="36px" />)).toContain(">36px<")
+  expect(renderToStaticMarkup(<LiveTokenValue token="size-element-md" fallback="32px" />)).toContain(">32px<")
 })
 
 test("reads the applied value on mount, trimmed", async () => {
-  current["--size-element-md"] = "32px"
-  await act(async () => root.render(<LiveTokenValue token="size-element-md" fallback="36px" />))
-  expect(container.textContent).toBe("32px")
+  // A touch screen raises md from 32px to 36px.
+  current["--size-element-md"] = "36px"
+  await act(async () => root.render(<LiveTokenValue token="size-element-md" fallback="32px" />))
+  expect(container.textContent).toBe("36px")
 })
 
-test("follows the density and accent overrides in <head>", async () => {
-  await act(async () => root.render(<LiveTokenValue token="size-element-md" fallback="36px" />))
+test("follows the accent override in <head>", async () => {
+  current["--color-accent"] = "#111111"
+  await act(async () => root.render(<LiveTokenValue token="color-accent" fallback="#111111" />))
   const style = document.createElement("style")
   style.id = "prefs"
-  current["--size-element-md"] = "40px"
+  current["--color-accent"] = "#e5484d"
   document.head.append(style)
   await settle()
-  expect(container.textContent).toBe("40px")
-  current["--size-element-md"] = "32px"
-  style.textContent = "html:root{--size-element-md:32px}"
+  expect(container.textContent).toBe("#e5484d")
+  current["--color-accent"] = "#7c5cff"
+  style.textContent = 'html[data-theme="dark"]{--color-accent:#7c5cff}'
   await settle()
-  expect(container.textContent).toBe("32px")
+  expect(container.textContent).toBe("#7c5cff")
 })
 
 test("follows the theme attribute and the pointer type", async () => {

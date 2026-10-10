@@ -48,14 +48,14 @@ const copy: Translated<Copy> = {
     },
     sizes: {
       title: "Sizes",
-      text: "12px next to badge text, 16px in inputs, menus and small or medium controls, 20px in large controls and navigation.",
+      text: "12px next to badge text, 16px in inputs, menus and `sm`, `md` and `lg` controls, 20px in `xl` controls and navigation.",
       head: ["Size", "Where"],
       rows: [
         ["12px", "Badges, next to `font-size-xs` text."],
-        ["16px", "Inputs, selects, menu items, and `sm` and `md` controls."],
-        ["20px", "`lg` controls, and navigation such as the sidebar and the tab bar."],
+        ["16px", "Inputs, selects, menu items, and `sm`, `md` and `lg` controls."],
+        ["20px", "`xl` controls, and navigation such as the sidebar and the tab bar."],
       ],
-      note: "Icon sizes stay the same across densities. Any other size, such as an empty state, needs a design decision and must be a multiple of 4px.",
+      note: "Icon size follows the control's `size`, not the pointer type or the screen width. Any other size, such as an empty state, needs a design decision and must be a multiple of 4px.",
     },
     color: {
       title: "Color",
@@ -89,14 +89,14 @@ const copy: Translated<Copy> = {
     },
     sizes: {
       title: "Kích thước",
-      text: "12px cạnh chữ trong badge, 16px trong input, menu và control cỡ sm hoặc md, 20px trong control cỡ lg và điều hướng.",
+      text: "12px cạnh chữ trong badge, 16px trong input, menu và control cỡ `sm`, `md` hoặc `lg`, 20px trong control cỡ `xl` và điều hướng.",
       head: ["Cỡ", "Ở đâu"],
       rows: [
         ["12px", "Badge, cạnh chữ `font-size-xs`."],
-        ["16px", "Input, select, mục menu, và control `sm` và `md`."],
-        ["20px", "Control `lg`, và điều hướng như sidebar và tab bar."],
+        ["16px", "Input, select, mục menu, và control `sm`, `md` và `lg`."],
+        ["20px", "Control `xl`, và điều hướng như sidebar và tab bar."],
       ],
-      note: "Cỡ icon giữ nguyên ở mọi mật độ. Cỡ khác, ví dụ trong trạng thái trống, cần được designer quyết định và phải là bội của 4px.",
+      note: "Cỡ icon đi theo `size` của control, không theo loại con trỏ hay độ rộng màn hình. Cỡ khác, ví dụ trong trạng thái trống, cần được designer quyết định và phải là bội của 4px.",
     },
     color: {
       title: "Màu",
