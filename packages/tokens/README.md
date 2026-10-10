@@ -2,7 +2,7 @@
 
 Builds Werewolf tokens from two DTCG files:
 
-- `tokens/seed.json`: the user's choices (`accent`, `gray-tint`, `radius-base`, `density`). `npx werewolf-ui theme` (planned CLI) writes only this file.
+- `tokens/seed.json`: the user's choices (`accent`, `gray-tint`, `radius-base`). `npx werewolf-ui theme` (planned CLI) writes only this file. `density` was removed on 2026-10-10: `build()` throws if a seed still sets it, since control height now comes from each component's `size` prop.
 - `tokens/alias.json`: the public role names. Every value is a reference, never a raw value.
 
 Pipeline: seed -> `_derived` (internal, per mode, computed in OKLCH by `src/derive.mjs`) -> alias -> outputs. `_derived` never ships.
@@ -41,5 +41,17 @@ Naming: path segments joined with `-`, `DEFAULT` dropped (`color.border.DEFAULT`
   - `deriveColors` throws if any check fails.
 - `radius-base` takes a preset (`sharp`, `default`, `pill`) or a px value. Preset steps (inner / element / container / page, px) signed off by Designer: `sharp` 2/4/6/8, `default` 4/8/12/16, `pill` 6/full/16/24; `full` is 9999. `radius-item` is derived from the container step: `max(container - 5, 0)` (`sharp` 1, `default` 7, `pill` 11), for rows inside a `p-xs` container with a 1px border.
 - Non-color values (radius steps, sizes, type scale, shadows) are drafts on a 4px grid, pending Designer sign-off.
+- Element sizes are one ladder for every seed (`deriveScales` and `TOUCH` in `src/derive.mjs`). The touch values are emitted as one `@media (pointer: coarse)` block at the end of `werewolf.css`, `dark.css`, `light.css` and `tailwind.css`:
+
+  | Token | Mouse | Touch |
+  | --- | --- | --- |
+  | `size-element-sm` | 28px | 28px (hit area via `size-target-min`) |
+  | `size-element-md` | 32px | 36px |
+  | `size-element-lg` | 36px | 44px |
+  | `size-element-xl` | 44px | 48px |
+  | `size-target-min` | 24px | 44px |
+  | `font-size-input` | 14px | 16px |
+
+  The Swift and Compose outputs carry the mouse values (DESIGN.md 14, row 14).
 - `tokens/chart-palette.json` order comes from the CVD / CIEDE2000 analysis in `theme.mjs`: red, blue, yellow, teal, green, orange, purple, then pink appended as series 8. The first 4 series reach dE00 >= 11.4 under protan, deutan and tritan simulation in both modes (tested >= 10). Series 5-7 fall to 5.3 / 2.2 / 1.5, so charts with more than 4 series need labels or patterns.
 - Shadows and easing are web only in v1. Colors are sRGB; Display P3 output is not done yet.

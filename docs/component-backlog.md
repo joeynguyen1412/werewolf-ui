@@ -19,10 +19,10 @@ Every prop row has a priority, so a long prop list still ships in small PRs.
 
 ## Shared rules for every new control
 
-- Sizes `sm` | `md` | `lg` map to `size-element-*` when the control has a height.
+- Sizes `sm` | `md` | `lg` | `xl` map to `size-element-*` when the control has a height (28, 32, 36, 44px on mouse; 28, 36, 44, 48px on touch), with `md` as the default. Each size takes the text, icon, gap and padding of its row in the DESIGN.md 9 bundle table.
 - Disabled uses `background-disabled` + `text-disabled` / `icon-disabled` for every variant.
-- Hit area: if the visual size is under 44px on touch, extend it with a transparent `::before` to `size-target-min` (except replaced elements like `<input>` / `<textarea>`).
-- Icons: Phosphor, `regular` by default, `fill` only when selected or on; 16px in sm/md, 20px in lg.
+- Hit area: if the visual size is under 44px on touch (`sm` and `md`), extend it with a transparent `::before` to `size-target-min` (except replaced elements like `<input>` / `<textarea>`, which use `lg` or `xl` on touch-first screens).
+- Icons: Phosphor, `regular` by default, `fill` only when selected or on; 16px in sm/md/lg, 20px in xl.
 - No hardcoded colors or spacing. No copy taken from other libraries.
 - Compound parts use `data-slot` in kebab-case and named exports.
 - Prefer the MIT `@radix-ui/react-*` primitives when behavior needs a focus trap, a portal or roving tabindex.
@@ -37,7 +37,7 @@ One name per idea across every component, so an agent that learned one component
 | --- | --- | --- |
 | Look | `variant` | Button, Badge, Tabs, Card, Avatar, Toast, Accordion, Sidebar |
 | Hue of a soft or solid pair | `color` | Token, Avatar, Progress |
-| Height | `size` (`sm` \| `md` \| `lg`) | every control with a height |
+| Height | `size` (`sm` \| `md` \| `lg` \| `xl`) | every control with a height |
 | Width of a floating panel | `size` (`sm` \| `md` \| `lg` \| `xl` \| `full`) | Dialog, Sheet |
 | Decorative icon before or after the text | `leadingIcon`, `trailingIcon` | Input, Select, Combobox, Button (P2), Accordion, DropdownMenu item, MetadataItem (`leadingIcon` only) |
 | Square control with only an icon | `iconOnly` (requires `aria-label`) | Button, TabsTrigger, Toggle |
@@ -165,7 +165,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `size` | `sm` \| `md` \| `lg` | `md` | Done | Padding and min-height match the Input of the same size; one line plus padding is the Input height |
+| `size` | `sm` \| `md` \| `lg` \| `xl` | `md` | Done | Padding and min-height match the Input of the same size; one line plus padding is the Input height |
 | `disabled` | boolean | `false` | Done | Unlike Input, no `pointer-events-none`, so a long disabled value still scrolls |
 | `readOnly` | boolean | `false` | Done | Same look as default; no hover restyle |
 | `rows` | number? | `3` | Done | Native rows |
@@ -226,7 +226,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `checked` / `defaultChecked` | boolean | `false` | Done | |
 | `onCheckedChange` | fn | | Done | |
 | `disabled` | boolean | `false` | Done | |
-| `size` | `sm` \| `md` \| `lg` | `md` | Done | Track as wide as `size-element-*` and half as tall plus the border (28 by 16, 36 by 20, 44 by 24px at default density on mouse), so it follows density and touch; label and description 12, 13, 14px; `size-target-min` hit area (2026-10-09) |
+| `size` | `sm` \| `md` \| `lg` \| `xl` | `md` | Done | Track as wide as `size-element-*` and half as tall plus the border (28 by 16, 32 by 18, 36 by 20, 44 by 24px on mouse; on touch md 36 by 20, lg 44 by 24, xl 48 by 26), so it follows touch; label and description 12, 13 and 14px in sm, md and lg, and xl keeps 14px; `size-target-min` hit area (2026-10-09, xl 2026-10-10) |
 | `name` / `value` | string? | | Done | Form |
 | `required` | boolean | `false` | Done | |
 | `label`, `description` | node? | | Done | Through `LabelRow`, like Checkbox (Joey, 2026-10-06) |
@@ -253,7 +253,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `width` / `height` | number \| string? | | Done | Inline style for runtime values; prefer `className` with size utilities |
 | `lines` | number | `1` | Done | Several text lines, the last one shorter. Shipped with P1 |
 | `animate` | boolean | `true` | P2 | The pulse ships on, under `motion-safe`, timed by `duration-loop`; the prop to turn it off is still P2 |
-| `shape="control"` + `size` | `sm` \| `md` \| `lg` | `md` | Done | A control-sized block (`h-element-*`, `radius-element`); `size` also gives circular the Avatar sizes (DECISIONS 2026-10-09) |
+| `shape="control"` + `size` | `sm` \| `md` \| `lg` \| `xl` | `md` | Done | A control-sized block (`h-element-*`, `radius-element`); `size` also gives circular the Avatar sizes, and circular `xl` equals the `lg` circle because Avatar has no `xl` (DECISIONS 2026-10-09, 2026-10-10) |
 | `SkeletonGroup`, `useSkeletonDelay` | | | Done | The loading region (`aria-busy`, a polite "Loading"); show a skeleton only after 150ms, keep it 300ms (DECISIONS 2026-10-09) |
 
 **Notes:** soft gray fill (`background-gray`), not `background-sunken`: on the dark page sunken is one step darker and barely shows (DECISIONS). `aria-hidden`; the region that loads sets `aria-busy`.
@@ -442,7 +442,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | --- | --- | --- | --- | --- |
 | Cell `align` | `start` \| `center` \| `end` | `start` | Done | Numbers end-aligned |
 | Cell `numeric` | boolean | `false` | Done | Mono, tabular figures, end-aligned; on `TableHead` too |
-| `size` | `sm` \| `md` \| `lg` | `md` | P2 | Row height (density) |
+| `size` | `sm` \| `md` \| `lg` | `md` | P2 | Row height |
 | `stickyHeader` | boolean | `false` | P2 | |
 | `striped` | boolean | `false` | P3 | |
 | Head `sortDirection` | `ascending` \| `descending` \| `none` | `none` | Done | Sets `aria-sort` on the sorted column, shows the caret (Joey asked, 2026-10-06) |
@@ -468,7 +468,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `onValueChange` | fn | | Done | |
 | `open` / `onOpenChange` | | | Done | |
 | `disabled` | boolean | `false` | Done | |
-| `size` | `sm` \| `md` \| `lg` | `md` | Done | Trigger uses Input sizing |
+| `size` | `sm` \| `md` \| `lg` \| `xl` | `md` | Done | Trigger uses Input sizing |
 | `placeholder` | string? | | Done | |
 | `emptyText` | string | | Done | When the filter has no hits; Writer supplies final copy |
 | `name` | string? | | Done | Form |
@@ -494,7 +494,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `onValueChange` | fn | | Done | |
 | `placeholder` | string? | | Done | |
 | `disabled` | boolean | `false` | Done | |
-| `size` | `sm` \| `md` \| `lg` | `md` | Done | |
+| `size` | `sm` \| `md` \| `lg` \| `xl` | `md` | Done | |
 | `max` | number? | | Done | Optional cap |
 | `name` | string? | | Done | One hidden input per value |
 | `separators` | string[] | `["Enter", ","]` | P2 | Keys that turn the text into a token; paste splits on them too |

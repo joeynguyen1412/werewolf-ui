@@ -13,11 +13,11 @@ If a rule and a component's own spec disagree, the spec wins for that component.
 
 ### 1. Content text is 14px
 
-Body copy, input values, table cells and default (`md`) controls use 14px: `text-body` for paragraphs, `text-md` inside controls. 14px is the size the whole scale is tuned around, and mixing 14 and 15 or 16 in the same block looks like a mistake, not a hierarchy.
+Body copy, input values, table cells and `md` (default) and `lg` controls use 14px: `text-body` for paragraphs, `text-md` inside controls. 14px is the size the whole scale is tuned around, and mixing 14 and 15 or 16 in the same block looks like a mistake, not a hierarchy.
 
 - 13px (`text-sm`) is for secondary text next to a primary line: descriptions, helper and error text, `sm` controls.
 - 12px (`text-xs`) is for badges, tokens, captions and timestamps.
-- 16px and up (`text-lg`, `text-heading-*`) is for headings and `lg` controls only.
+- 16px and up (`text-lg`, `text-heading-*`) is for headings and `xl` controls only.
 
 ```tsx
 // Do
@@ -260,17 +260,35 @@ Render the Dialog all the time and show or hide it with `open` and `onOpenChange
 
 ## Size
 
-### 16. Element sizes come from nine classes
+### 16. Element sizes come from twelve classes
 
-Control heights, widths and square slots such as icon buttons come from exactly these 9 classes, so they line up with Button and Input of the same size. Mouse values are for the default density (compact is 4px smaller, comfortable 4px larger); touch raises `md` and `lg` in every density.
+Control heights, widths and square slots such as icon buttons come from exactly these 12 classes, so they line up with Button and Input of the same size. Components take the same steps as their `size` prop: `sm`, `md` (the default), `lg`, `xl`. Touch (`pointer: coarse`) moves `md`, `lg` and `xl` up the ladder; `sm` keeps its look.
 
 | Step | Height | Width | Width and height | Mouse | Touch (`pointer: coarse`) |
 | --- | --- | --- | --- | --- | --- |
 | sm | `h-element-sm` | `w-element-sm` | `size-element-sm` | 28px | 28px, hit area via `size-target-min` |
-| md | `h-element-md` | `w-element-md` | `size-element-md` | 36px | 44px |
-| lg | `h-element-lg` | `w-element-lg` | `size-element-lg` | 44px | 48px |
+| md | `h-element-md` | `w-element-md` | `size-element-md` | 32px | 36px |
+| lg | `h-element-lg` | `w-element-lg` | `size-element-lg` | 36px | 44px |
+| xl | `h-element-xl` | `w-element-xl` | `size-element-xl` | 44px | 48px |
 
-Not valid: no `-xs` element size (`sm` is the smallest control that keeps the minimum target size), no `h-sm`, `w-sm` or `h-md` shorthand. Use these classes.
+Not valid: no `-xs` element size (`sm` is the smallest control), no `h-sm`, `w-sm` or `h-md` shorthand. Use these classes.
+
+Each step brings its own text and icon size: `sm` 13px text (`text-sm`) with 16px icons, `md` and `lg` 14px (`text-md`) with 16px icons, `xl` 16px (`text-lg`) with 20px icons. Use `sm` for toolbars, tables, dense menus and props panels, `md` everywhere else by default, `lg` for roomy forms and settings, `xl` for the primary action and touch-first screens. Dense or roomy UI is not a global setting: pick the step per region, and keep one step per region. Two neighbouring steps in one row (an `md` Input next to an `lg` Button) differ by only 4px with a mouse and look like a mistake.
+
+Controls shorter than 44px on touch (`sm`, `md`, checkboxes, icon buttons) keep their look and extend their hit area to `size-target-min`. Inputs and textareas can't: on touch, Input `sm` is 28px and `md` is 36px. On touch-first screens use Input `lg` or `xl`, or wrap the field in a padded `<label>`.
+
+```tsx
+// Do: one step for the whole row
+<div className="flex gap-sm">
+  <Input size="lg" aria-label="Email" />
+  <Button size="lg">Subscribe</Button>
+</div>
+// Avoid: neighbouring steps side by side
+<div className="flex gap-sm">
+  <Input aria-label="Email" />
+  <Button size="lg">Subscribe</Button>
+</div>
+```
 
 ## Loading
 
@@ -344,6 +362,7 @@ Glass is one class per level: `material-thin` for bars (header, nav bar, tab bar
 - At most one glossy Button per view, and never next to a solid one: `glossy` replaces `solid`, it doesn't add a level.
 - Inner gaps are smaller than outer gaps.
 - Nested radii follow rule 10.
+- Element sizes come from the 12 classes and the `size` prop, one step per region (rule 16).
 - Nothing on screen goes blank while the next content loads; skeletons match the layout they stand in for (rule 17).
 - No opacity class but `opacity-pending`, `opacity-disabled`, `opacity-subtle` (and `opacity-0` / `opacity-100` for a fade), no color alpha like `/60`, and no text made lighter with opacity (rule 19).
 - At most two glass layers on a screen, only on floating layers, `material-refract` only on fixed-size elements (rule 20).

@@ -510,3 +510,48 @@ Joey: shadows are hard to see in dark mode. `shadow-low/med/high` were one set o
 - Tailwind output: `shadow-*` are no longer `@theme` values (Tailwind copies a `@theme` shadow into the utility once, so both modes would get the dark value). They are utilities that read per-mode variables: the drop layers (`--werewolf-shadow-<level>`) plus `var(--werewolf-shadow-edge, var(--werewolf-shadow-edge-default))`. `--werewolf-shadow-edge` is registered as not inherited; setting it on an element replaces that element's edge only. `gloss-on-*` sets it to `0 0 #0000`, so the glossy Button keeps only its own gloss edges. These are internal variables of the Tailwind output, not tokens; no public token was added, renamed or removed.
 - Glass: this closes the dependency noted in the material tokens entry above. The `material-*` utilities draw their own edge and top highlights, so they set `--werewolf-shadow-edge: 0 0 #0000` and `material-thick` with `shadow-med` or `shadow-high` shows one edge in dark, not two. Their solid fallbacks (no backdrop blur, reduced transparency) drop the material highlights, so there they set it back to `initial` and the layer gets the shadow edge like any raised layer.
 - Native outputs are unchanged: shadows are still web only.
+
+## 2026-10-10: unified size scale (Joey)
+
+Joey decided to remove density and use one size ladder with four steps. Control height now comes only from each component's `size` prop.
+
+- `density` is removed from the seed. The seed has three choices: `accent`, `gray-tint`, `radius-base`. A seed that still sets `density` stops the build with: "seed.density was removed: control height comes from the size prop (sm, md, lg, xl). Delete density from the seed file."
+- Why:
+  - Density changed only heights, not padding, text or icons, so the steps overlapped: comfortable `sm` (32px) equalled compact `md` (32px) with different text and padding.
+  - On touch, the `md` and `lg` floor (44 and 48px) hid density completely.
+  - It doubled the test matrix.
+  - A global density is all or nothing, while real screens mix dense and roomy regions (a dense table next to a roomy form). Dense UI is now chosen per region with `size`.
+- One ladder for every seed. Touch (`pointer: coarse`) stays one block at the end of `werewolf.css` and `tailwind.css`. New public token `size-element-xl` (`tokens/alias.json`):
+
+  | Token | Mouse | Touch |
+  | --- | --- | --- |
+  | `size-element-sm` | 28px | 28px, same look, hit area via `size-target-min` |
+  | `size-element-md` | 32px (the default control) | 36px |
+  | `size-element-lg` | 36px | 44px |
+  | `size-element-xl` | 44px | 48px |
+  | `size-target-min` | 24px | 44px |
+  | `font-size-input` | 14px | 16px (unchanged) |
+
+  On touch `md`, `lg` and `xl` stay three distinct heights.
+- Tailwind: `h-element-*`, `w-element-*` and `size-element-*` in `sm`, `md`, `lg`, `xl`, 12 classes. Still no `xs` step: `sm` is the smallest control.
+- Each step is a bundle that control components follow:
+
+  | Step | Mouse / touch | Text | Icon | Gap | Button and Toggle padding | Field padding (Input, Select, Textarea) | Typical use |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | `sm` | 28 / 28px, hit area 44px | `text-sm` 13px | 16px | `gap-xs` | `px-md` | `px-md` | Toolbars, tables, dense menus, props panels |
+  | `md` (default) | 32 / 36px | `text-md` 14px | 16px | `gap-sm` | `px-md` | `px-md` | Everywhere, by default |
+  | `lg` | 36 / 44px | `text-md` 14px | 16px | `gap-sm` | `px-lg` | `px-md` | Roomy forms and settings |
+  | `xl` | 44 / 48px | `text-lg` 16px | 20px | `gap-sm` | `px-xl` | `px-lg` | The primary action, touch-first screens |
+
+- Rule: pick one step per region; do not mix two neighbouring steps in one row.
+- Controls shorter than 44px on touch (`sm`, `md`, checkbox, icon buttons, close buttons) keep their look and extend their hit area to `size-target-min` with a transparent `::before`. Inputs and textareas are replaced elements and cannot: on touch Input `sm` is 28px and `md` is 36px. On touch-first screens use Input `lg` (44px on touch) or `xl` (48px), or wrap the field in a padded `<label>`.
+- Icons: 12px in badges; 16px in inputs, selects, `sm`, `md` and `lg` controls and menu items; 20px in `xl` controls and navigation (sidebar, tab bar). Content text: 13px `text-sm` in `sm` controls, 14px `text-md` in `md` and `lg`, 16px `text-lg` in `xl`.
+- Components whose `size` is a control height accept `sm`, `md`, `lg`, `xl`: Button, Toggle, ToggleGroup, Input, Select, Combobox, Tabs, Textarea, Tokenizer, Switch, ColorPicker, Skeleton (`shape="control"`; a circular `xl` equals the `lg` circle, because Avatar has no `xl`). Every part that reads `size-element-md` itself (table header, calendar navigation, Command, dropdown menu items, sidebar rail, accordion title) is now 32px on mouse and 36px on touch.
+- Consequences:
+  - The default shrinks: a control with no `size` was 36px on mouse and 44px on touch; it is now 32px and 36px.
+  - `lg` means 36px now: existing `size="lg"` uses were 44px and are now 36px on mouse (44px on touch). Joey chose to apply the new scale as is, without renaming old uses.
+  - Input `md` is under 44px on touch, so touch-first forms move to `lg` or `xl`.
+  - The docs site drops its Density control from the accent picker.
+- Native (still open, DESIGN.md 14 row 14): the Swift and Compose outputs carry the mouse values. The touch column to emit is now `md` 36, `lg` 44, `xl` 48, `size-target-min` 44.
+- Docs: DESIGN.md 1, 3, 7.3, 9 (renamed "Size"), 9.1, 9.2, 13, 14 and 15 (rules 1 and 16); skill rules 1 and 16 and the checklist; AGENTS.md; `packages/tokens/README.md`; `docs/component-backlog.md`.
+- Tests: `packages/tokens` 80 pass. `touch.test.mjs` checks the ladder in both themes and that a seed with `density` fails; `opacity.test.mjs` now covers 72 accent, tint and radius combinations (54 before, with density). `apps/docs/test/element-sizes.test.ts` accepts the 12 classes and fails on any other element size class in registry components, spec examples, the skill and DESIGN.md.
