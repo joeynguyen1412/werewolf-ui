@@ -555,3 +555,9 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Native (still open, DESIGN.md 14 row 14): the Swift and Compose outputs carry the mouse values. The touch column to emit is now `md` 36, `lg` 44, `xl` 48, `size-target-min` 44.
 - Docs: DESIGN.md 1, 3, 7.3, 9 (renamed "Size"), 9.1, 9.2, 13, 14 and 15 (rules 1 and 16); skill rules 1 and 16 and the checklist; AGENTS.md; `packages/tokens/README.md`; `docs/component-backlog.md`.
 - Tests: `packages/tokens` 80 pass. `touch.test.mjs` checks the ladder in both themes and that a seed with `density` fails; `opacity.test.mjs` now covers 72 accent, tint and radius combinations (54 before, with density). `apps/docs/test/element-sizes.test.ts` accepts the 12 classes and fails on any other element size class in registry components, spec examples, the skill and DESIGN.md.
+
+## 2026-10-11: CLI and MCP delivery planning (Joey; implementation plan pending review)
+
+- Joey keeps the current React registry and neutral token architecture and prioritizes completing CLI and MCP. No component framework migration is planned for this work.
+- Joey requests a detailed plan for incremental implementation. [CLI and MCP delivery plan](plans/2026-10-11-cli-mcp.md) sequences portable core, installation alpha, consumer lint, local MCP and release verification, with separate task documents and review boundaries.
+- Package layout, consumer configuration, overwrite policy and proposed interfaces in that plan remain pending review. The request does not approve feature implementation or public publication. Native touch-size output remains open as recorded in the 2026-10-10 entry and must be resolved before the native export milestone.
