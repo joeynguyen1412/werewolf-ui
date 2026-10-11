@@ -16,6 +16,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@werewolf-ui/core": "^0.0.0",
     "@tailwindcss/node": "4.3.3",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "^24.19.1",
