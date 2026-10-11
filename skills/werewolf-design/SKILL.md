@@ -273,7 +273,7 @@ Control heights, widths and square slots such as icon buttons come from exactly 
 
 Not valid: no `-xs` element size (`sm` is the smallest control), no `h-sm`, `w-sm` or `h-md` shorthand. Use these classes.
 
-Each step brings its own text and icon size: `sm` 13px text (`text-sm`) with 16px icons, `md` and `lg` 14px (`text-md`) with 16px icons, `xl` 16px (`text-lg`) with 20px icons. Use `sm` for toolbars, tables, dense menus and props panels, `md` everywhere else by default, `lg` for roomy forms and settings, `xl` for the primary action and touch-first screens. Dense or roomy UI is not a global setting: pick the step per region, and keep one step per region. Two neighbouring steps in one row (an `md` Input next to an `lg` Button) differ by only 4px with a mouse and look like a mistake.
+Each step brings its own text and icon size: `sm` 13px text (`text-sm`) with 16px icons, `md` and `lg` 14px (`text-md`) with 16px icons, `xl` 16px (`text-lg`) with 20px icons. Use `sm` for toolbars, tables and dense menus, `md` everywhere else by default (props panels included: `sm` keeps its small look on a phone), `lg` for roomy forms and settings, `xl` for the primary action and touch-first screens. Dense or roomy UI is not a global setting: pick the step per region, and keep one step per region. Two neighbouring steps in one row (an `md` Input next to an `lg` Button) differ by only 4px with a mouse and look like a mistake.
 
 Controls shorter than 44px on touch (`sm`, `md`, checkboxes, icon buttons) keep their look and extend their hit area to `size-target-min`. Inputs and textareas can't: on touch, Input `sm` is 28px and `md` is 36px. On touch-first screens use Input `lg` or `xl`, or wrap the field in a padded `<label>`.
 

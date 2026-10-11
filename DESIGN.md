@@ -459,8 +459,8 @@ Each step is a bundle. A control of a given size takes its height and the text, 
 
 | Step | Mouse | Touch | Text | Icon | Gap | Button and Toggle padding | Field padding (Input, Select, Textarea) | Typical use |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `sm` | 28px | 28px, hit area 44px | `text-sm` 13px | 16px | `gap-xs` | `px-md` | `px-md` | Toolbars, tables, dense menus, props panels |
-| `md` (default) | 32px | 36px | `text-md` 14px | 16px | `gap-sm` | `px-md` | `px-md` | Everywhere, by default |
+| `sm` | 28px | 28px, hit area 44px | `text-sm` 13px | 16px | `gap-xs` | `px-md` | `px-md` | Toolbars, tables, dense menus |
+| `md` (default) | 32px | 36px | `text-md` 14px | 16px | `gap-sm` | `px-md` | `px-md` | Everywhere, by default, props panels included |
 | `lg` | 36px | 44px | `text-md` 14px | 16px | `gap-sm` | `px-lg` | `px-md` | Roomy forms and settings |
 | `xl` | 44px | 48px | `text-lg` 16px | 20px | `gap-sm` | `px-xl` | `px-lg` | The primary action, touch-first screens |
 

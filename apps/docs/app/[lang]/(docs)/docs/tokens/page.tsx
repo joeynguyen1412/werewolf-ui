@@ -215,39 +215,41 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
 
       <Section title="Hover, pressed and disabled" note="Accent and status solids get their own hover and pressed layers (overlay-hover-on-accent, ...). Neutral fills keep overlay-hover and overlay-pressed.">
         <Modes>
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="border-b border-border font-mono text-xs text-text-tertiary">
-                {["fill", "default", "hover", "pressed"].map((h) => (
-                  <th key={h} scope="col" className="py-sm pr-md font-regular">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {SOLIDS.map((s) => (
-                <tr key={s.name} className="border-b border-border">
-                  <th scope="row" className="py-sm pr-md font-mono text-xs font-regular text-text-secondary">{s.name}</th>
-                  {["", s.hover, s.pressed].map((layer, i) => (
-                    <td key={i} className="py-sm pr-md">
-                      <span className={cn("flex h-element-sm items-center gap-xs rounded-element px-md text-sm font-medium", s.fill, layer)}>
-                        <CheckIcon size={16} weight="regular" />
-                        {["Default", "Hover", "Pressed"][i]}
-                      </span>
-                    </td>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-border font-mono text-xs text-text-tertiary">
+                  {["fill", "default", "hover", "pressed"].map((h) => (
+                    <th key={h} scope="col" className="py-sm pr-md font-regular">{h}</th>
                   ))}
                 </tr>
-              ))}
-              <tr>
-                <th scope="row" className="py-sm pr-md font-mono text-xs font-regular text-text-secondary">disabled</th>
-                <td className="py-sm pr-md" colSpan={3}>
-                  <span className="inline-flex h-element-sm items-center gap-xs rounded-element bg-background-disabled px-md text-sm font-medium text-text-disabled">
-                    <ProhibitIcon size={16} weight="regular" className="text-icon-disabled" />
-                    Disabled
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {SOLIDS.map((s) => (
+                  <tr key={s.name} className="border-b border-border">
+                    <th scope="row" className="py-sm pr-md font-mono text-xs font-regular text-text-secondary">{s.name}</th>
+                    {["", s.hover, s.pressed].map((layer, i) => (
+                      <td key={i} className="py-sm pr-md">
+                        <span className={cn("flex h-element-sm items-center gap-xs rounded-element px-md text-sm font-medium", s.fill, layer)}>
+                          <CheckIcon size={16} weight="regular" />
+                          {["Default", "Hover", "Pressed"][i]}
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+                <tr>
+                  <th scope="row" className="py-sm pr-md font-mono text-xs font-regular text-text-secondary">disabled</th>
+                  <td className="py-sm pr-md" colSpan={3}>
+                    <span className="inline-flex h-element-sm items-center gap-xs rounded-element bg-background-disabled px-md text-sm font-medium text-text-disabled">
+                      <ProhibitIcon size={16} weight="regular" className="text-icon-disabled" />
+                      Disabled
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </Modes>
         <TokenTable tokens={groups["Hover, pressed and disabled"]} values={values} />
       </Section>
@@ -297,7 +299,7 @@ function Section({ title, note, children }: { title: string; note: React.ReactNo
 
 function Modes({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid gap-lg lg:grid-cols-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-lg lg:grid-cols-2">
       {MODES.map((mode) => (
         <div key={mode} data-theme={mode} className="flex flex-col gap-lg rounded-container border border-border p-xl">
           <span className="font-mono text-xs text-text-tertiary">{mode}</span>
