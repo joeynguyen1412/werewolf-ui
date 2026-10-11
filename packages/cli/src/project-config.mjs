@@ -1,0 +1,72 @@
+import fs from 'node:fs/promises';
+import { parse } from 'jsonc-parser';
+import { WerewolfError } from '../../core/src/errors.mjs';
+import { resolveProjectPath, validateRelativePath } from '../../core/src/path-policy.mjs';
+
+export function projectError(code, message, cause) {
+  return new WerewolfError(code, message, { exitCode: 2, cause });
+}
+
+export function object(value, label) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw projectError('WW_PROJECT_CONFIG', `${label} must be an object.`);
+  return value;
+}
+
+export function knownFields(value, keys, label) {
+  object(value, label);
+  for (const key of Object.keys(value)) {
+    if (!keys.includes(key)) throw projectError('WW_PROJECT_CONFIG', `Unknown ${label} field: ${key}. Remove it or use a supported version 1 field.`);
+  }
+}
+
+export async function readProjectJson(root, relativePath, { optional = false, comments = false } = {}) {
+  const file = await resolveProjectPath({ root, relativePath, mustExist: !optional });
+  let content;
+  try { content = await fs.readFile(file, 'utf8'); }
+  catch (cause) {
+    if (optional && cause.code === 'ENOENT') return null;
+    throw projectError('WW_PROJECT_CONFIG', `Cannot read ${relativePath}: ${cause.message}`, cause);
+  }
+  try {
+    if (!comments) return object(JSON.parse(content.replace(/^\uFEFF/, '')), relativePath);
+    const errors = [];
+    const result = parse(content.replace(/^\uFEFF/, ''), errors, { allowTrailingComma: true });
+    if (errors.length) throw new Error(`Invalid JSON at offset ${errors[0].offset}.`);
+    return object(result, relativePath);
+  } catch (cause) {
+    throw projectError('WW_PROJECT_CONFIG', `Cannot parse ${relativePath}: ${cause.message}`, cause);
+  }
+}
+
+const CONFIG_KEYS = ['schemaVersion', 'framework', 'packageManager', 'css', 'seed', 'output', 'aliases', 'directories'];
+export function validateConfig(config, { stored = false } = {}) {
+  knownFields(config, CONFIG_KEYS, stored ? 'werewolf.json' : 'overrides');
+  if ((stored || Object.hasOwn(config, 'schemaVersion')) && config.schemaVersion !== 1) {
+    throw projectError('WW_PROJECT_CONFIG', 'werewolf.json schemaVersion must be 1. Migrate the config before continuing.');
+  }
+  if (Object.hasOwn(config, 'framework') && !['next', 'vite'].includes(config.framework)) throw projectError('WW_PROJECT_CONFIG', 'framework must be next or vite.');
+  if (Object.hasOwn(config, 'packageManager') && !['npm', 'pnpm', 'yarn', 'bun'].includes(config.packageManager)) throw projectError('WW_PROJECT_CONFIG', 'packageManager must be npm, pnpm, yarn or bun.');
+  for (const key of ['css', 'seed', 'output']) if (Object.hasOwn(config, key)) validateRelativePath(config[key]);
+  for (const key of ['aliases', 'directories']) {
+    if (!Object.hasOwn(config, key)) continue;
+    knownFields(config[key], ['ui', 'lib', 'hooks'], key);
+    for (const value of Object.values(config[key])) {
+      if (key === 'directories') validateRelativePath(value);
+      else if (typeof value !== 'string' || !value || /[\0*]/.test(value)) throw projectError('WW_PROJECT_ALIAS', 'Aliases must be non-empty compiler import specifiers without wildcards.');
+    }
+  }
+  return config;
+}
+
+export function registryConfig(config) {
+  if (!config) return {};
+  knownFields(config, ['$schema', 'style', 'rsc', 'tsx', 'tailwind', 'iconLibrary', 'aliases', 'registries'], 'components.json');
+  if (config.tsx === false) throw projectError('WW_PROJECT_CONFIG', 'Component installation requires TypeScript mappings (tsx: true).');
+  if (config.tailwind) {
+    knownFields(config.tailwind, ['config', 'css', 'baseColor', 'cssVariables', 'prefix'], 'components.json tailwind');
+    if (config.tailwind.config || config.tailwind.prefix || config.tailwind.cssVariables === false) throw projectError('WW_PROJECT_CONFIG', 'Use version 4 styling with CSS variables and no utility prefix. Update components.json explicitly.');
+  }
+  if (config.aliases) knownFields(config.aliases, ['components', 'ui', 'utils', 'lib', 'hooks'], 'components.json aliases');
+  const aliases = Object.fromEntries(['ui', 'lib', 'hooks'].filter(key => Object.hasOwn(config.aliases ?? {}, key)).map(key => [key, config.aliases[key]]));
+  return validateConfig({ ...(config.tailwind?.css ? { css: config.tailwind.css } : {}), aliases });
+}

@@ -1,10 +1,10 @@
 # Portable core and installation alpha implementation plan
 
-> For agentic workers: execute inline, one task and one review at a time. A1 and A2 are merged; A3 is authorized and implemented in the current PR, pending review. Subsequent tasks remain planned. The checkboxes retain the planned procedure; execution evidence is recorded below.
+> For agentic workers: execute inline, one task and one review at a time. A1-A3 are merged; B1 is authorized and implemented in the current PR, pending review. B2 and later tasks remain planned. The checkboxes retain the planned procedure; execution evidence is recorded below.
 
 **Goal:** deliver a locally packed CLI whose `init`, `add` and `theme` commands work outside the Werewolf repository.
 
-**Execution status (2026-10-11):** A1 shipped in [PR #117](https://github.com/joeynguyen1412/werewolf-ui/pull/117), merge `b844166cd262465e6fb50bff97c6193f259fd9f9`. A2 shipped in [PR #118](https://github.com/joeynguyen1412/werewolf-ui/pull/118), merge `388d6b17aec5252ab15bd0a3982083cd275a55bf`. Joey authorized A3 after that merge. A3 is implemented in the current PR, pending review. B1 and later tasks remain planned.
+**Execution status (2026-10-11):** A1 shipped in [PR #117](https://github.com/joeynguyen1412/werewolf-ui/pull/117), merge `b844166cd262465e6fb50bff97c6193f259fd9f9`. A2 shipped in [PR #118](https://github.com/joeynguyen1412/werewolf-ui/pull/118), merge `388d6b17aec5252ab15bd0a3982083cd275a55bf`. A3 shipped in [PR #119](https://github.com/joeynguyen1412/werewolf-ui/pull/119), merge `55c305454b0dc17c3768fd587f5320fc518f8eb2`. Joey authorized B1 after that merge. B1 is implemented in the current PR, pending review. B2 and later tasks remain planned.
 
 **Architecture:** versioned assets feed a private core; a project detector and deterministic write planner adapt source to a consumer app. The CLI owns terminal interaction and package-manager execution. Token calculation remains in the existing engine.
 
@@ -16,8 +16,11 @@
 - A2 tests were added before implementation and failed for the absent API/checks. Validation: `npm test` reports 3,095 passed and 45 skipped (core 30, CLI 4, tokens 81, vibe-test 42, docs 2,938). Node 20 core/CLI reports 34 passed. CLI build, docs typecheck and docs build pass.
 - A2 compares default/violet CSS byte for byte and public mode JSON against the existing token build. Tests verify actual engine records, rejection of failed checks, packaged default inheritance, strict input shapes, mutation isolation, no generation I/O and packed execution outside the repository. Existing color dependencies are bundled with their MIT notices; no dependency is added.
 - A2 shipped in PR #118. A3 extracts a writer with explicit packaged data and selected platforms, and retains the repository wrapper. Default and violet SHA-256 snapshots cover all ten legacy files; platform, malformed data, contrast and concurrent chart tests cover the writer. Pack/install checks exercise the bundled writer outside the repository, including an engine-strict install.
-- A3 includes generated license texts and notices for the serialization dependencies in the tarball. No dependency version is added or changed. B1 consumer detection, installation commands, MCP and publication remain planned. This PR stops at A3; milestone A remains pending review and installation alpha acceptance remains open.
+- A3 includes generated license texts and notices for the serialization dependencies in the tarball. No dependency version is added or changed. A3 shipped in PR #119, completing milestone A. Installation commands, MCP and publication remain planned; installation alpha acceptance remains open.
 - A3 validation: 3,111 tests passed, 45 skipped (core 34, CLI 4, tokens 93, vibe-test 42, docs 2,938). Node 20.20.2 CLI build and 38 core/CLI tests pass. CLI build, docs typecheck and docs build pass. The starting API test and validation tests failed before implementation.
+
+- B1 is implemented in the current PR, pending Chief of Staff review. Project/config/version detection, root-confined paths, compiler alias mapping, package-manager adapters and the no-install consumer fixture helper are covered by regression tests. The starting suites failed for missing modules; subsequent red tests exposed invalid baseUrl diagnostics, input/output collisions, missing packaged modules and subprocess stderr handling. Self-review is inline, as requested by Joey.
+- B1 validation: 3,195 passed, 45 skipped (CLI 74, core 48, tokens 93, vibe-test 42, docs 2,938). Node 20.20.2 CLI build and 122 core/CLI tests pass, including engine-strict tarball installation outside the repository. CLI build, docs typecheck/build, deslop and whitespace checks pass. Windows native/shim resolution uses fixtures; real package-manager installs remain E3. B2 and later tasks are not implemented.
 
 ## Global constraints
 

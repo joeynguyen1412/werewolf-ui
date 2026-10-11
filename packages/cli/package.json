@@ -5,9 +5,22 @@
   "type": "module",
   "description": "Werewolf CLI scaffold and versioned offline catalog. Installation commands are planned.",
   "license": "UNLICENSED",
-  "engines": { "node": ">=20" },
-  "bin": { "werewolf-ui": "dist/cli.mjs", "wolf": "dist/cli.mjs" },
-  "files": ["dist/", "data/", "README.md", "LICENSE"],
-  "scripts": { "build": "node scripts/build.mjs", "test": "node --test" },
-  "devDependencies": { "esbuild": "0.28.2" }
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "werewolf-ui": "dist/cli.mjs",
+    "wolf": "dist/cli.mjs"
+  },
+  "files": [
+    "dist/",
+    "data/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": { "esbuild": "0.28.2", "jsonc-parser": "3.3.1", "semver": "7.8.5" }
 }

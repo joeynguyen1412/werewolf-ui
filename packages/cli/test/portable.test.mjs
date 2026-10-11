@@ -74,6 +74,20 @@ test('installed tarball runs CLI and core without repository data or private dep
     assert.match(error.stderr, /^WW_COMMAND:/);
     return true;
   });
+  const projectUrl = pathToFileURL(path.join(installed, 'dist/project.mjs')).href;
+  const managerUrl = pathToFileURL(path.join(installed, 'dist/package-manager.mjs')).href;
+  await fs.writeFile(path.join(consumer, 'package.json'), JSON.stringify({ private: true, dependencies: { react: '^19.0.0', tailwindcss: '^4.0.0' }, devDependencies: { vite: '^6.0.0' } }));
+  await fs.mkdir(path.join(consumer, 'src'));
+  await fs.writeFile(path.join(consumer, 'src/index.css'), '@import "tailwindcss";');
+  await fs.writeFile(path.join(consumer, 'tsconfig.json'), JSON.stringify({ compilerOptions: { paths: { '@/*': ['./src/*'] } } }));
+  const detection = await execute(process.execPath, ['--input-type=module', '-e', `
+    import {detectProject} from ${JSON.stringify(projectUrl)};
+    import {installDependencies} from ${JSON.stringify(managerUrl)};
+    console.log(JSON.stringify({project:await detectProject({cwd:process.cwd()}), empty:await installDependencies({project:{root:process.cwd(),packageManager:'npm'},specs:[]})}));
+  `], { cwd: consumer, timeout: 10000 });
+  assert.equal(JSON.parse(detection.stdout).project.framework, 'vite');
+  assert.equal(JSON.parse(detection.stdout).project.config.directories.ui, 'src/components/ui');
+  assert.deepEqual(JSON.parse(detection.stdout).empty, {installed:[]});
   const coreUrl = pathToFileURL(path.join(installed, 'dist', 'core.mjs')).href;
   const dataUrl = pathToFileURL(path.join(installed, 'data', 'manifest.json')).href;
   const script = `
@@ -119,6 +133,8 @@ test('installed tarball runs CLI and core without repository data or private dep
   assert.match(license, /Copyright \(c\) 2018 Dan Burzo/);
   assert.match(license, /Copyright \(c\) 2021 Lea Verou, Chris Lilley/);
   const notices = await fs.readFile(path.join(installed, 'dist/THIRD-PARTY-NOTICES.txt'), 'utf8');
+  assert.match(notices, /semver@7\.8\.5/);
+  assert.match(notices, /jsonc-parser@3\.3\.1/);
   assert.match(notices, /style-dictionary@5\.6\.0/);
   assert.match(notices, /Copyright Style Dictionary Contributors/);
   assert.match(notices, /Apache License/);

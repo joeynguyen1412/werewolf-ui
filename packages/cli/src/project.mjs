@@ -1,0 +1,104 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import semver from 'semver';
+import { resolveProjectPath } from '../../core/src/path-policy.mjs';
+import { resolveProjectPaths } from './paths.mjs';
+import { readProjectJson, validateConfig, registryConfig, projectError } from './project-config.mjs';
+import { compilerMappings, defaultAliases, resolveAlias } from './compiler-aliases.mjs';
+import { detectPackageManager } from './package-manager.mjs';
+
+async function projectRoot(cwd) {
+  if (typeof cwd !== 'string' || !cwd) throw projectError('WW_PROJECT_ROOT', 'Choose a project directory with --cwd.');
+  try {
+    const root = await fs.realpath(path.resolve(cwd));
+    const manifest = await resolveProjectPath({ root, relativePath: 'package.json', mustExist: true });
+    if (!(await fs.stat(manifest)).isFile()) throw new Error('package.json is not a file.');
+    return root;
+  } catch (cause) {
+    if (cause.code === 'WW_PATH' && cause.cause?.code !== 'ENOENT') throw cause;
+    throw projectError('WW_PROJECT_ROOT', `No app package.json at ${cwd}. Select the app directory with --cwd; parent or workspace apps are not guessed.`, cause);
+  }
+}
+
+function frameworkFor(manifest, overrides) {
+  if (manifest.workspaces) throw projectError('WW_PROJECT_AMBIGUOUS', 'A workspace root is not a selected app. Use --cwd to select the consumer app package.');
+  const dependencies = { ...manifest.devDependencies, ...manifest.dependencies };
+  const frameworks = ['next', 'vite'].filter(name => Object.hasOwn(dependencies, name));
+  if (frameworks.length > 1) throw projectError('WW_PROJECT_AMBIGUOUS', 'Multiple app frameworks found. Select an app manifest containing one supported framework.');
+  if (!frameworks.length) throw projectError('WW_PROJECT_CONFIG', 'Select a React TypeScript app using one supported framework (next or vite).');
+  if (overrides.framework && overrides.framework !== frameworks[0]) throw projectError('WW_PROJECT_CONFIG', `Configured framework ${overrides.framework} does not match package.json (${frameworks[0]}).`);
+  return frameworks[0];
+}
+
+async function compatibleVersion(root, manifest, name, major) {
+  const declared = manifest.dependencies?.[name] ?? manifest.devDependencies?.[name];
+  if (typeof declared !== 'string') throw projectError('WW_PROJECT_VERSION', `Declare ${name} version ${major} in the selected app package.json.`);
+  let installed;
+  try { installed = createRequire(path.join(root, 'package.json')).resolve(`${name}/package.json`); }
+  catch (cause) {
+    if (!['MODULE_NOT_FOUND', 'ERR_PACKAGE_PATH_NOT_EXPORTED'].includes(cause.code)) throw cause;
+    // Some packages hide metadata through exports; their physical installation still takes precedence.
+    const local = path.join(root, 'node_modules', name, 'package.json');
+    try { await fs.access(local); installed = local; } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
+  const supported = `>=${major}.0.0 <${major + 1}.0.0`;
+  if (installed) {
+    let metadata;
+    try { metadata = JSON.parse(await fs.readFile(installed, 'utf8')); }
+    catch (cause) { throw projectError('WW_PROJECT_CONFIG', `Cannot read installed ${name} metadata. Repair the installation.`, cause); }
+    if (!semver.valid(metadata.version) || !semver.satisfies(metadata.version, supported)) throw projectError('WW_PROJECT_VERSION', `Installed ${name} ${metadata.version} is unsupported. Install version ${major} in the selected app.`);
+    return metadata.version;
+  }
+  const range = semver.validRange(declared);
+  if (!range || !semver.minVersion(range) || !semver.subset(range, supported) || /\d-[0-9a-zA-Z]/.test(declared)) {
+    throw projectError('WW_PROJECT_VERSION', `Cannot establish ${name} version ${major} compatibility from ${JSON.stringify(declared)}. Install dependencies or declare a range confined to major ${major}.`);
+  }
+  return declared;
+}
+
+async function cssPath(root, framework, explicit) {
+  if (explicit !== undefined) {
+    await resolveProjectPath({ root, relativePath: explicit, mustExist: true });
+    return explicit;
+  }
+  const candidates = framework === 'next' ? ['app/globals.css', 'src/app/globals.css'] : ['src/index.css'];
+  const found = [];
+  for (const candidate of candidates) {
+    const resolved = await resolveProjectPath({ root, relativePath: candidate, mustExist: false });
+    try { if ((await fs.stat(resolved)).isFile()) found.push(candidate); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
+  if (found.length > 1) throw projectError('WW_PROJECT_AMBIGUOUS', 'Multiple app CSS files found. Set css explicitly in werewolf.json or pass a CSS override.');
+  if (!found.length) throw projectError('WW_PROJECT_CONFIG', `No supported app CSS file found. Create ${candidates.join(' or ')} or select css explicitly.`);
+  return found[0];
+}
+
+async function aliasConfig(root, config) {
+  const mappings = await compilerMappings(root);
+  const aliases = { ...(Object.keys(config.aliases ?? {}).length === 3 ? {} : defaultAliases(mappings)), ...config.aliases };
+  const directories = {};
+  for (const key of ['ui', 'lib', 'hooks']) {
+    directories[key] = await resolveAlias(root, aliases[key], mappings);
+    if (config.directories?.[key] !== undefined && config.directories[key] !== directories[key]) throw projectError('WW_PROJECT_ALIAS', `directories.${key} must match compiler alias ${aliases[key]} (${directories[key]}). Update the mapping explicitly.`);
+  }
+  return { aliases, directories };
+}
+
+export async function detectProject({ cwd = process.cwd(), overrides = {} } = {}, { nodeVersion = process.versions.node } = {}) {
+  if (!semver.valid(nodeVersion) || !semver.satisfies(nodeVersion, '>=20.0.0')) throw projectError('WW_PROJECT_VERSION', 'Werewolf requires Node.js 20 or newer. Upgrade Node.js before running npx werewolf-ui init.');
+  validateConfig(overrides);
+  const root = await projectRoot(cwd);
+  const manifest = await readProjectJson(root, 'package.json');
+  const stored = await readProjectJson(root, 'werewolf.json', { optional: true });
+  if (stored) validateConfig(stored, { stored: true });
+  const registry = registryConfig(await readProjectJson(root, 'components.json', { optional: true }));
+  const merged = { ...registry, ...stored, ...overrides, aliases: { ...registry.aliases, ...stored?.aliases, ...overrides.aliases }, directories: { ...stored?.directories, ...overrides.directories } };
+  const framework = frameworkFor(manifest, merged);
+  const packageManager = await detectPackageManager({ root, explicit: merged.packageManager, declared: manifest.packageManager });
+  const reactVersion = await compatibleVersion(root, manifest, 'react', 19);
+  const tailwindVersion = await compatibleVersion(root, manifest, 'tailwindcss', 4);
+  const config = { schemaVersion: 1, framework, packageManager, css: await cssPath(root, framework, merged.css),
+    seed: merged.seed ?? 'tokens/seed.json', output: merged.output ?? 'styles/werewolf.css', ...await aliasConfig(root, merged) };
+  return { root, framework, packageManager, config, reactVersion, tailwindVersion, paths: await resolveProjectPaths({ root, config }) };
+}

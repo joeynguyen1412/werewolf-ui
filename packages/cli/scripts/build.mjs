@@ -9,6 +9,7 @@ const root = new URL('../', import.meta.url);
 const manifest = await readPackageData({ dataUrl: new URL('../core/data/manifest.json', root), version });
 await build({
   entryPoints: [fileURLToPath(new URL('src/bin.mjs', root))],
+  mainFields: ['module', 'main'],
   outfile: fileURLToPath(new URL('dist/cli.mjs', root)),
   bundle: true,
   platform: 'node',
@@ -29,6 +30,20 @@ const coreBuild = await build({
   // Dependencies in the token writer include CommonJS modules that require Node builtins.
   banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
 });
-await fs.writeFile(new URL('dist/THIRD-PARTY-NOTICES.txt', root), await bundleNotices(coreBuild.metafile));
+const projectBuild = await build({
+  entryPoints: ['project', 'paths', 'package-manager'].map(name => fileURLToPath(new URL(`src/${name}.mjs`, root))),
+  outdir: fileURLToPath(new URL('dist/', root)),
+  outExtension: { '.js': '.mjs' },
+  mainFields: ['module', 'main'],
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node20',
+  metafile: true,
+  banner: { js: "import { createRequire as bundleRequire } from 'node:module'; const require = bundleRequire(import.meta.url);" },
+});
+await fs.writeFile(new URL('dist/THIRD-PARTY-NOTICES.txt', root), await bundleNotices({
+  inputs: { ...coreBuild.metafile.inputs, ...projectBuild.metafile.inputs },
+}));
 await fs.mkdir(new URL('data/', root), { recursive: true });
 await fs.writeFile(new URL('data/manifest.json', root), JSON.stringify(manifest, null, 2) + '\n');

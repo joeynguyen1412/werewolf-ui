@@ -29,7 +29,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `packages/tokens/src/theme.mjs` | Theme generator: OKLCH color math, WCAG 2 and APCA checks, chart CVD analysis | Shipped |
 | `packages/tokens/src/derive.mjs` | Seed to internal `_derived` tokens (colors from `theme.mjs`, radius, size, type, motion, shadow) | Shipped |
 | `packages/tokens/src/build.mjs` | Style Dictionary build to CSS, JSON, SwiftUI, Compose, Tailwind | Shipped |
-| `packages/tokens/src/write.mjs` | Writer using supplied seed, alias and chart data, with selected platforms | A3 implemented in this PR, pending review; repository build wrapper retained |
+| `packages/tokens/src/write.mjs` | Writer using supplied seed, alias and chart data, with selected platforms | A3 shipped in [#119](https://github.com/joeynguyen1412/werewolf-ui/pull/119); repository build wrapper retained |
 | `packages/tokens/src/tailwind.mjs` | Tailwind v4 output: `@theme` utilities that point at the token variables | Pending review |
 | `packages/tokens/test/` | `theme.test.mjs`, `tokens.test.mjs`, `tailwind.test.mjs` | Shipped |
 | `packages/vibe-test/` | Token and class naming vibe test harness (agents, blind judges, linter numbers, Tailwind class mode) | Shipped; round 1 ran 2026-10-04; round 2 ran 2026-10-08, first with terra (stopped on API credits) then complete with a GLM agent and a second-vendor judge: no naming variant beat run-to-run noise, current names kept, see [docs/vibe-test/2026-10-08-r2.md](docs/vibe-test/2026-10-08-r2.md) |
@@ -37,8 +37,8 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `docs/foundations/color.md` | Color rules for users of the system | Shipped |
 | `docs/component-backlog.md` | Build order for new components, props with priorities (P1, P2, P3), gaps in shipped components, shared prop names | Pending review |
 | `docs/landing/presale.md` | Pro pre-sale landing copy | Draft v0.2 |
-| `packages/core/` | Private catalog workspace, shared registry builder and versioned package data | A1 shipped in [#117](https://github.com/joeynguyen1412/werewolf-ui/pull/117); A2 strict seed validation and pure theme generation shipped in [#118](https://github.com/joeynguyen1412/werewolf-ui/pull/118); A3 `buildTokens` implemented in this PR, pending review |
-| `packages/cli/` | CLI `werewolf-ui` | Help/version scaffold and packed-catalog checks shipped in #117; packed theme generation shipped in #118; A3 packed writer checks pending review; consumer commands and publication remain planned |
+| `packages/core/` | Private catalog workspace, shared registry builder and versioned package data | A1 shipped in [#117](https://github.com/joeynguyen1412/werewolf-ui/pull/117); A2 strict seed validation and pure theme generation shipped in [#118](https://github.com/joeynguyen1412/werewolf-ui/pull/118); A3 `buildTokens` shipped in [#119](https://github.com/joeynguyen1412/werewolf-ui/pull/119); B1 shared path policy implemented in this PR, pending review |
+| `packages/cli/` | CLI `werewolf-ui` | Help/version scaffold and packed-catalog checks shipped in #117; packed theme generation shipped in #118; A3 packed writer checks shipped in #119; B1 project/config detection and package-manager adapters implemented in this PR, pending review; consumer commands and publication remain planned |
 | `packages/mcp/` | MCP server | Empty (`.gitkeep`) |
 | `skills/werewolf-design/SKILL.md` | Composition rules for agents, shipped to users (DESIGN.md 15) | Pending review |
 | `components/spec.schema.json` | JSON Schema for component specs | Pending review |
@@ -221,7 +221,8 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Display P3 output | Planned | not in build |
 | Portable CLI scaffold and offline catalog | A1 shipped in #117; local alpha only, not published | `packages/core/`, `packages/cli/` |
 | Pure core theme generation and strict seed validation | A2 shipped in #118 | `packages/core/src/theme.mjs`, `packages/tokens/src/resolve.mjs` |
-| Portable token writer | A3 implemented in this PR, pending review; consumer commands remain planned | `packages/core/src/build-tokens.mjs`, `packages/tokens/src/write.mjs` |
+| Portable token writer | A3 shipped in #119; consumer commands remain planned | `packages/core/src/build-tokens.mjs`, `packages/tokens/src/write.mjs` |
+| Consumer project/config detection and package-manager adapters | B1 implemented in this PR, pending review; init/add/theme remain planned | `packages/cli/src/project.mjs`, `packages/cli/src/package-manager.mjs`, `packages/core/src/path-policy.mjs` |
 | CLI `npx werewolf-ui`: `init`, `add`, `theme --accent`, `tokens build --platform web\|ios\|android`, `docs`, `lint [--fix]`, all with `--yes` and `--json` | Planned | `packages/cli/` |
 | MCP server, exactly 5 tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint` | Planned | `packages/mcp/` (empty) |
 | `init` writes agent rules into the user's `AGENTS.md` and `.cursor/rules` | Planned | CLI |
