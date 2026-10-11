@@ -1,8 +1,9 @@
 import { loadAssets } from './assets.mjs';
 import { createCatalog } from './catalog.mjs';
 import { createThemeGenerator } from './theme.mjs';
+import { createTokenBuilder } from './build-tokens.mjs';
 
 export async function createCore({ dataUrl }) {
   const assets = await loadAssets(dataUrl);
-  return { ...createCatalog(assets), generateTheme: createThemeGenerator(assets) };
+  return { ...createCatalog(assets), generateTheme: createThemeGenerator(assets), buildTokens: createTokenBuilder(assets) };
 }

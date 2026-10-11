@@ -1,10 +1,10 @@
 # Portable core and installation alpha implementation plan
 
-> For agentic workers: execute inline, one task and one review at a time. A1 is merged; A2 is authorized and implemented in the current PR, pending review. A3 and subsequent tasks remain planned. The checkboxes retain the planned procedure; execution evidence is recorded below.
+> For agentic workers: execute inline, one task and one review at a time. A1 and A2 are merged; A3 is authorized and implemented in the current PR, pending review. Subsequent tasks remain planned. The checkboxes retain the planned procedure; execution evidence is recorded below.
 
 **Goal:** deliver a locally packed CLI whose `init`, `add` and `theme` commands work outside the Werewolf repository.
 
-**Execution status (2026-10-11):** A1 shipped in [PR #117](https://github.com/joeynguyen1412/werewolf-ui/pull/117), merge `b844166cd262465e6fb50bff97c6193f259fd9f9`. Joey authorized A2 in a separate session. A2 is implemented in the current PR, pending review. A3 and later tasks remain planned.
+**Execution status (2026-10-11):** A1 shipped in [PR #117](https://github.com/joeynguyen1412/werewolf-ui/pull/117), merge `b844166cd262465e6fb50bff97c6193f259fd9f9`. A2 shipped in [PR #118](https://github.com/joeynguyen1412/werewolf-ui/pull/118), merge `388d6b17aec5252ab15bd0a3982083cd275a55bf`. Joey authorized A3 after that merge. A3 is implemented in the current PR, pending review. B1 and later tasks remain planned.
 
 **Architecture:** versioned assets feed a private core; a project detector and deterministic write planner adapt source to a consumer app. The CLI owns terminal interaction and package-manager execution. Token calculation remains in the existing engine.
 
@@ -15,7 +15,9 @@
 - A1's recorded validation is 3,084 passed, 45 skipped, Node 20 core/CLI 24 passed, and green CI and deployment checks. A1 installed the proposed build dependency.
 - A2 tests were added before implementation and failed for the absent API/checks. Validation: `npm test` reports 3,095 passed and 45 skipped (core 30, CLI 4, tokens 81, vibe-test 42, docs 2,938). Node 20 core/CLI reports 34 passed. CLI build, docs typecheck and docs build pass.
 - A2 compares default/violet CSS byte for byte and public mode JSON against the existing token build. Tests verify actual engine records, rejection of failed checks, packaged default inheritance, strict input shapes, mutation isolation, no generation I/O and packed execution outside the repository. Existing color dependencies are bundled with their MIT notices; no dependency is added.
-- A3's writer, installation commands, MCP and publication remain planned. This PR stops at A2; it does not complete milestone A or claim installation alpha acceptance.
+- A2 shipped in PR #118. A3 extracts a writer with explicit packaged data and selected platforms, and retains the repository wrapper. Default and violet SHA-256 snapshots cover all ten legacy files; platform, malformed data, contrast and concurrent chart tests cover the writer. Pack/install checks exercise the bundled writer outside the repository, including an engine-strict install.
+- A3 includes generated license texts and notices for the serialization dependencies in the tarball. No dependency version is added or changed. B1 consumer detection, installation commands, MCP and publication remain planned. This PR stops at A3; milestone A remains pending review and installation alpha acceptance remains open.
+- A3 validation: 3,111 tests passed, 45 skipped (core 34, CLI 4, tokens 93, vibe-test 42, docs 2,938). Node 20.20.2 CLI build and 38 core/CLI tests pass. CLI build, docs typecheck and docs build pass. The starting API test and validation tests failed before implementation.
 
 ## Global constraints
 
@@ -181,7 +183,7 @@ Add boundary/type/unknown-field cases and compare stylesheet bytes with existing
 
 ## Task A3: Token writer usable from a packed package
 
-**Files:** modify `packages/tokens/src/build.mjs`, `packages/tokens/package.json`; create `packages/tokens/test/portable-build.test.mjs`, `packages/core/src/build-tokens.mjs`, `packages/core/test/build-tokens.test.mjs`; modify core exports and data build.
+**Files:** modify `packages/tokens/src/build.mjs`, `packages/tokens/package.json`; create `packages/tokens/src/write.mjs`, `packages/tokens/test/portable-build.test.mjs` and output hash fixtures, `packages/core/src/build-tokens.mjs`, `packages/core/test/build-tokens.test.mjs`; modify core exports and data build. Bundle the writer in the CLI core artifact and include dependency license notices.
 
 **Consumes:** validated plain seed and packaged alias/chart objects. No default paths into the checkout are permitted in the reusable writer.
 

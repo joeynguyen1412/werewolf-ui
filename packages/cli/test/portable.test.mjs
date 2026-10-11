@@ -8,6 +8,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { resolveTheme } from '../../tokens/src/resolve.mjs';
+import { createHash } from 'node:crypto';
 
 const execute = promisify(execFile);
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -36,7 +37,7 @@ test('installed tarball runs CLI and core without repository data or private dep
   const consumer = path.join(root, 'consumer with spaces');
   await fs.mkdir(consumer);
   await fs.writeFile(path.join(consumer, 'package.json'), '{"name":"werewolf-consumer-test","private":true}');
-  await execute(npm, ['install', path.join(root, details.filename), '--ignore-scripts', '--no-audit', '--no-fund'],
+  await execute(npm, ['install', path.join(root, details.filename), '--engine-strict', '--ignore-scripts', '--no-audit', '--no-fund'],
     { cwd: consumer, timeout: 20000 });
   const installed = path.join(consumer, 'node_modules', 'werewolf-ui');
   const metadata = JSON.parse(await fs.readFile(path.join(installed, 'package.json'), 'utf8'));
@@ -81,6 +82,13 @@ test('installed tarball runs CLI and core without repository data or private dep
     const core = await createCore({dataUrl:new URL(${JSON.stringify(dataUrl)})});
     const defaultTheme = core.generateTheme({seed:{}});
     const violetTheme = core.generateTheme({seed:{accent:'#7c5cff','gray-tint':0.25,'radius-base':'8px'}});
+    for (const [name, seed] of [['default', {}], ['violet', violetTheme.seed]]) {
+      const built = await core.buildTokens({seed,out:${JSON.stringify(consumer)} + '/tokens-' + name,platforms:['web','ios','android']});
+      assert.equal(built.files.length, 10);
+    }
+    const web = await core.buildTokens({seed:{},out:${JSON.stringify(consumer)} + '/web-only',platforms:['web']});
+    assert.equal(web.files.length, 6);
+    await assert.rejects(core.buildTokens({seed:{},out:${JSON.stringify(consumer)} + '/invalid',platforms:[]}), {code:'WW_ARGUMENT',exitCode:2});
     assert.throws(() => core.generateTheme({seed:{'gray-tint':'0.25'}}), {code:'WW_SEED',exitCode:2});
     violetTheme.checks[0].pass = false;
     assert.ok(core.generateTheme({seed:{accent:'#7c5cff','gray-tint':0.25,'radius-base':'8px'}}).checks.every(check => check.pass));
@@ -99,9 +107,25 @@ test('installed tarball runs CLI and core without repository data or private dep
     assert.equal(theme.artifacts[0].content, expected.tailwind);
     assert.deepEqual(theme.checks, expected.checks);
   }
+  const hashes = JSON.parse(await fs.readFile(new URL('../../tokens/test/fixtures/build-sha256.json', import.meta.url), 'utf8'));
+  for (const [name, files] of Object.entries(hashes)) {
+    for (const [file, hash] of Object.entries(files)) {
+      assert.equal(createHash('sha256').update(await fs.readFile(path.join(consumer, `tokens-${name}`, file))).digest('hex'), hash, `${name}/${file}`);
+    }
+  }
+  assert.deepEqual((await fs.readdir(path.join(consumer, 'web-only'))).sort(), ['json', 'web']);
+  await assert.rejects(fs.access(path.join(consumer, 'invalid')), { code: 'ENOENT' });
   const license = await fs.readFile(path.join(installed, 'LICENSE'), 'utf8');
   assert.match(license, /Copyright \(c\) 2018 Dan Burzo/);
   assert.match(license, /Copyright \(c\) 2021 Lea Verou, Chris Lilley/);
+  const notices = await fs.readFile(path.join(installed, 'dist/THIRD-PARTY-NOTICES.txt'), 'utf8');
+  assert.match(notices, /style-dictionary@5\.6\.0/);
+  assert.match(notices, /Copyright Style Dictionary Contributors/);
+  assert.match(notices, /Apache License/);
+  assert.match(notices, /Blue Oak Model License/);
+  assert.match(notices, /BSD 3-Clause License/);
+  assert.match(notices, /Copyright \(c\) 2014 Blake Embrey/);
+  assert.match(notices, /tree-dump/);
   for (const file of details.files) {
     const contents = await fs.readFile(path.join(installed, file.path), 'utf8');
     assert.ok(!contents.includes(repo), `Checkout path leaked into ${file.path}`);

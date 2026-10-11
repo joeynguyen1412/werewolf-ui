@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { createCore } from '../src/index.mjs';
+import { pathToFileURL } from 'node:url';
+
+const dataUrl = new URL('../data/manifest.json', import.meta.url);
+
+test('web export emits only requested platform artifacts from packaged data', async t => {
+  const out = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-build-'));
+  t.after(() => fs.rm(out, { recursive: true, force: true }));
+  const core = await createCore({ dataUrl });
+  const result = await core.buildTokens({ seed: { accent: '#111111' }, out, platforms: ['web'] });
+  assert.equal(result.out, out);
+  assert.deepEqual(result.files, ['json/dark.json', 'json/light.json', 'web/dark.css', 'web/light.css', 'web/tailwind.css', 'web/werewolf.css']);
+  await fs.access(path.join(out, 'web/tailwind.css'));
+  await assert.rejects(fs.access(path.join(out, 'ios')));
+  await assert.rejects(fs.access(path.join(out, 'android')));
+});
+
+test('invalid seeds and output options reject with structured errors before writing', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-build-invalid-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const out = path.join(root, 'output');
+  const core = await createCore({ dataUrl });
+  for (const seed of [null, { accent: 'red' }, { density: 'compact' }, { 'gray-tint': '0.25' }]) {
+    await assert.rejects(core.buildTokens({ seed, out, platforms: ['web'] }), { code: 'WW_SEED', exitCode: 2 });
+  }
+  for (const platforms of [undefined, [], ['web', 'web'], ['unknown'], ['ios', null]]) {
+    await assert.rejects(core.buildTokens({ seed: {}, out, platforms }), { code: 'WW_ARGUMENT', exitCode: 2 });
+  }
+  for (const invalidOut of [undefined, '', null, 12]) {
+    await assert.rejects(core.buildTokens({ seed: {}, out: invalidOut, platforms: ['web'] }), { code: 'WW_ARGUMENT', exitCode: 2 });
+  }
+  await assert.rejects(fs.access(out), { code: 'ENOENT' });
+  assert.deepEqual(await fs.readdir(root), []);
+});
+
+test('writer inherits defaults and chart order from the selected manifest', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-build-data-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const manifest = JSON.parse(await fs.readFile(dataUrl, 'utf8'));
+  const seed = { accent: '#7c5cff', 'gray-tint': 0.25, 'radius-base': '8px' };
+  for (const [field, value] of Object.entries(seed)) manifest.tokens.seed.seed[field].$value = value;
+  manifest.tokens.chart.order = ['green', 'blue'];
+  const customUrl = pathToFileURL(path.join(root, 'manifest.json'));
+  await fs.writeFile(customUrl, JSON.stringify(manifest));
+  const core = await createCore({ dataUrl: customUrl });
+  const out = path.join(root, 'output');
+  const result = await core.buildTokens({ seed: {}, out, platforms: ['ios', 'android'] });
+  assert.equal(result.files.length, 6);
+  await assert.rejects(fs.access(path.join(out, 'web')), { code: 'ENOENT' });
+  const generated = JSON.parse(await fs.readFile(path.join(out, 'json/light.json'), 'utf8'));
+  assert.deepEqual(generated.tokens, core.generateTheme({ seed }).modes.light);
+  assert.deepEqual(generated.chartPalette, ['color-green', 'color-blue']);
+  const swift = await fs.readFile(path.join(out, 'ios/WerewolfLight.swift'), 'utf8');
+  const kotlin = await fs.readFile(path.join(out, 'android/WerewolfDark.kt'), 'utf8');
+  assert.match(swift, /sizeElementMd: CGFloat = 32/);
+  assert.match(kotlin, /sizeElementMd = 32\.dp/);
+  assert.match(swift, /chartPalette:.*\[colorGreen, colorBlue\]/);
+  assert.match(kotlin, /chartPalette = listOf\(colorGreen, colorBlue\)/);
+});
