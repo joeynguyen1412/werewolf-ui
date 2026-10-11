@@ -7,7 +7,7 @@ import { bundleNotices } from './bundle-notices.mjs';
 const { version } = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'));
 const root = new URL('../', import.meta.url);
 const manifest = await readPackageData({ dataUrl: new URL('../core/data/manifest.json', root), version });
-await build({
+const cliBuild = await build({
   entryPoints: [fileURLToPath(new URL('src/bin.mjs', root))],
   mainFields: ['module', 'main'],
   outfile: fileURLToPath(new URL('dist/cli.mjs', root)),
@@ -15,7 +15,8 @@ await build({
   platform: 'node',
   format: 'esm',
   target: 'node20',
-  banner: { js: '#!/usr/bin/env node' },
+  metafile: true,
+  banner: { js: "#!/usr/bin/env node\nimport { createRequire as cliRequire } from 'node:module'; const require = cliRequire(import.meta.url);" },
   define: { WEREWOLF_VERSION: JSON.stringify(version) },
 });
 await fs.chmod(new URL('dist/cli.mjs', root), 0o755);
@@ -43,7 +44,7 @@ const projectBuild = await build({
   banner: { js: "import { createRequire as bundleRequire } from 'node:module'; const require = bundleRequire(import.meta.url);" },
 });
 await fs.writeFile(new URL('dist/THIRD-PARTY-NOTICES.txt', root), await bundleNotices({
-  inputs: { ...coreBuild.metafile.inputs, ...projectBuild.metafile.inputs },
+  inputs: { ...cliBuild.metafile.inputs, ...coreBuild.metafile.inputs, ...projectBuild.metafile.inputs },
 }));
 await fs.mkdir(new URL('data/', root), { recursive: true });
 await fs.writeFile(new URL('data/manifest.json', root), JSON.stringify(manifest, null, 2) + '\n');

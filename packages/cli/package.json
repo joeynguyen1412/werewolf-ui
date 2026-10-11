@@ -3,7 +3,7 @@
   "version": "0.1.0-alpha.0",
   "private": true,
   "type": "module",
-  "description": "Werewolf CLI scaffold and versioned offline catalog. Installation commands are planned.",
+  "description": "Werewolf local alpha CLI with idempotent init and a versioned offline catalog.",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=20"
