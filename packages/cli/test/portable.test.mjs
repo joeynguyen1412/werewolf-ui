@@ -21,7 +21,7 @@ test('help succeeds without reading consumer config or loading core', async () =
 });
 
 test('unimplemented commands return a diagnostic instead of a success stub', async () => {
-  const response = await runCli(['init', '--yes', '--json']);
+  const response = await runCli(['add', '--yes', '--json']);
   assert.equal(response.exitCode, 2);
   assert.equal(response.result.ok, false);
   assert.equal(response.result.diagnostics[0].code, 'WW_COMMAND');
@@ -60,7 +60,7 @@ test('installed tarball runs CLI and core without repository data or private dep
   const version = await run(['--version', '--yes', '--json']);
   assert.equal(JSON.parse(version.stdout).data.version, metadata.version);
   assert.equal(version.stderr, '');
-  await assert.rejects(run(['init', '--yes', '--json']), error => {
+  await assert.rejects(run(['add', '--yes', '--json']), error => {
     assert.equal(error.code, 2);
     const result = JSON.parse(error.stdout);
     assert.deepEqual(Object.keys(result), ['schemaVersion', 'command', 'ok', 'data', 'diagnostics']);
@@ -68,7 +68,7 @@ test('installed tarball runs CLI and core without repository data or private dep
     assert.equal(error.stderr, '');
     return true;
   });
-  await assert.rejects(run(['init']), error => {
+  await assert.rejects(run(['add']), error => {
     assert.equal(error.code, 2);
     assert.equal(error.stdout, '');
     assert.match(error.stderr, /^WW_COMMAND:/);
@@ -88,6 +88,20 @@ test('installed tarball runs CLI and core without repository data or private dep
   assert.equal(JSON.parse(detection.stdout).project.framework, 'vite');
   assert.equal(JSON.parse(detection.stdout).project.config.directories.ui, 'src/components/ui');
   assert.deepEqual(JSON.parse(detection.stdout).empty, {installed:[]});
+  const initialized = JSON.parse((await run(['init', '--yes', '--json'])).stdout);
+  assert.equal(initialized.ok, true, JSON.stringify(initialized));
+  assert.ok(initialized.data.changedFiles.includes('styles/werewolf.css'));
+  assert.match(await fs.readFile(path.join(consumer, 'src/index.css'), 'utf8'), /@import "\.\.\/styles\/werewolf\.css";/);
+  assert.deepEqual(JSON.parse((await run(['init', '--yes', '--json'])).stdout).data.changedFiles, []);
+  assert.match((await run(['init', '--yes'])).stdout, /No files changed/);
+  await fs.writeFile(path.join(consumer, 'styles/werewolf.css'), '/* user edit */');
+  await assert.rejects(run(['init', '--yes', '--json']), error => {
+    assert.equal(error.code, 1);
+    assert.equal(JSON.parse(error.stdout).diagnostics[0].code, 'WW_CONFLICT');
+    assert.equal(error.stderr, '');
+    return true;
+  });
+  assert.equal(await fs.readFile(path.join(consumer, 'styles/werewolf.css'), 'utf8'), '/* user edit */');
   const coreUrl = pathToFileURL(path.join(installed, 'dist', 'core.mjs')).href;
   const dataUrl = pathToFileURL(path.join(installed, 'data', 'manifest.json')).href;
   const script = `

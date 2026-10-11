@@ -1,10 +1,10 @@
 # Portable core and installation alpha implementation plan
 
-> For agentic workers: execute inline, one task and one review at a time. A1-A3 are merged; B1 is authorized and implemented in the current PR, pending review. B2 and later tasks remain planned. The checkboxes retain the planned procedure; execution evidence is recorded below.
+> For agentic workers: execute inline, one task and one review at a time. A1-A3 and B1 are merged; B2 is authorized and implemented in the current PR, pending review. B3 and later tasks remain planned. The checkboxes retain the planned procedure; execution evidence is recorded below.
 
 **Goal:** deliver a locally packed CLI whose `init`, `add` and `theme` commands work outside the Werewolf repository.
 
-**Execution status (2026-10-11):** A1 shipped in [PR #117](https://github.com/joeynguyen1412/werewolf-ui/pull/117), merge `b844166cd262465e6fb50bff97c6193f259fd9f9`. A2 shipped in [PR #118](https://github.com/joeynguyen1412/werewolf-ui/pull/118), merge `388d6b17aec5252ab15bd0a3982083cd275a55bf`. A3 shipped in [PR #119](https://github.com/joeynguyen1412/werewolf-ui/pull/119), merge `55c305454b0dc17c3768fd587f5320fc518f8eb2`. Joey authorized B1 after that merge. B1 is implemented in the current PR, pending review. B2 and later tasks remain planned.
+**Execution status (2026-10-11):** A1 shipped in [PR #117](https://github.com/joeynguyen1412/werewolf-ui/pull/117), merge `b844166cd262465e6fb50bff97c6193f259fd9f9`. A2 shipped in [PR #118](https://github.com/joeynguyen1412/werewolf-ui/pull/118), merge `388d6b17aec5252ab15bd0a3982083cd275a55bf`. A3 shipped in [PR #119](https://github.com/joeynguyen1412/werewolf-ui/pull/119), merge `55c305454b0dc17c3768fd587f5320fc518f8eb2`. B1 shipped in [PR #120](https://github.com/joeynguyen1412/werewolf-ui/pull/120), merge `4d20f850b7a95d3b7f733447a947a31e88236f6a`. Joey authorized B2 after that merge. B2 is implemented in the current PR, pending review. B3 and later tasks remain planned.
 
 **Architecture:** versioned assets feed a private core; a project detector and deterministic write planner adapt source to a consumer app. The CLI owns terminal interaction and package-manager execution. Token calculation remains in the existing engine.
 
@@ -19,8 +19,12 @@
 - A3 includes generated license texts and notices for the serialization dependencies in the tarball. No dependency version is added or changed. A3 shipped in PR #119, completing milestone A. Installation commands, MCP and publication remain planned; installation alpha acceptance remains open.
 - A3 validation: 3,111 tests passed, 45 skipped (core 34, CLI 4, tokens 93, vibe-test 42, docs 2,938). Node 20.20.2 CLI build and 38 core/CLI tests pass. CLI build, docs typecheck and docs build pass. The starting API test and validation tests failed before implementation.
 
-- B1 is implemented in the current PR, pending Chief of Staff review. Project/config/version detection, root-confined paths, compiler alias mapping, package-manager adapters and the no-install consumer fixture helper are covered by regression tests. The starting suites failed for missing modules; subsequent red tests exposed invalid baseUrl diagnostics, input/output collisions, missing packaged modules and subprocess stderr handling. Self-review is inline, as requested by Joey.
-- B1 validation: 3,195 passed, 45 skipped (CLI 74, core 48, tokens 93, vibe-test 42, docs 2,938). Node 20.20.2 CLI build and 122 core/CLI tests pass, including engine-strict tarball installation outside the repository. CLI build, docs typecheck/build, deslop and whitespace checks pass. Windows native/shim resolution uses fixtures; real package-manager installs remain E3. B2 and later tasks are not implemented.
+- B1 shipped in PR #120. Project/config/version detection, root-confined paths, compiler alias mapping, package-manager adapters and the no-install consumer fixture helper are covered by regression tests. The starting suites failed for missing modules; subsequent red tests exposed invalid baseUrl diagnostics, input/output collisions, missing packaged modules and subprocess stderr handling. Self-review is inline, as requested by Joey.
+- B1 validation: 3,195 passed, 45 skipped (CLI 74, core 48, tokens 93, vibe-test 42, docs 2,938). Node 20.20.2 CLI build and 122 core/CLI tests pass, including engine-strict tarball installation outside the repository. CLI build, docs typecheck/build, deslop and whitespace checks pass. Windows native/shim resolution uses fixtures; real package-manager installs remain E3. This records B1 validation before B2.
+
+- B2 is implemented in the current PR, pending Chief of Staff review. Init consumes B1 detection and core getInitAssets() copies of the selected package's DTCG seed and rules. Generated file hashes live in the internal .werewolf/managed.json record. It preflights conflicts and every path, preserves existing seed/config bytes, inserts one relative CSS import and manages only Werewolf agent instructions. No dependency subprocess runs during init.
+- B2 tests first failed for missing APIs and then meaningful assertions. Inline review added red regressions for read guards changed after the first rename, styling imports after CSS rules, Windows-style paths, inline markers, invalid UTF-8, bare relative imports and opposite quotes in import paths. All findings are fixed; no reviewer or subagent is dispatched.
+- B2 validation: focused write-plan/init tests 48 passed. `npm test` reports 3,243 passed and 45 skipped (CLI 122, core 48, tokens 93, vibe-test 42, docs 2,938). Node 20.20.2 CLI build and 170 core/CLI tests pass, including engine-strict tarball install and repeated init outside the repository. CLI build, docs typecheck/build, deslop, legibility, whitespace and em-dash checks pass. No dependency is added or upgraded. B3 and later tasks and publication remain planned.
 
 ## Global constraints
 
@@ -70,6 +74,7 @@ createCore({ dataUrl }) -> Promise<{
   search({ query, kind?, cursor?, limit? }),
   generateTheme({ seed }),
   buildTokens({ seed, out, platforms }),
+  getInitAssets(), // isolated copies of packaged DTCG seed and design rules (B2)
 }>
 ```
 
@@ -267,7 +272,7 @@ test('ambiguous lockfiles require an explicit package-manager choice', async t =
 
 **Produces:** `planInit({project,core}) -> Promise<WritePlan>`; `applyWritePlan({project,plan,overwrite}) -> Promise<{changedFiles,skippedFiles}>`; init command.
 
-`WritePlan` has ordered file entries `{path,before,after,ownership}` and conflicts. `before` is the exact bytes or null; `after` is exact bytes; ownership is `generated`, `component` or `user-managed-block`. Preflight every entry and compare current bytes again immediately before commit. Stage content beside destinations and rename; on failure restore already-written originals and remove created files. No package-manager subprocess occurs until file/path/conflict preflight succeeds.
+`WritePlan` is `{files,conflicts}` with ordered file entries `{path,before,after,ownership}`. B2 adds an internal `.werewolf/managed.json` SHA-256 record for generated-file ownership; it does not extend werewolf.json or the public token layers. `before` is the exact bytes or null; `after` is exact bytes; ownership is `generated`, `component` or `user-managed-block`. Preflight every entry and compare current bytes again immediately before commit. Stage content beside destinations and rename; on failure restore already-written originals and remove created files. No package-manager subprocess occurs until file/path/conflict preflight succeeds.
 
 Write `werewolf.json`, create `tokens/seed.json` only if absent, generate configured CSS, and insert one relative CSS import after the styling import. Existing CSS imports are parsed, not matched by global replacement. Preserve BOM/newline style, user comments and unrelated rules. Existing valid seeds are read, never replaced by the default. An invalid existing seed reports an error before files change.
 
