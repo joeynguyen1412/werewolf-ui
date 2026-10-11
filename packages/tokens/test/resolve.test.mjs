@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { build, readSeed } from '../src/build.mjs';
 import { resolveTheme, resolveTokens, tokensCss } from '../src/resolve.mjs';
+import { themeFor } from '../src/derive.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
@@ -53,4 +54,13 @@ test('no _derived name or reference leaks into the result', () => {
 test('unknown and circular references throw', () => {
   assert.throws(() => resolveTokens({ a: { $type: 'color', $value: '{_derived.x}' } }, {}), /Unknown token reference/);
   assert.throws(() => resolveTokens({ a: { $type: 'color', $value: '{b}' }, b: { $type: 'color', $value: '{a}' } }, {}), /Circular/);
+});
+
+test('resolveTheme exposes the engine checks without sharing its cached records', () => {
+  const seed = readSeed(path.join(ROOT, 'tokens/seed.json'));
+  const result = resolveTheme(seed, alias);
+  assert.deepEqual(result.checks, themeFor(seed).checks);
+  assert.ok(result.checks.length > 0);
+  result.checks[0].pass = false;
+  assert.ok(resolveTheme(seed, alias).checks.every(check => check.pass));
 });

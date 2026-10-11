@@ -1,6 +1,8 @@
 import { loadAssets } from './assets.mjs';
 import { createCatalog } from './catalog.mjs';
+import { createThemeGenerator } from './theme.mjs';
 
 export async function createCore({ dataUrl }) {
-  return createCatalog(await loadAssets(dataUrl));
+  const assets = await loadAssets(dataUrl);
+  return { ...createCatalog(assets), generateTheme: createThemeGenerator(assets) };
 }

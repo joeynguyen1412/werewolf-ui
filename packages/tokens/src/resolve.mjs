@@ -1,6 +1,6 @@
 // Seed + alias.json -> flat token maps and tailwind.css. Plain JS with no Node imports, so the build and the
 // browser (the docs accent picker) run the same code and produce the same bytes. Alias JSON is passed in.
-import { derivedTokens, deriveTouchOverrides } from './derive.mjs';
+import { derivedTokens, deriveTouchOverrides, themeFor } from './derive.mjs';
 import { tailwindCss } from './tailwind.mjs';
 
 const isToken = (n) => n !== null && typeof n === 'object' && '$value' in n;
@@ -72,7 +72,8 @@ export function resolveTheme(seed, alias) {
   const dark = resolveTokens(alias, derivedTokens(seed, 'dark'));
   const light = resolveTokens(alias, derivedTokens(seed, 'light'));
   const touch = deriveTouchOverrides();
-  return { dark, light, touch, tailwind: tailwindCss({ dark, light, touch }) };
+  const checks = themeFor(seed).checks.map(check => ({ ...check }));
+  return { dark, light, touch, tailwind: tailwindCss({ dark, light, touch }), checks };
 }
 
 export const tokensCss = (seed, alias) => resolveTheme(seed, alias).tailwind;

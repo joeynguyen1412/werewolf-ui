@@ -7,6 +7,7 @@ import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { resolveTheme } from '../../tokens/src/resolve.mjs';
 
 const execute = promisify(execFile);
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -74,12 +75,33 @@ test('installed tarball runs CLI and core without repository data or private dep
   });
   const coreUrl = pathToFileURL(path.join(installed, 'dist', 'core.mjs')).href;
   const dataUrl = pathToFileURL(path.join(installed, 'data', 'manifest.json')).href;
-  const script = `import {createCore} from ${JSON.stringify(coreUrl)}; const core = await createCore({dataUrl:new URL(${JSON.stringify(dataUrl)})}); console.log(JSON.stringify(core.getComponent({name:'sheet'})));`;
+  const script = `
+    import {createCore} from ${JSON.stringify(coreUrl)};
+    import assert from 'node:assert/strict';
+    const core = await createCore({dataUrl:new URL(${JSON.stringify(dataUrl)})});
+    const defaultTheme = core.generateTheme({seed:{}});
+    const violetTheme = core.generateTheme({seed:{accent:'#7c5cff','gray-tint':0.25,'radius-base':'8px'}});
+    assert.throws(() => core.generateTheme({seed:{'gray-tint':'0.25'}}), {code:'WW_SEED',exitCode:2});
+    violetTheme.checks[0].pass = false;
+    assert.ok(core.generateTheme({seed:{accent:'#7c5cff','gray-tint':0.25,'radius-base':'8px'}}).checks.every(check => check.pass));
+    console.log(JSON.stringify({sheet:core.getComponent({name:'sheet'}),defaultTheme,
+      violetTheme:core.generateTheme({seed:{accent:'#7c5cff','gray-tint':0.25,'radius-base':'8px'}})}));
+  `;
   const result = await execute(process.execPath, ['--input-type=module', '-e', script], { cwd: consumer, timeout: 10000 });
-  const sheet = JSON.parse(result.stdout);
+  const { sheet, defaultTheme, violetTheme } = JSON.parse(result.stdout);
   assert.equal(sheet.spec.name, 'sheet');
   assert.equal(sheet.dataVersion, metadata.version);
   assert.ok(sheet.registryDependencies.includes('dialog'));
+  assert.equal(defaultTheme.dataVersion, metadata.version);
+  const manifest = JSON.parse(await fs.readFile(path.join(installed, 'data', 'manifest.json'), 'utf8'));
+  for (const theme of [defaultTheme, violetTheme]) {
+    const expected = resolveTheme(theme.seed, manifest.tokens.alias);
+    assert.equal(theme.artifacts[0].content, expected.tailwind);
+    assert.deepEqual(theme.checks, expected.checks);
+  }
+  const license = await fs.readFile(path.join(installed, 'LICENSE'), 'utf8');
+  assert.match(license, /Copyright \(c\) 2018 Dan Burzo/);
+  assert.match(license, /Copyright \(c\) 2021 Lea Verou, Chris Lilley/);
   for (const file of details.files) {
     const contents = await fs.readFile(path.join(installed, file.path), 'utf8');
     assert.ok(!contents.includes(repo), `Checkout path leaked into ${file.path}`);
