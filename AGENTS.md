@@ -36,8 +36,8 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `docs/foundations/color.md` | Color rules for users of the system | Shipped |
 | `docs/component-backlog.md` | Build order for new components, props with priorities (P1, P2, P3), gaps in shipped components, shared prop names | Pending review |
 | `docs/landing/presale.md` | Pro pre-sale landing copy | Draft v0.2 |
-| `packages/core/` | Private catalog workspace, shared registry builder and versioned package data | A1 implemented in this PR, pending review |
-| `packages/cli/` | CLI `werewolf-ui` | Help/version scaffold and local packed-catalog checks implemented in this PR, pending review; consumer commands remain planned |
+| `packages/core/` | Private catalog workspace, shared registry builder and versioned package data | A1 shipped in [#117](https://github.com/joeynguyen1412/werewolf-ui/pull/117); A2 strict seed validation and pure theme generation implemented in this PR, pending review |
+| `packages/cli/` | CLI `werewolf-ui` | Help/version scaffold and packed-catalog checks shipped in #117; A2 packed theme checks pending review; consumer commands and publication remain planned |
 | `packages/mcp/` | MCP server | Empty (`.gitkeep`) |
 | `skills/werewolf-design/SKILL.md` | Composition rules for agents, shipped to users (DESIGN.md 15) | Pending review |
 | `components/spec.schema.json` | JSON Schema for component specs | Pending review |
@@ -218,7 +218,8 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Native overlay blend helper | Planned | not in build |
 | Tailwind v4 output | Pending review | `packages/tokens/src/tailwind.mjs` |
 | Display P3 output | Planned | not in build |
-| Portable CLI scaffold and offline catalog | A1 implemented in this PR, pending review; local alpha only, not published | `packages/core/`, `packages/cli/` |
+| Portable CLI scaffold and offline catalog | A1 shipped in #117; local alpha only, not published | `packages/core/`, `packages/cli/` |
+| Pure core theme generation and strict seed validation | A2 implemented in this PR, pending review; A3 token writer and consumer commands remain planned | `packages/core/src/theme.mjs`, `packages/tokens/src/resolve.mjs` |
 | CLI `npx werewolf-ui`: `init`, `add`, `theme --accent`, `tokens build --platform web\|ios\|android`, `docs`, `lint [--fix]`, all with `--yes` and `--json` | Planned | `packages/cli/` |
 | MCP server, exactly 5 tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint` | Planned | `packages/mcp/` (empty) |
 | `init` writes agent rules into the user's `AGENTS.md` and `.cursor/rules` | Planned | CLI |

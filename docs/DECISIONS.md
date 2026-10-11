@@ -569,3 +569,11 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - The local package version is `0.1.0-alpha.0`, with `private: true` until release approval. Its help and version commands accept `--yes` and `--json`; unavailable commands report `WW_COMMAND` with exit 2.
 - The minimal structured error type is introduced in A1 because asset validation and catalog errors need stable codes. A2 can extend it instead of defining a competing error shape.
 - Theme generation, consumer configuration, overwrite policy, package-manager support, native sizing and publication remain in their later review boundaries. No component API or public token changes are part of A1.
+
+## 2026-10-11: A1 merged; pure core theme generation (Joey authorizes A2, pending review)
+
+- A1 shipped through [PR #117](https://github.com/joeynguyen1412/werewolf-ui/pull/117), merge commit `b844166cd262465e6fb50bff97c6193f259fd9f9`. The offline catalog, shared registry builder, CLI scaffold and minimal structured error are on main. Earlier entries retain their historical status.
+- Joey authorizes A2 in a separate worktree from the updated main: strict plain seed validation and `core.generateTheme({seed})`. Missing choices use the selected package manifest's DTCG seed values; explicit wrong types, density and unknown fields return `WW_SEED`, exit 2, with field/shape details. The original error options remain compatible.
+- A2 is implemented in the current PR, pending Chief of Staff review. The response contains schema/data versions, the validated seed, dark/light public token maps, touch overrides, a `web/tailwind.css` artifact and actual engine check records. The existing resolver exposes copies of its cached check records and continues rejecting failed checks. Color math, thresholds, default seed and public tokens are unchanged.
+- Evidence: 3,095 tests passed and 45 skipped; Node 20 core/CLI 34 passed. CLI build, docs typecheck and docs build pass. Default and violet outputs match existing builds, and the packed bundle runs outside the repository. The package retains MIT notices for existing bundled color dependencies; no new dependency is added.
+- A3 token writing and consumer commands remain planned. This approval does not authorize npm publication, merging this PR, native sizing changes or MCP implementation.

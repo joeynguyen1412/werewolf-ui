@@ -1,14 +1,21 @@
 # Portable core and installation alpha implementation plan
 
-> For agentic workers: use inline finishing-execution, one task and one review at a time. All implementation checkboxes remain open. Start only after review of the parent plan.
+> For agentic workers: execute inline, one task and one review at a time. A1 is merged; A2 is authorized and implemented in the current PR, pending review. A3 and subsequent tasks remain planned. The checkboxes retain the planned procedure; execution evidence is recorded below.
 
 **Goal:** deliver a locally packed CLI whose `init`, `add` and `theme` commands work outside the Werewolf repository.
 
-**Execution status (2026-10-11):** Joey authorizes A1 in the implementation session after PR #116. A1 is implemented in the current draft feature PR, pending review. A2 and later tasks remain unimplemented. The original checkboxes below retain the planned procedure; verification evidence belongs in the implementation PR.
+**Execution status (2026-10-11):** A1 shipped in [PR #117](https://github.com/joeynguyen1412/werewolf-ui/pull/117), merge `b844166cd262465e6fb50bff97c6193f259fd9f9`. Joey authorized A2 in a separate session. A2 is implemented in the current PR, pending review. A3 and later tasks remain planned.
 
 **Architecture:** versioned assets feed a private core; a project detector and deterministic write planner adapt source to a consumer app. The CLI owns terminal interaction and package-manager execution. Token calculation remains in the existing engine.
 
 **Tech stack:** ESM JavaScript, Node.js 20+, npm workspaces and `node:test`. Dependency manifests may add `esbuild` 0.28.2 (MIT) for executable bundles; metadata was checked on 2026-10-11 at https://registry.npmjs.org/esbuild/0.28.2. This is a proposed dependency, not installed by this plan.
+
+## Implementation evidence (2026-10-11)
+
+- A1's recorded validation is 3,084 passed, 45 skipped, Node 20 core/CLI 24 passed, and green CI and deployment checks. A1 installed the proposed build dependency.
+- A2 tests were added before implementation and failed for the absent API/checks. Validation: `npm test` reports 3,095 passed and 45 skipped (core 30, CLI 4, tokens 81, vibe-test 42, docs 2,938). Node 20 core/CLI reports 34 passed. CLI build, docs typecheck and docs build pass.
+- A2 compares default/violet CSS byte for byte and public mode JSON against the existing token build. Tests verify actual engine records, rejection of failed checks, packaged default inheritance, strict input shapes, mutation isolation, no generation I/O and packed execution outside the repository. Existing color dependencies are bundled with their MIT notices; no dependency is added.
+- A3's writer, installation commands, MCP and publication remain planned. This PR stops at A2; it does not complete milestone A or claim installation alpha acceptance.
 
 ## Global constraints
 
@@ -135,7 +142,7 @@ Add independent cases for dependency cycles and missing source to ensure asset v
 
 ## Task A2: Pure theme generation and strict seed validation
 
-**Files:** create `packages/core/src/theme.mjs`, `packages/core/test/theme.test.mjs`; modify `packages/core/src/index.mjs`. Create `packages/core/src/errors.mjs` for `WerewolfError` with `code`, `message`, optional `details` and `exitCode`.
+**Files:** create `packages/core/src/theme.mjs`, `packages/core/test/theme.test.mjs`; modify `packages/core/src/index.mjs` and A1's existing `packages/core/src/errors.mjs` to add optional `details` without changing `code`, `message`, `cause` or `exitCode`. Extend the existing resolver with isolated engine check records, its regression tests, packed CLI tests and bundled license notices.
 
 **Consumes:** packaged DTCG seed/alias/chart; existing `resolveTheme` and generator contrast checks.
 
@@ -144,6 +151,8 @@ Add independent cases for dependency cycles and missing source to ensure asset v
 `validateSeed` accepts a plain object with `accent` as 3/6-digit hex, `gray-tint` in [0,1], and `radius-base` as a supported preset or a finite non-negative px string. Missing choices inherit the packaged seed's values. Reject `density`, unknown keys, non-finite numbers and wrong types. Report the field and allowed shape. Preserve generator rejection of failed contrast checks.
 
 Return `{schemaVersion:1,dataVersion,seed,modes:{dark,light},touch,artifacts,checks}`. `artifacts` initially contains `web/tailwind.css` as `{path,content}`; `checks` is the engine's actual check records, never a fabricated success list. No filesystem writes or network calls occur in this API.
+
+Implementation detail: `validateSeed(seed, defaults)` receives plain defaults extracted from the selected package manifest. `core.generateTheme({seed})` supplies those defaults; `{seed:{}}` inherits all three choices. Explicit `undefined` values are invalid. Accepted hex casing and shorthand remain in the returned seed while the existing engine normalizes them for generation. The existing resolver adds copied `checks`; its previous result fields and stylesheet bytes stay compatible.
 
 **Starting test:**
 
