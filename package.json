@@ -7,6 +7,7 @@
     "apps/*"
   ],
   "scripts": {
+    "build:cli": "npm run build:data -w @werewolf-ui/core && npm run build -w werewolf-ui",
     "build:tokens": "npm run build -w @werewolf-ui/tokens",
     "dev": "npm run dev -w @werewolf-ui/docs",
     "test": "npm test --workspaces --if-present"

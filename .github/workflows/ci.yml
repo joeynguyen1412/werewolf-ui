@@ -19,6 +19,8 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - name: Build CLI and packaged catalog
+        run: npm run build:cli
       - run: npm test
       - name: Typecheck docs
         run: npm run typecheck -w @werewolf-ui/docs
