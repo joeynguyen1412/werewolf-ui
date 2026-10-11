@@ -561,3 +561,11 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Joey keeps the current React registry and neutral token architecture and prioritizes completing CLI and MCP. No component framework migration is planned for this work.
 - Joey requests a detailed plan for incremental implementation. [CLI and MCP delivery plan](plans/2026-10-11-cli-mcp.md) sequences portable core, installation alpha, consumer lint, local MCP and release verification, with separate task documents and review boundaries.
 - Package layout, consumer configuration, overwrite policy and proposed interfaces in that plan remain pending review. The request does not approve feature implementation or public publication. Native touch-size output remains open as recorded in the 2026-10-10 entry and must be resolved before the native export milestone.
+
+## 2026-10-11: portable catalog and CLI scaffold (Joey authorizes A1; implementation pending review)
+
+- Joey approves starting task A1 after the delivery plan in PR #116: a private shared core, versioned offline catalog and locally packed CLI scaffold. This scope does not approve A2-E3 implementation or public publication.
+- Catalog data uses the local CLI package version, derives component records from registry UI items and retains each spec's status. Shared item construction keeps the public registry output compatible while the offline catalog uses short dependency names.
+- The local package version is `0.1.0-alpha.0`, with `private: true` until release approval. Its help and version commands accept `--yes` and `--json`; unavailable commands report `WW_COMMAND` with exit 2.
+- The minimal structured error type is introduced in A1 because asset validation and catalog errors need stable codes. A2 can extend it instead of defining a competing error shape.
+- Theme generation, consumer configuration, overwrite policy, package-manager support, native sizing and publication remain in their later review boundaries. No component API or public token changes are part of A1.
