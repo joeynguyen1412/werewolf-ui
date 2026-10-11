@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { createCore } from '../src/index.mjs';
+
+const dataUrl = new URL('../data/manifest.json', import.meta.url);
+
+test('catalog returns source, draft spec, usage and transitive dependencies together', async () => {
+  const core = await createCore({ dataUrl });
+  const button = core.getComponent({ name: 'button' });
+  assert.equal(button.spec.name, 'button');
+  assert.equal(button.status, button.spec.status);
+  assert.equal(button.status, 'draft');
+  assert.ok(button.files.some(file => file.content.includes('function Button')));
+  assert.ok(button.files.some(file => file.target === 'styles/werewolf.css'));
+  assert.ok(button.registryDependencies.includes('utils'));
+  assert.ok(button.registryDependencies.includes('tokens'));
+  assert.ok(button.usage.when.length > 0);
+  assert.equal(button.rules, await fs.readFile(new URL('../../../skills/werewolf-design/SKILL.md', import.meta.url), 'utf8'));
+  assert.equal(button.dataVersion, '0.1.0-alpha.0');
+  assert.throws(() => core.getComponent({ name: 'missing-component' }), { code: 'WW_COMPONENT' });
+});
+
+test('catalog supports deterministic pagination, filters and cursor validation', async () => {
+  const core = await createCore({ dataUrl });
+  const first = core.listComponents({ status: 'draft', limit: 2 });
+  const second = core.listComponents({ status: 'draft', limit: 2, cursor: first.nextCursor });
+  assert.equal(first.items.length, 2);
+  assert.equal(second.items.length, 2);
+  assert.ok(!second.items.some(item => first.items.some(previous => previous.name === item.name)));
+  assert.ok(core.listComponents({ category: 'Actions' }).items.every(item => item.categories.includes('Actions')));
+  assert.deepEqual(core.listComponents({ category: 'missing-category' }).items, []);
+  assert.throws(() => core.listComponents({ status: 'stable', cursor: first.nextCursor }), { code: 'WW_CURSOR' });
+  assert.throws(() => core.listComponents({ cursor: 'invalid' }), { code: 'WW_CURSOR' });
+  const stale = Buffer.from(JSON.stringify({ dataVersion: 'old', filters: '{"operation":"list"}', offset: 2 })).toString('base64url');
+  assert.throws(() => core.listComponents({ cursor: stale }), { code: 'WW_CURSOR' });
+  for (const limit of [0, 51, 1.5, '10']) assert.throws(() => core.listComponents({ limit }), { code: 'WW_ARGUMENT' });
+  for (const category of ['', ' ', 1, null, {}]) {
+    assert.throws(() => core.listComponents({ category }), { code: 'WW_ARGUMENT' });
+  }
+  for (const status of ['', 'unknown', 1, null, {}]) {
+    assert.throws(() => core.listComponents({ status }), { code: 'WW_ARGUMENT' });
+  }
+});
+
+test('component dependency closure is ordered, deduplicated and isolated from callers', async () => {
+  const core = await createCore({ dataUrl });
+  const sheet = core.getComponent({ name: 'sheet' });
+  assert.ok(sheet.registryDependencies.includes('dialog'));
+  assert.ok(sheet.registryDependencies.includes('button'));
+  assert.ok(sheet.registryDependencies.indexOf('utils') < sheet.registryDependencies.indexOf('dialog'));
+  assert.equal(new Set(sheet.files.map(file => file.path)).size, sheet.files.length);
+  sheet.spec.title = 'Changed by caller';
+  sheet.files[0].content = 'Changed by caller';
+  const again = core.getComponent({ name: 'sheet' });
+  assert.equal(again.title, 'Sheet');
+  assert.notEqual(again.files[0].content, 'Changed by caller');
+  assert.throws(() => core.getComponent({ name: 'utils' }), { code: 'WW_COMPONENT' });
+});
+
+test('search ranks exact names first and separates components, tokens and rules', async () => {
+  const core = await createCore({ dataUrl });
+  assert.equal(core.search({ query: 'button', kind: 'component' }).items[0].name, 'button');
+  assert.ok(core.search({ query: 'color-text-primary', kind: 'token' }).items.some(item => item.name === 'color-text-primary'));
+  assert.ok(core.search({ query: 'spacing', kind: 'rule' }).items.length > 0);
+  const rules = core.search({ query: 'use', kind: 'rule', limit: 50 }).items;
+  assert.ok(rules.length > 1, 'Rules must be individually searchable.');
+  assert.ok(rules.every(rule => /^### \d+\./.test(rule.description)));
+  assert.deepEqual(core.search({ query: 'missing-result-xyz' }).items, []);
+  for (const query of ['', ' ', 'x'.repeat(501), 123]) {
+    assert.throws(() => core.search({ query }), { code: 'WW_ARGUMENT' });
+  }
+  assert.throws(() => core.search({ query: 'button', kind: 'invalid' }), { code: 'WW_ARGUMENT' });
+  assert.deepEqual(core.search({ query: 'BUTTON' }), core.search({ query: 'button' }));
+});
