@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.mjs",
-    "./registry": "./src/registry.mjs"
+    "./registry": "./src/registry.mjs",
+    "./path-policy": "./src/path-policy.mjs"
   },
   "scripts": {
     "build:data": "node scripts/build-data.mjs",
