@@ -68,3 +68,12 @@ test('shared registry builder retains dependency names before publication and ch
       source.items[i].registryDependencies?.map(dependency => dependency.replace('@werewolf/', 'https://registry.example/r/') + '.json'));
   }
 });
+
+test('data build validates packaged seed defaults with the core contract', async t => {
+  const fixture = await repositoryFixture(t);
+  const filename = path.join(fixture, 'tokens/seed.json');
+  const seed = JSON.parse(await fs.readFile(filename, 'utf8'));
+  seed.seed['gray-tint'].$value = '0.25';
+  await fs.writeFile(filename, JSON.stringify(seed));
+  await assert.rejects(buildData({ root: fixture }), { code: 'WW_SEED', exitCode: 2 });
+});

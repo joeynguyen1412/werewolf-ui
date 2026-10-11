@@ -3,8 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transform } from 'esbuild';
 import Ajv from 'ajv/dist/2020.js';
-import { readSeed } from '@werewolf-ui/tokens/build';
 import { resolveTheme } from '@werewolf-ui/tokens/resolve';
+import { validateSeed } from '../src/theme.mjs';
 import { buildRegistry } from '../src/registry.mjs';
 import { WerewolfError } from '../src/errors.mjs';
 import { validateAssets } from '../src/validate-assets.mjs';
@@ -43,7 +43,8 @@ export async function buildData({ root = ROOT } = {}) {
   const alias = await readJson(path.join(root, 'tokens/alias.json'));
   const seed = await readJson(path.join(root, 'tokens/seed.json'));
   const chart = await readJson(path.join(root, 'tokens/chart-palette.json'));
-  const { dark, light, touch } = resolveTheme(readSeed(path.join(root, 'tokens/seed.json')), alias);
+  const choices = Object.fromEntries(Object.entries(seed.seed).map(([field, token]) => [field, token.$value]));
+  const { dark, light, touch } = resolveTheme(validateSeed(choices, choices), alias);
   const records = items.map(item => {
     const spec = item.type === 'registry:ui' ? specs.get(item.name) : undefined;
     if (item.type === 'registry:ui' && (!spec || !usage[item.name])) {

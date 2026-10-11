@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { build, readSeed } from '../src/build.mjs';
+import { writeTokens } from '../src/write.mjs';
+import { themeFor } from '../src/derive.mjs';
+
+const read = async relative => JSON.parse(await fs.readFile(new URL(relative, import.meta.url), 'utf8'));
+const alias = await read('../../../tokens/alias.json');
+const chart = (await read('../../../tokens/chart-palette.json')).order;
+const seed = readSeed(new URL('../../../tokens/seed.json', import.meta.url));
+// Captured from the unmodified repository build at merge 388d6b1, before extracting the writer.
+const hashes = await read('./fixtures/build-sha256.json');
+const allPlatforms = ['web', 'ios', 'android'];
+async function output(t) {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-write-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  return path.join(root, 'output');
+}
+
+for (const [name, relative] of [['default', '../../../tokens/seed.json'], ['violet', '../../../tokens/fixtures/seed.violet.json']]) {
+  test(`${name} output preserves all ten legacy files byte for byte`, async t => {
+    const out = await output(t);
+    const seedPath = new URL(relative, import.meta.url);
+    const result = await writeTokens({ seed: readSeed(seedPath), alias, chart, out, platforms: allPlatforms });
+    assert.deepEqual(result, { out, files: Object.keys(hashes[name]) });
+    for (const file of result.files) {
+      const contents = await fs.readFile(path.join(out, file));
+      assert.equal(createHash('sha256').update(contents).digest('hex'), hashes[name][file], file);
+      assert.ok(!contents.toString().includes('_derived'), file);
+    }
+    const wrapperOut = await output(t);
+    assert.equal(await build({ seedPath, out: wrapperOut }), wrapperOut);
+    for (const file of result.files) assert.deepEqual(await fs.readFile(path.join(wrapperOut, file)), await fs.readFile(path.join(out, file)), file);
+  });
+}
+
+for (const platforms of [['web'], ['ios'], ['android'], ['ios', 'android'], ['web', 'android'], ['web', 'ios']]) {
+  test(`only ${platforms.join(', ')} artifacts and JSON are emitted`, async t => {
+    const out = await output(t);
+    const result = await writeTokens({ seed, alias, chart, out, platforms });
+    assert.deepEqual(result.files, Object.keys(hashes.default).filter(file => file.startsWith('json/') || platforms.includes(file.split('/')[0])));
+    assert.deepEqual((await fs.readdir(out)).sort(), [...platforms, 'json'].sort());
+    for (const file of result.files) assert.equal(createHash('sha256').update(await fs.readFile(path.join(out, file))).digest('hex'), hashes.default[file], file);
+  });
+}
+
+test('invalid platforms and output paths fail before writing anything', async t => {
+  for (const platforms of [undefined, null, [], 'web', ['web', 'web'], ['desktop'], ['web', 'WEB'], [null], ['toString']]) {
+    const out = await output(t);
+    await assert.rejects(writeTokens({ seed, alias, chart, out, platforms }), /platforms/);
+    await assert.rejects(fs.access(out), { code: 'ENOENT' });
+  }
+  for (const out of [undefined, null, '', ' ', 12]) {
+    await assert.rejects(writeTokens({ seed, alias, chart, out, platforms: allPlatforms }), /out/);
+  }
+});
+
+test('malformed aliases and chart data fail before creating output', async t => {
+  const missing = structuredClone(alias);
+  missing.color.accent.$value = '{_derived.missing}';
+  const cycle = structuredClone(alias);
+  cycle.color.accent.$value = '{color.accent}';
+  const literal = structuredClone(alias);
+  literal.color.accent.$value = '#111111';
+  for (const badAlias of [null, {}, [], missing, cycle, literal]) {
+    const out = await output(t);
+    await assert.rejects(writeTokens({ seed, alias: badAlias, chart, out, platforms: allPlatforms }));
+    await assert.rejects(fs.access(out), { code: 'ENOENT' });
+  }
+  for (const badChart of [null, [], 'blue', ['blue', 'blue'], ['unknown'], ['blue', '../red'], [12]]) {
+    const out = await output(t);
+    await assert.rejects(writeTokens({ seed, alias, chart: badChart, out, platforms: allPlatforms }), /chart/);
+    await assert.rejects(fs.access(out), { code: 'ENOENT' });
+  }
+});
+
+test('contrast failures preserve existing files and leave no new artifacts', async t => {
+  const out = await output(t);
+  await fs.mkdir(out);
+  await fs.writeFile(path.join(out, 'keep.txt'), 'existing');
+  const check = themeFor(seed).checks[0];
+  const original = { ...check };
+  t.after(() => Object.assign(check, original));
+  check.pass = false;
+  check.value = 0;
+  await assert.rejects(writeTokens({ seed, alias, chart, out, platforms: allPlatforms }), /contrast\/gamut check\(s\) failed/);
+  assert.deepEqual(await fs.readdir(out), ['keep.txt']);
+  assert.equal(await fs.readFile(path.join(out, 'keep.txt'), 'utf8'), 'existing');
+});
+
+test('concurrent builds isolate chart options and do not mutate supplied data', async t => {
+  const first = await output(t);
+  const second = await output(t);
+  const before = structuredClone({ seed, alias, chart });
+  await Promise.all([
+    writeTokens({ seed, alias, chart: ['blue', 'green'], out: first, platforms: allPlatforms }),
+    writeTokens({ seed: { ...seed, accent: '#7c5cff' }, alias, chart: ['red', 'yellow'], out: second, platforms: allPlatforms }),
+  ]);
+  for (const [out, expected] of [[first, ['colorBlue', 'colorGreen']], [second, ['colorRed', 'colorYellow']]]) {
+    assert.match(await fs.readFile(path.join(out, 'ios/WerewolfDark.swift'), 'utf8'), new RegExp(`chartPalette:.*\\[${expected.join(', ')}\\]`));
+    assert.match(await fs.readFile(path.join(out, 'android/WerewolfLight.kt'), 'utf8'), new RegExp(`chartPalette = listOf\\(${expected.join(', ')}\\)`));
+  }
+  assert.deepEqual({ seed, alias, chart }, before);
+});

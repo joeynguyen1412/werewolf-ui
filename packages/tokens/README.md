@@ -25,6 +25,24 @@ Outputs in `dist/tokens/`:
 
 Naming: path segments joined with `-`, `DEFAULT` dropped (`color.border.DEFAULT` -> `color-border`). Native names are camelCase (`colorBorder`).
 
+## Portable writer (A3, pending review)
+
+`writeTokens({seed,alias,chart,out,platforms})` is exported through the private
+workspace's `./write` entry point. It consumes a validated plain seed, parsed
+alias data and a chart hue array supplied by the caller. It has no default paths
+into the repository. `platforms` must be a non-empty unique subset of `web`,
+`ios`, `android`; `out` is an explicit directory path. The result is
+`{out,files}`, with sorted relative artifact paths. Both JSON mode files are
+included for every platform selection. It does not remove existing files from
+unselected platforms.
+
+The writer validates data and formats both modes before writing. Malformed data
+or failed engine checks create no output; filesystem failures during writing
+can leave partial output. The existing repository `build({seedPath,out})`
+wrapper retains its defaults, all-platform output and return value. Output
+hashes for the default and violet seeds are captured from main at `388d6b1` and
+checked for all ten files. Native values remain unchanged until E1.
+
 ## Status
 - Color math: `src/theme.mjs` (the Designer's theme generator) feeds `deriveColors` in `src/derive.mjs`, which has the same input and output shape as the old stub. Rules:
   - All math is in OKLCH and every color stays inside sRGB. `gray-tint` is 0..1 and grey chroma = `gray-tint x 0.02`.

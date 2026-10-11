@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { readPackageData } from './package-data.mjs';
+import { bundleNotices } from './bundle-notices.mjs';
 
 const { version } = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'));
 const root = new URL('../', import.meta.url);
@@ -17,13 +18,17 @@ await build({
   define: { WEREWOLF_VERSION: JSON.stringify(version) },
 });
 await fs.chmod(new URL('dist/cli.mjs', root), 0o755);
-await build({
+const coreBuild = await build({
   entryPoints: [fileURLToPath(new URL('../core/src/index.mjs', root))],
   outfile: fileURLToPath(new URL('dist/core.mjs', root)),
   bundle: true,
   platform: 'node',
   format: 'esm',
   target: 'node20',
+  metafile: true,
+  // Dependencies in the token writer include CommonJS modules that require Node builtins.
+  banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
 });
+await fs.writeFile(new URL('dist/THIRD-PARTY-NOTICES.txt', root), await bundleNotices(coreBuild.metafile));
 await fs.mkdir(new URL('data/', root), { recursive: true });
 await fs.writeFile(new URL('data/manifest.json', root), JSON.stringify(manifest, null, 2) + '\n');
