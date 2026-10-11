@@ -4,6 +4,8 @@
 
 **Goal:** deliver a locally packed CLI whose `init`, `add` and `theme` commands work outside the Werewolf repository.
 
+**Execution status (2026-10-11):** Joey authorizes A1 in the implementation session after PR #116. A1 is implemented in the current draft feature PR, pending review. A2 and later tasks remain unimplemented. The original checkboxes below retain the planned procedure; verification evidence belongs in the implementation PR.
+
 **Architecture:** versioned assets feed a private core; a project detector and deterministic write planner adapt source to a consumer app. The CLI owns terminal interaction and package-manager execution. Token calculation remains in the existing engine.
 
 **Tech stack:** ESM JavaScript, Node.js 20+, npm workspaces and `node:test`. Dependency manifests may add `esbuild` 0.28.2 (MIT) for executable bundles; metadata was checked on 2026-10-11 at https://registry.npmjs.org/esbuild/0.28.2. This is a proposed dependency, not installed by this plan.

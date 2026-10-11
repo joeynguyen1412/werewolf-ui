@@ -1,0 +1,84 @@
+import { WerewolfError } from './errors.mjs';
+
+const requireAsset = (condition, message) => {
+  if (!condition) throw new WerewolfError('WW_ASSETS', message);
+};
+const strings = values => Array.isArray(values) && values.every(value => typeof value === 'string');
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const relativePath = value => typeof value === 'string' && value.length > 0 &&
+  !/[\\:\0]/.test(value) && !value.startsWith('/') && !value.split('/').some(part => part === '..' || part === '');
+
+function checkBindings(bindings, names) {
+  if (typeof bindings === 'string') {
+    requireAsset(names.has(bindings), `Unknown public token binding: ${bindings}`);
+    return;
+  }
+  requireAsset(object(bindings) || Array.isArray(bindings), 'Token bindings must contain public token names.');
+  for (const [key, value] of Object.entries(bindings)) {
+    if (key !== 'when') checkBindings(value, names);
+  }
+}
+
+function checkItem(item, names) {
+  requireAsset(object(item) && /^[a-z][a-z0-9-]*$/.test(item.name), 'Invalid catalog item name.');
+  requireAsset(typeof item.type === 'string' && typeof item.title === 'string' &&
+    typeof item.description === 'string', `Invalid item metadata: ${item.name}`);
+  requireAsset(strings(item.registryDependencies) && strings(item.dependencies) && strings(item.categories),
+    `Invalid dependency or category list: ${item.name}`);
+  requireAsset(Array.isArray(item.files) && item.files.length > 0, `Missing source files: ${item.name}`);
+  const paths = new Set();
+  for (const file of item.files) {
+    requireAsset(object(file) && relativePath(file.path) && typeof file.content === 'string' && file.content.length > 0 &&
+      typeof file.type === 'string' && (file.target === undefined || relativePath(file.target)),
+    `Missing or invalid source: ${item.name}`);
+    requireAsset(!paths.has(file.path), `Duplicate source path: ${file.path}`);
+    paths.add(file.path);
+  }
+  if (item.type !== 'registry:ui') return;
+  requireAsset(object(item.spec) && item.spec.name === item.name && item.spec.status === item.status &&
+    ['draft', 'stable', 'deprecated'].includes(item.status) && object(item.spec.tokens),
+  `Missing or mismatched component spec: ${item.name}`);
+  requireAsset(object(item.usage) && strings(item.usage.when) && item.usage.when.length > 0 &&
+    strings(item.usage.whenNot), `Missing English usage: ${item.name}`);
+  checkBindings(item.spec.tokens, names);
+}
+
+function checkGraph(items) {
+  const byName = new Map();
+  for (const item of items) {
+    requireAsset(!byName.has(item.name), `Duplicate catalog item: ${item.name}`);
+    byName.set(item.name, item);
+  }
+  const complete = new Set();
+  const active = new Set();
+  function visit(name) {
+    requireAsset(byName.has(name), `Unresolved registry dependency: ${name}`);
+    requireAsset(!active.has(name), `Circular registry dependency: ${name}`);
+    if (complete.has(name)) return;
+    active.add(name);
+    for (const dependency of byName.get(name).registryDependencies) visit(dependency);
+    active.delete(name);
+    complete.add(name);
+  }
+  for (const name of byName.keys()) visit(name);
+}
+
+export function validateAssets(manifest) {
+  requireAsset(object(manifest) && manifest.schemaVersion === 1 && typeof manifest.dataVersion === 'string' &&
+    manifest.dataVersion.length > 0, 'Unsupported catalog manifest version.');
+  requireAsset(Array.isArray(manifest.items) && manifest.items.length > 0, 'Missing catalog items.');
+  requireAsset(typeof manifest.rules === 'string' && manifest.rules.length > 0 &&
+    typeof manifest.siteUrl === 'string', 'Missing catalog rules or docs origin.');
+  requireAsset(object(manifest.tokens) && object(manifest.tokens.seed) && object(manifest.tokens.alias) &&
+    object(manifest.tokens.chart) && strings(manifest.tokens.chart.order), 'Missing packaged token data.');
+  const defaults = manifest.tokens.defaults;
+  requireAsset(object(defaults) && object(defaults.dark) && object(defaults.light) && object(defaults.touch),
+    'Missing built public token values.');
+  const names = new Set(Object.keys(defaults.dark));
+  requireAsset(names.size > 0 && ![...names].some(name => name.includes('_derived')) &&
+    names.size === Object.keys(defaults.light).length && Object.keys(defaults.light).every(name => names.has(name)),
+  'Invalid public token names.');
+  for (const item of manifest.items) checkItem(item, names);
+  checkGraph(manifest.items);
+  return manifest;
+}

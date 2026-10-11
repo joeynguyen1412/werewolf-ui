@@ -1,0 +1,101 @@
+import { WerewolfError } from './errors.mjs';
+
+function page(records, { cursor, limit = 10, ...filters }, dataVersion) {
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+    throw new WerewolfError('WW_ARGUMENT', 'limit must be an integer from 1 to 50.', { exitCode: 2 });
+  }
+  const signature = JSON.stringify(filters);
+  let offset = 0;
+  if (cursor !== undefined) {
+    try {
+      const decoded = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'));
+      if (decoded.dataVersion !== dataVersion || decoded.filters !== signature ||
+          !Number.isInteger(decoded.offset) || decoded.offset < 0 || decoded.offset >= records.length) throw new Error('Invalid cursor');
+      offset = decoded.offset;
+    } catch (cause) {
+      throw new WerewolfError('WW_CURSOR', 'Cursor is invalid, stale or belongs to different filters.', { cause, exitCode: 2 });
+    }
+  }
+  const next = offset + limit;
+  return {
+    dataVersion,
+    items: structuredClone(records.slice(offset, next)),
+    nextCursor: next < records.length
+      ? Buffer.from(JSON.stringify({ dataVersion, filters: signature, offset: next })).toString('base64url') : null,
+  };
+}
+
+function dependencyClosure(name, byName, visited = new Set()) {
+  for (const dependency of byName.get(name).registryDependencies) {
+    if (visited.has(dependency)) continue;
+    dependencyClosure(dependency, byName, visited);
+    visited.add(dependency);
+  }
+  return [...visited];
+}
+
+function tokenDocuments(tree, prefix = []) {
+  return Object.entries(tree).flatMap(([key, value]) => {
+    if (key.startsWith('$')) return [];
+    const parts = [...prefix, key];
+    if (value && typeof value === 'object' && '$value' in value) {
+      return [{ kind: 'token', name: parts.filter(part => part !== 'DEFAULT').join('-'), description: value.$description ?? '' }];
+    }
+    return value && typeof value === 'object' ? tokenDocuments(value, parts) : [];
+  });
+}
+
+function ruleDocuments(markdown) {
+  return markdown.split(/\n(?=### \d+\.)/).flatMap(description => {
+    const heading = /^### (\d+)\. ([^\n]+)/.exec(description);
+    return heading ? [{ kind: 'rule', name: `rule-${heading[1]}`, title: heading[2], description }] : [];
+  });
+}
+
+const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
+
+export function createCatalog(manifest) {
+  const byName = new Map(manifest.items.map(item => [item.name, item]));
+  const components = manifest.items.filter(item => item.type === 'registry:ui');
+  const documents = [
+    ...components.map(({ name, title, description, categories }) => ({ kind: 'component', name, title, description, categories })),
+    ...tokenDocuments(manifest.tokens.alias),
+    ...ruleDocuments(manifest.rules),
+  ].map(document => ({ document, text: JSON.stringify(document).toLowerCase() }));
+
+  return {
+    dataVersion: manifest.dataVersion,
+    listComponents({ category, status, cursor, limit } = {}) {
+      if ((category !== undefined && (typeof category !== 'string' || !category.trim())) ||
+          (status !== undefined && !['draft', 'stable', 'deprecated'].includes(status))) {
+        throw new WerewolfError('WW_ARGUMENT', 'category must be a non-empty string and status must be draft, stable or deprecated.', { exitCode: 2 });
+      }
+      const matches = components.filter(item =>
+        (category === undefined || item.categories.includes(category)) && (status === undefined || item.status === status));
+      return page(matches.map(({ files, ...record }) => record), { operation: 'list', category, status, cursor, limit }, manifest.dataVersion);
+    },
+    getComponent({ name }) {
+      const component = byName.get(name);
+      if (!component || component.type !== 'registry:ui') {
+        throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name}.`, { exitCode: 2 });
+      }
+      const closure = dependencyClosure(name, byName);
+      const records = [...closure, name].map(key => byName.get(key));
+      const files = [...new Map(records.flatMap(record => record.files).map(file => [file.path, file])).values()];
+      const dependencies = [...new Set(records.flatMap(record => record.dependencies))];
+      return structuredClone({ ...component, dataVersion: manifest.dataVersion, registryDependencies: closure, dependencies, files, rules: manifest.rules });
+    },
+    search({ query, kind = 'all', cursor, limit } = {}) {
+      if (typeof query !== 'string' || !query.trim() || query.length > 500 || !['all', 'component', 'token', 'rule'].includes(kind)) {
+        throw new WerewolfError('WW_ARGUMENT', 'Search needs a non-empty query of at most 500 characters and a valid kind.', { exitCode: 2 });
+      }
+      const normalized = query.trim().toLowerCase();
+      const terms = normalized.split(/\s+/);
+      const matches = documents.filter(({ document, text }) =>
+        (kind === 'all' || document.kind === kind) && terms.every(term => text.includes(term)))
+        .map(({ document }) => ({ ...document, score: document.name === normalized ? 3 : document.name.includes(normalized) ? 2 : 1 }))
+        .sort((a, b) => b.score - a.score || compare(a.kind, b.kind) || compare(a.name, b.name));
+      return page(matches, { operation: 'search', query: normalized, kind, cursor, limit }, manifest.dataVersion);
+    },
+  };
+}

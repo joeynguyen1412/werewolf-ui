@@ -36,7 +36,8 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `docs/foundations/color.md` | Color rules for users of the system | Shipped |
 | `docs/component-backlog.md` | Build order for new components, props with priorities (P1, P2, P3), gaps in shipped components, shared prop names | Pending review |
 | `docs/landing/presale.md` | Pro pre-sale landing copy | Draft v0.2 |
-| `packages/cli/` | CLI `werewolf-ui` | Empty (`.gitkeep`) |
+| `packages/core/` | Private catalog workspace, shared registry builder and versioned package data | A1 implemented in this PR, pending review |
+| `packages/cli/` | CLI `werewolf-ui` | Help/version scaffold and local packed-catalog checks implemented in this PR, pending review; consumer commands remain planned |
 | `packages/mcp/` | MCP server | Empty (`.gitkeep`) |
 | `skills/werewolf-design/SKILL.md` | Composition rules for agents, shipped to users (DESIGN.md 15) | Pending review |
 | `components/spec.schema.json` | JSON Schema for component specs | Pending review |
@@ -55,6 +56,7 @@ Node 20 or newer (`engines` in the root `package.json`). npm workspaces (`packag
 
 ```bash
 npm ci                                   # install
+npm run build:cli                        # build catalog and executable before core/CLI tests
 npm test                                 # all workspaces, all must pass; counts grow with regression coverage
 npm test -w @werewolf-ui/tokens          # token tests only
 npm test -w @werewolf-ui/vibe-test       # vibe-test tests only
@@ -216,7 +218,8 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Native overlay blend helper | Planned | not in build |
 | Tailwind v4 output | Pending review | `packages/tokens/src/tailwind.mjs` |
 | Display P3 output | Planned | not in build |
-| CLI `npx werewolf-ui`: `init`, `add`, `theme --accent`, `tokens build --platform web\|ios\|android`, `docs`, `lint [--fix]`, all with `--yes` and `--json` | Planned | `packages/cli/` (empty) |
+| Portable CLI scaffold and offline catalog | A1 implemented in this PR, pending review; local alpha only, not published | `packages/core/`, `packages/cli/` |
+| CLI `npx werewolf-ui`: `init`, `add`, `theme --accent`, `tokens build --platform web\|ios\|android`, `docs`, `lint [--fix]`, all with `--yes` and `--json` | Planned | `packages/cli/` |
 | MCP server, exactly 5 tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint` | Planned | `packages/mcp/` (empty) |
 | `init` writes agent rules into the user's `AGENTS.md` and `.cursor/rules` | Planned | CLI |
 | Component specs `components/<name>.spec.json` (props, variants, slots, states, token bindings, a11y role, examples) | Draft specs for every registry component; schema gains `compoundVariants`, `stateAttributes` and the checked states (pending review) | `components/` |

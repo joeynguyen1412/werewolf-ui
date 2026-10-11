@@ -3,35 +3,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSeed } from '@werewolf-ui/tokens/build';
-import { tokensCss } from '@werewolf-ui/tokens/resolve';
-import { SITE_URL, registryItemUrl } from '../lib/site-url.mjs';
+import { buildRegistry as buildSourceRegistry } from '@werewolf-ui/core/registry';
+import { SITE_URL } from '../lib/site-url.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
-// Files built from the token source instead of read from disk, so tests and CI don't need `dist/` first.
-// `tokensCss` is the same function the token build and the browser call, so the bytes are the same.
-const GENERATED = {
-  'dist/tokens/web/tailwind.css': (root) =>
-    tokensCss(readSeed(path.join(root, 'tokens/seed.json')), JSON.parse(fs.readFileSync(path.join(root, 'tokens/alias.json'), 'utf8'))),
-};
-
-// `@werewolf/<name>` only resolves after the user adds the registry to their components.json. The published files
-// use the full URL instead, so one `npx shadcn add <url>` installs everything.
-const publish = (dep, base) => dep.replace(/^@werewolf\/(.+)$/, (_, name) => registryItemUrl(name, base));
-
 /** @returns {{ registry: object, items: object[] }} */
 export function buildRegistry({ root = ROOT, base = SITE_URL } = {}) {
-  const registry = JSON.parse(fs.readFileSync(path.join(root, 'registry.json'), 'utf8'));
-  // Item schema sits next to the registry schema declared in registry.json.
-  const itemSchema = registry.$schema.replace(/registry\.json$/, 'registry-item.json');
-  const items = registry.items.map((item) => ({
-    $schema: itemSchema,
-    ...item,
-    ...(item.registryDependencies && { registryDependencies: item.registryDependencies.map((d) => publish(d, base)) }),
-    files: item.files.map((file) => ({ ...file, content: GENERATED[file.path]?.(root) ?? fs.readFileSync(path.join(root, file.path), 'utf8') })),
-  }));
-  return { registry, items };
+  return buildSourceRegistry({ root, base });
 }
 
 export function writeRegistry({ root = ROOT, out = path.join(root, 'apps/docs/public/r'), base } = {}) {
