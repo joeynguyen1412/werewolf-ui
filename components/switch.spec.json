@@ -45,7 +45,7 @@
         "xl"
       ],
       "default": "md",
-      "description": "Track width from size-element-*, so it follows touch; the label and description step with it (12, 13, 14px, and 14px at xl). md for settings pages; sm in dense rows and toolbars, such as a table or a props panel; lg and xl next to Inputs and Buttons of the same size."
+      "description": "Track width from size-element-*, so it follows touch; the label and description step with it (12, 13, 14px, and 14px at xl). md for settings pages and props panels; sm in dense rows and toolbars, such as a table; lg and xl next to Inputs and Buttons of the same size."
     },
     "label": {
       "type": "node",
@@ -228,7 +228,7 @@
     "do": [
       "Use it for a setting that takes effect at once, and apply the change in onCheckedChange.",
       "Name the setting in the label, and say what on does in the description.",
-      "Use sm in dense rows and toolbars, such as a table or a props panel, where the name sits in another column (aria-label).",
+      "Use sm in dense rows and toolbars, such as a table, where the name sits in another column (aria-label). A props panel takes md, so the switch stays easy to hit on a phone.",
       "Match the size of the controls around it: md with md Inputs on a settings page, lg or xl with Inputs and Buttons of the same size."
     ],
     "dont": [

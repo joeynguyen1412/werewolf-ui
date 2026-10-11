@@ -28,38 +28,41 @@ export function MotionDemo() {
         </Button>
         <span className="text-sm text-text-secondary">Each dot travels the same distance with one duration and one easing.</span>
       </div>
-      <table className="w-full border-collapse text-left">
-        <thead>
-          <tr className="border-b border-border font-mono text-xs text-text-tertiary">
-            <th scope="col" className="py-sm pr-md font-regular" />
-            {EASES.map((e) => (
-              <th key={e.token} scope="col" className="py-sm pr-md font-regular"><Token className="font-mono">{e.token}</Token></th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {DURATIONS.map((d) => (
-            <tr key={d.token} className="border-b border-border last:border-b-0">
-              <th scope="row" className="py-md pr-md font-regular"><Token className="font-mono">{d.token}</Token></th>
+      {/* The dots travel translate-x-32, so each track keeps room for that on a phone and the table scrolls instead. */}
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[36rem] border-collapse text-left">
+          <thead>
+            <tr className="border-b border-border font-mono text-xs text-text-tertiary">
+              <th scope="col" className="py-sm pr-md font-regular" />
               {EASES.map((e) => (
-                <td key={e.token} className="py-md pr-md">
-                  <div className="relative h-element-sm rounded-full bg-background-sunken">
-                    <span
-                      className={cn(
-                        "absolute top-xs left-xs size-5 rounded-full bg-accent transition-[translate]",
-                        "motion-reduce:transition-none",
-                        d.className,
-                        e.className,
-                        moved && "translate-x-32"
-                      )}
-                    />
-                  </div>
-                </td>
+                <th key={e.token} scope="col" className="py-sm pr-md font-regular"><Token className="font-mono">{e.token}</Token></th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {DURATIONS.map((d) => (
+              <tr key={d.token} className="border-b border-border last:border-b-0">
+                <th scope="row" className="py-md pr-md font-regular"><Token className="font-mono">{d.token}</Token></th>
+                {EASES.map((e) => (
+                  <td key={e.token} className="py-md pr-md">
+                    <div className="relative h-element-sm rounded-full bg-background-sunken">
+                      <span
+                        className={cn(
+                          "absolute top-xs left-xs size-5 rounded-full bg-accent transition-[translate]",
+                          "motion-reduce:transition-none",
+                          d.className,
+                          e.className,
+                          moved && "translate-x-32"
+                        )}
+                      />
+                    </div>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="flex items-center gap-md text-sm leading-5 text-text-secondary">
         <Button>Press me</Button>
         <span>

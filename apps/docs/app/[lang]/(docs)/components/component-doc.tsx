@@ -207,14 +207,16 @@ function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: st
       </div>
       {/* Both panels stay mounted in one grid cell, so the cell is as tall as the taller of the two and switching tabs
           never moves the page below it. The other panel is invisible: not drawn, not focusable, not read out. */}
-      <div className="grid">
-        {/* A toast stack is fixed to the corner of the screen; in a demo it stays in the cell, next to its code. */}
+      <div className="grid grid-cols-[minmax(0,1fr)]">
+        {/* A toast stack is fixed to the corner of the screen; in a demo it stays in the cell, next to its code. Its
+            unstyled wrapper is capped too, so on a phone the stack narrows to the cell instead of pushing past it. */}
         <TabsContent
           value="preview"
           forceMount
           className={cn(
             demoPanelClassName,
-            "[&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-96 [&_[data-slot=toast-viewport]]:max-w-full [&_[data-slot=toast-viewport]]:p-0"
+            "[&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-96 [&_[data-slot=toast-viewport]]:max-w-full [&_[data-slot=toast-viewport]]:p-0",
+            "[&_:has(>[data-slot=toast-viewport])]:max-w-full"
           )}
         >
           {children}
@@ -270,7 +272,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
     <Section id="preview">
       <DemoCell code={code} labelledBy="preview">
         {/* A component with nothing to change in its preview (Breadcrumb) gets no panel, and the demo the full width. */}
-        <div className={cn("grid", controls.length > 0 && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
+        <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
           <div key={JSON.stringify(values)} className="flex min-h-[240px] flex-col items-center justify-center gap-md p-xl">
             {(spec.name !== "alert" || example.alertVisible) && renderJsx(tree, { components: scopeComponents, values: example.values })}
             {spec.name === "command" && example.selectedCommand && <p role="status" className="text-sm text-text-secondary">{t.selected}: {example.selectedCommand}</p>}
@@ -314,7 +316,7 @@ function ControlsPanel({
     <div className={cn("flex flex-col gap-md p-md", className)}>
       <div className="flex items-center justify-between gap-sm">
         <p className="text-sm font-medium text-text-primary">{t.propsPanel}</p>
-        <Button type="button" variant="secondary" size="sm" onClick={onReset}>
+        <Button type="button" variant="secondary" size="md" onClick={onReset}>
           {t.reset}
         </Button>
       </div>
@@ -358,11 +360,12 @@ function ControlInput({
   onChange: (v: string | boolean) => void
 }) {
   const previewLabel = usePreviewLabel()
-  // sm, like the Select and Input next to it: the props panel is a dense toolbar.
+  // md, like the Select and Input next to it. sm keeps its 28 by 16 look on touch, too small to read or hit on a phone;
+  // md follows the input and grows to 36 by 20 there.
   if (control.kind === "switch") {
     return (
       <Switch
-        size="sm"
+        size="md"
         aria-label={control.name}
         disabled={disabled}
         checked={value === true}
@@ -378,7 +381,7 @@ function ControlInput({
       control.labels?.[option] === undefined ? undefined : previewLabel(component, control.name, option)
     return (
       <Select value={String(value)} onValueChange={onChange} disabled={disabled}>
-        <SelectTrigger size="sm" aria-label={control.name} className={cn("max-w-[160px]", !label(String(value)) && "font-mono")}>
+        <SelectTrigger size="md" aria-label={control.name} className={cn("max-w-[160px]", !label(String(value)) && "font-mono")}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -394,7 +397,7 @@ function ControlInput({
 
   return (
     <Input
-      size="sm"
+      size="md"
       aria-label={control.name}
       disabled={disabled}
       value={String(value)}
