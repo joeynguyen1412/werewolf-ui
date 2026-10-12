@@ -71,6 +71,7 @@ export function validateAssets(manifest) {
     typeof manifest.siteUrl === 'string', 'Missing catalog rules or docs origin.');
   requireAsset(object(manifest.tokens) && object(manifest.tokens.seed) && object(manifest.tokens.alias) &&
     object(manifest.tokens.chart) && strings(manifest.tokens.chart.order), 'Missing packaged token data.');
+  requireAsset(typeof manifest.tokens.utilityTheme === 'string' && manifest.tokens.utilityTheme.includes('@theme'), 'Missing packaged utility theme.');
   const defaults = manifest.tokens.defaults;
   requireAsset(object(defaults) && object(defaults.dark) && object(defaults.light) && object(defaults.touch),
     'Missing built public token values.');

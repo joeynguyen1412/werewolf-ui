@@ -14,7 +14,9 @@
   },
   "dependencies": {
     "@werewolf-ui/tokens": "^0.0.0",
+    "colorjs.io": "^0.5.2",
     "postcss": "8.5.29",
+    "tailwindcss": "4.3.3",
     "typescript": "5.9.3"
   },
   "devDependencies": {
