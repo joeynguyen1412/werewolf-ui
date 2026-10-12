@@ -363,7 +363,7 @@ The setup above writes a valid fixture seed and CSS without depending on the fut
 
 ## Task B4: Persist themes, finalize alpha and review
 
-**Status:** implemented on 2026-10-12, pending Chief of Staff review. Joey authorized inline implementation and self-review in a new chat. Fresh tests and npm tarball acceptance in Next.js app-router and Vite React TypeScript are recorded in [B4 evidence](../evidence/cli-theme-b4/README.md). Stop before C1; agents do not merge or publish.
+**Status:** implemented on 2026-10-12 in [draft PR #124](https://github.com/joeynguyen1412/werewolf-ui/pull/124), pending Chief of Staff review. Joey authorized inline implementation and self-review in a new chat. Fresh tests and npm tarball acceptance in Next.js app-router and Vite React TypeScript are recorded in [B4 evidence](../evidence/cli-theme-b4/README.md). Stop before C1; agents do not merge or publish.
 
 **Files:** create `packages/cli/src/commands/theme.mjs`, `packages/cli/test/theme.test.mjs`; modify run/parser, CLI README, `apps/docs/lib/docs/installation.ts`, `AGENTS.md`, `docs/DECISIONS.md` and the active plan status only after implementation evidence exists.
 
@@ -402,7 +402,7 @@ test('invalid theme input leaves both seed and generated CSS unchanged', async t
 - [x] Run `npm test -w werewolf-ui`, `npm test -w @werewolf-ui/core`, `npm test`, docs typecheck/build, and `git diff --check`. Record actual pass/skip counts.
 - [x] Pack the alpha and run `init -> add button input dialog -> theme` in both supported real consumer layouts, including an edited component and second initialization. Require app build and visible styled controls.
 - [x] Update docs with implemented commands and alpha compatibility limits; keep lint/MCP/native export marked planned until their own tasks land.
-- [ ] Commit `feat(cli): persist custom themes and document installation alpha`; open draft PR B requiring Chief of Staff review.
+- [x] Commit B4 (`feat(cli): persist custom themes and document alpha`); open [draft PR #124](https://github.com/joeynguyen1412/werewolf-ui/pull/124) requiring Chief of Staff review.
 
 ## Alpha acceptance boundary
 
