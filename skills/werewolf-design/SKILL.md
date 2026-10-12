@@ -147,7 +147,7 @@ Floating layers (menus, popovers, dialogs, toasts) use `ring-1 ring-border` for 
 <div className="rounded-container bg-background-raised border border-border shadow-med">...</div>
 ```
 
-Glass layers follow the same rule: `material-thick` with `ring-1 ring-border` and a `shadow-*` (rule 19).
+Glass layers follow the same rule: `material-thick` with `ring-1 ring-border` and a `shadow-*` (rule 21).
 
 In dark mode the `shadow-*` tokens already carry the layer's edge (pending review): a darker shadow plus a 1px light line inside the top edge. Put the layer on `bg-background-raised` and use the shadow class; don't add a highlight of your own (no light `border-t`, no `inset-shadow-*`, no extra ring), or the edge shows twice. A layer that draws its own edge highlight sets `--werewolf-shadow-edge: 0 0 #0000` to drop the built-in one; the `material-*` classes already do.
 
@@ -203,7 +203,7 @@ Two borders and two paddings stacked inside each other waste space and blur what
 
 ### 12. Sticky bars are separated by a border
 
-A sticky header, toolbar or footer gets `border-b border-border` (or `border-t` for a footer) against the content scrolling under it. Shadows are reserved for floating layers (rule 9), and a sticky bar is not floating. If content should show through, use `material-thin`, which draws its own edge highlight and goes solid where blur is missing (rule 19).
+A sticky header, toolbar or footer gets `border-b border-border` (or `border-t` for a footer) against the content scrolling under it. Shadows are reserved for floating layers (rule 9), and a sticky bar is not floating. If content should show through, use `material-thin`, which draws its own edge highlight and goes solid where blur is missing (rule 21).
 
 ```tsx
 // Do
@@ -214,9 +214,9 @@ A sticky header, toolbar or footer gets `border-b border-border` (or `border-t` 
 
 ## Motion and state
 
-### 13. Hover changes color over 120ms
+### 13. Hover changes color over 160ms
 
-Hover, press and focus color changes use `duration-fast` (120ms) with `ease-standard`. List the properties instead of using `transition-colors` or `transition-all`: those include `outline-color`, so the focus ring would fade in instead of appearing at once. The ring itself is never animated.
+Hover, press and focus color changes use `duration-fast` (160ms) with `ease-standard`. List the properties instead of using `transition-colors` or `transition-all`: those include `outline-color`, so the focus ring would fade in instead of appearing at once. The ring itself is never animated.
 
 ```tsx
 // Do
@@ -228,7 +228,17 @@ Hover, press and focus color changes use `duration-fast` (120ms) with `ease-stan
 
 Respect `prefers-reduced-motion`: color can still change, movement (press scale, slides) goes behind `motion-safe:`.
 
-### 14. Collapsing content keeps its size
+### 14. Every state change a component makes is visible in motion
+
+A component is not done until its visible state changes animate. Interactive elements (buttons, toggles, checkboxes, inputs, menu items) transition their color, background and border properties with `duration-fast ease-standard`, and pressable controls add `motion-safe:active:scale-pressed`. Things that arrive or leave (dialogs, sheets, popovers, menus, tooltips, expanding rows) animate in and out: `duration-medium` (`duration-slow` for dialogs and sheets), `ease-enter` on arrival, `ease-exit` on exit, on the Sheet pattern:
+
+```tsx
+<div className="transition-[translate,opacity] duration-slow ease-enter starting:opacity-0 motion-safe:starting:-translate-y-full">
+```
+
+Static containers (Card, Separator, Badge, Kbd, EmptyState, Metadata, Field) need no motion of their own, but any interactive child they render must carry it. A component whose interactive parts are other components (Pagination uses Button, ToggleGroup uses Toggle, TableSelection uses Checkbox) inherits their motion.
+
+### 15. Collapsing content keeps its size
 
 When a section opens or closes, animate the height of a wrapper that clips (`overflow-hidden`), and let the content inside keep its full width and height the whole time. Don't animate the content's padding, font size or scale, and don't let it reflow while the wrapper shrinks; text that rewraps mid-animation looks broken. Use `duration-medium`, `ease-enter` to open and `ease-exit` to close.
 
@@ -241,7 +251,7 @@ When a section opens or closes, animate the height of a wrapper that clips (`ove
 <div className="transition-all data-[state=closed]:h-0 data-[state=closed]:py-0">...</div>
 ```
 
-### 15. Dialogs stay mounted and use `open`
+### 16. Dialogs stay mounted and use `open`
 
 Render the Dialog all the time and show or hide it with `open` and `onOpenChange`. Mounting it only when it should show skips the exit animation and can lose track of where focus should go back when it closes.
 
@@ -260,7 +270,7 @@ Render the Dialog all the time and show or hide it with `open` and `onOpenChange
 
 ## Size
 
-### 16. Element sizes come from twelve classes
+### 17. Element sizes come from twelve classes
 
 Control heights, widths and square slots such as icon buttons come from exactly these 12 classes, so they line up with Button and Input of the same size. Components take the same steps as their `size` prop: `sm`, `md` (the default), `lg`, `xl`. Touch (`pointer: coarse`) moves `md`, `lg` and `xl` up the ladder; `sm` keeps its look.
 
@@ -292,7 +302,7 @@ Controls shorter than 44px on touch (`sm`, `md`, checkboxes, icon buttons) keep 
 
 ## Loading
 
-### 17. Never blank content while the next content loads
+### 18. Never blank content while the next content loads
 
 When the user changes page, tab, filter or page of a table, keep what is on screen until the next content is ready. Make the change in a transition (`useTransition`) and mark the region pending: `pending` on `TabsContent` and `Table` dims it to `opacity-pending` and sets `aria-busy`. Show a Skeleton only when there is nothing to keep (the first load), only after about 150ms, and for at least 300ms once shown (`useSkeletonDelay`), so it never flashes. Shape the skeleton like the content: text lines at the same font size (each line is `h-lh` tall), controls at the same `size` (`shape="control"`), the same corners. Wrap it in `SkeletonGroup`, which sets `aria-busy` and says "Loading" in a polite status. The pulse runs on `duration-loop` and stops under reduced motion.
 
@@ -306,7 +316,7 @@ const [isPending, startTransition] = useTransition()
 {isLoading ? <Spinner /> : <TabsContent value={tab}>...</TabsContent>}
 ```
 
-### 18. Images keep their space and fade in
+### 19. Images keep their space and fade in
 
 Reserve an image's space before it loads (`ratio`, an aspect class or a height), show a small blurred version of it at once, and fade the full image in over it when it has loaded. Use `Image` with `placeholderSrc`: a data URL of a few hundred bytes made when the image is added, so it needs no request. In a Next.js app, `next/image` with `placeholder="blur"` does the same for static images. No fade under reduced motion.
 
@@ -319,7 +329,7 @@ Reserve an image's space before it loads (`ratio`, an aspect class or a height),
 
 ## Opacity
 
-### 19. Opacity comes from three role tokens
+### 20. Opacity comes from three role tokens
 
 There is no opacity scale. Use one of three tokens, by what the dim is for: `opacity-pending` on content kept on screen while the next content loads (`pending` on `TabsContent` and `Table` already applies it), `opacity-disabled` on non-text content in a disabled control whose color no token sets (a color swatch, an image, a photo avatar), `opacity-subtle` on decorative imagery that should recede. Never write another step (`opacity-50`, `opacity-[.7]`) or an alpha on a color class (`text-text-primary/60`, `bg-accent/50`). Fading something in or out goes between `opacity-0` and `opacity-100`; that hides or shows it, it doesn't dim it.
 
@@ -336,7 +346,7 @@ Never use opacity to make text lighter. Secondary text uses `text-text-secondary
 
 ## Glass
 
-### 20. Glass only on floating layers, two at most
+### 21. Glass only on floating layers, two at most
 
 Glass is one class per level: `material-thin` for bars (header, nav bar, tab bar), `material-thick` for sheets, popovers, dialogs and menus, `material-refract` for fixed-size elements only (tab bar, floating action button, nav bar). The class draws the fill, the blur, the edge and top highlights, and the solid fallbacks; never build glass from `bg-*`, `backdrop-blur-*` and an alpha color yourself. Its fill is just opaque enough for `text-text-primary` and `text-text-secondary` to keep 4.5:1 over anything behind it, so use only those two for text on glass.
 
@@ -362,7 +372,8 @@ Glass is one class per level: `material-thin` for bars (header, nav bar, tab bar
 - At most one glossy Button per view, and never next to a solid one: `glossy` replaces `solid`, it doesn't add a level.
 - Inner gaps are smaller than outer gaps.
 - Nested radii follow rule 10.
-- Element sizes come from the 12 classes and the `size` prop, one step per region (rule 16).
-- Nothing on screen goes blank while the next content loads; skeletons match the layout they stand in for (rule 17).
-- No opacity class but `opacity-pending`, `opacity-disabled`, `opacity-subtle` (and `opacity-0` / `opacity-100` for a fade), no color alpha like `/60`, and no text made lighter with opacity (rule 19).
-- At most two glass layers on a screen, only on floating layers, `material-refract` only on fixed-size elements (rule 20).
+- Every visible state change is in motion: color transitions, `ease-enter` arrivals, `ease-exit` departures, movement behind `motion-safe:` (rule 14).
+- Element sizes come from the 12 classes and the `size` prop, one step per region (rule 17).
+- Nothing on screen goes blank while the next content loads; skeletons match the layout they stand in for (rule 18).
+- No opacity class but `opacity-pending`, `opacity-disabled`, `opacity-subtle` (and `opacity-0` / `opacity-100` for a fade), no color alpha like `/60`, and no text made lighter with opacity (rule 20).
+- At most two glass layers on a screen, only on floating layers, `material-refract` only on fixed-size elements (rule 21).

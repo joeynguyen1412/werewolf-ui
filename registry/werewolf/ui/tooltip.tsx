@@ -13,6 +13,8 @@ const tooltipContentClassName = [
   "z-50 max-w-xs",
   "rounded-element border border-transparent bg-background-inverse px-sm py-xs shadow-med",
   "font-sans text-sm text-text-inverse",
+  // Fades in on open. It closes at once, which suits a passing hint.
+  "transition-[opacity] duration-medium ease-enter starting:opacity-0",
 ].join(" ")
 
 // spacing-xs (4px) between the trigger and the tooltip. The primitive places the tooltip in px, so it takes a number.

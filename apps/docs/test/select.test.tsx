@@ -117,6 +117,7 @@ const PART_CLASSES: Record<string, (size: (typeof sizes)[number]) => string> = {
 const TOKEN_UTILITY = /^(?:[^\s:]+:)*(?:bg|text|border|rounded|h|p|px|py|pb|gap|font|duration|ease|shadow|backdrop-blur|scale|overlay)-|^(?:[^\s:]+:)*min-[hw]-\(--|^(?:[^\s:]+:)*(?:border|focus-ring)$/
 const UNBOUND_ON_PURPOSE: Record<string, string> = {
   "disabled:border-transparent": "transparent is not a token; the disabled fill alone marks the field",
+  "motion-safe:starting:scale-95": "numeric scale step of the open animation, not a token; scale-pressed is the press feedback token",
 }
 
 describe("Select matches components/select.spec.json", () => {
@@ -137,7 +138,18 @@ describe("Select matches components/select.spec.json", () => {
   }
 
   test("every allowed exception is still in the component", () => {
-    const all = new Set(sizes.flatMap((size) => split(selectTriggerVariants({ size }))))
+    const all = new Set(
+      sizes
+        .flatMap((size) => split(selectTriggerVariants({ size })))
+        .concat(
+          split(selectContentClassName),
+          split(selectItemClassName),
+          split(selectIndicatorClassName),
+          split(selectLabelClassName),
+          split(selectSeparatorClassName),
+          split(selectScrollButtonClassName),
+        ),
+    )
     for (const c of Object.keys(UNBOUND_ON_PURPOSE)) expect(all.has(c), c).toBe(true)
   })
 })

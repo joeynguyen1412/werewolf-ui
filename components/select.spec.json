@@ -8,13 +8,34 @@
   "a11y": {
     "role": "combobox",
     "keyboard": [
-      { "keys": "Tab", "action": "Moves focus to the trigger and shows the focus ring." },
-      { "keys": "Enter, Space, ArrowDown, ArrowUp", "action": "Opens the list with the current value highlighted." },
-      { "keys": "ArrowDown, ArrowUp", "action": "Moves the highlight while the list is open." },
-      { "keys": "Home, End", "action": "Highlights the first or last option." },
-      { "keys": "Enter, Space", "action": "Picks the highlighted option, closes the list and returns focus to the trigger." },
-      { "keys": "Escape", "action": "Closes the list without changing the value and returns focus to the trigger." },
-      { "keys": "A to Z", "action": "Highlights the next option that starts with the typed letters." }
+      {
+        "keys": "Tab",
+        "action": "Moves focus to the trigger and shows the focus ring."
+      },
+      {
+        "keys": "Enter, Space, ArrowDown, ArrowUp",
+        "action": "Opens the list with the current value highlighted."
+      },
+      {
+        "keys": "ArrowDown, ArrowUp",
+        "action": "Moves the highlight while the list is open."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Highlights the first or last option."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "Picks the highlighted option, closes the list and returns focus to the trigger."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the list without changing the value and returns focus to the trigger."
+      },
+      {
+        "keys": "A to Z",
+        "action": "Highlights the next option that starts with the typed letters."
+      }
     ],
     "notes": [
       "Give the trigger a visible label: an id on SelectTrigger and a label with htmlFor. aria-label only where the label is shown another way, such as a table column header.",
@@ -43,7 +64,12 @@
   "props": {
     "size": {
       "type": "enum",
-      "values": ["sm", "md", "lg", "xl"],
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
       "default": "md",
       "description": "Trigger height from size-element-*, set on SelectTrigger: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse; on touch md is 36px, lg 44px and xl 48px. Match the Input or Button next to it: md in forms, sm only in dense mouse-first UI, lg or xl for the main field of a screen."
     },
@@ -71,13 +97,17 @@
     "name": {
       "type": "string",
       "description": "Set on Select. Submits the value with a form under this name.",
-      "platforms": ["web"]
+      "platforms": [
+        "web"
+      ]
     },
     "required": {
       "type": "boolean",
       "default": false,
       "description": "Set on Select. A form can't be submitted until a value is picked. Say it in the label too, not only with this prop.",
-      "platforms": ["web"]
+      "platforms": [
+        "web"
+      ]
     },
     "open": {
       "type": "boolean",
@@ -94,16 +124,34 @@
     },
     "dir": {
       "type": "enum",
-      "values": ["ltr", "rtl"],
+      "values": [
+        "ltr",
+        "rtl"
+      ],
       "description": "Set on Select. Reading direction of the list and its keyboard. Leave it out to follow the page.",
-      "platforms": ["web"]
+      "platforms": [
+        "web"
+      ]
     }
   },
   "slots": {
-    "trigger": { "description": "SelectTrigger with a SelectValue inside.", "required": true },
-    "content": { "description": "SelectContent with one SelectItem per option. Item labels are short nouns in sentence case. Long lists: SelectGroup with a SelectLabel per group, SelectSeparator between groups.", "required": true }
+    "trigger": {
+      "description": "SelectTrigger with a SelectValue inside.",
+      "required": true
+    },
+    "content": {
+      "description": "SelectContent with one SelectItem per option. Item labels are short nouns in sentence case. Long lists: SelectGroup with a SelectLabel per group, SelectSeparator between groups.",
+      "required": true
+    }
   },
-  "states": ["default", "placeholder", "focus-visible", "highlighted", "disabled", "invalid"],
+  "states": [
+    "default",
+    "placeholder",
+    "focus-visible",
+    "highlighted",
+    "disabled",
+    "invalid"
+  ],
   "tokens": {
     "base": {
       "trigger": {
@@ -118,7 +166,9 @@
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
-      "icon": { "color": "color-icon-secondary" },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
       "content": {
         "background-color": "color-background-raised",
         "border-color": "color-border",
@@ -127,7 +177,9 @@
         "box-shadow": "shadow-med",
         "padding": "spacing-xs",
         "font-family": "font-family-sans",
-        "color": "color-text-primary"
+        "color": "color-text-primary",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-enter"
       },
       "item": {
         "height": "size-element-md",
@@ -137,7 +189,9 @@
         "font-size": "font-size-md",
         "color": "color-text-primary"
       },
-      "indicator": { "color": "color-icon-primary" },
+      "indicator": {
+        "color": "color-icon-primary"
+      },
       "groupLabel": {
         "height": "size-element-sm",
         "padding-inline": "spacing-sm",
@@ -145,20 +199,53 @@
         "font-weight": "font-weight-medium",
         "color": "color-text-secondary"
       },
-      "separator": { "border-top-width": "border-width", "border-color": "color-border" },
-      "scrollButton": { "padding-block": "spacing-xs", "color": "color-icon-secondary" },
-      "hitArea": { "min-height": "size-target-min", "min-width": "size-target-min" }
+      "separator": {
+        "border-top-width": "border-width",
+        "border-color": "color-border"
+      },
+      "scrollButton": {
+        "padding-block": "spacing-xs",
+        "color": "color-icon-secondary"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      }
     },
     "variants": {
       "size": {
-        "sm": { "trigger": { "height": "size-element-sm", "padding-inline": "spacing-md" } },
-        "md": { "trigger": { "height": "size-element-md", "padding-inline": "spacing-md" } },
-        "lg": { "trigger": { "height": "size-element-lg", "padding-inline": "spacing-md" } },
-        "xl": { "trigger": { "height": "size-element-xl", "padding-inline": "spacing-lg" } }
+        "sm": {
+          "trigger": {
+            "height": "size-element-sm",
+            "padding-inline": "spacing-md"
+          }
+        },
+        "md": {
+          "trigger": {
+            "height": "size-element-md",
+            "padding-inline": "spacing-md"
+          }
+        },
+        "lg": {
+          "trigger": {
+            "height": "size-element-lg",
+            "padding-inline": "spacing-md"
+          }
+        },
+        "xl": {
+          "trigger": {
+            "height": "size-element-xl",
+            "padding-inline": "spacing-lg"
+          }
+        }
       }
     },
     "states": {
-      "placeholder": { "trigger": { "color": "color-text-secondary" } },
+      "placeholder": {
+        "trigger": {
+          "color": "color-text-secondary"
+        }
+      },
       "focus-visible": {
         "trigger": {
           "outline-color": "color-focus-ring",
@@ -166,12 +253,25 @@
           "outline-offset": "outline-offset-focus-ring"
         }
       },
-      "highlighted": { "item": { "overlay": "color-overlay-hover" } },
-      "disabled": {
-        "trigger": { "background-color": "color-background-disabled", "color": "color-text-disabled" },
-        "icon": { "color": "color-icon-disabled" }
+      "highlighted": {
+        "item": {
+          "overlay": "color-overlay-hover"
+        }
       },
-      "invalid": { "trigger": { "border-color": "color-border-danger" } }
+      "disabled": {
+        "trigger": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      },
+      "invalid": {
+        "trigger": {
+          "border-color": "color-border-danger"
+        }
+      }
     }
   },
   "guidelines": {

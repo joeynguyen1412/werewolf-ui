@@ -90,7 +90,9 @@
   "tokens": {
     "base": {
       "overlay": {
-        "background-color": "color-overlay-scrim"
+        "background-color": "color-overlay-scrim",
+        "transition-duration": "duration-slow",
+        "transition-timing-function": "ease-enter"
       },
       "content": {
         "background-color": "color-background-raised",
@@ -101,7 +103,9 @@
         "padding": "spacing-xl",
         "gap": "spacing-lg",
         "font-family": "font-family-sans",
-        "color": "color-text-primary"
+        "color": "color-text-primary",
+        "transition-duration": "duration-slow",
+        "transition-timing-function": "ease-enter"
       },
       "header": {
         "gap": "spacing-sm"

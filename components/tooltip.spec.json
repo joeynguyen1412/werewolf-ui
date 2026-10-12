@@ -103,7 +103,9 @@
         "font-family": "font-family-sans",
         "font-size": "font-size-sm",
         "padding-inline": "spacing-sm",
-        "padding-block": "spacing-xs"
+        "padding-block": "spacing-xs",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-enter"
       }
     }
   },

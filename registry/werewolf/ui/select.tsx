@@ -40,6 +40,8 @@ const selectTriggerVariants = cva(
 const selectContentClassName = [
   "relative z-50 overflow-hidden",
   "rounded-container border border-border bg-background-raised p-xs font-sans text-text-primary shadow-med",
+  // Fades and scales in on open, only when the user allows motion; otherwise it fades in. It closes at once.
+  "transition-[scale,opacity] duration-medium ease-enter starting:opacity-0 motion-safe:starting:scale-95",
 ].join(" ")
 
 const selectItemClassName = [

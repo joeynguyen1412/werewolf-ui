@@ -11,7 +11,8 @@ import { Button } from "@/registry/werewolf/ui/button"
 // Token bindings mirror components/dialog.spec.json.
 
 const dialogOverlayClassName =
-  "fixed inset-0 z-50 bg-overlay-scrim"
+  // Fades in with the content on open. It closes at once.
+  "fixed inset-0 z-50 bg-overlay-scrim transition-[opacity] duration-slow ease-enter starting:opacity-0"
 
 const dialogContentVariants = cva(
   [
@@ -20,6 +21,8 @@ const dialogContentVariants = cva(
     "max-h-[calc(100dvh-2*var(--spacing-lg))] overflow-y-auto",
     "gap-lg rounded-page border border-border bg-background-raised p-xl font-sans text-text-primary shadow-high",
     "outline-hidden focus-visible:focus-ring",
+    // Fades and scales in on open, only when the user allows motion; otherwise it fades in. It closes at once.
+    "transition-[scale,opacity] duration-slow ease-enter starting:opacity-0 motion-safe:starting:scale-95",
   ],
   {
     variants: {

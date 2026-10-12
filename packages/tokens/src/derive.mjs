@@ -133,13 +133,13 @@ export function deriveScales(seed) {
     // Padding, gaps and margins on the 4px grid.
     spacing: { xs: '4px', sm: '8px', md: '12px', lg: '16px', xl: '24px', '2xl': '32px', '3xl': '48px', '4xl': '64px' },
     // loop: one cycle of a repeating animation (the Skeleton pulse), not a transition.
-    duration: { fast: '120ms', medium: '200ms', slow: '320ms', loop: '2000ms' },
+    duration: { fast: '160ms', medium: '250ms', slow: '400ms', loop: '2000ms' },
     ease: {
       standard: [0.2, 0, 0, 1], // state changes in place: hover, press, color
       enter: [0.05, 0.7, 0.1, 1], // decelerate: things arriving (menus, dialogs)
       exit: [0.3, 0, 0.8, 0.15], // accelerate: things leaving
     },
-    scale: { pressed: 0.97 },
+    scale: { pressed: 0.96 },
     // Opacity by role, three steps and no free scale. Never used to make text lighter: secondary text uses the text
     // tokens, which keep their contrast. pending: content kept on screen while the next content loads (primary text
     // under it still reaches 4.5:1 in both modes). disabled: non-text content in a disabled control (a swatch, an

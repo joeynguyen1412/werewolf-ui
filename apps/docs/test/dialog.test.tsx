@@ -55,9 +55,11 @@ describe("Dialog", () => {
     expect(classes.has("shadow-high")).toBe(true)
     expect(classes.has("rounded-page")).toBe(true)
     expect(classes.has("bg-background-raised")).toBe(true)
-    // No open/close animation yet, so no transition classes that would do nothing.
-    expect(classes.has("duration-slow")).toBe(false)
-    expect(classes.has("ease-enter")).toBe(false)
+    // Open animation on the Sheet pattern: fades in, scales in only when the user allows motion. It closes at once.
+    expect(classes.has("duration-slow")).toBe(true)
+    expect(classes.has("ease-enter")).toBe(true)
+    expect(classes.has("starting:opacity-0")).toBe(true)
+    expect(classes.has("motion-safe:starting:scale-95")).toBe(true)
   })
 
   test("size sets only the widest the panel gets (full also the height); md is the default", () => {
