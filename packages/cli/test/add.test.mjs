@@ -80,6 +80,22 @@ test('missing generated CSS is rebuilt from the existing seed without changing i
   assert.equal(await app.read('styles/werewolf.css'), core.generateTheme({ seed: { accent: '#7c5cff' } }).artifacts[0].content);
 });
 
+test('public init -> theme -> add preserves customization and refuses edited components', async t => {
+  const { app, io } = await initialized(t);
+  io.installDependencies = async ({ specs }) => { await manifestDependencies(app, specs); return { installed: specs }; };
+  const themed = await runCli(['theme', '--accent', '#7c5cff', '--gray-tint', '0.25', '--radius-base', '6px', '--yes', '--json'], io);
+  assert.equal(themed.exitCode, 0, JSON.stringify(themed));
+  const before = await Promise.all(['tokens/seed.json', 'styles/werewolf.css'].map(file => app.read(file)));
+  assert.equal((await runCli(['add', 'button', 'input', 'dialog', '--yes'], io)).exitCode, 0);
+  await app.write('src/components/ui/button.tsx', await app.read('src/components/ui/button.tsx') + '\n// Consumer-owned edit\n');
+  assert.deepEqual((await runCli(['init', '--yes'], io)).result.data.changedFiles, []);
+  assert.equal((await runCli(['add', 'button', '--yes'], io)).result.diagnostics[0].code, 'WW_CONFLICT');
+  assert.equal((await runCli(['add', 'dialog', '--yes'], io)).result.diagnostics[0].code, 'WW_CONFLICT');
+  assert.equal((await runCli(['add', 'input', '--yes'], io)).exitCode, 0);
+  assert.deepEqual(await Promise.all(['tokens/seed.json', 'styles/werewolf.css'].map(file => app.read(file))), before);
+  assert.match(await app.read('src/components/ui/button.tsx'), /Consumer-owned edit/);
+});
+
 for (const file of [null, 'tokens/seed.json', '.werewolf/managed.json']) {
   test(`uninitialized or partial init (${file}) fails with init remediation`, async t => {
     const app = file ? (await initialized(t)).app : await consumer(t);

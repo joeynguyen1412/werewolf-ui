@@ -1,0 +1,44 @@
+import { WerewolfError } from '../../../core/src/errors.mjs';
+import { seedChoices } from '../seed.mjs';
+import { readPlanFile, applyWritePlan } from '../write-plan.mjs';
+import { readManagedFiles, managedConflict, managedLedger } from '../managed-files.mjs';
+
+function updatedSeed(before, choices, defaults) {
+  const text = before.toString('utf8');
+  const document = JSON.parse(text.replace(/^\uFEFF/, ''));
+  let changed = false;
+  for (const [field, value] of Object.entries(choices)) {
+    if (document.seed[field]?.$value === value) continue;
+    document.seed[field] = { ...(document.seed[field] ?? defaults.seed[field]), $value: value };
+    changed = true;
+  }
+  if (!changed) return before;
+  const newline = text.includes('\r\n') ? '\r\n' : '\n';
+  return Buffer.from((text.startsWith('\uFEFF') ? '\uFEFF' : '') + JSON.stringify(document, null, 2).replaceAll('\n', newline) + newline);
+}
+
+export async function planTheme({ project, core, choices }) {
+  const { root } = project;
+  const config = Object.fromEntries(['seed', 'output'].map(key => [key, project.config[key].replaceAll('\\', '/')]));
+  if (!config.output.endsWith('.css')) throw new WerewolfError('WW_PROJECT_CONFIG', 'Theme output must be a generated .css file. Select a stylesheet path in werewolf.json, separate from unrelated configuration.', { exitCode: 2 });
+  if (!choices || !Object.keys(choices).length) throw new WerewolfError('WW_ARGUMENT', 'Choose at least one theme option: npx werewolf-ui theme --accent "<hex>".', { exitCode: 2 });
+  const configBefore = await readPlanFile(root, 'werewolf.json');
+  const seedBefore = await readPlanFile(root, config.seed);
+  const ledger = await readManagedFiles(root);
+  if (configBefore === null || seedBefore === null || ledger.before === null) throw new WerewolfError('WW_NOT_INITIALIZED', 'Initialize the selected app first: npx werewolf-ui init --yes.');
+  const generated = core.generateTheme({ seed: { ...seedChoices(seedBefore), ...choices } });
+  const seedAfter = updatedSeed(seedBefore, choices, core.getInitAssets().seed);
+  const output = { path: config.output, before: await readPlanFile(root, config.output),
+    after: Buffer.from(generated.artifacts.find(file => file.path === 'web/tailwind.css').content), ownership: 'generated' };
+  const conflicts = managedConflict(output, ledger.hashes).map(item => ({ ...item,
+    message: `Generated CSS has edits or is unrecorded. Preserve them or explicitly select --overwrite ${item.path}.` }));
+  return { files: [
+    { path: 'werewolf.json', before: configBefore, after: configBefore, ownership: 'user-managed-block' },
+    { path: config.seed, before: seedBefore, after: seedAfter, ownership: 'user-managed-block' },
+    output, managedLedger(ledger, [output]),
+  ], conflicts };
+}
+
+export async function theme({ project, core, choices, overwrite = [] }, io = {}) {
+  return applyWritePlan({ project, plan: await planTheme({ project, core, choices }), overwrite }, io);
+}

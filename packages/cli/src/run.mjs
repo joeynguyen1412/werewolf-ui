@@ -4,6 +4,7 @@ import { WerewolfError } from '../../core/src/errors.mjs';
 import { detectProject } from './project.mjs';
 import { init } from './commands/init.mjs';
 import { add } from './commands/add.mjs';
+import { theme } from './commands/theme.mjs';
 import { writeOutput } from './output.mjs';
 
 const HELP = [
@@ -15,30 +16,38 @@ const HELP = [
   '       npx werewolf-ui add <name...> [--cwd <path>] [--package-manager npm|pnpm|yarn|bun]',
   '         [--overwrite <component-path>] [--yes] [--json]',
   'Add preserves custom themes and refuses differing components without explicit overwrite.',
-  'Theme, lint, docs and MCP commands are planned.',
+  '       npx werewolf-ui theme [--accent <hex>] [--gray-tint <0..1>] [--radius-base <preset|px>]',
+  '         [--cwd <path>] [--overwrite <generated-path>] [--yes] [--json]',
+  'Theme preserves omitted choices and seed metadata. Edited CSS requires explicit overwrite.',
+  'Lint, native export, docs and MCP commands are planned.',
 ].join('\n');
 const OPTIONS = { '--cwd': 'cwd', '--css': 'css', '--seed': 'seed', '--output': 'output', '--package-manager': 'packageManager' };
+
+const THEME_OPTIONS = { '--accent': 'accent', '--gray-tint': 'gray-tint', '--radius-base': 'radius-base' };
 
 function parseArguments(argv) {
   const args = argv.filter(arg => arg !== '--yes' && arg !== '--json');
   const command = args[0] === '--version' ? 'version' : args[0] === '--help' || args[0] === '-h' || !args.length ? 'help' : args[0];
   if (['help', 'version'].includes(command) && args.length <= 1 && (!args.length || args[0].startsWith('-'))) return { command };
-  if (!['init', 'add'].includes(command)) throw new WerewolfError('WW_COMMAND', `Unsupported command or arguments: ${args.join(' ')}. Run npx werewolf-ui --help.`, { exitCode: 2 });
-  const options = { command, overrides: {}, overwrite: [], names: [] };
+  if (!['init', 'add', 'theme'].includes(command)) throw new WerewolfError('WW_COMMAND', `Unsupported command or arguments: ${args.join(' ')}. Run npx werewolf-ui --help.`, { exitCode: 2 });
+  const options = { command, overrides: {}, overwrite: [], names: [], choices: {} };
   const seen = new Set();
   for (let index = 1; index < args.length; index++) {
     const flag = args[index];
     if (command === 'add' && !flag.startsWith('-')) { options.names.push(flag); continue; }
     if (command === 'add' && !['--cwd', '--package-manager', '--overwrite'].includes(flag)) throw new WerewolfError('WW_ARGUMENT', `Unknown add option: ${flag}. Run npx werewolf-ui --help.`, { exitCode: 2 });
-    if (!Object.hasOwn(OPTIONS, flag) && flag !== '--overwrite') throw new WerewolfError('WW_ARGUMENT', `Unknown ${command} option: ${flag}. Run npx werewolf-ui --help.`, { exitCode: 2 });
+    if (command === 'theme' && !['--cwd', '--overwrite', ...Object.keys(THEME_OPTIONS)].includes(flag)) throw new WerewolfError('WW_ARGUMENT', `Unknown theme option: ${flag}. Run npx werewolf-ui --help.`, { exitCode: 2 });
+    if (!Object.hasOwn(OPTIONS, flag) && !(command === 'theme' && Object.hasOwn(THEME_OPTIONS, flag)) && flag !== '--overwrite') throw new WerewolfError('WW_ARGUMENT', `Unknown ${command} option: ${flag}. Run npx werewolf-ui --help.`, { exitCode: 2 });
     const value = args[++index];
     if (!value || value.startsWith('--') || (flag !== '--overwrite' && seen.has(flag))) throw new WerewolfError('WW_ARGUMENT', `${flag} needs one explicit value and cannot be repeated.`, { exitCode: 2 });
     seen.add(flag);
     if (flag === '--overwrite') options.overwrite.push(value);
     else if (flag === '--cwd') options.cwd = value;
+    else if (command === 'theme') options.choices[THEME_OPTIONS[flag]] = flag === '--gray-tint' ? (value.trim() ? Number(value) : NaN) : value;
     else options.overrides[OPTIONS[flag]] = value;
   }
   if (command === 'add' && !options.names.length) throw new WerewolfError('WW_ARGUMENT', 'Choose one or more components: npx werewolf-ui add button input.', { exitCode: 2 });
+  if (command === 'theme' && !Object.keys(options.choices).length) throw new WerewolfError('WW_ARGUMENT', 'Choose at least one theme option: npx werewolf-ui theme --accent \"<hex>\".', { exitCode: 2 });
   return options;
 }
 
@@ -48,6 +57,7 @@ async function dispatch(options, io) {
   const project = await detectProject({ cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), overrides: options.overrides });
   const core = io.core ?? await createCore({ dataUrl: io.dataUrl ?? new URL('../data/manifest.json', import.meta.url) });
   if (options.command === 'add') return add({ project, core, names: options.names, overwrite: options.overwrite }, io);
+  if (options.command === 'theme') return theme({ project, core, choices: options.choices, overwrite: options.overwrite }, io);
   return init({ project, core, overwrite: options.overwrite });
 }
 

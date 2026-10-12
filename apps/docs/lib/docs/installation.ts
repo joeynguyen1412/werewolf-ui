@@ -43,8 +43,8 @@ const copy: Translated<Copy> = {
       text: "Use the accent picker in the header, then copy or download the file and replace `styles/werewolf.css`.",
     },
     coming: {
-      title: "6. Coming",
-      text: "`npx werewolf-ui init` sets up the tokens and the design skill in one step, and `npx werewolf-ui add <name>` replaces step 2.",
+      title: "6. Local CLI alpha",
+      text: "Local init, add and theme are implemented for review. This package is not published. Build and install a local tarball from the repository before running these commands. The public registry flow above remains available.",
     },
     byHand: "Prefer to set it up by hand? [Download tokens.css](/tokens.css).",
   },
@@ -72,8 +72,8 @@ const copy: Translated<Copy> = {
       text: "Dùng ô chọn màu trên header, rồi copy hoặc tải file về và thay `styles/werewolf.css`.",
     },
     coming: {
-      title: "6. Sắp có",
-      text: "`npx werewolf-ui init` sẽ cài token và design skill trong một bước, và `npx werewolf-ui add <name>` sẽ thay cho bước 2.",
+      title: "6. Local CLI alpha",
+      text: "Local init, add and theme are implemented for review. This package is not published. Build and install a local tarball from the repository before running these commands. The public registry flow above remains available.",
     },
     byHand: "Muốn tự cài tay? [Tải tokens.css](/tokens.css).",
   },
@@ -128,7 +128,12 @@ export function installationDoc(lang: Lang): Doc {
       {
         id: "coming",
         title: c.coming.title,
-        blocks: [{ type: "p", text: c.coming.text }],
+        blocks: [
+          { type: "p", text: c.coming.text },
+          { type: "code", lang: "bash", code: 'npx werewolf-ui init --yes --json\nnpx werewolf-ui add button input dialog --yes --json\nnpx werewolf-ui theme --accent "<hex>" --yes --json' },
+          { type: "p", text: "The alpha requires Node 20+, React 19 and Tailwind CSS v4 in a Next.js app-router or Vite React TypeScript app with compiler aliases. Use --cwd to select the app. Init installs tokens, their CSS import and agent rules. Component APIs remain draft. Lint, MCP and native CLI export remain planned." },
+          { type: "p", text: "Theme preserves omitted choices and seed metadata; --yes never overwrites user edits. Edited generated CSS requires its exact --overwrite path. Add preserves existing theme bytes and refuses differing components, including dependencies, without explicit component overwrite. Read the CLI README for rollback limits and local tarball instructions." },
+        ],
       },
     ],
     outro: c.byHand,

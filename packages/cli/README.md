@@ -6,11 +6,12 @@ The help/version scaffold and offline catalog shipped on the repository's main
 branch in PR #117. Pure core theme generation shipped in PR #118.
 The portable token writer shipped in PR #119. B1 project detection, config,
 path policy and package-manager adapters shipped in PR #120. B2 idempotent init
-and reversible consumer writes shipped in PR #121. B3 component installation is
-implemented in the current PR, pending review.
+and reversible consumer writes shipped in PR #121. B3 component installation
+shipped in PR #123. B4 persistent themes and packed app acceptance are implemented
+in the current PR, pending review.
 
-The CLI supports help, version, init and add with optional `--yes` and `--json`.
-Theme, lint, docs and MCP commands remain planned. An unavailable
+The CLI supports help, version, init, add and theme with optional `--yes` and `--json`.
+Lint, docs, native CLI export and MCP commands remain planned. An unavailable
 command returns `WW_COMMAND` and exit code 2.
 
 After building and installing the local tarball:
@@ -20,6 +21,7 @@ npx werewolf-ui --help
 npx werewolf-ui --version --json
 npx werewolf-ui init --yes --json
 npx werewolf-ui add button input dialog --yes --json
+npx werewolf-ui theme --accent "<hex>" --gray-tint 0.25 --radius-base 6px --yes --json
 ```
 
 The package contains an offline, versioned catalog: handwritten component
@@ -46,7 +48,7 @@ choices from the manifest and requires a non-empty list of unique platforms.
 It validates and formats every requested artifact before creating directories.
 Data and contrast failures leave existing files untouched; filesystem write
 failures can leave partial output. B2 consumer init uses the reversible write
-planner described below. CLI theme commands remain planned for B4.
+planner described below. B4 theme uses the same planner for seed and CSS.
 
 The writer's serialization dependencies are bundled, with their license texts
 and notices in `dist/THIRD-PARTY-NOTICES.txt`. No runtime dependency installation
@@ -148,7 +150,7 @@ B3 add requires an initialized app. Missing config, seed or ownership record ret
 WW_NOT_INITIALIZED with the npx werewolf-ui init action. It resolves one or more
 component names and their registry dependencies in topological order, once per
 item. Utility and token registry items are local files, never external packages.
-Component APIs remain draft. Theme, lint and MCP commands remain planned.
+Component APIs remain draft. Lint and MCP commands remain planned.
 
 Add maps UI, lib and hooks source into the configured compiler aliases and
 directories. It parses source and edits only module specifiers under the known
@@ -195,6 +197,58 @@ ship in dist/THIRD-PARTY-NOTICES.txt. The parser is bundled into the executable,
 so consumers do not resolve an unpublished workspace or parser package at runtime.
 The local tarball regression runs actual npm installation, repeated add and edited
 component refusal outside the repository. Real installs across all four managers
-and complete rendered app acceptance remain later delivery tasks.
+remain part of E3. B4 packed app acceptance covers npm in both supported layouts.
+
+B4 theme requires an initialized consumer app and at least one of --accent,
+--gray-tint or --radius-base. Accent is a 3 or 6 digit hex, gray tint is a finite
+number from 0 to 1, and radius is sharp, default, pill or a non-negative px value.
+Use --cwd to select the consumer root. Stored config supplies the seed and output
+paths; output must be a generated .css file. It never writes the repository seed.
+
+Only requested $value fields change. Omitted choices, descriptions, extensions,
+group metadata, BOM and newline style survive. An equivalent repeat keeps exact
+seed bytes and writes nothing. Both modes and engine checks complete before
+mutation. The seed, CSS and ownership hash commit together through B2 rollback;
+config bytes and physical targets remain guarded. This is in-process rollback,
+not crash recovery.
+
+Edited or unrecorded differing output returns WW_CONFLICT at its exact path,
+with no seed write. After reviewing a generated stylesheet for replacement:
+
+```bash
+npx werewolf-ui theme --accent "<hex>" --overwrite styles/werewolf.css --yes --json
+```
+
+Only the generated output in this request can be selected. Seed, config, app CSS,
+agent instructions, ownership records and components cannot be selected by theme.
+--yes never discards edits. Init after theme is idempotent; add keeps the custom
+seed and CSS. An edited component also conflicts when it is a dependency of a
+requested component.
+
+To build and install a local tarball (the package is not published):
+
+```bash
+npm ci
+npm run build:cli
+npm pack --workspace werewolf-ui --pack-destination /absolute/path/to/output
+cd /absolute/path/to/consumer
+npm install /absolute/path/to/output/werewolf-ui-0.1.0-alpha.0.tgz --engine-strict
+```
+
+The supported alpha layouts are Next.js app-router (app or src/app) and Vite React
+TypeScript, with Node 20+, React 19, Tailwind CSS v4 and existing compiler aliases.
+B4's retained-app acceptance creates both real apps, installs the local tarball,
+runs init -> add button input dialog -> theme, checks customization and conflicts,
+and builds both apps:
+
+```bash
+npm run build:cli
+node packages/cli/scripts/acceptance.mjs
+```
+
+The script prints temporary app paths and retains them for browser inspection.
+It uses actual npm dependency installs; it does not run in the default unit suite.
+See [B4 evidence](../../docs/evidence/cli-theme-b4/README.md) for rendered controls
+and check results. The real four-manager and OS release matrix remains E3.
 
 Proprietary. All rights reserved.
