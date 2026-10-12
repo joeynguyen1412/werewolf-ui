@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { InfoIcon } from "@phosphor-icons/react"
+import { IconInfoCircle } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Tooltip } from "@/registry/werewolf/ui/tooltip"
@@ -78,7 +78,7 @@ function LabelInfo({ content, label }: { content: React.ReactNode; label: string
           setOpen((o) => !o)
         }}
       >
-        <InfoIcon size={16} weight="regular" />
+        <IconInfoCircle size={16} />
       </button>
     </Tooltip>
   )

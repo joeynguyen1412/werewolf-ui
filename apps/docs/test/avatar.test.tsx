@@ -4,7 +4,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { UserIcon } from "@phosphor-icons/react"
+import { IconUser } from "@tabler/icons-react"
 
 import spec from "../../../components/avatar.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
@@ -65,7 +65,7 @@ describe("Avatar", () => {
   test("an icon fallback is 12, 16 or 20px by size, unless it sets its own size", () => {
     const px = { sm: "size-3", md: "size-4", lg: "size-5" }
     for (const size of sizes) expect(avatarVariants({ size }).split(/\s+/)).toContain(`[&_svg:not([class*='size-'])]:${px[size]}`)
-    expect(html(<Avatar alt="Guest"><UserIcon size={16} weight="regular" /></Avatar>)).toContain("<svg")
+    expect(html(<Avatar alt="Guest"><IconUser size={16} /></Avatar>)).toContain("<svg")
   })
 
   test("className overrides the conflicting class instead of stacking", () => {

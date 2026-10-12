@@ -3,7 +3,7 @@ import * as React from "react"
 import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { MagnifyingGlassIcon, TrayIcon } from "@phosphor-icons/react/ssr"
+import { IconSearch, IconInbox } from "@tabler/icons-react"
 import { describe, expect, test } from "vitest"
 
 import spec from "../../../components/empty-state.spec.json"
@@ -40,7 +40,7 @@ describe("EmptyState", () => {
   })
 
   test("description, decorative icon and actions appear only when supplied", () => {
-    const section = sectionFor(<EmptyState title="No matches" description="Try another search." icon={<TrayIcon size={20} weight="regular" />} action={<Link href="#all">View all</Link>} />)
+    const section = sectionFor(<EmptyState title="No matches" description="Try another search." icon={<IconInbox size={20} />} action={<Link href="#all">View all</Link>} />)
     expect(section.querySelector('[data-slot="empty-state-description"]')?.textContent).toBe("Try another search.")
     expect(section.querySelector('[data-slot="empty-state-icon"]')?.getAttribute("aria-hidden")).toBe("true")
     expect(section.querySelector('[data-slot="empty-state-actions"] a')?.getAttribute("href")).toBe("#all")
@@ -72,7 +72,7 @@ describe("EmptyState", () => {
 
 describe("EmptyState spec", () => {
   test("every bound token appears on its part", () => {
-    const section = sectionFor(<EmptyState title="No projects" description="Create one." icon={<TrayIcon size={20} weight="regular" />} action={<Button>Create project</Button>} />)
+    const section = sectionFor(<EmptyState title="No projects" description="Create one." icon={<IconInbox size={20} />} action={<Button>Create project</Button>} />)
     for (const binding of bindingsFor(emptyStateSpec, {})) {
       const part = binding.part === "root" ? section : section.querySelector(`[data-slot="empty-state-${binding.part}"]`)
       expect(part?.classList.contains(binding.className), `${binding.part}.${binding.property}`).toBe(true)
@@ -80,7 +80,7 @@ describe("EmptyState spec", () => {
   })
 
   test("every token class has a binding", () => {
-    const section = sectionFor(<EmptyState title="No projects" description="Create one." icon={<TrayIcon size={20} weight="regular" />} action={<span>Create project</span>} />)
+    const section = sectionFor(<EmptyState title="No projects" description="Create one." icon={<IconInbox size={20} />} action={<span>Create project</span>} />)
     const bound = new Set(bindingsFor(emptyStateSpec, {}).map((binding) => binding.className))
     const elements = [section, ...section.querySelectorAll('[data-slot^="empty-state-"]')]
     // text-center positions text without selecting a token color or type scale.
@@ -90,7 +90,7 @@ describe("EmptyState spec", () => {
 
   test("first-use and filtered-results examples render in the JSX subset", () => {
     for (const example of emptyStateSpec.examples) {
-      const out = html(<>{renderJsx(parseJsx(example.code), { components: { EmptyState, Link, Button, TrayIcon, MagnifyingGlassIcon } })}</>)
+      const out = html(<>{renderJsx(parseJsx(example.code), { components: { EmptyState, Link, Button, IconInbox, IconSearch } })}</>)
       expect(out).toContain('data-slot="empty-state"')
     }
   })

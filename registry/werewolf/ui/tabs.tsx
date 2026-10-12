@@ -65,7 +65,7 @@ const tabsTriggerVariants = cva(
         segmented: "rounded-inner aria-selected:bg-background-raised aria-selected:shadow-low",
       },
       // Text and icons step like Button (13px text in sm, 14px in md and lg, 16px in xl; 16px icons up to lg, 20px in
-      // xl), padding one step tighter than Button. Icon sizes must match the size prop passed to the Phosphor icon
+      // xl), padding one step tighter than Button. Icon sizes must match the size prop passed to the icon
       // (DESIGN.md 9.1), because CSS width and height override the icon's own attributes.
       size: {
         sm: "gap-xs px-sm text-sm [&_svg:not([class*='size-'])]:size-4",

@@ -40,7 +40,7 @@
     "item": "SidebarItem: one destination, a link with href, a button without one, or any element with asChild. At least the md control height, 14px medium text, a Badge after the label with count. On the icon rail an item with an icon is a square of the md control height.",
     "current": "The active item, the page the user is on: the muted accent fill with its strong text.",
     "currentIcon": "The active item's icon in the accent icon color, at the fill weight.",
-    "icon": "The item's leading Phosphor icon at 20px, regular weight, filled on the active item.",
+    "icon": "The item's leading Tabler icon at 20px; leadingIconOn (the *Filled variant) replaces it on the active item.",
     "trigger": "SidebarTrigger: one ghost icon button that collapses the sidebar on md and up and opens the Sheet below it, named by its label. With collapsible none it shows only below md."
   },
   "props": {
@@ -101,7 +101,11 @@
     },
     "leadingIcon": {
       "type": "node",
-      "description": "Set on SidebarItem. The Phosphor icon before the label, 20px regular; the active item renders it filled."
+      "description": "Set on SidebarItem. The Tabler icon before the label, 20px."
+    },
+    "leadingIconOn": {
+      "type": "node",
+      "description": "Set on SidebarItem. The filled-variant icon (Tabler *Filled, e.g. IconHomeFilled) shown on the active item instead of leadingIcon."
     },
     "disabled": {
       "type": "boolean",
@@ -222,12 +226,12 @@
   "examples": [
     {
       "title": "App navigation",
-      "code": "<SidebarProvider>\n  <SidebarTrigger label=\"Toggle navigation\" />\n  <Sidebar>\n    <SidebarHeader>\n      <p className=\"px-sm font-sans text-md font-medium text-text-primary\">Acme</p>\n    </SidebarHeader>\n    <SidebarContent>\n      <SidebarSection label=\"Workspace\">\n        <SidebarItem active leadingIcon={<HouseIcon size={20} weight=\"regular\" />} href=\"#\">\n          Overview\n        </SidebarItem>\n        <SidebarItem leadingIcon={<ChartLineIcon size={20} weight=\"regular\" />} href=\"#\">\n          Reports\n        </SidebarItem>\n      </SidebarSection>\n      <SidebarSection label=\"Account\">\n        <SidebarItem leadingIcon={<GearSixIcon size={20} weight=\"regular\" />} count={2} href=\"#\">\n          Settings\n        </SidebarItem>\n      </SidebarSection>\n    </SidebarContent>\n    <SidebarFooter>\n      <Button variant=\"secondary\" className=\"w-full\">Invite people</Button>\n    </SidebarFooter>\n  </Sidebar>\n</SidebarProvider>"
+      "code": "<SidebarProvider>\n  <SidebarTrigger label=\"Toggle navigation\" />\n  <Sidebar>\n    <SidebarHeader>\n      <p className=\"px-sm font-sans text-md font-medium text-text-primary\">Acme</p>\n    </SidebarHeader>\n    <SidebarContent>\n      <SidebarSection label=\"Workspace\">\n        <SidebarItem active leadingIcon={<IconHome size={20}/>} href=\"#\">\n          Overview\n        </SidebarItem>\n        <SidebarItem leadingIcon={<IconChartLine size={20}/>} href=\"#\">\n          Reports\n        </SidebarItem>\n      </SidebarSection>\n      <SidebarSection label=\"Account\">\n        <SidebarItem leadingIcon={<IconSettings size={20}/>} count={2} href=\"#\">\n          Settings\n        </SidebarItem>\n      </SidebarSection>\n    </SidebarContent>\n    <SidebarFooter>\n      <Button variant=\"secondary\" className=\"w-full\">Invite people</Button>\n    </SidebarFooter>\n  </Sidebar>\n</SidebarProvider>"
     },
     {
       "title": "Offcanvas with a trigger",
       "description": "collapsible offcanvas hides the sidebar on desktop; the trigger toggles it and opens the Sheet on a small screen.",
-      "code": "<SidebarProvider collapsible=\"offcanvas\" defaultCollapsed>\n  <SidebarTrigger label=\"Toggle navigation\" />\n  <Sidebar>\n    <SidebarContent>\n      <SidebarSection label=\"Menu\">\n        <SidebarItem leadingIcon={<SquaresFourIcon size={20} weight=\"regular\" />} active>\n          Projects\n        </SidebarItem>\n      </SidebarSection>\n    </SidebarContent>\n  </Sidebar>\n</SidebarProvider>"
+      "code": "<SidebarProvider collapsible=\"offcanvas\" defaultCollapsed>\n  <SidebarTrigger label=\"Toggle navigation\" />\n  <Sidebar>\n    <SidebarContent>\n      <SidebarSection label=\"Menu\">\n        <SidebarItem leadingIcon={<IconLayoutGrid size={20}/>} leadingIconOn={<IconLayoutGridFilled size={20}/>} active>\n          Projects\n        </SidebarItem>\n      </SidebarSection>\n    </SidebarContent>\n  </Sidebar>\n</SidebarProvider>"
     }
   ]
 }

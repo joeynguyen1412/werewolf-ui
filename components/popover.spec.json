@@ -130,7 +130,7 @@
     {
       "title": "Next to an edge",
       "description": "align end keeps the panel on screen when the trigger sits at the right of a toolbar.",
-      "code": "<Popover>\n  <PopoverTrigger asChild>\n    <Button variant=\"secondary\" iconOnly aria-label=\"Filters\">\n      <ListIcon size={16} weight=\"regular\" />\n    </Button>\n  </PopoverTrigger>\n  <PopoverContent align=\"end\" aria-label=\"Filters\" className=\"flex flex-col gap-md\">\n    <Checkbox label=\"Only my projects\" />\n    <Checkbox label=\"Show archived\" />\n  </PopoverContent>\n</Popover>"
+      "code": "<Popover>\n  <PopoverTrigger asChild>\n    <Button variant=\"secondary\" iconOnly aria-label=\"Filters\">\n      <IconList size={16} />\n    </Button>\n  </PopoverTrigger>\n  <PopoverContent align=\"end\" aria-label=\"Filters\" className=\"flex flex-col gap-md\">\n    <Checkbox label=\"Only my projects\" />\n    <Checkbox label=\"Show archived\" />\n  </PopoverContent>\n</Popover>"
     }
   ]
 }

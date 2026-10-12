@@ -26,7 +26,7 @@
   },
   "anatomy": {
     "root": "The trigger button: the same field look as Input md.",
-    "icon": "A decorative Phosphor CalendarBlank icon at the start, 16px, regular, secondary.",
+    "icon": "A decorative Tabler Calendar icon at the start, 16px, secondary.",
     "label": "The picked date, formatted long; in range mode both ends in the medium format joined by an en dash (one date for a one-day range); or the placeholder in secondary text.",
     "content": "The Popover that holds a Calendar."
   },

@@ -2,7 +2,7 @@
 // Markup and token bindings: a description list of label and value pairs, in two orientations.
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, test } from "vitest"
-import { CalendarBlankIcon } from "@phosphor-icons/react"
+import { IconCalendar } from "@tabler/icons-react"
 
 import spec from "../../../components/metadata.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
@@ -33,7 +33,7 @@ function dom(node: React.ReactElement) {
   return host
 }
 
-const icon = <CalendarBlankIcon size={16} weight="regular" />
+const icon = <IconCalendar size={16} />
 
 describe("Metadata markup", () => {
   test("a description list: each item is a div with the label in a dt and the value in a dd", () => {

@@ -23,7 +23,7 @@
   },
   "anatomy": {
     "root": "The pill: soft hue fill, radius-full, compact type, 20px tall. Text in a paragraph with a Token uses leading-5.",
-    "icon": "Optional Phosphor icon before the label, weight regular, 12px.",
+    "icon": "Optional Tabler icon before the label, 12px.",
     "swatch": "Optional 12px circle filled with the token color, with a border-strong edge.",
     "avatar": "Optional Avatar before the label, drawn at 16px with 12px initials and pulled into the pill's padding, so the token stays 20px tall. Solid, since the soft fill would not stand out on the pill.",
     "remove": "Optional remove button at the end: a 16px circle around a 12px X in the token's hue. Neutral hover and pressed overlays, focus ring.",
@@ -225,7 +225,7 @@
     },
     {
       "title": "With icon",
-      "code": "<Token>\n  <RulerIcon size={12} weight=\"regular\" />\n  size-element-md\n</Token>"
+      "code": "<Token>\n  <IconRuler size={12} />\n  size-element-md\n</Token>"
     },
     {
       "title": "Removable",

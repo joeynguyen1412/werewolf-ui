@@ -82,11 +82,11 @@
   "examples": [
     {
       "title": "First use",
-      "code": "<EmptyState title=\"No projects yet\" description=\"Create a project to keep your ideas and files together.\" icon={<TrayIcon size={20} weight=\"regular\" />} action={<Button>Create project</Button>} />"
+      "code": "<EmptyState title=\"No projects yet\" description=\"Create a project to keep your ideas and files together.\" icon={<IconInbox size={20} />} action={<Button>Create project</Button>} />"
     },
     {
       "title": "Filtered results",
-      "code": "<EmptyState title=\"No matching projects\" description=\"Try another search or clear the filters to see all projects.\" icon={<MagnifyingGlassIcon size={20} weight=\"regular\" />} action={<Link href=\"#all-projects\">View all projects</Link>} />"
+      "code": "<EmptyState title=\"No matching projects\" description=\"Try another search or clear the filters to see all projects.\" icon={<IconSearch size={20} />} action={<Link href=\"#all-projects\">View all projects</Link>} />"
     }
   ]
 }

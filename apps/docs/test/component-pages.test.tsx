@@ -70,7 +70,7 @@ describe("component page previews", () => {
     const code = previewCode(tree)
     expect(code).toContain("<SidebarTrigger")
     expect(code).toContain("defaultCollapsed")
-    expect(code).toContain("leadingIcon={<HouseIcon")
+    expect(code).toContain("leadingIcon={<IconHome")
     expect(code).not.toContain("count={0}")
     const markup = renderToStaticMarkup(<>{renderJsx(tree, { components: scopeComponents })}</>)
     expect(markup).toContain('data-collapsed="true"')

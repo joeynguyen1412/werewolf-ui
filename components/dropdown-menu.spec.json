@@ -48,8 +48,8 @@
     "menu": "DropdownMenu. Holds the open state; renders nothing itself.",
     "trigger": "DropdownMenuTrigger: the button that opens the menu, usually a Button with asChild.",
     "content": "DropdownMenuContent: the floating list on the raised surface, at least 192px wide, the same surface as Select's list. It scrolls when it is taller than the screen minus spacing-sm at the top and bottom.",
-    "icon": "The leading icon of an item (leadingIcon), Phosphor, 16px, regular.",
-    "indicator": "The check of a DropdownMenuCheckboxItem (Phosphor check, 16px, regular) or the 6px dot of a DropdownMenuRadioItem, before the label.",
+    "icon": "The leading icon of an item (leadingIcon), Tabler icons, 16px.",
+    "indicator": "The check of a DropdownMenuCheckboxItem (Tabler check, 16px) or the 6px dot of a DropdownMenuRadioItem, before the label.",
     "groupLabel": "DropdownMenuLabel: the heading of a group, one step smaller than an item, in secondary text.",
     "separator": "DropdownMenuSeparator: a line across the full menu between two groups.",
     "shortcut": "The shortcut at the end of an item (shortcut or DropdownMenuShortcut): 12px mono in tertiary text."
@@ -121,7 +121,7 @@
     },
     "leadingIcon": {
       "type": "node",
-      "description": "Set on DropdownMenuItem. A decorative 16px icon before the label: <PencilSimpleIcon size={16} weight=\"regular\" />."
+      "description": "Set on DropdownMenuItem. A decorative 16px icon before the label: <IconPencil size={16} />."
     },
     "shortcut": {
       "type": "string",
@@ -231,7 +231,7 @@
   "examples": [
     {
       "title": "Actions",
-      "code": "<DropdownMenu>\n  <DropdownMenuTrigger asChild>\n    <Button variant=\"secondary\" iconOnly aria-label=\"More actions\">\n      <DotsThreeIcon size={16} weight=\"regular\" />\n    </Button>\n  </DropdownMenuTrigger>\n  <DropdownMenuContent align=\"end\">\n    <DropdownMenuItem leadingIcon={<PencilSimpleIcon size={16} weight=\"regular\" />}>Rename</DropdownMenuItem>\n    <DropdownMenuItem leadingIcon={<CopyIcon size={16} weight=\"regular\" />} shortcut=\"⌘D\">Duplicate</DropdownMenuItem>\n    <DropdownMenuSeparator />\n    <DropdownMenuItem destructive leadingIcon={<TrashIcon size={16} weight=\"regular\" />}>Delete project</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>"
+      "code": "<DropdownMenu>\n  <DropdownMenuTrigger asChild>\n    <Button variant=\"secondary\" iconOnly aria-label=\"More actions\">\n      <IconDots size={16} />\n    </Button>\n  </DropdownMenuTrigger>\n  <DropdownMenuContent align=\"end\">\n    <DropdownMenuItem leadingIcon={<IconPencil size={16} />}>Rename</DropdownMenuItem>\n    <DropdownMenuItem leadingIcon={<IconCopy size={16} />} shortcut=\"⌘D\">Duplicate</DropdownMenuItem>\n    <DropdownMenuSeparator />\n    <DropdownMenuItem destructive leadingIcon={<IconTrash size={16} />}>Delete project</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>"
     },
     {
       "title": "Groups and choices",

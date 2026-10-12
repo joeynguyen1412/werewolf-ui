@@ -123,7 +123,7 @@ An icon next to text that can wrap goes in a box exactly one line tall, so it ce
 // Do
 <div className="flex gap-sm text-body">
   <span className="flex h-[1lh] shrink-0 items-center">
-    <InfoIcon size={16} weight="regular" className="text-icon-secondary" aria-hidden />
+    <IconInfoCircle size={16} className="text-icon-secondary" aria-hidden />
   </span>
   <p>Keys can't be viewed again after you close this dialog.</p>
 </div>

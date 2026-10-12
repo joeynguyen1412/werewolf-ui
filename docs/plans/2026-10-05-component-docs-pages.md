@@ -4,7 +4,7 @@
 
 **Goal:** Every `/components/<name>` page shows Preview, Usage, Variants, Examples, Do and don't, Props (with slots), Anatomy, Accessibility and Install, with "On this page" on the right and no token table.
 **Architecture:** A pure `sectionsFor(spec)` decides which sections render; `ComponentDoc` and the new `OnThisPage` both read it, so the outline always matches the page. Variants come from the spec's enum props through the existing preview templates. Usage text is a hand-written map in the docs app.
-**Tech Stack:** Next.js 16 app router, React 19, Tailwind v4 with Werewolf token classes, Vitest (`renderToStaticMarkup`), Phosphor icons.
+**Tech Stack:** Next.js 16 app router, React 19, Tailwind v4 with Werewolf token classes, Vitest (`renderToStaticMarkup`), Tabler icons.
 
 Spec: [docs/specs/2026-10-05-component-docs-pages-design.md](../specs/2026-10-05-component-docs-pages-design.md)
 
@@ -14,7 +14,7 @@ Spec: [docs/specs/2026-10-05-component-docs-pages-design.md](../specs/2026-10-05
 - Never name another design system, library or product in code, docs, tests or commits (`apps/docs/test/no-references.test.ts`).
 - No token names in plain text or `<code>` in `.tsx` files; token names only inside `<Token className="font-mono">` (`apps/docs/test/token-usage.test.ts`). Usage copy avoids token names.
 - Colors only through token classes (`text-text-success`, `border-border-danger`); no hex, no Tailwind palette, no `dark:`.
-- Icons: Phosphor `Icon`-suffixed names, always `size` and `weight="regular"`.
+- Icons: Tabler `Icon`-prefixed names, always `size`.
 - Breakpoints: Tailwind defaults only (`xl` = 1280px for the right column).
 - Do not lower thresholds or delete checks. Keep `npm test` green.
 - Commands run from the worktree root unless noted. Docs tests: `npm test -w @werewolf-ui/docs`.
@@ -433,7 +433,7 @@ export function OnThisPage({ sections }: { sections: DocSection[] }) {
 "use client"
 
 import * as React from "react"
-import { CheckCircleIcon, CheckIcon, CopyIcon, XCircleIcon } from "@phosphor-icons/react"
+import { IconCircleCheck, IconCheck, IconCopy, IconCircleX } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { Input } from "@/registry/werewolf/ui/input"

@@ -39,7 +39,7 @@
     },
     "leadingIcon": {
       "type": "node",
-      "description": "Set on MetadataItem. Decorative Phosphor icon before the label: size={16} weight=\"regular\". Leave it out for no icon. Give every item in a list an icon, or none."
+      "description": "Set on MetadataItem. Decorative Tabler icon before the label: size={16}. Leave it out for no icon. Give every item in a list an icon, or none."
     }
   },
   "slots": {
@@ -121,7 +121,7 @@
     {
       "title": "With icons",
       "description": "The icon names nothing on its own, so it is hidden from screen readers. Every label gets one, or none does.",
-      "code": "<Metadata className=\"w-full max-w-sm\">\n  <MetadataItem label=\"Status\" leadingIcon={<CircleDashedIcon size={16} weight=\"regular\" />}>\n    <Badge variant=\"warning\">In review</Badge>\n  </MetadataItem>\n  <MetadataItem label=\"Owner\" leadingIcon={<UserIcon size={16} weight=\"regular\" />}>\n    <Avatar alt=\"\" size=\"sm\">AL</Avatar>\n    Ada Lovelace\n  </MetadataItem>\n  <MetadataItem label=\"Due\" leadingIcon={<CalendarBlankIcon size={16} weight=\"regular\" />}>Oct 20, 2026</MetadataItem>\n  <MetadataItem label=\"Tags\" leadingIcon={<TagIcon size={16} weight=\"regular\" />}>\n    <Badge variant=\"blue\">Design</Badge>\n  </MetadataItem>\n</Metadata>"
+      "code": "<Metadata className=\"w-full max-w-sm\">\n  <MetadataItem label=\"Status\" leadingIcon={<IconCircleDashed size={16} />}>\n    <Badge variant=\"warning\">In review</Badge>\n  </MetadataItem>\n  <MetadataItem label=\"Owner\" leadingIcon={<IconUser size={16} />}>\n    <Avatar alt=\"\" size=\"sm\">AL</Avatar>\n    Ada Lovelace\n  </MetadataItem>\n  <MetadataItem label=\"Due\" leadingIcon={<IconCalendar size={16} />}>Oct 20, 2026</MetadataItem>\n  <MetadataItem label=\"Tags\" leadingIcon={<IconTag size={16} />}>\n    <Badge variant=\"blue\">Design</Badge>\n  </MetadataItem>\n</Metadata>"
     },
     {
       "title": "Key facts in a row",

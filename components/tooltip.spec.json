@@ -123,7 +123,7 @@
   "examples": [
     {
       "title": "Default",
-      "code": "<Tooltip content=\"Copy link\">\n  <Button variant=\"secondary\" iconOnly aria-label=\"Copy link\">\n    <LinkIcon size={16} weight=\"regular\" />\n  </Button>\n</Tooltip>"
+      "code": "<Tooltip content=\"Copy link\">\n  <Button variant=\"secondary\" iconOnly aria-label=\"Copy link\">\n    <IconLink size={16} />\n  </Button>\n</Tooltip>"
     },
     {
       "title": "Extra detail",

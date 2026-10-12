@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 // The ssr entry needs no React context, so Spinner stays usable in Server Components (DESIGN.md 9.1).
-import { CircleNotchIcon } from "@phosphor-icons/react/ssr"
+import { IconLoader2 } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -48,7 +48,7 @@ function Spinner({ className, tone = "secondary", size = "md", label = "Loading"
       className={cn(spinnerVariants({ tone, size: s }), className)}
       {...props}
     >
-      <CircleNotchIcon size={SPINNER_ICON_SIZE[s]} weight="regular" aria-hidden="true" className="motion-safe:animate-spin" />
+      <IconLoader2 size={SPINNER_ICON_SIZE[s]} aria-hidden="true" className="motion-safe:animate-spin" />
       <span className="sr-only">{label}</span>
     </span>
   )

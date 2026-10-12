@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CheckCircleIcon, CheckIcon, CopyIcon, XCircleIcon } from "@phosphor-icons/react"
+import { IconCircleCheck, IconCheck, IconCopy, IconCircleX } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { Input } from "@/registry/werewolf/ui/input"
@@ -612,7 +612,7 @@ function GuidelinesSection({ spec }: { spec: ComponentSpec }) {
 function RuleCard({ kind, items }: { kind: "do" | "dont"; items: string[] }) {
   const t = useText()
   if (!items.length) return null
-  const Icon = kind === "do" ? CheckCircleIcon : XCircleIcon
+  const Icon = kind === "do" ? IconCircleCheck : IconCircleX
   return (
     <div
       className={cn(
@@ -623,7 +623,7 @@ function RuleCard({ kind, items }: { kind: "do" | "dont"; items: string[] }) {
       <h3 className="flex items-center gap-sm text-md font-medium text-text-primary">
         <Icon
           size={16}
-          weight="regular"
+         
           aria-hidden
           className={kind === "do" ? "text-text-success" : "text-text-danger"}
         />
@@ -671,7 +671,7 @@ function CopyButton({ code, className }: { code: string; className?: string }) {
   }
   return (
     <Button type="button" variant="secondary" size="sm" onClick={copy} className={className}>
-      {copied ? <CheckIcon size={16} weight="regular" /> : <CopyIcon size={16} weight="regular" />}
+      {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
       {copied ? t.copied : t.copy}
     </Button>
   )

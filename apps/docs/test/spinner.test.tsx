@@ -36,7 +36,7 @@ describe("Spinner markup", () => {
 
   test("it turns only when the user allows motion", () => {
     const svg = html(<Spinner />).match(/<svg[^>]*>/)![0]
-    expect(svg).toContain('class="motion-safe:animate-spin"')
+    expect(svg).toContain('motion-safe:animate-spin')
   })
 
   test("tone current sets no color, so it takes the text color around it", () => {
