@@ -6,10 +6,11 @@ The help/version scaffold and offline catalog shipped on the repository's main
 branch in PR #117. Pure core theme generation shipped in PR #118.
 The portable token writer shipped in PR #119. B1 project detection, config,
 path policy and package-manager adapters shipped in PR #120. B2 idempotent init
-and reversible consumer writes are implemented in the current PR, pending review.
+and reversible consumer writes shipped in PR #121. B3 component installation is
+implemented in the current PR, pending review.
 
-The CLI supports help, version and init with optional `--yes` and `--json`.
-Add, theme, lint, docs and MCP commands remain planned. An unavailable
+The CLI supports help, version, init and add with optional `--yes` and `--json`.
+Theme, lint, docs and MCP commands remain planned. An unavailable
 command returns `WW_COMMAND` and exit code 2.
 
 After building and installing the local tarball:
@@ -18,6 +19,7 @@ After building and installing the local tarball:
 npx werewolf-ui --help
 npx werewolf-ui --version --json
 npx werewolf-ui init --yes --json
+npx werewolf-ui add button input dialog --yes --json
 ```
 
 The package contains an offline, versioned catalog: handwritten component
@@ -91,8 +93,8 @@ or signal and up to 8 KiB of trailing stderr, without writing to CLI stdout.
 Windows launcher resolution is tested with fixtures; real consumer installs
 across package managers remain part of E3.
 
-The two parser dependencies are pinned in the build manifest, with ISC and MIT
-license texts included in the tarball's notices. They are bundled for offline
+The configuration and source parser dependencies are pinned in the build manifest,
+with ISC, MIT and Apache-2.0 license texts included in the tarball's notices. They are bundled for offline
 use, so the tarball does not install them as separate runtime dependencies.
 
 B2 init creates werewolf.json and a default DTCG seed only if absent. A valid
@@ -141,5 +143,58 @@ runCli(argv, io) returns {exitCode,result} without writing to process streams.
 Injected stdout/stderr receive one result; the production bin serializes once.
 JSON is one document on stdout. Success is exit 0, operational conflicts exit 1,
 and invalid options, seeds or project configuration exit 2.
+
+B3 add requires an initialized app. Missing config, seed or ownership record returns
+WW_NOT_INITIALIZED with the npx werewolf-ui init action. It resolves one or more
+component names and their registry dependencies in topological order, once per
+item. Utility and token registry items are local files, never external packages.
+Component APIs remain draft. Theme, lint and MCP commands remain planned.
+
+Add maps UI, lib and hooks source into the configured compiler aliases and
+directories. It parses source and edits only module specifiers under the known
+registry prefix. Directives, package imports (including server icon imports),
+comments, other strings, quote style and surrounding bytes remain intact.
+Unparseable or unmappable source fails before installation.
+
+Add keeps existing seed and stylesheet bytes, including custom CSS. It skips the
+registry token item's default content. Only a missing generated stylesheet is
+rebuilt from the existing seed, with both themes checked first. A missing app
+CSS import needs an explicit init repair; add never performs a hidden init.
+
+Identical component files skip. Any differing component or utility file conflicts,
+even if its bytes match the ownership record from an earlier package version.
+Use an exact path to select each file you have reviewed for replacement:
+
+```bash
+npx werewolf-ui add button --overwrite src/components/ui/button.tsx --yes --json
+```
+
+The selection applies only to component files in this request and a missing
+generated output being restored. It cannot overwrite seed, config, app CSS, agent
+instructions or ownership records. Existing theme edits stay intact.
+
+The internal planAdd({project,core,names}) returns {writes,dependencySpecs,componentNames}.
+Writes use B2's WritePlan and ownership ledger. Conflict, byte, physical-target and
+root-confinement preflight runs before the package manager. Compatible declared
+dependencies skip installation; incompatible declarations and differing exact pins
+return WW_DEPENDENCY_CONFLICT before any subprocess. Ranged and pinned installs
+run separately so the package manager retains exact pins. Equivalent repeated
+adds invoke no installer and write no files.
+
+Dependencies install first, then staged component files commit with byte and
+physical-target guards. Manager failure commits no component files. Diagnostics
+include actual package.json and lockfile changes, inspection failures and bounded
+installer stderr. Failed file commits reuse B2 rollback and report the dependencies
+already installed. File rollback does not undo external installation: manifests,
+lockfiles and node_modules may retain changes. Review the diagnostics before
+retrying; the CLI does not delete node_modules or regenerate unrelated lockfiles.
+
+B3 adds a pinned source parser build dependency, typescript 5.9.3 (Apache-2.0),
+already present in the docs workspace. Its license and third-party notice text
+ship in dist/THIRD-PARTY-NOTICES.txt. The parser is bundled into the executable,
+so consumers do not resolve an unpublished workspace or parser package at runtime.
+The local tarball regression runs actual npm installation, repeated add and edited
+component refusal outside the repository. Real installs across all four managers
+and complete rendered app acceptance remain later delivery tasks.
 
 Proprietary. All rights reserved.
