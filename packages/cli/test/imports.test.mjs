@@ -5,7 +5,7 @@ import { remapImports } from '../src/imports.mjs';
 const aliases = { ui: '~/controls', lib: '~/shared', hooks: '~/hooks' };
 
 test('rewrites only parsed registry module specifiers and preserves all other bytes', () => {
-  const source = `"use client";\r\n// import x from "@/registry/werewolf/ui/button"\r\nimport { XIcon } from '@phosphor-icons/react/ssr';\r\nimport type { ButtonProps } from '@/registry/werewolf/ui/button';\r\nexport { cn } from "@/registry/werewolf/lib/utils";\r\nexport * from '@/registry/werewolf/hooks/use-example';\r\nimport '@/registry/werewolf/lib/material';\r\nconst text = "@/registry/werewolf/ui/button";\r\nconst jsx = <div title="@/registry/werewolf/ui/button" />;\r\nconst load = import('@/registry/werewolf/ui/button');\r\ntype T = import("@/registry/werewolf/ui/button").ButtonProps;\r\n`;
+  const source = `"use client";\r\n// import x from "@/registry/werewolf/ui/button"\r\nimport { IconX } from '@tabler/icons-react';\r\nimport type { ButtonProps } from '@/registry/werewolf/ui/button';\r\nexport { cn } from "@/registry/werewolf/lib/utils";\r\nexport * from '@/registry/werewolf/hooks/use-example';\r\nimport '@/registry/werewolf/lib/material';\r\nconst text = "@/registry/werewolf/ui/button";\r\nconst jsx = <div title="@/registry/werewolf/ui/button" />;\r\nconst load = import('@/registry/werewolf/ui/button');\r\ntype T = import("@/registry/werewolf/ui/button").ButtonProps;\r\n`;
   const expected = source.replace("from '@/registry/werewolf/ui/button'", "from '~/controls/button'")
     .replace('from "@/registry/werewolf/lib/utils"', 'from "~/shared/utils"')
     .replace("from '@/registry/werewolf/hooks/use-example'", "from '~/hooks/use-example'")
