@@ -1,0 +1,160 @@
+{
+  "source": {
+    "path": "src/fixture.tsx",
+    "content": "const emoji = \"🐺\";\r\nexport const App = () => <><div className=\"p-[16px] text-text-primry\" /><button className=\"bg-danger text-icon-primary\" /><p style={{color: \"#fff\"}} /> <div className={runtimeClasses} /></>;"
+  },
+  "schemaVersion": 1,
+  "dataVersion": "0.1.0-alpha.0",
+  "checkedFiles": [
+    "src/fixture.tsx"
+  ],
+  "diagnostics": [
+    {
+      "code": "WW_SPACING",
+      "severity": "error",
+      "file": "src/fixture.tsx",
+      "range": {
+        "start": {
+          "line": 2,
+          "column": 44
+        },
+        "end": {
+          "line": 2,
+          "column": 52
+        }
+      },
+      "offsets": {
+        "start": 64,
+        "end": 72
+      },
+      "message": "Use spacing tokens for padding, margin, gap and space.",
+      "suggestions": [
+        "p-2xl",
+        "p-3xl",
+        "p-4xl"
+      ],
+      "fix": {
+        "start": 64,
+        "end": 72,
+        "replacement": "p-lg"
+      },
+      "substring": "p-[16px]"
+    },
+    {
+      "code": "WW_TOKEN_UNKNOWN",
+      "severity": "error",
+      "file": "src/fixture.tsx",
+      "range": {
+        "start": {
+          "line": 2,
+          "column": 53
+        },
+        "end": {
+          "line": 2,
+          "column": 69
+        }
+      },
+      "offsets": {
+        "start": 73,
+        "end": 89
+      },
+      "message": "This token-shaped utility is absent from the selected theme.",
+      "suggestions": [
+        "text-text-primary",
+        "text-text-gray",
+        "text-text-pink"
+      ],
+      "fix": {
+        "start": 73,
+        "end": 89,
+        "replacement": "text-text-primary"
+      },
+      "substring": "text-text-primry"
+    },
+    {
+      "code": "WW_SOLID_PAIR",
+      "severity": "error",
+      "file": "src/fixture.tsx",
+      "range": {
+        "start": {
+          "line": 2,
+          "column": 102
+        },
+        "end": {
+          "line": 2,
+          "column": 119
+        }
+      },
+      "offsets": {
+        "start": 122,
+        "end": 139
+      },
+      "message": "Use the corresponding icon token on danger in this static branch or state.",
+      "suggestions": [
+        "text-icon-on-danger"
+      ],
+      "fix": {
+        "start": 122,
+        "end": 139,
+        "replacement": "text-icon-on-danger"
+      },
+      "substring": "text-icon-primary"
+    },
+    {
+      "code": "WW_COLOR_LITERAL",
+      "severity": "error",
+      "file": "src/fixture.tsx",
+      "range": {
+        "start": {
+          "line": 2,
+          "column": 142
+        },
+        "end": {
+          "line": 2,
+          "column": 146
+        }
+      },
+      "offsets": {
+        "start": 162,
+        "end": 166
+      },
+      "message": "Use a semantic color token for color.",
+      "suggestions": [
+        "var(--color-icon-on-danger)",
+        "var(--color-icon-on-info)",
+        "var(--color-text-on-danger)"
+      ],
+      "fix": null,
+      "substring": "#fff"
+    },
+    {
+      "code": "WW_DYNAMIC",
+      "severity": "warning",
+      "file": "src/fixture.tsx",
+      "offsets": {
+        "start": 189,
+        "end": 203
+      },
+      "range": {
+        "start": {
+          "line": 2,
+          "column": 169
+        },
+        "end": {
+          "line": 2,
+          "column": 183
+        }
+      },
+      "message": "Cannot statically resolve this style expression. Use a literal or inspect its runtime styles separately.",
+      "suggestions": [],
+      "fix": null,
+      "substring": "runtimeClasses"
+    }
+  ],
+  "coverage": {
+    "staticSites": 3,
+    "dynamicSites": 1,
+    "parseFailures": 0,
+    "limitFailures": 0
+  }
+}
