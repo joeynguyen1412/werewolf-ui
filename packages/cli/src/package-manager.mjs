@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn as spawnProcess } from 'node:child_process';
+import semver from 'semver';
 import { WerewolfError } from '../../core/src/errors.mjs';
 import { resolveProjectPath } from '../../core/src/path-policy.mjs';
 import { projectError } from './project-config.mjs';
@@ -31,7 +32,7 @@ export async function detectPackageManager({ root, explicit, declared }) {
   throw projectError('WW_PROJECT_CONFIG', 'No package-manager lockfile found. Select --package-manager explicitly or create one supported lockfile.');
 }
 
-function dependencySpecs(specs) {
+export function normalizeDependencySpecs(specs) {
   if (!Array.isArray(specs)) throw new WerewolfError('WW_DEPENDENCY', 'Dependency specs must be an array.', { exitCode: 2 });
   const versions = new Map();
   for (const spec of specs) {
@@ -86,10 +87,14 @@ function runInstall(spawn, command, args, root, manager) {
 }
 
 export async function installDependencies({ project, specs, spawn = spawnProcess, platform, env }) {
-  const installed = dependencySpecs(specs);
+  const installed = normalizeDependencySpecs(specs);
   if (!MANAGERS.includes(project.packageManager)) throw new WerewolfError('WW_DEPENDENCY', 'Select a supported package manager before installing.', { exitCode: 2 });
   if (!installed.length) return { installed };
   const command = await resolveManagerCommand(project.packageManager, { platform, env });
-  await runInstall(spawn, command, [project.packageManager === 'npm' ? 'install' : 'add', ...installed], project.root, project.packageManager);
+  const pinned = installed.filter(spec => semver.valid(spec.slice(spec.lastIndexOf('@') + 1)));
+  const ranged = installed.filter(spec => !pinned.includes(spec));
+  const operation = project.packageManager === 'npm' ? 'install' : 'add';
+  if (ranged.length) await runInstall(spawn, command, [operation, ...ranged], project.root, project.packageManager);
+  if (pinned.length) await runInstall(spawn, command, [operation, '-E', ...pinned], project.root, project.packageManager);
   return { installed };
 }
