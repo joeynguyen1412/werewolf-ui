@@ -21,7 +21,7 @@ test('help succeeds without reading consumer config or loading core', async () =
 });
 
 test('unimplemented commands return a diagnostic instead of a success stub', async () => {
-  const response = await runCli(['theme', '--yes', '--json']);
+  const response = await runCli(['lint', '--yes', '--json']);
   assert.equal(response.exitCode, 2);
   assert.equal(response.result.ok, false);
   assert.equal(response.result.diagnostics[0].code, 'WW_COMMAND');
@@ -60,7 +60,7 @@ test('installed tarball runs CLI and core without repository data or private dep
   const version = await run(['--version', '--yes', '--json']);
   assert.equal(JSON.parse(version.stdout).data.version, metadata.version);
   assert.equal(version.stderr, '');
-  await assert.rejects(run(['theme', '--yes', '--json']), error => {
+  await assert.rejects(run(['lint', '--yes', '--json']), error => {
     assert.equal(error.code, 2);
     const result = JSON.parse(error.stdout);
     assert.deepEqual(Object.keys(result), ['schemaVersion', 'command', 'ok', 'data', 'diagnostics']);
@@ -68,7 +68,7 @@ test('installed tarball runs CLI and core without repository data or private dep
     assert.equal(error.stderr, '');
     return true;
   });
-  await assert.rejects(run(['theme']), error => {
+  await assert.rejects(run(['lint']), error => {
     assert.equal(error.code, 2);
     assert.equal(error.stdout, '');
     assert.match(error.stderr, /^WW_COMMAND:/);
@@ -125,6 +125,18 @@ test('installed tarball runs CLI and core without repository data or private dep
     assert.equal(error.stderr, '');
     return true;
   });
+  assert.equal(await fs.readFile(path.join(consumer, 'src/components/ui/button.tsx'), 'utf8'), '// user-owned button\n');
+  const seedBeforeTheme = await fs.readFile(path.join(consumer, 'tokens/seed.json'), 'utf8');
+  await assert.rejects(run(['theme', '--accent', '#7c5cff', '--yes', '--json']), error => {
+    assert.equal(JSON.parse(error.stdout).diagnostics[0].code, 'WW_CONFLICT');
+    return true;
+  });
+  assert.equal(await fs.readFile(path.join(consumer, 'tokens/seed.json'), 'utf8'), seedBeforeTheme);
+  const themed = JSON.parse((await run(['theme', '--accent', '#7c5cff', '--gray-tint', '0.25', '--radius-base', '6px', '--overwrite', 'styles/werewolf.css', '--yes', '--json'])).stdout);
+  assert.equal(themed.ok, true, JSON.stringify(themed));
+  assert.ok(themed.data.changedFiles.includes('tokens/seed.json'));
+  assert.deepEqual(JSON.parse((await run(['theme', '--accent', '#7c5cff', '--yes', '--json'])).stdout).data.changedFiles, []);
+  assert.deepEqual(JSON.parse((await run(['init', '--yes', '--json'])).stdout).data.changedFiles, []);
   assert.equal(await fs.readFile(path.join(consumer, 'src/components/ui/button.tsx'), 'utf8'), '// user-owned button\n');
   const coreUrl = pathToFileURL(path.join(installed, 'dist', 'core.mjs')).href;
   const dataUrl = pathToFileURL(path.join(installed, 'data', 'manifest.json')).href;

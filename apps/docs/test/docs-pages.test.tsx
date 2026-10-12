@@ -119,13 +119,18 @@ describe("Installation", () => {
       "3. Import the tokens once",
       "4. Give your agent the rules",
       "5. Pick your own accent",
-      "6. Coming",
+      "6. Local CLI alpha",
     ])
     const md = docToMarkdown(doc)
     expect(md).toContain("React 19 and Tailwind CSS v4.")
     expect(md).toContain("npx shadcn add https://werewolf-ui.vercel.app/r/button.json")
     expect(md).toContain('@import "../styles/werewolf.css";')
-    expect(md).toContain("`npx werewolf-ui add <name>` replaces step 2.")
+    expect(md).toContain("This package is not published.")
+    expect(md).toContain("npx werewolf-ui init --yes --json")
+    expect(md).toContain("npx werewolf-ui add button input dialog --yes --json")
+    expect(md).toContain('npx werewolf-ui theme --accent "<hex>" --yes --json')
+    expect(md).toContain("--yes never overwrites user edits")
+    expect(md).toContain("Lint, MCP and native CLI export remain planned.")
     expect(md).not.toContain("components.json")
     expect(doc.outro).toBe("Prefer to set it up by hand? [Download tokens.css](/tokens.css).")
   })

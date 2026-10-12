@@ -35,7 +35,7 @@ Minimal and modern.
 
 ## 3. Theming with the seed
 
-`tokens/seed.json` holds the only user choices. The planned command `npx werewolf-ui theme --accent "<hex>"` will write only this file.
+`tokens/seed.json` holds the only user choices. The local alpha command `npx werewolf-ui theme --accent "<hex>"` (B4, pending review) changes only requested consumer seed values and regenerates the configured stylesheet. Both files commit together with rollback on failure; seed metadata and omitted choices survive. It does not change the repository default seed.
 
 | Seed | Type | Allowed values | What it changes | Value on `main` |
 | --- | --- | --- | --- | --- |
