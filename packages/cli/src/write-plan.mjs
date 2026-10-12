@@ -5,7 +5,7 @@ import { WerewolfError } from '../../core/src/errors.mjs';
 import { resolveProjectPath, validateRelativePath } from '../../core/src/path-policy.mjs';
 
 const equalBytes = (left, right) => left === null || right === null ? left === right : left.equals(right);
-const conflict = file => new WerewolfError('WW_CONFLICT', `${file} changed after planning. Review the file and run npx werewolf-ui init again.`, { details: { path: file } });
+const conflict = file => new WerewolfError('WW_CONFLICT', `${file} changed after planning. Review the file and retry the npx werewolf-ui command.`, { details: { path: file } });
 const invalidPlan = message => new WerewolfError('WW_WRITE_PLAN', message, { exitCode: 2 });
 
 export async function readPlanFile(root, relativePath, io = fs) {
@@ -128,6 +128,12 @@ async function checkCommitState(root, files, committed, initialTargets, io) {
   const expected = files.map(file => written.has(file.path) ? { ...file, before: file.after } : file);
   const targets = await preflight(root, expected, io);
   if (targets.some((target, index) => target !== initialTargets[index])) throw new WerewolfError('WW_PATH', 'Write target changed through a symbolic link after planning.', { exitCode: 2 });
+}
+
+export async function preflightWritePlan({ project, plan, overwrite = [] }, { fs: io = fs } = {}) {
+  const files = validateEntries(plan, overwrite);
+  const root = await fs.realpath(project.root);
+  return preflight(root, files, io);
 }
 
 /** Preflight all entries, stage beside each destination, then commit with byte guards. */

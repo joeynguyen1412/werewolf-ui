@@ -1,0 +1,44 @@
+import ts from 'typescript';
+import { WerewolfError } from '../../core/src/errors.mjs';
+import { validateRelativePath } from '../../core/src/path-policy.mjs';
+
+const PREFIX = '@/registry/werewolf/';
+const importError = message => new WerewolfError('WW_IMPORT', message, { exitCode: 2 });
+
+function moduleLiteral(node) {
+  if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return node.moduleSpecifier;
+  if (ts.isExternalModuleReference(node)) return node.expression;
+  if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) return node.argument.literal;
+  if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) return node.arguments[0];
+}
+
+function mappedSpecifier(specifier, aliases) {
+  const [kind, ...parts] = specifier.slice(PREFIX.length).split('/');
+  if (!['ui', 'lib', 'hooks'].includes(kind) || !aliases[kind]) throw importError(`No configured mapping for registry module ${specifier}.`);
+  const suffix = parts.join('/');
+  try { validateRelativePath(suffix); }
+  catch (cause) { throw importError(`Unsafe registry module ${specifier}: ${cause.message}`); }
+  return `${aliases[kind].replace(/\/$/, '')}/${suffix}`;
+}
+
+/** Edit module literal ranges, retaining directives, comments and all other source bytes. */
+export function remapImports({ source, aliases, fileName = 'component.tsx' }) {
+  const tree = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, /\.(?:ts|mts|cts)$/.test(fileName) ? ts.ScriptKind.TS : ts.ScriptKind.TSX);
+  if (tree.parseDiagnostics.length) throw importError(`Cannot parse ${fileName}: ${ts.flattenDiagnosticMessageText(tree.parseDiagnostics[0].messageText, ' ')}`);
+  const edits = [];
+  function visit(node) {
+    const literal = moduleLiteral(node);
+    if (literal && ts.isStringLiteralLike(literal) && literal.text.startsWith(PREFIX)) {
+      const mapped = mappedSpecifier(literal.text, aliases);
+      const start = literal.getStart(tree);
+      const quote = source[start];
+      let escaped = JSON.stringify(mapped).slice(1, -1).replaceAll("'", quote === "'" ? "\\'" : "'");
+      if (quote === '`') escaped = escaped.replaceAll('`', '\\`').replaceAll('${', '\\${');
+      edits.push({ start, end: literal.end, text: quote + escaped + quote });
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(tree);
+  for (const edit of edits.sort((a, b) => b.start - a.start)) source = source.slice(0, edit.start) + edit.text + source.slice(edit.end);
+  return source;
+}

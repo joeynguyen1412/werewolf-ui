@@ -311,6 +311,8 @@ Define `runCli` test mode to return `{exitCode,result}` without writing to real 
 
 ## Task B3: Add components and preserve consumer customization
 
+**Status:** implemented for inline review on 2026-10-12. B2 shipped in PR #121. B3 stops at component installation; B4 remains planned. Fresh verification evidence is recorded in the 2026-10-12 decision entry and draft PR.
+
 **Files:** create CLI imports/add modules and `packages/cli/test/{imports,add}.test.mjs`; modify command routing and dependency runner.
 
 **Consumes:** validated catalog and dependency closure, `Project`, write plans and dependency installer.
@@ -354,10 +356,10 @@ test('add keeps customized theme bytes and refuses an edited component', async t
 
 The setup above writes a valid fixture seed and CSS without depending on the future theme command. After B4 lands, add a second end-to-end regression that uses the public theme command. Do not implement a fake successful command to satisfy an upstream test.
 
-- [ ] Add dependency-order, cycles, missing names, exact pin conflicts, import preservation, custom CSS and edited-file tests. Run `npm test -w werewolf-ui -- test/imports.test.mjs test/add.test.mjs`; require failures.
-- [ ] Implement planning and dependency invocation; verify `utils` and `tokens` do not appear as external npm dependencies.
-- [ ] Check equivalent repeats install no new files or unnecessary dependencies. A mocked package-manager failure produces exit 1 with actionable error detail and no component writes.
-- [ ] Run targeted and full CLI/core suites; commit `feat(cli): install components with dependency and conflict checks`.
+- [x] Add dependency-order, cycles, missing names, exact pin conflicts, import preservation, custom CSS and edited-file tests. Run `npm test -w werewolf-ui -- test/imports.test.mjs test/add.test.mjs`; require failures.
+- [x] Implement planning and dependency invocation; verify `utils` and `tokens` do not appear as external npm dependencies.
+- [x] Check equivalent repeats install no new files or unnecessary dependencies. A mocked package-manager failure produces exit 1 with actionable error detail and no component writes.
+- [x] Run targeted and full CLI/core suites; commit `feat(cli): install components with dependency and conflict checks`.
 
 ## Task B4: Persist themes, finalize alpha and review
 

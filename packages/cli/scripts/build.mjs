@@ -16,7 +16,7 @@ const cliBuild = await build({
   format: 'esm',
   target: 'node20',
   metafile: true,
-  banner: { js: "#!/usr/bin/env node\nimport { createRequire as cliRequire } from 'node:module'; const require = cliRequire(import.meta.url);" },
+  banner: { js: "#!/usr/bin/env node\nimport { createRequire as cliRequire } from 'node:module'; import { fileURLToPath as cliFilePath } from 'node:url'; import { dirname as cliDirname } from 'node:path'; const require = cliRequire(import.meta.url); const __filename = cliFilePath(import.meta.url); const __dirname = cliDirname(__filename);" },
   define: { WEREWOLF_VERSION: JSON.stringify(version) },
 });
 await fs.chmod(new URL('dist/cli.mjs', root), 0o755);

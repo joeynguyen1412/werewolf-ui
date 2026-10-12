@@ -21,13 +21,13 @@ test('help succeeds without reading consumer config or loading core', async () =
 });
 
 test('unimplemented commands return a diagnostic instead of a success stub', async () => {
-  const response = await runCli(['add', '--yes', '--json']);
+  const response = await runCli(['theme', '--yes', '--json']);
   assert.equal(response.exitCode, 2);
   assert.equal(response.result.ok, false);
   assert.equal(response.result.diagnostics[0].code, 'WW_COMMAND');
 });
 
-test('installed tarball runs CLI and core without repository data or private dependencies', { timeout: 60000 }, async t => {
+test('installed tarball runs CLI and core without repository data or private dependencies', { timeout: 120000 }, async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-packed-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const packed = await execute(npm, ['pack', '--json', '--ignore-scripts', '--workspace', 'werewolf-ui', '--pack-destination', root],
@@ -47,7 +47,7 @@ test('installed tarball runs CLI and core without repository data or private dep
     assert.ok(!Object.keys(dependencies ?? {}).some(name => name.startsWith('@werewolf-ui/')));
   }
   const entry = path.join(installed, 'dist', 'cli.mjs');
-  const run = args => execute(process.execPath, [entry, ...args], { cwd: consumer, timeout: 10000 });
+  const run = args => execute(process.execPath, [entry, ...args], { cwd: consumer, timeout: 60000 });
   const help = await run(['--help']);
   assert.match(help.stdout, /npx werewolf-ui/);
   assert.equal(help.stderr, '');
@@ -60,7 +60,7 @@ test('installed tarball runs CLI and core without repository data or private dep
   const version = await run(['--version', '--yes', '--json']);
   assert.equal(JSON.parse(version.stdout).data.version, metadata.version);
   assert.equal(version.stderr, '');
-  await assert.rejects(run(['add', '--yes', '--json']), error => {
+  await assert.rejects(run(['theme', '--yes', '--json']), error => {
     assert.equal(error.code, 2);
     const result = JSON.parse(error.stdout);
     assert.deepEqual(Object.keys(result), ['schemaVersion', 'command', 'ok', 'data', 'diagnostics']);
@@ -68,7 +68,7 @@ test('installed tarball runs CLI and core without repository data or private dep
     assert.equal(error.stderr, '');
     return true;
   });
-  await assert.rejects(run(['add']), error => {
+  await assert.rejects(run(['theme']), error => {
     assert.equal(error.code, 2);
     assert.equal(error.stdout, '');
     assert.match(error.stderr, /^WW_COMMAND:/);
@@ -76,7 +76,7 @@ test('installed tarball runs CLI and core without repository data or private dep
   });
   const projectUrl = pathToFileURL(path.join(installed, 'dist/project.mjs')).href;
   const managerUrl = pathToFileURL(path.join(installed, 'dist/package-manager.mjs')).href;
-  await fs.writeFile(path.join(consumer, 'package.json'), JSON.stringify({ private: true, dependencies: { react: '^19.0.0', tailwindcss: '^4.0.0' }, devDependencies: { vite: '^6.0.0' } }));
+  await fs.writeFile(path.join(consumer, 'package.json'), JSON.stringify({ private: true, dependencies: { 'werewolf-ui': 'file:' + path.join(root, details.filename), react: '^19.0.0', tailwindcss: '^4.0.0' }, devDependencies: { vite: '^6.0.0' } }));
   await fs.mkdir(path.join(consumer, 'src'));
   await fs.writeFile(path.join(consumer, 'src/index.css'), '@import "tailwindcss";');
   await fs.writeFile(path.join(consumer, 'tsconfig.json'), JSON.stringify({ compilerOptions: { paths: { '@/*': ['./src/*'] } } }));
@@ -102,6 +102,30 @@ test('installed tarball runs CLI and core without repository data or private dep
     return true;
   });
   assert.equal(await fs.readFile(path.join(consumer, 'styles/werewolf.css'), 'utf8'), '/* user edit */');
+  const added = JSON.parse((await run(['add', 'button', 'input', 'dialog', '--yes', '--json'])).stdout);
+  assert.equal(added.ok, true, JSON.stringify(added));
+  assert.deepEqual(added.data.componentNames, ['button', 'input', 'dialog']);
+  assert.ok(added.data.installedDependencies.includes('cn@0.4.0'));
+  assert.equal(await fs.readFile(path.join(consumer, 'styles/werewolf.css'), 'utf8'), '/* user edit */');
+  const addedSource = await fs.readFile(path.join(consumer, 'src/components/ui/dialog.tsx'), 'utf8');
+  assert.match(addedSource, /^"use client"/);
+  assert.ok(!addedSource.includes('@/registry/werewolf/'));
+  assert.match(addedSource, /@phosphor-icons\/react/);
+  const consumerManifest = JSON.parse(await fs.readFile(path.join(consumer, 'package.json'), 'utf8'));
+  assert.equal(consumerManifest.dependencies.cn, '0.4.0');
+  assert.ok(!consumerManifest.dependencies.utils && !consumerManifest.dependencies.tokens);
+  const repeatedAdd = JSON.parse((await run(['add', 'button', 'input', 'dialog', '--yes', '--json'])).stdout);
+  assert.deepEqual(repeatedAdd.data.changedFiles, []);
+  assert.deepEqual(repeatedAdd.data.installedDependencies, []);
+  assert.deepEqual(repeatedAdd.data.dependencyChanges, []);
+  await fs.writeFile(path.join(consumer, 'src/components/ui/button.tsx'), '// user-owned button\n');
+  await assert.rejects(run(['add', 'button', '--yes', '--json']), error => {
+    assert.equal(error.code, 1);
+    assert.equal(JSON.parse(error.stdout).diagnostics[0].code, 'WW_CONFLICT');
+    assert.equal(error.stderr, '');
+    return true;
+  });
+  assert.equal(await fs.readFile(path.join(consumer, 'src/components/ui/button.tsx'), 'utf8'), '// user-owned button\n');
   const coreUrl = pathToFileURL(path.join(installed, 'dist', 'core.mjs')).href;
   const dataUrl = pathToFileURL(path.join(installed, 'data', 'manifest.json')).href;
   const script = `
@@ -148,6 +172,8 @@ test('installed tarball runs CLI and core without repository data or private dep
   assert.match(license, /Copyright \(c\) 2021 Lea Verou, Chris Lilley/);
   const notices = await fs.readFile(path.join(installed, 'dist/THIRD-PARTY-NOTICES.txt'), 'utf8');
   assert.match(notices, /semver@7\.8\.5/);
+  assert.match(notices, /typescript@5\.9\.3/);
+  assert.match(notices, /ThirdPartyNoticeText\.txt/);
   assert.match(notices, /jsonc-parser@3\.3\.1/);
   assert.match(notices, /style-dictionary@5\.6\.0/);
   assert.match(notices, /Copyright Style Dictionary Contributors/);
