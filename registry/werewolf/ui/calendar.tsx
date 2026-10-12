@@ -3,7 +3,7 @@
 import * as React from "react"
 import { DayButton, DayPicker, type DateRange, type DayButtonProps } from "react-day-picker"
 import { endOfMonth, startOfMonth, type Locale } from "date-fns"
-import { CaretDownIcon, CaretLeftIcon, CaretRightIcon, CaretUpIcon } from "@phosphor-icons/react"
+import { IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -212,16 +212,16 @@ function CalendarDayButton({ day, modifiers, ...props }: DayButtonProps) {
 const calendarComponents = { Chevron: CalendarChevron, DayButton: CalendarDayButton }
 
 // The navigation caret, 16px regular; the dropdowns are off, so it only ever points left or right.
-const CHEVRON_BY_ORIENTATION: Record<string, typeof CaretLeftIcon> = {
-  left: CaretLeftIcon,
-  right: CaretRightIcon,
-  up: CaretUpIcon,
-  down: CaretDownIcon,
+const CHEVRON_BY_ORIENTATION: Record<string, typeof IconChevronLeft> = {
+  left: IconChevronLeft,
+  right: IconChevronRight,
+  up: IconChevronUp,
+  down: IconChevronDown,
 }
 
 function CalendarChevron({ orientation, className }: { orientation?: string; className?: string }) {
-  const Icon = CHEVRON_BY_ORIENTATION[orientation ?? "left"] ?? CaretLeftIcon
-  return <Icon size={16} weight="regular" aria-hidden="true" className={className} />
+  const Icon = CHEVRON_BY_ORIENTATION[orientation ?? "left"] ?? IconChevronLeft
+  return <Icon size={16} aria-hidden="true" className={className} />
 }
 
 // The props as one loose shape, read once at the top; the public union keeps callers type-safe.

@@ -28,23 +28,23 @@ type Copy = {
 const copy: Translated<Copy> = {
   en: {
     title: "Iconography",
-    description: "One icon set, two weights, three sizes.",
+    description: "One icon set, two variants, three sizes.",
     intro:
-      "One icon set, two weights, three sizes. Mixing weights is the fastest way to make a screen look unfinished, so only regular and fill are allowed.",
+      "One icon set, two variants, three sizes. Mixing variants is the fastest way to make a screen look unfinished, so only outline and filled are allowed.",
     set: {
       title: "Icon set",
-      text: "Phosphor Icons only. The set is MIT licensed.",
+      text: "The docs and registry use Tabler Icons (MIT), but you can use any icon set or font you like.",
     },
     weights: {
-      title: "Weights",
-      text: "`regular` everywhere. `fill` only for a selected or on state, with the off state in `regular` of the same icon.",
-      head: ["Weight", "Use for"],
+      title: "Variants",
+      text: "Outline everywhere. The `filled` prop only for a selected or on state, with the off state in outline of the same icon.",
+      head: ["Variant", "Use for"],
       rows: [
-        ["`regular`", "The default for every icon."],
-        ["`fill`", "A selected or on state: the active nav item, a toggled icon button, a filled star."],
+        ["outline", "The default for every icon."],
+        ["`filled`", "A selected or on state: the active nav item, a toggled icon button, a filled star."],
       ],
-      never: "Never use `thin`, `light`, `bold` or `duotone`.",
-      demo: "An active nav item uses the filled icon and an inactive one uses the regular icon of the same shape.",
+      never: "Never change the `stroke` width; pick a different icon instead.",
+      demo: "An active nav item uses the filled icon and an inactive one uses the outline icon of the same shape.",
     },
     sizes: {
       title: "Sizes",
@@ -63,29 +63,29 @@ const copy: Translated<Copy> = {
     },
     code: {
       title: "In code",
-      text: "Always pass `size` and `weight`. Import the `Icon`-suffixed names, from the `ssr` entry in Server Components.",
-      note: "Don't rely on the 1em default, and don't use `IconContext`: icons from the `ssr` entry can't read it, so a default set there is silently ignored.",
-    },
+      text: "Always pass `size`. Import the `Icon`-prefixed names from `@tabler/icons-react`; it works in both Server and client components.",
+      note: "Don't rely on the 1.5em default width and height. This is the set the docs and registry use, but any icon set or icon font works: the components take any SVG-capable React node.",
+    }
   },
   vi: {
     title: "Icon",
-    description: "Một bộ icon, hai độ đậm, ba cỡ.",
+    description: "Một bộ icon, hai biến thể, ba cỡ.",
     intro:
-      "Một bộ icon, hai độ đậm, ba cỡ. Trộn nhiều độ đậm là cách nhanh nhất khiến màn hình trông như làm dở, nên chỉ dùng regular và fill.",
+      "Một bộ icon, hai biến thể, ba cỡ. Trộn nhiều biến thể là cách nhanh nhất khiến màn hình trông như làm dở, nên chỉ dùng outline và filled.",
     set: {
       title: "Bộ icon",
-      text: "Chỉ dùng Phosphor Icons. Bộ icon này dùng giấy phép MIT.",
+      text: "Docs và registry dùng Tabler Icons (MIT), nhưng bạn có thể dùng bất kỳ bộ icon hay font nào bạn muốn.",
     },
     weights: {
-      title: "Độ đậm",
-      text: "Dùng `regular` ở mọi nơi. Chỉ dùng `fill` cho trạng thái đang chọn hoặc đang bật, còn trạng thái tắt dùng `regular` của cùng icon đó.",
-      head: ["Độ đậm", "Dùng cho"],
+      title: "Biến thể",
+      text: "Dùng outline ở mọi nơi. Chỉ dùng prop `filled` cho trạng thái đang chọn hoặc đang bật, còn trạng thái tắt dùng outline của cùng icon đó.",
+      head: ["Biến thể", "Dùng cho"],
       rows: [
-        ["`regular`", "Mặc định cho mọi icon."],
-        ["`fill`", "Trạng thái đang chọn hoặc đang bật: mục nav đang mở, nút icon đang bật, ngôi sao đã tô."],
+        ["outline", "Mặc định cho mọi icon."],
+        ["`filled`", "Trạng thái đang chọn hoặc đang bật: mục nav đang mở, nút icon đang bật, ngôi sao đã tô."],
       ],
-      never: "Không dùng `thin`, `light`, `bold` hay `duotone`.",
-      demo: "Mục nav đang mở dùng icon fill, mục chưa mở dùng icon regular cùng hình.",
+      never: "Không đổi độ rộng `stroke`; hãy chọn một icon khác.",
+      demo: "Mục nav đang mở dùng icon filled, mục chưa mở dùng icon outline cùng hình.",
     },
     sizes: {
       title: "Kích thước",
@@ -104,9 +104,9 @@ const copy: Translated<Copy> = {
     },
     code: {
       title: "Trong code",
-      text: "Luôn truyền `size` và `weight`. Import tên có hậu tố `Icon`, và dùng entry `ssr` trong Server Components.",
-      note: "Đừng dựa vào mặc định 1em, và đừng dùng `IconContext`: icon từ entry `ssr` không đọc được nó, nên giá trị mặc định đặt ở đó bị bỏ qua mà không báo gì.",
-    },
+      text: "Luôn truyền `size`. Import tên có tiền tố `Icon` từ `@tabler/icons-react`; gói này dùng được trong cả Server và client components.",
+      note: "Đừng dựa vào mặc định 1.5em cho width và height. Đây là bộ mà docs và registry dùng, nhưng bất kỳ bộ icon hay icon font nào cũng dùng được: component nhận bất kỳ node React nào vẽ được SVG.",
+    }
   },
 }
 
@@ -159,9 +159,9 @@ export function iconographyDoc(lang: Lang): Doc {
             type: "code",
             lang: "tsx",
             code: [
-              'import { HouseIcon } from "@phosphor-icons/react" // Server Components: "@phosphor-icons/react/ssr"',
+              'import { IconHome } from "@tabler/icons-react"',
               "",
-              '<HouseIcon size={20} weight="regular" aria-hidden />',
+              '<IconHome size={20} aria-hidden />',
             ].join("\n"),
           },
           { type: "p", text: c.code.note },

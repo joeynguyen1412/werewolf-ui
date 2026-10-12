@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
-import { RulerIcon } from "@phosphor-icons/react"
+import { IconRuler } from "@tabler/icons-react"
 
 import spec from "../../../components/token.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
@@ -70,7 +70,7 @@ describe("Token", () => {
 
   test("a child icon is sized 12px by the root", () => {
     expect(tokenVariants().split(/\s+/)).toContain("[&_svg:not([class*='size-'])]:size-3")
-    expect(html(<Token><RulerIcon size={12} weight="regular" />size-element-md</Token>)).toContain("<svg")
+    expect(html(<Token><IconRuler size={12} />size-element-md</Token>)).toContain("<svg")
   })
 
   test("className overrides the conflicting class instead of stacking", () => {
@@ -79,10 +79,10 @@ describe("Token", () => {
     expect(classes).not.toContain("px-sm")
   })
 
-  test("every spec example uses only Token, a leading Avatar and Phosphor icons", () => {
+  test("every spec example uses only Token, a leading Avatar and Tabler icons", () => {
     for (const ex of tokenSpec.examples) {
       const tags = [...ex.code.matchAll(/<([A-Z]\w*)/g)].map((m) => m[1])
-      for (const t of tags) expect(t === "Token" || t === "Avatar" || t.endsWith("Icon"), `${ex.title}: <${t}>`).toBe(true)
+      for (const t of tags) expect(t === "Token" || t === "Avatar" || t.startsWith("Icon"), `${ex.title}: <${t}>`).toBe(true)
       // DESIGN.md 5.2: inside a Token the avatar is solid, and the token's label names the person.
       for (const tag of ex.code.match(/<Avatar\b[^>]*>/g) ?? []) {
         expect(tag, ex.title).toContain('variant="solid"')

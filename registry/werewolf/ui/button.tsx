@@ -46,7 +46,7 @@ const buttonVariants = cva(
         "destructive-glossy": "bg-danger gloss-on-danger shadow-med text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger active:overlay-pressed-on-danger active:shadow-low",
       },
       // One step per element height: text 13px in sm, 14px in md and lg, 16px in xl; icons 16px up to lg, 20px in xl.
-      // Icon sizes must match the size prop passed to the Phosphor icon (DESIGN.md 9.1), because CSS width and
+      // Icon sizes must match the size prop passed to the icon (DESIGN.md 9.1), because CSS width and
       // height override the icon's own attributes.
       size: {
         sm: "h-element-sm gap-xs px-md text-sm [&_svg:not([class*='size-'])]:size-4",

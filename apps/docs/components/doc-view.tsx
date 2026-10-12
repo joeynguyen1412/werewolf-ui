@@ -1,6 +1,6 @@
 import * as React from "react"
 import Link from "next/link"
-import { GearSixIcon, HouseIcon } from "@phosphor-icons/react/ssr"
+import { IconSettings, IconHome, IconHomeFilled } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Token } from "@/registry/werewolf/ui/token"
@@ -158,12 +158,12 @@ function Demo({ id, text }: { id: DemoId; text: string }) {
       return (
         <div className={cn(panelClassName, "max-w-xs")}>
           <div className={cn(item, "bg-accent-muted text-text-on-muted")}>
-            <HouseIcon size={20} weight="fill" aria-hidden className="text-icon-accent" />
-            fill
+            <IconHomeFilled size={20} aria-hidden className="text-icon-accent" />
+            filled
           </div>
           <div className={item}>
-            <GearSixIcon size={20} weight="regular" aria-hidden className="text-icon-secondary" />
-            regular
+            <IconHome size={20} aria-hidden className="text-icon-secondary" />
+            outline
           </div>
         </div>
       )
@@ -173,7 +173,7 @@ function Demo({ id, text }: { id: DemoId; text: string }) {
         <div className={cn(panelClassName, "flex-row items-end gap-xl")}>
           {[12, 16, 20].map((size) => (
             <div key={size} className="flex flex-col items-center gap-sm text-sm text-text-secondary">
-              <HouseIcon size={size} weight="regular" aria-hidden className="text-icon-primary" />
+              <IconHome size={size} aria-hidden className="text-icon-primary" />
               {size}px
             </div>
           ))}

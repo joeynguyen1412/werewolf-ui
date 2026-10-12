@@ -39,11 +39,11 @@
   "anatomy": {
     "root": "Combobox: the field and its list.",
     "group": "The field box: Input's sunken fill, control border, corners and sizes, with the text field and the caret. It shows the field's focus ring, disabled look and danger border.",
-    "groupIcon": "Phosphor CaretDown at the end, regular, 16px (20px in xl), secondary.",
+    "groupIcon": "Tabler CaretDown at the end, 16px (20px in xl), secondary.",
     "placeholder": "Placeholder text while nothing is picked or typed.",
     "content": "The list under the field, as wide as it: Select's raised surface. It scrolls past 288px.",
     "item": "An option, Select's option look: the md control height, inner corners, the neutral hover overlay when highlighted.",
-    "indicator": "Phosphor Check, 16px, at the end of the picked option.",
+    "indicator": "Tabler Check, 16px, at the end of the picked option.",
     "groupLabel": "The heading of a ComboboxGroup, Select's group heading.",
     "empty": "emptyText when nothing matches: 13px secondary text."
   },

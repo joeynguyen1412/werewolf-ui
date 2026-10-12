@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { format, isSameDay, type Locale } from "date-fns"
-import { CalendarBlankIcon } from "@phosphor-icons/react"
+import { IconCalendar } from "@tabler/icons-react"
 
 import {
   Calendar,
@@ -130,7 +130,7 @@ function DatePicker(datePickerProps: DatePickerProps) {
           className={cn(datePickerTriggerClassName, className)}
           {...props}
         >
-          <CalendarBlankIcon size={16} weight="regular" aria-hidden="true" data-slot="date-picker-icon" />
+          <IconCalendar size={16} aria-hidden="true" data-slot="date-picker-icon" />
           <span id={valueId} className={empty && disabled !== true ? "truncate text-text-secondary" : "truncate"}>
             {current && !empty ? formatValue(current, locale) : placeholder}
           </span>

@@ -74,7 +74,7 @@ describe("Calendar markup", () => {
     expect(out).toMatch(/aria-label="Go to the Next Month"/)
   })
 
-  test("the decorative carets are Phosphor svgs, hidden from screen readers", () => {
+  test("the decorative carets are Tabler svgs, hidden from screen readers", () => {
     expect(renderToStaticMarkup(<CalendarChevron orientation="left" />)).toMatch(/<svg[^>]* aria-hidden="true"/)
   })
 

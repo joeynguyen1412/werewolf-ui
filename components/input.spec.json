@@ -25,7 +25,7 @@
     "root": "The input element. Alone, it is the field box. With an icon it fills the group and draws no box of its own.",
     "placeholder": "Hint text shown when the value is empty. Colored with text-secondary, so it reaches 4.5:1 on the sunken fill.",
     "group": "The field box when leadingIcon or trailingIcon is set: a wrapper with the same fill, border, radius and height as the input alone. It shows the input's focus ring, disabled look and danger border through :has(). className lands here.",
-    "groupIcon": "The leading or trailing icon inside the group, weight regular. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1). Decorative."
+    "groupIcon": "The leading or trailing icon inside the group. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1). Decorative."
   },
   "props": {
     "size": {
@@ -53,11 +53,11 @@
     },
     "leadingIcon": {
       "type": "node",
-      "description": "Decorative Phosphor icon before the text, such as a magnifying glass in a search field. Pass size and weight=\"regular\": 16 in sm, md and lg, 20 in xl."
+      "description": "Decorative Tabler icon before the text, such as a magnifying glass in a search field. Pass size and: 16 in sm, md and lg, 20 in xl."
     },
     "trailingIcon": {
       "type": "node",
-      "description": "Decorative Phosphor icon after the text, such as a lock on a readonly value. Same size rule as leadingIcon. Not for buttons: a clear or show-password button is planned as its own prop."
+      "description": "Decorative Tabler icon after the text, such as a lock on a readonly value. Same size rule as leadingIcon. Not for buttons: a clear or show-password button is planned as its own prop."
     }
   },
   "slots": {
@@ -149,7 +149,7 @@
       "Readonly: native readOnly, same look as default, still focusable with the focus ring. Use it for values the user can copy but not edit (API key, generated URL).",
       "Keep the danger border while focused; the focus ring is drawn outside it.",
       "Use leadingIcon for an icon that says what kind of value goes in: a magnifying glass for search, an envelope for email.",
-      "Pass the icon with size and weight=\"regular\" that match the input size: 16 in sm, md and lg, 20 in xl."
+      "Pass the icon with size and that match the input size: 16 in sm, md and lg, 20 in xl."
     ],
     "dont": [
       "Don't use placeholder as the label or for required info; it disappears on typing.",
@@ -169,7 +169,7 @@
     {
       "title": "With an icon",
       "description": "The icon is decorative; the visible label names the field.",
-      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"search-files\" className=\"text-sm text-text-primary\">Search files</label>\n  <Input id=\"search-files\" type=\"search\" placeholder=\"Name or extension\" leadingIcon={<MagnifyingGlassIcon size={16} weight=\"regular\" />} />\n</div>"
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"search-files\" className=\"text-sm text-text-primary\">Search files</label>\n  <Input id=\"search-files\" type=\"search\" placeholder=\"Name or extension\" leadingIcon={<IconSearch size={16} />} />\n</div>"
     },
     {
       "title": "Disabled",
@@ -177,7 +177,7 @@
     },
     {
       "title": "Readonly",
-      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"api-key\" className=\"text-sm text-text-primary\">API key</label>\n  <Input id=\"api-key\" readOnly defaultValue=\"wolf_sk_4f9a...\" trailingIcon={<LockSimpleIcon size={16} weight=\"regular\" />} />\n</div>"
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"api-key\" className=\"text-sm text-text-primary\">API key</label>\n  <Input id=\"api-key\" readOnly defaultValue=\"wolf_sk_4f9a...\" trailingIcon={<IconLock size={16} />} />\n</div>"
     },
     {
       "title": "Invalid",

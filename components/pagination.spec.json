@@ -31,7 +31,7 @@
     "item": "PaginationItem: one slot in the row.",
     "link": "PaginationLink: a page, an sm ghost Button at least as wide as it is tall, with tabular figures. The current page is secondary.",
     "step": "PaginationPrevious and PaginationNext: sm ghost Buttons with a 16px caret and the words Previous and Next.",
-    "ellipsis": "PaginationEllipsis: Phosphor DotsThree, 16px, in place of the pages left out.",
+    "ellipsis": "PaginationEllipsis: Tabler DotsThree, 16px, in place of the pages left out.",
     "hitArea": "Transparent ::before on every link, never smaller than size-target-min."
   },
   "props": {

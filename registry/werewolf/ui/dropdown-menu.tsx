@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
-import { CheckIcon } from "@phosphor-icons/react"
+import { IconCheck } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -98,7 +98,7 @@ type DropdownMenuItemProps = React.ComponentProps<typeof DropdownMenuPrimitive.I
   destructive?: boolean
   /** Lines the label up with items that have an icon or a check. */
   inset?: boolean
-  /** A decorative 16px icon before the label: <TrashIcon size={16} weight="regular" />. */
+  /** A decorative 16px icon before the label: <IconTrash size={16} />. */
   leadingIcon?: React.ReactNode
   /** The keyboard shortcut at the end: "⌘C". The shortcut itself is the app's to handle. */
   shortcut?: string
@@ -146,7 +146,7 @@ function DropdownMenuCheckboxItem({ className, children, ...props }: React.Compo
     >
       <span className={dropdownMenuIndicatorClassName}>
         <DropdownMenuPrimitive.ItemIndicator>
-          <CheckIcon size={16} weight="regular" />
+          <IconCheck size={16} />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       {children}

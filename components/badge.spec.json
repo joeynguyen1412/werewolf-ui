@@ -16,7 +16,7 @@
   },
   "anatomy": {
     "root": "The badge surface: 24px tall (h-6 on the numeric size scale, no size token yet), soft fill, radius-element, compact type.",
-    "icon": "Optional Phosphor icon before the label, weight regular, 12px."
+    "icon": "Optional Tabler icon before the label, 12px."
   },
   "props": {
     "variant": {
@@ -210,7 +210,7 @@
       "Use the status variants (destructive, success, warning, info) for state, and hues for categories.",
       "Keep labels short: Beta, Failed, New.",
       "Show at most one status badge per row or card.",
-      "Put the icon (12px, regular) before the label.",
+      "Put the icon (12px) before the label.",
       "Use outline for a quiet neutral label next to filled badges."
     ],
     "dont": [
@@ -228,7 +228,7 @@
     },
     {
       "title": "With icon",
-      "code": "<Badge variant=\"success\">\n  <CheckIcon size={12} weight=\"regular\" />\n  Ready\n</Badge>"
+      "code": "<Badge variant=\"success\">\n  <IconCheck size={12} />\n  Ready\n</Badge>"
     },
     {
       "title": "Info",

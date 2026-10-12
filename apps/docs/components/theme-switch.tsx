@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { DesktopIcon, MoonIcon, SunIcon } from "@phosphor-icons/react"
+import { IconDeviceDesktop, IconMoon, IconMoonFilled, IconSun, IconSunFilled } from "@tabler/icons-react"
 
 import { Tabs, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import type { Dictionary } from "@/lib/dictionaries"
@@ -26,10 +26,11 @@ export function ThemeSwitch({ dict }: { dict: Dictionary["header"] }) {
     return () => mq.removeEventListener("change", sync)
   }, [theme])
 
-  const options: { value: ThemePref; label: string; Icon: typeof SunIcon }[] = [
-    { value: "system", label: dict.system, Icon: DesktopIcon },
-    { value: "light", label: dict.light, Icon: SunIcon },
-    { value: "dark", label: dict.dark, Icon: MoonIcon },
+  // Tabler has no fill weight: the on state uses the *Filled variant of the same icon (DESIGN.md 9.1).
+  const options: { value: ThemePref; label: string; Icon: typeof IconSun; IconOn: typeof IconSunFilled }[] = [
+    { value: "system", label: dict.system, Icon: IconDeviceDesktop, IconOn: IconDeviceDesktop },
+    { value: "light", label: dict.light, Icon: IconSun, IconOn: IconSunFilled },
+    { value: "dark", label: dict.dark, Icon: IconMoon, IconOn: IconMoonFilled },
   ]
 
   return (
@@ -42,9 +43,9 @@ export function ThemeSwitch({ dict }: { dict: Dictionary["header"] }) {
       }}
     >
       <TabsList variant="segmented" size="sm" aria-label={dict.theme}>
-        {options.map(({ value, label, Icon }) => (
+        {options.map(({ value, label, Icon, IconOn }) => (
           <TabsTrigger key={value} value={value} iconOnly aria-label={label} title={label} aria-controls={undefined}>
-            <Icon size={16} weight={theme === value ? "fill" : "regular"} aria-hidden />
+            {theme === value ? <IconOn size={16} aria-hidden /> : <Icon size={16} aria-hidden />}
           </TabsTrigger>
         ))}
       </TabsList>

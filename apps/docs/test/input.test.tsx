@@ -3,7 +3,7 @@ import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { describe, expect, test } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
-import { LockSimpleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react"
+import { IconLock, IconSearch } from "@tabler/icons-react"
 
 import spec from "../../../components/input.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
@@ -80,7 +80,7 @@ describe("Input", () => {
 })
 
 describe("Input with icons", () => {
-  const search = <MagnifyingGlassIcon size={16} weight="regular" />
+  const search = <IconSearch size={16} />
   const groupClasses = (markup: string) => new Set(markup.match(/<div[^>]*data-slot="input-group"[^>]*class="([^"]*)"/)?.[1].split(" "))
 
   test("without an icon there is no group", () => {
@@ -95,7 +95,7 @@ describe("Input with icons", () => {
   })
 
   test("a trailing icon comes after the input", () => {
-    const out = html(<Input readOnly trailingIcon={<LockSimpleIcon size={16} weight="regular" />} />)
+    const out = html(<Input readOnly trailingIcon={<IconLock size={16} />} />)
     expect(out).toMatch(/<input [^>]*\/><span data-slot="input-icon" data-position="trailing" aria-hidden="true"/)
   })
 

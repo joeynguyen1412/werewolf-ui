@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { CaretDownIcon } from "@phosphor-icons/react/ssr"
+import { IconChevronDown } from "@tabler/icons-react"
 
 import { format, getDictionary } from "@/lib/dictionaries"
 import type { Lang } from "@/lib/i18n"
@@ -34,7 +34,7 @@ export default async function ComponentsIndexPage({ params }: Props) {
           <summary className="flex min-h-(--size-target-min) cursor-pointer list-none items-center gap-md rounded-element py-sm outline-hidden focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
             <h2 className="flex-1 text-heading-3">{dict.groups[group]}</h2>
             <span className="font-mono text-sm text-text-secondary">{componentsIn(group).length}</span>
-            <CaretDownIcon size={20} weight="regular" className="text-icon-secondary group-open:rotate-180" aria-hidden />
+            <IconChevronDown size={20} className="text-icon-secondary group-open:rotate-180" aria-hidden />
           </summary>
           <ul className="grid gap-md pt-md sm:grid-cols-2 lg:grid-cols-3">
             {componentsIn(group).map((c) => (

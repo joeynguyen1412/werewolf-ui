@@ -20,7 +20,7 @@
     "root": "The circle: radius-full, the hue fill, and the name of the avatar. 24, 32 or 40px.",
     "image": "The photo, cropped to fill the circle. Rendered only once it has loaded, then it fades in with duration-medium (no fade under reduced motion).",
     "fallback": "The children: one or two initials in medium weight, shown until the photo loads and when it fails or is missing.",
-    "icon": "Optional Phosphor icon as the fallback on the soft variant, weight regular, 12px in sm, 16px in md, 20px in lg."
+    "icon": "Optional Tabler icon as the fallback on the soft variant, 12px in sm, 16px in md, 20px in lg."
   },
   "props": {
     "variant": {
@@ -386,7 +386,7 @@
     {
       "title": "Without a name",
       "description": "An icon on the soft variant, for a guest or a deleted account.",
-      "code": "<Avatar alt=\"Guest\">\n  <UserIcon size={16} weight=\"regular\" />\n</Avatar>"
+      "code": "<Avatar alt=\"Guest\">\n  <IconUser size={16} />\n</Avatar>"
     }
   ]
 }

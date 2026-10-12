@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as AccordionPrimitive from "@radix-ui/react-accordion"
-import { CaretDownIcon } from "@phosphor-icons/react"
+import { IconChevronDown } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -82,7 +82,7 @@ function AccordionTrigger({ className, children, ...props }: React.ComponentProp
       <Heading data-slot="accordion-heading" className="flex">
         <AccordionPrimitive.Trigger data-slot="accordion-trigger" className={cn(accordionTriggerClassName, className)} {...props}>
           {children}
-          <CaretDownIcon size={16} weight="regular" aria-hidden="true" />
+          <IconChevronDown size={16} aria-hidden="true" />
         </AccordionPrimitive.Trigger>
       </Heading>
     </AccordionPrimitive.Header>

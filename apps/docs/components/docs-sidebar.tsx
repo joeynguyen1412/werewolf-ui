@@ -3,7 +3,7 @@
 import Link from "next/link"
 import * as React from "react"
 import { usePathname } from "next/navigation"
-import { CaretDownIcon } from "@phosphor-icons/react"
+import { IconChevronDown } from "@tabler/icons-react"
 
 import {
   Sidebar,
@@ -98,7 +98,7 @@ function ComponentSection({ group, pathname }: { group: NavGroup; pathname: stri
       <summary className="flex min-h-(--size-target-min) cursor-pointer list-none items-center gap-sm rounded-element px-sm py-sm text-sm font-medium text-text-secondary outline-hidden hover:overlay-hover focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
         <span className="flex-1">{group.label}</span>
         <span className="font-mono text-xs">{group.items.length}</span>
-        <CaretDownIcon size={16} weight="regular" className="text-icon-secondary group-open:rotate-180" aria-hidden />
+        <IconChevronDown size={16} className="text-icon-secondary group-open:rotate-180" aria-hidden />
       </summary>
       <ul className="flex flex-col gap-xs pt-xs">
         {group.items.map((item) => (

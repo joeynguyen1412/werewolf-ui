@@ -26,8 +26,8 @@
     "item": "BreadcrumbItem: one step.",
     "link": "BreadcrumbLink: an ancestor, a link in secondary text that turns primary and underlined on hover. asChild takes the app's own link component.",
     "current": "BreadcrumbPage: the current page in primary text, aria-current=\"page\".",
-    "separator": "BreadcrumbSeparator: a Phosphor CaretRight, 16px, regular, secondary; pass children for another mark.",
-    "ellipsis": "BreadcrumbEllipsis: Phosphor DotsThree, 16px, for the steps left out of a long path."
+    "separator": "BreadcrumbSeparator: a Tabler ChevronRight, 16px, secondary; pass children for another mark.",
+    "ellipsis": "BreadcrumbEllipsis: Tabler Dots, 16px, for the steps left out of a long path."
   },
   "props": {
     "asChild": {

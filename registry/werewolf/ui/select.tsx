@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as SelectPrimitive from "@radix-ui/react-select"
-import { CaretDownIcon, CaretUpIcon, CheckIcon } from "@phosphor-icons/react"
+import { IconChevronDown, IconChevronUp, IconCheck } from "@tabler/icons-react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -81,7 +81,7 @@ function SelectTrigger({ className, size = "md", children, ...props }: SelectTri
       {children}
       <SelectPrimitive.Icon asChild>
         {/* DESIGN.md 9.1: 16px in sm, md and lg controls, 20px in xl. */}
-        <CaretDownIcon size={size === "xl" ? 20 : 16} weight="regular" />
+        <IconChevronDown size={size === "xl" ? 20 : 16} />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )
@@ -93,11 +93,11 @@ function SelectContent({ className, children, ...props }: React.ComponentProps<t
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content data-slot="select-content" className={cn(selectContentClassName, className)} {...props}>
         <SelectPrimitive.ScrollUpButton data-slot="select-scroll-up" className={selectScrollButtonClassName}>
-          <CaretUpIcon size={16} weight="regular" />
+          <IconChevronUp size={16} />
         </SelectPrimitive.ScrollUpButton>
         <SelectPrimitive.Viewport>{children}</SelectPrimitive.Viewport>
         <SelectPrimitive.ScrollDownButton data-slot="select-scroll-down" className={selectScrollButtonClassName}>
-          <CaretDownIcon size={16} weight="regular" />
+          <IconChevronDown size={16} />
         </SelectPrimitive.ScrollDownButton>
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
@@ -123,7 +123,7 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
     <SelectPrimitive.Item data-slot="select-item" className={cn(selectItemClassName, className)} {...props}>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator data-slot="select-indicator" className={selectIndicatorClassName}>
-        <CheckIcon size={16} weight="regular" />
+        <IconCheck size={16} />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )

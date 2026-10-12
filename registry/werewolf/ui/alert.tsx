@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon, XIcon } from "@phosphor-icons/react"
+import { IconCircleCheck, IconInfoCircle, IconAlertCircle, IconAlertTriangle, IconX } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -22,7 +22,7 @@ const alertIconColors: Record<AlertVariant, string> = {
 // The status color is only on the icon; title and body are primary text. The icon sits in a box one line tall
 // (h-lh), so it stays level with the title's first line however the title wraps.
 const alertIconClassName = "flex h-lh shrink-0 items-center"
-const alertIcons = { info: InfoIcon, success: CheckCircleIcon, warning: WarningIcon, danger: WarningCircleIcon }
+const alertIcons = { info: IconInfoCircle, success: IconCircleCheck, warning: IconAlertTriangle, danger: IconAlertCircle }
 const alertCloseClassName = [
   "relative inline-flex size-5 shrink-0 items-center justify-center rounded-inner text-icon-primary",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
@@ -58,13 +58,13 @@ function Alert({
       className={cn(alertClassName, alertColors[variant], className)}
       {...props}
     >
-      {icon !== null && <span data-slot="alert-icon" aria-hidden="true" className={cn(alertIconClassName, alertIconColors[variant])}>{icon ?? <Icon size={16} weight="regular" />}</span>}
+      {icon !== null && <span data-slot="alert-icon" aria-hidden="true" className={cn(alertIconClassName, alertIconColors[variant])}>{icon ?? <Icon size={16} />}</span>}
       <div data-slot="alert-content" className="flex min-w-0 flex-1 flex-col gap-xs">
         <h3 data-slot="alert-title" id={titleId} className="font-medium">{title}</h3>
         {children != null && <div data-slot="alert-body" className="text-sm">{children}</div>}
         {action != null && <div data-slot="alert-actions" className="py-xs">{action}</div>}
       </div>
-      {dismissible && <button data-slot="alert-close" type="button" aria-label={dismissLabel} className={alertCloseClassName} onClick={onDismiss}><XIcon size={16} weight="regular" aria-hidden="true" /></button>}
+      {dismissible && <button data-slot="alert-close" type="button" aria-label={dismissLabel} className={alertCloseClassName} onClick={onDismiss}><IconX size={16} aria-hidden="true" /></button>}
     </section>
   )
 }

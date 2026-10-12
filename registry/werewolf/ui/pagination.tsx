@@ -1,6 +1,6 @@
 import * as React from "react"
 // The ssr entry needs no React context, so Pagination with getHref stays usable in Server Components (DESIGN.md 9.1).
-import { CaretLeftIcon, CaretRightIcon, DotsThreeIcon } from "@phosphor-icons/react/ssr"
+import { IconChevronLeft, IconChevronRight, IconDots } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { buttonVariants } from "@/registry/werewolf/ui/button"
@@ -88,7 +88,7 @@ type StepProps = PaginationLinkProps
 function PaginationPrevious({ className, children = "Previous", ...props }: StepProps) {
   return (
     <PaginationLink {...(props as PaginationLinkProps)} className={cn(paginationStepVariants(), "gap-xs", className)}>
-      <CaretLeftIcon size={16} weight="regular" className="rtl:rotate-180" />
+      <IconChevronLeft size={16} className="rtl:rotate-180" />
       {children}
     </PaginationLink>
   )
@@ -98,7 +98,7 @@ function PaginationNext({ className, children = "Next", ...props }: StepProps) {
   return (
     <PaginationLink {...(props as PaginationLinkProps)} className={cn(paginationStepVariants(), "gap-xs", className)}>
       {children}
-      <CaretRightIcon size={16} weight="regular" className="rtl:rotate-180" />
+      <IconChevronRight size={16} className="rtl:rotate-180" />
     </PaginationLink>
   )
 }
@@ -107,7 +107,7 @@ function PaginationNext({ className, children = "Next", ...props }: StepProps) {
 function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span data-slot="pagination-ellipsis" aria-hidden="true" className={cn(paginationEllipsisClassName, className)} {...props}>
-      <DotsThreeIcon size={16} weight="regular" />
+      <IconDots size={16} />
     </span>
   )
 }

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 // The ssr entry needs no React context, so Table stays usable in Server Components (DESIGN.md 9.1).
-import { CaretDownIcon, CaretUpDownIcon, CaretUpIcon } from "@phosphor-icons/react/ssr"
+import { IconChevronDown, IconArrowsUpDown, IconChevronUp } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -144,12 +144,12 @@ type TableHeadProps = React.ComponentProps<"th"> &
     onSort?: () => void
   }
 
-const SORT_ICONS = { ascending: CaretUpIcon, descending: CaretDownIcon, none: CaretUpDownIcon } as const
+const SORT_ICONS = { ascending: IconChevronUp, descending: IconChevronDown, none: IconArrowsUpDown } as const
 
 // Column headers default to scope="col", so screen readers read them with each cell. aria-sort only on the column
 // the table is sorted by.
 function TableHead({ className, align, numeric, fit, scope = "col", sortDirection, onSort, children, ...props }: TableHeadProps) {
-  const SortIcon = SORT_ICONS[sortDirection ?? "none"]
+  const IconArrowsSort = SORT_ICONS[sortDirection ?? "none"]
   return (
     <th
       data-slot="table-head"
@@ -161,7 +161,7 @@ function TableHead({ className, align, numeric, fit, scope = "col", sortDirectio
       {onSort ? (
         <button type="button" data-slot="table-sort" onClick={onSort} className={tableSortButtonClassName}>
           {children}
-          <SortIcon size={16} weight="regular" aria-hidden="true" />
+          <IconArrowsSort size={16} aria-hidden="true" />
         </button>
       ) : (
         children

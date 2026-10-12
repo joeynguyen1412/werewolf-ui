@@ -143,7 +143,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - No `dark:` variants. Tokens switch with `data-theme`; dark is the default.
 - Spacing: `p-md`, `px-lg`, `gap-sm`, `m-xl`, `space-y-xs`, `top-md` (tokens `spacing-xs` to `spacing-4xl`). They do not feed widths (`max-w-md` is still a container width); for sizes use the numeric scale (`size-4` is 16px). Numeric and arbitrary padding, margin, gap and space classes (`p-4`, `px-2`, `gap-1.5`, `-mt-2`, `p-[13px]`) are not allowed in components (zero is fine: `p-0`, `pt-0`): Tailwind still generates them, but `apps/docs/test/registry-classes.test.ts` fails on any in `registry/`.
 - Merge classes with `cn` from `@/registry/werewolf/lib/utils` (package `cn`, pinned to `0.4.0`, see DECISIONS). A new token that adds a class must be added there too; `apps/docs/test/utils.test.ts` fails until it is.
-- Touch and icons in components: inputs use `text-input`; a control shorter than 44px on touch extends its hit area with `before:absolute before:min-h-(--size-target-min) before:min-w-(--size-target-min)` (see Button); icons are Phosphor with `size` and `weight="regular"`, 16px in sm, md and lg, 20px in xl.
+- Touch and icons in components: inputs use `text-input`; a control shorter than 44px on touch extends its hit area with `before:absolute before:min-h-(--size-target-min) before:min-w-(--size-target-min)` (see Button); icons are Tabler with `size`, 16px in sm, md and lg, 20px in xl.
 - Every registry component has a spec. `apps/docs/test/button.test.tsx` checks that each token binding in the spec appears as a class in the component; copy that pattern for new components.
 
 ### Contrast and tests
@@ -157,9 +157,9 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
   - Exception: a prop whose type comes from a package may name it where the type is the API, as the `locale` descriptions do ("A date-fns Locale object").
 - APCA: use `colorjs.io` (MIT). Do not add `apca-w3` (license is web/WCAG use only, AGPL otherwise).
 - Fonts: Geist (UI) and JetBrains Mono (code, technical text), both SIL OFL 1.1. Commercial use and bundling are allowed; ship the OFL text with any bundled font files and never sell the fonts on their own. Do not substitute or add other fonts.
-- Icons: Phosphor Icons only (MIT, `@phosphor-icons/react` for React). Do not add any other icon pack. Keep Phosphor's MIT notice with any copied icon code. Icon color comes from `color-icon-*` tokens, never a hardcoded fill.
-- Icon weight and size: Phosphor `regular` by default; `fill` only for a selected or on state (active nav item, toggled button, filled star). Never use `thin`, `light`, `bold` or `duotone`. Size is 16px in inputs, selects and `sm`/`md`/`lg` controls, 20px in `xl` controls and navigation. Always pass `size` and `weight` on every icon; do not rely on the 1em default and do not use `IconContext` (icons imported from `@phosphor-icons/react/ssr`, which Server Components need, ignore it).
-- Icon imports: use the `Icon`-suffixed names (`HouseIcon`, `XIcon`, `CaretDownIcon`), never the bare names (`House`), which are deprecated in `@phosphor-icons/react` 2.1. Requires `@phosphor-icons/react` >= 2.1. In React Server Components import from `@phosphor-icons/react/ssr`, in client components from `@phosphor-icons/react`. Full rules in `DESIGN.md` 9.1.
+- Icons: the docs and registry use Tabler Icons (MIT, `@tabler/icons-react` for React). The system has no icon dependency: the docs tell users they can use any icon set or icon font. Keep Tabler's MIT notice with any copied icon code. Icon color comes from `color-icon-*` tokens, never a hardcoded fill.
+- Icon variant and size: outline by default; the `*Filled` variant (e.g. `IconHomeFilled`) only for a selected or on state (active nav item, toggled button, filled star). Never change the `stroke` width. Size is 16px in inputs, selects and `sm`/`md`/`lg` controls, 20px in `xl` controls and navigation. Always pass `size` on every icon; do not rely on the default width and height.
+- Icon imports: use the `Icon`-prefixed names (`IconHome`, `IconX`, `IconChevronDown`) from `@tabler/icons-react`, which works in both Server and client components. Full rules in `DESIGN.md` 9.1.
 - Check the license of any new dependency before adding it and name it in the PR body.
 
 ### Writing docs

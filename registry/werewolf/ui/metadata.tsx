@@ -106,7 +106,7 @@ function Metadata({ className, orientation, ...props }: MetadataProps) {
 type MetadataItemProps = Omit<React.ComponentProps<"div">, "children"> & {
   /** The name of the value: Status, Owner, Created. */
   label: React.ReactNode
-  /** Decorative Phosphor icon before the label, size={16} weight="regular". Hidden from screen readers. */
+  /** Decorative Tabler icon before the label, size={16}. Hidden from screen readers. */
   leadingIcon?: React.ReactNode
   /** Overrides the list's orientation for this item, such as a long description under horizontal rows. */
   orientation?: Orientation

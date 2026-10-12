@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { usePathname } from "next/navigation"
-import { CheckIcon, CopyIcon } from "@phosphor-icons/react"
+import { IconCheck, IconCopy } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { markdownPath, parsePathname } from "@/lib/i18n"
@@ -48,7 +48,7 @@ export function CopyPageButton({
       onClick={() => void copy().catch(() => {})}
       className={className}
     >
-      {copied ? <CheckIcon size={16} weight="regular" /> : <CopyIcon size={16} weight="regular" />}
+      {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
       {copied ? copiedLabel : label}
     </Button>
   )

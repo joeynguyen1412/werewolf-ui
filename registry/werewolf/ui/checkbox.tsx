@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
-import { CheckIcon, MinusIcon } from "@phosphor-icons/react"
+import { IconCheck, IconMinus } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { LabelRow } from "@/registry/werewolf/ui/label"
@@ -61,8 +61,8 @@ function Checkbox({
     >
       <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" className="flex items-center justify-center">
         {/* The indicator shows on and partly on; the box's data-state picks the glyph. Icons as in a 16px control. */}
-        <CheckIcon size={16} weight="regular" className="in-data-[state=indeterminate]:hidden" />
-        <MinusIcon size={16} weight="regular" className="hidden in-data-[state=indeterminate]:block" />
+        <IconCheck size={16} className="in-data-[state=indeterminate]:hidden" />
+        <IconMinus size={16} className="hidden in-data-[state=indeterminate]:block" />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   )

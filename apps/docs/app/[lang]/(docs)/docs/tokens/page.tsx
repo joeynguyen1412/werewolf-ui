@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { CheckIcon, PlusIcon, ProhibitIcon } from "@phosphor-icons/react/ssr"
+import { IconCheck, IconPlus, IconForbid } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Token } from "@/registry/werewolf/ui/token"
@@ -188,7 +188,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
               role="img"
               className="absolute right-lg bottom-md flex size-element-xl items-center justify-center rounded-full shadow-med material-refract"
             >
-              <PlusIcon size={20} weight="regular" className="text-icon-primary" aria-hidden />
+              <IconPlus size={20} className="text-icon-primary" aria-hidden />
             </span>
           </div>
         </Modes>
@@ -231,7 +231,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
                     {["", s.hover, s.pressed].map((layer, i) => (
                       <td key={i} className="py-sm pr-md">
                         <span className={cn("flex h-element-sm items-center gap-xs rounded-element px-md text-sm font-medium", s.fill, layer)}>
-                          <CheckIcon size={16} weight="regular" />
+                          <IconCheck size={16} />
                           {["Default", "Hover", "Pressed"][i]}
                         </span>
                       </td>
@@ -242,7 +242,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
                   <th scope="row" className="py-sm pr-md font-mono text-xs font-regular text-text-secondary">disabled</th>
                   <td className="py-sm pr-md" colSpan={3}>
                     <span className="inline-flex h-element-sm items-center gap-xs rounded-element bg-background-disabled px-md text-sm font-medium text-text-disabled">
-                      <ProhibitIcon size={16} weight="regular" className="text-icon-disabled" />
+                      <IconForbid size={16} className="text-icon-disabled" />
                       Disabled
                     </span>
                   </td>
