@@ -30,7 +30,7 @@ Minimal and modern.
 - **No or minimal shadows.** Shadows are only for floating layers (menus, popovers, dialogs). Cards on the page use a border.
 - **Small radius by default** (`radius-element` 8px). Pill is an opt-in preset, not the default look.
 - **Type:** Geist for UI text, JetBrains Mono for code, keyboard shortcuts, technical labels and numbers in tables. Both are SIL OFL 1.1.
-- **Icons:** Phosphor Icons only (MIT). No other icon pack.
+- **Icons:** Tabler Icons (MIT) in the docs and registry. The system does not depend on any one icon set: consumers can use any icon set or icon font.
 - **4px grid** for sizes and spacing.
 
 ## 3. Theming with the seed
@@ -485,16 +485,16 @@ In Tailwind, `h-element-*`, `w-element-*` and `size-element-*` read these tokens
 
 Not valid: no `-xs` element size (`sm` is the smallest control), no `h-sm`, `w-sm` or `h-md` shorthand. Use these classes.
 
-### 9.1 Icon size and weight
+### 9.1 Icon size and variant
 
-Phosphor Icons only (see 2). Phosphor ships six weights; mixing them makes a UI look unfinished, so only two are allowed.
+The docs and registry use Tabler Icons (MIT), but the system has no icon dependency: any icon set or icon font works, because components take any SVG-capable React node. Tabler ships outline and filled variants; mixing looks unfinished, so only two are allowed.
 
-| Weight | Use for |
+| Variant | Use for |
 | --- | --- |
-| `regular` | Default for every icon |
-| `fill` | Selected or on state only: active nav item, toggled icon button, filled star or bookmark. The off state uses `regular` of the same icon |
+| outline | Default for every icon |
+| `*Filled` (e.g. `IconHomeFilled`) | Selected or on state only: active nav item, toggled icon button, filled star or bookmark. The off state uses the outline icon of the same shape |
 
-Do not use `thin`, `light`, `bold` or `duotone`.
+Do not change the `stroke` width; pick a different icon instead.
 
 | Where | Icon size |
 | --- | --- |
@@ -502,7 +502,7 @@ Do not use `thin`, `light`, `bold` or `duotone`.
 | Inputs, selects, `sm`, `md` and `lg` controls, menu items | 16px |
 | `xl` controls (inputs and selects too), navigation (sidebar, tab bar) | 20px |
 
-Always pass `size` and `weight` on every icon; do not rely on the 1em default, which follows the font size. Do not use `IconContext`: the `@phosphor-icons/react/ssr` icons that React Server Components need cannot read it, so a default set there is silently ignored. Import the `Icon`-suffixed names (`HouseIcon`, not `House`; the bare names are deprecated in 2.1), from `@phosphor-icons/react/ssr` in Server Components and from `@phosphor-icons/react` in client components. Color comes from `color-icon-*` (or `color-text-<hue>` for hue icons, `color-icon-on-*` on solids). Any other size (empty states, illustrations) needs a design decision and must be a multiple of 4px.
+Always pass `size` on every icon; do not rely on the default width and height, which follow the font size. Import the `Icon`-prefixed names (`IconHome`) from `@tabler/icons-react`, which works in both Server and client components. Color comes from `color-icon-*` (or `color-text-<hue>` for hue icons, `color-icon-on-*` on solids). Any other size (empty states, illustrations) needs a design decision and must be a multiple of 4px.
 
 ### 9.2 Spacing
 

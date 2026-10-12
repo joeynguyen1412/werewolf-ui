@@ -174,7 +174,7 @@ Sections, values read from the token build (`DESIGN.md` 10 still marks them draf
 Intro: `One icon set, two weights, three sizes. Mixing weights is the fastest way to make a screen look unfinished, so only regular and fill are allowed.`
 
 Sections, from `DESIGN.md` 9.1:
-1. **Icon set.** Phosphor Icons only, MIT.
+1. **Icon set.** Tabler Icons, MIT.
 2. **Weights.** `regular` everywhere. `fill` only for a selected or on state, with the off state in `regular` of the same icon. A live example: an active and an inactive nav item.
 3. **Sizes.** 12px next to badge text, 16px in inputs, menus and small or medium controls, 20px in large controls and navigation.
 4. **Color.** Icons take the icon color tokens, or the on-color tokens on a solid fill.

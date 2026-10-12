@@ -4,7 +4,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest"
-import { TrashIcon } from "@phosphor-icons/react"
+import { IconTrash } from "@tabler/icons-react"
 
 import spec from "../../../components/dropdown-menu.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
@@ -50,7 +50,7 @@ function Actions() {
           Duplicate
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem destructive leadingIcon={<TrashIcon size={16} weight="regular" />}>
+        <DropdownMenuItem destructive leadingIcon={<IconTrash size={16} />}>
           Delete project
         </DropdownMenuItem>
       </DropdownMenuContent>

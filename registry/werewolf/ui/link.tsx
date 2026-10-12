@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Slot, Slottable } from "@radix-ui/react-slot"
-import { ArrowSquareOutIcon } from "@phosphor-icons/react/ssr"
+import { IconExternalLink } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -39,7 +39,7 @@ function Link({ className, variant = "default", external = false, asChild = fals
   const Comp = asChild ? Slot : "a"
   const content = asChild ? composedLinkChild(children, target, rel) : children
   const relationship = asChild ? undefined : safeRel(target, rel)
-  const icon = external ? <ArrowSquareOutIcon size={16} weight="regular" aria-hidden="true" /> : null
+  const icon = external ? <IconExternalLink size={16} aria-hidden="true" /> : null
 
   return (
     <Comp

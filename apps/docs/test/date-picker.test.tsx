@@ -4,7 +4,7 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { CalendarBlankIcon } from "@phosphor-icons/react"
+import { IconCalendar } from "@tabler/icons-react"
 import { afterEach, beforeEach, describe, expect, expectTypeOf, test, vi } from "vitest"
 
 import spec from "../../../components/date-picker.spec.json"
@@ -122,7 +122,7 @@ describe("DatePicker in the browser", () => {
 
   test("the trigger icon is the plain calendar, with no date drawn inside", async () => {
     await act(async () => root.render(<DatePicker />))
-    const blank = renderToStaticMarkup(<CalendarBlankIcon size={16} weight="regular" />).match(/ d="([^"]+)"/)![1]
+    const blank = renderToStaticMarkup(<IconCalendar size={16} />).match(/ d="([^"]+)"/)![1]
     expect(trigger().querySelector("svg path")?.getAttribute("d")).toBe(blank)
   })
 })

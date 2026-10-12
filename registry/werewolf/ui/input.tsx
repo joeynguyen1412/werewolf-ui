@@ -49,7 +49,7 @@ const inputGroupVariants = cva(
   ],
   {
     variants: {
-      // Icon sizes must match the size prop passed to the Phosphor icon (DESIGN.md 9.1), because CSS width and
+      // Icon sizes must match the size prop passed to the icon (DESIGN.md 9.1), because CSS width and
       // height override the icon's own attributes: 16px up to lg, 20px in xl. Gaps follow Button.
       size: {
         sm: "h-element-sm gap-xs px-md [&_svg:not([class*='size-'])]:size-4",
@@ -77,7 +77,7 @@ const inputIconClassName = "flex shrink-0 items-center"
 
 type InputProps = Omit<React.ComponentProps<"input">, "size"> &
   VariantProps<typeof inputVariants> & {
-    /** Decorative icon before the text, e.g. <MagnifyingGlassIcon size={16} weight="regular" />. */
+    /** Decorative icon before the text, e.g. <IconSearch size={16} />. */
     leadingIcon?: React.ReactNode
     /** Decorative icon after the text. */
     trailingIcon?: React.ReactNode

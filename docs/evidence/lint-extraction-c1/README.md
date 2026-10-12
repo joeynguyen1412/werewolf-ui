@@ -1,7 +1,10 @@
 # C1 extraction evidence
 
 Captured on 2026-10-12 in the owned C1 worktree, based on main at
-`e7c3bf8584665c1aeb8ed4ddd356b1a306896e21`. C1 is pending review.
+`e7c3bf8584665c1aeb8ed4ddd356b1a306896e21`. Before final CI, the owned branch
+integrates latest main at `99845e7bd80870f4620dd161b901714856556a7e` (PR #125),
+preserving the upstream changes. Checks below are rerun on that combined state.
+C1 is pending review in [draft PR #126](https://github.com/joeynguyen1412/werewolf-ui/pull/126).
 
 ## Verification
 

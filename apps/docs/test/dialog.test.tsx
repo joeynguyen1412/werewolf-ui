@@ -85,7 +85,7 @@ describe("Dialog", () => {
     expect(classes.has("data-[state=open]:bg-overlay-scrim")).toBe(false)
   })
 
-  test("close control keeps a size-target-min hit area and Phosphor-sized target", () => {
+  test("close control keeps a size-target-min hit area and icon-sized target", () => {
     const classes = new Set(dialogCloseClassName.split(/\s+/))
     for (const c of [
       "before:absolute",

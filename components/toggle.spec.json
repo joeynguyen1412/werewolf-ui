@@ -220,7 +220,7 @@
     },
     {
       "title": "Icon only",
-      "code": "<Toggle iconOnly aria-label=\"Bold\"><TextBIcon size={16} weight=\"regular\" /></Toggle>"
+      "code": "<Toggle iconOnly aria-label=\"Bold\"><IconBold size={16} /></Toggle>"
     },
     {
       "title": "Disabled selection",

@@ -35,7 +35,7 @@
     "root": "The label element: 13px medium primary text, the marker after it with a small gap. With a tooltip, the root is a row that holds the label and the info button.",
     "marker": "The required asterisk, in the label's own color, hidden from screen readers.",
     "optional": "\"(optional)\" in regular weight and secondary text.",
-    "info": "Optional info button after the label: a 20px circle around a 16px Phosphor info icon in the secondary icon color, neutral hover and pressed overlays, focus ring. Opens the tooltip.",
+    "info": "Optional info button after the label: a 20px circle around a 16px Tabler info icon in the secondary icon color, neutral hover and pressed overlays, focus ring. Opens the tooltip.",
     "hitArea": "Transparent ::before centered on the info button, never smaller than size-target-min (24px on mouse, 44px on touch)."
   },
   "props": {

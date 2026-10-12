@@ -110,7 +110,7 @@ test('installed tarball runs CLI and core without repository data or private dep
   const addedSource = await fs.readFile(path.join(consumer, 'src/components/ui/dialog.tsx'), 'utf8');
   assert.match(addedSource, /^"use client"/);
   assert.ok(!addedSource.includes('@/registry/werewolf/'));
-  assert.match(addedSource, /@phosphor-icons\/react/);
+  assert.match(addedSource, /@tabler\/icons-react/);
   const consumerManifest = JSON.parse(await fs.readFile(path.join(consumer, 'package.json'), 'utf8'));
   assert.equal(consumerManifest.dependencies.cn, '0.4.0');
   assert.ok(!consumerManifest.dependencies.utils && !consumerManifest.dependencies.tokens);

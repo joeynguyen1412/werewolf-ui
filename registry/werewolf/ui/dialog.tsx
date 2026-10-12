@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { XIcon } from "@phosphor-icons/react"
+import { IconX } from "@tabler/icons-react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -100,7 +100,7 @@ function DialogContent({ className, children, size = "md", showCloseButton = tru
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close-button" className={dialogCloseClassName}>
-            <XIcon size={16} weight="regular" />
+            <IconX size={16} />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}

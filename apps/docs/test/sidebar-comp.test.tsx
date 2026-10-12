@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Markup and token bindings, then collapsing and the small-screen Sheet in jsdom. Checklist: the sidebar lands on
 // one navigation landmark with named groups and names every icon-only control.
-import { HouseIcon } from "@phosphor-icons/react"
+import { IconHome, IconHomeFilled } from "@tabler/icons-react"
 import * as React from "react"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
@@ -55,10 +55,10 @@ function Nav(props: Partial<React.ComponentProps<typeof SidebarProvider>>) {
         </SidebarHeader>
         <SidebarContent>
           <SidebarSection label="Workspace">
-            <SidebarItem active leadingIcon={<HouseIcon size={20} weight="regular" />} href="/overview">
+            <SidebarItem active leadingIcon={<IconHome size={20} />} leadingIconOn={<IconHomeFilled size={20} />} href="/overview">
               Overview
             </SidebarItem>
-            <SidebarItem leadingIcon={<HouseIcon size={20} weight="regular" />} href="/reports" count={3}>
+            <SidebarItem leadingIcon={<IconHome size={20} />} href="/reports" count={3}>
               Reports
             </SidebarItem>
           </SidebarSection>
@@ -163,7 +163,7 @@ describe("Sidebar markup", () => {
   test.each([false, true])("asChild keeps the router link and its label when collapsed=%s", (collapsed) => {
     const out = renderToStaticMarkup(
       <SidebarProvider defaultCollapsed={collapsed}>
-        <SidebarItem asChild leadingIcon={<HouseIcon size={20} weight="regular" />} count={3}>
+        <SidebarItem asChild leadingIcon={<IconHome size={20} />} count={3}>
           <a href="/reports">Reports</a>
         </SidebarItem>
       </SidebarProvider>
@@ -437,7 +437,7 @@ describe("Sidebar in the browser", () => {
   test("a rich label and count stay readable in the rail tooltip", async () => {
     await act(async () => root.render(
       <SidebarProvider defaultCollapsed>
-        <SidebarItem href="#reports" leadingIcon={<HouseIcon size={20} weight="regular" />} count={3}>
+        <SidebarItem href="#reports" leadingIcon={<IconHome size={20} />} count={3}>
           <strong>Reports</strong>
         </SidebarItem>
       </SidebarProvider>
@@ -451,7 +451,7 @@ describe("Sidebar in the browser", () => {
     try {
       await act(async () => root.render(
         <SidebarProvider defaultCollapsed>
-          <SidebarItem href="#locked" disabled leadingIcon={<HouseIcon size={20} weight="regular" />}>
+          <SidebarItem href="#locked" disabled leadingIcon={<IconHome size={20} />}>
             Locked
           </SidebarItem>
         </SidebarProvider>
@@ -477,7 +477,7 @@ describe("Sidebar in the browser", () => {
   test("an enabled rail item needs no tooltip host", async () => {
     await act(async () => root.render(
       <SidebarProvider defaultCollapsed>
-        <SidebarItem href="#open" leadingIcon={<HouseIcon size={20} weight="regular" />}>Open</SidebarItem>
+        <SidebarItem href="#open" leadingIcon={<IconHome size={20} />}>Open</SidebarItem>
       </SidebarProvider>
     ))
     expect(container.querySelector('[data-slot="sidebar-item-tooltip-host"]')).toBeNull()
@@ -487,22 +487,23 @@ describe("Sidebar in the browser", () => {
     expect(() => renderToStaticMarkup(<SidebarItem href="/x">Orphan</SidebarItem>)).toThrow(/SidebarProvider/)
   })
 
-  test("the active item's icon switches to the fill weight", async () => {
-    const FillSpy = (props: { weight?: string }) => <i data-weight={props.weight ?? "regular"} />
+  test("the active item swaps leadingIcon for leadingIconOn", async () => {
+    const OffSpy = () => <i data-variant="outline" />
+    const OnSpy = () => <i data-variant="filled" />
     await act(async () =>
       root.render(
         <SidebarProvider>
           <Sidebar>
             <SidebarContent>
-              <SidebarItem active leadingIcon={<FillSpy />}>Here</SidebarItem>
-              <SidebarItem leadingIcon={<FillSpy />}>There</SidebarItem>
+              <SidebarItem active leadingIcon={<OffSpy />} leadingIconOn={<OnSpy />}>Here</SidebarItem>
+              <SidebarItem leadingIcon={<OffSpy />} leadingIconOn={<OnSpy />}>There</SidebarItem>
             </SidebarContent>
           </Sidebar>
         </SidebarProvider>
       )
     )
-    expect(items()[0].querySelector("i")!.getAttribute("data-weight")).toBe("fill")
-    expect(items()[1].querySelector("i")!.getAttribute("data-weight")).toBe("regular")
+    expect(items()[0].querySelector("i")!.getAttribute("data-variant")).toBe("filled")
+    expect(items()[1].querySelector("i")!.getAttribute("data-variant")).toBe("outline")
   })
 })
 

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as PopoverPrimitive from "@radix-ui/react-popover"
-import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react"
+import { IconChevronDown, IconCheck } from "@tabler/icons-react"
 import { type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -188,7 +188,7 @@ function Combobox({
       {option.label}
       {option.value === value && (
         <span data-slot="combobox-indicator" className={selectIndicatorClassName}>
-          <CheckIcon size={16} weight="regular" />
+          <IconCheck size={16} />
         </span>
       )}
     </li>
@@ -256,7 +256,7 @@ function Combobox({
             }}
             {...props}
           />
-          <CaretDownIcon size={size === "xl" ? 20 : 16} weight="regular" aria-hidden="true" />
+          <IconChevronDown size={size === "xl" ? 20 : 16} aria-hidden="true" />
           {name && <input type="hidden" name={name} value={value} />}
         </div>
       </PopoverPrimitive.Anchor>

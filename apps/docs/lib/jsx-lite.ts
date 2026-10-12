@@ -58,7 +58,7 @@ export function parseJsx(source: string): JsxNode[] {
       return v
     }
     if (source[i] !== "{") fail("expected a value")
-    // An element as the value: leadingIcon={<MagnifyingGlassIcon size={16} weight="regular" />}
+    // An element as the value: leadingIcon={<IconSearch size={16} />}
     i++
     ws()
     if (source[i] === "<") {

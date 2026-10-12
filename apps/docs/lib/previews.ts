@@ -175,7 +175,7 @@ const TEMPLATES: Record<string, Template> = {
       return [el("Toggle", {
         ...propAttrs(spec, v, ["pressed", "aria-label", "asChild", "type"]),
         "aria-label": iconOnly ? String(v.label) || "Pin item" : undefined,
-      }, (iconOnly || v.icon === true) && icon("PlusIcon", v.size === "lg" ? 20 : 16), !iconOnly && (String(v.label) || "Pin item"))]
+      }, (iconOnly || v.icon === true) && icon("IconPlus", v.size === "lg" ? 20 : 16), !iconOnly && (String(v.label) || "Pin item"))]
     },
   },
   "toggle-group": {
@@ -201,7 +201,7 @@ const TEMPLATES: Record<string, Template> = {
       ...propAttrs(spec, v, ["title", "description", "role"]),
       title: String(v.title) || "No projects yet",
       description: String(v.description) || undefined,
-      icon: v.icon === true ? icon("SquaresFourIcon", 20) : undefined,
+      icon: v.icon === true ? icon("IconLayoutGrid", 20) : undefined,
       action: v.action === true ? el("Button", { onClick: { ref: "createProject" } }, "Create project") : undefined,
     })],
   },
@@ -213,12 +213,12 @@ const TEMPLATES: Record<string, Template> = {
       className: "w-full max-w-md",
     },
       el("CommandGroup", { heading: "Workspace" },
-        el("CommandItem", { value: "new-project", disabled: v.disabled === true ? true : undefined, keywords: ["create"], leadingIcon: icon("PlusIcon", 16), onSelect: { ref: "selectCommand" }, shortcut: el("CommandShortcut", { "aria-label": "Command N" }, "⌘ N") }, "New project"),
-        el("CommandItem", { value: "search-projects", leadingIcon: icon("MagnifyingGlassIcon", 16), onSelect: { ref: "selectCommand" } }, "Search projects"),
+        el("CommandItem", { value: "new-project", disabled: v.disabled === true ? true : undefined, keywords: ["create"], leadingIcon: icon("IconPlus", 16), onSelect: { ref: "selectCommand" }, shortcut: el("CommandShortcut", { "aria-label": "Command N" }, "⌘ N") }, "New project"),
+        el("CommandItem", { value: "search-projects", leadingIcon: icon("IconSearch", 16), onSelect: { ref: "selectCommand" } }, "Search projects"),
       ),
       el("CommandSeparator"),
       el("CommandGroup", { heading: "Account" },
-        el("CommandItem", { value: "settings", leadingIcon: icon("GearSixIcon", 16), onSelect: { ref: "selectCommand" } }, "Settings"),
+        el("CommandItem", { value: "settings", leadingIcon: icon("IconSettings", 16), onSelect: { ref: "selectCommand" } }, "Settings"),
         el("CommandItem", { value: "billing", disabled: true, onSelect: { ref: "selectCommand" } }, "Billing"),
       ),
     )],
@@ -288,14 +288,14 @@ const TEMPLATES: Record<string, Template> = {
     build: (spec, v) => {
       const attrs = propAttrs(spec, v, ["src", "alt"])
       const withIcon = v.icon === true && v.variant !== "solid"
-      const glyph = icon("UserIcon", v.size === "lg" ? 20 : v.size === "sm" ? 12 : 16)
+      const glyph = icon("IconUser", v.size === "lg" ? 20 : v.size === "sm" ? 12 : 16)
       const src = v.photo === true ? AVATAR_SAMPLE_SRC : undefined
       return [el("Avatar", { ...attrs, src, alt: { ref: "user.name" } }, withIcon ? glyph : String(v.initials) || "AL")]
     },
   },
   badge: {
     content: [text("label", "Beta"), toggle("icon", false)],
-    build: (spec, v) => [el("Badge", propAttrs(spec, v), v.icon && icon("CheckIcon", 12), String(v.label))],
+    build: (spec, v) => [el("Badge", propAttrs(spec, v), v.icon && icon("IconCheck", 12), String(v.label))],
   },
   breadcrumb: {
     // A three-step path. asChild (a router link) looks the same as the plain link, so the preview has no control for it.
@@ -373,7 +373,7 @@ const TEMPLATES: Record<string, Template> = {
       // An icon-only button always shows an icon, and its label moves to aria-label.
       const iconOnly = v.iconOnly === true
       // DESIGN.md 9.1: icons are 16px in sm and md controls, 20px in lg.
-      const glyph = icon(v.icon === "trailing" && !iconOnly ? "ArrowRightIcon" : "PlusIcon", v.size === "lg" ? 20 : 16)
+      const glyph = icon(v.icon === "trailing" && !iconOnly ? "IconArrowRight" : "IconPlus", v.size === "lg" ? 20 : 16)
       const inner = iconOnly ? [glyph] : [v.icon === "leading" && glyph, String(v.label), v.icon === "trailing" && glyph]
       const attrs = { ...propAttrs(spec, v, ["asChild", "type"]), "aria-label": iconOnly ? String(v.label) || "Save" : undefined }
       return [el("Button", attrs, ...inner)]
@@ -387,7 +387,7 @@ const TEMPLATES: Record<string, Template> = {
       const { open, side, align, sideOffset, destructive, disabled, inset, shortcut } = propAttrs(spec, v, ["defaultOpen"])
       const rename = el(
         "DropdownMenuItem",
-        { destructive, disabled, inset, shortcut, leadingIcon: inset ? undefined : icon("PencilSimpleIcon", 16) },
+        { destructive, disabled, inset, shortcut, leadingIcon: inset ? undefined : icon("IconPencil", 16) },
         "Rename"
       )
       return [
@@ -399,9 +399,9 @@ const TEMPLATES: Record<string, Template> = {
             "DropdownMenuContent",
             { side, align, sideOffset: toNumber(sideOffset) },
             rename,
-            el("DropdownMenuItem", { leadingIcon: icon("CopyIcon", 16), shortcut: "⌘D" }, "Duplicate"),
+            el("DropdownMenuItem", { leadingIcon: icon("IconCopy", 16), shortcut: "⌘D" }, "Duplicate"),
             el("DropdownMenuSeparator"),
-            el("DropdownMenuItem", { destructive: true, leadingIcon: icon("TrashIcon", 16) }, "Delete project")
+            el("DropdownMenuItem", { destructive: true, leadingIcon: icon("IconTrash", 16) }, "Delete project")
           )
         ),
       ]
@@ -446,7 +446,7 @@ const TEMPLATES: Record<string, Template> = {
     build: (spec, v) => {
       const invalid = v["aria-invalid"] === true
       // DESIGN.md 9.1: icons are 16px in sm and md controls, 20px in lg.
-      const glyph = icon("EnvelopeSimpleIcon", v.size === "lg" ? 20 : 16)
+      const glyph = icon("IconMail", v.size === "lg" ? 20 : 16)
       return [
         el(
           "div",
@@ -500,12 +500,12 @@ const TEMPLATES: Record<string, Template> = {
         el(
           "Metadata",
           { ...propAttrs(spec, v), className: "w-full max-w-sm" },
-          el("MetadataItem", { label: "Status", ...lead("CircleDashedIcon") }, el("Badge", { variant: "success" }, "Ready")),
-          el("MetadataItem", { label: "Owner", ...lead("UserIcon") }, el("Avatar", { alt: "", size: "sm" }, "AL"), "Ada Lovelace"),
-          el("MetadataItem", { label: "Created", ...lead("CalendarBlankIcon") }, "Oct 6, 2026"),
+          el("MetadataItem", { label: "Status", ...lead("IconCircleDashed") }, el("Badge", { variant: "success" }, "Ready")),
+          el("MetadataItem", { label: "Owner", ...lead("IconUser") }, el("Avatar", { alt: "", size: "sm" }, "AL"), "Ada Lovelace"),
+          el("MetadataItem", { label: "Created", ...lead("IconCalendar") }, "Oct 6, 2026"),
           el(
             "MetadataItem",
-            { label: "Tags", ...lead("TagIcon") },
+            { label: "Tags", ...lead("IconTag") },
             el("Badge", { variant: "blue" }, "Design"),
             el("Badge", { variant: "purple" }, "Tokens")
           )
@@ -821,11 +821,11 @@ const TEMPLATES: Record<string, Template> = {
             el(
               "SidebarSection",
               { label: String(v.label) || "Workspace" },
-              el("SidebarItem", { ...firstAttrs, leadingIcon: icon("HouseIcon", 20) }, "Overview"),
-              el("SidebarItem", { href, leadingIcon: icon("ChartLineIcon", 20) }, "Reports"),
-              el("SidebarItem", { href, disabled: v.disabled === true || undefined, leadingIcon: icon("GearSixIcon", 20) }, "Settings")
+              el("SidebarItem", { ...firstAttrs, leadingIcon: icon("IconHome", 20) }, "Overview"),
+              el("SidebarItem", { href, leadingIcon: icon("IconChartLine", 20) }, "Reports"),
+              el("SidebarItem", { href, disabled: v.disabled === true || undefined, leadingIcon: icon("IconSettings", 20) }, "Settings")
             ),
-            el("SidebarSection", { label: "Account" }, el("SidebarItem", { href, leadingIcon: icon("UserIcon", 20) }, "Profile"))
+            el("SidebarSection", { label: "Account" }, el("SidebarItem", { href, leadingIcon: icon("IconUser", 20) }, "Profile"))
           ))
         ),
       ]
@@ -938,7 +938,7 @@ const TEMPLATES: Record<string, Template> = {
                 el(
                   "TableCell",
                   { fit },
-                  el("Button", { variant: "ghost", size: "sm", iconOnly: true, "aria-label": `Actions for ${row.id}` }, icon("DotsThreeIcon", 16))
+                  el("Button", { variant: "ghost", size: "sm", iconOnly: true, "aria-label": `Actions for ${row.id}` }, icon("IconDots", 16))
                 )
               )
             )
@@ -954,9 +954,9 @@ const TEMPLATES: Record<string, Template> = {
     build: (spec, v) => {
       const { variant, size, iconOnly, disabled, fullWidth } = propAttrs(spec, v, ["defaultValue", "value"])
       const sections = [
-        { value: "overview", label: "Overview", icon: "HouseIcon", text: "Tokens, components and docs for this project." },
-        { value: "activity", label: "Activity", icon: "ChartLineIcon", text: "Changes from your team in the last 30 days." },
-        { value: "settings", label: "Settings", icon: "GearSixIcon", text: "Name, members and access." },
+        { value: "overview", label: "Overview", icon: "IconHome", text: "Tokens, components and docs for this project." },
+        { value: "activity", label: "Activity", icon: "IconChartLine", text: "Changes from your team in the last 30 days." },
+        { value: "settings", label: "Settings", icon: "IconSettings", text: "Name, members and access." },
       ]
       // An icon-only tab always shows its icon, and its label moves to aria-label.
       const withIcon = v.icon === true || iconOnly === true
@@ -1003,7 +1003,7 @@ const TEMPLATES: Record<string, Template> = {
         el(
           "Tooltip",
           { content: label, ...attrs, ...numbers },
-          el("Button", { variant: "secondary", iconOnly: true, "aria-label": label }, icon("LinkIcon", 16))
+          el("Button", { variant: "secondary", iconOnly: true, "aria-label": label }, icon("IconLink", 16))
         ),
       ]
     },
@@ -1091,7 +1091,7 @@ const TEMPLATES: Record<string, Template> = {
             onRemove: removable ? { ref: "removeToken" } : undefined,
             removeLabel: removable ? (removeLabel ?? `Remove ${String(v.label)}`) : undefined,
           },
-          v.icon && !avatar && icon("RulerIcon", 12),
+          v.icon && !avatar && icon("IconRuler", 12),
           String(v.label)
         ),
       ]

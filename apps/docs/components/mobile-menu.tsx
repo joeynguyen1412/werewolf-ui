@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ListIcon } from "@phosphor-icons/react"
+import { IconList } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/registry/werewolf/ui/sheet"
@@ -22,7 +22,7 @@ export function MobileMenu({ lang, dict }: { lang: Lang; dict: Dictionary }) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant="ghost" iconOnly aria-label={dict.site.openNavigation} className="xl:hidden">
-          <ListIcon size={16} weight="regular" />
+          <IconList size={16} />
         </Button>
       </SheetTrigger>
       <SheetContent side="left" size="sm" className="w-72">

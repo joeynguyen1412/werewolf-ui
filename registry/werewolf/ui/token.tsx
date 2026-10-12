@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 // The ssr entry needs no React context, so Token stays usable in Server Components (DESIGN.md 9.1).
-import { XIcon } from "@phosphor-icons/react/ssr"
+import { IconX } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -95,7 +95,7 @@ function Token({ className, color = "pink", swatch, avatar, onRemove, removeLabe
       {children}
       {onRemove && (
         <button type="button" data-slot="token-remove" aria-label={removeLabel} onClick={onRemove} className={tokenRemoveClassName}>
-          <XIcon size={12} weight="regular" />
+          <IconX size={12} />
         </button>
       )}
     </span>

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
-import { SidebarIcon } from "@phosphor-icons/react"
+import { IconLayoutSidebar } from "@tabler/icons-react"
 
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
@@ -283,7 +283,7 @@ function SidebarSection({ label, className, children, ...props }: SidebarSection
 
 type SidebarItemProps = Omit<React.ComponentProps<"a">, "children" | "type"> & {
   children: React.ReactNode
-  /** The page this item points to: aria-current="page", the muted accent fill, and the icon switches to its fill weight. */
+  /** The page this item points to: aria-current="page", the muted accent fill, and the icon switches to its filled variant. */
   active?: boolean
   /** For router links: the item's classes, state and disabled handling move onto its only child. */
   asChild?: boolean
@@ -291,8 +291,10 @@ type SidebarItemProps = Omit<React.ComponentProps<"a">, "children" | "type"> & {
   href?: string
   /** A number after the label, shown in a Badge. On the rail it moves into the Tooltip. */
   count?: number
-  /** The Phosphor icon before the label. Pass the regular weight; the active item renders it filled. */
+  /** The Tabler icon before the label. */
+  /** The filled-variant icon for the active item (Tabler: IconHomeFilled); falls back to leadingIcon. */
   leadingIcon?: React.ReactNode
+  leadingIconOn?: React.ReactNode
   disabled?: boolean
 }
 
@@ -304,6 +306,7 @@ function SidebarItem({
   href,
   count,
   leadingIcon,
+  leadingIconOn,
   disabled = false,
   className,
   children,
@@ -316,11 +319,8 @@ function SidebarItem({
   const child = asChild ? React.Children.only(children) as React.ReactElement<React.ComponentProps<"a">> : null
   const label = child ? child.props.children : children
 
-  // Only the current page gets fill; DESIGN.md 9.1. Phosphor icons take weight as a prop.
-  const icon =
-    active && React.isValidElement(leadingIcon)
-      ? React.cloneElement(leadingIcon, { weight: "fill" } as React.HTMLAttributes<never>)
-      : leadingIcon
+  // Only the current page gets the filled variant; DESIGN.md 9.1. Tabler fills via *Filled icons, not a prop.
+  const icon = active && leadingIconOn ? leadingIconOn : leadingIcon
 
   const content = (
     <>
@@ -456,7 +456,7 @@ function SidebarTrigger({ label = "Toggle sidebar", className, onClick, ...props
         className={cn(collapsible === "none" && "md:hidden", className)}
         {...props}
       >
-        <SidebarIcon size={16} weight="regular" />
+        <IconLayoutSidebar size={16} />
       </Button>
     </Tooltip>
   )

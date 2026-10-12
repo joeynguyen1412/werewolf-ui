@@ -236,32 +236,32 @@ describe("Typography", () => {
 })
 
 describe("Iconography", () => {
-  test("two weights, three sizes, and the code rule", () => {
+  test("two variants, three sizes, and the code rule", () => {
     const md = docToMarkdown(iconographyDoc("en"))
-    expect(md).toContain("`regular` everywhere. `fill` only for a selected or on state")
+    expect(md).toContain("Outline everywhere. The `filled` prop only for a selected or on state")
     for (const size of ["12px", "16px", "20px"]) expect(md).toContain(`| ${size} |`)
     // The four control sizes: 16px icons up to lg, 20px only in xl controls and navigation.
     expect(md).toContain("| 16px | Inputs, selects, menu items, and `sm`, `md` and `lg` controls. |")
     expect(md).toContain("| 20px | `xl` controls, and navigation")
     expect(docToMarkdown(iconographyDoc("vi"))).toContain("| 20px | Control `xl`, và điều hướng")
     expect(md).not.toMatch(/densit/i)
-    expect(md).toContain("Never use `thin`, `light`, `bold` or `duotone`.")
-    expect(md).toContain('<HouseIcon size={20} weight="regular" aria-hidden />')
+    expect(md).toContain("Never change the `stroke` width; pick a different icon instead.")
+    expect(md).toContain('<IconHome size={20} aria-hidden />')
   })
 
   test("Vietnamese section titles match the copy file", () => {
     expect(iconographyDoc("vi").sections.map((s) => s.title)).toEqual([
       "Bộ icon",
-      "Độ đậm",
+      "Biến thể",
       "Kích thước",
       "Màu",
       "Trong code",
     ])
   })
 
-  test("the live example shows a filled active item and a regular inactive one", () => {
+  test("the live example shows a filled active item and an outline inactive one", () => {
     const html = view(iconographyDoc("en"), "en")
-    expect(html).toMatch(/<svg[^>]*>.*?<\/svg>fill/)
+    expect(html).toMatch(/<svg[^>]*>.*?<\/svg>filled/)
     expect(html.match(/<svg/g)!.length).toBeGreaterThanOrEqual(5)
   })
 })
