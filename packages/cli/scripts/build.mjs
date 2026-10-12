@@ -43,8 +43,18 @@ const projectBuild = await build({
   metafile: true,
   banner: { js: "import { createRequire as bundleRequire } from 'node:module'; const require = bundleRequire(import.meta.url);" },
 });
+const extractionBuild = await build({
+  entryPoints: [fileURLToPath(new URL('../core/src/lint/index.mjs', root))],
+  outfile: fileURLToPath(new URL('dist/lint.mjs', root)),
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node20',
+  metafile: true,
+  banner: { js: "import { createRequire as extractionRequire } from 'node:module'; import { fileURLToPath as extractionFilePath } from 'node:url'; import { dirname as extractionDirname } from 'node:path'; const require = extractionRequire(import.meta.url); const __filename = extractionFilePath(import.meta.url); const __dirname = extractionDirname(__filename);" },
+});
 await fs.writeFile(new URL('dist/THIRD-PARTY-NOTICES.txt', root), await bundleNotices({
-  inputs: { ...cliBuild.metafile.inputs, ...coreBuild.metafile.inputs, ...projectBuild.metafile.inputs },
+  inputs: { ...cliBuild.metafile.inputs, ...coreBuild.metafile.inputs, ...projectBuild.metafile.inputs, ...extractionBuild.metafile.inputs },
 }));
 await fs.mkdir(new URL('data/', root), { recursive: true });
 await fs.writeFile(new URL('data/manifest.json', root), JSON.stringify(manifest, null, 2) + '\n');

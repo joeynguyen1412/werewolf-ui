@@ -1,0 +1,389 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "0.1.0-alpha.0",
+  "runtime": "v24.19.0",
+  "corpus": {
+    "files": 82,
+    "staticSites": 815,
+    "dynamicSites": 681,
+    "parseFailures": 0,
+    "limitFailures": 0,
+    "candidates": 2388
+  },
+  "cases": [
+    {
+      "path": "src/App.tsx",
+      "content": "// 🐺 #fff is prose\r\nconst text = \"#fff\";\r\nconst App = () => <button className={active ? \"\\u0070-4\" : \"p-md\"} style={{color:\"\\x23fff\"}}>#fff</button>;\r\nconst Other = () => <div className={customClasses} />;",
+      "dataVersion": "0.1.0-alpha.0",
+      "sites": [
+        {
+          "kind": "class",
+          "value": "p-4",
+          "offsets": {
+            "start": 90,
+            "end": 98
+          },
+          "range": {
+            "start": {
+              "line": 3,
+              "column": 48
+            },
+            "end": {
+              "line": 3,
+              "column": 56
+            }
+          },
+          "editOffsets": {
+            "start": 90,
+            "end": 98
+          },
+          "context": {
+            "siteId": 61,
+            "source": "jsx-class",
+            "branches": [
+              {
+                "start": 80,
+                "side": "true"
+              }
+            ],
+            "quote": "\""
+          },
+          "original": "\\u0070-4"
+        },
+        {
+          "kind": "class",
+          "value": "p-md",
+          "offsets": {
+            "start": 103,
+            "end": 107
+          },
+          "range": {
+            "start": {
+              "line": 3,
+              "column": 61
+            },
+            "end": {
+              "line": 3,
+              "column": 65
+            }
+          },
+          "editOffsets": {
+            "start": 103,
+            "end": 107
+          },
+          "context": {
+            "siteId": 61,
+            "source": "jsx-class",
+            "branches": [
+              {
+                "start": 80,
+                "side": "false"
+              }
+            ],
+            "quote": "\""
+          },
+          "original": "p-md"
+        },
+        {
+          "kind": "declaration",
+          "value": "#fff",
+          "property": "color",
+          "offsets": {
+            "start": 125,
+            "end": 132
+          },
+          "range": {
+            "start": {
+              "line": 3,
+              "column": 83
+            },
+            "end": {
+              "line": 3,
+              "column": 90
+            }
+          },
+          "editOffsets": {
+            "start": 125,
+            "end": 132
+          },
+          "context": {
+            "siteId": 61,
+            "source": "inline-style",
+            "branches": [],
+            "quote": "\""
+          },
+          "original": "\\x23fff"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "WW_DYNAMIC",
+          "severity": "warning",
+          "file": "src/App.tsx",
+          "offsets": {
+            "start": 188,
+            "end": 201
+          },
+          "range": {
+            "start": {
+              "line": 4,
+              "column": 37
+            },
+            "end": {
+              "line": 4,
+              "column": 50
+            }
+          },
+          "message": "Cannot statically resolve this style expression. Use a literal or inspect its runtime styles separately.",
+          "suggestions": [],
+          "fix": null,
+          "original": "customClasses"
+        }
+      ],
+      "coverage": {
+        "staticSites": 3,
+        "dynamicSites": 1,
+        "parseFailures": 0,
+        "limitFailures": 0
+      }
+    },
+    {
+      "path": "src/app.css",
+      "content": "/* #fff */\r\n[data-id=\"#fff\"] { background-image: url(https://example.test/*path*/#fff); color: #fff; @apply p-4 [&:hover]:bg-accent; }",
+      "dataVersion": "0.1.0-alpha.0",
+      "sites": [
+        {
+          "kind": "declaration",
+          "value": "url(https://example.test/*path*/#fff)",
+          "property": "background-image",
+          "offsets": {
+            "start": 49,
+            "end": 86
+          },
+          "range": {
+            "start": {
+              "line": 2,
+              "column": 38
+            },
+            "end": {
+              "line": 2,
+              "column": 75
+            }
+          },
+          "editOffsets": {
+            "start": 49,
+            "end": 86
+          },
+          "context": {
+            "source": "css",
+            "siteId": 12,
+            "selector": "[data-id=\"#fff\"]",
+            "atRules": [],
+            "important": false
+          },
+          "original": "url(https://example.test/*path*/#fff)"
+        },
+        {
+          "kind": "declaration",
+          "value": "#fff",
+          "property": "color",
+          "offsets": {
+            "start": 95,
+            "end": 99
+          },
+          "range": {
+            "start": {
+              "line": 2,
+              "column": 84
+            },
+            "end": {
+              "line": 2,
+              "column": 88
+            }
+          },
+          "editOffsets": {
+            "start": 95,
+            "end": 99
+          },
+          "context": {
+            "source": "css",
+            "siteId": 12,
+            "selector": "[data-id=\"#fff\"]",
+            "atRules": [],
+            "important": false
+          },
+          "original": "#fff"
+        },
+        {
+          "kind": "class",
+          "value": "p-4",
+          "offsets": {
+            "start": 108,
+            "end": 111
+          },
+          "range": {
+            "start": {
+              "line": 2,
+              "column": 97
+            },
+            "end": {
+              "line": 2,
+              "column": 100
+            }
+          },
+          "editOffsets": {
+            "start": 108,
+            "end": 111
+          },
+          "context": {
+            "source": "apply",
+            "siteId": 12,
+            "selector": "[data-id=\"#fff\"]",
+            "atRules": [],
+            "important": false
+          },
+          "original": "p-4"
+        },
+        {
+          "kind": "class",
+          "value": "[&:hover]:bg-accent",
+          "offsets": {
+            "start": 112,
+            "end": 131
+          },
+          "range": {
+            "start": {
+              "line": 2,
+              "column": 101
+            },
+            "end": {
+              "line": 2,
+              "column": 120
+            }
+          },
+          "editOffsets": {
+            "start": 112,
+            "end": 131
+          },
+          "context": {
+            "source": "apply",
+            "siteId": 12,
+            "selector": "[data-id=\"#fff\"]",
+            "atRules": [],
+            "important": false
+          },
+          "original": "[&:hover]:bg-accent"
+        }
+      ],
+      "diagnostics": [],
+      "coverage": {
+        "staticSites": 3,
+        "dynamicSites": 0,
+        "parseFailures": 0,
+        "limitFailures": 0
+      }
+    },
+    {
+      "path": "src/Broken.tsx",
+      "content": "const App = () => <div className=\"p-md\"",
+      "dataVersion": "0.1.0-alpha.0",
+      "sites": [],
+      "diagnostics": [
+        {
+          "code": "WW_PARSE",
+          "severity": "error",
+          "file": "src/Broken.tsx",
+          "offsets": {
+            "start": 39,
+            "end": 39
+          },
+          "range": {
+            "start": {
+              "line": 1,
+              "column": 40
+            },
+            "end": {
+              "line": 1,
+              "column": 40
+            }
+          },
+          "message": "Cannot parse source: '/' expected.",
+          "suggestions": [],
+          "fix": null,
+          "original": ""
+        }
+      ],
+      "coverage": {
+        "staticSites": 0,
+        "dynamicSites": 0,
+        "parseFailures": 1,
+        "limitFailures": 0
+      }
+    },
+    {
+      "path": "src/Entities.tsx",
+      "content": "const App = () => <div className=\"p-md&Tab;gap-sm\" />;",
+      "dataVersion": "0.1.0-alpha.0",
+      "sites": [
+        {
+          "kind": "class",
+          "value": "p-md&Tab;gap-sm",
+          "offsets": {
+            "start": 34,
+            "end": 49
+          },
+          "range": {
+            "start": {
+              "line": 1,
+              "column": 35
+            },
+            "end": {
+              "line": 1,
+              "column": 50
+            }
+          },
+          "editOffsets": null,
+          "context": {
+            "siteId": 18,
+            "source": "jsx-class",
+            "branches": [],
+            "quote": "\"",
+            "unresolved": true
+          },
+          "original": "p-md&Tab;gap-sm"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "WW_DYNAMIC",
+          "severity": "warning",
+          "file": "src/Entities.tsx",
+          "offsets": {
+            "start": 38,
+            "end": 43
+          },
+          "range": {
+            "start": {
+              "line": 1,
+              "column": 39
+            },
+            "end": {
+              "line": 1,
+              "column": 44
+            }
+          },
+          "message": "Cannot reliably decode this JSX entity. Inspect its rendered class value separately.",
+          "suggestions": [],
+          "fix": null,
+          "original": "&Tab;"
+        }
+      ],
+      "coverage": {
+        "staticSites": 1,
+        "dynamicSites": 1,
+        "parseFailures": 0,
+        "limitFailures": 0
+      }
+    }
+  ]
+}

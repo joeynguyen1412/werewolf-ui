@@ -12,6 +12,13 @@
     "build:data": "node scripts/build-data.mjs",
     "test": "node --test"
   },
-  "dependencies": { "@werewolf-ui/tokens": "^0.0.0" },
-  "devDependencies": { "ajv": "^8.20.0", "esbuild": "0.28.2" }
+  "dependencies": {
+    "@werewolf-ui/tokens": "^0.0.0",
+    "postcss": "8.5.29",
+    "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "esbuild": "0.28.2"
+  }
 }
