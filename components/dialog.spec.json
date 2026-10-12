@@ -69,7 +69,13 @@
     },
     "size": {
       "type": "enum",
-      "values": ["sm", "md", "lg", "xl", "full"],
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "full"
+      ],
       "default": "md",
       "description": "Set on DialogContent. Widest the panel gets: sm 448px (short confirmations), md 512px (forms of a few fields), lg 672px, xl 896px (tables, previews), full the whole viewport minus spacing-lg on each side, in height too. On a narrow screen every size fills the width minus spacing-lg."
     },
@@ -109,7 +115,9 @@
   "tokens": {
     "base": {
       "overlay": {
-        "background-color": "color-overlay-scrim"
+        "background-color": "color-overlay-scrim",
+        "transition-duration": "duration-slow",
+        "transition-timing-function": "ease-enter"
       },
       "content": {
         "background-color": "color-background-raised",
@@ -120,7 +128,9 @@
         "padding": "spacing-xl",
         "gap": "spacing-lg",
         "font-family": "font-family-sans",
-        "color": "color-text-primary"
+        "color": "color-text-primary",
+        "transition-duration": "duration-slow",
+        "transition-timing-function": "ease-enter"
       },
       "header": {
         "gap": "spacing-sm"

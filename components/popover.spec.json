@@ -106,7 +106,9 @@
         "padding-block": "spacing-md",
         "font-family": "font-family-sans",
         "font-size": "font-size-md",
-        "color": "color-text-primary"
+        "color": "color-text-primary",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-enter"
       }
     }
   },

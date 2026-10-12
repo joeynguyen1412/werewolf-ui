@@ -40,7 +40,7 @@ test('values use the CSS forms the Style Dictionary build produced', () => {
   assert.equal(dark['ease-enter'], 'cubic-bezier(0.05, 0.7, 0.1, 1)');
   assert.equal(dark['font-family-mono'], "'JetBrains Mono', ui-monospace, monospace");
   assert.equal(dark['font-family-sans'], 'Geist, ui-sans-serif, system-ui, sans-serif');
-  assert.equal(dark['scale-pressed'], 0.97);
+  assert.equal(dark['scale-pressed'], 0.96);
   assert.ok('color-border' in dark && !('color-border-DEFAULT' in dark), 'DEFAULT is dropped from names');
 });
 

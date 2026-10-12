@@ -550,19 +550,20 @@ Don't: mix a role's size with another role's weight; don't use bold (700) since 
 
 | Token | Value | Use for |
 | --- | --- | --- |
-| `duration-fast` | 120ms | Hover, press, focus, small state changes |
-| `duration-medium` | 200ms | Menus, popovers, tooltips, expanding rows |
-| `duration-slow` | 320ms | Dialogs, sheets, page-level transitions |
+| `duration-fast` | 160ms | Hover, press, focus, small state changes |
+| `duration-medium` | 250ms | Menus, popovers, tooltips, expanding rows |
+| `duration-slow` | 400ms | Dialogs, sheets, page-level transitions |
 | `duration-loop` | 2000ms | One cycle of a repeating animation: the Skeleton pulse and the indeterminate Progress (pending review). Not a transition: it has no `duration-*` class; `animate-pulse` reads it |
 | `ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | State changes in place: hover, press, color |
 | `ease-enter` | `cubic-bezier(0.05, 0.7, 0.1, 1)` | Things arriving: decelerates into place |
 | `ease-exit` | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Things leaving: accelerates away |
-| `scale-pressed` | 0.97 | Press feedback on buttons and other pressable controls |
+| `scale-pressed` | 0.96 | Press feedback on buttons and other pressable controls |
 
 Easing is web only in v1. Press feedback is `scale-pressed` with `duration-fast` and `ease-standard`, together with the pressed overlay.
 
 Respect `prefers-reduced-motion`: remove movement (no `scale-pressed`, no slides), keep only opacity or color changes. On web, put movement behind `motion-safe:`. Loops (`animate-pulse`) go behind `motion-safe:` too, so they do not run at all.
 
+Every component that changes visible state has motion. A new component is not done until it does: interactive elements (buttons, toggles, checkboxes, inputs, menu items) transition their color, background and border properties with `duration-fast ease-standard`; pressable controls add `motion-safe:active:scale-pressed`; things that arrive or leave (dialogs, sheets, popovers, menus, tooltips, expanding rows) animate in and out with `duration-medium` (`duration-slow` for dialogs and sheets), `ease-enter` on arrival, `ease-exit` on exit, using the Sheet pattern: `transition-[translate,opacity] ... starting:opacity-0` with the slide behind `motion-safe:starting:`. Purely static containers (Card, Separator, Badge, Kbd, EmptyState, Metadata, Field) need no motion of their own, but any interactive child they render must carry it. Overlay components that delegate to another animated component (Pagination to Button, ToggleGroup to Toggle, TableSelection to Checkbox) inherit its motion and need none extra.
 Loading (pending review): content never goes blank while the next content loads. A tab, a page of a table or a filter keeps what is on screen, dimmed to `opacity-pending` (7.3) and marked `aria-busy` (`pending` on TabsContent and Table). A Skeleton in the layout of the content shows only when there is nothing to keep, after about 150ms and for at least 300ms. A skeleton giving way to content, a pending dim and an image fading in over its blurred placeholder all use `duration-medium`; under reduced motion they change in one step. See 15, rules 17 and 18.
 
 ## 12. Naming conventions
@@ -640,7 +641,7 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 10 | Nested corners are concentric | Outer = inner + gap when the gap is 8px or less (8) |
 | 11 | No Card inside a Card | Use spacing, `border-t border-border` or a `bg-background-sunken` block |
 | 12 | Sticky bars use a border | `border-b border-border` (or `material-thin`), never a shadow |
-| 13 | Hover color changes over 120ms | `transition-[color,background-color,border-color] duration-fast ease-standard`. Never `transition-colors` or `transition-all` (they fade the focus ring) |
+| 13 | Hover color changes over 160ms | `transition-[color,background-color,border-color] duration-fast ease-standard`. Never `transition-colors` or `transition-all` (they fade the focus ring) |
 | 14 | Collapsing content keeps its size | Animate a clipping wrapper with `duration-medium`, `ease-enter` / `ease-exit`; the content never shrinks or reflows |
 | 15 | Dialogs stay mounted | Control with `open` and `onOpenChange`, never `{open && <Dialog>}` |
 | 16 | Element sizes come from twelve classes | `h-element-*`, `w-element-*`, `size-element-*` in `sm`, `md`, `lg`, `xl`; `md` is the default. One step per region, never two neighbouring steps in one row. No `-xs` step and no t-shirt shorthand (9) |
@@ -648,5 +649,6 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 18 | Images keep their space and fade in | `Image` with `ratio` and an inline blurred `placeholderSrc`; the full image fades in with `duration-medium`, no fade under reduced motion. In Next.js, `next/image` with `placeholder="blur"` for static images (pending review) |
 | 19 | Opacity comes from three role tokens | `opacity-pending` (content while it loads), `opacity-disabled` (non-text content in a disabled control), `opacity-subtle` (decorative imagery). No other step, no color alpha (`/60`), never on text to make it lighter: use `text-text-secondary` (7.3) (pending review) |
 | 20 | Glass only on floating layers, two at most | `material-thin` (bars), `material-thick` (sheets, popovers, dialogs, menus), `material-refract` (fixed-size elements only). At most 2 glass layers on a screen; never on the page, cards, list rows or inside long scrolling lists; reduced motion gets no animated highlight (7.2, pending review) |
+| 21 | Every state change a component makes is visible in motion | New components are not done without it. Hover, press and focus change color properties over `duration-fast ease-standard`; arrivals and departures (dialogs, sheets, popovers, menus, tooltips, expanding rows) animate with `duration-medium` (dialogs and sheets `duration-slow`), `ease-enter` in and `ease-exit` out, slide behind `motion-safe:` (11). Static containers are exempt; delegated interactive children must carry motion |
 
 Enforced by tests (planned, in the rules PR): no `font-bold`, no `tracking-*`, no `border` with `shadow-*` on the same element in `registry/`. Rule 19 is enforced now: `apps/docs/test/registry-classes.test.ts` fails on a raw opacity class or a color alpha in `registry/` and the docs site.
