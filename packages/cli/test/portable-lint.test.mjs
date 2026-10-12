@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const execute = promisify(execFile);
+const repo = fileURLToPath(new URL('../../../', import.meta.url));
+const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+
+test('packed public core lint checks supplied source offline without reading or writing a consumer', { timeout: 60000 }, async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-lint-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const packed = await execute(npm, ['pack', '--json', '--ignore-scripts', '--workspace', 'werewolf-ui', '--pack-destination', root], { cwd: repo, timeout: 20000 });
+  const [details] = JSON.parse(packed.stdout);
+  const consumer = path.join(root, 'consumer with spaces');
+  await fs.mkdir(consumer);
+  await fs.writeFile(path.join(consumer, 'package.json'), '{"name":"werewolf-lint-test","private":true}');
+  await execute(npm, ['install', path.join(root, details.filename), '--engine-strict', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: consumer, timeout: 20000 });
+  const installed = path.join(consumer, 'node_modules/werewolf-ui');
+  const bundle = pathToFileURL(path.join(installed, 'dist/core.mjs')).href;
+  const data = pathToFileURL(path.join(installed, 'data/manifest.json')).href;
+  const source = 'import { cn } from "./never-read.mjs"; throw new Error("never execute"); const x = <div className={cn("p-4 text-text-primry", runtime)} />;';
+  const script = `
+    import { createCore } from ${JSON.stringify(bundle)};
+    import fs from 'node:fs/promises';
+    import syncFs from 'node:fs';
+    const core = await createCore({dataUrl:new URL(${JSON.stringify(data)})});
+    for (const name of ['readFile','writeFile','readdir','mkdir','stat']) fs[name] = () => { throw new Error('Consumer filesystem access'); };
+    for (const name of ['readFileSync','writeFileSync','readdirSync']) syncFs[name] = () => { throw new Error('Consumer filesystem access'); };
+    const result = await core.lint({files:[{path:'missing.tsx',content:${JSON.stringify(source)}}]});
+    const valid = await core.lint({files:[{path:'valid.css',content:'.x { color: var(--color-text-primary); }'}]});
+    console.log(JSON.stringify({result,valid}));
+  `;
+  const output = await execute(process.execPath, ['--input-type=module', '-e', script], { cwd: consumer, timeout: 20000 });
+  assert.equal(output.stderr, '');
+  const { result, valid } = JSON.parse(output.stdout);
+  assert.deepEqual(result.diagnostics.map(d => d.code), ['WW_SPACING', 'WW_TOKEN_UNKNOWN', 'WW_DYNAMIC']);
+  assert.equal(result.coverage.dynamicSites, 1);
+  assert.equal(result.schemaVersion, 1);
+  assert.deepEqual(result.checkedFiles, ['missing.tsx']);
+  const typo = result.diagnostics.find(d => d.code === 'WW_TOKEN_UNKNOWN');
+  assert.equal(source.slice(typo.fix.start, typo.fix.end), 'text-text-primry');
+  assert.equal(typo.fix.replacement, 'text-text-primary');
+  assert.deepEqual(valid.diagnostics, []);
+  const notices = await fs.readFile(path.join(installed, 'dist/THIRD-PARTY-NOTICES.txt'), 'utf8');
+  assert.match(notices, /tailwindcss@4\.3\.3/);
+  assert.match(notices, /Copyright \(c\) Tailwind Labs/);
+  assert.match(notices, /colorjs.io@0\.5\.2/);
+  assert.match(notices, /typescript@5\.9\.3/);
+  assert.match(notices, /ThirdPartyNoticeText\.txt/);
+  assert.match(notices, /postcss@8\.5\.29/);
+});

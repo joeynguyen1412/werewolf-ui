@@ -29,7 +29,7 @@ const coreBuild = await build({
   target: 'node20',
   metafile: true,
   // Dependencies in the token writer include CommonJS modules that require Node builtins.
-  banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
+  banner: { js: "import { createRequire } from 'node:module'; import { fileURLToPath as coreFilePath } from 'node:url'; import { dirname as coreDirname } from 'node:path'; const require = createRequire(import.meta.url); const __filename = coreFilePath(import.meta.url); const __dirname = coreDirname(__filename);" },
 });
 const projectBuild = await build({
   entryPoints: ['project', 'paths', 'package-manager'].map(name => fileURLToPath(new URL(`src/${name}.mjs`, root))),

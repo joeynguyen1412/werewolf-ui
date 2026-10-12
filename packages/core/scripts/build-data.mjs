@@ -65,7 +65,7 @@ export async function buildData({ root = ROOT } = {}) {
     dataVersion: version,
     siteUrl: SITE_URL,
     items: records,
-    tokens: { seed, alias, chart, defaults: { dark, light, touch } },
+    tokens: { seed, alias, chart, utilityTheme: await fs.readFile(fileURLToPath(import.meta.resolve('tailwindcss/theme.css')), 'utf8'), defaults: { dark, light, touch } },
     rules: await fs.readFile(path.join(root, 'skills/werewolf-design/SKILL.md'), 'utf8'),
   });
 }

@@ -1,0 +1,336 @@
+import { colorNamespaces } from '@werewolf-ui/tokens/tailwind';
+import { splitCandidate, compare } from './utilities.mjs';
+import { rankSuggestions, uniqueTypo, colorSuggestions, parseColor } from './suggest.mjs';
+
+export const RULE_CODES = Object.freeze(['WW_COLOR_LITERAL', 'WW_TOKEN_UNKNOWN', 'WW_TOKEN_PROPERTY', 'WW_CLASS_REMOVED', 'WW_SPACING', 'WW_OPACITY', 'WW_DARK_VARIANT', 'WW_SIZE', 'WW_SOLID_PAIR']);
+const PUBLIC_PREFIX = /^(?:color-|radius-|size-|spacing-|font-(?:size|weight|family)-|shadow-|blur-|saturate-|opacity-|duration-|ease-|scale-|border-width(?:$|-)|outline-(?:width|offset)-|heading-\d+-|body-)/;
+const SPACING_CLASS = /^(-?)(p[xysetrbl]?|m[xysetrbl]?|gap(?:-[xy])?|space-[xy])-(.+)$/;
+const SPACING_PROPERTY = /^(?:padding|margin)(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?$|^(?:column-|row-)?gap$/;
+const COLOR_PROPERTY = /^(?:color|background(?:-color|-image)?|border(?:-(?:top|right|bottom|left|block|inline))?(?:-color)?|outline(?:-color)?|box-shadow|text-shadow|fill|stroke|caret-color|accent-color|text-decoration(?:-color)?)$/;
+const COLOR_UTILITY = /^(bg|text|border(?:-[xysetrbl])?|ring(?:-offset)?|inset-ring|outline|fill|stroke|divide|placeholder|decoration|shadow|inset-shadow|text-shadow|from|via|to|caret|accent)-(.+)$/;
+const RESET = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer']);
+
+function family(property) {
+  if (property === 'color' || property === 'text-decoration-color' || property === 'caret-color') return 'text-color';
+  if (/^background/.test(property)) return 'background-color';
+  if (/^border|^outline/.test(property)) return property.startsWith('outline') ? 'outline-color' : 'border-color';
+  if (property === 'fill' || property === 'stroke') return property;
+  return null;
+}
+
+export function compatibleTokens(property, utilities) {
+  const names = [...utilities.names];
+  const colors = colorNamespaces(names);
+  const colorFamily = family(property);
+  if (property === 'background-image') return names.filter(name => /^(?:color-background-|color-overlay-)/.test(name));
+  if (colorFamily) return (colors[colorFamily] ?? []).map(name => `color-${name}`);
+  if (SPACING_PROPERTY.test(property) || /^(?:top|left|right|bottom|inset)(?:-|$)/.test(property)) return names.filter(name => name.startsWith('spacing-'));
+  if (/^(?:min-|max-)?(?:width|height)$/.test(property)) return names.filter(name => name.startsWith('size-'));
+  const prefixes = { 'font-size': 'font-size-', 'font-weight': 'font-weight-', 'font-family': 'font-family-', 'line-height': 'unused-', opacity: 'opacity-', 'border-radius': 'radius-', 'transition-duration': 'duration-', 'animation-duration': 'duration-', 'transition-timing-function': 'ease-', scale: 'scale-', 'outline-width': 'outline-width-', 'outline-offset': 'outline-offset-' };
+  if (Object.hasOwn(prefixes, property)) return names.filter(name => name.startsWith(prefixes[property]) ||
+    (/^(?:font-size|font-weight|line-height)$/.test(property) && name.endsWith(property === 'font-size' ? '-size' : property === 'font-weight' ? '-weight' : '-leading')));
+  if (/^border.*width$/.test(property)) return names.filter(name => name === 'border-width');
+  if (property === 'box-shadow' || property === 'text-shadow') return names.filter(name => /^(?:shadow-|color-)/.test(name));
+  if (property === 'filter' || property === 'backdrop-filter') return names.filter(name => /^(?:blur-|saturate-)/.test(name));
+  return null;
+}
+
+function classGroup(base, utilities) {
+  return utilities.parse(base)[0]?.root ?? base;
+}
+
+function classChoices(base, utilities) {
+  const group = classGroup(base, utilities);
+  return [...utilities.metadata.keys()].filter(name => !name.startsWith('-') && classGroup(name, utilities) === group).sort(compare);
+}
+
+function replacementClass(original, base) {
+  const { prefix, important, suffix } = splitCandidate(original);
+  return `${prefix}${important && !suffix ? '!' : ''}${base}${suffix}`;
+}
+
+function report(site, file, code, message, suggestions = [], replacement = null) {
+  return { code, severity: 'error', file, range: site.range, offsets: site.offsets, message,
+    suggestions: suggestions.slice(0, 3), fix: replacement !== null && site.editOffsets
+      ? { ...site.editOffsets, replacement } : null };
+}
+
+function variableNames(value) {
+  const result = [];
+  let quote;
+  for (let index = 0; index < value.length; index++) {
+    if (value[index] === '\\') { index++; continue; }
+    if (quote) { if (value[index] === quote) quote = undefined; continue; }
+    if (value[index] === '"' || value[index] === "'") { quote = value[index]; continue; }
+    if (/^url\(/i.test(value.slice(index))) { index = value.indexOf(')', index); if (index < 0) break; continue; }
+    const match = /^var\(\s*--([\w-]+)/.exec(value.slice(index));
+    if (match) { result.push(match[1]); index += match[0].length - 1; }
+  }
+  return result;
+}
+
+function colorParts(value) {
+  const parts = [];
+  let index = 0;
+  while (index < value.length) {
+    if (value[index] === '"' || value[index] === "'") {
+      const quote = value[index++];
+      while (index < value.length && value[index] !== quote) { if (value[index] === '\\') index++; index++; }
+      index++; continue;
+    }
+    const rest = value.slice(index);
+    const word = /^(?:#[\da-f]{3,8}\b|[a-z][\w-]*)/i.exec(rest);
+    if (!word) { index++; continue; }
+    const start = index;
+    index += word[0].length;
+    if (value[index] === '(') {
+      let depth = 1;
+      let quote;
+      while (++index < value.length && depth) {
+        const char = value[index];
+        if (char === '\\') { index++; continue; }
+        if (quote) { if (char === quote) quote = undefined; continue; }
+        if (char === '"' || char === "'") quote = char;
+        else if (char === '(') depth++;
+        else if (char === ')') depth--;
+      }
+      if (/^(?:url|env)$/i.test(word[0])) continue;
+      if (word[0] === 'var') {
+        const fallback = value.slice(start, index).indexOf(',');
+        if (fallback >= 0) parts.push(...colorParts(value.slice(start + fallback + 1, index - 1)));
+        continue;
+      }
+      const expression = value.slice(start, index);
+      if (parseColor(expression) || /^(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color|color-mix|light-dark)\(/i.test(expression)) parts.push(expression);
+      else parts.push(...colorParts(expression.slice(word[0].length + 1, -1)));
+    } else if (parseColor(word[0]) || /^(?:Canvas|CanvasText)$/i.test(word[0])) parts.push(word[0]);
+  }
+  return parts;
+}
+
+function structuralColor(value, property, context) {
+  if (RESET.has(value)) return true;
+  if (/^(?:Canvas|CanvasText)$/i.test(value) && context.atRules?.some(rule => /forced-colors:\s*active/.test(rule))) return true;
+  if (value.toLowerCase() === 'currentcolor') return /^(?:color|fill|stroke|border|outline)/.test(property);
+  return value.toLowerCase() === 'transparent' && /^(?:background|border|outline)/.test(property);
+}
+
+function declarationRules(site, file, utilities) {
+  const diagnostics = [];
+  const { property, value } = site;
+  if (property.startsWith('--')) return diagnostics;
+  let compatible = compatibleTokens(property, utilities);
+  if (/^(?:min-|max-)?(?:width|height)$/.test(property) && /(?:calc|min|max|clamp)\(/.test(value)) compatible = [...compatible, ...utilities.names].filter(name => /^(?:size-|spacing-|border-width$)/.test(name));
+  if (/^background/.test(property) && /::-webkit-scrollbar-thumb(?:\b|:)/.test(site.context.selector ?? '')) compatible = [...compatible, ...utilities.names].filter(name => /^(?:color-background-|color-border)/.test(name));
+  const variables = variableNames(value);
+  for (const name of variables) {
+    if (!PUBLIC_PREFIX.test(name)) continue;
+    const choices = compatible ?? [...utilities.names];
+    if (!utilities.names.has(name)) {
+      const typo = uniqueTypo(name, choices);
+      const replacement = typo && value.trim() === `var(--${name})` ? value.replace(name, typo) : null;
+      diagnostics.push(report(site, file, 'WW_TOKEN_UNKNOWN', `Unknown public token --${name}.`, rankSuggestions(name, choices).map(n => `var(--${n})`), replacement));
+    } else if (compatible && !compatible.includes(name)) {
+      const equivalent = /^(?:fill|stroke)$/.test(property) && name.startsWith('color-text-') ? name.replace('color-text-', 'color-icon-') : null;
+      const replacement = equivalent && compatible.includes(equivalent) && value.trim() === `var(--${name})` ? `var(--${equivalent})` : null;
+      diagnostics.push(report(site, file, 'WW_TOKEN_PROPERTY', `Token --${name} does not supply ${property}.`, rankSuggestions(name, compatible).map(n => `var(--${n})`), replacement));
+    }
+  }
+  if (COLOR_PROPERTY.test(property)) {
+    const literals = colorParts(value).filter(color => !structuralColor(color, property, site.context));
+    if (literals.some(color => { const parsed = parseColor(color); return parsed && parsed.alpha < 1; })) diagnostics.push(report(site, file, 'WW_OPACITY', 'Color alpha is disallowed. Use a semantic color token.'));
+    if (literals.length) {
+      const suggestions = colorSuggestions(literals[0], compatible ?? [], utilities.theme.modes.dark).map(n => `var(--${n})`);
+      diagnostics.push(report(site, file, 'WW_COLOR_LITERAL', `Use a semantic color token for ${property}.`, suggestions));
+    }
+  }
+  if (SPACING_PROPERTY.test(property) && !variables.length && !RESET.has(value.trim()) && !/^(?:0(?:px|rem|em|%)?\s*)+$/.test(value.trim()) && value !== 'auto') {
+    const choices = compatible ?? [];
+    const exact = choices.filter(name => utilities.theme.modes.dark[name] === value.trim());
+    diagnostics.push(report(site, file, 'WW_SPACING', `Use spacing tokens for ${property}.`, rankSuggestions(value, choices).map(n => `var(--${n})`), exact.length === 1 ? `var(--${exact[0]})` : null));
+  }
+  if (property === 'opacity' && !RESET.has(value) && !/^(?:0(?:\.0+)?|1(?:\.0+)?|0%|100%)$/.test(value) && !variables.some(name => utilities.names.has(name) && name.startsWith('opacity-'))) {
+    diagnostics.push(report(site, file, 'WW_OPACITY', 'Use a role opacity token; text uses semantic text colors.', (compatible ?? []).map(n => `var(--${n})`)));
+  }
+  return diagnostics;
+}
+
+function arbitraryValue(base, utilities) {
+  const candidate = utilities.parse(base)[0];
+  if (candidate?.kind === 'arbitrary') return { property: candidate.property, value: candidate.value };
+  if (candidate?.value?.kind !== 'arbitrary') return null;
+  return { root: candidate.root, value: candidate.value.value, type: candidate.value.dataType };
+}
+
+function arbitraryProperty(root, value, type) {
+  const color = COLOR_UTILITY.exec(`${root}-x`);
+  if (color && !(root === 'text' && (type === 'length' || (!colorParts(value).length && !/--color-/.test(value))))) {
+    if (root === 'bg' || /^(from|via|to)$/.test(root)) return 'background-color';
+    if (/^border|^divide/.test(root)) return 'border-color';
+    if (/ring|outline/.test(root)) return 'outline-color';
+    if (/^(fill|stroke)$/.test(root)) return root;
+    return 'color';
+  }
+  if (/^p[xysetrbl]?$/.test(root)) return 'padding';
+  if (/^m[xysetrbl]?$/.test(root)) return 'margin';
+  if (/^gap/.test(root)) return 'gap';
+  return { text: 'font-size', opacity: 'opacity', rounded: 'border-radius', h: 'height', w: 'width', size: 'width' }[root];
+}
+
+function classRules(site, file, utilities) {
+  const diagnostics = [];
+  const parsed = splitCandidate(site.value);
+  const { base, variants } = parsed;
+  const choices = classChoices(base.replace(/^-/, ''), utilities).filter(name => !/^(?:text-(?:text-|icon-|background-|white|black))/.test(base) || utilities.metadata.get(name).tokens.some(token => token.startsWith('color-')));
+  const suggest = () => rankSuggestions(base, choices).map(name => replacementClass(site.value, name));
+  if (variants.includes('dark')) diagnostics.push(report(site, file, 'WW_DARK_VARIANT', 'Tokens switch with data-theme. Inspect this dark variant manually.'));
+  const spacing = SPACING_CLASS.exec(base);
+  const zeroSpacing = spacing && /^(?:0(?:\.0+)?|\[0(?:px|rem|em|%)?\])$/.test(spacing[3]);
+  if (spacing && !zeroSpacing && /^(?:\d+(?:\.\d+)?$|px$|\[|\()/.test(spacing[3])) {
+    const pixels = /^\[([\d.]+px)\]$/.exec(spacing[3])?.[1];
+    const exact = choices.filter(name => utilities.metadata.get(name).tokens.some(token => utilities.theme.modes.dark[token] === pixels));
+    const replacement = exact.length === 1 ? replacementClass(site.value, `${spacing[1]}${exact[0]}`) : null;
+    diagnostics.push(report(site, file, 'WW_SPACING', 'Use spacing tokens for padding, margin, gap and space.', suggest(), replacement));
+  }
+  const size = /^(?:h|w|size)-element-(.+)$/.exec(base);
+  const responsive = variants.some(v => /^(?:sm|md|lg|xl|2xl|min-|max-)/.test(v));
+  const control = /^(?:button|input|select|textarea)$/.test(site.context.element ?? '');
+  if (/^(?:h|w|size)-(?:xs|sm|md|lg|xl)$/.test(base) || (control && responsive && /^h-(?:\d|\[|\()/.test(base))) diagnostics.push(report(site, file, 'WW_SIZE', 'Control heights use element tokens without breakpoint overrides.'));
+  if (size && (!utilities.available(base) || variants.some(v => /^(?:sm|md|lg|xl|2xl|min-|max-)/.test(v)))) diagnostics.push(report(site, file, 'WW_SIZE', 'Control sizes are sm, md, lg or xl and do not change at layout breakpoints.', suggest()));
+  const meta = utilities.metadata.get(base.split('/')[0]);
+  const fontSize = meta?.tokens.some(name => /^font-size-|(?:heading-\d+|body)-size$/.test(name)) ||
+    (base.startsWith('text-') && utilities.declarations(base).some(declaration => declaration.property === 'font-size'));
+  const textElement = site.context.textContent;
+  if (textElement && /^opacity-(?:disabled|subtle)$/.test(base)) diagnostics.push(report(site, file, 'WW_OPACITY', 'Use semantic text colors instead of dimming text.'));
+  if ((base.startsWith('opacity-') && !/^(?:opacity-0|opacity-100)$/.test(base) && !meta) || (COLOR_UTILITY.test(base) && base.includes('/') && !fontSize)) {
+    diagnostics.push(report(site, file, 'WW_OPACITY', 'Use role opacity tokens, without color alpha modifiers.', suggest()));
+  }
+  const arbitrary = arbitraryValue(base, utilities);
+  if (arbitrary && !spacing) {
+    const property = arbitrary.property ?? arbitraryProperty(arbitrary.root, arbitrary.value, arbitrary.type);
+    if (property) diagnostics.push(...declarationRules({ ...site, property, value: arbitrary.value, editOffsets: null }, file, utilities));
+  }
+  const color = COLOR_UTILITY.exec(base);
+  if (color && /^(?:white|black|[a-z]+-\d{2,3})(?:\/.*)?$/.test(color[2]) && !utilities.available(base)) {
+    diagnostics.push(report(site, file, 'WW_CLASS_REMOVED', 'This palette utility has no generated system output.', suggest()));
+  } else if (!arbitrary && !size && !zeroSpacing && !base.startsWith('opacity-') && !utilities.available(base)) {
+    const token = color ? `color-${color[2].split('/')[0]}` : null;
+    if (token && utilities.names.has(token)) diagnostics.push(report(site, file, 'WW_TOKEN_PROPERTY', `Token ${token} is incompatible with this utility.`, suggest()));
+    else if (spacing || (color && /^(?:background-|text-|icon-|border-|focus-ring|overlay-)/.test(color[2]))) {
+      const typo = uniqueTypo(base, choices);
+      diagnostics.push(report(site, file, 'WW_TOKEN_UNKNOWN', 'This token-shaped utility is absent from the selected theme.', suggest(), typo ? replacementClass(site.value, typo) : null));
+    } else if (/^(?:rounded|font|shadow|inset-shadow|drop-shadow|text-shadow|blur|backdrop-blur|ease|duration)-/.test(base) || /^text-(?:\d*xl|xs|sm|base|lg)$/.test(base)) {
+      diagnostics.push(report(site, file, 'WW_CLASS_REMOVED', 'This utility has no generated system output.', suggest()));
+    }
+  }
+  return diagnostics;
+}
+
+function sameContext(a, b) {
+  return a.context.siteId === b.context.siteId && JSON.stringify(a.context.branches ?? []) === JSON.stringify(b.context.branches ?? []) &&
+    JSON.stringify(a.context.variantPath ?? []) === JSON.stringify(b.context.variantPath ?? []) && a.context.compound === b.context.compound;
+}
+
+function compatibleContext(a, b) {
+  if (a.context.siteId !== b.context.siteId || a.context.compound !== b.context.compound) return false;
+  const left = a.context.branches ?? [];
+  const right = b.context.branches ?? [];
+  if (left.some(branch => right.some(other => other.start === branch.start && other.side !== branch.side))) return false;
+  const av = a.context.variantPath ?? [];
+  const bv = b.context.variantPath ?? [];
+  return !av.length || !bv.length || JSON.stringify(av) === JSON.stringify(bv);
+}
+
+function pairInfo(site) {
+  if (site.kind === 'declaration') {
+    const match = /^var\(--(color-[\w-]+)\)$/.exec(site.value.trim());
+    return match ? { token: match[1], target: '', state: '', kind: site.property === 'background-color' ? 'fill' : site.property === 'color' ? 'foreground' : null } : null;
+  }
+  const { base, variants } = splitCandidate(site.value);
+  const match = /^(bg|text)-(.*)$/.exec(base);
+  if (!match) return null;
+  const isTarget = variant => variant.includes('&') || /^(?:before|after|placeholder|marker|first-letter|first-line|selection|file|backdrop)$/.test(variant);
+  const target = variants.filter(isTarget).join(':');
+  const state = variants.filter(v => !isTarget(v)).join(':');
+  return { token: `color-${match[2]}`, target, state, kind: match[1] === 'bg' ? 'fill' : 'foreground' };
+}
+
+function matchingScope(entry, other) {
+  return sameContext(entry.site, other.site) && entry.info.target === other.info.target && entry.info.state === other.info.state;
+}
+
+function scopeDepth(entry) {
+  return (entry.site.context.branches?.length ?? 0) + (entry.site.context.variantPath?.length ? 1 : 0) + (entry.info.state ? 1 : 0);
+}
+
+function pairCandidates(foreground, entries) {
+  return entries.filter(fill => {
+    if (fill.info.kind !== 'fill' || !compatibleContext(fill.site, foreground.site) || fill.info.target !== foreground.info.target) return false;
+    if (fill.info.state && foreground.info.state && fill.info.state !== foreground.info.state) return false;
+    if (!matchingScope(fill, foreground)) {
+      const foregroundOverride = (fill.info.state && !foreground.info.state || scopeDepth(fill) > scopeDepth(foreground)) && entries.some(other => other !== foreground && other.info.kind === 'foreground' && matchingScope(other, fill));
+      const fillOverride = (foreground.info.state && !fill.info.state || scopeDepth(foreground) > scopeDepth(fill)) && entries.some(other => other !== fill && other.info.kind === 'fill' && matchingScope(other, foreground));
+      if (foregroundOverride || fillOverride) return false;
+    }
+    return entries.filter(other => other.info.kind === 'fill' && matchingScope(other, fill)).length === 1;
+  });
+}
+
+function safePair(foreground, fill, entries) {
+  return matchingScope(foreground, fill) && !entries.some(other => other.info.kind === 'fill' &&
+    compatibleContext(other.site, foreground.site) && other.info.target === foreground.info.target && other.info.token !== fill.info.token);
+}
+
+function literalRepairs(sites, diagnostics, utilities, unresolved) {
+  for (const diagnostic of diagnostics.filter(d => d.code === 'WW_COLOR_LITERAL')) {
+    const site = sites.find(candidate => candidate.offsets.start === diagnostic.offsets.start);
+    if (site?.kind !== 'declaration' || site.property !== 'color' || !site.editOffsets) continue;
+    if (unresolved.some(d => d.offsets.start >= site.context.siteId && d.offsets.start <= (site.context.siteEnd ?? site.context.siteId))) continue;
+    const literal = parseColor(site.value.trim());
+    if (!literal) continue;
+    const fills = sites.filter(candidate => sameContext(candidate, site) && pairInfo(candidate)?.kind === 'fill' && !pairInfo(candidate).state && !pairInfo(candidate).target);
+    if (fills.length !== 1) continue;
+    if (sites.some(candidate => compatibleContext(candidate, site) && pairInfo(candidate)?.kind === 'fill' && pairInfo(candidate).token !== pairInfo(fills[0]).token)) continue;
+    const solid = pairInfo(fills[0]).token.slice('color-'.length);
+    const role = site.context.element === 'svg' ? 'icon' : 'text';
+    const token = `color-${role}-on-${solid}`;
+    if (!utilities.names.has(token)) continue;
+    const exact = ['dark', 'light'].every(mode => {
+      const generated = parseColor(utilities.theme.modes[mode][token]);
+      return generated && literal.alpha === generated.alpha && literal.deltaEOK(generated) < 1e-8;
+    });
+    if (exact) { diagnostic.fix = { ...site.editOffsets, replacement: `var(--${token})` }; diagnostic.suggestions = [`var(--${token})`]; }
+  }
+}
+
+function pairDiagnostic(foreground, fill, entries, file, utilities) {
+  const solid = fill.info.token.slice('color-'.length);
+  if (!/^(?:color-text-|color-icon-)/.test(foreground.info.token)) return null;
+  const onSolid = /color-(?:text|icon)-on-(.+)/.exec(foreground.info.token);
+  if (!utilities.names.has(`color-text-on-${solid}`)) return onSolid && onSolid[1] !== 'muted'
+    ? report(foreground.site, file, 'WW_SOLID_PAIR', 'This on-solid token does not match the known fill.') : null;
+  const role = foreground.info.token.startsWith('color-icon-') ? 'icon' : 'text';
+  const expected = `color-${role}-on-${solid}`;
+  if (foreground.info.token === expected) return null;
+  const replacement = utilities.names.has(expected) ? foreground.site.kind === 'class'
+    ? replacementClass(foreground.site.value, `text-${expected.slice('color-'.length)}`) : `var(--${expected})` : null;
+  return report(foreground.site, file, 'WW_SOLID_PAIR', `Use the corresponding ${role} token on ${solid} in this static branch or state.`,
+    replacement ? [replacement] : [], safePair(foreground, fill, entries) ? replacement : null);
+}
+
+function pairingRules(sites, file, utilities, unresolved) {
+  const entries = sites.map(site => ({ site, info: pairInfo(site) })).filter(entry => entry.info && utilities.names.has(entry.info.token));
+  return entries.filter(entry => entry.info.kind === 'foreground').flatMap(foreground => {
+    const { siteId, siteEnd } = foreground.site.context;
+    if (unresolved.some(d => d.offsets.start >= siteId && d.offsets.start <= (siteEnd ?? siteId))) return [];
+    return pairCandidates(foreground, entries).map(fill => pairDiagnostic(foreground, fill, entries, file, utilities)).filter(Boolean);
+  });
+}
+
+export function evaluateRules({ sites, file, utilities, unresolved = [] }) {
+  const resolved = sites.filter(site => !site.context.unresolved);
+  const diagnostics = [...resolved.flatMap(site => site.kind === 'class' ? classRules(site, file, utilities) : declarationRules(site, file, utilities)),
+    ...pairingRules(resolved, file, utilities, unresolved)];
+  literalRepairs(resolved, diagnostics, utilities, unresolved);
+  return diagnostics;
+}

@@ -1,0 +1,261 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createCore } from '../src/index.mjs';
+
+const dataUrl = new URL('../data/manifest.json', import.meta.url);
+test('lint catches forbidden spacing without rejecting valid numeric geometry', async () => {
+  const core = await createCore({ dataUrl });
+  const result = await core.lint({ files: [{ path: 'src/App.tsx', content: 'export const App = () => <div className="p-4 size-4 w-64 max-w-md p-0 checkout-card text-text-primary" />;' }], options: {} });
+  assert.deepEqual(result.diagnostics.map(diagnostic => diagnostic.code), ['WW_SPACING']);
+  assert.equal(result.coverage.parseFailures, 0);
+  const valid = await core.lint({ files: [{ path: 'src/Valid.tsx', content: 'export const App = () => <div className="p-md text-text-primary bg-background-surface" />;' }], options: {} });
+  assert.deepEqual(valid.diagnostics, []);
+});
+
+const core = await createCore({ dataUrl });
+const jsx = classes => `export const App = () => <div className="${classes}" />;`;
+const run = (content, path = 'src/App.tsx', options = {}) => core.lint({ files: [{ path, content }], options });
+const cases = [
+  ['WW_COLOR_LITERAL', '.x { color: rebeccapurple; }', 'x.css'],
+  ['WW_COLOR_LITERAL', jsx('bg-[#fff]')],
+  ['WW_COLOR_LITERAL', '.x { background: linear-gradient(red, rgb(1 2 3)); }', 'x.css'],
+  ['WW_TOKEN_UNKNOWN', jsx('text-text-primry')],
+  ['WW_TOKEN_UNKNOWN', '.x { color: var(--color-text-primry); }', 'x.css'],
+  ['WW_TOKEN_PROPERTY', jsx('bg-text-primary')],
+  ['WW_TOKEN_PROPERTY', '.x { padding: var(--color-text-primary); }', 'x.css'],
+  ['WW_TOKEN_PROPERTY', jsx('text-background-page')],
+  ['WW_CLASS_REMOVED', jsx('bg-red-500')],
+  ['WW_CLASS_REMOVED', jsx('text-white')],
+  ['WW_CLASS_REMOVED', jsx('rounded-lg')],
+  ['WW_CLASS_REMOVED', jsx('font-bold')],
+  ['WW_CLASS_REMOVED', jsx('shadow-md')],
+  ['WW_SPACING', jsx('-mt-2')],
+  ['WW_SPACING', jsx('gap-x-[6px]')],
+  ['WW_SPACING', '.x { padding: 16px; }', 'x.css'],
+  ['WW_OPACITY', jsx('opacity-60')],
+  ['WW_OPACITY', jsx('bg-accent/50')],
+  ['WW_OPACITY', '.x { opacity: .5; }', 'x.css'],
+  ['WW_DARK_VARIANT', jsx('dark:hover:bg-accent')],
+  ['WW_SIZE', jsx('h-element-xs')],
+  ['WW_SIZE', jsx('md:h-element-lg')],
+  ['WW_SOLID_PAIR', jsx('bg-accent text-text-primary')],
+  ['WW_SOLID_PAIR', jsx('bg-danger text-icon-primary')],
+];
+for (const [code, content, path] of cases) test(`${code}: ${content}`, async () => {
+  const result = await run(content, path);
+  assert.ok(result.diagnostics.some(d => d.code === code), JSON.stringify(result));
+  for (const d of result.diagnostics) {
+    assert.equal(d.file, path ?? 'src/App.tsx');
+    assert.ok(d.range.start.line >= 1);
+    assert.ok(d.offsets.end >= d.offsets.start);
+    assert.ok(d.suggestions.length <= 3);
+  }
+});
+const valid = [
+  jsx('text-sm text-sm/6 text-body/5 text-input size-4 w-64 max-w-md md:grid-cols-2'),
+  jsx('p-0 gap-0 -mt-0 p-md px-lg space-y-xs opacity-pending opacity-disabled opacity-subtle opacity-0 starting:opacity-0 opacity-100'),
+  jsx('bg-accent text-text-on-accent [&_svg]:text-icon-on-accent bg-background-surface checkout-card'),
+  jsx('bg-danger text-icon-on-danger'),
+  jsx('border-transparent bg-transparent fill-current stroke-current fill-none'),
+  '.x { border: 1px solid transparent; fill: currentColor; stroke: none; color: inherit; padding: 0; opacity: 1; width: 16px; --app-color: red; background-image: url(icon.svg#fff); }',
+  '.x { color: var(--app-text); padding: var(--spacing-md); font-size: var(--font-size-md); border-color: var(--color-border); }',
+  'const text = "#fff dark:bg-red-500"; export const App = () => <a href="#fff">#fff</a>;',
+];
+for (const content of valid) test(`permitted: ${content}`, async () => {
+  assert.deepEqual((await run(content, content.startsWith('.x') ? 'x.css' : 'x.tsx')).diagnostics, []);
+});
+test('solid pairing honors mutually exclusive branches, variants and descendant selectors', async () => {
+  for (const content of [
+    'export const App = () => <div className={active ? "bg-accent text-text-on-accent" : "bg-background-surface text-text-primary"} />;',
+    'import { cva } from "class-variance-authority"; const styles = cva("", { variants: { look: { primary: "bg-accent text-text-on-accent", neutral: "bg-background-surface text-text-primary" } } });',
+    jsx('bg-accent text-text-on-accent [&_.label]:text-text-primary'),
+    jsx('hover:bg-accent focus:text-text-primary'),
+  ]) assert.deepEqual((await run(content)).diagnostics, []);
+});
+test('solid pairing has an exact unique repair; color distance alone does not', async () => {
+  const content = jsx('bg-accent text-text-primary');
+  const [d] = (await run(content)).diagnostics;
+  assert.equal(d.code, 'WW_SOLID_PAIR');
+  assert.equal(content.slice(d.fix.start, d.fix.end), 'text-text-primary');
+  assert.equal(d.fix.replacement, 'text-text-on-accent');
+  const [literal] = (await run('.x { color: #fff; }', 'x.css')).diagnostics;
+  assert.equal(literal.code, 'WW_COLOR_LITERAL');
+  assert.equal(literal.fix, null);
+});
+test('typo repair uses compatible public metadata and preserves original UTF-16 spans', async () => {
+  const content = 'const emoji = "🐺";\r\nexport const App = () => <div className={"text-text-primry"} />;';
+  const [d] = (await run(content)).diagnostics;
+  assert.equal(d.code, 'WW_TOKEN_UNKNOWN');
+  assert.equal(content.slice(d.offsets.start, d.offsets.end), 'text-text-primry');
+  assert.equal(content.slice(d.fix.start, d.fix.end), 'text-text-primry');
+  assert.equal(d.fix.replacement, 'text-text-primary');
+});
+test('uncertain mappings omit fixes and unsupported entities remain unresolved', async () => {
+  const result = await run(jsx('text-text-&unknown;'));
+  assert.ok(result.diagnostics.some(d => d.code === 'WW_DYNAMIC'));
+  assert.ok(!result.diagnostics.some(d => d.code === 'WW_TOKEN_UNKNOWN'));
+  const css = await run('.x { color: var(--color-text-/* comment */primry); }', 'x.css');
+  assert.equal(css.diagnostics[0].fix, null);
+});
+test('results are deterministic, bounded, versioned and disclose parser/dynamic coverage', async () => {
+  const files = [{ path: 'z.tsx', content: jsx('p-4 opacity-60') }, { path: 'a.tsx', content: 'export const App = () => <div className={classes} />;' }];
+  const first = await core.lint({ files });
+  assert.deepEqual(first, await core.lint({ files: [...files].reverse() }));
+  assert.equal(first.schemaVersion, 1);
+  assert.equal(first.dataVersion, core.dataVersion);
+  assert.equal(first.coverage.dynamicSites, 1);
+  const bounded = await core.lint({ files, options: { maxDiagnostics: 2 } });
+  assert.equal(bounded.diagnostics.length, 2);
+  assert.ok(bounded.diagnostics.some(d => d.code === 'WW_TRUNCATED'));
+  const malformed = await run('export const App = () => <div');
+  assert.equal(malformed.coverage.parseFailures, 1);
+  assert.ok(malformed.diagnostics.some(d => d.code === 'WW_PARSE'));
+});
+
+test('generated spacing steps and structural dimensional arithmetic remain valid', async () => {
+  const content = jsx('p-2xl gap-3xl py-4xl w-[calc(100%-2*var(--spacing-lg))] h-[calc(var(--size-element-md)/2+2*var(--border-width))]');
+  assert.deepEqual((await run(content)).diagnostics, []);
+});
+test('spacing fixes preserve negative signs and important markers, and are exact matches only', async () => {
+  for (const [value, replacement] of [['p-[16px]', 'p-lg'], ['-mt-[8px]', '-mt-sm'], ['hover:!p-[16px]', 'hover:!p-lg'], ['p-[16px]!', 'p-lg!']]) {
+    const [d] = (await run(jsx(value))).diagnostics;
+    assert.equal(d.fix?.replacement, replacement);
+  }
+  assert.equal((await run(jsx('p-[13px]'))).diagnostics[0].fix, null);
+});
+test('raw colors in variable fallbacks and alpha functions are checked, quoted content and URLs are excluded', async () => {
+  assert.ok((await run('.x { color: var(--app-color, #fff); }', 'x.css')).diagnostics.some(d => d.code === 'WW_COLOR_LITERAL'));
+  assert.ok((await run('.x { color: rgb(10 20 30 / .4); }', 'x.css')).diagnostics.some(d => d.code === 'WW_OPACITY'));
+  assert.deepEqual((await run('.x { background-image: url("red.svg#fff"); content: "red"; }', 'x.css')).diagnostics, []);
+});
+test('responsive numeric control heights and token shorthand sizes are rejected only in controls', async () => {
+  assert.ok((await run('export const App = () => <button className="md:h-10" />;')).diagnostics.some(d => d.code === 'WW_SIZE'));
+  assert.deepEqual((await run(jsx('md:h-64 h-[1lh] w-8'))).diagnostics, []);
+  assert.ok((await run(jsx('h-sm'))).diagnostics.some(d => d.code === 'WW_SIZE'));
+});
+test('role opacity on text differs from pending region and fade endpoints', async () => {
+  assert.ok((await run('export const App = () => <p className="opacity-disabled text-text-primary">Text</p>;')).diagnostics.some(d => d.code === 'WW_OPACITY'));
+  assert.deepEqual((await run('export const App = () => <section className="opacity-pending"><p>Text</p></section>;')).diagnostics, []);
+});
+test('unknown public families are checked while private variables stay untouched', async () => {
+  for (const name of ['font-size-mm', 'radius-card', 'spacing-xx', 'duration-faster', 'opacity-faint', 'size-element-xs']) {
+    assert.ok((await run(`.x { width: var(--${name}); }`, 'x.css')).diagnostics.some(d => d.code === 'WW_TOKEN_UNKNOWN'));
+  }
+  assert.deepEqual((await run('.x { color: var(--private-color); width: var(--checkout-width); }', 'x.css')).diagnostics, []);
+});
+test('rule selection retains extraction failures and enforces file/diagnostic bounds', async () => {
+  const selected = await run(jsx('p-4 opacity-60'), undefined, { rules: ['WW_OPACITY'] });
+  assert.deepEqual(selected.diagnostics.map(d => d.code), ['WW_OPACITY']);
+  const big = await run(' '.repeat(1024 * 1024 + 1));
+  assert.equal(big.coverage.limitFailures, 1);
+  assert.equal(big.diagnostics[0].code, 'WW_LIMIT');
+  const many = await core.lint({ files: Array.from({ length: 501 }, (_, i) => ({ path: `${i}.tsx`, content: '' })) });
+  assert.equal(many.checkedFiles.length, 500);
+  assert.equal(many.coverage.limitFailures, 1);
+  assert.equal(many.diagnostics[0].code, 'WW_LIMIT');
+  for (const options of [{ maxDiagnostics: 0 }, { maxDiagnostics: 1001 }, { rules: ['WW_UNKNOWN'] }]) await assert.rejects(run('', undefined, options), { code: 'WW_ARGUMENT' });
+});
+
+test('compiler candidate parsing covers arbitrary properties, font sizes and utility axis repairs', async () => {
+  for (const content of [jsx('[color:red]'), jsx('[color:var(--color-text-primry)]')]) assert.ok((await run(content)).diagnostics.length);
+  assert.ok((await run(jsx('text-2xl'))).diagnostics.some(d => d.code === 'WW_CLASS_REMOVED'));
+  assert.equal((await run(jsx('border-x-border-strng'))).diagnostics[0].fix?.replacement, 'border-x-border-strong');
+  assert.deepEqual((await run(jsx('text-(length:--font-size-md)'))).diagnostics, []);
+  assert.ok((await run(jsx('p-mdd'))).diagnostics.some(d => d.code === 'WW_TOKEN_UNKNOWN'));
+});
+test('on-solid tokens cannot be paired with a soft fill, and dynamic overrides preclude pairing claims', async () => {
+  assert.ok((await run(jsx('bg-background-danger text-text-on-danger'))).diagnostics.some(d => d.code === 'WW_SOLID_PAIR'));
+  const dynamic = await run('import { cn } from "./helpers"; export const App = () => <div className={cn("bg-accent text-text-primary", overrides)} />;');
+  assert.ok(dynamic.diagnostics.some(d => d.code === 'WW_DYNAMIC'));
+  assert.ok(!dynamic.diagnostics.some(d => d.code === 'WW_SOLID_PAIR'));
+});
+
+test('pairing uncertainty is local and known property equivalents alone receive fixes', async () => {
+  const result = await run('export const App = () => <><div className={dynamic} /><div className="bg-accent text-text-primary" /></>;');
+  assert.ok(result.diagnostics.some(d => d.code === 'WW_SOLID_PAIR'));
+  const [d] = (await run('.x { fill: var(--color-text-primary); }', 'x.css')).diagnostics;
+  assert.equal(d.code, 'WW_TOKEN_PROPERTY');
+  assert.equal(d.fix?.replacement, 'var(--color-icon-primary)');
+});
+
+test('font-size arbitrary modifiers are line heights, and layer tokens belong in background images', async () => {
+  assert.deepEqual((await run(jsx('text-[16px]/6'))).diagnostics, []);
+  assert.deepEqual((await run('.x { background-image: linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover)); }', 'x.css')).diagnostics, []);
+});
+test('structural system colors are allowed only in explicit forced-color state', async () => {
+  assert.deepEqual((await run('@media (forced-colors: active) { .x { background-color: Canvas; border-color: CanvasText; } }', 'x.css')).diagnostics, []);
+});
+
+test('suggestions are compatible, deterministic, capped and not treated as fixes', async () => {
+  const { compatibleTokens } = await import('../src/lint/rules.mjs');
+  const { createUtilityCache } = await import('../src/lint/utilities.mjs');
+  const { rankSuggestions } = await import('../src/lint/suggest.mjs');
+  const fs = await import('node:fs/promises');
+  const assets = JSON.parse(await fs.readFile(dataUrl, 'utf8'));
+  const u = await createUtilityCache(assets)();
+  const [d] = (await run('.x { color: #13579b; }', 'x.css')).diagnostics;
+  const compatible = compatibleTokens('color', u);
+  assert.ok(d.suggestions.every(value => compatible.includes(value.slice(6, -1))));
+  assert.equal(d.suggestions.length, 3);
+  assert.equal(d.fix, null);
+  assert.deepEqual(rankSuggestions('a', ['c', 'b']), ['b', 'c']);
+  assert.deepEqual(d, (await run('.x { color: #13579b; }', 'x.css')).diagnostics[0]);
+});
+test('utility designs cache normalized seeds within their selected manifest only', async () => {
+  const { createUtilityCache } = await import('../src/lint/utilities.mjs');
+  const fs = await import('node:fs/promises');
+  const assets = JSON.parse(await fs.readFile(dataUrl, 'utf8'));
+  const cache = createUtilityCache(assets);
+  const defaults = Object.fromEntries(Object.entries(assets.tokens.seed.seed).map(([key, token]) => [key, token.$value]));
+  assert.equal(await cache({}), await cache(defaults));
+  assert.notEqual(await cache({ accent: '#7c5cff' }), await cache({}));
+  const alternate = structuredClone(assets);
+  alternate.tokens.utilityTheme += '\n@utility rounded-lg { border-radius: var(--radius-element); }';
+  const other = await createUtilityCache(alternate)();
+  assert.equal(other.available('rounded-lg'), true);
+  assert.equal((await cache({})).available('rounded-lg'), false);
+  assert.equal(other.theme.dataVersion, assets.dataVersion);
+});
+
+test('absolute spacing alone establishes safe numeric fixes; rem-based utility spacing does not', async () => {
+  const numeric = (await run(jsx('p-4'))).diagnostics[0];
+  assert.equal(numeric.fix, null);
+  assert.ok(numeric.suggestions.includes('p-lg'));
+  assert.deepEqual((await run(jsx('p-[0px] gap-[0]'))).diagnostics, []);
+});
+test('non-text wrappers may use disabled opacity while visible literal text may not', async () => {
+  assert.deepEqual((await run('export const App = () => <span className="opacity-disabled"><svg /></span>;')).diagnostics, []);
+  assert.ok((await run('export const App = () => <div className="opacity-subtle">Visible text</div>;')).diagnostics.some(d => d.code === 'WW_OPACITY'));
+});
+
+test('a literal fixes only when a static solid establishes one role and both modes match exactly', async () => {
+  const content = '.x { background-color: var(--color-danger); color: #fff; }';
+  const literal = (await run(content, 'x.css')).diagnostics.find(d => d.code === 'WW_COLOR_LITERAL');
+  assert.equal(literal.fix?.replacement, 'var(--color-text-on-danger)');
+  assert.equal(content.slice(literal.fix.start, literal.fix.end), '#fff');
+  assert.equal((await run('.x { background-color: var(--color-accent); color: #fff; }', 'x.css')).diagnostics.find(d => d.code === 'WW_COLOR_LITERAL').fix, null);
+});
+
+test('solid relationships include unconditional tokens with conditional fills without unsafe global repairs', async () => {
+  for (const content of [
+    'import { cn } from "./utils"; export const App = () => <div className={cn("text-text-primary", selected ? "bg-accent" : "bg-background-surface")} />;',
+    'import { cva } from "class-variance-authority"; const styles = cva("text-text-primary", { variants: { look: { solid: "bg-accent", plain: "bg-background-surface" } } });',
+    jsx('bg-background-surface hover:bg-accent text-text-primary'),
+  ]) {
+    const pairing = (await run(content)).diagnostics.filter(d => d.code === 'WW_SOLID_PAIR');
+    assert.ok(pairing.length > 0);
+    assert.ok(pairing.every(d => d.fix === null));
+  }
+  const changedFill = (await run(jsx('bg-accent hover:bg-background-surface text-text-primary'))).diagnostics.find(d => d.code === 'WW_SOLID_PAIR');
+  assert.equal(changedFill.fix, null);
+});
+
+test('pseudo-element fills and disabled foreground overrides do not create false solid pairs', async () => {
+  assert.deepEqual((await run(jsx('text-text-secondary aria-selected:after:bg-accent'))).diagnostics, []);
+  const content = 'import { cva } from "class-variance-authority"; const styles = cva("disabled:bg-background-disabled disabled:text-text-disabled", { variants: { look: { solid: "bg-accent text-text-on-accent" } } });';
+  assert.deepEqual((await run(content)).diagnostics, []);
+});
+
+test('self-closing decorative children do not inherit sibling text classification', async () => {
+  assert.deepEqual((await run('export const App = () => <div>Caption<img className="opacity-subtle" /></div>;')).diagnostics, []);
+});

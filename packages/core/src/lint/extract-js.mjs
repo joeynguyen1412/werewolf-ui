@@ -242,7 +242,10 @@ export function extractJavaScript({ file, content, classHelpers, collector }) {
   function visit(node) {
     if (ts.isJsxSpreadAttribute(node)) { dynamic(node.expression); return; }
     if (ts.isJsxAttribute(node) && ['className', 'style'].includes(node.name.text)) {
-      const context = { siteId: start(node.parent.parent), source: node.name.text === 'style' ? 'inline-style' : 'jsx-class', branches: [] };
+      const element = node.parent.parent;
+      const textContent = ts.isJsxOpeningElement(element) && element.parent.children.some(child =>
+        ts.isJsxText(child) && child.text.trim() || ts.isJsxExpression(child) && child.expression && ts.isStringLiteralLike(child.expression));
+      const context = { siteId: start(element), siteEnd: element.end, element: element.tagName.getText(tree), textContent, source: node.name.text === 'style' ? 'inline-style' : 'jsx-class', branches: [] };
       const value = node.initializer;
       if (value && ts.isStringLiteral(value) && node.name.text === 'className') addString(value, 'class', context, undefined, true);
       else if (value && ts.isJsxExpression(value) && value.expression) {
@@ -252,7 +255,7 @@ export function extractJavaScript({ file, content, classHelpers, collector }) {
       return;
     }
     const helper = helperKind(node);
-    if (helper) { helperCall(node, helper, { siteId: start(node), source: helper, branches: [] }); return; }
+    if (helper) { helperCall(node, helper, { siteId: start(node), siteEnd: node.end, source: helper, branches: [] }); return; }
     ts.forEachChild(node, visit);
   }
   visit(tree);
