@@ -1,0 +1,129 @@
+{
+  "clientPackage": "@modelcontextprotocol/inspector",
+  "clientVersion": "2.10.1",
+  "node": "v24.19.0",
+  "transport": "stdio",
+  "serverPackage": "werewolf-ui",
+  "serverVersion": "0.1.0-alpha.0",
+  "protocolVersion": "2025-11-25",
+  "consumerUnchanged": true,
+  "readOnlySessionConfigUnchanged": true,
+  "calls": [
+    {
+      "method": "tools/list",
+      "exitCode": 0,
+      "tools": [
+        "generate_theme",
+        "get_component",
+        "lint",
+        "list_components",
+        "search"
+      ]
+    },
+    {
+      "method": "tools/call",
+      "tool": "list_components",
+      "input": {
+        "limit": 2
+      },
+      "exitCode": 0,
+      "ok": true,
+      "diagnosticCodes": [],
+      "dataVersion": "0.1.0-alpha.0",
+      "structuredContentSha256": "95c9161f2803e2524c2cdf7e6105950cc29697787bb487f963df23e716480937"
+    },
+    {
+      "method": "tools/call",
+      "tool": "search",
+      "input": {
+        "query": "button",
+        "kind": "component"
+      },
+      "exitCode": 0,
+      "ok": true,
+      "diagnosticCodes": [],
+      "dataVersion": "0.1.0-alpha.0",
+      "structuredContentSha256": "491627c016755c7286cf183a2d7525d75a8241ce1585568393b9009785618805"
+    },
+    {
+      "method": "tools/call",
+      "tool": "get_component",
+      "input": {
+        "name": "button"
+      },
+      "exitCode": 0,
+      "ok": true,
+      "diagnosticCodes": [],
+      "dataVersion": "0.1.0-alpha.0",
+      "structuredContentSha256": "3855a5aec23c0883f9a0a8475a58a2317ecc1fb61343d1e30e351466b932d785"
+    },
+    {
+      "method": "tools/call",
+      "tool": "generate_theme",
+      "input": {
+        "seed": {
+          "accent": "#7c5cff",
+          "gray-tint": 0.25,
+          "radius-base": "8px"
+        }
+      },
+      "exitCode": 0,
+      "ok": true,
+      "diagnosticCodes": [],
+      "dataVersion": "0.1.0-alpha.0",
+      "structuredContentSha256": "d52634310e5be5f66e3ef447ffe98d82af369a70b9ec5c1d727f15156aa594ab"
+    },
+    {
+      "method": "tools/call",
+      "tool": "lint",
+      "input": {
+        "paths": [
+          "App.tsx"
+        ]
+      },
+      "exitCode": 0,
+      "ok": true,
+      "diagnosticCodes": [
+        "WW_SPACING"
+      ],
+      "dataVersion": "0.1.0-alpha.0",
+      "structuredContentSha256": "bbe51452fb461b28fd06eaf61624bea9c0ecb7ada224216e262c997e45c2f28e"
+    },
+    {
+      "method": "tools/call",
+      "tool": "lint",
+      "input": {
+        "files": [
+          {
+            "path": "../display.tsx",
+            "content": "const App = () => <div className=\"p-md\" />;"
+          }
+        ]
+      },
+      "exitCode": 0,
+      "ok": true,
+      "diagnosticCodes": [],
+      "dataVersion": "0.1.0-alpha.0",
+      "structuredContentSha256": "6f7a80b6477f01f9f30fc61698b2bf92382f26a1dc8929170584a446e42365b3"
+    },
+    {
+      "method": "tools/call",
+      "tool": "lint",
+      "input": {
+        "paths": [
+          "../outside.tsx"
+        ]
+      },
+      "exitCode": 5,
+      "ok": false,
+      "diagnosticCodes": [
+        "WW_PATH"
+      ],
+      "dataVersion": "0.1.0-alpha.0",
+      "structuredContentSha256": "c041f7302393fc40370df9a934e7c4da6f6e124dc1d3e5221f295b08f30f76f6"
+    }
+  ],
+  "serverExecutableSha256": "4abcb0f05596691cfe8818198db7b55482d2cb7abc0a0f7475de7bacbafeeb93",
+  "installedReadmeSha256": "37db8da13421001c629fcdfc31d94463e63763c34d199c38698ffa6b397219ae",
+  "packedTarballSha256": "41b0fe9eaef31d7ebf74e2f295509c82bbe9f45a4c1ba8c362f61aa591d8343b"
+}

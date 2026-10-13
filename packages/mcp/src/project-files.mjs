@@ -53,7 +53,7 @@ export function mergeReadDiagnostics(report, loaded) {
   const combined = [...report.diagnostics, ...loaded.diagnostics].sort((a, b) => compare(a.file, b.file) || a.offsets.start - b.offsets.start || compare(a.code, b.code));
   const diagnostics = combined.length <= 1000 ? combined : [...combined.slice(0, 999), {
     ...combined[999], code: 'WW_TRUNCATED', severity: 'warning', fix: null, suggestions: [],
-    message: 'Diagnostic limit reached. Select fewer source files.',
+    message: `Diagnostic limit reached. ${combined.length - 999} additional diagnostics omitted; select smaller paths.`,
   }];
   return { ...report, diagnostics, coverage: { ...report.coverage, limitFailures: report.coverage.limitFailures + loaded.coverage.limitFailures } };
 }
