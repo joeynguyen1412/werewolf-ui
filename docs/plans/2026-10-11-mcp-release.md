@@ -1,6 +1,6 @@
 # MCP and release implementation plan
 
-> For agentic workers: use inline finishing-execution, one task and review at a time. Consume reviewed A-C interfaces. All implementation checkboxes remain open; this planning change does not authorize publication.
+> For agentic workers: use inline finishing-execution, one task and review at a time. Consume reviewed A-C interfaces. D1 is implemented in this PR, pending review. D2-E3 implementation checkboxes remain open; publication requires separate approval.
 
 **Goal:** expose five consistent local MCP tools and complete the CLI release candidate with packed-consumer evidence.
 
@@ -96,10 +96,12 @@ test('MCP handlers expose exactly the catalog/theme/lint tool set', async () => 
 
 Success `structuredContent` uses `{schemaVersion:1,dataVersion,ok:true,data,diagnostics:[]}`. Failure uses `ok:false,data:null,diagnostics:[...]`. This shares core diagnostic shapes but is not the CLI command envelope. Tool output schemas accept both variants. Integration tests also validate output schemas against actual tool results.
 
-- [ ] Add the failing test and input cases for limits, unknown fields, bad seed, stale cursor and mutually exclusive lint input. Run `npm test -w @werewolf-ui/mcp -- test/tools.test.mjs`.
-- [ ] Implement handlers and server registration with the selected installed SDK; keep full core computation outside transport modules.
-- [ ] Test all five successful handlers and error paths without spawning subprocesses.
-- [ ] Require MCP/core suites pass and commit `feat(mcp): expose five validated core tools`.
+- [x] Add the failing test and input cases for limits, unknown fields, bad seed, stale cursor and mutually exclusive lint input. Run `npm test -w @werewolf-ui/mcp -- test/tools.test.mjs`.
+- [x] Implement handlers and server registration with the selected installed SDK; keep full core computation outside transport modules.
+- [x] Test all five successful handlers and error paths without spawning subprocesses.
+- [x] Require MCP/core suites pass and commit `feat(mcp): expose five validated core tools`.
+
+**D1 implementation note (2026-10-13):** SDK/schema pins and installed entry points are verified. Valid paths input returns `WW_UNAVAILABLE` until D2; no disk read or success stub is introduced. The SDK public request-handler API preserves structured validation errors, and result projection preserves its protocol mapping. Examples remain in `spec.examples`; proposed default destinations and an install command augment the unchanged core component record. [Evidence](../evidence/mcp-handlers-d1/README.md). Stop before D2 for review.
 
 ## Task D2: stdio lifecycle, CLI launch and root-confined reads
 
