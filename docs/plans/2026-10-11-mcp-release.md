@@ -190,10 +190,10 @@ Connection docs show the client-neutral process config:
 
 `0.1.0-alpha.0` is the proposed first alpha version, not an existing published release. Confirm availability in E3 and substitute the actual approved release version in shipped documentation. The planning example is not runnable until publication. Document configured root, five tool examples, stderr logging, offline catalog, draft APIs and read-only effects. Check one actual compatible client connection with owner-approved local configuration, without changing unrelated application settings automatically.
 
-- [ ] Add equivalence tests; run `npm test -w @werewolf-ui/mcp -- test/equivalence.test.mjs` and require failure for a deliberately altered adapter result before fixing it.
-- [ ] Correct mapping until packed CLI/protocol outputs agree and protocol schemas validate.
-- [ ] Run MCP/CLI/core suites, `npm test`, docs typecheck/build and whitespace checks. Record actual counts and any client verification limitation.
-- [ ] Commit `docs(mcp): document local tools and verify CLI equivalence`; open draft PR D.
+- [x] Add equivalence tests; run `npm test -w @werewolf-ui/mcp -- test/equivalence.test.mjs` and require failure for a deliberately altered adapter result before fixing it.
+- [x] Correct mapping until packed CLI/protocol outputs agree and protocol schemas validate.
+- [x] Run MCP/CLI/core suites, `npm test`, docs typecheck/build and whitespace checks. Record actual counts and any client verification limitation.
+- [x] Commit `docs(mcp): document local tools and verify CLI equivalence`; open draft PR D (merged as [#133](https://github.com/joeynguyen1412/werewolf-ui/pull/133)).
 
 ## Task E1: Platform-selective token command and native sizing decision
 
@@ -266,10 +266,10 @@ test('docs JSON returns a known component URL without opening a browser', async 
 });
 ```
 
-- [ ] Add failing docs/help/unknown-name/open-failure tests. Run `npm test -w werewolf-ui -- test/docs.test.mjs`.
-- [ ] Implement docs URL/launch behavior; finish help and option validation for every command.
-- [ ] Run targeted tests and full CLI suite; check every copyable command starts with `npx werewolf-ui`.
-- [ ] Update shipped/planned rows only from actual merged behavior; commit `docs(cli): document complete command and compatibility contracts`.
+- [x] Add failing docs/help/unknown-name/open-failure tests. Run `npm test -w werewolf-ui -- test/docs.test.mjs`.
+- [x] Implement docs URL/launch behavior; finish help and option validation for every command.
+- [x] Run targeted tests and full CLI suite; check every copyable command starts with `npx werewolf-ui`.
+- [x] Update shipped/planned rows only from actual merged behavior; commit `docs(cli): document complete command and compatibility contracts`.
 
 ## Task E3: Packed release candidate, consumer matrix and publication handoff
 

@@ -144,11 +144,11 @@ test('catalog returns source, spec and transitive dependencies together', async 
 
 Add independent cases for dependency cycles and missing source to ensure asset validation protects installation, not merely serialization. Portable tests pack/install to a temporary unrelated directory, run the installed `--help` and `--version`, and assert no references to the checkout in results or package metadata.
 
-- [ ] Add the catalog test; `npm test -w @werewolf-ui/core` must fail until the factory/data exist. Initial failure may be a missing module; rerun after scaffolding to require meaningful assertion failures.
-- [ ] Implement asset validation and read operations; generate package data with `npm run build:data -w @werewolf-ui/core`.
-- [ ] Add CLI portable tests; implement the scaffold and `npm run build -w werewolf-ui`.
-- [ ] Run `npm test -w @werewolf-ui/core`, `npm test -w werewolf-ui`, and the existing docs registry tests. Require no failed tests and identical published registry content.
-- [ ] Self-review dependency direction and pack contents; commit `feat(core): package component catalog and portable CLI scaffold`.
+- [x] Add the catalog test; `npm test -w @werewolf-ui/core` must fail until the factory/data exist. Initial failure may be a missing module; rerun after scaffolding to require meaningful assertion failures.
+- [x] Implement asset validation and read operations; generate package data with `npm run build:data -w @werewolf-ui/core`.
+- [x] Add CLI portable tests; implement the scaffold and `npm run build -w werewolf-ui`.
+- [x] Run `npm test -w @werewolf-ui/core`, `npm test -w werewolf-ui`, and the existing docs registry tests. Require no failed tests and identical published registry content.
+- [x] Self-review dependency direction and pack contents; commit `feat(core): package component catalog and portable CLI scaffold`.
 
 ## Task A2: Pure theme generation and strict seed validation
 
@@ -184,10 +184,10 @@ test('theme generation is validated and exposes only public token names', async 
 
 Add boundary/type/unknown-field cases and compare stylesheet bytes with existing token output for the default and violet fixtures. Ensure generating a second seed cannot mutate a prior result or the default data.
 
-- [ ] Add failing tests and run `npm test -w @werewolf-ui/core -- test/theme.test.mjs`.
-- [ ] Implement validation and adapters around existing math; do not duplicate color generation.
-- [ ] Run the targeted tests plus `npm test -w @werewolf-ui/tokens` and the core suite. Require all engine thresholds intact.
-- [ ] Review JSON consistency with the parent contract; commit `feat(core): expose validated theme generation`.
+- [x] Add failing tests and run `npm test -w @werewolf-ui/core -- test/theme.test.mjs`.
+- [x] Implement validation and adapters around existing math; do not duplicate color generation.
+- [x] Run the targeted tests plus `npm test -w @werewolf-ui/tokens` and the core suite. Require all engine thresholds intact.
+- [x] Review JSON consistency with the parent contract; commit `feat(core): expose validated theme generation`.
 
 ## Task A3: Token writer usable from a packed package
 
@@ -220,11 +220,11 @@ test('web export requires no checkout and emits only requested platform artifact
 });
 ```
 
-- [ ] Run this test before implementing `buildTokens`; require failure.
-- [ ] Extract the writer and keep the old wrapper. Confirm malformed data/failed contrast creates no partial output.
-- [ ] Run `npm test -w @werewolf-ui/tokens` and `npm test -w @werewolf-ui/core`; compare all legacy output formats for unchanged seeds.
-- [ ] Rebuild and run portable CLI tests to catch unbundled token assets.
-- [ ] Commit `refactor(tokens): separate packaged data from output writers` and open draft PR A with actual counts.
+- [x] Run this test before implementing `buildTokens`; require failure.
+- [x] Extract the writer and keep the old wrapper. Confirm malformed data/failed contrast creates no partial output.
+- [x] Run `npm test -w @werewolf-ui/tokens` and `npm test -w @werewolf-ui/core`; compare all legacy output formats for unchanged seeds.
+- [x] Rebuild and run portable CLI tests to catch unbundled token assets.
+- [x] Commit `refactor(tokens): separate packaged data from output writers` and open draft PR A with actual counts.
 
 ## Task B1: Project detection, config and package-manager adapters
 
@@ -259,10 +259,10 @@ test('ambiguous lockfiles require an explicit package-manager choice', async t =
 });
 ```
 
-- [ ] Add the project ambiguity, unsupported-version, missing-alias, wrong-root and path-escape tests; run `npm test -w werewolf-ui -- test/project.test.mjs test/paths.test.mjs test/package-manager.test.mjs` and require failure.
-- [ ] Implement detection and schemas. Reject absolute config targets, `..`, drive/UNC escapes, null bytes and symlink ancestors that resolve outside root. Bound all consumer writes to the selected root.
-- [ ] Implement package-manager adapters with no shell; test paths containing spaces and failed subprocesses.
-- [ ] Require the targeted suite passes on supported OS paths; commit `feat(cli): detect supported consumer projects`.
+- [x] Add the project ambiguity, unsupported-version, missing-alias, wrong-root and path-escape tests; run `npm test -w werewolf-ui -- test/project.test.mjs test/paths.test.mjs test/package-manager.test.mjs` and require failure.
+- [x] Implement detection and schemas. Reject absolute config targets, `..`, drive/UNC escapes, null bytes and symlink ancestors that resolve outside root. Bound all consumer writes to the selected root.
+- [x] Implement package-manager adapters with no shell; test paths containing spaces and failed subprocesses.
+- [x] Require the targeted suite passes on supported OS paths; commit `feat(cli): detect supported consumer projects`.
 
 ## Task B2: Idempotent init and reversible file writes
 
@@ -303,11 +303,11 @@ test('init is idempotent and preserves existing agent instructions', async t => 
 
 Define `runCli` test mode to return `{exitCode,result}` without writing to real process streams. Inject streams for output assertions. Production `bin` serializes once and assigns the returned exit code.
 
-- [ ] Add tests above and for a failed second rename, changed files between plan/apply, symlink escape, custom existing seed, missing styling import and a non-TTY conflict.
-- [ ] Run `npm test -w werewolf-ui -- test/write-plan.test.mjs test/init.test.mjs`; require failing assertions before implementing.
-- [ ] Implement managed blocks, CSS import insertion and staged writes. Treat unknown/incompatible existing configuration as a conflict with exact remediation.
-- [ ] Require targeted suites and all CLI tests pass; packed init also works in an unrelated temporary root.
-- [ ] Commit `feat(cli): initialize tokens and agent rules idempotently`.
+- [x] Add tests above and for a failed second rename, changed files between plan/apply, symlink escape, custom existing seed, missing styling import and a non-TTY conflict.
+- [x] Run `npm test -w werewolf-ui -- test/write-plan.test.mjs test/init.test.mjs`; require failing assertions before implementing.
+- [x] Implement managed blocks, CSS import insertion and staged writes. Treat unknown/incompatible existing configuration as a conflict with exact remediation.
+- [x] Require targeted suites and all CLI tests pass; packed init also works in an unrelated temporary root.
+- [x] Commit `feat(cli): initialize tokens and agent rules idempotently`.
 
 ## Task B3: Add components and preserve consumer customization
 

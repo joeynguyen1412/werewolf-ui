@@ -101,6 +101,11 @@ export function createCatalog(manifest) {
       const dependencies = [...new Set(records.flatMap(record => record.dependencies))];
       return structuredClone({ ...component, dataVersion: manifest.dataVersion, registryDependencies: closure, dependencies, files, rules: manifest.rules });
     },
+    docsUrl({ name } = {}) {
+      if (name === undefined) return `${manifest.siteUrl}/docs/installation`;
+      if (byName.get(name)?.type !== 'registry:ui') throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name}.`, { exitCode: 2 });
+      return `${manifest.siteUrl}/components/${name}`;
+    },
     search({ query, kind = 'all', cursor, limit } = {}) {
       if (typeof query !== 'string' || !query.trim() || query.length > 500 || !['all', 'component', 'token', 'rule'].includes(kind)) {
         throw new WerewolfError('WW_ARGUMENT', 'Search needs a non-empty query of at most 500 characters and a valid kind.', { exitCode: 2 });

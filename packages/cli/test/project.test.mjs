@@ -226,3 +226,14 @@ test('an output symlink cannot alias the app CSS input', async t => {
   await app.write('werewolf.json', { schemaVersion: 1, output: 'generated.css' });
   await assert.rejects(detectProject({ cwd: app.root }), { code: 'WW_PROJECT_CONFIG' });
 });
+
+test('read-only detection skips package-manager resolution but keeps a stored choice', async t => {
+  const app = await consumer(t);
+  await fs.rm(path.join(app.root, 'package-lock.json'));
+  await assert.rejects(detectProject({ cwd: app.root }), { code: 'WW_PROJECT_CONFIG' });
+  const readOnly = await detectProject({ cwd: app.root, requirePackageManager: false });
+  assert.equal(readOnly.packageManager, null);
+  assert.equal(readOnly.config.packageManager, null);
+  assert.equal((await detectProject({ cwd: app.root, overrides: { packageManager: 'pnpm' }, requirePackageManager: false })).packageManager, 'pnpm');
+  await assert.rejects(detectProject({ cwd: app.root, overrides: { packageManager: 'other' }, requirePackageManager: false }), { code: 'WW_PROJECT_CONFIG' });
+});

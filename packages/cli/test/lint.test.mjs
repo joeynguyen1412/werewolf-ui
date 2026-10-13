@@ -245,3 +245,32 @@ test('stored output changes between project detection and source loading cannot 
   assert.equal(result.result.diagnostics[0].code, 'WW_CONFLICT');
   assert.equal(await app.read('src/App.tsx'), source);
 });
+
+for (const [label, prepare] of [
+  ['no lockfile and no packageManager field', async () => {}],
+  ['several lockfiles', async app => { await app.write('package-lock.json', '{"lockfileVersion":3}\n'); await app.write('yarn.lock', ''); }],
+  ['an unsupported packageManager field', async app => {
+    const manifest = JSON.parse(await app.read('package.json'));
+    await app.write('package.json', { ...manifest, packageManager: 'unsupported@1.0.0' });
+  }],
+]) {
+  test(`lint before init needs no package manager: ${label}`, async t => {
+    const app = await consumer(t);
+    await fs.rm(path.join(app.root, 'package-lock.json'));
+    await prepare(app);
+    await app.write('src/App.tsx', 'export const App = () => <div className="p-md text-text-primary" />;\n');
+    const response = await runCli(['lint', 'src', '--json'], { cwd: app.root, core });
+    assert.equal(response.exitCode, 0, JSON.stringify(response.result.diagnostics));
+    assert.deepEqual(response.result.data.checkedFiles, ['src/App.tsx', 'src/index.css']);
+    await assert.rejects(fs.access(path.join(app.root, 'werewolf.json')));
+  });
+}
+
+test('init still requires a package-manager choice without a lockfile', async t => {
+  const app = await consumer(t);
+  await fs.rm(path.join(app.root, 'package-lock.json'));
+  const response = await runCli(['init', '--yes', '--json'], { cwd: app.root, core });
+  assert.equal(response.exitCode, 2);
+  assert.equal(response.result.diagnostics[0].code, 'WW_PROJECT_CONFIG');
+  assert.match(response.result.diagnostics[0].message, /--package-manager/);
+});

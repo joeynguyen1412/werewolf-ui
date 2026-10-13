@@ -10,6 +10,9 @@ export function writeOutput(result, { json, stdout, stderr }) {
       stderr.write(`${diagnostic.file}:${line}:${column} ${diagnostic.severity} ${diagnostic.code}: ${diagnostic.message}\n`);
       if (diagnostic.suggestions.length) stderr.write(`Suggestions: ${diagnostic.suggestions.join(', ')}\n`);
     }
+  } else if (result.command === 'docs' && result.ok) {
+    stdout.write(result.data.url + '\n');
+    for (const diagnostic of result.diagnostics) stderr.write(`${diagnostic.code}: ${diagnostic.message}\n`);
   } else if (result.ok) {
     const message = result.data.help ?? result.data.version ??
       (result.data.changedFiles.length ? `Werewolf ${result.command}: ${result.data.changedFiles.join(', ')}.` : 'No files changed.');

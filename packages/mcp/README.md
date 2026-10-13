@@ -1,6 +1,6 @@
 # Private MCP workspace
 
-D1 handlers, schemas, result envelope and server factory shipped in PR #131. D2 stdio launch and scoped reads ship through PR #132. D3 packed equivalence and configured CLI-client documentation are implemented in this PR, pending review. The workspace is private and is not a published MCP executable.
+D1 handlers, schemas, result envelope and server factory shipped in PR #131. D2 stdio launch and scoped reads ship through PR #132. D3 packed equivalence and configured CLI-client documentation shipped in PR #133. The workspace is private and is not a published MCP executable.
 
 `toolHandlers({core, projectRoot})` returns five asynchronous handlers: `list_components`, `search`, `get_component`, `generate_theme` and `lint`. `createServer({core, projectRoot})` registers exactly those tools with read-only annotations. The caller supplies an already loaded core. `startStdio({core, projectRoot})` validates and canonicalizes the selected directory before connecting one SDK stdio transport. It returns `{close, closed, projectRoot}`; `closed` resolves to the exit code. Direct path handlers expect the canonical root supplied by startup.
 
