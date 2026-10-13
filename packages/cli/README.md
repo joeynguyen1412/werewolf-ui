@@ -2,16 +2,67 @@
 
 Local alpha under review. This package is not published.
 
+## Consumer lint (C3, pending review)
+
+After installing the local tarball, select the supported app with `--cwd`:
+
+```bash
+npx werewolf-ui lint --json
+npx werewolf-ui lint src --cwd ./my-app --json
+npx werewolf-ui lint src/App.tsx --fix --yes --json
+```
+
+Paths are literal project-relative files or directories, without traversal,
+absolute paths or globs. No paths scans eligible source under the app root.
+The scanner supports .js, .jsx, .ts, .tsx, .mjs and .css. It respects root and
+nested .gitignore, .ignore and .werewolfignore files, including negations.
+Explicit selections also respect ignores. Dependencies, .git, dist, build,
+coverage, .next, .nuxt, .turbo, .cache, .output, .vercel, .werewolf and the configured
+generated stylesheet are excluded. Symlinks are skipped with warnings during
+traversal; explicit symlink paths or ancestors fail. Invalid UTF-8 is an error.
+
+Scanning is bounded to 500 source files, 500 directories, 20,000 visited entries
+and 100 path levels. Files and ignore policies are bounded to 1 MiB. Limits are
+explicit WW_LIMIT errors. Cancellation stops subsequent reads and uses exit 130.
+Root selection, aliases and framework checks follow B1. Init is optional for
+lint: a present consumer seed supplies choices, otherwise packaged defaults
+apply. Lint never initializes a project.
+
+`--fix` consumes C2 metadata, deduplicates edits, rejects overlaps and invalid
+UTF-16 ranges, and preserves BOM, line endings, comments and unrelated bytes.
+It analyzes repaired content before writing. Parse/encoding/limit failures or
+truncated results prevent all fixes in that invocation. A newly introduced parse
+failure prevents writes. Config, seed, ignore policies and source bytes/physical
+targets are guarded; concurrent changes conflict. Writes stage beside destinations
+and roll back on failure or cancellation, preserving file modes. Rollback is
+in-process, not crash recovery. Failed rollback reports retained backup paths.
+Seed, theme, agent rules and installation ownership are not rewritten.
+
+JSON stdout contains exactly one envelope. Outer `diagnostics` are the final
+report; `data` includes dataVersion, checkedFiles, changedFiles, skippedFiles,
+coverage, applied and remaining. Applied diagnostics retain original locations;
+remaining diagnostics use repaired-source locations. Human output shows coverage,
+changed paths, locations and suggestions. Exit 0 means no errors (warnings can
+remain), 1 means errors, operational failure or truncated diagnostics, and 2 means
+invalid options or project configuration. Inspect coverage and skippedFiles:
+exit 0 does not prove dynamic styles or skipped symlinks were analyzed.
+
+Ambiguous literal colors and rem-based numeric spacing remain diagnostics with
+suggestions. A second fix pass is idempotent. The existing docs pr-28 conflict
+remains for layout/design review. See [C3 evidence](../../docs/evidence/lint-cli-c3/README.md).
+
 The help/version scaffold and offline catalog shipped on the repository's main
 branch in PR #117. Pure core theme generation shipped in PR #118.
 The portable token writer shipped in PR #119. B1 project detection, config,
 path policy and package-manager adapters shipped in PR #120. B2 idempotent init
 and reversible consumer writes shipped in PR #121. B3 component installation
-shipped in PR #123. B4 persistent themes and packed app acceptance are implemented
-in the current PR, pending review.
+shipped in PR #123. B4 persistent themes shipped in PR #124. C1/C2 extraction
+and source-only rules shipped in PR #126/#128. C3 consumer lint is implemented
+in this PR, pending review.
 
-The CLI supports help, version, init, add and theme with optional `--yes` and `--json`.
-Lint, docs, native CLI export and MCP commands remain planned. An unavailable
+The local CLI supports help, version, init, add, theme and lint with optional
+`--yes` and `--json`. C3 lint is pending review. Docs, native CLI export and MCP
+commands remain planned. An unavailable
 command returns `WW_COMMAND` and exit code 2.
 
 After building and installing the local tarball:
@@ -150,7 +201,7 @@ B3 add requires an initialized app. Missing config, seed or ownership record ret
 WW_NOT_INITIALIZED with the npx werewolf-ui init action. It resolves one or more
 component names and their registry dependencies in topological order, once per
 item. Utility and token registry items are local files, never external packages.
-Component APIs remain draft. Lint and MCP commands remain planned.
+Component APIs remain draft. C3 lint is pending review; MCP commands remain planned.
 
 Add maps UI, lib and hooks source into the configured compiler aliases and
 directories. It parses source and edits only module specifiers under the known
