@@ -19,6 +19,8 @@ Installed entry points, registerTool, public request-handler/result-projection A
 
 ## Review boundary
 
+Latest main advances through PR #130 to `041aba3` during D1. The owned branch merges that commit and reruns the full suite and docs checks before the final PR head. Upstream home-page changes are retained.
+
 Inline self-review follows Joey's no-dispatch instruction. No subagent, reviewer or Review Army is called. Risk is M because this adds MCP contracts; the composition no-army override reflects the explicit inline instruction.
 
 Paths input returns WW_UNAVAILABLE. Project-root startup validation, disk reads, cancellation, transport lifecycle and CLI MCP launch remain D2. Packed CLI/MCP equivalence and a real configured client remain D3. npm publication, production deployment, native sizing, default seed, public tokens, color math, contrast thresholds and component APIs are outside D1.
