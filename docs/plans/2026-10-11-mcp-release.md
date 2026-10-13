@@ -1,6 +1,6 @@
 # MCP and release implementation plan
 
-> For agentic workers: use inline finishing-execution, one task and review at a time. Consume reviewed A-C interfaces. D1 shipped through PR #131. D2 is implemented in this PR, pending review. D3-E3 implementation checkboxes remain open; publication requires separate approval.
+> For agentic workers: use inline finishing-execution, one task and review at a time. Consume reviewed A-C interfaces. D1 shipped through PR #131. D2 shipped through PR #132; D3 shipped through PR #133. E1 is implemented in this PR, pending review. E2/E3 implementation checkboxes remain open; publication requires separate approval.
 
 **Goal:** expose five consistent local MCP tools and complete the CLI release candidate with packed-consumer evidence.
 
@@ -228,11 +228,13 @@ test('invalid platform fails before writing output', async t => {
 });
 ```
 
-- [ ] Record the native decision before changing output semantics. Add writer tests asserting exact decided values, units and chart palette.
-- [ ] Add the failing command test and tests that selected platforms exclude unselected output directories.
-- [ ] Implement command routing and staged export. Run `npm test -w werewolf-ui -- test/tokens-build.test.mjs`, core writer tests and the full token suite.
-- [ ] Compare generated Swift/Kotlin/CSS/JSON with established format contracts and preserve contrast checks.
-- [ ] Commit `feat(cli): export tokens by platform` with the native decision reference.
+- [x] Record the native decision before changing output semantics. Add writer tests asserting exact decided values, units and chart palette.
+- [x] Add the failing command test and tests that selected platforms exclude unselected output directories.
+- [x] Implement command routing and staged export. Run `npm test -w werewolf-ui -- test/tokens-build.test.mjs`, core writer tests and the full token suite.
+- [x] Compare generated Swift/Kotlin/CSS/JSON with established format contracts and preserve contrast checks.
+- [x] Commit `feat(cli): export tokens by platform` with the native decision reference.
+
+**E1 implementation note (2026-10-13, pending review):** Joey explicitly selects native touch values including input text 16, recorded in the decision log before native changes. The CLI reuses supported initialized app detection and the existing staged transaction; private core renderTokens avoids direct consumer writes during generation. CSS/JSON retain their established contracts, and native snapshot tests permit only the five approved constants to differ. [E1 evidence](../evidence/token-export-e1/README.md) and [implementation choices](2026-10-13-token-export-choices.md) record checks and boundaries. Stop before E2 for review.
 
 ## Task E2: Docs command, complete command help and current status
 

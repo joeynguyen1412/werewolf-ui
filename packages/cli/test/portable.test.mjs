@@ -9,6 +9,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { resolveTheme } from '../../tokens/src/resolve.mjs';
 import { createHash } from 'node:crypto';
+import { legacyOutputBytes } from '../../tokens/test/helpers/legacy-native.mjs';
 
 const execute = promisify(execFile);
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -21,7 +22,7 @@ test('help succeeds without reading consumer config or loading core', async () =
 });
 
 test('unimplemented commands return a diagnostic instead of a success stub', async () => {
-  const response = await runCli(['tokens', 'build', '--platform', 'web', '--yes', '--json']);
+  const response = await runCli(['publish', '--yes', '--json']);
   assert.equal(response.exitCode, 2);
   assert.equal(response.result.ok, false);
   assert.equal(response.result.diagnostics[0].code, 'WW_COMMAND');
@@ -60,7 +61,7 @@ test('installed tarball runs CLI and core without repository data or private dep
   const version = await run(['--version', '--yes', '--json']);
   assert.equal(JSON.parse(version.stdout).data.version, metadata.version);
   assert.equal(version.stderr, '');
-  await assert.rejects(run(['tokens', 'build', '--platform', 'web', '--yes', '--json']), error => {
+  await assert.rejects(run(['publish', '--yes', '--json']), error => {
     assert.equal(error.code, 2);
     const result = JSON.parse(error.stdout);
     assert.deepEqual(Object.keys(result), ['schemaVersion', 'command', 'ok', 'data', 'diagnostics']);
@@ -68,7 +69,7 @@ test('installed tarball runs CLI and core without repository data or private dep
     assert.equal(error.stderr, '');
     return true;
   });
-  await assert.rejects(run(['tokens']), error => {
+  await assert.rejects(run(['publish']), error => {
     assert.equal(error.code, 2);
     assert.equal(error.stdout, '');
     assert.match(error.stderr, /^WW_COMMAND:/);
@@ -147,6 +148,39 @@ test('installed tarball runs CLI and core without repository data or private dep
   assert.deepEqual(JSON.parse((await run(['theme', '--accent', '#7c5cff', '--yes', '--json'])).stdout).data.changedFiles, []);
   assert.deepEqual(JSON.parse((await run(['init', '--yes', '--json'])).stdout).data.changedFiles, []);
   assert.equal(await fs.readFile(path.join(consumer, 'src/components/ui/button.tsx'), 'utf8'), '// user-owned button\n');
+  const exportSeed = await fs.readFile(path.join(consumer, 'tokens/seed.json'));
+  const exportCss = await fs.readFile(path.join(consumer, 'styles/werewolf.css'));
+  for (const platform of ['web', 'ios', 'android']) {
+    const out = 'export-' + platform;
+    const args = ['tokens', 'build', '--platform', platform, '--out', out, '--yes', '--json'];
+    const exported = JSON.parse((await run(args)).stdout);
+    assert.equal(exported.command, 'tokens build');
+    assert.equal(exported.ok, true);
+    assert.deepEqual((await fs.readdir(path.join(consumer, out))).sort(), ['json', platform].sort());
+    assert.equal(exported.data.files.length, platform === 'web' ? 6 : 4);
+    const mode = JSON.parse(await fs.readFile(path.join(consumer, out, 'json/dark.json'), 'utf8'));
+    assert.equal(mode.tokens['radius-element'], '6px');
+    if (platform === 'ios') assert.match(await fs.readFile(path.join(consumer, out, 'ios/WerewolfDark.swift'), 'utf8'), /fontSizeInput: CGFloat = 16\n/);
+    if (platform === 'android') assert.match(await fs.readFile(path.join(consumer, out, 'android/WerewolfLight.kt'), 'utf8'), /sizeElementMd = 36\.dp\n/);
+    assert.deepEqual(JSON.parse((await run(args)).stdout).data.changedFiles, []);
+    assert.deepEqual(await fs.readFile(path.join(consumer, 'tokens/seed.json')), exportSeed);
+    assert.deepEqual(await fs.readFile(path.join(consumer, 'styles/werewolf.css')), exportCss);
+  }
+  await fs.writeFile(path.join(consumer, 'export-ios/ios/WerewolfDark.swift'), '// user edit');
+  await assert.rejects(run(['tokens', 'build', '--platform', 'ios', '--out', 'export-ios', '--yes', '--json']), error => {
+    assert.equal(error.code, 1);
+    assert.equal(JSON.parse(error.stdout).diagnostics[0].code, 'WW_CONFLICT');
+    assert.equal(error.stderr, '');
+    return true;
+  });
+  assert.equal(await fs.readFile(path.join(consumer, 'export-ios/ios/WerewolfDark.swift'), 'utf8'), '// user edit');
+  await assert.rejects(run(['tokens', 'build', '--platform', 'desktop', '--out', 'invalid-platform', '--json']), error => {
+    assert.equal(error.code, 2);
+    assert.equal(JSON.parse(error.stdout).diagnostics[0].code, 'WW_PLATFORM');
+    assert.equal(error.stderr, '');
+    return true;
+  });
+  await assert.rejects(fs.access(path.join(consumer, 'invalid-platform')), { code: 'ENOENT' });
   const coreUrl = pathToFileURL(path.join(installed, 'dist', 'core.mjs')).href;
   const dataUrl = pathToFileURL(path.join(installed, 'data', 'manifest.json')).href;
   const script = `
@@ -183,7 +217,7 @@ test('installed tarball runs CLI and core without repository data or private dep
   const hashes = JSON.parse(await fs.readFile(new URL('../../tokens/test/fixtures/build-sha256.json', import.meta.url), 'utf8'));
   for (const [name, files] of Object.entries(hashes)) {
     for (const [file, hash] of Object.entries(files)) {
-      assert.equal(createHash('sha256').update(await fs.readFile(path.join(consumer, `tokens-${name}`, file))).digest('hex'), hash, `${name}/${file}`);
+      assert.equal(createHash('sha256').update(legacyOutputBytes(file, await fs.readFile(path.join(consumer, `tokens-${name}`, file)))).digest('hex'), hash, `${name}/${file}`);
     }
   }
   assert.deepEqual((await fs.readdir(path.join(consumer, 'web-only'))).sort(), ['json', 'web']);

@@ -8,7 +8,7 @@ Status: local CLI/MCP alpha implemented on main. Component APIs remain draft. No
 - Handwritten React components, published as a registry (`@werewolf` namespace).
 - Neutral JSON spec per component (`components/<name>.spec.json`), the source of truth for docs and future native codegen.
 - Tokens in DTCG format, two layers: `tokens/seed.json` (user choices) and `tokens/alias.json` (role names). Built with Style Dictionary to CSS variables, a Tailwind v4 theme, JSON, SwiftUI and Compose.
-- CLI: `npx werewolf-ui ...` (binary alias `wolf` after global install). Local alpha commands: `init`, `add`, `theme`, `lint`, `mcp` and `docs` (pending review); `tokens build` is planned. Every command supports `--yes`, `--json` and `--help`. Reference: [docs/cli.md](docs/cli.md).
+- CLI: `npx werewolf-ui ...` (binary alias `wolf` after global install). Local alpha commands: `init`, `add`, `theme`, `lint`, `mcp`, `tokens build` and `docs` (pending review). Every command supports `--yes`, `--json` and `--help`. Reference: [docs/cli.md](docs/cli.md).
 - MCP server with 5 tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint`.
 - Docs site (Next.js) generated from specs, with `llms.txt` and a `.md` version of every page.
 

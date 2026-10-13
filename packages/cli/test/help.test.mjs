@@ -3,20 +3,20 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { runCli } from '../src/run.mjs';
 
-const COMMANDS = ['init', 'add', 'theme', 'lint', 'mcp', 'docs'];
+const COMMANDS = ['init', 'add', 'theme', 'lint', 'mcp', 'tokens', 'docs'];
 const read = file => fs.readFile(new URL(`../../../${file}`, import.meta.url), 'utf8');
 const commandsIn = text => [...text.matchAll(/\bnpx[ \t]+(?:--no-install[ \t]+)?([^\s`'"]+)/g)].map(match => match[1]);
 // Copyable text in Markdown: fenced blocks and inline code spans.
 const codeIn = markdown => [...markdown.matchAll(/```[^\n]*\n([\s\S]*?)```|`([^`\n]+)`/g)].map(match => match[1] ?? match[2]).join('\n');
 
-test('full help lists every command, exit codes and the planned token export', async () => {
+test('full help lists every command and the exit codes, with nothing left planned', async () => {
   const { exitCode, result } = await runCli(['--help']);
   assert.equal(exitCode, 0);
   for (const command of COMMANDS) assert.match(result.data.help, new RegExp(`npx werewolf-ui ${command}\\b`));
   assert.match(result.data.help, /npx werewolf-ui <command> --help/);
   assert.match(result.data.help, /Exit codes: 0 .*1 .*2 .*130/);
-  assert.match(result.data.help, /tokens build.*planned/i);
-  assert.doesNotMatch(result.data.help, /docs commands? (?:is|are) planned/i);
+  assert.match(result.data.help, /npx werewolf-ui tokens build /);
+  assert.doesNotMatch(result.data.help, /planned/i);
 });
 
 for (const command of COMMANDS) {
@@ -32,7 +32,7 @@ for (const command of COMMANDS) {
 }
 
 test('help for an unknown command or with extra arguments stays an argument error', async () => {
-  for (const argv of [['tokens', '--help'], ['--help', 'add'], ['--version', 'extra'], ['help']]) {
+  for (const argv of [['publish', '--help'], ['--help', 'add'], ['--version', 'extra'], ['help']]) {
     const { exitCode, result } = await runCli([...argv, '--json']);
     assert.equal(exitCode, 2, argv.join(' '));
     assert.equal(result.diagnostics[0].code, 'WW_COMMAND');
@@ -59,7 +59,8 @@ test('every option shown in command help is accepted by the parser', async () =>
     const { help } = (await runCli([command, '--help'])).result.data;
     for (const [, flag, value] of help.matchAll(/\[(--[a-z-]+)(?: ([^\]]+))?\]/g)) {
       if (['--yes', '--json'].includes(flag)) continue;
-      const required = command === 'add' ? ['button'] : command === 'theme' && flag !== '--accent' ? ['--accent', '#111111'] : [];
+      const required = command === 'add' ? ['button'] : command === 'tokens' ? ['build', '--out', 'export']
+        : command === 'theme' && flag !== '--accent' ? ['--accent', '#111111'] : [];
       const argv = [command, ...required, flag, ...(value ? [value.split('|')[0].replace(/^<.*>$/, 'value')] : [])];
       const { result } = await runCli([...argv, '--json'], io);
       assert.notEqual(result.diagnostics[0]?.code, 'WW_ARGUMENT', `${argv.join(' ')}: ${result.diagnostics[0]?.message}`);

@@ -9,9 +9,8 @@ Local alpha, pending review. The `werewolf-ui` package is not published: install
 | `theme` | Change seed choices and regenerate token CSS | Yes, initialized | Seed and generated CSS together |
 | `lint [paths...]` | Static styling checks, optional safe fixes | Yes (init optional) | Only with `--fix` |
 | `mcp` | Local stdio server with five read-only tools | Any existing directory | Never |
+| `tokens build` | Export token artifacts for one platform | Yes, initialized | Artifacts under `--out`, staged with rollback |
 | `docs [component]` | Docs page URL, opened in an interactive terminal | No | Never |
-
-Native token export (`tokens build --platform web|ios|android`) is planned. It waits for the native touch-size decision and is not available yet.
 
 ## Global behavior
 
@@ -21,7 +20,7 @@ npx werewolf-ui add --help
 npx werewolf-ui --version --json
 ```
 
-- `--help` (or `-h`) alone prints every command. `<command> --help` prints only that command's usage and options; it loads no project or catalog. Unknown commands, such as `tokens`, return `WW_COMMAND` with exit 2.
+- `--help` (or `-h`) alone prints every command. `<command> --help` prints only that command's usage and options; it loads no project or catalog. Unknown commands, such as `publish`, return `WW_COMMAND` with exit 2.
 - `--yes` is accepted by every command. No command prompts. `--yes` never authorizes an overwrite; only an exact `--overwrite <path>` does.
 - `--json` prints exactly one result document on stdout and nothing else. Without it, results go to stdout and diagnostics to stderr.
 - Options take one value each (`--cwd <path>`, not `--cwd=<path>`). Repeating a single-value option is an error. Only `--overwrite` repeats.
@@ -113,6 +112,22 @@ npx werewolf-ui mcp --cwd ./my-app
 
 Option: `--cwd` (any existing directory; init is optional). Starts a local stdio server with exactly five read-only tools: `list_components`, `search`, `get_component`, `generate_theme` and `lint`. Client configuration, tool contracts and limits: [docs/mcp.md](mcp.md).
 
+### tokens build
+
+```bash
+npx werewolf-ui tokens build --out exported-tokens --yes --json
+npx werewolf-ui tokens build --platform ios --out exported-tokens --cwd ./my-app --yes --json
+```
+
+| Option | Value |
+| --- | --- |
+| `--platform` | `web` (default), `ios` or `android`. One value; anything else returns `WW_PLATFORM` with exit 2 before any project read. |
+| `--out` | Required project-relative directory. Absolute, parent-traversing or symlink-escaping paths fail. |
+| `--cwd` | Consumer app directory |
+| `--overwrite` | Exact artifact path in this request, after review. Repeatable. |
+
+Requires `init`. Exports the configured seed without changing it: both `json/dark.json` and `json/light.json`, plus only the selected platform's files (`web/` CSS and the styling-framework theme, `ios/` Swift, `android/` Kotlin). Native files use the decided touch sizes (sm 28, md 36, lg 44, xl 48, target 44, input text 16); the JSON keeps the mouse base values. No native components exist. No package-manager process runs during export. Details: [packages/cli/README.md](../packages/cli/README.md).
+
 ### docs
 
 ```bash
@@ -139,7 +154,7 @@ The command always prints or returns the URL. It opens a browser only when stdin
 
 - Identical files skip. Unmodified files recorded in `.werewolf/managed.json` can update.
 - An edited or unrecorded differing file returns `WW_CONFLICT` with its exact path and no writes. Review it, then pass that path to `--overwrite`.
-- `--overwrite` only selects generated output (init, theme) or component files in the current request (add). It can never select the seed, `werewolf.json`, the app stylesheet, `AGENTS.md` or the ownership record; such a path returns `WW_WRITE_PLAN` with exit 2.
+- `--overwrite` only selects generated output (init, theme), component files in the current request (add) or exported artifacts in the current request (tokens build). It can never select the seed, `werewolf.json`, the app stylesheet, `AGENTS.md` or the ownership record; such a path returns `WW_WRITE_PLAN` with exit 2.
 - Writes stage beside each destination and roll back on failure. Rollback is in-process, not crash recovery. Package-manager changes are not rolled back.
 
 ## Diagnostic codes
@@ -176,6 +191,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_OPEN` | 0 (warning) | The docs URL could not be opened in a browser. Open it yourself. |
 | `WW_PARSE` | lint error | A source file cannot be parsed. Its styles were not checked. |
 | `WW_PATH` | 2 | A path is absolute, escapes the project, crosses a symlink or changed its target. |
+| `WW_PLATFORM` | 2 | `--platform` is not `web`, `ios` or `android`. |
 | `WW_PROJECT_ALIAS` | 2 | Compiler aliases are missing, ambiguous or disagree with `werewolf.json`. |
 | `WW_PROJECT_AMBIGUOUS` | 2 | A workspace root, several frameworks, stylesheets or lockfiles, or a lockfile that disagrees with `packageManager`. Select explicitly. |
 | `WW_PROJECT_CONFIG` | 2 | `werewolf.json` or a compatible registry config is invalid. |
@@ -197,6 +213,6 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 
 - Not published. Use a local tarball; publication waits for owner approval.
 - Component APIs are draft and follow each spec's status.
-- Native token export is planned (E1). No native components exist.
+- Native output covers tokens only. Native components are planned for v2.
 - MCP lint uses the packaged default seed; CLI lint reads the consumer seed for color suggestions, so suggestions can differ.
 - Registry installation through the docs site keeps working alongside the CLI.

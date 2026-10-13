@@ -37,7 +37,7 @@ One reviewer subagent read the full diff. Verdict: WARNING, no P1. Each finding 
   - `docs button --json` returns the packaged origin URL with `opened: false`.
   - `docs` prints the installation URL.
   - `add --help` prints only add usage.
-  - `tokens` stays `WW_COMMAND` with exit 2.
+  - An unknown command (`publish`, after E1 made `tokens` real) stays `WW_COMMAND` with exit 2.
 - Built binary, non-TTY:
   - `docs` prints `https://werewolf-ui.vercel.app/docs/installation` with exit 0.
   - `docs nope` exits 2 (`WW_COMPONENT`).

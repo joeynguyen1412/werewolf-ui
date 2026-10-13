@@ -2,6 +2,59 @@
 
 Local alpha under review. This package is not published.
 
+## Platform token export (E1, shipped in PR #134)
+
+After installing the local tarball and initializing a supported app, select one
+platform and a directory relative to that app's root:
+
+```bash
+npx werewolf-ui tokens build --out exported-tokens --yes --json
+npx werewolf-ui tokens build --platform ios --out exported-tokens --cwd ./my-app --yes --json
+npx werewolf-ui tokens build --platform android --out exported-tokens --yes --json
+```
+
+Platform defaults to web. A single --platform accepts web, ios or android;
+unknown or repeated platform options fail with exit 2 before project reads.
+--out is required and cannot be absolute, traverse parents or escape through a
+symlink. The command reuses supported app/config detection; it does not
+initialize a native project or require native app dependencies.
+
+The export uses the initialized app's configured DTCG seed, preserving its
+bytes, metadata and file mode. Config, app stylesheet, components and agent rules
+stay unchanged. Each selection writes both json/dark.json and json/light.json
+plus only the selected platform's artifacts. Web adds dark.css, light.css,
+werewolf.css and tailwind.css in web/; ios adds WerewolfDark.swift and
+WerewolfLight.swift in ios/; android adds WerewolfDark.kt and WerewolfLight.kt
+in android/. Existing unselected outputs remain untouched. Rebuild each
+platform after changing the seed.
+
+Swift and Compose use Joey's decided touch values: sm 28, md 36, lg 44, xl 48,
+size-target-min 44 and font-size-input 16. Swift dimensions are points; Compose
+control sizes/targets use dp and input text uses sp. Mode JSON retains the mouse
+base maps (md 32, lg 36, xl 44, target 24, input 14). Web CSS keeps those base
+values and the existing coarse-pointer overrides. Native components remain v2.
+
+All modes format and pass engine checks before consumer writes. Artifacts and
+their hashes in .werewolf/managed.json commit through the existing staged
+transaction, with seed/config read guards and rollback on failure or
+cancellation. The in-process rollback limits described below apply. Identical
+files skip, unchanged recorded artifacts may update, and edited or unrecorded
+differing artifacts conflict. --yes does not discard edits. After reviewing one
+generated file for replacement:
+
+```bash
+npx werewolf-ui tokens build --platform ios --out exported-tokens --overwrite exported-tokens/ios/WerewolfDark.swift --yes --json
+```
+
+Repeated --overwrite selects exact project-relative artifact paths in this
+request. It cannot select seed, config, ownership records or another platform.
+JSON uses the standard envelope with command "tokens build" and data:
+dataVersion, platform, out, files (sorted project-relative artifact paths),
+changedFiles and skippedFiles. The latter two include the ownership record and
+unchanged read guards; files lists only exported artifacts. Exit 0 succeeds,
+1 reports operational failure/conflict and 2 reports invalid arguments/config.
+Cancellation returns 130. No package-manager process runs during export.
+
 ## Consumer lint (C3, shipped in PR #129)
 
 After installing the local tarball, select the supported app with `--cwd`:
@@ -61,14 +114,14 @@ and reversible consumer writes shipped in PR #121. B3 component installation
 shipped in PR #123. B4 persistent themes shipped in PR #124. C1/C2 extraction
 and source-only rules shipped in PR #126/#128. C3 consumer lint shipped in PR #129.
 D1/D2 MCP tools and stdio launch shipped in PR #131/#132. D3 packed CLI/MCP
-equivalence shipped in PR #133. E2 docs command and per-command help are
+equivalence shipped in PR #133. E1 platform token export and native touch
+formatting shipped in PR #134. E2 docs command and per-command help are
 implemented in this PR, pending review.
 
-The local CLI supports help, version, init, add, theme, lint, mcp and docs with
-optional `--yes` and `--json`. `<command> --help` prints that command's usage.
-MCP stdout remains protocol traffic with either flag. Native token export
-(`tokens build`) remains planned. An unavailable command returns `WW_COMMAND`
-and exit code 2. The full option, exit-code and diagnostic-code reference is
+The local CLI supports help, version, init, add, theme, lint, mcp, tokens build
+and docs with optional `--yes` and `--json`. `<command> --help` prints that
+command's usage. MCP stdout remains protocol traffic with either flag. An
+unavailable command returns `WW_COMMAND` and exit code 2. The full option, exit-code and diagnostic-code reference is
 [docs/cli.md](../../docs/cli.md).
 
 ## Docs command (E2, pending review)
@@ -130,8 +183,9 @@ planner described below. B4 theme uses the same planner for seed and CSS.
 The writer's serialization dependencies are bundled, with their license texts
 and notices in `dist/THIRD-PARTY-NOTICES.txt`. No runtime dependency installation
 is required. Pack/install/export checks cover Node 20 and preserve the repository
-build's output bytes, including the current native mouse sizes. Native touch
-sizes remain open for E1. The build tools remain development dependencies.
+build's web/JSON output bytes. E1 changes only the five native sizing constants
+approved by Joey on 2026-10-13; native formatting is pending review. The build
+tools remain development dependencies.
 
 B1 exposes internal project modules in the local tarball: `dist/project.mjs`,
 `dist/paths.mjs` and `dist/package-manager.mjs`. B2 consumes these modules for init.
