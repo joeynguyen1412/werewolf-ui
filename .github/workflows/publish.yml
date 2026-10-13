@@ -1,0 +1,171 @@
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to stage. Must equal packages/cli/package.json.
+        required: true
+        type: string
+      dry_run:
+        description: Run every check and a dry-run stage. Nothing reaches npm.
+        required: true
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: publish-werewolf-ui
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Builds and packs without fixtures or a browser, so tampering during the gate changes no bytes here.
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      integrity: ${{ steps.packed.outputs.integrity }}
+    steps:
+      - name: Refuse another branch
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Publish runs only on main, not $GITHUB_REF."
+            exit 1
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # No dependency cache in a release build.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Build CLI and packaged catalog
+        run: npm run build:cli
+      - name: Pack
+        id: packed
+        run: |
+          npm pack -w werewolf-ui --ignore-scripts --json --pack-destination "$RUNNER_TEMP" > "$RUNNER_TEMP/pack.json"
+          echo "integrity=$(node -p "require(process.env.RUNNER_TEMP + '/pack.json')[0].integrity")" | tee -a "$GITHUB_OUTPUT"
+
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ inputs.version }}
+    outputs:
+      integrity: ${{ steps.candidate.outputs.integrity }}
+    steps:
+      - name: Refuse another branch
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Publish runs only on main, not $GITHUB_REF."
+            exit 1
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: Refuse a mismatched or already published version
+        run: |
+          expected="$(node -p "require('./packages/cli/package.json').version")"
+          if [ "$VERSION" != "$expected" ]; then
+            echo "::error::Requested $VERSION, package.json has $expected."
+            exit 1
+          fi
+          status="$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/werewolf-ui/$VERSION")"
+          if [ "$status" != 404 ]; then
+            echo "::error::werewolf-ui@$VERSION is already published or the registry check failed (HTTP $status)."
+            exit 1
+          fi
+      - run: npm ci
+      - name: Install browser
+        run: npm exec --no -- playwright install --with-deps chromium
+      - name: Build CLI and packaged catalog
+        run: npm run build:cli
+      - run: npm test
+      - name: Test installed local tarball consumers
+        run: npm run test:consumers
+        env:
+          WW_CONSUMER_MANAGERS: npm
+          WW_CONSUMER_FRAMEWORKS: next,vite
+          NEXT_TELEMETRY_DISABLED: 1
+      - name: Verify the tested candidate
+        id: candidate
+        run: node packages/cli/scripts/release-candidate.mjs --version "$VERSION" | tee -a "$GITHUB_OUTPUT"
+      - name: Hand over only the tested tarball
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: candidate
+          path: ${{ steps.candidate.outputs.tarball }}
+          if-no-files-found: error
+          retention-days: 7
+      - name: Retain release reports, screenshots and exact tarball
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidence-${{ github.run_id }}
+          path: dist/release/
+          if-no-files-found: warn
+
+  # Only this job can request the npm OIDC token, so it runs no repository or dependency code.
+  stage:
+    needs: [pack, gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+    env:
+      VERSION: ${{ inputs.version }}
+      INTEGRITY: ${{ needs.gate.outputs.integrity }}
+      PACKED: ${{ needs.pack.outputs.integrity }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Install npm with staged publishing
+        run: |
+          npm install --global npm@11.19.0 --ignore-scripts
+          [ "$(npm --version)" = 11.19.0 ]
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: candidate
+          path: candidate
+      - name: Match the tested tarball with the independent pack
+        run: |
+          actual="sha512-$(openssl dgst -sha512 -binary "candidate/werewolf-ui-$VERSION.tgz" | base64 -w0)"
+          if [[ "$INTEGRITY" != sha512-* || "$actual" != "$INTEGRITY" || "$actual" != "$PACKED" ]]; then
+            echo "::error::Tarball $actual, gate $INTEGRITY and independent pack $PACKED must match."
+            exit 1
+          fi
+      - name: Stage the tested tarball for owner approval
+        run: |
+          flags=(--tag alpha)
+          if [ "$DRY_RUN" != false ]; then flags+=(--dry-run); fi
+          npm stage publish "candidate/werewolf-ui-$VERSION.tgz" "${flags[@]}" 2>&1 | tee stage.log
+          {
+            if [ "$DRY_RUN" != false ]; then echo "Dry run: nothing was staged."; else echo "Staged werewolf-ui@$VERSION with tag alpha."; fi
+            echo
+            echo "Commit: \`$GITHUB_SHA\` on \`$GITHUB_REF\`"
+            echo
+            echo "Integrity: \`$INTEGRITY\`"
+            echo
+            echo "Approve only if this run's header shows main at the reviewed merge commit and \`npm stage view\` reports this integrity."
+            echo
+            echo '```'
+            tail -n 5 stage.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

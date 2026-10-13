@@ -211,7 +211,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 
 ## Limitations
 
-- Not published. Use a local tarball; publication waits for owner approval.
+- Not published. Use a local tarball; publication follows the staged [publication procedure](release.md#publication-procedure).
 - Component APIs are draft and follow each spec's status.
 - Native output covers tokens only. Native components are planned for v2.
 - MCP lint uses the packaged default seed; CLI lint reads the consumer seed for color suggestions, so suggestions can differ.
