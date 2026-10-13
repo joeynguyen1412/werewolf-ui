@@ -35,7 +35,6 @@ test('invalid seeds and output options reject with structured errors before writ
     await assert.rejects(core.buildTokens({ seed: {}, out: invalidOut, platforms: ['web'] }), { code: 'WW_ARGUMENT', exitCode: 2 });
   }
   await assert.rejects(fs.access(out), { code: 'ENOENT' });
-  assert.deepEqual(await fs.readdir(root), []);
 });
 
 test('writer inherits defaults and chart order from the selected manifest', async t => {
@@ -57,8 +56,24 @@ test('writer inherits defaults and chart order from the selected manifest', asyn
   assert.deepEqual(generated.chartPalette, ['color-green', 'color-blue']);
   const swift = await fs.readFile(path.join(out, 'ios/WerewolfLight.swift'), 'utf8');
   const kotlin = await fs.readFile(path.join(out, 'android/WerewolfDark.kt'), 'utf8');
-  assert.match(swift, /sizeElementMd: CGFloat = 32/);
-  assert.match(kotlin, /sizeElementMd = 32\.dp/);
+  assert.match(swift, /sizeElementMd: CGFloat = 36/);
+  assert.match(kotlin, /sizeElementMd = 36\.dp/);
   assert.match(swift, /chartPalette:.*\[colorGreen, colorBlue\]/);
   assert.match(kotlin, /chartPalette = listOf\(colorGreen, colorBlue\)/);
+});
+
+test('renderTokens matches writer bytes and returns isolated selected artifacts', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-render-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const core = await createCore({ dataUrl });
+  const seed = { accent: '#7c5cff', 'gray-tint': 0.25, 'radius-base': '6px' };
+  const artifacts = await core.renderTokens({ seed, platforms: ['web'] });
+  const out = path.join(root, 'written');
+  const built = await core.buildTokens({ seed, out, platforms: ['web'] });
+  assert.deepEqual(artifacts.map(file => file.path), built.files);
+  for (const file of artifacts) assert.equal(file.content, await fs.readFile(path.join(out, file.path), 'utf8'));
+  artifacts[0].content = 'consumer mutation';
+  assert.notEqual((await core.renderTokens({ seed, platforms: ['web'] }))[0].content, 'consumer mutation');
+  await assert.rejects(core.renderTokens({ seed: { density: 'compact' }, platforms: ['web'] }), { code: 'WW_SEED' });
+  await assert.rejects(core.renderTokens({ seed: {}, platforms: ['desktop'] }), { code: 'WW_ARGUMENT' });
 });

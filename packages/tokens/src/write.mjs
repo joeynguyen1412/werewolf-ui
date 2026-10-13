@@ -11,6 +11,10 @@ const camel = (s) => pascal(s).replace(/^\w/, (c) => c.toLowerCase());
 
 export function validateOutputOptions({ out, platforms }) {
   if (typeof out !== 'string' || out.trim() === '') throw new TypeError('out must be a non-empty directory path.');
+  validatePlatforms(platforms);
+}
+
+export function validatePlatforms(platforms) {
   if (!Array.isArray(platforms) || platforms.length === 0 || new Set(platforms).size !== platforms.length ||
       [...platforms].some(platform => !['web', 'ios', 'android'].includes(platform))) {
     throw new TypeError('platforms must be a non-empty unique subset of web, ios, android.');
@@ -66,11 +70,11 @@ const argb = (hex) => {
 const isFontSize = (t) => t.path[0] === 'font' || (t.path.at(-1) === 'size' && t.path[0] !== 'size');
 const f = (n) => Number(n.toFixed(4));
 
-function nativeLines(dictionary, lang) {
+function nativeLines(dictionary, lang, touch) {
   const out = [];
   for (const t of dictionary.allTokens) {
     const name = camel(t.name);
-    const v = value(t);
+    const v = touch[t.name] ?? value(t);
     switch (t.$type) {
       case 'color': {
         const { r, g, b, a } = rgba(v);
@@ -105,7 +109,7 @@ StyleDictionary.registerFormat({
     'import SwiftUI',
     '',
     `public enum ${options.typeName} {`,
-    ...nativeLines(dictionary, 'swift'),
+    ...nativeLines(dictionary, 'swift', options.touch),
     `    public static let chartPalette: [Color] = [${options.chart.map((h) => camel(`color-${h}`)).join(', ')}]`,
     '}',
     '',
@@ -122,15 +126,15 @@ StyleDictionary.registerFormat({
     'import androidx.compose.ui.unit.sp',
     '',
     `object ${options.typeName} {`,
-    ...nativeLines(dictionary, 'kotlin'),
+    ...nativeLines(dictionary, 'kotlin', options.touch),
     `    val chartPalette = listOf(${options.chart.map((h) => camel(`color-${h}`)).join(', ')})`,
     '}',
     '',
   ].join('\n'),
 });
 
-export async function writeTokens({ seed, alias, chart, out, platforms }) {
-  validateOutputOptions({ out, platforms });
+export async function renderTokens({ seed, alias, chart, platforms }) {
+  validatePlatforms(platforms);
   validateAlias(alias);
   const theme = resolveTheme(seed, alias);
   validateChart(chart, theme);
@@ -155,12 +159,12 @@ export async function writeTokens({ seed, alias, chart, out, platforms }) {
         ios: {
           transforms: ['attribute/cti', 'name/werewolf', 'fontFamily/css'],
           buildPath: 'ios/',
-          files: [{ destination: `Werewolf${pascal(mode)}.swift`, format: 'werewolf/swift', filter: publicOnly, options: { typeName: `Werewolf${pascal(mode)}`, chart } }],
+          files: [{ destination: `Werewolf${pascal(mode)}.swift`, format: 'werewolf/swift', filter: publicOnly, options: { typeName: `Werewolf${pascal(mode)}`, chart, touch: theme.touch } }],
         },
         android: {
           transforms: ['attribute/cti', 'name/werewolf', 'fontFamily/css'],
           buildPath: 'android/',
-          files: [{ destination: `Werewolf${pascal(mode)}.kt`, format: 'werewolf/kotlin', filter: publicOnly, options: { typeName: `Werewolf${pascal(mode)}`, chart } }],
+          files: [{ destination: `Werewolf${pascal(mode)}.kt`, format: 'werewolf/kotlin', filter: publicOnly, options: { typeName: `Werewolf${pascal(mode)}`, chart, touch: theme.touch } }],
         },
       },
     };
@@ -177,13 +181,18 @@ export async function writeTokens({ seed, alias, chart, out, platforms }) {
     artifacts.set('web/tailwind.css', theme.tailwind);
   }
   for (const mode of MODES) artifacts.set(`json/${mode}.json`, tokensJson(theme[mode], chart));
-  const files = [...artifacts.keys()].sort();
-  for (const file of files) {
-    const destination = path.join(out, file);
+  return [...artifacts.keys()].sort().map(file => ({ path: file, content: artifacts.get(file) }));
+}
+
+export async function writeTokens({ seed, alias, chart, out, platforms }) {
+  validateOutputOptions({ out, platforms });
+  const artifacts = await renderTokens({ seed, alias, chart, platforms });
+  for (const file of artifacts) {
+    const destination = path.join(out, file.path);
     await fs.mkdir(path.dirname(destination), { recursive: true });
-    await fs.writeFile(destination, artifacts.get(file));
+    await fs.writeFile(destination, file.content);
   }
-  return { out, files };
+  return { out, files: artifacts.map(file => file.path) };
 }
 
 const SELECTOR = { dark: ':root, [data-theme="dark"]', light: '[data-theme="light"]' };

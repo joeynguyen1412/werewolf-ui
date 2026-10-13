@@ -470,7 +470,7 @@ Each step is a bundle. A control of a given size takes its height and the text, 
 - **Input text:** inputs, selects and textareas use `font-size-input`. iOS Safari zooms the page when an input's font is under 16px, so it is 16px on touch.
 - **Breakpoints are for layout only:** number of columns, sidebar to tab bar, page padding. Use Tailwind's defaults `sm` 640, `md` 768, `lg` 1024px and add no custom ones. Never change a component's size at a breakpoint.
 - **Build:** non-color tokens live in one `:root` block in `werewolf.css`, theme blocks hold only colors, and the touch block comes last, so `[data-theme="light"]` can never re-declare a size and undo touch. Standalone `dark.css` and `light.css` get the same touch block with their own selector. `packages/tokens/test/touch.test.mjs` checks the ladder in both themes and that a seed with `density` fails the build.
-- **Native (open):** the Swift and Compose outputs still carry the mouse values. Native apps are always touch, so they should use the touch column; tracked in 14, row 14.
+- **Native (E1, pending review):** Joey chooses the touch column for Swift and Compose on 2026-10-13: `sm` 28, `md` 36, `lg` 44, `xl` 48, `size-target-min` 44 and `font-size-input` 16. Dimensions keep points in Swift, `dp` for control sizes/targets and `sp` for input text in Compose. Web CSS and mode JSON keep their existing base values; JSON describes the mouse base, while web CSS also carries the coarse-pointer overrides. Native components remain planned for v2.
 
 Components whose `size` prop is a control height accept `sm`, `md`, `lg` and `xl`, with `md` as the default: Button, Toggle, ToggleGroup, Input, Select, Combobox, Tabs, Textarea, Tokenizer, Switch, ColorPicker and Skeleton (`shape="control"`; a circular `xl` equals the `lg` circle, because Avatar has no `xl`). Parts that read `size-element-md` themselves (table header, calendar navigation, Command, dropdown menu items, sidebar rail, accordion title) are 32px on mouse and 36px on touch.
 
@@ -621,7 +621,7 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | 11 | Display P3 output | Designer + dev | Not done; all outputs are sRGB |
 | 12 | Naming variants in the vibe test | Team | Round 1 ran 2026-10-04 (5 variants, 10 prompts, 2 judges): no clear winner, current names kept. Round 2 ran 2026-10-08, completed with a GLM agent and a second-vendor judge (2 repeats, 3 judges, token and class mode): no variant beat the run-to-run gap on automated counts, current token and class names kept; judges preferred short class names by about 3/25 (reference only). Pairing-rules variant next (`docs/vibe-test/2026-10-08-r2.md`) |
 | 13 | `info` status alias | Designer | Resolved 2026-10-09: `info` status tokens from blue (5.3) |
-| 14 | Native sizes | Designer + dev | Swift and Compose outputs still use the mouse sizes (`md` 32). Native is always touch: emit the touch column (`md` 36, `lg` 44, `xl` 48, `size-target-min` 44) |
+| 14 | Native sizes | Joey | Resolved 2026-10-13, E1 pending review: Swift and Compose use the touch column (`sm` 28, `md` 36, `lg` 44, `xl` 48, `size-target-min` 44, `font-size-input` 16), see 9 |
 
 ## 15. Composition rules
 

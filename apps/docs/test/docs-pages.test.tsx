@@ -138,7 +138,7 @@ describe("Installation", () => {
     expect(md).toContain("npx werewolf-ui lint src --json")
     expect(md).toContain("npx werewolf-ui lint src --fix --yes --json")
     expect(md).toContain("Ambiguous colors remain errors with suggestions; dynamic styles remain warnings.")
-    expect(md).toContain("native CLI export remains planned.")
+    expect(md).toContain("platform token export with decided native touch sizing is implemented in E1, pending review.")
     expect(md).not.toContain("components.json")
     expect(doc.outro).toBe("Prefer to set it up by hand? [Download tokens.css](/tokens.css).")
   })

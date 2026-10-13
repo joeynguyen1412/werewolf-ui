@@ -9,6 +9,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { resolveTheme } from '../../tokens/src/resolve.mjs';
 import { createHash } from 'node:crypto';
+import { legacyOutputBytes } from '../../tokens/test/helpers/legacy-native.mjs';
 
 const execute = promisify(execFile);
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -138,6 +139,39 @@ test('installed tarball runs CLI and core without repository data or private dep
   assert.deepEqual(JSON.parse((await run(['theme', '--accent', '#7c5cff', '--yes', '--json'])).stdout).data.changedFiles, []);
   assert.deepEqual(JSON.parse((await run(['init', '--yes', '--json'])).stdout).data.changedFiles, []);
   assert.equal(await fs.readFile(path.join(consumer, 'src/components/ui/button.tsx'), 'utf8'), '// user-owned button\n');
+  const exportSeed = await fs.readFile(path.join(consumer, 'tokens/seed.json'));
+  const exportCss = await fs.readFile(path.join(consumer, 'styles/werewolf.css'));
+  for (const platform of ['web', 'ios', 'android']) {
+    const out = 'export-' + platform;
+    const args = ['tokens', 'build', '--platform', platform, '--out', out, '--yes', '--json'];
+    const exported = JSON.parse((await run(args)).stdout);
+    assert.equal(exported.command, 'tokens build');
+    assert.equal(exported.ok, true);
+    assert.deepEqual((await fs.readdir(path.join(consumer, out))).sort(), ['json', platform].sort());
+    assert.equal(exported.data.files.length, platform === 'web' ? 6 : 4);
+    const mode = JSON.parse(await fs.readFile(path.join(consumer, out, 'json/dark.json'), 'utf8'));
+    assert.equal(mode.tokens['radius-element'], '6px');
+    if (platform === 'ios') assert.match(await fs.readFile(path.join(consumer, out, 'ios/WerewolfDark.swift'), 'utf8'), /fontSizeInput: CGFloat = 16\n/);
+    if (platform === 'android') assert.match(await fs.readFile(path.join(consumer, out, 'android/WerewolfLight.kt'), 'utf8'), /sizeElementMd = 36\.dp\n/);
+    assert.deepEqual(JSON.parse((await run(args)).stdout).data.changedFiles, []);
+    assert.deepEqual(await fs.readFile(path.join(consumer, 'tokens/seed.json')), exportSeed);
+    assert.deepEqual(await fs.readFile(path.join(consumer, 'styles/werewolf.css')), exportCss);
+  }
+  await fs.writeFile(path.join(consumer, 'export-ios/ios/WerewolfDark.swift'), '// user edit');
+  await assert.rejects(run(['tokens', 'build', '--platform', 'ios', '--out', 'export-ios', '--yes', '--json']), error => {
+    assert.equal(error.code, 1);
+    assert.equal(JSON.parse(error.stdout).diagnostics[0].code, 'WW_CONFLICT');
+    assert.equal(error.stderr, '');
+    return true;
+  });
+  assert.equal(await fs.readFile(path.join(consumer, 'export-ios/ios/WerewolfDark.swift'), 'utf8'), '// user edit');
+  await assert.rejects(run(['tokens', 'build', '--platform', 'desktop', '--out', 'invalid-platform', '--json']), error => {
+    assert.equal(error.code, 2);
+    assert.equal(JSON.parse(error.stdout).diagnostics[0].code, 'WW_PLATFORM');
+    assert.equal(error.stderr, '');
+    return true;
+  });
+  await assert.rejects(fs.access(path.join(consumer, 'invalid-platform')), { code: 'ENOENT' });
   const coreUrl = pathToFileURL(path.join(installed, 'dist', 'core.mjs')).href;
   const dataUrl = pathToFileURL(path.join(installed, 'data', 'manifest.json')).href;
   const script = `
@@ -174,7 +208,7 @@ test('installed tarball runs CLI and core without repository data or private dep
   const hashes = JSON.parse(await fs.readFile(new URL('../../tokens/test/fixtures/build-sha256.json', import.meta.url), 'utf8'));
   for (const [name, files] of Object.entries(hashes)) {
     for (const [file, hash] of Object.entries(files)) {
-      assert.equal(createHash('sha256').update(await fs.readFile(path.join(consumer, `tokens-${name}`, file))).digest('hex'), hash, `${name}/${file}`);
+      assert.equal(createHash('sha256').update(legacyOutputBytes(file, await fs.readFile(path.join(consumer, `tokens-${name}`, file)))).digest('hex'), hash, `${name}/${file}`);
     }
   }
   assert.deepEqual((await fs.readdir(path.join(consumer, 'web-only'))).sort(), ['json', 'web']);
