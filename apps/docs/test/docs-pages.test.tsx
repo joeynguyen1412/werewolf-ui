@@ -361,7 +361,7 @@ describe("home page", () => {
     expect(html).toContain(c.subhead)
     expect(html).toMatch(/<a[^>]*href="\/docs\/installation"[^>]*>Get started<\/a>/)
     expect(html).toMatch(/<a[^>]*href="\/components"[^>]*>Browse components<\/a>/)
-    const order = [c.h1, c.demo, c.inside.title, c.agents.title, c.maker.title, c.cta].map((t) =>
+    const order = [c.h1, c.demo, c.inside.title, c.agents.title, c.cta].map((t) =>
       html.indexOf(t.replace(/'/g, "&#x27;"))
     )
     expect(order.every((i) => i > -1)).toBe(true)
@@ -404,7 +404,6 @@ describe("home page", () => {
   test("the Markdown version keeps the facts", () => {
     const md = docToMarkdown(homeDoc("en", components.length, { getStarted: "Get started" }))
     expect(md).toContain(`**${components.length} React components.**`)
-    expect(md).toContain("Made by Joey Nguyen, a product designer with 6 years in UX/UI.")
     expect(md).not.toContain("\u2014")
   })
 
