@@ -30,6 +30,13 @@ async function licenseDocuments(directory) {
   return Promise.all(names.map(async name => `${name}\n${await fs.readFile(path.join(directory, name), 'utf8')}`));
 }
 
+export function mitLicenseTemplate(source) {
+  const normalized = source.replaceAll('\r\n', '\n');
+  const match = /Bundled dependency notice: culori\n\n([\s\S]+?)(?=Bundled dependency notice: culori:)/.exec(normalized);
+  if (!match) throw new Error('Missing bundled MIT license template in CLI LICENSE.');
+  return match[1].replace('Copyright (c) 2018 Dan Burzo\n\n', '');
+}
+
 /** Include upstream notices for bundles whose internal modules are hidden from the bundler manifest. */
 export async function bundleNotices(metafile) {
   const packages = new Map();
@@ -45,9 +52,7 @@ export async function bundleNotices(metafile) {
       if (!packages.has(name)) packages.set(name, { directory, metadata, embedded: true });
     }
   }
-  const mit = (await fs.readFile(new URL('../LICENSE', import.meta.url), 'utf8'))
-    .split('Bundled dependency notice: culori\n\n')[1].split('Bundled dependency notice: culori:')[0]
-    .replace('Copyright (c) 2018 Dan Burzo\n\n', '');
+  const mit = mitLicenseTemplate(await fs.readFile(new URL('../LICENSE', import.meta.url), 'utf8'));
   const notices = [];
   for (const [name, { directory, metadata, embedded }] of [...packages].sort(([a], [b]) => a.localeCompare(b))) {
     if (!REVIEWED_LICENSES.has(metadata.license)) throw new Error(`Unreviewed bundled license: ${name} (${metadata.license}).`);

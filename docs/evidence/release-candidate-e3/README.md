@@ -7,9 +7,9 @@ origin/main b6b5125. Publication and production deployment are not performed.
 
 | Command or scenario | Result |
 | --- | --- |
-| npm test | 3,601 passed, 45 skipped, zero failed |
-| Node 20.20.2 explicit core/CLI/MCP/token test globs | 620 passed, zero failed/skipped |
-| Path/import/manager/process/pack focused tests | 37 passed, zero failed/skipped |
+| npm test | 3,603 passed, 45 skipped, zero failed |
+| Node 20.20.2 explicit core/CLI/MCP/token test globs | 622 passed, zero failed/skipped |
+| Path/import/manager/process/pack focused tests | 39 passed, zero failed/skipped |
 | npm run test:consumers, Node 24.21.0 | Next/npm and Vite/npm pass, 3 tests including parent |
 | Node 20.20.2 consumer suite | Next/npm and Vite/npm pass, 3 tests including parent |
 | Node 24.21.0 Vite with pnpm/yarn/bun | Three cases pass, 4 tests including parent |
@@ -69,3 +69,17 @@ absent Biome. Component APIs, public tokens, default seed, color math, contrast
 thresholds and native sizes stay unchanged. Abrupt external termination, other
 Node majors, other browsers and persistent editor MCP registration remain
 unverified. [Release handoff](../../release.md) records the publication gate.
+
+## Windows build follow-up
+
+Initial CI run 38415576955 at b81a4ea passes all seven Linux jobs, including
+full tests on Node 20 and 24, but both Windows builds fail before the consumer
+gate. Git's CRLF checkout of CLI LICENSE breaks its LF-only notice delimiter.
+The build helper now normalizes newlines for extraction, retains the exact
+original complete LF license body and fails closed if the template is missing.
+Two regressions reproduce the old failure and pass on Node 20/24 after the fix.
+Full local checks now report 3,603 passed/45 skipped; Node 20 explicit globs
+622 passed; focused checks 39 passed. The rebuilt local tarball has the same
+sha256 as the already-tested final local npm candidate. The new Windows CI
+run must verify the actual host build and consumer checks; its reviewed-head
+result belongs in PR #136.

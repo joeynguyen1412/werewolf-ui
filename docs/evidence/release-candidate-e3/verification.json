@@ -3,11 +3,11 @@
   "base": "b6b5125",
   "packageVersion": "0.1.0-alpha.0",
   "workspaceTests": {
-    "passed": 3601,
+    "passed": 3603,
     "skipped": 45,
     "failed": 0,
     "workspaces": {
-      "cli": 277,
+      "cli": 279,
       "core": 168,
       "mcp": 81,
       "tokens": 95,
@@ -16,12 +16,12 @@
     }
   },
   "node20ExplicitTests": {
-    "passed": 620,
+    "passed": 622,
     "skipped": 0,
     "failed": 0
   },
   "focusedPathProcessPackTests": {
-    "passed": 37,
+    "passed": 39,
     "skipped": 0,
     "failed": 0
   },
@@ -502,5 +502,12 @@
     }
   ],
   "ci": "Final-head results belong to the draft PR.",
-  "publication": "pending owner authentication and explicit approval"
+  "publication": "pending owner authentication and explicit approval",
+  "ciBuildFix": {
+    "initialHead": "b81a4ea",
+    "runId": 38415576955,
+    "linux": "All seven Linux jobs pass.",
+    "windows": "Both builds fail on CRLF license delimiter; fixed with exact LF/CRLF template tests.",
+    "localCandidateBytes": "Unchanged sha256 after notice-reader fix."
+  }
 }
