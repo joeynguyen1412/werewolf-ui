@@ -26,7 +26,9 @@ and 100 path levels. Files and ignore policies are bounded to 1 MiB. Limits are
 explicit WW_LIMIT errors. Cancellation stops subsequent reads and uses exit 130.
 Root selection, aliases and framework checks follow B1. Init is optional for
 lint: a present consumer seed supplies choices, otherwise packaged defaults
-apply. Lint never initializes a project.
+apply. Lint never initializes a project. It does not detect or require a
+package manager, so a missing, ambiguous or unsupported lockfile choice does not
+block it.
 
 `--fix` consumes C2 metadata, deduplicates edits, rejects overlaps and invalid
 UTF-16 ranges, and preserves BOM, line endings, comments and unrelated bytes.

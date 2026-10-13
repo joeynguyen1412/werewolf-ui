@@ -103,7 +103,7 @@ npx werewolf-ui lint src --cwd ./my-app --json
 npx werewolf-ui lint src/App.tsx --fix --yes --json
 ```
 
-Options: `--cwd`, `--fix`. Paths are literal project-relative files or directories, no globs, traversal or absolute paths. Supported sources: `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.css`. Limits: 500 files, 1 MiB per file, 1,000 diagnostics. `--fix` applies only exact, unambiguous edits, reanalyzes the result before writing and makes no edits on a second pass. Read `data.coverage`: exit 0 does not prove that dynamic styles were checked. Details: [packages/cli/README.md](../packages/cli/README.md).
+Options: `--cwd`, `--fix`. Lint installs nothing and does not detect a package manager, so a missing or ambiguous lockfile or an unsupported `packageManager` field in package.json does not block it, before or after init. Paths are literal project-relative files or directories, no globs, traversal or absolute paths. Supported sources: `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.css`. Limits: 500 files, 1 MiB per file, 1,000 diagnostics. `--fix` applies only exact, unambiguous edits, reanalyzes the result before writing and makes no edits on a second pass. Read `data.coverage`: exit 0 does not prove that dynamic styles were checked. Details: [packages/cli/README.md](../packages/cli/README.md).
 
 ### mcp
 
@@ -199,5 +199,4 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 - Component APIs are draft and follow each spec's status.
 - Native token export is planned (E1). No native components exist.
 - MCP lint uses the packaged default seed; CLI lint reads the consumer seed for color suggestions, so suggestions can differ.
-- Before init, lint in an app with no lockfile and no `packageManager` field fails with `WW_PROJECT_CONFIG`, and lint does not accept `--package-manager`. Add a lockfile or the `packageManager` field, or run `npx werewolf-ui init --package-manager npm --yes` first.
 - Registry installation through the docs site keeps working alongside the CLI.

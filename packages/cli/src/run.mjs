@@ -116,7 +116,9 @@ async function dispatch(options, io) {
   const loadCore = () => io.core ?? createCore({ dataUrl: io.dataUrl ?? new URL('../data/manifest.json', import.meta.url) });
   if (options.command === 'docs') return docs({ core: await loadCore(), name: options.name, json: options.json }, io);
   if (options.command === 'mcp') return mcp({ core: await loadCore(), projectRoot: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.') }, io);
-  const project = await detectProject({ cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), overrides: options.overrides });
+  // Lint installs nothing, so it does not need a lockfile or package-manager choice.
+  const project = await detectProject({ cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), overrides: options.overrides,
+    requirePackageManager: options.command !== 'lint' });
   const core = await loadCore();
   if (options.command === 'lint') return lint({ project, core, paths: options.paths, fix: options.fix }, io);
   if (options.command === 'add') return add({ project, core, names: options.names, overwrite: options.overwrite }, io);

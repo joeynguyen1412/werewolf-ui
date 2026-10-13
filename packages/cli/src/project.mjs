@@ -85,7 +85,8 @@ async function aliasConfig(root, config) {
   return { aliases, directories };
 }
 
-export async function detectProject({ cwd = process.cwd(), overrides = {} } = {}, { nodeVersion = process.versions.node } = {}) {
+/** Read-only callers pass requirePackageManager: false; they keep an explicit or stored choice but never detect one. */
+export async function detectProject({ cwd = process.cwd(), overrides = {}, requirePackageManager = true } = {}, { nodeVersion = process.versions.node } = {}) {
   if (!semver.valid(nodeVersion) || !semver.satisfies(nodeVersion, '>=20.0.0')) throw projectError('WW_PROJECT_VERSION', 'Werewolf requires Node.js 20 or newer. Upgrade Node.js before running npx werewolf-ui init.');
   validateConfig(overrides);
   const root = await projectRoot(cwd);
@@ -95,7 +96,9 @@ export async function detectProject({ cwd = process.cwd(), overrides = {} } = {}
   const registry = registryConfig(await readProjectJson(root, 'components.json', { optional: true }));
   const merged = { ...registry, ...stored, ...overrides, aliases: { ...registry.aliases, ...stored?.aliases, ...overrides.aliases }, directories: { ...stored?.directories, ...overrides.directories } };
   const framework = frameworkFor(manifest, merged);
-  const packageManager = await detectPackageManager({ root, explicit: merged.packageManager, declared: manifest.packageManager });
+  const packageManager = requirePackageManager
+    ? await detectPackageManager({ root, explicit: merged.packageManager, declared: manifest.packageManager })
+    : merged.packageManager ?? null;
   const reactVersion = await compatibleVersion(root, manifest, 'react', 19);
   const tailwindVersion = await compatibleVersion(root, manifest, 'tailwindcss', 4);
   const config = { schemaVersion: 1, framework, packageManager, css: await cssPath(root, framework, merged.css),
