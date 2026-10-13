@@ -146,7 +146,7 @@ jobs:
           path: candidate
       - name: Match the tested tarball with the independent pack
         run: |
-          actual="sha512-$(openssl dgst -sha512 -binary "candidate/werewolf-ui-$VERSION.tgz" | base64 -w0)"
+          actual="sha512-$(openssl dgst -sha512 -binary "./candidate/werewolf-ui-$VERSION.tgz" | base64 -w0)"
           if [[ "$INTEGRITY" != sha512-* || "$actual" != "$INTEGRITY" || "$actual" != "$PACKED" ]]; then
             echo "::error::Tarball $actual, gate $INTEGRITY and independent pack $PACKED must match."
             exit 1
@@ -155,7 +155,7 @@ jobs:
         run: |
           flags=(--tag alpha)
           if [ "$DRY_RUN" != false ]; then flags+=(--dry-run); fi
-          npm stage publish "candidate/werewolf-ui-$VERSION.tgz" "${flags[@]}" 2>&1 | tee stage.log
+          npm stage publish "./candidate/werewolf-ui-$VERSION.tgz" "${flags[@]}" 2>&1 | tee stage.log
           {
             if [ "$DRY_RUN" != false ]; then echo "Dry run: nothing was staged."; else echo "Staged werewolf-ui@$VERSION with tag alpha."; fi
             echo
