@@ -1,6 +1,6 @@
 # Werewolf CLI (local alpha)
 
-Local alpha under review. This package is not published.
+Local alpha under review. This CLI alpha is not published.
 
 ## Platform token export (E1, shipped in PR #134)
 
@@ -223,8 +223,9 @@ shell. On Windows it locates native executables or resolves standard `.cmd`
 launchers to their underlying scripts, then invokes Node directly. Unsupported
 custom launchers fail with remediation. Subprocess errors include the exit code
 or signal and up to 8 KiB of trailing stderr, without writing to CLI stdout.
-Windows launcher resolution is tested with fixtures; real consumer installs
-across package managers remain part of E3.
+Windows launcher resolution has focused tests. The E3 consumer gate also tests
+real installers and platform behavior; see [release checks](../../docs/release.md)
+for the evidence and remaining matrix limits.
 
 The configuration and source parser dependencies are pinned in the build manifest,
 with ISC, MIT and Apache-2.0 license texts included in the tarball's notices. They are bundled for offline
@@ -281,7 +282,7 @@ B3 add requires an initialized app. Missing config, seed or ownership record ret
 WW_NOT_INITIALIZED with the npx werewolf-ui init action. It resolves one or more
 component names and their registry dependencies in topological order, once per
 item. Utility and token registry items are local files, never external packages.
-Component APIs remain draft. C3 lint and D2 MCP launch ship on main; the package remains unpublished.
+Component APIs remain draft. C3 lint and D2 MCP launch ship on main; this CLI alpha remains unpublished.
 
 Add maps UI, lib and hooks source into the configured compiler aliases and
 directories. It parses source and edits only module specifiers under the known
@@ -327,8 +328,8 @@ already present in the docs workspace. Its license and third-party notice text
 ship in dist/THIRD-PARTY-NOTICES.txt. The parser is bundled into the executable,
 so consumers do not resolve an unpublished workspace or parser package at runtime.
 The local tarball regression runs actual npm installation, repeated add and edited
-component refusal outside the repository. Real installs across all four managers
-remain part of E3. B4 packed app acceptance covers npm in both supported layouts.
+component refusal outside the repository. The E3 consumer gate extends these
+checks to real installers and browser behavior in both supported layouts.
 
 B4 theme requires an initialized consumer app and at least one of --accent,
 --gray-tint or --radius-base. Accent is a 3 or 6 digit hex, gray tint is a finite
@@ -356,7 +357,7 @@ agent instructions, ownership records and components cannot be selected by theme
 seed and CSS. An edited component also conflicts when it is a dependency of a
 requested component.
 
-To build and install a local tarball (the package is not published):
+To build and install a local tarball (the CLI alpha is not published):
 
 ```bash
 npm ci
@@ -368,19 +369,22 @@ npm install /absolute/path/to/output/werewolf-ui-0.1.0-alpha.0.tgz --engine-stri
 
 The supported alpha layouts are Next.js app-router (app or src/app) and Vite React
 TypeScript, with Node 20+, React 19, Tailwind CSS v4 and existing compiler aliases.
-B4's retained-app acceptance creates both real apps, installs the local tarball,
-runs init -> add button input dialog -> theme, checks customization and conflicts,
-and builds both apps:
+The E3 consumer gate builds and packs locally, installs that exact tarball in
+isolated temporary apps, runs all five MCP tools, exercises init/add/theme and
+lint/fix, builds each app and verifies rendered token classes, keyboard focus,
+dialog focus return and coarse-pointer sizes in a browser:
 
 ```bash
-npm run build:cli
-node packages/cli/scripts/acceptance.mjs
+npm exec --no -- playwright install chromium
+npm run test:consumers
 ```
 
-The script prints temporary app paths and retains them for browser inspection.
-It uses actual npm dependency installs; it does not run in the default unit suite.
-See [B4 evidence](../../docs/evidence/cli-theme-b4/README.md) for rendered controls
-and check results. The real four-manager and OS release matrix remains E3.
+The default selection is npm in both layouts. Use WW_CONSUMER_MANAGERS and
+WW_CONSUMER_FRAMEWORKS to select real installed managers and layouts. Evidence,
+screenshots and the exact tested tarball go to dist/release; created temporary
+apps and processes are cleaned up. This network/browser gate runs separately
+from npm test. The prior acceptance entry delegates to the same gate.
+See [release checks and publication handoff](../../docs/release.md).
 
 Proprietary. All rights reserved.
 

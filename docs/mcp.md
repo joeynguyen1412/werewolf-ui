@@ -1,6 +1,6 @@
 # Local MCP tools
 
-The local CLI alpha includes a stdio server with five read-only tools. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The npm package is not published. Component APIs remain draft.
+The local CLI alpha includes a stdio server with five read-only tools. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. This CLI alpha is not published. Component APIs remain draft.
 
 ## Connect an installed local package
 
@@ -27,7 +27,7 @@ The proposed future published entry is illustrative only:
 }
 ```
 
-`0.1.0-alpha.0` is the proposed first alpha, not a verified public release. This entry is not runnable until publication. E3 must verify availability and replace it with the actual owner-approved version.
+`0.1.0-alpha.0` is the proposed first alpha, not a verified public release. This entry is not runnable until publication. E3 checks find this version absent, while the npm session is unauthenticated. Publication and replacing this label with the actual owner-approved version remain pending; see [release handoff](release.md).
 
 ## Five tools
 
@@ -82,4 +82,4 @@ EOF drains responses with a two-second deadline, followed by at most two seconds
 
 D3 connects an independent compatible CLI client to an installed tarball through the local process configuration above. Initialization negotiates protocol `2025-11-25`; tools/list exposes exactly five tools, all five calls work, supplied-source lint works and escaping paths fail. Consumer files and the session config stay unchanged. [D3 evidence](evidence/mcp-equivalence-d3/README.md) records the client package/version, configuration, results and reproduction steps.
 
-This verifies a configured CLI client. Persistent desktop/editor application registration is not tested, and no existing application settings are changed. Protocol negotiation can choose another supported version. Public npm availability and the wider OS/package-manager/client matrix remain E3 work.
+This verifies a configured CLI client. Persistent desktop/editor application registration is not tested, and no existing application settings are changed. Protocol negotiation can choose another supported version. The E3 installed-consumer gate exercises all five tools across its recorded OS/package-manager matrix. Public npm publication and wider client registration remain pending; see [release checks](release.md).
