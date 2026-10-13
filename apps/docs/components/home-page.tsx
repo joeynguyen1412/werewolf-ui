@@ -25,7 +25,7 @@ import { components } from "@/lib/nav"
 
 const sectionClassName = "mx-auto flex w-full max-w-5xl flex-col gap-xl px-md py-3xl md:px-xl"
 
-/** The marketing page: hero, a live screen built from the components, what's inside, agents, the maker, the closing call. */
+/** The marketing page: hero, a live screen built from the components, what's inside, agents, the closing call. */
 export function HomePage({ lang, tokenNames }: { lang: Lang; tokenNames: ReadonlySet<string> }) {
   const dict = getDictionary(lang)
   const c = homeCopy(lang)
@@ -83,15 +83,6 @@ export function HomePage({ lang, tokenNames }: { lang: Lang; tokenNames: Readonl
         <p className="max-w-2xl text-sm text-text-secondary">{c.agents.coming}</p>
       </section>
 
-      <section aria-labelledby="maker" className={sectionClassName}>
-        <h2 id="maker" className="text-heading-2">
-          {c.maker.title}
-        </h2>
-        <p className="max-w-2xl text-text-secondary">{c.maker.text}</p>
-        <blockquote className="max-w-2xl border-s border-border-strong ps-lg text-text-primary">
-          {c.maker.quote}
-        </blockquote>
-      </section>
 
       <section className={`${sectionClassName} items-start border-t border-border`}>
         <p className="max-w-2xl text-heading-3">{c.cta}</p>
