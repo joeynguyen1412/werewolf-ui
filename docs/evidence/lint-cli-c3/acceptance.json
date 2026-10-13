@@ -1,0 +1,367 @@
+{
+  "nodeVersion": "24.19.0",
+  "source": "﻿// 😀 keep #fff\r\nexport const App = () => <div className=\"text-text-primry\" style={{ color: \"#123456\" }} />;\r\n",
+  "repairedSource": "﻿// 😀 keep #fff\r\nexport const App = () => <div className=\"text-text-primary\" style={{ color: \"#123456\" }} />;\r\n",
+  "clean": {
+    "exitCode": 0,
+    "result": {
+      "schemaVersion": 1,
+      "command": "lint",
+      "ok": true,
+      "data": {
+        "schemaVersion": 1,
+        "dataVersion": "0.1.0-alpha.0",
+        "checkedFiles": [
+          "src/App.tsx",
+          "src/index.css"
+        ],
+        "coverage": {
+          "staticSites": 1,
+          "dynamicSites": 0,
+          "parseFailures": 0,
+          "limitFailures": 0
+        },
+        "changedFiles": [],
+        "skippedFiles": [],
+        "applied": [],
+        "remaining": []
+      },
+      "diagnostics": []
+    }
+  },
+  "before": {
+    "exitCode": 1,
+    "result": {
+      "schemaVersion": 1,
+      "command": "lint",
+      "ok": false,
+      "data": {
+        "schemaVersion": 1,
+        "dataVersion": "0.1.0-alpha.0",
+        "checkedFiles": [
+          "src/App.tsx"
+        ],
+        "coverage": {
+          "staticSites": 2,
+          "dynamicSites": 0,
+          "parseFailures": 0,
+          "limitFailures": 0
+        },
+        "changedFiles": [],
+        "skippedFiles": [],
+        "applied": [],
+        "remaining": [
+          {
+            "code": "WW_TOKEN_UNKNOWN",
+            "severity": "error",
+            "file": "src/App.tsx",
+            "range": {
+              "start": {
+                "line": 2,
+                "column": 42
+              },
+              "end": {
+                "line": 2,
+                "column": 58
+              }
+            },
+            "offsets": {
+              "start": 59,
+              "end": 75
+            },
+            "message": "This token-shaped utility is absent from the selected theme.",
+            "suggestions": [
+              "text-text-primary",
+              "text-text-gray",
+              "text-text-pink"
+            ],
+            "fix": {
+              "start": 59,
+              "end": 75,
+              "replacement": "text-text-primary"
+            }
+          },
+          {
+            "code": "WW_COLOR_LITERAL",
+            "severity": "error",
+            "file": "src/App.tsx",
+            "range": {
+              "start": {
+                "line": 2,
+                "column": 77
+              },
+              "end": {
+                "line": 2,
+                "column": 84
+              }
+            },
+            "offsets": {
+              "start": 94,
+              "end": 101
+            },
+            "message": "Use a semantic color token for color.",
+            "suggestions": [
+              "var(--color-icon-disabled)",
+              "var(--color-text-disabled)",
+              "var(--color-text-inverse)"
+            ],
+            "fix": null
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "code": "WW_TOKEN_UNKNOWN",
+          "severity": "error",
+          "file": "src/App.tsx",
+          "range": {
+            "start": {
+              "line": 2,
+              "column": 42
+            },
+            "end": {
+              "line": 2,
+              "column": 58
+            }
+          },
+          "offsets": {
+            "start": 59,
+            "end": 75
+          },
+          "message": "This token-shaped utility is absent from the selected theme.",
+          "suggestions": [
+            "text-text-primary",
+            "text-text-gray",
+            "text-text-pink"
+          ],
+          "fix": {
+            "start": 59,
+            "end": 75,
+            "replacement": "text-text-primary"
+          }
+        },
+        {
+          "code": "WW_COLOR_LITERAL",
+          "severity": "error",
+          "file": "src/App.tsx",
+          "range": {
+            "start": {
+              "line": 2,
+              "column": 77
+            },
+            "end": {
+              "line": 2,
+              "column": 84
+            }
+          },
+          "offsets": {
+            "start": 94,
+            "end": 101
+          },
+          "message": "Use a semantic color token for color.",
+          "suggestions": [
+            "var(--color-icon-disabled)",
+            "var(--color-text-disabled)",
+            "var(--color-text-inverse)"
+          ],
+          "fix": null
+        }
+      ]
+    }
+  },
+  "fixed": {
+    "exitCode": 1,
+    "result": {
+      "schemaVersion": 1,
+      "command": "lint",
+      "ok": false,
+      "data": {
+        "schemaVersion": 1,
+        "dataVersion": "0.1.0-alpha.0",
+        "checkedFiles": [
+          "src/App.tsx"
+        ],
+        "coverage": {
+          "staticSites": 2,
+          "dynamicSites": 0,
+          "parseFailures": 0,
+          "limitFailures": 0
+        },
+        "changedFiles": [
+          "src/App.tsx"
+        ],
+        "skippedFiles": [],
+        "applied": [
+          {
+            "code": "WW_TOKEN_UNKNOWN",
+            "severity": "error",
+            "file": "src/App.tsx",
+            "range": {
+              "start": {
+                "line": 2,
+                "column": 42
+              },
+              "end": {
+                "line": 2,
+                "column": 58
+              }
+            },
+            "offsets": {
+              "start": 59,
+              "end": 75
+            },
+            "message": "This token-shaped utility is absent from the selected theme.",
+            "suggestions": [
+              "text-text-primary",
+              "text-text-gray",
+              "text-text-pink"
+            ],
+            "fix": {
+              "start": 59,
+              "end": 75,
+              "replacement": "text-text-primary"
+            }
+          }
+        ],
+        "remaining": [
+          {
+            "code": "WW_COLOR_LITERAL",
+            "severity": "error",
+            "file": "src/App.tsx",
+            "range": {
+              "start": {
+                "line": 2,
+                "column": 78
+              },
+              "end": {
+                "line": 2,
+                "column": 85
+              }
+            },
+            "offsets": {
+              "start": 95,
+              "end": 102
+            },
+            "message": "Use a semantic color token for color.",
+            "suggestions": [
+              "var(--color-icon-disabled)",
+              "var(--color-text-disabled)",
+              "var(--color-text-inverse)"
+            ],
+            "fix": null
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "code": "WW_COLOR_LITERAL",
+          "severity": "error",
+          "file": "src/App.tsx",
+          "range": {
+            "start": {
+              "line": 2,
+              "column": 78
+            },
+            "end": {
+              "line": 2,
+              "column": 85
+            }
+          },
+          "offsets": {
+            "start": 95,
+            "end": 102
+          },
+          "message": "Use a semantic color token for color.",
+          "suggestions": [
+            "var(--color-icon-disabled)",
+            "var(--color-text-disabled)",
+            "var(--color-text-inverse)"
+          ],
+          "fix": null
+        }
+      ]
+    }
+  },
+  "repeated": {
+    "exitCode": 1,
+    "result": {
+      "schemaVersion": 1,
+      "command": "lint",
+      "ok": false,
+      "data": {
+        "schemaVersion": 1,
+        "dataVersion": "0.1.0-alpha.0",
+        "checkedFiles": [
+          "src/App.tsx"
+        ],
+        "coverage": {
+          "staticSites": 2,
+          "dynamicSites": 0,
+          "parseFailures": 0,
+          "limitFailures": 0
+        },
+        "changedFiles": [],
+        "skippedFiles": [],
+        "applied": [],
+        "remaining": [
+          {
+            "code": "WW_COLOR_LITERAL",
+            "severity": "error",
+            "file": "src/App.tsx",
+            "range": {
+              "start": {
+                "line": 2,
+                "column": 78
+              },
+              "end": {
+                "line": 2,
+                "column": 85
+              }
+            },
+            "offsets": {
+              "start": 95,
+              "end": 102
+            },
+            "message": "Use a semantic color token for color.",
+            "suggestions": [
+              "var(--color-icon-disabled)",
+              "var(--color-text-disabled)",
+              "var(--color-text-inverse)"
+            ],
+            "fix": null
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "code": "WW_COLOR_LITERAL",
+          "severity": "error",
+          "file": "src/App.tsx",
+          "range": {
+            "start": {
+              "line": 2,
+              "column": 78
+            },
+            "end": {
+              "line": 2,
+              "column": 85
+            }
+          },
+          "offsets": {
+            "start": 95,
+            "end": 102
+          },
+          "message": "Use a semantic color token for color.",
+          "suggestions": [
+            "var(--color-icon-disabled)",
+            "var(--color-text-disabled)",
+            "var(--color-text-inverse)"
+          ],
+          "fix": null
+        }
+      ]
+    }
+  },
+  "preservedUnrelatedBytes": true,
+  "secondPassChangedFiles": 0
+}

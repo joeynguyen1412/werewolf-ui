@@ -1,4 +1,4 @@
-# Supplied-source lint (C2, pending review)
+# Supplied-source lint (C2 shipped in #128)
 
 `createCore({dataUrl})` exposes `await core.lint({files, options})`. Each file has a display path and supplied source text. The operation reads no consumer files, imports or configuration and writes no files. The selected manifest supplies public aliases, token values and the compiler's upstream theme.
 
@@ -17,4 +17,15 @@ Suggestions have at most three compatible semantic choices, ordered by spelling 
 
 A fix is metadata only: `{start,end,replacement}`. Unique one-edit compatible spelling corrections, established text-to-icon equivalents, exact absolute spacing and a corresponding on-solid token in one proven scope can receive fixes. Conditional/variant/state replacements that could affect another known fill remain suggestions. Literal colors receive fixes only when a static solid establishes a single role and the literal matches that role exactly in both modes. Color distance alone never grants a fix. Rem-based numeric utility spacing depends on root sizing, so it remains suggestion-only. Unreliable source mappings omit fixes.
 
-Pairing evaluates only known sites, branches, helper variants, selector targets and states. Mutually exclusive branches, different descendant targets and pseudo-elements are separate. Known foreground overrides suppress inherited-pair claims. Unresolved overrides suppress pairing in their enclosing style context. The result does not claim whole-page contrast compliance, resolve arbitrary runtime expressions or prove the full CSS cascade. C3 owns project scanning, CLI routing, safe edit validation/application and writes; `npx werewolf-ui lint` remains unavailable in C2.
+Pairing evaluates only known sites, branches, helper variants, selector targets and states. Mutually exclusive branches, different descendant targets and pseudo-elements are separate. Known foreground overrides suppress inherited-pair claims. Unresolved overrides suppress pairing in their enclosing style context. The result does not claim whole-page contrast compliance, resolve arbitrary runtime expressions or prove the full CSS cascade. C3 scanning, CLI routing, safe edit application and writes are implemented in this PR, pending review. The source-only core.lint contract remains unchanged.
+
+The root core module also exports `applyFixes({source,diagnostics})` and
+`readProjectFiles({root,paths,exclude,signal})` for C3, pending review.
+The scanner returns `{files,guards,diagnostics,skippedFiles,coverage}` rather than
+just source records, so callers retain partial-scan diagnostics and policy
+snapshots. Loaded files contain path, content, bytes and physicalPath.
+Core lint still performs no consumer IO. The mechanical fixer returns
+`{content,applied,remaining}` and accepts nonempty in-bounds UTF-16 ranges.
+An optional original field verifies the expected substring. Callers supply
+metadata from analysis of the exact source; the CLI proves this with byte guards
+and a second analysis before its transaction.
