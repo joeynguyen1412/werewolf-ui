@@ -11,3 +11,5 @@ export async function createCore({ dataUrl }) {
 }
 
 export { resolveProjectPath } from './path-policy.mjs';
+export { readProjectFiles } from './project-files.mjs';
+export { applyFixes } from './lint/fix.mjs';

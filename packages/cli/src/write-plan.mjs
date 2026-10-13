@@ -25,9 +25,10 @@ function validateEntries(plan, overwrite) {
   if (!Array.isArray(overwrite) || overwrite.some(file => typeof file !== 'string')) throw invalidPlan('overwrite must explicitly list generated or component paths.');
   const files = plan.files.map(file => {
     const normalized = validateRelativePath(file.path);
-    if (!(file.before === null || Buffer.isBuffer(file.before)) || !Buffer.isBuffer(file.after)
+    const absentGuard = file.before === null && file.after === null && file.ownership === 'user-managed-block';
+    if (!(file.before === null || Buffer.isBuffer(file.before)) || !(absentGuard || Buffer.isBuffer(file.after))
       || !['generated', 'component', 'user-managed-block'].includes(file.ownership)) throw invalidPlan(`Invalid write entry for ${normalized}. Expected exact bytes and a supported ownership.`);
-    return { ...file, path: normalized, before: file.before === null ? null : Buffer.from(file.before), after: Buffer.from(file.after) };
+    return { ...file, path: normalized, before: file.before === null ? null : Buffer.from(file.before), after: file.after === null ? null : Buffer.from(file.after) };
   });
   const targets = files.map(file => file.path);
   if (new Set(targets).size !== targets.length || targets.some(file => targets.some(other => other.startsWith(file + '/')))) throw invalidPlan('Write targets must be unique and cannot contain another file target.');
@@ -137,7 +138,9 @@ export async function preflightWritePlan({ project, plan, overwrite = [] }, { fs
 }
 
 /** Preflight all entries, stage beside each destination, then commit with byte guards. */
-export async function applyWritePlan({ project, plan, overwrite = [] }, { fs: io = fs } = {}) {
+export async function applyWritePlan({ project, plan, overwrite = [] }, { fs: io = fs, signal } = {}) {
+  const checkCancelled = () => { if (signal?.aborted) throw new WerewolfError('WW_CANCELLED', 'File transaction was cancelled.', { exitCode: 130 }); };
+  checkCancelled();
   const files = validateEntries(plan, overwrite);
   const root = await fs.realpath(project.root);
   const initialTargets = await preflight(root, files, io);
@@ -148,13 +151,16 @@ export async function applyWritePlan({ project, plan, overwrite = [] }, { fs: io
   let rollbackFailures = [];
   try {
     const staged = [];
-    for (const file of changed) staged.push(await stageFile(root, file, state, io));
+    for (const file of changed) { checkCancelled(); staged.push(await stageFile(root, file, state, io)); }
     for (const file of staged) {
+      checkCancelled();
       await checkCommitState(root, files, committed, initialTargets, io);
+      checkCancelled();
       await io.rename(file.staged, file.target);
       committed.push(file);
     }
     await checkCommitState(root, files, committed, initialTargets, io);
+    checkCancelled();
   } catch (cause) { failure = cause; rollbackFailures = await rollback(root, committed, io); }
   const retained = new Set(rollbackFailures.map(item => item.backup));
   const cleanupFailures = await cleanup(root, state, retained, io);
