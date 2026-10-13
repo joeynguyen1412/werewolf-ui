@@ -12,7 +12,7 @@ import { docs } from './commands/docs.mjs';
 import { checkCancellation } from '../../core/src/project-files.mjs';
 import { writeOutput } from './output.mjs';
 
-// First line is the usage, indented lines continue it, other lines describe the command.
+// Entry format: usage line, indented usage continuations, description lines.
 const COMMAND_HELP = {
   init: [
     'npx werewolf-ui init [--cwd <path>] [--css <path>] [--seed <path>] [--output <path>]',

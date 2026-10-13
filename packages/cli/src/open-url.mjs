@@ -2,10 +2,7 @@ import { spawn as spawnProcess } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-/**
- * Absolute opener path, so neither the project directory nor package bin folders that npx puts
- * first on PATH can substitute their own executable.
- */
+// Security: a bare opener name could be shadowed by the project directory or by npx package bins on PATH.
 async function resolveOpener(platform, env, access) {
   if (platform === 'darwin') return ['/usr/bin/open', []];
   if (platform === 'win32') {
@@ -24,7 +21,6 @@ async function resolveOpener(platform, env, access) {
   throw new Error('xdg-open was not found on PATH');
 }
 
-/** Opens an http(s) URL with the platform handler. Resolves only after the handler exits with status 0. */
 export async function openUrl(url, { platform = process.platform, env = process.env, spawn = spawnProcess, access = fs.access, timeout = 5000 } = {}) {
   const { protocol, href } = new URL(url);
   if (protocol !== 'https:' && protocol !== 'http:') throw new Error(`Refusing to open a ${protocol} URL.`);
