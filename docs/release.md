@@ -1,8 +1,10 @@
 # Local release candidate and publication handoff
 
 E3 ships in #136, after E1 in #134 and E2 in #135.
-The candidate version is `0.1.0-alpha.0`. The package remains `private: true`.
-No publication or production deployment runs from the consumer gate or CI.
+Joey approves publishing `0.1.0-alpha.0`, so the package is no longer marked
+`private` (pending review). It is not published yet: only the manual publish
+workflow stages it, and only Joey's two-factor approval publishes it. The
+consumer gate and CI never publish or deploy.
 
 ## Reproduce the candidate
 
@@ -98,39 +100,103 @@ that every intervening or future major was tested.
 
 ## Publication checkpoint
 
-Read-only registry checks on 2026-10-13 report:
+Registry and account checks on 2026-10-13 report:
 
-- `werewolf-ui` exists at `0.0.0`, with public maintainer `silvershadelynx`.
-  This does not establish that the current operator may publish it.
-- `0.1.0-alpha.0` is absent (`E404`). This is availability at check time, not
-  a reservation or approval of the version.
-- `npm whoami --json` and the organization lookup return `E401`. Publish
-  access and the `@werewolf-ui` organization remain unverified.
+- `werewolf-ui` exists at `0.0.0`, an empty placeholder with no executable,
+  and `latest` points to it. Its maintainer `silvershadelynx` (Joey) is
+  signed in with `read-write` access and two-factor authentication for
+  sign-in and writes.
+- `0.1.0-alpha.0` is absent (`E404`). The publish workflow checks again
+  before staging.
+- The repository is private. npm generates provenance only for public
+  repositories, so this release has no provenance attestation. Do not
+  describe it as attested.
 
-The owner reviews these items before a separate publication change:
+Joey decides on 2026-10-13:
 
-- Confirm the authenticated npm identity and write access to `werewolf-ui`.
-  Recheck version availability and account publishing requirements.
-- Approve the version, alpha tag and public access. The proposed tag is
-  `alpha`; it does not replace `latest`. Keep the proprietary license and
-  complete bundled notices. The current private flag deliberately blocks
-  publication and changes only in that separately approved commit.
-- Approve this changelog: complete init/add/theme/lint/docs/native token export
-  commands, five offline MCP tools, versioned component/rule/token catalog and
+- Version `0.1.0-alpha.0`, staged with dist tag `alpha`. After the clean
+  install check, `latest` moves to it and `0.0.0` is deprecated, so the
+  documented `npx werewolf-ui` runs the alpha. This replaces the earlier
+  proposal to leave `latest` unchanged.
+- Unscoped npm packages are always public, so the bundled code is readable.
+  The license stays proprietary (`UNLICENSED`) with complete bundled notices.
+- Changelog: complete init/add/theme/lint/docs/native token export commands,
+  five offline MCP tools, versioned component/rule/token catalog and
   conflict-safe writes. Component APIs/specs and non-color values retain their
   existing draft or pending status.
-- Review provenance from an owner-approved hosted publication workflow, bound
-  to the approved repository commit. The current workflow neither publishes
-  nor creates a provenance attestation. Configure and verify it separately;
-  do not describe a locally packed tarball as attested.
-- After any publication metadata/version change, rerun the full gate, compare
-  the exact tarball integrity with its report, and approve that artifact.
-  Release only the reviewed artifact. Never rebuild silently between approval
-  and publication.
-- After publication, verify a clean public install of the exact version, both
-  binary aliases, both app builds and the five MCP tools. Record the actual
-  version and dist tag, and replace illustrative version labels in the MCP
-  docs. Do not mark this step complete before observing it.
+- Publish through trusted publishing (no stored token) with staged
+  publishing: the workflow stages the exact gate-tested tarball, and nothing
+  becomes public until Joey approves it with two-factor authentication.
+
+## Publication procedure
+
+The publish workflow is pending review. It runs only by manual dispatch,
+fails on any branch other than `main`, and has three jobs:
+
+- `pack` has read-only repository access and no npm credential. It builds and
+  packs the CLI without fixtures or a browser and reports the integrity.
+- `gate` has the same access. It refuses a version that differs from
+  `package.json` or that the registry already has, reruns the full tests and
+  the Next/Vite npm consumer gate on Node 24 without a dependency cache,
+  verifies the gate report against the exact tarball by sha256 and integrity,
+  and hands over only that tarball.
+- `stage` is the only job that can request the npm OIDC token. It checks out
+  no code and installs no dependencies (npm 11.19.0 itself installs without
+  scripts). It downloads the tested tarball, requires its re-hash, the gate's
+  integrity and the independent pack's integrity to be identical, then runs
+  `npm stage publish` with tag `alpha`. The build is reproducible, so a
+  tarball altered while unlocked fixture dependencies install fails here.
+
+Actions are pinned to commit SHAs of their upstream release tags, and
+`packages/cli/test/publish-workflow.test.mjs` fails if the token reaches
+another job, the stage job runs repository or dependency code, an action is
+not pinned, or the dry-run default and branch refusal change.
+
+After it merges:
+
+1. Run **Publish** on `main` with version `0.1.0-alpha.0` and `dry_run`
+   checked (the default; any value other than unchecked stays a dry run).
+   Nothing reaches npm. A green run proves the gate, the reproducible pack,
+   the handover and the stage command line. It cannot test the OIDC exchange,
+   the trusted publisher match or whether stage-only permission accepts
+   `--tag alpha`; those run first in step 3.
+2. On npmjs.com, open the `werewolf-ui` package settings and add a GitHub
+   Actions trusted publisher: user `joeynguyen1412`, repository
+   `werewolf-ui`, workflow `publish.yml`, no environment. Keep the default
+   stage-only permission; leave direct publish and dist-tag access off. In
+   the same settings, set publishing access to require two-factor
+   authentication and disallow tokens. A new trusted publisher expires unless
+   a publish succeeds within 2 days, so run step 3 right after.
+3. Run **Publish** again with `dry_run` unchecked. The summary shows the
+   commit, ref and integrity; the run keeps the report and tarball. If only
+   the stage step fails with an authentication or permission error, compare
+   the trusted publisher fields with this file; a saved configuration cannot
+   be edited, so delete it, add it again and rerun within the new 2 days.
+4. Before approving, open the run itself and confirm its header shows branch
+   `main` at the reviewed merge commit. The summary is written by the run and
+   is not proof of its own origin. Then review with
+   `npm stage list werewolf-ui` and `npm stage view <stage-id>`. Approve with
+   `npm stage approve <stage-id>` only if the staged integrity equals the
+   summary; otherwise `npm stage reject <stage-id>`. Never rebuild between
+   staging and approval, and reject any stage you did not start. For a check
+   that does not rely on the runner, pack the merge commit locally with
+   `npm ci`, `npm run build:cli` and
+   `npm pack -w werewolf-ui --ignore-scripts --json`, and compare its
+   integrity too.
+5. Verify a clean public install of the exact version: both binary aliases,
+   both app builds and the five MCP tools. Only then move `latest` to it and
+   deprecate `0.0.0`. Record the actual version and dist tags and replace
+   illustrative version labels in the MCP docs. Do not mark this step
+   complete before observing it.
+
+Anyone who can push a branch could dispatch a modified `publish.yml` from
+it, and npm matches only the workflow file name without an environment. The
+branch refusal inside the file does not stop a modified copy. Such a run can
+only stage, never publish, which is why step 4 checks the run's branch and
+commit rather than its summary. A protected GitHub environment
+limited to `main` would close this at the token level; on a private
+repository it needs a paid GitHub plan. Whether a stage-only trusted
+publisher accepts `--tag alpha` is confirmed only by the first real stage.
 
 ## Dependency licenses
 
