@@ -21,7 +21,7 @@ test('help succeeds without reading consumer config or loading core', async () =
 });
 
 test('unimplemented commands return a diagnostic instead of a success stub', async () => {
-  const response = await runCli(['docs', '--yes', '--json']);
+  const response = await runCli(['tokens', 'build', '--platform', 'web', '--yes', '--json']);
   assert.equal(response.exitCode, 2);
   assert.equal(response.result.ok, false);
   assert.equal(response.result.diagnostics[0].code, 'WW_COMMAND');
@@ -60,7 +60,7 @@ test('installed tarball runs CLI and core without repository data or private dep
   const version = await run(['--version', '--yes', '--json']);
   assert.equal(JSON.parse(version.stdout).data.version, metadata.version);
   assert.equal(version.stderr, '');
-  await assert.rejects(run(['docs', '--yes', '--json']), error => {
+  await assert.rejects(run(['tokens', 'build', '--platform', 'web', '--yes', '--json']), error => {
     assert.equal(error.code, 2);
     const result = JSON.parse(error.stdout);
     assert.deepEqual(Object.keys(result), ['schemaVersion', 'command', 'ok', 'data', 'diagnostics']);
@@ -68,12 +68,21 @@ test('installed tarball runs CLI and core without repository data or private dep
     assert.equal(error.stderr, '');
     return true;
   });
-  await assert.rejects(run(['docs']), error => {
+  await assert.rejects(run(['tokens']), error => {
     assert.equal(error.code, 2);
     assert.equal(error.stdout, '');
     assert.match(error.stderr, /^WW_COMMAND:/);
     return true;
   });
+  const { siteUrl } = JSON.parse(await fs.readFile(path.join(installed, 'data', 'manifest.json'), 'utf8'));
+  const docsJson = await run(['docs', 'button', '--json']);
+  assert.deepEqual(JSON.parse(docsJson.stdout).data, { url: `${siteUrl}/components/button`, opened: false });
+  assert.equal(docsJson.stderr, '');
+  const docsText = await run(['docs']);
+  assert.equal(docsText.stdout, `${siteUrl}/docs/installation\n`);
+  assert.equal(docsText.stderr, '');
+  const addHelp = await run(['add', '--help']);
+  assert.match(addHelp.stdout, /^Usage: npx werewolf-ui add /);
   const projectUrl = pathToFileURL(path.join(installed, 'dist/project.mjs')).href;
   const managerUrl = pathToFileURL(path.join(installed, 'dist/package-manager.mjs')).href;
   await fs.writeFile(path.join(consumer, 'package.json'), JSON.stringify({ private: true, dependencies: { 'werewolf-ui': 'file:' + path.join(root, details.filename), react: '^19.0.0', tailwindcss: '^4.0.0' }, devDependencies: { vite: '^6.0.0' } }));

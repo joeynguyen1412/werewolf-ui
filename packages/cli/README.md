@@ -58,12 +58,36 @@ path policy and package-manager adapters shipped in PR #120. B2 idempotent init
 and reversible consumer writes shipped in PR #121. B3 component installation
 shipped in PR #123. B4 persistent themes shipped in PR #124. C1/C2 extraction
 and source-only rules shipped in PR #126/#128. C3 consumer lint shipped in PR #129.
-D1/D2 MCP tools and stdio launch shipped in PR #131/#132.
+D1/D2 MCP tools and stdio launch shipped in PR #131/#132. D3 packed CLI/MCP
+equivalence shipped in PR #133. E2 docs command and per-command help are
+implemented in this PR, pending review.
 
-The local CLI supports help, version, init, add, theme, lint and mcp with optional
-`--yes` and `--json`. MCP stdout remains protocol traffic with either flag. Docs
-and native CLI export remain planned. An unavailable command returns `WW_COMMAND`
-and exit code 2.
+The local CLI supports help, version, init, add, theme, lint, mcp and docs with
+optional `--yes` and `--json`. `<command> --help` prints that command's usage.
+MCP stdout remains protocol traffic with either flag. Native token export
+(`tokens build`) remains planned. An unavailable command returns `WW_COMMAND`
+and exit code 2. The full option, exit-code and diagnostic-code reference is
+[docs/cli.md](../../docs/cli.md).
+
+## Docs command (E2, pending review)
+
+```bash
+npx werewolf-ui docs
+npx werewolf-ui docs date-picker
+npx werewolf-ui docs button --json
+```
+
+Docs maps a known component to `/components/<name>` and no name to
+`/docs/installation`, using the site origin in the packaged catalog. It reads no
+consumer project. Unknown names return `WW_COMPONENT` (exit 2). The URL is always
+printed or returned as `{url, opened}`. A browser opens only when stdin and stderr
+are terminals and `--json` is absent. The opener runs from an absolute path with an
+argument list and no shell: `/usr/bin/open`, the system `rundll32.exe
+url.dll,FileProtocolHandler` on Windows, or `xdg-open` from an absolute PATH entry
+outside `node_modules`, so a project or dependency cannot substitute it. It accepts
+only http(s) URLs and waits at most 5 seconds. Failure keeps exit 0, sets
+`opened: false` and adds a `WW_OPEN` warning. All opener branches are tested with
+an injected spawn; a real browser launch is not part of the suite.
 
 After building and installing the local tarball:
 
@@ -322,4 +346,4 @@ The client must have Node 20+ and npx on its PATH. If it cannot set cwd, launch 
 
 The five names are list_components, search, get_component, generate_theme and lint. Successful tools return matching JSON text and structuredContent with schemaVersion, dataVersion, ok, data and diagnostics. Lint findings live in data.diagnostics; ok means the tool ran, rather than that the source is clean. Check coverage for dynamic or unread source. Theme returns artifacts without writing them.
 
-The server exposes exactly five read-only tools. Lint accepts submitted content or explicit source files under the canonical root, with the same file, byte and diagnostic limits as core lint. Directory/glob inputs and symlinks are rejected. No installation, fixes or consumer config execution occurs. EOF drains responses; signals and broken input close with bounded cleanup. See [local MCP connection and tool documentation](../../docs/mcp.md) for the local tarball process config, illustrative future published config, tool examples, result envelopes and troubleshooting. D2 ships in PR #132. D3 packed comparisons and configured CLI-client evidence are implemented in this PR, pending review; desktop application registration remains untested. MCP lint uses the packaged default seed, while CLI lint reads the consumer seed for color suggestions.
+The server exposes exactly five read-only tools. Lint accepts submitted content or explicit source files under the canonical root, with the same file, byte and diagnostic limits as core lint. Directory/glob inputs and symlinks are rejected. No installation, fixes or consumer config execution occurs. EOF drains responses; signals and broken input close with bounded cleanup. See [local MCP connection and tool documentation](../../docs/mcp.md) for the local tarball process config, illustrative future published config, tool examples, result envelopes and troubleshooting. D2 ships in PR #132. D3 packed comparisons and configured CLI-client evidence shipped in PR #133; desktop application registration remains untested. MCP lint uses the packaged default seed, while CLI lint reads the consumer seed for color suggestions.

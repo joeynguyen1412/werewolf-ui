@@ -1,0 +1,203 @@
+# Werewolf CLI reference
+
+Local alpha, pending review. The `werewolf-ui` package is not published: install a locally packed tarball as described in [packages/cli/README.md](../packages/cli/README.md). Every command below runs from the consumer app as `npx werewolf-ui ...`.
+
+| Command | Purpose | Reads a consumer project | Writes files |
+| --- | --- | --- | --- |
+| `init` | Seed, generated token CSS, theme import and agent rules | Yes | Yes, staged with rollback |
+| `add <name...>` | Component source and its dependencies | Yes, initialized | Yes, staged with rollback; runs the package manager |
+| `theme` | Change seed choices and regenerate token CSS | Yes, initialized | Seed and generated CSS together |
+| `lint [paths...]` | Static styling checks, optional safe fixes | Yes (init optional) | Only with `--fix` |
+| `mcp` | Local stdio server with five read-only tools | Any existing directory | Never |
+| `docs [component]` | Docs page URL, opened in an interactive terminal | No | Never |
+
+Native token export (`tokens build --platform web|ios|android`) is planned. It waits for the native touch-size decision and is not available yet.
+
+## Global behavior
+
+```bash
+npx werewolf-ui --help
+npx werewolf-ui add --help
+npx werewolf-ui --version --json
+```
+
+- `--help` (or `-h`) alone prints every command. `<command> --help` prints only that command's usage and options; it loads no project or catalog. Unknown commands, such as `tokens`, return `WW_COMMAND` with exit 2.
+- `--yes` is accepted by every command. No command prompts. `--yes` never authorizes an overwrite; only an exact `--overwrite <path>` does.
+- `--json` prints exactly one result document on stdout and nothing else. Without it, results go to stdout and diagnostics to stderr.
+- Options take one value each (`--cwd <path>`, not `--cwd=<path>`). Repeating a single-value option is an error. Only `--overwrite` repeats.
+- `mcp` is the streaming exception: stdout carries protocol messages even with `--json`, and startup failures use stderr and the exit code.
+
+### Result document
+
+```json
+{
+  "schemaVersion": 1,
+  "command": "docs",
+  "ok": true,
+  "data": { "url": "https://werewolf-ui.vercel.app/components/button", "opened": false },
+  "diagnostics": []
+}
+```
+
+A failure keeps the same five keys, with `ok: false`, `data: null` and at least one diagnostic `{ code, message, details? }`. Lint is the exception: when it finds errors it returns `ok: false` and exit 1 but keeps the full report in `data`, with the findings in `diagnostics`. Lint and docs also report warnings in `diagnostics` on success.
+
+### Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Success. Lint found no errors (warnings may remain). Docs could not open a browser but printed the URL. |
+| 1 | Operational failure: conflict, write or install failure, missing assets. Lint found errors or truncated its report. |
+| 2 | Invalid arguments, unknown component, invalid seed, or unsupported or ambiguous project configuration. |
+| 130 | Cancelled (lint and file transactions). |
+
+## Commands
+
+### init
+
+```bash
+npx werewolf-ui init --yes --json
+npx werewolf-ui init --cwd ./apps/web --package-manager pnpm --yes --json
+```
+
+| Option | Value |
+| --- | --- |
+| `--cwd` | Consumer app directory. Default: current directory. Workspace roots are rejected; select the app. |
+| `--css` | App stylesheet that imports the styling framework. |
+| `--seed` | Seed path. Default `tokens/seed.json`. |
+| `--output` | Generated token stylesheet. Default `styles/werewolf.css`. |
+| `--package-manager` | `npm`, `pnpm`, `yarn` or `bun`. Required when there is no lockfile and no `packageManager` field, or when they disagree. |
+| `--overwrite` | Exact generated path to replace after review. Repeatable. |
+
+Creates `werewolf.json` and the default seed only if absent; an existing valid seed is never rewritten. Writes the generated stylesheet, one theme import after the styling import, `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md`, `.cursor/rules/werewolf.mdc` and the ownership record `.werewolf/managed.json`. A repeat run with no changes writes nothing.
+
+### add
+
+```bash
+npx werewolf-ui add button input dialog --yes --json
+npx werewolf-ui add button --overwrite src/components/ui/button.tsx --yes --json
+```
+
+Options: `--cwd`, `--package-manager`, `--overwrite <component-path>` (repeatable). Requires `init`. Resolves registry dependencies in order, maps imports to the app's compiler aliases, installs missing npm dependencies first, then commits files. Identical files skip. Any differing component file conflicts until its exact path is passed to `--overwrite`. Existing seed and stylesheet bytes are preserved; only a missing generated stylesheet is rebuilt from the current seed.
+
+### theme
+
+```bash
+npx werewolf-ui theme --accent "#7c5cff" --gray-tint 0.25 --radius-base 6px --yes --json
+```
+
+| Option | Accepted values |
+| --- | --- |
+| `--accent` | 3 or 6 digit hex color |
+| `--gray-tint` | Number from 0 to 1 |
+| `--radius-base` | `sharp`, `default`, `pill`, or a non-negative px value |
+| `--cwd` | Consumer app directory |
+| `--overwrite` | The generated stylesheet path, after review |
+
+At least one choice is required. Seed restrictions: only `theme` changes an existing consumer seed; `init` creates it only if absent and `add` never changes it. Only the requested `$value` fields change; omitted choices, descriptions, extensions, BOM and newline style survive. Both modes and all contrast checks must pass before any write, so a failed theme leaves the current one usable. A seed that still sets `density` is invalid.
+
+### lint
+
+```bash
+npx werewolf-ui lint --json
+npx werewolf-ui lint src --cwd ./my-app --json
+npx werewolf-ui lint src/App.tsx --fix --yes --json
+```
+
+Options: `--cwd`, `--fix`. Paths are literal project-relative files or directories, no globs, traversal or absolute paths. Supported sources: `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.css`. Limits: 500 files, 1 MiB per file, 1,000 diagnostics. `--fix` applies only exact, unambiguous edits, reanalyzes the result before writing and makes no edits on a second pass. Read `data.coverage`: exit 0 does not prove that dynamic styles were checked. Details: [packages/cli/README.md](../packages/cli/README.md).
+
+### mcp
+
+```bash
+npx werewolf-ui mcp --cwd ./my-app
+```
+
+Option: `--cwd` (any existing directory; init is optional). Starts a local stdio server with exactly five read-only tools: `list_components`, `search`, `get_component`, `generate_theme` and `lint`. Client configuration, tool contracts and limits: [docs/mcp.md](mcp.md).
+
+### docs
+
+```bash
+npx werewolf-ui docs
+npx werewolf-ui docs date-picker
+npx werewolf-ui docs button --json
+```
+
+Takes at most one component name and no other options. A known component maps to `/components/<name>`; no name maps to `/docs/installation`. The origin comes from the packaged catalog. The site documents its latest version, which can differ from the installed alpha. Unknown names, including non-component registry items such as `utils`, return `WW_COMPONENT` with exit 2. No consumer project is read.
+
+The command always prints or returns the URL. It opens a browser only when stdin and stderr are both a terminal and `--json` is absent. The opener runs from an absolute path, without a shell and with an argument list: `/usr/bin/open` on macOS, `rundll32.exe url.dll,FileProtocolHandler` from the Windows system folder, and `xdg-open` on Linux and other Unix systems, found on an absolute PATH entry outside any `node_modules` folder. Only `http` and `https` URLs are opened. If the opener is missing, exits non-zero or does not exit within 5 seconds, the result has `opened: false` and a `WW_OPEN` warning, with exit 0. After the 5-second deadline the browser may still open, because some openers wait for a browser they started.
+
+## Compatibility
+
+| Area | Supported in this alpha | Verified by |
+| --- | --- | --- |
+| Node | 20 or newer | CI on Node 20 (Ubuntu); packed tarball tests |
+| App layouts | Next.js app router (`app` or `src/app`), Vite React TypeScript | B4 packed acceptance builds both apps |
+| Libraries | React 19, Tailwind CSS v4, existing compiler path aliases | Project detection tests |
+| Package managers | npm, pnpm, yarn, bun, detected from exactly one lockfile | All four adapters by mocked tests; real installs by npm only. pnpm, yarn and bun real installs are unverified until the release matrix (E3) |
+| Operating systems | macOS and Linux tested | Windows launcher and browser-opener paths are tested with mocks only |
+
+## Conflicts and overwrites
+
+- Identical files skip. Unmodified files recorded in `.werewolf/managed.json` can update.
+- An edited or unrecorded differing file returns `WW_CONFLICT` with its exact path and no writes. Review it, then pass that path to `--overwrite`.
+- `--overwrite` only selects generated output (init, theme) or component files in the current request (add). It can never select the seed, `werewolf.json`, the app stylesheet, `AGENTS.md` or the ownership record; such a path returns `WW_WRITE_PLAN` with exit 2.
+- Writes stage beside each destination and roll back on failure. Rollback is in-process, not crash recovery. Package-manager changes are not rolled back.
+
+## Diagnostic codes
+
+Messages are English and may change; codes are stable. Exit codes apply to CLI failures. Lint codes appear inside a successful or failed lint report, and MCP returns codes inside tool results.
+
+| Code | Exit | Meaning |
+| --- | --- | --- |
+| `WW_ARGUMENT` | 2 | Unknown, missing, repeated or malformed option or value. |
+| `WW_ASSETS` | 1 | The packaged catalog is missing, unreadable or invalid. Reinstall the package. |
+| `WW_CANCELLED` | 130 | Lint or a file transaction was cancelled. No clean result is available. |
+| `WW_CLASS_REMOVED` | lint error | A palette utility that the system does not generate. |
+| `WW_COLOR_LITERAL` | lint error | A hardcoded color where a semantic color token is required. |
+| `WW_COMMAND` | 2 | Unknown command or unsupported top-level arguments. |
+| `WW_COMPONENT` | 2 | Unknown component name. |
+| `WW_CONFLICT` | 1 | A file differs from what the CLI expects, or changed during the command. |
+| `WW_CSS_IMPORT` | 2 | The app stylesheet is missing or malformed, or its styling and theme imports are missing, duplicated or misplaced. |
+| `WW_CURSOR` | 2 | A pagination cursor is invalid, stale or from different filters (MCP). |
+| `WW_DARK_VARIANT` | lint error | A `dark:` variant; tokens switch with `data-theme`. |
+| `WW_DEPENDENCY` | 2 | Invalid dependency spec or unsupported package manager. |
+| `WW_DEPENDENCY_CONFLICT` | 2 | Requested and declared dependency versions disagree. |
+| `WW_DYNAMIC` | lint warning | A style expression that cannot be resolved statically. |
+| `WW_ENCODING` | lint error, or 1 | A source file is not valid UTF-8; fixes are not applied in that run. An ignore file that is not valid UTF-8 stops lint with exit 1. |
+| `WW_FIX_INVALID` | 1 | Proposed fixes are invalid or cannot be fully reanalyzed. Nothing was written. |
+| `WW_FIX_OVERLAP` | 1 | Proposed fixes overlap. Nothing was written. |
+| `WW_FIX_PARSE` | 1 | A fix would introduce a parse failure. Nothing was written. |
+| `WW_IMPORT` | 2 | Component source imports cannot be parsed or mapped to the app's aliases. |
+| `WW_INSTALL` | 1 | The package manager failed or its launcher cannot be resolved. No component files were committed. |
+| `WW_INTERNAL` | none | An MCP tool could not complete or produced an invalid result. |
+| `WW_IO` | 1 | An unexpected filesystem or runtime error. |
+| `WW_LIMIT` | lint error, or 1 | A file, file count or traversal limit was exceeded. An ignore file over 1 MiB stops lint with exit 1. MCP returns it for oversized input. |
+| `WW_NOT_INITIALIZED` | 1 | The app has no `werewolf.json`, seed or ownership record. Run `npx werewolf-ui init --yes`. |
+| `WW_OPACITY` | lint error | A color with alpha, or an opacity outside the role tokens. |
+| `WW_OPEN` | 0 (warning) | The docs URL could not be opened in a browser. Open it yourself. |
+| `WW_PARSE` | lint error | A source file cannot be parsed. Its styles were not checked. |
+| `WW_PATH` | 2 | A path is absolute, escapes the project, crosses a symlink or changed its target. |
+| `WW_PROJECT_ALIAS` | 2 | Compiler aliases are missing, ambiguous or disagree with `werewolf.json`. |
+| `WW_PROJECT_AMBIGUOUS` | 2 | A workspace root, several frameworks, stylesheets or lockfiles, or a lockfile that disagrees with `packageManager`. Select explicitly. |
+| `WW_PROJECT_CONFIG` | 2 | `werewolf.json` or a compatible registry config is invalid. |
+| `WW_PROJECT_ROOT` | 2 | No app `package.json` at the selected directory. |
+| `WW_PROJECT_VERSION` | 2 | Node, React or the styling framework version is unsupported or undeclared. |
+| `WW_PROTOCOL` | 1 | MCP input or output failed; the connection is closed. |
+| `WW_SEED` | 2 | The seed is malformed or a choice is out of range. |
+| `WW_SIZE` | lint error | A control height outside the element size tokens, or a per-breakpoint size. |
+| `WW_SOLID_PAIR` | lint error | An on-solid text or icon token paired with a different fill. |
+| `WW_SPACING` | lint error | Numeric or arbitrary spacing where a spacing token is required. |
+| `WW_SYMLINK` | lint warning | A symbolic link was skipped during traversal. |
+| `WW_TOKEN_PROPERTY` | lint error | A real token used for a property it does not supply. |
+| `WW_TOKEN_UNKNOWN` | lint error | A token name that does not exist. |
+| `WW_TRUNCATED` | 1 (lint) | The diagnostic limit was reached; rerun on fewer files. |
+| `WW_WRITE` | 1 | A file transaction failed. Retained backup paths are listed if rollback was incomplete. |
+| `WW_WRITE_PLAN` | 2 | `--overwrite` names a path this command does not manage, or an internal write plan is invalid. |
+
+## Limitations
+
+- Not published. Use a local tarball; publication waits for owner approval.
+- Component APIs are draft and follow each spec's status.
+- Native token export is planned (E1). No native components exist.
+- MCP lint uses the packaged default seed; CLI lint reads the consumer seed for color suggestions, so suggestions can differ.
+- Before init, lint in an app with no lockfile and no `packageManager` field fails with `WW_PROJECT_CONFIG`, and lint does not accept `--package-manager`. Add a lockfile or the `packageManager` field, or run `npx werewolf-ui init --package-manager npm --yes` first.
+- Registry installation through the docs site keeps working alongside the CLI.

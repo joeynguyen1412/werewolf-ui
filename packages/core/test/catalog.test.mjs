@@ -73,3 +73,13 @@ test('search ranks exact names first and separates components, tokens and rules'
   assert.throws(() => core.search({ query: 'button', kind: 'invalid' }), { code: 'WW_ARGUMENT' });
   assert.deepEqual(core.search({ query: 'BUTTON' }), core.search({ query: 'button' }));
 });
+
+test('docs URLs use the packaged site origin and only known component pages', async () => {
+  const core = await createCore({ dataUrl });
+  const { siteUrl } = JSON.parse(await fs.readFile(dataUrl, 'utf8'));
+  assert.equal(core.docsUrl({}), `${siteUrl}/docs/installation`);
+  assert.equal(core.docsUrl({ name: 'date-picker' }), `${siteUrl}/components/date-picker`);
+  for (const name of ['utils', 'tokens', 'missing-component', 'Button', '../docs', '']) {
+    assert.throws(() => core.docsUrl({ name }), { code: 'WW_COMPONENT', exitCode: 2 });
+  }
+});

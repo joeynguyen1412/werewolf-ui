@@ -7,79 +7,117 @@ import { add } from './commands/add.mjs';
 import { theme } from './commands/theme.mjs';
 import { lint } from './commands/lint.mjs';
 import { mcp } from './commands/mcp.mjs';
+import { docs } from './commands/docs.mjs';
 import { checkCancellation } from '../../core/src/project-files.mjs';
 import { writeOutput } from './output.mjs';
 
+// First line is the usage, indented lines continue it, other lines describe the command.
+const COMMAND_HELP = {
+  init: [
+    'npx werewolf-ui init [--cwd <path>] [--css <path>] [--seed <path>] [--output <path>]',
+    '  [--package-manager npm|pnpm|yarn|bun] [--overwrite <managed-path>] [--yes] [--json]',
+    'Init creates tokens and agent rules. Edited files conflict; --yes does not overwrite them.',
+  ],
+  add: [
+    'npx werewolf-ui add <name...> [--cwd <path>] [--package-manager npm|pnpm|yarn|bun]',
+    '  [--overwrite <component-path>] [--yes] [--json]',
+    'Add preserves custom themes and refuses differing components without explicit overwrite.',
+  ],
+  theme: [
+    'npx werewolf-ui theme [--accent <hex>] [--gray-tint <0..1>] [--radius-base <preset|px>]',
+    '  [--cwd <path>] [--overwrite <generated-path>] [--yes] [--json]',
+    'Theme preserves omitted choices and seed metadata. Edited CSS requires explicit overwrite.',
+  ],
+  lint: [
+    'npx werewolf-ui lint [paths...] [--cwd <path>] [--fix] [--yes] [--json]',
+    'Lint checks static styling. --fix applies proven edits; ambiguous errors remain diagnostics.',
+  ],
+  mcp: [
+    'npx werewolf-ui mcp [--cwd <path>] [--yes] [--json]',
+    'MCP uses the current directory by default. Select an existing directory; init is optional.',
+    'MCP stdout is protocol traffic even with --json. Startup errors use stderr.',
+  ],
+  docs: [
+    'npx werewolf-ui docs [component] [--yes] [--json]',
+    'Docs prints a component page URL, or the installation page without a name.',
+    'An interactive terminal also opens it. --json and non-interactive sessions never open a browser.',
+  ],
+};
+const COMMANDS = Object.keys(COMMAND_HELP);
+const COMMON_HELP = [
+  'No command prompts. --yes is accepted everywhere and never authorizes an overwrite.',
+  '--json prints exactly one result document on stdout; mcp streams protocol traffic instead.',
+  'Exit codes: 0 success, 1 operational failure or lint errors, 2 invalid arguments or project configuration, 130 cancelled.',
+];
+const formatHelp = ([usage, ...rest], prefix) => [prefix + usage, ...rest.map(line => line.startsWith('  ') ? '       ' + line : line)];
 const HELP = [
   'Werewolf CLI (local alpha)',
   'Usage: npx werewolf-ui --help | --version [--yes] [--json]',
-  '       npx werewolf-ui init [--cwd <path>] [--css <path>] [--seed <path>] [--output <path>]',
-  '         [--package-manager npm|pnpm|yarn|bun] [--overwrite <managed-path>] [--yes] [--json]',
-  'Init creates tokens and agent rules. Edited files conflict; --yes does not overwrite them.',
-  '       npx werewolf-ui add <name...> [--cwd <path>] [--package-manager npm|pnpm|yarn|bun]',
-  '         [--overwrite <component-path>] [--yes] [--json]',
-  'Add preserves custom themes and refuses differing components without explicit overwrite.',
-  '       npx werewolf-ui theme [--accent <hex>] [--gray-tint <0..1>] [--radius-base <preset|px>]',
-  '         [--cwd <path>] [--overwrite <generated-path>] [--yes] [--json]',
-  'Theme preserves omitted choices and seed metadata. Edited CSS requires explicit overwrite.',
-  '       npx werewolf-ui lint [paths...] [--cwd <path>] [--fix] [--yes] [--json]',
-  'Lint checks static styling. --fix applies proven edits; ambiguous errors remain diagnostics.',
-  '       npx werewolf-ui mcp [--cwd <path>] [--yes] [--json]',
-  'MCP uses the current directory by default. Select an existing directory; init is optional.',
-  'MCP stdout is protocol traffic even with --json. Startup errors use stderr.',
-  'Native export and docs commands are planned.',
+  '       npx werewolf-ui <command> --help',
+  ...Object.values(COMMAND_HELP).flatMap(lines => formatHelp(lines, '       ')),
+  ...COMMON_HELP,
+  'Native token export (tokens build) is planned.',
 ].join('\n');
+const commandHelp = command => [...formatHelp(COMMAND_HELP[command], 'Usage: '), ...COMMON_HELP].join('\n');
 const OPTIONS = { '--cwd': 'cwd', '--css': 'css', '--seed': 'seed', '--output': 'output', '--package-manager': 'packageManager' };
 
 const THEME_OPTIONS = { '--accent': 'accent', '--gray-tint': 'gray-tint', '--radius-base': 'radius-base' };
+const argumentError = message => new WerewolfError('WW_ARGUMENT', message, { exitCode: 2 });
 
 function parseArguments(argv) {
   const args = argv.filter(arg => arg !== '--yes' && arg !== '--json');
   const command = args[0] === '--version' ? 'version' : args[0] === '--help' || args[0] === '-h' || !args.length ? 'help' : args[0];
   if (['help', 'version'].includes(command) && args.length <= 1 && (!args.length || args[0].startsWith('-'))) return { command };
-  if (!['init', 'add', 'theme', 'lint', 'mcp'].includes(command)) throw new WerewolfError('WW_COMMAND', `Unsupported command or arguments: ${args.join(' ')}. Run npx werewolf-ui --help.`, { exitCode: 2 });
-  const options = { command, overrides: {}, overwrite: [], names: [], choices: {}, paths: [], fix: false };
+  if (!COMMANDS.includes(command)) throw new WerewolfError('WW_COMMAND', `Unsupported command or arguments: ${args.join(' ')}. Run npx werewolf-ui --help.`, { exitCode: 2 });
+  if (args.slice(1).some(arg => arg === '--help' || arg === '-h')) return { command: 'help', topic: command };
+  const help = `Run npx werewolf-ui ${command} --help.`;
+  const options = { command, json: argv.includes('--json'), overrides: {}, overwrite: [], names: [], choices: {}, paths: [], fix: false };
   const seen = new Set();
   for (let index = 1; index < args.length; index++) {
     const flag = args[index];
-    if (command === 'mcp' && flag !== '--cwd') throw new WerewolfError('WW_ARGUMENT', `Unknown mcp option: ${flag}. Run npx werewolf-ui --help.`, { exitCode: 2 });
+    if (command === 'docs') {
+      if (flag.startsWith('-')) throw argumentError(`Unknown docs option: ${flag}. ${help}`);
+      if (options.name !== undefined) throw argumentError(`Choose at most one component: npx werewolf-ui docs ${options.name}.`);
+      options.name = flag;
+      continue;
+    }
+    if (command === 'mcp' && flag !== '--cwd') throw argumentError(`Unknown mcp option: ${flag}. ${help}`);
     if (command === 'lint') {
       if (!flag.startsWith('-')) { options.paths.push(flag); continue; }
-      if (!['--cwd', '--fix'].includes(flag) || seen.has(flag)) throw new WerewolfError('WW_ARGUMENT', `Unknown or repeated lint option: ${flag}. Run npx werewolf-ui --help.`, { exitCode: 2 });
+      if (!['--cwd', '--fix'].includes(flag) || seen.has(flag)) throw argumentError(`Unknown or repeated lint option: ${flag}. ${help}`);
       seen.add(flag);
       if (flag === '--fix') { options.fix = true; continue; }
       const value = args[++index];
-      if (!value || value.startsWith('-')) throw new WerewolfError('WW_ARGUMENT', '--cwd requires one directory.', { exitCode: 2 });
+      if (!value || value.startsWith('-')) throw argumentError('--cwd requires one directory.');
       options.cwd = value;
       continue;
     }
     if (command === 'add' && !flag.startsWith('-')) { options.names.push(flag); continue; }
-    if (command === 'add' && !['--cwd', '--package-manager', '--overwrite'].includes(flag)) throw new WerewolfError('WW_ARGUMENT', `Unknown add option: ${flag}. Run npx werewolf-ui --help.`, { exitCode: 2 });
-    if (command === 'theme' && !['--cwd', '--overwrite', ...Object.keys(THEME_OPTIONS)].includes(flag)) throw new WerewolfError('WW_ARGUMENT', `Unknown theme option: ${flag}. Run npx werewolf-ui --help.`, { exitCode: 2 });
-    if (!Object.hasOwn(OPTIONS, flag) && !(command === 'theme' && Object.hasOwn(THEME_OPTIONS, flag)) && flag !== '--overwrite') throw new WerewolfError('WW_ARGUMENT', `Unknown ${command} option: ${flag}. Run npx werewolf-ui --help.`, { exitCode: 2 });
+    if (command === 'add' && !['--cwd', '--package-manager', '--overwrite'].includes(flag)) throw argumentError(`Unknown add option: ${flag}. ${help}`);
+    if (command === 'theme' && !['--cwd', '--overwrite', ...Object.keys(THEME_OPTIONS)].includes(flag)) throw argumentError(`Unknown theme option: ${flag}. ${help}`);
+    if (!Object.hasOwn(OPTIONS, flag) && !(command === 'theme' && Object.hasOwn(THEME_OPTIONS, flag)) && flag !== '--overwrite') throw argumentError(`Unknown ${command} option: ${flag}. ${help}`);
     const value = args[++index];
-    if (!value || value.startsWith('--') || (flag !== '--overwrite' && seen.has(flag))) throw new WerewolfError('WW_ARGUMENT', `${flag} needs one explicit value and cannot be repeated.`, { exitCode: 2 });
+    if (!value || value.startsWith('--') || (flag !== '--overwrite' && seen.has(flag))) throw argumentError(`${flag} needs one explicit value and cannot be repeated.`);
     seen.add(flag);
     if (flag === '--overwrite') options.overwrite.push(value);
     else if (flag === '--cwd') options.cwd = value;
     else if (command === 'theme') options.choices[THEME_OPTIONS[flag]] = flag === '--gray-tint' ? (value.trim() ? Number(value) : NaN) : value;
     else options.overrides[OPTIONS[flag]] = value;
   }
-  if (command === 'add' && !options.names.length) throw new WerewolfError('WW_ARGUMENT', 'Choose one or more components: npx werewolf-ui add button input.', { exitCode: 2 });
-  if (command === 'theme' && !Object.keys(options.choices).length) throw new WerewolfError('WW_ARGUMENT', 'Choose at least one theme option: npx werewolf-ui theme --accent \"<hex>\".', { exitCode: 2 });
+  if (command === 'add' && !options.names.length) throw argumentError('Choose one or more components: npx werewolf-ui add button input.');
+  if (command === 'theme' && !Object.keys(options.choices).length) throw argumentError('Choose at least one theme option: npx werewolf-ui theme --accent "<hex>".');
   return options;
 }
 
 async function dispatch(options, io) {
-  if (options.command === 'help') return { help: HELP };
+  if (options.command === 'help') return { help: options.topic ? commandHelp(options.topic) : HELP };
   if (options.command === 'version') return { version: io.version ?? '0.1.0-alpha.0' };
   if (options.command === 'lint') checkCancellation(io.signal);
-  if (options.command === 'mcp') {
-    const core = io.core ?? await createCore({ dataUrl: io.dataUrl ?? new URL('../data/manifest.json', import.meta.url) });
-    return mcp({ core, projectRoot: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.') }, io);
-  }
+  const loadCore = () => io.core ?? createCore({ dataUrl: io.dataUrl ?? new URL('../data/manifest.json', import.meta.url) });
+  if (options.command === 'docs') return docs({ core: await loadCore(), name: options.name, json: options.json }, io);
+  if (options.command === 'mcp') return mcp({ core: await loadCore(), projectRoot: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.') }, io);
   const project = await detectProject({ cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), overrides: options.overrides });
-  const core = io.core ?? await createCore({ dataUrl: io.dataUrl ?? new URL('../data/manifest.json', import.meta.url) });
+  const core = await loadCore();
   if (options.command === 'lint') return lint({ project, core, paths: options.paths, fix: options.fix }, io);
   if (options.command === 'add') return add({ project, core, names: options.names, overwrite: options.overwrite }, io);
   if (options.command === 'theme') return theme({ project, core, choices: options.choices, overwrite: options.overwrite }, io);
@@ -97,9 +135,11 @@ export async function runCli(argv, io = {}) {
     const data = await dispatch(options, io);
     if (command === 'mcp') return { exitCode: data.exitCode, streaming: true };
     result = { schemaVersion: 1, command, ok: true, data, diagnostics: [] };
-    if (command === 'lint') {
+    if (command === 'lint' || command === 'docs') {
       result.diagnostics = result.data.diagnostics;
       delete result.data.diagnostics;
+    }
+    if (command === 'lint') {
       exitCode = result.diagnostics.some(item => item.severity === 'error' || item.code === 'WW_TRUNCATED') ? 1 : 0;
       result.ok = exitCode === 0;
     }

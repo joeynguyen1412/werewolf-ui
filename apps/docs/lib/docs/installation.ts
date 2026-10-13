@@ -136,6 +136,8 @@ export function installationDoc(lang: Lang): Doc {
           { type: "p", text: "Lint reports static styling and repairs only proven edits. Ambiguous colors remain errors with suggestions; dynamic styles remain warnings. It checks repaired content before writing and rolls back on write failure. Read coverage even when the exit code is zero." },
           { type: "code", lang: "bash", code: 'npx werewolf-ui mcp --cwd /absolute/path/to/app' },
           { type: "p", text: "Configure a compatible MCP client to launch that local process with an explicit existing root. It exposes read-only catalog, search, component, theme and lint tools. Stdout is protocol traffic even with --json; diagnostics use stderr. MCP never installs, fixes or writes consumer files. See docs/mcp.md in the repository for the client-neutral configuration and verified client boundary." },
+          { type: "code", lang: "bash", code: "npx werewolf-ui docs button\nnpx werewolf-ui add --help" },
+          { type: "p", text: "Docs prints the page URL for a component, or this installation page without a name, and opens it only in an interactive terminal. Each command prints its own options with --help." },
           { type: "p", text: "Theme preserves omitted choices and seed metadata; --yes never overwrites user edits. Edited generated CSS requires its exact --overwrite path. Add preserves existing theme bytes and refuses differing components, including dependencies, without explicit component overwrite. Read the CLI README for rollback limits and local tarball instructions." },
         ],
       },

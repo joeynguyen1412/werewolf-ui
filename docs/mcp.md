@@ -1,6 +1,6 @@
 # Local MCP tools
 
-The local CLI alpha includes a stdio server with five read-only tools. D1 handlers and D2 transport ship on main through PRs #131 and #132. D3 packed equivalence and connection documentation are implemented in this PR, pending review. The npm package is not published. Component APIs remain draft.
+The local CLI alpha includes a stdio server with five read-only tools. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The npm package is not published. Component APIs remain draft.
 
 ## Connect an installed local package
 
