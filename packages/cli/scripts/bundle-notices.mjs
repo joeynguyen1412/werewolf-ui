@@ -26,7 +26,7 @@ async function packageRoot(input) {
 }
 
 async function licenseDocuments(directory) {
-  const names = (await fs.readdir(directory)).filter(name => /^(?:license|notice|copying|copyrightnotice|third-party-notices|thirdpartynoticetext)(?:\.|$)/i.test(name)).sort();
+  const names = (await fs.readdir(directory)).filter(name => /^(?:license|notice|copying|copyrightnotice|third-party-notices|thirdpartynoticetext)(?:[._-]|$)/i.test(name)).sort();
   return Promise.all(names.map(async name => `${name}\n${await fs.readFile(path.join(directory, name), 'utf8')}`));
 }
 
