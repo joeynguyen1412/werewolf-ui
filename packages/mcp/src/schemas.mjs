@@ -1,0 +1,72 @@
+import { z } from 'zod';
+import { RULE_CODES } from '../../core/src/lint/rules.mjs';
+
+const nonempty = z.string().min(1).regex(/\S/, 'Must contain non-whitespace text.');
+const version = nonempty;
+const status = z.enum(['draft', 'stable', 'deprecated']);
+const pagination = { cursor: nonempty.optional(), limit: z.number().int().min(1).max(50).optional() };
+const seed = z.strictObject({
+  accent: z.string().regex(/^#(?:[\da-f]{3}|[\da-f]{6})$/i).optional(),
+  'gray-tint': z.number().min(0).max(1).optional(),
+  'radius-base': z.union([z.enum(['sharp', 'default', 'pill']),
+    z.string().regex(/^(?:\d+(?:\.\d+)?|\.\d+)px$/).refine(value => Number.isFinite(Number(value.slice(0, -2))), 'Use a finite non-negative px value.')]).optional(),
+});
+const sourceFile = z.strictObject({ path: nonempty.describe('Display label only; never read from disk.'),
+  content: z.string().max(1048576).refine(value => Buffer.byteLength(value, 'utf8') <= 1048576, 'Source exceeds 1 MiB.') });
+
+export const inputSchemas = Object.freeze({
+  list_components: z.strictObject({ category: nonempty.optional(), status: status.optional(), ...pagination }),
+  search: z.strictObject({ query: nonempty.max(500), kind: z.enum(['all', 'component', 'token', 'rule']).optional(), ...pagination }),
+  get_component: z.strictObject({ name: nonempty }),
+  generate_theme: z.strictObject({ seed }),
+  lint: z.strictObject({ files: z.array(sourceFile).max(500).optional(), paths: z.array(nonempty).min(1).max(500).optional(),
+    rules: z.array(z.enum(RULE_CODES)).optional() }).superRefine((value, ctx) => {
+    if ((value.files === undefined) === (value.paths === undefined)) ctx.addIssue({ code: 'custom', message: 'Supply exactly one of files or paths.' });
+    if (value.files && new Set(value.files.map(file => file.path)).size !== value.files.length) ctx.addIssue({ code: 'custom', message: 'File display labels must be unique.' });
+  }).meta({ oneOf: [{ required: ['files'], not: { required: ['paths'] } }, { required: ['paths'], not: { required: ['files'] } }] }),
+});
+
+const strings = z.array(z.string());
+const point = z.strictObject({ line: z.number().int().min(1), column: z.number().int().min(1) });
+const offsets = z.strictObject({ start: z.number().int().min(0), end: z.number().int().min(0) });
+const fix = z.strictObject({ start: z.number().int().min(0), end: z.number().int().min(0), replacement: z.string() });
+const diagnostic = z.strictObject({ code: nonempty, severity: z.enum(['error', 'warning']), message: nonempty,
+  file: z.string().optional(), offsets: offsets.optional(), range: z.strictObject({ start: point, end: point }).optional(),
+  suggestions: strings.max(3), fix: fix.nullable() });
+const spec = z.object({ name: nonempty, status, examples: z.array(z.object({ title: z.string(), code: z.string() }).passthrough()) }).passthrough();
+const summary = z.object({ name: nonempty, type: z.literal('registry:ui'), title: z.string(), description: z.string(),
+  categories: strings, dependencies: strings, registryDependencies: strings, status, spec,
+  usage: z.strictObject({ when: strings, whenNot: strings }) }).passthrough();
+const file = z.strictObject({ path: nonempty, content: z.string(), type: nonempty, target: nonempty.optional() });
+const page = item => z.strictObject({ dataVersion: version, items: z.array(item).max(50), nextCursor: nonempty.nullable() });
+const searchRecord = z.strictObject({ kind: z.enum(['component', 'token', 'rule']), name: nonempty,
+  description: z.string(), title: z.string().optional(), categories: strings.optional(), score: z.number().int().min(1).max(3) });
+const tokenMap = z.record(z.string(), z.union([z.string(), z.number()]));
+const dataSchemas = {
+  list_components: page(summary),
+  search: page(searchRecord),
+  get_component: summary.extend({ files: z.array(file), rules: z.string(), dataVersion: version, installCommand: nonempty,
+    destinations: z.array(z.strictObject({ sourcePath: nonempty, target: nonempty })) }),
+  generate_theme: z.strictObject({ schemaVersion: z.literal(1), dataVersion: version, seed,
+    modes: z.strictObject({ dark: tokenMap, light: tokenMap }), touch: tokenMap,
+    artifacts: z.array(z.strictObject({ path: nonempty, content: z.string() })),
+    checks: z.array(z.object({ mode: z.enum(['dark', 'light']), token: nonempty, on: nonempty,
+      metric: nonempty, value: z.union([z.number(), z.string()]), min: z.union([z.number(), z.string()]), pass: z.boolean() }).passthrough()) }),
+  lint: z.strictObject({ schemaVersion: z.literal(1), dataVersion: version, checkedFiles: strings.max(500),
+    diagnostics: z.array(diagnostic).max(1000), coverage: z.strictObject({ staticSites: z.number().int().min(0),
+      dynamicSites: z.number().int().min(0), parseFailures: z.number().int().min(0), limitFailures: z.number().int().min(0) }) }),
+};
+
+function envelope(data) {
+  return z.strictObject({ schemaVersion: z.literal(1), dataVersion: version, ok: z.boolean(),
+    data: data.nullable(), diagnostics: z.array(diagnostic).max(1000) }).superRefine((value, ctx) => {
+    if (value.ok ? value.data === null || value.diagnostics.length !== 0 : value.data !== null || value.diagnostics.length === 0) {
+      ctx.addIssue({ code: 'custom', message: 'Success requires data and no envelope diagnostics; failure requires null data and diagnostics.' });
+    }
+  }).meta({ anyOf: [
+    { properties: { ok: { const: true }, data: { not: { type: 'null' } }, diagnostics: { maxItems: 0 } } },
+    { properties: { ok: { const: false }, data: { type: 'null' }, diagnostics: { minItems: 1 } } },
+  ] });
+}
+
+export const outputSchemas = Object.freeze(Object.fromEntries(Object.entries(dataSchemas).map(([name, data]) => [name, envelope(data)])));

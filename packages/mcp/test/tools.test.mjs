@@ -1,0 +1,138 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createCore } from '../../core/src/index.mjs';
+import { toolHandlers } from '../src/server.mjs';
+
+const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
+
+test('handlers expose exactly five core tools and report missing components', async () => {
+  const handlers = toolHandlers({ core, projectRoot: process.cwd() });
+  assert.deepEqual(Object.keys(handlers).sort(), ['generate_theme', 'get_component', 'lint', 'list_components', 'search']);
+  const found = await handlers.get_component({ name: 'button' });
+  assert.equal(found.structuredContent.data.spec.name, 'button');
+  const missing = await handlers.get_component({ name: 'not-a-component' });
+  assert.equal(missing.isError, true);
+  assert.equal(missing.structuredContent.diagnostics[0].code, 'WW_COMPONENT');
+});
+
+const handlers = toolHandlers({ core, projectRoot: '/display-only/root' });
+const invalidCases = [
+  ['list_components', { limit: 51 }, 'WW_ARGUMENT'],
+  ['list_components', { limit: 0 }, 'WW_ARGUMENT'],
+  ['list_components', { status: 'production' }, 'WW_ARGUMENT'],
+  ['list_components', { cwd: '/outside' }, 'WW_ARGUMENT'],
+  ['list_components', { cursor: 'stale' }, 'WW_CURSOR'],
+  ['search', { query: '' }, 'WW_ARGUMENT'],
+  ['search', { query: 'x'.repeat(501) }, 'WW_ARGUMENT'],
+  ['search', { query: 'button', kind: 'file' }, 'WW_ARGUMENT'],
+  ['get_component', { name: 'button', extra: true }, 'WW_ARGUMENT'],
+  ['generate_theme', { seed: { accent: 'invalid' } }, 'WW_SEED'],
+  ['generate_theme', { seed: { density: 'compact' } }, 'WW_SEED'],
+  ['generate_theme', { seed: { 'gray-tint': 2 } }, 'WW_SEED'],
+  ['generate_theme', { seed: {}, out: 'tokens' }, 'WW_ARGUMENT'],
+  ['lint', {}, 'WW_ARGUMENT'],
+  ['lint', { files: [], paths: [] }, 'WW_ARGUMENT'],
+  ['lint', { files: [], fix: true }, 'WW_ARGUMENT'],
+  ['lint', { paths: ['src/App.tsx'] }, 'WW_UNAVAILABLE'],
+  ['lint', { files: Array.from({ length: 501 }, (_, i) => ({ path: `${i}.tsx`, content: '' })) }, 'WW_LIMIT'],
+  ['lint', { files: [{ path: 'a.tsx', content: 'é'.repeat(524289) }] }, 'WW_LIMIT'],
+  ['lint', { files: [{ path: 'a.tsx', content: '' }, { path: 'a.tsx', content: '' }] }, 'WW_ARGUMENT'],
+  ['lint', { files: [], rules: ['WW_NOT_A_RULE'] }, 'WW_ARGUMENT'],
+];
+for (const [index, [name, args, code]] of invalidCases.entries()) {
+  test(`${name} invalid case ${index} returns ${code}`, async () => {
+    const result = await handlers[name](args);
+    assert.equal(result.isError, true);
+    assert.equal(result.structuredContent.ok, false);
+    assert.equal(result.structuredContent.data, null);
+    assert.equal(result.structuredContent.diagnostics[0].code, code);
+    assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
+  });
+}
+
+test('five tools return unchanged core data inside one versioned envelope', async () => {
+  const files = [{ path: '/missing/display.tsx', content: 'export const App = () => <div className="p-4" />;' }];
+  for (const [name, args, direct] of [
+    ['list_components', {}, await core.listComponents({})],
+    ['search', { query: 'button' }, await core.search({ query: 'button' })],
+    ['get_component', { name: 'button' }, { ...await core.getComponent({ name: 'button' }), installCommand: 'npx werewolf-ui add button',
+      destinations: [
+        { sourcePath: 'registry/werewolf/lib/utils.ts', target: 'lib/utils.ts' },
+        { sourcePath: 'dist/tokens/web/tailwind.css', target: 'styles/werewolf.css' },
+        { sourcePath: 'registry/werewolf/ui/button.tsx', target: 'components/ui/button.tsx' },
+      ] }],
+    ['generate_theme', { seed: {} }, await core.generateTheme({ seed: {} })],
+    ['lint', { files }, await core.lint({ files, options: {} })],
+  ]) {
+    const result = await handlers[name](args);
+    assert.equal(result.isError, undefined);
+    assert.deepEqual(result.structuredContent, { schemaVersion: 1, dataVersion: core.dataVersion, ok: true, data: direct, diagnostics: [] });
+    assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
+  }
+});
+
+test('missing component suggestions are bounded and useful', async () => {
+  const result = await handlers.get_component({ name: 'buton' });
+  const names = result.structuredContent.diagnostics[0].suggestions;
+  assert.ok(names.includes('button'));
+  assert.ok(names.length <= 3);
+});
+
+test('catalog paths preserve draft status and install command', async () => {
+  const data = (await handlers.get_component({ name: 'button' })).structuredContent.data;
+  assert.equal(data.status, 'draft');
+  assert.match(data.installCommand, /^npx werewolf-ui /);
+  assert.ok(data.files.every(file => !file.path.startsWith('/') && !file.path.includes('..')));
+  assert.ok(data.files.some(file => file.target === 'styles/werewolf.css'));
+  assert.ok(data.destinations.some(file => file.sourcePath === 'registry/werewolf/ui/button.tsx' && file.target === 'components/ui/button.tsx'));
+});
+
+test('every packaged component and search kind produces valid data', async () => {
+  const catalog = await core.listComponents({ limit: 50 });
+  for (const { name } of catalog.items) {
+    const result = await handlers.get_component({ name });
+    assert.equal(result.structuredContent.ok, true, name);
+    assert.equal(result.structuredContent.data.spec.name, name);
+  }
+  for (const [kind, query] of [['component', 'button'], ['token', 'color'], ['rule', 'text']]) {
+    const result = await handlers.search({ kind, query });
+    assert.equal(result.structuredContent.ok, true);
+    assert.ok(result.structuredContent.data.items.length > 0);
+    assert.ok(result.structuredContent.data.items.every(item => item.kind === kind));
+  }
+});
+
+test('lint accepts exact file-count and UTF-8 byte boundaries', async () => {
+  const files = Array.from({ length: 500 }, (_, i) => ({ path: `${i}.tsx`, content: '' }));
+  files[0].content = ' '.repeat(1048576);
+  const result = await handlers.lint({ files });
+  assert.equal(result.structuredContent.ok, true);
+  assert.equal(result.structuredContent.data.checkedFiles.length, 500);
+  assert.equal(result.structuredContent.data.coverage.limitFailures, 0);
+});
+
+test('lint preserves diagnostic truncation and explicit coverage failures', async () => {
+  const content = `const App = () => <>${'<div className="dark:bg-accent" />'.repeat(1001)}</>;`;
+  const result = await handlers.lint({ files: [{ path: 'App.tsx', content }] });
+  assert.equal(result.structuredContent.ok, true);
+  assert.equal(result.structuredContent.data.diagnostics.length, 1000);
+  assert.ok(result.structuredContent.data.diagnostics.some(d => d.code === 'WW_TRUNCATED'));
+  const broken = await handlers.lint({ files: [{ path: 'bad.tsx', content: 'const App = () => <div' }] });
+  assert.equal(broken.structuredContent.data.coverage.parseFailures, 1);
+  assert.ok(broken.structuredContent.data.diagnostics.some(d => d.code === 'WW_PARSE'));
+});
+
+test('paging cursors reject changed filters', async () => {
+  const first = await handlers.list_components({ status: 'draft', limit: 1 });
+  const cursor = first.structuredContent.data.nextCursor;
+  const second = await handlers.list_components({ status: 'draft', cursor, limit: 1 });
+  assert.notEqual(first.structuredContent.data.items[0].name, second.structuredContent.data.items[0].name);
+  assert.equal((await handlers.list_components({ status: 'stable', cursor })).structuredContent.diagnostics[0].code, 'WW_CURSOR');
+});
+
+test('rule filtering preserves core data', async () => {
+  const files = [{ path: 'App.tsx', content: 'export const App = () => <div className="p-4 dark:bg-red-500" />;' }];
+  const result = await handlers.lint({ files, rules: ['WW_SPACING'] });
+  assert.deepEqual(result.structuredContent.data, await core.lint({ files, options: { rules: ['WW_SPACING'] } }));
+  assert.ok(result.structuredContent.data.diagnostics.every(d => d.code === 'WW_SPACING'));
+});
