@@ -33,7 +33,7 @@ const invalidCases = [
   ['lint', {}, 'WW_ARGUMENT'],
   ['lint', { files: [], paths: [] }, 'WW_ARGUMENT'],
   ['lint', { files: [], fix: true }, 'WW_ARGUMENT'],
-  ['lint', { paths: ['src/App.tsx'] }, 'WW_UNAVAILABLE'],
+  ['lint', { paths: ['src/App.tsx'] }, 'WW_PATH'],
   ['lint', { files: Array.from({ length: 501 }, (_, i) => ({ path: `${i}.tsx`, content: '' })) }, 'WW_LIMIT'],
   ['lint', { files: [{ path: 'a.tsx', content: 'é'.repeat(524289) }] }, 'WW_LIMIT'],
   ['lint', { files: [{ path: 'a.tsx', content: '' }, { path: 'a.tsx', content: '' }] }, 'WW_ARGUMENT'],

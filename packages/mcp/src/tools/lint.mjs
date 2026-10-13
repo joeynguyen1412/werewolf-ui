@@ -1,12 +1,14 @@
 import { validatedHandler } from '../result.mjs';
+import { checkCancellation } from '../../../core/src/project-files.mjs';
+import { readLintPaths, mergeReadDiagnostics } from '../project-files.mjs';
 
-export function lint(core) {
-  return validatedHandler('lint', core, ({ files, paths, rules }) => {
-    if (paths !== undefined) {
-      const error = new Error('Disk-backed lint is unavailable in D1. Submit files with source content.');
-      error.code = 'WW_UNAVAILABLE';
-      throw error;
-    }
-    return core.lint({ files, options: rules === undefined ? {} : { rules } });
+export function lint(core, projectRoot) {
+  return validatedHandler('lint', core, async ({ files, paths, rules }, { signal }) => {
+    checkCancellation(signal);
+    const loaded = paths === undefined ? null : await readLintPaths({ root: projectRoot, paths, signal });
+    checkCancellation(signal);
+    const report = await core.lint({ files: loaded?.files ?? files, options: rules === undefined ? {} : { rules } });
+    checkCancellation(signal);
+    return loaded ? mergeReadDiagnostics(report, loaded) : report;
   });
 }
