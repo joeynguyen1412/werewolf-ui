@@ -309,7 +309,7 @@ Define `packedConsumer` to pack/install/build the real fixture and expose `{cli(
 - [x] Add the tarball tests and real fixture pages, then run `npm run build:cli` and `npm run test:consumers`; require failures before closing remaining packaging/integration gaps.
 - [x] Check package contents with `npm pack --dry-run --json -w werewolf-ui`; allow only executables, data, README and license notices. Verify no unpublished workspace dependencies in public metadata.
 - [x] Run `npm test`, docs typecheck/build, token build, packed-consumer and MCP transport checks. Record actual totals, skips and matrix limitations. Check `git diff --check` and em-dash absence.
-- [ ] Review all feature branch changes, rerun checks affected by fixes, and open draft PR E with pass counts, dependency licenses and `Do not merge before Chief of Staff review`.
+- [x] Review all feature branch changes, rerun checks affected by fixes, and open draft PR E with pass counts, dependency licenses and `Do not merge before Chief of Staff review`. E3 is [draft PR #136](https://github.com/joeynguyen1412/werewolf-ui/pull/136); final-head CI/Preview follow-through is recorded in that PR.
 - [x] Verify npm package-name availability and owner authentication using read-only commands. Prepare version, provenance, package access and changelog for owner review; do not run publish without explicit authorization. Checks find an existing 0.0.0 package, no alpha.0 version and E401 authentication; access remains unverified and private stays true.
 - [ ] After owner approval, publish the reviewed artifact and verify a clean public install of the released version. Record the actual version and replace documentation's illustrative version label with it.
 
