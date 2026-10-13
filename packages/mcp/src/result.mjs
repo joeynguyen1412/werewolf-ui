@@ -17,7 +17,7 @@ function invalidCode(name, issues) {
 }
 
 export function validatedHandler(name, core, operation) {
-  return async function handle(args = {}) {
+  return async function handle(args = {}, context = {}) {
     const parsed = inputSchemas[name].safeParse(args);
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
@@ -25,7 +25,7 @@ export function validatedHandler(name, core, operation) {
     }
     let value;
     try {
-      const data = await operation(parsed.data);
+      const data = await operation(parsed.data, context);
       value = result({ schemaVersion: 1, dataVersion: core.dataVersion, ok: true, data, diagnostics: [] });
     } catch (error) {
       // Unexpected failures are sanitized at the adapter boundary, never returned as raw stacks.

@@ -2,7 +2,7 @@
 
 Local alpha under review. This package is not published.
 
-## Consumer lint (C3, pending review)
+## Consumer lint (C3, shipped in PR #129)
 
 After installing the local tarball, select the supported app with `--cwd`:
 
@@ -303,3 +303,9 @@ See [B4 evidence](../../docs/evidence/cli-theme-b4/README.md) for rendered contr
 and check results. The real four-manager and OS release matrix remains E3.
 
 Proprietary. All rights reserved.
+
+## MCP stdio launch (D2, pending review)
+
+After installing the local tarball, run `npx werewolf-ui mcp --cwd ./my-app`. The default root is the current directory. Any existing directory is sufficient; init and framework detection are not required. The command accepts --yes and --json, but stdout always contains protocol traffic. Startup failures use stderr and exit codes.
+
+The server exposes exactly five read-only tools. Lint accepts submitted content or explicit source files under the canonical root, with the same file, byte and diagnostic limits as core lint. Directory/glob inputs and symlinks are rejected. No installation, fixes or consumer config execution occurs. EOF drains responses; signals and broken input close with bounded cleanup. See [the private MCP workspace](../mcp/README.md) for lifecycle details. CLI/MCP equivalence and external client documentation remain D3.

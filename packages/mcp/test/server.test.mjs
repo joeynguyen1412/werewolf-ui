@@ -58,7 +58,7 @@ test('SDK calls preserve stable operational diagnostics', { timeout: 10000 }, as
     ['get_component', { name: 'missing' }, 'WW_COMPONENT'],
     ['generate_theme', { seed: { accent: 'bad' } }, 'WW_SEED'],
     ['list_components', { cursor: 'stale' }, 'WW_CURSOR'],
-    ['lint', { paths: ['App.tsx'] }, 'WW_UNAVAILABLE'],
+    ['lint', { paths: ['App.tsx'] }, 'WW_PATH'],
     ['lint', { files: [], paths: ['App.tsx'] }, 'WW_ARGUMENT'],
   ]) {
     const result = await client.callTool({ name, arguments: args });

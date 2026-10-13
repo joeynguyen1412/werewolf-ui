@@ -6,6 +6,7 @@ import { init } from './commands/init.mjs';
 import { add } from './commands/add.mjs';
 import { theme } from './commands/theme.mjs';
 import { lint } from './commands/lint.mjs';
+import { mcp } from './commands/mcp.mjs';
 import { checkCancellation } from '../../core/src/project-files.mjs';
 import { writeOutput } from './output.mjs';
 
@@ -23,7 +24,10 @@ const HELP = [
   'Theme preserves omitted choices and seed metadata. Edited CSS requires explicit overwrite.',
   '       npx werewolf-ui lint [paths...] [--cwd <path>] [--fix] [--yes] [--json]',
   'Lint checks static styling. --fix applies proven edits; ambiguous errors remain diagnostics.',
-  'Native export, docs and MCP commands are planned.',
+  '       npx werewolf-ui mcp [--cwd <path>] [--yes] [--json]',
+  'MCP uses the current directory by default. Select an existing directory; init is optional.',
+  'MCP stdout is protocol traffic even with --json. Startup errors use stderr.',
+  'Native export and docs commands are planned.',
 ].join('\n');
 const OPTIONS = { '--cwd': 'cwd', '--css': 'css', '--seed': 'seed', '--output': 'output', '--package-manager': 'packageManager' };
 
@@ -33,11 +37,12 @@ function parseArguments(argv) {
   const args = argv.filter(arg => arg !== '--yes' && arg !== '--json');
   const command = args[0] === '--version' ? 'version' : args[0] === '--help' || args[0] === '-h' || !args.length ? 'help' : args[0];
   if (['help', 'version'].includes(command) && args.length <= 1 && (!args.length || args[0].startsWith('-'))) return { command };
-  if (!['init', 'add', 'theme', 'lint'].includes(command)) throw new WerewolfError('WW_COMMAND', `Unsupported command or arguments: ${args.join(' ')}. Run npx werewolf-ui --help.`, { exitCode: 2 });
+  if (!['init', 'add', 'theme', 'lint', 'mcp'].includes(command)) throw new WerewolfError('WW_COMMAND', `Unsupported command or arguments: ${args.join(' ')}. Run npx werewolf-ui --help.`, { exitCode: 2 });
   const options = { command, overrides: {}, overwrite: [], names: [], choices: {}, paths: [], fix: false };
   const seen = new Set();
   for (let index = 1; index < args.length; index++) {
     const flag = args[index];
+    if (command === 'mcp' && flag !== '--cwd') throw new WerewolfError('WW_ARGUMENT', `Unknown mcp option: ${flag}. Run npx werewolf-ui --help.`, { exitCode: 2 });
     if (command === 'lint') {
       if (!flag.startsWith('-')) { options.paths.push(flag); continue; }
       if (!['--cwd', '--fix'].includes(flag) || seen.has(flag)) throw new WerewolfError('WW_ARGUMENT', `Unknown or repeated lint option: ${flag}. Run npx werewolf-ui --help.`, { exitCode: 2 });
@@ -69,6 +74,10 @@ async function dispatch(options, io) {
   if (options.command === 'help') return { help: HELP };
   if (options.command === 'version') return { version: io.version ?? '0.1.0-alpha.0' };
   if (options.command === 'lint') checkCancellation(io.signal);
+  if (options.command === 'mcp') {
+    const core = io.core ?? await createCore({ dataUrl: io.dataUrl ?? new URL('../data/manifest.json', import.meta.url) });
+    return mcp({ core, projectRoot: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.') }, io);
+  }
   const project = await detectProject({ cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), overrides: options.overrides });
   const core = io.core ?? await createCore({ dataUrl: io.dataUrl ?? new URL('../data/manifest.json', import.meta.url) });
   if (options.command === 'lint') return lint({ project, core, paths: options.paths, fix: options.fix }, io);
@@ -85,7 +94,9 @@ export async function runCli(argv, io = {}) {
   try {
     const options = parseArguments(argv);
     command = options.command;
-    result = { schemaVersion: 1, command, ok: true, data: await dispatch(options, io), diagnostics: [] };
+    const data = await dispatch(options, io);
+    if (command === 'mcp') return { exitCode: data.exitCode, streaming: true };
+    result = { schemaVersion: 1, command, ok: true, data, diagnostics: [] };
     if (command === 'lint') {
       result.diagnostics = result.data.diagnostics;
       delete result.data.diagnostics;
@@ -97,6 +108,6 @@ export async function runCli(argv, io = {}) {
     result = { schemaVersion: 1, command, ok: false, data: null,
       diagnostics: [{ code: cause.code?.startsWith('WW_') ? cause.code : 'WW_IO', message: cause.message, ...(cause.details ? { details: cause.details } : {}) }] };
   }
-  if (io.stdout && io.stderr) writeOutput(result, { json: argv.includes('--json'), stdout: io.stdout, stderr: io.stderr });
+  if (io.stdout && io.stderr) writeOutput(result, { json: command !== 'mcp' && argv.includes('--json'), stdout: io.stdout, stderr: io.stderr });
   return { exitCode, result };
 }

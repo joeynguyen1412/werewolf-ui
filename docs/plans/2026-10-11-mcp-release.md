@@ -1,6 +1,6 @@
 # MCP and release implementation plan
 
-> For agentic workers: use inline finishing-execution, one task and review at a time. Consume reviewed A-C interfaces. D1 is implemented in this PR, pending review. D2-E3 implementation checkboxes remain open; publication requires separate approval.
+> For agentic workers: use inline finishing-execution, one task and review at a time. Consume reviewed A-C interfaces. D1 shipped through PR #131. D2 is implemented in this PR, pending review. D3-E3 implementation checkboxes remain open; publication requires separate approval.
 
 **Goal:** expose five consistent local MCP tools and complete the CLI release candidate with packed-consumer evidence.
 
@@ -145,10 +145,12 @@ Use the SDK client for substantive integration tests, with a deadline and `t.aft
 
 Add path tests for `../outside.tsx`, absolute paths, encoded traversal strings treated literally, escaping symlinks, invalid extensions and size limits. Confirm supplied content never attempts to read its display path. Add clean SIGTERM and broken-input tests.
 
-- [ ] Add failures and run `npm run build -w werewolf-ui`, then `npm test -w @werewolf-ui/mcp -- test/stdio.test.mjs test/path-policy.test.mjs` and CLI launch tests.
-- [ ] Implement lifecycle and scoped reads; propagate cancellation and stable errors without raw stacks in normal tool content.
-- [ ] Require SDK initialization, exact tools/list, successful calls and clean shutdown from the bundled CLI.
-- [ ] Commit `feat(mcp): launch local stdio server with scoped file access`.
+- [x] Add failures and run `npm run build -w werewolf-ui`, then `npm test -w @werewolf-ui/mcp -- test/stdio.test.mjs test/path-policy.test.mjs` and CLI launch tests.
+- [x] Implement lifecycle and scoped reads; propagate cancellation and stable errors without raw stacks in normal tool content.
+- [x] Require SDK initialization, exact tools/list, successful calls and clean shutdown from the bundled CLI.
+- [x] Commit `feat(mcp): launch local stdio server with scoped file access`.
+
+**D2 implementation note (2026-10-13):** Uses the installed SDK stdio entry and public callbacks, with explicit EOF draining and bounded cleanup. Scoped file reads retain C3 diagnostics and coverage; supplied content stays disk-free. CLI streaming stdout and bundled/installed SDK calls are exercised. [Evidence](../evidence/mcp-stdio-d2/README.md). Stop before D3 for Joey review.
 
 ## Task D3: CLI/MCP equivalence and real client documentation
 
