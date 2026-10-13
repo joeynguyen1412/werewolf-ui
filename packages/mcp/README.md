@@ -42,7 +42,7 @@ Tests exercise pure handlers, limits, errors, every packaged component, and five
 
 ## Local streaming command
 
-After building and installing the local alpha package, launch `npx werewolf-ui mcp [--cwd <path>] [--yes] [--json]`. Publication remains planned; this command does not claim an available public npm release. The root defaults to the current directory, may be empty, and does not require init, framework detection or consumer config execution. Theme generation returns artifacts without writing them.
+Launch `npx werewolf-ui mcp [--cwd <path>] [--yes] [--json]` from the published alpha (`werewolf-ui@0.1.0-alpha.0`) or a locally installed build. The root defaults to the current directory, may be empty, and does not require init, framework detection or consumer config execution. Theme generation returns artifacts without writing them.
 
 MCP is a streaming exception to CLI JSON formatting: stdout contains protocol JSON only, including when --json is present. Invalid arguments, missing assets and invalid roots fail on stderr before connection. Normal tools preserve the D1 structured result contract. Lint execution success can still contain source errors or partial coverage in data.
 
