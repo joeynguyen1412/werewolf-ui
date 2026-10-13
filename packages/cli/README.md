@@ -57,13 +57,13 @@ The portable token writer shipped in PR #119. B1 project detection, config,
 path policy and package-manager adapters shipped in PR #120. B2 idempotent init
 and reversible consumer writes shipped in PR #121. B3 component installation
 shipped in PR #123. B4 persistent themes shipped in PR #124. C1/C2 extraction
-and source-only rules shipped in PR #126/#128. C3 consumer lint is implemented
-in this PR, pending review.
+and source-only rules shipped in PR #126/#128. C3 consumer lint shipped in PR #129.
+D1/D2 MCP tools and stdio launch shipped in PR #131/#132.
 
-The local CLI supports help, version, init, add, theme and lint with optional
-`--yes` and `--json`. C3 lint is pending review. Docs, native CLI export and MCP
-commands remain planned. An unavailable
-command returns `WW_COMMAND` and exit code 2.
+The local CLI supports help, version, init, add, theme, lint and mcp with optional
+`--yes` and `--json`. MCP stdout remains protocol traffic with either flag. Docs
+and native CLI export remain planned. An unavailable command returns `WW_COMMAND`
+and exit code 2.
 
 After building and installing the local tarball:
 
@@ -201,7 +201,7 @@ B3 add requires an initialized app. Missing config, seed or ownership record ret
 WW_NOT_INITIALIZED with the npx werewolf-ui init action. It resolves one or more
 component names and their registry dependencies in topological order, once per
 item. Utility and token registry items are local files, never external packages.
-Component APIs remain draft. C3 lint is pending review; MCP commands remain planned.
+Component APIs remain draft. C3 lint and D2 MCP launch ship on main; the package remains unpublished.
 
 Add maps UI, lib and hooks source into the configured compiler aliases and
 directories. It parses source and edits only module specifiers under the known
@@ -304,8 +304,22 @@ and check results. The real four-manager and OS release matrix remains E3.
 
 Proprietary. All rights reserved.
 
-## MCP stdio launch (D2, pending review)
+## MCP stdio launch
 
 After installing the local tarball, run `npx werewolf-ui mcp --cwd ./my-app`. The default root is the current directory. Any existing directory is sufficient; init and framework detection are not required. The command accepts --yes and --json, but stdout always contains protocol traffic. Startup failures use stderr and exit codes.
 
-The server exposes exactly five read-only tools. Lint accepts submitted content or explicit source files under the canonical root, with the same file, byte and diagnostic limits as core lint. Directory/glob inputs and symlinks are rejected. No installation, fixes or consumer config execution occurs. EOF drains responses; signals and broken input close with bounded cleanup. See [the private MCP workspace](../mcp/README.md) for lifecycle details. CLI/MCP equivalence and external client documentation remain D3.
+Configure this process entry in a compatible client's MCP settings. Replace both paths with the existing directory where the local package is installed:
+
+```json
+{
+  "command": "npx",
+  "args": ["--no-install", "werewolf-ui", "mcp", "--cwd", "/absolute/path/to/app"],
+  "cwd": "/absolute/path/to/app"
+}
+```
+
+The client must have Node 20+ and npx on its PATH. If it cannot set cwd, launch node with the absolute installed node_modules/werewolf-ui/dist/cli.mjs path, mcp, --cwd and the app path as separate arguments. Wrappers vary by client. Init never changes client settings. This local config does not fetch a public release; publication remains planned.
+
+The five names are list_components, search, get_component, generate_theme and lint. Successful tools return matching JSON text and structuredContent with schemaVersion, dataVersion, ok, data and diagnostics. Lint findings live in data.diagnostics; ok means the tool ran, rather than that the source is clean. Check coverage for dynamic or unread source. Theme returns artifacts without writing them.
+
+The server exposes exactly five read-only tools. Lint accepts submitted content or explicit source files under the canonical root, with the same file, byte and diagnostic limits as core lint. Directory/glob inputs and symlinks are rejected. No installation, fixes or consumer config execution occurs. EOF drains responses; signals and broken input close with bounded cleanup. See [local MCP connection and tool documentation](../../docs/mcp.md) for the local tarball process config, illustrative future published config, tool examples, result envelopes and troubleshooting. D2 ships in PR #132. D3 packed comparisons and configured CLI-client evidence are implemented in this PR, pending review; desktop application registration remains untested. MCP lint uses the packaged default seed, while CLI lint reads the consumer seed for color suggestions.

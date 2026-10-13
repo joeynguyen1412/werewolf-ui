@@ -1,0 +1,85 @@
+# Local MCP tools
+
+The local CLI alpha includes a stdio server with five read-only tools. D1 handlers and D2 transport ship on main through PRs #131 and #132. D3 packed equivalence and connection documentation are implemented in this PR, pending review. The npm package is not published. Component APIs remain draft.
+
+## Connect an installed local package
+
+Build and install the tarball as described in the [CLI README](../packages/cli/README.md). Node 20 or newer must be available to the client process. Configure this process entry in a compatible client's MCP settings:
+
+```json
+{
+  "command": "npx",
+  "args": ["--no-install", "werewolf-ui", "mcp", "--cwd", "/absolute/path/to/app"],
+  "cwd": "/absolute/path/to/app"
+}
+```
+
+Replace both paths with the existing directory where the local package is installed. `--no-install` keeps this configuration from fetching an unreviewed package. If the client cannot set a process working directory, use `command: "node"` with args containing the absolute installed `node_modules/werewolf-ui/dist/cli.mjs` path, `mcp`, `--cwd` and the app path. Ensure Node is on that client's PATH, or use its absolute executable path. Configuration wrappers vary by client; the process entry is client-neutral. Add only this entry to the configuration you choose. Init never changes MCP settings.
+
+The configured root is canonicalized at launch and cannot be overridden by tool input. Omitting `--cwd` selects the process working directory, which may differ in a desktop client. Any existing directory works, including an empty one; framework detection and init are not required. Catalog, source, specs, tokens and design rules come from the installed package and work offline. This is a local process, with no hosted service or API key.
+
+The proposed future published entry is illustrative only:
+
+```json
+{
+  "command": "npx",
+  "args": ["--yes", "werewolf-ui@0.1.0-alpha.0", "mcp", "--cwd", "/absolute/path/to/app"]
+}
+```
+
+`0.1.0-alpha.0` is the proposed first alpha, not a verified public release. This entry is not runnable until publication. E3 must verify availability and replace it with the actual owner-approved version.
+
+## Five tools
+
+The following objects are tool arguments, rather than shell commands:
+
+| Tool | Example arguments | Result |
+| --- | --- | --- |
+| `list_components` | `{"status":"draft","limit":10}` | Versioned summaries, API status and `nextCursor` |
+| `search` | `{"query":"button","kind":"component","limit":10}` | Ranked component, token or rule records and `nextCursor` |
+| `get_component` | `{"name":"button"}` | Spec, source files, examples, usage, dependencies, rules, proposed destinations and install command |
+| `generate_theme` | `{"seed":{"accent":"#7c5cff","gray-tint":0.25,"radius-base":"8px"}}` | Dark/light token maps, touch overrides, artifact contents, contrast checks and data version |
+| `lint` | `{"paths":["src/App.tsx"]}` | Diagnostics, checked files and static/dynamic/parse/limit coverage |
+
+Pass a returned `nextCursor` back with the same search or list filters. Search query length is at most 500 characters; page size defaults to 10 and is at most 50. Unknown fields fail validation. Theme seed choices are optional inside the required `seed` object; omitted choices use packaged defaults. Theme never reads the consumer seed or persists output. Use the CLI theme command separately to update an initialized consumer app.
+
+Lint also accepts submitted source:
+
+```json
+{
+  "files": [{"path":"src/App.tsx","content":"const App = () => <div className=\"p-md text-text-primary\" />;"}],
+  "rules": ["WW_SPACING", "WW_TOKEN_UNKNOWN"]
+}
+```
+
+Supply exactly one of `files` or `paths`. A submitted file's path is only a display label and never triggers a disk read. The core supplied-source linter remains disk-free. Optional `rules` selects semantic rule codes; parser, unresolved-expression and limit diagnostics still describe incomplete coverage.
+
+Disk selections must be explicit relative source files: .js, .jsx, .ts, .tsx, .mjs or .css. Absolute paths, traversal, symlinks (including ancestors), directories and globs fail. Percent-encoded names are literal file names. Reads honor ignore policies and never execute source, imports or consumer configuration. Supported input is bounded to 500 files and 1 MiB of UTF-8 per file; output is bounded to 1,000 diagnostics, with a truncation warning. Protocol messages have a 10-MiB limit. Split large requests and inspect coverage rather than treating an empty diagnostic list as full runtime validation.
+
+## Results and CLI comparison
+
+Successful tools return identical JSON text in `content` and an object in `structuredContent`:
+
+```js
+{schemaVersion: 1, dataVersion, ok: true, data, diagnostics: []}
+```
+
+Operational failures set `isError: true` and return `ok: false`, `data: null` and stable diagnostics in the envelope. Every listed tool advertises strict input and output schemas. Do not confuse an envelope's `ok` with a clean lint report: source findings live in `data.diagnostics`, and coverage can disclose unexamined dynamic styles or failed reads. The CLI moves lint findings to its envelope diagnostics and exits 1 for errors or truncation. CLI write/fix metadata has no MCP equivalent.
+
+For identical source files with the packaged default seed and default rules, packed CLI lint and protocol lint retain the same complete diagnostic arrays, source ranges, suggestions, fixes, checked files, data version and coverage. The equivalence tests include parser failures, dynamic expressions, CSS, UTF-16 locations, ignored files, invalid UTF-8, oversized reads and diagnostic truncation. The CLI reads a consumer seed for color suggestions; MCP lint uses packaged defaults and has no seed parameter. Color suggestions can therefore differ in a customized app. Run CLI lint in that app when consumer-theme color suggestions are required.
+
+With identical seed choices, MCP theme data matches the installed core. CLI theme returns write metadata rather than token maps; its persisted CSS matches the complete returned artifact byte for byte. Tests independently extract both mode token maps and touch overrides from that CSS and compare them to MCP data. They also check that MCP leaves the consumer seed and CSS unchanged.
+
+## Process behavior and troubleshooting
+
+Stdout is protocol traffic only, even when `--json` is supplied. Logs and startup failures use stderr. A terminal launch waits for a client; it does not print a welcome message or act as an interactive prompt. Do not redirect stderr into stdout in the client configuration.
+
+Invalid options, missing assets and invalid roots fail before connection. `WW_PATH` means a selected root or source file cannot be read within scope. `WW_SEED` means invalid theme choices; `WW_ARGUMENT` means invalid tool input. `WW_LIMIT`, `WW_ENCODING` and `WW_TRUNCATED` disclose bounds or incomplete reads. Unexpected tool failures use sanitized `WW_INTERNAL`, without a raw stack. Inspect both the result envelope and lint data diagnostics.
+
+EOF drains responses with a two-second deadline, followed by at most two seconds for blocked close/output flushing. SIGINT/SIGTERM cancel pending requests and close normally. Protocol cancellation propagates to reads and checks around analysis; synchronous parsing/theme computation cannot be interrupted within one event-loop turn. Malformed JSON, invalid UTF-8, incomplete frames and broken pipes close with bounded `WW_PROTOCOL` stderr diagnostics. The server provides root confinement, not an OS sandbox.
+
+## Verified client boundary
+
+D3 connects an independent compatible CLI client to an installed tarball through the local process configuration above. Initialization negotiates protocol `2025-11-25`; tools/list exposes exactly five tools, all five calls work, supplied-source lint works and escaping paths fail. Consumer files and the session config stay unchanged. [D3 evidence](evidence/mcp-equivalence-d3/README.md) records the client package/version, configuration, results and reproduction steps.
+
+This verifies a configured CLI client. Persistent desktop/editor application registration is not tested, and no existing application settings are changed. Protocol negotiation can choose another supported version. Public npm availability and the wider OS/package-manager/client matrix remain E3 work.

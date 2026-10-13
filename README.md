@@ -2,7 +2,7 @@
 
 AI-agent-first design system for vibe coders. Tokens, components, CLI, MCP, docs and playground, built so an agent can generate UI that stays on-system.
 
-Status: v1 in planning. Not published yet.
+Status: local CLI/MCP alpha implemented on main. Component APIs remain draft. Not published yet.
 
 ## v1 scope
 - Handwritten React components, published as a registry (`@werewolf` namespace).
@@ -12,7 +12,7 @@ Status: v1 in planning. Not published yet.
 - MCP server with 5 tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint`.
 - Docs site (Next.js) generated from specs, with `llms.txt` and a `.md` version of every page.
 
-See [docs/DECISIONS.md](docs/DECISIONS.md).
+See [docs/DECISIONS.md](docs/DECISIONS.md), the [CLI README](packages/cli/README.md) and [local MCP documentation](docs/mcp.md).
 
 ## Layout
 - `tokens/` seed + alias tokens
