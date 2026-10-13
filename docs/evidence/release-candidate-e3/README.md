@@ -1,7 +1,8 @@
 # E3 release candidate evidence
 
-Implementation is pending review. E1 ships in #134 and E2 in #135. Base is
-origin/main b6b5125. Publication and production deployment are not performed.
+Implementation ships in #136, merge commit 4bb8398. E1 ships in #134 and E2 in
+#135. Base is origin/main b6b5125. Publication and production deployment are
+not performed.
 
 ## Fresh local checks
 
@@ -22,7 +23,7 @@ candidate is the Node 24 report's sha256 artifact. Earlier matrix tarballs
 precede a README clarification; their distinct hashes remain explicit. CI packs
 and tests the reviewed head again, and retains that head's exact artifacts.
 Reports, complete process logs, locks and screenshots remain in ignored
-dist/release. Linux/Windows claims require the final PR's passing checks.
+dist/release. Linux/Windows claims rest on the [final-head CI](#final-head-ci).
 
 ## Red/green checks
 
@@ -37,7 +38,8 @@ dist/release. Linux/Windows claims require the final PR's passing checks.
   handles this observed race; Node 20 and 24 process tests pass.
 - An exited launcher with a descendant retaining output pipes returns within
   the deadline. Failed tree lookup on Windows is an explicit cleanup error;
-  the regression cleans its own known descendant. Final Windows CI verifies it.
+  the regression cleans its own known descendant. Final Windows CI verifies it
+  after the fixture fix in [final-head CI](#final-head-ci).
 - The original focus assertion accepts a transparent outline; the negative
   experiment fails with Missing expected rejection. It now compares visible
   color, width and offset and must reject that mutation.
@@ -83,3 +85,20 @@ Full local checks now report 3,603 passed/45 skipped; Node 20 explicit globs
 sha256 as the already-tested final local npm candidate. The new Windows CI
 run must verify the actual host build and consumer checks; its reviewed-head
 result belongs in PR #136.
+
+## Final-head CI
+
+CI run 38417518175 at a5d3b1f builds the CLI on Windows, then fails one host
+process test on Node 20 and 24: the exited-launcher regression reports Missing
+expected rejection after about 70 ms. Windows ends a non-detached descendant
+together with its launcher, so the output pipes close before the deadline and
+the regression never reaches the exited-launcher path. Commit 72f0384 starts
+that descendant detached on Windows only. The runner itself is unchanged, and
+POSIX keeps the same fixture. Local macOS process tests pass 5 of 5.
+
+CI run 38418878570 at final head 72f0384 passes all nine jobs: full tests on
+Node 20 and 24, five Linux consumer jobs and both Windows consumer jobs. On
+Windows Node 20 and 24, the host path/process step passes 37 of 37, with the
+exited-launcher regression returning at the deadline after about 1.06 s and
+reporting the expected cleanup error. The installed Vite/npm consumer suite
+passes, 2 tests including parent. PR #136 merges as 4bb8398.

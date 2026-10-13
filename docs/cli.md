@@ -148,7 +148,7 @@ The command always prints or returns the URL. It opens a browser only when stdin
 | App layouts | Next.js app router (`app` or `src/app`), Vite React TypeScript | B4 packed acceptance builds both apps |
 | Libraries | React 19, Tailwind CSS v4, existing compiler path aliases | Project detection tests |
 | Package managers | npm, pnpm, yarn, bun, detected from exactly one lockfile | E3 real installer/browser gate: npm in both layouts, pnpm/yarn/bun in Vite with node_modules. Exact versions and limits in [release checks](release.md) |
-| Operating systems | macOS and Linux tested | E3 adds Windows path/process and npm Vite CI gates. Read final-head checks; browser-opener behavior remains mocked |
+| Operating systems | macOS and Linux tested; Windows with npm and Vite | E3 Windows path/process and npm Vite CI gates pass on Node 20 and 24 (see [release checks](release.md)); browser-opener behavior remains mocked |
 
 ## Conflicts and overwrites
 

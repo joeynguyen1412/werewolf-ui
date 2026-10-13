@@ -1,6 +1,6 @@
 # Local release candidate and publication handoff
 
-E3 is implemented in this PR, pending review. E1 ships in #134 and E2 in #135.
+E3 ships in #136, after E1 in #134 and E2 in #135.
 The candidate version is `0.1.0-alpha.0`. The package remains `private: true`.
 No publication or production deployment runs from the consumer gate or CI.
 
@@ -83,9 +83,9 @@ and candidate; archive a reviewed candidate before starting another run.
 | Host/runtime | Real consumer selection | Verification |
 | --- | --- | --- |
 | macOS, Node 24.21.0 | npm in both layouts; pnpm 12.11.2, yarn 4.18.1 and bun 1.4.3 in Vite | Local E3 builds, CLI/MCP and browser checks pass |
-| Linux, Node 20 and 24 | npm in both layouts | E3 CI jobs; final-head results recorded in the PR |
-| Windows, Node 20 and 24 | npm in Vite | E3 CI jobs plus real host path/process tests; final-head results recorded in the PR |
-| Linux, Node 24 | pnpm 12.11.2, yarn 4.18.1 and bun 1.4.3 in Vite | E3 CI jobs; final-head results recorded in the PR |
+| Linux, Node 20 and 24 | npm in both layouts | E3 CI jobs pass at final head `72f0384` |
+| Windows, Node 20 and 24 | npm in Vite | E3 CI jobs plus real host path/process tests pass at final head `72f0384` |
+| Linux, Node 24 | pnpm 12.11.2, yarn 4.18.1 and bun 1.4.3 in Vite | E3 CI jobs pass at final head `72f0384` |
 
 CI preserves the full workspace tests, docs typecheck/build and token build on
 Node 20 and 24. It builds the CLI before tests. Consumer jobs upload reports,
