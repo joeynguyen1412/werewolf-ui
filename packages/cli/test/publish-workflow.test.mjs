@@ -23,6 +23,8 @@ test('the token-holding job runs no repository or dependency code', () => {
     assert.ok(!stage.includes(forbidden), forbidden);
   }
   assert.match(stage, /npm install --global npm@\d+\.\d+\.\d+ --ignore-scripts/);
+  // npm reads a bare "dir/file.tgz" as a GitHub owner/repo shorthand, so the tarball needs an explicit ./ prefix.
+  assert.match(stage, /npm stage publish "\.\/candidate\/werewolf-ui-\$VERSION\.tgz"/);
   assert.match(stage, /needs: \[pack, gate\]/);
   assert.match(stage, /needs\.pack\.outputs\.integrity/);
   assert.match(stage, /needs\.gate\.outputs\.integrity/);
