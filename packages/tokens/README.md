@@ -2,7 +2,7 @@
 
 Builds Werewolf tokens from two DTCG files:
 
-- `tokens/seed.json`: the user's choices (`accent`, `gray-tint`, `radius-base`). `npx werewolf-ui theme` (planned CLI) writes only this file. `density` was removed on 2026-10-10: `build()` throws if a seed still sets it, since control height now comes from each component's `size` prop.
+- `tokens/seed.json`: the user's choices (`accent`, `gray-tint`, `radius-base`). `npx werewolf-ui theme` (local alpha, shipped in PR #124) persists requested consumer seed values and the configured stylesheet together. `density` was removed on 2026-10-10: `build()` throws if a seed still sets it, since control height now comes from each component's `size` prop.
 - `tokens/alias.json`: the public role names. Every value is a reference, never a raw value.
 
 Pipeline: seed -> `_derived` (internal, per mode, computed in OKLCH by `src/derive.mjs`) -> alias -> outputs. `_derived` never ships.
@@ -25,7 +25,7 @@ Outputs in `dist/tokens/`:
 
 Naming: path segments joined with `-`, `DEFAULT` dropped (`color.border.DEFAULT` -> `color-border`). Native names are camelCase (`colorBorder`).
 
-## Portable writer (A3, pending review)
+## Portable writer (A3, shipped in PR #119)
 
 `writeTokens({seed,alias,chart,out,platforms})` is exported through the private
 workspace's `./write` entry point. It consumes a validated plain seed, parsed
@@ -41,7 +41,12 @@ or failed engine checks create no output; filesystem failures during writing
 can leave partial output. The existing repository `build({seedPath,out})`
 wrapper retains its defaults, all-platform output and return value. Output
 hashes for the default and violet seeds are captured from main at `388d6b1` and
-checked for all ten files. Native values remain unchanged until E1.
+checked for all ten files, restoring only the five approved E1 native touch
+constants before comparing native snapshots. All other bytes remain identical.
+E1 renderTokens({seed,alias,chart,platforms}) (pending review) returns sorted
+{path,content} artifacts without writing. Core renderTokens validates seed
+choices against the selected manifest. The CLI stages these artifacts through
+its existing root-confined transaction.
 
 ## Status
 - Color math: `src/theme.mjs` (the Designer's theme generator) feeds `deriveColors` in `src/derive.mjs`, which has the same input and output shape as the old stub. Rules:
@@ -70,6 +75,11 @@ checked for all ten files. Native values remain unchanged until E1.
   | `size-target-min` | 24px | 44px |
   | `font-size-input` | 14px | 16px |
 
-  The Swift and Compose outputs carry the mouse values (DESIGN.md 14, row 14).
+  E1 (pending review) uses the touch column for Swift and Compose, including
+  font-size-input 16, as Joey decides on 2026-10-13. Native dimensions keep
+  points in Swift, dp for controls/targets and sp for input text in Compose.
+  JSON retains the mouse base maps; web CSS also carries the touch overrides.
+  Native components remain planned for v2. See the CLI README for platform
+  export, seed preservation and conflict/rollback behavior.
 - `tokens/chart-palette.json` order comes from the CVD / CIEDE2000 analysis in `theme.mjs`: red, blue, yellow, teal, green, orange, purple, then pink appended as series 8. The first 4 series reach dE00 >= 11.4 under protan, deutan and tritan simulation in both modes (tested >= 10). Series 5-7 fall to 5.3 / 2.2 / 1.5, so charts with more than 4 series need labels or patterns.
 - Shadows and easing are web only in v1. Colors are sRGB; Display P3 output is not done yet.

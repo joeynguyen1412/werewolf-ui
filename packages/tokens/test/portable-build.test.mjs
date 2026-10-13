@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { build, readSeed } from '../src/build.mjs';
 import { writeTokens } from '../src/write.mjs';
 import { themeFor } from '../src/derive.mjs';
+import { legacyOutputBytes } from './helpers/legacy-native.mjs';
 
 const read = async relative => JSON.parse(await fs.readFile(new URL(relative, import.meta.url), 'utf8'));
 const alias = await read('../../../tokens/alias.json');
@@ -22,14 +23,14 @@ async function output(t) {
 }
 
 for (const [name, relative] of [['default', '../../../tokens/seed.json'], ['violet', '../../../tokens/fixtures/seed.violet.json']]) {
-  test(`${name} output preserves all ten legacy files byte for byte`, async t => {
+  test(`${name} output preserves legacy bytes except the approved native sizing changes`, async t => {
     const out = await output(t);
     const seedPath = new URL(relative, import.meta.url);
     const result = await writeTokens({ seed: readSeed(seedPath), alias, chart, out, platforms: allPlatforms });
     assert.deepEqual(result, { out, files: Object.keys(hashes[name]) });
     for (const file of result.files) {
       const contents = await fs.readFile(path.join(out, file));
-      assert.equal(createHash('sha256').update(contents).digest('hex'), hashes[name][file], file);
+      assert.equal(createHash('sha256').update(legacyOutputBytes(file, contents)).digest('hex'), hashes[name][file], file);
       assert.ok(!contents.toString().includes('_derived'), file);
     }
     const wrapperOut = await output(t);
@@ -44,7 +45,7 @@ for (const platforms of [['web'], ['ios'], ['android'], ['ios', 'android'], ['we
     const result = await writeTokens({ seed, alias, chart, out, platforms });
     assert.deepEqual(result.files, Object.keys(hashes.default).filter(file => file.startsWith('json/') || platforms.includes(file.split('/')[0])));
     assert.deepEqual((await fs.readdir(out)).sort(), [...platforms, 'json'].sort());
-    for (const file of result.files) assert.equal(createHash('sha256').update(await fs.readFile(path.join(out, file))).digest('hex'), hashes.default[file], file);
+    for (const file of result.files) assert.equal(createHash('sha256').update(legacyOutputBytes(file, await fs.readFile(path.join(out, file)))).digest('hex'), hashes.default[file], file);
   });
 }
 
@@ -106,3 +107,37 @@ test('concurrent builds isolate chart options and do not mutate supplied data', 
   }
   assert.deepEqual({ seed, alias, chart }, before);
 });
+
+for (const fixture of ['../../../tokens/seed.json', '../../../tokens/fixtures/seed.violet.json']) {
+  test(`native constants use decided touch dimensions and preserve other format contracts (${fixture})`, async t => {
+    const out = await output(t);
+    const choices = readSeed(new URL(fixture, import.meta.url));
+    const before = structuredClone(choices);
+    await writeTokens({ seed: choices, alias, chart, out, platforms: allPlatforms });
+    for (const mode of ['Dark', 'Light']) {
+      const swift = await fs.readFile(path.join(out, `ios/Werewolf${mode}.swift`), 'utf8');
+      const kotlin = await fs.readFile(path.join(out, `android/Werewolf${mode}.kt`), 'utf8');
+      for (const [name, expected] of [['sizeElementSm', 28], ['sizeElementMd', 36], ['sizeElementLg', 44], ['sizeElementXl', 48], ['sizeTargetMin', 44], ['fontSizeInput', 16]]) {
+        assert.ok(swift.includes(`    public static let ${name}: CGFloat = ${expected}\n`), `${mode} ${name}`);
+        assert.ok(kotlin.includes(`    val ${name} = ${expected}.${name === 'fontSizeInput' ? 'sp' : 'dp'}\n`), `${mode} ${name}`);
+      }
+      assert.match(swift, /public enum Werewolf(Dark|Light)/);
+      assert.match(kotlin, /package dev\.werewolfui\.tokens/);
+      assert.match(swift, /radiusElement: CGFloat = 8\n/);
+      assert.match(kotlin, /radiusElement = 8\.dp\n/);
+      assert.match(swift, /fontSizeMd: CGFloat = 14\n/);
+      assert.match(kotlin, /fontSizeMd = 14\.sp\n/);
+      assert.match(swift, /durationFast: TimeInterval = 0\.16\n/);
+      assert.match(kotlin, /durationFastMs = 160\n/);
+      const palette = chart.map(hue => 'color' + hue[0].toUpperCase() + hue.slice(1)).join(', ');
+      assert.ok(swift.includes(`chartPalette: [Color] = [${palette}]`));
+      assert.ok(kotlin.includes(`chartPalette = listOf(${palette})`));
+      assert.ok(!swift.includes('_derived') && !kotlin.includes('_derived'));
+      assert.ok(!swift.includes('shadowMed') && !kotlin.includes('shadowMed'));
+      const json = JSON.parse(await fs.readFile(path.join(out, `json/${mode.toLowerCase()}.json`), 'utf8'));
+      assert.equal(json.tokens['size-element-md'], '32px');
+      assert.equal(json.tokens['font-size-input'], '14px');
+    }
+    assert.deepEqual(choices, before);
+  });
+}
