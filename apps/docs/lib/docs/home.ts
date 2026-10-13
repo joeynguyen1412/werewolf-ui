@@ -36,7 +36,6 @@ export type HomeCopy = {
   }
   inside: { title: string; cards: Card[] }
   agents: { title: string; text: string; link: string; coming: string }
-  maker: { title: string; text: string; quote: string }
   cta: string
 }
 
@@ -100,12 +99,6 @@ const copy: Translated<HomeCopy> = {
       coming:
         "Coming: a CLI to set up tokens and add components, and an MCP server so agents can look up tokens in the chat.",
     },
-    maker: {
-      title: "Who makes it",
-      text: "Made by Joey Nguyen, a product designer with 6 years in UX/UI.",
-      quote:
-        "I made Werewolf for people who build with AI agents. You bring the idea, and Werewolf gives your agent a system to follow, so it looks designed from the first screen.",
-    },
     cta: "Plug it in once. Every screen your agent writes after that looks like part of the same product.",
   },
   vi: {
@@ -166,12 +159,6 @@ const copy: Translated<HomeCopy> = {
       link: "Đọc design skill",
       coming: "Sắp có: CLI để cài token và thêm component, và MCP server để agent tra token ngay trong chat.",
     },
-    maker: {
-      title: "Ai làm ra",
-      text: "Joey Nguyen làm ra Werewolf. Joey là product designer, đã làm UX/UI 6 năm.",
-      quote:
-        "Mình làm Werewolf cho những ai build sản phẩm bằng AI agent. Bạn lo ý tưởng, còn Werewolf cho agent một hệ thống để làm theo, nên sản phẩm trông chuẩn ngay từ màn hình đầu.",
-    },
     cta: "Cắm vào một lần. Từ đó, màn hình nào agent viết ra cũng trông như cùng một sản phẩm.",
   },
 }
@@ -204,14 +191,6 @@ export function homeDoc(lang: Lang, componentCount: number, labels: { getStarted
           { type: "p", text: c.agents.text },
           { type: "p", text: `[${c.agents.link}](/docs/design-skill)` },
           { type: "p", text: c.agents.coming },
-        ],
-      },
-      {
-        id: "maker",
-        title: c.maker.title,
-        blocks: [
-          { type: "p", text: c.maker.text },
-          { type: "p", text: c.maker.quote },
         ],
       },
       {
