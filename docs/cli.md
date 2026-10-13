@@ -1,6 +1,6 @@
 # Werewolf CLI reference
 
-Local alpha, pending review. The `werewolf-ui` package is not published: install a locally packed tarball as described in [packages/cli/README.md](../packages/cli/README.md). Every command below runs from the consumer app as `npx werewolf-ui ...`.
+Local alpha. The CLI alpha is not published: install a locally packed tarball as described in [packages/cli/README.md](../packages/cli/README.md). Every command below runs from the consumer app as `npx werewolf-ui ...`.
 
 | Command | Purpose | Reads a consumer project | Writes files |
 | --- | --- | --- | --- |
@@ -144,11 +144,11 @@ The command always prints or returns the URL. It opens a browser only when stdin
 
 | Area | Supported in this alpha | Verified by |
 | --- | --- | --- |
-| Node | 20 or newer | CI on Node 20 (Ubuntu); packed tarball tests |
+| Node | 20 or newer | CI gates on Node 20 and 24; see release evidence for actual results |
 | App layouts | Next.js app router (`app` or `src/app`), Vite React TypeScript | B4 packed acceptance builds both apps |
 | Libraries | React 19, Tailwind CSS v4, existing compiler path aliases | Project detection tests |
-| Package managers | npm, pnpm, yarn, bun, detected from exactly one lockfile | All four adapters by mocked tests; real installs by npm only. pnpm, yarn and bun real installs are unverified until the release matrix (E3) |
-| Operating systems | macOS and Linux tested | Windows launcher and browser-opener paths are tested with mocks only |
+| Package managers | npm, pnpm, yarn, bun, detected from exactly one lockfile | E3 real installer/browser gate: npm in both layouts, pnpm/yarn/bun in Vite with node_modules. Exact versions and limits in [release checks](release.md) |
+| Operating systems | macOS and Linux tested | E3 adds Windows path/process and npm Vite CI gates. Read final-head checks; browser-opener behavior remains mocked |
 
 ## Conflicts and overwrites
 

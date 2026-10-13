@@ -3,7 +3,7 @@
   "version": "0.1.0-alpha.0",
   "private": true,
   "type": "module",
-  "description": "Werewolf local alpha CLI with idempotent init and a versioned offline catalog.",
+  "description": "Werewolf local alpha CLI, token export and five offline MCP tools.",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=20"
@@ -13,8 +13,14 @@
     "wolf": "dist/cli.mjs"
   },
   "files": [
-    "dist/",
-    "data/",
+    "dist/cli.mjs",
+    "dist/core.mjs",
+    "dist/lint.mjs",
+    "dist/project.mjs",
+    "dist/paths.mjs",
+    "dist/package-manager.mjs",
+    "dist/THIRD-PARTY-NOTICES.txt",
+    "data/manifest.json",
     "README.md",
     "LICENSE"
   ],

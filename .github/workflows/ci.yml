@@ -12,11 +12,15 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
       - name: Build CLI and packaged catalog
@@ -29,3 +33,53 @@ jobs:
 
       - name: Build tokens
         run: npm run build:tokens
+
+  consumers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: 20, manager: npm, frameworks: 'next,vite' }
+          - { os: ubuntu-latest, node: 24, manager: npm, frameworks: 'next,vite' }
+          - { os: windows-latest, node: 20, manager: npm, frameworks: vite }
+          - { os: windows-latest, node: 24, manager: npm, frameworks: vite }
+          - { os: ubuntu-latest, node: 24, manager: pnpm, frameworks: vite }
+          - { os: ubuntu-latest, node: 24, manager: yarn, frameworks: vite }
+          - { os: ubuntu-latest, node: 24, manager: bun, frameworks: vite }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Install pinned pnpm launcher
+        if: matrix.manager == 'pnpm'
+        run: npm install --global pnpm@12.11.2
+      - name: Install pinned yarn launcher
+        if: matrix.manager == 'yarn'
+        run: npm install --global @yarnpkg/cli-dist@4.18.1
+      - uses: oven-sh/setup-bun@v2
+        if: matrix.manager == 'bun'
+        with:
+          bun-version: 1.4.3
+      - name: Install browser
+        run: npm exec --no -- playwright install --with-deps chromium
+      - name: Build CLI for path and process tests
+        run: npm run build:cli
+      - name: Exercise path and process contracts on the host OS
+        run: node --test packages/cli/test/paths.test.mjs packages/cli/test/imports.test.mjs packages/cli/test/package-manager.test.mjs packages/cli/test/consumer-process.test.mjs packages/cli/test/release.test.mjs
+      - name: Test installed local tarball consumers
+        run: npm run test:consumers
+        env:
+          WW_CONSUMER_MANAGERS: ${{ matrix.manager }}
+          WW_CONSUMER_FRAMEWORKS: ${{ matrix.frameworks }}
+          NEXT_TELEMETRY_DISABLED: 1
+      - name: Retain release reports, screenshots and exact tarball
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.os }}-node${{ matrix.node }}-${{ matrix.manager }}
+          path: dist/release/
+          if-no-files-found: warn
