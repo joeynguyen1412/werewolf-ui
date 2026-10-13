@@ -1,10 +1,9 @@
 # Local release candidate and publication handoff
 
-E3 ships in #136, after E1 in #134 and E2 in #135.
-Joey approves publishing `0.1.0-alpha.0`, so the package is no longer marked
-`private` (pending review). It is not published yet: only the manual publish
-workflow stages it, and only Joey's two-factor approval publishes it. The
-consumer gate and CI never publish or deploy.
+E3 ships in #136, after E1 in #134 and E2 in #135. `werewolf-ui@0.1.0-alpha.0`
+is published on npm (see the [publication record](#publication-record)). Only
+the manual publish workflow stages a release, and only Joey's two-factor
+approval publishes it. The consumer gate and CI never publish or deploy.
 
 ## Reproduce the candidate
 
@@ -130,7 +129,7 @@ Joey decides on 2026-10-13:
 
 ## Publication procedure
 
-The publish workflow is pending review. It runs only by manual dispatch,
+The publish workflow ships in #139 and #140. It runs only by manual dispatch,
 fails on any branch other than `main`, and has three jobs:
 
 - `pack` has read-only repository access and no npm credential. It builds and
@@ -152,7 +151,8 @@ Actions are pinned to commit SHAs of their upstream release tags, and
 another job, the stage job runs repository or dependency code, an action is
 not pinned, or the dry-run default and branch refusal change.
 
-After it merges:
+The first release followed these steps. A later release bumps the version
+in a reviewed change and skips step 2 while the trusted publisher exists:
 
 1. Run **Publish** on `main` with version `0.1.0-alpha.0` and `dry_run`
    checked (the default; any value other than unchecked stays a dry run).
@@ -195,8 +195,39 @@ branch refusal inside the file does not stop a modified copy. Such a run can
 only stage, never publish, which is why step 4 checks the run's branch and
 commit rather than its summary. A protected GitHub environment
 limited to `main` would close this at the token level; on a private
-repository it needs a paid GitHub plan. Whether a stage-only trusted
-publisher accepts `--tag alpha` is confirmed only by the first real stage.
+repository it needs a paid GitHub plan. The first real stage confirmed that
+a stage-only trusted publisher accepts `--tag alpha`.
+
+## Publication record
+
+`werewolf-ui@0.1.0-alpha.0` is published on 2026-10-13 at 17:07:30 UTC.
+
+| Item | Value |
+| --- | --- |
+| Source | `main` at `7cf7966`, merge of #140 |
+| Dry runs | Run 38428406047 fails at the stage step (tarball path read as a GitHub shorthand, fixed in #140); run 38431793210 passes |
+| Staging run | 38433810200: `pack`, `gate` and `stage` pass with `dry_run` off |
+| Stage | id `9d42b6b3-1a5f-41e2-b4a3-3a89bb629e67`, staged by GitHub Actions trusted publishing, tag `alpha`, validated, then approved by Joey with two-factor authentication |
+| Integrity | `sha512-ok02vDAMFCvS7kQEneX3PDPSAVPL9Y7RjVkyAJdvrxdcb4kutQZD+gmx9uO5xo6G5wnhD7VR5LmKdPltjxVz2w==` (shasum `367bc9d63defb282ed2b5705b77d7777fc0d32be`), equal to the gate, the independent pack, the re-hash and a local macOS build |
+| Dist tags | `latest` and `alpha` point to `0.1.0-alpha.0` |
+| `0.0.0` | Deprecated: "Empty placeholder with no CLI. Use werewolf-ui@0.1.0-alpha.0 or later." |
+| Provenance | None (private repository) |
+
+Clean public install, on macOS with Node 24.21.0 and npm, from the public
+registry into fresh Next and Vite apps: the lockfile resolves the registry
+tarball with that integrity, both `werewolf-ui` and `wolf` report the
+version, installed files are byte-identical to the build with no checkout
+path, and init/add/theme/tokens build/conflict handling, lint and fix, all
+five MCP tools, both app builds and the browser checks pass. From an empty
+directory, `npx werewolf-ui --version` resolves `latest` to `0.1.0-alpha.0`,
+and the documented MCP client entry lists all five tools. Other hosts, Node
+versions and package managers rely on CI run 38431737995 at `7cf7966`, whose
+nine jobs pass with the locally packed tarball of the same reproducible
+build; they were not repeated against the registry.
+
+The published README still describes a local alpha that is not published,
+because it was packed before this record. The next release ships the
+current README.
 
 ## Dependency licenses
 

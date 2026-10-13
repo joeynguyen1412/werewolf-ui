@@ -1,6 +1,6 @@
 # Werewolf CLI reference
 
-Local alpha. The CLI alpha is not published: install a locally packed tarball as described in [packages/cli/README.md](../packages/cli/README.md). Every command below runs from the consumer app as `npx werewolf-ui ...`.
+Alpha. The CLI is published on npm as `werewolf-ui@0.1.0-alpha.0` (dist tags `latest` and `alpha`). Every command below runs from the consumer app as `npx werewolf-ui ...`. To try unreleased changes, install a locally packed tarball as described in [packages/cli/README.md](../packages/cli/README.md).
 
 | Command | Purpose | Reads a consumer project | Writes files |
 | --- | --- | --- | --- |
@@ -211,7 +211,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 
 ## Limitations
 
-- Not published. Use a local tarball; publication follows the staged [publication procedure](release.md#publication-procedure).
+- Alpha release. `0.1.0-alpha.0` has no provenance attestation because the repository is private; see the [publication record](release.md#publication-record).
 - Component APIs are draft and follow each spec's status.
 - Native output covers tokens only. Native components are planned for v2.
 - MCP lint uses the packaged default seed; CLI lint reads the consumer seed for color suggestions, so suggestions can differ.

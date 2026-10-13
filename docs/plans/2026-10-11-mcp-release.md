@@ -1,6 +1,6 @@
 # MCP and release implementation plan
 
-> For agentic workers: use inline finishing-execution, one task and review at a time. Consume reviewed A-C interfaces. D1 shipped through PR #131. D2 shipped through PR #132; D3 shipped through PR #133. E1 shipped through PR #134; E2 shipped through PR #135. Joey authorizes E3 on 2026-10-13; it shipped through PR #136. Publication requires separate approval.
+> For agentic workers: use inline finishing-execution, one task and review at a time. Consume reviewed A-C interfaces. D1 shipped through PR #131. D2 shipped through PR #132; D3 shipped through PR #133. E1 shipped through PR #134; E2 shipped through PR #135. Joey authorizes E3 on 2026-10-13; it shipped through PR #136. The publish workflow shipped through PRs #139 and #140, and `werewolf-ui@0.1.0-alpha.0` was published on 2026-10-13. All tasks in this plan are complete.
 
 **Goal:** expose five consistent local MCP tools and complete the CLI release candidate with packed-consumer evidence.
 
@@ -311,7 +311,7 @@ Define `packedConsumer` to pack/install/build the real fixture and expose `{cli(
 - [x] Run `npm test`, docs typecheck/build, token build, packed-consumer and MCP transport checks. Record actual totals, skips and matrix limitations. Check `git diff --check` and em-dash absence.
 - [x] Review all feature branch changes, rerun checks affected by fixes, and open draft PR E with pass counts, dependency licenses and `Do not merge before Chief of Staff review`. E3 shipped through [PR #136](https://github.com/joeynguyen1412/werewolf-ui/pull/136), merge commit `4bb8398d34906e6609b0feedb583beb8c94300b2`. Final head `72f0384` passes all nine CI jobs, including both Windows consumer jobs.
 - [x] Verify npm package-name availability and owner authentication using read-only commands. Prepare version, provenance, package access and changelog for owner review; do not run publish without explicit authorization. Checks find an existing 0.0.0 package, no alpha.0 version and E401 authentication; access remains unverified and private stays true.
-- [ ] After owner approval, publish the reviewed artifact and verify a clean public install of the released version. Record the actual version and replace documentation's illustrative version label with it. Joey approves version `0.1.0-alpha.0`, tag `alpha` then `latest`, public access, the changelog and staged trusted publishing on 2026-10-13; the publish workflow is pending review.
+- [x] After owner approval, publish the reviewed artifact and verify a clean public install of the released version. Record the actual version and replace documentation's illustrative version label with it. Joey approves version `0.1.0-alpha.0`, tag `alpha` then `latest`, public access, the changelog and staged trusted publishing on 2026-10-13. The workflow from #139 and #140 stages the gate-tested tarball, Joey approves it with two-factor authentication, and `0.1.0-alpha.0` is published at 17:07:30 UTC with `latest` and `alpha` and `0.0.0` deprecated. A clean public install passes; see the [publication record](../release.md#publication-record).
 
 ## Completion boundary
 

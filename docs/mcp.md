@@ -1,6 +1,19 @@
 # Local MCP tools
 
-The local CLI alpha includes a stdio server with five read-only tools. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. This CLI alpha is not published. Component APIs remain draft.
+The CLI alpha includes a stdio server with five read-only tools. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-alpha.0`. Component APIs remain draft.
+
+## Connect the published package
+
+Node 20 or newer and npx must be available to the client process. Configure this process entry in a compatible client's MCP settings, replacing the path with an existing directory:
+
+```json
+{
+  "command": "npx",
+  "args": ["--yes", "werewolf-ui@0.1.0-alpha.0", "mcp", "--cwd", "/absolute/path/to/app"]
+}
+```
+
+The exact version pin keeps the client from fetching a newer, unreviewed release. npx downloads the package on first launch and reuses its cache afterwards. On 2026-10-13 this entry, launched from an empty directory against the public registry, listed all five tools and returned a theme with `dataVersion` `0.1.0-alpha.0` and no stderr output.
 
 ## Connect an installed local package
 
@@ -17,17 +30,6 @@ Build and install the tarball as described in the [CLI README](../packages/cli/R
 Replace both paths with the existing directory where the local package is installed. `--no-install` keeps this configuration from fetching an unreviewed package. If the client cannot set a process working directory, use `command: "node"` with args containing the absolute installed `node_modules/werewolf-ui/dist/cli.mjs` path, `mcp`, `--cwd` and the app path. Ensure Node is on that client's PATH, or use its absolute executable path. Configuration wrappers vary by client; the process entry is client-neutral. Add only this entry to the configuration you choose. Init never changes MCP settings.
 
 The configured root is canonicalized at launch and cannot be overridden by tool input. Omitting `--cwd` selects the process working directory, which may differ in a desktop client. Any existing directory works, including an empty one; framework detection and init are not required. Catalog, source, specs, tokens and design rules come from the installed package and work offline. This is a local process, with no hosted service or API key.
-
-The proposed future published entry is illustrative only:
-
-```json
-{
-  "command": "npx",
-  "args": ["--yes", "werewolf-ui@0.1.0-alpha.0", "mcp", "--cwd", "/absolute/path/to/app"]
-}
-```
-
-`0.1.0-alpha.0` is the proposed first alpha, not a verified public release. This entry is not runnable until publication. E3 checks find this version absent, while the npm session is unauthenticated. Publication and replacing this label with the actual owner-approved version remain pending; see [release handoff](release.md).
 
 ## Five tools
 
@@ -82,4 +84,4 @@ EOF drains responses with a two-second deadline, followed by at most two seconds
 
 D3 connects an independent compatible CLI client to an installed tarball through the local process configuration above. Initialization negotiates protocol `2025-11-25`; tools/list exposes exactly five tools, all five calls work, supplied-source lint works and escaping paths fail. Consumer files and the session config stay unchanged. [D3 evidence](evidence/mcp-equivalence-d3/README.md) records the client package/version, configuration, results and reproduction steps.
 
-This verifies a configured CLI client. Persistent desktop/editor application registration is not tested, and no existing application settings are changed. Protocol negotiation can choose another supported version. The E3 installed-consumer gate exercises all five tools across its recorded OS/package-manager matrix. Public npm publication and wider client registration remain pending; see [release checks](release.md).
+This verifies a configured CLI client. Persistent desktop/editor application registration is not tested, and no existing application settings are changed. Protocol negotiation can choose another supported version. The E3 installed-consumer gate exercises all five tools across its recorded OS/package-manager matrix. The published package passes the same checks from the public registry; wider client registration remains untested. See [release checks](release.md).

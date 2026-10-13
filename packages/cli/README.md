@@ -1,10 +1,10 @@
-# Werewolf CLI (local alpha)
+# Werewolf CLI (alpha)
 
-Local alpha under review. This CLI alpha is not published.
+Published on npm as `werewolf-ui@0.1.0-alpha.0` (dist tags `latest` and `alpha`). Run it with `npx werewolf-ui` from a supported app. Component APIs remain draft.
 
 ## Platform token export (E1, shipped in PR #134)
 
-After installing the local tarball and initializing a supported app, select one
+After initializing a supported app, select one
 platform and a directory relative to that app's root:
 
 ```bash
@@ -57,7 +57,7 @@ Cancellation returns 130. No package-manager process runs during export.
 
 ## Consumer lint (C3, shipped in PR #129)
 
-After installing the local tarball, select the supported app with `--cwd`:
+Select the supported app with `--cwd`:
 
 ```bash
 npx werewolf-ui lint --json
@@ -144,7 +144,7 @@ only http(s) URLs and waits at most 5 seconds. Failure keeps exit 0, sets
 `opened: false` and adds a `WW_OPEN` warning. All opener branches are tested with
 an injected spawn; a real browser launch is not part of the suite.
 
-After building and installing the local tarball:
+From any directory:
 
 ```bash
 npx werewolf-ui --help
@@ -187,7 +187,7 @@ build's web/JSON output bytes. E1 changes only the five native sizing constants
 approved by Joey on 2026-10-13; native formatting is pending review. The build
 tools remain development dependencies.
 
-B1 exposes internal project modules in the local tarball: `dist/project.mjs`,
+B1 exposes internal project modules in the package: `dist/project.mjs`,
 `dist/paths.mjs` and `dist/package-manager.mjs`. B2 consumes these modules for init.
 `detectProject({cwd,overrides})` reads only the selected app's configuration and
 returns root, framework, packageManager, config, reactVersion, tailwindVersion
@@ -282,7 +282,7 @@ B3 add requires an initialized app. Missing config, seed or ownership record ret
 WW_NOT_INITIALIZED with the npx werewolf-ui init action. It resolves one or more
 component names and their registry dependencies in topological order, once per
 item. Utility and token registry items are local files, never external packages.
-Component APIs remain draft. C3 lint and D2 MCP launch ship on main; this CLI alpha remains unpublished.
+Component APIs remain draft. C3 lint and D2 MCP launch ship on main and in the published alpha.
 
 Add maps UI, lib and hooks source into the configured compiler aliases and
 directories. It parses source and edits only module specifiers under the known
@@ -357,7 +357,7 @@ agent instructions, ownership records and components cannot be selected by theme
 seed and CSS. An edited component also conflicts when it is a dependency of a
 requested component.
 
-To build and install a local tarball (the CLI alpha is not published):
+To try unreleased changes, build and install a local tarball:
 
 ```bash
 npm ci
@@ -390,9 +390,9 @@ Proprietary. All rights reserved.
 
 ## MCP stdio launch
 
-After installing the local tarball, run `npx werewolf-ui mcp --cwd ./my-app`. The default root is the current directory. Any existing directory is sufficient; init and framework detection are not required. The command accepts --yes and --json, but stdout always contains protocol traffic. Startup failures use stderr and exit codes.
+Run `npx werewolf-ui mcp --cwd ./my-app`. The default root is the current directory. Any existing directory is sufficient; init and framework detection are not required. The command accepts --yes and --json, but stdout always contains protocol traffic. Startup failures use stderr and exit codes.
 
-Configure this process entry in a compatible client's MCP settings. Replace both paths with the existing directory where the local package is installed:
+To launch the published package without installing it in the app, use the version-pinned entry in [docs/mcp.md](../../docs/mcp.md). For a package installed in the app, configure this process entry in a compatible client's MCP settings. Replace both paths with the existing directory where the package is installed:
 
 ```json
 {
