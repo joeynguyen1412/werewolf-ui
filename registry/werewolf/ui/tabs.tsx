@@ -282,14 +282,14 @@ type TabsContentProps = React.ComponentProps<typeof TabsPrimitive.Content> & {
    * screen, and pass its isPending here: the panel dims and is marked busy instead of going blank.
    */
   pending?: boolean
-  /** Read by screen readers while pending. Default "Loading". */
+  /** Announced while pending so screen reader users know the panel is busy. Default "Loading". */
   pendingLabel?: string
 }
 
 function TabsContent({ className, pending = false, pendingLabel = "Loading", ...props }: TabsContentProps) {
   return (
     <>
-      {/* Next to the panel, not inside it: some screen readers hold back what changes inside an aria-busy region. */}
+      {/* Outside the panel because some screen readers hold back what changes inside an aria-busy region. */}
       {/* Always there, empty until pending, so screen readers are already listening when the label arrives. */}
       <span data-slot="tabs-pending-status" role="status" aria-live="polite" className={tabsPendingStatusClassName}>
         {pending ? pendingLabel : null}

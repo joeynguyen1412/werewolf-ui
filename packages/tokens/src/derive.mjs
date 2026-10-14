@@ -111,7 +111,7 @@ export function deriveScales(seed) {
     size: { 'element-sm': '28px', 'element-md': '32px', 'element-lg': '36px', 'element-xl': '44px', 'target-min': '24px' },
     // Padding, gaps and margins on the 4px grid.
     spacing: { xs: '4px', sm: '8px', md: '12px', lg: '16px', xl: '24px', '2xl': '32px', '3xl': '48px', '4xl': '64px' },
-    // loop: one cycle of a repeating animation (the Skeleton pulse), not a transition.
+    // loop stays apart from the transition steps because a repeating pulse (Skeleton) needs a far slower cycle.
     duration: { fast: '160ms', medium: '250ms', slow: '400ms', loop: '2000ms' },
     ease: {
       standard: [0.2, 0, 0, 1], // state changes in place: hover, press, color
