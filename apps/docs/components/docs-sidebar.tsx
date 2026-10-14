@@ -3,19 +3,40 @@
 import Link from "next/link"
 import * as React from "react"
 import { usePathname } from "next/navigation"
-import { IconChevronDown } from "@tabler/icons-react"
+import {
+  IconChartBar,
+  IconClick,
+  IconCompass,
+  IconForms,
+  IconLayout,
+  IconMessage,
+  IconStack2,
+  type TablerIcon,
+} from "@tabler/icons-react"
 
 import {
   Sidebar,
   SidebarContent,
+  SidebarGroup,
   SidebarItem,
   SidebarProvider,
   SidebarSection,
   SidebarTrigger,
 } from "@/registry/werewolf/ui/sidebar"
-import { isActive, type NavGroup } from "@/lib/nav"
+import { isActive, type ComponentGroup, type NavGroup } from "@/lib/nav"
 import { parsePathname } from "@/lib/i18n"
 import { LinkPending, NavPendingContent } from "@/components/nav-pending"
+
+// One icon per component category, 20px like every navigation icon in the docs sidebar.
+const GROUP_ICONS: Record<ComponentGroup, TablerIcon> = {
+  Actions: IconClick,
+  Forms: IconForms,
+  Overlays: IconStack2,
+  Navigation: IconCompass,
+  Layout: IconLayout,
+  "Data display": IconChartBar,
+  Feedback: IconMessage,
+}
 
 // The measured header height keeps both the desktop rail and mobile menu below it.
 export function DocsShell({
@@ -68,7 +89,7 @@ function DocsSidebar({ nav, label, pathname }: { nav: NavGroup[]; label: string;
   return (
     <Sidebar>
       <SidebarContent label={label}>
-        {nav.map((group) => group.collapsible ? (
+        {nav.map((group) => group.group ? (
           <ComponentSection key={group.label} group={group} pathname={pathname} />
         ) : (
           <SidebarSection key={group.label} label={group.label}>
@@ -87,31 +108,31 @@ function DocsSidebar({ nav, label, pathname }: { nav: NavGroup[]; label: string;
   )
 }
 
+// A component category: the registry SidebarGroup (icon, label, caret, indented items, flyout on a rail) with the
+// category's icon. Controlled open, so the group of the current page opens on navigation and stays as the user
+// left the others.
 function ComponentSection({ group, pathname }: { group: NavGroup; pathname: string }) {
   const active = group.items.some((item) => isActive(item.href, pathname))
   const [open, setOpen] = React.useState(active)
   React.useEffect(() => {
     if (active) setOpen(true)
   }, [active, pathname])
+  const Icon = GROUP_ICONS[group.group!]
   return (
-    <details className="group" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary className="flex min-h-(--size-target-min) cursor-pointer list-none items-center gap-sm rounded-element px-sm py-sm text-sm font-medium text-text-secondary outline-hidden hover:overlay-hover focus-visible:focus-ring [&::-webkit-details-marker]:hidden">
-        <span className="flex-1">{group.label}</span>
-        <span className="font-mono text-xs">{group.items.length}</span>
-        <IconChevronDown size={16} className="text-icon-secondary group-open:rotate-180" aria-hidden />
-      </summary>
-      <ul className="flex flex-col gap-xs pt-xs">
-        {group.items.map((item) => (
-          <li key={item.href}>
-            <SidebarItem asChild active={isActive(item.href, pathname)}>
-              <Link href={item.href} prefetch>
-                {item.title}
-                <LinkPending href={item.href} />
-              </Link>
-            </SidebarItem>
-          </li>
-        ))}
-      </ul>
-    </details>
+    <SidebarGroup
+      label={group.label}
+      leadingIcon={<Icon size={20} aria-hidden />}
+      open={open}
+      onOpenChange={setOpen}
+    >
+      {group.items.map((item) => (
+        <SidebarItem key={item.href} asChild active={isActive(item.href, pathname)}>
+          <Link href={item.href} prefetch>
+            {item.title}
+            <LinkPending href={item.href} />
+          </Link>
+        </SidebarItem>
+      ))}
+    </SidebarGroup>
   )
 }

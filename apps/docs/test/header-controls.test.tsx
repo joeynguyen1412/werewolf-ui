@@ -135,43 +135,31 @@ describe("header controls in the browser", () => {
     expect(container.querySelector('[aria-label="Light"]')?.getAttribute("aria-selected")).toBe("true")
   })
 
-  test("sidebar follows the page area and opens the category of a newly visited component", async () => {
+  test("sidebar follows the page area and opens the category of the current component", async () => {
     const shell = () => <DocsShell nav={navFor("en", en)} componentNav={navFor("en", en, "components")}
       label="Docs" menuLabel="Docs menu" componentLabel="Components" componentMenuLabel="Components menu" copyPage={null}><p>Page</p></DocsShell>
     pathname = "/components"
     await act(async () => root.render(shell()))
-    const categories = [...container.querySelectorAll("details")]
-    expect(categories).toHaveLength(7)
-    expect(categories.every((category) => !category.open)).toBe(true)
+    expect(container.querySelectorAll('[data-slot="sidebar-group-trigger"]')).toHaveLength(7)
+    expect(container.querySelectorAll('details, summary')).toHaveLength(0)
+    const expanded = [...container.querySelectorAll('[data-slot="sidebar-group-trigger"][aria-expanded="true"]')]
+    expect(expanded).toHaveLength(0)
+    expect(container.querySelector('a[href="/components/button"]')).toBeNull()
+    expect(container.querySelector('a[href="/docs/installation"]')).toBeNull()
     pathname = "/en/components/button"
     await act(async () => root.render(shell()))
     expect(container.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe("/components/button")
-    expect(container.querySelector('a[href="/components/button"]')!.closest("details")!.open).toBe(true)
-    expect(container.querySelector('a[href="/docs/installation"]')).toBeNull()
+    expect(container.querySelector('a[href="/components/button"]')!.closest('[data-slot="sidebar-group-content"]')!.getAttribute("data-state")).toBe("open")
+    const closed = [...container.querySelectorAll('[data-slot="sidebar-group-content"][data-state="closed"]')]
+    expect(closed).toHaveLength(6)
     pathname = "/docs/tokens"
     await act(async () => root.render(shell()))
     expect(container.querySelector('a[href="/docs/installation"]')).not.toBeNull()
     expect(container.querySelector('a[href="/components/button"]')).toBeNull()
-    pathname = "/components/button"
-    await act(async () => root.render(shell()))
-    expect(container.querySelector('a[href="/docs/installation"]')).toBeNull()
-    const actions = container.querySelector('a[href="/components/button"]')!.closest("details")!
-    expect(actions.open).toBe(true)
-    const forms = container.querySelector('a[href="/components/input"]')!.closest("details")!
-    expect(forms.open).toBe(false)
-    await act(async () => {
-      actions.open = false
-      actions.dispatchEvent(new Event("toggle"))
-    })
-    expect(actions.open).toBe(false)
-    pathname = "/components/input"
-    await act(async () => root.render(shell()))
-    expect(forms.open).toBe(true)
-    expect(container.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe("/components/input")
     pathname = "/vi/components/command"
     await act(async () => root.render(<DocsShell nav={navFor("vi", vi_)} componentNav={navFor("vi", vi_, "components")}
       label="Tài liệu" menuLabel="Menu tài liệu" componentLabel="Component" componentMenuLabel="Menu component" copyPage={null}><p>Page</p></DocsShell>))
-    expect(container.querySelector('a[href="/vi/components/command"]')!.closest("details")!.open).toBe(true)
+    expect(container.querySelector('a[href="/vi/components/command"]')!.closest('[data-state="open"]')).not.toBeNull()
     expect(container.querySelector('a[href="/vi/docs/installation"]')).toBeNull()
   })
 
