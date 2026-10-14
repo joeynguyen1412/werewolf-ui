@@ -64,7 +64,7 @@ describe("cardSummary", () => {
 })
 ```
 
-- [ ] **Step 2: Run test, verify it fails** — Run: `npx vitest run test/card-helpers.test.ts` Expected: FAIL, `cardSummary` is not exported (`is not a function`).
+- [ ] **Step 2: Run test, verify it fails**: Run: `npx vitest run test/card-helpers.test.ts` Expected: FAIL, `cardSummary` is not exported (`is not a function`).
 - [ ] **Step 3: Write minimal implementation** in `apps/docs/lib/nav.ts`, right after `firstSentence`:
 
 ```ts
@@ -76,8 +76,8 @@ export function cardSummary(text: string): string {
 }
 ```
 
-- [ ] **Step 4: Run test, verify pass** — Run: `npx vitest run test/card-helpers.test.ts` Expected: PASS (8 tests).
-- [ ] **Step 5: Commit** — `git commit -m "feat(docs): card summary cuts registry descriptions before their API lists"`
+- [ ] **Step 4: Run test, verify pass**: Run: `npx vitest run test/card-helpers.test.ts` Expected: PASS (8 tests).
+- [ ] **Step 5: Commit**: `git commit -m "feat(docs): card summary cuts registry descriptions before their API lists"`
 
 ### Task 2: Fit-to-stage helper and component
 
@@ -108,7 +108,7 @@ describe("fitScale", () => {
 })
 ```
 
-- [ ] **Step 2: Run test, verify it fails** — Run: `npx vitest run test/card-helpers.test.ts` Expected: FAIL, cannot resolve `fit-stage`.
+- [ ] **Step 2: Run test, verify it fails**: Run: `npx vitest run test/card-helpers.test.ts` Expected: FAIL, cannot resolve `fit-stage`.
 - [ ] **Step 3: Write minimal implementation** in `apps/docs/app/[lang]/(docs)/components/fit-stage.tsx`:
 
 ```tsx
@@ -171,8 +171,8 @@ export function FitStage({ className, children, ...props }: React.ComponentProps
 }
 ```
 
-- [ ] **Step 4: Run test, verify pass** — Run: `npx vitest run test/card-helpers.test.ts` Expected: PASS (13 tests).
-- [ ] **Step 5: Commit** — `git commit -m "feat(docs): FitStage scales a live preview into a fixed stage"`
+- [ ] **Step 4: Run test, verify pass**: Run: `npx vitest run test/card-helpers.test.ts` Expected: PASS (13 tests).
+- [ ] **Step 5: Commit**: `git commit -m "feat(docs): FitStage scales a live preview into a fixed stage"`
 
 ### Task 3: Share the live preview state hook
 
@@ -215,9 +215,9 @@ export function useExampleValues(initialOpen: boolean) {
 }
 ```
 
-- [ ] **Step 2: Update `component-doc.tsx`** — delete `function useExampleValues(...) { ... }` (lines 234-250) and add `import { useExampleValues } from "@/lib/example-state"` next to the `@/lib/example-scope` import. `exampleHandlers` stays imported there (the variants grid still uses it).
-- [ ] **Step 3: Run the page tests, verify pass (refactor, no behavior change)** — Run: `npx vitest run test/component-doc.test.tsx test/preview-panel.test.tsx test/feedback-command-doc-actions.test.tsx` Expected: PASS, same counts as before the move.
-- [ ] **Step 4: Commit** — `git commit -m "refactor(docs): share the live preview state hook"`
+- [ ] **Step 2: Update `component-doc.tsx`**: delete `function useExampleValues(...) { ... }` (lines 234-250) and add `import { useExampleValues } from "@/lib/example-state"` next to the `@/lib/example-scope` import. `exampleHandlers` stays imported there (the variants grid still uses it).
+- [ ] **Step 3: Run the page tests, verify pass (refactor, no behavior change)**: Run: `npx vitest run test/component-doc.test.tsx test/preview-panel.test.tsx test/feedback-command-doc-actions.test.tsx` Expected: PASS, same counts as before the move.
+- [ ] **Step 4: Commit**: `git commit -m "refactor(docs): share the live preview state hook"`
 
 ### Task 4: Live, equal-height cards
 
@@ -299,7 +299,7 @@ export function useExampleValues(initialOpen: boolean) {
   })
 ```
 
-- [ ] **Step 2: Run test, verify it fails** — Run: `npx vitest run test/component-cards.test.tsx` Expected: FAIL (no `article`, previews are inert, no "Show again").
+- [ ] **Step 2: Run test, verify it fails**: Run: `npx vitest run test/component-cards.test.tsx` Expected: FAIL (no `article`, previews are inert, no "Show again").
 - [ ] **Step 3: Add the dictionary strings.** In `en.ts` under `index`: `showAgain: "Show again",`. In `vi.ts` under `index`: `showAgain: "Hiện lại",`.
 - [ ] **Step 4: Rewrite `component-cards.tsx`** (imports, header comment, `CardPreview`, `ComponentCard`, the `ComponentCards` call site):
 
@@ -419,8 +419,8 @@ and in `ComponentCards`, pass the string:
 
 Remove the now unused `FIT` map, the `firstSentence` import and the `exampleHandlers` import.
 
-- [ ] **Step 5: Run test, verify pass** — Run: `npx vitest run test/component-cards.test.tsx test/card-helpers.test.ts test/i18n.test.ts test/registry-classes.test.ts test/no-references.test.ts` Expected: PASS. If the toast close button does not render in jsdom, check `toast.test.tsx:76` for the selector it uses and match it.
-- [ ] **Step 6: Commit** — `git commit -m "feat(docs): live, equal-height cards on the components index"`
+- [ ] **Step 5: Run test, verify pass**: Run: `npx vitest run test/component-cards.test.tsx test/card-helpers.test.ts test/i18n.test.ts test/registry-classes.test.ts test/no-references.test.ts` Expected: PASS. If the toast close button does not render in jsdom, check `toast.test.tsx:76` for the selector it uses and match it.
+- [ ] **Step 6: Commit**: `git commit -m "feat(docs): live, equal-height cards on the components index"`
 
 ### Task 5: Browser verification, docs and PR
 
@@ -428,15 +428,15 @@ Remove the now unused `FIT` map, the `firstSentence` import and the `exampleHand
 
 - Modify: `AGENTS.md` only if a status row covers the components index (none does today; leave it).
 
-- [ ] **Step 1: Full suite** — From the repo root: `npm run build:cli && npm test`. Expected: every workspace passes; note the docs pass count for the PR body.
-- [ ] **Step 2: Run the docs** — `npm run dev` (port 3100), open `http://localhost:3100/components`.
-- [ ] **Step 3: Measure** — In the browser console at desktop width, every card height in the grid must be equal:
+- [ ] **Step 1: Full suite**: From the repo root: `npm run build:cli && npm test`. Expected: every workspace passes; note the docs pass count for the PR body.
+- [ ] **Step 2: Run the docs**: `npm run dev` (port 3100), open `http://localhost:3100/components`.
+- [ ] **Step 3: Measure**: In the browser console at desktop width, every card height in the grid must be equal:
 
 ```js
 new Set([...document.querySelectorAll("li > article")].map((a) => Math.round(a.getBoundingClientRect().height))).size === 1
 ```
 
 Repeat at tablet (two columns) and mobile (one column) widths, and in light and dark. Expected: `true` each time. Also list each stage's scale (`[data-preview] > div > div` `style.transform`) and confirm none is below `scale(0.75)`; if one is, raise the stage from `h-64` to `h-72` and re-measure.
-- [ ] **Step 4: Interact** — Switch toggles; DropdownMenu, Select, Combobox, DatePicker, ColorPicker, Popover and Tooltip open anchored to their trigger, including in a scaled card (Calendar, Command); Dialog, AlertDialog and Sheet open over the page; closing the toast shows "Show again"; the footer hover shows the overlay and a click on it opens the page; Tab order goes title link, then preview controls.
-- [ ] **Step 5: Em dash and references check** — `rg -n "\x{2014}" docs/specs/2026-10-14-components-index-cards-design.md docs/plans/2026-10-14-components-index-cards.md apps/docs/app/[lang]/\(docs\)/components apps/docs/lib/example-state.ts` prints nothing.
-- [ ] **Step 6: Push and open a draft PR** — Title `feat(docs): live, equal-height component cards`. Body: what changed, tests run with the pass count, screenshots before and after, what is still open (VI summaries), "Do not merge before Chief of Staff review".
+- [ ] **Step 4: Interact**: Switch toggles; DropdownMenu, Select, Combobox, DatePicker, ColorPicker, Popover and Tooltip open anchored to their trigger, including in a scaled card (Calendar, Command); Dialog, AlertDialog and Sheet open over the page; closing the toast shows "Show again"; the footer hover shows the overlay and a click on it opens the page; Tab order goes title link, then preview controls.
+- [ ] **Step 5: Em dash and references check**: `rg -n "\x{2014}" docs/specs/2026-10-14-components-index-cards-design.md docs/plans/2026-10-14-components-index-cards.md apps/docs/app/[lang]/\(docs\)/components apps/docs/lib/example-state.ts` prints nothing.
+- [ ] **Step 6: Push and open a draft PR**: Title `feat(docs): live, equal-height component cards`. Body: what changed, tests run with the pass count, screenshots before and after, what is still open (VI summaries), "Do not merge before Chief of Staff review".
