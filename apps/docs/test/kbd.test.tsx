@@ -68,10 +68,12 @@ describe("Kbd spec", () => {
     for (const binding of bindingsFor(kbdSpec, { size })) expect(classes[binding.part].has(binding.className), `${binding.part}.${binding.property}`).toBe(true)
   })
 
-  test.each(sizes)("size=%s has no unbound token class", (size) => {
+  test.each(sizes)("size=%s has compact dimensions and no unbound token class", (size) => {
     const bound = new Set(bindingsFor(kbdSpec, { size }).map((binding) => binding.className))
     const classes = [...kbdVariants({ size }).split(/\s+/), ...kbdGroupClassName.split(/\s+/)]
-    expect(classes.filter((className) => TOKEN_UTILITY.test(className) && !bound.has(className))).toEqual([])
+    const dimensions = classes.filter((className) => /^(h|min-w)-\d+$/.test(className))
+    expect(dimensions).toEqual(size === "sm" ? ["h-4", "min-w-4"] : ["h-5", "min-w-5"])
+    expect(classes.filter((className) => TOKEN_UTILITY.test(className) && !bound.has(className) && !dimensions.includes(className))).toEqual([])
   })
 
   test("all shortcut examples have readable names and run in the JSX subset", () => {

@@ -15,13 +15,13 @@
     ]
   },
   "anatomy": {
-    "root": "Native kbd with mono type, sunken fill, neutral border and primary text.",
+    "root": "Compact native kbd with UI type, surface fill, neutral border and secondary text. Small is 16px tall, medium is 20px tall; each has the same minimum width and grows for longer key names.",
     "group": "Inline KbdGroup wrapper with token spacing between keys."
   },
   "props": {
     "size": {
       "type": "enum",
-      "description": "Small or medium shortcut hint.",
+      "description": "Compact shortcut hint: sm is 16px tall and md is 20px tall. Both use 12px UI text.",
       "values": [
         "sm",
         "md"
@@ -35,33 +35,18 @@
   "tokens": {
     "base": {
       "root": {
-        "font-family": "font-family-mono",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-xs",
         "font-weight": "font-weight-medium",
-        "color": "color-text-primary",
-        "background-color": "color-background-sunken",
+        "color": "color-text-secondary",
+        "background-color": "color-background-surface",
         "border-color": "color-border",
         "border-width": "border-width",
         "border-radius": "radius-inner",
-        "padding-block": "spacing-xs"
+        "padding-inline": "spacing-xs"
       },
       "group": {
         "gap": "spacing-xs"
-      }
-    },
-    "variants": {
-      "size": {
-        "sm": {
-          "root": {
-            "font-size": "font-size-xs",
-            "padding-inline": "spacing-xs"
-          }
-        },
-        "md": {
-          "root": {
-            "font-size": "font-size-sm",
-            "padding-inline": "spacing-sm"
-          }
-        }
       }
     }
   },

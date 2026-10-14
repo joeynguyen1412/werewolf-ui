@@ -29,7 +29,7 @@ Minimal and modern.
 - **1px borders** (`border-width`) define structure. Prefer a border over a shadow.
 - **No or minimal shadows.** Shadows are only for floating layers (menus, popovers, dialogs). Cards on the page use a border.
 - **Small radius by default** (`radius-element` 8px). Pill is an opt-in preset, not the default look.
-- **Type:** Geist for UI text, JetBrains Mono for code, keyboard shortcuts, technical labels and numbers in tables. Both are SIL OFL 1.1.
+- **Type:** Geist for UI text and Kbd shortcut hints, JetBrains Mono for code, technical labels and numbers in tables. Both are SIL OFL 1.1. Kbd uses compact 12px UI text, 16px (`sm`) or 20px (`md`) height and minimum width, horizontal `spacing-xs` padding and no block padding. These static hints use the numeric size scale, like Badge, rather than control heights.
 - **Icons:** Tabler Icons (MIT) in the docs and registry. The system does not depend on any one icon set: consumers can use any icon set or icon font.
 - **4px grid** for sizes and spacing.
 
@@ -541,7 +541,7 @@ Grouped type roles (each has `-size`, `-weight`, `-leading`):
 | `heading-3` | 18px | 500 | 1.3 |
 | `body` | 14px | 400 | 1.5 |
 
-Do: use a role group (`heading-2-size` + `heading-2-weight` + `heading-2-leading`) for headings and body; use `font-size-*` for small UI text (labels, captions). Use mono for code, IDs, shortcuts and tabular numbers.
+Do: use a role group (`heading-2-size` + `heading-2-weight` + `heading-2-leading`) for headings and body; use `font-size-*` for small UI text (labels, captions). Use mono for code, IDs and tabular numbers. Kbd shortcut hints use the UI font.
 Don't: mix a role's size with another role's weight; don't use bold (700) since it is not in the scale; don't abbreviate names. Native outputs ship font sizes in `sp` (Compose) and points (SwiftUI).
 
 ## 11. Motion

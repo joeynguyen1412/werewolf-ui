@@ -830,6 +830,13 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Public registry endpoints stay available. Registry installation remains a secondary option on Installation, with manual theme and agent-rule setup. Existing section anchors are retained where possible. The CLI alpha supports Node 20+, React 19 and Tailwind CSS v4 in the documented Next.js and Vite app layouts; APIs remain draft.
 - No dependency, CLI runtime, public token, seed, color math, threshold or component API changes. The implementation plan is [CLI installation across the docs site](plans/2026-10-14-docs-cli-installation.md).
 
+## 2026-10-14: compact Kbd with UI type (Joey; pending review)
+
+- Joey requests a smaller Kbd and the normal UI font. The old hint renders at 29.5px in medium and 28px in small, from its line height, block padding and border. Its mono type and wider medium padding make it compete with the action label.
+- Kbd uses Geist (`font-family-sans`) and 12px text in both sizes. Small is 16px tall, medium is 20px tall; each has the same minimum width, horizontal `spacing-xs` padding and no block padding. Longer labels grow horizontally. Static shortcut hints use the numeric size scale, like Badge, and do not need a touch target.
+- The fill is `color-background-surface`, with `color-text-secondary` and the existing neutral border. KbdGroup keeps its spacing. Native semantics, readable symbol names, refs, attributes and the `sm`/`md` API stay the same.
+- CommandShortcut inherits the compact appearance through Kbd. Both draft specs and DESIGN.md describe the new type and bindings. This supersedes the mono shortcut rule in the original component design. No dependency, public token, seed, color math or threshold changes.
+
 ## 2026-10-14: Calendar today outline (Joey; pending review)
 
 - Joey requests a clearer today marker, with an outline instead of an underline below the number. The day button draws a rounded `border-width` outline in its current text color. Every day reserves a transparent border, so the marker does not change the grid size.

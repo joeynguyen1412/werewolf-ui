@@ -4,12 +4,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/registry/werewolf/lib/utils"
 
 const kbdVariants = cva(
-  "inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-inner border border-border bg-background-sunken py-xs font-mono font-medium text-text-primary",
+  "inline-flex shrink-0 items-center justify-center whitespace-nowrap align-middle rounded-inner border border-border bg-background-surface px-xs font-sans text-xs font-medium leading-none text-text-secondary",
   {
     variants: {
       size: {
-        sm: "px-xs text-xs",
-        md: "px-sm text-sm",
+        sm: "h-4 min-w-4",
+        md: "h-5 min-w-5",
       },
     },
     defaultVariants: { size: "md" },
