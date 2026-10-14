@@ -60,6 +60,7 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
   const [seed, setSeed] = React.useState<Seed>(DEFAULT_SEED)
   const [used, setUsed] = React.useState<Used | null>(null)
   const [copied, setCopied] = React.useState<"command" | "css" | null>(null)
+  const [accentOpen, setAccentOpen] = React.useState(false)
   const frame = React.useRef(0)
   const flashTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const latest = React.useRef<Seed>(DEFAULT_SEED)
@@ -183,14 +184,34 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
   }
 
   return (
-    <Popover onOpenChange={(open) => open && void evaluate(latest.current).catch(() => {})}>
+    <Popover
+      onOpenChange={(open) => {
+        if (open) void evaluate(latest.current).catch(() => {})
+        // The accent picker closes with the panel; it must not open again on its own with the next panel.
+        else setAccentOpen(false)
+      }}
+    >
       <PopoverTrigger asChild>
         <Button variant="secondary" size="sm" aria-label={t.trigger}>
           <IconPalette size={16} aria-hidden />
           <span className="hidden sm:inline">{t.trigger}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" aria-label={t.trigger} data-slot="theme-panel" className="flex w-80 flex-col gap-md">
+      <PopoverContent
+        align="end"
+        aria-label={t.trigger}
+        data-slot="theme-panel"
+        // Never taller than the screen below the header, minus spacing-sm: on a short screen the panel scrolls, so
+        // Reset stays in reach.
+        className="flex max-h-[calc(100dvh-var(--site-header-height,8rem)-var(--spacing-sm))] w-80 flex-col gap-md overflow-y-auto"
+        // Below md the accent picker is a Sheet on a layer stack this panel does not share, and this panel hears
+        // Escape first, so one Escape would close both. Keep the panel open and close only the picker.
+        onEscapeKeyDown={(event) => {
+          if (!accentOpen) return
+          event.preventDefault()
+          setAccentOpen(false)
+        }}
+      >
         <div className="flex flex-col gap-xs">
           <span className={rowLabel}>{t.mode}</span>
           <ThemeSwitch dict={dict.header} onChange={() => void evaluate(latest.current).catch(() => {})} />
@@ -206,6 +227,8 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
             align="end"
             className="w-full"
             value={seed.accent}
+            open={accentOpen}
+            onOpenChange={setAccentOpen}
             onValueChange={previewAccent}
             onValueCommit={(hex) => void commit({ ...latest.current, accent: hex })}
             hexLabel={dict.accent.hex}

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The docs print token values next to demos that follow the site settings. The printed value must follow them too:
-// the accent picker swaps a <style> in <head>, the theme picker sets data-theme, and touch screens get their own
-// sizes. jsdom doesn't cascade custom properties, so getComputedStyle is stubbed with what the page would read.
+// the Theme panel swaps a <style> in <head> and sets data-theme, and touch screens get their own sizes. jsdom
+// doesn't cascade custom properties, so getComputedStyle is stubbed with what the page would read.
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"

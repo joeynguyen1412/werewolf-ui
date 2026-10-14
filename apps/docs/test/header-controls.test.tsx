@@ -11,7 +11,8 @@ import { navFor } from "@/lib/nav"
 import { ThemePanel } from "@/components/theme-panel"
 import { ThemeSwitch } from "@/components/theme-switch"
 import { getDictionary } from "@/lib/dictionaries"
-import { PREFS_KEY, PREFS_STYLE_ID } from "@/lib/site-prefs"
+import { PREFS_KEY, PREFS_STYLE_ID, previewCss } from "@/lib/site-prefs"
+import { themeFor } from "@/lib/theme"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -21,6 +22,11 @@ vi.mock("next/navigation", () => ({
   usePathname: () => pathname,
   useRouter: () => ({ push }),
 }))
+// The real theme module, with themeFor spied on so a test can make the generator refuse a seed.
+vi.mock("@/lib/theme", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/theme")>()
+  return { ...actual, themeFor: vi.fn(actual.themeFor) }
+})
 
 const en = getDictionary("en")
 const vi_ = getDictionary("vi")
@@ -214,6 +220,9 @@ describe("header controls in the browser", () => {
     const radius = [...panel.querySelectorAll('[data-slot="theme-radius"] button')]
     expect(radius.map((b) => b.getAttribute("aria-label"))).toEqual(["Sharp", "Default", "Round", "Pill"])
     expect(radius[1].getAttribute("data-state")).toBe("on")
+    // On a short screen the panel stops above the bottom edge and scrolls, so Reset stays in reach.
+    expect(panel.classList).toContain("overflow-y-auto")
+    expect([...panel.classList].filter((c) => c.startsWith("max-h-"))).toHaveLength(1)
   })
 
   test("a radius level re-themes the page and is saved", async () => {
@@ -229,6 +238,30 @@ describe("header controls in the browser", () => {
     await press(panel.querySelector('[aria-label="Round"]')!)
     await settle()
     expect(stored().radius).toBe("round")
+  })
+
+  test("a seed the generator refuses leaves the saved theme in the controls, the prefs and the page", async () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: "dark", accent: hex("7c5cff"), radius: "round" }))
+    await act(async () => root.render(<ThemePanel dict={en} />))
+    await settle()
+    const panel = await openPanel()
+    const saved = stored()
+    expect(saved.radius).toBe("round")
+    expect(style()).toBe(saved.css)
+    const build = vi.mocked(themeFor).getMockImplementation()!
+    vi.mocked(themeFor).mockImplementationOnce((seed) => {
+      if (seed["radius-base"] === "pill") throw new Error("contrast check failed")
+      return build(seed)
+    })
+    // Preview CSS that is not saved, as an accent drag leaves on the page until its commit.
+    previewCss("html:root{--color-accent:inherit}")
+    await press(panel.querySelector('[aria-label="Pill"]')!)
+    await settle()
+    expect(vi.mocked(themeFor)).toHaveBeenLastCalledWith(expect.objectContaining({ "radius-base": "pill" }))
+    expect(panel.querySelector('[aria-label="Round"]')!.getAttribute("data-state")).toBe("on")
+    expect(panel.querySelector('[aria-label="Pill"]')!.getAttribute("data-state")).toBe("off")
+    expect(stored()).toEqual(saved)
+    expect(style()).toBe(saved.css)
   })
 
   test("gray tint is off for a gray accent and works for a colored one", async () => {
@@ -261,6 +294,35 @@ describe("header controls in the browser", () => {
     expect(tint()[1].getAttribute("data-state")).toBe("on")
   })
 
+  const tintSteps = () => [...document.querySelectorAll('[data-slot="theme-tint"] button')] as HTMLButtonElement[]
+
+  test("a stored tint between the steps selects no step and is kept", async () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: "dark", accent: hex("7c5cff"), tint: 0.25 }))
+    await act(async () => root.render(<ThemePanel dict={en} />))
+    await settle()
+    await openPanel()
+    expect(tintSteps().some((b) => b.disabled)).toBe(false)
+    expect(tintSteps().map((b) => b.getAttribute("data-state"))).toEqual(["off", "off", "off"])
+    expect(stored().tint).toBe(0.25)
+  })
+
+  test("an exact gray accent turns the tint group off and keeps the stored tint", async () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: "dark", accent: hex("7c5cff"), tint: 0.5 }))
+    await act(async () => root.render(<ThemePanel dict={en} />))
+    await settle()
+    await openPanel()
+    expect(tintSteps().some((b) => b.disabled)).toBe(false)
+    await press(document.querySelector('[data-slot="color-picker-trigger"]')!)
+    await settle()
+    const input = document.querySelector('[data-slot="color-picker-hex"] input') as HTMLInputElement
+    await type(input, "808080")
+    await act(async () => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })))
+    await settle()
+    expect(stored().accent).toBe(hex("808080"))
+    expect(tintSteps().every((b) => b.disabled)).toBe(true)
+    expect(stored().tint).toBe(0.5)
+  })
+
   test("typing an accent re-themes the page, saves it, and shows Picked and Used when the generator changes it", async () => {
     await act(async () => root.render(<ThemePanel dict={en} />))
     await openPanel()
@@ -279,6 +341,47 @@ describe("header controls in the browser", () => {
     expect(stored().css).toBe(style())
     expect(trigger.getAttribute("aria-label")).toBe(`Accent color, ${hex("e5484d")}`)
     expect(document.documentElement.hasAttribute("data-theme-dragging")).toBe(false)
+  })
+
+  test("below md, Escape in the accent sheet closes only the sheet, and the next one closes the panel", async () => {
+    window.innerWidth = 375
+    await act(async () => root.render(<ThemePanel dict={en} />))
+    const panel = () => document.querySelector('[data-slot="theme-panel"]')
+    const sheet = () => document.querySelector('[data-slot="color-picker-content"]')
+    // The theme module is loaded by then: a task is enough for the layers to open and close.
+    const tick = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
+    const openAccent = async () => {
+      await press(document.querySelector('[data-slot="color-picker-trigger"]')!)
+      await tick()
+    }
+    // Cancelable like a real key press, so a layer can refuse to close.
+    const escape = async () => {
+      await act(async () => {
+        ;(document.activeElement ?? document.body).dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
+        )
+      })
+      await tick()
+    }
+    await openPanel()
+    await openAccent()
+    // Below md the picker is a bottom Sheet, outside the panel.
+    expect(sheet()!.querySelector('[data-slot="sheet-close-button"]')).not.toBeNull()
+    expect(sheet()!.closest('[data-slot="theme-panel"]')).toBeNull()
+    await escape()
+    expect(sheet()).toBeNull()
+    expect(panel()).not.toBeNull()
+    await escape()
+    expect(panel()).toBeNull()
+    // A panel closed while the picker is open opens again without the picker.
+    await openPanel()
+    await openAccent()
+    expect(sheet()).not.toBeNull()
+    await press(document.querySelector('button[aria-label="Theme"]')!)
+    await tick()
+    expect(panel()).toBeNull()
+    await openPanel()
+    expect(sheet()).toBeNull()
   })
 
   test("Copy command copies all three choices", async () => {
