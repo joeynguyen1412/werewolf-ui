@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "sidebar",
   "title": "Sidebar",
-  "description": "App shell navigation beside the page: a column of sections and items from the start edge, with a trigger that collapses it to a rail of icons (each named by a Tooltip) or hides it. Below the md breakpoint the same content opens in a Sheet.",
+  "description": "App shell navigation beside the page: a column of sections and items from the start edge, with a trigger that collapses it to a rail of icons (each named by a Tooltip) or hides it. Below the md breakpoint the same content opens in a Sheet. The optional panel variant adds a brand header with an internal toggle and nested navigation groups.",
   "status": "draft",
   "element": "aside",
   "a11y": {
@@ -27,11 +27,17 @@
       "The current page's item sets aria-current=\"page\" and its icon switches to the fill weight; the state never relies on color alone.",
       "On the rail an item with an icon moves its label into a Tooltip and an sr-only span. Items without icons keep visible text. A disabled item stays out of the tab order, and its Tooltip still opens on hover. Mobile sheets always show full labels.",
       "The Sheet names itself with an sr-only title; the trigger button carries the same name in aria-label.",
-      "Sidebar parts must sit inside a SidebarProvider; without it they throw."
+      "Sidebar parts must sit inside a SidebarProvider; without it they throw.",
+      "SidebarBrand names the internal trigger by its action: Collapse sidebar, Expand sidebar or Close sidebar. The panel mobile rail opens the Sheet; the Sheet header closes it and returns focus to the original opener.",
+      "SidebarGroup exposes aria-expanded and aria-controls. Closed groups and groups on the rail remove their nested destinations from keyboard navigation. Group open state survives sidebar collapse.",
+      "With a brand header, offcanvas hides navigation while keeping the logo and internal recovery button. Without a brand header, the existing offcanvas behavior hides the whole column and needs an external opener.",
+      "On the collapsed rail SidebarBrand removes the decorative logo and keeps the toggle in its place. The toggle stays mounted so keyboard focus survives collapse and expansion.",
+      "Button destinations with value share one selection through SidebarProvider; controlled selection changes only when the supplied value changes. Disabled items cannot request selection. Selection persists between the desktop rail and mobile Sheet.",
+      "Collapsed panel group flyouts open on hover without moving focus. Click or keyboard activation moves focus into the flyout; Escape dismisses it. Selecting a destination closes it and preserves the collapsed rail. Default rail groups and mobile groups keep their existing expansion behavior."
     ]
   },
   "anatomy": {
-    "root": "Sidebar: the desktop column, hidden below md, 256px wide, bordered only on the edge that faces the content. On the icon rail it is one square md item wide plus spacing-sm on each side (49px with the border on mouse, 53px on touch), and the header, content and footer pad with spacing-sm.",
+    "root": "Sidebar: the desktop column, hidden below md, 256px wide, bordered only on the edge that faces the content. On the icon rail it is one square md item wide plus spacing-sm on each side (49px with the border on mouse, 53px on touch), and the header, content and footer pad with spacing-sm. With SidebarBrand, either variant uses one md control width on the rail and keeps a compact rail visible below md so the internal toggle remains accessible.",
     "header": "SidebarHeader: the block above the scrolling content, such as the workspace name.",
     "content": "SidebarContent: the scrolling group of sections, a nav named by its label (default \"Main\").",
     "footer": "SidebarFooter: the block pinned at the end, with a Separator above it.",
@@ -41,7 +47,9 @@
     "current": "The active item, the page the user is on: the muted accent fill with its strong text.",
     "currentIcon": "The active item's icon in the accent icon color, at the fill weight.",
     "icon": "The item's leading Tabler icon at 20px; leadingIconOn (the *Filled variant) replaces it on the active item.",
-    "trigger": "SidebarTrigger: one ghost icon button that collapses the sidebar on md and up and opens the Sheet below it, named by its label. With collapsible none it shows only below md."
+    "trigger": "SidebarTrigger: one ghost icon button that collapses the sidebar on md and up and opens the Sheet below it, named by its label. With collapsible none it shows only below md.",
+    "brand": "SidebarBrand: a placeholder or supplied logo and the workspace name beside SidebarTrigger when expanded. On the rail the logo is removed and the toggle takes its place, aligned with the navigation icons. The logo returns when expanded, including in the mobile Sheet.",
+    "group": "SidebarGroup: a named disclosure button with a leading icon and caret, followed by a list of nested destinations. Its children hide on the rail; activating it expands the sidebar, or opens the mobile sheet. On a collapsed desktop panel, hover or activate its icon to open the destinations in a side flyout toward the page, without expanding the sidebar. The flyout reuses Popover positioning, collision handling and motion."
   },
   "props": {
     "collapsed": {
@@ -84,7 +92,7 @@
     "active": {
       "type": "boolean",
       "default": false,
-      "description": "Set on SidebarItem. The page this item points to: aria-current=\"page\", the muted accent fill with its strong text, and the fill icon weight."
+      "description": "Set on SidebarItem. The page this item points to: aria-current=\"page\", the muted accent fill with its strong text, and the fill icon weight. When omitted on an item with value, selection comes from SidebarProvider. An explicit active prop overrides that item's selected state."
     },
     "asChild": {
       "type": "boolean",
@@ -111,6 +119,49 @@
       "type": "boolean",
       "default": false,
       "description": "Set on SidebarItem. The item cannot activate and dims, including links and slotted router links. Disabled items leave the tab order; on the icon rail their Tooltip still opens on hover."
+    },
+    "variant": {
+      "type": "enum",
+      "values": [
+        "default",
+        "panel"
+      ],
+      "default": "default",
+      "description": "Set on Sidebar. default keeps the flat navigation example; panel adds nested groups. With SidebarBrand, both variants keep the toggle inside the header, replacing the logo on the collapsed or mobile rail."
+    },
+    "name": {
+      "type": "string",
+      "default": "Workspace",
+      "description": "Set on SidebarBrand. The workspace name, visually hidden on the rail."
+    },
+    "logo": {
+      "type": "node",
+      "description": "Set on SidebarBrand. A custom logo node; omitted, it shows a neutral placeholder."
+    },
+    "open": {
+      "type": "boolean",
+      "description": "Set on SidebarGroup. Controls whether its nested destinations are open; pair with onOpenChange."
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on SidebarGroup. Starts the nested destinations open."
+    },
+    "onOpenChange": {
+      "type": "function",
+      "description": "Set on SidebarGroup. Called with the requested open state."
+    },
+    "value": {
+      "type": "string",
+      "description": "Set on SidebarProvider for controlled selection, paired with onValueChange. Set on SidebarItem to identify that destination. Activating an enabled item updates selection; href remains optional."
+    },
+    "defaultValue": {
+      "type": "string",
+      "description": "Set on SidebarProvider. The initially selected item value when selection is uncontrolled."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "Set on SidebarProvider. Called once when an enabled item requests a different selected value."
     }
   },
   "slots": {
@@ -215,23 +266,33 @@
     "do": [
       "Give every section a label; it names the nav and orients the reader.",
       "Mark exactly one item active, the page the user is on.",
-      "Keep the footer for identity and account actions, not navigation."
+      "Keep the footer for identity and account actions, not navigation.",
+      "Use SidebarBrand inside SidebarHeader in either variant so the toggle remains inside the sidebar.",
+      "Give every SidebarGroup a label and leading icon. Use nested SidebarItem links for destinations.",
+      "Use item values with SidebarProvider defaultValue for button destinations that select views without links. Use value and onValueChange when the application controls selection.",
+      "Keep submenu destinations in SidebarGroup so panel rails can expose them in a side flyout."
     ],
     "dont": [
       "Don't switch between views of the same content; use Tabs.",
       "Don't put controls other than items inside the content; put them in the header or footer.",
-      "Don't nest a sidebar inside a sidebar."
+      "Don't nest a sidebar inside a sidebar.",
+      "Do not use offcanvas with only an internal trigger: a fully hidden sidebar needs an external opener."
     ]
   },
   "examples": [
     {
       "title": "App navigation",
-      "code": "<SidebarProvider>\n  <SidebarTrigger label=\"Toggle navigation\" />\n  <Sidebar>\n    <SidebarHeader>\n      <p className=\"px-sm font-sans text-md font-medium text-text-primary\">Acme</p>\n    </SidebarHeader>\n    <SidebarContent>\n      <SidebarSection label=\"Workspace\">\n        <SidebarItem active leadingIcon={<IconHome size={20}/>} href=\"#\">\n          Overview\n        </SidebarItem>\n        <SidebarItem leadingIcon={<IconChartLine size={20}/>} href=\"#\">\n          Reports\n        </SidebarItem>\n      </SidebarSection>\n      <SidebarSection label=\"Account\">\n        <SidebarItem leadingIcon={<IconSettings size={20}/>} count={2} href=\"#\">\n          Settings\n        </SidebarItem>\n      </SidebarSection>\n    </SidebarContent>\n    <SidebarFooter>\n      <Button variant=\"secondary\" className=\"w-full\">Invite people</Button>\n    </SidebarFooter>\n  </Sidebar>\n</SidebarProvider>"
+      "code": "<SidebarProvider defaultValue=\"overview\">\n  <div className=\"flex min-h-[32rem] w-full rounded-container border border-border\">\n    <Sidebar className=\"h-auto\">\n      <SidebarHeader>\n        <SidebarBrand name=\"Workspace\" />\n      </SidebarHeader>\n      <SidebarContent>\n        <SidebarSection label=\"Workspace\">\n          <SidebarItem value=\"overview\" leadingIcon={<IconHome size={20}/>} leadingIconOn={<IconHomeFilled size={20}/>}>Overview</SidebarItem>\n          <SidebarItem value=\"reports\" leadingIcon={<IconChartLine size={20}/>}>Reports</SidebarItem>\n        </SidebarSection>\n        <SidebarSection label=\"Account\">\n          <SidebarItem value=\"settings\" leadingIcon={<IconSettings size={20}/>} count={2}>Settings</SidebarItem>\n        </SidebarSection>\n      </SidebarContent>\n      <SidebarFooter>\n        <Button variant=\"secondary\" className=\"w-full\">Invite people</Button>\n      </SidebarFooter>\n    </Sidebar>\n    <div className=\"flex min-w-0 flex-1 items-center justify-center p-md text-center text-sm text-text-secondary\">Your content appears here.</div>\n  </div>\n</SidebarProvider>"
     },
     {
       "title": "Offcanvas with a trigger",
       "description": "collapsible offcanvas hides the sidebar on desktop; the trigger toggles it and opens the Sheet on a small screen.",
-      "code": "<SidebarProvider collapsible=\"offcanvas\" defaultCollapsed>\n  <SidebarTrigger label=\"Toggle navigation\" />\n  <Sidebar>\n    <SidebarContent>\n      <SidebarSection label=\"Menu\">\n        <SidebarItem leadingIcon={<IconLayoutGrid size={20}/>} leadingIconOn={<IconLayoutGridFilled size={20}/>} active>\n          Projects\n        </SidebarItem>\n      </SidebarSection>\n    </SidebarContent>\n  </Sidebar>\n</SidebarProvider>"
+      "code": "<SidebarProvider defaultValue=\"projects\" collapsible=\"offcanvas\" defaultCollapsed>\n  <SidebarTrigger label=\"Toggle navigation\" />\n  <Sidebar>\n    <SidebarContent>\n      <SidebarSection label=\"Menu\">\n        <SidebarItem value=\"projects\" leadingIcon={<IconLayoutGrid size={20}/>} leadingIconOn={<IconLayoutGridFilled size={20}/>} active>\n          Projects\n        </SidebarItem>\n      </SidebarSection>\n    </SidebarContent>\n  </Sidebar>\n</SidebarProvider>"
+    },
+    {
+      "title": "Panel with brand header",
+      "description": "The internal header toggle sits beside a placeholder logo. Nested groups expand in place; the compact rail and mobile sheet keep navigation accessible.",
+      "code": "<SidebarProvider defaultValue=\"overview\">\n  <Sidebar variant=\"panel\">\n    <SidebarHeader>\n      <SidebarBrand name=\"Workspace\" />\n    </SidebarHeader>\n    <SidebarContent>\n      <SidebarSection label=\"Workspace\">\n        <SidebarItem value=\"overview\" leadingIcon={<IconHome size={20}/>} leadingIconOn={<IconHomeFilled size={20}/>}>Overview</SidebarItem>\n        <SidebarGroup label=\"Projects\" leadingIcon={<IconLayoutGrid size={20}/>} defaultOpen>\n          <SidebarItem value=\"all-projects\">All projects</SidebarItem>\n          <SidebarItem value=\"recent-projects\">Recent projects</SidebarItem>\n        </SidebarGroup>\n      </SidebarSection>\n    </SidebarContent>\n    <SidebarFooter>\n      <SidebarItem value=\"settings\" leadingIcon={<IconSettings size={20}/>}>Settings</SidebarItem>\n    </SidebarFooter>\n  </Sidebar>\n</SidebarProvider>"
     }
   ]
 }
