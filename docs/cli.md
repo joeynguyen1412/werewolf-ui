@@ -88,7 +88,7 @@ npx werewolf-ui theme --accent "#7c5cff" --gray-tint 0.25 --radius-base 6px --ye
 | --- | --- |
 | `--accent` | 3 or 6 digit hex color |
 | `--gray-tint` | Number from 0 to 1 |
-| `--radius-base` | `sharp`, `default`, `pill`, or a non-negative px value |
+| `--radius-base` | `sharp`, `default`, `round`, `pill` (square to round), or a non-negative px value |
 | `--cwd` | Consumer app directory |
 | `--overwrite` | The generated stylesheet path, after review |
 

@@ -333,7 +333,7 @@ checks to real installers and browser behavior in both supported layouts.
 
 B4 theme requires an initialized consumer app and at least one of --accent,
 --gray-tint or --radius-base. Accent is a 3 or 6 digit hex, gray tint is a finite
-number from 0 to 1, and radius is sharp, default, pill or a non-negative px value.
+number from 0 to 1, and radius is sharp, default, round, pill or a non-negative px value.
 Use --cwd to select the consumer root. Stored config supplies the seed and output
 paths; output must be a generated .css file. It never writes the repository seed.
 

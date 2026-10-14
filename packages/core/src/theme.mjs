@@ -1,16 +1,19 @@
 import { resolveTheme } from '@werewolf-ui/tokens/resolve';
+import { RADIUS_PRESET_NAMES } from '@werewolf-ui/tokens/radius';
 import { WerewolfError } from './errors.mjs';
+
+export { RADIUS_PRESET_NAMES };
 
 const SHAPES = {
   seed: 'a plain object with only accent, gray-tint and radius-base choices',
   accent: 'a 3 or 6 digit hex string starting with #',
   'gray-tint': 'a finite number within [0, 1]',
-  'radius-base': 'sharp, default, pill, or a finite non-negative px string',
+  'radius-base': `${RADIUS_PRESET_NAMES.join(', ')}, or a finite non-negative px string`,
 };
 const plainObject = value => value !== null && typeof value === 'object' &&
   [Object.prototype, null].includes(Object.getPrototypeOf(value));
 const validRadius = value => typeof value === 'string' &&
-  (['sharp', 'default', 'pill'].includes(value) ||
+  (RADIUS_PRESET_NAMES.includes(value) ||
     /^(?:\d+(?:\.\d+)?|\.\d+)px$/.test(value) && Number.isFinite(Number(value.slice(0, -2))));
 const validators = {
   accent: value => typeof value === 'string' && /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(value),
