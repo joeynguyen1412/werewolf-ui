@@ -88,10 +88,15 @@ and candidate; archive a reviewed candidate before starting another run.
 | Windows, Node 20 and 24 | npm in Vite | E3 CI jobs plus real host path/process tests pass at final head `72f0384` |
 | Linux, Node 24 | pnpm 12.11.2, yarn 4.18.1 and bun 1.4.3 in Vite | E3 CI jobs pass at final head `72f0384` |
 
-CI preserves the full workspace tests, docs typecheck/build and token build on
-Node 20 and 24. It builds the CLI before tests. Consumer jobs upload reports,
-screenshots, locks and the candidate even when a case fails. Configured jobs
-alone are not passing evidence; read the checks for the reviewed commit.
+Since 2026-10-14, pull requests and pushes to `main` run only CI's `test` job:
+the full workspace tests on Node 20 and 24 after building the CLI, and the
+docs typecheck/build and token build once, on Node 24. The seven layouts above
+run in `.github/workflows/consumers.yml`, by hand (Run workflow) or from
+Publish, which requires all of them to pass before staging. A Windows or
+manager-specific regression can therefore surface only at release or in a
+manual run. Consumer jobs upload reports, screenshots, locks and the candidate
+even when a case fails. Configured jobs alone are not passing evidence; read
+the checks for the reviewed commit.
 Node 21-23 and 25+, other manager releases, non-npm Next.js installs, browser
 engines other than Chromium and persistent editor/desktop MCP registration are
 unverified. The declared Node `>=20` floor is a runtime contract, not evidence
@@ -130,7 +135,7 @@ Joey decides on 2026-10-13:
 ## Publication procedure
 
 The publish workflow ships in #139 and #140. It runs only by manual dispatch,
-fails on any branch other than `main`, and has three jobs:
+fails on any branch other than `main`, and has four jobs:
 
 - `pack` has read-only repository access and no npm credential. It builds and
   packs the CLI without fixtures or a browser and reports the integrity.
@@ -139,17 +144,21 @@ fails on any branch other than `main`, and has three jobs:
   the Next/Vite npm consumer gate on Node 24 without a dependency cache,
   verifies the gate report against the exact tarball by sha256 and integrity,
   and hands over only that tarball.
+- `platforms` calls `consumers.yml` with read-only access: all seven layouts
+  (Linux and Windows, Node 20 and 24, npm, pnpm, yarn and bun) must pass.
 - `stage` is the only job that can request the npm OIDC token. It checks out
   no code and installs no dependencies (npm 11.19.0 itself installs without
-  scripts). It downloads the tested tarball, requires its re-hash, the gate's
-  integrity and the independent pack's integrity to be identical, then runs
-  `npm stage publish` with tag `alpha`. The build is reproducible, so a
-  tarball altered while unlocked fixture dependencies install fails here.
+  scripts). It downloads the tested tarball, requires `platforms` to pass and
+  its re-hash, the gate's integrity and the independent pack's integrity to be
+  identical, then runs `npm stage publish` with tag `alpha`. The build is
+  reproducible, so a tarball altered while unlocked fixture dependencies
+  install fails here.
 
 Actions are pinned to commit SHAs of their upstream release tags, and
 `packages/cli/test/publish-workflow.test.mjs` fails if the token reaches
 another job, the stage job runs repository or dependency code, an action is
-not pinned, or the dry-run default and branch refusal change.
+not pinned, the dry-run default and branch refusal change, stage stops
+requiring every layout, or CI starts running the consumer matrix.
 
 The first release followed these steps. A later release bumps the version
 in a reviewed change and skips step 2 while the trusted publisher exists:

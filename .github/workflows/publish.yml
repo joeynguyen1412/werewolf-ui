@@ -119,9 +119,15 @@ jobs:
           path: dist/release/
           if-no-files-found: warn
 
+  # Every release layout, from the same reusable workflow as a manual consumer run.
+  platforms:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/consumers.yml
+
   # Only this job can request the npm OIDC token, so it runs no repository or dependency code.
   stage:
-    needs: [pack, gate]
+    needs: [pack, gate, platforms]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

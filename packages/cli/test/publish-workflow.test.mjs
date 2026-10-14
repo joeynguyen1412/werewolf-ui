@@ -2,19 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 
-const workflow = (await fs.readFile(new URL('../../../.github/workflows/publish.yml', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
-const job = name => {
-  const start = workflow.indexOf(`\n  ${name}:\n`);
+const read = async name => (await fs.readFile(new URL(`../../../.github/workflows/${name}`, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+const workflow = await read('publish.yml');
+const consumers = await read('consumers.yml');
+const ci = await read('ci.yml');
+const jobIn = (text, name) => {
+  const start = text.indexOf(`\n  ${name}:\n`);
   assert.ok(start > 0, `Missing job ${name}`);
-  const next = workflow.slice(start + 1).search(/\n {2}[a-z-]+:\n/);
-  return next < 0 ? workflow.slice(start) : workflow.slice(start, start + 1 + next);
+  const next = text.slice(start + 1).search(/\n {2}[a-z-]+:\n/);
+  return next < 0 ? text.slice(start) : text.slice(start, start + 1 + next);
 };
+const job = name => jobIn(workflow, name);
 
 test('only the stage job can request the npm OIDC token', () => {
   assert.match(workflow, /^permissions: \{\}$/m);
   assert.equal(workflow.match(/id-token: write/g)?.length, 1);
   assert.match(job('stage'), /permissions:\n {6}id-token: write\n/);
-  for (const name of ['pack', 'gate']) assert.match(job(name), /permissions:\n {6}contents: read\n/);
+  for (const name of ['pack', 'gate', 'platforms']) assert.match(job(name), /permissions:\n {6}contents: read\n/);
+  assert.match(consumers, /^permissions:\n {2}contents: read$/m);
+  assert.ok(!consumers.includes('id-token'));
 });
 
 test('the token-holding job runs no repository or dependency code', () => {
@@ -25,15 +31,36 @@ test('the token-holding job runs no repository or dependency code', () => {
   assert.match(stage, /npm install --global npm@\d+\.\d+\.\d+ --ignore-scripts/);
   // npm reads a bare "dir/file.tgz" as a GitHub owner/repo shorthand, so the tarball needs an explicit ./ prefix.
   assert.match(stage, /npm stage publish "\.\/candidate\/werewolf-ui-\$VERSION\.tgz"/);
-  assert.match(stage, /needs: \[pack, gate\]/);
+  assert.match(stage, /needs: \[pack, gate, platforms\]/);
   assert.match(stage, /needs\.pack\.outputs\.integrity/);
   assert.match(stage, /needs\.gate\.outputs\.integrity/);
 });
 
-test('every action is pinned to a full commit SHA', () => {
-  const uses = workflow.match(/uses: \S+/g) ?? [];
-  assert.ok(uses.length > 0);
-  for (const line of uses) assert.match(line, /^uses: actions\/[a-z-]+@[0-9a-f]{40}$/, line);
+test('every release layout passes before anything is staged', () => {
+  assert.match(job('platforms'), /uses: \.\/\.github\/workflows\/consumers\.yml\n/);
+  assert.match(consumers, /^ {2}workflow_call:$/m);
+  assert.match(consumers, /^ {2}workflow_dispatch:$/m);
+  const layouts = consumers.match(/^ {10}- \{ os: .+ \}$/gm) ?? [];
+  assert.deepEqual(layouts.map(line => line.trim()), [
+    "- { os: ubuntu-latest, node: 20, manager: npm, frameworks: 'next,vite' }",
+    "- { os: ubuntu-latest, node: 24, manager: npm, frameworks: 'next,vite' }",
+    '- { os: windows-latest, node: 20, manager: npm, frameworks: vite }',
+    '- { os: windows-latest, node: 24, manager: npm, frameworks: vite }',
+    '- { os: ubuntu-latest, node: 24, manager: pnpm, frameworks: vite }',
+    '- { os: ubuntu-latest, node: 24, manager: yarn, frameworks: vite }',
+    '- { os: ubuntu-latest, node: 24, manager: bun, frameworks: vite }',
+  ]);
+});
+
+test('every action in the release path is pinned to a full commit SHA', () => {
+  for (const [name, text] of [['publish.yml', workflow], ['consumers.yml', consumers]]) {
+    const uses = text.match(/uses: \S+/g) ?? [];
+    assert.ok(uses.length > 0, name);
+    for (const line of uses) {
+      if (line === 'uses: ./.github/workflows/consumers.yml') continue;
+      assert.match(line, /^uses: (actions|oven-sh)\/[a-z-]+@[0-9a-f]{40}$/, `${name}: ${line}`);
+    }
+  }
 });
 
 test('dispatch defaults to a dry run, fails closed and refuses other branches', () => {
@@ -42,5 +69,12 @@ test('dispatch defaults to a dry run, fails closed and refuses other branches', 
   for (const name of ['pack', 'gate']) {
     assert.ok(!/\n {4}if:/.test(job(name)), `${name} must fail, not skip, off main`);
     assert.match(job(name), /"\$GITHUB_REF" != refs\/heads\/main/);
+  }
+});
+
+test('pull requests and pushes skip the consumer matrix and build docs once', () => {
+  assert.ok(!/consumers|test:consumers/.test(ci), 'the consumer matrix runs only from Publish or by hand');
+  for (const step of ['Typecheck docs', 'Build docs', 'Build tokens']) {
+    assert.match(ci, new RegExp(`- name: ${step}\\n {8}if: matrix\\.node == 24\\n`), step);
   }
 });
