@@ -225,7 +225,7 @@ describe("header controls in the browser", () => {
     expect(style()).toContain("--radius-element:12px")
     expect(stored().css).toBe(style())
     expect(panel.querySelector('[aria-label="Round"]')!.getAttribute("data-state")).toBe("on")
-    // A click on the selected level keeps it selected.
+    // A click on the selected level keeps it selected (the pickRadius guard and the refused-seed revert both ensure it).
     await press(panel.querySelector('[aria-label="Round"]')!)
     await settle()
     expect(stored().radius).toBe("round")
@@ -237,6 +237,11 @@ describe("header controls in the browser", () => {
     const tint = () => [...document.querySelectorAll('[data-slot="theme-tint"] button')] as HTMLButtonElement[]
     expect(tint().every((b) => b.disabled)).toBe(true)
     expect(panel.textContent).toContain("Tint takes the accent's hue. Pick a colored accent to use it.")
+    // The disabled group is described by that help text.
+    const group = panel.querySelector('[data-slot="theme-tint"] [data-slot="toggle-group"]')!
+    const help = [...panel.querySelectorAll("p")].find((p) => p.textContent?.includes("Tint takes the accent's hue."))!
+    expect(help.id).not.toBe("")
+    expect(group.getAttribute("aria-describedby")).toBe(help.id)
     await act(async () => root.unmount())
 
     localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: "dark", accent: hex("7c5cff") }))
@@ -249,6 +254,11 @@ describe("header controls in the browser", () => {
     await settle()
     expect(stored().tint).toBe(0.5)
     expect(style()).toContain("--color-background-page")
+    // Pressing the selected step again must not clear the group's value (Number("") would set tint to None).
+    await press(tint()[1])
+    await settle()
+    expect(stored().tint).toBe(0.5)
+    expect(tint()[1].getAttribute("data-state")).toBe("on")
   })
 
   test("typing an accent re-themes the page, saves it, and shows Picked and Used when the generator changes it", async () => {

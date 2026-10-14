@@ -61,6 +61,7 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
   const [used, setUsed] = React.useState<Used | null>(null)
   const [copied, setCopied] = React.useState<"command" | "css" | null>(null)
   const frame = React.useRef(0)
+  const flashTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const latest = React.useRef<Seed>(DEFAULT_SEED)
   const saved = React.useRef<Seed>(DEFAULT_SEED)
   const tintId = React.useId()
@@ -78,6 +79,9 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
 
   // Follows the OS while the mode is System, also while the panel (and its mode switch) is closed.
   React.useEffect(() => followSystemTheme(), [])
+
+  // A pending "Copied" reset must not fire after the panel is gone.
+  React.useEffect(() => () => clearTimeout(flashTimer.current), [])
 
   React.useEffect(() => {
     const stored = readPrefs(localStorage.getItem(PREFS_KEY))
@@ -109,6 +113,8 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
       // The generator refused this seed: keep the last good theme on the page and in the controls.
       setSeed(saved.current)
       latest.current = saved.current
+      // A drag may have left its preview CSS on the page: show the saved theme again.
+      previewCss(readPrefs(localStorage.getItem(PREFS_KEY)).css ?? "")
     } finally {
       setDragging(false)
     }
@@ -135,7 +141,8 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
 
   const flash = (what: "command" | "css") => {
     setCopied(what)
-    setTimeout(() => setCopied(null), 2000)
+    clearTimeout(flashTimer.current)
+    flashTimer.current = setTimeout(() => setCopied(null), 2000)
   }
   const exportFile = async () => (await loadTheme()).exportCss(latest.current)
   const copyCommand = async () => {
@@ -155,10 +162,14 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
     }
   }
   const download = async () => {
-    const url = URL.createObjectURL(new Blob([await exportFile()], { type: "text/css" }))
-    const link = Object.assign(document.createElement("a"), { href: url, download: "werewolf.css" })
-    link.click()
-    URL.revokeObjectURL(url)
+    try {
+      const url = URL.createObjectURL(new Blob([await exportFile()], { type: "text/css" }))
+      const link = Object.assign(document.createElement("a"), { href: url, download: "werewolf.css" })
+      link.click()
+      URL.revokeObjectURL(url)
+    } catch {
+      // The file could not be built: there is nothing to download.
+    }
   }
 
   const tintOn = hasHue(seed.accent)

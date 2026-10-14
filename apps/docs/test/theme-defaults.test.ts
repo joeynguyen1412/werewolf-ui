@@ -32,6 +32,20 @@ describe("stored choices", () => {
     expect(isDefaultSeed(seedFromPrefs({}))).toBe(true)
   })
 
+  test("a seed that differs from the default in any one choice is not the default seed", () => {
+    expect(isDefaultSeed({ ...DEFAULT_SEED, accent: hex("7c5cff") })).toBe(false)
+    expect(isDefaultSeed({ ...DEFAULT_SEED, "gray-tint": 0.5 })).toBe(false)
+    expect(isDefaultSeed({ ...DEFAULT_SEED, "radius-base": "round" })).toBe(false)
+  })
+
+  test("a stored tint is read from 0 to 1 inclusive; anything outside falls back to the default", () => {
+    expect(seedFromPrefs({ tint: 0 })["gray-tint"]).toBe(0)
+    expect(seedFromPrefs({ tint: 1 })["gray-tint"]).toBe(1)
+    for (const tint of [-0.1, 1.01, Number.NaN]) {
+      expect(seedFromPrefs({ tint })["gray-tint"], String(tint)).toBe(DEFAULT_SEED["gray-tint"])
+    }
+  })
+
   test("valid choices are read, lowercased where needed", () => {
     expect(seedFromPrefs({ accent: hex("7C5CFF"), tint: 0.5, radius: "round" })).toEqual({
       accent: hex("7c5cff"),
