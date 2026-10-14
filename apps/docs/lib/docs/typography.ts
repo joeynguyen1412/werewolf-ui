@@ -35,10 +35,10 @@ const copy: Translated<Copy> = {
     title: "Typography",
     description: "Geist for the interface, JetBrains Mono for code, and a type scale tuned around 14px.",
     intro:
-      "Two typefaces: Geist for interface text and JetBrains Mono for code, IDs, shortcuts and numbers in tables. Content text is 14px, and the scale is tuned around it.",
+      "Two typefaces: Geist for interface text and Kbd hints, and JetBrains Mono for code, IDs and numbers in tables. Content text is 14px, and the scale is tuned around it.",
     typefaces: {
       title: "Typefaces",
-      text: "Geist is the interface font. JetBrains Mono is for code, IDs, shortcuts and numbers in tables.",
+      text: "Geist is the interface font, including Kbd hints. JetBrains Mono is for code, IDs and numbers in tables.",
       license: "Both are licensed under the SIL Open Font License 1.1.",
       family: ["Interface", "Code"],
       head: ["Use", "Stack", "Token"],
@@ -80,10 +80,10 @@ const copy: Translated<Copy> = {
     title: "Kiểu chữ",
     description: "Geist cho giao diện, JetBrains Mono cho code, và thang chữ chỉnh quanh cỡ 14px.",
     intro:
-      "Hai font: Geist cho chữ trên giao diện, JetBrains Mono cho code, ID, phím tắt và số trong bảng. Chữ nội dung cỡ 14px, và cả thang chữ được chỉnh quanh cỡ này.",
+      "Hai font: Geist cho chữ trên giao diện và gợi ý phím Kbd, JetBrains Mono cho code, ID và số trong bảng. Chữ nội dung cỡ 14px, và cả thang chữ được chỉnh quanh cỡ này.",
     typefaces: {
       title: "Font",
-      text: "Geist là font của giao diện. JetBrains Mono dùng cho code, ID, phím tắt và số trong bảng.",
+      text: "Geist là font của giao diện, gồm cả gợi ý phím Kbd. JetBrains Mono dùng cho code, ID và số trong bảng.",
       license: "Cả hai dùng giấy phép SIL Open Font License 1.1.",
       family: ["Giao diện", "Code"],
       head: ["Dùng cho", "Chuỗi font", "Token"],

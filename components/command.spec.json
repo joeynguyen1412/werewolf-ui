@@ -46,7 +46,7 @@
     "groupLabel": "Visible heading of a result group.",
     "separator": "Decorative line between visible groups.",
     "empty": "Status text when no command matches.",
-    "shortcut": "A mono keyboard hint using Kbd.",
+    "shortcut": "A compact keyboard hint using Kbd and UI type.",
     "content": "Inline raised panel containing its search field and results."
   },
   "props": {
@@ -191,15 +191,14 @@
         "color": "color-text-secondary"
       },
       "shortcut": {
-        "font-family": "font-family-mono",
+        "font-family": "font-family-sans",
         "font-size": "font-size-xs",
         "border-radius": "radius-inner",
-        "background-color": "color-background-sunken",
+        "background-color": "color-background-surface",
         "border-width": "border-width",
         "border-color": "color-border",
-        "color": "color-text-primary",
+        "color": "color-text-secondary",
         "padding-inline": "spacing-xs",
-        "padding-block": "spacing-xs",
         "font-weight": "font-weight-medium"
       },
       "content": {
