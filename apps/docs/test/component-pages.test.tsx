@@ -47,7 +47,8 @@ describe("component page previews", () => {
   test.each(["calendar", "date-picker"])("%s previews mode and numberOfMonths; the range words wait for range mode", (name) => {
     const spec = specs.find((s) => s.name === name)!
     const names = controlsFor(spec).map((control) => control.name)
-    expect(names).toEqual(expect.arrayContaining(["mode", "numberOfMonths", "rangeStartLabel", "rangeEndLabel"]))
+    expect(names).toEqual(expect.arrayContaining(["mode", "numberOfMonths", ...(name === "calendar" ? ["rangeStartLabel", "rangeEndLabel"] : [])]))
+    if (name === "date-picker") expect(names).not.toEqual(expect.arrayContaining(["rangeStartLabel", "rangeEndLabel"]))
     expect([...inactiveControls(name, {})]).toEqual(expect.arrayContaining(["rangeStartLabel", "rangeEndLabel"]))
     expect([...inactiveControls(name, { mode: "range" })]).not.toContain("rangeStartLabel")
     const defaults = defaultValues(controlsFor(spec))
@@ -59,7 +60,7 @@ describe("component page previews", () => {
     const range = previewCode(previewTree(spec, { ...defaults, mode: "range", numberOfMonths: "2", rangeStartLabel: "arrival" }))
     expect(range).toContain('mode="range"')
     expect(range).toContain("numberOfMonths={2}")
-    expect(range).toContain('rangeStartLabel="arrival"')
+    expect(range).toContain(name === "calendar" ? 'rangeStartLabel="arrival"' : 'rangeStartLabel="start of range"')
     // Nothing is picked in a variant cell, so single and range would look the same.
     expect(visualEnums(spec).map(([n]) => n)).not.toContain("mode")
   })
@@ -290,7 +291,12 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
       </>
     )
 
-  test.each(["calendar", "date-picker"])("%s weekStartsOn reads Sunday / Monday; the code prints the number", (name) => {
+  test.each(["calendar", "date-picker"])("%s week start is explicit for Calendar and automatic for DatePicker", (name) => {
+    if (name === "date-picker") {
+      expect(control(name, "weekStartsOn")).toBeUndefined()
+      expect(code(name, { weekStartsOn: "1" })).not.toContain("weekStartsOn=")
+      return
+    }
     const c = select(name, "weekStartsOn")
     expect(c.options).toEqual(["0", "1"])
     expect(c.options.map((o) => c.labels?.[o])).toEqual(["Sunday", "Monday"])
@@ -371,7 +377,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     link: ["asChild", "href", "target", "rel"],
     command: ["label", "search", "loop", "open", "defaultOpen", "title", "description", "heading", "value", "textValue"],
     checkbox: ["name", "value", "required"],
-    "color-picker": ["name"],
+    "color-picker": ["value", "open", "defaultOpen", "name", "align", "showHexField", "areaLabel", "hueLabel", "saturationLabel", "brightnessLabel", "hexLabel", "hexPlaceholder", "hexError", "title"],
     switch: ["name", "value", "required"],
     "radio-group": ["name", "required"],
     select: ["name", "required"],
@@ -387,7 +393,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     dialog: ["modal"],
     popover: ["modal"],
     "dropdown-menu": ["modal", "loop", "asChild"],
-    "date-picker": ["modal"],
+    "date-picker": ["value", "defaultValue", "minDate", "maxDate", "locale", "weekStartsOn", "rangeStartLabel", "rangeEndLabel", "modal"],
     input: ["readOnly"],
     textarea: ["readOnly"],
     breadcrumb: ["asChild"],

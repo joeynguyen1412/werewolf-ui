@@ -78,7 +78,7 @@ describe("DropdownMenu in the browser", () => {
       observe() {}
       unobserve() {}
       disconnect() {}
-    } as unknown as typeof ResizeObserver
+    }
     Element.prototype.scrollIntoView ??= () => {}
   })
 
@@ -138,6 +138,8 @@ describe("DropdownMenu in the browser", () => {
     expect(move.getAttribute("aria-disabled")).toBe("true")
     expect(move.hasAttribute("data-disabled")).toBe(true)
     expect(duplicate.lastElementChild!.getAttribute("data-slot")).toBe("dropdown-menu-shortcut")
+    expect(duplicate.querySelector("kbd")?.textContent).toBe("⌘D")
+    expect(duplicate.querySelector("kbd")?.getAttribute("data-size")).toBe("sm")
     expect(remove.firstElementChild!.tagName.toLowerCase()).toBe("svg")
     expect(remove.getAttribute("data-destructive")).toBe("true")
     for (const c of ["text-text-danger", "[&_svg]:text-text-danger"]) expect(remove.classList.contains(c), c).toBe(true)

@@ -16,7 +16,9 @@ import {
 
 // Token bindings mirror components/combobox.spec.json. A text field with Input's box and a caret, over Select's list:
 // typing filters the options, the arrow keys move through them and Enter picks one.
-const comboboxListClassName = "max-h-72 overflow-y-auto outline-hidden"
+const comboboxListClassName = "max-h-[min(18rem,calc(var(--combobox-available-height,18rem)-2*var(--spacing-xs)-2*var(--border-width)))] overflow-y-auto outline-hidden"
+// Reserve the edge margin and field gap, then keep the options scrollable in that space.
+const comboboxContentClassName = cn(selectContentClassName, "max-h-(--combobox-available-height)")
 
 const comboboxItemClassName = cn(selectItemClassName, "data-disabled:pointer-events-none data-disabled:text-text-disabled")
 
@@ -130,9 +132,34 @@ function Combobox({
   const [query, setQuery] = React.useState<string | null>(null)
   const [highlighted, setHighlighted] = React.useState<string | null>(null)
   const [width, setWidth] = React.useState<number>()
+  const [availableHeight, setAvailableHeight] = React.useState<number>()
   const boxRef = React.useRef<HTMLDivElement>(null)
   const [inputRef, setInputRef] = useInputRef(ref)
   const listId = React.useId()
+
+  React.useLayoutEffect(() => {
+    if (!open) return
+    const updateHeight = () => {
+      const bounds = boxRef.current?.getBoundingClientRect()
+      if (!bounds) return
+      const viewport = window.visualViewport
+      const top = viewport?.offsetTop ?? 0
+      const bottom = top + (viewport?.height ?? window.innerHeight)
+      const space = Math.max(bounds.top - top, bottom - bounds.bottom)
+      setAvailableHeight(Math.max(0, space - COMBOBOX_SIDE_OFFSET - COMBOBOX_COLLISION_PADDING))
+    }
+    updateHeight()
+    window.addEventListener("resize", updateHeight)
+    window.addEventListener("scroll", updateHeight, true)
+    window.visualViewport?.addEventListener("resize", updateHeight)
+    window.visualViewport?.addEventListener("scroll", updateHeight)
+    return () => {
+      window.removeEventListener("resize", updateHeight)
+      window.removeEventListener("scroll", updateHeight, true)
+      window.visualViewport?.removeEventListener("resize", updateHeight)
+      window.visualViewport?.removeEventListener("scroll", updateHeight)
+    }
+  }, [open])
 
   const selected = options.find((o) => o.value === value)
   const shown = query ? options.filter((o) => o.text.toLowerCase().includes(query.toLowerCase())) : options
@@ -269,8 +296,11 @@ function Combobox({
           align="start"
           sideOffset={COMBOBOX_SIDE_OFFSET}
           collisionPadding={COMBOBOX_COLLISION_PADDING}
-          className={selectContentClassName}
-          style={{ width }}
+          className={comboboxContentClassName}
+          style={{
+            width,
+            "--combobox-available-height": availableHeight === undefined ? undefined : `${availableHeight}px`,
+          } as React.CSSProperties}
           // Focus stays in the field while the list is open, and a press on the field doesn't count as outside.
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
@@ -309,6 +339,7 @@ export {
   Combobox,
   ComboboxGroup,
   ComboboxItem,
+  comboboxContentClassName,
   comboboxEmptyClassName,
   comboboxItemClassName,
   comboboxListClassName,

@@ -4,6 +4,8 @@ import * as React from "react"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
 import { IconCheck } from "@tabler/icons-react"
 
+import { Kbd, kbdVariants } from "@/registry/werewolf/ui/kbd"
+
 import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/dropdown-menu.spec.json. A list of actions on the same raised surface as Select's
@@ -45,8 +47,8 @@ const dropdownMenuLabelClassName = "flex h-element-sm items-center px-sm text-xs
 // A line between groups, across the full menu: -mx-xs cancels the menu padding.
 const dropdownMenuSeparatorClassName = "-mx-xs my-xs border-t border-border"
 
-// The keyboard shortcut at the end of an item: mono, a hint that is not needed to use the menu.
-const dropdownMenuShortcutClassName = "ms-auto ps-lg font-mono text-xs text-text-tertiary"
+// Compact key hint at the end; the wrapper keeps the public span attributes and spacing.
+const dropdownMenuShortcutClassName = kbdVariants({ size: "sm" })
 
 // spacing-xs (4px) between the trigger and the menu, spacing-sm (8px) from the edge of the screen.
 const DROPDOWN_MENU_SIDE_OFFSET = 4
@@ -91,8 +93,12 @@ function DropdownMenuGroup({ ...props }: React.ComponentProps<typeof DropdownMen
   return <DropdownMenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
 }
 
-function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"span">) {
-  return <span data-slot="dropdown-menu-shortcut" className={cn(dropdownMenuShortcutClassName, className)} {...props} />
+function DropdownMenuShortcut({ className, children, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span data-slot="dropdown-menu-shortcut" className={cn("ms-auto ps-lg", className)} {...props}>
+      <Kbd size="sm">{children}</Kbd>
+    </span>
+  )
 }
 
 type DropdownMenuItemProps = React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {

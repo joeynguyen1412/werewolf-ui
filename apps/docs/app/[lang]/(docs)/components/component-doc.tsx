@@ -143,7 +143,8 @@ function VariantGroup({
 }) {
   const t = useText()
   const previewLabel = usePreviewLabel()
-  const variants = React.useMemo(() => variantTrees(spec, prop), [spec, prop])
+  const lang = React.useContext(DocLang)
+  const variants = React.useMemo(() => variantTrees(spec, prop, lang), [spec, prop, lang])
   const all = variants.flatMap((v) => v.tree)
   const code = previewCode(all)
   const id = variantId(prop)
@@ -185,9 +186,8 @@ function VariantGroup({
   )
 }
 
-// One cell of the stack: both panels share row and column 1, the inactive one is invisible, and the content fills the
-// cell, so a short code block still reaches the bottom edge.
-const demoPanelClassName = "col-start-1 row-start-1 flex flex-col data-[state=inactive]:invisible [&>*]:flex-1"
+// Keep inactive panels mounted for state retention, but out of layout so code never reserves preview height.
+const demoPanelClassName = "col-start-1 row-start-1 flex flex-col data-[state=inactive]:absolute data-[state=inactive]:inset-0 data-[state=inactive]:invisible [&>*]:flex-1"
 
 /**
  * A demo and its code as the two tabs of one cell. Copy sits on the tab row, outside the panels, so it shows on both
@@ -204,9 +204,9 @@ function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: st
         </TabsList>
         <CopyButton code={code} />
       </div>
-      {/* Both panels stay mounted in one grid cell, so the cell is as tall as the taller of the two and switching tabs
-          never moves the page below it. The other panel is invisible: not drawn, not focusable, not read out. */}
-      <div className="grid grid-cols-[minmax(0,1fr)]">
+      {/* Only the active panel sizes the cell. The other stays mounted and invisible, outside layout,
+          so it retains state without reserving space or accepting focus. */}
+      <div className="relative grid grid-cols-[minmax(0,1fr)]">
         {/* A toast stack is fixed to the corner of the screen; in a demo it stays in the cell, next to its code. Its
             unstyled wrapper is capped too, so on a phone the stack narrows to the cell instead of pushing past it. */}
         <TabsContent
@@ -254,7 +254,8 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
   const defaults = React.useMemo(() => defaultValues(controls), [controls])
   const [values, setValues] = React.useState<Values>(defaults)
   const inactive = inactiveControls(spec.name, values)
-  const tree = previewTree(spec, values)
+  const lang = React.useContext(DocLang)
+  const tree = previewTree(spec, values, lang)
   const code = previewCode(tree)
   const example = useExampleValues(true)
   // Something shown by state (a toast that closed on its own) shows again when a control changes.
@@ -272,7 +273,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
       <DemoCell code={code} labelledBy="preview">
         {/* A component with nothing to change in its preview (Breadcrumb) gets no panel, and the demo the full width. */}
         <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
-          <div key={JSON.stringify(values)} className="flex min-h-[240px] flex-col items-center justify-center gap-md p-xl">
+          <div key={JSON.stringify(values)} className="flex flex-col items-center justify-center gap-md p-xl">
             {(spec.name !== "alert" || example.alertVisible) && renderJsx(tree, { components: scopeComponents, values: example.values })}
             {spec.name === "command" && example.selectedCommand && <p role="status" className="text-sm text-text-secondary">{t.selected}: {example.selectedCommand}</p>}
           </div>
@@ -430,7 +431,7 @@ function ExampleCard({ title, description, code }: { title: string; description?
         {description && <p className="text-sm text-text-secondary">{description}</p>}
       </div>
       <DemoCell code={previewCode(tree)} labelledBy={id}>
-        <div className="flex min-h-[120px] flex-wrap items-center justify-center gap-md p-xl">
+        <div className="flex flex-wrap items-center justify-center gap-md p-xl">
           {/* Shown by state, an example (a toast) stays open, so it can be read next to its code. */}
           {renderJsx(example.alertVisible ? tree : tree.filter((node) => node.type !== "element" || node.name !== "Alert"), {
             components: scopeComponents,

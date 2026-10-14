@@ -1,6 +1,8 @@
 // The interactive preview on each component page: controls from the spec's props, a few content
 // controls per component, and a template that turns the current values into one JSX tree. The same
 // tree is rendered and printed, so the code under the preview is always what is on screen.
+import type { Lang } from "@/lib/i18n"
+import { pickerCopy } from "@/lib/picker-copy"
 import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
 import { importsFor, samplePhoto, sampleUser } from "@/lib/example-scope"
@@ -113,7 +115,7 @@ type Template = {
   replaces?: string[]
   /** Starting values for prop controls the spec gives no default, such as a required name. */
   propDefaults?: Values
-  build: (spec: ComponentSpec, v: Values) => JsxNode[]
+  build: (spec: ComponentSpec, v: Values, lang: Lang) => JsxNode[]
 }
 
 const text = (name: string, value: string): Control => ({ name, kind: "text", default: value, source: "content" })
@@ -169,25 +171,30 @@ const TEMPLATES: Record<string, Template> = {
     )],
   },
   toggle: {
-    content: [text("label", "Pin item"), toggle("icon", false)],
+    content: [text("label", "Pin item"), toggle("icon", true)],
     build: (spec, v) => {
       const iconOnly = v.iconOnly === true
       return [el("Toggle", {
         ...propAttrs(spec, v, ["pressed", "aria-label", "asChild", "type"]),
         "aria-label": iconOnly ? String(v.label) || "Pin item" : undefined,
-      }, (iconOnly || v.icon === true) && icon("IconPlus", v.size === "lg" ? 20 : 16), !iconOnly && (String(v.label) || "Pin item"))]
+      }, (iconOnly || v.icon === true) && icon("IconPin", v.size === "xl" ? 20 : 16), !iconOnly && (String(v.label) || "Pin item"))]
     },
   },
   "toggle-group": {
-    content: [],
+    content: [toggle("icon", true)],
     build: (spec, v) => {
-      const attrs = propAttrs(spec, v, ["value", "defaultValue", "type", "aria-label", "aria-labelledby", "loop"])
+      const attrs = propAttrs(spec, v, ["value", "defaultValue", "type", "aria-label", "aria-labelledby", "loop", "iconOnly"])
+      const iconOnly = v.iconOnly === true
       return [el("ToggleGroup", {
         ...attrs,
         type: v.type === "multiple" ? "multiple" : "single",
         defaultValue: v.type === "multiple" ? ["left"] : "left",
         "aria-label": "Text alignment",
-      }, ...["Left", "Center", "Right"].map((label) => el("ToggleGroupItem", { value: label.toLowerCase() }, label)))]
+      }, ...["Left", "Center", "Right"].map((label) => el("ToggleGroupItem", {
+        value: label.toLowerCase(),
+        iconOnly: iconOnly || undefined,
+        "aria-label": iconOnly ? `Align ${label.toLowerCase()}` : undefined,
+      }, (iconOnly || v.icon === true) && icon(`IconAlign${label}`, v.size === "xl" ? 20 : 16), !iconOnly && label)))]
     },
   },
   link: {
@@ -343,28 +350,21 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   "date-picker": {
-    // Date props (value, defaultValue, minDate, maxDate, locale) have no preview control; the controls below cover
-    // the rest. The range end words only apply in range mode.
     content: [],
-    build: (spec, v) => {
-      const range = v.mode === "range"
-      const { disabled, weekStartsOn, mode, numberOfMonths, rangeStartLabel, rangeEndLabel } = propAttrs(
-        spec,
-        v,
-        ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange", ...(range ? [] : ["rangeStartLabel", "rangeEndLabel"])]
-      )
-      return [
-        el("DatePicker", {
-          mode,
-          numberOfMonths: toNumber(numberOfMonths),
-          placeholder: String(v.placeholder) || "Pick a date",
-          disabled,
-          weekStartsOn: toNumber(weekStartsOn),
-          rangeStartLabel,
-          rangeEndLabel,
-          className: "max-w-md",
-        }),
-      ]
+    propDefaults: { placeholder: "" },
+    build: (spec, v, lang) => {
+      const copy = pickerCopy[lang].date
+      const { disabled, mode, numberOfMonths } = propAttrs(spec, v)
+      return [el("DatePicker", {
+        mode,
+        numberOfMonths: toNumber(numberOfMonths),
+        placeholder: String(v.placeholder ?? "") || (v.mode === "range" ? copy.rangePlaceholder : copy.placeholder),
+        disabled,
+        locale: lang === "vi" ? { ref: "viLocale" } : undefined,
+        rangeStartLabel: v.mode === "range" ? copy.rangeStartLabel : undefined,
+        rangeEndLabel: v.mode === "range" ? copy.rangeEndLabel : undefined,
+        className: "max-w-md",
+      })]
     },
   },
   button: {
@@ -675,16 +675,16 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   "color-picker": {
-    // swatches takes hex values separated by commas. value and the open state have no control here (see inactiveControls).
+    // Presets remain editable; the panel copy follows the page language and hex entry stays available.
     content: [],
     propDefaults: { defaultValue: SAMPLE_COLOR },
-    build: (spec, v) => {
-      const { swatches, ...attrs } = propAttrs(spec, v, ["value", "open", "defaultOpen", "name"])
+    build: (spec, v, lang) => {
+      const { swatches, ...attrs } = propAttrs(spec, v, [...PANEL_HIDDEN["color-picker"]])
       const presets = String(swatches ?? "")
         .split(",")
         .map((hex) => hex.trim())
         .filter(Boolean)
-      return [el("ColorPicker", { "aria-label": "Brand color", ...attrs, swatches: presets.length ? presets : undefined })]
+      return [el("ColorPicker", { ...pickerCopy[lang].color, ...attrs, swatches: presets.length ? presets : undefined })]
     },
   },
   combobox: {
@@ -1120,8 +1120,8 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   breadcrumb: new Set(["asChild"]),
   button: new Set(["type", "asChild"]),
   checkbox: new Set(["name", "value", "required"]),
-  "color-picker": new Set(["name"]),
-  "date-picker": new Set(["modal"]),
+  "color-picker": new Set(["value", "open", "defaultOpen", "name", "align", "showHexField", "areaLabel", "hueLabel", "saturationLabel", "brightnessLabel", "hexLabel", "hexPlaceholder", "hexError", "title"]),
+  "date-picker": new Set(["value", "defaultValue", "minDate", "maxDate", "locale", "weekStartsOn", "rangeStartLabel", "rangeEndLabel", "modal"]),
   dialog: new Set(["modal"]),
   "dropdown-menu": new Set(["modal", "loop", "asChild"]),
   field: new Set(["id", "name"]),
@@ -1153,6 +1153,7 @@ export const defaultValues = (controls: Control[]): Values => Object.fromEntries
 
 /** Props that do not apply with the current selection. Keep them visible but disabled. */
 export function inactiveControls(name: string, values: Values): Set<string> {
+  if (name === "toggle" || name === "toggle-group") return new Set(values.iconOnly === true ? ["icon"] : [])
   if (name === "button") return new Set(values.iconOnly === true ? ["icon"] : [])
   if (name === "tabs") return new Set(["defaultValue", "value", ...(values.iconOnly === true ? ["icon"] : [])])
   // The preview opens on click; a default open state would only apply on first render. A fixed value would lock it.
@@ -1201,10 +1202,10 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   return new Set()
 }
 
-export function previewTree(spec: ComponentSpec, values: Values): JsxNode[] {
+export function previewTree(spec: ComponentSpec, values: Values, lang: Lang = "en"): JsxNode[] {
   const t = TEMPLATES[spec.name]
   if (!t) throw new Error(`no preview template for ${spec.name}`)
-  return t.build(spec, values)
+  return t.build(spec, values, lang)
 }
 
 // Native HTML enums (button and input type, reading direction) change behavior, not looks, so Variants skips them.
@@ -1246,11 +1247,11 @@ function suffixIds(nodes: JsxNode[], suffix: string): JsxNode[] {
 }
 
 /** One preview per value of an enum prop, every other control at its default. */
-export function variantTrees(spec: ComponentSpec, prop: string): { value: string; tree: JsxNode[] }[] {
+export function variantTrees(spec: ComponentSpec, prop: string, lang: Lang = "en"): { value: string; tree: JsxNode[] }[] {
   const defaults = defaultValues(controlsFor(spec))
   return (spec.props[prop]?.values ?? []).map((value) => ({
     value,
-    tree: suffixIds(previewTree(spec, { ...defaults, [prop]: value }), `${prop}-${value}`),
+    tree: suffixIds(previewTree(spec, { ...defaults, [prop]: value }, lang), `${prop}-${value}`),
   }))
 }
 
@@ -1272,6 +1273,7 @@ export function previewCode(tree: JsxNode[]): string {
     ...(roots.has("createProject") ? [`const createProject = () => { /* Create a project in your application. */ }`] : []),
   ]
   return [
+    ...(roots.has("viLocale") ? ['import { vi as viLocale } from "date-fns/locale"'] : []),
     ...(usesState ? ['import { useState } from "react"'] : []),
     ...importsFor(namesIn(tree)), "", ...(setup.length ? [...setup, ""] : []), printJsx(tree),
   ].join("\n")

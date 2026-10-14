@@ -28,7 +28,7 @@ beforeAll(() => {
     observe() {}
     unobserve() {}
     disconnect() {}
-  } as unknown as typeof ResizeObserver
+  }
 })
 
 afterEach(async () => {
@@ -61,4 +61,27 @@ test("unit selects show the unit; token swatch shows None", async () => {
   container.remove()
   await renderPage("token")
   expect(trigger("swatch").textContent).toBe("None")
+})
+
+
+test("inactive code stays mounted without reserving preview height", async () => {
+  await renderPage("combobox")
+  const panels = [...container.querySelectorAll('[role="tabpanel"][data-state="inactive"]')]
+  expect(panels.length).toBeGreaterThan(0)
+  for (const panel of panels) expect(panel.className).toContain("data-[state=inactive]:absolute")
+})
+
+test("picker playgrounds omit technical controls but keep usable choices", async () => {
+  await renderPage("color-picker")
+  for (const name of ["value", "open", "defaultOpen", "name", "align", "showHexField", "areaLabel", "hueLabel", "saturationLabel", "brightnessLabel", "hexLabel", "hexPlaceholder", "hexError", "title"]) {
+    expect(container.querySelector(`#preview`)?.parentElement?.querySelector(`[aria-label="${name}"]`), name).toBeNull()
+  }
+  expect(trigger("variant")).toBeTruthy()
+  await act(async () => root.unmount())
+  container.remove()
+  await renderPage("date-picker")
+  for (const name of ["value", "defaultValue", "minDate", "maxDate", "locale", "weekStartsOn", "rangeStartLabel", "rangeEndLabel", "modal"]) {
+    expect(container.querySelector(`#preview`)?.parentElement?.querySelector(`[aria-label="${name}"]`), name).toBeNull()
+  }
+  expect(trigger("mode")).toBeTruthy()
 })
