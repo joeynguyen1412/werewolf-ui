@@ -15,6 +15,7 @@ import { usage } from "@/lib/usage"
 import { responsiveExamples } from "@/lib/responsive-examples"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
+import { useExampleValues } from "@/lib/example-state"
 import {
   controlsFor,
   defaultValues,
@@ -229,24 +230,6 @@ function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: st
       </div>
     </Tabs>
   )
-}
-
-function useExampleValues(initialOpen: boolean) {
-  const [open, setOpen] = React.useState(initialOpen)
-  const [commandOpen, setCommandOpen] = React.useState(false)
-  const [alertVisible, setAlertVisible] = React.useState(true)
-  const [selectedCommand, setSelectedCommand] = React.useState("")
-  const values = {
-    ...exampleHandlers,
-    open,
-    setOpen,
-    commandOpen,
-    setCommandOpen,
-    openCommand: () => setCommandOpen(true),
-    dismissAlert: () => setAlertVisible(false),
-    selectCommand: (value: string) => setSelectedCommand(value),
-  }
-  return { values, alertVisible, setAlertVisible, selectedCommand }
 }
 
 function PreviewSection({ spec }: { spec: ComponentSpec }) {

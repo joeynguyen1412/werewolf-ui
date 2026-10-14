@@ -41,6 +41,13 @@ export const componentsIn = (group: string) =>
 
 export const firstSentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text
 
+/** A card's summary: the description up to its first sentence end or its first ": ", where a list of parts or props begins. */
+export function cardSummary(text: string): string {
+  const sentence = firstSentence(text)
+  const colon = text.indexOf(": ")
+  return colon >= 0 && colon < sentence.length ? `${text.slice(0, colon)}.` : sentence
+}
+
 export const docsPath = (page: string) => `/docs/${page}`
 export const componentPath = (name: string) => `/components/${name}`
 export const componentHref = (name: string, lang: Lang = "en") => localePath(lang, componentPath(name))

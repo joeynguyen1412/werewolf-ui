@@ -76,7 +76,8 @@ export const vi: Dictionary = {
   },
   index: {
     intro:
-      "{count} component, cùng dựng trên một bộ token. Mở từng cái để xem ở chế độ sáng và tối, các prop và cách cài.",
+      "{count} component, cùng dựng trên một bộ token. Dùng thử ngay tại đây, hoặc mở từng cái để xem ở chế độ sáng và tối, các prop và cách cài.",
+    showAgain: "Hiện lại",
   },
   comingSoon: {
     badge: "Sắp có",
