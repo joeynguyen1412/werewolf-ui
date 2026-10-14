@@ -829,3 +829,9 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - The homepage, Installation, Design skill and every component page describe the available CLI and MCP features in English and Vietnamese. Component HTML, Markdown and Copy page use the same installation guidance. The Installation page includes theme, lint, platform token export, command help and the pinned MCP process entry.
 - Public registry endpoints stay available. Registry installation remains a secondary option on Installation, with manual theme and agent-rule setup. Existing section anchors are retained where possible. The CLI alpha supports Node 20+, React 19 and Tailwind CSS v4 in the documented Next.js and Vite app layouts; APIs remain draft.
 - No dependency, CLI runtime, public token, seed, color math, threshold or component API changes. The implementation plan is [CLI installation across the docs site](plans/2026-10-14-docs-cli-installation.md).
+
+## 2026-10-14: Calendar today outline (Joey; pending review)
+
+- Joey requests a clearer today marker, with an outline instead of an underline below the number. The day button draws a rounded `border-width` outline in its current text color. Every day reserves a transparent border, so the marker does not change the grid size.
+- The same marker applies in single and range modes, including DatePicker. It follows the inherited on-accent or on-muted text color when today is selected or in a range, and disabled text when today cannot be picked. It adds no fill. Keyboard focus keeps its separate outer focus ring.
+- The draft Calendar spec documents the outline and binds its width to the existing token. The existing today regression check covers both modes and preserves selection and focus behavior. No dependency, public token, seed, color math, threshold or component API changes.
