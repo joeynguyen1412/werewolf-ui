@@ -29,6 +29,8 @@ const glosses = ["accent", "danger"].map((s) => `gloss-on-${s}`)
 // Glass layers: fill, backdrop blur and saturation, edge and top highlights, and the solid fallbacks in one class.
 const materials = ["thin", "thick", "refract"].map((l) => `material-${l}`)
 const heights = ["element-sm", "element-md", "element-lg", "element-xl"]
+// Exits for layers that unmount on close: data-[state=closed]:animate-exit-scale. Fade only under reduced motion.
+const exits = ["fade", "scale", "slide-top", "slide-right", "slide-bottom", "slide-left", "collapse"].map((m) => `exit-${m}`)
 
 export const werewolfClasses = {
   theme: {
@@ -40,6 +42,7 @@ export const werewolfClasses = {
     ease: ["standard", "enter", "exit"],
     spacing: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"], // p-md, gap-sm, m-lg, space-y-xs, top-md
     blur: ["sm", "md", "lg", "material-thin", "material-thick", "material-refract"], // blur-md, backdrop-blur-lg
+    animate: exits, // animate-exit-fade, next to animate-pulse
   },
   classGroups: {
     "bg-color": [{ bg: fills }],
@@ -56,6 +59,8 @@ export const werewolfClasses = {
     size: [{ size: heights }], // size-element-md
     "min-h": [{ "min-h": heights }],
     duration: [{ duration: ["fast", "medium", "slow"] }],
+    // transition-control: colors, shadow, press scale and the hover/pressed overlay of an interactive element.
+    transition: [{ transition: ["control"] }],
     scale: [{ scale: ["pressed"] }],
     // Three role steps, no free scale: opacity-disabled, opacity-pending, opacity-subtle.
     opacity: [{ opacity: ["disabled", "pending", "subtle"] }],

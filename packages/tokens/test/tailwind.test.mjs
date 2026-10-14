@@ -41,18 +41,21 @@ test('every color token is reachable through a utility; hover and pressed overla
   assert.equal(material.length, 5); // three fills, the edge and the top highlight
   for (const n of material) assert.ok(/@utility material-thin \{[^}]*/.test(css) && css.includes(`var(--${n})`), `${n} unused by material-*`);
   assert.deepEqual(unreachable, [...layers, ...gloss, ...material].sort());
-  // Each overlay keeps a gloss under it, so hovering a glossy button doesn't flatten it.
+  // Each overlay keeps a gloss under it, so hovering a glossy button doesn't flatten it. Its color rides on a
+  // registered <color>, so it can fade.
   for (const n of layers) {
     const u = n.slice('color-'.length);
-    assert.ok(css.includes(`@utility ${u} {\n  background-image: linear-gradient(var(--${n}), var(--${n})), var(--werewolf-gloss, none);`), `missing @utility ${u}`);
+    assert.ok(css.includes(`@utility ${u} {\n  --werewolf-overlay: var(--${n});\n  background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss, none);\n}`), `missing @utility ${u}`);
   }
+  // Transparent until an overlay-* class sets it, and never inherited from a hovered parent.
+  assert.ok(css.includes('@property --werewolf-overlay {\n  syntax: "<color>";\n  inherits: false;\n  initial-value: transparent;\n}'), 'missing @property --werewolf-overlay');
   for (const s of ['accent', 'danger']) {
     const [hl, sh] = [`--color-overlay-highlight-on-${s}`, `--color-overlay-shade-on-${s}`];
     assert.ok(css.includes(`@utility gloss-on-${s} {
   --werewolf-gloss: linear-gradient(var(${hl}), var(${sh}));
   --tw-inset-shadow: inset 0 var(--border-width) 0 var(${hl}), inset 0 calc(var(--border-width) * -1) 0 var(${sh});
   --werewolf-shadow-edge: 0 0 #0000;
-  background-image: var(--werewolf-gloss);
+  background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss);
   background-origin: border-box;
 }`), `missing @utility gloss-on-${s}`);
   }
@@ -231,4 +234,37 @@ test('material utilities: fill, blur and saturation, highlights, and every fallb
 test('no opacity-material tokens: the alpha is baked into the material colors', () => {
   assert.ok(!names.some((n) => n.startsWith('opacity-material')), 'opacity-material-* must not ship');
   assert.ok(!css.includes('--opacity-material'), 'opacity-material-* in tailwind.css');
+});
+
+test('transition-control fades colors, shadow, press scale and the overlay, never the focus ring', () => {
+  const start = css.indexOf('@utility transition-control {');
+  assert.ok(start > -1, 'missing @utility transition-control');
+  const body = css.slice(start, css.indexOf('\n}', start));
+  const properties = body.match(/transition-property: ([^;]+);/)[1].split(', ');
+  assert.deepEqual(properties, ['color', 'background-color', 'border-color', 'box-shadow', 'scale', '--werewolf-overlay']);
+  assert.ok(!properties.includes('outline-color') && !properties.includes('all'), 'the focus ring must show at once');
+  // duration-* and ease-* classes still win; alone it is duration-fast with ease-standard.
+  assert.match(body, /transition-duration: var\(--tw-duration, var\(--duration-fast\)\);/);
+  assert.match(body, /transition-timing-function: var\(--tw-ease, var\(--ease-standard\)\);/);
+  // The overlay layer stays painted at rest, so leaving with the pointer fades it out instead of dropping it.
+  assert.match(body, /background-image: linear-gradient\(var\(--werewolf-overlay\), var\(--werewolf-overlay\)\), var\(--werewolf-gloss, none\);/);
+});
+
+test('exits leave with ease-exit, one step faster than they came, and only fade under reduced motion', () => {
+  const exits = { fade: 'fast', scale: 'fast', 'slide-top': 'medium', 'slide-right': 'medium', 'slide-bottom': 'medium', 'slide-left': 'medium', collapse: 'medium' };
+  for (const [name, duration] of Object.entries(exits)) {
+    const start = css.indexOf(`@utility animate-exit-${name} {`);
+    assert.ok(start > -1, `missing @utility animate-exit-${name}`);
+    const body = css.slice(start, css.indexOf('\n}', start));
+    assert.ok(body.includes(`animation: werewolf-exit-${name} var(--duration-${duration}) var(--ease-exit) forwards;`), name);
+    assert.ok(css.includes(`@keyframes werewolf-exit-${name} {`), `missing keyframes ${name}`);
+    if (name !== 'fade') assert.match(body, /@media \(prefers-reduced-motion: reduce\) \{\n {4}animation-name: werewolf-exit-fade;/, name);
+  }
+  // A collapsing panel animates its height down from auto, and only fades where the browser can't.
+  const collapse = css.slice(css.indexOf('@utility animate-exit-collapse {'));
+  assert.match(collapse, /interpolate-size: allow-keywords;/);
+  assert.match(collapse, /@supports not \(interpolate-size: allow-keywords\) \{\n {4}animation-name: werewolf-exit-fade;/);
+  // Every exit ends fully transparent; nothing shrinks to nothing (no scale below 0.95).
+  for (const [, body] of css.matchAll(/@keyframes werewolf-exit-[a-z-]+ \{\n {2}to \{\n([^}]*)\}/g)) assert.match(body, /opacity: 0;/);
+  assert.ok(!/scale: 0(?:\.[0-8]\d*)?;/.test(css), 'an exit must not scale below 0.95');
 });
