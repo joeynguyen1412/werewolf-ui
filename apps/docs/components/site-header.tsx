@@ -26,8 +26,8 @@ export function SiteHeader({ lang }: { lang: Lang }) {
         </Link>
         <SiteNav lang={lang} dict={dict.header} label={dict.site.mainNavigation} className="hidden xl:block" />
         <div className="ms-auto flex flex-wrap items-center gap-md">
-          <ThemePanel dict={dict} />
           <LanguageSwitch lang={lang} dict={dict.header} />
+          <ThemePanel dict={dict} />
           <Button asChild size="sm" variant="glossy" className="hidden sm:inline-flex">
             <Link href={localePath(lang, "/docs/installation")}>{dict.header.getStarted}</Link>
           </Button>

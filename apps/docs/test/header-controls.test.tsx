@@ -33,7 +33,7 @@ const vi_ = getDictionary("vi")
 const hex = (digits: string) => `#${digits}`
 
 describe("SiteHeader markup", () => {
-  test("wordmark, sections, then theme, language and CTA in one navigation row", () => {
+  test("wordmark, sections, then language, theme and CTA in one navigation row", () => {
     const out = renderToStaticMarkup(<SiteHeader lang="en" />)
     expect(out).toMatch(/<a[^>]*href="\/"[^>]*><svg[^>]*>.*?<\/svg>werewolf-ui<\/a>/)
     const links = [...out.matchAll(/<a[^>]*href="(\/[^"]*)"[^>]*>(.*?)<\/a>/g)].map((m) => [
@@ -47,7 +47,7 @@ describe("SiteHeader markup", () => {
       ["/features", "FeaturesSoon"],
       ["/pricing", "PricingSoon"],
     ])
-    const order = [`aria-label="Theme"`, `aria-label="Language"`, "Get started"].map((s) => out.indexOf(s))
+    const order = [`aria-label="Language"`, `aria-label="Theme"`, "Get started"].map((s) => out.indexOf(s))
     expect(order.every((i) => i > -1)).toBe(true)
     expect(order).toEqual([...order].sort((a, b) => a - b))
     expect(out).toContain('href="/docs/installation"')
