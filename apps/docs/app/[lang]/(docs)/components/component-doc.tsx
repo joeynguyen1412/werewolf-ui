@@ -249,6 +249,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
   }, [values, example.values.setOpen, example.setAlertVisible])
 
   const reset = () => setValues(defaults)
+  const widePreview = spec.name === "sidebar"
 
   // The props panel is part of the Preview tab, so the Code tab gets the full width of the cell. Values live here,
   // so they survive a switch to Code and back.
@@ -256,7 +257,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
     <Section id="preview">
       <DemoCell code={code} labelledBy="preview">
         {/* A component with nothing to change in its preview (Breadcrumb) gets no panel, and the demo the full width. */}
-        <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
+        <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && !widePreview && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
           <div key={JSON.stringify(values)} className="flex flex-col items-center justify-center gap-md p-md md:p-xl">
             {(spec.name !== "alert" || example.alertVisible) && renderJsx(tree, { components: scopeComponents, values: example.values })}
             {spec.name === "command" && example.selectedCommand && <p role="status" className="text-sm text-text-secondary">{t.selected}: {example.selectedCommand}</p>}
@@ -269,7 +270,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
               inactive={inactive}
               onChange={setValues}
               onReset={reset}
-              className="border-t border-border lg:border-t-0 lg:border-l"
+              className={cn("border-t border-border", widePreview ? "[&>ul]:grid [&>ul]:gap-lg md:[&>ul]:grid-cols-2" : "lg:border-t-0 lg:border-l")}
             />
           )}
         </div>

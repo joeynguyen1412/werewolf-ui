@@ -65,16 +65,21 @@ describe("component page previews", () => {
     expect(visualEnums(spec).map(([n]) => n)).not.toContain("mode")
   })
 
-  test("sidebar preview includes a trigger, slot icons, and a working initial collapse", () => {
+  test("sidebar preview keeps the toggle inside its logo header, with content and working initial collapse", () => {
     const spec = specs.find((s) => s.name === "sidebar")!
     const tree = previewTree(spec, { ...defaultValues(controlsFor(spec)), defaultCollapsed: true })
     const code = previewCode(tree)
-    expect(code).toContain("<SidebarTrigger")
+    expect(code).toContain("<SidebarBrand")
+    expect(code).not.toContain("<SidebarTrigger")
+    expect(code).toContain("Your content appears here.")
     expect(code).toContain("defaultCollapsed")
     expect(code).toContain("leadingIcon={<IconHome")
     expect(code).not.toContain("count={0}")
     const markup = renderToStaticMarkup(<>{renderJsx(tree, { components: scopeComponents })}</>)
     expect(markup).toContain('data-collapsed="true"')
+    expect(markup).toMatch(/data-slot="sidebar-brand"[\s\S]*?<button[^>]*aria-label="Expand sidebar"/)
+    expect(markup.match(/aria-label="Expand sidebar"/g)).toHaveLength(1)
+    expect(markup).not.toContain('data-slot="sidebar-logo"')
   })
 
   test("every registry component with a preview has a control for each controllable prop", () => {

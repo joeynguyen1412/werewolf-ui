@@ -884,3 +884,42 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Progress: the fill slides with `translate` (by `--progress-empty`) instead of animating `width`, so it runs on the compositor and keeps its rounded end. RTL slides the other way.
 - Press feedback (`motion-safe:active:scale-pressed`) added to Tabs triggers, Checkbox, RadioGroup items, Switch, the Slider thumb, Calendar days and paging buttons, and the small close and remove buttons (Dialog, Sheet, Alert, Toast, Token, Label's info button). Sidebar items stay without it: whether a nav item should shrink is taste, and it was left open.
 - No new token, no dependency, no seed, color math or threshold change. The Tailwind output gains `transition-control`, the seven `animate-exit-*` utilities with their keyframes and the `--werewolf-overlay` property; `cn` knows them, and the golden hashes of `web/tailwind.css` are updated.
+
+## 2026-10-14: optional sidebar panel (Joey; local implementation, pending review)
+
+- Joey requests a second sidebar appearance while preserving the current version, with a placeholder logo and the collapse/expand button together inside the sidebar header. Joey requests dev-server review and explicitly withholds PR creation.
+- Sidebar keeps the default variant and adds `panel`. SidebarBrand composes the logo, workspace name and internal toggle. The panel rail reserves two md control widths plus spacing so both logo and toggle remain visible. On small screens the compact rail opens the existing Sheet; the Sheet's header toggle closes it and returns focus to the original opener.
+- SidebarGroup adds nested destinations using the existing disclosure dependency. Its open state survives sidebar collapse. Rail activation expands the sidebar, or opens the mobile Sheet. Hidden nested destinations leave keyboard navigation; labels remain accessible through tooltips and button names. Existing approved disclosure motion and reduced-motion behavior apply.
+- The docs playground offers both variants and gives the panel a full-width preview with controls underneath. Existing examples remain, with a new brand-header example. The draft spec and registry installation dependency describe the added parts. No public token, seed, color math, threshold or new package is added.
+
+## 2026-10-14: default sidebar uses the internal brand toggle (Joey; local implementation, pending review)
+
+- Joey requests the same placeholder logo, internal header toggle and "Your content appears here." content area in the default variant. The default playground keeps its flat Workspace and Account navigation; both variants share the app-shell preview and full-width preview layout.
+- SidebarBrand now reserves room for its logo and toggle in either variant, including the mobile opener rail. A branded offcanvas sidebar hides navigation while retaining the brand header for recovery. Sidebars without a brand header keep the previous icon-rail and offcanvas behavior. Mobile sheets use the internal header control for dismissal and restore focus to the opener.
+- The default usage example and draft spec describe the new composition. This remains local for dev-server review, with no PR yet. No token, dependency or seed change.
+
+## 2026-10-14: collapsed sidebar toggle replaces the logo (Joey; local implementation, pending review)
+
+- Joey requests that the collapsed header show the sidebar toggle in place of the square logo. This supersedes the two-control branded rail above, for both default and panel variants.
+- The rail uses one md control width plus spacing-sm on either side. SidebarBrand removes the decorative logo while collapsed and restores it when expanded, including in the mobile Sheet. The toggle stays mounted and aligns with the navigation icons, preserving keyboard focus.
+- The draft spec, plan and regression checks describe the new collapsed state. No token, dependency or seed change. This remains local for dev-server review, with no PR yet.
+
+## 2026-10-14: clickable sidebar button destinations (Joey; local implementation, pending review)
+
+- Joey requests clicking an item to change its active state without any attached links. Default and panel previews, variants and usage examples use button destinations with item values. They never navigate or change the URL.
+- SidebarProvider gains optional value, defaultValue and onValueChange for controlled or uncontrolled selection. SidebarItem gains value and derives its active state from the provider when active is omitted. Explicit active props and existing links retain their behavior. Disabled destinations cannot select; activating the current destination emits no change. Selection survives collapse and mobile dismissal.
+- Every provider owns its selection, so separate examples stay independent. Nested destinations and footer destinations use the same selection. The playground marks active, href and controlled value settings inactive so clicking drives the live selection. The draft spec documents these optional APIs and uses copyable button examples.
+- No token, dependency or seed change. This remains local for dev-server review, with no PR yet.
+
+## 2026-10-14: submenu flyouts on collapsed panels (Joey; local implementation, pending review)
+
+- Joey requests that hovering a collapsed panel item with a submenu opens its destinations beside the sidebar. Collapsed desktop panel groups reuse Popover for an anchored, portaled flyout toward the page. Positioning keeps the menu within the viewport, and existing Popover motion and reduced-motion behavior apply.
+- Hover does not move keyboard focus. A 150ms pointer-crossing grace period lets the pointer reach the flyout; entering it cancels dismissal. Click and keyboard activation provide access without hover. Escape dismisses the flyout. Choosing an enabled destination changes the shared selection and closes the flyout while retaining the collapsed rail.
+- Expanded groups, default rail groups and mobile sheets keep their existing behavior. The registry installation closure adds the existing Popover component. No new package, token or seed change. The draft spec describes the flyout; this remains local for dev-server review, with no PR yet.
+
+## 2026-10-14: prepare the sidebar panel draft PR (Joey; pending review)
+
+- Joey requests a PR for the sidebar changes, superseding the earlier hold on PR creation. The PR remains draft for Chief of Staff review; agents do not merge it.
+- The review scope includes both preview variants, the internal header toggle, logo replacement on collapse, button selection and collapsed panel submenu flyouts. The component spec remains draft.
+- Pre-PR review adds mounted brand registration so extracted header components keep the mobile opener and offcanvas recovery toggle. Keyboard flyout activation explicitly focuses its first enabled destination after the portal mounts, including link destinations. Regression checks reproduce both issues before the fixes.
+- The draft spec marks the brand name required, distinguishes persistent inline disclosure state from transient rail flyouts, and qualifies full offcanvas hiding as applying without a brand header.
