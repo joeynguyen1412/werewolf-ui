@@ -4,6 +4,7 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
+import { vi as viLocale } from "react-day-picker/locale"
 import { IconCalendar } from "@tabler/icons-react"
 import { afterEach, beforeEach, describe, expect, expectTypeOf, test, vi } from "vitest"
 
@@ -70,6 +71,17 @@ describe("DatePicker in the browser", () => {
     const dialog = document.querySelector('[role="dialog"]')
     expect(dialog?.getAttribute("aria-label")).toBeTruthy()
     expect(dialog?.querySelector('[aria-selected="true"]')?.getAttribute("data-day")).toBe("2030-03-14")
+  })
+
+  test("Vietnamese locale translates navigation and today's selected-day accessible name", async () => {
+    await act(async () => root.render(<DatePicker locale={viLocale} defaultValue={new Date()} />))
+    await act(async () => trigger().click())
+    const dialog = document.querySelector('[role="dialog"]')!
+    expect(dialog.querySelector('[aria-label="Đến tháng trước"]')).not.toBeNull()
+    expect(dialog.querySelector('[aria-label="Đến tháng tiếp theo"]')).not.toBeNull()
+    const selected = dialog.querySelector('td[aria-selected="true"] button')!
+    expect(selected.getAttribute("aria-label")).toMatch(/^Hôm nay, .*, đã chọn$/)
+    expect(dialog.innerHTML).not.toMatch(/Go to the|Today|selected,/)
   })
 
   test("opening focuses the selected day; Escape returns focus to the trigger", async () => {
@@ -175,7 +187,6 @@ describe("DatePicker in range mode", () => {
     expect(popover()).toBeNull()
     expect(onValueChange).not.toHaveBeenCalled()
     expect(trigger().textContent).toBe("Nov 3, 2026 \u2013 Nov 14, 2026")
-    // Opening again shows the kept range, not the dropped start.
     await act(async () => trigger().click())
     expect(day("2026-11-03").closest("td")!.getAttribute("aria-selected")).toBe("true")
     expect(day("2026-11-20").closest("td")!.hasAttribute("aria-selected")).toBe(false)

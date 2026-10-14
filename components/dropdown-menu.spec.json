@@ -52,7 +52,7 @@
     "indicator": "The check of a DropdownMenuCheckboxItem (Tabler check, 16px) or the 6px dot of a DropdownMenuRadioItem, before the label.",
     "groupLabel": "DropdownMenuLabel: the heading of a group, one step smaller than an item, in secondary text.",
     "separator": "DropdownMenuSeparator: a line across the full menu between two groups.",
-    "shortcut": "The shortcut at the end of an item (shortcut or DropdownMenuShortcut): 12px mono in tertiary text."
+    "shortcut": "DropdownMenuShortcut: a compact small Kbd at the end of the row, with UI type. It is a hint; the app handles the keys."
   },
   "props": {
     "open": {
@@ -197,9 +197,15 @@
         "border-top-width": "border-width"
       },
       "shortcut": {
-        "font-family": "font-family-mono",
+        "font-family": "font-family-sans",
         "font-size": "font-size-xs",
-        "color": "color-text-tertiary"
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary",
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-inner",
+        "padding-inline": "spacing-xs"
       }
     },
     "states": {

@@ -7,8 +7,8 @@ import spec from "../../../components/command.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { comboboxEmptyClassName } from "@/registry/werewolf/ui/combobox"
 import { selectLabelClassName } from "@/registry/werewolf/ui/select"
-import { kbdVariants } from "@/registry/werewolf/ui/kbd"
-import { Command, CommandDialog, CommandGroup, CommandItem, CommandSeparator, commandClassName, commandInputClassName, commandItemClassName, commandSeparatorClassName } from "@/registry/werewolf/ui/command"
+import { Kbd, KbdGroup, kbdVariants } from "@/registry/werewolf/ui/kbd"
+import { Command, CommandDialog, CommandGroup, CommandItem, CommandSeparator, CommandShortcut, commandClassName, commandInputClassName, commandItemClassName, commandSeparatorClassName } from "@/registry/werewolf/ui/command"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -162,6 +162,30 @@ describe("Command keyboard and search", () => {
     await act(async () => root.render(<Command label="Actions"><CommandItem value="first">First</CommandItem><CommandItem value="theme" disabled>Change theme</CommandItem></Command>))
     expect(active()?.textContent).toBe("First")
     expect(active()?.getAttribute("aria-selected")).toBe("true")
+  })
+  test("text shortcuts render one compact key hint", async () => {
+    await act(async () => root.render(<Command label="Actions"><CommandItem value="new" shortcut="⌘ N">New project</CommandItem></Command>))
+    expect(host.querySelectorAll("kbd")).toHaveLength(1)
+    expect(host.querySelector("kbd")?.getAttribute("data-size")).toBe("sm")
+    expect(host.querySelector("kbd")?.textContent).toBe("⌘ N")
+  })
+  test("a supplied CommandShortcut is rendered once, preserving its name and ref", async () => {
+    const ref = React.createRef<HTMLElement>()
+    await act(async () => root.render(<Command label="Actions"><CommandItem value="new" shortcut={<CommandShortcut ref={ref} aria-label="Command N">⌘ N</CommandShortcut>}>New project</CommandItem></Command>))
+    expect(host.querySelectorAll("kbd")).toHaveLength(1)
+    expect(host.querySelector("kbd kbd")).toBeNull()
+    expect(ref.current).toBe(host.querySelector("kbd"))
+    expect(ref.current?.getAttribute("aria-label")).toBe("Command N")
+  })
+  test("composed key hints retain their group without an extra keycap", async () => {
+    await act(async () => root.render(<Command label="Actions"><CommandItem value="new" shortcut={<KbdGroup aria-label="Command N"><Kbd size="sm" aria-label="Command">⌘</Kbd><Kbd size="sm">N</Kbd></KbdGroup>}>New project</CommandItem></Command>))
+    expect(host.querySelectorAll("kbd")).toHaveLength(2)
+    expect(host.querySelector("kbd kbd")).toBeNull()
+    expect(host.querySelector('[data-slot="kbd-group"]')?.getAttribute("aria-label")).toBe("Command N")
+    await type("⌘")
+    expect(options()).toHaveLength(0)
+    await type("New")
+    expect(options()).toHaveLength(1)
   })
   test("custom labels use textValue and shortcuts are excluded from searchable text", async () => {
     await act(async () => root.render(<Command label="Actions"><CommandItem value="profile" textValue="Account" shortcut="P"><strong>Profile</strong></CommandItem></Command>))

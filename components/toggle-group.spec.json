@@ -270,6 +270,20 @@
     {
       "title": "Vertical view choices",
       "code": "<ToggleGroup type=\"single\" aria-label=\"View\" orientation=\"vertical\" variant=\"outline\"><ToggleGroupItem value=\"grid\">Grid</ToggleGroupItem><ToggleGroupItem value=\"list\">List</ToggleGroupItem></ToggleGroup>"
+    },
+    {
+      "title": "Icon-only alignment",
+      "description": "One optional alignment choice. Each icon has an accessible name.",
+      "code": "<ToggleGroup type=\"single\" aria-label=\"Text alignment\" defaultValue=\"left\">\n  <ToggleGroupItem value=\"left\" iconOnly aria-label=\"Align left\"><IconAlignLeft size={16} /></ToggleGroupItem>\n  <ToggleGroupItem value=\"center\" iconOnly aria-label=\"Align center\"><IconAlignCenter size={16} /></ToggleGroupItem>\n  <ToggleGroupItem value=\"right\" iconOnly aria-label=\"Align right\"><IconAlignRight size={16} /></ToggleGroupItem>\n</ToggleGroup>"
+    },
+    {
+      "title": "Formatting icons and text",
+      "description": "Multiple formats can stay selected. Underline is unavailable.",
+      "code": "<ToggleGroup type=\"multiple\" aria-label=\"Text formatting\" variant=\"outline\" defaultValue={[\"bold\"]}>\n  <ToggleGroupItem value=\"bold\"><IconBold size={16} />Bold</ToggleGroupItem>\n  <ToggleGroupItem value=\"italic\"><IconItalic size={16} />Italic</ToggleGroupItem>\n  <ToggleGroupItem value=\"underline\" disabled><IconUnderline size={16} />Underline</ToggleGroupItem>\n</ToggleGroup>"
+    },
+    {
+      "title": "Disabled icon selection",
+      "code": "<ToggleGroup type=\"multiple\" aria-label=\"Locked text formatting\" disabled defaultValue={[\"bold\"]}>\n  <ToggleGroupItem value=\"bold\" iconOnly aria-label=\"Bold\"><IconBold size={16} /></ToggleGroupItem>\n  <ToggleGroupItem value=\"italic\" iconOnly aria-label=\"Italic\"><IconItalic size={16} /></ToggleGroupItem>\n</ToggleGroup>"
     }
   ]
 }

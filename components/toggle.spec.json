@@ -225,6 +225,15 @@
     {
       "title": "Disabled selection",
       "code": "<Toggle disabled defaultPressed>Locked format</Toggle>"
+    },
+    {
+      "title": "Icon with text",
+      "description": "An icon and a stable label stay together while the selection changes.",
+      "code": "<Toggle variant=\"outline\" defaultPressed><IconPin size={16} />Pin item</Toggle>"
+    },
+    {
+      "title": "Disabled icon states",
+      "code": "<Toggle iconOnly disabled aria-label=\"Bold\"><IconBold size={16} /></Toggle>\n<Toggle iconOnly disabled defaultPressed aria-label=\"Italic\"><IconItalic size={16} /></Toggle>"
     }
   ]
 }
