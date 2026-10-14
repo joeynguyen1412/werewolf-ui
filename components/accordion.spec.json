@@ -29,7 +29,7 @@
       "Each title is a button with aria-expanded inside a real heading, h3 by default; set headingLevel so it fits the page's outline.",
       "An open section is a region named by its title.",
       "The caret is decorative; aria-expanded says whether it is open.",
-      "It opens with a short grow and fade only when the user allows motion, and closes at once."
+      "It opens with a short grow and fade only when the user allows motion, and closes the same way in reverse (ease-exit); under reduced motion it only fades."
     ]
   },
   "anatomy": {

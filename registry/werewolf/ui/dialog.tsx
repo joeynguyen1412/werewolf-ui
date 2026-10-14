@@ -11,8 +11,8 @@ import { Button } from "@/registry/werewolf/ui/button"
 // Token bindings mirror components/dialog.spec.json.
 
 const dialogOverlayClassName =
-  // Fades in with the content on open. It closes at once.
-  "fixed inset-0 z-50 bg-overlay-scrim transition-[opacity] duration-slow ease-enter starting:opacity-0"
+  // Fades in with the content on open, and out on close (duration-fast, ease-exit).
+  "fixed inset-0 z-50 bg-overlay-scrim transition-[opacity] duration-slow ease-enter starting:opacity-0 data-[state=closed]:animate-exit-fade"
 
 const dialogContentVariants = cva(
   [
@@ -21,8 +21,10 @@ const dialogContentVariants = cva(
     "max-h-[calc(100dvh-2*var(--spacing-lg))] overflow-y-auto",
     "gap-lg rounded-page border border-border bg-background-raised p-xl font-sans text-text-primary shadow-high",
     "outline-hidden focus-visible:focus-ring",
-    // Fades and scales in on open, only when the user allows motion; otherwise it fades in. It closes at once.
+    // Fades and scales in on open, only when the user allows motion; otherwise it fades in. On close it does the same
+    // in reverse, faster (duration-fast, ease-exit). Centered in the viewport, so it scales from its center.
     "transition-[scale,opacity] duration-slow ease-enter starting:opacity-0 motion-safe:starting:scale-95",
+    "data-[state=closed]:animate-exit-scale",
   ],
   {
     variants: {
@@ -56,7 +58,7 @@ const dialogCloseClassName = [
   "absolute top-md right-md inline-flex h-element-sm aspect-square items-center justify-center",
   "rounded-element text-icon-secondary",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-  "transition-[color,background-color,border-color] duration-fast ease-standard",
+  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
 ].join(" ")
@@ -88,12 +90,16 @@ function DialogOverlay({ className, ...props }: React.ComponentProps<typeof Dial
 }
 
 type DialogContentProps = React.ComponentProps<typeof DialogPrimitive.Content> &
-  VariantProps<typeof dialogContentVariants> & { showCloseButton?: boolean }
+  VariantProps<typeof dialogContentVariants> & {
+    showCloseButton?: boolean
+    /** Classes for the scrim behind the panel, merged after its own. */
+    overlayClassName?: string
+  }
 
-function DialogContent({ className, children, size = "md", showCloseButton = true, ...props }: DialogContentProps) {
+function DialogContent({ className, children, size = "md", showCloseButton = true, overlayClassName, ...props }: DialogContentProps) {
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         data-size={size}

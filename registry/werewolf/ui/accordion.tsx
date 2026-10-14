@@ -23,11 +23,13 @@ const accordionTriggerClassName = [
 ].join(" ")
 
 // Opens by growing from no height to its own, and fading in, only when the user allows motion; without it, it only
-// fades. It closes at once. The height needs a browser that can animate to auto; elsewhere it opens in one step.
+// fades. It closes the same way in reverse (ease-exit). The height needs a browser that can animate to and from auto;
+// elsewhere it opens in one step, and on close it fades, then folds in one step.
 const accordionContentClassName = [
   "overflow-hidden font-sans text-sm text-text-secondary",
   "[interpolate-size:allow-keywords] transition-[height,opacity] duration-medium ease-enter",
   "starting:opacity-0 motion-safe:starting:h-0",
+  "data-[state=closed]:animate-exit-collapse",
 ].join(" ")
 
 // The padding sits inside the part that grows, so nothing shows while it starts from no height.

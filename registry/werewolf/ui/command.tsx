@@ -15,6 +15,8 @@ const commandInputClassName = [
 const commandItemClassName = cn(comboboxItemClassName, "justify-start [&_svg]:shrink-0 [&_svg]:text-icon-primary data-disabled:[&_svg]:text-icon-disabled")
 const commandShortcutClassName = "ms-auto shrink-0"
 const commandSeparatorClassName = cn(selectSeparatorClassName, "mx-0")
+// Clears the Dialog's open and close animations, for the panel and for its scrim.
+const commandDialogMotionClassName = "transition-none data-[state=closed]:animate-none"
 
 type CommandItemProps = {
   value: string
@@ -219,7 +221,9 @@ function CommandDialog({ title, description, children, open, defaultOpen = false
     onOpenChange?.(next)
   }
   return <Dialog open={isOpen} onOpenChange={changeOpen} {...props}>
+    {/* A palette is opened from the keyboard many times a day, so it opens and closes at once, with no animation. */}
     <DialogContent ref={contentRef} aria-describedby={description ? descriptionId : undefined}
+      className={commandDialogMotionClassName} overlayClassName={commandDialogMotionClassName}
       onInteractOutside={() => { interactedOutside.current = true }}
       onCompositionStartCapture={() => { composing.current = true }}
       onCompositionEndCapture={() => { composing.current = false }}

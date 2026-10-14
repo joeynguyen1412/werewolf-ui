@@ -103,7 +103,7 @@
     },
     "states": {
       "hover": { "remove": { "overlay": "color-overlay-hover" } },
-      "pressed": { "remove": { "overlay": "color-overlay-pressed" } },
+      "pressed": { "remove": { "overlay": "color-overlay-pressed", "scale": "scale-pressed" } },
       "focus-visible": {
         "remove": {
           "outline-color": "color-focus-ring",

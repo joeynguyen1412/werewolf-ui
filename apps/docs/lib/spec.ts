@@ -82,9 +82,10 @@ const PART_VARIANT: Record<string, string> = {
   item: "",
   indicator: "",
   scrollButton: "",
-  // Tabs parts: the row of tabs, and the selection bar drawn as an ::after on the selected tab.
+  // Tabs parts: the row of tabs, and the selection mark the selected tab draws as an ::after until the list's moving
+  // indicator (the indicator part, above) takes over.
   list: "",
-  underline: "after:",
+  mark: "after:",
   // Placeholder text on the input itself (placeholder:text-*).
   placeholder: "placeholder:",
   // Input with an icon: the wrapper that draws the field box, and the icons inside it (classes land on the wrapper).

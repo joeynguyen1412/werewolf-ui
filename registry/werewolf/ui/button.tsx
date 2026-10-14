@@ -13,9 +13,9 @@ const buttonVariants = cva(
     // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch),
     // so sm stays 28px tall but is still a 44px target for a finger.
     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-    // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
+    // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
     // box-shadow: a glossy button settles from shadow-med to shadow-low when pressed.
-    "transition-[color,background-color,border-color,box-shadow,scale] duration-fast ease-standard",
+    "transition-control duration-fast ease-standard",
     // Press feedback: shrink to scale-pressed, unless the user asked for reduced motion.
     "motion-safe:active:scale-pressed",
     "outline-hidden focus-visible:focus-ring",

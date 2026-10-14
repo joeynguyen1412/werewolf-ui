@@ -11,7 +11,7 @@ const toggleVariants = cva(
     "relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none",
     "rounded-element border border-transparent font-sans font-medium text-text-primary [&_svg]:text-icon-primary",
     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-    "transition-[color,background-color,border-color,scale] duration-fast ease-standard",
+    "transition-control duration-fast ease-standard",
     "motion-safe:active:scale-pressed outline-hidden focus-visible:focus-ring",
     "hover:overlay-hover active:overlay-pressed",
     "data-[state=on]:bg-accent-muted data-[state=on]:text-text-on-muted data-[state=on]:[&_svg]:text-icon-accent",

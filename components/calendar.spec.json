@@ -29,7 +29,8 @@
       "One day button at a time is tabbable; the arrow keys move focus inside the grid, following the WAI-ARIA APG grid pattern. With several months they cross from one month into the next.",
       "The picked day's cell has aria-selected, the disabled days have native disabled buttons, and the caption is a polite live region, so a screen reader hears the month it lands on.",
       "In range mode every day in the range has aria-selected. The start and end buttons add rangeStartLabel and rangeEndLabel (\"start of range\", \"end of range\") to their accessible names; a one-day range gets both. The ends differ from the middle by fill and shape, and the DatePicker trigger or the caption names the dates, so the state never relies on color alone.",
-      "The weekday header row is a real row of column headers."
+      "The weekday header row is a real row of column headers.",
+      "Paging with the previous and next buttons slides the new month in from its side; paging from the keyboard changes it at once, so moving focus by day never waits on motion."
     ]
   },
   "anatomy": {
@@ -154,7 +155,8 @@
       },
       "pressed": {
         "item": {
-          "overlay": "color-overlay-pressed"
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
         }
       },
       "focus-visible": {

@@ -15,8 +15,8 @@ const checkboxClassName = [
   "rounded-inner border border-border-control bg-background-sunken",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-  // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
-  "transition-[background-color,border-color] duration-fast ease-standard",
+  // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
+  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "outline-hidden focus-visible:focus-ring",
   "hover:overlay-hover active:overlay-pressed",
   "aria-invalid:border-border-danger",
@@ -26,6 +26,14 @@ const checkboxClassName = [
   "[&_svg]:pointer-events-none [&_svg]:text-icon-on-accent",
   "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:[&_svg]:text-icon-disabled",
   "aria-checked:disabled:bg-background-disabled aria-[checked=mixed]:disabled:bg-background-disabled",
+].join(" ")
+
+// The mark pops in from half size as the box fills (fades in only, under reduced motion) and fades out when the box
+// clears.
+const checkboxIndicatorClassName = [
+  "flex items-center justify-center",
+  "transition-[opacity,scale] duration-fast ease-standard starting:opacity-0 motion-safe:starting:scale-50",
+  "data-[state=unchecked]:animate-exit-fade",
 ].join(" ")
 
 // A description is a second line under the label, so it comes only with one.
@@ -59,7 +67,7 @@ function Checkbox({
       className={cn(checkboxClassName, !label && className)}
       {...props}
     >
-      <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" className="flex items-center justify-center">
+      <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" className={checkboxIndicatorClassName}>
         {/* The indicator shows on and partly on; the box's data-state picks the glyph. Icons as in a 16px control. */}
         <IconCheck size={16} className="in-data-[state=indeterminate]:hidden" />
         <IconMinus size={16} className="hidden in-data-[state=indeterminate]:block" />

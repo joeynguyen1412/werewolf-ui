@@ -77,7 +77,7 @@ const hueBackground = `${linear}(to right, ${[0, 60, 120, 180, 240, 300, 360].ma
 const colorPickerTriggerClassName = [
   "relative inline-flex shrink-0 items-center gap-sm",
   "rounded-element border border-border-control bg-background-surface font-mono text-input text-text-primary",
-  "transition-[color,background-color,border-color] duration-fast ease-standard",
+  "transition-control duration-fast ease-standard",
   "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring in-data-open:overlay-hover",
   "disabled:pointer-events-none in-data-disabled:bg-background-disabled in-data-disabled:text-text-disabled",
   "in-data-invalid:border-border-danger",
@@ -126,7 +126,7 @@ const colorPickerHueClassName = "relative h-3 w-full shrink-0 cursor-pointer tou
 const colorPickerThumbClassName = [
   "absolute block size-4 -translate-1/2 rounded-full border border-border-strong bg-background-raised shadow-low",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-  "transition-[background-color,border-color] duration-fast ease-standard",
+  "transition-control duration-fast ease-standard",
   "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
 ].join(" ")
 

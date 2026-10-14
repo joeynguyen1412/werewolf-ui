@@ -33,8 +33,10 @@ describe("Progress markup", () => {
     expect(attr(tag, "data-state")).toBe("loading")
   })
 
-  test("the fill is as long as the share that is done", () => {
-    expect(html(<Progress aria-label="Import" value={3} max={12} />)).toContain('style="width:25%"')
+  test("the fill is as long as the share that is done: the empty share is what it slides back by", () => {
+    expect(html(<Progress aria-label="Import" value={3} max={12} />)).toContain('style="--progress-empty:75%"')
+    const classes = progressIndicatorClassName.split(" ")
+    expect(classes).toEqual(expect.arrayContaining(["w-full", "-translate-x-(--progress-empty)", "rtl:translate-x-(--progress-empty)"]))
   })
 
   test("values outside 0 to max are clamped", () => {
@@ -72,7 +74,8 @@ describe("Progress markup", () => {
 
   test("the fill grows and pulses only when the user allows motion", () => {
     const classes = progressIndicatorClassName.split(" ")
-    expect(classes).toEqual(expect.arrayContaining(["motion-safe:transition-[width]", "data-[state=indeterminate]:motion-safe:animate-pulse"]))
+    // translate, not width: the fill moves on the compositor and its rounded end keeps its shape.
+    expect(classes).toEqual(expect.arrayContaining(["motion-safe:transition-[translate]", "data-[state=indeterminate]:motion-safe:animate-pulse"]))
     expect(classes.filter((c) => c.startsWith("transition") || c.startsWith("animate-"))).toEqual([])
   })
 

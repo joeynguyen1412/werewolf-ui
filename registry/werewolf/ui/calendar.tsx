@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { DayButton, DayPicker, type DateRange, type DayButtonProps } from "react-day-picker"
+import { DayButton, DayPicker, NextMonthButton, PreviousMonthButton, type DateRange, type DayButtonProps } from "react-day-picker"
 import { endOfMonth, startOfMonth, type Locale } from "date-fns"
 import { IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp } from "@tabler/icons-react"
 
@@ -14,7 +14,15 @@ const calendarRootClassName = "relative w-fit p-md font-sans text-text-primary"
 // Several months sit side by side from sm and stack below it.
 const calendarMonthsClassName = "flex flex-col gap-xl sm:flex-row"
 
-const calendarMonthClassName = "flex flex-col gap-sm"
+// A month paged in with the previous or next button starts faded out and spacing-lg toward the side it comes from
+// (data-paging, set for one frame), then settles into place over duration-medium with ease-enter. It only fades under
+// reduced motion. Paging from the keyboard changes the month at once.
+const calendarMonthClassName = [
+  "flex flex-col gap-sm",
+  "transition-[opacity,translate] duration-medium ease-enter data-paging:transition-none data-paging:opacity-0",
+  "motion-safe:ltr:data-[paging=next]:translate-x-(--spacing-lg) motion-safe:ltr:data-[paging=previous]:-translate-x-(--spacing-lg)",
+  "motion-safe:rtl:data-[paging=next]:-translate-x-(--spacing-lg) motion-safe:rtl:data-[paging=previous]:translate-x-(--spacing-lg)",
+].join(" ")
 
 // The caption row; the navigation buttons are laid over it, from edge to edge of the padding.
 const calendarCaptionClassName = "flex h-element-md items-center justify-center text-md font-medium text-text-primary"
@@ -27,7 +35,7 @@ const calendarNavClassName =
 const calendarNavButtonClassName = [
   "pointer-events-auto relative inline-flex aspect-square h-element-sm items-center justify-center rounded-element",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-  "transition-[color,background-color] duration-fast ease-standard",
+  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "outline-hidden focus-visible:focus-ring hover:overlay-hover active:overlay-pressed",
   "aria-disabled:pointer-events-none",
   // The svg carries its own color class, so the disabled color targets the svg too.
@@ -51,7 +59,7 @@ const calendarDayClassName = [
 const calendarDayButtonBase = [
   "inline-flex aspect-square h-element-md items-center justify-center rounded-element border border-transparent font-medium text-md",
   "[[data-today]_&]:border-current",
-  "transition-[color,background-color] duration-fast ease-standard",
+  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "outline-hidden focus-visible:focus-ring",
   "hover:overlay-hover active:overlay-pressed",
 ]
@@ -209,7 +217,49 @@ function CalendarDayButton({ day, modifiers, ...props }: DayButtonProps) {
   )
 }
 
-const calendarComponents = { Chevron: CalendarChevron, DayButton: CalendarDayButton }
+// Paging with the previous and next buttons: each month starts from the side it comes from (data-paging, see
+// calendarMonthClassName), then transitions to its place.
+function pageWith(direction: "next" | "previous", onClick: MonthButtonProps["onClick"], disabled: boolean) {
+  return (event: React.MouseEvent<HTMLButtonElement>) => {
+    onClick?.(event)
+    // detail is 0 for a click made with Enter or Space: from the keyboard the month changes at once.
+    if (event.detail === 0 || disabled) return
+    const root = event.currentTarget.closest<HTMLElement>('[data-slot="calendar"]')
+    // After the new month has rendered, before it paints.
+    requestAnimationFrame(() => {
+      const months = [...(root?.querySelectorAll("table") ?? [])].flatMap((grid) => grid.parentElement ?? [])
+      for (const month of months) month.dataset.paging = direction
+      // Apply the start position, then remove it so the month transitions from there.
+      root?.getBoundingClientRect()
+      for (const month of months) delete month.dataset.paging
+    })
+  }
+}
+
+type MonthButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement>
+
+function CalendarPreviousMonthButton({
+  onClick,
+  "aria-disabled": ariaDisabled,
+  ...props
+}: MonthButtonProps) {
+  return <PreviousMonthButton {...props} aria-disabled={ariaDisabled} onClick={pageWith("previous", onClick, ariaDisabled === true || ariaDisabled === "true")} />
+}
+
+function CalendarNextMonthButton({
+  onClick,
+  "aria-disabled": ariaDisabled,
+  ...props
+}: MonthButtonProps) {
+  return <NextMonthButton {...props} aria-disabled={ariaDisabled} onClick={pageWith("next", onClick, ariaDisabled === true || ariaDisabled === "true")} />
+}
+
+const calendarComponents = {
+  Chevron: CalendarChevron,
+  DayButton: CalendarDayButton,
+  PreviousMonthButton: CalendarPreviousMonthButton,
+  NextMonthButton: CalendarNextMonthButton,
+}
 
 // The navigation caret, 16px regular; the dropdowns are off, so it only ever points left or right.
 const CHEVRON_BY_ORIENTATION: Record<string, typeof IconChevronLeft> = {

@@ -63,7 +63,7 @@
     "delayDuration": {
       "type": "number",
       "default": 200,
-      "description": "Wait in ms before a hover opens the tooltip. Focus opens it at once."
+      "description": "Wait in ms before a hover opens the tooltip. Focus opens it at once. Inside a TooltipGroup the group's delay applies unless this is set."
     },
     "disabled": {
       "type": "boolean",
@@ -104,7 +104,7 @@
         "font-size": "font-size-sm",
         "padding-inline": "spacing-sm",
         "padding-block": "spacing-xs",
-        "transition-duration": "duration-medium",
+        "transition-duration": "duration-fast",
         "transition-timing-function": "ease-enter"
       }
     }
@@ -113,7 +113,8 @@
     "do": [
       "Name what an icon button does, in the same words as its aria-label.",
       "Add a fact the user may want but doesn't need: a full date behind a relative one, a shortcut.",
-      "Keep it to a few words on one line."
+      "Keep it to a few words on one line.",
+      "Wrap tooltips that sit together, such as the buttons of a toolbar, in TooltipGroup: once one has shown, the next opens at once, with no delay and no fade."
     ],
     "dont": [
       "Don't put links, buttons or other controls in a tooltip.",

@@ -169,7 +169,8 @@
       },
       "pressed": {
         "close": {
-          "overlay": "color-overlay-pressed"
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
         }
       },
       "focus-visible": {
@@ -191,7 +192,7 @@
       "Use a dialog for a short task or a confirmation that should block the page until done or cancelled.",
       "Pick the smallest size that fits the content: sm for a sentence and two buttons, md for a short form, lg or xl for tables and previews. Long content scrolls inside the panel, which stays spacing-lg from the viewport edges.",
       "Let Escape, the close button and a scrim click close it.",
-      "Open and close without animation (current behavior). If an animation is added later, reduced motion gets a fade only.",
+      "Let it fade and scale in (duration-slow, ease-enter) and out, faster (duration-fast, ease-exit). Under reduced motion it only fades. A command palette opened from the keyboard many times a day opens and closes at once instead.",
       "Return focus to the trigger on close."
     ],
     "dont": [

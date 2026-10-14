@@ -21,7 +21,7 @@
       "A modal dialog: it traps focus, hides the rest of the page from assistive tech and closes on Escape or a scrim press.",
       "Always provide a SheetTitle (visible or sr-only), so the sheet has a name.",
       "The corner close is a button with a visually hidden Close label and a Tabler X. With showCloseButton={false}, the footer must have a Cancel or Close.",
-      "It slides in only when the user allows motion; under prefers-reduced-motion it fades in. It closes at once.",
+      "It slides in only when the user allows motion; under prefers-reduced-motion it fades in. On close it slides back out to the same edge, faster (duration-medium, ease-exit), or fades out.",
       "Do not open a sheet from a sheet."
     ]
   },
@@ -192,7 +192,8 @@
       },
       "pressed": {
         "close": {
-          "overlay": "color-overlay-pressed"
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
         }
       },
       "focus-visible": {

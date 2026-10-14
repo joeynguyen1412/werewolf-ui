@@ -11,7 +11,7 @@ import { localePath, parsePathname, type Lang } from "@/lib/i18n"
 
 const linkClassName = [
   "inline-flex h-element-md items-center gap-sm rounded-element px-md font-sans text-md font-medium text-text-secondary",
-  "transition-[color,background-color] duration-fast ease-standard",
+  "transition-control duration-fast ease-standard",
   "outline-hidden hover:overlay-hover hover:text-text-primary focus-visible:focus-ring",
   "aria-[current=page]:text-text-primary",
 ].join(" ")

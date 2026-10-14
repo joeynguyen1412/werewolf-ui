@@ -133,7 +133,8 @@
       },
       "pressed": {
         "root": {
-          "overlay": "color-overlay-pressed"
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
         }
       },
       "focus-visible": {

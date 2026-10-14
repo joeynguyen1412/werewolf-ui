@@ -13,6 +13,7 @@ import {
   TabsList,
   TabsTrigger,
   tabsContentClassName,
+  tabsIndicatorVariants,
   tabsListVariants,
   tabsRootClassName,
   tabsTriggerVariants,
@@ -64,7 +65,7 @@ describe("Tabs markup", () => {
     const out = renderToStaticMarkup(<Sections variant="segmented" size="xl" />)
     const trigger = classesOf(out, "tabs-trigger")
     expect(trigger.has("rounded-inner")).toBe(true)
-    expect(trigger.has("aria-selected:bg-background-raised")).toBe(true)
+    expect(trigger.has("aria-selected:after:bg-background-raised")).toBe(true)
     expect(trigger.has("text-lg")).toBe(true)
     expect(trigger.has("aria-selected:after:bg-accent")).toBe(false)
   })
@@ -166,11 +167,26 @@ describe("Tabs markup", () => {
     expect(sizes.map((size) => split(tabsListVariants({ size })).filter((c) => c.startsWith("h-element-")))).toEqual([["h-element-sm"], ["h-element-md"], ["h-element-lg"], ["h-element-xl"]])
   })
 
-  test("only underline draws the bar, only segmented fills the selected tab", () => {
+  test("only underline draws the bar, only segmented raises the selected tab, until the indicator takes over", () => {
     const underline = split(tabsTriggerVariants({ variant: "underline" }))
     const segmented = split(tabsTriggerVariants({ variant: "segmented" }))
     expect(underline.filter((c) => /^aria-selected:(after:)?bg-/.test(c))).toEqual(["aria-selected:after:bg-accent"])
-    expect(segmented.filter((c) => /^aria-selected:(after:)?bg-/.test(c))).toEqual(["aria-selected:bg-background-raised"])
+    expect(segmented.filter((c) => /^aria-selected:(after:)?bg-/.test(c))).toEqual(["aria-selected:after:bg-background-raised"])
+    for (const classes of [underline, segmented]) expect(classes).toContain("in-data-indicator:after:hidden")
+    expect(split(tabsIndicatorVariants({ variant: "underline" }))).toContain("bg-accent")
+    expect(split(tabsIndicatorVariants({ variant: "segmented" }))).toEqual(expect.arrayContaining(["bg-background-raised", "shadow-low"]))
+  })
+
+  test("the indicator slides only when the user allows motion; panels fade in, and not under reduced motion", () => {
+    expect(split(tabsIndicatorVariants())).toEqual(expect.arrayContaining(["motion-safe:transition-[translate,width,height]", "duration-medium", "ease-standard"]))
+    expect(split(tabsContentClassName)).toEqual(expect.arrayContaining(["starting:opacity-0", "duration-fast", "motion-reduce:transition-none"]))
+  })
+
+  test("press feedback scales the tab only when the user allows motion", () => {
+    const classes = split(tabsTriggerVariants())
+    expect(classes).toContain("motion-safe:active:scale-pressed")
+    expect(classes).not.toContain("active:scale-pressed")
+    expect(classes).toContain("transition-control")
   })
 })
 
@@ -195,7 +211,8 @@ const PART_CLASSES: Record<string, (variant: Variant, size: Size) => string> = {
   list: (variant, size) => tabsListVariants({ variant, size }),
   trigger: (variant, size) => tabsTriggerVariants({ variant, size }),
   icon: (variant, size) => tabsTriggerVariants({ variant, size }),
-  underline: (variant, size) => tabsTriggerVariants({ variant, size }),
+  mark: (variant, size) => tabsTriggerVariants({ variant, size }),
+  indicator: (variant) => tabsIndicatorVariants({ variant }),
   hitArea: (variant, size) => tabsTriggerVariants({ variant, size }),
   content: () => tabsContentClassName,
 }
@@ -203,6 +220,8 @@ const PART_CLASSES: Record<string, (variant: Variant, size: Size) => string> = {
 const TOKEN_UTILITY = /^(?:[^\s:]+:)*(?:bg|text|border|rounded|h|p|px|py|pb|gap|font|duration|ease|shadow|backdrop-blur|scale|overlay)-|^(?:[^\s:]+:)*min-[hw]-\(--|^(?:[^\s:]+:)*(?:border|focus-ring)$/
 const UNBOUND_ON_PURPOSE: Record<string, string> = {
   "after:h-0.5": "no token sets the thickness of a selection bar; 2px from the numeric size scale",
+  "h-0.5": "the indicator's bar, the same 2px as the mark",
+  "data-pending:duration-medium": "pending is a prop, not a spec state; the dim keeps duration-medium while the panel fades in faster",
 }
 
 describe("Tabs matches components/tabs.spec.json", () => {
@@ -225,7 +244,7 @@ describe("Tabs matches components/tabs.spec.json", () => {
   }
 
   test("every allowed exception is still in the component", () => {
-    const all = new Set(variants.flatMap((variant) => split(tabsTriggerVariants({ variant }))))
+    const all = new Set(variants.flatMap((variant) => sizes.flatMap((size) => Object.values(PART_CLASSES).flatMap((f) => split(f(variant, size))))))
     for (const c of Object.keys(UNBOUND_ON_PURPOSE)) expect(all.has(c), c).toBe(true)
   })
 })
@@ -341,7 +360,7 @@ describe("TabsContent pending", () => {
     )
     expect(out).toContain('<span data-slot="tabs-pending-status" role="status" aria-live="polite" class="sr-only">Loading B</span>')
     expect(out).toMatch(/data-slot="tabs-content" data-pending="true" aria-busy="true"[^>]*>Panel A</)
-    expect(tabsContentClassName.split(" ")).toEqual(expect.arrayContaining(["data-pending:opacity-pending", "duration-medium", "motion-reduce:transition-none"]))
+    expect(tabsContentClassName.split(" ")).toEqual(expect.arrayContaining(["data-pending:opacity-pending", "data-pending:duration-medium", "motion-reduce:transition-none"]))
   })
 
   test("not pending: no busy mark, and the status is there but empty", () => {
@@ -352,5 +371,86 @@ describe("TabsContent pending", () => {
     )
     expect(out).toContain('role="status" aria-live="polite" class="sr-only"></span>')
     expect(out).not.toContain("aria-busy")
+  })
+})
+
+describe("Tabs indicator", () => {
+  // jsdom has no layout. Give every tab an 80px by 24px box, side by side 4px from the top of the list, so the list
+  // can measure the selected one.
+  const LAYOUT = ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "offsetParent"] as const
+  const original = LAYOUT.map((name) => [name, Object.getOwnPropertyDescriptor(HTMLElement.prototype, name)] as const)
+  const isTab = (el: HTMLElement) => el.getAttribute("role") === "tab"
+  const indexOf = (el: HTMLElement) => [...(el.parentElement?.querySelectorAll(":scope > [role=tab]") ?? [])].indexOf(el)
+  const layout: Record<(typeof LAYOUT)[number], (el: HTMLElement) => unknown> = {
+    offsetLeft: (el) => (isTab(el) ? indexOf(el) * 80 : 0),
+    offsetTop: (el) => (isTab(el) ? 4 : 0),
+    offsetWidth: (el) => (isTab(el) ? 80 : 0),
+    offsetHeight: (el) => (isTab(el) ? 24 : 0),
+    offsetParent: (el) => el.parentElement,
+  }
+
+  let container: HTMLDivElement
+  let root: Root
+
+  beforeEach(() => {
+    for (const name of LAYOUT) {
+      Object.defineProperty(HTMLElement.prototype, name, {
+        configurable: true,
+        get(this: HTMLElement) {
+          return layout[name](this)
+        },
+      })
+    }
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    container.remove()
+    for (const [name, descriptor] of original) if (descriptor) Object.defineProperty(HTMLElement.prototype, name, descriptor)
+  })
+
+  const mount = async (node: React.ReactElement) => {
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+    await act(async () => root.render(node))
+  }
+  const indicator = () => document.querySelector<HTMLElement>('[data-slot="tabs-indicator"]')
+  const tab = (name: string) => [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((t) => t.textContent === name)!
+
+  test("once measured, the list draws one indicator under the selected tab and the tabs stop drawing their own", async () => {
+    await mount(<Sections />)
+    expect(document.querySelector('[role="tablist"]')!.hasAttribute("data-indicator")).toBe(true)
+    expect(document.querySelectorAll('[data-slot="tabs-indicator"]')).toHaveLength(1)
+    expect(indicator()!.getAttribute("aria-hidden")).toBe("true")
+    expect(indicator()!.style.translate).toBe("0px 0px")
+    expect(indicator()!.style.width).toBe("80px")
+    // The underline bar keeps its own thickness; only the segment takes the tab's height.
+    expect(indicator()!.style.height).toBe("")
+  })
+
+  test("it moves to the tab the user picks", async () => {
+    await mount(<Sections />)
+    await act(async () => tab("Activity").focus())
+    await act(async () => {
+      tab("Activity").dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }))
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(tab("Activity").getAttribute("aria-selected")).toBe("true")
+    expect(indicator()!.style.translate).toBe("80px 0px")
+  })
+
+  test("the segment takes the tab's full box", async () => {
+    await mount(<Sections variant="segmented" />)
+    expect(indicator()!.style.translate).toBe("0px 4px")
+    expect(indicator()!.style.width).toBe("80px")
+    expect(indicator()!.style.height).toBe("24px")
+  })
+
+  test("with no layout to measure, there is no indicator and the selected tab keeps its own mark", async () => {
+    for (const name of LAYOUT) if (name !== "offsetParent") Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => 0 })
+    await mount(<Sections />)
+    expect(indicator()).toBeNull()
+    expect(document.querySelector('[role="tablist"]')!.hasAttribute("data-indicator")).toBe(false)
   })
 })

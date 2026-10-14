@@ -13,8 +13,11 @@ const dropdownMenuContentClassName = [
   "z-50 min-w-48 max-h-[calc(100dvh-2*var(--spacing-sm))] overflow-y-auto",
   "rounded-container border border-border bg-background-raised p-xs font-sans text-text-primary shadow-med",
   "outline-hidden",
-  // Fades and scales in on open, only when the user allows motion; otherwise it fades in. It closes at once.
+  // Fades and scales in on open, only when the user allows motion; otherwise it fades in. It leaves the same way,
+  // faster (duration-fast, ease-exit). It grows from the edge that faces the trigger.
   "transition-[scale,opacity] duration-medium ease-enter starting:opacity-0 motion-safe:starting:scale-95",
+  "data-[state=closed]:animate-exit-scale",
+  "data-[side=bottom]:origin-top data-[side=top]:origin-bottom data-[side=left]:origin-right data-[side=right]:origin-left",
 ].join(" ")
 
 // One row per action: the md control height (32px on mouse, 36px on touch), item corners (concentric with the menu), the neutral hover overlay on the item

@@ -25,7 +25,7 @@ const tableFooterClassName = "border-t border-border bg-background-sunken font-m
 // selected row takes the muted accent, with its own strong text color: set by the selected prop, or by a checked
 // TableRowSelect inside it.
 const tableRowClassName = [
-  "border-b border-border transition-[background-color] duration-fast ease-standard hover:overlay-hover",
+  "border-b border-border transition-control duration-fast ease-standard hover:overlay-hover",
   "data-selected:bg-accent-muted data-selected:text-text-on-muted",
   "has-[[data-slot=table-row-select][aria-checked=true]]:bg-accent-muted has-[[data-slot=table-row-select][aria-checked=true]]:text-text-on-muted",
 ].join(" ")

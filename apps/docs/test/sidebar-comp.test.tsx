@@ -218,7 +218,7 @@ describe("Sidebar markup", () => {
 
   test("offcanvas collapse removes the desktop column from the flow and keyboard navigation", () => {
     const out = renderToStaticMarkup(<Nav collapsible="offcanvas" defaultCollapsed />)
-    expect(out).toMatch(/class="[^"]*w-0 overflow-hidden/)
+    expect(out).toMatch(/<aside[^>]*class="[^"]*overflow-hidden[^"]*w-0 border-transparent/)
     expect(out).toContain('inert=""')
     expect(out).toContain('aria-hidden="true"')
   })
@@ -516,7 +516,7 @@ describe("Sidebar classes", () => {
   test("items fade hover over duration-fast and hide the default outline before the focus ring", () => {
     const classes = sidebarItemClassName.split(" ")
     expect(classes).toEqual(expect.arrayContaining(["hover:overlay-hover", "active:overlay-pressed"]))
-    expect(classes).toEqual(expect.arrayContaining(["transition-[color,background-color]", "duration-fast", "ease-standard"]))
+    expect(classes).toEqual(expect.arrayContaining(["transition-control", "duration-fast", "ease-standard"]))
     // transition-colors would fade the focus ring in from the text color.
     expect(classes).not.toContain("transition-colors")
     expect(classes.indexOf("outline-hidden")).toBeGreaterThan(-1)
@@ -580,7 +580,7 @@ describe("Sidebar matches components/sidebar.spec.json", () => {
     ] as const) {
       const layoutFree = classes
         .split(" ")
-        .filter((c) => !/^(flex|flex-col|flex-1|min-h-0|overflow-y-auto|items-center|mt-auto|truncate|\[&_svg\]:shrink-0|disabled:pointer-events-none|outline-hidden|transition-\[color,background-color\])$/.test(c))
+        .filter((c) => !/^(flex|flex-col|flex-1|min-h-0|overflow-y-auto|items-center|mt-auto|truncate|\[&_svg\]:shrink-0|disabled:pointer-events-none|outline-hidden|transition-control)$/.test(c))
         .join(" ")
       for (const c of layoutFree.split(" ").filter(Boolean)) {
         const boundPart = /(?:^|:)\[&_svg\]:/.test(c) ? "icon" : part

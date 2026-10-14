@@ -26,7 +26,7 @@ const alertIcons = { info: IconInfoCircle, success: IconCircleCheck, warning: Ic
 const alertCloseClassName = [
   "relative inline-flex size-5 shrink-0 items-center justify-center rounded-inner text-icon-primary",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-  "transition-[background-color] duration-fast ease-standard hover:overlay-hover active:overlay-pressed",
+  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed hover:overlay-hover active:overlay-pressed",
   "outline-hidden focus-visible:focus-ring",
 ].join(" ")
 
