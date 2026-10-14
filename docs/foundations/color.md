@@ -7,14 +7,14 @@ Werewolf colors are role tokens. Pick the token by what the color does, not by h
 | Role | Tokens | Use for |
 | --- | --- | --- |
 | Background | `color-background-page`, `-surface`, `-raised`, `-sunken`, `-inverse` | App canvas, cards, popovers and menus, inputs and wells, inverted blocks |
-| Background (states, pending review) | `color-background-disabled`, `color-background-material-thin`, `-thick`, `-refract` | Disabled controls, and the see-through fills of the material levels, used only through the material-* utilities |
+| Background (states) | `color-background-disabled`, `color-background-material-thin`, `-thick`, `-refract` | Disabled controls, and the see-through fills of the material levels, used only through the material-* utilities |
 | Text | `color-text-primary`, `-secondary`, `-tertiary`, `-disabled`, `-inverse` | Body and headings, supporting text, hints, disabled labels, text on inverse |
 | Icon | `color-icon-primary`, `color-icon-secondary`, `color-icon-disabled` | Icons next to primary or secondary text, icons in disabled controls |
 | Border | `color-border`, `color-border-strong`, `color-border-control`, `color-border-material-edge`, `color-focus-ring` | Dividers and outlines, emphasized outlines, form control edges (3:1), the material edge highlight, keyboard focus |
 | Overlay | `color-overlay-hover`, `color-overlay-pressed`, `color-overlay-scrim` | Hover and pressed states on neutral fills, dimming behind dialogs |
-| Overlay on solids (pending review) | `color-overlay-hover-on-accent`, `color-overlay-pressed-on-accent`, and the same for `danger`, `success`, `warning`, `info` | Hover and pressed on those solids |
-| Gloss on solids (pending review) | `color-overlay-highlight-on-accent`, `color-overlay-shade-on-accent`, and the same for `danger` | The sheen and inner edges of the glossy Button variants |
-| Glass highlight (pending review) | `color-overlay-highlight-on-material` | The top highlight of the material levels |
+| Overlay on solids | `color-overlay-hover-on-accent`, `color-overlay-pressed-on-accent`, and the same for `danger`, `success`, `warning`, `info` | Hover and pressed on those solids |
+| Gloss on solids | `color-overlay-highlight-on-accent`, `color-overlay-shade-on-accent`, and the same for `danger` | The sheen and inner edges of the glossy Button variants |
+| Glass highlight | `color-overlay-highlight-on-material` | The top highlight of the material levels |
 | Accent | `color-accent`, `color-accent-muted`, `color-text-accent`, `color-icon-accent`, `color-text-on-accent`, `color-icon-on-accent`, `color-text-on-muted` | Primary actions, selected states, links |
 
 `color-accent` always reaches at least 3:1 against the page and surface backgrounds, because focus rings and button outlines use it. If the chosen seed is too light or too dark for a mode, the theme generator adjusts its lightness in that mode only and reports the change.

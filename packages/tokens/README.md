@@ -43,7 +43,7 @@ wrapper retains its defaults, all-platform output and return value. Output
 hashes for the default and violet seeds are captured from main at `388d6b1` and
 checked for all ten files, restoring only the five approved E1 native touch
 constants before comparing native snapshots. All other bytes remain identical.
-E1 renderTokens({seed,alias,chart,platforms}) (pending review) returns sorted
+E1 renderTokens({seed,alias,chart,platforms}) (shipped in #134) returns sorted
 {path,content} artifacts without writing. Core renderTokens validates seed
 choices against the selected manifest. The CLI stages these artifacts through
 its existing root-confined transaction.
@@ -75,7 +75,7 @@ its existing root-confined transaction.
   | `size-target-min` | 24px | 44px |
   | `font-size-input` | 14px | 16px |
 
-  E1 (pending review) uses the touch column for Swift and Compose, including
+  E1 (shipped in #134) uses the touch column for Swift and Compose, including
   font-size-input 16, as Joey decides on 2026-10-13. Native dimensions keep
   points in Swift, dp for controls/targets and sp for input text in Compose.
   JSON retains the mouse base maps; web CSS also carries the touch overrides.
