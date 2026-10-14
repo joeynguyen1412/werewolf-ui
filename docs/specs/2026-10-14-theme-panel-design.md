@@ -1,6 +1,6 @@
 # Theme panel: radius levels, gray tint and one panel
 
-Date: 2026-10-14. Status: draft, waiting for Joey's approval in chat.
+Date: 2026-10-14. Status: approved (Joey, 2026-10-14).
 
 ## Goal
 
@@ -25,7 +25,7 @@ After this change:
 In:
 - `packages/tokens/src/derive.mjs`: `RADIUS_PRESETS` gains `round`, `pill` changes, `radiusScale` caps `inner`. It exports `RADIUS_PRESET_NAMES` as the one list of names.
 - `packages/core/src/theme.mjs` and `packages/mcp/src/schemas.mjs`: validate against `RADIUS_PRESET_NAMES` instead of their own copies of the list, and the error text names the four presets.
-- `packages/cli/src/run.mjs`: `theme --radius-base` help names the four presets.
+- `docs/cli.md` and `packages/cli/README.md` name the four presets; the CLI usage line keeps `--radius-base <preset|px>`.
 - `apps/docs`: a new `theme-panel.tsx` replaces `AccentPicker` and `ThemeSwitch` in the header. `lib/theme.ts` builds from a full seed, not only an accent. `lib/site-prefs.ts` stores the tint and radius. `en` and `vi` dictionaries.
 - Docs text: DESIGN.md 2 (seed table) and 8 (radius table), `docs/DECISIONS.md` (new dated entry), `docs/cli.md`, `packages/tokens/README.md`, `packages/mcp/README.md`, `apps/docs/lib/docs/installation.ts` (EN and VI: "Preview your theme with the Theme panel in the header").
 - Tests listed under Testing.
@@ -71,7 +71,7 @@ Consequences for consumers on `0.1.0-alpha.0`:
 | 2 | Subtle / Nhẹ | 0.5 |
 | 3 | Strong / Đậm | 1 |
 
-- When the accent is achromatic (OKLCH chroma below 0.02, which includes the default `#111111`), gray tint has no effect: the greys take the accent hue, and a gray accent has none. The group stays visible but disabled, with the help line "Tint takes the accent's hue. Pick a colored accent to use it."
+- When the accent is an exact gray (r = g = b, such as the default `#111111`), gray tint has no effect: the greys take the accent hue, and an exact gray has none. A near-gray such as `#12161d` has a hue and takes the tint. The group stays visible but disabled, with the help line "Tint takes the accent's hue. Pick a colored accent to use it."
 - The stored tint is kept when the accent turns achromatic, so picking a color again brings it back.
 - Values outside the three steps (none can come from the panel today) show no selected step and are kept as they are.
 - A single-select ToggleGroup lets a click on the selected item clear it (empty value). The panel ignores an empty value for tint and radius, so one step is always selected.
@@ -121,7 +121,7 @@ sequenceDiagram
 
 - `themeFor(seed)` takes `{ accent, 'gray-tint', 'radius-base' }`, cache key is the three values joined. `exportCss(seed)` follows.
 - `overrideCss` needs no change: radius tokens are mode-shared, so they land in the `html:root` block and the touch block is rewritten whole, which the function already does when the root block changes.
-- `SitePrefs` becomes `{ theme, accent, tint, radius, css }`. `tint` is a number or absent, `radius` a preset name or absent. Absent means the default seed value, so a fresh browser stores nothing and the default theme writes empty CSS.
+- `SitePrefs` becomes `{ theme, accent, tint, radius, css }`. `tint` is a number or null, `radius` a preset name or "". null and "" mean the default seed value, so a fresh browser stores nothing and the default theme writes empty CSS.
 - On load the panel rebuilds `css` from the stored choices with this build's tokens, as AccentPicker does today, so CSS a previous build left behind is replaced. Unknown stored radius names and tints outside 0..1 are dropped (treated as absent).
 - Reset sets accent, tint and radius back to the default seed. It keeps the mode.
 
