@@ -66,8 +66,9 @@ const tabsTriggerVariants = cva(
           "after:absolute after:inset-x-0 after:-bottom-xs after:h-0.5 after:translate-y-px",
           "aria-selected:after:bg-accent in-data-indicator:after:hidden",
         ],
-        // radius-inner inside the track's radius-element, 4px apart (concentric corners). The raised segment is the
-        // ::after, behind the label (isolate keeps it above the track), until the indicator takes over.
+        // radius-inner inside the track's radius-element, 4px apart (concentric corners). At round and pill the inner
+        // step stops at 6px, so the corners are not concentric there (close at round; accepted). The raised segment
+        // is the ::after, behind the label (isolate keeps it above the track), until the indicator takes over.
         segmented: [
           "isolate rounded-inner",
           "after:absolute after:inset-0 after:-z-1 after:rounded-inner",

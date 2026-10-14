@@ -12,7 +12,7 @@
     "radius-base": {
       "$type": "string",
       "$value": "default",
-      "$description": "sharp | default | pill, or a px value like \"6px\""
+      "$description": "sharp | default | round | pill, or a px value like \"6px\""
     }
   }
 }

@@ -1,5 +1,5 @@
 // Seed + alias.json -> flat token maps and tailwind.css. Plain JS with no Node imports, so the build and the
-// browser (the docs accent picker) run the same code and produce the same bytes. Alias JSON is passed in.
+// browser (the docs Theme panel) run the same code and produce the same bytes. Alias JSON is passed in.
 import { derivedTokens, deriveTouchOverrides, themeFor } from './derive.mjs';
 import { tailwindCss } from './tailwind.mjs';
 

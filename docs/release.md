@@ -246,3 +246,17 @@ in the real fixture is MIT. They do not enter the CLI runtime bundles or
 tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
+
+## Pending for the next alpha
+
+These radius changes are pending: no published release has them yet. They
+change the radius tokens a project gets from its seed.
+
+- `radius-base` accepts a new preset, `round`: `radius-inner` 6px,
+  `radius-element` 12px, `radius-container` 16px and `radius-page` 20px.
+- `pill` is rounder: `radius-container` goes from 16 to 20px, `radius-page`
+  from 24 to 28px and `radius-item` from 11 to 15px.
+- `radius-inner` stops at 6px for every seed. A px seed above 10px gets a
+  smaller `radius-inner` than before: `"12px"` goes from 8 to 6px.
+- `sharp`, `default` and the default seed give the same radius tokens as
+  before.

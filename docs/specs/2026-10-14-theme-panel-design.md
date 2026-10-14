@@ -72,7 +72,7 @@ Consequences for consumers on `0.1.0-alpha.0`:
 | 3 | Strong / Đậm | 1 |
 
 - When the accent is an exact gray (r = g = b, such as the default `#111111`), gray tint has no effect: the greys take the accent hue, and an exact gray has none. A near-gray such as `#12161d` has a hue and takes the tint. The group stays visible but disabled, with the help line "Tint takes the accent's hue. Pick a colored accent to use it."
-- The stored tint is kept when the accent turns achromatic, so picking a color again brings it back.
+- The stored tint is kept when the accent turns into an exact gray (r = g = b), so picking a color again brings it back.
 - Values outside the three steps (none can come from the panel today) show no selected step and are kept as they are.
 - A single-select ToggleGroup lets a click on the selected item clear it (empty value). The panel ignores an empty value for tint and radius, so one step is always selected.
 
@@ -85,7 +85,7 @@ flowchart TB
     direction TB
     Mode["Mode: segmented Tabs sm, System / Light / Dark (today's ThemeSwitch, moved)"]
     Accent["Accent: ColorPicker variant input, full width (nested popover), adjusted / flipped notice"]
-    Tint["Gray tint: ToggleGroup sm, None / Subtle / Strong, disabled when the accent is achromatic"]
+    Tint["Gray tint: ToggleGroup sm, None / Subtle / Strong, disabled when the accent is an exact gray (r = g = b)"]
     Radius["Radius: ToggleGroup sm, 4 icon items + the selected name as text"]
     Export["Copy command (primary), Copy CSS, Download werewolf.css"]
     Footer["Reset to default, 'Saved in this browser.'"]
@@ -122,7 +122,7 @@ sequenceDiagram
 - `themeFor(seed)` takes `{ accent, 'gray-tint', 'radius-base' }`, cache key is the three values joined. `exportCss(seed)` follows.
 - `overrideCss` needs no change: radius tokens are mode-shared, so they land in the `html:root` block and the touch block is rewritten whole, which the function already does when the root block changes.
 - `SitePrefs` becomes `{ theme, accent, tint, radius, css }`. `tint` is a number or null, `radius` a preset name or "". null and "" mean the default seed value, so a fresh browser stores nothing and the default theme writes empty CSS.
-- On load the panel rebuilds `css` from the stored choices with this build's tokens, as AccentPicker does today, so CSS a previous build left behind is replaced. Unknown stored radius names and tints outside 0..1 are dropped (treated as absent).
+- On load the panel rebuilds `css` from the stored choices with this build's tokens, as AccentPicker does today, so CSS a previous build left behind is replaced. Unknown stored radius names and tints outside 0..1 are dropped (stored as `""` or `null`, the default).
 - Reset sets accent, tint and radius back to the default seed. It keeps the mode.
 
 ## Copy command
@@ -159,7 +159,7 @@ npx werewolf-ui theme --accent "#7c5cff" --gray-tint 0.5 --radius-base round
 - `packages/core/test/theme.test.mjs` and `packages/mcp/test/*`: `round` accepted; the error text names `sharp, default, round, pill`; an unknown name still fails.
 - `packages/cli/test/theme.test.mjs`: `--radius-base round` writes the seed and the stylesheet.
 - `apps/docs/test/theme.test.ts`: `themeFor` with tint and radius; `overrideCss` for a radius-only change emits a root block plus the whole touch block and no color rules; `themeCommand` output for the default and a custom seed.
-- `apps/docs/test/header-controls.test.tsx`: replaced by panel tests: trigger opens the panel; each control saves to prefs; tint group disabled for an achromatic accent and enabled for `#7c5cff`; Reset keeps the mode; stored invalid radius and tint are dropped.
+- `apps/docs/test/header-controls.test.tsx`: replaced by panel tests: trigger opens the panel; each control saves to prefs; tint group disabled for an exact gray accent (r = g = b) and enabled for `#7c5cff`; Reset keeps the mode; stored invalid radius and tint are dropped.
 - `npm test` passes in full; the PR body states the pass count.
 - Browser check on the dev server: each radius level on the components index and a Dialog; tint steps with a colored accent in dark and light; Copy command output.
 
