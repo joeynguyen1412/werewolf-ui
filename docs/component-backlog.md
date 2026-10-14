@@ -22,7 +22,7 @@ Every prop row has a priority, so a long prop list still ships in small PRs.
 - Sizes `sm` | `md` | `lg` | `xl` map to `size-element-*` when the control has a height (28, 32, 36, 44px on mouse; 28, 36, 44, 48px on touch), with `md` as the default. Each size takes the text, icon, gap and padding of its row in the DESIGN.md 9 bundle table.
 - Disabled uses `background-disabled` + `text-disabled` / `icon-disabled` for every variant.
 - Hit area: if the visual size is under 44px on touch (`sm` and `md`), extend it with a transparent `::before` to `size-target-min` (except replaced elements like `<input>` / `<textarea>`, which use `lg` or `xl` on touch-first screens).
-- Icons: Phosphor, `regular` by default, `fill` only when selected or on; 16px in sm/md/lg, 20px in xl.
+- Icons: the docs and registry use Tabler Icons; consumers can use any icon set or icon font. Use outline by default and the `*Filled` variant only when selected or on. Import `Icon`-prefixed names from `@tabler/icons-react` and always pass `size`: 16px in inputs, selects and `sm`/`md`/`lg` controls, 20px in `xl` controls and navigation. Never change the `stroke` width (DESIGN.md 9.1).
 - No hardcoded colors or spacing. No copy taken from other libraries.
 - Compound parts use `data-slot` in kebab-case and named exports.
 - Prefer the MIT `@radix-ui/react-*` primitives when behavior needs a focus trap, a portal or roving tabindex.
@@ -367,7 +367,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `label` | string | `"Loading"` | Done | Visually hidden; the root is `role="status"` |
 | `tone` | `secondary` \| `accent` \| `current` | `secondary` | Done | `current` takes the text color, for Button `loading` on any variant |
 
-**Notes:** Phosphor `CircleNotchIcon`, regular. Still under reduced motion. Prefer Progress when the amount is known.
+**Notes:** Tabler `IconLoader2`, outline, with an explicit `size`. Still under reduced motion. Prefer Progress when the amount is known.
 
 ### 17. Slider
 
@@ -404,13 +404,13 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 **Exports:** `Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionContent`.
 
-**Notes:** trigger row at least `size-element-md`; the caret turns. Content opens with `duration-medium` (a grow and fade, only a fade under reduced motion) and closes at once (DECISIONS). `border-border` between items.
+**Notes:** trigger row at least `size-element-md`; the Tabler `IconChevronDown` caret turns, with `size={16}`. Content opens with `duration-medium` (a grow and fade, only a fade under reduced motion) and closes at once (DECISIONS). `border-border` between items.
 
 ### 19. Breadcrumb
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
-| `separator` | node | caret | P2 | Phosphor caret by default |
+| `separator` | node | caret | P2 | Tabler `IconChevronRight` with `size={16}` by default |
 | `maxItems` | number? | | P2 | Collapses the middle into a menu behind `BreadcrumbEllipsis` |
 
 **Exports:** `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink` (with `asChild`), `BreadcrumbPage`, `BreadcrumbSeparator`, `BreadcrumbEllipsis` (Done).
