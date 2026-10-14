@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 import * as TabsPrimitive from "@radix-ui/react-tabs"
 import { cva, type VariantProps } from "class-variance-authority"
 
@@ -10,7 +11,8 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // tab list lines up with a Button or Input of the same size, and the triggers stretch to fill it.
 const tabsRootClassName = "flex flex-col gap-lg"
 
-const tabsListVariants = cva("items-stretch gap-xs", {
+// relative: the moving selection mark (tabsIndicatorVariants) is placed inside the list.
+const tabsListVariants = cva("relative items-stretch gap-xs", {
   variants: {
     variant: {
       // A baseline under the whole row. pb-xs keeps the hover layer of a tab off the selection bar.
@@ -43,8 +45,9 @@ const tabsTriggerVariants = cva(
     "font-sans font-medium text-text-secondary [&_svg]:text-icon-secondary",
     // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-    // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
-    "transition-[color,background-color,box-shadow] duration-fast ease-standard",
+    // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
+    // Press feedback: shrink to scale-pressed, unless the user asked for reduced motion.
+    "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
     "outline-hidden focus-visible:focus-ring",
     "hover:overlay-hover active:overlay-pressed",
     "aria-selected:text-text-primary aria-selected:[&_svg]:text-icon-primary",
@@ -54,15 +57,22 @@ const tabsTriggerVariants = cva(
   {
     variants: {
       variant: {
-        // The selection bar is an ::after on the tab, moved down over the list's baseline: -bottom-xs crosses the
-        // list's pb-xs, translate-y-px its 1px border. h-0.5 (2px): no token sets the thickness of a bar.
+        // Until the list has measured its tabs (the first paint, or no script yet), the selected tab draws its own
+        // mark on its ::after; then the list's indicator takes over and slides between tabs. The bar sits over the
+        // list's baseline: -bottom-xs crosses the list's pb-xs, translate-y-px its 1px border. It is h-0.5 (2px)
+        // because no token sets the thickness of a bar.
         underline: [
           "rounded-element",
           "after:absolute after:inset-x-0 after:-bottom-xs after:h-0.5 after:translate-y-px",
-          "aria-selected:after:bg-accent",
+          "aria-selected:after:bg-accent in-data-indicator:after:hidden",
         ],
-        // radius-inner inside the track's radius-element, 4px apart (concentric corners).
-        segmented: "rounded-inner aria-selected:bg-background-raised aria-selected:shadow-low",
+        // radius-inner inside the track's radius-element, 4px apart (concentric corners). The raised segment is the
+        // ::after, behind the label (isolate keeps it above the track), until the indicator takes over.
+        segmented: [
+          "isolate rounded-inner",
+          "after:absolute after:inset-0 after:-z-1 after:rounded-inner",
+          "aria-selected:after:bg-background-raised aria-selected:after:shadow-low in-data-indicator:after:hidden",
+        ],
       },
       // Text and icons step like Button (13px text in sm, 14px in md and lg, 16px in xl; 16px icons up to lg, 20px in
       // xl), padding one step tighter than Button. Icon sizes must match the size prop passed to the icon
@@ -93,12 +103,36 @@ const tabsTriggerVariants = cva(
   }
 )
 
-// pending: the next tab is still loading. The panel on screen stays (never blanked), dims to opacity-pending with
-// duration-medium, and is marked aria-busy; a polite status next to it says pendingLabel. No fade under reduced motion.
+// The selection mark that slides from tab to tab: the accent bar over the baseline (underline), or the raised segment
+// (segmented). The list measures the selected tab and places it there. It moves only when the user allows motion,
+// over duration-medium. Width and height animate as well as translate: scaling would bend the segment's corners and
+// shadow, and the mark is a single empty box, so the cost is small.
+const tabsIndicatorVariants = cva(
+  [
+    "pointer-events-none absolute left-0",
+    "motion-safe:transition-[translate,width,height] duration-medium ease-standard",
+  ],
+  {
+    variants: {
+      variant: {
+        // Over the list's 1px baseline: -bottom-px puts the bar's lower pixel on the border.
+        underline: "-bottom-px h-0.5 bg-accent",
+        segmented: "top-0 rounded-inner bg-background-raised shadow-low",
+      },
+    },
+    defaultVariants: {
+      variant: "underline",
+    },
+  }
+)
+
+// A newly shown panel fades in over duration-fast. pending: the next tab is still loading. The panel on screen stays
+// (never blanked), dims to opacity-pending with duration-medium, and is marked aria-busy; a polite status next to it
+// says pendingLabel. No fade under reduced motion.
 const tabsContentClassName = [
   "outline-hidden focus-visible:focus-ring",
-  "transition-opacity duration-medium ease-standard motion-reduce:transition-none",
-  "data-pending:opacity-pending",
+  "transition-opacity duration-fast ease-standard starting:opacity-0 motion-reduce:transition-none",
+  "data-pending:opacity-pending data-pending:duration-medium",
 ].join(" ")
 const tabsPendingStatusClassName = "sr-only"
 
@@ -118,21 +152,103 @@ function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive
 
 type TabsListProps = React.ComponentProps<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVariants>
 
-function TabsList({ className, variant = "underline", size = "md", fullWidth = false, ...props }: TabsListProps) {
+type TabBox = { x: number; y: number; width: number; height: number }
+
+const sameBox = (a: TabBox | null, b: TabBox | null) =>
+  a === b || (a !== null && b !== null && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height)
+
+// Where the selected tab sits in the list, in layout pixels: offsets, which ignore the press scale on the tab. It
+// follows the selection and any change of size (a web font arriving, a narrower screen). Null until it has measured,
+// and wherever there is no layout, so the selected tab keeps drawing its own mark.
+function useSelectedTabBox(listRef: React.RefObject<HTMLDivElement | null>) {
+  const [box, setBox] = React.useState<TabBox | null>(null)
+  React.useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    // From the observers the new box is applied at once (flushSync), so the indicator starts moving in the same frame
+    // as the tab's own color change instead of a render later.
+    const measure = (now = false) => {
+      const tab = [...list.querySelectorAll<HTMLElement>("[role=tab]")].find((t) => t.dataset.state === "active")
+      let next: TabBox | null = null
+      if (tab && tab.offsetWidth > 0) {
+        let x = 0
+        let y = 0
+        for (let node: HTMLElement | null = tab; node && node !== list; node = node.offsetParent as HTMLElement | null) {
+          x += node.offsetLeft
+          y += node.offsetTop
+        }
+        next = { x, y, width: tab.offsetWidth, height: tab.offsetHeight }
+      }
+      const update = () => setBox((previous) => (sameBox(previous, next) ? previous : next))
+      if (now) flushSync(update)
+      else update()
+    }
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure(true))
+    const observeSizes = () => {
+      if (!resize) return
+      resize.disconnect()
+      resize.observe(list)
+      for (const tab of list.querySelectorAll("[role=tab]")) resize.observe(tab)
+    }
+    const mutation = new MutationObserver((records) => {
+      if (records.some((r) => r.type === "childList")) observeSizes()
+      measure(true)
+    })
+    measure()
+    observeSizes()
+    // Any attribute: the selection shows as the tabs' data-state. Measuring again with nothing moved changes nothing.
+    mutation.observe(list, { subtree: true, childList: true, attributes: true })
+    return () => {
+      resize?.disconnect()
+      mutation.disconnect()
+    }
+  }, [listRef])
+  return box
+}
+
+function TabsList({ className, variant = "underline", size = "md", fullWidth = false, children, ref, ...props }: TabsListProps) {
   const context = React.useMemo(
     () => ({ variant: variant ?? "underline", size: size ?? "md", fullWidth: fullWidth ?? false }),
     [variant, size, fullWidth]
   )
+  const listRef = React.useRef<HTMLDivElement | null>(null)
+  const setRefs = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      listRef.current = node
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref]
+  )
+  const box = useSelectedTabBox(listRef)
+  const segmented = context.variant === "segmented"
   return (
     <TabsListContext.Provider value={context}>
       <TabsPrimitive.List
+        ref={setRefs}
         data-slot="tabs-list"
         data-variant={context.variant}
         data-size={context.size}
         data-full-width={context.fullWidth || undefined}
+        // Once the indicator is placed the tabs stop drawing their own mark, so the selection never shows twice.
+        data-indicator={box ? "" : undefined}
         className={cn(tabsListVariants(context), className)}
         {...props}
-      />
+      >
+        {box && (
+          <span
+            data-slot="tabs-indicator"
+            aria-hidden="true"
+            className={tabsIndicatorVariants({ variant: context.variant })}
+            style={{
+              translate: `${box.x}px ${segmented ? box.y : 0}px`,
+              width: box.width,
+              height: segmented ? box.height : undefined,
+            }}
+          />
+        )}
+        {children}
+      </TabsPrimitive.List>
     </TabsListContext.Provider>
   )
 }
@@ -194,6 +310,7 @@ export {
   TabsList,
   TabsTrigger,
   tabsContentClassName,
+  tabsIndicatorVariants,
   tabsListVariants,
   tabsRootClassName,
   tabsTriggerVariants,

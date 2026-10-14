@@ -35,8 +35,9 @@
     "list": "TabsList: the row of tabs. Sets variant and size for every tab in it, and takes the size-element-* height so it lines up with a Button or Input of the same size.",
     "trigger": "TabsTrigger: one tab. Stretches to the height of the list.",
     "icon": "Optional Tabler icon before the label; fill is allowed on the selected tab only. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1).",
-    "underline": "The selection bar of the underline variant: an ::after on the selected tab, laid over the list's baseline.",
-    "content": "TabsContent: the panel of one tab. Only the selected one is rendered. With pending it stays on screen, dims to opacity-pending (duration-medium) and is marked aria-busy, with a polite status next to it.",
+    "indicator": "TabsList's moving selection mark: one element that slides to the selected tab when the selection changes (translate, width and height over duration-medium with ease-standard, only when the user allows motion). Underline: a 2px accent bar over the list's baseline. Segmented: the raised segment behind the selected tab.",
+    "mark": "The selection mark the selected tab draws on its own ::after until the list has measured its tabs (the first paint, or before scripts run): the accent bar (underline) or the raised segment (segmented). Hidden once the indicator is placed.",
+    "content": "TabsContent: the panel of one tab. Only the selected one is rendered. A newly shown panel fades in over duration-fast (at once under reduced motion). With pending it stays on screen, dims to opacity-pending (duration-medium) and is marked aria-busy, with a polite status next to it.",
     "hitArea": "Transparent ::before centered on each tab, never smaller than size-target-min (24px on mouse, 44px on touch), so small tabs stay a 44px touch target."
   },
   "props": {
@@ -145,6 +146,10 @@
         "min-width": "size-target-min"
       },
       "content": {
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "indicator": {
         "transition-duration": "duration-medium",
         "transition-timing-function": "ease-standard"
       }
@@ -159,6 +164,9 @@
           },
           "trigger": {
             "border-radius": "radius-element"
+          },
+          "indicator": {
+            "background-color": "color-accent"
           }
         },
         "segmented": {
@@ -170,6 +178,14 @@
             "padding": "spacing-xs"
           },
           "trigger": {
+            "border-radius": "radius-inner"
+          },
+          "indicator": {
+            "background-color": "color-background-raised",
+            "box-shadow": "shadow-low",
+            "border-radius": "radius-inner"
+          },
+          "mark": {
             "border-radius": "radius-inner"
           }
         }
@@ -225,7 +241,8 @@
       },
       "pressed": {
         "trigger": {
-          "overlay": "color-overlay-pressed"
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
         }
       },
       "focus-visible": {
@@ -261,14 +278,14 @@
       "variant": {
         "underline": {
           "selected": {
-            "underline": {
+            "mark": {
               "background-color": "color-accent"
             }
           }
         },
         "segmented": {
           "selected": {
-            "trigger": {
+            "mark": {
               "background-color": "color-background-raised",
               "box-shadow": "shadow-low"
             }

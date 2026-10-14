@@ -550,8 +550,8 @@ Don't: mix a role's size with another role's weight; don't use bold (700) since 
 
 | Token | Value | Use for |
 | --- | --- | --- |
-| `duration-fast` | 160ms | Hover, press, focus, small state changes |
-| `duration-medium` | 250ms | Menus, popovers, tooltips, expanding rows |
+| `duration-fast` | 160ms | Hover, press, focus, small state changes, tooltips, a new tab panel; the exit of a dialog, popover or menu |
+| `duration-medium` | 250ms | Menus, popovers, expanding rows, a moving selection (Tabs); the exit of a sheet, toast or panel |
 | `duration-slow` | 400ms | Dialogs, sheets, page-level transitions |
 | `duration-loop` | 2000ms | One cycle of a repeating animation: the Skeleton pulse and the indeterminate Progress. Not a transition: it has no `duration-*` class; `animate-pulse` reads it |
 | `ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | State changes in place: hover, press, color |
@@ -563,7 +563,26 @@ Easing is web only in v1. Press feedback is `scale-pressed` with `duration-fast`
 
 Respect `prefers-reduced-motion`: remove movement (no `scale-pressed`, no slides), keep only opacity or color changes. On web, put movement behind `motion-safe:`. Loops (`animate-pulse`) go behind `motion-safe:` too, so they do not run at all.
 
-Every component that changes visible state has motion. A new component is not done until it does: interactive elements (buttons, toggles, checkboxes, inputs, menu items) transition their color, background and border properties with `duration-fast ease-standard`; pressable controls add `motion-safe:active:scale-pressed`; things that arrive or leave (dialogs, sheets, popovers, menus, tooltips, expanding rows) animate in and out with `duration-medium` (`duration-slow` for dialogs and sheets), `ease-enter` on arrival, `ease-exit` on exit, using the Sheet pattern: `transition-[translate,opacity] ... starting:opacity-0` with the slide behind `motion-safe:starting:`. Purely static containers (Card, Separator, Badge, Kbd, EmptyState, Metadata, Field) need no motion of their own, but any interactive child they render must carry it. Overlay components that delegate to another animated component (Pagination to Button, ToggleGroup to Toggle, TableSelection to Checkbox) inherit its motion and need none extra.
+Every component that changes visible state has motion. A new component is not done until it does:
+
+- **Interactive elements** (buttons, toggles, checkboxes, tabs, nav items, close buttons) use `transition-control duration-fast ease-standard`. The one class transitions color, background, border, shadow, the press scale and the hover and pressed overlays, and never the focus ring. An overlay is a gradient layer, which a plain `transition-[background-color]` can't fade; `transition-control` can. Elements with no overlay (inputs, links) may list their properties instead: `transition-[color,background-color,border-color]`. Never `transition-colors` or `transition-all`: they fade the focus ring in. Pressable controls add `motion-safe:active:scale-pressed`.
+- **Arrivals** (dialogs, sheets, popovers, menus, tooltips, expanding rows, toasts) use the Sheet pattern: `transition-[translate,opacity] ... starting:opacity-0` with the slide behind `motion-safe:starting:`, `duration-medium` (`duration-slow` for dialogs and sheets, `duration-fast` for tooltips), `ease-enter`.
+- **Departures** use `data-[state=closed]:animate-exit-<motion>`. They are keyframes, not transitions, because a layer that unmounts on close stays in the page only while an animation runs. Each accelerates away with `ease-exit`, one step faster than it arrived, and only fades under reduced motion:
+
+| Class | Motion | Duration | Use for |
+| --- | --- | --- | --- |
+| `animate-exit-fade` | Fades out | `duration-fast` | Scrims, check marks, radio dots |
+| `animate-exit-scale` | Fades and shrinks to 0.95 | `duration-fast` | Dialogs (from their center), popovers and menus |
+| `animate-exit-slide-top`, `-right`, `-bottom`, `-left` | Slides out to that edge and fades | `duration-medium` | Sheets (to the edge they came from), toasts (to the right, the way a swipe dismisses them) |
+| `animate-exit-collapse` | Folds its height from auto to 0 and fades | `duration-medium` | Accordion panels. Where height can't animate from auto it fades, then folds in one step |
+
+- **Origin.** Popovers, menus and listboxes grow and shrink from the edge that faces their trigger: `data-[side=bottom]:origin-top data-[side=top]:origin-bottom data-[side=left]:origin-right data-[side=right]:origin-left`. Dialogs are not anchored and stay centered.
+- **A moving selection** slides one indicator between siblings instead of switching marks: the Tabs indicator moves over `duration-medium ease-standard`, behind `motion-safe:`. Until it has measured, the selected item draws the same mark itself, so the selection never blinks.
+- **Frequency.** The more often a thing happens, the less it moves. A command palette opened from the keyboard many times a day opens and closes at once. Nothing waits on motion when the keyboard drives it: Calendar slides a month in only from its paging buttons, and tokens added with Enter appear at once. Tooltips that sit together go in a `TooltipGroup`: once one has shown, the next opens at once, with no delay and no fade. Menu and listbox options highlight at once, since they follow the arrow keys.
+- **The compositor.** Animate `opacity`, `translate` and `scale`. A Progress fill slides by the empty share (`--progress-empty`) instead of growing its width. Width or height only where a box must give up its space (an accordion panel, the sidebar column), and then the content inside keeps its size and is clipped, never rewrapped every frame.
+
+Purely static containers (Card, Separator, Badge, Kbd, EmptyState, Metadata, Field) need no motion of their own, but any interactive child they render must carry it. Overlay components that delegate to another animated component (Pagination to Button, ToggleGroup to Toggle, TableSelection to Checkbox) inherit its motion and need none extra. The Select list closes at once: its primitive removes it without waiting for an animation.
+
 Loading: content never goes blank while the next content loads. A tab, a page of a table or a filter keeps what is on screen, dimmed to `opacity-pending` (7.3) and marked `aria-busy` (`pending` on TabsContent and Table). A Skeleton in the layout of the content shows only when there is nothing to keep, after about 150ms and for at least 300ms. A skeleton giving way to content, a pending dim and an image fading in over its blurred placeholder all use `duration-medium`; under reduced motion they change in one step. See 15, rules 17 and 18.
 
 ## 12. Naming conventions
@@ -641,7 +660,7 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 10 | Nested corners are concentric | Outer = inner + gap when the gap is 8px or less (8) |
 | 11 | No Card inside a Card | Use spacing, `border-t border-border` or a `bg-background-sunken` block |
 | 12 | Sticky bars use a border | `border-b border-border` (or `material-thin`), never a shadow |
-| 13 | Hover color changes over 160ms | `transition-[color,background-color,border-color] duration-fast ease-standard`. Never `transition-colors` or `transition-all` (they fade the focus ring) |
+| 13 | Hover and press fade over 160ms, overlays included | `transition-control duration-fast ease-standard`; on elements with no overlay, `transition-[color,background-color,border-color]`. Never `transition-colors` or `transition-all` (they fade the focus ring) |
 | 14 | Collapsing content keeps its size | Animate a clipping wrapper with `duration-medium`, `ease-enter` / `ease-exit`; the content never shrinks or reflows |
 | 15 | Dialogs stay mounted | Control with `open` and `onOpenChange`, never `{open && <Dialog>}` |
 | 16 | Element sizes come from twelve classes | `h-element-*`, `w-element-*`, `size-element-*` in `sm`, `md`, `lg`, `xl`; `md` is the default. One step per region, never two neighbouring steps in one row. No `-xs` step and no t-shirt shorthand (9) |
@@ -649,6 +668,6 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 18 | Images keep their space and fade in | `Image` with `ratio` and an inline blurred `placeholderSrc`; the full image fades in with `duration-medium`, no fade under reduced motion. In Next.js, `next/image` with `placeholder="blur"` for static images |
 | 19 | Opacity comes from three role tokens | `opacity-pending` (content while it loads), `opacity-disabled` (non-text content in a disabled control), `opacity-subtle` (decorative imagery). No other step, no color alpha (`/60`), never on text to make it lighter: use `text-text-secondary` (7.3) |
 | 20 | Glass only on floating layers, two at most | `material-thin` (bars), `material-thick` (sheets, popovers, dialogs, menus), `material-refract` (fixed-size elements only). At most 2 glass layers on a screen; never on the page, cards, list rows or inside long scrolling lists; reduced motion gets no animated highlight (7.2) |
-| 21 | Every state change a component makes is visible in motion | New components are not done without it. Hover, press and focus change color properties over `duration-fast ease-standard`; arrivals and departures (dialogs, sheets, popovers, menus, tooltips, expanding rows) animate with `duration-medium` (dialogs and sheets `duration-slow`), `ease-enter` in and `ease-exit` out, slide behind `motion-safe:` (11). Static containers are exempt; delegated interactive children must carry motion |
+| 21 | Every state change a component makes is visible in motion | New components are not done without it. Hover, press and focus change color properties over `duration-fast ease-standard`; arrivals (dialogs, sheets, popovers, menus, tooltips, expanding rows) animate in with `ease-enter`, `duration-medium` (dialogs and sheets `duration-slow`), and leave with `data-[state=closed]:animate-exit-*` (`ease-exit`, one step faster); slides behind `motion-safe:` (11). Anchored layers grow from their trigger's side. Nothing animates on an action repeated from the keyboard many times a day. Static containers are exempt; delegated interactive children must carry motion |
 
 Enforced by tests (planned, in the rules PR): no `font-bold`, no `tracking-*`, no `border` with `shadow-*` on the same element in `registry/`. Rule 19 is enforced now: `apps/docs/test/registry-classes.test.ts` fails on a raw opacity class or a color alpha in `registry/` and the docs site.

@@ -13,8 +13,11 @@ const popoverContentClassName = [
   "rounded-container border border-border bg-background-raised px-lg py-md shadow-med",
   "font-sans text-md text-text-primary",
   "outline-hidden",
-  // Fades and scales in on open, only when the user allows motion; otherwise it fades in. It closes at once.
+  // Fades and scales in on open, only when the user allows motion; otherwise it fades in. It leaves the same way,
+  // faster (duration-fast, ease-exit). It grows from the edge that faces the trigger.
   "transition-[scale,opacity] duration-medium ease-enter starting:opacity-0 motion-safe:starting:scale-95",
+  "data-[state=closed]:animate-exit-scale",
+  "data-[side=bottom]:origin-top data-[side=top]:origin-bottom data-[side=left]:origin-right data-[side=right]:origin-left",
 ].join(" ")
 
 // spacing-xs (4px) between the trigger and the panel, and spacing-sm (8px) from the edge of the screen. The primitive

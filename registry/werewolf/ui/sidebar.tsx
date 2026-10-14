@@ -8,16 +8,22 @@ import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Separator } from "@/registry/werewolf/ui/separator"
 import { Sheet, SheetContent, SheetTitle } from "@/registry/werewolf/ui/sheet"
-import { Tooltip } from "@/registry/werewolf/ui/tooltip"
+import { Tooltip, TooltipGroup } from "@/registry/werewolf/ui/tooltip"
 import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/sidebar.spec.json. App shell navigation: a column of sections and items beside
 // the page, from the start edge by default. Below the md breakpoint the same content opens in a Sheet.
 // Only the edge that faces the content draws the border; the side classes on the element add it.
+// The column changes width over duration-medium when it collapses or opens, and clips what doesn't fit yet. While it
+// is not a rail, its header, content and footer keep their open width, so the labels are revealed or covered by the
+// moving edge instead of wrapping and truncating anew on every frame.
 const sidebarClassName = [
-  "hidden h-full w-64 shrink-0 flex-col border-border bg-background-surface",
-  "motion-safe:transition-[width] duration-medium md:flex",
+  "hidden h-full w-64 shrink-0 flex-col overflow-hidden border-border bg-background-surface",
+  "motion-safe:transition-[width] duration-medium ease-standard md:flex",
 ].join(" ")
+
+// The open width minus the border, for the header, content and footer while the column is not a rail.
+const sidebarOpenChildrenClassName = "[&>*]:min-w-[calc(--spacing(64)-var(--border-width))]"
 
 // The icon rail: one square md item plus spacing-sm on each side and the border, so it follows the touch size too
 // (49px with the border on mouse, 53px on touch).
@@ -43,8 +49,8 @@ const sidebarItemClassName = [
   "flex min-h-(--size-element-md) items-center gap-sm rounded-element px-sm",
   "font-sans text-md font-medium text-text-secondary",
   "[&_svg]:shrink-0 [&_svg]:text-icon-secondary",
-  // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
-  "transition-[color,background-color] duration-fast ease-standard",
+  // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
+  "transition-control duration-fast ease-standard",
   "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
   "disabled:pointer-events-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
 ].join(" ")
@@ -167,15 +173,16 @@ function Sidebar({ className, children, ...props }: SidebarProps) {
         className={cn(
           sidebarClassName,
           side === "left" ? "border-e" : "border-s",
-          rail && sidebarRailClassName,
-          hidden && "w-0 overflow-hidden border-transparent",
+          rail ? sidebarRailClassName : sidebarOpenChildrenClassName,
+          hidden && "w-0 border-transparent",
           className
         )}
         {...props}
         inert={hidden || undefined}
         aria-hidden={hidden || undefined}
       >
-        {children}
+        {/* On the rail, once one item's name has shown, the next one shows at once. */}
+        <TooltipGroup>{children}</TooltipGroup>
       </aside>
       {/* Below md the sidebar is a Sheet from the same edge, with the same content. The title names the dialog. */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>

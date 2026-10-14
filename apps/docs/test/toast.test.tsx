@@ -127,6 +127,11 @@ describe("Toast markup", () => {
     expect(classes).toEqual(expect.arrayContaining(["starting:opacity-0", "motion-safe:starting:translate-y-full"]))
     expect(classes.filter((c) => c.includes("translate-y"))).toEqual(["motion-safe:starting:translate-y-full"])
   })
+
+  test("it leaves to the right, the way a swipe dismisses it, and follows the finger while swiped", () => {
+    const classes = toastClassName.split(" ")
+    expect(classes).toEqual(expect.arrayContaining(["data-[state=closed]:animate-exit-slide-right", "data-[swipe=move]:transition-none"]))
+  })
 })
 
 describe("Toast matches components/toast.spec.json", () => {

@@ -23,11 +23,14 @@ const progressCva = cva("relative w-full shrink-0 overflow-hidden rounded-full b
 
 const progressVariants = (...args: Parameters<typeof progressCva>) => cn(progressCva(...args))
 
-// The fill grows only when the user allows motion. With no value it is a third of the track in the middle, because
-// a third at the start would look like 33%; it pulses, and holds still under prefers-reduced-motion.
+// The fill is as wide as the track and slides in from the start edge, by the part of the track still empty
+// (--progress-empty), so it moves on the compositor and its rounded end keeps its shape. It moves only when the user
+// allows motion. With no value it is a third of the track in the middle, because a third at the start would look like
+// 33%; it pulses, and holds still under prefers-reduced-motion.
 const progressIndicatorClassName = [
-  "h-full rounded-full bg-accent",
-  "motion-safe:transition-[width] duration-medium ease-standard",
+  "h-full w-full rounded-full bg-accent",
+  "-translate-x-(--progress-empty) rtl:translate-x-(--progress-empty)",
+  "motion-safe:transition-[translate] duration-medium ease-standard",
   "data-[state=indeterminate]:mx-auto data-[state=indeterminate]:w-1/3 data-[state=indeterminate]:motion-safe:animate-pulse",
 ].join(" ")
 
@@ -89,7 +92,13 @@ function Progress({ className, size = "md", value, max = 100, label, showValue =
         data-slot="progress-indicator"
         data-state={state}
         className={progressIndicatorClassName}
-        style={percent === undefined ? undefined : { width: `${percent}%` }}
+        style={
+          percent === undefined
+            ? undefined
+            : ({
+                "--progress-empty": `${100 - percent}%`,
+              } as React.CSSProperties)
+        }
       />
     </div>
   )

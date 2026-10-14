@@ -40,8 +40,12 @@ const selectTriggerVariants = cva(
 const selectContentClassName = [
   "relative z-50 overflow-hidden",
   "rounded-container border border-border bg-background-raised p-xs font-sans text-text-primary shadow-med",
-  // Fades and scales in on open, only when the user allows motion; otherwise it fades in. It closes at once.
+  // Fades and scales in on open, only when the user allows motion; otherwise it fades in. The Select list closes at
+  // once: its primitive removes it without waiting for an animation. Combobox reuses these classes in a popover,
+  // which does wait, so there it leaves the same way it came, faster, and grows from the edge facing the field.
   "transition-[scale,opacity] duration-medium ease-enter starting:opacity-0 motion-safe:starting:scale-95",
+  "data-[state=closed]:animate-exit-scale",
+  "data-[side=bottom]:origin-top data-[side=top]:origin-bottom data-[side=left]:origin-right data-[side=right]:origin-left",
 ].join(" ")
 
 const selectItemClassName = [

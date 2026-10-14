@@ -122,7 +122,8 @@ describe("Button", () => {
     expect(classes.has("motion-safe:active:scale-pressed")).toBe(true)
     expect(classes.has("active:scale-pressed")).toBe(false)
     expect(classes.has("active:overlay-pressed-on-accent")).toBe(true)
-    expect(classes.has("transition-[color,background-color,border-color,box-shadow,scale]")).toBe(true)
+    // transition-control animates the colors, the shadow, the scale and the hover and pressed overlays.
+    expect(classes.has("transition-control")).toBe(true)
   })
 
   test("glossy variants: the solid's fill and on-colors under its own gloss, a med shadow that drops to low when pressed", () => {

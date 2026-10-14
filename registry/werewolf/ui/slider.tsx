@@ -31,8 +31,8 @@ const sliderThumbClassName = [
   "relative block size-4 shrink-0 rounded-full border border-border-control bg-background-raised",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-  // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
-  "transition-[background-color,border-color] duration-fast ease-standard",
+  // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
+  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
   "in-data-disabled:border-transparent in-data-disabled:bg-current in-data-disabled:text-icon-disabled",
 ].join(" ")

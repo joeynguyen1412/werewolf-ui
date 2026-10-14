@@ -23,16 +23,17 @@ const sheetContentCva = cva(
     "fixed z-50 flex flex-col gap-lg overflow-y-auto",
     "border-border bg-background-raised p-xl font-sans text-text-primary shadow-high",
     "outline-hidden focus-visible:focus-ring",
-    // Slides in from its edge on open, only when the user allows motion; otherwise it fades in. It closes at once.
+    // Slides in from its edge on open, only when the user allows motion; otherwise it fades in. On close it slides back
+    // out to the same edge (duration-medium, ease-exit), or fades out.
     "transition-[translate,opacity] duration-slow ease-enter starting:opacity-0",
   ],
   {
     variants: {
       side: {
-        top: "inset-x-0 top-0 border-b motion-safe:starting:-translate-y-full",
-        right: "inset-y-0 right-0 w-full border-s motion-safe:starting:translate-x-full",
-        bottom: "inset-x-0 bottom-0 border-t motion-safe:starting:translate-y-full",
-        left: "inset-y-0 left-0 w-full border-e motion-safe:starting:-translate-x-full",
+        top: "inset-x-0 top-0 border-b motion-safe:starting:-translate-y-full data-[state=closed]:animate-exit-slide-top",
+        right: "inset-y-0 right-0 w-full border-s motion-safe:starting:translate-x-full data-[state=closed]:animate-exit-slide-right",
+        bottom: "inset-x-0 bottom-0 border-t motion-safe:starting:translate-y-full data-[state=closed]:animate-exit-slide-bottom",
+        left: "inset-y-0 left-0 w-full border-e motion-safe:starting:-translate-x-full data-[state=closed]:animate-exit-slide-left",
       },
       // Width for left and right, height for top and bottom. full covers the screen along that side.
       size: {

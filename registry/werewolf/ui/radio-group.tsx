@@ -32,8 +32,8 @@ const radioGroupItemClassName = [
   "rounded-full border border-border-control bg-background-sunken text-icon-on-accent",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-  // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
-  "transition-[background-color,border-color] duration-fast ease-standard",
+  // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
+  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "outline-hidden focus-visible:focus-ring",
   "hover:overlay-hover active:overlay-pressed",
   "aria-invalid:border-border-danger",
@@ -42,7 +42,13 @@ const radioGroupItemClassName = [
   "aria-checked:disabled:bg-background-disabled",
 ].join(" ")
 
-const radioGroupIndicatorClassName = "flex items-center justify-center after:block after:size-1.5 after:rounded-full after:bg-current"
+// The dot grows in from half size as the item is picked (fades in only, under reduced motion) and fades out when
+// another item takes over.
+const radioGroupIndicatorClassName = [
+  "flex items-center justify-center after:block after:size-1.5 after:rounded-full after:bg-current",
+  "transition-[opacity,scale] duration-fast ease-standard starting:opacity-0 motion-safe:starting:scale-50",
+  "data-[state=unchecked]:animate-exit-fade",
+].join(" ")
 
 // A group must be named, by the visible heading over it (aria-labelledby) or by its own text (aria-label).
 type GroupName =

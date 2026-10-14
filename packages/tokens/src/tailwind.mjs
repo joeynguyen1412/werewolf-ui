@@ -145,9 +145,48 @@ export function tailwindCss({ dark, light, touch = {} }) {
   // Components put it behind motion-safe:, so under prefers-reduced-motion it does not run at all.
   if (names.includes('duration-loop')) bridged.push('--animate-pulse: pulse var(--duration-loop) ease-in-out infinite;');
   const layers = names.filter((n) => n.startsWith('color-') && isLayer(n.slice('color-'.length))).map((n) => n.slice('color-'.length));
-  // An overlay paints over the gloss when there is one (--werewolf-gloss, set by gloss-on-*), so hovering a glossy
-  // fill doesn't flatten it. Everywhere else the variable is unset and the second layer is none.
-  const overlay = (n) => `@utility ${n} {\n  background-image: linear-gradient(var(--color-${n}), var(--color-${n})), var(--werewolf-gloss, none);\n}`;
+  // The overlay is drawn as a gradient layer, and a gradient can't fade, so its color sits in --werewolf-overlay, a
+  // registered <color> that can. It paints over the gloss when there is one (--werewolf-gloss, set by gloss-on-*), so
+  // hovering a glossy fill doesn't flatten it. Everywhere else the variable is unset and the second layer is none.
+  const overlayLayers = 'linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss, none)';
+  const overlay = (n) => `@utility ${n} {\n  --werewolf-overlay: var(--color-${n});\n  background-image: ${overlayLayers};\n}`;
+  // Transparent until an overlay-* class sets it. Not inherited, so a child doesn't pick up its parent's hover.
+  const overlayProperty = `@property --werewolf-overlay {\n  syntax: "<color>";\n  inherits: false;\n  initial-value: transparent;\n}`;
+  // One class for the transition of an interactive element: its colors, its shadow, the press scale and the overlay.
+  // Never outline-color, so the focus ring shows at once instead of fading in from the text color. It keeps the
+  // overlay layer painted (transparent) at rest too: without it the layer would vanish in one step when the pointer
+  // leaves. duration-* and ease-* classes on the same element still apply.
+  const transitionControl = `@utility transition-control {
+  transition-property: color, background-color, border-color, box-shadow, scale, --werewolf-overlay;
+  transition-timing-function: var(--tw-ease, var(--ease-standard));
+  transition-duration: var(--tw-duration, var(--duration-fast));
+  background-image: ${overlayLayers};
+}`;
+  // Exits. A layer that unmounts on close (dialog, sheet, popover, menu, toast, accordion panel, check mark) stays in
+  // the page only while a CSS animation runs, not a transition, so things that leave use these keyframes. They
+  // accelerate away with ease-exit, one step faster than they arrived. Each one drops its movement under reduced
+  // motion and only fades. The height of a collapsing panel needs a browser that animates to and from auto; elsewhere
+  // the panel fades and then closes in one step.
+  const exitKeyframes = [
+    ['fade', 'opacity: 0;'],
+    ['scale', 'opacity: 0;\n    scale: 0.95;'],
+    ['slide-top', 'opacity: 0;\n    translate: 0 -100%;'],
+    ['slide-right', 'opacity: 0;\n    translate: 100% 0;'],
+    ['slide-bottom', 'opacity: 0;\n    translate: 0 100%;'],
+    ['slide-left', 'opacity: 0;\n    translate: -100% 0;'],
+    ['collapse', 'opacity: 0;\n    height: 0;'],
+  ];
+  const exitDuration = (name) => (name.startsWith('slide-') || name === 'collapse' ? 'medium' : 'fast');
+  const exit = ([name]) => {
+    const lines = [`@utility animate-exit-${name} {`, `  animation: werewolf-exit-${name} var(--duration-${exitDuration(name)}) var(--ease-exit) forwards;`];
+    // The height animates down from auto, which the element has to allow.
+    if (name === 'collapse') lines.push('  interpolate-size: allow-keywords;');
+    if (name !== 'fade') lines.push('  @media (prefers-reduced-motion: reduce) {\n    animation-name: werewolf-exit-fade;\n  }');
+    if (name === 'collapse') lines.push('  @supports not (interpolate-size: allow-keywords) {\n    animation-name: werewolf-exit-fade;\n  }');
+    return [...lines, '}'].join('\n');
+  };
+  const exitKeyframe = ([name, body]) => `@keyframes werewolf-exit-${name} {\n  to {\n    ${body}\n  }\n}`;
+  const hasMotion = ['duration-fast', 'duration-medium', 'ease-standard', 'ease-exit'].every((n) => names.includes(n));
   const glossy = names.map(glossSolid).filter(Boolean);
   // background-origin border-box: the sheen spans a transparent border too. From the padding box it would repeat into
   // the border, a dark line above the top edge and a light one under the bottom.
@@ -157,7 +196,7 @@ export function tailwindCss({ dark, light, touch = {} }) {
   --werewolf-gloss: linear-gradient(var(${hl}), var(${sh}));
   --tw-inset-shadow: inset 0 var(--border-width) 0 var(${hl}), inset 0 calc(var(--border-width) * -1) 0 var(${sh});
   --werewolf-shadow-edge: ${NO_SHADOW};
-  background-image: var(--werewolf-gloss);
+  background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss);
   background-origin: border-box;
 }`;
   };
@@ -249,8 +288,18 @@ export function tailwindCss({ dark, light, touch = {} }) {
     `@media (pointer: coarse) {\n${block(':root', decls(touch)).replace(/^/gm, '  ')}\n}`,
     '',
     '/* Hover and pressed: layer the overlay on the element\'s own fill. On accent and status solids use the -on-<solid> one. */',
+    ...(layers.length ? [overlayProperty] : []),
     ...layers.map(overlay),
     '',
+    ...(hasMotion ? [
+      '/* Interactive elements: transition-control fades colors, shadow, press scale and the hover/pressed overlay. */',
+      transitionControl,
+      '',
+      '/* Exits: data-[state=closed]:animate-exit-<motion>. Fade under reduced motion. */',
+      ...exitKeyframes.map(exitKeyframe),
+      ...exitKeyframes.map(exit),
+      '',
+    ] : []),
     '/* Shadows: drop layers per mode plus the dark edge. Set --werewolf-shadow-edge on an element to replace its edge. */',
     shadowProperty,
     ...shadowNames.map(shadow),

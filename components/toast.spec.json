@@ -26,7 +26,7 @@
       "The timer pauses while the pointer is over a toast or focus is inside it, and while the window is in the background.",
       "A ToastAction needs altText: how to do the same without the toast (Undo from the History panel). A toast can close before anyone reaches it, so the action must also exist elsewhere.",
       "The status icon is decorative; the title says what happened, so the state never relies on color alone.",
-      "It rises in only when the user allows motion, and fades in otherwise. It closes at once."
+      "It rises in only when the user allows motion, and fades in otherwise. It leaves to the right, the way a swipe dismisses it, and fades out under reduced motion. While swiped it follows the finger; let go too early, it springs back."
     ]
   },
   "anatomy": {
@@ -169,7 +169,8 @@
       },
       "pressed": {
         "close": {
-          "overlay": "color-overlay-pressed"
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
         }
       },
       "focus-visible": {
