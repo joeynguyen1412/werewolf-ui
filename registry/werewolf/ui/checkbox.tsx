@@ -28,8 +28,7 @@ const checkboxClassName = [
   "aria-checked:disabled:bg-background-disabled aria-[checked=mixed]:disabled:bg-background-disabled",
 ].join(" ")
 
-// The mark pops in from half size as the box fills (fades in only, under reduced motion) and fades out when the box
-// clears.
+// The mark moves with the fill, so checking reads as one change: half size to full on, a fade off.
 const checkboxIndicatorClassName = [
   "flex items-center justify-center",
   "transition-[opacity,scale] duration-fast ease-standard starting:opacity-0 motion-safe:starting:scale-50",

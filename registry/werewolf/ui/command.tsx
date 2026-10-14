@@ -15,7 +15,6 @@ const commandInputClassName = [
 const commandItemClassName = cn(comboboxItemClassName, "justify-start [&_svg]:shrink-0 [&_svg]:text-icon-primary data-disabled:[&_svg]:text-icon-disabled")
 const commandShortcutClassName = "ms-auto shrink-0"
 const commandSeparatorClassName = cn(selectSeparatorClassName, "mx-0")
-// Clears the Dialog's open and close animations, for the panel and for its scrim.
 const commandDialogMotionClassName = "transition-none data-[state=closed]:animate-none"
 
 type CommandItemProps = {

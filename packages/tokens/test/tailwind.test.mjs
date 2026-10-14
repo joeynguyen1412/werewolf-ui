@@ -41,8 +41,7 @@ test('every color token is reachable through a utility; hover and pressed overla
   assert.equal(material.length, 5); // three fills, the edge and the top highlight
   for (const n of material) assert.ok(/@utility material-thin \{[^}]*/.test(css) && css.includes(`var(--${n})`), `${n} unused by material-*`);
   assert.deepEqual(unreachable, [...layers, ...gloss, ...material].sort());
-  // Each overlay keeps a gloss under it, so hovering a glossy button doesn't flatten it. Its color rides on a
-  // registered <color>, so it can fade.
+  // Each overlay keeps a gloss under it, so hovering a glossy button doesn't flatten it.
   for (const n of layers) {
     const u = n.slice('color-'.length);
     assert.ok(css.includes(`@utility ${u} {\n  --werewolf-overlay: var(--${n});\n  background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss, none);\n}`), `missing @utility ${u}`);
