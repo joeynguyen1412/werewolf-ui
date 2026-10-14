@@ -40,7 +40,7 @@ const copy: Translated<Copy> = {
     },
     accent: {
       title: "4. Customize your theme",
-      text: 'Preview an accent with the picker in the header, then replace <hex> below with your chosen hex color. The theme command updates your app\'s seed and generated stylesheet. You can also set --gray-tint and --radius-base; omitted choices are preserved.',
+      text: 'Preview a theme with the Theme panel in the header: accent, gray tint and radius. Copy command gives you the theme command with your choices, or replace <hex> below with your chosen hex color. The theme command updates your app\'s seed and generated stylesheet. You can also set --gray-tint and --radius-base (sharp, default, round, pill); omitted choices are preserved.',
       note: "Use theme to change a CLI-managed theme. Replacing the generated stylesheet with a downloaded file counts as a user edit and requires explicit overwrite on later generation.",
     },
     agent: {
@@ -96,7 +96,7 @@ const copy: Translated<Copy> = {
     },
     accent: {
       title: "4. Đổi theme",
-      text: "Xem thử màu accent bằng picker trên header, rồi thay <hex> bên dưới bằng mã hex bạn chọn. Lệnh theme cập nhật seed và stylesheet của app. Bạn có thể đặt thêm --gray-tint và --radius-base; các lựa chọn không truyền vào được giữ nguyên.",
+      text: "Xem thử theme bằng panel Giao diện trên header: màu accent, độ ám xám và bo góc. Nút Copy lệnh cho bạn lệnh theme với các lựa chọn đó, hoặc thay <hex> bên dưới bằng mã hex bạn chọn. Lệnh theme cập nhật seed và stylesheet của app. Bạn có thể đặt thêm --gray-tint và --radius-base (sharp, default, round, pill); các lựa chọn không truyền vào được giữ nguyên.",
       note: "Dùng theme để đổi theme do CLI quản lý. Thay stylesheet đã tạo bằng file tải về được tính là chỉnh sửa của bạn, nên lần tạo sau cần chỉ định ghi đè.",
     },
     agent: {

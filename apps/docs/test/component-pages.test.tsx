@@ -208,7 +208,7 @@ describe("Input examples have a visible label", () => {
     const chrome = [
       "apps/docs/app/[lang]/layout.tsx",
       "apps/docs/components/docs-sidebar.tsx",
-      "apps/docs/components/accent-picker.tsx",
+      "apps/docs/components/theme-panel.tsx",
       "apps/docs/components/site-header.tsx",
       "apps/docs/app/[lang]/(docs)/components/component-doc.tsx",
     ].flatMap((f) =>

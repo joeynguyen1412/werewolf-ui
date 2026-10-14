@@ -4,11 +4,11 @@ import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
 
-import { AccentPicker } from "@/components/accent-picker"
 import { LanguageSwitch } from "@/components/language-switch"
 import { SiteHeader } from "@/components/site-header"
 import { DocsShell } from "@/components/docs-sidebar"
 import { navFor } from "@/lib/nav"
+import { ThemePanel } from "@/components/theme-panel"
 import { ThemeSwitch } from "@/components/theme-switch"
 import { getDictionary } from "@/lib/dictionaries"
 import { PREFS_KEY, PREFS_STYLE_ID } from "@/lib/site-prefs"
@@ -27,7 +27,7 @@ const vi_ = getDictionary("vi")
 const hex = (digits: string) => `#${digits}`
 
 describe("SiteHeader markup", () => {
-  test("wordmark, sections, then accent, theme, language and CTA in one navigation row", () => {
+  test("wordmark, sections, then theme, language and CTA in one navigation row", () => {
     const out = renderToStaticMarkup(<SiteHeader lang="en" />)
     expect(out).toMatch(/<a[^>]*href="\/"[^>]*><svg[^>]*>.*?<\/svg>werewolf-ui<\/a>/)
     const links = [...out.matchAll(/<a[^>]*href="(\/[^"]*)"[^>]*>(.*?)<\/a>/g)].map((m) => [
@@ -41,9 +41,7 @@ describe("SiteHeader markup", () => {
       ["/features", "FeaturesSoon"],
       ["/pricing", "PricingSoon"],
     ])
-    const order = ["Accent color", `aria-label="Theme"`, `aria-label="Language"`, "Get started"].map((s) =>
-      out.indexOf(s)
-    )
+    const order = [`aria-label="Theme"`, `aria-label="Language"`, "Get started"].map((s) => out.indexOf(s))
     expect(order.every((i) => i > -1)).toBe(true)
     expect(order).toEqual([...order].sort((a, b) => a - b))
     expect(out).toContain('href="/docs/installation"')
@@ -53,7 +51,7 @@ describe("SiteHeader markup", () => {
     const out = renderToStaticMarkup(<SiteHeader lang="vi" />)
     expect(out).toContain('href="/vi/docs/installation"')
     expect(out).toContain('href="/vi/features"')
-    for (const label of ["Tài liệu", "Component", "Tính năng", "Bảng giá", "Sắp có", "Cài vào dự án", "Màu accent"])
+    for (const label of ["Tài liệu", "Component", "Tính năng", "Bảng giá", "Sắp có", "Cài vào dự án", "Giao diện"])
       expect(out).toContain(label)
   })
 
@@ -124,7 +122,7 @@ describe("header controls in the browser", () => {
     await act(async () => root.render(<ThemeSwitch dict={en.header} />))
     const tabs = [...container.querySelectorAll('[role="tab"]')]
     expect(tabs.map((t) => t.getAttribute("aria-label"))).toEqual(["System", "Light", "Dark"])
-    expect(container.querySelector('[role="tablist"]')!.getAttribute("aria-label")).toBe("Theme")
+    expect(container.querySelector('[role="tablist"]')!.getAttribute("aria-label")).toBe("Mode")
     expect(container.querySelector('[role="tablist"]')!.getAttribute("data-variant")).toBe("segmented")
     await press(tabs[1])
     expect(tabs[1].getAttribute("aria-selected")).toBe("true")
@@ -196,113 +194,146 @@ describe("header controls in the browser", () => {
     expect(push).toHaveBeenCalledWith("/components/button")
   })
 
-  test("typing a color re-themes the page, saves it, and shows Picked and Used when the generator changes it", async () => {
-    await act(async () => root.render(<AccentPicker dict={en.accent} />))
-    const trigger = container.querySelector('[data-slot="color-picker-trigger"]') as HTMLElement
+  const openPanel = async () => {
+    await press(container.querySelector('button[aria-label="Theme"]')!)
+    await settle()
+    return document.querySelector('[data-slot="theme-panel"]')!
+  }
+  const stored = () => JSON.parse(localStorage.getItem(PREFS_KEY)!)
+  const style = () => document.getElementById(PREFS_STYLE_ID)!.textContent!
+
+  test("the panel holds mode, accent, gray tint, radius, export and reset, and no density", async () => {
+    await act(async () => root.render(<ThemePanel dict={en} />))
+    const panel = await openPanel()
+    for (const text of ["Mode", "Accent", "Gray tint", "Radius", "Copy command", "Copy CSS", "Download werewolf.css",
+      "Reset to default", "Saved in this browser."]) {
+      expect(panel.textContent).toContain(text)
+    }
+    for (const text of ["Density", "Compact", "Comfortable"]) expect(panel.textContent).not.toContain(text)
+    expect(panel.querySelector('[role="tablist"]')!.getAttribute("aria-label")).toBe("Mode")
+    const radius = [...panel.querySelectorAll('[data-slot="theme-radius"] button')]
+    expect(radius.map((b) => b.getAttribute("aria-label"))).toEqual(["Sharp", "Default", "Round", "Pill"])
+    expect(radius[1].getAttribute("data-state")).toBe("on")
+  })
+
+  test("a radius level re-themes the page and is saved", async () => {
+    await act(async () => root.render(<ThemePanel dict={en} />))
+    const panel = await openPanel()
+    await press(panel.querySelector('[aria-label="Round"]')!)
+    await settle()
+    expect(stored().radius).toBe("round")
+    expect(style()).toContain("--radius-element:12px")
+    expect(stored().css).toBe(style())
+    expect(panel.querySelector('[aria-label="Round"]')!.getAttribute("data-state")).toBe("on")
+    // A click on the selected level keeps it selected.
+    await press(panel.querySelector('[aria-label="Round"]')!)
+    await settle()
+    expect(stored().radius).toBe("round")
+  })
+
+  test("gray tint is off for a gray accent and works for a colored one", async () => {
+    await act(async () => root.render(<ThemePanel dict={en} />))
+    let panel = await openPanel()
+    const tint = () => [...document.querySelectorAll('[data-slot="theme-tint"] button')] as HTMLButtonElement[]
+    expect(tint().every((b) => b.disabled)).toBe(true)
+    expect(panel.textContent).toContain("Tint takes the accent's hue. Pick a colored accent to use it.")
+    await act(async () => root.unmount())
+
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: "dark", accent: hex("7c5cff") }))
+    root = createRoot(container)
+    await act(async () => root.render(<ThemePanel dict={en} />))
+    await settle()
+    panel = await openPanel()
+    expect(tint().some((b) => b.disabled)).toBe(false)
+    await press(tint()[1])
+    await settle()
+    expect(stored().tint).toBe(0.5)
+    expect(style()).toContain("--color-background-page")
+  })
+
+  test("typing an accent re-themes the page, saves it, and shows Picked and Used when the generator changes it", async () => {
+    await act(async () => root.render(<ThemePanel dict={en} />))
+    await openPanel()
+    const trigger = document.querySelector('[data-slot="color-picker-trigger"]') as HTMLElement
     expect(trigger.getAttribute("aria-label")).toBe(`Accent color, ${hex("111111")}`)
-    expect([...trigger.querySelectorAll("span")].filter((span) => !span.classList.contains("sr-only")).map((span) => span.textContent).join("")).toBe("Accent")
+    // The default accent is flipped in dark mode, so the panel already explains it.
+    expect(document.querySelector('[data-slot="accent-used"]')?.textContent).toContain("Flipped for dark mode so it stays visible.")
     await press(trigger)
     await settle()
-    // The default accent is flipped in dark mode, so the panel already explains it.
-    const used = () => document.querySelector('[data-slot="accent-used"]')
-    expect(used()?.textContent).toContain("Flipped for dark mode so it stays visible.")
-
     const input = document.querySelector('[data-slot="color-picker-hex"] input') as HTMLInputElement
     await type(input, "e5484d")
     await act(async () => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })))
     await settle()
-
-    const style = document.getElementById(PREFS_STYLE_ID)!
-    expect(style.textContent).toContain("--color-accent")
-    const prefs = JSON.parse(localStorage.getItem(PREFS_KEY)!)
-    expect(prefs.accent).toBe(hex("e5484d"))
-    expect(prefs.css).toBe(style.textContent)
+    expect(style()).toContain("--color-accent")
+    expect(stored().accent).toBe(hex("e5484d"))
+    expect(stored().css).toBe(style())
     expect(trigger.getAttribute("aria-label")).toBe(`Accent color, ${hex("e5484d")}`)
     expect(document.documentElement.hasAttribute("data-theme-dragging")).toBe(false)
   })
 
-  test("the panel has the copy from the plan: help line, reset, saved note and export, and picks only the accent", async () => {
-    await act(async () => root.render(<AccentPicker dict={en.accent} />))
-    await press(container.querySelector('[data-slot="color-picker-trigger"]')!)
+  test("Copy command copies all three choices", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true })
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ accent: hex("7c5cff"), tint: 0.5, radius: "round" }))
+    await act(async () => root.render(<ThemePanel dict={en} />))
     await settle()
-    const content = document.querySelector('[data-slot="color-picker-content"]')!
-    const panel = content.textContent!
-    for (const text of [
-      "Accent",
-      "Hex",
-      "Pick any color. Every page re-themes from it.",
-      "Reset to default",
-      "Saved in this browser.",
-      "Copy CSS",
-      "Download werewolf.css",
-      "Same file the install gives you, built from your color. Replace styles/werewolf.css with it.",
-    ]) {
-      expect(panel).toContain(text)
-    }
-    // Dense UI is chosen per region with the size prop, not by a site-wide setting.
-    for (const text of ["Density", "Compact", "Comfortable"]) expect(panel).not.toContain(text)
-    expect(content.querySelector('[role="tablist"]')).toBeNull()
+    const panel = await openPanel()
+    await press([...panel.querySelectorAll("button")].find((b) => b.textContent === "Copy command")!)
+    expect(writeText).toHaveBeenCalledWith(`npx werewolf-ui theme --accent "${hex("7c5cff")}" --gray-tint 0.5 --radius-base round`)
   })
 
-  test("Reset to default clears the saved accent and the override", async () => {
-    localStorage.setItem(
-      PREFS_KEY,
-      JSON.stringify({
-        theme: "dark",
-        accent: hex("e5484d"),
-        css: "x{}",
-      })
-    )
-    await act(async () => root.render(<AccentPicker dict={en.accent} />))
+  test("Reset to default clears accent, tint and radius and keeps the mode", async () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: "light", accent: hex("e5484d"), tint: 0.5, radius: "pill", css: "x{}" }))
+    await act(async () => root.render(<ThemePanel dict={en} />))
     await settle()
-    const trigger = container.querySelector('[data-slot="color-picker-trigger"]') as HTMLElement
-    expect(trigger.getAttribute("aria-label")).toBe(`Accent color, ${hex("e5484d")}`)
-    await press(trigger)
+    const panel = await openPanel()
+    await press([...panel.querySelectorAll("button")].find((b) => b.textContent === "Reset to default")!)
     await settle()
-    const reset = [...document.querySelectorAll("button")].find((b) => b.textContent === "Reset to default")!
-    await press(reset)
-    await settle()
-    const prefs = JSON.parse(localStorage.getItem(PREFS_KEY)!)
-    expect(prefs).toEqual({ theme: "dark", accent: "", css: "" })
-    expect(trigger.getAttribute("aria-label")).toBe(`Accent color, ${hex("111111")}`)
+    expect(stored()).toEqual({ theme: "light", accent: "", tint: null, radius: "", css: "" })
+    expect(style()).toBe("")
   })
 
-  test("prefs saved by an older build with a density are read without errors, and the density and its CSS go away", async () => {
-    // The default accent with a density: the stored CSS only held the density's sizes, so it is cleared.
-    localStorage.setItem(
-      PREFS_KEY,
-      JSON.stringify({ theme: "dark", accent: "", density: "compact", css: "html:root{--size-element-md:32px}" })
-    )
-    await act(async () => root.render(<AccentPicker dict={en.accent} />))
+  test("prefs from an older build or with malformed choices are cleaned on load", async () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: "dark", accent: "", density: "compact", css: "html:root{--size-element-md:32px}" }))
+    await act(async () => root.render(<ThemePanel dict={en} />))
     await settle()
-    expect(JSON.parse(localStorage.getItem(PREFS_KEY)!)).toEqual({ theme: "dark", accent: "", css: "" })
-    expect(document.getElementById(PREFS_STYLE_ID)!.textContent).toBe("")
+    expect(stored()).toEqual({ theme: "dark", accent: "", tint: null, radius: "", css: "" })
     await act(async () => root.unmount())
 
-    // A picked accent with a density: the accent stays, and its CSS is rebuilt from the accent alone.
-    localStorage.setItem(
-      PREFS_KEY,
-      JSON.stringify({ theme: "dark", accent: hex("e5484d"), density: "comfortable", css: "html:root{--size-element-md:40px}" })
-    )
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ accent: "blue", tint: 7, radius: "rounded", css: "x{}" }))
     root = createRoot(container)
-    await act(async () => root.render(<AccentPicker dict={en.accent} />))
+    await act(async () => root.render(<ThemePanel dict={en} />))
     await settle()
-    const prefs = JSON.parse(localStorage.getItem(PREFS_KEY)!)
-    expect(Object.keys(prefs).sort()).toEqual(["accent", "css", "theme"])
-    expect(prefs.accent).toBe(hex("e5484d"))
-    expect(prefs.css).toContain("--color-accent")
-    expect(prefs.css).not.toContain("--size-")
-    expect(
-      (container.querySelector('[data-slot="color-picker-trigger"]') as HTMLElement).getAttribute("aria-label")
-    ).toBe(`Accent color, ${hex("e5484d")}`)
+    expect(stored()).toEqual({ theme: "system", accent: "", tint: null, radius: "", css: "" })
+
+    await act(async () => root.unmount())
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: "dark", accent: hex("e5484d"), density: "comfortable", css: "html:root{--size-element-md:40px}" }))
+    root = createRoot(container)
+    await act(async () => root.render(<ThemePanel dict={en} />))
+    await settle()
+    expect(Object.keys(stored()).sort()).toEqual(["accent", "css", "radius", "theme", "tint"])
+    expect(stored().css).toContain("--color-accent")
+    expect(stored().css).not.toContain("--size-")
   })
 
-  test("a stored accent that is not a hex is ignored", async () => {
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ accent: "blue" }))
-    await act(async () => root.render(<AccentPicker dict={en.accent} />))
-    await settle()
-    expect(
-      (container.querySelector('[data-slot="color-picker-trigger"]') as HTMLElement).getAttribute("aria-label")
-    ).toBe(`Accent color, ${hex("111111")}`)
+  test("with the panel closed, an OS change still re-themes the page while the choice is System", async () => {
+    let listener: (() => void) | undefined
+    let light = false
+    window.matchMedia = ((query: string) => ({
+      get matches() {
+        return light
+      },
+      media: query,
+      addEventListener: (_: string, fn: () => void) => (listener = fn),
+      removeEventListener() {},
+    })) as unknown as typeof window.matchMedia
+    await act(async () => root.render(<ThemePanel dict={en} />))
+    light = true
+    await act(async () => listener!())
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light")
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: "dark" }))
+    light = false
+    await act(async () => listener!())
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light") // an explicit choice is not overridden
   })
 })
