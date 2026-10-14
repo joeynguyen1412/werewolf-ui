@@ -384,6 +384,32 @@ describe("header controls in the browser", () => {
     expect(sheet()).toBeNull()
   })
 
+  test("on desktop, Escape closes the accent popover first and the next one closes the panel", async () => {
+    await act(async () => root.render(<ThemePanel dict={en} />))
+    const panel = () => document.querySelector('[data-slot="theme-panel"]')
+    const picker = () => document.querySelector('[data-slot="color-picker-content"]')
+    const tick = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
+    const escape = async () => {
+      await act(async () => {
+        ;(document.activeElement ?? document.body).dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
+        )
+      })
+      await tick()
+    }
+    await openPanel()
+    await press(document.querySelector('[data-slot="color-picker-trigger"]')!)
+    await tick()
+    // At desktop width the picker is a popover nested in the panel's layer stack, not a Sheet.
+    expect(picker()).not.toBeNull()
+    expect(picker()!.querySelector('[data-slot="sheet-close-button"]')).toBeNull()
+    await escape()
+    expect(picker()).toBeNull()
+    expect(panel()).not.toBeNull()
+    await escape()
+    expect(panel()).toBeNull()
+  })
+
   test("Copy command copies all three choices", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true })
