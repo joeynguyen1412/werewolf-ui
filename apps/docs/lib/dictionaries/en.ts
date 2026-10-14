@@ -76,7 +76,8 @@ export const en = {
   },
   index: {
     intro:
-      "{count} components, all built on the same tokens. Open one to see it in light and dark, its props, and how to install it.",
+      "{count} components, all built on the same tokens. Try each one here, or open it to see it in light and dark, its props, and how to install it.",
+    showAgain: "Show again",
   },
   comingSoon: {
     badge: "Coming soon",

@@ -1,41 +1,57 @@
 "use client"
 
 // The cards on the components index. Each card renders the same preview the component page renders (the spec
-// template at its defaults), so the index shows the real component, not a picture of it. This is a client
-// component because several templates pass handlers (onRemove, onClick) that cannot cross the server boundary.
+// template at its defaults), live: it responds in place and keeps its own state. The footer below it, the card's
+// heading and summary, is the link to the component page. This is a client component because the previews hold state
+// and several templates pass handlers (onRemove, onClick) that cannot cross the server boundary.
 import * as React from "react"
 import Link from "next/link"
-import { IconChevronDown } from "@tabler/icons-react"
+import { IconArrowRight, IconChevronDown } from "@tabler/icons-react"
 
+import { Button } from "@/registry/werewolf/ui/button"
 import { getDictionary } from "@/lib/dictionaries"
 import { renderJsx } from "@/lib/jsx-lite"
-import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
-import { COMPONENT_GROUPS, componentHref, componentsIn, firstSentence } from "@/lib/nav"
+import { scopeComponents } from "@/lib/example-scope"
+import { useExampleValues } from "@/lib/example-state"
+import { COMPONENT_GROUPS, cardSummary, componentHref, componentsIn } from "@/lib/nav"
 import { controlsFor, defaultValues, hasPreview, previewTree } from "@/lib/previews"
 import { SPECS } from "@/lib/specs"
 import type { Lang } from "@/lib/i18n"
 
-// Previews wider or taller than the card shrink instead of clipping. Everything else renders at full size.
-const FIT: Record<string, string> = {}
+import { FitStage } from "./fit-stage"
 
-// The preview in a card is a picture: inert takes it out of the tab order and the accessibility tree, and
-// clicks fall through to the card's link. The card keeps one tab stop (its title link) per component.
-function CardPreview({ name }: { name: string }) {
+// Links in a preview (Link, Breadcrumb, Pagination, an Alert action) point at in-page hashes; a click keeps the page.
+function keepPage(event: React.MouseEvent) {
+  if ((event.target as Element).closest("a[href]")) event.preventDefault()
+}
+
+function CardPreview({ name, lang, showAgain }: { name: string; lang: Lang; showAgain: string }) {
+  const example = useExampleValues(true)
   const spec = SPECS[name]
   if (!spec || !hasPreview(name)) return null
   const values = defaultValues(controlsFor(spec))
-  // A toast dismisses itself and a card has no control to bring it back, so it never times out here.
-  const tree = previewTree(spec, name === "toast" ? { ...values, duration: "Infinity" } : values)
+  // A toast dismisses itself and the card has no control to bring it back, so it never times out here.
+  const tree = previewTree(spec, name === "toast" ? { ...values, duration: "Infinity" } : values, lang)
+  // A preview that removed itself (a closed toast, a dismissed alert) leaves the stage empty: offer it back.
+  const dismissed = (name === "toast" && !example.values.open) || !example.alertVisible
+  const restore = () => {
+    example.values.setOpen(true)
+    example.setAlertVisible(true)
+  }
   return (
-    <div
-      inert
-      className={`flex w-full flex-1 items-center justify-center overflow-hidden p-lg [&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-full [&_[data-slot=toast-viewport]]:max-w-sm [&_[data-slot=toast-viewport]]:p-0${FIT[name] ? ` ${FIT[name]}` : ""}`}
+    <FitStage
+      data-preview=""
+      onClickCapture={keepPage}
+      className="order-1 h-64 shrink-0 border-b border-border bg-background-page p-lg [&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-full [&_[data-slot=toast-viewport]]:max-w-sm [&_[data-slot=toast-viewport]]:p-0"
     >
-      {renderJsx(tree, {
-        components: scopeComponents,
-        values: { ...exampleHandlers, open: true, setOpen: () => {} },
-      })}
-    </div>
+      {/* A closing toast stays in the tree so it can animate out; the button joins it. */}
+      {(name !== "alert" || example.alertVisible) && renderJsx(tree, { components: scopeComponents, values: example.values })}
+      {dismissed && (
+        <Button size="sm" variant="secondary" onClick={restore}>
+          {showAgain}
+        </Button>
+      )}
+    </FitStage>
   )
 }
 
@@ -44,28 +60,36 @@ function ComponentCard({
   title,
   description,
   lang,
+  showAgain,
 }: {
   name: string
   title: string
   description: string
   lang: Lang
+  showAgain: string
 }) {
+  const id = React.useId()
   return (
     <li>
-      <div className="relative flex h-full flex-col rounded-container border border-border bg-background-surface hover:overlay-hover">
-        <div className="flex flex-col gap-xs p-lg pb-0">
-          {/* The link stretches over the card (after:inset-0), so the whole card navigates while the link
-              itself stays the single tab stop and carries the focus ring. */}
-          <Link
-            href={componentHref(name, lang)}
-            className="w-fit text-md font-medium text-text-primary outline-hidden after:absolute after:inset-0 focus-visible:focus-ring"
-          >
-            {title}
-          </Link>
-          <span className="line-clamp-3 text-sm text-text-secondary">{firstSentence(description)}</span>
+      {/* The footer comes first in the DOM, so the component's name is read before its controls; order-1 on the stage
+          draws the preview on top. */}
+      <article
+        aria-labelledby={id}
+        className="flex h-full flex-col overflow-hidden rounded-container border border-border bg-background-surface"
+      >
+        <div className="relative order-2 flex flex-1 flex-col gap-xs p-lg transition-control duration-fast ease-standard hover:overlay-hover">
+          <h3 id={id} className="flex items-center justify-between gap-sm text-md font-medium text-text-primary">
+            {/* The link stretches over the footer only (after:inset-0): the footer opens the page, the preview stays live. */}
+            <Link href={componentHref(name, lang)} className="outline-hidden after:absolute after:inset-0 focus-visible:focus-ring">
+              {title}
+            </Link>
+            <IconArrowRight size={16} className="shrink-0 text-icon-secondary" aria-hidden />
+          </h3>
+          {/* Two lines are always reserved, so every footer, and so every card, has the same height. */}
+          <p className="line-clamp-2 min-h-[2lh] text-sm text-text-secondary">{cardSummary(description)}</p>
         </div>
-        <CardPreview name={name} />
-      </div>
+        <CardPreview name={name} lang={lang} showAgain={showAgain} />
+      </article>
     </li>
   )
 }
@@ -83,7 +107,14 @@ export function ComponentCards({ lang }: { lang: Lang }) {
           </summary>
           <ul className="grid gap-md pt-md sm:grid-cols-2 lg:grid-cols-3">
             {componentsIn(group).map((c) => (
-              <ComponentCard key={c.name} name={c.name} title={c.title} description={c.description} lang={lang} />
+              <ComponentCard
+                key={c.name}
+                name={c.name}
+                title={c.title}
+                description={c.description}
+                lang={lang}
+                showAgain={dict.index.showAgain}
+              />
             ))}
           </ul>
         </details>
