@@ -849,3 +849,10 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - DropdownMenuShortcut renders the existing compact small Kbd. Toggle and ToggleGroup demonstrate named icon-only and icon-with-text content, single/multiple selection and disabled states. No Kbd redesign is repeated.
 - ColorPicker keeps seven useful controls and keeps hex entry enabled. DatePicker keeps four useful controls, derives locale/week start and range labels from the page language, and uses an automatic placeholder when the text control is blank. Hidden settings remain public APIs and in Props tables. The exact audit is [Component documentation preview review](reviews/2026-10-14-component-doc-previews.md).
 - Joey explicitly withholds PR creation until requested. The work remains local and unmerged. No public token, seed, threshold or external dependency changes.
+
+## 2026-10-14: no nested scrolling in documentation previews (Joey; local implementation, pending review)
+
+- Joey requests that mobile previews never introduce scrollbars inside the displayed components. The shared variant wrapper keeps overflow visible, preserving focus rings and touch hit areas. Demo padding follows layout width with existing spacing tokens.
+- Documentation examples and copied code use a shared responsive adapter: tab rows and toggle groups wrap, images and skeletons cap their widths, table content wraps with dense token padding. No rows, columns or values are removed, and no scrollbar-hiding rule is added. The public component APIs remain unchanged.
+- The 45 component pages are checked in English and Vietnamese at 320px and 375px. All 262 active preview panels in each run have zero nested scrolling and no page-width overflow. Code panels and portaled popup lists retain their existing behavior outside the displayed preview content.
+- This extends the local preview work above. No PR is created until Joey requests it. The verification record is [Component documentation preview review](reviews/2026-10-14-component-doc-previews.md#follow-up-no-nested-scrolling-in-mobile-previews).

@@ -67,3 +67,17 @@ Screenshots are saved in `/Users/nguyen/.codex/visualizations/2026/10/14/01a1394
 - Local layered review checks the shared tab layout, registry dependency closure, public API preservation, language-specific copied code and viewport listener cleanup. No unresolved implementation finding remains.
 
 Remaining review: Joey's visual sign-off. Kbd has no pending implementation dependency; no new external package is added.
+
+## Follow-up: no nested scrolling in mobile previews
+
+Joey reports scrollbars inside components while viewing their documentation previews on mobile. A 375px browser audit finds nested scrolling in Tabs and ToggleGroup xl variants, rotating Spinner variants, the vertical Slider hit area and Table demos. The shared variant wrapper creates scroll containers around decorative overflow and controls wider than the content region.
+
+- The variant wrapper uses visible overflow instead of becoming a scroll container. Focus rings and transparent hit areas remain usable.
+- Demo padding uses spacing-md below md, spacing-xl from md. This changes layout space only, not control sizes.
+- A shared pure adapter makes both the rendered examples and copied JSX responsive. ToggleGroup wraps its items; Tabs wraps rows while retaining the trigger heights inside each list variant's padding and border. Image and Skeleton examples cap their widths to the available space.
+- Table examples use dense token padding and wrap headings and cell content. Member avatars, names and emails can stack. Every row, column and value remains present; selection, sorting and action buttons remain available.
+- Preview, Variants, Examples and the English/Vietnamese Markdown and Copy page output use the same adapter. Public components and APIs are unchanged by this follow-up. No scrollbar-hiding rule or content clipping is introduced.
+- Browser matrix: all 45 component pages, 262 active preview panels per run, at 320px and 375px in English and Vietnamese. Each run has zero nested overflowing scroll containers and zero page-width overflow. Each page is checked after its preview renders.
+- On a 320px phone viewport, xl underline Tabs wrap to two rows, with 39px trigger interiors and an 87px list. ArrowRight still moves focus and selects the next tab. The controls retain the original interior height calculated from the 44px list size, padding and border. Members keeps all table data and controls with no nested scrollbar.
+- Tests: `npm test` passes 3,634 tests, with 45 skipped and zero failed (docs 2,955; other workspaces 679). Docs typecheck/build and CLI catalog build pass. Targeted responsive-example and component-doc tests pass 543 tests, 45 skipped. Adapter checks preserve state, names, copied-code round trips and complete table markup other than classes.
+- Evidence: `mobile-scroll-before.json`, `mobile-scroll-en-320.json`, `mobile-scroll-375.json`, `mobile-scroll-vi-320.json`, `mobile-scroll-vi-375.json`, `tabs-mobile-no-inner-scroll.jpg` and `table-mobile-no-inner-scroll.jpg` in the screenshot directory above.

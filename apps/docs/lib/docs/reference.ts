@@ -6,6 +6,8 @@ import type { Lang } from "@/lib/i18n"
 import { COMPONENT_GROUPS, components, componentsIn, firstSentence } from "@/lib/nav"
 import type { ComponentSpec } from "@/lib/spec"
 import { groupTokens, TOKEN_SECTIONS } from "@/lib/token-groups"
+import { parseJsx, printJsx } from "@/lib/jsx-lite"
+import { responsiveExamples } from "@/lib/responsive-examples"
 import { usage } from "@/lib/usage"
 import type { Block, Doc, DocSection } from "./types"
 
@@ -129,7 +131,7 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
       title: e.title,
       blocks: [
         ...(e.description ? [{ type: "p" as const, text: e.description }] : []),
-        { type: "code" as const, lang: "tsx", code: e.code },
+        { type: "code" as const, lang: "tsx", code: printJsx(responsiveExamples(parseJsx(e.code))) },
       ],
     }))
   )

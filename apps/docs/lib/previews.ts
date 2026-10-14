@@ -2,6 +2,7 @@
 // controls per component, and a template that turns the current values into one JSX tree. The same
 // tree is rendered and printed, so the code under the preview is always what is on screen.
 import type { Lang } from "@/lib/i18n"
+import { responsiveExamples } from "@/lib/responsive-examples"
 import { pickerCopy } from "@/lib/picker-copy"
 import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
@@ -1205,7 +1206,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
 export function previewTree(spec: ComponentSpec, values: Values, lang: Lang = "en"): JsxNode[] {
   const t = TEMPLATES[spec.name]
   if (!t) throw new Error(`no preview template for ${spec.name}`)
-  return t.build(spec, values, lang)
+  return responsiveExamples(t.build(spec, values, lang))
 }
 
 // Native HTML enums (button and input type, reading direction) change behavior, not looks, so Variants skips them.

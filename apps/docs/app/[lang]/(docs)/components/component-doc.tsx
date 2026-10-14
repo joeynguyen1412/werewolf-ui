@@ -12,6 +12,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import type { ComponentSpec } from "@/lib/spec"
 import { exampleId, sectionsFor, variantId, type SectionId } from "@/lib/doc-sections"
 import { usage } from "@/lib/usage"
+import { responsiveExamples } from "@/lib/responsive-examples"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import {
@@ -162,11 +163,11 @@ function VariantGroup({
             when the next one does not fit: a size set stays on one row, a wide preview moves down whole instead
             of being cut. Items in a row stretch to the tallest, so previews center on one line and labels share
             the line below them. gap-x-2xl keeps two wide previews (two lists, two fields) from reading as one. */}
-        <ul className="flex flex-wrap justify-center gap-x-2xl gap-y-xl p-xl">
+        <ul className="flex flex-wrap justify-center gap-x-2xl gap-y-xl p-md md:p-xl">
           {variants.map(({ value, tree }) => (
             <li key={value} className="flex max-w-full min-w-28 flex-col items-center gap-md">
-              {/* A preview wider than the cell (lg tabs on a phone) scrolls; safe centering keeps its start reachable. */}
-              <div className="flex max-w-full flex-1 items-center justify-center-safe overflow-x-auto">
+              {/* Wide examples wrap within the cell; visible overflow keeps focus rings and hit areas usable. */}
+              <div className="flex min-w-0 max-w-full flex-1 items-center justify-center">
                 {/* open is true, so something shown by state (a toast) shows in every cell; dialogs open only on a control. */}
                 {renderJsx(tree, {
                   components: scopeComponents,
@@ -273,7 +274,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
       <DemoCell code={code} labelledBy="preview">
         {/* A component with nothing to change in its preview (Breadcrumb) gets no panel, and the demo the full width. */}
         <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
-          <div key={JSON.stringify(values)} className="flex flex-col items-center justify-center gap-md p-xl">
+          <div key={JSON.stringify(values)} className="flex flex-col items-center justify-center gap-md p-md md:p-xl">
             {(spec.name !== "alert" || example.alertVisible) && renderJsx(tree, { components: scopeComponents, values: example.values })}
             {spec.name === "command" && example.selectedCommand && <p role="status" className="text-sm text-text-secondary">{t.selected}: {example.selectedCommand}</p>}
           </div>
@@ -419,7 +420,7 @@ function ExamplesSection({ spec }: { spec: ComponentSpec }) {
 
 function ExampleCard({ title, description, code }: { title: string; description?: string; code: string }) {
   const t = useText()
-  const tree = React.useMemo(() => parseJsx(code), [code])
+  const tree = React.useMemo(() => responsiveExamples(parseJsx(code)), [code])
   const example = useExampleValues(true)
   const id = exampleId(title)
   return (
@@ -431,7 +432,7 @@ function ExampleCard({ title, description, code }: { title: string; description?
         {description && <p className="text-sm text-text-secondary">{description}</p>}
       </div>
       <DemoCell code={previewCode(tree)} labelledBy={id}>
-        <div className="flex flex-wrap items-center justify-center gap-md p-xl">
+        <div className="flex flex-wrap items-center justify-center gap-md p-md md:p-xl">
           {/* Shown by state, an example (a toast) stays open, so it can be read next to its code. */}
           {renderJsx(example.alertVisible ? tree : tree.filter((node) => node.type !== "element" || node.name !== "Alert"), {
             components: scopeComponents,
