@@ -17,7 +17,7 @@
 - [x] Update existing installation, component and Markdown tests to expect CLI setup before registry setup. Check every component in both languages and retain coverage of registry URLs.
 - [x] Update `apps/docs/lib/docs/installation.ts`, `home.ts`, `skill.ts`, `reference.ts`, dictionaries, homepage and shared component renderer. Translate the installation CLI instructions and include a usable MCP process entry, lint, token export and help examples.
 - [x] Run focused docs tests, full workspace tests, docs typecheck and production build. Review the diff, check rendered routes and agent Markdown, record the decision.
-- [ ] Commit and open a draft PR with pass counts and Chief of Staff review notice.
+- [x] Commit and open a draft PR with pass counts and Chief of Staff review notice: [PR #146](https://github.com/joeynguyen1412/werewolf-ui/pull/146).
 
 ## Validation
 
