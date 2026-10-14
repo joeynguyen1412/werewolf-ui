@@ -1274,7 +1274,7 @@ export function previewCode(tree: JsxNode[]): string {
     ...(roots.has("createProject") ? [`const createProject = () => { /* Create a project in your application. */ }`] : []),
   ]
   return [
-    ...(roots.has("viLocale") ? ['import { vi as viLocale } from "date-fns/locale"'] : []),
+    ...(roots.has("viLocale") ? ['import { vi as viLocale } from "react-day-picker/locale"'] : []),
     ...(usesState ? ['import { useState } from "react"'] : []),
     ...importsFor(namesIn(tree)), "", ...(setup.length ? [...setup, ""] : []), printJsx(tree),
   ].join("\n")

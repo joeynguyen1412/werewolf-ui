@@ -18,7 +18,7 @@ test("picker controls expose useful choices and leave the public API intact", ()
 
 test("DatePicker derives locale, week start and range copy without fixing selection", () => {
   const code = previewCode(tree("date-picker", { mode: "range" }, "vi"))
-  expect(code).toContain('import { vi as viLocale } from "date-fns/locale"')
+  expect(code).toContain('import { vi as viLocale } from "react-day-picker/locale"')
   expect(code).toContain("locale={viLocale}")
   expect(code).toContain('placeholder="Chọn khoảng ngày"')
   expect(code).toContain('rangeStartLabel="bắt đầu khoảng ngày"')

@@ -1,6 +1,6 @@
 // Everything a spec example or preview may render, and the import line each name needs.
 import type * as React from "react"
-import { vi as viLocale } from "date-fns/locale"
+import { vi as viLocale } from "react-day-picker/locale"
 import {
   IconArrowRight,
   IconCalendar,

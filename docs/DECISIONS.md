@@ -863,3 +863,9 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Command keeps the end-of-row alignment in a neutral wrapper. Text and number hints get one small CommandShortcut; supplied hint nodes or key groups render directly with their names, refs and formatting preserved. The shortcut remains excluded from search matching. No Kbd design or public API changes.
 - Regression tests cover text, a named supplied shortcut with a ref, and a composed key group. The two composed cases fail before the fix. After it, the targeted suite passes 39 tests and the full suite passes 3,637, with 45 skipped. Docs typecheck/build and CLI catalog build pass. Browser checks confirm a single 16px Geist keycap at desktop and 375px, with search and Enter selection working.
 - This remains local with the other documentation fixes; no PR, merge or publication is created.
+
+## 2026-10-14: prepare the component-preview draft PR (Joey; pending review)
+
+- Joey requests a PR for the local component-preview fixes, superseding the earlier hold on PR creation. The PR remains draft for Chief of Staff review; agents do not merge it.
+- Pre-PR review identifies overlapping transparent touch targets on wrapped tab rows. Documentation Tabs and ToggleGroup examples use token-based row gaps so adjacent row centers are at least `size-target-min` apart. Control heights stay unchanged.
+- The Vietnamese DatePicker playground uses the calendar package's extended locale, including navigation and today/selected accessible labels. Rendered previews and copied JSX use the same import. No new package or public API is added.
