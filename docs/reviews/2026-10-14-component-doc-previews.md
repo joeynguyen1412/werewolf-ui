@@ -81,3 +81,11 @@ Joey reports scrollbars inside components while viewing their documentation prev
 - On a 320px phone viewport, xl underline Tabs wrap to two rows, with 39px trigger interiors and an 87px list. ArrowRight still moves focus and selects the next tab. The controls retain the original interior height calculated from the 44px list size, padding and border. Members keeps all table data and controls with no nested scrollbar.
 - Tests: `npm test` passes 3,634 tests, with 45 skipped and zero failed (docs 2,955; other workspaces 679). Docs typecheck/build and CLI catalog build pass. Targeted responsive-example and component-doc tests pass 543 tests, 45 skipped. Adapter checks preserve state, names, copied-code round trips and complete table markup other than classes.
 - Evidence: `mobile-scroll-before.json`, `mobile-scroll-en-320.json`, `mobile-scroll-375.json`, `mobile-scroll-vi-320.json`, `mobile-scroll-vi-375.json`, `tabs-mobile-no-inner-scroll.jpg` and `table-mobile-no-inner-scroll.jpg` in the screenshot directory above.
+
+## Follow-up: Command shortcut rendering
+
+The Command preview nests its supplied CommandShortcut inside another CommandShortcut created by the item renderer. The fix puts end alignment on a neutral wrapper, automatically styles text hints once, and preserves supplied keycaps or groups as provided. Kbd itself stays unchanged.
+
+Tests confirm one keycap for text or a supplied shortcut, two unnested keycaps for a group, preserved accessible names and refs, and no shortcut text in search matches. Before the fix two composed-hint regressions fail; after it the targeted suite passes 39 tests. Full workspace validation passes 3,637 tests, 45 skipped, zero failures (docs 2,958 and other workspaces 679). CLI catalog build, docs typecheck and production build pass.
+
+Browser evidence: Command renders one 16px Geist keycap with the Command N name, search filters New project and Enter activates it. The 375px page does not overflow. Screenshots in the evidence directory: command-kbd-before.jpg, command-kbd-fixed-desktop.jpg, command-kbd-fixed-mobile.jpg and command-kbd-fixed-detail.jpg.

@@ -46,7 +46,7 @@
     "groupLabel": "Visible heading of a result group.",
     "separator": "Decorative line between visible groups.",
     "empty": "Status text when no command matches.",
-    "shortcut": "A compact keyboard hint using Kbd and UI type.",
+    "shortcut": "A compact keyboard hint at the end of the row. Plain text uses small Kbd; supplied key hints or key groups render directly without another keycap.",
     "content": "Inline raised panel containing its search field and results."
   },
   "props": {
@@ -116,7 +116,7 @@
     },
     "shortcut": {
       "type": "node",
-      "description": "Keyboard hint after an item. Displays text only; does not register a shortcut."
+      "description": "CommandItem keyboard hint: text uses a small Kbd; a CommandShortcut, Kbd or KbdGroup node keeps its own formatting and accessible name. Does not register a shortcut."
     },
     "disabled": {
       "type": "boolean",

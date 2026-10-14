@@ -856,3 +856,10 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Documentation examples and copied code use a shared responsive adapter: tab rows and toggle groups wrap, images and skeletons cap their widths, table content wraps with dense token padding. No rows, columns or values are removed, and no scrollbar-hiding rule is added. The public component APIs remain unchanged.
 - The 45 component pages are checked in English and Vietnamese at 320px and 375px. All 262 active preview panels in each run have zero nested scrolling and no page-width overflow. Code panels and portaled popup lists retain their existing behavior outside the displayed preview content.
 - This extends the local preview work above. No PR is created until Joey requests it. The verification record is [Component documentation preview review](reviews/2026-10-14-component-doc-previews.md#follow-up-no-nested-scrolling-in-mobile-previews).
+
+## 2026-10-14: Command renders supplied shortcut hints once (Joey; local implementation, pending review)
+
+- Joey reports that Kbd in the Command preview looks wrong. The preview supplies a CommandShortcut node, while CommandOption also wraps it in CommandShortcut. This nests two keycaps and duplicates their padding and borders.
+- Command keeps the end-of-row alignment in a neutral wrapper. Text and number hints get one small CommandShortcut; supplied hint nodes or key groups render directly with their names, refs and formatting preserved. The shortcut remains excluded from search matching. No Kbd design or public API changes.
+- Regression tests cover text, a named supplied shortcut with a ref, and a composed key group. The two composed cases fail before the fix. After it, the targeted suite passes 39 tests and the full suite passes 3,637, with 45 skipped. Docs typecheck/build and CLI catalog build pass. Browser checks confirm a single 16px Geist keycap at desktop and 375px, with search and Enter selection working.
+- This remains local with the other documentation fixes; no PR, merge or publication is created.
