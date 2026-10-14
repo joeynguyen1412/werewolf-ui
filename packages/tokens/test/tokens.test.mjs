@@ -137,16 +137,47 @@ for (const [name, accent] of Object.entries(SEEDS)) {
   });
 }
 
-import { radiusScale, ITEM_INSET, deriveScales, deriveTouchOverrides } from '../src/derive.mjs';
+import { radiusScale, ITEM_INSET, INNER_MAX, RADIUS_PRESET_NAMES, deriveScales, deriveTouchOverrides } from '../src/derive.mjs';
 test('radius-base presets and px values', () => {
   assert.deepEqual(radiusScale('default'), radiusScale('8px'));
   assert.equal(radiusScale('pill').element, '9999px');
-  assert.equal(radiusScale('sharp').inner, '2px');
-  assert.equal(radiusScale('pill').inner, '6px');
   assert.equal(radiusScale('6px').container, '10px');
   // radius-item: concentric with radius-container across the 5px inset (spacing-xs + 1px border)
-  assert.deepEqual(['sharp', 'default', 'pill', '6px', '0px'].map((v) => radiusScale(v).item), ['1px', '7px', '11px', '5px', '0px']);
-  assert.throws(() => radiusScale('round'), /sharp, default, pill/);
+  assert.deepEqual(['sharp', 'default', 'round', 'pill', '6px', '0px'].map((v) => radiusScale(v).item), ['1px', '7px', '11px', '15px', '5px', '0px']);
+  assert.throws(() => radiusScale('rounded'), /sharp, default, round, pill/);
+});
+
+test('four radius levels from square to round, default at level 2', () => {
+  assert.deepEqual(RADIUS_PRESET_NAMES, ['sharp', 'default', 'round', 'pill']);
+  assert.ok(Object.isFrozen(RADIUS_PRESET_NAMES));
+  const table = Object.fromEntries(RADIUS_PRESET_NAMES.map((name) => [name, radiusScale(name)]));
+  assert.deepEqual(table, {
+    sharp: { inner: '2px', item: '1px', element: '4px', container: '6px', page: '8px' },
+    default: { inner: '4px', item: '7px', element: '8px', container: '12px', page: '16px' },
+    round: { inner: '6px', item: '11px', element: '12px', container: '16px', page: '20px' },
+    pill: { inner: '6px', item: '15px', element: '9999px', container: '20px', page: '28px' },
+  });
+  const steps = (step) => RADIUS_PRESET_NAMES.map((name) => parseFloat(table[name][step]));
+  for (const step of ['inner', 'item', 'element', 'container', 'page']) {
+    const values = steps(step);
+    for (let i = 1; i < values.length; i++) assert.ok(values[i] >= values[i - 1], `${step} shrinks at ${RADIUS_PRESET_NAMES[i]}`);
+  }
+  for (const step of ['element', 'container', 'page']) {
+    const values = steps(step);
+    for (let i = 1; i < values.length; i++) assert.ok(values[i] > values[i - 1], `${step} does not grow at ${RADIUS_PRESET_NAMES[i]}`);
+  }
+  // round is the px formula at 12px, so a seed of "12px" looks the same.
+  assert.deepEqual(radiusScale('round'), radiusScale('12px'));
+});
+
+test('radius-inner never passes 6px, so a 16px checkbox never reads as a circle', () => {
+  assert.equal(INNER_MAX, 6);
+  for (const value of [...RADIUS_PRESET_NAMES, '10px', '11px', '12px', '20px', '9999px']) {
+    assert.ok(parseFloat(radiusScale(value).inner) <= INNER_MAX, value);
+  }
+  assert.equal(radiusScale('9px').inner, '5px');
+  assert.equal(radiusScale('10px').inner, '6px');
+  assert.equal(radiusScale('12px').inner, '6px');
 });
 
 test('radius-item inset tracks spacing-xs plus the border width, on mouse and on touch', () => {

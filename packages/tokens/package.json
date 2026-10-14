@@ -13,6 +13,7 @@
     "./write": "./src/write.mjs",
     "./tailwind": "./src/tailwind.mjs",
     "./resolve": "./src/resolve.mjs",
+    "./radius": "./src/radius.mjs",
     "./package.json": "./package.json"
   },
   "dependencies": {

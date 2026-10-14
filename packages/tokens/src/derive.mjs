@@ -79,29 +79,8 @@ export function deriveColors(seed, mode) {
   };
 }
 
-// radius-base: a preset name or a px value. Preset steps signed off by Designer (sharp 2/4/6/8, default 4/8/12/16, pill 6/full/16/24).
-export const RADIUS_PRESETS = {
-  sharp: { inner: 2, element: 4, container: 6, page: 8 },
-  default: { inner: 4, element: 8, container: 12, page: 16 },
-  pill: { inner: 6, element: 9999, container: 16, page: 24 }, // pill buttons and inputs; full is always 9999
-};
-// radius-item: a row inside a container (menu item, select option). The row sits spacing-xs (4px) plus the 1px
-// border in from the container's outer edge, so a concentric corner is the container radius minus 5px.
-export const ITEM_INSET = 5;
-export function radiusScale(value = 'default') {
-  const px = (n) => `${n}px`;
-  const preset = RADIUS_PRESETS[value];
-  let steps = preset;
-  if (!steps) {
-    const base = parseFloat(value);
-    if (!Number.isFinite(base) || base < 0) {
-      throw new Error(`seed.radius-base must be one of ${Object.keys(RADIUS_PRESETS).join(', ')} or a px value, got "${value}"`);
-    }
-    steps = { inner: Math.max(base - 4, 0), element: base, container: base + 4, page: base + 8 };
-  }
-  const { inner, element, container, page } = steps;
-  return { inner: px(inner), item: px(Math.max(container - ITEM_INSET, 0)), element: px(element), container: px(container), page: px(page) };
-}
+import { radiusScale } from './radius.mjs';
+export { RADIUS_PRESETS, RADIUS_PRESET_NAMES, INNER_MAX, ITEM_INSET, radiusScale } from './radius.mjs';
 
 // Touch overrides, emitted by build.mjs as one `@media (pointer: coarse)` block.
 // Size follows the input method, not the screen width: one size set for every screen, raised on touch.
