@@ -80,7 +80,7 @@ export function HomePage({ lang, tokenNames }: { lang: Lang; tokenNames: Readonl
             <Link href={localePath(lang, "/docs/design-skill")}>{c.agents.link}</Link>
           </Button>
         </div>
-        <p className="max-w-2xl text-sm text-text-secondary">{c.agents.coming}</p>
+        <p className="max-w-2xl text-sm text-text-secondary">{c.agents.tools}</p>
       </section>
 
 

@@ -106,9 +106,14 @@ describe("/components/[name]", () => {
   for (const name of uiNames) {
     test(`${name} page renders its title and install command`, async () => {
       const component = components.find((c) => c.name === name)!
-      const markup = renderToStaticMarkup(await ComponentPage(params(name)))
-      expect(markup).toContain(`>${component.title}</h1>`)
-      expect(markup).toContain(`npx shadcn add ${registryItemUrl(name)}`)
+      for (const lang of ["en", "vi"]) {
+        const markup = renderToStaticMarkup(await ComponentPage(params(name, lang)))
+        expect(markup).toContain(`>${component.title}</h1>`)
+        expect(markup).toContain(`npx werewolf-ui add ${name}`)
+        expect(markup).toContain("npx werewolf-ui init")
+        expect(markup).toContain(`href="${lang === "vi" ? "/vi" : ""}/docs/installation"`)
+        expect(markup).not.toContain(registryItemUrl(name))
+      }
     })
   }
 
@@ -125,8 +130,12 @@ describe("/components/[name]", () => {
 describe("Installation", () => {
   const page = (lang: "en" | "vi") => renderToStaticMarkup(<DocView doc={installationDoc(lang)} lang={lang} tokenNames={new Set()} />)
 
-  test("is one install command and one import line, with no components.json step", () => {
+  test("leads with CLI setup and keeps manual imports in the registry alternative", () => {
     const markup = page("en")
+    expect(markup).toContain("npx werewolf-ui init")
+    expect(markup).toContain("npx werewolf-ui add button")
+    expect(markup.indexOf("npx werewolf-ui init")).toBeLessThan(markup.indexOf("npx werewolf-ui add button"))
+    expect(markup.indexOf("npx werewolf-ui add button")).toBeLessThan(markup.indexOf(`npx shadcn add ${registryItemUrl("button")}`))
     expect(markup).toContain(`npx shadcn add ${registryItemUrl("button")}`)
     expect(markup).toContain("@import &quot;../styles/werewolf.css&quot;;")
     expect(markup).toContain("app/globals.css")

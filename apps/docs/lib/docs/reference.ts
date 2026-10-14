@@ -4,7 +4,6 @@ import { COLOR_GROUPS, COLOR_NOTES, groupColorTokens } from "@/lib/color-groups"
 import { getDictionary, format } from "@/lib/dictionaries"
 import type { Lang } from "@/lib/i18n"
 import { COMPONENT_GROUPS, components, componentsIn, firstSentence } from "@/lib/nav"
-import { registryItemUrl } from "@/lib/site-url.mjs"
 import type { ComponentSpec } from "@/lib/spec"
 import { groupTokens, TOKEN_SECTIONS } from "@/lib/token-groups"
 import { usage } from "@/lib/usage"
@@ -210,7 +209,7 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
     {
       type: "code",
       lang: "bash",
-      code: `npx shadcn add ${registryItemUrl(spec.name)}`,
+      code: `npx werewolf-ui add ${spec.name}`,
     },
     { type: "p", text: t.installNote },
   ])

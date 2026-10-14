@@ -35,7 +35,7 @@ export type HomeCopy = {
     }
   }
   inside: { title: string; cards: Card[] }
-  agents: { title: string; text: string; link: string; coming: string }
+  agents: { title: string; text: string; link: string; tools: string }
   cta: string
 }
 
@@ -96,8 +96,8 @@ const copy: Translated<HomeCopy> = {
       title: "Built for coding agents",
       text: "Werewolf ships a design skill: a rules file your agent reads before it writes UI. Type, spacing, surfaces and motion, each rule with one thing to write and one to avoid.",
       link: "Read the design skill",
-      coming:
-        "Coming: a CLI to set up tokens and add components, and an MCP server so agents can look up tokens in the chat.",
+      tools:
+        "The CLI alpha is available: npx werewolf-ui init sets up tokens and agent rules, add installs components, theme customizes colors, and lint checks styling. Connect npx werewolf-ui mcp to let your agent look up components, tokens and design rules in the chat.",
     },
     cta: "Plug it in once. Every screen your agent writes after that looks like part of the same product.",
   },
@@ -157,7 +157,7 @@ const copy: Translated<HomeCopy> = {
       title: "Làm cho người code bằng agent",
       text: "Werewolf có sẵn một design skill: file luật để agent đọc trước khi viết UI. Gồm chữ, khoảng cách, bề mặt và chuyển động, mỗi luật có một cách nên viết và một cách nên tránh.",
       link: "Đọc design skill",
-      coming: "Sắp có: CLI để cài token và thêm component, và MCP server để agent tra token ngay trong chat.",
+      tools: "CLI alpha đã có: npx werewolf-ui init cài token và luật cho agent, add thêm component, theme đổi màu, và lint kiểm tra style. Kết nối npx werewolf-ui mcp để agent tra component, token và luật thiết kế ngay trong chat.",
     },
     cta: "Cắm vào một lần. Từ đó, màn hình nào agent viết ra cũng trông như cùng một sản phẩm.",
   },
@@ -190,7 +190,7 @@ export function homeDoc(lang: Lang, componentCount: number, labels: { getStarted
         blocks: [
           { type: "p", text: c.agents.text },
           { type: "p", text: `[${c.agents.link}](/docs/design-skill)` },
-          { type: "p", text: c.agents.coming },
+          { type: "p", text: c.agents.tools },
         ],
       },
       {

@@ -136,7 +136,7 @@ export const en = {
     copied: "Copied",
     onlyOn: "Only on {platforms}.",
     installNote:
-      'This also adds `styles/werewolf.css`, the tokens every component uses, and any other component it needs. Import that file once in your root CSS, after `@import "tailwindcss"`, with a path relative to that CSS file (from `app/globals.css` it is `@import "../styles/werewolf.css"`).',
+      'Run `npx werewolf-ui init` once in your app before adding components. Init sets up tokens, their CSS import and agent rules. Add installs this component and its dependencies while preserving your theme. See [Installation](/docs/installation) for requirements and the alternative registry setup.',
   },
   titles: {
     suffix: "Werewolf docs",
