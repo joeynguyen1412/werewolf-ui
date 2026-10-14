@@ -46,11 +46,11 @@ const calendarDayClassName = [
 ].join(" ")
 
 // The button inside the day cell: the md control height, square. Inside a selected cell the hover and pressed
-// overlays are the accent solid's own, not the neutral ones. Today's underline is drawn here, because the cell's
-// text-decoration does not reach an inline-flex child.
+// overlays are the accent solid's own, not the neutral ones. Today's border follows the text color so it remains
+// visible on selected and range fills, with the keyboard focus ring outside it.
 const calendarDayButtonBase = [
-  "inline-flex aspect-square h-element-md items-center justify-center rounded-element font-medium text-md",
-  "[[data-today]_&]:underline",
+  "inline-flex aspect-square h-element-md items-center justify-center rounded-element border border-transparent font-medium text-md",
+  "[[data-today]_&]:border-current",
   "transition-[color,background-color] duration-fast ease-standard",
   "outline-hidden focus-visible:focus-ring",
   "hover:overlay-hover active:overlay-pressed",

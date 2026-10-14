@@ -836,3 +836,9 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Kbd uses Geist (`font-family-sans`) and 12px text in both sizes. Small is 16px tall, medium is 20px tall; each has the same minimum width, horizontal `spacing-xs` padding and no block padding. Longer labels grow horizontally. Static shortcut hints use the numeric size scale, like Badge, and do not need a touch target.
 - The fill is `color-background-surface`, with `color-text-secondary` and the existing neutral border. KbdGroup keeps its spacing. Native semantics, readable symbol names, refs, attributes and the `sm`/`md` API stay the same.
 - CommandShortcut inherits the compact appearance through Kbd. Both draft specs and DESIGN.md describe the new type and bindings. This supersedes the mono shortcut rule in the original component design. No dependency, public token, seed, color math or threshold changes.
+
+## 2026-10-14: Calendar today outline (Joey; pending review)
+
+- Joey requests a clearer today marker, with an outline instead of an underline below the number. The day button draws a rounded `border-width` outline in its current text color. Every day reserves a transparent border, so the marker does not change the grid size.
+- The same marker applies in single and range modes, including DatePicker. It follows the inherited on-accent or on-muted text color when today is selected or in a range, and disabled text when today cannot be picked. It adds no fill. Keyboard focus keeps its separate outer focus ring.
+- The draft Calendar spec documents the outline and binds its width to the existing token. The existing today regression check covers both modes and preserves selection and focus behavior. No dependency, public token, seed, color math, threshold or component API changes.

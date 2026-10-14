@@ -306,10 +306,12 @@ describe("Calendar classes", () => {
     )
   })
 
-  test("today is underlined on the day button, never filled", () => {
-    // text-decoration on the cell does not reach the inline-flex button inside it, so the button draws it.
-    expect(calendarDayButtonClassName.split(" ")).toContain("[[data-today]_&]:underline")
-    expect(calendarDayClassName).not.toContain("underline")
+  test("today has an outline on the day button in both modes, separate from selection and focus", () => {
+    for (const className of [calendarDayButtonClassName, calendarRangeDayButtonClassName]) {
+      expect(className.split(" ")).toEqual(expect.arrayContaining(["border", "border-transparent", "[[data-today]_&]:border-current", "focus-visible:focus-ring"]))
+      expect(className).not.toContain("underline")
+      expect(className).not.toMatch(/\[\[data-today\]_&\]:bg-/)
+    }
   })
 
   test("range mode moves the fill from aria-selected to the range classes", () => {

@@ -37,7 +37,7 @@
     "label": "The caption row: the month and year, md medium text, centered between the navigation buttons.",
     "icon": "Tabler ChevronLeft and CaretRight, 16px, secondary, in the previous and next month buttons.",
     "head": "One weekday column header, xs medium secondary text.",
-    "item": "One day: the cell and its button. The button is the md control height, square; the cell carries the selected fill. In range mode the two ends take the accent solid, rounded on the outer side and square toward the band.",
+    "item": "One day: the cell and its button. The button is the md control height, square; the cell carries the selected fill. Today has a rounded outline in the button's current text color, separate from the outer keyboard focus ring. In range mode the two ends take the accent solid, rounded on the outer side and square toward the band.",
     "range": "A day between the two ends of a range; the cells form one band."
   },
   "props": {
@@ -131,6 +131,7 @@
       },
       "item": {
         "height": "size-element-md",
+        "border-width": "border-width",
         "border-radius": "radius-element",
         "font-size": "font-size-md",
         "font-weight": "font-weight-medium",
