@@ -1,5 +1,6 @@
 // Everything a spec example or preview may render, and the import line each name needs.
 import type * as React from "react"
+import { vi as viLocale } from "react-day-picker/locale"
 import {
   IconArrowRight,
   IconCalendar,
@@ -23,6 +24,12 @@ import {
   IconLayoutGrid,
   IconTag,
   IconBold,
+  IconItalic,
+  IconUnderline,
+  IconPin,
+  IconAlignLeft,
+  IconAlignCenter,
+  IconAlignRight,
   IconInbox,
   IconTrash,
   IconUser,
@@ -340,6 +347,12 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   IconCalendar: { component: IconCalendar, from: ICONS },
   IconTag: { component: IconTag, from: ICONS },
   IconBold: { component: IconBold, from: ICONS },
+  IconItalic: { component: IconItalic, from: ICONS },
+  IconUnderline: { component: IconUnderline, from: ICONS },
+  IconPin: { component: IconPin, from: ICONS },
+  IconAlignLeft: { component: IconAlignLeft, from: ICONS },
+  IconAlignCenter: { component: IconAlignCenter, from: ICONS },
+  IconAlignRight: { component: IconAlignRight, from: ICONS },
   IconInbox: { component: IconInbox, from: ICONS },
 }
 
@@ -358,6 +371,7 @@ export const samplePhoto = {
 // state, so they do nothing (pageHref only makes a same-page link); the printed code shows where the app's own
 // handler goes. The sample data rides along, so every render scope has it.
 export const exampleHandlers = {
+  viLocale,
   noIcon: null,
   dismissAlert: () => {},
   selectCommand: (_value: string) => {},

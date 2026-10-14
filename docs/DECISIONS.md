@@ -842,3 +842,30 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Joey requests a clearer today marker, with an outline instead of an underline below the number. The day button draws a rounded `border-width` outline in its current text color. Every day reserves a transparent border, so the marker does not change the grid size.
 - The same marker applies in single and range modes, including DatePicker. It follows the inherited on-accent or on-muted text color when today is selected or in a range, and disabled text when today cannot be picked. It adds no fill. Keyboard focus keeps its separate outer focus ring.
 - The draft Calendar spec documents the outline and binds its width to the existing token. The existing today regression check covers both modes and preserves selection and focus behavior. No dependency, public token, seed, color math, threshold or component API changes.
+
+## 2026-10-14: compact component previews and focused picker playgrounds (Joey; local implementation, pending review)
+
+- Joey requests compact popup previews, current Kbd hints in DropdownMenu, visible Toggle and ToggleGroup icon examples, and fewer technical picker controls. The shared demo sizes itself from its active panel; mounted inactive code no longer reserves height. Popups retain portals rather than requiring room inside a preview. A low-height viewport check also bounds Combobox's floating surface and list to the available space, keeping every option scrollable.
+- DropdownMenuShortcut renders the existing compact small Kbd. Toggle and ToggleGroup demonstrate named icon-only and icon-with-text content, single/multiple selection and disabled states. No Kbd redesign is repeated.
+- ColorPicker keeps seven useful controls and keeps hex entry enabled. DatePicker keeps four useful controls, derives locale/week start and range labels from the page language, and uses an automatic placeholder when the text control is blank. Hidden settings remain public APIs and in Props tables. The exact audit is [Component documentation preview review](reviews/2026-10-14-component-doc-previews.md).
+- Joey explicitly withholds PR creation until requested. The work remains local and unmerged. No public token, seed, threshold or external dependency changes.
+
+## 2026-10-14: no nested scrolling in documentation previews (Joey; local implementation, pending review)
+
+- Joey requests that mobile previews never introduce scrollbars inside the displayed components. The shared variant wrapper keeps overflow visible, preserving focus rings and touch hit areas. Demo padding follows layout width with existing spacing tokens.
+- Documentation examples and copied code use a shared responsive adapter: tab rows and toggle groups wrap, images and skeletons cap their widths, table content wraps with dense token padding. No rows, columns or values are removed, and no scrollbar-hiding rule is added. The public component APIs remain unchanged.
+- The 45 component pages are checked in English and Vietnamese at 320px and 375px. All 262 active preview panels in each run have zero nested scrolling and no page-width overflow. Code panels and portaled popup lists retain their existing behavior outside the displayed preview content.
+- This extends the local preview work above. No PR is created until Joey requests it. The verification record is [Component documentation preview review](reviews/2026-10-14-component-doc-previews.md#follow-up-no-nested-scrolling-in-mobile-previews).
+
+## 2026-10-14: Command renders supplied shortcut hints once (Joey; local implementation, pending review)
+
+- Joey reports that Kbd in the Command preview looks wrong. The preview supplies a CommandShortcut node, while CommandOption also wraps it in CommandShortcut. This nests two keycaps and duplicates their padding and borders.
+- Command keeps the end-of-row alignment in a neutral wrapper. Text and number hints get one small CommandShortcut; supplied hint nodes or key groups render directly with their names, refs and formatting preserved. The shortcut remains excluded from search matching. No Kbd design or public API changes.
+- Regression tests cover text, a named supplied shortcut with a ref, and a composed key group. The two composed cases fail before the fix. After it, the targeted suite passes 39 tests and the full suite passes 3,637, with 45 skipped. Docs typecheck/build and CLI catalog build pass. Browser checks confirm a single 16px Geist keycap at desktop and 375px, with search and Enter selection working.
+- This remains local with the other documentation fixes; no PR, merge or publication is created.
+
+## 2026-10-14: prepare the component-preview draft PR (Joey; pending review)
+
+- Joey requests a PR for the local component-preview fixes, superseding the earlier hold on PR creation. The PR remains draft for Chief of Staff review; agents do not merge it.
+- Pre-PR review identifies overlapping transparent touch targets on wrapped tab rows. Documentation Tabs and ToggleGroup examples use token-based row gaps so adjacent row centers are at least `size-target-min` apart. Control heights stay unchanged.
+- The Vietnamese DatePicker playground uses the calendar package's extended locale, including navigation and today/selected accessible labels. Rendered previews and copied JSX use the same import. No new package or public API is added.

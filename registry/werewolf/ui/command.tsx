@@ -123,7 +123,13 @@ function CommandOption({ option, id, active, onHighlight, onActivate }: {
   >
     {option.leadingIcon && <span aria-hidden="true">{option.leadingIcon}</span>}
     <span className="min-w-0 truncate">{option.children}</span>
-    {option.shortcut && <CommandShortcut>{option.shortcut}</CommandShortcut>}
+    {option.shortcut != null && option.shortcut !== false && (
+      <span data-slot="command-shortcut-container" className={cn(commandShortcutClassName, "inline-flex items-center")}>
+        {typeof option.shortcut === "string" || typeof option.shortcut === "number"
+          ? <CommandShortcut>{option.shortcut}</CommandShortcut>
+          : option.shortcut}
+      </span>
+    )}
   </li>
 }
 function CommandResults({ entries, listId, label, activeValue, onHighlight, onActivate }: {

@@ -4,7 +4,7 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest"
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
 
 import spec from "../../../components/combobox.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
@@ -58,7 +58,7 @@ describe("Combobox in the browser", () => {
       observe() {}
       unobserve() {}
       disconnect() {}
-    } as unknown as typeof ResizeObserver
+    }
     Element.prototype.scrollIntoView ??= () => {}
   })
 
@@ -86,6 +86,27 @@ describe("Combobox in the browser", () => {
       setter.call(input(), text)
       input().dispatchEvent(new Event("input", { bubbles: true }))
     })
+
+  test("the menu fits a short viewport and updates its limit when the viewport resizes", async () => {
+    const previousHeight = window.innerHeight
+    await act(async () => root.render(<Fruits />))
+    const box = container.querySelector('[data-slot="combobox"]')!
+    const bounds = vi.spyOn(box, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 226, 216, 28))
+    try {
+      Object.defineProperty(window, "innerHeight", { value: 480, configurable: true })
+      await key("ArrowDown")
+      const content = document.querySelector<HTMLElement>('[data-slot="combobox-content"]')!
+      expect(content.style.getPropertyValue("--combobox-available-height")).toBe("214px")
+      Object.defineProperty(window, "innerHeight", { value: 900, configurable: true })
+      await act(async () => window.dispatchEvent(new Event("resize")))
+      expect(content.style.getPropertyValue("--combobox-available-height")).toBe("634px")
+      await key("Escape")
+      expect(document.querySelector('[data-slot="combobox-content"]')).toBeNull()
+    } finally {
+      bounds.mockRestore()
+      Object.defineProperty(window, "innerHeight", { value: previousHeight, configurable: true })
+    }
+  })
 
   test("ArrowDown opens the list with focus kept in the field; the arrows skip a disabled option", async () => {
     await act(async () => root.render(<Fruits />))

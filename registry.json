@@ -609,7 +609,8 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
-        "@werewolf/tokens"
+        "@werewolf/tokens",
+        "@werewolf/kbd"
       ],
       "files": [
         {
