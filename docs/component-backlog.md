@@ -271,9 +271,9 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `open` / `defaultOpen` / `onOpenChange` | | | Done | Controlled; Label's info button needs it |
 | `shortcut` | string? | | P2 | Kbd after the text: "Copy ⌘C" |
 | `showArrow` | boolean | `false` | P3 | |
-| Provider `skipDelayDuration` | number | `300` | P2 | Moving between toolbar buttons shows the next tooltip at once |
+| `TooltipGroup` `delayDuration` / `skipDelayDuration` | number | `200` / `300` | Done | Moving between toolbar buttons shows the next tooltip at once, with no fade |
 
-**Exports:** `Tooltip` (with `content`). `TooltipProvider` (shared delays) and the compound parts come with `skipDelayDuration` (P2).
+**Exports:** `Tooltip` (with `content`) and `TooltipGroup` (shared delays, Done). The compound parts are still P2.
 
 **Notes:** surface `background-raised` + `shadow-med` + `border border-border`, like Select's list (see [Open questions](#open-questions)). `text-sm`. Escape and blur dismiss. No interactive content (use Popover). Never the only name of an icon button: the button still needs `aria-label`.
 
@@ -321,7 +321,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 **Exports:** the same compound shape as Dialog: `Sheet`, `Trigger`, `Portal`, `Overlay`, `Content`, `Header`, `Body` (P2), `Footer`, `Title`, `Description`, `Close` (Done, except `Body`).
 
-**Notes:** scrim `overlay-scrim`. Content `radius-page` on the inner corners, `shadow-high`, `background-raised`. Motion `duration-slow` + `ease-enter` on open, a fade only under reduced motion; the exit (`ease-exit`) is not built, it closes at once (DECISIONS). Escape and a scrim click dismiss (unlike AlertDialog).
+**Notes:** scrim `overlay-scrim`. Content `radius-page` on the inner corners, `shadow-high`, `background-raised`. Motion `duration-slow` + `ease-enter` on open, a fade only under reduced motion; on close it slides back out to its edge with `animate-exit-slide-<side>` (`duration-medium`, `ease-exit`), a fade under reduced motion (DECISIONS 2026-10-14). Escape and a scrim click dismiss (unlike AlertDialog).
 
 ### 14. Toast
 
@@ -404,7 +404,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 **Exports:** `Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionContent`.
 
-**Notes:** trigger row at least `size-element-md`; the Tabler `IconChevronDown` caret turns, with `size={16}`. Content opens with `duration-medium` (a grow and fade, only a fade under reduced motion) and closes at once (DECISIONS). `border-border` between items.
+**Notes:** trigger row at least `size-element-md`; the Tabler `IconChevronDown` caret turns, with `size={16}`. Content opens with `duration-medium` (a grow and fade, only a fade under reduced motion) and closes in reverse with `animate-exit-collapse` (DECISIONS 2026-10-14). `border-border` between items.
 
 ### 19. Breadcrumb
 

@@ -214,27 +214,37 @@ A sticky header, toolbar or footer gets `border-b border-border` (or `border-t` 
 
 ## Motion and state
 
-### 13. Hover changes color over 160ms
+### 13. Hover and press fade over 160ms
 
-Hover, press and focus color changes use `duration-fast` (160ms) with `ease-standard`. List the properties instead of using `transition-colors` or `transition-all`: those include `outline-color`, so the focus ring would fade in instead of appearing at once. The ring itself is never animated.
+Hover, press and focus changes use `duration-fast` (160ms) with `ease-standard`. On anything with a hover or pressed overlay, use `transition-control`: it fades the colors, the shadow, the press scale and the overlay, which is a gradient layer that a listed `background-color` can't fade. On an element with no overlay, list its color properties. Never `transition-colors` or `transition-all`: they include `outline-color`, so the focus ring would fade in instead of appearing at once. The ring itself is never animated.
 
 ```tsx
 // Do
-<a className="transition-[color,background-color,border-color] duration-fast ease-standard hover:overlay-hover focus-visible:focus-ring">...</a>
+<button className="transition-control duration-fast ease-standard hover:overlay-hover active:overlay-pressed motion-safe:active:scale-pressed focus-visible:focus-ring">...</button>
+<a className="transition-[color] duration-fast ease-standard hover:text-text-primary focus-visible:focus-ring">...</a>
 // Avoid
 <a className="transition-colors duration-300 hover:overlay-hover">...</a>
 <a className="transition-all hover:overlay-hover">...</a>
+<a className="transition-[background-color] hover:overlay-hover">...</a> {/* the overlay still changes in one step */}
 ```
 
 Respect `prefers-reduced-motion`: color can still change, movement (press scale, slides) goes behind `motion-safe:`.
 
 ### 14. Every state change a component makes is visible in motion
 
-A component is not done until its visible state changes animate. Interactive elements (buttons, toggles, checkboxes, inputs, menu items) transition their color, background and border properties with `duration-fast ease-standard`, and pressable controls add `motion-safe:active:scale-pressed`. Things that arrive or leave (dialogs, sheets, popovers, menus, tooltips, expanding rows) animate in and out: `duration-medium` (`duration-slow` for dialogs and sheets), `ease-enter` on arrival, `ease-exit` on exit, on the Sheet pattern:
+A component is not done until its visible state changes animate. Interactive elements (buttons, toggles, checkboxes, tabs, close buttons) use `transition-control duration-fast ease-standard` (rule 13), and pressable controls add `motion-safe:active:scale-pressed`. Things that arrive (dialogs, sheets, popovers, menus, tooltips, expanding rows, toasts) animate in with `ease-enter`, `duration-medium` (`duration-slow` for dialogs and sheets, `duration-fast` for tooltips), on the Sheet pattern:
 
 ```tsx
 <div className="transition-[translate,opacity] duration-slow ease-enter starting:opacity-0 motion-safe:starting:-translate-y-full">
 ```
+
+They leave with `data-[state=closed]:animate-exit-fade`, `-scale`, `-slide-top`, `-slide-right`, `-slide-bottom`, `-slide-left` or `-collapse`: keyframes with `ease-exit`, one step faster than the arrival, and only a fade under reduced motion. A layer that unmounts on close stays in the page only while an animation runs, so a transition can't play its exit.
+
+```tsx
+<div className="transition-[translate,opacity] duration-slow ease-enter starting:opacity-0 motion-safe:starting:-translate-y-full data-[state=closed]:animate-exit-slide-top">
+```
+
+A popover or menu grows from the side that faces its trigger: `data-[side=bottom]:origin-top data-[side=top]:origin-bottom data-[side=left]:origin-right data-[side=right]:origin-left`. A dialog stays centered. The more often something happens, the less it moves: a command palette opened from the keyboard opens at once, and tooltips that sit together go in a `TooltipGroup` so the next one opens at once.
 
 Static containers (Card, Separator, Badge, Kbd, EmptyState, Metadata, Field) need no motion of their own, but any interactive child they render must carry it. A component whose interactive parts are other components (Pagination uses Button, ToggleGroup uses Toggle, TableSelection uses Checkbox) inherits their motion.
 
