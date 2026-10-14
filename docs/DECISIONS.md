@@ -238,6 +238,7 @@
 
 ## Open
 - Pro pre-sale demand target for the 30-day check (Joey to set).
+- Designer sign-off on the remaining non-color values: type scale, spacing, focus ring, blur and light shadows (drafts on `main`; see 2026-10-14).
 
 ## 2026-10-08: radius-item for menu rows (Chief of Staff, from Joey's review)
 
@@ -793,3 +794,21 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Joey then moves `latest` to `0.1.0-alpha.0` and deprecates `0.0.0` ("Empty placeholder with no CLI. Use werewolf-ui@0.1.0-alpha.0 or later."). From an empty directory, `npx werewolf-ui --version` returns `0.1.0-alpha.0`.
 - Docs now say the alpha is published instead of unpublished: README, AGENTS.md, CLI reference and MCP docs (the pinned published entry replaces the illustrative label), the CLI and MCP package READMEs, the docs-site installation page (with its test), both plans (E3's last box is checked) and [the publication record](release.md#publication-record). The published package's own README still says unpublished because it was packed earlier; the next release ships the current README. No provenance exists for this release (private repository).
 - No dependency, token, seed, threshold, native size or component API change.
+
+## 2026-10-14: pending review backlog closed (Joey)
+
+- Joey reviews the queue in [reviews/2026-10-14-pending-review.md](reviews/2026-10-14-pending-review.md), built from every "pending review" label in this log and AGENTS.md at `17bb6b5`. Everything in it is on `main` with tests. Approval changes labels only: no code, token value, threshold or component API changes.
+- Closed as merged: the CLI and MCP entries A1 to E3, the publication decisions, the publish workflow and its tarball-path fix (merged through #141; `werewolf-ui@0.1.0-alpha.0` is published), and AGENTS.md and DESIGN.md (#7). Their headings above keep their original wording.
+- Approved for the alpha, with specs still `draft`: Separator, Skeleton, Spinner, Progress, Popover, DropdownMenu, Sheet, Slider, Accordion, Toast, Breadcrumb, Pagination, Table (with slots and selection), Tokenizer, Combobox, Metadata, Calendar, DatePicker, Sidebar, Alert, Kbd, Toggle, ToggleGroup, Link, EmptyState, Command, ColorPicker and Image.
+- Approved token values and rules, each with its recorded open point accepted as on `main`:
+  - Danger darkened for white text and the `info` status tokens; `destructive-glossy` keeps no top highlight.
+  - Opacity by role: `opacity-pending` 0.6, `opacity-disabled` 0.4, `opacity-subtle` 0.3.
+  - The material (glass) levels. A real-device check on an older iPhone and a low-end Android phone is still required before any component uses a refraction filter.
+  - Dark elevation.
+  - The motion retune and the rule that visible state changes animate. Close stays instant.
+  - No flash while loading: `duration-loop`, the skeleton delay, `pending` and Image. Spinner stays on `animate-spin`.
+  - The unified size scale (decided 2026-10-10). The 2026-10-08 element size classes entry is superseded by it.
+  - Solid hover, pressed and disabled overlays, gloss for Button only, and the Tailwind v4 output.
+- Approved component and docs-site calls: Switch sizes with 12px labels at `sm`; disabled ColorPicker dims with `opacity-disabled`; Tabler icons with `IconLoader2` in Spinner; the spec schema additions (`compoundVariants`, `stateAttributes`, checked states); the docs-site frame, separate component navigation and compact appearance controls; the 375px phone fit with `md` props panel controls; `/llms.txt`, per-page Markdown and Copy page.
+- Still open (added to Open above): the Designer's sign-off on type scale, spacing, focus ring, blur and light shadows. Not part of this review and still pending: `docs/component-backlog.md` (which still names Phosphor), the shipped skill as a whole, and `components.json`.
+- Labels updated: AGENTS.md (intro, repo map, rules and status rows), DESIGN.md (only the focus ring keeps "pending review"), the skill's dark-shadow and gloss notes, `docs/foundations/color.md` and `packages/tokens/README.md`.

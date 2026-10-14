@@ -17,7 +17,7 @@ How to read values in this file:
 3. **One seed, full theme.** Three choices (accent, gray tint, radius) generate every value for dark and light mode. Users theme by changing the seed, not by overriding tokens one by one.
 4. **Contrast is built in.** The generator checks every text and boundary pair and refuses to build a theme that fails. Accessibility is not a manual review step.
 5. **Neutral JSON is the source.** DTCG token files (and later component specs) drive web, iOS, Android, docs and the playground. No platform owns the truth.
-6. **Restraint.** One accent, used sparingly. Structure comes from borders and spacing, not from color, gradients or heavy shadows. One exception (pending review): the glossy Button variants (5.6) may raise the one main action of a view with a sheen and a shadow.
+6. **Restraint.** One accent, used sparingly. Structure comes from borders and spacing, not from color, gradients or heavy shadows. One exception (approved 2026-10-14): the glossy Button variants (5.6) may raise the one main action of a view with a sheen and a shadow.
 
 ## 2. Visual direction
 
@@ -35,7 +35,7 @@ Minimal and modern.
 
 ## 3. Theming with the seed
 
-`tokens/seed.json` holds the only user choices. The local alpha command `npx werewolf-ui theme --accent "<hex>"` (B4, pending review) changes only requested consumer seed values and regenerates the configured stylesheet. Both files commit together with rollback on failure; seed metadata and omitted choices survive. It does not change the repository default seed.
+`tokens/seed.json` holds the only user choices. The local alpha command `npx werewolf-ui theme --accent "<hex>"` (B4, shipped in #124) changes only requested consumer seed values and regenerates the configured stylesheet. Both files commit together with rollback on failure; seed metadata and omitted choices survive. It does not change the repository default seed.
 
 | Seed | Type | Allowed values | What it changes | Value on `main` |
 | --- | --- | --- | --- | --- |
@@ -234,7 +234,7 @@ Examples from the tests: `#7c5cff` and `#f54e00` stay exact in both modes with `
 - `color-background-<hue>`: L 0.25 dark / 0.95 light, chroma = min(C x 0.25, 0.05).
 - `color-border-<hue>`: chroma = min(C x 0.5, 0.1); L starts at 0.40 dark / 0.85 light and steps toward more contrast until 3:1 on page, surface, raised and sunken. Gray lands on the same value as `color-border-control`.
 - `color-text-on-<hue>`: white or `#0a0a0a`, whichever has the higher WCAG ratio on `color-<hue>` (same rule as on-accent).
-- `color-text-<hue>`: solved from the solid's L to reach 4.5:1 and APCA Lc 60 on surface and on its background, and (**pending review**) 4.5:1 on its background with `color-overlay-pressed` on it, so soft buttons and clickable tags stay readable while hovered or pressed. This only moves the light-mode values (for example red `#d71127` to `#c3001f`); dark-mode values are unchanged.
+- `color-text-<hue>`: solved from the solid's L to reach 4.5:1 and APCA Lc 60 on surface and on its background, and (approved 2026-10-14) 4.5:1 on its background with `color-overlay-pressed` on it, so soft buttons and clickable tags stay readable while hovered or pressed. This only moves the light-mode values (for example red `#d71127` to `#c3001f`); dark-mode values are unchanged.
 
 **Overlays.** Fixed values, see 5.6.
 
@@ -276,7 +276,7 @@ Hover and pressed have no colors of their own. Layer the overlay on top of the e
 | `color-overlay-pressed` | black 8% (`#00000014`) | white 10% (`#ffffff1a`) |
 | `color-overlay-scrim` | black 40% (`#00000066`) | black 60% (`#00000099`) |
 
-**Overlays on solids (pending review).** The generic hover and pressed layers are tuned for neutral fills. On a near-white or near-black solid they vanish: with the default `#111111` seed, hover on `color-accent` changed it by about 1.01:1 in both modes. So each solid that carries content gets its own pair, generated per seed and mode:
+**Overlays on solids.** The generic hover and pressed layers are tuned for neutral fills. On a near-white or near-black solid they vanish: with the default `#111111` seed, hover on `color-accent` changed it by about 1.01:1 in both modes. So each solid that carries content gets its own pair, generated per seed and mode:
 
 | Token | Layer on | Violet fixture, dark / light |
 | --- | --- | --- |
@@ -290,7 +290,7 @@ How they are generated (`solidOverlays` in `theme.mjs`): the layer is white or b
 
 Use the `-on-<solid>` pair on that solid only. Use `color-overlay-hover` / `-pressed` on everything else (surfaces, secondary buttons, rows).
 
-**Gloss on solids (pending review).** The glossy Button variants (`glossy` on `color-accent`, `destructive-glossy` on `color-danger`) raise the solid off the page: a sheen lit from above, a highlight edge along the top inside, a shade edge along the bottom, and `shadow-med` (`shadow-low` when pressed). This is the one exception to principle 6. Two layers per solid, generated per seed and mode:
+**Gloss on solids.** The glossy Button variants (`glossy` on `color-accent`, `destructive-glossy` on `color-danger`) raise the solid off the page: a sheen lit from above, a highlight edge along the top inside, a shade edge along the bottom, and `shadow-med` (`shadow-low` when pressed). This is the one exception to principle 6. Two layers per solid, generated per seed and mode:
 
 | Token | Layer on | Default seed, dark / light | Violet fixture, dark / light |
 | --- | --- | --- | --- |
@@ -313,7 +313,7 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 - Series 5, 6, 7 drop to 5.25, 2.24, 1.45. A chart with more than 4 series must use direct labels or patterns, not color alone.
 - Don't reorder the palette or pick chart colors by hand. Don't put labels on top of series fills (text on a solid).
 
-### 5.8 Disabled and material (pending review)
+### 5.8 Disabled and material
 
 | Token | Use for | Violet fixture, dark / light |
 | --- | --- | --- |
@@ -349,7 +349,7 @@ The ring color is `color-focus-ring`. On web, `focus-visible:focus-ring` applies
 
 ### 7.1 Shadow
 
-**Draft.** Elevation names, not context names. Values differ per mode (pending review, 2026-10-09). Web only in v1.
+**Draft.** Elevation names, not context names. Values differ per mode (approved 2026-10-14). Web only in v1.
 
 | Token | Light | Dark | Use for |
 | --- | --- | --- | --- |
@@ -369,7 +369,7 @@ The edge can be turned off on one element. In the Tailwind output the `shadow-*`
 
 Don't name shadows after components (`shadow-card`). Don't use shadows on cards that sit on the page; use `color-border`. A layer that has a shadow draws its edge with `ring-1 ring-border`, never `border` (15, rule 9). Shipped floating panels still draw `border border-border` (open in `docs/component-backlog.md`); keep that border, transparent if it must not show (Tooltip), never removed: forced-colors mode drops every shadow and paints borders in the system color, so the border is the panel's only outline there.
 
-### 7.2 Blur and material (pending review)
+### 7.2 Blur and material
 
 | Token | Value | Use for |
 | --- | --- | --- |
@@ -383,7 +383,7 @@ Don't name shadows after components (`shadow-card`). Don't use shadows on cards 
 | `saturate-material-thick` | 1.6 | Backdrop `saturate()` of `material-thick` |
 | `saturate-material-refract` | 1.8 | Backdrop `saturate()` of `material-refract` |
 
-Blur is a backdrop effect: it blurs what is behind the layer. One exception (pending review): Image blurs its own small placeholder with `blur-lg` as a filter, to smooth a few pixels scaled up to the frame; there is no text on it. Never put text on a fully transparent blurred layer: contrast is only guaranteed with a material fill. Shipped to native as dimensions and numbers; how SwiftUI and Compose render it is up to the platform.
+Blur is a backdrop effect: it blurs what is behind the layer. One exception (approved 2026-10-14): Image blurs its own small placeholder with `blur-lg` as a filter, to smooth a few pixels scaled up to the frame; there is no text on it. Never put text on a fully transparent blurred layer: contrast is only guaranteed with a material fill. Shipped to native as dimensions and numbers; how SwiftUI and Compose render it is up to the platform.
 
 Glass is three levels, one utility each, which draw the fill (5.8), the backdrop blur and saturation (with the `-webkit-` form), a 1px inner edge highlight and a 1px top highlight:
 
@@ -399,7 +399,7 @@ Glass is three levels, one utility each, which draw the fill (5.8), the backdrop
 - Before a component uses refraction, check scrolling and animation by hand on an older iPhone and on a low-end Android phone.
 - Usage (15, rule 20): at most 2 glass layers visible on a screen; never inside long scrolling lists or on list rows; only floating and overlay layers, never the page background or cards; no glass on glass beyond the 2-layer cap; reduced motion gets no animated highlight.
 
-### 7.3 Opacity (pending review)
+### 7.3 Opacity
 
 Three tokens by role, the same in every theme and seed. There is no opacity scale: never write another step (`opacity-60`, `opacity-[.5]`) or an alpha on a color class (`text-text-primary/60`, `bg-accent/50`).
 
@@ -470,7 +470,7 @@ Each step is a bundle. A control of a given size takes its height and the text, 
 - **Input text:** inputs, selects and textareas use `font-size-input`. iOS Safari zooms the page when an input's font is under 16px, so it is 16px on touch.
 - **Breakpoints are for layout only:** number of columns, sidebar to tab bar, page padding. Use Tailwind's defaults `sm` 640, `md` 768, `lg` 1024px and add no custom ones. Never change a component's size at a breakpoint.
 - **Build:** non-color tokens live in one `:root` block in `werewolf.css`, theme blocks hold only colors, and the touch block comes last, so `[data-theme="light"]` can never re-declare a size and undo touch. Standalone `dark.css` and `light.css` get the same touch block with their own selector. `packages/tokens/test/touch.test.mjs` checks the ladder in both themes and that a seed with `density` fails the build.
-- **Native (E1, pending review):** Joey chooses the touch column for Swift and Compose on 2026-10-13: `sm` 28, `md` 36, `lg` 44, `xl` 48, `size-target-min` 44 and `font-size-input` 16. Dimensions keep points in Swift, `dp` for control sizes/targets and `sp` for input text in Compose. Web CSS and mode JSON keep their existing base values; JSON describes the mouse base, while web CSS also carries the coarse-pointer overrides. Native components remain planned for v2.
+- **Native (E1, shipped in #134):** Joey chooses the touch column for Swift and Compose on 2026-10-13: `sm` 28, `md` 36, `lg` 44, `xl` 48, `size-target-min` 44 and `font-size-input` 16. Dimensions keep points in Swift, `dp` for control sizes/targets and `sp` for input text in Compose. Web CSS and mode JSON keep their existing base values; JSON describes the mouse base, while web CSS also carries the coarse-pointer overrides. Native components remain planned for v2.
 
 Components whose `size` prop is a control height accept `sm`, `md`, `lg` and `xl`, with `md` as the default: Button, Toggle, ToggleGroup, Input, Select, Combobox, Tabs, Textarea, Tokenizer, Switch, ColorPicker and Skeleton (`shape="control"`; a circular `xl` equals the `lg` circle, because Avatar has no `xl`). Parts that read `size-element-md` themselves (table header, calendar navigation, Command, dropdown menu items, sidebar rail, accordion title) are 32px on mouse and 36px on touch.
 
@@ -546,14 +546,14 @@ Don't: mix a role's size with another role's weight; don't use bold (700) since 
 
 ## 11. Motion
 
-**Draft.** `duration-fast` and `ease-standard` were the v1 pair; the rest is **pending review**.
+**Draft.** `duration-fast` and `ease-standard` were the v1 pair; Joey approved the 2026-10-12 retune on 2026-10-14.
 
 | Token | Value | Use for |
 | --- | --- | --- |
 | `duration-fast` | 160ms | Hover, press, focus, small state changes |
 | `duration-medium` | 250ms | Menus, popovers, tooltips, expanding rows |
 | `duration-slow` | 400ms | Dialogs, sheets, page-level transitions |
-| `duration-loop` | 2000ms | One cycle of a repeating animation: the Skeleton pulse and the indeterminate Progress (pending review). Not a transition: it has no `duration-*` class; `animate-pulse` reads it |
+| `duration-loop` | 2000ms | One cycle of a repeating animation: the Skeleton pulse and the indeterminate Progress. Not a transition: it has no `duration-*` class; `animate-pulse` reads it |
 | `ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | State changes in place: hover, press, color |
 | `ease-enter` | `cubic-bezier(0.05, 0.7, 0.1, 1)` | Things arriving: decelerates into place |
 | `ease-exit` | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Things leaving: accelerates away |
@@ -564,7 +564,7 @@ Easing is web only in v1. Press feedback is `scale-pressed` with `duration-fast`
 Respect `prefers-reduced-motion`: remove movement (no `scale-pressed`, no slides), keep only opacity or color changes. On web, put movement behind `motion-safe:`. Loops (`animate-pulse`) go behind `motion-safe:` too, so they do not run at all.
 
 Every component that changes visible state has motion. A new component is not done until it does: interactive elements (buttons, toggles, checkboxes, inputs, menu items) transition their color, background and border properties with `duration-fast ease-standard`; pressable controls add `motion-safe:active:scale-pressed`; things that arrive or leave (dialogs, sheets, popovers, menus, tooltips, expanding rows) animate in and out with `duration-medium` (`duration-slow` for dialogs and sheets), `ease-enter` on arrival, `ease-exit` on exit, using the Sheet pattern: `transition-[translate,opacity] ... starting:opacity-0` with the slide behind `motion-safe:starting:`. Purely static containers (Card, Separator, Badge, Kbd, EmptyState, Metadata, Field) need no motion of their own, but any interactive child they render must carry it. Overlay components that delegate to another animated component (Pagination to Button, ToggleGroup to Toggle, TableSelection to Checkbox) inherit its motion and need none extra.
-Loading (pending review): content never goes blank while the next content loads. A tab, a page of a table or a filter keeps what is on screen, dimmed to `opacity-pending` (7.3) and marked `aria-busy` (`pending` on TabsContent and Table). A Skeleton in the layout of the content shows only when there is nothing to keep, after about 150ms and for at least 300ms. A skeleton giving way to content, a pending dim and an image fading in over its blurred placeholder all use `duration-medium`; under reduced motion they change in one step. See 15, rules 17 and 18.
+Loading: content never goes blank while the next content loads. A tab, a page of a table or a filter keeps what is on screen, dimmed to `opacity-pending` (7.3) and marked `aria-busy` (`pending` on TabsContent and Table). A Skeleton in the layout of the content shows only when there is nothing to keep, after about 150ms and for at least 300ms. A skeleton giving way to content, a pending dim and an image fading in over its blurred placeholder all use `duration-medium`; under reduced motion they change in one step. See 15, rules 17 and 18.
 
 ## 12. Naming conventions
 
@@ -616,12 +616,12 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | 6 | Scope of `color-text-on-muted` | Designer | `alias.json` describes it as strong text on "any *-muted background", but it is only checked on `color-accent-muted`. Treat it as accent-muted only |
 | 7 | `color-text-tertiary` usage at 3:1 | Designer | Confirm the guidance in 13 |
 | 8 | Light mode `raised` equals `page` (both white) | Designer | Floating layers rely on border and shadow |
-| 9 | Shadows are the same in both modes | Designer | Addressed 2026-10-09 (pending review): dark shadows are darker and carry a light top edge, see 7.1 |
+| 9 | Shadows are the same in both modes | Designer | Addressed 2026-10-09, approved 2026-10-14: dark shadows are darker and carry a light top edge, see 7.1 |
 | 10 | Native overlay blend helper API | Designer + dev | Planned |
 | 11 | Display P3 output | Designer + dev | Not done; all outputs are sRGB |
 | 12 | Naming variants in the vibe test | Team | Round 1 ran 2026-10-04 (5 variants, 10 prompts, 2 judges): no clear winner, current names kept. Round 2 ran 2026-10-08, completed with a GLM agent and a second-vendor judge (2 repeats, 3 judges, token and class mode): no variant beat the run-to-run gap on automated counts, current token and class names kept; judges preferred short class names by about 3/25 (reference only). Pairing-rules variant next (`docs/vibe-test/2026-10-08-r2.md`) |
 | 13 | `info` status alias | Designer | Resolved 2026-10-09: `info` status tokens from blue (5.3) |
-| 14 | Native sizes | Joey | Resolved 2026-10-13, E1 pending review: Swift and Compose use the touch column (`sm` 28, `md` 36, `lg` 44, `xl` 48, `size-target-min` 44, `font-size-input` 16), see 9 |
+| 14 | Native sizes | Joey | Resolved 2026-10-13, E1 shipped in #134: Swift and Compose use the touch column (`sm` 28, `md` 36, `lg` 44, `xl` 48, `size-target-min` 44, `font-size-input` 16), see 9 |
 
 ## 15. Composition rules
 
@@ -645,10 +645,10 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 14 | Collapsing content keeps its size | Animate a clipping wrapper with `duration-medium`, `ease-enter` / `ease-exit`; the content never shrinks or reflows |
 | 15 | Dialogs stay mounted | Control with `open` and `onOpenChange`, never `{open && <Dialog>}` |
 | 16 | Element sizes come from twelve classes | `h-element-*`, `w-element-*`, `size-element-*` in `sm`, `md`, `lg`, `xl`; `md` is the default. One step per region, never two neighbouring steps in one row. No `-xs` step and no t-shirt shorthand (9) |
-| 17 | Never blank content while the next content loads | Change it in a transition and mark it `pending` (TabsContent, Table): `opacity-pending`, `aria-busy`. Skeleton only for a first load, after about 150ms, at least 300ms (`useSkeletonDelay`), in `SkeletonGroup`; lines at the text's own size (`h-lh`), controls `shape="control"` at the control's `size` (pending review) |
-| 18 | Images keep their space and fade in | `Image` with `ratio` and an inline blurred `placeholderSrc`; the full image fades in with `duration-medium`, no fade under reduced motion. In Next.js, `next/image` with `placeholder="blur"` for static images (pending review) |
-| 19 | Opacity comes from three role tokens | `opacity-pending` (content while it loads), `opacity-disabled` (non-text content in a disabled control), `opacity-subtle` (decorative imagery). No other step, no color alpha (`/60`), never on text to make it lighter: use `text-text-secondary` (7.3) (pending review) |
-| 20 | Glass only on floating layers, two at most | `material-thin` (bars), `material-thick` (sheets, popovers, dialogs, menus), `material-refract` (fixed-size elements only). At most 2 glass layers on a screen; never on the page, cards, list rows or inside long scrolling lists; reduced motion gets no animated highlight (7.2, pending review) |
+| 17 | Never blank content while the next content loads | Change it in a transition and mark it `pending` (TabsContent, Table): `opacity-pending`, `aria-busy`. Skeleton only for a first load, after about 150ms, at least 300ms (`useSkeletonDelay`), in `SkeletonGroup`; lines at the text's own size (`h-lh`), controls `shape="control"` at the control's `size` |
+| 18 | Images keep their space and fade in | `Image` with `ratio` and an inline blurred `placeholderSrc`; the full image fades in with `duration-medium`, no fade under reduced motion. In Next.js, `next/image` with `placeholder="blur"` for static images |
+| 19 | Opacity comes from three role tokens | `opacity-pending` (content while it loads), `opacity-disabled` (non-text content in a disabled control), `opacity-subtle` (decorative imagery). No other step, no color alpha (`/60`), never on text to make it lighter: use `text-text-secondary` (7.3) |
+| 20 | Glass only on floating layers, two at most | `material-thin` (bars), `material-thick` (sheets, popovers, dialogs, menus), `material-refract` (fixed-size elements only). At most 2 glass layers on a screen; never on the page, cards, list rows or inside long scrolling lists; reduced motion gets no animated highlight (7.2) |
 | 21 | Every state change a component makes is visible in motion | New components are not done without it. Hover, press and focus change color properties over `duration-fast ease-standard`; arrivals and departures (dialogs, sheets, popovers, menus, tooltips, expanding rows) animate with `duration-medium` (dialogs and sheets `duration-slow`), `ease-enter` in and `ease-exit` out, slide behind `motion-safe:` (11). Static containers are exempt; delegated interactive children must carry motion |
 
 Enforced by tests (planned, in the rules PR): no `font-bold`, no `tracking-*`, no `border` with `shadow-*` on the same element in `registry/`. Rule 19 is enforced now: `apps/docs/test/registry-classes.test.ts` fails on a raw opacity class or a color alpha in `registry/` and the docs site.
