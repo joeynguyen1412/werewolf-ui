@@ -89,6 +89,7 @@ type SidebarContextValue = {
   selectedValue: string | undefined
   setSelectedValue: (value: string) => void
   variant: "default" | "panel"
+  registerBrand?: () => () => void
   closeFlyout?: () => void
 }
 
@@ -201,8 +202,13 @@ function Sidebar({ variant = "default", className, children, ...props }: Sidebar
   const context = useSidebar()
   const { collapsed, collapsible, side, rail, mobileOpen, setMobileOpen, mobileTriggerRef } = context
   const desktop = useDesktop()
+  const [mountedBrands, setMountedBrands] = React.useState(0)
+  const registerBrand = React.useCallback(() => {
+    setMountedBrands((count) => count + 1)
+    return () => setMountedBrands((count) => count - 1)
+  }, [])
   const panel = variant === "panel"
-  const brand = hasSidebarBrand(children)
+  const brand = mountedBrands > 0 || hasSidebarBrand(children)
   const brandedOffcanvas = brand && collapsible === "offcanvas" && collapsed
   const visibleRail = rail || brandedOffcanvas || ((panel || brand) && !desktop)
   const hidden = collapsible === "offcanvas" && collapsed && !brand
@@ -228,7 +234,7 @@ function Sidebar({ variant = "default", className, children, ...props }: Sidebar
         aria-hidden={hidden || undefined}
       >
         {/* On the rail, once one item's name has shown, the next one shows at once. */}
-        <SidebarContext.Provider value={{ ...context, rail: visibleRail, variant }}>
+        <SidebarContext.Provider value={{ ...context, rail: visibleRail, variant, registerBrand }}>
           <TooltipGroup>{children}</TooltipGroup>
         </SidebarContext.Provider>
       </aside>
@@ -246,7 +252,7 @@ function Sidebar({ variant = "default", className, children, ...props }: Sidebar
           }}
         >
           <SheetTitle className="sr-only">Sidebar</SheetTitle>
-          <SidebarContext.Provider value={{ ...context, rail: false, mobileSurface: true, variant }}>
+          <SidebarContext.Provider value={{ ...context, rail: false, mobileSurface: true, variant, registerBrand }}>
             {children}
           </SidebarContext.Provider>
         </SheetContent>
@@ -278,7 +284,8 @@ type SidebarBrandProps = React.ComponentProps<"div"> & {
 }
 
 function SidebarBrand({ name, logo, className, ...props }: SidebarBrandProps) {
-  const { rail, collapsed, mobileSurface } = useSidebar()
+  const { rail, collapsed, mobileSurface, registerBrand } = useSidebar()
+  React.useEffect(() => registerBrand?.(), [registerBrand])
   const desktop = useDesktop()
   const label = mobileSurface ? "Close sidebar" : desktop && !collapsed ? "Collapse sidebar" : "Expand sidebar"
   return (
@@ -421,7 +428,10 @@ function SidebarGroupFlyout({ label, leadingIcon, children, disabled, className,
         </PopoverTrigger>
         <PopoverContent ref={contentRef} data-slot="sidebar-submenu" aria-label={label} side={context.side === "left" ? "right" : "left"} align="start" className="w-56 p-sm"
           onPointerEnter={cancelClose} onPointerLeave={closeLater} onPointerDown={enableFocus} onKeyDown={enableFocus}
-          onOpenAutoFocus={(event) => { if (!focusOnOpen.current) event.preventDefault() }}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault()
+            if (focusOnOpen.current) focusFirstDestination(contentRef.current)
+          }}
           onCloseAutoFocus={(event) => { if (!focusOnOpen.current) event.preventDefault() }}>
           <p className="px-sm py-xs font-sans text-xs font-medium text-text-secondary">{label}</p>
           <SidebarContext.Provider value={{ ...context, rail: false, closeFlyout: () => setOpen(false) }}>

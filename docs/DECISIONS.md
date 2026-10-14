@@ -921,3 +921,5 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 
 - Joey requests a PR for the sidebar changes, superseding the earlier hold on PR creation. The PR remains draft for Chief of Staff review; agents do not merge it.
 - The review scope includes both preview variants, the internal header toggle, logo replacement on collapse, button selection and collapsed panel submenu flyouts. The component spec remains draft.
+- Pre-PR review adds mounted brand registration so extracted header components keep the mobile opener and offcanvas recovery toggle. Keyboard flyout activation explicitly focuses its first enabled destination after the portal mounts, including link destinations. Regression checks reproduce both issues before the fixes.
+- The draft spec marks the brand name required, distinguishes persistent inline disclosure state from transient rail flyouts, and qualifies full offcanvas hiding as applying without a brand header.

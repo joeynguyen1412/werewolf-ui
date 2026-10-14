@@ -107,3 +107,58 @@ test("a branded offcanvas sidebar keeps its internal recovery button accessible"
   await act(async () => toggle.click())
   expect(sidebar.hasAttribute("data-collapsed")).toBe(false)
 })
+
+const WorkspaceHeader = React.memo(function WorkspaceHeader() {
+  return <SidebarHeader><SidebarBrand name="Workspace" /></SidebarHeader>
+})
+
+test("an extracted brand header retains the default sidebar's mobile opener", async () => {
+  const media = new EventTarget()
+  Object.assign(media, { matches: false })
+  vi.stubGlobal("matchMedia", vi.fn(() => media))
+  await act(async () => root.render(<SidebarProvider><Sidebar><WorkspaceHeader /></Sidebar></SidebarProvider>))
+  const sidebar = container.querySelector("aside")!
+  expect(sidebar.className.split(" ")).toContain("flex")
+  expect(sidebar.querySelector('[data-slot="sidebar-logo"]')).toBeNull()
+  const opener = sidebar.querySelector<HTMLButtonElement>('[aria-label="Expand sidebar"]')!
+  await act(async () => opener.click())
+  expect(document.querySelector('[role="dialog"] [aria-label="Close sidebar"]')).not.toBeNull()
+})
+
+test("an extracted brand header retains the offcanvas recovery toggle", async () => {
+  await act(async () => root.render(<SidebarProvider collapsible="offcanvas" defaultCollapsed><Sidebar><WorkspaceHeader /></Sidebar></SidebarProvider>))
+  const sidebar = container.querySelector("aside")!
+  expect(sidebar.hasAttribute("inert")).toBe(false)
+  expect(sidebar.querySelector('[data-slot="sidebar-logo"]')).toBeNull()
+  await act(async () => sidebar.querySelector<HTMLButtonElement>('[aria-label="Expand sidebar"]')!.click())
+  expect(sidebar.hasAttribute("data-collapsed")).toBe(false)
+  expect(sidebar.querySelector('[data-slot="sidebar-logo"]')).not.toBeNull()
+})
+
+test.each(["default", "panel"] as const)("%s preserves a user-closed disclosure across collapse and expansion", async (variant) => {
+  await act(async () => root.render(<Panel variant={variant} />))
+  const group = container.querySelector<HTMLButtonElement>('[data-slot="sidebar-group-trigger"]')!
+  await act(async () => group.click())
+  expect(group.getAttribute("aria-expanded")).toBe("false")
+  const toggle = container.querySelector<HTMLButtonElement>('[data-slot="sidebar-brand"] button')!
+  await act(async () => toggle.click())
+  await act(async () => toggle.click())
+  expect(container.querySelector('[data-slot="sidebar-group-trigger"]')?.getAttribute("aria-expanded")).toBe("false")
+  expect(container.querySelector('[href="/projects"]')).toBeNull()
+})
+
+test("controlled disclosure requests a change and waits for its supplied open prop", async () => {
+  const change = vi.fn()
+  const nav = (open: boolean) => <SidebarProvider><Sidebar variant="panel"><SidebarContent>
+    <SidebarGroup label="Projects" leadingIcon={<IconHome size={20} />} open={open} onOpenChange={change}>
+      <SidebarItem value="projects">All projects</SidebarItem>
+    </SidebarGroup>
+  </SidebarContent></Sidebar></SidebarProvider>
+  await act(async () => root.render(nav(true)))
+  const group = container.querySelector<HTMLButtonElement>('[data-slot="sidebar-group-trigger"]')!
+  await act(async () => group.click())
+  expect(change).toHaveBeenCalledExactlyOnceWith(false)
+  expect(group.getAttribute("aria-expanded")).toBe("true")
+  await act(async () => root.render(nav(false)))
+  expect(group.getAttribute("aria-expanded")).toBe("false")
+})

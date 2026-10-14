@@ -30,7 +30,7 @@
       "Sidebar parts must sit inside a SidebarProvider; without it they throw.",
       "SidebarBrand names the internal trigger by its action: Collapse sidebar, Expand sidebar or Close sidebar. The panel mobile rail opens the Sheet; the Sheet header closes it and returns focus to the original opener.",
       "SidebarGroup exposes aria-expanded and aria-controls. Closed groups and groups on the rail remove their nested destinations from keyboard navigation. Group open state survives sidebar collapse.",
-      "With a brand header, offcanvas hides navigation while keeping the logo and internal recovery button. Without a brand header, the existing offcanvas behavior hides the whole column and needs an external opener.",
+      "With a brand header, offcanvas hides navigation while keeping the internal recovery button on the rail, with the logo hidden. Without a brand header, the existing offcanvas behavior hides the whole column and needs an external opener.",
       "On the collapsed rail SidebarBrand removes the decorative logo and keeps the toggle in its place. The toggle stays mounted so keyboard focus survives collapse and expansion.",
       "Button destinations with value share one selection through SidebarProvider; controlled selection changes only when the supplied value changes. Disabled items cannot request selection. Selection persists between the desktop rail and mobile Sheet.",
       "Collapsed panel group flyouts open on hover without moving focus. Click or keyboard activation moves focus into the flyout; Escape dismisses it. Selecting a destination closes it and preserves the collapsed rail. Default rail groups and mobile groups keep their existing expansion behavior."
@@ -73,7 +73,7 @@
         "none"
       ],
       "default": "icon",
-      "description": "Set on SidebarProvider. icon keeps a rail of icons with Tooltips when collapsed; offcanvas hides the sidebar on desktop entirely; none fixes it open."
+      "description": "Set on SidebarProvider. icon keeps a rail of icons with Tooltips when collapsed; offcanvas hides the sidebar on desktop entirely without SidebarBrand, or keeps the internal recovery toggle with it; none fixes it open."
     },
     "side": {
       "type": "enum",
@@ -131,8 +131,8 @@
     },
     "name": {
       "type": "string",
-      "default": "Workspace",
-      "description": "Set on SidebarBrand. The workspace name, visually hidden on the rail."
+      "required": true,
+      "description": "Set on SidebarBrand. The required workspace name, visually hidden on the rail."
     },
     "logo": {
       "type": "node",
@@ -140,16 +140,16 @@
     },
     "open": {
       "type": "boolean",
-      "description": "Set on SidebarGroup. Controls whether its nested destinations are open; pair with onOpenChange."
+      "description": "Set on SidebarGroup. Controls the expanded sidebar's inline disclosure; pair with onOpenChange. The collapsed panel's transient hover flyout has independent state."
     },
     "defaultOpen": {
       "type": "boolean",
       "default": false,
-      "description": "Set on SidebarGroup. Starts the nested destinations open."
+      "description": "Set on SidebarGroup. Starts the inline disclosure open. It does not open the collapsed panel flyout."
     },
     "onOpenChange": {
       "type": "function",
-      "description": "Set on SidebarGroup. Called with the requested open state."
+      "description": "Set on SidebarGroup. Called with the requested inline disclosure state. Transient panel flyout changes do not call it."
     },
     "value": {
       "type": "string",
@@ -276,7 +276,7 @@
       "Don't switch between views of the same content; use Tabs.",
       "Don't put controls other than items inside the content; put them in the header or footer.",
       "Don't nest a sidebar inside a sidebar.",
-      "Do not use offcanvas with only an internal trigger: a fully hidden sidebar needs an external opener."
+      "Do not use offcanvas without SidebarBrand unless an external opener remains accessible."
     ]
   },
   "examples": [

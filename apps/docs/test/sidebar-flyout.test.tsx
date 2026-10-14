@@ -117,3 +117,16 @@ test("clicking a hovered group keeps the flyout open and focuses its destination
   expect(document.activeElement).toBe(submenu.querySelector('[data-value="all-projects"]'))
   expect(container.querySelector("aside")?.getAttribute("data-collapsed")).toBe("true")
 })
+
+test.each([false, true])("first activation focuses the first link destination, including mixed content (%s)", async (withButton) => {
+  await act(async () => root.render(<SidebarProvider defaultCollapsed><Sidebar variant="panel"><SidebarContent>
+    <SidebarGroup label="Projects" leadingIcon={<IconLayoutGrid size={20} />}>
+      <SidebarItem href="/projects">All projects</SidebarItem>
+      {withButton && <SidebarItem value="recent">Recent projects</SidebarItem>}
+    </SidebarGroup>
+  </SidebarContent></Sidebar></SidebarProvider>))
+  const trigger = container.querySelector<HTMLButtonElement>('[data-slot="sidebar-group-trigger"]')!
+  await act(async () => { trigger.focus(); trigger.click() })
+  const submenu = document.querySelector('[data-slot="sidebar-submenu"]')!
+  expect(document.activeElement).toBe(submenu.querySelector('[href="/projects"]'))
+})
