@@ -37,7 +37,8 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `docs/foundations/color.md` | Color rules for users of the system | Shipped |
 | `docs/cli.md` | CLI reference: commands, options, exit codes, every `WW_*` diagnostic code, compatibility, limitations (a CLI test fails if a code is missing) | E2 shipped in [#135](https://github.com/joeynguyen1412/werewolf-ui/pull/135) |
 | `docs/release.md`, `packages/cli/consumers/` | Packed consumer/browser gate, CI matrix and publication handoff | E3 shipped in [#136](https://github.com/joeynguyen1412/werewolf-ui/pull/136); `werewolf-ui@0.1.0-alpha.0` published 2026-10-13 (dist tags `latest`, `alpha`) |
-| `.github/workflows/publish.yml`, `packages/cli/scripts/release-candidate.mjs` | Manual staged npm publication: reruns the gate, verifies the exact tarball, stages it for Joey's two-factor approval | Shipped in [#139](https://github.com/joeynguyen1412/werewolf-ui/pull/139) and [#140](https://github.com/joeynguyen1412/werewolf-ui/pull/140); published 0.1.0-alpha.0 |
+| `.github/workflows/publish.yml`, `packages/cli/scripts/release-candidate.mjs` | Manual staged npm publication: reruns the gate and every consumer layout, verifies the exact tarball, stages it for Joey's two-factor approval | Shipped in [#139](https://github.com/joeynguyen1412/werewolf-ui/pull/139) and [#140](https://github.com/joeynguyen1412/werewolf-ui/pull/140); published 0.1.0-alpha.0; consumer layouts added to Publish pending review |
+| `.github/workflows/ci.yml`, `.github/workflows/consumers.yml` | CI runs `npm test` (Node 20 and 24) on pull requests and `main`; the seven consumer layouts run only by hand or from Publish | Pending review (Joey decided 2026-10-14 to save Actions minutes) |
 | `docs/component-backlog.md` | Build order for new components, props with priorities (P1, P2, P3), gaps in shipped components, shared prop names | Pending review |
 | `docs/landing/presale.md` | Pro pre-sale landing copy | Draft v0.2 |
 | `packages/core/` | Private catalog workspace, shared registry builder and versioned package data | A1 shipped in [#117](https://github.com/joeynguyen1412/werewolf-ui/pull/117); A2 strict seed validation and pure theme generation shipped in [#118](https://github.com/joeynguyen1412/werewolf-ui/pull/118); A3 `buildTokens` shipped in [#119](https://github.com/joeynguyen1412/werewolf-ui/pull/119); B1 shared path policy shipped in [#120](https://github.com/joeynguyen1412/werewolf-ui/pull/120); B2 initialization assets shipped in [#121](https://github.com/joeynguyen1412/werewolf-ui/pull/121); B3 installation closure shipped in [#123](https://github.com/joeynguyen1412/werewolf-ui/pull/123); C1 internal style extraction shipped in [#126](https://github.com/joeynguyen1412/werewolf-ui/pull/126); C2 source-only lint shipped in #128; C3 bounded scanning and safe fixes shipped in [#129](https://github.com/joeynguyen1412/werewolf-ui/pull/129) |
@@ -71,6 +72,8 @@ node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out
 
 npm run dev                              # docs at http://localhost:3100 (builds tokens, registry and theme variants first)
 ```
+
+CI on pull requests and `main` runs only the `test` job. The consumer matrix (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) is expensive and runs only from the Publish workflow or by hand: Actions, **Consumers**, Run workflow. Run it by hand after a change to CLI runtime, path or process code.
 
 Build output goes to `dist/tokens/` (git-ignored, never commit it):
 
