@@ -4,6 +4,7 @@
 import type { Lang } from "@/lib/i18n"
 import { responsiveExamples } from "@/lib/responsive-examples"
 import { pickerCopy } from "@/lib/picker-copy"
+import { sidebarDefaultPreview, sidebarPanelPreview } from "@/lib/sidebar-preview"
 import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
 import { importsFor, samplePhoto, sampleUser } from "@/lib/example-scope"
@@ -61,6 +62,7 @@ const WEEK_START = { "0": "Sunday", "1": "Monday" }
 const SIDE_OFFSET = { "4": "4 px", "8": "8 px", "12": "12 px" } // spacing-xs, spacing-sm, spacing-md
 
 export const PREVIEW_LABELS: Record<string, Record<string, Record<string, string>>> = {
+  sidebar: { variant: { default: "Default", panel: "Panel with logo" } },
   "toggle-group": {
     type: { single: "One option", multiple: "Several options" },
     dir: { ltr: "Left to right", rtl: "Right to left" },
@@ -801,35 +803,10 @@ const TEMPLATES: Record<string, Template> = {
     // The trigger in the preview collapses the sidebar; collapsed, defaultCollapsed and asChild have no control. The
     // label control names the first section (SidebarContent keeps its default name).
     content: [],
-    propDefaults: { label: "Workspace" },
+    propDefaults: { label: "Workspace", name: "Workspace", defaultOpen: true },
     build: (spec, v) => {
-      const { collapsible, side } = propAttrs(
-        spec,
-        v,
-        ["collapsed", "defaultCollapsed", "onCollapsedChange", "asChild", "active", "href", "count", "disabled", "label"]
-      )
-      const href = String(v.href || "#")
-      const count = v.count === "" ? undefined : toNumber(v.count)
-      const firstAttrs = { active: v.active === true || undefined, count, href }
-      return [
-        el(
-          "SidebarProvider",
-          { collapsible, side, defaultCollapsed: v.defaultCollapsed === true || undefined },
-          el("SidebarTrigger", { label: "Toggle navigation" }),
-          el("Sidebar", {}, el(
-            "SidebarContent",
-            {},
-            el(
-              "SidebarSection",
-              { label: String(v.label) || "Workspace" },
-              el("SidebarItem", { ...firstAttrs, leadingIcon: icon("IconHome", 20) }, "Overview"),
-              el("SidebarItem", { href, leadingIcon: icon("IconChartLine", 20) }, "Reports"),
-              el("SidebarItem", { href, disabled: v.disabled === true || undefined, leadingIcon: icon("IconSettings", 20) }, "Settings")
-            ),
-            el("SidebarSection", { label: "Account" }, el("SidebarItem", { href, leadingIcon: icon("IconUser", 20) }, "Profile"))
-          ))
-        ),
-      ]
+      if (v.variant === "panel") return sidebarPanelPreview(v)
+      return sidebarDefaultPreview(v)
     },
   },
   skeleton: {
@@ -1180,7 +1157,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "toast") return new Set(["open"])
   if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])
   // The trigger owns collapse state; changing an initial default would not update a mounted provider.
-  if (name === "sidebar") return new Set(["collapsed", "defaultCollapsed", "asChild"])
+  if (name === "sidebar") return new Set(["collapsed", "defaultCollapsed", "asChild", "open", "active", "href", "value", "defaultValue", ...(values.variant === "panel" ? ["collapsible", "count"] : ["defaultOpen"])])
   if (name === "calendar" || name === "date-picker") {
     return new Set([
       "value",

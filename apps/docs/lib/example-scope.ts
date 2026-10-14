@@ -127,9 +127,11 @@ import {
 } from "@/registry/werewolf/ui/sheet"
 import {
   Sidebar,
+  SidebarBrand,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
+  SidebarGroup,
   SidebarItem,
   SidebarProvider,
   SidebarSection,
@@ -286,6 +288,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   SheetClose: { component: SheetClose, from: ui("sheet") },
   SidebarProvider: { component: SidebarProvider, from: ui("sidebar") },
   Sidebar: { component: Sidebar, from: ui("sidebar") },
+  SidebarBrand: { component: SidebarBrand, from: ui("sidebar") },
+  SidebarGroup: { component: SidebarGroup, from: ui("sidebar") },
   SidebarTrigger: { component: SidebarTrigger, from: ui("sidebar") },
   SidebarHeader: { component: SidebarHeader, from: ui("sidebar") },
   SidebarContent: { component: SidebarContent, from: ui("sidebar") },

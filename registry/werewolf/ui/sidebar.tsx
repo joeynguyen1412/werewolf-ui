@@ -2,11 +2,13 @@
 
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
-import { IconLayoutSidebar } from "@tabler/icons-react"
+import * as AccordionPrimitive from "@radix-ui/react-accordion"
+import { IconChevronDown, IconLayoutSidebar } from "@tabler/icons-react"
 
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Separator } from "@/registry/werewolf/ui/separator"
+import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/popover"
 import { Sheet, SheetContent, SheetTitle } from "@/registry/werewolf/ui/sheet"
 import { Tooltip, TooltipGroup } from "@/registry/werewolf/ui/tooltip"
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -44,6 +46,8 @@ const sidebarSectionClassName = "flex flex-col gap-xs"
 const sidebarSectionListClassName = "flex flex-col gap-xs"
 
 const sidebarSectionLabelClassName = "px-sm py-xs font-sans text-xs font-medium text-text-secondary"
+const sidebarGroupTriggerClassName = "group relative w-full text-start before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2"
+const SUBMENU_CLOSE_DELAY = 150
 
 const sidebarItemClassName = [
   "flex min-h-(--size-element-md) items-center gap-sm rounded-element px-sm",
@@ -81,6 +85,12 @@ type SidebarContextValue = {
   mobileOpen: boolean
   setMobileOpen: (open: boolean) => void
   mobileTriggerRef: React.RefObject<HTMLButtonElement | null>
+  mobileSurface: boolean
+  selectedValue: string | undefined
+  setSelectedValue: (value: string) => void
+  variant: "default" | "panel"
+  registerBrand?: () => () => void
+  closeFlyout?: () => void
 }
 
 const SidebarContext = React.createContext<SidebarContextValue | null>(null)
@@ -93,6 +103,11 @@ function useSidebar(): SidebarContextValue {
 
 type SidebarProviderProps = {
   children: React.ReactNode
+  /** Selected item's value, when controlled. */
+  value?: string
+  /** Selected item on first render. Items with values update selection when activated. */
+  defaultValue?: string
+  onValueChange?: (value: string) => void
   /** Collapsed state, when you control it. Pair it with onCollapsedChange. */
   collapsed?: boolean
   /** Collapsed on first render. */
@@ -114,11 +129,21 @@ function SidebarProvider({
   onCollapsedChange,
   collapsible = "icon",
   side = "left",
+  value: valueProp,
+  defaultValue,
+  onValueChange,
 }: SidebarProviderProps) {
   const [uncontrolledCollapsed, setUncontrolledCollapsed] = React.useState(defaultCollapsed)
   const collapsed = collapsedProp ?? uncontrolledCollapsed
   const [mobileOpen, setMobileOpen] = React.useState(false)
   const mobileTriggerRef = React.useRef<HTMLButtonElement>(null)
+  const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue)
+  const selectedValue = valueProp ?? uncontrolledValue
+  const setSelectedValue = React.useCallback((next: string) => {
+    if (next === selectedValue) return
+    setUncontrolledValue(next)
+    onValueChange?.(next)
+  }, [selectedValue, onValueChange])
 
   React.useEffect(() => {
     if (!window.matchMedia) return
@@ -148,32 +173,59 @@ function SidebarProvider({
       mobileOpen,
       setMobileOpen,
       mobileTriggerRef,
+      mobileSurface: false,
+      selectedValue,
+      setSelectedValue,
+      variant: "default",
     }),
-    [collapsed, collapsible, side, setCollapsed, mobileOpen]
+    [collapsed, collapsible, side, setCollapsed, mobileOpen, selectedValue, setSelectedValue]
   )
 
   return <SidebarContext.Provider value={value}>{children}</SidebarContext.Provider>
 }
 
-type SidebarProps = React.ComponentProps<"aside">
+type SidebarProps = React.ComponentProps<"aside"> & {
+  /** panel keeps a compact mobile rail with an internal toggle in SidebarBrand. */
+  variant?: "default" | "panel"
+}
 
 // The sidebar itself: the desktop column, hidden below md, plus a Sheet that opens on the same edge on small screens.
 // Both render the same children.
-function Sidebar({ className, children, ...props }: SidebarProps) {
+function hasSidebarBrand(children: React.ReactNode): boolean {
+  return React.Children.toArray(children).some((child) => {
+    if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return false
+    return child.type === SidebarBrand || hasSidebarBrand(child.props.children)
+  })
+}
+
+function Sidebar({ variant = "default", className, children, ...props }: SidebarProps) {
   const context = useSidebar()
   const { collapsed, collapsible, side, rail, mobileOpen, setMobileOpen, mobileTriggerRef } = context
-  const hidden = collapsible === "offcanvas" && collapsed
+  const desktop = useDesktop()
+  const [mountedBrands, setMountedBrands] = React.useState(0)
+  const registerBrand = React.useCallback(() => {
+    setMountedBrands((count) => count + 1)
+    return () => setMountedBrands((count) => count - 1)
+  }, [])
+  const panel = variant === "panel"
+  const brand = mountedBrands > 0 || hasSidebarBrand(children)
+  const brandedOffcanvas = brand && collapsible === "offcanvas" && collapsed
+  const visibleRail = rail || brandedOffcanvas || ((panel || brand) && !desktop)
+  const hidden = collapsible === "offcanvas" && collapsed && !brand
 
   return (
     <>
       <aside
         data-slot="sidebar"
         data-collapsible={collapsible}
+        data-variant={variant}
         data-collapsed={collapsed || undefined}
         className={cn(
           sidebarClassName,
           side === "left" ? "border-e" : "border-s",
-          rail ? sidebarRailClassName : sidebarOpenChildrenClassName,
+          (panel || brand) && "flex",
+          visibleRail ? sidebarRailClassName : sidebarOpenChildrenClassName,
+          brandedOffcanvas && "[&_[data-slot=sidebar-content]]:hidden [&_[data-slot=sidebar-footer]]:hidden",
           hidden && "w-0 border-transparent",
           className
         )}
@@ -182,13 +234,16 @@ function Sidebar({ className, children, ...props }: SidebarProps) {
         aria-hidden={hidden || undefined}
       >
         {/* On the rail, once one item's name has shown, the next one shows at once. */}
-        <TooltipGroup>{children}</TooltipGroup>
+        <SidebarContext.Provider value={{ ...context, rail: visibleRail, variant, registerBrand }}>
+          <TooltipGroup>{children}</TooltipGroup>
+        </SidebarContext.Provider>
       </aside>
       {/* Below md the sidebar is a Sheet from the same edge, with the same content. The title names the dialog. */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent
           side={side}
           size="sm"
+          showCloseButton={!brand}
           className="w-72 gap-0 p-0"
           aria-describedby={undefined}
           onCloseAutoFocus={(event) => {
@@ -197,7 +252,7 @@ function Sidebar({ className, children, ...props }: SidebarProps) {
           }}
         >
           <SheetTitle className="sr-only">Sidebar</SheetTitle>
-          <SidebarContext.Provider value={{ ...context, rail: false }}>
+          <SidebarContext.Provider value={{ ...context, rail: false, mobileSurface: true, variant, registerBrand }}>
             {children}
           </SidebarContext.Provider>
         </SheetContent>
@@ -219,6 +274,28 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(sidebarHeaderClassName, rail && sidebarRailPaddingClassName, className)}
       {...props}
     />
+  )
+}
+
+type SidebarBrandProps = React.ComponentProps<"div"> & {
+  name: string
+  /** A custom logo. Without it the header shows a neutral placeholder. */
+  logo?: React.ReactNode
+}
+
+function SidebarBrand({ name, logo, className, ...props }: SidebarBrandProps) {
+  const { rail, collapsed, mobileSurface, registerBrand } = useSidebar()
+  React.useEffect(() => registerBrand?.(), [registerBrand])
+  const desktop = useDesktop()
+  const label = mobileSurface ? "Close sidebar" : desktop && !collapsed ? "Collapse sidebar" : "Expand sidebar"
+  return (
+    <div data-slot="sidebar-brand" className={cn("flex items-center gap-sm", className)} {...props}>
+      {!rail && <span data-slot="sidebar-logo" aria-hidden="true" className="flex size-element-md shrink-0 items-center justify-center rounded-element border border-border bg-background-raised font-sans text-xs font-medium text-text-secondary">
+        {logo ?? "W"}
+      </span>}
+      <span className={rail ? "sr-only" : "min-w-0 flex-1 truncate font-sans text-md font-medium text-text-primary"}>{name}</span>
+      <SidebarTrigger label={label} className={cn("shrink-0", !rail && "ms-auto")} />
+    </div>
   )
 }
 
@@ -288,8 +365,130 @@ function SidebarSection({ label, className, children, ...props }: SidebarSection
   )
 }
 
+type SidebarGroupProps = Omit<AccordionPrimitive.AccordionSingleProps, "type" | "collapsible" | "value" | "defaultValue" | "onValueChange"> & {
+  label: string
+  leadingIcon: React.ReactNode
+  defaultOpen?: boolean
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
+function focusFirstDestination(container: HTMLElement | null) {
+  const controls = container?.querySelectorAll<HTMLElement>("button,a[href]") ?? []
+  const enabled = [...controls].find((control) => !control.hasAttribute("disabled") && control.ariaDisabled !== "true")
+  enabled?.focus()
+}
+
+function useSidebarFlyout(disabled?: boolean) {
+  const [open, setOpen] = React.useState(false)
+  const contentRef = React.useRef<HTMLDivElement>(null)
+  const closeTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const focusOnOpen = React.useRef(false)
+  const cancelClose = React.useCallback(() => {
+    if (closeTimer.current !== null) clearTimeout(closeTimer.current)
+    closeTimer.current = null
+  }, [])
+  React.useEffect(() => cancelClose, [cancelClose])
+  const closeLater = () => {
+    cancelClose()
+    closeTimer.current = setTimeout(() => {
+      if (contentRef.current?.contains(document.activeElement)) return
+      setOpen(false)
+    }, SUBMENU_CLOSE_DELAY)
+  }
+  const hoverOpen = (event: React.PointerEvent) => {
+    cancelClose()
+    if (disabled || event.pointerType === "touch") return
+    if (!open) focusOnOpen.current = false
+    setOpen(true)
+  }
+  const enableFocus = () => { focusOnOpen.current = true }
+  const activate = (event: React.MouseEvent) => {
+    event.preventDefault()
+    enableFocus()
+    setOpen(true)
+    focusFirstDestination(contentRef.current)
+  }
+  return { open, setOpen, contentRef, focusOnOpen, cancelClose, closeLater, hoverOpen, enableFocus, activate }
+}
+
+function SidebarGroupFlyout({ label, leadingIcon, children, disabled, className, ...props }: Omit<SidebarGroupProps, "open" | "defaultOpen" | "onOpenChange">) {
+  const context = useSidebar()
+  const { open, setOpen, contentRef, focusOnOpen, cancelClose, closeLater, hoverOpen, enableFocus, activate } = useSidebarFlyout(disabled)
+  return (
+    <div data-slot="sidebar-group" className={className} {...props}>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button type="button" data-slot="sidebar-group-trigger" aria-label={label} disabled={disabled}
+            className={cn(sidebarItemClassName, sidebarGroupTriggerClassName, sidebarItemRailClassName, sidebarItemRailIconClassName)}
+            onPointerEnter={hoverOpen} onPointerLeave={closeLater} onPointerDown={enableFocus} onClick={activate}
+            onKeyDown={enableFocus}>
+            {leadingIcon}<span className="sr-only">{label}</span>
+          </button>
+        </PopoverTrigger>
+        <PopoverContent ref={contentRef} data-slot="sidebar-submenu" aria-label={label} side={context.side === "left" ? "right" : "left"} align="start" className="w-56 p-sm"
+          onPointerEnter={cancelClose} onPointerLeave={closeLater} onPointerDown={enableFocus} onKeyDown={enableFocus}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault()
+            if (focusOnOpen.current) focusFirstDestination(contentRef.current)
+          }}
+          onCloseAutoFocus={(event) => { if (!focusOnOpen.current) event.preventDefault() }}>
+          <p className="px-sm py-xs font-sans text-xs font-medium text-text-secondary">{label}</p>
+          <SidebarContext.Provider value={{ ...context, rail: false, closeFlyout: () => setOpen(false) }}>
+            <ul className="flex flex-col gap-sm">
+              {React.Children.map(children, (child) => child === null || child === undefined || typeof child === "boolean" ? null : <li>{child}</li>)}
+            </ul>
+          </SidebarContext.Provider>
+        </PopoverContent>
+      </Popover>
+    </div>
+  )
+}
+
+function SidebarGroup({ label, leadingIcon, defaultOpen = false, open: openProp, onOpenChange, className, children, ...props }: SidebarGroupProps) {
+  const { rail, side, setCollapsed, setMobileOpen, variant } = useSidebar()
+  const desktop = useDesktop()
+  const [localOpen, setLocalOpen] = React.useState(defaultOpen)
+  const open = openProp ?? localOpen
+  if (rail && variant === "panel" && desktop) {
+    return <SidebarGroupFlyout label={label} leadingIcon={leadingIcon} className={className} {...props}>{children}</SidebarGroupFlyout>
+  }
+  const changeOpen = (value: string) => {
+    if (rail) {
+      if (desktop) setCollapsed(false)
+      else setMobileOpen(true)
+    }
+    const next = value !== ""
+    setLocalOpen(next)
+    onOpenChange?.(next)
+  }
+  const trigger = (
+    <AccordionPrimitive.Trigger data-slot="sidebar-group-trigger" aria-label={label} className={cn(sidebarItemClassName, sidebarGroupTriggerClassName, rail && "w-element-md justify-center px-0")}>
+      {leadingIcon}
+      <span className={rail ? "sr-only" : "min-w-0 flex-1 truncate"}>{label}</span>
+      {!rail && <IconChevronDown size={16} aria-hidden="true" className="motion-safe:transition-transform duration-medium ease-standard group-data-[state=open]:rotate-180" />}
+    </AccordionPrimitive.Trigger>
+  )
+  return (
+    <AccordionPrimitive.Root type="single" collapsible value={rail ? "" : open ? "items" : ""} onValueChange={changeOpen} data-slot="sidebar-group" className={className} {...props}>
+      <AccordionPrimitive.Item value="items">
+        <AccordionPrimitive.Header>
+          {rail ? <Tooltip content={label} side={side === "left" ? "right" : "left"}>{trigger}</Tooltip> : trigger}
+        </AccordionPrimitive.Header>
+        <AccordionPrimitive.Content data-slot="sidebar-group-content" inert={rail || !open || undefined} aria-hidden={rail || !open || undefined} className="overflow-hidden [interpolate-size:allow-keywords] transition-[height,opacity] duration-medium ease-enter starting:opacity-0 motion-safe:starting:h-0 data-[state=closed]:animate-exit-collapse">
+          <ul className="ms-md flex flex-col gap-xs border-s border-border py-xs ps-sm">
+            {React.Children.map(children, (child) => child === null || child === undefined || typeof child === "boolean" ? null : <li>{child}</li>)}
+          </ul>
+        </AccordionPrimitive.Content>
+      </AccordionPrimitive.Item>
+    </AccordionPrimitive.Root>
+  )
+}
+
 type SidebarItemProps = Omit<React.ComponentProps<"a">, "children" | "type"> & {
   children: React.ReactNode
+  /** Identifies this item for selection managed by SidebarProvider. */
+  value?: string
   /** The page this item points to: aria-current="page", the muted accent fill, and the icon switches to its filled variant. */
   active?: boolean
   /** For router links: the item's classes, state and disabled handling move onto its only child. */
@@ -308,7 +507,8 @@ type SidebarItemProps = Omit<React.ComponentProps<"a">, "children" | "type"> & {
 // One destination. A link when href is set, a button otherwise, and asChild wraps any element (a router link).
 // On the icon rail only the icon shows, wrapped in a Tooltip that names the item.
 function SidebarItem({
-  active = false,
+  active: activeProp,
+  value,
   asChild = false,
   href,
   count,
@@ -321,7 +521,8 @@ function SidebarItem({
   onClickCapture,
   ...props
 }: SidebarItemProps) {
-  const { rail, side, mobileOpen, setMobileOpen } = useSidebar()
+  const { rail, side, mobileOpen, setMobileOpen, selectedValue, setSelectedValue, closeFlyout } = useSidebar()
+  const active = activeProp ?? (value !== undefined && value === selectedValue)
   const Comp = (asChild ? Slot : href !== undefined ? "a" : "button") as React.ElementType
   const child = asChild ? React.Children.only(children) as React.ReactElement<React.ComponentProps<"a">> : null
   const label = child ? child.props.children : children
@@ -361,6 +562,8 @@ function SidebarItem({
   // client, so this does not check defaultPrevented.
   const activate = (event: React.MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event)
+    if (value !== undefined) setSelectedValue(value)
+    closeFlyout?.()
     if (mobileOpen) setMobileOpen(false)
   }
 
@@ -368,6 +571,7 @@ function SidebarItem({
     <Comp
       data-slot="sidebar-item"
       data-active={active || undefined}
+      data-value={value}
       aria-current={active ? "page" : undefined}
       href={disabled ? undefined : href}
       // A button item never submits a form by accident.
@@ -375,6 +579,7 @@ function SidebarItem({
       disabled={href === undefined && !asChild ? (disabled || undefined) : undefined}
       className={cn(
         sidebarItemClassName,
+        !rail && "w-full text-start",
         active && sidebarItemActiveClassName,
         rail && sidebarItemRailClassName,
         rail && icon && sidebarItemRailIconClassName,
@@ -438,7 +643,7 @@ function useDesktop(): boolean {
 // Toggles the sidebar: collapse on md and up, the Sheet below it. One button, so the caller's id, ref and other
 // props land on one element. On a fixed sidebar (collapsible none) it only shows below md.
 function SidebarTrigger({ label = "Toggle sidebar", className, onClick, ...props }: SidebarTriggerProps) {
-  const { collapsed, collapsible, setCollapsed, mobileOpen, setMobileOpen, mobileTriggerRef } = useSidebar()
+  const { collapsed, collapsible, setCollapsed, mobileOpen, setMobileOpen, mobileTriggerRef, mobileSurface } = useSidebar()
   const desktop = useDesktop()
 
   return (
@@ -447,13 +652,14 @@ function SidebarTrigger({ label = "Toggle sidebar", className, onClick, ...props
         variant="ghost"
         iconOnly
         aria-label={label}
-        aria-expanded={desktop ? !collapsed : mobileOpen}
+        aria-expanded={mobileSurface ? mobileOpen : desktop ? !collapsed : mobileOpen}
         onClick={(event) => {
           onClick?.(event)
           if (event.defaultPrevented) return
-          // Read the width at press time, so a resize between renders never toggles the wrong thing.
           const wide = window.matchMedia ? window.matchMedia(DESKTOP_QUERY).matches : true
-          if (wide) {
+          if (mobileSurface) {
+            setMobileOpen(false)
+          } else if (wide) {
             setCollapsed(!collapsed)
           } else {
             mobileTriggerRef.current = event.currentTarget
@@ -471,9 +677,11 @@ function SidebarTrigger({ label = "Toggle sidebar", className, onClick, ...props
 
 export {
   Sidebar,
+  SidebarBrand,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
+  SidebarGroup,
   SidebarItem,
   SidebarProvider,
   SidebarSection,
