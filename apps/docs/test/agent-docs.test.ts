@@ -139,7 +139,8 @@ describe("a .md for every page, in both languages", () => {
     const md = markdownFor("/components/button", "en")!
     for (const heading of ["## Usage", "### When to use", "## Examples", "## Props", "## Accessibility", "## Install"])
       expect(md).toContain(heading)
-    expect(md).toContain("npx shadcn add https://werewolf-ui.vercel.app/r/button.json")
+    expect(md).toContain("npx werewolf-ui add button")
+    expect(md).toContain("npx werewolf-ui init")
     expect(md).toContain("| `variant` |")
     expect(md).toContain(SPECS.button.examples[0].code)
     expect(md).toMatch(/```tsx\n<Button/)
@@ -150,19 +151,30 @@ describe("a .md for every page, in both languages", () => {
     for (const heading of ["## Cách dùng", "### Khi nào dùng", "## Ví dụ", "## Khả năng truy cập", "## Cài đặt"])
       expect(md).toContain(heading)
     expect(md).toContain("| `variant` |")
-    expect(md).toContain("npx shadcn add https://werewolf-ui.vercel.app/r/button.json")
+    expect(md).toContain("npx werewolf-ui add button")
+    expect(md).toContain("npx werewolf-ui init")
   })
 
   test("every component has Markdown in both languages", () => {
     for (const c of components) {
-      for (const lang of locales)
-        expect(markdownFor(`/components/${c.name}`, lang), `${lang} ${c.name}`).toContain(`# ${c.title}`)
+      for (const lang of locales) {
+        const md = markdownFor(`/components/${c.name}`, lang)!
+        expect(md, `${lang} ${c.name}`).toContain(`# ${c.title}`)
+        expect(md).toContain(`npx werewolf-ui add ${c.name}`)
+        expect(md).toContain("npx werewolf-ui init")
+      }
     }
   })
 
   test("the home page Markdown has the H1 and the count", () => {
     expect(markdownFor("/", "en")).toContain("# Your agent writes the UI. Werewolf makes it look designed.")
     expect(markdownFor("/", "en")).toContain(`**${components.length} React components.**`)
+    for (const lang of locales) {
+      const md = markdownFor("/", lang)!
+      expect(md).toContain("npx werewolf-ui init")
+      expect(md).toContain("npx werewolf-ui mcp")
+      expect(md).not.toMatch(/Coming:|Sắp có: CLI/)
+    }
   })
 })
 

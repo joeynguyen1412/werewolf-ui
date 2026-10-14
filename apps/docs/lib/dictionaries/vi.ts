@@ -136,7 +136,7 @@ export const vi: Dictionary = {
     copied: "Đã copy",
     onlyOn: "Chỉ trên {platforms}.",
     installNote:
-      'Lệnh này thêm luôn `styles/werewolf.css`, bộ token mà mọi component dùng, và các component khác mà nó cần. Import file đó một lần trong CSS gốc, ngay sau `@import "tailwindcss"`, với đường dẫn tính từ file CSS đó (từ `app/globals.css` là `@import "../styles/werewolf.css"`).',
+      'Chạy `npx werewolf-ui init` một lần trong app trước khi thêm component. Init cài token, thêm CSS import và luật cho agent. Add cài component này cùng các dependency và giữ nguyên theme của bạn. Xem [Cài đặt](/docs/installation) để biết yêu cầu và cách cài qua registry.',
   },
   titles: {
     suffix: "Tài liệu Werewolf",

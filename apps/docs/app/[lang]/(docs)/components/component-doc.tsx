@@ -30,7 +30,6 @@ import { Inline } from "@/components/doc-view"
 import { format, getDictionary } from "@/lib/dictionaries"
 import { previewLabels } from "@/lib/dictionaries/preview-labels"
 import type { Lang } from "@/lib/i18n"
-import { registryItemUrl } from "@/lib/site-url.mjs"
 import { OnThisPage } from "@/components/on-this-page"
 
 // Headings clear the sticky bar (settings from md, the menu bar below md) when reached through an anchor link.
@@ -640,11 +639,12 @@ function RuleCard({ kind, items }: { kind: "do" | "dont"; items: string[] }) {
 
 function InstallSection({ name }: { name: string }) {
   const t = useText()
+  const lang = React.useContext(DocLang)
   return (
     <Section id="install" className="gap-sm">
-      <CodeBlock code={`npx shadcn add ${registryItemUrl(name)}`} />
+      <CodeBlock code={`npx werewolf-ui add ${name}`} />
       <p className="text-sm text-text-secondary">
-        <Inline text={t.installNote} lang="en" tokenNames={new Set()} />
+        <Inline text={t.installNote} lang={lang} tokenNames={new Set()} />
       </p>
     </Section>
   )

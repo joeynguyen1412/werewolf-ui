@@ -60,7 +60,7 @@ type Copy = {
   intro: string
   whatsIn: { title: string; text: string }
   useIt: { title: string; text: string }
-  coming: { title: string; text: string }
+  manual: { title: string; text: string }
   rules: string
 }
 
@@ -75,12 +75,12 @@ const copy: Translated<Copy> = {
       text: "Each rule has one thing to write and one to avoid. Pick a rule to read it in full.",
     },
     useIt: {
-      title: "2. Use it today",
-      text: "Copy `skills/werewolf-design/SKILL.md` into the folder your agent reads rules from.",
+      title: "2. Install with the CLI",
+      text: "Run `npx werewolf-ui init` once in a [supported app](/docs/installation). It installs `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md` and `.cursor/rules/werewolf.mdc`. Have your agent read the skill before writing UI.",
     },
-    coming: {
-      title: "3. Coming",
-      text: "`npx werewolf-ui init` will install it for you.",
+    manual: {
+      title: "3. Manual setup",
+      text: "For a manual or registry setup, copy `skills/werewolf-design/SKILL.md` into the folder your agent reads rules from. The rules below come from that file.",
     },
     rules: "The rules",
   },
@@ -94,12 +94,12 @@ const copy: Translated<Copy> = {
       text: "Mỗi luật có một cách nên viết và một cách nên tránh. Chọn một luật để đọc đầy đủ.",
     },
     useIt: {
-      title: "2. Dùng ngay bây giờ",
-      text: "Copy file `skills/werewolf-design/SKILL.md` vào thư mục mà agent của bạn đọc luật.",
+      title: "2. Cài bằng CLI",
+      text: "Chạy `npx werewolf-ui init` một lần trong [app được hỗ trợ](/docs/installation). Lệnh cài `.agents/skills/werewolf-design/SKILL.md`, một phần do CLI quản lý trong `AGENTS.md` và `.cursor/rules/werewolf.mdc`. Cho agent đọc skill trước khi viết UI.",
     },
-    coming: {
-      title: "3. Sắp có",
-      text: "`npx werewolf-ui init` sẽ cài file này giúp bạn.",
+    manual: {
+      title: "3. Cài thủ công",
+      text: "Nếu cài thủ công hoặc qua registry, copy file `skills/werewolf-design/SKILL.md` vào thư mục mà agent của bạn đọc luật. Các luật bên dưới lấy từ file đó.",
     },
     rules: "Các luật",
   },
@@ -150,8 +150,8 @@ export function designSkillDoc(lang: Lang, skill: Skill = parseSkill()): Doc {
       },
       {
         id: "coming",
-        title: c.coming.title,
-        blocks: [{ type: "p", text: c.coming.text }],
+        title: c.manual.title,
+        blocks: [{ type: "p", text: c.manual.text }],
       },
       { id: "rules", title: c.rules, blocks: [], sections: rules },
     ],

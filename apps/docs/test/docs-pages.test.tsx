@@ -111,36 +111,40 @@ describe("every written docs page exists in both languages", () => {
 })
 
 describe("Installation", () => {
-  test("six steps in the order of the plan, with the one-step flow", () => {
+  test("leads with CLI setup and keeps registry installation as an alternative", () => {
     const doc = loadDoc("installation", "en")
     expect(doc.sections.map((s) => s.title)).toEqual([
       "1. Requirements",
-      "2. Add a component",
-      "3. Import the tokens once",
-      "4. Give your agent the rules",
-      "5. Pick your own accent",
-      "6. CLI alpha",
+      "2. Initialize your app",
+      "3. Add components",
+      "4. Customize your theme",
+      "5. Give your agent the rules",
+      "CLI tools",
+      "Alternative: registry and manual setup",
     ])
     const md = docToMarkdown(doc)
-    expect(md).toContain("React 19 and Tailwind CSS v4.")
+    expect(md).toContain("Node 20+, React 19 and Tailwind CSS v4")
     expect(md).toContain("npx shadcn add https://werewolf-ui.vercel.app/r/button.json")
     expect(md).toContain('@import "../styles/werewolf.css";')
-    expect(md).toContain("werewolf-ui 0.1.0-alpha.0 is published on npm.")
-    expect(md).toContain("npx werewolf-ui init --yes --json")
-    expect(md).toContain("npx werewolf-ui add button input dialog --yes --json")
-    expect(md).toContain('npx werewolf-ui theme --accent "<hex>" --yes --json')
+    expect(md).toContain("published werewolf-ui CLI alpha")
+    expect(md).toContain("npx werewolf-ui init")
+    expect(md).toContain("npx werewolf-ui add button input dialog")
+    expect(md).toContain('npx werewolf-ui theme --accent "<hex>"')
     expect(md).toContain("--yes never overwrites user edits")
-    expect(md).toContain("Consumer lint, platform token export with decided native touch sizing (tokens build) and the five-tool MCP stdio server are available in the published alpha.")
+    expect(md).toContain("npx werewolf-ui tokens build --platform ios --out exported-tokens")
     expect(md).not.toContain("not published")
-    expect(md).toContain("npx werewolf-ui mcp --cwd /absolute/path/to/app")
-    expect(md).toContain("Stdout is protocol traffic even with --json")
-    expect(md).toContain("See docs/mcp.md")
+    expect(md).toContain('"werewolf-ui@0.1.0-alpha.0"')
+    expect(md).toContain('"/absolute/path/to/app"')
+    expect(md).toContain("Stdout is protocol traffic")
     expect(md).toContain("npx werewolf-ui lint src --json")
     expect(md).toContain("npx werewolf-ui lint src --fix --yes --json")
     expect(md).toContain("Ambiguous colors remain errors with suggestions; dynamic styles remain warnings.")
-    expect(md).toContain("platform token export with decided native touch sizing (tokens build)")
+    expect(md).toContain("Native output contains tokens with touch sizes, not native components.")
     expect(md).not.toContain("components.json")
-    expect(doc.outro).toBe("Prefer to set it up by hand? [Download tokens.css](/tokens.css).")
+    expect(doc.outro).toBe("Need only the default token stylesheet? [Download tokens.css](/tokens.css).")
+    const registry = md.indexOf("npx shadcn add https://werewolf-ui.vercel.app/r/button.json")
+    expect(registry).toBeGreaterThan(md.indexOf("npx werewolf-ui add button"))
+    expect(md.indexOf('@import "../styles/werewolf.css";')).toBeGreaterThan(registry)
   })
 })
 
@@ -175,10 +179,14 @@ describe("Design skill", () => {
     expect(docToMarkdown(loadDoc("design-skill", "en"))).toContain("```tsx")
   })
 
-  test("says to copy the file today and that init is coming", () => {
+  test("installs the rules with init before offering manual setup", () => {
     const md = docToMarkdown(loadDoc("design-skill", "en"))
-    expect(md).toContain("Copy `skills/werewolf-design/SKILL.md` into the folder your agent reads rules from.")
-    expect(md).toContain("`npx werewolf-ui init` will install it for you.")
+    expect(md).toContain("Run `npx werewolf-ui init` once")
+    expect(md).toContain(".agents/skills/werewolf-design/SKILL.md")
+    expect(md).toContain(".cursor/rules/werewolf.mdc")
+    expect(md).toContain("AGENTS.md")
+    expect(md).not.toContain("will install")
+    expect(md).not.toContain("3. Coming")
   })
 })
 
@@ -450,7 +458,8 @@ describe("component pages in Vietnamese", () => {
       expect(html, text).toContain(text)
     }
     expect(html).toContain(">Button</h1>")
-    expect(html).toContain("npx shadcn add https://werewolf-ui.vercel.app/r/button.json")
+    expect(html).toContain("npx werewolf-ui add button")
+    expect(html).toContain('href="/vi/docs/installation"')
     expect(html).not.toContain(">Preview</h2>")
   })
 
