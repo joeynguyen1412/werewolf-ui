@@ -169,7 +169,7 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
       link.click()
       URL.revokeObjectURL(url)
     } catch {
-      // The file could not be built: there is nothing to download.
+      // A refused seed has no file; the button stays as it is, like the copy buttons.
     }
   }
 
@@ -201,8 +201,7 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
         align="end"
         aria-label={t.trigger}
         data-slot="theme-panel"
-        // Never taller than the screen below the header, minus spacing-sm: on a short screen the panel scrolls, so
-        // Reset stays in reach.
+        // Capped to the screen below the header because short phones would otherwise push Reset out of reach.
         className="flex max-h-[calc(100dvh-var(--site-header-height,8rem)-var(--spacing-sm))] w-80 flex-col gap-md overflow-y-auto"
         // Below md the accent picker is a Sheet on a layer stack this panel does not share, and this panel hears
         // Escape first, so one Escape would close both. Keep the panel open and close only the picker. Closing it from

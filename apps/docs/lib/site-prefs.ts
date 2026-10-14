@@ -76,8 +76,8 @@ export function savePrefs(patch: Partial<SitePrefs>): SitePrefs {
 }
 
 /**
- * While the stored choice is "system", follow the OS. Runs from the always-mounted panel trigger, so it keeps working
- * while the panel with the mode switch is closed. Returns the cleanup.
+ * Follows the OS while the stored choice is "system". The panel trigger calls it because the trigger is always
+ * mounted; the mode switch unmounts with the closed panel.
  */
 export function followSystemTheme(): () => void {
   const mq = window.matchMedia(LIGHT_QUERY)
