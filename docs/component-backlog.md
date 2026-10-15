@@ -590,3 +590,17 @@ The seven requested components below are built in `feat/feedback-command-compone
 - Chart primitives (tokens and `chartPalette` only for now).
 - Native SwiftUI and Compose components (v2).
 - Pro-only packs (undecided).
+
+## Build waves (Joey, 2026-10-15)
+
+Scope and order agreed in the team room. Plan only: each item ships as its own small PR, reviewed by Chief of Staff before merge. No Map component.
+
+| Wave | Theme | Components |
+| --- | --- | --- |
+| 1 | Foundation and mobile | DatePicker range mode, NumberInput, Stepper, Rating, ScrollArea, HoverCard, ContextMenu; mobile: BottomNav, Drawer, ActionSheet, collapsing header, safe area, swipe to dismiss; tokens for chart colors, z-index and panel widths |
+| 2 | SaaS dashboard | StatCard, Chart (written from scratch, own API), Filter bar and chips, Menubar / Navbar, Resizable panels, onboarding checklist |
+| 3 | Checkout | CardInput (UI and formatting only, no payment logic), OTPInput, PhoneInput, AddressForm, CouponInput, PaymentMethod, OrderSummary, PriceTag |
+| 4 | Chat | MessageList (own PR, with tests), MessageBubble, Composer, AttachmentPreview, TypingIndicator, ConversationList, Reaction picker |
+| 5 | Travel and booking | GuestCounter, image Carousel, Listing card, TimeSlot picker, SeatMap |
+
+Owners per wave: Writer writes EN and VI copy and docs, Marketer builds one demo screen from the wave, Engineer tracks PRs and CI, Chief of Staff reviews and merges.
