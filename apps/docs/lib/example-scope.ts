@@ -1,5 +1,6 @@
 // Everything a spec example or preview may render, and the import line each name needs.
 import type * as React from "react"
+import { createElement } from "react"
 import { vi as viLocale } from "react-day-picker/locale"
 import {
   IconArrowRight,
@@ -33,6 +34,10 @@ import {
   IconInbox,
   IconTrash,
   IconUser,
+  IconShoppingCart,
+  IconTruck,
+  IconCreditCard,
+  IconReceipt,
 } from "@tabler/icons-react"
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"
@@ -397,6 +402,10 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   IconAlignCenter: { component: IconAlignCenter, from: ICONS },
   IconAlignRight: { component: IconAlignRight, from: ICONS },
   IconInbox: { component: IconInbox, from: ICONS },
+  IconShoppingCart: { component: IconShoppingCart, from: ICONS },
+  IconTruck: { component: IconTruck, from: ICONS },
+  IconCreditCard: { component: IconCreditCard, from: ICONS },
+  IconReceipt: { component: IconReceipt, from: ICONS },
 }
 
 // Sample data a preview may read, such as alt={user.name} on Avatar. The printed code declares the same value.
@@ -409,6 +418,45 @@ export const samplePhoto = {
   placeholder: "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoQAAkAA4BaJQBOgCIfphDw8AD+vHG0aMGwi8/yX2fQS0b/tpRtPIXVO/hCeZK3qAA=",
   alt: "Hills at dusk under a pink sky",
 }
+
+// Sample flows for Stepper examples and its preview, each icon by name so the printed code can declare the same array.
+// checkoutSteps has labels only; iconSteps adds icons, detailedSteps descriptions, detailedIconSteps both.
+export type SampleStep = { id: string; label: string; description?: string; icon?: string }
+
+const CHECKOUT_FLOW: Required<SampleStep>[] = [
+  { id: "cart", label: "Cart", description: "2 items", icon: "IconShoppingCart" },
+  { id: "shipping", label: "Shipping", description: "Address and delivery", icon: "IconTruck" },
+  { id: "payment", label: "Payment", description: "Card or bank transfer", icon: "IconCreditCard" },
+  { id: "review", label: "Review", description: "Check and place the order", icon: "IconReceipt" },
+]
+
+const checkoutFlow = ({ icon = false, description = false }) =>
+  CHECKOUT_FLOW.map((step): SampleStep => ({
+    id: step.id,
+    label: step.label,
+    ...(description ? { description: step.description } : {}),
+    ...(icon ? { icon: step.icon } : {}),
+  }))
+
+export const sampleSteps: Record<string, SampleStep[]> = {
+  checkoutSteps: checkoutFlow({}),
+  iconSteps: checkoutFlow({ icon: true }),
+  detailedSteps: checkoutFlow({ description: true }),
+  detailedIconSteps: checkoutFlow({ icon: true, description: true }),
+  setupSteps: [
+    { id: "account", label: "Account", description: "Email and password" },
+    { id: "team", label: "Team", description: "Invite people" },
+    { id: "workspace", label: "Workspace", description: "Name and address" },
+  ],
+}
+
+// The same steps with each icon as an element, 16px as in md; the Stepper resizes it with its size.
+const sampleStepSets = Object.fromEntries(
+  Object.entries(sampleSteps).map(([name, steps]) => [
+    name,
+    steps.map(({ icon, ...step }) => (icon ? { ...step, icon: createElement(exampleScope[icon].component, { size: 16 }) } : step)),
+  ])
+)
 
 // Handlers an example or preview may name, such as onRemove={removeToken}. The docs render examples without app
 // state, so they do nothing (pageHref only makes a same-page link); the printed code shows where the app's own
@@ -425,15 +473,7 @@ export const exampleHandlers = {
   dismissAlert: () => {},
   guests: 2,
   setGuests: (_value: number) => {},
-  checkoutSteps: [
-    { id: "cart", label: "Cart" },
-    { id: "shipping", label: "Shipping" },
-    { id: "payment", label: "Payment" },
-  ],
-  setupSteps: [
-    { id: "account", label: "Account", description: "Email and password" },
-    { id: "team", label: "Team", description: "Invite people" },
-  ],
+  ...sampleStepSets,
   goToStep: (_index: number) => {},
   selectCommand: (_value: string) => {},
   commandOpen: false,

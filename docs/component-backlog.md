@@ -567,7 +567,7 @@ The seven requested components below are built in `feat/feedback-command-compone
 | **HoverCard** | Preview of a linked user or item | `openDelay`, `closeDelay`, `side` (on main; expanded previews and examples pending review) |
 | **ContextMenu** | Right-click menus | same items as DropdownMenu (on main; expanded previews and examples pending review) |
 | **BottomNav** | Mobile top-level navigation below md | `label`, `value`, `href`, `icon`, `activeIcon`, `count`, `asChild` (on main; expanded previews and examples pending review) |
-| **Stepper** | Steps of a flow in order (Tabs must not be used for this) | `steps`, `current`, `orientation` (built, pending review) |
+| **Stepper** | Steps of a flow in order (Tabs must not be used for this) | `steps` (with optional `icon`), `current`, `orientation`, `size` (built, pending review) |
 
 ## Open questions
 

@@ -138,6 +138,9 @@ const PART_VARIANT: Record<string, string> = {
   // Sidebar: the icon of the current page's item (classes land on the item).
   currentIcon: "[&_svg]:",
   step: "",
+  // Stepper: the indicator inside a completed step's button. The button's hover and pressed overlays land on the
+  // indicator alone, so these classes sit on the button.
+  stepIndicator: "*:data-[slot=stepper-indicator]:",
   // NumberInput: the text field inside the group. Stepper: the line between two step indicators.
   input: "",
   connector: "",

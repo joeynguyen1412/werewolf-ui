@@ -21,23 +21,26 @@
       "An ordered list. The current step has aria-current=\"step\" and sets data-current.",
       "A completed step is a button named EN `{label}, completed, go back to this step`, VI `{label}, đã xong, quay lại bước này`.",
       "Each step's accessible text includes its state word (completed, current, upcoming, error) from statusLabels, not only the icon or color.",
-      "The connector lines are decorative (aria-hidden).",
-      "Steps with an error show a danger icon and the word from statusLabels.error."
+      "The indicator is hidden from screen readers: the list gives the position and the label gives the state. The connector lines are decorative (aria-hidden).",
+      "Steps with an error show a warning icon on the soft danger fill and the word from statusLabels.error.",
+      "A completed step's button reaches size-target-min in height on touch, through a transparent ::before."
     ]
   },
   "anatomy": {
     "root": "The ol that lays out the steps in a row or a column.",
-    "step": "One li: indicator, label, optional description.",
-    "indicator": "The 24px circle with the step number, a check when complete, or a warning icon on error.",
-    "label": "The step title, font-size-md, medium weight on the current step.",
+    "step": "One li: its content (a button on a completed step) and its connectors. In a row, the indicator sits above the label; in a column, beside it, with space below for the connector.",
+    "indicator": "The filled circle, with no outline: the step number or the step's icon, a check when complete, a warning icon on error. 24, 32 or 40px by size.",
+    "stepIndicator": "The indicator inside a completed step's button. Hover and press darken the circle only, not a box around the label.",
+    "icon": "Any icon in the indicator (the step's own, the check, the warning): 12, 16 or 20px by size, colored for the step's state.",
+    "label": "The step title, medium weight on the current step. In a column, it sits on the indicator's center line.",
     "description": "Optional secondary line under the label.",
-    "connector": "The line between two indicators; accent once the earlier step is complete."
+    "connector": "The 2px line between two indicators, with a gap at each end; accent once the earlier step is complete."
   },
   "props": {
     "steps": {
       "type": "object",
       "tsType": "{ id: string; label: string; description?: string; status?: \"error\"; icon?: React.ReactNode }[]",
-      "description": "The steps in order. icon replaces the number in a current or upcoming step. status error overrides the computed visual state of that step.",
+      "description": "The steps in order. icon replaces the number on a current or upcoming step; the indicator sets its size and color, and completed and error steps keep their check and warning icons. status error overrides the computed visual state of that step.",
       "required": true
     },
     "current": {
@@ -52,7 +55,17 @@
         "vertical"
       ],
       "default": "horizontal",
-      "description": "Row or column. Use vertical below md when labels do not fit, or in a side column."
+      "description": "Row or column. In a column each label sits beside its indicator and the connector runs down to the next one. Use vertical below md when labels do not fit, or in a side column."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "Indicator 24, 32 or 40px with 12, 16 or 20px icons; label font-size-sm, -md or -lg. sm for side columns and panels, lg for a roomy onboarding page. One size per region."
     },
     "onStepSelect": {
       "type": "function",
@@ -62,21 +75,22 @@
     "statusLabels": {
       "type": "object",
       "description": "Words added to each step's accessible name, as {label}, {status}: { completed, current, upcoming, error }. Defaults: completed, current step, not reached, has an error. Vietnamese: đã xong, bước hiện tại, chưa đến, có lỗi. goBack names a completed step button: EN `{label}, completed, go back to this step`, VI `{label}, đã xong, quay lại bước này`.",
-      "tsType": "{ completed?: string; current?: string; upcoming?: string; error?: string; goBack?: (label: string) => string }"
+      "tsType": "{ completed?: string; current?: string; upcoming?: string; error?: string; goBack?: string }"
     }
   },
   "slots": {
     "stepIcon": {
-      "description": "Optional custom icon per step, replacing the number (not the check or error icon)."
+      "description": "Optional icon per step, replacing the number on a current or upcoming step (never the check or warning icon). Any SVG node; the indicator sets its size and color."
     }
   },
   "states": [
     "default",
     "current",
-    "focus-visible",
-    "invalid",
     "completed",
-    "hover"
+    "invalid",
+    "hover",
+    "pressed",
+    "focus-visible"
   ],
   "stateAttributes": {
     "invalid": "data-error",
@@ -90,80 +104,158 @@
       },
       "indicator": {
         "border-radius": "radius-full",
-        "border-width": "border-width",
-        "border-color": "color-border-strong",
-        "color": "color-text-secondary",
-        "font-size": "font-size-xs",
+        "background-color": "color-background-gray",
+        "color": "color-text-gray",
+        "font-weight": "font-weight-medium",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard",
-        "background-color": "color-background-surface"
+        "transition-timing-function": "ease-standard"
+      },
+      "icon": {
+        "color": "color-text-gray"
       },
       "label": {
-        "font-size": "font-size-md",
         "color": "color-text-secondary"
       },
       "description": {
-        "font-size": "font-size-sm",
         "color": "color-text-tertiary"
       },
       "connector": {
-        "border-color": "color-border",
+        "border-radius": "radius-full",
+        "background-color": "color-background-gray",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       }
     },
     "variants": {
       "orientation": {
-        "horizontal": {},
-        "vertical": {
+        "horizontal": {
           "step": {
-            "padding-bottom": "spacing-lg"
+            "padding-inline": "spacing-xs"
+          }
+        },
+        "vertical": {}
+      },
+      "size": {
+        "sm": {
+          "indicator": {
+            "font-size": "font-size-xs"
+          },
+          "label": {
+            "font-size": "font-size-sm"
+          },
+          "description": {
+            "font-size": "font-size-xs"
+          }
+        },
+        "md": {
+          "indicator": {
+            "font-size": "font-size-sm"
+          },
+          "label": {
+            "font-size": "font-size-md"
+          },
+          "description": {
+            "font-size": "font-size-sm"
+          }
+        },
+        "lg": {
+          "indicator": {
+            "font-size": "font-size-md"
+          },
+          "label": {
+            "font-size": "font-size-lg"
+          },
+          "description": {
+            "font-size": "font-size-md"
           }
         }
       }
     },
+    "compoundVariants": [
+      {
+        "when": { "orientation": "horizontal", "size": "sm" },
+        "bindings": { "step": { "gap": "spacing-xs" } }
+      },
+      {
+        "when": { "orientation": "horizontal", "size": "md" },
+        "bindings": { "step": { "gap": "spacing-sm" } }
+      },
+      {
+        "when": { "orientation": "horizontal", "size": "lg" },
+        "bindings": { "step": { "gap": "spacing-sm" } }
+      },
+      {
+        "when": { "orientation": "vertical", "size": "sm" },
+        "bindings": { "step": { "gap": "spacing-sm", "padding-bottom": "spacing-xl" } }
+      },
+      {
+        "when": { "orientation": "vertical", "size": "md" },
+        "bindings": { "step": { "gap": "spacing-md", "padding-bottom": "spacing-2xl" } }
+      },
+      {
+        "when": { "orientation": "vertical", "size": "lg" },
+        "bindings": { "step": { "gap": "spacing-lg", "padding-bottom": "spacing-3xl" } }
+      }
+    ],
     "states": {
-      "focus-visible": {
-        "step": {
-          "outline-color": "color-focus-ring",
-          "outline-width": "outline-width-focus-ring",
-          "outline-offset": "outline-offset-focus-ring"
-        }
-      },
-      "invalid": {
-        "indicator": {
-          "border-color": "color-border-danger",
-          "color": "color-text-danger"
-        },
-        "label": {
-          "color": "color-text-danger"
-        }
-      },
-      "completed": {
-        "indicator": {
-          "background-color": "color-accent",
-          "color": "color-icon-on-accent"
-        },
-        "connector": {
-          "background-color": "color-accent"
-        },
-        "label": {
-          "color": "color-text-primary"
-        }
-      },
       "current": {
         "indicator": {
-          "background-color": "color-accent-muted",
-          "color": "color-text-on-muted"
+          "background-color": "color-accent",
+          "color": "color-text-on-accent"
+        },
+        "icon": {
+          "color": "color-icon-on-accent"
         },
         "label": {
           "color": "color-text-primary",
           "font-weight": "font-weight-medium"
         }
       },
+      "completed": {
+        "indicator": {
+          "background-color": "color-accent",
+          "color": "color-text-on-accent"
+        },
+        "icon": {
+          "color": "color-icon-on-accent"
+        },
+        "label": {
+          "color": "color-text-primary"
+        },
+        "connector": {
+          "background-color": "color-accent"
+        }
+      },
+      "invalid": {
+        "indicator": {
+          "background-color": "color-background-danger",
+          "color": "color-text-danger"
+        },
+        "icon": {
+          "color": "color-text-danger"
+        },
+        "label": {
+          "color": "color-text-danger"
+        }
+      },
       "hover": {
+        "stepIndicator": {
+          "overlay": "color-overlay-hover-on-accent"
+        }
+      },
+      "pressed": {
         "step": {
-          "overlay": "color-overlay-hover"
+          "scale": "scale-pressed"
+        },
+        "stepIndicator": {
+          "overlay": "color-overlay-pressed-on-accent"
+        }
+      },
+      "focus-visible": {
+        "step": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
         }
       }
     }
@@ -172,11 +264,13 @@
     "do": [
       "Keep labels to one or two words.",
       "Use 3 to 7 steps; more needs grouping.",
+      "Give every step an icon, or none.",
       "Show the step count in the page heading too (Step 2 of 4) when the Stepper is hidden on small screens."
     ],
     "dont": [
       "Do not use Tabs for a sequence the user must follow in order.",
-      "Do not use as navigation to steps the user has not reached."
+      "Do not use as navigation to steps the user has not reached.",
+      "Do not mix two sizes of Stepper on one screen."
     ]
   },
   "examples": [
@@ -186,7 +280,17 @@
     },
     {
       "title": "Vertical with descriptions",
-      "code": "<Stepper orientation=\"vertical\" current={0} steps={setupSteps} />"
+      "description": "Each label sits on its indicator's center line, with the description under it.",
+      "code": "<Stepper orientation=\"vertical\" current={1} steps={setupSteps} onStepSelect={goToStep} />"
+    },
+    {
+      "title": "With icons",
+      "description": "A step's icon replaces its number until the step is complete.",
+      "code": "<Stepper current={2} steps={iconSteps} onStepSelect={goToStep} />"
+    },
+    {
+      "title": "Small, in a side column",
+      "code": "<Stepper orientation=\"vertical\" size=\"sm\" current={1} steps={setupSteps} onStepSelect={goToStep} />"
     }
   ]
 }

@@ -7,7 +7,7 @@ import { pickerCopy } from "@/lib/picker-copy"
 import { sidebarDefaultPreview, sidebarPanelPreview } from "@/lib/sidebar-preview"
 import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
-import { importsFor, samplePhoto, sampleUser } from "@/lib/example-scope"
+import { importsFor, samplePhoto, sampleSteps, sampleUser, type SampleStep } from "@/lib/example-scope"
 
 export type Control =
   | {
@@ -361,8 +361,9 @@ const TEMPLATES: Record<string, Template> = {
     ],
   },
   avatar: {
-    // The code always names the avatar from the data it shows (alt={user.name}), the pattern an app copies. The photo
-    // switch sets src to a sample illustration; the initials (or the icon, soft variant only) stay as the fallback.
+    // The code always names the avatar from the data it shows (alt={user.name}), the pattern an app copies.
+    // The photo switch sets src to a sample illustration; the initials (or the icon, soft variant only) stay as the
+    // fallback.
     content: [toggle("photo", false), text("initials", "AL"), toggle("icon", false)],
     replaces: ["src"],
     build: (spec, v) => {
@@ -977,13 +978,18 @@ const TEMPLATES: Record<string, Template> = {
     build: (spec, v) => [el("Spinner", { ...propAttrs(spec, v, ["label"]), label: "Loading" })],
   },
   stepper: {
-    content: [],
+    // icons and descriptions pick one of the sample checkout flows in example-scope; the code under it declares it.
+    content: [toggle("icons", false), toggle("descriptions", false)],
     replaces: ["steps", "current", "onStepSelect"],
     propDefaults: { current: "1" },
     build: (spec, v) => [
       el("Stepper", {
         ...propAttrs(spec, v, ["steps", "current", "onStepSelect"]),
-        steps: { ref: "checkoutSteps" },
+        steps: {
+          ref: v.icons === true
+            ? (v.descriptions === true ? "detailedIconSteps" : "iconSteps")
+            : (v.descriptions === true ? "detailedSteps" : "checkoutSteps"),
+        },
         current: toNumber(v.current) ?? 1,
         onStepSelect: { ref: "goToStep" },
       }),
@@ -1212,8 +1218,8 @@ export const hasPreview = (name: string) => name in TEMPLATES
 // The panel only shows a prop when changing it changes what the preview shows. These props stay in the Props table
 // and the spec, but have no panel control, and the preview uses their spec default:
 // - form-only: name, the submitted value, the field id and the button type act on submit, not on screen;
-// - assistive tech only: alt, the spinner label, decorative and headingLevel change what is announced (the code
-//   prints alt and the spinner label anyway, see the templates);
+// - assistive tech only: alt, the spinner label, decorative and headingLevel change what is announced
+//   (the templates still print alt and the spinner label in the code);
 // - no visible change in a demo: modal, loop, readOnly, required on controls without a marker, asChild;
 // - colSpan: the preview table has no cell to span.
 // required stays on Field and Label, which show it with a marker; input type stays (password and number look different).
@@ -1368,9 +1374,22 @@ export function variantTrees(spec: ComponentSpec, prop: string, lang: Lang = "en
   }))
 }
 
+// A Stepper sample flow as code: one step per line, its icon as an element.
+function stepsDeclaration(name: string, steps: SampleStep[]): string {
+  const step = ({ id, label, description, icon }: SampleStep) => {
+    const fields = [`id: ${JSON.stringify(id)}`, `label: ${JSON.stringify(label)}`]
+    if (description) fields.push(`description: ${JSON.stringify(description)}`)
+    if (icon) fields.push(`icon: <${icon} size={16} />`)
+    return `  { ${fields.join(", ")} },`
+  }
+  return [`const ${name} = [`, ...steps.map(step), "]"].join("\n")
+}
+
 /** The code shown under the preview: imports, any data or state the tree reads, then the JSX. */
 export function previewCode(tree: JsxNode[]): string {
   const roots = new Set([...refsIn(tree)].map((ref) => ref.split(".")[0]))
+  const stepSets = Object.keys(sampleSteps).filter((name) => roots.has(name))
+  const stepIcons = stepSets.flatMap((name) => sampleSteps[name].flatMap((step) => (step.icon ? [step.icon] : [])))
   const usesState = roots.has("open") || roots.has("commandOpen") || roots.has("openCommand") || roots.has("destination") || roots.has("menuPinned") || roots.has("menuSort")
   const setup = [
     ...(roots.has("destination") ? [
@@ -1390,10 +1409,12 @@ export function previewCode(tree: JsxNode[]): string {
     ...(roots.has("dismissAlert") ? [`const dismissAlert = () => { /* Remove the alert from application state. */ }`] : []),
     ...(roots.has("selectCommand") ? [`const selectCommand = (value: string) => { /* Run the selected action. */ }`] : []),
     ...(roots.has("createProject") ? [`const createProject = () => { /* Create a project in your application. */ }`] : []),
+    ...stepSets.map((name) => stepsDeclaration(name, sampleSteps[name])),
+    ...(roots.has("goToStep") ? [`const goToStep = (index: number) => { /* Show that step of the flow. */ }`] : []),
   ]
   return [
     ...(roots.has("viLocale") ? ['import { vi as viLocale } from "react-day-picker/locale"'] : []),
     ...(usesState ? [roots.has("destination") ? 'import { useState, type MouseEvent } from "react"' : 'import { useState } from "react"'] : []),
-    ...importsFor(namesIn(tree)), "", ...(setup.length ? [...setup, ""] : []), printJsx(tree),
+    ...importsFor([...namesIn(tree), ...stepIcons]), "", ...(setup.length ? [...setup, ""] : []), printJsx(tree),
   ].join("\n")
 }
