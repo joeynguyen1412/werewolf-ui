@@ -1012,3 +1012,9 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - NumberInput moves from its draft spec into `components/number-input.spec.json` with a handwritten registry component and docs page. The editable control remains `type="text"`; locale parsing and formatting use `Intl.NumberFormat`, while the submitted form value is an unformatted number.
 - Arrow keys and the step buttons use `step`; PageUp and PageDown use `largeStep`; Home and End go to configured bounds. Values clamp and round on commit. Invalid input keeps its text visible and does not call `onValueChange`; clearing reports `null`.
 - The component reuses the registry Button for named, non-tab-stop step controls. No token or native platform output changes.
+
+## 2026-10-15: Stepper Wave 1 implementation (pending review)
+
+- The Stepper spec moves from `components/drafts/` to `components/` with its registry component and docs page. The ordered list marks the current step with `aria-current="step"`; completed steps are named buttons that call `onStepSelect`, and upcoming steps stay out of the tab order.
+- Step state names are included in accessible text. Error status overrides a step's computed visual state while the current index remains identified with `aria-current`.
+- Completed state uses `data-completed` styling, not `aria-checked`, because a flow step is not a checkable control. The spec schema and token binding helper recognize this component state.

@@ -1,5 +1,5 @@
 {
-  "$schema": "../spec.schema.json",
+  "$schema": "./spec.schema.json",
   "name": "stepper",
   "title": "Stepper",
   "description": "Shows the steps of a flow in order and where the user is (checkout, onboarding, setup). Completed steps are buttons that go back to that step; upcoming steps cannot be reached from here. Use Tabs for switching views, not for a sequence.",
@@ -36,8 +36,8 @@
   "props": {
     "steps": {
       "type": "object",
-      "tsType": "{ id: string; label: string; description?: string; status?: \"error\" }[]",
-      "description": "The steps in order. status error overrides the computed state of that step.",
+      "tsType": "{ id: string; label: string; description?: string; status?: \"error\"; icon?: React.ReactNode }[]",
+      "description": "The steps in order. icon replaces the number in a current or upcoming step. status error overrides the computed visual state of that step.",
       "required": true
     },
     "current": {
@@ -57,7 +57,7 @@
     "onStepSelect": {
       "type": "function",
       "tsType": "(index: number) => void",
-      "description": "Called with the index when a completed step is activated, to go back to it. Completed steps are buttons; without it they still render as buttons but the app must handle navigation (the type requires it when any step is completed)."
+      "description": "Called with the index when a completed step is activated, to go back to it. Required by the type when current is greater than zero, because an earlier step can be activated."
     },
     "statusLabels": {
       "type": "object",
@@ -75,16 +75,17 @@
     "current",
     "focus-visible",
     "invalid",
-    "checked",
+    "completed",
     "hover"
   ],
   "stateAttributes": {
-    "invalid": "data-error"
+    "invalid": "data-error",
+    "current": "data-current",
+    "completed": "data-completed"
   },
   "tokens": {
     "base": {
       "root": {
-        "gap": "spacing-sm",
         "font-family": "font-family-sans"
       },
       "indicator": {
@@ -106,21 +107,17 @@
         "color": "color-text-tertiary"
       },
       "connector": {
-        "background-color": "color-border",
+        "border-color": "color-border",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       }
     },
     "variants": {
       "orientation": {
-        "horizontal": {
-          "root": {
-            "column-gap": "spacing-md"
-          }
-        },
+        "horizontal": {},
         "vertical": {
-          "root": {
-            "row-gap": "spacing-lg"
+          "step": {
+            "padding-bottom": "spacing-lg"
           }
         }
       }
@@ -142,10 +139,9 @@
           "color": "color-text-danger"
         }
       },
-      "checked": {
+      "completed": {
         "indicator": {
           "background-color": "color-accent",
-          "border-color": "color-accent",
           "color": "color-icon-on-accent"
         },
         "connector": {
@@ -158,7 +154,6 @@
       "current": {
         "indicator": {
           "background-color": "color-accent-muted",
-          "border-color": "color-accent",
           "color": "color-text-on-muted"
         },
         "label": {
@@ -187,11 +182,11 @@
   "examples": [
     {
       "title": "Checkout",
-      "code": "<Stepper\n  current={1}\n  steps={[\n    { id: \"cart\", label: \"Cart\" },\n    { id: \"shipping\", label: \"Shipping\" },\n    { id: \"payment\", label: \"Payment\" },\n  ]}\n/>"
+      "code": "<Stepper current={1} steps={checkoutSteps} onStepSelect={goToStep} />"
     },
     {
       "title": "Vertical with descriptions",
-      "code": "<Stepper\n  orientation=\"vertical\"\n  current={0}\n  steps={[\n    { id: \"account\", label: \"Account\", description: \"Email and password\" },\n    { id: \"team\", label: \"Team\", description: \"Invite people\" },\n  ]}\n/>"
+      "code": "<Stepper orientation=\"vertical\" current={0} steps={setupSteps} />"
     }
   ]
 }

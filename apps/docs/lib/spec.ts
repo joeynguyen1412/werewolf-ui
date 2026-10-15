@@ -63,6 +63,7 @@ export const STATE_VARIANT: Record<string, string> = {
   // every other part reads a data attribute the component sets on its root (stateAttributes: data-read-only).
   // The step or item the user is on. The component sets data-current next to aria-current.
   current: "data-current:",
+  completed: "data-completed:",
 }
 
 // Parts rendered in a portal (a Popover or Sheet panel), outside the root that carries the state attribute. The
