@@ -2,7 +2,11 @@
 
 import * as React from "react"
 
-/** Keep sticky navigation aligned when language, pointer type or viewport changes the header height. */
+/**
+ * The safe area insets pad the header itself, on top of the row padding inside it, so the controls clear a notch or
+ * rounded corner when the page sets viewport-fit=cover.
+ *
+ * Keep sticky navigation aligned when language, pointer type or viewport changes the header height. */
 export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
   const header = React.useRef<HTMLElement>(null)
   React.useEffect(() => {
@@ -18,5 +22,5 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
       document.documentElement.style.removeProperty("--site-header-height")
     }
   }, [])
-  return <header ref={header} className="sticky top-0 z-sticky border-b border-border bg-background-page">{children}</header>
+  return <header ref={header} className="sticky top-0 z-sticky border-b border-border bg-background-page pt-safe-top pl-safe-left pr-safe-right">{children}</header>
 }

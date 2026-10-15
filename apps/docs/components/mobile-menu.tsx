@@ -11,7 +11,7 @@ import type { Dictionary } from "@/lib/dictionaries"
 import { localePath, type Lang } from "@/lib/i18n"
 import { SiteNav } from "./site-nav"
 
-/** Below xl the section links live in a sheet. */
+/** Below xl the section links live in a sheet. It opens from inside the sticky header, so it sits on z-popover. */
 export function MobileMenu({ lang, dict }: { lang: Lang; dict: Dictionary }) {
   const [open, setOpen] = React.useState(false)
   const pathname = usePathname()
@@ -25,7 +25,7 @@ export function MobileMenu({ lang, dict }: { lang: Lang; dict: Dictionary }) {
           <IconList size={16} />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" size="sm" className="w-panel-popover">
+      <SheetContent side="left" size="sm" className="z-popover w-panel-popover">
         <SheetTitle>{dict.site.name}</SheetTitle>
         <SheetDescription className="sr-only">{dict.site.mainNavigation}</SheetDescription>
         <SiteNav lang={lang} dict={dict.header} label={dict.site.mainNavigation} onNavigate={() => setOpen(false)} />
