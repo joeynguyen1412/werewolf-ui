@@ -1,6 +1,6 @@
 # Wave 1 audit
 
-Status: decided by Joey on 2026-10-15. The audit started from `origin/main` at `4bb3e64` and specs were rebased on `e527b40`; PRs #159 and #160 are now on `main`. z-index, safe-area spacing, panel widths and chart role aliases are implemented there. Unimplemented component specs remain in `components/drafts/` until their components are in the registry (the registry build requires a component for every spec in `components/`). Rating is implemented with its registry entry, docs and tests in this pull request; its spec remains draft pending review.
+Status: decided by Joey on 2026-10-15. The audit started from `origin/main` at `4bb3e64` and specs were rebased on `e527b40`; PRs #159 and #160 are now on `main`. z-index, safe-area spacing, panel widths and chart role aliases are implemented there. Unimplemented component specs remain in `components/drafts/` until their components are in the registry (the registry build requires a component for every spec in `components/`). Rating is implemented with its registry entry, docs and tests in this pull request; its spec moved from `components/drafts/rating.spec.json` to `components/rating.spec.json`, with `status` draft like every other spec in `components/`.
 
 Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md](../component-backlog.md). Evidence is code and tests on `main`.
 

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import * as React from "react"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -143,6 +144,36 @@ describe("Rating", () => {
     }
   })
 
+  test("Home and End move focus to the new value when controlled", async () => {
+    const container = document.createElement("div")
+    document.body.append(container)
+    const root: Root = createRoot(container)
+    function Controlled() {
+      const [value, setValue] = React.useState(3)
+      return <Rating aria-label="Score" value={value} onValueChange={setValue} />
+    }
+    try {
+      await act(async () => root.render(<Controlled />))
+      const selected = container.querySelector<HTMLButtonElement>('[role="radio"][value="3"]')!
+      selected.focus()
+      await act(async () => {
+        selected.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true }))
+        await new Promise((resolve) => setTimeout(resolve, 0))
+      })
+      expect(document.activeElement?.getAttribute("value")).toBe("5")
+      expect(document.activeElement?.getAttribute("aria-checked")).toBe("true")
+      await act(async () => {
+        document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true, cancelable: true }))
+        await new Promise((resolve) => setTimeout(resolve, 0))
+      })
+      expect(document.activeElement?.getAttribute("value")).toBe("1")
+      expect(document.activeElement?.getAttribute("aria-checked")).toBe("true")
+    } finally {
+      await act(async () => root.unmount())
+      container.remove()
+    }
+  })
+
   test("Home and End select the lowest and highest allowed values", async () => {
     const values: number[] = []
     const container = document.createElement("div")
@@ -159,6 +190,7 @@ describe("Rating", () => {
       expect(values).toEqual([0.5])
       expect(container.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute("value")).toBe("0.5")
       expect(document.activeElement).toBe(container.querySelector('[role="radio"][value="0.5"]'))
+      expect([...container.querySelectorAll('[role="radio"]')].filter((radio) => radio.getAttribute("tabindex") === "0").map((radio) => radio.getAttribute("value"))).toEqual(["0.5"])
 
       const lowest = container.querySelector<HTMLButtonElement>('[role="radio"][aria-checked="true"]')!
       await act(async () => {
@@ -168,6 +200,7 @@ describe("Rating", () => {
       expect(values).toEqual([0.5, 5])
       expect(container.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute("value")).toBe("5")
       expect(document.activeElement).toBe(container.querySelector('[role="radio"][value="5"]'))
+      expect([...container.querySelectorAll('[role="radio"]')].filter((radio) => radio.getAttribute("tabindex") === "0").map((radio) => radio.getAttribute("value"))).toEqual(["5"])
     } finally {
       await act(async () => root.unmount())
       container.remove()

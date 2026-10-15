@@ -277,8 +277,13 @@ function Rating({
         rootProps.onKeyDownCapture?.(event)
         if (event.defaultPrevented) return
         if (event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
-        if (event.key === "Home") commit(values[0])
-        if (event.key === "End") commit(values[values.length - 1])
+        if (event.key !== "Home" && event.key !== "End") return
+        if (disabled) return
+        event.preventDefault()
+        const next = event.key === "Home" ? values[0] : values[values.length - 1]
+        commit(next)
+        // Roving tabindex: focus follows the new value so the next Tab stop and arrow keys start from it.
+        rootRef.current?.querySelector<HTMLElement>(`[data-slot="rating-option"][value="${next}"]`)?.focus()
       }}
       data-slot="rating"
       onPointerLeave={(event) => {
