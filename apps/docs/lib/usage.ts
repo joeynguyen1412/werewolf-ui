@@ -306,6 +306,16 @@ export const usage: Record<string, Usage> = {
       "Picking several options. Use Checkbox.",
     ],
   },
+  rating: {
+    when: [
+      "Collect a short score, such as a product review, in whole or half-star steps.",
+      "Show a read-only score with an accessible value for assistive technology.",
+    ],
+    whenNot: [
+      "Collect more than ten choices. Use Slider or NumberInput.",
+      "Ask a yes or no question. Use a checkbox or Switch.",
+    ],
+  },
   select: {
     when: [
       "Pick one value from a known list of options, such as the role of a team member.",

@@ -25,6 +25,7 @@ const HUES: Record<string, string> = {
 };
 
 const vi: PreviewLabels = {
+  rating: { display: { false: "Nhập điểm", true: "Chỉ xem" } },
   sidebar: { variant: { default: "Mặc định", panel: "Panel có logo" } },
   "toggle-group": {
     type: { single: "Một lựa chọn", multiple: "Nhiều lựa chọn" },

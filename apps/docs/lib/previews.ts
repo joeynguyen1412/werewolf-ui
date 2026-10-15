@@ -62,6 +62,7 @@ const WEEK_START = { "0": "Sunday", "1": "Monday" }
 const SIDE_OFFSET = { "4": "4 px", "8": "8 px", "12": "12 px" } // spacing-xs, spacing-sm, spacing-md
 
 export const PREVIEW_LABELS: Record<string, Record<string, Record<string, string>>> = {
+  rating: { display: { false: "Input", true: "Display" } },
   sidebar: { variant: { default: "Default", panel: "Panel with logo" } },
   "toggle-group": {
     type: { single: "One option", multiple: "Several options" },
@@ -629,6 +630,25 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  rating: {
+    content: [toggle("display", false)],
+    build: (spec, v) => {
+      const { size, allowHalf, disabled } = propAttrs(spec, v, ["value", "defaultValue"])
+      const display = v.display === true
+      const half = allowHalf === true
+      return [
+        el("Rating", {
+          "aria-label": display ? "Customer rating" : "Your rating",
+          defaultValue: half ? 3.5 : 4,
+          value: display ? 4.5 : undefined,
+          size,
+          allowHalf: half || undefined,
+          disabled: disabled || undefined,
+          readOnly: display || undefined,
+        }),
+      ]
+    },
+  },
   select: {
     // Same a11y pattern as Input: a visible label linked to the trigger, and invalid adds linked error text.
     content: [text("label", "Role"), toggle("groups", false), toggle("aria-invalid", false)],
@@ -1147,6 +1167,7 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   input: new Set(["readOnly"]),
   popover: new Set(["modal"]),
   "radio-group": new Set(["name", "required"]),
+  rating: new Set(["value", "defaultValue", "onValueChange", "name", "required", "itemLabel", "valueText", "locale", "readOnly"]),
   select: new Set(["name", "required"]),
   separator: new Set(["decorative"]),
   skeleton: new Set(["label"]),

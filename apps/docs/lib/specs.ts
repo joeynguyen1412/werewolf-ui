@@ -30,6 +30,7 @@ import paginationSpec from "@/specs/pagination.spec.json"
 import popoverSpec from "@/specs/popover.spec.json"
 import progressSpec from "@/specs/progress.spec.json"
 import radioGroupSpec from "@/specs/radio-group.spec.json"
+import ratingSpec from "@/specs/rating.spec.json"
 import selectSpec from "@/specs/select.spec.json"
 import separatorSpec from "@/specs/separator.spec.json"
 import sheetSpec from "@/specs/sheet.spec.json"
@@ -79,6 +80,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   popover: popoverSpec as ComponentSpec,
   progress: progressSpec as ComponentSpec,
   "radio-group": radioGroupSpec as ComponentSpec,
+  rating: ratingSpec as ComponentSpec,
   select: selectSpec as ComponentSpec,
   separator: separatorSpec as ComponentSpec,
   // Schema tests validate the compound-corner JSON; the intersection preserves its inferred union and the docs interface.
