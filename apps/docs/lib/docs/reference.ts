@@ -156,7 +156,7 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
             head: [t.name, t.type, t.values, t.defaultColumn, t.description],
             rows: props.map(([name, p]) => [
               `\`${name}\`${p.required ? ` (${t.requiredMark})` : ""}`,
-              `\`${p.type}\``,
+              `\`${p.tsType ?? p.type}\``,
               p.values?.length ? p.values.map((v) => `\`${v}\``).join(", ") : "",
               p.default === undefined ? "" : `\`${String(p.default)}\``,
               p.description,

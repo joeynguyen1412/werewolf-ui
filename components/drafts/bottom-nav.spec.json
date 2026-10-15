@@ -1,0 +1,140 @@
+{
+  "$schema": "../spec.schema.json",
+  "name": "bottom-nav",
+  "title": "BottomNav",
+  "description": "The tab bar fixed to the bottom of the screen below md, with 3 to 5 top-level destinations. It is separate from Sidebar: no shared item list; an app that has both renders its own items in each. Safe area: the bar pads its bottom by env(safe-area-inset-bottom), which needs viewport-fit=cover in the page viewport meta and falls back to 0px. Once the token PR lands it binds padding-bottom to spacing-safe-bottom (added to its own padding, not max) and z-index to z-index-sticky.",
+  "status": "draft",
+  "element": "nav",
+  "a11y": {
+    "role": "navigation",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves between destinations (links), in order."
+      },
+      {
+        "keys": "Enter",
+        "action": "Follows the link."
+      }
+    ],
+    "notes": [
+      "A nav landmark named by label. Items are links, not tabs: no role tab and no arrow-key roving.",
+      "The active item has aria-current=\"page\" and uses the Filled icon (DESIGN 9.1).",
+      "Every item shows a text label; icon-only bars are not allowed.",
+      "A count Badge adds its number to the accessible name, through countLabel."
+    ]
+  },
+  "anatomy": {
+    "root": "Fixed bar on the material-thin surface, hidden from md up.",
+    "item": "One destination: 20px icon over a font-size-xs label, at least size-target-min tall.",
+    "icon": "The 20px Tabler icon, Filled when active.",
+    "label": "The item text.",
+    "badge": "Optional count Badge on the icon."
+  },
+  "props": {
+    "label": {
+      "type": "string",
+      "description": "Accessible name of the nav landmark. Vietnamese: Chính.",
+      "default": "Main"
+    },
+    "countLabel": {
+      "type": "function",
+      "description": "Names an item that shows a count, replacing its accessible name: (label, count) => `${label}, ${count} new` by default. Vietnamese: `${label}, ${count} mục mới`. Optional."
+    },
+    "value": {
+      "type": "string",
+      "description": "The active destination id when the app drives it; otherwise items use active. Hidden from md up (layout only)."
+    }
+  },
+  "slots": {
+    "children": {
+      "description": "3 to 5 BottomNavItem with href (or asChild), icon, label, optional count and active.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "pressed",
+    "focus-visible",
+    "selected",
+    "hover"
+  ],
+  "stateAttributes": {
+    "selected": "data-active"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-material-thin",
+        "border-color": "color-border",
+        "padding-inline": "spacing-sm",
+        "border-top-width": "border-width"
+      },
+      "item": {
+        "min-height": "size-target-min",
+        "gap": "spacing-xs",
+        "border-radius": "radius-element",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard",
+        "padding-inline": "spacing-xs",
+        "padding-block": "spacing-xs"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "label": {
+        "font-size": "font-size-xs",
+        "font-family": "font-family-sans",
+        "color": "color-text-secondary",
+        "font-weight": "font-weight-medium"
+      }
+    },
+    "states": {
+      "pressed": {
+        "item": {
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
+        }
+      },
+      "focus-visible": {
+        "item": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "selected": {
+        "item": {
+          "background-color": "color-accent-muted"
+        },
+        "icon": {
+          "color": "color-icon-accent"
+        },
+        "label": {
+          "color": "color-text-on-muted"
+        }
+      },
+      "hover": {
+        "item": {
+          "overlay": "color-overlay-hover"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use 3 to 5 destinations with short labels.",
+      "Pad page content so the bar never covers the last row."
+    ],
+    "dont": [
+      "Do not put actions (Create, Share) in the bar; use a Button.",
+      "Do not show it next to an open Sidebar."
+    ]
+  },
+  "examples": [
+    {
+      "title": "App tabs",
+      "code": "<BottomNav label=\"Main\">\n  <BottomNavItem href=\"/\" icon={<IconHome size={20} />} label=\"Home\" active />\n  <BottomNavItem href=\"/search\" icon={<IconSearch size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"/inbox\" icon={<IconInbox size={20} />} label=\"Inbox\" count={3} />\n</BottomNav>"
+    }
+  ]
+}

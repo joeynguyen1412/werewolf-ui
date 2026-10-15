@@ -485,7 +485,7 @@ function PropsSection({ spec }: { spec: ComponentSpec }) {
                     {name}
                     {prop.required && <span className="text-text-tertiary"> {t.requiredMark}</span>}
                   </td>
-                  <td className="py-sm pr-lg font-mono text-xs text-text-secondary">{prop.type}</td>
+                  <td className="py-sm pr-lg font-mono text-xs text-text-secondary">{prop.tsType ?? prop.type}</td>
                   <td className="py-sm pr-lg font-mono text-xs text-text-secondary">
                     {prop.values?.join(" | ") ?? "-"}
                   </td>

@@ -1,0 +1,203 @@
+{
+  "$schema": "../spec.schema.json",
+  "name": "rating",
+  "title": "Rating",
+  "description": "Picks or shows a score on a short scale of stars (reviews, feedback), in whole or half steps. As an input it is a radio group of the allowed values; as a display (readOnly) it is an image with a text value.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "radiogroup",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Focuses the checked value, or the lowest one when empty."
+      },
+      {
+        "keys": "ArrowRight / ArrowUp",
+        "action": "Next value: plus 1, or plus 0.5 with allowHalf (reversed for left and right in RTL)."
+      },
+      {
+        "keys": "ArrowLeft / ArrowDown",
+        "action": "Previous value: minus 1, or minus 0.5 with allowHalf."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Lowest or highest value."
+      }
+    ],
+    "notes": [
+      "Each allowed value is a radio named by itemLabel with a locale-formatted number: 3.5 of 5 stars (EN), 3,5 trên 5 sao (VI).",
+      "Half stars: one star icon per star. For a half value its first half is filled with color-warning and its second half stays outline; in RTL the fill starts from the right. Never compose two half icons.",
+      "Choosing the current value again keeps it. There is no reset to 0 by re-clicking; the app offers its own clear action if it needs one.",
+      "readOnly renders role img with aria-label from valueText instead of a radio group, and nothing is focusable.",
+      "Hover previews the value up to the pointer (to the half under it with allowHalf) without changing it.",
+      "Color is not the only cue: the filled shape differs from the outline."
+    ]
+  },
+  "anatomy": {
+    "root": "The radio group (or img when readOnly), a row of stars.",
+    "item": "One star radio, with a size-target-min hit area.",
+    "icon": "The star icon: outline when off, Filled when on, and for a half value one icon whose first half is filled (clipped fill), from the right in RTL. The fill uses the same color as the outline (currentColor)."
+  },
+  "props": {
+    "value": {
+      "type": "number",
+      "description": "Selected value when controlled: 0 for none, then whole steps, or half steps with allowHalf."
+    },
+    "defaultValue": {
+      "type": "number",
+      "description": "Initial value when uncontrolled.",
+      "default": 0
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "Called with the new value."
+    },
+    "max": {
+      "type": "number",
+      "description": "Number of stars.",
+      "default": 5
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "Star size: 16px in sm and md, 20px in lg, hit area always size-target-min."
+    },
+    "readOnly": {
+      "type": "boolean",
+      "description": "Display only: role img, no focus, no hover.",
+      "default": false
+    },
+    "disabled": {
+      "type": "boolean",
+      "description": "Disabled look, no interaction.",
+      "default": false
+    },
+    "name": {
+      "type": "string",
+      "description": "Form field name."
+    },
+    "required": {
+      "type": "boolean",
+      "description": "At least 1 must be picked.",
+      "default": false
+    },
+    "itemLabel": {
+      "type": "function",
+      "tsType": "(value: number, max: number) => string",
+      "description": "Accessible name of each value, with the number formatted for the locale. Default EN `{value} of {max} stars` (3.5 of 5 stars); VI `{value} trên {max} sao` (3,5 trên 5 sao)."
+    },
+    "valueText": {
+      "type": "function",
+      "tsType": "(value: number, max: number) => string",
+      "description": "Accessible name in readOnly, with the number formatted for the locale. Default EN `Rated {value} of {max} stars`; VI `Đánh giá {value} trên {max} sao`; for 0 EN `Not rated`, VI `Chưa có đánh giá`."
+    },
+    "allowHalf": {
+      "type": "boolean",
+      "description": "Allow half values (0.5, 1.5, ...). Arrow keys and the pointer then move in steps of 0.5.",
+      "default": false
+    },
+    "locale": {
+      "type": "string",
+      "description": "BCP 47 locale for the numbers in the labels. Defaults to the document language."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "focus-visible",
+    "checked",
+    "disabled",
+    "checked+hover",
+    "checked+disabled",
+    "read-only"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "gap": "spacing-xs"
+      },
+      "icon": {
+        "color": "color-icon-secondary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "item": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min",
+        "border-radius": "radius-inner"
+      }
+    },
+    "states": {
+      "hover": {
+        "icon": {
+          "color": "color-warning"
+        }
+      },
+      "focus-visible": {
+        "item": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "checked": {
+        "icon": {
+          "color": "color-warning"
+        }
+      },
+      "disabled": {
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      },
+      "checked+hover": {
+        "icon": {
+          "color": "color-warning"
+        }
+      },
+      "checked+disabled": {
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      },
+      "read-only": {
+        "item": {
+          "min-height": "size-target-min"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Show the number next to a readOnly rating (4.6) and the review count.",
+      "Use Field for a label and an error."
+    ],
+    "dont": [
+      "Do not use for more than 10 levels; use Slider or NumberInput.",
+      "Do not use for a yes or no choice."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Input",
+      "code": "<Field label=\"Your rating\">\n  <Rating defaultValue={0} />\n</Field>"
+    },
+    {
+      "title": "Display",
+      "code": "<Rating value={4} readOnly />"
+    },
+    {
+      "title": "Half stars",
+      "code": "<Rating defaultValue={3.5} allowHalf />"
+    }
+  ],
+  "stateAttributes": {
+    "read-only": "data-readonly"
+  }
+}

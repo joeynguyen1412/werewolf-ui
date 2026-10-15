@@ -1,7 +1,9 @@
 // Types for components/<name>.spec.json (schema: components/spec.schema.json) and the token -> class mapping.
 
 export type PropSpec = {
-  type: "enum" | "boolean" | "string" | "number" | "node" | "function"
+  type: "enum" | "boolean" | "string" | "number" | "node" | "function" | "object"
+  /** The exact TypeScript type when type alone cannot say it, e.g. "Date | DateRange". */
+  tsType?: string
   description: string
   values?: string[]
   default?: unknown
@@ -56,6 +58,10 @@ export const STATE_VARIANT: Record<string, string> = {
   // A checkbox (or switch) that is on, or partly on. aria-checked="true" and aria-checked="mixed", set by the primitive.
   checked: "aria-checked:",
   indeterminate: "aria-[checked=mixed]:",
+  // A field the user can read but not change: the native :read-only of an input.
+  "read-only": "read-only:",
+  // The step or item the user is on. The component sets data-current next to aria-current.
+  current: "data-current:",
 }
 
 // Parts rendered in a portal (a Popover or Sheet panel), outside the root that carries the state attribute. The
@@ -122,6 +128,11 @@ const PART_VARIANT: Record<string, string> = {
   // Sidebar: the icon of the current page's item (classes land on the item).
   currentIcon: "[&_svg]:",
   step: "",
+  // NumberInput: the text field inside the group. Stepper: the line between two step indicators.
+  input: "",
+  connector: "",
+  decrement: "",
+  increment: "",
   ellipsis: "",
   // Combobox: the text shown when nothing matches.
   empty: "",
@@ -176,6 +187,9 @@ export function utilityFor(property: string, token: string): string {
   switch (property) {
     case "background-color":
       return `bg-${strip(token, "color-")}`
+    // ScrollArea: the native scrollbar thumb color on a transparent track.
+    case "scrollbar-color":
+      return `[scrollbar-color:var(--${token})_transparent]`
     case "color":
       return `text-${strip(token, "color-")}`
     case "border-color":

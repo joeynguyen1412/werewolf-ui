@@ -10,7 +10,15 @@ import { buildTokens, repoRoot } from "./helpers/tokens"
 const specDir = path.join(repoRoot, "components")
 const schema = JSON.parse(fs.readFileSync(path.join(specDir, "spec.schema.json"), "utf8"))
 const specFiles = fs.readdirSync(specDir).filter((f) => f.endsWith(".spec.json"))
-const specs = specFiles.map((file) => ({ file, spec: JSON.parse(fs.readFileSync(path.join(specDir, file), "utf8")) as ComponentSpec }))
+// Draft specs for components that have no registry code yet. They follow the same rules, but the registry
+// build and the docs pages only read components/*.spec.json, so a spec moves up when its component lands.
+const draftDir = path.join(specDir, "drafts")
+const draftFiles = fs.existsSync(draftDir) ? fs.readdirSync(draftDir).filter((f) => f.endsWith(".spec.json")) : []
+const read = (dir: string, file: string) => JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as ComponentSpec
+const specs = [
+  ...specFiles.map((file) => ({ file, spec: read(specDir, file) })),
+  ...draftFiles.map((file) => ({ file: `drafts/${file}`, spec: read(draftDir, file) })),
+]
 
 let tokens: { dark: Record<string, string>; light: Record<string, string> }
 beforeAll(async () => {
@@ -35,6 +43,17 @@ test("every state with a class variant is a schema state, and every one is used 
   }
 })
 
+test("draft specs are status draft and have no registry component yet", () => {
+  const registry = JSON.parse(fs.readFileSync(path.join(repoRoot, "registry.json"), "utf8")) as { items: { name: string }[] }
+  const names = new Set(registry.items.map((item) => item.name))
+  for (const file of draftFiles) {
+    const spec = read(draftDir, file)
+    expect(spec.status, file).toBe("draft")
+    expect(names.has(spec.name), `${file}: move the spec to components/ once the component is in the registry`).toBe(false)
+    expect(specFiles, file).not.toContain(file)
+  }
+})
+
 test("there is at least one spec", () => {
   expect(specFiles).toContain("button.spec.json")
 })
@@ -48,7 +67,7 @@ describe.each(specs)("$file", ({ file, spec }) => {
   })
 
   test("name matches the file name", () => {
-    expect(file).toBe(`${spec.name}.spec.json`)
+    expect(path.basename(file)).toBe(`${spec.name}.spec.json`)
   })
 
   test("every bound token exists in both modes", () => {

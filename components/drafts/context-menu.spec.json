@@ -1,0 +1,182 @@
+{
+  "$schema": "../spec.schema.json",
+  "name": "context-menu",
+  "title": "ContextMenu",
+  "description": "A menu that opens at the pointer on right click, on the keyboard context menu keys, or on a touch long press over an area, with the same items, groups, checkbox and radio items, shortcuts and destructive style as DropdownMenu. Every action in it must also be reachable another way.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "menu",
+    "keyboard": [
+      {
+        "keys": "Shift+F10 / ContextMenu key",
+        "action": "Opens the menu for the focused trigger area."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "action": "Moves between items."
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "Activates the item."
+      },
+      {
+        "keys": "ArrowRight / ArrowLeft",
+        "action": "Opens or closes a submenu."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the menu and returns focus to the trigger area."
+      },
+      {
+        "keys": "Type a letter",
+        "action": "Moves to the next item starting with it."
+      }
+    ],
+    "notes": [
+      "Items are the DropdownMenu item parts (shared styles and keyboard), exported under ContextMenu names.",
+      "The trigger area must be focusable (tabIndex 0 with an accessible name) for keyboard users.",
+      "The menu is positioned at the pointer, or at the trigger's start when opened from the keyboard.",
+      "Touch: a long press (about 500ms without moving more than a few px) opens the menu at the touch point. The component implements it itself because iOS Safari does not fire contextmenu on long press. If a native contextmenu event follows the long press, it is ignored so the menu does not open twice.",
+      "Mouse and keyboard stay for devices with them attached: right click, Shift+F10 and the Menu key.",
+      "The trigger area sets -webkit-touch-callout: none and user-select: none so the browser callout and text selection do not fight the long press."
+    ]
+  },
+  "anatomy": {
+    "root": "ContextMenu: holds open state.",
+    "trigger": "ContextMenuTrigger: the area that listens for right click.",
+    "content": "ContextMenuContent: the same floating list as DropdownMenuContent (binds to z-index-popover once the token PR lands).",
+    "item": "ContextMenuItem: same as DropdownMenuItem.",
+    "icon": "The leading icon of an item, as in DropdownMenu.",
+    "destructive": "A destructive ContextMenuItem, as in DropdownMenu.",
+    "destructiveIcon": "The leading icon of a destructive item, in the danger text color.",
+    "indicator": "The check or radio dot of a checkbox or radio item, as in DropdownMenu.",
+    "groupLabel": "ContextMenuLabel: a group heading, as in DropdownMenu.",
+    "separator": "ContextMenuSeparator: a line between groups, as in DropdownMenu.",
+    "shortcut": "ContextMenuShortcut: the shortcut hint, as in DropdownMenu."
+  },
+  "props": {
+    "onOpenChange": {
+      "type": "function",
+      "description": "Called when it opens or closes."
+    },
+    "modal": {
+      "type": "boolean",
+      "description": "Block outside interaction while open.",
+      "default": true
+    },
+    "disabled": {
+      "type": "boolean",
+      "description": "On the trigger: right click shows the browser menu instead.",
+      "default": false
+    },
+    "longPressDelay": {
+      "type": "number",
+      "description": "Milliseconds a touch must be held before the menu opens.",
+      "default": 500
+    }
+  },
+  "slots": {
+    "children": {
+      "description": "ContextMenuTrigger and ContextMenuContent with item parts.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "highlighted",
+    "disabled"
+  ],
+  "tokens": {
+    "base": {
+      "content": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-container",
+        "box-shadow": "shadow-med",
+        "padding": "spacing-xs",
+        "font-family": "font-family-sans",
+        "color": "color-text-primary",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-enter"
+      },
+      "item": {
+        "height": "size-element-md",
+        "border-radius": "radius-item",
+        "padding-inline": "spacing-sm",
+        "gap": "spacing-sm",
+        "font-size": "font-size-md",
+        "color": "color-text-primary"
+      },
+      "icon": {
+        "color": "color-icon-primary"
+      },
+      "destructive": {
+        "color": "color-text-danger"
+      },
+      "destructiveIcon": {
+        "color": "color-text-danger"
+      },
+      "indicator": {
+        "color": "color-icon-primary"
+      },
+      "groupLabel": {
+        "height": "size-element-sm",
+        "padding-inline": "spacing-sm",
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary"
+      },
+      "separator": {
+        "border-color": "color-border",
+        "border-top-width": "border-width"
+      },
+      "shortcut": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary",
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-inner",
+        "padding-inline": "spacing-xs"
+      }
+    },
+    "states": {
+      "highlighted": {
+        "item": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "disabled": {
+        "item": {
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Mirror a visible menu or toolbar; the context menu is a shortcut.",
+      "Use the same item names as the visible menu."
+    ],
+    "dont": [
+      "Do not make it the only way to an action.",
+      "Do not override the browser menu on text inputs or links."
+    ]
+  },
+  "examples": [
+    {
+      "title": "File row",
+      "code": "<ContextMenu>\n  <ContextMenuTrigger asChild>\n    <div tabIndex={0} aria-label=\"report.pdf\">report.pdf</div>\n  </ContextMenuTrigger>\n  <ContextMenuContent>\n    <ContextMenuItem>Rename</ContextMenuItem>\n    <ContextMenuSeparator />\n    <ContextMenuItem destructive>Delete</ContextMenuItem>\n  </ContextMenuContent>\n</ContextMenu>"
+    }
+  ],
+  "stateAttributes": {
+    "disabled": "data-disabled"
+  }
+}

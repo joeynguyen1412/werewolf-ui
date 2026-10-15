@@ -1,0 +1,130 @@
+{
+  "$schema": "../spec.schema.json",
+  "name": "hover-card",
+  "title": "HoverCard",
+  "description": "A preview card that opens on hover or keyboard focus of a link (a user, a repository, an item) and shows more about the target. Sighted mouse users get a preview; the link still works alone. Use Tooltip for a short label, Popover for content opened by a click that holds controls.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "none",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Focus on the trigger opens the card after openDelay; leaving focus closes it after closeDelay."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the card; focus stays on the trigger."
+      }
+    ],
+    "notes": [
+      "The content is supplementary: it is not in the tab order and must not hold the only path to an action.",
+      "The trigger is a real link; the card does not change its name. Put the essential info in the link text.",
+      "On touch there is no hover: a tap follows the link and the card does not open.",
+      "The card stays open while the pointer moves from the trigger into it."
+    ]
+  },
+  "anatomy": {
+    "root": "HoverCard: holds open state, renders nothing.",
+    "trigger": "HoverCardTrigger: a link, usually Link with asChild.",
+    "content": "HoverCardContent: the raised floating card, 320px wide by default (binds to the approved panel width token, size-panel-*, and z-index-popover once the token PR lands)."
+  },
+  "props": {
+    "open": {
+      "type": "boolean",
+      "description": "Open state when controlled."
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "description": "Initial open state.",
+      "default": false
+    },
+    "onOpenChange": {
+      "type": "function",
+      "description": "Called when it opens or closes."
+    },
+    "openDelay": {
+      "type": "number",
+      "description": "Milliseconds before opening.",
+      "default": 600
+    },
+    "closeDelay": {
+      "type": "number",
+      "description": "Milliseconds before closing.",
+      "default": 300
+    },
+    "side": {
+      "type": "enum",
+      "values": [
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ],
+      "default": "bottom",
+      "description": "Preferred side; flips when there is no room."
+    },
+    "align": {
+      "type": "enum",
+      "values": [
+        "start",
+        "center",
+        "end"
+      ],
+      "default": "center",
+      "description": "Alignment along the trigger."
+    },
+    "sideOffset": {
+      "type": "number",
+      "description": "Distance from the trigger in px.",
+      "default": 4
+    }
+  },
+  "slots": {
+    "trigger": {
+      "description": "The link that opens the card.",
+      "required": true
+    },
+    "content": {
+      "description": "Preview content: Avatar, name, short text, Metadata.",
+      "required": true
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "content": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-container",
+        "box-shadow": "shadow-med",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-md",
+        "color": "color-text-primary",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-enter",
+        "padding-inline": "spacing-lg",
+        "padding-block": "spacing-md"
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Keep the content read-only.",
+      "Grow from the trigger side (origin by side), exit with animate-exit-scale."
+    ],
+    "dont": [
+      "Do not put buttons or forms inside; use Popover.",
+      "Do not use on buttons; only links."
+    ]
+  },
+  "examples": [
+    {
+      "title": "User preview",
+      "code": "<HoverCard>\n  <HoverCardTrigger asChild>\n    <Link href=\"/u/khanh\">@khanh</Link>\n  </HoverCardTrigger>\n  <HoverCardContent>\n    <Avatar name=\"Khanh\" />\n    <p>Product designer</p>\n  </HoverCardContent>\n</HoverCard>"
+    }
+  ]
+}
