@@ -65,7 +65,7 @@ test('every color token is reachable through a utility; hover and pressed overla
 
 test('spacing tokens reach padding, margin, gap, space and inset, but not widths', () => {
   const tw = bridges(names).map(([v]) => v);
-  for (const step of ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl']) {
+  for (const step of ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl']) {
     for (const ns of ['padding', 'margin', 'gap', 'space', 'inset']) assert.ok(tw.includes(`--${ns}-${step}`), `--${ns}-${step}`);
   }
   // --spacing-* would also feed w-*, max-w-*: max-w-md must stay the container width.

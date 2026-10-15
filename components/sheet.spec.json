@@ -31,7 +31,7 @@
     "content": "The panel: raised fill, shadow-high, p-xl, gap-lg. It covers the full length of its side; the border and the page corners are only on the side that faces the content.",
     "header": "Top block for the title and description, gap-sm.",
     "title": "The name of the sheet: 16px medium.",
-    "description": "Optional supporting text: 13px secondary.",
+    "description": "Optional supporting text: 14px secondary.",
     "footer": "Actions at the end of the panel, however short the content is.",
     "close": "Icon button in the corner that closes the sheet, the same as Dialog's.",
     "icon": "Tabler X in the close button, 16px.",
@@ -122,6 +122,7 @@
       },
       "content": {
         "background-color": "color-background-raised",
+        "ring-offset-color": "color-background-raised",
         "border-color": "color-border",
         "box-shadow": "shadow-high",
         "padding": "spacing-xl",
@@ -136,7 +137,7 @@
       },
       "title": {
         "color": "color-text-primary",
-        "font-size": "font-size-lg",
+        "font-size": "font-size-md",
         "font-weight": "font-weight-medium"
       },
       "description": {

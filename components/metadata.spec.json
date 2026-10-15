@@ -18,7 +18,7 @@
   "anatomy": {
     "root": "Metadata: the dl. Horizontal: a two-column grid, labels in the first column as wide as the longest label (at most 40% of the list) and values in the second. Vertical: a grid of one column, items gap-lg; add grid-cols-* to lay them in a row.",
     "item": "MetadataItem: one label and value pair, a div around a dt and a dd. Horizontal: a row on the list's two columns (subgrid). Vertical: the label above the value, gap-xs.",
-    "label": "The dt: 13px secondary text, with the optional icon before it (gap-xs). Horizontal: at least one sm control tall, text centered.",
+    "label": "The dt: 14px secondary text, with the optional icon before it (gap-xs). Horizontal: at least one sm control tall, text centered.",
     "icon": "Optional leading icon in the label: 16px, secondary icon color, level with the first line of the label, hidden from screen readers.",
     "value": "The dd: 14px primary text in a row that wraps (gap-sm), so text and components line up. Horizontal: at least one sm control tall, content centered, so a line of text and a 28px button both sit level with the label."
   },
@@ -68,7 +68,7 @@
       },
       "value": {
         "font-family": "font-family-sans",
-        "font-size": "font-size-md",
+        "font-size": "font-size-sm",
         "color": "color-text-primary",
         "gap": "spacing-sm"
       }

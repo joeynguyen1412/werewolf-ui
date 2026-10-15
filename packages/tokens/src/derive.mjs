@@ -36,6 +36,7 @@ export function deriveColors(seed, mode) {
   const t = theme.tokens[mode];
   const h = (k) => t[k].hex;
   return {
+    'focus-ring': h('focus-ring'),
     neutral: Object.fromEntries([
       ...NEUTRAL_KEYS.map((k) => [k, h(`background-${k}`)]),
       ...TEXT_KEYS.map((k) => [k, h(k)]),
@@ -100,7 +101,7 @@ export function deriveTouchOverrides() {
   };
 }
 
-// Non-color scales that are the same in both modes. DRAFT values on a 4px grid, pending Designer sign-off.
+// Shared non-color scales. Foundation values approved by Joey on 2026-10-15.
 // Shadows differ per mode: deriveShadows below.
 export function deriveScales(seed) {
   return {
@@ -109,8 +110,8 @@ export function deriveScales(seed) {
     radius: { none: '0px', ...radiusScale(seed['radius-base']), full: '9999px' },
     // Control heights on mouse: one ladder for every seed (DESIGN.md 9). md is the default control. Touch: TOUCH above.
     size: { 'element-sm': '28px', 'element-md': '32px', 'element-lg': '36px', 'element-xl': '44px', 'target-min': '24px' },
-    // Padding, gaps and margins on the 4px grid.
-    spacing: { xs: '4px', sm: '8px', md: '12px', lg: '16px', xl: '24px', '2xl': '32px', '3xl': '48px', '4xl': '64px' },
+    // Padding, gaps and margins: a 2px compact step, then the 4px grid.
+    spacing: { '2xs': '2px', xs: '4px', sm: '8px', md: '12px', lg: '16px', xl: '24px', '2xl': '32px', '3xl': '48px', '4xl': '64px', '5xl': '96px' },
     // loop stays apart from the transition steps because a repeating pulse (Skeleton) needs a far slower cycle.
     duration: { fast: '160ms', medium: '250ms', slow: '400ms', loop: '2000ms' },
     ease: {
@@ -125,31 +126,32 @@ export function deriveScales(seed) {
     // image), two steps under pending so disabled never reads as loading. subtle: decorative imagery that should
     // recede, under disabled so decoration never outweighs a control.
     opacity: { disabled: 0.4, pending: 0.6, subtle: 0.3 },
-    // material-thick 20px is the cap for every material level (material-thin refers to blur-md in alias.json).
-    blur: { sm: '4px', md: '12px', lg: '24px', 'material-thick': '20px' },
+    // Glass levels have independent blur values, capped at 20px.
+    blur: { sm: '4px', md: '12px', lg: '24px', 'material-thin': '8px', 'material-thick': '16px', 'material-refract': '20px' },
     // Backdrop saturate() factor per material level: keeps the colors behind the glass alive under the tint.
-    saturate: { 'material-thin': 1.4, 'material-thick': 1.6, 'material-refract': 1.8 },
+    saturate: { 'material-thin': 1.2, 'material-thick': 1.4, 'material-refract': 1.8 },
     font: {
       'family-sans': ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       'family-mono': ['JetBrains Mono', 'ui-monospace', 'monospace'],
-      'size-xs': '12px', 'size-sm': '13px', 'size-md': '14px', 'size-lg': '16px', 'size-xl': '18px', 'size-input': '14px',
+      'size-xs': '12px', 'size-sm': '14px', 'size-md': '16px', 'size-lg': '18px', 'size-xl': '20px', 'size-input': '14px',
       'weight-regular': 400, 'weight-medium': 500, 'weight-semibold': 600,
     },
+    'line-height': { xs: '16px', sm: '20px', md: '24px', lg: '28px', xl: '28px', input: '20px' },
     type: {
-      'heading-1': { size: '32px', weight: 500, leading: 1.2 },
-      'heading-2': { size: '24px', weight: 500, leading: 1.25 },
-      'heading-3': { size: '18px', weight: 500, leading: 1.3 },
-      body: { size: '14px', weight: 400, leading: 1.5 },
+      'heading-1': { size: '32px', weight: 500, leading: '40px' },
+      'heading-2': { size: '24px', weight: 500, leading: '32px' },
+      'heading-3': { size: '20px', weight: 500, leading: '28px' },
+      body: { size: '14px', weight: 400, leading: '20px' },
     },
   };
 }
 
-// Shadows, per mode (DRAFT, pending Designer sign-off). Light keeps the original values. On a near-black page a
+// Shadows, per mode. Light uses contact and spread layers (Joey, 2026-10-15). On a near-black page a
 // 12 to 20% black shadow barely shows, so dark uses a darker, slightly wider shadow (40 / 50 / 60%) and adds
 // SHADOW_EDGE to every level.
 const drop = (alpha, y, blur) => ({ color: `#000000${alpha}`, offsetX: '0px', offsetY: `${y}px`, blur: `${blur}px`, spread: '0px' });
 export const SHADOW_DROP = {
-  light: { low: drop('1f', 1, 2), med: drop('29', 4, 12), high: drop('33', 12, 32) },
+  light: { low: [drop('0f', 1, 2), drop('1a', 1, 3)], med: [drop('0f', 2, 4), drop('1a', 8, 16)], high: [drop('14', 4, 8), drop('29', 24, 48)] },
   dark: { low: drop('66', 1, 3), med: drop('80', 4, 16), high: drop('99', 16, 40) },
 };
 // The edge of a raised layer in dark: a 1px light line along the inside of the top edge, as if lit from above. It is
@@ -171,7 +173,6 @@ export function deriveShadows(mode) {
 export function derivedTokens(seed, mode) {
   const typeOf = (path, v) => {
     if (path[0] === 'shadow') return 'shadow';
-    if (path.at(-1) === 'leading') return 'number';
     if (String(path.at(-1)).startsWith('weight') || path.at(-1) === 'weight') return 'fontWeight';
     if (String(path.at(-1)).startsWith('family')) return 'fontFamily';
     if (path[0] === 'ease') return 'cubicBezier';

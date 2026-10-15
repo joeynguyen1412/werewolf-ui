@@ -81,9 +81,9 @@ describe("Button", () => {
     expect(icon("xl")).toEqual(["[&_svg:not([class*='size-'])]:size-5"])
   })
 
-  test("text is 13px in sm, 14px in md and lg, 16px in xl; padding grows from lg", () => {
+  test("text is 14px in sm, md and lg, 16px in xl; padding grows from lg", () => {
     const pick = (size: Size, re: RegExp) => buttonVariants({ size }).split(/\s+/).filter((c) => re.test(c))
-    expect(sizes.map((size) => pick(size, /^text-(?:xs|sm|md|lg|xl)$/))).toEqual([["text-sm"], ["text-md"], ["text-md"], ["text-lg"]])
+    expect(sizes.map((size) => pick(size, /^text-(?:xs|sm|md|lg|xl)$/))).toEqual([["text-sm"], ["text-sm"], ["text-sm"], ["text-md"]])
     expect(sizes.map((size) => pick(size, /^px-/))).toEqual([["px-md"], ["px-md"], ["px-lg"], ["px-xl"]])
     expect(sizes.map((size) => pick(size, /^gap-/))).toEqual([["gap-xs"], ["gap-sm"], ["gap-sm"], ["gap-sm"]])
   })

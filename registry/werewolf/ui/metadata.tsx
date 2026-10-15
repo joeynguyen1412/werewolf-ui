@@ -68,7 +68,7 @@ const metadataLabelContentClassName = "flex min-w-0 items-start gap-xs"
 const metadataIconClassName = "flex h-lh shrink-0 items-center"
 
 // A row that wraps, so an Avatar and a name, or a few Badges, line up with a gap. Long words such as IDs and URLs break.
-const metadataValueCva = cva("flex min-w-0 flex-wrap items-center gap-sm font-sans text-md text-text-primary wrap-anywhere", {
+const metadataValueCva = cva("flex min-w-0 flex-wrap items-center gap-sm font-sans text-sm text-text-primary wrap-anywhere", {
   variants: {
     orientation: {
       horizontal: "min-h-(--size-element-sm)",

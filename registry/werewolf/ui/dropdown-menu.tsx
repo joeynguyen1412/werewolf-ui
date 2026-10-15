@@ -13,7 +13,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // scrolls inside the screen minus spacing-sm at the top and bottom, the margin it keeps from the edges.
 const dropdownMenuContentClassName = [
   "z-50 min-w-48 max-h-[calc(100dvh-2*var(--spacing-sm))] overflow-y-auto",
-  "rounded-container border border-border bg-background-raised p-xs font-sans text-text-primary shadow-med",
+  "rounded-container border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xs font-sans text-text-primary shadow-med",
   "outline-hidden",
   // Fades and scales in on open, only when the user allows motion; otherwise it fades in. It leaves the same way,
   // faster (duration-fast, ease-exit). It grows from the edge that faces the trigger.
@@ -26,7 +26,7 @@ const dropdownMenuContentClassName = [
 // under the pointer or the arrow keys. Icons are 16px in the primary icon color, before the label.
 const dropdownMenuItemClassName = [
   "relative flex h-element-md w-full cursor-default items-center gap-sm select-none",
-  "rounded-item px-sm text-md text-text-primary",
+  "rounded-item px-sm text-sm text-text-primary",
   "outline-hidden data-highlighted:overlay-hover",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-primary",
   "data-disabled:pointer-events-none data-disabled:text-text-disabled data-disabled:[&_svg]:text-icon-disabled",

@@ -98,7 +98,7 @@ Example values: violet fixture, dark / light.
 | `color-border` | Dividers, card and input outlines | `#262629` | `#e5e5e8` |
 | `color-border-strong` | Emphasized outlines | `#404043` | `#d4d4d7` |
 | `color-border-control` | Default edge of form controls (Input). 3:1 on page, surface, raised and sunken; no hover change | `#646468` | `#8c8c90` |
-| `color-focus-ring` | Keyboard focus outline. Same value as `color-accent` | `#7c5cff` | `#7c5cff` |
+| `color-focus-ring` | Keyboard focus outline. Accent hue, adjusted in lightness if needed for 3:1 against every offset surface | `#7c5cff` | `#7c5cff` |
 | `color-accent` | Primary buttons, selected states, checked controls | `#7c5cff` | `#7c5cff` |
 | `color-accent-muted` | Subtle accent fill: selected row, active nav item | `#201d38` | `#edecff` |
 | `color-text-accent` | Links and accent text on surface or accent-muted | `#b2adff` | `#704def` |
@@ -204,7 +204,7 @@ Text tokens are solved, not fixed: start at a preferred lightness and step L (0.
 | `color-text-inverse` | 0.205 / 0.985 | 7:1 on inverse |
 
 **Accent rule.** The seed stays exact unless one of these fails in a mode:
-1. The seed reaches 3:1 against `color-background-page` (WCAG 1.4.11 non-text contrast, because `color-focus-ring` and button edges use the accent).
+1. The seed reaches 3:1 against `color-background-page` (WCAG 1.4.11 non-text contrast, because button edges use the accent).
 2. White or `#0a0a0a` reaches 4.5:1 as `color-text-on-accent`.
 
 If either fails, only OKLCH lightness moves (nearest passing L, either direction). Hue is kept and chroma is clamped to sRGB. The generator reports the change as a warning. `color-text-on-accent` is white or `#0a0a0a`, whichever passes with the higher ratio.
@@ -215,7 +215,7 @@ Examples from the tests: `#7c5cff` and `#f54e00` stay exact in both modes with `
 - `color-accent-muted`: L 0.25 dark / 0.95 light, chroma = min(seed chroma x 0.25, 0.05), accent hue.
 - `color-text-accent` (and `color-icon-accent`): solved from the accent L to reach 4.5:1 and APCA Lc 60 on both surface and accent-muted.
 - `color-text-on-muted`: solved from the text-accent L to reach 7:1 and APCA Lc 75 on accent-muted.
-- `color-focus-ring` = `color-accent`.
+- `color-focus-ring` keeps `color-accent` when it reaches 3:1 against page, surface, raised and sunken; otherwise only its lightness adjusts.
 
 **Hues.** Base OKLCH per hue (gray uses L 0.56 with the neutral chroma and accent hue):
 
@@ -248,7 +248,8 @@ Every row is a check in `theme.mjs` (both modes) and most are repeated on the bu
 | `color-text-secondary` | `color-background-surface` | 4.5:1 |
 | `color-text-tertiary` | `color-background-surface` | 3:1 |
 | `color-text-inverse` | `color-background-inverse` | 7:1 |
-| `color-accent`, `color-focus-ring` | `color-background-page` | 3:1 |
+| `color-accent` | `color-background-page` | 3:1 |
+| `color-focus-ring` | Page, surface, raised, sunken | 3:1 |
 | `color-text-on-accent`, `color-icon-on-accent` | `color-accent` | 4.5:1 |
 | `color-text-on-<status>`, `color-icon-on-<status>` (danger, success, warning, info) | `color-<status>` | 4.5:1 |
 | White (`color-text-on-danger`, `color-text-on-info`) | `color-danger`, `color-info` at rest, hover and pressed (and both gloss ends on danger) | 4.5:1 |
@@ -336,34 +337,34 @@ Color tokens per mode: 95 above plus these 17 (10 solid overlays, 7 here) = 112,
 
 `border-width`: 1px. All borders and dividers use it. Shipped.
 
-Focus ring (**pending review**): drawn as an outline so it never shifts layout.
+Focus ring (approved by Joey, 2026-10-15): drawn as an outline so it never shifts layout.
 
 | Token | Value | Use for |
 | --- | --- | --- |
 | `outline-width-focus-ring` | 2px | Width of the keyboard focus ring |
 | `outline-offset-focus-ring` | 2px | Gap between the element and the ring |
 
-The ring color is `color-focus-ring`. On web, `focus-visible:focus-ring` applies all three.
+The ring color is `color-focus-ring`. On web, `focus-visible:focus-ring` applies the outline and an offset-width gap shadow in `var(--ring-offset-color, var(--color-background-page))`. The gap composes with elevation and material highlights, never replaces them. Card sets the inherited offset color to `color-background-surface`; Popover, Dialog, Sheet and other raised panels set it to `color-background-raised`. Glass utilities use their opaque fallback surface for the gap, so a backdrop image cannot reduce its contrast. Forced colors keep only the outline. The ring reaches at least 3:1 against page, surface, raised and sunken in both modes for every accent.
 
 ## 7. Elevation and effects
 
 ### 7.1 Shadow
 
-**Draft.** Elevation names, not context names. Values differ per mode (approved 2026-10-14). Web only in v1.
+Elevation names, not context names. Dark values approved 2026-10-14; light values approved 2026-10-15. Web only in v1.
 
 | Token | Light | Dark | Use for |
 | --- | --- | --- | --- |
-| `shadow-low` | `0px 1px 2px 0px #0000001f` | `0px 1px 3px 0px #00000066, inset 0px 1px 0px 0px #ffffff1a` | Rarely needed. Small lift, for example a dragged item or the selected segment of segmented Tabs |
-| `shadow-med` | `0px 4px 12px 0px #00000029` | `0px 4px 16px 0px #00000080, inset 0px 1px 0px 0px #ffffff1a` | Menus, popovers, dropdowns and toasts on `color-background-raised`, tooltips |
-| `shadow-high` | `0px 12px 32px 0px #00000033` | `0px 16px 40px 0px #00000099, inset 0px 1px 0px 0px #ffffff1a` | Dialogs and sheets above `color-overlay-scrim` |
+| `shadow-low` | `0px 1px 2px 0px #0000000f, 0px 1px 3px 0px #0000001a` | `0px 1px 3px 0px #00000066, inset 0px 1px 0px 0px #ffffff1a` | Rarely needed. Small lift, for example a dragged item or the selected segment of segmented Tabs |
+| `shadow-med` | `0px 2px 4px 0px #0000000f, 0px 8px 16px 0px #0000001a` | `0px 4px 16px 0px #00000080, inset 0px 1px 0px 0px #ffffff1a` | Menus, popovers, dropdowns and toasts on `color-background-raised`, tooltips |
+| `shadow-high` | `0px 4px 8px 0px #00000014, 0px 24px 48px 0px #00000029` | `0px 16px 40px 0px #00000099, inset 0px 1px 0px 0px #ffffff1a` | Dialogs and sheets above `color-overlay-scrim` |
 
 Elevation in dark comes from three things together, because a black shadow can barely darken a near-black page:
 
 - **Surface lightness.** Each layer above the page is lighter: page, then surface, then raised (`#0a0a0a`, `#111111`, `#181818` with the default seed). Floating layers use `color-background-raised`. Text keeps its targets on raised as on surface (primary 7:1, secondary 4.5:1, tertiary 3:1); `packages/tokens/test/tokens.test.mjs` checks this for every test seed.
-- **A darker shadow.** 40%, 50% and 60% black instead of 12%, 16% and 20%, with a slightly wider blur.
+- **A darker shadow.** 40%, 50% and 60% black, with the existing dark blur values.
 - **An edge.** Every dark level ends with the same layer, `inset 0px 1px 0px 0px #ffffff1a`: a 1px line of white at 10% along the inside of the top edge, as if lit from above. It is part of the token, so every component with a `shadow-*` class gets it with no change. It is inset, so it sits inside the layer's own border (or ring) and never draws a second outline beside it. Light has no edge: the border does that job there.
 
-Light values are unchanged.
+Light uses two layers at every level: tight contact and soft spread. Dark values are unchanged.
 
 The edge can be turned off on one element. In the Tailwind output the `shadow-*` utilities draw the mode's drop shadow plus `var(--werewolf-shadow-edge, <the mode's edge>)`. Setting `--werewolf-shadow-edge` on an element replaces that element's edge (it is not inherited, so a menu inside it keeps its own): `gloss-on-*` sets it to `0 0 #0000` because the glossy Button draws its own edges, and so do the `material-*` utilities (7.2), which draw their own edge and top highlights; their solid fallbacks drop those highlights and hand the edge back to `shadow-*`. Plain CSS that reads `var(--shadow-med)` gets the whole token, edge included.
 
@@ -376,11 +377,11 @@ Don't name shadows after components (`shadow-card`). Don't use shadows on cards 
 | `blur-sm` | 4px | Light softening, for example behind a scrim |
 | `blur-md` | 12px | Light backdrop blur |
 | `blur-lg` | 24px | The blurred Image placeholder (a filter, see below) |
-| `blur-material-thin` | 12px | Backdrop blur of `material-thin`. Refers to `blur-md` |
-| `blur-material-thick` | 20px | Backdrop blur of `material-thick` |
-| `blur-material-refract` | 20px | Backdrop blur of `material-refract`. Refers to `blur-material-thick` |
-| `saturate-material-thin` | 1.4 | Backdrop `saturate()` of `material-thin` |
-| `saturate-material-thick` | 1.6 | Backdrop `saturate()` of `material-thick` |
+| `blur-material-thin` | 8px | Backdrop blur of `material-thin` |
+| `blur-material-thick` | 16px | Backdrop blur of `material-thick` |
+| `blur-material-refract` | 20px | Backdrop blur of `material-refract` |
+| `saturate-material-thin` | 1.2 | Backdrop `saturate()` of `material-thin` |
+| `saturate-material-thick` | 1.4 | Backdrop `saturate()` of `material-thick` |
 | `saturate-material-refract` | 1.8 | Backdrop `saturate()` of `material-refract` |
 
 Blur is a backdrop effect: it blurs what is behind the layer. One exception (approved 2026-10-14): Image blurs its own small placeholder with `blur-lg` as a filter, to smooth a few pixels scaled up to the frame; there is no text on it. Never put text on a fully transparent blurred layer: contrast is only guaranteed with a material fill. Shipped to native as dimensions and numbers; how SwiftUI and Compose render it is up to the platform.
@@ -395,7 +396,7 @@ Glass is three levels, one utility each, which draw the fill (5.8), the backdrop
 
 - The material blur is capped at 20px.
 - Fallbacks, built into each utility: without backdrop blur (`@supports not`, with and without `-webkit-`) the fill turns into the solid `color-background-surface` (thin) or `color-background-raised` (thick, refract), with no highlights. `prefers-reduced-transparency: reduce` does the same, as an extra only, since some browsers never report it. Forced colors: `Canvas` fill, the utility's transparent 1px border painted `CanvasText`, no blur, no shadow. The border is always there (transparent) so forced colors have an edge to paint.
-- Refraction (glass that bends the background at its edges): `material-refract` adds an SVG displacement filter, sized to the element, to its backdrop filter. Only Chromium-based browsers draw it, and one other engine reports `@supports` for it and then draws a hole, so it is never switched on through `@supports`. `enableMaterialRefraction()` (registry item `material`, no framework dependency) checks for a Chromium engine at runtime and sets `data-material-refract` on the root; only then does the filter set on `--werewolf-refract-filter` apply. Without it, `material-refract` looks exactly like `material-thick`. Only on elements whose size and corner radius never change, because the displacement map must match them.
+- Refraction (glass that bends the background at its edges): `material-refract` adds an SVG displacement filter, sized to the element, to its backdrop filter. Only Chromium-based browsers draw it, and one other engine reports `@supports` for it and then draws a hole, so it is never switched on through `@supports`. `enableMaterialRefraction()` (registry item `material`, no framework dependency) checks for a Chromium engine at runtime and sets `data-material-refract` on the root; only then does the filter set on `--werewolf-refract-filter` apply. Without it, `material-refract` keeps its own 20px blur and 1.8 saturation without displacement. Only on elements whose size and corner radius never change, because the displacement map must match them.
 - Before a component uses refraction, check scrolling and animation by hand on an older iPhone and on a low-end Android phone.
 - Usage (15, rule 20): at most 2 glass layers visible on a screen; never inside long scrolling lists or on list rows; only floating and overlay layers, never the page background or cards; no glass on glass beyond the 2-layer cap; reduced motion gets no animated highlight.
 
@@ -434,9 +435,11 @@ Four levels from square to round: `sharp`, `default` (the default seed), `round`
 | `radius-inner` | Elements inside an element: checkbox, tag inside an input | 2 | 4 | 6 | 6 | min(max(N - 4, 0), 6) |
 | `radius-item` | Rows inside a container with `p-xs` and a 1px border: menu item, select and combobox option | 1 | 7 | 11 | 15 | max(container - 5, 0) |
 | `radius-element` | Buttons, inputs, badges | 4 | 8 | 12 | 9999 | N |
-| `radius-container` | Cards, menus, popovers | 6 | 12 | 16 | 20 | N + 4 |
+| `radius-container` | Cards, menus, popovers, Textarea and Tokenizer boxes | 6 | 12 | 16 | 20 | N + 4 |
 | `radius-page` | Dialogs, sheets, large panels | 8 | 16 | 20 | 28 | N + 8 |
 | `radius-full` | Avatars, status dots, toggles | 9999 | 9999 | 9999 | 9999 | 9999 |
+
+Textarea and Tokenizer use `radius-container` for their multiline or wrapping boxes: 6/12/16/20px across sharp/default/round/pill. They keep finite corners when pill makes `radius-element` fully round. Single-line Input and the Token pills keep their existing radius roles.
 
 Values in px. `radius-inner` never passes 6px: at 8px the 16px checkbox becomes a circle and reads as a radio button. `round` and the new `pill` values (2026-10-14) wait for the same sign-off as the other presets (see 14). Nested corners must be concentric when the gap between the two edges is 8px or less: outer radius = inner radius + gap. With `default` the steps are 4px apart, so `radius-inner` inside `radius-element` and `radius-element` inside `radius-container` are concentric only with a 4px gap (`spacing-xs`). From `round` up, and for px values above 10px, the inner step stops at 6px, so `radius-inner` inside `radius-element` is not concentric there: a known exception, accepted. Where exact concentric corners matter, and for other gaps up to 8px, compute the inner radius (`max(outer - gap, 0)`); over 8px, use the next step down. Inside `radius-full`, use `radius-full`. See 15, rule 10.
 
@@ -461,10 +464,10 @@ Each step is a bundle. A control of a given size takes its height and the text, 
 
 | Step | Mouse | Touch | Text | Icon | Gap | Button and Toggle padding | Field padding (Input, Select, Textarea) | Typical use |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `sm` | 28px | 28px, hit area 44px | `text-sm` 13px | 16px | `gap-xs` | `px-md` | `px-md` | Toolbars, tables, dense menus |
-| `md` (default) | 32px | 36px | `text-md` 14px | 16px | `gap-sm` | `px-md` | `px-md` | Everywhere, by default, props panels included |
-| `lg` | 36px | 44px | `text-md` 14px | 16px | `gap-sm` | `px-lg` | `px-md` | Roomy forms and settings |
-| `xl` | 44px | 48px | `text-lg` 16px | 20px | `gap-sm` | `px-xl` | `px-lg` | The primary action, touch-first screens |
+| `sm` | 28px | 28px, hit area 44px | `text-sm` 14px | 16px | `gap-xs` | `px-md` | `px-md` | Toolbars, tables, dense menus |
+| `md` (default) | 32px | 36px | `text-sm` 14px | 16px | `gap-sm` | `px-md` | `px-md` | Everywhere, by default, props panels included |
+| `lg` | 36px | 44px | `text-sm` 14px | 16px | `gap-sm` | `px-lg` | `px-md` | Roomy forms and settings |
+| `xl` | 44px | 48px | `text-md` 16px | 20px | `gap-sm` | `px-xl` | `px-lg` | The primary action, touch-first screens |
 
 - **One step per region.** Do not mix two neighbouring steps in one row (an `md` Input next to an `lg` Button): a 4px difference with a mouse reads as a mistake, not a hierarchy. A toolbar is all `sm`; a form is all `md` or all `lg`.
 - **Hit area:** a control shorter than 44px on touch (`sm` and `md` controls, checkboxes, icon buttons, close buttons) keeps its visual size and extends its hit area to `size-target-min` with a transparent `::before` (or padding). Leave at least `size-target-min` between the centers of neighbouring targets.
@@ -508,10 +511,11 @@ Always pass `size` on every icon; do not rely on the default width and height, w
 
 ### 9.2 Spacing
 
-Padding, gaps and margins on the 4px grid. T-shirt steps, like `font-size-*` and `size-element-*`, not a numeric ramp. The padding and gap of each control size are in the bundle table (9).
+Padding, gaps and margins: a 2px compact step, then the 4px grid (approved by Joey, 2026-10-15). T-shirt steps, like `font-size-*` and `size-element-*`, not a numeric ramp. The padding and gap of each control size are in the bundle table (9).
 
 | Token | Value | Typical use |
 | --- | --- | --- |
+| `spacing-2xs` | 2px | Tight optical gaps |
 | `spacing-xs` | 4px | Icon to label inside an `sm` control |
 | `spacing-sm` | 8px | Icon to label, items in a toolbar |
 | `spacing-md` | 12px | Padding of `sm` and `md` controls and of `lg` fields, rows in a dense list |
@@ -520,28 +524,33 @@ Padding, gaps and margins on the 4px grid. T-shirt steps, like `font-size-*` and
 | `spacing-2xl` | 32px | Gaps between sections inside a page |
 | `spacing-3xl` | 48px | Gaps between page sections |
 | `spacing-4xl` | 64px | Page margins on wide screens |
+| `spacing-5xl` | 96px | Large section separation |
 
 In Tailwind: `p-md`, `px-lg`, `gap-sm`, `m-xl`, `space-y-xs`, `top-md`. The tokens do not feed widths or heights (`max-w-md` stays a container width); for sizes, the numeric scale is still the 4px grid (`size-4` is 16px). Avoid half steps like `px-1.5`.
 
 ## 10. Typography
 
-**Draft values.** Fonts: Geist (UI) and JetBrains Mono (code, labels), with system fallbacks. Fonts are referenced by name; the repo does not bundle font files.
+Foundation values approved by Joey, 2026-10-15. Fonts: Geist (UI) and JetBrains Mono (code, labels), with system fallbacks. Fonts are referenced by name; the repo does not bundle font files.
 
 | Token | Value |
 | --- | --- |
 | `font-family-sans` | `Geist, ui-sans-serif, system-ui, sans-serif` |
 | `font-family-mono` | `'JetBrains Mono', ui-monospace, monospace` |
-| `font-size-xs` / `-sm` / `-md` / `-lg` / `-xl` | 12 / 13 / 14 / 16 / 18 px |
+| `font-size-xs` / `-sm` / `-md` / `-lg` / `-xl` | 12 / 14 / 16 / 18 / 20 px |
+| `line-height-xs` / `-sm` / `-md` / `-lg` / `-xl` | 16 / 20 / 24 / 28 / 28 px |
+| `line-height-input` | 20px |
 | `font-weight-regular` / `-medium` / `-semibold` | 400 / 500 / 600 |
 
 Grouped type roles (each has `-size`, `-weight`, `-leading`):
 
 | Role | Size | Weight | Leading |
 | --- | --- | --- | --- |
-| `heading-1` | 32px | 500 | 1.2 |
-| `heading-2` | 24px | 500 | 1.25 |
-| `heading-3` | 18px | 500 | 1.3 |
-| `body` | 14px | 400 | 1.5 |
+| `heading-1` | 32px | 500 | 40px |
+| `heading-2` | 24px | 500 | 32px |
+| `heading-3` | 20px | 500 | 28px |
+| `body` | 14px | 400 | 20px |
+
+Every size step has a dimension-valued line-height token. `text-xs/sm/md/lg/xl` sets its paired line height; `text-input` pairs with `line-height-input`. Body and sm are 14/20. All line heights are multiples of 4px. Existing 14px uses migrate to sm, 16px to md, and 18px to lg; the former small text step grows to 14px.
 
 Do: use a role group (`heading-2-size` + `heading-2-weight` + `heading-2-leading`) for headings and body; use `font-size-*` for small UI text (labels, captions). Use mono for code, IDs and tabular numbers. Kbd shortcut hints use the UI font.
 Don't: mix a role's size with another role's weight; don't use bold (700) since it is not in the scale; don't abbreviate names. Native outputs ship font sizes in `sp` (Compose) and points (SwiftUI).
@@ -630,9 +639,9 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | # | Question | Owner | Notes |
 | --- | --- | --- | --- |
 | 1 | Default `seed.accent` | Joey | Resolved: `#111111`, inverted in dark (#9, #11) |
-| 2 | Sign-off on non-color drafts: sizes, type scale, shadows, motion | Designer | Values in `derive.mjs` are marked draft. Sizes: Joey set the four-step ladder (`sm` 28, `md` 32, `lg` 36, `xl` 44px on mouse) and removed density on 2026-10-10 (9) |
+| 2 | Sign-off on non-color drafts: sizes, type scale, shadows, motion | Designer | Foundation type, spacing, focus, glass and light shadows approved 2026-10-15; implementation pending review |
 | 3 | Radius presets status | Designer | All four presets wait for the Designer's sign-off, including `round` and the 2026-10-14 `pill` values (`packages/tokens/src/radius.mjs`) |
-| 4 | Spacing token names on the 4px grid | Joey | Resolved 2026-10-05: `spacing-xs` to `spacing-4xl` as in 9.2 |
+| 4 | Spacing token names on the 4px grid | Joey | Resolved 2026-10-05: `spacing-2xs` to `spacing-5xl` as in 9.2 (extended 2026-10-15) |
 | 5 | Icon mapping | Designer | Decided: `alias.json` is correct. `color-icon-primary` = text-primary, `color-icon-secondary` = text-secondary. Icons carry meaning at small sizes, so they stay at 4.5:1 or above, never at the 3:1 tertiary level. `theme.mjs` modeling is being aligned in PR #8 |
 | 6 | Scope of `color-text-on-muted` | Designer | `alias.json` describes it as strong text on "any *-muted background", but it is only checked on `color-accent-muted`. Treat it as accent-muted only |
 | 7 | `color-text-tertiary` usage at 3:1 | Designer | Confirm the guidance in 13 |
@@ -650,7 +659,7 @@ Tokens set the values; these rules set how they combine. The full version, with 
 
 | # | Rule | Werewolf binding |
 | --- | --- | --- |
-| 1 | Content text is 14px | `text-body` for copy, `text-md` in `md` and `lg` controls. 13px `text-sm` for secondary text and `sm` controls, 12px `text-xs` for badges, tokens, captions. 16px and up only for headings and `xl` controls |
+| 1 | Content text is 14px | `text-body` for copy, `text-sm` in `sm`, `md` and `lg` controls and for secondary text, 12px `text-xs` for badges, tokens, captions. 16px and up only for headings and `xl` controls |
 | 2 | Headings use sentence case | No Title Case, no `uppercase`. Names keep their owner's casing |
 | 3 | Never change letter spacing | No `tracking-*`, no `letter-spacing` |
 | 4 | No bold | Heading weight comes from the role. Emphasis is `font-medium`; `font-semibold` only when medium can't separate two labels. 700 is not in the scale (10) |

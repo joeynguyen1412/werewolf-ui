@@ -243,7 +243,7 @@
         "padding-block": "spacing-md",
         "gap": "spacing-md",
         "font-family": "font-family-sans",
-        "font-size": "font-size-md",
+        "font-size": "font-size-sm",
         "color": "color-text-primary"
       },
       "area": {

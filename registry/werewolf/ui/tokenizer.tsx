@@ -8,13 +8,13 @@ import { inputInGroupClassName } from "@/registry/werewolf/ui/input"
 import { Token } from "@/registry/werewolf/ui/token"
 
 // Token bindings mirror components/tokenizer.spec.json. Input's field box around a row of Tokens and a text field: it
-// starts at the control height and grows a line at a time as the tokens wrap. The text field's focus ring, disabled
-// look and danger border show on the box through :has(). Only the text field draws the ring there: a token's remove
-// button has its own.
+// uses container corners so pill presets stay finite, starts at the control height and grows as tokens wrap.
+// The text field's focus ring, disabled look and danger border show on the box through :has(). Only the text field
+// draws the ring there: a token's remove button has its own.
 const tokenizerCva = cva(
   [
     "flex w-full min-w-0 cursor-text flex-wrap items-center gap-xs py-xs ps-sm pe-md",
-    "rounded-element border border-border-control bg-background-sunken font-sans text-input text-text-primary",
+    "rounded-container border border-border-control bg-background-sunken font-sans text-input text-text-primary",
     // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
     "transition-[color,background-color,border-color] duration-fast ease-standard",
     "has-[input:focus-visible]:focus-ring",

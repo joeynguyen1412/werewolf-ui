@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "label",
   "title": "Label",
-  "description": "The visible name of a form control: 13px medium text that stays on screen while the user types. Marks a required field with an asterisk, or an optional one with \"(optional)\", and can add an info button with a tooltip for extra help. Inside a Field, use FieldLabel, which points at the control on its own.",
+  "description": "The visible name of a form control: 14px medium text that stays on screen while the user types. Marks a required field with an asterisk, or an optional one with \"(optional)\", and can add an info button with a tooltip for extra help. Inside a Field, use FieldLabel, which points at the control on its own.",
   "status": "draft",
   "element": "label",
   "a11y": {
@@ -32,7 +32,7 @@
     ]
   },
   "anatomy": {
-    "root": "The label element: 13px medium primary text, the marker after it with a small gap. With a tooltip, the root is a row that holds the label and the info button.",
+    "root": "The label element: 14px medium primary text, the marker after it with a small gap. With a tooltip, the root is a row that holds the label and the info button.",
     "marker": "The required asterisk, in the label's own color, hidden from screen readers.",
     "optional": "\"(optional)\" in regular weight and secondary text.",
     "info": "Optional info button after the label: a 20px circle around a 16px Tabler info icon in the secondary icon color, neutral hover and pressed overlays, focus ring. Opens the tooltip.",

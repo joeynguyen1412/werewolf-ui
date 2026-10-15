@@ -14,7 +14,7 @@ const tableSelectionClassName = "flex w-full flex-col gap-md"
 
 // A page surface like Card: border, no shadow. One step less padding top and bottom (DESIGN.md 15, rule 7).
 const tableSelectionBarClassName =
-  "flex flex-wrap items-center gap-md rounded-container border border-border bg-background-surface px-lg py-md font-sans"
+  "flex flex-wrap items-center gap-md rounded-container border border-border bg-background-surface [--ring-offset-color:var(--color-background-surface)] px-lg py-md font-sans"
 // The count and names keep at least 16rem; on a narrow screen the buttons wrap under them instead of squeezing them.
 const tableSelectionSummaryClassName = "flex min-w-0 grow basis-64 flex-col gap-xs"
 const tableSelectionCountClassName = "text-sm font-medium text-text-primary"

@@ -52,7 +52,7 @@ const avatarCva = cva(
       size: {
         sm: "size-6 text-xs leading-none [&_svg:not([class*='size-'])]:size-3",
         md: "size-8 text-sm leading-none [&_svg:not([class*='size-'])]:size-4",
-        lg: "size-10 text-lg leading-none [&_svg:not([class*='size-'])]:size-5",
+        lg: "size-10 text-md leading-none [&_svg:not([class*='size-'])]:size-5",
       },
     },
     compoundVariants: [

@@ -169,7 +169,7 @@
     },
     {
       "title": "A card loading",
-      "code": "<SkeletonGroup className=\"flex w-64 flex-col gap-md\">\n  <Skeleton shape=\"rectangular\" />\n  <Skeleton className=\"text-md w-40\" />\n</SkeletonGroup>"
+      "code": "<SkeletonGroup className=\"flex w-64 flex-col gap-md\">\n  <Skeleton shape=\"rectangular\" />\n  <Skeleton className=\"text-sm w-40\" />\n</SkeletonGroup>"
     },
     {
       "title": "A form loading",

@@ -208,7 +208,7 @@
           "trigger": {
             "padding-inline": "spacing-sm",
             "gap": "spacing-sm",
-            "font-size": "font-size-md"
+            "font-size": "font-size-sm"
           }
         },
         "lg": {
@@ -218,7 +218,7 @@
           "trigger": {
             "padding-inline": "spacing-md",
             "gap": "spacing-sm",
-            "font-size": "font-size-md"
+            "font-size": "font-size-sm"
           }
         },
         "xl": {
@@ -228,7 +228,7 @@
           "trigger": {
             "padding-inline": "spacing-lg",
             "gap": "spacing-sm",
-            "font-size": "font-size-lg"
+            "font-size": "font-size-md"
           }
         }
       }

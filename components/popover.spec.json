@@ -98,6 +98,7 @@
     "base": {
       "content": {
         "background-color": "color-background-raised",
+        "ring-offset-color": "color-background-raised",
         "border-color": "color-border",
         "border-width": "border-width",
         "border-radius": "radius-container",
@@ -105,7 +106,7 @@
         "padding-inline": "spacing-lg",
         "padding-block": "spacing-md",
         "font-family": "font-family-sans",
-        "font-size": "font-size-md",
+        "font-size": "font-size-sm",
         "color": "color-text-primary",
         "transition-duration": "duration-medium",
         "transition-timing-function": "ease-enter"
@@ -127,7 +128,7 @@
   "examples": [
     {
       "title": "Share link",
-      "code": "<Popover>\n  <PopoverTrigger asChild>\n    <Button variant=\"secondary\">Share</Button>\n  </PopoverTrigger>\n  <PopoverContent aria-labelledby=\"share-heading\" className=\"flex flex-col gap-md\">\n    <p id=\"share-heading\" className=\"text-md font-medium\">Share this project</p>\n    <Field>\n      <FieldLabel>Link</FieldLabel>\n      <FieldControl>\n        <Input readOnly defaultValue=\"https://example.com/p/42\" />\n      </FieldControl>\n    </Field>\n    <PopoverClose asChild>\n      <Button>Done</Button>\n    </PopoverClose>\n  </PopoverContent>\n</Popover>"
+      "code": "<Popover>\n  <PopoverTrigger asChild>\n    <Button variant=\"secondary\">Share</Button>\n  </PopoverTrigger>\n  <PopoverContent aria-labelledby=\"share-heading\" className=\"flex flex-col gap-md\">\n    <p id=\"share-heading\" className=\"text-sm font-medium\">Share this project</p>\n    <Field>\n      <FieldLabel>Link</FieldLabel>\n      <FieldControl>\n        <Input readOnly defaultValue=\"https://example.com/p/42\" />\n      </FieldControl>\n    </Field>\n    <PopoverClose asChild>\n      <Button>Done</Button>\n    </PopoverClose>\n  </PopoverContent>\n</Popover>"
     },
     {
       "title": "Next to an edge",

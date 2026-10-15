@@ -144,7 +144,7 @@ describe("Switch markup", () => {
 
   test.each(sizes)("size=%s: the label and description step with the size (xl keeps lg's text); md matches Checkbox and RadioGroup", (size) => {
     const out = html(<Switch size={size} label="Email notifications" description="When someone mentions you." />)
-    const want = { sm: "text-xs", md: "text-sm", lg: "text-md", xl: "text-md" }[size]
+    const want = { sm: "text-xs", md: "text-sm", lg: "text-sm", xl: "text-sm" }[size]
     for (const classes of [classesOf(out, "label-row"), classesOfTag(out, "label"), classesOf(out, "label-description")]) {
       expect(classes).toContain(want)
       for (const other of ["text-xs", "text-sm", "text-md"].filter((c) => c !== want)) expect(classes).not.toContain(other)

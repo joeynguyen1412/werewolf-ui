@@ -22,7 +22,7 @@
   },
   "anatomy": {
     "root": "Breadcrumb: a nav named Breadcrumb.",
-    "list": "BreadcrumbList: the steps in a row that wraps, 13px secondary text, gap-sm.",
+    "list": "BreadcrumbList: the steps in a row that wraps, 14px secondary text, gap-sm.",
     "item": "BreadcrumbItem: one step.",
     "link": "BreadcrumbLink: an ancestor, a link in secondary text that turns primary and underlined on hover. asChild takes the app's own link component.",
     "current": "BreadcrumbPage: the current page in primary text, aria-current=\"page\".",

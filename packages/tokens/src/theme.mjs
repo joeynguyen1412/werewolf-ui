@@ -346,7 +346,10 @@ export function generateTheme(seedIn) {
     t['icon-accent'] = t['text-accent']; refs[mode]['icon-accent'] = 'text-accent';
     // repo token: strong text on accent-muted (7:1, starting from text-accent)
     t['text-on-muted'] = solveText({ H, C, bgs: [t['accent-muted']], wcagMin: 7, apcaMin: 75, preferL: t['text-accent'].l, dir });
-    t['focus-ring'] = t['accent'];       refs[mode]['focus-ring'] = 'accent';
+    t['focus-ring'] = controlBgs.every((bg) => wcag(t['accent'], bg) >= 3)
+      ? t['accent']
+      : solveText({ H, C, bgs: controlBgs, wcagMin: 3, preferL: acc.color.l, dir });
+    if (t['focus-ring'] === t['accent']) refs[mode]['focus-ring'] = 'accent';
 
     // overlays (fixed by spec). Defined before the hues: soft fills are solved against their pressed state.
     t['overlay-hover']   = light ? make(0, 0, 0, 0.04) : make(1, 0, 0, 0.06);
@@ -409,7 +412,8 @@ export function generateTheme(seedIn) {
     check(mode, 'icon-primary', t['icon-primary'], 'background-surface', surface, 'wcag', 4.5);
     check(mode, 'icon-secondary', t['icon-secondary'], 'background-surface', surface, 'wcag', 4.5);
     check(mode, 'accent', t['accent'], 'background-page', page, 'wcag', 3);
-    check(mode, 'focus-ring', t['focus-ring'], 'background-page', page, 'wcag', 3);
+    for (const bg of ['page', 'surface', 'raised', 'sunken'])
+      check(mode, 'focus-ring', t['focus-ring'], `background-${bg}`, t[`background-${bg}`], 'wcag', 3);
     check(mode, 'on-accent', t['on-accent'], 'accent', t['accent'], 'wcag', 4.5);
     check(mode, 'text-on-muted', t['text-on-muted'], 'accent-muted', t['accent-muted'], 'wcag', 7);
     for (const hue of Object.keys(HUES)) check(mode, `text-${hue}`, t[`text-${hue}`], `background-${hue}`, t[`background-${hue}`], 'wcag', 4.5);

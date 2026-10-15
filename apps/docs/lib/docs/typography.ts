@@ -58,14 +58,14 @@ const copy: Translated<Copy> = {
     },
     sizes: {
       title: "UI sizes",
-      text: "Small interface text uses the `font-size-*` steps, so labels and captions stay in the same scale as the roles.",
-      head: ["Token", "Size", "Use for"],
+      text: "The size/line-height pairs are 12/16, 14/20, 16/24, 18/28 and 20/28px. Each `text-*` size sets its paired `line-height-*` token. Body stays 14/20px.",
+      head: ["Token", "Size", "Line height", "Use for"],
       uses: {
         "font-size-xs": "Badges, tokens, captions and timestamps.",
         "font-size-sm":
-          "Secondary text next to a primary line: descriptions, helper and error text, and `sm` controls.",
-        "font-size-md": "Body copy, input values, table cells, and default (`md`) and `lg` controls.",
-        "font-size-lg": "Headings and `xl` controls.",
+          "Body copy, table cells, descriptions, helper and error text, and default (`md`) and `lg` controls. Also used in `sm` controls.",
+        "font-size-md": "Headings and `xl` controls.",
+        "font-size-lg": "Larger interface text.",
         "font-size-xl": "Larger headings.",
         "font-size-input":
           "Inputs, selects and textareas. 16px on touch screens, so iOS Safari does not zoom the page on focus.",
@@ -103,13 +103,13 @@ const copy: Translated<Copy> = {
     },
     sizes: {
       title: "Cỡ chữ trên giao diện",
-      text: "Chữ nhỏ trên giao diện dùng các bậc `font-size-*`, để nhãn và chú thích nằm cùng một thang với các vai trò.",
-      head: ["Token", "Cỡ chữ", "Dùng cho"],
+      text: "Các cặp cỡ chữ/chiều cao dòng là 12/16, 14/20, 16/24, 18/28 và 20/28px. Mỗi cỡ `text-*` dùng token `line-height-*` tương ứng. Đoạn văn giữ 14/20px.",
+      head: ["Token", "Cỡ chữ", "Chiều cao dòng", "Dùng cho"],
       uses: {
         "font-size-xs": "Badge, token, chú thích và mốc thời gian.",
-        "font-size-sm": "Chữ phụ cạnh dòng chính: mô tả, chữ gợi ý và chữ báo lỗi, và control `sm`.",
-        "font-size-md": "Đoạn văn, giá trị trong input, ô trong bảng, và control mặc định (`md`) và `lg`.",
-        "font-size-lg": "Tiêu đề và control `xl`.",
+        "font-size-sm": "Đoạn văn, ô trong bảng, mô tả, gợi ý, lỗi và control `sm`, `md`, `lg`.",
+        "font-size-md": "Tiêu đề và control `xl`.",
+        "font-size-lg": "Chữ giao diện lớn hơn.",
         "font-size-xl": "Tiêu đề lớn hơn.",
         "font-size-input":
           "Input, select và textarea. Cỡ 16px trên màn hình cảm ứng, để iOS Safari không phóng to trang khi focus.",
@@ -198,7 +198,7 @@ export function typographyDoc(lang: Lang, tokens: Record<string, string>, skill:
           {
             type: "table",
             head: c.sizes.head,
-            rows: SIZE_TOKENS.map((token) => [`\`${token}\``, get(token), c.sizes.uses[token]]),
+            rows: SIZE_TOKENS.map((token) => [`\`${token}\``, get(token), get(token.replace("font-size-", "line-height-")), c.sizes.uses[token]]),
           },
         ],
       },

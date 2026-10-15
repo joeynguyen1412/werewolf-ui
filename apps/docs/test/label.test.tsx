@@ -169,7 +169,7 @@ describe("Label matches components/label.spec.json", () => {
     expect(labelSpec.stateAttributes).toEqual({ disabled: "data-disabled" })
   })
 
-  test("labels are medium weight at 13px, never bold", () => {
+  test("labels are medium weight at 14px, never bold", () => {
     const classes = labelClassName.split(" ")
     expect(classes).toContain("font-medium")
     expect(classes).toContain("text-sm")

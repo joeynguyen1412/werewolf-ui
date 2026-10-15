@@ -124,7 +124,7 @@
         "md": {
           "root": {
             "height": "size-element-md",
-            "font-size": "font-size-md",
+            "font-size": "font-size-sm",
             "gap": "spacing-sm",
             "padding-inline": "spacing-md"
           }
@@ -132,7 +132,7 @@
         "lg": {
           "root": {
             "height": "size-element-lg",
-            "font-size": "font-size-md",
+            "font-size": "font-size-sm",
             "gap": "spacing-sm",
             "padding-inline": "spacing-lg"
           }
@@ -140,7 +140,7 @@
         "xl": {
           "root": {
             "height": "size-element-xl",
-            "font-size": "font-size-lg",
+            "font-size": "font-size-md",
             "gap": "spacing-sm",
             "padding-inline": "spacing-xl"
           }

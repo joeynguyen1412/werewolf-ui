@@ -188,6 +188,8 @@ export function utilityFor(property: string, token: string): string {
     case "gloss-shade":
       return `gloss-on-${strip(token, "color-overlay-shade-on-")}`
     // The focus ring is one utility made of three tokens.
+    case "ring-offset-color":
+      return `[--ring-offset-color:var(--${token})]`
     case "outline-color":
       if (token !== "color-focus-ring") throw new Error(`outline-color only takes color-focus-ring, got ${token}`)
       return "focus-ring"
@@ -229,7 +231,7 @@ export function utilityFor(property: string, token: string): string {
       return `font-${strip(token, "font-weight-")}`
     case "font-size":
       return `text-${strip(token, "font-size-")}`
-    // Leading tokens are ratios (body-leading 1.5), used as a variable so the line height follows the font size.
+    // Line heights are dimensions on the approved 4px grid.
     case "line-height":
       return `leading-(--${token})`
     case "height":

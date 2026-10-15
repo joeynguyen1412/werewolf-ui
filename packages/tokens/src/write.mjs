@@ -67,7 +67,7 @@ const argb = (hex) => {
   const h = hex.replace('#', '').toUpperCase();
   return (h.length === 8 ? h.slice(6, 8) + h.slice(0, 6) : 'FF' + h.slice(0, 6));
 };
-const isFontSize = (t) => t.path[0] === 'font' || (t.path.at(-1) === 'size' && t.path[0] !== 'size');
+const isFontSize = (t) => t.path[0] === 'font' || t.path[0] === 'line-height' || t.path.at(-1) === 'leading' || (t.path.at(-1) === 'size' && t.path[0] !== 'size');
 const f = (n) => Number(n.toFixed(4));
 
 function nativeLines(dictionary, lang, touch) {

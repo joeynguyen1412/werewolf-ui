@@ -189,27 +189,29 @@ test('radius-item inset tracks spacing-xs plus the border width, on mouse and on
 
 import { SHADOW_DROP, SHADOW_EDGE, deriveShadows } from '../src/derive.mjs';
 import { resolveTheme } from '../src/resolve.mjs';
-test('shadows differ per mode: light keeps its values, dark is darker and carries the edge on every level', () => {
+test('shadows use approved light contact and spread layers, while dark keeps its drop and edge', () => {
   const seed = readSeedFile(path.join(ROOT, 'tokens/seed.json'));
   const { dark, light } = resolveTheme(seed, alias);
   const levels = ['low', 'med', 'high'];
-  // Light is unchanged (DECISIONS 2026-10-09: dark elevation).
+  // Light contact and spread layers (DECISIONS 2026-10-15).
   assert.deepEqual(levels.map((l) => light[`shadow-${l}`]),
-    ['0px 1px 2px 0px #0000001f', '0px 4px 12px 0px #00000029', '0px 12px 32px 0px #00000033']);
+    ['0px 1px 2px 0px #0000000f, 0px 1px 3px 0px #0000001a', '0px 2px 4px 0px #0000000f, 0px 8px 16px 0px #0000001a', '0px 4px 8px 0px #00000014, 0px 24px 48px 0px #00000029']);
   const alpha = (c) => parse(c).alpha ?? 1;
   for (const l of levels) {
     assert.notEqual(dark[`shadow-${l}`], light[`shadow-${l}`], `shadow-${l} must differ per mode`);
     const [drop, ...edge] = deriveShadows('dark')[l];
-    // Stronger on a near-black page: at least 40% black, and no tighter than light.
+    // Dark values remain exactly as approved on 2026-10-14.
     assert.ok(alpha(drop.color) >= 0.4, `dark shadow-${l} alpha ${alpha(drop.color)}`);
-    assert.ok(parseFloat(drop.blur) >= parseFloat(SHADOW_DROP.light[l].blur), `dark shadow-${l} blur`);
+    assert.equal(drop.blur, { low: '3px', med: '16px', high: '40px' }[l], `dark shadow-${l} blur`);
+    assert.equal(drop.offsetY, { low: '1px', med: '4px', high: '16px' }[l], `dark shadow-${l} offset`);
+    assert.equal(drop.color, { low: '#00000066', med: '#00000080', high: '#00000099' }[l], `dark shadow-${l} color`);
     assert.deepEqual(edge, SHADOW_EDGE.dark, `dark shadow-${l} carries the edge`);
     assert.ok(dark[`shadow-${l}`].endsWith(', inset 0px 1px 0px 0px #ffffff1a'), dark[`shadow-${l}`]);
     assert.ok(!light[`shadow-${l}`].includes('inset'), `light shadow-${l} has no edge`);
   }
   // Each step up is at least as dark and as wide as the one below.
   for (const mode of ['dark', 'light']) {
-    const d = SHADOW_DROP[mode];
+    const d = Object.fromEntries(Object.entries(SHADOW_DROP[mode]).map(([level, layers]) => [level, Array.isArray(layers) ? layers.at(-1) : layers]));
     assert.ok(alpha(d.low.color) <= alpha(d.med.color) && alpha(d.med.color) <= alpha(d.high.color), `${mode}: alpha order`);
     assert.ok(parseFloat(d.low.blur) < parseFloat(d.med.blur) && parseFloat(d.med.blur) < parseFloat(d.high.blur), `${mode}: blur order`);
   }

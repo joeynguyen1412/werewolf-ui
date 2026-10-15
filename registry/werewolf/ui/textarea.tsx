@@ -4,12 +4,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/textarea.spec.json. Input's field box over several lines: same fill, border,
-// radius, text and states. One line plus the padding matches the Input height of the same size, and min-h keeps a
-// resized textarea from getting shorter than that. A textarea is a replaced element, so no ::before hit area.
+// text and states, with container corners so pill presets stay finite. One line plus padding matches the Input
+// height of the same size; min-h keeps a resized textarea from getting shorter. No ::before hit area on a textarea.
 const textareaCva = cva(
   [
     "flex w-full min-w-0",
-    "rounded-element border border-border-control bg-background-sunken",
+    "rounded-container border border-border-control bg-background-sunken",
     "font-sans text-input leading-(--body-leading) text-text-primary",
     // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
     "transition-[color,background-color,border-color] duration-fast ease-standard",

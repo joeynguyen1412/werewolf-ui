@@ -136,7 +136,7 @@ const colorPickerHexRowClassName = "flex flex-col gap-xs"
 
 const colorPickerHexErrorClassName = "font-sans text-sm text-text-danger"
 
-const colorPickerTitleClassName = "font-sans text-md font-medium text-text-primary"
+const colorPickerTitleClassName = "font-sans text-sm font-medium text-text-primary"
 
 const colorPickerSwatchesClassName = "flex flex-wrap gap-xs"
 

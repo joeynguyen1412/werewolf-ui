@@ -26,6 +26,14 @@ describe("Textarea", () => {
     expect(classesOf(out)).toContain("resize-y")
   })
 
+  test("multiline fields use container corners so pill presets keep a finite radius", () => {
+    for (const size of sizes) {
+      const classes = new Set(textareaVariants({ size }).split(/\s+/))
+      expect(classes).toContain("rounded-container")
+      expect(classes).not.toContain("rounded-element")
+    }
+  })
+
   test("rows, readOnly, disabled and the value reach the element", () => {
     const out = html(<Textarea rows={6} readOnly disabled defaultValue="Hello" />)
     expect(out).toContain('rows="6"')
@@ -87,14 +95,16 @@ describe("Textarea matches components/textarea.spec.json", () => {
     expect(missing).toEqual([])
   })
 
-  test("the field box matches Input: fill, border, radius, text and every state", () => {
+  test("the field box matches Input in fill, border, text and states, with container corners", () => {
     const input = inputSpec as ComponentSpec
     const box = (s: ComponentSpec) =>
       bindingsFor(s, {})
-        .filter((b) => b.part === "root" && !["height", "min-height", "padding-inline", "padding-block", "line-height"].includes(b.property))
+        .filter((b) => b.part === "root" && !["height", "min-height", "padding-inline", "padding-block", "line-height", "border-radius"].includes(b.property))
         .map((b) => b.className)
         .sort()
     expect(box(textareaSpec)).toEqual(box(input))
+    expect(textareaSpec.tokens.base.root["border-radius"]).toBe("radius-container")
+    expect(input.tokens.base.root["border-radius"]).toBe("radius-element")
   })
 
   test("padding and minimum height line up with Input of the same size", () => {

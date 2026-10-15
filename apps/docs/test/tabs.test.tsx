@@ -66,7 +66,7 @@ describe("Tabs markup", () => {
     const trigger = classesOf(out, "tabs-trigger")
     expect(trigger.has("rounded-inner")).toBe(true)
     expect(trigger.has("aria-selected:after:bg-background-raised")).toBe(true)
-    expect(trigger.has("text-lg")).toBe(true)
+    expect(trigger.has("text-md")).toBe(true)
     expect(trigger.has("aria-selected:after:bg-accent")).toBe(false)
   })
 
@@ -162,7 +162,7 @@ describe("Tabs markup", () => {
 
   test("triggers keep Button's text steps with one step less padding", () => {
     const pick = (size: Size, re: RegExp) => split(tabsTriggerVariants({ size })).filter((c) => re.test(c))
-    expect(sizes.map((size) => pick(size, /^text-(?:xs|sm|md|lg|xl)$/))).toEqual([["text-sm"], ["text-md"], ["text-md"], ["text-lg"]])
+    expect(sizes.map((size) => pick(size, /^text-(?:xs|sm|md|lg|xl)$/))).toEqual([["text-sm"], ["text-sm"], ["text-sm"], ["text-md"]])
     expect(sizes.map((size) => pick(size, /^px-/))).toEqual([["px-sm"], ["px-sm"], ["px-md"], ["px-lg"]])
     expect(sizes.map((size) => split(tabsListVariants({ size })).filter((c) => c.startsWith("h-element-")))).toEqual([["h-element-sm"], ["h-element-md"], ["h-element-lg"], ["h-element-xl"]])
   })

@@ -14,7 +14,7 @@ const accordionItemClassName = "border-b border-border"
 
 const accordionTriggerClassName = [
   "flex min-h-(--size-element-md) flex-1 items-center justify-between gap-sm py-md text-start",
-  "rounded-inner font-sans text-md font-medium text-text-primary",
+  "rounded-inner font-sans text-sm font-medium text-text-primary",
   "outline-hidden hover:underline focus-visible:focus-ring",
   "disabled:pointer-events-none disabled:text-text-disabled",
   // The caret: 16px, secondary, half a turn when open, only when the user allows motion.

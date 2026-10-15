@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "tooltip",
   "title": "Tooltip",
-  "description": "A short text hint for the element it wraps, shown on hover and on keyboard focus. Inverse surface, the opposite of the current mode (light in dark mode, dark in light mode), with a medium shadow and 13px text. Text only: anything a user acts on belongs in a popover or a dialog.",
+  "description": "A short text hint for the element it wraps, shown on hover and on keyboard focus. Inverse surface, the opposite of the current mode (light in dark mode, dark in light mode), with a medium shadow and 14px text. Text only: anything a user acts on belongs in a popover or a dialog.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -25,7 +25,7 @@
     ]
   },
   "anatomy": {
-    "root": "The tooltip: inverse fill (light on a dark page, dark on a light one) with inverse text, a transparent border (it shows in forced-colors mode, which drops the fill), radius-element, shadow-med, 13px text, at most 320px wide.",
+    "root": "The tooltip: inverse fill (light on a dark page, dark on a light one) with inverse text, a transparent border (it shows in forced-colors mode, which drops the fill), radius-element, shadow-med, 14px text, at most 320px wide.",
     "trigger": "The child element it describes. Gets aria-describedby while the tooltip is open."
   },
   "props": {

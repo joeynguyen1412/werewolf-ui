@@ -25,6 +25,16 @@ describe("Tokenizer markup", () => {
     expect(out).toMatch(/<input data-slot="tokenizer-input"[^>]* aria-label="Invite people"/)
   })
 
+  test("the wrapping field uses container corners while its tokens keep their pill shape", () => {
+    for (const size of sizes) {
+      const classes = new Set(tokenizerVariants({ size }).split(/\s+/))
+      expect(classes).toContain("rounded-container")
+      expect(classes).not.toContain("rounded-element")
+    }
+    const out = renderToStaticMarkup(<Tokenizer aria-label="Tags" defaultValue={["design"]} />)
+    expect(out).toMatch(/data-slot="token"[^>]*class="[^"]*rounded-full/)
+  })
+
   test("the placeholder shows only while there are no tokens", () => {
     expect(renderToStaticMarkup(<Tokenizer aria-label="Tags" placeholder="Add a tag" />)).toContain('placeholder="Add a tag"')
     expect(renderToStaticMarkup(<Tokenizer aria-label="Tags" placeholder="Add a tag" defaultValue={["a"]} />)).not.toContain("placeholder=")

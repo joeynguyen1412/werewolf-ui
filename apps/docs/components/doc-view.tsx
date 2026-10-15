@@ -135,7 +135,7 @@ function Demo({ id, text }: { id: DemoId; text: string }) {
       return (
         <div className={panelClassName}>
           <p className="font-sans text-heading-2">{text}</p>
-          <p className="font-mono text-md">{text}</p>
+          <p className="font-mono text-sm">{text}</p>
         </div>
       )
     case "type-roles": {
@@ -154,7 +154,7 @@ function Demo({ id, text }: { id: DemoId; text: string }) {
       )
     }
     case "icon-weights": {
-      const item = "flex h-element-md items-center gap-sm rounded-element px-sm text-md font-medium text-text-secondary"
+      const item = "flex h-element-md items-center gap-sm rounded-element px-sm text-sm font-medium text-text-secondary"
       return (
         <div className={cn(panelClassName, "max-w-xs")}>
           <div className={cn(item, "bg-accent-muted text-text-on-muted")}>
@@ -188,8 +188,8 @@ function SectionView({ section, level, ctx }: { section: DocSection; level: 2 | 
     level === 2
       ? "text-heading-3"
       : level === 3
-        ? "text-md font-medium text-text-primary"
-        : "text-md font-medium text-text-primary"
+        ? "text-sm font-medium text-text-primary"
+        : "text-sm font-medium text-text-primary"
   return (
     <section aria-labelledby={section.id} className={cn("flex flex-col gap-md", level === 2 && "gap-lg")}>
       <Heading id={section.id} className={cn("scroll-mt-[calc(var(--site-header-height,8rem)+var(--size-element-lg)+var(--spacing-lg))] md:scroll-mt-[calc(var(--site-header-height,8rem)+var(--spacing-lg))]", headingClass)}>

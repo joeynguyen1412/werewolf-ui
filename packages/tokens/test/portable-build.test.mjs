@@ -13,7 +13,7 @@ const read = async relative => JSON.parse(await fs.readFile(new URL(relative, im
 const alias = await read('../../../tokens/alias.json');
 const chart = (await read('../../../tokens/chart-palette.json')).order;
 const seed = readSeed(new URL('../../../tokens/seed.json', import.meta.url));
-// Captured from the unmodified repository build at merge 388d6b1, before extracting the writer.
+// Approved output snapshots, updated for the foundation decisions on 2026-10-15.
 const hashes = await read('./fixtures/build-sha256.json');
 const allPlatforms = ['web', 'ios', 'android'];
 async function output(t) {
@@ -23,7 +23,7 @@ async function output(t) {
 }
 
 for (const [name, relative] of [['default', '../../../tokens/seed.json'], ['violet', '../../../tokens/fixtures/seed.violet.json']]) {
-  test(`${name} output preserves legacy bytes except the approved native sizing changes`, async t => {
+  test(`${name} output matches approved foundation bytes with the native sizing normalization`, async t => {
     const out = await output(t);
     const seedPath = new URL(relative, import.meta.url);
     const result = await writeTokens({ seed: readSeed(seedPath), alias, chart, out, platforms: allPlatforms });
@@ -125,8 +125,12 @@ for (const fixture of ['../../../tokens/seed.json', '../../../tokens/fixtures/se
       assert.match(kotlin, /package dev\.werewolfui\.tokens/);
       assert.match(swift, /radiusElement: CGFloat = 8\n/);
       assert.match(kotlin, /radiusElement = 8\.dp\n/);
-      assert.match(swift, /fontSizeMd: CGFloat = 14\n/);
-      assert.match(kotlin, /fontSizeMd = 14\.sp\n/);
+      assert.match(swift, /fontSizeMd: CGFloat = 16\n/);
+      assert.match(kotlin, /fontSizeMd = 16\.sp\n/);
+      for (const [name, leading] of [['lineHeightXs', 16], ['lineHeightSm', 20], ['lineHeightMd', 24], ['lineHeightLg', 28], ['lineHeightXl', 28], ['bodyLeading', 20], ['heading1Leading', 40], ['heading2Leading', 32], ['heading3Leading', 28]]) {
+        assert.ok(swift.includes(`    public static let ${name}: CGFloat = ${leading}\n`), `${mode} ${name} points`);
+        assert.ok(kotlin.includes(`    val ${name} = ${leading}.sp\n`), `${mode} ${name} sp`);
+      }
       assert.match(swift, /durationFast: TimeInterval = 0\.16\n/);
       assert.match(kotlin, /durationFastMs = 160\n/);
       const palette = chart.map(hue => 'color' + hue[0].toUpperCase() + hue.slice(1)).join(', ');

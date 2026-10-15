@@ -19,7 +19,7 @@
     "root": "The line: a 1px border in the divider color, the top border when horizontal (full width) and the start border when vertical (full height of the row).",
     "wrapper": "With label: the row that holds a line on each side of the label, gap-md. It takes the root's role and className.",
     "line": "With label: each line, the top border in the divider color, sharing the width that is left.",
-    "label": "With label: 13px secondary text in the middle, on one line."
+    "label": "With label: 14px secondary text in the middle, on one line."
   },
   "props": {
     "orientation": {

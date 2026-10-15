@@ -207,9 +207,9 @@ describe("Typography", () => {
     }
     for (const size of ["xs", "sm", "md", "lg", "xl", "input"])
       expect(md).toContain(`| \`font-size-${size}\` | ${dark[`font-size-${size}`]} |`)
-    // Control text: sm on font-size-sm, md and lg on font-size-md, xl on font-size-lg.
+    // Control text: sm/md/lg on font-size-sm, xl on font-size-md.
     expect(md).toContain("default (`md`) and `lg` controls.")
-    expect(md).toContain(`| \`font-size-lg\` | ${dark["font-size-lg"]} | Headings and \`xl\` controls. |`)
+    expect(md).toContain(`| \`font-size-md\` | ${dark["font-size-md"]} | ${dark["line-height-md"]} | Headings and \`xl\` controls. |`)
     expect(md).toContain(dark["font-family-sans"])
   })
 

@@ -7,7 +7,7 @@ import { selectLabelClassName, selectSeparatorClassName } from "@/registry/werew
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/registry/werewolf/ui/dialog"
 import { Kbd } from "@/registry/werewolf/ui/kbd"
 
-const commandClassName = "flex w-full flex-col gap-sm rounded-container border border-border bg-background-raised p-xs font-sans text-text-primary"
+const commandClassName = "flex w-full flex-col gap-sm rounded-container border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xs font-sans text-text-primary"
 const commandInputClassName = [
   "h-element-md w-full rounded-element border border-border-control bg-background-sunken px-md text-input text-text-primary",
   "placeholder:text-text-secondary outline-hidden focus-visible:focus-ring",

@@ -43,6 +43,7 @@
     "base": {
       "root": {
         "background-color": "color-background-surface",
+        "ring-offset-color": "color-background-surface",
         "border-color": "color-border",
         "border-radius": "radius-container",
         "border-width": "border-width",
@@ -55,7 +56,7 @@
       },
       "title": {
         "color": "color-text-primary",
-        "font-size": "font-size-lg",
+        "font-size": "font-size-md",
         "font-weight": "font-weight-medium"
       },
       "description": {

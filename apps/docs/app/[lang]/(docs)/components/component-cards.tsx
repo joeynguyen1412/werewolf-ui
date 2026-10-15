@@ -78,7 +78,7 @@ function ComponentCard({
         className="flex h-full flex-col overflow-hidden rounded-container border border-border bg-background-surface"
       >
         <div className="relative order-2 flex flex-1 flex-col gap-xs p-lg transition-control duration-fast ease-standard hover:overlay-hover">
-          <h3 id={id} className="flex items-center justify-between gap-sm text-md font-medium text-text-primary">
+          <h3 id={id} className="flex items-center justify-between gap-sm text-sm font-medium text-text-primary">
             {/* The link stretches over the footer only (after:inset-0): the footer opens the page, the preview stays live. */}
             <Link href={componentHref(name, lang)} className="outline-hidden after:absolute after:inset-0 focus-visible:focus-ring">
               {title}

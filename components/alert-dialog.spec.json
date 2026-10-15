@@ -112,7 +112,7 @@
       },
       "title": {
         "color": "color-text-primary",
-        "font-size": "font-size-lg",
+        "font-size": "font-size-md",
         "font-weight": "font-weight-medium"
       },
       "description": {

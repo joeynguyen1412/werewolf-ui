@@ -5,7 +5,7 @@ description: Layout, type and composition rules for building or reviewing UI wit
 
 # Werewolf design rules
 
-Tokens decide the values. These rules decide how to put them together. Each rule says what to do, why, and shows one thing to write and one to avoid. Class names are the Tailwind utilities that `werewolf-ui init` sets up; the token behind each class has the same name with its property prefix (`text-md` is `font-size-md`, `gap-sm` is `spacing-sm`).
+Tokens decide the values. These rules decide how to put them together. Each rule says what to do, why, and shows one thing to write and one to avoid. Class names are the Tailwind utilities that `werewolf-ui init` sets up; the token behind each class has the same name with its property prefix (`text-sm` is `font-size-sm`, `gap-sm` is `spacing-sm`).
 
 If a rule and a component's own spec disagree, the spec wins for that component. If you need a value no token gives you, stop and say so instead of hardcoding one.
 
@@ -13,17 +13,17 @@ If a rule and a component's own spec disagree, the spec wins for that component.
 
 ### 1. Content text is 14px
 
-Body copy, input values, table cells and `md` (default) and `lg` controls use 14px: `text-body` for paragraphs, `text-md` inside controls. 14px is the size the whole scale is tuned around, and mixing 14 and 15 or 16 in the same block looks like a mistake, not a hierarchy.
+Body copy, input values, table cells and `md` (default) and `lg` controls use 14px: `text-body` for paragraphs, `text-sm` inside controls. 14px is the size the whole scale is tuned around, and mixing 14 and 15 or 16 in the same block looks like a mistake, not a hierarchy.
 
-- 13px (`text-sm`) is for secondary text next to a primary line: descriptions, helper and error text, `sm` controls.
+- 14px (`text-sm`) is for secondary text next to a primary line: descriptions, helper and error text, `sm` controls.
 - 12px (`text-xs`) is for badges, tokens, captions and timestamps.
-- 16px and up (`text-lg`, `text-heading-*`) is for headings and `xl` controls only.
+- 16px and up (`text-md`, `text-heading-*`) is for headings and `xl` controls only.
 
 ```tsx
 // Do
 <p className="text-body text-text-primary">Your trial ends in 12 days.</p>
 // Avoid: body copy at 16px to "make it readable"
-<p className="text-lg text-text-primary">Your trial ends in 12 days.</p>
+<p className="text-md text-text-primary">Your trial ends in 12 days.</p>
 ```
 
 ### 2. Headings use sentence case
@@ -117,7 +117,7 @@ Line height already adds space above and below the letters, so equal padding on 
 
 ### 8. Icons line up with the first line of text
 
-An icon next to text that can wrap goes in a box exactly one line tall, so it centers on the first line and stays there when the text wraps. Centering it on the whole block makes it drift to the middle of a paragraph. Use the icon size that matches the text (12px with `text-xs`, 16px with `text-sm` and `text-md`, 20px with `text-lg` and up) and `color-icon-*` for its color.
+An icon next to text that can wrap goes in a box exactly one line tall, so it centers on the first line and stays there when the text wraps. Centering it on the whole block makes it drift to the middle of a paragraph. Use the icon size that matches the text (12px with `text-xs`, 16px with `text-sm`, 20px with `text-md` and up) and `color-icon-*` for its color.
 
 ```tsx
 // Do
@@ -295,7 +295,7 @@ Control heights, widths and square slots such as icon buttons come from exactly 
 
 Not valid: no `-xs` element size (`sm` is the smallest control), no `h-sm`, `w-sm` or `h-md` shorthand. Use these classes.
 
-Each step brings its own text and icon size: `sm` 13px text (`text-sm`) with 16px icons, `md` and `lg` 14px (`text-md`) with 16px icons, `xl` 16px (`text-lg`) with 20px icons. Use `sm` for toolbars, tables and dense menus, `md` everywhere else by default (props panels included: `sm` keeps its small look on a phone), `lg` for roomy forms and settings, `xl` for the primary action and touch-first screens. Dense or roomy UI is not a global setting: pick the step per region, and keep one step per region. Two neighbouring steps in one row (an `md` Input next to an `lg` Button) differ by only 4px with a mouse and look like a mistake.
+Each step brings its own text and icon size: `sm` 14px text (`text-sm`) with 16px icons, `md` and `lg` 14px (`text-sm`) with 16px icons, `xl` 16px (`text-md`) with 20px icons. Use `sm` for toolbars, tables and dense menus, `md` everywhere else by default (props panels included: `sm` keeps its small look on a phone), `lg` for roomy forms and settings, `xl` for the primary action and touch-first screens. Dense or roomy UI is not a global setting: pick the step per region, and keep one step per region. Two neighbouring steps in one row (an `md` Input next to an `lg` Button) differ by only 4px with a mouse and look like a mistake.
 
 Controls shorter than 44px on touch (`sm`, `md`, checkboxes, icon buttons) keep their look and extend their hit area to `size-target-min`. Inputs and textareas can't: on touch, Input `sm` is 28px and `md` is 36px. On touch-first screens use Input `lg` or `xl`, or wrap the field in a padded `<label>`.
 

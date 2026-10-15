@@ -51,7 +51,7 @@ function Nav(props: Partial<React.ComponentProps<typeof SidebarProvider>>) {
       <SidebarTrigger />
       <Sidebar>
         <SidebarHeader>
-          <p className="px-sm font-sans text-md font-medium text-text-primary">Acme</p>
+          <p className="px-sm font-sans text-sm font-medium text-text-primary">Acme</p>
         </SidebarHeader>
         <SidebarContent>
           <SidebarSection label="Workspace">

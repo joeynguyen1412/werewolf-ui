@@ -34,13 +34,13 @@
     "root": "Table: a full-width table, 14px primary text, inside a container that scrolls sideways.",
     "header": "TableHeader: the header rows. They don't highlight on hover.",
     "row": "TableRow: a row with a divider under it and the neutral hover overlay. The last body row has no divider. selected fills it with the muted accent and its strong text color.",
-    "head": "TableHead: a header cell, the md control height, 13px medium secondary text on one line.",
+    "head": "TableHead: a header cell, the md control height, 14px medium secondary text on one line.",
     "cell": "TableCell: a data cell, px-md py-sm, that holds text or any component. align sets start, center or end; numeric sets mono, tabular figures and end; fit shrinks the column to its content.",
     "footer": "TableFooter: totals on the sunken fill, medium text, a divider above.",
-    "caption": "TableCaption: the name of the table, under it, 13px secondary text.",
+    "caption": "TableCaption: the name of the table, under it, 14px secondary text.",
     "sort": "With onSort: a button in the header cell with the header's text and a caret, primary text on hover, a size-target-min hit area.",
     "icon": "The sort caret: Tabler ChevronUpDown, CaretUp or CaretDown, 16px, secondary.",
-    "empty": "TableEmpty: one row across colSpan columns, 13px secondary text, centered, py-2xl.",
+    "empty": "TableEmpty: one row across colSpan columns, 14px secondary text, centered, py-2xl.",
     "toolbar": "TableToolbar: a row above or below the table, gap-sm, that wraps: a search Input, filters, the count of results.",
     "actions": "TableActions: the end of a toolbar, gap-sm: buttons that act on the table, or Pagination.",
     "selection": "TableSelection: a column (gap-md) around the bar, the toolbars and the table. Holds the picked rows and announces their count in a status region.",
@@ -158,7 +158,7 @@
     "base": {
       "root": {
         "font-family": "font-family-sans",
-        "font-size": "font-size-md",
+        "font-size": "font-size-sm",
         "color": "color-text-primary"
       },
       "row": {
