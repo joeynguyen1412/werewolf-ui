@@ -1,5 +1,5 @@
 {
-  "$schema": "../spec.schema.json",
+  "$schema": "./spec.schema.json",
   "name": "number-input",
   "title": "NumberInput",
   "description": "A numeric field with stacked step buttons at its end, for quantities, counts and amounts with a known step (cart quantity, guest count, seats). It is a text input (type text, inputmode decimal), never type number, so it can show formatted text such as 1.000 ₫. Use Input for free text, Slider when the exact value matters less than the range.",
@@ -35,14 +35,14 @@
       "Parsing: the group and decimal separators of the locale come from Intl.NumberFormat formatToParts. Group separators are stripped, the decimal separator maps to a dot, then the text is parsed. A string that does not parse sets the invalid state and does not call onValueChange.",
       "Clearing the field calls onValueChange(null).",
       "Step buttons are real buttons named by decrementLabel and incrementLabel, disabled at min and max, skipped by Tab (tabIndex -1) because the arrow keys cover them.",
-      "Layout: on a fine pointer the two buttons stack at the end of the field, increment on top. On touch (pointer: coarse) they sit side by side at the end, decrement then increment, each at least size-target-min (44px).",
+      "Layout: on a fine pointer the two buttons stack at the end of the field, increment on top. On touch (pointer: coarse) they sit side by side at the end, decrement then increment, each at least size-target-min (44px), with a color-border divider on each button's start edge so the touch area is visible.",
       "Holding a step button repeats after a short delay; the announcement is the final value, not each step.",
       "invalid sets aria-invalid; Field passes its error with aria-describedby."
     ]
   },
   "anatomy": {
     "root": "The group that draws the field box: border, fill, corners, focus ring through :has(). The step buttons sit inside it at the end.",
-    "input": "The text input with role spinbutton, font-size-input, tabular numbers, aligned to the end.",
+    "input": "The text input with role spinbutton, font-size-input, tabular numbers, aligned to the start (left in LTR, right in RTL), with the step buttons at the end.",
     "decrement": "The lower ghost icon button of the stack at the end (Tabler chevron down, 16px); first of the pair on touch.",
     "increment": "The upper ghost icon button of the stack at the end (Tabler chevron up, 16px); second of the pair on touch.",
     "placeholder": "The placeholder text of the input, in secondary text like Input."
@@ -180,13 +180,13 @@
         "padding-inline": "spacing-sm"
       },
       "decrement": {
-        "color": "color-icon-secondary",
+        "color": "color-icon-primary",
         "border-radius": "radius-inner",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
       "increment": {
-        "color": "color-icon-secondary",
+        "color": "color-icon-primary",
         "border-radius": "radius-inner",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"

@@ -1007,6 +1007,12 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - JSON emits the role token names and their resolved values. Swift and Kotlin expose matching `colorChart1` through `colorChart8` constants and list the selected role values in `chartPalette`. Tailwind exposes each role as a solid background, fill and stroke color.
 - The portable writer binds the role aliases to the supplied chart order on a cloned alias object, so custom catalog builds keep their own order without mutating input data. Series 1 keeps the 3:1 page and surface checks established with the light chart correction in PR #159.
 
+## 2026-10-15: NumberInput Wave 1 implementation (pending review)
+
+- NumberInput moves from its draft spec into `components/number-input.spec.json` with a handwritten registry component and docs page. The editable control remains `type="text"`; locale parsing and formatting use `Intl.NumberFormat`, while the submitted form value is an unformatted number.
+- Arrow keys and the step buttons use `step`; PageUp and PageDown use `largeStep`; Home and End go to configured bounds. Values clamp and round on commit. Invalid input keeps its text visible and does not call `onValueChange`; clearing reports `null`.
+- The component reuses the registry Button for named, non-tab-stop step controls. No token or native platform output changes.
+
 ## 2026-10-15: Stepper Wave 1 implementation (pending review)
 
 - The Stepper spec moves from `components/drafts/` to `components/` with its registry component and docs page. The ordered list marks the current step with `aria-current="step"`; completed steps are named buttons that call `onStepSelect`, and upcoming steps stay out of the tab order.

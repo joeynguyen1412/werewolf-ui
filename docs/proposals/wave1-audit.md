@@ -1,6 +1,6 @@
 # Wave 1 audit
 
-Status: decided by Joey on 2026-10-15. The audit started from `origin/main` at `4bb3e64` and specs were rebased on `e527b40`; PRs #159 and #160 are now on `main`. z-index, safe-area spacing, panel widths and chart role aliases are implemented there. Unimplemented component specs remain in `components/drafts/` until their components are in the registry (the registry build requires a component for every spec in `components/`). Rating is implemented with its registry entry, docs and tests in this pull request; its spec moved from `components/drafts/rating.spec.json` to `components/rating.spec.json`, with `status` draft like every other spec in `components/`.
+Status: decided by Joey on 2026-10-15. The audit started from `origin/main` at `4bb3e64` and specs were rebased on `e527b40`; PRs #159 and #160 are now on `main`. z-index, safe-area spacing, panel widths and chart role aliases are implemented there. Unimplemented component specs remain in `components/drafts/` until their components are in the registry (the registry build requires a component for every spec in `components/`). Rating is implemented on `main` with its registry entry, docs and tests; its spec moved from `components/drafts/rating.spec.json` to `components/rating.spec.json`, with `status` draft like every other spec in `components/`. NumberInput has moved from `components/drafts/` into `components/` with its registry implementation in review PR #161.
 
 Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md](../component-backlog.md). Evidence is code and tests on `main`.
 
@@ -8,9 +8,9 @@ Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md
 
 | Item | Backlog requirement | Current implementation | Current spec | Tests and docs | Verdict | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| NumberInput | Quantities with step buttons; `min`, `max`, `step`, `format` | None. No `type="number"` or `inputMode` in `registry/` | None before this audit | None | New, draft spec written; format API decided 15/10 (Q1 to Q3: `formatOptions`, `null` on clear, buttons at the end) | `components/drafts/number-input.spec.json`, `registry/werewolf/ui/input.tsx` |
+| NumberInput | Quantities with step buttons; `min`, `max`, `step`, `format` | `registry/werewolf/ui/number-input.tsx`, text input, locale parsing, keyboard stepping and formatted form value | `components/number-input.spec.json` | `apps/docs/test/number-input.test.tsx`, docs preview | Implemented in a review PR; format API decided 15/10 (Q1 to Q3: `formatOptions`, `null` on clear, buttons at the end) | `registry/werewolf/ui/number-input.tsx`, `registry/werewolf/ui/input.tsx` |
 | Stepper | Steps of a flow in order (not Tabs); `steps`, `current`, `orientation` | `registry/werewolf/ui/stepper.tsx`; completed steps are buttons, current and upcoming are not | `components/stepper.spec.json` | `apps/docs/test/stepper.test.tsx`, generated docs page and preview | Implemented in a review PR; linkable steps decided 15/10 (Q4: completed steps are buttons) | `registry/werewolf/ui/stepper.tsx`, `registry/werewolf/ui/tabs.tsx`, `progress.tsx` |
-| Rating | Short score with optional half steps and display-only mode | Implemented as a named radiogroup, with one visual star per level and locale-aware value text | Full component spec | Interactive, read-only, keyboard, localization and binding tests; docs page and registry entry | Implemented in this pull request; half steps and no reset to 0 follow the 15/10 decisions (Q5, Q6) | `components/rating.spec.json`, `registry/werewolf/ui/rating.tsx`, `apps/docs/test/rating.test.tsx` |
+| Rating | Short score with optional half steps and display-only mode | Implemented as a named radiogroup, with one visual star per level and locale-aware value text | Full component spec | Interactive, read-only, keyboard, localization and binding tests; docs page and registry entry | Implemented on `main`; half steps and no reset to 0 follow the 15/10 decisions (Q5, Q6) | `components/rating.spec.json`, `registry/werewolf/ui/rating.tsx`, `apps/docs/test/rating.test.tsx` |
 | ScrollArea | Scrollable panels with a styled scrollbar; `orientation`, `type` | None. Menus and Sheet use `overflow-y-auto` | None before | None | New, draft spec written; rendering approach decided 15/10 (Q7: native scrollbar styling) | `components/drafts/scroll-area.spec.json`, `registry/werewolf/ui/dropdown-menu.tsx:15`, `sheet.tsx:23` |
 | HoverCard | Preview of a linked item; `openDelay`, `closeDelay`, `side` | None. Tooltip is a short label, Popover opens on click | None before | None | New, draft spec written | `components/drafts/hover-card.spec.json`, `registry/werewolf/ui/tooltip.tsx`, `popover.tsx` |
 | ContextMenu | Right-click menu reusing DropdownMenu items | None. DropdownMenu items exist and are reusable | None before | `apps/docs/test/dropdown-menu.test.tsx` covers the shared items | New (thin root and trigger over the shared item parts); draft spec written; touch decided 15/10 (Q8: own long press plus mouse and keyboard) | `components/drafts/context-menu.spec.json`, `registry/werewolf/ui/dropdown-menu.tsx`, `components/dropdown-menu.spec.json` |
@@ -38,15 +38,16 @@ Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md
 
 ## Spec files
 
-Created (all `status: "draft"`, no registry code, no docs page, no tests yet):
+Created (all `status: "draft"` when this audit was written; implemented components move to `components/` with their registry code):
 
-- `components/drafts/number-input.spec.json`
+- `components/number-input.spec.json` (implemented in a review PR)
+- `components/rating.spec.json` (implemented on `main`)
 - `components/drafts/scroll-area.spec.json`
 - `components/drafts/hover-card.spec.json`
 - `components/drafts/context-menu.spec.json`
 - `components/drafts/bottom-nav.spec.json`
 
-Rating moves to `components/rating.spec.json` with the registry implementation in this pull request. Updated: `components/date-picker.spec.json` (`tsType` `Date | DateRange`), `components/sheet.spec.json` (`swipeToDismiss`, `handleLabel`), `components/spec.schema.json`.
+Rating moves to `components/rating.spec.json` with its registry implementation on `main`. Updated: `components/date-picker.spec.json` (`tsType` `Date | DateRange`), `components/sheet.spec.json` (`swipeToDismiss`, `handleLabel`), `components/spec.schema.json`.
 
 The schema has no field for open questions, so each spec named its questions in `description` or the prop description and pointed here. All were decided 15/10. Default labels (`Increase`, `Main`, status words) have EN and VI copy in the specs (decided 15/10).
 

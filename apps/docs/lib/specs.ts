@@ -25,6 +25,7 @@ import imageSpec from "@/specs/image.spec.json"
 import labelSpec from "@/specs/label.spec.json"
 import linkSpec from "@/specs/link.spec.json"
 import metadataSpec from "@/specs/metadata.spec.json"
+import numberInputSpec from "@/specs/number-input.spec.json"
 import paginationSpec from "@/specs/pagination.spec.json"
 import popoverSpec from "@/specs/popover.spec.json"
 import progressSpec from "@/specs/progress.spec.json"
@@ -74,6 +75,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   label: labelSpec as ComponentSpec,
   link: linkSpec as ComponentSpec,
   metadata: metadataSpec as ComponentSpec,
+  "number-input": numberInputSpec as ComponentSpec,
   pagination: paginationSpec as ComponentSpec,
   popover: popoverSpec as ComponentSpec,
   progress: progressSpec as ComponentSpec,

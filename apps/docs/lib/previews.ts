@@ -471,6 +471,34 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  "number-input": {
+    content: [text("label", "Quantity"), text("defaultValue", "3")],
+    replaces: ["defaultValue", "value", "onValueChange"],
+    propDefaults: { min: "0", max: "10" },
+    build: (spec, v, lang) => {
+      const min = toNumber(v.min)
+      const max = toNumber(v.max)
+      const step = toNumber(v.step)
+      const defaultValue = toNumber(v.defaultValue)
+      return [
+        el(
+          "Field",
+          { className: "w-full max-w-sm", invalid: v.invalid === true },
+          el("FieldLabel", {}, String(v.label) || (lang === "vi" ? "Số lượng" : "Quantity")),
+          el("FieldControl", {}, el("NumberInput", {
+            ...propAttrs(spec, v, ["defaultValue", "value", "onValueChange", "invalid", "formatOptions", "name"]),
+            min,
+            max,
+            step,
+            defaultValue,
+            invalid: v.invalid === true || undefined,
+            "aria-describedby": v.invalid === true ? "preview-number-input-error" : undefined,
+          })),
+          v.invalid === true && el("FieldError", { id: "preview-number-input-error", dir: "auto" }, lang === "vi" ? "Nhập một số hợp lệ." : "Enter a valid number.")
+        ),
+      ]
+    },
+  },
   label: {
     // A label always names a real control, so the preview pairs it with an Input and links them. required and
     // disabled go on the input too, as the spec asks.
