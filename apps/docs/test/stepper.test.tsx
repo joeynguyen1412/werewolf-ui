@@ -49,7 +49,7 @@ describe("Stepper", () => {
     expect(out).toContain('aria-current="step"')
     expect(out).toContain('data-current="true"')
     expect(out).toContain('data-error="true"')
-    expect(out).toContain("Cart, completed, go back to this step")
+    expect(out).toContain(">Cart<span class=\"sr-only\">, completed, go back to this step</span>")
     expect(out).toContain("Address and delivery")
     expect(out).toContain("has an error")
     expect(out).toContain("current step")
@@ -67,7 +67,10 @@ describe("Stepper", () => {
     try {
       await act(async () => root.render(<Stepper steps={steps} current={2} onStepSelect={(index) => selected.push(index)} />))
       expect(container.querySelectorAll("button")).toHaveLength(1)
-      expect(container.querySelector("button")?.getAttribute("aria-label")).toBe("Cart, completed, go back to this step")
+      const button = container.querySelector("button")!
+      expect(button.hasAttribute("aria-label")).toBe(false)
+      expect(button.textContent).toBe("Cart, completed, go back to this step")
+      expect(button.querySelector("div")).toBeNull()
       await act(async () => container.querySelector("button")?.click())
       expect(selected).toEqual([0])
     } finally {
@@ -104,14 +107,18 @@ describe("Stepper", () => {
           current: "bước hiện tại",
           upcoming: "chưa đến",
           error: "có lỗi",
-          goBack: (label) => `Quay lại bước ${label}`,
+          goBack: "quay lại bước này",
         }}
       />
     )
     expect(out).toContain("flex-col")
     expect(out).toContain("bước hiện tại")
     expect(out).toContain("có lỗi")
-    expect(out).toContain("Quay lại bước Cart")
+    expect(out).toContain("quay lại bước này")
+    expect(out).not.toContain("aria-label")
+    expect(out).toContain("start-sm")
+    expect(out).toContain("rtl:translate-x-1/2")
+    expect(out).not.toMatch(/\b(left|right)-|\b(ml|mr|pl|pr)-/)
   })
 
   test("rejects an empty flow and an out-of-range current index", () => {

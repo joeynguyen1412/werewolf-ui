@@ -18,7 +18,7 @@ export type StepperStatusLabels = {
   current?: string
   upcoming?: string
   error?: string
-  goBack?: (label: string) => string
+  goBack?: string
 }
 
 type StepperBaseProps = Omit<React.ComponentPropsWithoutRef<"ol">, "children"> & {
@@ -69,11 +69,12 @@ export const stepperDescriptionClassName = "text-sm text-text-tertiary"
 
 export const stepperConnectorClassName = "shrink-0 border-border transition-control duration-fast ease-standard in-data-completed:bg-accent"
 
-const DEFAULT_STATUS_LABELS: Required<Omit<StepperStatusLabels, "goBack">> = {
+const DEFAULT_STATUS_LABELS: Required<StepperStatusLabels> = {
   completed: "completed",
   current: "current step",
   upcoming: "not reached",
   error: "has an error",
+  goBack: "go back to this step",
 }
 
 function statusFor(step: StepperStep, index: number, current: number): StepStatus {
@@ -116,7 +117,7 @@ function StepperConnector({
         stepperConnectorClassName,
         orientation === "horizontal"
           ? cn("h-px flex-1", completed ? "bg-accent" : "border-t")
-          : cn("absolute bottom-0 left-sm top-2xl w-px -translate-x-1/2", completed ? "bg-accent" : "border-s"),
+          : cn("absolute bottom-0 start-sm top-2xl w-px -translate-x-1/2 rtl:translate-x-1/2", completed ? "bg-accent" : "border-s"),
         completed && "bg-accent",
         hidden && "invisible"
       )}
@@ -139,13 +140,13 @@ function StepperStepContent({
   orientation: "horizontal" | "vertical"
   previousCompleted: boolean
   hasNext: boolean
-  labels: Required<Omit<StepperStatusLabels, "goBack">>
+  labels: Required<StepperStatusLabels>
 }) {
   const indicator = <StepperIndicator step={step} index={index} status={status} />
   const label = (
     <span data-slot="stepper-label" className={stepperLabelClassNames[status]}>
       {step.label}
-      <span className="sr-only">, {labels[status]}</span>
+      <span className="sr-only">, {labels[status]}{status === "completed" && `, ${labels.goBack}`}</span>
     </span>
   )
   const description = step.description ? (
@@ -155,29 +156,29 @@ function StepperStepContent({
   if (orientation === "horizontal") {
     return (
       <>
-        <div className="flex w-full flex-col items-center gap-xs">
-          <div className="flex w-full items-center">
+        <span className="flex w-full flex-col items-center gap-xs">
+          <span className="flex w-full items-center">
             <StepperConnector orientation="horizontal" completed={previousCompleted} hidden={index === 0} />
             {indicator}
             <StepperConnector orientation="horizontal" completed={status === "completed"} hidden={!hasNext} />
-          </div>
+          </span>
           {label}
           {description}
-        </div>
+        </span>
       </>
     )
   }
 
   return (
     <>
-      <div className="flex w-6 shrink-0 flex-col items-center">
+      <span className="flex w-6 shrink-0 flex-col items-center">
         {indicator}
         {hasNext && <StepperConnector orientation="vertical" completed={status === "completed"} />}
-      </div>
-      <div className={cn("flex min-w-0 flex-col gap-xs", hasNext && "pb-lg")}>
+      </span>
+      <span className={cn("flex min-w-0 flex-col gap-xs", hasNext && "pb-lg")}>
         {label}
         {description}
-      </div>
+      </span>
     </>
   )
 }
@@ -240,7 +241,6 @@ function Stepper<const Current extends number = number>({
               <button
                 type="button"
                 data-slot="stepper-back-button"
-                aria-label={statusLabels?.goBack?.(step.label) ?? `${step.label}, ${labels.completed}, go back to this step`}
                 onClick={() => onStepSelect?.(index)}
                 className={cn(
                   stepperActionClassName,
