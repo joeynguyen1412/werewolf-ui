@@ -41,6 +41,11 @@ test('every color token is reachable through a utility; hover and pressed overla
   assert.equal(material.length, 5); // three fills, the edge and the top highlight
   for (const n of material) assert.ok(/@utility material-thin \{[^}]*/.test(css) && css.includes(`var(--${n})`), `${n} unused by material-*`);
   assert.deepEqual(unreachable, [...layers, ...gloss, ...material].sort());
+  assert.deepEqual(names.filter((n) => /^color-chart-\d+$/.test(n)), Array.from({ length: 8 }, (_, i) => `color-chart-${i + 1}`));
+  const chart = Array.from({ length: 8 }, (_, i) => `chart-${i + 1}`);
+  for (const ns of ['background-color', 'fill', 'stroke']) {
+    for (const name of chart) assert.ok(colorNamespaces(names)[ns].includes(name), `${ns} cannot use ${name}`);
+  }
   // Each overlay keeps a gloss under it, so hovering a glossy button doesn't flatten it.
   for (const n of layers) {
     const u = n.slice('color-'.length);
@@ -196,7 +201,6 @@ test('shadow-low/med/high follow the theme and split off the dark edge, which a 
   assert.ok(darkBlock.includes(`--werewolf-shadow-edge-default: ${splitShadow(dark['shadow-med']).edge};`));
   assert.ok(darkBlock.includes('--werewolf-shadow-edge-default: inset '), 'dark edge is an inset layer');
   assert.ok(lightBlock.includes('--werewolf-shadow-edge-default: 0 0 #0000;'), 'light has no edge');
-  // Set on one element (gloss, material) it replaces that element's edge only: not inherited.
   assert.ok(css.includes('@property --werewolf-shadow-edge {\n  syntax: "*";\n  inherits: false;\n}'));
   assert.deepEqual(splitShadow('0 1px 2px rgb(0 0 0 / 0.5), inset 0 1px 0 #fff'), { drop: '0 1px 2px rgb(0 0 0 / 0.5)', edge: 'inset 0 1px 0 #fff' });
 });

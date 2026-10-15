@@ -999,3 +999,10 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - `color-success` in light follows green: `#06a24b`, with `#0a0a0a` text at 5.90:1.
 - Known chart hues under 3:1 on the light surface shrink to yellow only.
 - The generated chart order becomes teal, yellow, red, purple, green, orange, blue, pink. First-4 floor dE00 11.78 on OKLCH (purple vs red), 11.74 on the shipped hex. Series 5-8: 5.08 / 4.57 / 1.45 / 4.42 (pink 4.45 on hex). This supersedes the order in the earlier 2026-10-15 chart entry.
+
+## 2026-10-15: stable chart series role aliases (Joey; pending review)
+
+- Add public `color-chart-1` through `color-chart-8` aliases. Each follows the hue at its position in `tokens/chart-palette.json`; consumers use `chartPalette` to read that order. The aliases keep chart code named by series role when the hue order changes.
+- Keep chart values as aliases of the existing hue solids, as approved in the Wave 1 token memo. No separate chart color solver or new hue values are introduced.
+- JSON emits the role token names and their resolved values. Swift and Kotlin expose matching `colorChart1` through `colorChart8` constants and list the selected role values in `chartPalette`. Tailwind exposes each role as a solid background, fill and stroke color.
+- The portable writer binds the role aliases to the supplied chart order on a cloned alias object, so custom catalog builds keep their own order without mutating input data. Series 1 keeps the 3:1 page and surface checks established with the light chart correction in PR #159.

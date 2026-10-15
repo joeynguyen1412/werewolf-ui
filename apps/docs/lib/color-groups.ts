@@ -1,10 +1,10 @@
 // Groups every color-* token for the Colors page. Rules run in order and the first match wins,
 // so a token lands in exactly one group. Same split as docs/foundations/color.md: overlays (including the
-// on-solid ones) stay in Overlay, text-on-muted belongs to Accent, then hue, status, accent, role prefix.
+// on-solid ones) stay in Overlay, chart roles stay separate, then hue, status, accent and property prefix.
 export const HUES = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"] as const
 export const STATUSES = ["danger", "success", "warning", "info"] as const
 
-export const COLOR_GROUPS = ["Background", "Text", "Icon", "Border", "Overlay", "Accent", "Hues", "Status"] as const
+export const COLOR_GROUPS = ["Background", "Text", "Icon", "Border", "Overlay", "Accent", "Charts", "Hues", "Status"] as const
 export type ColorGroup = (typeof COLOR_GROUPS)[number]
 
 const segments = (token: string) => token.replace(/^color-/, "").split("-")
@@ -12,6 +12,7 @@ const segments = (token: string) => token.replace(/^color-/, "").split("-")
 export function colorGroup(token: string): ColorGroup {
   const s = segments(token)
   if (s[0] === "overlay") return "Overlay"
+  if (s[0] === "chart" && /^\d+$/.test(s[1] ?? "")) return "Charts"
   if (s.some((x) => (HUES as readonly string[]).includes(x))) return "Hues"
   if (s.some((x) => (STATUSES as readonly string[]).includes(x))) return "Status"
   if (s.includes("accent") || token === "color-text-on-muted") return "Accent"
@@ -21,7 +22,7 @@ export function colorGroup(token: string): ColorGroup {
   return "Border" // color-border-*, color-focus-ring
 }
 
-/** Groups in page order. Hues and Status sort by hue so each hue's set sits together; the rest keep build order. */
+/** Groups in page order. Chart roles, Hues and Status sort by their declared order so each set stays together. */
 export function groupColorTokens(names: string[]): { group: ColorGroup; tokens: string[] }[] {
   const colors = names.filter((n) => n.startsWith("color-"))
   const rank = (t: string) => {
@@ -31,6 +32,7 @@ export function groupColorTokens(names: string[]): { group: ColorGroup; tokens: 
   }
   return COLOR_GROUPS.map((group) => {
     const tokens = colors.filter((t) => colorGroup(t) === group)
+    if (group === "Charts") tokens.sort((a, b) => Number(segments(a)[1]) - Number(segments(b)[1]))
     if (group === "Hues" || group === "Status") tokens.sort((a, b) => rank(a) - rank(b))
     return { group, tokens }
   })
@@ -64,9 +66,8 @@ export const HUE_COLUMNS = ["color-<x>", "color-background-<x>", "color-text-<x>
 export const STATUS_COLUMNS = [...HUE_COLUMNS, "color-icon-on-<x>"] as const
 
 /** Hue rows in chart order, then any hue the chart skips (gray) at the end. */
-export function hueRows(chartPalette: string[]): string[] {
-  const chart = chartPalette.map((t) => t.replace(/^color-/, ""))
-  return [...chart, ...HUES.filter((h) => !chart.includes(h))]
+export function hueRows(chartHues: string[]): string[] {
+  return [...chartHues, ...HUES.filter((h) => !chartHues.includes(h))]
 }
 
 export const cellToken = (column: string, x: string) => column.replace("<x>", x)
@@ -81,7 +82,8 @@ export const COLOR_NOTES: Record<ColorGroup, string> = {
   Overlay:
     "Hover and pressed states on neutral fills, dimming behind dialogs. The on-solid layers are pending review: hover and pressed on accent, danger, success, warning and info, and the material top highlight.",
   Accent: "Primary actions, selected states, links.",
-  Hues: "Nine hues, five tokens each: the solid for chart series, status dots and avatars, a soft background and a border for badges, banners and tags, text on the soft background, and text on the solid.",
+  Charts: "Eight role aliases for chart series. Each follows the hue at the same position in chartPalette; series 1 reaches 3:1 on page and surface in both modes. Gray remains for Other and No data.",
+  Hues: "Nine hues, five tokens each: the solid for status dots and avatars, a soft background and a border for badges, banners and tags, text on the soft background, and text on the solid.",
   Status:
     "Danger, success, warning and info come from red, green, yellow and blue. Success and warning are aliases of their hue. The danger and info solids are their hue darkened just enough for white text; their soft fill, text and border are aliases of the hue. They are the only solids that take text and icons, and only with their own on-* tokens.",
 }

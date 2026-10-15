@@ -122,7 +122,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - On `color-accent`, text and icons use only `color-text-on-accent` and `color-icon-on-accent`. This covers every accent fill, not just buttons: logo marks, brand tiles, project icons, selected chips, unread counts. Never `color-text-primary` or `color-text-accent` there; with the default seed, dark accent equals text-primary, so that text is invisible (1.00:1). `color-accent-muted` is not a solid; use `color-text-on-muted` on it.
 - Hover and pressed are overlays layered on the normal fill. Do not make new hover colors. On `color-accent`, `color-danger`, `color-success`, `color-warning` and `color-info` use that solid's own `color-overlay-hover-on-<solid>` / `color-overlay-pressed-on-<solid>`; `color-overlay-hover` / `-pressed` are for neutral fills.
 - Disabled controls: `color-background-disabled`, `color-text-disabled`, `color-icon-disabled`.
-- Charts use `chartPalette` in order. Gray is for "other" and "no data". More than 4 series need direct labels or patterns.
+- Charts use `chartPalette` in order, which returns `color-chart-1` through `color-chart-8`; each role alias follows its ordered hue. Gray is for "other" and "no data". Series 1 reaches 3:1 on page and surface in both modes. More than 4 series need direct labels or patterns.
 - C2 source-only core lint shipped in #128. C3 `npx werewolf-ui lint [paths...] [--fix] [--json]` shipped in #129 and is part of the published `werewolf-ui@0.1.0-alpha.0`. It reports static styling violations and applies only proven edits. Ambiguous colors remain suggestions; dynamic styles remain warnings.
 
 ### Sizes, touch and breakpoints
@@ -205,6 +205,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | `radius-base` presets (sharp, default, round, pill) or px; `radius-inner` capped at 6px | Shipped (sharp, default, pill); `round`, new `pill` values and the cap pending review | `packages/tokens/src/radius.mjs`, [#3](https://github.com/joeynguyen1412/werewolf-ui/pull/3) |
 | Theme generator (OKLCH, WCAG 2 + APCA, accent rule, gray-tint 0..1) | Shipped | `packages/tokens/src/theme.mjs`, [#2](https://github.com/joeynguyen1412/werewolf-ui/pull/2) |
 | Chart palette order with CVD check | Shipped | `tokens/chart-palette.json`, [#2](https://github.com/joeynguyen1412/werewolf-ui/pull/2) |
+| Chart series role aliases `color-chart-1..8` | Pending review | `tokens/alias.json`, `packages/tokens/src/write.mjs`, `docs/DECISIONS.md` |
 | Color foundations doc | Shipped | [docs/foundations/color.md](docs/foundations/color.md), [#4](https://github.com/joeynguyen1412/werewolf-ui/pull/4) |
 | Vibe test harness | Shipped; round 1 ran 2026-10-04 (2 judges, no clear winner); round 2 2026-10-08 complete on GLM agent + a second-vendor judge (no variant beat noise, `class-current` kept); pairing-rules variant next | `packages/vibe-test/`, [#1](https://github.com/joeynguyen1412/werewolf-ui/pull/1) |
 | Pro pre-sale landing copy | Shipped as draft v0.2 (placeholders for Joey) | [docs/landing/presale.md](docs/landing/presale.md), [#6](https://github.com/joeynguyen1412/werewolf-ui/pull/6) |

@@ -53,13 +53,13 @@ test('writer inherits defaults and chart order from the selected manifest', asyn
   await assert.rejects(fs.access(path.join(out, 'web')), { code: 'ENOENT' });
   const generated = JSON.parse(await fs.readFile(path.join(out, 'json/light.json'), 'utf8'));
   assert.deepEqual(generated.tokens, core.generateTheme({ seed }).modes.light);
-  assert.deepEqual(generated.chartPalette, ['color-green', 'color-blue']);
+  assert.deepEqual(generated.chartPalette, ['color-chart-1', 'color-chart-2']);
   const swift = await fs.readFile(path.join(out, 'ios/WerewolfLight.swift'), 'utf8');
   const kotlin = await fs.readFile(path.join(out, 'android/WerewolfDark.kt'), 'utf8');
   assert.match(swift, /sizeElementMd: CGFloat = 36/);
   assert.match(kotlin, /sizeElementMd = 36\.dp/);
-  assert.match(swift, /chartPalette:.*\[colorGreen, colorBlue\]/);
-  assert.match(kotlin, /chartPalette = listOf\(colorGreen, colorBlue\)/);
+  assert.match(swift, /chartPalette:.*\[colorChart1, colorChart2\]/);
+  assert.match(kotlin, /chartPalette = listOf\(colorChart1, colorChart2\)/);
 });
 
 test('renderTokens matches writer bytes and returns isolated selected artifacts', async t => {

@@ -103,7 +103,7 @@ export const en = {
       intro: "Coming to this page:",
       items: [
         "Ready-made blocks for common use cases, built from the same components and tokens.",
-        "Charts built on the same tokens.",
+        "Charts with series colors from chartPalette.",
         "Components for mobile screens.",
       ],
       closing: "More will follow after these.",

@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { IconCheck } from "@tabler/icons-react"
 
 import { Token } from "@/registry/werewolf/ui/token"
-import { readChartPalette, readTokenValues } from "@/lib/token-values"
+import { readChartHues, readTokenValues } from "@/lib/token-values"
 import { LiveTokenValue } from "@/components/live-token-value"
 import { getDictionary } from "@/lib/dictionaries"
 import { type Lang } from "@/lib/i18n"
@@ -147,7 +147,7 @@ function Matrix({ label, rows, columns, values }: { label: string; rows: string[
 export default function ColorsPage() {
   const values: Values = { light: readTokenValues("light"), dark: readTokenValues("dark") }
   const groups = groupColorTokens(Object.keys(values.dark))
-  const hues = hueRows(readChartPalette())
+  const hues = hueRows(readChartHues())
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-3xl px-xl py-2xl">
       <header className="flex flex-col gap-md border-b border-border pb-2xl">

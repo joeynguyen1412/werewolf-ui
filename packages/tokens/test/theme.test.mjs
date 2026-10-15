@@ -248,7 +248,7 @@ test(`first 4 chart series: min dE2000 >= ${FIRST4_FLOOR} under each CVD simulat
     for (const mode of MODES) {
       const t = out[mode].tokens;
       const series = out[mode].chartPalette.slice(0, 4);
-      assert.deepEqual(series, CHART.slice(0, 4).map((h) => `color-${h}`));
+      assert.deepEqual(series, CHART.slice(0, 4).map((_, i) => `color-chart-${i + 1}`));
       for (const [vision, f] of Object.entries(VISION)) {
         for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
           const d = de00(f(t[series[i]]), f(t[series[j]]));

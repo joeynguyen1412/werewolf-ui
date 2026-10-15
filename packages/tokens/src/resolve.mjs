@@ -58,9 +58,22 @@ export function resolveTokens(alias, derived) {
     .map(({ path, token }) => [nameOf(path), toCss(resolveValue(tree, token))]));
 }
 
+/** Bind chart role aliases to the supplied series order without mutating the packaged alias data. */
+export function aliasForChart(alias, chart) {
+  const mapped = structuredClone(alias);
+  const series = mapped.color?.chart;
+  if (!series || typeof series !== 'object') throw new TypeError('alias must define color.chart.1 through color.chart.8.');
+  chart.forEach((hue, i) => {
+    const token = series[String(i + 1)];
+    if (!token || typeof token !== 'object' || !('$value' in token)) throw new TypeError(`alias is missing color.chart.${i + 1}.`);
+    token.$value = `{color.${hue}}`;
+  });
+  return mapped;
+}
+
 /** Same shape as the json/<mode>.json file. */
 export function tokensJson(tokens, chart) {
-  return JSON.stringify({ tokens, chartPalette: chart.map((h) => `color-${h}`) }, null, 2) + '\n';
+  return JSON.stringify({ tokens, chartPalette: chart.map((_, i) => `color-chart-${i + 1}`) }, null, 2) + '\n';
 }
 
 /**

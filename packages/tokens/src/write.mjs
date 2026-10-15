@@ -3,7 +3,7 @@ import path from 'node:path';
 import StyleDictionary from 'style-dictionary';
 import { parse } from 'culori';
 import { derivedTokens } from './derive.mjs';
-import { resolveTheme, tokensJson } from './resolve.mjs';
+import { aliasForChart, resolveTheme, tokensJson } from './resolve.mjs';
 
 const MODES = ['dark', 'light'];
 const pascal = (s) => s.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase());
@@ -43,10 +43,10 @@ function validateAlias(alias) {
 }
 
 function validateChart(chart, theme) {
-  if (!Array.isArray(chart) || chart.length === 0 || new Set(chart).size !== chart.length ||
+  if (!Array.isArray(chart) || chart.length === 0 || chart.length > 8 || new Set(chart).size !== chart.length ||
       [...chart].some(hue => typeof hue !== 'string' || !/^[a-z]+$/.test(hue) ||
         MODES.some(mode => !Object.hasOwn(theme[mode], `color-${hue}`) || !parse(theme[mode][`color-${hue}`])))) {
-    throw new TypeError('chart must be a non-empty unique list of public color hues.');
+    throw new TypeError('chart must be a non-empty unique list of up to eight public color hues.');
   }
 }
 
@@ -115,7 +115,7 @@ StyleDictionary.registerFormat({
     '',
     `public enum ${options.typeName} {`,
     ...nativeLines(dictionary, 'swift', options.touch),
-    `    public static let chartPalette: [Color] = [${options.chart.map((h) => camel(`color-${h}`)).join(', ')}]`,
+    `    public static let chartPalette: [Color] = [${options.chart.map((_, i) => camel(`color-chart-${i + 1}`)).join(', ')}]`,
     '}',
     '',
   ].join('\n'),
@@ -132,7 +132,7 @@ StyleDictionary.registerFormat({
     '',
     `object ${options.typeName} {`,
     ...nativeLines(dictionary, 'kotlin', options.touch),
-    `    val chartPalette = listOf(${options.chart.map((h) => camel(`color-${h}`)).join(', ')})`,
+    `    val chartPalette = listOf(${options.chart.map((_, i) => camel(`color-chart-${i + 1}`)).join(', ')})`,
     '}',
     '',
   ].join('\n'),
@@ -141,8 +141,8 @@ StyleDictionary.registerFormat({
 export async function renderTokens({ seed, alias, chart, platforms }) {
   validatePlatforms(platforms);
   validateAlias(alias);
-  const theme = resolveTheme(seed, alias);
-  validateChart(chart, theme);
+  validateChart(chart, resolveTheme(seed, alias));
+  const theme = resolveTheme(seed, aliasForChart(alias, chart));
   const artifacts = new Map();
   const publicOnly = (t) => t.path[0] !== '_derived';
   for (const mode of MODES) {

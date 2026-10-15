@@ -1,4 +1,4 @@
-import { resolveTheme } from '@werewolf-ui/tokens/resolve';
+import { aliasForChart, resolveTheme } from '@werewolf-ui/tokens/resolve';
 import { RADIUS_PRESET_NAMES } from '@werewolf-ui/tokens/radius';
 import { WerewolfError } from './errors.mjs';
 
@@ -50,7 +50,7 @@ export function createThemeGenerator({ dataVersion, tokens }) {
   const defaults = Object.fromEntries(Object.entries(tokens.seed.seed).map(([field, token]) => [field, token.$value]));
   return function generateTheme({ seed }) {
     const validated = validateSeed(seed, defaults);
-    const { dark, light, touch, tailwind, checks } = resolveTheme(validated, tokens.alias);
+    const { dark, light, touch, tailwind, checks } = resolveTheme(validated, aliasForChart(tokens.alias, tokens.chart.order));
     return {
       schemaVersion: 1,
       dataVersion,
