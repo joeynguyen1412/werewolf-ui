@@ -7,7 +7,7 @@ import { pickerCopy } from "@/lib/picker-copy"
 import { sidebarDefaultPreview, sidebarPanelPreview } from "@/lib/sidebar-preview"
 import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
-import { importsFor, samplePhoto, sampleUser } from "@/lib/example-scope"
+import { importsFor, samplePhoto, sampleSteps, sampleUser, type SampleStep } from "@/lib/example-scope"
 
 export type Control =
   | {
@@ -908,13 +908,18 @@ const TEMPLATES: Record<string, Template> = {
     build: (spec, v) => [el("Spinner", { ...propAttrs(spec, v, ["label"]), label: "Loading" })],
   },
   stepper: {
-    content: [],
+    // icons and descriptions pick one of the sample checkout flows in example-scope; the code under it declares it.
+    content: [toggle("icons", false), toggle("descriptions", false)],
     replaces: ["steps", "current", "onStepSelect"],
     propDefaults: { current: "1" },
     build: (spec, v) => [
       el("Stepper", {
         ...propAttrs(spec, v, ["steps", "current", "onStepSelect"]),
-        steps: { ref: "checkoutSteps" },
+        steps: {
+          ref: v.icons === true
+            ? (v.descriptions === true ? "detailedIconSteps" : "iconSteps")
+            : (v.descriptions === true ? "detailedSteps" : "checkoutSteps"),
+        },
         current: toNumber(v.current) ?? 1,
         onStepSelect: { ref: "goToStep" },
       }),
@@ -1295,9 +1300,22 @@ export function variantTrees(spec: ComponentSpec, prop: string, lang: Lang = "en
   }))
 }
 
+// A Stepper sample flow as code: one step per line, its icon as an element.
+function stepsDeclaration(name: string, steps: SampleStep[]): string {
+  const step = ({ id, label, description, icon }: SampleStep) => {
+    const fields = [`id: ${JSON.stringify(id)}`, `label: ${JSON.stringify(label)}`]
+    if (description) fields.push(`description: ${JSON.stringify(description)}`)
+    if (icon) fields.push(`icon: <${icon} size={16} />`)
+    return `  { ${fields.join(", ")} },`
+  }
+  return [`const ${name} = [`, ...steps.map(step), "]"].join("\n")
+}
+
 /** The code shown under the preview: imports, any data or state the tree reads, then the JSX. */
 export function previewCode(tree: JsxNode[]): string {
   const roots = new Set([...refsIn(tree)].map((ref) => ref.split(".")[0]))
+  const stepSets = Object.keys(sampleSteps).filter((name) => roots.has(name))
+  const stepIcons = stepSets.flatMap((name) => sampleSteps[name].flatMap((step) => (step.icon ? [step.icon] : [])))
   const usesState = roots.has("open") || roots.has("commandOpen") || roots.has("openCommand")
   const setup = [
     ...(roots.has("user") ? [`const user = { name: ${JSON.stringify(sampleUser.name)} }`] : []),
@@ -1311,10 +1329,12 @@ export function previewCode(tree: JsxNode[]): string {
     ...(roots.has("dismissAlert") ? [`const dismissAlert = () => { /* Remove the alert from application state. */ }`] : []),
     ...(roots.has("selectCommand") ? [`const selectCommand = (value: string) => { /* Run the selected action. */ }`] : []),
     ...(roots.has("createProject") ? [`const createProject = () => { /* Create a project in your application. */ }`] : []),
+    ...stepSets.map((name) => stepsDeclaration(name, sampleSteps[name])),
+    ...(roots.has("goToStep") ? [`const goToStep = (index: number) => { /* Show that step of the flow. */ }`] : []),
   ]
   return [
     ...(roots.has("viLocale") ? ['import { vi as viLocale } from "react-day-picker/locale"'] : []),
     ...(usesState ? ['import { useState } from "react"'] : []),
-    ...importsFor(namesIn(tree)), "", ...(setup.length ? [...setup, ""] : []), printJsx(tree),
+    ...importsFor([...namesIn(tree), ...stepIcons]), "", ...(setup.length ? [...setup, ""] : []), printJsx(tree),
   ].join("\n")
 }
