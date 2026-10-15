@@ -461,6 +461,29 @@
       ]
     },
     {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "Picks or shows a score on a short scale of stars. Supports whole or half steps, locale-aware labels, and read-only display.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@radix-ui/react-radio-group@^1.4.8",
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/rating.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
@@ -547,6 +570,28 @@
       "files": [
         {
           "path": "registry/werewolf/ui/spinner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Shows progress through an ordered flow. Completed steps can be selected to go back; current and upcoming steps are not navigation targets.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/stepper.tsx",
           "type": "registry:ui"
         }
       ]

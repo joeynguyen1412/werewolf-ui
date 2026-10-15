@@ -37,6 +37,17 @@ export const usage: Record<string, Usage> = {
     when: ["Explain why a successful view has no content yet and offer its first action.", "Explain that filters returned no matches and offer a way to adjust them."],
     whenNot: ["Content is still loading. Use Skeleton or Spinner.", "An operation failed. Use Alert.", "A table has no rows. Use Table with its empty content."],
   },
+  stepper: {
+    when: [
+      "Show where someone is in an ordered flow such as checkout, onboarding or setup.",
+      "Let someone return to a completed step without opening upcoming steps early.",
+    ],
+    whenNot: [
+      "Switch between views of the same content. Use Tabs.",
+      "Show how much work is complete without naming sequential steps. Use Progress.",
+      "Navigate between pages or sections. Use Sidebar or BottomNav.",
+    ],
+  },
   command: {
     when: ["Find and run actions from a searchable list, inline or in a dialog.", "Let users navigate to a destination by searching its name or keywords."],
     whenNot: ["Pick a form value from a searchable list. Use Combobox.", "A short fixed menu with no search. Use DropdownMenu.", "Registering global shortcuts. Add the handler in your application."],
@@ -300,6 +311,16 @@ export const usage: Record<string, Usage> = {
       "More than five options, or options the user already knows, such as a country. Use Select.",
       "Turning one setting on or off. Use Switch.",
       "Picking several options. Use Checkbox.",
+    ],
+  },
+  rating: {
+    when: [
+      "Collect a short score, such as a product review, in whole or half-star steps.",
+      "Show a read-only score with an accessible value for assistive technology.",
+    ],
+    whenNot: [
+      "Collect more than ten choices. Use Slider or NumberInput.",
+      "Ask a yes or no question. Use a checkbox or Switch.",
     ],
   },
   select: {

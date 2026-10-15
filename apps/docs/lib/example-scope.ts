@@ -119,6 +119,7 @@ import {
 import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/popover"
 import { Progress } from "@/registry/werewolf/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/ui/radio-group"
+import { Rating } from "@/registry/werewolf/ui/rating"
 import {
   Select,
   SelectContent,
@@ -156,6 +157,7 @@ import {
 import { Skeleton, SkeletonGroup } from "@/registry/werewolf/ui/skeleton"
 import { Slider } from "@/registry/werewolf/ui/slider"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
+import { Stepper } from "@/registry/werewolf/ui/stepper"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import {
   Table,
@@ -301,6 +303,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Progress: { component: Progress, from: ui("progress") },
   RadioGroup: { component: RadioGroup, from: ui("radio-group") },
   RadioGroupItem: { component: RadioGroupItem, from: ui("radio-group") },
+  Rating: { component: Rating, from: ui("rating") },
   Select: { component: Select, from: ui("select") },
   SelectTrigger: { component: SelectTrigger, from: ui("select") },
   SelectValue: { component: SelectValue, from: ui("select") },
@@ -333,6 +336,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   SkeletonGroup: { component: SkeletonGroup, from: ui("skeleton") },
   Slider: { component: Slider, from: ui("slider") },
   Spinner: { component: Spinner, from: ui("spinner") },
+  Stepper: { component: Stepper, from: ui("stepper") },
   Switch: { component: Switch, from: ui("switch") },
   Table: { component: Table, from: ui("table") },
   TableHeader: { component: TableHeader, from: ui("table") },
@@ -411,6 +415,16 @@ export const exampleHandlers = {
   viLocale,
   noIcon: null,
   dismissAlert: () => {},
+  checkoutSteps: [
+    { id: "cart", label: "Cart" },
+    { id: "shipping", label: "Shipping" },
+    { id: "payment", label: "Payment" },
+  ],
+  setupSteps: [
+    { id: "account", label: "Account", description: "Email and password" },
+    { id: "team", label: "Team", description: "Invite people" },
+  ],
+  goToStep: (_index: number) => {},
   selectCommand: (_value: string) => {},
   commandOpen: false,
   setCommandOpen: (_open: boolean) => {},

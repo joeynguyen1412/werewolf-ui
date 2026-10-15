@@ -79,6 +79,16 @@ test("there is at least one spec", () => {
   expect(specFiles).toContain("button.spec.json")
 })
 
+test("stateAttributes accept only plain data attributes and the listed data-[state=...] values", () => {
+  const pattern = new RegExp(schema.properties.stateAttributes.additionalProperties.pattern)
+  for (const ok of ["data-disabled", "data-read-only", "data-[state=on]", "data-[state=checked]", "data-[state=checkeddisabled]"]) {
+    expect(pattern.test(ok), ok).toBe(true)
+  }
+  for (const bad of ["data-[state=anything]", "data-[orientation=vertical]", "data-[foo=bar]"]) {
+    expect(pattern.test(bad), bad).toBe(false)
+  }
+})
+
 describe.each(specs)("$file", ({ file, spec }) => {
   test("validates against spec.schema.json", () => {
     const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema)

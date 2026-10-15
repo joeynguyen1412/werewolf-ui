@@ -32,6 +32,7 @@ import paginationSpec from "@/specs/pagination.spec.json"
 import popoverSpec from "@/specs/popover.spec.json"
 import progressSpec from "@/specs/progress.spec.json"
 import radioGroupSpec from "@/specs/radio-group.spec.json"
+import ratingSpec from "@/specs/rating.spec.json"
 import scrollAreaSpec from "@/specs/scroll-area.spec.json"
 import selectSpec from "@/specs/select.spec.json"
 import separatorSpec from "@/specs/separator.spec.json"
@@ -40,6 +41,7 @@ import sidebarSpec from "@/specs/sidebar.spec.json"
 import skeletonSpec from "@/specs/skeleton.spec.json"
 import sliderSpec from "@/specs/slider.spec.json"
 import spinnerSpec from "@/specs/spinner.spec.json"
+import stepperSpec from "@/specs/stepper.spec.json"
 import switchSpec from "@/specs/switch.spec.json"
 import tableSpec from "@/specs/table.spec.json"
 import tabsSpec from "@/specs/tabs.spec.json"
@@ -83,6 +85,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   popover: popoverSpec as ComponentSpec,
   progress: progressSpec as ComponentSpec,
   "radio-group": radioGroupSpec as ComponentSpec,
+  rating: ratingSpec as ComponentSpec,
   "scroll-area": scrollAreaSpec as ComponentSpec,
   select: selectSpec as ComponentSpec,
   separator: separatorSpec as ComponentSpec,
@@ -92,6 +95,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   skeleton: skeletonSpec as ComponentSpec,
   slider: sliderSpec as ComponentSpec,
   spinner: spinnerSpec as ComponentSpec,
+  stepper: stepperSpec as ComponentSpec,
   switch: switchSpec as ComponentSpec,
   table: tableSpec as ComponentSpec,
   tabs: tabsSpec as ComponentSpec,

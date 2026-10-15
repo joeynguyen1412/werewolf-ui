@@ -1,6 +1,6 @@
 # Wave 1 audit
 
-Status: decided by Joey on 2026-10-15. The audit started from `origin/main` at `4bb3e64` and specs were rebased on `e527b40`; PR #159 is now on `main` at `4a38fde`. z-index, safe-area spacing and panel widths are implemented there. New component specs remain `draft` in `components/drafts/` until their components are in the registry (the registry build requires a component for every spec in `components/`).
+Status: decided by Joey on 2026-10-15. The audit started from `origin/main` at `4bb3e64` and specs were rebased on `e527b40`; PRs #159 and #160 are now on `main`. z-index, safe-area spacing, panel widths and chart role aliases are implemented there. Unimplemented component specs remain in `components/drafts/` until their components are in the registry (the registry build requires a component for every spec in `components/`). Rating is implemented on `main` with its registry entry, docs and tests; its spec moved from `components/drafts/rating.spec.json` to `components/rating.spec.json`, with `status` draft like every other spec in `components/`.
 
 Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md](../component-backlog.md). Evidence is code and tests on `main`.
 
@@ -9,8 +9,8 @@ Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md
 | Item | Backlog requirement | Current implementation | Current spec | Tests and docs | Verdict | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | NumberInput | Quantities with step buttons; `min`, `max`, `step`, `format` | None. No `type="number"` or `inputMode` in `registry/` | None before this audit | None | New, draft spec written; format API decided 15/10 (Q1 to Q3: `formatOptions`, `null` on clear, buttons at the end) | `components/drafts/number-input.spec.json`, `registry/werewolf/ui/input.tsx` |
-| Stepper | Steps of a flow in order (not Tabs); `steps`, `current`, `orientation` | None. Progress is a bar, Tabs switch panels | None before | None | New, draft spec written; linkable steps decided 15/10 (Q4: completed steps are buttons) | `components/drafts/stepper.spec.json`, `registry/werewolf/ui/tabs.tsx`, `progress.tsx` |
-| Rating | Listed in wave only, no props | None. RadioGroup has the radio semantics but a different look and no hover preview | None before | None | New (composition of RadioGroup semantics); draft spec written; half steps decided 15/10 (Q5, Q6: half stars yes, no reset to 0) | `components/drafts/rating.spec.json`, `registry/werewolf/ui/radio-group.tsx` |
+| Stepper | Steps of a flow in order (not Tabs); `steps`, `current`, `orientation` | `registry/werewolf/ui/stepper.tsx`; completed steps are buttons, current and upcoming are not | `components/stepper.spec.json` | `apps/docs/test/stepper.test.tsx`, generated docs page and preview | Implemented in a review PR; linkable steps decided 15/10 (Q4: completed steps are buttons) | `registry/werewolf/ui/stepper.tsx`, `registry/werewolf/ui/tabs.tsx`, `progress.tsx` |
+| Rating | Short score with optional half steps and display-only mode | Implemented as a named radiogroup, with one visual star per level and locale-aware value text | Full component spec | Interactive, read-only, keyboard, localization and binding tests; docs page and registry entry | Implemented on `main`; half steps and no reset to 0 follow the 15/10 decisions (Q5, Q6) | `components/rating.spec.json`, `registry/werewolf/ui/rating.tsx`, `apps/docs/test/rating.test.tsx` |
 | ScrollArea | Scrollable panels with a styled scrollbar; `orientation`, `type` | None. Menus and Sheet use `overflow-y-auto` | None before | None | New, draft spec written; rendering approach decided 15/10 (Q7: native scrollbar styling) | `components/drafts/scroll-area.spec.json`, `registry/werewolf/ui/dropdown-menu.tsx:15`, `sheet.tsx:23` |
 | HoverCard | Preview of a linked item; `openDelay`, `closeDelay`, `side` | None. Tooltip is a short label, Popover opens on click | None before | None | New, draft spec written | `components/drafts/hover-card.spec.json`, `registry/werewolf/ui/tooltip.tsx`, `popover.tsx` |
 | ContextMenu | Right-click menu reusing DropdownMenu items | None. DropdownMenu items exist and are reusable | None before | `apps/docs/test/dropdown-menu.test.tsx` covers the shared items | New (thin root and trigger over the shared item parts); draft spec written; touch decided 15/10 (Q8: own long press plus mouse and keyboard) | `components/drafts/context-menu.spec.json`, `registry/werewolf/ui/dropdown-menu.tsx`, `components/dropdown-menu.spec.json` |
@@ -20,7 +20,7 @@ Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md
 | Sheet `swipeToDismiss` | Swipe to close | Missing. No pointer or drag code in `sheet.tsx`; only Toast and ColorPicker handle drag | Not in spec | None | Decided 15/10 (Q10: on by default, bottom only); added to `components/sheet.spec.json` (spec only) | `registry/werewolf/ui/sheet.tsx`, `registry/werewolf/ui/toast.tsx` |
 | Header `collapsible` | "header `collapsible`", no details | Three candidates: Sidebar `collapsible` icon/offcanvas/none (done); SidebarBrand header that shows the toggle when collapsed (DECISIONS:903); the docs site header that folds links into a Sheet below lg (docs app, not registry, DECISIONS:270). No registry Header or Navbar (Navbar is Wave 2) | Sidebar spec covers its collapse | `sidebar*.test.tsx`, `header-controls.test.tsx` | Decided 15/10 (Q11): dropped from Wave 1; nothing written | `registry/werewolf/ui/sidebar.tsx:80-130,269`, `apps/docs/components/site-header-frame.tsx` |
 | Safe area spacing | Safe area as spacing tokens | Implemented: four `spacing-safe-*` aliases, `viewport-fit=cover`, and safe padding on Sheet/Toast | n/a | Foundation, Sheet and responsive example tests | Done in merged PR #159 | `tokens/alias.json`, `registry/werewolf/ui/sheet.tsx`, `toast.tsx`, token memo section 1 |
-| Chart colors | Stable series role aliases | `tokens/chart-palette.json` provides the CVD-checked hue order; `color-chart-1..8` resolve to those ordered hues | n/a | Token output, CVD and contrast tests | Implemented in this PR; values intentionally follow hue solids per approved memo decision 1 | `tokens/chart-palette.json`, `tokens/alias.json`, token memo section 2 |
+| Chart colors | Stable series role aliases | `tokens/chart-palette.json` provides the CVD-checked hue order; `color-chart-1..8` resolve to those ordered hues | n/a | Token output, CVD and contrast tests | Implemented in merged PR #160; values intentionally follow hue solids per approved memo decision 1 | `tokens/chart-palette.json`, `tokens/alias.json`, token memo section 2 |
 | z-index scale | Layer scale | Implemented: six role tokens and registry/docs usages; Tabs `after:-z-1` stays local | n/a | Token, registry class and foundation tests | Done in merged PR #159 | `tokens/alias.json`, `registry/`, `apps/docs/components/`, token memo section 3 |
 | Panel widths | Width tokens | Implemented: sidebar, popover and sm/md/lg panel roles | n/a | Token, registry class and foundation tests | Done in merged PR #159 | `tokens/alias.json`, `registry/`, `apps/docs/`, token memo section 4 |
 
@@ -41,14 +41,12 @@ Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md
 Created (all `status: "draft"`, no registry code, no docs page, no tests yet):
 
 - `components/drafts/number-input.spec.json`
-- `components/drafts/stepper.spec.json`
-- `components/drafts/rating.spec.json`
 - `components/drafts/scroll-area.spec.json`
 - `components/drafts/hover-card.spec.json`
 - `components/drafts/context-menu.spec.json`
 - `components/drafts/bottom-nav.spec.json`
 
-Updated: `components/date-picker.spec.json` (`tsType` `Date | DateRange`), `components/sheet.spec.json` (`swipeToDismiss`, `handleLabel`), `components/spec.schema.json`.
+Rating moves to `components/rating.spec.json` with its registry implementation on `main`. Updated: `components/date-picker.spec.json` (`tsType` `Date | DateRange`), `components/sheet.spec.json` (`swipeToDismiss`, `handleLabel`), `components/spec.schema.json`.
 
 ## Implementation status
 
@@ -75,7 +73,7 @@ Token findings are owned by the Designer: see [token-memo-wave1.md](token-memo-w
 
 - Existing after #159: spacing `spacing-xs` to `spacing-4xl`, four `spacing-safe-*` roles, `size-element-*`, `size-panel-*`, `size-target-min`, z-index roles, hue solids and `chartPalette` order.
 - Chart: `color-chart-1..8` give series stable role names while their values follow the CVD-checked hue order, as approved in the token memo. Series 1 is checked against page and surface backgrounds.
-- Chart aliases are implemented in this PR. Component specs remain drafts until each implementation moves its spec into `components/` with the registry entry.
+- Chart aliases are implemented in #160. Component specs remain drafts until each implementation moves its spec into `components/` with the registry entry.
 
 ## Questions for Joey (answered, kept for the record)
 
