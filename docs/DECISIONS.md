@@ -983,3 +983,19 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - BottomNav and Sidebar are separate components with no shared item list. Header `collapsible` is dropped.
 - Sheet spec gains `swipeToDismiss` (default true, side bottom only): close past 25 percent of the height or 80px, or at 0.5 px/ms; otherwise snap back. Spec only; the registry code does not implement it yet.
 - No token added. Safe area, z-index and panel width tokens are a later PR (Designer memo).
+
+## 2026-10-15: Wave 1 foundation tokens: z-index, safe area, panel widths (Joey; pending review)
+
+- Source: the approved Wave 1 token memo (`docs/proposals/token-memo-wave1.md`, decisions 2 to 6).
+- z-index, six steps 10 apart: `z-index-base` 0, `z-index-sticky` 10, `z-index-overlay` 20 (scrim and content of Dialog, AlertDialog, Sheet), `z-index-popover` 30 (Popover, DropdownMenu, Select, HoverCard, ContextMenu), `z-index-toast` 40, `z-index-tooltip` 50 (Tooltip and the focused skip link). No `raised`, `dropdown`, `modal` or `skip-link` step. Classes `z-sticky` ... `z-tooltip`. `z-index-` joins the property prefixes (DESIGN.md 12). Registry components and the docs header, sidebar bar and skip link use them; `apps/docs/test/registry-classes.test.ts` rejects numeric and arbitrary z-index in the registry. The Tabs indicator keeps `-z-1` as a local exception.
+- Safe area: `spacing-safe-top`, `spacing-safe-right`, `spacing-safe-bottom`, `spacing-safe-left` = `env(safe-area-inset-<edge>, 0px)`. Components add the inset to their own padding, never `max()`. Sheet adds the insets of the screen edges each side touches to `spacing-xl`; the Toast viewport adds bottom, left and right to `spacing-lg`. The registry test allows exactly this arbitrary form, `p<edge>-[calc(var(--spacing-<step>)+var(--spacing-safe-<same edge>))]`, and nothing else. Tailwind classes exist only for padding, margin and inset (no `gap-safe-*`). The docs layout exports `viewport` with `viewportFit: "cover"`.
+- Panel widths by role: `size-panel-sidebar` 256px, `size-panel-popover` 288px, `size-panel-sm` 320px, `size-panel-md` 384px, `size-panel-lg` 448px, as `w-`, `min-w-` and `max-w-panel-*`. Sidebar, mobile Sidebar sheet, Popover, Tooltip, Toast and Sheet sm/md use them with unchanged pixel values. Dialog keeps `max-w-*` containers. DESIGN.md 9.2 now says spacing does not feed widths and panel widths use `size-panel-*`.
+- Native: safe area and z-index tokens are web only and are filtered out of Swift and Kotlin (`isWebOnly` in `packages/tokens/src/write.mjs`). Panel widths ship to native with the other sizes.
+- Chart aliases (`color-chart-N`, memo decision 1) are not in this PR.
+
+## 2026-10-15: light-mode lightness for teal, orange and green chart solids (Joey; pending review)
+
+- Teal, orange and green solids missed WCAG 3:1 on the light surface. `HUES_LIGHT_L` in `packages/tokens/src/theme.mjs` lowers their light-mode OKLCH L: teal 0.65 to 0.6275 (`#009d97`), orange 0.68 to 0.6575 (`#e26a00`), green 0.64 to 0.6225 (`#06a24b`). Dark mode is unchanged. Text, border and soft fill tokens of these hues do not change.
+- `color-success` in light follows green: `#06a24b`, with `#0a0a0a` text at 5.90:1.
+- Known chart hues under 3:1 on the light surface shrink to yellow only.
+- The generated chart order becomes teal, yellow, red, purple, green, orange, blue, pink. First-4 floor dE00 11.78 on OKLCH (purple vs red), 11.74 on the shipped hex. Series 5-8: 5.08 / 4.57 / 1.45 / 4.42 (pink 4.45 on hex). This supersedes the order in the earlier 2026-10-15 chart entry.
