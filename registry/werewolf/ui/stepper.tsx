@@ -36,7 +36,7 @@ export type StepperProps<Current extends number = number> = StepperBaseProps & S
 export const stepperRootClassName = "flex list-none p-0 font-sans"
 
 export const stepperRootOrientationClassNames = {
-  horizontal: "flex-row",
+  horizontal: "w-full flex-row",
   vertical: "flex-col",
 } as const
 
@@ -144,19 +144,27 @@ function StepperStepContent({
 }) {
   const indicator = <StepperIndicator step={step} index={index} status={status} />
   const label = (
-    <span data-slot="stepper-label" className={stepperLabelClassNames[status]}>
+    <span
+      data-slot="stepper-label"
+      className={cn(stepperLabelClassNames[status], orientation === "horizontal" && "block w-full min-w-0 px-xs text-center wrap-break-word")}
+    >
       {step.label}
       <span className="sr-only">, {labels[status]}{status === "completed" && `, ${labels.goBack}`}</span>
     </span>
   )
   const description = step.description ? (
-    <span data-slot="stepper-description" className={stepperDescriptionClassName}>{step.description}</span>
+    <span
+      data-slot="stepper-description"
+      className={cn(stepperDescriptionClassName, orientation === "horizontal" && "block w-full min-w-0 px-xs text-center wrap-break-word")}
+    >
+      {step.description}
+    </span>
   ) : null
 
   if (orientation === "horizontal") {
     return (
       <>
-        <span className="flex w-full flex-col items-center gap-xs">
+        <span className="flex w-full min-w-0 flex-col items-center gap-xs">
           <span className="flex w-full items-center">
             <StepperConnector orientation="horizontal" completed={previousCompleted} hidden={index === 0} />
             {indicator}

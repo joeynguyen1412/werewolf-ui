@@ -95,6 +95,23 @@ describe("Stepper", () => {
     expect(out).toContain("account")
   })
 
+  test("horizontal steps are equal columns with centered labels that wrap instead of overlapping", () => {
+    const container = document.createElement("div")
+    container.innerHTML = html(<Stepper steps={steps} current={2} onStepSelect={() => {}} />)
+    const list = container.querySelector("ol")!
+    expect(list.classList.contains("w-full")).toBe(true)
+    for (const item of container.querySelectorAll('[data-slot="stepper-step"]')) {
+      expect(item.classList.contains("flex-1")).toBe(true)
+      expect(item.classList.contains("min-w-0")).toBe(true)
+    }
+    for (const label of container.querySelectorAll('[data-slot="stepper-label"], [data-slot="stepper-description"]')) {
+      for (const name of ["w-full", "min-w-0", "text-center", "wrap-break-word"]) expect(label.classList.contains(name), name).toBe(true)
+    }
+    const vertical = document.createElement("div")
+    vertical.innerHTML = html(<Stepper steps={steps} current={2} orientation="vertical" onStepSelect={() => {}} />)
+    expect(vertical.querySelector('[data-slot="stepper-label"]')?.classList.contains("text-center")).toBe(false)
+  })
+
   test("supports vertical layout and custom status labels", () => {
     const out = html(
       <Stepper
