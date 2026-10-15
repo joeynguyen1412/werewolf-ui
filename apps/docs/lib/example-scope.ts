@@ -140,6 +140,7 @@ import {
 import { Skeleton, SkeletonGroup } from "@/registry/werewolf/ui/skeleton"
 import { Slider } from "@/registry/werewolf/ui/slider"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
+import { Stepper } from "@/registry/werewolf/ui/stepper"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import {
   Table,
@@ -300,6 +301,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   SkeletonGroup: { component: SkeletonGroup, from: ui("skeleton") },
   Slider: { component: Slider, from: ui("slider") },
   Spinner: { component: Spinner, from: ui("spinner") },
+  Stepper: { component: Stepper, from: ui("stepper") },
   Switch: { component: Switch, from: ui("switch") },
   Table: { component: Table, from: ui("table") },
   TableHeader: { component: TableHeader, from: ui("table") },
@@ -378,6 +380,16 @@ export const exampleHandlers = {
   viLocale,
   noIcon: null,
   dismissAlert: () => {},
+  checkoutSteps: [
+    { id: "cart", label: "Cart" },
+    { id: "shipping", label: "Shipping" },
+    { id: "payment", label: "Payment" },
+  ],
+  setupSteps: [
+    { id: "account", label: "Account", description: "Email and password" },
+    { id: "team", label: "Team", description: "Invite people" },
+  ],
+  goToStep: (_index: number) => {},
   selectCommand: (_value: string) => {},
   commandOpen: false,
   setCommandOpen: (_open: boolean) => {},
