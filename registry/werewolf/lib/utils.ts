@@ -7,8 +7,9 @@ import { createCn } from "cn/config"
 // apps/docs/test/utils.test.ts keeps these lists equal to the token build.
 
 const hues = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"]
+const charts = Array.from({ length: 8 }, (_, i) => `chart-${i + 1}`)
 const statuses = ["danger", "success", "warning", "info"]
-const solids = ["accent", ...hues, ...statuses]
+const solids = ["accent", ...hues, ...charts, ...statuses]
 const fills = [
   ...["page", "surface", "raised", "sunken", "inverse", "disabled", ...hues, ...statuses].map((n) => `background-${n}`),
   "accent-muted",

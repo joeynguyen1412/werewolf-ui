@@ -19,9 +19,9 @@ Outputs in `dist/tokens/`:
 | --- | --- |
 | `web/werewolf.css` | CSS variables. Dark on `:root`, light under `[data-theme="light"]` |
 | `web/tailwind.css` | Tailwind v4: the same variables plus `@theme` utilities that point at them, with the same `:root` / theme / `pointer: coarse` split as `werewolf.css` (`src/tailwind.mjs`) |
-| `json/<mode>.json` | Flat `name -> value` map plus `chartPalette` (for CLI, MCP, docs) |
-| `ios/Werewolf<Mode>.swift` | SwiftUI `Color` / `CGFloat` constants plus `chartPalette` |
-| `android/Werewolf<Mode>.kt` | Compose `Color` / `dp` / `sp` constants plus `chartPalette` |
+| `json/<mode>.json` | Flat `name -> value` map plus `chartPalette` of `color-chart-N` roles (for CLI, MCP, docs) |
+| `ios/Werewolf<Mode>.swift` | SwiftUI `Color` / `CGFloat` constants plus `chartPalette` of `colorChartN` values |
+| `android/Werewolf<Mode>.kt` | Compose `Color` / `dp` / `sp` constants plus `chartPalette` of `colorChartN` values |
 
 Naming: path segments joined with `-`, `DEFAULT` dropped (`color.border.DEFAULT` -> `color-border`). Native names are camelCase (`colorBorder`).
 
@@ -57,7 +57,7 @@ its existing root-confined transaction.
   - `color-text-accent` and `color-text-<hue>` need >= 4.5:1 and APCA Lc >= 60 on surface and on their muted / background color. `color-text-on-muted` needs >= 7:1.
   - Hue solids follow the accent rule (fixed hues: red 25, orange 50, yellow 85, green 150, teal 190, blue 255, purple 300).
   - Only the status solids get a foreground: `color-text-on-danger|success|warning` and `color-icon-on-*` (same value) are white or `#0a0a0a`, whichever contrasts more with `color-danger|success|warning`, and must reach 4.5:1. The 8 hue solids still take no text.
-  - Color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71, plus 12 status aliases and 6 on-status tokens = 89, plus 12 for disabled, glass and the hover/pressed overlays on accent and status solids = 101, plus 4 gloss layers (highlight and shade on accent and danger) = 105, plus the info set = 113. The 2 glass colors were replaced by 5 material colors on 2026-10-09: 116.
+  - Color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71, plus 12 status aliases and 6 on-status tokens = 89, plus 12 for disabled, glass and the hover/pressed overlays on accent and status solids = 101, plus 4 gloss layers (highlight and shade on accent and danger) = 105, plus the info set = 113. The 2 glass colors were replaced by 5 material colors on 2026-10-09: 116. Eight chart role aliases bring the current total to 124.
   - Solid overlays: white or black at the lowest alpha that moves the solid by OKLCH L 0.05 (hover) / 0.10 (pressed) with its on-color still at 4.5:1. Glass (material levels): surface (thin) or raised (thick, refract) at the lowest alpha, rounded up to 0.05, where primary and secondary text keep 4.5:1 over black and white. No opacity tokens; the alpha lives in the colors.
   - Gloss layers (glossy Button): white highlight and black shade on accent and danger, each at the highest alpha up to 0.2 where the on-color keeps 4.5:1, also under that solid's hover and pressed; 0 when none does. Top and bottom must differ by OKLCH L >= 0.05; when they don't at 0.2, the cap rises up to 0.3.
   - APCA comes from `colorjs.io` (MIT).
@@ -81,5 +81,5 @@ its existing root-confined transaction.
   JSON retains the mouse base maps; web CSS also carries the touch overrides.
   Native components remain planned for v2. See the CLI README for platform
   export, seed preservation and conflict/rollback behavior.
-- `tokens/chart-palette.json` order comes from the CVD / CIEDE2000 analysis in `theme.mjs`: teal, yellow, red, purple, green, orange, blue, then pink appended as series 8. Series 1 is never red (`CHART_NOT_FIRST`) and must reach WCAG 3:1 on the page and surface backgrounds in both modes (`CHART_FIRST_MIN_CONTRAST`), so teal, green and orange take a lower light-mode lightness (`HUES_LIGHT_L`) and yellow is never series 1. The first 4 series reach dE00 >= 11.7 under protan, deutan and tritan simulation in both modes (tested >= 10). Series 5-7 fall to 5.1 / 4.6 / 1.5, so charts with more than 4 series need labels or patterns.
+- `tokens/chart-palette.json` order comes from the CVD / CIEDE2000 analysis in `theme.mjs`: teal, yellow, red, purple, green, orange, blue, then pink appended as series 8. `color-chart-1` through `color-chart-8` are public aliases for those ordered hue solids; `chartPalette` returns the role names in the same order. The portable writer maps a caller's chart order onto those role aliases without mutating its inputs. Series 1 is never red (`CHART_NOT_FIRST`) and must reach WCAG 3:1 on the page and surface backgrounds in both modes (`CHART_FIRST_MIN_CONTRAST`), so teal, green and orange take a lower light-mode lightness (`HUES_LIGHT_L`) and yellow is never series 1. The first 4 series reach dE00 >= 11.7 under protan, deutan and tritan simulation in both modes (tested >= 10). Series 5-7 fall to 5.1 / 4.6 / 1.5, so charts with more than 4 series need labels or patterns.
 - Shadows and easing are web only in v1. Colors are sRGB; Display P3 output is not done yet.

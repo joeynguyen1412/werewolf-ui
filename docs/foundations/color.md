@@ -37,13 +37,17 @@ Nine hues: gray, red, orange, yellow, green, teal, blue, purple, pink. Each hue 
 
 | Token | What it is |
 | --- | --- |
-| `color-<hue>` | Solid fill for chart series, status dots and avatars |
+| `color-<hue>` | Solid fill for status dots and avatars |
 | `color-background-<hue>` | Soft background for badges, banners and tags |
 | `color-border-<hue>` | Border for the same badges, banners and tags. 3:1 on every background |
 | `color-text-<hue>` | Text and icons on `color-background-<hue>` |
 | `color-text-on-<hue>` | Text on `color-<hue>`, for the solid Avatar fallback. White or near-black, 4.5:1 |
 
 `danger`, `success`, `warning` and `info` come from red, green, yellow and blue. Their soft background, text and border are aliases of the hue: `color-text-danger` and `color-text-red` give the same value, so use whichever name reads better in context. The solids `color-success` and `color-warning` are aliases of `color-green` and `color-yellow`. The solids `color-danger` and `color-info` are red and blue darkened just enough for white text, so they are a little darker than `color-red` and `color-blue`.
+
+## Chart colors
+
+`color-chart-1` through `color-chart-8` name the chart series by role. Each value follows the hue at the same position in `chartPalette`, so the public chart names stay stable when the palette order changes. Use `chartPalette` to read the full series order. The chart aliases reuse hue values; they do not generate an independent set of colors. Series 1 reaches 3:1 against page and surface in both modes. Gray stays outside the series palette for "Other" and "No data".
 
 ## Status solids with text
 
@@ -64,7 +68,7 @@ Each foreground is white or `#0a0a0a`, whichever has the higher contrast on that
 - Use `color-text-<hue>` for icons in a hue. There is no separate icon token per hue.
 - Use `color-text-on-accent` for labels on an accent button, and `color-text-on-muted` for strong text on `color-accent-muted`.
 - Use `color-text-on-danger` and `color-icon-on-danger` for the label and icon of a button filled with `color-danger`. Same for success, warning and info.
-- Color charts with `chartPalette`, in its order: teal, yellow, red, purple, green, orange, blue, pink. It points to `color-<hue>`, skips gray and puts pink last.
+- Color charts with `chartPalette`, which returns `color-chart-1` through `color-chart-8` in the order teal, yellow, red, purple, green, orange, blue, pink. The chart role tokens follow the hue values in that order and skip gray.
 - Use gray for "Other" and "No data" in charts.
 
 ## Don't

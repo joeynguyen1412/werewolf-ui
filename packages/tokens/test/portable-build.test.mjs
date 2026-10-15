@@ -72,7 +72,8 @@ test('malformed aliases and chart data fail before creating output', async t => 
     await assert.rejects(writeTokens({ seed, alias: badAlias, chart, out, platforms: allPlatforms }));
     await assert.rejects(fs.access(out), { code: 'ENOENT' });
   }
-  for (const badChart of [null, [], 'blue', ['blue', 'blue'], ['unknown'], ['blue', '../red'], [12]]) {
+  for (const badChart of [null, [], 'blue', ['blue', 'blue'], ['unknown'], ['blue', '../red'], [12],
+    ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink']]) {
     const out = await output(t);
     await assert.rejects(writeTokens({ seed, alias, chart: badChart, out, platforms: allPlatforms }), /chart/);
     await assert.rejects(fs.access(out), { code: 'ENOENT' });
@@ -101,9 +102,13 @@ test('concurrent builds isolate chart options and do not mutate supplied data', 
     writeTokens({ seed, alias, chart: ['blue', 'green'], out: first, platforms: allPlatforms }),
     writeTokens({ seed: { ...seed, accent: '#7c5cff' }, alias, chart: ['red', 'yellow'], out: second, platforms: allPlatforms }),
   ]);
-  for (const [out, expected] of [[first, ['colorBlue', 'colorGreen']], [second, ['colorRed', 'colorYellow']]]) {
-    assert.match(await fs.readFile(path.join(out, 'ios/WerewolfDark.swift'), 'utf8'), new RegExp(`chartPalette:.*\\[${expected.join(', ')}\\]`));
-    assert.match(await fs.readFile(path.join(out, 'android/WerewolfLight.kt'), 'utf8'), new RegExp(`chartPalette = listOf\\(${expected.join(', ')}\\)`));
+  for (const [out, chartHues] of [[first, ['blue', 'green']], [second, ['red', 'yellow']]]) {
+    const palette = chartHues.map((_, i) => `colorChart${i + 1}`);
+    assert.match(await fs.readFile(path.join(out, 'ios/WerewolfDark.swift'), 'utf8'), new RegExp(`chartPalette:.*\\[${palette.join(', ')}\\]`));
+    assert.match(await fs.readFile(path.join(out, 'android/WerewolfLight.kt'), 'utf8'), new RegExp(`chartPalette = listOf\\(${palette.join(', ')}\\)`));
+    const json = JSON.parse(await fs.readFile(path.join(out, 'json/dark.json'), 'utf8'));
+    assert.deepEqual(json.chartPalette, chartHues.map((_, i) => `color-chart-${i + 1}`));
+    for (const [i, hue] of chartHues.entries()) assert.equal(json.tokens[`color-chart-${i + 1}`], json.tokens[`color-${hue}`]);
   }
   assert.deepEqual({ seed, alias, chart }, before);
 });
@@ -133,7 +138,7 @@ for (const fixture of ['../../../tokens/seed.json', '../../../tokens/fixtures/se
       }
       assert.match(swift, /durationFast: TimeInterval = 0\.16\n/);
       assert.match(kotlin, /durationFastMs = 160\n/);
-      const palette = chart.map(hue => 'color' + hue[0].toUpperCase() + hue.slice(1)).join(', ');
+      const palette = chart.map((_, i) => `colorChart${i + 1}`).join(', ');
       assert.ok(swift.includes(`chartPalette: [Color] = [${palette}]`));
       assert.ok(kotlin.includes(`chartPalette = listOf(${palette})`));
       assert.ok(!swift.includes('_derived') && !kotlin.includes('_derived'));

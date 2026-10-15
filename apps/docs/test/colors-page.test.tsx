@@ -31,12 +31,18 @@ test("grouping rules", () => {
   expect(colorGroup("color-focus-ring")).toBe("Border")
   expect(colorGroup("color-text-on-muted")).toBe("Accent")
   expect(colorGroup("color-overlay-scrim")).toBe("Overlay")
+  expect(colorGroup("color-chart-1")).toBe("Charts")
 })
 
 test("hues sit together, in hue order", () => {
   const hues = groupColorTokens(names).find((g) => g.group === "Hues")!.tokens
   const solids = hues.filter((t) => /^color-[a-z]+$/.test(t))
   expect(solids).toEqual(HUES.map((h) => `color-${h}`))
+})
+
+test("chart aliases sit together in series order", () => {
+  const charts = groupColorTokens(names).find((g) => g.group === "Charts")!.tokens
+  expect(charts).toEqual(Array.from({ length: 8 }, (_, i) => `color-chart-${i + 1}`))
 })
 
 test("page renders a section per group with Token names and both mode values", () => {
@@ -50,9 +56,9 @@ test("page renders a section per group with Token names and both mode values", (
 
 test("Hues and Status matrices cover exactly their group's tokens", async () => {
   const { HUE_COLUMNS, STATUS_COLUMNS, STATUSES, cellToken, hueRows } = await import("@/lib/color-groups")
-  const { readChartPalette } = await import("@/lib/token-values")
+  const { readChartHues } = await import("@/lib/token-values")
   const groups = groupColorTokens(names)
-  const rows = hueRows(readChartPalette())
+  const rows = hueRows(readChartHues())
   expect(rows.at(-1)).toBe("gray")
   expect([...rows].sort()).toEqual([...HUES].sort())
   const hueCells = rows.flatMap((x) => HUE_COLUMNS.map((c) => cellToken(c, x)))

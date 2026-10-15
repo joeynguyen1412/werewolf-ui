@@ -102,7 +102,7 @@ export const vi: Dictionary = {
       intro: "Trang này sẽ có:",
       items: [
         "Block dựng sẵn cho các trường hợp dùng phổ biến, ghép từ chính các component và token của Werewolf.",
-        "Chart dùng chung bộ token.",
+        "Chart lấy màu chuỗi từ chartPalette.",
         "Component cho màn hình mobile.",
       ],
       closing: "Sau các mục này sẽ còn thêm.",

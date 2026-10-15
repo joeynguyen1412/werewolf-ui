@@ -14,5 +14,16 @@ function readBuilt(mode: "dark" | "light"): { tokens: Record<string, string>; ch
 
 export const readTokenValues = (mode: "dark" | "light"): Record<string, string> => readBuilt(mode).tokens
 
-/** Chart series order from the build, e.g. ["color-teal", "color-yellow", ...]. Same in both modes. */
+/** Chart series role tokens from the build, e.g. ["color-chart-1", "color-chart-2", ...]. Same in both modes. */
 export const readChartPalette = (): string[] => readBuilt("dark").chartPalette
+
+/** Hue names behind the chart role aliases, for ordering the Hue comparison matrix. */
+export function readChartHues(): string[] {
+  const tokens = readTokenValues("dark")
+  const chartPalette = readChartPalette()
+  const hues = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"]
+  return chartPalette.flatMap((chart) => {
+    const hue = hues.find((name) => tokens[chart] === tokens[`color-${name}`])
+    return hue ? [hue] : []
+  })
+}

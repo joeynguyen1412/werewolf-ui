@@ -1,6 +1,6 @@
 # Wave 1 audit
 
-Status: decided by Joey on 2026-10-15, pending Chief of Staff review. Audit checked against `origin/main` at `4bb3e64` (merge of #155); specs rebased on `e527b40`. Nothing here is built; new specs are `draft` and live in `components/drafts/` until their component is in the registry (the registry build requires a component for every spec in `components/`).
+Status: decided by Joey on 2026-10-15. The audit started from `origin/main` at `4bb3e64` and specs were rebased on `e527b40`; PR #159 is now on `main` at `4a38fde`. z-index, safe-area spacing and panel widths are implemented there. New component specs remain `draft` in `components/drafts/` until their components are in the registry (the registry build requires a component for every spec in `components/`).
 
 Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md](../component-backlog.md). Evidence is code and tests on `main`.
 
@@ -19,10 +19,10 @@ Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md
 | Sheet `side="bottom"` | Bottom sheet that covers Drawer and ActionSheet | Done: `side` top/right/bottom/left, bottom has `rounded-t-page`, slide-in and `animate-exit-slide-bottom`, heights by `size` | `side` enum with `bottom` | `apps/docs/test/sheet.test.tsx` | Exists. No change | `registry/werewolf/ui/sheet.tsx:35,50-57`, `components/sheet.spec.json` |
 | Sheet `swipeToDismiss` | Swipe to close | Missing. No pointer or drag code in `sheet.tsx`; only Toast and ColorPicker handle drag | Not in spec | None | Decided 15/10 (Q10: on by default, bottom only); added to `components/sheet.spec.json` (spec only) | `registry/werewolf/ui/sheet.tsx`, `registry/werewolf/ui/toast.tsx` |
 | Header `collapsible` | "header `collapsible`", no details | Three candidates: Sidebar `collapsible` icon/offcanvas/none (done); SidebarBrand header that shows the toggle when collapsed (DECISIONS:903); the docs site header that folds links into a Sheet below lg (docs app, not registry, DECISIONS:270). No registry Header or Navbar (Navbar is Wave 2) | Sidebar spec covers its collapse | `sidebar*.test.tsx`, `header-controls.test.tsx` | Decided 15/10 (Q11): dropped from Wave 1; nothing written | `registry/werewolf/ui/sidebar.tsx:80-130,269`, `apps/docs/components/site-header-frame.tsx` |
-| Safe area spacing | Safe area as spacing tokens | No token, no `env(safe-area-inset-*)` in `registry/` or `apps/docs` | n/a | n/a | Token gap, owned by Designer memo | [token memo](token-memo-wave1.md) section 1 |
-| Chart colors | Separate from UI colors | `tokens/chart-palette.json` is only an order of the UI hue solids (`color-red`, `color-blue`, ...). No chart-specific tokens | n/a | `packages/tokens/test/` CVD checks | Token gap (decision reversal of DECISIONS:16), owned by Designer memo | `tokens/chart-palette.json`, token memo section 2 |
-| z-index scale | Layer scale | Hardcoded: `z-50` in Dialog, Sheet, Select, Popover, Tooltip, DropdownMenu, Toast; Tabs `after:-z-1`; docs header `z-40`, docs sidebar bar `z-30` | n/a | n/a | Token gap, owned by Designer memo | `registry/werewolf/ui/dialog.tsx:15,19`, `tabs.tsx:74`, `apps/docs/components/site-header-frame.tsx:21`, token memo section 3 |
-| Panel widths | Width tokens | Hardcoded: Sidebar `w-64`, docs Theme panel `w-80`, docs Toast preview `w-96`, Popover `w-72`, Sheet `max-w-xs/md/2xl` | n/a | n/a | Token gap, owned by Designer memo | `registry/werewolf/ui/sidebar.tsx:23`, `apps/docs/components/theme-panel.tsx:205`, `component-doc.tsx:219`, token memo section 4 |
+| Safe area spacing | Safe area as spacing tokens | Implemented: four `spacing-safe-*` aliases, `viewport-fit=cover`, and safe padding on Sheet/Toast | n/a | Foundation, Sheet and responsive example tests | Done in merged PR #159 | `tokens/alias.json`, `registry/werewolf/ui/sheet.tsx`, `toast.tsx`, token memo section 1 |
+| Chart colors | Stable series role aliases | `tokens/chart-palette.json` provides the CVD-checked hue order; `color-chart-1..8` resolve to those ordered hues | n/a | Token output, CVD and contrast tests | Implemented in this PR; values intentionally follow hue solids per approved memo decision 1 | `tokens/chart-palette.json`, `tokens/alias.json`, token memo section 2 |
+| z-index scale | Layer scale | Implemented: six role tokens and registry/docs usages; Tabs `after:-z-1` stays local | n/a | Token, registry class and foundation tests | Done in merged PR #159 | `tokens/alias.json`, `registry/`, `apps/docs/components/`, token memo section 3 |
+| Panel widths | Width tokens | Implemented: sidebar, popover and sm/md/lg panel roles | n/a | Token, registry class and foundation tests | Done in merged PR #159 | `tokens/alias.json`, `registry/`, `apps/docs/`, token memo section 4 |
 
 ## Decisions (Joey, 2026-10-15)
 
@@ -62,16 +62,16 @@ The schema has no field for open questions, so each spec named its questions in 
 - Dismissal: past threshold, the sheet finishes the slide with `animate-exit-slide-bottom` and calls `onOpenChange(false)` once, the same path as Escape, so focus returns to the trigger.
 - Reduced motion: the sheet follows the finger (direct manipulation stays), but snap-back and exit become a fade.
 - Touch and keyboard: swipe is an extra path only. Escape, the close button and the scrim stay. The handle, when shown, is a button named by `handleLabel` (default EN `Close`, VI `Đóng`) so keyboard and screen reader users have an equivalent.
-- Safe area: the bottom sheet pads its bottom by `env(safe-area-inset-bottom)`, which needs `viewport-fit=cover` in the viewport meta and falls back to 0px. Token name pending (token memo section 1).
+- Safe area: the bottom sheet pads its bottom with `spacing-safe-bottom`; the token reads `env(safe-area-inset-bottom, 0px)`. The docs viewport sets `viewport-fit=cover` (implemented in #159).
 - `dismissible={false}` (backlog P3) disables swipe too.
 
 ## Tokens
 
 Token findings are owned by the Designer: see [token-memo-wave1.md](token-memo-wave1.md). Short version reused from it and from the evidence above:
 
-- Existing: spacing `spacing-xs` to `spacing-4xl`, `size-element-*`, `size-target-min`, the hue solids and `chartPalette` order. No safe-area, z-index or width tokens.
-- Chart: `chartPalette` reuses the UI hue solids in a CVD-checked order, so a theme change to a UI hue changes charts. The ask is chart colors that are separate from UI colors, which reverses DECISIONS:16 ("No separate data-viz tokens").
-- Gaps: safe area, chart colors, z-index scale, panel widths. No token was added; the new specs use only existing tokens and describe safe area in prose.
+- Existing after #159: spacing `spacing-xs` to `spacing-4xl`, four `spacing-safe-*` roles, `size-element-*`, `size-panel-*`, `size-target-min`, z-index roles, hue solids and `chartPalette` order.
+- Chart: `color-chart-1..8` give series stable role names while their values follow the CVD-checked hue order, as approved in the token memo. Series 1 is checked against page and surface backgrounds.
+- Chart aliases are implemented in this PR. Component specs remain drafts until each implementation moves its spec into `components/` with the registry entry.
 
 ## Questions for Joey (answered, kept for the record)
 

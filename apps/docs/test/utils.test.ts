@@ -36,6 +36,16 @@ describe("cn declares every class the token build generates", () => {
     }
   })
 
+  test("chart colors are solid fill, fill and stroke utilities", () => {
+    for (let i = 1; i <= 8; i++) {
+      expect(literals(werewolfClasses.classGroups["bg-color"])).toContain(`chart-${i}`)
+      expect(literals(werewolfClasses.classGroups.fill)).toContain(`chart-${i}`)
+      expect(literals(werewolfClasses.classGroups.stroke)).toContain(`chart-${i}`)
+    }
+    expect(cn("fill-chart-1", "fill-chart-2")).toBe("fill-chart-2")
+    expect(cn("bg-chart-1", "bg-chart-2")).toBe("bg-chart-2")
+  })
+
   test("scale classes match the bridges and native token names", () => {
     const tw = bridges(names)
       .map(([v]: string[]) => v)
