@@ -1,9 +1,35 @@
 name: CI
 
+# Docs-only changes skip CI. docs/ holds plans, specs and evidence (the docs app is apps/docs).
+# These Markdown files are read by tests or shipped, so they still trigger CI:
+# README.md, docs/cli.md, docs/mcp.md and packages/cli/README.md (help.test.mjs, packed tarball),
+# DESIGN.md and skills/werewolf-design/SKILL.md (docs tests, catalog build),
+# packages/vibe-test/prompts/*.md (vibe-test).
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      # Markdown that tests or the packaged catalog read still runs CI.
+      - '!README.md'
+      - '!DESIGN.md'
+      - '!skills/**'
+      - '!packages/**/*.md'
+      - '!docs/cli.md'
+      - '!docs/mcp.md'
   push:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      # Markdown that tests or the packaged catalog read still runs CI.
+      - '!README.md'
+      - '!DESIGN.md'
+      - '!skills/**'
+      - '!packages/**/*.md'
+      - '!docs/cli.md'
+      - '!docs/mcp.md'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -11,11 +37,15 @@ concurrency:
 
 jobs:
   test:
+    # Draft pull requests skip CI; marking one ready runs it.
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 24]
+        # Pull requests test Node 24 only; pushes to main test Node 20 and 24.
+        node: ${{ github.event_name == 'pull_request' && fromJSON('[24]') || fromJSON('[20, 24]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

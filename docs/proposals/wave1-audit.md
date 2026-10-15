@@ -9,7 +9,7 @@ Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md
 | Item | Backlog requirement | Current implementation | Current spec | Tests and docs | Verdict | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | NumberInput | Quantities with step buttons; `min`, `max`, `step`, `format` | None. No `type="number"` or `inputMode` in `registry/` | None before this audit | None | New, draft spec written; format API decided 15/10 (Q1 to Q3: `formatOptions`, `null` on clear, buttons at the end) | `components/drafts/number-input.spec.json`, `registry/werewolf/ui/input.tsx` |
-| Stepper | Steps of a flow in order (not Tabs); `steps`, `current`, `orientation` | None. Progress is a bar, Tabs switch panels | None before | None | New, draft spec written; linkable steps decided 15/10 (Q4: completed steps are buttons) | `components/drafts/stepper.spec.json`, `registry/werewolf/ui/tabs.tsx`, `progress.tsx` |
+| Stepper | Steps of a flow in order (not Tabs); `steps`, `current`, `orientation` | `registry/werewolf/ui/stepper.tsx`; completed steps are buttons, current and upcoming are not | `components/stepper.spec.json` | `apps/docs/test/stepper.test.tsx`, generated docs page and preview | Implemented in a review PR; linkable steps decided 15/10 (Q4: completed steps are buttons) | `registry/werewolf/ui/stepper.tsx`, `registry/werewolf/ui/tabs.tsx`, `progress.tsx` |
 | Rating | Short score with optional half steps and display-only mode | Implemented as a named radiogroup, with one visual star per level and locale-aware value text | Full component spec | Interactive, read-only, keyboard, localization and binding tests; docs page and registry entry | Implemented in this pull request; half steps and no reset to 0 follow the 15/10 decisions (Q5, Q6) | `components/rating.spec.json`, `registry/werewolf/ui/rating.tsx`, `apps/docs/test/rating.test.tsx` |
 | ScrollArea | Scrollable panels with a styled scrollbar; `orientation`, `type` | None. Menus and Sheet use `overflow-y-auto` | None before | None | New, draft spec written; rendering approach decided 15/10 (Q7: native scrollbar styling) | `components/drafts/scroll-area.spec.json`, `registry/werewolf/ui/dropdown-menu.tsx:15`, `sheet.tsx:23` |
 | HoverCard | Preview of a linked item; `openDelay`, `closeDelay`, `side` | None. Tooltip is a short label, Popover opens on click | None before | None | New, draft spec written | `components/drafts/hover-card.spec.json`, `registry/werewolf/ui/tooltip.tsx`, `popover.tsx` |
@@ -41,7 +41,6 @@ Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md
 Created (all `status: "draft"`, no registry code, no docs page, no tests yet):
 
 - `components/drafts/number-input.spec.json`
-- `components/drafts/stepper.spec.json`
 - `components/drafts/scroll-area.spec.json`
 - `components/drafts/hover-card.spec.json`
 - `components/drafts/context-menu.spec.json`
