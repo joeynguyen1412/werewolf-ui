@@ -30,6 +30,7 @@
       "Half stars: one star icon per star. For a half value its first half is filled with color-warning and its second half stays outline; in RTL the fill starts from the right. Never compose two half icons.",
       "Choosing the current value again keeps it. There is no reset to 0 by re-clicking; the app offers its own clear action if it needs one.",
       "readOnly renders role img with aria-label from valueText instead of a radio group, and nothing is focusable.",
+      "The root sets data-read-only when readOnly; the read-only bindings read that attribute (stateAttributes), never the CSS :read-only, which matches any element that cannot be edited.",
       "Hover previews the value up to the pointer (to the half under it with allowHalf) without changing it.",
       "Color is not the only cue: the filled shape differs from the outline."
     ]
@@ -198,6 +199,6 @@
     }
   ],
   "stateAttributes": {
-    "read-only": "data-readonly"
+    "read-only": "data-read-only"
   }
 }

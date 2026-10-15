@@ -104,7 +104,7 @@
     },
     "readOnly": {
       "type": "boolean",
-      "description": "The value can be read, focused and copied but not changed; the step buttons are hidden and the field drops its fill.",
+      "description": "The value can be read, focused and copied but not changed; the step buttons are hidden and the field drops its fill. The inner input gets the native readOnly attribute (its bindings use :read-only); the root group sets data-read-only.",
       "default": false
     },
     "invalid": {
@@ -316,5 +316,8 @@
       "title": "Currency",
       "code": "<NumberInput\n  defaultValue={1000}\n  step={1000}\n  min={0}\n  locale=\"vi-VN\"\n  formatOptions={{ style: \"currency\", currency: \"VND\" }}\n/>"
     }
-  ]
+  ],
+  "stateAttributes": {
+    "read-only": "data-read-only"
+  }
 }

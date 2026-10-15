@@ -58,14 +58,21 @@ export const STATE_VARIANT: Record<string, string> = {
   // A checkbox (or switch) that is on, or partly on. aria-checked="true" and aria-checked="mixed", set by the primitive.
   checked: "aria-checked:",
   indeterminate: "aria-[checked=mixed]:",
-  // A field the user can read but not change: the native :read-only of an input.
-  "read-only": "read-only:",
+  // read-only has no entry here on purpose. CSS :read-only matches every element the user cannot edit (a div, a
+  // button), so on most parts it would always apply. Only a native text field reads :read-only (STATE_PART_VARIANT);
+  // every other part reads a data attribute the component sets on its root (stateAttributes: data-read-only).
   // The step or item the user is on. The component sets data-current next to aria-current.
   current: "data-current:",
 }
 
 // Parts rendered in a portal (a Popover or Sheet panel), outside the root that carries the state attribute. The
 // component copies the attribute onto the part, so the state reads it on the part itself: data-disabled:, not in-.
+// A state that only has a safe native selector on one part: NumberInput's input is a real <input>, where :read-only
+// means the readOnly attribute. This wins over stateAttributes for that part.
+export const STATE_PART_VARIANT: Record<string, Record<string, string>> = {
+  "read-only": { input: "read-only:" },
+}
+
 const PORTALED_PARTS = new Set(["content"])
 
 const PART_VARIANT: Record<string, string> = {
@@ -322,11 +329,15 @@ export function classFor({
 }) {
   if (!(part in PART_VARIANT)) throw new Error(`no class variant for part ${part}`)
   const states = state ? state.split("+") : []
-  for (const s of states) if (!(s in STATE_VARIANT)) throw new Error(`no class variant for state ${s}`)
+  const native = state ? STATE_PART_VARIANT[state]?.[part] : undefined
+  if (!native && !stateAttribute)
+    for (const s of states) if (!(s in STATE_VARIANT)) throw new Error(`no class variant for state ${s}`)
   const motion = MOTION.has(property) ? "motion-safe:" : ""
   const stateVariant = !state
     ? ""
-    : stateAttribute
+    : native
+      ? native
+      : stateAttribute
       ? `${part === "root" || PART_VARIANT[part] !== "" || PORTALED_PARTS.has(part) ? "" : "in-"}${stateAttribute}:`
       : states.map((s) => `${WRAPPER_PARTS.has(part) ? "has-" : ""}${STATE_VARIANT[s]}`).join("")
   return `${motion}${stateVariant}${PART_VARIANT[part]}${utilityFor(property, token)}`
