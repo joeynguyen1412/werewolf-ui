@@ -10,7 +10,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 
 - A commercial design system for vibe coders: people who build UI by prompting AI agents.
 - npm package name: `werewolf-ui`. The plain name `werewolf` and the scope `@werewolf` are taken on npm.
-- Registry namespace: `@werewolf` (planned, to be declared in `components.json`; independent of npm).
+- Registry namespace: `@werewolf`, live and declared in `components.json` (`https://werewolf-ui.vercel.app/r/{name}.json`; independent of npm).
 - Handwritten React components in v1. SwiftUI and Compose get tokens and theme only in v1. Native components generated from specs are v2.
 - Source of truth: neutral JSON (DTCG tokens now, component specs later).
 - Dark is the default mode.
@@ -48,7 +48,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `components/spec.schema.json` | JSON Schema for component specs | Approved (Joey, 2026-10-14); specs stay draft |
 | `components/<name>.spec.json` | Component specs: props, anatomy, states, token bindings, a11y, examples | One per registry component, all `draft` |
 | `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils` and all existing component files, including `separator`, `skeleton`, `spinner`, `progress`, `popover`, `dropdown-menu`, `sheet`, `slider`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `table-selection`, `tokenizer`, `combobox`, `metadata` and `color-picker`, exist on the verified `origin/main`; prior review labels in the historical status table are not a merge inventory |
-| `components.json` | Install config, declares the `@werewolf` registry (local URL until a domain is set) | Pending review |
+| `components.json` | Install config, declares the live `@werewolf` registry (`https://werewolf-ui.vercel.app/r/{name}.json`) | Done |
 | `registry/werewolf/ui/calendar.tsx`, `date-picker.tsx`, `sidebar.tsx` | Calendar, DatePicker (two components, two docs pages, single date or range with `mode`) and Sidebar navigation, with behavioral regression tests | Approved for the alpha (Joey, 2026-10-14) |
 | `registry/werewolf/ui/alert.tsx`, `kbd.tsx`, `toggle.tsx`, `toggle-group.tsx`, `link.tsx`, `empty-state.tsx`, `command.tsx` | Seven new registry components with draft specs, docs and regression tests | On `main`; approved for the alpha (Joey, 2026-10-14) |
 | `apps/docs/` | Next.js docs (`/components/<name>`, `/tokens`), serves the registry at `/r/<name>.json`, registry and spec tests | Approved (Joey, 2026-10-14); CLI as the primary installation path across EN/VI pages and agent Markdown is pending review |
