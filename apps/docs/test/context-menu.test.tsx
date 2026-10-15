@@ -1,0 +1,194 @@
+// @vitest-environment jsdom
+import { act } from "react"
+import { createRoot, type Root } from "react-dom/client"
+import { renderToStaticMarkup } from "react-dom/server"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+
+import spec from "../../../components/context-menu.spec.json"
+import { parseJsx, renderJsx } from "@/lib/jsx-lite"
+import { scopeComponents } from "@/lib/example-scope"
+import { bindingsFor, type ComponentSpec } from "@/lib/spec"
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+  contextMenuContentClassName,
+  contextMenuTriggerClassName,
+} from "@/registry/werewolf/ui/context-menu"
+import {
+  dropdownMenuIndicatorClassName,
+  dropdownMenuItemClassName,
+  dropdownMenuItemDestructiveClassName,
+  dropdownMenuLabelClassName,
+  dropdownMenuSeparatorClassName,
+  dropdownMenuShortcutClassName,
+} from "@/registry/werewolf/ui/dropdown-menu"
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+const contextMenuSpec = spec as ComponentSpec
+
+function Example({ children = <ContextMenuItem>Rename</ContextMenuItem> }: { children?: React.ReactNode }) {
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <div aria-label="report.pdf">report.pdf</div>
+      </ContextMenuTrigger>
+      <ContextMenuContent>{children}</ContextMenuContent>
+    </ContextMenu>
+  )
+}
+
+function dispatchPointer(target: Element, type: string, values: Record<string, unknown> = {}) {
+  const event = new Event(type, { bubbles: true, cancelable: true })
+  for (const [key, value] of Object.entries(values)) Object.defineProperty(event, key, { value })
+  target.dispatchEvent(event)
+  return event
+}
+
+describe("ContextMenu markup", () => {
+  test("renders a keyboard-focusable trigger and keeps the menu closed", () => {
+    const out = renderToStaticMarkup(<Example />)
+    expect(out).toContain('data-slot="context-menu-trigger"')
+    expect(out).toContain('aria-haspopup="menu"')
+    expect(out).toContain('tabindex="0"')
+    expect(out).not.toContain("Rename")
+  })
+
+  test("every example renders from the component scope", () => {
+    for (const example of contextMenuSpec.examples) {
+      const out = renderToStaticMarkup(<>{renderJsx(parseJsx(example.code), { components: scopeComponents })}</>)
+      expect(out, example.title).toContain('data-slot="context-menu-trigger"')
+      expect(out, example.title).toContain('aria-label="File actions"')
+      expect(out, example.title).toContain("Rename")
+      expect(out, example.title).toContain("Delete")
+    }
+  })
+})
+
+describe("ContextMenu in the browser", () => {
+  let container: HTMLDivElement
+  let root: Root
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    container.remove()
+    vi.useRealTimers()
+  })
+
+  const trigger = () => container.querySelector('[data-slot="context-menu-trigger"]')!
+  const content = () => document.querySelector('[data-slot="context-menu-content"]')
+
+  test("right click opens at the pointer and prevents the browser menu", async () => {
+    await act(async () => root.render(<Example />))
+    let event!: Event
+    await act(async () => {
+      event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 72, clientY: 118 })
+      trigger().dispatchEvent(event)
+    })
+
+    expect(event.defaultPrevented).toBe(true)
+    expect(content()?.textContent).toBe("Rename")
+    expect(document.querySelector('[data-slot="context-menu-anchor"]')?.getAttribute("style")).toContain("left: 72px")
+  })
+
+  test.each(["F10", "ContextMenu"])("%s opens from the focused trigger", async (key) => {
+    await act(async () => root.render(<Example />))
+    await act(async () => {
+      const event = new KeyboardEvent("keydown", { key, shiftKey: key === "F10", bubbles: true, cancelable: true })
+      trigger().dispatchEvent(event)
+    })
+    expect(content()?.textContent).toBe("Rename")
+  })
+
+  test("does not replace a native context menu on a link or text field", async () => {
+    const onOpenChange = vi.fn()
+    await act(async () =>
+      root.render(
+        <ContextMenu onOpenChange={onOpenChange}>
+          <ContextMenuTrigger asChild><div><a href="/report">report</a><input aria-label="Search" /></div></ContextMenuTrigger>
+          <ContextMenuContent><ContextMenuItem>Rename</ContextMenuItem></ContextMenuContent>
+        </ContextMenu>
+      )
+    )
+    const linkEvent = dispatchPointer(container.querySelector("a")!, "contextmenu", { clientX: 4, clientY: 5 })
+    const inputEvent = dispatchPointer(container.querySelector("input")!, "contextmenu", { clientX: 6, clientY: 7 })
+
+    expect(linkEvent.defaultPrevented).toBe(false)
+    expect(inputEvent.defaultPrevented).toBe(false)
+    expect(onOpenChange).not.toHaveBeenCalled()
+    expect(content()).toBeNull()
+  })
+
+  test("touch long press opens at the touch point after the configured delay", async () => {
+    await act(async () => root.render(<Example />))
+    dispatchPointer(trigger(), "pointerdown", { pointerType: "touch", clientX: 44, clientY: 80, pointerId: 1 })
+    await act(async () => vi.advanceTimersByTime(499))
+    expect(content()).toBeNull()
+    await act(async () => vi.advanceTimersByTime(1))
+    expect(content()?.textContent).toBe("Rename")
+    expect(document.querySelector('[data-slot="context-menu-anchor"]')?.getAttribute("style")).toContain("top: 80px")
+  })
+
+  test("suppresses the native contextmenu that follows a successful touch long press", async () => {
+    const onOpenChange = vi.fn()
+    await act(async () =>
+      root.render(
+        <ContextMenu onOpenChange={onOpenChange}>
+          <ContextMenuTrigger asChild><div aria-label="report.pdf">report.pdf</div></ContextMenuTrigger>
+          <ContextMenuContent><ContextMenuItem>Rename</ContextMenuItem></ContextMenuContent>
+        </ContextMenu>
+      )
+    )
+    dispatchPointer(trigger(), "pointerdown", { pointerType: "touch", clientX: 40, clientY: 60, pointerId: 1 })
+    await act(async () => vi.advanceTimersByTime(500))
+    const nativeEvent = dispatchPointer(trigger(), "contextmenu", { clientX: 40, clientY: 60 })
+
+    expect(nativeEvent.defaultPrevented).toBe(true)
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
+    expect(content()?.textContent).toBe("Rename")
+  })
+
+  test("movement and pointer release cancel a pending long press", async () => {
+    await act(async () => root.render(<Example />))
+    dispatchPointer(trigger(), "pointerdown", { pointerType: "touch", clientX: 10, clientY: 10, pointerId: 1 })
+    dispatchPointer(trigger(), "pointermove", { pointerType: "touch", clientX: 20, clientY: 10, pointerId: 1 })
+    await act(async () => vi.advanceTimersByTime(600))
+    expect(content()).toBeNull()
+
+    dispatchPointer(trigger(), "pointerdown", { pointerType: "touch", clientX: 10, clientY: 10, pointerId: 1 })
+    dispatchPointer(trigger(), "pointerup", { pointerType: "touch", clientX: 10, clientY: 10, pointerId: 1 })
+    await act(async () => vi.advanceTimersByTime(600))
+    expect(content()).toBeNull()
+  })
+})
+
+describe("ContextMenu matches components/context-menu.spec.json", () => {
+  test("every bound token is present on its part", () => {
+    const byPart: Record<string, Set<string>> = {
+      content: new Set(contextMenuContentClassName.split(/\s+/)),
+      trigger: new Set(contextMenuTriggerClassName.split(/\s+/)),
+      root: new Set(`${dropdownMenuItemClassName} ${dropdownMenuItemDestructiveClassName}`.split(/\s+/)),
+      icon: new Set(dropdownMenuItemClassName.split(/\s+/)),
+      destructive: new Set(dropdownMenuItemDestructiveClassName.split(/\s+/)),
+      destructiveIcon: new Set(dropdownMenuItemDestructiveClassName.split(/\s+/)),
+      indicator: new Set(dropdownMenuIndicatorClassName.split(/\s+/)),
+      groupLabel: new Set(dropdownMenuLabelClassName.split(/\s+/)),
+      separator: new Set(dropdownMenuSeparatorClassName.split(/\s+/)),
+      shortcut: new Set(dropdownMenuShortcutClassName.split(/\s+/)),
+    }
+    const missing = bindingsFor(contextMenuSpec, {})
+      .filter((binding) => !byPart[binding.part]?.has(binding.className))
+      .map((binding) => `${binding.scope} ${binding.part}.${binding.property} = ${binding.token} (expected class ${binding.className})`)
+
+    expect(missing).toEqual([])
+  })
+})

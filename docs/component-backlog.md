@@ -556,16 +556,17 @@ The seven requested components below are built in `feat/feedback-command-compone
 | **Kbd** | Shortcut hints in Tooltip, DropdownMenu, Input | `size`; KbdGroup; native mono hint, radius-inner, sunken fill (built, pending review) |
 | **Toggle**, **ToggleGroup** | Toolbar on/off buttons (bold, italic), single or multiple choice | pressed state, default/outline, sizes, iconOnly; single/multiple groups with named keyboard navigation (built, pending review) |
 | **Collapsible** | One show-more section without Accordion | `open` / `defaultOpen` / `onOpenChange` |
-| **ScrollArea** | Scrollable panels with a styled scrollbar | `orientation`, `type` |
+| **ScrollArea** | Scrollable panels with a styled scrollbar | `orientation`, `type` (implemented in `feat/wave1-components`, pending review) |
 | **EmptyState** | No results, first use | `icon`, `title`, `description`, `action` (built, pending review) |
 | **Link** | Underlined text links (dark `text-accent` equals `text-primary`, so links must be underlined) | `variant` (`default` \| `subtle`), `external`, `asChild`; always underlined (built, pending review) |
-| **NumberInput** | Quantities with step buttons | `min`, `max`, `step`, locale-aware `formatOptions`, controlled or uncontrolled value, accessible step buttons (implementation PR in review) |
+| **NumberInput** | Quantities with step buttons | `min`, `max`, `step`, locale-aware `formatOptions`, controlled or uncontrolled value, accessible step buttons (implemented on `main`) |
 | **InputOTP** | One-time codes | `length`, `pattern`, `onComplete` |
 | **FileUpload** (dropzone) | Attachments | `accept`, `multiple`, `maxSize`, `onFilesChange` |
 | **Command** (palette) | Search everything, run actions | inline Command and CommandDialog, search, groups, item actions, disabled results and shortcuts (built, pending review) |
 | **Image** | Joey asked (2026-10-09): images on the site and in apps must never show an empty box or pop in | `src`, `alt`, `placeholderSrc` (inline blurred data URL), `ratio`; the full image fades in once loaded, no fade under reduced motion (built, pending review) |
-| **HoverCard** | Preview of a linked user or item | `openDelay`, `closeDelay`, `side` |
-| **ContextMenu** | Right-click menus | same items as DropdownMenu |
+| **HoverCard** | Preview of a linked user or item | `openDelay`, `closeDelay`, `side` (implemented in `feat/wave1-components`, pending review) |
+| **ContextMenu** | Right-click menus | same items as DropdownMenu (implemented in `feat/wave1-components`, pending review) |
+| **BottomNav** | Mobile top-level navigation below md | `label`, `value`, `href`, `icon`, `activeIcon`, `count`, `asChild` (implemented in `feat/wave1-components`, pending review) |
 | **Stepper** | Steps of a flow in order (Tabs must not be used for this) | `steps`, `current`, `orientation` (built, pending review) |
 
 ## Open questions
