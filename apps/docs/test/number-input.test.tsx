@@ -212,6 +212,40 @@ describe("NumberInput", () => {
     act(() => button.click())
     expect(onValueChange).toHaveBeenCalledTimes(2)
   })
+
+  test("holding a step button keeps stepping from the latest value", () => {
+    vi.useFakeTimers()
+    const onValueChange = vi.fn()
+    const { container } = mount(<NumberInput defaultValue={0} onValueChange={onValueChange} />)
+    const button = container.querySelector<HTMLButtonElement>('button[aria-label="Increase"]')!
+    act(() => button.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true })))
+    act(() => vi.advanceTimersByTime(450 + 100 * 4))
+    act(() => button.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, cancelable: true })))
+    expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([1, 2, 3, 4, 5])
+    expect(inputOf(container).getAttribute("aria-valuenow")).toBe("5")
+  })
+
+  test("step buttons point aria-controls at the input id, including a custom id", () => {
+    const { container } = mount(<NumberInput id="guests" />)
+    expect(inputOf(container).id).toBe("guests")
+    for (const button of container.querySelectorAll("button")) expect(button.getAttribute("aria-controls")).toBe("guests")
+    const generated = mount(<NumberInput />).container
+    const id = inputOf(generated).id
+    expect(id).not.toBe("")
+    for (const button of generated.querySelectorAll("button")) expect(button.getAttribute("aria-controls")).toBe(id)
+  })
+
+  test("clicking a step button keeps the formatted display", () => {
+    const { container } = mount(<NumberInput defaultValue={999} locale="en-US" />)
+    act(() => container.querySelector<HTMLButtonElement>('button[aria-label="Increase"]')!.click())
+    expect(inputOf(container).value).toBe("1,000")
+  })
+
+  test("is a text input with a decimal or numeric input mode, never type number", () => {
+    const input = inputOf(mount(<NumberInput step={0.5} />).container)
+    expect(input.type).toBe("text")
+    expect(input.getAttribute("inputmode")).toBe("decimal")
+  })
 })
 
 describe("NumberInput matches components/number-input.spec.json", () => {

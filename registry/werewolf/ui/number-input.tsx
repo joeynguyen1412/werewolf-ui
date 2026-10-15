@@ -30,7 +30,7 @@ const numberInputVariants = cva(
 )
 
 const inputClassName = [
-  "h-full min-w-0 flex-1 bg-transparent px-sm text-right font-sans text-input text-text-primary tabular-nums outline-hidden",
+  "h-full min-w-0 flex-1 bg-transparent px-sm text-end font-sans text-input text-text-primary tabular-nums outline-hidden",
   "placeholder:text-text-secondary disabled:text-text-disabled read-only:text-text-secondary",
 ].join(" ")
 
@@ -196,9 +196,15 @@ function NumberInput({
   const visibleValue = editing || parseInvalid || rangeInvalid ? draft : formattedValue
   const isInvalid = invalid || Boolean(ariaInvalidProp) || parseInvalid || rangeInvalid
   const inputMode = Number.isInteger(actualStep) && min !== undefined && min >= 0 ? "numeric" : "decimal"
-  const inputId = React.useId()
+  const generatedId = React.useId()
+  const inputId = inputProps.id ?? generatedId
+
+  // Latest value, updated synchronously so repeated steps between renders build on each other.
+  const valueRef = React.useRef(currentValue)
+  valueRef.current = currentValue
 
   const setValue = React.useCallback((next: number | null) => {
+    valueRef.current = next
     if (!isControlled) setUncontrolledValue(next)
     onValueChange?.(next)
   }, [isControlled, onValueChange])
@@ -254,16 +260,23 @@ function NumberInput({
     const typed = editing && !parseInvalid && !rangeInvalid ? parseLocalizedNumber(draft, locale) : null
     const base = typeof typed === "number" && Number.isFinite(typed)
       ? typed
-      : currentValue ?? (direction > 0 ? (min ?? 0) - amount : (max ?? min ?? 0) + amount)
+      : valueRef.current ?? (direction > 0 ? (min ?? 0) - amount : (max ?? min ?? 0) + amount)
     const next = normalize(base + direction * amount, true)
-    if (next === currentValue) return
+    if (next === valueRef.current) return
     setValue(next)
     setDraft(formatEditingNumber(next, locale, formatOptions))
-    setEditing(true)
+    // Only switch to the raw editing text while the input has focus; a step button press keeps the formatted display.
+    setEditing(typeof document !== "undefined" && document.activeElement === inputRef.current)
     setParseInvalid(false)
     setRangeInvalid(false)
     wasClearedRef.current = false
-  }, [actualStep, currentValue, disabled, draft, editing, formatOptions, locale, max, min, normalize, parseInvalid, rangeInvalid, readOnly, setValue])
+  }, [actualStep, disabled, draft, editing, formatOptions, locale, max, min, normalize, parseInvalid, rangeInvalid, readOnly, setValue])
+
+  // The repeat timer reads the latest stepValue through a ref so each tick steps from the current value.
+  const stepValueRef = React.useRef(stepValue)
+  React.useLayoutEffect(() => {
+    stepValueRef.current = stepValue
+  })
 
   const clearRepeat = React.useCallback(() => {
     if (repeatDelayRef.current !== undefined) window.clearTimeout(repeatDelayRef.current)
@@ -279,8 +292,8 @@ function NumberInput({
     didRepeatRef.current = false
     repeatDelayRef.current = window.setTimeout(() => {
       didRepeatRef.current = true
-      stepValue(direction)
-      repeatIntervalRef.current = window.setInterval(() => stepValue(direction), 100)
+      stepValueRef.current(direction)
+      repeatIntervalRef.current = window.setInterval(() => stepValueRef.current(direction), 100)
     }, 450)
   }
 
@@ -372,7 +385,7 @@ function NumberInput({
       <input
         {...inputProps}
         ref={inputRef}
-        id={inputProps.id ?? inputId}
+        id={inputId}
         data-slot="number-input-input"
         data-size={size}
         type="text"
