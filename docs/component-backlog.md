@@ -590,3 +590,19 @@ The seven requested components below are built in `feat/feedback-command-compone
 - Chart primitives (tokens and `chartPalette` only for now).
 - Native SwiftUI and Compose components (v2).
 - Pro-only packs (undecided).
+
+## Build waves (Joey, 2026-10-15)
+
+Scope and order agreed in the team room. Plan only: each item ships as its own small PR, reviewed by Chief of Staff before merge. No Map component.
+
+| Wave | Theme | New components | Props or variants on existing components |
+| --- | --- | --- | --- |
+| 1 | Foundation and mobile | NumberInput, Stepper (steps of a flow), Rating, ScrollArea, HoverCard, ContextMenu (reuses DropdownMenu items), BottomNav | DatePicker `mode="range"`; Sheet `side="bottom"` covers Drawer and ActionSheet, plus `swipeToDismiss`; header `collapsible`; safe area as spacing tokens; tokens for chart colors (separate from UI colors), z-index scale and panel widths, decided before wave 2 |
+| 2 | SaaS dashboard | Chart (written from scratch, own API), FilterBar, Navbar (with Menubar mode), ResizablePanels, Checklist | StatCard as a Card + Metadata pattern; filter chips are Token |
+| 3 | Checkout | InputOTP, PhoneInput, PaymentMethod | CardInput, CouponInput as Input `format` and a trailing action; AddressForm, OrderSummary, PriceTag as Field / Card / Metadata patterns, not components |
+| 4 | Chat | MessageList (own PR, with tests), MessageBubble, Composer, AttachmentPreview, ConversationList | TypingIndicator as a Spinner variant; Reaction picker as a Popover pattern |
+| 5 | Travel and booking | Carousel, TimeSlotPicker, SeatMap | GuestCounter is NumberInput; Listing card is a Card pattern |
+
+Patterns ship as documented examples (docs page plus a registry example), not new exports, so the API surface stays small.
+
+Owners per wave: Designer writes the specs (`components/*.spec.json`) and tokens, Writer writes EN and VI copy and docs, Marketer builds one demo screen from the wave, Engineer tracks PRs and CI, Chief of Staff reviews and merges.
