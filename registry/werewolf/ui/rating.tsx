@@ -276,6 +276,7 @@ function Rating({
       onKeyDownCapture={(event) => {
         rootProps.onKeyDownCapture?.(event)
         if (event.defaultPrevented) return
+        if (event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
         if (event.key === "Home") commit(values[0])
         if (event.key === "End") commit(values[values.length - 1])
       }}

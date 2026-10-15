@@ -151,14 +151,48 @@ describe("Rating", () => {
     try {
       await act(async () => root.render(<Rating aria-label="Score" allowHalf defaultValue={2.5} onValueChange={(value) => values.push(value)} />))
       const selected = container.querySelector<HTMLButtonElement>('[role="radio"][aria-checked="true"]')!
-      await act(async () => selected.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true })))
+      selected.focus()
+      await act(async () => {
+        selected.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }))
+        await new Promise((resolve) => setTimeout(resolve, 0))
+      })
       expect(values).toEqual([0.5])
       expect(container.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute("value")).toBe("0.5")
+      expect(document.activeElement).toBe(container.querySelector('[role="radio"][value="0.5"]'))
 
       const lowest = container.querySelector<HTMLButtonElement>('[role="radio"][aria-checked="true"]')!
-      await act(async () => lowest.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true })))
+      await act(async () => {
+        lowest.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }))
+        await new Promise((resolve) => setTimeout(resolve, 0))
+      })
       expect(values).toEqual([0.5, 5])
       expect(container.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute("value")).toBe("5")
+      expect(document.activeElement).toBe(container.querySelector('[role="radio"][value="5"]'))
+    } finally {
+      await act(async () => root.unmount())
+      container.remove()
+    }
+  })
+
+  test("modifier shortcuts do not change the rating", async () => {
+    const values: number[] = []
+    const container = document.createElement("div")
+    document.body.append(container)
+    const root: Root = createRoot(container)
+    try {
+      await act(async () => root.render(<Rating aria-label="Score" allowHalf defaultValue={2.5} onValueChange={(value) => values.push(value)} />))
+      const selected = container.querySelector<HTMLButtonElement>('[role="radio"][aria-checked="true"]')!
+      selected.focus()
+      for (const modifier of ["shiftKey", "ctrlKey", "altKey", "metaKey"] as const) {
+        await act(async () => {
+          selected.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true, [modifier]: true }))
+          selected.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true, [modifier]: true }))
+          await new Promise((resolve) => setTimeout(resolve, 0))
+        })
+        expect(document.activeElement).toBe(selected)
+      }
+      expect(values).toEqual([])
+      expect(container.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute("value")).toBe("2.5")
     } finally {
       await act(async () => root.unmount())
       container.remove()
