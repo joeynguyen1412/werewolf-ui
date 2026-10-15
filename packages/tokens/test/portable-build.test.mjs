@@ -145,3 +145,18 @@ for (const fixture of ['../../../tokens/seed.json', '../../../tokens/fixtures/se
     assert.deepEqual(choices, before);
   });
 }
+
+test('web-only tokens (safe area insets, z-index) stay out of Swift and Kotlin; panel widths ship to native', async t => {
+  const out = await output(t);
+  const result = await writeTokens({ seed, alias, chart, out, platforms: allPlatforms });
+  for (const file of result.files.filter(f => /\.(swift|kt)$/.test(f))) {
+    const text = await fs.readFile(path.join(out, file), 'utf8');
+    assert.doesNotMatch(text, /zIndex|spacingSafe|safe-area|env\(/, file);
+    assert.match(text, /sizePanelSidebar/, file);
+  }
+  for (const file of ['web/werewolf.css', 'json/dark.json']) {
+    const text = await fs.readFile(path.join(out, file), 'utf8');
+    assert.match(text, /z-index-overlay/, file);
+    assert.match(text, /spacing-safe-bottom/, file);
+  }
+});

@@ -69,7 +69,7 @@ export function DocsShell({
   return (
     <SidebarProvider collapsible="none">
       <div className="md:flex">
-        <div className="sticky top-[var(--site-header-height,8rem)] z-30 flex h-element-lg items-center gap-sm border-b border-border bg-background-page px-md md:hidden">
+        <div className="sticky top-[var(--site-header-height,8rem)] z-sticky flex h-element-lg items-center gap-sm border-b border-border bg-background-page px-md md:hidden">
           <SidebarTrigger label={isComponents ? componentMenuLabel : menuLabel} />
           <span className="text-sm font-medium text-text-secondary">{isComponents ? componentLabel : label}</span>
         </div>

@@ -65,7 +65,7 @@ describe("Sheet markup", () => {
   })
 
   test("size sets the width on the sides and the height on the top and bottom; full has no corners", () => {
-    expect(sizes.map((size) => classesOf("right", size).filter((c) => c.startsWith("max-w-")))).toEqual([["max-w-xs"], ["max-w-md"], ["max-w-2xl"], []])
+    expect(sizes.map((size) => classesOf("right", size).filter((c) => c.startsWith("max-w-")))).toEqual([["max-w-panel-sm"], ["max-w-panel-lg"], ["max-w-2xl"], []])
     expect(sizes.map((size) => classesOf("bottom", size).filter((c) => /^(max-)?h-/.test(c)))).toEqual([["max-h-1/3"], ["max-h-1/2"], ["max-h-3/4"], ["h-dvh"]])
     for (const side of sides) expect(classesOf(side, "full").filter((c) => c.startsWith("rounded-")), side).toEqual([])
   })

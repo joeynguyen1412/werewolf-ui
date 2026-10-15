@@ -25,8 +25,25 @@ test('foundation type sizes and line heights stay on the approved grid in both m
 });
 
 test('spacing adds only the compact and wide endpoints', () => {
-  assert.deepEqual(Object.entries(theme.dark).filter(([name]) => name.startsWith('spacing-')).map(([, value]) => value),
+  assert.deepEqual(Object.entries(theme.dark).filter(([name]) => name.startsWith('spacing-') && !name.startsWith('spacing-safe-')).map(([, value]) => value),
     ['2px', '4px', '8px', '12px', '16px', '24px', '32px', '48px', '64px', '96px']);
+});
+
+test('safe area insets read env() with a 0px fallback, one per edge', () => {
+  for (const edge of ['top', 'right', 'bottom', 'left']) {
+    assert.equal(theme.dark[`spacing-safe-${edge}`], `env(safe-area-inset-${edge}, 0px)`);
+    assert.equal(theme.light[`spacing-safe-${edge}`], theme.dark[`spacing-safe-${edge}`]);
+  }
+});
+
+test('z-index has six steps, 10 apart, in stacking order', () => {
+  const z = Object.entries(theme.dark).filter(([name]) => name.startsWith('z-index-'));
+  assert.deepEqual(z, [['z-index-base', 0], ['z-index-sticky', 10], ['z-index-overlay', 20], ['z-index-popover', 30], ['z-index-toast', 40], ['z-index-tooltip', 50]]);
+});
+
+test('panel widths are named by role', () => {
+  const panels = Object.entries(theme.dark).filter(([name]) => name.startsWith('size-panel-'));
+  assert.deepEqual(panels, [['size-panel-sidebar', '256px'], ['size-panel-popover', '288px'], ['size-panel-sm', '320px'], ['size-panel-md', '384px'], ['size-panel-lg', '448px']]);
 });
 
 test('material levels use distinct blur and saturation values', () => {

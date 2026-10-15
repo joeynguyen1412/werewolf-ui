@@ -20,7 +20,7 @@ import {
 // only on the side that faces the content.
 const sheetContentCva = cva(
   [
-    "fixed z-50 flex flex-col gap-lg overflow-y-auto",
+    "fixed z-overlay flex flex-col gap-lg overflow-y-auto",
     "border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xl font-sans text-text-primary shadow-high",
     "outline-hidden focus-visible:focus-ring",
     // Slides in from its edge on open, only when the user allows motion; otherwise it fades in. On close it slides back
@@ -29,11 +29,12 @@ const sheetContentCva = cva(
   ],
   {
     variants: {
+      // Each side adds the safe area insets of the screen edges it touches to its spacing-xl padding.
       side: {
-        top: "inset-x-0 top-0 border-b motion-safe:starting:-translate-y-full data-[state=closed]:animate-exit-slide-top",
-        right: "inset-y-0 right-0 w-full border-s motion-safe:starting:translate-x-full data-[state=closed]:animate-exit-slide-right",
-        bottom: "inset-x-0 bottom-0 border-t motion-safe:starting:translate-y-full data-[state=closed]:animate-exit-slide-bottom",
-        left: "inset-y-0 left-0 w-full border-e motion-safe:starting:-translate-x-full data-[state=closed]:animate-exit-slide-left",
+        top: "inset-x-0 top-0 border-b pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] motion-safe:starting:-translate-y-full data-[state=closed]:animate-exit-slide-top",
+        right: "inset-y-0 right-0 w-full border-s pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:translate-x-full data-[state=closed]:animate-exit-slide-right",
+        bottom: "inset-x-0 bottom-0 border-t pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] motion-safe:starting:translate-y-full data-[state=closed]:animate-exit-slide-bottom",
+        left: "inset-y-0 left-0 w-full border-e pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:-translate-x-full data-[state=closed]:animate-exit-slide-left",
       },
       // Width for left and right, height for top and bottom. full covers the screen along that side.
       size: {
@@ -44,8 +45,8 @@ const sheetContentCva = cva(
       },
     },
     compoundVariants: [
-      { side: ["left", "right"], size: "sm", className: "max-w-xs" },
-      { side: ["left", "right"], size: "md", className: "max-w-md" },
+      { side: ["left", "right"], size: "sm", className: "max-w-panel-sm" },
+      { side: ["left", "right"], size: "md", className: "max-w-panel-lg" },
       { side: ["left", "right"], size: "lg", className: "max-w-2xl" },
       { side: ["top", "bottom"], size: "sm", className: "max-h-1/3" },
       { side: ["top", "bottom"], size: "md", className: "max-h-1/2" },

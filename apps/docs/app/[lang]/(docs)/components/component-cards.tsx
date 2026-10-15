@@ -42,7 +42,7 @@ function CardPreview({ name, lang, showAgain }: { name: string; lang: Lang; show
     <FitStage
       data-preview=""
       onClickCapture={keepPage}
-      className="order-1 h-64 shrink-0 border-b border-border bg-background-page p-lg [&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-full [&_[data-slot=toast-viewport]]:max-w-sm [&_[data-slot=toast-viewport]]:p-0"
+      className="order-1 h-64 shrink-0 border-b border-border bg-background-page p-lg [&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-full [&_[data-slot=toast-viewport]]:max-w-panel-md [&_[data-slot=toast-viewport]]:p-0"
     >
       {/* A closing toast stays in the tree so it can animate out; the button joins it. */}
       {(name !== "alert" || example.alertVisible) && renderJsx(tree, { components: scopeComponents, values: example.values })}

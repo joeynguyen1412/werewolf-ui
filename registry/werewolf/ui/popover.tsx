@@ -9,7 +9,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // raised surface as Tooltip and Select's list: border, raised fill, shadow-med. Container corners, since it holds
 // controls. Never wider than the screen minus spacing-sm on each side, the same margin it keeps from the edges.
 const popoverContentClassName = [
-  "z-50 w-72 max-w-[calc(100vw-2*var(--spacing-sm))]",
+  "z-popover w-panel-popover max-w-[calc(100vw-2*var(--spacing-sm))]",
   "rounded-container border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] px-lg py-md shadow-med",
   "font-sans text-sm text-text-primary",
   "outline-hidden",

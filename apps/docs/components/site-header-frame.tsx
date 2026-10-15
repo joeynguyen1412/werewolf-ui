@@ -18,5 +18,5 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
       document.documentElement.style.removeProperty("--site-header-height")
     }
   }, [])
-  return <header ref={header} className="sticky top-0 z-40 border-b border-border bg-background-page">{children}</header>
+  return <header ref={header} className="sticky top-0 z-sticky border-b border-border bg-background-page">{children}</header>
 }

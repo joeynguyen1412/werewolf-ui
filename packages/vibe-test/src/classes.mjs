@@ -79,7 +79,8 @@ export function classList(tokens, { short = false } = {}) {
     else if ((m = /^opacity-(.+)$/.exec(n))) add(`opacity-${m[1]}`, v);
     else if ((m = /^blur-(.+)$/.exec(n))) { add(`blur-${m[1]}`, v); add(`backdrop-blur-${m[1]}`, v); }
     else if ((m = /^size-element-(.+)$/.exec(n))) add(`h-element-${m[1]}`, v);
-    else if ((m = /^spacing-(.+)$/.exec(n))) for (const u of SPACING_UTILS) add(`${u}-${m[1]}`, v);
+    // Safe area insets only pad, offset and place: no gap-safe-* or space-y-safe-* (tailwind.mjs).
+    else if ((m = /^spacing-(.+)$/.exec(n))) for (const u of SPACING_UTILS) { if (!m[1].startsWith('safe-') || !/^(gap|space)/.test(u)) add(`${u}-${m[1]}`, v); }
     else if (n === 'border-width') add('border', `${v} solid border`);
   }
   if (tokens['color-focus-ring']) {

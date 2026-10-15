@@ -20,12 +20,12 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // is not a rail, its header, content and footer keep their open width, so the labels are revealed or covered by the
 // moving edge instead of wrapping and truncating anew on every frame.
 const sidebarClassName = [
-  "hidden h-full w-64 shrink-0 flex-col overflow-hidden border-border bg-background-surface [--ring-offset-color:var(--color-background-surface)]",
+  "hidden h-full w-panel-sidebar shrink-0 flex-col overflow-hidden border-border bg-background-surface [--ring-offset-color:var(--color-background-surface)]",
   "motion-safe:transition-[width] duration-medium ease-standard md:flex",
 ].join(" ")
 
 // The open width minus the border, for the header, content and footer while the column is not a rail.
-const sidebarOpenChildrenClassName = "[&>*]:min-w-[calc(--spacing(64)-var(--border-width))]"
+const sidebarOpenChildrenClassName = "[&>*]:min-w-[calc(var(--size-panel-sidebar)-var(--border-width))]"
 
 // The icon rail: one square md item plus spacing-sm on each side and the border, so it follows the touch size too
 // (49px with the border on mouse, 53px on touch).
@@ -244,7 +244,7 @@ function Sidebar({ variant = "default", className, children, ...props }: Sidebar
           side={side}
           size="sm"
           showCloseButton={!brand}
-          className="w-72 gap-0 p-0"
+          className="w-panel-popover gap-0 p-0"
           aria-describedby={undefined}
           onCloseAutoFocus={(event) => {
             event.preventDefault()

@@ -102,9 +102,17 @@ describe.each([...registryFiles, ...docsFiles])("%s", (file) => {
 // arbitrary values (p-[13px], p-(--var)). Zero (p-0) stays allowed: there is no zero spacing token.
 const NUMERIC_SPACING = /^(?:[^\s:]+:)*-?(?:p|px|py|ps|pe|pt|pr|pb|pl|m|mx|my|ms|me|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y)-(?:(?!0$)\d+(?:\.\d+)?|px|\[[^\]]*\]|\([^)]*\))$/
 
+// The one arbitrary padding allowed (DECISIONS 2026-10-15): a spacing token plus the safe area inset of the same
+// edge, as a Sheet or Toast pads the screen edge it touches. pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))].
+const SAFE_PADDING = /^(?:[^\s:]+:)*p([tblr])-\[calc\(var\(--spacing-(?:2xs|xs|sm|md|lg|xl|2xl|3xl|4xl|5xl)\)\+var\(--spacing-safe-(top|bottom|left|right)\)\)\]$/
+const safePaddingEdgeMatches = (c: string) => {
+  const m = SAFE_PADDING.exec(c)
+  return m != null && m[1] === m[2][0]
+}
+
 describe.each(registryFiles.filter((f) => f.endsWith(".tsx")))("%s", (file) => {
   test("uses spacing tokens, never numeric padding, margin, gap or space classes", () => {
-    const numeric = classCandidates(fs.readFileSync(file, "utf8")).filter((c) => NUMERIC_SPACING.test(c))
+    const numeric = classCandidates(fs.readFileSync(file, "utf8")).filter((c) => NUMERIC_SPACING.test(c) && !safePaddingEdgeMatches(c))
     expect(numeric, `${rel(file)}: use p-md, gap-sm, ... (spacing-xs to spacing-4xl)`).toEqual([])
   })
 })
@@ -112,6 +120,12 @@ describe.each(registryFiles.filter((f) => f.endsWith(".tsx")))("%s", (file) => {
 test("the numeric spacing check catches what agents write out of habit", () => {
   for (const bad of ["p-4", "px-2", "py-1.5", "gap-2", "gap-x-1", "space-y-4", "-mt-2", "hover:px-3", "sm:p-6", "m-px", "p-0.5", "p-[13px]", "gap-[6px]", "hover:mt-[2px]", "-mx-[1rem]", "p-(--my-gap)", "gap-(--spacing-md)"]) {
     expect(NUMERIC_SPACING.test(bad), bad).toBe(true)
+  }
+  for (const safe of ["pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))]", "pl-[calc(var(--spacing-lg)+var(--spacing-safe-left))]"]) {
+    expect(safePaddingEdgeMatches(safe), safe).toBe(true)
+  }
+  for (const bad of ["pb-[calc(var(--spacing-xl)+var(--spacing-safe-top))]", "pb-[calc(var(--spacing-xl)+13px)]", "p-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))]", "pb-[max(var(--spacing-xl),var(--spacing-safe-bottom))]"]) {
+    expect(safePaddingEdgeMatches(bad), bad).toBe(false)
   }
   for (const good of ["p-md", "px-lg", "gap-sm", "space-y-xs", "size-4", "w-64", "h-element-md", "-translate-1/2", "top-1/2", "pt-lg", "p-0", "pt-0", "gap-0", "-mt-0", "w-[13px]"]) {
     expect(NUMERIC_SPACING.test(good), good).toBe(false)
@@ -162,4 +176,22 @@ test("the raw opacity check catches what agents write out of habit", () => {
   for (const good of ["opacity-pending", "disabled:opacity-disabled", "data-pending:[&_tbody]:opacity-pending", "opacity-subtle", "opacity-0", "starting:opacity-0", "data-loaded:opacity-100", "transition-opacity", "text-sm/6", "text-body/5", "-translate-1/2", "top-1/2", "w-1/2", "aspect-8/5"]) {
     expect(rawOpacity(good, roles), good).toBe(false)
   }
+})
+
+// Stacking comes only from the z-index tokens (DECISIONS 2026-10-15): z-sticky, z-overlay, z-popover, z-toast,
+// z-tooltip. A numeric or arbitrary z-index (z-50, z-[60], z-(--x)) is rejected. The Tabs indicator keeps -z-1: it
+// sits under its label inside one tab, a local stacking exception outside the scale.
+const NUMERIC_Z = /^(?:[^\s:]+:)*-?z-(?:\d+|\[[^\]]*\]|\([^)]*\))$/
+const LOCAL_Z = new Set(["after:-z-1"])
+
+describe.each(registryFiles.filter((f) => f.endsWith(".tsx")))("%s", (file) => {
+  test("uses the z-index tokens, never a numeric z-index", () => {
+    const numeric = classCandidates(fs.readFileSync(file, "utf8")).filter((c) => NUMERIC_Z.test(c) && !LOCAL_Z.has(c))
+    expect(numeric, `${rel(file)}: use z-sticky, z-overlay, z-popover, z-toast or z-tooltip`).toEqual([])
+  })
+})
+
+test("the z-index check catches numeric and arbitrary values", () => {
+  for (const bad of ["z-50", "z-10", "data-[state=open]:z-40", "z-[60]", "z-(--layer)", "-z-10"]) expect(NUMERIC_Z.test(bad), bad).toBe(true)
+  for (const good of ["z-overlay", "z-popover", "z-tooltip", "focus-visible:z-tooltip", "size-4"]) expect(NUMERIC_Z.test(good), good).toBe(false)
 })

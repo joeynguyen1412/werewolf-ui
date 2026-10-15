@@ -10,7 +10,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // already stands apart from the page, so the border is transparent; it still shows in forced-colors mode, which drops
 // the fill and the shadow. Text only; anything a user acts on belongs in a Popover.
 const tooltipContentClassName = [
-  "z-50 max-w-xs",
+  "z-tooltip max-w-panel-sm",
   "rounded-element border border-transparent bg-background-inverse px-sm py-xs shadow-med",
   "font-sans text-sm text-text-inverse",
   // Fades in on open (duration-fast). It closes at once, which suits a passing hint. Inside a TooltipGroup, a tooltip

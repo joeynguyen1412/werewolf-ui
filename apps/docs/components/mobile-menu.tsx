@@ -25,7 +25,7 @@ export function MobileMenu({ lang, dict }: { lang: Lang; dict: Dictionary }) {
           <IconList size={16} />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" size="sm" className="w-72">
+      <SheetContent side="left" size="sm" className="w-panel-popover">
         <SheetTitle>{dict.site.name}</SheetTitle>
         <SheetDescription className="sr-only">{dict.site.mainNavigation}</SheetDescription>
         <SiteNav lang={lang} dict={dict.header} label={dict.site.mainNavigation} onNavigate={() => setOpen(false)} />
