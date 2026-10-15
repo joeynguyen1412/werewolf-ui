@@ -198,8 +198,11 @@ const strip = (token: string, prefix: string) => {
 /** The Tailwind class that applies `token` to `property`, without state, part or motion variants. */
 export function utilityFor(property: string, token: string): string {
   switch (property) {
-    case "background-color":
+    case "background-color": {
+      const material = token.match(/^color-background-(material-(?:thin|thick|refract))$/)
+      if (material) return material[1]
       return `bg-${strip(token, "color-")}`
+    }
     // ScrollArea: the native scrollbar thumb color on a transparent track.
     case "scrollbar-color":
       return `[scrollbar-color:var(--${token})_transparent]`
@@ -270,6 +273,8 @@ export function utilityFor(property: string, token: string): string {
     // size-element-* only: w-element-sm|md|lg|xl (a Switch track is as wide as the element size).
     case "width":
       return `w-${strip(token, "size-")}`
+    case "z-index":
+      return `z-${strip(token, "z-index-")}`
     // No utility for size-target-min: the token is used as a variable, under its own name.
     case "min-height":
       return `min-h-(--${token})`

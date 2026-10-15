@@ -1,5 +1,5 @@
 {
-  "$schema": "../spec.schema.json",
+  "$schema": "./spec.schema.json",
   "name": "scroll-area",
   "title": "ScrollArea",
   "description": "A scrolling region with a thin themed native scrollbar, for panels, menus, side lists and code blocks of fixed height. Native scrolling and the native scrollbar stay; only its color and width are styled (scrollbar-width thin, scrollbar-color). No custom drawn thumb. The page itself keeps the browser scrollbar.",
@@ -92,7 +92,7 @@
   "examples": [
     {
       "title": "Side list",
-      "code": "<ScrollArea className=\"h-72\" label=\"Members\">\n  {members.map((m) => <p key={m.id}>{m.name}</p>)}\n</ScrollArea>"
+      "code": "<ScrollArea className=\"h-72\" label=\"Members\">\n  <p>Ada</p>\n  <p>Grace</p>\n  <p>Margaret</p>\n</ScrollArea>"
     }
   ]
 }

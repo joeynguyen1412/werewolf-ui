@@ -64,11 +64,25 @@ import {
   BreadcrumbSeparator,
 } from "@/registry/werewolf/ui/breadcrumb"
 import { Button } from "@/registry/werewolf/ui/button"
+import { BottomNav, BottomNavItem } from "@/registry/werewolf/ui/bottom-nav"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Calendar } from "@/registry/werewolf/ui/calendar"
 import { DatePicker } from "@/registry/werewolf/ui/date-picker"
 import { ColorPicker } from "@/registry/werewolf/ui/color-picker"
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
+import {
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuTrigger,
+} from "@/registry/werewolf/ui/context-menu"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/registry/werewolf/ui/card"
 import {
   Dialog,
@@ -94,6 +108,7 @@ import {
   DropdownMenuTrigger,
 } from "@/registry/werewolf/ui/dropdown-menu"
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/registry/werewolf/ui/hover-card"
 import { Input } from "@/registry/werewolf/ui/input"
 import { NumberInput } from "@/registry/werewolf/ui/number-input"
 import { Label } from "@/registry/werewolf/ui/label"
@@ -122,6 +137,7 @@ import {
   SelectValue,
 } from "@/registry/werewolf/ui/select"
 import { Separator } from "@/registry/werewolf/ui/separator"
+import { ScrollArea } from "@/registry/werewolf/ui/scroll-area"
 import {
   Sheet,
   SheetClose,
@@ -219,6 +235,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   BreadcrumbPage: { component: BreadcrumbPage, from: ui("breadcrumb") },
   BreadcrumbSeparator: { component: BreadcrumbSeparator, from: ui("breadcrumb") },
   BreadcrumbEllipsis: { component: BreadcrumbEllipsis, from: ui("breadcrumb") },
+  BottomNav: { component: BottomNav, from: ui("bottom-nav") },
+  BottomNavItem: { component: BottomNavItem, from: ui("bottom-nav") },
   Calendar: { component: Calendar, from: ui("calendar") },
   DatePicker: { component: DatePicker, from: ui("date-picker") },
   Button: { component: Button, from: ui("button") },
@@ -227,6 +245,17 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   ColorPicker: { component: ColorPicker, from: ui("color-picker") },
   Combobox: { component: Combobox, from: ui("combobox") },
   ComboboxItem: { component: ComboboxItem, from: ui("combobox") },
+  ContextMenu: { component: ContextMenu, from: ui("context-menu") },
+  ContextMenuTrigger: { component: ContextMenuTrigger, from: ui("context-menu") },
+  ContextMenuContent: { component: ContextMenuContent, from: ui("context-menu") },
+  ContextMenuItem: { component: ContextMenuItem, from: ui("context-menu") },
+  ContextMenuCheckboxItem: { component: ContextMenuCheckboxItem, from: ui("context-menu") },
+  ContextMenuRadioGroup: { component: ContextMenuRadioGroup, from: ui("context-menu") },
+  ContextMenuRadioItem: { component: ContextMenuRadioItem, from: ui("context-menu") },
+  ContextMenuLabel: { component: ContextMenuLabel, from: ui("context-menu") },
+  ContextMenuSeparator: { component: ContextMenuSeparator, from: ui("context-menu") },
+  ContextMenuShortcut: { component: ContextMenuShortcut, from: ui("context-menu") },
+  ContextMenuGroup: { component: ContextMenuGroup, from: ui("context-menu") },
   ComboboxGroup: { component: ComboboxGroup, from: ui("combobox") },
   CardHeader: { component: CardHeader, from: ui("card") },
   CardTitle: { component: CardTitle, from: ui("card") },
@@ -258,6 +287,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   FieldControl: { component: FieldControl, from: ui("field") },
   FieldDescription: { component: FieldDescription, from: ui("field") },
   FieldError: { component: FieldError, from: ui("field") },
+  HoverCard: { component: HoverCard, from: ui("hover-card") },
+  HoverCardTrigger: { component: HoverCardTrigger, from: ui("hover-card") },
+  HoverCardContent: { component: HoverCardContent, from: ui("hover-card") },
   Input: { component: Input, from: ui("input") },
   NumberInput: { component: NumberInput, from: ui("number-input") },
   Label: { component: Label, from: ui("label") },
@@ -288,6 +320,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   SelectLabel: { component: SelectLabel, from: ui("select") },
   SelectSeparator: { component: SelectSeparator, from: ui("select") },
   Separator: { component: Separator, from: ui("separator") },
+  ScrollArea: { component: ScrollArea, from: ui("scroll-area") },
   Sheet: { component: Sheet, from: ui("sheet") },
   SheetTrigger: { component: SheetTrigger, from: ui("sheet") },
   SheetContent: { component: SheetContent, from: ui("sheet") },

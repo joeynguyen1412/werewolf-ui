@@ -27,7 +27,9 @@ function classCandidates(source: string): string[] {
     .replace(/^\s*\/\/.*$/gm, "")
     .replace(/^import .*$/gm, "")
     // data-slot values are names (card-header), not classes.
-    .replace(/data-slot="[^"]*"/g, "")
+    .replace(/data-slot="[^"]*"|["']?data-slot["']?\s*:\s*["'][^"']*["']/g, "")
+    // DOM selectors and attribute names are not utility classes.
+    .replace(/\.(?:getAttribute|hasAttribute|matches)\("[^"]*"\)/g, "")
     // Inline styles hold token values, not utility classes.
     .replace(/\bstyle=\{\{[\s\S]*?\}\}/g, "")
   const strings = [...code.matchAll(/(^[ \t]*)?"([^"\n]*)"([ \t]*:)?/gm)].filter((m) => !(m[1] !== undefined && m[3])).map((m) => m[2])

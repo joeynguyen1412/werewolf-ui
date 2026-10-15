@@ -1,5 +1,5 @@
 {
-  "$schema": "../spec.schema.json",
+  "$schema": "./spec.schema.json",
   "name": "hover-card",
   "title": "HoverCard",
   "description": "A preview card that opens on hover or keyboard focus of a link (a user, a repository, an item) and shows more about the target. Sighted mouse users get a preview; the link still works alone. Use Tooltip for a short label, Popover for content opened by a click that holds controls.",
@@ -27,7 +27,7 @@
   "anatomy": {
     "root": "HoverCard: holds open state, renders nothing.",
     "trigger": "HoverCardTrigger: a link, usually Link with asChild.",
-    "content": "HoverCardContent: the raised floating card, 320px wide by default (binds to the approved panel width token, size-panel-*, and z-index-popover once the token PR lands)."
+    "content": "HoverCardContent: the read-only raised floating card, 320px wide by default, above other popovers."
   },
   "props": {
     "open": {
@@ -97,6 +97,8 @@
     "base": {
       "content": {
         "background-color": "color-background-raised",
+        "width": "size-panel-sm",
+        "z-index": "z-index-popover",
         "border-color": "color-border",
         "border-width": "border-width",
         "border-radius": "radius-container",
