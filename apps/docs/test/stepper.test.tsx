@@ -102,7 +102,8 @@ describe("Stepper", () => {
     expect(list.classList.contains("w-full")).toBe(true)
     for (const item of container.querySelectorAll('[data-slot="stepper-step"]')) {
       expect(item.classList.contains("flex-1")).toBe(true)
-      expect(item.classList.contains("min-w-0")).toBe(true)
+      // min-content keeps whole words: equal columns until the longest word needs more room, never a mid-word break.
+      expect(item.classList.contains("min-w-min")).toBe(true)
     }
     for (const label of container.querySelectorAll('[data-slot="stepper-label"], [data-slot="stepper-description"]')) {
       for (const name of ["w-full", "min-w-0", "text-center", "wrap-break-word"]) expect(label.classList.contains(name), name).toBe(true)
@@ -110,6 +111,10 @@ describe("Stepper", () => {
     const vertical = document.createElement("div")
     vertical.innerHTML = html(<Stepper steps={steps} current={2} orientation="vertical" onStepSelect={() => {}} />)
     expect(vertical.querySelector('[data-slot="stepper-label"]')?.classList.contains("text-center")).toBe(false)
+    // The completed step's button must not become the connector's containing block, or its line stops short.
+    const backButton = vertical.querySelector('[data-slot="stepper-back-button"]')!
+    expect(backButton.classList.contains("static")).toBe(true)
+    expect(backButton.classList.contains("relative")).toBe(false)
   })
 
   test("supports vertical layout and custom status labels", () => {

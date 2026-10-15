@@ -41,7 +41,7 @@ export const stepperRootOrientationClassNames = {
 } as const
 
 export const stepperStepClassNames = {
-  horizontal: "flex min-w-0 flex-1 flex-col items-center text-center",
+  horizontal: "flex min-w-min flex-1 flex-col items-center text-center",
   vertical: "relative flex min-w-0 items-stretch gap-md pb-lg last:pb-0",
 } as const
 
@@ -254,7 +254,8 @@ function Stepper<const Current extends number = number>({
                   stepperActionClassName,
                   orientation === "horizontal"
                     ? "flex w-full flex-col items-center gap-xs text-center"
-                    : "flex w-full items-stretch gap-md text-start"
+                    : // static: the vertical connector is positioned against the step (li), so it reaches the next step.
+                      "static flex w-full items-stretch gap-md text-start"
                 )}
               >
                 {content}
