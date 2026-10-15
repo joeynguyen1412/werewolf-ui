@@ -37,10 +37,9 @@ describe("docs sidebar", () => {
   const nav = navFor("en", en)
   const componentNav = navFor("en", en, "components")
 
-  test("keeps guides separate from the collapsible component categories", () => {
+  test("keeps guides separate from the component categories", () => {
     expect(nav.map((g) => g.label)).toEqual(["Get started", "Foundations"])
     expect(componentNav.map((g) => g.label)).toEqual(COMPONENT_GROUPS)
-    expect(componentNav.every((g) => g.collapsible)).toBe(true)
   })
 
   test("every registry:ui item is listed once, under its group, A to Z, and nothing else", () => {

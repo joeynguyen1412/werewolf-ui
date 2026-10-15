@@ -3,7 +3,7 @@ import type { Dictionary } from "@/lib/dictionaries"
 import { localePath, type Lang } from "@/lib/i18n"
 
 export type NavItem = { title: string; href: string }
-export type NavGroup = { label: string; items: NavItem[]; collapsible?: boolean }
+export type NavGroup = { label: string; items: NavItem[]; group?: ComponentGroup }
 
 type RegistryItem = {
   name: string
@@ -59,8 +59,8 @@ export function navFor(lang: Lang, dict: Dictionary, area: "docs" | "components"
     href: localePath(lang, path),
   })
   if (area === "components") return COMPONENT_GROUPS.map((group) => ({
+    group,
     label: dict.groups[group],
-    collapsible: true,
     items: componentsIn(group).map((c) => item(c.title, componentPath(c.name))),
   }))
   return [
