@@ -22,6 +22,26 @@ type Mode = "dark" | "light"
 type Values = Record<Mode, Record<string, string>>
 const MODES: Mode[] = ["dark", "light"]
 
+const foundationCopy = {
+  en: {
+    spacing: "Spacing", type: "Typography", focus: "Border and focus ring", shadow: "Shadow", blur: "Blur and material",
+    spacingNote: "The spacing scale is 2, 4, 8, 12, 16, 24, 32, 48, 64 and 96px. The endpoints are spacing-2xs and spacing-5xl.",
+    focusNote: "The 2px outline has a 2px gap in --ring-offset-color, which defaults to the page background. Raised surfaces set their own offset color; material uses its opaque fallback surface. The gap composes with elevation shadows. Forced colors keep only the outline. Ring contrast is at least 3:1 in both modes.",
+    typeNote: "Geist for UI text, JetBrains Mono for code. Size/line-height: xs 12/16, sm 14/20, md 16/24, lg 18/28, xl 20/28px. Every text size includes its line-height token. Body stays 14/20px. Headings: h3 20/28, h2 24/32, h1 32/40px. Inputs stay 14px on mouse and 16px on touch.",
+    shadowNote: "Floating layers only. Light shadows pair a tight contact layer with a soft spread layer. Dark shadows keep their existing drop layer and inset top edge. Cards on the page use a border.",
+    blurNote: "Glass blur: thin 8px, thick 16px, refract 20px. Saturation: 1.2, 1.4 and 1.8. Each material utility includes its fill, blur, highlights and solid fallbacks.",
+  },
+  vi: {
+    spacing: "Khoảng cách", type: "Kiểu chữ", focus: "Viền và vòng focus", shadow: "Bóng đổ", blur: "Độ mờ và chất liệu",
+    spacingNote: "Thang khoảng cách là 2, 4, 8, 12, 16, 24, 32, 48, 64 và 96px. Hai đầu thang là spacing-2xs và spacing-5xl.",
+    focusNote: "Viền 2px cách phần tử 2px, với khoảng trống tô bằng --ring-offset-color, mặc định là nền trang. Bề mặt nổi đặt màu riêng; chất liệu dùng nền đặc dự phòng. Bóng của khoảng trống kết hợp với bóng độ cao. Chế độ màu bắt buộc chỉ giữ viền. Tương phản vòng focus đạt ít nhất 3:1 ở cả hai chế độ.",
+    typeNote: "Geist cho giao diện, JetBrains Mono cho code. Cỡ chữ/chiều cao dòng: xs 12/16, sm 14/20, md 16/24, lg 18/28, xl 20/28px. Mỗi cỡ chữ có token chiều cao dòng tương ứng. Đoạn văn giữ 14/20px. Tiêu đề: h3 20/28, h2 24/32, h1 32/40px. Input giữ 14px với chuột và 16px trên cảm ứng.",
+    shadowNote: "Chỉ dùng cho lớp nổi. Bóng sáng kết hợp một lớp tiếp xúc gọn và một lớp lan mềm. Bóng tối giữ lớp đổ và viền sáng bên trong hiện có. Card trên trang dùng viền.",
+    blurNote: "Độ mờ chất liệu: thin 8px, thick 16px, refract 20px. Độ bão hòa: 1.2, 1.4 và 1.8. Mỗi tiện ích chất liệu gồm màu nền, độ mờ, viền sáng và nền đặc dự phòng.",
+  },
+} as const
+
+
 // Every section lists its tokens from the build (lib/token-groups.ts), so a new token appears in its section on its
 // own. Demos that draw one item per token read the token through var(), since Tailwind can't see class names built
 // at runtime. The demos below with literal classes show states, not one item per token.
@@ -42,6 +62,7 @@ const cssVar = (token: string) => `var(--${token})`
 
 export default async function TokensPage({ params }: { params: Promise<{ lang: string }> }) {
   const lang = (await params).lang as Lang
+  const c = foundationCopy[lang]
   const values: Values = { dark: readTokenValues("dark"), light: readTokenValues("light") }
   const groups = groupTokens(Object.keys(values.dark))
   // Type roles are the tokens named <role>-size, such as heading-1-size or body-size.
@@ -60,7 +81,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
         </p>
       </header>
 
-      <Section title="Spacing" note={<>Padding, gaps and margins: <code className="font-mono text-text-primary">p-md</code>, <code className="font-mono text-text-primary">px-lg</code>, <code className="font-mono text-text-primary">gap-sm</code>, <code className="font-mono text-text-primary">m-xl</code>, <code className="font-mono text-text-primary">space-y-xs</code>, <code className="font-mono text-text-primary">top-md</code>. Tailwind&apos;s numeric scale still works for widths and heights.</>}>
+      <Section title={c.spacing} note={c.spacingNote}>
         <div className="flex flex-col gap-sm">
           {groups.Spacing.map((token) => (
             <div key={token} className="flex items-center gap-lg">
@@ -98,7 +119,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
         </div>
       </Section>
 
-      <Section title="Border and focus ring" note={<><code className="font-mono text-text-primary">border</code> is <Token className="font-mono">border-width</Token>. <code className="font-mono text-text-primary">focus-visible:focus-ring</code> sets <Token className="font-mono">outline-width-focus-ring</Token>, <Token className="font-mono">outline-offset-focus-ring</Token> and <Token className="font-mono">color-focus-ring</Token> in one class.</>}>
+      <Section title={c.focus} note={c.focusNote}>
         <Modes>
           <div className="flex flex-wrap items-center gap-xl">
             <span className="flex h-element-md items-center rounded-element border border-border px-lg text-sm text-text-secondary">border</span>
@@ -109,7 +130,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
         <TokenTable tokens={groups["Border and focus ring"]} values={values} />
       </Section>
 
-      <Section title="Typography" note={<>Geist for UI text, JetBrains Mono for code. A type role sets size, weight and leading in one class: <code className="font-mono text-text-primary">text-heading-1</code>, <code className="font-mono text-text-primary">text-body</code>. Sizes on their own: <code className="font-mono text-text-primary">text-sm</code>; inputs use <code className="font-mono text-text-primary">text-input</code> (16px on touch, so iOS Safari doesn&apos;t zoom).</>}>
+      <Section title={c.type} note={c.typeNote}>
         <div className="flex flex-col gap-md">
           {roles.map((role) => (
             <div key={role} className="flex items-baseline gap-lg">
@@ -131,7 +152,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
         <TokenTable tokens={groups.Motion} values={values} />
       </Section>
 
-      <Section title="Shadow" note="Floating layers only. Cards on the page use a border. In dark each level is darker and ends with a 1px light line inside the top edge, so a raised layer stands off the near-black page.">
+      <Section title={c.shadow} note={c.shadowNote}>
         <Modes>
           <div className="grid grid-cols-3 gap-lg">
             {groups.Shadow.map((token) => (
@@ -145,10 +166,10 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
       </Section>
 
       <Section
-        title="Blur and material"
+        title={c.blur}
         note={
           <>
-            Glass layers come in three levels, one class each: <code className="font-mono text-text-primary">material-thin</code> for bars,{" "}
+            {c.blurNote}{" "}Glass layers come in three levels, one class each: <code className="font-mono text-text-primary">material-thin</code> for bars,{" "}
             <code className="font-mono text-text-primary">material-thick</code> for sheets, popovers, dialogs and menus,{" "}
             <code className="font-mono text-text-primary">material-refract</code> for fixed-size elements only. The class draws the fill, the backdrop blur and
             saturation, a 1px edge highlight and a top highlight, and turns solid where backdrop blur is missing, under reduced transparency and in forced

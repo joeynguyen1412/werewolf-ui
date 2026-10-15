@@ -6,7 +6,7 @@ import { IconInfoCircle } from "@tabler/icons-react"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Tooltip } from "@/registry/werewolf/ui/tooltip"
 
-// Token bindings mirror components/label.spec.json. The visible name of a form control: 13px medium primary text
+// Token bindings mirror components/label.spec.json. The visible name of a form control: 14px medium primary text
 // (labels are font-medium). A label has no :disabled, so disabled is a prop that sets data-disabled.
 const labelClassName = [
   "inline-flex items-baseline gap-xs",
@@ -144,7 +144,7 @@ const labelDescriptionClassName = "font-sans text-sm text-text-secondary"
 const labelRowSizeClassName = {
   sm: "text-xs",
   md: "",
-  lg: "text-md",
+  lg: "text-sm",
 } as const
 
 type LabelRowProps = {
@@ -156,7 +156,7 @@ type LabelRowProps = {
   descriptionId: string
   required?: boolean
   disabled?: boolean
-  /** The control's size; the label and description text follow it. Default md (13px). */
+  /** The control's size; the label and description text follow it. Default md (14px). */
   size?: keyof typeof labelRowSizeClassName
   className?: string
 }

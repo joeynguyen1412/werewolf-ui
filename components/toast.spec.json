@@ -34,7 +34,7 @@
     "viewport": "Toaster: the stack in the end corner at the bottom of the screen, 384px wide at most, gap-sm between toasts, p-lg from the edges.",
     "icon": "The status icon for success, danger, warning and info: Tabler icons, 16px, in the status text color, level with the title.",
     "title": "What happened: 14px medium primary text.",
-    "description": "Optional second line: 13px secondary text.",
+    "description": "Optional second line: 14px secondary text.",
     "action": "ToastAction: one small secondary Button, such as Undo.",
     "close": "The Dismiss button: a 24px icon button with a Tabler X, 16px, secondary.",
     "hitArea": "Transparent ::before on the Dismiss button, never smaller than size-target-min."
@@ -100,6 +100,7 @@
     "base": {
       "root": {
         "background-color": "color-background-raised",
+        "ring-offset-color": "color-background-raised",
         "border-color": "color-border",
         "border-width": "border-width",
         "border-radius": "radius-container",
@@ -117,7 +118,7 @@
         "padding": "spacing-lg"
       },
       "title": {
-        "font-size": "font-size-md",
+        "font-size": "font-size-sm",
         "font-weight": "font-weight-medium",
         "color": "color-text-primary"
       },

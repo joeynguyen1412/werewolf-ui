@@ -21,8 +21,8 @@
     "indicator": "The accent fill from the start, as long as the share of the work that is done. With no value, a third of the track in the middle (so it never reads as an amount) that pulses.",
     "wrapper": "With label or showValue: the column that holds the label row above the track, gap-xs.",
     "header": "The label row: the label, then the percentage at the end, gap-sm.",
-    "label": "13px medium primary text that names the task.",
-    "value": "With showValue: 13px secondary text with tabular figures, at the end of the label row."
+    "label": "14px medium primary text that names the task.",
+    "value": "With showValue: 14px secondary text with tabular figures, at the end of the label row."
   },
   "props": {
     "value": {

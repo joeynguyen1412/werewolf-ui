@@ -381,7 +381,7 @@
     },
     "focus-ring": {
       "$type": "color",
-      "$value": "{_derived.accent.solid}"
+      "$value": "{_derived.focus-ring}"
     },
     "accent": {
       "DEFAULT": {
@@ -629,6 +629,10 @@
     }
   },
   "spacing": {
+    "2xs": {
+      "$type": "dimension",
+      "$value": "{_derived.spacing.2xs}"
+    },
     "xs": {
       "$type": "dimension",
       "$value": "{_derived.spacing.xs}"
@@ -660,6 +664,10 @@
     "4xl": {
       "$type": "dimension",
       "$value": "{_derived.spacing.4xl}"
+    },
+    "5xl": {
+      "$type": "dimension",
+      "$value": "{_derived.spacing.5xl}"
     }
   },
   "duration": {
@@ -756,17 +764,17 @@
     "material": {
       "thin": {
         "$type": "dimension",
-        "$value": "{blur.md}",
+        "$value": "{_derived.blur.material-thin}",
         "$description": "Backdrop blur of material-thin."
       },
       "thick": {
         "$type": "dimension",
         "$value": "{_derived.blur.material-thick}",
-        "$description": "Backdrop blur of material-thick. 20px is the cap for every material level."
+        "$description": "Backdrop blur of material-thick."
       },
       "refract": {
         "$type": "dimension",
-        "$value": "{blur.material.thick}",
+        "$value": "{_derived.blur.material-refract}",
         "$description": "Backdrop blur of material-refract."
       }
     }
@@ -852,7 +860,7 @@
       "$value": "{_derived.type.heading-1.weight}"
     },
     "leading": {
-      "$type": "number",
+      "$type": "dimension",
       "$value": "{_derived.type.heading-1.leading}"
     }
   },
@@ -866,7 +874,7 @@
       "$value": "{_derived.type.heading-2.weight}"
     },
     "leading": {
-      "$type": "number",
+      "$type": "dimension",
       "$value": "{_derived.type.heading-2.leading}"
     }
   },
@@ -880,7 +888,7 @@
       "$value": "{_derived.type.heading-3.weight}"
     },
     "leading": {
-      "$type": "number",
+      "$type": "dimension",
       "$value": "{_derived.type.heading-3.leading}"
     }
   },
@@ -894,8 +902,34 @@
       "$value": "{_derived.type.body.weight}"
     },
     "leading": {
-      "$type": "number",
+      "$type": "dimension",
       "$value": "{_derived.type.body.leading}"
+    }
+  },
+  "line-height": {
+    "xs": {
+      "$type": "dimension",
+      "$value": "{_derived.line-height.xs}"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "{_derived.line-height.sm}"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "{_derived.line-height.md}"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "{_derived.line-height.lg}"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "{_derived.line-height.xl}"
+    },
+    "input": {
+      "$type": "dimension",
+      "$value": "{_derived.line-height.input}"
     }
   }
 }

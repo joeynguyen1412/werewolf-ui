@@ -259,3 +259,12 @@ test('pseudo-element fills and disabled foreground overrides do not create false
 test('self-closing decorative children do not inherit sibling text classification', async () => {
   assert.deepEqual((await run('export const App = () => <div>Caption<img className="opacity-subtle" /></div>;')).diagnostics, []);
 });
+
+test('line-height tokens retain unknown-token and property checks', async () => {
+  for (const content of ['.x { line-height: var(--line-height-smm); }', '.x { color: var(--line-height-sm); }']) {
+    const result = await run(content, 'x.css');
+    assert.ok(result.diagnostics.some(d => d.code === (content.includes('smm') ? 'WW_TOKEN_UNKNOWN' : 'WW_TOKEN_PROPERTY')));
+  }
+  assert.deepEqual((await run('.x { line-height: var(--line-height-sm); }', 'x.css')).diagnostics, []);
+  assert.deepEqual((await run(jsx('text-sm leading-sm'))).diagnostics, []);
+});

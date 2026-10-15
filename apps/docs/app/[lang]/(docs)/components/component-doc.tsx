@@ -93,7 +93,7 @@ function Section({ id, className, children }: { id: SectionId; className?: strin
 function ListBlock({ title, items }: { title: string; items: string[] }) {
   return (
     <div className="flex flex-col gap-sm">
-      <h3 className="text-md font-medium text-text-primary">{title}</h3>
+      <h3 className="text-sm font-medium text-text-primary">{title}</h3>
       <ul className="flex list-disc flex-col gap-sm pl-lg text-sm text-text-secondary">
         {items.map((item) => (
           <li key={item}>{item}</li>
@@ -153,7 +153,7 @@ function VariantGroup({
   return (
     <section aria-labelledby={id} className="flex flex-col gap-md">
       <div className="flex flex-col gap-xs">
-        <h3 data-doc-heading id={id} className={cn(anchorClassName, "font-mono text-md font-medium text-text-primary")}>
+        <h3 data-doc-heading id={id} className={cn(anchorClassName, "font-mono text-sm font-medium text-text-primary")}>
           {prop}
         </h3>
         <p className="max-w-prose text-sm text-text-secondary">{description}</p>
@@ -410,7 +410,7 @@ function ExampleCard({ title, description, code }: { title: string; description?
   return (
     <div className="flex flex-col gap-md">
       <div className="flex flex-col gap-xs">
-        <h3 data-doc-heading id={id} className={cn(anchorClassName, "text-md font-medium text-text-primary")}>
+        <h3 data-doc-heading id={id} className={cn(anchorClassName, "text-sm font-medium text-text-primary")}>
           {title}
         </h3>
         {description && <p className="text-sm text-text-secondary">{description}</p>}
@@ -509,7 +509,7 @@ function PropsSection({ spec }: { spec: ComponentSpec }) {
       )}
       {slots.length > 0 && (
         <div className="flex flex-col gap-sm">
-          <h3 className="text-md font-medium text-text-primary">{t.slots}</h3>
+          <h3 className="text-sm font-medium text-text-primary">{t.slots}</h3>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
@@ -605,7 +605,7 @@ function RuleCard({ kind, items }: { kind: "do" | "dont"; items: string[] }) {
         kind === "do" ? "border-border-success" : "border-border-danger"
       )}
     >
-      <h3 className="flex items-center gap-sm text-md font-medium text-text-primary">
+      <h3 className="flex items-center gap-sm text-sm font-medium text-text-primary">
         <Icon
           size={16}
          

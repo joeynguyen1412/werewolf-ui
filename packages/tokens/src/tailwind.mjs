@@ -58,7 +58,12 @@ export function bridges(names) {
     for (const t of tokens) out.push([`--${ns}-${t}`, `color-${t}`]);
   }
   for (const n of names.filter((n) => n.startsWith('font-family-'))) out.push([`--font-${n.slice('font-family-'.length)}`, n]);
-  for (const n of names.filter((n) => n.startsWith('font-size-'))) out.push([`--text-${n.slice('font-size-'.length)}`, n]);
+  for (const n of names.filter((n) => n.startsWith('font-size-'))) {
+    const step = n.slice('font-size-'.length);
+    out.push([`--text-${step}`, n]);
+    if (has(`line-height-${step}`)) out.push([`--text-${step}--line-height`, `line-height-${step}`]);
+  }
+  for (const n of names.filter((n) => n.startsWith('line-height-'))) out.push([`--leading-${n.slice('line-height-'.length)}`, n]);
   // Type roles (heading-1, body): one class sets size, leading and weight.
   for (const n of names.filter((n) => /-size$/.test(n) && !n.startsWith('font-') && has(n.replace(/-size$/, '-leading')))) {
     const role = n.replace(/-size$/, '');
@@ -208,21 +213,22 @@ export function tailwindCss({ dark, light, touch = {} }) {
   const shadowProperty = `@property --werewolf-shadow-edge {\n  syntax: "*";\n  inherits: false;\n}`;
   const shadow = (n) => `@utility ${n} {
   --tw-shadow: var(--werewolf-${n}), var(--werewolf-shadow-edge, var(--werewolf-shadow-edge-default));
-  box-shadow: var(--tw-inset-shadow, ${NO_SHADOW}), var(--tw-inset-ring-shadow, ${NO_SHADOW}), var(--tw-ring-offset-shadow, ${NO_SHADOW}), var(--tw-ring-shadow, ${NO_SHADOW}), var(--tw-shadow);
+  box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow, ${NO_SHADOW}), var(--tw-inset-ring-shadow, ${NO_SHADOW}), var(--tw-ring-offset-shadow, ${NO_SHADOW}), var(--tw-ring-shadow, ${NO_SHADOW}), var(--tw-shadow);
 }`;
   // Not inherited, so a child with an overlay doesn't pick up its glossy parent's sheen.
   const glossProperty = `@property --werewolf-gloss {\n  syntax: "*";\n  inherits: false;\n}`;
   // The material (glass) levels. The edge and top highlights ride on --tw-inset-shadow, like gloss, so a shadow-* or ring-*
   // class on the same element adds to them instead of replacing them. box-shadow repeats Tailwind's own composition
   // so the highlights show on a bar with no shadow class too.
-  const boxShadow = 'box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);';
+  const boxShadow = 'box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);';
   // The solid fallback drops the material highlights, so it hands the edge back to shadow-* (initial: the mode's edge).
-  const solid = (level) => [`background-color: var(--color-${MATERIAL_LEVELS[level]});`, '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', '--tw-inset-shadow: 0 0 #0000;', '--werewolf-shadow-edge: initial;'];
+  const solid = (level) => [`--ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`, `background-color: var(--color-${MATERIAL_LEVELS[level]});`, '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', '--tw-inset-shadow: 0 0 #0000;', '--werewolf-shadow-edge: initial;'];
   const nest = (head, lines) => `  ${head} {\n${lines.map((l) => `    ${l}`).join('\n')}\n  }`;
   const material = (level) => {
     const filter = `blur(var(--blur-material-${level})) saturate(var(--saturate-material-${level}))`;
     const out = [
       `@utility material-${level} {`,
+      `  --ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`,
       `  background-color: var(--color-background-material-${level});`,
       // A transparent border, kept (never removed), so forced colors paint it as a system-color outline.
       '  border: var(--border-width) solid transparent;',
@@ -256,10 +262,16 @@ export function tailwindCss({ dark, light, touch = {} }) {
   const materialProperty = `@property --werewolf-refract-filter {\n  syntax: "*";\n  inherits: false;\n  initial-value: blur(0px);\n}`;
 
   // One class for the whole focus ring, so nobody has to remember style + width + offset + color.
+  const focusGapProperty = `@property --werewolf-focus-gap {\n  syntax: "*";\n  inherits: false;\n}`;
   const focusRing = `@utility focus-ring {
   --tw-outline-style: solid;
   outline: var(--outline-width-focus-ring) solid var(--color-focus-ring);
   outline-offset: var(--outline-offset-focus-ring);
+  --werewolf-focus-gap: 0 0 0 var(--outline-offset-focus-ring) var(--ring-offset-color, var(--color-background-page));
+  box-shadow: var(--werewolf-focus-gap), var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+  @media (forced-colors: active) {
+    box-shadow: none;
+  }
 }`;
 
   // Inline code inside sans text: mono reads larger than sans at the same size, so 0.9em of the sentence around it.
@@ -317,6 +329,7 @@ export function tailwindCss({ dark, light, touch = {} }) {
       '',
     ] : []),
     '/* Keyboard focus: focus-visible:focus-ring */',
+    focusGapProperty,
     focusRing,
     '',
     '/* Inline code in running text: <code class="code-inline"> */',
@@ -327,6 +340,7 @@ export function tailwindCss({ dark, light, touch = {} }) {
     border-color: var(--color-border);
   }
   body, [data-theme] {
+    --ring-offset-color: var(--color-background-page);
     background-color: var(--color-background-page);
     color: var(--color-text-primary);
   }

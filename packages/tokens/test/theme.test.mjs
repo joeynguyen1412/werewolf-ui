@@ -493,10 +493,10 @@ test('material: default seed values (spec 2026-10-09 table)', async () => {
     assert.equal(t['color-background-material-thick'], want[mode].thick, `${mode} thick`);
     assert.equal(t['color-border-material-edge'], want[mode].edge, `${mode} edge`);
     assert.equal(t['color-overlay-highlight-on-material'], want[mode].highlight, `${mode} highlight`);
-    assert.equal(t['blur-material-thin'], '12px');
-    assert.equal(t['blur-material-thick'], '20px');
+    assert.equal(t['blur-material-thin'], '8px');
+    assert.equal(t['blur-material-thick'], '16px');
     assert.equal(t['blur-material-refract'], '20px');
-    assert.deepEqual(['thin', 'thick', 'refract'].map((l) => Number(t[`saturate-material-${l}`])), [1.4, 1.6, 1.8]);
+    assert.deepEqual(['thin', 'thick', 'refract'].map((l) => Number(t[`saturate-material-${l}`])), [1.2, 1.4, 1.8]);
     for (const n of Object.keys(t)) {
       assert.ok(!n.startsWith('opacity-material'), `${mode}: ${n} must not ship (alpha is baked into the material colors)`);
       assert.ok(!/glass/.test(n), `${mode}: old glass token ${n} still ships`);

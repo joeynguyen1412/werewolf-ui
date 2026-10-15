@@ -36,7 +36,7 @@
     "hitArea": "Transparent ::before centered on the circle, never smaller than size-target-min (24px on mouse, 44px on touch).",
     "row": "With label: the row that holds the circle, then the Label and the description, gap-sm. Shared with Checkbox and Switch.",
     "label": "With label: a Label after the circle, level with it on its first line.",
-    "description": "With description: 13px secondary text under the label, gap-xs."
+    "description": "With description: 14px secondary text under the label, gap-xs."
   },
   "props": {
     "orientation": {

@@ -158,7 +158,7 @@
         "border-radius": "radius-item",
         "padding-inline": "spacing-sm",
         "gap": "spacing-sm",
-        "font-size": "font-size-md",
+        "font-size": "font-size-sm",
         "color": "color-text-primary"
       },
       "icon": {
@@ -172,6 +172,7 @@
       },
       "content": {
         "background-color": "color-background-raised",
+        "ring-offset-color": "color-background-raised",
         "border-color": "color-border",
         "border-width": "border-width",
         "border-radius": "radius-container",

@@ -35,7 +35,7 @@ export function HomePage({ lang, tokenNames }: { lang: Lang; tokenNames: Readonl
     <main className="flex flex-col">
       <section className={`${sectionClassName} items-start gap-lg py-4xl`}>
         <h1 className="max-w-3xl text-heading-1">{c.h1}</h1>
-        <p className="max-w-2xl text-lg text-text-secondary">{c.subhead}</p>
+        <p className="max-w-2xl text-md text-text-secondary">{c.subhead}</p>
         <div className="flex flex-wrap gap-md">
           <Button asChild size="lg" variant="glossy">
             <Link href={getStarted}>{dict.header.getStarted}</Link>
@@ -61,7 +61,7 @@ export function HomePage({ lang, tokenNames }: { lang: Lang; tokenNames: Readonl
               key={card.title}
               className="flex flex-col gap-sm rounded-container border border-border bg-background-surface p-lg"
             >
-              <h3 className="text-md font-medium text-text-primary">
+              <h3 className="text-sm font-medium text-text-primary">
                 {format(card.title, { count: components.length })}
               </h3>
               <p className="text-sm text-text-secondary">{inline(card.text)}</p>

@@ -20,7 +20,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // is not a rail, its header, content and footer keep their open width, so the labels are revealed or covered by the
 // moving edge instead of wrapping and truncating anew on every frame.
 const sidebarClassName = [
-  "hidden h-full w-64 shrink-0 flex-col overflow-hidden border-border bg-background-surface",
+  "hidden h-full w-64 shrink-0 flex-col overflow-hidden border-border bg-background-surface [--ring-offset-color:var(--color-background-surface)]",
   "motion-safe:transition-[width] duration-medium ease-standard md:flex",
 ].join(" ")
 
@@ -51,7 +51,7 @@ const SUBMENU_CLOSE_DELAY = 150
 
 const sidebarItemClassName = [
   "flex min-h-(--size-element-md) items-center gap-sm rounded-element px-sm",
-  "font-sans text-md font-medium text-text-secondary",
+  "font-sans text-sm font-medium text-text-secondary",
   "[&_svg]:shrink-0 [&_svg]:text-icon-secondary",
   // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
   "transition-control duration-fast ease-standard",
@@ -293,7 +293,7 @@ function SidebarBrand({ name, logo, className, ...props }: SidebarBrandProps) {
       {!rail && <span data-slot="sidebar-logo" aria-hidden="true" className="flex size-element-md shrink-0 items-center justify-center rounded-element border border-border bg-background-raised font-sans text-xs font-medium text-text-secondary">
         {logo ?? "W"}
       </span>}
-      <span className={rail ? "sr-only" : "min-w-0 flex-1 truncate font-sans text-md font-medium text-text-primary"}>{name}</span>
+      <span className={rail ? "sr-only" : "min-w-0 flex-1 truncate font-sans text-sm font-medium text-text-primary"}>{name}</span>
       <SidebarTrigger label={label} className={cn("shrink-0", !rail && "ms-auto")} />
     </div>
   )

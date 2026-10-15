@@ -13,7 +13,7 @@ const tableContainerClassName = "relative w-full overflow-x-auto"
 const tableContainerPendingClassName = "data-pending:[&_tbody]:opacity-pending"
 const tablePendingStatusClassName = "sr-only"
 
-const tableClassName = "w-full caption-bottom border-collapse font-sans text-md text-text-primary"
+const tableClassName = "w-full caption-bottom border-collapse font-sans text-sm text-text-primary"
 
 // Header rows don't highlight on hover; the last body row needs no divider under it.
 const tableHeaderClassName = "[&_tr]:hover:bg-none"

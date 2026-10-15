@@ -37,7 +37,7 @@
       "type": "enum",
       "values": ["sm", "md", "lg", "xl"],
       "default": "md",
-      "description": "Height from size-element-*: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse. On touch md grows to 36px, lg to 44px and xl to 48px; sm keeps its look and a 44px hit area. Use lg or xl for bigger targets, such as the main action of a mobile screen. Text is 13px in sm, 14px in md and lg, 16px in xl."
+      "description": "Height from size-element-*: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse. On touch md grows to 36px, lg to 44px and xl to 48px; sm keeps its look and a 44px hit area. Use lg or xl for bigger targets, such as the main action of a mobile screen. Text is 14px in sm, 14px in md and lg, 16px in xl."
     },
     "iconOnly": {
       "type": "boolean",
@@ -115,9 +115,9 @@
       },
       "size": {
         "sm": { "root": { "height": "size-element-sm", "padding-inline": "spacing-md", "gap": "spacing-xs", "font-size": "font-size-sm" } },
-        "md": { "root": { "height": "size-element-md", "padding-inline": "spacing-md", "gap": "spacing-sm", "font-size": "font-size-md" } },
-        "lg": { "root": { "height": "size-element-lg", "padding-inline": "spacing-lg", "gap": "spacing-sm", "font-size": "font-size-md" } },
-        "xl": { "root": { "height": "size-element-xl", "padding-inline": "spacing-xl", "gap": "spacing-sm", "font-size": "font-size-lg" } }
+        "md": { "root": { "height": "size-element-md", "padding-inline": "spacing-md", "gap": "spacing-sm", "font-size": "font-size-sm" } },
+        "lg": { "root": { "height": "size-element-lg", "padding-inline": "spacing-lg", "gap": "spacing-sm", "font-size": "font-size-sm" } },
+        "xl": { "root": { "height": "size-element-xl", "padding-inline": "spacing-xl", "gap": "spacing-sm", "font-size": "font-size-md" } }
       }
     },
     "states": {

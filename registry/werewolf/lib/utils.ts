@@ -36,11 +36,12 @@ export const werewolfClasses = {
   theme: {
     text: ["xs", "sm", "md", "lg", "xl", "input", "heading-1", "heading-2", "heading-3", "body"],
     font: ["sans", "mono"],
+    leading: ["xs", "sm", "md", "lg", "xl", "input"],
     "font-weight": ["regular", "medium", "semibold"],
     radius: ["none", "inner", "item", "element", "container", "page", "full"],
     shadow: ["low", "med", "high"],
     ease: ["standard", "enter", "exit"],
-    spacing: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"], // p-md, gap-sm, m-lg, space-y-xs, top-md
+    spacing: ["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl"], // p-md, gap-sm, m-lg, space-y-xs, top-md
     blur: ["sm", "md", "lg", "material-thin", "material-thick", "material-refract"], // blur-md, backdrop-blur-lg
     animate: exits, // animate-exit-fade, next to animate-pulse
   },

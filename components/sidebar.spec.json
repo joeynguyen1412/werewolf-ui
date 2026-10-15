@@ -189,6 +189,7 @@
     "base": {
       "root": {
         "background-color": "color-background-surface",
+        "ring-offset-color": "color-background-surface",
         "border-color": "color-border"
       },
       "header": {
@@ -217,7 +218,7 @@
         "gap": "spacing-sm",
         "border-radius": "radius-element",
         "font-family": "font-family-sans",
-        "font-size": "font-size-md",
+        "font-size": "font-size-sm",
         "font-weight": "font-weight-medium",
         "color": "color-text-secondary",
         "transition-duration": "duration-fast",

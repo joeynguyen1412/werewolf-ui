@@ -19,7 +19,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
         <MobileMenu lang={lang} dict={dict} />
         <Link
           href={localePath(lang, "/")}
-          className="flex items-center gap-sm rounded-element font-mono text-md text-text-primary outline-hidden focus-visible:focus-ring"
+          className="flex items-center gap-sm rounded-element font-mono text-sm text-text-primary outline-hidden focus-visible:focus-ring"
         >
           <LogoMark />
           {dict.site.name}

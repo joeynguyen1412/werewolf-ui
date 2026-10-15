@@ -75,14 +75,14 @@ const tabsTriggerVariants = cva(
           "aria-selected:after:bg-background-raised aria-selected:after:shadow-low in-data-indicator:after:hidden",
         ],
       },
-      // Text and icons step like Button (13px text in sm, 14px in md and lg, 16px in xl; 16px icons up to lg, 20px in
+      // Text and icons step like Button (14px text in sm, md and lg, 16px in xl; 16px icons up to lg, 20px in
       // xl), padding one step tighter than Button. Icon sizes must match the size prop passed to the icon
       // (DESIGN.md 9.1), because CSS width and height override the icon's own attributes.
       size: {
         sm: "gap-xs px-sm text-sm [&_svg:not([class*='size-'])]:size-4",
-        md: "gap-sm px-sm text-md [&_svg:not([class*='size-'])]:size-4",
-        lg: "gap-sm px-md text-md [&_svg:not([class*='size-'])]:size-4",
-        xl: "gap-sm px-lg text-lg [&_svg:not([class*='size-'])]:size-5",
+        md: "gap-sm px-sm text-sm [&_svg:not([class*='size-'])]:size-4",
+        lg: "gap-sm px-md text-sm [&_svg:not([class*='size-'])]:size-4",
+        xl: "gap-sm px-lg text-md [&_svg:not([class*='size-'])]:size-5",
       },
       // Square: as wide as the list makes it tall, the icon centered.
       iconOnly: {

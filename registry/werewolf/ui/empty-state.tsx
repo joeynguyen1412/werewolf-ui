@@ -26,7 +26,7 @@ function EmptyState({
       {...props}
     >
       {icon != null && <span data-slot="empty-state-icon" aria-hidden="true" className="inline-flex shrink-0 [&_svg]:text-icon-secondary">{icon}</span>}
-      <h3 data-slot="empty-state-title" id={titleId} className="text-lg font-medium text-text-primary">{title}</h3>
+      <h3 data-slot="empty-state-title" id={titleId} className="text-md font-medium text-text-primary">{title}</h3>
       {description != null && <div data-slot="empty-state-description" className="max-w-sm text-sm text-text-secondary">{description}</div>}
       {action != null && <div data-slot="empty-state-actions" className="flex flex-wrap items-center justify-center gap-sm">{action}</div>}
     </section>

@@ -25,7 +25,7 @@ const calendarMonthClassName = [
 ].join(" ")
 
 // The caption row; the navigation buttons are laid over it, from edge to edge of the padding.
-const calendarCaptionClassName = "flex h-element-md items-center justify-center text-md font-medium text-text-primary"
+const calendarCaptionClassName = "flex h-element-md items-center justify-center text-sm font-medium text-text-primary"
 
 // As tall as the caption row, so the sm navigation buttons center on the month name (on touch too, where md grows).
 const calendarNavClassName =
@@ -57,7 +57,7 @@ const calendarDayClassName = [
 // overlays are the accent solid's own, not the neutral ones. Today's border follows the text color so it remains
 // visible on selected and range fills, with the keyboard focus ring outside it.
 const calendarDayButtonBase = [
-  "inline-flex aspect-square h-element-md items-center justify-center rounded-element border border-transparent font-medium text-md",
+  "inline-flex aspect-square h-element-md items-center justify-center rounded-element border border-transparent font-medium text-sm",
   "[[data-today]_&]:border-current",
   "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "outline-hidden focus-visible:focus-ring",

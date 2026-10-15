@@ -19,7 +19,7 @@ const dialogContentVariants = cva(
     "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2*var(--spacing-lg))] -translate-x-1/2 -translate-y-1/2",
     // At least spacing-lg from every viewport edge; taller content scrolls inside the panel.
     "max-h-[calc(100dvh-2*var(--spacing-lg))] overflow-y-auto",
-    "gap-lg rounded-page border border-border bg-background-raised p-xl font-sans text-text-primary shadow-high",
+    "gap-lg rounded-page border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xl font-sans text-text-primary shadow-high",
     "outline-hidden focus-visible:focus-ring",
     // Fades and scales in on open, only when the user allows motion; otherwise it fades in. On close it does the same
     // in reverse, faster (duration-fast, ease-exit). Centered in the viewport, so it scales from its center.
@@ -50,7 +50,7 @@ const dialogHeaderClassName = "flex flex-col gap-sm text-left"
 
 const dialogFooterClassName = "flex flex-col-reverse gap-sm sm:flex-row sm:justify-end"
 
-const dialogTitleClassName = "text-lg font-medium text-text-primary"
+const dialogTitleClassName = "text-md font-medium text-text-primary"
 
 const dialogDescriptionClassName = "text-sm text-text-secondary"
 

@@ -15,7 +15,7 @@ const toastViewportClassName = "fixed end-0 bottom-0 z-50 flex max-h-dvh w-full 
 
 const toastClassName = [
   "relative flex w-full items-start gap-md",
-  "rounded-container border border-border bg-background-raised px-lg py-md font-sans text-text-primary shadow-med",
+  "rounded-container border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] px-lg py-md font-sans text-text-primary shadow-med",
   // Rises in from the bottom on open, only when the user allows motion; otherwise it fades in. It leaves to the right,
   // the way a swipe dismisses it, or fades out. While swiped it follows the finger with no transition, and a swipe let
   // go too early springs back.
@@ -24,7 +24,7 @@ const toastClassName = [
 ].join(" ")
 
 // The status icon sits in a box one title line tall, so it lines up with the first line however the text wraps.
-const toastIconCva = cva("flex h-lh shrink-0 items-center text-md", {
+const toastIconCva = cva("flex h-lh shrink-0 items-center text-sm", {
   variants: {
     variant: {
       default: "",
@@ -42,7 +42,7 @@ const toastIconCva = cva("flex h-lh shrink-0 items-center text-md", {
 const toastIconVariants = (...args: Parameters<typeof toastIconCva>) => cn(toastIconCva(...args))
 
 const toastTextClassName = "flex min-w-0 flex-1 flex-col gap-xs"
-const toastTitleClassName = "text-md font-medium text-text-primary"
+const toastTitleClassName = "text-sm font-medium text-text-primary"
 const toastDescriptionClassName = "text-sm text-text-secondary"
 
 // A 24px button around the 16px X, with the neutral overlays and a size-target-min hit area, like Label's info button.

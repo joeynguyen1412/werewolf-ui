@@ -5,13 +5,13 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // Token bindings mirror components/card.spec.json. Compound parts each carry their own token classes.
 
 const cardClassName =
-  "relative flex flex-col rounded-container border border-border bg-background-surface font-sans text-text-primary"
+  "relative flex flex-col rounded-container border border-border bg-background-surface [--ring-offset-color:var(--color-background-surface)] font-sans text-text-primary"
 
 // A grid so CardAction can sit top right, next to title and description.
 // One column; CardAction's col-start-2 adds an implicit auto column only when it is there.
 const cardHeaderClassName = "grid auto-rows-min grid-cols-1 items-start gap-sm p-xl"
 
-const cardTitleClassName = "text-lg font-medium text-text-primary"
+const cardTitleClassName = "text-md font-medium text-text-primary"
 
 const cardDescriptionClassName = "text-sm text-text-secondary"
 

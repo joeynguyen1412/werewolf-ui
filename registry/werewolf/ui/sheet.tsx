@@ -21,7 +21,7 @@ import {
 const sheetContentCva = cva(
   [
     "fixed z-50 flex flex-col gap-lg overflow-y-auto",
-    "border-border bg-background-raised p-xl font-sans text-text-primary shadow-high",
+    "border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xl font-sans text-text-primary shadow-high",
     "outline-hidden focus-visible:focus-ring",
     // Slides in from its edge on open, only when the user allows motion; otherwise it fades in. On close it slides back
     // out to the same edge (duration-medium, ease-exit), or fades out.

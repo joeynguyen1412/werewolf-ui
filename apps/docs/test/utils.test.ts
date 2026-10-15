@@ -45,6 +45,7 @@ describe("cn declares every class the token build generates", () => {
 
     expect(new Set(werewolfClasses.theme.text)).toEqual(new Set(suffixes("--text-")))
     expect(new Set(werewolfClasses.theme.font)).toEqual(new Set(suffixes("--font-")))
+    expect(new Set(werewolfClasses.theme.leading)).toEqual(new Set(suffixes("--leading-")))
     expect(new Set(literals(werewolfClasses.classGroups.h))).toEqual(new Set(suffixes("--height-")))
     expect(new Set(literals(werewolfClasses.classGroups.w))).toEqual(new Set(suffixes("--width-")))
     expect(new Set(literals(werewolfClasses.classGroups.size))).toEqual(new Set(tokenSteps("size-").filter((s) => s.startsWith("element-"))))
@@ -89,6 +90,8 @@ describe("spacing, blur, scale, opacity and focus ring", () => {
   test("spacing steps dedupe per side, last wins", () => {
     expect(cn("px-md", "px-lg")).toBe("px-lg")
     expect(cn("gap-sm", "gap-xs")).toBe("gap-xs")
+    expect(cn("gap-2xs", "gap-5xl")).toBe("gap-5xl")
+    expect(cn("leading-sm", "leading-md")).toBe("leading-md")
     expect(cn("p-md", "px-lg")).toBe("p-md px-lg")
     expect(cn("px-4", "px-md")).toBe("px-md")
   })

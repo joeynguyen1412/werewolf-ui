@@ -20,8 +20,8 @@
     "root": "The field: a column with the label above the control, or a grid with the label in the first third beside it.",
     "label": "FieldLabel: a Label that points at the control and follows the field's required and disabled.",
     "control": "FieldControl: wraps the one control (Input, SelectTrigger) and gives it the id, name, state and descriptions. Adds no element.",
-    "description": "FieldDescription: 13px secondary text under the control. Renders only with text.",
-    "error": "FieldError: 13px danger text under the control. Renders only with text, and then marks the control invalid."
+    "description": "FieldDescription: 14px secondary text under the control. Renders only with text.",
+    "error": "FieldError: 14px danger text under the control. Renders only with text, and then marks the control invalid."
   },
   "props": {
     "orientation": {

@@ -39,7 +39,7 @@ const selectTriggerVariants = cva(
 
 const selectContentClassName = [
   "relative z-50 overflow-hidden",
-  "rounded-container border border-border bg-background-raised p-xs font-sans text-text-primary shadow-med",
+  "rounded-container border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xs font-sans text-text-primary shadow-med",
   // Fades and scales in on open, only when the user allows motion; otherwise it fades in. The Select list closes at
   // once: its primitive removes it without waiting for an animation. Combobox reuses these classes in a popover,
   // which does wait, so there it leaves the same way it came, faster, and grows from the edge facing the field.
@@ -50,7 +50,7 @@ const selectContentClassName = [
 
 const selectItemClassName = [
   "flex h-element-md w-full cursor-default items-center justify-between gap-sm select-none",
-  "rounded-item px-sm text-md text-text-primary",
+  "rounded-item px-sm text-sm text-text-primary",
   "outline-hidden data-highlighted:overlay-hover",
 ].join(" ")
 

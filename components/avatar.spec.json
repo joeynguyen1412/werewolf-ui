@@ -103,7 +103,7 @@
         },
         "lg": {
           "root": {
-            "font-size": "font-size-lg"
+            "font-size": "font-size-md"
           }
         }
       }
