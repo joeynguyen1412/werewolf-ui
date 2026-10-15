@@ -20,7 +20,7 @@
     "notes": [
       "An ordered list. The current step has aria-current=\"step\" and sets data-current.",
       "A completed step is a button named EN `{label}, completed, go back to this step`, VI `{label}, đã xong, quay lại bước này`.",
-      "Each step's accessible text includes its state word (completed, current, upcoming) from statusLabels, not only the icon or color.",
+      "Each step's accessible text includes its state word (completed, current, upcoming, error) from statusLabels, not only the icon or color.",
       "The connector lines are decorative (aria-hidden).",
       "Steps with an error show a danger icon and the word from statusLabels.error."
     ]
@@ -61,7 +61,7 @@
     },
     "statusLabels": {
       "type": "object",
-      "description": "Words added to each step's accessible name, as {label}, {status}: { completed, current, upcoming, error }. Defaults: completed, current step, not started, has an error. Vietnamese: đã xong, bước hiện tại, chưa đến, có lỗi. goBack names a completed step button: EN `{label}, completed, go back to this step`, VI `{label}, đã xong, quay lại bước này`.",
+      "description": "Words added to each step's accessible name, as {label}, {status}: { completed, current, upcoming, error }. Defaults: completed, current step, not reached, has an error. Vietnamese: đã xong, bước hiện tại, chưa đến, có lỗi. goBack names a completed step button: EN `{label}, completed, go back to this step`, VI `{label}, đã xong, quay lại bước này`.",
       "tsType": "{ completed?: string; current?: string; upcoming?: string; error?: string; goBack?: (label: string) => string }"
     }
   },

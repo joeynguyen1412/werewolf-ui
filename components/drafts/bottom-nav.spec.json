@@ -39,7 +39,7 @@
     },
     "countLabel": {
       "type": "function",
-      "description": "Names an item that shows a count, replacing its accessible name: (label, count) => `${label}, ${count} new` by default. Vietnamese: `${label}, ${count} mục mới`. Optional."
+      "description": "Names an item that shows a count, replacing its accessible name: (label, count) => `{label}, {count} new` by default. Vietnamese: `{label}, {count} mục mới`. Optional."
     },
     "value": {
       "type": "string",

@@ -95,6 +95,11 @@
       "type": "boolean",
       "default": true,
       "description": "side bottom only (ignored on other sides): drag the sheet down to close it. Start on the handle or header always, on the body only when it is scrolled to the top. Dragging up gives resistance and never grows the sheet. Release closes when the drag passes 25 percent of the sheet height or 80px, or the release speed is at least 0.5 px/ms downward; otherwise it snaps back with duration-medium and ease-standard. The scrim fades with the offset. Closing finishes with animate-exit-slide-bottom and calls onOpenChange(false) once, so focus returns to the trigger like Escape. Under reduced motion the sheet still follows the finger, but snap-back and exit fade. Escape, the close button and the scrim keep working. Spec only: the registry code does not implement it yet."
+    },
+    "handleLabel": {
+      "type": "string",
+      "default": "Close",
+      "description": "Set on SheetContent, side bottom only. Accessible name of the drag handle, which closes the sheet when activated. Default EN `Close`, VI `Đóng`. Spec only: the registry code does not implement it yet."
     }
   },
   "slots": {

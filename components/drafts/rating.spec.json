@@ -96,7 +96,7 @@
     "valueText": {
       "type": "function",
       "tsType": "(value: number, max: number) => string",
-      "description": "Accessible name in readOnly, with the number formatted for the locale. Default EN `Rated {value} of {max} stars`; VI `Đánh giá {value} trên {max} sao`; for 0 EN `Not rated`, VI `Chưa có đánh giá`."
+      "description": "Accessible name in readOnly, with the number formatted for the locale. Default EN `Rated {value} of {max} stars`; VI `Đánh giá {value} trên {max} sao`; for 0 EN `No rating yet`, VI `Chưa có đánh giá`."
     },
     "allowHalf": {
       "type": "boolean",
