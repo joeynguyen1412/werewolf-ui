@@ -216,7 +216,7 @@ function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: st
           forceMount
           className={cn(
             demoPanelClassName,
-            "[&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-96 [&_[data-slot=toast-viewport]]:max-w-full [&_[data-slot=toast-viewport]]:p-0",
+            "[&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-panel-md [&_[data-slot=toast-viewport]]:max-w-full [&_[data-slot=toast-viewport]]:p-0",
             "[&_:has(>[data-slot=toast-viewport])]:max-w-full"
           )}
         >

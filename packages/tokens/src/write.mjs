@@ -70,9 +70,14 @@ const argb = (hex) => {
 const isFontSize = (t) => t.path[0] === 'font' || t.path[0] === 'line-height' || t.path.at(-1) === 'leading' || (t.path.at(-1) === 'size' && t.path[0] !== 'size');
 const f = (n) => Number(n.toFixed(4));
 
+// Web-only tokens (Joey, 2026-10-15): native platforms have their own safe area and stacking, so the safe area
+// insets and the z-index scale are left out of Swift and Kotlin.
+export const isWebOnly = (t) => t.path[0] === 'z-index' || (t.path[0] === 'spacing' && t.path[1] === 'safe');
+
 function nativeLines(dictionary, lang, touch) {
   const out = [];
   for (const t of dictionary.allTokens) {
+    if (isWebOnly(t)) continue;
     const name = camel(t.name);
     const v = touch[t.name] ?? value(t);
     switch (t.$type) {

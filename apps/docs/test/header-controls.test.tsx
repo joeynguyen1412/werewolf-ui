@@ -68,6 +68,11 @@ describe("SiteHeader markup", () => {
     expect(tag(/<nav[^>]*aria-label="Main"[^>]*>/)).toContain("hidden xl:block")
   })
 
+  test("the sticky header sits on z-sticky and pads itself by the top, left and right safe area insets", () => {
+    const header = renderToStaticMarkup(<SiteHeader lang="en" />).match(/<header[^>]*>/)?.[0] ?? ""
+    for (const c of ["sticky", "top-0", "z-sticky", "pt-safe-top", "pl-safe-left", "pr-safe-right"]) expect(header).toContain(c)
+  })
+
   test("there is no search box yet", () => {
     expect(renderToStaticMarkup(<SiteHeader lang="en" />)).not.toMatch(/search/i)
   })

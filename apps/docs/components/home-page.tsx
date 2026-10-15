@@ -32,7 +32,7 @@ export function HomePage({ lang, tokenNames }: { lang: Lang; tokenNames: Readonl
   const getStarted = localePath(lang, "/docs/installation")
   const inline = (text: string) => <Inline text={text} lang={lang} tokenNames={tokenNames} />
   return (
-    <main className="flex flex-col">
+    <main className="flex flex-col pl-safe-left pr-safe-right">
       <section className={`${sectionClassName} items-start gap-lg py-4xl`}>
         <h1 className="max-w-3xl text-heading-1">{c.h1}</h1>
         <p className="max-w-2xl text-md text-text-secondary">{c.subhead}</p>

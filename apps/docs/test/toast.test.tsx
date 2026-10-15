@@ -122,7 +122,7 @@ describe("Toast markup", () => {
   })
 
   test("the stack sits in the end corner at the bottom; a toast rises in only when motion is allowed", () => {
-    expect(toastViewportClassName.split(" ")).toEqual(expect.arrayContaining(["fixed", "end-0", "bottom-0", "max-w-sm"]))
+    expect(toastViewportClassName.split(" ")).toEqual(expect.arrayContaining(["fixed", "end-0", "bottom-0", "z-toast", "max-w-panel-md", "pb-[calc(var(--spacing-lg)+var(--spacing-safe-bottom))]"]))
     const classes = toastClassName.split(" ")
     expect(classes).toEqual(expect.arrayContaining(["starting:opacity-0", "motion-safe:starting:translate-y-full"]))
     expect(classes.filter((c) => c.includes("translate-y"))).toEqual(["motion-safe:starting:translate-y-full"])

@@ -64,7 +64,7 @@ Each foreground is white or `#0a0a0a`, whichever has the higher contrast on that
 - Use `color-text-<hue>` for icons in a hue. There is no separate icon token per hue.
 - Use `color-text-on-accent` for labels on an accent button, and `color-text-on-muted` for strong text on `color-accent-muted`.
 - Use `color-text-on-danger` and `color-icon-on-danger` for the label and icon of a button filled with `color-danger`. Same for success, warning and info.
-- Color charts with `chartPalette`, in its order. It points to `color-<hue>`, skips gray and puts pink last.
+- Color charts with `chartPalette`, in its order: teal, yellow, red, purple, green, orange, blue, pink. It points to `color-<hue>`, skips gray and puts pink last.
 - Use gray for "Other" and "No data" in charts.
 
 ## Don't

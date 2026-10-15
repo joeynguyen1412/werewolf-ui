@@ -12,7 +12,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // list, with items of the same height, corners and highlight, so menus and selects read as one family. A long menu
 // scrolls inside the screen minus spacing-sm at the top and bottom, the margin it keeps from the edges.
 const dropdownMenuContentClassName = [
-  "z-50 min-w-48 max-h-[calc(100dvh-2*var(--spacing-sm))] overflow-y-auto",
+  "z-popover min-w-48 max-h-[calc(100dvh-2*var(--spacing-sm))] overflow-y-auto",
   "rounded-container border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xs font-sans text-text-primary shadow-med",
   "outline-hidden",
   // Fades and scales in on open, only when the user allows motion; otherwise it fades in. It leaves the same way,

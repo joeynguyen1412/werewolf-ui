@@ -112,6 +112,7 @@ Example values: violet fixture, dark / light.
 
 Do:
 - Stack backgrounds in order: page, then surface, then raised for floating layers. Use sunken for inputs and code.
+- Stack layers with the z-index tokens only (Joey, 2026-10-15): `z-index-base` 0, `z-index-sticky` 10 (sticky headers, sidebar bars, BottomNav), `z-index-overlay` 20 (scrim and content of Dialog, AlertDialog, Sheet), `z-index-popover` 30 (Popover, DropdownMenu, Select, HoverCard, ContextMenu), `z-index-toast` 40, `z-index-tooltip` 50 (Tooltip and the focused skip link). Classes `z-sticky`, `z-overlay`, `z-popover`, `z-toast`, `z-tooltip`; never `z-50`. A layer that opens from inside another sits above it. The Tabs indicator (`-z-1` under its label) is the one local exception. Web only, not in Swift or Kotlin.
 - Put a `color-border` on cards and inputs. In light mode `raised` and `page` are both white, so a floating layer needs its border (and `shadow-med` or `shadow-high`).
 - Use `color-text-on-accent` and `color-icon-on-accent` on accent buttons. Never assume white.
 - Use `color-focus-ring` for every keyboard focus outline.
@@ -140,10 +141,10 @@ Values (dark / light). Hue values do not depend on the accent (any seed gives th
 | --- | --- | --- | --- | --- |
 | gray | `#747477` / `#747477` | `#212122` / `#eeeeef` | `#646466` / `#8d8d8e` | `#b5b5b9` / `#606063` |
 | red | `#e72c35` / `#e72c35` | `#361715` / `#ffe9e6` | `#9a4f4a` / `#c77871` | `#ff9992` / `#c3001f` |
-| orange | `#ec6f00` / `#ec6f00` | `#341a0b` / `#ffeade` | `#925531` / `#be7e59` | `#ff9d64` / `#9d4800` |
+| orange | `#ec6f00` / `#e26a00` | `#341a0b` / `#ffeade` | `#925531` / `#be7e59` | `#ff9d64` / `#9d4800` |
 | yellow | `#edb417` / `#bc8d00` | `#2a2009` / `#fbedd1` | `#7a6129` / `#a48a53` | `#edb417` / `#7b5c00` |
-| green | `#17a750` / `#17a750` | `#112716` / `#dbf7e0` | `#3c7048` / `#64996f` | `#4dcd73` / `#007132` |
-| teal | `#00a59e` / `#00a59e` | `#0e2625` / `#d9f5f3` | `#356e6a` / `#5e9793` | `#35c9c2` / `#006d69` |
+| green | `#17a750` / `#06a24b` | `#112716` / `#dbf7e0` | `#3c7048` / `#64996f` | `#4dcd73` / `#007132` |
+| teal | `#00a59e` / `#009d97` | `#0e2625` / `#d9f5f3` | `#356e6a` / `#5e9793` | `#35c9c2` / `#006d69` |
 | blue | `#127eee` / `#127eee` | `#112238` / `#e4f0ff` | `#3d669a` / `#658fc6` | `#82b9ff` / `#0060bb` |
 | purple | `#914de6` / `#914de6` | `#251c36` / `#f1ebff` | `#715998` / `#9982c4` | `#c6a5ff` / `#7f37d0` |
 | pink | `#e652a3` / `#e652a3` | `#331725` / `#ffe7f1` | `#934f71` / `#c0779a` | `#ff92c8` / `#b31a77` |
@@ -175,7 +176,7 @@ The status solids are the only hue-based solids that take text and icons, and on
 | Token | Use for | Dark | Light |
 | --- | --- | --- | --- |
 | `color-text-on-danger`, `color-icon-on-danger` | Label and icon on `color-danger` (`#e42732` / `#e42732`), 4.53:1 | `#ffffff` | `#ffffff` |
-| `color-text-on-success`, `color-icon-on-success` | Label and icon on `color-success` (`#17a750` / `#17a750`), 6.30:1 | `#0a0a0a` | `#0a0a0a` |
+| `color-text-on-success`, `color-icon-on-success` | Label and icon on `color-success` (`#17a750` / `#06a24b`), 6.30:1 / 5.90:1 | `#0a0a0a` | `#0a0a0a` |
 | `color-text-on-warning`, `color-icon-on-warning` | Label and icon on `color-warning` (`#edb417` / `#bc8d00`), 10.48:1 / 6.54:1 | `#0a0a0a` | `#0a0a0a` |
 | `color-text-on-info`, `color-icon-on-info` | Label and icon on `color-info` (`#0075e2` / `#0075e2`), 4.52:1 | `#ffffff` | `#ffffff` |
 
@@ -306,12 +307,12 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 
 ### 5.7 Charts
 
-- Use `chartPalette` in its order: blue, yellow, red, teal, green, orange, purple, pink. Series 1 is never red (a single-series chart would read as danger) and must reach 3:1 on `color-background-page` and `color-background-surface` in both modes (yellow is 2.90:1 on the light surface, so it is series 2); the generator picks the start that keeps the best floor over the first 4. It is exported in `json/<mode>.json`, Swift and Kotlin, and points to `color-<hue>`.
+- Use `chartPalette` in its order: teal, yellow, red, purple, green, orange, blue, pink. Series 1 is never red (a single-series chart would read as danger) and must reach 3:1 on `color-background-page` and `color-background-surface` in both modes (teal, green and orange take a lower light-mode lightness so they reach 3:1 on the light surface; yellow stays under it and is never series 1); the generator picks the start that keeps the best floor over the first 4. It is exported in `json/<mode>.json`, Swift and Kotlin, and points to `color-<hue>`.
 - Gray is not in the palette. It is reserved for "Other" and "No data".
 - Red and green are never adjacent.
 - The order is a greedy max-min of worst-case CIEDE2000 between solids under normal, protan, deutan and tritan simulation (Machado 2009, severity 1), both modes.
-- First 4 series: min dE2000 11.42 on the OKLCH values (11.54 on the shipped hex). The test requires at least 10.
-- Series 5, 6, 7 drop to 5.25, 2.24, 1.45. A chart with more than 4 series must use direct labels or patterns, not color alone.
+- First 4 series: min dE2000 11.78 on the OKLCH values (11.74 on the shipped hex). The test requires at least 10.
+- Series 5, 6, 7 drop to 5.08, 4.57, 1.45. A chart with more than 4 series must use direct labels or patterns, not color alone.
 - Don't reorder the palette or pick chart colors by hand. Don't put labels on top of series fills (text on a solid).
 
 ### 5.8 Disabled and material
@@ -509,6 +510,20 @@ Do not change the `stroke` width; pick a different icon instead.
 
 Always pass `size` on every icon; do not rely on the default width and height, which follow the font size. Import the `Icon`-prefixed names (`IconHome`) from `@tabler/icons-react`, which works in both Server and client components. Color comes from `color-icon-*` (or `color-text-<hue>` for hue icons, `color-icon-on-*` on solids). Any other size (empty states, illustrations) needs a design decision and must be a multiple of 4px.
 
+### 9.3 Panel widths
+
+Fixed-width panels use role tokens (Joey, 2026-10-15), as `w-panel-*`, `max-w-panel-*` or `min-w-panel-*`. Dialog and AlertDialog keep container widths (`max-w-md`); page layout keeps `max-w-*` too.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `size-panel-sidebar` | 256px | Sidebar |
+| `size-panel-popover` | 288px | Popover, Sidebar as a sheet on mobile |
+| `size-panel-sm` | 320px | Tooltip maximum, HoverCard, small Sheet, the docs Theme panel |
+| `size-panel-md` | 384px | Toast viewport |
+| `size-panel-lg` | 448px | Medium Sheet |
+
+Panel widths ship to Swift and Kotlin with the other sizes.
+
 ### 9.2 Spacing
 
 Padding, gaps and margins: a 2px compact step, then the 4px grid (approved by Joey, 2026-10-15). T-shirt steps, like `font-size-*` and `size-element-*`, not a numeric ramp. The padding and gap of each control size are in the bundle table (9).
@@ -526,7 +541,9 @@ Padding, gaps and margins: a 2px compact step, then the 4px grid (approved by Jo
 | `spacing-4xl` | 64px | Page margins on wide screens |
 | `spacing-5xl` | 96px | Large section separation |
 
-In Tailwind: `p-md`, `px-lg`, `gap-sm`, `m-xl`, `space-y-xs`, `top-md`. The tokens do not feed widths or heights (`max-w-md` stays a container width); for sizes, the numeric scale is still the 4px grid (`size-4` is 16px). Avoid half steps like `px-1.5`.
+In Tailwind: `p-md`, `px-lg`, `gap-sm`, `m-xl`, `space-y-xs`, `top-md`. Spacing tokens do not feed widths or heights (`max-w-md` stays a container width); panel widths use `size-panel-*` (9.3). For other sizes the numeric scale is still the 4px grid (`size-4` is 16px).
+
+Safe area (Joey, 2026-10-15): `spacing-safe-top`, `spacing-safe-right`, `spacing-safe-bottom` and `spacing-safe-left` are `env(safe-area-inset-<edge>, 0px)`. A component at a screen edge adds the inset of that edge to its own padding, never `max()`: `pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))]` (Sheet, Toast, BottomNav). This calc form is the only arbitrary padding the registry test allows. Insets are 0 unless the page sets `viewport-fit=cover` (the docs app does). Classes `pb-safe-bottom`, `mt-safe-top`, `bottom-safe-bottom` exist for a bare inset. Web only: Swift and Kotlin do not get them, since native layouts have their own safe area. Avoid half steps like `px-1.5`.
 
 ## 10. Typography
 
@@ -600,7 +617,7 @@ Loading: content never goes blank while the next content loads. A tab, a page of
 
 Rules (property-first naming):
 
-- **Property prefix always.** Every name starts with what it sets: `color-`, `radius-`, `size-`, `spacing-`, `font-size-`, `shadow-`, `blur-`, `saturate-`, `opacity-`, `duration-`, `ease-`, `scale-`, `border-width`, `outline-width-`, `outline-offset-`.
+- **Property prefix always.** Every name starts with what it sets: `color-`, `radius-`, `size-`, `spacing-`, `font-size-`, `shadow-`, `blur-`, `saturate-`, `opacity-`, `duration-`, `ease-`, `scale-`, `border-width`, `outline-width-`, `outline-offset-`, `z-index-`.
 - **Then the role, then the variant.** `color-background-raised`, `color-text-secondary`, `size-element-md`.
 - **Hue after the property.** `color-text-green`, `color-background-green`, never `color-green-text`.
 - **Plain status words.** `danger`, `success`, `warning`, `info`. They come from red, green, yellow, blue (5.3).

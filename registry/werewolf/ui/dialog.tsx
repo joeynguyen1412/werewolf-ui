@@ -12,11 +12,11 @@ import { Button } from "@/registry/werewolf/ui/button"
 
 const dialogOverlayClassName =
   // Fades in with the content on open, and out on close (duration-fast, ease-exit).
-  "fixed inset-0 z-50 bg-overlay-scrim transition-[opacity] duration-slow ease-enter starting:opacity-0 data-[state=closed]:animate-exit-fade"
+  "fixed inset-0 z-overlay bg-overlay-scrim transition-[opacity] duration-slow ease-enter starting:opacity-0 data-[state=closed]:animate-exit-fade"
 
 const dialogContentVariants = cva(
   [
-    "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2*var(--spacing-lg))] -translate-x-1/2 -translate-y-1/2",
+    "fixed top-1/2 left-1/2 z-overlay grid w-[calc(100%-2*var(--spacing-lg))] -translate-x-1/2 -translate-y-1/2",
     // At least spacing-lg from every viewport edge; taller content scrolls inside the panel.
     "max-h-[calc(100dvh-2*var(--spacing-lg))] overflow-y-auto",
     "gap-lg rounded-page border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xl font-sans text-text-primary shadow-high",

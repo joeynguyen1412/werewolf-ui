@@ -69,14 +69,14 @@ export function DocsShell({
   return (
     <SidebarProvider collapsible="none">
       <div className="md:flex">
-        <div className="sticky top-[var(--site-header-height,8rem)] z-30 flex h-element-lg items-center gap-sm border-b border-border bg-background-page px-md md:hidden">
+        <div className="sticky top-[var(--site-header-height,8rem)] z-sticky flex h-element-lg items-center gap-sm border-b border-border bg-background-page pl-[calc(var(--spacing-md)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] md:hidden">
           <SidebarTrigger label={isComponents ? componentMenuLabel : menuLabel} />
           <span className="text-sm font-medium text-text-secondary">{isComponents ? componentLabel : label}</span>
         </div>
-        <div className="hidden md:sticky md:top-[var(--site-header-height,8rem)] md:block md:h-[calc(100dvh-var(--site-header-height,8rem))] md:shrink-0">
+        <div className="hidden md:sticky md:top-[var(--site-header-height,8rem)] md:block md:pl-safe-left md:h-[calc(100dvh-var(--site-header-height,8rem))] md:shrink-0">
           <DocsSidebar nav={isComponents ? componentNav : nav} label={isComponents ? componentLabel : label} pathname={pathname} />
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 pl-safe-left pr-safe-right md:pl-0">
           <div className="flex justify-end px-md pt-md md:px-xl">{copyPage}</div>
           <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
         </div>

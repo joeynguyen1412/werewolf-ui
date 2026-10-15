@@ -17,6 +17,8 @@ export const MATERIAL_LEVELS = { thin: 'background-surface', thick: 'background-
 // Tailwind namespaces that take the spacing tokens: p-md, m-sm, gap-lg, space-y-xs, top-md. Not --spacing-*:
 // Tailwind reads that one for widths too, and `max-w-md` would turn into 12px.
 const SPACING_NAMESPACES = ['padding', 'margin', 'gap', 'space', 'inset'];
+const SAFE_NAMESPACES = ['padding', 'margin', 'inset'];
+const PANEL_NAMESPACES = ['width', 'min-width', 'max-width'];
 
 // Namespaces Tailwind ships defaults for that Werewolf replaces. Cleared so only Werewolf values exist:
 // no `bg-red-500`, `text-white`, `rounded-lg`, `shadow-md`, `font-bold`, `blur-xl`.
@@ -74,8 +76,14 @@ export function bridges(names) {
     // same touch raise (both point at --size-element-*, which the pointer: coarse block overrides).
     out.push([`--height-${n.slice('size-'.length)}`, n], [`--width-${n.slice('size-'.length)}`, n]);
   }
+  // Panel widths by role: w-panel-sidebar, max-w-panel-sm, min-w-panel-md.
+  for (const n of names.filter((n) => n.startsWith('size-panel-'))) {
+    for (const ns of PANEL_NAMESPACES) out.push([`--${ns}-${n.slice('size-'.length)}`, n]);
+  }
   for (const n of names.filter((n) => n.startsWith('spacing-'))) {
-    for (const ns of SPACING_NAMESPACES) out.push([`--${ns}-${n.slice('spacing-'.length)}`, n]); // p-md, gap-sm
+    // Safe area insets only pad, offset and place (pb-safe-bottom, top-safe-top); a gap or space of an inset makes no sense.
+    const namespaces = n.startsWith('spacing-safe-') ? SAFE_NAMESPACES : SPACING_NAMESPACES;
+    for (const ns of namespaces) out.push([`--${ns}-${n.slice('spacing-'.length)}`, n]); // p-md, gap-sm
   }
   // duration-fast. duration-loop is the length of a repeating animation, not a transition, so it gets no duration-*
   // class; animate-pulse reads it instead (see pulse below).
@@ -89,10 +97,11 @@ export function bridges(names) {
 }
 
 // Tokens whose names already match a Tailwind namespace: rounded-element, ease-enter, font-medium,
-// backdrop-blur-lg, scale-pressed, opacity-pending, size-element-md (width and height in one, follows touch like
+// backdrop-blur-lg, scale-pressed, opacity-pending, z-overlay, size-element-md (width and height in one, follows touch like
 // h-element-md). Not shadow-*: a @theme shadow is copied into the utility with one value for every theme, and
 // shadows differ per mode. shadow-low/med/high are written as utilities below instead.
-const isNativeName = (n) => /^(radius|ease|font-weight|blur|scale|opacity|size-element)-/.test(n);
+// z-index-overlay is read by Tailwind as z-overlay.
+const isNativeName = (n) => /^(radius|ease|font-weight|blur|scale|opacity|size-element|z-index)-/.test(n);
 
 // Split a shadow token into its drop layers and its edge (DESIGN.md 7.1). The edge is the token's inset layers, a
 // light line inside the top edge in dark; light has none. Top-level commas only: a color could hold parentheses.

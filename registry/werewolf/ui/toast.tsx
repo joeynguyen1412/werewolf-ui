@@ -11,7 +11,7 @@ import { Button } from "@/registry/werewolf/ui/button"
 // Token bindings mirror components/toast.spec.json. A short message about something the user just did, on the raised
 // surface with a border and a medium shadow, stacked in the corner of the screen. A status shows as an icon in its
 // text color; the surface stays neutral.
-const toastViewportClassName = "fixed end-0 bottom-0 z-50 flex max-h-dvh w-full max-w-sm flex-col gap-sm p-lg outline-hidden"
+const toastViewportClassName = "fixed end-0 bottom-0 z-toast flex max-h-dvh w-full max-w-panel-md flex-col gap-sm p-lg pb-[calc(var(--spacing-lg)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-lg)+var(--spacing-safe-left))] pr-[calc(var(--spacing-lg)+var(--spacing-safe-right))] outline-hidden"
 
 const toastClassName = [
   "relative flex w-full items-start gap-md",

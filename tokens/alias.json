@@ -626,6 +626,33 @@
         "$type": "dimension",
         "$value": "{_derived.size.target-min}"
       }
+    },
+    "panel": {
+      "sidebar": {
+        "$type": "dimension",
+        "$value": "{_derived.size.panel-sidebar}",
+        "$description": "Width of the Sidebar."
+      },
+      "popover": {
+        "$type": "dimension",
+        "$value": "{_derived.size.panel-popover}",
+        "$description": "Width of a Popover and of the mobile Sidebar sheet."
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": "{_derived.size.panel-sm}",
+        "$description": "Small panel: Tooltip maximum, HoverCard, small Sheet, the docs Theme panel."
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{_derived.size.panel-md}",
+        "$description": "Medium panel: Toast viewport."
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{_derived.size.panel-lg}",
+        "$description": "Large panel: medium Sheet."
+      }
     }
   },
   "spacing": {
@@ -668,6 +695,60 @@
     "5xl": {
       "$type": "dimension",
       "$value": "{_derived.spacing.5xl}"
+    },
+    "safe": {
+      "top": {
+        "$type": "dimension",
+        "$value": "{_derived.spacing.safe-top}",
+        "$description": "Safe area inset at the top edge, env(safe-area-inset-top, 0px). Web only. Add it to the component's own padding."
+      },
+      "right": {
+        "$type": "dimension",
+        "$value": "{_derived.spacing.safe-right}",
+        "$description": "Safe area inset at the right edge, env(safe-area-inset-right, 0px). Web only. Add it to the component's own padding."
+      },
+      "bottom": {
+        "$type": "dimension",
+        "$value": "{_derived.spacing.safe-bottom}",
+        "$description": "Safe area inset at the bottom edge, env(safe-area-inset-bottom, 0px). Web only. Add it to the component's own padding."
+      },
+      "left": {
+        "$type": "dimension",
+        "$value": "{_derived.spacing.safe-left}",
+        "$description": "Safe area inset at the left edge, env(safe-area-inset-left, 0px). Web only. Add it to the component's own padding."
+      }
+    }
+  },
+  "z-index": {
+    "base": {
+      "$type": "number",
+      "$value": "{_derived.z-index.base}",
+      "$description": "Normal content."
+    },
+    "sticky": {
+      "$type": "number",
+      "$value": "{_derived.z-index.sticky}",
+      "$description": "Sticky headers, sidebar bars, BottomNav."
+    },
+    "overlay": {
+      "$type": "number",
+      "$value": "{_derived.z-index.overlay}",
+      "$description": "Scrim and content of Dialog, AlertDialog and Sheet."
+    },
+    "popover": {
+      "$type": "number",
+      "$value": "{_derived.z-index.popover}",
+      "$description": "Popover, DropdownMenu, Select, HoverCard, ContextMenu."
+    },
+    "toast": {
+      "$type": "number",
+      "$value": "{_derived.z-index.toast}",
+      "$description": "Toast viewport, visible above modals."
+    },
+    "tooltip": {
+      "$type": "number",
+      "$value": "{_derived.z-index.tooltip}",
+      "$description": "Tooltip and the focused skip link, above everything."
     }
   },
   "duration": {

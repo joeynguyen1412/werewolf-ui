@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { notFound } from "next/navigation"
 import { Geist, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
@@ -25,6 +25,14 @@ export const metadata: Metadata = {
   description: "Werewolf components in dark and light.",
 }
 
+// viewport-fit=cover lets the page draw under the notch and the home indicator, so env(safe-area-inset-*) and the
+// spacing-safe-* tokens are no longer 0 on those devices and the Sheet and Toast demos show the inset.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+}
+
 export default async function RootLayout({
   children,
   params,
@@ -43,7 +51,7 @@ export default async function RootLayout({
       <body>
         <a
           href="#content"
-          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-sm focus-visible:left-sm focus-visible:z-50 focus-visible:rounded-element focus-visible:bg-background-raised focus-visible:px-md focus-visible:py-sm focus-visible:focus-ring"
+          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-sm focus-visible:left-sm focus-visible:z-tooltip focus-visible:rounded-element focus-visible:bg-background-raised focus-visible:px-md focus-visible:py-sm focus-visible:focus-ring"
         >
           {dict.site.skipToContent}
         </a>

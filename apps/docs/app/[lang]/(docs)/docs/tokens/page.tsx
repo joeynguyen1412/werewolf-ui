@@ -25,7 +25,9 @@ const MODES: Mode[] = ["dark", "light"]
 const foundationCopy = {
   en: {
     spacing: "Spacing", type: "Typography", focus: "Border and focus ring", shadow: "Shadow", blur: "Blur and material",
-    spacingNote: "The spacing scale is 2, 4, 8, 12, 16, 24, 32, 48, 64 and 96px. The endpoints are spacing-2xs and spacing-5xl.",
+    spacingNote: "The spacing scale is 2, 4, 8, 12, 16, 24, 32, 48, 64 and 96px. The endpoints are spacing-2xs and spacing-5xl. The four spacing-safe-* tokens are the safe area insets of the screen (env(safe-area-inset-*, 0px)), 0 except on devices with a notch or a home indicator when the page sets viewport-fit=cover. Add them to a component's own padding at the screen edge it touches, as Sheet and Toast do: pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))]. They are web only.",
+    panelNote: "Panel widths by role: size-panel-sidebar 256px (Sidebar), size-panel-popover 288px (Popover, mobile Sidebar), size-panel-sm 320px (Tooltip maximum, HoverCard, small Sheet), size-panel-md 384px (Toast), size-panel-lg 448px (medium Sheet). Use them as w-panel-sidebar, max-w-panel-sm or min-w-panel-md. Dialog keeps container widths (max-w-md).",
+    zNote: "Six stacking steps, 10 apart. A layer that can open from inside another sits above it: Popover and menus above Dialog and Sheet, Toast above modals, Tooltip above everything. Use them as z-sticky, z-overlay, z-popover, z-toast and z-tooltip; never a number like z-50. The focused skip link uses z-tooltip. Web only.",
     focusNote: "The 2px outline has a 2px gap in --ring-offset-color, which defaults to the page background. Raised surfaces set their own offset color; material uses its opaque fallback surface. The gap composes with elevation shadows. Forced colors keep only the outline. Ring contrast is at least 3:1 in both modes.",
     typeNote: "Geist for UI text, JetBrains Mono for code. Size/line-height: xs 12/16, sm 14/20, md 16/24, lg 18/28, xl 20/28px. Every text size includes its line-height token. Body stays 14/20px. Headings: h3 20/28, h2 24/32, h1 32/40px. Inputs stay 14px on mouse and 16px on touch.",
     shadowNote: "Floating layers only. Light shadows pair a tight contact layer with a soft spread layer. Dark shadows keep their existing drop layer and inset top edge. Cards on the page use a border.",
@@ -33,7 +35,9 @@ const foundationCopy = {
   },
   vi: {
     spacing: "Khoảng cách", type: "Kiểu chữ", focus: "Viền và vòng focus", shadow: "Bóng đổ", blur: "Độ mờ và chất liệu",
-    spacingNote: "Thang khoảng cách là 2, 4, 8, 12, 16, 24, 32, 48, 64 và 96px. Hai đầu thang là spacing-2xs và spacing-5xl.",
+    spacingNote: "Thang khoảng cách là 2, 4, 8, 12, 16, 24, 32, 48, 64 và 96px. Hai đầu thang là spacing-2xs và spacing-5xl. Bốn token spacing-safe-* là vùng an toàn của màn hình (env(safe-area-inset-*, 0px)). Chúng bằng 0, trừ trên thiết bị có tai thỏ hoặc thanh home khi trang đặt viewport-fit=cover. Cộng chúng vào padding của component ở cạnh màn hình mà component chạm vào, như Sheet và Toast: pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))]. Chỉ dùng cho web.",
+    panelNote: "Chiều rộng panel theo vai trò: size-panel-sidebar 256px (Sidebar), size-panel-popover 288px (Popover, Sidebar trên di động), size-panel-sm 320px (Tooltip tối đa, HoverCard, Sheet nhỏ), size-panel-md 384px (Toast), size-panel-lg 448px (Sheet vừa). Dùng dưới dạng w-panel-sidebar, max-w-panel-sm hoặc min-w-panel-md. Dialog vẫn dùng chiều rộng container (max-w-md).",
+    zNote: "Sáu bậc xếp lớp, cách nhau 10. Lớp nào mở được từ bên trong lớp khác thì nằm trên lớp đó: Popover và menu trên Dialog và Sheet, Toast trên lớp modal, Tooltip trên tất cả. Dùng dưới dạng z-sticky, z-overlay, z-popover, z-toast và z-tooltip, không dùng số như z-50. Skip link khi focus dùng z-tooltip. Chỉ dùng cho web.",
     focusNote: "Viền 2px cách phần tử 2px, với khoảng trống tô bằng --ring-offset-color, mặc định là nền trang. Bề mặt nổi đặt màu riêng; chất liệu dùng nền đặc dự phòng. Bóng của khoảng trống kết hợp với bóng độ cao. Chế độ màu bắt buộc chỉ giữ viền. Tương phản vòng focus đạt ít nhất 3:1 ở cả hai chế độ.",
     typeNote: "Geist cho giao diện, JetBrains Mono cho code. Cỡ chữ/chiều cao dòng: xs 12/16, sm 14/20, md 16/24, lg 18/28, xl 20/28px. Mỗi cỡ chữ có token chiều cao dòng tương ứng. Đoạn văn giữ 14/20px. Tiêu đề: h3 20/28, h2 24/32, h1 32/40px. Input giữ 14px với chuột và 16px trên cảm ứng.",
     shadowNote: "Chỉ dùng cho lớp nổi. Bóng sáng kết hợp một lớp tiếp xúc gọn và một lớp lan mềm. Bóng tối giữ lớp đổ và viền sáng bên trong hiện có. Card trên trang dùng viền.",
@@ -96,11 +100,22 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
 
       <Section title="Size" note={<>Control heights, one ladder of four steps, used as <code className="font-mono text-text-primary">h-element-md</code>, and the smallest hit area. md is the default control; for a dense region set <code className="font-mono text-text-primary">size=&quot;sm&quot;</code> on its controls. On touch screens <Token className="font-mono">size-element-md</Token> grows to 36px, <Token className="font-mono">size-element-lg</Token> to 44px, <Token className="font-mono">size-element-xl</Token> to 48px and <Token className="font-mono">size-target-min</Token> to 44px, so the values below change on a touch screen. <Token className="font-mono">size-element-sm</Token> stays 28px.</>}>
         <div className="flex flex-col gap-sm">
-          {groups.Size.map((token) => (
+          {groups.Size.filter((token) => !token.startsWith("size-panel-")).map((token) => (
             <div key={token} className="flex items-center gap-lg">
               <span className="w-36"><Token className="font-mono">{token}</Token></span>
               <span className="w-12 font-mono text-xs text-text-secondary"><LiveTokenValue token={token} fallback={values.dark[token]} /></span>
               <span className="w-16 rounded-inner bg-accent" style={{ height: cssVar(token) }} />
+            </div>
+          ))}
+        </div>
+              <p className="max-w-prose text-sm text-text-secondary">{c.panelNote}</p>
+        <div className="flex flex-col gap-sm">
+          {groups.Size.filter((token) => token.startsWith("size-panel-")).map((token) => (
+            <div key={token} className="flex items-center gap-lg">
+              <span className="w-36"><Token className="font-mono">{token}</Token></span>
+              <code className="w-28 font-mono text-xs text-text-tertiary">w-{step(token, "size-")}</code>
+              <span className="w-12 font-mono text-xs text-text-secondary"><LiveTokenValue token={token} fallback={values.dark[token]} /></span>
+              <span className="h-4 max-w-full rounded-inner bg-accent" style={{ width: cssVar(token) }} />
             </div>
           ))}
         </div>
@@ -200,7 +215,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
                 </span>
               ))}
             </div>
-            <div className="absolute bottom-md left-lg w-64 rounded-container p-lg shadow-med ring-1 ring-border material-thick">
+            <div className="absolute bottom-md left-lg w-panel-sidebar rounded-container p-lg shadow-med ring-1 ring-border material-thick">
               <p className="font-medium text-text-primary">material-thick</p>
               <p className="text-sm text-text-secondary">Secondary text stays readable over anything behind it.</p>
             </div>
@@ -232,6 +247,10 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
           </div>
         </Modes>
         <TokenTable tokens={groups.Opacity} values={values} />
+      </Section>
+
+      <Section title="Z-index" note={c.zNote}>
+        <TokenTable tokens={groups["Z-index"]} values={values} />
       </Section>
 
       <Section title="Hover, pressed and disabled" note="Accent and status solids get their own hover and pressed layers (overlay-hover-on-accent, ...). Neutral fills keep overlay-hover and overlay-pressed.">

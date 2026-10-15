@@ -229,6 +229,10 @@ export const HUES = {
   pink:   { l: 0.66, c: 0.20, h: 350 }, // Designer 2026-10-05: in sRGB, between red and purple; UI hue for Token
   gray:   null, // neutral (seed hue, gray-tint chroma); reserved for "other / no data"
 };
+// Light mode only: solids lowered (OKLCH L, hue and chroma kept, chroma still clamped to sRGB) to the smallest
+// 0.0025 step that reaches WCAG 3:1 against background-surface and background-sunken (WCAG 1.4.11) for every sample
+// accent and gray-tint. Dark mode keeps HUES.
+export const HUES_LIGHT_L = { orange: 0.6575, green: 0.6225, teal: 0.6275 };
 // Gray is not a series ("other / no data"). Pink joins after the greedy order as series 8 (Designer, 2026-10-05):
 // in the greedy pool it would take series 3 and reshuffle the tested first 4.
 export const CHART_EXCLUDE = ['gray', 'pink'];
@@ -368,7 +372,8 @@ export function generateTheme(seedIn) {
 
     // hue palette: color-<hue>, color-background-<hue>, color-border-<hue>, color-text-<hue>
     for (const [hue, b] of Object.entries(HUES)) {
-      const base = b ? { ...make(b.l, b.c, b.h), cSeed: b.c } : { ...n(0.56), cSeed: grayC };
+      const bl = light && HUES_LIGHT_L[hue] !== undefined ? HUES_LIGHT_L[hue] : b?.l;
+      const base = b ? { ...make(bl, b.c, b.h), cSeed: b.c } : { ...n(0.56), cSeed: grayC };
       const solid = solveSolid(base, page);
       if (solid.adjusted) notes.push(`${mode}: color-${hue} base L ${base.l} -> ${solid.color.l} (solid rule: 3:1 vs page, on-color 4.5:1)`);
       t[hue] = solid.color;

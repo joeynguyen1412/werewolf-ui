@@ -29,6 +29,10 @@ const glosses = ["accent", "danger"].map((s) => `gloss-on-${s}`)
 // Glass layers: fill, backdrop blur and saturation, edge and top highlights, and the solid fallbacks in one class.
 const materials = ["thin", "thick", "refract"].map((l) => `material-${l}`)
 const heights = ["element-sm", "element-md", "element-lg", "element-xl"]
+// Panel widths by role: w-panel-sidebar, max-w-panel-sm, min-w-panel-md.
+const panels = ["sidebar", "popover", "sm", "md", "lg"].map((n) => `panel-${n}`)
+// Stacking order, six steps: z-sticky, z-overlay, z-popover, z-toast, z-tooltip.
+const layers = ["base", "sticky", "overlay", "popover", "toast", "tooltip"]
 // Exits for layers that unmount on close: data-[state=closed]:animate-exit-scale. Fade only under reduced motion.
 const exits = ["fade", "scale", "slide-top", "slide-right", "slide-bottom", "slide-left", "collapse"].map((m) => `exit-${m}`)
 
@@ -41,7 +45,7 @@ export const werewolfClasses = {
     radius: ["none", "inner", "item", "element", "container", "page", "full"],
     shadow: ["low", "med", "high"],
     ease: ["standard", "enter", "exit"],
-    spacing: ["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl"], // p-md, gap-sm, m-lg, space-y-xs, top-md
+    spacing: ["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "safe-top", "safe-right", "safe-bottom", "safe-left"], // p-md, gap-sm, m-lg, space-y-xs, top-md, pb-safe-bottom
     blur: ["sm", "md", "lg", "material-thin", "material-thick", "material-refract"], // blur-md, backdrop-blur-lg
     animate: exits, // animate-exit-fade, next to animate-pulse
   },
@@ -56,7 +60,10 @@ export const werewolfClasses = {
     fill: [{ fill: [...solids, ...icons] }],
     stroke: [{ stroke: [...solids, ...icons, ...borders] }],
     h: [{ h: heights }],
-    w: [{ w: heights }], // w-element-md, same steps as h-element-*
+    w: [{ w: [...heights, ...panels] }], // w-element-md, same steps as h-element-*; w-panel-sidebar
+    "min-w": [{ "min-w": panels }],
+    "max-w": [{ "max-w": panels }],
+    z: [{ z: layers }],
     size: [{ size: heights }], // size-element-md
     "min-h": [{ "min-h": heights }],
     duration: [{ duration: ["fast", "medium", "slow"] }],

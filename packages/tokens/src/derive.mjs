@@ -109,9 +109,18 @@ export function deriveScales(seed) {
     outline: { 'width-focus-ring': '2px', 'offset-focus-ring': '2px' },
     radius: { none: '0px', ...radiusScale(seed['radius-base']), full: '9999px' },
     // Control heights on mouse: one ladder for every seed (DESIGN.md 9). md is the default control. Touch: TOUCH above.
-    size: { 'element-sm': '28px', 'element-md': '32px', 'element-lg': '36px', 'element-xl': '44px', 'target-min': '24px' },
+    size: { 'element-sm': '28px', 'element-md': '32px', 'element-lg': '36px', 'element-xl': '44px', 'target-min': '24px',
+      // Panel widths by role (Joey, 2026-10-15): fixed-width panels, not containers. Dialog keeps max-w-* containers.
+      'panel-sidebar': '256px', 'panel-popover': '288px', 'panel-sm': '320px', 'panel-md': '384px', 'panel-lg': '448px' },
     // Padding, gaps and margins: a 2px compact step, then the 4px grid.
-    spacing: { '2xs': '2px', xs: '4px', sm: '8px', md: '12px', lg: '16px', xl: '24px', '2xl': '32px', '3xl': '48px', '4xl': '64px', '5xl': '96px' },
+    spacing: { '2xs': '2px', xs: '4px', sm: '8px', md: '12px', lg: '16px', xl: '24px', '2xl': '32px', '3xl': '48px', '4xl': '64px', '5xl': '96px',
+      // Safe area insets (Joey, 2026-10-15): web only, added to a component's own padding, never max(). They are 0
+      // unless the page sets viewport-fit=cover.
+      'safe-top': 'env(safe-area-inset-top, 0px)', 'safe-right': 'env(safe-area-inset-right, 0px)',
+      'safe-bottom': 'env(safe-area-inset-bottom, 0px)', 'safe-left': 'env(safe-area-inset-left, 0px)' },
+    // Stacking order, six steps 10 apart (Joey, 2026-10-15). Web only. A layer that can open from inside another sits
+    // above it: popover over overlay, tooltip over everything.
+    'z-index': { base: 0, sticky: 10, overlay: 20, popover: 30, toast: 40, tooltip: 50 },
     // loop stays apart from the transition steps because a repeating pulse (Skeleton) needs a far slower cycle.
     duration: { fast: '160ms', medium: '250ms', slow: '400ms', loop: '2000ms' },
     ease: {
@@ -177,7 +186,7 @@ export function derivedTokens(seed, mode) {
     if (String(path.at(-1)).startsWith('family')) return 'fontFamily';
     if (path[0] === 'ease') return 'cubicBezier';
     if (path[0] === 'duration') return 'duration';
-    if (path[0] === 'scale' || path[0] === 'opacity' || path[0] === 'saturate') return 'number';
+    if (path[0] === 'scale' || path[0] === 'opacity' || path[0] === 'z-index' || path[0] === 'saturate') return 'number';
     if (typeof v === 'string' && v.startsWith('#')) return 'color';
     return 'dimension';
   };
