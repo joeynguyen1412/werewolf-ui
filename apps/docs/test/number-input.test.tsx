@@ -253,6 +253,20 @@ describe("NumberInput", () => {
     expect(new Set(names).size).toBe(names.length)
   })
 
+  test("value aligns to the start and enabled step icons use icon-primary", () => {
+    const { container } = mount(<NumberInput defaultValue={3} min={0} max={10} invalid />)
+    const input = inputOf(container)
+    expect(input.classList.contains("text-start")).toBe(true)
+    expect(input.classList.contains("text-end")).toBe(false)
+    for (const button of container.querySelectorAll("button")) {
+      expect(button.disabled).toBe(false)
+      expect(button.classList.contains("[&_svg]:text-icon-primary")).toBe(true)
+      expect(button.classList.contains("[&_svg]:text-icon-secondary")).toBe(false)
+      for (const name of ["pointer-coarse:border-s", "pointer-coarse:border-border"]) expect(button.classList.contains(name), name).toBe(true)
+      expect(button.querySelector("svg")?.getAttribute("width")).toBe("16")
+    }
+  })
+
   test("clicking a step button keeps the formatted display", () => {
     const { container } = mount(<NumberInput defaultValue={999} locale="en-US" />)
     act(() => container.querySelector<HTMLButtonElement>('button[aria-label="Increase"]')!.click())

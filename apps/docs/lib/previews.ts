@@ -493,7 +493,7 @@ const TEMPLATES: Record<string, Template> = {
             invalid: v.invalid === true || undefined,
             "aria-describedby": v.invalid === true ? "preview-number-input-error" : undefined,
           })),
-          v.invalid === true && el("FieldError", { id: "preview-number-input-error" }, lang === "vi" ? "Nhập một số hợp lệ." : "Enter a valid number.")
+          v.invalid === true && el("FieldError", { id: "preview-number-input-error", dir: "auto" }, lang === "vi" ? "Nhập một số hợp lệ." : "Enter a valid number.")
         ),
       ]
     },

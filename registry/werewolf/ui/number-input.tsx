@@ -30,18 +30,20 @@ const numberInputVariants = cva(
 )
 
 const inputClassName = [
-  "h-full min-w-0 flex-1 bg-transparent px-sm text-end font-sans text-input text-text-primary tabular-nums outline-hidden",
+  "h-full min-w-0 flex-1 bg-transparent px-sm text-start font-sans text-input text-text-primary tabular-nums outline-hidden",
   "placeholder:text-text-secondary disabled:text-text-disabled read-only:text-text-secondary",
 ].join(" ")
 
 const stepButtonClassName = [
-  "rounded-inner text-icon-secondary [&_svg]:text-icon-secondary disabled:text-icon-disabled disabled:[&_svg]:text-icon-disabled transition-control duration-fast ease-standard",
+  "rounded-inner text-icon-primary [&_svg]:text-icon-primary disabled:text-icon-disabled disabled:[&_svg]:text-icon-disabled transition-control duration-fast ease-standard",
   "hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch). On touch the
   // buttons sit side by side, so each is also size-target-min wide and the two hit areas do not overlap.
   "relative before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   // Stacked on a fine pointer, the two buttons share the field height so neither spills past the border.
   "h-auto min-h-0 flex-1 pointer-coarse:h-full pointer-coarse:flex-none pointer-coarse:w-(--size-target-min)",
+  // On touch each 44px button shows its own area: a divider on its start edge separates it from the value and its pair.
+  "pointer-coarse:rounded-none pointer-coarse:border-s pointer-coarse:border-border",
 ].join(" ")
 
 type NativeInputProps = Omit<
@@ -368,7 +370,7 @@ function NumberInput({
         type="button"
         variant="ghost"
       >
-        <Icon size={16} aria-hidden="true" />
+        <Icon size={16} aria-hidden="true" className="size-4 shrink-0" />
       </Button>
     )
   }
