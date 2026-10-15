@@ -88,7 +88,7 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 | **Token** | `onRemove` + `removeLabel` | Done | 16px remove button inside the 20px pill, `size-target-min` hit area. Tokenizer builds on it. |
 | | Leading `avatar` | Done | A solid Avatar passed as a node, drawn at 16px with 12px initials and pulled into the padding, so the token stays 20px tall. Hidden from screen readers: the label names the person. |
 | | `disabled` | P2 | With `onRemove`: the value stays, the button goes. |
-| | `selected` (filter chip) | P3 | Makes Token a control (`aria-pressed`, hit area). Needs a decision: Token or Toggle. |
+| | `selected` (filter chip) | Dropped | Decided (Joey, 2026-10-15): filter chips are a ToggleGroup variant `chip` (`aria-pressed`). Token stays a display element. |
 | **Card** | `variant` (`outline` \| `elevated` \| `sunken`) | P2 | Elevated: `background-raised` + `shadow-low`. |
 | | `size` (padding) | P2 | Dense dashboards. |
 | | `interactive` / `asChild` | P2 | The whole card is one link: hover overlay, focus ring, no other controls inside. |
@@ -574,7 +574,7 @@ The seven requested components below are built in `feat/feedback-command-compone
 2. **Avatar sizes.** 24 / 32 / 40px have no token. Use the numeric size scale (`size-6`, `size-8`, `size-10`) or add `size-avatar-*` tokens (a design decision, Joey). Avatar ships on the numeric scale for now; moving to tokens later does not change its API.
 3. **Disabled ghost button.** The shared rule gives every variant the disabled fill, so a disabled ghost icon button in a toolbar shows a box. Keep the rule, or let ghost stay transparent when disabled.
 4. **Alert vs AlertDialog.** Resolved by Joey's approved spec: Alert is the inline banner; AlertDialog remains the modal confirmation (built, pending review).
-5. **Token as a control.** A selectable filter chip is either `Token selected` or a `Toggle`. One of them, not both.
+5. **Token as a control.** Resolved (Joey, 2026-10-15): a selectable filter chip is a ToggleGroup variant `chip` with `aria-pressed`, not `Token selected`.
 6. **Select options with icons or descriptions.** The Select spec says an option is one line of text. Allow `leadingIcon` and `description` on items (P2), or send those lists to Combobox.
 
 ## Done checklist per component
@@ -597,12 +597,14 @@ Scope and order agreed in the team room. Plan only: each item ships as its own s
 
 | Wave | Theme | New components | Props or variants on existing components |
 | --- | --- | --- | --- |
-| 1 | Foundation and mobile | NumberInput, Stepper (steps of a flow), Rating, ScrollArea, HoverCard, ContextMenu (reuses DropdownMenu items), BottomNav | DatePicker `mode="range"`; Sheet `side="bottom"` covers Drawer and ActionSheet, plus `swipeToDismiss`; header `collapsible`; safe area as spacing tokens; tokens for chart colors (separate from UI colors), z-index scale and panel widths, decided before wave 2 |
-| 2 | SaaS dashboard | Chart (written from scratch, own API), FilterBar, Navbar (with Menubar mode), ResizablePanels, Checklist | StatCard as a Card + Metadata pattern; filter chips are Token |
-| 3 | Checkout | InputOTP, PhoneInput, PaymentMethod | CardInput, CouponInput as Input `format` and a trailing action; AddressForm, OrderSummary, PriceTag as Field / Card / Metadata patterns, not components |
-| 4 | Chat | MessageList (own PR, with tests), MessageBubble, Composer, AttachmentPreview, ConversationList | TypingIndicator as a Spinner variant; Reaction picker as a Popover pattern |
+| 1 | Foundation and mobile | NumberInput, Stepper (steps of a flow), Rating, ScrollArea, HoverCard, ContextMenu (reuses DropdownMenu items), BottomNav | DatePicker `mode="range"`; Sheet `side="bottom"` covers Drawer, plus `swipeToDismiss`; ActionSheet is DropdownMenu rendering as a bottom Sheet below md; safe area as spacing tokens; tokens for chart colors (separate from UI colors), z-index scale and panel widths, decided before wave 2 |
+| 2 | SaaS dashboard | Chart (written from scratch, own API), FilterBar, Navbar (links only, no Menubar mode), ResizablePanels, Checklist | StatCard as a Card + Metadata pattern; filter chips are a ToggleGroup variant `chip` (`aria-pressed`), not Token |
+| 3 | Checkout | InputOTP (one input, `autocomplete="one-time-code"`), PhoneInput, PaymentMethod | CardInput as a three-field pattern (`autocomplete` `cc-number`, `cc-exp`, `cc-csc`, each `inputmode="numeric"`); CouponInput as Input with a trailing action; AddressForm, OrderSummary, PriceTag as Field / Card / Metadata patterns, not components |
+| 4 | Chat | MessageList (own PR, with tests), MessageBubble, Composer, AttachmentPreview, ConversationList | TypingIndicator as part of MessageList (`role="status"`), not a Spinner variant; Reaction picker as a Popover pattern |
 | 5 | Travel and booking | Carousel, TimeSlotPicker, SeatMap | GuestCounter is NumberInput; Listing card is a Card pattern |
 
 Patterns ship as documented examples (docs page plus a registry example), not new exports, so the API surface stays small.
+
+Corrections (Joey, 2026-10-15): header `collapsible` is dropped from wave 1. A menubar (`role="menubar"`) is an application menu, not site navigation, so Navbar has no Menubar mode. A filter chip is a pressed toggle, so it belongs to ToggleGroup, which also answers open question 5. One input for a one-time code lets the platform fill it from a message.
 
 Owners per wave: Designer writes the specs (`components/*.spec.json`) and tokens, Writer writes EN and VI copy and docs, Marketer builds one demo screen from the wave, Engineer tracks PRs and CI, Chief of Staff reviews and merges.
