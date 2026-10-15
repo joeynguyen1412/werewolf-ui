@@ -11,8 +11,20 @@ export function useExampleValues(initialOpen: boolean) {
   const [commandOpen, setCommandOpen] = React.useState(false)
   const [alertVisible, setAlertVisible] = React.useState(true)
   const [selectedCommand, setSelectedCommand] = React.useState("")
+  const [destination, setDestination] = React.useState("#home")
+  const [menuPinned, setMenuPinned] = React.useState(false)
+  const [menuSort, setMenuSort] = React.useState("name")
   const values = {
     ...exampleHandlers,
+    destination,
+    selectDestination: (event: React.MouseEvent<HTMLAnchorElement>) => {
+      event.preventDefault()
+      setDestination(event.currentTarget.getAttribute("href") ?? "#home")
+    },
+    menuPinned,
+    setMenuPinned,
+    menuSort,
+    setMenuSort,
     open,
     setOpen,
     commandOpen,
