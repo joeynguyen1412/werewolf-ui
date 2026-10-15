@@ -132,10 +132,10 @@
       }
     },
     "stateAttributes": {
-      "description": "States that come from a prop instead of the browser, such as a disabled Label (a label has no :disabled). State -> the data attribute the root sets. Bindings for that state use data-*: on the root and in-data-*: on a part inside it, instead of the default variant.",
+      "description": "States that come from a prop or interaction instead of the browser. State -> the data attribute or selector set on the root or a repeated state-owning part. Bindings read it on that element or with in-data-* on a child part, instead of the default variant.",
       "type": "object",
-      "propertyNames": { "enum": ["hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted", "selected+disabled", "read-only", "current"] },
-      "additionalProperties": { "type": "string", "pattern": "^data-([a-z]+(-[a-z]+)*|\\[state=on\\])(:disabled)?$" }
+      "propertyNames": { "enum": ["hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted", "selected+disabled", "checked", "checked+hover", "checked+disabled", "read-only", "current"] },
+      "additionalProperties": { "type": "string", "pattern": "^data-([a-z]+(-[a-z]+)*|\\[[a-z]+(-[a-z]+)*=[a-zA-Z0-9-]+\\])(:disabled)?$" }
     },
     "guidelines": {
       "type": "object",

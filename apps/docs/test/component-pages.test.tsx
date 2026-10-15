@@ -385,6 +385,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     "color-picker": ["value", "open", "defaultOpen", "name", "align", "showHexField", "areaLabel", "hueLabel", "saturationLabel", "brightnessLabel", "hexLabel", "hexPlaceholder", "hexError", "title"],
     switch: ["name", "value", "required"],
     "radio-group": ["name", "required"],
+    rating: ["value", "defaultValue", "onValueChange", "name", "required", "itemLabel", "valueText", "locale", "readOnly"],
     select: ["name", "required"],
     slider: ["name"],
     field: ["name", "id"],

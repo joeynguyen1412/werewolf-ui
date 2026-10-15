@@ -104,6 +104,7 @@ import {
 import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/popover"
 import { Progress } from "@/registry/werewolf/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/ui/radio-group"
+import { Rating } from "@/registry/werewolf/ui/rating"
 import {
   Select,
   SelectContent,
@@ -269,6 +270,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Progress: { component: Progress, from: ui("progress") },
   RadioGroup: { component: RadioGroup, from: ui("radio-group") },
   RadioGroupItem: { component: RadioGroupItem, from: ui("radio-group") },
+  Rating: { component: Rating, from: ui("rating") },
   Select: { component: Select, from: ui("select") },
   SelectTrigger: { component: SelectTrigger, from: ui("select") },
   SelectValue: { component: SelectValue, from: ui("select") },

@@ -51,6 +51,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `components.json` | Install config, declares the live `@werewolf` registry (`https://werewolf-ui.vercel.app/r/{name}.json`) | Done |
 | `registry/werewolf/ui/calendar.tsx`, `date-picker.tsx`, `sidebar.tsx` | Calendar, DatePicker (two components, two docs pages, single date or range with `mode`) and Sidebar navigation, with behavioral regression tests | Approved for the alpha (Joey, 2026-10-14) |
 | `registry/werewolf/ui/alert.tsx`, `kbd.tsx`, `toggle.tsx`, `toggle-group.tsx`, `link.tsx`, `empty-state.tsx`, `command.tsx` | Seven new registry components with draft specs, docs and regression tests | On `main`; approved for the alpha (Joey, 2026-10-14) |
+| `registry/werewolf/ui/rating.tsx`, `components/rating.spec.json` | Accessible star rating input and display with whole or half steps | Pending review in this Wave 1 pull request |
 | `apps/docs/` | Next.js docs (`/components/<name>`, `/tokens`), serves the registry at `/r/<name>.json`, registry and spec tests | Approved (Joey, 2026-10-14); CLI as the primary installation path across EN/VI pages and agent Markdown is pending review |
 
 Not in the repo yet: `.cursor/rules`.

@@ -26,6 +26,7 @@
       }
     ],
     "notes": [
+      "The interactive radiogroup must have aria-label or aria-labelledby.",
       "Each allowed value is a radio named by itemLabel with a locale-formatted number: 3.5 of 5 stars (EN), 3,5 trên 5 sao (VI).",
       "Half stars: one star icon per star. For a half value its first half is filled with color-warning and its second half stays outline; in RTL the fill starts from the right. Never compose two half icons.",
       "Choosing the current value again keeps it. There is no reset to 0 by re-clicking; the app offers its own clear action if it needs one.",
@@ -37,8 +38,9 @@
   },
   "anatomy": {
     "root": "The radio group (or img when readOnly), a row of stars.",
-    "item": "One star radio, with a size-target-min hit area.",
-    "icon": "The star icon: outline when off, Filled when on, and for a half value one icon whose first half is filled (clipped fill), from the right in RTL. The fill uses the same color as the outline (currentColor)."
+    "item": "One star's visual slot. In half-step mode it contains two radio options.",
+    "glyph": "The star icon: outline when off, Filled when on, and for a half value one icon whose first half is filled (clipped fill), from the right in RTL. The fill uses the same color as the outline (currentColor).",
+    "hitArea": "The transparent radio option target, extended to size-target-min."
   },
   "props": {
     "value": {
@@ -123,21 +125,24 @@
       "root": {
         "gap": "spacing-xs"
       },
-      "icon": {
-        "color": "color-icon-secondary",
+      "glyph": {
+        "stroke": "color-icon-secondary",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
       "item": {
-        "min-height": "size-target-min",
-        "min-width": "size-target-min",
         "border-radius": "radius-inner"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
       }
     },
     "states": {
       "hover": {
-        "icon": {
-          "color": "color-warning"
+        "glyph": {
+          "fill": "color-warning",
+          "stroke": "color-warning"
         }
       },
       "focus-visible": {
@@ -148,23 +153,26 @@
         }
       },
       "checked": {
-        "icon": {
-          "color": "color-warning"
+        "glyph": {
+          "fill": "color-warning",
+          "stroke": "color-warning"
         }
       },
       "disabled": {
-        "icon": {
-          "color": "color-icon-disabled"
+        "glyph": {
+          "stroke": "color-icon-disabled"
         }
       },
       "checked+hover": {
-        "icon": {
-          "color": "color-warning"
+        "glyph": {
+          "fill": "color-warning",
+          "stroke": "color-warning"
         }
       },
       "checked+disabled": {
-        "icon": {
-          "color": "color-icon-disabled"
+        "glyph": {
+          "fill": "color-icon-disabled",
+          "stroke": "color-icon-disabled"
         }
       },
       "read-only": {
@@ -187,7 +195,7 @@
   "examples": [
     {
       "title": "Input",
-      "code": "<Field label=\"Your rating\">\n  <Rating defaultValue={0} />\n</Field>"
+      "code": "<Field id=\"rating\">\n  <FieldLabel id=\"rating-label\">Your rating</FieldLabel>\n  <FieldControl>\n    <Rating aria-labelledby=\"rating-label\" defaultValue={0} />\n  </FieldControl>\n</Field>"
     },
     {
       "title": "Display",
@@ -195,10 +203,15 @@
     },
     {
       "title": "Half stars",
-      "code": "<Rating defaultValue={3.5} allowHalf />"
+      "code": "<Rating aria-label=\"Your rating\" defaultValue={3.5} allowHalf />"
     }
   ],
   "stateAttributes": {
+    "hover": "data-[state=hovered]",
+    "checked": "data-[state=checked]",
+    "disabled": "data-[state=disabled]",
+    "checked+hover": "data-[state=checkedhover]",
+    "checked+disabled": "data-[state=checkeddisabled]",
     "read-only": "data-read-only"
   }
 }
