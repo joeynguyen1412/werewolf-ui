@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "textarea",
   "title": "Textarea",
-  "description": "Text field over several lines, for a description, a comment or a message. Input's field box: the same sunken fill, control border, radius, 14px text (16px on touch) and states. One line plus its padding matches the Input height of the same size.",
+  "description": "Text field over several lines, for a description, a comment or a message. Input's field box: the same sunken fill, control border, 14px text (16px on touch) and states, with container corners that stay finite in the pill preset. One line plus its padding matches the Input height of the same size.",
   "status": "draft",
   "element": "textarea",
   "a11y": {
@@ -26,7 +26,7 @@
     ]
   },
   "anatomy": {
-    "root": "The textarea element: sunken fill, control border, radius-element, 14px text at body leading (16px on touch, so iOS doesn't zoom). Never shorter than size-element-* of its size.",
+    "root": "The textarea element: sunken fill, control border, radius-container, 14px text at body leading (16px on touch, so iOS doesn't zoom). Never shorter than size-element-* of its size.",
     "placeholder": "Hint text shown when the value is empty. Colored with text-secondary, so it reaches 4.5:1 on the sunken fill."
   },
   "props": {
@@ -78,7 +78,7 @@
       "root": {
         "background-color": "color-background-sunken",
         "border-color": "color-border-control",
-        "border-radius": "radius-element",
+        "border-radius": "radius-container",
         "border-width": "border-width",
         "color": "color-text-primary",
         "font-family": "font-family-sans",

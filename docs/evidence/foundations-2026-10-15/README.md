@@ -18,3 +18,12 @@ node apps/docs/scripts/foundation-evidence.mjs --baseline /tmp/foundations-befor
 ```
 
 The optional font argument uses the docs build's cached Geist file; no font files are copied into this evidence directory. The script captures all four views and checks shadow composition and forced colors. The EN and VI token and typography pages use the same generated values.
+
+## Multiline field follow-up
+
+Joey reports fully rounded Textarea and Tokenizer boxes under the pill preset. The live component index is captured in dark mode before and after using radius-container for these two boxes. Pill fields now use 20px corners; their inner Tokens remain fully round. Browser checks also cover sharp/default/round/pill at 6/12/16/20px and verify typing, token addition and removal.
+
+| Field | Before | After |
+| --- | --- | --- |
+| Textarea, pill | ![Textarea before](textarea-pill-before.png) | ![Textarea after](textarea-pill-after.png) |
+| Tokenizer, pill | ![Tokenizer before](tokenizer-pill-before.png) | ![Tokenizer after](tokenizer-pill-after.png) |

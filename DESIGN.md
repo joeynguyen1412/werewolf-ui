@@ -435,9 +435,11 @@ Four levels from square to round: `sharp`, `default` (the default seed), `round`
 | `radius-inner` | Elements inside an element: checkbox, tag inside an input | 2 | 4 | 6 | 6 | min(max(N - 4, 0), 6) |
 | `radius-item` | Rows inside a container with `p-xs` and a 1px border: menu item, select and combobox option | 1 | 7 | 11 | 15 | max(container - 5, 0) |
 | `radius-element` | Buttons, inputs, badges | 4 | 8 | 12 | 9999 | N |
-| `radius-container` | Cards, menus, popovers | 6 | 12 | 16 | 20 | N + 4 |
+| `radius-container` | Cards, menus, popovers, Textarea and Tokenizer boxes | 6 | 12 | 16 | 20 | N + 4 |
 | `radius-page` | Dialogs, sheets, large panels | 8 | 16 | 20 | 28 | N + 8 |
 | `radius-full` | Avatars, status dots, toggles | 9999 | 9999 | 9999 | 9999 | 9999 |
+
+Textarea and Tokenizer use `radius-container` for their multiline or wrapping boxes: 6/12/16/20px across sharp/default/round/pill. They keep finite corners when pill makes `radius-element` fully round. Single-line Input and the Token pills keep their existing radius roles.
 
 Values in px. `radius-inner` never passes 6px: at 8px the 16px checkbox becomes a circle and reads as a radio button. `round` and the new `pill` values (2026-10-14) wait for the same sign-off as the other presets (see 14). Nested corners must be concentric when the gap between the two edges is 8px or less: outer radius = inner radius + gap. With `default` the steps are 4px apart, so `radius-inner` inside `radius-element` and `radius-element` inside `radius-container` are concentric only with a 4px gap (`spacing-xs`). From `round` up, and for px values above 10px, the inner step stops at 6px, so `radius-inner` inside `radius-element` is not concentric there: a known exception, accepted. Where exact concentric corners matter, and for other gaps up to 8px, compute the inner radius (`max(outer - gap, 0)`); over 8px, use the next step down. Inside `radius-full`, use `radius-full`. See 15, rule 10.
 
