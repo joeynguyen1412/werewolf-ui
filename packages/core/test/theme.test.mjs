@@ -86,11 +86,22 @@ test('validation accepts tint boundaries, radius presets and finite non-negative
     assert.equal(validateSeed({ accent }, defaults).accent, accent);
   }
   for (const tint of [0, 1, 0.25]) assert.equal(validateSeed({ 'gray-tint': tint }, defaults)['gray-tint'], tint);
-  for (const radius of ['sharp', 'default', 'pill', '0px', '0.5px', '.5px', '8px', '9999px']) {
+  for (const radius of ['sharp', 'default', 'round', 'pill', '0px', '0.5px', '.5px', '8px', '9999px']) {
     assert.equal(validateSeed({ 'radius-base': radius }, defaults)['radius-base'], radius);
   }
   const input = Object.freeze(Object.assign(Object.create(null), { accent: '#abc' }));
   assert.deepEqual(validateSeed(input, Object.freeze(defaults)), { ...defaults, accent: '#abc' });
+});
+
+test('radius-base errors name the four presets, square to round', async () => {
+  const core = await createCore({ dataUrl });
+  for (const value of ['rounded', 'Round', 'square']) {
+    assert.throws(() => core.generateTheme({ seed: { 'radius-base': value } }), error => {
+      assert.equal(error.code, 'WW_SEED');
+      assert.equal(error.details.shape, 'sharp, default, round, pill, or a finite non-negative px string');
+      return true;
+    });
+  }
 });
 
 for (const [name, seedPath] of [['default', defaultPath], ['violet', violetPath]]) {

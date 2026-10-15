@@ -41,7 +41,7 @@ Minimal and modern.
 | --- | --- | --- | --- | --- |
 | `accent` | color | A 3 or 6 digit hex | All 7 accent tokens, `color-focus-ring`, and the hue of the greys when `gray-tint` > 0 | `#111111` |
 | `gray-tint` | number | 0 to 1. Grey chroma = `gray-tint` x 0.02 | Chroma of every neutral background, text, icon and border, and of the gray hue | `0` |
-| `radius-base` | string | `sharp`, `default`, `pill`, or a px value like `"6px"` | The radius scale (section 8) | `default` |
+| `radius-base` | string | `sharp`, `default`, `round`, `pill`, or a px value like `"6px"` | The radius scale (section 8) | `default` |
 
 `density` was removed from the seed on 2026-10-10: control height comes from each component's `size` prop (9). The build throws on a seed that still sets `density`.
 
@@ -426,17 +426,19 @@ On web, `opacity-pending`, `opacity-disabled` and `opacity-subtle` are utilities
 
 Set by `seed.radius-base`. `radius-none` is always 0 and `radius-full` is always 9999px.
 
-| Token | Use for | sharp | default | pill | px value `N` |
-| --- | --- | --- | --- | --- | --- |
-| `radius-none` | Tables, full-bleed blocks | 0 | 0 | 0 | 0 |
-| `radius-inner` | Elements inside an element: checkbox, tag inside an input | 2 | 4 | 6 | max(N - 4, 0) |
-| `radius-item` | Rows inside a container with `p-xs` and a 1px border: menu item, select and combobox option | 1 | 7 | 11 | max(container - 5, 0) |
-| `radius-element` | Buttons, inputs, badges | 4 | 8 | 9999 | N |
-| `radius-container` | Cards, menus, popovers | 6 | 12 | 16 | N + 4 |
-| `radius-page` | Dialogs, sheets, large panels | 8 | 16 | 24 | N + 8 |
-| `radius-full` | Avatars, status dots, toggles | 9999 | 9999 | 9999 | 9999 |
+Four levels from square to round: `sharp`, `default` (the default seed), `round`, `pill`.
 
-Values in px. The presets are listed as signed off in `packages/tokens/README.md`, but a code comment in `derive.mjs` still calls them draft (see 14). Nested corners must be concentric when the gap between the two edges is 8px or less: outer radius = inner radius + gap. The steps are 4px apart, so `radius-inner` inside `radius-element` and `radius-element` inside `radius-container` are concentric only with a 4px gap (`spacing-xs`). For other gaps up to 8px, compute the inner radius (`max(outer - gap, 0)`); over 8px, use the next step down. Inside `radius-full`, use `radius-full`. See 15, rule 10.
+| Token | Use for | sharp | default | round | pill | px value `N` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `radius-none` | Tables, full-bleed blocks | 0 | 0 | 0 | 0 | 0 |
+| `radius-inner` | Elements inside an element: checkbox, tag inside an input | 2 | 4 | 6 | 6 | min(max(N - 4, 0), 6) |
+| `radius-item` | Rows inside a container with `p-xs` and a 1px border: menu item, select and combobox option | 1 | 7 | 11 | 15 | max(container - 5, 0) |
+| `radius-element` | Buttons, inputs, badges | 4 | 8 | 12 | 9999 | N |
+| `radius-container` | Cards, menus, popovers | 6 | 12 | 16 | 20 | N + 4 |
+| `radius-page` | Dialogs, sheets, large panels | 8 | 16 | 20 | 28 | N + 8 |
+| `radius-full` | Avatars, status dots, toggles | 9999 | 9999 | 9999 | 9999 | 9999 |
+
+Values in px. `radius-inner` never passes 6px: at 8px the 16px checkbox becomes a circle and reads as a radio button. `round` and the new `pill` values (2026-10-14) wait for the same sign-off as the other presets (see 14). Nested corners must be concentric when the gap between the two edges is 8px or less: outer radius = inner radius + gap. With `default` the steps are 4px apart, so `radius-inner` inside `radius-element` and `radius-element` inside `radius-container` are concentric only with a 4px gap (`spacing-xs`). From `round` up, and for px values above 10px, the inner step stops at 6px, so `radius-inner` inside `radius-element` is not concentric there: a known exception, accepted. Where exact concentric corners matter, and for other gaps up to 8px, compute the inner radius (`max(outer - gap, 0)`); over 8px, use the next step down. Inside `radius-full`, use `radius-full`. See 15, rule 10.
 
 ## 9. Size
 
@@ -629,7 +631,7 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | --- | --- | --- | --- |
 | 1 | Default `seed.accent` | Joey | Resolved: `#111111`, inverted in dark (#9, #11) |
 | 2 | Sign-off on non-color drafts: sizes, type scale, shadows, motion | Designer | Values in `derive.mjs` are marked draft. Sizes: Joey set the four-step ladder (`sm` 28, `md` 32, `lg` 36, `xl` 44px on mouse) and removed density on 2026-10-10 (9) |
-| 3 | Radius presets status | Designer | `packages/tokens/README.md` says signed off; the comment above `RADIUS_PRESETS` in `derive.mjs` still says draft |
+| 3 | Radius presets status | Designer | All four presets wait for the Designer's sign-off, including `round` and the 2026-10-14 `pill` values (`packages/tokens/src/radius.mjs`) |
 | 4 | Spacing token names on the 4px grid | Joey | Resolved 2026-10-05: `spacing-xs` to `spacing-4xl` as in 9.2 |
 | 5 | Icon mapping | Designer | Decided: `alias.json` is correct. `color-icon-primary` = text-primary, `color-icon-secondary` = text-secondary. Icons carry meaning at small sizes, so they stay at 4.5:1 or above, never at the 3:1 tertiary level. `theme.mjs` modeling is being aligned in PR #8 |
 | 6 | Scope of `color-text-on-muted` | Designer | `alias.json` describes it as strong text on "any *-muted background", but it is only checked on `color-accent-muted`. Treat it as accent-muted only |

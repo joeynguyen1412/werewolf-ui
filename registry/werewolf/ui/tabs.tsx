@@ -66,8 +66,9 @@ const tabsTriggerVariants = cva(
           "after:absolute after:inset-x-0 after:-bottom-xs after:h-0.5 after:translate-y-px",
           "aria-selected:after:bg-accent in-data-indicator:after:hidden",
         ],
-        // radius-inner inside the track's radius-element, 4px apart (concentric corners). The raised segment is the
-        // ::after, behind the label (isolate keeps it above the track), until the indicator takes over.
+        // radius-inner inside the track's radius-element, 4px apart (concentric corners). At round and pill the inner
+        // step stops at 6px, so the corners are not concentric there (close at round; accepted). The raised segment
+        // is the ::after, behind the label (isolate keeps it above the track), until the indicator takes over.
         segmented: [
           "isolate rounded-inner",
           "after:absolute after:inset-0 after:-z-1 after:rounded-inner",
@@ -281,14 +282,14 @@ type TabsContentProps = React.ComponentProps<typeof TabsPrimitive.Content> & {
    * screen, and pass its isPending here: the panel dims and is marked busy instead of going blank.
    */
   pending?: boolean
-  /** Read by screen readers while pending. Default "Loading". */
+  /** Announced while pending so screen reader users know the panel is busy. Default "Loading". */
   pendingLabel?: string
 }
 
 function TabsContent({ className, pending = false, pendingLabel = "Loading", ...props }: TabsContentProps) {
   return (
     <>
-      {/* Next to the panel, not inside it: some screen readers hold back what changes inside an aria-busy region. */}
+      {/* Outside the panel because some screen readers hold back what changes inside an aria-busy region. */}
       {/* Always there, empty until pending, so screen readers are already listening when the label arrives. */}
       <span data-slot="tabs-pending-status" role="status" aria-live="polite" className={tabsPendingStatusClassName}>
         {pending ? pendingLabel : null}

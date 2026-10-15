@@ -12,8 +12,8 @@ const ROOT = path.resolve(import.meta.dirname, '../../..');
 const alias = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/alias.json'), 'utf8'));
 const ROLES = ['opacity-disabled', 'opacity-pending', 'opacity-subtle'];
 const ACCENTS = { default: '#111111', violet: '#7c5cff', yellow: '#facc15', blue: '#2563eb', white: '#ffffff', black: '#000000' };
-const TINTS = [0, 0.25, 1];
-const RADII = ['sharp', 'default', 'pill', '6px'];
+const TINTS = [0, 0.25, 0.5, 1];
+const RADII = ['sharp', 'default', 'round', 'pill', '6px'];
 
 // Content at an opacity over an opaque background, composited in sRGB like a browser.
 function dim(fg, bg, a) {

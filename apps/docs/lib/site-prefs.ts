@@ -1,11 +1,16 @@
-// Site-wide docs preferences: light/dark and accent. Stored in localStorage and applied by
-// an inline script in <head> before first paint, so the page never flashes the wrong theme.
+// Site-wide docs preferences: light/dark and the theme seed (accent, gray tint, radius). Stored in localStorage and
+// applied by an inline script in <head> before first paint, so the page never flashes the wrong theme.
 
 export type ThemePref = "system" | "light" | "dark"
-/** accent is a hex string, or "" for the default. css is the override the accent produces. */
+/**
+ * accent is a hex string, tint a number 0..1, radius a radius level name; "" or null means the default seed's value.
+ * css is the override those choices produce.
+ */
 export type SitePrefs = {
   theme: ThemePref
   accent: string
+  tint: number | null
+  radius: string
   css: string
 }
 
@@ -61,9 +66,25 @@ export function savePrefs(patch: Partial<SitePrefs>): SitePrefs {
   const next: SitePrefs = {
     theme: stored.theme ?? "system",
     accent: stored.accent ?? "",
+    tint: stored.tint ?? null,
+    radius: stored.radius ?? "",
     css: stored.css ?? "",
     ...patch,
   }
   applyPrefs(next, prefersLight())
   return next
+}
+
+/**
+ * Follows the OS while the stored choice is "system". The panel trigger calls it because the trigger is always
+ * mounted; the mode switch unmounts with the closed panel.
+ */
+export function followSystemTheme(): () => void {
+  const mq = window.matchMedia(LIGHT_QUERY)
+  const sync = () => {
+    const pref = readPrefs(localStorage.getItem(PREFS_KEY)).theme
+    if (pref !== "light" && pref !== "dark") document.documentElement.setAttribute("data-theme", resolveTheme("system", mq.matches))
+  }
+  mq.addEventListener("change", sync)
+  return () => mq.removeEventListener("change", sync)
 }

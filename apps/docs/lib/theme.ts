@@ -1,10 +1,10 @@
-// The accent picker builds a theme in the browser with the same code the token build runs (resolve.mjs), so the
+// The theme panel builds a theme in the browser with the same code the token build runs (resolve.mjs), so the
 // site never shows a theme the build would refuse and the exported file is the one the install gives.
 import { resolveTheme } from "@werewolf-ui/tokens/resolve"
 import alias from "../../../tokens/alias.json"
-import { DEFAULT_ACCENT, DEFAULT_SEED } from "@/lib/theme-defaults"
+import { DEFAULT_SEED, type Seed } from "@/lib/theme-defaults"
 
-export { DEFAULT_ACCENT } from "@/lib/theme-defaults"
+export { DEFAULT_ACCENT, DEFAULT_SEED } from "@/lib/theme-defaults"
 
 export type Theme = {
   dark: Record<string, string>
@@ -14,20 +14,22 @@ export type Theme = {
 }
 
 const cache = new Map<string, Theme>()
+const seedKey = (seed: Seed) => JSON.stringify([seed.accent, seed["gray-tint"], seed["radius-base"]])
 
-/** The theme for an accent. Throws when the generator's contrast checks fail for that accent. */
-export function themeFor(accent: string): Theme {
-  let theme = cache.get(accent)
+/** The theme for a seed. Throws when the generator's contrast checks fail for it. */
+export function themeFor(seed: Seed): Theme {
+  const key = seedKey(seed)
+  let theme = cache.get(key)
   if (!theme) {
-    theme = resolveTheme({ ...DEFAULT_SEED, accent }, alias) as Theme
-    cache.set(accent, theme)
+    theme = resolveTheme(seed, alias) as Theme
+    cache.set(key, theme)
     if (cache.size > 20) cache.delete(cache.keys().next().value!)
   }
   return theme
 }
 
-/** Contents of werewolf.css for this accent. With the default accent it is byte-identical to /tokens.css. */
-export const exportCss = (accent: string) => themeFor(accent).tailwind
+/** Contents of werewolf.css for this seed. With the default seed it is byte-identical to /tokens.css. */
+export const exportCss = (seed: Seed) => themeFor(seed).tailwind
 
 const ROOT = "html:root"
 // `html` raises specificity above the base blocks. Theme overrides also match nested [data-theme] elements, so dark
@@ -48,7 +50,7 @@ const rule = (selector: string, vars: Flat) => (Object.keys(vars).length ? `${se
 const changed = (next: Flat, base: Flat) => Object.fromEntries(Object.entries(next).filter(([n, v]) => base[n] !== v))
 
 /** Only the custom properties that differ from the default theme, as CSS to append after the base tokens. */
-export function overrideCss(next: Theme, base: Theme = themeFor(DEFAULT_ACCENT)): string {
+export function overrideCss(next: Theme, base: Theme = themeFor(DEFAULT_SEED)): string {
   const nextShared = new Set(sharedNames(next))
   const pick = (t: Theme, mode: "dark" | "light") =>
     Object.fromEntries(Object.entries(t[mode]).filter(([n]) => !nextShared.has(n)))

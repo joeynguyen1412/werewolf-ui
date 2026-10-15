@@ -202,7 +202,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Decision log | Shipped | [docs/DECISIONS.md](docs/DECISIONS.md), [#5](https://github.com/joeynguyen1412/werewolf-ui/pull/5) |
 | Two-layer DTCG tokens (seed + alias), 75 color tokens per mode (57 + 12 status aliases + 6 on-status) | Shipped | `tokens/`, [#3](https://github.com/joeynguyen1412/werewolf-ui/pull/3) |
 | Style Dictionary build: CSS, JSON, SwiftUI, Compose | Shipped | `packages/tokens/src/build.mjs`, [#3](https://github.com/joeynguyen1412/werewolf-ui/pull/3) |
-| `radius-base` presets (sharp, default, pill) or px | Shipped | `packages/tokens/src/derive.mjs`, [#3](https://github.com/joeynguyen1412/werewolf-ui/pull/3) |
+| `radius-base` presets (sharp, default, round, pill) or px; `radius-inner` capped at 6px | Shipped (sharp, default, pill); `round`, new `pill` values and the cap pending review | `packages/tokens/src/radius.mjs`, [#3](https://github.com/joeynguyen1412/werewolf-ui/pull/3) |
 | Theme generator (OKLCH, WCAG 2 + APCA, accent rule, gray-tint 0..1) | Shipped | `packages/tokens/src/theme.mjs`, [#2](https://github.com/joeynguyen1412/werewolf-ui/pull/2) |
 | Chart palette order with CVD check | Shipped | `tokens/chart-palette.json`, [#2](https://github.com/joeynguyen1412/werewolf-ui/pull/2) |
 | Color foundations doc | Shipped | [docs/foundations/color.md](docs/foundations/color.md), [#4](https://github.com/joeynguyen1412/werewolf-ui/pull/4) |

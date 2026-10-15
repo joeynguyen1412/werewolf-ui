@@ -924,6 +924,14 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Pre-PR review adds mounted brand registration so extracted header components keep the mobile opener and offcanvas recovery toggle. Keyboard flyout activation explicitly focuses its first enabled destination after the portal mounts, including link destinations. Regression checks reproduce both issues before the fixes.
 - The draft spec marks the brand name required, distinguishes persistent inline disclosure state from transient rail flyouts, and qualifies full offcanvas hiding as applying without a brand header.
 
+## 2026-10-14: four radius levels and the Theme panel (Joey; pending review)
+
+- Radius has four levels from square to round: `sharp` 2/4/6/8, `default` 4/8/12/16 (level 2, still the default seed), new `round` 6/12/16/20, and `pill` raised to 6/full/20/28 (container 16 to 20, page 24 to 28, item 11 to 15) so every step is at least as round as `round`. Names kept so `0.1.0-alpha.0` seeds still work. `round` equals a `"12px"` seed. The presets live in `packages/tokens/src/radius.mjs`, the one list the build, core, MCP and docs read.
+- `radius-inner` is capped at 6px for every seed: at 8px the 16px Checkbox becomes a circle and reads as a radio button. px seeds above 10px get a smaller `radius-inner` (for example `"12px"`: 8 to 6).
+- The docs site gets one Theme panel in the header (a Popover) for mode, accent, gray tint (None 0, Subtle 0.5, Strong 1) and radius, replacing the separate accent picker and mode switch. Gray tint is disabled for an exact gray accent, which has no hue to give the greys. Copy command gives `npx werewolf-ui theme --accent ... --gray-tint ... --radius-base ...` with all three choices. Prefs store `tint` and `radius` beside the accent.
+- Not added: font choice (fonts are fixed), density (removed 2026-10-10), shadow strength (would be a new seed choice), curated combos, a seed.json download.
+- No new public token and no change to the default seed or color math. Consumers on `pill` get rounder cards and dialogs on their next token build.
+
 ## 2026-10-15: submenu rail on the icon axis; docs components sidebar uses SidebarGroup (Joey; pending review)
 
 - Joey requests the group submenu rail to line up with the trigger icon and reports the focused item losing its ring corners. The rail moves from the list edge (13px) to the icon's center axis (18px, px-sm plus half the 20px navigation icon) with a ::before on the list, and the list gains end padding so the clipping disclosure content keeps every focus ring whole.

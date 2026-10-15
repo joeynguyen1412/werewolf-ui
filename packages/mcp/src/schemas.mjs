@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { RULE_CODES } from '../../core/src/lint/rules.mjs';
+import { RADIUS_PRESET_NAMES } from '../../core/src/theme.mjs';
 
 const nonempty = z.string().min(1).regex(/\S/, 'Must contain non-whitespace text.');
 const version = nonempty;
@@ -8,7 +9,7 @@ const pagination = { cursor: nonempty.optional(), limit: z.number().int().min(1)
 const seed = z.strictObject({
   accent: z.string().regex(/^#(?:[\da-f]{3}|[\da-f]{6})$/i).optional(),
   'gray-tint': z.number().min(0).max(1).optional(),
-  'radius-base': z.union([z.enum(['sharp', 'default', 'pill']),
+  'radius-base': z.union([z.enum(RADIUS_PRESET_NAMES),
     z.string().regex(/^(?:\d+(?:\.\d+)?|\.\d+)px$/).refine(value => Number.isFinite(Number(value.slice(0, -2))), 'Use a finite non-negative px value.')]).optional(),
 });
 const sourceFile = z.strictObject({ path: nonempty.describe('Display label only; never read from disk.'),

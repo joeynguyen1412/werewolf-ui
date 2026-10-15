@@ -40,7 +40,7 @@ const copy: Translated<Copy> = {
     },
     accent: {
       title: "4. Customize your theme",
-      text: 'Preview an accent with the picker in the header, then replace <hex> below with your chosen hex color. The theme command updates your app\'s seed and generated stylesheet. You can also set --gray-tint and --radius-base; omitted choices are preserved.',
+      text: 'Preview a theme with the Theme panel in the header: accent, gray tint and radius. Copy command gives you the theme command with your choices, or replace <hex> below with your chosen hex color. The theme command updates your app\'s seed and generated stylesheet. You can also set --gray-tint and --radius-base (sharp, default, round, pill); omitted choices are preserved.',
       note: "Use theme to change a CLI-managed theme. Replacing the generated stylesheet with a downloaded file counts as a user edit and requires explicit overwrite on later generation.",
     },
     agent: {
@@ -73,7 +73,7 @@ const copy: Translated<Copy> = {
       title: "Alternative: registry and manual setup",
       text: "Use this alternative if you already install components through the public registry. It adds the component, its dependencies and styles/werewolf.css. This flow does not initialize the Werewolf CLI or install its agent rules.",
       import: 'Import the stylesheet once in your root CSS, after @import "tailwindcss", using a path relative to that file. From app/globals.css, the import is:',
-      accent: "For this manual setup, use the accent picker in the header, then copy or download the stylesheet and replace styles/werewolf.css. Copy the [design skill](/docs/design-skill) into the folder your agent reads rules from.",
+      accent: "For this manual setup, use the Theme panel in the header (Copy CSS or Download) and replace styles/werewolf.css. Copy the [design skill](/docs/design-skill) into the folder your agent reads rules from.",
     },
     byHand: "Need only the default token stylesheet? [Download tokens.css](/tokens.css).",
   },
@@ -96,7 +96,7 @@ const copy: Translated<Copy> = {
     },
     accent: {
       title: "4. Đổi theme",
-      text: "Xem thử màu accent bằng picker trên header, rồi thay <hex> bên dưới bằng mã hex bạn chọn. Lệnh theme cập nhật seed và stylesheet của app. Bạn có thể đặt thêm --gray-tint và --radius-base; các lựa chọn không truyền vào được giữ nguyên.",
+      text: "Xem thử theme bằng panel Giao diện trên header: màu accent, độ ám xám và bo góc. Nút Copy lệnh cho bạn lệnh theme với các lựa chọn đó, hoặc thay <hex> bên dưới bằng mã hex bạn chọn. Lệnh theme cập nhật seed và stylesheet của app. Bạn có thể đặt thêm --gray-tint và --radius-base (sharp, default, round, pill); các lựa chọn không truyền vào được giữ nguyên.",
       note: "Dùng theme để đổi theme do CLI quản lý. Thay stylesheet đã tạo bằng file tải về được tính là chỉnh sửa của bạn, nên lần tạo sau cần chỉ định ghi đè.",
     },
     agent: {
@@ -129,7 +129,7 @@ const copy: Translated<Copy> = {
       title: "Cách khác: registry và cài thủ công",
       text: "Dùng cách này nếu bạn đang cài component qua registry công khai. Lệnh thêm component, các dependency và styles/werewolf.css. Luồng này không khởi tạo CLI Werewolf hay cài luật cho agent.",
       import: 'Import stylesheet một lần trong CSS gốc, sau @import "tailwindcss", bằng đường dẫn tính từ file đó. Từ app/globals.css, dòng import là:',
-      accent: "Với cách cài thủ công này, dùng picker trên header, rồi copy hoặc tải stylesheet và thay styles/werewolf.css. Copy [design skill](/docs/design-skill) vào thư mục mà agent đọc luật.",
+      accent: "Với cách cài thủ công này, dùng panel Giao diện trên header (Copy CSS hoặc Tải werewolf.css) và thay styles/werewolf.css. Copy [design skill](/docs/design-skill) vào thư mục mà agent đọc luật.",
     },
     byHand: "Chỉ cần stylesheet token mặc định? [Tải tokens.css](/tokens.css).",
   },
