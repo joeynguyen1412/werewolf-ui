@@ -105,6 +105,7 @@ import {
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/registry/werewolf/ui/hover-card"
 import { Input } from "@/registry/werewolf/ui/input"
+import { NumberInput } from "@/registry/werewolf/ui/number-input"
 import { Label } from "@/registry/werewolf/ui/label"
 import { Metadata, MetadataItem } from "@/registry/werewolf/ui/metadata"
 import {
@@ -285,6 +286,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   HoverCardTrigger: { component: HoverCardTrigger, from: ui("hover-card") },
   HoverCardContent: { component: HoverCardContent, from: ui("hover-card") },
   Input: { component: Input, from: ui("input") },
+  NumberInput: { component: NumberInput, from: ui("number-input") },
   Label: { component: Label, from: ui("label") },
   Metadata: { component: Metadata, from: ui("metadata") },
   MetadataItem: { component: MetadataItem, from: ui("metadata") },
@@ -415,6 +417,8 @@ export const exampleHandlers = {
   viLocale,
   noIcon: null,
   dismissAlert: () => {},
+  guests: 2,
+  setGuests: (_value: number) => {},
   checkoutSteps: [
     { id: "cart", label: "Cart" },
     { id: "shipping", label: "Shipping" },

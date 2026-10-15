@@ -246,6 +246,17 @@ export const usage: Record<string, Usage> = {
       "A disabled field for a value the user should still read or copy. Use readOnly instead, so the field stays focusable and the value can be copied.",
     ],
   },
+  "number-input": {
+    when: [
+      "Enter or adjust a quantity whose valid steps are known, such as seats, guests or items in a cart.",
+      "Show a number with locale-aware formatting, such as a currency amount, while keeping it editable.",
+    ],
+    whenNot: [
+      "Enter an identifier such as a phone or card number. Use Input with numeric input mode.",
+      "Pick a position where the range matters more than the exact number. Use Slider.",
+      "Enter free-form text. Use Input.",
+    ],
+  },
   label: {
     when: [
       "Name a form control with text that stays on screen while the user types.",
