@@ -476,7 +476,14 @@ function SidebarGroup({ label, leadingIcon, defaultOpen = false, open: openProp,
           {rail ? <Tooltip content={label} side={side === "left" ? "right" : "left"}>{trigger}</Tooltip> : trigger}
         </AccordionPrimitive.Header>
         <AccordionPrimitive.Content data-slot="sidebar-group-content" inert={rail || !open || undefined} aria-hidden={rail || !open || undefined} className="overflow-hidden [interpolate-size:allow-keywords] transition-[height,opacity] duration-medium ease-enter starting:opacity-0 motion-safe:starting:h-0 data-[state=closed]:animate-exit-collapse">
-          <ul className="ms-md flex flex-col gap-xs border-s border-border py-xs ps-sm">
+          {/* The nested list indents one step and pads a large step, so its labels line up with the trigger label
+              (md + lg + the item's own sm = sm + the 20px navigation icon + sm). A ::before rail sits half a md step
+              into that margin: md + md/2 = 18px, the trigger icon's center axis (px-sm plus half the icon). The end
+              padding keeps every item's focus ring inside the clipping content, so outlines keep their corners. */}
+          <ul
+            className="relative ms-md flex flex-col gap-xs py-xs ps-lg pe-sm
+              before:absolute before:inset-y-0 before:left-[calc(var(--spacing-md)/2)] before:border-s before:border-border"
+          >
             {React.Children.map(children, (child) => child === null || child === undefined || typeof child === "boolean" ? null : <li>{child}</li>)}
           </ul>
         </AccordionPrimitive.Content>
