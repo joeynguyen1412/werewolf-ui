@@ -4,13 +4,21 @@ import { beforeAll, describe, expect, test } from "vitest"
 import Ajv2020 from "ajv/dist/2020.js"
 
 import type { ComponentSpec } from "@/lib/spec"
-import { STATE_VARIANT, bindingsFor, boundStates } from "@/lib/spec"
+import { STATE_PART_VARIANT, STATE_VARIANT, bindingsFor, boundStates, classFor } from "@/lib/spec"
 import { buildTokens, repoRoot } from "./helpers/tokens"
 
 const specDir = path.join(repoRoot, "components")
 const schema = JSON.parse(fs.readFileSync(path.join(specDir, "spec.schema.json"), "utf8"))
 const specFiles = fs.readdirSync(specDir).filter((f) => f.endsWith(".spec.json"))
-const specs = specFiles.map((file) => ({ file, spec: JSON.parse(fs.readFileSync(path.join(specDir, file), "utf8")) as ComponentSpec }))
+// Draft specs for components that have no registry code yet. They follow the same rules, but the registry
+// build and the docs pages only read components/*.spec.json, so a spec moves up when its component lands.
+const draftDir = path.join(specDir, "drafts")
+const draftFiles = fs.existsSync(draftDir) ? fs.readdirSync(draftDir).filter((f) => f.endsWith(".spec.json")) : []
+const read = (dir: string, file: string) => JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as ComponentSpec
+const specs = [
+  ...specFiles.map((file) => ({ file, spec: read(specDir, file) })),
+  ...draftFiles.map((file) => ({ file: `drafts/${file}`, spec: read(draftDir, file) })),
+]
 
 let tokens: { dark: Record<string, string>; light: Record<string, string> }
 beforeAll(async () => {
@@ -35,6 +43,38 @@ test("every state with a class variant is a schema state, and every one is used 
   }
 })
 
+test("read-only only uses CSS :read-only on a native input part; everything else reads data-read-only", () => {
+  // :read-only matches any element the user cannot edit (a div, a button), so it is never a global state variant.
+  expect(STATE_VARIANT).not.toHaveProperty("read-only")
+  expect(STATE_PART_VARIANT["read-only"]).toEqual({ input: "read-only:" })
+  expect(() => classFor({ state: "read-only", part: "root", property: "color", token: "color-text-secondary" })).toThrow()
+  for (const { file, spec } of specs) {
+    const readOnly = bindingsFor(spec, {}).filter((b) => b.state === "read-only")
+    if (readOnly.length === 0) continue
+    expect(spec.stateAttributes?.["read-only"], file).toBe("data-read-only")
+    for (const b of readOnly) {
+      if (b.part === "input") expect(b.className, `${file} ${b.part}`).toMatch(/^read-only:/)
+      else expect(b.className, `${file} ${b.part}`).toMatch(/^(in-)?data-read-only:/)
+    }
+  }
+  const number = specs.find(({ spec }) => spec.name === "number-input")!.spec
+  const classes = bindingsFor(number, {}).filter((b) => b.state === "read-only").map((b) => `${b.part} ${b.className}`)
+  expect(classes).toEqual(["root data-read-only:bg-background-surface", "input read-only:text-text-secondary"])
+  const rating = specs.find(({ spec }) => spec.name === "rating")!.spec
+  expect(bindingsFor(rating, {}).filter((b) => b.state === "read-only").every((b) => b.className.startsWith("in-data-read-only:"))).toBe(true)
+})
+
+test("draft specs are status draft and have no registry component yet", () => {
+  const registry = JSON.parse(fs.readFileSync(path.join(repoRoot, "registry.json"), "utf8")) as { items: { name: string }[] }
+  const names = new Set(registry.items.map((item) => item.name))
+  for (const file of draftFiles) {
+    const spec = read(draftDir, file)
+    expect(spec.status, file).toBe("draft")
+    expect(names.has(spec.name), `${file}: move the spec to components/ once the component is in the registry`).toBe(false)
+    expect(specFiles, file).not.toContain(file)
+  }
+})
+
 test("there is at least one spec", () => {
   expect(specFiles).toContain("button.spec.json")
 })
@@ -48,7 +88,7 @@ describe.each(specs)("$file", ({ file, spec }) => {
   })
 
   test("name matches the file name", () => {
-    expect(file).toBe(`${spec.name}.spec.json`)
+    expect(path.basename(file)).toBe(`${spec.name}.spec.json`)
   })
 
   test("every bound token exists in both modes", () => {

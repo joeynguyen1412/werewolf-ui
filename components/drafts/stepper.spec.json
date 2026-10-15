@@ -1,0 +1,197 @@
+{
+  "$schema": "../spec.schema.json",
+  "name": "stepper",
+  "title": "Stepper",
+  "description": "Shows the steps of a flow in order and where the user is (checkout, onboarding, setup). Completed steps are buttons that go back to that step; upcoming steps cannot be reached from here. Use Tabs for switching views, not for a sequence.",
+  "status": "draft",
+  "element": "ol",
+  "a11y": {
+    "role": "list",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves to the next completed step (a button). The current and upcoming steps are not focusable."
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "Goes back to the focused completed step through onStepSelect."
+      }
+    ],
+    "notes": [
+      "An ordered list. The current step has aria-current=\"step\" and sets data-current.",
+      "A completed step is a button named EN `{label}, completed, go back to this step`, VI `{label}, đã xong, quay lại bước này`.",
+      "Each step's accessible text includes its state word (completed, current, upcoming, error) from statusLabels, not only the icon or color.",
+      "The connector lines are decorative (aria-hidden).",
+      "Steps with an error show a danger icon and the word from statusLabels.error."
+    ]
+  },
+  "anatomy": {
+    "root": "The ol that lays out the steps in a row or a column.",
+    "step": "One li: indicator, label, optional description.",
+    "indicator": "The 24px circle with the step number, a check when complete, or a warning icon on error.",
+    "label": "The step title, font-size-md, medium weight on the current step.",
+    "description": "Optional secondary line under the label.",
+    "connector": "The line between two indicators; accent once the earlier step is complete."
+  },
+  "props": {
+    "steps": {
+      "type": "object",
+      "tsType": "{ id: string; label: string; description?: string; status?: \"error\" }[]",
+      "description": "The steps in order. status error overrides the computed state of that step.",
+      "required": true
+    },
+    "current": {
+      "type": "number",
+      "description": "Zero-based index of the current step. Steps before it are complete.",
+      "required": true
+    },
+    "orientation": {
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "horizontal",
+      "description": "Row or column. Use vertical below md when labels do not fit, or in a side column."
+    },
+    "onStepSelect": {
+      "type": "function",
+      "tsType": "(index: number) => void",
+      "description": "Called with the index when a completed step is activated, to go back to it. Completed steps are buttons; without it they still render as buttons but the app must handle navigation (the type requires it when any step is completed)."
+    },
+    "statusLabels": {
+      "type": "object",
+      "description": "Words added to each step's accessible name, as {label}, {status}: { completed, current, upcoming, error }. Defaults: completed, current step, not reached, has an error. Vietnamese: đã xong, bước hiện tại, chưa đến, có lỗi. goBack names a completed step button: EN `{label}, completed, go back to this step`, VI `{label}, đã xong, quay lại bước này`.",
+      "tsType": "{ completed?: string; current?: string; upcoming?: string; error?: string; goBack?: (label: string) => string }"
+    }
+  },
+  "slots": {
+    "stepIcon": {
+      "description": "Optional custom icon per step, replacing the number (not the check or error icon)."
+    }
+  },
+  "states": [
+    "default",
+    "current",
+    "focus-visible",
+    "invalid",
+    "checked",
+    "hover"
+  ],
+  "stateAttributes": {
+    "invalid": "data-error"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "gap": "spacing-sm",
+        "font-family": "font-family-sans"
+      },
+      "indicator": {
+        "border-radius": "radius-full",
+        "border-width": "border-width",
+        "border-color": "color-border-strong",
+        "color": "color-text-secondary",
+        "font-size": "font-size-xs",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard",
+        "background-color": "color-background-surface"
+      },
+      "label": {
+        "font-size": "font-size-md",
+        "color": "color-text-secondary"
+      },
+      "description": {
+        "font-size": "font-size-sm",
+        "color": "color-text-tertiary"
+      },
+      "connector": {
+        "background-color": "color-border",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      }
+    },
+    "variants": {
+      "orientation": {
+        "horizontal": {
+          "root": {
+            "column-gap": "spacing-md"
+          }
+        },
+        "vertical": {
+          "root": {
+            "row-gap": "spacing-lg"
+          }
+        }
+      }
+    },
+    "states": {
+      "focus-visible": {
+        "step": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "invalid": {
+        "indicator": {
+          "border-color": "color-border-danger",
+          "color": "color-text-danger"
+        },
+        "label": {
+          "color": "color-text-danger"
+        }
+      },
+      "checked": {
+        "indicator": {
+          "background-color": "color-accent",
+          "border-color": "color-accent",
+          "color": "color-icon-on-accent"
+        },
+        "connector": {
+          "background-color": "color-accent"
+        },
+        "label": {
+          "color": "color-text-primary"
+        }
+      },
+      "current": {
+        "indicator": {
+          "background-color": "color-accent-muted",
+          "border-color": "color-accent",
+          "color": "color-text-on-muted"
+        },
+        "label": {
+          "color": "color-text-primary",
+          "font-weight": "font-weight-medium"
+        }
+      },
+      "hover": {
+        "step": {
+          "overlay": "color-overlay-hover"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Keep labels to one or two words.",
+      "Use 3 to 7 steps; more needs grouping.",
+      "Show the step count in the page heading too (Step 2 of 4) when the Stepper is hidden on small screens."
+    ],
+    "dont": [
+      "Do not use Tabs for a sequence the user must follow in order.",
+      "Do not use as navigation to steps the user has not reached."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Checkout",
+      "code": "<Stepper\n  current={1}\n  steps={[\n    { id: \"cart\", label: \"Cart\" },\n    { id: \"shipping\", label: \"Shipping\" },\n    { id: \"payment\", label: \"Payment\" },\n  ]}\n/>"
+    },
+    {
+      "title": "Vertical with descriptions",
+      "code": "<Stepper\n  orientation=\"vertical\"\n  current={0}\n  steps={[\n    { id: \"account\", label: \"Account\", description: \"Email and password\" },\n    { id: \"team\", label: \"Team\", description: \"Invite people\" },\n  ]}\n/>"
+    }
+  ]
+}

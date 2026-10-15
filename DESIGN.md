@@ -306,7 +306,7 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 
 ### 5.7 Charts
 
-- Use `chartPalette` in its order: red, blue, yellow, teal, green, orange, purple. It is exported in `json/<mode>.json`, Swift and Kotlin, and points to `color-<hue>`.
+- Use `chartPalette` in its order: blue, yellow, red, teal, green, orange, purple, pink. Series 1 is never red (a single-series chart would read as danger) and must reach 3:1 on `color-background-page` and `color-background-surface` in both modes (yellow is 2.90:1 on the light surface, so it is series 2); the generator picks the start that keeps the best floor over the first 4. It is exported in `json/<mode>.json`, Swift and Kotlin, and points to `color-<hue>`.
 - Gray is not in the palette. It is reserved for "Other" and "No data".
 - Red and green are never adjacent.
 - The order is a greedy max-min of worst-case CIEDE2000 between solids under normal, protan, deutan and tritan simulation (Machado 2009, severity 1), both modes.

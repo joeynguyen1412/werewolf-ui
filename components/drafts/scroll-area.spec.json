@@ -1,0 +1,98 @@
+{
+  "$schema": "../spec.schema.json",
+  "name": "scroll-area",
+  "title": "ScrollArea",
+  "description": "A scrolling region with a thin themed native scrollbar, for panels, menus, side lists and code blocks of fixed height. Native scrolling and the native scrollbar stay; only its color and width are styled (scrollbar-width thin, scrollbar-color). No custom drawn thumb. The page itself keeps the browser scrollbar.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "region",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Focuses the viewport when it has no focusable children, so keyboard users can scroll."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown / PageUp / PageDown / Home / End",
+        "action": "Native scrolling of the focused viewport."
+      }
+    ],
+    "notes": [
+      "Native scrolling stays: wheel, touch, momentum and find-in-page work.",
+      "Pass aria-label when the viewport is focusable so the region has a name.",
+      "Under reduced motion no smooth scrolling is added.",
+      "The scrollbar is the browser's own, so it keeps its platform behavior (overlay scrollbars on touch, dragging, clicking the track)."
+    ]
+  },
+  "anatomy": {
+    "root": "Outer box with a fixed or max height.",
+    "viewport": "The scrolling element with overflow auto and the styled native scrollbar."
+  },
+  "props": {
+    "orientation": {
+      "type": "enum",
+      "values": [
+        "vertical",
+        "horizontal",
+        "both"
+      ],
+      "default": "vertical",
+      "description": "Which axes scroll."
+    },
+    "type": {
+      "type": "enum",
+      "values": [
+        "auto",
+        "always"
+      ],
+      "default": "auto",
+      "description": "auto shows the native scrollbar when content overflows; always reserves its space (scrollbar-gutter stable) so content does not shift."
+    },
+    "label": {
+      "type": "string",
+      "description": "Accessible name for the region when the viewport is focusable."
+    }
+  },
+  "slots": {
+    "children": {
+      "description": "The content that scrolls.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "focus-visible"
+  ],
+  "tokens": {
+    "base": {
+      "viewport": {
+        "scrollbar-color": "color-border-strong"
+      }
+    },
+    "states": {
+      "focus-visible": {
+        "viewport": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Give the root a height or max height.",
+      "Use in DropdownMenu or Combobox lists only if they need a themed bar; they already scroll natively."
+    ],
+    "dont": [
+      "Do not wrap the whole page.",
+      "Do not hide the scrollbar on content that the user must know scrolls without another cue."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Side list",
+      "code": "<ScrollArea className=\"h-72\" label=\"Members\">\n  {members.map((m) => <p key={m.id}>{m.name}</p>)}\n</ScrollArea>"
+    }
+  ]
+}

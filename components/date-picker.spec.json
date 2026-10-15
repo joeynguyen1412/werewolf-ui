@@ -41,16 +41,19 @@
       "description": "single picks one Date; range picks a start and an end ({ from, to }) and closes once both are picked."
     },
     "value": {
-      "type": "string",
-      "description": "The picked Date, or in range mode the picked range ({ from, to }), when you control it. An explicit undefined clears the selection; omitting value uses internal state. Pair it with onValueChange."
+      "type": "object",
+      "description": "The picked Date, or in range mode the picked range ({ from, to }), when you control it. An explicit undefined clears the selection; omitting value uses internal state. Pair it with onValueChange.",
+      "tsType": "Date | DateRange"
     },
     "defaultValue": {
-      "type": "string",
-      "description": "The Date, or in range mode the range, picked on first render, when you don't control it."
+      "type": "object",
+      "description": "The Date, or in range mode the range, picked on first render, when you don't control it.",
+      "tsType": "Date | DateRange"
     },
     "onValueChange": {
       "type": "function",
-      "description": "Called with the picked Date, or undefined when the user unpicks it. In range mode only with a complete range, or undefined when a one-day range is cleared."
+      "description": "Called with the picked Date, or undefined when the user unpicks it. In range mode only with a complete range, or undefined when a one-day range is cleared.",
+      "tsType": "(value: Date | DateRange | undefined) => void"
     },
     "disabled": {
       "type": "boolean",

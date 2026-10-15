@@ -81,5 +81,5 @@ its existing root-confined transaction.
   JSON retains the mouse base maps; web CSS also carries the touch overrides.
   Native components remain planned for v2. See the CLI README for platform
   export, seed preservation and conflict/rollback behavior.
-- `tokens/chart-palette.json` order comes from the CVD / CIEDE2000 analysis in `theme.mjs`: red, blue, yellow, teal, green, orange, purple, then pink appended as series 8. The first 4 series reach dE00 >= 11.4 under protan, deutan and tritan simulation in both modes (tested >= 10). Series 5-7 fall to 5.3 / 2.2 / 1.5, so charts with more than 4 series need labels or patterns.
+- `tokens/chart-palette.json` order comes from the CVD / CIEDE2000 analysis in `theme.mjs`: blue, yellow, red, teal, green, orange, purple, then pink appended as series 8. Series 1 is never red (`CHART_NOT_FIRST`) and must reach WCAG 3:1 on the page and surface backgrounds in both modes (`CHART_FIRST_MIN_CONTRAST`), so yellow (2.90:1 on the light surface) is series 2. The first 4 series reach dE00 >= 11.4 under protan, deutan and tritan simulation in both modes (tested >= 10). Series 5-7 fall to 5.3 / 2.2 / 1.5, so charts with more than 4 series need labels or patterns.
 - Shadows and easing are web only in v1. Colors are sRGB; Display P3 output is not done yet.

@@ -1,0 +1,323 @@
+{
+  "$schema": "../spec.schema.json",
+  "name": "number-input",
+  "title": "NumberInput",
+  "description": "A numeric field with stacked step buttons at its end, for quantities, counts and amounts with a known step (cart quantity, guest count, seats). It is a text input (type text, inputmode decimal), never type number, so it can show formatted text such as 1.000 ₫. Use Input for free text, Slider when the exact value matters less than the range.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "spinbutton",
+    "keyboard": [
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "action": "Increase or decrease by step, clamped to min and max."
+      },
+      {
+        "keys": "PageUp / PageDown",
+        "action": "Increase or decrease by largeStep."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Set min or max when they are set."
+      },
+      {
+        "keys": "Enter",
+        "action": "Commit the typed text: parse, clamp, round to step."
+      },
+      {
+        "keys": "Tab",
+        "action": "Moves to the next field. The step buttons are skipped (tabIndex -1); the keys above cover them."
+      }
+    ],
+    "notes": [
+      "The input has type text, inputmode decimal (numeric when step is an integer and min is at least 0) and role spinbutton with aria-valuenow, aria-valuemin and aria-valuemax.",
+      "aria-valuetext is the value formatted with formatOptions and locale, for example 1.000 ₫, so screen readers say the same text the field shows.",
+      "Parsing: the group and decimal separators of the locale come from Intl.NumberFormat formatToParts. Group separators are stripped, the decimal separator maps to a dot, then the text is parsed. A string that does not parse sets the invalid state and does not call onValueChange.",
+      "Clearing the field calls onValueChange(null).",
+      "Step buttons are real buttons named by decrementLabel and incrementLabel, disabled at min and max, skipped by Tab (tabIndex -1) because the arrow keys cover them.",
+      "Layout: on a fine pointer the two buttons stack at the end of the field, increment on top. On touch (pointer: coarse) they sit side by side at the end, decrement then increment, each at least size-target-min (44px).",
+      "Holding a step button repeats after a short delay; the announcement is the final value, not each step.",
+      "invalid sets aria-invalid; Field passes its error with aria-describedby."
+    ]
+  },
+  "anatomy": {
+    "root": "The group that draws the field box: border, fill, corners, focus ring through :has(). The step buttons sit inside it at the end.",
+    "input": "The text input with role spinbutton, font-size-input, tabular numbers, aligned to the end.",
+    "decrement": "The lower ghost icon button of the stack at the end (Tabler chevron down, 16px); first of the pair on touch.",
+    "increment": "The upper ghost icon button of the stack at the end (Tabler chevron up, 16px); second of the pair on touch.",
+    "placeholder": "The placeholder text of the input, in secondary text like Input."
+  },
+  "props": {
+    "value": {
+      "type": "object",
+      "tsType": "number | null",
+      "description": "The value when you control it. null is an empty field."
+    },
+    "defaultValue": {
+      "type": "object",
+      "tsType": "number | null",
+      "description": "The value on first render when you do not control it.",
+      "default": null
+    },
+    "onValueChange": {
+      "type": "function",
+      "tsType": "(value: number | null) => void",
+      "description": "Called with the committed number (after parse, clamp and step rounding) on a step key, a button press, Enter or blur, and with null when the field is cleared. Not called for text that does not parse (the field shows invalid instead) or on every keystroke."
+    },
+    "min": {
+      "type": "number",
+      "description": "Lowest value. Buttons and ArrowDown stop here."
+    },
+    "max": {
+      "type": "number",
+      "description": "Highest value. Must be greater than min."
+    },
+    "step": {
+      "type": "number",
+      "description": "Amount per step.",
+      "default": 1
+    },
+    "largeStep": {
+      "type": "number",
+      "description": "Amount for PageUp and PageDown. Defaults to step times 10."
+    },
+    "clampOnBlur": {
+      "type": "boolean",
+      "description": "Clamp and round a typed value when the field loses focus. When false, an out-of-range value stays and the field shows invalid.",
+      "default": true
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "default": "md",
+      "description": "Control height from size-element-sm/md/lg/xl. Pick per region; md is the default."
+    },
+    "disabled": {
+      "type": "boolean",
+      "description": "No typing, no buttons, disabled look.",
+      "default": false
+    },
+    "readOnly": {
+      "type": "boolean",
+      "description": "The value can be read, focused and copied but not changed; the step buttons are hidden and the field drops its fill. The inner input gets the native readOnly attribute (its bindings use :read-only); the root group sets data-read-only.",
+      "default": false
+    },
+    "invalid": {
+      "type": "boolean",
+      "description": "Sets aria-invalid and the danger border.",
+      "default": false
+    },
+    "required": {
+      "type": "boolean",
+      "description": "Native required on the input.",
+      "default": false
+    },
+    "name": {
+      "type": "string",
+      "description": "Form field name; the submitted value is the plain number, not the formatted text."
+    },
+    "showStepButtons": {
+      "type": "boolean",
+      "description": "Show the decrement and increment buttons. Hide them for dense tables where arrow keys are enough.",
+      "default": true
+    },
+    "decrementLabel": {
+      "type": "string",
+      "description": "Accessible name of the decrement button. Vietnamese: Giảm.",
+      "default": "Decrease"
+    },
+    "incrementLabel": {
+      "type": "string",
+      "description": "Accessible name of the increment button. Vietnamese: Tăng.",
+      "default": "Increase"
+    },
+    "locale": {
+      "type": "string",
+      "description": "BCP 47 locale for formatting and for the separators used in parsing. Defaults to the document language."
+    },
+    "formatOptions": {
+      "type": "object",
+      "tsType": "Intl.NumberFormatOptions",
+      "description": "How the value is shown when the field is not being edited and in aria-valuetext: currency, percent, unit, fraction digits. While focused the field shows the plain localized number."
+    }
+  },
+  "slots": {
+    "leadingText": {
+      "description": "Optional fixed text before the number, such as a currency (follows the planned Input leadingText)."
+    },
+    "trailingText": {
+      "description": "Optional unit after the number, such as kg."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "focus-visible",
+    "disabled",
+    "invalid",
+    "pressed",
+    "read-only"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-sunken",
+        "border-color": "color-border-control",
+        "border-width": "border-width",
+        "border-radius": "radius-element",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "input": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "color": "color-text-primary",
+        "padding-inline": "spacing-sm"
+      },
+      "decrement": {
+        "color": "color-icon-secondary",
+        "border-radius": "radius-inner",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "increment": {
+        "color": "color-icon-secondary",
+        "border-radius": "radius-inner",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "placeholder": {
+        "color": "color-text-secondary"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "root": {
+            "height": "size-element-sm",
+            "padding-inline": "spacing-xs",
+            "gap": "spacing-xs"
+          }
+        },
+        "md": {
+          "root": {
+            "height": "size-element-md",
+            "padding-inline": "spacing-xs",
+            "gap": "spacing-xs"
+          }
+        },
+        "lg": {
+          "root": {
+            "height": "size-element-lg",
+            "padding-inline": "spacing-xs",
+            "gap": "spacing-xs"
+          }
+        },
+        "xl": {
+          "root": {
+            "height": "size-element-xl",
+            "padding-inline": "spacing-sm",
+            "gap": "spacing-xs"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "increment": {
+          "overlay": "color-overlay-hover"
+        },
+        "decrement": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "focus-visible": {
+        "root": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        },
+        "decrement": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        },
+        "increment": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "root": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        },
+        "input": {
+          "color": "color-text-disabled"
+        },
+        "decrement": {
+          "color": "color-icon-disabled"
+        },
+        "increment": {
+          "color": "color-icon-disabled"
+        }
+      },
+      "invalid": {
+        "root": {
+          "border-color": "color-border-danger"
+        }
+      },
+      "pressed": {
+        "decrement": {
+          "overlay": "color-overlay-pressed"
+        },
+        "increment": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "read-only": {
+        "root": {
+          "background-color": "color-background-surface"
+        },
+        "input": {
+          "color": "color-text-secondary"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Set min and max whenever the domain has them (a quantity is at least 1).",
+      "Use inside Field so the label and error are linked.",
+      "Use lg or xl on touch-first screens so the buttons are easy to hit."
+    ],
+    "dont": [
+      "Do not use for numbers that are identifiers (card number, phone, postal code); use Input with inputmode numeric.",
+      "Do not use for a range where position matters more than the value; use Slider.",
+      "Do not fire network requests on every step; debounce in the app."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Quantity",
+      "code": "<Field label=\"Quantity\">\n  <NumberInput defaultValue={1} min={1} max={10} />\n</Field>"
+    },
+    {
+      "title": "Controlled",
+      "code": "const [guests, setGuests] = React.useState(2)\n\n<NumberInput value={guests} onValueChange={setGuests} min={1} max={16} size=\"lg\" />"
+    },
+    {
+      "title": "Currency",
+      "code": "<NumberInput\n  defaultValue={1000}\n  step={1000}\n  min={0}\n  locale=\"vi-VN\"\n  formatOptions={{ style: \"currency\", currency: \"VND\" }}\n/>"
+    }
+  ],
+  "stateAttributes": {
+    "read-only": "data-read-only"
+  }
+}

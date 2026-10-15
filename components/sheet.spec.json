@@ -22,7 +22,8 @@
       "Always provide a SheetTitle (visible or sr-only), so the sheet has a name.",
       "The corner close is a button with a visually hidden Close label and a Tabler X. With showCloseButton={false}, the footer must have a Cancel or Close.",
       "It slides in only when the user allows motion; under prefers-reduced-motion it fades in. On close it slides back out to the same edge, faster (duration-medium, ease-exit), or fades out.",
-      "Do not open a sheet from a sheet."
+      "Do not open a sheet from a sheet.",
+      "Bottom sheets pad their bottom by env(safe-area-inset-bottom), which needs viewport-fit=cover in the viewport meta and falls back to 0px. Swipe to dismiss is an extra path; keyboard and screen reader users close with Escape or the close button."
     ]
   },
   "anatomy": {
@@ -89,6 +90,16 @@
       "platforms": [
         "web"
       ]
+    },
+    "swipeToDismiss": {
+      "type": "boolean",
+      "default": true,
+      "description": "side bottom only (ignored on other sides): drag the sheet down to close it. Start on the handle or header always, on the body only when it is scrolled to the top. Dragging up gives resistance and never grows the sheet. Release closes when the drag passes 25 percent of the sheet height or 80px, or the release speed is at least 0.5 px/ms downward; otherwise it snaps back with duration-medium and ease-standard. The scrim fades with the offset. Closing finishes with animate-exit-slide-bottom and calls onOpenChange(false) once, so focus returns to the trigger like Escape. Under reduced motion the sheet still follows the finger, but snap-back and exit fade. Escape, the close button and the scrim keep working. Spec only: the registry code does not implement it yet."
+    },
+    "handleLabel": {
+      "type": "string",
+      "default": "Close",
+      "description": "Set on SheetContent, side bottom only. Accessible name of the drag handle, which closes the sheet when activated. Default EN `Close`, VI `Đóng`. Spec only: the registry code does not implement it yet."
     }
   },
   "slots": {

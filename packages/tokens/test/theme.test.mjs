@@ -196,6 +196,43 @@ test('chart-palette.json matches the generator order (8 hues, no gray, pink last
   assert.ok(Math.abs(CHART.indexOf('red') - CHART.indexOf('green')) > 1);
 });
 
+test('chart series 1 is never red, for every sample accent', () => {
+  assert.notEqual(CHART[0], 'red');
+  for (const accent of SAMPLES) assert.notEqual(generateTheme({ accent }).chart.order[0], 'red', accent);
+});
+
+// WCAG 3:1 for graphics, every chart hue against the surfaces it is drawn on. Hue solids are tuned to 3:1 on the page
+// only, so some miss on the tinted surfaces in light mode; series 1 (the single-series color) must pass everywhere.
+const CHART_BGS = ['page', 'surface'];
+const CHART_BELOW_3 = { light: ['yellow', 'teal', 'orange'], dark: [] }; // known, by name; series 2+ only
+test('chart colors vs surfaces: 3:1 for series 1, known list below 3:1, both modes', async () => {
+  const out = await buildSeed(SAMPLES[0]);
+  const report = [];
+  for (const mode of MODES) {
+    const t = out[mode].tokens;
+    const below = [];
+    for (const hue of CHART) {
+      const ratios = CHART_BGS.map((b) => wcagContrast(t[`color-${hue}`], t[`color-background-${b}`]));
+      report.push(`${mode} ${hue} ${ratios.map((r, i) => `${CHART_BGS[i]} ${r.toFixed(2)}`).join(' ')}`);
+      if (Math.min(...ratios) < 3) below.push(hue);
+    }
+    assert.ok(!below.includes(CHART[0]), `${mode}: series 1 ${CHART[0]} under 3:1`);
+    assert.deepEqual(below.sort(), [...CHART_BELOW_3[mode]].sort(), `${mode}: hues under 3:1 changed`);
+  }
+  console.log(report.map((l) => `# ${l}`).join('\n'));
+});
+
+test('chart series 1 skips a hue under 3:1 on the light surface (yellow), for every sample accent', () => {
+  for (const accent of SAMPLES) {
+    const theme = generateTheme({ accent });
+    const first = theme.chart.order[0];
+    for (const mode of ['light', 'dark']) for (const b of CHART_BGS)
+      assert.ok(wcagContrast(theme.tokens[mode][first].hex, theme.tokens[mode][`background-${b}`].hex) >= 3, `${accent} ${mode} ${first} on ${b}`);
+    assert.ok(wcagContrast(theme.tokens.light.yellow.hex, theme.tokens.light['background-surface'].hex) < 3);
+    assert.notEqual(first, 'yellow', accent);
+  }
+});
+
 test('chart-palette.json $description states the generator floor for series 5-8, pink included', () => {
   const desc = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/chart-palette.json'), 'utf8')).$description;
   const steps = generateTheme({ accent: SAMPLES[0] }).chart.orderingSteps.filter((s) => s.series >= 5);

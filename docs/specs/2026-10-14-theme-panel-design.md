@@ -165,5 +165,5 @@ npx werewolf-ui theme --accent "#7c5cff" --gray-tint 0.5 --radius-base round
 
 ## Open items
 
-- VI labels for the radius levels: draft "Sắc", "Mặc định", "Tròn", "Viên thuốc". Joey to confirm.
+- VI labels for the radius levels: "Vuông", "Mặc định", "Mạnh", "Tròn" (Joey, 2026-10-15; the draft was "Sắc", "Mặc định", "Tròn", "Viên thuốc").
 - DESIGN.md 14, item 3 (radius presets draft vs signed off) stays open; this change adds `round` and new `pill` values that need the same sign-off.
