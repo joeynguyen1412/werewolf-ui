@@ -151,8 +151,8 @@ export const stepperConnectorClassName = `${connectorBaseClassName} in-data-comp
 
 // Connectors sit outside the step's button, so its focus ring never crosses them, and keep a gap from each indicator
 // (spacing-xs, -sm, -md by size). Horizontal: each step draws the half line on each side of its indicator, and the
-// halves of neighbouring steps meet at their shared edge, whatever the width of each column. Vertical: the line runs
-// from under the indicator, through the step's bottom space, to just above the next indicator.
+// halves of neighbouring steps meet at their shared edge, whatever the width of each column. Vertical: the line starts
+// under the indicator and runs through the step's bottom space, to just above the next indicator.
 const horizontalConnectorClassNames: Record<StepperSize, { before: string; after: string }> = {
   sm: { before: "top-3 start-0 end-[calc(50%+var(--spacing-lg))]", after: "top-3 start-[calc(50%+var(--spacing-lg))] end-0" },
   md: { before: "top-4 start-0 end-[calc(50%+var(--spacing-xl))]", after: "top-4 start-[calc(50%+var(--spacing-xl))] end-0" },

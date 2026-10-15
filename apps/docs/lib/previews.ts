@@ -292,8 +292,9 @@ const TEMPLATES: Record<string, Template> = {
     ],
   },
   avatar: {
-    // The code always names the avatar from the data it shows (alt={user.name}), the pattern an app copies. The photo
-    // switch sets src to a sample illustration; the initials (or the icon, soft variant only) stay as the fallback.
+    // The code always names the avatar from the data it shows (alt={user.name}), the pattern an app copies.
+    // The photo switch sets src to a sample illustration; the initials (or the icon, soft variant only) stay as the
+    // fallback.
     content: [toggle("photo", false), text("initials", "AL"), toggle("icon", false)],
     replaces: ["src"],
     build: (spec, v) => {
@@ -1148,8 +1149,8 @@ export const hasPreview = (name: string) => name in TEMPLATES
 // The panel only shows a prop when changing it changes what the preview shows. These props stay in the Props table
 // and the spec, but have no panel control, and the preview uses their spec default:
 // - form-only: name, the submitted value, the field id and the button type act on submit, not on screen;
-// - assistive tech only: alt, the spinner label, decorative and headingLevel change what is announced (the code
-//   prints alt and the spinner label anyway, see the templates);
+// - assistive tech only: alt, the spinner label, decorative and headingLevel change what is announced
+//   (the templates still print alt and the spinner label in the code);
 // - no visible change in a demo: modal, loop, readOnly, required on controls without a marker, asChild;
 // - colSpan: the preview table has no cell to span.
 // required stays on Field and Label, which show it with a marker; input type stays (password and number look different).
