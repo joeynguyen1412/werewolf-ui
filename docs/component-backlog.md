@@ -603,4 +603,4 @@ Scope and order agreed in the team room. Plan only: each item ships as its own s
 | 4 | Chat | MessageList (own PR, with tests), MessageBubble, Composer, AttachmentPreview, TypingIndicator, ConversationList, Reaction picker |
 | 5 | Travel and booking | GuestCounter, image Carousel, Listing card, TimeSlot picker, SeatMap |
 
-Owners per wave: Writer writes EN and VI copy and docs, Marketer builds one demo screen from the wave, Engineer tracks PRs and CI, Chief of Staff reviews and merges.
+Owners per wave: Designer writes the specs (`components/*.spec.json`) and tokens, Writer writes EN and VI copy and docs, Marketer builds one demo screen from the wave, Engineer tracks PRs and CI, Chief of Staff reviews and merges.
