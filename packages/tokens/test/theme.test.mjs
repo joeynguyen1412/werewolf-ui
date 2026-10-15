@@ -196,6 +196,11 @@ test('chart-palette.json matches the generator order (8 hues, no gray, pink last
   assert.ok(Math.abs(CHART.indexOf('red') - CHART.indexOf('green')) > 1);
 });
 
+test('chart series 1 is never red, for every sample accent', () => {
+  assert.notEqual(CHART[0], 'red');
+  for (const accent of SAMPLES) assert.notEqual(generateTheme({ accent }).chart.order[0], 'red', accent);
+});
+
 test('chart-palette.json $description states the generator floor for series 5-8, pink included', () => {
   const desc = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/chart-palette.json'), 'utf8')).$description;
   const steps = generateTheme({ accent: SAMPLES[0] }).chart.orderingSteps.filter((s) => s.series >= 5);

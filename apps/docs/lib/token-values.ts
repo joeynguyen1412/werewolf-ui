@@ -14,5 +14,5 @@ function readBuilt(mode: "dark" | "light"): { tokens: Record<string, string>; ch
 
 export const readTokenValues = (mode: "dark" | "light"): Record<string, string> => readBuilt(mode).tokens
 
-/** Chart series order from the build, e.g. ["color-red", "color-blue", ...]. Same in both modes. */
+/** Chart series order from the build, e.g. ["color-yellow", "color-blue", ...]. Same in both modes. */
 export const readChartPalette = (): string[] => readBuilt("dark").chartPalette

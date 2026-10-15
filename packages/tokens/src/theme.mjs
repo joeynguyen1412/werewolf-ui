@@ -233,6 +233,11 @@ export const HUES = {
 // in the greedy pool it would take series 3 and reshuffle the tested first 4.
 export const CHART_EXCLUDE = ['gray', 'pink'];
 export const CHART_TAIL = ['pink'];
+// Series 1 is the color of every single-series chart. Red reads as danger there, so the order never starts with it
+// (Joey, 2026-10-15). The start is the allowed hue whose greedy order keeps the best floor over the first 4 series;
+// red is still placed by the same max-min rule from series 2 on.
+export const CHART_NOT_FIRST = ['red'];
+const CHART_FLOOR_SERIES = 4;
 export const STATUS = { danger: 'red', success: 'green', warning: 'yellow', info: 'blue' };
 /**
  * Status solids that take white text and icons (Joey, 2026-10-09). Their solid is the hue solid darkened just enough
@@ -521,19 +526,27 @@ export function chartAnalysis(tokens) {
       perMode[m][v] = { min: pairs[0], below10: pairs.filter((p) => p.dE00 < 10) };
     }
   }
-  // greedy ordering: start with the hue whose nearest neighbour is farthest; then add the hue that
-  // maximises its minimum worst-case dE00 to all series already placed.
-  const left = [...hues];
+  // greedy ordering: from a start hue, add the hue that maximises its minimum worst-case dE00 to all series
+  // already placed. Every allowed start is tried; the one with the best floor over the first 4 series wins
+  // (ties: the hue whose nearest neighbour is farthest, then by name).
   const nearest = (h, set) => Math.min(...set.filter((x) => x !== h).map((x) => worst(h, x)));
-  left.sort((a, b) => nearest(b, hues) - nearest(a, hues) || a.localeCompare(b));
-  const order = [left.shift()];
-  const steps = [];
-  while (left.length) {
-    left.sort((a, b) => nearest(b, order) - nearest(a, order) || a.localeCompare(b));
-    const next = left.shift();
-    steps.push({ series: order.length + 1, hue: next, minWorstDE00ToPrevious: r2(nearest(next, order)) });
-    order.push(next);
-  }
+  const greedy = (start) => {
+    const left = hues.filter((h) => h !== start);
+    const order = [start];
+    const steps = [];
+    while (left.length) {
+      left.sort((a, b) => nearest(b, order) - nearest(a, order) || a.localeCompare(b));
+      const next = left.shift();
+      steps.push({ series: order.length + 1, hue: next, minWorstDE00ToPrevious: r2(nearest(next, order)) });
+      order.push(next);
+    }
+    const floor = Math.min(...steps.slice(0, CHART_FLOOR_SERIES - 1).map((s) => s.minWorstDE00ToPrevious));
+    return { order, steps, floor };
+  };
+  const starts = hues
+    .filter((h) => !CHART_NOT_FIRST.includes(h))
+    .sort((a, b) => nearest(b, hues) - nearest(a, hues) || a.localeCompare(b));
+  const { order, steps } = starts.map(greedy).reduce((best, c) => (c.floor > best.floor ? c : best));
   // Tail hues are appended, not placed by the greedy step, but get the same number for the record.
   for (const h of CHART_TAIL) {
     steps.push({ series: order.length + 1, hue: h, minWorstDE00ToPrevious: r2(nearest(h, order)) });

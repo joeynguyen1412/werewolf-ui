@@ -55,6 +55,18 @@ How this copy is written:
 
 The language options stay `EN` and `VI` on screen, with names `English` and `Tiếng Việt` in both versions.
 
+### 2.3 Theme panel radius levels (Joey, 2026-10-15)
+
+| English | Tiếng Việt |
+| --- | --- |
+| Radius (group name) | Bo góc |
+| Sharp | Vuông |
+| Default | Mặc định |
+| Round | Mạnh |
+| Pill | Tròn |
+
+The values stay `sharp`, `default`, `round`, `pill` in commands and code.
+
 ## 3. Home page
 
 1. Hero:

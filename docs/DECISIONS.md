@@ -953,3 +953,33 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Joey reports that Textarea and Tokenizer become fully rounded in the pill preset. Both field boxes use `radius-element`, which is 9999px in that preset, so their multiline content crowds the curved edges.
 - Textarea and the wrapping Tokenizer box use the existing `radius-container` role: sharp 6px, default 12px, round 16px and pill 20px. Single-line Input keeps `radius-element`; Tokenizer's individual Tokens keep `radius-full`. No public token, preset value or component API changes.
 - Draft specs and DESIGN.md describe the different field-box radius. Regression checks cover every control size, preserve Input's radius contract and keep Tokenizer's inner pills round. Browser checks cover all four presets, typing, token addition and removal. The fix joins draft PR #156 with before/after screenshots.
+
+## 2026-10-15: build wave corrections (Joey; pending review)
+
+- Wave 1 drops header `collapsible`: Sidebar `collapsible` and the Sidebar brand header already cover collapsing, and no other header was named.
+- Navbar has no Menubar mode. A menubar (`role="menubar"`) is an application menu; Navbar is site navigation with links.
+- Filter chips are a ToggleGroup variant `chip` with `aria-pressed`, not `Token selected`. This closes backlog open question 5.
+- ActionSheet is DropdownMenu rendering as a bottom Sheet below md, not a separate Sheet use.
+- CardInput is a three-field pattern: `autocomplete` `cc-number`, `cc-exp` and `cc-csc`, each with `inputmode="numeric"`, not one Input `format`.
+- InputOTP is one input with `autocomplete="one-time-code"`, not one input per digit, so the platform can fill the code.
+- TypingIndicator is part of MessageList with `role="status"`, not a Spinner variant.
+- Docs only. No token, dependency or component change.
+
+## 2026-10-15: chart series 1 is not red; VI radius labels (Joey; pending review)
+
+- Chart series 1 is never red: it is the color of every single-series chart, and red reads as danger there. The generator (`packages/tokens/src/theme.mjs`, `CHART_NOT_FIRST`) tries every other start hue for the greedy max-min order and keeps the one with the best floor over the first 4 series. The new order is yellow, blue, red, teal, green, orange, purple, pink. The first 4 are the same hues as before, so the floor stays dE00 11.42 (OKLCH) and series 5-8 are unchanged. A test checks that series 1 is not red for every sample accent. This supersedes the order in the 2026-10-04 chart entry; the earlier entry is kept as history.
+- Token change: `tokens/chart-palette.json` order only. No token added, renamed or removed; DESIGN.md and `packages/tokens/README.md` updated in the same PR. Consumers get the new order on their next token build.
+- Theme panel radius labels in Vietnamese become Vuông, Mặc định, Mạnh, Tròn (sharp, default, round, pill). English labels and the values are unchanged.
+
+## 2026-10-15: Wave 1 draft specs and spec schema extension (Joey; pending review)
+
+- Seven draft specs for Wave 1 live in `components/drafts/`: NumberInput, Stepper, Rating, ScrollArea, HoverCard, ContextMenu, BottomNav. The registry build and the docs pages read only `components/*.spec.json` and require a registry component for each, so a draft moves up when its component lands. `apps/docs/test/specs.test.ts` runs every spec check on the drafts too and checks they stay draft and outside the registry.
+- The spec schema gains a prop `type` `object` and an optional `tsType` string for the exact TypeScript type (an object, an array, a union or a signature), and the states `read-only` and `current` (class variants `read-only:` and `data-current:`). Docs show `tsType` in place of `type`. DatePicker `value` and `defaultValue` are now `Date | DateRange`.
+- NumberInput: type text with inputmode decimal, never type number. `formatOptions` takes Intl.NumberFormat options; parsing strips the locale's group separator and maps its decimal separator (from formatToParts). Text that does not parse sets invalid and does not call `onValueChange`; clearing calls `onValueChange(null)`. aria-valuetext is the formatted value. Step buttons stack at the end on a fine pointer and sit side by side at the end on touch, each at least `size-target-min`.
+- Stepper: completed steps are buttons that go back to that step, named "{label}, completed, go back to this step" (VI "{label}, đã xong, quay lại bước này").
+- Rating: `allowHalf` (arrow keys step 0.5); a half star is one icon with its first half filled in `color-warning`, from the right in RTL. Choosing the current value again keeps it. Labels format the number for the locale ("3.5 of 5 stars", "3,5 trên 5 sao").
+- ScrollArea styles the native scrollbar only (`scrollbar-color`); no custom thumb.
+- ContextMenu implements its own touch long press (iOS Safari fires no contextmenu for it), ignores a native contextmenu that follows it, and keeps right click, Shift+F10 and the Menu key. The trigger sets `-webkit-touch-callout: none` and `user-select: none`.
+- BottomNav and Sidebar are separate components with no shared item list. Header `collapsible` is dropped.
+- Sheet spec gains `swipeToDismiss` (default true, side bottom only): close past 25 percent of the height or 80px, or at 0.5 px/ms; otherwise snap back. Spec only; the registry code does not implement it yet.
+- No token added. Safe area, z-index and panel width tokens are a later PR (Designer memo).
