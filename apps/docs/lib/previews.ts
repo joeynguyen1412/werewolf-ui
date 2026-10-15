@@ -471,7 +471,7 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   "number-input": {
-    content: [text("label", "Quantity"), text("defaultValue", "3"), toggle("invalid", false)],
+    content: [text("label", "Quantity"), text("defaultValue", "3")],
     replaces: ["defaultValue", "value", "onValueChange"],
     propDefaults: { min: "0", max: "10" },
     build: (spec, v, lang) => {

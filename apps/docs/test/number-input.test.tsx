@@ -8,6 +8,7 @@ import { afterEach, describe, expect, test, vi } from "vitest"
 import spec from "../../../components/number-input.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { NumberInput } from "@/registry/werewolf/ui/number-input"
+import { controlsFor } from "@/lib/previews"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -233,6 +234,23 @@ describe("NumberInput", () => {
     const id = inputOf(generated).id
     expect(id).not.toBe("")
     for (const button of generated.querySelectorAll("button")) expect(button.getAttribute("aria-controls")).toBe(id)
+  })
+
+  test("step buttons stack on a fine pointer, sit side by side on touch, and keep a size-target-min hit area", () => {
+    const { container } = mount(<NumberInput defaultValue={1} />)
+    const group = container.querySelector('[data-slot="number-input-buttons"]')!
+    for (const name of ["flex-col-reverse", "pointer-coarse:flex-row"]) expect(group.classList.contains(name), name).toBe(true)
+    for (const button of container.querySelectorAll("button")) {
+      for (const name of ["relative", "before:absolute", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)", "pointer-coarse:w-(--size-target-min)"]) {
+        expect(button.classList.contains(name), name).toBe(true)
+      }
+    }
+  })
+
+  test("the docs preview has one control per name, so the props panel has unique keys", () => {
+    const names = controlsFor(numberSpec).map((control) => control.name)
+    expect(names).toContain("invalid")
+    expect(new Set(names).size).toBe(names.length)
   })
 
   test("clicking a step button keeps the formatted display", () => {

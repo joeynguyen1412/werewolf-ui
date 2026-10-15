@@ -37,6 +37,10 @@ const inputClassName = [
 const stepButtonClassName = [
   "rounded-inner text-icon-secondary [&_svg]:text-icon-secondary disabled:text-icon-disabled disabled:[&_svg]:text-icon-disabled transition-control duration-fast ease-standard",
   "hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
+  // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch). On touch the
+  // buttons sit side by side, so each is also size-target-min wide and the two hit areas do not overlap.
+  "relative before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
+  "pointer-coarse:w-(--size-target-min)",
 ].join(" ")
 
 type NativeInputProps = Omit<
