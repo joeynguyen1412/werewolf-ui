@@ -28,6 +28,8 @@ function classCandidates(source: string): string[] {
     .replace(/^import .*$/gm, "")
     // data-slot values are names (card-header), not classes.
     .replace(/data-slot="[^"]*"/g, "")
+    // Inline styles hold token values, not utility classes.
+    .replace(/\bstyle=\{\{[\s\S]*?\}\}/g, "")
   const strings = [...code.matchAll(/(^[ \t]*)?"([^"\n]*)"([ \t]*:)?/gm)].filter((m) => !(m[1] !== undefined && m[3])).map((m) => m[2])
   // Single-quoted and template strings too (cn('p-4'), `gap-2 ${x}`), read after the double-quoted ones are removed so
   // the quotes inside [class*='size-'] don't count. Template interpolations are dropped, not guessed.

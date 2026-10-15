@@ -34,7 +34,7 @@ export type ComponentSpec = {
     /** Bindings that apply only when two or more props have given values at once: { variant: "solid", color: "blue" } */
     compoundVariants?: { when: Record<string, string>; bindings: Bindings }[]
   }
-  /** States that come from a prop instead of the browser: state -> data attribute on the root, e.g. disabled -> data-disabled */
+  /** State selectors the component places on its root or on repeated state-owning parts. */
   stateAttributes?: Record<string, string>
   guidelines?: { do?: string[]; dont?: string[] }
   examples: { title: string; description?: string; code: string }[]
@@ -79,6 +79,8 @@ const PORTALED_PARTS = new Set(["content"])
 const PART_VARIANT: Record<string, string> = {
   root: "",
   icon: "[&_svg]:",
+  // Rating's token colors and states apply to the SVG itself, within each independently stateful star slot.
+  glyph: "",
   hitArea: "before:",
   // Glossy Button: the sheen and inner edges are drawn by a class on the root itself.
   gloss: "",
@@ -200,6 +202,10 @@ export function utilityFor(property: string, token: string): string {
       return `[scrollbar-color:var(--${token})_transparent]`
     case "color":
       return `text-${strip(token, "color-")}`
+    case "fill":
+      return `fill-${strip(token, "color-")}`
+    case "stroke":
+      return `stroke-${strip(token, "color-")}`
     case "border-color":
       return `border-${strip(token, "color-")}`
     case "overlay":
@@ -309,8 +315,8 @@ export function utilityFor(property: string, token: string): string {
 /**
  * Full class for one binding: motion-safe:, then the state, then the part. disabled:[&_svg]:text-icon-disabled.
  * On a wrapper part the state reads the control inside: has-disabled:[&_svg]:text-icon-disabled. A state the
- * component sets as a data attribute on its root (a disabled label has no :disabled) reads that attribute:
- * data-disabled:text-text-disabled on the root, in-data-disabled:text-text-disabled on a part inside it. A part that
+ * component sets as a data attribute on its root or on a repeated state-owning part (where no safe browser selector
+ * exists) reads that attribute: data-disabled:text-text-disabled on the root, in-data-disabled:text-text-disabled on a part inside it. A part that
  * is drawn by the root's own classes, such as its icons or its ::before, reads the attribute on the root without in-,
  * because the class sits on the root itself. A portaled part (content) carries the attribute itself, so it reads it
  * without in- too.
