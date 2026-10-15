@@ -1,5 +1,5 @@
 {
-  "$schema": "../spec.schema.json",
+  "$schema": "./spec.schema.json",
   "name": "context-menu",
   "title": "ContextMenu",
   "description": "A menu that opens at the pointer on right click, on the keyboard context menu keys, or on a touch long press over an area, with the same items, groups, checkbox and radio items, shortcuts and destructive style as DropdownMenu. Every action in it must also be reachable another way.",
@@ -45,7 +45,7 @@
   "anatomy": {
     "root": "ContextMenu: holds open state.",
     "trigger": "ContextMenuTrigger: the area that listens for right click.",
-    "content": "ContextMenuContent: the same floating list as DropdownMenuContent (binds to z-index-popover once the token PR lands).",
+    "content": "ContextMenuContent: the same floating list as DropdownMenuContent, positioned at the pointer or trigger.",
     "item": "ContextMenuItem: same as DropdownMenuItem.",
     "icon": "The leading icon of an item, as in DropdownMenu.",
     "destructive": "A destructive ContextMenuItem, as in DropdownMenu.",
@@ -70,6 +70,11 @@
       "description": "On the trigger: right click shows the browser menu instead.",
       "default": false
     },
+    "asChild": {
+      "type": "boolean",
+      "description": "On the trigger: render the trigger behavior on its only child.",
+      "default": false
+    },
     "longPressDelay": {
       "type": "number",
       "description": "Milliseconds a touch must be held before the menu opens.",
@@ -85,11 +90,13 @@
   "states": [
     "default",
     "highlighted",
-    "disabled"
+    "disabled",
+    "focus-visible"
   ],
   "tokens": {
     "base": {
       "content": {
+        "z-index": "z-index-popover",
         "background-color": "color-background-raised",
         "border-color": "color-border",
         "border-width": "border-width",
@@ -101,12 +108,12 @@
         "transition-duration": "duration-medium",
         "transition-timing-function": "ease-enter"
       },
-      "item": {
+      "root": {
         "height": "size-element-md",
         "border-radius": "radius-item",
         "padding-inline": "spacing-sm",
         "gap": "spacing-sm",
-        "font-size": "font-size-md",
+        "font-size": "font-size-sm",
         "color": "color-text-primary"
       },
       "icon": {
@@ -146,16 +153,23 @@
     },
     "states": {
       "highlighted": {
-        "item": {
+        "root": {
           "overlay": "color-overlay-hover"
         }
       },
       "disabled": {
-        "item": {
+        "root": {
           "color": "color-text-disabled"
         },
         "icon": {
           "color": "color-icon-disabled"
+        }
+      },
+      "focus-visible": {
+        "trigger": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
         }
       }
     }
@@ -173,7 +187,7 @@
   "examples": [
     {
       "title": "File row",
-      "code": "<ContextMenu>\n  <ContextMenuTrigger asChild>\n    <div tabIndex={0} aria-label=\"report.pdf\">report.pdf</div>\n  </ContextMenuTrigger>\n  <ContextMenuContent>\n    <ContextMenuItem>Rename</ContextMenuItem>\n    <ContextMenuSeparator />\n    <ContextMenuItem destructive>Delete</ContextMenuItem>\n  </ContextMenuContent>\n</ContextMenu>"
+      "code": "<div>\n  <div role=\"group\" aria-label=\"File actions\">\n    <Button size=\"sm\" variant=\"outline\">Rename</Button>\n    <Button size=\"sm\" variant=\"outline\">Delete</Button>\n  </div>\n  <ContextMenu>\n    <ContextMenuTrigger asChild>\n      <div role=\"group\" tabIndex={0} aria-label=\"More actions for report.pdf\">report.pdf</div>\n    </ContextMenuTrigger>\n    <ContextMenuContent>\n      <ContextMenuItem>Rename</ContextMenuItem>\n      <ContextMenuSeparator />\n      <ContextMenuItem destructive>Delete</ContextMenuItem>\n    </ContextMenuContent>\n  </ContextMenu>\n</div>"
     }
   ],
   "stateAttributes": {

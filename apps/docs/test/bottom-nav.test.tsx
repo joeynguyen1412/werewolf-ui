@@ -1,0 +1,107 @@
+// @vitest-environment jsdom
+import { act } from "react"
+import { createRoot, type Root } from "react-dom/client"
+import { renderToStaticMarkup } from "react-dom/server"
+import { afterEach, describe, expect, test } from "vitest"
+
+import spec from "../../../components/bottom-nav.spec.json"
+import { parseJsx, renderJsx } from "@/lib/jsx-lite"
+import { scopeComponents } from "@/lib/example-scope"
+import { bindingsFor, type ComponentSpec } from "@/lib/spec"
+import {
+  BottomNav,
+  BottomNavItem,
+  bottomNavClassName,
+  bottomNavIconClassName,
+  bottomNavItemClassName,
+  bottomNavLabelClassName,
+} from "@/registry/werewolf/ui/bottom-nav"
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+const bottomNavSpec = spec as ComponentSpec
+
+function Demo(props: React.ComponentProps<typeof BottomNav>) {
+  return (
+    <BottomNav {...props}>
+      <BottomNavItem href="/" icon={<span>H</span>} activeIcon={<span>HF</span>} label="Home" active />
+      <BottomNavItem href="/search" icon={<span>S</span>} label="Search" />
+      <BottomNavItem href="/inbox" icon={<span>I</span>} label="Inbox" count={3} />
+    </BottomNav>
+  )
+}
+
+describe("BottomNav markup", () => {
+  test("renders a named navigation landmark with an active link and text labels", () => {
+    const out = renderToStaticMarkup(<Demo />)
+    expect(out).toContain('<nav data-slot="bottom-nav" aria-label="Main"')
+    expect(out).toContain('class="fixed inset-x-0 bottom-0 z-sticky')
+    expect(out).toContain('md:hidden')
+    expect(out).toContain('aria-current="page"')
+    expect(out).toContain('data-active="true"')
+    expect(out).toContain("HF")
+    expect(out).toContain('aria-label="Inbox, 3 new"')
+    expect(out).toContain('aria-hidden="true"')
+    expect(out).toContain("Home")
+    expect(out).toContain("Search")
+  })
+
+  test("a controlled href wins over item active defaults", () => {
+    const out = renderToStaticMarkup(<Demo value="/inbox" />)
+    expect(out).toMatch(/<a(?=[^>]*data-slot="bottom-nav-item")(?=[^>]*href="\/inbox")(?=[^>]*aria-current="page")[^>]*>/)
+    expect(out).not.toMatch(/<a(?=[^>]*data-slot="bottom-nav-item")(?=[^>]*href="\/")(?=[^>]*aria-current="page")[^>]*>/)
+  })
+
+  test("every example renders from the component scope", () => {
+    for (const example of bottomNavSpec.examples) {
+      const out = renderToStaticMarkup(<>{renderJsx(parseJsx(example.code), { components: scopeComponents })}</>)
+      expect(out, example.title).toContain('data-slot="bottom-nav"')
+      expect(out, example.title).toContain('aria-current="page"')
+    }
+  })
+})
+
+describe("BottomNav asChild", () => {
+  let container: HTMLDivElement
+  let root: Root
+
+  afterEach(async () => {
+    if (root) await act(async () => root.unmount())
+    container?.remove()
+  })
+
+  test("applies the destination behavior and styles to the supplied link", async () => {
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+    await act(async () =>
+      root.render(
+        <BottomNav>
+          <BottomNavItem href="/search" icon={<span>Search icon</span>} label="Search" asChild>
+            <a href="/search">Router link</a>
+          </BottomNavItem>
+        </BottomNav>
+      )
+    )
+    const link = container.querySelector('a[data-slot="bottom-nav-item"]')
+    expect(link?.getAttribute("href")).toBe("/search")
+    expect(link?.textContent).toContain("Search")
+    expect(link?.textContent).toContain("Search icon")
+  })
+})
+
+describe("BottomNav matches components/bottom-nav.spec.json", () => {
+  test("every bound token is present on its part", () => {
+    const byPart: Record<string, Set<string>> = {
+      root: new Set(bottomNavClassName.split(/\s+/)),
+      item: new Set(bottomNavItemClassName.split(/\s+/)),
+      icon: new Set(bottomNavIconClassName.split(/\s+/)),
+      label: new Set(bottomNavLabelClassName.split(/\s+/)),
+    }
+    const missing = bindingsFor(bottomNavSpec, {})
+      .filter((binding) => !byPart[binding.part]?.has(binding.className))
+      .map((binding) => `${binding.scope} ${binding.part}.${binding.property} = ${binding.token} (expected class ${binding.className})`)
+
+    expect(missing).toEqual([])
+  })
+})

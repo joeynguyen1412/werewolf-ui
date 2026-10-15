@@ -50,6 +50,10 @@ Created (all `status: "draft"`, no registry code, no docs page, no tests yet):
 
 Updated: `components/date-picker.spec.json` (`tsType` `Date | DateRange`), `components/sheet.spec.json` (`swipeToDismiss`, `handleLabel`), `components/spec.schema.json`.
 
+## Implementation status
+
+Pending review in `feat/wave1-components`: ScrollArea, HoverCard, ContextMenu and BottomNav have registry source, active component specs, docs examples and regression tests. Their specs remain `draft` until approval. NumberInput, Stepper and Rating remain draft specs without registry code in this branch. DatePicker range and Sheet swipe are outside this implementation update.
+
 The schema has no field for open questions, so each spec named its questions in `description` or the prop description and pointed here. All were decided 15/10. Default labels (`Increase`, `Main`, status words) have EN and VI copy in the specs (decided 15/10).
 
 ## Sheet `swipeToDismiss` contract (approved, bottom only, default on)

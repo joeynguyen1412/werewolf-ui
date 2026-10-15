@@ -1087,6 +1087,93 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "registry:ui",
+      "title": "ScrollArea",
+      "description": "Scrollable content with a thin themed native scrollbar. Set orientation, type and an optional accessible label.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/scroll-area.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "HoverCard",
+      "description": "Read-only preview content that opens on hover or keyboard focus of a link.",
+      "categories": [
+        "Overlays"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/hover-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "ContextMenu",
+      "description": "Opens a menu at a pointer on right click, a keyboard context key or a touch long press, with the same items as DropdownMenu.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "@radix-ui/react-slot@^1.3.3"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/context-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bottom-nav",
+      "type": "registry:ui",
+      "title": "BottomNav",
+      "description": "A named mobile navigation bar with links, optional counts, and the selected state.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@radix-ui/react-slot@^1.3.3"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/badge"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/bottom-nav.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

@@ -7,6 +7,7 @@ import alertSpec from "@/specs/alert.spec.json"
 import avatarSpec from "@/specs/avatar.spec.json"
 import badgeSpec from "@/specs/badge.spec.json"
 import breadcrumbSpec from "@/specs/breadcrumb.spec.json"
+import bottomNavSpec from "@/specs/bottom-nav.spec.json"
 import buttonSpec from "@/specs/button.spec.json"
 import calendarSpec from "@/specs/calendar.spec.json"
 import cardSpec from "@/specs/card.spec.json"
@@ -14,11 +15,13 @@ import checkboxSpec from "@/specs/checkbox.spec.json"
 import colorPickerSpec from "@/specs/color-picker.spec.json"
 import comboboxSpec from "@/specs/combobox.spec.json"
 import commandSpec from "@/specs/command.spec.json"
+import contextMenuSpec from "@/specs/context-menu.spec.json"
 import datePickerSpec from "@/specs/date-picker.spec.json"
 import dialogSpec from "@/specs/dialog.spec.json"
 import dropdownMenuSpec from "@/specs/dropdown-menu.spec.json"
 import emptyStateSpec from "@/specs/empty-state.spec.json"
 import fieldSpec from "@/specs/field.spec.json"
+import hoverCardSpec from "@/specs/hover-card.spec.json"
 import inputSpec from "@/specs/input.spec.json"
 import kbdSpec from "@/specs/kbd.spec.json"
 import imageSpec from "@/specs/image.spec.json"
@@ -29,6 +32,7 @@ import paginationSpec from "@/specs/pagination.spec.json"
 import popoverSpec from "@/specs/popover.spec.json"
 import progressSpec from "@/specs/progress.spec.json"
 import radioGroupSpec from "@/specs/radio-group.spec.json"
+import scrollAreaSpec from "@/specs/scroll-area.spec.json"
 import selectSpec from "@/specs/select.spec.json"
 import separatorSpec from "@/specs/separator.spec.json"
 import sheetSpec from "@/specs/sheet.spec.json"
@@ -54,6 +58,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   avatar: avatarSpec as ComponentSpec,
   badge: badgeSpec as ComponentSpec,
   breadcrumb: breadcrumbSpec as ComponentSpec,
+  "bottom-nav": bottomNavSpec as ComponentSpec,
   button: buttonSpec as ComponentSpec,
   calendar: calendarSpec as ComponentSpec,
   card: cardSpec as ComponentSpec,
@@ -61,11 +66,13 @@ export const SPECS: Record<string, ComponentSpec> = {
   "color-picker": colorPickerSpec as ComponentSpec,
   combobox: comboboxSpec as ComponentSpec,
   command: commandSpec as ComponentSpec,
+  "context-menu": contextMenuSpec as ComponentSpec,
   "date-picker": datePickerSpec as ComponentSpec,
   dialog: dialogSpec as ComponentSpec,
   "dropdown-menu": dropdownMenuSpec as ComponentSpec,
   "empty-state": emptyStateSpec as ComponentSpec,
   field: fieldSpec as ComponentSpec,
+  "hover-card": hoverCardSpec as ComponentSpec,
   input: inputSpec as ComponentSpec,
   kbd: kbdSpec as ComponentSpec,
   image: imageSpec as ComponentSpec,
@@ -76,6 +83,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   popover: popoverSpec as ComponentSpec,
   progress: progressSpec as ComponentSpec,
   "radio-group": radioGroupSpec as ComponentSpec,
+  "scroll-area": scrollAreaSpec as ComponentSpec,
   select: selectSpec as ComponentSpec,
   separator: separatorSpec as ComponentSpec,
   // Schema tests validate the compound-corner JSON; the intersection preserves its inferred union and the docs interface.

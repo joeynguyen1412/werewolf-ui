@@ -41,6 +41,24 @@ export const usage: Record<string, Usage> = {
     when: ["Find and run actions from a searchable list, inline or in a dialog.", "Let users navigate to a destination by searching its name or keywords."],
     whenNot: ["Pick a form value from a searchable list. Use Combobox.", "A short fixed menu with no search. Use DropdownMenu.", "Registering global shortcuts. Add the handler in your application."],
   },
+  "bottom-nav": {
+    when: ["Show a short list of top-level destinations at the bottom of a small screen."],
+    whenNot: ["Put actions such as Create or Share in the navigation. Use Button.", "Show the same bar next to a visible Sidebar."],
+  },
+  "context-menu": {
+    when: ["Offer the same actions as a visible menu when a user right-clicks, uses a menu key or long-presses an item."],
+    whenNot: ["The only way to reach an action. Keep the same actions available elsewhere.", "An action menu on touch without a long-press affordance. Use DropdownMenu."],
+  },
+  "hover-card": {
+    when: [
+      "Show read-only details about a linked person or item when a mouse user hovers or a keyboard user focuses it.",
+      "Keep the link useful on touch, where tapping follows the destination without opening the preview.",
+    ],
+    whenNot: [
+      "A short label for a control. Use Tooltip.",
+      "A panel with buttons, fields or other controls. Use Popover.",
+    ],
+  },
   accordion: {
     when: [
       "Long pages of questions and answers, or groups of settings the user opens one at a time.",
@@ -305,6 +323,16 @@ export const usage: Record<string, Usage> = {
       "Framing content on all sides. Use Card.",
       "A line under every row of a list or table; rows have their own borders.",
       "Naming a group. Write a heading.",
+    ],
+  },
+  "scroll-area": {
+    when: [
+      "Keep a long list, panel or code block inside a fixed or maximum height while the page stays still.",
+      "Give a scrollable region a thin native scrollbar that follows the current theme.",
+    ],
+    whenNot: [
+      "The whole page should scroll with its content.",
+      "A list is too long to scan and needs search. Use Combobox.",
     ],
   },
   sheet: {
