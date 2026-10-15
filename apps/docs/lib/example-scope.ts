@@ -90,6 +90,7 @@ import {
 } from "@/registry/werewolf/ui/dropdown-menu"
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
 import { Input } from "@/registry/werewolf/ui/input"
+import { NumberInput } from "@/registry/werewolf/ui/number-input"
 import { Label } from "@/registry/werewolf/ui/label"
 import { Metadata, MetadataItem } from "@/registry/werewolf/ui/metadata"
 import {
@@ -251,6 +252,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   FieldDescription: { component: FieldDescription, from: ui("field") },
   FieldError: { component: FieldError, from: ui("field") },
   Input: { component: Input, from: ui("input") },
+  NumberInput: { component: NumberInput, from: ui("number-input") },
   Label: { component: Label, from: ui("label") },
   Metadata: { component: Metadata, from: ui("metadata") },
   MetadataItem: { component: MetadataItem, from: ui("metadata") },
@@ -378,6 +380,8 @@ export const exampleHandlers = {
   viLocale,
   noIcon: null,
   dismissAlert: () => {},
+  guests: 2,
+  setGuests: (_value: number) => {},
   selectCommand: (_value: string) => {},
   commandOpen: false,
   setCommandOpen: (_open: boolean) => {},

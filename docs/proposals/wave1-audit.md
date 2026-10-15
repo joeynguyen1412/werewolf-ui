@@ -1,6 +1,6 @@
 # Wave 1 audit
 
-Status: decided by Joey on 2026-10-15. The audit started from `origin/main` at `4bb3e64` and specs were rebased on `e527b40`; PR #159 is now on `main` at `4a38fde`. z-index, safe-area spacing and panel widths are implemented there. New component specs remain `draft` in `components/drafts/` until their components are in the registry (the registry build requires a component for every spec in `components/`).
+Status: decisions approved by Joey on 2026-10-15, pending Chief of Staff review. The audit started from `origin/main` at `4bb3e64` and specs were rebased on `e527b40`; PR #159 is now on `main` at `4a38fde`, where z-index, safe-area spacing and panel widths are implemented. NumberInput has moved from `components/drafts/` into `components/` with its registry implementation in review PR #161. Other new component specs remain drafts until their components are in the registry (the registry build requires a component for every spec in `components/`).
 
 Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md](../component-backlog.md). Evidence is code and tests on `main`.
 
@@ -8,7 +8,7 @@ Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md
 
 | Item | Backlog requirement | Current implementation | Current spec | Tests and docs | Verdict | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| NumberInput | Quantities with step buttons; `min`, `max`, `step`, `format` | None. No `type="number"` or `inputMode` in `registry/` | None before this audit | None | New, draft spec written; format API decided 15/10 (Q1 to Q3: `formatOptions`, `null` on clear, buttons at the end) | `components/drafts/number-input.spec.json`, `registry/werewolf/ui/input.tsx` |
+| NumberInput | Quantities with step buttons; `min`, `max`, `step`, `format` | `registry/werewolf/ui/number-input.tsx`, text input, locale parsing, keyboard stepping and formatted form value | `components/number-input.spec.json` | `apps/docs/test/number-input.test.tsx`, docs preview | Implemented in a review PR; format API decided 15/10 (Q1 to Q3: `formatOptions`, `null` on clear, buttons at the end) | `registry/werewolf/ui/number-input.tsx`, `registry/werewolf/ui/input.tsx` |
 | Stepper | Steps of a flow in order (not Tabs); `steps`, `current`, `orientation` | None. Progress is a bar, Tabs switch panels | None before | None | New, draft spec written; linkable steps decided 15/10 (Q4: completed steps are buttons) | `components/drafts/stepper.spec.json`, `registry/werewolf/ui/tabs.tsx`, `progress.tsx` |
 | Rating | Listed in wave only, no props | None. RadioGroup has the radio semantics but a different look and no hover preview | None before | None | New (composition of RadioGroup semantics); draft spec written; half steps decided 15/10 (Q5, Q6: half stars yes, no reset to 0) | `components/drafts/rating.spec.json`, `registry/werewolf/ui/radio-group.tsx` |
 | ScrollArea | Scrollable panels with a styled scrollbar; `orientation`, `type` | None. Menus and Sheet use `overflow-y-auto` | None before | None | New, draft spec written; rendering approach decided 15/10 (Q7: native scrollbar styling) | `components/drafts/scroll-area.spec.json`, `registry/werewolf/ui/dropdown-menu.tsx:15`, `sheet.tsx:23` |
@@ -38,9 +38,9 @@ Scope: the Wave 1 row of the "Build waves" section in [docs/component-backlog.md
 
 ## Spec files
 
-Created (all `status: "draft"`, no registry code, no docs page, no tests yet):
+Created (all `status: "draft"` when this audit was written; implemented components move to `components/` with their registry code):
 
-- `components/drafts/number-input.spec.json`
+- `components/number-input.spec.json` (implemented in a review PR)
 - `components/drafts/stepper.spec.json`
 - `components/drafts/rating.spec.json`
 - `components/drafts/scroll-area.spec.json`

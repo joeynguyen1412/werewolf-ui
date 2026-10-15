@@ -1,5 +1,5 @@
 {
-  "$schema": "../spec.schema.json",
+  "$schema": "./spec.schema.json",
   "name": "number-input",
   "title": "NumberInput",
   "description": "A numeric field with stacked step buttons at its end, for quantities, counts and amounts with a known step (cart quantity, guest count, seats). It is a text input (type text, inputmode decimal), never type number, so it can show formatted text such as 1.000 ₫. Use Input for free text, Slider when the exact value matters less than the range.",

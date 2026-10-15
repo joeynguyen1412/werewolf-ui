@@ -559,7 +559,7 @@ The seven requested components below are built in `feat/feedback-command-compone
 | **ScrollArea** | Scrollable panels with a styled scrollbar | `orientation`, `type` |
 | **EmptyState** | No results, first use | `icon`, `title`, `description`, `action` (built, pending review) |
 | **Link** | Underlined text links (dark `text-accent` equals `text-primary`, so links must be underlined) | `variant` (`default` \| `subtle`), `external`, `asChild`; always underlined (built, pending review) |
-| **NumberInput** | Quantities with step buttons | `min`, `max`, `step`, `format`, the Input props |
+| **NumberInput** | Quantities with step buttons | `min`, `max`, `step`, locale-aware `formatOptions`, controlled or uncontrolled value, accessible step buttons (implementation PR in review) |
 | **InputOTP** | One-time codes | `length`, `pattern`, `onComplete` |
 | **FileUpload** (dropzone) | Attachments | `accept`, `multiple`, `maxSize`, `onFilesChange` |
 | **Command** (palette) | Search everything, run actions | inline Command and CommandDialog, search, groups, item actions, disabled results and shortcuts (built, pending review) |

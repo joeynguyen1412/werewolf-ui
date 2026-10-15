@@ -5,11 +5,13 @@
 import * as React from "react"
 
 export type JsxElement = { type: "element"; name: string; props: Record<string, AttrValue>; children: JsxNode[] }
+export type JsxObject = Record<string, string | number | boolean>
 export type JsxNode = JsxElement | { type: "text"; value: string }
-export type AttrValue = string | number | boolean | (string | number)[] | { ref: string } | JsxElement
+export type AttrValue = string | number | boolean | (string | number)[] | { ref: string } | JsxElement | JsxObject
 
-const isRef = (v: AttrValue): v is { ref: string } => typeof v === "object" && !Array.isArray(v) && "ref" in v
-const isElement = (v: AttrValue): v is JsxElement => typeof v === "object" && !Array.isArray(v) && "type" in v
+const isRef = (v: AttrValue): v is { ref: string } =>
+  typeof v === "object" && !Array.isArray(v) && !isElement(v) && Object.keys(v).length === 1 && "ref" in v && typeof v.ref === "string"
+const isElement = (v: AttrValue): v is JsxElement => typeof v === "object" && !Array.isArray(v) && "type" in v && v.type === "element"
 
 export const el = (name: string, props: Record<string, AttrValue | undefined> = {}, ...children: (JsxNode | string | false | null | undefined)[]): JsxElement => ({
   type: "element",
@@ -48,6 +50,44 @@ export function parseJsx(source: string): JsxNode[] {
     return m![0]
   }
 
+  const expressionEnd = (start: number) => {
+    let depth = 0
+    let quote = ""
+    for (let at = start; at < source.length; at += 1) {
+      const char = source[at]
+      if (quote) {
+        if (char === "\\") at += 1
+        else if (char === quote) quote = ""
+        continue
+      }
+      if (char === "\"" || char === "'") quote = char
+      else if (char === "{") depth += 1
+      else if (char === "}" && --depth === 0) return at
+    }
+    return fail("unterminated expression")
+  }
+
+  const objectLiteral = (expression: string): JsxObject | undefined => {
+    const match = /^\{([\s\S]*)\}$/.exec(expression)
+    if (!match) return undefined
+    const body = match[1].trim()
+    const out: JsxObject = {}
+    if (!body) return out
+    for (const entry of body.split(",")) {
+      const pair = /^\s*([A-Za-z_$][\w$]*)\s*:\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|(-?\d+(?:\.\d+)?)|(true|false))\s*$/.exec(entry)
+      if (!pair) return undefined
+      const [, key, doubleQuoted, singleQuoted, numeric, boolean] = pair
+      out[key] = doubleQuoted !== undefined
+        ? doubleQuoted.replace(/\\([\\"'])/g, "$1")
+        : singleQuoted !== undefined
+          ? singleQuoted.replace(/\\([\\"'])/g, "$1")
+          : numeric !== undefined
+            ? Number(numeric)
+            : boolean === "true"
+    }
+    return out
+  }
+
   function attrValue(): AttrValue {
     if (source[i] === '"' || source[i] === "'") {
       const q = source[i++]
@@ -58,19 +98,18 @@ export function parseJsx(source: string): JsxNode[] {
       return v
     }
     if (source[i] !== "{") fail("expected a value")
-    // An element as the value: leadingIcon={<IconSearch size={16} />}
+    const start = i
     i++
     ws()
+    // An element as the value: leadingIcon={<IconSearch size={16} />}
     if (source[i] === "<") {
       const node = element()
       ws()
       if (source[i++] !== "}") fail("expected } after the element")
       return node
     }
-    i--
-    const end = source.indexOf("}", i)
-    if (end < 0) fail("unterminated expression")
-    const expr = source.slice(i + 1, end).trim()
+    const end = expressionEnd(start)
+    const expr = source.slice(start + 1, end).trim()
     i = end + 1
     if (expr === "true") return true
     if (expr === "false") return false
@@ -86,6 +125,8 @@ export function parseJsx(source: string): JsxNode[] {
         return quoted ? quoted[2] : fail(`unsupported array item ${item}`)
       })
     }
+    const object = objectLiteral(expr)
+    if (object) return object
     if (/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/.test(expr)) return { ref: expr }
     return fail(`unsupported expression {${expr}}`)
   }
@@ -156,7 +197,7 @@ const attr = (key: string, v: AttrValue): string =>
         : Array.isArray(v)
           ? `${key}={[${v.map((item) => (typeof item === "string" ? JSON.stringify(item) : item)).join(", ")}]}`
           : typeof v === "object"
-            ? `${key}={${isRef(v) ? v.ref : printJsx([v])}}`
+            ? `${key}={${isRef(v) ? v.ref : isElement(v) ? printJsx([v]) : `{ ${Object.entries(v).map(([name, value]) => `${name}: ${typeof value === "string" ? JSON.stringify(value) : value}`).join(", ")} }`}}`
             : `${key}={false}`
 
 /** Text-only elements stay on one line, so printed examples read the way people write JSX by hand. */
@@ -187,12 +228,12 @@ export function renderJsx(nodes: JsxNode[], scope: Scope): React.ReactNode[] {
     for (const [k, v] of Object.entries(n.props)) {
       if (typeof v !== "object" || Array.isArray(v)) props[k] = v
       else if (isElement(v)) props[k] = renderJsx([v], scope)[0]
-      else {
+      else if (isRef(v)) {
         // A ref is a name from the scope ({open}) or a field of one ({user.name}).
         const [root, ...path] = v.ref.split(".")
         if (!scope.values || !(root in scope.values)) throw new Error(`{${v.ref}} is not in the example scope`)
         props[k] = path.reduce<unknown>((obj, key) => (obj as Record<string, unknown> | undefined)?.[key], scope.values[root])
-      }
+      } else props[k] = v
     }
     return React.createElement(type, props, ...renderJsx(n.children, scope))
   })
