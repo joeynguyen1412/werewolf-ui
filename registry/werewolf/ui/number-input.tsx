@@ -40,7 +40,8 @@ const stepButtonClassName = [
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch). On touch the
   // buttons sit side by side, so each is also size-target-min wide and the two hit areas do not overlap.
   "relative before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-  "pointer-coarse:w-(--size-target-min)",
+  // Stacked on a fine pointer, the two buttons share the field height so neither spills past the border.
+  "h-auto min-h-0 flex-1 pointer-coarse:h-full pointer-coarse:flex-none pointer-coarse:w-(--size-target-min)",
 ].join(" ")
 
 type NativeInputProps = Omit<
@@ -433,7 +434,7 @@ function NumberInput({
       />
       {trailingText != null && <span data-slot="number-input-trailing" className="shrink-0">{trailingText}</span>}
       {showStepButtons && !readOnly && (
-        <span data-slot="number-input-buttons" className="flex flex-col-reverse pointer-coarse:flex-row">
+        <span data-slot="number-input-buttons" className="flex h-full flex-col-reverse pointer-coarse:flex-row">
           {renderStepButton(-1)}
           {renderStepButton(1)}
         </span>
