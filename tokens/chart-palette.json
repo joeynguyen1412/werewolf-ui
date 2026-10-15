@@ -1,8 +1,8 @@
 {
-  "$description": "Chart series order, CVD-optimised by the theme generator (packages/tokens/src/theme.mjs). Gray is excluded (reserved for \"other\" / no data); series 1 is never red, because a single-series chart would read as danger (the generator tries every other start and keeps the best floor over the first 4); pink is appended as series 8 after the greedy order; red and green are never adjacent. Order = greedy max-min of the worst-case CIEDE2000 between color-<hue> solids under normal, protan, deutan and tritan vision (Machado 2009, severity 1) in both modes. Achieved floor for the first 4 series: dE00 11.42 (yellow vs teal) on the OKLCH values, 11.54 on the shipped hex; tested >= 10. Series 5-8 drop to 5.25 / 2.24 / 1.45 / 4.42 (series 8 is pink, nearest to teal; 4.45 on the shipped hex), so use more than 4 series only with labels or patterns.",
+  "$description": "Chart series order, CVD-optimised by the theme generator (packages/tokens/src/theme.mjs). Gray is excluded (reserved for \"other\" / no data); series 1 is never red, because a single-series chart would read as danger (the generator tries every other start and keeps the best floor over the first 4), and series 1 must reach WCAG 3:1 on background-page and background-surface in both modes, so yellow (2.90:1 on the light surface) moves to series 2 and blue leads (same first 4 hues); pink is appended as series 8 after the greedy order; red and green are never adjacent. Order = greedy max-min of the worst-case CIEDE2000 between color-<hue> solids under normal, protan, deutan and tritan vision (Machado 2009, severity 1) in both modes. Achieved floor for the first 4 series: dE00 11.42 (yellow vs teal) on the OKLCH values, 11.54 on the shipped hex; tested >= 10. Series 5-8 drop to 5.25 / 2.24 / 1.45 / 4.42 (series 8 is pink, nearest to teal; 4.45 on the shipped hex), so use more than 4 series only with labels or patterns.",
   "order": [
-    "yellow",
     "blue",
+    "yellow",
     "red",
     "teal",
     "green",

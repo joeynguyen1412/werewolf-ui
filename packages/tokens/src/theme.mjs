@@ -237,6 +237,11 @@ export const CHART_TAIL = ['pink'];
 // (Joey, 2026-10-15). The start is the allowed hue whose greedy order keeps the best floor over the first 4 series;
 // red is still placed by the same max-min rule from series 2 on.
 export const CHART_NOT_FIRST = ['red'];
+// Series 1 also has to read as a graphic on the surfaces: WCAG 3:1 against background-page and background-surface
+// in both modes (Designer, 2026-10-15). A hue whose solid misses that in either mode is skipped as the start, the
+// same way red is; it is still placed from series 2 on.
+export const CHART_FIRST_MIN_CONTRAST = 3;
+export const CHART_FIRST_BACKGROUNDS = ['page', 'surface'];
 const CHART_FLOOR_SERIES = 4;
 export const STATUS = { danger: 'red', success: 'green', warning: 'yellow', info: 'blue' };
 /**
@@ -547,6 +552,17 @@ export function chartAnalysis(tokens) {
     .filter((h) => !CHART_NOT_FIRST.includes(h))
     .sort((a, b) => nearest(b, hues) - nearest(a, hues) || a.localeCompare(b));
   const { order, steps } = starts.map(greedy).reduce((best, c) => (c.floor > best.floor ? c : best));
+  // Series 1 must keep 3:1 on the surfaces. If the greedy start misses it, the first hue of the same first-4 set
+  // that passes moves to the front: the set (and so its dE00 floor) is unchanged, only series 1 changes.
+  const readsOnSurfaces = (h) => ['light', 'dark'].every((m) => CHART_FIRST_BACKGROUNDS.every((b) =>
+    wcag(tokens[m][h], tokens[m][`background-${b}`]) >= CHART_FIRST_MIN_CONTRAST));
+  if (!readsOnSurfaces(order[0])) {
+    const i = order.slice(0, CHART_FLOOR_SERIES).findIndex((h) => readsOnSurfaces(h) && !CHART_NOT_FIRST.includes(h));
+    if (i < 0) throw new Error('chart: no hue in the first 4 series reads 3:1 on the surfaces for series 1');
+    order.unshift(...order.splice(i, 1));
+    for (let k = 1; k < CHART_FLOOR_SERIES; k++)
+      steps[k - 1] = { series: k + 1, hue: order[k], minWorstDE00ToPrevious: r2(nearest(order[k], order.slice(0, k))) };
+  }
   // Tail hues are appended, not placed by the greedy step, but get the same number for the record.
   for (const h of CHART_TAIL) {
     steps.push({ series: order.length + 1, hue: h, minWorstDE00ToPrevious: r2(nearest(h, order)) });
