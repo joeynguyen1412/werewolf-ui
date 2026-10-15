@@ -62,6 +62,9 @@ const WEEK_START = { "0": "Sunday", "1": "Monday" }
 const SIDE_OFFSET = { "4": "4 px", "8": "8 px", "12": "12 px" } // spacing-xs, spacing-sm, spacing-md
 
 export const PREVIEW_LABELS: Record<string, Record<string, Record<string, string>>> = {
+  "context-menu": { items: { actions: "Actions", checkbox: "Checkbox items", radio: "Radio items" } },
+  "hover-card": { sideOffset: SIDE_OFFSET, openDelay: { "0": "0 ms", "200": "200 ms", "600": "600 ms" }, closeDelay: { "100": "100 ms", "300": "300 ms", "600": "600 ms" } },
+  "bottom-nav": { destinations: { "3": "3 destinations", "4": "4 destinations", "5": "5 destinations" } },
   rating: { display: { false: "Input", true: "Display" } },
   sidebar: { variant: { default: "Default", panel: "Panel with logo" } },
   "toggle-group": {
@@ -126,7 +129,7 @@ const text = (name: string, value: string): Control => ({ name, kind: "text", de
 const toggle = (name: string, value: boolean): Control => ({ name, kind: "switch", default: value, source: "content" })
 const choice = (name: string, options: string[], value: string): Control => ({ name, kind: "select", options, default: value, source: "content" })
 
-const icon = (name: string, size: number) => el(name, { size, weight: "regular" })
+const icon = (name: string, size: number) => el(name, { size })
 
 // A self-made illustration in apps/docs/public, so the photo switch never loads a stock photo or a real person.
 export const AVATAR_SAMPLE_SRC = "/preview/avatar.svg"
@@ -142,6 +145,72 @@ const hexColor = (digits: string) => `#${digits}`
 const SAMPLE_COLOR = hexColor("7c5cff")
 
 const TEMPLATES: Record<string, Template> = {
+  "context-menu": {
+    content: [choice("items", ["actions", "checkbox", "radio"], "actions")],
+    build: (spec, v) => {
+      const attrs = propAttrs(spec, v)
+      const actions = [el("ContextMenuItem", { leadingIcon: icon("IconPencil", 16), shortcut: "F2" }, "Rename"),
+        el("ContextMenuItem", { disabled: true, leadingIcon: icon("IconCopy", 16) }, "Duplicate"),
+        el("ContextMenuSeparator"), el("ContextMenuItem", { destructive: true, leadingIcon: icon("IconTrash", 16) }, "Delete")]
+      const items = v.items === "checkbox"
+        ? [el("ContextMenuLabel", {}, "View"), el("ContextMenuCheckboxItem", { checked: { ref: "menuPinned" }, onCheckedChange: { ref: "setMenuPinned" } }, "Pin to top"), ...actions]
+        : v.items === "radio"
+          ? [el("ContextMenuLabel", {}, "Sort by"), el("ContextMenuRadioGroup", { value: { ref: "menuSort" }, onValueChange: { ref: "setMenuSort" } },
+            el("ContextMenuRadioItem", { value: "name" }, "Name"), el("ContextMenuRadioItem", { value: "date" }, "Date")), ...actions]
+          : actions
+      return [el("div", { className: "flex w-64 max-w-full flex-col gap-md" },
+        el("div", { role: "group", "aria-label": "File actions", className: "flex gap-sm" },
+          el("Button", { size: "sm", variant: "outline" }, "Rename"), el("Button", { size: "sm", variant: "outline" }, "Delete")),
+        el("ContextMenu", { modal: attrs.modal, longPressDelay: toNumber(attrs.longPressDelay) },
+          el("ContextMenuTrigger", { disabled: attrs.disabled, className: "flex min-h-28 flex-col justify-center gap-sm rounded-container border border-dashed border-border px-lg py-xl", "aria-label": "More actions for report.pdf" },
+            el("p", { className: "text-sm font-medium text-text-primary" }, "report.pdf"),
+            el("p", { className: "text-xs text-text-secondary" }, "Right click, long press or Shift+F10")),
+          el("ContextMenuContent", { "aria-label": "File actions", loop: attrs.loop, avoidCollisions: attrs.avoidCollisions }, ...items)))]
+    },
+  },
+  "hover-card": {
+    content: [text("name", "Khanh Nguyen"), text("description", "Product designer building thoughtful tools.")],
+    build: (spec, v) => {
+      const attrs = propAttrs(spec, v)
+      return [el("HoverCard", { ...controlled(attrs.open), defaultOpen: attrs.defaultOpen, openDelay: toNumber(attrs.openDelay), closeDelay: toNumber(attrs.closeDelay) },
+        el("HoverCardTrigger", { asChild: true }, el("Link", { href: "#profile" }, String(v.name) || "Khanh Nguyen")),
+        el("HoverCardContent", { side: attrs.side, align: attrs.align, sideOffset: toNumber(attrs.sideOffset), alignOffset: toNumber(attrs.alignOffset), avoidCollisions: attrs.avoidCollisions },
+          el("div", { className: "flex items-start gap-md" },
+            el("Avatar", { alt: "", size: "lg" }, "KN"),
+            el("div", { className: "flex flex-col gap-xs" },
+              el("p", { className: "text-sm font-medium" }, String(v.name)),
+              el("p", { className: "text-sm text-text-secondary" }, String(v.description))))))]
+    },
+  },
+  "bottom-nav": {
+    content: [choice("destinations", ["3", "4", "5"], "3"), toggle("badges", true)],
+    propDefaults: { count: "3" },
+    build: (_spec, v) => {
+      const destinations = [["home", "Home", "IconHome"], ["search", "Search", "IconSearch"], ["inbox", "Inbox", "IconInbox"], ["projects", "Projects", "IconLayoutGrid"], ["profile", "Profile", "IconUser"]]
+      return [el("div", { className: "w-80 max-w-full overflow-hidden rounded-container border border-border bg-background-surface" },
+        el("div", { className: "flex flex-col gap-xs p-lg" }, el("p", { className: "text-sm font-medium" }, "Your workspace"), el("p", { className: "text-xs text-text-secondary" }, "Choose a destination below.")),
+        el("BottomNav", { label: "Main", value: { ref: "destination" } },
+          ...destinations.slice(0, Number(v.destinations) || 3).map(([id, label, glyph]) => el("BottomNavItem", {
+            href: `#${id}`, label, icon: icon(glyph, 20), activeIcon: id === "home" ? icon("IconHomeFilled", 20) : undefined,
+            count: id === "inbox" && v.badges === true ? toNumber(String(v.count)) : undefined, onClick: { ref: "selectDestination" },
+          }))))]
+    },
+  },
+  "scroll-area": {
+    content: [],
+    propDefaults: { label: "Recent activity" },
+    build: (spec, v) => {
+      const attrs = propAttrs(spec, v)
+      const horizontal = v.orientation === "horizontal"
+      const both = v.orientation === "both"
+      const rows = Array.from({ length: horizontal ? 6 : 12 }, (_, index) => el("div", {
+        className: horizontal ? "w-40 shrink-0 rounded-container border border-border bg-background-surface p-md" : "border-b border-border px-md py-md",
+      }, el("p", { className: "text-sm font-medium" }, `Project ${String(index + 1).padStart(2, "0")}`),
+      el("p", { className: "text-xs text-text-secondary" }, both ? "Updated workspace settings and shared the latest design with your team." : "Updated just now")))
+      return [el("ScrollArea", { orientation: attrs.orientation, type: attrs.type, label: String(v.label) || "Recent activity", className: "h-48 w-64 max-w-full rounded-container border border-border" },
+        el("div", { className: horizontal ? "flex gap-md p-md" : both ? "w-160" : "min-w-0" }, ...rows))]
+    },
+  },
   alert: {
     content: [text("title", "Upload complete"), text("body", "Your files are ready to share."), toggle("icon", true), toggle("action", false)],
     replaces: ["title", "icon", "action"],
@@ -1155,6 +1224,10 @@ export const hasPreview = (name: string) => name in TEMPLATES
 // - colSpan: the preview table has no cell to span.
 // required stays on Field and Label, which show it with a marker; input type stays (password and number look different).
 export const PANEL_HIDDEN: Record<string, Set<string>> = {
+  "context-menu": new Set(["asChild", "modal", "destructive", "inset", "shortcut", "value"]),
+  "hover-card": new Set(["asChild", "defaultOpen", "open"]),
+  "bottom-nav": new Set(["label", "value", "href", "active", "asChild"]),
+  "scroll-area": new Set(["tabIndex", "className"]),
   alert: new Set(["dismissLabel"]),
   toggle: new Set(["pressed"]),
   "toggle-group": new Set(["value", "defaultValue", "loop"]),
@@ -1192,7 +1265,7 @@ export function controlsFor(spec: ComponentSpec): Control[] {
     .filter((c) => !hidden?.has(c.name) && !t?.replaces?.includes(c.name))
     .map((c) => withLabels(spec, c))
     .map((c) => (t?.propDefaults && c.name in t.propDefaults ? ({ ...c, default: t.propDefaults[c.name] } as Control) : c))
-  return [...props, ...(t?.content ?? [])]
+  return [...props, ...(t?.content ?? []).map((c) => withLabels(spec, c))]
 }
 
 export const defaultValues = (controls: Control[]): Values => Object.fromEntries(controls.map((c) => [c.name, c.default]))
@@ -1271,7 +1344,7 @@ export function visualEnums(spec: ComponentSpec): [string, PropSpec][] {
   if (!hasPreview(spec.name)) return []
   return Object.entries(spec.props).filter(
     ([name, p]) =>
-      p.type === "enum" && !NATIVE_ENUMS.has(name) && !HIDDEN_ENUMS[spec.name]?.has(name) && (p.values?.length ?? 0) > 0
+      p.type === "enum" && (!NATIVE_ENUMS.has(name) || (spec.name === "scroll-area" && name === "type")) && !HIDDEN_ENUMS[spec.name]?.has(name) && (p.values?.length ?? 0) > 0
   )
 }
 
@@ -1317,8 +1390,14 @@ export function previewCode(tree: JsxNode[]): string {
   const roots = new Set([...refsIn(tree)].map((ref) => ref.split(".")[0]))
   const stepSets = Object.keys(sampleSteps).filter((name) => roots.has(name))
   const stepIcons = stepSets.flatMap((name) => sampleSteps[name].flatMap((step) => (step.icon ? [step.icon] : [])))
-  const usesState = roots.has("open") || roots.has("commandOpen") || roots.has("openCommand")
+  const usesState = roots.has("open") || roots.has("commandOpen") || roots.has("openCommand") || roots.has("destination") || roots.has("menuPinned") || roots.has("menuSort")
   const setup = [
+    ...(roots.has("destination") ? [
+      'const [destination, setDestination] = useState("#home")',
+      'const selectDestination = (event: MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); setDestination(event.currentTarget.getAttribute("href") ?? "#home") }',
+    ] : []),
+    ...(roots.has("menuPinned") ? ['const [menuPinned, setMenuPinned] = useState(false)'] : []),
+    ...(roots.has("menuSort") ? ['const [menuSort, setMenuSort] = useState("name")'] : []),
     ...(roots.has("user") ? [`const user = { name: ${JSON.stringify(sampleUser.name)} }`] : []),
     ...(roots.has("photo") ? [`const photo = ${JSON.stringify(samplePhoto, null, 2).replace(/"(\w+)":/g, "$1:")}`] : []),
     ...(roots.has("open") ? [`const [open, setOpen] = useState(true)`] : []),
@@ -1335,7 +1414,7 @@ export function previewCode(tree: JsxNode[]): string {
   ]
   return [
     ...(roots.has("viLocale") ? ['import { vi as viLocale } from "react-day-picker/locale"'] : []),
-    ...(usesState ? ['import { useState } from "react"'] : []),
+    ...(usesState ? [roots.has("destination") ? 'import { useState, type MouseEvent } from "react"' : 'import { useState } from "react"'] : []),
     ...importsFor([...namesIn(tree), ...stepIcons]), "", ...(setup.length ? [...setup, ""] : []), printJsx(tree),
   ].join("\n")
 }

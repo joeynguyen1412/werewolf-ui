@@ -4,10 +4,11 @@ import * as React from "react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
-const scrollAreaRootClassName = "relative overflow-hidden"
+// A grid track stays within max-height even when the root has no explicit height.
+const scrollAreaRootClassName = "relative grid min-h-0 grid-rows-[minmax(0,1fr)] overflow-hidden"
 
 const scrollAreaViewportClassName = [
-  "h-full w-full outline-hidden focus-visible:focus-ring",
+  "min-h-0 w-full outline-hidden focus-visible:focus-ring",
   "[scrollbar-width:thin] [scrollbar-color:var(--color-border-strong)_transparent]",
 ].join(" ")
 

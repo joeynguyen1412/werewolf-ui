@@ -1019,6 +1019,15 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Step state names are included in accessible text. Error status overrides a step's computed visual state while the current index remains identified with `aria-current`.
 - Completed state uses `data-completed` styling, not `aria-checked`, because a flow step is not a checkable control. The spec schema and token binding helper recognize this component state.
 
+## 2026-10-15: restore four Wave 1 component previews (Joey; pending review)
+
+- Joey reports broken rendering for ContextMenu, HoverCard, BottomNav and ScrollArea on both the component index and detail pages, and requests one draft PR with practical examples and API coverage. All four registry components already exist on main; the missing preview templates leave their cards empty and remove the detail playground entirely.
+- The docs add templates for all four. ContextMenu demonstrates actions, checkbox and radio items, disabled entries, destructive styling and shortcut hints, with visible alternative actions. HoverCard keeps a real link and read-only profile preview, with side, alignment and delay controls. BottomNav demonstrates three to five destinations, counts and local selection. ScrollArea uses enough content to overflow vertical, horizontal and both axes.
+- Embedded BottomNav examples use `relative md:block` to stay inside their documentation cell and remain visible on desktop. Copied demo code includes those classes and the guidelines explain removing them for an application's fixed mobile bar. Registry positioning and breakpoint behavior stay unchanged.
+- Draft specs document the existing compound-part props and native event contracts. Remove the duplicate BottomNav label entry, fix the HoverCard Avatar example to use alt and initials, and remove the unsupported ContextMenu submenu keyboard claim. Stateful menu and navigation examples own state per demo and include their setup in copied preview code.
+- Browser review also reproduces a ScrollArea layout bug: with only max-height, h-full on the viewport resolves to its full content height and the outer box clips it without a scroll range. A minmax(0,1fr) grid track and a min-height-zero viewport keep both fixed-height and max-height regions scrollable. Short content keeps its natural height.
+- No registry API, token, seed or dependency change. Specs remain draft, pending Chief of Staff review.
+
 ## 2026-10-15: Stepper redesign: filled indicators, size, icons, vertical alignment (pending review)
 
 - Indicators lose their outline. They are filled circles in the same roles as Progress: upcoming `color-background-gray` with `color-text-gray`, current and completed `color-accent` with `color-text-on-accent` and `color-icon-on-accent`, error `color-background-danger` with `color-text-danger`. Completed steps keep the check and error steps the warning icon.

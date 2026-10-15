@@ -20,7 +20,7 @@ describe("ScrollArea markup", () => {
       </ScrollArea>
     )
 
-    expect(out).toContain('data-slot="scroll-area" class="relative overflow-hidden h-72"')
+    expect(out).toContain('data-slot="scroll-area" class="relative grid min-h-0 grid-rows-[minmax(0,1fr)] overflow-hidden h-72"')
     expect(out).toContain('data-slot="scroll-area-viewport" data-orientation="vertical" data-type="auto" role="region" aria-label="Members"')
     expect(out).toContain('tabindex="0"')
     expect(out).toContain("scrollbar-width:thin")
@@ -49,7 +49,7 @@ describe("ScrollArea markup", () => {
 
   test("className customizes the outer box", () => {
     const out = renderToStaticMarkup(<ScrollArea className="w-1/2">Content</ScrollArea>)
-    expect(out).toContain('class="relative overflow-hidden w-1/2"')
+    expect(out).toContain('class="relative grid min-h-0 grid-rows-[minmax(0,1fr)] overflow-hidden w-1/2"')
   })
 })
 

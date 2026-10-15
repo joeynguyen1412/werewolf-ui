@@ -92,6 +92,8 @@ npm run build:cli      # build the CLI
 npm run test:consumers # CLI consumer suite
 ```
 
+CI does not run automatically. `npm install` sets `git config core.hooksPath .githooks`, so a pre-push hook runs the CLI build, tests and docs typecheck before every push. Paste the local results (tests passed, typecheck, build) into the PR description. Never push with `--no-verify`.
+
 ## Roadmap
 
 Planned build waves from [docs/component-backlog.md](docs/component-backlog.md). None of these are shipped yet.

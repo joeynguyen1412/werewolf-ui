@@ -27,7 +27,7 @@
   "anatomy": {
     "root": "HoverCard: holds open state, renders nothing.",
     "trigger": "HoverCardTrigger: a link, usually Link with asChild.",
-    "content": "HoverCardContent: the read-only raised floating card, 320px wide by default, above other popovers."
+    "content": "HoverCardContent: read-only floating card, 320px wide by default, on the popover stacking layer."
   },
   "props": {
     "open": {
@@ -41,7 +41,8 @@
     },
     "onOpenChange": {
       "type": "function",
-      "description": "Called when it opens or closes."
+      "description": "Called when it opens or closes.",
+      "tsType": "(open: boolean) => void"
     },
     "openDelay": {
       "type": "number",
@@ -62,7 +63,7 @@
         "left"
       ],
       "default": "bottom",
-      "description": "Preferred side; flips when there is no room."
+      "description": "On HoverCardContent: preferred side; flips when there is no room."
     },
     "align": {
       "type": "enum",
@@ -72,12 +73,33 @@
         "end"
       ],
       "default": "center",
-      "description": "Alignment along the trigger."
+      "description": "On HoverCardContent: alignment along the trigger."
     },
     "sideOffset": {
       "type": "number",
-      "description": "Distance from the trigger in px.",
+      "description": "On HoverCardContent: distance from the trigger in px.",
       "default": 4
+    },
+    "asChild": {
+      "type": "boolean",
+      "description": "On HoverCardTrigger: apply hover and focus behavior to one real link child. Use true for Link or a.",
+      "default": false
+    },
+    "alignOffset": {
+      "type": "number",
+      "description": "On HoverCardContent: offset along the alignment axis in px.",
+      "default": 0
+    },
+    "avoidCollisions": {
+      "type": "boolean",
+      "description": "On HoverCardContent: shift or flip the preview to keep it in the viewport.",
+      "default": true
+    },
+    "collisionPadding": {
+      "type": "object",
+      "description": "On HoverCardContent: minimum distance from viewport edges in px.",
+      "tsType": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+      "default": 8
     }
   },
   "slots": {
@@ -126,7 +148,16 @@
   "examples": [
     {
       "title": "User preview",
-      "code": "<HoverCard>\n  <HoverCardTrigger asChild>\n    <Link href=\"/u/khanh\">@khanh</Link>\n  </HoverCardTrigger>\n  <HoverCardContent>\n    <Avatar name=\"Khanh\" />\n    <p>Product designer</p>\n  </HoverCardContent>\n</HoverCard>"
+      "code": "<HoverCard>\n  <HoverCardTrigger asChild>\n    <Link href=\"#khanh\">Khanh Nguyen</Link>\n  </HoverCardTrigger>\n  <HoverCardContent>\n    <div className=\"flex items-start gap-md\">\n      <Avatar alt=\"\" size=\"lg\">KN</Avatar>\n      <div className=\"flex flex-col gap-xs\">\n        <p className=\"text-sm font-medium\">Khanh Nguyen</p>\n        <p className=\"text-sm text-text-secondary\">Product designer</p>\n      </div>\n    </div>\n  </HoverCardContent>\n</HoverCard>"
+    },
+    {
+      "title": "Project preview",
+      "code": "<HoverCard>\n  <HoverCardTrigger asChild><Link href=\"#workspace\">Workspace</Link></HoverCardTrigger>\n  <HoverCardContent side=\"right\" align=\"start\">\n    <p className=\"text-sm font-medium\">Workspace</p>\n    <p className=\"text-sm text-text-secondary\">Shared files and project notes for your team.</p>\n    <Badge>Private</Badge>\n  </HoverCardContent>\n</HoverCard>"
+    },
+    {
+      "title": "Short delay",
+      "description": "The card opens after 200ms and closes after 100ms. A touch tap still follows the link.",
+      "code": "<HoverCard openDelay={200} closeDelay={100}>\n  <HoverCardTrigger asChild><Link href=\"#report\">Quarterly report</Link></HoverCardTrigger>\n  <HoverCardContent side=\"top\" align=\"end\" sideOffset={8}>\n    <p className=\"text-sm font-medium\">Quarterly report</p>\n    <p className=\"text-sm text-text-secondary\">Review the latest project updates before opening the document.</p>\n  </HoverCardContent>\n</HoverCard>"
     }
   ]
 }

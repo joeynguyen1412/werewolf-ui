@@ -47,11 +47,12 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `skills/werewolf-design/SKILL.md` | Composition rules for agents, shipped to users (DESIGN.md 15) | Pending review |
 | `components/spec.schema.json` | JSON Schema for component specs | Approved (Joey, 2026-10-14); specs stay draft |
 | `components/<name>.spec.json` | Component specs: props, anatomy, states, token bindings, a11y, examples | One per registry component, all `draft` |
-| `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils` and all existing component files, including `separator`, `skeleton`, `spinner`, `progress`, `popover`, `dropdown-menu`, `sheet`, `slider`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `table-selection`, `tokenizer`, `combobox`, `metadata`, `color-picker` and `stepper`, exist on the verified `origin/main`; NumberInput is in a separate review PR, not on main |
+| `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils` and all existing component files, including `separator`, `skeleton`, `spinner`, `progress`, `popover`, `dropdown-menu`, `sheet`, `slider`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `table-selection`, `tokenizer`, `combobox`, `metadata`, `color-picker` and `stepper`, exist on the verified `origin/main`; NumberInput and the Wave 1 components ScrollArea, HoverCard, ContextMenu, BottomNav and Rating are on main at `b32ec40` |
 | `components.json` | Install config, declares the live `@werewolf` registry (`https://werewolf-ui.vercel.app/r/{name}.json`) | Done |
 | `registry/werewolf/ui/calendar.tsx`, `date-picker.tsx`, `sidebar.tsx` | Calendar, DatePicker (two components, two docs pages, single date or range with `mode`) and Sidebar navigation, with behavioral regression tests | Approved for the alpha (Joey, 2026-10-14) |
 | `registry/werewolf/ui/alert.tsx`, `kbd.tsx`, `toggle.tsx`, `toggle-group.tsx`, `link.tsx`, `empty-state.tsx`, `command.tsx` | Seven new registry components with draft specs, docs and regression tests | On `main`; approved for the alpha (Joey, 2026-10-14) |
-| `registry/werewolf/ui/rating.tsx`, `components/rating.spec.json` | Accessible star rating input and display with whole or half steps | Pending review in this Wave 1 pull request |
+| `registry/werewolf/ui/rating.tsx`, `components/rating.spec.json` | Accessible star rating input and display with whole or half steps | On `main` at `b32ec40`; spec stays draft |
+| `registry/werewolf/ui/context-menu.tsx`, `hover-card.tsx`, `bottom-nav.tsx`, `scroll-area.tsx` | Wave 1 components, draft specs and docs pages | On `main` at `b32ec40`; card previews, playgrounds and expanded examples are pending review in this fix |
 | `apps/docs/` | Next.js docs (`/components/<name>`, `/tokens`), serves the registry at `/r/<name>.json`, registry and spec tests | Approved (Joey, 2026-10-14); CLI as the primary installation path across EN/VI pages and agent Markdown is pending review |
 
 Not in the repo yet: `.cursor/rules`.
@@ -74,7 +75,7 @@ node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out
 npm run dev                              # docs at http://localhost:3100 (builds tokens, registry and theme variants first)
 ```
 
-CI on pull requests and `main` runs only the `test` job. The consumer matrix (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) is expensive and runs only from the Publish workflow or by hand: Actions, **Consumers**, Run workflow. Run it by hand after a change to CLI runtime, path or process code.
+CI does not run automatically (see Workflow). The CI workflow runs only by hand: Actions, **CI**, Run workflow. The consumer matrix (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) is expensive and runs only from the Publish workflow or by hand: Actions, **Consumers**, Run workflow. Run it by hand after a change to CLI runtime, path or process code.
 
 Build output goes to `dist/tokens/` (git-ignored, never commit it):
 
@@ -192,7 +193,10 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 4. Commit messages: Conventional Commits with a scope where it helps, for example `feat(tokens): ...`, `docs(color): ...`, `chore(tokens): ...`.
 5. Open a draft PR. In the body say what changed, which tests ran with the pass count, what is still open, and "Do not merge before Chief of Staff review". Say if the PR is stacked on another branch.
 6. Chief of Staff reviews. Joey merges. Agents do not merge their own PRs.
-7. Record team decisions in `docs/DECISIONS.md` (append under a dated heading). Do not rewrite past entries.
+7. CI does not run automatically on pull requests or pushes. Before merge, every PR description must paste local results: tests passed count (`npm test`), docs typecheck (`npm run typecheck -w @werewolf-ui/docs`) and build (`npm run build:cli`, plus `npm run build:tokens` when tokens change).
+8. Install the pre-push hook once per clone or worktree: `git config core.hooksPath .githooks` (`npm ci` and `npm install` also set it through the `prepare` script). The hook runs `npm run build:cli`, `npm test` and the docs typecheck before every push.
+9. Never use `--no-verify` (or any other way to skip the hook). If the hook fails, fix the failure.
+10. Record team decisions in `docs/DECISIONS.md` (append under a dated heading). Do not rewrite past entries.
 
 ## Status
 

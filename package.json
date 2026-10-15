@@ -11,7 +11,9 @@
     "test:consumers": "npm run build:cli && node --test packages/cli/consumers/suite.mjs",
     "build:tokens": "npm run build -w @werewolf-ui/tokens",
     "dev": "npm run dev -w @werewolf-ui/docs",
-    "test": "npm test --workspaces --if-present"
+    "test": "npm test --workspaces --if-present",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "verify": "npm run build:cli && npm test && npm run typecheck -w @werewolf-ui/docs"
   },
   "engines": {
     "node": ">=20"

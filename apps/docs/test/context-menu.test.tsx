@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import spec from "../../../components/context-menu.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
-import { scopeComponents } from "@/lib/example-scope"
+import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import {
   ContextMenu,
@@ -58,7 +58,7 @@ describe("ContextMenu markup", () => {
 
   test("every example renders from the component scope", () => {
     for (const example of contextMenuSpec.examples) {
-      const out = renderToStaticMarkup(<>{renderJsx(parseJsx(example.code), { components: scopeComponents })}</>)
+      const out = renderToStaticMarkup(<>{renderJsx(parseJsx(example.code), { components: scopeComponents, values: exampleHandlers })}</>)
       expect(out, example.title).toContain('data-slot="context-menu-trigger"')
       expect(out, example.title).toContain('aria-label="File actions"')
       expect(out, example.title).toContain("Rename")
