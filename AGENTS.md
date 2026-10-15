@@ -75,7 +75,7 @@ node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out
 npm run dev                              # docs at http://localhost:3100 (builds tokens, registry and theme variants first)
 ```
 
-CI on pull requests and `main` runs only the `test` job. The consumer matrix (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) is expensive and runs only from the Publish workflow or by hand: Actions, **Consumers**, Run workflow. Run it by hand after a change to CLI runtime, path or process code.
+CI does not run automatically (see Workflow). The CI workflow runs only by hand: Actions, **CI**, Run workflow. The consumer matrix (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) is expensive and runs only from the Publish workflow or by hand: Actions, **Consumers**, Run workflow. Run it by hand after a change to CLI runtime, path or process code.
 
 Build output goes to `dist/tokens/` (git-ignored, never commit it):
 
@@ -193,7 +193,10 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 4. Commit messages: Conventional Commits with a scope where it helps, for example `feat(tokens): ...`, `docs(color): ...`, `chore(tokens): ...`.
 5. Open a draft PR. In the body say what changed, which tests ran with the pass count, what is still open, and "Do not merge before Chief of Staff review". Say if the PR is stacked on another branch.
 6. Chief of Staff reviews. Joey merges. Agents do not merge their own PRs.
-7. Record team decisions in `docs/DECISIONS.md` (append under a dated heading). Do not rewrite past entries.
+7. CI does not run automatically on pull requests or pushes. Before merge, every PR description must paste local results: tests passed count (`npm test`), docs typecheck (`npm run typecheck -w @werewolf-ui/docs`) and build (`npm run build:cli`, plus `npm run build:tokens` when tokens change).
+8. Install the pre-push hook once per clone or worktree: `git config core.hooksPath .githooks` (`npm ci` and `npm install` also set it through the `prepare` script). The hook runs `npm run build:cli`, `npm test` and the docs typecheck before every push.
+9. Never use `--no-verify` (or any other way to skip the hook). If the hook fails, fix the failure.
+10. Record team decisions in `docs/DECISIONS.md` (append under a dated heading). Do not rewrite past entries.
 
 ## Status
 
