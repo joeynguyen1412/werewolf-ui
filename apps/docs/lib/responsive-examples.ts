@@ -45,6 +45,8 @@ export function responsiveExamples(nodes: JsxNode[], context: Context = {}): Jsx
   return nodes.map(node => {
     if (node.type !== "element") return node
     const classes: string[] = []
+    // Keep mobile navigation visible within its documentation cell at every browser width.
+    if (node.name === "BottomNav") classes.push("relative md:block")
     const next = { ...context, table: context.table || node.name === "Table" }
     if (BOUNDED.has(node.name)) classes.push("min-w-0 max-w-full")
     if (node.name === "ToggleGroup") {

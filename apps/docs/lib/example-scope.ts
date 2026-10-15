@@ -414,6 +414,12 @@ export const samplePhoto = {
 // state, so they do nothing (pageHref only makes a same-page link); the printed code shows where the app's own
 // handler goes. The sample data rides along, so every render scope has it.
 export const exampleHandlers = {
+  destination: "#home",
+  selectDestination: (event: React.MouseEvent<HTMLAnchorElement>) => event.preventDefault(),
+  menuPinned: false,
+  setMenuPinned: (_checked: boolean) => {},
+  menuSort: "name",
+  setMenuSort: (_value: string) => {},
   viLocale,
   noIcon: null,
   dismissAlert: () => {},

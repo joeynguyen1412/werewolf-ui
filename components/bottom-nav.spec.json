@@ -34,46 +34,50 @@
   "props": {
     "label": {
       "type": "string",
-      "description": "Accessible name of the nav landmark. Vietnamese: Chính.",
+      "description": "On BottomNav: accessible name of the navigation landmark. On BottomNavItem: visible destination text and accessible name.",
       "default": "Main"
     },
     "countLabel": {
       "type": "function",
-      "description": "Names an item that shows a count, replacing its accessible name: (label, count) => `{label}, {count} new` by default. Vietnamese: `{label}, {count} mục mới`. Optional."
+      "description": "Names an item that shows a count, replacing its accessible name: (label, count) => `{label}, {count} new` by default. Vietnamese: `{label}, {count} mục mới`. Optional.",
+      "tsType": "(label: string, count: number) => string"
     },
     "value": {
       "type": "string",
-      "description": "The active item href when the app drives selection; otherwise each item uses active. Hidden from md up (layout only)."
+      "description": "On BottomNav: active destination href, usually supplied by the application router. Takes precedence over item active props. BottomNav does not change it on click."
     },
     "href": {
       "type": "string",
-      "description": "On BottomNavItem: destination URL and selection id. Required even with asChild."
+      "description": "On BottomNavItem: destination URL and selection id. Required even with asChild.",
+      "required": true
     },
     "icon": {
       "type": "node",
-      "description": "On BottomNavItem: the regular 20px icon."
+      "description": "On BottomNavItem: the regular 20px icon.",
+      "required": true
     },
     "activeIcon": {
       "type": "node",
       "description": "On BottomNavItem: optional icon for the active state, such as a Filled Tabler icon."
     },
-    "label": {
-      "type": "string",
-      "description": "On BottomNav: accessible name of the navigation landmark. On BottomNavItem: visible destination text and accessible name."
-    },
     "active": {
       "type": "boolean",
-      "description": "On BottomNavItem: marks this destination active when the root has no value.",
+      "description": "On BottomNavItem: marks this destination current when BottomNav has no value. Selection still uses normal link navigation.",
       "default": false
     },
     "count": {
       "type": "number",
-      "description": "On BottomNavItem: optional count shown next to the icon and included in the accessible name."
+      "description": "On BottomNavItem: a count above zero adds a badge and names the count through countLabel. Zero and negative counts are hidden."
     },
     "asChild": {
       "type": "boolean",
       "description": "On BottomNavItem: render the destination link behavior on its only child.",
       "default": false
+    },
+    "onClick": {
+      "type": "function",
+      "description": "On BottomNavItem: native link click handler. Use application navigation or preventDefault() for an in-place demonstration.",
+      "tsType": "React.MouseEventHandler<HTMLAnchorElement>"
     }
   },
   "slots": {
@@ -156,7 +160,9 @@
   "guidelines": {
     "do": [
       "Use 3 to 5 destinations with short labels.",
-      "Pad page content so the bar never covers the last row."
+      "Pad page content so the bar never covers the last row.",
+      "In these embedded demos, relative md:block keeps the bar inside its cell and visible on desktop. Omit those demo classes for a fixed mobile bar in an application.",
+      "Use the current route as value, or set active on one item. The component does not own navigation state."
     ],
     "dont": [
       "Do not put actions (Create, Share) in the bar; use a Button.",
@@ -165,8 +171,20 @@
   },
   "examples": [
     {
-      "title": "App tabs",
-      "code": "<BottomNav label=\"Main\">\n  <BottomNavItem href=\"/\" icon={<IconHome size={20} />} activeIcon={<IconHomeFilled size={20} />} label=\"Home\" active />\n  <BottomNavItem href=\"/search\" icon={<IconSearch size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"/inbox\" icon={<IconInbox size={20} />} label=\"Inbox\" count={3} />\n</BottomNav>"
+      "title": "Three destinations",
+      "code": "<BottomNav label=\"Main\">\n  <BottomNavItem href=\"#home\" icon={<IconHome size={20} />} label=\"Home\" activeIcon={<IconHomeFilled size={20} />} active />\n  <BottomNavItem href=\"#search\" icon={<IconSearch size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"#inbox\" icon={<IconInbox size={20} />} label=\"Inbox\" count={3} />\n</BottomNav>"
+    },
+    {
+      "title": "Five destinations",
+      "code": "<BottomNav label=\"Main\">\n  <BottomNavItem href=\"#home\" icon={<IconHome size={20} />} label=\"Home\" activeIcon={<IconHomeFilled size={20} />} active />\n  <BottomNavItem href=\"#search\" icon={<IconSearch size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"#inbox\" icon={<IconInbox size={20} />} label=\"Inbox\" count={3} />\n  <BottomNavItem href=\"#projects\" icon={<IconLayoutGrid size={20} />} label=\"Projects\" />\n  <BottomNavItem href=\"#profile\" icon={<IconUser size={20} />} label=\"Profile\" />\n</BottomNav>"
+    },
+    {
+      "title": "Current route",
+      "code": "<BottomNav label=\"Main\" value=\"#inbox\">\n  <BottomNavItem href=\"#home\" icon={<IconHome size={20} />} label=\"Home\" activeIcon={<IconHomeFilled size={20} />} />\n  <BottomNavItem href=\"#search\" icon={<IconSearch size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"#inbox\" icon={<IconInbox size={20} />} label=\"Inbox\" count={3} />\n  <BottomNavItem href=\"#projects\" icon={<IconLayoutGrid size={20} />} label=\"Projects\" />\n</BottomNav>"
+    },
+    {
+      "title": "Custom link elements",
+      "code": "<BottomNav label=\"Main\">\n  <BottomNavItem href=\"#home\" icon={<IconHome size={20} />} label=\"Home\" activeIcon={<IconHomeFilled size={20} />} active asChild><a href=\"#home\">Home</a></BottomNavItem>\n  <BottomNavItem href=\"#search\" icon={<IconSearch size={20} />} label=\"Search\" asChild><a href=\"#search\">Search</a></BottomNavItem>\n  <BottomNavItem href=\"#inbox\" icon={<IconInbox size={20} />} label=\"Inbox\" asChild><a href=\"#inbox\">Inbox</a></BottomNavItem>\n</BottomNav>"
     }
   ]
 }

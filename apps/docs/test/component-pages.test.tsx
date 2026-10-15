@@ -376,6 +376,10 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
   })
 
   const hidden: Record<string, string[]> = {
+    "context-menu": ["asChild", "modal", "destructive", "inset", "shortcut", "value"],
+    "hover-card": ["asChild", "defaultOpen", "open"],
+    "bottom-nav": ["label", "value", "href", "active", "asChild"],
+    "scroll-area": ["tabIndex", "className"],
     alert: ["dismissLabel"],
     toggle: ["pressed"],
     "toggle-group": ["value", "defaultValue", "loop"],

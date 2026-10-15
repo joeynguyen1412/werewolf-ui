@@ -25,6 +25,8 @@ const HUES: Record<string, string> = {
 };
 
 const vi: PreviewLabels = {
+  "context-menu": { items: { actions: "Thao tác", checkbox: "Mục chọn nhiều", radio: "Mục chọn một" } },
+  "bottom-nav": { destinations: { "3": "3 điểm đến", "4": "4 điểm đến", "5": "5 điểm đến" } },
   rating: { display: { false: "Nhập điểm", true: "Chỉ xem" } },
   sidebar: { variant: { default: "Mặc định", panel: "Panel có logo" } },
   "toggle-group": {

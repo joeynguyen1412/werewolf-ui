@@ -21,10 +21,6 @@
         "action": "Activates the item."
       },
       {
-        "keys": "ArrowRight / ArrowLeft",
-        "action": "Opens or closes a submenu."
-      },
-      {
         "keys": "Escape",
         "action": "Closes the menu and returns focus to the trigger area."
       },
@@ -39,7 +35,8 @@
       "The menu is positioned at the pointer, or at the trigger's start when opened from the keyboard.",
       "Touch: a long press (about 500ms without moving more than a few px) opens the menu at the touch point. The component implements it itself because iOS Safari does not fire contextmenu on long press. If a native contextmenu event follows the long press, it is ignored so the menu does not open twice.",
       "Mouse and keyboard stay for devices with them attached: right click, Shift+F10 and the Menu key.",
-      "The trigger area sets -webkit-touch-callout: none and user-select: none so the browser callout and text selection do not fight the long press."
+      "The trigger area sets -webkit-touch-callout: none and user-select: none so the browser callout and text selection do not fight the long press.",
+      "Submenu parts are not exported. Use groups and separators for sections within this menu."
     ]
   },
   "anatomy": {
@@ -58,7 +55,8 @@
   "props": {
     "onOpenChange": {
       "type": "function",
-      "description": "Called when it opens or closes."
+      "description": "Called when it opens or closes.",
+      "tsType": "(open: boolean) => void"
     },
     "modal": {
       "type": "boolean",
@@ -67,18 +65,76 @@
     },
     "disabled": {
       "type": "boolean",
-      "description": "On the trigger: right click shows the browser menu instead.",
+      "description": "On ContextMenuTrigger: bypasses the custom menu and preserves the browser menu. On item parts: prevents selection.",
       "default": false
     },
     "asChild": {
       "type": "boolean",
-      "description": "On the trigger: render the trigger behavior on its only child.",
+      "description": "On ContextMenuTrigger or ContextMenuItem: use the only child as the rendered element. Interactive links and text fields keep their native context menu.",
       "default": false
     },
     "longPressDelay": {
       "type": "number",
       "description": "Milliseconds a touch must be held before the menu opens.",
       "default": 500
+    },
+    "loop": {
+      "type": "boolean",
+      "description": "On ContextMenuContent: wrap arrow-key navigation from the last enabled item to the first.",
+      "default": false
+    },
+    "avoidCollisions": {
+      "type": "boolean",
+      "description": "On ContextMenuContent: shift or flip the menu to keep it inside the viewport.",
+      "default": true
+    },
+    "collisionPadding": {
+      "type": "object",
+      "description": "On ContextMenuContent: minimum distance from viewport edges in px.",
+      "tsType": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+      "default": 8
+    },
+    "onSelect": {
+      "type": "function",
+      "description": "On ContextMenuItem: runs when selected by pointer or keyboard. Call event.preventDefault() to keep the menu open.",
+      "tsType": "(event: Event) => void"
+    },
+    "destructive": {
+      "type": "boolean",
+      "description": "On ContextMenuItem: danger text and icon for a destructive action.",
+      "default": false
+    },
+    "inset": {
+      "type": "boolean",
+      "description": "On ContextMenuItem and ContextMenuLabel: align the text with rows that contain icons or selection indicators.",
+      "default": false
+    },
+    "leadingIcon": {
+      "type": "node",
+      "description": "On ContextMenuItem: decorative 16px icon. Ignored with asChild."
+    },
+    "shortcut": {
+      "type": "string",
+      "description": "On ContextMenuItem: a displayed key hint; the application handles the shortcut."
+    },
+    "checked": {
+      "type": "object",
+      "description": "On ContextMenuCheckboxItem: controlled check state.",
+      "tsType": "boolean | \"indeterminate\""
+    },
+    "onCheckedChange": {
+      "type": "function",
+      "description": "On ContextMenuCheckboxItem: receives the next check state.",
+      "tsType": "(checked: boolean) => void"
+    },
+    "value": {
+      "type": "string",
+      "description": "On ContextMenuRadioGroup: the selected value. On ContextMenuRadioItem: the required option identifier."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "On ContextMenuRadioGroup: receives the selected radio item value.",
+      "tsType": "(value: string) => void"
     }
   },
   "slots": {
@@ -177,7 +233,8 @@
   "guidelines": {
     "do": [
       "Mirror a visible menu or toolbar; the context menu is a shortcut.",
-      "Use the same item names as the visible menu."
+      "Use the same item names as the visible menu.",
+      "Provide an accessible name on ContextMenuContent when the trigger label alone does not explain the actions. ContextMenuTrigger adds tabIndex 0 unless disabled."
     ],
     "dont": [
       "Do not make it the only way to an action.",
@@ -187,7 +244,19 @@
   "examples": [
     {
       "title": "File row",
-      "code": "<div>\n  <div role=\"group\" aria-label=\"File actions\">\n    <Button size=\"sm\" variant=\"outline\">Rename</Button>\n    <Button size=\"sm\" variant=\"outline\">Delete</Button>\n  </div>\n  <ContextMenu>\n    <ContextMenuTrigger asChild>\n      <div role=\"group\" tabIndex={0} aria-label=\"More actions for report.pdf\">report.pdf</div>\n    </ContextMenuTrigger>\n    <ContextMenuContent>\n      <ContextMenuItem>Rename</ContextMenuItem>\n      <ContextMenuSeparator />\n      <ContextMenuItem destructive>Delete</ContextMenuItem>\n    </ContextMenuContent>\n  </ContextMenu>\n</div>"
+      "code": "<div className=\"flex w-64 max-w-full flex-col gap-md\">\n  <div role=\"group\" aria-label=\"File actions\" className=\"flex gap-sm\">\n    <Button size=\"sm\" variant=\"outline\">Rename</Button>\n    <Button size=\"sm\" variant=\"outline\">Delete</Button>\n  </div>\n  <ContextMenu>\n    <ContextMenuTrigger className=\"rounded-container border border-dashed border-border px-lg py-xl\" aria-label=\"More actions for report.pdf\">\n      <p className=\"text-sm font-medium\">report.pdf</p>\n      <p className=\"text-xs text-text-secondary\">Right click, long press or Shift+F10</p>\n    </ContextMenuTrigger>\n    <ContextMenuContent aria-label=\"File actions\">\n      <ContextMenuItem leadingIcon={<IconPencil size={16} />} shortcut=\"F2\">Rename</ContextMenuItem>\n      <ContextMenuItem disabled>Duplicate</ContextMenuItem>\n      <ContextMenuSeparator />\n      <ContextMenuItem destructive leadingIcon={<IconTrash size={16} />}>Delete</ContextMenuItem>\n    </ContextMenuContent>\n  </ContextMenu>\n</div>"
+    },
+    {
+      "title": "Checkbox options",
+      "code": "<div className=\"flex w-64 max-w-full flex-col gap-md\">\n  <div role=\"group\" aria-label=\"File actions\" className=\"flex gap-sm\">\n    <Button size=\"sm\" variant=\"outline\">Rename</Button>\n    <Button size=\"sm\" variant=\"outline\">Delete</Button>\n  </div>\n  <ContextMenu>\n    <ContextMenuTrigger className=\"rounded-container border border-dashed border-border px-lg py-xl\" aria-label=\"More actions for report.pdf\">\n      <p className=\"text-sm font-medium\">report.pdf</p>\n      <p className=\"text-xs text-text-secondary\">Right click, long press or Shift+F10</p>\n    </ContextMenuTrigger>\n    <ContextMenuContent aria-label=\"File actions\">\n      <ContextMenuLabel>View</ContextMenuLabel>\n      <ContextMenuCheckboxItem checked={menuPinned} onCheckedChange={setMenuPinned}>Pin to top</ContextMenuCheckboxItem>\n      <ContextMenuSeparator />\n      <ContextMenuItem leadingIcon={<IconPencil size={16} />} shortcut=\"F2\">Rename</ContextMenuItem>\n      <ContextMenuItem disabled>Duplicate</ContextMenuItem>\n      <ContextMenuSeparator />\n      <ContextMenuItem destructive leadingIcon={<IconTrash size={16} />}>Delete</ContextMenuItem>\n    </ContextMenuContent>\n  </ContextMenu>\n</div>"
+    },
+    {
+      "title": "Radio options",
+      "code": "<div className=\"flex w-64 max-w-full flex-col gap-md\">\n  <div role=\"group\" aria-label=\"File actions\" className=\"flex gap-sm\">\n    <Button size=\"sm\" variant=\"outline\">Rename</Button>\n    <Button size=\"sm\" variant=\"outline\">Delete</Button>\n  </div>\n  <ContextMenu>\n    <ContextMenuTrigger className=\"rounded-container border border-dashed border-border px-lg py-xl\" aria-label=\"More actions for report.pdf\">\n      <p className=\"text-sm font-medium\">report.pdf</p>\n      <p className=\"text-xs text-text-secondary\">Right click, long press or Shift+F10</p>\n    </ContextMenuTrigger>\n    <ContextMenuContent aria-label=\"File actions\">\n      <ContextMenuLabel>Sort by</ContextMenuLabel>\n      <ContextMenuRadioGroup value={menuSort} onValueChange={setMenuSort}>\n        <ContextMenuRadioItem value=\"name\">Name</ContextMenuRadioItem>\n        <ContextMenuRadioItem value=\"date\">Date</ContextMenuRadioItem>\n      </ContextMenuRadioGroup>\n      <ContextMenuSeparator />\n      <ContextMenuItem leadingIcon={<IconPencil size={16} />} shortcut=\"F2\">Rename</ContextMenuItem>\n      <ContextMenuItem disabled>Duplicate</ContextMenuItem>\n      <ContextMenuSeparator />\n      <ContextMenuItem destructive leadingIcon={<IconTrash size={16} />}>Delete</ContextMenuItem>\n    </ContextMenuContent>\n  </ContextMenu>\n</div>"
+    },
+    {
+      "title": "Disabled area",
+      "code": "<div className=\"flex w-64 max-w-full flex-col gap-md\">\n  <div role=\"group\" aria-label=\"File actions\" className=\"flex gap-sm\">\n    <Button size=\"sm\" variant=\"outline\">Rename</Button>\n    <Button size=\"sm\" variant=\"outline\">Delete</Button>\n  </div>\n  <ContextMenu>\n    <ContextMenuTrigger disabled className=\"rounded-container border border-dashed border-border px-lg py-xl\" aria-label=\"More actions for report.pdf\">\n      <p className=\"text-sm font-medium\">report.pdf</p>\n      <p className=\"text-xs text-text-secondary\">Right click, long press or Shift+F10</p>\n    </ContextMenuTrigger>\n    <ContextMenuContent aria-label=\"File actions\">\n      <ContextMenuItem leadingIcon={<IconPencil size={16} />} shortcut=\"F2\">Rename</ContextMenuItem>\n      <ContextMenuItem disabled>Duplicate</ContextMenuItem>\n      <ContextMenuSeparator />\n      <ContextMenuItem destructive leadingIcon={<IconTrash size={16} />}>Delete</ContextMenuItem>\n    </ContextMenuContent>\n  </ContextMenu>\n</div>"
     }
   ],
   "stateAttributes": {

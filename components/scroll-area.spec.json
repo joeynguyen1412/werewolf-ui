@@ -13,8 +13,8 @@
         "action": "Focuses the viewport when it has no focusable children, so keyboard users can scroll."
       },
       {
-        "keys": "ArrowUp / ArrowDown / PageUp / PageDown / Home / End",
-        "action": "Native scrolling of the focused viewport."
+        "keys": "Arrow keys / PageUp / PageDown / Home / End",
+        "action": "Native scrolling on the enabled axes of the focused viewport."
       }
     ],
     "notes": [
@@ -51,6 +51,24 @@
     "label": {
       "type": "string",
       "description": "Accessible name for the region when the viewport is focusable."
+    },
+    "tabIndex": {
+      "type": "number",
+      "description": "On the viewport: override automatic tab order. By default it takes focus only when it has no visible, enabled focusable children."
+    },
+    "onScroll": {
+      "type": "function",
+      "description": "On the viewport: native scroll event handler.",
+      "tsType": "React.UIEventHandler<HTMLDivElement>"
+    },
+    "style": {
+      "type": "object",
+      "description": "On the viewport: inline styles for the native scrolling element. Set the outer dimensions with className.",
+      "tsType": "React.CSSProperties"
+    },
+    "className": {
+      "type": "string",
+      "description": "On the outer box: supply height, max height, width, borders and corners. The viewport fills this box."
     }
   },
   "slots": {
@@ -82,7 +100,8 @@
   "guidelines": {
     "do": [
       "Give the root a height or max height.",
-      "Use in DropdownMenu or Combobox lists only if they need a themed bar; they already scroll natively."
+      "Use in DropdownMenu or Combobox lists only if they need a themed bar; they already scroll natively.",
+      "Provide enough content to overflow the chosen axis. Horizontal content needs a width greater than the viewport and must not shrink."
     ],
     "dont": [
       "Do not wrap the whole page.",
@@ -91,8 +110,20 @@
   },
   "examples": [
     {
-      "title": "Side list",
-      "code": "<ScrollArea className=\"h-72\" label=\"Members\">\n  <p>Ada</p>\n  <p>Grace</p>\n  <p>Margaret</p>\n</ScrollArea>"
+      "title": "Recent activity",
+      "code": "<ScrollArea className=\"h-48 w-64 max-w-full rounded-container border border-border\" label=\"Recent activity\">\n  <div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 01</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 02</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 03</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 04</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 05</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 06</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 07</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 08</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n  </div>\n</ScrollArea>"
+    },
+    {
+      "title": "Horizontal projects",
+      "code": "<ScrollArea orientation=\"horizontal\" className=\"h-40 w-64 max-w-full rounded-container border border-border\" label=\"Projects\">\n  <div className=\"flex gap-md p-md\">\n    <Card className=\"w-40 shrink-0\"><CardContent>Website</CardContent></Card>\n    <Card className=\"w-40 shrink-0\"><CardContent>Mobile app</CardContent></Card>\n    <Card className=\"w-40 shrink-0\"><CardContent>Documentation</CardContent></Card>\n  </div>\n</ScrollArea>"
+    },
+    {
+      "title": "Both axes",
+      "code": "<ScrollArea orientation=\"both\" className=\"h-48 w-64 max-w-full rounded-container border border-border\" label=\"Project updates\">\n  <div className=\"w-160\">\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 01</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 02</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 03</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 04</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 05</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 06</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 07</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 08</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n  </div>\n</ScrollArea>"
+    },
+    {
+      "title": "Reserved scrollbar space",
+      "code": "<ScrollArea type=\"always\" className=\"max-h-48 w-64 max-w-full rounded-container border border-border\" label=\"All projects\">\n  <div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 01</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 02</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 03</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 04</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 05</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 06</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 07</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n    <div className=\"border-b border-border px-md py-md\"><p className=\"text-sm font-medium\">Project 08</p><p className=\"text-xs text-text-secondary\">Updated workspace notes</p></div>\n  </div>\n</ScrollArea>"
     }
   ]
 }
