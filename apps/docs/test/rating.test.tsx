@@ -41,6 +41,24 @@ describe("Rating", () => {
     expect(out).toContain('offset="50%"')
   })
 
+  test("each star owns one minimum target cell split into adjacent half-step options", () => {
+    const out = html(<Rating aria-label="Your rating" allowHalf />)
+    const item = out.match(/<span data-slot="rating-item"[^>]*>/)?.[0] ?? ""
+    expect(item).toContain("min-h-(--size-target-min)")
+    expect(item).toContain("min-w-(--size-target-min)")
+    expect(out.match(/class="[^"]*w-1\/2[^"]*"/g)).toHaveLength(10)
+    expect(out.match(/class="[^"]*start-0[^"]*"/g)).toHaveLength(5)
+    expect(out.match(/class="[^"]*end-0[^"]*"/g)).toHaveLength(5)
+    expect(out).not.toContain("before:min-w-(--size-target-min)")
+    expect(out).not.toContain("before:min-h-(--size-target-min)")
+  })
+
+  test("rejects an invalid max, an out-of-range value, and a fraction without allowHalf", () => {
+    expect(() => html(<Rating aria-label="Score" max={0} />)).toThrow(RangeError)
+    expect(() => html(<Rating aria-label="Score" value={6} />)).toThrow(RangeError)
+    expect(() => html(<Rating aria-label="Score" defaultValue={2.5} />)).toThrow(RangeError)
+  })
+
   test("half-star fill starts on the right in RTL", () => {
     const out = html(<Rating aria-label="Your rating" allowHalf defaultValue={2.5} dir="rtl" />)
     expect(out).toContain('x1="1" x2="0"')
@@ -91,6 +109,22 @@ describe("Rating", () => {
     }
   })
 
+  test("clicking either half or full region selects that radio value", async () => {
+    const container = document.createElement("div")
+    document.body.append(container)
+    const root: Root = createRoot(container)
+    try {
+      await act(async () => root.render(<Rating aria-label="Score" allowHalf defaultValue={2} />))
+      await act(async () => container.querySelector<HTMLButtonElement>('[role="radio"][value="2.5"]')!.click())
+      expect(container.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute("value")).toBe("2.5")
+      await act(async () => container.querySelector<HTMLButtonElement>('[role="radio"][value="3"]')!.click())
+      expect(container.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute("value")).toBe("3")
+    } finally {
+      await act(async () => root.unmount())
+      container.remove()
+    }
+  })
+
   test("arrow keys move by half steps when allowHalf is enabled", async () => {
     const values: number[] = []
     const container = document.createElement("div")
@@ -103,6 +137,28 @@ describe("Rating", () => {
       await act(async () => selected.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })))
       expect(values).toEqual([3])
       expect(container.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute("value")).toBe("3")
+    } finally {
+      await act(async () => root.unmount())
+      container.remove()
+    }
+  })
+
+  test("Home and End select the lowest and highest allowed values", async () => {
+    const values: number[] = []
+    const container = document.createElement("div")
+    document.body.append(container)
+    const root: Root = createRoot(container)
+    try {
+      await act(async () => root.render(<Rating aria-label="Score" allowHalf defaultValue={2.5} onValueChange={(value) => values.push(value)} />))
+      const selected = container.querySelector<HTMLButtonElement>('[role="radio"][aria-checked="true"]')!
+      await act(async () => selected.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true })))
+      expect(values).toEqual([0.5])
+      expect(container.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute("value")).toBe("0.5")
+
+      const lowest = container.querySelector<HTMLButtonElement>('[role="radio"][aria-checked="true"]')!
+      await act(async () => lowest.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true })))
+      expect(values).toEqual([0.5, 5])
+      expect(container.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute("value")).toBe("5")
     } finally {
       await act(async () => root.unmount())
       container.remove()
@@ -122,6 +178,24 @@ describe("Rating", () => {
       expect(container.querySelector('[data-slot="rating-item"][data-state="checkedhover"]')).not.toBeNull()
       expect(container.querySelector('[role="radio"][aria-checked="true"]')?.getAttribute("value")).toBe("2")
       expect(values).toEqual([])
+    } finally {
+      await act(async () => root.unmount())
+      container.remove()
+    }
+  })
+
+  test("hovering below the selected value removes preview fill from higher stars", async () => {
+    const container = document.createElement("div")
+    document.body.append(container)
+    const root: Root = createRoot(container)
+    try {
+      await act(async () => root.render(<Rating aria-label="Score" allowHalf defaultValue={4} />))
+      const halfOption = container.querySelector<HTMLButtonElement>('[role="radio"][value="2.5"]')!
+      await act(async () => halfOption.dispatchEvent(new MouseEvent("pointerover", { bubbles: true })))
+      const stars = container.querySelectorAll<HTMLElement>('[data-slot="rating-item"]')
+      expect(stars[2].getAttribute("data-state")).toBe("checkedhover")
+      expect(stars[3].getAttribute("data-state")).toBe("default")
+      expect(stars[3].querySelector("svg")?.classList.contains("stroke-icon-secondary")).toBe(true)
     } finally {
       await act(async () => root.unmount())
       container.remove()
@@ -154,7 +228,7 @@ describe("Rating matches components/rating.spec.json", () => {
       root: new Set(ratingRootClassName.split(/\s+/)),
       item: new Set([...ratingItemClassName.split(/\s+/), ...ratingOptionClassName.split(/\s+/)]),
       glyph: new Set(ratingGlyphClassName.split(/\s+/)),
-      hitArea: new Set(ratingOptionClassName.split(/\s+/)),
+      hitArea: new Set(ratingItemClassName.split(/\s+/)),
     }
     const missing = bindingsFor(ratingSpec, {})
       .filter((binding) => !byPart[binding.part]?.has(binding.className))

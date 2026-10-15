@@ -6,16 +6,14 @@ import { IconStar, IconStarFilled } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
-// Token bindings mirror components/rating.spec.json. Each star has one visual icon. Half-step choices are two radio
-// targets over that icon, so assistive technology can still move through every value with the arrow keys.
+// Token bindings mirror components/rating.spec.json. Half-step choices are adjacent radio regions in each star's target cell.
 const ratingRootClassName = "flex w-fit items-center gap-xs"
 const ratingItemClassName = [
-  "relative inline-flex size-4 shrink-0 items-center justify-center rounded-inner",
+  "relative inline-flex size-4 min-h-(--size-target-min) min-w-(--size-target-min) shrink-0 items-center justify-center rounded-inner",
   "in-data-read-only:min-h-(--size-target-min)",
 ].join(" ")
 const ratingOptionClassName = [
   "absolute inset-y-0 w-1/2 border-0 bg-transparent outline-hidden",
-  "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "focus-visible:focus-ring disabled:pointer-events-none",
 ].join(" ")
 const ratingGlyphClassName = [
@@ -189,7 +187,7 @@ function Rating({
     const selectedFraction = Math.max(0, Math.min(1, selectedValue - index))
     const shownValue = hoverValue ?? selectedValue
     const shownFraction = Math.max(0, Math.min(1, shownValue - index))
-    const isChecked = selectedFraction > 0
+    const isChecked = selectedFraction > 0 && shownFraction > 0
     const isHovered = hoverValue !== null && shownFraction > 0
 
     return (
@@ -274,6 +272,12 @@ function Rating({
       onValueChange={(next) => {
         const numericValue = Number(next)
         if (isStepValid(numericValue)) commit(numericValue)
+      }}
+      onKeyDownCapture={(event) => {
+        rootProps.onKeyDownCapture?.(event)
+        if (event.defaultPrevented) return
+        if (event.key === "Home") commit(values[0])
+        if (event.key === "End") commit(values[values.length - 1])
       }}
       data-slot="rating"
       onPointerLeave={(event) => {
