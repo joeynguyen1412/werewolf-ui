@@ -1006,3 +1006,9 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Keep chart values as aliases of the existing hue solids, as approved in the Wave 1 token memo. No separate chart color solver or new hue values are introduced.
 - JSON emits the role token names and their resolved values. Swift and Kotlin expose matching `colorChart1` through `colorChart8` constants and list the selected role values in `chartPalette`. Tailwind exposes each role as a solid background, fill and stroke color.
 - The portable writer binds the role aliases to the supplied chart order on a cloned alias object, so custom catalog builds keep their own order without mutating input data. Series 1 keeps the 3:1 page and surface checks established with the light chart correction in PR #159.
+
+## 2026-10-15: Stepper Wave 1 implementation (pending review)
+
+- The Stepper spec moves from `components/drafts/` to `components/` with its registry component and docs page. The ordered list marks the current step with `aria-current="step"`; completed steps are named buttons that call `onStepSelect`, and upcoming steps stay out of the tab order.
+- Step state names are included in accessible text. Error status overrides a step's computed visual state while the current index remains identified with `aria-current`.
+- Completed state uses `data-completed` styling, not `aria-checked`, because a flow step is not a checkable control. The spec schema and token binding helper recognize this component state.

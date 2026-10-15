@@ -859,6 +859,19 @@ const TEMPLATES: Record<string, Template> = {
     content: [],
     build: (spec, v) => [el("Spinner", { ...propAttrs(spec, v, ["label"]), label: "Loading" })],
   },
+  stepper: {
+    content: [],
+    replaces: ["steps", "current", "onStepSelect"],
+    propDefaults: { current: "1" },
+    build: (spec, v) => [
+      el("Stepper", {
+        ...propAttrs(spec, v, ["steps", "current", "onStepSelect"]),
+        steps: { ref: "checkoutSteps" },
+        current: toNumber(v.current) ?? 1,
+        onStepSelect: { ref: "goToStep" },
+      }),
+    ],
+  },
   switch: {
     // label and description are node props, so the preview gives them text controls. checked prints as defaultChecked,
     // so the preview can still be toggled.

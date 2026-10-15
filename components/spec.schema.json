@@ -78,7 +78,7 @@
       "uniqueItems": true,
       "items": {
         "enum": [
-          "default", "hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted", "read-only", "current",
+          "default", "hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted", "read-only", "current", "completed",
           "checked", "indeterminate", "selected+disabled",
           "checked+hover", "checked+pressed", "checked+disabled", "indeterminate+hover", "indeterminate+pressed", "indeterminate+disabled"
         ]
@@ -134,7 +134,7 @@
     "stateAttributes": {
       "description": "States that come from a prop instead of the browser, such as a disabled Label (a label has no :disabled). State -> the data attribute the root sets. Bindings for that state use data-*: on the root and in-data-*: on a part inside it, instead of the default variant.",
       "type": "object",
-      "propertyNames": { "enum": ["hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted", "selected+disabled", "read-only", "current"] },
+      "propertyNames": { "enum": ["hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted", "selected+disabled", "read-only", "current", "completed"] },
       "additionalProperties": { "type": "string", "pattern": "^data-([a-z]+(-[a-z]+)*|\\[state=on\\])(:disabled)?$" }
     },
     "guidelines": {

@@ -36,6 +36,7 @@ import sidebarSpec from "@/specs/sidebar.spec.json"
 import skeletonSpec from "@/specs/skeleton.spec.json"
 import sliderSpec from "@/specs/slider.spec.json"
 import spinnerSpec from "@/specs/spinner.spec.json"
+import stepperSpec from "@/specs/stepper.spec.json"
 import switchSpec from "@/specs/switch.spec.json"
 import tableSpec from "@/specs/table.spec.json"
 import tabsSpec from "@/specs/tabs.spec.json"
@@ -84,6 +85,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   skeleton: skeletonSpec as ComponentSpec,
   slider: sliderSpec as ComponentSpec,
   spinner: spinnerSpec as ComponentSpec,
+  stepper: stepperSpec as ComponentSpec,
   switch: switchSpec as ComponentSpec,
   table: tableSpec as ComponentSpec,
   tabs: tabsSpec as ComponentSpec,
