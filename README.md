@@ -1,26 +1,109 @@
-# Werewolf
+# Werewolf UI
 
-AI-agent-first design system for vibe coders. Tokens, components, CLI, MCP, docs and playground, built so an agent can generate UI that stays on-system.
+Werewolf UI is a design system for people who build apps by prompting AI coding tools. It gives the agent a small set of role-based tokens, handwritten React components and written rules, so the screens it generates look designed and stay consistent.
 
-Status: the CLI/MCP alpha is published on npm as `werewolf-ui@0.1.0-alpha.0` (dist tags `latest` and `alpha`). Component APIs remain draft.
+Status: alpha. The CLI and MCP server are published on npm as `werewolf-ui@0.1.0-alpha.0`. Component specs are still drafts.
 
-## v1 scope
-- Handwritten React components, published as a registry (`@werewolf` namespace).
-- Neutral JSON spec per component (`components/<name>.spec.json`), the source of truth for docs and future native codegen.
-- Tokens in DTCG format, two layers: `tokens/seed.json` (user choices) and `tokens/alias.json` (role names). Built with Style Dictionary to CSS variables, a Tailwind v4 theme, JSON, SwiftUI and Compose.
-- CLI: `npx werewolf-ui ...` (binary alias `wolf` after global install). Alpha commands: `init`, `add`, `theme`, `lint`, `mcp`, `tokens build` and `docs`. Every command supports `--yes`, `--json` and `--help`. Reference: [docs/cli.md](docs/cli.md).
-- MCP server with 5 tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint`.
-- Docs site (Next.js) generated from specs, with `llms.txt` and a `.md` version of every page.
+Docs: https://werewolf-ui.vercel.app (English and Vietnamese).
 
-See [docs/DECISIONS.md](docs/DECISIONS.md), the [CLI reference](docs/cli.md), the [CLI README](packages/cli/README.md) and [local MCP documentation](docs/mcp.md).
+## Who it is for
 
-## Layout
-- `tokens/` seed + alias tokens
-- `components/` component specs (JSON)
-- `packages/cli` CLI (`werewolf-ui`)
-- `packages/mcp` MCP server
-- `registry.json`, `registry/werewolf` registry source (`@werewolf/button`, `@werewolf/utils`)
-- `apps/docs` docs (`npm run dev`, http://localhost:3100)
+- People who build UI by prompting agents such as Cursor, Claude Code or Codex.
+- Designers and developers who want an agent to pick tokens by role instead of hardcoding colors and sizes.
+
+## How it works
+
+- **Role-based tokens.** Tokens are named for what they do (`color-text-secondary`), not how they look. There are no public numeric ramps.
+- **One seed, full theme.** Three choices in `tokens/seed.json` (accent, gray tint, radius) generate every value for dark and light mode. Dark is the default. The generator checks contrast and refuses to build a theme that fails.
+- **Agent rules.** `init` writes a design skill (`.agents/skills/werewolf-design/SKILL.md`), a managed block in `AGENTS.md` and `.cursor/rules/werewolf.mdc` into your app, so the agent reads the rules before it writes UI.
+- **llms.txt.** The docs site serves `llms.txt` and a Markdown version of every page.
+- **MCP server.** Five read-only tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint`.
+
+## Install and usage
+
+Run from your app directory (Node 20+):
+
+```bash
+npx werewolf-ui init
+npx werewolf-ui add button input dialog
+npx werewolf-ui theme --accent "<hex>"
+npx werewolf-ui lint src --fix --yes --json
+npx werewolf-ui tokens build --platform ios --out exported-tokens
+npx werewolf-ui docs button
+npx werewolf-ui mcp
+```
+
+Every command accepts `--yes`, `--json` and `--help`. Full reference: [docs/cli.md](docs/cli.md), [packages/cli/README.md](packages/cli/README.md) and [docs/mcp.md](docs/mcp.md).
+
+Components are also published as a registry under the `@werewolf` namespace (`https://werewolf-ui.vercel.app/r/{name}.json`, see `components.json`), for tools that read registry items.
+
+## Components
+
+45 components ship in the registry (`registry/werewolf/ui/`), each with a spec in `components/<name>.spec.json`:
+
+`button`, `input`, `select`, `tabs`, `calendar`, `date-picker`, `card`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `switch`, `separator`, `skeleton`, `spinner`, `progress`, `popover`, `dropdown-menu`, `sheet`, `sidebar`, `slider`, `color-picker`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata`, `alert`, `kbd`, `image`, `toggle`, `toggle-group`, `link`, `empty-state`, `command`.
+
+The registry also ships `tokens` (the token stylesheet, installed to `styles/werewolf.css`) and a `utils` helper for class joining.
+
+## Foundations
+
+Full rules in [DESIGN.md](DESIGN.md).
+
+- **Color:** core role tokens for text, surfaces, borders and accent, a hue palette, status tokens, overlays and a separate chart palette (`tokens/chart-palette.json`). Values are generated in OKLCH and checked against WCAG 2 and APCA.
+- **Radius:** four presets, `sharp`, `default`, `round` and `pill`, mapped to roles (`radius-inner`, `radius-item`, `radius-element`, `radius-container`, `radius-page`, plus `radius-none` and `radius-full`).
+- **Type:** Geist for UI and JetBrains Mono for code. Sizes `xs` to `xl` (12 to 20px), weights 400, 500 and 600, and roles `heading-1` to `heading-3` and `body`.
+- **Spacing:** T-shirt steps from `spacing-2xs` (2px) up, on a 4px grid.
+- **Motion:** `duration-fast`, `-medium`, `-slow` and `-loop`; `ease-standard`, `ease-enter`, `ease-exit`; `scale-pressed`. Movement respects `prefers-reduced-motion`.
+- **Also:** size, icon size, border width and focus ring, shadow, blur and opacity.
+
+Tokens are DTCG JSON in two layers (`tokens/seed.json` and `tokens/alias.json`), built to CSS variables, a Tailwind v4 theme, JSON, SwiftUI and Compose.
+
+## Docs languages
+
+The docs site is available in English (`/en`) and Vietnamese (`/vi`).
+
+## Repo structure
+
+| Path | Contents |
+| --- | --- |
+| `tokens/` | Seed, alias and chart palette tokens |
+| `components/` | Component specs (JSON) and their schema |
+| `registry.json`, `registry/werewolf/` | Registry source |
+| `packages/cli` | The `werewolf-ui` CLI |
+| `packages/mcp` | MCP server |
+| `packages/tokens` | Theme generator and token build |
+| `packages/core` | Shared catalog data |
+| `packages/vibe-test` | Naming vibe test for token and class names |
+| `apps/docs` | Docs site (Next.js) |
+| `skills/werewolf-design` | Agent design skill |
+| `docs/` | Decisions, CLI and MCP reference, backlog, plans |
+| `AGENTS.md`, `DESIGN.md` | Rules for agents and design rules |
+
+## Contributing
+
+Read [AGENTS.md](AGENTS.md), [DESIGN.md](DESIGN.md) and [docs/DECISIONS.md](docs/DECISIONS.md) first.
+
+```bash
+npm install
+npm run dev            # docs site at http://localhost:3100
+npm test               # tests in every workspace
+npm run build:tokens   # build tokens
+npm run build:cli      # build the CLI
+npm run test:consumers # CLI consumer suite
+```
+
+## Roadmap
+
+Planned build waves from [docs/component-backlog.md](docs/component-backlog.md). None of these are shipped yet.
+
+| Wave | Theme | Status |
+| --- | --- | --- |
+| 1 | Foundation and mobile | Planned |
+| 2 | SaaS dashboard | Planned |
+| 3 | Checkout | Planned |
+| 4 | Chat | Planned |
+| 5 | Travel and booking | Planned |
 
 ## License
-Proprietary. All rights reserved. Commercial terms TBD.
+
+Proprietary. All rights reserved.
