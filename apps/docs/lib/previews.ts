@@ -8,6 +8,8 @@ import { sidebarDefaultPreview, sidebarPanelPreview } from "@/lib/sidebar-previe
 import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
 import { importsFor, samplePhoto, sampleSteps, sampleUser, type SampleStep } from "@/lib/example-scope"
+import { chartSampleSetup } from "@/lib/chart-samples"
+import dashboardSource from "@/lib/chart-dashboard-source.json"
 
 export type Control =
   | {
@@ -62,6 +64,7 @@ const WEEK_START = { "0": "Sunday", "1": "Monday" }
 const SIDE_OFFSET = { "4": "4 px", "8": "8 px", "12": "12 px" } // spacing-xs, spacing-sm, spacing-md
 
 export const PREVIEW_LABELS: Record<string, Record<string, Record<string, string>>> = {
+  chart: { height: { "160": "160 px", "256": "256 px", "360": "360 px" }, dataset: { standard: "Standard", missing: "Missing values", signed: "Signed values", eight: "Eight series" } },
   "context-menu": { items: { actions: "Actions", checkbox: "Checkbox items", radio: "Radio items" } },
   "hover-card": { sideOffset: SIDE_OFFSET, openDelay: { "0": "0 ms", "200": "200 ms", "600": "600 ms" }, closeDelay: { "100": "100 ms", "300": "300 ms", "600": "600 ms" } },
   "bottom-nav": { destinations: { "3": "3 destinations", "4": "4 destinations", "5": "5 destinations" } },
@@ -144,7 +147,31 @@ const controlled = (open: AttrValue | undefined) => (open ? { open: { ref: "open
 const hexColor = (digits: string) => `#${digits}`
 const SAMPLE_COLOR = hexColor("7c5cff")
 
+function chartPreview(v: Values): JsxNode {
+  const type = String(v.type || "line")
+  const common = { type, label: String(v.label || "Weekly activity"), description: String(v.description || "Original illustrative data."),
+    height: Number(v.height) || 256, legend: v.legend === true, interactive: v.interactive === true, pending: v.pending === true,
+    table: String(v.table || "toggle"), locale: String(v.locale || "en"), className: "w-full min-w-0" }
+  const ref = (name: string) => ({ ref: name })
+  if (type === "composition" || type === "donut") return el("Chart", { ...common, data: ref("sampleChartParts") })
+  if (type === "funnel") return el("Chart", { ...common, data: ref("sampleFunnelParts") })
+  if (type === "timeline") return el("Chart", { ...common, data: ref("sampleChartRanges"), range: [0, 28], marker: { value: 14, label: "Checkpoint" } })
+  if (type === "cohort") return el("Chart", { ...common, data: ref("sampleChartCohorts"), columns: ref("sampleCohortColumns") })
+  if (type === "uptime") return el("Chart", { ...common, data: ref("sampleChartUptime") })
+  const rows = type === "sparkline" ? "sampleChartRows" : v.dataset === "eight" ? "sampleEightRows" : v.dataset === "missing" ? "sampleMissingRows" : v.dataset === "signed" && type === "bar" ? "sampleSignedRows" : "sampleChartRows"
+  const series = type === "sparkline" ? "sampleSparkSeries" : v.dataset === "eight" ? "sampleEightSeries" : "sampleChartSeries"
+  return el("Chart", { ...common, data: ref(rows), series: ref(series), axes: v.axes === true, grid: v.grid === true, xScale: String(v.xScale || "category"),
+    ...(type === "area" ? { stack: String(v.stack || "none") } : {}),
+    ...(type === "bar" ? { orientation: String(v.orientation || "vertical"), layout: String(v.layout || "grouped"), compact: v.compact === true } : {}),
+  })
+}
+
 const TEMPLATES: Record<string, Template> = {
+  chart: {
+    content: [choice("dataset", ["standard", "missing", "signed", "eight"], "standard")],
+    propDefaults: { label: "Weekly activity", height: "256" },
+    build: (_spec, v) => [chartPreview(v)],
+  },
   "context-menu": {
     content: [choice("items", ["actions", "checkbox", "radio"], "actions")],
     build: (spec, v) => {
@@ -1232,6 +1259,7 @@ export const hasPreview = (name: string) => name in TEMPLATES
 // - colSpan: the preview table has no cell to span.
 // required stays on Field and Label, which show it with a marker; input type stays (password and number look different).
 export const PANEL_HIDDEN: Record<string, Set<string>> = {
+  chart: new Set(["formatValue", "formatX", "hiddenSeries", "defaultHiddenSeries", "onHiddenSeriesChange", "domain", "range", "marker", "columns", "thresholds", "labels"]),
   "context-menu": new Set(["asChild", "modal", "destructive", "inset", "shortcut", "value"]),
   "hover-card": new Set(["asChild", "defaultOpen", "open"]),
   "bottom-nav": new Set(["label", "value", "href", "active", "asChild"]),
@@ -1280,6 +1308,13 @@ export const defaultValues = (controls: Control[]): Values => Object.fromEntries
 
 /** Props that do not apply with the current selection. Keep them visible but disabled. */
 export function inactiveControls(name: string, values: Values): Set<string> {
+  if (name === "chart") {
+    const cartesian = ["line", "area", "bar", "sparkline"].includes(String(values.type))
+    return new Set([
+      ...(values.type !== "area" ? ["stack"] : []), ...(values.type !== "bar" ? ["orientation", "layout", "compact"] : []),
+      ...(!cartesian ? ["axes", "grid", "xScale", "dataset"] : []), ...(values.type === "sparkline" ? ["dataset"] : []),
+    ])
+  }
   if (name === "bottom-nav") return new Set(values.badges === true ? [] : ["count"])
   if (name === "toggle" || name === "toggle-group") return new Set(values.iconOnly === true ? ["icon"] : [])
   if (name === "button") return new Set(values.iconOnly === true ? ["icon"] : [])
@@ -1354,7 +1389,7 @@ export function visualEnums(spec: ComponentSpec): [string, PropSpec][] {
   if (!hasPreview(spec.name)) return []
   return Object.entries(spec.props).filter(
     ([name, p]) =>
-      p.type === "enum" && (!NATIVE_ENUMS.has(name) || (spec.name === "scroll-area" && name === "type")) && !HIDDEN_ENUMS[spec.name]?.has(name) && (p.values?.length ?? 0) > 0
+      p.type === "enum" && (!NATIVE_ENUMS.has(name) || (["scroll-area", "chart"].includes(spec.name) && name === "type")) && !HIDDEN_ENUMS[spec.name]?.has(name) && (p.values?.length ?? 0) > 0
   )
 }
 
@@ -1378,6 +1413,8 @@ function suffixIds(nodes: JsxNode[], suffix: string): JsxNode[] {
 /** One preview per value of an enum prop, every other control at its default. */
 export function variantTrees(spec: ComponentSpec, prop: string, lang: Lang = "en"): { value: string; tree: JsxNode[] }[] {
   const defaults = defaultValues(controlsFor(spec))
+  if (spec.name === "chart" && prop === "stack") defaults.type = "area"
+  if (spec.name === "chart" && (prop === "layout" || prop === "orientation")) defaults.type = "bar"
   return (spec.props[prop]?.values ?? []).map((value) => ({
     value,
     tree: suffixIds(previewTree(spec, { ...defaults, [prop]: value }, lang), `${prop}-${value}`),
@@ -1397,6 +1434,9 @@ function stepsDeclaration(name: string, steps: SampleStep[]): string {
 
 /** The code shown under the preview: imports, any data or state the tree reads, then the JSX. */
 export function previewCode(tree: JsxNode[]): string {
+  if (namesIn(tree).includes("ChartDashboards")) {
+    return `${dashboardSource}\n\nexport function DashboardExample() {\n  return (\n${printJsx(tree, 2)}\n  )\n}\n`
+  }
   const roots = new Set([...refsIn(tree)].map((ref) => ref.split(".")[0]))
   const stepSets = Object.keys(sampleSteps).filter((name) => roots.has(name))
   const stepIcons = stepSets.flatMap((name) => sampleSteps[name].flatMap((step) => (step.icon ? [step.icon] : [])))
@@ -1425,6 +1465,6 @@ export function previewCode(tree: JsxNode[]): string {
   return [
     ...(roots.has("viLocale") ? ['import { vi as viLocale } from "react-day-picker/locale"'] : []),
     ...(usesState ? [roots.has("destination") ? 'import { useState, type MouseEvent } from "react"' : 'import { useState } from "react"'] : []),
-    ...importsFor([...namesIn(tree), ...stepIcons]), "", ...(setup.length ? [...setup, ""] : []), printJsx(tree),
+    ...importsFor([...namesIn(tree), ...stepIcons]), "", ...chartSampleSetup(roots), ...(setup.length ? [...setup, ""] : []), printJsx(tree),
   ].join("\n")
 }

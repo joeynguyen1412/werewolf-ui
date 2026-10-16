@@ -1,0 +1,110 @@
+export type ChartPoint = { x: number; y: number }
+export type ChartDomain = readonly [number, number]
+export type ChartStack = { start: number; end: number }
+
+export function scaleLinear(value: number, domain: ChartDomain, range: ChartDomain): number {
+  const originalDistance = domain[1] - domain[0]
+  const originalOffset = value - domain[0]
+  const magnitude = Math.max(Math.abs(domain[0]), Math.abs(domain[1]), Math.abs(value)) || 1
+  const start = domain[0] / magnitude
+  const distance = domain[1] / magnitude - start
+  const proportion = originalDistance === 0 ? 0.5 : Number.isFinite(originalDistance) && Number.isFinite(originalOffset)
+    ? originalOffset / originalDistance : (value / magnitude - start) / distance
+  return range[0] * (1 - proportion) + range[1] * proportion
+}
+
+export const domainMidpoint = (domain: ChartDomain) => domain[0] / 2 + domain[1] / 2
+
+export function valueDomain(values: Array<number | null>, includeZero: boolean): [number, number] {
+  const finite = values.filter((value): value is number => value !== null && Number.isFinite(value))
+  if (!finite.length) return [0, 1]
+  let min = includeZero ? 0 : Infinity
+  let max = includeZero ? 0 : -Infinity
+  for (const value of finite) { min = Math.min(min, value); max = Math.max(max, value) }
+  if (min === max) {
+    if (min === 0) return [0, 1]
+    const padding = Math.abs(min) * 0.1 || Number.MIN_VALUE
+    if (Number.isFinite(min - padding)) min -= padding
+    if (Number.isFinite(max + padding)) max += padding
+  }
+  return [min, max]
+}
+
+export function normalizedShares(values: Array<number | null>): Array<number | null> {
+  const total = values.reduce<number>((sum, value) => sum + (value ?? 0), 0)
+  return values.map((value) => (value === null ? null : total === 0 ? 0 : (value / total) * 100))
+}
+
+export function stackValues(values: Array<number | null>): Array<ChartStack | null> {
+  let positive = 0
+  let negative = 0
+  return values.map((value) => {
+    if (value === null) return null
+    const start = value < 0 ? negative : positive
+    const end = start + value
+    if (value < 0) negative = end
+    else positive = end
+    return { start, end }
+  })
+}
+
+export function lineSegments(points: Array<ChartPoint | null>): ChartPoint[][] {
+  const segments: ChartPoint[][] = []
+  let current: ChartPoint[] = []
+  for (const point of points) {
+    if (point === null) {
+      if (current.length) segments.push(current)
+      current = []
+    } else current.push(point)
+  }
+  if (current.length) segments.push(current)
+  return segments
+}
+
+export function linePath(points: ChartPoint[]): string {
+  return points.map((point, index) => `${index ? "L" : "M"} ${point.x} ${point.y}`).join(" ")
+}
+
+export type DonutSector = { cx: number; cy: number; inner: number; outer: number; start: number; end: number }
+const FULL_CIRCLE = Math.PI * 2
+
+function radialPoint(cx: number, cy: number, radius: number, angle: number): string {
+  return `${cx + radius * Math.cos(angle - Math.PI / 2)} ${cy + radius * Math.sin(angle - Math.PI / 2)}`
+}
+
+export function donutSector(sector: DonutSector): string {
+  const { cx, cy, inner, outer, start, end } = sector
+  if (end <= start || outer <= 0) return ""
+  const point = (radius: number, angle: number) => radialPoint(cx, cy, radius, angle)
+  if (end - start >= FULL_CIRCLE - Number.EPSILON * 8) {
+    const middle = start + Math.PI
+    return `M ${point(outer, start)} A ${outer} ${outer} 0 1 1 ${point(outer, middle)} A ${outer} ${outer} 0 1 1 ${point(outer, end)} L ${point(inner, end)} A ${inner} ${inner} 0 1 0 ${point(inner, middle)} A ${inner} ${inner} 0 1 0 ${point(inner, start)} Z`
+  }
+  const large = end - start > Math.PI ? 1 : 0
+  return `M ${point(outer, start)} A ${outer} ${outer} 0 ${large} 1 ${point(outer, end)} L ${point(inner, end)} A ${inner} ${inner} 0 ${large} 0 ${point(inner, start)} Z`
+}
+
+export function timelinePosition(value: number, domain: ChartDomain, range: ChartDomain): number | null {
+  return value < domain[0] || value > domain[1] ? null : scaleLinear(value, domain, range)
+}
+
+export function cohortBucket(
+  value: number | null,
+  thresholds: readonly number[] = [20, 40, 60, 80]
+): number | null {
+  if (value === null) return null
+  return thresholds.filter((threshold) => value >= threshold).length
+}
+
+export function uptimeSummary(values: Array<number | null>): {
+  availability: number | null
+  known: number
+  total: number
+} {
+  const known = values.filter((value): value is number => value !== null)
+  return {
+    availability: known.length ? known.reduce((sum, value) => sum + value, 0) / known.length : null,
+    known: known.length,
+    total: values.length
+  }
+}

@@ -1,0 +1,421 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "chart",
+  "title": "Chart",
+  "description": "Ten typed chart forms with ordered palette roles, responsive geometry, shared inspection and an accessible data table. Compose with Card and DataTrend for dashboards.",
+  "status": "draft",
+  "element": "figure",
+  "a11y": {
+    "role": "figure",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Enter the plot once; legend buttons and data toggle remain separate controls."
+      },
+      {
+        "keys": "Arrow keys",
+        "action": "Inspect rows and visible series; navigate ranges or matrix cells according to chart type."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Inspect the first or last Cartesian row."
+      },
+      {
+        "keys": "Escape",
+        "action": "Close inspection and restore focus to the plot."
+      }
+    ],
+    "notes": [
+      "The required label names the figure; description supplies context. Every chart retains a semantic data table, including table=hidden.",
+      "Null means missing for Cartesian values and not yet observed for cohorts. Zero is an observed value.",
+      "Series retain palette identity when hidden. Patterns, markers and direct labels supply non-color cues, including when the legend is hidden.",
+      "Touch taps pin inspection; a second tap or outside tap dismisses it. Normal page scrolling remains available.",
+      "Uptime samples represent equal-duration periods. Coverage and the mean of known availability remain distinct."
+    ]
+  },
+  "anatomy": {
+    "root": "Named figure with description and loading state.",
+    "plot": "Responsive plot and one keyboard inspection surface.",
+    "legend": "Series visibility buttons or static category/status list.",
+    "tooltip": "Read-only inspected values on a raised surface.",
+    "table": "Semantic raw-data view with caption and headers."
+  },
+  "props": {
+    "type": {
+      "type": "enum",
+      "required": true,
+      "values": [
+        "line",
+        "area",
+        "bar",
+        "sparkline",
+        "composition",
+        "donut",
+        "funnel",
+        "timeline",
+        "cohort",
+        "uptime"
+      ],
+      "description": "Required discriminant. Each type accepts only its own data shape."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "Required accessible chart name."
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional context associated with the chart."
+    },
+    "data": {
+      "type": "object",
+      "required": true,
+      "tsType": "ChartRow[] | ChartItem[] | ChartRange[] | ChartCohortRow[] | ChartUptimeRow[]",
+      "description": "Ordered local data matching type. Null preserves missing or unobserved meaning; invalid values are reported."
+    },
+    "series": {
+      "type": "object",
+      "tsType": "ChartSeries[]",
+      "description": "Required for line, area, bar and sparkline. Stable ids map to values; comparison adds a dashed stroke. Sparkline takes one series."
+    },
+    "height": {
+      "type": "number",
+      "description": "Plot height in CSS pixels. Defaults to 256, sparkline 48, compact bar 32."
+    },
+    "legend": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show the legend. Defaults true except sparkline and single-series bar."
+    },
+    "interactive": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enable pointer, touch and keyboard inspection. Defaults true except sparkline."
+    },
+    "pending": {
+      "type": "boolean",
+      "default": false,
+      "description": "Retain current data, mark the figure busy and dim only the plot."
+    },
+    "table": {
+      "type": "enum",
+      "values": [
+        "toggle",
+        "visible",
+        "hidden"
+      ],
+      "default": "toggle",
+      "description": "Toggle reveals the semantic data view. Hidden keeps the table accessible with visually hidden presentation. Sparkline defaults hidden."
+    },
+    "locale": {
+      "type": "string",
+      "default": "en",
+      "description": "Explicit number-formatting locale shared by server and client."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "Partial<ChartLabels>",
+      "description": "Override viewData, hideData, loading, empty, missing, unobserved, invalid, noSeries, zeroTotal, value, total, cohortSize, conversion, share, coverage, success, warning, danger, unknown, neutral, start, end, status and point text. Raw values use formatValue; derived percentages always use locale-aware percentage formatting."
+    },
+    "formatValue": {
+      "type": "function",
+      "tsType": "(value: number, id: string) => string",
+      "description": "Format a finite number and stable series or item id without changing geometry."
+    },
+    "xScale": {
+      "type": "enum",
+      "values": [
+        "category",
+        "linear",
+        "time"
+      ],
+      "default": "category",
+      "description": "Cartesian axis spacing. Numeric and time modes require finite, strictly ascending x values; time uses epoch milliseconds."
+    },
+    "formatX": {
+      "type": "function",
+      "tsType": "(value: number) => string",
+      "description": "Format numeric or time ticks for Cartesian charts and timeline; full row labels remain available."
+    },
+    "domain": {
+      "type": "object",
+      "tsType": "[number, number]",
+      "description": "Cartesian finite ascending value bounds containing every value. Bar domains must include zero."
+    },
+    "axes": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show Cartesian axes. Defaults true except sparkline and compact bar."
+    },
+    "grid": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show Cartesian grid lines. Defaults true except sparkline and compact bar."
+    },
+    "hiddenSeries": {
+      "type": "object",
+      "tsType": "string[]",
+      "description": "Controlled hidden Cartesian series ids. Palette positions remain stable."
+    },
+    "defaultHiddenSeries": {
+      "type": "object",
+      "tsType": "string[]",
+      "description": "Uncontrolled initial hidden Cartesian series ids."
+    },
+    "onHiddenSeriesChange": {
+      "type": "function",
+      "tsType": "(ids: string[]) => void",
+      "description": "Receive the hidden series ids after a legend action."
+    },
+    "stack": {
+      "type": "enum",
+      "values": [
+        "none",
+        "normal"
+      ],
+      "default": "none",
+      "description": "Area only: overlaid independent series or a nonnegative summed stack. Null breaks the stack at that row."
+    },
+    "orientation": {
+      "type": "enum",
+      "values": [
+        "vertical",
+        "horizontal"
+      ],
+      "default": "vertical",
+      "description": "Bar only: vertical or horizontal bars."
+    },
+    "layout": {
+      "type": "enum",
+      "values": [
+        "grouped",
+        "stacked",
+        "percentage"
+      ],
+      "default": "grouped",
+      "description": "Bar only: grouped, signed stacked or nonnegative percentage composition. Percentage rows with zero totals stay empty."
+    },
+    "compact": {
+      "type": "boolean",
+      "default": false,
+      "description": "Bar only: short numeric cell display without axes or legend. A shared domain gives comparable lengths."
+    },
+    "range": {
+      "type": "object",
+      "tsType": "[number, number]",
+      "description": "Timeline only, required finite ascending range in caller-defined units. Every entry must fit."
+    },
+    "marker": {
+      "type": "object",
+      "tsType": "{ value: number; label: string }",
+      "description": "Optional timeline reference position. Outside-range positions remain described without a visual marker."
+    },
+    "columns": {
+      "type": "object",
+      "tsType": "Array<{ id: string; label: string }>",
+      "description": "Cohort only, required unique columns. Each row has one percentage or null per column."
+    },
+    "thresholds": {
+      "type": "object",
+      "tsType": "[number, number, number, number]",
+      "description": "Cohort only: four ascending bounds inside (0, 100), defining five ordered pattern-density bands. Defaults [20, 40, 60, 80]."
+    }
+  },
+  "states": [
+    "default",
+    "loading"
+  ],
+  "stateAttributes": {
+    "loading": "data-pending"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "color": "color-text-primary",
+        "gap": "spacing-md"
+      }
+    },
+    "states": {
+      "loading": {
+        "plot": {
+          "opacity": "opacity-pending"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use the ten discriminated data contracts. Keep ids stable and row labels complete.",
+      "Use series in chartPalette order; mark comparisons with comparison=true and supply direct labels or patterns for more than four series.",
+      "Put values and labels on neutral surfaces. Compose metrics with the full DataTrend block and goals with Progress.",
+      "Keep prior content while refreshing. Use a delayed Skeleton only for a first load.",
+      "State that dashboard datasets are illustrative and make every filter change the relevant local data."
+    ],
+    "dont": [
+      "Do not pick arbitrary hues, apply color alpha, add opacity steps or animate chart drawing.",
+      "Do not connect across missing values, clamp invalid facts or treat null as zero.",
+      "Do not average unequal-duration availability samples or count status cells as uptime.",
+      "Do not imply that cohort pattern bands are success thresholds.",
+      "Do not add a second Card surface around a chart already inside a Card."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Three-series line",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"line\" label=\"Weekly activity\" data={sampleChartRows} series={sampleChartSeries} />"
+    },
+    {
+      "title": "Overlaid areas",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"area\" label=\"Audience over time\" data={sampleChartRows} series={sampleChartSeries} stack=\"none\" />"
+    },
+    {
+      "title": "Stacked areas",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"area\" label=\"Allocation over time\" data={sampleChartRows} series={sampleChartSeries} stack=\"normal\" />"
+    },
+    {
+      "title": "vertical grouped bars",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"bar\" label=\"grouped activity\" data={sampleChartRows} series={sampleChartSeries} orientation=\"vertical\" layout=\"grouped\" />"
+    },
+    {
+      "title": "vertical stacked bars",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"bar\" label=\"stacked activity\" data={sampleChartRows} series={sampleChartSeries} orientation=\"vertical\" layout=\"stacked\" />"
+    },
+    {
+      "title": "vertical percentage bars",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"bar\" label=\"percentage activity\" data={sampleChartRows} series={sampleChartSeries} orientation=\"vertical\" layout=\"percentage\" />"
+    },
+    {
+      "title": "horizontal grouped bars",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"bar\" label=\"grouped activity\" data={sampleChartRows} series={sampleChartSeries} orientation=\"horizontal\" layout=\"grouped\" />"
+    },
+    {
+      "title": "horizontal stacked bars",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"bar\" label=\"stacked activity\" data={sampleChartRows} series={sampleChartSeries} orientation=\"horizontal\" layout=\"stacked\" />"
+    },
+    {
+      "title": "horizontal percentage bars",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"bar\" label=\"percentage activity\" data={sampleChartRows} series={sampleChartSeries} orientation=\"horizontal\" layout=\"percentage\" />"
+    },
+    {
+      "title": "Compact table bar",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"bar\" label=\"Views against a shared maximum\" data={sampleChartRows} series={sampleSparkSeries} orientation=\"horizontal\" compact domain={[0, 600]} table=\"hidden\" />"
+    },
+    {
+      "title": "Sparkline",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"sparkline\" label=\"Views this week\" data={sampleChartRows} series={sampleSparkSeries} />"
+    },
+    {
+      "title": "Composition",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"composition\" label=\"Traffic sources\" data={sampleChartParts} />"
+    },
+    {
+      "title": "Donut",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"donut\" label=\"Traffic sources\" data={sampleChartParts} />"
+    },
+    {
+      "title": "Ordered funnel",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"funnel\" label=\"Journey conversion\" data={sampleFunnelParts} />"
+    },
+    {
+      "title": "Timeline",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"timeline\" label=\"Delivery schedule\" data={sampleChartRanges} range={[0, 28]} marker={{ value: 14, label: \"Checkpoint\" }} />"
+    },
+    {
+      "title": "Cohort retention",
+      "description": "Original illustrative cohorts. Null means not yet observed; zero means an observed zero percent.",
+      "code": "<Chart type=\"cohort\" label=\"Weekly retention\" data={sampleChartCohorts} columns={sampleCohortColumns} />"
+    },
+    {
+      "title": "Service uptime",
+      "description": "Original equal-duration observations. Unknown periods remain explicit; summaries average known availability.",
+      "code": "<Chart type=\"uptime\" label=\"Daily service availability\" data={sampleChartUptime} />"
+    },
+    {
+      "title": "Current and prior periods",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"line\" label=\"Current and prior activity\" data={sampleComparisonRows} series={sampleComparisonSeries} />"
+    },
+    {
+      "title": "Missing values",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"line\" label=\"Activity with an observation gap\" data={sampleMissingRows} series={sampleChartSeries} />"
+    },
+    {
+      "title": "Signed values",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"bar\" label=\"Regional net changes\" data={sampleSignedRows} series={sampleChartSeries} layout=\"stacked\" />"
+    },
+    {
+      "title": "Empty total",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"donut\" label=\"Activity awaiting observations\" data={sampleZeroParts} />"
+    },
+    {
+      "title": "Eight series",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"line\" label=\"Eight labeled groups\" data={sampleEightRows} series={sampleEightSeries} />"
+    },
+    {
+      "title": "Pending refresh",
+      "description": "Original illustrative data stays visible while only the plot dims.",
+      "code": "<Chart type=\"line\" label=\"Activity being refreshed\" data={sampleChartRows} series={sampleChartSeries} pending />"
+    },
+    {
+      "title": "Localized labels",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"line\" label=\"Activity with custom labels\" data={sampleMissingRows} series={sampleChartSeries} locale=\"en-GB\" labels={sampleChartLabels} />"
+    },
+    {
+      "title": "Activity dashboard",
+      "description": "Original illustrative dashboard. Filters update local chart data, metrics and tables. Refresh retains current values; sort changes actual row order. Copy includes the complete standalone component.",
+      "code": "<ChartDashboards dashboard=\"activity\" />"
+    },
+    {
+      "title": "Audience dashboard",
+      "description": "Original illustrative dashboard. Filters update local chart data, metrics and tables. Refresh retains current values; sort changes actual row order. Copy includes the complete standalone component.",
+      "code": "<ChartDashboards dashboard=\"audience\" />"
+    },
+    {
+      "title": "Business dashboard",
+      "description": "Original illustrative dashboard. Filters update local chart data, metrics and tables. Refresh retains current values; sort changes actual row order. Copy includes the complete standalone component.",
+      "code": "<ChartDashboards dashboard=\"business\" />"
+    },
+    {
+      "title": "Conversion dashboard",
+      "description": "Original illustrative dashboard. Filters update local chart data, metrics and tables. Refresh retains current values; sort changes actual row order. Copy includes the complete standalone component.",
+      "code": "<ChartDashboards dashboard=\"conversion\" />"
+    },
+    {
+      "title": "Assets dashboard",
+      "description": "Original illustrative dashboard. Filters update local chart data, metrics and tables. Refresh retains current values; sort changes actual row order. Copy includes the complete standalone component.",
+      "code": "<ChartDashboards dashboard=\"assets\" />"
+    },
+    {
+      "title": "Delivery dashboard",
+      "description": "Original illustrative dashboard. Filters update local chart data, metrics and tables. Refresh retains current values; sort changes actual row order. Copy includes the complete standalone component.",
+      "code": "<ChartDashboards dashboard=\"delivery\" />"
+    },
+    {
+      "title": "Operations dashboard",
+      "description": "Original illustrative dashboard. Filters update local chart data, metrics and tables. Refresh retains current values; sort changes actual row order. Copy includes the complete standalone component.",
+      "code": "<ChartDashboards dashboard=\"operations\" />"
+    }
+  ]
+}

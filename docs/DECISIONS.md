@@ -1058,3 +1058,11 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - BottomNavItem now requires activeIcon so each destination supplies its filled appearance. The demos use matching outline and filled pairs at 20px. Inbox uses the mail pair because its previous symbol has no filled variant in the installed icon package.
 - The BottomNav counter is an explicit exception to the soft Badge rule: solid danger with text-on-danger and radius-full, scoped to this component. Standalone Badge variants stay unchanged.
 - The playground puts count after all other controls and disables it when badges are off, retaining its value. Playground and examples share a 393px mobile canvas. The Props panel sits below the canvas; smaller documentation cells scroll the canvas horizontally instead of compressing it. Each example owns its current destination, prevents fragment navigation and prints the same state and handlers in its copied code.
+
+## 2026-10-16: Chart design and dashboard scope (Joey; implementation pending review)
+
+- Joey approves the [Chart design](specs/2026-10-16-chart-design.md) and authorizes implementation: one typed Chart API covering line, area, bar, sparkline, composition, donut, funnel, timeline, cohort and uptime. Seven dashboard examples include their supporting tables; separate table templates remain outside scope.
+- Chart is handwritten with an independent API, native SVG geometry and semantic data views. It consumes color-chart-1 through color-chart-8 in chartPalette order. Area uses token-colored patterns and cohort uses increasing pattern density on neutral surfaces. No sequential lightness scale, arbitrary alpha fill, public token or chart dependency is added.
+- Joey chooses light motion for tooltip, legend and pending interaction only. Chart geometry and values appear immediately; no trace, count-up or path morphing. Keyboard inspection is immediate and reduced motion is respected.
+- Reuse DataTrend merged in #169 unchanged: optional icon, label, value, trend, change and comparison. Up is success, down danger, flat neutral, without a tone override. Chart series colors do not change that contract.
+- Registry, draft spec, docs/playground, original dashboard samples and regression checks are part of the same draft PR. The component spec stays draft and agents do not merge.

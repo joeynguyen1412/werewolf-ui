@@ -249,7 +249,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
   }, [values, example.values.setOpen, example.setAlertVisible])
 
   const reset = () => setValues(defaults)
-  const widePreview = spec.name === "sidebar" || spec.name === "bottom-nav"
+  const widePreview = spec.name === "sidebar" || spec.name === "bottom-nav" || spec.name === "chart"
 
   // The props panel is part of the Preview tab, so the Code tab gets the full width of the cell. Values live here,
   // so they survive a switch to Code and back.

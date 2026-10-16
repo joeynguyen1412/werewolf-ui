@@ -72,6 +72,9 @@ import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Calendar } from "@/registry/werewolf/ui/calendar"
 import { DatePicker } from "@/registry/werewolf/ui/date-picker"
 import { DataTrend } from "@/registry/werewolf/ui/data-trend"
+import { Chart } from "@/registry/werewolf/ui/chart"
+import { ChartDashboards } from "@/components/chart-dashboards"
+import { chartSamples } from "@/lib/chart-samples"
 import { ColorPicker } from "@/registry/werewolf/ui/color-picker"
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
 import {
@@ -202,6 +205,8 @@ const ui = (file: string) => `@/components/ui/${file}`
 const ICONS = "@tabler/icons-react"
 
 export const exampleScope: Record<string, { component: React.ElementType; from: string }> = {
+  Chart: { component: Chart, from: ui("chart") },
+  ChartDashboards: { component: ChartDashboards, from: "@/components/chart-dashboards" },
   CommandShortcut: { component: CommandShortcut, from: ui("command") },
   CommandSeparator: { component: CommandSeparator, from: ui("command") },
   CommandItem: { component: CommandItem, from: ui("command") },
@@ -470,6 +475,7 @@ const sampleStepSets = Object.fromEntries(
 // state, so they do nothing (pageHref only makes a same-page link); the printed code shows where the app's own
 // handler goes. The sample data rides along, so every render scope has it.
 export const exampleHandlers = {
+  ...chartSamples,
   destination: "#home",
   selectDestination: (event: React.MouseEvent<HTMLAnchorElement>) => event.preventDefault(),
   menuPinned: false,

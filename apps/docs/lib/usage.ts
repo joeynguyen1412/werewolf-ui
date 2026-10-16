@@ -6,6 +6,10 @@
 export type Usage = { when: string[]; whenNot: string[] }
 
 export const usage: Record<string, Usage> = {
+  chart: {
+    when: ["Show changes, comparisons, composition, conversion, retention or service availability from numeric data.", "Keep an accessible data table beside visual patterns and point inspection."],
+    whenNot: ["A single current value and its change. Use DataTrend.", "Completion toward a known total. Use Progress.", "Editing individual measurements. Use Table with form controls."],
+  },
   "data-trend": {
     when: ["Show a current metric and its change against another period.", "Show increases, decreases and unchanged values with automatic direction colors."],
     whenNot: ["Read-only facts without a change comparison. Use Metadata.", "A short categorical status. Use Badge.", "Progress toward a known total. Use Progress."],

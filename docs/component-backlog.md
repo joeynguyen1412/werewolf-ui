@@ -588,7 +588,7 @@ The seven requested components below are built in `feat/feedback-command-compone
 
 ## Out of scope for this backlog
 
-- Chart primitives (tokens and `chartPalette` only for now).
+- Unbounded visualization grammars and chart forms outside the approved dashboard inventory. Chart itself is in Wave 2, approved on 2026-10-16.
 - Native SwiftUI and Compose components (v2).
 - Pro-only packs (undecided).
 
@@ -599,7 +599,7 @@ Scope and order agreed in the team room. Plan only: each item ships as its own s
 | Wave | Theme | New components | Props or variants on existing components |
 | --- | --- | --- | --- |
 | 1 | Foundation and mobile | NumberInput, Stepper (steps of a flow), Rating, ScrollArea, HoverCard, ContextMenu (reuses DropdownMenu items), BottomNav | DatePicker `mode="range"`; Sheet `side="bottom"` covers Drawer, plus `swipeToDismiss`; ActionSheet is DropdownMenu rendering as a bottom Sheet below md; safe area spacing, chart role aliases, z-index scale and panel widths (implemented in #159 and #160) |
-| 2 | SaaS dashboard | DataTrend (implementation pending review), then Chart (written from scratch, own API), FilterBar, Navbar (links only, no Menubar mode), ResizablePanels, Checklist | Joey approves DataTrend first on 2026-10-16: metric label, value, optional leading icon and automatic tone from trend, composed inside Card and future chart demos. StatCard remains a composition; filter chips are a ToggleGroup variant `chip` (`aria-pressed`), not Token |
+| 2 | SaaS dashboard | DataTrend (shipped in #169), then Chart (approved 2026-10-16, implementation pending review), FilterBar, Navbar (links only, no Menubar mode), ResizablePanels, Checklist | Joey approves DataTrend first on 2026-10-16: metric label, value, optional leading icon and automatic tone from trend, composed inside Card and future chart demos. StatCard remains a composition; filter chips are a ToggleGroup variant `chip` (`aria-pressed`), not Token |
 | 3 | Checkout | InputOTP (one input, `autocomplete="one-time-code"`), PhoneInput, PaymentMethod | CardInput as a three-field pattern (`autocomplete` `cc-number`, `cc-exp`, `cc-csc`, each `inputmode="numeric"`); CouponInput as Input with a trailing action; AddressForm, OrderSummary, PriceTag as Field / Card / Metadata patterns, not components |
 | 4 | Chat | MessageList (own PR, with tests), MessageBubble, Composer, AttachmentPreview, ConversationList | TypingIndicator as part of MessageList (`role="status"`), not a Spinner variant; Reaction picker as a Popover pattern |
 | 5 | Travel and booking | Carousel, TimeSlotPicker, SeatMap | GuestCounter is NumberInput; Listing card is a Card pattern |
@@ -609,3 +609,7 @@ Patterns ship as documented examples (docs page plus a registry example), not ne
 Corrections (Joey, 2026-10-15): header `collapsible` is dropped from wave 1. A menubar (`role="menubar"`) is an application menu, not site navigation, so Navbar has no Menubar mode. A filter chip is a pressed toggle, so it belongs to ToggleGroup, which also answers open question 5. One input for a one-time code lets the platform fill it from a message.
 
 Owners per wave: Designer writes the specs (`components/*.spec.json`) and tokens, Writer writes EN and VI copy and docs, Marketer builds one demo screen from the wave, Engineer tracks PRs and CI, Chief of Staff reviews and merges.
+
+## 2026-10-16: approved Chart scope (pending review)
+
+The approved [Chart design](specs/2026-10-16-chart-design.md) covers line, area, bar, sparkline, composition, donut, funnel, timeline, cohort and uptime. Seven dashboard examples include their supporting tables. Separate table templates remain outside scope. Chart uses its own typed API and the existing ordered chart-role aliases; DataTrend retains automatic tone from trend. Interactive motion is approved without chart drawing or number animation.

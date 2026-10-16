@@ -113,7 +113,7 @@ function partsTable(props: ChartPartsProps, format: ChartFormatter, labels: Char
   }
 }
 
-function timelineStatus(props: ChartTimelineProps, index: number, labels: ChartLabels): string {
+export function timelineStatus(props: ChartTimelineProps, index: number, labels: ChartLabels): string {
   const item = props.data[index]
   const status = item.status ?? "neutral"
   return item.statusLabel ?? props.labels?.[status] ?? TIMELINE_STATUS_LABELS[status] ?? labels.neutral
