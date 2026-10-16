@@ -12,6 +12,7 @@ export type ChartLabels = {
   viewData: string; hideData: string; loading: string; empty: string; missing: string; unobserved: string
   invalid: string; noSeries: string; zeroTotal: string; value: string; total: string; cohortSize: string
   conversion: string; share: string; coverage: string; success: string; warning: string; danger: string; unknown: string; neutral: string
+  start: string; end: string; status: string; point: string
 }
 export type ChartFormatter = (value: number, id: string) => string
 export type ChartBase = Omit<ComponentProps<"figure">, "children" | "onChange"> & {
