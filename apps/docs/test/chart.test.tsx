@@ -5,6 +5,8 @@ import { renderToStaticMarkup, renderToString } from "react-dom/server"
 import { afterEach, describe, expect, test, vi } from "vitest"
 
 import { Chart, type ChartProps } from "@/registry/werewolf/ui/chart"
+import { bindingsFor, type ComponentSpec } from "@/lib/spec"
+import chartSpecJson from "@/specs/chart.spec.json"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 const series = [{ id: "visits", label: "Visits" }, { id: "returns", label: "Returns", comparison: true }]
@@ -25,6 +27,13 @@ const key = async (el: Element, value: string) => act(async () => { el.dispatchE
 afterEach(() => vi.unstubAllGlobals())
 
 describe("Chart figure", () => {
+  test("every spec token binding appears on its rendered part", () => {
+    const el = render(<Chart {...base} pending />)
+    for (const binding of bindingsFor(chartSpecJson as ComponentSpec, {})) {
+      const part = el.querySelector(binding.part === "root" ? "figure" : `[data-slot="chart-${binding.part}"]`)
+      expect(part?.classList.contains(binding.className), `${binding.part}.${binding.property}: ${binding.token}`).toBe(true)
+    }
+  })
   test("keeps its name, raw values, null meaning and table available during server rendering", () => {
     const el = render(<Chart {...base} description="Illustrative weekly traffic" />)
     expect(el.querySelector('figure')?.getAttribute('data-slot')).toBe('chart')
