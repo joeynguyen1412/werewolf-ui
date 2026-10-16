@@ -1,5 +1,5 @@
 import { cn } from "@/registry/werewolf/lib/utils"
-import type { JsxNode } from "@/lib/jsx-lite"
+import { el, type JsxNode } from "@/lib/jsx-lite"
 
 // A wrapped tab row retains the trigger height inside the list's padding and border.
 const TAB_HEIGHTS = {
@@ -44,9 +44,17 @@ type Context = { tabHeight?: string; table?: boolean }
 export function responsiveExamples(nodes: JsxNode[], context: Context = {}): JsxNode[] {
   return nodes.map(node => {
     if (node.type !== "element") return node
+    if (node.name === "BottomNav") {
+      const className = cn(typeof node.props.className === "string" ? node.props.className : "", "relative md:block")
+      const nav = { ...node, props: { ...node.props, className }, children: responsiveExamples(node.children, context) }
+      return el("div", { className: "w-full min-w-0 overflow-x-auto" },
+        el("div", { "data-slot": "bottom-nav-preview", className: "mx-auto flex h-80 w-[393px] shrink-0 flex-col justify-between overflow-hidden rounded-container border border-border bg-background-surface" },
+          el("div", { className: "flex flex-col gap-xs p-lg" },
+            el("p", { className: "text-sm font-medium" }, "Your workspace"),
+            el("p", { className: "text-xs text-text-secondary" }, "Choose a destination below.")),
+          nav))
+    }
     const classes: string[] = []
-    // Keep mobile navigation visible within its documentation cell at every browser width.
-    if (node.name === "BottomNav") classes.push("relative md:block")
     const next = { ...context, table: context.table || node.name === "Table" }
     if (BOUNDED.has(node.name)) classes.push("min-w-0 max-w-full")
     if (node.name === "ToggleGroup") {

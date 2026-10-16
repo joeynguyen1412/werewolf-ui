@@ -183,17 +183,15 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   "bottom-nav": {
-    content: [choice("destinations", ["3", "4", "5"], "3"), toggle("badges", true)],
-    propDefaults: { count: "3" },
+    content: [choice("destinations", ["3", "4", "5"], "3"), toggle("badges", true), text("count", "3")],
+    replaces: ["count"],
     build: (_spec, v) => {
-      const destinations = [["home", "Home", "IconHome"], ["search", "Search", "IconSearch"], ["inbox", "Inbox", "IconInbox"], ["projects", "Projects", "IconLayoutGrid"], ["profile", "Profile", "IconUser"]]
-      return [el("div", { className: "w-80 max-w-full overflow-hidden rounded-container border border-border bg-background-surface" },
-        el("div", { className: "flex flex-col gap-xs p-lg" }, el("p", { className: "text-sm font-medium" }, "Your workspace"), el("p", { className: "text-xs text-text-secondary" }, "Choose a destination below.")),
-        el("BottomNav", { label: "Main", value: { ref: "destination" } },
-          ...destinations.slice(0, Number(v.destinations) || 3).map(([id, label, glyph]) => el("BottomNavItem", {
-            href: `#${id}`, label, icon: icon(glyph, 20), activeIcon: id === "home" ? icon("IconHomeFilled", 20) : undefined,
+      const destinations = [["home", "Home", "IconHome", "IconHomeFilled"], ["search", "Search", "IconSearch", "IconSearchFilled"], ["inbox", "Inbox", "IconMail", "IconMailFilled"], ["projects", "Projects", "IconLayoutGrid", "IconLayoutGridFilled"], ["profile", "Profile", "IconUser", "IconUserFilled"]]
+      return [el("BottomNav", { label: "Main", value: { ref: "destination" }, showLabels: v.showLabels === false ? false : undefined },
+          ...destinations.slice(0, Number(v.destinations) || 3).map(([id, label, glyph, activeGlyph]) => el("BottomNavItem", {
+            href: `#${id}`, label, icon: icon(glyph, 20), activeIcon: icon(activeGlyph, 20),
             count: id === "inbox" && v.badges === true ? toNumber(String(v.count)) : undefined, onClick: { ref: "selectDestination" },
-          }))))]
+          })))]
     },
   },
   "scroll-area": {
@@ -1282,6 +1280,7 @@ export const defaultValues = (controls: Control[]): Values => Object.fromEntries
 
 /** Props that do not apply with the current selection. Keep them visible but disabled. */
 export function inactiveControls(name: string, values: Values): Set<string> {
+  if (name === "bottom-nav") return new Set(values.badges === true ? [] : ["count"])
   if (name === "toggle" || name === "toggle-group") return new Set(values.iconOnly === true ? ["icon"] : [])
   if (name === "button") return new Set(values.iconOnly === true ? ["icon"] : [])
   if (name === "tabs") return new Set(["defaultValue", "value", ...(values.iconOnly === true ? ["icon"] : [])])

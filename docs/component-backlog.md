@@ -566,7 +566,7 @@ The seven requested components below are built in `feat/feedback-command-compone
 | **Image** | Joey asked (2026-10-09): images on the site and in apps must never show an empty box or pop in | `src`, `alt`, `placeholderSrc` (inline blurred data URL), `ratio`; the full image fades in once loaded, no fade under reduced motion (built, pending review) |
 | **HoverCard** | Preview of a linked user or item | `openDelay`, `closeDelay`, `side` (on main; expanded previews and examples pending review) |
 | **ContextMenu** | Right-click menus | same items as DropdownMenu (on main; expanded previews and examples pending review) |
-| **BottomNav** | Mobile top-level navigation below md | `label`, `value`, `href`, `icon`, `activeIcon`, `count`, `asChild` (on main; expanded previews and examples pending review) |
+| **BottomNav** | Mobile top-level navigation below md | `label`, `value`, `showLabels`, `href`, `icon`, `activeIcon`, `count`, `asChild` (on main; floating capsule redesign and optional visible labels pending review) |
 | **Stepper** | Steps of a flow in order (Tabs must not be used for this) | `steps` (with optional `icon`), `current`, `orientation`, `size` (built, pending review) |
 
 ## Open questions

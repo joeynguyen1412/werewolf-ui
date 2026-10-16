@@ -155,6 +155,7 @@ Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status tokens (
 
 Do:
 - Badge or banner: `color-background-<hue>` + `color-text-<hue>`, plus `color-border-<hue>` if it needs an outline. This pair always reaches 4.5:1.
+- BottomNav count exception (Joey, 2026-10-16; pending review): the compact notification counter uses a solid `color-danger` fill with `color-text-on-danger` and `radius-full`. Standalone Badge variants keep their soft fills.
 - Initial avatar: `color-background-<hue>` + `color-text-<hue>` (soft, default), or `color-<hue>` + `color-text-on-<hue>` (solid, inside a Token or on a photo or gradient).
 - Status dot next to a label: `color-<hue>` for the dot, a neutral text token for the label.
 

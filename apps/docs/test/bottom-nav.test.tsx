@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test } from "vitest"
 
 import spec from "../../../components/bottom-nav.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
-import { scopeComponents } from "@/lib/example-scope"
+import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import {
   BottomNav,
@@ -15,6 +15,9 @@ import {
   bottomNavIconClassName,
   bottomNavItemClassName,
   bottomNavLabelClassName,
+  bottomNavListClassName,
+  bottomNavIndicatorClassName,
+  bottomNavBadgeClassName,
 } from "@/registry/werewolf/ui/bottom-nav"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -25,8 +28,8 @@ function Demo(props: React.ComponentProps<typeof BottomNav>) {
   return (
     <BottomNav {...props}>
       <BottomNavItem href="/" icon={<span>H</span>} activeIcon={<span>HF</span>} label="Home" active />
-      <BottomNavItem href="/search" icon={<span>S</span>} label="Search" />
-      <BottomNavItem href="/inbox" icon={<span>I</span>} label="Inbox" count={3} />
+      <BottomNavItem href="/search" icon={<span>S</span>} activeIcon={<span>SF</span>} label="Search" />
+      <BottomNavItem href="/inbox" icon={<span>I</span>} activeIcon={<span>IF</span>} label="Inbox" count={3} />
     </BottomNav>
   )
 }
@@ -52,9 +55,28 @@ describe("BottomNav markup", () => {
     expect(out).not.toMatch(/<a(?=[^>]*data-slot="bottom-nav-item")(?=[^>]*href="\/")(?=[^>]*aria-current="page")[^>]*>/)
   })
 
+  test("hidden labels keep destination names and count announcements", () => {
+    const container = document.createElement("div")
+    container.innerHTML = renderToStaticMarkup(<Demo showLabels={false} value="/inbox" />)
+    const labels = [...container.querySelectorAll('[data-slot="bottom-nav-label"]')]
+    expect(labels.map((label) => label.textContent)).toEqual(["Home", "Search", "Inbox"])
+    expect(labels.every((label) => label.classList.contains("sr-only"))).toBe(true)
+    expect(container.querySelector('a[href="/inbox"]')?.getAttribute("aria-label")).toBe("Inbox, 3 new")
+    expect(container.querySelector('a[href="/inbox"]')?.getAttribute("aria-current")).toBe("page")
+    expect(container.querySelector("nav")?.hasAttribute("showLabels")).toBe(false)
+  })
+
+  test("the counter uses a solid status fill", () => {
+    const container = document.createElement("div")
+    container.innerHTML = renderToStaticMarkup(<Demo />)
+    const badge = container.querySelector('[data-slot="badge"]')
+    expect(badge?.classList.contains("bg-danger")).toBe(true)
+    expect(badge?.classList.contains("text-text-on-danger")).toBe(true)
+  })
+
   test("every example renders from the component scope", () => {
     for (const example of bottomNavSpec.examples) {
-      const out = renderToStaticMarkup(<>{renderJsx(parseJsx(example.code), { components: scopeComponents })}</>)
+      const out = renderToStaticMarkup(<>{renderJsx(parseJsx(example.code), { components: scopeComponents, values: { ...exampleHandlers, destination: "#home" } })}</>)
       expect(out, example.title).toContain('data-slot="bottom-nav"')
       expect(out, example.title).toContain('aria-current="page"')
     }
@@ -76,8 +98,8 @@ describe("BottomNav asChild", () => {
     root = createRoot(container)
     await act(async () =>
       root.render(
-        <BottomNav>
-          <BottomNavItem href="/search" icon={<span>Search icon</span>} label="Search" asChild>
+        <BottomNav showLabels={false}>
+          <BottomNavItem href="/search" icon={<span>Search icon</span>} activeIcon={<span>Search filled</span>} label="Search" asChild>
             <a href="/search">Router link</a>
           </BottomNavItem>
         </BottomNav>
@@ -87,6 +109,36 @@ describe("BottomNav asChild", () => {
     expect(link?.getAttribute("href")).toBe("/search")
     expect(link?.textContent).toContain("Search")
     expect(link?.textContent).toContain("Search icon")
+    expect(link?.querySelector('[data-slot="bottom-nav-label"]')?.classList.contains("sr-only")).toBe(true)
+  })
+
+  test("labels can be switched off and back on without changing selection", async () => {
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+    for (const showLabels of [true, false, true]) {
+      await act(async () => root.render(<Demo showLabels={showLabels} value="/search" />))
+      const labels = [...container.querySelectorAll('[data-slot="bottom-nav-label"]')]
+      expect(labels).toHaveLength(3)
+      expect(labels.every((label) => label.classList.contains("sr-only") === !showLabels)).toBe(true)
+      expect(container.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("/search")
+    }
+  })
+
+  test("one persistent pill follows controlled selection and disappears with no current destination", async () => {
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+    await act(async () => root.render(<Demo value="/search" />))
+    const pill = container.querySelector<HTMLElement>('[data-slot="bottom-nav-indicator"]')
+    expect(pill).toBeTruthy()
+    const position = pill?.style.translate
+    await act(async () => root.render(<Demo value="/inbox" />))
+    expect(container.querySelector('[data-slot="bottom-nav-indicator"]')).toBe(pill)
+    expect(pill?.style.translate).not.toBe(position)
+    expect(pill?.getAttribute("aria-hidden")).toBe("true")
+    await act(async () => root.render(<Demo value="/missing" />))
+    expect(container.querySelector('[data-slot="bottom-nav-indicator"]')).toBeNull()
   })
 })
 
@@ -94,6 +146,9 @@ describe("BottomNav matches components/bottom-nav.spec.json", () => {
   test("every bound token is present on its part", () => {
     const byPart: Record<string, Set<string>> = {
       root: new Set(bottomNavClassName.split(/\s+/)),
+      list: new Set(bottomNavListClassName.split(/\s+/)),
+      indicator: new Set(bottomNavIndicatorClassName.split(/\s+/)),
+      badge: new Set(bottomNavBadgeClassName.split(/\s+/)),
       item: new Set(bottomNavItemClassName.split(/\s+/)),
       icon: new Set(bottomNavIconClassName.split(/\s+/)),
       label: new Set(bottomNavLabelClassName.split(/\s+/)),
