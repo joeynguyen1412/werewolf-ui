@@ -282,3 +282,11 @@ test('soft chart roles are background and SVG fill utilities, never text or stro
     assert.ok(!ns.stroke.includes(role));
   }
 });
+
+test('SVG shadow utilities reuse each mode low shadow drop layers without box-only inset edges', async () => {
+  const { dropShadowFilter } = await import('../src/tailwind.mjs');
+  assert.equal(dropShadowFilter(dark['shadow-low']), 'drop-shadow(0px 1px 3px #00000066)');
+  assert.equal(dropShadowFilter(light['shadow-low']), 'drop-shadow(0px 1px 2px #0000000f) drop-shadow(0px 1px 3px #0000001a)');
+  assert.match(css, /@utility drop-shadow-low \{\n  filter: var\(--werewolf-drop-shadow-low\);\n\}/);
+  assert.equal(dropShadowFilter('0px 1px 2px 0px rgba(0, 0, 0, 0.1), inset 0px 1px 0px 0px #ffffff1a'), 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.1))');
+});

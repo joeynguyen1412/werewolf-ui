@@ -348,6 +348,11 @@
       }
     },
     "border": {
+      "chart-marker": {
+        "$type": "color",
+        "$value": "{_derived.chart.marker-border}",
+        "$description": "White border of inspected chart points in both modes, requested by Joey on 2026-10-16."
+      },
       "DEFAULT": {
         "$type": "color",
         "$value": "{_derived.neutral.border}"

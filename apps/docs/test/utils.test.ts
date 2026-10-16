@@ -187,3 +187,9 @@ test("soft chart backgrounds merge independently from their solid and SVG classe
   expect(cn("fill-chart-1", "fill-background-chart-8")).toBe("fill-background-chart-8")
   expect(cn("bg-background-chart-1", "fill-chart-2")).toBe("bg-background-chart-1 fill-chart-2")
 })
+
+test('chart marker borders and SVG shadow levels merge by their own property', () => {
+  expect(cn('stroke-border', 'stroke-border-chart-marker')).toBe('stroke-border-chart-marker')
+  expect(cn('drop-shadow-low', 'drop-shadow-med')).toBe('drop-shadow-med')
+  expect(cn('shadow-low', 'drop-shadow-low')).toBe('shadow-low drop-shadow-low')
+})

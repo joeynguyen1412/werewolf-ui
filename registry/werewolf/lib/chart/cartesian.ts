@@ -19,7 +19,6 @@ import {
   chartSoftFill,
   formatChartPercentage,
   CHART_COLORS,
-  FOCUS,
   GRID,
   PatternDefs,
   PlotSvg,
@@ -27,7 +26,6 @@ import {
   TICK_STYLE,
   inspectMark,
   isActive,
-  isKeyboardActive,
   pointerPosition,
   seriesDash,
   seriesFill,
@@ -280,11 +278,7 @@ function LineSeries({
     segments.map((segment, part) =>
       createElement(
         "g",
-        { key: part },
-        createElement("path", {
-          d: linePath(segment), fill: "none", stroke: BOUNDARY, strokeWidth: 3,
-          strokeLinejoin: "round", strokeLinecap: "round", strokeDasharray: dash
-        }),
+        { key: part, clipPath: `url(#${props.uid}-plot-clip)` },
         createElement("path", {
           d: linePath(segment),
           fill: "none",
@@ -298,7 +292,7 @@ function LineSeries({
     ),
     points.map(
       (point, row) =>
-        point &&
+        point && point.y >= layout.top && point.y <= layout.bottom &&
         createElement("circle", {
           key: row,
           ...inspectMark(props, row, series.index),
@@ -306,8 +300,9 @@ function LineSeries({
           cy: point.y,
           r: (props.keyboard ? isActive(props, row, series.index) : props.active?.row === row) || (!points[row - 1] && !points[row + 1]) ? MARKER_RADIUS + 1 : 0,
           fill: CHART_COLORS[series.index],
-          stroke: BOUNDARY,
-          strokeWidth: 1
+          stroke: "var(--color-border-chart-marker)",
+          strokeWidth: 2,
+          className: "drop-shadow-low"
         })
     )
   )
@@ -349,8 +344,7 @@ function BarSeries({
         fill: seriesFill(props.uid, series.index, props.chart.series.length > 4),
         style: grouped ? MARK_STYLE : undefined,
         clipPath: grouped ? undefined : `url(#${props.uid}-bar-${rowIndex})`,
-        stroke: isKeyboardActive(props, rowIndex, series.index) ? FOCUS : BOUNDARY,
-        strokeWidth: isKeyboardActive(props, rowIndex, series.index) ? 2 : 1
+        stroke: "none"
       })
     })
   )
@@ -463,11 +457,12 @@ export function CartesianPlot(props: CartesianPlotProps) {
       "g",
       { clipPath: `url(#${props.uid}-plot-clip)` },
       props.chart.type === "area" && layout.series.map((series, index) => !series.comparison && createElement(AreaFill, { key: series.id, props, layout, index })),
-      layout.series.map((series, index) =>
-        props.chart.type === "bar"
-          ? createElement(BarSeries, { key: series.id, props: props, layout: layout, index: index })
-          : createElement(LineSeries, { key: series.id, props: props, layout: layout, index: index })
+      props.chart.type === "bar" && layout.series.map((series, index) =>
+        createElement(BarSeries, { key: series.id, props, layout, index })
       )
+    ),
+    props.chart.type !== "bar" && layout.series.map((series, index) =>
+      createElement(LineSeries, { key: series.id, props, layout, index })
     ),
     createElement(PercentageZeroLabels, { props: props, layout: layout }),
     props.active &&

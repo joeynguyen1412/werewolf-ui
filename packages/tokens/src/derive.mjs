@@ -37,6 +37,7 @@ export function deriveColors(seed, mode) {
   const h = (k) => t[k].hex;
   return {
     'focus-ring': h('focus-ring'),
+    chart: { 'marker-border': '#ffffff' },
     neutral: Object.fromEntries([
       ...NEUTRAL_KEYS.map((k) => [k, h(`background-${k}`)]),
       ...TEXT_KEYS.map((k) => [k, h(k)]),

@@ -1080,3 +1080,9 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Approved `color-background-chart-1..8`, referencing existing soft hue backgrounds in palette order. Custom portable chart orders map both solid and background roles without mutating inputs. There are 132 public color tokens per mode.
 - Red remains the final series. Normal lines use quiet continuous strokes; comparison lines keep dashes. Area uses soft opaque fills. More than four series retain distinguishing patterns.
 - SVG marks follow the theme radius; stacked bar joints stay square and the group perimeter rounds. Tooltips stay compact near the inspected mark. Dashboard cards remove repeated titles and use the available width. No drawing or number animation.
+
+## 2026-10-16: White chart point rings and outline-free lines and bars (Joey; pending review)
+
+- Joey requests white 2px borders and a light shadow on inspected line points, and removes outlines around data lines and bars. Line and area points retain the series fill; isolated observations use the same treatment. The plot focus frame and inspected values remain available to keyboard users.
+- Add color-border-chart-marker, referencing an internal white value in both themes, for 133 public color tokens per mode. This supersedes the previous backing-contour presentation. Palette order, hue math and contrast/CVD thresholds stay unchanged.
+- Add drop-shadow-low/med/high utilities derived from the existing shadow roles' outer layers for SVG silhouettes. These omit inset edges and introduce no public shadow token or dependency.

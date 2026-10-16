@@ -162,7 +162,7 @@ function FunnelPlot(props: PartsPlotProps) {
       </g>)}
       {props.chart.data.map((stage, row) => <g key={stage.id} {...inspectMark(props, row, 0)}>
         <text x={0} y={row * rowHeight + rowHeight / 2 + 4} fill={TEXT} style={LABEL_STYLE}><title>{stage.label}</title>{shortLabel(stage.label, left - 12)}</text>
-        {stage.value > 0 && <rect x={left} y={row * rowHeight + rowHeight * 0.16} width={first === 0 ? 0 : stage.value / first * (right - left)} height={rowHeight * 0.68} style={MARK_STYLE} fill={CHART_COLORS[props.chart.data.length <= CHART_COLORS.length ? row : 0]} stroke={isKeyboardActive(props, row, 0) ? FOCUS : BOUNDARY} strokeWidth={isKeyboardActive(props, row, 0) ? 2 : 1} />}
+        {stage.value > 0 && <rect x={left} y={row * rowHeight + rowHeight * 0.16} width={first === 0 ? 0 : stage.value / first * (right - left)} height={rowHeight * 0.68} style={MARK_STYLE} fill={CHART_COLORS[props.chart.data.length <= CHART_COLORS.length ? row : 0]} stroke="none" />}
       </g>)}
     </PlotSvg>
     <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-lg p-0">

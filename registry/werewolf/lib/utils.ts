@@ -22,7 +22,7 @@ const texts = [
   ...[...hues, ...statuses].map((s) => `text-on-${s}`),
 ]
 const icons = [...["primary", "secondary", "disabled", "accent", "on-accent"], ...statuses.map((s) => `on-${s}`)].map((n) => `icon-${n}`)
-const borders = ["border", "border-strong", "border-control", ...[...hues, ...statuses].map((n) => `border-${n}`)]
+const borders = ["border", "border-strong", "border-control", "border-chart-marker", ...[...hues, ...statuses].map((n) => `border-${n}`)]
 // Hover and pressed layers: the generic pair for neutral fills, and one pair per solid that carries content.
 const overlays = ["hover", "pressed"].flatMap((s) => [`overlay-${s}`, ...["accent", ...statuses].map((x) => `overlay-${s}-on-${x}`)])
 // Sheen and inner edges on a solid with a glossy Button.
@@ -45,6 +45,7 @@ export const werewolfClasses = {
     "font-weight": ["regular", "medium", "semibold"],
     radius: ["none", "inner", "item", "element", "container", "page", "full"],
     shadow: ["low", "med", "high"],
+    "drop-shadow": ["low", "med", "high"],
     ease: ["standard", "enter", "exit"],
     spacing: ["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "safe-top", "safe-right", "safe-bottom", "safe-left"], // p-md, gap-sm, m-lg, space-y-xs, top-md, pb-safe-bottom
     blur: ["sm", "md", "lg", "material-thin", "material-thick", "material-refract"], // blur-md, backdrop-blur-lg

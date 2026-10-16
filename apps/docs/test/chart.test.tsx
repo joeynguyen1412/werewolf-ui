@@ -268,7 +268,7 @@ describe('Chart pointer inspection regressions', () => {
       const background = m.el.querySelector('[data-slot="chart-interaction"]')!
       expect(background.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       await pointEvent(mark,'pointermove')
-      expect(mark.getAttribute('stroke')).toBe('var(--color-border-control)')
+      expect(mark.getAttribute('stroke')).toBe('none')
       expect(m.el.querySelector('[role="tooltip"] [data-active]')?.textContent).toContain('Returns')
       await pointEvent(background,'pointermove','mouse',140,100)
       expect(m.el.querySelector('[role="tooltip"]')).toBeNull()

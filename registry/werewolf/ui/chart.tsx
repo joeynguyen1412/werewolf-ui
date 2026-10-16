@@ -86,8 +86,8 @@ function LegendGlyph({ chart, index, uid, neutral, id }: { chart: ChartProps; in
     : { success: "M 2 6 A 4 4 0 1 0 10 6 A 4 4 0 1 0 2 6", warning: "M 6 2 L 10 10 H 2 Z", danger: "M 2 2 L 10 10 M 10 2 L 2 10", unknown: "M 2 6 H 10" }[status ?? "unknown"]
   return <svg data-slot="chart-legend-glyph" aria-hidden="true" width={24} height={16} viewBox="0 0 24 16" className="shrink-0">
     {!line && !semantic && patterned && <PatternDefs uid={uid} />}
-    {line ? <><line x1={1} y1={8} x2={23} y2={8} stroke={BOUNDARY} strokeWidth={3} strokeDasharray={dash} /><line x1={1} y1={8} x2={23} y2={8} stroke={color} strokeWidth={2} strokeDasharray={dash} /></>
-      : <rect x={1} y={1} width={22} height={14} style={MARK_STYLE} fill={semantic ? statusFill : fill} stroke={BOUNDARY} />}
+    {line ? <line x1={1} y1={8} x2={23} y2={8} stroke={color} strokeWidth={2} strokeDasharray={dash} />
+      : <rect x={1} y={1} width={22} height={14} style={MARK_STYLE} fill={semantic ? statusFill : fill} stroke={semantic ? BOUNDARY : "none"} />}
     {semantic && <path d={cue} transform="translate(6 2)" fill="none" stroke={status ? UPTIME_INK[status] : BOUNDARY} strokeWidth={1} />}
   </svg>
 }

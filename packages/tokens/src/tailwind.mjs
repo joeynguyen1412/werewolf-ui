@@ -106,7 +106,7 @@ const isNativeName = (n) => /^(radius|ease|font-weight|blur|scale|opacity|size-e
 // Split a shadow token into its drop layers and its edge (DESIGN.md 7.1). The edge is the token's inset layers, a
 // light line inside the top edge in dark; light has none. Top-level commas only: a color could hold parentheses.
 const NO_SHADOW = '0 0 #0000';
-export function splitShadow(value) {
+function shadowParts(value) {
   const layers = [];
   let depth = 0, start = 0;
   for (let i = 0; i < value.length; i++) {
@@ -115,9 +115,21 @@ export function splitShadow(value) {
     else if (value[i] === ',' && depth === 0) { layers.push(value.slice(start, i).trim()); start = i + 1; }
   }
   layers.push(value.slice(start).trim());
+  return layers;
+}
+export function splitShadow(value) {
+  const layers = shadowParts(value);
   const edge = layers.filter((l) => l.startsWith('inset '));
   const drop = layers.filter((l) => !l.startsWith('inset '));
   return { drop: drop.join(', ') || NO_SHADOW, edge: edge.join(', ') || NO_SHADOW };
+}
+
+export function dropShadowFilter(value) {
+  return shadowParts(value).filter(layer => !layer.startsWith('inset ')).map(layer => {
+    const [x, y, blur, spread, ...color] = layer.split(/\s+/);
+    if (parseFloat(spread) !== 0) throw new Error('SVG drop shadows require zero spread.');
+    return `drop-shadow(${x} ${y} ${blur} ${color.join(' ')})`;
+  }).join(' ') || 'none';
 }
 
 // Per mode: --werewolf-shadow-<level> (drop layers only) and --werewolf-shadow-edge-default (the edge every level
@@ -129,6 +141,7 @@ export function shadowLayers(tokens) {
   if (edges.size > 1) throw new Error(`shadow levels must share one edge, got ${[...edges].join(' | ')}`);
   return [
     ...split.map(([n, s]) => `--werewolf-${n}: ${s.drop};`),
+    ...levels.map(n => `--werewolf-drop-${n}: ${dropShadowFilter(tokens[n])};`),
     ...(levels.length ? [`--werewolf-shadow-edge-default: ${[...edges][0]};`] : []),
   ];
 }
@@ -324,6 +337,7 @@ export function tailwindCss({ dark, light, touch = {} }) {
     '/* Shadows: drop layers per mode plus the dark edge. Set --werewolf-shadow-edge on an element to replace its edge. */',
     shadowProperty,
     ...shadowNames.map(shadow),
+    ...shadowNames.map(n => `@utility drop-${n} {\n  filter: var(--werewolf-drop-${n});\n}`),
     '',
     '/* Gloss: a lit-from-above sheen and inner edges on a solid (glossy Button). Pair with bg-<solid> and a shadow-* class. */',
     glossProperty,

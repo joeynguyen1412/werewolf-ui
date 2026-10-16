@@ -216,7 +216,7 @@ describe("chart plotting geometry", () => {
         for (const mark of marks) {
           expect(Number(mark.getAttribute("width"))).toBeGreaterThan(0)
           expect(Number(mark.getAttribute("height"))).toBeGreaterThan(0)
-          expect(mark.getAttribute("stroke")).toBe("var(--color-border-control)")
+          expect(mark.getAttribute("stroke")).toBe("none")
           if (layout === "grouped") expect(mark.getAttribute("style")).toContain("rx:var(--radius-inner)")
           else {
             expect(mark.style.getPropertyValue("rx")).toBe("")
@@ -415,18 +415,34 @@ describe("chart visual contracts", () => {
     expect(dom.querySelector('path[fill^="url"]')?.getAttribute('fill')).toContain('-soft-0)')
     expect([...dom.querySelectorAll('circle[data-slot="chart-mark"]')].every(mark=>mark.getAttribute('r')==='0')).toBe(true)
   })
-  test("low-contrast line colors keep a contrasting contour without changing palette values", () => {
+  test("series paths have no backing contour and visible markers use a white ring with a small shadow", () => {
     const dense = Array.from({length:5},(_,i)=>({id:String(i),label:String(i)}))
-    const dom = renderPlot({type:"line",label:"Five",series:dense,data:[{id:"one",label:"One",values:Object.fromEntries(dense.map((series,i)=>[series.id,i]))},{id:"two",label:"Two",values:Object.fromEntries(dense.map((series,i)=>[series.id,i+1]))}]})
-    const paths = [...dom.querySelectorAll('[data-chart-series="4"] path')]
-    expect(paths.map(path=>path.getAttribute('stroke'))).toEqual(['var(--color-border-control)','var(--color-chart-5)'])
-    expect(paths[0].getAttribute('d')).toBe(paths[1].getAttribute('d'))
-    expect(Number(paths[0].getAttribute('stroke-width'))).toBeGreaterThan(Number(paths[1].getAttribute('stroke-width')))
+    const dom = renderPlot({type:"line",label:"Five",series:dense,data:[{id:"one",label:"One",values:Object.fromEntries(dense.map((series,i)=>[series.id,i]))},{id:"two",label:"Two",values:Object.fromEntries(dense.map((series,i)=>[series.id,i+1]))}]}, {active:{row:0,series:0}})
+    for (const series of dense) expect(dom.querySelectorAll(`[data-chart-series="${series.id}"] path`)).toHaveLength(1)
+    expect(dom.querySelector('[data-chart-series="4"] path')?.getAttribute('stroke')).toBe('var(--color-chart-5)')
+    for (const marker of dom.querySelectorAll('circle[data-row="0"]')) {
+      expect(marker.getAttribute('stroke')).toBe('var(--color-border-chart-marker)')
+      expect(marker.getAttribute('stroke-width')).toBe('2')
+      expect(marker.classList.contains('drop-shadow-low')).toBe(true)
+    }
   })
   test("normal series use solid strokes while dense series and comparisons remain distinguishable", () => {
     expect(seriesDash(1)).toBeUndefined()
     expect(seriesDash(1,true)).toBe('6 4')
     expect(seriesDash(1,false,true)).toBe('7 4')
+  })
+  test.each(['line', 'area', 'sparkline'] as const)("%s endpoint rings and shadows stay outside the data path clip", type => {
+    const dom = renderPlot({type,label:'Endpoints',series:[{id:'a',label:'A'}],domain:[0,10],data:[
+      {id:'one',label:'One',values:{a:0}}, {id:'two',label:'Two',values:{a:10}}
+    ]}, {active:{row:0,series:0}})
+    for (const marker of dom.querySelectorAll('circle')) expect(marker.closest('[clip-path]')).toBeNull()
+    expect(dom.querySelector('[data-chart-series="a"] path')?.closest('[clip-path]')).not.toBeNull()
+  })
+  test("points outside an explicit domain do not escape the plot", () => {
+    const dom = renderPlot({type:'line',label:'Bounded',series:[{id:'a',label:'A'}],domain:[0,10],data:[
+      {id:'one',label:'One',values:{a:-1}}, {id:'two',label:'Two',values:{a:11}}
+    ]}, {active:{row:0,series:0}})
+    expect(dom.querySelectorAll('circle')).toHaveLength(0)
   })
   test("composition clips the whole track and leaves segment joins square", () => {
     const dom = renderPlot({type:'composition',label:'Mix',data:plotItems})
