@@ -13,11 +13,35 @@ const bottomNavItemClassName = [
   "font-sans text-xs font-medium text-text-secondary outline-hidden transition-control duration-fast ease-standard",
   "hover:overlay-hover active:overlay-pressed motion-safe:active:scale-pressed focus-visible:focus-ring",
   "in-data-active:bg-accent-muted",
+  "in-data-indicator:bg-transparent",
 ].join(" ")
 
 const bottomNavIconClassName = "relative inline-flex [&_svg]:shrink-0 [&_svg]:text-icon-secondary data-active:[&_svg]:text-icon-accent"
 const bottomNavLabelClassName = "max-w-full truncate font-sans text-xs font-medium text-text-secondary in-data-active:text-text-on-muted"
-const bottomNavListClassName = "pointer-events-auto mx-auto mb-sm flex w-full max-w-panel-sm items-stretch gap-xs rounded-full material-thin p-xs shadow-med"
+const bottomNavListClassName = "relative isolate pointer-events-auto mx-auto mb-sm flex w-full max-w-panel-sm items-stretch gap-xs rounded-full material-thin p-xs shadow-med"
+const bottomNavIndicatorClassName = "pointer-events-none absolute start-xs top-xs bottom-xs rounded-full bg-accent-muted [--bottom-nav-direction:1] rtl:[--bottom-nav-direction:-1] transition-none motion-safe:transition-[translate,width] duration-medium ease-standard"
+const bottomNavBadgeClassName = "absolute -end-xs -top-xs h-4 min-w-4 rounded-full bg-danger px-xs text-text-on-danger leading-none"
+
+type Selection = { index: number; count: number }
+
+function useNavSelection(listRef: React.RefObject<HTMLUListElement | null>) {
+  const [selection, setSelection] = React.useState<Selection | null>(null)
+  React.useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    const update = () => {
+      const links = [...list.querySelectorAll('[data-slot="bottom-nav-item"]')]
+      const index = links.findIndex((link) => link.getAttribute("aria-current") === "page")
+      const next = index < 0 ? null : { index, count: links.length }
+      setSelection((previous) => previous?.index === next?.index && previous?.count === next?.count ? previous : next)
+    }
+    update()
+    const observer = new MutationObserver(update)
+    observer.observe(list, { subtree: true, childList: true, attributes: true })
+    return () => observer.disconnect()
+  }, [listRef])
+  return selection
+}
 
 type BottomNavContextValue = {
   value?: string
@@ -49,6 +73,8 @@ function BottomNav({
   countLabel = (itemLabel, count) => `${itemLabel}, ${count} new`,
   ...props
 }: BottomNavProps) {
+  const listRef = React.useRef<HTMLUListElement | null>(null)
+  const selection = useNavSelection(listRef)
   const context = React.useMemo(() => ({ value, showLabels, countLabel }), [value, showLabels, countLabel])
   return (
     <BottomNavContext.Provider value={context}>
@@ -58,7 +84,20 @@ function BottomNav({
         aria-label={label}
         className={cn(bottomNavClassName, className)}
       >
-        <ul data-slot="bottom-nav-list" className={bottomNavListClassName}>{children}</ul>
+        <ul ref={listRef} data-slot="bottom-nav-list" data-indicator={selection ? "" : undefined} className={bottomNavListClassName}>
+          {selection && (
+            <li
+              data-slot="bottom-nav-indicator"
+              aria-hidden="true"
+              className={bottomNavIndicatorClassName}
+              style={{
+                width: `calc((100% - var(--spacing-xs) * ${selection.count + 1}) / ${selection.count})`,
+                translate: `calc(${selection.index} * var(--bottom-nav-direction) * (100% + var(--spacing-xs)))`,
+              }}
+            />
+          )}
+          {children}
+        </ul>
       </nav>
     </BottomNavContext.Provider>
   )
@@ -67,7 +106,7 @@ function BottomNav({
 type BottomNavItemProps = Omit<React.ComponentProps<"a">, "href"> & {
   href: string
   icon: React.ReactNode
-  activeIcon?: React.ReactNode
+  activeIcon: React.ReactNode
   label: string
   active?: boolean
   count?: number
@@ -96,8 +135,8 @@ function BottomNavItem({
         {count !== undefined && count > 0 && (
           <Badge
             aria-hidden="true"
-            variant="accent"
-            className="absolute -end-xs -top-xs h-4 min-w-4 px-xs leading-none"
+            variant="destructive"
+            className={bottomNavBadgeClassName}
           >
             {count}
           </Badge>
@@ -152,5 +191,7 @@ export {
   bottomNavItemClassName,
   bottomNavLabelClassName,
   bottomNavListClassName,
+  bottomNavIndicatorClassName,
+  bottomNavBadgeClassName,
 }
 export type { BottomNavItemProps, BottomNavProps }

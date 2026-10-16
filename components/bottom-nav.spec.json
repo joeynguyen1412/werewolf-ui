@@ -27,10 +27,11 @@
   "anatomy": {
     "root": "Transparent fixed positioning wrapper, hidden from md up, with horizontal and bottom safe-area padding. Empty space around the capsule does not intercept pointer events.",
     "item": "One equal-width destination link: 20px icon over a font-size-xs label, with a rounded selection pill and at least size-element-xl height.",
-    "icon": "The 20px icon, with an optional activeIcon for its selected appearance.",
+    "icon": "The 20px outline icon, replaced with the required filled activeIcon when selected.",
     "label": "The destination text, visually hidden when showLabels is false. Long visible labels truncate.",
-    "badge": "Optional count Badge on the icon.",
-    "list": "Centered floating capsule on material-thin, with a maximum panel width, rounded-full corners, inner padding and a shadow."
+    "badge": "Optional solid danger count Badge on the icon, with text-on-danger.",
+    "list": "Centered floating capsule on material-thin, with a maximum panel width, rounded-full corners, inner padding and a shadow.",
+    "indicator": "One rounded pill that slides between equal-width destinations over duration-medium. It resizes with the bar; reduced motion switches selection without movement."
   },
   "props": {
     "label": {
@@ -59,7 +60,8 @@
     },
     "activeIcon": {
       "type": "node",
-      "description": "On BottomNavItem: optional icon for the active state, such as a Filled Tabler icon."
+      "description": "On BottomNavItem: the filled icon for the active state. Supply the matching filled variant of the regular icon, at 20px.",
+      "required": true
     },
     "active": {
       "type": "boolean",
@@ -88,7 +90,7 @@
   },
   "slots": {
     "children": {
-      "description": "3 to 5 BottomNavItem with href, icon, label, optional activeIcon, count and active.",
+      "description": "3 to 5 BottomNavItem with href, icon, activeIcon and label, plus optional count and active.",
       "required": true
     }
   },
@@ -133,6 +135,12 @@
         "gap": "spacing-xs",
         "margin-bottom": "spacing-sm",
         "box-shadow": "shadow-med"
+      },
+      "indicator": {
+        "background-color": "color-accent-muted",
+        "border-radius": "radius-full",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-standard"
       }
     },
     "states": {
@@ -174,7 +182,8 @@
       "In these embedded demos, relative md:block keeps the bar inside its cell and visible on desktop. Omit those demo classes for a fixed mobile bar in an application.",
       "Use the current route as value, or set active on one item. The component does not own navigation state.",
       "Keep labels visible for unfamiliar destinations. Set showLabels={false} only when the icons are familiar; always supply each item label.",
-      "Leave room below page content for the capsule height, its bottom gap and the safe-area inset."
+      "Leave room below page content for the capsule height, its bottom gap and the safe-area inset.",
+      "Supply a filled activeIcon for every destination. Each embedded example uses independent local selection and a 393px mobile canvas; scroll the canvas horizontally when the documentation cell is narrower."
     ],
     "dont": [
       "Do not put actions (Create, Share) in the bar; use a Button.",
@@ -184,24 +193,24 @@
   "examples": [
     {
       "title": "Three destinations",
-      "code": "<BottomNav label=\"Main\">\n  <BottomNavItem href=\"#home\" icon={<IconHome size={20} />} label=\"Home\" activeIcon={<IconHomeFilled size={20} />} active />\n  <BottomNavItem href=\"#search\" icon={<IconSearch size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"#inbox\" icon={<IconInbox size={20} />} label=\"Inbox\" count={3} />\n</BottomNav>"
+      "code": "<BottomNav label=\"Main\" value={destination}>\n  <BottomNavItem href=\"#home\" onClick={selectDestination} icon={<IconHome size={20} />} activeIcon={<IconHomeFilled size={20} />} label=\"Home\" active />\n  <BottomNavItem href=\"#search\" onClick={selectDestination} icon={<IconSearch size={20} />} activeIcon={<IconSearchFilled size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"#inbox\" onClick={selectDestination} icon={<IconMail size={20} />} activeIcon={<IconMailFilled size={20} />} label=\"Inbox\" count={3} />\n</BottomNav>"
     },
     {
       "title": "Five destinations",
-      "code": "<BottomNav label=\"Main\">\n  <BottomNavItem href=\"#home\" icon={<IconHome size={20} />} label=\"Home\" activeIcon={<IconHomeFilled size={20} />} active />\n  <BottomNavItem href=\"#search\" icon={<IconSearch size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"#inbox\" icon={<IconInbox size={20} />} label=\"Inbox\" count={3} />\n  <BottomNavItem href=\"#projects\" icon={<IconLayoutGrid size={20} />} label=\"Projects\" />\n  <BottomNavItem href=\"#profile\" icon={<IconUser size={20} />} label=\"Profile\" />\n</BottomNav>"
+      "code": "<BottomNav label=\"Main\" value={destination}>\n  <BottomNavItem href=\"#home\" onClick={selectDestination} icon={<IconHome size={20} />} activeIcon={<IconHomeFilled size={20} />} label=\"Home\" active />\n  <BottomNavItem href=\"#search\" onClick={selectDestination} icon={<IconSearch size={20} />} activeIcon={<IconSearchFilled size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"#inbox\" onClick={selectDestination} icon={<IconMail size={20} />} activeIcon={<IconMailFilled size={20} />} label=\"Inbox\" count={3} />\n  <BottomNavItem href=\"#projects\" onClick={selectDestination} icon={<IconLayoutGrid size={20} />} activeIcon={<IconLayoutGridFilled size={20} />} label=\"Projects\" />\n  <BottomNavItem href=\"#profile\" onClick={selectDestination} icon={<IconUser size={20} />} activeIcon={<IconUserFilled size={20} />} label=\"Profile\" />\n</BottomNav>"
     },
     {
       "title": "Current route",
-      "code": "<BottomNav label=\"Main\" value=\"#inbox\">\n  <BottomNavItem href=\"#home\" icon={<IconHome size={20} />} label=\"Home\" activeIcon={<IconHomeFilled size={20} />} />\n  <BottomNavItem href=\"#search\" icon={<IconSearch size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"#inbox\" icon={<IconInbox size={20} />} label=\"Inbox\" count={3} />\n  <BottomNavItem href=\"#projects\" icon={<IconLayoutGrid size={20} />} label=\"Projects\" />\n</BottomNav>"
+      "code": "<BottomNav label=\"Main\" value={destination}>\n  <BottomNavItem href=\"#home\" onClick={selectDestination} icon={<IconHome size={20} />} activeIcon={<IconHomeFilled size={20} />} label=\"Home\" active />\n  <BottomNavItem href=\"#search\" onClick={selectDestination} icon={<IconSearch size={20} />} activeIcon={<IconSearchFilled size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"#inbox\" onClick={selectDestination} icon={<IconMail size={20} />} activeIcon={<IconMailFilled size={20} />} label=\"Inbox\" count={3} />\n  <BottomNavItem href=\"#projects\" onClick={selectDestination} icon={<IconLayoutGrid size={20} />} activeIcon={<IconLayoutGridFilled size={20} />} label=\"Projects\" />\n</BottomNav>"
     },
     {
       "title": "Custom link elements",
-      "code": "<BottomNav label=\"Main\">\n  <BottomNavItem href=\"#home\" icon={<IconHome size={20} />} label=\"Home\" activeIcon={<IconHomeFilled size={20} />} active asChild><a href=\"#home\">Home</a></BottomNavItem>\n  <BottomNavItem href=\"#search\" icon={<IconSearch size={20} />} label=\"Search\" asChild><a href=\"#search\">Search</a></BottomNavItem>\n  <BottomNavItem href=\"#inbox\" icon={<IconInbox size={20} />} label=\"Inbox\" asChild><a href=\"#inbox\">Inbox</a></BottomNavItem>\n</BottomNav>"
+      "code": "<BottomNav label=\"Main\" value={destination}>\n  <BottomNavItem href=\"#home\" onClick={selectDestination} icon={<IconHome size={20} />} activeIcon={<IconHomeFilled size={20} />} label=\"Home\" active asChild><a href=\"#home\">Home</a></BottomNavItem>\n  <BottomNavItem href=\"#search\" onClick={selectDestination} icon={<IconSearch size={20} />} activeIcon={<IconSearchFilled size={20} />} label=\"Search\" asChild><a href=\"#search\">Search</a></BottomNavItem>\n  <BottomNavItem href=\"#inbox\" onClick={selectDestination} icon={<IconMail size={20} />} activeIcon={<IconMailFilled size={20} />} label=\"Inbox\" asChild><a href=\"#inbox\">Inbox</a></BottomNavItem>\n</BottomNav>"
     },
     {
       "title": "Icons only",
       "description": "Hide visible labels while preserving destination names for assistive technology.",
-      "code": "<BottomNav label=\"Main\" showLabels={false}>\n  <BottomNavItem href=\"#home\" icon={<IconHome size={20} />} label=\"Home\" activeIcon={<IconHomeFilled size={20} />} active />\n  <BottomNavItem href=\"#search\" icon={<IconSearch size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"#inbox\" icon={<IconInbox size={20} />} label=\"Inbox\" count={3} />\n</BottomNav>"
+      "code": "<BottomNav label=\"Main\" value={destination} showLabels={false}>\n  <BottomNavItem href=\"#home\" onClick={selectDestination} icon={<IconHome size={20} />} activeIcon={<IconHomeFilled size={20} />} label=\"Home\" active />\n  <BottomNavItem href=\"#search\" onClick={selectDestination} icon={<IconSearch size={20} />} activeIcon={<IconSearchFilled size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"#inbox\" onClick={selectDestination} icon={<IconMail size={20} />} activeIcon={<IconMailFilled size={20} />} label=\"Inbox\" count={3} />\n</BottomNav>"
     }
   ]
 }
