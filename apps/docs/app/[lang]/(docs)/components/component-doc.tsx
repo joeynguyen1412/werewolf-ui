@@ -29,6 +29,7 @@ import {
   type Values,
 } from "@/lib/previews"
 import { Inline } from "@/components/doc-view"
+import { FitStage } from "@/components/fit-stage"
 import { format, getDictionary } from "@/lib/dictionaries"
 import { previewLabels } from "@/lib/dictionaries/preview-labels"
 import type { Lang } from "@/lib/i18n"
@@ -259,7 +260,13 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
         {/* A component with nothing to change in its preview (Breadcrumb) gets no panel, and the demo the full width. */}
         <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && !widePreview && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
           <div key={JSON.stringify(values)} className="flex flex-col items-center justify-center gap-md p-md md:p-xl">
-            {(spec.name !== "alert" || example.alertVisible) && renderJsx(tree, { components: scopeComponents, values: example.values })}
+            {(spec.name !== "alert" || example.alertVisible) &&
+              // The 393px bottom-nav canvas scales to the cell instead of scrolling on a phone.
+              (spec.name === "bottom-nav" ? (
+                <FitStage className="w-full">{renderJsx(tree, { components: scopeComponents, values: example.values })}</FitStage>
+              ) : (
+                renderJsx(tree, { components: scopeComponents, values: example.values })
+              ))}
             {spec.name === "command" && example.selectedCommand && <p role="status" className="text-sm text-text-secondary">{t.selected}: {example.selectedCommand}</p>}
           </div>
           {controls.length > 0 && (
@@ -405,6 +412,8 @@ function ExamplesSection({ spec }: { spec: ComponentSpec }) {
 function ExampleCard({ title, description, code }: { title: string; description?: string; code: string }) {
   const t = useText()
   const tree = React.useMemo(() => responsiveExamples(parseJsx(code)), [code])
+  // Only the bottom-nav canvas is wider than a phone cell; it scales as a whole instead of scrolling.
+  const fits = React.useMemo(() => tree.some((n) => n.type === "element" && n.props["data-slot"] === "bottom-nav-preview"), [tree])
   const example = useExampleValues(true)
   const id = exampleId(title)
   return (
@@ -418,10 +427,19 @@ function ExampleCard({ title, description, code }: { title: string; description?
       <DemoCell code={previewCode(tree)} labelledBy={id}>
         <div className="flex flex-wrap items-center justify-center gap-md p-md md:p-xl">
           {/* Shown by state, an example (a toast) stays open, so it can be read next to its code. */}
-          {renderJsx(example.alertVisible ? tree : tree.filter((node) => node.type !== "element" || node.name !== "Alert"), {
-            components: scopeComponents,
-            values: { ...example.values, open: true, setOpen: () => {} },
-          })}
+          {(fits ? (
+            <FitStage className="w-full">
+              {renderJsx(example.alertVisible ? tree : tree.filter((node) => node.type !== "element" || node.name !== "Alert"), {
+                components: scopeComponents,
+                values: { ...example.values, open: true, setOpen: () => {} },
+              })}
+            </FitStage>
+          ) : (
+            renderJsx(example.alertVisible ? tree : tree.filter((node) => node.type !== "element" || node.name !== "Alert"), {
+              components: scopeComponents,
+              values: { ...example.values, open: true, setOpen: () => {} },
+            })
+          ))}
           {example.selectedCommand && <p role="status" className="text-sm text-text-secondary">{t.selected}: {example.selectedCommand}</p>}
         </div>
       </DemoCell>

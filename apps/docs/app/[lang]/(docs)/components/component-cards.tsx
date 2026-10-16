@@ -18,7 +18,7 @@ import { controlsFor, defaultValues, hasPreview, previewTree } from "@/lib/previ
 import { SPECS } from "@/lib/specs"
 import type { Lang } from "@/lib/i18n"
 
-import { FitStage } from "./fit-stage"
+import { FitStage } from "@/components/fit-stage"
 
 // Links in a preview (Link, Breadcrumb, Pagination, an Alert action) point at in-page hashes; a click keeps the page.
 function keepPage(event: React.MouseEvent) {
@@ -105,7 +105,7 @@ export function ComponentCards({ lang }: { lang: Lang }) {
             <span className="font-mono text-sm text-text-secondary">{componentsIn(group).length}</span>
             <IconChevronDown size={20} className="text-icon-secondary group-open:rotate-180" aria-hidden />
           </summary>
-          <ul className="grid gap-md pt-md sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-md pt-md sm:grid-cols-2 lg:grid-cols-3">
             {componentsIn(group).map((c) => (
               <ComponentCard
                 key={c.name}
