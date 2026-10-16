@@ -12,7 +12,7 @@ import { WerewolfError } from '../../core/src/errors.mjs';
 const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
 async function initialized(t, framework = 'vite') {
   const app = await consumer(t, { framework });
-  const io = { cwd: app.root, core, isTTY: false };
+  const io = { cwd: app.root, core, isTTY: false, env: {} };
   assert.equal((await runCli(['init', '--yes'], io)).exitCode, 0);
   return { app, io, project: await detectProject({ cwd: app.root }) };
 }
@@ -293,3 +293,14 @@ test('an install-time ancestor retarget is refused even with identical missing b
   await assert.rejects(app.read('src/second/button.tsx'), { code: 'ENOENT' });
   await assert.rejects(app.read('src/lib/utils.ts'), { code: 'ENOENT' });
 });
+
+for (const [directory, name] of [['.github/instructions', 'werewolf.instructions.md'], ['.claude/skills/werewolf-design', 'SKILL.md'], ['.clinerules', 'werewolf.md']]) {
+  test(`add refuses component target ${directory}/${name} reserved for agent rules`, async t => {
+    const { project } = await initialized(t);
+    const selected = { ...project, config: { ...project.config, directories: { ...project.config.directories, ui: directory } } };
+    const selectedCore = { ...core, resolveComponents: () => ({ componentNames: ['probe'],
+      items: [{ name: 'probe', files: [{ path: `registry/werewolf/ui/${name}`, type: 'registry:ui', content: 'export {};\n' }] }] }) };
+    await assert.rejects(planAdd({ project: selected, core: selectedCore, names: ['probe'] }),
+      error => error.code === 'WW_PROJECT_CONFIG' && error.exitCode === 2 && error.message.includes(name));
+  });
+}

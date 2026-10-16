@@ -17,6 +17,7 @@ export function writeOutput(result, { json, stdout, stderr }) {
     const message = result.data.help ?? result.data.version ??
       (result.data.changedFiles.length ? `Werewolf ${result.command}: ${result.data.changedFiles.join(', ')}.` : 'No files changed.');
     stdout.write(message + '\n');
+    for (const hint of result.data.hints ?? []) stdout.write(`Hint: ${hint}\n`);
   } else {
     for (const diagnostic of result.diagnostics) {
       stderr.write(`${diagnostic.code}: ${diagnostic.message}\n`);

@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { updateManagedBlock, agentBlockAfter, parseAgentIds, detectAgentsFromEnv, detectAgents, resolveAgents,
+  AGENT_IDS, AGENT_TARGETS, RESERVED_PATHS } from '../src/rules.mjs';
+
+test('updateManagedBlock defaults to AGENTS.md and names the selected file in errors', () => {
+  assert.match(updateManagedBlock(null).toString(), /^<!-- werewolf:start -->\n## Werewolf\n/);
+  assert.throws(() => updateManagedBlock(Buffer.from('<!-- werewolf:start -->\n')), /AGENTS\.md has incomplete/);
+  assert.throws(() => updateManagedBlock(Buffer.from('<!-- werewolf:end -->\n'), { file: 'CLAUDE.md', body: '@AGENTS.md' }), /CLAUDE\.md has incomplete/);
+  assert.throws(() => updateManagedBlock(Buffer.from([0xff]), { file: 'GEMINI.md', body: '@./AGENTS.md' }), /GEMINI\.md must contain valid UTF-8/);
+});
+
+test('agent blocks keep BOM, CRLF and an existing standalone import', () => {
+  const block = AGENT_TARGETS.claude.blocks[0];
+  const before = Buffer.from('\uFEFFIntro\r\n');
+  assert.equal(agentBlockAfter(before, block).toString(), '\uFEFFIntro\r\n\r\n<!-- werewolf:start -->\r\n@AGENTS.md\r\n<!-- werewolf:end -->\r\n');
+  const imported = Buffer.from('Intro\n  @AGENTS.md\n');
+  assert.ok(agentBlockAfter(imported, block).equals(imported));
+  assert.match(agentBlockAfter(Buffer.from('See @AGENTS.md here\n'), block).toString(), /werewolf:start/);
+});
+
+test('parseAgentIds accepts lists, repeats and all; rejects unknown ids', () => {
+  assert.deepEqual(parseAgentIds(['cline, claude', 'claude']), ['claude', 'cline']);
+  assert.deepEqual(parseAgentIds(['all']), AGENT_IDS.filter(id => id !== 'other'));
+  assert.deepEqual(parseAgentIds(['other']), ['other']);
+  assert.throws(() => parseAgentIds(['foo']), error => error.code === 'WW_PROJECT_CONFIG' && error.exitCode === 2);
+  assert.throws(() => parseAgentIds(['']), error => error.code === 'WW_PROJECT_CONFIG');
+});
+
+test('environment detection reads only the injected object and ignores empty values', () => {
+  assert.deepEqual(detectAgentsFromEnv({ CLAUDECODE: '1', GEMINI_CLI: '' }), ['claude']);
+  assert.deepEqual(detectAgentsFromEnv({}), []);
+  assert.deepEqual(detectAgentsFromEnv({ WINDSURF_CASCADE_TERMINAL: '1', CURSOR_TRACE_ID: 'x', CLINE_ACTIVE: 'true' }), []);
+  for (const id of ['windsurf', 'cline', 'jules', 'amp', 'other']) assert.deepEqual(AGENT_TARGETS[id].env, [], id);
+});
+
+test('resolution precedence is flag, env, marker, default', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf rules '));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  assert.deepEqual(await resolveAgents({ root, env: {} }), { selected: ['cursor'], source: 'default', detected: { env: [], marker: [], signals: [] } });
+  await fs.writeFile(path.join(root, 'GEMINI.md'), '');
+  assert.deepEqual(await detectAgents(root), ['gemini']);
+  assert.equal((await resolveAgents({ root, env: {} })).source, 'marker');
+  assert.deepEqual((await resolveAgents({ root, env: { GEMINI_CLI: '1', CODEX_THREAD_ID: 't' } })).selected, ['gemini', 'codex']);
+  assert.deepEqual((await resolveAgents({ root, flag: ['amp'], env: { GEMINI_CLI: '1' } })).selected, ['amp']);
+});
+
+test('reserved paths cover every agent file and never the Copilot repository-wide file', () => {
+  for (const file of ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', '.claude/skills/werewolf-design/SKILL.md', '.github/instructions/werewolf.instructions.md',
+    '.windsurf/rules/werewolf.md', '.devin/rules/werewolf.md', '.clinerules/werewolf.md', '.cursor/rules/werewolf.mdc', '.werewolf/managed.json']) {
+    assert.ok(RESERVED_PATHS.includes(file), file);
+  }
+  assert.ok(!RESERVED_PATHS.includes('.github/copilot-instructions.md'));
+});

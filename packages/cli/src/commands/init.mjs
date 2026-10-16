@@ -2,8 +2,10 @@ import { seedChoices } from '../seed.mjs';
 import { WerewolfError } from '../../../core/src/errors.mjs';
 import { readPlanFile, applyWritePlan } from '../write-plan.mjs';
 import { insertThemeImport } from '../css-imports.mjs';
-import { updateManagedBlock, cursorInstructions } from '../rules.mjs';
-import { MANAGED_PATH, readManagedFiles, managedConflict, managedLedger } from '../managed-files.mjs';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { updateManagedBlock, agentBlockAfter, AGENT_TARGETS, RESERVED_PATHS, SKILL_PATH, resolveAgents } from '../rules.mjs';
+import { readManagedFiles, managedConflict, managedLedger } from '../managed-files.mjs';
 
 async function fileEntry(root, file, after, ownership) {
   return { path: file, before: await readPlanFile(root, file), after: Buffer.from(after), ownership };
@@ -15,10 +17,18 @@ function configMatches(stored, config) {
       ? value.replaceAll('\\', '/') === config[key].replaceAll('\\', '/') : value === config[key]);
 }
 
-export async function planInit({ project, core }) {
+export async function planInit({ project, core, agents = { selected: ['cursor'], source: 'default', detected: { env: [], marker: [], signals: [] } } }) {
   const { root } = project;
   const config = { ...project.config, ...Object.fromEntries(['css', 'seed', 'output'].map(key => [key, project.config[key].replaceAll('\\', '/')])) };
+  if ([config.css, config.seed, config.output].some(file => RESERVED_PATHS.includes(file))) throw new WerewolfError('WW_PROJECT_CONFIG', 'CSS, seed and output must not replace Werewolf config, ownership records or agent instruction files. Select separate paths.', { exitCode: 2 });
   const { seed: defaultSeed, rules } = core.getInitAssets();
+  const isDirectory = file => fs.stat(path.join(root, file)).then(stat => stat.isDirectory(), () => false);
+  const context = { rules, devin: await isDirectory('.devin') };
+  const targets = agents.selected.map(id => AGENT_TARGETS[id]);
+  const agentFiles = [...new Map(targets.flatMap(target => target.generated(context)).map(file => [file.path, file])).values()];
+  if (agentFiles.some(file => file.path.startsWith('.clinerules/')) && await fs.stat(path.join(root, '.clinerules')).then(stat => !stat.isDirectory(), () => false)) {
+    throw new WerewolfError('WW_CONFLICT', '.clinerules is a file. Move its rules into a .clinerules/ directory before running npx werewolf-ui init --agent cline.');
+  }
   const ledger = await readManagedFiles(root);
   const seedBefore = await readPlanFile(root, config.seed);
   const seedAfter = seedBefore ?? Buffer.from(JSON.stringify(defaultSeed, null, 2) + '\n');
@@ -33,22 +43,31 @@ export async function planInit({ project, core }) {
   }
   const generated = [
     await fileEntry(root, config.output, artifact.content, 'generated'),
-    await fileEntry(root, '.agents/skills/werewolf-design/SKILL.md', rules, 'generated'),
-    await fileEntry(root, '.cursor/rules/werewolf.mdc', cursorInstructions(), 'generated'),
+    await fileEntry(root, SKILL_PATH, rules, 'generated'),
   ];
+  for (const file of agentFiles) generated.push(await fileEntry(root, file.path, file.after, 'generated'));
   conflicts.push(...generated.flatMap(file => managedConflict(file, ledger.hashes)));
   const cssBefore = await readPlanFile(root, config.css);
   if (cssBefore === null) throw new WerewolfError('WW_CSS_IMPORT', 'Configured CSS is missing. Restore it before initializing.', { exitCode: 2 });
   const agentsBefore = await readPlanFile(root, 'AGENTS.md');
   const files = [configFile, { path: config.seed, before: seedBefore, after: seedAfter, ownership: 'user-managed-block' }, ...generated,
     { path: config.css, before: cssBefore, after: insertThemeImport({ before: cssBefore, css: config.css, output: config.output }), ownership: 'user-managed-block' },
-    { path: 'AGENTS.md', before: agentsBefore, after: updateManagedBlock(agentsBefore), ownership: 'user-managed-block' }, managedLedger(ledger, generated)];
-  const reserved = ['werewolf.json', 'AGENTS.md', MANAGED_PATH, ...generated.slice(1).map(file => file.path)];
-  if ([config.css, config.seed, config.output].some(file => reserved.includes(file))) throw new WerewolfError('WW_PROJECT_CONFIG', 'CSS, seed and output must not replace Werewolf config, ownership records or agent instruction files. Select separate paths.', { exitCode: 2 });
-  return { files, conflicts };
+    { path: 'AGENTS.md', before: agentsBefore, after: updateManagedBlock(agentsBefore), ownership: 'user-managed-block' }];
+  for (const block of targets.flatMap(target => target.blocks)) {
+    const before = await readPlanFile(root, block.file);
+    files.push({ path: block.file, before, after: agentBlockAfter(before, block), ownership: 'user-managed-block' });
+  }
+  files.push(managedLedger(ledger, generated));
+  const hints = targets.map(target => target.hint).filter(Boolean);
+  if (agents.source === 'default') hints.unshift('No coding agent detected, so init wrote AGENTS.md and Cursor rules. Add others with --agent <id> (comma list or all).');
+  return { files, conflicts, agents, hints };
 }
 
-export async function init({ project, core, overwrite = [] }) {
-  const plan = await planInit({ project, core });
-  return applyWritePlan({ project, plan, overwrite });
+export async function init({ project, core, overwrite = [], agent, env = {} }) {
+  const agents = await resolveAgents({ root: project.root, flag: agent, env });
+  const plan = await planInit({ project, core, agents });
+  const result = await applyWritePlan({ project, plan, overwrite });
+  const files = plan.files.map(file => ({ path: file.path,
+    action: file.before === null ? 'created' : file.before.equals(file.after) ? 'unchanged' : 'updated' }));
+  return { ...result, agents: { selected: agents.selected, source: agents.source, detected: agents.detected }, files, conflicts: [], hints: plan.hints };
 }

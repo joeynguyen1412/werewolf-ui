@@ -236,7 +236,7 @@ existing seed supplies the generated stylesheet and retains all bytes and
 metadata. Invalid seeds, missing styling imports, incompatible config and file
 conflicts fail before mutation. Init adds one relative theme import after the
 styling import, preserving the CSS BOM, newline style, comments and rules.
-Use --css, --seed, --output and --package-manager to select explicit defaults;
+Use --css, --seed, --output, --package-manager and --agent to select explicit defaults;
 edit an existing werewolf.json explicitly when changing its stored choices.
 
 Init installs .agents/skills/werewolf-design/SKILL.md, a managed block delimited
@@ -245,6 +245,51 @@ Werewolf-only .cursor/rules/werewolf.mdc. Surrounding agent instructions stay
 intact. It does not install dependencies or write MCP client configuration.
 The core's internal getInitAssets() returns isolated copies of the selected
 package's default DTCG seed and design rules.
+
+Init writes AGENTS.md, .agents/skills/werewolf-design/SKILL.md and the files
+of the selected coding agents. Select agents with --agent <id>; it accepts
+comma lists, repeats and `all`. An unknown id returns WW_PROJECT_CONFIG with
+exit 2 and writes nothing. Without --agent, init reads the environment of the
+calling agent, then project files (CLAUDE.md or .claude, .github/instructions or
+.github/copilot-instructions.md, .windsurf, .windsurfrules or .devin/rules,
+GEMINI.md or .gemini, .clinerules or .cline, .cursor or .cursorrules). With
+nothing detected it writes the same files as before (Cursor rule, AGENTS.md and
+the skill) and prints a hint about --agent.
+
+| Id | Files besides AGENTS.md |
+| --- | --- |
+| `claude` | Managed block with `@AGENTS.md` in CLAUDE.md (skipped when CLAUDE.md already has that line), `.claude/skills/werewolf-design/SKILL.md` |
+| `copilot` | `.github/instructions/werewolf.instructions.md` (`applyTo: "**"`). `.github/copilot-instructions.md` is never touched. |
+| `windsurf` | `.windsurf/rules/werewolf.md` (`trigger: always_on`), or `.devin/rules/werewolf.md` when `.devin/` exists |
+| `gemini` | Managed block with `@./AGENTS.md` in GEMINI.md. If `context.fileName` is set in `.gemini/settings.json`, keep GEMINI.md or AGENTS.md in it. |
+| `cline` | `.clinerules/werewolf.md` |
+| `cursor` | `.cursor/rules/werewolf.mdc` (`alwaysApply: true`) |
+| `codex`, `jules`, `amp`, `other` | None; they read AGENTS.md |
+
+Generated agent files use the ownership record like other generated files.
+Init never creates symlinks and never deletes files of agents that are not
+selected. --json reports `data.agents` (selected ids, the source `flag`, `env`,
+`marker` or `default`, and the detected signals with their confidence),
+`files` with the action `created`, `updated` or `unchanged`, `conflicts`,
+`hints`, `changedFiles` and `skippedFiles`. A conflict exits non-zero, lists
+every path in the diagnostic details and writes nothing.
+
+Environment signals, each confirmed in official docs or the tool's source:
+`CLAUDE_CODE_CHILD_SESSION` or `CLAUDECODE` (claude), `CURSOR_AGENT` (cursor),
+`GEMINI_CLI` (gemini), `CODEX_THREAD_ID` or `CODEX_SESSION_ID` (codex) and
+`AI_AGENT=github_copilot_vscode_agent` (copilot in VS Code). Other agents are
+detected only through project files or --agent. `--agent other` writes
+AGENTS.md and the skill only.
+
+Prompt for a coding agent:
+
+```text
+Set up the Werewolf UI design rules in this project.
+Pick your own id from: claude, cursor, copilot, windsurf, gemini, cline, codex, jules, amp, other.
+Run in the project root: npx werewolf-ui@latest init --agent <your-id> --yes --json
+Do not add --overwrite. If the command reports conflicts, stop and show them to me.
+Then tell me which files were created, updated or left unchanged, using the JSON output.
+```
 
 The ownership record .werewolf/managed.json stores version 1 SHA-256 hashes of
 managed generated files. Keep it with the generated files. Identical files skip;

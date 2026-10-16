@@ -47,7 +47,7 @@ test('every copyable command in help and CLI docs runs werewolf-ui through npx',
   sources.installation = (await read('apps/docs/lib/docs/installation.ts')).replaceAll('\\n', '\n')
     .split('\n').filter(line => !line.includes('registryItemUrl(')).join('\n');
   for (const [source, text] of Object.entries(sources)) {
-    assert.deepEqual([...new Set(commandsIn(text))].filter(name => name !== 'werewolf-ui'), [], source);
+    assert.deepEqual([...new Set(commandsIn(text))].filter(name => !['werewolf-ui', 'werewolf-ui@latest'].includes(name)), [], source);
     assert.doesNotMatch(text, /(?:^|\s)wolf[ \t]+(?:init|add|theme|lint|mcp|docs|tokens)\b/m, source);
   }
 });

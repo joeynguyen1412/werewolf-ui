@@ -15,7 +15,7 @@ Docs: https://werewolf-ui.vercel.app (English and Vietnamese).
 
 - **Role-based tokens.** Tokens are named for what they do (`color-text-secondary`), not how they look. There are no public numeric ramps.
 - **One seed, full theme.** Three choices in `tokens/seed.json` (accent, gray tint, radius) generate every value for dark and light mode. Dark is the default. The generator checks contrast and refuses to build a theme that fails.
-- **Agent rules.** `init` writes a design skill (`.agents/skills/werewolf-design/SKILL.md`), a managed block in `AGENTS.md` and `.cursor/rules/werewolf.mdc` into your app, so the agent reads the rules before it writes UI.
+- **Agent rules.** `init` writes a design skill (`.agents/skills/werewolf-design/SKILL.md`) and a managed block in `AGENTS.md`, plus files for your coding agent: `--agent claude,copilot,windsurf,gemini,cline,cursor,codex,jules,amp,other` or `all`. Without the flag it detects the agent, and falls back to `.cursor/rules/werewolf.mdc`. The agent reads the rules before it writes UI. Ask your agent: "Run `npx werewolf-ui@latest init --agent <id> --yes --json` and report the written files."
 - **llms.txt.** The docs site serves `llms.txt` and a Markdown version of every page.
 - **MCP server.** Five read-only tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint`.
 
