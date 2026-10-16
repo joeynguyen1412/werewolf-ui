@@ -164,11 +164,11 @@ function VariantGroup({
             when the next one does not fit: a size set stays on one row, a wide preview moves down whole instead
             of being cut. Items in a row stretch to the tallest, so previews center on one line and labels share
             the line below them. gap-x-2xl keeps two wide previews (two lists, two fields) from reading as one. */}
-        <ul className="flex flex-wrap justify-center gap-x-2xl gap-y-xl p-md md:p-xl">
+        <ul className={spec.name === "chart" ? "grid gap-xl p-md md:p-xl" : "flex flex-wrap justify-center gap-x-2xl gap-y-xl p-md md:p-xl"}>
           {variants.map(({ value, tree }) => (
-            <li key={value} className="flex max-w-full min-w-28 flex-col items-center gap-md">
+            <li key={value} className={spec.name === "chart" ? "flex w-full min-w-0 flex-col gap-md" : "flex max-w-full min-w-28 flex-col items-center gap-md"}>
               {/* Wide examples wrap within the cell; visible overflow keeps focus rings and hit areas usable. */}
-              <div className="flex min-w-0 max-w-full flex-1 items-center justify-center">
+              <div className={cn("flex min-w-0 max-w-full flex-1 items-center justify-center", spec.name === "chart" && "w-full")}>
                 {/* open is true, so something shown by state (a toast) shows in every cell; dialogs open only on a control. */}
                 {renderJsx(tree, {
                   components: scopeComponents,

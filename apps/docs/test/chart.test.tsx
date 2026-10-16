@@ -4,6 +4,7 @@ import { createRoot, hydrateRoot } from "react-dom/client"
 import { renderToStaticMarkup, renderToString } from "react-dom/server"
 import { afterEach, describe, expect, test, vi } from "vitest"
 
+import { chartTooltipPosition } from "@/registry/werewolf/lib/chart/interaction"
 import { Chart, type ChartProps } from "@/registry/werewolf/ui/chart"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import chartSpecJson from "@/specs/chart.spec.json"
@@ -216,4 +217,20 @@ describe("Chart server hydration", () => {
       expect(el.querySelector("figure")).toBe(serverFigure)
     } finally { await act(async () => root?.unmount()); el.remove() }
   })
+})
+
+
+test("inspection positions flip beside the mark and stay inside each plot edge", () => {
+  const surface = document.createElement("div")
+  const tooltip = document.createElement("div")
+  const mark = document.createElement("div")
+  mark.dataset.slot = "chart-mark"; mark.dataset.row = "0"; mark.dataset.series = "0"
+  surface.append(mark)
+  vi.spyOn(surface, "getBoundingClientRect").mockReturnValue(new DOMRect(100, 100, 300, 200))
+  vi.spyOn(tooltip, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 120, 80))
+  const point = vi.spyOn(mark, "getBoundingClientRect")
+  point.mockReturnValue(new DOMRect(380, 280, 0, 0))
+  expect(chartTooltipPosition(surface, tooltip, {row:0,series:0})).toEqual({left:144,top:120})
+  point.mockReturnValue(new DOMRect(101, 101, 0, 0))
+  expect(chartTooltipPosition(surface, tooltip, {row:0,series:0})).toEqual({left:17,top:0})
 })

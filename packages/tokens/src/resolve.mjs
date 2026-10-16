@@ -67,6 +67,9 @@ export function aliasForChart(alias, chart) {
     const token = series[String(i + 1)];
     if (!token || typeof token !== 'object' || !('$value' in token)) throw new TypeError(`alias is missing color.chart.${i + 1}.`);
     token.$value = `{color.${hue}}`;
+    const background = mapped.color?.background?.chart?.[String(i + 1)];
+    if (!background) throw new TypeError(`alias is missing color.background.chart.${i + 1}.`);
+    background.$value = `{color.background.${hue}}`;
   });
   return mapped;
 }

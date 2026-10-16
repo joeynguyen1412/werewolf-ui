@@ -11,6 +11,10 @@ export const CHART_COLORS = [
   "var(--color-chart-7)",
   "var(--color-chart-8)"
 ]
+export const CHART_SOFT_COLORS = CHART_COLORS.map((_, index) => `var(--color-background-chart-${index + 1})`)
+// SVG geometry properties keep live theme changes in CSS, including custom radius seeds.
+export const MARK_STYLE = { rx: "var(--radius-inner)", ry: "var(--radius-inner)" } as CSSProperties
+export const TOTAL_STYLE: CSSProperties = { fontFamily: "var(--font-family-sans)", fontSize: "var(--heading-3-size)", fontWeight: "var(--font-weight-semibold)", fontVariantNumeric: "tabular-nums" }
 export const BOUNDARY = "var(--color-border-control)"
 export const SURFACE = "var(--color-background-surface)"
 export const TEXT = "var(--color-text-primary)"
@@ -19,7 +23,7 @@ export const GRID = "var(--color-border)"
 export const FOCUS = "var(--color-focus-ring)"
 export const TICK_STYLE: CSSProperties = {
   fontSize: "var(--font-size-xs)",
-  fontFamily: "var(--font-family-mono)",
+  fontFamily: "var(--font-family-sans)",
   fontVariantNumeric: "tabular-nums"
 }
 export const LABEL_STYLE: CSSProperties = {
@@ -28,7 +32,8 @@ export const LABEL_STYLE: CSSProperties = {
 }
 const DASHES = [undefined, "7 4", "2 4", "10 3 2 3", "12 4", "3 3 9 3", "1 3", "8 3 1 3 1 3"]
 const COMPARISON_DASHES = ["5 4", "6 4", ...DASHES.slice(2)]
-export function seriesDash(index: number, comparison = false): string | undefined {
+export function seriesDash(index: number, comparison = false, distinguish = false): string | undefined {
+  if (!comparison && !distinguish) return undefined
   return (comparison ? COMPARISON_DASHES : DASHES)[index % DASHES.length]
 }
 export function inspectMark(props: ChartPlotProps, row: number, series: number) {
@@ -142,3 +147,17 @@ export function uptimeSampleTitle(props: ChartPlotProps, sample: ChartUptimeSamp
   const value = sample.availability === null ? props.labels.missing : formatChartPercentage(props, sample.availability)
   return `${sample.label}: ${props.labels[sample.status]}, ${value}`
 }
+
+export function SoftFillDefs({ uid }: { uid: string }) {
+  return createElement("defs", null, CHART_SOFT_COLORS.map((color, index) =>
+    createElement("linearGradient", { key: color, id: `${uid}-soft-${index}`, x1: "0", y1: "0", x2: "0", y2: "1" },
+      createElement("stop", { offset: "0%", stopColor: color }),
+      createElement("stop", { offset: "100%", stopColor: SURFACE }))))
+}
+export function compositionClipId(uid: string): string { return `${uid}-composition` }
+export function chartSoftFill(uid: string, index: number): string { return `url(#${uid}-soft-${index})` }
+
+export function densityPatternId(uid: string, bucket: number): string { return `${uid}-density-${bucket}` }
+export function densityFill(uid: string, bucket: number): string { return `url(#${densityPatternId(uid, bucket)})` }
+
+export const UNOBSERVED_MARK = "-"

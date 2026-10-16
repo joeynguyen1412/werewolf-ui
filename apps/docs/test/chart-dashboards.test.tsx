@@ -46,6 +46,6 @@ describe("Chart dashboard examples", () => {
       expect(row.textContent).toContain('ms')
     }
     const metric = el.querySelector('[data-slot="data-trend-label"]')
-    expect(metric?.textContent).toBe('Requests')
+    expect(metric?.textContent).toBe('Requests served')
   })
 })

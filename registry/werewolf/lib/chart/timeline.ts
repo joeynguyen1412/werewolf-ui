@@ -3,6 +3,9 @@ import { timelineStatus } from "./model"
 import { domainMidpoint, timelinePosition } from "./geometry"
 import {
   BOUNDARY,
+  MARK_STYLE,
+  TEXT,
+  LABEL_STYLE,
   FOCUS,
   GRID,
   PlotSvg,
@@ -68,14 +71,14 @@ function TimelineRow({
     { ...inspectMark(props, row, 0) },
     createElement(
       "text",
-      { x: start, y: y - 12, fill: SECONDARY, style: TICK_STYLE },
+      { x: 0, y: y - 2, fill: TEXT, style: LABEL_STYLE },
       createElement("title", null, entry.label),
-      shortLabel(entry.label, (end - start) * 0.55)
+      shortLabel(entry.label, start - 18)
     ),
     createElement(
       "text",
-      { x: end, y: y - 12, fill: SECONDARY, textAnchor: "end", style: TICK_STYLE },
-      shortLabel(status, (end - start) * 0.45)
+      { x: 0, y: y + 15, fill: SECONDARY, style: TICK_STYLE },
+      shortLabel(status, start - 18)
     ),
     createElement("line", { x1: start, y1: y, x2: end, y2: y, stroke: GRID }),
     from === to
@@ -87,15 +90,16 @@ function TimelineRow({
         })
       : createElement("rect", {
           x: from,
-          y: y - 5,
+          y: y - 10,
           width: to - from,
-          height: 10,
+          height: 20,
+          style: MARK_STYLE,
           fill: entry.status ? RANGE_COLORS[entry.status] : "var(--color-chart-1)",
           stroke: stroke,
           strokeWidth: isActive(props, row, 0) ? 3 : 1,
           strokeDasharray: entry.status ? RANGE_DASHES[entry.status] : undefined
         }),
-    createElement(StatusCue, { status: entry.status, x: start - 9, y: y - 16 }),
+    createElement(StatusCue, { status: entry.status, x: start - 12, y: y + 10 }),
     createElement("rect", {
       x: start,
       y: y - 27,
@@ -108,7 +112,7 @@ function TimelineRow({
 }
 export function TimelinePlot(props: TimelinePlotProps) {
   const { chart, width, height } = props
-  const start = 16
+  const start = Math.min(136, Math.floor(width * 0.32))
   const end = Math.max(start + 1, width - 12)
   const rowHeight = 48
   const contentHeight = Math.max(height, chart.data.length * rowHeight + 60)

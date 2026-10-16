@@ -11,7 +11,7 @@ const charts = Array.from({ length: 8 }, (_, i) => `chart-${i + 1}`)
 const statuses = ["danger", "success", "warning", "info"]
 const solids = ["accent", ...hues, ...charts, ...statuses]
 const fills = [
-  ...["page", "surface", "raised", "sunken", "inverse", "disabled", ...hues, ...statuses].map((n) => `background-${n}`),
+  ...["page", "surface", "raised", "sunken", "inverse", "disabled", ...hues, ...charts, ...statuses].map((n) => `background-${n}`),
   "accent-muted",
   "overlay-scrim",
   ...solids,
@@ -58,7 +58,7 @@ export const werewolfClasses = {
     "outline-color": [{ outline: ["focus-ring"] }],
     "ring-color": [{ ring: [...borders, "focus-ring"] }],
     "placeholder-color": [{ placeholder: texts }],
-    fill: [{ fill: [...solids, ...icons] }],
+    fill: [{ fill: [...solids, ...icons, ...charts.map(n => `background-${n}`)] }],
     stroke: [{ stroke: [...solids, ...icons, ...borders] }],
     h: [{ h: heights }],
     w: [{ w: [...heights, ...panels] }], // w-element-md, same steps as h-element-*; w-panel-sidebar

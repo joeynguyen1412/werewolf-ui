@@ -217,6 +217,13 @@ describe("chart plotting geometry", () => {
           expect(Number(mark.getAttribute("width"))).toBeGreaterThan(0)
           expect(Number(mark.getAttribute("height"))).toBeGreaterThan(0)
           expect(mark.getAttribute("stroke")).toBe("var(--color-border-control)")
+          if (layout === "grouped") expect(mark.getAttribute("style")).toContain("rx:var(--radius-inner)")
+          else {
+            expect(mark.style.getPropertyValue("rx")).toBe("")
+            const clipId = mark.getAttribute("clip-path")?.slice(5, -1)
+            const clip = dom.querySelector(`[id="${clipId}"] rect`) as SVGRectElement | null
+            expect(clip?.getAttribute("style")).toContain("rx:var(--radius-inner)")
+          }
         }
       })
 
@@ -354,7 +361,8 @@ describe("chart plotting geometry", () => {
         .querySelector('[data-slot="chart-mark"][data-series="0"] [data-bucket]')
         ?.getAttribute("data-bucket")
     ).toBe("1")
-    expect(dom.querySelector('[data-slot="chart-mark"][data-series="1"]')?.textContent).toBe("Unobserved")
+    expect(dom.querySelector('[data-slot="chart-mark"][data-series="1"]')?.textContent).toBe("-")
+    expect(dom.querySelector('[data-slot="chart-mark"][data-series="1"]')?.getAttribute("aria-label")).toBe("Unobserved")
     expect(dom.querySelector('[data-slot="chart-density-legend"]')?.textContent).toContain("[80%, 100%]")
   })
 
@@ -388,4 +396,50 @@ test("comparison lines retain distinct series cues across the palette", () => {
   const cues = Array.from({ length: 8 }, (_, index) => seriesDash(index, true))
   expect(new Set(cues).size).toBe(8)
   expect(cues.every(Boolean)).toBe(true)
+})
+
+
+describe("chart visual contracts", () => {
+  test("isolated observations remain visible between missing rows", () => {
+    const dom = renderPlot({type:"line",label:"Sparse",series:[{id:"a",label:"A"}],data:[
+      {id:"one",label:"One",values:{a:null}}, {id:"two",label:"Two",values:{a:5}}, {id:"three",label:"Three",values:{a:null}},
+    ]})
+    expect(dom.querySelector('circle[data-slot="chart-mark"][data-row="1"]')?.getAttribute('r')).toBe('4')
+  })
+
+  test("area fills use opaque soft aliases with solid outlines and no idle point dots", () => {
+    const dom = renderPlot({type:"area",label:"Area",data:plotRows,series:plotSeries})
+    expect(dom.querySelector('linearGradient stop')?.getAttribute('stop-color')).toBe('var(--color-background-chart-1)')
+    expect(dom.querySelector('stop[stop-opacity]')).toBeNull()
+    expect(dom.querySelector('pattern')).toBeNull()
+    expect(dom.querySelector('path[fill^="url"]')?.getAttribute('fill')).toContain('-soft-0)')
+    expect([...dom.querySelectorAll('circle[data-slot="chart-mark"]')].every(mark=>mark.getAttribute('r')==='0')).toBe(true)
+  })
+  test("low-contrast line colors keep a contrasting contour without changing palette values", () => {
+    const dense = Array.from({length:5},(_,i)=>({id:String(i),label:String(i)}))
+    const dom = renderPlot({type:"line",label:"Five",series:dense,data:[{id:"one",label:"One",values:Object.fromEntries(dense.map((series,i)=>[series.id,i]))},{id:"two",label:"Two",values:Object.fromEntries(dense.map((series,i)=>[series.id,i+1]))}]})
+    const paths = [...dom.querySelectorAll('[data-chart-series="4"] path')]
+    expect(paths.map(path=>path.getAttribute('stroke'))).toEqual(['var(--color-border-control)','var(--color-chart-5)'])
+    expect(paths[0].getAttribute('d')).toBe(paths[1].getAttribute('d'))
+    expect(Number(paths[0].getAttribute('stroke-width'))).toBeGreaterThan(Number(paths[1].getAttribute('stroke-width')))
+  })
+  test("normal series use solid strokes while dense series and comparisons remain distinguishable", () => {
+    expect(seriesDash(1)).toBeUndefined()
+    expect(seriesDash(1,true)).toBe('6 4')
+    expect(seriesDash(1,false,true)).toBe('7 4')
+  })
+  test("composition clips the whole track and leaves segment joins square", () => {
+    const dom = renderPlot({type:'composition',label:'Mix',data:plotItems})
+    expect(dom.querySelector('clipPath rect')?.getAttribute('style')).toContain('rx:var(--radius-inner)')
+    expect([...dom.querySelectorAll('rect[data-slot="chart-mark"]')].every(mark=>!mark.hasAttribute('style'))).toBe(true)
+  })
+  test("funnel stages share an origin and their widths preserve the first-stage ratio", () => {
+    const dom = renderPlot({type:'funnel',label:'Funnel',data:plotItems})
+    const bars = [...dom.querySelectorAll<SVGRectElement>('[data-slot="chart-funnel"] g[data-slot="chart-mark"] rect')]
+    expect(bars).toHaveLength(2)
+    expect(bars[0].getAttribute('x')).toBe(bars[1].getAttribute('x'))
+    expect(Number(bars[1].getAttribute('width'))/Number(bars[0].getAttribute('width'))).toBeCloseTo(plotItems[1].value/plotItems[0].value)
+    expect(bars.map(bar=>bar.getAttribute('fill'))).toEqual(['var(--color-chart-1)','var(--color-chart-2)'])
+    expect(bars.every(bar=>bar.getAttribute('style')?.includes('rx:var(--radius-inner)'))).toBe(true)
+  })
 })

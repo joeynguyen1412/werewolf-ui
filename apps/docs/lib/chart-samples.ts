@@ -55,7 +55,7 @@ export const sampleChartCohorts: ChartCohortRow[] = [
   { id: "c", label: "Cohort C", size: 310, values: [100, 78, null, null] },
   { id: "d", label: "Cohort D", size: 330, values: [100, null, null, null] },
 ]
-export const sampleChartUptime: ChartUptimeRow[] = [
+const sampleUptimeSeed: ChartUptimeRow[] = [
   { id: "gateway", label: "Gateway", samples: [
     { id: "mon", label: "Monday", status: "success", availability: 100 },
     { id: "tue", label: "Tuesday", status: "warning", availability: 99.2 },
@@ -71,6 +71,16 @@ export const sampleChartUptime: ChartUptimeRow[] = [
     { id: "fri", label: "Friday", status: "success", availability: 100 },
   ] },
 ]
+// Equal daily periods with sparse incidents and an explicit missing final observation.
+export const sampleChartUptime: ChartUptimeRow[] = sampleUptimeSeed.map((row, service) => ({
+  ...row,
+  samples: Array.from({ length: 90 }, (_, day) => {
+    const incident = service === 0 && day === 68 ? row.samples[3]
+      : day === 43 + service * 10 ? row.samples[service === 0 ? 1 : 2]
+      : service === 0 && day === 89 ? row.samples[4] : row.samples[0]
+    return { ...incident, id: `day-${day + 1}`, label: `Day ${day + 1}` }
+  }),
+}))
 export const sampleChartLabels: Partial<ChartLabels> = {
   viewData: "Open values", hideData: "Close values", missing: "Not measured", unobserved: "Not yet observed",
 }

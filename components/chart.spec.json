@@ -36,8 +36,8 @@
   "anatomy": {
     "root": "Named figure with description and loading state.",
     "plot": "Responsive plot and one keyboard inspection surface.",
-    "legend": "Series visibility buttons or static category/status list.",
-    "tooltip": "Read-only inspected values on a raised surface.",
+    "legend": "Series visibility buttons or static status list. Composition and donut use integrated category labels; funnel labels each stage directly.",
+    "tooltip": "Compact inspected values beside the active mark, bounded inside the plot and rounded with radius-container.",
     "table": "Semantic raw-data view with caption and headers."
   },
   "props": {
@@ -85,7 +85,7 @@
     "legend": {
       "type": "boolean",
       "default": true,
-      "description": "Show the legend. Defaults true except sparkline and single-series bar."
+      "description": "Show the series or status legend. Defaults true except sparkline and single-series bar. Composition, donut and funnel keep direct labels without a duplicate legend."
     },
     "interactive": {
       "type": "boolean",

@@ -1,6 +1,13 @@
 import { donutSector, normalizedShares } from "./geometry"
 import {
   BOUNDARY,
+  MARK_STYLE,
+  TOTAL_STYLE,
+  TEXT,
+  LABEL_STYLE,
+  GRID,
+  shortLabel,
+  compositionClipId,
   formatChartPercentage,
   CHART_COLORS,
   FOCUS,
@@ -39,16 +46,16 @@ function PartLabels({ props, parts }: { props: PartsPlotProps; parts: Part[] }) 
   return (
     <ul
       data-slot="chart-part-labels"
-      className="m-0 flex min-w-0 flex-1 list-none flex-col gap-sm overflow-auto p-0 text-xs text-text-secondary"
+      className={props.chart.type === "composition" ? "m-0 grid min-w-0 list-none grid-cols-2 gap-x-lg gap-y-md p-0 text-xs text-text-secondary sm:grid-cols-4" : "m-0 flex min-w-0 flex-1 list-none flex-col gap-md overflow-auto p-0 text-xs text-text-secondary"}
     >
       {parts.map((part, row) => (
-        <li key={part.id} {...inspectMark(props, row, 0)} className="flex min-w-0 items-start gap-xs">
+        <li key={part.id} {...inspectMark(props, row, 0)} className="flex min-w-0 items-start gap-sm">
           <svg aria-hidden="true" width={12} height={12} className="mt-xs shrink-0">
-            <rect x={1} y={1} width={10} height={10} fill={partFill(props, part)} stroke={BOUNDARY} />
+            <rect x={1} y={1} width={10} height={10} fill={partFill(props, part)} style={MARK_STYLE} />
           </svg>
           <span className="min-w-0 wrap-anywhere">
             <span className="text-text-primary">{part.label}</span>
-            <span className="block font-mono tabular-nums">
+            <span className="mt-xs block tabular-nums">
               {props.format(part.value, part.id)} ({formatChartPercentage(props, part.share)})
             </span>
           </span>
@@ -64,9 +71,11 @@ function CompositionPlot(props: PartsPlotProps) {
   const inset = 2
   const width = Math.max(1, props.width - inset * 2)
   return (
-    <div className="flex flex-col gap-md" style={{ height: props.height }}>
+    <div className="flex flex-col gap-md" style={{ minHeight: Math.min(props.height, 120) }}>
       <PlotSvg width={props.width} height={36}>
-        <PatternDefs uid={props.uid} />
+        {parts.filter(part => part.palette >= 0).length > 4 && <PatternDefs uid={props.uid} />}
+        <defs><clipPath id={compositionClipId(props.uid)}><rect x={inset} y={4} width={width} height={28} style={MARK_STYLE} /></clipPath></defs>
+        <g clipPath={`url(#${compositionClipId(props.uid)})`}>
         {parts.map((part, row) => {
           const x = inset + (start / 100) * width
           start += part.share
@@ -86,6 +95,7 @@ function CompositionPlot(props: PartsPlotProps) {
             )
           )
         })}
+        </g>
       </PlotSvg>
       <PartLabels props={props} parts={parts} />
     </div>
@@ -94,15 +104,15 @@ function CompositionPlot(props: PartsPlotProps) {
 
 function DonutPlot(props: PartsPlotProps) {
   const parts = itemParts(props.chart)
-  const diameter = Math.max(32, Math.min(176, props.height, props.width * 0.52))
+  const diameter = Math.max(32, Math.min(220, props.height, props.width * 0.52))
   const radius = diameter / 2 - 4
-  const inner = radius * 0.65
+  const inner = radius * 0.76
   let angle = 0
   const total = parts.reduce((sum, part) => sum + part.value, 0)
   return (
     <div className="flex items-center gap-md" style={{ height: props.height }}>
       <PlotSvg width={diameter} height={diameter}>
-        <PatternDefs uid={props.uid} />
+        {parts.filter(part => part.palette >= 0).length > 4 && <PatternDefs uid={props.uid} />}
         {parts.map((part, row) => {
           const start = angle
           angle += (part.share / 100) * Math.PI * 2
@@ -127,7 +137,7 @@ function DonutPlot(props: PartsPlotProps) {
           )
         })}
         <circle cx={diameter / 2} cy={diameter / 2} r={Math.max(0, inner - 1)} fill={SURFACE} />
-        <text x={diameter / 2} y={diameter / 2 + 4} textAnchor="middle" fill={SECONDARY} style={TICK_STYLE}>
+        <text x={diameter / 2} y={diameter / 2 + 4} textAnchor="middle" fill={TEXT} style={TOTAL_STYLE}>
           {total.toString().length <= 8 ? props.format(total, "total") : ""}
         </text>
       </PlotSvg>
@@ -138,56 +148,32 @@ function DonutPlot(props: PartsPlotProps) {
 
 function FunnelPlot(props: PartsPlotProps) {
   const first = props.chart.data[0]?.value ?? 0
+  const left = Math.min(120, props.width * 0.3)
+  const right = props.width - 12
+  const plotHeight = Math.max(100, props.height - 100)
+  const rowHeight = (plotHeight - 24) / Math.max(1, props.chart.data.length)
   const percentage = (value: number, denominator: number) =>
     denominator === 0 ? props.labels.missing : formatChartPercentage(props, (value / denominator) * 100)
-  return (
-    <ol
-      data-slot="chart-funnel"
-      className="m-0 flex list-none flex-col gap-md overflow-auto p-0"
-      style={{ height: props.height }}
-    >
-      {props.chart.data.map((stage, row) => (
-        <li key={stage.id} {...inspectMark(props, row, 0)} className="flex flex-col gap-xs">
-          <div className="flex flex-wrap items-baseline justify-between gap-xs text-sm">
-            <span className="text-text-primary">{stage.label}</span>
-            <span className="font-mono text-text-primary tabular-nums">
-              {props.format(stage.value, stage.id)}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-sm font-mono text-xs text-text-secondary tabular-nums">
-            <span>
-              {props.labels.share}: {percentage(stage.value, first)}
-            </span>
-            <span>
-              {props.labels.conversion}:{" "}
-              {row === 0 ? props.labels.missing : percentage(stage.value, props.chart.data[row - 1].value)}
-            </span>
-          </div>
-          <PlotSvg width={props.width} height={16}>
-            <rect
-              x={1}
-              y={1}
-              width={Math.max(0, props.width - 2)}
-              height={14}
-              fill={SURFACE}
-              stroke={BOUNDARY}
-            />
-            {stage.value > 0 && (
-              <rect
-                x={1}
-                y={1}
-                width={first === 0 ? 0 : (stage.value / first) * Math.max(0, props.width - 2)}
-                height={14}
-                fill={CHART_COLORS[0]}
-                stroke={isActive(props, row, 0) ? FOCUS : BOUNDARY}
-                strokeWidth={isActive(props, row, 0) ? 2 : 1}
-              />
-            )}
-          </PlotSvg>
-        </li>
-      ))}
+  return <div data-slot="chart-funnel" className="flex flex-col gap-md" style={{ minHeight: props.height }}>
+    <PlotSvg width={props.width} height={plotHeight}>
+      {[0, 0.25, 0.5, 0.75, 1].map(fraction => <g key={fraction}>
+        <line x1={left + fraction * (right - left)} x2={left + fraction * (right - left)} y1={0} y2={plotHeight - 24} stroke={GRID} />
+        <text x={left + fraction * (right - left)} y={plotHeight - 5} textAnchor={fraction === 0 ? "start" : fraction === 1 ? "end" : "middle"} fill={SECONDARY} style={TICK_STYLE}>{props.format(first * fraction, "axis")}</text>
+      </g>)}
+      {props.chart.data.map((stage, row) => <g key={stage.id} {...inspectMark(props, row, 0)}>
+        <text x={0} y={row * rowHeight + rowHeight / 2 + 4} fill={TEXT} style={LABEL_STYLE}><title>{stage.label}</title>{shortLabel(stage.label, left - 12)}</text>
+        {stage.value > 0 && <rect x={left} y={row * rowHeight + rowHeight * 0.16} width={first === 0 ? 0 : stage.value / first * (right - left)} height={rowHeight * 0.68} style={MARK_STYLE} fill={CHART_COLORS[props.chart.data.length <= CHART_COLORS.length ? row : 0]} stroke={isActive(props, row, 0) ? FOCUS : BOUNDARY} strokeWidth={isActive(props, row, 0) ? 2 : 1} />}
+      </g>)}
+    </PlotSvg>
+    <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-lg p-0">
+      {props.chart.data.map((stage, row) => <li key={stage.id} className="flex min-w-0 flex-col gap-xs text-xs">
+        <span className="text-text-secondary">{stage.label}</span>
+        <span className="font-medium text-text-primary tabular-nums">{props.format(stage.value, stage.id)}</span>
+        <span className="text-text-secondary">{props.labels.share}: {percentage(stage.value, first)}</span>
+        {row > 0 && <span className="text-text-secondary">{props.labels.conversion}: {percentage(stage.value, props.chart.data[row - 1].value)}</span>}
+      </li>)}
     </ol>
-  )
+  </div>
 }
 
 export function PartsPlot(props: PartsPlotProps) {

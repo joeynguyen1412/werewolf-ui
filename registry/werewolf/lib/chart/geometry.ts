@@ -108,3 +108,17 @@ export function uptimeSummary(values: Array<number | null>): {
     total: values.length
   }
 }
+
+/** Human-readable ticks inside the domain, retaining the caller's exact scale bounds. */
+export function chartTicks(domain: ChartDomain): number[] {
+  const span = domain[1] - domain[0]
+  const rough = span / 4
+  if (!Number.isFinite(span) || rough <= 0) return [domain[0], domainMidpoint(domain), domain[1]]
+  const magnitude = 10 ** Math.floor(Math.log10(rough))
+  const fraction = rough / magnitude
+  const step = (fraction < 1.5 ? 1 : fraction < 3.5 ? 2 : fraction < 7.5 ? 5 : 10) * magnitude
+  if (!Number.isFinite(step) || step <= 0) return [domain[0], domain[1]]
+  const first = Math.ceil(domain[0] / step) * step
+  const ticks = Array.from({ length: Math.min(10, Math.max(0, Math.floor((domain[1] - first) / step) + 1)) }, (_, index) => first + index * step)
+  return ticks.length >= 2 ? ticks : [domain[0], domain[1]]
+}

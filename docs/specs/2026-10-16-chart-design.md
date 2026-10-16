@@ -190,14 +190,14 @@ A row's summary is the arithmetic mean of known, equal-duration samples, with co
 
 ## Visual rules and token bindings
 
-- Series consume color-chart-1 through color-chart-8 in chartPalette order. No hue picking, arbitrary color prop, alpha fill, gradient fade or inferred good/bad chart color.
-- Axes and readable labels use color-text-secondary; important values use color-text-primary. Technical numbers use font-family-mono with tabular figures. Ticks and captions use font-size-xs; body and controls use font-size-sm.
-- Grid uses color-border. Essential mark boundaries and the backing stroke of a low-contrast colored line use color-border-control. Existing chart role 2 is below 3:1 on the light surface, so it cannot be the only contour of a meaningful mark. Keep a contrasting boundary and a non-color cue without altering token math or thresholds.
-- Line styles, marker shapes, fill patterns and direct labels distinguish series. More than four series always get patterns or direct labels even when a legend is hidden. Stacked and overlaid areas use pattern fills with token-colored strokes on the neutral plot surface; do not approximate translucent fills with a free opacity value.
+- Series consume color-chart-1 through color-chart-8 in chartPalette order. No hue picking, arbitrary color prop, alpha fill or inferred good/bad chart color. Soft backgrounds follow the same roles; opaque gradients may fade from the soft role to the neutral surface (approved visual revision below).
+- Axes and readable labels use color-text-secondary; important values use color-text-primary. Ticks and inspected values use the UI font with tabular figures; technical tables may use font-family-mono. Ticks and captions use font-size-xs; body and controls use font-size-sm.
+- Grid uses color-border. Essential mark boundaries and the backing stroke of a low-contrast colored line use color-border-control. Existing chart role 5 is below 3:1 on the light surface, so it cannot be the only contour of a meaningful mark. Keep a contrasting boundary and a non-color cue without altering token math or thresholds.
+- Line styles, marker shapes, fill patterns and direct labels distinguish series. More than four series always get patterns or direct labels even when a legend is hidden. Stacked and overlaid areas use approved soft background fills and contrasting line contours. More than four series use patterns. Do not approximate translucent fills with a free opacity value.
 - Other uses neutral styling and its explicit label. No data never consumes a colored series slot.
 - Tooltip uses color-background-raised, text-role tokens, ring-border, shadow-med and z-tooltip. The focus outline uses focus-visible:focus-ring and is never faded.
 - Layout uses spacing tokens. Plot geometry, dash lengths, SVG marker shapes and stroke multiples are visualization dimensions, not padding or control heights. Legend and table buttons use existing control sizing and hit-area extensions.
-- Dark is default and light follows data-theme; no dark variants. No public token, seed, palette order, font or color-math change is proposed.
+- Dark is default and light follows data-theme; no dark variants. The visual revision adds only the eight approved soft background aliases. It preserves the seed, approved palette order, fonts and color math.
 
 ## Interaction, accessibility and responsive layout
 
@@ -251,3 +251,10 @@ Joey approves the typed Chart entry point, the coverage matrix and the neutral-s
 ## Approved palette update, 2026-10-16
 
 Joey places red last after reviewing the Chart page. Chart roles now follow orange, blue, green, pink, yellow, teal, purple, red. The generator reserves red for series 8 and includes pink in the greedy pool. Existing hue values, status roles, contrast requirements and the first-four CVD threshold remain unchanged.
+
+
+## Approved visual revision (2026-10-16)
+
+Joey requests a new presentation for all chart types and the seven dashboards. Keep the public API, data semantics and keyboard access. Use quiet axes, continuous normal-series lines, point markers during inspection, compact anchored tooltips, clean metric cards and full-width chart previews. Use the theme radius inside SVG marks; stacked marks round only the outside perimeter. Parts have integrated labels. Funnel bars share one value scale; timeline labels align beside thicker ranges.
+
+Joey approves eight `color-background-chart-1..8` aliases, each referencing the existing soft hue background in palette order. Area fills use these opaque soft backgrounds and may fade to the surface with an opaque gradient. These aliases add no color solver or sequential ramp. Red remains last. More than four series retain patterns or direct labels. Motion remains limited to interaction and pending states.

@@ -13,7 +13,7 @@ const read = async relative => JSON.parse(await fs.readFile(new URL(relative, im
 const alias = await read('../../../tokens/alias.json');
 const chart = (await read('../../../tokens/chart-palette.json')).order;
 const seed = readSeed(new URL('../../../tokens/seed.json', import.meta.url));
-// Approved output snapshots: 2026-10-15 foundations and the 2026-10-16 red-last chart order.
+// Approved output snapshots: 2026-10-15 foundations and the 2026-10-16 red-last chart order with eight approved soft background aliases.
 const hashes = await read('./fixtures/build-sha256.json');
 const allPlatforms = ['web', 'ios', 'android'];
 async function output(t) {
@@ -108,7 +108,10 @@ test('concurrent builds isolate chart options and do not mutate supplied data', 
     assert.match(await fs.readFile(path.join(out, 'android/WerewolfLight.kt'), 'utf8'), new RegExp(`chartPalette = listOf\\(${palette.join(', ')}\\)`));
     const json = JSON.parse(await fs.readFile(path.join(out, 'json/dark.json'), 'utf8'));
     assert.deepEqual(json.chartPalette, chartHues.map((_, i) => `color-chart-${i + 1}`));
-    for (const [i, hue] of chartHues.entries()) assert.equal(json.tokens[`color-chart-${i + 1}`], json.tokens[`color-${hue}`]);
+    for (const [i, hue] of chartHues.entries()) {
+      assert.equal(json.tokens[`color-chart-${i + 1}`], json.tokens[`color-${hue}`]);
+      assert.equal(json.tokens[`color-background-chart-${i + 1}`], json.tokens[`color-background-${hue}`]);
+    }
   }
   assert.deepEqual({ seed, alias, chart }, before);
 });

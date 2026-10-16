@@ -1073,3 +1073,10 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Joey asks to keep red out of the first three chart colors, then explicitly places it last. Reserve red for series 8 and include pink in the greedy pool. The resulting order is orange, blue, green, pink, yellow, teal, purple, red. This supersedes the previous pink-last order.
 - The existing max-min selection produces a first-four CVD floor of dE00 10.13 on OKLCH and 10.18 on the shipped hex. The required threshold stays at 10, and series 1 retains the 3:1 page and surface contrast requirement in both modes. Red and green remain separated. More than four series still require labels or patterns.
 - Update chart-palette.json and the eight chart-role alias references together. No hue value, public token name or status role changes; explicit danger and blocked states remain red.
+
+
+## 2026-10-16: Soft chart backgrounds and presentation revision (Joey)
+
+- Approved `color-background-chart-1..8`, referencing existing soft hue backgrounds in palette order. Custom portable chart orders map both solid and background roles without mutating inputs. There are 132 public color tokens per mode.
+- Red remains the final series. Normal lines use quiet continuous strokes; comparison lines keep dashes. Area uses soft opaque fills. More than four series retain distinguishing patterns.
+- SVG marks follow the theme radius; stacked bar joints stay square and the group perimeter rounds. Tooltips stay compact near the inspected mark. Dashboard cards remove repeated titles and use the available width. No drawing or number animation.

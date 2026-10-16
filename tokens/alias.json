@@ -100,6 +100,48 @@
       "info": {
         "$type": "color",
         "$value": "{color.background.blue}"
+      },
+      "chart": {
+        "1": {
+          "$type": "color",
+          "$value": "{color.background.orange}",
+          "$description": "Soft area fill for chart series 1, following the chart palette."
+        },
+        "2": {
+          "$type": "color",
+          "$value": "{color.background.blue}",
+          "$description": "Soft area fill for chart series 2, following the chart palette."
+        },
+        "3": {
+          "$type": "color",
+          "$value": "{color.background.green}",
+          "$description": "Soft area fill for chart series 3, following the chart palette."
+        },
+        "4": {
+          "$type": "color",
+          "$value": "{color.background.pink}",
+          "$description": "Soft area fill for chart series 4, following the chart palette."
+        },
+        "5": {
+          "$type": "color",
+          "$value": "{color.background.yellow}",
+          "$description": "Soft area fill for chart series 5, following the chart palette."
+        },
+        "6": {
+          "$type": "color",
+          "$value": "{color.background.teal}",
+          "$description": "Soft area fill for chart series 6, following the chart palette."
+        },
+        "7": {
+          "$type": "color",
+          "$value": "{color.background.purple}",
+          "$description": "Soft area fill for chart series 7, following the chart palette."
+        },
+        "8": {
+          "$type": "color",
+          "$value": "{color.background.red}",
+          "$description": "Soft area fill for chart series 8, following the chart palette."
+        }
       }
     },
     "text": {

@@ -151,7 +151,7 @@ Values (dark / light). Hue values do not depend on the accent (any seed gives th
 
 `color-text-on-<hue>` (text on the solid, used by the solid Avatar fallback) is white or `#0a0a0a`, whichever contrasts more: `#0a0a0a` for red, orange, yellow, green, teal, blue and pink; white for gray and purple. Lowest ratio 4.53 (red), tested >= 4.5 in both modes. There is no `color-icon-on-<hue>`.
 
-Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status tokens (5.3) add 16 names (4 statuses x 4 properties). The 8 on-status tokens (5.3) bring the total to 95; the solid overlays (5.6) and the disabled tokens (5.8) add 12 more, 107; the gloss layers (5.6) add 4, 111; the material colors (5.8) add 5, 116; chart series aliases add 8, 124 in all.
+Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status tokens (5.3) add 16 names (4 statuses x 4 properties). The 8 on-status tokens (5.3) bring the total to 95; the solid overlays (5.6) and the disabled tokens (5.8) add 12 more, 107; the gloss layers (5.6) add 4, 111; the material colors (5.8) add 5, 116; chart series aliases add 8 and their soft background aliases add 8, 132 in all.
 
 Do:
 - Badge or banner: `color-background-<hue>` + `color-text-<hue>`, plus `color-border-<hue>` if it needs an outline. This pair always reaches 4.5:1.
@@ -310,6 +310,7 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 ### 5.7 Charts
 
 - Use `chartPalette` in its order: orange, blue, green, pink, yellow, teal, purple, red. It returns `color-chart-1` through `color-chart-8`; each role alias follows the hue in the same position in `tokens/chart-palette.json`. Use these chart roles instead of UI hue names. Red is reserved for series 8 (Joey, 2026-10-16). Series 1 is never red (a single-series chart would read as danger) and must reach 3:1 on `color-background-page` and `color-background-surface` in both modes (teal, green and orange take a lower light-mode lightness so they reach 3:1 on the light surface; yellow stays under it and is never series 1); the generator picks the start that keeps the best floor over the first 4. JSON exports the role names with their values; Swift and Kotlin export the matching `colorChartN` values.
+- `color-background-chart-1` through `color-background-chart-8` reference the existing soft hue backgrounds in the same palette order (approved 2026-10-16). Use them for area fills, optionally fading to the surface with an opaque gradient. They add no independent color ramp. Chart SVG corners use `radius-inner`; stacked bars round only their outer perimeter.
 - The chart aliases keep a stable role name while their hue value follows `tokens/chart-palette.json`; they are not an independent color solver.
 - Gray is not in the palette. It is reserved for "Other" and "No data".
 - Red and green are never adjacent.

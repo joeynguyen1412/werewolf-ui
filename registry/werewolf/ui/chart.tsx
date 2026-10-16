@@ -4,8 +4,8 @@ import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardE
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { chartFormatter, chartGrid, chartInspection, chartLabels, chartLegend, chartTable, isCartesian, validateChart } from "@/registry/werewolf/lib/chart/model"
-import { chartContext, chartDescriptionIds, isChartNavigationKey, moveChartInspection, revealChartInspection } from "@/registry/werewolf/lib/chart/interaction"
-import { BOUNDARY, CHART_COLORS, PatternDefs, seriesDash, seriesFill, OTHER_FILL, UPTIME_FILLS, UPTIME_INK } from "@/registry/werewolf/lib/chart/plot-shared"
+import { chartTooltipPosition, chartContext, chartDescriptionIds, isChartNavigationKey, moveChartInspection, revealChartInspection } from "@/registry/werewolf/lib/chart/interaction"
+import { MARK_STYLE, BOUNDARY, CHART_COLORS, PatternDefs, seriesDash, seriesFill, OTHER_FILL, UPTIME_FILLS, UPTIME_INK } from "@/registry/werewolf/lib/chart/plot-shared"
 import { ChartPlot } from "@/registry/werewolf/lib/chart/plot"
 import type { ChartActive, ChartLabels, ChartProps } from "@/registry/werewolf/lib/chart/types"
 import { Button } from "@/registry/werewolf/ui/button"
@@ -22,7 +22,7 @@ const chartPropNames = new Set([
 const rootClassName = "flex w-full min-w-0 flex-col gap-md font-sans text-sm text-text-primary"
 const plotClassName = "relative min-w-0 transition-opacity duration-medium ease-standard motion-reduce:transition-none data-pending:opacity-pending"
 const surfaceClassName = "relative min-w-0 rounded-inner outline-hidden focus-visible:focus-ring"
-const tooltipClassName = "pointer-events-none absolute inset-x-md top-md z-tooltip max-w-panel-sm rounded-element bg-background-raised px-md py-sm text-sm text-text-primary ring-1 ring-border shadow-med starting:opacity-0 transition-opacity duration-fast ease-enter motion-reduce:transition-none"
+const tooltipClassName = "pointer-events-none absolute left-0 top-0 z-tooltip w-max max-w-full wrap-anywhere rounded-container bg-background-raised px-md py-sm text-sm text-text-primary ring-1 ring-border shadow-med starting:opacity-0 transition-opacity duration-fast ease-enter motion-reduce:transition-none"
 
 function figureAttributes(props: ChartProps): ComponentProps<"figure"> {
   // Removing the visualization vocabulary leaves only native attributes from ChartBase.
@@ -77,7 +77,7 @@ function LegendGlyph({ chart, index, uid, neutral, id }: { chart: ChartProps; in
   const color = neutral ? OTHER_FILL : CHART_COLORS[index]
   const patterned = isCartesian(chart) ? chart.series.length > 4 : chart.type !== "funnel" && chart.data.filter(item => !("role" in item) || item.role !== "other").length > 4
   const fill = neutral ? OTHER_FILL : seriesFill(uid, index, patterned)
-  const dash = isCartesian(chart) ? seriesDash(index, chart.series[index]?.comparison) : undefined
+  const dash = isCartesian(chart) ? seriesDash(index, chart.series[index]?.comparison, chart.series.length > 4) : undefined
   const status = id === "success" || id === "warning" || id === "danger" || id === "unknown" ? id : null
   const semantic = chart.type === "timeline" || chart.type === "uptime"
   const statusFill = status ? UPTIME_FILLS[status] : id === "series" ? CHART_COLORS[0] : OTHER_FILL
@@ -86,8 +86,8 @@ function LegendGlyph({ chart, index, uid, neutral, id }: { chart: ChartProps; in
     : { success: "M 2 6 A 4 4 0 1 0 10 6 A 4 4 0 1 0 2 6", warning: "M 6 2 L 10 10 H 2 Z", danger: "M 2 2 L 10 10 M 10 2 L 2 10", unknown: "M 2 6 H 10" }[status ?? "unknown"]
   return <svg data-slot="chart-legend-glyph" aria-hidden="true" width={24} height={16} viewBox="0 0 24 16" className="shrink-0">
     {!line && !semantic && patterned && <PatternDefs uid={uid} />}
-    {line ? <><line x1={1} y1={8} x2={23} y2={8} stroke={BOUNDARY} strokeWidth={4} strokeDasharray={dash} /><line x1={1} y1={8} x2={23} y2={8} stroke={color} strokeWidth={2} strokeDasharray={dash} /></>
-      : <rect x={1} y={1} width={22} height={14} fill={semantic ? statusFill : fill} stroke={BOUNDARY} />}
+    {line ? <><line x1={1} y1={8} x2={23} y2={8} stroke={BOUNDARY} strokeWidth={3} strokeDasharray={dash} /><line x1={1} y1={8} x2={23} y2={8} stroke={color} strokeWidth={2} strokeDasharray={dash} /></>
+      : <rect x={1} y={1} width={22} height={14} style={MARK_STYLE} fill={semantic ? statusFill : fill} stroke={BOUNDARY} />}
     {semantic && <path d={cue} transform="translate(6 2)" fill="none" stroke={status ? UPTIME_INK[status] : BOUNDARY} strokeWidth={1} />}
   </svg>
 }
@@ -96,7 +96,7 @@ function ChartLegend({ chart, hidden, toggle, uid }: { chart: ChartProps; hidden
   const items = chartLegend(chart)
   const compact = chart.type === "bar" && chart.compact
   const enabled = chart.legend ?? (chart.type !== "sparkline" && !compact && !(chart.type === "bar" && chart.series.length === 1))
-  if (!enabled || items.length === 0 || chart.type === "cohort") return null
+  if (!enabled || items.length === 0 || chart.type === "cohort" || chart.type === "composition" || chart.type === "donut" || chart.type === "funnel") return null
   let paletteIndex = 0
   return <div data-slot="chart-legend" role={isCartesian(chart) ? "group" : "list"} className="flex flex-wrap items-center gap-x-md gap-y-sm">
     {items.map((item, itemIndex) => {
@@ -180,7 +180,10 @@ function useChartInspection(chart: ChartProps, hidden: ReadonlySet<string>, figu
   return { state, inspect, events: { onKeyDown, onFocus, onBlur: () => { pointerMode.current = "mouse"; if (!pinned.current) close() }, onPointerMoveCapture, onPointerDownCapture, onPointerDown, onPointerLeave } }
 }
 
-function InspectionTooltip({ chart, active, uid }: { chart: ChartProps; active: ChartActive | null; uid: string }) {
+function InspectionTooltip({ chart, active, uid, surface, width }: { chart: ChartProps; active: ChartActive | null; uid: string; surface: RefObject<HTMLDivElement | null>; width: number }) {
+  const tooltip = useRef<HTMLDivElement>(null)
+  const [position, setPosition] = useState({ left: 12, top: 12 })
+  useEffect(() => { if (active) setPosition(chartTooltipPosition(surface.current, tooltip.current, active)) }, [active, surface, width, chart])
   const [previous, setPrevious] = useState(active)
   useEffect(() => {
     if (active) { setPrevious(active); return }
@@ -191,12 +194,12 @@ function InspectionTooltip({ chart, active, uid }: { chart: ChartProps; active: 
   const displayed = active ?? previous
   if (!displayed) return null
   const info = chartInspection(chart, displayed, chartFormatter(chart), chartLabels(chart.labels))
-  return <div id={`${uid}tooltip`} role={active ? "tooltip" : undefined} aria-hidden={!active || undefined}
+  return <div ref={tooltip} style={position} id={`${uid}tooltip`} role={active ? "tooltip" : undefined} aria-hidden={!active || undefined}
     data-slot="chart-tooltip" data-state={active ? "open" : "closed"}
     onAnimationEnd={() => { if (!active) setPrevious(null) }} className={cn(tooltipClassName, "data-[state=closed]:animate-exit-fade")}>
     <div className="font-medium">{info.title}</div>
     <dl className="mt-xs grid gap-xs">{info.values.map((value, index) => <div key={index} className="flex flex-wrap items-baseline justify-between gap-x-lg gap-y-xs">
-      <dt className="text-text-secondary">{value.label}</dt><dd className="font-mono tabular-nums">{value.value}</dd>
+      <dt className="flex items-center gap-sm text-text-secondary">{isCartesian(chart) && <svg aria-hidden="true" width={8} height={8}><circle cx={4} cy={4} r={4} fill={CHART_COLORS[Math.max(0, chart.series.findIndex(series => series.id === value.id))]} /></svg>}{value.label}</dt><dd className="tabular-nums">{value.value}</dd>
     </div>)}</dl>
   </div>
 }
@@ -234,7 +237,7 @@ function ChartContent({ chart, uid }: { chart: ChartProps; uid: string }) {
           {...(interactive ? inspection.events : {})}>
           <ChartPlot chart={chart} width={width} height={chartHeight(chart)} uid={uid} hidden={hidden}
             active={interactive ? active : null} onInspect={interactive ? inspection.inspect : () => {}} format={chartFormatter(chart)} labels={labels} />
-          {interactive && <InspectionTooltip chart={effective} active={active} uid={uid} />}
+          {interactive && <InspectionTooltip chart={effective} active={active} uid={uid} surface={surface} width={width} />}
         </div>}
     </div>
     <ChartLegend chart={chart} hidden={hidden} toggle={toggle} uid={uid} />

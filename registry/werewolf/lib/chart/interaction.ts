@@ -42,3 +42,20 @@ export function moveChartInspection({ chart, current, key, rows, columns, visibl
   }
   return { row: clamp(row, rows), series: clamp(series, columns) }
 }
+
+/** Position inspection beside the mark and keep the floating card inside its surface. */
+export function chartTooltipPosition(surface: HTMLElement | null, tooltip: HTMLElement | null, active: ChartActive | null) {
+  if (!surface || !tooltip || !active) return { left: 12, top: 12 }
+  const mark = surface.querySelector<SVGGraphicsElement>(`[data-slot="chart-mark"][data-row="${active.row}"][data-series="${active.series}"]`)
+  if (!mark) return { left: 12, top: 12 }
+  const bounds = surface.getBoundingClientRect()
+  const point = mark.getBoundingClientRect()
+  const card = tooltip.getBoundingClientRect()
+  const x = point.left - bounds.left + point.width / 2
+  const y = point.top - bounds.top + point.height / 2
+  const desiredLeft = x + 16 + card.width <= bounds.width ? x + 16 : x - card.width - 16
+  return {
+    left: Math.max(0, Math.min(desiredLeft, bounds.width - card.width)),
+    top: Math.max(0, Math.min(y - card.height / 2, bounds.height - card.height))
+  }
+}

@@ -2,7 +2,7 @@ import { createElement, Fragment } from "react"
 import type { PointerEvent } from "react"
 import {
   linePath,
-  domainMidpoint,
+  chartTicks,
   lineSegments,
   normalizedShares,
   scaleLinear,
@@ -14,6 +14,9 @@ import {
 } from "./geometry"
 import {
   BOUNDARY,
+  MARK_STYLE,
+  SoftFillDefs,
+  chartSoftFill,
   formatChartPercentage,
   CHART_COLORS,
   FOCUS,
@@ -130,7 +133,7 @@ function categoryLabel(props: CartesianPlotProps, row: number): string {
 }
 function CartesianAxes({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
   const { left, right, top, bottom, domain, horizontal, axes, grid } = layout
-  const ticks = [domain[0], domainMidpoint(domain), domain[1]]
+  const ticks = chartTicks(domain)
   const maximumLabels = Math.max(
     2,
     Math.floor((horizontal ? bottom - top : right - left) / (horizontal ? 32 : 80))
@@ -252,9 +255,7 @@ function AreaFill({
       createElement("path", {
         key: part,
         d: path,
-        fill: seriesFill(props.uid, layout.series[index].index, true),
-        stroke: BOUNDARY,
-        strokeWidth: 1
+        fill: props.chart.series.length > 4 ? seriesFill(props.uid, layout.series[index].index, true) : chartSoftFill(props.uid, layout.series[index].index)
       })
     )
   )
@@ -271,7 +272,7 @@ function LineSeries({
   const series = layout.series[index]
   const points = seriesPoints(layout, index, "end")
   const segments = lineSegments(points)
-  const dash = seriesDash(series.index, series.comparison)
+  const dash = seriesDash(series.index, series.comparison, props.chart.series.length > 4)
   return createElement(
     "g",
     { "data-chart-series": series.id },
@@ -280,13 +281,8 @@ function LineSeries({
         "g",
         { key: part },
         createElement("path", {
-          d: linePath(segment),
-          fill: "none",
-          stroke: BOUNDARY,
-          strokeWidth: 4,
-          strokeLinejoin: "round",
-          strokeLinecap: "round",
-          strokeDasharray: dash
+          d: linePath(segment), fill: "none", stroke: BOUNDARY, strokeWidth: 3,
+          strokeLinejoin: "round", strokeLinecap: "round", strokeDasharray: dash
         }),
         createElement("path", {
           d: linePath(segment),
@@ -307,10 +303,10 @@ function LineSeries({
           ...inspectMark(props, row, series.index),
           cx: point.x,
           cy: point.y,
-          r: MARKER_RADIUS,
+          r: isActive(props, row, series.index) || (!points[row - 1] && !points[row + 1]) ? MARKER_RADIUS + 1 : 0,
           fill: CHART_COLORS[series.index],
-          stroke: isActive(props, row, series.index) ? FOCUS : BOUNDARY,
-          strokeWidth: isActive(props, row, series.index) ? 3 : 1
+          stroke: BOUNDARY,
+          strokeWidth: 1
         })
     )
   )
@@ -350,11 +346,30 @@ function BarSeries({
         width: layout.horizontal ? Math.abs(end - start) : Math.max(0, breadth - gutter),
         height: layout.horizontal ? Math.max(0, breadth - gutter) : Math.abs(end - start),
         fill: seriesFill(props.uid, series.index, props.chart.series.length > 4),
+        style: grouped ? MARK_STYLE : undefined,
+        clipPath: grouped ? undefined : `url(#${props.uid}-bar-${rowIndex})`,
         stroke: isActive(props, rowIndex, series.index) ? FOCUS : BOUNDARY,
         strokeWidth: isActive(props, rowIndex, series.index) ? 2 : 1
       })
     })
   )
+}
+function StackedBarClips({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
+  if (props.chart.type !== "bar" || (props.chart.layout ?? "grouped") === "grouped") return null
+  let step = (layout.horizontal ? layout.bottom - layout.top : layout.right - layout.left) / Math.max(1, props.chart.data.length)
+  if (props.chart.xScale && props.chart.xScale !== "category")
+    for (let row = 1; row < layout.positions.length; row++) step = Math.min(step, Math.abs(layout.positions[row] - layout.positions[row - 1]))
+  const band = step * 0.72
+  return createElement("defs", null, layout.stacks.map((row, index) => {
+    const values = row.flatMap(segment => segment ? [segment.start, segment.end] : [])
+    const first = valuePosition(Math.min(0, ...values), layout)
+    const last = valuePosition(Math.max(0, ...values), layout)
+    return createElement("clipPath", { key: index, id: `${props.uid}-bar-${index}` },
+      createElement("rect", { x: layout.horizontal ? Math.min(first, last) : layout.positions[index] - band / 2,
+        y: layout.horizontal ? layout.positions[index] - band / 2 : Math.min(first, last),
+        width: layout.horizontal ? Math.abs(last - first) : band,
+        height: layout.horizontal ? band : Math.abs(last - first), style: MARK_STYLE }))
+  }))
 }
 function nearestIndex(values: number[], position: number): number {
   return values.reduce(
@@ -423,7 +438,9 @@ export function CartesianPlot(props: CartesianPlotProps) {
   return createElement(
     PlotSvg,
     { width: props.width, height: props.height },
-    createElement(PatternDefs, { uid: props.uid }),
+    props.chart.series.length > 4 && createElement(PatternDefs, { uid: props.uid }),
+    props.chart.type === "area" && createElement(SoftFillDefs, { uid: props.uid }),
+    createElement(StackedBarClips, { props, layout }),
     createElement(
       "defs",
       null,

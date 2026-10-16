@@ -271,3 +271,14 @@ test('exits leave with ease-exit, one step faster than they came, and only fade 
   for (const [, body] of css.matchAll(/@keyframes werewolf-exit-[a-z-]+ \{\n {2}to \{\n([^}]*)\}/g)) assert.match(body, /opacity: 0;/);
   assert.ok(!/scale: 0(?:\.[0-8]\d*)?;/.test(css), 'an exit must not scale below 0.95');
 });
+
+test('soft chart roles are background and SVG fill utilities, never text or stroke colors', () => {
+  const ns = colorNamespaces(names);
+  for (let i = 1; i <= 8; i++) {
+    const role = `background-chart-${i}`;
+    assert.ok(ns['background-color'].includes(role));
+    assert.ok(ns.fill.includes(role));
+    assert.ok(!ns['text-color'].includes(role));
+    assert.ok(!ns.stroke.includes(role));
+  }
+});

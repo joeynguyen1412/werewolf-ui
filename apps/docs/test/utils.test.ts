@@ -181,3 +181,9 @@ describe("other Werewolf scales", () => {
     expect(cn("px-4", false && "px-2", { "bg-accent": true, "bg-danger": false }, undefined)).toBe("px-4 bg-accent")
   })
 })
+
+test("soft chart backgrounds merge independently from their solid and SVG classes", () => {
+  expect(cn("bg-background-chart-1", "bg-background-chart-8")).toBe("bg-background-chart-8")
+  expect(cn("fill-chart-1", "fill-background-chart-8")).toBe("fill-background-chart-8")
+  expect(cn("bg-background-chart-1", "fill-chart-2")).toBe("bg-background-chart-1 fill-chart-2")
+})

@@ -1,6 +1,11 @@
 import { cohortBucket, uptimeSummary } from "./geometry"
 import {
   BOUNDARY,
+  CHART_SOFT_COLORS,
+  densityPatternId,
+  densityFill,
+  MARK_STYLE,
+  UNOBSERVED_MARK,
   formatChartPercentage,
   CHART_COLORS,
   FOCUS,
@@ -22,29 +27,16 @@ type CohortPlotProps = ChartPlotProps & { chart: ChartCohortProps }
 type UptimePlotProps = ChartPlotProps & { chart: ChartUptimeProps }
 const DEFAULT_THRESHOLDS = [20, 40, 60, 80]
 
-function DensityGlyph({ bucket }: { bucket: number | null }) {
-  return (
-    <svg
-      data-slot="chart-density"
-      data-bucket={bucket ?? "missing"}
-      aria-hidden="true"
-      width={26}
-      height={18}
-      className="shrink-0"
-    >
-      <rect x={1} y={1} width={24} height={16} fill={SURFACE} stroke={BOUNDARY} />
-      {bucket === null ? (
-        <path d="M 6 9 H 20" stroke={BOUNDARY} strokeDasharray="2 2" />
-      ) : (
-        Array.from({ length: bucket + 1 }, (_, index) => (
-          <g key={index}>
-            <path d={`M ${4 + index * 4} 4 V 14`} stroke={BOUNDARY} strokeWidth={3} />
-            <path d={`M ${4 + index * 4} 4 V 14`} stroke={CHART_COLORS[0]} strokeWidth={2} />
-          </g>
-        ))
-      )}
-    </svg>
-  )
+function DensityGlyph({ bucket, uid, tile = false }: { bucket: number | null; uid: string; tile?: boolean }) {
+  const step = bucket === null ? 12 : 4 + bucket * 4
+  return <svg data-slot="chart-density" data-bucket={bucket ?? "missing"} aria-hidden="true"
+    width={tile ? "100%" : 26} height={tile ? "100%" : 18} className={tile ? "absolute inset-0" : "shrink-0"}>
+    {bucket !== null && <defs><pattern id={densityPatternId(uid, bucket)} width={step} height={step} patternUnits="userSpaceOnUse">
+      <rect width={step} height={step} fill={CHART_SOFT_COLORS[0]} />
+      <circle cx={step / 2} cy={step / 2} r={1} fill={SURFACE} />
+    </pattern></defs>}
+    <rect width="100%" height="100%" style={MARK_STYLE} fill={bucket === null ? SURFACE : densityFill(uid, bucket)} />
+  </svg>
 }
 
 function DensityLegend({ props }: { props: CohortPlotProps }) {
@@ -52,11 +44,11 @@ function DensityLegend({ props }: { props: CohortPlotProps }) {
   return (
     <ul
       data-slot="chart-density-legend"
-      className="m-0 flex list-none flex-wrap gap-sm p-0 font-mono text-xs text-text-secondary tabular-nums"
+      className="m-0 flex list-none flex-wrap gap-sm p-0 text-xs text-text-secondary tabular-nums"
     >
       {bounds.slice(0, -1).map((bound, bucket) => (
         <li key={bucket} className="flex items-center gap-xs">
-          <DensityGlyph bucket={bucket} />
+          <DensityGlyph bucket={bucket} uid={`${props.uid}legend${bucket}`} />
           <span>
             [{formatChartPercentage(props, bound)}, {formatChartPercentage(props, bounds[bucket + 1])}
             {bucket === bounds.length - 2 ? "]" : ")"}
@@ -64,7 +56,7 @@ function DensityLegend({ props }: { props: CohortPlotProps }) {
         </li>
       ))}
       <li className="flex items-center gap-xs">
-        <DensityGlyph bucket={null} />
+        <DensityGlyph bucket={null} uid={`${props.uid}missing`} />
         <span>{props.labels.unobserved}</span>
       </li>
     </ul>
@@ -75,11 +67,11 @@ export function CohortPlot(props: CohortPlotProps) {
   return (
     <div className="flex flex-col gap-md overflow-auto" style={{ height: props.height }}>
       <div className="min-h-0 shrink-0 overflow-x-auto">
-        <table data-slot="chart-cohort" className="w-full border-collapse text-xs">
+        <table data-slot="chart-cohort" className="w-full table-fixed border-separate [border-spacing:var(--spacing-xs)] text-xs" style={{ minWidth: 112 + props.chart.columns.length * 72 }}>
           <caption className="sr-only">{props.chart.label}</caption>
           <thead>
             <tr>
-              <th scope="col" className="p-sm text-left font-medium text-text-secondary">
+              <th scope="col" className="w-28 p-sm text-left font-medium text-text-secondary">
                 {props.labels.cohortSize}
               </th>
               {props.chart.columns.map((column) => (
@@ -104,18 +96,19 @@ export function CohortPlot(props: CohortPlotProps) {
                 {row.values.map((value, column) => (
                   <td
                     key={props.chart.columns[column].id}
+                    aria-label={value === null ? props.labels.unobserved : undefined}
                     {...inspectMark(props, rowIndex, column)}
-                    className="border-t border-border p-sm"
+                    className="min-w-18 p-0"
                     style={{
                       outline: isActive(props, rowIndex, column) ? `2px solid ${FOCUS}` : undefined,
                       outlineOffset: -2
                     }}
                   >
-                    <span className="flex items-center gap-xs whitespace-nowrap">
-                      <DensityGlyph bucket={cohortBucket(value, props.chart.thresholds)} />
-                      <span className="font-mono text-text-primary tabular-nums">
+                    <span className="relative flex min-h-10 items-center justify-center whitespace-nowrap p-sm">
+                      <DensityGlyph bucket={cohortBucket(value, props.chart.thresholds)} uid={`${props.uid}cell${rowIndex}x${column}`} tile />
+                      <span className="relative rounded-inner bg-background-surface px-xs text-text-primary tabular-nums">
                         {value === null
-                          ? props.labels.unobserved
+                          ? UNOBSERVED_MARK
                           : formatChartPercentage(props, value)}
                       </span>
                     </span>
@@ -189,6 +182,7 @@ function UptimeRow({ props, index }: { props: UptimePlotProps; index: number }) 
               y={3}
               width={Math.max(1, step - 1)}
               height={18}
+              style={MARK_STYLE}
               fill={uptimePatternFill(uptimeRowId(props.uid, index), sample.status)}
               stroke={isActive(props, index, column) ? FOCUS : BOUNDARY}
               strokeWidth={isActive(props, index, column) ? 2 : 1}
