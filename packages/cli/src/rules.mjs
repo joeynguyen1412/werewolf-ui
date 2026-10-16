@@ -110,7 +110,8 @@ export const AGENT_TARGETS = {
   },
   cline: {
     label: 'Cline',
-    env: [],
+    // https://github.com/cline/cline/blob/main/apps/vscode/src/hosts/vscode/terminal/VscodeTerminalRegistry.ts (CLINE_ACTIVE=true on Cline terminals)
+    env: [{ name: 'CLINE_ACTIVE', value: 'true', confidence: 'source' }],
     markers: ['.clinerules', '.cline'],
     blocks: [],
     generated: () => [{ path: CLINE_PATH, after: clineInstructions() }],
@@ -173,17 +174,26 @@ export async function detectAgents(root) {
   return found;
 }
 
-/** Resolve agents with precedence: --agent, then environment, then project markers, then the default. */
+/**
+ * Resolve agents. --agent selects exactly the listed ids. Without it, Cursor (the previous default)
+ * is always kept and every agent detected from the environment or project markers is added.
+ */
 export async function resolveAgents({ root, flag, env = {} }) {
   const signals = detectEnvSignals(env);
   const fromEnv = signals.map(signal => signal.agent);
   const fromMarkers = await detectAgents(root);
   const detected = { env: fromEnv, marker: fromMarkers, signals };
-  if (flag?.length) return { selected: flag, source: 'flag', detected };
-  if (fromEnv.length) return { selected: fromEnv, source: 'env', detected };
-  if (fromMarkers.length) return { selected: fromMarkers, source: 'marker', detected };
-  return { selected: [...DEFAULT_AGENTS], source: 'default', detected };
+  if (flag?.length) return { selected: flag, source: 'flag', sources: Object.fromEntries(flag.map(id => [id, 'flag'])), detected };
+  const sources = {};
+  for (const id of fromEnv) sources[id] ??= 'env';
+  for (const id of fromMarkers) sources[id] ??= 'marker';
+  for (const id of DEFAULT_AGENTS) sources[id] ??= 'default';
+  const selected = AGENT_IDS.filter(id => sources[id]);
+  return { selected, source: fromEnv.length ? 'env' : fromMarkers.length ? 'marker' : 'default', sources, detected };
 }
+
+/** True when the bytes contain a Werewolf block start or end marker. */
+export const hasManagedMarkers = before => !!before && (before.includes(START) || before.includes(END));
 
 /** Next bytes for one agent block. A file that already imports AGENTS.md on its own line, with no Werewolf markers, stays unchanged. */
 export function agentBlockAfter(before, { file, body, skipLine }) {

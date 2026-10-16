@@ -19,7 +19,7 @@ const COMMAND_HELP = {
     'npx werewolf-ui init [--cwd <path>] [--css <path>] [--seed <path>] [--output <path>]',
     '  [--package-manager npm|pnpm|yarn|bun] [--agent <id,...|all>] [--overwrite <managed-path>] [--yes] [--json]',
     'Init creates tokens and agent rules. Edited files conflict; --yes does not overwrite them.',
-    `Agents: ${AGENT_IDS.join(', ')}. Without --agent, init detects them from the environment, then project files.`,
+    `Agents: ${AGENT_IDS.join(', ')}. Without --agent, init keeps cursor and adds agents detected from the environment and project files.`,
   ],
   add: [
     'npx werewolf-ui add <name...> [--cwd <path>] [--package-manager npm|pnpm|yarn|bun]',
@@ -132,7 +132,6 @@ function parseTokenArguments(args) {
     if (!value?.trim() || value.startsWith('-') || (flag !== '--overwrite' && seen.has(flag))) throw new WerewolfError('WW_ARGUMENT', `${flag} needs one explicit value and cannot be repeated.`, { exitCode: 2 });
     seen.add(flag);
     if (flag === '--overwrite') options.overwrite.push(value);
-    else if (flag === '--agent') (options.agent ??= []).push(value);
     else options[fields[flag]] = value;
   }
   if (!['web', 'ios', 'android'].includes(options.platform)) throw new WerewolfError('WW_PLATFORM', 'Choose --platform web, ios or android.', { exitCode: 2 });

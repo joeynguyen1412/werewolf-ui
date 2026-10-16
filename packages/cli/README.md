@@ -249,12 +249,15 @@ package's default DTCG seed and design rules.
 Init writes AGENTS.md, .agents/skills/werewolf-design/SKILL.md and the files
 of the selected coding agents. Select agents with --agent <id>; it accepts
 comma lists, repeats and `all`. An unknown id returns WW_PROJECT_CONFIG with
-exit 2 and writes nothing. Without --agent, init reads the environment of the
-calling agent, then project files (CLAUDE.md or .claude, .github/instructions or
-.github/copilot-instructions.md, .windsurf, .windsurfrules or .devin/rules,
-GEMINI.md or .gemini, .clinerules or .cline, .cursor or .cursorrules). With
-nothing detected it writes the same files as before (Cursor rule, AGENTS.md and
-the skill) and prints a hint about --agent.
+exit 2 and writes nothing. Without --agent, init always keeps the Cursor rule
+(the previous default) and adds every agent detected from the environment of
+the calling agent or from project files (CLAUDE.md or .claude,
+.github/instructions or .github/copilot-instructions.md, .windsurf,
+.windsurfrules or .devin/rules, GEMINI.md or .gemini, .clinerules or .cline,
+.cursor or .cursorrules), and prints a hint about --agent. With nothing
+detected it writes the same files as before. Agent files already recorded in
+.werewolf/managed.json and existing Werewolf blocks keep updating on every run,
+even when their agent is not selected.
 
 | Id | Files besides AGENTS.md |
 | --- | --- |
@@ -276,8 +279,9 @@ every path in the diagnostic details and writes nothing.
 
 Environment signals, each confirmed in official docs or the tool's source:
 `CLAUDE_CODE_CHILD_SESSION` or `CLAUDECODE` (claude), `CURSOR_AGENT` (cursor),
-`GEMINI_CLI` (gemini), `CODEX_THREAD_ID` or `CODEX_SESSION_ID` (codex) and
-`AI_AGENT=github_copilot_vscode_agent` (copilot in VS Code). Other agents are
+`GEMINI_CLI` (gemini), `CODEX_THREAD_ID` or `CODEX_SESSION_ID` (codex),
+`CLINE_ACTIVE=true` (cline) and `AI_AGENT=github_copilot_vscode_agent`
+(copilot in VS Code). Other agents are
 detected only through project files or --agent. `--agent other` writes
 AGENTS.md and the skill only.
 

@@ -33,18 +33,19 @@ test('parseAgentIds accepts lists, repeats and all; rejects unknown ids', () => 
 test('environment detection reads only the injected object and ignores empty values', () => {
   assert.deepEqual(detectAgentsFromEnv({ CLAUDECODE: '1', GEMINI_CLI: '' }), ['claude']);
   assert.deepEqual(detectAgentsFromEnv({}), []);
-  assert.deepEqual(detectAgentsFromEnv({ WINDSURF_CASCADE_TERMINAL: '1', CURSOR_TRACE_ID: 'x', CLINE_ACTIVE: 'true' }), []);
-  for (const id of ['windsurf', 'cline', 'jules', 'amp', 'other']) assert.deepEqual(AGENT_TARGETS[id].env, [], id);
+  assert.deepEqual(detectAgentsFromEnv({ WINDSURF_CASCADE_TERMINAL: '1', CURSOR_TRACE_ID: 'x', CLINE_ACTIVE: '1' }), []);
+  assert.deepEqual(detectAgentsFromEnv({ CLINE_ACTIVE: 'true' }), ['cline']);
+  for (const id of ['windsurf', 'jules', 'amp', 'other']) assert.deepEqual(AGENT_TARGETS[id].env, [], id);
 });
 
-test('resolution precedence is flag, env, marker, default', async t => {
+test('--agent replaces detection; otherwise env and markers add to Cursor', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf rules '));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
-  assert.deepEqual(await resolveAgents({ root, env: {} }), { selected: ['cursor'], source: 'default', detected: { env: [], marker: [], signals: [] } });
+  assert.deepEqual(await resolveAgents({ root, env: {} }), { selected: ['cursor'], source: 'default', sources: { cursor: 'default' }, detected: { env: [], marker: [], signals: [] } });
   await fs.writeFile(path.join(root, 'GEMINI.md'), '');
   assert.deepEqual(await detectAgents(root), ['gemini']);
   assert.equal((await resolveAgents({ root, env: {} })).source, 'marker');
-  assert.deepEqual((await resolveAgents({ root, env: { GEMINI_CLI: '1', CODEX_THREAD_ID: 't' } })).selected, ['gemini', 'codex']);
+  assert.deepEqual((await resolveAgents({ root, env: { GEMINI_CLI: '1', CODEX_THREAD_ID: 't' } })).selected, ['gemini', 'cursor', 'codex']);
   assert.deepEqual((await resolveAgents({ root, flag: ['amp'], env: { GEMINI_CLI: '1' } })).selected, ['amp']);
 });
 

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { consumer } from './helpers/consumer.mjs';
 import { runCli } from '../src/run.mjs';
 import { planInit } from '../src/commands/init.mjs';
@@ -314,6 +315,7 @@ test('a single quote in a double-quoted theme path stays idempotent', async t =>
 
 const AGENT_FILES = ['CLAUDE.md', '.claude/skills/werewolf-design/SKILL.md', '.github/instructions/werewolf.instructions.md',
   '.windsurf/rules/werewolf.md', 'GEMINI.md', '.clinerules/werewolf.md', '.cursor/rules/werewolf.mdc'];
+const AGENT_ORDER = ['claude', 'copilot', 'windsurf', 'gemini', 'cline', 'cursor', 'codex', 'jules', 'amp', 'other'];
 const exists = (app, file) => fs.access(path.join(app.root, file)).then(() => true, () => false);
 
 test('no flag and nothing detected writes exactly the previous default files and hints at --agent', async t => {
@@ -322,7 +324,7 @@ test('no flag and nothing detected writes exactly the previous default files and
   assert.equal(response.exitCode, 0, JSON.stringify(response.result));
   assert.deepEqual(response.result.data.changedFiles, ['werewolf.json', 'tokens/seed.json', 'styles/werewolf.css',
     '.agents/skills/werewolf-design/SKILL.md', '.cursor/rules/werewolf.mdc', 'src/index.css', 'AGENTS.md', '.werewolf/managed.json']);
-  assert.deepEqual(response.result.data.agents, { selected: ['cursor'], source: 'default', detected: { env: [], marker: [], signals: [] } });
+  assert.deepEqual(response.result.data.agents, { selected: ['cursor'], source: 'default', sources: { cursor: 'default' }, detected: { env: [], marker: [], signals: [] } });
   assert.ok(response.result.data.files.every(file => file.action === (file.path === 'src/index.css' ? 'updated' : 'created')));
   assert.deepEqual(response.result.data.conflicts, []);
   assert.match(response.result.data.hints[0], /--agent/);
@@ -386,24 +388,31 @@ for (const [marker, agent, isDirectory] of [
     else await app.write(marker, '# Existing\n');
     const response = await invoke(app);
     assert.equal(response.exitCode, 0, JSON.stringify(response.result));
-    assert.deepEqual(response.result.data.agents.selected, [agent]);
+    assert.deepEqual(response.result.data.agents.selected, [...new Set([agent, 'cursor'])].sort((a, b) => AGENT_ORDER.indexOf(a) - AGENT_ORDER.indexOf(b)));
     assert.equal(response.result.data.agents.source, 'marker');
+    assert.equal(response.result.data.agents.sources[agent], 'marker');
+    assert.ok(await exists(app, '.cursor/rules/werewolf.mdc'), 'Cursor rule is kept without --agent');
+    assert.match(response.result.data.hints[0], /--agent/);
   });
 }
 
 for (const [name, value, agent, confidence] of [['CLAUDE_CODE_CHILD_SESSION', '1', 'claude', 'docs'], ['CLAUDECODE', '1', 'claude', 'docs'],
   ['GEMINI_CLI', '1', 'gemini', 'docs'], ['CURSOR_AGENT', '1', 'cursor', 'docs'], ['CODEX_THREAD_ID', 'abc', 'codex', 'source'],
-  ['CODEX_SESSION_ID', 'abc', 'codex', 'source'], ['AI_AGENT', 'github_copilot_vscode_agent', 'copilot', 'source']]) {
+  ['CODEX_SESSION_ID', 'abc', 'codex', 'source'], ['AI_AGENT', 'github_copilot_vscode_agent', 'copilot', 'source'],
+  ['CLINE_ACTIVE', 'true', 'cline', 'source']]) {
   test(`environment variable ${name} detects ${agent}`, async t => {
     const app = await consumer(t);
     const response = await invoke(app, [], { env: { [name]: value } });
     assert.equal(response.exitCode, 0, JSON.stringify(response.result));
-    assert.deepEqual(response.result.data.agents, { selected: [agent], source: 'env',
+    const selected = AGENT_ORDER.filter(id => id === agent || id === 'cursor');
+    assert.deepEqual(response.result.data.agents, { selected, source: 'env',
+      sources: Object.fromEntries([[agent, 'env'], ...(agent === 'cursor' ? [] : [['cursor', 'default']])]),
       detected: { env: [agent], marker: [], signals: [{ agent, signal: name, confidence }] } });
+    assert.ok(await exists(app, '.cursor/rules/werewolf.mdc'));
   });
 }
 
-for (const env of [{ WINDSURF_CASCADE_TERMINAL: '1' }, { CURSOR_TRACE_ID: 'abc' }, { CLINE_ACTIVE: 'true' }, { AI_AGENT: 'other' }, { CLAUDECODE: '' }]) {
+for (const env of [{ WINDSURF_CASCADE_TERMINAL: '1' }, { CURSOR_TRACE_ID: 'abc' }, { CLINE_ACTIVE: '1' }, { AI_AGENT: 'other' }, { CLAUDECODE: '' }]) {
   test(`unconfirmed or partial signal ${Object.keys(env)[0]} falls back to the default`, async t => {
     const app = await consumer(t);
     const response = await invoke(app, [], { env });
@@ -431,14 +440,13 @@ test('conflicts under --yes --json exit non-zero, list every path and write noth
   assert.deepEqual(await snapshot(app.root), before);
 });
 
-test('--agent beats environment, and environment beats markers', async t => {
+test('--agent replaces detection; without it env and markers add to Cursor', async t => {
   const app = await consumer(t);
   await app.write('GEMINI.md', '# Gemini\n');
   const fromEnv = await invoke(app, [], { env: { CLAUDECODE: '1' } });
   assert.equal(fromEnv.result.data.agents.source, 'env');
-  assert.deepEqual(fromEnv.result.data.agents.selected, ['claude']);
-  assert.deepEqual(fromEnv.result.data.agents.detected.marker, ['gemini']);
-  assert.equal(await app.read('GEMINI.md'), '# Gemini\n');
+  assert.deepEqual(fromEnv.result.data.agents.selected, ['claude', 'gemini', 'cursor']);
+  assert.deepEqual(fromEnv.result.data.agents.sources, { claude: 'env', gemini: 'marker', cursor: 'default' });
   const fromFlag = await invoke(app, ['--agent', 'cline'], { env: { CLAUDECODE: '1' } });
   assert.equal(fromFlag.result.data.agents.source, 'flag');
   assert.deepEqual(fromFlag.result.data.agents.selected, ['cline']);
@@ -560,4 +568,47 @@ test('--agent is only accepted by init', async t => {
   const app = await consumer(t);
   const response = await runCli(['theme', '--accent', '#7c5cff', '--agent', 'claude', '--yes', '--json'], { cwd: app.root, core, env: {} });
   assert.equal(response.result.diagnostics[0].code, 'WW_ARGUMENT');
+});
+
+for (const marker of ['.github/copilot-instructions.md', '.claude', '.gemini']) {
+  test(`existing ${marker} without --agent still writes the Cursor rule and the --agent hint`, async t => {
+    const app = await consumer(t);
+    if (marker.endsWith('.md')) await app.write(marker, '# Mine\n');
+    else await fs.mkdir(path.join(app.root, marker));
+    const response = await invoke(app);
+    assert.equal(response.exitCode, 0, JSON.stringify(response.result));
+    assert.ok(response.result.data.agents.selected.includes('cursor'));
+    assert.ok(await exists(app, '.cursor/rules/werewolf.mdc'));
+    assert.match(response.result.data.hints[0], /--agent/);
+    if (marker.endsWith('.md')) assert.equal(await app.read(marker), '# Mine\n');
+  });
+}
+
+test('a previously initialized repo refreshes ledger-owned files and blocks of unselected agents', async t => {
+  const app = await consumer(t);
+  assert.equal((await invoke(app, ['--agent', 'cursor,gemini,windsurf'])).exitCode, 0);
+  const ledger = JSON.parse(await app.read('.werewolf/managed.json'));
+  await app.write('.cursor/rules/werewolf.mdc', 'Old managed rule\n');
+  await app.write('.windsurf/rules/werewolf.md', 'Old windsurf rule\n');
+  ledger.files['.cursor/rules/werewolf.mdc'] = createHash('sha256').update('Old managed rule\n').digest('hex');
+  ledger.files['.windsurf/rules/werewolf.md'] = createHash('sha256').update('Old windsurf rule\n').digest('hex');
+  await app.write('.werewolf/managed.json', ledger);
+  await app.write('GEMINI.md', '# Gemini\n<!-- werewolf:start -->\nold\n<!-- werewolf:end -->\n');
+  const response = await invoke(app, ['--agent', 'claude'], { env: { CLAUDECODE: '1' } });
+  assert.equal(response.exitCode, 0, JSON.stringify(response.result));
+  assert.match(await app.read('.cursor/rules/werewolf.mdc'), /alwaysApply: true/);
+  assert.match(await app.read('.windsurf/rules/werewolf.md'), /trigger: always_on/);
+  assert.equal(await app.read('GEMINI.md'), '# Gemini\n<!-- werewolf:start -->\n@./AGENTS.md\n<!-- werewolf:end -->\n');
+  assert.ok(await exists(app, 'CLAUDE.md'));
+  const again = await invoke(app, [], { env: { CLAUDECODE: '1' } });
+  assert.deepEqual(again.result.data.changedFiles, []);
+});
+
+test('an edited ledger-owned file of an unselected agent conflicts instead of being replaced', async t => {
+  const app = await consumer(t);
+  assert.equal((await invoke(app, ['--agent', 'cline'])).exitCode, 0);
+  await app.write('.clinerules/werewolf.md', 'My edits\n');
+  const response = await invoke(app, ['--agent', 'claude']);
+  assert.equal(response.result.diagnostics[0].code, 'WW_CONFLICT');
+  assert.equal(await app.read('.clinerules/werewolf.md'), 'My edits\n');
 });

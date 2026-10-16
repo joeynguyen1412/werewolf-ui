@@ -4,7 +4,7 @@ import { readPlanFile, applyWritePlan } from '../write-plan.mjs';
 import { insertThemeImport } from '../css-imports.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { updateManagedBlock, agentBlockAfter, AGENT_TARGETS, RESERVED_PATHS, SKILL_PATH, resolveAgents } from '../rules.mjs';
+import { updateManagedBlock, agentBlockAfter, hasManagedMarkers, AGENT_IDS, AGENT_TARGETS, RESERVED_PATHS, SKILL_PATH, resolveAgents } from '../rules.mjs';
 import { readManagedFiles, managedConflict, managedLedger } from '../managed-files.mjs';
 
 async function fileEntry(root, file, after, ownership) {
@@ -25,11 +25,14 @@ export async function planInit({ project, core, agents = { selected: ['cursor'],
   const isDirectory = file => fs.stat(path.join(root, file)).then(stat => stat.isDirectory(), () => false);
   const context = { rules, devin: await isDirectory('.devin') };
   const targets = agents.selected.map(id => AGENT_TARGETS[id]);
-  const agentFiles = [...new Map(targets.flatMap(target => target.generated(context)).map(file => [file.path, file])).values()];
+  const ledger = await readManagedFiles(root);
+  // Files of unselected agents that init wrote before keep updating through the ledger; nothing is deleted.
+  const known = AGENT_IDS.flatMap(id => [...AGENT_TARGETS[id].generated({ ...context, devin: false }), ...AGENT_TARGETS[id].generated({ ...context, devin: true })]);
+  const agentFiles = [...new Map([...targets.flatMap(target => target.generated(context)),
+    ...known.filter(file => Object.hasOwn(ledger.hashes, file.path))].map(file => [file.path, file])).values()];
   if (agentFiles.some(file => file.path.startsWith('.clinerules/')) && await fs.stat(path.join(root, '.clinerules')).then(stat => !stat.isDirectory(), () => false)) {
     throw new WerewolfError('WW_CONFLICT', '.clinerules is a file. Move its rules into a .clinerules/ directory before running npx werewolf-ui init --agent cline.');
   }
-  const ledger = await readManagedFiles(root);
   const seedBefore = await readPlanFile(root, config.seed);
   const seedAfter = seedBefore ?? Buffer.from(JSON.stringify(defaultSeed, null, 2) + '\n');
   const theme = core.generateTheme({ seed: seedChoices(seedAfter) });
@@ -53,13 +56,21 @@ export async function planInit({ project, core, agents = { selected: ['cursor'],
   const files = [configFile, { path: config.seed, before: seedBefore, after: seedAfter, ownership: 'user-managed-block' }, ...generated,
     { path: config.css, before: cssBefore, after: insertThemeImport({ before: cssBefore, css: config.css, output: config.output }), ownership: 'user-managed-block' },
     { path: 'AGENTS.md', before: agentsBefore, after: updateManagedBlock(agentsBefore), ownership: 'user-managed-block' }];
-  for (const block of targets.flatMap(target => target.blocks)) {
-    const before = await readPlanFile(root, block.file);
+  const blocks = [];
+  for (const id of AGENT_IDS) {
+    for (const block of AGENT_TARGETS[id].blocks) {
+      if (blocks.some(item => item.block.file === block.file)) continue;
+      const before = await readPlanFile(root, block.file);
+      // Existing Werewolf blocks stay current even when their agent is not selected.
+      if (agents.selected.includes(id) || hasManagedMarkers(before)) blocks.push({ block, before });
+    }
+  }
+  for (const { block, before } of blocks) {
     files.push({ path: block.file, before, after: agentBlockAfter(before, block), ownership: 'user-managed-block' });
   }
   files.push(managedLedger(ledger, generated));
   const hints = targets.map(target => target.hint).filter(Boolean);
-  if (agents.source === 'default') hints.unshift('No coding agent detected, so init wrote AGENTS.md and Cursor rules. Add others with --agent <id> (comma list or all).');
+  if (agents.source !== 'flag') hints.unshift(`Init wrote AGENTS.md and rules for ${agents.selected.join(', ')}. Choose agents explicitly with --agent <id> (comma list, all or other).`);
   return { files, conflicts, agents, hints };
 }
 
@@ -69,5 +80,5 @@ export async function init({ project, core, overwrite = [], agent, env = {} }) {
   const result = await applyWritePlan({ project, plan, overwrite });
   const files = plan.files.map(file => ({ path: file.path,
     action: file.before === null ? 'created' : file.before.equals(file.after) ? 'unchanged' : 'updated' }));
-  return { ...result, agents: { selected: agents.selected, source: agents.source, detected: agents.detected }, files, conflicts: [], hints: plan.hints };
+  return { ...result, agents: { selected: agents.selected, source: agents.source, sources: agents.sources, detected: agents.detected }, files, conflicts: [], hints: plan.hints };
 }
