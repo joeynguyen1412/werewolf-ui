@@ -35,7 +35,7 @@ Subhead:
 Werewolf is free: tokens, 53 components, a CLI and an MCP server your coding agent follows. Pro, in pre-sale now, will add the part agents still rebuild from scratch every time: whole pages. Sign-in, settings, dashboards and pricing, built from the same tokens, so screen 10 matches screen 1.
 
 Primary button: Get Pro for [price]
-Secondary link: Read the free docs (https://werewolf-ui.vercel.app)
+Secondary link: Read the free docs (https://werewolf-ui.dev)
 
 Under the button: One-time payment. [N] of [N] pre-sale keys left. [live count from Polar, hide if it can't be live]
 
