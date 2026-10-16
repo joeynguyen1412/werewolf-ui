@@ -223,9 +223,10 @@ test('installed tarball runs CLI and core without repository data or private dep
   assert.deepEqual((await fs.readdir(path.join(consumer, 'web-only'))).sort(), ['json', 'web']);
   await assert.rejects(fs.access(path.join(consumer, 'invalid')), { code: 'ENOENT' });
   const license = await fs.readFile(path.join(installed, 'LICENSE'), 'utf8');
-  assert.match(license, /Copyright \(c\) 2018 Dan Burzo/);
-  assert.match(license, /Copyright \(c\) 2021 Lea Verou, Chris Lilley/);
+  assert.match(license, /^MIT License\n\nCopyright \(c\) 2026 Nguyễn Duy Khánh\n/);
   const notices = await fs.readFile(path.join(installed, 'dist/THIRD-PARTY-NOTICES.txt'), 'utf8');
+  assert.match(notices, /culori@/);
+  assert.match(notices, /colorjs\.io@/);
   assert.match(notices, /semver@7\.8\.5/);
   assert.match(notices, /typescript@5\.9\.3/);
   assert.match(notices, /ThirdPartyNoticeText\.txt/);

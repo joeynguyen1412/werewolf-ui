@@ -32,9 +32,9 @@ async function licenseDocuments(directory) {
 
 export function mitLicenseTemplate(source) {
   const normalized = source.replaceAll('\r\n', '\n');
-  const match = /Bundled dependency notice: culori\n\n([\s\S]+?)(?=Bundled dependency notice: culori:)/.exec(normalized);
+  const match = /^MIT License\n\nCopyright \(c\) [^\n]+\n\n(Permission is hereby granted[\s\S]+)$/.exec(normalized);
   if (!match) throw new Error('Missing bundled MIT license template in CLI LICENSE.');
-  return match[1].replace('Copyright (c) 2018 Dan Burzo\n\n', '');
+  return `MIT License\n\n${match[1]}\n`;
 }
 
 /** Include upstream notices for bundles whose internal modules are hidden from the bundler manifest. */

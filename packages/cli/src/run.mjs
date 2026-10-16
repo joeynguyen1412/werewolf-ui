@@ -142,7 +142,7 @@ function parseTokenArguments(args) {
 
 async function dispatch(options, io) {
   if (options.command === 'help') return { help: options.topic ? commandHelp(options.topic) : HELP };
-  if (options.command === 'version') return { version: io.version ?? '0.1.0-alpha.0' };
+  if (options.command === 'version') return { version: io.version ?? '0.1.0-alpha.1' };
   if (options.command === 'lint') checkCancellation(io.signal);
   const loadCore = () => io.core ?? createCore({ dataUrl: io.dataUrl ?? new URL('../data/manifest.json', import.meta.url) });
   if (options.command === 'docs') return docs({ core: await loadCore(), name: options.name, json: options.json }, io);

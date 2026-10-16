@@ -1,9 +1,9 @@
 {
   "name": "werewolf-ui",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-alpha.1",
   "type": "module",
   "description": "Werewolf local alpha CLI, token export and five offline MCP tools.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/joeynguyen1412/werewolf-ui.git",
