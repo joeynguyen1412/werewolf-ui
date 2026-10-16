@@ -9,7 +9,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 const bottomNavClassName = "fixed inset-x-0 bottom-0 z-sticky pointer-events-none pl-[calc(var(--spacing-md)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] pb-safe-bottom md:hidden"
 
 const bottomNavItemClassName = [
-  "relative flex min-h-(--size-element-xl) w-full flex-col items-center justify-center gap-2xs rounded-full px-sm py-xs",
+  "relative flex min-h-(--size-element-xl) w-full flex-col items-center justify-center gap-2xs rounded-full px-xs py-xs",
   "font-sans text-xs font-medium text-text-secondary outline-hidden transition-control duration-fast ease-standard",
   "hover:overlay-hover active:overlay-pressed motion-safe:active:scale-pressed focus-visible:focus-ring",
   "in-data-active:bg-accent-muted",
