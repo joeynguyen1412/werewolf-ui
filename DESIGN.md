@@ -309,13 +309,13 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 
 ### 5.7 Charts
 
-- Use `chartPalette` in its order: teal, yellow, red, purple, green, orange, blue, pink. It returns `color-chart-1` through `color-chart-8`; each role alias follows the hue in the same position in `tokens/chart-palette.json`. Use these chart roles instead of UI hue names. Series 1 is never red (a single-series chart would read as danger) and must reach 3:1 on `color-background-page` and `color-background-surface` in both modes (teal, green and orange take a lower light-mode lightness so they reach 3:1 on the light surface; yellow stays under it and is never series 1); the generator picks the start that keeps the best floor over the first 4. JSON exports the role names with their values; Swift and Kotlin export the matching `colorChartN` values.
+- Use `chartPalette` in its order: orange, blue, green, pink, yellow, teal, purple, red. It returns `color-chart-1` through `color-chart-8`; each role alias follows the hue in the same position in `tokens/chart-palette.json`. Use these chart roles instead of UI hue names. Red is reserved for series 8 (Joey, 2026-10-16). Series 1 is never red (a single-series chart would read as danger) and must reach 3:1 on `color-background-page` and `color-background-surface` in both modes (teal, green and orange take a lower light-mode lightness so they reach 3:1 on the light surface; yellow stays under it and is never series 1); the generator picks the start that keeps the best floor over the first 4. JSON exports the role names with their values; Swift and Kotlin export the matching `colorChartN` values.
 - The chart aliases keep a stable role name while their hue value follows `tokens/chart-palette.json`; they are not an independent color solver.
 - Gray is not in the palette. It is reserved for "Other" and "No data".
 - Red and green are never adjacent.
-- The order is a greedy max-min of worst-case CIEDE2000 between solids under normal, protan, deutan and tritan simulation (Machado 2009, severity 1), both modes.
-- First 4 series: min dE2000 11.78 on the OKLCH values (11.74 on the shipped hex). The test requires at least 10.
-- Series 5, 6, 7 drop to 5.08, 4.57, 1.45. A chart with more than 4 series must use direct labels or patterns, not color alone.
+- Red is held last; pink joins the greedy pool. The remaining order is a greedy max-min of worst-case CIEDE2000 between solids under normal, protan, deutan and tritan simulation (Machado 2009, severity 1), both modes.
+- First 4 series: min dE2000 10.13 on the OKLCH values (10.18 on the shipped hex). The test requires at least 10.
+- Series 5, 6, 7, 8 drop to 4.57, 4.42, 1.45, 4.72. A chart with more than 4 series must use direct labels or patterns, not color alone.
 - Don't reorder the palette or pick chart colors by hand. Don't put labels on top of series fills (text on a solid).
 
 ### 5.8 Disabled and material

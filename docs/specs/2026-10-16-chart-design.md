@@ -246,3 +246,8 @@ Before a draft implementation PR, run npm run build:cli, npm test and npm run ty
 ## Approval record
 
 Joey approves the typed Chart entry point, the coverage matrix and the neutral-surface pattern treatment for area and cohort on 2026-10-16, and explicitly requests continued implementation. Interaction-only motion is also approved. Registry, draft spec, playground, dashboard examples, tests and the draft PR are the authorized implementation deliverables.
+
+
+## Approved palette update, 2026-10-16
+
+Joey places red last after reviewing the Chart page. Chart roles now follow orange, blue, green, pink, yellow, teal, purple, red. The generator reserves red for series 8 and includes pink in the greedy pool. Existing hue values, status roles, contrast requirements and the first-four CVD threshold remain unchanged.

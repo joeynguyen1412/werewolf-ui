@@ -1066,3 +1066,10 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Joey chooses light motion for tooltip, legend and pending interaction only. Chart geometry and values appear immediately; no trace, count-up or path morphing. Keyboard inspection is immediate and reduced motion is respected.
 - Reuse DataTrend merged in #169 unchanged: optional icon, label, value, trend, change and comparison. Up is success, down danger, flat neutral, without a tone override. Chart series colors do not change that contract.
 - Registry, draft spec, docs/playground, original dashboard samples and regression checks are part of the same draft PR. The component spec stays draft and agents do not merge.
+
+
+## 2026-10-16: red is the final chart series (Joey; pending review)
+
+- Joey asks to keep red out of the first three chart colors, then explicitly places it last. Reserve red for series 8 and include pink in the greedy pool. The resulting order is orange, blue, green, pink, yellow, teal, purple, red. This supersedes the previous pink-last order.
+- The existing max-min selection produces a first-four CVD floor of dE00 10.13 on OKLCH and 10.18 on the shipped hex. The required threshold stays at 10, and series 1 retains the 3:1 page and surface contrast requirement in both modes. Red and green remain separated. More than four series still require labels or patterns.
+- Update chart-palette.json and the eight chart-role alias references together. No hue value, public token name or status role changes; explicit danger and blocked states remain red.

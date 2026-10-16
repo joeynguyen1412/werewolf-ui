@@ -13,7 +13,7 @@ const read = async relative => JSON.parse(await fs.readFile(new URL(relative, im
 const alias = await read('../../../tokens/alias.json');
 const chart = (await read('../../../tokens/chart-palette.json')).order;
 const seed = readSeed(new URL('../../../tokens/seed.json', import.meta.url));
-// Approved output snapshots, updated for the foundation decisions on 2026-10-15.
+// Approved output snapshots: 2026-10-15 foundations and the 2026-10-16 red-last chart order.
 const hashes = await read('./fixtures/build-sha256.json');
 const allPlatforms = ['web', 'ios', 'android'];
 async function output(t) {
