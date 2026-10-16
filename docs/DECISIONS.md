@@ -1058,3 +1058,10 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - BottomNavItem now requires activeIcon so each destination supplies its filled appearance. The demos use matching outline and filled pairs at 20px. Inbox uses the mail pair because its previous symbol has no filled variant in the installed icon package.
 - The BottomNav counter is an explicit exception to the soft Badge rule: solid danger with text-on-danger and radius-full, scoped to this component. Standalone Badge variants stay unchanged.
 - The playground puts count after all other controls and disables it when badges are off, retaining its value. Playground and examples share a 393px mobile canvas. The Props panel sits below the canvas; smaller documentation cells scroll the canvas horizontally instead of compressing it. Each example owns its current destination, prevents fragment navigation and prints the same state and handlers in its copied code.
+
+## 2026-10-16: Pro price bands and later Pro items (Joey)
+
+- Joey approves the Pro pricing approach. Pro stays a one-time license key with no subscription. The founder price for the first 100 keys is between $29 and $49. After the founder keys, the price is between $99 and $149. A team license starts at $299. This replaces the $9 pre-sale price in the 2026-10-04 business model entry; the 100-key founder batch, the one-time key and the 30-day stop rule stay.
+- Exact prices inside each band, team seat count, the update window (12 months or every Pro v1 release), refund terms and the 30-day demand target are still open.
+- Later, only after Pro has buyers: a Figma kit synced with the tokens, ready-made theme packs and Display P3 output. None of these is part of the pre-sale. Whether Display P3 output ships in the free core or in Pro is not decided.
+- What Pro v1 contains is still proposed, pending Joey: page blocks and app templates in a separate private registry ([docs/landing/presale.md](landing/presale.md)).

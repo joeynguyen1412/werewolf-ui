@@ -2,7 +2,7 @@
 # SEO metadata for the Pro pre-sale page (from Marketer).
 # Keywords are hypotheses, not backed by search-volume data yet. Check them in Search Console or a keyword tool.
 title: "Werewolf UI Pro: Page Blocks and Templates for AI Coding Agents"
-description: "A free design system your AI coding agent follows, and Pro page blocks and app templates built on it. Pro pre-sale: [price] for the first [N] keys."
+description: "A free design system your AI coding agent follows, and Pro page blocks and app templates built on it. Pro pre-sale: [founder price, $29 to $49] for the first 100 keys."
 og_title: "Stop shipping UI that looks generated" # pending headline choice (matches hero C; H1 not picked yet)
 slug: /pro
 primary_keyword: "design system for AI coding agents"
@@ -22,6 +22,8 @@ Rule for this page: present tense only for what exists on `main`. Everything els
 
 Direction (proposed, pending Joey): the free core stays MIT and is the way in. Pro is a pack of page blocks and app templates in a separate private registry, installed with a license key. Pro code never goes into this repository.
 
+Pricing (Joey, 2026-10-16, see `docs/DECISIONS.md`): one-time license key, no subscription. Founder price $29 to $49 for the first 100 keys, then $99 to $149, team license from $299. Exact prices inside each band are still open.
+
 Checked on `main` at `85960ae` (2026-10-16): `werewolf-ui@0.1.0-alpha.1` is the npm `latest` tag, under MIT. The CLI has `init`, `add`, `theme`, `tokens build`, `docs`, `lint` and `mcp`. The MCP server has five read-only tools. `registry.json` lists 53 components plus the `utils`, `material` and `tokens` items, and the registry is served from `werewolf-ui.vercel.app/r`. The token build writes CSS, Tailwind, JSON, SwiftUI and Compose files, with nine hues including pink. Nothing in Pro exists yet: no blocks, no templates, no private registry, no license key check in the CLI.
 
 ## Hero
@@ -34,10 +36,10 @@ H1, pick one:
 Subhead:
 Werewolf is free: tokens, 53 components, a CLI and an MCP server your coding agent follows. Pro, in pre-sale now, will add the part agents still rebuild from scratch every time: whole pages. Sign-in, settings, dashboards and pricing, built from the same tokens, so screen 10 matches screen 1.
 
-Primary button: Get Pro for [price]
+Primary button: Get Pro for [founder price, $29 to $49]
 Secondary link: Read the free docs (https://werewolf-ui.dev)
 
-Under the button: One-time payment. [N] of [N] pre-sale keys left. [live count from Polar, hide if it can't be live]
+Under the button: One-time payment. [N] of 100 founder keys left. [live count from Polar, hide if it can't be live]
 
 ## The problem
 
@@ -92,13 +94,13 @@ Pro is not built yet. This is what the pre-sale pays for.
 | Agent recipe per block | No | Yes |
 | License | MIT | [Pro license: projects, seats, client work] |
 
-**[Founder price], one time.** Pre-sale price for the first [N] keys. After that: [price after pre-sale]. Team license: [price] for up to [N] people.
+**[Founder price, $29 to $49], one time.** Founder price for the first 100 keys. After that: [$99 to $149]. Team license: from $299 for up to [N] people. No subscription.
 
 Updates included: [12 months / every Pro v1 release, Joey to pick].
 
 ## This is a pre-sale
 
-Pro isn't built yet. The free core is, and you can use it today. I'm selling the first [N] keys to find out if blocks and templates are worth building. If fewer than [target] keys sell within 30 days, I won't build Pro and [refund terms, Joey to confirm]. Expected delivery: [date].
+Pro isn't built yet. The free core is, and you can use it today. I'm selling the first 100 keys to find out if blocks and templates are worth building. If fewer than [target] keys sell within 30 days, I won't build Pro and [refund terms, Joey to confirm]. Expected delivery: [date].
 
 ## Who makes it
 
@@ -124,6 +126,9 @@ No. The free core is MIT. Pro blocks and templates will live in a separate priva
 **Is this a subscription?**
 No. You pay once and get a license key.
 
+**Is there a Figma kit?**
+Not yet. A Figma kit synced with the tokens is planned after Pro v1, with ready-made theme packs. Neither is part of this pre-sale.
+
 **When does Pro ship?**
 [date]
 
@@ -134,12 +139,12 @@ No. You pay once and get a license key.
 
 Your agent writes the code. Give it a system to follow, and pages to start from.
 
-Button: Get Pro for [price]
+Button: Get Pro for [founder price, $29 to $49]
 
 ## Before publishing (remove from the page)
 
 - Pro v1 contents: which blocks and templates, and how many.
-- Price: founder price, number of founder keys, price after pre-sale, team price. `docs/DECISIONS.md` still records $9 for the first 100 keys (2026-10-04); add a dated entry when the price changes.
+- Price: pick the exact founder price ($29 to $49), the price after pre-sale ($99 to $149) and the team seat count. The bands are decided (`docs/DECISIONS.md`, 2026-10-16); add a dated entry for the exact prices.
 - 30-day demand target (open in `docs/DECISIONS.md`).
 - Pro license terms, refund terms, update window, delivery date.
 - One or two free sample blocks, so buyers can judge the quality before paying.
