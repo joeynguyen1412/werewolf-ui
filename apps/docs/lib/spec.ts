@@ -262,11 +262,14 @@ export function utilityFor(property: string, token: string): string {
     case "font-family":
       return `font-${strip(token, "font-family-")}`
     case "font-weight":
+      if (/^heading-[123]-weight$/.test(token)) return `text-${token.slice(0, -7)}`
       return `font-${strip(token, "font-weight-")}`
     case "font-size":
+      if (/^heading-[123]-size$/.test(token)) return `text-${token.slice(0, -5)}`
       return `text-${strip(token, "font-size-")}`
     // Line heights are dimensions on the approved 4px grid.
     case "line-height":
+      if (/^heading-[123]-leading$/.test(token)) return `text-${token.slice(0, -8)}`
       return `leading-(--${token})`
     case "height":
       return `h-${strip(token, "size-")}`

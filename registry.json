@@ -1243,6 +1243,28 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "data-trend",
+      "type": "registry:ui",
+      "title": "DataTrend",
+      "description": "A metric block with a label, current value and change. An optional metric icon and comparison text provide context. Trend sets the tone automatically: up is success, down is danger and flat is neutral.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/data-trend.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

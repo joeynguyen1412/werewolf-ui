@@ -17,6 +17,7 @@ import comboboxSpec from "@/specs/combobox.spec.json"
 import commandSpec from "@/specs/command.spec.json"
 import contextMenuSpec from "@/specs/context-menu.spec.json"
 import datePickerSpec from "@/specs/date-picker.spec.json"
+import dataTrendSpec from "@/specs/data-trend.spec.json"
 import dialogSpec from "@/specs/dialog.spec.json"
 import dropdownMenuSpec from "@/specs/dropdown-menu.spec.json"
 import emptyStateSpec from "@/specs/empty-state.spec.json"
@@ -71,6 +72,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   command: commandSpec as ComponentSpec,
   "context-menu": contextMenuSpec as ComponentSpec,
   "date-picker": datePickerSpec as ComponentSpec,
+  "data-trend": dataTrendSpec as ComponentSpec,
   dialog: dialogSpec as ComponentSpec,
   "dropdown-menu": dropdownMenuSpec as ComponentSpec,
   "empty-state": emptyStateSpec as ComponentSpec,

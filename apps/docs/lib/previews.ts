@@ -592,6 +592,16 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  "data-trend": {
+    content: [toggle("icon", false)],
+    propDefaults: { label: "Revenue", value: "$24,800", trend: "up", change: "12.5%", comparison: "vs. previous month" },
+    build: (spec, v) => [el("DataTrend", {
+      ...propAttrs(spec, v),
+      label: String(v.label), value: String(v.value), trend: String(v.trend),
+      change: v.trend === "flat" ? "0%" : String(v.change),
+      leadingIcon: v.icon === true ? icon("IconChartLine", 16) : undefined,
+    })],
+  },
   metadata: {
     // A details panel: the value slot holds text, a Badge, an Avatar with the name, and a row of Badges. The icon
     // control gives every label an icon, or none, as the spec asks.
@@ -1289,6 +1299,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "separator" && values.orientation === "vertical") return new Set(["label"])
   if (name === "slider") return new Set(["value"])
   if (name === "color-picker") return new Set(["value", "open", "defaultOpen", ...(values.variant === "swatch" ? ["triggerLabel"] : [])])
+  if (name === "data-trend") return new Set(values.trend === "flat" ? ["change"] : [])
   if (name === "pagination") return new Set(["isActive"])
   if (name === "combobox") return new Set(["value", "open", "defaultOpen"])
   if (name === "tokenizer") return new Set(["value"])

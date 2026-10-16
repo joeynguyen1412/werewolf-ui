@@ -68,6 +68,7 @@ import { BottomNav, BottomNavItem } from "@/registry/werewolf/ui/bottom-nav"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Calendar } from "@/registry/werewolf/ui/calendar"
 import { DatePicker } from "@/registry/werewolf/ui/date-picker"
+import { DataTrend } from "@/registry/werewolf/ui/data-trend"
 import { ColorPicker } from "@/registry/werewolf/ui/color-picker"
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
 import {
@@ -293,6 +294,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Input: { component: Input, from: ui("input") },
   NumberInput: { component: NumberInput, from: ui("number-input") },
   Label: { component: Label, from: ui("label") },
+  DataTrend: { component: DataTrend, from: ui("data-trend") },
   Metadata: { component: Metadata, from: ui("metadata") },
   MetadataItem: { component: MetadataItem, from: ui("metadata") },
   Pagination: { component: Pagination, from: ui("pagination") },
