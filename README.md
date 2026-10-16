@@ -4,7 +4,7 @@ Werewolf UI is a design system for people who build apps by prompting AI coding 
 
 Status: alpha. The CLI and MCP server are published on npm as `werewolf-ui@0.1.0-alpha.1` (dist tags `latest` and `alpha`). Component specs are still drafts.
 
-Docs: https://werewolf-ui.vercel.app (English and Vietnamese).
+Docs: https://werewolf-ui.dev (English and Vietnamese).
 
 ## Who it is for
 
