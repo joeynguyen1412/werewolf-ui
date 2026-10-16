@@ -27,6 +27,7 @@ import {
   TICK_STYLE,
   inspectMark,
   isActive,
+  isKeyboardActive,
   pointerPosition,
   seriesDash,
   seriesFill,
@@ -303,7 +304,7 @@ function LineSeries({
           ...inspectMark(props, row, series.index),
           cx: point.x,
           cy: point.y,
-          r: isActive(props, row, series.index) || (!points[row - 1] && !points[row + 1]) ? MARKER_RADIUS + 1 : 0,
+          r: (props.keyboard ? isActive(props, row, series.index) : props.active?.row === row) || (!points[row - 1] && !points[row + 1]) ? MARKER_RADIUS + 1 : 0,
           fill: CHART_COLORS[series.index],
           stroke: BOUNDARY,
           strokeWidth: 1
@@ -348,8 +349,8 @@ function BarSeries({
         fill: seriesFill(props.uid, series.index, props.chart.series.length > 4),
         style: grouped ? MARK_STYLE : undefined,
         clipPath: grouped ? undefined : `url(#${props.uid}-bar-${rowIndex})`,
-        stroke: isActive(props, rowIndex, series.index) ? FOCUS : BOUNDARY,
-        strokeWidth: isActive(props, rowIndex, series.index) ? 2 : 1
+        stroke: isKeyboardActive(props, rowIndex, series.index) ? FOCUS : BOUNDARY,
+        strokeWidth: isKeyboardActive(props, rowIndex, series.index) ? 2 : 1
       })
     })
   )
@@ -379,6 +380,7 @@ function nearestIndex(values: number[], position: number): number {
 }
 function CartesianInspection({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
   const inspect = (event: PointerEvent<SVGRectElement>) => {
+    if (props.chart.type === "bar") { props.onInspect(null); return }
     const point = pointerPosition(event, props.width, props.height)
     const row = nearestIndex(layout.positions, layout.horizontal ? point.y : point.x)
     const candidates = layout.series.flatMap((series, index) =>
@@ -456,6 +458,7 @@ export function CartesianPlot(props: CartesianPlotProps) {
       )
     ),
     createElement(CartesianAxes, { props: props, layout: layout }),
+    props.chart.type === "bar" && createElement(CartesianInspection, { props, layout }),
     createElement(
       "g",
       { clipPath: `url(#${props.uid}-plot-clip)` },
@@ -477,6 +480,6 @@ export function CartesianPlot(props: CartesianPlotProps) {
         strokeDasharray: "2 4",
         pointerEvents: "none"
       }),
-    createElement(CartesianInspection, { props: props, layout: layout })
+    props.chart.type !== "bar" && createElement(CartesianInspection, { props: props, layout: layout })
   )
 }

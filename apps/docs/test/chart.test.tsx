@@ -234,3 +234,109 @@ test("inspection positions flip beside the mark and stay inside each plot edge",
   point.mockReturnValue(new DOMRect(101, 101, 0, 0))
   expect(chartTooltipPosition(surface, tooltip, {row:0,series:0})).toEqual({left:17,top:0})
 })
+
+const pointEvent = async (target: Element, type: string, pointerType = 'mouse', x = 100, y = 100) => act(async () => {
+  const event = new MouseEvent(type, {bubbles:true,clientX:x,clientY:y})
+  Object.defineProperty(event,'pointerType',{value:pointerType})
+  target.dispatchEvent(event)
+})
+
+describe('Chart pointer inspection regressions', () => {
+  test('pointer movement clears keyboard framing while arrows and Escape retain keyboard focus', async () => {
+    const m = await mount(base)
+    try {
+      const surface = m.el.querySelector<HTMLElement>('[data-slot="chart-surface"]')!
+      const interaction = m.el.querySelector('[data-slot="chart-interaction"]')!
+      await act(async () => surface.focus())
+      expect(surface.hasAttribute('data-keyboard-focus')).toBe(true)
+      await pointEvent(interaction,'pointermove')
+      expect(surface.hasAttribute('data-keyboard-focus')).toBe(false)
+      expect(m.el.querySelector('[role="tooltip"]')).not.toBeNull()
+      await key(surface,'ArrowRight')
+      expect(surface.hasAttribute('data-keyboard-focus')).toBe(true)
+      await key(surface,'Escape')
+      expect(surface.hasAttribute('data-keyboard-focus')).toBe(true)
+      expect(m.el.querySelector('[role="tooltip"]')).toBeNull()
+      await pointEvent(interaction,'pointermove','mouse',120,100)
+      expect(surface.hasAttribute('data-keyboard-focus')).toBe(false)
+    } finally { await m.cleanup() }
+  })
+  test.each(['grouped','stacked','percentage'] as const)('%s bars inspect the hit segment without a focus-colored border', async layout => {
+    const m = await mount({...base,type:'bar',layout})
+    try {
+      const mark = m.el.querySelector('[data-slot="chart-mark"][data-row="0"][data-series="1"]')!
+      const background = m.el.querySelector('[data-slot="chart-interaction"]')!
+      expect(background.compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      await pointEvent(mark,'pointermove')
+      expect(mark.getAttribute('stroke')).toBe('var(--color-border-control)')
+      expect(m.el.querySelector('[role="tooltip"] [data-active]')?.textContent).toContain('Returns')
+      await pointEvent(background,'pointermove','mouse',140,100)
+      expect(m.el.querySelector('[role="tooltip"]')).toBeNull()
+    } finally { await m.cleanup() }
+  })
+  test('touch pins the tapped datum while scrolling does not select another datum', async () => {
+    const m = await mount({...base,type:'bar'})
+    try {
+      const marks = [...m.el.querySelectorAll('[data-slot="chart-mark"]')]
+      await pointEvent(marks[0],'pointerdown','touch')
+      expect(m.el.querySelector('[role="tooltip"]')?.textContent).toContain('Day one')
+      await pointEvent(marks[1],'pointermove','touch',150,150)
+      expect(m.el.querySelector('[role="tooltip"]')?.textContent).toContain('Day one')
+      await pointEvent(marks[0],'pointerdown','touch')
+      expect(m.el.querySelector('[role="tooltip"]')).toBeNull()
+    } finally { await m.cleanup() }
+  })
+})
+
+
+test('pointer anchors stay beside the pointer when the nearest series changes', () => {
+  const surface = document.createElement('div'), tooltip = document.createElement('div')
+  vi.spyOn(surface,'getBoundingClientRect').mockReturnValue(new DOMRect(100,100,300,200))
+  vi.spyOn(tooltip,'getBoundingClientRect').mockReturnValue(new DOMRect(0,0,120,80))
+  expect(chartTooltipPosition(surface,tooltip,{row:0,series:0},{x:80,y:90})).toEqual({left:96,top:50})
+  expect(chartTooltipPosition(surface,tooltip,{row:0,series:1},{x:80,y:90})).toEqual({left:96,top:50})
+})
+
+test('line inspection shows every observed series marker in the hovered row', async () => {
+  const m = await mount(base)
+  try {
+    await pointEvent(m.el.querySelector('[data-slot="chart-interaction"]')!,'pointermove','mouse',56,100)
+    const markers = [...m.el.querySelectorAll('[data-slot="chart-mark"][data-row="0"]')]
+    expect(markers).toHaveLength(2)
+    expect(markers.map(mark=>mark.getAttribute('r'))).toEqual(['4','4'])
+  } finally { await m.cleanup() }
+})
+
+test('a hidden inspected series cannot leave a tooltip attached to a missing mark', async () => {
+  const m = await mount(base)
+  try {
+    await act(async () => m.el.querySelector<HTMLElement>('[data-slot="chart-surface"]')?.focus())
+    expect(m.el.querySelector('[role="tooltip"]')).not.toBeNull()
+    await m.rerender({...base,hiddenSeries:['visits']})
+    expect(m.el.querySelector('[role="tooltip"]')).toBeNull()
+  } finally { await m.cleanup() }
+})
+
+
+test.each(['gap','axis'])('a touch on an empty %s does not pin an empty inspection', async target => {
+  const m = await mount({...base,type:'bar'})
+  try {
+    const empty = m.el.querySelector(target === 'gap' ? '[data-slot="chart-interaction"]' : '[data-slot="chart-svg"] text')!
+    await pointEvent(empty,'pointerdown','touch')
+    expect(m.el.querySelector('[role="tooltip"]')).toBeNull()
+    await pointEvent(m.el.querySelector('[data-slot="chart-mark"]')!,'pointerdown','touch')
+    expect(m.el.querySelector('[role="tooltip"]')?.textContent).toContain('Day one')
+  } finally { await m.cleanup() }
+})
+
+test('row navigation resumes on a visible series after a controlled hide', async () => {
+  const m = await mount(base)
+  try {
+    const surface = m.el.querySelector<HTMLElement>('[data-slot="chart-surface"]')!
+    await act(async () => surface.focus())
+    await m.rerender({...base,hiddenSeries:['visits']})
+    await key(surface,'ArrowRight')
+    expect(m.el.querySelector('[role="tooltip"]')?.textContent).toContain('Day two')
+    expect(m.el.querySelector('[data-slot="chart-announcement"]')?.textContent).toContain('Returns')
+  } finally { await m.cleanup() }
+})

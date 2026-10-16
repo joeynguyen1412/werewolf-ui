@@ -50,6 +50,9 @@ export function inspectMark(props: ChartPlotProps, row: number, series: number) 
 export function isActive(props: ChartPlotProps, row: number, series: number): boolean {
   return props.active?.row === row && props.active.series === series
 }
+export function isKeyboardActive(props: ChartPlotProps, row: number, series: number): boolean {
+  return props.keyboard === true && isActive(props, row, series)
+}
 export function PatternDefs({ uid }: { uid: string }) {
   return createElement(
     "defs",

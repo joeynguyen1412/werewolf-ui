@@ -29,7 +29,7 @@
       "The required label names the figure; description supplies context. Every chart retains a semantic data table, including table=hidden.",
       "Null means missing for Cartesian values and not yet observed for cohorts. Zero is an observed value.",
       "Series retain palette identity when hidden. Patterns, markers and direct labels supply non-color cues, including when the legend is hidden.",
-      "Touch taps pin inspection; a second tap or outside tap dismisses it. Normal page scrolling remains available.",
+      "Touch taps pin inspection; a second tap or outside tap dismisses it. Normal page scrolling remains available. Mouse hover never receives keyboard focus contours. Bars inspect the actual hit segment and dismiss inspection over empty plot space.",
       "Uptime samples represent equal-duration periods. Coverage and the mean of known availability remain distinct."
     ]
   },
@@ -37,7 +37,7 @@
     "root": "Named figure with description and loading state.",
     "plot": "Responsive plot and one keyboard inspection surface.",
     "legend": "Series visibility buttons or static status list. Composition and donut use integrated category labels; funnel labels each stage directly.",
-    "tooltip": "Compact inspected values beside the active mark, bounded inside the plot and rounded with radius-container.",
+    "tooltip": "Compact inspected values beside the pointer or keyboard-selected mark, bounded inside the plot and rounded with radius-container.",
     "table": "Semantic raw-data view with caption and headers."
   },
   "props": {

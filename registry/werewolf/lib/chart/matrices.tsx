@@ -19,7 +19,7 @@ import {
   uptimeCoverage,
   uptimeSampleTitle,
   inspectMark,
-  isActive
+  isKeyboardActive
 } from "./plot-shared"
 import type { ChartCohortProps, ChartPlotProps, ChartUptimeProps, ChartUptimeSample } from "./types"
 
@@ -100,7 +100,7 @@ export function CohortPlot(props: CohortPlotProps) {
                     {...inspectMark(props, rowIndex, column)}
                     className="min-w-18 p-0"
                     style={{
-                      outline: isActive(props, rowIndex, column) ? `2px solid ${FOCUS}` : undefined,
+                      outline: isKeyboardActive(props, rowIndex, column) ? `2px solid ${FOCUS}` : undefined,
                       outlineOffset: -2
                     }}
                   >
@@ -184,8 +184,8 @@ function UptimeRow({ props, index }: { props: UptimePlotProps; index: number }) 
               height={18}
               style={MARK_STYLE}
               fill={uptimePatternFill(uptimeRowId(props.uid, index), sample.status)}
-              stroke={isActive(props, index, column) ? FOCUS : BOUNDARY}
-              strokeWidth={isActive(props, index, column) ? 2 : 1}
+              stroke={isKeyboardActive(props, index, column) ? FOCUS : BOUNDARY}
+              strokeWidth={isKeyboardActive(props, index, column) ? 2 : 1}
             >
               <title>{uptimeSampleTitle(props, sample)}</title>
             </rect>

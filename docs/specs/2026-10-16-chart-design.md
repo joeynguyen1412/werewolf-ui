@@ -258,3 +258,8 @@ Joey places red last after reviewing the Chart page. Chart roles now follow oran
 Joey requests a new presentation for all chart types and the seven dashboards. Keep the public API, data semantics and keyboard access. Use quiet axes, continuous normal-series lines, point markers during inspection, compact anchored tooltips, clean metric cards and full-width chart previews. Use the theme radius inside SVG marks; stacked marks round only the outside perimeter. Parts have integrated labels. Funnel bars share one value scale; timeline labels align beside thicker ranges.
 
 Joey approves eight `color-background-chart-1..8` aliases, each referencing the existing soft hue background in palette order. Area fills use these opaque soft backgrounds and may fade to the surface with an opaque gradient. These aliases add no color solver or sequential ramp. Red remains last. More than four series retain patterns or direct labels. Motion remains limited to interaction and pending states.
+
+
+## Pointer inspection correction (2026-10-16)
+
+Mouse hover uses the pointer position for the tooltip and never paints a keyboard focus contour. Moving from keyboard inspection to pointer inspection clears keyboard framing immediately. Line and area charts inspect a shared row and show all observed series markers. Bar charts inspect the actual painted segment; gaps and axes clear pointer inspection. Other chart forms retain direct mark inspection without focus-colored hover outlines. Keyboard navigation and Escape retain visible focus until the user changes input or leaves the plot. Touch pinning and ordinary scrolling remain separate.

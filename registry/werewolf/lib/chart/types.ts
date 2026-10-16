@@ -36,5 +36,5 @@ export type ChartUptimeProps = ChartBase & { type: "uptime"; data: ChartUptimeRo
 export type ChartProps = ChartCartesianProps | ChartPartsProps | ChartTimelineProps | ChartCohortProps | ChartUptimeProps
 export type ChartPlotProps = {
   chart: ChartProps; width: number; height: number; uid: string; hidden: ReadonlySet<string>
-  active: ChartActive | null; onInspect: (active: ChartActive) => void; format: ChartFormatter; labels: ChartLabels
+  active: ChartActive | null; keyboard?: boolean; onInspect: (active: ChartActive | null) => void; format: ChartFormatter; labels: ChartLabels
 }

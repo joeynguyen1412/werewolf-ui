@@ -12,7 +12,7 @@ import {
   SECONDARY,
   TICK_STYLE,
   inspectMark,
-  isActive,
+  isKeyboardActive,
   shortLabel
 } from "./plot-shared"
 import type { ChartPlotProps, ChartRange, ChartTimelineProps } from "./types"
@@ -65,7 +65,7 @@ function TimelineRow({
   const from = timelinePosition(entry.start, props.chart.range, [start, end]) ?? start
   const to = timelinePosition(entry.end, props.chart.range, [start, end]) ?? end
   const status = timelineStatus(props.chart, row, props.labels)
-  const stroke = isActive(props, row, 0) ? FOCUS : BOUNDARY
+  const stroke = isKeyboardActive(props, row, 0) ? FOCUS : BOUNDARY
   return createElement(
     "g",
     { ...inspectMark(props, row, 0) },
@@ -96,7 +96,7 @@ function TimelineRow({
           style: MARK_STYLE,
           fill: entry.status ? RANGE_COLORS[entry.status] : "var(--color-chart-1)",
           stroke: stroke,
-          strokeWidth: isActive(props, row, 0) ? 3 : 1,
+          strokeWidth: isKeyboardActive(props, row, 0) ? 3 : 1,
           strokeDasharray: entry.status ? RANGE_DASHES[entry.status] : undefined
         }),
     createElement(StatusCue, { status: entry.status, x: start - 12, y: y + 10 }),

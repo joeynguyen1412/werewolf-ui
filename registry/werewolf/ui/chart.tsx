@@ -1,10 +1,10 @@
 "use client"
 
-import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type RefObject } from "react"
+import { useEffect, useLayoutEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type RefObject } from "react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { chartFormatter, chartGrid, chartInspection, chartLabels, chartLegend, chartTable, isCartesian, validateChart } from "@/registry/werewolf/lib/chart/model"
-import { chartTooltipPosition, chartContext, chartDescriptionIds, isChartNavigationKey, moveChartInspection, revealChartInspection } from "@/registry/werewolf/lib/chart/interaction"
+import { isChartInspectionTarget, chartTooltipPosition, chartContext, chartDescriptionIds, isChartNavigationKey, moveChartInspection, revealChartInspection } from "@/registry/werewolf/lib/chart/interaction"
 import { MARK_STYLE, BOUNDARY, CHART_COLORS, PatternDefs, seriesDash, seriesFill, OTHER_FILL, UPTIME_FILLS, UPTIME_INK } from "@/registry/werewolf/lib/chart/plot-shared"
 import { ChartPlot } from "@/registry/werewolf/lib/chart/plot"
 import type { ChartActive, ChartLabels, ChartProps } from "@/registry/werewolf/lib/chart/types"
@@ -21,7 +21,7 @@ const chartPropNames = new Set([
 ])
 const rootClassName = "flex w-full min-w-0 flex-col gap-md font-sans text-sm text-text-primary"
 const plotClassName = "relative min-w-0 transition-opacity duration-medium ease-standard motion-reduce:transition-none data-pending:opacity-pending"
-const surfaceClassName = "relative min-w-0 rounded-inner outline-hidden focus-visible:focus-ring"
+const surfaceClassName = "relative min-w-0 rounded-inner outline-hidden data-keyboard-focus:focus-visible:focus-ring"
 const tooltipClassName = "pointer-events-none absolute left-0 top-0 z-tooltip w-max max-w-full wrap-anywhere rounded-container bg-background-raised px-md py-sm text-sm text-text-primary ring-1 ring-border shadow-med starting:opacity-0 transition-opacity duration-fast ease-enter motion-reduce:transition-none"
 
 function figureAttributes(props: ChartProps): ComponentProps<"figure"> {
@@ -131,47 +131,67 @@ function ChartData({ chart, labels, uid }: { chart: ChartProps; labels: ChartLab
   </>
 }
 
-type InspectionState = { active: ChartActive | null; keyboard: boolean }
+type InspectionState = { active: ChartActive | null; keyboard: boolean; pointer: {x: number; y: number} | null }
 function useChartInspection(chart: ChartProps, hidden: ReadonlySet<string>, figure: RefObject<HTMLElement | null>, surface: RefObject<HTMLDivElement | null>) {
-  const [state, setState] = useState<InspectionState>({ active: null, keyboard: false })
+  const [state, setState] = useState<InspectionState>({ active: null, keyboard: false, pointer: null })
   const pinned = useRef(false)
   const dismissed = useRef(false)
   const lastPointer = useRef<{ x: number; y: number } | null>(null)
   const pointerMode = useRef("mouse")
+  const anchor = useRef<{x: number; y: number} | null>(null)
+  const pressed = useRef<ChartActive | null>(null)
   const counts = chartGrid(chart)
   const visible = isCartesian(chart) ? chart.series.flatMap((series, index) => hidden.has(series.id) ? [] : [index]) : []
-  const close = () => { pinned.current = false; setState({ active: null, keyboard: false }) }
+  const close = (keyboard = false) => { pinned.current = false; setState({ active: null, keyboard, pointer: null }) }
   const first = () => ({ row: 0, series: visible[0] ?? 0 })
-  const inspect = (active: ChartActive) => {
+  const inspect = (active: ChartActive | null) => {
+    if (pointerMode.current === "down") pressed.current = active
     if (dismissed.current || pointerMode.current === "touchmove") return
-    if (!pinned.current) setState({ active, keyboard: false })
+    if (!pinned.current) setState({ active, keyboard: false, pointer: anchor.current })
   }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") { event.preventDefault(); dismissed.current = true; close(); surface.current?.focus(); return }
+    if (event.key === "Escape") { event.preventDefault(); dismissed.current = true; close(true); surface.current?.focus(); return }
     if (!isChartNavigationKey(event.key)) return
     event.preventDefault(); dismissed.current = false; pinned.current = false
-    const current = state.active ?? first()
+    const selected = state.active
+    const current = selected && (!isCartesian(chart) || visible.includes(selected.series))
+      ? selected : { row: selected?.row ?? 0, series: visible[0] ?? 0 }
     const active = moveChartInspection({ chart, current, key: event.key, ...counts, visible })
-    setState({ active, keyboard: true })
+    setState({ active, keyboard: true, pointer: null })
   }
-  const onFocus = () => { if (pointerMode.current === "down") return; dismissed.current = false; if (counts.rows > 0) setState({ active: first(), keyboard: true }) }
+  const onFocus = () => { if (pointerMode.current === "down") return; dismissed.current = false; if (counts.rows > 0) setState({ active: first(), keyboard: true, pointer: null }) }
   const onPointerMoveCapture = (event: PointerEvent<HTMLDivElement>) => {
     pointerMode.current = event.pointerType === "touch" ? "touchmove" : "mouse"
     const position = { x: event.clientX, y: event.clientY }
-    if (lastPointer.current?.x !== position.x || lastPointer.current.y !== position.y) dismissed.current = false
+    const bounds = event.currentTarget.getBoundingClientRect()
+    anchor.current = { x: position.x - bounds.left, y: position.y - bounds.top }
+    if (lastPointer.current?.x !== position.x || lastPointer.current.y !== position.y) {
+      dismissed.current = false
+      if (event.pointerType !== "touch") {
+        const hit = isChartInspectionTarget(event.target)
+        setState(current => current.keyboard || (!hit && current.active)
+          ? { ...current, keyboard: false, active: hit ? current.active : null } : current)
+      }
+    }
     lastPointer.current = position
   }
-  const onPointerDownCapture = () => { pointerMode.current = "down"; dismissed.current = false }
+  const onPointerDownCapture = (event: PointerEvent<HTMLDivElement>) => {
+    pointerMode.current = "down"; dismissed.current = false; pressed.current = null
+    const bounds = event.currentTarget.getBoundingClientRect()
+    anchor.current = { x: event.clientX - bounds.left, y: event.clientY - bounds.top }
+    const hit = isChartInspectionTarget(event.target)
+    setState(current => ({ ...current, keyboard: false, active: hit ? current.active : null }))
+  }
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "touch") return
-    if (pinned.current) close()
+    if (pinned.current || !pressed.current) close()
     else pinned.current = true
   }
   const onPointerLeave = () => { if (!pinned.current && !state.keyboard) close() }
   useEffect(() => {
     const outside = (event: globalThis.PointerEvent) => {
       if (event.target instanceof Node && !figure.current?.contains(event.target)) {
-        pinned.current = false; setState({ active: null, keyboard: false })
+        pinned.current = false; setState({ active: null, keyboard: false, pointer: null })
       }
     }
     document.addEventListener("pointerdown", outside)
@@ -180,10 +200,14 @@ function useChartInspection(chart: ChartProps, hidden: ReadonlySet<string>, figu
   return { state, inspect, events: { onKeyDown, onFocus, onBlur: () => { pointerMode.current = "mouse"; if (!pinned.current) close() }, onPointerMoveCapture, onPointerDownCapture, onPointerDown, onPointerLeave } }
 }
 
-function InspectionTooltip({ chart, active, uid, surface, width }: { chart: ChartProps; active: ChartActive | null; uid: string; surface: RefObject<HTMLDivElement | null>; width: number }) {
+function InspectionTooltip({ chart, active, uid, surface, width, pointer }: { chart: ChartProps; active: ChartActive | null; uid: string; surface: RefObject<HTMLDivElement | null>; width: number; pointer: InspectionState["pointer"] }) {
   const tooltip = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState({ left: 12, top: 12 })
-  useEffect(() => { if (active) setPosition(chartTooltipPosition(surface.current, tooltip.current, active)) }, [active, surface, width, chart])
+  useLayoutEffect(() => {
+    if (!active) return
+    if (!pointer) revealChartInspection(surface.current, active)
+    setPosition(chartTooltipPosition(surface.current, tooltip.current, active, pointer))
+  }, [active, surface, width, chart, pointer])
   const [previous, setPrevious] = useState(active)
   useEffect(() => {
     if (active) { setPrevious(active); return }
@@ -198,7 +222,7 @@ function InspectionTooltip({ chart, active, uid, surface, width }: { chart: Char
     data-slot="chart-tooltip" data-state={active ? "open" : "closed"}
     onAnimationEnd={() => { if (!active) setPrevious(null) }} className={cn(tooltipClassName, "data-[state=closed]:animate-exit-fade")}>
     <div className="font-medium">{info.title}</div>
-    <dl className="mt-xs grid gap-xs">{info.values.map((value, index) => <div key={index} className="flex flex-wrap items-baseline justify-between gap-x-lg gap-y-xs">
+    <dl className="mt-xs grid gap-xs">{info.values.map((value, index) => <div key={index} data-active={isCartesian(chart) && chart.series[active?.series ?? -1]?.id === value.id || undefined} className="flex flex-wrap items-baseline justify-between gap-x-lg gap-y-xs data-active:font-medium">
       <dt className="flex items-center gap-sm text-text-secondary">{isCartesian(chart) && <svg aria-hidden="true" width={8} height={8}><circle cx={4} cy={4} r={4} fill={CHART_COLORS[Math.max(0, chart.series.findIndex(series => series.id === value.id))]} /></svg>}{value.label}</dt><dd className="tabular-nums">{value.value}</dd>
     </div>)}</dl>
   </div>
@@ -225,19 +249,16 @@ function ChartContent({ chart, uid }: { chart: ChartProps; uid: string }) {
   const interactive = chart.interactive ?? (chart.type !== "sparkline")
   const current = inspection.state.active
   const counts = chartGrid(chart)
-  const active = current && current.row < counts.rows && current.series < counts.columns ? current : null
-  useEffect(() => {
-    if (active && inspection.state.keyboard) revealChartInspection(surface.current, active)
-  }, [active?.row, active?.series, inspection.state.keyboard])
+  const active = current && current.row < counts.rows && current.series < counts.columns && (!isCartesian(chart) || !hidden.has(chart.series[current.series]?.id)) ? current : null
   return <div ref={figure} className="flex min-w-0 flex-col gap-md">
     <div data-slot="chart-plot" data-pending={chart.pending || undefined} className={plotClassName}>
       {empty || allHidden ? <p data-slot="chart-empty" className="flex items-center justify-center px-md py-lg text-text-secondary" style={{ minHeight: chartHeight(chart) }}>{allHidden ? labels.noSeries : labels.empty}</p>
-        : <div ref={surface} data-slot="chart-surface" role="group" aria-label={chart.label}
+        : <div ref={surface} data-slot="chart-surface" data-keyboard-focus={inspection.state.keyboard || undefined} role="group" aria-label={chart.label}
           tabIndex={interactive ? 0 : undefined} className={surfaceClassName}
           {...(interactive ? inspection.events : {})}>
           <ChartPlot chart={chart} width={width} height={chartHeight(chart)} uid={uid} hidden={hidden}
-            active={interactive ? active : null} onInspect={interactive ? inspection.inspect : () => {}} format={chartFormatter(chart)} labels={labels} />
-          {interactive && <InspectionTooltip chart={effective} active={active} uid={uid} surface={surface} width={width} />}
+            active={interactive ? active : null} keyboard={inspection.state.keyboard} onInspect={interactive ? inspection.inspect : () => {}} format={chartFormatter(chart)} labels={labels} />
+          {interactive && <InspectionTooltip chart={effective} active={active} uid={uid} surface={surface} width={width} pointer={inspection.state.pointer} />}
         </div>}
     </div>
     <ChartLegend chart={chart} hidden={hidden} toggle={toggle} uid={uid} />
