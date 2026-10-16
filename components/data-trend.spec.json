@@ -1,0 +1,219 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "data-trend",
+  "title": "DataTrend",
+  "description": "A metric block with a label, current value and change. An optional metric icon and comparison text provide context. Trend sets the tone automatically: up is success, down is danger and flat is neutral.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "generic",
+    "keyboard": [],
+    "notes": [
+      "The label, value, accessible direction, change and comparison remain text in reading order.",
+      "Icons are decorative. The arrow shape and hidden direction text convey the same direction as the automatic color, without relying on color alone.",
+      "No live-region role is added by default. Add role=\"status\" only when updates need announcements.",
+      "Callers format values and changes for their locale and localize trendLabels.",
+      "Native div attributes and className pass through to the root. Interactive content does not belong in leadingIcon."
+    ]
+  },
+  "anatomy": {
+    "root": "Metric stack without a card surface, border or shadow.",
+    "label": "Metric name beside the optional icon.",
+    "icon": "Optional decorative leading metric icon, 16px.",
+    "value": "Current value with tabular numerals and wrapping for long values.",
+    "content": "Direction icon, accessible direction text and formatted change.",
+    "glyph": "Decorative built-in direction icon, 16px.",
+    "description": "Optional comparison period, wrapping on narrow surfaces."
+  },
+  "props": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "Name of the metric."
+    },
+    "value": {
+      "type": "string",
+      "tsType": "string | number",
+      "required": true,
+      "description": "Current value, formatted by the caller with its currency, unit and locale."
+    },
+    "leadingIcon": {
+      "type": "node",
+      "description": "Optional decorative icon before the metric label. Pass an outline icon with size={16}."
+    },
+    "trend": {
+      "type": "enum",
+      "values": [
+        "up",
+        "down",
+        "flat"
+      ],
+      "required": true,
+      "description": "Direction of the change. Sets the tone automatically: up uses success, down uses danger and flat uses neutral. There is no tone override."
+    },
+    "change": {
+      "type": "string",
+      "tsType": "string | number",
+      "required": true,
+      "description": "Formatted magnitude, such as 12.5%, 2.4 pts or 240. The direction icon and accessible text express its direction."
+    },
+    "comparison": {
+      "type": "string",
+      "description": "Optional comparison period, such as vs. previous month."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "Current value size: heading 3, heading 2 or heading 1. This static display does not use control heights."
+    },
+    "trendLabels": {
+      "type": "object",
+      "tsType": "Partial<DataTrendLabels>",
+      "description": "Accessible direction text: up, down and flat. Defaults: Increased by, Decreased by and No change. Override entries for your locale."
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans",
+        "gap": "spacing-xs"
+      },
+      "label": {
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary",
+        "gap": "spacing-sm"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "value": {
+        "color": "color-text-primary"
+      },
+      "content": {
+        "font-size": "font-size-sm",
+        "gap": "spacing-xs"
+      },
+      "description": {
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "value": {
+            "font-size": "heading-3-size",
+            "font-weight": "heading-3-weight",
+            "line-height": "heading-3-leading"
+          }
+        },
+        "md": {
+          "value": {
+            "font-size": "heading-2-size",
+            "font-weight": "heading-2-weight",
+            "line-height": "heading-2-leading"
+          }
+        },
+        "lg": {
+          "value": {
+            "font-size": "heading-1-size",
+            "font-weight": "heading-1-weight",
+            "line-height": "heading-1-leading"
+          }
+        }
+      },
+      "trend": {
+        "up": {
+          "content": {
+            "color": "color-text-success"
+          },
+          "glyph": {
+            "color": "color-text-success"
+          }
+        },
+        "down": {
+          "content": {
+            "color": "color-text-danger"
+          },
+          "glyph": {
+            "color": "color-text-danger"
+          }
+        },
+        "flat": {
+          "content": {
+            "color": "color-text-secondary"
+          },
+          "glyph": {
+            "color": "color-icon-secondary"
+          }
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use a short metric label and include units in formatted values.",
+      "Set trend to up, down or flat; its color follows automatically.",
+      "Include a comparison period so the change has context.",
+      "Compose inside Card when a surface is needed, or in a table cell.",
+      "Keep existing values visible while refreshing data; use Skeleton only for first load."
+    ],
+    "dont": [
+      "Do not override the trend color or add a separate tone control.",
+      "Do not use chart series colors for the change indicator.",
+      "Do not pass interactive content as a decorative metric icon.",
+      "Do not give every static metric a live-region role.",
+      "Do not add a nested Card or hardcoded colors through className."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Revenue",
+      "description": "Sample data. An optional metric icon appears before the label.",
+      "code": "<DataTrend label=\"Revenue\" value=\"$24,800\" leadingIcon={<IconChartLine size={16} />} trend=\"up\" change=\"12.5%\" comparison=\"vs. previous month\" />"
+    },
+    {
+      "title": "Directions",
+      "description": "Sample data. Direction sets success, danger or neutral automatically.",
+      "code": "<div className=\"grid w-full gap-xl sm:grid-cols-3\">\n  <DataTrend label=\"Revenue\" value=\"$24,800\" trend=\"up\" change=\"12.5%\" />\n  <DataTrend label=\"Active users\" value=\"1,240\" trend=\"down\" change=\"4.2%\" />\n  <DataTrend label=\"Subscribers\" value=\"480\" trend=\"flat\" change=\"0%\" />\n</div>"
+    },
+    {
+      "title": "Fewer active users",
+      "description": "Sample data. A decrease automatically uses the danger tone.",
+      "code": "<DataTrend label=\"Active users\" value=\"1,240\" trend=\"down\" change=\"8.2%\" comparison=\"vs. previous month\" />"
+    },
+    {
+      "title": "Absolute change",
+      "description": "Sample data. Changes can use an absolute count instead of a percentage.",
+      "code": "<DataTrend label=\"Requests\" value=\"12,400\" trend=\"up\" change=\"240\" comparison=\"vs. previous week\" />"
+    },
+    {
+      "title": "Percentage points",
+      "description": "Sample data. A rate can change in percentage points.",
+      "code": "<DataTrend label=\"Conversion rate\" value=\"32.1%\" trend=\"up\" change=\"2.4 pts\" comparison=\"vs. previous month\" />"
+    },
+    {
+      "title": "Inside a card",
+      "description": "Sample data. Card owns padding, surface and border.",
+      "code": "<Card className=\"w-full max-w-sm\">\n  <CardContent>\n    <DataTrend label=\"Revenue\" value=\"$24,800\" leadingIcon={<IconChartLine size={16} />} trend=\"up\" change=\"12.5%\" comparison=\"vs. previous month\" />\n  </CardContent>\n</Card>"
+    },
+    {
+      "title": "Inside a table",
+      "description": "Sample data. Compact metric blocks sit in table cells.",
+      "code": "<Table>\n  <TableCaption>Sample team activity, compared with the previous week.</TableCaption>\n  <TableHeader><TableRow><TableHead>Team</TableHead><TableHead>Activity</TableHead></TableRow></TableHeader>\n  <TableBody>\n    <TableRow><TableCell>Design</TableCell><TableCell><DataTrend label=\"Active members\" value=\"24\" trend=\"up\" change=\"3\" size=\"sm\" /></TableCell></TableRow>\n    <TableRow><TableCell>Engineering</TableCell><TableCell><DataTrend label=\"Active members\" value=\"48\" trend=\"down\" change=\"2\" size=\"sm\" /></TableCell></TableRow>\n  </TableBody>\n</Table>"
+    },
+    {
+      "title": "Custom direction labels",
+      "description": "Sample data. Localize direction text independently of number formatting.",
+      "code": "<DataTrend label=\"Revenue\" value=\"$24,800\" trend=\"down\" change=\"8.2%\" trendLabels={{ up: \"Rose by\", down: \"Fell by\", flat: \"Unchanged\" }} comparison=\"vs. previous month\" />"
+    }
+  ]
+}
