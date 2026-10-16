@@ -26,7 +26,7 @@ export function LanguageSwitch({ lang, dict }: { lang: Lang; dict: Dictionary["h
         router.push(localePath(value as Lang, parsePathname(pathname).path))
       }}
     >
-      <TabsList variant="segmented" size="sm" aria-label={dict.language}>
+      <TabsList variant="segmented" size="md" aria-label={dict.language}>
         {options.map(({ value, short, name }) => (
           <TabsTrigger key={value} value={value} aria-label={name} title={name} lang={value} aria-controls={undefined}>
             {short}

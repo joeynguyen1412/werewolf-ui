@@ -1,7 +1,7 @@
 // The components index shortens registry descriptions (written for agents, often listing the API) to one summary.
 import { describe, expect, test } from "vitest"
 
-import { fitScale } from "@/app/[lang]/(docs)/components/fit-stage"
+import { fitScale, fitShift } from "@/components/fit-stage"
 import { cardSummary, components } from "@/lib/nav"
 
 const description = (name: string) => components.find((c) => c.name === name)!.description
@@ -37,4 +37,11 @@ describe("fitScale", () => {
     expect(fitScale({ width: 0, height: 0 }, box)).toBe(1)
     expect(fitScale({ width: 100, height: 0 }, box)).toBe(1)
   })
+})
+
+describe("fitShift", () => {
+  test("content within its row stays put", () => expect(fitShift(280, 280)).toBe(0))
+  // A 4-step Stepper is 320px in a 194px row: its middle is 63px past the row's, so it moves back by that much.
+  test("overflow past the end moves back by half", () => expect(fitShift(194, 320)).toBe(-63))
+  test("a right-to-left row overflows the other way", () => expect(fitShift(194, 320, true)).toBe(63))
 })

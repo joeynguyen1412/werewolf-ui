@@ -61,12 +61,12 @@
     "root": "ColorPicker. Holds the value and the open state; renders nothing itself. Built on Popover.",
     "trigger": "ColorPickerTrigger: the button that opens the panel. variant input looks like Input (same fill, border, sizes) with the swatch at the start and the hex in font-family-mono after it. variant swatch is a square button of size-element-* with only the swatch inside, for toolbars and headers. triggerLabel replaces the visible hex with a UI label in font-family-sans, keeping the hex in its accessible name.",
     "swatch": "A square of the current color, 16px in sm, md and lg, 20px in xl, radius-inner, 1px color-border-strong so white and near-page colors still show their edge. Its fill is the value itself, not a token. Disabled, it dims to opacity-disabled, since no token can grey out the value.",
-    "content": "ColorPickerContent: from md up, PopoverContent with the same surface, border, radius, shadow and padding as Popover, 288px wide (never wider than the screen minus spacing-sm each side). Below md, a Sheet with side=\"bottom\" holding the same children, full width minus the Sheet padding. Children stack with gap spacing-md. A disabled picker opened from code dims the whole panel to opacity-disabled (the panel carries data-disabled itself, since it is portaled).",
+    "content": "ColorPickerContent: from md up, PopoverContent with the same surface, border, radius, shadow and padding as Popover, 288px wide (never wider than the screen minus spacing-sm each side). Below md, a Sheet with side=\"bottom\" holding the same children, full width minus the Sheet padding. Children stack with gap spacing-md. A disabled picker opened from code dims the whole panel to opacity-disabled (the panel carries data-disabled itself, since it is portaled). variant inline renders the same content in place: no panel chrome, no trigger and no layer of its own, so a host Sheet or popover can embed the picking area directly.",
     "area": "ColorPickerArea: the saturation (x) and brightness (y) field for the current hue. Full content width, aspect ratio 8:5 in both Popover and Sheet (256 by 160 at 288px), radius-inner, touch-action none so a drag never scrolls the page or swipes the Sheet closed. Its gradient is computed from the hue, not a token.",
     "areaThumb": "16px circle that marks the current saturation and brightness: solid color-background-raised fill, 1px color-border-strong edge, shadow-low. Raised fill and strong border are a light and dark pair in both modes, so the thumb shows on any color. The point is its center; it may overhang the area edge by half its width.",
     "hue": "ColorPickerHue: horizontal bar of all hues, full content width, 12px tall, radius-full, touch-action none. Its gradient is computed, not a token.",
     "hueThumb": "Same 16px thumb as areaThumb, vertically centered on the bar.",
-    "hexField": "ColorPickerInput: Input, font-family-mono, the swatch as its leading slot, maxLength 7. Size sm in the Popover, lg in the Sheet. Commits on Enter and on blur; Escape reverts to the last valid value.",
+    "hexField": "ColorPickerInput: Input, font-family-mono, the swatch as its leading slot, maxLength 7. Size md in the Popover, lg in the Sheet. Commits on Enter and on blur; Escape reverts to the last valid value.",
     "swatches": "ColorPickerSwatches: optional row of preset colors under the hex field, gap spacing-xs, wraps. Each preset is a radius-inner button with the same border as swatch: 20px in the Popover, size-element-lg in the Sheet. The one equal to the value is selected.",
     "hitArea": "Transparent ::before centered on the trigger, each thumb and each preset, never smaller than size-target-min."
   },
@@ -105,10 +105,11 @@
       "type": "enum",
       "values": [
         "input",
-        "swatch"
+        "swatch",
+        "inline"
       ],
       "default": "input",
-      "description": "input shows swatch and hex like a field, for forms. swatch is a square swatch-only button, for toolbars and headers."
+      "description": "input shows swatch and hex like a field, for forms. swatch is a square swatch-only button, for toolbars and headers. inline is the picking panel itself (area, hue bar, hex field, presets) rendered in place with no trigger and no layer, for embedding in another surface such as a Sheet."
     },
     "triggerLabel": {
       "type": "string",
@@ -288,6 +289,11 @@
         "swatch": {
           "trigger": {
             "padding-inline": "spacing-sm"
+          }
+        },
+        "inline": {
+          "content": {
+            "gap": "spacing-md"
           }
         }
       },
