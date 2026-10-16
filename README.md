@@ -108,4 +108,4 @@ Planned build waves from [docs/component-backlog.md](docs/component-backlog.md).
 
 ## License
 
-Proprietary. All rights reserved.
+MIT License. See [LICENSE](LICENSE).
