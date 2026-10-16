@@ -11,13 +11,15 @@ import { mcp } from './commands/mcp.mjs';
 import { docs } from './commands/docs.mjs';
 import { checkCancellation } from '../../core/src/project-files.mjs';
 import { writeOutput } from './output.mjs';
+import { AGENT_IDS, parseAgentIds } from './rules.mjs';
 
 // Entry format: usage line, indented usage continuations, description lines.
 const COMMAND_HELP = {
   init: [
     'npx werewolf-ui init [--cwd <path>] [--css <path>] [--seed <path>] [--output <path>]',
-    '  [--package-manager npm|pnpm|yarn|bun] [--overwrite <managed-path>] [--yes] [--json]',
+    '  [--package-manager npm|pnpm|yarn|bun] [--agent <id,...|all>] [--overwrite <managed-path>] [--yes] [--json]',
     'Init creates tokens and agent rules. Edited files conflict; --yes does not overwrite them.',
+    `Agents: ${AGENT_IDS.join(', ')}. Without --agent, init keeps cursor and adds agents detected from the environment and project files.`,
   ],
   add: [
     'npx werewolf-ui add <name...> [--cwd <path>] [--package-manager npm|pnpm|yarn|bun]',
@@ -64,7 +66,7 @@ const HELP = [
   ...COMMON_HELP,
 ].join('\n');
 const commandHelp = command => [...formatHelp(COMMAND_HELP[command], 'Usage: '), ...COMMON_HELP].join('\n');
-const OPTIONS = { '--cwd': 'cwd', '--css': 'css', '--seed': 'seed', '--output': 'output', '--package-manager': 'packageManager' };
+const OPTIONS = { '--cwd': 'cwd', '--css': 'css', '--seed': 'seed', '--output': 'output', '--package-manager': 'packageManager', '--agent': 'agent' };
 
 const THEME_OPTIONS = { '--accent': 'accent', '--gray-tint': 'gray-tint', '--radius-base': 'radius-base' };
 const argumentError = message => new WerewolfError('WW_ARGUMENT', message, { exitCode: 2 });
@@ -103,13 +105,16 @@ function parseArguments(argv) {
     if (command === 'theme' && !['--cwd', '--overwrite', ...Object.keys(THEME_OPTIONS)].includes(flag)) throw argumentError(`Unknown theme option: ${flag}. ${help}`);
     if (!Object.hasOwn(OPTIONS, flag) && !(command === 'theme' && Object.hasOwn(THEME_OPTIONS, flag)) && flag !== '--overwrite') throw argumentError(`Unknown ${command} option: ${flag}. ${help}`);
     const value = args[++index];
-    if (!value || value.startsWith('--') || (flag !== '--overwrite' && seen.has(flag))) throw argumentError(`${flag} needs one explicit value and cannot be repeated.`);
+    if (flag === '--agent' && command !== 'init') throw argumentError(`Unknown ${command} option: ${flag}. ${help}`);
+    if (!value || value.startsWith('--') || (!['--overwrite', '--agent'].includes(flag) && seen.has(flag))) throw argumentError(`${flag} needs one explicit value and cannot be repeated.`);
     seen.add(flag);
     if (flag === '--overwrite') options.overwrite.push(value);
+    else if (flag === '--agent') (options.agent ??= []).push(value);
     else if (flag === '--cwd') options.cwd = value;
     else if (command === 'theme') options.choices[THEME_OPTIONS[flag]] = flag === '--gray-tint' ? (value.trim() ? Number(value) : NaN) : value;
     else options.overrides[OPTIONS[flag]] = value;
   }
+  if (options.agent) options.agent = parseAgentIds(options.agent);
   if (command === 'add' && !options.names.length) throw argumentError('Choose one or more components: npx werewolf-ui add button input.');
   if (command === 'theme' && !Object.keys(options.choices).length) throw argumentError('Choose at least one theme option: npx werewolf-ui theme --accent "<hex>".');
   return options;
@@ -149,7 +154,7 @@ async function dispatch(options, io) {
   if (options.command === 'lint') return lint({ project, core, paths: options.paths, fix: options.fix }, io);
   if (options.command === 'add') return add({ project, core, names: options.names, overwrite: options.overwrite }, io);
   if (options.command === 'theme') return theme({ project, core, choices: options.choices, overwrite: options.overwrite }, io);
-  return init({ project, core, overwrite: options.overwrite });
+  return init({ project, core, overwrite: options.overwrite, agent: options.agent, env: io.env ?? process.env });
 }
 
 /** No process output in test mode. Streams, if supplied, receive one serialized result. */

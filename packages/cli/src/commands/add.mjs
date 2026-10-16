@@ -2,8 +2,9 @@ import path from 'node:path';
 import { WerewolfError } from '../../../core/src/errors.mjs';
 import { validateRelativePath } from '../../../core/src/path-policy.mjs';
 import { readPlanFile, preflightWritePlan, applyWritePlan } from '../write-plan.mjs';
-import { MANAGED_PATH, readManagedFiles, managedLedger } from '../managed-files.mjs';
+import { readManagedFiles, managedLedger } from '../managed-files.mjs';
 import { remapImports } from '../imports.mjs';
+import { RESERVED_PATHS } from '../rules.mjs';
 import { seedChoices } from '../seed.mjs';
 import { insertThemeImport } from '../css-imports.mjs';
 import { missingDependencies, dependencySnapshot, dependencyChanges } from '../dependencies.mjs';
@@ -44,8 +45,7 @@ export async function planAdd({ project, core, names }) {
   const { items, componentNames } = core.resolveComponents({ names });
   const { ledger, output, guards } = await initializationFiles(project, core);
   const files = new Map();
-  const reserved = ['werewolf.json', 'AGENTS.md', MANAGED_PATH, project.config.seed, project.config.css, project.config.output,
-    '.agents/skills/werewolf-design/SKILL.md', '.cursor/rules/werewolf.mdc'];
+  const reserved = [...RESERVED_PATHS, project.config.seed, project.config.css, project.config.output];
   for (const file of items.filter(item => item.name !== 'tokens').flatMap(item => item.files)) {
     const target = destination(file, project.config);
     if (reserved.includes(target)) throw new WerewolfError('WW_PROJECT_CONFIG', `Component target ${target} overlaps project configuration. Select separate install directories.`, { exitCode: 2 });
