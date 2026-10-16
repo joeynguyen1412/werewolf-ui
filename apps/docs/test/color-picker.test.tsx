@@ -456,9 +456,9 @@ describe("ColorPicker in the browser", () => {
     expect(areaThumb()).not.toBeNull()
   })
 
-  test("from md up the hex field is sm", async () => {
+  test("from md up the hex field is md, the control default", async () => {
     await act(async () => root.render(<ColorPicker aria-label="Accent" defaultOpen />))
-    expect(hexInput().closest('[data-slot="input-group"]')!.getAttribute("data-size")).toBe("sm")
+    expect(hexInput().closest('[data-slot="input-group"]')!.getAttribute("data-size")).toBe("md")
   })
 })
 

@@ -32,7 +32,7 @@ export function ThemeSwitch({ dict, onChange }: { dict: Dictionary["header"]; on
         onChange?.(value as ThemePref)
       }}
     >
-      <TabsList variant="segmented" size="sm" aria-label={dict.mode}>
+      <TabsList variant="segmented" size="md" aria-label={dict.mode}>
         {options.map(({ value, label, Icon, IconOn }) => (
           <TabsTrigger key={value} value={value} iconOnly aria-label={label} title={label} aria-controls={undefined}>
             {theme === value ? <IconOn size={16} aria-hidden /> : <Icon size={16} aria-hidden />}

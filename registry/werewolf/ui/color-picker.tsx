@@ -9,9 +9,10 @@ import { Popover, PopoverContent, PopoverTrigger, popoverContentClassName } from
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/registry/werewolf/ui/sheet"
 
 // Token bindings mirror components/color-picker.spec.json. A trigger that shows the color, and a panel with a
-// saturation and brightness area, a hue bar and a hex field: a Popover from md up, a bottom Sheet below it. The value
-// is always a lowercase 6-digit hex string. Color math is written out here (HSV and hex), so the component adds no
-// color package to the project.
+// saturation and brightness area, a hue bar and a hex field: a Popover from md up, a bottom Sheet below it. The
+// inline variant renders that panel in place, without a trigger or a layer, for embedding in your own Sheet. The
+// value is always a lowercase 6-digit hex string.
+// Color math is written out here (HSV and hex), so the component adds no color package to the project.
 
 // --- Color math -----------------------------------------------------------------------------------------------
 
@@ -94,10 +95,11 @@ const colorPickerTriggerSizeClassName = {
 
 type ColorPickerSize = keyof typeof colorPickerTriggerSizeClassName
 
-// A swatch trigger is a square of the control height, so the swatch sits in the middle.
+// A swatch trigger is a square of the control height, so the swatch sits in the middle. inline has no trigger.
 const colorPickerTriggerVariantClassName = {
   input: "px-md",
   swatch: "justify-center px-sm",
+  inline: "",
 }
 
 // The fill is the color itself (inline style). The edge is the strong border so white and near-page colors show.
@@ -116,8 +118,10 @@ const colorPickerSwatchSizeClassName: Record<ColorPickerSize, string> = {
 }
 
 // The panel is portaled, so it carries data-disabled itself. A disabled picker opened from code (open or defaultOpen)
-// dims as a whole, swatches and color area included, instead of showing full color.
-const colorPickerContentClassName = [popoverContentClassName, "flex flex-col gap-md data-disabled:opacity-disabled"].join(" ")
+// dims as a whole, swatches and color area included, instead of showing full color. The layout half is also the whole
+// styling of the inline variant, which embeds into a surface that already has its own chrome.
+const colorPickerInlineClassName = "flex flex-col gap-md data-disabled:opacity-disabled"
+const colorPickerContentClassName = [popoverContentClassName, colorPickerInlineClassName].join(" ")
 
 // Touch-none: a drag on the area or the bar must not scroll the page or swipe the Sheet closed.
 const colorPickerAreaClassName = "relative aspect-8/5 w-full shrink-0 cursor-crosshair touch-none rounded-inner"
@@ -462,7 +466,7 @@ function ColorPickerInput() {
       <Label htmlFor={id}>{hexLabel}</Label>
       <Input
         id={id}
-        size={isDesktop ? "sm" : "lg"}
+        size={isDesktop ? "md" : "lg"}
         maxLength={7}
         spellCheck={false}
         autoComplete="off"
@@ -470,7 +474,7 @@ function ColorPickerInput() {
         placeholder={hexPlaceholder}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid && hexError ? errorId : undefined}
-        leadingIcon={<Swatch color={hex} size={isDesktop ? "sm" : "lg"} className="pointer-events-none" />}
+        leadingIcon={<Swatch color={hex} size={isDesktop ? "md" : "lg"} className="pointer-events-none" />}
         className={colorPickerHexFieldClassName}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={submit}
@@ -538,8 +542,9 @@ type ColorPickerProps = React.AriaAttributes &
     open?: boolean
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
-    /** input looks like a field, for forms. swatch is a square swatch-only button, for toolbars and headers. */
-    variant?: "input" | "swatch"
+    /** input looks like a field, for forms. swatch is a square swatch-only button, for toolbars and headers.
+        inline is the picking panel itself, for embedding in another surface such as a Sheet. */
+    variant?: "input" | "swatch" | "inline"
     /** Visible text instead of the hex on an input trigger. Its accessible name still includes the current hex. */
     triggerLabel?: string
     size?: ColorPickerSize
@@ -669,7 +674,7 @@ function ColorPicker({
 
   const Panel = (
     <>
-      {isDesktop && title && <p className={colorPickerTitleClassName}>{title}</p>}
+      {(isDesktop || variant === "inline") && title && <p className={colorPickerTitleClassName}>{title}</p>}
       <ColorPickerArea />
       <ColorPickerHue />
       {showHexField && <ColorPickerInput />}
@@ -689,7 +694,22 @@ function ColorPicker({
         data-disabled={disabled ? "" : undefined}
         data-invalid={invalid ? "" : undefined}
       >
-        {isDesktop ? (
+        {variant === "inline" ? (
+          // No trigger and no layer of its own: the host surface owns opening, closing and Escape. The name names
+          // the group; the hex field stays the main way for screen reader users to pick a color.
+          <div
+            data-slot="color-picker-content"
+            data-variant="inline"
+            role="group"
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledby}
+            data-invalid={panelInvalid}
+            data-disabled={disabled ? "" : undefined}
+            className={cn(colorPickerInlineClassName, className)}
+          >
+            {Panel}
+          </div>
+        ) : isDesktop ? (
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>{trigger}</PopoverTrigger>
             <PopoverContent
@@ -750,6 +770,7 @@ export {
   colorPickerAreaClassName,
   colorPickerContentClassName,
   colorPickerHexFieldClassName,
+  colorPickerInlineClassName,
   colorPickerHueClassName,
   colorPickerPresetClassName,
   colorPickerSwatchClassName,
