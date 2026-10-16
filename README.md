@@ -2,7 +2,7 @@
 
 Werewolf UI is a design system for people who build apps by prompting AI coding tools. It gives the agent a small set of role-based tokens, handwritten React components and written rules, so the screens it generates look designed and stay consistent.
 
-Status: alpha. The CLI and MCP server are published on npm as `werewolf-ui@0.1.0-alpha.0`. Component specs are still drafts.
+Status: alpha. The CLI and MCP server are published on npm as `werewolf-ui@0.1.0-alpha.1` (dist tags `latest` and `alpha`). Component specs are still drafts.
 
 Docs: https://werewolf-ui.vercel.app (English and Vietnamese).
 
@@ -39,9 +39,9 @@ Components are also published as a registry under the `@werewolf` namespace (`ht
 
 ## Components
 
-45 components ship in the registry (`registry/werewolf/ui/`), each with a spec in `components/<name>.spec.json`:
+53 components ship in the registry (`registry/werewolf/ui/`), each with a spec in `components/<name>.spec.json`:
 
-`button`, `input`, `select`, `tabs`, `calendar`, `date-picker`, `card`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `switch`, `separator`, `skeleton`, `spinner`, `progress`, `popover`, `dropdown-menu`, `sheet`, `sidebar`, `slider`, `color-picker`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata`, `alert`, `kbd`, `image`, `toggle`, `toggle-group`, `link`, `empty-state`, `command`.
+`button`, `input`, `number-input`, `select`, `tabs`, `calendar`, `date-picker`, `card`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `rating`, `switch`, `separator`, `skeleton`, `spinner`, `stepper`, `progress`, `popover`, `dropdown-menu`, `sheet`, `sidebar`, `slider`, `color-picker`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata`, `alert`, `kbd`, `image`, `toggle`, `toggle-group`, `link`, `empty-state`, `command`, `scroll-area`, `hover-card`, `context-menu`, `bottom-nav`, `data-trend`.
 
 The registry also ships `tokens` (the token stylesheet, installed to `styles/werewolf.css`) and a `utils` helper for class joining.
 
@@ -96,12 +96,12 @@ CI does not run automatically. `npm install` sets `git config core.hooksPath .gi
 
 ## Roadmap
 
-Planned build waves from [docs/component-backlog.md](docs/component-backlog.md). None of these are shipped yet.
+Build waves from [docs/component-backlog.md](docs/component-backlog.md), checked against `main` at `85960ae`.
 
 | Wave | Theme | Status |
 | --- | --- | --- |
-| 1 | Foundation and mobile | Planned |
-| 2 | SaaS dashboard | Planned |
+| 1 | Foundation and mobile | NumberInput, Stepper, Rating, ScrollArea, HoverCard, ContextMenu, BottomNav and DatePicker `mode="range"` are on `main`; Sheet `swipeToDismiss` and ActionSheet are planned |
+| 2 | SaaS dashboard | DataTrend is on `main` (pending review); Chart, FilterBar, Navbar, ResizablePanels and Checklist are planned |
 | 3 | Checkout | Planned |
 | 4 | Chat | Planned |
 | 5 | Travel and booking | Planned |
