@@ -364,7 +364,7 @@ npm ci
 npm run build:cli
 npm pack --workspace werewolf-ui --pack-destination /absolute/path/to/output
 cd /absolute/path/to/consumer
-npm install /absolute/path/to/output/werewolf-ui-0.1.0-alpha.0.tgz --engine-strict
+npm install /absolute/path/to/output/werewolf-ui-0.1.0-alpha.1.tgz --engine-strict
 ```
 
 The supported alpha layouts are Next.js app-router (app or src/app) and Vite React
@@ -386,7 +386,7 @@ apps and processes are cleaned up. This network/browser gate runs separately
 from npm test. The prior acceptance entry delegates to the same gate.
 See [release checks and publication handoff](../../docs/release.md).
 
-Proprietary. All rights reserved.
+MIT License. See [LICENSE](LICENSE). Bundled third-party notices ship in `dist/THIRD-PARTY-NOTICES.txt`.
 
 ## MCP stdio launch
 

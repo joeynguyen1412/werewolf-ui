@@ -123,7 +123,7 @@ Joey decides on 2026-10-13:
   documented `npx werewolf-ui` runs the alpha. This replaces the earlier
   proposal to leave `latest` unchanged.
 - Unscoped npm packages are always public, so the bundled code is readable.
-  The license stays proprietary (`UNLICENSED`) with complete bundled notices.
+  The license is MIT (since 0.1.0-alpha.1; earlier versions were `UNLICENSED`) with complete bundled notices.
 - Changelog: complete init/add/theme/lint/docs/native token export commands,
   five offline MCP tools, versioned component/rule/token catalog and
   conflict-safe writes. Component APIs/specs and non-color values retain their
