@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "bottom-nav",
   "title": "BottomNav",
-  "description": "The tab bar fixed to the bottom of the screen below md, with 3 to 5 top-level destinations. It is separate from Sidebar: no shared item list; an app that has both renders its own items in each. The bar adds spacing-safe-bottom to its own bottom padding, which reads the safe area and falls back to 0px. The page viewport needs viewport-fit=cover.",
+  "description": "A floating capsule navigation bar below md, with 3 to 5 top-level destinations. The glass surface sits above the bottom safe area with a small gap. Labels are visible by default and can be visually hidden with showLabels. It is separate from Sidebar: an app that has both renders its own items in each. The page viewport needs viewport-fit=cover.",
   "status": "draft",
   "element": "nav",
   "a11y": {
@@ -20,21 +20,22 @@
     "notes": [
       "A nav landmark named by label. Items are links, not tabs: no role tab and no arrow-key roving.",
       "The active item has aria-current=\"page\" and uses the Filled icon (DESIGN 9.1).",
-      "Every item shows a text label; icon-only bars are not allowed.",
+      "Labels are visible by default. With showLabels=false, the label stays available to assistive technology through visually hidden text.",
       "A count Badge adds its number to the accessible name, through countLabel."
     ]
   },
   "anatomy": {
-    "root": "Fixed bar on the material-thin surface, hidden from md up, with a safe-area inset.",
-    "item": "One destination link: 20px icon over a font-size-xs label, at least size-target-min tall.",
+    "root": "Transparent fixed positioning wrapper, hidden from md up, with horizontal and bottom safe-area padding. Empty space around the capsule does not intercept pointer events.",
+    "item": "One equal-width destination link: 20px icon over a font-size-xs label, with a rounded selection pill and at least size-element-xl height.",
     "icon": "The 20px icon, with an optional activeIcon for its selected appearance.",
-    "label": "The item text.",
-    "badge": "Optional count Badge on the icon."
+    "label": "The destination text, visually hidden when showLabels is false. Long visible labels truncate.",
+    "badge": "Optional count Badge on the icon.",
+    "list": "Centered floating capsule on material-thin, with a maximum panel width, rounded-full corners, inner padding and a shadow."
   },
   "props": {
     "label": {
       "type": "string",
-      "description": "On BottomNav: accessible name of the navigation landmark. On BottomNavItem: visible destination text and accessible name.",
+      "description": "On BottomNav: accessible name of the navigation landmark. On BottomNavItem: required destination text, visible unless showLabels is false.",
       "default": "Main"
     },
     "countLabel": {
@@ -78,6 +79,11 @@
       "type": "function",
       "description": "On BottomNavItem: native link click handler. Use application navigation or preventDefault() for an in-place demonstration.",
       "tsType": "React.MouseEventHandler<HTMLAnchorElement>"
+    },
+    "showLabels": {
+      "type": "boolean",
+      "description": "On BottomNav: show destination labels below their icons. Set false to visually hide labels while keeping every link named for assistive technology.",
+      "default": true
     }
   },
   "slots": {
@@ -99,20 +105,16 @@
   "tokens": {
     "base": {
       "root": {
-        "background-color": "color-background-material-thin",
         "z-index": "z-index-sticky",
-        "border-color": "color-border",
-        "padding-inline": "spacing-sm",
-        "padding-bottom": "spacing-safe-bottom",
-        "border-top-width": "border-width"
+        "padding-bottom": "spacing-safe-bottom"
       },
       "item": {
-        "min-height": "size-target-min",
-        "gap": "spacing-xs",
-        "border-radius": "radius-element",
+        "min-height": "size-element-xl",
+        "gap": "spacing-2xs",
+        "border-radius": "radius-full",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard",
-        "padding-inline": "spacing-xs",
+        "padding-inline": "spacing-sm",
         "padding-block": "spacing-xs"
       },
       "icon": {
@@ -123,6 +125,14 @@
         "font-family": "font-family-sans",
         "color": "color-text-secondary",
         "font-weight": "font-weight-medium"
+      },
+      "list": {
+        "background-color": "color-background-material-thin",
+        "border-radius": "radius-full",
+        "padding": "spacing-xs",
+        "gap": "spacing-xs",
+        "margin-bottom": "spacing-sm",
+        "box-shadow": "shadow-med"
       }
     },
     "states": {
@@ -162,7 +172,9 @@
       "Use 3 to 5 destinations with short labels.",
       "Pad page content so the bar never covers the last row.",
       "In these embedded demos, relative md:block keeps the bar inside its cell and visible on desktop. Omit those demo classes for a fixed mobile bar in an application.",
-      "Use the current route as value, or set active on one item. The component does not own navigation state."
+      "Use the current route as value, or set active on one item. The component does not own navigation state.",
+      "Keep labels visible for unfamiliar destinations. Set showLabels={false} only when the icons are familiar; always supply each item label.",
+      "Leave room below page content for the capsule height, its bottom gap and the safe-area inset."
     ],
     "dont": [
       "Do not put actions (Create, Share) in the bar; use a Button.",
@@ -185,6 +197,11 @@
     {
       "title": "Custom link elements",
       "code": "<BottomNav label=\"Main\">\n  <BottomNavItem href=\"#home\" icon={<IconHome size={20} />} label=\"Home\" activeIcon={<IconHomeFilled size={20} />} active asChild><a href=\"#home\">Home</a></BottomNavItem>\n  <BottomNavItem href=\"#search\" icon={<IconSearch size={20} />} label=\"Search\" asChild><a href=\"#search\">Search</a></BottomNavItem>\n  <BottomNavItem href=\"#inbox\" icon={<IconInbox size={20} />} label=\"Inbox\" asChild><a href=\"#inbox\">Inbox</a></BottomNavItem>\n</BottomNav>"
+    },
+    {
+      "title": "Icons only",
+      "description": "Hide visible labels while preserving destination names for assistive technology.",
+      "code": "<BottomNav label=\"Main\" showLabels={false}>\n  <BottomNavItem href=\"#home\" icon={<IconHome size={20} />} label=\"Home\" activeIcon={<IconHomeFilled size={20} />} active />\n  <BottomNavItem href=\"#search\" icon={<IconSearch size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"#inbox\" icon={<IconInbox size={20} />} label=\"Inbox\" count={3} />\n</BottomNav>"
     }
   ]
 }

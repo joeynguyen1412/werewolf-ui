@@ -73,3 +73,23 @@ test("the BottomNav playground updates selection locally when a destination is c
   expect(inbox?.getAttribute("aria-current")).toBe("page")
   expect(preview?.querySelectorAll('a[aria-current="page"]').length).toBe(1)
 })
+
+test("the BottomNav playground toggles labels and prints the matching prop", async () => {
+  await act(async () => root.render(<ComponentDoc spec={SPECS["bottom-nav"]} />))
+  const preview = container.querySelector('#preview')?.closest("section")
+  const toggle = container.querySelector<HTMLButtonElement>('[role="switch"][aria-label="showLabels"]')
+  expect(toggle).toBeTruthy()
+  await act(async () => toggle?.click())
+  const labels = [...(preview?.querySelectorAll('[data-slot="bottom-nav-label"]') ?? [])]
+  expect(labels).toHaveLength(3)
+  expect(labels.every((label) => label.classList.contains("sr-only"))).toBe(true)
+  const values = { ...defaultValues(controlsFor(SPECS["bottom-nav"])), showLabels: false }
+  expect(previewCode(previewTree(SPECS["bottom-nav"], values))).toContain("showLabels={false}")
+  const inbox = preview?.querySelector<HTMLAnchorElement>('a[href="#inbox"]')
+  await act(async () => inbox?.click())
+  expect(inbox?.getAttribute("aria-current")).toBe("page")
+  await act(async () => toggle?.click())
+  const visibleLabels = [...(preview?.querySelectorAll('[data-slot="bottom-nav-label"]') ?? [])]
+  expect(visibleLabels).toHaveLength(3)
+  expect(visibleLabels.every((label) => !label.classList.contains("sr-only"))).toBe(true)
+})

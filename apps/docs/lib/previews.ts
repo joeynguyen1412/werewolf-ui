@@ -189,7 +189,7 @@ const TEMPLATES: Record<string, Template> = {
       const destinations = [["home", "Home", "IconHome"], ["search", "Search", "IconSearch"], ["inbox", "Inbox", "IconInbox"], ["projects", "Projects", "IconLayoutGrid"], ["profile", "Profile", "IconUser"]]
       return [el("div", { className: "w-80 max-w-full overflow-hidden rounded-container border border-border bg-background-surface" },
         el("div", { className: "flex flex-col gap-xs p-lg" }, el("p", { className: "text-sm font-medium" }, "Your workspace"), el("p", { className: "text-xs text-text-secondary" }, "Choose a destination below.")),
-        el("BottomNav", { label: "Main", value: { ref: "destination" } },
+        el("BottomNav", { label: "Main", value: { ref: "destination" }, showLabels: v.showLabels === false ? false : undefined },
           ...destinations.slice(0, Number(v.destinations) || 3).map(([id, label, glyph]) => el("BottomNavItem", {
             href: `#${id}`, label, icon: icon(glyph, 20), activeIcon: id === "home" ? icon("IconHomeFilled", 20) : undefined,
             count: id === "inbox" && v.badges === true ? toNumber(String(v.count)) : undefined, onClick: { ref: "selectDestination" },

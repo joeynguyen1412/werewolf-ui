@@ -15,6 +15,7 @@ import {
   bottomNavIconClassName,
   bottomNavItemClassName,
   bottomNavLabelClassName,
+  bottomNavListClassName,
 } from "@/registry/werewolf/ui/bottom-nav"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -52,6 +53,17 @@ describe("BottomNav markup", () => {
     expect(out).not.toMatch(/<a(?=[^>]*data-slot="bottom-nav-item")(?=[^>]*href="\/")(?=[^>]*aria-current="page")[^>]*>/)
   })
 
+  test("hidden labels keep destination names and count announcements", () => {
+    const container = document.createElement("div")
+    container.innerHTML = renderToStaticMarkup(<Demo showLabels={false} value="/inbox" />)
+    const labels = [...container.querySelectorAll('[data-slot="bottom-nav-label"]')]
+    expect(labels.map((label) => label.textContent)).toEqual(["Home", "Search", "Inbox"])
+    expect(labels.every((label) => label.classList.contains("sr-only"))).toBe(true)
+    expect(container.querySelector('a[href="/inbox"]')?.getAttribute("aria-label")).toBe("Inbox, 3 new")
+    expect(container.querySelector('a[href="/inbox"]')?.getAttribute("aria-current")).toBe("page")
+    expect(container.querySelector("nav")?.hasAttribute("showLabels")).toBe(false)
+  })
+
   test("every example renders from the component scope", () => {
     for (const example of bottomNavSpec.examples) {
       const out = renderToStaticMarkup(<>{renderJsx(parseJsx(example.code), { components: scopeComponents })}</>)
@@ -76,7 +88,7 @@ describe("BottomNav asChild", () => {
     root = createRoot(container)
     await act(async () =>
       root.render(
-        <BottomNav>
+        <BottomNav showLabels={false}>
           <BottomNavItem href="/search" icon={<span>Search icon</span>} label="Search" asChild>
             <a href="/search">Router link</a>
           </BottomNavItem>
@@ -87,6 +99,20 @@ describe("BottomNav asChild", () => {
     expect(link?.getAttribute("href")).toBe("/search")
     expect(link?.textContent).toContain("Search")
     expect(link?.textContent).toContain("Search icon")
+    expect(link?.querySelector('[data-slot="bottom-nav-label"]')?.classList.contains("sr-only")).toBe(true)
+  })
+
+  test("labels can be switched off and back on without changing selection", async () => {
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+    for (const showLabels of [true, false, true]) {
+      await act(async () => root.render(<Demo showLabels={showLabels} value="/search" />))
+      const labels = [...container.querySelectorAll('[data-slot="bottom-nav-label"]')]
+      expect(labels).toHaveLength(3)
+      expect(labels.every((label) => label.classList.contains("sr-only") === !showLabels)).toBe(true)
+      expect(container.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("/search")
+    }
   })
 })
 
@@ -94,6 +120,7 @@ describe("BottomNav matches components/bottom-nav.spec.json", () => {
   test("every bound token is present on its part", () => {
     const byPart: Record<string, Set<string>> = {
       root: new Set(bottomNavClassName.split(/\s+/)),
+      list: new Set(bottomNavListClassName.split(/\s+/)),
       item: new Set(bottomNavItemClassName.split(/\s+/)),
       icon: new Set(bottomNavIconClassName.split(/\s+/)),
       label: new Set(bottomNavLabelClassName.split(/\s+/)),

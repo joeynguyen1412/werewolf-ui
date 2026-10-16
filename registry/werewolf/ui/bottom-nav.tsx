@@ -6,21 +6,22 @@ import { Slot } from "@radix-ui/react-slot"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { cn } from "@/registry/werewolf/lib/utils"
 
-const bottomNavClassName = "fixed inset-x-0 bottom-0 z-sticky border-t border-border material-thin px-sm pb-safe-bottom md:hidden"
+const bottomNavClassName = "fixed inset-x-0 bottom-0 z-sticky pointer-events-none pl-[calc(var(--spacing-md)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] pb-safe-bottom md:hidden"
 
 const bottomNavItemClassName = [
-  "relative flex min-h-(--size-target-min) w-full flex-col items-center justify-center gap-xs rounded-element px-xs py-xs",
+  "relative flex min-h-(--size-element-xl) w-full flex-col items-center justify-center gap-2xs rounded-full px-sm py-xs",
   "font-sans text-xs font-medium text-text-secondary outline-hidden transition-control duration-fast ease-standard",
   "hover:overlay-hover active:overlay-pressed motion-safe:active:scale-pressed focus-visible:focus-ring",
   "in-data-active:bg-accent-muted",
 ].join(" ")
 
 const bottomNavIconClassName = "relative inline-flex [&_svg]:shrink-0 [&_svg]:text-icon-secondary data-active:[&_svg]:text-icon-accent"
-const bottomNavLabelClassName = "font-sans text-xs font-medium text-text-secondary in-data-active:text-text-on-muted"
-const bottomNavListClassName = "flex w-full items-stretch justify-around"
+const bottomNavLabelClassName = "max-w-full truncate font-sans text-xs font-medium text-text-secondary in-data-active:text-text-on-muted"
+const bottomNavListClassName = "pointer-events-auto mx-auto mb-sm flex w-full max-w-panel-sm items-stretch gap-xs rounded-full material-thin p-xs shadow-med"
 
 type BottomNavContextValue = {
   value?: string
+  showLabels: boolean
   countLabel: (label: string, count: number) => string
 }
 
@@ -35,6 +36,7 @@ function useBottomNav() {
 type BottomNavProps = React.ComponentProps<"nav"> & {
   label?: string
   value?: string
+  showLabels?: boolean
   countLabel?: (label: string, count: number) => string
 }
 
@@ -43,10 +45,11 @@ function BottomNav({
   className,
   label = "Main",
   value,
+  showLabels = true,
   countLabel = (itemLabel, count) => `${itemLabel}, ${count} new`,
   ...props
 }: BottomNavProps) {
-  const context = React.useMemo(() => ({ value, countLabel }), [value, countLabel])
+  const context = React.useMemo(() => ({ value, showLabels, countLabel }), [value, showLabels, countLabel])
   return (
     <BottomNavContext.Provider value={context}>
       <nav
@@ -55,7 +58,7 @@ function BottomNav({
         aria-label={label}
         className={cn(bottomNavClassName, className)}
       >
-        <ul className={bottomNavListClassName}>{children}</ul>
+        <ul data-slot="bottom-nav-list" className={bottomNavListClassName}>{children}</ul>
       </nav>
     </BottomNavContext.Provider>
   )
@@ -100,7 +103,7 @@ function BottomNavItem({
           </Badge>
         )}
       </span>
-      <span className={bottomNavLabelClassName}>{label}</span>
+      <span data-slot="bottom-nav-label" className={cn(bottomNavLabelClassName, !context.showLabels && "sr-only")}>{label}</span>
     </>
   )
 
@@ -148,5 +151,6 @@ export {
   bottomNavIconClassName,
   bottomNavItemClassName,
   bottomNavLabelClassName,
+  bottomNavListClassName,
 }
 export type { BottomNavItemProps, BottomNavProps }

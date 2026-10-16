@@ -53,7 +53,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `registry/werewolf/ui/alert.tsx`, `kbd.tsx`, `toggle.tsx`, `toggle-group.tsx`, `link.tsx`, `empty-state.tsx`, `command.tsx` | Seven new registry components with draft specs, docs and regression tests | On `main`; approved for the alpha (Joey, 2026-10-14) |
 | `registry/werewolf/ui/rating.tsx`, `components/rating.spec.json` | Accessible star rating input and display with whole or half steps | On `main` at `b32ec40`; spec stays draft |
 | `registry/werewolf/ui/data-trend.tsx`, `components/data-trend.spec.json` | Metric block with an optional label icon, current value, direction, automatic tone and comparison text | Joey approved the design 2026-10-16; up uses success, down uses danger, flat is neutral, with no tone override; implementation, docs and playground pending review; Chart follows separately |
-| `registry/werewolf/ui/context-menu.tsx`, `hover-card.tsx`, `bottom-nav.tsx`, `scroll-area.tsx` | Wave 1 components, draft specs and docs pages | On `main` at `b32ec40`; card previews, playgrounds and expanded examples are pending review in this fix |
+| `registry/werewolf/ui/context-menu.tsx`, `hover-card.tsx`, `bottom-nav.tsx`, `scroll-area.tsx` | Wave 1 components, draft specs and docs pages | Components, card previews, playgrounds and expanded examples are on `main` at `cd754c3`; BottomNav floating capsule redesign and `showLabels` are pending review |
 | `apps/docs/` | Next.js docs (`/components/<name>`, `/tokens`), serves the registry at `/r/<name>.json`, registry and spec tests | Approved (Joey, 2026-10-14); CLI as the primary installation path across EN/VI pages and agent Markdown is pending review |
 
 Not in the repo yet: `.cursor/rules`.
