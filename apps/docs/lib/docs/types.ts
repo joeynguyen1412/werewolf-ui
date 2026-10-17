@@ -6,6 +6,7 @@ import type { Lang } from "@/lib/i18n"
 export type Block =
   | { type: "p"; text: string }
   | { type: "code"; code: string; lang?: string }
+  | { type: "code-tabs"; tabs: { label: string; code: string; lang?: string }[] }
   | { type: "list"; items: string[] }
   | { type: "steps"; items: { title: string; blocks: Block[] }[] }
   | { type: "table"; head: string[]; rows: string[][] }

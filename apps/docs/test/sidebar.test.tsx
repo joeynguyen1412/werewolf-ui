@@ -17,6 +17,7 @@ import {
   type HTTPAccessFallbackError,
 } from "next/dist/client/components/http-access-fallback/http-access-fallback"
 import { repoRoot } from "./helpers/tokens"
+import { visibleText } from "./helpers/visible-text"
 
 const en = getDictionary("en")
 const vi = getDictionary("vi")
@@ -107,9 +108,10 @@ describe("/components/[name]", () => {
       const component = components.find((c) => c.name === name)!
       for (const lang of ["en", "vi"]) {
         const markup = renderToStaticMarkup(await ComponentPage(params(name, lang)))
+        const text = visibleText(markup)
         expect(markup).toContain(`>${component.title}</h1>`)
-        expect(markup).toContain(`npx werewolf-ui add ${name}`)
-        expect(markup).toContain("npx werewolf-ui init")
+        expect(text).toContain(`npx werewolf-ui add ${name}`)
+        expect(text).toContain("npx werewolf-ui init")
         expect(markup).toContain(`href="${lang === "vi" ? "/vi" : ""}/docs/installation"`)
         expect(markup).not.toContain(registryItemUrl(name))
       }
@@ -131,21 +133,23 @@ describe("Installation", () => {
 
   test("leads with CLI setup and keeps manual imports in the registry alternative", () => {
     const markup = page("en")
-    expect(markup).toContain("npx werewolf-ui init")
-    expect(markup).toContain("npx werewolf-ui add button")
-    expect(markup.indexOf("npx werewolf-ui init")).toBeLessThan(markup.indexOf("npx werewolf-ui add button"))
-    expect(markup.indexOf("npx werewolf-ui add button")).toBeLessThan(markup.indexOf(`npx shadcn add ${registryItemUrl("button")}`))
-    expect(markup).toContain(`npx shadcn add ${registryItemUrl("button")}`)
-    expect(markup).toContain("@import &quot;../styles/werewolf.css&quot;;")
+    const text = visibleText(markup)
+    expect(text).toContain("npx werewolf-ui init")
+    expect(text).toContain("npx werewolf-ui add button")
+    expect(text.indexOf("npx werewolf-ui init")).toBeLessThan(text.indexOf("npx werewolf-ui add button"))
+    expect(text.indexOf("npx werewolf-ui add button")).toBeLessThan(text.indexOf(`npx shadcn add ${registryItemUrl("button")}`))
+    expect(text).toContain(`npx shadcn add ${registryItemUrl("button")}`)
+    expect(text).toContain('@import "../styles/werewolf.css";')
     expect(markup).toContain("app/globals.css")
     expect(markup).toContain('href="/tokens.css"')
-    expect(markup).not.toContain("components.json")
-    expect(markup).not.toContain("only runs locally")
+    expect(text).not.toContain("components.json")
+    expect(text).not.toContain("only runs locally")
   })
 
   test("Vietnamese keeps the commands and links to the Vietnamese design skill page", () => {
     const markup = page("vi")
-    expect(markup).toContain(`npx shadcn add ${registryItemUrl("button")}`)
+    const text = visibleText(markup)
+    expect(text).toContain(`npx shadcn add ${registryItemUrl("button")}`)
     expect(markup).toContain('href="/vi/docs/design-skill"')
     expect(markup).toContain('href="/tokens.css"')
   })

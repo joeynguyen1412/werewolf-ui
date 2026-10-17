@@ -10,9 +10,10 @@ import { getDictionary } from "@/lib/dictionaries"
 import { DOC_SLUGS, loadDoc, tokenNames } from "@/lib/docs"
 import { homeCopy, homeDoc } from "@/lib/docs/home"
 import { iconographyDoc } from "@/lib/docs/iconography"
+import { typographyDoc } from "@/lib/docs/typography"
 import { blocksToMarkdown, docToMarkdown, parseMarkdown } from "@/lib/docs/markdown"
 import { parseSkill, ruleId } from "@/lib/docs/skill"
-import { typographyDoc } from "@/lib/docs/typography"
+import { visibleText } from "./helpers/visible-text"
 import type { Block, Doc, DocSection } from "@/lib/docs/types"
 import { locales } from "@/lib/i18n"
 import { components } from "@/lib/nav"
@@ -32,6 +33,8 @@ const strings = (doc: Doc): string[] => {
         return [b.text]
       case "code":
         return [b.code]
+      case "code-tabs":
+        return b.tabs.map((t) => t.code)
       case "list":
         return b.items
       case "steps":
@@ -458,7 +461,7 @@ describe("component pages in Vietnamese", () => {
       expect(html, text).toContain(text)
     }
     expect(html).toContain(">Button</h1>")
-    expect(html).toContain("npx werewolf-ui add button")
+    expect(visibleText(html)).toContain("npx werewolf-ui add button")
     expect(html).toContain('href="/vi/docs/installation"')
     expect(html).not.toContain(">Preview</h2>")
   })

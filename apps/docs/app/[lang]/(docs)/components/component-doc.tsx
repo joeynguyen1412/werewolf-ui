@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconCircleCheck, IconCheck, IconCopy, IconCircleX } from "@tabler/icons-react"
+import { IconCircleCheck, IconCircleX } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { Input } from "@/registry/werewolf/ui/input"
@@ -28,6 +28,7 @@ import {
   type Control,
   type Values,
 } from "@/lib/previews"
+import { CodeBlock as SharedCodeBlock, CopyButton as SharedCopyButton } from "@/components/code-block"
 import { Inline } from "@/components/doc-view"
 import { FitStage } from "@/components/fit-stage"
 import { format, getDictionary } from "@/lib/dictionaries"
@@ -224,9 +225,7 @@ function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: st
           {children}
         </TabsContent>
         <TabsContent value="code" forceMount className={demoPanelClassName}>
-          <pre className="overflow-x-auto rounded-b-container bg-background-sunken p-lg font-mono text-sm text-text-primary">
-            <code>{code}</code>
-          </pre>
+          <SharedCodeBlock code={code} lang="tsx" labels={{ copy: t.copy, copied: t.copied }} className="h-full rounded-none border-0" />
         </TabsContent>
       </div>
     </Tabs>
@@ -655,28 +654,11 @@ function InstallSection({ name }: { name: string }) {
 }
 
 function CodeBlock({ code }: { code: string }) {
-  return (
-    <div className="relative">
-      <pre className="overflow-x-auto rounded-container border border-border bg-background-sunken p-lg pr-28 font-mono text-sm text-text-primary">
-        <code>{code}</code>
-      </pre>
-      <CopyButton code={code} className="absolute top-md right-md" />
-    </div>
-  )
+  const t = useText()
+  return <SharedCodeBlock code={code} lang="bash" labels={{ copy: t.copy, copied: t.copied }} />
 }
 
 function CopyButton({ code, className }: { code: string; className?: string }) {
   const t = useText()
-  const [copied, setCopied] = React.useState(false)
-  const copy = async () => {
-    await navigator.clipboard.writeText(code)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
-  return (
-    <Button type="button" variant="secondary" size="sm" onClick={copy} className={className}>
-      {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
-      {copied ? t.copied : t.copy}
-    </Button>
-  )
+  return <SharedCopyButton code={code} labels={{ copy: t.copy, copied: t.copied }} className={className} />
 }
