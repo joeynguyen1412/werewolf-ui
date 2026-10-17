@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "label",
   "title": "Label",
-  "description": "The visible name of a form control: 14px medium text that stays on screen while the user types. Marks a required field with an asterisk, or an optional one with \"(optional)\", and can add an info button with a tooltip for extra help. Inside a Field, use FieldLabel, which points at the control on its own.",
+  "description": "The visible name of a form control: 14px medium text that stays on screen while the user types. Marks a required field with a danger asterisk, or an optional one with \"(optional)\", can start with a decorative icon, and can add an info button with a tooltip for extra help. Inside a Field, use FieldLabel, which points at the control on its own.",
   "status": "draft",
   "element": "label",
   "a11y": {
@@ -32,21 +32,26 @@
     ]
   },
   "anatomy": {
-    "root": "The label element: 14px medium primary text, the marker after it with a small gap. With a tooltip, the root is a row that holds the label and the info button.",
-    "marker": "The required asterisk, in the label's own color, hidden from screen readers.",
-    "optional": "\"(optional)\" in regular weight and secondary text.",
-    "info": "Optional info button after the label: a 20px circle around a 16px Tabler info icon in the secondary icon color, neutral hover and pressed overlays, focus ring. Opens the tooltip.",
-    "hitArea": "Transparent ::before centered on the info button, never smaller than size-target-min (24px on mouse, 44px on touch)."
-  },
+  "root": "The label element: 14px medium primary text, the marker after it with a small gap. With a tooltip, the root is a row that holds the label and the info button.",
+  "icon": "Optional decorative Tabler icon before the text, 16px, in the secondary icon color, level with the first line. Hidden from screen readers.",
+  "marker": "The required asterisk in danger red, hidden from screen readers. The shape, not the color, carries the meaning.",
+  "optional": "\"(optional)\" in regular weight and secondary text.",
+  "info": "Optional info button after the label: a 20px circle around a 16px Tabler info icon in the secondary icon color, neutral hover and pressed overlays, focus ring. Opens the tooltip.",
+  "hitArea": "Transparent ::before centered on the info button, never smaller than size-target-min (24px on mouse, 44px on touch)."
+},
   "props": {
     "htmlFor": {
       "type": "string",
       "description": "The id of the control this label names. FieldLabel sets it for you."
     },
+    "leadingIcon": {
+      "type": "node",
+      "description": "Decorative Tabler icon before the label, size={16}. Hidden from screen readers: the label text names the field."
+    },
     "required": {
       "type": "boolean",
       "default": false,
-      "description": "Shows an asterisk after the text. Also set required on the control. Can't be combined with optional."
+      "description": "Shows a danger asterisk after the text. Also set required on the control. Can't be combined with optional."
     },
     "optional": {
       "type": "boolean",
@@ -92,6 +97,12 @@
         "color": "color-text-primary",
         "gap": "spacing-xs"
       },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "marker": {
+        "color": "color-text-danger"
+      },
       "optional": {
         "font-weight": "font-weight-regular",
         "color": "color-text-secondary"
@@ -128,6 +139,9 @@
       },
       "disabled": {
         "root": {
+          "color": "color-text-disabled"
+        },
+        "marker": {
           "color": "color-text-disabled"
         },
         "optional": {
@@ -169,6 +183,11 @@
     {
       "title": "Disabled",
       "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <Label htmlFor=\"region\" disabled>\n    Region\n  </Label>\n  <Input id=\"region\" disabled defaultValue=\"Europe\" />\n</div>"
+    },
+    {
+      "title": "With a leading icon",
+      "description": "The icon is decorative; the label text names the field.",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <Label htmlFor=\"search\" leadingIcon={<IconSearch size={16} />} required>\n    Search\n  </Label>\n  <Input id=\"search\" required />\n</div>"
     },
     {
       "title": "With a tooltip",

@@ -10,7 +10,7 @@ import { scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { Field, FieldControl, FieldLabel } from "@/registry/werewolf/ui/field"
 import { Input } from "@/registry/werewolf/ui/input"
-import { Label, labelClassName, labelGroupClassName, labelInfoClassName, labelOptionalClassName } from "@/registry/werewolf/ui/label"
+import { Label, labelClassName, labelGroupClassName, labelIconClassName, labelInfoClassName, labelMarkerClassName, labelOptionalClassName } from "@/registry/werewolf/ui/label"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -27,13 +27,26 @@ describe("Label", () => {
 
   test("required adds an asterisk after the text, hidden from screen readers", () => {
     const markup = html(<Label htmlFor="name" required>Name</Label>)
-    expect(markup).toContain('Name<span data-slot="label-marker" aria-hidden="true">*</span></label>')
+    expect(markup).toContain(`Name<span data-slot="label-marker" aria-hidden="true" class="${labelMarkerClassName}">*</span>`)
     expect(html(<Label>Name</Label>)).not.toContain("label-marker")
   })
 
-  test("the asterisk takes the label's own color, so it reads as part of the label and never as an error", () => {
-    const markup = html(<Label required>Name</Label>)
-    expect(markup).not.toMatch(/label-marker"[^>]*class=/)
+  test("the asterisk is danger red and stays danger's shape signal: it dims with a disabled label", () => {
+    expect(labelMarkerClassName.split(" ")).toContain("text-text-danger")
+    expect(labelMarkerClassName.split(" ")).toContain("in-data-disabled:text-text-disabled")
+  })
+
+  test("leadingIcon renders a decorative icon before the text, hidden from screen readers", () => {
+    const markup = html(
+      <Label htmlFor="search" leadingIcon={<svg data-icon="true" />}>
+        Search
+      </Label>
+    )
+    const icon = markup.match(/<span data-slot="label-icon"[^>]*>/)?.[0] ?? ""
+    expect(icon).toContain('aria-hidden="true"')
+    for (const c of labelIconClassName.split(" ")) expect(icon).toContain(c.replaceAll("&", "&amp;").replaceAll("'", "&#x27;"))
+    expect(markup).toContain("</span>Search")
+    expect(html(<Label>Search</Label>)).not.toContain("label-icon")
   })
 
   test("optional adds a readable (optional) note in regular secondary text", () => {
@@ -161,7 +174,8 @@ describe("Label with a tooltip", () => {
 describe("Label matches components/label.spec.json", () => {
   test("every bound token is a class on its part, the disabled state read from data-disabled", () => {
     const info = new Set(labelInfoClassName.split(" "))
-    const classes = { root: new Set(labelClassName.split(" ")), optional: new Set(labelOptionalClassName.split(" ")), info, hitArea: info }
+    const icon = new Set(labelIconClassName.split(" "))
+    const classes = { root: new Set(labelClassName.split(" ")), optional: new Set(labelOptionalClassName.split(" ")), info, hitArea: info, icon, marker: new Set(labelMarkerClassName.split(" ")) }
     const missing = bindingsFor(labelSpec, {})
       .filter((b) => !classes[b.part as keyof typeof classes]?.has(b.className))
       .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
