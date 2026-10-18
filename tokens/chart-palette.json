@@ -1,13 +1,13 @@
 {
-  "$description": "Chart series order, CVD-optimised by the theme generator (packages/tokens/src/theme.mjs). color-chart-1 through color-chart-8 are role aliases for the hue at each position; chartPalette returns these role names. Gray is excluded (reserved for \"other\" / no data); series 1 is never red, because a single-series chart would read as danger (the generator tries every other start and keeps the best floor over the first 4), and series 1 must reach WCAG 3:1 on background-page and background-surface in both modes; teal, green and orange take a lower light-mode lightness (HUES_LIGHT_L) so they reach 3:1 on the light surface, and teal leads; pink is appended as series 8 after the greedy order; red and green are never adjacent. Order = greedy max-min of the worst-case CIEDE2000 between color-<hue> solids under normal, protan, deutan and tritan vision (Machado 2009, severity 1) in both modes. Achieved floor for the first 4 series: dE00 11.78 (purple vs red) on the OKLCH values, 11.74 on the shipped hex; tested >= 10. Series 5-8 drop to 5.08 / 4.57 / 1.45 / 4.42 (series 8 is pink, nearest to teal; 4.45 on the shipped hex), so use more than 4 series only with labels or patterns.",
+  "$description": "Chart series order, CVD-optimised by the theme generator (packages/tokens/src/theme.mjs). color-chart-1 through color-chart-8 are role aliases for the hue at each position; chartPalette returns these role names. Gray is excluded (reserved for \"other\" / no data). Red is reserved for series 8, after the greedy order. Pink participates in the greedy pool. Series 1 must reach WCAG 3:1 on background-page and background-surface in both modes; teal, green and orange take a lower light-mode lightness (HUES_LIGHT_L) so they reach 3:1 on the light surface, and orange leads. Red and green are never adjacent. Order = greedy max-min of the worst-case CIEDE2000 between color-<hue> solids under normal, protan, deutan and tritan vision (Machado 2009, severity 1) in both modes, with red held last. Achieved floor for the first 4 series: dE00 10.13 on the OKLCH values, 10.18 on the shipped hex; tested >= 10. Series 5-8 drop to 4.57 / 4.42 / 1.45 / 4.72, so use more than 4 series only with labels or patterns.",
   "order": [
-    "teal",
-    "yellow",
-    "red",
-    "purple",
-    "green",
     "orange",
     "blue",
-    "pink"
+    "green",
+    "pink",
+    "yellow",
+    "teal",
+    "purple",
+    "red"
   ]
 }

@@ -186,14 +186,23 @@ test('#0091ce unchanged in both modes', async () => {
 const VISION = { normal: (c) => c, protan: filterDeficiencyProt(1), deutan: filterDeficiencyDeuter(1), tritan: filterDeficiencyTrit(1) };
 const de00 = differenceCiede2000();
 const CHART = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/chart-palette.json'), 'utf8')).order;
-const FIRST4_FLOOR = 10; // required; achieved 11.78 on OKLCH / 11.74 on shipped hex (purple vs red)
+const FIRST4_FLOOR = 10; // required; achieved 10.13 on OKLCH / 10.18 on shipped hex with red last
 
-test('chart-palette.json matches the generator order (8 hues, no gray, pink last, red/green apart)', () => {
+test('chart-palette.json matches the generator order (8 hues, no gray, red last, red/green apart)', () => {
   for (const accent of SAMPLES) assert.deepEqual(generateTheme({ accent }).chart.order, CHART, accent);
   assert.equal(CHART.length, 8);
   assert.ok(!CHART.includes('gray'));
-  assert.equal(CHART.at(-1), 'pink');
+  assert.equal(CHART.at(-1), 'red');
   assert.ok(Math.abs(CHART.indexOf('red') - CHART.indexOf('green')) > 1);
+});
+
+test('red stays last across sample accents and gray tints', () => {
+  assert.equal(CHART.at(-1), 'red');
+  for (const accent of SAMPLES) for (const grayTint of [0, 0.5, 1]) {
+    const order = generateTheme({ accent, 'gray-tint': grayTint }).chart.order;
+    assert.equal(order.at(-1), 'red', `${accent} tint ${grayTint}`);
+    assert.ok(!order.slice(0, 3).includes('red'));
+  }
 });
 
 test('chart series 1 is never red, for every sample accent', () => {
@@ -233,11 +242,11 @@ test('chart series 1 skips a hue under 3:1 on the light surface (yellow), for ev
   }
 });
 
-test('chart-palette.json $description states the generator floor for series 5-8, pink included', () => {
+test('chart-palette.json $description states the generator floor for series 5-8, red included', () => {
   const desc = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/chart-palette.json'), 'utf8')).$description;
   const steps = generateTheme({ accent: SAMPLES[0] }).chart.orderingSteps.filter((s) => s.series >= 5);
   assert.deepEqual(steps.map((s) => s.series), [5, 6, 7, 8]);
-  assert.equal(steps.at(-1).hue, 'pink');
+  assert.equal(steps.at(-1).hue, 'red');
   assert.ok(desc.includes(`Series 5-8 drop to ${steps.map((s) => s.minWorstDE00ToPrevious.toFixed(2)).join(' / ')}`), desc);
 });
 

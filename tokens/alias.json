@@ -100,6 +100,48 @@
       "info": {
         "$type": "color",
         "$value": "{color.background.blue}"
+      },
+      "chart": {
+        "1": {
+          "$type": "color",
+          "$value": "{color.background.orange}",
+          "$description": "Soft area fill for chart series 1, following the chart palette."
+        },
+        "2": {
+          "$type": "color",
+          "$value": "{color.background.blue}",
+          "$description": "Soft area fill for chart series 2, following the chart palette."
+        },
+        "3": {
+          "$type": "color",
+          "$value": "{color.background.green}",
+          "$description": "Soft area fill for chart series 3, following the chart palette."
+        },
+        "4": {
+          "$type": "color",
+          "$value": "{color.background.pink}",
+          "$description": "Soft area fill for chart series 4, following the chart palette."
+        },
+        "5": {
+          "$type": "color",
+          "$value": "{color.background.yellow}",
+          "$description": "Soft area fill for chart series 5, following the chart palette."
+        },
+        "6": {
+          "$type": "color",
+          "$value": "{color.background.teal}",
+          "$description": "Soft area fill for chart series 6, following the chart palette."
+        },
+        "7": {
+          "$type": "color",
+          "$value": "{color.background.purple}",
+          "$description": "Soft area fill for chart series 7, following the chart palette."
+        },
+        "8": {
+          "$type": "color",
+          "$value": "{color.background.red}",
+          "$description": "Soft area fill for chart series 8, following the chart palette."
+        }
       }
     },
     "text": {
@@ -306,6 +348,11 @@
       }
     },
     "border": {
+      "chart-marker": {
+        "$type": "color",
+        "$value": "{_derived.chart.marker-border}",
+        "$description": "White border of inspected chart points in both modes, requested by Joey on 2026-10-16."
+      },
       "DEFAULT": {
         "$type": "color",
         "$value": "{_derived.neutral.border}"
@@ -533,14 +580,14 @@
       "$description": "Solid fill for chart series, status dots, avatars. Text on it only with color-text-on-pink."
     },
     "chart": {
-      "1": { "$type": "color", "$value": "{color.teal}", "$description": "Chart series 1. Follows the first hue in chart-palette.json; use chartPalette to keep this order." },
-      "2": { "$type": "color", "$value": "{color.yellow}", "$description": "Chart series 2. Follows the second hue in chart-palette.json; use chartPalette to keep this order." },
-      "3": { "$type": "color", "$value": "{color.red}", "$description": "Chart series 3. Follows the third hue in chart-palette.json; use chartPalette to keep this order." },
-      "4": { "$type": "color", "$value": "{color.purple}", "$description": "Chart series 4. Follows the fourth hue in chart-palette.json; use chartPalette to keep this order." },
-      "5": { "$type": "color", "$value": "{color.green}", "$description": "Chart series 5. Follows the fifth hue in chart-palette.json; use chartPalette to keep this order." },
-      "6": { "$type": "color", "$value": "{color.orange}", "$description": "Chart series 6. Follows the sixth hue in chart-palette.json; use chartPalette to keep this order." },
-      "7": { "$type": "color", "$value": "{color.blue}", "$description": "Chart series 7. Follows the seventh hue in chart-palette.json; use chartPalette to keep this order." },
-      "8": { "$type": "color", "$value": "{color.pink}", "$description": "Chart series 8. Follows the eighth hue in chart-palette.json; use chartPalette to keep this order." }
+      "1": { "$type": "color", "$value": "{color.orange}", "$description": "Chart series 1. Follows the first hue in chart-palette.json; use chartPalette to keep this order." },
+      "2": { "$type": "color", "$value": "{color.blue}", "$description": "Chart series 2. Follows the second hue in chart-palette.json; use chartPalette to keep this order." },
+      "3": { "$type": "color", "$value": "{color.green}", "$description": "Chart series 3. Follows the third hue in chart-palette.json; use chartPalette to keep this order." },
+      "4": { "$type": "color", "$value": "{color.pink}", "$description": "Chart series 4. Follows the fourth hue in chart-palette.json; use chartPalette to keep this order." },
+      "5": { "$type": "color", "$value": "{color.yellow}", "$description": "Chart series 5. Follows the fifth hue in chart-palette.json; use chartPalette to keep this order." },
+      "6": { "$type": "color", "$value": "{color.teal}", "$description": "Chart series 6. Follows the sixth hue in chart-palette.json; use chartPalette to keep this order." },
+      "7": { "$type": "color", "$value": "{color.purple}", "$description": "Chart series 7. Follows the seventh hue in chart-palette.json; use chartPalette to keep this order." },
+      "8": { "$type": "color", "$value": "{color.red}", "$description": "Chart series 8. Follows the eighth hue in chart-palette.json; use chartPalette to keep this order." }
     },
     "danger": {
       "$type": "color",

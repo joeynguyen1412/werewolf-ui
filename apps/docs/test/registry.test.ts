@@ -65,13 +65,22 @@ describe.each(items)("@werewolf/$name", (item) => {
     expect(new Set((item.dependencies ?? []).map(packageName))).toEqual(imported)
   })
 
-  test("declares every registry file it imports", () => {
-    const local = item.files.flatMap((f) => importsOf(f.content)).filter((s) => s.startsWith("@/registry/werewolf/"))
-    const names = local.map((s) => (s === "@/registry/werewolf/lib/utils" ? "utils" : path.basename(s)))
-    // Every component also installs the tokens its classes read.
-    const expected = [...names, ...(item.type === "registry:ui" ? ["tokens"] : [])].map((n) => registryItemUrl(n))
+  test("declares every external registry item and bundles every internal import", () => {
+    const files = new Set(item.files.map(file => file.path))
+    const names: string[] = []
+    for (const file of item.files) for (const specifier of importsOf(file.content)) {
+      if (!specifier.startsWith("@/registry/werewolf/") && !specifier.startsWith(".")) continue
+      const source = specifier.startsWith("@/") ? specifier.slice(2) : path.posix.normalize(path.posix.join(path.posix.dirname(file.path), specifier))
+      const candidates = [source, `${source}.ts`, `${source}.tsx`, `${source}/index.ts`, `${source}/index.tsx`]
+      if (candidates.some(candidate => files.has(candidate))) continue
+      // Relative helper imports must be bundled with their importer, never silently ignored.
+      expect(specifier.startsWith("."), `${item.name}: missing bundled module ${specifier} from ${file.path}`).toBe(false)
+      const owner = items.find(candidate => candidate.files.some(owned => candidates.includes(owned.path)))
+      expect(owner, `${item.name}: no registry owner for ${specifier}`).toBeDefined()
+      if (owner) names.push(owner.name)
+    }
+    const expected = [...names, ...(item.type === "registry:ui" ? ["tokens"] : [])].map(name => registryItemUrl(name))
     expect(new Set(item.registryDependencies ?? [])).toEqual(new Set(expected))
-    for (const name of names) expect(items.map((i) => i.name)).toContain(name)
   })
 
   if (item.type === "registry:ui") {

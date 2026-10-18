@@ -11,6 +11,7 @@ import bottomNavSpec from "@/specs/bottom-nav.spec.json"
 import buttonSpec from "@/specs/button.spec.json"
 import calendarSpec from "@/specs/calendar.spec.json"
 import cardSpec from "@/specs/card.spec.json"
+import chartSpec from "@/specs/chart.spec.json"
 import checkboxSpec from "@/specs/checkbox.spec.json"
 import colorPickerSpec from "@/specs/color-picker.spec.json"
 import comboboxSpec from "@/specs/combobox.spec.json"
@@ -67,6 +68,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   button: buttonSpec as ComponentSpec,
   calendar: calendarSpec as ComponentSpec,
   card: cardSpec as ComponentSpec,
+  chart: chartSpec as ComponentSpec,
   checkbox: checkboxSpec as ComponentSpec,
   "color-picker": colorPickerSpec as ComponentSpec,
   combobox: comboboxSpec as ComponentSpec,

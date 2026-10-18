@@ -1287,6 +1287,71 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Ten typed chart forms with responsive geometry, inspection and an accessible data table.",
+      "categories": [
+        "Data display"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/table"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/chart.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/chart/cartesian.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/chart/geometry.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/chart/interaction.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/chart/matrices.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/chart/model-validation.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/chart/model.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/chart/parts.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/chart/plot-shared.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/chart/plot.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/chart/timeline.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/chart/types.ts",
+          "type": "registry:lib"
+        }
+      ]
     }
   ]
 }

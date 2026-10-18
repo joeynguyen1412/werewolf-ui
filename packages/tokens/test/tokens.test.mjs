@@ -70,14 +70,15 @@ for (const [name, accent] of Object.entries(SEEDS)) {
         'color-border-material-edge', 'color-overlay-highlight-on-material'];
       const gloss = ['accent', 'danger'].flatMap((s) => [`color-overlay-highlight-on-${s}`, `color-overlay-shade-on-${s}`]);
       const chart = CHART.map((_, i) => `color-chart-${i + 1}`);
-      const all = [...core, ...hue, ...status, ...onStatus, ...states, ...gloss, ...material, ...chart];
+      const all = [...core, ...hue, ...status, ...onStatus, ...states, ...gloss, ...material, "color-border-chart-marker", ...chart, ...CHART.map((_, i) => `color-background-chart-${i + 1}`)];
       for (const k of all) assert.ok(t[k], `${mode}: missing ${k}`);
       // 26 core + 45 hue = 71, plus 12 status aliases, 6 on-status foregrounds, and 12 for disabled, glass and
       // solid hover/pressed overlays = 101, plus 4 gloss layers (highlight and shade on accent and danger) = 105, plus
       // the info set (solid, soft fill, border, text, text-on, icon-on, hover-on, pressed-on) = 113, minus the 2 old
       // glass colors, plus the 5 material colors = 116 color tokens per mode. Wave 1 adds eight chart role aliases.
       const colorNames = Object.keys(t).filter((k) => k.startsWith('color-'));
-      assert.equal(colorNames.length, 124, `${mode}: color token count`);
+      assert.equal(colorNames.length, 133, `${mode}: color token count`);
+      assert.equal(t["color-border-chart-marker"], "#ffffff");
       assert.deepEqual(new Set(colorNames), new Set(all), `${mode}: unexpected color tokens`);
       assert.ok(!Object.keys(t).some((k) => k.startsWith('_derived')), 'internal tokens leaked');
 
@@ -134,6 +135,7 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       assert.deepEqual(chartPalette, chart.map((_, i) => `color-chart-${i + 1}`));
       for (const [i, hue] of CHART.entries()) {
         assert.equal(t[`color-chart-${i + 1}`], t[`color-${hue}`], `${mode}: chart ${i + 1} aliases ${hue}`);
+        assert.equal(t[`color-background-chart-${i + 1}`], t[`color-background-${hue}`]);
       }
       assert.ok(!CHART.includes('gray'));
       assert.ok(Math.abs(CHART.indexOf('red') - CHART.indexOf('green')) > 1, 'red and green must not be adjacent');

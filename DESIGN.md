@@ -151,7 +151,7 @@ Values (dark / light). Hue values do not depend on the accent (any seed gives th
 
 `color-text-on-<hue>` (text on the solid, used by the solid Avatar fallback) is white or `#0a0a0a`, whichever contrasts more: `#0a0a0a` for red, orange, yellow, green, teal, blue and pink; white for gray and purple. Lowest ratio 4.53 (red), tested >= 4.5 in both modes. There is no `color-icon-on-<hue>`.
 
-Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status tokens (5.3) add 16 names (4 statuses x 4 properties). The 8 on-status tokens (5.3) bring the total to 95; the solid overlays (5.6) and the disabled tokens (5.8) add 12 more, 107; the gloss layers (5.6) add 4, 111; the material colors (5.8) add 5, 116; chart series aliases add 8, 124 in all.
+Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status tokens (5.3) add 16 names (4 statuses x 4 properties). The 8 on-status tokens (5.3) bring the total to 95; the solid overlays (5.6) and the disabled tokens (5.8) add 12 more, 107; the gloss layers (5.6) add 4, 111; the material colors (5.8) add 5, 116; chart series aliases add 8 and their soft background aliases add 8, 132. The chart marker border adds one, 133 in all.
 
 Do:
 - Badge or banner: `color-background-<hue>` + `color-text-<hue>`, plus `color-border-<hue>` if it needs an outline. This pair always reaches 4.5:1.
@@ -309,13 +309,15 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 
 ### 5.7 Charts
 
-- Use `chartPalette` in its order: teal, yellow, red, purple, green, orange, blue, pink. It returns `color-chart-1` through `color-chart-8`; each role alias follows the hue in the same position in `tokens/chart-palette.json`. Use these chart roles instead of UI hue names. Series 1 is never red (a single-series chart would read as danger) and must reach 3:1 on `color-background-page` and `color-background-surface` in both modes (teal, green and orange take a lower light-mode lightness so they reach 3:1 on the light surface; yellow stays under it and is never series 1); the generator picks the start that keeps the best floor over the first 4. JSON exports the role names with their values; Swift and Kotlin export the matching `colorChartN` values.
+- Use `chartPalette` in its order: orange, blue, green, pink, yellow, teal, purple, red. It returns `color-chart-1` through `color-chart-8`; each role alias follows the hue in the same position in `tokens/chart-palette.json`. Use these chart roles instead of UI hue names. Red is reserved for series 8 (Joey, 2026-10-16). Series 1 is never red (a single-series chart would read as danger) and must reach 3:1 on `color-background-page` and `color-background-surface` in both modes (teal, green and orange take a lower light-mode lightness so they reach 3:1 on the light surface; yellow stays under it and is never series 1); the generator picks the start that keeps the best floor over the first 4. JSON exports the role names with their values; Swift and Kotlin export the matching `colorChartN` values.
+- `color-background-chart-1` through `color-background-chart-8` reference the existing soft hue backgrounds in the same palette order (approved 2026-10-16). Use them for area fills, optionally fading to the surface with an opaque gradient. They add no independent color ramp. Chart SVG corners use `radius-inner`; stacked bars round only their outer perimeter.
+- Joey requests outline-free data lines and bars on 2026-10-16. Inspected line and area points retain their series fill with a 2px `color-border-chart-marker` border, white in both themes, and `drop-shadow-low`. The same treatment keeps isolated observations visible. Keyboard inspection retains the plot focus frame and tooltip.
 - The chart aliases keep a stable role name while their hue value follows `tokens/chart-palette.json`; they are not an independent color solver.
 - Gray is not in the palette. It is reserved for "Other" and "No data".
 - Red and green are never adjacent.
-- The order is a greedy max-min of worst-case CIEDE2000 between solids under normal, protan, deutan and tritan simulation (Machado 2009, severity 1), both modes.
-- First 4 series: min dE2000 11.78 on the OKLCH values (11.74 on the shipped hex). The test requires at least 10.
-- Series 5, 6, 7 drop to 5.08, 4.57, 1.45. A chart with more than 4 series must use direct labels or patterns, not color alone.
+- Red is held last; pink joins the greedy pool. The remaining order is a greedy max-min of worst-case CIEDE2000 between solids under normal, protan, deutan and tritan simulation (Machado 2009, severity 1), both modes.
+- First 4 series: min dE2000 10.13 on the OKLCH values (10.18 on the shipped hex). The test requires at least 10.
+- Series 5, 6, 7, 8 drop to 4.57, 4.42, 1.45, 4.72. A chart with more than 4 series must use direct labels or patterns, not color alone.
 - Don't reorder the palette or pick chart colors by hand. Don't put labels on top of series fills (text on a solid).
 
 ### 5.8 Disabled and material
@@ -369,6 +371,8 @@ Elevation in dark comes from three things together, because a black shadow can b
 - **An edge.** Every dark level ends with the same layer, `inset 0px 1px 0px 0px #ffffff1a`: a 1px line of white at 10% along the inside of the top edge, as if lit from above. It is part of the token, so every component with a `shadow-*` class gets it with no change. It is inset, so it sits inside the layer's own border (or ring) and never draws a second outline beside it. Light has no edge: the border does that job there.
 
 Light uses two layers at every level: tight contact and soft spread. Dark values are unchanged.
+
+The `drop-shadow-low/med/high` utilities apply the same role's outer shadow layers to an SVG silhouette. They omit inset edges and derive their filters from the existing shadow tokens; they add no public shadow roles.
 
 The edge can be turned off on one element. In the Tailwind output the `shadow-*` utilities draw the mode's drop shadow plus `var(--werewolf-shadow-edge, <the mode's edge>)`. Setting `--werewolf-shadow-edge` on an element replaces that element's edge (it is not inherited, so a menu inside it keeps its own): `gloss-on-*` sets it to `0 0 #0000` because the glossy Button draws its own edges, and so do the `material-*` utilities (7.2), which draw their own edge and top highlights; their solid fallbacks drop those highlights and hand the edge back to `shadow-*`. Plain CSS that reads `var(--shadow-med)` gets the whole token, edge included.
 

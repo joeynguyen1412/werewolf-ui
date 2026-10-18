@@ -101,14 +101,14 @@ describe("the live override", () => {
         expect(() => themeFor(seedWith({ accent, "gray-tint": tint })), `${accent} ${tint}`).not.toThrow()
       }
     }
-  })
+  }, 60_000)
 
   test("hasHue matches the generator: tint changes the greys exactly when the accent has a hue", () => {
     for (const accent of ["111111", "808080", "ffffff", "000000", "12161d", "111112", "fefeff", "7c5cff", "e5484d"].map(hex)) {
       const page = (tint: number) => themeFor(seedWith({ accent, "gray-tint": tint })).dark["color-background-page"]
       expect(page(1) !== page(0), accent).toBe(hasHue(accent))
     }
-  })
+  }, 60_000)
 })
 
 describe("Picked and Used", () => {

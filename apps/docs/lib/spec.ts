@@ -66,17 +66,18 @@ export const STATE_VARIANT: Record<string, string> = {
   completed: "data-completed:",
 }
 
-// Parts rendered in a portal (a Popover or Sheet panel), outside the root that carries the state attribute. The
-// component copies the attribute onto the part, so the state reads it on the part itself: data-disabled:, not in-.
+// Portal content copies state onto itself; Chart's plot owns its pending attribute independently of the figure.
+// These parts read their state directly: data-disabled: or data-pending:, not an ancestor selector.
 // A state that only has a safe native selector on one part: NumberInput's input is a real <input>, where :read-only
 // means the readOnly attribute. This wins over stateAttributes for that part.
 export const STATE_PART_VARIANT: Record<string, Record<string, string>> = {
   "read-only": { input: "read-only:" },
 }
 
-const PORTALED_PARTS = new Set(["content"])
+const STATE_OWNER_PARTS = new Set(["content", "plot"])
 
 const PART_VARIANT: Record<string, string> = {
+  plot: "",
   root: "",
   icon: "[&_svg]:",
   // Rating's token colors and states apply to the SVG itself, within each independently stateful star slot.
@@ -361,7 +362,7 @@ export function classFor({
     : native
       ? native
       : stateAttribute
-      ? `${part === "root" || PART_VARIANT[part] !== "" || PORTALED_PARTS.has(part) ? "" : "in-"}${stateAttribute}:`
+      ? `${part === "root" || PART_VARIANT[part] !== "" || STATE_OWNER_PARTS.has(part) ? "" : "in-"}${stateAttribute}:`
       : states.map((s) => `${WRAPPER_PARTS.has(part) ? "has-" : ""}${STATE_VARIANT[s]}`).join("")
   return `${motion}${stateVariant}${PART_VARIANT[part]}${utilityFor(property, token)}`
 }

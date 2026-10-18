@@ -233,17 +233,15 @@ export const HUES = {
 // 0.0025 step that reaches WCAG 3:1 against background-surface and background-sunken (WCAG 1.4.11) for every sample
 // accent and gray-tint. Dark mode keeps HUES.
 export const HUES_LIGHT_L = { orange: 0.6575, green: 0.6225, teal: 0.6275 };
-// Gray is not a series ("other / no data"). Pink joins after the greedy order as series 8 (Designer, 2026-10-05):
-// in the greedy pool it would take series 3 and reshuffle the tested first 4.
-export const CHART_EXCLUDE = ['gray', 'pink'];
-export const CHART_TAIL = ['pink'];
-// Series 1 is the color of every single-series chart. Red reads as danger there, so the order never starts with it
-// (Joey, 2026-10-15). The start is the allowed hue whose greedy order keeps the best floor over the first 4 series;
-// red is still placed by the same max-min rule from series 2 on.
+// Gray is not a series ("other / no data"). Red is reserved for the last position (Joey, 2026-10-16).
+// Pink participates in the greedy pool so the first four non-red series retain the required CVD floor.
+export const CHART_EXCLUDE = ['gray', 'red'];
+export const CHART_TAIL = ['red'];
+// Keep the first-series exclusion explicit as well as reserving red for the tail.
 export const CHART_NOT_FIRST = ['red'];
 // Series 1 also has to read as a graphic on the surfaces: WCAG 3:1 against background-page and background-surface
 // in both modes (Designer, 2026-10-15). A hue whose solid misses that in either mode is skipped as the start, the
-// same way red is; it is still placed from series 2 on.
+// same way an excluded hue is; a low-contrast hue can still appear after series 1.
 export const CHART_FIRST_MIN_CONTRAST = 3;
 export const CHART_FIRST_BACKGROUNDS = ['page', 'surface'];
 const CHART_FLOOR_SERIES = 4;

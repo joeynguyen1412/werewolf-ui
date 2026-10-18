@@ -1059,6 +1059,34 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - The BottomNav counter is an explicit exception to the soft Badge rule: solid danger with text-on-danger and radius-full, scoped to this component. Standalone Badge variants stay unchanged.
 - The playground puts count after all other controls and disables it when badges are off, retaining its value. Playground and examples share a 393px mobile canvas. The Props panel sits below the canvas; smaller documentation cells scroll the canvas horizontally instead of compressing it. Each example owns its current destination, prevents fragment navigation and prints the same state and handlers in its copied code.
 
+## 2026-10-16: Chart design and dashboard scope (Joey; implementation pending review)
+
+- Joey approves the [Chart design](specs/2026-10-16-chart-design.md) and authorizes implementation: one typed Chart API covering line, area, bar, sparkline, composition, donut, funnel, timeline, cohort and uptime. Seven dashboard examples include their supporting tables; separate table templates remain outside scope.
+- Chart is handwritten with an independent API, native SVG geometry and semantic data views. It consumes color-chart-1 through color-chart-8 in chartPalette order. Area uses token-colored patterns and cohort uses increasing pattern density on neutral surfaces. No sequential lightness scale, arbitrary alpha fill, public token or chart dependency is added.
+- Joey chooses light motion for tooltip, legend and pending interaction only. Chart geometry and values appear immediately; no trace, count-up or path morphing. Keyboard inspection is immediate and reduced motion is respected.
+- Reuse DataTrend merged in #169 unchanged: optional icon, label, value, trend, change and comparison. Up is success, down danger, flat neutral, without a tone override. Chart series colors do not change that contract.
+- Registry, draft spec, docs/playground, original dashboard samples and regression checks are part of the same draft PR. The component spec stays draft and agents do not merge.
+
+
+## 2026-10-16: red is the final chart series (Joey; pending review)
+
+- Joey asks to keep red out of the first three chart colors, then explicitly places it last. Reserve red for series 8 and include pink in the greedy pool. The resulting order is orange, blue, green, pink, yellow, teal, purple, red. This supersedes the previous pink-last order.
+- The existing max-min selection produces a first-four CVD floor of dE00 10.13 on OKLCH and 10.18 on the shipped hex. The required threshold stays at 10, and series 1 retains the 3:1 page and surface contrast requirement in both modes. Red and green remain separated. More than four series still require labels or patterns.
+- Update chart-palette.json and the eight chart-role alias references together. No hue value, public token name or status role changes; explicit danger and blocked states remain red.
+
+
+## 2026-10-16: Soft chart backgrounds and presentation revision (Joey)
+
+- Approved `color-background-chart-1..8`, referencing existing soft hue backgrounds in palette order. Custom portable chart orders map both solid and background roles without mutating inputs. There are 132 public color tokens per mode.
+- Red remains the final series. Normal lines use quiet continuous strokes; comparison lines keep dashes. Area uses soft opaque fills. More than four series retain distinguishing patterns.
+- SVG marks follow the theme radius; stacked bar joints stay square and the group perimeter rounds. Tooltips stay compact near the inspected mark. Dashboard cards remove repeated titles and use the available width. No drawing or number animation.
+
+## 2026-10-16: White chart point rings and outline-free lines and bars (Joey; pending review)
+
+- Joey requests white 2px borders and a light shadow on inspected line points, and removes outlines around data lines and bars. Line and area points retain the series fill; isolated observations use the same treatment. The plot focus frame and inspected values remain available to keyboard users.
+- Add color-border-chart-marker, referencing an internal white value in both themes, for 133 public color tokens per mode. This supersedes the previous backing-contour presentation. Palette order, hue math and contrast/CVD thresholds stay unchanged.
+- Add drop-shadow-low/med/high utilities derived from the existing shadow roles' outer layers for SVG silhouettes. These omit inset edges and introduce no public shadow token or dependency.
+
 ## 2026-10-16: Pro price bands and later Pro items (Joey)
 
 - Joey approves the Pro pricing approach: a one-time license key with no subscription. The price set here is replaced by the 2026-10-17 entry.
@@ -1087,3 +1115,38 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - `packages/cli/scripts/pro-guard.mjs` scans every tracked file and fails on a path segment `pro`, `pro-*`, `werewolf-pro` or `werewolf-pro-*`, the SPDX identifier `LicenseRef-Werewolf-Pro` (every Pro source file must carry it), the Pro namespace `@werewolf-pro/` (placeholder, change both here and in the guard when Joey names it), a registry or manifest item with `meta.pro` or a `license` other than MIT, and a `components.json` registry named or hosted as Pro. Markdown under `docs/` and at the root is exempt, because proposals, decisions and landing copy describe Pro without shipping it.
 - `packages/cli/test/pro-guard.test.mjs` packs `werewolf-ui`, unpacks the tarball and scans every file with no exemption, then adds a Pro item to the unpacked manifest to prove the scan fails. It runs in `npm test` and the pre-push hook.
 - New workflow **Pro guard** runs automatically on every pull request and push to `main`. This is an exception to the 2026-10-14 rule that CI runs only by hand: it needs no install and runs in seconds. Making it a required check on `main` is a branch protection setting for Joey.
+
+## 2026-10-18: Chart ships chart forms only; dashboard screens move to Pro (Joey; pending review)
+
+- Joey asks that the Chart PR (#173) keep only the ten chart forms, their variants and the playground. The seven dashboard screens (activity, audience, business, conversion, assets, delivery, operations) and their copied standalone source leave this repository.
+- The screens move unchanged, apart from consumer import paths, to the private Pro repository as one page block with its illustrative data. This supersedes the 2026-10-16 decision that seven dashboard examples ship with Chart. Chart examples keep original illustrative data.
+- Pro is not decided (it starts only if the pre-sale meets its target), so the screens wait there without a public release.
+
+## 2026-10-18: Chart UI audit fixes (Joey; pending review)
+
+Joey asks to fix the high and medium findings of the Chart UI audit in #173 and to record the design changes. These supersede the matching parts of the 2026-10-16 Chart entries.
+
+- Cohort: the five bands are a halftone of chart series 1 on the neutral cell. Dot radius grows with each band, so higher retention reads as more ink; unobserved cells stay unfilled with a dashed edge. The previous soft-fill pattern with surface dots made every band look the same. Still no sequential lightness scale, color alpha or new token.
+- Funnel: every stage uses series 1. Stages are one measure, and per-stage hues read as categories (the eighth would be red, which reads as danger).
+- Value domain: when the caller passes no domain and the chart shows axes, the derived domain extends outward to whole tick steps, so the highest and lowest marks sit on labeled ticks instead of touching the plot edge. Tick count follows the axis length (about 48px per label vertically, 80px horizontally). Axis labels use compact locale notation (1.2M) unless formatValue is supplied and are never cut with an ellipsis. Sparklines and compact bars keep the exact data range.
+- Time scales without formatX show short UTC dates in the axis, tooltip and data table, never epoch milliseconds. UTC keeps server and client renders identical.
+- Area fills are the flat soft series alias instead of a gradient to the surface color, so they match any background. Patterns and the donut center no longer paint the surface color.
+- Timeline, cohort and uptime size to their rows when no height is given; a height fixes the timeline and caps cohort and uptime, which then scroll. Uptime rows share one horizontal scroller so the same period lines up in every row, keep 8px readable cells and add a 44px row target that picks the period under the pointer.
+- Bars: each bar group is one hit band across the whole value axis, so short bars are easy to hit on touch. The gaps between groups still dismiss inspection. In horizontal bars, Up and Down move between rows and Left and Right between series.
+- A focused plot keeps its focus ring while the mouse moves (WCAG 2.4.7); hover still never adds an inspection contour. The tooltip has a transparent border for forced colors.
+- Category labels: vertical bar labels center on their bars, horizontal bars label every row that fits a line of text, and the last label never crowds the previous kept one. Signed vertical bars draw the solid baseline at zero. Shares and conversions show at most one decimal; uptime availability keeps two, so 99.96% never reads as 100%.
+- Composition and donut: the inspected part (hover, touch or keyboard) grows above the others. A composition part stands 4px taller on each side of the track; a donut sector extends 4px outward and draws above its neighbors. The change is immediate, like the other inspection states; the plot keeps that margin so nothing shifts.
+
+## 2026-10-18: Modern chart presentation (Joey; pending review)
+
+Joey finds the chart presentation dated and asks for a cleaner, modern look. Joey chose three changes that supersede earlier chart decisions; the rest follows from them. Palette order, hues, contrast thresholds and tokens are unchanged.
+
+- Area fills fade from the series color at `opacity-subtle` to transparent (Joey chose this over the flat soft fill). This is an SVG gradient stop, not a color-alpha utility; it supersedes "soft opaque fills" from 2026-10-16. Overlapping areas now stay readable.
+- Cohort uses a one-hue heat scale: series 1 grows stronger with each band, from 0.08 to 0.56 fill opacity, so primary text on the strongest cell keeps contrast in both themes. This supersedes "no sequential lightness scale" (2026-10-16) and the halftone from the audit fixes. Unobserved cells stay empty with a dashed edge.
+- Uptime and timeline use solid status colors without in-cell patterns, dashes or outlines. Non-color cues live in the status text under each timeline label, the legend icons, the tooltip and the data table; unknown uptime periods are empty cells with a dashed edge. This supersedes the per-cell CVD patterns.
+- Lines and area edges are monotone cubic curves: smooth, but they never overshoot a value or add a peak between observations.
+- Grid lines are dashed and quiet. The baseline uses the grid color, and turns firm only when the domain is signed.
+- Bars are slim (62% of the category, at most 28px each or 44px per stack) with a 2px gap inside a group, and round only their value end: bars run past zero and a half-plane clip cuts them flat at the baseline. The hit band stays at least 80% of the category.
+- Composition is a 12px bar of separate rounded parts with 2px gaps; the donut ring is thicker (inner radius 68%) with 2px gaps between sectors and a "Total" caption. Neither draws outlines.
+- Part labels are one line each: color dot, name, amount, share. Funnel rows show name and conversion, a bar on a neutral track scaled to the first stage, then amount and share; the separate statistics grid is gone.
+- Legend keys are compact: a short stroke for lines (keeping comparison dashes), a small swatch for filled marks, a status swatch with its icon for timeline and uptime. Legend text is secondary; hidden series are tertiary and struck through.
