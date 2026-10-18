@@ -1092,3 +1092,17 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Joey asks that the Chart PR (#173) keep only the ten chart forms, their variants and the playground. The seven dashboard screens (activity, audience, business, conversion, assets, delivery, operations) and their copied standalone source leave this repository.
 - The screens move unchanged, apart from consumer import paths, to the private Pro repository as one page block with its illustrative data. This supersedes the 2026-10-16 decision that seven dashboard examples ship with Chart. Chart examples keep original illustrative data.
 - Pro is not decided (it starts only if the pre-sale meets its target), so the screens wait there without a public release.
+
+## 2026-10-18: Chart UI audit fixes (Joey; pending review)
+
+Joey asks to fix the high and medium findings of the Chart UI audit in #173 and to record the design changes. These supersede the matching parts of the 2026-10-16 Chart entries.
+
+- Cohort: the five bands are a halftone of chart series 1 on the neutral cell. Dot radius grows with each band, so higher retention reads as more ink; unobserved cells stay unfilled with a dashed edge. The previous soft-fill pattern with surface dots made every band look the same. Still no sequential lightness scale, color alpha or new token.
+- Funnel: every stage uses series 1. Stages are one measure, and per-stage hues read as categories (the eighth would be red, which reads as danger).
+- Value domain: when the caller passes no domain and the chart shows axes, the derived domain extends outward to whole tick steps, so the highest and lowest marks sit on labeled ticks instead of touching the plot edge. Tick count follows the axis length (about 48px per label vertically, 80px horizontally). Axis labels use compact locale notation (1.2M) unless formatValue is supplied and are never cut with an ellipsis. Sparklines and compact bars keep the exact data range.
+- Time scales without formatX show short UTC dates in the axis, tooltip and data table, never epoch milliseconds. UTC keeps server and client renders identical.
+- Area fills are the flat soft series alias instead of a gradient to the surface color, so they match any background. Patterns and the donut center no longer paint the surface color.
+- Timeline, cohort and uptime size to their rows when no height is given; a height fixes the timeline and caps cohort and uptime, which then scroll. Uptime rows share one horizontal scroller so the same period lines up in every row, keep 8px readable cells and add a 44px row target that picks the period under the pointer.
+- Bars: each bar group is one hit band across the whole value axis, so short bars are easy to hit on touch. The gaps between groups still dismiss inspection. In horizontal bars, Up and Down move between rows and Left and Right between series.
+- A focused plot keeps its focus ring while the mouse moves (WCAG 2.4.7); hover still never adds an inspection contour. The tooltip has a transparent border for forced colors.
+- Category labels: vertical bar labels center on their bars, horizontal bars label every row that fits a line of text, and the last label never crowds the previous kept one. Signed vertical bars draw the solid baseline at zero. Shares and conversions show at most one decimal; uptime availability keeps two, so 99.96% never reads as 100%.

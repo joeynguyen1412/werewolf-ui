@@ -55,9 +55,39 @@ export function chartFormatter(props: ChartProps): ChartFormatter {
   return value => formatter.format(value)
 }
 
+function dateFormatter(locale: string | undefined): Intl.DateTimeFormat {
+  // UTC keeps server and client renders identical; pass formatX for another zone or format.
+  const options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", timeZone: "UTC" }
+  try {
+    return new Intl.DateTimeFormat(locale ?? "en", options)
+  } catch {
+    return new Intl.DateTimeFormat("en", options)
+  }
+}
+
+/** Formats numeric x positions: formatX when supplied, otherwise a short UTC date for time scales. */
+export function chartXFormatter(props: ChartCartesianProps | ChartTimelineProps, format: ChartFormatter): (value: number) => string {
+  if (props.formatX) return props.formatX
+  if (props.type !== "timeline" && props.xScale === "time") {
+    const date = dateFormatter(props.locale)
+    return value => date.format(value)
+  }
+  return value => format(value, "x")
+}
+
+/** Axis tick labels: formatValue when supplied, otherwise a compact locale number that never needs truncation. */
+export function chartAxisFormatter(props: ChartProps): ChartFormatter {
+  if (props.formatValue) return props.formatValue
+  const formatter = numberFormatter(props.locale, { notation: "compact", maximumFractionDigits: 1 })
+  return value => formatter.format(value)
+}
+
+// Availability needs two decimals: 99.96% must not read as 100%. Other shares show one.
+export const percentDigits = (props: ChartProps) => (props.type === "uptime" ? 2 : 1)
+
 function percentage(props: ChartProps, value: number | null, labels: ChartLabels): string {
   if (value === null || !Number.isFinite(value)) return labels.missing
-  return numberFormatter(props.locale, { style: "percent", maximumFractionDigits: 2 }).format(value / PERCENT_MAX)
+  return numberFormatter(props.locale, { style: "percent", maximumFractionDigits: percentDigits(props) }).format(value / PERCENT_MAX)
 }
 
 function measurement(value: number | null | undefined, format: ChartFormatter, id: string, labels: ChartLabels): string {
@@ -93,7 +123,7 @@ function cartesianTable(props: ChartCartesianProps, format: ChartFormatter, labe
 
 function axisValue(value: number | undefined, props: ChartCartesianProps | ChartTimelineProps, format: ChartFormatter, labels: ChartLabels): string {
   if (value === undefined || !Number.isFinite(value)) return labels.missing
-  return props.formatX ? props.formatX(value) : format(value, "x")
+  return chartXFormatter(props, format)(value)
 }
 
 function partRates(props: ChartPartsProps, index: number, labels: ChartLabels): string[] {

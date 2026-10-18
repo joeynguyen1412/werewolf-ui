@@ -32,10 +32,16 @@ export function moveChartInspection({ chart, current, key, rows, columns, visibl
     if (key === "ArrowUp") row--
     if (key === "ArrowDown") row++
   } else if (visible.length > 0) {
-    if (key === "ArrowLeft") row--
-    if (key === "ArrowRight") row++
-    if (key === "ArrowUp") series = visible[clamp(visible.indexOf(series) - 1, visible.length)]
-    if (key === "ArrowDown") series = visible[clamp(visible.indexOf(series) + 1, visible.length)]
+    // Arrows follow the screen: rows run down the page in horizontal bars, so Up and Down move between them.
+    const horizontal = chart.type === "bar" && chart.orientation === "horizontal"
+    const previousRow = horizontal ? "ArrowUp" : "ArrowLeft"
+    const nextRow = horizontal ? "ArrowDown" : "ArrowRight"
+    const previousSeries = horizontal ? "ArrowLeft" : "ArrowUp"
+    const nextSeries = horizontal ? "ArrowRight" : "ArrowDown"
+    if (key === previousRow) row--
+    if (key === nextRow) row++
+    if (key === previousSeries) series = visible[clamp(visible.indexOf(series) - 1, visible.length)]
+    if (key === nextSeries) series = visible[clamp(visible.indexOf(series) + 1, visible.length)]
   } else {
     if (key === "ArrowLeft" || key === "ArrowUp") row--
     if (key === "ArrowRight" || key === "ArrowDown") row++

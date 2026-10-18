@@ -148,17 +148,24 @@ const SAMPLE_COLOR = hexColor("7c5cff")
 
 function chartPreview(v: Values): JsxNode {
   const type = String(v.type || "line")
+  // Props at their spec default are left out, so each chart type keeps its own default (sparkline height,
+  // legend and table) and the copied code shows only what was changed.
+  const height = Number(v.height) || 256
   const common = { type, label: String(v.label || "Weekly activity"), description: String(v.description || "Original illustrative data."),
-    height: Number(v.height) || 256, legend: v.legend === true, interactive: v.interactive === true, pending: v.pending === true,
-    table: String(v.table || "toggle"), locale: String(v.locale || "en"), className: "w-full min-w-0" }
+    ...(height !== 256 ? { height } : {}), ...(v.legend === false ? { legend: false } : {}),
+    ...(v.interactive === false ? { interactive: false } : {}), ...(v.pending === true ? { pending: true } : {}),
+    ...(v.table && v.table !== "toggle" ? { table: String(v.table) } : {}),
+    ...(v.locale && v.locale !== "en" ? { locale: String(v.locale) } : {}), className: "w-full min-w-0" }
   const ref = (name: string) => ({ ref: name })
   if (type === "composition" || type === "donut") return el("Chart", { ...common, data: ref("sampleChartParts") })
   if (type === "funnel") return el("Chart", { ...common, data: ref("sampleFunnelParts") })
   if (type === "timeline") return el("Chart", { ...common, data: ref("sampleChartRanges"), range: [0, 28], marker: { value: 14, label: "Checkpoint" } })
   if (type === "cohort") return el("Chart", { ...common, data: ref("sampleChartCohorts"), columns: ref("sampleCohortColumns") })
   if (type === "uptime") return el("Chart", { ...common, data: ref("sampleChartUptime") })
-  const rows = type === "sparkline" ? "sampleChartRows" : v.dataset === "eight" ? "sampleEightRows" : v.dataset === "missing" ? "sampleMissingRows" : v.dataset === "signed" && type === "bar" ? "sampleSignedRows" : "sampleChartRows"
-  const series = type === "sparkline" ? "sampleSparkSeries" : v.dataset === "eight" ? "sampleEightSeries" : "sampleChartSeries"
+  // Linear positions are plain numbers; the timestamped rows belong to the time scale.
+  const linear = v.xScale === "linear" && type !== "sparkline" && !(v.dataset === "signed" && type === "bar")
+  const rows = linear ? "sampleLinearRows" : type === "sparkline" ? "sampleChartRows" : v.dataset === "eight" ? "sampleEightRows" : v.dataset === "missing" ? "sampleMissingRows" : v.dataset === "signed" && type === "bar" ? "sampleSignedRows" : "sampleChartRows"
+  const series = type === "sparkline" ? "sampleSparkSeries" : v.dataset === "eight" ? "sampleEightSeries" : rows === "sampleSignedRows" ? "sampleSignedSeries" : "sampleChartSeries"
   return el("Chart", { ...common, data: ref(rows), series: ref(series), axes: v.axes === true, grid: v.grid === true, xScale: String(v.xScale || "category"),
     ...(type === "area" ? { stack: String(v.stack || "none") } : {}),
     ...(type === "bar" ? { orientation: String(v.orientation || "vertical"), layout: String(v.layout || "grouped"), compact: v.compact === true } : {}),
@@ -1311,7 +1318,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
     const cartesian = ["line", "area", "bar", "sparkline"].includes(String(values.type))
     return new Set([
       ...(values.type !== "area" ? ["stack"] : []), ...(values.type !== "bar" ? ["orientation", "layout", "compact"] : []),
-      ...(!cartesian ? ["axes", "grid", "xScale", "dataset"] : []), ...(values.type === "sparkline" ? ["dataset"] : []),
+      ...(!cartesian ? ["axes", "grid", "xScale", "dataset"] : []), ...(values.type === "sparkline" || values.xScale === "linear" ? ["dataset"] : []),
     ])
   }
   if (name === "bottom-nav") return new Set(values.badges === true ? [] : ["count"])

@@ -407,12 +407,11 @@ describe("chart visual contracts", () => {
     expect(dom.querySelector('circle[data-slot="chart-mark"][data-row="1"]')?.getAttribute('r')).toBe('4')
   })
 
-  test("area fills use opaque soft aliases with solid outlines and no idle point dots", () => {
+  test("area fills use flat opaque soft aliases with solid outlines and no idle point dots", () => {
     const dom = renderPlot({type:"area",label:"Area",data:plotRows,series:plotSeries})
-    expect(dom.querySelector('linearGradient stop')?.getAttribute('stop-color')).toBe('var(--color-background-chart-1)')
-    expect(dom.querySelector('stop[stop-opacity]')).toBeNull()
+    expect(dom.querySelector('linearGradient')).toBeNull()
     expect(dom.querySelector('pattern')).toBeNull()
-    expect(dom.querySelector('path[fill^="url"]')?.getAttribute('fill')).toContain('-soft-0)')
+    expect(dom.querySelector('path[fill="var(--color-background-chart-1)"]')).not.toBeNull()
     expect([...dom.querySelectorAll('circle[data-slot="chart-mark"]')].every(mark=>mark.getAttribute('r')==='0')).toBe(true)
   })
   test("series paths have no backing contour and visible markers use a white ring with a small shadow", () => {
@@ -449,13 +448,13 @@ describe("chart visual contracts", () => {
     expect(dom.querySelector('clipPath rect')?.getAttribute('style')).toContain('rx:var(--radius-inner)')
     expect([...dom.querySelectorAll('rect[data-slot="chart-mark"]')].every(mark=>!mark.hasAttribute('style'))).toBe(true)
   })
-  test("funnel stages share an origin and their widths preserve the first-stage ratio", () => {
+  test("funnel stages share an origin, one series color and the first-stage ratio", () => {
     const dom = renderPlot({type:'funnel',label:'Funnel',data:plotItems})
     const bars = [...dom.querySelectorAll<SVGRectElement>('[data-slot="chart-funnel"] g[data-slot="chart-mark"] rect')]
     expect(bars).toHaveLength(2)
     expect(bars[0].getAttribute('x')).toBe(bars[1].getAttribute('x'))
     expect(Number(bars[1].getAttribute('width'))/Number(bars[0].getAttribute('width'))).toBeCloseTo(plotItems[1].value/plotItems[0].value)
-    expect(bars.map(bar=>bar.getAttribute('fill'))).toEqual(['var(--color-chart-1)','var(--color-chart-2)'])
+    expect(bars.map(bar=>bar.getAttribute('fill'))).toEqual(['var(--color-chart-1)','var(--color-chart-1)'])
     expect(bars.every(bar=>bar.getAttribute('style')?.includes('rx:var(--radius-inner)'))).toBe(true)
   })
 })

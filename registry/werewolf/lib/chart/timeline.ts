@@ -13,7 +13,8 @@ import {
   TICK_STYLE,
   inspectMark,
   isKeyboardActive,
-  shortLabel
+  shortLabel,
+  LABEL_CHARACTER
 } from "./plot-shared"
 import type { ChartPlotProps, ChartRange, ChartTimelineProps } from "./types"
 type TimelinePlotProps = ChartPlotProps & {
@@ -73,7 +74,7 @@ function TimelineRow({
       "text",
       { x: 0, y: y - 2, fill: TEXT, style: LABEL_STYLE },
       createElement("title", null, entry.label),
-      shortLabel(entry.label, start - 18)
+      shortLabel(entry.label, start - 18, LABEL_CHARACTER)
     ),
     createElement(
       "text",
@@ -115,12 +116,14 @@ export function TimelinePlot(props: TimelinePlotProps) {
   const start = Math.min(136, Math.floor(width * 0.32))
   const end = Math.max(start + 1, width - 12)
   const rowHeight = 48
-  const contentHeight = Math.max(height, chart.data.length * rowHeight + 60)
+  // Rows set the height unless the caller fixes one; then extra rows scroll inside it.
+  const rows = chart.data.length * rowHeight + 60
+  const contentHeight = chart.height === undefined ? rows : Math.max(height, rows)
   const marker = chart.marker ? timelinePosition(chart.marker.value, chart.range, [start, end]) : null
   const tickLabel = (value: number) => chart.formatX?.(value) ?? props.format(value, "range")
   return createElement(
     "div",
-    { className: "overflow-auto", style: { height } },
+    { className: "overflow-auto", style: chart.height === undefined ? undefined : { height } },
     createElement(
       PlotSvg,
       { width: width, height: contentHeight },

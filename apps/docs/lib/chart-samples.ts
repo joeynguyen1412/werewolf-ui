@@ -12,6 +12,7 @@ export const sampleChartRows: ChartRow[] = [
   { id: "sat", label: "Saturday", x: 1792195200000, values: { visits: 480, readers: 310, members: 190 } },
   { id: "sun", label: "Sunday", x: 1792281600000, values: { visits: 520, readers: 340, members: 220 } },
 ]
+export const sampleLinearRows: ChartRow[] = sampleChartRows.map((row, index) => ({ ...row, x: index + 1 }))
 export const sampleSparkSeries: ChartSeries[] = [sampleChartSeries[0]]
 export const sampleComparisonSeries: ChartSeries[] = [
   { id: "current", label: "Current period" }, { id: "prior", label: "Prior period", comparison: true },
@@ -27,6 +28,7 @@ export const sampleSignedRows: ChartRow[] = [
   { id: "b", label: "South", x: 1, values: { visits: -40, readers: 65 } },
   { id: "c", label: "East", x: 2, values: { visits: 50, readers: -20 } },
 ]
+export const sampleSignedSeries: ChartSeries[] = sampleChartSeries.slice(0, 2)
 export const sampleEightSeries: ChartSeries[] = Array.from({ length: 8 }, (_, index) => ({ id: `series-${index}`, label: `Group ${index + 1}` }))
 export const sampleEightRows: ChartRow[] = sampleChartRows.map((row, index) => ({
   ...row, values: Object.fromEntries(sampleEightSeries.map((series, position) => [series.id, 20 + position * 15 + (index * (position + 3)) % 40])),
@@ -86,15 +88,15 @@ export const sampleChartLabels: Partial<ChartLabels> = {
 }
 
 export const chartSamples = {
-  sampleChartSeries, sampleChartRows, sampleSparkSeries, sampleComparisonSeries, sampleComparisonRows, sampleMissingRows,
-  sampleSignedRows, sampleEightSeries, sampleEightRows, sampleChartParts, sampleZeroParts, sampleFunnelParts,
+  sampleChartSeries, sampleChartRows, sampleLinearRows, sampleSparkSeries, sampleComparisonSeries, sampleComparisonRows, sampleMissingRows,
+  sampleSignedRows, sampleSignedSeries, sampleEightSeries, sampleEightRows, sampleChartParts, sampleZeroParts, sampleFunnelParts,
   sampleChartRanges, sampleCohortColumns, sampleChartCohorts, sampleChartUptime, sampleChartLabels,
 }
 
 const sampleTypes: Record<keyof typeof chartSamples, string> = {
-  sampleChartSeries: "ChartSeries[]", sampleChartRows: "ChartRow[]", sampleSparkSeries: "ChartSeries[]",
+  sampleChartSeries: "ChartSeries[]", sampleChartRows: "ChartRow[]", sampleLinearRows: "ChartRow[]", sampleSparkSeries: "ChartSeries[]",
   sampleComparisonSeries: "ChartSeries[]", sampleComparisonRows: "ChartRow[]", sampleMissingRows: "ChartRow[]",
-  sampleSignedRows: "ChartRow[]", sampleEightSeries: "ChartSeries[]", sampleEightRows: "ChartRow[]",
+  sampleSignedRows: "ChartRow[]", sampleSignedSeries: "ChartSeries[]", sampleEightSeries: "ChartSeries[]", sampleEightRows: "ChartRow[]",
   sampleChartParts: "ChartItem[]", sampleZeroParts: "ChartItem[]", sampleFunnelParts: "ChartItem[]",
   sampleChartRanges: "ChartRange[]", sampleCohortColumns: "Array<{ id: string; label: string }>",
   sampleChartCohorts: "ChartCohortRow[]", sampleChartUptime: "ChartUptimeRow[]", sampleChartLabels: "Partial<ChartLabels>",

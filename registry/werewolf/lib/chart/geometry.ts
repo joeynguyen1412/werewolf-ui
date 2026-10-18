@@ -109,16 +109,36 @@ export function uptimeSummary(values: Array<number | null>): {
   }
 }
 
-/** Human-readable ticks inside the domain, retaining the caller's exact scale bounds. */
-export function chartTicks(domain: ChartDomain): number[] {
-  const span = domain[1] - domain[0]
-  const rough = span / 4
-  if (!Number.isFinite(span) || rough <= 0) return [domain[0], domainMidpoint(domain), domain[1]]
+function tickStep(span: number, intervals: number): number | null {
+  const rough = span / Math.max(1, intervals)
+  if (!Number.isFinite(span) || rough <= 0) return null
   const magnitude = 10 ** Math.floor(Math.log10(rough))
   const fraction = rough / magnitude
   const step = (fraction < 1.5 ? 1 : fraction < 3.5 ? 2 : fraction < 7.5 ? 5 : 10) * magnitude
-  if (!Number.isFinite(step) || step <= 0) return [domain[0], domain[1]]
+  return Number.isFinite(step) && step > 0 ? step : null
+}
+
+/** Human-readable ticks inside the domain, retaining the caller's exact scale bounds. */
+export function chartTicks(domain: ChartDomain, intervals = 4): number[] {
+  const span = domain[1] - domain[0]
+  if (!Number.isFinite(span) || span <= 0) return [domain[0], domainMidpoint(domain), domain[1]]
+  const step = tickStep(span, intervals)
+  if (step === null) return [domain[0], domain[1]]
   const first = Math.ceil(domain[0] / step) * step
   const ticks = Array.from({ length: Math.min(10, Math.max(0, Math.floor((domain[1] - first) / step) + 1)) }, (_, index) => first + index * step)
   return ticks.length >= 2 ? ticks : [domain[0], domain[1]]
+}
+
+/** Extends a derived domain outward to whole tick steps, so the extreme marks never touch the plot edge unlabeled. */
+export function niceDomain(domain: ChartDomain, intervals = 4): [number, number] {
+  const step = tickStep(domain[1] - domain[0], intervals)
+  if (step === null) return [domain[0], domain[1]]
+  const min = Math.floor(domain[0] / step) * step
+  const max = Math.ceil(domain[1] / step) * step
+  return Number.isFinite(min) && Number.isFinite(max) && max > min ? [min, max] : [domain[0], domain[1]]
+}
+
+/** Interval count for a value axis of a given pixel length, about one label per spacing. */
+export function tickIntervals(length: number, spacing: number): number {
+  return Math.max(1, Math.min(8, Math.floor(length / spacing)))
 }

@@ -7,6 +7,7 @@ import {
   LABEL_STYLE,
   GRID,
   shortLabel,
+  LABEL_CHARACTER,
   compositionClipId,
   formatChartPercentage,
   CHART_COLORS,
@@ -15,7 +16,6 @@ import {
   PatternDefs,
   PlotSvg,
   SECONDARY,
-  SURFACE,
   TICK_STYLE,
   inspectMark,
   isKeyboardActive,
@@ -102,6 +102,15 @@ function CompositionPlot(props: PartsPlotProps) {
   )
 }
 
+// The total uses heading-3 text, about 12px per character; it must fit inside the hole.
+function donutTotal(props: PartsPlotProps, total: number, inner: number): string {
+  const room = inner * 1.6
+  const full = props.format(total, "total")
+  if (full.length * 12 <= room) return full
+  const compact = new Intl.NumberFormat(props.chart.locale ?? "en", { notation: "compact", maximumFractionDigits: 1 }).format(total)
+  return compact.length * 12 <= room ? compact : ""
+}
+
 function DonutPlot(props: PartsPlotProps) {
   const parts = itemParts(props.chart)
   const diameter = Math.max(32, Math.min(220, props.height, props.width * 0.52))
@@ -136,9 +145,8 @@ function DonutPlot(props: PartsPlotProps) {
             )
           )
         })}
-        <circle cx={diameter / 2} cy={diameter / 2} r={Math.max(0, inner - 1)} fill={SURFACE} />
         <text x={diameter / 2} y={diameter / 2 + 4} textAnchor="middle" fill={TEXT} style={TOTAL_STYLE}>
-          {total.toString().length <= 8 ? props.format(total, "total") : ""}
+          {donutTotal(props, total, inner)}
         </text>
       </PlotSvg>
       <PartLabels props={props} parts={parts} />
@@ -161,8 +169,8 @@ function FunnelPlot(props: PartsPlotProps) {
         <text x={left + fraction * (right - left)} y={plotHeight - 5} textAnchor={fraction === 0 ? "start" : fraction === 1 ? "end" : "middle"} fill={SECONDARY} style={TICK_STYLE}>{props.format(first * fraction, "axis")}</text>
       </g>)}
       {props.chart.data.map((stage, row) => <g key={stage.id} {...inspectMark(props, row, 0)}>
-        <text x={0} y={row * rowHeight + rowHeight / 2 + 4} fill={TEXT} style={LABEL_STYLE}><title>{stage.label}</title>{shortLabel(stage.label, left - 12)}</text>
-        {stage.value > 0 && <rect x={left} y={row * rowHeight + rowHeight * 0.16} width={first === 0 ? 0 : stage.value / first * (right - left)} height={rowHeight * 0.68} style={MARK_STYLE} fill={CHART_COLORS[props.chart.data.length <= CHART_COLORS.length ? row : 0]} stroke="none" />}
+        <text x={0} y={row * rowHeight + rowHeight / 2 + 4} fill={TEXT} style={LABEL_STYLE}><title>{stage.label}</title>{shortLabel(stage.label, left - 12, LABEL_CHARACTER)}</text>
+        {stage.value > 0 && <rect x={left} y={row * rowHeight + rowHeight * 0.16} width={first === 0 ? 0 : stage.value / first * (right - left)} height={rowHeight * 0.68} style={MARK_STYLE} fill={CHART_COLORS[0]} stroke="none" />}
       </g>)}
     </PlotSvg>
     <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-lg p-0">

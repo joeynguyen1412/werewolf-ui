@@ -14,7 +14,7 @@ export const CHART_COLORS = [
 export const CHART_SOFT_COLORS = CHART_COLORS.map((_, index) => `var(--color-background-chart-${index + 1})`)
 // SVG geometry properties keep live theme changes in CSS, including custom radius seeds.
 export const MARK_STYLE = { rx: "var(--radius-inner)", ry: "var(--radius-inner)" } as CSSProperties
-export const TOTAL_STYLE: CSSProperties = { fontFamily: "var(--font-family-sans)", fontSize: "var(--heading-3-size)", fontWeight: "var(--font-weight-semibold)", fontVariantNumeric: "tabular-nums" }
+export const TOTAL_STYLE: CSSProperties = { fontFamily: "var(--font-family-sans)", fontSize: "var(--heading-3-size)", fontWeight: "var(--heading-3-weight)", fontVariantNumeric: "tabular-nums" }
 export const BOUNDARY = "var(--color-border-control)"
 export const SURFACE = "var(--color-background-surface)"
 export const TEXT = "var(--color-text-primary)"
@@ -68,7 +68,6 @@ export function PatternDefs({ uid }: { uid: string }) {
           patternUnits: "userSpaceOnUse",
           patternTransform: `rotate(${index % 2 ? -45 : 45})`
         },
-        createElement("rect", { width: "100%", height: "100%", fill: SURFACE }),
         createElement("path", { d: `M 0 0 V ${6 + index * 2}`, stroke: color, strokeWidth: 2 }),
         index > 3 &&
           createElement("path", { d: `M 0 ${3 + index} H ${6 + index * 2}`, stroke: color, strokeWidth: 1 })
@@ -101,8 +100,10 @@ export function PlotSvg({
     children
   )
 }
-export function shortLabel(label: string, available: number): string {
-  const max = Math.max(2, Math.floor(available / 7))
+/** Approximate advance per character: 7px at font-size-xs, 8px at font-size-sm. */
+export const LABEL_CHARACTER = 8
+export function shortLabel(label: string, available: number, character = 7): string {
+  const max = Math.max(2, Math.floor(available / character))
   return label.length <= max ? label : `${label.slice(0, max - 1)}…`
 }
 export function pointerPosition(event: PointerEvent<SVGRectElement>, width: number, height: number) {
@@ -118,7 +119,7 @@ export const UPTIME_FILLS = {
   success: "var(--color-success)",
   warning: "var(--color-warning)",
   danger: "var(--color-danger)",
-  unknown: SURFACE
+  unknown: "none"
 }
 export const UPTIME_INK = {
   success: "var(--color-icon-on-success)",
@@ -140,7 +141,7 @@ export function uptimeCoverage(props: ChartPlotProps, summary: { known: number; 
 }
 
 export function formatChartPercentage(props: ChartPlotProps, value: number): string {
-  return new Intl.NumberFormat(props.chart.locale ?? "en", { style: "percent", maximumFractionDigits: 2 }).format(value / 100)
+  return new Intl.NumberFormat(props.chart.locale ?? "en", { style: "percent", maximumFractionDigits: props.chart.type === "uptime" ? 2 : 1 }).format(value / 100)
 }
 export function formatChartCount(props: ChartPlotProps, value: number): string {
   return new Intl.NumberFormat(props.chart.locale ?? "en", { maximumFractionDigits: 0 }).format(value)
@@ -151,14 +152,8 @@ export function uptimeSampleTitle(props: ChartPlotProps, sample: ChartUptimeSamp
   return `${sample.label}: ${props.labels[sample.status]}, ${value}`
 }
 
-export function SoftFillDefs({ uid }: { uid: string }) {
-  return createElement("defs", null, CHART_SOFT_COLORS.map((color, index) =>
-    createElement("linearGradient", { key: color, id: `${uid}-soft-${index}`, x1: "0", y1: "0", x2: "0", y2: "1" },
-      createElement("stop", { offset: "0%", stopColor: color }),
-      createElement("stop", { offset: "100%", stopColor: SURFACE }))))
-}
 export function compositionClipId(uid: string): string { return `${uid}-composition` }
-export function chartSoftFill(uid: string, index: number): string { return `url(#${uid}-soft-${index})` }
+export function chartSoftFill(index: number): string { return CHART_SOFT_COLORS[index] }
 
 export function densityPatternId(uid: string, bucket: number): string { return `${uid}-density-${bucket}` }
 export function densityFill(uid: string, bucket: number): string { return `url(#${densityPatternId(uid, bucket)})` }

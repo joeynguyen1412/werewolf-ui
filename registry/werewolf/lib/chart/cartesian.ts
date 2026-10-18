@@ -3,6 +3,8 @@ import type { PointerEvent } from "react"
 import {
   linePath,
   chartTicks,
+  niceDomain,
+  tickIntervals,
   lineSegments,
   normalizedShares,
   scaleLinear,
@@ -15,7 +17,6 @@ import {
 import {
   BOUNDARY,
   MARK_STYLE,
-  SoftFillDefs,
   chartSoftFill,
   formatChartPercentage,
   CHART_COLORS,
@@ -31,6 +32,7 @@ import {
   seriesFill,
   shortLabel
 } from "./plot-shared"
+import { chartAxisFormatter, chartXFormatter } from "./model"
 import type { ChartCartesianProps, ChartPlotProps } from "./types"
 type CartesianPlotProps = ChartPlotProps & {
   chart: ChartCartesianProps
@@ -50,6 +52,8 @@ type CartesianLayout = {
   grid: boolean
   horizontal: boolean
   domain: ChartDomain
+  ticks: number[]
+  tickLabels: string[]
   positions: number[]
   series: VisibleSeries[]
   stacks: Array<Array<ChartStack | null>>
@@ -91,18 +95,27 @@ function layoutCartesian(props: CartesianPlotProps): CartesianLayout {
   const compact = chart.type === "sparkline" || (chart.type === "bar" && chart.compact === true)
   const axes = !compact && chart.axes !== false && width >= 160 && height >= 100
   const horizontal = chart.type === "bar" && chart.orientation === "horizontal"
-  const left = axes ? Math.min(horizontal ? 88 : 56, width * 0.3) : 5
-  const right = Math.max(left + 1, width - (axes ? 20 : 5))
   const top = axes ? 14 : 5
   const bottom = Math.max(top + 1, height - (axes ? 30 : 5))
   const series = chart.series.flatMap((item, index) => (hidden.has(item.id) ? [] : [{ ...item, index }]))
   const stacks = rowStacks(chart, series)
   const values = stacks.flatMap((row) => row.flatMap((segment) => (segment ? [segment.end] : [])))
-  const domain =
-    chart.domain ??
-    (chart.type === "bar" && chart.layout === "percentage"
-      ? [0, 100]
-      : valueDomain(values, chart.type === "bar" || chart.type === "area"))
+  const percentage = chart.type === "bar" && chart.layout === "percentage"
+  const categoryGutter = Math.min(88, width * 0.3)
+  // Horizontal value labels sit side by side and need more room than stacked vertical ones.
+  const intervals = horizontal
+    ? tickIntervals(width - (axes ? 20 : 5) - (axes ? categoryGutter : 5), 80)
+    : tickIntervals(bottom - top, 48)
+  const derived = valueDomain(values, chart.type === "bar" || chart.type === "area")
+  const domain = chart.domain ?? (percentage ? [0, 100] as ChartDomain : axes ? niceDomain(derived, intervals) : derived)
+  const ticks = chartTicks(domain, intervals)
+  const tickFormat = chart.formatValue ? props.format : chartAxisFormatter(chart)
+  const tickLabels = ticks.map((tick) =>
+    percentage ? formatChartPercentage(props, tick) : tickFormat(tick, series[0]?.id ?? "")
+  )
+  const valueGutter = Math.max(32, ...tickLabels.map((label) => label.length * 7 + 12))
+  const left = axes ? (horizontal ? categoryGutter : Math.min(valueGutter, width * 0.3)) : 5
+  const right = Math.max(left + 1, width - (axes ? 20 : 5))
   return {
     left,
     right,
@@ -112,6 +125,8 @@ function layoutCartesian(props: CartesianPlotProps): CartesianLayout {
     horizontal,
     grid: !compact && (chart.grid ?? axes),
     domain,
+    ticks,
+    tickLabels,
     positions: categoryPositions(chart, horizontal ? top : left, horizontal ? bottom : right),
     series,
     stacks
@@ -127,17 +142,21 @@ function valuePosition(value: number, layout: CartesianLayout): number {
 function categoryLabel(props: CartesianPlotProps, row: number): string {
   const datum = props.chart.data[row]
   return props.chart.xScale && props.chart.xScale !== "category" && datum.x !== undefined
-    ? (props.chart.formatX?.(datum.x) ?? String(datum.x))
+    ? chartXFormatter(props.chart, props.format)(datum.x)
     : datum.label
 }
 function CartesianAxes({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
-  const { left, right, top, bottom, domain, horizontal, axes, grid } = layout
-  const ticks = chartTicks(domain)
+  const { left, right, top, bottom, domain, horizontal, axes, grid, ticks, tickLabels } = layout
+  // A category label needs one text line when rows stack, and a short word when columns sit side by side.
   const maximumLabels = Math.max(
     2,
-    Math.floor((horizontal ? bottom - top : right - left) / (horizontal ? 32 : 80))
+    Math.floor((horizontal ? bottom - top : right - left) / (horizontal ? 20 : 80))
   )
-  const step = Math.max(1, Math.ceil((props.chart.data.length - 1) / Math.max(1, maximumLabels - 1)))
+  const count = props.chart.data.length
+  const step = Math.max(1, Math.ceil((count - 1) / Math.max(1, maximumLabels - 1)))
+  const shown = (index: number) => index === count - 1 || (index % step === 0 && index <= count - 1 - step)
+  const bar = props.chart.type === "bar"
+  const baseline = valuePosition(Math.min(Math.max(0, domain[0]), domain[1]), layout)
   return createElement(
     "g",
     null,
@@ -170,16 +189,13 @@ function CartesianAxes({ props, layout }: { props: CartesianPlotProps; layout: C
                     : "middle"
                 : "end"
             },
-            shortLabel(
-              props.chart.type === "bar" && props.chart.layout === "percentage" ? formatChartPercentage(props, tick) : props.format(tick, layout.series[0]?.id ?? ""),
-              horizontal ? (right - left) / 3 : left - 8
-            )
+            tickLabels[index]
           )
       )
     }),
     axes &&
       props.chart.data.map((row, index) => {
-        if (index !== props.chart.data.length - 1 && index % step !== 0) return null
+        if (!shown(index)) return null
         const position = layout.positions[index]
         const label = categoryLabel(props, index)
         return createElement(
@@ -188,11 +204,11 @@ function CartesianAxes({ props, layout }: { props: CartesianPlotProps; layout: C
             key: row.id,
             x: horizontal ? left - 6 : position,
             y: horizontal ? position + 4 : bottom + 20,
-            textAnchor: horizontal
-              ? "end"
+            textAnchor: horizontal || bar
+              ? horizontal ? "end" : "middle"
               : index === 0
                 ? "start"
-                : index === props.chart.data.length - 1
+                : index === count - 1
                   ? "end"
                   : "middle",
             style: TICK_STYLE,
@@ -204,10 +220,10 @@ function CartesianAxes({ props, layout }: { props: CartesianPlotProps; layout: C
       }),
     axes &&
       createElement("line", {
-        x1: horizontal ? valuePosition(0, layout) : left,
-        x2: horizontal ? valuePosition(0, layout) : right,
-        y1: horizontal ? top : bottom,
-        y2: bottom,
+        x1: horizontal ? baseline : left,
+        x2: horizontal ? baseline : right,
+        y1: horizontal ? top : baseline,
+        y2: horizontal ? bottom : baseline,
         stroke: BOUNDARY
       })
   )
@@ -254,7 +270,7 @@ function AreaFill({
       createElement("path", {
         key: part,
         d: path,
-        fill: props.chart.series.length > 4 ? seriesFill(props.uid, layout.series[index].index, true) : chartSoftFill(props.uid, layout.series[index].index)
+        fill: props.chart.series.length > 4 ? seriesFill(props.uid, layout.series[index].index, true) : chartSoftFill(layout.series[index].index)
       })
     )
   )
@@ -307,6 +323,13 @@ function LineSeries({
     )
   )
 }
+function barStep(props: CartesianPlotProps, layout: CartesianLayout): number {
+  let step = (layout.horizontal ? layout.bottom - layout.top : layout.right - layout.left) / Math.max(1, props.chart.data.length)
+  if (props.chart.xScale && props.chart.xScale !== "category" && layout.positions.length > 1) {
+    for (let row = 1; row < layout.positions.length; row++) step = Math.min(step, Math.abs(layout.positions[row] - layout.positions[row - 1]))
+  }
+  return step
+}
 function BarSeries({
   props,
   layout,
@@ -318,11 +341,7 @@ function BarSeries({
 }) {
   const series = layout.series[index]
   const grouped = props.chart.type === "bar" && (props.chart.layout ?? "grouped") === "grouped"
-  let step = (layout.horizontal ? layout.bottom - layout.top : layout.right - layout.left) / Math.max(1, props.chart.data.length)
-  if (props.chart.xScale && props.chart.xScale !== "category" && layout.positions.length > 1) {
-    for (let row = 1; row < layout.positions.length; row++) step = Math.min(step, Math.abs(layout.positions[row] - layout.positions[row - 1]))
-  }
-  const band = step * 0.72
+  const band = barStep(props, layout) * 0.72
   const breadth = band / (grouped ? layout.series.length : 1)
   const gutter = grouped ? Math.min(1, breadth * 0.2) : 0
   return createElement(
@@ -351,10 +370,7 @@ function BarSeries({
 }
 function StackedBarClips({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
   if (props.chart.type !== "bar" || (props.chart.layout ?? "grouped") === "grouped") return null
-  let step = (layout.horizontal ? layout.bottom - layout.top : layout.right - layout.left) / Math.max(1, props.chart.data.length)
-  if (props.chart.xScale && props.chart.xScale !== "category")
-    for (let row = 1; row < layout.positions.length; row++) step = Math.min(step, Math.abs(layout.positions[row] - layout.positions[row - 1]))
-  const band = step * 0.72
+  const band = barStep(props, layout) * 0.72
   return createElement("defs", null, layout.stacks.map((row, index) => {
     const values = row.flatMap(segment => segment ? [segment.start, segment.end] : [])
     const first = valuePosition(Math.min(0, ...values), layout)
@@ -401,6 +417,57 @@ function CartesianInspection({ props, layout }: { props: CartesianPlotProps; lay
     onPointerDown: inspect
   })
 }
+/**
+ * One hit band per bar group across the whole value axis, so short and grouped bars stay easy to hit on touch.
+ * The gaps between groups keep the background, which dismisses inspection.
+ */
+function BarBands({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
+  if (props.chart.type !== "bar" || !(props.chart.interactive ?? true)) return null
+  const grouped = (props.chart.layout ?? "grouped") === "grouped"
+  const band = barStep(props, layout) * 0.72
+  const inspect = (row: number) => (event: PointerEvent<SVGRectElement>) => {
+    const point = pointerPosition(event, props.width, props.height)
+    const cross = layout.horizontal ? point.y : point.x
+    const value = layout.horizontal ? point.x : point.y
+    const present = layout.series.flatMap((series, index) => layout.stacks[row]?.[index] ? [{ series: series.index, index }] : [])
+    if (!present.length) { props.onInspect(null); return }
+    if (grouped) {
+      const slot = Math.floor((cross - (layout.positions[row] - band / 2)) / (band / Math.max(1, layout.series.length)))
+      const index = Math.max(0, Math.min(layout.series.length - 1, slot))
+      const hit = present.find((item) => item.index === index) ?? present[nearestIndex(present.map((item) => item.index), index)]
+      props.onInspect({ row, series: hit.series })
+      return
+    }
+    const ends = present.map(({ index }) => {
+      const segment = layout.stacks[row][index]!
+      const from = valuePosition(segment.start, layout)
+      const to = valuePosition(segment.end, layout)
+      return { inside: value >= Math.min(from, to) && value <= Math.max(from, to), edge: (from + to) / 2 }
+    })
+    const inside = ends.findIndex((end) => end.inside)
+    const hit = present[inside >= 0 ? inside : nearestIndex(ends.map((end) => end.edge), value)]
+    props.onInspect({ row, series: hit.series })
+  }
+  return createElement(
+    Fragment,
+    null,
+    layout.positions.map((position, row) =>
+      createElement("rect", {
+        key: row,
+        "data-slot": "chart-interaction",
+        "data-band": row,
+        x: layout.horizontal ? layout.left : position - band / 2,
+        y: layout.horizontal ? position - band / 2 : layout.top,
+        width: layout.horizontal ? layout.right - layout.left : band,
+        height: layout.horizontal ? band : layout.bottom - layout.top,
+        fill: "none",
+        pointerEvents: "all",
+        onPointerMove: inspect(row),
+        onPointerDown: inspect(row)
+      })
+    )
+  )
+}
 function PercentageZeroLabels({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
   if (props.chart.type !== "bar" || props.chart.layout !== "percentage") return null
   return createElement(
@@ -435,7 +502,6 @@ export function CartesianPlot(props: CartesianPlotProps) {
     PlotSvg,
     { width: props.width, height: props.height },
     props.chart.series.length > 4 && createElement(PatternDefs, { uid: props.uid }),
-    props.chart.type === "area" && createElement(SoftFillDefs, { uid: props.uid }),
     createElement(StackedBarClips, { props, layout }),
     createElement(
       "defs",
@@ -465,6 +531,7 @@ export function CartesianPlot(props: CartesianPlotProps) {
       createElement(LineSeries, { key: series.id, props, layout, index })
     ),
     createElement(PercentageZeroLabels, { props: props, layout: layout }),
+    createElement(BarBands, { props, layout }),
     props.active &&
       createElement("line", {
         x1: layout.horizontal ? layout.left : layout.positions[props.active.row],

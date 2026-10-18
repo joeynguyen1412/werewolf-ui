@@ -21,17 +21,20 @@ const chartPropNames = new Set([
 ])
 const rootClassName = "flex w-full min-w-0 flex-col gap-md font-sans text-sm text-text-primary"
 const plotClassName = "relative min-w-0 transition-opacity duration-medium ease-standard motion-reduce:transition-none data-pending:opacity-pending"
-const surfaceClassName = "relative min-w-0 rounded-inner outline-hidden data-keyboard-focus:focus-visible:focus-ring"
-const tooltipClassName = "pointer-events-none absolute left-0 top-0 z-tooltip w-max max-w-full wrap-anywhere rounded-container bg-background-raised px-md py-sm text-sm text-text-primary ring-1 ring-border shadow-med starting:opacity-0 transition-opacity duration-fast ease-enter motion-reduce:transition-none"
+const surfaceClassName = "relative min-w-0 rounded-inner outline-hidden focus-visible:focus-ring"
+const tooltipClassName = "pointer-events-none absolute left-0 top-0 z-tooltip w-max max-w-full wrap-anywhere rounded-container border border-transparent bg-background-raised px-md py-sm text-sm text-text-primary ring-1 ring-border shadow-med starting:opacity-0 transition-opacity duration-fast ease-enter motion-reduce:transition-none"
 
 function figureAttributes(props: ChartProps): ComponentProps<"figure"> {
   // Removing the visualization vocabulary leaves only native attributes from ChartBase.
   return Object.fromEntries(Object.entries(props).filter(([key]) => !chartPropNames.has(key))) as ComponentProps<"figure">
 }
 
+// Measure before paint in the browser, so the first frame already has the container width.
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
+
 function useChartWidth(ref: RefObject<HTMLDivElement | null>) {
   const [width, setWidth] = useState(DEFAULT_WIDTH)
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const element = ref.current
     if (!element) return
     const measure = (value: number) => { if (Number.isFinite(value) && value > 0) setWidth(Math.floor(value)) }
@@ -98,12 +101,12 @@ function ChartLegend({ chart, hidden, toggle, uid }: { chart: ChartProps; hidden
   const enabled = chart.legend ?? (chart.type !== "sparkline" && !compact && !(chart.type === "bar" && chart.series.length === 1))
   if (!enabled || items.length === 0 || chart.type === "cohort" || chart.type === "composition" || chart.type === "donut" || chart.type === "funnel") return null
   let paletteIndex = 0
-  return <div data-slot="chart-legend" role={isCartesian(chart) ? "group" : "list"} className="flex flex-wrap items-center gap-x-md gap-y-sm">
+  return <div data-slot="chart-legend" role={isCartesian(chart) ? "group" : "list"} className="flex flex-wrap items-center gap-x-md gap-y-md">
     {items.map((item, itemIndex) => {
       const index = chart.type === "funnel" ? 0 : item.neutral ? 0 : paletteIndex++
       const glyph = <LegendGlyph chart={chart} index={index} uid={`${uid}legend${itemIndex}`} neutral={item.neutral} id={item.id} />
       return isCartesian(chart)
-        ? <Button key={item.id} variant="ghost" size="sm" aria-pressed={!hidden.has(item.id)} onClick={() => toggle(item.id)} className="gap-sm px-sm text-xs">
+        ? <Button key={item.id} variant="ghost" size="sm" aria-pressed={!hidden.has(item.id)} onClick={() => toggle(item.id)}>
           {glyph}<span className={hidden.has(item.id) ? "line-through" : undefined}>{item.label}</span>
         </Button>
         : <span key={item.id} role="listitem" className="inline-flex items-center gap-sm text-xs text-text-secondary">{glyph}{item.label}</span>
@@ -223,7 +226,7 @@ function InspectionTooltip({ chart, active, uid, surface, width, pointer }: { ch
     onAnimationEnd={() => { if (!active) setPrevious(null) }} className={cn(tooltipClassName, "data-[state=closed]:animate-exit-fade")}>
     <div className="font-medium">{info.title}</div>
     <dl className="mt-xs grid gap-xs">{info.values.map((value, index) => <div key={index} data-active={isCartesian(chart) && chart.series[active?.series ?? -1]?.id === value.id || undefined} className="flex flex-wrap items-baseline justify-between gap-x-lg gap-y-xs data-active:font-medium">
-      <dt className="flex items-center gap-sm text-text-secondary">{isCartesian(chart) && <svg aria-hidden="true" width={8} height={8}><circle cx={4} cy={4} r={4} fill={CHART_COLORS[Math.max(0, chart.series.findIndex(series => series.id === value.id))]} /></svg>}{value.label}</dt><dd className="tabular-nums">{value.value}</dd>
+      <dt className="flex items-center gap-sm text-text-secondary">{isCartesian(chart) && chart.series.some(series => series.id === value.id) && <svg aria-hidden="true" width={8} height={8}><circle cx={4} cy={4} r={4} fill={CHART_COLORS[chart.series.findIndex(series => series.id === value.id)]} /></svg>}{value.label}</dt><dd className="tabular-nums">{value.value}</dd>
     </div>)}</dl>
   </div>
 }
