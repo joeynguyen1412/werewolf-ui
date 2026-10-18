@@ -154,11 +154,12 @@ describe("OtpInput matches components/otp-input.spec.json", () => {
     const invalid = mount(<OtpInput size="md" invalid />)
     const disabled = mount(<OtpInput size="md" disabled />)
     // State bindings land on parts of their own mounts, so swap part() to the mount that shows the state.
-    const stateMount = (state?: string) => (state === "invalid" ? invalid : state === "disabled" ? disabled : { container })
+    const stateMount = (state?: string) => (state === "invalid" ? invalid : state === "disabled" ? disabled : state === "focus-visible" ? focused : { container })
     const alias = (binding: Binding) => {
-      // The focus ring sits on the root and wraps the input's own state: has-input-focus-visible.
-      if (binding.part === "root" && binding.state === "focus-visible") return "has-[input:focus-visible]:focus-ring"
-      // disabled and invalid come from props, so their classes appear without the state prefix on the state mount.
+      // The input is a sibling of the slots, so the root carries has-[input:focus-visible] and targets the slots
+      // from there: one class on the root draws the ring on every slot.
+      if (binding.part === "slot" && binding.state === "focus-visible")
+        return "has-[input:focus-visible]:[&_[data-slot=otp-input-slot]]:focus-ring"
       if (binding.state === "disabled" || binding.state === "invalid") {
         const prefixes = ["disabled:", "aria-invalid:", "motion-safe:"]
         return prefixes.reduce((cls, prefix) => cls.replaceAll(prefix, ""), binding.className)
@@ -168,6 +169,8 @@ describe("OtpInput matches components/otp-input.spec.json", () => {
     const partOf = (binding: Binding) => {
       const { container: c } = stateMount(binding.state)
       if (binding.part === "root") return classesOn(c.querySelector('[data-slot="otp-input"]'))
+      if (binding.part === "slot" && binding.state === "focus-visible")
+        return classesOn(c.querySelector('[data-slot="otp-input"]'))
       if (binding.part === "slot") return classesOn(c.querySelector('[data-slot="otp-input-slot"]'))
       if (binding.part === "input") return classesOn(c.querySelector('input[data-slot="otp-input-input"]'))
       if (binding.part === "caret") return classesOn(focused.container.querySelector('[data-slot="otp-input"] .bg-accent'))
