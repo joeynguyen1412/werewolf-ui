@@ -33,8 +33,6 @@ const strings = (doc: Doc): string[] => {
         return [b.text]
       case "code":
         return [b.code]
-      case "code-tabs":
-        return b.tabs.map((t) => t.code)
       case "list":
         return b.items
       case "steps":
@@ -131,6 +129,8 @@ describe("Installation", () => {
     expect(md).toContain('@import "../styles/werewolf.css";')
     expect(md).toContain("published werewolf-ui CLI alpha")
     expect(md).toContain("npx werewolf-ui init")
+    // One install command block: the flag advice is prose, never a second command.
+    expect((md.match(/```bash\nnpx werewolf-ui init[^n]/g) ?? [])).toHaveLength(1)
     expect(md).toContain("npx werewolf-ui add button input dialog")
     expect(md).toContain('npx werewolf-ui theme --accent "<hex>"')
     expect(md).toContain("--yes never overwrites user edits")

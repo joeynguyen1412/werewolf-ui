@@ -144,6 +144,8 @@ describe("Installation", () => {
     expect(markup).toContain('href="/tokens.css"')
     expect(text).not.toContain("components.json")
     expect(text).not.toContain("only runs locally")
+    // One install command, no package-manager tabs.
+    expect(markup).not.toContain('role="tablist"')
   })
 
   test("Vietnamese keeps the commands and links to the Vietnamese design skill page", () => {

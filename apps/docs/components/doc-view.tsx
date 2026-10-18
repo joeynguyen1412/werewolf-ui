@@ -71,8 +71,6 @@ function BlockView({ block, ctx }: { block: Block; ctx: Ctx }) {
       return <p className="text-body text-text-secondary">{inline(block.text)}</p>
     case "code":
       return <CodeBlock code={block.code} lang={block.lang} labels={{ copy: dict.copy, copied: dict.copied }} />
-    case "code-tabs":
-      return <CodeBlock tabs={block.tabs} labels={{ copy: dict.copy, copied: dict.copied }} aria-label={block.tabs.map((t) => t.label).join(", ")} />
     case "list":
       return (
         <ul className="flex list-disc flex-col gap-xs ps-lg text-body text-text-secondary">

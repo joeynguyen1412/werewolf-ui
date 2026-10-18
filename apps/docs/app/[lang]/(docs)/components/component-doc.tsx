@@ -195,12 +195,12 @@ const demoPanelClassName = "col-start-1 row-start-1 flex flex-col data-[state=in
 
 /**
  * A demo and its code as the two tabs of one cell. Copy sits on the tab row, outside the panels, so it shows on both
- * tabs. The tab list is named by the heading above the cell.
+ * tabs and stays the cell's only copy button. The tab list is named by the heading above the cell.
  */
 function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: string; children: React.ReactNode }) {
   const t = useText()
   return (
-    <Tabs defaultValue="preview" className="gap-0 rounded-container border border-border bg-background-page">
+    <Tabs defaultValue="preview" className="gap-0 overflow-hidden rounded-container border border-border bg-background-page">
       <div className="flex items-center justify-between gap-md border-b border-border px-md py-sm">
         <TabsList variant="segmented" size="sm" aria-labelledby={labelledBy}>
           <TabsTrigger value="preview">{t.previewTab}</TabsTrigger>
@@ -225,7 +225,7 @@ function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: st
           {children}
         </TabsContent>
         <TabsContent value="code" forceMount className={demoPanelClassName}>
-          <SharedCodeBlock code={code} lang="tsx" labels={{ copy: t.copy, copied: t.copied }} className="h-full rounded-none border-0" />
+          <SharedCodeBlock code={code} lang="tsx" labels={{ copy: t.copy, copied: t.copied }} copyVisible={false} className="h-full rounded-none border-0" />
         </TabsContent>
       </div>
     </Tabs>
