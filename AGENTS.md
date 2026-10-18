@@ -14,8 +14,8 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 - Handwritten React components in v1. SwiftUI and Compose get tokens and theme only in v1. Native components generated from specs are v2.
 - Source of truth: neutral JSON (DTCG tokens now, component specs later).
 - Dark is the default mode.
-- Business: free core (tokens, CLI, MCP server). Pro is a one-time license key with no subscription: founder price $29 to $49 for the first 100 keys, then $99 to $149, team license from $299 (Joey, 2026-10-16; exact prices not set). Pro stops if pre-sale demand misses the target within 30 days (target not set yet).
-- Domain candidate: `werewolfui.dev` (not purchased, not confirmed). Do not put it in public copy.
+- Business: free core (tokens, CLI, MCP server). Pro is a one-time purchase at $149 through Polar, no subscription, no founder price; team license from $299 (Joey, 2026-10-17). Primitives are free under MIT; screens and large agent components are Pro (Joey, 2026-10-17). Pro stops if pre-sale demand misses the target within 30 days (target not set yet).
+- Domain: `werewolf-ui.dev` (Joey, 2026-10-17).
 - License: MIT since `werewolf-ui@0.1.0-alpha.1` ([#171](https://github.com/joeynguyen1412/werewolf-ui/pull/171)), see [LICENSE](LICENSE); earlier versions were `UNLICENSED`. Everything in this repository is MIT, so never put Pro code here. The Pro guard (`packages/cli/scripts/pro-guard.mjs`, workflow **Pro guard**) fails on any path segment `pro`, `pro-*` or `werewolf-pro*`, the `LicenseRef-Werewolf-Pro` identifier, the `@werewolf-pro/` namespace (placeholder) or a registry item with `meta.pro` or a non-MIT `license`; its test packs the npm tarball and scans it too. Markdown under `docs/` and at the root may describe Pro. Proposed (pending Joey): Pro is page blocks and app templates in a separate private registry under its own license ([docs/landing/presale.md](docs/landing/presale.md)).
 
 ## Repo map
@@ -221,9 +221,9 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Non-color values (sizes, type scale, shadows, motion) | Sizes, dark shadows and motion approved by Joey 2026-10-14; type scale, spacing, focus ring, material blur and light shadows approved 2026-10-15 (implementation pending review) | `packages/tokens/src/derive.mjs` |
 | Unified size scale: `size-element-sm/md/lg/xl` (28, 32, 36, 44px on mouse; 28, 36, 44, 48px on touch), `density` removed from the seed, control components take `size` `sm`/`md`/`lg`/`xl` | Approved (Joey decided 2026-10-10; review closed 2026-10-14) | `packages/tokens/src/derive.mjs`, `tokens/alias.json`, DESIGN.md 9, [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Pro demand target for the 30-day check | Pending (Joey) | [docs/DECISIONS.md](docs/DECISIONS.md) |
-| What Pro includes (proposed: page blocks and app templates), exact prices inside the decided bands, team seats, update window, refund terms | Pending (Joey); price bands decided 2026-10-16 | [docs/landing/presale.md](docs/landing/presale.md) |
+| Team seats, update window, refund terms, Pro license terms, agent component list | Pending (Joey); Pro contents (screens and large agent components) and price ($149 one time, team from $299) decided 2026-10-17 | [docs/landing/presale.md](docs/landing/presale.md) |
 | npm org `@werewolf-ui` reservation | Pending (Joey signs in to npm) | [docs/DECISIONS.md](docs/DECISIONS.md) |
-| Domain `werewolfui.dev` | Pending (candidate only) | not in repo |
+| Domain `werewolf-ui.dev` | Decided (Joey, 2026-10-17) | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Spacing, focus ring, motion (`duration-medium/slow`, `ease-enter/exit`, `scale-pressed`), blur tokens | Motion values approved by Joey 2026-10-14; spacing, focus ring and blur approved 2026-10-15 (implementation pending review) | `tokens/alias.json`, `packages/tokens/src/derive.mjs` |
 | Loop duration `duration-loop` (the pulse of Skeleton and indeterminate Progress), loading states that never blank content, Image with a blurred placeholder | Approved (Joey, 2026-10-14) | `tokens/alias.json`, `registry/werewolf/ui/skeleton.tsx`, `image.tsx`, DESIGN.md 11 and 15 (rules 17, 18) |
 | Opacity by role: `opacity-pending` 0.6, `opacity-disabled` 0.4, `opacity-subtle` 0.3, no free scale, never on text | Approved (Joey, 2026-10-14) | `tokens/alias.json`, `packages/tokens/src/derive.mjs`, DESIGN.md 7.3, skill rule 20 |
