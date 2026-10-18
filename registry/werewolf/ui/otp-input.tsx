@@ -10,8 +10,9 @@ import { cn } from "@/registry/werewolf/lib/utils"
 const otpInputVariants = cva(
   [
     "relative flex w-fit items-center",
-    // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
-    "has-[input:focus-visible]:focus-ring",
+    // The input is transparent over the slots, so its focus ring would draw one big box over the gaps. Each slot
+    // takes the ring instead, like the slots are the field.
+    "has-[input:focus-visible]:[&_[data-slot=otp-input-slot]]:focus-ring",
   ],
   {
     variants: {
