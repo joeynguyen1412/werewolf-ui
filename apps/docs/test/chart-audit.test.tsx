@@ -424,3 +424,38 @@ test("uptime availability keeps two decimals so 99.96% never reads as 100%", () 
   const samples = Array.from({ length: 25 }, (_, index) => ({ id: String(index), label: `Day ${index}`, status: "success" as const, availability: index ? 100 : 99 }))
   expect(plot({ type: "uptime", label: "Uptime", data: [{ id: "a", label: "A", samples }] }).textContent).toContain("99.96%")
 })
+
+describe("inspected parts grow above their neighbors", () => {
+  const parts = [{ id: "a", label: "A", value: 3 }, { id: "b", label: "B", value: 2 }, { id: "c", label: "C", value: 1 }]
+  const outerRadius = (path: Element | null | undefined, center: number) => {
+    const [x, y] = (path?.getAttribute("d") ?? "").replace(/^M\s*/, "").split(/\s+/).map(Number)
+    return Math.hypot(x - center, y - center)
+  }
+
+  test("composition lifts the inspected part out of the track, taller than the others", () => {
+    const node = plot({ type: "composition", label: "Mix", data: parts }, { active: { row: 1, series: 0 } })
+    const marks = [...node.querySelectorAll('svg rect[data-slot="chart-mark"]')]
+    const active = marks.find(mark => mark.getAttribute("data-row") === "1")
+    const resting = marks.filter(mark => mark !== active)
+    expect(active?.hasAttribute("data-active")).toBe(true)
+    expect(active?.closest("g[clip-path]")).toBeNull()
+    for (const mark of resting) expect(y(active, "height")).toBeGreaterThan(y(mark, "height"))
+    expect(y(active)).toBeLessThan(y(resting[0]))
+    expect(y(active) + y(active, "height")).toBeLessThanOrEqual(y(node.querySelector("svg"), "height"))
+  })
+
+  test("donut draws the inspected sector last with a larger outer radius", () => {
+    const node = plot({ type: "donut", label: "Mix", data: parts }, { active: { row: 0, series: 0 } })
+    const sectors = [...node.querySelectorAll('path[data-slot="chart-mark"]')]
+    const center = y(node.querySelector("svg"), "width") / 2
+    expect(sectors.at(-1)?.getAttribute("data-row")).toBe("0")
+    expect(outerRadius(sectors.at(-1), center)).toBeGreaterThan(outerRadius(sectors[0], center))
+    expect(outerRadius(sectors.at(-1), center)).toBeLessThanOrEqual(center)
+  })
+
+  test("without inspection every part keeps the resting size", () => {
+    const node = plot({ type: "composition", label: "Mix", data: parts })
+    expect(new Set([...node.querySelectorAll('svg rect[data-slot="chart-mark"]')].map(mark => mark.getAttribute("height")))).toEqual(new Set(["28"]))
+    expect(node.querySelector("[data-active]")).toBeNull()
+  })
+})
