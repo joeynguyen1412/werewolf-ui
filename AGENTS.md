@@ -16,7 +16,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 - Dark is the default mode.
 - Business: free core (tokens, CLI, MCP server). Pro is a one-time license key with no subscription: founder price $29 to $49 for the first 100 keys, then $99 to $149, team license from $299 (Joey, 2026-10-16; exact prices not set). Pro stops if pre-sale demand misses the target within 30 days (target not set yet).
 - Domain candidate: `werewolfui.dev` (not purchased, not confirmed). Do not put it in public copy.
-- License: MIT since `werewolf-ui@0.1.0-alpha.1` ([#171](https://github.com/joeynguyen1412/werewolf-ui/pull/171)), see [LICENSE](LICENSE); earlier versions were `UNLICENSED`. Everything in this repository is MIT, so never put Pro code here. Proposed (pending Joey): Pro is page blocks and app templates in a separate private registry under its own license ([docs/landing/presale.md](docs/landing/presale.md)).
+- License: MIT since `werewolf-ui@0.1.0-alpha.1` ([#171](https://github.com/joeynguyen1412/werewolf-ui/pull/171)), see [LICENSE](LICENSE); earlier versions were `UNLICENSED`. Everything in this repository is MIT, so never put Pro code here. The Pro guard (`packages/cli/scripts/pro-guard.mjs`, workflow **Pro guard**) fails on any path segment `pro`, `pro-*` or `werewolf-pro*`, the `LicenseRef-Werewolf-Pro` identifier, the `@werewolf-pro/` namespace (placeholder) or a registry item with `meta.pro` or a non-MIT `license`; its test packs the npm tarball and scans it too. Markdown under `docs/` and at the root may describe Pro. Proposed (pending Joey): Pro is page blocks and app templates in a separate private registry under its own license ([docs/landing/presale.md](docs/landing/presale.md)).
 
 ## Repo map
 
@@ -76,7 +76,7 @@ node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out
 npm run dev                              # docs at http://localhost:3100 (builds tokens, registry and theme variants first)
 ```
 
-CI does not run automatically (see Workflow). The CI workflow runs only by hand: Actions, **CI**, Run workflow. The consumer matrix (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) is expensive and runs only from the Publish workflow or by hand: Actions, **Consumers**, Run workflow. Run it by hand after a change to CLI runtime, path or process code.
+CI does not run automatically (see Workflow), except **Pro guard**, which runs on every pull request and push to `main` (no install, seconds). The CI workflow runs only by hand: Actions, **CI**, Run workflow. The consumer matrix (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) is expensive and runs only from the Publish workflow or by hand: Actions, **Consumers**, Run workflow. Run it by hand after a change to CLI runtime, path or process code.
 
 Build output goes to `dist/tokens/` (git-ignored, never commit it):
 
@@ -195,7 +195,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 4. Commit messages: Conventional Commits with a scope where it helps, for example `feat(tokens): ...`, `docs(color): ...`, `chore(tokens): ...`.
 5. Open a draft PR. In the body say what changed, which tests ran with the pass count, what is still open, and "Do not merge before Chief of Staff review". Say if the PR is stacked on another branch.
 6. Chief of Staff reviews. Joey merges. Agents do not merge their own PRs.
-7. CI does not run automatically on pull requests or pushes. Before merge, every PR description must paste local results: tests passed count (`npm test`), docs typecheck (`npm run typecheck -w @werewolf-ui/docs`) and build (`npm run build:cli`, plus `npm run build:tokens` when tokens change).
+7. CI does not run automatically on pull requests or pushes (only **Pro guard** does). Before merge, every PR description must paste local results: tests passed count (`npm test`), docs typecheck (`npm run typecheck -w @werewolf-ui/docs`) and build (`npm run build:cli`, plus `npm run build:tokens` when tokens change).
 8. Install the pre-push hook once per clone or worktree: `git config core.hooksPath .githooks` (`npm ci` and `npm install` also set it through the `prepare` script). The hook runs `npm run build:cli`, `npm test` and the docs typecheck before every push.
 9. Never use `--no-verify` (or any other way to skip the hook). If the hook fails, fix the failure.
 10. Record team decisions in `docs/DECISIONS.md` (append under a dated heading). Do not rewrite past entries.

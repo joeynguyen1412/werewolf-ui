@@ -1,0 +1,27 @@
+name: Pro guard
+
+# Pro code lives only in the private Pro repository. This repository and the npm package built
+# from it are MIT, so this check fails on any Pro path, license identifier, namespace or registry
+# item. It runs automatically (unlike CI) because it needs no install and takes seconds.
+# The packed tarball check is packages/cli/test/pro-guard.test.mjs, run by npm test and the pre-push hook.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: No Pro files or references
+        run: node packages/cli/scripts/pro-guard.mjs
