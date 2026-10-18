@@ -1,7 +1,7 @@
 import { createElement, Fragment } from "react"
 import type { PointerEvent } from "react"
 import {
-  linePath,
+  smoothPath,
   chartTicks,
   niceDomain,
   tickIntervals,
@@ -17,7 +17,6 @@ import {
 import {
   BOUNDARY,
   MARK_STYLE,
-  chartSoftFill,
   formatChartPercentage,
   CHART_COLORS,
   GRID,
@@ -171,7 +170,8 @@ function CartesianAxes({ props, layout }: { props: CartesianPlotProps; layout: C
             x2: horizontal ? position : right,
             y1: horizontal ? top : position,
             y2: horizontal ? bottom : position,
-            stroke: GRID
+            stroke: GRID,
+            strokeDasharray: tick === 0 ? undefined : "2 4"
           }),
         axes &&
           createElement(
@@ -224,7 +224,8 @@ function CartesianAxes({ props, layout }: { props: CartesianPlotProps; layout: C
         x2: horizontal ? baseline : right,
         y1: horizontal ? top : baseline,
         y2: horizontal ? bottom : baseline,
-        stroke: BOUNDARY
+        // A signed domain needs a firm zero line; otherwise the baseline stays as quiet as the grid.
+        stroke: domain[0] < 0 && domain[1] > 0 ? BOUNDARY : GRID
       })
   )
 }
@@ -255,7 +256,7 @@ function AreaFill({
     if (!run.length) return
     const upper = run.flatMap((row) => (top[row] ? [top[row]] : []))
     const lower = [...run].reverse().flatMap((row) => (bottom[row] ? [bottom[row]] : []))
-    paths.push(`${linePath([...upper, ...lower])} Z`)
+    paths.push(`${smoothPath(upper)} ${smoothPath(lower).replace(/^M/, "L")} Z`)
     run = []
   }
   top.forEach((point, row) => {
@@ -270,7 +271,7 @@ function AreaFill({
       createElement("path", {
         key: part,
         d: path,
-        fill: props.chart.series.length > 4 ? seriesFill(props.uid, layout.series[index].index, true) : chartSoftFill(layout.series[index].index)
+        fill: props.chart.series.length > 4 ? seriesFill(props.uid, layout.series[index].index, true) : `url(#${props.uid}-area-${layout.series[index].index})`
       })
     )
   )
@@ -296,7 +297,7 @@ function LineSeries({
         "g",
         { key: part, clipPath: `url(#${props.uid}-plot-clip)` },
         createElement("path", {
-          d: linePath(segment),
+          d: smoothPath(segment),
           fill: "none",
           stroke: CHART_COLORS[series.index],
           strokeWidth: 2,
@@ -323,6 +324,46 @@ function LineSeries({
     )
   )
 }
+// Bars stay slim: a group fills part of its category and never exceeds a readable maximum per bar.
+const BAR_SHARE = 0.62
+const BAR_MAX = 28
+const STACK_MAX = 44
+const BAR_GAP = 2
+// Bars run this far past zero and the half-plane clip cuts them flat, so only the value end shows the theme radius.
+const BASE_EXTENSION = 8
+function barBand(props: CartesianPlotProps, layout: CartesianLayout): number {
+  const grouped = props.chart.type === "bar" && (props.chart.layout ?? "grouped") === "grouped"
+  const count = Math.max(1, layout.series.length)
+  const limit = grouped ? count * BAR_MAX + (count - 1) * BAR_GAP : STACK_MAX
+  return Math.min(barStep(props, layout) * BAR_SHARE, limit)
+}
+function zeroPosition(layout: CartesianLayout): number {
+  return valuePosition(Math.min(Math.max(0, layout.domain[0]), layout.domain[1]), layout)
+}
+function sideClip(props: CartesianPlotProps, negative: boolean): string {
+  return `url(#${props.uid}-${negative ? "below" : "above"}-zero)`
+}
+function ZeroSideClips({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
+  if (props.chart.type !== "bar") return null
+  const zero = zeroPosition(layout)
+  const far = Math.max(props.width, props.height) * 2
+  const side = (negative: boolean) => {
+    // Positive values grow up (vertical) or right (horizontal); negative values the other way.
+    const before = layout.horizontal ? negative : !negative
+    return createElement("clipPath", { key: String(negative), id: `${props.uid}-${negative ? "below" : "above"}-zero` },
+      createElement("rect", layout.horizontal
+        ? { x: before ? zero - far : zero, y: -far, width: far, height: far * 2 }
+        : { x: -far, y: before ? zero - far : zero, width: far * 2, height: far }))
+  }
+  return createElement("defs", null, side(false), side(true))
+}
+function AreaGradients({ props }: { props: CartesianPlotProps }) {
+  if (props.chart.type !== "area") return null
+  return createElement("defs", null, CHART_COLORS.map((color, index) =>
+    createElement("linearGradient", { key: index, id: `${props.uid}-area-${index}`, x1: 0, y1: 0, x2: 0, y2: 1 },
+      createElement("stop", { offset: "0%", stopColor: color, style: { stopOpacity: "var(--opacity-subtle)" } }),
+      createElement("stop", { offset: "100%", stopColor: color, stopOpacity: 0 }))))
+}
 function barStep(props: CartesianPlotProps, layout: CartesianLayout): number {
   let step = (layout.horizontal ? layout.bottom - layout.top : layout.right - layout.left) / Math.max(1, props.chart.data.length)
   if (props.chart.xScale && props.chart.xScale !== "category" && layout.positions.length > 1) {
@@ -341,20 +382,23 @@ function BarSeries({
 }) {
   const series = layout.series[index]
   const grouped = props.chart.type === "bar" && (props.chart.layout ?? "grouped") === "grouped"
-  const band = barStep(props, layout) * 0.72
+  const band = barBand(props, layout)
   const breadth = band / (grouped ? layout.series.length : 1)
-  const gutter = grouped ? Math.min(1, breadth * 0.2) : 0
+  const gutter = grouped && layout.series.length > 1 ? Math.min(BAR_GAP, breadth * 0.25) : 0
+  const zero = zeroPosition(layout)
   return createElement(
     "g",
     { "data-chart-series": series.id },
     layout.stacks.map((row, rowIndex) => {
       const segment = row[index]
       if (!segment || segment.start === segment.end) return null
-      const start = valuePosition(segment.start, layout)
+      let start = valuePosition(segment.start, layout)
       const end = valuePosition(segment.end, layout)
-      const cross = layout.positions[rowIndex] - band / 2 + (grouped ? index * breadth : 0)
-      return createElement("rect", {
-        key: rowIndex,
+      const negative = segment.end < segment.start
+      // A grouped bar starts at zero, so its zero end extends under the clip and only the value end is rounded.
+      if (grouped && start === zero) start += (end > start ? -1 : 1) * BASE_EXTENSION
+      const cross = layout.positions[rowIndex] - band / 2 + (grouped ? index * breadth + gutter / 2 : 0)
+      const rect = createElement("rect", {
         ...inspectMark(props, rowIndex, series.index),
         x: layout.horizontal ? Math.min(start, end) : cross,
         y: layout.horizontal ? cross : Math.min(start, end),
@@ -365,16 +409,26 @@ function BarSeries({
         clipPath: grouped ? undefined : `url(#${props.uid}-bar-${rowIndex})`,
         stroke: "none"
       })
+      const ends = row.flatMap((item) => (item ? [item.end] : []))
+      const oneSided = ends.every((value) => value >= 0) || ends.every((value) => value <= 0)
+      return grouped || oneSided
+        ? createElement("g", { key: rowIndex, clipPath: sideClip(props, negative) }, rect)
+        : createElement(Fragment, { key: rowIndex }, rect)
     })
   )
 }
 function StackedBarClips({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
   if (props.chart.type !== "bar" || (props.chart.layout ?? "grouped") === "grouped") return null
-  const band = barStep(props, layout) * 0.72
+  const band = barBand(props, layout)
   return createElement("defs", null, layout.stacks.map((row, index) => {
     const values = row.flatMap(segment => segment ? [segment.start, segment.end] : [])
-    const first = valuePosition(Math.min(0, ...values), layout)
-    const last = valuePosition(Math.max(0, ...values), layout)
+    const low = Math.min(0, ...values)
+    const high = Math.max(0, ...values)
+    let first = valuePosition(low, layout)
+    let last = valuePosition(high, layout)
+    // A one-sided stack runs past zero and its side clip flattens that end, so only the outer end is rounded.
+    if (low === 0 && high > 0) first += Math.sign(first - last) * BASE_EXTENSION
+    else if (high === 0 && low < 0) last += Math.sign(last - first) * BASE_EXTENSION
     return createElement("clipPath", { key: index, id: `${props.uid}-bar-${index}` },
       createElement("rect", { x: layout.horizontal ? Math.min(first, last) : layout.positions[index] - band / 2,
         y: layout.horizontal ? layout.positions[index] - band / 2 : Math.min(first, last),
@@ -419,12 +473,13 @@ function CartesianInspection({ props, layout }: { props: CartesianPlotProps; lay
 }
 /**
  * One hit band per bar group across the whole value axis, so short and grouped bars stay easy to hit on touch.
- * The gaps between groups keep the background, which dismisses inspection.
+ * The band is wider than the slim bars; the narrower gaps between groups keep the background, which dismisses inspection.
  */
 function BarBands({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
   if (props.chart.type !== "bar" || !(props.chart.interactive ?? true)) return null
   const grouped = (props.chart.layout ?? "grouped") === "grouped"
-  const band = barStep(props, layout) * 0.72
+  const band = barBand(props, layout)
+  const target = Math.max(band, barStep(props, layout) * 0.8)
   const inspect = (row: number) => (event: PointerEvent<SVGRectElement>) => {
     const point = pointerPosition(event, props.width, props.height)
     const cross = layout.horizontal ? point.y : point.x
@@ -456,10 +511,10 @@ function BarBands({ props, layout }: { props: CartesianPlotProps; layout: Cartes
         key: row,
         "data-slot": "chart-interaction",
         "data-band": row,
-        x: layout.horizontal ? layout.left : position - band / 2,
-        y: layout.horizontal ? position - band / 2 : layout.top,
-        width: layout.horizontal ? layout.right - layout.left : band,
-        height: layout.horizontal ? band : layout.bottom - layout.top,
+        x: layout.horizontal ? layout.left : position - target / 2,
+        y: layout.horizontal ? position - target / 2 : layout.top,
+        width: layout.horizontal ? layout.right - layout.left : target,
+        height: layout.horizontal ? target : layout.bottom - layout.top,
         fill: "none",
         pointerEvents: "all",
         onPointerMove: inspect(row),
@@ -503,6 +558,8 @@ export function CartesianPlot(props: CartesianPlotProps) {
     { width: props.width, height: props.height },
     props.chart.series.length > 4 && createElement(PatternDefs, { uid: props.uid }),
     createElement(StackedBarClips, { props, layout }),
+    createElement(ZeroSideClips, { props, layout }),
+    createElement(AreaGradients, { props }),
     createElement(
       "defs",
       null,

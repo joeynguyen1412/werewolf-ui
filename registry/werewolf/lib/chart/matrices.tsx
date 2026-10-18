@@ -1,8 +1,6 @@
 import { cohortBucket, uptimeSummary } from "./geometry"
 import {
   BOUNDARY,
-  densityPatternId,
-  densityFill,
   MARK_STYLE,
   UNOBSERVED_MARK,
   formatChartPercentage,
@@ -11,36 +9,33 @@ import {
   PlotSvg,
   pointerPosition,
   UPTIME_FILLS,
-  UPTIME_INK,
-  uptimePatternId,
-  uptimeRowId,
-  uptimePatternFill,
   uptimeCoverage,
   uptimeSampleTitle,
   inspectMark,
   isKeyboardActive
 } from "./plot-shared"
 import type { PointerEvent } from "react"
-import type { ChartCohortProps, ChartPlotProps, ChartUptimeProps, ChartUptimeSample } from "./types"
+import type { ChartCohortProps, ChartPlotProps, ChartUptimeProps } from "./types"
 
 type CohortPlotProps = ChartPlotProps & { chart: ChartCohortProps }
 type UptimePlotProps = ChartPlotProps & { chart: ChartUptimeProps }
 const DEFAULT_THRESHOLDS = [20, 40, 60, 80]
 
-// Halftone: dots of series 1 on the neutral cell grow with each bucket, so higher retention reads as more ink.
-const DOT_STEP = 6
-const DOT_MIN = 0.6
-const DOT_MAX = 2.6
+// Heat scale: one hue (series 1) whose fill grows stronger with each band. The value text sits directly on it;
+// the strongest step stays light enough for primary text in both themes.
+const HEAT_MIN = 0.08
+const HEAT_MAX = 0.56
 
-function DensityGlyph({ bucket, levels, uid, tile = false }: { bucket: number | null; levels: number; uid: string; tile?: boolean }) {
-  const radius = bucket === null ? 0 : DOT_MIN + (DOT_MAX - DOT_MIN) * bucket / Math.max(1, levels - 1)
+function heatOpacity(bucket: number, levels: number): number {
+  return HEAT_MIN + (HEAT_MAX - HEAT_MIN) * bucket / Math.max(1, levels - 1)
+}
+
+function DensityGlyph({ bucket, levels, tile = false }: { bucket: number | null; levels: number; uid?: string; tile?: boolean }) {
   return <svg data-slot="chart-density" data-bucket={bucket ?? "missing"} aria-hidden="true"
-    width={tile ? "100%" : 26} height={tile ? "100%" : 18} className={tile ? "absolute inset-0" : "shrink-0"}>
-    {bucket !== null && <defs><pattern id={densityPatternId(uid, bucket)} width={DOT_STEP} height={DOT_STEP} patternUnits="userSpaceOnUse">
-      <circle cx={DOT_STEP / 2} cy={DOT_STEP / 2} r={radius} fill={CHART_COLORS[0]} />
-    </pattern></defs>}
-    <rect width="100%" height="100%" style={MARK_STYLE} fill={bucket === null ? "none" : densityFill(uid, bucket)}
-      stroke={BOUNDARY} strokeDasharray={bucket === null ? "2 2" : undefined} />
+    width={tile ? "100%" : 16} height={tile ? "100%" : 12} className={tile ? "absolute inset-0" : "shrink-0"}>
+    <rect width="100%" height="100%" style={MARK_STYLE}
+      fill={bucket === null ? "none" : CHART_COLORS[0]} fillOpacity={bucket === null ? undefined : heatOpacity(bucket, levels)}
+      stroke={bucket === null ? BOUNDARY : "none"} strokeWidth={2} strokeDasharray={bucket === null ? "3 3" : undefined} />
   </svg>
 }
 
@@ -50,14 +45,13 @@ function DensityLegend({ props }: { props: CohortPlotProps }) {
   return (
     <ul
       data-slot="chart-density-legend"
-      className="m-0 flex list-none flex-wrap gap-sm p-0 text-xs text-text-secondary tabular-nums"
+      className="m-0 flex list-none flex-wrap gap-x-md gap-y-sm p-0 text-xs text-text-secondary tabular-nums"
     >
       {bounds.slice(0, -1).map((bound, bucket) => (
         <li key={bucket} className="flex items-center gap-xs">
           <DensityGlyph bucket={bucket} levels={levels} uid={`${props.uid}legend${bucket}`} />
           <span>
-            [{formatChartPercentage(props, bound)}, {formatChartPercentage(props, bounds[bucket + 1])}
-            {bucket === bounds.length - 2 ? "]" : ")"}
+            {formatChartPercentage(props, bound)}–{formatChartPercentage(props, bounds[bucket + 1])}
           </span>
         </li>
       ))}
@@ -96,7 +90,7 @@ export function CohortPlot(props: CohortPlotProps) {
               <tr key={row.id}>
                 <th
                   scope="row"
-                  className="border-t border-border p-sm text-left font-medium text-text-primary"
+                  className="p-sm text-left font-medium text-text-primary"
                 >
                   <span className="block truncate" title={row.label}>{row.label}</span>
                   <span className="font-mono font-regular text-text-secondary tabular-nums">
@@ -116,7 +110,7 @@ export function CohortPlot(props: CohortPlotProps) {
                   >
                     <span className="relative flex min-h-10 items-center justify-center whitespace-nowrap p-sm">
                       <DensityGlyph bucket={cohortBucket(value, props.chart.thresholds)} levels={levels} uid={`${props.uid}cell${rowIndex}x${column}`} tile />
-                      <span className="relative rounded-inner bg-background-surface px-xs text-text-primary tabular-nums">
+                      <span className="relative text-text-primary tabular-nums">
                         {value === null
                           ? UNOBSERVED_MARK
                           : formatChartPercentage(props, value)}
@@ -131,38 +125,6 @@ export function CohortPlot(props: CohortPlotProps) {
       </div>
       <DensityLegend props={props} />
     </div>
-  )
-}
-
-const STATUS_PATH = {
-  success: "M 1 14 H 7",
-  warning: "M 1 13 L 7 5",
-  danger: "M 1 5 L 7 13 M 7 5 L 1 13",
-  unknown: "M 1 9 H 7"
-}
-
-function UptimePatterns({ uid }: { uid: string }) {
-  const statuses: ChartUptimeSample["status"][] = ["success", "warning", "danger", "unknown"]
-  return (
-    <defs>
-      {statuses.map((status) => (
-        <pattern
-          id={uptimePatternId(uid, status)}
-          key={status}
-          width={8}
-          height={18}
-          patternUnits="userSpaceOnUse"
-        >
-          <rect width={8} height={18} fill={UPTIME_FILLS[status]} />
-          <path
-            d={STATUS_PATH[status]}
-            stroke={UPTIME_INK[status]}
-            strokeWidth={1}
-            strokeDasharray={status === "unknown" ? "1 2" : undefined}
-          />
-        </pattern>
-      ))}
-    </defs>
   )
 }
 
@@ -191,19 +153,19 @@ function UptimeRow({ props, index, content }: { props: UptimePlotProps; index: n
         <div className="font-mono text-xs text-text-secondary tabular-nums">{coverage}</div>
       </div>
       <PlotSvg width={content} height={24}>
-        <UptimePatterns uid={uptimeRowId(props.uid, index)} />
         {row.samples.map((sample, column) => (
           <rect
             key={sample.id}
             {...inspectMark(props, index, column)}
             x={1 + column * step}
-            y={3}
-            width={Math.max(1, step - 1)}
-            height={18}
+            y={1}
+            width={Math.max(1, step - 2)}
+            height={22}
             style={MARK_STYLE}
-            fill={uptimePatternFill(uptimeRowId(props.uid, index), sample.status)}
-            stroke={isKeyboardActive(props, index, column) ? FOCUS : BOUNDARY}
+            fill={UPTIME_FILLS[sample.status]}
+            stroke={isKeyboardActive(props, index, column) ? FOCUS : sample.status === "unknown" ? BOUNDARY : "none"}
             strokeWidth={isKeyboardActive(props, index, column) ? 2 : 1}
+            strokeDasharray={sample.status === "unknown" && !isKeyboardActive(props, index, column) ? "2 2" : undefined}
           >
             <title>{uptimeSampleTitle(props, sample)}</title>
           </rect>

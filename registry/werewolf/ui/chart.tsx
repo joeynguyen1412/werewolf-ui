@@ -75,6 +75,8 @@ function isMissingChart(chart: ChartProps) {
   return chart.data.every(row => chart.series.every(series => row.values[series.id] == null))
 }
 
+// Compact keys: a short stroke for lines (keeping comparison dashes), a small rounded swatch for filled marks,
+// and a status swatch with its icon for timeline and uptime.
 function LegendGlyph({ chart, index, uid, neutral, id }: { chart: ChartProps; index: number; uid: string; neutral?: boolean; id: string }) {
   const line = isCartesian(chart) && chart.type !== "bar"
   const color = neutral ? OTHER_FILL : CHART_COLORS[index]
@@ -83,15 +85,19 @@ function LegendGlyph({ chart, index, uid, neutral, id }: { chart: ChartProps; in
   const dash = isCartesian(chart) ? seriesDash(index, chart.series[index]?.comparison, chart.series.length > 4) : undefined
   const status = id === "success" || id === "warning" || id === "danger" || id === "unknown" ? id : null
   const semantic = chart.type === "timeline" || chart.type === "uptime"
+  if (line) return <svg data-slot="chart-legend-glyph" aria-hidden="true" width={16} height={12} viewBox="0 0 16 12" className="shrink-0">
+    <line x1={1} y1={6} x2={15} y2={6} stroke={color} strokeWidth={2} strokeLinecap={dash ? "butt" : "round"} strokeDasharray={dash} />
+  </svg>
+  if (!semantic) return <svg data-slot="chart-legend-glyph" aria-hidden="true" width={10} height={10} viewBox="0 0 10 10" className="shrink-0">
+    {patterned && <PatternDefs uid={uid} />}
+    <rect width={10} height={10} style={MARK_STYLE} fill={fill} />
+  </svg>
   const statusFill = status ? UPTIME_FILLS[status] : id === "series" ? CHART_COLORS[0] : OTHER_FILL
-  const cue = chart.type === "uptime"
-    ? { success: "M 2 10 H 10", warning: "M 2 10 L 10 2", danger: "M 2 2 L 10 10 M 10 2 L 2 10", unknown: "M 2 6 H 10" }[status ?? "unknown"]
-    : { success: "M 2 6 A 4 4 0 1 0 10 6 A 4 4 0 1 0 2 6", warning: "M 6 2 L 10 10 H 2 Z", danger: "M 2 2 L 10 10 M 10 2 L 2 10", unknown: "M 2 6 H 10" }[status ?? "unknown"]
-  return <svg data-slot="chart-legend-glyph" aria-hidden="true" width={24} height={16} viewBox="0 0 24 16" className="shrink-0">
-    {!line && !semantic && patterned && <PatternDefs uid={uid} />}
-    {line ? <line x1={1} y1={8} x2={23} y2={8} stroke={color} strokeWidth={2} strokeDasharray={dash} />
-      : <rect x={1} y={1} width={22} height={14} style={MARK_STYLE} fill={semantic ? statusFill : fill} stroke={semantic ? BOUNDARY : "none"} />}
-    {semantic && <path d={cue} transform="translate(6 2)" fill="none" stroke={status ? UPTIME_INK[status] : BOUNDARY} strokeWidth={1} />}
+  const cue = { success: "M 2 6 L 4 8 L 8 3", warning: "M 5 2 V 6 M 5 8 V 8.5", danger: "M 2.5 2.5 L 7.5 7.5 M 7.5 2.5 L 2.5 7.5", unknown: "M 2 5 H 8" }[status ?? "unknown"]
+  return <svg data-slot="chart-legend-glyph" aria-hidden="true" width={14} height={14} viewBox="0 0 14 14" className="shrink-0">
+    <rect x={1} y={1} width={12} height={12} style={MARK_STYLE} fill={statusFill}
+      stroke={status === "unknown" || !status ? BOUNDARY : "none"} strokeDasharray={status === "unknown" ? "2 2" : undefined} />
+    <path d={cue} transform="translate(2 2)" fill="none" stroke={status && status !== "unknown" ? UPTIME_INK[status] : BOUNDARY} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 }
 
@@ -101,15 +107,15 @@ function ChartLegend({ chart, hidden, toggle, uid }: { chart: ChartProps; hidden
   const enabled = chart.legend ?? (chart.type !== "sparkline" && !compact && !(chart.type === "bar" && chart.series.length === 1))
   if (!enabled || items.length === 0 || chart.type === "cohort" || chart.type === "composition" || chart.type === "donut" || chart.type === "funnel") return null
   let paletteIndex = 0
-  return <div data-slot="chart-legend" role={isCartesian(chart) ? "group" : "list"} className="flex flex-wrap items-center gap-x-md gap-y-md">
+  return <div data-slot="chart-legend" role={isCartesian(chart) ? "group" : "list"} className="flex flex-wrap items-center gap-x-xs gap-y-md">
     {items.map((item, itemIndex) => {
       const index = chart.type === "funnel" ? 0 : item.neutral ? 0 : paletteIndex++
       const glyph = <LegendGlyph chart={chart} index={index} uid={`${uid}legend${itemIndex}`} neutral={item.neutral} id={item.id} />
       return isCartesian(chart)
         ? <Button key={item.id} variant="ghost" size="sm" aria-pressed={!hidden.has(item.id)} onClick={() => toggle(item.id)}>
-          {glyph}<span className={hidden.has(item.id) ? "line-through" : undefined}>{item.label}</span>
+          {glyph}<span className={hidden.has(item.id) ? "text-text-tertiary line-through" : "text-text-secondary"}>{item.label}</span>
         </Button>
-        : <span key={item.id} role="listitem" className="inline-flex items-center gap-sm text-xs text-text-secondary">{glyph}{item.label}</span>
+        : <span key={item.id} role="listitem" className="inline-flex items-center gap-sm pr-md text-sm text-text-secondary">{glyph}{item.label}</span>
     })}
   </div>
 }

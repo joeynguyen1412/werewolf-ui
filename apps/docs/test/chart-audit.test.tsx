@@ -141,10 +141,11 @@ describe("value axis", () => {
     const baseline = [...node.querySelectorAll("line")].find(
       (line) => line.getAttribute("stroke") === "var(--color-border-control)",
     );
-    const positive = node.querySelector(
-      'rect[data-slot="chart-mark"][data-row="0"]',
-    );
-    expect(y(baseline, "y1")).toBeCloseTo(y(positive) + y(positive, "height"));
+    // Bars run past zero and a half-plane clip cuts them flat exactly at the baseline.
+    const above = node.querySelector('[id="audit-above-zero"] rect');
+    expect(y(baseline, "y1")).toBeCloseTo(y(above) + y(above, "height"));
+    expect(node.querySelector('[data-row="0"][data-slot="chart-mark"]')?.closest("g")?.getAttribute("clip-path")).toBe("url(#audit-above-zero)");
+    expect(node.querySelector('[data-row="1"][data-slot="chart-mark"]')?.closest("g")?.getAttribute("clip-path")).toBe("url(#audit-below-zero)");
   });
 });
 
@@ -305,20 +306,21 @@ describe("forms", () => {
     ],
   };
 
-  test("cohort halftone dots grow with each bucket and unobserved cells stay unfilled", () => {
+  test("cohort heat fills grow stronger with each bucket and unobserved cells stay unfilled", () => {
     const node = plot(cohort);
-    const radius = (bucket: string) =>
+    const strength = (bucket: string) =>
       Number(
         node
           .querySelector(
-            `[data-slot="chart-density-legend"] [data-bucket="${bucket}"] circle`,
+            `[data-slot="chart-density-legend"] [data-bucket="${bucket}"] rect`,
           )
-          ?.getAttribute("r"),
+          ?.getAttribute("fill-opacity"),
       );
-    expect(radius("0")).toBeGreaterThan(0);
+    expect(strength("0")).toBeGreaterThan(0);
+    expect(strength("4")).toBeLessThanOrEqual(0.56);
     for (let bucket = 1; bucket < 5; bucket++)
-      expect(radius(String(bucket))).toBeGreaterThan(
-        radius(String(bucket - 1)),
+      expect(strength(String(bucket))).toBeGreaterThan(
+        strength(String(bucket - 1)),
       );
     expect(
       node
@@ -402,7 +404,7 @@ describe("forms", () => {
         { id: "b", label: "B", value: 1 },
       ],
     });
-    expect(node.querySelector("circle")).toBeNull();
+    expect(node.querySelector('[data-slot="chart-svg"] circle')).toBeNull();
     expect(node.textContent).toContain("66.7%");
     expect(node.textContent).not.toContain("66.67%");
   });
@@ -450,12 +452,12 @@ describe("inspected parts grow above their neighbors", () => {
     const center = y(node.querySelector("svg"), "width") / 2
     expect(sectors.at(-1)?.getAttribute("data-row")).toBe("0")
     expect(outerRadius(sectors.at(-1), center)).toBeGreaterThan(outerRadius(sectors[0], center))
-    expect(outerRadius(sectors.at(-1), center)).toBeLessThanOrEqual(center)
+    expect(outerRadius(sectors.at(-1), center)).toBeCloseTo(center)
   })
 
   test("without inspection every part keeps the resting size", () => {
     const node = plot({ type: "composition", label: "Mix", data: parts })
-    expect(new Set([...node.querySelectorAll('svg rect[data-slot="chart-mark"]')].map(mark => mark.getAttribute("height")))).toEqual(new Set(["28"]))
+    expect(new Set([...node.querySelectorAll('svg rect[data-slot="chart-mark"]')].map(mark => mark.getAttribute("height")))).toEqual(new Set(["12"]))
     expect(node.querySelector("[data-active]")).toBeNull()
   })
 })

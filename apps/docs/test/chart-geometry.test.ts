@@ -133,7 +133,8 @@ describe("chart semantic formatting", () => {
   })
   test("part shares stay percentages with a currency formatter", () => {
     const dom = renderPlot({type:"donut",label:"Revenue mix",data:plotItems}, {format:currency})
-    expect(dom.querySelector('[data-slot="chart-part-labels"]')?.textContent).toContain('$12 (60%)')
+    const first = dom.querySelector('[data-slot="chart-part-labels"] li')
+    expect([...first!.querySelectorAll("span")].map(span => span.textContent)).toEqual(["One", "$12", "60%"])
   })
   test("uptime percentages match the data view when raw formatting changes", () => {
     const dom = renderPlot({type:"uptime",label:"Availability",data:[{id:"a",label:"A",samples:[{id:"d1",label:"Day 1",status:"warning",availability:99.2}]}]}, {format:currency})
@@ -363,7 +364,7 @@ describe("chart plotting geometry", () => {
     ).toBe("1")
     expect(dom.querySelector('[data-slot="chart-mark"][data-series="1"]')?.textContent).toBe("-")
     expect(dom.querySelector('[data-slot="chart-mark"][data-series="1"]')?.getAttribute("aria-label")).toBe("Unobserved")
-    expect(dom.querySelector('[data-slot="chart-density-legend"]')?.textContent).toContain("[80%, 100%]")
+    expect(dom.querySelector('[data-slot="chart-density-legend"]')?.textContent).toContain("80%–100%")
   })
 
   test("90-period uptime strips scroll at readable cell width and state coverage", () => {
@@ -377,9 +378,11 @@ describe("chart plotting geometry", () => {
     expect(dom.querySelectorAll('[data-slot="chart-mark"]')).toHaveLength(90)
     expect(Number(dom.querySelector("svg")?.getAttribute("width"))).toBeGreaterThanOrEqual(720)
     expect(dom.textContent).toContain("90%Coverage: 89 / 90")
-    expect(dom.querySelector('[data-row="0"][data-series="0"]')?.getAttribute("fill")).toBe(
-      "url(#test-0-uptime-unknown)"
-    )
+    const unknown = dom.querySelector('[data-row="0"][data-series="0"]')
+    expect(unknown?.getAttribute("fill")).toBe("none")
+    expect(unknown?.getAttribute("stroke-dasharray")).toBe("2 2")
+    expect(dom.querySelector('[data-row="0"][data-series="1"]')?.getAttribute("fill")).toBe("var(--color-success)")
+    expect(dom.querySelector("pattern")).toBeNull()
   })
 })
 
@@ -407,11 +410,14 @@ describe("chart visual contracts", () => {
     expect(dom.querySelector('circle[data-slot="chart-mark"][data-row="1"]')?.getAttribute('r')).toBe('4')
   })
 
-  test("area fills use flat opaque soft aliases with solid outlines and no idle point dots", () => {
+  test("area fills fade from the series color to transparent, with solid outlines and no idle point dots", () => {
     const dom = renderPlot({type:"area",label:"Area",data:plotRows,series:plotSeries})
-    expect(dom.querySelector('linearGradient')).toBeNull()
+    const stops = [...dom.querySelectorAll('[id="test-area-0"] stop')]
+    expect(stops.map(stop => stop.getAttribute("stop-color"))).toEqual(["var(--color-chart-1)", "var(--color-chart-1)"])
+    expect(stops[0].getAttribute("style")).toContain("stop-opacity:var(--opacity-subtle)")
+    expect(stops[1].getAttribute("stop-opacity")).toBe("0")
     expect(dom.querySelector('pattern')).toBeNull()
-    expect(dom.querySelector('path[fill="var(--color-background-chart-1)"]')).not.toBeNull()
+    expect(dom.querySelector('path[fill="url(#test-area-0)"]')).not.toBeNull()
     expect([...dom.querySelectorAll('circle[data-slot="chart-mark"]')].every(mark=>mark.getAttribute('r')==='0')).toBe(true)
   })
   test("series paths have no backing contour and visible markers use a white ring with a small shadow", () => {
@@ -443,14 +449,16 @@ describe("chart visual contracts", () => {
     ]}, {active:{row:0,series:0}})
     expect(dom.querySelectorAll('circle')).toHaveLength(0)
   })
-  test("composition clips the whole track and leaves segment joins square", () => {
+  test("composition parts are separate rounded pieces split by a gap, with no outline", () => {
     const dom = renderPlot({type:'composition',label:'Mix',data:plotItems})
-    expect(dom.querySelector('clipPath rect')?.getAttribute('style')).toContain('rx:var(--radius-inner)')
-    expect([...dom.querySelectorAll('rect[data-slot="chart-mark"]')].every(mark=>!mark.hasAttribute('style'))).toBe(true)
+    const marks = [...dom.querySelectorAll('rect[data-slot="chart-mark"]')]
+    expect(dom.querySelector('clipPath')).toBeNull()
+    expect(marks.every(mark=>mark.getAttribute('style')?.includes('rx:var(--radius-inner)') && mark.getAttribute('stroke')==='none')).toBe(true)
+    expect(Number(marks[1].getAttribute('x')) - Number(marks[0].getAttribute('x')) - Number(marks[0].getAttribute('width'))).toBeCloseTo(2)
   })
   test("funnel stages share an origin, one series color and the first-stage ratio", () => {
     const dom = renderPlot({type:'funnel',label:'Funnel',data:plotItems})
-    const bars = [...dom.querySelectorAll<SVGRectElement>('[data-slot="chart-funnel"] g[data-slot="chart-mark"] rect')]
+    const bars = [...dom.querySelectorAll<SVGRectElement>('[data-slot="chart-funnel"] [data-slot="chart-funnel-bar"]')]
     expect(bars).toHaveLength(2)
     expect(bars[0].getAttribute('x')).toBe(bars[1].getAttribute('x'))
     expect(Number(bars[1].getAttribute('width'))/Number(bars[0].getAttribute('width'))).toBeCloseTo(plotItems[1].value/plotItems[0].value)

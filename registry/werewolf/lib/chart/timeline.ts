@@ -16,7 +16,7 @@ import {
   shortLabel,
   LABEL_CHARACTER
 } from "./plot-shared"
-import type { ChartPlotProps, ChartRange, ChartTimelineProps } from "./types"
+import type { ChartPlotProps, ChartTimelineProps } from "./types"
 type TimelinePlotProps = ChartPlotProps & {
   chart: ChartTimelineProps
 }
@@ -25,29 +25,6 @@ const RANGE_COLORS = {
   success: "var(--color-success)",
   warning: "var(--color-warning)",
   danger: "var(--color-danger)"
-}
-const RANGE_DASHES = { neutral: "2 3", success: undefined, warning: "5 3", danger: "1 3" }
-function StatusCue({ status, x, y }: { status: ChartRange["status"]; x: number; y: number }) {
-  if (status === "danger")
-    return createElement("path", {
-      d: `M ${x - 3} ${y - 3} L ${x + 3} ${y + 3} M ${x + 3} ${y - 3} L ${x - 3} ${y + 3}`,
-      stroke: BOUNDARY,
-      strokeWidth: 2
-    })
-  if (status === "warning")
-    return createElement("path", {
-      d: `M ${x} ${y - 4} L ${x + 4} ${y + 3} H ${x - 4} Z`,
-      fill: "none",
-      stroke: BOUNDARY
-    })
-  return createElement("circle", {
-    cx: x,
-    cy: y,
-    r: 3,
-    fill: "none",
-    stroke: BOUNDARY,
-    strokeDasharray: status === "neutral" ? "1 2" : undefined
-  })
 }
 function TimelineRow({
   props,
@@ -66,7 +43,8 @@ function TimelineRow({
   const from = timelinePosition(entry.start, props.chart.range, [start, end]) ?? start
   const to = timelinePosition(entry.end, props.chart.range, [start, end]) ?? end
   const status = timelineStatus(props.chart, row, props.labels)
-  const stroke = isKeyboardActive(props, row, 0) ? FOCUS : BOUNDARY
+  // Solid ranges with no outline; status reads from the text under each label, the legend and the data table.
+  const focused = isKeyboardActive(props, row, 0)
   return createElement(
     "g",
     { ...inspectMark(props, row, 0) },
@@ -81,26 +59,24 @@ function TimelineRow({
       { x: 0, y: y + 15, fill: SECONDARY, style: TICK_STYLE },
       shortLabel(status, start - 18)
     ),
-    createElement("line", { x1: start, y1: y, x2: end, y2: y, stroke: GRID }),
+    createElement("line", { x1: start, y1: y, x2: end, y2: y, stroke: GRID, strokeDasharray: "2 4" }),
     from === to
       ? createElement("path", {
           d: `M ${from} ${y - 6} L ${from + 5} ${y} L ${from} ${y + 6} L ${from - 5} ${y} Z`,
           fill: entry.status ? RANGE_COLORS[entry.status] : "var(--color-chart-1)",
-          stroke: stroke,
+          stroke: focused ? FOCUS : "none",
           strokeWidth: 2
         })
       : createElement("rect", {
           x: from,
-          y: y - 10,
+          y: y - 8,
           width: to - from,
-          height: 20,
+          height: 16,
           style: MARK_STYLE,
           fill: entry.status ? RANGE_COLORS[entry.status] : "var(--color-chart-1)",
-          stroke: stroke,
-          strokeWidth: isKeyboardActive(props, row, 0) ? 3 : 1,
-          strokeDasharray: entry.status ? RANGE_DASHES[entry.status] : undefined
+          stroke: focused ? FOCUS : "none",
+          strokeWidth: focused ? 2 : undefined
         }),
-    createElement(StatusCue, { status: entry.status, x: start - 12, y: y + 10 }),
     createElement("rect", {
       x: start,
       y: y - 27,
@@ -132,7 +108,7 @@ export function TimelinePlot(props: TimelinePlotProps) {
         return createElement(
           "g",
           { key: value },
-          createElement("line", { x1: x, x2: x, y1: 22, y2: contentHeight - 26, stroke: GRID }),
+          createElement("line", { x1: x, x2: x, y1: 22, y2: contentHeight - 26, stroke: GRID, strokeDasharray: index === 0 ? undefined : "2 4" }),
           createElement(
             "text",
             {
@@ -169,7 +145,7 @@ export function TimelinePlot(props: TimelinePlotProps) {
             y2: contentHeight - 26,
             stroke: BOUNDARY,
             strokeDasharray: "4 3",
-            strokeWidth: 2
+            strokeWidth: 1.5
           }),
           createElement(
             "text",

@@ -35,8 +35,8 @@
   },
   "anatomy": {
     "root": "Named figure with description and loading state.",
-    "plot": "Responsive plot and one keyboard inspection surface. Data lines and bars have no additional outlines. Inspected line and area points use their series fill, a white 2px color-border-chart-marker ring and drop-shadow-low. The inspected composition part grows 4px above and below the track, and the inspected donut sector grows 4px outward, drawn above its neighbors.",
-    "legend": "Series visibility buttons or static status list. Composition and donut use integrated category labels; funnel labels each stage directly and fills every stage with series 1, since stages are one measure.",
+    "plot": "Responsive plot and one keyboard inspection surface. Lines and area edges are smooth monotone curves that never overshoot a value; area fills fade from the series color at opacity-subtle to transparent. Grid lines are dashed and quiet; the zero line turns solid on signed domains. Bars are slim, round only their value end and never get outlines. Composition parts and donut sectors are separated by a 2px gap instead of an outline. Inspected line and area points use their series fill, a white 2px color-border-chart-marker ring and drop-shadow-low. The inspected composition part grows 4px above and below the track, and the inspected donut sector grows 4px outward, drawn above its neighbors.",
+    "legend": "Series visibility buttons with compact keys (a short stroke for lines, a small swatch for filled marks) or a static status list with status icons. Composition and donut list each category with its amount and share; funnel rows show the conversion from the previous stage, the amount and the share of the first stage, and every stage uses series 1, since stages are one measure.",
     "tooltip": "Compact inspected values beside the pointer or keyboard-selected mark, bounded inside the plot and rounded with radius-container.",
     "table": "Semantic raw-data view with caption and headers."
   },
@@ -218,7 +218,7 @@
     "thresholds": {
       "type": "object",
       "tsType": "[number, number, number, number]",
-      "description": "Cohort only: four ascending bounds inside (0, 100), defining five ordered halftone bands: dots of chart series 1 on the neutral cell grow with each band. Defaults [20, 40, 60, 80]."
+      "description": "Cohort only: four ascending bounds inside (0, 100), defining five ordered heat bands of chart series 1 that grow stronger with each band; the value prints on the cell. Defaults [20, 40, 60, 80]."
     }
   },
   "states": [
@@ -257,7 +257,7 @@
       "Do not pick arbitrary hues, apply color alpha, add opacity steps or animate chart drawing.",
       "Do not connect across missing values, clamp invalid facts or treat null as zero.",
       "Do not average unequal-duration availability samples or count status cells as uptime.",
-      "Do not imply that cohort pattern bands are success thresholds.",
+      "Do not imply that cohort heat bands are success thresholds.",
       "Do not add a second Card surface around a chart already inside a Card."
     ]
   },

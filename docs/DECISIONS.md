@@ -1107,3 +1107,17 @@ Joey asks to fix the high and medium findings of the Chart UI audit in #173 and 
 - A focused plot keeps its focus ring while the mouse moves (WCAG 2.4.7); hover still never adds an inspection contour. The tooltip has a transparent border for forced colors.
 - Category labels: vertical bar labels center on their bars, horizontal bars label every row that fits a line of text, and the last label never crowds the previous kept one. Signed vertical bars draw the solid baseline at zero. Shares and conversions show at most one decimal; uptime availability keeps two, so 99.96% never reads as 100%.
 - Composition and donut: the inspected part (hover, touch or keyboard) grows above the others. A composition part stands 4px taller on each side of the track; a donut sector extends 4px outward and draws above its neighbors. The change is immediate, like the other inspection states; the plot keeps that margin so nothing shifts.
+
+## 2026-10-18: Modern chart presentation (Joey; pending review)
+
+Joey finds the chart presentation dated and asks for a cleaner, modern look. Joey chose three changes that supersede earlier chart decisions; the rest follows from them. Palette order, hues, contrast thresholds and tokens are unchanged.
+
+- Area fills fade from the series color at `opacity-subtle` to transparent (Joey chose this over the flat soft fill). This is an SVG gradient stop, not a color-alpha utility; it supersedes "soft opaque fills" from 2026-10-16. Overlapping areas now stay readable.
+- Cohort uses a one-hue heat scale: series 1 grows stronger with each band, from 0.08 to 0.56 fill opacity, so primary text on the strongest cell keeps contrast in both themes. This supersedes "no sequential lightness scale" (2026-10-16) and the halftone from the audit fixes. Unobserved cells stay empty with a dashed edge.
+- Uptime and timeline use solid status colors without in-cell patterns, dashes or outlines. Non-color cues live in the status text under each timeline label, the legend icons, the tooltip and the data table; unknown uptime periods are empty cells with a dashed edge. This supersedes the per-cell CVD patterns.
+- Lines and area edges are monotone cubic curves: smooth, but they never overshoot a value or add a peak between observations.
+- Grid lines are dashed and quiet. The baseline uses the grid color, and turns firm only when the domain is signed.
+- Bars are slim (62% of the category, at most 28px each or 44px per stack) with a 2px gap inside a group, and round only their value end: bars run past zero and a half-plane clip cuts them flat at the baseline. The hit band stays at least 80% of the category.
+- Composition is a 12px bar of separate rounded parts with 2px gaps; the donut ring is thicker (inner radius 68%) with 2px gaps between sectors and a "Total" caption. Neither draws outlines.
+- Part labels are one line each: color dot, name, amount, share. Funnel rows show name and conversion, a bar on a neutral track scaled to the first stage, then amount and share; the separate statistics grid is gone.
+- Legend keys are compact: a short stroke for lines (keeping comparison dashes), a small swatch for filled marks, a status swatch with its icon for timeline and uptime. Legend text is secondary; hidden series are tertiary and struck through.

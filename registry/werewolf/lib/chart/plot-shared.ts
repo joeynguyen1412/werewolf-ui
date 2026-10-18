@@ -11,7 +11,6 @@ export const CHART_COLORS = [
   "var(--color-chart-7)",
   "var(--color-chart-8)"
 ]
-export const CHART_SOFT_COLORS = CHART_COLORS.map((_, index) => `var(--color-background-chart-${index + 1})`)
 // SVG geometry properties keep live theme changes in CSS, including custom radius seeds.
 export const MARK_STYLE = { rx: "var(--radius-inner)", ry: "var(--radius-inner)" } as CSSProperties
 export const TOTAL_STYLE: CSSProperties = { fontFamily: "var(--font-family-sans)", fontSize: "var(--heading-3-size)", fontWeight: "var(--heading-3-weight)", fontVariantNumeric: "tabular-nums" }
@@ -127,15 +126,6 @@ export const UPTIME_INK = {
   danger: "var(--color-icon-on-danger)",
   unknown: BOUNDARY
 }
-export function uptimePatternId(uid: string, status: string): string {
-  return `${uid}-uptime-${status}`
-}
-export function uptimeRowId(uid: string, index: number): string {
-  return `${uid}-${index}`
-}
-export function uptimePatternFill(uid: string, status: string): string {
-  return `url(#${uptimePatternId(uid, status)})`
-}
 export function uptimeCoverage(props: ChartPlotProps, summary: { known: number; total: number }): string {
   return `${props.labels.coverage}: ${formatChartCount(props, summary.known)} / ${formatChartCount(props, summary.total)}`
 }
@@ -152,10 +142,6 @@ export function uptimeSampleTitle(props: ChartPlotProps, sample: ChartUptimeSamp
   return `${sample.label}: ${props.labels[sample.status]}, ${value}`
 }
 
-export function compositionClipId(uid: string): string { return `${uid}-composition` }
-export function chartSoftFill(index: number): string { return CHART_SOFT_COLORS[index] }
 
-export function densityPatternId(uid: string, bucket: number): string { return `${uid}-density-${bucket}` }
-export function densityFill(uid: string, bucket: number): string { return `url(#${densityPatternId(uid, bucket)})` }
 
 export const UNOBSERVED_MARK = "-"

@@ -142,3 +142,34 @@ export function niceDomain(domain: ChartDomain, intervals = 4): [number, number]
 export function tickIntervals(length: number, spacing: number): number {
   return Math.max(1, Math.min(8, Math.floor(length / spacing)))
 }
+
+/**
+ * Monotone cubic path through the points: smooth, yet it never overshoots a value or invents a peak between
+ * observations. Works in either direction along x, so an area can close along its lower edge.
+ */
+export function smoothPath(points: ChartPoint[]): string {
+  const count = points.length
+  if (count < 3) return linePath(points)
+  const dx: number[] = []
+  const slope: number[] = []
+  for (let index = 0; index < count - 1; index++) {
+    dx.push(points[index + 1].x - points[index].x)
+    slope.push(dx[index] === 0 ? 0 : (points[index + 1].y - points[index].y) / dx[index])
+  }
+  const tangent = points.map((_, index) => {
+    if (index === 0) return slope[0]
+    if (index === count - 1) return slope[count - 2]
+    const before = slope[index - 1]
+    const after = slope[index]
+    if (before * after <= 0) return 0
+    return (3 * (dx[index - 1] + dx[index])) / ((2 * dx[index] + dx[index - 1]) / before + (dx[index] + 2 * dx[index - 1]) / after)
+  })
+  let path = `M ${points[0].x} ${points[0].y}`
+  for (let index = 0; index < count - 1; index++) {
+    const third = dx[index] / 3
+    const from = points[index]
+    const to = points[index + 1]
+    path += ` C ${from.x + third} ${from.y + tangent[index] * third} ${to.x - third} ${to.y - tangent[index + 1] * third} ${to.x} ${to.y}`
+  }
+  return path
+}
