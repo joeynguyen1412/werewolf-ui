@@ -89,6 +89,13 @@ export const vi: Dictionary = {
     "Data display": "Hiển thị dữ liệu",
     Feedback: "Trạng thái",
   },
+  search: {
+    trigger: "Tìm component…",
+    title: "Tìm component",
+    description: "Gõ tên component rồi nhấn Enter để mở trang của nó.",
+    placeholder: "Tìm component…",
+    empty: "Không có component nào.",
+  },
   index: {
     intro:
       "{count} component, cùng dựng trên một bộ token. Dùng thử ngay tại đây, hoặc mở từng cái để xem ở chế độ sáng và tối, các prop và cách cài.",

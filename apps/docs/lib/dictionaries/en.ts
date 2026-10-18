@@ -90,6 +90,13 @@ export const en = {
     "Data display": "Data display",
     Feedback: "Feedback",
   },
+  search: {
+    trigger: "Search components…",
+    title: "Search components",
+    description: "Type a component name and press Enter to open its page.",
+    placeholder: "Search components…",
+    empty: "No components found.",
+  },
   index: {
     intro:
       "{count} components, all built on the same tokens. Try each one here, or open it to see it in light and dark, its props, and how to install it.",
