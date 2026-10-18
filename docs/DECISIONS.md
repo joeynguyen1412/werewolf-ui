@@ -1066,6 +1066,12 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Later, only after Pro has buyers: a Figma kit synced with the tokens, ready-made theme packs and Display P3 output. None of these is part of the pre-sale. Whether Display P3 output ships in the free core or in Pro is not decided.
 - What Pro v1 contains is still proposed, pending Joey: page blocks and app templates in a separate private registry ([docs/landing/presale.md](landing/presale.md)).
 
+## 2026-10-18: Pro repository split (proposed, pending Joey)
+
+- Proposal in [docs/proposals/pro-repo-split.md](proposals/pro-repo-split.md): two repositories. This one stays public and MIT and owns every format and tool (block schema, remote registry and key support in `add`, MCP reading remote indexes, lint, one or two free sample blocks). A new private `werewolf-pro` owns blocks, templates, recipes, the Pro registry build and the license check, and pins an exact `werewolf-ui` version. Pro depends on the public packages, never the reverse.
+- No code split is needed for the pre-sale. The public PRs and the private repository start only if the 30-day target is met.
+- Open (Joey): approve or change the split; Pro namespace and key variable name; where free patterns end and Pro blocks begin, including whether wave demo screen code is free or Pro; whether MCP lists Pro items without a key; which free sample blocks ship; activation and seat limits per key.
+
 ## 2026-10-18: Pro guard (Engineer, 2026-10-17; pending review)
 
 - Goal: no Pro code reaches `main`, which publishes the CLI under MIT. Blocks every Pro item: this merges before any Pro work starts.
