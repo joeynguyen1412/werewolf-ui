@@ -11,7 +11,7 @@ import {
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { ColorPicker } from "@/registry/werewolf/ui/color-picker"
-import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/popover"
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/registry/werewolf/ui/sheet"
 import { Separator } from "@/registry/werewolf/ui/separator"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
 import type { Dictionary } from "@/lib/dictionaries"
@@ -51,6 +51,20 @@ const RADIUS_ICONS: Record<RadiusLevel, typeof IconBorderCornerSquare> = {
 
 const rowLabel = "text-sm font-medium text-text-primary"
 
+// Below md the sheet slides from the bottom, like the color picker's own sheet there; from md up it slides from the
+// right. The server renders the desktop choice; a narrow screen swaps after hydration, while the sheet is closed.
+const MD_WIDTH = 768
+function useIsDesktop() {
+  return React.useSyncExternalStore(
+    (notify) => {
+      window.addEventListener("resize", notify)
+      return () => window.removeEventListener("resize", notify)
+    },
+    () => window.innerWidth >= MD_WIDTH,
+    () => true
+  )
+}
+
 /**
  * Mode, accent, gray tint and radius for the whole site. Themes come from the token build's own code, so every
  * choice gets the same contrast checks, and the copied command and file give a project exactly this theme.
@@ -60,7 +74,6 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
   const [seed, setSeed] = React.useState<Seed>(DEFAULT_SEED)
   const [used, setUsed] = React.useState<Used | null>(null)
   const [copied, setCopied] = React.useState<"command" | "css" | null>(null)
-  const [accentOpen, setAccentOpen] = React.useState(false)
   const frame = React.useRef(0)
   const flashTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const latest = React.useRef<Seed>(DEFAULT_SEED)
@@ -183,36 +196,29 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
     pill: t.radiusPill,
   }
 
+  const isDesktop = useIsDesktop()
+
   return (
-    <Popover
+    <Sheet
       onOpenChange={(open) => {
         if (open) void evaluate(latest.current).catch(() => {})
-        // The accent picker closes with the panel; it must not open again on its own with the next panel.
-        else setAccentOpen(false)
       }}
     >
-      <PopoverTrigger asChild>
-        <Button variant="secondary" size="sm" aria-label={t.trigger}>
+      <SheetTrigger asChild>
+        <Button variant="secondary" size="md" aria-label={t.trigger}>
           <IconPalette size={16} aria-hidden />
           <span className="hidden sm:inline">{t.trigger}</span>
         </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="end"
-        aria-label={t.trigger}
+      </SheetTrigger>
+      <SheetContent
         data-slot="theme-panel"
-        // Capped to the screen below the header because short phones would otherwise push Reset out of reach.
-        className="flex max-h-[calc(100dvh-var(--site-header-height,8rem)-var(--spacing-sm))] w-panel-sm flex-col gap-md overflow-y-auto"
-        // Below md the accent picker is a Sheet on a layer stack this panel does not share, and this panel hears
-        // Escape first, so one Escape would close both. Keep the panel open and close only the picker. Closing it from
-        // here skips the picker's commit-on-close, so a color still mid-drag is dropped; a release or Enter has
-        // already committed it. On desktop the picker's popover shares this panel's stack and closes itself first.
-        onEscapeKeyDown={(event) => {
-          if (!accentOpen) return
-          event.preventDefault()
-          setAccentOpen(false)
-        }}
+        aria-label={t.trigger}
+        aria-describedby={undefined}
+        side={isDesktop ? "right" : "bottom"}
+        size={isDesktop ? "md" : "lg"}
+        className="gap-md"
       >
+        <SheetTitle>{t.trigger}</SheetTitle>
         <div className="flex flex-col gap-xs">
           <span className={rowLabel}>{t.mode}</span>
           <ThemeSwitch dict={dict.header} onChange={() => void evaluate(latest.current).catch(() => {})} />
@@ -220,16 +226,12 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
 
         <div className="flex flex-col gap-xs">
           <span className={rowLabel}>{t.accent}</span>
+          {/* Inline: the picking area sits in the sheet, no second layer to open. */}
           <ColorPicker
+            variant="inline"
             aria-label={dict.accent.trigger}
-            title={dict.accent.title}
-            variant="input"
-            size="sm"
-            align="end"
             className="w-full"
             value={seed.accent}
-            open={accentOpen}
-            onOpenChange={setAccentOpen}
             onValueChange={previewAccent}
             onValueCommit={(hex) => void commit({ ...latest.current, accent: hex })}
             hexLabel={dict.accent.hex}
@@ -239,9 +241,8 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
             hueLabel={dict.accent.hueLabel}
             saturationLabel={dict.accent.saturationLabel}
             brightnessLabel={dict.accent.brightnessLabel}
-          >
-            <p className="text-sm text-text-secondary">{dict.accent.help}</p>
-          </ColorPicker>
+          />
+          <p className="text-sm text-text-secondary">{dict.accent.help}</p>
           {used?.notice && (
             <div className="flex flex-col gap-xs" data-slot="accent-used">
               <div className="flex items-center gap-md text-sm text-text-secondary">
@@ -261,7 +262,7 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
           </span>
           <ToggleGroup
             type="single"
-            size="sm"
+            size="md"
             aria-labelledby={tintId}
             aria-describedby={tintOn ? undefined : tintHelpId}
             disabled={!tintOn}
@@ -288,7 +289,7 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
           <div className="flex items-center gap-sm">
             <ToggleGroup
               type="single"
-              size="sm"
+              size="md"
               aria-labelledby={radiusId}
               value={seed["radius-base"]}
               onValueChange={pickRadius}
@@ -312,13 +313,13 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
 
         <div className="flex flex-col gap-xs">
           <div className="flex flex-wrap gap-sm">
-            <Button variant="solid" size="sm" onClick={copyCommand}>
+            <Button variant="solid" size="md" onClick={copyCommand}>
               {copied === "command" ? t.copied : t.copyCommand}
             </Button>
-            <Button variant="secondary" size="sm" onClick={copyCss}>
+            <Button variant="secondary" size="md" onClick={copyCss}>
               {copied === "css" ? t.copied : t.copyCss}
             </Button>
-            <Button variant="secondary" size="sm" onClick={download}>
+            <Button variant="secondary" size="md" onClick={download}>
               {t.downloadCss}
             </Button>
           </div>
@@ -326,13 +327,13 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
         </div>
 
         <div className="flex items-center justify-between gap-md text-sm text-text-secondary">
-          <Button variant="ghost" size="sm" onClick={() => void commit(DEFAULT_SEED)}>
+          <Button variant="ghost" size="md" onClick={() => void commit(DEFAULT_SEED)}>
             {t.reset}
           </Button>
           <span>{t.saved}</span>
         </div>
-      </PopoverContent>
-    </Popover>
+      </SheetContent>
+    </Sheet>
   )
 }
 

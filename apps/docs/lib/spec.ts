@@ -181,6 +181,9 @@ const PART_VARIANT: Record<string, string> = {
   // Image: the photo, and the small blurred copy under it that shows until the photo loads.
   image: "",
   blurred: "",
+  // OtpInput: one code cell of the visual strip, and the accent caret bar in the next slot to fill.
+  slot: "",
+  caret: "",
 }
 
 // Parts drawn by a wrapper around a native control. The control's state shows on the wrapper through :has(), so

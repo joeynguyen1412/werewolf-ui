@@ -201,7 +201,7 @@ describe("header controls in the browser", () => {
   const stored = () => JSON.parse(localStorage.getItem(PREFS_KEY)!)
   const style = () => document.getElementById(PREFS_STYLE_ID)!.textContent!
 
-  test("the panel holds mode, accent, gray tint, radius, export and reset, and no density", async () => {
+  test("the sheet holds mode, accent, gray tint, radius, export and reset, and no density", async () => {
     await act(async () => root.render(<ThemePanel dict={en} />))
     const panel = await openPanel()
     for (const text of ["Mode", "Accent", "Gray tint", "Radius", "Copy command", "Copy CSS", "Download werewolf.css",
@@ -213,9 +213,29 @@ describe("header controls in the browser", () => {
     const radius = [...panel.querySelectorAll('[data-slot="theme-radius"] button')]
     expect(radius.map((b) => b.getAttribute("aria-label"))).toEqual(["Sharp", "Default", "Round", "Pill"])
     expect(radius[1].getAttribute("data-state")).toBe("on")
-    // On a short screen the panel stops above the bottom edge and scrolls, so Reset stays in reach.
+    // From md up the sheet slides from the right and scrolls itself, so Reset stays in reach on short screens.
+    expect(panel.getAttribute("data-side")).toBe("right")
     expect(panel.classList).toContain("overflow-y-auto")
-    expect([...panel.classList].filter((c) => c.startsWith("max-h-"))).toHaveLength(1)
+  })
+
+  test("below md the theme sheet slides from the bottom, capped to the screen", async () => {
+    window.innerWidth = 375
+    await act(async () => root.render(<ThemePanel dict={en} />))
+    const panel = await openPanel()
+    expect(panel.getAttribute("data-side")).toBe("bottom")
+    expect(panel.classList).toContain("max-h-3/4")
+  })
+
+  test("the accent picker sits in the sheet, with no second layer to open", async () => {
+    await act(async () => root.render(<ThemePanel dict={en} />))
+    const panel = await openPanel()
+    expect(panel.querySelector('[data-slot="color-picker-trigger"]')).toBeNull()
+    const group = panel.querySelector('[data-slot="color-picker-content"]')!
+    expect(group.getAttribute("data-variant")).toBe("inline")
+    expect(group.getAttribute("role")).toBe("group")
+    expect(group.getAttribute("aria-label")).toBe("Accent color")
+    expect(panel.querySelector('[data-slot="color-picker-area"]')).not.toBeNull()
+    expect(panel.querySelector('[data-slot="color-picker-hue"]')).not.toBeNull()
   })
 
   test("a radius level re-themes the page and is saved", async () => {
@@ -305,8 +325,6 @@ describe("header controls in the browser", () => {
     await settle()
     await openPanel()
     expect(tintSteps().some((b) => b.disabled)).toBe(false)
-    await press(document.querySelector('[data-slot="color-picker-trigger"]')!)
-    await settle()
     const input = document.querySelector('[data-slot="color-picker-hex"] input') as HTMLInputElement
     await type(input, "808080")
     await act(async () => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })))
@@ -319,12 +337,10 @@ describe("header controls in the browser", () => {
   test("typing an accent re-themes the page, saves it, and shows Picked and Used when the generator changes it", async () => {
     await act(async () => root.render(<ThemePanel dict={en} />))
     await openPanel()
-    const trigger = document.querySelector('[data-slot="color-picker-trigger"]') as HTMLElement
-    expect(trigger.getAttribute("aria-label")).toBe(`Accent color, ${hex("111111")}`)
-    // The default accent is flipped in dark mode, so the panel already explains it.
+    const group = document.querySelector('[data-slot="color-picker-content"]')!
+    expect(group.getAttribute("aria-label")).toBe("Accent color")
+    // The default accent is flipped in dark mode, so the sheet already explains it.
     expect(document.querySelector('[data-slot="accent-used"]')?.textContent).toContain("Flipped for dark mode so it stays visible.")
-    await press(trigger)
-    await settle()
     const input = document.querySelector('[data-slot="color-picker-hex"] input') as HTMLInputElement
     await type(input, "e5484d")
     await act(async () => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })))
@@ -332,21 +348,12 @@ describe("header controls in the browser", () => {
     expect(style()).toContain("--color-accent")
     expect(stored().accent).toBe(hex("e5484d"))
     expect(stored().css).toBe(style())
-    expect(trigger.getAttribute("aria-label")).toBe(`Accent color, ${hex("e5484d")}`)
+    expect(group.getAttribute("aria-label")).toBe("Accent color")
     expect(document.documentElement.hasAttribute("data-theme-dragging")).toBe(false)
   })
 
-  test("below md, Escape in the accent sheet closes only the sheet, and the next one closes the panel", async () => {
-    window.innerWidth = 375
+  test("Escape closes the theme sheet; the picker inside is inline, so the sheet is the only layer", async () => {
     await act(async () => root.render(<ThemePanel dict={en} />))
-    const panel = () => document.querySelector('[data-slot="theme-panel"]')
-    const sheet = () => document.querySelector('[data-slot="color-picker-content"]')
-    // The theme module is loaded by then: a task is enough for the layers to open and close.
-    const tick = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
-    const openAccent = async () => {
-      await press(document.querySelector('[data-slot="color-picker-trigger"]')!)
-      await tick()
-    }
     // Cancelable like a real key press, so a layer can refuse to close.
     const escape = async () => {
       await act(async () => {
@@ -354,53 +361,11 @@ describe("header controls in the browser", () => {
           new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
         )
       })
-      await tick()
     }
     await openPanel()
-    await openAccent()
-    // Below md the picker is a bottom Sheet, outside the panel.
-    expect(sheet()!.querySelector('[data-slot="sheet-close-button"]')).not.toBeNull()
-    expect(sheet()!.closest('[data-slot="theme-panel"]')).toBeNull()
+    expect(document.querySelector('[data-slot="theme-panel"]')!.querySelector('[data-slot="color-picker-area"]')).not.toBeNull()
     await escape()
-    expect(sheet()).toBeNull()
-    expect(panel()).not.toBeNull()
-    await escape()
-    expect(panel()).toBeNull()
-    // A panel closed while the picker is open opens again without the picker.
-    await openPanel()
-    await openAccent()
-    expect(sheet()).not.toBeNull()
-    await press(document.querySelector('button[aria-label="Theme"]')!)
-    await tick()
-    expect(panel()).toBeNull()
-    await openPanel()
-    expect(sheet()).toBeNull()
-  })
-
-  test("on desktop, Escape closes the accent popover first and the next one closes the panel", async () => {
-    await act(async () => root.render(<ThemePanel dict={en} />))
-    const panel = () => document.querySelector('[data-slot="theme-panel"]')
-    const picker = () => document.querySelector('[data-slot="color-picker-content"]')
-    const tick = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
-    const escape = async () => {
-      await act(async () => {
-        ;(document.activeElement ?? document.body).dispatchEvent(
-          new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })
-        )
-      })
-      await tick()
-    }
-    await openPanel()
-    await press(document.querySelector('[data-slot="color-picker-trigger"]')!)
-    await tick()
-    // At desktop width the picker is a popover nested in the panel's layer stack, not a Sheet.
-    expect(picker()).not.toBeNull()
-    expect(picker()!.querySelector('[data-slot="sheet-close-button"]')).toBeNull()
-    await escape()
-    expect(picker()).toBeNull()
-    expect(panel()).not.toBeNull()
-    await escape()
-    expect(panel()).toBeNull()
+    expect(document.querySelector('[data-slot="theme-panel"]')).toBeNull()
   })
 
   test("Copy command copies all three choices", async () => {

@@ -84,7 +84,7 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
     }
   })
 
-  test("the preview, every example and every variant is one cell: Preview and Code tabs, Copy on the same row", () => {
+  test("the preview, every example and every variant is one cell: Preview and Code tabs, one Copy on the tab row", () => {
     // Each cell's tab list is named by the heading above it.
     const cells = sectionsFor(spec).flatMap((s) =>
       s.id === "preview" ? [s.id] : s.id === "examples" || s.id === "variants" ? (s.children ?? []).map((c) => c.id) : []
@@ -92,12 +92,26 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
     for (const id of cells) {
       const start = markup.search(new RegExp(`<div(?=[^>]*role="tablist")(?=[^>]*aria-labelledby="${id}")[^>]*>`))
       expect(start, id).toBeGreaterThan(-1)
-      // From the cell's tab list to its first panel: the tab row. Copy is on it, outside the panels, so both tabs show it.
+      // From the cell's tab list to its first panel: the tab row. Copy is on it, outside the panels, so both tabs
+      // show it. The code panel must not draw a second copy of its own.
       const row = markup.slice(start, markup.indexOf('role="tabpanel"', start))
       const tabs = [...row.matchAll(/<button[^>]*role="tab"[^>]*>([^<]*)<\/button>/g)].map((m) => m[1])
       expect(tabs, id).toEqual(["Preview", "Code"])
       expect(row, id).toContain("Copy</button>")
+      // The cell root, two divs above the tab list (row div in between), clips the sunken code panel
+      // to the rounded corners.
+      const rowStart = markup.slice(0, start).lastIndexOf("<div")
+      const cellStart = markup.slice(0, rowStart).lastIndexOf("<div")
+      expect(markup.slice(cellStart, rowStart), id).toContain("overflow-hidden")
     }
+  })
+
+  test("each cell carries exactly one copy button, on its tab row", () => {
+    const count = (markup.match(/Copy<\/button>/g) ?? []).length
+    const cells = sectionsFor(spec).flatMap((s) =>
+      s.id === "preview" ? [1] : s.id === "examples" || s.id === "variants" ? (s.children ?? []).map(() => 1) : []
+    )
+    expect(count).toBe(cells.length + 1) // + Install's own code block
   })
 
   test("only Install keeps a code block outside a cell; each cell's code stays mounted, invisible until picked", () => {

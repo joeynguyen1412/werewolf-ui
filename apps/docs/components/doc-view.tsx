@@ -1,6 +1,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { IconSettings, IconHome, IconHomeFilled } from "@tabler/icons-react"
+import { CodeBlock } from "@/components/code-block"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Token } from "@/registry/werewolf/ui/token"
@@ -63,16 +64,13 @@ export function Inline({ text, lang, tokenNames }: { text: string; lang: Lang; t
 type Ctx = { lang: Lang; tokenNames: ReadonlySet<string> }
 
 function BlockView({ block, ctx }: { block: Block; ctx: Ctx }) {
+  const dict = getDictionary(ctx.lang).componentDoc
   const inline = (text: string) => <Inline text={text} {...ctx} />
   switch (block.type) {
     case "p":
       return <p className="text-body text-text-secondary">{inline(block.text)}</p>
     case "code":
-      return (
-        <pre className="overflow-x-auto rounded-container border border-border bg-background-sunken p-lg font-mono text-sm text-text-primary">
-          <code>{block.code}</code>
-        </pre>
-      )
+      return <CodeBlock code={block.code} lang={block.lang} labels={{ copy: dict.copy, copied: dict.copied }} />
     case "list":
       return (
         <ul className="flex list-disc flex-col gap-xs ps-lg text-body text-text-secondary">

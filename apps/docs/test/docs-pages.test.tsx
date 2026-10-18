@@ -10,9 +10,10 @@ import { getDictionary } from "@/lib/dictionaries"
 import { DOC_SLUGS, loadDoc, tokenNames } from "@/lib/docs"
 import { homeCopy, homeDoc } from "@/lib/docs/home"
 import { iconographyDoc } from "@/lib/docs/iconography"
+import { typographyDoc } from "@/lib/docs/typography"
 import { blocksToMarkdown, docToMarkdown, parseMarkdown } from "@/lib/docs/markdown"
 import { parseSkill, ruleId } from "@/lib/docs/skill"
-import { typographyDoc } from "@/lib/docs/typography"
+import { visibleText } from "./helpers/visible-text"
 import type { Block, Doc, DocSection } from "@/lib/docs/types"
 import { locales } from "@/lib/i18n"
 import { components } from "@/lib/nav"
@@ -128,6 +129,8 @@ describe("Installation", () => {
     expect(md).toContain('@import "../styles/werewolf.css";')
     expect(md).toContain("published werewolf-ui CLI alpha")
     expect(md).toContain("npx werewolf-ui init")
+    // One install command block: the flag advice is prose, never a second command.
+    expect((md.match(/```bash\nnpx werewolf-ui init[^n]/g) ?? [])).toHaveLength(1)
     expect(md).toContain("npx werewolf-ui add button input dialog")
     expect(md).toContain('npx werewolf-ui theme --accent "<hex>"')
     expect(md).toContain("--yes never overwrites user edits")
@@ -458,7 +461,7 @@ describe("component pages in Vietnamese", () => {
       expect(html, text).toContain(text)
     }
     expect(html).toContain(">Button</h1>")
-    expect(html).toContain("npx werewolf-ui add button")
+    expect(visibleText(html)).toContain("npx werewolf-ui add button")
     expect(html).toContain('href="/vi/docs/installation"')
     expect(html).not.toContain(">Preview</h2>")
   })

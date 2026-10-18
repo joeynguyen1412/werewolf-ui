@@ -600,6 +600,29 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  "otp-input": {
+    content: [],
+    replaces: ["defaultValue", "value", "onValueChange"],
+    propDefaults: { length: "6" },
+    build: (spec, v, lang) => {
+      const length = toNumber(v.length) ?? 6
+      return [
+        el(
+          "Field",
+          { className: "w-full max-w-sm", invalid: v.invalid === true },
+          el("FieldLabel", { htmlFor: "preview-otp-input" }, lang === "vi" ? "Mã xác minh" : "Verification code"),
+          el("FieldControl", {}, el("OtpInput", {
+            id: "preview-otp-input",
+            ...propAttrs(spec, v, ["defaultValue", "value", "onValueChange", "length", "invalid", "name"]),
+            length,
+            invalid: v.invalid === true || undefined,
+            "aria-describedby": v.invalid === true ? "preview-otp-input-error" : undefined,
+          })),
+          v.invalid === true && el("FieldError", { id: "preview-otp-input-error", dir: "auto" }, lang === "vi" ? "Mã không đúng. Thử lại." : "That code is incorrect. Try again.")
+        ),
+      ]
+    },
+  },
   label: {
     // A label always names a real control, so the preview pairs it with an Input and links them. required and
     // disabled go on the input too, as the spec asks.

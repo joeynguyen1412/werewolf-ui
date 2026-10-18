@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconCircleCheck, IconCheck, IconCopy, IconCircleX } from "@tabler/icons-react"
+import { IconCircleCheck, IconCircleX } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { Input } from "@/registry/werewolf/ui/input"
@@ -28,7 +28,9 @@ import {
   type Control,
   type Values,
 } from "@/lib/previews"
+import { CodeBlock as SharedCodeBlock, CopyButton as SharedCopyButton } from "@/components/code-block"
 import { Inline } from "@/components/doc-view"
+import { FitStage } from "@/components/fit-stage"
 import { format, getDictionary } from "@/lib/dictionaries"
 import { previewLabels } from "@/lib/dictionaries/preview-labels"
 import type { Lang } from "@/lib/i18n"
@@ -193,12 +195,12 @@ const demoPanelClassName = "col-start-1 row-start-1 flex flex-col data-[state=in
 
 /**
  * A demo and its code as the two tabs of one cell. Copy sits on the tab row, outside the panels, so it shows on both
- * tabs. The tab list is named by the heading above the cell.
+ * tabs and stays the cell's only copy button. The tab list is named by the heading above the cell.
  */
 function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: string; children: React.ReactNode }) {
   const t = useText()
   return (
-    <Tabs defaultValue="preview" className="gap-0 rounded-container border border-border bg-background-page">
+    <Tabs defaultValue="preview" className="gap-0 overflow-hidden rounded-container border border-border bg-background-page">
       <div className="flex items-center justify-between gap-md border-b border-border px-md py-sm">
         <TabsList variant="segmented" size="sm" aria-labelledby={labelledBy}>
           <TabsTrigger value="preview">{t.previewTab}</TabsTrigger>
@@ -223,9 +225,7 @@ function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: st
           {children}
         </TabsContent>
         <TabsContent value="code" forceMount className={demoPanelClassName}>
-          <pre className="overflow-x-auto rounded-b-container bg-background-sunken p-lg font-mono text-sm text-text-primary">
-            <code>{code}</code>
-          </pre>
+          <SharedCodeBlock code={code} lang="tsx" labels={{ copy: t.copy, copied: t.copied }} copyVisible={false} className="h-full rounded-none border-0" />
         </TabsContent>
       </div>
     </Tabs>
@@ -259,7 +259,13 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
         {/* A component with nothing to change in its preview (Breadcrumb) gets no panel, and the demo the full width. */}
         <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && !widePreview && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
           <div key={JSON.stringify(values)} className="flex flex-col items-center justify-center gap-md p-md md:p-xl">
-            {(spec.name !== "alert" || example.alertVisible) && renderJsx(tree, { components: scopeComponents, values: example.values })}
+            {(spec.name !== "alert" || example.alertVisible) &&
+              // The 393px bottom-nav canvas scales to the cell instead of scrolling on a phone.
+              (spec.name === "bottom-nav" ? (
+                <FitStage className="w-full">{renderJsx(tree, { components: scopeComponents, values: example.values })}</FitStage>
+              ) : (
+                renderJsx(tree, { components: scopeComponents, values: example.values })
+              ))}
             {spec.name === "command" && example.selectedCommand && <p role="status" className="text-sm text-text-secondary">{t.selected}: {example.selectedCommand}</p>}
           </div>
           {controls.length > 0 && (
@@ -405,6 +411,8 @@ function ExamplesSection({ spec }: { spec: ComponentSpec }) {
 function ExampleCard({ title, description, code }: { title: string; description?: string; code: string }) {
   const t = useText()
   const tree = React.useMemo(() => responsiveExamples(parseJsx(code)), [code])
+  // Only the bottom-nav canvas is wider than a phone cell; it scales as a whole instead of scrolling.
+  const fits = React.useMemo(() => tree.some((n) => n.type === "element" && n.props["data-slot"] === "bottom-nav-preview"), [tree])
   const example = useExampleValues(true)
   const id = exampleId(title)
   return (
@@ -418,10 +426,19 @@ function ExampleCard({ title, description, code }: { title: string; description?
       <DemoCell code={previewCode(tree)} labelledBy={id}>
         <div className="flex flex-wrap items-center justify-center gap-md p-md md:p-xl">
           {/* Shown by state, an example (a toast) stays open, so it can be read next to its code. */}
-          {renderJsx(example.alertVisible ? tree : tree.filter((node) => node.type !== "element" || node.name !== "Alert"), {
-            components: scopeComponents,
-            values: { ...example.values, open: true, setOpen: () => {} },
-          })}
+          {(fits ? (
+            <FitStage className="w-full">
+              {renderJsx(example.alertVisible ? tree : tree.filter((node) => node.type !== "element" || node.name !== "Alert"), {
+                components: scopeComponents,
+                values: { ...example.values, open: true, setOpen: () => {} },
+              })}
+            </FitStage>
+          ) : (
+            renderJsx(example.alertVisible ? tree : tree.filter((node) => node.type !== "element" || node.name !== "Alert"), {
+              components: scopeComponents,
+              values: { ...example.values, open: true, setOpen: () => {} },
+            })
+          ))}
           {example.selectedCommand && <p role="status" className="text-sm text-text-secondary">{t.selected}: {example.selectedCommand}</p>}
         </div>
       </DemoCell>
@@ -637,28 +654,11 @@ function InstallSection({ name }: { name: string }) {
 }
 
 function CodeBlock({ code }: { code: string }) {
-  return (
-    <div className="relative">
-      <pre className="overflow-x-auto rounded-container border border-border bg-background-sunken p-lg pr-28 font-mono text-sm text-text-primary">
-        <code>{code}</code>
-      </pre>
-      <CopyButton code={code} className="absolute top-md right-md" />
-    </div>
-  )
+  const t = useText()
+  return <SharedCodeBlock code={code} lang="bash" labels={{ copy: t.copy, copied: t.copied }} />
 }
 
 function CopyButton({ code, className }: { code: string; className?: string }) {
   const t = useText()
-  const [copied, setCopied] = React.useState(false)
-  const copy = async () => {
-    await navigator.clipboard.writeText(code)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
-  return (
-    <Button type="button" variant="secondary" size="sm" onClick={copy} className={className}>
-      {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
-      {copied ? t.copied : t.copy}
-    </Button>
-  )
+  return <SharedCopyButton code={code} labels={{ copy: t.copy, copied: t.copied }} className={className} />
 }

@@ -14,9 +14,9 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 - Handwritten React components in v1. SwiftUI and Compose get tokens and theme only in v1. Native components generated from specs are v2.
 - Source of truth: neutral JSON (DTCG tokens now, component specs later).
 - Dark is the default mode.
-- Business: free core (tokens, CLI, MCP server). Pro is a one-time license key, pre-sale $9 for the first 100 keys. Pro stops if pre-sale demand misses the target within 30 days (target not set yet).
-- Domain candidate: `werewolfui.dev` (not purchased, not confirmed). Do not put it in public copy.
-- License: proprietary, all rights reserved (see [README.md](README.md)).
+- Business: free core (tokens, CLI, MCP server). Pro is a one-time purchase at $149 through Polar, no subscription, no founder price; team license from $299 (Joey, 2026-10-17). Primitives are free under MIT; screens and large agent components are Pro (Joey, 2026-10-17). Pro stops if pre-sale demand misses the target within 30 days (target not set yet).
+- Domain: `werewolf-ui.dev` (Joey, 2026-10-17).
+- License: MIT since `werewolf-ui@0.1.0-alpha.1` ([#171](https://github.com/joeynguyen1412/werewolf-ui/pull/171)), see [LICENSE](LICENSE); earlier versions were `UNLICENSED`. Everything in this repository is MIT, so never put Pro code here. The Pro guard (`packages/cli/scripts/pro-guard.mjs`, workflow **Pro guard**) fails on any path segment `pro`, `pro-*` or `werewolf-pro*`, the `LicenseRef-Werewolf-Pro` identifier, the `@werewolf-pro/` namespace (placeholder) or a registry item with `meta.pro` or a non-MIT `license`; its test packs the npm tarball and scans it too. Markdown under `docs/` and at the root may describe Pro. Proposed (pending Joey): Pro is page blocks and app templates in a separate private registry under its own license ([docs/landing/presale.md](docs/landing/presale.md)).
 
 ## Repo map
 
@@ -40,7 +40,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `.github/workflows/publish.yml`, `packages/cli/scripts/release-candidate.mjs` | Manual staged npm publication: reruns the gate and every consumer layout, verifies the exact tarball, stages it for Joey's two-factor approval | Shipped in [#139](https://github.com/joeynguyen1412/werewolf-ui/pull/139) and [#140](https://github.com/joeynguyen1412/werewolf-ui/pull/140); published 0.1.0-alpha.0; consumer layouts added to Publish pending review |
 | `.github/workflows/ci.yml`, `.github/workflows/consumers.yml` | CI runs `npm test` (Node 20 and 24) on pull requests and `main`; the seven consumer layouts run only by hand or from Publish | Pending review (Joey decided 2026-10-14 to save Actions minutes) |
 | `docs/component-backlog.md` | Build order for new components, props with priorities (P1, P2, P3), gaps in shipped components, shared prop names | Pending review |
-| `docs/landing/presale.md` | Pro pre-sale landing copy | Draft v0.2 |
+| `docs/landing/presale.md` | Pro pre-sale landing copy | Draft v0.5: Pro as screens (whole pages, app templates) and large agent components, free core as primitives, $149 one time through Polar with team from $299 (2026-10-17 decision), counts, names and the 30-day target are placeholders, pending review |
 | `packages/core/` | Private catalog workspace, shared registry builder and versioned package data | A1 shipped in [#117](https://github.com/joeynguyen1412/werewolf-ui/pull/117); A2 strict seed validation and pure theme generation shipped in [#118](https://github.com/joeynguyen1412/werewolf-ui/pull/118); A3 `buildTokens` shipped in [#119](https://github.com/joeynguyen1412/werewolf-ui/pull/119); B1 shared path policy shipped in [#120](https://github.com/joeynguyen1412/werewolf-ui/pull/120); B2 initialization assets shipped in [#121](https://github.com/joeynguyen1412/werewolf-ui/pull/121); B3 installation closure shipped in [#123](https://github.com/joeynguyen1412/werewolf-ui/pull/123); C1 internal style extraction shipped in [#126](https://github.com/joeynguyen1412/werewolf-ui/pull/126); C2 source-only lint shipped in #128; C3 bounded scanning and safe fixes shipped in [#129](https://github.com/joeynguyen1412/werewolf-ui/pull/129) |
 | `packages/cli/` | CLI `werewolf-ui` | Help/version scaffold and packed-catalog checks shipped in #117; packed theme generation shipped in #118; A3 packed writer checks shipped in #119; B1 project/config detection and package-manager adapters shipped in #120; B2 idempotent init and reversible writes shipped in #121; B3 add shipped in #123; B4 theme and packed app acceptance shipped in [#124](https://github.com/joeynguyen1412/werewolf-ui/pull/124); C3 lint shipped in [#129](https://github.com/joeynguyen1412/werewolf-ui/pull/129); D2 MCP launch shipped in [#132](https://github.com/joeynguyen1412/werewolf-ui/pull/132); D3 packed equivalence and client docs shipped in [#133](https://github.com/joeynguyen1412/werewolf-ui/pull/133); E1 tokens build shipped in [#134](https://github.com/joeynguyen1412/werewolf-ui/pull/134); E2 `docs` command, per-command help, [docs/cli.md](docs/cli.md) and lint without a package-manager choice shipped in [#135](https://github.com/joeynguyen1412/werewolf-ui/pull/135); E3 release-candidate consumer gate shipped in [#136](https://github.com/joeynguyen1412/werewolf-ui/pull/136); `werewolf-ui@0.1.0-alpha.0` published on npm 2026-10-13 |
 | `packages/mcp/` | Private MCP handlers, schemas and server factory | D1 shipped in [#131](https://github.com/joeynguyen1412/werewolf-ui/pull/131); D2 stdio, scoped reads, cancellation and CLI launch shipped in [#132](https://github.com/joeynguyen1412/werewolf-ui/pull/132); D3 packed equivalence and client docs shipped in [#133](https://github.com/joeynguyen1412/werewolf-ui/pull/133) |
@@ -77,7 +77,7 @@ node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out
 npm run dev                              # docs at http://localhost:3100 (builds tokens, registry and theme variants first)
 ```
 
-CI does not run automatically (see Workflow). The CI workflow runs only by hand: Actions, **CI**, Run workflow. The consumer matrix (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) is expensive and runs only from the Publish workflow or by hand: Actions, **Consumers**, Run workflow. Run it by hand after a change to CLI runtime, path or process code.
+CI does not run automatically (see Workflow), except **Pro guard**, which runs on every pull request and push to `main` (no install, seconds). The CI workflow runs only by hand: Actions, **CI**, Run workflow. The consumer matrix (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) is expensive and runs only from the Publish workflow or by hand: Actions, **Consumers**, Run workflow. Run it by hand after a change to CLI runtime, path or process code.
 
 Build output goes to `dist/tokens/` (git-ignored, never commit it):
 
@@ -196,7 +196,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 4. Commit messages: Conventional Commits with a scope where it helps, for example `feat(tokens): ...`, `docs(color): ...`, `chore(tokens): ...`.
 5. Open a draft PR. In the body say what changed, which tests ran with the pass count, what is still open, and "Do not merge before Chief of Staff review". Say if the PR is stacked on another branch.
 6. Chief of Staff reviews. Joey merges. Agents do not merge their own PRs.
-7. CI does not run automatically on pull requests or pushes. Before merge, every PR description must paste local results: tests passed count (`npm test`), docs typecheck (`npm run typecheck -w @werewolf-ui/docs`) and build (`npm run build:cli`, plus `npm run build:tokens` when tokens change).
+7. CI does not run automatically on pull requests or pushes (only **Pro guard** does). Before merge, every PR description must paste local results: tests passed count (`npm test`), docs typecheck (`npm run typecheck -w @werewolf-ui/docs`) and build (`npm run build:cli`, plus `npm run build:tokens` when tokens change).
 8. Install the pre-push hook once per clone or worktree: `git config core.hooksPath .githooks` (`npm ci` and `npm install` also set it through the `prepare` script). The hook runs `npm run build:cli`, `npm test` and the docs typecheck before every push.
 9. Never use `--no-verify` (or any other way to skip the hook). If the hook fails, fix the failure.
 10. Record team decisions in `docs/DECISIONS.md` (append under a dated heading). Do not rewrite past entries.
@@ -216,15 +216,15 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Chart series role aliases `color-chart-1..8` | Shipped in [#160](https://github.com/joeynguyen1412/werewolf-ui/pull/160) | `tokens/alias.json`, `packages/tokens/src/write.mjs`, `docs/DECISIONS.md` |
 | Color foundations doc | Shipped | [docs/foundations/color.md](docs/foundations/color.md), [#4](https://github.com/joeynguyen1412/werewolf-ui/pull/4) |
 | Vibe test harness | Shipped; round 1 ran 2026-10-04 (2 judges, no clear winner); round 2 2026-10-08 complete on GLM agent + a second-vendor judge (no variant beat noise, `class-current` kept); pairing-rules variant next | `packages/vibe-test/`, [#1](https://github.com/joeynguyen1412/werewolf-ui/pull/1) |
-| Pro pre-sale landing copy | Shipped as draft v0.2 (placeholders for Joey) | [docs/landing/presale.md](docs/landing/presale.md), [#6](https://github.com/joeynguyen1412/werewolf-ui/pull/6) |
+| Pro pre-sale landing copy | Draft v0.2 shipped in #6; v0.4 shipped in #176; v0.5 (Pro as screens and large agent components, $149 one time, no founder price) pending review | [docs/landing/presale.md](docs/landing/presale.md), [#6](https://github.com/joeynguyen1412/werewolf-ui/pull/6) |
 | AGENTS.md, DESIGN.md | Shipped in #7; review closed (Joey, 2026-10-14) | [#7](https://github.com/joeynguyen1412/werewolf-ui/pull/7) |
 | Default `seed.accent` | Shipped: `#111111`, exact in light with white text, inverted to `#f5f5f5` in dark with `#0a0a0a` text (#9, #11) | `tokens/seed.json` |
 | Non-color values (sizes, type scale, shadows, motion) | Sizes, dark shadows and motion approved by Joey 2026-10-14; type scale, spacing, focus ring, material blur and light shadows approved 2026-10-15 (implementation pending review) | `packages/tokens/src/derive.mjs` |
 | Unified size scale: `size-element-sm/md/lg/xl` (28, 32, 36, 44px on mouse; 28, 36, 44, 48px on touch), `density` removed from the seed, control components take `size` `sm`/`md`/`lg`/`xl` | Approved (Joey decided 2026-10-10; review closed 2026-10-14) | `packages/tokens/src/derive.mjs`, `tokens/alias.json`, DESIGN.md 9, [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Pro demand target for the 30-day check | Pending (Joey) | [docs/DECISIONS.md](docs/DECISIONS.md) |
-| What Pro includes, price after 100 keys, refund terms | Pending (Joey) | [docs/landing/presale.md](docs/landing/presale.md) |
+| Team seats, update window, refund terms, Pro license terms, agent component list | Pending (Joey); Pro contents (screens and large agent components) and price ($149 one time, team from $299) decided 2026-10-17 | [docs/landing/presale.md](docs/landing/presale.md) |
 | npm org `@werewolf-ui` reservation | Pending (Joey signs in to npm) | [docs/DECISIONS.md](docs/DECISIONS.md) |
-| Domain `werewolfui.dev` | Pending (candidate only) | not in repo |
+| Domain `werewolf-ui.dev` | Decided (Joey, 2026-10-17) | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Spacing, focus ring, motion (`duration-medium/slow`, `ease-enter/exit`, `scale-pressed`), blur tokens | Motion values approved by Joey 2026-10-14; spacing, focus ring and blur approved 2026-10-15 (implementation pending review) | `tokens/alias.json`, `packages/tokens/src/derive.mjs` |
 | Loop duration `duration-loop` (the pulse of Skeleton and indeterminate Progress), loading states that never blank content, Image with a blurred placeholder | Approved (Joey, 2026-10-14) | `tokens/alias.json`, `registry/werewolf/ui/skeleton.tsx`, `image.tsx`, DESIGN.md 11 and 15 (rules 17, 18) |
 | Opacity by role: `opacity-pending` 0.6, `opacity-disabled` 0.4, `opacity-subtle` 0.3, no free scale, never on text | Approved (Joey, 2026-10-14) | `tokens/alias.json`, `packages/tokens/src/derive.mjs`, DESIGN.md 7.3, skill rule 20 |
@@ -235,7 +235,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Native touch token sizes | Joey decides 2026-10-13: sm 28, md 36, lg 44, xl 48, target 44, input text 16; E1 shipped in #134 | `packages/tokens/src/write.mjs`, DESIGN.md 9, decision log |
 | Native overlay blend helper | Planned | not in build |
 | Tailwind v4 output | Approved (Joey, 2026-10-14) | `packages/tokens/src/tailwind.mjs` |
-| Display P3 output | Planned | not in build |
+| Display P3 output | Planned, after Pro has buyers (Joey, 2026-10-16); free core or Pro not decided | not in build |
 | Portable CLI scaffold and offline catalog | A1 shipped in #117; published as `werewolf-ui@0.1.0-alpha.0` on 2026-10-13 | `packages/core/`, `packages/cli/` |
 | Pure core theme generation and strict seed validation | A2 shipped in #118 | `packages/core/src/theme.mjs`, `packages/tokens/src/resolve.mjs` |
 | Portable token writer | A3 shipped in #119; E1 rendered artifacts, staged CLI export and decided native touch sizing shipped in #134 | `packages/core/src/build-tokens.mjs`, `packages/tokens/src/write.mjs` |

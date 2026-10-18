@@ -17,6 +17,14 @@ const labelClassName = [
 // "(optional)" reads as a note on the label, not part of the name: regular weight, secondary text.
 const labelOptionalClassName = "font-regular text-text-secondary in-data-disabled:text-text-disabled"
 
+// The required asterisk in danger red, so it stands out from the label text. Not a color-only signal: the asterisk
+// shape says it, and the control's required attribute says it to screen readers. Dims with a disabled label.
+const labelMarkerClassName = "text-text-danger in-data-disabled:text-text-disabled"
+
+// A decorative 16px icon before the text, level with the first line. self-center: the row is items-baseline, and a
+// baseline-aligned box with no text would drop the icon to the text bottom.
+const labelIconClassName = "flex h-lh shrink-0 self-center items-center [&_svg]:text-icon-secondary [&_svg:not([class*='size-'])]:size-4"
+
 // With a tooltip, the label and its info button sit side by side. The button stays outside the <label>, or its name
 // would become part of the control's name ("Email More about Email").
 const labelGroupClassName = "inline-flex items-center gap-xs"
@@ -33,6 +41,8 @@ const labelInfoClassName = [
 // A form marks either the few required fields or the few optional ones, never both on one label. A tooltip button
 // has only an icon, so it must be named.
 type LabelProps = React.ComponentProps<"label"> & {
+  /** Decorative Tabler icon before the text, size={16}. Hidden from screen readers. */
+  leadingIcon?: React.ReactNode
   /** Matches a disabled control next to it. */
   disabled?: boolean
 } & (
@@ -84,14 +94,19 @@ function LabelInfo({ content, label }: { content: React.ReactNode; label: string
   )
 }
 
-function Label({ className, required = false, optional = false, disabled = false, tooltip, tooltipLabel, children, ...props }: LabelProps) {
+function Label({ className, leadingIcon, required = false, optional = false, disabled = false, tooltip, tooltipLabel, children, ...props }: LabelProps) {
   const text = (
     <>
+      {leadingIcon && (
+        <span data-slot="label-icon" aria-hidden="true" className={labelIconClassName}>
+          {leadingIcon}
+        </span>
+      )}
       {children}
-      {/* The marker is a shape, so it doesn't rely on color, and it takes the label's own color. Hidden from screen
-          readers: the control's required attribute says it once, in their words. */}
+      {/* The marker is a shape, so it doesn't rely on color. Hidden from screen readers: the control's required
+          attribute says it once, in their words. */}
       {required && (
-        <span data-slot="label-marker" aria-hidden="true">
+        <span data-slot="label-marker" aria-hidden="true" className={labelMarkerClassName}>
           *
         </span>
       )}
@@ -102,7 +117,6 @@ function Label({ className, required = false, optional = false, disabled = false
       )}
     </>
   )
-
   if (!tooltip) {
     return (
       <label data-slot="label" data-disabled={disabled ? "" : undefined} className={cn(labelClassName, className)} {...props}>
@@ -188,6 +202,8 @@ export {
   labelDescriptionClassName,
   labelGroupClassName,
   labelInfoClassName,
+  labelIconClassName,
+  labelMarkerClassName,
   labelOptionalClassName,
   labelRowClassName,
   labelRowControlClassName,

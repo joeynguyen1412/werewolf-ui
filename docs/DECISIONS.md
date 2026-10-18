@@ -28,7 +28,7 @@
 - APCA: `apca-w3` is not used because of its license (W3/WCAG web use only, AGPL otherwise). `colorjs.io` (MIT) is used instead and gives identical Lc values.
 - Docs language: English (Joey, 2026-10-04).
 - Default `seed.accent` is `#111111` (Joey, 2026-10-04, PRs #9 and #11). Light keeps it exact with white text; dark inverts it to `color-text-primary` with `#0a0a0a` text (achromatic rule). Links must be underlined because dark text-accent equals text-primary. `#0091ce` is dropped.
-- Business model (Joey, 2026-10-04): free core (tokens, CLI, MCP server). Pro sold as a one-time license key via a pre-sale landing page, $9 for the first 100 keys. If pre-sale demand misses the target within 30 days, stop building Pro.
+- Business model (Joey, 2026-10-04): free core (tokens, CLI, MCP server). Pro sold as a one-time license key via a pre-sale landing page (price: see 2026-10-17). If pre-sale demand misses the target within 30 days, stop building Pro.
 - On-status foreground tokens (Chief of Staff + Designer, 2026-10-04): vibe test round 1 showed agents putting text on the danger solid for a Delete button in 5 of 5 naming variants, because no foreground token existed for it. Added `color-text-on-danger`, `color-icon-on-danger`, `color-text-on-success`, `color-icon-on-success`, `color-text-on-warning`, `color-icon-on-warning` per mode. Each is white or `#0a0a0a`, whichever contrasts more with its solid (same rule as `color-text-on-accent`), must reach 4.5:1, and icon equals text. Computed in `theme.mjs`, exposed as `_derived.status.<status>.on-solid`. The rule "never put text or icons on `color-<hue>`" stays for all 8 hues; the only exception is `color-danger`, `color-success` or `color-warning` paired with its own on-token. Color tokens per mode: 57 + 12 status aliases + 6 on-status = 75.
 - Icons and fonts (Joey, 2026-10-04): the only icon pack is Phosphor Icons (MIT; React package `@phosphor-icons/react`). Fonts are Geist for UI text and JetBrains Mono for code and technical text, replacing Geist Mono. Both fonts are SIL OFL 1.1: commercial use, embedding and bundling are allowed; the font files may not be sold on their own, and the OFL text must ship with any bundled font files. Phosphor's MIT notice must ship with any copied icon code.
 - Icon weight and size (Joey + Designer, 2026-10-04): Phosphor `regular` by default, `fill` only for selected or on states; no `thin`, `light`, `bold` or `duotone`. 16px in inputs and `sm`/`md` controls, 20px in `lg` controls and navigation, same across densities. Details in `DESIGN.md` 9.1.
@@ -1086,6 +1086,35 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Joey requests white 2px borders and a light shadow on inspected line points, and removes outlines around data lines and bars. Line and area points retain the series fill; isolated observations use the same treatment. The plot focus frame and inspected values remain available to keyboard users.
 - Add color-border-chart-marker, referencing an internal white value in both themes, for 133 public color tokens per mode. This supersedes the previous backing-contour presentation. Palette order, hue math and contrast/CVD thresholds stay unchanged.
 - Add drop-shadow-low/med/high utilities derived from the existing shadow roles' outer layers for SVG silhouettes. These omit inset edges and introduce no public shadow token or dependency.
+
+## 2026-10-16: Pro price bands and later Pro items (Joey)
+
+- Joey approves the Pro pricing approach: a one-time license key with no subscription. The price set here is replaced by the 2026-10-17 entry.
+- Team seat count, the update window (12 months or every Pro v1 release), refund terms and the 30-day demand target are still open.
+- Later, only after Pro has buyers: a Figma kit synced with the tokens, ready-made theme packs and Display P3 output. None of these is part of the pre-sale. Whether Display P3 output ships in the free core or in Pro is not decided.
+- What Pro v1 contains is still proposed, pending Joey: page blocks and app templates in a separate private registry ([docs/landing/presale.md](landing/presale.md)).
+
+## 2026-10-17: Domain, free and Pro line, Pro price, new wave items (Joey)
+
+- Domain: `werewolf-ui.dev`. It replaces the earlier candidate without the hyphen.
+- Free and Pro line: primitives are free under MIT (tokens, components, CLI, MCP server, lint, small agent primitives). Screens (whole pages and app templates) and large agent components are Pro, built in the private `werewolf-pro` repository and kept out of this one by the Pro guard. This decides the "What Pro v1 contains" item of 2026-10-16.
+- Price: Pro is a one-time purchase at $149 through Polar, with no subscription. It replaces the founder price band and the band after it from 2026-10-16. There is no founder price and no founder batch of 100 keys. The team license from $299 stays. The 30-day stop rule stays; its demand target is still open.
+- Older price figures in the 2026-10-04 and 2026-10-16 entries are removed at Joey's request (2026-10-18), so this log shows only the current price. This is a deliberate exception to "do not rewrite past entries".
+- Waves ([component-backlog.md](component-backlog.md), Build waves): CodeBlock, Timeline and SortableList join the waves. Wave 4 becomes "Chat and agent" and takes the agent components: small agent primitives are free, large agent components are Pro; their names are not listed yet. CodeBlock and Timeline go to wave 4 (code output and the steps of an agent run), SortableList to wave 2 (dashboard lists, Checklist). Joey had no preference on which wave; this placement was chosen on 2026-10-18 and can move. The registry CodeBlock is a new item; the docs site's CodeBlock (`apps/docs/components/code-block.tsx`, #178) is docs only.
+- Still open: team seat count, update window, refund terms, Pro license terms, the 30-day demand target and the agent component list.
+
+## 2026-10-18: Pro repository split (proposed, pending Joey)
+
+- Proposal in [docs/proposals/pro-repo-split.md](proposals/pro-repo-split.md): two repositories. This one stays public and MIT and owns every format and tool (block schema, remote registry and key support in `add`, MCP reading remote indexes, lint, one or two free sample blocks). A new private `werewolf-pro` owns blocks, templates, recipes, the Pro registry build and the license check, and pins an exact `werewolf-ui` version. Pro depends on the public packages, never the reverse.
+- No code split is needed for the pre-sale. The public PRs and the private repository start only if the 30-day target is met.
+- Open (Joey): approve or change the split; Pro namespace and key variable name; where free patterns end and Pro blocks begin, including whether wave demo screen code is free or Pro; whether MCP lists Pro items without a key; which free sample blocks ship; activation and seat limits per key.
+
+## 2026-10-18: Pro guard (Engineer, 2026-10-17; pending review)
+
+- Goal: no Pro code reaches `main`, which publishes the CLI under MIT. Blocks every Pro item: this merges before any Pro work starts.
+- `packages/cli/scripts/pro-guard.mjs` scans every tracked file and fails on a path segment `pro`, `pro-*`, `werewolf-pro` or `werewolf-pro-*`, the SPDX identifier `LicenseRef-Werewolf-Pro` (every Pro source file must carry it), the Pro namespace `@werewolf-pro/` (placeholder, change both here and in the guard when Joey names it), a registry or manifest item with `meta.pro` or a `license` other than MIT, and a `components.json` registry named or hosted as Pro. Markdown under `docs/` and at the root is exempt, because proposals, decisions and landing copy describe Pro without shipping it.
+- `packages/cli/test/pro-guard.test.mjs` packs `werewolf-ui`, unpacks the tarball and scans every file with no exemption, then adds a Pro item to the unpacked manifest to prove the scan fails. It runs in `npm test` and the pre-push hook.
+- New workflow **Pro guard** runs automatically on every pull request and push to `main`. This is an exception to the 2026-10-14 rule that CI runs only by hand: it needs no install and runs in seconds. Making it a required check on `main` is a branch protection setting for Joey.
 
 ## 2026-10-18: Chart ships chart forms only; dashboard screens move to Pro (Joey; pending review)
 

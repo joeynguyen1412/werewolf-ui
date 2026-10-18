@@ -47,12 +47,13 @@ export function responsiveExamples(nodes: JsxNode[], context: Context = {}): Jsx
     if (node.name === "BottomNav") {
       const className = cn(typeof node.props.className === "string" ? node.props.className : "", "relative md:block")
       const nav = { ...node, props: { ...node.props, className }, children: responsiveExamples(node.children, context) }
-      return el("div", { className: "w-full min-w-0 overflow-x-auto" },
-        el("div", { "data-slot": "bottom-nav-preview", className: "mx-auto flex h-80 w-[393px] shrink-0 flex-col justify-between overflow-hidden rounded-container border border-border bg-background-surface" },
-          el("div", { className: "flex flex-col gap-xs p-lg" },
-            el("p", { className: "text-sm font-medium" }, "Your workspace"),
-            el("p", { className: "text-xs text-text-secondary" }, "Choose a destination below.")),
-          nav))
+      // The 393px canvas is never a scroll container: narrow cells (a phone, a card preview) scale it as a whole
+      // with the surrounding FitStage instead of asking the user to scroll.
+      return el("div", { "data-slot": "bottom-nav-preview", className: "mx-auto flex h-80 w-[393px] shrink-0 flex-col justify-between overflow-hidden rounded-container border border-border bg-background-surface" },
+        el("div", { className: "flex flex-col gap-xs p-lg" },
+          el("p", { className: "text-sm font-medium" }, "Your workspace"),
+          el("p", { className: "text-xs text-text-secondary" }, "Choose a destination below.")),
+        nav)
     }
     const classes: string[] = []
     const next = { ...context, table: context.table || node.name === "Table" }
