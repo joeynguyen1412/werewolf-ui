@@ -130,7 +130,7 @@
     },
     "states": {
       "focus-visible": {
-        "root": {
+        "slot": {
           "outline-color": "color-focus-ring",
           "outline-width": "outline-width-focus-ring",
           "outline-offset": "outline-offset-focus-ring"
