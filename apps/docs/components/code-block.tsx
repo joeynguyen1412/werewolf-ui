@@ -5,40 +5,37 @@ import { IconCheck, IconCopy } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 
 /**
  * A code block with token-colored syntax highlighting and a copy button.
  *
  * Variants:
  * - title: header row with a filename and the copy button
- * - tabs: header row with one tab per command (package managers) and the copy button
  * - bare: code only, copy button floats top-right
  */
-
-export type CodeTab = { label: string; code: string; lang?: string }
 
 export function CodeBlock({
   code,
   lang,
   title,
-  tabs,
   labels,
   className,
+  copyVisible = true,
   "aria-label": ariaLabel,
 }: {
-  code?: string
+  code: string
   lang?: string
   title?: string
-  tabs?: CodeTab[]
   labels?: { copy: string; copied: string }
   className?: string
+  /** False when the block sits in a cell that already carries the copy button on its own row. */
+  copyVisible?: boolean
   "aria-label"?: string
 }) {
   const l = labels ?? { copy: "Copy", copied: "Copied" }
-  if (tabs && tabs.length > 0) return <TabbedBlock tabs={tabs} labels={l} className={className} aria-label={ariaLabel} />
-  return <SingleBlock code={code ?? ""} lang={lang} title={title} labels={l} className={className} aria-label={ariaLabel} />
+  return <SingleBlock code={code} lang={lang} title={title} labels={l} className={className} copyVisible={copyVisible} aria-label={ariaLabel} />
 }
+
 
 function SingleBlock({
   code,
@@ -46,6 +43,7 @@ function SingleBlock({
   title,
   labels,
   className,
+  copyVisible = true,
   "aria-label": ariaLabel,
 }: {
   code: string
@@ -53,6 +51,7 @@ function SingleBlock({
   title?: string
   labels: { copy: string; copied: string }
   className?: string
+  copyVisible?: boolean
   "aria-label"?: string
 }) {
   return (
@@ -69,44 +68,8 @@ function SingleBlock({
           <CopyButton code={code} labels={labels} className="ms-auto" />
         </figcaption>
       ) : null}
-      <CopyRow code={code} labels={labels} floating={!title} />
+      <CopyRow code={code} labels={labels} floating={!title && copyVisible} />
       <CodeText code={code} lang={lang} aria-label={ariaLabel} className={cn(title && "pt-md")} />
-    </figure>
-  )
-}
-
-function TabbedBlock({
-  tabs,
-  labels,
-  className,
-  "aria-label": ariaLabel,
-}: {
-  tabs: CodeTab[]
-  labels: { copy: string; copied: string }
-  className?: string
-  "aria-label"?: string
-}) {
-  const [active, setActive] = React.useState("0")
-  const current = tabs.find((_, i) => String(i) === active) ?? tabs[0]
-  return (
-    <figure className={cn("relative overflow-hidden rounded-container border border-border bg-background-sunken", className)}>
-      <Tabs value={active} onValueChange={setActive} defaultValue="0">
-        <div className="flex items-center justify-between gap-md border-b border-border ps-lg pe-md py-xs">
-          <TabsList variant="segmented" size="sm" aria-label={ariaLabel}>
-            {tabs.map((tab, i) => (
-              <TabsTrigger key={tab.label} value={String(i)}>
-                {tab.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          <CopyButton code={current.code} labels={labels} />
-        </div>
-        {tabs.map((tab, i) => (
-          <TabsContent key={tab.label} value={String(i)}>
-            <CodeText code={tab.code} lang={tab.lang ?? "bash"} aria-label={ariaLabel} className="pt-md" />
-          </TabsContent>
-        ))}
-      </Tabs>
     </figure>
   )
 }

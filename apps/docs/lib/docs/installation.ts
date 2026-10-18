@@ -170,12 +170,6 @@ function setupSections(c: Copy): DocSection[] {
       { type: "code", lang: "bash", code: "npx werewolf-ui init" },
       { type: "p", text: c.init.text },
       { type: "p", text: c.init.manager },
-      { type: "code-tabs", tabs: [
-        { label: "npm", code: "npx werewolf-ui init --package-manager npm" },
-        { label: "pnpm", code: "npx werewolf-ui init --package-manager pnpm" },
-        { label: "yarn", code: "npx werewolf-ui init --package-manager yarn" },
-        { label: "bun", code: "npx werewolf-ui init --package-manager bun" },
-      ] },
     ] },
     { id: "add-a-component", title: c.add.title, blocks: [
       { type: "code", lang: "bash", code: "npx werewolf-ui add button\nnpx werewolf-ui add button input dialog" },

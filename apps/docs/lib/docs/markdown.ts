@@ -13,8 +13,6 @@ function blockToMarkdown(block: Block): string {
       return block.text
     case "code":
       return `${FENCE}${block.lang ?? ""}\n${block.code}\n${FENCE}`
-    case "code-tabs":
-      return block.tabs.map((t) => `${FENCE}${t.lang ?? "bash"} ${t.label}\n${t.code}\n${FENCE}`).join("\n\n")
     case "list":
       return block.items.map((item) => `- ${item}`).join("\n")
     case "steps":
