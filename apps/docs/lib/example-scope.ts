@@ -115,6 +115,7 @@ import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/registry/werewolf/ui/hover-card"
 import { Input } from "@/registry/werewolf/ui/input"
 import { NumberInput } from "@/registry/werewolf/ui/number-input"
+import { OtpInput } from "@/registry/werewolf/ui/otp-input"
 import { Label } from "@/registry/werewolf/ui/label"
 import { Metadata, MetadataItem } from "@/registry/werewolf/ui/metadata"
 import {
@@ -296,6 +297,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   HoverCardContent: { component: HoverCardContent, from: ui("hover-card") },
   Input: { component: Input, from: ui("input") },
   NumberInput: { component: NumberInput, from: ui("number-input") },
+  OtpInput: { component: OtpInput, from: ui("otp-input") },
   Label: { component: Label, from: ui("label") },
   DataTrend: { component: DataTrend, from: ui("data-trend") },
   Metadata: { component: Metadata, from: ui("metadata") },
@@ -495,6 +497,9 @@ export const exampleHandlers = {
   previewColor: () => {},
   saveColor: () => {},
   pageHref: (page: number) => `#page-${page}`,
+  code: "",
+  setCode: (_value: string) => {},
+  verifyCode: () => {},
   user: sampleUser,
   photo: samplePhoto,
 }

@@ -1,0 +1,179 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "otp-input",
+  "title": "OtpInput",
+  "description": "A one-time code field shown as equal slots, for email and SMS verification codes. It is one real input with autocomplete one-time-code, not one input per digit, so the platform can fill the code from a message (DECISIONS 2026-10-15). The slots are a visual layer; the input carries the value, the fill and every keyboard behavior. Use Input for free text.",
+  "status": "draft",
+  "element": "input",
+  "a11y": {
+    "role": "textbox",
+    "keyboard": [
+      { "keys": "0-9 / A-Z", "action": "Fill the next empty slot. Characters outside the pattern are dropped." },
+      { "keys": "Backspace", "action": "Delete the last entered character." },
+      { "keys": "Left / Right", "action": "Move the text caret inside the code, native input behavior." },
+      { "keys": "Paste", "action": "Paste the code; characters outside the pattern are dropped, the rest fill from the start." }
+    ],
+    "notes": [
+      "The slots are aria-hidden; screen readers announce one textbox with the whole code, not one region per digit.",
+      "The platform fill from a verification SMS works because the browser sees a single input with autocomplete one-time-code.",
+      "Use inside Field so the label and error are linked. aria-invalid is set on the input when invalid is true."
+    ]
+  },
+  "anatomy": {
+    "root": "The strip: a relative flex row that carries the focus ring (has-input-focus-visible) and the size gap.",
+    "slot": "One square code cell, sized by size-element so touch sizes apply. Shows the character, or an accent caret bar when it is the next slot to fill while focused. aria-hidden.",
+    "caret": "The accent bar in the next slot to fill while focused, in place of the transparent input's caret.",
+    "input": "The single text input covering the strip: transparent text and caret over the slots, autocomplete one-time-code, inputmode numeric or text. Carries the value, name, disabled, required and aria-invalid."
+  },
+  "props": {
+    "length": {
+      "type": "number",
+      "default": 6,
+      "description": "Number of slots. The most common codes are 4 and 6 digits."
+    },
+    "pattern": {
+      "type": "enum",
+      "values": ["numeric", "alphanumeric"],
+      "default": "numeric",
+      "description": "numeric accepts digits only (inputmode numeric); alphanumeric also accepts letters."
+    },
+    "value": {
+      "type": "string",
+      "description": "Controlled code value. Characters outside the pattern and beyond length are filtered."
+    },
+    "defaultValue": {
+      "type": "string",
+      "description": "Initial code for the uncontrolled input."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "Called with the filtered code on every change."
+    },
+    "onComplete": {
+      "type": "function",
+      "description": "Called once each time the code reaches full length while the user types, so verification can start."
+    },
+    "size": {
+      "type": "enum",
+      "values": ["sm", "md", "lg", "xl"],
+      "default": "md",
+      "description": "Slot size and gap. md by default, lg on touch-first screens, xl for a hero verification step."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Disables the input; the slots take the disabled fill and text."
+    },
+    "invalid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Every slot takes the danger border, the input sets aria-invalid."
+    },
+    "required": {
+      "type": "boolean",
+      "default": false,
+      "description": "Standard required attribute on the input."
+    },
+    "name": {
+      "type": "string",
+      "description": "Form field name, submitted by the surrounding form."
+    }
+  },
+  "slots": {
+    "value": { "description": "Controlled or uncontrolled code value, filtered to the pattern and length." }
+  },
+  "states": ["default", "focus-visible", "disabled", "invalid"],
+  "tokens": {
+    "base": {
+      "root": {
+        "gap": "spacing-sm"
+      },
+      "slot": {
+        "background-color": "color-background-sunken",
+        "border-color": "color-border-control",
+        "border-width": "border-width",
+        "border-radius": "radius-element",
+        "color": "color-text-primary",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "caret": {
+        "background-color": "color-accent",
+        "border-radius": "radius-inner"
+      },
+      "input": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "slot": { "height": "size-element-sm", "width": "size-element-sm" },
+          "root": { "gap": "spacing-xs" }
+        },
+        "md": {
+          "slot": { "height": "size-element-md", "width": "size-element-md" },
+          "root": { "gap": "spacing-sm" }
+        },
+        "lg": {
+          "slot": { "height": "size-element-lg", "width": "size-element-lg" },
+          "root": { "gap": "spacing-sm" }
+        },
+        "xl": {
+          "slot": { "height": "size-element-xl", "width": "size-element-xl" },
+          "root": { "gap": "spacing-md" }
+        }
+      }
+    },
+    "states": {
+      "focus-visible": {
+        "root": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "slot": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        }
+      },
+      "invalid": {
+        "slot": {
+          "border-color": "color-border-danger"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use inside Field so the label and error are linked, and set invalid when the server rejects the code.",
+      "Verify in onComplete, and keep the field enabled so the user can correct a rejected code.",
+      "Use lg or xl on touch-first screens; each slot is then 44px or larger."
+    ],
+    "dont": [
+      "Do not build one input per digit; the platform fill from a verification message needs the single input.",
+      "Do not use for identifiers the user copies in full, such as an API key; use Input.",
+      "Do not autofocus on pages where the user must read instructions first."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Verification code",
+      "description": "A six-digit code, verified once complete.",
+      "code": "const [code, setCode] = React.useState(\"\")\n\n<Field label=\"Verification code\">\n  <FieldControl>\n    <OtpInput length={6} value={code} onValueChange={setCode} />\n  </FieldControl>\n</Field>"
+    },
+    {
+      "title": "Rejected code",
+      "code": "<OtpInput length={6} defaultValue=\"123456\" invalid />"
+    },
+    {
+      "title": "Four digits, touch-first",
+      "code": "<OtpInput length={4} size=\"xl\" />"
+    }
+  ]
+}

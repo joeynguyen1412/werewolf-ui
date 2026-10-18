@@ -261,6 +261,17 @@ export const usage: Record<string, Usage> = {
       "Enter free-form text. Use Input.",
     ],
   },
+  "otp-input": {
+    when: [
+      "Enter a short verification code from an email or SMS, checked digit by digit or in full.",
+      "A code the platform can fill from the message, through the single input's autocomplete one-time-code.",
+    ],
+    whenNot: [
+      "A longer identifier the user copies in full, such as an API key or a card number. Use Input.",
+      "A numeric quantity the user adjusts. Use NumberInput.",
+      "Free-form text. Use Input.",
+    ],
+  },
   label: {
     when: [
       "Name a form control with text that stays on screen while the user types.",
