@@ -1065,3 +1065,10 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Exact prices inside each band, team seat count, the update window (12 months or every Pro v1 release), refund terms and the 30-day demand target are still open.
 - Later, only after Pro has buyers: a Figma kit synced with the tokens, ready-made theme packs and Display P3 output. None of these is part of the pre-sale. Whether Display P3 output ships in the free core or in Pro is not decided.
 - What Pro v1 contains is still proposed, pending Joey: page blocks and app templates in a separate private registry ([docs/landing/presale.md](landing/presale.md)).
+
+## 2026-10-18: Pro guard (Engineer, 2026-10-17; pending review)
+
+- Goal: no Pro code reaches `main`, which publishes the CLI under MIT. Blocks every Pro item: this merges before any Pro work starts.
+- `packages/cli/scripts/pro-guard.mjs` scans every tracked file and fails on a path segment `pro`, `pro-*`, `werewolf-pro` or `werewolf-pro-*`, the SPDX identifier `LicenseRef-Werewolf-Pro` (every Pro source file must carry it), the Pro namespace `@werewolf-pro/` (placeholder, change both here and in the guard when Joey names it), a registry or manifest item with `meta.pro` or a `license` other than MIT, and a `components.json` registry named or hosted as Pro. Markdown under `docs/` and at the root is exempt, because proposals, decisions and landing copy describe Pro without shipping it.
+- `packages/cli/test/pro-guard.test.mjs` packs `werewolf-ui`, unpacks the tarball and scans every file with no exemption, then adds a Pro item to the unpacked manifest to prove the scan fails. It runs in `npm test` and the pre-push hook.
+- New workflow **Pro guard** runs automatically on every pull request and push to `main`. This is an exception to the 2026-10-14 rule that CI runs only by hand: it needs no install and runs in seconds. Making it a required check on `main` is a branch protection setting for Joey.
