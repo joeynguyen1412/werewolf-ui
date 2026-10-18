@@ -9,7 +9,6 @@ import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
 import { importsFor, samplePhoto, sampleSteps, sampleUser, type SampleStep } from "@/lib/example-scope"
 import { chartSampleSetup } from "@/lib/chart-samples"
-import dashboardSource from "@/lib/chart-dashboard-source.json"
 
 export type Control =
   | {
@@ -1434,9 +1433,6 @@ function stepsDeclaration(name: string, steps: SampleStep[]): string {
 
 /** The code shown under the preview: imports, any data or state the tree reads, then the JSX. */
 export function previewCode(tree: JsxNode[]): string {
-  if (namesIn(tree).includes("ChartDashboards")) {
-    return `${dashboardSource}\n\nexport function DashboardExample() {\n  return (\n${printJsx(tree, 2)}\n  )\n}\n`
-  }
   const roots = new Set([...refsIn(tree)].map((ref) => ref.split(".")[0]))
   const stepSets = Object.keys(sampleSteps).filter((name) => roots.has(name))
   const stepIcons = stepSets.flatMap((name) => sampleSteps[name].flatMap((step) => (step.icon ? [step.icon] : [])))

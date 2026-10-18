@@ -11,7 +11,6 @@ import { SPECS } from "@/lib/specs"
 const root = path.resolve(import.meta.dirname, "../../..")
 const read = (file: string) => readFileSync(path.join(root, file), "utf8")
 const types = ["line", "area", "bar", "sparkline", "composition", "donut", "funnel", "timeline", "cohort", "uptime"]
-const dashboards = ["activity", "audience", "business", "conversion", "assets", "delivery", "operations"]
 
 describe("Chart documentation contract", () => {
   test("declares the approved typed API and keeps its spec draft", () => {
@@ -24,11 +23,11 @@ describe("Chart documentation contract", () => {
     expect(spec.tokens.base.root).toEqual({ "font-family": "font-family-sans", "font-size": "font-size-sm", color: "color-text-primary", gap: "spacing-md" })
   })
 
-  test("covers every chart form and seven original dashboard compositions", () => {
+  test("covers every chart form and layout variant without dashboard screens", () => {
     const spec = JSON.parse(read("components/chart.spec.json"))
     const examples = spec.examples.map((example: { code: string }) => example.code).join("\n")
     for (const type of types) expect(examples).toContain(`type="${type}"`)
-    for (const dashboard of dashboards) expect(examples).toContain(`dashboard="${dashboard}"`)
+    expect(examples).not.toContain("ChartDashboards")
     for (const variant of ["normal", "grouped", "stacked", "percentage", "horizontal", "vertical"]) expect(examples).toContain(`"${variant}"`)
   })
 
@@ -42,18 +41,9 @@ describe("Chart documentation contract", () => {
       "registry/werewolf/lib/chart/geometry.ts", "registry/werewolf/lib/chart/plot.ts",
     ]))
     expect(read("apps/docs/lib/specs.ts")).toContain("chart: chartSpec")
-    expect(read("apps/docs/lib/example-scope.ts")).toContain("ChartDashboards:")
+    expect(read("apps/docs/lib/example-scope.ts")).not.toContain("ChartDashboards")
   })
 
-  test("copied dashboard source exactly matches its live component and fixture setup", () => {
-    const samples = read("apps/docs/lib/chart-samples.ts").replaceAll("@/registry/werewolf/lib/chart/types", "@/components/ui/chart")
-    const component = read("apps/docs/components/chart-dashboards.tsx")
-      .replace(/^import .* from "@\/lib\/chart-samples"\n/gm, "")
-      .replace('"use client"\n\n', "")
-      .replaceAll("@/registry/werewolf/ui/", "@/components/ui/")
-      .replaceAll("@/registry/werewolf/lib/chart/types", "@/components/ui/chart")
-    expect(JSON.parse(read("apps/docs/lib/chart-dashboard-source.json"))).toBe(`"use client"\n\n${samples}\n${component}`)
-  })
 })
 
 

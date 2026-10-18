@@ -2,6 +2,8 @@
 
 Status: approved by Joey on 2026-10-16, with implementation authorized in the same reply. Survey completed on 2026-10-16 against seven live dashboard previews. Interactive motion only, without chart drawing or number animation, is approved by Joey on 2026-10-16.
 
+Update 2026-10-18: the dashboard screens described below no longer ship with Chart. They moved to the private Pro repository as a page block; see the 2026-10-18 entry in [DECISIONS](../DECISIONS.md).
+
 ## Purpose and confirmed scope
 
 Build handwritten chart rendering with an independent Werewolf API and existing tokens. Cover the chart forms across all seven dashboard compositions and the supporting tables inside those demos. Separate table templates are outside scope.

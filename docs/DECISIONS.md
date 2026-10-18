@@ -1086,3 +1086,9 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Joey requests white 2px borders and a light shadow on inspected line points, and removes outlines around data lines and bars. Line and area points retain the series fill; isolated observations use the same treatment. The plot focus frame and inspected values remain available to keyboard users.
 - Add color-border-chart-marker, referencing an internal white value in both themes, for 133 public color tokens per mode. This supersedes the previous backing-contour presentation. Palette order, hue math and contrast/CVD thresholds stay unchanged.
 - Add drop-shadow-low/med/high utilities derived from the existing shadow roles' outer layers for SVG silhouettes. These omit inset edges and introduce no public shadow token or dependency.
+
+## 2026-10-18: Chart ships chart forms only; dashboard screens move to Pro (Joey; pending review)
+
+- Joey asks that the Chart PR (#173) keep only the ten chart forms, their variants and the playground. The seven dashboard screens (activity, audience, business, conversion, assets, delivery, operations) and their copied standalone source leave this repository.
+- The screens move unchanged, apart from consumer import paths, to the private Pro repository as one page block with its illustrative data. This supersedes the 2026-10-16 decision that seven dashboard examples ship with Chart. Chart examples keep original illustrative data.
+- Pro is not decided (it starts only if the pre-sale meets its target), so the screens wait there without a public release.

@@ -73,7 +73,6 @@ import { Calendar } from "@/registry/werewolf/ui/calendar"
 import { DatePicker } from "@/registry/werewolf/ui/date-picker"
 import { DataTrend } from "@/registry/werewolf/ui/data-trend"
 import { Chart } from "@/registry/werewolf/ui/chart"
-import { ChartDashboards } from "@/components/chart-dashboards"
 import { chartSamples } from "@/lib/chart-samples"
 import { ColorPicker } from "@/registry/werewolf/ui/color-picker"
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
@@ -206,7 +205,6 @@ const ICONS = "@tabler/icons-react"
 
 export const exampleScope: Record<string, { component: React.ElementType; from: string }> = {
   Chart: { component: Chart, from: ui("chart") },
-  ChartDashboards: { component: ChartDashboards, from: "@/components/chart-dashboards" },
   CommandShortcut: { component: CommandShortcut, from: ui("command") },
   CommandSeparator: { component: CommandSeparator, from: ui("command") },
   CommandItem: { component: CommandItem, from: ui("command") },

@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "chart",
   "title": "Chart",
-  "description": "Ten typed chart forms with ordered palette roles, responsive geometry, shared inspection and an accessible data table. Compose with Card and DataTrend for dashboards.",
+  "description": "Ten typed chart forms with ordered palette roles, responsive geometry, shared inspection and an accessible data table. Compose with Card and DataTrend for metric panels.",
   "status": "draft",
   "element": "figure",
   "a11y": {
@@ -251,7 +251,7 @@
       "Use series in chartPalette order; mark comparisons with comparison=true and supply direct labels or patterns for more than four series.",
       "Put values and labels on neutral surfaces. Compose metrics with the full DataTrend block and goals with Progress.",
       "Keep prior content while refreshing. Use a delayed Skeleton only for a first load.",
-      "State that dashboard datasets are illustrative and make every filter change the relevant local data."
+      "Label sample datasets as illustrative and derive every chart, metric and table on a screen from the same rows."
     ],
     "dont": [
       "Do not pick arbitrary hues, apply color alpha, add opacity steps or animate chart drawing.",
@@ -381,41 +381,6 @@
       "title": "Localized labels",
       "description": "Original illustrative data. Copy includes the complete local setup.",
       "code": "<Chart type=\"line\" label=\"Activity with custom labels\" data={sampleMissingRows} series={sampleChartSeries} locale=\"en-GB\" labels={sampleChartLabels} />"
-    },
-    {
-      "title": "Activity dashboard",
-      "description": "Original illustrative dashboard. Filters update local chart data, metrics and tables. Refresh retains current values; sort changes actual row order. Copy includes the complete standalone component.",
-      "code": "<ChartDashboards dashboard=\"activity\" />"
-    },
-    {
-      "title": "Audience dashboard",
-      "description": "Original illustrative dashboard. Filters update local chart data, metrics and tables. Refresh retains current values; sort changes actual row order. Copy includes the complete standalone component.",
-      "code": "<ChartDashboards dashboard=\"audience\" />"
-    },
-    {
-      "title": "Business dashboard",
-      "description": "Original illustrative dashboard. Filters update local chart data, metrics and tables. Refresh retains current values; sort changes actual row order. Copy includes the complete standalone component.",
-      "code": "<ChartDashboards dashboard=\"business\" />"
-    },
-    {
-      "title": "Conversion dashboard",
-      "description": "Original illustrative dashboard. Filters update local chart data, metrics and tables. Refresh retains current values; sort changes actual row order. Copy includes the complete standalone component.",
-      "code": "<ChartDashboards dashboard=\"conversion\" />"
-    },
-    {
-      "title": "Assets dashboard",
-      "description": "Original illustrative dashboard. Filters update local chart data, metrics and tables. Refresh retains current values; sort changes actual row order. Copy includes the complete standalone component.",
-      "code": "<ChartDashboards dashboard=\"assets\" />"
-    },
-    {
-      "title": "Delivery dashboard",
-      "description": "Original illustrative dashboard. Filters update local chart data, metrics and tables. Refresh retains current values; sort changes actual row order. Copy includes the complete standalone component.",
-      "code": "<ChartDashboards dashboard=\"delivery\" />"
-    },
-    {
-      "title": "Operations dashboard",
-      "description": "Original illustrative dashboard. Filters update local chart data, metrics and tables. Refresh retains current values; sort changes actual row order. Copy includes the complete standalone component.",
-      "code": "<ChartDashboards dashboard=\"operations\" />"
     }
   ]
 }
