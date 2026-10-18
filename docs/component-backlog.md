@@ -590,7 +590,7 @@ The seven requested components below are built in `feat/feedback-command-compone
 
 - Chart primitives (tokens and `chartPalette` only for now).
 - Native SwiftUI and Compose components (v2).
-- Pro-only packs (undecided).
+- Pro items: screens (whole pages, app templates) and large agent components are Pro and are built in the private Pro repository, never here (Joey, 2026-10-17).
 
 ## Build waves (Joey, 2026-10-15)
 
@@ -599,12 +599,14 @@ Scope and order agreed in the team room. Plan only: each item ships as its own s
 | Wave | Theme | New components | Props or variants on existing components |
 | --- | --- | --- | --- |
 | 1 | Foundation and mobile | NumberInput, Stepper (steps of a flow), Rating, ScrollArea, HoverCard, ContextMenu (reuses DropdownMenu items), BottomNav | DatePicker `mode="range"`; Sheet `side="bottom"` covers Drawer, plus `swipeToDismiss`; ActionSheet is DropdownMenu rendering as a bottom Sheet below md; safe area spacing, chart role aliases, z-index scale and panel widths (implemented in #159 and #160) |
-| 2 | SaaS dashboard | DataTrend (implementation pending review), then Chart (written from scratch, own API), FilterBar, Navbar (links only, no Menubar mode), ResizablePanels, Checklist | Joey approves DataTrend first on 2026-10-16: metric label, value, optional leading icon and automatic tone from trend, composed inside Card and future chart demos. StatCard remains a composition; filter chips are a ToggleGroup variant `chip` (`aria-pressed`), not Token |
+| 2 | SaaS dashboard | DataTrend (implementation pending review), then Chart (written from scratch, own API), FilterBar, Navbar (links only, no Menubar mode), ResizablePanels, Checklist, SortableList (reorder by drag and by keyboard) | Joey approves DataTrend first on 2026-10-16: metric label, value, optional leading icon and automatic tone from trend, composed inside Card and future chart demos. StatCard remains a composition; filter chips are a ToggleGroup variant `chip` (`aria-pressed`), not Token |
 | 3 | Checkout | InputOTP (one input, `autocomplete="one-time-code"`), PhoneInput, PaymentMethod | CardInput as a three-field pattern (`autocomplete` `cc-number`, `cc-exp`, `cc-csc`, each `inputmode="numeric"`); CouponInput as Input with a trailing action; AddressForm, OrderSummary, PriceTag as Field / Card / Metadata patterns, not components |
-| 4 | Chat | MessageList (own PR, with tests), MessageBubble, Composer, AttachmentPreview, ConversationList | TypingIndicator as part of MessageList (`role="status"`), not a Spinner variant; Reaction picker as a Popover pattern |
+| 4 | Chat and agent | MessageList (own PR, with tests), MessageBubble, Composer, AttachmentPreview, ConversationList, CodeBlock (registry item, separate from the docs site's CodeBlock), Timeline (ordered events, such as the steps of an agent run), agent components (small primitives free, large components Pro; list not set) | TypingIndicator as part of MessageList (`role="status"`), not a Spinner variant; Reaction picker as a Popover pattern |
 | 5 | Travel and booking | Carousel, TimeSlotPicker, SeatMap | GuestCounter is NumberInput; Listing card is a Card pattern |
 
 Patterns ship as documented examples (docs page plus a registry example), not new exports, so the API surface stays small.
+
+Additions (Joey, 2026-10-17): CodeBlock, Timeline and SortableList join the waves, and wave 4 becomes Chat and agent with the agent components. Joey had no preference on placement; CodeBlock and Timeline in wave 4 and SortableList in wave 2 were chosen on 2026-10-18 (DECISIONS 2026-10-17).
 
 Corrections (Joey, 2026-10-15): header `collapsible` is dropped from wave 1. A menubar (`role="menubar"`) is an application menu, not site navigation, so Navbar has no Menubar mode. A filter chip is a pressed toggle, so it belongs to ToggleGroup, which also answers open question 5. One input for a one-time code lets the platform fill it from a message.
 
