@@ -1,6 +1,6 @@
 import fs from "node:fs"
 import path from "node:path"
-import { beforeAll, describe, expect, test } from "vitest"
+import { beforeAll, describe, expect, test, vi } from "vitest"
 import { build } from "@werewolf-ui/tokens/build"
 import { renderToStaticMarkup } from "react-dom/server"
 
@@ -19,8 +19,15 @@ import {
 import { repoRoot } from "./helpers/tokens"
 import { visibleText } from "./helpers/visible-text"
 
+// DocsShell reads the router for the sidebar search palette; the static render has no app router. The page tests
+// below still need the real notFound.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePathname: () => "/",
+  useRouter: () => ({ push: () => {} }),
+}))
 const en = getDictionary("en")
-const vi = getDictionary("vi")
+const viDict = getDictionary("vi")
 const params = (name: string, lang = "en") => ({ params: Promise.resolve({ lang, name }) })
 
 // Component pages read built token JSON. CI runs tests before build:tokens, so build it when missing.
@@ -54,9 +61,9 @@ describe("docs sidebar", () => {
   })
 
   test("Vietnamese labels the groups and prefixes every link with /vi", () => {
-    const viNav = navFor("vi", vi)
-    const viComponents = navFor("vi", vi, "components")
-    expect(viComponents.map((g) => g.label)).toEqual(COMPONENT_GROUPS.map((group) => vi.groups[group]))
+    const viNav = navFor("vi", viDict)
+    const viComponents = navFor("vi", viDict, "components")
+    expect(viComponents.map((g) => g.label)).toEqual(COMPONENT_GROUPS.map((group) => viDict.groups[group]))
     expect(viComponents.flatMap((g) => g.items).every((i) => i.href.startsWith("/vi/components/"))).toBe(true)
     expect(viNav.map((g) => g.label).slice(0, 2)).toEqual(["Bắt đầu", "Nền tảng"])
     expect(viNav.flatMap((g) => g.items).every((i) => i.href.startsWith("/vi/"))).toBe(true)
@@ -74,7 +81,7 @@ describe("docs sidebar", () => {
 
   test("renders in the Werewolf Sidebar with one current page", () => {
     const markup = renderToStaticMarkup(
-      <DocsShell nav={nav} componentNav={componentNav} componentLabel="Components" componentMenuLabel="Components menu" label="Docs" menuLabel="Docs menu" copyPage={null}>
+      <DocsShell nav={nav} componentNav={componentNav} componentLabel="Components" componentMenuLabel="Components menu" label="Docs" menuLabel="Docs menu" search={en.search} copyPage={null}>
         <p>page</p>
       </DocsShell>
     )
