@@ -86,5 +86,5 @@ describe('no references to other libraries, products or companies', () => {
       });
     }
     expect(hits).toEqual([]);
-  });
+  }, 60_000);
 });

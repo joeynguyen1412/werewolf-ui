@@ -65,7 +65,6 @@ function dateFormatter(locale: string | undefined): Intl.DateTimeFormat {
   }
 }
 
-/** Formats numeric x positions: formatX when supplied, otherwise a short UTC date for time scales. */
 export function chartXFormatter(props: ChartCartesianProps | ChartTimelineProps, format: ChartFormatter): (value: number) => string {
   if (props.formatX) return props.formatX
   if (props.type !== "timeline" && props.xScale === "time") {
