@@ -36,13 +36,14 @@ const calendarCaptionLabelClassName =
 const calendarDropdownsClassName =
   "flex items-center justify-center gap-xs [&>span]:text-sm [&>span]:font-medium [&>span]:text-text-primary"
 
-// As tall as the caption row. min-w keeps two selects from sharing one touch target.
+// As tall as the caption row. min-w keeps two selects from sharing one touch target. The date library always writes
+// data-disabled, as "false" when navigation is on, so the disabled styles match the value, not the attribute.
 const calendarDropdownRootClassName = [
   "relative inline-flex h-element-md min-w-(--size-target-min) items-center justify-center rounded-element px-xs",
   "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "hover:overlay-hover active:overlay-pressed",
   "has-focus-visible:focus-ring",
-  "data-disabled:pointer-events-none data-disabled:[&_svg]:text-icon-disabled",
+  "data-[disabled=true]:pointer-events-none data-[disabled=true]:[&_svg]:text-icon-disabled",
 ].join(" ")
 
 // The select fills the row and, on touch, grows to size-target-min without changing the row's height.
@@ -174,9 +175,7 @@ type CalendarRangeValueProps = {
    * complete range starts a new one; a click on the day of a one-day range sends undefined.
    */
   onValueChange?: (range: DateRange | undefined) => void
-  /** Added to the start day's accessible name. Translate it with the locale. */
   rangeStartLabel?: string
-  /** Added to the end day's accessible name. Translate it with the locale. */
   rangeEndLabel?: string
 }
 
