@@ -13,8 +13,8 @@ import "../globals.css"
 
 // `variable`, not `className`: the font-family-* tokens already name Geist and JetBrains Mono, and next/font
 // registers the faces under those names, so only the @font-face is needed. className would override the tokens.
-const geist = Geist({ subsets: ["latin"], variable: "--next-font-geist" })
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--next-font-jetbrains-mono" })
+const geist = Geist({ subsets: ["latin", "vietnamese"], variable: "--next-font-geist" })
+const mono = JetBrains_Mono({ subsets: ["latin", "vietnamese"], variable: "--next-font-jetbrains-mono" })
 
 export const dynamicParams = false
 export const generateStaticParams = () => locales.map((lang) => ({ lang }))

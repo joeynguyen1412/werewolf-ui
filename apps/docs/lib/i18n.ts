@@ -21,7 +21,13 @@ export function parsePathname(pathname: string): { lang: Lang; path: string } {
   return { lang: defaultLang, path: pathname || "/" }
 }
 
-export const otherLang = (lang: Lang): Lang => (lang === "en" ? "vi" : "en")
+/**
+ * The Pro library (another app, served at /pro) in a language: "/pro" (en) or "/pro/vi" (vi). Its language follows
+ * the base path, so it is /pro/vi, never /vi/pro.
+ */
+export const proPath = (lang: Lang) => (lang === defaultLang ? "/pro" : `/pro/${lang}`)
+
+export const otherLang =(lang: Lang): Lang => (lang === "en" ? "vi" : "en")
 
 /** URL path of a page's Markdown version: the page path plus .md. The home page is /index.md. */
 export const markdownPath = (path: string, lang: Lang) => (path === "/" ? localePath(lang, "/index.md") : `${localePath(lang, path)}.md`)

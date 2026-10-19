@@ -7,7 +7,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { LinkPending } from "@/components/nav-pending"
 import type { Dictionary } from "@/lib/dictionaries"
-import { localePath, parsePathname, type Lang } from "@/lib/i18n"
+import { localePath, parsePathname, proPath, type Lang } from "@/lib/i18n"
 
 const linkClassName = [
   "inline-flex h-element-md items-center gap-sm rounded-element px-md font-sans text-sm font-medium text-text-secondary",
@@ -18,10 +18,10 @@ const linkClassName = [
 
 /**
  * The sections of the site, in header order. Features is coming soon and still opens its page.
- * Note: Pro is another app served at /pro (a multi-zone, see next.config.mjs). It is English only, so it has no
- * language prefix, and it gets a plain link because next/link cannot leave this app.
+ * Note: Pro is another app served at /pro (a multi-zone, see next.config.mjs), in English at /pro and Vietnamese at
+ * /pro/vi. It gets a plain link because next/link cannot leave this app.
  */
-export function siteLinks(dict: Dictionary["header"]) {
+export function siteLinks(lang: Lang, dict: Dictionary["header"]) {
   return [
     {
       path: "/docs/installation",
@@ -38,7 +38,7 @@ export function siteLinks(dict: Dictionary["header"]) {
       zone: false,
     },
     { path: "/features", match: "/features", label: dict.features, soon: true, zone: false },
-    { path: "/pro", match: "/pro", label: dict.pro, soon: false, zone: true },
+    { path: proPath(lang), match: "/pro", label: dict.pro, soon: false, zone: true },
   ]
 }
 
@@ -59,7 +59,7 @@ export function SiteNav({
   return (
     <nav aria-label={label} className={className}>
       <ul className="flex flex-col gap-xs lg:flex-row lg:items-center">
-        {siteLinks(dict).map((link) => {
+        {siteLinks(lang, dict).map((link) => {
           const current = path === link.match || path.startsWith(`${link.match}/`)
           return (
             <li key={link.path}>
