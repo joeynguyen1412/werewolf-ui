@@ -98,15 +98,15 @@ Planned for the free core, not on `main` yet (Joey, 2026-10-17):
 | App templates | No | [N] templates |
 | Large agent components | No | [N] components |
 | Agent recipe per screen | No | Yes |
-| License | MIT | [Pro license: projects, seats, client work] |
+| License | MIT | One developer, unlimited projects, client work allowed, no reselling |
 
-**$149, one time, through Polar.** Team license: from $299 for up to [N] people. No subscription.
+**$149, one time, through Polar.** Team license: from $299 for up to 5 people. No subscription.
 
-Updates included: [12 months / every Pro v1 release, Joey to pick].
+Updates included: 12 months from delivery.
 
 ## This is a pre-sale
 
-Pro isn't built yet. The free core is, and you can use it today. The pre-sale is how I find out if screens, templates and agent components are worth building. If fewer than [target] keys sell within 30 days, I won't build Pro and [refund terms, Joey to confirm]. Expected delivery: [date].
+Pro isn't built yet. The free core is, and you can use it today. The pre-sale is how I find out if screens, templates and agent components are worth building. If fewer than [target] keys sell within 30 days, I won't build Pro and every buyer gets a full refund. After installation opens, you can still ask for a refund for any reason within 14 days. Expected delivery: January 2027.
 
 ## Who makes it
 
@@ -127,7 +127,7 @@ The core gives your agent rules. Pro will give it finished screens to start from
 No. The free core is MIT. Pro screens, templates and agent components will live in a separate private registry under their own license. You still get the source code in your project, like the free components.
 
 **Can I use Pro in client work?**
-[License terms, Joey to confirm.]
+Yes. One license covers one developer, unlimited projects and client work. Reselling Pro screens as a kit or template is not allowed. The team license covers up to 5 people.
 
 **Is this a subscription?**
 No. You pay once and get a license key.
@@ -136,10 +136,10 @@ No. You pay once and get a license key.
 Not yet. A Figma kit synced with the tokens is planned after Pro v1, with ready-made theme packs. Neither is part of this pre-sale.
 
 **When does Pro ship?**
-[date]
+Installation with your license key opens in January 2027.
 
 **Can I get a refund?**
-[refund policy]
+Yes. If the pre-sale misses its target, every buyer gets a full refund. After installation opens, you can ask for a refund for any reason within 14 days.
 
 ## Final call to action
 
@@ -150,8 +150,6 @@ Button: Get Pro for $149
 ## Before publishing (remove from the page)
 
 - Pro v1 contents: which screens, templates and large agent components, and how many. The line between free and Pro is decided (`docs/DECISIONS.md`, 2026-10-17); the names are not.
-- Team seat count (price is decided: $149, team from $299, `docs/DECISIONS.md`, 2026-10-17).
 - 30-day demand target (open in `docs/DECISIONS.md`).
-- Pro license terms, refund terms, update window, delivery date.
 - One or two free sample screens, so buyers can judge the quality before paying.
-- Engineering, planned: a private registry, license key validation in `add` and the Polar checkout. None of it exists yet, so the install line above stays under **Coming**.
+- Engineering, planned: a private registry and license key validation in `add`. Neither exists yet, so the install line above stays under **Coming**. The Polar checkout exists (werewolf-ui.dev/pro).
