@@ -10,27 +10,26 @@ import { cn } from "@/registry/werewolf/lib/utils"
 const otpInputVariants = cva(
   [
     "relative flex w-fit items-center",
-    // The input is transparent over the slots, so its focus ring would draw one big box over the gaps. Each slot
-    // takes the ring instead, like the slots are the field.
-    "has-[input:focus-visible]:[&_[data-slot=otp-input-slot]]:focus-ring",
+    // The input is transparent over the slots, so its focus ring would draw one big box over the gaps. Only the
+    // active slot (the next one to fill, or the last one once the code is full) takes the ring, where typing lands.
+    "has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:focus-ring",
   ],
   {
     variants: {
       size: {
-        sm: "gap-xs",
         md: "gap-sm",
         lg: "gap-sm",
         xl: "gap-md",
       },
     },
     defaultVariants: {
-      size: "md",
+      size: "lg",
     },
   },
 )
 
 // Each slot is a square: size-element fixes width and height, so the touch sizes (36/44/48 on coarse pointers)
-// apply. The active slot (the next one to fill, while focused) shows an accent caret bar instead of a border color:
+// apply. No sm: a 28px code cell is too small to read and tap, so lg (44px on touch) is the default. The active slot (the next one to fill, while focused) shows an accent caret bar instead of a border color:
 // there is no border-accent token, and the bar reads as the text caret the transparent input hides.
 const otpSlotVariants = cva(
   [
@@ -41,14 +40,13 @@ const otpSlotVariants = cva(
   {
     variants: {
       size: {
-        sm: "h-element-sm w-element-sm",
         md: "h-element-md w-element-md",
         lg: "h-element-lg w-element-lg",
         xl: "h-element-xl w-element-xl",
       },
     },
     defaultVariants: {
-      size: "md",
+      size: "lg",
     },
   },
 )
@@ -88,9 +86,7 @@ type OtpInputProps = Omit<
     value?: string
     /** Initial code value for the uncontrolled input. */
     defaultValue?: string
-    /** Called with the filtered code on every change. */
     onValueChange?: (value: string) => void
-    /** Called once each time the code reaches full length while the user types. */
     onComplete?: (value: string) => void
     /** Marks the field invalid: every slot takes the danger border, the input sets aria-invalid. */
     invalid?: boolean
@@ -98,7 +94,7 @@ type OtpInputProps = Omit<
 
 function OtpInput({
   className,
-  size = "md",
+  size = "lg",
   length = 6,
   pattern = "numeric",
   value: valueProp,
@@ -129,7 +125,9 @@ function OtpInput({
     wasComplete.current = complete
   }, [value, length, onComplete])
 
-  const activeIndex = focused ? value.length : -1
+  // The caret sits in the next empty slot; the ring follows it, and stays on the last slot once the code is full.
+  const caretIndex = focused ? value.length : -1
+  const activeIndex = focused ? Math.min(value.length, length - 1) : -1
 
   return (
     <div data-slot="otp-input" className={cn(otpInputVariants({ size }), className)}>
@@ -138,6 +136,7 @@ function OtpInput({
           key={index}
           aria-hidden="true"
           data-slot="otp-input-slot"
+          data-active={index === activeIndex || undefined}
           className={cn(
             otpSlotVariants({ size }),
             invalid && "border-border-danger",
@@ -146,7 +145,7 @@ function OtpInput({
         >
           {value[index] ? (
             <span className={cn(slotCharClassName, disabled && "text-text-disabled")}>{value[index]}</span>
-          ) : index === activeIndex ? (
+          ) : index === caretIndex ? (
             <span className={slotCaretClassName} />
           ) : null}
         </div>
@@ -174,7 +173,6 @@ function OtpInput({
         }}
         onFocus={(event) => {
           setFocused(true)
-          // Keep the caret at the end, so typing always fills the next slot, wherever the user clicks.
           const end = event.target.value.length
           event.target.setSelectionRange(end, end)
           onFocus?.(event)

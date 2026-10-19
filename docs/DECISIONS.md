@@ -1174,3 +1174,8 @@ Joey finds the chart presentation dated and asks for a cleaner, modern look. Joe
 - License: one developer, unlimited projects, client work allowed; reselling Pro items as a kit or template is not. The team license (from $299) covers up to 5 people.
 - These close the team seat count, update window, refund terms and license terms left open on 2026-10-16 and 2026-10-17. Still open: the 30-day demand target and the agent component list.
 - The Pro library shows them on werewolf-ui.dev/pro from one config (`apps/preview/lib/sales.ts` in werewolf-pro). The Polar product's own refund and license text should say the same.
+
+## 2026-10-19: OtpInput sizes and focus ring (Joey)
+
+- OtpInput drops `size="sm"`: a 28px code cell is too small to read and tap. Sizes are `md`, `lg` and `xl`, and the default is `lg` (36px on mouse, 44px on touch).
+- The focus ring draws on the active slot only (the next slot to fill, or the last slot once the code is full), not on every slot. The slot carries `data-active` while the input is focused.
