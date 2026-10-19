@@ -1,7 +1,4 @@
 // @vitest-environment jsdom
-// The component search in the docs sidebar: a field-styled trigger in the sidebar header opens the centered
-// CommandDialog, which lists every component under its category and navigates on pick. Cmd/Ctrl+K opens the same
-// palette anywhere in the docs shell, except while typing in a text field.
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
@@ -120,6 +117,40 @@ describe("component search in the sidebar", () => {
     expect([...panel.querySelectorAll('[role="group"]')].map((group) => group.getAttribute("aria-label")))
       .toEqual(["Actions", "Forms", "Overlays", "Navigation", "Layout", "Data display", "Feedback"])
     expect([...panel.querySelectorAll('[role="option"]')].length).toBeGreaterThan(30)
+    // A line between categories, none before the first or after the last.
+    expect(panel.querySelectorAll('[data-slot="command-separator"]')).toHaveLength(6)
+  })
+
+  test("the palette has no visible header or close button, and its footer names the keys", async () => {
+    await act(async () => root.render(
+      <DocsShell
+        nav={navFor("en", en)}
+        componentNav={navFor("en", en, "components")}
+        componentLabel="Components"
+        componentMenuLabel="Components menu"
+        label="Docs"
+        menuLabel="Docs menu"
+        search={en.search}
+        copyPage={null}
+      >
+        <p>Page</p>
+      </DocsShell>,
+    ))
+    await act(async () => container.querySelector<HTMLButtonElement>('[data-slot="sidebar-header"] button')!.click())
+    const panel = document.querySelector<HTMLElement>('[role="dialog"]')!
+    expect(panel.querySelector('[data-slot="dialog-close-button"]')).toBeNull()
+    const title = document.getElementById(panel.getAttribute("aria-labelledby")!)!
+    expect(title.textContent).toBe("Search components")
+    expect(title.className).toContain("sr-only")
+    expect(document.getElementById(panel.getAttribute("aria-describedby")!)!.className).toContain("sr-only")
+    expect(document.activeElement).toBe(panel.querySelector('[data-slot="command-input"]'))
+
+    const footer = panel.querySelector('[data-slot="search-palette-footer"]')!
+    expect(footer.textContent).toContain("to navigate")
+    expect(footer.textContent).toContain("to open")
+    expect(footer.textContent).toContain("to close")
+    expect([...footer.querySelectorAll('[data-slot="kbd"]')].map((key) => key.getAttribute("aria-label") ?? key.textContent))
+      .toEqual(["Up arrow", "Down arrow", "Enter", "Esc"])
   })
 
   test("picking a component closes the dialog and navigates to its page", async () => {

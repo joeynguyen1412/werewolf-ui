@@ -95,6 +95,12 @@ export const vi: Dictionary = {
     description: "Gõ tên component rồi nhấn Enter để mở trang của nó.",
     placeholder: "Tìm component…",
     empty: "Không có component nào.",
+    navigate: "để di chuyển",
+    select: "để mở",
+    close: "để đóng",
+    up: "Mũi tên lên",
+    down: "Mũi tên xuống",
+    enter: "Phím Enter",
   },
   index: {
     intro:
