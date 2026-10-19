@@ -164,6 +164,11 @@ export const vi: Dictionary = {
     copy: "Copy",
     copied: "Đã copy",
     onlyOn: "Chỉ trên {platforms}.",
+    dependencies: {
+      label: "Phụ thuộc",
+      npm: "npm: {direct} trực tiếp, {total} tổng",
+      registry: "registry: {direct} trực tiếp, {total} tổng",
+    },
     installNote:
       'Chạy `npx werewolf-ui init` một lần trong app trước khi thêm component. Init cài token, thêm CSS import và luật cho agent. Add cài component này cùng các dependency và giữ nguyên theme của bạn. Xem [Cài đặt](/docs/installation) để biết yêu cầu và cách cài qua registry.',
   },

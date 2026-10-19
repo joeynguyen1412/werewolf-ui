@@ -5,6 +5,7 @@ import { getDictionary, format } from "@/lib/dictionaries"
 import { colorCopy, tokenCopy, tokenSectionLabel } from "@/lib/dictionaries/foundations"
 import { localizeCode } from "@/lib/dictionaries/samples"
 import { componentBlurb, localizeSpec, usageFor } from "@/lib/dictionaries/localize-spec"
+import { dependencyCountFor } from "@/lib/dependency-counts"
 import { exampleId } from "@/lib/doc-sections"
 import type { Lang } from "@/lib/i18n"
 import { COMPONENT_GROUPS, components, componentsIn, firstSentence } from "@/lib/nav"
@@ -86,7 +87,13 @@ export function componentsIndexDoc(lang: Lang): Doc {
 
 const list = (items: string[]): Block[] => (items.length ? [{ type: "list", items }] : [])
 
-/** A component page as text: usage, variants, examples, guidelines, props, anatomy, accessibility and the install line. */
+export function dependencyLine(name: string, lang: Lang): string {
+  const t = getDictionary(lang).componentDoc.dependencies
+  const { npm, registry } = dependencyCountFor(name)
+  return `**${t.label}:** ${format(t.npm, npm)}; ${format(t.registry, registry)}.`
+}
+
+/** A component page as text: dependency counts, usage, variants, examples, guidelines, props, anatomy, accessibility and the install line. */
 export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
   const view = localizeSpec(spec, lang)
   const t = getDictionary(lang).componentDoc
@@ -219,7 +226,7 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
     path: `/components/${view.name}`,
     title: view.title,
     description: firstSentence(view.description),
-    intro: view.description,
+    intro: `${view.description}\n\n${dependencyLine(view.name, lang)}`,
     sections,
   }
 }

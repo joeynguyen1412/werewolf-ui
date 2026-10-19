@@ -6,6 +6,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vi
 import { build } from "@werewolf-ui/tokens/build"
 
 import { CopyPageButton } from "@/components/copy-page-button"
+import { dependencyCountFor, dependencySummary } from "@/lib/dependency-counts"
 import { getDictionary } from "@/lib/dictionaries"
 import { LLMS_DOCS, LLMS_OPENING, docFor, llmsTxt, markdownFor, markdownPath, pathFromMarkdown } from "@/lib/docs/all"
 import { locales } from "@/lib/i18n"
@@ -54,12 +55,13 @@ describe("/llms.txt", () => {
     })
   })
 
-  test("lists every component with its registry description's first sentence", () => {
+  test("lists every component with its registry description's first sentence and its dependency counts", () => {
     const lines = text().split("\n")
     const parts = lines.slice(lines.indexOf("## Components") + 2).filter(Boolean)
     expect(parts).toHaveLength(components.length)
     for (const c of components) {
-      expect(parts).toContain(`- [${c.title}](${SITE}/components/${c.name}.md): ${firstSentence(c.description)}`)
+      const deps = dependencySummary(dependencyCountFor(c.name))
+      expect(parts).toContain(`- [${c.title}](${SITE}/components/${c.name}.md): ${firstSentence(c.description)} ${deps}`)
     }
   })
 

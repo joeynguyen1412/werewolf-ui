@@ -3,6 +3,7 @@
 import * as React from "react"
 import { IconCircleCheck, IconCircleX } from "@tabler/icons-react"
 
+import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
@@ -12,6 +13,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import type { ComponentSpec } from "@/lib/spec"
 import { exampleId, sectionsFor, variantId, type SectionId } from "@/lib/doc-sections"
 import { usage } from "@/lib/usage"
+import { dependencyCountFor } from "@/lib/dependency-counts"
 import { localizeCode, localizeData, localizeValues, sampleText } from "@/lib/dictionaries/samples"
 import { responsiveExamples } from "@/lib/responsive-examples"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
@@ -76,6 +78,7 @@ export function ComponentDoc({
           <header className="flex flex-col gap-md">
             <h1 className="text-heading-1">{spec.title}</h1>
             <p className="max-w-prose text-body text-text-secondary">{spec.description}</p>
+            <DependencyBadges name={spec.name} />
           </header>
 
           {shown.has("preview") && <PreviewSection spec={spec} />}
@@ -655,6 +658,21 @@ function RuleCard({ kind, items }: { kind: "do" | "dont"; items: string[] }) {
         ))}
       </ul>
     </div>
+  )
+}
+
+function DependencyBadges({ name }: { name: string }) {
+  const t = useText().dependencies
+  const { npm, registry } = dependencyCountFor(name)
+  return (
+    <ul aria-label={t.label} data-slot="dependency-badges" className="flex flex-wrap gap-xs">
+      <li>
+        <Badge variant="outline" data-dependency="npm">{format(t.npm, npm)}</Badge>
+      </li>
+      <li>
+        <Badge variant="outline" data-dependency="registry">{format(t.registry, registry)}</Badge>
+      </li>
+    </ul>
   )
 }
 

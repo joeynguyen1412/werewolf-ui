@@ -165,6 +165,11 @@ export const en = {
     copy: "Copy",
     copied: "Copied",
     onlyOn: "Only on {platforms}.",
+    dependencies: {
+      label: "Dependencies",
+      npm: "npm: {direct} direct, {total} total",
+      registry: "registry: {direct} direct, {total} total",
+    },
     installNote:
       'Run `npx werewolf-ui init` once in your app before adding components. Init sets up tokens, their CSS import and agent rules. Add installs this component and its dependencies while preserving your theme. See [Installation](/docs/installation) for requirements and the alternative registry setup.',
   },
