@@ -27,11 +27,11 @@ import {
 } from "@/registry/werewolf/ui/sidebar"
 import { isActive, type ComponentGroup, type NavGroup } from "@/lib/nav"
 import { parsePathname } from "@/lib/i18n"
-import { Command, CommandDialog, CommandGroup, CommandItem } from "@/registry/werewolf/ui/command"
 import { Kbd } from "@/registry/werewolf/ui/kbd"
 import type { Dictionary } from "@/lib/dictionaries"
 import { Button } from "@/registry/werewolf/ui/button"
 import { LinkPending, NavPendingContent } from "@/components/nav-pending"
+import { SearchPalette } from "@/components/search-palette"
 
 // One icon per component category, 20px like every navigation icon in the docs sidebar.
 const GROUP_ICONS: Record<ComponentGroup, TablerIcon> = {
@@ -67,7 +67,6 @@ export function DocsShell({
   search: Dictionary["search"]
   /** The Copy page button, shown top right above every docs and component page. */
   copyPage: React.ReactNode
-  /** Read by screen readers while the next page's skeleton shows. */
   loadingLabel?: string
   children: React.ReactNode
 }) {
@@ -75,8 +74,6 @@ export function DocsShell({
   const pathname = (usePathname() ?? "/").replace(/^\/en(?=\/|$)/, "") || "/"
   const path = parsePathname(pathname).path
   const isComponents = path === "/components" || path.startsWith("/components/")
-  // The component palette opens from the sidebar search field in both sidebars, or with Cmd/Ctrl+K anywhere in
-  // the docs shell.
   const [searchOpen, setSearchOpen] = React.useState(false)
   const router = useRouter()
   React.useEffect(() => {
@@ -119,26 +116,14 @@ export function DocsShell({
           <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
         </div>
       </div>
-      {/* One palette per shell. The centered DialogContent puts it mid-screen; it lists every component under its
-        category, so it works from the components index and from a component page alike. */}
-      <CommandDialog title={search.title} description={search.description} open={searchOpen} onOpenChange={setSearchOpen}>
-        <Command
-          label={search.title}
-          placeholder={search.placeholder}
-          emptyText={search.empty}
-          className="border-0 bg-transparent p-0 [--ring-offset-color:transparent]"
-        >
-          {componentNav.map((group) => (
-            <CommandGroup key={group.label} heading={group.label}>
-              {group.items.map((item) => (
-                <CommandItem key={item.href} value={item.href} keywords={[item.title]} onSelect={() => goTo(item.href)}>
-                  {item.title}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          ))}
-        </Command>
-      </CommandDialog>
+      {/* One palette per shell: it lists every component, so it works from any docs page. */}
+      <SearchPalette
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        groups={componentNav.map((group) => ({ label: group.label, items: group.items }))}
+        labels={search}
+        onSelect={goTo}
+      />
     </SidebarProvider>
   )
 }

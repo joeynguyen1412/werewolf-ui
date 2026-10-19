@@ -96,6 +96,12 @@ export const en = {
     description: "Type a component name and press Enter to open its page.",
     placeholder: "Search components…",
     empty: "No components found.",
+    navigate: "to navigate",
+    select: "to open",
+    close: "to close",
+    up: "Up arrow",
+    down: "Down arrow",
+    enter: "Enter",
   },
   index: {
     intro:
