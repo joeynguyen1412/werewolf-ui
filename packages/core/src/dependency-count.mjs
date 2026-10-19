@@ -1,3 +1,5 @@
+export const DEPENDENCY_CEILING = Object.freeze({ npm: 8, registry: 9 });
+
 const localName = dependency => dependency.replace(/^@werewolf\//, '');
 
 export function packageName(specifier) {

@@ -1198,3 +1198,11 @@ Items with no spec keep the description on the registry item: `utils`, `material
 Vietnamese exists. It is a docs translation of that same spec field, in `apps/docs/lib/dictionaries/vi-copy/specs/<name>.json` `description`. `/vi/components/<name>` shows it. Agents, `/llms.txt`, the published registry and the CLI/MCP catalog stay English. The Vietnamese `card` field is the index-card line, and today it follows the registry blurb. The card line becomes `cardSummary` of the translated spec description, so a description rewrite updates the Vietnamese `description` and leaves `card` until the card reader uses that helper.
 
 This entry unlocks the description rewrite. For each component it edits two fields: `components/<name>.spec.json` `description`, and the Vietnamese `description` that translates it. Prop, slot, anatomy and example copy stay as they are.
+
+## 2026-10-19: Dependency counts and a ceiling per component (Joey)
+
+- Every component reports what it pulls in: npm packages (direct, and total across its registry closure, one per package name) and registry items (direct and total). MCP `list_components`, `get_component` and `search` return them as `dependencyCount`; component pages show them as badges; `/llms.txt` and each component `.md` page state them. Shipped in [#199](https://github.com/joeynguyen1412/werewolf-ui/pull/199).
+- Ceiling: a component pulls at most 8 npm packages and 9 registry items in total. These are the heaviest components on `origin/main` at `331f94d` (Sidebar: 8 npm, 9 registry), so no component fails today. Distribution over 55 components: npm median 3, 90th percentile 6; registry median 2, 90th percentile 4.
+- The ceiling only moves down. A test fails when a component goes over it, and another fails when the ceiling sits above the heaviest component, with the lower value to set. Raising it needs a new entry here.
+- Source: `DEPENDENCY_CEILING` in `packages/core/src/dependency-count.mjs`, checked by `packages/core/test/dependency-count.test.mjs`.
+
