@@ -6,6 +6,7 @@ import registry from "../../../registry.json"
 import { ComponentDoc } from "@/app/[lang]/(docs)/components/component-doc"
 import { dependencyCountFor } from "@/lib/dependency-counts"
 import { format, getDictionary } from "@/lib/dictionaries"
+import { markdownFor } from "@/lib/docs/all"
 import type { Lang } from "@/lib/i18n"
 import { SPECS } from "@/lib/specs"
 
@@ -90,4 +91,16 @@ describe.each(["en", "vi"] as Lang[])("dependency badges (%s)", (lang) => {
       ).toBe(format(t.registry, count.registry))
     },
   )
+})
+
+describe.each(["en", "vi"] as Lang[])("dependency line in component Markdown (%s)", (lang) => {
+  const t = getDictionary(lang).componentDoc.dependencies
+
+  test.each(Object.keys(SPECS))("%s.md states its counts before the first section", (name) => {
+    const md = markdownFor(`/components/${name}`, lang)!
+    const count = expected(name)
+    const line = `**${t.label}:** ${format(t.npm, count.npm)}; ${format(t.registry, count.registry)}.`
+    expect(md).toContain(`\n\n${line}\n\n`)
+    expect(md.indexOf(line)).toBeLessThan(md.indexOf("\n## "))
+  })
 })
