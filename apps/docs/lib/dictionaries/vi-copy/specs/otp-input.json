@@ -1,0 +1,87 @@
+{
+  "name": "otp-input",
+  "card": "Field mã một lần, hiện thành các slot bằng nhau. Một input thật với autocomplete one-time-code nằm trên lớp slot trực quan. Prop: length, pattern, onComplete.",
+  "description": "Field mã một lần hiện thành các slot bằng nhau, cho mã xác minh email và SMS. Đây là một input thật với autocomplete one-time-code, không phải một input cho mỗi chữ số, nên nền tảng điền được mã từ một tin nhắn (DECISIONS 2026-10-15). Các slot là một lớp trực quan; input mang giá trị, việc điền và mọi hành vi bàn phím. Dùng Input cho văn bản tự do.",
+  "props": {
+    "length": "Số slot. Các mã phổ biến nhất là 4 và 6 chữ số.",
+    "pattern": "numeric chỉ nhận chữ số (inputmode numeric); alphanumeric cũng nhận chữ cái.",
+    "value": "Giá trị mã controlled. Ký tự ngoài pattern và phần vượt quá length bị lọc.",
+    "defaultValue": "Mã ban đầu cho input uncontrolled.",
+    "onValueChange": "Được gọi với mã đã lọc trên mỗi lần đổi.",
+    "onComplete": "Được gọi một lần mỗi khi mã đạt đủ độ dài trong lúc người dùng gõ, để việc xác minh có thể bắt đầu.",
+    "size": "Kích thước slot và khoảng cách. lg theo mặc định (44px trên cảm ứng), md trong form đặc, xl cho bước xác minh hero. Không có sm: một ô mã 28px quá nhỏ để đọc và chạm.",
+    "disabled": "Làm input disabled; các slot nhận nền và chữ disabled.",
+    "invalid": "Mọi slot nhận viền danger, input đặt aria-invalid.",
+    "required": "Thuộc tính required chuẩn trên input.",
+    "name": "Tên field của form, được form bao ngoài gửi đi."
+  },
+  "slots": {
+    "value": "Giá trị mã controlled hoặc uncontrolled, đã lọc theo pattern và length."
+  },
+  "anatomy": {
+    "root": "Dải: một hàng flex relative, mang khoảng cách của size và vẽ vòng focus trên slot active (has-input-focus-visible).",
+    "slot": "Một ô mã vuông, kích thước theo size-element để các size cảm ứng được áp dụng. Hiện ký tự, hoặc một thanh caret accent khi đó là slot kế tiếp cần điền trong lúc focus. Khi đang focus, slot active (slot kế tiếp cần điền, hoặc slot cuối khi mã đã đầy) mang data-active và vòng focus. aria-hidden.",
+    "caret": "Thanh accent trong slot kế tiếp cần điền khi đang focus, thay cho caret của input trong suốt.",
+    "input": "Input văn bản duy nhất phủ lên dải: chữ và caret trong suốt trên các slot, autocomplete one-time-code, inputmode numeric hoặc text. Mang value, name, disabled, required và aria-invalid."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng bên trong Field để label và lỗi được nối, và đặt invalid khi server từ chối mã.",
+      "Xác minh trong onComplete, và giữ field enabled để người dùng sửa mã bị từ chối.",
+      "Giữ lg mặc định, để mỗi slot là 44px hoặc lớn hơn trên cảm ứng; dùng xl cho bước xác minh hero."
+    ],
+    "dont": [
+      "Đừng dựng một input cho mỗi chữ số; việc nền tảng điền từ tin nhắn xác minh cần input duy nhất.",
+      "Đừng dùng cho mã định danh mà người dùng sao chép trọn vẹn, chẳng hạn API key; dùng Input.",
+      "Đừng autofocus trên các trang mà người dùng phải đọc hướng dẫn trước."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "0-9 / A-Z",
+        "action": "Điền slot trống kế tiếp. Ký tự ngoài pattern bị bỏ."
+      },
+      {
+        "keys": "Backspace",
+        "action": "Xóa ký tự nhập cuối cùng."
+      },
+      {
+        "keys": "Left / Right",
+        "action": "Di chuyển caret văn bản bên trong mã, hành vi input gốc."
+      },
+      {
+        "keys": "Paste",
+        "action": "Dán mã; ký tự ngoài pattern bị bỏ, phần còn lại điền từ đầu."
+      }
+    ],
+    "notes": [
+      "Các slot là aria-hidden; trình đọc màn hình thông báo một textbox với cả mã, không phải một vùng cho mỗi chữ số.",
+      "Việc nền tảng điền từ SMS xác minh hoạt động vì trình duyệt thấy một input duy nhất với autocomplete one-time-code.",
+      "Dùng bên trong Field để label và lỗi được nối. aria-invalid được đặt trên input khi invalid là true."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Mã xác minh",
+      "description": "Mã sáu chữ số, được xác minh khi đủ."
+    },
+    {
+      "title": "Mã bị từ chối"
+    },
+    {
+      "title": "Bốn chữ số, ưu tiên cảm ứng"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Nhập một mã xác minh ngắn từ email hoặc SMS, kiểm từng chữ số hoặc cả mã.",
+      "Một mã mà nền tảng điền được từ tin nhắn, qua autocomplete one-time-code của input duy nhất."
+    ],
+    "whenNot": [
+      "Một mã định danh dài hơn mà người dùng sao chép trọn vẹn, chẳng hạn API key hoặc số thẻ. Dùng Input.",
+      "Một số lượng mà người dùng chỉnh. Dùng NumberInput.",
+      "Văn bản tự do. Dùng Input."
+    ]
+  }
+}

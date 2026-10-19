@@ -1,0 +1,66 @@
+{
+  "name": "breadcrumb",
+  "card": "Đường dẫn tới trang hiện tại. Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink (asChild), BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis.",
+  "description": "Đường dẫn từ đỉnh app tới trang hiện tại: Dự án, Werewolf, Cài đặt. Mỗi cấp cha là một link chữ secondary; trang hiện tại là chữ primary, không phải link. Một caret nằm giữa các bước.",
+  "props": {
+    "asChild": "Đặt trên BreadcrumbLink. Render child (link router của app) với giao diện của link."
+  },
+  "slots": {
+    "list": "BreadcrumbList với một BreadcrumbItem cho mỗi bước và một BreadcrumbSeparator giữa các bước. Item cuối chứa BreadcrumbPage."
+  },
+  "anatomy": {
+    "root": "Breadcrumb: một nav được đặt tên Breadcrumb.",
+    "list": "BreadcrumbList: các bước trên một hàng ngắt dòng được, chữ secondary 14px, gap-sm.",
+    "item": "BreadcrumbItem: một bước.",
+    "link": "BreadcrumbLink: một cấp cha, link chữ secondary, chuyển sang primary và gạch chân khi hover. asChild nhận component link riêng của app.",
+    "current": "BreadcrumbPage: trang hiện tại bằng chữ primary, aria-current=\"page\".",
+    "separator": "BreadcrumbSeparator: Tabler ChevronRight, 16px, secondary; truyền children để dùng dấu khác.",
+    "ellipsis": "BreadcrumbEllipsis: Tabler Dots, 16px, cho các bước bị lược khỏi đường dẫn dài."
+  },
+  "guidelines": {
+    "do": [
+      "Hiện nó trên các trang sâu từ hai cấp trở lên, phía trên title của trang.",
+      "Đặt tên mỗi bước theo title của trang đó.",
+      "Thu phần giữa của đường dẫn dài vào một menu, và giữ bước đầu cùng hai bước cuối."
+    ],
+    "dont": [
+      "Đừng biến trang hiện tại thành một link.",
+      "Đừng dùng nó cho các bước của một luồng; nó cho biết trang nằm ở đâu, không phải tiến độ.",
+      "Đừng dùng nó như điều hướng duy nhất của app."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Đi qua các link; trang hiện tại và các caret không focus được."
+      }
+    ],
+    "notes": [
+      "Nav được đặt tên Breadcrumb, nên trình đọc màn hình liệt kê nó cùng các landmark của trang. Truyền aria-label để đổi tên.",
+      "Các bước là một danh sách có thứ tự. Trang hiện tại mang aria-current=\"page\".",
+      "Các caret và ellipsis chỉ để trang trí và bị ẩn khỏi trình đọc màn hình. Đường dẫn đã thu gọn nằm trong DropdownMenu có trigger được đặt tên, chẳng hạn Hiện đầy đủ đường dẫn.",
+      "Caret đảo chiều trên trang từ phải sang trái."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Đường dẫn"
+    },
+    {
+      "title": "Đường dẫn dài",
+      "description": "Các bước giữa nằm trong một menu, sau một trigger có tên."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Cho biết trang nằm ở đâu, trên các trang sâu từ hai cấp trở lên, phía trên title của trang: Dự án, Werewolf, Cài đặt.",
+      "Để người dùng quay lên bất kỳ trang cha nào trong một bước."
+    ],
+    "whenNot": [
+      "Các bước của một luồng, chẳng hạn checkout.",
+      "Điều hướng chính của app.",
+      "Các phần của cùng một trang. Dùng Tabs."
+    ]
+  }
+}

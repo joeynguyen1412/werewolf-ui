@@ -1,0 +1,79 @@
+{
+  "name": "field",
+  "card": "Một field của form. FieldLabel, FieldControl, FieldDescription và FieldError, với các id được nối và required, disabled, invalid đặt một lần. Hướng: vertical, horizontal.",
+  "description": "Một field của form: một label, một control, description tùy chọn và một lỗi. Field giữ các id, nên label đặt tên cho control và control được mô tả bởi description cùng lỗi, và Field truyền required, disabled và invalid cho cả hai cùng lúc.",
+  "props": {
+    "orientation": "vertical: label ở trên control, cho hầu hết form. horizontal: label cạnh control, ở một phần ba đầu, cho trang cài đặt có giá trị ngắn.",
+    "id": "Id của control, cho một label hoặc link ở chỗ khác trên trang. Được tạo khi bỏ trống.",
+    "name": "Tên trong form, truyền vào control. Với Select, đặt name trên Select.",
+    "required": "Đặt dấu sao lên label và đặt required trên control.",
+    "disabled": "Làm mờ label và vô hiệu control.",
+    "invalid": "Đặt aria-invalid trên control. FieldError có chữ thì tự làm việc đó; chỉ đặt invalid khi lỗi hiện ở nơi khác."
+  },
+  "slots": {
+    "label": "FieldLabel với tên của field.",
+    "control": "FieldControl bọc một control: Input, hoặc SelectTrigger của một Select.",
+    "description": "FieldDescription tùy chọn: cần nhập gì, hoặc vì sao cần nó. Một câu ngắn.",
+    "error": "FieldError tùy chọn: chỗ nào sai và cách sửa. Chỉ render khi value đang invalid."
+  },
+  "anatomy": {
+    "root": "Field: một cột với label ở trên control, hoặc một lưới với label ở một phần ba đầu, cạnh control.",
+    "label": "FieldLabel: một Label trỏ tới control và theo required cùng disabled của field.",
+    "control": "FieldControl: bọc đúng một control (Input, SelectTrigger) và đưa cho nó id, name, trạng thái và các mô tả. Không thêm phần tử.",
+    "description": "FieldDescription: chữ phụ 14px dưới control. Chỉ render khi có chữ.",
+    "error": "FieldError: chữ danger 14px dưới control. Chỉ render khi có chữ, và khi đó đánh dấu control là invalid."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng Field cho mọi control của form có label, để các id luôn được nối.",
+      "Viết lỗi thành việc cần làm: Nhập một email như you@example.com.",
+      "Xếp các field thành một cột với gap-lg giữa chúng.",
+      "Đặt required, disabled và invalid trên Field, không đặt trên label và control từng cái một."
+    ],
+    "dont": [
+      "Đừng đặt nhiều hơn một control trong một Field; cho mỗi control một Field riêng.",
+      "Đừng đặt id trên control bên trong FieldControl; đặt nó trên Field, nếu không label ngừng trỏ tới control.",
+      "Đừng hiện lỗi trước khi người dùng rời field hoặc gửi form.",
+      "Đừng dùng description cho một lỗi; dùng FieldError."
+    ]
+  },
+  "a11y": {
+    "keyboard": [],
+    "notes": [
+      "FieldLabel trỏ tới control (htmlFor), nên nhấn vào label thì focus vào control và trình đọc màn hình đọc label như tên của nó.",
+      "FieldControl đưa cho control id của field, và aria-describedby với description và lỗi, nên trình đọc màn hình đọc chúng sau tên.",
+      "FieldError có chữ thì đặt aria-invalid trên control. Lỗi là chữ, nên không chỉ dựa vào viền đỏ.",
+      "FieldError không phải live region. Sau khi gửi, chuyển focus tới field invalid đầu tiên; lỗi của nó được đọc cùng field.",
+      "required đặt dấu sao lên label và required lên control, và đó là thứ trình đọc màn hình thông báo."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Mặc định"
+    },
+    {
+      "title": "Bắt buộc"
+    },
+    {
+      "title": "Có lỗi",
+      "description": "Chữ lỗi đánh dấu input là invalid và được đọc sau tên của nó."
+    },
+    {
+      "title": "Với Select",
+      "description": "FieldControl bọc trigger, nên label mở danh sách. name và required đặt trên Select."
+    },
+    {
+      "title": "Vô hiệu"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Mọi control của form có label, kèm description hoặc thông báo lỗi đi cùng.",
+      "Đặt required, disabled hoặc invalid một lần, cho label và control cùng nhau."
+    ],
+    "whenNot": [
+      "Hai control trở lên dưới một tên, chẳng hạn một ngày tách thành ngày, tháng và năm. Cho mỗi cái một Field riêng.",
+      "Control không có label nhìn thấy, chẳng hạn ô tìm trong thanh công cụ. Đặt tên bằng aria-label."
+    ]
+  }
+}

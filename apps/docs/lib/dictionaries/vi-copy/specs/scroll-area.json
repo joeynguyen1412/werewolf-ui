@@ -1,0 +1,74 @@
+{
+  "name": "scroll-area",
+  "card": "Nội dung cuộn được với thanh cuộn native mỏng theo theme. Đặt orientation, type và label accessible tùy chọn.",
+  "description": "Vùng cuộn với thanh cuộn native mỏng theo theme, cho panel, menu, danh sách bên và khối code có chiều cao cố định. Cách cuộn native và thanh cuộn native giữ nguyên; chỉ màu và độ rộng được style (scrollbar-width thin, scrollbar-color). Không có thumb vẽ riêng. Chính trang vẫn giữ thanh cuộn của trình duyệt.",
+  "props": {
+    "orientation": "Trục nào được cuộn.",
+    "type": "auto hiện thanh cuộn native khi nội dung tràn; always giữ chỗ cho thanh (scrollbar-gutter stable) để nội dung không dịch.",
+    "label": "Tên accessible của vùng khi viewport focus được.",
+    "tabIndex": "Trên viewport: ghi đè thứ tự Tab tự động. Mặc định viewport chỉ nhận focus khi không có con nào nhìn thấy, enabled và focus được.",
+    "onScroll": "Trên viewport: handler của sự kiện scroll native.",
+    "style": "Trên viewport: style inline cho phần tử cuộn native. Đặt kích thước bên ngoài bằng className.",
+    "className": "Trên hộp ngoài: đưa chiều cao, chiều cao tối đa, chiều rộng, viền và bo góc. Viewport lấp đầy hộp này."
+  },
+  "slots": {
+    "children": "Nội dung được cuộn."
+  },
+  "anatomy": {
+    "root": "Hộp ngoài với chiều cao cố định hoặc chiều cao tối đa.",
+    "viewport": "Phần tử cuộn với overflow auto và thanh cuộn native đã được style."
+  },
+  "guidelines": {
+    "do": [
+      "Cho root một chiều cao hoặc chiều cao tối đa.",
+      "Dùng trong danh sách DropdownMenu hoặc Combobox chỉ khi chúng cần thanh theo theme; chúng đã cuộn native.",
+      "Đưa đủ nội dung để tràn trục đã chọn. Nội dung ngang cần chiều rộng lớn hơn viewport và không được co."
+    ],
+    "dont": [
+      "Đừng bọc cả trang.",
+      "Đừng giấu thanh cuộn trên nội dung mà người dùng phải biết là cuộn được khi không có tín hiệu khác."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Đưa focus tới viewport khi viewport không có con focus được, để người dùng bàn phím cuộn được."
+      },
+      {
+        "keys": "Arrow keys / PageUp / PageDown / Home / End",
+        "action": "Cuộn native trên các trục đang bật của viewport đang focus."
+      }
+    ],
+    "notes": [
+      "Cách cuộn native giữ nguyên: lăn chuột, cảm ứng, quán tính và tìm trong trang vẫn chạy.",
+      "Truyền aria-label khi viewport focus được để vùng có tên.",
+      "Khi reduced motion thì không thêm cuộn mượt.",
+      "Thanh cuộn là của trình duyệt, nên giữ hành vi nền tảng (thanh cuộn overlay trên cảm ứng, kéo, nhấn vào track)."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Hoạt động gần đây"
+    },
+    {
+      "title": "Dự án theo chiều ngang"
+    },
+    {
+      "title": "Cả hai trục"
+    },
+    {
+      "title": "Chỗ dành cho thanh cuộn"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Giữ danh sách dài, panel hoặc khối code trong chiều cao cố định hoặc tối đa trong khi trang đứng yên.",
+      "Cho vùng cuộn được một thanh cuộn native mỏng theo theme hiện tại."
+    ],
+    "whenNot": [
+      "Cả trang nên cuộn theo nội dung.",
+      "Danh sách quá dài để lướt và cần tìm. Dùng Combobox."
+    ]
+  }
+}

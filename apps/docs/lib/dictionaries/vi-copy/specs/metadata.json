@@ -1,0 +1,78 @@
+{
+  "name": "metadata",
+  "card": "Các cặp nhãn và giá trị chỉ đọc trong một description list. Ví dụ: <MetadataItem label=\"Owner\">. Giá trị là một slot cho văn bản hoặc component bất kỳ; leadingIcon đặt một icon trước nhãn. Orientation: horizontal, vertical.",
+  "description": "Các cặp nhãn và giá trị chỉ đọc, mô tả một mục: trạng thái, người sở hữu, ngày, tag. Giá trị là một slot, nên nhận văn bản hoặc component bất kỳ (Badge, Avatar kèm tên, một link, một Button nhỏ). Horizontal đặt các nhãn trong một cột cạnh các giá trị; vertical đặt mỗi nhãn phía trên giá trị của nó.",
+  "props": {
+    "orientation": "Trên Metadata, đặt cho mọi item. horizontal: các nhãn trong một cột cạnh các giá trị, cho một panel chi tiết. vertical: mỗi nhãn phía trên giá trị, cho một cột hẹp hoặc một hàng dữ kiện chính. Trên một MetadataItem, ghi đè cho item đó, chẳng hạn một mô tả dài dưới các hàng horizontal.",
+    "label": "Đặt trên MetadataItem. Tên của giá trị: Status, Owner, Created. Một đến ba từ, sentence case, không có dấu hai chấm.",
+    "leadingIcon": "Đặt trên MetadataItem. Icon Tabler trang trí trước nhãn: size={16}. Bỏ qua nếu không có icon. Mọi item trong danh sách đều có icon, hoặc không item nào có."
+  },
+  "slots": {
+    "items": "Một MetadataItem cho mỗi cặp.",
+    "value": "Phần tử con của MetadataItem: văn bản, hoặc các component như Badge, Avatar với tên phía sau, một link hoặc một Button nhỏ. Nhiều component nằm trên một hàng và xuống dòng."
+  },
+  "anatomy": {
+    "root": "Metadata: phần tử dl. Horizontal: lưới hai cột, nhãn ở cột đầu rộng bằng nhãn dài nhất (tối đa 40% danh sách) và giá trị ở cột thứ hai. Vertical: lưới một cột, các item gap-lg; thêm grid-cols-* để xếp chúng thành một hàng.",
+    "item": "MetadataItem: một cặp nhãn và giá trị, một div bọc dt và dd. Horizontal: một hàng trên hai cột của danh sách (subgrid). Vertical: nhãn phía trên giá trị, gap-xs.",
+    "label": "dt: chữ secondary 14px, với icon tùy chọn phía trước (gap-xs). Horizontal: cao ít nhất bằng một control sm, chữ căn giữa.",
+    "icon": "Icon phía trước tùy chọn trong nhãn: 16px, màu icon secondary, ngang với dòng đầu của nhãn, ẩn khỏi trình đọc màn hình.",
+    "value": "dd: chữ primary 14px trên một hàng xuống dòng được (gap-sm), nên văn bản và các component thẳng hàng. Horizontal: cao ít nhất bằng một control sm, nội dung căn giữa, nên một dòng chữ và một button 28px đều ngang với nhãn."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng Metadata cho dữ kiện chỉ đọc về một mục: trạng thái, người sở hữu, ngày, tag, ID.",
+      "Giữ nhãn ngắn: một đến ba từ, sentence case, không có dấu hai chấm.",
+      "Cho mọi item một giá trị. Khi không có, viết ra: None, Not set.",
+      "Chọn horizontal cho panel chi tiết; vertical cho cột hẹp, hoặc cho một hàng dữ kiện chính với grid-cols-* trên Metadata.",
+      "Bọc một câu có chứa link trong một span, để câu vẫn là một dòng văn liền thay vì các mảnh rời."
+    ],
+    "dont": [
+      "Đừng đặt một control của form vào giá trị để sửa giá trị đó. Giá trị người dùng điền cần Field, với một nhãn nối tới control.",
+      "Đừng dùng Metadata cho nhiều bản ghi dùng chung các nhãn; dùng Table.",
+      "Đừng làm nhãn đậm hoặc có màu. Giá trị là thứ người dùng đọc; nhãn chỉ đặt tên cho giá trị.",
+      "Đừng trộn item có icon và item không có icon trong cùng một danh sách."
+    ]
+  },
+  "a11y": {
+    "keyboard": [],
+    "notes": [
+      "Metadata là một description list: mỗi nhãn là một dt và giá trị là một dd, gom trong một div, nên trình đọc màn hình đọc mỗi nhãn cùng giá trị và thông báo số lượng item.",
+      "Icon phía trước mang tính trang trí và bị ẩn khỏi trình đọc màn hình; văn bản nhãn đặt tên cho giá trị.",
+      "Để đặt tên cho cả danh sách, đặt một heading phía trên và trỏ aria-labelledby trên Metadata tới heading đó.",
+      "Các control bên trong một giá trị (một link, một Button) giữ tên riêng và thứ tự focus. Một nhãn không phải tên của control: cho button chỉ có icon một aria-label riêng."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Mặc định"
+    },
+    {
+      "title": "Với icon",
+      "description": "Icon không tự đặt tên gì, nên bị ẩn khỏi trình đọc màn hình. Mọi nhãn đều có một icon, hoặc không nhãn nào có."
+    },
+    {
+      "title": "Dữ kiện chính trên một hàng",
+      "description": "Các item vertical trên lưới ba cột: mỗi nhãn phía trên giá trị."
+    },
+    {
+      "title": "Một giá trị dài dưới các hàng",
+      "description": "Một item vertical trong danh sách horizontal chiếm hết chiều rộng, cho giá trị cần chỗ."
+    },
+    {
+      "title": "Với một hành động",
+      "description": "Một giá trị có thể chứa một control. Nhãn không đặt tên cho control, nên button tự mang chữ của nó."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện dữ kiện chỉ đọc về một mục, mỗi dữ kiện có tên: trạng thái, người sở hữu, ngày, tag, một ID.",
+      "Một panel chi tiết cạnh nội dung chính, với tên ở một cột và các giá trị thẳng hàng bên cạnh.",
+      "Một hàng dữ kiện chính, mỗi tên phía trên giá trị, chẳng hạn gói, số ghế và ngày gia hạn của một subscription."
+    ],
+    "whenNot": [
+      "Giá trị người dùng sửa. Dùng Field, component này nối nhãn với control.",
+      "Nhiều bản ghi dùng chung các tên, chẳng hạn danh sách dự án. Dùng Table, với các tên xuất hiện một lần ở header.",
+      "Một trạng thái đứng một mình cạnh một mục, không có tên. Dùng Badge."
+    ]
+  }
+}

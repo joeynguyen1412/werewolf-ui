@@ -8,6 +8,7 @@ import { readTokenValues } from "@/lib/token-values"
 import { groupTokens } from "@/lib/token-groups"
 import { LiveTokenValue } from "@/components/live-token-value"
 import { getDictionary } from "@/lib/dictionaries"
+import { tokenCopy, tokenSectionLabel } from "@/lib/dictionaries/foundations"
 import { localePath, type Lang } from "@/lib/i18n"
 import { pageMetadata } from "@/lib/seo"
 import { MotionDemo } from "./motion-demo"
@@ -32,6 +33,12 @@ const foundationCopy = {
     typeNote: "Geist for UI text, JetBrains Mono for code. Size/line-height: xs 12/16, sm 14/20, md 16/24, lg 18/28, xl 20/28px. Every text size includes its line-height token. Body stays 14/20px. Headings: h3 20/28, h2 24/32, h1 32/40px. Inputs stay 14px on mouse and 16px on touch.",
     shadowNote: "Floating layers only. Light shadows pair a tight contact layer with a soft spread layer. Dark shadows keep their existing drop layer and inset top edge. Cards on the page use a border.",
     blurNote: "Glass blur: thin 8px, thick 16px, refract 20px. Saturation: 1.2, 1.4 and 1.8. Each material utility includes its fill, blur, highlights and solid fallbacks.",
+    sizeNote: "Control heights, one ladder of four steps, used as h-element-md, and the smallest hit area. md is the default control; for a dense region set size=\"sm\" on its controls. On touch screens size-element-md grows to 36px, size-element-lg to 44px, size-element-xl to 48px and size-target-min to 44px, so the values below change on a touch screen. size-element-sm stays 28px.",
+    radiusNote: "Set by seed.radius-base. Nest smaller inside larger: inner in element, element in container. Rows inside a padded menu use item, so their corners line up with the menu's.",
+    motionNote: "duration-fast for state changes in place, duration-medium for menus and popovers, duration-slow for dialogs and sheets. ease-enter for things arriving, ease-exit for things leaving.",
+    opacityNote: "Three roles and no free scale: opacity-pending on content kept on screen while the next content loads, opacity-disabled on non-text content in a disabled control (a swatch, an image), opacity-subtle on decorative imagery. Never use opacity to make text lighter; secondary text uses color-text-secondary, which keeps its contrast.",
+    hoverNote: "Accent and status solids get their own hover and pressed layers (overlay-hover-on-accent, ...). Neutral fills keep overlay-hover and overlay-pressed.",
+    glassMore: "Glass layers come in three levels, one class each: material-thin for bars, material-thick for sheets, popovers, dialogs and menus, material-refract for fixed-size elements only. The class draws the fill, the backdrop blur and saturation, a 1px edge highlight and a top highlight, and turns solid where backdrop blur is missing, under reduced transparency and in forced colors. Each fill is solved so primary and secondary text keep 4.5:1 over any backdrop, blur not counted, so it is less see-through than decorative glass. At most two glass layers on a screen, never on list rows, cards or the page.",
   },
   vi: {
     spacing: "Khoảng cách", type: "Kiểu chữ", focus: "Viền và vòng focus", shadow: "Bóng đổ", blur: "Độ mờ và chất liệu",
@@ -42,6 +49,12 @@ const foundationCopy = {
     typeNote: "Geist cho giao diện, JetBrains Mono cho code. Cỡ chữ/chiều cao dòng: xs 12/16, sm 14/20, md 16/24, lg 18/28, xl 20/28px. Mỗi cỡ chữ có token chiều cao dòng tương ứng. Đoạn văn giữ 14/20px. Tiêu đề: h3 20/28, h2 24/32, h1 32/40px. Input giữ 14px với chuột và 16px trên cảm ứng.",
     shadowNote: "Chỉ dùng cho lớp nổi. Bóng sáng kết hợp một lớp tiếp xúc gọn và một lớp lan mềm. Bóng tối giữ lớp đổ và viền sáng bên trong hiện có. Card trên trang dùng viền.",
     blurNote: "Độ mờ chất liệu: thin 8px, thick 16px, refract 20px. Độ bão hòa: 1.2, 1.4 và 1.8. Mỗi tiện ích chất liệu gồm màu nền, độ mờ, viền sáng và nền đặc dự phòng.",
+    sizeNote: "Chiều cao control, một thang bốn bậc, dùng như h-element-md, và vùng chạm nhỏ nhất. md là control mặc định. Vùng dày đặc thì đặt size=\"sm\" trên các control của vùng đó. Trên màn hình cảm ứng size-element-md tăng lên 36px, size-element-lg lên 44px, size-element-xl lên 48px và size-target-min lên 44px, nên các giá trị bên dưới đổi trên màn cảm ứng. size-element-sm giữ 28px.",
+    radiusNote: "Đặt bởi seed.radius-base. Bo nhỏ nằm trong bo lớn: inner trong element, element trong container. Hàng trong menu có padding dùng item, để góc hàng thẳng với góc menu.",
+    motionNote: "duration-fast cho thay đổi trạng thái tại chỗ, duration-medium cho menu và popover, duration-slow cho dialog và sheet. ease-enter cho thứ đang xuất hiện, ease-exit cho thứ đang rời đi.",
+    opacityNote: "Ba vai trò, không có thang tự do: opacity-pending trên nội dung vẫn giữ trên màn hình khi nội dung tiếp theo đang tải, opacity-disabled trên phần không phải chữ trong control bị tắt (một ô màu, một ảnh), opacity-subtle trên hình trang trí. Không dùng opacity để làm chữ nhạt hơn. Chữ phụ dùng color-text-secondary, vốn giữ nguyên độ tương phản.",
+    hoverNote: "Màu đặc accent và status có lớp hover và pressed riêng (overlay-hover-on-accent, ...). Nền trung tính dùng overlay-hover và overlay-pressed.",
+    glassMore: "Lớp kính có ba mức, mỗi mức một class: material-thin cho thanh, material-thick cho sheet, popover, dialog và menu, material-refract chỉ cho phần tử kích thước cố định. Class vẽ nền, backdrop blur và độ bão hòa, viền sáng 1px và dải sáng trên cùng, rồi chuyển đặc khi không có backdrop blur, khi giảm độ trong suốt và ở chế độ màu bắt buộc. Mỗi nền được tính để chữ chính và chữ phụ giữ 4.5:1 trên mọi nền phía sau, không tính blur, nên nó ít trong hơn kính trang trí. Một màn hình tối đa hai lớp kính, không dùng trên hàng danh sách, card hay nền trang.",
   },
 } as const
 
@@ -67,6 +80,9 @@ const cssVar = (token: string) => `var(--${token})`
 export default async function TokensPage({ params }: { params: Promise<{ lang: string }> }) {
   const lang = (await params).lang as Lang
   const c = foundationCopy[lang]
+  const t = tokenCopy[lang]
+  const section = tokenSectionLabel[lang]
+  const columns = { token: t.columnToken, value: t.columnValue, dark: t.columnDark, light: t.columnLight }
   const values: Values = { dark: readTokenValues("dark"), light: readTokenValues("light") }
   const groups = groupTokens(Object.keys(values.dark))
   // Type roles are the tokens named <role>-size, such as heading-1-size or body-size.
@@ -75,17 +91,17 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-3xl px-xl py-2xl">
       <header className="flex flex-col gap-md border-b border-border pb-2xl">
-        <h1 className="text-heading-1">Tokens</h1>
+        <h1 className="text-heading-1">{getDictionary(lang).nav.tokens}</h1>
         <p className="max-w-prose text-body text-text-secondary">
-          Every token except colors, grouped by what it sets. Values follow the theme and accent settings at the top of the page. Colors have their own page,{" "}
+          {t.pageIntro}{" "}
           <Link href={localePath(lang, "/docs/foundations/colors")} className="text-text-primary underline underline-offset-2">
-            Colors
+            {t.colorsLink}
           </Link>
-          ; the state and material colors also show here next to their demos. A table shows dark and light only where they differ.
+          {t.pageIntroTail}
         </p>
       </header>
 
-      <Section title={c.spacing} note={c.spacingNote}>
+      <Section title={section.Spacing} note={c.spacingNote}>
         <div className="flex flex-col gap-sm">
           {groups.Spacing.map((token) => (
             <div key={token} className="flex items-center gap-lg">
@@ -98,7 +114,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
         </div>
       </Section>
 
-      <Section title="Size" note={<>Control heights, one ladder of four steps, used as <code className="font-mono text-text-primary">h-element-md</code>, and the smallest hit area. md is the default control; for a dense region set <code className="font-mono text-text-primary">size=&quot;sm&quot;</code> on its controls. On touch screens <Token className="font-mono">size-element-md</Token> grows to 36px, <Token className="font-mono">size-element-lg</Token> to 44px, <Token className="font-mono">size-element-xl</Token> to 48px and <Token className="font-mono">size-target-min</Token> to 44px, so the values below change on a touch screen. <Token className="font-mono">size-element-sm</Token> stays 28px.</>}>
+      <Section title={section.Size} note={c.sizeNote}>
         <div className="flex flex-col gap-sm">
           {groups.Size.filter((token) => !token.startsWith("size-panel-")).map((token) => (
             <div key={token} className="flex items-center gap-lg">
@@ -121,7 +137,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
         </div>
       </Section>
 
-      <Section title="Radius" note={<>Set by <Token className="font-mono">seed.radius-base</Token>. Nest smaller inside larger: inner in element, element in container. Rows inside a padded menu use item, so their corners line up with the menu's.</>}>
+      <Section title={section.Radius} note={c.radiusNote}>
         <div className="flex flex-wrap gap-xl">
           {groups.Radius.map((token) => (
             <div key={token} className="flex flex-col items-center gap-sm">
@@ -134,18 +150,18 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
         </div>
       </Section>
 
-      <Section title={c.focus} note={c.focusNote}>
-        <Modes>
+      <Section title={section["Border and focus ring"]} note={c.focusNote}>
+        <Modes dark={t.modeDark} light={t.modeLight}>
           <div className="flex flex-wrap items-center gap-xl">
             <span className="flex h-element-md items-center rounded-element border border-border px-lg text-sm text-text-secondary">border</span>
             <span className="flex h-element-md items-center rounded-element border border-border-strong px-lg text-sm text-text-secondary">border-border-strong</span>
             <span className="focus-ring flex h-element-md items-center rounded-element border border-border px-lg text-sm text-text-secondary">focus-ring</span>
           </div>
         </Modes>
-        <TokenTable tokens={groups["Border and focus ring"]} values={values} />
+        <TokenTable labels={columns} tokens={groups["Border and focus ring"]} values={values} />
       </Section>
 
-      <Section title={c.type} note={c.typeNote}>
+      <Section title={section.Typography} note={c.typeNote}>
         <div className="flex flex-col gap-md">
           {roles.map((role) => (
             <div key={role} className="flex items-baseline gap-lg">
@@ -154,21 +170,29 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
                 className="text-text-primary"
                 style={{ fontSize: cssVar(`${role}-size`), fontWeight: cssVar(`${role}-weight`), lineHeight: cssVar(`${role}-leading`) }}
               >
-                Invite people to your workspace
+                {t.sampleLine}
               </span>
             </div>
           ))}
         </div>
-        <TokenTable tokens={groups.Typography} values={values} />
+        <TokenTable labels={columns} tokens={groups.Typography} values={values} />
       </Section>
 
-      <Section title="Motion" note={<><Token className="font-mono">duration-fast</Token> for state changes in place, <Token className="font-mono">duration-medium</Token> for menus and popovers, <Token className="font-mono">duration-slow</Token> for dialogs and sheets. <Token className="font-mono">ease-enter</Token> for things arriving, <Token className="font-mono">ease-exit</Token> for things leaving.</>}>
-        <MotionDemo />
-        <TokenTable tokens={groups.Motion} values={values} />
+      <Section title={section.Motion} note={c.motionNote}>
+        <MotionDemo
+          play={t.play}
+          caption={t.motionCaption}
+          pressMe={t.pressMe}
+          pressLead={t.pressLead}
+          pressWith={t.pressWith}
+          pressAnd={t.pressAnd}
+          pressTail={t.pressTail}
+        />
+        <TokenTable labels={columns} tokens={groups.Motion} values={values} />
       </Section>
 
-      <Section title={c.shadow} note={c.shadowNote}>
-        <Modes>
+      <Section title={section.Shadow} note={c.shadowNote}>
+        <Modes dark={t.modeDark} light={t.modeLight}>
           <div className="grid grid-cols-3 gap-lg">
             {groups.Shadow.map((token) => (
               <div key={token} className="flex h-24 flex-col items-start justify-end gap-xs rounded-container border border-border bg-background-raised p-md" style={{ boxShadow: cssVar(token) }}>
@@ -177,23 +201,14 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
             ))}
           </div>
         </Modes>
-        <TokenTable tokens={groups.Shadow} values={values} />
+        <TokenTable labels={columns} tokens={groups.Shadow} values={values} />
       </Section>
 
       <Section
-        title={c.blur}
-        note={
-          <>
-            {c.blurNote}{" "}Glass layers come in three levels, one class each: <code className="font-mono text-text-primary">material-thin</code> for bars,{" "}
-            <code className="font-mono text-text-primary">material-thick</code> for sheets, popovers, dialogs and menus,{" "}
-            <code className="font-mono text-text-primary">material-refract</code> for fixed-size elements only. The class draws the fill, the backdrop blur and
-            saturation, a 1px edge highlight and a top highlight, and turns solid where backdrop blur is missing, under reduced transparency and in forced
-            colors. Each fill is solved so primary and secondary text keep 4.5:1 over any backdrop, blur not counted, so it is less see-through than
-            decorative glass. At most two glass layers on a screen, never on list rows, cards or the page.
-          </>
-        }
+        title={section["Blur and material"]}
+        note={<>{c.blurNote} {c.glassMore}</>}
       >
-        <Modes>
+        <Modes dark={t.modeDark} light={t.modeLight}>
           <div className="relative overflow-hidden rounded-container border border-border">
             <div aria-hidden className="grid grid-cols-8 gap-sm p-lg">
               {[...BACKDROP, ...BACKDROP.slice().reverse(), ...BACKDROP, ...BACKDROP.slice().reverse(), ...BACKDROP].map((c, i) => (
@@ -202,7 +217,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
             </div>
             <div className="absolute inset-x-0 top-0 flex h-element-lg items-center justify-between px-lg material-thin">
               <p className="text-sm font-medium text-text-primary">material-thin</p>
-              <p className="text-sm text-text-secondary">Bar</p>
+              <p className="text-sm text-text-secondary">{t.bar}</p>
             </div>
             <div className="absolute inset-x-lg top-1/2 flex -translate-y-1/2 gap-sm">
               {groups["Blur and material"].filter((t) => /^blur-(?!material)/.test(t)).map((token) => (
@@ -217,7 +232,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
             </div>
             <div className="absolute bottom-md left-lg w-panel-sidebar rounded-container p-lg shadow-med ring-1 ring-border material-thick">
               <p className="font-medium text-text-primary">material-thick</p>
-              <p className="text-sm text-text-secondary">Secondary text stays readable over anything behind it.</p>
+              <p className="text-sm text-text-secondary">{t.glassReadable}</p>
             </div>
             <span
               aria-label="material-refract"
@@ -228,17 +243,17 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
             </span>
           </div>
         </Modes>
-        <TokenTable tokens={groups["Blur and material"]} values={values} />
+        <TokenTable labels={columns} tokens={groups["Blur and material"]} values={values} />
       </Section>
 
-      <Section title="Opacity" note={<>Three roles and no free scale: <Token className="font-mono">opacity-pending</Token> on content kept on screen while the next content loads, <Token className="font-mono">opacity-disabled</Token> on non-text content in a disabled control (a swatch, an image), <Token className="font-mono">opacity-subtle</Token> on decorative imagery. Never use opacity to make text lighter; secondary text uses <Token className="font-mono">color-text-secondary</Token>, which keeps its contrast.</>}>
-        <Modes>
+      <Section title={section.Opacity} note={c.opacityNote}>
+        <Modes dark={t.modeDark} light={t.modeLight}>
           <div className="grid grid-cols-3 gap-lg">
             {groups.Opacity.map((token) => (
               <div key={token} className="flex flex-col gap-sm">
                 <div className="flex h-24 items-center justify-center rounded-container border border-border bg-background-surface p-md">
                   <div className="flex w-full flex-col gap-xs" style={{ opacity: cssVar(token) }} aria-hidden>
-                    <OpacitySample token={token} />
+                    <OpacitySample token={token} revenue={t.revenue} updated={t.updated} />
                   </div>
                 </div>
                 <Token className="font-mono">{token}</Token>
@@ -246,20 +261,20 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
             ))}
           </div>
         </Modes>
-        <TokenTable tokens={groups.Opacity} values={values} />
+        <TokenTable labels={columns} tokens={groups.Opacity} values={values} />
       </Section>
 
-      <Section title="Z-index" note={c.zNote}>
-        <TokenTable tokens={groups["Z-index"]} values={values} />
+      <Section title={section["Z-index"]} note={c.zNote}>
+        <TokenTable labels={columns} tokens={groups["Z-index"]} values={values} />
       </Section>
 
-      <Section title="Hover, pressed and disabled" note="Accent and status solids get their own hover and pressed layers (overlay-hover-on-accent, ...). Neutral fills keep overlay-hover and overlay-pressed.">
-        <Modes>
+      <Section title={section["Hover, pressed and disabled"]} note={c.hoverNote}>
+        <Modes dark={t.modeDark} light={t.modeLight}>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-border font-mono text-xs text-text-tertiary">
-                  {["fill", "default", "hover", "pressed"].map((h) => (
+                  {t.headers.map((h) => (
                     <th key={h} scope="col" className="py-sm pr-md font-regular">{h}</th>
                   ))}
                 </tr>
@@ -267,12 +282,12 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
               <tbody>
                 {SOLIDS.map((s) => (
                   <tr key={s.name} className="border-b border-border">
-                    <th scope="row" className="py-sm pr-md font-mono text-xs font-regular text-text-secondary">{s.name}</th>
+                    <th scope="row" className="py-sm pr-md font-mono text-xs font-regular text-text-secondary">{s.name === "danger soft" ? t.dangerSoft : s.name}</th>
                     {["", s.hover, s.pressed].map((layer, i) => (
                       <td key={i} className="py-sm pr-md">
                         <span className={cn("flex h-element-sm items-center gap-xs rounded-element px-md text-sm font-medium", s.fill, layer)}>
                           <IconCheck size={16} />
-                          {["Default", "Hover", "Pressed"][i]}
+                          {[t.stateDefault, t.stateHover, t.statePressed][i]}
                         </span>
                       </td>
                     ))}
@@ -283,7 +298,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
                   <td className="py-sm pr-md" colSpan={3}>
                     <span className="inline-flex h-element-sm items-center gap-xs rounded-element bg-background-disabled px-md text-sm font-medium text-text-disabled">
                       <IconForbid size={16} className="text-icon-disabled" />
-                      Disabled
+                      {t.stateDisabled}
                     </span>
                   </td>
                 </tr>
@@ -291,7 +306,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
             </table>
           </div>
         </Modes>
-        <TokenTable tokens={groups["Hover, pressed and disabled"]} values={values} />
+        <TokenTable labels={columns} tokens={groups["Hover, pressed and disabled"]} values={values} />
       </Section>
     </main>
   )
@@ -299,12 +314,12 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
 
 // What each role is for, drawn at that opacity. Pending dims real content, text included, only while it waits;
 // disabled and subtle never carry text.
-function OpacitySample({ token }: { token: string }) {
+function OpacitySample({ token, revenue, updated }: { token: string; revenue: string; updated: string }) {
   if (token === "opacity-pending") {
     return (
       <>
-        <span className="text-sm text-text-primary">Revenue is up this month.</span>
-        <span className="text-sm text-text-secondary">Updated a moment ago</span>
+        <span className="text-sm text-text-primary">{revenue}</span>
+        <span className="text-sm text-text-secondary">{updated}</span>
       </>
     )
   }
@@ -337,12 +352,13 @@ function Section({ title, note, children }: { title: string; note: React.ReactNo
   )
 }
 
-function Modes({ children }: { children: React.ReactNode }) {
+function Modes({ children, dark, light }: { children: React.ReactNode; dark: string; light: string }) {
+  const label = { dark, light }
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-lg lg:grid-cols-2">
       {MODES.map((mode) => (
         <div key={mode} data-theme={mode} className="flex flex-col gap-lg rounded-container border border-border p-xl">
-          <span className="font-mono text-xs text-text-tertiary">{mode}</span>
+          <span className="font-mono text-xs text-text-tertiary">{label[mode]}</span>
           {children}
         </div>
       ))}
@@ -351,15 +367,16 @@ function Modes({ children }: { children: React.ReactNode }) {
 }
 
 /** A section's tokens with their current values: one value column, or dark and light when any value differs. */
-function TokenTable({ tokens, values }: { tokens: string[]; values: Values }) {
-  const byMode = tokens.some((t) => values.dark[t] !== values.light[t])
+function TokenTable({ tokens, values, labels }: { tokens: string[]; values: Values; labels: { token: string; value: string; dark: string; light: string } }) {
+  const byMode = tokens.some((token) => values.dark[token] !== values.light[token])
   const modes: Mode[] = byMode ? MODES : ["dark"]
+  const heads = [labels.token, ...(byMode ? [labels.dark, labels.light] : [labels.value])]
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-border-strong font-mono text-xs text-text-tertiary">
-            {["token", ...(byMode ? MODES : ["value"])].map((h) => (
+            {heads.map((h) => (
               <th key={h} scope="col" className="py-sm pr-lg font-regular">{h}</th>
             ))}
           </tr>

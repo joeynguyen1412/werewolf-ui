@@ -1,0 +1,94 @@
+{
+  "name": "combobox",
+  "card": "Chọn một giá trị từ danh sách dài bằng cách gõ để lọc. Combobox (value, defaultValue, onValueChange, open, emptyText, placeholder, size, name) với phần tử con ComboboxItem và ComboboxGroup.",
+  "description": "Chọn một giá trị từ danh sách dài bằng cách gõ để lọc: một quốc gia, một người, một repository. Nó có hộp của Input với caret, và mở danh sách của Select dưới field; các phím mũi tên đi qua các kết quả khớp và Enter chọn một.",
+  "props": {
+    "defaultValue": "Giá trị được chọn ở lần render đầu, khi bạn không kiểm soát nó.",
+    "value": "Giá trị đã chọn, khi bạn kiểm soát nó. Ghép với onValueChange.",
+    "onValueChange": "Được gọi với value của lựa chọn mà người dùng chọn.",
+    "open": "Danh sách có đang mở hay không, khi bạn kiểm soát nó. Ghép với onOpenChange.",
+    "defaultOpen": "Mở danh sách ở lần render đầu.",
+    "onOpenChange": "Được gọi với true hoặc false khi danh sách mở hoặc đóng.",
+    "placeholder": "Việc cần gõ, hiện khi field trống: Tìm quốc gia. Không phải label.",
+    "emptyText": "Danh sách nói gì khi chữ không khớp lựa chọn nào: Không thấy quốc gia.",
+    "size": "Chiều cao field theo size-element-*. Khớp Input hoặc Button cạnh nó: md trong form, sm chỉ trong UI dày đặc ưu tiên chuột, lg hoặc xl cho field chính của một màn hình và trên màn hình ưu tiên cảm ứng.",
+    "disabled": "Không focus hoặc mở được; vẻ disabled trung tính.",
+    "name": "Tên trong form. Giá trị đã chọn được gửi dưới tên đó."
+  },
+  "slots": {
+    "items": "Các phần tử ComboboxItem (value, chữ, textValue tùy chọn và disabled), hoặc các phần tử ComboboxGroup với một tiêu đề bao quanh. Giữ chúng là con trực tiếp."
+  },
+  "anatomy": {
+    "root": "Combobox: field và danh sách của nó.",
+    "group": "Hộp field: nền lõm của Input, viền control, góc và kích thước, với ô chữ và caret. Nó hiện vòng focus của field, vẻ disabled và viền danger.",
+    "groupIcon": "Tabler CaretDown ở cuối, 16px (20px ở xl), màu phụ.",
+    "placeholder": "Chữ placeholder khi chưa chọn hoặc chưa gõ gì.",
+    "content": "Danh sách dưới field, rộng bằng field: bề mặt raised của Select. Nó cuộn khi dài hơn 288px.",
+    "item": "Một lựa chọn, vẻ option của Select: chiều cao control md, góc trong, overlay hover trung tính khi được tô sáng.",
+    "indicator": "Tabler Check, 16px, ở cuối lựa chọn đã chọn.",
+    "groupLabel": "Tiêu đề của một ComboboxGroup, tiêu đề nhóm của Select.",
+    "empty": "emptyText khi không có gì khớp: chữ phụ 14px."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng nó cho danh sách quá dài để lướt, khi người dùng biết mình đang tìm gì.",
+      "Viết emptyText nói thứ không tìm thấy: Không thấy quốc gia.",
+      "Đặt nó trong một Field với label nhìn thấy."
+    ],
+    "dont": [
+      "Đừng dùng nó cho danh sách ngắn; dùng Select hoặc RadioGroup.",
+      "Đừng dùng nó cho chữ tự do; dùng Input.",
+      "Đừng dùng nó cho nhiều giá trị; dùng Tokenizer hoặc Checkbox."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Type",
+        "action": "Lọc các lựa chọn còn những cái chứa chữ đó, và mở danh sách."
+      },
+      {
+        "keys": "ArrowDown, ArrowUp",
+        "action": "Mở danh sách, hoặc đi qua các kết quả khớp; các lựa chọn disabled bị bỏ qua."
+      },
+      {
+        "keys": "Enter",
+        "action": "Chọn lựa chọn đang tô sáng và đóng danh sách."
+      },
+      {
+        "keys": "Escape",
+        "action": "Đóng danh sách và trả lại chữ của lựa chọn đã chọn."
+      },
+      {
+        "keys": "Tab",
+        "action": "Đóng danh sách và chuyển tiếp."
+      }
+    ],
+    "notes": [
+      "Field là một combobox với aria-expanded, aria-controls và aria-autocomplete=\"list\"; lựa chọn đang tô sáng là aria-activedescendant của nó, nên focus ở lại trong field.",
+      "Đặt tên bằng label của Field hoặc aria-label. Các lựa chọn được đọc kèm trạng thái selected; một nhóm được đặt tên bằng tiêu đề của nó.",
+      "Khi không lựa chọn nào khớp, danh sách nói emptyText.",
+      "Khi có name, giá trị đã chọn được gửi dưới tên đó trong một input ẩn."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Quốc gia"
+    },
+    {
+      "title": "Nhóm",
+      "description": "Một tiêu đề trên mỗi nhóm; lựa chọn disabled vẫn ở trong danh sách nhưng không chọn được."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Chọn một giá trị từ danh sách quá dài để lướt, bằng cách gõ một phần của nó: một quốc gia, một người, một repository.",
+      "Danh sách mà người dùng đã biết tên các lựa chọn."
+    ],
+    "whenNot": [
+      "Danh sách lựa chọn ngắn. Dùng Select, hoặc RadioGroup để hiện tất cả.",
+      "Chữ tự do. Dùng Input.",
+      "Nhiều giá trị. Dùng Tokenizer, hoặc Checkbox cho danh sách ngắn."
+    ]
+  }
+}

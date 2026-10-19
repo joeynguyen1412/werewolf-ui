@@ -22,6 +22,20 @@ function readSkillFile(): string {
   return fs.readFileSync(file, "utf8")
 }
 
+const VI_SKILL = path.join("lib", "dictionaries", "vi-copy", "skill.md")
+
+function readViSkill(): string {
+  const candidates = [path.join(process.cwd(), VI_SKILL), path.join(process.cwd(), "apps", "docs", VI_SKILL)]
+  const file = candidates.find((f) => fs.existsSync(f))
+  if (!file) throw new Error(`${VI_SKILL} not found (cwd ${process.cwd()})`)
+  return fs.readFileSync(file, "utf8")
+}
+
+/** English is the file agents install. Vietnamese is a rendering of the same rules for the docs page. */
+export function skillFor(lang: Lang): Skill {
+  return parseSkill(lang === "vi" ? readViSkill() : readSkillFile())
+}
+
 /** The rules as the skill file writes them, so the page and the file never disagree. */
 export function parseSkill(source: string = readSkillFile()): Skill {
   const body = source.replace(/^---\n[\s\S]*?\n---\n/, "")
@@ -99,7 +113,7 @@ const copy: Translated<Copy> = {
     },
     manual: {
       title: "3. Cài thủ công",
-      text: "Nếu cài thủ công hoặc qua registry, copy file `skills/werewolf-design/SKILL.md` vào thư mục mà agent của bạn đọc luật. Các luật bên dưới lấy từ file đó.",
+      text: "Nếu cài thủ công hoặc qua registry, copy file `skills/werewolf-design/SKILL.md` vào thư mục mà agent của bạn đọc luật. File cài vào dự án giữ nguyên tiếng Anh, vì agent đọc bản gốc. Phần dưới là bản tiếng Việt của các luật đó.",
     },
     rules: "Các luật",
   },
@@ -107,30 +121,43 @@ const copy: Translated<Copy> = {
 
 export const ruleId = (n: number) => `rule-${n}`
 
-export function designSkillDoc(lang: Lang, skill: Skill = parseSkill()): Doc {
+const groupId = (title: string) => `group-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
+
+export function designSkillDoc(lang: Lang, skill?: Skill): Doc {
   const c = copy[lang]
-  const index: Block[] = skill.groups.flatMap((group) => [
+  const shown = skill ?? skillFor(lang)
+  // Anchors stay on the English titles, so both languages share one link.
+  const ids = lang === "vi" && skill == null ? skillFor("en") : shown
+  if (ids.groups.length !== shown.groups.length) throw new Error("Vietnamese design skill has a different group count")
+  const index: Block[] = shown.groups.flatMap((group) => [
     { type: "p" as const, text: `**${group.title}**` },
     {
       type: "list" as const,
       items: group.rules.map((r) => `[${r.number}. ${r.title}](#${ruleId(r.number)})`),
     },
   ])
-  const rules: DocSection[] = skill.groups.map((group) => ({
-    id: `group-${group.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-    title: group.title,
-    blocks: [],
-    sections: group.rules.map((r) => ({
-      id: ruleId(r.number),
-      title: `${r.number}. ${r.title}`,
-      blocks: r.blocks,
-    })),
-  }))
-  if (skill.checklist)
+  const rules: DocSection[] = shown.groups.map((group, index) => {
+    const source = ids.groups[index]
+    if (!source || source.rules.length !== group.rules.length) throw new Error(`design skill group ${index} does not match`)
+    return {
+      id: groupId(source.title),
+      title: group.title,
+      blocks: [],
+      sections: group.rules.map((r, ruleIndex) => {
+        if (r.number !== source.rules[ruleIndex].number) throw new Error(`design skill rule ${r.number} does not match`)
+        return {
+          id: ruleId(r.number),
+          title: `${r.number}. ${r.title}`,
+          blocks: r.blocks,
+        }
+      }),
+    }
+  })
+  if (shown.checklist)
     rules.push({
       id: "checklist",
-      title: skill.checklist.title,
-      blocks: skill.checklist.blocks,
+      title: shown.checklist.title,
+      blocks: shown.checklist.blocks,
     })
   return {
     path: "/docs/design-skill",

@@ -1,0 +1,106 @@
+{
+  "name": "command",
+  "card": "Tìm và chạy hành động inline hoặc trong dialog.",
+  "description": "Tìm và chạy một hành động bằng cách gõ. Dùng Command inline hoặc CommandDialog cho một palette, với kết quả theo nhóm và điều hướng bằng bàn phím.",
+  "props": {
+    "label": "Tên truy cập của ô tìm và danh sách kết quả.",
+    "placeholder": "Gợi ý nhìn thấy trong ô tìm.",
+    "emptyText": "Trạng thái hiện khi không command nào khớp chữ đang tìm.",
+    "search": "Chữ tìm được kiểm soát. Phần tử cha cập nhật nó qua onSearchChange.",
+    "defaultSearch": "Chữ tìm ban đầu cho Command không được kiểm soát.",
+    "onSearchChange": "Được gọi với chữ tìm mới mỗi khi người dùng gõ.",
+    "loop": "Quay vòng điều hướng mũi tên từ kết quả enabled cuối về kết quả đầu.",
+    "open": "Trạng thái mở được kiểm soát của CommandDialog.",
+    "defaultOpen": "Trạng thái mở ban đầu của CommandDialog không được kiểm soát.",
+    "onOpenChange": "Được gọi khi CommandDialog mở hoặc đóng.",
+    "heading": "Tiêu đề nhìn thấy và truy cập được của CommandGroup.",
+    "value": "Định danh CommandItem duy nhất, truyền vào onSelect. Đây không phải lựa chọn form được lưu.",
+    "keywords": "Một mảng các từ tìm thêm trên CommandItem.",
+    "leadingIcon": "Icon trang trí của CommandItem. Dùng icon thường 16px.",
+    "shortcut": "Gợi ý phím của CommandItem: chữ dùng một Kbd nhỏ; node CommandShortcut, Kbd hoặc KbdGroup giữ định dạng và tên truy cập riêng. Không đăng ký shortcut.",
+    "disabled": "CommandItem disabled vẫn hiện nhưng không được tô sáng hoặc kích hoạt.",
+    "onSelect": "Callback của CommandItem, nhận value của nó. CommandDialog đóng sau khi kích hoạt.",
+    "textValue": "Nhãn tìm được của CommandItem khi children chứa node tùy chỉnh.",
+    "title": "CommandDialog dùng prop title để đặt tên dialog của nó. Bắt buộc trên CommandDialog, không có trên Command inline.",
+    "description": "CommandDialog dùng prop description cho mô tả truy cập tùy chọn."
+  },
+  "slots": {},
+  "anatomy": {
+    "root": "Một command enabled hoặc một kết quả disabled.",
+    "control": "Ô tìm với ngữ nghĩa combobox.",
+    "placeholder": "Gợi ý hiện trong ô tìm đang trống.",
+    "list": "Danh sách kết quả cuộn được.",
+    "icon": "Icon trang trí trước nhãn của command.",
+    "groupLabel": "Tiêu đề nhìn thấy của một nhóm kết quả.",
+    "separator": "Đường kẻ trang trí giữa các nhóm đang hiện.",
+    "empty": "Chữ trạng thái khi không command nào khớp.",
+    "shortcut": "Gợi ý phím gọn ở cuối hàng. Chữ thuần dùng Kbd nhỏ; gợi ý phím hoặc nhóm phím được truyền thì render trực tiếp, không thêm keycap nữa.",
+    "content": "Panel raised kiểu inline, chứa field tìm và kết quả của nó."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng nhãn ngắn mở đầu bằng động từ và xếp hành động liên quan thành nhóm.",
+      "Đưa textValue cho nhãn tùy chỉnh và keywords cho các tên khác.",
+      "Để ứng dụng tự đăng ký shortcut toàn cục và xử lý tác dụng phụ của hành động."
+    ],
+    "dont": [
+      "Đừng dùng Command để gửi một giá trị form; dùng Combobox.",
+      "Đừng dùng tìm từ xa trực tiếp hoặc trang command lồng nhau trong phiên bản này.",
+      "Đừng hiện gợi ý shortcut cho shortcut mà ứng dụng không làm."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "action": "Đưa phần tô sáng qua các command enabled đang hiện, không rời field tìm."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Tô sáng command enabled đang hiện đầu tiên hoặc cuối cùng."
+      },
+      {
+        "keys": "Enter",
+        "action": "Kích hoạt command đang tô sáng đúng một lần; không bao giờ kích hoạt khi đang soạn chữ."
+      },
+      {
+        "keys": "Escape",
+        "action": "Đóng CommandDialog và trả focus về phần tử đã mở nó. Command inline để Escape cho phần tử chủ."
+      },
+      {
+        "keys": "Tab / Shift+Tab",
+        "action": "Theo thứ tự focus bình thường khi inline; ở lại trong dialog khi modal."
+      }
+    ],
+    "notes": [
+      "label là bắt buộc và đặt tên cho cả field tìm lẫn listbox.",
+      "aria-activedescendant chỉ trỏ tới một option enabled đã mount. aria-selected theo phần đang tô sáng.",
+      "Mỗi CommandGroup được đặt tên bằng tiêu đề của nó. Các mục disabled được thông báo là disabled.",
+      "CommandDialog bắt buộc title và focus vào field tìm khi mở. Nó đặt lại chữ tìm không kiểm soát khi đóng.",
+      "Dùng value không trùng cho mỗi mục và nội dung thuần, không tương tác. Hành động nằm ở onSelect; đừng lồng link hoặc button bên trong một option."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Hành động workspace"
+    },
+    {
+      "title": "Trong dialog",
+      "description": "Phần tử cha giữ trạng thái mở và các handler của hành động. Khi đóng, focus trở về button."
+    },
+    {
+      "title": "Từ tìm tùy chỉnh"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Tìm và chạy hành động từ danh sách tìm được, inline hoặc trong dialog.",
+      "Để người dùng tới một đích bằng cách tìm tên hoặc keywords của đích đó."
+    ],
+    "whenNot": [
+      "Chọn một giá trị form từ danh sách tìm được. Dùng Combobox.",
+      "Menu ngắn, cố định, không có tìm kiếm. Dùng DropdownMenu.",
+      "Đăng ký shortcut toàn cục. Thêm handler trong ứng dụng của bạn."
+    ]
+  }
+}

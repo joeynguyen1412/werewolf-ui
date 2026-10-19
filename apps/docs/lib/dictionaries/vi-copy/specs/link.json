@@ -1,0 +1,72 @@
+{
+  "name": "link",
+  "card": "Một đích có gạch chân, với dấu hiệu external tùy chọn.",
+  "description": "Link điều hướng luôn có gạch chân, với mức nhấn default hoặc subtle. Render một anchor trực tiếp, hoặc dùng asChild để style một router adapter mà vẫn giữ hành vi link.",
+  "props": {
+    "variant": "default dùng chữ accent; subtle dùng chữ secondary.",
+    "external": "Thêm icon external-link trang trí. Không đổi target.",
+    "asChild": "Style một link con duy nhất hoặc router adapter, không lồng anchor.",
+    "href": "Đích cho anchor gốc. Router adapter con có thể tự cung cấp đích.",
+    "target": "target điều hướng gốc. _blank gộp noopener và noreferrer vào rel.",
+    "rel": "Các giá trị relationship. Giá trị hiện có được giữ khi thêm giá trị an toàn cho _blank."
+  },
+  "slots": {
+    "children": "Tên đích nhìn thấy, hoặc link con duy nhất khi asChild là true."
+  },
+  "anatomy": {
+    "root": "Anchor hoặc link do phía gọi cung cấp, có gạch chân và focus bàn phím nhìn thấy.",
+    "icon": "Icon external-link trang trí, chỉ có khi external là true."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng văn bản đích rõ nghĩa.",
+      "Dùng asChild cho router adapter có prop đích riêng.",
+      "Để việc mở tab mới là một lựa chọn rõ ràng bằng target=\"_blank\"."
+    ],
+    "dont": [
+      "Đừng dùng Link cho hành động không điều hướng; dùng Button.",
+      "Đừng dùng external thay cho target.",
+      "Đừng lồng các anchor."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Focus vào link."
+      },
+      {
+        "keys": "Enter",
+        "action": "Đi theo link đang focus."
+      }
+    ],
+    "notes": [
+      "Cả hai variant giữ gạch chân để link phân biệt được mà không chỉ dựa vào màu.",
+      "Icon external mang tính trang trí và không đổi accessible name.",
+      "external không buộc mở tab mới. target=\"_blank\" rõ ràng thì thêm noopener noreferrer mà không bỏ các giá trị rel hiện có.",
+      "asChild giữ đích của phần tử con, thuộc tính gốc, event handler và ref."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Điều hướng inline"
+    },
+    {
+      "title": "Đích external"
+    },
+    {
+      "title": "Link ghép",
+      "description": "Một phần tử con duy nhất cung cấp đích. Dùng cùng cách ghép với router adapter của ứng dụng."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Điều hướng tới một trang, tài nguyên hoặc mục từ văn bản.",
+      "Đặt một đích có gạch chân bên trong một câu."
+    ],
+    "whenNot": [
+      "Một hành động thay đổi trang hiện tại mà không điều hướng. Dùng Button.",
+      "Một đường đi qua các trang cha. Dùng Breadcrumb."
+    ]
+  }
+}

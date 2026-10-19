@@ -1,0 +1,58 @@
+{
+  "name": "empty-state",
+  "card": "Giải thích một kết quả thành công nhưng trống, và hành động tiếp theo của nó.",
+  "description": "Section có tên cho một kết quả thành công nhưng trống. Nó hiện title cùng description tùy chọn, icon trang trí và hành động do bên gọi cung cấp. Ghép nó trong một vùng chứa sẵn có.",
+  "props": {
+    "title": "Tiêu đề ngắn, đặt tên cho kết quả trống.",
+    "description": "Lời giải thích hoặc bước tiếp theo cho kết quả trống.",
+    "icon": "Icon trang trí do bên gọi cung cấp.",
+    "action": "Hành động do bên gọi cung cấp, giúp người dùng đi tiếp."
+  },
+  "slots": {},
+  "anatomy": {
+    "root": "Section có tên, căn giữa, dùng khoảng cách của token, không có viền card.",
+    "title": "Tiêu đề đặt tên cho section theo mặc định.",
+    "description": "Chữ phụ tùy chọn, giải thích vì sao kết quả trống.",
+    "icon": "Icon trang trí tùy chọn, bằng màu icon phụ.",
+    "actions": "Hành động do bên gọi cung cấp, chẳng hạn Button hoặc Link."
+  },
+  "guidelines": {
+    "do": [
+      "Giải thích vì sao không có nội dung và đưa một bước tiếp theo hữu ích.",
+      "Dùng thông báo lần dùng đầu khi chưa có nội dung nào, và thông báo khác khi bộ lọc che nội dung.",
+      "Ghép bên trong một section của trang đã có, hoặc trong Card."
+    ],
+    "dont": [
+      "Đừng dùng trạng thái trống cho lúc đang tải hoặc khi có lỗi.",
+      "Đừng thêm viền card thứ hai quanh component.",
+      "Đừng thông báo các section trống tĩnh như live region."
+    ]
+  },
+  "a11y": {
+    "keyboard": [],
+    "notes": [
+      "title đặt tên cho section, trừ khi aria-label hoặc aria-labelledby đưa một tên khác.",
+      "Không thêm live region theo mặc định. Bên gọi có thể đặt role=\"status\" khi kết quả đổi.",
+      "Icon là trang trí. Title và description giải thích kết quả trống."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Lần dùng đầu"
+    },
+    {
+      "title": "Kết quả đã lọc"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Giải thích vì sao một màn hình thành công chưa có nội dung và đưa hành động đầu tiên của nó.",
+      "Giải thích rằng bộ lọc không có kết quả khớp và đưa cách để chỉnh chúng."
+    ],
+    "whenNot": [
+      "Nội dung vẫn đang tải. Dùng Skeleton hoặc Spinner.",
+      "Một thao tác thất bại. Dùng Alert.",
+      "Một bảng không có hàng. Dùng Table với nội dung trống của nó."
+    ]
+  }
+}

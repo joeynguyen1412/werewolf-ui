@@ -1,0 +1,86 @@
+{
+  "name": "sheet",
+  "card": "Một dialog trượt vào từ một cạnh. Gồm Sheet, SheetTrigger, SheetContent (side: top, right, bottom, left; size: sm, md, lg, full; showCloseButton), SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose. Mọi SheetContent cần một SheetTitle.",
+  "description": "Một dialog trượt vào từ một cạnh màn hình và chạy dọc cạnh đó: chi tiết của một hàng, bộ lọc, cài đặt, một form cạnh trang mà nó sửa. Dialog này dùng chung scrim, nền raised và button đóng của Dialog; chỉ cạnh hướng vào nội dung mới có viền và góc trang.",
+  "props": {
+    "open": "Đặt trên Sheet. Sheet đang mở hay không, khi bạn kiểm soát nó. Đi cùng onOpenChange.",
+    "defaultOpen": "Đặt trên Sheet. Mở ở lần render đầu, khi bạn không kiểm soát nó.",
+    "onOpenChange": "Đặt trên Sheet. Được gọi với true hoặc false khi mở hoặc đóng (trigger, button đóng, Escape, scrim).",
+    "side": "Đặt trên SheetContent. Cạnh mà sheet trượt vào. right cho chi tiết và form cạnh một danh sách; left cho điều hướng; bottom cho vài lựa chọn ngắn trên điện thoại; top thì hiếm.",
+    "size": "Đặt trên SheetContent. Rộng nhất khi ở trái và phải (sm 320px, md 448px, lg 672px), cao nhất khi ở trên và dưới (một phần ba, một nửa, ba phần tư màn hình). full phủ màn hình dọc cạnh đó, không có góc.",
+    "showCloseButton": "Đặt trên SheetContent. Button đóng ở góc. Chỉ giấu khi footer có Hủy hoặc Đóng.",
+    "swipeToDismiss": "Chỉ side bottom (bị bỏ qua ở các side khác): kéo sheet xuống để đóng. Luôn bắt đầu trên handle hoặc header, còn trên body chỉ khi đã cuộn tới đỉnh. Kéo lên thì có lực cản và không bao giờ làm sheet cao thêm. Thả thì đóng khi cú kéo vượt 25 phần trăm chiều cao của sheet hoặc 80px, hoặc tốc độ thả ít nhất 0.5 px/ms hướng xuống; nếu không thì sheet bật lại với duration-medium và ease-standard. Scrim mờ dần theo độ lệch. Lúc đóng kết thúc bằng animate-exit-slide-bottom và gọi onOpenChange(false) đúng một lần, nên focus trở về trigger như Escape. Khi reduced motion, sheet vẫn theo ngón tay, nhưng cú bật lại và lúc thoát thì fade. Escape, button đóng và scrim vẫn hoạt động. Chỉ trong spec: code registry chưa làm phần này.",
+    "handleLabel": "Đặt trên SheetContent, chỉ side bottom. Tên accessible của handle kéo; kích hoạt thì đóng sheet. Mặc định EN `Close`, VI `Đóng`. Chỉ trong spec: code registry chưa làm phần này."
+  },
+  "slots": {
+    "trigger": "SheetTrigger với asChild bọc một Button.",
+    "title": "SheetTitle, bắt buộc cho a11y.",
+    "description": "SheetDescription tùy chọn.",
+    "content": "Phần body: các field, chi tiết, một danh sách. Phần này cuộn cùng panel.",
+    "footer": "SheetFooter với các hành động."
+  },
+  "anatomy": {
+    "root": "Sheet. Giữ trạng thái mở.",
+    "overlay": "Scrim phía sau sheet, giống của Dialog.",
+    "content": "Panel: nền raised, shadow-high, p-xl, gap-lg. Panel phủ hết chiều của cạnh; viền và góc trang chỉ ở cạnh hướng vào nội dung.",
+    "header": "Khối trên cho title và description, gap-sm.",
+    "title": "Tên của sheet: 16px medium.",
+    "description": "Chữ hỗ trợ tùy chọn: 14px secondary.",
+    "footer": "Các hành động ở cuối panel, dù nội dung có ngắn.",
+    "close": "Icon button ở góc dùng để đóng sheet, giống của Dialog.",
+    "icon": "Tabler X trong button đóng, 16px.",
+    "hitArea": "::before trong suốt trên button đóng, không nhỏ hơn size-target-min."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng cho việc làm cạnh trang: chi tiết của một hàng, bộ lọc, một form ngắn.",
+      "Cho sheet một title, và đặt hành động chính trong footer.",
+      "Giữ sheet mở khi người dùng làm việc trong đó; đóng khi hành động xong."
+    ],
+    "dont": [
+      "Đừng dùng cho một xác nhận ngắn; dùng AlertDialog hoặc Dialog.",
+      "Đừng mở một sheet từ một sheet.",
+      "Đừng dùng cho một menu các hành động; dùng DropdownMenu."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Escape",
+        "action": "Đóng sheet và trả focus về trigger."
+      },
+      {
+        "keys": "Tab",
+        "action": "Luân chuyển focus bên trong sheet (focus trap)."
+      }
+    ],
+    "notes": [
+      "Một dialog modal: nó bẫy focus, giấu phần còn lại của trang khỏi công nghệ hỗ trợ và đóng khi bấm Escape hoặc nhấn scrim.",
+      "Luôn có SheetTitle (nhìn thấy hoặc sr-only), để sheet có tên.",
+      "Button đóng ở góc có nhãn Đóng giấu khỏi mắt và một Tabler X. Với showCloseButton={false}, footer phải có Hủy hoặc Đóng.",
+      "Sheet chỉ trượt vào khi người dùng cho phép chuyển động; dưới prefers-reduced-motion thì fade vào. Khi đóng, sheet trượt ra lại đúng cạnh đó, nhanh hơn (duration-medium, ease-exit), hoặc fade ra.",
+      "Đừng mở một sheet từ một sheet.",
+      "Sheet bottom đệm cạnh dưới bằng env(safe-area-inset-bottom), cần viewport-fit=cover trong meta viewport và lùi về 0px. Vuốt để đóng là một lối thêm; người dùng bàn phím và trình đọc màn hình đóng bằng Escape hoặc button đóng."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Sửa chi tiết"
+    },
+    {
+      "title": "Từ cạnh dưới",
+      "description": "Vài lựa chọn ngắn trên điện thoại, hành động chính cách một lần chạm."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Việc làm cạnh trang: chi tiết của một hàng, bộ lọc, một form ngắn.",
+      "Điều hướng trên màn hình hẹp, từ cạnh đầu, hoặc vài lựa chọn trên điện thoại, từ cạnh dưới."
+    ],
+    "whenNot": [
+      "Xác nhận một hành động xóa dữ liệu. Dùng AlertDialog.",
+      "Một việc cần tập trung và đứng riêng, như đổi tên một dự án. Dùng Dialog.",
+      "Một menu các hành động. Dùng DropdownMenu."
+    ]
+  }
+}

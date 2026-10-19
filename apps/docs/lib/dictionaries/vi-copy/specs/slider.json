@@ -1,0 +1,91 @@
+{
+  "name": "slider",
+  "card": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo thumb. Mỗi giá trị một thumb. orientation: horizontal, vertical. Cần aria-label hoặc aria-labelledby; thumbLabels đặt tên mỗi thumb của một khoảng.",
+  "description": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo thumb dọc track: âm lượng, một khoảng giá, một mức zoom. Track là nền xám nhạt với đoạn accent tới thumb; phím mũi tên dịch thumb một bước.",
+  "props": {
+    "defaultValue": "Mỗi thumb một số, trong một mảng: [40], hoặc [20, 80] cho một khoảng. Giá trị ở lần render đầu, khi bạn không kiểm soát nó.",
+    "value": "Các giá trị dạng mảng, khi bạn kiểm soát chúng. Đi cùng onValueChange.",
+    "onValueChange": "Được gọi với các giá trị mới ở mỗi bước, cả khi đang kéo. Cập nhật phần slider xem trước ở đây.",
+    "onValueCommit": "Được gọi một lần khi người dùng thả hoặc bấm một phím. Lưu hoặc fetch ở đây.",
+    "min": "Giá trị thấp nhất.",
+    "max": "Giá trị cao nhất.",
+    "step": "Một lần bấm phím mũi tên dịch thumb bao xa.",
+    "orientation": "horizontal lấp chiều rộng của phần tử cha. vertical lấp chiều cao của phần tử cha, ít nhất 160px.",
+    "disabled": "Không focus được và không dịch được; đoạn range và các thumb chuyển sang màu disabled.",
+    "name": "Tên form. Trong form, mỗi giá trị được gửi dưới tên này.",
+    "thumbLabels": "string[] tùy chọn, một tên accessible cho mỗi thumb, theo thứ tự, cho một khoảng (Giá tối thiểu, Giá tối đa). Mỗi tên thay aria-label trên thumb đó. (Schema của spec không có kiểu mảng, nên prop được khai báo là string.)"
+  },
+  "slots": {},
+  "anatomy": {
+    "root": "Slider: một hàng rộng bằng phần tử cha (một cột khi vertical), cao 20px, giữ track và các thumb.",
+    "track": "Track: 4px, radius-full, nền xám nhạt.",
+    "range": "Range: phần tô accent từ min tới thumb, hoặc giữa hai thumb của một khoảng.",
+    "thumb": "Một thumb: vòng tròn 16px trên nền raised, với viền control. Hover và pressed phủ overlay neutral; focus hiện ring.",
+    "hitArea": "::before trong suốt, căn giữa mỗi thumb, không nhỏ hơn size-target-min."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng khi số chính xác ít quan trọng hơn cảm giác: âm lượng, zoom, một khoảng giá tương đối.",
+      "Hiện giá trị cạnh slider, và để người dùng gõ số chính xác trong Input khi cần.",
+      "Lưu trong onValueCommit, không trong onValueChange, để một cú kéo không gửi request mỗi bước."
+    ],
+    "dont": [
+      "Đừng dùng cho một số chính xác như số lượng; dùng Input.",
+      "Đừng dùng cho vài lựa chọn có tên; dùng RadioGroup hoặc Select.",
+      "Đừng dùng để hiện tiến độ; dùng Progress."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "ArrowRight, ArrowUp",
+        "action": "Tăng giá trị thêm một bước."
+      },
+      {
+        "keys": "ArrowLeft, ArrowDown",
+        "action": "Giảm giá trị đi một bước."
+      },
+      {
+        "keys": "PageUp, PageDown",
+        "action": "Tăng hoặc giảm giá trị mười bước."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Đặt giá trị thành min hoặc max."
+      },
+      {
+        "keys": "Tab",
+        "action": "Chuyển tới thumb kế; mỗi thumb là một tab stop riêng."
+      }
+    ],
+    "notes": [
+      "Mỗi thumb là một slider với aria-valuenow, aria-valuemin và aria-valuemax. Type bắt buộc aria-label hoặc aria-labelledby trên Slider, và mọi thumb nhận tên đó; đặt tên riêng cho mỗi thumb của một khoảng bằng thumbLabels (Giá tối thiểu, Giá tối đa).",
+      "Hiện giá trị bằng chữ cạnh slider khi cần; chỉ vị trí thumb thì khó đọc chính xác.",
+      "Thumb là 16px, nhưng vùng chạm là size-target-min (24px với chuột, 44px với cảm ứng).",
+      "Disabled thì không trượt, và đổi range cùng thumb sang màu disabled."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Âm lượng"
+    },
+    {
+      "title": "Khoảng giá",
+      "description": "Hai giá trị tạo hai thumb, mỗi thumb một tên riêng."
+    },
+    {
+      "title": "Disabled"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Chọn một số ở chỗ cảm giác quan trọng hơn giá trị chính xác: âm lượng, zoom, độ sáng.",
+      "Chọn một khoảng giữa hai giá trị, như một bộ lọc giá."
+    ],
+    "whenNot": [
+      "Một số chính xác, như số lượng. Dùng Input.",
+      "Vài lựa chọn có tên. Dùng RadioGroup, hoặc Select cho danh sách dài.",
+      "Hiện một việc đã xong bao nhiêu. Dùng Progress."
+    ]
+  }
+}

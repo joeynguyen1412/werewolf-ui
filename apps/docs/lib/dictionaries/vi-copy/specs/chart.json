@@ -1,0 +1,201 @@
+{
+  "name": "chart",
+  "card": "Mười một dạng chart định kiểu, với hình học responsive, inspect và một bảng dữ liệu truy cập được.",
+  "description": "Mười một dạng chart định kiểu, với các role palette theo thứ tự, hình học responsive, inspect dùng chung và một bảng dữ liệu truy cập được. Ghép với Card và DataTrend cho các panel chỉ số.",
+  "props": {
+    "type": "Discriminant bắt buộc. Mỗi type chỉ nhận đúng hình dạng data của nó.",
+    "label": "Tên chart cho truy cập, bắt buộc.",
+    "description": "Ngữ cảnh tùy chọn gắn với chart.",
+    "data": "Data cục bộ có thứ tự, khớp type. Null giữ nghĩa thiếu hoặc chưa quan sát; giá trị không hợp lệ thì được báo.",
+    "series": "Bắt buộc cho line, area, bar và sparkline. Các id ổn định ánh xạ tới value; comparison thêm một nét đứt. Sparkline nhận một series.",
+    "height": "Chiều cao plot theo pixel CSS. Mặc định 256, sparkline 48, bar compact 32. Timeline, cohort, uptime và activity mặc định cao theo các hàng; một height cố định timeline và giới hạn cohort, uptime cùng activity, rồi chúng cuộn.",
+    "legend": "Hiện legend của series hoặc status. Mặc định true, trừ sparkline và bar một series. Composition, donut và funnel giữ nhãn trực tiếp, không legend trùng.",
+    "interactive": "Bật inspect bằng pointer, cảm ứng và bàn phím. Mặc định true, trừ sparkline.",
+    "pending": "Giữ data hiện tại, đánh dấu figure đang bận và chỉ làm mờ plot.",
+    "table": "Toggle hiện khung dữ liệu có ngữ nghĩa. Hidden giữ bảng vẫn truy cập được, với phần trình bày ẩn khỏi mắt. Sparkline mặc định hidden.",
+    "locale": "Locale định dạng số, đặt rõ, dùng chung cho server và client.",
+    "labels": "Ghi đè chữ của viewData, hideData, loading, empty, missing, unobserved, invalid, noSeries, zeroTotal, value, total, cohortSize, conversion, share, coverage, success, warning, danger, unknown, neutral, start, end, status, point, less và more. Giá trị thô dùng formatValue; phần trăm dẫn xuất luôn dùng định dạng phần trăm theo locale.",
+    "formatValue": "Định dạng một số hữu hạn và id ổn định của series hoặc item, không đổi hình học.",
+    "xScale": "Khoảng cách trục Cartesian. Các mode numeric và time cần giá trị x hữu hạn, tăng nghiêm ngặt; time dùng epoch millisecond. Không có formatX thì vị trí time hiện một ngày UTC ngắn.",
+    "formatX": "Định dạng tick numeric hoặc time cho chart Cartesian và timeline; nhãn đầy đủ của hàng vẫn còn.",
+    "domain": "Biên giá trị Cartesian, hữu hạn, tăng dần, chứa mọi giá trị. Domain của bar phải chứa zero.",
+    "axes": "Hiện các trục Cartesian. Mặc định true, trừ sparkline và bar compact.",
+    "grid": "Hiện các đường lưới Cartesian. Mặc định true, trừ sparkline và bar compact.",
+    "hiddenSeries": "Các id series Cartesian đang ẩn, ở chế độ controlled. Vị trí palette giữ nguyên.",
+    "defaultHiddenSeries": "Các id series Cartesian ẩn ban đầu, ở chế độ uncontrolled.",
+    "onHiddenSeriesChange": "Nhận các id series đang ẩn sau một hành động trên legend.",
+    "stack": "Chỉ area: các series độc lập phủ chồng, hoặc một stack cộng không âm. Null làm đứt stack tại hàng đó.",
+    "orientation": "Chỉ bar: bar vertical hoặc horizontal.",
+    "layout": "Chỉ bar: grouped, stacked có dấu, hoặc composition phần trăm không âm. Hàng phần trăm có tổng zero thì để trống.",
+    "compact": "Chỉ bar: ô số ngắn, không trục và không legend. Một domain dùng chung cho các độ dài so sánh được.",
+    "range": "Chỉ timeline, bắt buộc: khoảng hữu hạn, tăng dần, theo đơn vị do người gọi định nghĩa. Mọi mục phải nằm trong khoảng.",
+    "marker": "Vị trí mốc trên timeline, tùy chọn. Vị trí ngoài khoảng vẫn được mô tả, không có marker nhìn thấy.",
+    "columns": "Chỉ cohort, bắt buộc các cột duy nhất. Mỗi hàng có một phần trăm hoặc null cho mỗi cột.",
+    "thresholds": "Chỉ cohort: bốn mốc tăng dần trong (0, 100), xác định năm dải nhiệt có thứ tự của chart series 1, mỗi dải đậm hơn; giá trị in trên ô. Mặc định [20, 40, 60, 80].",
+    "weekStartsOn": "Chỉ activity. 0 bắt đầu mỗi tuần vào Chủ nhật và 1 bắt đầu vào Thứ hai. Các type chart khác bỏ qua."
+  },
+  "slots": {},
+  "anatomy": {
+    "root": "Figure có tên, với description và trạng thái loading.",
+    "plot": "Plot responsive và một bề mặt inspect bằng bàn phím. Đường line và cạnh area là đường cong monotone mượt, không vượt quá một giá trị; phần tô area mờ từ màu series ở opacity-subtle tới trong suốt. Đường lưới nét đứt và nhẹ; đường zero chuyển solid trên domain có dấu. Bar mảnh, chỉ bo đầu phía giá trị và không có outline. Các phần composition và cung donut cách nhau một khe 2px thay vì outline. Điểm line và area đang inspect dùng nền series của chúng, một vòng trắng 2px color-border-chart-marker và drop-shadow-low. Phần composition đang inspect nở thêm 4px phía trên và dưới track, còn cung donut đang inspect nở thêm 4px ra ngoài, vẽ lên trên các phần kề.",
+    "legend": "Các button bật tắt series, với khóa gọn (một nét ngắn cho line, một ô mẫu nhỏ cho dấu có tô) hoặc một danh sách status tĩnh với icon status. Composition và donut liệt kê từng danh mục với lượng và share; hàng funnel hiện conversion từ giai đoạn trước, lượng và share của giai đoạn đầu, và mọi giai đoạn dùng series 1, vì các giai đoạn là một thước đo.",
+    "tooltip": "Các giá trị đang inspect, dạng gọn, cạnh pointer hoặc dấu được chọn bằng bàn phím, nằm trong plot và bo bằng radius-container.",
+    "table": "Khung xem dữ liệu thô có ngữ nghĩa, với caption và header."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng mười contract data đã phân nhánh. Giữ id ổn định và nhãn hàng đầy đủ.",
+      "Dùng series theo thứ tự chartPalette; đánh dấu so sánh bằng comparison=true và cung cấp nhãn trực tiếp hoặc pattern khi nhiều hơn bốn series.",
+      "Đặt value và nhãn trên bề mặt neutral. Ghép chỉ số với cả khối DataTrend và mục tiêu với Progress.",
+      "Giữ nội dung trước đó khi làm mới. Chỉ dùng Skeleton có độ trễ cho lần tải đầu.",
+      "Gắn nhãn các bộ data mẫu là minh họa, và tính mọi chart, chỉ số và bảng trên một màn hình từ cùng các hàng."
+    ],
+    "dont": [
+      "Đừng chọn hue tùy ý, áp alpha cho màu, thêm nấc opacity hoặc animate việc vẽ chart.",
+      "Đừng nối qua giá trị thiếu, clamp số liệu không hợp lệ, hoặc coi null là zero.",
+      "Đừng lấy trung bình các mẫu khả dụng có thời lượng không bằng nhau, hoặc đếm ô status thành uptime.",
+      "Đừng ngụ ý rằng các dải nhiệt cohort là ngưỡng success.",
+      "Đừng thêm một bề mặt Card thứ hai quanh chart đã nằm trong một Card."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Vào plot một lần; các button legend và toggle dữ liệu vẫn là các control riêng."
+      },
+      {
+        "keys": "Arrow keys",
+        "action": "Inspect các hàng và series đang hiện; điều hướng các khoảng hoặc ô ma trận theo type của chart."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Inspect hàng Cartesian đầu hoặc cuối."
+      },
+      {
+        "keys": "Escape",
+        "action": "Đóng inspect và trả focus về plot."
+      }
+    ],
+    "notes": [
+      "label bắt buộc đặt tên cho figure; description cung cấp ngữ cảnh. Mọi chart giữ một bảng dữ liệu có ngữ nghĩa, kể cả table=hidden.",
+      "Null nghĩa là thiếu với giá trị Cartesian, và chưa quan sát với cohort. Zero là giá trị đã quan sát.",
+      "Series giữ danh tính palette khi bị ẩn. Nhiều hơn bốn series thì thêm pattern và nét đứt; với bốn series trở xuống, giữ legend hoặc bảng dữ liệu hiện, vì legend ẩn thì màu là tín hiệu duy nhất.",
+      "Chạm trên cảm ứng ghim inspect; chạm lần hai hoặc chạm ra ngoài thì đóng. Cuộn trang bình thường vẫn dùng được. Hover bằng chuột không nhận contour focus của bàn phím, và plot đang focus giữ focus ring khi chuột di chuyển. Mỗi nhóm bar là một dải chạm ngang trục giá trị; khe giữa các nhóm thì đóng inspect. Hàng uptime là target 44px, chọn kỳ nằm dưới pointer. Ở bar horizontal, Up và Down chuyển giữa các hàng, Left và Right chuyển giữa các series.",
+      "Mẫu uptime đại diện cho các kỳ có thời lượng bằng nhau. Coverage và trung bình của khả dụng đã biết vẫn tách riêng."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Line ba series",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Area phủ chồng",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Area xếp stack",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Bar grouped chiều dọc",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Bar stacked chiều dọc",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Bar phần trăm chiều dọc",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Bar grouped chiều ngang",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Bar stacked chiều ngang",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Bar phần trăm chiều ngang",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Bar compact trong bảng",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Sparkline",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Composition",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Donut",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Funnel có thứ tự",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Timeline",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Giữ chân cohort",
+      "description": "Các cohort minh họa gốc. Null nghĩa là chưa quan sát; zero nghĩa là 0 phần trăm đã được quan sát."
+    },
+    {
+      "title": "Uptime dịch vụ",
+      "description": "Các quan sát gốc, cùng thời lượng. Các kỳ unknown vẫn được nêu rõ; phần tóm tắt lấy trung bình khả dụng đã biết."
+    },
+    {
+      "title": "Hoạt động hằng ngày",
+      "description": "Một ô cho mỗi ngày. Cột là tuần và hàng là thứ. Zero là ô trống và ngày thiếu vẫn trống với cạnh nét đứt. Tiêu đề cộng các giá trị đã biết."
+    },
+    {
+      "title": "Kỳ hiện tại và kỳ trước",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Giá trị thiếu",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Giá trị có dấu",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Tổng trống",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Tám series",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Làm mới pending",
+      "description": "Data minh họa gốc vẫn hiện, chỉ plot bị mờ."
+    },
+    {
+      "title": "Nhãn theo locale",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện thay đổi, so sánh, composition, conversion, mức giữ chân hoặc khả dụng của dịch vụ từ data số.",
+      "Giữ một bảng dữ liệu truy cập được cạnh các pattern hình và inspect từng điểm."
+    ],
+    "whenNot": [
+      "Một giá trị hiện tại và mức thay đổi của nó. Dùng DataTrend.",
+      "Mức hoàn thành hướng tới một tổng đã biết. Dùng Progress.",
+      "Sửa từng số đo. Dùng Table với các control của form."
+    ]
+  }
+}

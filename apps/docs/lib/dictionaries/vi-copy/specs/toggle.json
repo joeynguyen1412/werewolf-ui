@@ -1,0 +1,80 @@
+{
+  "name": "toggle",
+  "card": "Một button có trạng thái bật hoặc tắt được giữ lại.",
+  "description": "Button bật hoặc tắt một lựa chọn định dạng hoặc chế độ view. Trạng thái được chọn dùng nền accent mềm.",
+  "props": {
+    "variant": "Trong suốt khi tắt, hoặc một surface có viền trung tính cho outline.",
+    "size": "Chiều cao control, cỡ chữ và icon, cùng các bước với Button: sm 28px, md 32px (mặc định), lg 36px, xl 44px với chuột; trên cảm ứng md là 36px, lg 44px và xl 48px. Control nhỏ vẫn giữ vùng nhấn tối thiểu.",
+    "disabled": "Chặn focus và lựa chọn, và dùng màu disabled.",
+    "iconOnly": "Làm button vuông. Button chỉ có icon cần aria-label.",
+    "pressed": "Trạng thái bật hoặc tắt controlled. Đi cùng onPressedChange.",
+    "defaultPressed": "Trạng thái ban đầu khi uncontrolled.",
+    "onPressedChange": "Nhận trạng thái boolean được yêu cầu sau khi kích hoạt."
+  },
+  "slots": {},
+  "anatomy": {
+    "root": "Toggle button, trong suốt theo mặc định hoặc surface có viền ở outline. Khi bật dùng cặp accent mềm.",
+    "icon": "Icon trang trí tùy chọn, 16px ở sm, md và lg và 20px ở xl.",
+    "hitArea": "Pseudo-element trong suốt kéo đích của button tới size-target-min."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng label ổn định, đặt tên cho lựa chọn.",
+      "Dùng iconOnly với aria-label cho control định dạng gọn."
+    ],
+    "dont": [
+      "Đừng dùng Toggle cho hành động không có trạng thái được giữ.",
+      "Đừng dùng cho cài đặt có hiệu lực ngay; dùng Switch."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Space, Enter",
+        "action": "Toggle trạng thái pressed."
+      },
+      {
+        "keys": "Tab",
+        "action": "Chuyển focus tới control tiếp theo."
+      }
+    ],
+    "notes": [
+      "Children dạng chữ cung cấp tên truy cập. iconOnly cần aria-label.",
+      "aria-pressed lộ trạng thái bật hoặc tắt. Giữ label ổn định khi trạng thái đổi.",
+      "Button mặc định type=\"button\" và không submit form của nó.",
+      "Truyền size và weight cho mọi icon. Dùng regular khi tắt và có thể dùng fill khi bật."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Định dạng"
+    },
+    {
+      "title": "Được chọn từ đầu"
+    },
+    {
+      "title": "Chỉ icon"
+    },
+    {
+      "title": "Lựa chọn vô hiệu"
+    },
+    {
+      "title": "Icon kèm chữ",
+      "description": "Icon và label ổn định ở cùng nhau khi lựa chọn đổi."
+    },
+    {
+      "title": "Trạng thái icon vô hiệu"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Bật hoặc tắt một lựa chọn, chẳng hạn ghim một mục hoặc áp dụng nhấn mạnh.",
+      "Giữ một hành động toolbar ở trạng thái chọn cho đến khi người dùng tắt."
+    ],
+    "whenNot": [
+      "Hành động không có trạng thái bật được giữ. Dùng Button.",
+      "Cài đặt được submit trong form. Dùng Switch.",
+      "Các lựa chọn liên quan. Dùng ToggleGroup."
+    ]
+  }
+}

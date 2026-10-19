@@ -1,0 +1,76 @@
+{
+  "name": "pagination",
+  "card": "Chuyển giữa các trang. Thành phần: Pagination với page, pageCount, siblingCount và getHref (link) hoặc onPageChange (button); hoặc PaginationContent, PaginationItem, PaginationLink, PaginationPrevious, PaginationNext, PaginationEllipsis cho bố cục riêng của bạn.",
+  "description": "Chuyển giữa các trang của một danh sách hoặc table dài: Previous, các số trang quanh trang hiện tại, Next. Các trang là link thật khi có URL (getHref), hoặc button gọi onPageChange. Chúng trông như Button nhỏ: ghost, và secondary cho trang hiện tại.",
+  "props": {
+    "page": "Đặt trên Pagination. Trang hiện tại, bắt đầu từ 1.",
+    "pageCount": "Đặt trên Pagination. Có bao nhiêu trang.",
+    "onPageChange": "Đặt trên Pagination. Được gọi với trang cần tới, khi các trang là button.",
+    "siblingCount": "Đặt trên Pagination. Số trang hiện ở mỗi bên của trang hiện tại. Trang đầu và trang cuối luôn hiện.",
+    "getHref": "Đặt trên Pagination. Trả về URL của một trang: (page) => `?page=${page}`. Với prop này, các trang là link thật, nên mở được trong tab mới và hoạt động không cần JavaScript.",
+    "isActive": "Đặt trên PaginationLink trong bố cục riêng của bạn. Đánh dấu trang hiện tại."
+  },
+  "slots": {},
+  "anatomy": {
+    "root": "Pagination: một nav tên Pagination. Khi có page và pageCount thì vẽ mọi phần bên dưới; khi có children thì chứa PaginationContent riêng của bạn.",
+    "content": "PaginationContent: hàng các item, gap-xs, có xuống dòng.",
+    "item": "PaginationItem: một slot trong hàng.",
+    "link": "PaginationLink: một trang, một Button ghost sm rộng ít nhất bằng chiều cao, với chữ số tabular. Trang hiện tại là secondary.",
+    "step": "PaginationPrevious và PaginationNext: các Button ghost sm với caret 16px và chữ Previous và Next.",
+    "ellipsis": "PaginationEllipsis: Tabler DotsThree, 16px, thay cho các trang bị bỏ.",
+    "hitArea": "::before trong suốt trên mọi link, không bao giờ nhỏ hơn size-target-min."
+  },
+  "guidelines": {
+    "do": [
+      "Cho các trang một URL bằng getHref khi danh sách có URL, để một trang chia sẻ và tải lại được.",
+      "Đặt nó dưới danh sách mà nó phân trang, và chuyển focus lên đầu danh sách sau khi đổi trang.",
+      "Nêu có bao nhiêu kết quả ở gần danh sách, không chỉ số lượng trang.",
+      "Khi trang kế tải từ server, đổi trang trong một transition (useTransition) và giữ các hàng hiện tại trên màn hình bằng Table pending, thay vì làm trống danh sách."
+    ],
+    "dont": [
+      "Đừng dùng cho các bước của một flow.",
+      "Đừng phân trang một danh sách ngắn; hiện cả danh sách.",
+      "Đừng đổi siblingCount giữa các trang của cùng một danh sách; các link sẽ nhảy."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Đi qua Previous, các trang và Next."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "Tới trang đó (Space chỉ trên button)."
+      }
+    ],
+    "notes": [
+      "nav được đặt tên Pagination. Mỗi trang được đặt tên Page 3, và trang hiện tại mang aria-current=\"page\".",
+      "Trang hiện tại nổi bật nhờ viền và nền, không chỉ nhờ màu.",
+      "Previous ở trang đầu và Next ở trang cuối thì disabled: button nhận disabled, link mất href và nhận aria-disabled.",
+      "Ellipsis mang tính trang trí; các số trang quanh nó cho biết khoảng trống ở đâu.",
+      "Mỗi link trang giữ một vùng chạm size-target-min."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Link",
+      "description": "Mỗi trang có một URL, nên các trang là link thật."
+    },
+    {
+      "title": "Button",
+      "description": "Không có URL: các trang gọi onPageChange."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Chuyển giữa các trang của một danh sách hoặc table dài, khi đã biết tổng số trang.",
+      "Các danh sách mà trang có URL, để một trang chia sẻ và tải lại được."
+    ],
+    "whenNot": [
+      "Một danh sách ngắn. Hiện cả danh sách.",
+      "Các bước của một flow.",
+      "Các mục của cùng một trang. Dùng Tabs."
+    ]
+  }
+}

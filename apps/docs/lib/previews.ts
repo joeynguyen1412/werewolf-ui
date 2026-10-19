@@ -1,6 +1,7 @@
 // The interactive preview on each component page: controls from the spec's props, a few content
 // controls per component, and a template that turns the current values into one JSX tree. The same
 // tree is rendered and printed, so the code under the preview is always what is on screen.
+import { localizeCode, localizeJsx } from "@/lib/dictionaries/samples"
 import type { Lang } from "@/lib/i18n"
 import { responsiveExamples } from "@/lib/responsive-examples"
 import { pickerCopy } from "@/lib/picker-copy"
@@ -149,7 +150,31 @@ const controlled = (open: AttrValue | undefined) => (open ? { open: { ref: "open
 const hexColor = (digits: string) => `#${digits}`
 const SAMPLE_COLOR = hexColor("7c5cff")
 
-function chartPreview(v: Values): JsxNode {
+const VI_CHART_LABELS = {
+  viewData: "Xem dữ liệu",
+  hideData: "Ẩn dữ liệu",
+  loading: "Đang cập nhật dữ liệu",
+  empty: "Không có dữ liệu",
+  missing: "Thiếu giá trị",
+  unobserved: "Chưa quan sát",
+  invalid: "Dữ liệu chart không hợp lệ",
+  noSeries: "Không có chuỗi nào hiện",
+  zeroTotal: "Tổng bằng 0",
+  value: "Giá trị",
+  total: "Tổng",
+  cohortSize: "Cỡ cohort",
+  conversion: "Chuyển đổi",
+  share: "Tỷ lệ",
+  coverage: "Độ phủ",
+  start: "Bắt đầu",
+  end: "Kết thúc",
+  status: "Trạng thái",
+  point: "Điểm",
+  less: "Ít hơn",
+  more: "Nhiều hơn",
+}
+
+function chartPreview(v: Values, lang: Lang): JsxNode {
   const type = String(v.type || "line")
   // Props at their spec default are left out, so each chart type keeps its own default (sparkline height,
   // legend and table) and the copied code shows only what was changed.
@@ -159,18 +184,23 @@ function chartPreview(v: Values): JsxNode {
     ...(v.interactive === false ? { interactive: false } : {}), ...(v.pending === true ? { pending: true } : {}),
     ...(v.table && v.table !== "toggle" ? { table: String(v.table) } : {}),
     ...(v.locale && v.locale !== "en" ? { locale: String(v.locale) } : {}), className: "w-full min-w-0" }
+  const labels = lang === "vi" ? {
+    ...VI_CHART_LABELS,
+    ...(type === "uptime" ? { success: "Hoạt động", warning: "Suy giảm", danger: "Ngừng", unknown: "Không rõ", neutral: "Không có trạng thái" } : {}),
+    ...(type === "timeline" ? { success: "Đúng tiến độ", warning: "Có rủi ro", danger: "Bị chặn", neutral: "Không có trạng thái" } : {}),
+  } : undefined
   const ref = (name: string) => ({ ref: name })
-  if (type === "composition" || type === "donut") return el("Chart", { ...common, data: ref("sampleChartParts") })
-  if (type === "funnel") return el("Chart", { ...common, data: ref("sampleFunnelParts") })
-  if (type === "timeline") return el("Chart", { ...common, data: ref("sampleChartRanges"), range: [0, 28], marker: { value: 14, label: "Checkpoint" } })
-  if (type === "cohort") return el("Chart", { ...common, data: ref("sampleChartCohorts"), columns: ref("sampleCohortColumns") })
-  if (type === "uptime") return el("Chart", { ...common, data: ref("sampleChartUptime") })
-  if (type === "activity") return el("Chart", { ...common, data: ref("sampleChartActivity"), ...(Number(v.weekStartsOn) === 1 ? { weekStartsOn: 1 } : {}) })
+  if (type === "composition" || type === "donut") return el("Chart", { ...common, labels, data: ref("sampleChartParts") })
+  if (type === "funnel") return el("Chart", { ...common, labels, data: ref("sampleFunnelParts") })
+  if (type === "timeline") return el("Chart", { ...common, labels, data: ref("sampleChartRanges"), range: [0, 28], marker: { value: 14, label: "Checkpoint" } })
+  if (type === "cohort") return el("Chart", { ...common, labels, data: ref("sampleChartCohorts"), columns: ref("sampleCohortColumns") })
+  if (type === "uptime") return el("Chart", { ...common, labels, data: ref("sampleChartUptime") })
+  if (type === "activity") return el("Chart", { ...common, labels, data: ref("sampleChartActivity"), ...(Number(v.weekStartsOn) === 1 ? { weekStartsOn: 1 } : {}) })
   // Linear positions are plain numbers; the timestamped rows belong to the time scale.
   const linear = v.xScale === "linear" && type !== "sparkline" && !(v.dataset === "signed" && type === "bar")
   const rows = linear ? "sampleLinearRows" : type === "sparkline" ? "sampleChartRows" : v.dataset === "eight" ? "sampleEightRows" : v.dataset === "missing" ? "sampleMissingRows" : v.dataset === "signed" && type === "bar" ? "sampleSignedRows" : "sampleChartRows"
   const series = type === "sparkline" ? "sampleSparkSeries" : v.dataset === "eight" ? "sampleEightSeries" : rows === "sampleSignedRows" ? "sampleSignedSeries" : "sampleChartSeries"
-  return el("Chart", { ...common, data: ref(rows), series: ref(series), axes: v.axes === true, grid: v.grid === true, xScale: String(v.xScale || "category"),
+  return el("Chart", { ...common, labels, data: ref(rows), series: ref(series), axes: v.axes === true, grid: v.grid === true, xScale: String(v.xScale || "category"),
     ...(type === "area" ? { stack: String(v.stack || "none") } : {}),
     ...(type === "bar" ? { orientation: String(v.orientation || "vertical"), layout: String(v.layout || "grouped"), compact: v.compact === true } : {}),
   })
@@ -180,7 +210,7 @@ const TEMPLATES: Record<string, Template> = {
   chart: {
     content: [choice("dataset", ["standard", "missing", "signed", "eight"], "standard")],
     propDefaults: { label: "Weekly activity", height: "256" },
-    build: (_spec, v) => [chartPreview(v)],
+    build: (_spec, v, lang) => [chartPreview(v, lang)],
   },
   "context-menu": {
     content: [choice("items", ["actions", "checkbox", "radio"], "actions")],
@@ -1051,9 +1081,10 @@ const TEMPLATES: Record<string, Template> = {
     content: [toggle("icons", false), toggle("descriptions", false)],
     replaces: ["steps", "current", "onStepSelect"],
     propDefaults: { current: "1" },
-    build: (spec, v) => [
+    build: (spec, v, lang) => [
       el("Stepper", {
         ...propAttrs(spec, v, ["steps", "current", "onStepSelect"]),
+        ...(lang === "vi" ? { statusLabels: { completed: "đã xong", current: "bước hiện tại", upcoming: "chưa tới", error: "có lỗi", goBack: "quay lại bước này" } } : {}),
         steps: {
           ref: v.icons === true
             ? (v.descriptions === true ? "detailedIconSteps" : "iconSteps")
@@ -1404,7 +1435,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
 export function previewTree(spec: ComponentSpec, values: Values, lang: Lang = "en"): JsxNode[] {
   const t = TEMPLATES[spec.name]
   if (!t) throw new Error(`no preview template for ${spec.name}`)
-  return responsiveExamples(t.build(spec, values, lang))
+  return localizeJsx(responsiveExamples(t.build(spec, values, lang)), lang)
 }
 
 // Native HTML enums (button and input type, reading direction) change behavior, not looks, so Variants skips them.
@@ -1469,8 +1500,10 @@ function stepsDeclaration(name: string, steps: SampleStep[]): string {
   return [`const ${name} = [`, ...steps.map(step), "]"].join("\n")
 }
 
+const codeNote = (lang: Lang, english: string, vietnamese: string) => (lang === "vi" ? vietnamese : english)
+
 /** The code shown under the preview: imports, any data or state the tree reads, then the JSX. */
-export function previewCode(tree: JsxNode[]): string {
+export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
   const roots = new Set([...refsIn(tree)].map((ref) => ref.split(".")[0]))
   const stepSets = Object.keys(sampleSteps).filter((name) => roots.has(name))
   const stepIcons = stepSets.flatMap((name) => sampleSteps[name].flatMap((step) => (step.icon ? [step.icon] : [])))
@@ -1490,15 +1523,16 @@ export function previewCode(tree: JsxNode[]): string {
       `const openCommand = () => setCommandOpen(true)`,
     ] : []),
     ...(roots.has("noIcon") ? [`const noIcon = null`] : []),
-    ...(roots.has("dismissAlert") ? [`const dismissAlert = () => { /* Remove the alert from application state. */ }`] : []),
-    ...(roots.has("selectCommand") ? [`const selectCommand = (value: string) => { /* Run the selected action. */ }`] : []),
-    ...(roots.has("createProject") ? [`const createProject = () => { /* Create a project in your application. */ }`] : []),
+    ...(roots.has("dismissAlert") ? [`const dismissAlert = () => { /* ${codeNote(lang, "Remove the alert from application state.", "Gỡ alert khỏi state của ứng dụng.")} */ }`] : []),
+    ...(roots.has("selectCommand") ? [`const selectCommand = (value: string) => { /* ${codeNote(lang, "Run the selected action.", "Chạy hành động đã chọn.")} */ }`] : []),
+    ...(roots.has("createProject") ? [`const createProject = () => { /* ${codeNote(lang, "Create a project in your application.", "Tạo project trong ứng dụng của bạn.")} */ }`] : []),
     ...stepSets.map((name) => stepsDeclaration(name, sampleSteps[name])),
-    ...(roots.has("goToStep") ? [`const goToStep = (index: number) => { /* Show that step of the flow. */ }`] : []),
+    ...(roots.has("goToStep") ? [`const goToStep = (index: number) => { /* ${codeNote(lang, "Show that step of the flow.", "Hiện bước đó của luồng.")} */ }`] : []),
   ]
-  return [
+  const source = [
     ...(roots.has("viLocale") ? ['import { vi as viLocale } from "react-day-picker/locale"'] : []),
     ...(usesState ? [roots.has("destination") ? 'import { useState, type MouseEvent } from "react"' : 'import { useState } from "react"'] : []),
     ...importsFor([...namesIn(tree), ...stepIcons]), "", ...chartSampleSetup(roots), ...(setup.length ? [...setup, ""] : []), printJsx(tree),
   ].join("\n")
+  return localizeCode(source, lang)
 }

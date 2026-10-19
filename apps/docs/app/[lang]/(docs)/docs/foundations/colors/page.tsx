@@ -5,6 +5,7 @@ import { Token } from "@/registry/werewolf/ui/token"
 import { readChartHues, readTokenValues } from "@/lib/token-values"
 import { LiveTokenValue } from "@/components/live-token-value"
 import { getDictionary } from "@/lib/dictionaries"
+import { colorCopy } from "@/lib/dictionaries/foundations"
 import { type Lang } from "@/lib/i18n"
 import { pageMetadata } from "@/lib/seo"
 import {
@@ -15,8 +16,6 @@ import {
   groupColorTokens,
   hueRows,
   swatchKind,
-  COLOR_NOTES as NOTES,
-  type ColorGroup,
 } from "@/lib/color-groups"
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -75,13 +74,13 @@ function Pair({ token }: { token: string }) {
   )
 }
 
-function TokenTable({ tokens, values }: { tokens: string[]; values: Values }) {
+function TokenTable({ tokens, values, tokenLabel, modesLabel }: { tokens: string[]; values: Values; tokenLabel: string; modesLabel: string }) {
   return (
     <table className="w-full table-fixed border-collapse text-left text-sm">
       <thead>
         <tr className="border-b border-border text-text-tertiary">
-          <th scope="col" className={`w-1/2 font-regular ${cellPad}`}>Token</th>
-          <th scope="col" className={`font-regular ${cellPad}`}>Light / Dark</th>
+          <th scope="col" className={`w-1/2 font-regular ${cellPad}`}>{tokenLabel}</th>
+          <th scope="col" className={`font-regular ${cellPad}`}>{modesLabel}</th>
         </tr>
       </thead>
       <tbody>
@@ -144,23 +143,29 @@ function Matrix({ label, rows, columns, values }: { label: string; rows: string[
   )
 }
 
-export default function ColorsPage() {
+export default async function ColorsPage({ params }: { params: Promise<{ lang: string }> }) {
+  const lang = (await params).lang as Lang
+  const copy = colorCopy[lang]
   const values: Values = { light: readTokenValues("light"), dark: readTokenValues("dark") }
   const groups = groupColorTokens(Object.keys(values.dark))
   const hues = hueRows(readChartHues())
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-3xl px-xl py-2xl">
       <header className="flex flex-col gap-md border-b border-border pb-2xl">
-        <h1 className="text-heading-1">Colors</h1>
+        <h1 className="text-heading-1">{getDictionary(lang).nav.colors}</h1>
         <p className="max-w-prose text-body text-text-secondary">
-          Each token is named for its job, like <Token swatch="var(--color-background-surface)" className="font-mono">background-surface</Token> or{" "}
-          <Token swatch="var(--color-text-secondary)" className="font-mono">text-secondary</Token>. It has one value for light mode and one for
-          dark, so a component that uses it follows the theme on its own.
+          {lang === "vi" ? "Mỗi token đặt tên theo việc nó làm, như" : "Each token is named for its job, like"}{" "}
+          <Token swatch="var(--color-background-surface)" className="font-mono">background-surface</Token>{" "}
+          {lang === "vi" ? "hay" : "or"}{" "}
+          <Token swatch="var(--color-text-secondary)" className="font-mono">text-secondary</Token>.{" "}
+          {lang === "vi"
+            ? "Mỗi token có một giá trị cho chế độ sáng và một cho chế độ tối, nên component dùng nó sẽ tự theo theme."
+            : "It has one value for light mode and one for dark, so a component that uses it follows the theme on its own."}
         </p>
-        <nav aria-label="Color groups" className="flex flex-wrap gap-sm text-sm">
+        <nav aria-label={copy.groupsLabel} className="flex flex-wrap gap-sm text-sm">
           {groups.map(({ group }) => (
             <a key={group} href={`#${slug(group)}`} className="rounded-element px-sm py-xs text-text-secondary outline-hidden hover:overlay-hover focus-visible:focus-ring">
-              {group}
+              {copy.groups[group]}
             </a>
           ))}
         </nav>
@@ -169,16 +174,16 @@ export default function ColorsPage() {
       {groups.map(({ group, tokens }) => (
         <section key={group} id={slug(group)} aria-labelledby={`${slug(group)}-title`} className="flex scroll-mt-24 flex-col gap-lg">
           <div className="flex flex-col gap-xs">
-            <h2 id={`${slug(group)}-title`} className="text-heading-2">{group}</h2>
-            <p className="max-w-prose text-sm leading-5 text-text-secondary">{NOTES[group]}</p>
+            <h2 id={`${slug(group)}-title`} className="text-heading-2">{copy.groups[group]}</h2>
+            <p className="max-w-prose text-sm leading-5 text-text-secondary">{copy.notes[group]}</p>
           </div>
           <div className="overflow-x-auto rounded-container border border-border">
             {group === "Hues" ? (
-              <Matrix label="Hue" rows={hues} columns={HUE_COLUMNS} values={values} />
+              <Matrix label={copy.hue} rows={hues} columns={HUE_COLUMNS} values={values} />
             ) : group === "Status" ? (
-              <Matrix label="Status" rows={[...STATUSES]} columns={STATUS_COLUMNS} values={values} />
+              <Matrix label={copy.status} rows={[...STATUSES]} columns={STATUS_COLUMNS} values={values} />
             ) : (
-              <TokenTable tokens={tokens} values={values} />
+              <TokenTable tokens={tokens} values={values} tokenLabel={copy.token} modesLabel={copy.modes} />
             )}
           </div>
         </section>

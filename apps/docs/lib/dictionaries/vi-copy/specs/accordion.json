@@ -1,0 +1,83 @@
+{
+  "name": "accordion",
+  "card": "Các phần mở tại chỗ. Accordion (type single hoặc multiple, collapsible, headingLevel), AccordionItem, AccordionTrigger, AccordionContent.",
+  "description": "Một chồng các phần mở tại chỗ, từng phần một hoặc nhiều phần: câu hỏi và câu trả lời, nhóm cài đặt, chi tiết dài. Mỗi phần là một hàng gồm tiêu đề và caret xoay, với đường kẻ bên dưới.",
+  "props": {
+    "type": "Đặt trên Accordion. single mở một phần mỗi lần; multiple cho phép nhiều phần cùng mở, cho cài đặt mà người dùng so sánh.",
+    "collapsible": "Đặt trên Accordion, cùng type single. Phần đang mở đóng lại khi nhấn lại tiêu đề.",
+    "defaultValue": "Đặt trên Accordion. Value của phần mở ở lần render đầu (một mảng value khi type multiple).",
+    "value": "Đặt trên Accordion. Phần đang mở, khi bạn điều khiển nó. Ghép với onValueChange.",
+    "onValueChange": "Đặt trên Accordion. Được gọi với value đang mở (hoặc các value) khi một phần mở hoặc đóng.",
+    "headingLevel": "Đặt trên Accordion. Cấp heading của mọi tiêu đề: thấp hơn một cấp so với heading mà accordion nằm dưới.",
+    "disabled": "Đặt trên AccordionItem, hoặc trên Accordion cho mọi phần. Tiêu đề không nhấn được và mờ đi."
+  },
+  "slots": {
+    "item": "Một AccordionItem cho mỗi phần, mỗi cái có value riêng, một AccordionTrigger và một AccordionContent."
+  },
+  "anatomy": {
+    "root": "Accordion: một cột rộng bằng phần tử cha.",
+    "item": "AccordionItem: một phần, có đường kẻ bên dưới.",
+    "trigger": "AccordionTrigger: hàng tiêu đề, một button bên trong heading. Cao ít nhất bằng control md, chữ medium 14px, caret ở cuối.",
+    "icon": "Tabler ChevronDown, 16px, secondary, ở cuối tiêu đề; xoay nửa vòng khi mở.",
+    "content": "AccordionContent: phần mở ra, chữ secondary 14px.",
+    "body": "Khối có padding bên trong content, pb-md, để không có gì hiện trong lúc nó lớn lên."
+  },
+  "guidelines": {
+    "do": [
+      "Viết tiêu đề để người dùng lướt tìm: một câu hỏi, hoặc tên của một nhóm cài đặt.",
+      "Đặt headingLevel thấp hơn một cấp so với heading mà accordion nằm dưới.",
+      "Dùng type multiple khi người dùng so sánh các phần cạnh nhau."
+    ],
+    "dont": [
+      "Đừng giấu thứ mọi người cần; để nó trên trang.",
+      "Đừng dùng nó để chuyển giữa các chế độ xem của cùng nội dung; dùng Tabs.",
+      "Đừng đặt accordion bên trong một phần accordion."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Space, Enter",
+        "action": "Mở hoặc đóng phần đang focus."
+      },
+      {
+        "keys": "ArrowDown, ArrowUp",
+        "action": "Chuyển focus tới tiêu đề phần tiếp theo hoặc trước đó."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Chuyển focus tới tiêu đề phần đầu hoặc cuối."
+      },
+      {
+        "keys": "Tab",
+        "action": "Chuyển từ tiêu đề vào nội dung đang mở, rồi đi tiếp."
+      }
+    ],
+    "notes": [
+      "Mỗi tiêu đề là một button có aria-expanded bên trong heading thật, mặc định h3; đặt headingLevel để khớp outline của trang.",
+      "Phần đang mở là một region được đặt tên theo tiêu đề.",
+      "Caret chỉ để trang trí; aria-expanded cho biết phần có đang mở hay không.",
+      "Nó mở bằng giãn ngắn và mờ dần chỉ khi người dùng cho phép chuyển động, và đóng theo chiều ngược như vậy (ease-exit); khi giảm chuyển động thì chỉ mờ dần."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Câu hỏi"
+    },
+    {
+      "title": "Nhiều phần mở",
+      "description": "type multiple giữ mọi phần người dùng đã mở."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Trang dài gồm câu hỏi và câu trả lời, hoặc nhóm cài đặt mà người dùng mở từng phần một.",
+      "Chi tiết hầu hết mọi người bỏ qua, giữ trên trang cho người cần."
+    ],
+    "whenNot": [
+      "Chuyển giữa các chế độ xem của cùng nội dung. Dùng Tabs.",
+      "Nội dung mọi người đều cần. Để nó trên trang, mở sẵn.",
+      "Một phần nằm trong phần accordion khác."
+    ]
+  }
+}

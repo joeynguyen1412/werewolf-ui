@@ -1,0 +1,79 @@
+{
+  "name": "date-picker",
+  "card": "Trigger trông như một field, mở Calendar trong Popover, để chọn một ngày trong form. Cùng các prop value như Calendar, thêm placeholder và modal.",
+  "description": "Trigger trông như một field, mở Calendar trong popover, để chọn một ngày hoặc một khoảng ngày trong form. Nó nhận cùng các prop value như Calendar.",
+  "props": {
+    "mode": "single chọn một Date; range chọn ngày đầu và ngày cuối ({ from, to }) rồi đóng khi cả hai đã được chọn.",
+    "value": "Date đã chọn, hoặc ở mode range thì khoảng đã chọn ({ from, to }), khi bạn kiểm soát nó. undefined tường minh thì xóa lựa chọn; bỏ value thì dùng trạng thái nội bộ. Ghép với onValueChange.",
+    "defaultValue": "Date, hoặc ở mode range thì khoảng, được chọn ở lần render đầu, khi bạn không kiểm soát nó.",
+    "onValueChange": "Được gọi với Date đã chọn, hoặc undefined khi người dùng bỏ chọn. Ở mode range chỉ với một khoảng đủ, hoặc undefined khi một khoảng một ngày bị xóa.",
+    "disabled": "true thì vô hiệu trigger; một hàm nhận một Date và vô hiệu từng ngày trong Calendar, chẳng hạn cuối tuần hoặc ngày đã qua.",
+    "minDate": "Không ngày nào trước Date này được chọn hoặc được điều hướng tới.",
+    "maxDate": "Không ngày nào sau Date này được chọn hoặc được điều hướng tới.",
+    "locale": "Một đối tượng date-fns Locale cho chữ trên trigger và tên tháng, tên ngày trong tuần của Calendar. Mặc định là enUS.",
+    "weekStartsOn": "Ngày đầu tuần trong Calendar: 0 Chủ nhật hoặc 1 Thứ hai. Theo locale khi không được đặt.",
+    "numberOfMonths": "Số tháng Calendar hiện, cạnh nhau từ sm và xếp chồng khi dưới sm. Dùng hai cho các khoảng thường sang tháng khác.",
+    "captionLayout": "Truyền cho Calendar. dropdown là một select tháng và một select năm. dropdown-months và dropdown-years hiện một select và để phần kia là chữ. label là tháng và năm dưới dạng chữ. Với select năm và không có minDate hoặc maxDate, các năm chạy từ 100 năm trước hôm nay đến 100 năm sau.",
+    "rangeStartLabel": "Mode range. Được thêm vào tên truy cập của ngày bắt đầu trong Calendar; dịch nó theo locale.",
+    "rangeEndLabel": "Mode range. Được thêm vào tên truy cập của ngày kết thúc trong Calendar; dịch nó theo locale.",
+    "placeholder": "Chữ hiện trong trigger khi chưa chọn ngày. Nó cũng đặt tên dialog khi không có aria-label.",
+    "modal": "Popover đang mở có chặn tương tác với phần còn lại của trang hay không."
+  },
+  "slots": {},
+  "anatomy": {
+    "root": "Button trigger: cùng vẻ field như Input md.",
+    "icon": "Icon Tabler Calendar trang trí ở đầu, 16px, màu phụ.",
+    "label": "Ngày đã chọn, định dạng long; ở mode range thì hai đầu ở định dạng medium, nối bằng en dash (một ngày nếu khoảng chỉ có một ngày); hoặc placeholder bằng chữ phụ.",
+    "content": "Popover chứa một Calendar."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng DatePicker trong form, cạnh các field Input với cùng size md.",
+      "Đặt tên bằng một Label trỏ tới id của nó, và mô tả bằng aria-describedby, như mọi field.",
+      "Vô hiệu những ngày không bao giờ chọn được, chẳng hạn ngày đã qua hoặc ngày đóng, ngoài minDate và maxDate."
+    ],
+    "dont": [
+      "Đừng dùng nó khi ngày là cả màn hình; đặt một Calendar trên trang.",
+      "Đừng đặt chữ dài trong trigger; nó hiện một ngày đã định dạng hoặc một khoảng.",
+      "Đừng dùng nó cho ngày người dùng nhớ rõ, chẳng hạn ngày sinh; một Input nhanh hơn."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Space, Enter",
+        "action": "Trên trigger, mở popover và focus vào ngày đã chọn, hoặc hôm nay."
+      },
+      {
+        "keys": "Escape",
+        "action": "Đóng popover và trả focus về trigger. Ở mode range, ngày đầu không có ngày cuối thì bị bỏ và value không đổi."
+      }
+    ],
+    "notes": [
+      "Trigger mở một dialog được đặt tên bằng aria-label hoặc placeholder; bên trong, lưới Calendar giữ mô hình bàn phím riêng.",
+      "Một ngày được chọn thì đóng dialog và focus trở về trigger.",
+      "Ở mode range, popover giữ một bản nháp: nó vẫn mở sau ngày đầu và chỉ gửi onValueChange với một khoảng đủ (rồi đóng), hoặc với undefined khi người dùng xóa một khoảng một ngày. Value của form không bao giờ chỉ có ngày đầu. Đóng khi chỉ có ngày đầu thì bỏ ngày đó.",
+      "Trigger nhận id, aria-label và aria-describedby, nên một Label và một gợi ý có thể đặt tên và mô tả nó như mọi field."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Trong form",
+      "description": "Trigger có vẻ field, và lưới mở trong popover."
+    },
+    {
+      "title": "Ngày đặt chỗ",
+      "description": "Một khoảng trên hai tháng. Popover vẫn mở sau ngày nhận phòng và đóng sau ngày trả phòng."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Chọn một ngày trong form, cạnh các field khác, với cùng vẻ field như Input.",
+      "Giới hạn lựa chọn ở những ngày thật, với các ngày disabled hoặc một ngày sớm nhất và một ngày muộn nhất."
+    ],
+    "whenNot": [
+      "Cả một tháng trên trang khi ngày là mục đích của màn hình. Dùng Calendar.",
+      "Nhập ngày bằng chữ, chẳng hạn ngày sinh mà người dùng nhớ rõ. Dùng Input."
+    ]
+  }
+}

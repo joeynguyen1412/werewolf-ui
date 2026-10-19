@@ -1,0 +1,79 @@
+{
+  "name": "popover",
+  "card": "Một panel neo vào trigger, cho form ngắn, bộ lọc hoặc link chia sẻ. Thành phần: Popover, PopoverTrigger, PopoverContent, PopoverAnchor, PopoverClose. Content nhận side, align và sideOffset.",
+  "description": "Panel nhỏ neo vào button mở nó, cho nội dung người dùng thao tác mà không rời trang: một form ngắn, bộ lọc, một link chia sẻ. Panel nằm trên bề mặt raised, có border và shadow medium, và đóng khi Escape, khi nhấn ra ngoài hoặc khi nhấn trigger.",
+  "props": {
+    "open": "Đặt trên Popover. Có đang mở hay không, khi bạn điều khiển. Ghép với onOpenChange.",
+    "defaultOpen": "Đặt trên Popover. Mở ở lần render đầu, khi bạn không điều khiển.",
+    "onOpenChange": "Đặt trên Popover. Được gọi với true hoặc false khi mở hoặc đóng (trigger, Escape, nhấn ra ngoài, PopoverClose).",
+    "modal": "Đặt trên Popover. true giữ focus bên trong và ẩn phần còn lại của trang khỏi công nghệ hỗ trợ cho đến khi đóng. Để false cho panel mà người dùng làm việc ngay cạnh.",
+    "side": "Đặt trên PopoverContent. Cạnh của trigger mà panel mở về. Lật khi không đủ chỗ.",
+    "align": "Đặt trên PopoverContent. Cách căn với trigger dọc theo cạnh đó. Dùng start hoặc end khi trigger nằm gần một mép.",
+    "sideOffset": "Đặt trên PopoverContent. Khoảng cách giữa trigger và panel, tính bằng px. 4 là spacing-xs."
+  },
+  "slots": {
+    "trigger": "PopoverTrigger với asChild bọc một Button.",
+    "content": "PopoverContent với một heading hoặc một aria-label, và các control."
+  },
+  "anatomy": {
+    "root": "Popover. Giữ trạng thái mở; bản thân không render gì.",
+    "trigger": "PopoverTrigger: button mở panel, thường là một Button với asChild.",
+    "content": "PopoverContent: panel. Nền raised, border, radius-container, shadow-med, px-lg py-md, rộng 288px và không bao giờ rộng hơn màn hình trừ spacing-sm mỗi bên.",
+    "anchor": "PopoverAnchor (tùy chọn): một phần tử khác để định vị panel theo.",
+    "close": "PopoverClose (tùy chọn): một button bên trong để đóng, chẳng hạn Done."
+  },
+  "guidelines": {
+    "do": [
+      "Giữ ngắn: vài control, một link để sao chép, một bộ lọc.",
+      "Cho panel một heading, hoặc một aria-label khi không có heading.",
+      "Áp thay đổi ngay, hoặc đóng bằng một button PopoverClose chẳng hạn Done."
+    ],
+    "dont": [
+      "Đừng đặt một danh sách hành động vào panel; dùng DropdownMenu.",
+      "Đừng dùng cho form dài hoặc thứ người dùng không được mất khi nhấn ra ngoài; dùng Dialog.",
+      "Đừng mở khi hover; dùng Tooltip cho một gợi ý."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Space, Enter",
+        "action": "Trên trigger: mở hoặc đóng popover. Focus chuyển tới phần tử focus được đầu tiên bên trong, hoặc tới panel."
+      },
+      {
+        "keys": "Tab",
+        "action": "Đi qua các control bên trong. Với modal, focus ở lại bên trong; nếu không, focus có thể rời, và popover vẫn mở."
+      },
+      {
+        "keys": "Escape",
+        "action": "Đóng popover và trả focus về trigger."
+      }
+    ],
+    "notes": [
+      "Trigger nhận aria-expanded và aria-controls, và panel là một dialog. Đặt tên bằng aria-label hoặc aria-labelledby khi không có heading.",
+      "Nhấn ra ngoài thì đóng. Đặt những gì người dùng không được mất (input chưa lưu) vào Dialog.",
+      "Không dùng cho danh sách hành động: đó là DropdownMenu, có ngữ nghĩa menu và các phím mũi tên.",
+      "Không dùng cho gợi ý khi hover: đó là Tooltip, không chứa control."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Link chia sẻ"
+    },
+    {
+      "title": "Sát một mép",
+      "description": "align end giữ panel trên màn hình khi trigger nằm ở bên phải của một toolbar."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Vài control cạnh button mở chúng: một link chia sẻ, bộ lọc, một thiết lập nhanh.",
+      "Nội dung người dùng thao tác mà không rời trang, đóng khi Escape hoặc nhấn ra ngoài."
+    ],
+    "whenNot": [
+      "Một danh sách hành động. Dùng DropdownMenu.",
+      "Một gợi ý khi hover hoặc focus, không có control. Dùng Tooltip.",
+      "Một form dài, hoặc input người dùng không được mất khi nhấn ra ngoài. Dùng Dialog."
+    ]
+  }
+}
