@@ -86,9 +86,7 @@ type OtpInputProps = Omit<
     value?: string
     /** Initial code value for the uncontrolled input. */
     defaultValue?: string
-    /** Called with the filtered code on every change. */
     onValueChange?: (value: string) => void
-    /** Called once each time the code reaches full length while the user types. */
     onComplete?: (value: string) => void
     /** Marks the field invalid: every slot takes the danger border, the input sets aria-invalid. */
     invalid?: boolean
@@ -175,7 +173,6 @@ function OtpInput({
         }}
         onFocus={(event) => {
           setFocused(true)
-          // Keep the caret at the end, so typing always fills the next slot, wherever the user clicks.
           const end = event.target.value.length
           event.target.setSelectionRange(end, end)
           onFocus?.(event)
