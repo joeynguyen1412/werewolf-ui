@@ -18,15 +18,31 @@ const EASES = [
   { token: "ease-exit", className: "ease-exit" },
 ]
 
-export function MotionDemo() {
+export function MotionDemo({
+  play,
+  caption,
+  pressMe,
+  pressLead,
+  pressWith,
+  pressAnd,
+  pressTail,
+}: {
+  play: string
+  caption: string
+  pressMe: string
+  pressLead: string
+  pressWith: string
+  pressAnd: string
+  pressTail: string
+}) {
   const [moved, setMoved] = React.useState(false)
   return (
     <div className="flex flex-col gap-lg">
       <div className="flex items-center gap-md">
         <Button variant="secondary" size="sm" onClick={() => setMoved((m) => !m)}>
-          Play
+          {play}
         </Button>
-        <span className="text-sm text-text-secondary">Each dot travels the same distance with one duration and one easing.</span>
+        <span className="text-sm text-text-secondary">{caption}</span>
       </div>
       {/* The dots travel translate-x-32, so each track keeps room for that on a phone and the table scrolls instead. */}
       <div className="overflow-x-auto">
@@ -64,12 +80,12 @@ export function MotionDemo() {
         </table>
       </div>
       <div className="flex items-center gap-md text-sm leading-5 text-text-secondary">
-        <Button>Press me</Button>
+        <Button>{pressMe}</Button>
         <span>
-          Press feedback: <Token className="font-mono">scale-pressed</Token> with{" "}
-          <Token className="font-mono">duration-fast</Token> and{" "}
-          <Token className="font-mono">ease-standard</Token>, plus the pressed overlay. No movement under
-          reduced motion.
+          {pressLead} <Token className="font-mono">scale-pressed</Token> {pressWith}{" "}
+          <Token className="font-mono">duration-fast</Token> {pressAnd}{" "}
+          <Token className="font-mono">ease-standard</Token>
+          {pressTail}
         </span>
       </div>
     </div>

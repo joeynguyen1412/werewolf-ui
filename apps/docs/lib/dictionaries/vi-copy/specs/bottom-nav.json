@@ -1,0 +1,90 @@
+{
+  "name": "bottom-nav",
+  "card": "Thanh điều hướng mobile có tên, với các link, count tùy chọn và trạng thái đang chọn.",
+  "description": "Thanh điều hướng capsule nổi ở dưới md, với 3 đến 5 đích cấp cao nhất. Bề mặt glass nằm trên safe area phía dưới, cách một khoảng nhỏ. Nhãn hiện theo mặc định và có thể ẩn khỏi mắt bằng showLabels. Nó tách khỏi Sidebar: app có cả hai thì tự render item của mình trong từng cái. Viewport của trang cần viewport-fit=cover.",
+  "props": {
+    "label": "Trên BottomNav: tên truy cập của landmark điều hướng. Trên BottomNavItem: chữ đích bắt buộc, hiện trừ khi showLabels là false.",
+    "countLabel": "Đặt tên cho item đang hiện count, thay tên truy cập của nó: (label, count) => `{label}, {count} new` theo mặc định. Tiếng Việt: `{label}, {count} mục mới`. Tùy chọn.",
+    "value": "Trên BottomNav: href của đích đang active, thường do router của ứng dụng cung cấp. Được ưu tiên hơn prop active của item. BottomNav không đổi nó khi nhấn.",
+    "href": "Trên BottomNavItem: URL đích và id để chọn. Bắt buộc kể cả khi có asChild.",
+    "icon": "Trên BottomNavItem: icon thường, 20px.",
+    "activeIcon": "Trên BottomNavItem: icon filled cho trạng thái active. Cung cấp variant filled khớp với icon thường, ở 20px.",
+    "active": "Trên BottomNavItem: đánh dấu đích này là hiện tại khi BottomNav không có value. Việc chọn vẫn dùng điều hướng link bình thường.",
+    "count": "Trên BottomNavItem: count lớn hơn không thêm một badge và đặt tên count qua countLabel. Count bằng không và count âm bị ẩn.",
+    "asChild": "Trên BottomNavItem: render hành vi link đích lên child duy nhất của nó.",
+    "onClick": "Trên BottomNavItem: handler click của link native. Dùng điều hướng của ứng dụng hoặc preventDefault() cho bản demo tại chỗ.",
+    "showLabels": "Trên BottomNav: hiện nhãn đích dưới icon. Đặt false để ẩn nhãn khỏi mắt nhưng vẫn giữ tên cho mọi link với công nghệ hỗ trợ."
+  },
+  "slots": {
+    "children": "3 đến 5 BottomNavItem với href, icon, activeIcon và label, cộng count và active tùy chọn."
+  },
+  "anatomy": {
+    "root": "Lớp bọc định vị fixed, trong suốt, ẩn từ md trở lên, với padding safe-area theo chiều ngang và phía dưới. Khoảng trống quanh capsule không chặn sự kiện pointer.",
+    "item": "Một link đích rộng bằng nhau: icon 20px trên nhãn font-size-xs, với pill chọn bo tròn và cao ít nhất size-element-xl.",
+    "icon": "Icon outline 20px, được thay bằng activeIcon filled bắt buộc khi được chọn.",
+    "label": "Chữ đích, ẩn khỏi mắt khi showLabels là false. Nhãn hiện mà dài thì bị cắt cụt.",
+    "badge": "Badge đếm danger solid tùy chọn trên icon, với text-on-danger.",
+    "list": "Capsule nổi căn giữa trên material-thin, với chiều rộng panel tối đa, góc rounded-full, padding bên trong và đổ bóng.",
+    "indicator": "Một pill bo tròn trượt giữa các đích cùng rộng trong duration-medium. Nó đổi kích thước theo thanh; khi giảm chuyển động, việc chọn đổi mà không di chuyển."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng 3 đến 5 đích với nhãn ngắn.",
+      "Đệm nội dung trang để thanh không bao giờ che hàng cuối.",
+      "Trong các demo nhúng này, relative md:block giữ thanh bên trong ô của nó và vẫn thấy trên desktop. Bỏ các class demo đó cho thanh mobile fixed trong một ứng dụng.",
+      "Dùng route hiện tại làm value, hoặc đặt active trên một item. Component không sở hữu trạng thái điều hướng.",
+      "Giữ nhãn hiện với các đích chưa quen. Chỉ đặt showLabels={false} khi icon đã quen; luôn cung cấp label của từng item.",
+      "Chừa chỗ dưới nội dung trang cho chiều cao capsule, khoảng hở phía dưới và inset của safe-area.",
+      "Cung cấp activeIcon filled cho mọi đích. Mỗi ví dụ nhúng dùng lựa chọn cục bộ riêng và một canvas mobile 393px; cuộn canvas theo chiều ngang khi ô tài liệu hẹp hơn."
+    ],
+    "dont": [
+      "Đừng đặt action (Tạo, Chia sẻ) vào thanh; dùng một Button.",
+      "Đừng hiện nó cạnh một Sidebar đang mở."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển giữa các đích (link), theo thứ tự."
+      },
+      {
+        "keys": "Enter",
+        "action": "Đi theo link."
+      }
+    ],
+    "notes": [
+      "Một landmark nav được đặt tên bởi label. Item là link, không phải tab: không có role tab và không roving bằng phím mũi tên.",
+      "Item đang active có aria-current=\"page\" và dùng icon Filled (DESIGN 9.1).",
+      "Nhãn hiện theo mặc định. Với showLabels=false, nhãn vẫn có cho công nghệ hỗ trợ qua chữ ẩn khỏi mắt.",
+      "Badge đếm thêm số của nó vào tên truy cập, qua countLabel."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Ba đích"
+    },
+    {
+      "title": "Năm đích"
+    },
+    {
+      "title": "Route hiện tại"
+    },
+    {
+      "title": "Phần tử link tùy chỉnh"
+    },
+    {
+      "title": "Chỉ icon",
+      "description": "Ẩn nhãn nhìn thấy nhưng vẫn giữ tên đích cho công nghệ hỗ trợ."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện một danh sách ngắn các đích cấp cao nhất ở dưới màn hình nhỏ."
+    ],
+    "whenNot": [
+      "Đặt các action như Tạo hoặc Chia sẻ vào điều hướng. Dùng Button.",
+      "Hiện cùng thanh đó cạnh một Sidebar đang thấy."
+    ]
+  }
+}

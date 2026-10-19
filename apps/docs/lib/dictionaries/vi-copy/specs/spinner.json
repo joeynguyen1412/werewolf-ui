@@ -1,0 +1,56 @@
+{
+  "name": "spinner",
+  "card": "Một cung quay cho việc không biết độ dài, kèm label giấu khỏi mắt. size: sm, md, lg. tone: secondary, accent, current.",
+  "description": "Một cung quay cho thấy việc đang chạy khi không biết lượng: đang tải một danh sách, đang kiểm tra một giá trị. Tên được trình đọc màn hình đọc và không bao giờ hiện.",
+  "props": {
+    "size": "sm (16px) trong control sm và md; md (20px) trong control lg; lg (24px) khi đứng một mình trong vùng đang tải.",
+    "tone": "secondary trên surface; accent khi spinner là thứ chính trên màn hình; current lấy màu chữ xung quanh, như label bên trong một Button.",
+    "label": "Việc gì đang tải, cho trình đọc màn hình: Đang tải bình luận. Không bao giờ hiện."
+  },
+  "slots": {},
+  "anatomy": {
+    "root": "Hộp inline cỡ icon, dùng màu icon.",
+    "icon": "Tabler Loader2: 16px (sm), 20px (md) hoặc 24px (lg). Nó quay khi có motion-safe.",
+    "label": "Chữ giấu khỏi mắt, đặt tên việc đang tải."
+  },
+  "guidelines": {
+    "do": [
+      "Đặt tên việc đang tải trong label: Đang tải bình luận.",
+      "Đặt spinner ở chỗ nội dung sẽ xuất hiện, để mắt đã ở đó khi nội dung tới.",
+      "Dùng tone current bên trong control, để nó lấy màu chữ của control."
+    ],
+    "dont": [
+      "Đừng dùng khi biết lượng việc, như một lần tải lên. Dùng Progress.",
+      "Đừng dùng cho cả trang hoặc danh sách mà bạn biết bố cục. Dùng Skeleton.",
+      "Đừng hiện nhiều spinner cho một việc."
+    ]
+  },
+  "a11y": {
+    "keyboard": [],
+    "notes": [
+      "Root là một vùng status, và label (mặc định Đang tải) là chữ giấu khỏi mắt của vùng. Đặt tên việc đang tải: Đang tải bình luận.",
+      "Cung chỉ để trang trí (aria-hidden); label mang nghĩa.",
+      "Nó chỉ quay khi người dùng cho phép chuyển động. Dưới prefers-reduced-motion thì đứng yên, và label vẫn nói việc đang xảy ra.",
+      "Gỡ spinner khi việc xong, và chỉ chuyển focus tới kết quả nếu người dùng đã yêu cầu việc đó."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Đang tải một danh sách"
+    },
+    {
+      "title": "Đứng một mình",
+      "description": "lg và accent khi spinner là thứ duy nhất trong vùng."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Cho thấy việc đang chạy khi không biết độ dài: đang tải bình luận, đang kiểm tra một giá trị.",
+      "Một vùng nhỏ hoặc một control đang chờ, đúng chỗ kết quả sẽ hiện."
+    ],
+    "whenNot": [
+      "Việc đã biết lượng, như một lần tải lên. Dùng Progress.",
+      "Một trang hoặc danh sách mà bạn biết bố cục trong lúc tải. Dùng Skeleton."
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "name": "dropdown-menu",
+  "card": "Menu các hành động phía sau một button. DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem (destructive, inset, leadingIcon, shortcut, asChild), DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuGroup, DropdownMenuPortal.",
+  "description": "Danh sách hành động phía sau một button: Đổi tên, Nhân bản, Xóa. Nó mở trên bề mặt raised, các mục có chiều cao và vẻ như option của Select, và đi bằng các phím mũi tên. Mục có thể mang icon đầu và một shortcut, bật hoặc tắt lựa chọn, hoặc chọn một trong nhiều.",
+  "props": {
+    "open": "Đặt trên DropdownMenu. Nó có đang mở hay không, khi bạn kiểm soát nó. Ghép với onOpenChange.",
+    "defaultOpen": "Đặt trên DropdownMenu. Mở nó ở lần render đầu, khi bạn không kiểm soát nó.",
+    "onOpenChange": "Đặt trên DropdownMenu. Được gọi với true hoặc false khi nó mở hoặc đóng.",
+    "modal": "Đặt trên DropdownMenu. true giữ phần còn lại của trang ngoài tầm (không hover, không cuộn) khi menu đang mở.",
+    "side": "Đặt trên DropdownMenuContent. Phía của trigger mà nó mở vào. Nó lật khi không đủ chỗ.",
+    "align": "Đặt trên DropdownMenuContent. start căn menu với mép đầu của trigger; end cho trigger ở cuối một hàng.",
+    "sideOffset": "Đặt trên DropdownMenuContent. Khoảng cách giữa trigger và menu, tính bằng px. 4 là spacing-xs.",
+    "loop": "Đặt trên DropdownMenuContent. Các phím mũi tên quay từ mục cuối về mục đầu.",
+    "destructive": "Đặt trên DropdownMenuItem. Chữ danger cho hành động xóa hoặc không hoàn tác được. Xác nhận bằng AlertDialog.",
+    "disabled": "Đặt trên một mục. Nó không được tô sáng hoặc chạy, và các phím mũi tên bỏ qua nó.",
+    "inset": "Đặt trên DropdownMenuItem hoặc DropdownMenuLabel. Căn label thẳng với các mục có icon hoặc dấu check.",
+    "leadingIcon": "Đặt trên DropdownMenuItem. Icon trang trí 16px trước label: <IconPencil size={16} />.",
+    "shortcut": "Đặt trên DropdownMenuItem. Shortcut bàn phím ở cuối: ⌘D. Ứng dụng tự xử lý phím.",
+    "asChild": "Đặt trên DropdownMenuItem. Render phần tử con (một link) thành mục, cho hành động sang trang khác. leadingIcon và shortcut không áp dụng; đặt icon bên trong link."
+  },
+  "slots": {
+    "trigger": "DropdownMenuTrigger với asChild bọc một Button.",
+    "content": "DropdownMenuContent với một DropdownMenuItem cho mỗi hành động, theo thứ tự người dùng cần, các mục destructive để cuối. Nhóm menu dài bằng DropdownMenuLabel và DropdownMenuSeparator."
+  },
+  "anatomy": {
+    "root": "DropdownMenuItem: một hành động. Chiều cao control md (32px với chuột, 36px với cảm ứng), góc trong, chữ primary 14px, icon đầu bằng màu icon primary, overlay hover trung tính khi được tô sáng. destructive đổi chữ và icon sang màu chữ danger.",
+    "destructive": "Một DropdownMenuItem destructive (destructive): chữ danger trên cùng hàng trung tính và cùng kiểu tô sáng. Các class nằm trên mục.",
+    "destructiveIcon": "Icon đầu của mục destructive, bằng màu chữ danger (không có token icon danger).",
+    "menu": "DropdownMenu. Giữ trạng thái mở; bản thân không render gì.",
+    "trigger": "DropdownMenuTrigger: button mở menu, thường là một Button với asChild.",
+    "content": "DropdownMenuContent: danh sách nổi trên bề mặt raised, rộng ít nhất 192px, cùng bề mặt như danh sách của Select. Nó cuộn khi cao hơn màn hình trừ spacing-sm ở trên và dưới.",
+    "icon": "Icon đầu của một mục (leadingIcon), icon Tabler, 16px.",
+    "indicator": "Dấu check của DropdownMenuCheckboxItem (Tabler check, 16px) hoặc chấm 6px của DropdownMenuRadioItem, trước label.",
+    "groupLabel": "DropdownMenuLabel: tiêu đề của một nhóm, nhỏ hơn mục một bậc, bằng chữ phụ.",
+    "separator": "DropdownMenuSeparator: một đường xuyên suốt menu, giữa hai nhóm.",
+    "shortcut": "DropdownMenuShortcut: một Kbd nhỏ gọn ở cuối hàng, với kiểu chữ UI. Nó là gợi ý; ứng dụng xử lý các phím."
+  },
+  "guidelines": {
+    "do": [
+      "Mở đầu mỗi mục bằng một động từ: Đổi tên, Nhân bản, Xóa.",
+      "Đặt hành động destructive cuối cùng, sau một separator, và xác nhận chúng bằng AlertDialog.",
+      "Đặt tên trigger chỉ có icon bằng aria-label, chẳng hạn Hành động khác."
+    ],
+    "dont": [
+      "Đừng dùng nó để chọn một giá trị trong form; dùng Select.",
+      "Đừng đặt field hoặc control khác vào nó; dùng Popover.",
+      "Đừng giấu cách duy nhất để làm một hành động thường gặp trong menu; cho nó một Button."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Space, Enter, ArrowDown",
+        "action": "Trên trigger: mở menu và focus vào mục đầu."
+      },
+      {
+        "keys": "ArrowUp, ArrowDown",
+        "action": "Di chuyển giữa các mục, bỏ qua mục disabled. Khi có loop, nó quay từ mục cuối về mục đầu."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Focus vào mục đầu hoặc mục cuối."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "Chạy mục và đóng menu. Trên mục checkbox hoặc radio, bật nó hoặc chọn nó."
+      },
+      {
+        "keys": "Escape",
+        "action": "Đóng menu và trả focus về trigger."
+      },
+      {
+        "keys": "A letter",
+        "action": "Focus vào mục kế tiếp có label bắt đầu bằng chữ đó."
+      }
+    ],
+    "notes": [
+      "Trigger nhận aria-haspopup và aria-expanded; danh sách là một menu gồm menuitem, menuitemcheckbox và menuitemradio.",
+      "Đặt tên trigger chỉ có icon bằng aria-label: Hành động khác.",
+      "Mục destructive nói thứ nó xóa (Xóa dự án) và mở một AlertDialog; chữ danger không phải cảnh báo duy nhất.",
+      "Chữ shortcut được đọc cùng label. Ứng dụng tự xử lý shortcut; menu chỉ hiện nó.",
+      "Tiêu đề nhóm (DropdownMenuLabel) không focus được."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Hành động"
+    },
+    {
+      "title": "Nhóm và lựa chọn",
+      "description": "Mục checkbox bật hoặc tắt một lựa chọn; các mục radio chọn một. Trong ứng dụng, ghép checked với onCheckedChange và value với onValueChange."
+    },
+    {
+      "title": "Link",
+      "description": "asChild biến một link thành mục, cho hành động sang trang khác."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Nhiều hành động trên một mục, phía sau một button: Đổi tên, Nhân bản, Xóa.",
+      "Các lựa chọn bật hoặc tắt, hoặc một trong nhiều, trong thanh công cụ hoặc header."
+    ],
+    "whenNot": [
+      "Chọn một giá trị trong form. Dùng Select.",
+      "Field hoặc các control khác. Dùng Popover.",
+      "Hành động chính của một màn hình, hoặc cách duy nhất để làm một hành động thường gặp. Dùng Button."
+    ]
+  }
+}

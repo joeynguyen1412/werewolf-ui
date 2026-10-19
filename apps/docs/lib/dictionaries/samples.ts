@@ -1,0 +1,119 @@
+import type { Lang } from "@/lib/i18n"
+import type { AttrValue, JsxElement, JsxNode } from "@/lib/jsx-lite"
+import samples from "./vi-copy/samples.json"
+
+const viSamples = samples as Record<string, string>
+
+const TEXT_ATTRS = new Set([
+  "placeholder",
+  "title",
+  "label",
+  "description",
+  "content",
+  "emptyText",
+  "aria-label",
+  "alt",
+  "triggerLabel",
+  "removeLabel",
+  "tooltipLabel",
+  "itemLabel",
+  "valueText",
+  "rangeStartLabel",
+  "rangeEndLabel",
+])
+
+const PREFIXES: [string, string][] = [
+  ["Actions for ", "Thao tác cho "],
+  ["More actions for ", "Thêm thao tác cho "],
+]
+
+export function sampleText(text: string, lang: Lang = "vi"): string {
+  if (lang !== "vi") return text
+  if (text.startsWith("data:") || text.includes("base64,")) return text
+  if (viSamples[text]) return viSamples[text]
+  for (const [prefix, next] of PREFIXES) {
+    if (text.startsWith(prefix)) return next + text.slice(prefix.length)
+  }
+  return text
+}
+
+/** Translate string values inside preview data (chart labels, sample names) when the page is Vietnamese. */
+export function localizeData<T>(value: T, lang: Lang): T {
+  if (lang !== "vi") return value
+  return walk(value) as T
+}
+
+function walk(value: unknown): unknown {
+  if (typeof value === "string") return sampleText(value)
+  if (typeof value !== "object" || value == null) return value
+  if (Array.isArray(value)) return value.map(walk)
+  if ("$$typeof" in value) return value
+  const proto = Object.getPrototypeOf(value)
+  if (proto !== Object.prototype && proto !== null) return value
+  const out: Record<string, unknown> = {}
+  for (const [key, child] of Object.entries(value as Record<string, unknown>)) out[key] = walk(child)
+  return out
+}
+
+/** Translate text-control defaults. Select values and switches stay the coded value. */
+export function localizeValues(
+  values: Record<string, string | boolean>,
+  controls: { name: string; kind: string }[],
+  lang: Lang
+): Record<string, string | boolean> {
+  if (lang !== "vi") return values
+  const text = new Set(controls.filter((control) => control.kind === "text").map((control) => control.name))
+  const out = { ...values }
+  for (const name of text) {
+    const value = out[name]
+    if (typeof value === "string") out[name] = sampleText(value)
+  }
+  return out
+}
+
+export function localizeJsx(nodes: JsxNode[], lang: Lang): JsxNode[] {
+  if (lang !== "vi") return nodes
+  return nodes.map(localizeNode)
+}
+
+function localizeNode(node: JsxNode): JsxNode {
+  if (node.type === "text") return { type: "text", value: sampleText(node.value) }
+  const props: Record<string, AttrValue> = {}
+  for (const [key, value] of Object.entries(node.props)) props[key] = localizeAttr(key, value)
+  return { type: "element", name: node.name, props, children: node.children.map(localizeNode) }
+}
+
+const TEXT_ARRAY_ATTRS = new Set(["thumbLabels"])
+
+function localizeAttr(key: string, value: AttrValue): AttrValue {
+  if (typeof value === "string" && TEXT_ATTRS.has(key)) return sampleText(value)
+  if (Array.isArray(value) && TEXT_ARRAY_ATTRS.has(key)) return value.map((item) => (typeof item === "string" ? sampleText(item) : item))
+  if (typeof value === "object" && value && "type" in value && (value as JsxElement).type === "element") return localizeNode(value as JsxElement)
+  if (typeof value === "object" && value && !Array.isArray(value) && !("ref" in value) && !("type" in value)) {
+    const out: Record<string, string | number | boolean> = {}
+    for (const [childKey, child] of Object.entries(value)) {
+      out[childKey] = typeof child === "string" && (childKey === "label" || TEXT_ATTRS.has(childKey)) ? sampleText(child) : child
+    }
+    return out
+  }
+  return value
+}
+
+/** Replace quoted sample strings and text nodes in example code, leaving the rest of the source as it is. */
+export function localizeCode(code: string, lang: Lang): string {
+  if (lang !== "vi") return code
+  const quoted = code.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, (literal) => {
+    const quote = literal[0]
+    const inner = literal.slice(1, -1)
+    const next = sampleText(inner)
+    return next === inner ? literal : quote + next + quote
+  })
+  return quoted.replace(/>([^<{][^<]*)</g, (full, text: string) => {
+    const leading = text.match(/^\s*/)?.[0] ?? ""
+    const trailing = text.match(/\s*$/)?.[0] ?? ""
+    const core = text.trim()
+    if (!core) return full
+    const next = sampleText(core)
+    return next === core ? full : `>${leading}${next}${trailing}<`
+  })
+}

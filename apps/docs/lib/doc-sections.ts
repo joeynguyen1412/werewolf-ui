@@ -40,7 +40,7 @@ export function sectionsFor(spec: ComponentSpec, titles: Record<SectionId, strin
   }
   const children: Partial<Record<SectionId, DocSection["children"]>> = {
     variants: enums.map(([name]) => ({ id: variantId(name), title: name })),
-    examples: spec.examples.map((e) => ({ id: exampleId(e.title), title: e.title })),
+    examples: spec.examples.map((e) => ({ id: exampleId(e.anchor ?? e.title), title: e.title })),
   }
   return (Object.keys(SECTION_TITLES) as SectionId[])
     .filter((id) => shown[id])

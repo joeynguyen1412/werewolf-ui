@@ -37,7 +37,7 @@ export type ComponentSpec = {
   /** State selectors the component places on its root or on repeated state-owning parts. */
   stateAttributes?: Record<string, string>
   guidelines?: { do?: string[]; dont?: string[] }
-  examples: { title: string; description?: string; code: string }[]
+  examples: { title: string; description?: string; code: string; /** English title, so Vietnamese pages keep the same anchor. */ anchor?: string }[]
 }
 
 export type Binding = { scope: string; state?: string; part: string; property: string; token: string; className: string }

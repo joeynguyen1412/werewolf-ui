@@ -1,0 +1,66 @@
+{
+  "name": "skeleton",
+  "card": "Một khối xám giữ chỗ cho nội dung trong lúc tải. shape: text, circular, rectangular. Bị ẩn với trình đọc màn hình; đặt aria-busy trên vùng đang tải.",
+  "description": "Một khối xám giữ chỗ cho nội dung trong lúc tải, đúng hình và đúng cỡ của thứ sẽ thay nó: một dòng chữ, một avatar, một control, một ảnh. Khối nhấp, trừ khi người dùng yêu cầu giảm chuyển động.",
+  "props": {
+    "shape": "text đứng thay một dòng chữ xung quanh; circular cho một avatar; control cho một Button, Input hoặc Select; rectangular cho một ảnh hoặc một khối media.",
+    "size": "Chỉ circular và control. circular lấy size của Avatar (24, 32, 40px; Avatar không có xl, nên xl là vòng lg 40px); control lấy chiều cao element, nên khớp control cùng size.",
+    "width": "Chiều rộng cho giá trị chỉ biết lúc chạy, như chiều rộng một cột. Nếu không thì đặt class size bằng className (w-48).",
+    "height": "Chiều cao cho giá trị chỉ biết lúc chạy. Nếu không thì đặt class size bằng className (h-24). Khi có lines, đây là chiều cao của mỗi dòng.",
+    "lines": "Chỉ text: bấy nhiêu dòng trong một cột, dòng cuối ngắn hơn, như cuối một đoạn. className và width đặt trên cột.",
+    "label": "Chỉ SkeletonGroup: thứ trình đọc màn hình nghe trong lúc vùng đang tải."
+  },
+  "slots": {},
+  "anatomy": {
+    "root": "Khối với nền xám nhạt. text là hộp cao một dòng (line height của font size đó), với một thanh cao một em ở giữa và góc inner; circular là vòng tròn cỡ Avatar; control là khối cỡ control (chiều cao element, góc element); rectangular hết chiều rộng, tỷ lệ 16 trên 9, với góc element.",
+    "bar": "Chỉ text: thanh bên trong hộp dòng, vẽ bằng ::before.",
+    "lines": "Khi có lines: cột giữ các dòng, không có gap, nên cao bằng đúng số dòng thật đó. Dòng cuối rộng hai phần ba.",
+    "group": "SkeletonGroup: vùng đang tải, có aria-busy, và một status polite giấu khỏi mắt đặt cạnh vùng, đọc label."
+  },
+  "guidelines": {
+    "do": [
+      "Khớp bố cục của nội dung sẽ thay nó, để không gì nhảy khi tải xong: dòng chữ cùng font size, control cùng size, cùng góc.",
+      "Dùng lines cho một đoạn: dòng cuối ngắn hơn, như chữ thật.",
+      "Bọc vùng trong SkeletonGroup, hoặc bạn tự đặt aria-busy và một status polite \"Đang tải\".",
+      "Chỉ hiện khi việc tải lâu hơn khoảng 150ms, và giữ ít nhất khoảng 300ms sau khi đã hiện (useSkeletonDelay), để nó không nháy.",
+      "Với một tab, một trang của bảng hoặc một bộ lọc, giữ nội dung trước trên màn hình bằng trạng thái pending thay vì skeleton."
+    ],
+    "dont": [
+      "Đừng dùng cho một hành động chỉ mất một lúc, như đang lưu. Dùng Spinner.",
+      "Đừng dùng khi biết lượng việc, như một lần tải lên. Dùng Progress.",
+      "Đừng đặt chữ, icon hoặc control bên trong.",
+      "Đừng xóa nội dung đã có trên màn hình để hiện skeleton."
+    ]
+  },
+  "a11y": {
+    "keyboard": [],
+    "notes": [
+      "Bị ẩn với trình đọc màn hình (aria-hidden). Vùng đang tải đặt aria-busy=\"true\" và nói \"Đang tải\" trong một status polite; SkeletonGroup làm cả hai. Gỡ cả hai khi nội dung đã vào.",
+      "Nhịp là một vòng opacity canh theo duration-loop, và không chạy khi có prefers-reduced-motion; khối vẫn ở đó.",
+      "Không bao giờ focus được. Control trong vùng đang tải đứng ngoài thứ tự Tab đến khi chúng tồn tại."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Một bình luận đang tải",
+      "description": "Một avatar và hai dòng chữ, theo bố cục của bình luận sẽ thay chúng."
+    },
+    {
+      "title": "Một card đang tải"
+    },
+    {
+      "title": "Một form đang tải",
+      "description": "Một dòng label đúng cỡ của label và một control đúng cỡ của field, để form không dịch khi nội dung tới."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Giữ chỗ cho nội dung mà bạn biết bố cục trong lúc tải: một danh sách bình luận, một card, một hồ sơ.",
+      "Giữ trang không nhảy khi nội dung vào."
+    ],
+    "whenNot": [
+      "Một hành động chỉ mất một lúc, như đang lưu. Dùng Spinner.",
+      "Việc đã biết lượng, như một lần tải lên. Dùng Progress."
+    ]
+  }
+}

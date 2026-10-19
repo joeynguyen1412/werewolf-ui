@@ -45,8 +45,8 @@ test("chart aliases sit together in series order", () => {
   expect(charts).toEqual(Array.from({ length: 8 }, (_, i) => `color-chart-${i + 1}`))
 })
 
-test("page renders a section per group with Token names and both mode values", () => {
-  const html = renderToStaticMarkup(<ColorsPage />)
+test("page renders a section per group with Token names and both mode values", async () => {
+  const html = renderToStaticMarkup(await ColorsPage({ params: Promise.resolve({ lang: "en" }) }))
   for (const g of COLOR_GROUPS) expect(html).toContain(`id="${g.toLowerCase()}"`)
   expect(html).toContain('data-slot="token"')
   expect(html).toContain('data-theme="light"')
@@ -80,10 +80,15 @@ test("swatches sit on the surface the token is used on", async () => {
   expect(swatchKind("color-border")).toEqual({ kind: "fill" })
 })
 
-test("value column is labelled Light / Dark and the intro is our own copy", () => {
-  const html = renderToStaticMarkup(<ColorsPage />)
+test("value column is labelled Light / Dark and the intro is our own copy", async () => {
+  const html = renderToStaticMarkup(await ColorsPage({ params: Promise.resolve({ lang: "en" }) }))
   expect(html).toContain("Light / Dark")
   expect(html).toContain("named for its job")
   expect(html).not.toMatch(/raw hex/i)
   expect((html.match(/>Aa</g) ?? []).length).toBeGreaterThan(9)
+  const vi = renderToStaticMarkup(await ColorsPage({ params: Promise.resolve({ lang: "vi" }) }))
+  expect(vi).toContain("Sáng / Tối")
+  expect(vi).toContain("Mỗi token đặt tên theo việc nó làm")
+  expect(vi).not.toContain("Light / Dark")
+  expect(vi).not.toContain("named for its job")
 })

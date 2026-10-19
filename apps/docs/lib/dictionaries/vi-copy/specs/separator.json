@@ -1,0 +1,65 @@
+{
+  "name": "separator",
+  "card": "Một đường 1px chia nội dung thành các nhóm. orientation: horizontal, vertical. Mặc định để trang trí; decorative={false} biến nó thành separator cho trình đọc màn hình.",
+  "description": "Một đường mỏng chia nội dung thành các nhóm: các phần của một card, các mục trong toolbar, các link trong footer. Mặc định horizontal; vertical giữa các mục trên một hàng. label đặt một chữ ở giữa, như chữ hoặc giữa hai cách đăng nhập.",
+  "props": {
+    "orientation": "horizontal chia nội dung xếp chồng; vertical chia các mục trên một hàng, như các button trên toolbar.",
+    "decorative": "Bị ẩn với trình đọc màn hình. Đặt false khi đường là thứ duy nhất chia hai nhóm.",
+    "label": "Một hay hai chữ ở giữa đường horizontal: hoặc. Giữ ngắn; nhóm cần tên thì dùng heading."
+  },
+  "slots": {},
+  "anatomy": {
+    "root": "Đường: viền 1px màu divider, viền trên khi horizontal (hết chiều rộng) và viền phía đầu khi vertical (hết chiều cao của hàng).",
+    "wrapper": "Khi có label: hàng giữ một đường mỗi bên label, gap-md. Hàng nhận role và className của root.",
+    "line": "Khi có label: mỗi đường là viền trên màu divider, chia nhau chiều rộng còn lại.",
+    "label": "Khi có label: chữ secondary 14px ở giữa, trên một dòng."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng khoảng cách trước; thêm separator khi chỉ khoảng cách không cho thấy một nhóm kết thúc ở đâu.",
+      "Chừa chỗ hai bên bằng gap của phần tử cha, lớn hơn một bậc so với gap bên trong mỗi nhóm."
+    ],
+    "dont": [
+      "Đừng đặt separator dưới mọi hàng của danh sách hoặc bảng; các hàng có viền riêng.",
+      "Đừng dùng để khung nội dung cả bốn phía; đó là Card.",
+      "Đừng dùng làm heading. label là một chữ như hoặc; nhóm cần tên thì dùng heading."
+    ]
+  },
+  "a11y": {
+    "keyboard": [],
+    "notes": [
+      "Mặc định để trang trí: trình đọc màn hình bỏ qua, vì heading và danh sách đã cho biết nhóm bắt đầu ở đâu.",
+      "Đặt decorative={false} khi đường là thứ duy nhất chia hai nhóm; nó trở thành separator, và đường vertical nói hướng bằng aria-orientation.",
+      "Khi có label, chữ được đọc ở chỗ nó đứng. Để đường có label vẫn decorative: role separator giấu chữ bên trong khỏi trình đọc màn hình.",
+      "Separator không bao giờ focus được và không nhận phím."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Giữa các phần"
+    },
+    {
+      "title": "Trên một hàng",
+      "description": "Vertical, giữa các link. Đường kéo dài bằng chiều cao của hàng."
+    },
+    {
+      "title": "Có label",
+      "description": "Chữ hoặc giữa hai cách đăng nhập. label được đọc ở chỗ nó đứng."
+    },
+    {
+      "title": "Được trình đọc màn hình đọc",
+      "description": "Không có gì khác chia hai nhóm này, nên đường là một separator."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Chia nội dung thành các nhóm ở chỗ chỉ khoảng cách không cho thấy một nhóm kết thúc đâu: các phần của một card, các nhóm mục menu.",
+      "Chia các mục trên một hàng, như link trong footer hoặc button trong toolbar."
+    ],
+    "whenNot": [
+      "Khung nội dung cả bốn phía. Dùng Card.",
+      "Một đường dưới mọi hàng của danh sách hoặc bảng; các hàng có viền riêng.",
+      "Đặt tên một nhóm. Viết một heading."
+    ]
+  }
+}

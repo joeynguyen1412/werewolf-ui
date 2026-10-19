@@ -1,0 +1,78 @@
+{
+  "name": "hover-card",
+  "card": "Nội dung xem trước chỉ đọc, mở khi hover hoặc focus bàn phím trên một link.",
+  "description": "Card xem trước mở khi hover hoặc focus bàn phím trên một link (một người dùng, một repository, một mục) và hiện thêm về đích. Người dùng chuột nhìn thấy màn hình nhận được bản xem trước; link vẫn hoạt động khi đứng một mình. Dùng Tooltip cho nhãn ngắn, Popover cho nội dung mở bằng click và chứa control.",
+  "props": {
+    "open": "Trạng thái mở khi controlled.",
+    "defaultOpen": "Trạng thái mở ban đầu.",
+    "onOpenChange": "Được gọi khi mở hoặc đóng.",
+    "openDelay": "Số mili giây trước khi mở.",
+    "closeDelay": "Số mili giây trước khi đóng.",
+    "side": "Trên HoverCardContent: cạnh ưu tiên; lật khi không đủ chỗ.",
+    "align": "Trên HoverCardContent: căn dọc theo trigger.",
+    "sideOffset": "Trên HoverCardContent: khoảng cách từ trigger, tính bằng px.",
+    "asChild": "Trên HoverCardTrigger: gắn hành vi hover và focus lên một phần tử con là link thật. Dùng true cho Link hoặc a.",
+    "alignOffset": "Trên HoverCardContent: độ lệch dọc theo trục căn, tính bằng px.",
+    "avoidCollisions": "Trên HoverCardContent: dịch hoặc lật bản xem trước để giữ trong viewport.",
+    "collisionPadding": "Trên HoverCardContent: khoảng cách tối thiểu tới mép viewport, tính bằng px."
+  },
+  "slots": {
+    "trigger": "Link mở card.",
+    "content": "Nội dung xem trước: Avatar, tên, văn bản ngắn, Metadata."
+  },
+  "anatomy": {
+    "root": "HoverCard: giữ trạng thái mở, không render gì.",
+    "trigger": "HoverCardTrigger: một link, thường là Link với asChild.",
+    "content": "HoverCardContent: card nổi chỉ đọc, rộng 320px theo mặc định, trên lớp xếp chồng popover."
+  },
+  "guidelines": {
+    "do": [
+      "Giữ nội dung chỉ đọc.",
+      "Nở từ phía trigger (origin theo cạnh), thoát bằng animate-exit-scale."
+    ],
+    "dont": [
+      "Đừng đặt button hoặc form bên trong; dùng Popover.",
+      "Đừng dùng trên button; chỉ dùng cho link."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Focus trên trigger mở card sau openDelay; rời focus thì đóng sau closeDelay."
+      },
+      {
+        "keys": "Escape",
+        "action": "Đóng card; focus giữ trên trigger."
+      }
+    ],
+    "notes": [
+      "Nội dung mang tính bổ sung: không nằm trong thứ tự tab và không được là đường dẫn duy nhất tới một hành động.",
+      "Trigger là một link thật; card không đổi tên của link. Đặt thông tin thiết yếu trong văn bản của link.",
+      "Trên cảm ứng không có hover: một lần chạm đi theo link và card không mở.",
+      "Card giữ mở khi con trỏ di từ trigger vào trong card."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Xem trước người dùng"
+    },
+    {
+      "title": "Xem trước dự án"
+    },
+    {
+      "title": "Độ trễ ngắn",
+      "description": "Card mở sau 200ms và đóng sau 100ms. Một lần chạm trên cảm ứng vẫn đi theo link."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện chi tiết chỉ đọc về một người hoặc một mục được link khi người dùng chuột hover hoặc người dùng bàn phím focus vào đó.",
+      "Giữ link hữu ích trên cảm ứng, nơi một lần chạm đi tới đích mà không mở bản xem trước."
+    ],
+    "whenNot": [
+      "Nhãn ngắn cho một control. Dùng Tooltip.",
+      "Một panel có button, field hoặc control khác. Dùng Popover."
+    ]
+  }
+}

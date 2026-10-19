@@ -1,0 +1,88 @@
+{
+  "name": "radio-group",
+  "card": "Một lựa chọn trong số vài phương án. RadioGroup với RadioGroupItem, mỗi item có label và description tùy chọn. orientation: vertical, horizontal. Nhóm cần aria-labelledby hoặc aria-label.",
+  "description": "Một lựa chọn trong số vài phương án mà người dùng so sánh cạnh nhau. Mỗi phương án là vòng tròn 16px, label đứng sau và description tùy chọn nằm dưới label; phương án đã chọn tô bằng accent và hiện một chấm on-accent.",
+  "props": {
+    "orientation": "Đặt trên RadioGroup. vertical cho phương án có description hoặc label dài; horizontal cho hai hoặc ba phương án ngắn. Phím mũi tên đi theo hướng này.",
+    "defaultValue": "Đặt trên RadioGroup. Giá trị được chọn ở lần render đầu, khi bạn không kiểm soát nó. Chọn một mặc định hợp lý khi đã có.",
+    "value": "Đặt trên RadioGroup. Giá trị đã chọn, khi bạn kiểm soát nó. Đi cùng onValueChange.",
+    "onValueChange": "Đặt trên RadioGroup. Được gọi với value của phương án vừa chọn.",
+    "disabled": "Trên RadioGroup thì tắt mọi phương án và làm mờ label; trên một RadioGroupItem thì chỉ phương án đó.",
+    "required": "Đặt trên RadioGroup. Phải chọn một phương án thì mới gửi được form.",
+    "name": "Đặt trên RadioGroup. Tên trong form; form gửi giá trị đã chọn dưới tên này.",
+    "label": "Đặt trên RadioGroupItem. Tên nhìn thấy, sau vòng tròn. Nhấn vào tên thì chọn phương án.",
+    "description": "Đặt trên RadioGroupItem. Dòng thứ hai dưới label: phương án này nghĩa là gì. Cần label."
+  },
+  "slots": {
+    "items": "Hai đến năm RadioGroupItem, mỗi item có value và label."
+  },
+  "anatomy": {
+    "root": "RadioGroup: các phương án trong một cột (gap-md), hoặc trong một hàng xuống dòng (gap-x-lg, gap-y-md).",
+    "item": "RadioGroupItem: vòng tròn 16px, viền control trên nền sunken. Khi đã chọn, accent tô kín đến mép.",
+    "indicator": "Chấm trong vòng tròn đã chọn: 6px, màu icon on-accent (::after của indicator ở currentColor).",
+    "hitArea": "::before trong suốt, căn giữa vòng tròn, không nhỏ hơn size-target-min (24px với chuột, 44px với cảm ứng).",
+    "row": "Khi có label: hàng giữ vòng tròn, rồi Label và description, gap-sm. Dùng chung với Checkbox và Switch.",
+    "label": "Khi có label: một Label sau vòng tròn, thẳng hàng với vòng tròn ở dòng đầu.",
+    "description": "Khi có description: chữ secondary 14px dưới label, gap-xs."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng cho hai đến năm phương án mà người dùng cần thấy và so sánh cùng lúc.",
+      "Đặt một tiêu đề nhìn thấy phía trên nhóm và trỏ aria-labelledby vào tiêu đề đó.",
+      "Chọn một mặc định khi có một phương án là lựa chọn thường dùng.",
+      "Thêm description khi riêng label không nói phương án nghĩa là gì."
+    ],
+    "dont": [
+      "Đừng dùng cho hơn năm phương án; dùng Select.",
+      "Đừng dùng để bật hoặc tắt một cài đặt; dùng Switch.",
+      "Đừng dùng để chọn nhiều phương án; dùng Checkbox."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Đưa focus vào nhóm, tới phương án đã chọn (hoặc phương án đầu), rồi đưa focus ra khỏi nhóm. Cả nhóm là một tab stop."
+      },
+      {
+        "keys": "Arrow keys",
+        "action": "Chuyển tới phương án kế hoặc phương án trước và chọn nó, quay từ phương án cuối về phương án đầu."
+      },
+      {
+        "keys": "Space",
+        "action": "Chọn phương án đang focus khi chưa chọn phương án nào."
+      }
+    ],
+    "notes": [
+      "Đặt tên nhóm: aria-labelledby với id của tiêu đề nhìn thấy phía trên, hoặc aria-label. Type bắt buộc một trong hai.",
+      "Đặt tên mỗi phương án bằng prop label; nhấn vào label thì chọn phương án. description liên kết bằng aria-describedby và được đọc sau tên.",
+      "Nhóm disabled làm mờ mọi label; phím mũi tên bỏ qua phương án disabled.",
+      "Trong form, một input ẩn mang name và giá trị đã chọn.",
+      "Phương án đã chọn khác các phương án còn lại ở cả chấm lẫn phần tô, nên lựa chọn không bao giờ chỉ dựa vào màu."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Mặc định",
+      "description": "Một tiêu đề nhìn thấy đặt tên nhóm qua aria-labelledby."
+    },
+    {
+      "title": "Phương án ngắn trên một hàng"
+    },
+    {
+      "title": "Một phương án disabled",
+      "description": "Phím mũi tên bỏ qua phương án đó."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Chọn đúng một trong hai đến năm phương án mà người dùng cần thấy và so sánh cùng lúc, như một gói.",
+      "Phương án cần một dòng thứ hai để nói chúng nghĩa là gì."
+    ],
+    "whenNot": [
+      "Hơn năm phương án, hoặc phương án người dùng đã biết, như một quốc gia. Dùng Select.",
+      "Bật hoặc tắt một cài đặt. Dùng Switch.",
+      "Chọn nhiều phương án. Dùng Checkbox."
+    ]
+  }
+}

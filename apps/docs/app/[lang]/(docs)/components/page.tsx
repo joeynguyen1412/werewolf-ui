@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { format, getDictionary } from "@/lib/dictionaries"
+import { componentBlurb } from "@/lib/dictionaries/localize-spec"
 import type { Lang } from "@/lib/i18n"
 import { components } from "@/lib/nav"
 import { pageMetadata } from "@/lib/seo"
@@ -29,7 +30,10 @@ export default async function ComponentsIndexPage({ params }: Props) {
         <h1 className="text-heading-1">{dict.header.components}</h1>
         <p className="text-text-secondary">{format(dict.index.intro, { count: components.length })}</p>
       </header>
-      <ComponentCards lang={lang} />
+      <ComponentCards
+        lang={lang}
+        descriptions={Object.fromEntries(components.map((c) => [c.name, componentBlurb(c.name, lang, c.description)]))}
+      />
     </main>
   )
 }

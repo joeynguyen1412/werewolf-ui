@@ -2,7 +2,7 @@ import type { Lang } from "@/lib/i18n"
 import { readTokenValues } from "@/lib/token-values"
 import { iconographyDoc } from "./iconography"
 import { installationDoc } from "./installation"
-import { designSkillDoc, parseSkill } from "./skill"
+import { designSkillDoc, skillFor } from "./skill"
 import { typographyDoc } from "./typography"
 import type { Doc } from "./types"
 
@@ -19,7 +19,7 @@ export function loadDoc(slug: DocSlug, lang: Lang): Doc {
     case "design-skill":
       return designSkillDoc(lang)
     case "typography":
-      return typographyDoc(lang, readTokenValues("dark"), parseSkill())
+      return typographyDoc(lang, readTokenValues("dark"), skillFor(lang))
     case "iconography":
       return iconographyDoc(lang)
   }

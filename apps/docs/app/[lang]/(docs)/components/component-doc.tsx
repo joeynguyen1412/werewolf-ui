@@ -12,6 +12,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import type { ComponentSpec } from "@/lib/spec"
 import { exampleId, sectionsFor, variantId, type SectionId } from "@/lib/doc-sections"
 import { usage } from "@/lib/usage"
+import { localizeCode, localizeData, localizeValues, sampleText } from "@/lib/dictionaries/samples"
 import { responsiveExamples } from "@/lib/responsive-examples"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
@@ -42,19 +43,33 @@ const anchorClassName = "scroll-mt-[calc(var(--site-header-height,8rem)+var(--si
 const DocText = React.createContext(getDictionary("en").componentDoc)
 const useText = () => React.useContext(DocText)
 const DocLang = React.createContext<Lang>("en")
-/** The label for a coded value in the page language: the translation, else PREVIEW_LABELS. */
+const DocUsage = React.createContext<{ when: string[]; whenNot: string[] } | null>(null)
+/** The label for a coded value in the page language: the translation, else PREVIEW_LABELS, then sample copy. */
 function usePreviewLabel() {
-  const labels = previewLabels[React.useContext(DocLang)]
-  return (component: string, prop: string, value: string) =>
-    labels[component]?.[prop]?.[value] ?? optionLabel(component, prop, value)
+  const lang = React.useContext(DocLang)
+  const labels = previewLabels[lang]
+  return (component: string, prop: string, value: string) => {
+    const label = labels[component]?.[prop]?.[value] ?? optionLabel(component, prop, value)
+    return label ? sampleText(label, lang) : label
+  }
 }
 
-export function ComponentDoc({ spec, lang = "en" }: { spec: ComponentSpec; lang?: Lang }) {
+export function ComponentDoc({
+  spec,
+  lang = "en",
+  usage: usageText,
+}: {
+  spec: ComponentSpec
+  lang?: Lang
+  usage?: { when: string[]; whenNot: string[] }
+}) {
   const dict = getDictionary(lang)
   const sections = sectionsFor(spec, dict.componentDoc.sections)
   const shown = new Set(sections.map((s) => s.id))
+  const pageUsage = usageText ?? usage[spec.name] ?? { when: [], whenNot: [] }
   return (
     <DocLang.Provider value={lang}>
+    <DocUsage.Provider value={pageUsage}>
     <DocText.Provider value={dict.componentDoc}>
       <div className="mx-auto flex max-w-6xl gap-2xl px-md py-2xl md:px-xl">
         <main className="flex min-w-0 flex-1 flex-col gap-3xl">
@@ -64,7 +79,7 @@ export function ComponentDoc({ spec, lang = "en" }: { spec: ComponentSpec; lang?
           </header>
 
           {shown.has("preview") && <PreviewSection spec={spec} />}
-          {shown.has("usage") && <UsageSection name={spec.name} />}
+          {shown.has("usage") && <UsageSection />}
           {shown.has("variants") && <VariantsSection spec={spec} />}
           {shown.has("examples") && <ExamplesSection spec={spec} />}
           {shown.has("guidelines") && <GuidelinesSection spec={spec} />}
@@ -76,6 +91,7 @@ export function ComponentDoc({ spec, lang = "en" }: { spec: ComponentSpec; lang?
         <OnThisPage sections={sections} label={dict.nav.onThisPage} />
       </div>
     </DocText.Provider>
+    </DocUsage.Provider>
     </DocLang.Provider>
   )
 }
@@ -105,9 +121,9 @@ function ListBlock({ title, items }: { title: string; items: string[] }) {
   )
 }
 
-function UsageSection({ name }: { name: string }) {
+function UsageSection() {
   const t = useText()
-  const { when, whenNot } = usage[name] ?? { when: [], whenNot: [] }
+  const { when, whenNot } = React.useContext(DocUsage) ?? { when: [], whenNot: [] }
   return (
     <Section id="usage">
       <div className="grid gap-xl md:grid-cols-2">
@@ -150,7 +166,7 @@ function VariantGroup({
   const lang = React.useContext(DocLang)
   const variants = React.useMemo(() => variantTrees(spec, prop, lang), [spec, prop, lang])
   const all = variants.flatMap((v) => v.tree)
-  const code = previewCode(all)
+  const code = previewCode(all, lang)
   const id = variantId(prop)
   return (
     <section aria-labelledby={id} className="flex flex-col gap-md">
@@ -174,7 +190,7 @@ function VariantGroup({
                 {/* open is true, so something shown by state (a toast) shows in every cell; dialogs open only on a control. */}
                 {renderJsx(tree, {
                   components: scopeComponents,
-                  values: { ...exampleHandlers, open: true, setOpen: () => {} },
+                  values: { ...localizeData(exampleHandlers, lang), open: true, setOpen: () => {} },
                 })}
               </div>
               <p className="flex items-center gap-sm text-sm">
@@ -234,14 +250,14 @@ function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: st
 
 function PreviewSection({ spec }: { spec: ComponentSpec }) {
   const t = useText()
+  const lang = React.useContext(DocLang)
   const controls = React.useMemo(() => controlsFor(spec), [spec])
-  const defaults = React.useMemo(() => defaultValues(controls), [controls])
+  const defaults = React.useMemo(() => localizeValues(defaultValues(controls), controls, lang), [controls, lang])
   const [values, setValues] = React.useState<Values>(defaults)
   const inactive = inactiveControls(spec.name, values)
-  const lang = React.useContext(DocLang)
   const tree = previewTree(spec, values, lang)
-  const code = previewCode(tree)
-  const example = useExampleValues(true)
+  const code = previewCode(tree, lang)
+  const example = useExampleValues(true, lang)
   // Something shown by state (a toast that closed on its own) shows again when a control changes.
   React.useEffect(() => {
     example.values.setOpen(true)
@@ -402,19 +418,21 @@ function ExamplesSection({ spec }: { spec: ComponentSpec }) {
   return (
     <Section id="examples" className="gap-xl">
       {spec.examples.map((example) => (
-        <ExampleCard key={example.title} title={example.title} description={example.description} code={example.code} />
+        <ExampleCard key={example.anchor ?? example.title} title={example.title} anchor={example.anchor} description={example.description} code={example.code} />
       ))}
     </Section>
   )
 }
 
-function ExampleCard({ title, description, code }: { title: string; description?: string; code: string }) {
+function ExampleCard({ title, anchor, description, code }: { title: string; anchor?: string; description?: string; code: string }) {
   const t = useText()
-  const tree = React.useMemo(() => responsiveExamples(parseJsx(code)), [code])
+  const lang = React.useContext(DocLang)
+  const source = React.useMemo(() => localizeCode(code, lang), [code, lang])
+  const tree = React.useMemo(() => responsiveExamples(parseJsx(source)), [source])
   // Only the bottom-nav canvas is wider than a phone cell; it scales as a whole instead of scrolling.
   const fits = React.useMemo(() => tree.some((n) => n.type === "element" && n.props["data-slot"] === "bottom-nav-preview"), [tree])
-  const example = useExampleValues(true)
-  const id = exampleId(title)
+  const example = useExampleValues(true, lang)
+  const id = exampleId(anchor ?? title)
   return (
     <div className="flex flex-col gap-md">
       <div className="flex flex-col gap-xs">
@@ -423,7 +441,7 @@ function ExampleCard({ title, description, code }: { title: string; description?
         </h3>
         {description && <p className="text-sm text-text-secondary">{description}</p>}
       </div>
-      <DemoCell code={previewCode(tree)} labelledBy={id}>
+      <DemoCell code={previewCode(tree, lang)} labelledBy={id}>
         <div className="flex flex-wrap items-center justify-center gap-md p-md md:p-xl">
           {/* Shown by state, an example (a toast) stays open, so it can be read next to its code. */}
           {(fits ? (

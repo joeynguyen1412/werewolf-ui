@@ -1,0 +1,96 @@
+{
+  "name": "data-trend",
+  "card": "Khối chỉ số với một label, giá trị hiện tại và phần thay đổi. Icon chỉ số tùy chọn và chữ so sánh thêm ngữ cảnh. Trend tự đặt tone: up là success, down là danger và flat là neutral.",
+  "description": "Khối chỉ số với một label, giá trị hiện tại và phần thay đổi. Icon chỉ số tùy chọn và chữ so sánh thêm ngữ cảnh. Trend tự đặt tone: up là success, down là danger và flat là neutral.",
+  "props": {
+    "label": "Tên của chỉ số.",
+    "value": "Giá trị hiện tại, được bên gọi định dạng với tiền tệ, đơn vị và locale của nó.",
+    "leadingIcon": "Icon trang trí tùy chọn, đứng trước label của chỉ số. Truyền icon outline với size={16}.",
+    "trend": "Hướng của thay đổi. Tự đặt tone: up dùng success, down dùng danger và flat dùng neutral. Không có cách ghi đè tone.",
+    "change": "Độ lớn đã định dạng, chẳng hạn 12.5%, 2.4 pts hoặc 240. Icon hướng và chữ truy cập diễn tả hướng của nó.",
+    "comparison": "Khoảng so sánh tùy chọn, chẳng hạn so với tháng trước.",
+    "size": "Cỡ của giá trị hiện tại: heading 3, heading 2 hoặc heading 1. Khối tĩnh này không dùng chiều cao control.",
+    "trendLabels": "Chữ hướng cho trình đọc: up, down và flat. Mặc định: Increased by, Decreased by và No change. Ghi đè từng mục cho locale của bạn."
+  },
+  "slots": {},
+  "anatomy": {
+    "root": "Chồng chỉ số, không có bề mặt card, viền hoặc đổ bóng.",
+    "label": "Tên chỉ số cạnh icon tùy chọn.",
+    "icon": "Icon chỉ số trang trí, tùy chọn, đặt ở đầu, 16px.",
+    "value": "Giá trị hiện tại với chữ số tabular, xuống dòng khi giá trị dài.",
+    "content": "Icon hướng, chữ hướng cho trình đọc và phần thay đổi đã định dạng.",
+    "glyph": "Icon hướng có sẵn, dùng để trang trí, 16px.",
+    "description": "Khoảng so sánh tùy chọn, xuống dòng trên bề mặt hẹp."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng label chỉ số ngắn và ghi đơn vị trong các giá trị đã định dạng.",
+      "Đặt trend thành up, down hoặc flat; màu của nó theo tự động.",
+      "Thêm khoảng so sánh để phần thay đổi có ngữ cảnh.",
+      "Ghép bên trong Card khi cần một bề mặt, hoặc trong một ô bảng.",
+      "Giữ các giá trị đang có vẫn nhìn thấy khi làm mới dữ liệu; dùng Skeleton chỉ cho lần tải đầu."
+    ],
+    "dont": [
+      "Đừng ghi đè màu của trend hoặc thêm một điều khiển tone riêng.",
+      "Đừng dùng màu series của biểu đồ cho dấu thay đổi.",
+      "Đừng truyền nội dung tương tác làm icon chỉ số trang trí.",
+      "Đừng gắn role live-region cho mọi chỉ số tĩnh.",
+      "Đừng thêm Card lồng nhau hoặc màu hardcode qua className."
+    ]
+  },
+  "a11y": {
+    "keyboard": [],
+    "notes": [
+      "label, value, hướng truy cập, change và comparison vẫn là chữ theo thứ tự đọc.",
+      "Các icon là trang trí. Hình mũi tên và chữ hướng ẩn truyền cùng hướng với màu tự động, không chỉ dựa vào màu.",
+      "Không gắn role live-region theo mặc định. Chỉ thêm role=\"status\" khi các lần cập nhật cần được thông báo.",
+      "Bên gọi định dạng value và phần thay đổi theo locale của họ, và địa phương hóa trendLabels.",
+      "Các thuộc tính native của div và className đi tới root. Nội dung tương tác không thuộc leadingIcon."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Doanh thu",
+      "description": "Dữ liệu mẫu. Một icon chỉ số tùy chọn hiện trước label."
+    },
+    {
+      "title": "Các hướng",
+      "description": "Dữ liệu mẫu. Hướng tự đặt success, danger hoặc neutral."
+    },
+    {
+      "title": "Ít người dùng hoạt động hơn",
+      "description": "Dữ liệu mẫu. Một mức giảm tự dùng tone danger."
+    },
+    {
+      "title": "Thay đổi tuyệt đối",
+      "description": "Dữ liệu mẫu. Phần thay đổi có thể dùng số đếm tuyệt đối thay vì phần trăm."
+    },
+    {
+      "title": "Điểm phần trăm",
+      "description": "Dữ liệu mẫu. Một tỉ lệ có thể đổi theo điểm phần trăm."
+    },
+    {
+      "title": "Trong card",
+      "description": "Dữ liệu mẫu. Card giữ padding, bề mặt và viền."
+    },
+    {
+      "title": "Trong bảng",
+      "description": "Dữ liệu mẫu. Các khối chỉ số gọn nằm trong ô của bảng."
+    },
+    {
+      "title": "Nhãn hướng tùy chỉnh",
+      "description": "Dữ liệu mẫu. Địa phương hóa chữ hướng, tách khỏi việc định dạng số."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện một chỉ số hiện tại và phần thay đổi của nó so với một khoảng khác.",
+      "Hiện mức tăng, mức giảm và giá trị không đổi với màu hướng tự động."
+    ],
+    "whenNot": [
+      "Số liệu chỉ đọc, không có so sánh thay đổi. Dùng Metadata.",
+      "Một trạng thái phân loại ngắn. Dùng Badge.",
+      "Tiến độ tới một tổng đã biết. Dùng Progress."
+    ]
+  }
+}

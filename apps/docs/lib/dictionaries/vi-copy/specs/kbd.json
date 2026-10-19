@@ -1,0 +1,51 @@
+{
+  "name": "kbd",
+  "card": "Hiện một phím tắt hoặc một chuỗi phím.",
+  "description": "Gợi ý phím tắt được render thành phần tử kbd gốc. KbdGroup xếp các phím riêng trong một chuỗi phím tắt. Các component này hiện phím tắt mà không đăng ký handler bàn phím.",
+  "props": {
+    "size": "Gợi ý phím tắt gọn: sm cao 16px và md cao 20px. Cả hai dùng chữ UI 12px."
+  },
+  "slots": {
+    "children": "Nhãn phím hoặc ký hiệu phím tắt."
+  },
+  "anatomy": {
+    "root": "kbd gốc, gọn, với chữ UI, nền surface, viền neutral và chữ secondary. Nhỏ cao 16px, vừa cao 20px; mỗi cái có cùng chiều rộng tối thiểu và nới ra cho tên phím dài hơn.",
+    "group": "Wrapper KbdGroup inline, với khoảng cách theo token giữa các phím."
+  },
+  "guidelines": {
+    "do": [
+      "Render mỗi phím trong một Kbd riêng và ghép các phím bằng KbdGroup.",
+      "Dùng tên đọc được cho ký hiệu mà công nghệ hỗ trợ có thể phát âm mơ hồ."
+    ],
+    "dont": [
+      "Đừng làm Kbd click được hoặc focus được.",
+      "Đừng hiện một phím tắt mà ứng dụng không hỗ trợ."
+    ]
+  },
+  "a11y": {
+    "keyboard": [],
+    "notes": [
+      "Kbd không focus được và không nhận nhập từ bàn phím.",
+      "Đặt tên đọc được cho ký hiệu phím tắt, chẳng hạn aria-label=\"Command\" cho ⌘.",
+      "Phím tắt được hiện chỉ là gợi ý. Việc xử lý phím tắt thuộc về ứng dụng."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Chuỗi phím tắt"
+    },
+    {
+      "title": "Bên cạnh một hành động"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện một phím tắt bên cạnh hành động mà phím đó kích hoạt.",
+      "Mô tả một chuỗi phím trong hướng dẫn."
+    ],
+    "whenNot": [
+      "Một phím hoặc hành động tương tác. Dùng Button.",
+      "Đăng ký một phím tắt. Thêm handler trong ứng dụng của bạn."
+    ]
+  }
+}

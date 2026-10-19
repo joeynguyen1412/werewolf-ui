@@ -12,7 +12,7 @@ import { homeCopy, homeDoc } from "@/lib/docs/home"
 import { iconographyDoc } from "@/lib/docs/iconography"
 import { typographyDoc } from "@/lib/docs/typography"
 import { blocksToMarkdown, docToMarkdown, parseMarkdown } from "@/lib/docs/markdown"
-import { parseSkill, ruleId } from "@/lib/docs/skill"
+import { parseSkill, ruleId, skillFor } from "@/lib/docs/skill"
 import { visibleText } from "./helpers/visible-text"
 import type { Block, Doc, DocSection } from "@/lib/docs/types"
 import { locales } from "@/lib/i18n"
@@ -164,8 +164,8 @@ describe("Design skill", () => {
   })
 
   test("the page lists each rule as a link and shows its full text, in both languages", () => {
-    const skill = parseSkill()
     for (const lang of locales) {
+      const skill = skillFor(lang)
       const html = view(loadDoc("design-skill", lang), lang)
       for (const rule of skill.groups.flatMap((g) => g.rules)) {
         expect(html, `${lang} rule ${rule.number}`).toContain(`href="#${ruleId(rule.number)}"`)
@@ -173,6 +173,10 @@ describe("Design skill", () => {
         expect(html).toContain(rule.title.replace(/'/g, "&#x27;"))
       }
     }
+    const vi = view(loadDoc("design-skill", "vi"), "vi")
+    expect(vi).toContain("Chữ nội dung là 14px")
+    expect(vi).not.toContain("Content text is 14px")
+    expect(vi).toContain("File cài vào dự án giữ nguyên tiếng Anh")
   })
 
   test("rule code is the file's code, character for character", () => {
@@ -461,6 +465,8 @@ describe("component pages in Vietnamese", () => {
       expect(html, text).toContain(text)
     }
     expect(html).toContain(">Button</h1>")
+    expect(html).not.toContain("Triggers an action.")
+    expect(html).toContain("Lưu")
     expect(visibleText(html)).toContain("npx werewolf-ui add button")
     expect(html).toContain('href="/vi/docs/installation"')
     expect(html).not.toContain(">Preview</h2>")

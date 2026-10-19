@@ -1,0 +1,100 @@
+{
+  "name": "toggle-group",
+  "card": "Nhóm lựa chọn toggle kiểu single hoặc multiple, điều hướng được bằng bàn phím.",
+  "description": "Nhóm toggle button có tên, cho một lựa chọn không bắt buộc hoặc vài lựa chọn độc lập. Phím mũi tên chuyển focus mà không đổi lựa chọn.",
+  "props": {
+    "variant": "Trong suốt khi tắt, hoặc một surface có viền trung tính cho outline.",
+    "size": "Chiều cao control, cỡ chữ và icon, cùng các bước với Button: sm 28px, md 32px (mặc định), lg 36px, xl 44px với chuột; trên cảm ứng md là 36px, lg 44px và xl 48px. Control nhỏ vẫn giữ vùng nhấn tối thiểu.",
+    "disabled": "Chặn focus và lựa chọn, và dùng màu disabled.",
+    "iconOnly": "Đặt trên ToggleGroupItem. Làm item vuông. Item chỉ có icon cần aria-label.",
+    "type": "single nhận value string và cho phép bỏ chọn. multiple nhận mảng string.",
+    "value": "Lựa chọn controlled: một string cho single hoặc một mảng string cho multiple. Mỗi item cần value riêng, không trùng.",
+    "defaultValue": "Lựa chọn ban đầu khi uncontrolled: một string cho single hoặc một mảng string cho multiple.",
+    "onValueChange": "Nhận một string cho single hoặc một mảng string cho multiple. Xóa lựa chọn single báo một string rỗng.",
+    "orientation": "Điều khiển layout và các phím mũi tên dùng để điều hướng.",
+    "dir": "Hướng chữ, được kế thừa khi bỏ qua. RTL đảo các mũi tên ngang.",
+    "loop": "Vòng điều hướng mũi tên ở hai đầu khi true."
+  },
+  "slots": {},
+  "anatomy": {
+    "root": "Toggle button, trong suốt theo mặc định hoặc surface có viền ở outline. Khi bật dùng cặp accent mềm.",
+    "icon": "Icon trang trí tùy chọn, 16px ở sm, md và lg và 20px ở xl.",
+    "hitArea": "Pseudo-element trong suốt kéo đích của button tới size-target-min.",
+    "wrapper": "Nhóm có tên, với khoảng cách token, ngang theo mặc định và dọc khi được yêu cầu."
+  },
+  "guidelines": {
+    "do": [
+      "Đặt tên nhóm và giữ label của mỗi item ổn định.",
+      "Dùng single cho lựa chọn view không bắt buộc và multiple cho các lựa chọn định dạng độc lập."
+    ],
+    "dont": [
+      "Đừng dùng single khi phải luôn còn đúng một lựa chọn; dùng RadioGroup.",
+      "Đừng lặp value của item trong một nhóm."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Vào nhóm tại một item, rồi rời nhóm."
+      },
+      {
+        "keys": "ArrowLeft, ArrowRight",
+        "action": "Chuyển focus trong nhóm ngang, bỏ qua item disabled, và tôn trọng hướng chữ."
+      },
+      {
+        "keys": "ArrowUp, ArrowDown",
+        "action": "Chuyển focus trong nhóm dọc và bỏ qua item disabled."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Chuyển focus tới item enabled đầu hoặc cuối."
+      },
+      {
+        "keys": "Space, Enter",
+        "action": "Toggle item đang focus."
+      }
+    ],
+    "notes": [
+      "Nhóm cần aria-label hoặc aria-labelledby.",
+      "Item single có role=\"radio\" và aria-checked. Item multiple có aria-pressed.",
+      "Nhấn một item single đang được chọn thì xóa lựa chọn. Dùng RadioGroup khi một lựa chọn phải vẫn được chọn.",
+      "Item cần các string value không rỗng và không trùng. Item chỉ có icon cần aria-label.",
+      "Size và variant của nhóm là mặc định của item. Một item có thể ghi đè một trong hai mặc định.",
+      "Phím mũi tên chuyển focus; chúng không chọn. loop mặc định là true."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Căn chỉnh không bắt buộc"
+    },
+    {
+      "title": "Định dạng độc lập"
+    },
+    {
+      "title": "Lựa chọn view theo chiều dọc"
+    },
+    {
+      "title": "Căn chỉnh chỉ bằng icon",
+      "description": "Một lựa chọn căn chỉnh không bắt buộc. Mỗi icon có tên truy cập."
+    },
+    {
+      "title": "Icon và chữ định dạng",
+      "description": "Nhiều định dạng có thể cùng được chọn. Gạch chân không dùng được."
+    },
+    {
+      "title": "Lựa chọn icon vô hiệu"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Chọn một hoặc vài lựa chọn toolbar liên quan, chẳng hạn căn chỉnh hoặc định dạng chữ.",
+      "Giữ một bộ lựa chọn gọn cùng nhau, với điều hướng bằng phím mũi tên."
+    ],
+    "whenNot": [
+      "Phải luôn còn một lựa chọn được chọn. Dùng RadioGroup.",
+      "Chuyển giữa các panel nội dung. Dùng Tabs.",
+      "Một lựa chọn độc lập đơn lẻ. Dùng Toggle."
+    ]
+  }
+}

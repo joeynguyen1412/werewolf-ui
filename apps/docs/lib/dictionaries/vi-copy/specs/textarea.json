@@ -1,0 +1,74 @@
+{
+  "name": "textarea",
+  "card": "Ô chữ nhiều dòng, cùng kiểu và trạng thái với Input. Size: sm, md, lg. resize: none, vertical, both.",
+  "description": "Ô chữ nhiều dòng, cho mô tả, bình luận hoặc tin nhắn. Hộp field của Input: cùng nền sunken, viền control, chữ 14px (16px trên cảm ứng) và các trạng thái, với góc container vẫn hữu hạn ở preset pill. Một dòng cộng padding khớp chiều cao Input cùng size.",
+  "props": {
+    "size": "Padding và chiều cao tối thiểu, khớp Input cùng size. Dùng size của các field khác trong form.",
+    "resize": "Hướng người dùng có thể kéo góc. vertical giữ chiều rộng của form; none cho hộp cố định, chẳng hạn ô soạn chat.",
+    "rows": "Số dòng nhìn thấy trước khi chữ cuộn. Chọn theo lượng chữ bạn chờ: 3 cho một bình luận, 6 hoặc hơn cho một mô tả.",
+    "disabled": "Không focus hoặc sửa được. Ưu tiên readOnly cho value mà người dùng vẫn nên đọc và sao chép.",
+    "readOnly": "Focus, cuộn và sao chép được, nhưng không sửa được. Cùng kiểu với textarea có thể sửa."
+  },
+  "slots": {},
+  "anatomy": {
+    "root": "Phần tử textarea: nền sunken, viền control, radius-container, chữ 14px với leading của body (16px trên cảm ứng, để iOS không zoom). Không bao giờ ngắn hơn size-element-* của size đó.",
+    "placeholder": "Chữ gợi ý khi value trống. Tô bằng text-secondary, nên đạt 4.5:1 trên nền sunken."
+  },
+  "guidelines": {
+    "do": [
+      "Đặt trong một Field, để có label nhìn thấy và description cùng lỗi được nối.",
+      "Đặt rows theo lượng chữ bạn chờ, để hộp cho thấy nên viết bao nhiêu.",
+      "Dùng cùng size với các field khác trong form."
+    ],
+    "dont": [
+      "Đừng dùng cho một dòng, chẳng hạn tên hoặc email; dùng Input.",
+      "Đừng dùng placeholder thay cho label.",
+      "Đừng để Enter submit form; người ta chờ một dòng mới."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển focus vào và ra khỏi textarea; bên trong, Tab không bị bắt."
+      },
+      {
+        "keys": "Enter",
+        "action": "Xuống dòng mới. Không bao giờ submit form."
+      }
+    ],
+    "notes": [
+      "Đặt tên bằng label nhìn thấy. Trong Field, FieldLabel trỏ tới textarea và FieldControl nối description cùng lỗi.",
+      "Placeholder là gợi ý, không phải label: nó biến mất ngay khi người dùng gõ.",
+      "aria-invalid hiện viền danger; đi cùng chữ lỗi, vì chỉ viền thì dựa vào màu. FieldError làm cả hai.",
+      "Textarea là phần tử replaced, nên không có vùng nhấn ::before. Nó không bao giờ ngắn hơn một control cùng size.",
+      "Chữ disabled vẫn cuộn được, nên không mất phần nào của value dài khỏi tầm nhìn."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Mặc định"
+    },
+    {
+      "title": "Có lỗi",
+      "description": "Chữ lỗi đánh dấu textarea là invalid và được đọc sau tên."
+    },
+    {
+      "title": "Chỉ đọc",
+      "description": "Focus và sao chép được, nhưng không sửa được."
+    },
+    {
+      "title": "Vô hiệu"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Chữ trên nhiều dòng: một mô tả, một bình luận, một tin nhắn cho nhóm.",
+      "Một value người dùng dán vào, chẳng hạn danh sách địa chỉ, mỗi địa chỉ một dòng."
+    ],
+    "whenNot": [
+      "Một dòng, chẳng hạn tên, email hoặc tìm kiếm. Dùng Input.",
+      "Chọn từ các lựa chọn đã biết. Dùng Select."
+    ]
+  }
+}

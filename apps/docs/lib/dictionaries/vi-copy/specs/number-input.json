@@ -1,0 +1,105 @@
+{
+  "name": "number-input",
+  "card": "Field số đã định dạng, với các button bước tùy chọn. Hỗ trợ giá trị theo locale và bước bằng bàn phím.",
+  "description": "Field số với các button bước xếp chồng ở cuối, cho số lượng, số đếm và các khoản có bước đã biết (số lượng giỏ, số khách, số ghế). Đây là input văn bản (type text, inputmode decimal), không bao giờ là type number, nên hiện được văn bản đã định dạng như 1.000 ₫. Dùng Input cho văn bản tự do, Slider khi giá trị chính xác ít quan trọng hơn khoảng.",
+  "props": {
+    "value": "Giá trị khi bạn điều khiển field. null là field trống.",
+    "defaultValue": "Giá trị ở lần render đầu khi bạn không điều khiển field.",
+    "onValueChange": "Được gọi với số đã chốt (sau parse, clamp và làm tròn theo step) khi nhấn phím bước, nhấn button, Enter hoặc blur, và với null khi field bị xóa. Không được gọi cho văn bản không parse được (field hiện invalid thay vào đó) hoặc trên mỗi lần gõ.",
+    "min": "Giá trị thấp nhất. Các button và ArrowDown dừng tại đây.",
+    "max": "Giá trị cao nhất. Phải lớn hơn min.",
+    "step": "Lượng của mỗi bước.",
+    "largeStep": "Lượng cho PageUp và PageDown. Mặc định bằng step nhân 10.",
+    "clampOnBlur": "Clamp và làm tròn giá trị đã gõ khi field mất focus. Khi false, giá trị ngoài khoảng được giữ và field hiện invalid.",
+    "size": "Chiều cao control từ size-element-sm/md/lg/xl. Chọn theo vùng; md là mặc định.",
+    "disabled": "Không gõ, không có button, kiểu disabled.",
+    "readOnly": "Giá trị đọc, focus và sao chép được nhưng không đổi được; các button bước bị ẩn và field bỏ nền. input bên trong nhận thuộc tính readOnly gốc (các binding dùng :read-only); group gốc đặt data-read-only.",
+    "invalid": "Đặt aria-invalid và viền danger.",
+    "required": "required gốc trên input.",
+    "name": "Tên field của form; giá trị gửi đi là số thuần, không phải văn bản đã định dạng.",
+    "showStepButtons": "Hiện các button giảm và tăng. Ẩn chúng trong table đặc, nơi phím mũi tên là đủ.",
+    "decrementLabel": "Accessible name của button giảm. Tiếng Việt: Giảm.",
+    "incrementLabel": "Accessible name của button tăng. Tiếng Việt: Tăng.",
+    "locale": "Locale BCP 47 cho định dạng và cho các dấu phân cách dùng khi parse. Mặc định theo ngôn ngữ của tài liệu.",
+    "formatOptions": "Cách hiện giá trị khi field không đang được sửa, và trong aria-valuetext: currency, percent, unit, fraction digits. Khi đang focus, field hiện số thuần đã theo locale."
+  },
+  "slots": {
+    "leadingText": "Văn bản cố định tùy chọn trước số, chẳng hạn một đơn vị tiền (theo leadingText của Input, đang được lên kế hoạch).",
+    "trailingText": "Đơn vị tùy chọn sau số, chẳng hạn kg."
+  },
+  "anatomy": {
+    "root": "Group vẽ hộp field: border, nền, các góc, vòng focus thông qua :has(). Các button bước nằm bên trong, ở cuối.",
+    "input": "Input văn bản với role spinbutton, font-size-input, chữ số tabular, căn về phía đầu (trái ở LTR, phải ở RTL), với các button bước ở cuối.",
+    "decrement": "Button icon ghost phía dưới của chồng ở cuối (Tabler chevron down, 16px); cái đầu của cặp trên cảm ứng.",
+    "increment": "Button icon ghost phía trên của chồng ở cuối (Tabler chevron up, 16px); cái thứ hai của cặp trên cảm ứng.",
+    "placeholder": "Văn bản placeholder của input, bằng chữ secondary như Input."
+  },
+  "guidelines": {
+    "do": [
+      "Đặt min và max khi miền giá trị có chúng (một số lượng ít nhất là 1).",
+      "Dùng bên trong Field để label và lỗi được nối.",
+      "Dùng lg hoặc xl trên màn hình ưu tiên cảm ứng để các button dễ chạm."
+    ],
+    "dont": [
+      "Đừng dùng cho các số là mã định danh (số thẻ, điện thoại, mã bưu chính); dùng Input với inputmode numeric.",
+      "Đừng dùng cho một khoảng mà vị trí quan trọng hơn giá trị; dùng Slider.",
+      "Đừng gửi request mạng trên mỗi bước; debounce trong app."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "action": "Tăng hoặc giảm theo step, clamp trong min và max."
+      },
+      {
+        "keys": "PageUp / PageDown",
+        "action": "Tăng hoặc giảm theo largeStep."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Đặt min hoặc max khi chúng được đặt."
+      },
+      {
+        "keys": "Enter",
+        "action": "Chốt văn bản đã gõ: parse, clamp, làm tròn theo step."
+      },
+      {
+        "keys": "Tab",
+        "action": "Chuyển tới field kế tiếp. Các button bước bị bỏ qua (tabIndex -1); các phím phía trên thay cho chúng."
+      }
+    ],
+    "notes": [
+      "input có type text, inputmode decimal (numeric khi step là số nguyên và min ít nhất là 0) và role spinbutton với aria-valuenow, aria-valuemin và aria-valuemax.",
+      "aria-valuetext là giá trị được định dạng bằng formatOptions và locale, ví dụ 1.000 ₫, nên trình đọc màn hình đọc đúng văn bản field đang hiện.",
+      "Parse: dấu phân cách nhóm và dấu thập phân của locale lấy từ Intl.NumberFormat formatToParts. Dấu phân cách nhóm bị bỏ, dấu thập phân đổi thành dấu chấm, rồi văn bản được parse. Chuỗi không parse được thì đặt trạng thái invalid và không gọi onValueChange.",
+      "Xóa field thì gọi onValueChange(null).",
+      "Các button bước là button thật, được đặt tên bởi decrementLabel và incrementLabel, disabled tại min và max, bị Tab bỏ qua (tabIndex -1) vì các phím mũi tên thay cho chúng.",
+      "Bố cục: với pointer fine, hai button xếp chồng ở cuối field, increment ở trên. Trên cảm ứng (pointer: coarse) chúng nằm cạnh nhau ở cuối, decrement rồi increment, mỗi cái ít nhất size-target-min (44px), với một vạch color-border ở cạnh đầu của mỗi button để vùng chạm nhìn thấy được.",
+      "Giữ một button bước thì lặp sau một độ trễ ngắn; thông báo là giá trị cuối, không phải từng bước.",
+      "invalid đặt aria-invalid; Field truyền lỗi của nó bằng aria-describedby."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Số lượng"
+    },
+    {
+      "title": "Số khách"
+    },
+    {
+      "title": "Tiền tệ"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Nhập hoặc chỉnh một số lượng có các bước hợp lệ đã biết, chẳng hạn số ghế, số khách hoặc món trong giỏ.",
+      "Hiện một số với định dạng theo locale, chẳng hạn một khoản tiền, trong khi vẫn sửa được."
+    ],
+    "whenNot": [
+      "Nhập một mã định danh như số điện thoại hoặc số thẻ. Dùng Input với chế độ nhập numeric.",
+      "Chọn một vị trí mà khoảng quan trọng hơn con số chính xác. Dùng Slider.",
+      "Nhập văn bản tự do. Dùng Input."
+    ]
+  }
+}

@@ -26,7 +26,7 @@ function keepPage(event: React.MouseEvent) {
 }
 
 function CardPreview({ name, lang, showAgain }: { name: string; lang: Lang; showAgain: string }) {
-  const example = useExampleValues(true)
+  const example = useExampleValues(true, lang)
   const spec = SPECS[name]
   if (!spec || !hasPreview(name)) return null
   const values = defaultValues(controlsFor(spec))
@@ -94,7 +94,7 @@ function ComponentCard({
   )
 }
 
-export function ComponentCards({ lang }: { lang: Lang }) {
+export function ComponentCards({ lang, descriptions }: { lang: Lang; descriptions?: Record<string, string> }) {
   const dict = getDictionary(lang)
   return (
     <>
@@ -111,7 +111,7 @@ export function ComponentCards({ lang }: { lang: Lang }) {
                 key={c.name}
                 name={c.name}
                 title={c.title}
-                description={c.description}
+                description={descriptions?.[c.name] ?? c.description}
                 lang={lang}
                 showAgain={dict.index.showAgain}
               />

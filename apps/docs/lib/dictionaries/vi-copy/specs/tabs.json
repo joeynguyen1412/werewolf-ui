@@ -1,0 +1,117 @@
+{
+  "name": "tabs",
+  "card": "Chuyển giữa các panel tại chỗ. Variant: underline, segmented. Size: sm, md, lg. Tab hiện chữ, icon và chữ, hoặc chỉ icon. fullWidth chia đều chiều rộng.",
+  "description": "Chuyển giữa các panel nội dung liên quan tại chỗ. Hai kiểu: underline, một thanh dưới tab được chọn trên baseline xuyên hàng, và segmented, một đoạn nổi trong track sunken. Mỗi tab hiện chữ, icon và chữ, hoặc chỉ icon.",
+  "props": {
+    "variant": "Đặt trên TabsList. underline: các phần của một trang hoặc một card. segmented: chuyển view của cùng nội dung trong chỗ nhỏ, chẳng hạn Lưới và Danh sách, hoặc một bộ lọc cạnh các control khác.",
+    "size": "Đặt trên TabsList. Chiều cao list lấy từ size-element-*: sm 28px, md 32px (mặc định), lg 36px, xl 44px với chuột; trên cảm ứng md là 36px, lg 44px và xl 48px. Khớp Button hoặc Input bên cạnh; dùng lg hoặc xl cho các phần chính của một màn hình trên cảm ứng.",
+    "iconOnly": "Đặt trên TabsTrigger. Tab vuông chỉ hiện icon. Cần aria-label.",
+    "fullWidth": "Đặt trên TabsList. List lấp container và mỗi tab lấy một phần bằng nhau. Cho control segmented ngang một màn hình hẹp, hoặc một card có tab trải hết chiều rộng.",
+    "disabled": "Đặt trên TabsTrigger. Tab không chọn được, và phím mũi tên bỏ qua nó.",
+    "defaultValue": "Đặt trên Tabs. Value của tab được chọn ở lần render đầu, khi bạn không control nó.",
+    "value": "Đặt trên Tabs. Value của tab được chọn, khi bạn control nó. Đi cùng onValueChange.",
+    "onValueChange": "Đặt trên Tabs. Được gọi với value của tab vừa được chọn.",
+    "pending": "TabsContent: tab người dùng chọn vẫn đang tải. Chuyển tab trong một transition (useTransition) để panel hiện tại ở lại trên màn hình, và truyền isPending: panel mờ xuống opacity-pending và được đánh dấu aria-busy thay vì để trống.",
+    "pendingLabel": "TabsContent: trình đọc màn hình đọc trong một status polite khi pending."
+  },
+  "slots": {
+    "list": "TabsList với một TabsTrigger cho mỗi tab. Mỗi TabsTrigger có một value.",
+    "label": "Chữ của một tab: một hoặc hai từ, sentence case. Tổng quan, Hoạt động, Cài đặt. Với iconOnly, chữ chuyển sang aria-label.",
+    "icon": "Icon tùy chọn trước label, hoặc một mình khi iconOnly.",
+    "content": "Một TabsContent cho mỗi tab, cùng value với TabsTrigger của nó."
+  },
+  "anatomy": {
+    "root": "Tabs. Giữ value được chọn và xếp list phía trên các panel.",
+    "list": "TabsList: hàng các tab. Đặt variant và size cho mọi tab trong đó, và lấy chiều cao size-element-* để thẳng hàng với Button hoặc Input cùng size.",
+    "trigger": "TabsTrigger: một tab. Kéo cao bằng list.",
+    "icon": "Icon Tabler tùy chọn trước label; fill chỉ được phép trên tab được chọn. 16px ở sm, md và lg, 20px ở xl (DESIGN.md 9.1).",
+    "indicator": "Dấu chọn di chuyển của TabsList: một phần tử trượt tới tab được chọn khi lựa chọn đổi (translate, width và height trong duration-medium với ease-standard, chỉ khi người dùng cho phép motion). Underline: thanh accent 2px trên baseline của list. Segmented: đoạn nổi phía sau tab được chọn.",
+    "mark": "Dấu chọn mà tab được chọn tự vẽ trên ::after của nó cho đến khi list đo xong các tab (lần vẽ đầu, hoặc trước khi script chạy): thanh accent (underline) hoặc đoạn nổi (segmented). Ẩn khi indicator đã được đặt.",
+    "content": "TabsContent: panel của một tab. Chỉ tab được chọn được render. Panel mới hiện fade vào trong duration-fast (ngay lập tức khi reduced motion). Khi pending, panel ở lại trên màn hình, mờ xuống opacity-pending (duration-medium) và được đánh dấu aria-busy, với một status polite bên cạnh.",
+    "hitArea": "::before trong suốt, căn giữa mỗi tab, không bao giờ nhỏ hơn size-target-min (24px trên chuột, 44px trên cảm ứng), để tab nhỏ vẫn là đích chạm 44px."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng underline cho các phần của một trang hoặc một card: Tổng quan, Hoạt động, Cài đặt.",
+      "Dùng segmented để chuyển giữa các view của cùng nội dung trong chỗ nhỏ, chẳng hạn Lưới và Danh sách.",
+      "Giữ label trong một hoặc hai từ, sentence case, và ít tab đủ để hàng vừa mà không cần cuộn.",
+      "Trong một list, cho mọi tab một icon hoặc không tab nào.",
+      "Dùng iconOnly chỉ cho view có icon tự rõ, chẳng hạn Lưới và Danh sách, và cho mỗi tab một aria-label.",
+      "Khớp size của list với Button hoặc Input bên cạnh.",
+      "Dùng fullWidth cho hai đến bốn tab ngắn ngang màn hình điện thoại hoặc một card, để mỗi tab là một đích bằng nhau, dễ nhấn.",
+      "Khi một panel tải nội dung, chuyển tab trong một transition (useTransition) và truyền isPending cho TabsContent làm pending: panel hiện tại ở lại đến khi panel tiếp theo sẵn sàng. Hiện Skeleton chỉ cho panel chưa từng tải."
+    ],
+    "dont": [
+      "Đừng dùng tab để sang trang khác. Tab đổi panel tại chỗ; dùng link để điều hướng.",
+      "Đừng dùng tab cho các bước của một luồng phải làm theo thứ tự.",
+      "Đừng dùng tab để chạy một hành động. Tab chọn một panel; dùng Button cho hành động.",
+      "Đừng đặt tab bên trong panel của một tab.",
+      "Đừng dùng fullWidth với nhiều tab hoặc label dài: phần bằng nhau cắt ngắn label dài.",
+      "Đừng đổi màu qua className. Chọn một variant. Nếu không variant nào phù hợp, mở một issue thay vì ghi đè.",
+      "Đừng để trống panel hoặc đổi sang spinner khi tab tiếp theo đang tải."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển focus vào list tab, tới tab được chọn. Tab lần nữa chuyển focus tới panel được chọn."
+      },
+      {
+        "keys": "ArrowRight, ArrowLeft",
+        "action": "Chuyển focus tới tab tiếp theo hoặc tab trước và chọn tab đó. Vòng từ tab cuối về tab đầu và ngược lại."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Chuyển focus tới tab đầu hoặc tab cuối và chọn tab đó."
+      }
+    ],
+    "notes": [
+      "TabsList là tablist, mỗi TabsTrigger là button với role tab, aria-selected và aria-controls, mỗi TabsContent là tabpanel được tab của nó đặt tên.",
+      "Tab được chọn đi theo focus, nên phím mũi tên hiện mỗi panel ngay. Với panel tải chậm, truyền activationMode=\"manual\" trên Tabs: phím mũi tên chỉ chuyển focus, và Enter hoặc Space mới chọn.",
+      "Tab chỉ có icon không có chữ nhìn thấy, nên cần aria-label. TypeScript bắt buộc aria-label khi iconOnly được đặt.",
+      "Tab disabled dùng thuộc tính disabled gốc: không chọn được, và phím mũi tên bỏ qua.",
+      "Lựa chọn không bao giờ chỉ hiện bằng màu: underline thêm thanh, segmented thêm đoạn nổi, trên màu chữ đậm hơn.",
+      "Panel focus được, nên người dùng bàn phím tới được chữ của panel ngay cả khi panel không có control. Panel hiện focus ring."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Mặc định",
+      "description": "Tab underline cho các phần của một trang."
+    },
+    {
+      "title": "Có icon",
+      "description": "Một icon trước mọi label, không chỉ trên một vài tab."
+    },
+    {
+      "title": "Chỉ icon",
+      "description": "Bộ chuyển view kiểu segmented. Mỗi tab đặt tên view trong aria-label."
+    },
+    {
+      "title": "Rộng hết chiều ngang",
+      "description": "Tab segmented chia đều chiều rộng của một màn hình hẹp."
+    },
+    {
+      "title": "Tab vô hiệu",
+      "description": "Ở lại trong hàng nhưng không chọn được; phím mũi tên bỏ qua."
+    },
+    {
+      "title": "Đang tải tab tiếp theo",
+      "description": "Người dùng chọn Hoạt động, tab này vẫn đang tải: Tổng quan ở lại trên màn hình, mờ và được đánh dấu busy. Trong app, pending là isPending của transition đổi tab."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Chia một trang hoặc card thành vài phần mà người dùng chuyển tại chỗ: Tổng quan, Hoạt động, Cài đặt.",
+      "Chuyển giữa các view của cùng nội dung trong chỗ nhỏ, chẳng hạn tệp dạng lưới hoặc danh sách, với kiểu segmented.",
+      "Một control segmented ngang màn hình điện thoại, mỗi tab một phần bằng nhau, với fullWidth."
+    ],
+    "whenNot": [
+      "Sang trang khác. Dùng link; tab đổi panel tại chỗ.",
+      "Chạy một hành động, chẳng hạn lưu hoặc xuất. Dùng Button.",
+      "Chọn một value cho field của form. Dùng Select.",
+      "Các bước của một luồng phải làm theo thứ tự."
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "name": "rating",
+  "card": "Chọn hoặc hiện một điểm trên thang sao ngắn. Hỗ trợ bước nguyên hoặc nửa, label theo locale, và hiển thị read-only.",
+  "description": "Chọn hoặc hiện một điểm trên thang sao ngắn (đánh giá, phản hồi), theo bước nguyên hoặc nửa. Khi là input thì đó là radio group của các giá trị được phép; khi là display (readOnly) thì đó là một image với giá trị chữ.",
+  "props": {
+    "value": "Giá trị đã chọn khi controlled: 0 là chưa chọn, rồi bước nguyên, hoặc bước nửa khi có allowHalf.",
+    "defaultValue": "Giá trị ban đầu khi uncontrolled.",
+    "onValueChange": "Được gọi với giá trị mới.",
+    "max": "Số sao.",
+    "size": "Cỡ sao: 16px ở sm và md, 20px ở lg. Mỗi sao chiếm một ô vuông size-target-min, kể cả trên cảm ứng.",
+    "readOnly": "Chỉ để hiện: role img, không focus, không hover.",
+    "disabled": "Diện mạo disabled, không tương tác.",
+    "name": "Tên trường trong form.",
+    "required": "Phải chọn ít nhất 1.",
+    "itemLabel": "Tên accessible của mỗi giá trị, số được format theo locale. Mặc định EN `{value} of {max} stars` (3.5 of 5 stars); VI `{value} trên {max} sao` (3,5 trên 5 sao).",
+    "valueText": "Tên accessible khi readOnly, số được format theo locale. Mặc định EN `Rated {value} of {max} stars`; VI `Đánh giá {value} trên {max} sao`; với 0 thì EN `No rating yet`, VI `Chưa có đánh giá`.",
+    "allowHalf": "Cho phép giá trị nửa (0.5, 1.5, ...). Phím mũi tên và con trỏ khi đó đi theo bước 0.5.",
+    "locale": "Locale BCP 47 cho các số trong label. Mặc định theo ngôn ngữ của document."
+  },
+  "slots": {},
+  "anatomy": {
+    "root": "Radio group (hoặc img khi readOnly), một hàng sao.",
+    "item": "Slot hình của một sao. Ở chế độ bước nửa, slot chứa hai phương án radio.",
+    "glyph": "Icon sao: outline khi tắt, Filled khi bật, và với giá trị nửa thì một icon có nửa đầu được tô (fill bị cắt), từ bên phải trong RTL. Phần tô dùng cùng màu với outline (currentColor).",
+    "hitArea": "Mỗi sao chiếm một ô vuông size-target-min. Ở chế độ bước nửa, hai phương án radio của sao chia ô thành hai vùng con trỏ kề nhau, mỗi nửa một vùng."
+  },
+  "guidelines": {
+    "do": [
+      "Hiện số cạnh rating readOnly (4.6) và số lượt đánh giá.",
+      "Dùng Field cho label và lỗi."
+    ],
+    "dont": [
+      "Đừng dùng cho hơn 10 mức; dùng Slider hoặc NumberInput.",
+      "Đừng dùng cho lựa chọn có hoặc không."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Đưa focus tới giá trị checked, hoặc giá trị thấp nhất khi trống."
+      },
+      {
+        "keys": "ArrowRight / ArrowUp",
+        "action": "Giá trị kế: cộng 1, hoặc cộng 0.5 khi có allowHalf (trái và phải đảo trong RTL)."
+      },
+      {
+        "keys": "ArrowLeft / ArrowDown",
+        "action": "Giá trị trước: trừ 1, hoặc trừ 0.5 khi có allowHalf."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Giá trị thấp nhất hoặc cao nhất."
+      }
+    ],
+    "notes": [
+      "radiogroup tương tác phải có aria-label hoặc aria-labelledby.",
+      "Mỗi giá trị được phép là một radio do itemLabel đặt tên, với số format theo locale: 3.5 of 5 stars (EN), 3,5 trên 5 sao (VI).",
+      "Sao nửa: mỗi sao một icon sao. Với giá trị nửa thì nửa đầu tô bằng color-warning và nửa sau giữ outline; trong RTL phần tô bắt đầu từ bên phải. Không bao giờ ghép hai icon nửa.",
+      "Chọn lại giá trị hiện tại thì giữ nguyên. Không đưa về 0 khi nhấn lần nữa; ứng dụng tự có hành động xóa nếu cần.",
+      "readOnly render role img với aria-label từ valueText thay cho radio group, và không có gì focus được.",
+      "Root đặt data-read-only khi readOnly; các binding read-only đọc attribute đó (stateAttributes), không bao giờ dùng CSS :read-only, vì selector đó khớp mọi phần tử không sửa được.",
+      "Hover xem trước giá trị đến chỗ con trỏ (đến nửa dưới con trỏ khi có allowHalf) mà không đổi giá trị.",
+      "Màu không phải tín hiệu duy nhất: hình đã tô khác với outline."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Nhập"
+    },
+    {
+      "title": "Hiển thị"
+    },
+    {
+      "title": "Sao nửa"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Thu một điểm ngắn, như đánh giá sản phẩm, theo bước sao nguyên hoặc nửa.",
+      "Hiện một điểm read-only với giá trị accessible cho công nghệ hỗ trợ."
+    ],
+    "whenNot": [
+      "Thu hơn mười lựa chọn. Dùng Slider hoặc NumberInput.",
+      "Hỏi câu có hoặc không. Dùng checkbox hoặc Switch."
+    ]
+  }
+}

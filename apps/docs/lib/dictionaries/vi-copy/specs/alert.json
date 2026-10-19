@@ -1,0 +1,80 @@
+{
+  "name": "alert",
+  "card": "Thông báo inline có tên, với action và cách bỏ qua tùy chọn.",
+  "description": "Banner inline với title, body tùy chọn và action do người gọi cung cấp. Dùng info, success, warning hoặc danger để nói loại thông báo. Banner tĩnh là các section có tên; chọn status hoặc alert cho cập nhật động.",
+  "props": {
+    "variant": "Loại thông báo. Mỗi giá trị dùng cặp soft của status tương ứng: info, success, warning hoặc danger.",
+    "title": "Heading ngắn đặt tên cho banner.",
+    "icon": "Icon trang trí thay icon của variant. null ẩn icon.",
+    "action": "Một action như Button hoặc Link, do người gọi cung cấp.",
+    "dismissible": "Hiện button bỏ qua. true bắt buộc có dismissLabel và onDismiss.",
+    "dismissLabel": "Tên truy cập của button bỏ qua, bắt buộc khi dismissible là true.",
+    "onDismiss": "Được gọi khi button bỏ qua được kích hoạt. Phần tử cha gỡ banner. Bắt buộc khi dismissible là true."
+  },
+  "slots": {
+    "children": "Body của thông báo, tùy chọn."
+  },
+  "anatomy": {
+    "root": "Section có tên, với nền soft của status và viền, cùng chữ primary.",
+    "icon": "Icon variant 16px để trang trí, theo màu status, trong hộp cao một dòng để thẳng hàng với dòng đầu của title. Được thay bằng icon hoặc ẩn bằng icon={null}.",
+    "content": "Cột chứa title, body và các action tùy chọn.",
+    "title": "Heading đặt tên cho section theo mặc định.",
+    "body": "Body tùy chọn bằng chữ primary, giống title.",
+    "actions": "Action do người gọi cung cấp, nằm dưới thông báo.",
+    "close": "Button bỏ qua tùy chọn, được đặt tên bởi dismissLabel.",
+    "hitArea": "Vùng chạm tối thiểu trong suốt quanh button bỏ qua."
+  },
+  "guidelines": {
+    "do": [
+      "Viết title ngắn và giải thích bước tiếp theo trong body.",
+      "Dùng action do người gọi cung cấp để giải quyết cảnh báo hoặc lỗi.",
+      "Cung cấp dismissLabel và gỡ banner trong onDismiss khi cho phép bỏ qua."
+    ],
+    "dont": [
+      "Đừng dùng Alert cho dialog xác nhận; dùng AlertDialog.",
+      "Đừng thông báo mọi banner tĩnh như một alert.",
+      "Đừng chỉ dựa vào icon hoặc màu để truyền thông báo."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Focus action được cung cấp hoặc button bỏ qua."
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "Kích hoạt button bỏ qua đang focus."
+      }
+    ],
+    "notes": [
+      "Title đặt tên cho section, trừ khi aria-label hoặc aria-labelledby cung cấp tên khác.",
+      "Chỉ variant không tạo live region. Dùng role=\"status\" cho cập nhật không khẩn hoặc role=\"alert\" cho cập nhật khẩn.",
+      "Icon chỉ để trang trí; title và body mang thông báo.",
+      "Việc bỏ qua vẫn do phần tử cha điều khiển. Alert không tự ẩn."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Hướng dẫn inline"
+    },
+    {
+      "title": "Có action"
+    },
+    {
+      "title": "Cập nhật có thể bỏ qua",
+      "description": "Phần tử cha gỡ banner khi onDismiss chạy. Cung cấp tên truy cập cụ thể cho button đóng."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện thông báo thuộc trang hiện tại, chẳng hạn một cài đặt đã lưu hoặc một lần tải lên thất bại.",
+      "Giải thích một tình trạng và đưa bước tiếp theo tùy chọn bên cạnh."
+    ],
+    "whenNot": [
+      "Lựa chọn phá hủy cần xác nhận. Dùng AlertDialog.",
+      "Thông báo ngắn biến mất sau một hành động. Dùng Toast.",
+      "Kết quả thành công nhưng rỗng. Dùng EmptyState."
+    ]
+  }
+}

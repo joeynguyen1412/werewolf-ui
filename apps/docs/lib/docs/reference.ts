@@ -1,38 +1,39 @@
 // Docs pages that are built from the token build and the component specs. The pages draw them as tables and demos; this
 // is the same data as text, for the Markdown versions.
-import { COLOR_GROUPS, COLOR_NOTES, groupColorTokens } from "@/lib/color-groups"
+import { groupColorTokens } from "@/lib/color-groups"
 import { getDictionary, format } from "@/lib/dictionaries"
+import { colorCopy, tokenCopy, tokenSectionLabel } from "@/lib/dictionaries/foundations"
+import { localizeCode } from "@/lib/dictionaries/samples"
+import { componentBlurb, localizeSpec, usageFor } from "@/lib/dictionaries/localize-spec"
+import { exampleId } from "@/lib/doc-sections"
 import type { Lang } from "@/lib/i18n"
 import { COMPONENT_GROUPS, components, componentsIn, firstSentence } from "@/lib/nav"
 import type { ComponentSpec } from "@/lib/spec"
 import { groupTokens, TOKEN_SECTIONS } from "@/lib/token-groups"
 import { parseJsx, printJsx } from "@/lib/jsx-lite"
 import { responsiveExamples } from "@/lib/responsive-examples"
-import { usage } from "@/lib/usage"
 import type { Block, Doc, DocSection } from "./types"
 
 type Tokens = Record<string, string>
 
 const cell = (value: unknown) => `\`${String(value).replace(/`/g, "")}\``
 
-const COLORS_INTRO =
-  "Each token is named for its job, like `background-surface` or `text-secondary`. It has one value for light mode and one for dark, so a component that uses it follows the theme on its own."
-
 export function colorsDoc(lang: Lang, dark: Tokens, light: Tokens): Doc {
   const dict = getDictionary(lang)
+  const copy = colorCopy[lang]
   return {
     path: "/docs/foundations/colors",
     title: dict.nav.colors,
-    description: "Color tokens named for their job, with a value for light and dark mode.",
-    intro: COLORS_INTRO,
+    description: copy.description,
+    intro: copy.intro,
     sections: groupColorTokens(Object.keys(dark)).map(({ group, tokens }) => ({
       id: group.toLowerCase(),
-      title: group,
+      title: copy.groups[group],
       blocks: [
-        { type: "p", text: COLOR_NOTES[group] },
+        { type: "p", text: copy.notes[group] },
         {
           type: "table",
-          head: ["Token", "Light", "Dark"],
+          head: [copy.token, copy.light, copy.dark],
           rows: tokens.map((t) => [`\`${t}\``, cell(light[t]), cell(dark[t])]),
         },
       ],
@@ -40,24 +41,22 @@ export function colorsDoc(lang: Lang, dark: Tokens, light: Tokens): Doc {
   }
 }
 
-const TOKENS_INTRO =
-  "Every token except colors, grouped by what it sets. Colors have their own page, [Colors](/docs/foundations/colors). A value shows for light mode only where it differs from dark."
-
 export function tokensDoc(lang: Lang, dark: Tokens, light: Tokens): Doc {
   const dict = getDictionary(lang)
+  const copy = tokenCopy[lang]
   const groups = groupTokens(Object.keys(dark))
   return {
     path: "/docs/tokens",
     title: dict.nav.tokens,
-    description: "Spacing, size, radius, type, motion, shadow, blur, material and opacity tokens with their values.",
-    intro: TOKENS_INTRO,
+    description: copy.description,
+    intro: copy.intro,
     sections: TOKEN_SECTIONS.map((section) => ({
       id: section.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-      title: section,
+      title: tokenSectionLabel[lang][section],
       blocks: [
         {
           type: "table",
-          head: ["Token", "Value", "Light"],
+          head: lang === "vi" ? ["Token", "Giá trị", "Sáng"] : ["Token", "Value", "Light"],
           rows: groups[section].map((t) => [`\`${t}\``, cell(dark[t]), dark[t] === light[t] ? "" : cell(light[t])]),
         },
       ],
@@ -78,7 +77,7 @@ export function componentsIndexDoc(lang: Lang): Doc {
       blocks: [
         {
           type: "list",
-          items: componentsIn(group).map((c) => `[${c.title}](/components/${c.name}): ${firstSentence(c.description)}`),
+          items: componentsIn(group).map((c) => `[${c.title}](/components/${c.name}): ${firstSentence(componentBlurb(c.name, lang, c.description))}`),
         },
       ],
     })),
@@ -89,8 +88,9 @@ const list = (items: string[]): Block[] => (items.length ? [{ type: "list", item
 
 /** A component page as text: usage, variants, examples, guidelines, props, anatomy, accessibility and the install line. */
 export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
+  const view = localizeSpec(spec, lang)
   const t = getDictionary(lang).componentDoc
-  const { when, whenNot } = usage[spec.name] ?? { when: [], whenNot: [] }
+  const { when, whenNot } = usageFor(spec.name, lang)
   const enums = Object.entries(spec.props).filter(([, p]) => p.type === "enum")
   const sections: DocSection[] = []
   const add = (id: string, title: string, blocks: Block[], sub?: DocSection[]) => {
@@ -114,7 +114,7 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
       id: `variants-${name}`,
       title: name,
       blocks: [
-        { type: "p" as const, text: p.description },
+        { type: "p" as const, text: view.props[name]?.description ?? p.description },
         {
           type: "p" as const,
           text: `${t.values}: ${(p.values ?? []).map((v) => `\`${v}\``).join(", ")}. ${t.defaultColumn}: \`${p.default}\`.`,
@@ -126,12 +126,12 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
     "examples",
     t.sections.examples,
     [],
-    spec.examples.map((e) => ({
-      id: `example-${e.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    view.examples.map((e) => ({
+      id: exampleId(e.anchor ?? e.title),
       title: e.title,
       blocks: [
         ...(e.description ? [{ type: "p" as const, text: e.description }] : []),
-        { type: "code" as const, lang: "tsx", code: printJsx(responsiveExamples(parseJsx(e.code))) },
+        { type: "code" as const, lang: "tsx", code: localizeCode(printJsx(responsiveExamples(parseJsx(e.code))), lang) },
       ],
     }))
   )
@@ -140,12 +140,12 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
     t.sections.guidelines,
     [],
     [
-      { id: "do", title: t.do, blocks: list(spec.guidelines?.do ?? []) },
-      { id: "dont", title: t.dont, blocks: list(spec.guidelines?.dont ?? []) },
+      { id: "do", title: t.do, blocks: list(view.guidelines?.do ?? []) },
+      { id: "dont", title: t.dont, blocks: list(view.guidelines?.dont ?? []) },
     ].filter((s) => s.blocks.length)
   )
-  const props = Object.entries(spec.props)
-  const slots = Object.entries(spec.slots ?? {})
+  const props = Object.entries(view.props)
+  const slots = Object.entries(view.slots ?? {})
   add(
     "props",
     t.sections.props,
@@ -183,17 +183,17 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
   add(
     "anatomy",
     t.sections.anatomy,
-    Object.keys(spec.anatomy).length
+    Object.keys(view.anatomy).length
       ? [
           {
             type: "table",
             head: [t.part, t.description],
-            rows: Object.entries(spec.anatomy).map(([part, d]) => [`\`${part}\``, d]),
+            rows: Object.entries(view.anatomy).map(([part, d]) => [`\`${part}\``, d]),
           },
         ]
       : []
   )
-  const { role, keyboard, notes } = spec.a11y
+  const { role, keyboard, notes } = view.a11y
   add("a11y", t.sections.a11y, [
     { type: "p", text: `${t.role}: \`${role}\`` },
     ...(keyboard.length
@@ -211,15 +211,15 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
     {
       type: "code",
       lang: "bash",
-      code: `npx werewolf-ui add ${spec.name}`,
+      code: `npx werewolf-ui add ${view.name}`,
     },
     { type: "p", text: t.installNote },
   ])
   return {
-    path: `/components/${spec.name}`,
-    title: spec.title,
-    description: firstSentence(spec.description),
-    intro: spec.description,
+    path: `/components/${view.name}`,
+    title: view.title,
+    description: firstSentence(view.description),
+    intro: view.description,
     sections,
   }
 }

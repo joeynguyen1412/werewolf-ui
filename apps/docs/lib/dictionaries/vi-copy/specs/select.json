@@ -1,0 +1,124 @@
+{
+  "name": "select",
+  "card": "Chọn một giá trị từ một danh sách. Size: sm, md, lg. Phương án có thể được nhóm dưới heading (SelectGroup, SelectLabel, SelectSeparator).",
+  "description": "Chọn một giá trị từ một danh sách. Trigger trông như Input, cùng bốn size; danh sách mở trên trigger, trên nền raised, với giá trị hiện tại căn thẳng trigger và được đánh dấu bằng check.",
+  "props": {
+    "size": "Chiều cao trigger theo size-element-*, đặt trên SelectTrigger: sm 28px, md 32px (mặc định), lg 36px, xl 44px với chuột; trên cảm ứng md là 36px, lg 44px và xl 48px. Khớp Input hoặc Button cạnh nó: md trong form, sm chỉ trong UI đặc ưu tiên chuột, lg hoặc xl cho field chính của một màn hình.",
+    "disabled": "Đặt trên Select. Trigger không focus được và không mở được, đồng thời dùng diện mạo disabled trung tính.",
+    "placeholder": "Đặt trên SelectValue. Hiện trong trigger đến khi chọn một giá trị. Không phải label.",
+    "defaultValue": "Đặt trên Select. Giá trị được chọn ở lần render đầu, khi bạn không kiểm soát nó.",
+    "value": "Đặt trên Select. Giá trị đã chọn, khi bạn kiểm soát nó. Đi cùng onValueChange.",
+    "onValueChange": "Đặt trên Select. Được gọi với giá trị mới khi người dùng chọn một phương án.",
+    "name": "Đặt trên Select. Gửi giá trị cùng form dưới tên này.",
+    "required": "Đặt trên Select. Form không gửi được đến khi chọn một giá trị. Nói điều này trong label nữa, không chỉ bằng prop này.",
+    "open": "Đặt trên Select. Danh sách có đang mở hay không, khi bạn kiểm soát nó. Đi cùng onOpenChange.",
+    "defaultOpen": "Đặt trên Select. Mở danh sách ở lần render đầu, khi bạn không kiểm soát nó.",
+    "onOpenChange": "Đặt trên Select. Được gọi với true hoặc false khi danh sách mở hoặc đóng.",
+    "dir": "Đặt trên Select. Hướng đọc của danh sách và bàn phím của nó. Bỏ qua để theo trang."
+  },
+  "slots": {
+    "trigger": "SelectTrigger với một SelectValue bên trong.",
+    "content": "SelectContent với một SelectItem cho mỗi phương án. Label của item là danh từ ngắn ở sentence case. Danh sách dài: SelectGroup với một SelectLabel cho mỗi nhóm, SelectSeparator giữa các nhóm."
+  },
+  "anatomy": {
+    "root": "Select. Giữ giá trị và trạng thái mở; bản thân không render gì.",
+    "trigger": "SelectTrigger: button hiện giá trị và mở danh sách. Cùng nền, viền và size với Input.",
+    "value": "SelectValue: chữ của phương án hiện tại, hoặc placeholder khi chưa chọn gì.",
+    "icon": "Tabler ChevronDownIcon ở cuối trigger. 16px ở sm, md và lg, 20px ở xl (DESIGN.md 9.1).",
+    "content": "SelectContent: danh sách nổi trên nền raised, rộng ít nhất bằng trigger. Danh sách dài cuộn bên trong.",
+    "item": "SelectItem: một phương án. Được tô sáng khi hover và khi dùng phím mũi tên.",
+    "indicator": "Tabler CheckIcon (16px) ở cuối phương án đã chọn.",
+    "optionGroup": "SelectGroup: các phương án dưới một heading. Không render hộp riêng.",
+    "groupLabel": "SelectLabel: heading của một nhóm, nhỏ hơn một phương án, chữ secondary. Không chọn được.",
+    "separator": "SelectSeparator: một đường ngang suốt danh sách, giữa hai nhóm.",
+    "scrollButton": "SelectContent hiện một caret ở trên hoặc dưới khi còn phương án ngoài tầm nhìn; trỏ vào caret thì danh sách cuộn. Tabler ChevronUpIcon hoặc CaretDownIcon, 16px.",
+    "hitArea": "::before trong suốt, căn giữa trigger, không nhỏ hơn size-target-min (24px với chuột, 44px với cảm ứng), nên sm vẫn là đích chạm 44px."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng Select để chọn một giá trị từ danh sách phương án đã biết.",
+      "Luôn đi cùng trigger với một label nhìn thấy (htmlFor / id).",
+      "Giữ label phương án ngắn và ở sentence case, và sắp theo cách người dùng kỳ vọng (theo thứ tự dùng, hoặc theo bảng chữ cái).",
+      "Dùng placeholder chỉ để gợi hành động (Chọn một vai trò), không bao giờ thay cho label.",
+      "Khớp size của trigger với Input hoặc Button cạnh nó.",
+      "Chia danh sách dài thành các nhóm, mỗi nhóm một heading SelectLabel (Không gian làm việc, Thanh toán), và một SelectSeparator giữa chúng."
+    ],
+    "dont": [
+      "Đừng dùng Select cho lựa chọn có hoặc không. Dùng checkbox.",
+      "Đừng dùng Select để điều hướng hoặc để kích hoạt hành động. Dùng link hoặc Button.",
+      "Đừng đặt icon, description hoặc control khác bên trong phương án; một phương án là một dòng chữ.",
+      "Đừng dùng size sm trên màn hình ưu tiên cảm ứng.",
+      "Đừng style lại màu qua className. Nếu một trạng thái trông sai, mở một issue thay vì ghi đè."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Đưa focus tới trigger và hiện focus ring."
+      },
+      {
+        "keys": "Enter, Space, ArrowDown, ArrowUp",
+        "action": "Mở danh sách với giá trị hiện tại được tô sáng."
+      },
+      {
+        "keys": "ArrowDown, ArrowUp",
+        "action": "Di chuyển vùng tô sáng khi danh sách đang mở."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Tô sáng phương án đầu hoặc phương án cuối."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "Chọn phương án đang tô sáng, đóng danh sách và trả focus về trigger."
+      },
+      {
+        "keys": "Escape",
+        "action": "Đóng danh sách mà không đổi giá trị và trả focus về trigger."
+      },
+      {
+        "keys": "A to Z",
+        "action": "Tô sáng phương án kế tiếp bắt đầu bằng các chữ vừa gõ."
+      }
+    ],
+    "notes": [
+      "Cho trigger một label nhìn thấy: một id trên SelectTrigger và một label với htmlFor. aria-label chỉ khi tên được hiện theo cách khác, như tiêu đề cột của một bảng.",
+      "Không hợp lệ: aria-invalid trên SelectTrigger cùng chữ lỗi liên kết bằng aria-describedby. Không bao giờ chỉ dùng màu.",
+      "Disabled dùng attribute disabled native trên trigger, nên trigger rời khỏi thứ tự Tab.",
+      "Trigger là một button với role combobox và danh sách là listbox; các phương án được đọc kèm trạng thái selected.",
+      "Chỉ một giá trị. Với nhiều giá trị thì dùng một nhóm checkbox.",
+      "SelectGroup có role group và được SelectLabel đặt tên, nên trình đọc màn hình đọc heading khi vùng tô sáng đi vào nhóm. SelectLabel không focus được và phím mũi tên bỏ qua nó.",
+      "SelectSeparator chỉ để trang trí (aria-hidden)."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Mặc định"
+    },
+    {
+      "title": "Phương án theo nhóm",
+      "description": "Mỗi nhóm được heading của nó đặt tên; đường giữa các nhóm chỉ để trang trí."
+    },
+    {
+      "title": "Disabled",
+      "description": "Vẫn hiện giá trị nhưng không mở được."
+    },
+    {
+      "title": "Không hợp lệ",
+      "description": "Viền danger cùng chữ lỗi liên kết bằng aria-describedby."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Chọn một giá trị từ danh sách phương án đã biết, như vai trò của một thành viên nhóm.",
+      "Vừa một lựa chọn vào chỗ của một field, cạnh Input hoặc Button cùng size.",
+      "Danh sách dài hơn được chia thành các nhóm có tên, với một đường giữa chúng."
+    ],
+    "whenNot": [
+      "Lựa chọn có hoặc không. Dùng checkbox native.",
+      "Chuyển sang trang khác hoặc chạy một hành động. Dùng link hoặc Button.",
+      "Chữ người dùng gõ tự do. Dùng Input."
+    ]
+  }
+}

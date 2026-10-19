@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { getDictionary } from "@/lib/dictionaries"
+import { componentBlurb, localizeSpec, usageFor } from "@/lib/dictionaries/localize-spec"
 import type { Lang } from "@/lib/i18n"
 import { componentPath, components, firstSentence } from "@/lib/nav"
 import { pageMetadata } from "@/lib/seo"
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     lang: lang as Lang,
     path: componentPath(name),
     title: `${component.title} · ${getDictionary(lang as Lang).titles.suffix}`,
-    description: firstSentence(component.description),
+    description: firstSentence(componentBlurb(name, lang as Lang, component.description)),
   })
 }
 
@@ -35,5 +36,5 @@ export default async function ComponentPage({ params }: Props) {
   const spec = SPECS[name]
   if (!component || !spec) notFound()
 
-  return <ComponentDoc spec={spec} lang={lang as Lang} />
+  return <ComponentDoc spec={localizeSpec(spec, lang as Lang)} lang={lang as Lang} usage={usageFor(name, lang as Lang)} />
 }

@@ -1,0 +1,93 @@
+{
+  "name": "input",
+  "card": "Field văn bản một dòng. Size: sm, md, lg. leadingIcon và trailingIcon trang trí, tùy chọn.",
+  "description": "Field văn bản một dòng trên nền lõm, bốn size, với icon trang trí tùy chọn trước hoặc sau văn bản. Chữ là 16px trên màn hình cảm ứng để iOS Safari không phóng to khi focus.",
+  "props": {
+    "size": "Chiều cao từ size-element-*: sm 28px, md 32px (mặc định), lg 36px, xl 44px khi dùng chuột. Trên cảm ứng, md tăng lên 36px, lg lên 44px và xl lên 48px; sm không tăng, nên đừng dùng sm trên màn hình ưu tiên cảm ứng.",
+    "disabled": "Không tương tác. Kiểu disabled trung tính.",
+    "readOnly": "Giá trị đọc, chọn và sao chép được nhưng không sửa được. Cùng kiểu với mặc định; giữ vòng focus.",
+    "type": "type của input gốc cho các field dạng văn bản một dòng.",
+    "leadingIcon": "Icon Tabler trang trí trước văn bản, chẳng hạn kính lúp trong field tìm kiếm. Truyền size, và: 16 ở sm, md và lg, 20 ở xl.",
+    "trailingIcon": "Icon Tabler trang trí sau văn bản, chẳng hạn ổ khóa trên một giá trị readonly. Cùng quy tắc size với leadingIcon. Không dành cho button: button xóa hoặc hiện mật khẩu được lên kế hoạch thành prop riêng."
+  },
+  "slots": {
+    "value": "Giá trị văn bản controlled hoặc uncontrolled."
+  },
+  "anatomy": {
+    "root": "Phần tử input. Khi đứng một mình, đó là hộp field. Khi có icon, nó lấp đầy group và không vẽ hộp riêng.",
+    "placeholder": "Văn bản gợi ý hiện khi giá trị trống. Tô bằng text-secondary, nên đạt 4.5:1 trên nền lõm.",
+    "group": "Hộp field khi có leadingIcon hoặc trailingIcon: một wrapper cùng nền, border, radius và chiều cao với input đứng một mình. Hiện vòng focus, kiểu disabled và viền danger của input thông qua :has(). className nằm ở đây.",
+    "groupIcon": "Icon phía trước hoặc phía sau bên trong group. 16px ở sm, md và lg, 20px ở xl (DESIGN.md 9.1). Mang tính trang trí."
+  },
+  "guidelines": {
+    "do": [
+      "Luôn ghép input với một label nhìn thấy (htmlFor / id).",
+      "Khớp size của input với button bên cạnh: md trong form, sm chỉ trong UI đặc, ưu tiên chuột (bộ lọc table, toolbar), lg hoặc xl cho field chính duy nhất của một màn hình (search hero, đăng nhập trên mobile).",
+      "Không hợp lệ: aria-invalid=\"true\", viền danger, cùng văn bản lỗi bằng color-text-danger liên kết với aria-describedby. Không bao giờ chỉ dùng màu.",
+      "Readonly: readOnly gốc, cùng kiểu với mặc định, vẫn focus được với vòng focus. Dùng cho giá trị người dùng sao chép được nhưng không sửa được (API key, URL được tạo).",
+      "Giữ viền danger khi đang focus; vòng focus được vẽ bên ngoài viền.",
+      "Dùng leadingIcon cho icon cho biết loại giá trị được nhập: kính lúp cho tìm kiếm, phong bì cho email.",
+      "Truyền icon kèm size, và size đó khớp size của input: 16 ở sm, md và lg, 20 ở xl."
+    ],
+    "dont": [
+      "Đừng dùng placeholder làm label hoặc cho thông tin bắt buộc; nó biến mất khi gõ.",
+      "Đừng dùng size sm trên màn hình ưu tiên cảm ứng. Trên cảm ứng md đã là 36px, lg 44px và xl 48px.",
+      "Đừng dùng disabled cho giá trị người dùng vẫn cần đọc hoặc sao chép; dùng readOnly.",
+      "Đừng thêm đổi viền khi hover. border-control đã đánh dấu field.",
+      "Đừng xuống dưới font-size-input hoặc tự đặt lại màu qua className.",
+      "Đừng để một icon tự mang ý nghĩa (dấu kiểm cho hợp lệ, cảnh báo cho không hợp lệ). Nói điều đó bằng văn bản liên kết với aria-describedby.",
+      "Đừng đặt button hoặc link vào leadingIcon hoặc trailingIcon. Icon mang tính trang trí và bị ẩn khỏi trình đọc màn hình."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển focus tới input và hiện vòng focus."
+      },
+      {
+        "keys": "Any printable key",
+        "action": "Chèn văn bản tại con nháy."
+      }
+    ],
+    "notes": [
+      "Ghép với một label nhìn thấy (htmlFor / id). Chỉ placeholder không phải là label.",
+      "Disabled dùng thuộc tính disabled gốc, nên input rời thứ tự tab.",
+      "Readonly dùng thuộc tính readOnly gốc: vẫn focus được và nằm trong thứ tự tab, giá trị chọn và sao chép được.",
+      "Không hợp lệ dùng aria-invalid=\"true\" cùng văn bản lỗi nhìn thấy bằng color-text-danger liên kết với aria-describedby.",
+      "font-size-input là 14px với chuột và 16px trên cảm ứng để iOS Safari không phóng to trang khi focus.",
+      "leadingIcon và trailingIcon mang tính trang trí (aria-hidden). Label và văn bản mang ý nghĩa, nên trình đọc màn hình nghe cùng một field dù có hay không có chúng.",
+      "Một lần nhấn lên icon hoặc padding của group đưa focus vào input, giống nhấn lên chính field."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Mặc định"
+    },
+    {
+      "title": "Với một icon",
+      "description": "Icon mang tính trang trí; label nhìn thấy đặt tên cho field."
+    },
+    {
+      "title": "Vô hiệu"
+    },
+    {
+      "title": "Chỉ đọc"
+    },
+    {
+      "title": "Không hợp lệ"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Văn bản một dòng người dùng gõ: một tên, một địa chỉ email, một từ khóa tìm kiếm, một số.",
+      "Giá trị người dùng sao chép được nhưng không sửa được, chẳng hạn API key, với readOnly.",
+      "Field có icon cho biết nội dung nhập vào, chẳng hạn kính lúp cho tìm kiếm, với leadingIcon."
+    ],
+    "whenNot": [
+      "Văn bản nhiều dòng. Dùng Textarea.",
+      "Chọn một giá trị từ một danh sách đã biết. Dùng Select.",
+      "Một field disabled cho giá trị người dùng vẫn cần đọc hoặc sao chép. Dùng readOnly, để field vẫn focus được và giá trị sao chép được."
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "name": "avatar",
+  "card": "Một người, team hoặc workspace hiện bằng ảnh, hoặc bằng một hay hai chữ cái đầu trên cặp hue khi không có ảnh. Các variant: soft, solid. Các size: sm, md, lg. Tên đặt ở alt, bắt buộc.",
+  "description": "Hình tròn đại diện cho một người, team hoặc workspace: ảnh của họ, hoặc một hay hai chữ cái đầu trên cặp hue khi không có ảnh hoặc ảnh tải lỗi. Mặc định soft; solid bên trong Token hoặc trên ảnh hay gradient.",
+  "props": {
+    "variant": "soft: background-<hue> với text-<hue>, cho danh sách và header comment. solid: nền solid <hue> với text-on-<hue>, bên trong Token hoặc trên ảnh hay gradient, nơi nền soft không nổi bật.",
+    "color": "Cặp hue phía sau chữ cái đầu. Không bao giờ là accent. Để giữ một màu cho một người trên cả trang, chọn hue từ thứ ổn định, chẳng hạn user id của họ.",
+    "size": "sm 24px cho danh sách dày và hàng table, md 32px cho header comment và danh sách thành viên, lg 40px cho header hồ sơ.",
+    "src": "URL của ảnh. Chữ cái đầu hiện cho đến khi ảnh tải xong, và ở lại nếu tải lỗi.",
+    "alt": "Tên của người, team hoặc workspace: Ada Lovelace. Truyền chuỗi rỗng khi tên được viết cạnh avatar."
+  },
+  "slots": {
+    "fallback": "Một hoặc hai chữ cái đầu, chẳng hạn AL. Trên variant soft, một icon cho người không có tên."
+  },
+  "anatomy": {
+    "root": "Hình tròn: radius-full, nền hue, và tên của avatar. 24, 32 hoặc 40px.",
+    "image": "Ảnh, được cắt để phủ kín hình tròn. Chỉ render sau khi đã tải xong, rồi hiện dần với duration-medium (không hiện dần khi giảm chuyển động).",
+    "fallback": "Children: một hoặc hai chữ cái đầu, weight medium, hiện cho đến khi ảnh tải xong và khi ảnh lỗi hoặc thiếu.",
+    "icon": "Icon Tabler tùy chọn làm fallback trên variant soft, 12px ở sm, 16px ở md, 20px ở lg."
+  },
+  "guidelines": {
+    "do": [
+      "Truyền tên của người vào alt, hoặc alt=\"\" khi tên được viết cạnh avatar.",
+      "Luôn truyền chữ cái đầu làm children, kể cả khi có src, để ảnh chậm hoặc hỏng vẫn còn gì đó để hiện.",
+      "Dùng solid bên trong Token hoặc trên ảnh hay gradient; dùng soft ở chỗ còn lại.",
+      "Giữ một hue cho mỗi người trên cả trang."
+    ],
+    "dont": [
+      "Đừng đặt icon lên avatar solid; không có token icon cho nền hue solid.",
+      "Đừng dùng accent hoặc màu status làm nền.",
+      "Đừng để avatar thay tên nhìn thấy trong danh sách, comment hoặc field người được giao.",
+      "Đừng dùng nó cho logo hoặc ảnh sản phẩm; dùng img native."
+    ]
+  },
+  "a11y": {
+    "keyboard": [],
+    "notes": [
+      "alt đặt tên cho avatar trên root (role img với aria-label), nên tên giữ nguyên dù ảnh tải được hay chữ cái đầu hiện ra, và chữ cái đầu không bị đọc rời từng chữ. Type bắt buộc có alt.",
+      "Khi tên được viết cạnh avatar, như ở header comment hoặc danh sách thành viên, truyền alt=\"\": avatar bị ẩn khỏi trình đọc màn hình, nên tên không bị đọc hai lần.",
+      "Avatar không tương tác. Để mở một hồ sơ, đặt avatar và tên trong cùng một link, rồi đặt tên cho link.",
+      "Hue chỉ để trang trí. Đừng để nó tự mang nghĩa như vai trò hoặc status.",
+      "Chữ cái đầu trên solid dùng text-on-<hue>, đạt 4.5:1 trên mọi hue ở cả hai mode. Không có token icon cho nền hue solid, nên fallback bằng icon chỉ dành cho variant soft."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Mặc định"
+    },
+    {
+      "title": "Có ảnh",
+      "description": "Chữ cái đầu hiện đến khi ảnh tải xong, và ở lại nếu ảnh lỗi."
+    },
+    {
+      "title": "Cạnh một tên",
+      "description": "Tên được viết cạnh avatar, nên alt để trống và avatar bị ẩn khỏi trình đọc màn hình."
+    },
+    {
+      "title": "Không có tên",
+      "description": "Icon trên variant soft, cho khách hoặc tài khoản đã xóa."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Cho thấy nội dung thuộc về ai: tác giả comment, người được giao, các thành viên của một team.",
+      "Đứng thay ảnh thiếu hoặc chậm bằng một hoặc hai chữ cái đầu trên hue soft."
+    ],
+    "whenNot": [
+      "Logo, ảnh sản phẩm hoặc hình trong nội dung. Dùng img native.",
+      "Một người được chọn như một value, chẳng hạn người nhận trong một field. Dùng Token với avatar ở phía trước.",
+      "Một status như trực tuyến hoặc bận. Dùng Badge cạnh tên.",
+      "Nơi duy nhất một tên xuất hiện trong danh sách hoặc comment. Viết tên cạnh avatar."
+    ]
+  }
+}
