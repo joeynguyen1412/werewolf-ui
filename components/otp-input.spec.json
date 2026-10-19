@@ -20,8 +20,8 @@
     ]
   },
   "anatomy": {
-    "root": "The strip: a relative flex row that carries the focus ring (has-input-focus-visible) and the size gap.",
-    "slot": "One square code cell, sized by size-element so touch sizes apply. Shows the character, or an accent caret bar when it is the next slot to fill while focused. aria-hidden.",
+    "root": "The strip: a relative flex row that carries the size gap and draws the focus ring on the active slot (has-input-focus-visible).",
+    "slot": "One square code cell, sized by size-element so touch sizes apply. Shows the character, or an accent caret bar when it is the next slot to fill while focused. While focused, the active slot (the next to fill, or the last once the code is full) carries data-active and the focus ring. aria-hidden.",
     "caret": "The accent bar in the next slot to fill while focused, in place of the transparent input's caret.",
     "input": "The single text input covering the strip: transparent text and caret over the slots, autocomplete one-time-code, inputmode numeric or text. Carries the value, name, disabled, required and aria-invalid."
   },
@@ -55,9 +55,9 @@
     },
     "size": {
       "type": "enum",
-      "values": ["sm", "md", "lg", "xl"],
-      "default": "md",
-      "description": "Slot size and gap. md by default, lg on touch-first screens, xl for a hero verification step."
+      "values": ["md", "lg", "xl"],
+      "default": "lg",
+      "description": "Slot size and gap. lg by default (44px on touch), md in a dense form, xl for a hero verification step. There is no sm: a 28px code cell is too small to read and tap."
     },
     "disabled": {
       "type": "boolean",
@@ -110,10 +110,6 @@
     },
     "variants": {
       "size": {
-        "sm": {
-          "slot": { "height": "size-element-sm", "width": "size-element-sm" },
-          "root": { "gap": "spacing-xs" }
-        },
         "md": {
           "slot": { "height": "size-element-md", "width": "size-element-md" },
           "root": { "gap": "spacing-sm" }
@@ -153,7 +149,7 @@
     "do": [
       "Use inside Field so the label and error are linked, and set invalid when the server rejects the code.",
       "Verify in onComplete, and keep the field enabled so the user can correct a rejected code.",
-      "Use lg or xl on touch-first screens; each slot is then 44px or larger."
+      "Keep the default lg, so each slot is 44px or larger on touch; use xl for a hero verification step."
     ],
     "dont": [
       "Do not build one input per digit; the platform fill from a verification message needs the single input.",
@@ -165,7 +161,7 @@
     {
       "title": "Verification code",
       "description": "A six-digit code, verified once complete.",
-      "code": "const [code, setCode] = React.useState(\"\")\n\n<Field label=\"Verification code\">\n  <FieldControl>\n    <OtpInput length={6} value={code} onValueChange={setCode} />\n  </FieldControl>\n</Field>"
+      "code": "<Field>\n  <FieldLabel>Verification code</FieldLabel>\n  <FieldControl>\n    <OtpInput length={6} onComplete={verifyCode} />\n  </FieldControl>\n</Field>"
     },
     {
       "title": "Rejected code",

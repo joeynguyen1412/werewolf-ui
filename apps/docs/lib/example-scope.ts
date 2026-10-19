@@ -501,8 +501,6 @@ export const exampleHandlers = {
   previewColor: () => {},
   saveColor: () => {},
   pageHref: (page: number) => `#page-${page}`,
-  code: "",
-  setCode: (_value: string) => {},
   verifyCode: () => {},
   user: sampleUser,
   photo: samplePhoto,

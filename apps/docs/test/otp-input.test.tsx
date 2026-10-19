@@ -13,7 +13,7 @@ import { OtpInput } from "@/registry/werewolf/ui/otp-input"
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 const classesOn = (element: Element | null) => new Set(element?.classList ?? [])
 const otpSpec = spec as ComponentSpec
-const sizes = otpSpec.props.size.values as ("sm" | "md" | "lg" | "xl")[]
+const sizes = otpSpec.props.size.values as ("md" | "lg" | "xl")[]
 const roots: { root: Root; container: HTMLDivElement }[] = []
 
 function mount(node: React.ReactNode) {
@@ -124,6 +124,27 @@ describe("OtpInput", () => {
     expect(container.querySelector(".bg-accent")).toBeNull()
   })
 
+  test("only the active slot is marked for the focus ring, and it stays on the last slot once full", () => {
+    const active = (container: HTMLElement) => slotsOf(container).map((slot) => slot.hasAttribute("data-active"))
+    const { container } = mount(<OtpInput length={4} defaultValue="12" />)
+    const input = inputOf(container)
+    expect(active(container)).toEqual([false, false, false, false])
+    act(() => input.focus())
+    expect(active(container)).toEqual([false, false, true, false])
+    typeText(input, "1234")
+    expect(active(container)).toEqual([false, false, false, true])
+    act(() => input.blur())
+    expect(active(container)).toEqual([false, false, false, false])
+  })
+
+  test("defaults to size lg and has no sm", () => {
+    const { container } = mount(<OtpInput />)
+    const classes = classesOn(container.querySelector('[data-slot="otp-input-slot"]'))
+    expect(classes.has("h-element-lg")).toBe(true)
+    expect(otpSpec.props.size.default).toBe("lg")
+    expect(otpSpec.props.size.values).not.toContain("sm")
+  })
+
   test("invalid sets aria-invalid and the danger border on every slot; disabled uses the disabled fill", () => {
     const plain = html(<OtpInput />)
     expect(plain).not.toContain('aria-invalid="true"')
@@ -156,10 +177,10 @@ describe("OtpInput matches components/otp-input.spec.json", () => {
     // State bindings land on parts of their own mounts, so swap part() to the mount that shows the state.
     const stateMount = (state?: string) => (state === "invalid" ? invalid : state === "disabled" ? disabled : state === "focus-visible" ? focused : { container })
     const alias = (binding: Binding) => {
-      // The input is a sibling of the slots, so the root carries has-[input:focus-visible] and targets the slots
-      // from there: one class on the root draws the ring on every slot.
+      // The input is a sibling of the slots, so the root carries has-[input:focus-visible] and targets the active
+      // slot from there: one class on the root draws the ring on that slot only.
       if (binding.part === "slot" && binding.state === "focus-visible")
-        return "has-[input:focus-visible]:[&_[data-slot=otp-input-slot]]:focus-ring"
+        return "has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:focus-ring"
       if (binding.state === "disabled" || binding.state === "invalid") {
         const prefixes = ["disabled:", "aria-invalid:", "motion-safe:"]
         return prefixes.reduce((cls, prefix) => cls.replaceAll(prefix, ""), binding.className)
