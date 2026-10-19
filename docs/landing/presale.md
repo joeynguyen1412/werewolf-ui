@@ -76,7 +76,7 @@ Pro is not built yet. This is what the pre-sale pays for.
 - **[N] app templates.** Complete starting points: [SaaS dashboard], [admin panel], [mobile-first app]. Pick the accent with `npx werewolf-ui theme`, and the whole template follows.
 - **Large agent components.** [Names not listed yet, Joey to confirm.] Built from the same tokens as the free small agent primitives.
 - **A recipe for every screen.** When to use it, what to fill in, and a prompt to start from. Your agent reads the recipe through the same MCP server, so it picks the right screen instead of inventing a layout.
-- **One install command.** `npx werewolf-ui add [@werewolf-pro/settings-page]` with your license key in [WEREWOLF_PRO_KEY]. Screens are copied into your project like the free components, so you own the code. (Namespace and variable name are not final.)
+- **One install command.** `npx werewolf-ui add @werewolf-pro/settings-page` with your license key in `WEREWOLF_PRO_KEY`. Screens are copied into your project like the free components, so you own the code.
 - **Same rules as the free core.** Every screen passes the same lint and contrast checks, and works in light and dark mode.
 
 ## Coming in the free core

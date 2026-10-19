@@ -31,7 +31,7 @@ Not proposed: a third repository for the license service. It is one small endpoi
 werewolf-pro/
   LICENSE                  Pro license (terms pending)
   package.json             devDependency: werewolf-ui pinned to an exact version
-  registry.json            Pro items, namespace not final (e.g. @werewolf-pro)
+  registry.json            Pro items, namespace @werewolf-pro
   registry/pro/blocks/     sign-in, settings, billing, dashboard, pricing, ...
   registry/pro/templates/  saas-dashboard, admin, mobile-first, ...
   blocks/<name>.block.json recipe: when to use, what to fill in, starter prompt
@@ -84,7 +84,7 @@ The last row is the one to decide: the wave demo screens are the most natural fi
 ## Open items for Joey
 
 - Approve or change the two-repository split.
-- Pro namespace and key variable name (`@werewolf-pro`, `WEREWOLF_PRO_KEY` are placeholders).
+- Pro namespace and key variable name: decided 2026-10-19, `@werewolf-pro` and `WEREWOLF_PRO_KEY` ([DECISIONS](../DECISIONS.md)).
 - Where the free/Pro line falls, and whether wave demo screen code is free or Pro.
 - Whether MCP lists Pro items to users without a key.
 - Which free sample blocks to ship.

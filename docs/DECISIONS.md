@@ -1159,3 +1159,9 @@ Joey finds the chart presentation dated and asks for a cleaner, modern look. Joe
 - Both apps share an origin, so the Pro library reads and writes the docs preferences (`werewolf-docs-prefs`): the mode and accent picked on one side carry to the other.
 - Visitors get live, interactive previews. Joey accepts that they ship the blocks compiled and minified; the source files, recipes and starter prompts are what the license unlocks, and the public build leaves them out entirely (the library's `PREVIEW_SOURCE` switch, off by default).
 - The home page still says nothing about Pro, pricing or the pre-sale (`apps/docs/test/docs-pages.test.tsx`). Open (Joey): lift that rule for a Pro section on the home page, or keep the header link as the only entry.
+
+## 2026-10-19: Pro namespace, key variable and checkout (Joey)
+
+- Pro items install as `npx werewolf-ui add @werewolf-pro/<item>`, with the license key in `WEREWOLF_PRO_KEY`. Both were placeholders since 2026-10-18 and are now final; the Pro guard already matches `@werewolf-pro/`.
+- The install path is not built yet and waits on purpose: remote registries with a key in `add`, a key-checked Pro registry and Polar license keys. Joey defers it until the pre-sale meets its target, a few weeks before the announced delivery date, or about four or five Pro blocks exist, whichever comes first. Until then the install command on werewolf-ui.dev/pro stays marked Coming.
+- Every "Get Pro" button in the Pro library links to one Polar checkout link, set per deployment in the Pro app (`NEXT_PUBLIC_PRO_CHECKOUT_URL`). The buttons carry no price: the price lives on the Polar page only, so changing it needs no deploy. Without the link the buttons show disabled. Polar's success URL is `werewolf-ui.dev/pro/thanks`.

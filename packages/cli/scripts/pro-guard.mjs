@@ -12,8 +12,8 @@ const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 // The guard's own files carry its name and the markers on purpose.
 const SELF = new Set(['packages/cli/scripts/pro-guard.mjs', 'packages/cli/test/pro-guard.test.mjs', '.github/workflows/pro-guard.yml']);
 
-// Every Pro source file carries this SPDX identifier; the Pro registry namespace is a placeholder
-// until Joey names it, so update both here when it changes.
+// Every Pro source file carries this SPDX identifier, and Pro items install as @werewolf-pro/<item>
+// (decided 2026-10-19). Update both here if either changes.
 export const PRO_LICENSE_MARKER = 'LicenseRef-Werewolf-Pro';
 export const PRO_NAMESPACE = '@werewolf-pro/';
 // A directory or file named pro, pro-*, werewolf-pro or werewolf-pro-*.
