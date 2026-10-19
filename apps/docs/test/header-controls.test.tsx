@@ -45,7 +45,7 @@ describe("SiteHeader markup", () => {
       ["/docs/installation", "Docs"],
       ["/components", "Components"],
       ["/features", "FeaturesSoon"],
-      ["/pricing", "PricingSoon"],
+      ["/pro", "Pro"],
     ])
     const order = [`aria-label="Language"`, `aria-label="Theme"`, "Get started"].map((s) => out.indexOf(s))
     expect(order.every((i) => i > -1)).toBe(true)
@@ -57,8 +57,16 @@ describe("SiteHeader markup", () => {
     const out = renderToStaticMarkup(<SiteHeader lang="vi" />)
     expect(out).toContain('href="/vi/docs/installation"')
     expect(out).toContain('href="/vi/features"')
-    for (const label of ["Tài liệu", "Component", "Tính năng", "Bảng giá", "Sắp có", "Cài vào dự án", "Giao diện"])
+    for (const label of ["Tài liệu", "Component", "Tính năng", "Pro", "Sắp có", "Cài vào dự án", "Giao diện"])
       expect(out).toContain(label)
+  })
+
+  test("Pro is the /pro zone in every language: no /vi prefix, a plain link out of this app", () => {
+    for (const lang of ["en", "vi"] as const) {
+      const out = renderToStaticMarkup(<SiteHeader lang={lang} />)
+      expect(out, lang).toMatch(/<a[^>]*href="\/pro"[^>]*>Pro<\/a>/)
+      expect(out, lang).not.toContain('href="/vi/pro"')
+    }
   })
 
   test("the section links also sit in the menu sheet below xl, behind a named button", () => {

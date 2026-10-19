@@ -16,7 +16,11 @@ const linkClassName = [
   "aria-[current=page]:text-text-primary",
 ].join(" ")
 
-/** The sections of the site, in header order. Features and Pricing are coming soon and still open their pages. */
+/**
+ * The sections of the site, in header order. Features is coming soon and still opens its page.
+ * Note: Pro is another app served at /pro (a multi-zone, see next.config.mjs). It is English only, so it has no
+ * language prefix, and it gets a plain link because next/link cannot leave this app.
+ */
 export function siteLinks(dict: Dictionary["header"]) {
   return [
     {
@@ -24,15 +28,17 @@ export function siteLinks(dict: Dictionary["header"]) {
       match: "/docs",
       label: dict.docs,
       soon: false,
+      zone: false,
     },
     {
       path: "/components",
       match: "/components",
       label: dict.components,
       soon: false,
+      zone: false,
     },
-    { path: "/features", match: "/features", label: dict.features, soon: true },
-    { path: "/pricing", match: "/pricing", label: dict.pricing, soon: true },
+    { path: "/features", match: "/features", label: dict.features, soon: true, zone: false },
+    { path: "/pro", match: "/pro", label: dict.pro, soon: false, zone: true },
   ]
 }
 
@@ -57,16 +63,22 @@ export function SiteNav({
           const current = path === link.match || path.startsWith(`${link.match}/`)
           return (
             <li key={link.path}>
-              <Link
-                href={localePath(lang, link.path)}
-                aria-current={current ? "page" : undefined}
-                className={cn(linkClassName)}
-                onClick={onNavigate}
-              >
-                {link.label}
-                {link.soon && <Badge>{dict.soon}</Badge>}
-                <LinkPending href={localePath(lang, link.path)} />
-              </Link>
+              {link.zone ? (
+                <a href={link.path} className={cn(linkClassName)} onClick={onNavigate}>
+                  {link.label}
+                </a>
+              ) : (
+                <Link
+                  href={localePath(lang, link.path)}
+                  aria-current={current ? "page" : undefined}
+                  className={cn(linkClassName)}
+                  onClick={onNavigate}
+                >
+                  {link.label}
+                  {link.soon && <Badge>{dict.soon}</Badge>}
+                  <LinkPending href={localePath(lang, link.path)} />
+                </Link>
+              )}
             </li>
           )
         })}

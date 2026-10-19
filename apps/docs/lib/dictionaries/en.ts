@@ -19,7 +19,7 @@ export const en = {
     docs: "Docs",
     components: "Components",
     features: "Features",
-    pricing: "Pricing",
+    pro: "Pro",
     soon: "Soon",
     getStarted: "Get started",
     mode: "Mode",
