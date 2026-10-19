@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type RefObject } from "react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import { chartFormatter, chartGrid, chartInspection, chartLabels, chartLegend, chartTable, isCartesian, validateChart } from "@/registry/werewolf/lib/chart/model"
+import { activityHeading, chartFormatter, chartGrid, chartInspection, chartLabels, chartLegend, chartTable, isCartesian, validateChart } from "@/registry/werewolf/lib/chart/model"
 import { isChartInspectionTarget, chartTooltipPosition, chartContext, chartDescriptionIds, isChartNavigationKey, moveChartInspection, revealChartInspection } from "@/registry/werewolf/lib/chart/interaction"
 import { MARK_STYLE, BOUNDARY, CHART_COLORS, PatternDefs, seriesDash, seriesFill, OTHER_FILL, UPTIME_FILLS, UPTIME_INK } from "@/registry/werewolf/lib/chart/plot-shared"
 import { ChartPlot } from "@/registry/werewolf/lib/chart/plot"
@@ -17,7 +17,7 @@ const SPARKLINE_HEIGHT = 48
 const COMPACT_HEIGHT = 32
 const chartPropNames = new Set([
   "type", "data", "series", "label", "description", "height", "legend", "interactive", "pending", "table", "locale", "labels", "formatValue", "className",
-  "xScale", "formatX", "domain", "axes", "grid", "hiddenSeries", "defaultHiddenSeries", "onHiddenSeriesChange", "stack", "layout", "orientation", "compact", "range", "marker", "columns", "thresholds",
+  "xScale", "formatX", "domain", "axes", "grid", "hiddenSeries", "defaultHiddenSeries", "onHiddenSeriesChange", "stack", "layout", "orientation", "compact", "range", "marker", "columns", "thresholds", "weekStartsOn",
 ])
 const rootClassName = "flex w-full min-w-0 flex-col gap-md font-sans text-sm text-text-primary"
 const plotClassName = "relative min-w-0 transition-opacity duration-medium ease-standard motion-reduce:transition-none data-pending:opacity-pending"
@@ -285,7 +285,7 @@ function Chart(props: ChartProps) {
   return <figure {...figureAttributes(props)} data-slot="chart" data-type={props.type} aria-labelledby={`${uid}title`}
     aria-describedby={describedBy} aria-busy={props.pending || undefined}
     className={cn(rootClassName, props.className)}>
-    <figcaption id={`${uid}title`} className={props.type === "sparkline" || (props.type === "bar" && props.compact) ? "sr-only" : "font-medium"}>{props.label}</figcaption>
+    <figcaption id={`${uid}title`} className={props.type === "sparkline" || (props.type === "bar" && props.compact) ? "sr-only" : props.type === "activity" ? "text-heading-3 tabular-nums" : "font-medium"}>{!error && props.type === "activity" ? activityHeading(props) : props.label}</figcaption>
     {props.description && <p id={`${uid}description`} className="text-sm text-text-secondary">{props.description}</p>}
     {context && <p id={`${uid}context`} className="sr-only">{context}</p>}
     <span role="status" className="sr-only">{props.pending ? labels.loading : ""}</span>
@@ -294,4 +294,4 @@ function Chart(props: ChartProps) {
 }
 
 export { Chart }
-export type { ChartProps, ChartSeries, ChartRow, ChartItem, ChartRange, ChartCohortRow, ChartUptimeRow, ChartUptimeSample, ChartLabels } from "@/registry/werewolf/lib/chart/types"
+export type { ChartProps, ChartSeries, ChartRow, ChartItem, ChartRange, ChartCohortRow, ChartUptimeRow, ChartUptimeSample, ChartActivityDay, ChartLabels } from "@/registry/werewolf/lib/chart/types"

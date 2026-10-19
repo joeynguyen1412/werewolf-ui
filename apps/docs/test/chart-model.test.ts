@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 import {
-  chartFormatter, chartGrid, chartInspection, chartLabels, chartLegend, chartTable, isCartesian, validateChart,
+  activityHeading, chartFormatter, chartGrid, chartInspection, chartLabels, chartLegend, chartTable, isCartesian, validateChart,
 } from "../../../registry/werewolf/lib/chart/model"
 import type { ChartCartesianProps, ChartProps, ChartUptimeProps } from "../../../registry/werewolf/lib/chart/types"
 
@@ -265,3 +265,31 @@ describe("Chart model input and localization boundaries", () => {
     expect(formatted(chart).rows[0].cells.at(-1)).toBe(new Intl.NumberFormat("de-DE", { style: "percent", maximumFractionDigits: 2 }).format(0.505))
   })
 })
+
+describe("activity calendar", () => {
+  const activity: ChartProps = {
+    type: "activity", label: "events in the last year", data: [
+      { id: "mon", label: "Oct 12", date: "2026-10-12", value: 0 },
+      { id: "tue", label: "Oct 13", date: "2026-10-13", value: 4 },
+      { id: "wed", label: "Oct 14", date: "2026-10-14", value: null },
+    ],
+  }
+  test("requires real unique dates and nonnegative values", () => {
+    expect(validateChart(activity)).toBeNull()
+    const weekStartsOn: number = 2
+    expect(validateChart({ ...activity, weekStartsOn: weekStartsOn as 0 | 1 })).toMatch(/Sunday/i)
+    expect(validateChart({ ...activity, data: [...activity.data, { id: "bad", label: "Bad", date: "2026-02-31", value: 1 }] })).toMatch(/date/i)
+    expect(validateChart({ ...activity, data: [activity.data[0], { ...activity.data[0], id: "dup" }] })).toMatch(/unique/i)
+    expect(validateChart({ ...activity, data: [{ ...activity.data[0], value: -1 }] })).toMatch(/from 0/i)
+  })
+  test("sums known days, keeps null unobserved and starts Monday in row 0", () => {
+    expect(activityHeading(activity)).toBe("4 events in the last year")
+    const table = formatted(activity)
+    expect(table.rows.map(row => row.cells[1])).toEqual(["0", "4", labels.unobserved])
+    expect(inspect({ ...activity, weekStartsOn: 1 }, 0, 0).title).toBe("Oct 12")
+    expect(inspect(activity, 0, 0).values).toEqual([])
+    expect(chartGrid(activity)).toEqual({ rows: 7, columns: 1 })
+    expect(chartLegend(activity)).toEqual([])
+  })
+})
+

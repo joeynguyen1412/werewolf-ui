@@ -1179,3 +1179,8 @@ Joey finds the chart presentation dated and asks for a cleaner, modern look. Joe
 
 - OtpInput drops `size="sm"`: a 28px code cell is too small to read and tap. Sizes are `md`, `lg` and `xl`, and the default is `lg` (36px on mouse, 44px on touch).
 - The focus ring draws on the active slot only (the next slot to fill, or the last slot once the code is full), not on every slot. The slot carries `data-active` while the input is focused.
+
+## 2026-10-19: Square uptime cells and an activity calendar (pending review)
+
+- Uptime cells are square, 11px, with the theme inner radius and a 3px gap. They no longer stretch across the plot. A cell stays at least 8px. Rows still share one horizontal scroller, and a 44px target picks the period under the pointer.
+- Activity is an eleventh chart form. Columns are weeks and rows are weekdays. Sunday starts the week unless `weekStartsOn` is 1. Zero is an empty neutral cell. Null is unobserved, an empty cell with a dashed edge. Positive values use four strength bands of color-green, and the top band is the solid because no text sits on a cell. The legend reads Less to More. The figure title prefixes the sum of known values. This does not replace uptime.

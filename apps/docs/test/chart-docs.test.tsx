@@ -10,7 +10,7 @@ import { SPECS } from "@/lib/specs"
 
 const root = path.resolve(import.meta.dirname, "../../..")
 const read = (file: string) => readFileSync(path.join(root, file), "utf8")
-const types = ["line", "area", "bar", "sparkline", "composition", "donut", "funnel", "timeline", "cohort", "uptime"]
+const types = ["line", "area", "bar", "sparkline", "composition", "donut", "funnel", "timeline", "cohort", "uptime", "activity"]
 
 describe("Chart documentation contract", () => {
   test("declares the approved typed API and keeps its spec draft", () => {

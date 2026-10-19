@@ -63,7 +63,7 @@ const WEEK_START = { "0": "Sunday", "1": "Monday" }
 const SIDE_OFFSET = { "4": "4 px", "8": "8 px", "12": "12 px" } // spacing-xs, spacing-sm, spacing-md
 
 export const PREVIEW_LABELS: Record<string, Record<string, Record<string, string>>> = {
-  chart: { height: { "160": "160 px", "256": "256 px", "360": "360 px" }, dataset: { standard: "Standard", missing: "Missing values", signed: "Signed values", eight: "Eight series" } },
+  chart: { height: { "160": "160 px", "256": "256 px", "360": "360 px" }, dataset: { standard: "Standard", missing: "Missing values", signed: "Signed values", eight: "Eight series" }, weekStartsOn: WEEK_START },
   "context-menu": { items: { actions: "Actions", checkbox: "Checkbox items", radio: "Radio items" } },
   "hover-card": { sideOffset: SIDE_OFFSET, openDelay: { "0": "0 ms", "200": "200 ms", "600": "600 ms" }, closeDelay: { "100": "100 ms", "300": "300 ms", "600": "600 ms" } },
   "bottom-nav": { destinations: { "3": "3 destinations", "4": "4 destinations", "5": "5 destinations" } },
@@ -165,6 +165,7 @@ function chartPreview(v: Values): JsxNode {
   if (type === "timeline") return el("Chart", { ...common, data: ref("sampleChartRanges"), range: [0, 28], marker: { value: 14, label: "Checkpoint" } })
   if (type === "cohort") return el("Chart", { ...common, data: ref("sampleChartCohorts"), columns: ref("sampleCohortColumns") })
   if (type === "uptime") return el("Chart", { ...common, data: ref("sampleChartUptime") })
+  if (type === "activity") return el("Chart", { ...common, data: ref("sampleChartActivity"), ...(Number(v.weekStartsOn) === 1 ? { weekStartsOn: 1 } : {}) })
   // Linear positions are plain numbers; the timestamped rows belong to the time scale.
   const linear = v.xScale === "linear" && type !== "sparkline" && !(v.dataset === "signed" && type === "bar")
   const rows = linear ? "sampleLinearRows" : type === "sparkline" ? "sampleChartRows" : v.dataset === "eight" ? "sampleEightRows" : v.dataset === "missing" ? "sampleMissingRows" : v.dataset === "signed" && type === "bar" ? "sampleSignedRows" : "sampleChartRows"
@@ -1345,6 +1346,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
     const cartesian = ["line", "area", "bar", "sparkline"].includes(String(values.type))
     return new Set([
       ...(values.type !== "area" ? ["stack"] : []), ...(values.type !== "bar" ? ["orientation", "layout", "compact"] : []),
+      ...(values.type !== "activity" ? ["weekStartsOn"] : []),
       ...(!cartesian ? ["axes", "grid", "xScale", "dataset"] : []), ...(values.type === "sparkline" || values.xScale === "linear" ? ["dataset"] : []),
     ])
   }
@@ -1415,6 +1417,8 @@ const HIDDEN_ENUMS: Record<string, Set<string>> = {
   accordion: new Set(["headingLevel"]),
   calendar: new Set(["mode"]),
   "date-picker": new Set(["weekStartsOn", "mode", "captionLayout"]),
+  // Each chart form, and area stack and bar direction, already appears under Examples.
+  chart: new Set(["type", "stack", "orientation", "layout"]),
 }
 
 /** Enum props shown in the Variants section, in spec order. Needs a preview template to render them. */
@@ -1422,7 +1426,7 @@ export function visualEnums(spec: ComponentSpec): [string, PropSpec][] {
   if (!hasPreview(spec.name)) return []
   return Object.entries(spec.props).filter(
     ([name, p]) =>
-      p.type === "enum" && (!NATIVE_ENUMS.has(name) || (["scroll-area", "chart"].includes(spec.name) && name === "type")) && !HIDDEN_ENUMS[spec.name]?.has(name) && (p.values?.length ?? 0) > 0
+      p.type === "enum" && (!NATIVE_ENUMS.has(name) || (spec.name === "scroll-area" && name === "type")) && !HIDDEN_ENUMS[spec.name]?.has(name) && (p.values?.length ?? 0) > 0
   )
 }
 

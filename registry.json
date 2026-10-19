@@ -1292,7 +1292,7 @@
       "name": "chart",
       "type": "registry:ui",
       "title": "Chart",
-      "description": "Ten typed chart forms with responsive geometry, inspection and an accessible data table.",
+      "description": "Eleven typed chart forms with responsive geometry, inspection and an accessible data table.",
       "categories": [
         "Data display"
       ],

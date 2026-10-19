@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "chart",
   "title": "Chart",
-  "description": "Ten typed chart forms with ordered palette roles, responsive geometry, shared inspection and an accessible data table. Compose with Card and DataTrend for metric panels.",
+  "description": "Eleven typed chart forms with ordered palette roles, responsive geometry, shared inspection and an accessible data table. Compose with Card and DataTrend for metric panels.",
   "status": "draft",
   "element": "figure",
   "a11y": {
@@ -54,7 +54,8 @@
         "funnel",
         "timeline",
         "cohort",
-        "uptime"
+        "uptime",
+        "activity"
       ],
       "description": "Required discriminant. Each type accepts only its own data shape."
     },
@@ -70,7 +71,7 @@
     "data": {
       "type": "object",
       "required": true,
-      "tsType": "ChartRow[] | ChartItem[] | ChartRange[] | ChartCohortRow[] | ChartUptimeRow[]",
+      "tsType": "ChartRow[] | ChartItem[] | ChartRange[] | ChartCohortRow[] | ChartUptimeRow[] | ChartActivityDay[]",
       "description": "Ordered local data matching type. Null preserves missing or unobserved meaning; invalid values are reported."
     },
     "series": {
@@ -80,7 +81,7 @@
     },
     "height": {
       "type": "number",
-      "description": "Plot height in CSS pixels. Defaults to 256, sparkline 48, compact bar 32. Timeline, cohort and uptime size to their rows by default; a height fixes the timeline and caps cohort and uptime, which then scroll."
+      "description": "Plot height in CSS pixels. Defaults to 256, sparkline 48, compact bar 32. Timeline, cohort, uptime and activity size to their rows by default; a height fixes the timeline and caps cohort, uptime and activity, which then scroll."
     },
     "legend": {
       "type": "boolean",
@@ -115,7 +116,7 @@
     "labels": {
       "type": "object",
       "tsType": "Partial<ChartLabels>",
-      "description": "Override viewData, hideData, loading, empty, missing, unobserved, invalid, noSeries, zeroTotal, value, total, cohortSize, conversion, share, coverage, success, warning, danger, unknown, neutral, start, end, status and point text. Raw values use formatValue; derived percentages always use locale-aware percentage formatting."
+      "description": "Override viewData, hideData, loading, empty, missing, unobserved, invalid, noSeries, zeroTotal, value, total, cohortSize, conversion, share, coverage, success, warning, danger, unknown, neutral, start, end, status, point, less and more text. Raw values use formatValue; derived percentages always use locale-aware percentage formatting."
     },
     "formatValue": {
       "type": "function",
@@ -219,6 +220,11 @@
       "type": "object",
       "tsType": "[number, number, number, number]",
       "description": "Cohort only: four ascending bounds inside (0, 100), defining five ordered heat bands of chart series 1 that grow stronger with each band; the value prints on the cell. Defaults [20, 40, 60, 80]."
+    },
+    "weekStartsOn": {
+      "type": "number",
+      "default": 0,
+      "description": "Activity only. 0 starts each week on Sunday and 1 starts it on Monday. Other chart types ignore it."
     }
   },
   "states": [
@@ -346,6 +352,11 @@
       "title": "Service uptime",
       "description": "Original equal-duration observations. Unknown periods remain explicit; summaries average known availability.",
       "code": "<Chart type=\"uptime\" label=\"Daily service availability\" data={sampleChartUptime} />"
+    },
+    {
+      "title": "Daily activity",
+      "description": "One cell per day. Columns are weeks and rows are weekdays. Zero is an empty cell and a missing day stays empty with a dashed edge. The title sums known values.",
+      "code": "<Chart type=\"activity\" label=\"events in the last year\" data={sampleChartActivity} />"
     },
     {
       "title": "Current and prior periods",

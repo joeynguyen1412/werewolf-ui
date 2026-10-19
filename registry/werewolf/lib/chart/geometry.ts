@@ -109,6 +109,68 @@ export function uptimeSummary(values: Array<number | null>): {
   }
 }
 
+export const CALENDAR_CELL = 11
+export const CALENDAR_GAP = 3
+const DAY_MS = 86_400_000
+const ACTIVITY_BANDS = 4
+
+export function parseActivityDate(iso: string): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  if (!match) return null
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  const time = Date.UTC(year, month - 1, day)
+  const date = new Date(time)
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
+  return time
+}
+
+export function activityLevel(value: number | null, maximum: number): number | null {
+  if (value === null) return null
+  if (value <= 0 || maximum <= 0) return 0
+  return Math.min(ACTIVITY_BANDS, Math.max(1, Math.ceil((value / maximum) * ACTIVITY_BANDS)))
+}
+
+export type ActivityCell = { id: string; label: string; date: string; value: number | null; time: number }
+export type ActivityPlacement = {
+  weeks: number
+  origin: number
+  maximum: number
+  total: number
+  cells: Array<Array<ActivityCell | null>>
+}
+
+export function placeActivity(
+  days: readonly { id: string; label: string; date: string; value: number | null }[],
+  weekStartsOn: 0 | 1
+): ActivityPlacement {
+  const dated = days.flatMap((day) => {
+    const time = parseActivityDate(day.date)
+    return time === null ? [] : [{ ...day, time }]
+  })
+  const times = dated.map((day) => day.time)
+  const origin = times.length ? startOfWeek(Math.min(...times), weekStartsOn) : 0
+  const end = times.length ? startOfWeek(Math.max(...times), weekStartsOn) : 0
+  const weeks = times.length ? Math.round((end - origin) / (7 * DAY_MS)) + 1 : 0
+  const byTime = new Map(dated.map((day) => [day.time, day]))
+  const cells = Array.from({ length: 7 }, (_, weekday) =>
+    Array.from({ length: weeks }, (_, week) => byTime.get(origin + (week * 7 + weekday) * DAY_MS) ?? null))
+  const known = dated.flatMap((day) => (day.value === null ? [] : [day.value]))
+  return {
+    weeks,
+    origin,
+    maximum: known.reduce((max, value) => Math.max(max, value), 0),
+    total: known.reduce((sum, value) => sum + value, 0),
+    cells
+  }
+}
+
+function startOfWeek(time: number, weekStartsOn: 0 | 1): number {
+  const offset = (new Date(time).getUTCDay() - weekStartsOn + 7) % 7
+  return time - offset * DAY_MS
+}
+
 function tickStep(span: number, intervals: number): number | null {
   const rough = span / Math.max(1, intervals)
   if (!Number.isFinite(span) || rough <= 0) return null

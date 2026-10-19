@@ -1,7 +1,7 @@
 import { createElement } from "react"
 import type { ReactNode } from "react"
 import { CartesianPlot } from "./cartesian"
-import { CohortPlot, UptimePlot } from "./matrices"
+import { ActivityPlot, CohortPlot, UptimePlot } from "./matrices"
 import { PartsPlot } from "./parts"
 import { TimelinePlot } from "./timeline"
 import type { ChartPlotProps } from "./types"
@@ -23,5 +23,7 @@ export function ChartPlot(props: ChartPlotProps): ReactNode {
       return createElement(CohortPlot, { ...props, chart: chart })
     case "uptime":
       return createElement(UptimePlot, { ...props, chart: chart })
+    case "activity":
+      return createElement(ActivityPlot, { ...props, chart: chart })
   }
 }

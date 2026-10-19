@@ -1,8 +1,9 @@
+import { placeActivity } from "./geometry"
 import type {
-  ChartActive, ChartCartesianProps, ChartCohortProps, ChartFormatter, ChartLabels, ChartPartsProps, ChartProps,
+  ChartActive, ChartActivityProps, ChartCartesianProps, ChartCohortProps, ChartFormatter, ChartLabels, ChartPartsProps, ChartProps,
   ChartTimelineProps, ChartUptimeProps, ChartUptimeRow, ChartUptimeSample,
 } from "./types"
-import { validateCartesian, validateChartBase, validateCohort, validateParts, validateTimeline, validateUptime } from "./model-validation"
+import { validateActivity, validateCartesian, validateChartBase, validateCohort, validateParts, validateTimeline, validateUptime } from "./model-validation"
 
 type ChartTable = { headers: string[]; rows: { id: string; cells: string[] }[] }
 type InspectionValue = { id: string; label: string; value: string }
@@ -17,7 +18,7 @@ const DEFAULT_LABELS: ChartLabels = {
   unobserved: "Not yet observed", invalid: "Invalid chart data", noSeries: "No visible series", zeroTotal: "Total is zero",
   value: "Value", total: "Total", cohortSize: "Cohort size", conversion: "Conversion", share: "Share", coverage: "Coverage",
   success: "Operational", warning: "Degraded", danger: "Down", unknown: "Unknown", neutral: "No status",
-  start: "Start", end: "End", status: "Status", point: "Point",
+  start: "Start", end: "End", status: "Status", point: "Point", less: "Less", more: "More",
 }
 
 export function isCartesian(props: ChartProps): props is ChartCartesianProps {
@@ -33,6 +34,7 @@ export function validateChart(props: ChartProps): string | null {
     case "timeline": return validateTimeline(props)
     case "cohort": return validateCohort(props)
     case "uptime": return validateUptime(props)
+    case "activity": return validateActivity(props)
   }
 }
 
@@ -104,6 +106,7 @@ export function chartTable(props: ChartProps, format: ChartFormatter, labels: Ch
     case "timeline": return timelineTable(props, format, labels)
     case "cohort": return cohortTable(props, format, labels)
     case "uptime": return uptimeTable(props, labels)
+    case "activity": return activityTable(props, format, labels)
   }
 }
 
@@ -180,6 +183,19 @@ function uptimeCoverage(props: ChartUptimeProps, row: ChartUptimeRow, labels: Ch
   return `${fraction.format(known)}/${fraction.format(total)} (${percentage(props, total ? known / total * PERCENT_MAX : null, labels)})`
 }
 
+function activityTable(props: ChartActivityProps, format: ChartFormatter, labels: ChartLabels): ChartTable {
+  const days = [...props.data].sort((left, right) => left.date < right.date ? -1 : left.date > right.date ? 1 : 0)
+  return {
+    headers: [props.label, labels.value],
+    rows: days.map(day => ({ id: day.id, cells: [day.label, day.value === null ? labels.unobserved : format(day.value, day.id)] })),
+  }
+}
+
+export function activityHeading(props: ChartActivityProps): string {
+  const total = props.data.reduce((sum, day) => sum + (day.value ?? 0), 0)
+  return `${chartFormatter(props)(total, "total")} ${props.label}`
+}
+
 function uptimeTable(props: ChartUptimeProps, labels: ChartLabels): ChartTable {
   return {
     headers: [props.label, ...(props.data[0]?.samples.map(sample => sample.label) ?? []), labels.value, labels.coverage],
@@ -200,6 +216,7 @@ export function chartLegend(props: ChartProps): LegendItem[] {
       const labels = chartLabels(props.labels)
       return UPTIME_STATUS_ORDER.map(id => ({ id, label: labels[id], ...(id === "unknown" ? { neutral: true } : {}) }))
     }
+    case "activity": return []
   }
 }
 
@@ -223,6 +240,7 @@ function cohortLegend(props: ChartCohortProps): LegendItem[] {
 }
 
 export function chartInspection(props: ChartProps, active: ChartActive, format: ChartFormatter, labels: ChartLabels): Inspection {
+  if (props.type === "activity") return activityInspection(props, active, format, labels)
   if (!Number.isInteger(active.row) || active.row < 0 || active.row >= props.data.length) return { title: props.label, values: [] }
   if (isCartesian(props)) return cartesianInspection(props, active, format, labels)
   switch (props.type) {
@@ -268,6 +286,13 @@ function cohortInspection(props: ChartCohortProps, active: ChartActive, format: 
   ] }
 }
 
+function activityInspection(props: ChartActivityProps, active: ChartActive, format: ChartFormatter, labels: ChartLabels): Inspection {
+  const placed = placeActivity(props.data, props.weekStartsOn === 1 ? 1 : 0)
+  const cell = placed.cells[active.row]?.[active.series]
+  if (!cell) return { title: props.label, values: [] }
+  return { title: cell.label, values: [{ id: cell.id, label: labels.value, value: cell.value === null ? labels.unobserved : format(cell.value, cell.id) }] }
+}
+
 function uptimeInspection(props: ChartUptimeProps, active: ChartActive, labels: ChartLabels): Inspection {
   const row = props.data[active.row]
   const sample = row.samples[active.series]
@@ -284,5 +309,6 @@ export function chartGrid(props: ChartProps): { rows: number; columns: number } 
   if (isCartesian(props)) return { rows, columns: Math.max(1, props.series.length) }
   if (props.type === "cohort") return { rows, columns: Math.max(1, props.columns.length) }
   if (props.type === "uptime") return { rows, columns: Math.max(1, props.data[0]?.samples.length ?? 0) }
+  if (props.type === "activity") return { rows: 7, columns: Math.max(1, placeActivity(props.data, props.weekStartsOn === 1 ? 1 : 0).weeks) }
   return { rows, columns: 1 }
 }
