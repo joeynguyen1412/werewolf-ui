@@ -1,4 +1,5 @@
 import { WerewolfError } from './errors.mjs';
+import { dependencyCounts } from './dependency-count.mjs';
 
 function page(records, { cursor, limit = 10, ...filters }, dataVersion) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
@@ -56,7 +57,10 @@ const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
 
 export function createCatalog(manifest) {
   const byName = new Map(manifest.items.map(item => [item.name, item]));
-  const components = manifest.items.filter(item => item.type === 'registry:ui');
+  const counts = dependencyCounts(manifest.items);
+  const components = manifest.items.filter(item => item.type === 'registry:ui')
+    .map(item => ({ ...item, dependencyCount: counts.get(item.name) }));
+  const componentByName = new Map(components.map(item => [item.name, item]));
   const documents = [
     ...components.map(({ name, title, description, categories }) => ({ kind: 'component', name, title, description, categories })),
     ...tokenDocuments(manifest.tokens.alias),
@@ -91,8 +95,8 @@ export function createCatalog(manifest) {
       return page(matches.map(({ files, ...record }) => record), { operation: 'list', category, status, cursor, limit }, manifest.dataVersion);
     },
     getComponent({ name }) {
-      const component = byName.get(name);
-      if (!component || component.type !== 'registry:ui') {
+      const component = componentByName.get(name);
+      if (!component) {
         throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name}.`, { exitCode: 2 });
       }
       const closure = dependencyClosure(name, byName);
@@ -114,7 +118,11 @@ export function createCatalog(manifest) {
       const terms = normalized.split(/\s+/);
       const matches = documents.filter(({ document, text }) =>
         (kind === 'all' || document.kind === kind) && terms.every(term => text.includes(term)))
-        .map(({ document }) => ({ ...document, score: document.name === normalized ? 3 : document.name.includes(normalized) ? 2 : 1 }))
+        .map(({ document }) => ({
+          ...document,
+          ...(document.kind === 'component' && { dependencyCount: componentByName.get(document.name).dependencyCount }),
+          score: document.name === normalized ? 3 : document.name.includes(normalized) ? 2 : 1,
+        }))
         .sort((a, b) => b.score - a.score || compare(a.kind, b.kind) || compare(a.name, b.name));
       return page(matches, { operation: 'search', query: normalized, kind, cursor, limit }, manifest.dataVersion);
     },

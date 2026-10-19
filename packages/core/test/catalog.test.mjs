@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { createCore } from '../src/index.mjs';
+import { packageName } from '../src/dependency-count.mjs';
 
 const dataUrl = new URL('../data/manifest.json', import.meta.url);
 
@@ -82,4 +83,27 @@ test('docs URLs use the packaged site origin and only known component pages', as
   for (const name of ['utils', 'tokens', 'missing-component', 'Button', '../docs', '']) {
     assert.throws(() => core.docsUrl({ name }), { code: 'WW_COMPONENT', exitCode: 2 });
   }
+});
+
+test('list, search and get report the same dependency counts as the install closure', async () => {
+  const core = await createCore({ dataUrl });
+  const listed = [];
+  let cursor;
+  do {
+    const page = core.listComponents({ limit: 50, cursor });
+    listed.push(...page.items);
+    cursor = page.nextCursor ?? undefined;
+  } while (cursor);
+  assert.ok(listed.length > 0);
+  for (const item of listed) {
+    const full = core.getComponent({ name: item.name });
+    assert.deepEqual(full.dependencyCount, item.dependencyCount, item.name);
+    assert.equal(item.dependencyCount.registry.total, full.registryDependencies.length, item.name);
+    assert.equal(item.dependencyCount.npm.total, new Set(full.dependencies.map(packageName)).size, item.name);
+    assert.equal(item.dependencyCount.npm.direct, item.dependencies.length, item.name);
+    assert.equal(item.dependencyCount.registry.direct, item.registryDependencies.length, item.name);
+  }
+  const found = core.search({ query: 'button', kind: 'component' }).items.find(record => record.name === 'button');
+  assert.deepEqual(found.dependencyCount, listed.find(item => item.name === 'button').dependencyCount);
+  assert.ok(core.search({ query: 'radius', kind: 'token' }).items.every(record => !('dependencyCount' in record)));
 });

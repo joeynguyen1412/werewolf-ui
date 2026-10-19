@@ -7,6 +7,7 @@ import { docToMarkdown } from "@/lib/docs/markdown"
 import { colorsDoc, componentDocFor, componentsIndexDoc, tokensDoc } from "@/lib/docs/reference"
 import type { Doc } from "@/lib/docs/types"
 import { markdownPath, type Lang } from "@/lib/i18n"
+import { dependencyCountFor, dependencySummary } from "@/lib/dependency-counts"
 import { components, firstSentence } from "@/lib/nav"
 import { SITE_URL } from "@/lib/site-url.mjs"
 import { SPECS } from "@/lib/specs"
@@ -92,7 +93,7 @@ export const LLMS_DOCS = [
 export const LLMS_OPENING =
   "Werewolf: design tokens and React components for AI coding agents. Each link below is a Markdown version of a docs page."
 
-/** /llms.txt: English only. Docs, then components, each a title, the .md URL and the first sentence. */
+/** /llms.txt: English only. Docs, then components, each a title, the .md URL and the first sentence; components add their dependency counts. */
 export function llmsTxt(): string {
   const line = (title: string, path: string, sentence: string) =>
     `- [${title}](${SITE_URL}${markdownPath(path, "en")}): ${sentence}`
@@ -100,7 +101,9 @@ export function llmsTxt(): string {
     const doc = docFor(path, "en")!
     return line(doc.title, path, firstSentence(doc.description))
   })
-  const parts = components.map((c) => line(c.title, `/components/${c.name}`, firstSentence(c.description)))
+  const parts = components.map((c) =>
+    line(c.title, `/components/${c.name}`, `${firstSentence(c.description)} ${dependencySummary(dependencyCountFor(c.name))}`)
+  )
   return [
     "# Werewolf",
     "",

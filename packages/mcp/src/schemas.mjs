@@ -34,14 +34,17 @@ const fix = z.strictObject({ start: z.number().int().min(0), end: z.number().int
 const diagnostic = z.strictObject({ code: nonempty, severity: z.enum(['error', 'warning']), message: nonempty,
   file: z.string().optional(), offsets: offsets.optional(), range: z.strictObject({ start: point, end: point }).optional(),
   suggestions: strings.max(3), fix: fix.nullable() });
+const count = z.number().int().min(0);
+const dependencyCount = z.strictObject({ npm: z.strictObject({ direct: count, total: count }),
+  registry: z.strictObject({ direct: count, total: count }) });
 const spec = z.object({ name: nonempty, status, examples: z.array(z.object({ title: z.string(), code: z.string() }).passthrough()) }).passthrough();
 const summary = z.object({ name: nonempty, type: z.literal('registry:ui'), title: z.string(), description: z.string(),
-  categories: strings, dependencies: strings, registryDependencies: strings, status, spec,
+  categories: strings, dependencies: strings, registryDependencies: strings, dependencyCount, status, spec,
   usage: z.strictObject({ when: strings, whenNot: strings }) }).passthrough();
 const file = z.strictObject({ path: nonempty, content: z.string(), type: nonempty, target: nonempty.optional() });
 const page = item => z.strictObject({ dataVersion: version, items: z.array(item).max(50), nextCursor: nonempty.nullable() });
 const searchRecord = z.strictObject({ kind: z.enum(['component', 'token', 'rule']), name: nonempty,
-  description: z.string(), title: z.string().optional(), categories: strings.optional(), score: z.number().int().min(1).max(3) });
+  description: z.string(), title: z.string().optional(), categories: strings.optional(), dependencyCount: dependencyCount.optional(), score: z.number().int().min(1).max(3) });
 const tokenMap = z.record(z.string(), z.union([z.string(), z.number()]));
 const dataSchemas = {
   list_components: page(summary),
