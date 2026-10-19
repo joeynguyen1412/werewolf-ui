@@ -1184,3 +1184,17 @@ Joey finds the chart presentation dated and asks for a cleaner, modern look. Joe
 
 - Uptime cells are square, 11px, with the theme inner radius and a 3px gap. They no longer stretch across the plot. A cell stays at least 8px. Rows still share one horizontal scroller, and a 44px target picks the period under the pointer.
 - Activity is an eleventh chart form. Columns are weeks and rows are weekdays. Sunday starts the week unless `weekStartsOn` is 1. Zero is an empty neutral cell. Null is unobserved, an empty cell with a dashed edge. Positive values use four strength bands of color-green, and the top band is the solid because no text sits on a cell. The legend reads Less to More. The figure title prefixes the sum of known values. This does not replace uptime.
+
+## 2026-10-19: One source for a component item description (pending review)
+
+A `registry:ui` item has one English description: the `description` field of `components/<name>.spec.json`.
+
+Checked on `origin/main` at `afaa44f`. Of 55 component items, 54 `registry.json` descriptions differ from the spec. Only `data-trend` matches. The packed catalog already replaces the registry description with the spec description before the CLI and MCP read it (`packages/core/scripts/build-data.mjs`). `components/spec.schema.json` already names the spec as the file the docs, the playground, MCP and future native codegen read.
+
+These readers still take `registry.json` `description` for a component: the docs index cards (`apps/docs/lib/nav.ts`), the first sentence in `/llms.txt`, and the published `/r/<name>.json`. The wiring that follows points them at the spec description. A description rewrite writes the new sentence in the spec. It leaves `registry.json` as it is until those readers move.
+
+Items with no spec keep the description on the registry item: `utils`, `material` and `tokens`.
+
+Vietnamese exists. It is a docs translation of that same spec field, in `apps/docs/lib/dictionaries/vi-copy/specs/<name>.json` `description`. `/vi/components/<name>` shows it. Agents, `/llms.txt`, the published registry and the CLI/MCP catalog stay English. The Vietnamese `card` field is the index-card line, and today it follows the registry blurb. The card line becomes `cardSummary` of the translated spec description, so a description rewrite updates the Vietnamese `description` and leaves `card` until the card reader uses that helper.
+
+This entry unlocks the description rewrite. For each component it edits two fields: `components/<name>.spec.json` `description`, and the Vietnamese `description` that translates it. Prop, slot, anatomy and example copy stay as they are.
