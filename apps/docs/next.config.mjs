@@ -33,13 +33,17 @@ const nextConfig = {
       { source: '/tokens', destination: '/docs/tokens', permanent: true },
       { source: '/vi/foundations/colors', destination: '/vi/docs/foundations/colors', permanent: true },
       { source: '/vi/tokens', destination: '/vi/docs/tokens', permanent: true },
-      // Pricing lives in the Pro library once it is connected; until then /pro shows the Pricing page.
+      // Pricing lives in the Pro library once it is connected (English at /pro, Vietnamese at /pro/vi); until then
+      // /pro shows the Pricing page.
       ...(proOrigin
         ? [
             { source: '/pricing', destination: '/pro', permanent: false },
-            { source: '/vi/pricing', destination: '/pro', permanent: false },
+            { source: '/vi/pricing', destination: '/pro/vi', permanent: false },
           ]
-        : [{ source: '/pro', destination: '/pricing', permanent: false }]),
+        : [
+            { source: '/pro', destination: '/pricing', permanent: false },
+            { source: '/pro/vi', destination: '/vi/pricing', permanent: false },
+          ]),
     ];
   },
 };

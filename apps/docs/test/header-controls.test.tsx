@@ -61,10 +61,11 @@ describe("SiteHeader markup", () => {
       expect(out).toContain(label)
   })
 
-  test("Pro is the /pro zone in every language: no /vi prefix, a plain link out of this app", () => {
+  test("Pro is the /pro zone, a plain link out of this app, in the reader's language: /pro or /pro/vi", () => {
+    const hrefs = { en: "/pro", vi: "/pro/vi" } as const
     for (const lang of ["en", "vi"] as const) {
       const out = renderToStaticMarkup(<SiteHeader lang={lang} />)
-      expect(out, lang).toMatch(/<a[^>]*href="\/pro"[^>]*>Pro<\/a>/)
+      expect(out, lang).toMatch(new RegExp(`<a[^>]*href="${hrefs[lang]}"[^>]*>Pro</a>`))
       expect(out, lang).not.toContain('href="/vi/pro"')
     }
   })
