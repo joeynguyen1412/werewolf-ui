@@ -485,8 +485,6 @@ export const exampleHandlers = {
   viLocale,
   noIcon: null,
   dismissAlert: () => {},
-  guests: 2,
-  setGuests: (_value: number) => {},
   ...sampleStepSets,
   goToStep: (_index: number) => {},
   selectCommand: (_value: string) => {},

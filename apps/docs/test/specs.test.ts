@@ -5,13 +5,12 @@ import Ajv2020 from "ajv/dist/2020.js"
 
 import type { ComponentSpec } from "@/lib/spec"
 import { STATE_PART_VARIANT, STATE_VARIANT, bindingsFor, boundStates, classFor } from "@/lib/spec"
+import { parseJsx } from "@/lib/jsx-lite"
 import { buildTokens, repoRoot } from "./helpers/tokens"
 
 const specDir = path.join(repoRoot, "components")
 const schema = JSON.parse(fs.readFileSync(path.join(specDir, "spec.schema.json"), "utf8"))
 const specFiles = fs.readdirSync(specDir).filter((f) => f.endsWith(".spec.json"))
-// Draft specs for components that have no registry code yet. They follow the same rules, but the registry
-// build and the docs pages only read components/*.spec.json, so a spec moves up when its component lands.
 const draftDir = path.join(specDir, "drafts")
 const draftFiles = fs.existsSync(draftDir) ? fs.readdirSync(draftDir).filter((f) => f.endsWith(".spec.json")) : []
 const read = (dir: string, file: string) => JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as ComponentSpec
@@ -201,4 +200,20 @@ test("no example only lists the values of an enum prop (the Variants section sho
   for (const { file, spec } of specs) {
     for (const e of spec.examples) expect(["Variants", "Sizes", "Colors"], `${file}: ${e.title}`).not.toContain(e.title)
   }
+})
+
+const pendingExampleFix = new Set(["otp-input.spec.json: Verification code"])
+
+test("every example is JSX only, so no statement line renders as text in the preview", () => {
+  const stray = specs.flatMap(({ file, spec }) =>
+    spec.examples.filter((e) => parseJsx(e.code).some((node) => node.type === "text")).map((e) => `${file}: ${e.title}`)
+  ).filter((example) => !pendingExampleFix.has(example))
+  expect(stray).toEqual([])
+})
+
+test("no example passes label to Field (it has no label prop; use FieldLabel)", () => {
+  const labelled = specs.flatMap(({ file, spec }) =>
+    spec.examples.filter((e) => /<Field\s[^>]*\blabel=/.test(e.code)).map((e) => `${file}: ${e.title}`)
+  ).filter((example) => !pendingExampleFix.has(example))
+  expect(labelled).toEqual([])
 })
