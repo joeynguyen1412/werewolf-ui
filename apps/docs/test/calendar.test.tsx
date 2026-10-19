@@ -199,6 +199,23 @@ describe("Calendar in the browser", () => {
     expect(container.querySelector('td[data-day="2027-01-15"]')).not.toBeNull()
   })
 
+  test("the month and year selects take clicks unless navigation is disabled", async () => {
+    const disabledOnly = (className: string) =>
+      className.split(" ").filter((name) => name.includes("pointer-events-none") || name.includes("text-icon-disabled"))
+    expect(disabledOnly(calendarDropdownRootClassName).length).toBeGreaterThan(0)
+    for (const name of disabledOnly(calendarDropdownRootClassName)) expect(name).toMatch(/^data-\[disabled=true\]:/)
+
+    await act(async () => root.render(<Calendar defaultMonth={NOVEMBER} />))
+    const roots = [...container.querySelectorAll("select")].map((select) => select.parentElement!)
+    expect(roots).toHaveLength(2)
+    for (const dropdownRoot of roots) expect(dropdownRoot.getAttribute("data-disabled")).toBe("false")
+
+    await act(async () => root.render(<Calendar defaultMonth={NOVEMBER} disableNavigation />))
+    for (const select of container.querySelectorAll("select")) {
+      expect(select.parentElement!.getAttribute("data-disabled")).toBe("true")
+    }
+  })
+
   test("minDate and maxDate limit the month and year selects", async () => {
     await act(async () =>
       root.render(<Calendar month={NOVEMBER} minDate={new Date(2026, 10, 1)} maxDate={new Date(2027, 0, 31)} />)
