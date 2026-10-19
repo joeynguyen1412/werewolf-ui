@@ -244,7 +244,7 @@ describe("variants", () => {
     expect(byName.card).toEqual([])
     expect(byName.select).toEqual(["size"])
     expect(byName.dialog).toEqual(["size"])
-    expect(byName.calendar).toEqual(["weekStartsOn"])
+    expect(byName.calendar).toEqual(["weekStartsOn", "captionLayout"])
     // The closed trigger looks the same for every first weekday.
     expect(byName["date-picker"]).toEqual([])
   })
@@ -404,7 +404,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     dialog: ["modal"],
     popover: ["modal"],
     "dropdown-menu": ["modal", "loop", "asChild"],
-    "date-picker": ["value", "defaultValue", "minDate", "maxDate", "locale", "weekStartsOn", "rangeStartLabel", "rangeEndLabel", "modal"],
+    "date-picker": ["value", "defaultValue", "minDate", "maxDate", "locale", "weekStartsOn", "rangeStartLabel", "rangeEndLabel", "modal", "captionLayout"],
     input: ["readOnly"],
     textarea: ["readOnly"],
     breadcrumb: ["asChild"],

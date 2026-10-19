@@ -12,7 +12,10 @@ import {
   Calendar,
   CalendarChevron,
   calendarCaptionClassName,
+  calendarCaptionLabelClassName,
   calendarDayButtonClassName,
+  calendarDropdownClassName,
+  calendarDropdownRootClassName,
   calendarDayClassName,
   calendarGridClassName,
   calendarMonthClassName,
@@ -67,11 +70,26 @@ describe("Calendar markup", () => {
     expect(out).toMatch(/<td[^>]*aria-selected="true"[^>]*data-day="2026-11-14"/)
   })
 
-  test("the caption is a polite live region between the navigation buttons", () => {
+  test("the caption is a polite live region between the navigation buttons, with month and year selects", () => {
     const out = renderToStaticMarkup(<Grid />)
     expect(out).toMatch(/role="status"[^>]*aria-live="polite"[^>]*>.*November 2026/)
+    expect(out).toMatch(/aria-label="Choose the Month"/)
+    expect(out).toMatch(/aria-label="Choose the Year"/)
     expect(out).toMatch(/aria-label="Go to the Previous Month"/)
     expect(out).toMatch(/aria-label="Go to the Next Month"/)
+  })
+
+  test("captionLayout label shows the month as text and has no selects", () => {
+    const out = renderToStaticMarkup(<Grid captionLayout="label" />)
+    expect(out).not.toContain("<select")
+    expect(out).toMatch(/role="status"[^>]*aria-live="polite"[^>]*>November 2026</)
+  })
+
+  test("dropdown-months keeps the year as text", () => {
+    const out = renderToStaticMarkup(<Grid captionLayout="dropdown-months" />)
+    expect(out).toContain('aria-label="Choose the Month"')
+    expect(out).not.toContain('aria-label="Choose the Year"')
+    expect(out).toContain(">2026<")
   })
 
   test("the decorative carets are Tabler svgs, hidden from screen readers", () => {
@@ -161,6 +179,36 @@ describe("Calendar in the browser", () => {
     expect(buttons.find((b) => b.closest("td")!.dataset.day === "2026-11-05")!.disabled).toBe(true)
     expect(buttons.find((b) => b.closest("td")!.dataset.day === "2026-11-15")!.disabled).toBe(false)
     expect(buttons.find((b) => b.closest("td")!.dataset.day === "2026-11-25")!.disabled).toBe(true)
+  })
+
+  const setSelect = (select: HTMLSelectElement, value: string) => {
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set?.call(select, value)
+    select.dispatchEvent(new Event("change", { bubbles: true }))
+  }
+
+  test("the month and year selects move the grid", async () => {
+    await act(async () => root.render(<Calendar defaultMonth={NOVEMBER} />))
+    const month = container.querySelector('select[aria-label="Choose the Month"]') as HTMLSelectElement
+    const year = container.querySelector('select[aria-label="Choose the Year"]') as HTMLSelectElement
+    expect(month.value).toBe("10")
+    expect(year.value).toBe("2026")
+    await act(async () => setSelect(month, "0"))
+    expect(container.querySelector('[role="status"]')?.textContent).toBe("January 2026")
+    await act(async () => setSelect(container.querySelector('select[aria-label="Choose the Year"]') as HTMLSelectElement, "2027"))
+    expect(container.querySelector('[role="status"]')?.textContent).toBe("January 2027")
+    expect(container.querySelector('td[data-day="2027-01-15"]')).not.toBeNull()
+  })
+
+  test("minDate and maxDate limit the month and year selects", async () => {
+    await act(async () =>
+      root.render(<Calendar month={NOVEMBER} minDate={new Date(2026, 10, 1)} maxDate={new Date(2027, 0, 31)} />)
+    )
+    const month = container.querySelector('select[aria-label="Choose the Month"]') as HTMLSelectElement
+    const year = container.querySelector('select[aria-label="Choose the Year"]') as HTMLSelectElement
+    expect(month.querySelector('option[value="9"]')?.hasAttribute("disabled")).toBe(true)
+    expect(month.querySelector('option[value="10"]')?.hasAttribute("disabled")).toBe(false)
+    expect(month.querySelector('option[value="11"]')?.hasAttribute("disabled")).toBe(false)
+    expect([...year.options].map((option) => option.value)).toEqual(["2026", "2027"])
   })
 
   test("weekStartsOn moves Monday to the front of the header row", async () => {
@@ -331,6 +379,11 @@ describe("Calendar classes", () => {
     // The sm buttons center on the md caption row instead of hanging from its top.
     expect(calendarNavClassName.split(" ")).toContain("h-element-md")
     expect(calendarCaptionClassName.split(" ")).toContain("h-element-md")
+    expect(calendarCaptionLabelClassName.split(" ")).toEqual(expect.arrayContaining(["text-sm", "font-medium"]))
+    expect(calendarDropdownRootClassName.split(" ")).toEqual(
+      expect.arrayContaining(["h-element-md", "min-w-(--size-target-min)", "hover:overlay-hover", "has-focus-visible:focus-ring"])
+    )
+    expect(calendarDropdownClassName).toContain("opacity-0")
   })
 
   test("a disabled month caret takes the disabled icon color", () => {
@@ -342,7 +395,7 @@ describe("Calendar classes", () => {
 describe("Calendar matches components/calendar.spec.json", () => {
   test("every bound token is a class on its part", () => {
     const day = new Set([...calendarDayClassName.split(" "), ...calendarDayButtonClassName.split(" ")])
-    const caption = new Set(calendarCaptionClassName.split(" "))
+    const caption = new Set([...calendarCaptionClassName.split(" "), ...calendarCaptionLabelClassName.split(" ")])
     const navButton = new Set(calendarNavButtonClassName.split(" "))
     const byPart: Record<string, Set<string>> = {
       root: new Set([...calendarRootClassName.split(" "), ...calendarMonthsClassName.split(" "), ...calendarMonthClassName.split(" "), ...calendarGridClassName.split(" ")]),

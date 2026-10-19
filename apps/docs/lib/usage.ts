@@ -149,6 +149,7 @@ export const usage: Record<string, Usage> = {
     when: [
       "A whole month on the page when the date is the point of the screen, such as availability or booking.",
       "Limiting the choice to real dates, with disabled days or a min and max date.",
+      "Jumping to a far month or year with the caption selects, such as a birthday.",
     ],
     whenNot: [
       "Picking one date in a form, next to other fields. Use DatePicker.",

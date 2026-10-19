@@ -73,7 +73,10 @@ export const PREVIEW_LABELS: Record<string, Record<string, Record<string, string
     type: { single: "One option", multiple: "Several options" },
     dir: { ltr: "Left to right", rtl: "Right to left" },
   },
-  calendar: { weekStartsOn: WEEK_START },
+  calendar: {
+    weekStartsOn: WEEK_START,
+    captionLayout: { label: "Name only", dropdown: "Month and year", "dropdown-months": "Month", "dropdown-years": "Year" },
+  },
   "date-picker": { weekStartsOn: WEEK_START },
   checkbox: { checked: { false: "Off", true: "On", indeterminate: "Mixed" } },
   combobox: { defaultValue: { [NONE]: "None", ...byValue(FRUITS, fruitValue) } },
@@ -437,7 +440,7 @@ const TEMPLATES: Record<string, Template> = {
     content: [],
     build: (spec, v) => {
       const range = v.mode === "range"
-      const { disabled, weekStartsOn, mode, numberOfMonths, rangeStartLabel, rangeEndLabel } = propAttrs(
+      const { disabled, weekStartsOn, mode, numberOfMonths, rangeStartLabel, rangeEndLabel, captionLayout } = propAttrs(
         spec,
         v,
         ["value", "defaultValue", "minDate", "maxDate", "locale", "onValueChange", ...(range ? [] : ["rangeStartLabel", "rangeEndLabel"])]
@@ -450,6 +453,7 @@ const TEMPLATES: Record<string, Template> = {
           weekStartsOn: toNumber(weekStartsOn),
           rangeStartLabel,
           rangeEndLabel,
+          captionLayout,
         }),
       ]
     },
@@ -1304,7 +1308,7 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   button: new Set(["type", "asChild"]),
   checkbox: new Set(["name", "value", "required"]),
   "color-picker": new Set(["value", "open", "defaultOpen", "name", "align", "showHexField", "areaLabel", "hueLabel", "saturationLabel", "brightnessLabel", "hexLabel", "hexPlaceholder", "hexError", "title"]),
-  "date-picker": new Set(["value", "defaultValue", "minDate", "maxDate", "locale", "weekStartsOn", "rangeStartLabel", "rangeEndLabel", "modal"]),
+  "date-picker": new Set(["value", "defaultValue", "minDate", "maxDate", "locale", "weekStartsOn", "rangeStartLabel", "rangeEndLabel", "modal", "captionLayout"]),
   dialog: new Set(["modal"]),
   "dropdown-menu": new Set(["modal", "loop", "asChild"]),
   field: new Set(["id", "name"]),
@@ -1410,7 +1414,7 @@ const NATIVE_ENUMS = new Set(["type", "dir"])
 const HIDDEN_ENUMS: Record<string, Set<string>> = {
   accordion: new Set(["headingLevel"]),
   calendar: new Set(["mode"]),
-  "date-picker": new Set(["weekStartsOn", "mode"]),
+  "date-picker": new Set(["weekStartsOn", "mode", "captionLayout"]),
 }
 
 /** Enum props shown in the Variants section, in spec order. Needs a preview template to render them. */

@@ -85,6 +85,17 @@
       "default": 1,
       "description": "How many months the Calendar shows, side by side from sm and stacked below it. Use two for ranges that often cross a month."
     },
+    "captionLayout": {
+      "type": "enum",
+      "values": [
+        "label",
+        "dropdown",
+        "dropdown-months",
+        "dropdown-years"
+      ],
+      "default": "dropdown",
+      "description": "Passed to the Calendar. dropdown is a month select and a year select. dropdown-months and dropdown-years show one select and leave the other as text. label is the month and year as text. With a year select and no minDate or maxDate, the years run from 100 years before today to 100 years after."
+    },
     "rangeStartLabel": {
       "type": "string",
       "default": "start of range",
