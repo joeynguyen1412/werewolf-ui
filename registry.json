@@ -185,7 +185,7 @@
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar",
-      "description": "A month grid for picking one date inline. value, defaultValue, onValueChange, disabled days, minDate, maxDate, locale and weekStartsOn.",
+      "description": "A month grid for picking one date inline, with month and year selects in the caption. value, defaultValue, onValueChange, disabled days, minDate, maxDate, locale and weekStartsOn.",
       "categories": [
         "Forms"
       ],

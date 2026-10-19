@@ -34,7 +34,10 @@ const vi: PreviewLabels = {
     type: { single: "Một lựa chọn", multiple: "Nhiều lựa chọn" },
     dir: { ltr: "Trái sang phải", rtl: "Phải sang trái" },
   },
-  calendar: { weekStartsOn: WEEK_START },
+  calendar: {
+    weekStartsOn: WEEK_START,
+    captionLayout: { label: "Chỉ tên", dropdown: "Tháng và năm", "dropdown-months": "Tháng", "dropdown-years": "Năm" },
+  },
   "date-picker": { weekStartsOn: WEEK_START },
   checkbox: {
     checked: { false: "Tắt", true: "Bật", indeterminate: "Hỗn hợp" },

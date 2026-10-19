@@ -71,6 +71,7 @@ function DatePicker(datePickerProps: DatePickerProps) {
     locale,
     weekStartsOn,
     numberOfMonths,
+    captionLayout,
     rangeStartLabel,
     rangeEndLabel,
     placeholder = "Pick a date",
@@ -115,6 +116,7 @@ function DatePicker(datePickerProps: DatePickerProps) {
     locale,
     weekStartsOn,
     numberOfMonths,
+    captionLayout,
   }
 
   return (

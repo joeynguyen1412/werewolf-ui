@@ -23,6 +23,10 @@
       {
         "keys": "PageUp, PageDown",
         "action": "Moves focus to the same day in the previous or next month. Shift goes by year."
+      },
+      {
+        "keys": "ArrowUp, ArrowDown",
+        "action": "On the month or year select, moves through its options and the grid follows."
       }
     ],
     "notes": [
@@ -30,12 +34,13 @@
       "The picked day's cell has aria-selected, the disabled days have native disabled buttons, and the caption is a polite live region, so a screen reader hears the month it lands on.",
       "In range mode every day in the range has aria-selected. The start and end buttons add rangeStartLabel and rangeEndLabel (\"start of range\", \"end of range\") to their accessible names; a one-day range gets both. The ends differ from the middle by fill and shape, and the DatePicker trigger or the caption names the dates, so the state never relies on color alone.",
       "The weekday header row is a real row of column headers.",
-      "Paging with the previous and next buttons slides the new month in from its side; paging from the keyboard changes it at once, so moving focus by day never waits on motion."
+      "Paging with the previous and next buttons slides the new month in from its side; paging from the keyboard changes it at once, so moving focus by day never waits on motion.",
+      "The month and year selects sit in the caption. Each has an accessible name. Changing one moves the grid, and the caption stays a polite live region, so a screen reader hears the month it lands on. captionLayout label keeps that text visible and has no selects."
     ]
   },
   "anatomy": {
     "root": "The month view, padded md. With numberOfMonths above 1 the months sit side by side from sm and stack below it.",
-    "label": "The caption row: the month and year, md medium text, centered between the navigation buttons.",
+    "label": "The caption row, centered between the navigation buttons. By default a month select and a year select, md medium text. captionLayout label shows the month and year as text.",
     "icon": "Tabler ChevronLeft and CaretRight, 16px, secondary, in the previous and next month buttons.",
     "head": "One weekday column header, xs medium secondary text.",
     "item": "One day: the cell and its button. The button is the md control height, square; the cell carries the selected fill. Today has a rounded outline in the button's current text color, separate from the outer keyboard focus ring. In range mode the two ends take the accent solid, rounded on the outer side and square toward the band.",
@@ -92,6 +97,17 @@
       "type": "number",
       "default": 1,
       "description": "How many months show at once, side by side from sm and stacked below it. Use two for ranges that often cross a month."
+    },
+    "captionLayout": {
+      "type": "enum",
+      "values": [
+        "label",
+        "dropdown",
+        "dropdown-months",
+        "dropdown-years"
+      ],
+      "default": "dropdown",
+      "description": "How the caption moves between months. dropdown is a month select and a year select. dropdown-months and dropdown-years show one select and leave the other as text. label is the month and year as text. With a year select and no minDate or maxDate, the years run from 100 years before today to 100 years after. minDate and maxDate limit the selects and the previous and next buttons."
     },
     "rangeStartLabel": {
       "type": "string",
@@ -184,7 +200,8 @@
       "Use Calendar inline when the date is the page's whole purpose, such as a booking or availability surface.",
       "Use DatePicker instead in forms, next to Input fields.",
       "Disable days that can never be picked, such as past days or closed days, over a minDate and maxDate.",
-      "Use two months for ranges that often cross a month."
+      "Use two months for ranges that often cross a month.",
+      "Leave the month and year selects on when a date may be far from the month on screen, such as a birthday. Set minDate and maxDate so the selects only offer real choices."
     ],
     "dont": [
       "Don't use a range for one date; keep the single mode.",
@@ -201,6 +218,11 @@
       "title": "A range",
       "description": "Two months for a range that crosses a month. The first click sets the start, the second the end.",
       "code": "<Calendar mode=\"range\" numberOfMonths={2} />"
+    },
+    {
+      "title": "Text caption",
+      "description": "The month and year as text, when the previous and next buttons are enough.",
+      "code": "<Calendar captionLayout=\"label\" />"
     }
   ]
 }

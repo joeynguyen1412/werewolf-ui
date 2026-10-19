@@ -80,7 +80,7 @@ test("picker playgrounds omit technical controls but keep usable choices", async
   await act(async () => root.unmount())
   container.remove()
   await renderPage("date-picker")
-  for (const name of ["value", "defaultValue", "minDate", "maxDate", "locale", "weekStartsOn", "rangeStartLabel", "rangeEndLabel", "modal"]) {
+  for (const name of ["value", "defaultValue", "minDate", "maxDate", "locale", "weekStartsOn", "rangeStartLabel", "rangeEndLabel", "modal", "captionLayout"]) {
     expect(container.querySelector(`#preview`)?.parentElement?.querySelector(`[aria-label="${name}"]`), name).toBeNull()
   }
   expect(trigger("mode")).toBeTruthy()

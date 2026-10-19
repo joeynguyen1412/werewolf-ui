@@ -2,13 +2,14 @@
 
 import * as React from "react"
 import { DayButton, DayPicker, NextMonthButton, PreviousMonthButton, type DateRange, type DayButtonProps } from "react-day-picker"
-import { endOfMonth, startOfMonth, type Locale } from "date-fns"
+import { addYears, endOfMonth, endOfYear, startOfMonth, startOfYear, type Locale } from "date-fns"
 import { IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/calendar.spec.json. A thin month grid: a caption row with the previous and next
-// month buttons over it, a row of weekday names, then the weeks of days. Picks one date, or a range with mode range.
+// month buttons over it, month and year selects in the caption, a row of weekday names, then the weeks of days.
+// Picks one date, or a range with mode range.
 const calendarRootClassName = "relative w-fit p-md font-sans text-text-primary"
 
 // Several months sit side by side from sm and stack below it.
@@ -25,7 +26,29 @@ const calendarMonthClassName = [
 ].join(" ")
 
 // The caption row; the navigation buttons are laid over it, from edge to edge of the padding.
-const calendarCaptionClassName = "flex h-element-md items-center justify-center text-sm font-medium text-text-primary"
+const calendarCaptionClassName = "flex h-element-md items-center justify-center"
+
+// The month and year shown in the caption. In a select this is the visible stand-in: the native select sits on top
+// of it, invisible, so the operating system draws the option list. pointer-events-none lets that select take the click.
+const calendarCaptionLabelClassName =
+  "pointer-events-none inline-flex items-center gap-2xs text-sm font-medium text-text-primary [&_svg]:text-icon-secondary"
+
+const calendarDropdownsClassName =
+  "flex items-center justify-center gap-xs [&>span]:text-sm [&>span]:font-medium [&>span]:text-text-primary"
+
+// As tall as the caption row. min-w keeps two selects from sharing one touch target.
+const calendarDropdownRootClassName = [
+  "relative inline-flex h-element-md min-w-(--size-target-min) items-center justify-center rounded-element px-xs",
+  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
+  "hover:overlay-hover active:overlay-pressed",
+  "has-focus-visible:focus-ring",
+  "data-disabled:pointer-events-none data-disabled:[&_svg]:text-icon-disabled",
+].join(" ")
+
+// The select fills the row and, on touch, grows to size-target-min without changing the row's height.
+const calendarDropdownClassName = [
+  "absolute top-1/2 left-0 h-full w-full min-h-(--size-target-min) -translate-y-1/2 cursor-pointer opacity-0 outline-hidden",
+].join(" ")
 
 // As tall as the caption row, so the sm navigation buttons center on the month name (on touch too, where md grows).
 const calendarNavClassName =
@@ -98,6 +121,36 @@ type DateDisabled = boolean | ((date: Date) => boolean)
 /** 0 is Sunday, 1 is Monday. */
 type WeekStartsOn = 0 | 1
 
+// The public captionLayout values. Hyphenated names stay object keys: a quoted value would be read as a class.
+const CAPTION_LAYOUT = {
+  label: true,
+  dropdown: true,
+  "dropdown-months": true,
+  "dropdown-years": true,
+} as const
+
+/** label is the month and year as text. The other three put a select on the month, the year, or both. */
+type CaptionLayout = keyof typeof CAPTION_LAYOUT
+
+const YEAR_CAPTION = {
+  dropdown: true,
+  "dropdown-years": true,
+} as const satisfies Partial<Record<CaptionLayout, true>>
+
+// A year select needs a start and an end. Without them the date library stops at the end of this year, so the grid
+// could not move into a later year. One hundred years each way covers a lifetime and a long booking horizon.
+// minDate and maxDate replace either side.
+const CAPTION_YEAR_SPAN = 100
+
+function captionNavigation(minDate: Date | undefined, maxDate: Date | undefined, captionLayout: CaptionLayout) {
+  const years = captionLayout in YEAR_CAPTION
+  const today = new Date()
+  return {
+    startMonth: minDate ? startOfMonth(minDate) : years ? startOfYear(addYears(today, -CAPTION_YEAR_SPAN)) : undefined,
+    endMonth: maxDate ? endOfMonth(maxDate) : years ? endOfYear(addYears(today, CAPTION_YEAR_SPAN)) : undefined,
+  }
+}
+
 /** One date, the default mode. */
 type CalendarSingleValueProps = {
   mode?: "single"
@@ -140,6 +193,11 @@ type CalendarSharedProps = {
   weekStartsOn?: WeekStartsOn
   /** How many months show at once, side by side from sm and stacked below it. Two suit ranges that cross a month. */
   numberOfMonths?: number
+  /**
+   * How the caption moves between months. dropdown is a month select and a year select. dropdown-months and
+   * dropdown-years show one select and leave the other as text. label is the month and year as text.
+   */
+  captionLayout?: CaptionLayout
 }
 
 type CalendarProps = Omit<
@@ -155,6 +213,7 @@ type CalendarProps = Omit<
   | "locale"
   | "weekStartsOn"
   | "numberOfMonths"
+  | "captionLayout"
   | "classNames"
   | "components"
   | "excludeDisabled"
@@ -169,7 +228,14 @@ const calendarClassNames = {
   months: calendarMonthsClassName,
   month: calendarMonthClassName,
   month_caption: calendarCaptionClassName,
-  caption_label: calendarCaptionClassName,
+  caption_label: calendarCaptionLabelClassName,
+  dropdowns: calendarDropdownsClassName,
+  dropdown_root: calendarDropdownRootClassName,
+  dropdown: calendarDropdownClassName,
+  // The date library adds this class next to dropdown. A real utility, so it does not fall back to an unstyled name.
+  months_dropdown: "cursor-pointer",
+  years_dropdown: "cursor-pointer",
+  chevron: "pointer-events-none",
   nav: calendarNavClassName,
   button_previous: calendarNavButtonClassName,
   button_next: calendarNavButtonClassName,
@@ -261,7 +327,7 @@ const calendarComponents = {
   NextMonthButton: CalendarNextMonthButton,
 }
 
-// The navigation caret, 16px regular; the dropdowns are off, so it only ever points left or right.
+// The navigation caret, 16px regular. Left and right page by month. Down marks a month or year select.
 const CHEVRON_BY_ORIENTATION: Record<string, typeof IconChevronLeft> = {
   left: IconChevronLeft,
   right: IconChevronRight,
@@ -296,6 +362,7 @@ function Calendar(calendarProps: CalendarProps) {
     locale,
     weekStartsOn,
     numberOfMonths = 1,
+    captionLayout = "dropdown",
     rangeStartLabel = "start of range",
     rangeEndLabel = "end of range",
     className,
@@ -308,6 +375,7 @@ function Calendar(calendarProps: CalendarProps) {
   const selected = controlled ? value : internal
   const report = onValueChange as ((next: Date | DateRange | undefined) => void) | undefined
   const labels = React.useMemo(() => ({ start: rangeStartLabel, end: rangeEndLabel }), [rangeStartLabel, rangeEndLabel])
+  const { startMonth, endMonth } = captionNavigation(minDate, maxDate, captionLayout)
 
   // minDate and maxDate both fence navigation and disable the days outside them, on top of the caller's own matcher.
   const disabledMatchers = [
@@ -319,8 +387,6 @@ function Calendar(calendarProps: CalendarProps) {
   const shared = {
     "data-slot": "calendar",
     disabled: disabledMatchers,
-    startMonth: minDate ? startOfMonth(minDate) : undefined,
-    endMonth: maxDate ? endOfMonth(maxDate) : undefined,
     locale,
     weekStartsOn,
     numberOfMonths,
@@ -350,6 +416,9 @@ function Calendar(calendarProps: CalendarProps) {
           modifiers={{ ...modifiers, [RANGE_ANCHOR]: anchor ?? [] }}
           modifiersClassNames={{ ...modifiersClassNames, [RANGE_ANCHOR]: calendarRangeAnchorClassName }}
           {...props}
+          captionLayout={captionLayout}
+          startMonth={startMonth}
+          endMonth={endMonth}
         />
       </CalendarRangeLabelsContext.Provider>
     )
@@ -370,6 +439,9 @@ function Calendar(calendarProps: CalendarProps) {
       modifiers={modifiers}
       modifiersClassNames={modifiersClassNames}
       {...props}
+      captionLayout={captionLayout}
+      startMonth={startMonth}
+      endMonth={endMonth}
     />
   )
 }
@@ -379,7 +451,11 @@ export {
   CalendarChevron,
   CalendarDayButton,
   calendarCaptionClassName,
+  calendarCaptionLabelClassName,
   calendarDayButtonClassName,
+  calendarDropdownClassName,
+  calendarDropdownRootClassName,
+  calendarDropdownsClassName,
   calendarDayClassName,
   calendarGridClassName,
   calendarMonthClassName,
@@ -398,6 +474,7 @@ export {
   type CalendarRangeValueProps,
   type CalendarSharedProps,
   type CalendarSingleValueProps,
+  type CaptionLayout,
   type DateDisabled,
   type DateRange,
   type WeekStartsOn,

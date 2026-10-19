@@ -222,6 +222,16 @@ describe("DatePicker in range mode", () => {
     expect(trigger().textContent).toBe("Pick a date")
   })
 
+  test("the open calendar selects a month and a year, unless captionLayout is label", async () => {
+    await act(async () => root.render(<DatePicker />))
+    await act(async () => trigger().click())
+    expect(document.querySelector('[aria-label="Choose the Month"]')).not.toBeNull()
+    expect(document.querySelector('[aria-label="Choose the Year"]')).not.toBeNull()
+    // The popover stays open across this render, so the caption change shows without another click.
+    await act(async () => root.render(<DatePicker captionLayout="label" />))
+    expect(document.querySelector('[data-slot="popover-content"] select')).toBeNull()
+  })
+
   test("numberOfMonths and the range end words reach the Calendar", async () => {
     await act(async () =>
       root.render(
@@ -274,6 +284,7 @@ describe("DatePicker types", () => {
     expectTypeOf<Range["onValueChange"]>().toEqualTypeOf<((range: DateRange | undefined) => void) | undefined>()
     expectTypeOf<Range["value"]>().toEqualTypeOf<DateRange | undefined>()
     expectTypeOf<DatePickerProps["disabled"]>().toEqualTypeOf<CalendarProps["disabled"]>()
+    expectTypeOf<DatePickerProps["captionLayout"]>().toEqualTypeOf<CalendarProps["captionLayout"]>()
     // @ts-expect-error a Date is not a range
     void (<DatePicker mode="range" value={new Date()} />)
   })
