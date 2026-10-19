@@ -18,7 +18,7 @@ export const vi: Dictionary = {
     docs: "Tài liệu",
     components: "Component",
     features: "Tính năng",
-    pricing: "Bảng giá",
+    pro: "Pro",
     soon: "Sắp có",
     getStarted: "Cài vào dự án",
     mode: "Chế độ sáng tối",

@@ -1150,3 +1150,12 @@ Joey finds the chart presentation dated and asks for a cleaner, modern look. Joe
 - Composition is a 12px bar of separate rounded parts with 2px gaps; the donut ring is thicker (inner radius 68%) with 2px gaps between sectors and a "Total" caption. Neither draws outlines.
 - Part labels are one line each: color dot, name, amount, share. Funnel rows show name and conversion, a bar on a neutral track scaled to the first stage, then amount and share; the separate statistics grid is gone.
 - Legend keys are compact: a short stroke for lines (keeping comparison dashes), a small swatch for filled marks, a status swatch with its icon for timeline and uptime. Legend text is secondary; hidden series are tertiary and struck through.
+
+## 2026-10-19: Pro entry point on werewolf-ui.dev (Joey)
+
+- The Pro library is served at `werewolf-ui.dev/pro` as a Next.js multi-zone: a separate app in the private `werewolf-pro` repository (`apps/preview`, `basePath: "/pro"`, source files, recipes and prompts left out of the public build). This site only forwards to it, so no Pro code enters this repository and the Pro guard stays green. Joey chose this over a `pro.` subdomain: one domain, and it matches the `/pro` slug in [docs/landing/presale.md](landing/presale.md).
+- `apps/docs/next.config.mjs` rewrites `/pro` and `/pro/*` to `WEREWOLF_PRO_ORIGIN` (the Pro deployment's origin, set in the docs project's environment) and then redirects `/pricing` and `/vi/pricing` to `/pro`. Without the variable, `/pro` redirects to the Pricing page, so local and preview builds keep a working link. `proxy.ts` leaves `/pro` alone; the Pro library is English only and has no `/vi` prefix.
+- The header shows Pro in place of "Pricing · Soon", as a plain link because `next/link` only navigates inside this app.
+- Both apps share an origin, so the Pro library reads and writes the docs preferences (`werewolf-docs-prefs`): the mode and accent picked on one side carry to the other.
+- Visitors get live, interactive previews. Joey accepts that they ship the blocks compiled and minified; the source files, recipes and starter prompts are what the license unlocks, and the public build leaves them out entirely (the library's `PREVIEW_SOURCE` switch, off by default).
+- The home page still says nothing about Pro, pricing or the pre-sale (`apps/docs/test/docs-pages.test.tsx`). Open (Joey): lift that rule for a Pro section on the home page, or keep the header link as the only entry.
