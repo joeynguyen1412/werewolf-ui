@@ -1417,6 +1417,8 @@ const HIDDEN_ENUMS: Record<string, Set<string>> = {
   accordion: new Set(["headingLevel"]),
   calendar: new Set(["mode"]),
   "date-picker": new Set(["weekStartsOn", "mode", "captionLayout"]),
+  // Each chart form, and area stack and bar direction, already appears under Examples.
+  chart: new Set(["type", "stack", "orientation", "layout"]),
 }
 
 /** Enum props shown in the Variants section, in spec order. Needs a preview template to render them. */
@@ -1424,7 +1426,7 @@ export function visualEnums(spec: ComponentSpec): [string, PropSpec][] {
   if (!hasPreview(spec.name)) return []
   return Object.entries(spec.props).filter(
     ([name, p]) =>
-      p.type === "enum" && (!NATIVE_ENUMS.has(name) || (["scroll-area", "chart"].includes(spec.name) && name === "type")) && !HIDDEN_ENUMS[spec.name]?.has(name) && (p.values?.length ?? 0) > 0
+      p.type === "enum" && (!NATIVE_ENUMS.has(name) || (spec.name === "scroll-area" && name === "type")) && !HIDDEN_ENUMS[spec.name]?.has(name) && (p.values?.length ?? 0) > 0
   )
 }
 

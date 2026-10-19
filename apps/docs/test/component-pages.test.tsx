@@ -245,6 +245,7 @@ describe("variants", () => {
     expect(byName.select).toEqual(["size"])
     expect(byName.dialog).toEqual(["size"])
     expect(byName.calendar).toEqual(["weekStartsOn", "captionLayout"])
+    expect(byName.chart).toEqual(["table", "xScale"])
     // The closed trigger looks the same for every first weekday.
     expect(byName["date-picker"]).toEqual([])
   })
