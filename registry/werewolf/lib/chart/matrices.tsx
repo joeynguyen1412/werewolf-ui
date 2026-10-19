@@ -219,7 +219,7 @@ export function ActivityPlot(props: ActivityPlotProps) {
   for (let week = 0; week < placed.weeks; week++) {
     const time = placed.origin + week * 7 * DAY_MS
     const date = new Date(time)
-    const key = `${date.getUTCFullYear()}-${date.getUTCMonth()}`
+    const key = String(date.getUTCFullYear()) + String(date.getUTCMonth())
     if (key === previousMonth) continue
     monthMarks.push({ week, text: months.format(time) })
     previousMonth = key
