@@ -1165,3 +1165,12 @@ Joey finds the chart presentation dated and asks for a cleaner, modern look. Joe
 - Pro items install as `npx werewolf-ui add @werewolf-pro/<item>`, with the license key in `WEREWOLF_PRO_KEY`. Both were placeholders since 2026-10-18 and are now final; the Pro guard already matches `@werewolf-pro/`.
 - The install path is not built yet and waits on purpose: remote registries with a key in `add`, a key-checked Pro registry and Polar license keys. Joey defers it until the pre-sale meets its target, a few weeks before the announced delivery date, or about four or five Pro blocks exist, whichever comes first. Until then the install command on werewolf-ui.dev/pro stays marked Coming.
 - Every "Get Pro" button in the Pro library links to one Polar checkout link, set per deployment in the Pro app (`NEXT_PUBLIC_PRO_CHECKOUT_URL`). The buttons carry no price: the price lives on the Polar page only, so changing it needs no deploy. Without the link the buttons show disabled. Polar's success URL is `werewolf-ui.dev/pro/thanks`.
+
+## 2026-10-19: Pre-sale terms (Joey)
+
+- Delivery: installation with a license key opens in January 2027, about six weeks after the 30-day pre-sale closes.
+- Refunds: a full refund for every buyer if the pre-sale misses its target, and for any reason within 14 days after installation opens.
+- Updates: 12 months of new Pro items and fixes from delivery.
+- License: one developer, unlimited projects, client work allowed; reselling Pro items as a kit or template is not. The team license (from $299) covers up to 5 people.
+- These close the team seat count, update window, refund terms and license terms left open on 2026-10-16 and 2026-10-17. Still open: the 30-day demand target and the agent component list.
+- The Pro library shows them on werewolf-ui.dev/pro from one config (`apps/preview/lib/sales.ts` in werewolf-pro). The Polar product's own refund and license text should say the same.
