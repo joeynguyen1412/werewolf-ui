@@ -175,9 +175,7 @@ type CalendarRangeValueProps = {
    * complete range starts a new one; a click on the day of a one-day range sends undefined.
    */
   onValueChange?: (range: DateRange | undefined) => void
-  /** Added to the start day's accessible name. Translate it with the locale. */
   rangeStartLabel?: string
-  /** Added to the end day's accessible name. Translate it with the locale. */
   rangeEndLabel?: string
 }
 
