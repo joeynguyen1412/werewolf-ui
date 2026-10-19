@@ -11,8 +11,6 @@ import { buildTokens, repoRoot } from "./helpers/tokens"
 const specDir = path.join(repoRoot, "components")
 const schema = JSON.parse(fs.readFileSync(path.join(specDir, "spec.schema.json"), "utf8"))
 const specFiles = fs.readdirSync(specDir).filter((f) => f.endsWith(".spec.json"))
-// Draft specs for components that have no registry code yet. They follow the same rules, but the registry
-// build and the docs pages only read components/*.spec.json, so a spec moves up when its component lands.
 const draftDir = path.join(specDir, "drafts")
 const draftFiles = fs.existsSync(draftDir) ? fs.readdirSync(draftDir).filter((f) => f.endsWith(".spec.json")) : []
 const read = (dir: string, file: string) => JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as ComponentSpec
@@ -204,7 +202,6 @@ test("no example only lists the values of an enum prop (the Variants section sho
   }
 })
 
-// Fixed on its own branch (the OtpInput focus and size change); drop this entry once that lands on main.
 const pendingExampleFix = new Set(["otp-input.spec.json: Verification code"])
 
 test("every example is JSX only, so no statement line renders as text in the preview", () => {
