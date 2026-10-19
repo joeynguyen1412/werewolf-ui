@@ -184,22 +184,30 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 ## Workflow
 
 1. Never commit on `main` or push to it. If your checkout is shared with other agents, do not switch its branch or edit files in it.
-2. Work in your own git worktree or your own clone, branched from the latest `origin/main`. From any existing clone:
+2. Work in your own git worktree, branched from the latest `origin/main`. Every worktree lives in one folder, `werewolf-ui.worktrees/`, next to the main clone. Never create `werewolf-ui-<topic>` folders beside the clone, and never put a worktree inside another checkout. From any checkout of the repo:
    ```bash
+   cd "$(git rev-parse --path-format=absolute --git-common-dir)/.."
    git fetch origin
-   git worktree add ../werewolf-ui-<topic> -b <type>/<topic> origin/main
-   cd ../werewolf-ui-<topic> && npm ci
+   git worktree add ../werewolf-ui.worktrees/<topic> -b <type>/<topic> origin/main
+   cd ../werewolf-ui.worktrees/<topic> && npm ci
    ```
-   Or clone fresh: `git clone https://github.com/joeynguyen1412/werewolf-ui.git && cd werewolf-ui && git switch -c <type>/<topic> origin/main && npm ci`.
+   If your tool already put you in a worktree it manages (for example under `.claude/worktrees/`), stay there. Never copy untracked folders (`.claude/`, `node_modules/`, build output) from another checkout into yours; `npm ci` installs what you need.
    Do not touch other agents' worktrees.
 3. Branch names: `feat/...`, `docs/...`, `chore/...`, `fix/...` (as used so far: `feat/theme-generator`, `docs/color-rules`).
 4. Commit messages: Conventional Commits with a scope where it helps, for example `feat(tokens): ...`, `docs(color): ...`, `chore(tokens): ...`.
 5. Open a draft PR. In the body say what changed, which tests ran with the pass count, what is still open, and "Do not merge before Chief of Staff review". Say if the PR is stacked on another branch.
 6. Chief of Staff reviews. Joey merges. Agents do not merge their own PRs.
-7. CI does not run automatically on pull requests or pushes (only **Pro guard** does). Before merge, every PR description must paste local results: tests passed count (`npm test`), docs typecheck (`npm run typecheck -w @werewolf-ui/docs`) and build (`npm run build:cli`, plus `npm run build:tokens` when tokens change).
-8. Install the pre-push hook once per clone or worktree: `git config core.hooksPath .githooks` (`npm ci` and `npm install` also set it through the `prepare` script). The hook runs `npm run build:cli`, `npm test` and the docs typecheck before every push.
-9. Never use `--no-verify` (or any other way to skip the hook). If the hook fails, fix the failure.
-10. Record team decisions in `docs/DECISIONS.md` (append under a dated heading). Do not rewrite past entries.
+7. Once your PR is merged or closed (`gh pr view <number> --json state`), remove your worktree and branch from the main clone. Leave a worktree in place while it has uncommitted changes or commits that are not on `origin/main`.
+   ```bash
+   cd "$(git rev-parse --path-format=absolute --git-common-dir)/.."
+   git worktree remove ../werewolf-ui.worktrees/<topic>
+   git branch -D <type>/<topic>
+   git worktree prune
+   ```
+8. CI does not run automatically on pull requests or pushes (only **Pro guard** does). Before merge, every PR description must paste local results: tests passed count (`npm test`), docs typecheck (`npm run typecheck -w @werewolf-ui/docs`) and build (`npm run build:cli`, plus `npm run build:tokens` when tokens change).
+9. Install the pre-push hook once per clone or worktree: `git config core.hooksPath .githooks` (`npm ci` and `npm install` also set it through the `prepare` script). The hook runs `npm run build:cli`, `npm test` and the docs typecheck before every push.
+10. Never use `--no-verify` (or any other way to skip the hook). If the hook fails, fix the failure.
+11. Record team decisions in `docs/DECISIONS.md` (append under a dated heading). Do not rewrite past entries.
 
 ## Status
 
