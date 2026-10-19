@@ -117,7 +117,9 @@ const plotLabels: ChartLabels = {
   warning: "Degraded",
   danger: "Down",
   unknown: "Unknown",
-  neutral: "No status"
+  neutral: "No status",
+  less: "Less",
+  more: "More"
 }
 const plotSeries = [
   { id: "a", label: "Current" },
@@ -382,6 +384,9 @@ describe("chart plotting geometry", () => {
     expect(unknown?.getAttribute("fill")).toBe("none")
     expect(unknown?.getAttribute("stroke-dasharray")).toBe("2 2")
     expect(dom.querySelector('[data-row="0"][data-series="1"]')?.getAttribute("fill")).toBe("var(--color-success)")
+    const cell = dom.querySelector('[data-row="0"][data-series="1"]')
+    expect(cell?.getAttribute("width")).toBe(cell?.getAttribute("height"))
+    expect(Number(cell?.getAttribute("width"))).toBeGreaterThanOrEqual(11)
     expect(dom.querySelector("pattern")).toBeNull()
   })
 })
@@ -465,4 +470,27 @@ describe("chart visual contracts", () => {
     expect(bars.map(bar=>bar.getAttribute('fill'))).toEqual(['var(--color-chart-1)','var(--color-chart-1)'])
     expect(bars.every(bar=>bar.getAttribute('style')?.includes('rx:var(--radius-inner)'))).toBe(true)
   })
+})
+
+test("activity calendar plot labels weekdays and strengthens chart series 1", () => {
+  const dom = renderPlot({
+    type: "activity", label: "events in the last year", weekStartsOn: 1, data: [
+      { id: "mon", label: "Oct 12", date: "2026-10-12", value: 0 },
+      { id: "tue", label: "Oct 13", date: "2026-10-13", value: 1 },
+      { id: "wed", label: "Oct 14", date: "2026-10-14", value: 4 },
+      { id: "thu", label: "Oct 15", date: "2026-10-15", value: null },
+    ],
+  })
+  expect(dom.querySelector('[data-slot="chart-activity-legend"]')?.textContent).toContain("Less")
+  expect(dom.textContent).toContain("More")
+  expect(dom.textContent).toContain("Mon")
+  expect(dom.textContent).toContain("Oct")
+  const quiet = dom.querySelector('[data-level="0"]')
+  const strong = dom.querySelector('[data-level="4"]')
+  expect(quiet?.getAttribute("fill")).toBe("var(--color-background-gray)")
+  expect(strong?.getAttribute("fill")).toBe("var(--color-green)")
+  expect(strong?.getAttribute("fill-opacity")).toBe("1")
+  expect(Number(strong?.getAttribute("width"))).toBe(Number(strong?.getAttribute("height")))
+  expect(dom.querySelector('[data-level="missing"]')?.getAttribute("stroke-dasharray")).toBe("2 2")
+  expect(dom.querySelector('[data-row="0"][data-series="0"]')?.getAttribute("data-level")).toBe("0")
 })

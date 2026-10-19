@@ -26,7 +26,7 @@ This is a structural inventory, not a claim that Chart is implemented. Full live
 | Delivery tracking | Horizontal range timeline with a current-position marker; segmented donut; actual/ideal burndown with a dashed comparison | Workstream table with progress, owner, due position and status; blocker detail; phase filter |
 | Service operations | Metric sparklines; percentile time lines; region time lines; per-service daily uptime strips | Alert rail and service breakdown rows; time window, environment and region filters |
 
-The resulting type inventory is `line`, `area`, `bar`, `sparkline`, `composition`, `donut`, `funnel`, `timeline`, `cohort` and `uptime`. Bar supports horizontal and vertical orientation plus grouped, stacked and percentage layouts. Area supports overlaid and stacked series. Inline proportional data bars reuse compact bar rendering; goal and completion bars reuse Progress.
+The resulting type inventory is `line`, `area`, `bar`, `sparkline`, `composition`, `donut`, `funnel`, `timeline`, `cohort`, `uptime` and `activity`. Bar supports horizontal and vertical orientation plus grouped, stacked and percentage layouts. Area supports overlaid and stacked series. Inline proportional data bars reuse compact bar rendering; goal and completion bars reuse Progress.
 
 Live interaction sampling confirmed time-window changes update time-axis labels and hovering a time plot reveals a shared point label with formatted series values. Other reference interactions are not assumed to work merely because their controls are present. Our demo controls must change the relevant local dataset and its derived metric/table views.
 
@@ -189,6 +189,21 @@ type ChartUptimeRow = {
 Uptime draws one chronological strip per row, with status solids and distinct marks for operational, degraded and down states; unknown uses a neutral missing marker. Localized status labels are available through `labels`. Availability is 0 through 100, null for unknown. Known states require a finite availability, while unknown requires null. Sample ids and labels align across rows. A missing period is an explicit unknown sample, not a shortened row.
 
 A row's summary is the arithmetic mean of known, equal-duration samples, with coverage stated. An all-unknown row has no computed availability. Do not equate the count of green cells with uptime. Unequal periods must be normalized by the caller before using this equal-period strip.
+
+Cells are square, at least 8px, use the theme inner radius and keep a fixed gap. They do not stretch to the plot width. Rows still share one horizontal scroller, and a 44px target picks the period under the pointer.
+
+### Activity data
+
+```ts
+type ChartActivityDay = {
+  id: string
+  label: string
+  date: string
+  value: number | null
+}
+```
+
+Activity draws one calendar: columns are weeks and rows are the seven weekdays. `weekStartsOn` is 0 (Sunday) or 1 (Monday). Dates are real `YYYY-MM-DD` days and are unique. A value is null or a finite number from 0 up. Null is unobserved and draws an empty cell with a dashed edge. Zero draws an empty neutral cell. Positive values use four strength bands of color-green, and the strongest band is the solid, because no text sits on the cell. The legend reads Less to More. The figure title prefixes the sum of known values. Month names sit on the first week of a month when the next name is at least two columns away. Monday, Wednesday and Friday are labeled. Activity does not replace uptime: uptime stays a per-service status strip.
 
 ## Visual rules and token bindings
 

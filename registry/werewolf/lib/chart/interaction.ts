@@ -22,7 +22,7 @@ const clamp = (value: number, count: number) => Math.max(0, Math.min(value, Math
 
 type MoveOptions = { chart: ChartProps; current: ChartActive; key: string; rows: number; columns: number; visible: number[] }
 export function moveChartInspection({ chart, current, key, rows, columns, visible }: MoveOptions): ChartActive {
-  const matrix = chart.type === "cohort" || chart.type === "uptime"
+  const matrix = chart.type === "cohort" || chart.type === "uptime" || chart.type === "activity"
   let { row, series } = current
   if (key === "Home") return { row: 0, series: matrix ? 0 : (visible[0] ?? 0) }
   if (key === "End") return { row: Math.max(0, rows - 1), series: matrix ? Math.max(0, columns - 1) : series }

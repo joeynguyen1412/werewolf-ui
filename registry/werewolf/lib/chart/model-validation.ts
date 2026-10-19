@@ -1,5 +1,6 @@
+import { parseActivityDate } from "./geometry"
 import type {
-  ChartCartesianProps, ChartCohortProps, ChartPartsProps, ChartProps, ChartTimelineProps, ChartUptimeProps,
+  ChartActivityProps, ChartCartesianProps, ChartCohortProps, ChartPartsProps, ChartProps, ChartTimelineProps, ChartUptimeProps,
 } from "./types"
 
 const MAX_SERIES = 8
@@ -166,6 +167,18 @@ export function validateUptime(props: ChartUptimeProps): string | null {
     const availability = validateUptimeAvailability(row.samples)
     if (availability) return availability
     if (!first || row.samples.length !== first.length || row.samples.some((sample, index) => sample.id !== first[index].id || sample.label !== first[index].label)) return "Uptime sample ids and labels must align across rows."
+  }
+  return null
+}
+
+export function validateActivity(props: ChartActivityProps): string | null {
+  if (props.weekStartsOn !== undefined && props.weekStartsOn !== 0 && props.weekStartsOn !== 1) return "Activity weeks start on Sunday (0) or Monday (1)."
+  const dates = new Set<string>()
+  for (const day of props.data) {
+    if (parseActivityDate(day.date) === null) return "Activity dates must be real YYYY-MM-DD days."
+    if (dates.has(day.date)) return "Activity dates must be unique."
+    dates.add(day.date)
+    if (day.value !== null && (!Number.isFinite(day.value) || day.value < 0)) return "Activity values must be null or finite numbers from 0 up."
   }
   return null
 }

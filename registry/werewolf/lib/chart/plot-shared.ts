@@ -120,6 +120,9 @@ export const UPTIME_FILLS = {
   danger: "var(--color-danger)",
   unknown: "none"
 }
+export const ACTIVITY_EMPTY = "var(--color-background-gray)"
+export const ACTIVITY_FILL = "var(--color-green)"
+export const ACTIVITY_STRENGTH = [0.4, 0.65, 0.82, 1]
 export const UPTIME_INK = {
   success: "var(--color-icon-on-success)",
   warning: "var(--color-icon-on-warning)",

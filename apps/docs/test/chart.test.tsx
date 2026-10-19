@@ -340,3 +340,14 @@ test('row navigation resumes on a visible series after a controlled hide', async
     expect(m.el.querySelector('[data-slot="chart-announcement"]')?.textContent).toContain('Returns')
   } finally { await m.cleanup() }
 })
+
+test("activity titles the figure with the sum of known days", () => {
+  const el = render(<Chart type="activity" label="events in the last year" data={[
+    { id: "a", label: "Oct 12", date: "2026-10-12", value: 2 },
+    { id: "b", label: "Oct 13", date: "2026-10-13", value: null },
+  ]} />)
+  expect(el.querySelector("figcaption")?.textContent).toBe("2 events in the last year")
+  expect(el.querySelector('[data-slot="chart-activity"]')).not.toBeNull()
+  expect(el.textContent).toContain("Less")
+  expect(el.textContent).toContain("More")
+})

@@ -1,4 +1,4 @@
-import type { ChartCohortRow, ChartItem, ChartLabels, ChartRange, ChartRow, ChartSeries, ChartUptimeRow } from "@/registry/werewolf/lib/chart/types"
+import type { ChartActivityDay, ChartCohortRow, ChartItem, ChartLabels, ChartRange, ChartRow, ChartSeries, ChartUptimeRow } from "@/registry/werewolf/lib/chart/types"
 
 export const sampleChartSeries: ChartSeries[] = [
   { id: "visits", label: "Visits" }, { id: "readers", label: "Readers" }, { id: "members", label: "Members" },
@@ -83,6 +83,20 @@ export const sampleChartUptime: ChartUptimeRow[] = sampleUptimeSeed.map((row, se
     return { ...incident, id: `day-${day + 1}`, label: `Day ${day + 1}` }
   }),
 }))
+const ACTIVITY_DAYS = 7 * 53
+const ACTIVITY_END = Date.UTC(2026, 9, 18)
+const activityDate = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
+function activityCount(index: number): number {
+  const progress = index / (ACTIVITY_DAYS - 1)
+  if (progress < 0.58) return index % 29 === 0 ? 3 : index % 17 === 0 ? 1 : 0
+  const wave = Math.sin(index / 2.2) + Math.sin(index / 6.5)
+  return Math.max(0, Math.round((progress - 0.5) * 16 + wave * 2))
+}
+export const sampleChartActivity: ChartActivityDay[] = Array.from({ length: ACTIVITY_DAYS }, (_, index) => {
+  const time = ACTIVITY_END - (ACTIVITY_DAYS - 1 - index) * 86_400_000
+  const date = new Date(time).toISOString().slice(0, 10)
+  return { id: date, label: activityDate.format(time), date, value: activityCount(index) }
+})
 export const sampleChartLabels: Partial<ChartLabels> = {
   viewData: "Open values", hideData: "Close values", missing: "Not measured", unobserved: "Not yet observed",
 }
@@ -90,7 +104,7 @@ export const sampleChartLabels: Partial<ChartLabels> = {
 export const chartSamples = {
   sampleChartSeries, sampleChartRows, sampleLinearRows, sampleSparkSeries, sampleComparisonSeries, sampleComparisonRows, sampleMissingRows,
   sampleSignedRows, sampleSignedSeries, sampleEightSeries, sampleEightRows, sampleChartParts, sampleZeroParts, sampleFunnelParts,
-  sampleChartRanges, sampleCohortColumns, sampleChartCohorts, sampleChartUptime, sampleChartLabels,
+  sampleChartRanges, sampleCohortColumns, sampleChartCohorts, sampleChartUptime, sampleChartActivity, sampleChartLabels,
 }
 
 const sampleTypes: Record<keyof typeof chartSamples, string> = {
@@ -99,7 +113,7 @@ const sampleTypes: Record<keyof typeof chartSamples, string> = {
   sampleSignedRows: "ChartRow[]", sampleSignedSeries: "ChartSeries[]", sampleEightSeries: "ChartSeries[]", sampleEightRows: "ChartRow[]",
   sampleChartParts: "ChartItem[]", sampleZeroParts: "ChartItem[]", sampleFunnelParts: "ChartItem[]",
   sampleChartRanges: "ChartRange[]", sampleCohortColumns: "Array<{ id: string; label: string }>",
-  sampleChartCohorts: "ChartCohortRow[]", sampleChartUptime: "ChartUptimeRow[]", sampleChartLabels: "Partial<ChartLabels>",
+  sampleChartCohorts: "ChartCohortRow[]", sampleChartUptime: "ChartUptimeRow[]", sampleChartActivity: "ChartActivityDay[]", sampleChartLabels: "Partial<ChartLabels>",
 }
 
 export function chartSampleSetup(refs: Set<string>): string[] {
