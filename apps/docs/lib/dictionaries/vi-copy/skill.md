@@ -371,6 +371,32 @@ Kính là một class cho mỗi mức: `material-thin` cho các thanh (header, t
 <li className="material-thin">...</li>
 ```
 
+## Bố cục
+
+### 22. Nội dung app nằm trong một surface inset
+
+Một màn app có Sidebar đặt Sidebar trên nền canvas của trang và đặt nội dung trang trong một surface bên cạnh, để nội dung đọc như một tấm và điều hướng lùi lại phía sau. `<Sidebar inset>` bỏ nền và cạnh của Sidebar; `<SidebarInset>` là surface: một `main` có bán kính page, có viền, cách mép canvas 8px và đệm 32px (`p-2xl`), tràn viền với `p-lg` dưới md.
+
+- SidebarInset giữ đệm của trang. Đừng đệm nội dung lần nữa và đừng bọc cả trang bằng một Card: nó đã là surface.
+- Tách các section bên trong bằng `gap-2xl`, bằng đúng đệm của nó.
+- Card trên đó giữ `border border-border` và không có bóng. Các metric liên quan dùng chung một khung có viền, chia bằng `border-s` hoặc `border-t`, không phải một hàng Card nhỏ.
+
+```tsx
+// Do
+<SidebarProvider>
+  <div className="flex h-dvh bg-background-page">
+    <Sidebar inset>...</Sidebar>
+    <SidebarInset className="gap-2xl">
+      <h1 className="text-heading-2">Overview</h1>
+      <section className="grid grid-cols-3 rounded-container border border-border">...</section>
+    </SidebarInset>
+  </div>
+</SidebarProvider>
+// Avoid
+<Sidebar>...</Sidebar>
+<main className="p-8"><Card className="p-6">...whole page...</Card></main>
+```
+
 ## Trước khi trả UI
 
 - Mọi giá trị là một class token; không hex, không px ngoài các giá trị arbitrary mà các luật trên chỉ.
@@ -384,3 +410,4 @@ Kính là một class cho mỗi mức: `material-thin` cho các thanh (header, t
 - Không gì trên màn hình bị trống khi nội dung tiếp theo đang tải; skeleton khớp bố cục mà nó đứng thay (luật 18).
 - Không class độ đục nào khác ngoài `opacity-pending`, `opacity-disabled`, `opacity-subtle` (và `opacity-0` / `opacity-100` cho một fade), không alpha màu như `/60`, và không làm chữ nhạt bằng độ đục (luật 20).
 - Tối đa hai lớp kính trên một màn hình, chỉ trên lớp nổi, `material-refract` chỉ trên phần tử có kích thước cố định (luật 21).
+- Một màn app có Sidebar đặt nội dung trong `SidebarInset` cạnh `<Sidebar inset>`, chỉ đệm một lần (luật 22).

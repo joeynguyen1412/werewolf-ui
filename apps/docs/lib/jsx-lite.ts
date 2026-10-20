@@ -1,7 +1,7 @@
 // A tiny JSX subset, so a preview and the code shown under it are one string: no eval, no compiler.
-// Supported: elements, self-closing tags, string / number / boolean / identifier attributes (a field of one too, as in
-// alt={user.name}), arrays of strings and numbers (defaultValue={[20, 80]}), element attributes
-// (leadingIcon={<Icon />}), bare boolean attributes, and text children. Whitespace follows the JSX rules.
+// Supported: elements, self-closing tags, string / number / boolean / identifier attributes, a field of an
+// identifier, arrays of strings and numbers, element attributes, bare boolean attributes, and text children.
+// Whitespace follows the JSX rules.
 import * as React from "react"
 
 export type JsxElement = { type: "element"; name: string; props: Record<string, AttrValue>; children: JsxNode[] }
@@ -215,7 +215,7 @@ export function printJsx(nodes: JsxNode[], depth = 0): string {
 }
 
 // Plain HTML tags an example may use. Anything capitalized must be in the scope.
-const INTRINSIC = new Set(["a", "span", "div", "p", "label", "strong", "em", "code"])
+const INTRINSIC = new Set(["a", "span", "div", "p", "h1", "h2", "h3", "label", "strong", "em", "code"])
 
 export type Scope = { components: Record<string, React.ElementType>; values?: Record<string, unknown> }
 

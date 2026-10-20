@@ -23,6 +23,7 @@ import {
   sidebarContentClassName,
   sidebarFooterClassName,
   sidebarHeaderClassName,
+  sidebarInsetContentClassName,
   sidebarItemActiveClassName,
   sidebarItemClassName,
   sidebarItemRailClassName,
@@ -553,6 +554,7 @@ describe("Sidebar matches components/sidebar.spec.json", () => {
       icon: item,
       current: active,
       currentIcon: active,
+      inset: new Set(sidebarInsetContentClassName.split(" ")),
     }
     const missing = bindingsFor(sidebarSpec, {})
       .filter((b) => !byPart[b.part]?.has(b.className))

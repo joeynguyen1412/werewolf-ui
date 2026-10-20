@@ -376,6 +376,32 @@ Glass is one class per level: `material-thin` for bars (header, nav bar, tab bar
 <li className="material-thin">...</li>
 ```
 
+## Layout
+
+### 22. App content sits in one inset surface
+
+An app screen with a Sidebar puts the Sidebar on the page canvas and the page content in one surface beside it, so the content reads as one sheet and the navigation recedes. `<Sidebar inset>` drops the Sidebar's fill and edge; `<SidebarInset>` is the surface: a `main` with the page radius, a border, 8px from the canvas edges and 32px of padding (`p-2xl`), full bleed with `p-lg` below md.
+
+- SidebarInset owns the page padding. Don't pad the content again and don't wrap the page in a Card: it already is the surface.
+- Separate sections inside it with `gap-2xl`, the same as its padding.
+- Cards on it keep `border border-border` and no shadow. Related metrics share one bordered frame divided by `border-s` or `border-t`, not a row of small Cards.
+
+```tsx
+// Do
+<SidebarProvider>
+  <div className="flex h-dvh bg-background-page">
+    <Sidebar inset>...</Sidebar>
+    <SidebarInset className="gap-2xl">
+      <h1 className="text-heading-2">Overview</h1>
+      <section className="grid grid-cols-3 rounded-container border border-border">...</section>
+    </SidebarInset>
+  </div>
+</SidebarProvider>
+// Avoid
+<Sidebar>...</Sidebar>
+<main className="p-8"><Card className="p-6">...whole page...</Card></main>
+```
+
 ## Before you hand UI back
 
 - Every value is a token class; no hex, no px outside arbitrary values the rules above show.
@@ -389,3 +415,4 @@ Glass is one class per level: `material-thin` for bars (header, nav bar, tab bar
 - Nothing on screen goes blank while the next content loads; skeletons match the layout they stand in for (rule 18).
 - No opacity class but `opacity-pending`, `opacity-disabled`, `opacity-subtle` (and `opacity-0` / `opacity-100` for a fade), no color alpha like `/60`, and no text made lighter with opacity (rule 20).
 - At most two glass layers on a screen, only on floating layers, `material-refract` only on fixed-size elements (rule 21).
+- An app screen with a Sidebar has its content in `SidebarInset` beside `<Sidebar inset>`, padded once (rule 22).

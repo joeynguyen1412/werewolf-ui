@@ -1206,3 +1206,11 @@ This entry unlocks the description rewrite. For each component it edits two fiel
 - The ceiling only moves down. A test fails when a component goes over it, and another fails when the ceiling sits above the heaviest component, with the lower value to set. Raising it needs a new entry here.
 - Source: `DEPENDENCY_CEILING` in `packages/core/src/dependency-count.mjs`, checked by `packages/core/test/dependency-count.test.mjs`.
 
+
+## 2026-10-20: Inset app layout (Joey; implementation pending review)
+
+- Every app screen with a Sidebar uses one layout: the Sidebar on the page canvas, the page content in one inset surface (DESIGN.md 9.4, composition rule 22). Joey asked for it on 2026-10-20.
+- The surface pads 32px (`spacing-2xl`) from md up and `spacing-lg` below md, sits `spacing-sm` from the canvas edges and uses `radius-page` with a border. No new tokens.
+- Shipped as a free primitive, not a new registry item: a boolean `inset` prop on `Sidebar` and a new `SidebarInset` part in `sidebar.tsx`. Rejected: a standalone AppShell component (new item, spec and page for no extra capability today) and a class recipe only (agents drift on padding and radius).
+- The docs site keeps its layout. Pro screens adopt the layout in the Pro repository; the rule lives only in this DESIGN.md.
+- Spec: `docs/specs/2026-10-20-inset-app-layout-design.md`.
