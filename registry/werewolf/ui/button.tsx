@@ -30,13 +30,14 @@ const buttonVariants = cva(
       // the generic one barely shows on a near-white or near-black accent.
       variant: {
         solid: "bg-accent shadow-low text-text-on-accent [&_svg]:text-icon-on-accent hover:overlay-hover-on-accent active:overlay-pressed-on-accent",
-        // A raised key: the raised fill and low shadow over a ring-border edge, which stays out of the layout.
-        secondary: "bg-background-raised shadow-low ring-1 ring-border text-text-primary [&_svg]:text-icon-secondary hover:overlay-hover active:overlay-pressed disabled:ring-0 aria-disabled:ring-0",
+        // A raised key: the raised fill and low shadow inside a border-border edge. A ring outside the border would leave
+        // a 1px gap above the dark mode's lit top edge and read as a double line.
+        secondary: "border-border bg-background-raised shadow-low text-text-primary [&_svg]:text-icon-secondary hover:overlay-hover active:overlay-pressed",
         // Agents guess this name first. Label and icon use the danger solid's own on-tokens
         // (4.53:1) and overlays, the only pairing allowed on color-danger.
         destructive: "bg-danger text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger active:overlay-pressed-on-danger",
         // Lighter destructive actions. The soft pair holds 4.5:1 in every state.
-        "destructive-soft": "bg-background-danger ring-1 ring-border-danger text-text-danger [&_svg]:text-text-danger hover:overlay-hover active:overlay-pressed disabled:ring-0 aria-disabled:ring-0",
+        "destructive-soft": "border-border-danger bg-background-danger text-text-danger [&_svg]:text-text-danger hover:overlay-hover active:overlay-pressed",
         // No fill and no border until hover: toolbars, icon buttons, actions inside a card or row that would be noisy
         // as secondary. Quieter than secondary at rest: the label rises to primary on hover.
         ghost: "bg-transparent text-text-secondary [&_svg]:text-icon-secondary hover:overlay-hover hover:text-text-primary hover:[&_svg]:text-icon-primary active:overlay-pressed",

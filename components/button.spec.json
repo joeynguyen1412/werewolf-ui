@@ -87,7 +87,7 @@
           "icon": { "color": "color-icon-on-accent" }
         },
         "secondary": {
-          "root": { "background-color": "color-background-raised", "color": "color-text-primary", "box-shadow": "shadow-low", "ring-color": "color-border" },
+          "root": { "background-color": "color-background-raised", "border-color": "color-border", "color": "color-text-primary", "box-shadow": "shadow-low" },
           "icon": { "color": "color-icon-secondary" }
         },
         "ghost": {
@@ -99,7 +99,7 @@
           "icon": { "color": "color-icon-on-danger" }
         },
         "destructive-soft": {
-          "root": { "background-color": "color-background-danger", "color": "color-text-danger", "ring-color": "color-border-danger" },
+          "root": { "background-color": "color-background-danger", "color": "color-text-danger", "border-color": "color-border-danger" },
           "icon": { "color": "color-text-danger" }
         },
         "glossy": {
