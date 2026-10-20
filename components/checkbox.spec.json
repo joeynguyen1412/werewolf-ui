@@ -44,6 +44,11 @@
       "type": "node",
       "description": "A second line under the label: what turning it on does. Needs label."
     },
+    "requiredText": {
+      "type": "node",
+      "default": "Required",
+      "description": "The Required note shown with required and a label, for a page in another language."
+    },
     "checked": {
       "type": "enum",
       "values": [

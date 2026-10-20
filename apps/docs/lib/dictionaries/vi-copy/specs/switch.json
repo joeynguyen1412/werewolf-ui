@@ -6,6 +6,7 @@
     "size": "Chiều rộng track lấy từ size-element-*, nên theo cảm ứng; label và description đổi cỡ theo (12, 13, 14px, và 14px ở xl). md cho trang cài đặt và panel prop; sm trong hàng dày và toolbar, chẳng hạn một table; lg và xl cạnh Input và Button cùng size.",
     "label": "Tên nhìn thấy, phía sau switch. Nhấn vào label thì toggle switch. Đặt tên cài đặt, không đặt tên hành động: Thông báo email.",
     "description": "Dòng thứ hai dưới label: việc bật sẽ làm gì. Cần label.",
+    "requiredText": "Ghi chú Required hiện khi có required và label, cho trang bằng ngôn ngữ khác.",
     "checked": "Trạng thái controlled. Đi cùng onCheckedChange.",
     "defaultChecked": "Bật ở lần render đầu, khi bạn không control nó.",
     "onCheckedChange": "Được gọi với true hoặc false khi người dùng toggle. Áp dụng thay đổi ở đây; không có Save.",

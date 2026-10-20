@@ -1217,7 +1217,8 @@ This entry unlocks the description rewrite. For each component it edits two fiel
 
 ## 2026-10-20: Raised form fields and quieter basic controls (Joey; implementation pending review)
 
-- Joey approved the before/after proposal for the basic components on 2026-10-20 (screenshots in `docs/proposals/basic-components/`).
+- Joey approved the before/after proposal for the basic components on 2026-10-20 (screenshots in PR #205).
+- Vietnamese docs pages pass `requiredText="Bắt buộc"` and `optionalText="Không bắt buộc"` to the labels that show a note, in the preview and in the copied code; Checkbox and Switch take `requiredText` for it.
 - Form fields (Input, Textarea, Select, NumberInput, OtpInput, Tokenizer, Combobox, DatePicker, the Command input) are `color-background-raised` with `shadow-low`. The resting edge is `color-border-strong`, it steps up to `color-border-control` on hover, and focus draws the edge in `color-focus-ring` with a 4px `ring-border` halo instead of the offset outline. Invalid keeps `color-border-danger` through hover and focus (a test checks the CSS order). Disabled fields are flat, transparent and dashed.
 - This supersedes the 2026-10-05 rule that the resting edge of a control reaches 3:1 and has no hover change. `color-border-strong` is about 1.7:1 on raised in dark and 1.5:1 in light; the edge reaches 3:1 on hover and focus. Checkbox and Radio follow the same edges.
 - Switch: the off track is the `color-gray` solid (about 4.3:1 on page in dark, 4.6:1 in light), the thumb a raised knob with `shadow-low` in both states. The track holds no text or icon, so the on-token rule for hue solids has a narrow exception for it in `specs.test.ts`.

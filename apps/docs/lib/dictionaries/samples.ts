@@ -71,16 +71,30 @@ export function localizeValues(
   return out
 }
 
-export function localizeJsx(nodes: JsxNode[], lang: Lang): JsxNode[] {
-  if (lang !== "vi") return nodes
-  return nodes.map(localizeNode)
+// The Required and Optional notes are text inside the components, so a Vietnamese page passes their translations.
+const REQUIRED_TEXT = "Bắt buộc"
+const OPTIONAL_TEXT = "Không bắt buộc"
+const REQUIRED_TAGS = new Set(["Label", "Checkbox", "Switch"])
+const OPTIONAL_TAGS = new Set(["Label", "FieldLabel"])
+
+function noteProps(name: string, props: Record<string, AttrValue>, inRequiredField: boolean): Record<string, AttrValue> {
+  const out = { ...props }
+  if (((REQUIRED_TAGS.has(name) && props.required) || (name === "FieldLabel" && inRequiredField)) && out.requiredText === undefined) out.requiredText = REQUIRED_TEXT
+  if (OPTIONAL_TAGS.has(name) && props.optional && out.optionalText === undefined) out.optionalText = OPTIONAL_TEXT
+  return out
 }
 
-function localizeNode(node: JsxNode): JsxNode {
+export function localizeJsx(nodes: JsxNode[], lang: Lang): JsxNode[] {
+  if (lang !== "vi") return nodes
+  return nodes.map((node) => localizeNode(node, false))
+}
+
+function localizeNode(node: JsxNode, inRequiredField: boolean): JsxNode {
   if (node.type === "text") return { type: "text", value: sampleText(node.value) }
+  const required = inRequiredField || (node.name === "Field" && Boolean(node.props.required))
   const props: Record<string, AttrValue> = {}
-  for (const [key, value] of Object.entries(node.props)) props[key] = localizeAttr(key, value)
-  return { type: "element", name: node.name, props, children: node.children.map(localizeNode) }
+  for (const [key, value] of Object.entries(noteProps(node.name, node.props, required))) props[key] = localizeAttr(key, value)
+  return { type: "element", name: node.name, props, children: node.children.map((child) => localizeNode(child, required)) }
 }
 
 const TEXT_ARRAY_ATTRS = new Set(["thumbLabels"])
@@ -88,7 +102,7 @@ const TEXT_ARRAY_ATTRS = new Set(["thumbLabels"])
 function localizeAttr(key: string, value: AttrValue): AttrValue {
   if (typeof value === "string" && TEXT_ATTRS.has(key)) return sampleText(value)
   if (Array.isArray(value) && TEXT_ARRAY_ATTRS.has(key)) return value.map((item) => (typeof item === "string" ? sampleText(item) : item))
-  if (typeof value === "object" && value && "type" in value && (value as JsxElement).type === "element") return localizeNode(value as JsxElement)
+  if (typeof value === "object" && value && "type" in value && (value as JsxElement).type === "element") return localizeNode(value as JsxElement, false)
   if (typeof value === "object" && value && !Array.isArray(value) && !("ref" in value) && !("type" in value)) {
     const out: Record<string, string | number | boolean> = {}
     for (const [childKey, child] of Object.entries(value)) {
@@ -99,10 +113,23 @@ function localizeAttr(key: string, value: AttrValue): AttrValue {
   return value
 }
 
+// Adds the Vietnamese notes to the tags that show one: Label, Checkbox and Switch with required, FieldLabel in a
+// required Field, Label and FieldLabel with optional. A tag that already passes its own text is left alone.
+function localizeNotes(code: string): string {
+  const requiredField = /<Field\b[^>]*\srequired\b/.test(code)
+  return code.replace(/<(Label|FieldLabel|Checkbox|Switch)\b([^>]*?)(\s*\/?>)/g, (tag, name: string, attrs: string, end: string) => {
+    let extra = ""
+    const has = (attr: string) => new RegExp(`\\s${attr}\\b`).test(attrs)
+    if (!has("requiredText") && ((REQUIRED_TAGS.has(name) && has("required")) || (name === "FieldLabel" && requiredField))) extra += ` requiredText="${REQUIRED_TEXT}"`
+    if (!has("optionalText") && OPTIONAL_TAGS.has(name) && has("optional")) extra += ` optionalText="${OPTIONAL_TEXT}"`
+    return extra ? `<${name}${attrs}${extra}${end}` : tag
+  })
+}
+
 /** Replace quoted sample strings and text nodes in example code, leaving the rest of the source as it is. */
 export function localizeCode(code: string, lang: Lang): string {
   if (lang !== "vi") return code
-  const quoted = code.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, (literal) => {
+  const quoted = localizeNotes(code).replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, (literal) => {
     const quote = literal[0]
     const inner = literal.slice(1, -1)
     const next = sampleText(inner)

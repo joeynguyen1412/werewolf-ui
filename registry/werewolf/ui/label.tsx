@@ -184,6 +184,8 @@ type LabelRowProps = {
   description?: React.ReactNode
   descriptionId: string
   required?: boolean
+  /** The Required note, for a page in another language. */
+  requiredText?: React.ReactNode
   disabled?: boolean
   /** The control's size; the label and description text follow it. Default md (14px). */
   size?: keyof typeof labelRowSizeClassName
@@ -191,13 +193,13 @@ type LabelRowProps = {
 }
 
 // The description sits outside the <label>, so it describes the control instead of joining its name.
-function LabelRow({ children, id, label, description, descriptionId, required, disabled, size = "md", className }: LabelRowProps) {
+function LabelRow({ children, id, label, description, descriptionId, required, requiredText, disabled, size = "md", className }: LabelRowProps) {
   const text = labelRowSizeClassName[size]
   return (
     <div data-slot="label-row" className={cn(labelRowClassName, text, className)}>
       <span className={labelRowControlClassName}>{children}</span>
       <div className={labelRowTextClassName}>
-        <Label htmlFor={id} required={required} disabled={disabled} className={text || undefined}>
+        <Label htmlFor={id} required={required} requiredText={requiredText} disabled={disabled} className={text || undefined}>
           {label}
         </Label>
         {description && (

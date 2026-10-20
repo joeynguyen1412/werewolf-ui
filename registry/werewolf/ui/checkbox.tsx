@@ -38,12 +38,14 @@ const checkboxIndicatorClassName = [
 // A description is a second line under the label, so it comes only with one.
 type CheckboxProps = React.ComponentProps<typeof CheckboxPrimitive.Root> &
   (
-    | { label?: undefined; description?: undefined }
+    | { label?: undefined; description?: undefined; requiredText?: undefined }
     | {
         /** The visible name, after the box. A press on it toggles the box. */
         label: React.ReactNode
         /** A second line under the label, linked to the box with aria-describedby. */
         description?: React.ReactNode
+        /** The Required note shown with required, for a page in another language. Default "Required". */
+        requiredText?: React.ReactNode
       }
   )
 
@@ -51,6 +53,7 @@ function Checkbox({
   className,
   label,
   description,
+  requiredText,
   id: idProp,
   "aria-describedby": describedBy,
   ...props
@@ -82,6 +85,7 @@ function Checkbox({
       description={description}
       descriptionId={descriptionId}
       required={props.required}
+      requiredText={requiredText}
       disabled={props.disabled}
       className={className}
     >

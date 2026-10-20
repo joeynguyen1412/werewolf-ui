@@ -92,12 +92,14 @@ const switchThumbVariants = (...args: Parameters<typeof switchThumbCva>) => cn(s
 type SwitchProps = React.ComponentProps<typeof SwitchPrimitive.Root> &
   VariantProps<typeof switchCva> &
   (
-    | { label?: undefined; description?: undefined }
+    | { label?: undefined; description?: undefined; requiredText?: undefined }
     | {
         /** The visible name, after the switch. A press on it toggles the switch. */
         label: React.ReactNode
         /** A second line under the label, linked to the switch with aria-describedby. */
         description?: React.ReactNode
+        /** The Required note shown with required, for a page in another language. Default "Required". */
+        requiredText?: React.ReactNode
       }
   )
 
@@ -106,6 +108,7 @@ function Switch({
   size = "md",
   label,
   description,
+  requiredText,
   id: idProp,
   "aria-describedby": describedBy,
   ...props
@@ -133,6 +136,7 @@ function Switch({
       description={description}
       descriptionId={descriptionId}
       required={props.required}
+      requiredText={requiredText}
       disabled={props.disabled}
       // The label and description step 12, 13 and 14px for sm, md and lg; xl keeps the lg text (14px).
       size={size === "xl" ? "lg" : (size ?? "md")}
