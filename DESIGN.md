@@ -552,6 +552,32 @@ In Tailwind: `p-md`, `px-lg`, `gap-sm`, `m-xl`, `space-y-xs`, `top-md`. Spacing 
 
 Safe area (Joey, 2026-10-15): `spacing-safe-top`, `spacing-safe-right`, `spacing-safe-bottom` and `spacing-safe-left` are `env(safe-area-inset-<edge>, 0px)`. A component at a screen edge adds the inset of that edge to its own padding, never `max()`: `pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))]` (Sheet, Toast, BottomNav). This calc form is the only arbitrary padding the registry test allows. Insets are 0 unless the page sets `viewport-fit=cover` (the docs app does). Classes `pb-safe-bottom`, `mt-safe-top`, `bottom-safe-bottom` exist for a bare inset. Web only: Swift and Kotlin do not get them, since native layouts have their own safe area. Avoid half steps like `px-1.5`.
 
+### 9.4 App layout
+
+Pending review (Joey asked for it 2026-10-20). Every app screen with a Sidebar uses one layout: the Sidebar sits directly on the page canvas, and the page content sits in one inset surface. No new tokens.
+
+| Region | Classes | Tokens |
+| --- | --- | --- |
+| Canvas | the row that holds both, `flex h-dvh bg-background-page` | `color-background-page` |
+| Sidebar | `<Sidebar inset>`: page fill, transparent edge | `color-background-page` |
+| Content | `<SidebarInset>`, a `main` that scrolls on its own. From md up: `m-sm rounded-page border border-border bg-background-surface p-2xl`. Below md (the Sidebar is a Sheet): full bleed, `p-lg` plus the bottom safe area | `color-background-surface`, `color-border`, `radius-page`, `spacing-sm`, `spacing-2xl`, `spacing-lg` |
+| Sections inside | `gap-2xl` between sections, so the gap matches the padding | `spacing-2xl` |
+| Cards inside | `border border-border`, no shadow (rule 9) | `color-border` |
+
+```tsx
+<SidebarProvider>
+  <div className="flex h-dvh bg-background-page">
+    <Sidebar inset>...</Sidebar>
+    <SidebarInset className="gap-2xl">
+      <h1 className="text-heading-2">Overview</h1>
+      ...
+    </SidebarInset>
+  </div>
+</SidebarProvider>
+```
+
+Layer order stays page, surface, raised (5.1): the canvas and the Sidebar are page, the inset is surface, cards on it are surface with a border. Related metrics share one bordered frame divided by `border-s` or `border-t` instead of a row of small Cards (rule 11). Marketing pages, auth screens without navigation and the docs site are out of scope.
+
 ## 10. Typography
 
 Foundation values approved by Joey, 2026-10-15. Fonts: Geist (UI) and JetBrains Mono (code, labels), with system fallbacks. Fonts are referenced by name; the repo does not bundle font files.
@@ -704,5 +730,6 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 19 | Opacity comes from three role tokens | `opacity-pending` (content while it loads), `opacity-disabled` (non-text content in a disabled control), `opacity-subtle` (decorative imagery). No other step, no color alpha (`/60`), never on text to make it lighter: use `text-text-secondary` (7.3) |
 | 20 | Glass only on floating layers, two at most | `material-thin` (bars), `material-thick` (sheets, popovers, dialogs, menus), `material-refract` (fixed-size elements only). At most 2 glass layers on a screen; never on the page, cards, list rows or inside long scrolling lists; reduced motion gets no animated highlight (7.2) |
 | 21 | Every state change a component makes is visible in motion | New components are not done without it. Hover, press and focus change color properties over `duration-fast ease-standard`; arrivals (dialogs, sheets, popovers, menus, tooltips, expanding rows) animate in with `ease-enter`, `duration-medium` (dialogs and sheets `duration-slow`), and leave with `data-[state=closed]:animate-exit-*` (`ease-exit`, one step faster); slides behind `motion-safe:` (11). Anchored layers grow from their trigger's side. Nothing animates on an action repeated from the keyboard many times a day. Static containers are exempt; delegated interactive children must carry motion |
+| 22 | App content sits in one inset surface | `<Sidebar inset>` beside `<SidebarInset>` (9.4). SidebarInset owns the page padding (`p-2xl`, `p-lg` below md): never pad the content again or wrap the page in a Card. Sections inside are `gap-2xl`; related metrics share one bordered frame divided by `border-s` / `border-t` |
 
 Enforced by tests (planned, in the rules PR): no `font-bold`, no `tracking-*`, no `border` with `shadow-*` on the same element in `registry/`. Rule 19 is enforced now: `apps/docs/test/registry-classes.test.ts` fails on a raw opacity class or a color alpha in `registry/` and the docs site.

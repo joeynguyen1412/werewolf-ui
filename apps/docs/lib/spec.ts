@@ -91,6 +91,8 @@ const PART_VARIANT: Record<string, string> = {
   description: "",
   content: "",
   footer: "",
+  // Sidebar: the page content surface beside an inset Sidebar.
+  inset: "",
   overlay: "",
   close: "",
   swatch: "",

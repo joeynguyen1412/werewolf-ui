@@ -1,7 +1,7 @@
 {
   "name": "sidebar",
   "card": "Điều hướng app shell. Gồm SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarFooter, SidebarSection, SidebarItem, SidebarTrigger. Thu thành rail icon kèm Tooltip, hoặc thành Sheet dưới breakpoint md. Variant panel tùy chọn có SidebarBrand và SidebarGroup cho nút gạt trong header và các đích lồng nhau. Rail icon của panel hiện các đích lồng nhau trong flyout bên khi hover.",
-  "description": "Điều hướng app shell cạnh trang: một cột section và item từ cạnh đầu, với trigger thu cột thành rail icon (mỗi icon được Tooltip đặt tên) hoặc giấu cột. Dưới breakpoint md, cùng nội dung đó mở trong một Sheet. Variant panel tùy chọn thêm header brand với nút gạt bên trong và các nhóm điều hướng lồng nhau.",
+  "description": "Điều hướng app shell cạnh trang: một cột section và item từ cạnh đầu, với trigger thu cột thành rail icon (mỗi icon được Tooltip đặt tên) hoặc giấu cột. Dưới breakpoint md, cùng nội dung đó mở trong một Sheet. Variant panel tùy chọn thêm header brand với nút gạt bên trong và các nhóm điều hướng lồng nhau. Khi đặt inset, cột nằm trên nền page và SidebarInset chứa nội dung trang trong một surface.",
   "props": {
     "collapsed": "Đặt trên SidebarProvider. Trạng thái đã thu, khi bạn kiểm soát nó. Đi cùng onCollapsedChange.",
     "defaultCollapsed": "Đặt trên SidebarProvider. Thu lại ở lần render đầu.",
@@ -24,12 +24,14 @@
     "onOpenChange": "Đặt trên SidebarGroup. Được gọi với trạng thái disclosure nội tuyến được yêu cầu. Đổi flyout tạm của panel thì không gọi prop này.",
     "value": "Đặt trên SidebarProvider cho lựa chọn controlled, đi cùng onValueChange. Đặt trên SidebarItem để nhận diện đích đó. Kích hoạt item enabled thì cập nhật lựa chọn; href vẫn không bắt buộc.",
     "defaultValue": "Đặt trên SidebarProvider. Value của item được chọn lúc đầu khi lựa chọn uncontrolled.",
-    "onValueChange": "Đặt trên SidebarProvider. Được gọi một lần khi item enabled yêu cầu một value selected khác."
+    "onValueChange": "Đặt trên SidebarProvider. Được gọi một lần khi item enabled yêu cầu một value selected khác.",
+    "inset": "Đặt trên Sidebar. Đặt cột lên nền page, không có cạnh nhìn thấy, cho bố cục app trong đó SidebarInset chứa nội dung trang. Độc lập với variant."
   },
   "slots": {
     "header": "SidebarHeader phía trên nội dung cuộn.",
     "content": "SidebarContent với một hoặc nhiều SidebarSection gồm các SidebarItem.",
-    "footer": "SidebarFooter ghim ở cuối."
+    "footer": "SidebarFooter ghim ở cuối.",
+    "inset": "SidebarInset cạnh Sidebar, chứa nội dung trang."
   },
   "anatomy": {
     "root": "Sidebar: cột trên desktop, ẩn dưới md, rộng 256px, chỉ có viền ở cạnh hướng vào nội dung. Trên rail icon, rộng bằng một item md vuông cộng spacing-sm mỗi bên (49px kể cả viền với chuột, 53px với cảm ứng), và header, content cùng footer đệm bằng spacing-sm. Khi có SidebarBrand, cả hai variant dùng bề rộng của một control md trên rail và giữ một rail gọn vẫn hiện dưới md để nút gạt bên trong vẫn tới được.",
@@ -44,7 +46,8 @@
     "icon": "Icon Tabler dẫn đầu của item, 20px; leadingIconOn (biến thể *Filled) thay nó trên item active.",
     "trigger": "SidebarTrigger: một icon button ghost, thu sidebar từ md trở lên và mở Sheet dưới md, được label đặt tên. Với collapsible none thì chỉ hiện dưới md.",
     "brand": "SidebarBrand: placeholder hoặc logo được đưa vào, và tên workspace cạnh SidebarTrigger khi đang mở. Trên rail, logo bị gỡ và nút gạt chiếm chỗ đó, thẳng hàng với các icon điều hướng. Logo trở lại khi mở rộng, kể cả trong Sheet mobile.",
-    "group": "SidebarGroup: button disclosure có tên, với icon dẫn đầu và caret, rồi đến list các đích lồng nhau. Phần con bị giấu trên rail; kích hoạt thì mở rộng sidebar, hoặc mở sheet mobile. Trên panel desktop đã thu, hover hoặc kích hoạt icon để mở các đích trong flyout bên hướng vào trang, mà không mở rộng sidebar. Flyout dùng lại cách định vị, xử lý va chạm và chuyển động của Popover."
+    "group": "SidebarGroup: button disclosure có tên, với icon dẫn đầu và caret, rồi đến list các đích lồng nhau. Phần con bị giấu trên rail; kích hoạt thì mở rộng sidebar, hoặc mở sheet mobile. Trên panel desktop đã thu, hover hoặc kích hoạt icon để mở các đích trong flyout bên hướng vào trang, mà không mở rộng sidebar. Flyout dùng lại cách định vị, xử lý va chạm và chuyển động của Popover.",
+    "inset": "SidebarInset: nội dung trang cạnh một Sidebar inset, một landmark main tự cuộn. Từ md trở lên là một surface có bo góc page và viền, cách mép canvas spacing-sm, đệm spacing-2xl (32px). Dưới md Sidebar là một Sheet, nên nó tràn viền với đệm spacing-lg cộng safe area dưới. Sidebar inset dùng nền page và cạnh trong suốt."
   },
   "guidelines": {
     "do": [
@@ -54,13 +57,15 @@
       "Dùng SidebarBrand trong SidebarHeader ở cả hai variant để nút gạt vẫn nằm trong sidebar.",
       "Cho mỗi SidebarGroup một label và icon dẫn đầu. Dùng các link SidebarItem lồng nhau cho các đích.",
       "Dùng value của item với defaultValue của SidebarProvider cho đích dạng button, chọn view mà không cần link. Dùng value và onValueChange khi ứng dụng kiểm soát lựa chọn.",
-      "Giữ các đích submenu trong SidebarGroup để rail của panel đưa chúng ra trong flyout bên."
+      "Giữ các đích submenu trong SidebarGroup để rail của panel đưa chúng ra trong flyout bên.",
+      "Trong một app, đặt inset trên Sidebar và để nội dung trang trong SidebarInset. Đệm của nó là đệm trang: đừng đệm nội dung lần nữa, và tách các section bằng gap-2xl."
     ],
     "dont": [
       "Đừng chuyển giữa các view của cùng một nội dung; dùng Tabs.",
       "Đừng đặt control khác ngoài item bên trong content; đặt chúng ở header hoặc footer.",
       "Đừng lồng một sidebar vào một sidebar.",
-      "Đừng dùng offcanvas khi không có SidebarBrand, trừ khi một nút mở bên ngoài vẫn tới được."
+      "Đừng dùng offcanvas khi không có SidebarBrand, trừ khi một nút mở bên ngoài vẫn tới được.",
+      "Đừng bọc cả trang bằng một Card bên trong SidebarInset; nó đã là surface."
     ]
   },
   "a11y": {
@@ -104,6 +109,10 @@
     {
       "title": "Panel với header brand",
       "description": "Nút gạt trong header đứng cạnh logo placeholder. Nhóm lồng nhau mở tại chỗ; rail gọn và sheet mobile giữ điều hướng tới được."
+    },
+    {
+      "title": "Bố cục inset",
+      "description": "Bố cục app: Sidebar trên nền page và nội dung trang trong một surface inset với đệm 32px."
     }
   ],
   "usage": {

@@ -24,6 +24,17 @@ const sidebarClassName = [
   "motion-safe:transition-[width] duration-medium ease-standard md:flex",
 ].join(" ")
 
+// Inset chrome: the column sits on the page canvas and its edge border turns transparent, so the width math holds.
+const sidebarInsetClassName = "border-transparent bg-background-page [--ring-offset-color:var(--color-background-page)]"
+
+// The page content beside an inset Sidebar: one surface with the page radius, 8px from the canvas edges, padded
+// spacing-2xl. Below md the Sidebar is a Sheet, so the surface runs full bleed and keeps the bottom safe area.
+const sidebarInsetContentClassName = [
+  "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-background-surface font-sans text-text-primary [--ring-offset-color:var(--color-background-surface)]",
+  "p-lg pb-[calc(var(--spacing-lg)+var(--spacing-safe-bottom))]",
+  "md:m-sm md:rounded-page md:border md:border-border md:p-2xl",
+].join(" ")
+
 // The open width minus the border, for the header, content and footer while the column is not a rail.
 const sidebarOpenChildrenClassName = "[&>*]:min-w-[calc(var(--size-panel-sidebar)-var(--border-width))]"
 
@@ -187,6 +198,8 @@ function SidebarProvider({
 type SidebarProps = React.ComponentProps<"aside"> & {
   /** panel keeps a compact mobile rail with an internal toggle in SidebarBrand. */
   variant?: "default" | "panel"
+  /** Sits on the page canvas with no visible edge, beside a SidebarInset that holds the page content. */
+  inset?: boolean
 }
 
 // The sidebar itself: the desktop column, hidden below md, plus a Sheet that opens on the same edge on small screens.
@@ -198,7 +211,7 @@ function hasSidebarBrand(children: React.ReactNode): boolean {
   })
 }
 
-function Sidebar({ variant = "default", className, children, ...props }: SidebarProps) {
+function Sidebar({ variant = "default", inset = false, className, children, ...props }: SidebarProps) {
   const context = useSidebar()
   const { collapsed, collapsible, side, rail, mobileOpen, setMobileOpen, mobileTriggerRef } = context
   const desktop = useDesktop()
@@ -219,10 +232,12 @@ function Sidebar({ variant = "default", className, children, ...props }: Sidebar
         data-slot="sidebar"
         data-collapsible={collapsible}
         data-variant={variant}
+        data-inset={inset || undefined}
         data-collapsed={collapsed || undefined}
         className={cn(
           sidebarClassName,
           side === "left" ? "border-e" : "border-s",
+          inset && sidebarInsetClassName,
           (panel || brand) && "flex",
           visibleRail ? sidebarRailClassName : sidebarOpenChildrenClassName,
           brandedOffcanvas && "[&_[data-slot=sidebar-content]]:hidden [&_[data-slot=sidebar-footer]]:hidden",
@@ -259,6 +274,10 @@ function Sidebar({ variant = "default", className, children, ...props }: Sidebar
       </Sheet>
     </>
   )
+}
+
+function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
+  return <main data-slot="sidebar-inset" className={cn(sidebarInsetContentClassName, className)} {...props} />
 }
 
 // The header, content and footer read the rail without requiring a provider, so they still render on their own.
@@ -689,6 +708,7 @@ export {
   SidebarFooter,
   SidebarHeader,
   SidebarGroup,
+  SidebarInset,
   SidebarItem,
   SidebarProvider,
   SidebarSection,
@@ -697,6 +717,8 @@ export {
   sidebarContentClassName,
   sidebarFooterClassName,
   sidebarHeaderClassName,
+  sidebarInsetClassName,
+  sidebarInsetContentClassName,
   sidebarItemActiveClassName,
   sidebarItemClassName,
   sidebarItemRailClassName,
