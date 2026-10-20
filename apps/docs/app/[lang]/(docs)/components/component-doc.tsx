@@ -339,7 +339,7 @@ function ControlsPanel({
             <li key={c.name} className="flex items-center justify-between gap-md">
               <span className="flex min-w-0 items-center gap-sm text-sm text-text-secondary">
                 {dirty && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-accent" />}
-                <span className="truncate font-mono">{c.name}</span>
+                <span className="truncate font-sans">{c.name}</span>
               </span>
               <ControlInput
                 component={component}
@@ -385,18 +385,18 @@ function ControlInput({
   }
 
   if (control.kind === "select") {
-    // Prop values are code, so they are mono. A value with a human label (Monday, 8 px) shows the label in the UI font;
-    // the value and the printed code stay the prop value.
+    // A value with a human label (Monday, 8 px) shows that label. Raw prop values use the same UI font.
+    // The code under the preview keeps the prop value.
     const label = (option: string) =>
       control.labels?.[option] === undefined ? undefined : previewLabel(component, control.name, option)
     return (
       <Select value={String(value)} onValueChange={onChange} disabled={disabled}>
-        <SelectTrigger size="md" aria-label={control.name} className={cn("max-w-[160px]", !label(String(value)) && "font-mono")}>
+        <SelectTrigger size="md" aria-label={control.name} className="max-w-[160px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {control.options.map((option) => (
-            <SelectItem key={option} value={option} className={cn(!label(option) && "font-mono")}>
+            <SelectItem key={option} value={option}>
               {label(option) ?? option}
             </SelectItem>
           ))}
