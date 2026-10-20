@@ -425,6 +425,7 @@ describe("Tabs indicator", () => {
     expect(indicator()!.getAttribute("aria-hidden")).toBe("true")
     expect(indicator()!.style.translate).toBe("0px 0px")
     expect(indicator()!.style.width).toBe("80px")
+    expect(indicator()!.style.transition).toBe("")
     // The underline bar keeps its own thickness; only the segment takes the tab's height.
     expect(indicator()!.style.height).toBe("")
   })
@@ -438,6 +439,7 @@ describe("Tabs indicator", () => {
     })
     expect(tab("Activity").getAttribute("aria-selected")).toBe("true")
     expect(indicator()!.style.translate).toBe("80px 0px")
+    expect(indicator()!.style.transition).toBe("")
   })
 
   test("the segment takes the tab's full box", async () => {
