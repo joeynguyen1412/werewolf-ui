@@ -5,7 +5,9 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { LanguageSwitch } from "@/components/language-switch"
+import { PrefsSync } from "@/components/prefs-sync"
 import { SiteHeader } from "@/components/site-header"
+import { SiteNav } from "@/components/site-nav"
 import { DocsShell } from "@/components/docs-sidebar"
 import { navFor } from "@/lib/nav"
 import { ThemePanel } from "@/components/theme-panel"
@@ -27,6 +29,52 @@ vi.mock("@/lib/theme", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/theme")>()
   return { ...actual, themeFor: vi.fn(actual.themeFor) }
 })
+
+class HeaderResizeObserver implements ResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+class HeaderMediaQueryList implements MediaQueryList {
+  onchange: MediaQueryList["onchange"] = null
+
+  constructor(
+    private readonly query: string,
+    private readonly readMatches: () => boolean,
+    private readonly remember: (fn: () => void) => void = () => {},
+  ) {}
+
+  get matches() {
+    return this.readMatches()
+  }
+
+  get media() {
+    return this.query
+  }
+
+  addListener(callback: ((this: MediaQueryList, ev: MediaQueryListEvent) => void) | null) {
+    if (!callback) return
+    const list = this
+    this.remember(() => callback.call(list, mediaChange(list)))
+  }
+
+  removeListener() {}
+
+  addEventListener(type: string, listener: EventListenerOrEventListenerObject | null) {
+    if (typeof listener === "function") this.remember(() => listener(new Event(type)))
+  }
+
+  removeEventListener() {}
+
+  dispatchEvent() {
+    return false
+  }
+}
+
+function mediaChange(list: MediaQueryList): MediaQueryListEvent {
+  return Object.assign(new Event("change"), { matches: list.matches, media: list.media })
+}
 
 const en = getDictionary("en")
 const vi_ = getDictionary("vi")
@@ -80,6 +128,7 @@ describe("SiteHeader markup", () => {
   test("the sticky header sits on z-sticky and pads itself by the top, left and right safe area insets", () => {
     const header = renderToStaticMarkup(<SiteHeader lang="en" />).match(/<header[^>]*>/)?.[0] ?? ""
     for (const c of ["sticky", "top-0", "z-sticky", "pt-safe-top", "pl-safe-left", "pr-safe-right"]) expect(header).toContain(c)
+    expect(header).toContain('data-slot="site-header"')
   })
 
   test("there is no search box yet", () => {
@@ -93,21 +142,12 @@ describe("header controls in the browser", () => {
 
   beforeAll(() => {
     Element.prototype.scrollIntoView ??= () => {}
-    globalThis.ResizeObserver ??= class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    } as unknown as typeof ResizeObserver
+    globalThis.ResizeObserver ??= HeaderResizeObserver
   })
 
   beforeEach(() => {
     window.innerWidth = 1280
-    window.matchMedia = ((query: string) => ({
-      matches: false,
-      media: query,
-      addEventListener() {},
-      removeEventListener() {},
-    })) as unknown as typeof window.matchMedia
+    window.matchMedia = (query: string) => new HeaderMediaQueryList(query, () => false)
     localStorage.clear()
     document.cookie = "werewolf-lang=; max-age=0; path=/"
     document.getElementById(PREFS_STYLE_ID)?.remove()
@@ -192,6 +232,36 @@ describe("header controls in the browser", () => {
     await press(tabs[1])
     expect(document.cookie).toContain("werewolf-lang=vi")
     expect(push).toHaveBeenCalledWith("/vi/docs/tokens")
+  })
+
+  test("the Pro link saves the page language before leaving this app", async () => {
+    pathname = "/vi/components"
+    document.cookie = "werewolf-lang=en; path=/"
+    await act(async () => root.render(<SiteNav lang="vi" dict={vi_.header} label="Main" />))
+    await act(async () => {
+      const link = container.querySelector('a[href="/pro/vi"]')!
+      link.addEventListener("click", (event) => event.preventDefault())
+      link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))
+    })
+    expect(document.cookie).toContain("werewolf-lang=vi")
+  })
+
+  test("a navigation puts the stored theme back without rewriting the saved choice", async () => {
+    const raw = JSON.stringify({ theme: "light", accent: "", tint: null, radius: "", css: ".pin{}" })
+    localStorage.setItem(PREFS_KEY, raw)
+    document.documentElement.removeAttribute("data-theme")
+    pathname = "/components"
+    await act(async () => root.render(<PrefsSync lang="en" />))
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light")
+    expect(document.getElementById(PREFS_STYLE_ID)!.textContent).toBe(".pin{}")
+    expect(localStorage.getItem(PREFS_KEY)).toBe(raw)
+    expect(document.cookie).toContain("werewolf-lang=en")
+    document.documentElement.setAttribute("data-theme", "dark")
+    pathname = "/vi/components"
+    await act(async () => root.render(<PrefsSync lang="vi" />))
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light")
+    expect(document.cookie).toContain("werewolf-lang=vi")
+    expect(localStorage.getItem(PREFS_KEY)).toBe(raw)
   })
 
   test("from Vietnamese it goes back to the unprefixed English page", async () => {
@@ -425,14 +495,10 @@ describe("header controls in the browser", () => {
   test("with the panel closed, an OS change still re-themes the page while the choice is System", async () => {
     let listener: (() => void) | undefined
     let light = false
-    window.matchMedia = ((query: string) => ({
-      get matches() {
-        return light
-      },
-      media: query,
-      addEventListener: (_: string, fn: () => void) => (listener = fn),
-      removeEventListener() {},
-    })) as unknown as typeof window.matchMedia
+    window.matchMedia = (query: string) =>
+      new HeaderMediaQueryList(query, () => light, (fn) => {
+        listener = fn
+      })
     await act(async () => root.render(<ThemePanel dict={en} />))
     light = true
     await act(async () => listener!())

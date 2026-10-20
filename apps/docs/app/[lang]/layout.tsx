@@ -4,6 +4,7 @@ import { Geist, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 
 import { NavPendingProvider } from "@/components/nav-pending"
+import { PrefsSync } from "@/components/prefs-sync"
 import { SiteHeader } from "@/components/site-header"
 import { getDictionary } from "@/lib/dictionaries"
 import { isLang, locales } from "@/lib/i18n"
@@ -49,6 +50,7 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: prefsScript }} />
       </head>
       <body>
+        <PrefsSync lang={lang} />
         <a
           href="#content"
           className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-sm focus-visible:left-sm focus-visible:z-tooltip focus-visible:rounded-element focus-visible:bg-background-raised focus-visible:px-md focus-visible:py-sm focus-visible:focus-ring"
