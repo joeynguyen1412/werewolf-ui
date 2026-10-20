@@ -44,6 +44,11 @@
       "type": "node",
       "description": "A second line under the label: what turning it on does. Needs label."
     },
+    "requiredText": {
+      "type": "node",
+      "default": "Required",
+      "description": "The Required note shown with required and a label, for a page in another language."
+    },
     "checked": {
       "type": "enum",
       "values": [
@@ -104,10 +109,11 @@
       "root": {
         "border-radius": "radius-inner",
         "border-width": "border-width",
-        "border-color": "color-border-control",
-        "background-color": "color-background-sunken",
+        "border-color": "color-border-strong",
+        "background-color": "color-background-raised",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard"
+        "transition-timing-function": "ease-standard",
+        "box-shadow": "shadow-low"
       },
       "icon": {
         "color": "color-icon-on-accent"
@@ -128,7 +134,8 @@
     "states": {
       "hover": {
         "root": {
-          "overlay": "color-overlay-hover"
+          "overlay": "color-overlay-hover",
+          "border-color": "color-border-control"
         }
       },
       "pressed": {
@@ -223,7 +230,7 @@
     },
     {
       "title": "Required",
-      "description": "The form can't be sent until the box is on. The asterisk is on the label; required on the box is what screen readers announce.",
+      "description": "The form can't be sent until the box is on. The Required note is on the label; required on the box is what screen readers announce.",
       "code": "<Checkbox label=\"I accept the terms\" required />"
     },
     {

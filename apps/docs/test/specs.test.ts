@@ -180,7 +180,9 @@ describe.each(specs)("$file", ({ file, spec }) => {
     const solids = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"]
     for (const selection of combinations(spec)) {
       const rows = bindingsFor(spec, selection)
-      const fill = rows.filter((b) => b.property === "background-color" && b.scope !== "disabled").map((b) => b.token.slice("color-".length))
+      const fill = rows
+        .filter((b) => b.property === "background-color" && b.scope !== "disabled" && !TEXTLESS_SOLIDS[spec.name]?.has(b.part))
+        .map((b) => b.token.slice("color-".length))
       for (const f of fill) {
         if (solids.includes(f)) {
           const fg = rows.filter((b) => b.property === "color" && b.scope !== "disabled")
@@ -195,6 +197,12 @@ describe.each(specs)("$file", ({ file, spec }) => {
     }
   })
 })
+
+// Parts filled with a hue solid that never hold text or an icon, so the on-token rule has nothing to pair.
+const TEXTLESS_SOLIDS: Record<string, Set<string>> = {
+  // The off track of a Switch is color-gray under the raised thumb (DECISIONS 2026-10-20); its label sits beside it.
+  switch: new Set(["root"]),
+}
 
 test("no example only lists the values of an enum prop (the Variants section shows them)", () => {
   for (const { file, spec } of specs) {

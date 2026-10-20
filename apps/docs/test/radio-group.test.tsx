@@ -15,6 +15,7 @@ import {
   RadioGroupItem,
   radioGroupIndicatorClassName,
   radioGroupItemClassName,
+  radioGroupCardClassName,
   radioGroupVariants,
 } from "@/registry/werewolf/ui/radio-group"
 
@@ -178,3 +179,57 @@ export function GroupNeedsAName() {
     </>
   )
 }
+
+describe("RadioGroup variant card", () => {
+  const cards = (variant?: "default" | "card") =>
+    renderToStaticMarkup(
+      <RadioGroup aria-label="Plan" defaultValue="pro" variant={variant}>
+        <RadioGroupItem value="free" label="Free" description="Three projects." />
+        <RadioGroupItem value="pro" label="Pro" description="Unlimited projects." />
+      </RadioGroup>
+    )
+  const rows = (markup: string) => [...markup.matchAll(/<div data-slot="label-row" class="([^"]*)"/g)].map((m) => new Set(m[1].replaceAll("&amp;", "&").split(" ")))
+
+  test("the default stays a plain circle with its label: no tile", () => {
+    const out = cards()
+    expect(out).toContain('data-variant="default"')
+    for (const row of rows(out)) expect(row.has("ring-1")).toBe(false)
+  })
+
+  test("card wraps every labelled option in a tile that a press anywhere on picks", () => {
+    const out = cards("card")
+    expect(out).toContain('data-variant="card"')
+    const all = rows(out)
+    expect(all).toHaveLength(2)
+    for (const row of all) {
+      for (const c of ["relative", "rounded-element", "p-md", "ring-1", "ring-border", "[&_label]:after:absolute", "[&_label]:after:inset-0"]) {
+        expect(row.has(c), c).toBe(true)
+      }
+    }
+  })
+
+  test("the picked tile rises and its edge thickens, so it stands out by more than the filled circle", () => {
+    const tile = radioGroupCardClassName.split(" ")
+    for (const c of ["has-aria-checked:bg-background-raised", "has-aria-checked:shadow-low", "has-aria-checked:ring-2", "has-aria-checked:ring-accent", "hover:overlay-hover", "has-disabled:pointer-events-none"]) {
+      expect(tile, c).toContain(c)
+    }
+  })
+
+  test("tiles sit closer than plain options in both orientations", () => {
+    for (const orientation of ["vertical", "horizontal"] as const) {
+      const classes = radioGroupVariants({ orientation, variant: "card" }).split(" ")
+      expect(classes, orientation).toContain("gap-sm")
+      expect(classes.filter((c) => /^gap-(?:x-|y-)?(?:md|lg)$/.test(c)), orientation).toEqual([])
+    }
+  })
+
+  test("every tile token bound by the spec is a class on the tile", () => {
+    const tile = new Set(radioGroupCardClassName.split(" "))
+    const root = new Set(radioGroupVariants({ variant: "card" }).split(" "))
+    const missing = bindingsFor(radioSpec, { variant: "card" })
+      .filter((b) => b.scope === "variant=card")
+      .filter((b) => !(b.part === "tile" ? tile : root).has(b.className))
+      .map((b) => `${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
+    expect(missing).toEqual([])
+  })
+})

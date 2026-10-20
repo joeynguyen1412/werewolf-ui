@@ -13,7 +13,7 @@
       "FieldControl gives the control the field's id, and aria-describedby with the description and the error, so screen readers read them after the name.",
       "A FieldError with text sets aria-invalid on the control. The error is words, so it never relies on the red edge alone.",
       "FieldError is not a live region. After a submit, move focus to the first invalid field; its error is read with it.",
-      "required puts the asterisk on the label and required on the control, which is what screen readers announce."
+      "required puts the Required note on the label and required on the control, which is what screen readers announce."
     ]
   },
   "anatomy": {
@@ -44,7 +44,7 @@
     "required": {
       "type": "boolean",
       "default": false,
-      "description": "Puts the asterisk on the label and sets required on the control."
+      "description": "Puts the Required note on the label and sets required on the control."
     },
     "disabled": {
       "type": "boolean",
@@ -80,13 +80,14 @@
     "base": {
       "description": {
         "font-family": "font-family-sans",
-        "font-size": "font-size-sm",
+        "font-size": "font-size-xs",
         "color": "color-text-secondary"
       },
       "error": {
         "font-family": "font-family-sans",
-        "font-size": "font-size-sm",
-        "color": "color-text-danger"
+        "font-size": "font-size-xs",
+        "color": "color-text-danger",
+        "gap": "spacing-xs"
       }
     },
     "variants": {

@@ -89,15 +89,16 @@
         "gap": "spacing-sm"
       },
       "slot": {
-        "background-color": "color-background-sunken",
-        "border-color": "color-border-control",
+        "background-color": "color-background-raised",
+        "border-color": "color-border-strong",
         "border-width": "border-width",
         "border-radius": "radius-element",
         "color": "color-text-primary",
         "font-family": "font-family-sans",
         "font-size": "font-size-input",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard"
+        "transition-timing-function": "ease-standard",
+        "box-shadow": "shadow-low"
       },
       "caret": {
         "background-color": "color-accent",
@@ -127,9 +128,8 @@
     "states": {
       "focus-visible": {
         "slot": {
-          "outline-color": "color-focus-ring",
-          "outline-width": "outline-width-focus-ring",
-          "outline-offset": "outline-offset-focus-ring"
+          "border-color": "color-focus-ring",
+          "ring-color": "color-border"
         }
       },
       "disabled": {

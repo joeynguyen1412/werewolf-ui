@@ -84,13 +84,14 @@
   "states": [
     "default",
     "disabled",
-    "invalid"
+    "invalid",
+    "hover"
   ],
   "tokens": {
     "base": {
       "group": {
-        "background-color": "color-background-sunken",
-        "border-color": "color-border-control",
+        "background-color": "color-background-raised",
+        "border-color": "color-border-strong",
         "border-radius": "radius-container",
         "border-width": "border-width",
         "color": "color-text-primary",
@@ -99,7 +100,8 @@
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard",
         "gap": "spacing-xs",
-        "padding-block": "spacing-xs"
+        "padding-block": "spacing-xs",
+        "box-shadow": "shadow-low"
       },
       "placeholder": {
         "color": "color-text-secondary"
@@ -132,13 +134,18 @@
     "states": {
       "disabled": {
         "group": {
-          "background-color": "color-background-disabled",
-          "color": "color-text-disabled"
+          "color": "color-text-disabled",
+          "border-color": "color-border-strong"
         }
       },
       "invalid": {
         "group": {
           "border-color": "color-border-danger"
+        }
+      },
+      "hover": {
+        "group": {
+          "border-color": "color-border-control"
         }
       }
     }

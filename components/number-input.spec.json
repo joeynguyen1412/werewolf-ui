@@ -166,12 +166,13 @@
   "tokens": {
     "base": {
       "root": {
-        "background-color": "color-background-sunken",
-        "border-color": "color-border-control",
+        "background-color": "color-background-raised",
+        "border-color": "color-border-strong",
         "border-width": "border-width",
         "border-radius": "radius-element",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard"
+        "transition-timing-function": "ease-standard",
+        "box-shadow": "shadow-low"
       },
       "input": {
         "font-family": "font-family-sans",
@@ -234,13 +235,15 @@
         },
         "decrement": {
           "overlay": "color-overlay-hover"
+        },
+        "root": {
+          "border-color": "color-border-control"
         }
       },
       "focus-visible": {
         "root": {
-          "outline-color": "color-focus-ring",
-          "outline-width": "outline-width-focus-ring",
-          "outline-offset": "outline-offset-focus-ring"
+          "border-color": "color-focus-ring",
+          "ring-color": "color-border"
         },
         "decrement": {
           "outline-color": "color-focus-ring",
@@ -255,8 +258,8 @@
       },
       "disabled": {
         "root": {
-          "background-color": "color-background-disabled",
-          "color": "color-text-disabled"
+          "color": "color-text-disabled",
+          "border-color": "color-border-strong"
         },
         "input": {
           "color": "color-text-disabled"

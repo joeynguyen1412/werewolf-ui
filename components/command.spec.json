@@ -145,7 +145,8 @@
     "default",
     "highlighted",
     "disabled",
-    "focus-visible"
+    "focus-visible",
+    "hover"
   ],
   "tokens": {
     "base": {
@@ -159,13 +160,16 @@
       },
       "control": {
         "height": "size-element-md",
-        "background-color": "color-background-sunken",
+        "background-color": "color-background-raised",
         "color": "color-text-primary",
-        "border-color": "color-border-control",
+        "border-color": "color-border-strong",
         "border-width": "border-width",
         "border-radius": "radius-element",
         "padding-inline": "spacing-md",
-        "font-size": "font-size-input"
+        "font-size": "font-size-input",
+        "box-shadow": "shadow-low",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
       },
       "placeholder": {
         "color": "color-text-secondary"
@@ -229,9 +233,13 @@
       },
       "focus-visible": {
         "control": {
-          "outline-color": "color-focus-ring",
-          "outline-width": "outline-width-focus-ring",
-          "outline-offset": "outline-offset-focus-ring"
+          "border-color": "color-focus-ring",
+          "ring-color": "color-border"
+        }
+      },
+      "hover": {
+        "control": {
+          "border-color": "color-border-control"
         }
       }
     }

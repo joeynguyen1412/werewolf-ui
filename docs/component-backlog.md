@@ -58,7 +58,7 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 | Component | Prop or export | Priority | Notes |
 | --- | --- | --- | --- |
 | **Input** | `leadingIcon`, `trailingIcon` | Done | Decorative. With an icon, a group wrapper draws the field box; the input's focus ring, disabled look and danger border show on it through `:has()`. A press on the icon focuses the input. |
-| | `leadingText`, `trailingText` | P2 | Fixed text such as `https://`, `USD`, `kg`. Not named `prefix`: that is an existing HTML attribute. |
+| | `leadingText`, `trailingText` | Done | Fixed text such as `https://`, `USD`, `kg`: a sunken segment edge to edge in the group, split by a `border-border` line; the input is described by it. Not named `prefix`: that is an existing HTML attribute. |
 | | `clearable` + `onClear` | P2 | A clear button when there is a value; Escape clears a search field. Named button ("Clear search"). |
 | | `showPasswordToggle` | P2 | `type="password"` only. Button with `aria-pressed`, label "Show password". |
 | | `loading` | P2 | Spinner at the end while a value is checked or searched. Needs Spinner. |
@@ -132,8 +132,8 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
 | `htmlFor` | string? | | Done | Points at the control's id |
-| `required` | boolean | `false` | Done | An asterisk in the label's own color, hidden from screen readers; the control's `required` is what they announce |
-| `optional` | boolean | `false` | Done | "(optional)" after the text, regular weight, secondary text. The type rejects `required` with `optional` |
+| `required` | boolean | `false` | Done | A Required note at the end of the row (xs, regular, tertiary), hidden from screen readers; the control's `required` is what they announce. `requiredText` translates it |
+| `optional` | boolean | `false` | Done | An Optional note in the same place and style, read with the label. `optionalText` translates it. The type rejects `required` with `optional` |
 | `disabled` | boolean | `false` | Done | `text-disabled` through `data-disabled` (a label has no `:disabled`) |
 | `tooltip` + `tooltipLabel` | node, string | | Done | Info button after the label with a Tooltip; the type requires the button's name. The button sits outside `<label>`, so it never joins the control's name. A press toggles it, for touch screens |
 | `size` | `sm` \| `md` | `md` | P3 | Follows the control size in dense forms |
@@ -153,7 +153,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `id` | string? | auto | Done | Id of the control, generated when missing. The description and error get their own generated ids |
 | `required`, `disabled`, `invalid` | boolean | `false` | Done | Passed down to Label and the control through context, so they are set once. A FieldError with text sets `invalid` on its own |
 | `label`, `description`, `error` | string? | | P2 | Shortcut for the common case, instead of the compound parts |
-| `showCount` + `maxLength` | | | P2 | "12 / 80" under the control, announced politely, not on every key |
+| `showCount` + `maxLength` | | | Done (on Textarea) | Pass them to the Textarea inside the Field: "12 / 80" at the bottom end of the field, which describes the textarea; the characters left are announced only near the limit, once typing pauses |
 
 **Exports:** `Field`, `FieldLabel`, `FieldDescription`, `FieldError`, `FieldControl` (slot or wrapper).
 
@@ -173,11 +173,11 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `invalid` | boolean | `false` | P2 | Sets `aria-invalid`. Works today through `aria-invalid` or a FieldError |
 | `autoResize` | boolean | `false` | P2 | Grows with the text between `minRows` and `maxRows`, then scrolls |
 | `minRows`, `maxRows` | number? | | P2 | With `autoResize` |
-| `maxLength` + `showCount` | | | P2 | Same counter as Field |
+| `maxLength` + `showCount` | | | Done | Count inside the field box at the bottom end; `countLabel` translates what a screen reader hears |
 
 **States:** default, focus-visible, disabled, invalid (`aria-invalid` sets `border-border-danger`).
 
-**Notes:** same fill and border as Input (`background-sunken`, `border-control`). `text-input` so iOS does not zoom, at `body-leading`. No `::before` hit area. Always pair with Label or Field in docs.
+**Notes:** same fill and border as Input (`background-raised`, `border-strong`, `border-control` on hover). `text-input` so iOS does not zoom, at `body-leading`. No `::before` hit area. Always pair with Label or Field in docs.
 
 ### 5. Checkbox
 
@@ -210,7 +210,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `required` | boolean | `false` | Done | |
 | `aria-labelledby` or `aria-label` | string | | Done | The type requires one: a group is always named |
 | `loop` | boolean | `true` | P2 | Arrow keys wrap from last to first (the primitive's default already) |
-| `variant` | `default` \| `card` | `default` | P2 | Card: each option is a bordered tile with a title and description (plan pickers) |
+| `variant` | `default` \| `card` | `default` | Done | Card: each option is a tile with a title and description (plan pickers); a press anywhere on it picks it. The default stays the plain circle |
 | `size` | `sm` \| `md` | `md` | P3 | Same scale as Checkbox |
 
 **Exports:** `RadioGroup`, `RadioGroupItem`.

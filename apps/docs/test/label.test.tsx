@@ -25,15 +25,25 @@ describe("Label", () => {
     expect(markup).not.toContain('data-disabled=""')
   })
 
-  test("required adds an asterisk after the text, hidden from screen readers", () => {
+  test("required adds a Required note at the end of the row, hidden from screen readers", () => {
     const markup = html(<Label htmlFor="name" required>Name</Label>)
-    expect(markup).toContain(`Name<span data-slot="label-marker" aria-hidden="true" class="${labelMarkerClassName}">*</span>`)
+    expect(markup).toContain(`Name<span data-slot="label-marker" aria-hidden="true" class="${labelMarkerClassName}">Required</span>`)
     expect(html(<Label>Name</Label>)).not.toContain("label-marker")
   })
 
-  test("the asterisk is danger red and stays danger's shape signal: it dims with a disabled label", () => {
-    expect(labelMarkerClassName.split(" ")).toContain("text-text-danger")
-    expect(labelMarkerClassName.split(" ")).toContain("in-data-disabled:text-text-disabled")
+  test("the notes are quiet text pushed to the end: xs, regular, tertiary, never danger red, dimmed when disabled", () => {
+    for (const note of [labelMarkerClassName, labelOptionalClassName]) {
+      const classes = note.split(" ")
+      for (const c of ["ms-auto", "text-xs", "font-regular", "text-text-tertiary", "in-data-disabled:text-text-disabled"]) {
+        expect(classes, c).toContain(c)
+      }
+      expect(classes).not.toContain("text-text-danger")
+    }
+  })
+
+  test("requiredText and optionalText translate the notes", () => {
+    expect(html(<Label required requiredText="Bắt buộc">Tên</Label>)).toContain('aria-hidden="true" class="' + labelMarkerClassName + '">Bắt buộc</span>')
+    expect(html(<Label optional optionalText="Không bắt buộc">Công ty</Label>)).toContain(">Không bắt buộc</span>")
   })
 
   test("leadingIcon renders a decorative icon before the text, hidden from screen readers", () => {
@@ -49,9 +59,9 @@ describe("Label", () => {
     expect(html(<Label>Search</Label>)).not.toContain("label-icon")
   })
 
-  test("optional adds a readable (optional) note in regular secondary text", () => {
+  test("optional adds a readable Optional note at the end of the row", () => {
     const markup = html(<Label htmlFor="company" optional>Company</Label>)
-    expect(markup).toContain(`Company<span data-slot="label-optional" class="${labelOptionalClassName}">(optional)</span>`)
+    expect(markup).toContain(`Company<span data-slot="label-optional" class="${labelOptionalClassName}">Optional</span>`)
     expect(markup).not.toContain("aria-hidden")
   })
 

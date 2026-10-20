@@ -251,11 +251,14 @@ describe("DatePicker classes", () => {
       expect.arrayContaining([
         "h-element-md",
         "rounded-element",
-        "border-border-control",
-        "bg-background-sunken",
+        "border-border-strong",
+        "bg-background-raised",
+        "shadow-low",
         "text-input",
-        "focus-visible:focus-ring",
-        "disabled:bg-background-disabled",
+        "hover:border-border-control",
+        "focus-visible:border-focus-ring",
+        "focus-visible:ring-border",
+        "disabled:border-dashed",
         "disabled:text-text-disabled",
         "aria-invalid:border-border-danger",
       ])

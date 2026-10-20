@@ -57,7 +57,7 @@ export const werewolfClasses = {
     "border-color": [{ border: [...borders, "focus-ring"] }],
     "divide-color": [{ divide: [...borders, "focus-ring"] }],
     "outline-color": [{ outline: ["focus-ring"] }],
-    "ring-color": [{ ring: [...borders, "focus-ring"] }],
+    "ring-color": [{ ring: [...borders, "focus-ring", "accent"] }],
     "placeholder-color": [{ placeholder: texts }],
     fill: [{ fill: [...solids, ...icons, ...charts.map(n => `background-${n}`)] }],
     stroke: [{ stroke: [...solids, ...icons, ...borders] }],

@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
 import { act } from "react"
 import { createRoot } from "react-dom/client"
-import { describe, expect, test } from "vitest"
+import path from "node:path"
+import { beforeAll, describe, expect, test } from "vitest"
+import { compile } from "@tailwindcss/node"
 import { renderToStaticMarkup } from "react-dom/server"
 import { IconLock, IconSearch } from "@tabler/icons-react"
 
 import spec from "../../../components/input.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { Input, inputGroupVariants, inputIconClassName, inputInGroupClassName, inputVariants } from "@/registry/werewolf/ui/input"
+import { Input, inputGroupVariants, inputIconClassName, inputInGroupClassName, inputTextVariants, inputVariants } from "@/registry/werewolf/ui/input"
+import { buildTokens, repoRoot } from "./helpers/tokens"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -44,9 +47,11 @@ describe("Input", () => {
     expect(classes.has("rounded-element")).toBe(false)
   })
 
-  test("a focus ring that is actually visible", () => {
+  test("focus steps the edge to the focus-ring color with a ring-border halo", () => {
     const classes = classesOf(html(<Input />))
-    expect(classes.has("focus-visible:focus-ring")).toBe(true)
+    for (const c of ["focus-visible:border-focus-ring", "focus-visible:ring-4", "focus-visible:ring-border", "outline-hidden"]) {
+      expect(classes.has(c), c).toBe(true)
+    }
     expect(classes.has("outline-none")).toBe(false)
     expect(classes.has("transition-colors")).toBe(false)
   })
@@ -61,17 +66,33 @@ describe("Input", () => {
     expect(out).not.toContain("tabindex")
   })
 
-  test("readonly and invalid have no hover or read-only restyle (DECISIONS: no hover border change)", () => {
+  test("hover only steps the edge up to border-control (DECISIONS 2026-10-20), with no read-only restyle", () => {
     for (const size of sizes) {
       const classes = inputVariants({ size }).split(/\s+/)
-      expect(classes.filter((c) => /(^|:)(hover|read-only|group-hover|peer-hover):/.test(c)), size).toEqual([])
+      expect(classes.filter((c) => /(^|:)(hover|read-only|group-hover|peer-hover):/.test(c)), size).toEqual(["hover:border-border-control"])
     }
   })
 
-  test("the danger border survives focus: no focus or hover class sets a border color", () => {
-    const classes = inputVariants().split(/\s+/)
-    expect(classes.filter((c) => /^(?:[^\s:]+:)*(?:focus|focus-visible|focus-within|hover):border-/.test(c))).toEqual([])
-    expect(classes).toContain("aria-invalid:border-border-danger")
+  describe("the danger border survives hover and focus", () => {
+    let css = ""
+    beforeAll(async () => {
+      const { tailwindCss } = await buildTokens()
+      const compiler = await compile(`@import "tailwindcss";\n@import "${tailwindCss}";`, {
+        base: path.join(repoRoot, "apps/docs"),
+        onDependency() {},
+      })
+      css = compiler.build(inputVariants().split(/\s+/))
+    }, 60_000)
+
+    test("aria-invalid:border-border-danger comes after the hover and focus border rules", () => {
+      const at = (c: string) => css.indexOf(`.${c.replace(/[:[\]]/g, "\\$&")}`)
+      const danger = at("aria-invalid:border-border-danger")
+      expect(danger).toBeGreaterThan(-1)
+      for (const c of ["hover:border-border-control", "focus-visible:border-focus-ring"]) {
+        expect(at(c), c).toBeGreaterThan(-1)
+        expect(at(c), c).toBeLessThan(danger)
+      }
+    })
   })
 
   test("no ::before hit area: <input> is a replaced element and cannot paint one", () => {
@@ -120,11 +141,10 @@ describe("Input with icons", () => {
 
   test("the group shows the input's states: focus ring, disabled look, danger border", () => {
     const group = inputGroupVariants().split(/\s+/)
-    for (const c of ["has-focus-visible:focus-ring", "has-disabled:bg-background-disabled", "has-disabled:[&_svg]:text-icon-disabled", "has-aria-invalid:border-border-danger"]) {
+    for (const c of ["has-focus-visible:border-focus-ring", "has-focus-visible:ring-border", "has-disabled:border-dashed", "has-disabled:[&_svg]:text-icon-disabled", "has-aria-invalid:border-border-danger"]) {
       expect(group, c).toContain(c)
     }
     expect(group).not.toContain("transition-colors")
-    expect(group.filter((c) => /^(?:[^\s:]+:)*(?:focus|focus-visible|focus-within|has-focus-visible|hover):border-/.test(c))).toEqual([])
   })
 
   test("icon size follows DESIGN.md 9.1: 16px in sm, md and lg, 20px in xl", () => {
@@ -169,8 +189,12 @@ describe("Input with icons", () => {
 // Classes that look like token utilities but have no spec binding, each with the reason. Anything else that sets a
 // token-backed property must come from the spec, so the spec and the component can't drift in either direction.
 const UNBOUND_ON_PURPOSE: Record<string, string> = {
-  "disabled:border-transparent": "transparent is not a token; the disabled fill alone marks the field",
-  "has-disabled:border-transparent": "same as disabled:border-transparent, on the group",
+  "disabled:border-dashed": "a dashed edge marks a disabled field; border style has no token",
+  "has-disabled:border-dashed": "same as disabled:border-dashed, on the group",
+  "disabled:bg-transparent": "a disabled field drops its fill; transparent is not a token",
+  "has-disabled:bg-transparent": "same as disabled:bg-transparent, on the group",
+  "disabled:shadow-none": "a disabled field lies flat; none is not a shadow token",
+  "has-disabled:shadow-none": "same as disabled:shadow-none, on the group",
   "bg-transparent": "the input inside a group shows the group's fill; transparent is not a token",
   "h-full": "the input inside a group fills the group's height, which comes from size-element-*",
   "p-0": "the group owns the padding; zero has no spacing token",
@@ -185,6 +209,7 @@ const PART_CLASSES: Record<string, (size: Size) => string> = {
   placeholder: (size) => inputVariants({ size }),
   group: (size) => inputGroupVariants({ size }),
   groupIcon: (size) => inputGroupVariants({ size }),
+  addon: (size) => `${inputTextVariants({ position: "leading", size })} ${inputTextVariants({ position: "trailing", size })}`,
 }
 
 describe("Input matches components/input.spec.json", () => {
@@ -219,4 +244,50 @@ describe("Input matches components/input.spec.json", () => {
       expect(missing).toEqual([])
     })
   }
+})
+
+describe("Input with fixed text", () => {
+  const groupOf = (markup: string) => new Set(markup.match(/<div[^>]*data-slot="input-group"[^>]*class="([^"]*)"/)?.[1].split(" "))
+
+  test("leadingText comes first, as a segment the input is described by", () => {
+    const out = html(<Input id="url" leadingText="https://" aria-describedby="hint" />)
+    const text = out.match(/<span data-slot="input-text" data-position="leading" id="([^"]+)" class="[^"]*">https:\/\/<\/span><input /)
+    expect(text).not.toBeNull()
+    expect(out).toMatch(new RegExp(`<input [^>]*aria-describedby="hint ${text![1]}"`))
+  })
+
+  test("trailingText comes last, after a trailing icon", () => {
+    const out = html(<Input trailingIcon={<IconLock size={16} />} trailingText="kg" />)
+    expect(out).toMatch(/data-position="trailing" aria-hidden="true"[^>]*><svg[^]*<\/span><span data-slot="input-text" data-position="trailing"[^>]*>kg<\/span><\/div>$/)
+  })
+
+  test("the group drops its padding on the side of the text and clips the segment to its corners", () => {
+    const leading = groupOf(html(<Input leadingText="$" />))
+    expect(leading).toContain("ps-0")
+    expect(leading).toContain("overflow-hidden")
+    expect(leading).not.toContain("pe-0")
+    const trailing = groupOf(html(<Input trailingText="kg" />))
+    expect(trailing).toContain("pe-0")
+    expect(trailing).not.toContain("ps-0")
+  })
+
+  test("the segment is sunken, secondary text, with a line on the side that faces the value", () => {
+    const lead = inputTextVariants({ position: "leading" }).split(" ")
+    const trail = inputTextVariants({ position: "trailing" }).split(" ")
+    for (const c of ["bg-background-sunken", "text-text-secondary", "border-border", "self-stretch"]) {
+      expect(lead, c).toContain(c)
+    }
+    expect(lead).toContain("border-e")
+    expect(trail).toContain("border-s")
+  })
+
+  test("a disabled field greys its text segment too", () => {
+    const out = html(<Input leadingText="https://" disabled />)
+    expect(out).toMatch(/data-slot="input-text"[^>]*class="[^"]*text-text-disabled/)
+  })
+
+  test("without fixed text or an icon, the input stands alone and keeps a passed description", () => {
+    const out = html(<Input aria-describedby="hint" />)
+    expect(out).toMatch(/^<input [^>]*aria-describedby="hint"/)
+  })
 })

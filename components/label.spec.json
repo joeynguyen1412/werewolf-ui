@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "label",
   "title": "Label",
-  "description": "The visible name of a form control: 14px medium text that stays on screen while the user types. Marks a required field with a danger asterisk, or an optional one with \"(optional)\", can start with a decorative icon, and can add an info button with a tooltip for extra help. Inside a Field, use FieldLabel, which points at the control on its own.",
+  "description": "The visible name of a form control: 14px medium text that stays on screen while the user types. Marks a required field with a quiet Required note at the end of its row, or an optional one with Optional, can start with a decorative icon, and can add an info button with a tooltip for extra help. Inside a Field, use FieldLabel, which points at the control on its own.",
   "status": "draft",
   "element": "label",
   "a11y": {
@@ -23,8 +23,8 @@
     ],
     "notes": [
       "htmlFor must match the id of the control, so a press on the label focuses the control and screen readers read the label as its name. Inside a Field, FieldLabel sets it.",
-      "The required asterisk is a shape, so it never relies on color, and it is hidden from screen readers. Set required on the control too: that is what screen readers announce.",
-      "\"(optional)\" stays in the accessible name, since no attribute says a field is optional.",
+      "The Required note is text, so it never relies on color, and it is hidden from screen readers. Set required on the control too: that is what screen readers announce.",
+      "The Optional note stays in the accessible name, since no attribute says a field is optional.",
       "A placeholder is not a label: it disappears as soon as the user types.",
       "The info button sits outside the label element, so its name never becomes part of the control's name. The type requires tooltipLabel with tooltip, and the label should include the field: About API keys.",
       "The tooltip opens on hover and focus, and a press toggles it, so it works on touch screens too. Its text is read as the button's description.",
@@ -32,13 +32,13 @@
     ]
   },
   "anatomy": {
-  "root": "The label element: 14px medium primary text, the marker after it with a small gap. With a tooltip, the root is a row that holds the label and the info button.",
-  "icon": "Optional decorative Tabler icon before the text, 16px, in the secondary icon color, level with the first line. Hidden from screen readers.",
-  "marker": "The required asterisk in danger red, hidden from screen readers. The shape, not the color, carries the meaning.",
-  "optional": "\"(optional)\" in regular weight and secondary text.",
-  "info": "Optional info button after the label: a 20px circle around a 16px Tabler info icon in the secondary icon color, neutral hover and pressed overlays, focus ring. Opens the tooltip.",
-  "hitArea": "Transparent ::before centered on the info button, never smaller than size-target-min (24px on mouse, 44px on touch)."
-},
+    "root": "The label element: 14px medium primary text. A Required or Optional note sits at the end of the row. With a tooltip, the root is a row that holds the label and the info button.",
+    "icon": "Optional decorative Tabler icon before the text, 16px, in the secondary icon color, level with the first line. Hidden from screen readers.",
+    "marker": "The Required note: 12px regular tertiary text at the end of the row (ms-auto), hidden from screen readers.",
+    "optional": "The Optional note: the same quiet text as Required, read with the label.",
+    "info": "Optional info button after the label: a 20px circle around a 16px Tabler info icon in the secondary icon color, neutral hover and pressed overlays, focus ring. Opens the tooltip.",
+    "hitArea": "Transparent ::before centered on the info button, never smaller than size-target-min (24px on mouse, 44px on touch)."
+  },
   "props": {
     "htmlFor": {
       "type": "string",
@@ -51,12 +51,22 @@
     "required": {
       "type": "boolean",
       "default": false,
-      "description": "Shows a danger asterisk after the text. Also set required on the control. Can't be combined with optional."
+      "description": "Shows a Required note at the end of the row. Also set required on the control. Can't be combined with optional."
     },
     "optional": {
       "type": "boolean",
       "default": false,
-      "description": "Shows \"(optional)\" after the text, for a form where most fields are required. Mark the few required fields or the few optional ones, not both."
+      "description": "Shows an Optional note at the end of the row, for a form where most fields are required. Mark the few required fields or the few optional ones, not both."
+    },
+    "requiredText": {
+      "type": "node",
+      "default": "Required",
+      "description": "The Required note, for a page in another language."
+    },
+    "optionalText": {
+      "type": "node",
+      "default": "Optional",
+      "description": "The Optional note, for a page in another language."
     },
     "disabled": {
       "type": "boolean",
@@ -101,11 +111,14 @@
         "color": "color-icon-secondary"
       },
       "marker": {
-        "color": "color-text-danger"
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-regular",
+        "color": "color-text-tertiary"
       },
       "optional": {
+        "font-size": "font-size-xs",
         "font-weight": "font-weight-regular",
-        "color": "color-text-secondary"
+        "color": "color-text-tertiary"
       },
       "info": {
         "color": "color-icon-secondary",
@@ -173,7 +186,7 @@
     },
     {
       "title": "Required",
-      "description": "The asterisk is for sighted users; required on the input is what screen readers announce.",
+      "description": "The Required note is for sighted users; required on the input is what screen readers announce.",
       "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <Label htmlFor=\"workspace-name\" required>\n    Workspace name\n  </Label>\n  <Input id=\"workspace-name\" required />\n</div>"
     },
     {

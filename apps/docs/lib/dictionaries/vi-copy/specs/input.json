@@ -1,23 +1,26 @@
 {
   "name": "input",
   "card": "Field văn bản một dòng. Size: sm, md, lg. leadingIcon và trailingIcon trang trí, tùy chọn.",
-  "description": "Field văn bản một dòng trên nền lõm, bốn size, với icon trang trí tùy chọn trước hoặc sau văn bản. Chữ là 16px trên màn hình cảm ứng để iOS Safari không phóng to khi focus.",
+  "description": "Field văn bản một dòng trên nền nổi, bốn size, với icon trang trí hoặc văn bản cố định tùy chọn trước hoặc sau giá trị. Chữ là 16px trên màn hình cảm ứng để iOS Safari không phóng to khi focus.",
   "props": {
     "size": "Chiều cao từ size-element-*: sm 28px, md 32px (mặc định), lg 36px, xl 44px khi dùng chuột. Trên cảm ứng, md tăng lên 36px, lg lên 44px và xl lên 48px; sm không tăng, nên đừng dùng sm trên màn hình ưu tiên cảm ứng.",
     "disabled": "Không tương tác. Kiểu disabled trung tính.",
     "readOnly": "Giá trị đọc, chọn và sao chép được nhưng không sửa được. Cùng kiểu với mặc định; giữ vòng focus.",
     "type": "type của input gốc cho các field dạng văn bản một dòng.",
     "leadingIcon": "Icon Tabler trang trí trước văn bản, chẳng hạn kính lúp trong field tìm kiếm. Truyền size, và: 16 ở sm, md và lg, 20 ở xl.",
-    "trailingIcon": "Icon Tabler trang trí sau văn bản, chẳng hạn ổ khóa trên một giá trị readonly. Cùng quy tắc size với leadingIcon. Không dành cho button: button xóa hoặc hiện mật khẩu được lên kế hoạch thành prop riêng."
+    "trailingIcon": "Icon Tabler trang trí sau văn bản, chẳng hạn ổ khóa trên một giá trị readonly. Cùng quy tắc size với leadingIcon. Không dành cho button: button xóa hoặc hiện mật khẩu được lên kế hoạch thành prop riêng.",
+    "leadingText": "Văn bản cố định gắn vào đầu field, chẳng hạn https://, một tên miền hoặc đơn vị tiền. Vẽ thành một đoạn nền lõm, tách khỏi giá trị bằng một đường kẻ; input được mô tả bởi nó, nên trình đọc màn hình đọc nó cùng field.",
+    "trailingText": "Văn bản cố định gắn vào cuối field, chẳng hạn đơn vị (kg, %) hoặc tên miền (.com). Cùng kiểu và cách đọc với leadingText."
   },
   "slots": {
     "value": "Giá trị văn bản controlled hoặc uncontrolled."
   },
   "anatomy": {
     "root": "Phần tử input. Khi đứng một mình, đó là hộp field. Khi có icon, nó lấp đầy group và không vẽ hộp riêng.",
-    "placeholder": "Văn bản gợi ý hiện khi giá trị trống. Tô bằng text-secondary, nên đạt 4.5:1 trên nền lõm.",
-    "group": "Hộp field khi có leadingIcon hoặc trailingIcon: một wrapper cùng nền, border, radius và chiều cao với input đứng một mình. Hiện vòng focus, kiểu disabled và viền danger của input thông qua :has(). className nằm ở đây.",
-    "groupIcon": "Icon phía trước hoặc phía sau bên trong group. 16px ở sm, md và lg, 20px ở xl (DESIGN.md 9.1). Mang tính trang trí."
+    "placeholder": "Văn bản gợi ý hiện khi giá trị trống. Tô bằng text-secondary, nên đạt 4.5:1 trên nền nổi.",
+    "group": "Hộp field khi có icon hoặc văn bản cố định: một wrapper cùng nền, border, radius và chiều cao với input đứng một mình. Hiện trạng thái focus, kiểu disabled và viền danger của input thông qua :has(). className nằm ở đây.",
+    "groupIcon": "Icon phía trước hoặc phía sau bên trong group. 16px ở sm, md và lg, 20px ở xl (DESIGN.md 9.1). Mang tính trang trí.",
+    "addon": "Đoạn leadingText hoặc trailingText: nền lõm, text-secondary, một đường border-border ở phía hướng về giá trị, sát hai mép của group."
   },
   "guidelines": {
     "do": [
@@ -27,7 +30,8 @@
       "Readonly: readOnly gốc, cùng kiểu với mặc định, vẫn focus được với vòng focus. Dùng cho giá trị người dùng sao chép được nhưng không sửa được (API key, URL được tạo).",
       "Giữ viền danger khi đang focus; vòng focus được vẽ bên ngoài viền.",
       "Dùng leadingIcon cho icon cho biết loại giá trị được nhập: kính lúp cho tìm kiếm, phong bì cho email.",
-      "Truyền icon kèm size, và size đó khớp size của input: 16 ở sm, md và lg, 20 ở xl."
+      "Truyền icon kèm size, và size đó khớp size của input: 16 ở sm, md và lg, 20 ở xl.",
+      "Dùng leadingText hoặc trailingText cho phần cố định của giá trị mà người dùng không gõ: https://, đơn vị tiền, đơn vị đo. Giữ ngắn, một từ hoặc ký hiệu."
     ],
     "dont": [
       "Đừng dùng placeholder làm label hoặc cho thông tin bắt buộc; nó biến mất khi gõ.",
@@ -67,6 +71,10 @@
     {
       "title": "Với một icon",
       "description": "Icon mang tính trang trí; label nhìn thấy đặt tên cho field."
+    },
+    {
+      "title": "Với văn bản cố định",
+      "description": "Văn bản cố định là một phần ý nghĩa của giá trị, nên input được mô tả bởi nó."
     },
     {
       "title": "Vô hiệu"

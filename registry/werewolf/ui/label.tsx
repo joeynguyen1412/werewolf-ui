@@ -14,12 +14,11 @@ const labelClassName = [
   "data-disabled:text-text-disabled",
 ].join(" ")
 
-// "(optional)" reads as a note on the label, not part of the name: regular weight, secondary text.
-const labelOptionalClassName = "font-regular text-text-secondary in-data-disabled:text-text-disabled"
-
-// The required asterisk in danger red, so it stands out from the label text. Not a color-only signal: the asterisk
-// shape says it, and the control's required attribute says it to screen readers. Dims with a disabled label.
-const labelMarkerClassName = "text-text-danger in-data-disabled:text-text-disabled"
+// Required and Optional are quiet notes at the end of the label row, set apart by place and size, not by color.
+// ms-auto pushes the note to the far edge when the label spans its field (a vertical Field stretches it).
+const labelNoteClassName = "ms-auto font-regular text-xs text-text-tertiary in-data-disabled:text-text-disabled"
+const labelOptionalClassName = labelNoteClassName
+const labelMarkerClassName = labelNoteClassName
 
 // A decorative 16px icon before the text, level with the first line. self-center: the row is items-baseline, and a
 // baseline-aligned box with no text would drop the icon to the text bottom.
@@ -47,16 +46,21 @@ type LabelProps = React.ComponentProps<"label"> & {
   disabled?: boolean
 } & (
     | {
-        /** Shows a required marker after the text. Also set required on the control: that is what screen readers announce. */
+        /** Shows a Required note at the end of the row. Also set required on the control: that is what screen readers announce. */
         required?: boolean
         optional?: undefined
       }
     | {
         required?: undefined
-        /** Shows "(optional)" after the text, for a form where most fields are required. */
+        /** Shows an Optional note at the end of the row, for a form where most fields are required. */
         optional?: boolean
       }
-  ) &
+  ) & {
+    /** The required note, for a page in another language. Default "Required". */
+    requiredText?: React.ReactNode
+    /** The optional note, for a page in another language. Default "Optional". */
+    optionalText?: React.ReactNode
+  } &
   (
     | { tooltip?: undefined; tooltipLabel?: undefined }
     | {
@@ -94,7 +98,19 @@ function LabelInfo({ content, label }: { content: React.ReactNode; label: string
   )
 }
 
-function Label({ className, leadingIcon, required = false, optional = false, disabled = false, tooltip, tooltipLabel, children, ...props }: LabelProps) {
+function Label({
+  className,
+  leadingIcon,
+  required = false,
+  optional = false,
+  requiredText = "Required",
+  optionalText = "Optional",
+  disabled = false,
+  tooltip,
+  tooltipLabel,
+  children,
+  ...props
+}: LabelProps) {
   const text = (
     <>
       {leadingIcon && (
@@ -103,16 +119,15 @@ function Label({ className, leadingIcon, required = false, optional = false, dis
         </span>
       )}
       {children}
-      {/* The marker is a shape, so it doesn't rely on color. Hidden from screen readers: the control's required
-          attribute says it once, in their words. */}
+      {/* Hidden from screen readers: the control's required attribute says it once, in their words. */}
       {required && (
         <span data-slot="label-marker" aria-hidden="true" className={labelMarkerClassName}>
-          *
+          {requiredText}
         </span>
       )}
       {optional && (
         <span data-slot="label-optional" className={labelOptionalClassName}>
-          (optional)
+          {optionalText}
         </span>
       )}
     </>
@@ -169,6 +184,8 @@ type LabelRowProps = {
   description?: React.ReactNode
   descriptionId: string
   required?: boolean
+  /** The Required note, for a page in another language. */
+  requiredText?: React.ReactNode
   disabled?: boolean
   /** The control's size; the label and description text follow it. Default md (14px). */
   size?: keyof typeof labelRowSizeClassName
@@ -176,13 +193,13 @@ type LabelRowProps = {
 }
 
 // The description sits outside the <label>, so it describes the control instead of joining its name.
-function LabelRow({ children, id, label, description, descriptionId, required, disabled, size = "md", className }: LabelRowProps) {
+function LabelRow({ children, id, label, description, descriptionId, required, requiredText, disabled, size = "md", className }: LabelRowProps) {
   const text = labelRowSizeClassName[size]
   return (
     <div data-slot="label-row" className={cn(labelRowClassName, text, className)}>
       <span className={labelRowControlClassName}>{children}</span>
       <div className={labelRowTextClassName}>
-        <Label htmlFor={id} required={required} disabled={disabled} className={text || undefined}>
+        <Label htmlFor={id} required={required} requiredText={requiredText} disabled={disabled} className={text || undefined}>
           {label}
         </Label>
         {description && (

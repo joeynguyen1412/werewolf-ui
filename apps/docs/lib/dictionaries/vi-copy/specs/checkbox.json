@@ -5,6 +5,7 @@
   "props": {
     "label": "Tên nhìn thấy, sau ô. Nhấn vào đó thì bật tắt ô. Ngắn, viết hoa chữ cái đầu câu: Email me product updates.",
     "description": "Dòng thứ hai dưới label: việc bật nó làm gì. Cần label.",
+    "requiredText": "Ghi chú Required hiện khi có required và label, cho trang bằng ngôn ngữ khác.",
     "checked": "Trạng thái được kiểm soát: true, false hoặc \"indeterminate\" (bật một phần). Ghép với onCheckedChange.",
     "defaultChecked": "Bật ở lần render đầu, khi bạn không kiểm soát nó. Cũng nhận \"indeterminate\".",
     "onCheckedChange": "Được gọi với true hoặc false khi người dùng bật tắt ô.",
@@ -65,7 +66,7 @@
     },
     {
       "title": "Bắt buộc",
-      "description": "Không gửi được form cho đến khi ô bật. Dấu sao nằm trên label; required trên ô là thứ trình đọc màn hình thông báo."
+      "description": "Không gửi được form cho đến khi ô bật. Ghi chú Required nằm trên label; required trên ô là thứ trình đọc màn hình thông báo."
     },
     {
       "title": "Bật một phần",

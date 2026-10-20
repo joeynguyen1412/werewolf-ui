@@ -81,7 +81,7 @@
         "font-family": "font-family-sans",
         "font-size": "font-size-sm",
         "font-weight": "font-weight-medium",
-        "color": "color-text-primary",
+        "color": "color-text-secondary",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
@@ -97,7 +97,8 @@
     "states": {
       "hover": {
         "link": {
-          "overlay": "color-overlay-hover"
+          "overlay": "color-overlay-hover",
+          "color": "color-text-primary"
         }
       },
       "pressed": {

@@ -180,7 +180,7 @@ describe("OtpInput matches components/otp-input.spec.json", () => {
       // The input is a sibling of the slots, so the root carries has-[input:focus-visible] and targets the active
       // slot from there: one class on the root draws the ring on that slot only.
       if (binding.part === "slot" && binding.state === "focus-visible")
-        return "has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:focus-ring"
+        return `has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:${binding.className.replace("focus-visible:", "")}`
       if (binding.state === "disabled" || binding.state === "invalid") {
         const prefixes = ["disabled:", "aria-invalid:", "motion-safe:"]
         return prefixes.reduce((cls, prefix) => cls.replaceAll(prefix, ""), binding.className)

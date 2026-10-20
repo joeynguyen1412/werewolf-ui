@@ -12,7 +12,7 @@ const otpInputVariants = cva(
     "relative flex w-fit items-center",
     // The input is transparent over the slots, so its focus ring would draw one big box over the gaps. Only the
     // active slot (the next one to fill, or the last one once the code is full) takes the ring, where typing lands.
-    "has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:focus-ring",
+    "has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:border-focus-ring has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:ring-4 has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:ring-border",
   ],
   {
     variants: {
@@ -33,9 +33,9 @@ const otpInputVariants = cva(
 // there is no border-accent token, and the bar reads as the text caret the transparent input hides.
 const otpSlotVariants = cva(
   [
-    "flex shrink-0 items-center justify-center rounded-element border border-border-control bg-background-sunken",
+    "flex shrink-0 items-center justify-center rounded-element border border-border-strong bg-background-raised shadow-low",
     "font-sans text-input text-text-primary tabular-nums",
-    "transition-[border-color,background-color,color] duration-fast ease-standard",
+    "transition-[border-color,background-color,color,box-shadow] duration-fast ease-standard",
   ],
   {
     variants: {

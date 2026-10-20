@@ -4,6 +4,7 @@
   "description": "Một lựa chọn trong số vài phương án mà người dùng so sánh cạnh nhau. Mỗi phương án là vòng tròn 16px, label đứng sau và description tùy chọn nằm dưới label; phương án đã chọn tô bằng accent và hiện một chấm on-accent.",
   "props": {
     "orientation": "Đặt trên RadioGroup. vertical cho phương án có description hoặc label dài; horizontal cho hai hoặc ba phương án ngắn. Phím mũi tên đi theo hướng này.",
+    "variant": "Đặt trên RadioGroup. default là vòng tròn thường kèm label. card vẽ mỗi lựa chọn thành một thẻ bao label và mô tả, cho vài lựa chọn cần một câu giải thích, chẳng hạn các gói. Thẻ được chọn nổi lên và viền dày hơn.",
     "defaultValue": "Đặt trên RadioGroup. Giá trị được chọn ở lần render đầu, khi bạn không kiểm soát nó. Chọn một mặc định hợp lý khi đã có.",
     "value": "Đặt trên RadioGroup. Giá trị đã chọn, khi bạn kiểm soát nó. Đi cùng onValueChange.",
     "onValueChange": "Đặt trên RadioGroup. Được gọi với value của phương án vừa chọn.",
@@ -18,12 +19,13 @@
   },
   "anatomy": {
     "root": "RadioGroup: các phương án trong một cột (gap-md), hoặc trong một hàng xuống dòng (gap-x-lg, gap-y-md).",
-    "item": "RadioGroupItem: vòng tròn 16px, viền control trên nền sunken. Khi đã chọn, accent tô kín đến mép.",
+    "item": "RadioGroupItem: vòng tròn 16px, viền nhạt trên nền nổi với bóng nhẹ. Khi được chọn, accent tô kín tới mép.",
     "indicator": "Chấm trong vòng tròn đã chọn: 6px, màu icon on-accent (::after của indicator ở currentColor).",
     "hitArea": "::before trong suốt, căn giữa vòng tròn, không nhỏ hơn size-target-min (24px với chuột, 44px với cảm ứng).",
     "row": "Khi có label: hàng giữ vòng tròn, rồi Label và description, gap-sm. Dùng chung với Checkbox và Switch.",
     "label": "Khi có label: một Label sau vòng tròn, thẳng hàng với vòng tròn ở dòng đầu.",
-    "description": "Khi có description: chữ secondary 14px dưới label, gap-xs."
+    "description": "Khi có description: chữ secondary 14px dưới label, gap-xs.",
+    "tile": "Với variant card: thẻ bao quanh hàng, radius-element, padding spacing-md và viền ring-border. Nhấn vào bất kỳ đâu trên thẻ để chọn. Khi được chọn: nền nổi, shadow-low và vòng 2px accent."
   },
   "guidelines": {
     "do": [
@@ -72,6 +74,10 @@
     {
       "title": "Một phương án disabled",
       "description": "Phím mũi tên bỏ qua phương án đó."
+    },
+    {
+      "title": "Dạng thẻ",
+      "description": "Mỗi gói cần một câu giải thích, nên mỗi lựa chọn là một thẻ."
     }
   ],
   "usage": {

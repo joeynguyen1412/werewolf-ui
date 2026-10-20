@@ -92,7 +92,9 @@ test('each utility only sees tokens made for its property', () => {
   assert.ok(ns['ring-color'].includes('border'), 'ring-border missing');
   // The material colors are only drawn through the material-* utilities.
   assert.ok(Object.values(ns).flat().every((t) => !/material/.test(t)), 'a material color leaked into a color utility');
-  assert.ok(ns['ring-color'].every((t) => t === 'border' || t.startsWith('border-') || t === 'focus-ring'), 'ring-* exposes a non-border token');
+  // ring-accent marks a picked tile, such as a RadioGroup card (DECISIONS 2026-10-20); no other fill is a ring color.
+  assert.ok(ns['ring-color'].every((t) => t === 'border' || t.startsWith('border-') || t === 'focus-ring' || t === 'accent'), 'ring-* exposes a non-border token');
+  assert.ok(ns['ring-color'].includes('accent'), 'ring-accent missing');
   // Solids and soft fills are both fills, under different names: bg-red is the solid, bg-background-red the soft fill.
   assert.ok(ns['background-color'].includes('red') && ns['background-color'].includes('background-red'));
 });

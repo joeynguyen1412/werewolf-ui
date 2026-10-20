@@ -29,16 +29,18 @@ const buttonVariants = cva(
       // Hover and pressed layer an overlay on the variant's own fill. Solids use the layer made for them:
       // the generic one barely shows on a near-white or near-black accent.
       variant: {
-        solid: "bg-accent text-text-on-accent [&_svg]:text-icon-on-accent hover:overlay-hover-on-accent active:overlay-pressed-on-accent",
-        secondary: "border-border bg-background-surface text-text-primary [&_svg]:text-icon-primary hover:overlay-hover active:overlay-pressed",
+        solid: "bg-accent shadow-low text-text-on-accent [&_svg]:text-icon-on-accent hover:overlay-hover-on-accent active:overlay-pressed-on-accent",
+        // A raised key: the raised fill and low shadow inside a border-border edge. A ring outside the border would leave
+        // a 1px gap above the dark mode's lit top edge and read as a double line.
+        secondary: "border-border bg-background-raised shadow-low text-text-primary [&_svg]:text-icon-secondary hover:overlay-hover active:overlay-pressed",
         // Agents guess this name first. Label and icon use the danger solid's own on-tokens
         // (4.53:1) and overlays, the only pairing allowed on color-danger.
         destructive: "bg-danger text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger active:overlay-pressed-on-danger",
         // Lighter destructive actions. The soft pair holds 4.5:1 in every state.
-        "destructive-soft": "bg-background-danger text-text-danger [&_svg]:text-text-danger hover:overlay-hover active:overlay-pressed",
+        "destructive-soft": "border-border-danger bg-background-danger text-text-danger [&_svg]:text-text-danger hover:overlay-hover active:overlay-pressed",
         // No fill and no border until hover: toolbars, icon buttons, actions inside a card or row that would be noisy
-        // as secondary. Same text and icon colors as secondary.
-        ghost: "bg-transparent text-text-primary [&_svg]:text-icon-primary hover:overlay-hover active:overlay-pressed",
+        // as secondary. Quieter than secondary at rest: the label rises to primary on hover.
+        ghost: "bg-transparent text-text-secondary [&_svg]:text-icon-secondary hover:overlay-hover hover:text-text-primary hover:[&_svg]:text-icon-primary active:overlay-pressed",
         // Raised versions of solid and destructive: the same fill and on-colors under a sheen lit from above, with
         // inner edges and a med shadow that drops to low when pressed. The gloss layers are solved per theme so the
         // label keeps 4.5:1 across the whole sheen, under hover and pressed too.

@@ -55,6 +55,11 @@
       "type": "node",
       "description": "A second line under the label: what turning it on does. Needs label."
     },
+    "requiredText": {
+      "type": "node",
+      "default": "Required",
+      "description": "The Required note shown with required and a label, for a page in another language."
+    },
     "checked": {
       "type": "boolean",
       "description": "Controlled state. Pair it with onCheckedChange."
@@ -105,11 +110,13 @@
       "root": {
         "border-radius": "radius-full",
         "border-width": "border-width",
-        "border-color": "color-border-control",
-        "background-color": "color-background-sunken",
-        "color": "color-icon-secondary",
+        "background-color": "color-gray",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
+      },
+      "thumb": {
+        "background-color": "color-background-raised",
+        "box-shadow": "shadow-low"
       },
       "hitArea": {
         "min-height": "size-target-min",
@@ -192,8 +199,7 @@
       },
       "checked": {
         "root": {
-          "background-color": "color-accent",
-          "color": "color-icon-on-accent"
+          "background-color": "color-accent"
         }
       },
       "checked+hover": {
@@ -214,8 +220,7 @@
       },
       "checked+disabled": {
         "root": {
-          "background-color": "color-background-disabled",
-          "color": "color-icon-disabled"
+          "background-color": "color-background-disabled"
         }
       },
       "invalid": {

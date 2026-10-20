@@ -11,9 +11,10 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // transparent and lets the root show its focus, disabled, invalid and read-only states.
 const numberInputVariants = cva(
   [
-    "relative flex w-full min-w-0 items-center gap-xs border border-border-control bg-background-sunken",
+    "relative flex w-full min-w-0 items-center gap-xs border border-border-strong bg-background-raised shadow-low",
     "rounded-element transition-control duration-fast ease-standard",
-    "has-focus-visible:focus-ring has-disabled:bg-background-disabled has-disabled:text-text-disabled has-aria-invalid:border-border-danger",
+    "hover:border-border-control has-focus-visible:border-focus-ring has-focus-visible:ring-4 has-focus-visible:ring-border",
+    "has-disabled:pointer-events-none has-disabled:border-dashed has-disabled:border-border-strong has-disabled:bg-transparent has-disabled:shadow-none has-disabled:text-text-disabled has-aria-invalid:border-border-danger",
     "data-read-only:bg-background-surface",
   ],
   {

@@ -16,29 +16,35 @@ const radioGroupCva = cva("min-w-0", {
       vertical: "flex flex-col gap-md",
       horizontal: "flex flex-row flex-wrap gap-x-lg gap-y-md",
     },
+    variant: {
+      default: "",
+      // Tiles sit closer than plain options: each tile carries its own padding.
+      card: "gap-sm",
+    },
   },
   defaultVariants: {
     orientation: "vertical",
+    variant: "default",
   },
 })
 
 const radioGroupVariants = (...args: Parameters<typeof radioGroupCva>) => cn(radioGroupCva(...args))
 
-// The circle shares Checkbox's states: sunken with the control border when off, the accent to the edge when picked.
+// The circle shares Checkbox's states: raised with a light edge when off, the accent to the edge when picked.
 // The dot is the indicator's ::after in currentColor, so it takes the root's icon color: on-accent when picked,
 // disabled when disabled. A bg- class can't take an icon token.
 const radioGroupItemClassName = [
   "relative inline-flex size-4 shrink-0 items-center justify-center",
-  "rounded-full border border-border-control bg-background-sunken text-icon-on-accent",
+  "rounded-full border border-border-strong bg-background-raised shadow-low text-icon-on-accent",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
   "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "outline-hidden focus-visible:focus-ring",
-  "hover:overlay-hover active:overlay-pressed",
+  "hover:border-border-control hover:overlay-hover active:overlay-pressed",
   "aria-invalid:border-border-danger",
   "aria-checked:border-transparent aria-checked:bg-accent aria-checked:hover:overlay-hover-on-accent aria-checked:active:overlay-pressed-on-accent",
-  "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-icon-disabled",
+  "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:shadow-none disabled:text-icon-disabled",
   "aria-checked:disabled:bg-background-disabled",
 ].join(" ")
 
@@ -59,24 +65,41 @@ type GroupName =
       "aria-label": string
     }
 
+// A card option is a tile around the circle, label and description. The label's ::after covers the tile, so a press
+// anywhere on it picks the option. The picked tile rises (raised fill, low shadow) and its edge becomes a 2px accent
+// ring, so it stands out by more than the filled circle.
+const radioGroupCardClassName = [
+  "relative min-w-0 rounded-element p-md ring-1 ring-border",
+  "transition-control duration-fast ease-standard hover:overlay-hover",
+  "[&_label]:cursor-pointer [&_label]:after:absolute [&_label]:after:inset-0",
+  "has-aria-checked:bg-background-raised has-aria-checked:shadow-low has-aria-checked:ring-2 has-aria-checked:ring-accent",
+  "has-disabled:pointer-events-none",
+  "in-data-[orientation=horizontal]:flex-1",
+].join(" ")
+
 type RadioGroupProps = Omit<React.ComponentProps<typeof RadioGroupPrimitive.Root>, "orientation"> &
   VariantProps<typeof radioGroupCva> &
   GroupName
 
-// A disabled group dims every option's label, not only the circles the primitive disables.
-const RadioGroupDisabled = React.createContext(false)
+type RadioGroupVariant = NonNullable<VariantProps<typeof radioGroupCva>["variant"]>
 
-function RadioGroup({ className, orientation = "vertical", disabled = false, ...props }: RadioGroupProps) {
+// A disabled group dims every option's label, not only the circles the primitive disables. The variant tells each
+// option whether to draw itself as a card.
+const RadioGroupContext = React.createContext<{ disabled: boolean; variant: RadioGroupVariant }>({ disabled: false, variant: "default" })
+
+function RadioGroup({ className, orientation = "vertical", variant = "default", disabled = false, ...props }: RadioGroupProps) {
+  const context = React.useMemo(() => ({ disabled, variant: variant ?? "default" }), [disabled, variant])
   return (
-    <RadioGroupDisabled.Provider value={disabled}>
+    <RadioGroupContext.Provider value={context}>
       <RadioGroupPrimitive.Root
         data-slot="radio-group"
+        data-variant={variant}
         orientation={orientation ?? undefined}
         disabled={disabled}
-        className={cn(radioGroupVariants({ orientation }), className)}
+        className={cn(radioGroupVariants({ orientation, variant }), className)}
         {...props}
       />
-    </RadioGroupDisabled.Provider>
+    </RadioGroupContext.Provider>
   )
 }
 
@@ -102,7 +125,7 @@ function RadioGroupItem({
 }: RadioGroupItemProps) {
   const generatedId = React.useId()
   const descriptionId = React.useId()
-  const groupDisabled = React.useContext(RadioGroupDisabled)
+  const { disabled: groupDisabled, variant } = React.useContext(RadioGroupContext)
   const id = idProp ?? (label ? generatedId : undefined)
   const item = (
     <RadioGroupPrimitive.Item
@@ -123,11 +146,20 @@ function RadioGroupItem({
       description={description}
       descriptionId={descriptionId}
       disabled={groupDisabled || props.disabled}
-      className={className}
+      className={cn(variant === "card" && radioGroupCardClassName, className)}
     >
       {item}
     </LabelRow>
   )
 }
 
-export { RadioGroup, RadioGroupItem, radioGroupVariants, radioGroupItemClassName, radioGroupIndicatorClassName, type RadioGroupProps, type RadioGroupItemProps }
+export {
+  RadioGroup,
+  RadioGroupItem,
+  radioGroupCardClassName,
+  radioGroupVariants,
+  radioGroupItemClassName,
+  radioGroupIndicatorClassName,
+  type RadioGroupProps,
+  type RadioGroupItemProps,
+}

@@ -175,11 +175,12 @@ describe("Input examples have a visible label", () => {
   )
   const previewClass = (tag: string) => escape(preview.match(new RegExp(`<${tag}\\b[^>]* class="([^"]+)"`))![1])
   const field = { wrapper: previewClass("div"), label: previewClass("label"), error: previewClass("p") }
-  // An input with leadingIcon or trailingIcon sits in a group: the group opens before it (after the leading icon)
-  // and closes after it (after the trailing icon).
-  const icon = '<span data-slot="input-icon"[^>]*>[^]*?</span>'
-  const groupOpen = `(?:<div data-slot="input-group"[^>]*>(?:${icon})?)?`
-  const groupClose = `(?:(?:${icon})?</div>)?`
+  // An input with an icon or fixed text sits in a group: the group opens before it (after the leading text and icon)
+  // and closes after it (after the trailing icon and text).
+  const icon = '<span data-slot="input-(?:icon|text)"[^>]*>[^]*?</span>'
+  const groupOpen = `(?:<div data-slot="input-group"[^>]*>(?:${icon})*)?`
+  const groupClose = `(?:(?:${icon})*</div>)?`
+  const fixedTextIds = (markup: string) => new Set([...markup.matchAll(/<span data-slot="input-text"[^>]* id="([^"]+)"/g)].map((m) => m[1]))
 
   for (const example of spec.examples) {
     test(`${example.title}: every field uses the preview's wrapper, label and error classes`, () => {
@@ -188,7 +189,9 @@ describe("Input examples have a visible label", () => {
         const label = `<label(?=[^>]* for="${escape(id)}")(?=[^>]* class="${field.label}")[^>]*>[^<]+</label>`
         expect(out, `field ${id}`).toMatch(new RegExp(`<div class="${field.wrapper}">${label}${groupOpen}<input\\b[^>]* id="${escape(id)}"`))
       }
-      for (const [, id] of out.matchAll(/ aria-describedby="([^"]+)"/g)) {
+      const fixedText = fixedTextIds(out)
+      const described = [...out.matchAll(/ aria-describedby="([^"]+)"/g)].flatMap((m) => m[1].split(" ")).filter((id) => !fixedText.has(id))
+      for (const id of described) {
         const error = `<p(?=[^>]* id="${escape(id)}")(?=[^>]* class="${field.error}")[^>]*>[^<]+</p>`
         expect(out, `error text ${id} right after its input, inside the wrapper`).toMatch(new RegExp(`/>${groupClose}${error}</div>`))
       }

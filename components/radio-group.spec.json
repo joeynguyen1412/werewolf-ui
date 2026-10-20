@@ -31,12 +31,13 @@
   },
   "anatomy": {
     "root": "RadioGroup: the options in a column (gap-md), or in a row that wraps (gap-x-lg, gap-y-md).",
-    "item": "RadioGroupItem: a 16px circle, control border on the sunken fill. Picked, the accent fills it to the edge.",
+    "item": "RadioGroupItem: a 16px circle, a light edge on the raised fill with a low shadow. Picked, the accent fills it to the edge.",
     "indicator": "The dot in a picked circle: 6px, in the on-accent icon color (the indicator's ::after in currentColor).",
     "hitArea": "Transparent ::before centered on the circle, never smaller than size-target-min (24px on mouse, 44px on touch).",
     "row": "With label: the row that holds the circle, then the Label and the description, gap-sm. Shared with Checkbox and Switch.",
     "label": "With label: a Label after the circle, level with it on its first line.",
-    "description": "With description: 14px secondary text under the label, gap-xs."
+    "description": "With description: 14px secondary text under the label, gap-xs.",
+    "tile": "With variant card: the tile around the row, radius-element, spacing-md padding and a ring-border edge. A press anywhere on it picks the option. Picked: raised fill, shadow-low and a 2px accent ring."
   },
   "props": {
     "orientation": {
@@ -47,6 +48,12 @@
       ],
       "default": "vertical",
       "description": "Set on RadioGroup. vertical for options with descriptions or long labels; horizontal for two or three short ones. Arrow keys follow it."
+    },
+    "variant": {
+      "type": "enum",
+      "values": ["default", "card"],
+      "default": "default",
+      "description": "Set on RadioGroup. default is the plain circle with its label. card draws each option as a tile around its label and description, for a few choices that need a sentence each, such as plans. The picked tile rises and its edge thickens."
     },
     "defaultValue": {
       "type": "string",
@@ -106,11 +113,12 @@
       "item": {
         "border-radius": "radius-full",
         "border-width": "border-width",
-        "border-color": "color-border-control",
-        "background-color": "color-background-sunken",
+        "border-color": "color-border-strong",
+        "background-color": "color-background-raised",
         "color": "color-icon-on-accent",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard"
+        "transition-timing-function": "ease-standard",
+        "box-shadow": "shadow-low"
       },
       "hitArea": {
         "min-height": "size-target-min",
@@ -138,12 +146,28 @@
             "row-gap": "spacing-md"
           }
         }
+      },
+      "variant": {
+        "default": {},
+        "card": {
+          "root": {
+            "gap": "spacing-sm"
+          },
+          "tile": {
+            "border-radius": "radius-element",
+            "padding": "spacing-md",
+            "ring-color": "color-border",
+            "transition-duration": "duration-fast",
+            "transition-timing-function": "ease-standard"
+          }
+        }
       }
     },
     "states": {
       "hover": {
         "item": {
-          "overlay": "color-overlay-hover"
+          "overlay": "color-overlay-hover",
+          "border-color": "color-border-control"
         }
       },
       "pressed": {
@@ -219,6 +243,11 @@
       "title": "A disabled option",
       "description": "The arrow keys skip it.",
       "code": "<RadioGroup aria-label=\"Region\" defaultValue=\"eu\">\n  <RadioGroupItem value=\"eu\" label=\"Europe\" />\n  <RadioGroupItem value=\"us\" label=\"United States\" />\n  <RadioGroupItem value=\"ap\" label=\"Asia Pacific\" description=\"Coming later this year.\" disabled />\n</RadioGroup>"
+    },
+    {
+      "title": "Cards",
+      "description": "Each plan needs a sentence, so each option is a tile.",
+      "code": "<RadioGroup aria-label=\"Plan\" defaultValue=\"pro\" variant=\"card\" className=\"w-full max-w-sm\">\n  <RadioGroupItem value=\"free\" label=\"Free\" description=\"Three projects, community support.\" />\n  <RadioGroupItem value=\"pro\" label=\"Pro\" description=\"Unlimited projects and priority support.\" />\n</RadioGroup>"
     }
   ]
 }
