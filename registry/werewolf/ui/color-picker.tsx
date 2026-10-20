@@ -77,10 +77,10 @@ const hueBackground = `${linear}(to right, ${[0, 60, 120, 180, 240, 300, 360].ma
 // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
 const colorPickerTriggerClassName = [
   "relative inline-flex shrink-0 items-center gap-sm",
-  "rounded-element border border-border-control bg-background-surface font-mono text-input text-text-primary",
+  "rounded-element border border-border-strong bg-background-raised shadow-low font-mono text-input text-text-primary",
   "transition-control duration-fast ease-standard",
-  "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring in-data-open:overlay-hover",
-  "disabled:pointer-events-none in-data-disabled:bg-background-disabled in-data-disabled:text-text-disabled",
+  "outline-hidden hover:border-border-control focus-visible:border-focus-ring focus-visible:ring-4 focus-visible:ring-border in-data-open:ring-4 in-data-open:ring-border",
+  "disabled:pointer-events-none in-data-disabled:border-dashed in-data-disabled:border-border-strong in-data-disabled:bg-transparent in-data-disabled:shadow-none in-data-disabled:text-text-disabled",
   "in-data-invalid:border-border-danger",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
@@ -149,7 +149,7 @@ const colorPickerPresetClassName = [
   "relative size-5 shrink-0 cursor-pointer rounded-inner border border-border-strong",
   "max-md:size-element-lg",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-  "outline-hidden focus-visible:focus-ring aria-pressed:ring-2 aria-pressed:ring-border-strong",
+  "outline-hidden focus-visible:focus-ring aria-pressed:ring-2 aria-pressed:ring-accent",
 ].join(" ")
 
 // --- State ----------------------------------------------------------------------------------------------------
