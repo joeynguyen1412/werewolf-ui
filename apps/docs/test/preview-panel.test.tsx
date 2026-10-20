@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// The props panel in a browser-like DOM: a coded value shows its human label in the UI font, the code under the
-// preview keeps the prop value.
+// The props panel in a browser-like DOM: names and values use the UI font. A coded value shows its human label;
+// the code under the preview keeps the prop value.
 import fs from "node:fs"
 import path from "node:path"
 import { act } from "react"
@@ -45,12 +45,45 @@ async function renderPage(name: string) {
 
 const trigger = (prop: string) => container.querySelector<HTMLButtonElement>(`[role="combobox"][aria-label="${prop}"]`)!
 
-test("calendar weekStartsOn shows Sunday in the UI font; mode stays mono", async () => {
+function propsPanel() {
+  return container.querySelector("#preview")?.closest("section")
+}
+
+test("props controls use the UI font", async () => {
   await renderPage("calendar")
   expect(trigger("weekStartsOn").textContent).toBe("Sunday")
+  expect(trigger("weekStartsOn").className).toContain("font-sans")
   expect(trigger("weekStartsOn").className).not.toContain("font-mono")
   expect(trigger("mode").textContent).toBe("single")
-  expect(trigger("mode").className).toContain("font-mono")
+  expect(trigger("mode").className).toContain("font-sans")
+  expect(trigger("mode").className).not.toContain("font-mono")
+  const names = [...(propsPanel()?.querySelectorAll("li > span > span.truncate") ?? [])]
+  expect(names.length).toBeGreaterThan(0)
+  for (const name of names) {
+    expect(name.className).toContain("font-sans")
+    expect(name.className).not.toContain("font-mono")
+  }
+  await act(async () => trigger("mode").focus())
+  await act(async () => {
+    trigger("mode").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }))
+  })
+  const options = [...document.querySelectorAll('[role="option"]')]
+  expect(options.length).toBeGreaterThan(0)
+  const list = document.querySelector('[role="listbox"]')
+  expect(list?.className).toContain("font-sans")
+  for (const option of options) {
+    expect(option.className).not.toContain("font-mono")
+  }
+
+  await act(async () => root.unmount())
+  container.remove()
+  await renderPage("button")
+  const fields = [...(propsPanel()?.querySelectorAll("input") ?? [])]
+  expect(fields.length).toBeGreaterThan(0)
+  for (const field of fields) {
+    expect(field.className).toContain("font-sans")
+    expect(field.className).not.toContain("font-mono")
+  }
 })
 
 test("unit selects show the unit; token swatch shows None", async () => {
