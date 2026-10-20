@@ -48,6 +48,17 @@ export function previewCss(css: string) {
   styleElement().textContent = css
 }
 
+/** Restores the stored theme onto the document after a navigation replaces <html>. Does not write storage. */
+export function applyStoredPrefs() {
+  try {
+    const stored = readPrefs(localStorage.getItem(PREFS_KEY))
+    document.documentElement.setAttribute("data-theme", resolveTheme(stored.theme, prefersLight()))
+    if (typeof stored.css === "string") previewCss(stored.css)
+  } catch {
+    document.documentElement.setAttribute("data-theme", "dark")
+  }
+}
+
 export function applyPrefs(prefs: SitePrefs, prefersLight: boolean) {
   document.documentElement.setAttribute("data-theme", resolveTheme(prefs.theme, prefersLight))
   previewCss(prefs.css)

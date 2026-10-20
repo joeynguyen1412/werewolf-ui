@@ -5,6 +5,12 @@ export const defaultLang: Lang = "en"
 
 export const LANG_COOKIE = "werewolf-lang"
 
+const YEAR = 60 * 60 * 24 * 365
+
+export function writeLangCookie(lang: Lang) {
+  document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=${YEAR}; samesite=lax`
+}
+
 export const isLang = (value: string | undefined): value is Lang => locales.includes(value as Lang)
 
 /** "/docs/tokens" -> "/docs/tokens" (en) or "/vi/docs/tokens" (vi). "/" -> "/" or "/vi". */

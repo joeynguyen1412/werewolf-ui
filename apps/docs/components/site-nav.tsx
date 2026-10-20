@@ -7,7 +7,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { LinkPending } from "@/components/nav-pending"
 import type { Dictionary } from "@/lib/dictionaries"
-import { localePath, parsePathname, proPath, type Lang } from "@/lib/i18n"
+import { localePath, parsePathname, proPath, writeLangCookie, type Lang } from "@/lib/i18n"
 
 const linkClassName = [
   "inline-flex h-element-md items-center gap-sm rounded-element px-md font-sans text-sm font-medium text-text-secondary",
@@ -64,7 +64,14 @@ export function SiteNav({
           return (
             <li key={link.path}>
               {link.zone ? (
-                <a href={link.path} className={cn(linkClassName)} onClick={onNavigate}>
+                <a
+                  href={link.path}
+                  className={cn(linkClassName)}
+                  onClick={() => {
+                    writeLangCookie(lang)
+                    onNavigate?.()
+                  }}
+                >
                   {link.label}
                 </a>
               ) : (

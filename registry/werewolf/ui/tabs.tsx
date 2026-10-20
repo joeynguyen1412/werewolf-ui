@@ -222,6 +222,11 @@ function TabsList({ className, variant = "underline", size = "md", fullWidth = f
     [ref]
   )
   const box = useSelectedTabBox(listRef)
+  // The first box is already the selected tab. A transition would slide the mark in from the first tab.
+  const [slide, setSlide] = React.useState(false)
+  React.useEffect(() => {
+    if (box) setSlide(true)
+  }, [box])
   const segmented = context.variant === "segmented"
   return (
     <TabsListContext.Provider value={context}>
@@ -245,6 +250,7 @@ function TabsList({ className, variant = "underline", size = "md", fullWidth = f
               translate: `${box.x}px ${segmented ? box.y : 0}px`,
               width: box.width,
               height: segmented ? box.height : undefined,
+              transition: slide ? undefined : "none",
             }}
           />
         )}

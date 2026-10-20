@@ -2,6 +2,14 @@
 /* Built by `npm run tokens` (runs before dev and build). */
 @import "../../../dist/tokens/web/tailwind.css";
 
+@view-transition {
+  navigation: auto;
+}
+
+[data-slot="site-header"] {
+  view-transition-name: site-header;
+}
+
 @source "../../../registry";
 /* Spec examples render on the component pages, so their classes (w-32, gap-md) must exist even when no component uses them. */
 @source "../../../components";
