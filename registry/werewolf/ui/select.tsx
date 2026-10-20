@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as SelectPrimitive from "@radix-ui/react-select"
-import { IconChevronDown, IconChevronUp, IconCheck } from "@tabler/icons-react"
+import { IconChevronDown, IconChevronUp, IconCheck, IconSelector } from "@tabler/icons-react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -11,15 +11,15 @@ import { cn } from "@/registry/werewolf/lib/utils"
 const selectTriggerVariants = cva(
   [
     "relative flex w-full min-w-0 items-center justify-between gap-sm",
-    "rounded-element border border-border-control bg-background-sunken font-sans text-input text-text-primary",
+    "rounded-element border border-border-strong bg-background-raised shadow-low font-sans text-input text-text-primary",
     // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
-    "transition-[color,background-color,border-color] duration-fast ease-standard",
-    "outline-hidden focus-visible:focus-ring",
+    "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
+    "outline-hidden hover:border-border-control focus-visible:border-focus-ring focus-visible:ring-4 focus-visible:ring-border",
     "data-placeholder:text-text-secondary",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
     // sm is 28px; the hit area keeps it a 44px target on touch without changing its look.
     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-    "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
+    "disabled:pointer-events-none disabled:border-dashed disabled:border-border-strong disabled:bg-transparent disabled:shadow-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
     "aria-invalid:border-border-danger",
   ],
   {
@@ -70,8 +70,14 @@ function Select({ ...props }: React.ComponentProps<typeof SelectPrimitive.Root>)
   return <SelectPrimitive.Root data-slot="select" {...props} />
 }
 
+// The primitive drops className, so the classes go on a wrapper: a long value ends in an ellipsis on one line instead
+// of wrapping inside a narrow trigger.
 function SelectValue({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Value>) {
-  return <SelectPrimitive.Value data-slot="select-value" className={cn("truncate", className)} {...props} />
+  return (
+    <span data-slot="select-value" className={cn("min-w-0 truncate", className)}>
+      <SelectPrimitive.Value {...props} />
+    </span>
+  )
 }
 
 type SelectTriggerProps = React.ComponentProps<typeof SelectPrimitive.Trigger> & VariantProps<typeof selectTriggerVariants>
@@ -87,7 +93,7 @@ function SelectTrigger({ className, size = "md", children, ...props }: SelectTri
       {children}
       <SelectPrimitive.Icon asChild>
         {/* DESIGN.md 9.1: 16px in sm, md and lg controls, 20px in xl. */}
-        <IconChevronDown size={size === "xl" ? 20 : 16} />
+        <IconSelector size={size === "xl" ? 20 : 16} />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )

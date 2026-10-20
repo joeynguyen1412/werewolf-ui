@@ -1,12 +1,14 @@
 {
   "name": "label",
-  "card": "Tên nhìn thấy của một control trong form, có thể kèm dấu bắt buộc hoặc ghi chú \"(optional)\", và button info tùy chọn kèm tooltip.",
-  "description": "Tên nhìn thấy của một control trong form: chữ medium 14px, giữ trên màn hình trong lúc người dùng gõ. Đánh dấu field bắt buộc bằng dấu sao danger, hoặc field không bắt buộc bằng \"(optional)\", có thể bắt đầu bằng icon trang trí, và có thể thêm button info kèm tooltip để trợ giúp thêm. Bên trong Field, dùng FieldLabel, vì FieldLabel tự trỏ tới control.",
+  "card": "Tên nhìn thấy của một control trong form, có thể kèm ghi chú Required hoặc Optional, và button info tùy chọn kèm tooltip.",
+  "description": "Tên nhìn thấy của một control trong form: chữ medium 14px, giữ trên màn hình trong lúc người dùng gõ. Đánh dấu field bắt buộc bằng ghi chú Required nhẹ ở cuối hàng, hoặc field không bắt buộc bằng Optional, có thể bắt đầu bằng icon trang trí, và có thể thêm button info kèm tooltip để trợ giúp thêm. Bên trong Field, dùng FieldLabel, vì FieldLabel tự trỏ tới control.",
   "props": {
     "htmlFor": "id của control mà label này đặt tên. FieldLabel gán id đó cho bạn.",
     "leadingIcon": "Icon Tabler trang trí trước label, size={16}. Ẩn khỏi trình đọc màn hình: văn bản label đặt tên cho field.",
-    "required": "Hiện một dấu sao danger sau văn bản. Cũng đặt required trên control. Không kết hợp được với optional.",
-    "optional": "Hiện \"(optional)\" sau văn bản, cho form mà hầu hết field là bắt buộc. Đánh dấu vài field bắt buộc hoặc vài field không bắt buộc, không đánh dấu cả hai.",
+    "required": "Hiện ghi chú Required ở cuối hàng. Cũng đặt required trên control. Không kết hợp được với optional.",
+    "optional": "Hiện ghi chú Optional ở cuối hàng, cho form mà hầu hết field là bắt buộc. Đánh dấu vài field bắt buộc hoặc vài field không bắt buộc, không đánh dấu cả hai.",
+    "requiredText": "Ghi chú Required, cho trang bằng ngôn ngữ khác.",
+    "optionalText": "Ghi chú Optional, cho trang bằng ngôn ngữ khác.",
     "disabled": "Làm mờ label cho khớp control disabled. Đặt data-disabled.",
     "tooltip": "Trợ giúp thêm phía sau button info sau label, chẳng hạn chỗ tìm một giá trị. Vài từ văn bản thường. Cần tooltipLabel.",
     "tooltipLabel": "Tên của button info, có tên field trong đó: About API keys. Bắt buộc khi có tooltip."
@@ -15,10 +17,10 @@
     "label": "Tên của field, theo sentence case và không có dấu hai chấm: Email, Project name."
   },
   "anatomy": {
-    "root": "Phần tử label: chữ primary medium 14px, dấu đánh dấu ngay sau với một khoảng nhỏ. Khi có tooltip, root là một hàng chứa label và button info.",
+    "root": "Phần tử label: chữ primary medium 14px. Ghi chú Required hoặc Optional nằm ở cuối hàng. Khi có tooltip, root là một hàng chứa label và button info.",
     "icon": "Icon Tabler trang trí tùy chọn trước văn bản, 16px, màu icon secondary, ngang với dòng đầu. Ẩn khỏi trình đọc màn hình.",
-    "marker": "Dấu sao bắt buộc màu đỏ danger, ẩn khỏi trình đọc màn hình. Hình, không phải màu, mang ý nghĩa.",
-    "optional": "\"(optional)\" với weight regular và chữ secondary.",
+    "marker": "Ghi chú Required: chữ tertiary regular 12px ở cuối hàng (ms-auto), ẩn khỏi trình đọc màn hình.",
+    "optional": "Ghi chú Optional: cùng kiểu chữ nhẹ với Required, được đọc cùng label.",
     "info": "Button info tùy chọn sau label: vòng tròn 20px quanh icon info Tabler 16px, màu icon secondary, overlay hover và pressed trung tính, vòng focus. Mở tooltip.",
     "hitArea": "::before trong suốt, căn giữa trên button info, không bao giờ nhỏ hơn size-target-min (24px với chuột, 44px trên cảm ứng)."
   },
@@ -55,8 +57,8 @@
     ],
     "notes": [
       "htmlFor phải khớp id của control, nên nhấn lên label đưa focus vào control và trình đọc màn hình đọc label như tên của control. Bên trong Field, FieldLabel gán htmlFor.",
-      "Dấu sao bắt buộc là một hình, nên không bao giờ dựa vào màu, và bị ẩn khỏi trình đọc màn hình. Cũng đặt required trên control: đó là thứ trình đọc màn hình thông báo.",
-      "\"(optional)\" nằm trong accessible name, vì không có thuộc tính nào cho biết field là optional.",
+      "Ghi chú Required là chữ, nên không bao giờ dựa vào màu, và bị ẩn khỏi trình đọc màn hình. Cũng đặt required trên control: đó là thứ trình đọc màn hình thông báo.",
+      "Ghi chú Optional nằm trong accessible name, vì không có thuộc tính nào cho biết field là optional.",
       "placeholder không phải là label: nó biến mất ngay khi người dùng gõ.",
       "Button info nằm ngoài phần tử label, nên tên của button không bao giờ thành một phần tên của control. type bắt buộc tooltipLabel khi có tooltip, và label nên gồm field: About API keys.",
       "Tooltip mở khi hover và focus, và một lần nhấn bật tắt tooltip, nên cũng hoạt động trên màn hình cảm ứng. Văn bản của tooltip được đọc như mô tả của button.",
@@ -69,7 +71,7 @@
     },
     {
       "title": "Bắt buộc",
-      "description": "Dấu sao dành cho người dùng nhìn thấy màn hình; required trên input là thứ trình đọc màn hình thông báo."
+      "description": "Ghi chú Required dành cho người dùng nhìn thấy màn hình; required trên input là thứ trình đọc màn hình thông báo."
     },
     {
       "title": "Không bắt buộc"

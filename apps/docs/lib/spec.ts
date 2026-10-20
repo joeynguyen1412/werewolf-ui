@@ -110,6 +110,11 @@ const PART_VARIANT: Record<string, string> = {
   // Input with an icon: the wrapper that draws the field box, and the icons inside it (classes land on the wrapper).
   group: "",
   groupIcon: "[&_svg]:",
+  // Input: the leadingText or trailingText segment. Textarea: the character count under the text.
+  addon: "",
+  count: "",
+  // RadioGroup card: the tile around an option's row.
+  tile: "",
   // Token: the remove button after the label.
   remove: "",
   // Select: the heading of a group of options, and the line between groups.
@@ -191,6 +196,8 @@ const PART_VARIANT: Record<string, string> = {
 // Parts drawn by a wrapper around a native control. The control's state shows on the wrapper through :has(), so
 // focus-visible on the input inside becomes has-focus-visible: on the group.
 const WRAPPER_PARTS = new Set(["group", "groupIcon"])
+// Hover reaches the wrapper itself: a pointer over the input or the icon also hovers the group, so no :has() is needed.
+const SELF_STATES = new Set(["hover"])
 
 // Properties that move things. They only apply when the user has not asked for reduced motion.
 // animation-duration: a loop (the Skeleton pulse) does not run at all under reduced motion.
@@ -227,6 +234,9 @@ export function utilityFor(property: string, token: string): string {
       return `gloss-on-${strip(token, "color-overlay-highlight-on-")}`
     case "gloss-shade":
       return `gloss-on-${strip(token, "color-overlay-shade-on-")}`
+    // A ring-1 edge drawn as a shadow (raised Button), or the ring-4 halo of a focused field.
+    case "ring-color":
+      return `ring-${strip(token, "color-")}`
     // The focus ring is one utility made of three tokens.
     case "ring-offset-color":
       return `[--ring-offset-color:var(--${token})]`
@@ -365,7 +375,7 @@ export function classFor({
       ? native
       : stateAttribute
       ? `${part === "root" || PART_VARIANT[part] !== "" || STATE_OWNER_PARTS.has(part) ? "" : "in-"}${stateAttribute}:`
-      : states.map((s) => `${WRAPPER_PARTS.has(part) ? "has-" : ""}${STATE_VARIANT[s]}`).join("")
+      : states.map((s) => `${WRAPPER_PARTS.has(part) && !SELF_STATES.has(s) ? "has-" : ""}${STATE_VARIANT[s]}`).join("")
   return `${motion}${stateVariant}${PART_VARIANT[part]}${utilityFor(property, token)}`
 }
 

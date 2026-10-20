@@ -8,12 +8,13 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { LabelRow } from "@/registry/werewolf/ui/label"
 
 // Token bindings mirror components/switch.spec.json. A track with a thumb that slides to the end when on. Off: the
-// control border on the sunken fill; on: the accent. The thumb is bg-current, so it takes the track's icon color:
-// secondary on the sunken fill, on-accent on the accent, disabled when disabled. A bg- class can't take an icon token.
+// gray solid, which holds 3:1 on page and surface in both modes; on: the accent. The thumb is a raised knob with a low
+// shadow in both states. Disabled, the thumb is bg-current and takes the track's icon-disabled color, since a bg- class
+// can't take an icon token.
 const switchCva = cva(
   [
     "relative inline-flex shrink-0 items-center",
-    "rounded-full border border-border-control bg-background-sunken text-icon-secondary",
+    "rounded-full border border-transparent bg-gray",
     // Hit area: a transparent ::before, never shorter than size-target-min (24px on mouse, 44px on touch).
     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
     // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
@@ -21,9 +22,9 @@ const switchCva = cva(
     "outline-hidden focus-visible:focus-ring",
     "hover:overlay-hover active:overlay-pressed",
     "aria-invalid:border-border-danger",
-    "aria-checked:border-transparent aria-checked:bg-accent aria-checked:text-icon-on-accent aria-checked:hover:overlay-hover-on-accent aria-checked:active:overlay-pressed-on-accent",
+    "aria-checked:bg-accent aria-checked:hover:overlay-hover-on-accent aria-checked:active:overlay-pressed-on-accent",
     "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-icon-disabled",
-    "aria-checked:disabled:bg-background-disabled aria-checked:disabled:text-icon-disabled",
+    "aria-checked:disabled:bg-background-disabled",
   ],
   {
     variants: {
@@ -51,7 +52,7 @@ const switchVariants = (...args: Parameters<typeof switchCva>) => cn(switchCva(.
 // not at all under prefers-reduced-motion. In a right-to-left page it starts at the right and travels left.
 const switchThumbCva = cva(
   [
-    "pointer-events-none block rounded-full bg-current motion-safe:transition-transform motion-safe:duration-fast motion-safe:ease-standard",
+    "pointer-events-none block rounded-full bg-background-raised shadow-low data-disabled:bg-current data-disabled:shadow-none motion-safe:transition-transform motion-safe:duration-fast motion-safe:ease-standard",
     "translate-x-[calc(var(--spacing-xs)/2)] rtl:-translate-x-[calc(var(--spacing-xs)/2)]",
   ],
   {

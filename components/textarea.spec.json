@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "textarea",
   "title": "Textarea",
-  "description": "Text field over several lines, for a description, a comment or a message. Input's field box: the same sunken fill, control border, 14px text (16px on touch) and states, with container corners that stay finite in the pill preset. One line plus its padding matches the Input height of the same size.",
+  "description": "Text field over several lines, for a description, a comment or a message. Input's field box: the same raised fill, light edge, 14px text (16px on touch) and states, with container corners that stay finite in the pill preset. One line plus its padding matches the Input height of the same size.",
   "status": "draft",
   "element": "textarea",
   "a11y": {
@@ -26,8 +26,10 @@
     ]
   },
   "anatomy": {
-    "root": "The textarea element: sunken fill, control border, radius-container, 14px text at body leading (16px on touch, so iOS doesn't zoom). Never shorter than size-element-* of its size.",
-    "placeholder": "Hint text shown when the value is empty. Colored with text-secondary, so it reaches 4.5:1 on the sunken fill."
+    "root": "The textarea element: raised fill, light edge, radius-container, 14px text at body leading (16px on touch, so iOS doesn't zoom). Never shorter than size-element-* of its size.",
+    "placeholder": "Hint text shown when the value is empty. Colored with text-secondary, so it reaches 4.5:1 on the raised fill.",
+    "group": "The field box when showCount is set: a wrapper with the textarea's fill, border, radius and padding, showing its focus, disabled look and danger border through :has(). className lands here.",
+    "count": "The character count at the bottom end of the group, in mono xs text-tertiary with tabular figures."
   },
   "props": {
     "size": {
@@ -65,19 +67,33 @@
       "type": "boolean",
       "default": false,
       "description": "Can be focused, scrolled and copied, but not edited. Same look as an editable textarea."
+    },
+    "maxLength": {
+      "type": "number",
+      "description": "Native limit on the number of characters. With showCount, the count reads 34 / 160."
+    },
+    "showCount": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shows the number of characters typed at the bottom end of the field, out of maxLength when it is set. The textarea is described by the count; a screen reader hears the characters left only near the limit, once typing pauses."
+    },
+    "countLabel": {
+      "type": "function",
+      "description": "What a screen reader hears near the limit, given the characters left. Defaults to \"12 characters left\"; pass a translated function on a page in another language."
     }
   },
   "states": [
     "default",
     "focus-visible",
     "disabled",
-    "invalid"
+    "invalid",
+    "hover"
   ],
   "tokens": {
     "base": {
       "root": {
-        "background-color": "color-background-sunken",
-        "border-color": "color-border-control",
+        "background-color": "color-background-raised",
+        "border-color": "color-border-strong",
         "border-radius": "radius-container",
         "border-width": "border-width",
         "color": "color-text-primary",
@@ -85,10 +101,29 @@
         "font-size": "font-size-input",
         "line-height": "body-leading",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard"
+        "transition-timing-function": "ease-standard",
+        "box-shadow": "shadow-low"
       },
       "placeholder": {
         "color": "color-text-secondary"
+      },
+      "group": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border-strong",
+        "border-radius": "radius-container",
+        "border-width": "border-width",
+        "color": "color-text-primary",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "line-height": "body-leading",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard",
+        "box-shadow": "shadow-low"
+      },
+      "count": {
+        "font-family": "font-family-mono",
+        "font-size": "font-size-xs",
+        "color": "color-text-tertiary"
       }
     },
     "variants": {
@@ -98,11 +133,19 @@
             "min-height": "size-element-sm",
             "padding-inline": "spacing-md",
             "padding-block": "spacing-xs"
+          },
+          "group": {
+            "padding-inline": "spacing-md",
+            "padding-block": "spacing-xs"
           }
         },
         "md": {
           "root": {
             "min-height": "size-element-md",
+            "padding-inline": "spacing-md",
+            "padding-block": "spacing-xs"
+          },
+          "group": {
             "padding-inline": "spacing-md",
             "padding-block": "spacing-xs"
           }
@@ -112,11 +155,19 @@
             "min-height": "size-element-lg",
             "padding-inline": "spacing-md",
             "padding-block": "spacing-sm"
+          },
+          "group": {
+            "padding-inline": "spacing-md",
+            "padding-block": "spacing-sm"
           }
         },
         "xl": {
           "root": {
             "min-height": "size-element-xl",
+            "padding-inline": "spacing-lg",
+            "padding-block": "spacing-md"
+          },
+          "group": {
             "padding-inline": "spacing-lg",
             "padding-block": "spacing-md"
           }
@@ -126,20 +177,38 @@
     "states": {
       "focus-visible": {
         "root": {
-          "outline-color": "color-focus-ring",
-          "outline-width": "outline-width-focus-ring",
-          "outline-offset": "outline-offset-focus-ring"
+          "border-color": "color-focus-ring",
+          "ring-color": "color-border"
+        },
+        "group": {
+          "border-color": "color-focus-ring",
+          "ring-color": "color-border"
         }
       },
       "disabled": {
         "root": {
-          "background-color": "color-background-disabled",
-          "color": "color-text-disabled"
+          "color": "color-text-disabled",
+          "border-color": "color-border-strong"
+        },
+        "group": {
+          "color": "color-text-disabled",
+          "border-color": "color-border-strong"
         }
       },
       "invalid": {
         "root": {
           "border-color": "color-border-danger"
+        },
+        "group": {
+          "border-color": "color-border-danger"
+        }
+      },
+      "hover": {
+        "root": {
+          "border-color": "color-border-control"
+        },
+        "group": {
+          "border-color": "color-border-control"
         }
       }
     }
@@ -174,6 +243,11 @@
     {
       "title": "Disabled",
       "code": "<Field className=\"w-full max-w-md\" disabled>\n  <FieldLabel>Notes</FieldLabel>\n  <FieldControl>\n    <Textarea defaultValue=\"Archived projects can't be edited.\" />\n  </FieldControl>\n</Field>"
+    },
+    {
+      "title": "With a character count",
+      "description": "maxLength sets the limit; showCount shows it inside the field.",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"bio\" className=\"text-sm text-text-primary\">Bio</label>\n  <Textarea id=\"bio\" maxLength={160} showCount defaultValue=\"Product designer building Werewolf.\" />\n</div>"
     }
   ]
 }

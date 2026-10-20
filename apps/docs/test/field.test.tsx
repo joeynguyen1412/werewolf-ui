@@ -82,7 +82,7 @@ describe("Field on the server", () => {
     const error = partId(out, "field-error")
     expect(attr(out, "input", "aria-invalid")).toBe("true")
     expect(attr(out, "input", "aria-describedby")).toBe(`${partId(out, "field-description")} ${error}`)
-    expect(out).toContain(`<p data-slot="field-error" id="${error}" class="${fieldErrorClassName}">Enter an email like you@example.com.</p>`)
+    expect(out).toMatch(new RegExp(`<p data-slot="field-error" id="${error}" class="${fieldErrorClassName}"><span data-slot="field-error-icon" aria-hidden="true"[^>]*><svg[^]*</span><span>Enter an email like you@example.com.</span></p>`))
     expect(attr(out, "div", "data-invalid")).toBe("")
   })
 
@@ -129,8 +129,8 @@ describe("Field on the server", () => {
           </FieldControl>
         </Field>
       )
-    expect(optional(false)).toContain("(optional)")
-    expect(optional(true)).not.toContain("(optional)")
+    expect(optional(false)).toContain(">Optional</span>")
+    expect(optional(true)).not.toContain(">Optional</span>")
     expect(optional(true)).toContain("label-marker")
   })
 

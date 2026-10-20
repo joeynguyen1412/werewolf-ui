@@ -65,7 +65,7 @@
     },
     {
       "title": "Bắt buộc",
-      "description": "Không gửi được form cho đến khi ô bật. Dấu sao nằm trên label; required trên ô là thứ trình đọc màn hình thông báo."
+      "description": "Không gửi được form cho đến khi ô bật. Ghi chú Required nằm trên label; required trên ô là thứ trình đọc màn hình thông báo."
     },
     {
       "title": "Bật một phần",

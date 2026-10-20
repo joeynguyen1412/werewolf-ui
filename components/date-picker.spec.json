@@ -122,7 +122,8 @@
     "default",
     "focus-visible",
     "disabled",
-    "invalid"
+    "invalid",
+    "hover"
   ],
   "tokens": {
     "base": {
@@ -131,13 +132,14 @@
         "padding-inline": "spacing-md",
         "gap": "spacing-sm",
         "border-radius": "radius-element",
-        "border-color": "color-border-control",
-        "background-color": "color-background-sunken",
+        "border-color": "color-border-strong",
+        "background-color": "color-background-raised",
         "color": "color-text-primary",
         "font-family": "font-family-sans",
         "font-size": "font-size-input",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard"
+        "transition-timing-function": "ease-standard",
+        "box-shadow": "shadow-low"
       },
       "icon": {
         "color": "color-icon-secondary"
@@ -146,15 +148,14 @@
     "states": {
       "focus-visible": {
         "root": {
-          "outline-color": "color-focus-ring",
-          "outline-width": "outline-width-focus-ring",
-          "outline-offset": "outline-offset-focus-ring"
+          "border-color": "color-focus-ring",
+          "ring-color": "color-border"
         }
       },
       "disabled": {
         "root": {
-          "background-color": "color-background-disabled",
-          "color": "color-text-disabled"
+          "color": "color-text-disabled",
+          "border-color": "color-border-strong"
         },
         "icon": {
           "color": "color-icon-disabled"
@@ -163,6 +164,11 @@
       "invalid": {
         "root": {
           "border-color": "color-border-danger"
+        }
+      },
+      "hover": {
+        "root": {
+          "border-color": "color-border-control"
         }
       }
     }

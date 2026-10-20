@@ -40,7 +40,7 @@ describe("Button", () => {
     expect(out).toMatch(/^<a /)
     expect(out).toContain('href="/docs"')
     expect(out).not.toContain("type=")
-    expect(classesOf(out).has("bg-background-surface")).toBe(true)
+    expect(classesOf(out).has("bg-background-raised")).toBe(true)
   })
 
   test("className overrides the conflicting class instead of stacking", () => {
@@ -88,12 +88,14 @@ describe("Button", () => {
     expect(sizes.map((size) => pick(size, /^gap-/))).toEqual([["gap-xs"], ["gap-sm"], ["gap-sm"], ["gap-sm"]])
   })
 
-  test("ghost has no fill or border, neutral text, and the neutral overlays", () => {
+  test("ghost has no fill or border, secondary text that rises to primary on hover, and the neutral overlays", () => {
     const classes = new Set(buttonVariants({ variant: "ghost" }).split(/\s+/))
     expect(classes.has("bg-transparent")).toBe(true)
     expect(classes.has("border-transparent")).toBe(true)
-    expect(classes.has("text-text-primary")).toBe(true)
-    expect(classes.has("[&_svg]:text-icon-primary")).toBe(true)
+    expect(classes.has("text-text-secondary")).toBe(true)
+    expect(classes.has("[&_svg]:text-icon-secondary")).toBe(true)
+    expect(classes.has("hover:text-text-primary")).toBe(true)
+    expect(classes.has("hover:[&_svg]:text-icon-primary")).toBe(true)
     expect(classes.has("hover:overlay-hover")).toBe(true)
     expect(classes.has("active:overlay-pressed")).toBe(true)
     expect([...classes].some((c) => /overlay-(hover|pressed)-on-/.test(c))).toBe(false)

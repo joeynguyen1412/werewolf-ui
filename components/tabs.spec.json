@@ -234,14 +234,8 @@
       }
     },
     "states": {
-      "hover": {
-        "trigger": {
-          "overlay": "color-overlay-hover"
-        }
-      },
       "pressed": {
         "trigger": {
-          "overlay": "color-overlay-pressed",
           "scale": "scale-pressed"
         }
       },
@@ -277,6 +271,16 @@
     "variantStates": {
       "variant": {
         "underline": {
+          "hover": {
+            "trigger": {
+              "overlay": "color-overlay-hover"
+            }
+          },
+          "pressed": {
+            "trigger": {
+              "overlay": "color-overlay-pressed"
+            }
+          },
           "selected": {
             "mark": {
               "background-color": "color-accent"
@@ -284,6 +288,14 @@
           }
         },
         "segmented": {
+          "hover": {
+            "trigger": {
+              "color": "color-text-primary"
+            },
+            "icon": {
+              "color": "color-icon-primary"
+            }
+          },
           "selected": {
             "mark": {
               "background-color": "color-background-raised",

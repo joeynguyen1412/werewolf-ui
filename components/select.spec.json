@@ -150,13 +150,14 @@
     "focus-visible",
     "highlighted",
     "disabled",
-    "invalid"
+    "invalid",
+    "hover"
   ],
   "tokens": {
     "base": {
       "trigger": {
-        "background-color": "color-background-sunken",
-        "border-color": "color-border-control",
+        "background-color": "color-background-raised",
+        "border-color": "color-border-strong",
         "border-width": "border-width",
         "border-radius": "radius-element",
         "color": "color-text-primary",
@@ -164,7 +165,8 @@
         "font-size": "font-size-input",
         "gap": "spacing-sm",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard"
+        "transition-timing-function": "ease-standard",
+        "box-shadow": "shadow-low"
       },
       "icon": {
         "color": "color-icon-secondary"
@@ -249,9 +251,8 @@
       },
       "focus-visible": {
         "trigger": {
-          "outline-color": "color-focus-ring",
-          "outline-width": "outline-width-focus-ring",
-          "outline-offset": "outline-offset-focus-ring"
+          "border-color": "color-focus-ring",
+          "ring-color": "color-border"
         }
       },
       "highlighted": {
@@ -261,8 +262,8 @@
       },
       "disabled": {
         "trigger": {
-          "background-color": "color-background-disabled",
-          "color": "color-text-disabled"
+          "color": "color-text-disabled",
+          "border-color": "color-border-strong"
         },
         "icon": {
           "color": "color-icon-disabled"
@@ -271,6 +272,11 @@
       "invalid": {
         "trigger": {
           "border-color": "color-border-danger"
+        }
+      },
+      "hover": {
+        "trigger": {
+          "border-color": "color-border-control"
         }
       }
     }

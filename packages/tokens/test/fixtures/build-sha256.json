@@ -8,7 +8,7 @@
     "json/light.json": "35644fbcd307d35cf2b65ed4a77dcae2514fccbf79cabd41ba48bc75a4fb7cdb",
     "web/dark.css": "c2595002457f5ae0373ba0e7f26ddaa76630eed45652fcee9001c60b64d5db5d",
     "web/light.css": "b0ba89dde189f416379110983f7dd8f2b0fe14a94a80a4affe41ef0798d3d019",
-    "web/tailwind.css": "d236988991bcb9fff1ae657872aca82af8185ea314c7858df7d539ed37b55d44",
+    "web/tailwind.css": "a8f9223544356652f8da6fbec704b6f3b12bfceffb7b96e0895c106215d877de",
     "web/werewolf.css": "abfcbf0084865ced62ca6fe982c17505e1bae0f31cbffd07b50eb10642fa00c1"
   },
   "violet": {
@@ -20,7 +20,7 @@
     "json/light.json": "22a20477d019f44098e6ac8fb55350deb490246d4640ada00f119b33373f60e0",
     "web/dark.css": "cf3353c8ab09e1c24811e794863d25b0905739e6c96be63cb952ce467bdb785e",
     "web/light.css": "143633ec59ff2646af0677d7d4c3266dfb54812f7c0341ac9c887b9ee8595c1b",
-    "web/tailwind.css": "26cbd535cc19f0a5142160316b908db37e4e7a7b917e9c2af933f1d5941fd20a",
+    "web/tailwind.css": "b187412e9f70cdad61856f6a531820c1b063d8c694c2e8878d082791d313c8c5",
     "web/werewolf.css": "284eb32de072b7d1bc24affc0d940aac6544b3acf6452f3124be83282ac5faa6"
   }
 }

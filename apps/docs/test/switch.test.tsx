@@ -60,10 +60,13 @@ describe("Switch markup", () => {
     expect(out).toContain(`id="${described}" class="${labelDescriptionClassName}">When someone mentions you.</p>`)
   })
 
-  test("the thumb is bg-current, so it takes the track's icon color: secondary off, on-accent on, disabled", () => {
-    expect(switchThumbVariants().split(" ")).toContain("bg-current")
+  test("a raised thumb on a gray track, the accent when on; disabled, the thumb takes the track's icon-disabled color", () => {
+    const thumb = switchThumbVariants().split(" ")
+    for (const c of ["bg-background-raised", "shadow-low", "data-disabled:bg-current", "data-disabled:shadow-none"]) {
+      expect(thumb, c).toContain(c)
+    }
     const track = switchVariants().split(" ")
-    for (const c of ["text-icon-secondary", "aria-checked:text-icon-on-accent", "disabled:text-icon-disabled", "aria-checked:disabled:text-icon-disabled"]) {
+    for (const c of ["bg-gray", "aria-checked:bg-accent", "disabled:bg-background-disabled", "disabled:text-icon-disabled"]) {
       expect(track, c).toContain(c)
     }
   })
@@ -245,6 +248,7 @@ describe("Switch matches components/switch.spec.json", () => {
     const track = classesOf(out, "switch")
     const byPart: Record<string, Set<string>> = {
       root: track,
+      thumb: classesOf(out, "switch-thumb"),
       hitArea: track,
       row: classesOf(out, "label-row"),
       label: classesOfTag(out, "label"),

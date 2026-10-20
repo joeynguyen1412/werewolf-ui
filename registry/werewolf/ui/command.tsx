@@ -9,8 +9,8 @@ import { Kbd } from "@/registry/werewolf/ui/kbd"
 
 const commandClassName = "flex w-full flex-col gap-sm rounded-container border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xs font-sans text-text-primary"
 const commandInputClassName = [
-  "h-element-md w-full rounded-element border border-border-control bg-background-sunken px-md text-input text-text-primary",
-  "placeholder:text-text-secondary outline-hidden focus-visible:focus-ring",
+  "h-element-md w-full rounded-element border border-border-strong bg-background-raised shadow-low px-md text-input text-text-primary transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
+  "placeholder:text-text-secondary outline-hidden hover:border-border-control focus-visible:border-focus-ring focus-visible:ring-4 focus-visible:ring-border",
 ].join(" ")
 const commandItemClassName = cn(comboboxItemClassName, "justify-start [&_svg]:shrink-0 [&_svg]:text-icon-primary data-disabled:[&_svg]:text-icon-disabled")
 const commandShortcutClassName = "ms-auto shrink-0"

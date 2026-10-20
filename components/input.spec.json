@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "input",
   "title": "Input",
-  "description": "A single-line text field on a sunken fill, in four sizes, with an optional decorative icon before or after the text. Text is 16px on touch screens so iOS Safari doesn't zoom in on focus.",
+  "description": "A single-line text field on a raised fill, in four sizes, with an optional decorative icon or fixed text before or after the value. Text is 16px on touch screens so iOS Safari doesn't zoom in on focus.",
   "status": "draft",
   "element": "input",
   "a11y": {
@@ -23,9 +23,10 @@
   },
   "anatomy": {
     "root": "The input element. Alone, it is the field box. With an icon it fills the group and draws no box of its own.",
-    "placeholder": "Hint text shown when the value is empty. Colored with text-secondary, so it reaches 4.5:1 on the sunken fill.",
-    "group": "The field box when leadingIcon or trailingIcon is set: a wrapper with the same fill, border, radius and height as the input alone. It shows the input's focus ring, disabled look and danger border through :has(). className lands here.",
-    "groupIcon": "The leading or trailing icon inside the group. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1). Decorative."
+    "placeholder": "Hint text shown when the value is empty. Colored with text-secondary, so it reaches 4.5:1 on the raised fill.",
+    "group": "The field box when an icon or fixed text is set: a wrapper with the same fill, border, radius and height as the input alone. It shows the input's focus, disabled look and danger border through :has(). className lands here.",
+    "groupIcon": "The leading or trailing icon inside the group. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1). Decorative.",
+    "addon": "The leadingText or trailingText segment: sunken fill, text-secondary, a border-border line on the side that faces the value, edge to edge in the group."
   },
   "props": {
     "size": {
@@ -58,86 +59,123 @@
     "trailingIcon": {
       "type": "node",
       "description": "Decorative Tabler icon after the text, such as a lock on a readonly value. Same size rule as leadingIcon. Not for buttons: a clear or show-password button is planned as its own prop."
+    },
+    "leadingText": {
+      "type": "node",
+      "description": "Fixed text joined to the start of the field, such as https://, a domain or a currency. Drawn as a sunken segment split from the value by a line; the input is described by it, so a screen reader reads it with the field."
+    },
+    "trailingText": {
+      "type": "node",
+      "description": "Fixed text joined to the end of the field, such as a unit (kg, %) or a domain (.com). Same look and reading as leadingText."
     }
   },
   "slots": {
     "value": { "description": "Controlled or uncontrolled text value." }
   },
-  "states": ["default", "focus-visible", "disabled", "invalid"],
+  "states": ["default", "focus-visible", "disabled", "invalid", "hover"],
   "tokens": {
     "base": {
       "root": {
-        "background-color": "color-background-sunken",
-        "border-color": "color-border-control",
+        "background-color": "color-background-raised",
+        "border-color": "color-border-strong",
         "border-radius": "radius-element",
         "border-width": "border-width",
         "color": "color-text-primary",
         "font-family": "font-family-sans",
         "font-size": "font-size-input",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard"
+        "transition-timing-function": "ease-standard",
+        "box-shadow": "shadow-low"
       },
       "placeholder": { "color": "color-text-secondary" },
       "group": {
-        "background-color": "color-background-sunken",
-        "border-color": "color-border-control",
+        "background-color": "color-background-raised",
+        "border-color": "color-border-strong",
         "border-radius": "radius-element",
         "border-width": "border-width",
         "color": "color-text-primary",
         "font-family": "font-family-sans",
         "font-size": "font-size-input",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard"
+        "transition-timing-function": "ease-standard",
+        "box-shadow": "shadow-low"
       },
-      "groupIcon": { "color": "color-icon-secondary" }
+      "groupIcon": { "color": "color-icon-secondary" },
+      "addon": {
+        "background-color": "color-background-sunken",
+        "color": "color-text-secondary",
+        "border-color": "color-border",
+        "border-inline-start-width": "border-width",
+        "border-inline-end-width": "border-width",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input"
+      }
     },
     "variants": {
       "size": {
         "sm": {
           "root": { "height": "size-element-sm", "padding-inline": "spacing-md" },
-          "group": { "height": "size-element-sm", "padding-inline": "spacing-md", "gap": "spacing-xs" }
+          "group": { "height": "size-element-sm", "padding-inline": "spacing-md", "gap": "spacing-xs" },
+          "addon": {
+            "padding-inline": "spacing-sm"
+          }
         },
         "md": {
           "root": { "height": "size-element-md", "padding-inline": "spacing-md" },
-          "group": { "height": "size-element-md", "padding-inline": "spacing-md", "gap": "spacing-sm" }
+          "group": { "height": "size-element-md", "padding-inline": "spacing-md", "gap": "spacing-sm" },
+          "addon": {
+            "padding-inline": "spacing-sm"
+          }
         },
         "lg": {
           "root": { "height": "size-element-lg", "padding-inline": "spacing-md" },
-          "group": { "height": "size-element-lg", "padding-inline": "spacing-md", "gap": "spacing-sm" }
+          "group": { "height": "size-element-lg", "padding-inline": "spacing-md", "gap": "spacing-sm" },
+          "addon": {
+            "padding-inline": "spacing-md"
+          }
         },
         "xl": {
           "root": { "height": "size-element-xl", "padding-inline": "spacing-lg" },
-          "group": { "height": "size-element-xl", "padding-inline": "spacing-lg", "gap": "spacing-sm" }
+          "group": { "height": "size-element-xl", "padding-inline": "spacing-lg", "gap": "spacing-sm" },
+          "addon": {
+            "padding-inline": "spacing-lg"
+          }
         }
       }
     },
     "states": {
       "focus-visible": {
         "root": {
-          "outline-color": "color-focus-ring",
-          "outline-width": "outline-width-focus-ring",
-          "outline-offset": "outline-offset-focus-ring"
+          "border-color": "color-focus-ring",
+          "ring-color": "color-border"
         },
         "group": {
-          "outline-color": "color-focus-ring",
-          "outline-width": "outline-width-focus-ring",
-          "outline-offset": "outline-offset-focus-ring"
+          "border-color": "color-focus-ring",
+          "ring-color": "color-border"
         }
       },
       "disabled": {
         "root": {
-          "background-color": "color-background-disabled",
-          "color": "color-text-disabled"
+          "color": "color-text-disabled",
+          "border-color": "color-border-strong"
         },
         "group": {
-          "background-color": "color-background-disabled",
-          "color": "color-text-disabled"
+          "color": "color-text-disabled",
+          "border-color": "color-border-strong"
         },
         "groupIcon": { "color": "color-icon-disabled" }
       },
       "invalid": {
         "root": { "border-color": "color-border-danger" },
         "group": { "border-color": "color-border-danger" }
+      },
+      "hover": {
+        "root": {
+          "border-color": "color-border-control"
+        },
+        "group": {
+          "border-color": "color-border-control"
+        }
       }
     }
   },
@@ -147,9 +185,10 @@
       "Match the input size to the button next to it: md in forms, sm only in dense mouse-first UI (table filters, toolbars), lg or xl for the single main field of a screen (search hero, sign-in on mobile).",
       "Invalid: aria-invalid=\"true\", the danger border, plus error text in color-text-danger linked with aria-describedby. Never color alone.",
       "Readonly: native readOnly, same look as default, still focusable with the focus ring. Use it for values the user can copy but not edit (API key, generated URL).",
-      "Keep the danger border while focused; the focus ring is drawn outside it.",
+      "Keep the danger border while focused; the halo is drawn outside it.",
       "Use leadingIcon for an icon that says what kind of value goes in: a magnifying glass for search, an envelope for email.",
-      "Pass the icon with size and that match the input size: 16 in sm, md and lg, 20 in xl."
+      "Pass the icon with size and that match the input size: 16 in sm, md and lg, 20 in xl.",
+      "Use leadingText or trailingText for a fixed part of the value the user does not type: https://, a currency, a unit. Keep it short, one word or symbol."
     ],
     "dont": [
       "Don't use placeholder as the label or for required info; it disappears on typing.",
@@ -170,6 +209,11 @@
       "title": "With an icon",
       "description": "The icon is decorative; the visible label names the field.",
       "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"search-files\" className=\"text-sm text-text-primary\">Search files</label>\n  <Input id=\"search-files\" type=\"search\" placeholder=\"Name or extension\" leadingIcon={<IconSearch size={16} />} />\n</div>"
+    },
+    {
+      "title": "With fixed text",
+      "description": "The fixed text is part of the value's meaning, so the input is described by it.",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-md\">\n  <div className=\"flex w-full max-w-sm flex-col gap-xs\">\n    <label htmlFor=\"workspace-url\" className=\"text-sm text-text-primary\">Workspace URL</label>\n    <Input id=\"workspace-url\" leadingText=\"werewolf.dev/\" defaultValue=\"acme\" />\n  </div>\n  <div className=\"flex w-full max-w-sm flex-col gap-xs\">\n    <label htmlFor=\"weight\" className=\"text-sm text-text-primary\">Weight</label>\n    <Input id=\"weight\" type=\"number\" inputMode=\"decimal\" trailingText=\"kg\" defaultValue=\"12\" />\n  </div>\n</div>"
     },
     {
       "title": "Disabled",

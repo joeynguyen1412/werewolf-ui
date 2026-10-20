@@ -6,7 +6,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { buttonVariants } from "@/registry/werewolf/ui/button"
 
 // Token bindings mirror components/pagination.spec.json. Page links look like sm Buttons: ghost for every page,
-// secondary (border and surface fill) for the current one, so it stands out by more than color.
+// secondary (raised fill, low shadow and ring edge) for the current one, so it stands out by more than color.
 const paginationContentClassName = "flex flex-wrap items-center gap-xs"
 
 const paginationLinkClassName = "min-w-(--size-element-sm) px-sm tabular-nums"

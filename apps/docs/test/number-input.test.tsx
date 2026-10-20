@@ -291,7 +291,7 @@ describe("NumberInput matches components/number-input.spec.json", () => {
       return new Set<string>()
     }
     const alias = (binding: ReturnType<typeof bindingsFor>[number]) => {
-      if (binding.part === "root" && binding.state === "focus-visible") return "has-focus-visible:focus-ring"
+      if (binding.part === "root" && binding.state === "focus-visible") return binding.className.replace("focus-visible:", "has-focus-visible:")
       if (binding.part === "root" && binding.state === "disabled") return binding.property === "background-color"
         ? "has-disabled:bg-background-disabled"
         : "has-disabled:text-text-disabled"

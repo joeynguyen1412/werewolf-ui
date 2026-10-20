@@ -86,7 +86,7 @@ Example values: violet fixture, dark / light.
 | `color-background-page` | App canvas, the bottom layer | `#0a0a0c` | `#ffffff` |
 | `color-background-surface` | Cards, panels, table rows | `#111113` | `#fafafd` |
 | `color-background-raised` | Popovers, menus, dropdowns, toasts | `#18181b` | `#ffffff` |
-| `color-background-sunken` | Inputs, wells, code blocks | `#060607` | `#f4f4f7` |
+| `color-background-sunken` | Wells, code blocks, the segmented Tabs track | `#060607` | `#f4f4f7` |
 | `color-background-inverse` | Inverted surfaces such as tooltips | `#f5f5f8` | `#171719` |
 | `color-text-primary` | Body text and headings | `#f5f5f8` | `#171719` |
 | `color-text-secondary` | Supporting text, descriptions | `#a4a4a8` | `#5d5d60` |
@@ -96,8 +96,8 @@ Example values: violet fixture, dark / light.
 | `color-icon-primary` | Icons next to primary text | `#f5f5f8` | `#171719` |
 | `color-icon-secondary` | Icons next to secondary text | `#a4a4a8` | `#5d5d60` |
 | `color-border` | Dividers, card and input outlines | `#262629` | `#e5e5e8` |
-| `color-border-strong` | Emphasized outlines | `#404043` | `#d4d4d7` |
-| `color-border-control` | Default edge of form controls (Input). 3:1 on page, surface, raised and sunken; no hover change | `#646468` | `#8c8c90` |
+| `color-border-strong` | Emphasized outlines; the resting edge of form fields, checkboxes and radios (2026-10-20) | `#404043` | `#d4d4d7` |
+| `color-border-control` | Hover edge of form fields, checkboxes and radios (2026-10-20). 3:1 on page, surface, raised and sunken | `#646468` | `#8c8c90` |
 | `color-focus-ring` | Keyboard focus outline. Accent hue, adjusted in lightness if needed for 3:1 against every offset surface | `#7c5cff` | `#7c5cff` |
 | `color-accent` | Primary buttons, selected states, checked controls | `#7c5cff` | `#7c5cff` |
 | `color-accent-muted` | Subtle accent fill: selected row, active nav item | `#201d38` | `#edecff` |
@@ -111,7 +111,7 @@ Example values: violet fixture, dark / light.
 | `color-overlay-scrim` | Dimming behind dialogs and sheets | `#00000099` | `#00000066` |
 
 Do:
-- Stack backgrounds in order: page, then surface, then raised for floating layers. Use sunken for inputs and code.
+- Stack backgrounds in order: page, then surface, then raised for floating layers. Form fields are raised with `shadow-low`; use sunken for wells and code.
 - Stack layers with the z-index tokens only (Joey, 2026-10-15): `z-index-base` 0, `z-index-sticky` 10 (sticky headers, sidebar bars, BottomNav), `z-index-overlay` 20 (scrim and content of Dialog, AlertDialog, Sheet), `z-index-popover` 30 (Popover, DropdownMenu, Select, HoverCard, ContextMenu), `z-index-toast` 40, `z-index-tooltip` 50 (Tooltip and the focused skip link). Classes `z-sticky`, `z-overlay`, `z-popover`, `z-toast`, `z-tooltip`; never `z-50`. A layer that opens from inside another sits above it. The Tabs indicator (`-z-1` under its label) is the one local exception. Web only, not in Swift or Kotlin.
 - Put a `color-border` on cards and inputs. In light mode `raised` and `page` are both white, so a floating layer needs its border (and `shadow-med` or `shadow-high`).
 - Use `color-text-on-accent` and `color-icon-on-accent` on accent buttons. Never assume white.

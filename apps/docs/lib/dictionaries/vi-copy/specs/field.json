@@ -6,7 +6,7 @@
     "orientation": "vertical: label ở trên control, cho hầu hết form. horizontal: label cạnh control, ở một phần ba đầu, cho trang cài đặt có giá trị ngắn.",
     "id": "Id của control, cho một label hoặc link ở chỗ khác trên trang. Được tạo khi bỏ trống.",
     "name": "Tên trong form, truyền vào control. Với Select, đặt name trên Select.",
-    "required": "Đặt dấu sao lên label và đặt required trên control.",
+    "required": "Đặt ghi chú Required lên label và đặt required trên control.",
     "disabled": "Làm mờ label và vô hiệu control.",
     "invalid": "Đặt aria-invalid trên control. FieldError có chữ thì tự làm việc đó; chỉ đặt invalid khi lỗi hiện ở nơi khác."
   },
@@ -44,7 +44,7 @@
       "FieldControl đưa cho control id của field, và aria-describedby với description và lỗi, nên trình đọc màn hình đọc chúng sau tên.",
       "FieldError có chữ thì đặt aria-invalid trên control. Lỗi là chữ, nên không chỉ dựa vào viền đỏ.",
       "FieldError không phải live region. Sau khi gửi, chuyển focus tới field invalid đầu tiên; lỗi của nó được đọc cùng field.",
-      "required đặt dấu sao lên label và required lên control, và đó là thứ trình đọc màn hình thông báo."
+      "required đặt ghi chú Required lên label và required lên control, và đó là thứ trình đọc màn hình thông báo."
     ]
   },
   "examples": [

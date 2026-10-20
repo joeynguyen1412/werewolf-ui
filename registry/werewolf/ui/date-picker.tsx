@@ -15,16 +15,16 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/
 import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/date-picker.spec.json. A field-looking trigger that opens a Calendar in a Popover.
-// The trigger has the same field look as Input md: sunken fill, control border, input font size.
+// The trigger has the same field look as Input md: raised fill, light edge, input font size.
 const datePickerTriggerClassName = [
   "inline-flex w-full min-w-0 items-center justify-start gap-sm",
-  "h-element-md rounded-element border border-border-control bg-background-sunken px-md",
+  "h-element-md rounded-element border border-border-strong bg-background-raised shadow-low px-md",
   "font-sans text-input text-text-primary",
-  "transition-[color,background-color,border-color] duration-fast ease-standard",
-  "outline-hidden focus-visible:focus-ring",
+  "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
+  "outline-hidden hover:border-border-control focus-visible:border-focus-ring focus-visible:ring-4 focus-visible:ring-border",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
-  "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
-  // Invalid draws the danger border, like Input; the ring stays outside while focused.
+  "disabled:pointer-events-none disabled:border-dashed disabled:border-border-strong disabled:bg-transparent disabled:shadow-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
+  // Invalid draws the danger border, like Input, and keeps it while focused.
   "aria-invalid:border-border-danger",
 ].join(" ")
 

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
+import { IconAlertCircle } from "@tabler/icons-react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -30,8 +31,10 @@ const fieldCva = cva("min-w-0", {
 
 const fieldVariants = (...args: Parameters<typeof fieldCva>) => cn(fieldCva(...args))
 
-const fieldDescriptionClassName = "font-sans text-sm text-text-secondary"
-const fieldErrorClassName = "font-sans text-sm text-text-danger"
+// The alert icon keeps the error from reading by color alone.
+const fieldDescriptionClassName = "font-sans text-xs text-text-secondary"
+const fieldErrorClassName = "flex items-start gap-xs font-sans text-xs text-text-danger"
+const fieldErrorIconClassName = "flex h-lh shrink-0 items-center"
 
 type Part = "description" | "error"
 
@@ -137,7 +140,7 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 
 // A field marks either required or optional; required comes from Field, so the label only takes optional.
 type FieldLabelProps = DistributiveOmit<LabelProps, "htmlFor" | "required" | "disabled" | "optional"> & {
-  /** Shows "(optional)" after the text, for a form where most fields are required. Ignored when the Field is required. */
+  /** Shows an Optional note at the end of the row, for a form where most fields are required. Ignored when the Field is required. */
   optional?: boolean
 }
 
@@ -186,7 +189,10 @@ function FieldError({ className, children, ...props }: React.ComponentProps<"p">
   if (!show) return null
   return (
     <p data-slot="field-error" id={field.errorId} className={cn(fieldErrorClassName, className)} {...props}>
-      {children}
+      <span data-slot="field-error-icon" aria-hidden="true" className={fieldErrorIconClassName}>
+        <IconAlertCircle size={12} />
+      </span>
+      <span>{children}</span>
     </p>
   )
 }

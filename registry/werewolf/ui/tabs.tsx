@@ -49,7 +49,6 @@ const tabsTriggerVariants = cva(
     // Press feedback: shrink to scale-pressed, unless the user asked for reduced motion.
     "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
     "outline-hidden focus-visible:focus-ring",
-    "hover:overlay-hover active:overlay-pressed",
     "aria-selected:text-text-primary aria-selected:[&_svg]:text-icon-primary",
     "disabled:pointer-events-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -62,15 +61,17 @@ const tabsTriggerVariants = cva(
         // list's baseline: -bottom-xs crosses the list's pb-xs, translate-y-px its 1px border. It is h-0.5 (2px)
         // because no token sets the thickness of a bar.
         underline: [
-          "rounded-element",
+          "rounded-element hover:overlay-hover active:overlay-pressed",
           "after:absolute after:inset-x-0 after:-bottom-xs after:h-0.5 after:translate-y-px",
           "aria-selected:after:bg-accent in-data-indicator:after:hidden",
         ],
         // radius-inner inside the track's radius-element, 4px apart (concentric corners). At round and pill the inner
         // step stops at 6px, so the corners are not concentric there (close at round; accepted). The raised segment
         // is the ::after, behind the label (isolate keeps it above the track), until the indicator takes over.
+        // Hover lights the label only: an overlay over the whole segment would flash under the raised mark as it
+        // slides in on a click.
         segmented: [
-          "isolate rounded-inner",
+          "isolate rounded-inner hover:text-text-primary hover:[&_svg]:text-icon-primary",
           "after:absolute after:inset-0 after:-z-1 after:rounded-inner",
           "aria-selected:after:bg-background-raised aria-selected:after:shadow-low in-data-indicator:after:hidden",
         ],

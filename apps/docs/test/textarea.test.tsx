@@ -1,4 +1,7 @@
-import { describe, expect, test } from "vitest"
+// @vitest-environment jsdom
+import { act } from "react"
+import { createRoot } from "react-dom/client"
+import { describe, expect, test, vi } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 
 import spec from "../../../components/textarea.spec.json"
@@ -8,7 +11,9 @@ import { scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { contentsWithout } from "./helpers/dialog-title"
 import { Field, FieldControl, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
-import { Textarea, textareaVariants } from "@/registry/werewolf/ui/textarea"
+import { Textarea, textareaCountClassName, textareaGroupVariants, textareaVariants } from "@/registry/werewolf/ui/textarea"
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const textareaSpec = spec as ComponentSpec
 type Size = "sm" | "md" | "lg" | "xl"
@@ -53,10 +58,10 @@ describe("Textarea", () => {
     expect(classes).toContain("leading-(--body-leading)")
   })
 
-  test("no ::before hit area (a replaced element can't paint one), and no hover or readonly restyle", () => {
+  test("no ::before hit area (a replaced element can't paint one); hover only steps the edge, no readonly restyle", () => {
     const classes = textareaVariants().split(/\s+/)
     expect(classes.filter((c) => c.startsWith("before:"))).toEqual([])
-    expect(classes.filter((c) => /^(hover|read-only):/.test(c))).toEqual([])
+    expect(classes.filter((c) => /^(hover|read-only):/.test(c))).toEqual(["hover:border-border-control"])
   })
 
   test("disabled text can still scroll: no pointer-events-none", () => {
@@ -88,9 +93,14 @@ describe("Textarea", () => {
 
 describe("Textarea matches components/textarea.spec.json", () => {
   test.each(sizes)("size=%s applies every bound token", (size) => {
-    const classes = new Set(textareaVariants({ size }).split(/\s+/))
+    const byPart: Record<string, Set<string>> = {
+      root: new Set(textareaVariants({ size }).split(/\s+/)),
+      placeholder: new Set(textareaVariants({ size }).split(/\s+/)),
+      group: new Set(textareaGroupVariants({ size }).split(/\s+/)),
+      count: new Set(textareaCountClassName.split(/\s+/)),
+    }
     const missing = bindingsFor(textareaSpec, { size })
-      .filter((b) => !classes.has(b.className))
+      .filter((b) => !byPart[b.part]?.has(b.className))
       .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
     expect(missing).toEqual([])
   })
@@ -127,5 +137,76 @@ describe("Textarea matches components/textarea.spec.json", () => {
       expect(id, example.title).toBeTruthy()
       expect(out, example.title).toContain(`for="${id}"`)
     }
+  })
+})
+
+describe("Textarea with showCount", () => {
+  const mount = (node: React.ReactElement) => {
+    const container = document.createElement("div")
+    document.body.append(container)
+    const root = createRoot(container)
+    act(() => root.render(node))
+    return { container, root }
+  }
+  const type = (textarea: HTMLTextAreaElement, text: string) => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!
+    act(() => {
+      setter.call(textarea, text)
+      textarea.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+  }
+
+  test("without showCount the markup is a lone textarea", () => {
+    expect(html(<Textarea maxLength={10} />)).toMatch(/^<textarea /)
+  })
+
+  test("the group is the field box; the count reads typed / maxLength and describes the textarea", () => {
+    const out = html(<Textarea showCount maxLength={160} defaultValue="Product designer" className="w-80" />)
+    expect(out).toMatch(/^<div data-slot="textarea-group" data-size="md" class="/)
+    expect(classesOf(out)).toContain("w-80")
+    const count = out.match(/<span data-slot="textarea-count" id="([^"]+)" class="[^"]*">16 \/ 160<\/span>/)
+    expect(count).not.toBeNull()
+    expect(out).toMatch(new RegExp(`<textarea[^>]* aria-describedby="${count![1]}"`))
+    expect(out).toMatch(/<textarea[^>]* maxLength="160"/)
+  })
+
+  test("without maxLength the count is the length alone", () => {
+    expect(html(<Textarea showCount defaultValue="abc" />)).toMatch(/data-slot="textarea-count"[^>]*>3<\/span>/)
+  })
+
+  test("typing updates the count and still calls onChange", () => {
+    const onChange = vi.fn()
+    const { container, root } = mount(<Textarea showCount maxLength={20} onChange={onChange} />)
+    type(container.querySelector("textarea")!, "hello")
+    expect(container.querySelector('[data-slot="textarea-count"]')!.textContent).toBe("5 / 20")
+    expect(onChange).toHaveBeenCalledTimes(1)
+    act(() => root.unmount())
+  })
+
+  test("a controlled value drives the count", () => {
+    expect(html(<Textarea showCount maxLength={8} value="abcd" onChange={() => {}} />)).toMatch(/>4 \/ 8<\/span>/)
+  })
+
+  test("the characters left are announced only near the limit, once typing pauses", () => {
+    vi.useFakeTimers()
+    const { container, root } = mount(<Textarea showCount maxLength={100} countLabel={(n) => `con ${n} ky tu`} />)
+    const textarea = container.querySelector("textarea")!
+    const status = () => container.querySelector('[data-slot="textarea-count-status"]')!.textContent
+    type(textarea, "a".repeat(50))
+    act(() => vi.advanceTimersByTime(2000))
+    expect(status()).toBe("")
+    type(textarea, "a".repeat(92))
+    expect(status()).toBe("")
+    act(() => vi.advanceTimersByTime(1000))
+    expect(status()).toBe("con 8 ky tu")
+    act(() => root.unmount())
+    vi.useRealTimers()
+  })
+
+  test("the textarea inside draws no box: the group owns fill, border and padding", () => {
+    const out = html(<Textarea showCount />)
+    const inner = new Set(out.match(/<textarea[^>]*class="([^"]*)"/)![1].split(" "))
+    expect([...inner].filter((c) => /^(?:[^\s:]+:)*(?:bg-(?!transparent)|border|rounded|px-|py-|shadow-|ring-)/.test(c))).toEqual([])
+    expect(inner).toContain("resize-y")
   })
 })

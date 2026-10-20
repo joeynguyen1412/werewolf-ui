@@ -6,11 +6,11 @@ Werewolf colors are role tokens. Pick the token by what the color does, not by h
 
 | Role | Tokens | Use for |
 | --- | --- | --- |
-| Background | `color-background-page`, `-surface`, `-raised`, `-sunken`, `-inverse` | App canvas, cards, popovers and menus, inputs and wells, inverted blocks |
+| Background | `color-background-page`, `-surface`, `-raised`, `-sunken`, `-inverse` | App canvas, cards, popovers, menus and form fields, wells, inverted blocks |
 | Background (states) | `color-background-disabled`, `color-background-material-thin`, `-thick`, `-refract` | Disabled controls, and the see-through fills of the material levels, used only through the material-* utilities |
 | Text | `color-text-primary`, `-secondary`, `-tertiary`, `-disabled`, `-inverse` | Body and headings, supporting text, hints, disabled labels, text on inverse |
 | Icon | `color-icon-primary`, `color-icon-secondary`, `color-icon-disabled` | Icons next to primary or secondary text, icons in disabled controls |
-| Border | `color-border`, `color-border-strong`, `color-border-control`, `color-border-material-edge`, `color-focus-ring` | Dividers and outlines, emphasized outlines, form control edges (3:1), the material edge highlight, keyboard focus |
+| Border | `color-border`, `color-border-strong`, `color-border-control`, `color-border-material-edge`, `color-focus-ring` | Dividers and outlines, emphasized outlines and resting form field edges, form field edges on hover (3:1), the material edge highlight, keyboard focus |
 | Overlay | `color-overlay-hover`, `color-overlay-pressed`, `color-overlay-scrim` | Hover and pressed states on neutral fills, dimming behind dialogs |
 | Overlay on solids | `color-overlay-hover-on-accent`, `color-overlay-pressed-on-accent`, and the same for `danger`, `success`, `warning`, `info` | Hover and pressed on those solids |
 | Gloss on solids | `color-overlay-highlight-on-accent`, `color-overlay-shade-on-accent`, and the same for `danger` | The sheen and inner edges of the glossy Button variants |

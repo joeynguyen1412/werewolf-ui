@@ -7,12 +7,17 @@
     "resize": "Hướng người dùng có thể kéo góc. vertical giữ chiều rộng của form; none cho hộp cố định, chẳng hạn ô soạn chat.",
     "rows": "Số dòng nhìn thấy trước khi chữ cuộn. Chọn theo lượng chữ bạn chờ: 3 cho một bình luận, 6 hoặc hơn cho một mô tả.",
     "disabled": "Không focus hoặc sửa được. Ưu tiên readOnly cho value mà người dùng vẫn nên đọc và sao chép.",
-    "readOnly": "Focus, cuộn và sao chép được, nhưng không sửa được. Cùng kiểu với textarea có thể sửa."
+    "readOnly": "Focus, cuộn và sao chép được, nhưng không sửa được. Cùng kiểu với textarea có thể sửa.",
+    "maxLength": "Giới hạn gốc về số ký tự. Với showCount, bộ đếm hiện 34 / 160.",
+    "showCount": "Hiện số ký tự đã gõ ở góc dưới cuối field, trên tổng maxLength khi có. Textarea được mô tả bởi bộ đếm; trình đọc màn hình chỉ nghe số ký tự còn lại khi gần giới hạn, sau khi ngừng gõ.",
+    "countLabel": "Câu trình đọc màn hình nghe khi gần giới hạn, nhận số ký tự còn lại. Mặc định là \"12 characters left\"; truyền một hàm đã dịch trên trang ngôn ngữ khác."
   },
   "slots": {},
   "anatomy": {
     "root": "Phần tử textarea: nền sunken, viền control, radius-container, chữ 14px với leading của body (16px trên cảm ứng, để iOS không zoom). Không bao giờ ngắn hơn size-element-* của size đó.",
-    "placeholder": "Chữ gợi ý khi value trống. Tô bằng text-secondary, nên đạt 4.5:1 trên nền sunken."
+    "placeholder": "Chữ gợi ý khi value trống. Tô bằng text-secondary, nên đạt 4.5:1 trên nền sunken.",
+    "group": "Hộp field khi có showCount: một wrapper cùng nền, border, radius và padding với textarea, hiện focus, kiểu disabled và viền danger của nó thông qua :has(). className nằm ở đây.",
+    "count": "Bộ đếm ký tự ở góc dưới cuối group, chữ mono xs text-tertiary với chữ số đều."
   },
   "guidelines": {
     "do": [
@@ -59,6 +64,10 @@
     },
     {
       "title": "Vô hiệu"
+    },
+    {
+      "title": "Có bộ đếm ký tự",
+      "description": "maxLength đặt giới hạn; showCount hiện nó bên trong field."
     }
   ],
   "usage": {

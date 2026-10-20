@@ -42,7 +42,7 @@ export function colorNamespaces(names) {
     'text-color': [...text, ...icon], // text-text-primary, text-icon-on-accent (icons use currentColor)
     'border-color': [...border, 'focus-ring'], // border-border, border-border-strong; divide-* falls back to it
     'outline-color': ['focus-ring'], // outline-focus-ring
-    'ring-color': [...border, 'focus-ring'], // ring-border (shadowed layers, DESIGN.md 15 rule 9), ring-focus-ring
+    'ring-color': [...border, 'focus-ring', 'accent'], // ring-border (shadowed layers, DESIGN.md 15 rule 9), ring-focus-ring, ring-accent (a picked tile)
     'placeholder-color': text, // placeholder-text-tertiary
     fill: [...solids, ...icon, ...color.filter(n => /^background-chart-[1-8]$/.test(n))], // fill-red (chart series), fill-icon-primary
     stroke: [...solids, ...icon, ...border], // stroke-blue, stroke-border (grid lines)
@@ -85,8 +85,8 @@ export function bridges(names) {
     const namespaces = n.startsWith('spacing-safe-') ? SAFE_NAMESPACES : SPACING_NAMESPACES;
     for (const ns of namespaces) out.push([`--${ns}-${n.slice('spacing-'.length)}`, n]); // p-md, gap-sm
   }
-  // duration-fast. duration-loop is the length of a repeating animation, not a transition, so it gets no duration-*
-  // class; animate-pulse reads it instead (see pulse below).
+  // duration-fast. duration-loop is the length of a repeating animation, not a transition, so no duration utility
+  // is made for it: the pulse utility below reads it instead.
   for (const n of names.filter((n) => n.startsWith('duration-') && n !== 'duration-loop')) out.push([`--transition-duration-${n.slice('duration-'.length)}`, n]);
   if (has('border-width')) out.push(['--default-border-width', 'border-width']); // plain `border`
   if (has('duration-fast')) out.push(['--default-transition-duration', 'duration-fast']); // plain `transition-colors`
@@ -239,9 +239,9 @@ export function tailwindCss({ dark, light, touch = {} }) {
 }`;
   // Not inherited, so a child with an overlay doesn't pick up its glossy parent's sheen.
   const glossProperty = `@property --werewolf-gloss {\n  syntax: "*";\n  inherits: false;\n}`;
-  // The material (glass) levels. The edge and top highlights ride on --tw-inset-shadow, like gloss, so a shadow-* or ring-*
-  // class on the same element adds to them instead of replacing them. box-shadow repeats Tailwind's own composition
-  // so the highlights show on a bar with no shadow class too.
+  // The material (glass) levels. The edge and top highlights ride on --tw-inset-shadow, like gloss, so shadow and
+  // ring utilities on the same element add to them instead of replacing them. The box-shadow below repeats the
+  // stock composition, so the highlights show on a bar with no shadow utility too.
   const boxShadow = 'box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);';
   // The solid fallback drops the material highlights, so it hands the edge back to shadow-* (initial: the mode's edge).
   const solid = (level) => [`--ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`, `background-color: var(--color-${MATERIAL_LEVELS[level]});`, '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', '--tw-inset-shadow: 0 0 #0000;', '--werewolf-shadow-edge: initial;'];

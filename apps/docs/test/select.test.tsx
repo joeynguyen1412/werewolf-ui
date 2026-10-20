@@ -95,7 +95,8 @@ describe("Select markup", () => {
 
   test("a visible focus ring, never faded in through transition-colors", () => {
     const classes = split(selectTriggerVariants())
-    expect(classes).toContain("focus-visible:focus-ring")
+    expect(classes).toContain("focus-visible:border-focus-ring")
+    expect(classes).toContain("focus-visible:ring-border")
     expect(classes).not.toContain("transition-colors")
     expect(classes).not.toContain("outline-none")
   })
@@ -116,7 +117,9 @@ const PART_CLASSES: Record<string, (size: (typeof sizes)[number]) => string> = {
 
 const TOKEN_UTILITY = /^(?:[^\s:]+:)*(?:bg|text|border|rounded|h|p|px|py|pb|gap|font|duration|ease|shadow|backdrop-blur|scale|overlay)-|^(?:[^\s:]+:)*min-[hw]-\(--|^(?:[^\s:]+:)*(?:border|focus-ring)$/
 const UNBOUND_ON_PURPOSE: Record<string, string> = {
-  "disabled:border-transparent": "transparent is not a token; the disabled fill alone marks the field",
+  "disabled:border-dashed": "a dashed edge marks a disabled field; border style has no token",
+  "disabled:bg-transparent": "a disabled field drops its fill; transparent is not a token",
+  "disabled:shadow-none": "a disabled field lies flat; none is not a shadow token",
   "motion-safe:starting:scale-95": "numeric scale step of the open animation, not a token; scale-pressed is the press feedback token",
 }
 
@@ -268,5 +271,18 @@ describe("Select keyboard (APG select-only combobox)", () => {
     const selected = document.querySelector('[role="option"][aria-selected="true"]')
     expect(selected?.textContent).toBe("Admin")
     expect(selected?.querySelector('[data-slot="select-indicator"] svg')).not.toBeNull()
+  })
+})
+
+describe("SelectValue", () => {
+  test("a long value stays on one line in a narrow trigger: the truncate classes reach the DOM", () => {
+    const out = renderToStaticMarkup(
+      <Select defaultValue="destructive-soft">
+        <SelectTrigger aria-label="variant" className="max-w-[160px]">
+          <SelectValue />
+        </SelectTrigger>
+      </Select>,
+    )
+    expect(out).toMatch(/<span data-slot="select-value" class="min-w-0 truncate">/)
   })
 })
