@@ -17,7 +17,7 @@ How to read values in this file:
 3. **One seed, full theme.** Three choices (accent, gray tint, radius) generate every value for dark and light mode. Users theme by changing the seed, not by overriding tokens one by one.
 4. **Contrast is built in.** The generator checks every text and boundary pair and refuses to build a theme that fails. Accessibility is not a manual review step.
 5. **Neutral JSON is the source.** DTCG token files (and later component specs) drive web, iOS, Android, docs and the playground. No platform owns the truth.
-6. **Restraint.** One accent, used sparingly. Structure comes from borders and spacing, not from color, gradients or heavy shadows. One exception (approved 2026-10-14): the glossy Button variants (5.6) may raise the one main action of a view with a sheen and a shadow.
+6. **Restraint.** One accent, used sparingly. Structure comes from borders and spacing, not from color, gradients or heavy shadows. One exception (approved 2026-10-14): the glossy Button variants (5.6) may raise the one main action of a view with a sheen and a shadow. A second exception (2026-10-21): the docs homepage may show decorative effects loaded from the Pro zone, under the Pro effects rules; see docs/DECISIONS.md.
 
 ## 2. Visual direction
 

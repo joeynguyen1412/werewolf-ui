@@ -1240,3 +1240,14 @@ This entry unlocks the description rewrite. For each component it edits two fiel
 - A full refund ends access for the owner and every team member, and each of them gets an email; a partial refund keeps access. License holders and team members do not see Get Pro.
 - CLI login (`npx werewolf-ui login`, device flow) keeps the 2026-10-19 schedule. `WEREWOLF_PRO_KEY` stays, for CI, as a token created on the account page; Polar license keys are not used.
 - Support address: support@werewolf-ui.dev.
+
+## 2026-10-21: Homepage redesign and shared site header (Joey; pending review)
+
+- The homepage follows the 2026-10-16 copy with a hero copy-prompt box, a before and after slider, a bento of live demos, a theme playground, a Pro section, guides, a FAQ and a closing banner. Spec: [docs/specs/2026-10-21-homepage-redesign-design.md](specs/2026-10-21-homepage-redesign-design.md).
+- Principle 6 exception, homepage only: decorative effects are allowed when they come from the Pro zone (`/pro/effects.css`, `/pro/effects.js`) and follow the Pro effects rules. The docs only write the `data-*` attributes. Without `WEREWOLF_PRO_ORIGIN` no effect loads and the page stays complete. Registry components and docs pages keep principle 6.
+- The homepage may mention Pro and the pre-sale. It still shows no price and claims no "best". This closes the 2026-10-19 open item.
+- One header for every page: Docs, Components, Pro, then search, GitHub, Sign in or account, and one call to action. Features leaves the header and stays in the footer. Search moves from the docs sidebar to the header and covers docs pages and components.
+- Mode, theme and language move to the sidebar footer (docs, components, Pro library) and a new site footer. The homepage playground keeps mode inline and opens the Theme panel from Customize.
+- First visit to `/`: a saved language wins, then a request from Vietnam, then a browser that asks for Vietnamese first; everyone else gets English. Deeper paths keep their language.
+- Account state comes from `/pro/api/auth/get-session` and `/pro/api/access` on the same origin, behind `NEXT_PUBLIC_PRO_ACCOUNTS=1`.
+

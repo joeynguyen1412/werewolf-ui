@@ -21,7 +21,7 @@ References studied for structure only (nothing copied): a framed single-column m
 | Effects on the homepage | Loaded at run time from the Pro zone. This repository only writes `data-*` attributes and links a stylesheet served by `/pro`. No Pro source enters this repository. |
 | Pro on the homepage | One Pro section, plus a FAQ entry. No price on the homepage; the price stays on Polar and the Pro pricing page. |
 | Header | One shared header for the homepage, docs, components and `/pro`: Logo, Docs, Components, Pro, then Search, Sign in or account, one call to action. |
-| Theme and language | Out of the header. In the sidebar footer on docs, components and `/pro`; in the site footer on every page; full controls in the homepage playground. |
+| Theme and language | Out of the header. In the sidebar footer on docs, components and `/pro`; in the site footer on every page. On the homepage playground the mode switch stays inline and Customize opens the Theme panel (accent, gray tint, radius). |
 | Language on first visit | Automatic by region on the root path: Vietnam gets Vietnamese, everyone else English. A saved choice always wins. |
 
 ## Shared header
@@ -43,7 +43,7 @@ mobile (< md):  [☰] [logo]                                   [Search] [(K)]
 - The menu button appears below `md` instead of below `xl`.
 - Over the homepage hero the header is transparent. After the first 8px of scroll, and on every other page, it uses `material-thin` with the bottom border, as today.
 - The current section gets one pill that slides between links, with the motion of the Tabs indicator (`duration-medium`, `ease-standard`, no movement under reduced motion).
-- Pre-sale bar: a thin dismissible bar above the header, on both zones, linking to `/pro`. Copy is a draft for Joey: "Pro pre-sale is open. Installation opens January 2027." Dismissal is saved in the preferences and lasts until the copy changes (keyed by a copy version).
+- Pre-sale bar: a thin dismissible bar inside the sticky header, rendered inside SiteHeaderFrame above the header row, not a separate bar above the header. The docs header shows it and it links to `/pro`. The Pro zone gets the same bar when it shares this header. Copy is a draft for Joey: "Pro pre-sale is open. Installation opens January 2027." Dismissal is saved in the preferences and lasts until the copy changes (keyed by a copy version).
 - GitHub link: an icon button with the live star count of `joeynguyen1412/werewolf-ui`, fetched on the server with revalidation (one hour). On any failure the count is hidden and the icon stays. No number is ever hard-coded.
 
 ### Account state in the docs zone
@@ -78,7 +78,7 @@ sequenceDiagram
 
 ### One header source
 
-The header markup becomes free source in this repository (MIT), under `apps/docs/components/site-header/`, with two slots: `account` and `cta`. It holds no Pro logic. The Pro app imports it through its existing `free/` alias and fills the slots with its own `AccountMenu` and `GetProButton`. This ends the hand-mirrored copy. The docs zone fills `account` with the HTTP-based menu above.
+The header is slot-based in `apps/docs/components/site-header.tsx` (one file, not a `site-header/` directory), with slots `account` and `cta`. It holds no Pro logic. The docs zone fills `account` with the HTTP-based menu above. Sharing the header with the Pro app is the Pro plan's first task.
 
 ## Sidebar footer and site footer
 
@@ -120,7 +120,7 @@ One framed column (the existing `max-w-[1536px]` bordered frame), sections separ
 
 ```mermaid
 flowchart TD
-  H[0 Header, transparent over hero, pre-sale bar] --> S1[1 Hero: H1, sub, copy-prompt, CTAs, floating live tiles]
+  H[0 Sticky header over the hero, pre-sale bar inside SiteHeaderFrame above the row] --> S1[1 Hero: H1, sub, copy-prompt, CTAs, floating live tiles]
   S1 --> S2[2 Works with: agent strip, hidden behind a flag]
   S2 --> S3[3 Same prompt. Different result: before/after slider]
   S3 --> S4[4 What's in the box: bento of six live demos]
@@ -134,11 +134,11 @@ flowchart TD
 
 | # | Section | Content | Effects (from `/pro`) |
 | --- | --- | --- | --- |
-| 1 | Hero | Eyebrow chip "Open source · MIT". H1 and subhead from the plan. The copy-prompt box is the main element: a terminal-style card, a row of agent tabs (Cursor, Claude Code, Copilot, Windsurf, Gemini CLI, Cline, Other) that fills `--agent <id>` in the prompt, and Copy prompt. Under it Get started and Browse components, then the terminal line `npx werewolf-ui@latest init`. Around the text, five to six real registry components (Switch, Badge, Slider, DataTrend, Calendar, Avatar) float with light parallax and re-theme live. Tiles are decorative: `aria-hidden`, `inert`, hidden below `md`. | `data-aurora` floor and `data-grain` on the section; text kept out of its bottom third. `data-shimmer` on one phrase of the H1 ("designed" / "có designer"). `data-beam` on the prompt card. `data-glow` on Get started. |
+| 1 | Hero | Eyebrow chip "Open source · MIT". H1 and subhead from the plan. The copy-prompt box is the main element: a terminal-style card, a row of agent tabs (Cursor, Claude Code, Copilot, Windsurf, Gemini CLI, Cline, Other) that fills `--agent <id>` in the prompt, and Copy prompt. Under it Get started and Browse components, then the terminal line `npx werewolf-ui@latest init`. Around the text, Switch, DataTrend, Slider, Avatar, Badge, Checkbox and Button float with light parallax and re-theme live. There is no Calendar tile. Tiles stay decorative (`aria-hidden`, `inert`) and show from `xl`. | `data-aurora` floor and `data-grain` on the section; text kept out of its bottom third. `data-shimmer` on one phrase of the H1 ("designed" / "có designer"). `data-beam` on the prompt card. `data-glow` on Get started. |
 | 2 | Works with | Agent names as a quiet strip. Hidden behind a docs flag until Joey tests the agents (plan note). | none |
 | 3 | Same prompt. Different result. | Intro text from the plan. A before/after slider over one app screen: left the generic default, right the same screen with Werewolf. Draggable handle, also a native range input for keyboard (Left/Right, Home/End) with a label. Both sides are rendered markup, not images. | none (the comparison must read on its own) |
-| 4 | What's in the box | Six cells from the plan, each with a small live demo: Tokens (a role token changes and the cell follows), Components (a mini gallery), CLI (a terminal that types the init command once in view), Agent rules (an `AGENTS.md` excerpt), MCP (an agent calling `get_component`), Bilingual docs (an EN/VI toggle). Bento grid: two wide cells, four regular; one column on phones. | `data-spotlight` on each cell, pointer-tracked when the optional `/pro` script loads, centered otherwise. |
-| 5 | Live theme playground | The existing live screen (form, table, dialog) with inline controls for mode, accent, gray tint and radius. Changes apply to the whole site through the shared preferences, like the Theme panel. | none |
+| 4 | What's in the box | Six cells from the plan, each with a small live demo: Tokens (a role token changes and the cell follows), Components (a mini gallery), CLI (the cell shows the init command, then the results as a list. It is not a terminal that types, and the list is not real CLI stdout), Agent rules (three lines from `skills/werewolf-design/SKILL.md`, the design skill `init` writes; not an AGENTS.md excerpt), MCP (an agent calling `get_component`), Bilingual docs (an EN/VI toggle). Bento grid: two wide cells, four regular; one column on phones. | `data-spotlight` on each cell, pointer-tracked when the optional `/pro` script loads, centered otherwise. |
+| 5 | Live theme playground | The existing live screen (form, table, dialog). The mode switch stays inline and Customize opens the Theme panel (accent, gray tint, radius). Changes apply to the whole site through the shared preferences, like the Theme panel. | none |
 | 6 | Pro | Eyebrow "Pro". Title and one line in the plan's voice (copy draft for Joey). A browser-style frame with tabs of ready Pro screens, each an `iframe` of `/pro/render/<kind>/<slug>` (Vietnamese: `/pro/vi/render/...`) with `?theme` following the site mode, `loading="lazy"`, a title per frame. Explore Pro links to `/pro`. No price. | `data-beam` on the frame. |
 | 7 | Start here | Three guide cards from the plan (Installation, Foundations, Components). | none |
 | 8 | FAQ | Registry Accordion with the five plan questions plus "What's free and what's Pro?" (copy draft for Joey). | none |
@@ -184,7 +184,7 @@ These go into `docs/DECISIONS.md` in the same PR:
 | `/pro/effects.css` fails to load | Same as above for effects; attributes are inert. |
 | Session or access request fails | Account slot renders nothing; Get Pro stays in the Pro zone. |
 | Pro iframe fails | The frame shows the screen title and an Explore Pro link. |
-| JavaScript disabled | Copy prompt shows the prompt text selectable; slider shows the Werewolf side; FAQ items are open details. |
+| JavaScript disabled | Copy prompt shows the prompt text selectable; slider shows both halves at the middle; FAQ shows the questions. |
 | GitHub API fails | Star count hidden. |
 
 ## Accessibility and performance
@@ -198,7 +198,7 @@ These go into `docs/DECISIONS.md` in the same PR:
 ## Work outside this repository (werewolf-pro, separate PR)
 
 1. Serve `/pro/effects.css` and `/pro/effects.js` from the public build.
-2. Import the shared header from `free/`, fill `account` and `cta`, add the sidebar footer and site footer.
+2. Share `apps/docs/components/site-header.tsx` with the Pro app (the Pro plan's first task), fill `account` and `cta`, and add the sidebar footer and site footer.
 3. `/pro/login?next=` with a same-origin guard.
 4. The first-visit language rule on `/pro`.
 
