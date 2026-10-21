@@ -7,16 +7,7 @@ import { IconSearch } from "@tabler/icons-react"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Kbd } from "@/registry/werewolf/ui/kbd"
 import type { Dictionary } from "@/lib/dictionaries"
-import type { Lang } from "@/lib/i18n"
-import { navFor } from "@/lib/nav"
 import { SearchPalette, type SearchPaletteGroup } from "@/components/search-palette"
-
-export function searchGroups(lang: Lang, dict: Dictionary): SearchPaletteGroup[] {
-  return [...navFor(lang, dict), ...navFor(lang, dict, "components")].map((group) => ({
-    label: group.label,
-    items: group.items.map((item) => ({ title: item.title, href: item.href })),
-  }))
-}
 
 export function HeaderSearch({ groups, labels }: { groups: SearchPaletteGroup[]; labels: Dictionary["search"] }) {
   const [open, setOpen] = React.useState(false)
@@ -46,7 +37,7 @@ export function HeaderSearch({ groups, labels }: { groups: SearchPaletteGroup[];
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={labels.title}
-        className="justify-between gap-sm font-normal text-text-secondary max-md:size-element-md max-md:px-0 md:w-56"
+        className="justify-between gap-sm font-normal text-text-secondary max-md:size-element-md max-md:justify-center max-md:px-0 md:w-56"
       >
         <span className="flex min-w-0 items-center gap-sm">
           <IconSearch size={16} aria-hidden />

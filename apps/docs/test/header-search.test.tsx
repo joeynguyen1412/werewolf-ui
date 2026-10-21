@@ -3,9 +3,10 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
 
-import { HeaderSearch, searchGroups } from "@/components/header-search"
+import { HeaderSearch } from "@/components/header-search"
 import { getDictionary } from "@/lib/dictionaries"
 import { navFor } from "@/lib/nav"
+import { searchGroups } from "@/lib/search-groups"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -74,5 +75,61 @@ describe("header search", () => {
     await act(async () => option.click())
     expect(document.querySelector('[role="dialog"]')).toBeNull()
     expect(push).toHaveBeenCalledWith("/components/button")
+  })
+
+  test("the palette has no visible header or close button, and its footer names the keys", async () => {
+    await act(async () => trigger().click())
+    const panel = document.querySelector<HTMLElement>('[role="dialog"]')!
+    expect(panel.querySelector('[data-slot="dialog-close-button"]')).toBeNull()
+    const title = document.getElementById(panel.getAttribute("aria-labelledby")!)!
+    expect(title.textContent).toBe("Search docs")
+    expect(title.className).toContain("sr-only")
+    expect(document.getElementById(panel.getAttribute("aria-describedby")!)!.className).toContain("sr-only")
+    expect(document.activeElement).toBe(panel.querySelector('[data-slot="command-input"]'))
+    expect(panel.querySelector<HTMLInputElement>('[data-slot="command-input"]')!.placeholder).toBe("Search docs…")
+
+    const footer = panel.querySelector('[data-slot="search-palette-footer"]')!
+    expect(footer.textContent).toContain("to navigate")
+    expect(footer.textContent).toContain("to open")
+    expect(footer.textContent).toContain("to close")
+    expect([...footer.querySelectorAll('[data-slot="kbd"]')].map((key) => key.getAttribute("aria-label") ?? key.textContent))
+      .toEqual(["Up arrow", "Down arrow", "Enter", "Esc"])
+  })
+
+  test("a separator sits between each pair of groups, none before the first or after the last", async () => {
+    await act(async () => trigger().click())
+    const panel = document.querySelector('[role="dialog"]')!
+    const groups = panel.querySelectorAll('[role="group"]').length
+    expect(groups).toBeGreaterThan(1)
+    expect(panel.querySelectorAll('[data-slot="command-separator"]')).toHaveLength(groups - 1)
+  })
+
+  test("typing filters the options and the empty state speaks up when nothing matches", async () => {
+    await act(async () => trigger().click())
+    const input = document.querySelector<HTMLInputElement>('[data-slot="command-input"]')
+    if (!input) throw new Error("The command input is missing")
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!
+    await act(async () => {
+      setter.call(input, "toggle")
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+    const names = [...document.querySelectorAll('[role="option"]')].map((item) => item.textContent)
+    expect(names.length).toBeGreaterThan(1)
+    for (const name of names) expect(name?.toLowerCase()).toContain("toggle")
+    await act(async () => {
+      setter.call(input, "zzzz")
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+    expect(document.querySelectorAll('[role="option"]')).toHaveLength(0)
+    expect(document.querySelector('[data-slot="command-empty"]')!.textContent).toBe("Nothing found.")
+  })
+
+  test("Escape closes the palette", async () => {
+    await act(async () => trigger().click())
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))
+    })
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
   })
 })

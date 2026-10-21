@@ -19,7 +19,7 @@ import {
 import { repoRoot } from "./helpers/tokens"
 import { visibleText } from "./helpers/visible-text"
 
-// DocsShell reads the router for the sidebar search palette; the static render has no app router. The page tests
+// DocsShell reads the pathname; the static render has no app router. The page tests
 // below still need the real notFound.
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<object>()),
