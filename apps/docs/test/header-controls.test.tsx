@@ -88,7 +88,7 @@ describe("SiteHeader markup", () => {
 
   test("wordmark, then Docs, Components and Pro; Features has left the header", () => {
     const out = header()
-    const row = out.slice(out.indexOf('data-slot="site-header"'))
+    const row = out.slice(out.indexOf('data-slot="site-header-row"'))
     const links = [...row.matchAll(/<a[^>]*href="(\/[^"]*)"[^>]*>(.*?)<\/a>/g)].map((m) => [m[1], m[2].replace(/<[^>]+>/g, "")])
     expect(links.slice(0, 4)).toEqual([
       ["/", "werewolf-ui"],
@@ -114,10 +114,14 @@ describe("SiteHeader markup", () => {
     expect(header("en", { proAccounts: true })).toMatch(/<span[^>]*data-slot="account-slot"/)
   })
 
-  test("the pre-sale bar sits above the sticky header", () => {
+  test("the pre-sale bar sits inside the sticky header, above the row", () => {
     const out = header()
-    expect(out.indexOf('data-slot="presale-bar"')).toBeGreaterThan(-1)
-    expect(out.indexOf('data-slot="presale-bar"')).toBeLessThan(out.indexOf('data-slot="site-header"'))
+    const start = out.indexOf('data-slot="site-header"')
+    const bar = out.indexOf('data-slot="presale-bar"')
+    expect(start).toBeGreaterThan(-1)
+    expect(bar).toBeGreaterThan(start)
+    expect(bar).toBeLessThan(out.indexOf('data-slot="site-header-row"'))
+    expect(bar).toBeLessThan(out.indexOf("</header>"))
   })
 
   test("Vietnamese links keep the /vi prefix and use the Vietnamese labels", () => {
@@ -135,10 +139,26 @@ describe("SiteHeader markup", () => {
     expect(tag(/<nav[^>]*aria-label="Main"[^>]*>/)).toContain("hidden md:block")
   })
 
-  test("the sticky header sits on z-sticky, uses the thin material and pads itself by the safe area", () => {
-    const tag = header().match(/<header[^>]*>/)?.[0] ?? ""
-    for (const c of ["sticky", "top-0", "z-sticky", "material-thin", "pt-safe-top", "pl-safe-left", "pr-safe-right"]) expect(tag).toContain(c)
+  test("the sticky header sits on z-sticky, draws only a bottom border and pads itself by the safe area", () => {
+    const out = header()
+    const tag = out.match(/<header[^>]*>/)?.[0] ?? ""
+    for (const c of ["sticky", "top-0", "z-sticky", "border-b", "border-border", "pt-safe-top", "pl-safe-left", "pr-safe-right"])
+      expect(tag).toContain(c)
+    expect(tag).not.toContain("material-thin")
     expect(tag).toContain('data-slot="site-header"')
+    const layer = out.match(/<span[^>]*data-slot="site-header-material"[^>]*>/)?.[0] ?? ""
+    for (const c of ["absolute", "inset-0", "material-thin", "border-0!", "inset-shadow-none!", "pointer-events-none"])
+      expect(layer).toContain(c)
+    expect(layer).toContain('aria-hidden="true"')
+  })
+
+  test("search shows its label and GitHub shows only from lg, so the md row fits", () => {
+    const out = header("en", { stars: 1234 })
+    const search = out.match(/<button[^>]*data-slot="header-search"[^>]*>/)?.[0] ?? ""
+    expect(search).toContain("lg:w-56")
+    expect(search).toContain('aria-label="Search')
+    expect(out).toMatch(/<span class="hidden lg:inline">/)
+    expect(out.match(/<a[^>]*href="https:\/\/github.com[^"]*"[^>]*>/)?.[0]).toContain("hidden lg:inline-flex")
   })
 })
 
@@ -188,13 +208,19 @@ describe("header controls in the browser", () => {
     pathname = "/"
     await act(async () => root.render(<SiteHeaderFrame><p>row</p></SiteHeaderFrame>))
     const el = container.querySelector("header")!
-    expect(el.hasAttribute("data-overlay")).toBe(true)
-    expect(el.className).not.toContain("material-thin")
-    Object.defineProperty(window, "scrollY", { value: 40, configurable: true })
-    await act(async () => window.dispatchEvent(new Event("scroll")))
-    expect(el.hasAttribute("data-overlay")).toBe(false)
-    expect(el.className).toContain("material-thin")
-    Object.defineProperty(window, "scrollY", { value: 0, configurable: true })
+    const layer = el.querySelector('[data-slot="site-header-material"]')!
+    const before = el.className
+    try {
+      expect(el.hasAttribute("data-overlay")).toBe(true)
+      expect(layer.className).toContain("opacity-0")
+      Object.defineProperty(window, "scrollY", { value: 40, configurable: true })
+      await act(async () => window.dispatchEvent(new Event("scroll")))
+      expect(el.hasAttribute("data-overlay")).toBe(false)
+      expect(layer.className).toContain("opacity-100")
+      expect(el.className).toBe(before)
+    } finally {
+      Object.defineProperty(window, "scrollY", { value: 0, configurable: true })
+    }
   })
 
   test("one pill marks the current section", async () => {
@@ -202,6 +228,12 @@ describe("header controls in the browser", () => {
     await act(async () => root.render(<SiteNav lang="en" dict={en.header} label="Main" />))
     expect(container.querySelectorAll('[data-slot="site-nav-pill"]')).toHaveLength(1)
     expect(container.querySelector('[aria-current="page"]')!.textContent).toBe("Components")
+  })
+
+  test("the prerendered English path marks the current section", async () => {
+    pathname = "/en/components/button"
+    await act(async () => root.render(<SiteNav lang="en" dict={en.header} label="Main" />))
+    expect(container.querySelector('a[href="/components"]')!.getAttribute("aria-current")).toBe("page")
   })
 
   test("the segmented mode switch applies and restores the selected preference", async () => {

@@ -8,6 +8,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { LinkPending } from "@/components/nav-pending"
 import type { Dictionary } from "@/lib/dictionaries"
 import { localePath, parsePathname, proPath, writeLangCookie, type Lang } from "@/lib/i18n"
+import { publicPath } from "@/lib/pro-zone"
 
 const linkClassName = [
   "inline-flex h-element-md items-center gap-sm rounded-element px-md font-sans text-sm font-medium text-text-secondary",
@@ -37,7 +38,7 @@ export function SiteNav({
   className?: string
   onNavigate?: () => void
 }) {
-  const { path } = parsePathname(usePathname())
+  const { path } = parsePathname(publicPath(usePathname() ?? "/"))
   const list = React.useRef<HTMLUListElement>(null)
   const [pill, setPill] = React.useState<{ x: number; width: number } | null>(null)
 

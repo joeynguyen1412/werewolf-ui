@@ -13,7 +13,7 @@ export function GithubLink({ lang, stars, dict }: { lang: Lang; stars: number | 
       ? { iconOnly: true as const, "aria-label": dict.github }
       : { "aria-label": format(dict.githubStars, { count }) }
   return (
-    <Button asChild variant="ghost" size="md" {...label} className="hidden md:inline-flex">
+    <Button asChild variant="ghost" size="md" {...label} className="hidden lg:inline-flex">
       <a href={GITHUB_URL}>
         <IconBrandGithub size={16} aria-hidden />
         {count != null && <span className="tabular-nums">{count}</span>}

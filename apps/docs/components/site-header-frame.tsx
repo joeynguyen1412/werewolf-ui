@@ -19,7 +19,7 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
     }
     measure()
     const observer = new ResizeObserver(measure)
-    observer.observe(element)
+    observer.observe(element, { box: "border-box" })
     return () => {
       observer.disconnect()
       document.documentElement.style.removeProperty("--site-header-height")
@@ -40,13 +40,18 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
       ref={header}
       data-slot="site-header"
       data-overlay={clear ? "" : undefined}
-      className={cn(
-        "sticky top-0 z-sticky border-b border-border pt-safe-top pl-safe-left pr-safe-right",
-        "transition-[background-color,backdrop-filter] duration-medium ease-standard",
-        !clear && "material-thin",
-      )}
+      className="sticky top-0 z-sticky border-b border-border pt-safe-top pl-safe-left pr-safe-right"
     >
-      {children}
+      <span
+        aria-hidden
+        data-slot="site-header-material"
+        className={cn(
+          "pointer-events-none absolute inset-0 material-thin border-0! inset-shadow-none!",
+          "transition-opacity duration-medium ease-standard",
+          clear ? "opacity-0" : "opacity-100",
+        )}
+      />
+      <div className="relative">{children}</div>
     </header>
   )
 }

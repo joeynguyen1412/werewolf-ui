@@ -17,7 +17,7 @@ export function PresaleBar({ lang, dict }: { lang: Lang; dict: Dictionary["presa
   return (
     <div
       data-slot="presale-bar"
-      className="[[data-presale-dismissed='2026-10-21']_&]:hidden border-b border-border bg-background-surface pl-safe-left pr-safe-right"
+      className="[[data-presale-dismissed='2026-10-21']_&]:hidden border-b border-border bg-background-surface"
     >
       <div className="flex items-center justify-center gap-sm px-md py-xs text-sm text-text-secondary">
         <p>
