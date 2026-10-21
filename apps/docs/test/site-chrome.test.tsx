@@ -17,10 +17,14 @@ describe("GitHub stars", () => {
   test("reads stargazers_count and revalidates hourly", async () => {
     const fetcher = vi.fn(async () => new Response(JSON.stringify({ stargazers_count: 1234 })))
     expect(await githubStars(fetcher)).toBe(1234)
-    expect(fetcher).toHaveBeenCalledWith("https://api.github.com/repos/joeynguyen1412/werewolf-ui", {
-      headers: { accept: "application/vnd.github+json" },
-      next: { revalidate: 3600 },
-    })
+    expect(fetcher).toHaveBeenCalledWith(
+      "https://api.github.com/repos/joeynguyen1412/werewolf-ui",
+      expect.objectContaining({
+        headers: { accept: "application/vnd.github+json" },
+        next: { revalidate: 3600 },
+        signal: expect.any(AbortSignal),
+      }),
+    )
   })
 
   test("any failure gives no count", async () => {
@@ -58,6 +62,23 @@ describe("pre-sale bar", () => {
     expect(document.documentElement.getAttribute("data-presale-dismissed")).toBe(PRESALE_VERSION)
     expect(container.querySelector('[data-slot="presale-bar"]')).toBeNull()
     await act(async () => root.unmount())
+  })
+
+  test("dismissing still closes the bar when storage is blocked", async () => {
+    document.documentElement.removeAttribute("data-presale-dismissed")
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked")
+    })
+    const container = document.createElement("div")
+    document.body.append(container)
+    const root = createRoot(container)
+    await act(async () => root.render(<PresaleBar lang="en" dict={en.presale} />))
+    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="Dismiss"]')!.click())
+    expect(setItem).toHaveBeenCalled()
+    expect(document.documentElement.getAttribute("data-presale-dismissed")).toBe(PRESALE_VERSION)
+    expect(container.querySelector('[data-slot="presale-bar"]')).toBeNull()
+    await act(async () => root.unmount())
+    setItem.mockRestore()
   })
 
   test("the head script restores the dismissal before paint", () => {

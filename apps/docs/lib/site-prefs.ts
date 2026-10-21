@@ -17,6 +17,7 @@ export type SitePrefs = {
 export const PREFS_KEY = "werewolf-docs-prefs"
 export const PREFS_STYLE_ID = "werewolf-docs-prefs"
 export const PREFS_EVENT = "werewolf-prefs-change"
+export const PRESALE_KEY = "werewolf-presale-dismissed"
 
 export function resolveTheme(pref: ThemePref | undefined, prefersLight: boolean): "light" | "dark" {
   if (pref === "light" || pref === "dark") return pref
@@ -32,7 +33,7 @@ export function readPrefs(raw: string | null): Partial<SitePrefs> {
   }
 }
 
-export const prefsScript = `(function(){try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(PREFS_KEY)})||"{}")||{};var t=p.theme==="light"||p.theme==="dark"?p.theme:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t);if(typeof p.css==="string"&&p.css){var s=document.createElement("style");s.id=${JSON.stringify(PREFS_STYLE_ID)};s.textContent=p.css;document.head.appendChild(s)}}catch(e){document.documentElement.setAttribute("data-theme","dark")};try{var d=localStorage.getItem("werewolf-presale-dismissed");if(d)document.documentElement.setAttribute("data-presale-dismissed",d)}catch(e){}})()`
+export const prefsScript = `(function(){try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(PREFS_KEY)})||"{}")||{};var t=p.theme==="light"||p.theme==="dark"?p.theme:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t);if(typeof p.css==="string"&&p.css){var s=document.createElement("style");s.id=${JSON.stringify(PREFS_STYLE_ID)};s.textContent=p.css;document.head.appendChild(s)}}catch(e){document.documentElement.setAttribute("data-theme","dark")};try{var d=localStorage.getItem(${JSON.stringify(PRESALE_KEY)});if(d)document.documentElement.setAttribute("data-presale-dismissed",d)}catch(e){}})()`
 
 function styleElement() {
   let style = document.getElementById(PREFS_STYLE_ID)
@@ -55,7 +56,7 @@ export function applyStoredPrefs() {
     const stored = readPrefs(localStorage.getItem(PREFS_KEY))
     document.documentElement.setAttribute("data-theme", resolveTheme(stored.theme, prefersLight()))
     if (typeof stored.css === "string") previewCss(stored.css)
-    const dismissed = localStorage.getItem("werewolf-presale-dismissed")
+    const dismissed = localStorage.getItem(PRESALE_KEY)
     if (dismissed) document.documentElement.setAttribute("data-presale-dismissed", dismissed)
   } catch {
     document.documentElement.setAttribute("data-theme", "dark")

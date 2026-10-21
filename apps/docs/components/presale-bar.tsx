@@ -6,8 +6,9 @@ import { IconX } from "@tabler/icons-react"
 import { Button } from "@/registry/werewolf/ui/button"
 import type { Dictionary } from "@/lib/dictionaries"
 import { proPath, writeLangCookie, type Lang } from "@/lib/i18n"
+import { PRESALE_KEY } from "@/lib/site-prefs"
 
-export const PRESALE_KEY = "werewolf-presale-dismissed"
+export { PRESALE_KEY }
 export const PRESALE_VERSION = "2026-10-21"
 
 export function PresaleBar({ lang, dict }: { lang: Lang; dict: Dictionary["presale"] }) {
@@ -35,9 +36,11 @@ export function PresaleBar({ lang, dict }: { lang: Lang; dict: Dictionary["presa
           iconOnly
           aria-label={dict.dismiss}
           onClick={() => {
-            localStorage.setItem(PRESALE_KEY, PRESALE_VERSION)
-            document.documentElement.setAttribute("data-presale-dismissed", PRESALE_VERSION)
             setDismissed(true)
+            document.documentElement.setAttribute("data-presale-dismissed", PRESALE_VERSION)
+            try {
+              localStorage.setItem(PRESALE_KEY, PRESALE_VERSION)
+            } catch {}
           }}
         >
           <IconX size={16} aria-hidden />

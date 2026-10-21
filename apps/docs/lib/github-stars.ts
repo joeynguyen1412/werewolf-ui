@@ -9,6 +9,7 @@ export async function githubStars(fetcher: Fetcher = serverFetch): Promise<numbe
     const res = await fetcher(`https://api.github.com/repos/${GITHUB_REPO}`, {
       headers: { accept: "application/vnd.github+json" },
       next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(3000),
     } as RequestInit)
     if (!res.ok) return null
     const count = ((await res.json()) as { stargazers_count?: unknown }).stargazers_count
