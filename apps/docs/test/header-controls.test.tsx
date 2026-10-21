@@ -194,7 +194,7 @@ describe("header controls in the browser", () => {
   })
 
   test("sidebar follows the page area and opens the category of the current component", async () => {
-    const shell = () => <DocsShell nav={navFor("en", en)} componentNav={navFor("en", en, "components")} search={en.search}
+    const shell = () => <DocsShell nav={navFor("en", en)} componentNav={navFor("en", en, "components")}
       label="Docs" menuLabel="Docs menu" componentLabel="Components" componentMenuLabel="Components menu" copyPage={null}><p>Page</p></DocsShell>
     pathname = "/components"
     await act(async () => root.render(shell()))
@@ -215,7 +215,7 @@ describe("header controls in the browser", () => {
     expect(container.querySelector('a[href="/docs/installation"]')).not.toBeNull()
     expect(container.querySelector('a[href="/components/button"]')).toBeNull()
     pathname = "/vi/components/command"
-    await act(async () => root.render(<DocsShell nav={navFor("vi", vi_)} componentNav={navFor("vi", vi_, "components")} search={vi_.search}
+    await act(async () => root.render(<DocsShell nav={navFor("vi", vi_)} componentNav={navFor("vi", vi_, "components")}
       label="Tài liệu" menuLabel="Menu tài liệu" componentLabel="Component" componentMenuLabel="Menu component" copyPage={null}><p>Page</p></DocsShell>))
     expect(container.querySelector('a[href="/vi/components/command"]')!.closest('[data-state="open"]')).not.toBeNull()
     expect(container.querySelector('a[href="/vi/docs/installation"]')).toBeNull()

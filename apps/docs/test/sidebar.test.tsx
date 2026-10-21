@@ -81,7 +81,7 @@ describe("docs sidebar", () => {
 
   test("renders in the Werewolf Sidebar with one current page", () => {
     const markup = renderToStaticMarkup(
-      <DocsShell nav={nav} componentNav={componentNav} componentLabel="Components" componentMenuLabel="Components menu" label="Docs" menuLabel="Docs menu" search={en.search} copyPage={null}>
+      <DocsShell nav={nav} componentNav={componentNav} componentLabel="Components" componentMenuLabel="Components menu" label="Docs" menuLabel="Docs menu" copyPage={null}>
         <p>page</p>
       </DocsShell>
     )
