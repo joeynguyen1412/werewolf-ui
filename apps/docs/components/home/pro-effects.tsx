@@ -16,16 +16,17 @@ export function ProEffects({ enabled }: { enabled: boolean }) {
     document.head.append(link)
 
     let live = true
-    let stops: (() => void)[] = []
+    const stops: (() => void)[] = []
     const pointer = window.matchMedia("(pointer: fine)").matches
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (pointer && !still) {
       import(/* webpackIgnore: true */ /* turbopackIgnore: true */ PRO_EFFECTS_JS)
         .then((mod: EffectsModule) => {
           if (!live || typeof mod.trackSpotlight !== "function") return
-          stops = [...document.querySelectorAll<HTMLElement>("[data-track-spotlight]")]
-            .map((element) => mod.trackSpotlight!(element))
-            .filter((stop): stop is () => void => typeof stop === "function")
+          for (const element of document.querySelectorAll<HTMLElement>("[data-track-spotlight]")) {
+            const stop = mod.trackSpotlight(element)
+            if (typeof stop === "function") stops.push(stop)
+          }
         })
         .catch(() => {})
     }

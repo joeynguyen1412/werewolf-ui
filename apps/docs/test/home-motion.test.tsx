@@ -1,12 +1,20 @@
 // @vitest-environment jsdom
 import { act } from "react"
+import { preload } from "react-dom"
 import { createRoot, type Root } from "react-dom/client"
+import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { ProEffects } from "@/components/home/pro-effects"
+import { ProEffectsPreload } from "@/components/home/pro-effects-preload"
 import { Reveal } from "@/components/home/reveal"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+vi.mock("react-dom", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react-dom")>()
+  return { ...actual, preload: vi.fn(actual.preload) }
+})
 
 let observed: ((entries: { isIntersecting: boolean }[]) => void) | null = null
 class FakeObserver {
@@ -37,6 +45,7 @@ describe("home motion", () => {
   })
 
   afterEach(async () => {
+    vi.restoreAllMocks()
     await act(async () => root.unmount())
     container.remove()
     document.head.querySelectorAll('[data-slot="pro-effects"]').forEach((el) => el.remove())
@@ -60,7 +69,6 @@ describe("home motion", () => {
     expect(el.getAttribute("data-reveal")).toBe("waiting")
     await act(async () => observed!([{ isIntersecting: true }]))
     expect(el.getAttribute("data-reveal")).toBe("shown")
-    vi.restoreAllMocks()
   })
 
   test("content in view and reduced motion never hide", async () => {
@@ -72,6 +80,14 @@ describe("home motion", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ top: 5000 } as DOMRect)
     await act(async () => root.render(<Reveal key="b">below</Reveal>))
     expect(container.querySelector("[data-reveal]")!.getAttribute("data-reveal")).toBe("static")
-    vi.restoreAllMocks()
+  })
+
+  test("the effects stylesheet preload is a hidden download hint, only with the zone", () => {
+    vi.mocked(preload).mockClear()
+    expect(renderToStaticMarkup(<ProEffectsPreload enabled={false} />)).toBe("")
+    expect(preload).not.toHaveBeenCalled()
+    const markup = renderToStaticMarkup(<ProEffectsPreload enabled />)
+    expect(preload).toHaveBeenCalledWith("/pro/effects.css", { as: "style" })
+    expect(markup.replace(/<link [^>]*rel="preload"[^>]*\/>/g, "")).toBe("")
   })
 })

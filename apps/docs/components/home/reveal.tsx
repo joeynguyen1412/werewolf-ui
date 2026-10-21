@@ -19,6 +19,7 @@ export function Reveal({
   React.useEffect(() => {
     const element = ref.current!
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (typeof IntersectionObserver === "undefined") return
     if (element.getBoundingClientRect().top < window.innerHeight) return
     setState("waiting")
     const observer = new IntersectionObserver(
@@ -39,7 +40,9 @@ export function Reveal({
       data-reveal={state}
       style={step ? { transitionDelay: `calc(var(--duration-fast) * ${step})` } : undefined}
       className={cn(
-        "transition-[opacity,translate] duration-slow ease-enter data-[reveal=waiting]:translate-y-xl data-[reveal=waiting]:opacity-0",
+        "transition-[opacity,translate] duration-slow ease-enter data-[reveal=waiting]:opacity-0 data-[reveal=waiting]:transition-none",
+        "motion-safe:data-[reveal=waiting]:translate-y-(--spacing-xl) motion-reduce:data-[reveal=waiting]:opacity-100",
+        "print:data-[reveal=waiting]:translate-none print:data-[reveal=waiting]:opacity-100",
         className,
       )}
     >
