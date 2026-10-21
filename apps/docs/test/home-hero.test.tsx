@@ -51,7 +51,10 @@ describe("copy prompt", () => {
   })
 
   const stubClipboard = (writeText: (text: string) => Promise<void>) =>
-    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    })
 
   const mount = async () => {
     const container = document.createElement("div")
@@ -71,7 +74,10 @@ describe("copy prompt", () => {
     expect(text()).toContain("--agent cursor")
     await act(async () => button("Claude Code").click())
     expect(text()).toContain("--agent claude")
-    await act(async () => button("Copy prompt").click())
+    await act(async () => {
+      button("Copy prompt").click()
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    })
     expect(writeText).toHaveBeenCalledWith(text())
     expect(status()).toBe("Copied")
     await act(async () => root.unmount())

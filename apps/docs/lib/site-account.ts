@@ -15,7 +15,9 @@ export async function loadProAccount(fetcher: Fetcher = browserFetch): Promise<P
   try {
     const session = await fetcher(PRO_SESSION_URL, read)
     if (!session.ok) return { status: "off" }
-    const body = (await session.json()) as { user?: { email?: unknown } } | null
+    const body = (await session.json()) as {
+      user?: { email?: unknown }
+    } | null
     const email = typeof body?.user?.email === "string" ? body.user.email : ""
     if (!email) return { status: "signed-out" }
     return { status: "signed-in", email, access: await loadAccess(fetcher) }
@@ -35,12 +37,13 @@ async function loadAccess(fetcher: Fetcher) {
 }
 
 export async function signOutOfPro(fetcher: Fetcher = browserFetch) {
-  await fetcher(PRO_SIGN_OUT_URL, {
+  const res = await fetcher(PRO_SIGN_OUT_URL, {
     method: "POST",
     credentials: "same-origin",
     headers: { "content-type": "application/json" },
     body: "{}",
   })
+  if (!res.ok) throw new Error("Sign out failed")
 }
 
 export const initials = (email: string) => (email.trim()[0] ?? "?").toUpperCase()

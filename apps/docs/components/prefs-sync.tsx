@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation"
 import { useEffect, useLayoutEffect } from "react"
 
 import { writeLangCookie, type Lang } from "@/lib/i18n"
-import { applyStoredPrefs } from "@/lib/site-prefs"
+import { PREFS_KEY, applyStoredPrefs } from "@/lib/site-prefs"
 
 /** Keeps theme and the language cookie aligned when a navigation recreates the document element. */
 export function PrefsSync({ lang }: { lang: Lang }) {
@@ -17,8 +17,15 @@ export function PrefsSync({ lang }: { lang: Lang }) {
     const onPageShow = (event: PageTransitionEvent) => {
       if (event.persisted) applyStoredPrefs()
     }
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === PREFS_KEY) applyStoredPrefs()
+    }
     window.addEventListener("pageshow", onPageShow)
-    return () => window.removeEventListener("pageshow", onPageShow)
+    window.addEventListener("storage", onStorage)
+    return () => {
+      window.removeEventListener("pageshow", onPageShow)
+      window.removeEventListener("storage", onStorage)
+    }
   }, [lang])
   return null
 }

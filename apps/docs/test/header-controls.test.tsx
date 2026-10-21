@@ -225,9 +225,18 @@ describe("header controls in the browser", () => {
 
   test("one pill marks the current section", async () => {
     pathname = "/components/button"
-    await act(async () => root.render(<SiteNav lang="en" dict={en.header} label="Main" />))
-    expect(container.querySelectorAll('[data-slot="site-nav-pill"]')).toHaveLength(1)
-    expect(container.querySelector('[aria-current="page"]')!.textContent).toBe("Components")
+    const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth")
+    const left = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetLeft")
+    Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 80 })
+    Object.defineProperty(HTMLElement.prototype, "offsetLeft", { configurable: true, get: () => 16 })
+    try {
+      await act(async () => root.render(<SiteNav lang="en" dict={en.header} label="Main" />))
+      expect(container.querySelectorAll('[data-slot="site-nav-pill"]')).toHaveLength(1)
+      expect(container.querySelector('[aria-current="page"]')!.textContent).toBe("Components")
+    } finally {
+      if (width) Object.defineProperty(HTMLElement.prototype, "offsetWidth", width)
+      if (left) Object.defineProperty(HTMLElement.prototype, "offsetLeft", left)
+    }
   })
 
   test("the prerendered English path marks the current section", async () => {

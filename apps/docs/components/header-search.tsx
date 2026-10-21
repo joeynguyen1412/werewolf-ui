@@ -15,7 +15,8 @@ export function HeaderSearch({ groups, labels }: { groups: SearchPaletteGroup[];
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return
+      if (event.key?.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey)
+        return
       const target = event.target
       if (target instanceof HTMLElement || target instanceof SVGElement) {
         const field = target.closest("input, textarea, select, [contenteditable]")
@@ -43,7 +44,9 @@ export function HeaderSearch({ groups, labels }: { groups: SearchPaletteGroup[];
           <IconSearch size={16} aria-hidden />
           <span className="hidden lg:inline">{labels.trigger}</span>
         </span>
-        <Kbd size="sm" className="hidden lg:inline-flex">⌘K</Kbd>
+        <Kbd size="sm" className="hidden lg:inline-flex">
+          ⌘K
+        </Kbd>
       </Button>
       <SearchPalette
         open={open}

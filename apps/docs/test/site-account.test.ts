@@ -10,7 +10,12 @@ describe("Pro zone", () => {
     expect(proZoneEnabled({})).toBe(false)
     expect(proZoneEnabled({ WEREWOLF_PRO_ORIGIN: "https://pro.example" })).toBe(true)
     expect(proAccountsEnabled({ NEXT_PUBLIC_PRO_ACCOUNTS: "1" })).toBe(false)
-    expect(proAccountsEnabled({ WEREWOLF_PRO_ORIGIN: "https://pro.example", NEXT_PUBLIC_PRO_ACCOUNTS: "1" })).toBe(true)
+    expect(
+      proAccountsEnabled({
+        WEREWOLF_PRO_ORIGIN: "https://pro.example",
+        NEXT_PUBLIC_PRO_ACCOUNTS: "1",
+      }),
+    ).toBe(true)
   })
 
   test("hrefs follow the Pro base path and language", () => {
@@ -44,21 +49,32 @@ describe("Pro account", () => {
   test("signed out when the session is null", async () => {
     const fetcher = vi.fn<Fetcher>(async () => json(null))
     expect(await loadProAccount(fetcher)).toEqual({ status: "signed-out" })
-    expect(fetcher).toHaveBeenCalledWith("/pro/api/auth/get-session", { credentials: "same-origin", cache: "no-store" })
+    expect(fetcher).toHaveBeenCalledWith("/pro/api/auth/get-session", {
+      credentials: "same-origin",
+      cache: "no-store",
+    })
   })
 
   test("signed in with access from the access endpoint", async () => {
     const fetcher = vi.fn<Fetcher>(async (url) =>
       url === "/pro/api/access" ? json({ access: true }) : json({ user: { email: "ada@example.com" } }),
     )
-    expect(await loadProAccount(fetcher)).toEqual({ status: "signed-in", email: "ada@example.com", access: true })
+    expect(await loadProAccount(fetcher)).toEqual({
+      status: "signed-in",
+      email: "ada@example.com",
+      access: true,
+    })
   })
 
   test("access errors mean no access, not signed out", async () => {
     const fetcher = vi.fn<Fetcher>(async (url) =>
       url === "/pro/api/access" ? json({ error: "unavailable" }, 503) : json({ user: { email: "ada@example.com" } }),
     )
-    expect(await loadProAccount(fetcher)).toEqual({ status: "signed-in", email: "ada@example.com", access: false })
+    expect(await loadProAccount(fetcher)).toEqual({
+      status: "signed-in",
+      email: "ada@example.com",
+      access: false,
+    })
   })
 
   test("a missing zone or a network error turns the slot off", async () => {
@@ -75,6 +91,10 @@ describe("Pro account", () => {
       headers: { "content-type": "application/json" },
       body: "{}",
     })
+  })
+
+  test("sign out fails when the response is not ok", async () => {
+    await expect(signOutOfPro(async () => json({ error: "no" }, 500))).rejects.toThrow("Sign out failed")
   })
 
   test("initials take the first letter of the email", () => {

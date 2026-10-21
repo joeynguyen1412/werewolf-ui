@@ -44,11 +44,13 @@ export function SiteHeader({ lang, searchGroups, proAccounts = false, stars = nu
         <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-sm">
           <HeaderSearch groups={searchGroups} labels={dict.search} />
           <GithubLink lang={lang} stars={stars} dict={dict.header} />
-          {account ?? <AccountSlot lang={lang} enabled={proAccounts} dict={dict.account} />}
-          {cta ?? (
+          {account === undefined ? <AccountSlot lang={lang} enabled={proAccounts} dict={dict.account} /> : account}
+          {cta === undefined ? (
             <Button asChild size="md" variant="glossy" className="hidden sm:inline-flex">
               <Link href={localePath(lang, "/docs/installation")}>{dict.header.getStarted}</Link>
             </Button>
+          ) : (
+            cta
           )}
         </div>
       </div>

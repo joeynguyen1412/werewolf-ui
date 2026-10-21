@@ -66,7 +66,11 @@ export function AccountSlot({ lang, enabled, dict }: { lang: Lang; enabled: bool
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel className="max-w-64 truncate">{account.email}</DropdownMenuLabel>
+        <DropdownMenuLabel className="max-w-64">
+          <span className="block truncate" title={account.email}>
+            {account.email}
+          </span>
+        </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <a href={proHref(lang, "/account")}>
@@ -86,8 +90,8 @@ export function AccountSlot({ lang, enabled, dict }: { lang: Lang; enabled: bool
           leadingIcon={<IconLogout size={16} aria-hidden />}
           onSelect={() => {
             void signOutOfPro()
+              .then(() => window.location.reload())
               .catch(() => {})
-              .finally(() => window.location.reload())
           }}
         >
           {dict.signOut}

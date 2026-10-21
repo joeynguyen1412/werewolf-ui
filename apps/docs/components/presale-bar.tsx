@@ -36,6 +36,7 @@ export function PresaleBar({ lang, dict }: { lang: Lang; dict: Dictionary["presa
           iconOnly
           aria-label={dict.dismiss}
           onClick={() => {
+            document.getElementById("content")?.focus()
             setDismissed(true)
             document.documentElement.setAttribute("data-presale-dismissed", PRESALE_VERSION)
             try {

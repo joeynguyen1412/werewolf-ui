@@ -14,13 +14,21 @@ export function CopyPrompt({ copy }: { copy: HomeCopy["prompt"] }) {
   const [agent, setAgent] = React.useState<AgentId>("cursor")
   const [status, setStatus] = React.useState<CopyStatus>("idle")
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+  const frame = React.useRef<number>(undefined)
   const promptRef = React.useRef<HTMLElement>(null)
   const leadId = React.useId()
-  React.useEffect(() => () => clearTimeout(timer.current), [])
+  React.useEffect(
+    () => () => {
+      clearTimeout(timer.current)
+      if (frame.current !== undefined) cancelAnimationFrame(frame.current)
+    },
+    [],
+  )
   const text = promptFor(agent)
 
   const write = async () => {
     clearTimeout(timer.current)
+    if (frame.current !== undefined) cancelAnimationFrame(frame.current)
     try {
       await navigator.clipboard.writeText(text)
     } catch {
@@ -28,8 +36,11 @@ export function CopyPrompt({ copy }: { copy: HomeCopy["prompt"] }) {
       setStatus("failed")
       return
     }
-    setStatus("copied")
-    timer.current = setTimeout(() => setStatus("idle"), 2000)
+    setStatus("idle")
+    frame.current = requestAnimationFrame(() => {
+      setStatus("copied")
+      timer.current = setTimeout(() => setStatus("idle"), 2000)
+    })
   }
 
   const copied = status === "copied"

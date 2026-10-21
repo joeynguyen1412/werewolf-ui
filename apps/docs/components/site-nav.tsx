@@ -19,8 +19,18 @@ const linkClassName = [
 
 export function siteLinks(lang: Lang, dict: Dictionary["header"]) {
   return [
-    { path: "/docs/installation", match: "/docs", label: dict.docs, zone: false },
-    { path: "/components", match: "/components", label: dict.components, zone: false },
+    {
+      path: "/docs/installation",
+      match: "/docs",
+      label: dict.docs,
+      zone: false,
+    },
+    {
+      path: "/components",
+      match: "/components",
+      label: dict.components,
+      zone: false,
+    },
     { path: proPath(lang), match: "/pro", label: dict.pro, zone: true },
   ]
 }
@@ -42,17 +52,21 @@ export function SiteNav({
   const list = React.useRef<HTMLUListElement>(null)
   const [pill, setPill] = React.useState<{ x: number; width: number } | null>(null)
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const ul = list.current
     const active = ul?.querySelector<HTMLElement>('[aria-current="page"]')
     if (!ul || !active) {
       setPill(null)
       return
     }
-    const measure = () => setPill({ x: active.offsetLeft, width: active.offsetWidth })
+    const measure = () => {
+      if (active.offsetWidth === 0) return
+      setPill({ x: active.offsetLeft, width: active.offsetWidth })
+    }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(ul)
+    observer.observe(active)
     return () => observer.disconnect()
   }, [path])
 
@@ -60,12 +74,13 @@ export function SiteNav({
     <nav aria-label={label} className={className}>
       <ul ref={list} className="relative flex flex-col gap-xs md:flex-row md:items-center">
         {pill && (
-          <span
-            aria-hidden
-            data-slot="site-nav-pill"
-            className="pointer-events-none absolute inset-y-0 start-0 hidden rounded-element bg-background-raised transition-[translate,width] duration-medium ease-standard motion-reduce:transition-none md:block"
-            style={{ width: pill.width, translate: `${pill.x}px 0` }}
-          />
+          <li role="presentation" aria-hidden className="contents">
+            <span
+              data-slot="site-nav-pill"
+              className="pointer-events-none absolute inset-y-0 start-0 hidden rounded-element bg-background-raised transition-[translate,width] duration-medium ease-standard motion-reduce:transition-none md:block"
+              style={{ width: pill.width, translate: `${pill.x}px 0` }}
+            />
+          </li>
         )}
         {siteLinks(lang, dict).map((link) => {
           const current = path === link.match || path.startsWith(`${link.match}/`)

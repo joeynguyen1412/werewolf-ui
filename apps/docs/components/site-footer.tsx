@@ -1,5 +1,6 @@
 import Link from "next/link"
 
+import { LinkPending } from "@/components/nav-pending"
 import { getDictionary } from "@/lib/dictionaries"
 import { localePath, proPath, type Lang } from "@/lib/i18n"
 import { proHref } from "@/lib/site-zone"
@@ -8,10 +9,15 @@ import { LogoMark } from "./logo-mark"
 import { PrefsRow } from "./prefs-row"
 import { ZoneLink } from "./zone-link"
 
-type FooterLink = { label: string; href: string; internal?: boolean; zone?: boolean }
+type FooterLink = {
+  label: string
+  href: string
+  internal?: boolean
+  zone?: boolean
+}
 
 const linkClassName =
-  "relative rounded-inner text-sm text-text-secondary outline-hidden transition-control duration-fast ease-standard hover:text-text-primary focus-visible:focus-ring before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2"
+  "inline-flex min-h-(--size-target-min) items-center rounded-inner text-sm text-text-secondary outline-hidden transition-control duration-fast ease-standard hover:text-text-primary focus-visible:focus-ring"
 
 export function SiteFooter({ lang }: { lang: Lang }) {
   const dict = getDictionary(lang)
@@ -21,17 +27,33 @@ export function SiteFooter({ lang }: { lang: Lang }) {
       id: "footer-product",
       title: f.product,
       links: [
-        { label: dict.header.docs, href: localePath(lang, "/docs/installation"), internal: true },
-        { label: dict.header.components, href: localePath(lang, "/components"), internal: true },
+        {
+          label: dict.header.docs,
+          href: localePath(lang, "/docs/installation"),
+          internal: true,
+        },
+        {
+          label: dict.header.components,
+          href: localePath(lang, "/components"),
+          internal: true,
+        },
         { label: dict.header.pro, href: proPath(lang), zone: true },
-        { label: dict.header.features, href: localePath(lang, "/features"), internal: true },
+        {
+          label: dict.header.features,
+          href: localePath(lang, "/features"),
+          internal: true,
+        },
       ],
     },
     {
       id: "footer-resources",
       title: f.resources,
       links: [
-        { label: dict.nav.installation, href: localePath(lang, "/docs/installation"), internal: true },
+        {
+          label: dict.nav.installation,
+          href: localePath(lang, "/docs/installation"),
+          internal: true,
+        },
         { label: "llms.txt", href: "/llms.txt" },
         { label: dict.header.github, href: GITHUB_URL },
         { label: "npm", href: NPM_URL },
@@ -71,6 +93,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
                   {link.internal ? (
                     <Link href={link.href} className={linkClassName}>
                       {link.label}
+                      <LinkPending href={link.href} />
                     </Link>
                   ) : link.zone ? (
                     <ZoneLink lang={lang} href={link.href} className={linkClassName}>
