@@ -21,7 +21,7 @@ export function GenericScreen({ copy }: { copy: CardCopy }) {
         />
       </label>
       <label className="flex items-center gap-2xs text-sm text-text-primary">
-        <input type="checkbox" readOnly defaultChecked />
+        <input type="checkbox" defaultChecked className="[accent-color:var(--color-accent)]" />
         {copy.notifications}
       </label>
       <div className="flex gap-2xs">
