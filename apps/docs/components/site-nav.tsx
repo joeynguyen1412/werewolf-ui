@@ -1,10 +1,10 @@
 "use client"
 
+import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import { Badge } from "@/registry/werewolf/ui/badge"
 import { LinkPending } from "@/components/nav-pending"
 import type { Dictionary } from "@/lib/dictionaries"
 import { localePath, parsePathname, proPath, writeLangCookie, type Lang } from "@/lib/i18n"
@@ -16,29 +16,11 @@ const linkClassName = [
   "aria-[current=page]:text-text-primary",
 ].join(" ")
 
-/**
- * The sections of the site, in header order. Features is coming soon and still opens its page.
- * Note: Pro is another app served at /pro (a multi-zone, see next.config.mjs), in English at /pro and Vietnamese at
- * /pro/vi. It gets a plain link because next/link cannot leave this app.
- */
 export function siteLinks(lang: Lang, dict: Dictionary["header"]) {
   return [
-    {
-      path: "/docs/installation",
-      match: "/docs",
-      label: dict.docs,
-      soon: false,
-      zone: false,
-    },
-    {
-      path: "/components",
-      match: "/components",
-      label: dict.components,
-      soon: false,
-      zone: false,
-    },
-    { path: "/features", match: "/features", label: dict.features, soon: true, zone: false },
-    { path: proPath(lang), match: "/pro", label: dict.pro, soon: false, zone: true },
+    { path: "/docs/installation", match: "/docs", label: dict.docs, zone: false },
+    { path: "/components", match: "/components", label: dict.components, zone: false },
+    { path: proPath(lang), match: "/pro", label: dict.pro, zone: true },
   ]
 }
 
@@ -56,9 +38,34 @@ export function SiteNav({
   onNavigate?: () => void
 }) {
   const { path } = parsePathname(usePathname())
+  const list = React.useRef<HTMLUListElement>(null)
+  const [pill, setPill] = React.useState<{ x: number; width: number } | null>(null)
+
+  React.useEffect(() => {
+    const ul = list.current
+    const active = ul?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!ul || !active) {
+      setPill(null)
+      return
+    }
+    const measure = () => setPill({ x: active.offsetLeft, width: active.offsetWidth })
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(ul)
+    return () => observer.disconnect()
+  }, [path])
+
   return (
     <nav aria-label={label} className={className}>
-      <ul className="flex flex-col gap-xs lg:flex-row lg:items-center">
+      <ul ref={list} className="relative flex flex-col gap-xs md:flex-row md:items-center">
+        {pill && (
+          <span
+            aria-hidden
+            data-slot="site-nav-pill"
+            className="pointer-events-none absolute inset-y-0 start-0 hidden rounded-element bg-background-raised transition-[translate,width] duration-medium ease-standard motion-reduce:transition-none md:block"
+            style={{ width: pill.width, translate: `${pill.x}px 0` }}
+          />
+        )}
         {siteLinks(lang, dict).map((link) => {
           const current = path === link.match || path.startsWith(`${link.match}/`)
           return (
@@ -66,7 +73,7 @@ export function SiteNav({
               {link.zone ? (
                 <a
                   href={link.path}
-                  className={cn(linkClassName)}
+                  className={cn(linkClassName, "relative")}
                   onClick={() => {
                     writeLangCookie(lang)
                     onNavigate?.()
@@ -78,11 +85,10 @@ export function SiteNav({
                 <Link
                   href={localePath(lang, link.path)}
                   aria-current={current ? "page" : undefined}
-                  className={cn(linkClassName)}
+                  className={cn(linkClassName, "relative")}
                   onClick={onNavigate}
                 >
                   {link.label}
-                  {link.soon && <Badge>{dict.soon}</Badge>}
                   <LinkPending href={localePath(lang, link.path)} />
                 </Link>
               )}
