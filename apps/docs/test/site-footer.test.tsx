@@ -9,7 +9,15 @@ describe("site footer", () => {
   test("three link columns and the preferences row", () => {
     const out = renderToStaticMarkup(<SiteFooter lang="en" />)
     expect(out).toContain('data-slot="site-footer"')
-    for (const name of ["Product", "Resources", "Legal"]) expect(out).toContain(`aria-label="${name}"`)
+    for (const [id, name] of [
+      ["footer-product", "Product"],
+      ["footer-resources", "Resources"],
+      ["footer-legal", "Legal"],
+    ]) {
+      expect(out).toContain(`<nav aria-labelledby="${id}"`)
+      expect(out).toContain(`id="${id}"`)
+      expect(out).toMatch(new RegExp(`<h2 id="${id}"[^>]*>${name}</h2>`))
+    }
     for (const href of [
       "/docs/installation",
       "/components",

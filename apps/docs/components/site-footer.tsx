@@ -6,39 +6,43 @@ import { proHref } from "@/lib/pro-zone"
 import { GITHUB_URL, LICENSE_URL, NPM_URL } from "@/lib/site-links"
 import { LogoMark } from "./logo-mark"
 import { PrefsRow } from "./prefs-row"
+import { ZoneLink } from "./zone-link"
 
-type FooterLink = { label: string; href: string; internal: boolean }
+type FooterLink = { label: string; href: string; internal?: boolean; zone?: boolean }
 
 const linkClassName =
-  "rounded-inner text-sm text-text-secondary outline-hidden transition-control duration-fast ease-standard hover:text-text-primary focus-visible:focus-ring"
+  "relative rounded-inner text-sm text-text-secondary outline-hidden transition-control duration-fast ease-standard hover:text-text-primary focus-visible:focus-ring before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2"
 
 export function SiteFooter({ lang }: { lang: Lang }) {
   const dict = getDictionary(lang)
   const f = dict.footer
-  const columns: { title: string; links: FooterLink[] }[] = [
+  const columns: { id: string; title: string; links: FooterLink[] }[] = [
     {
+      id: "footer-product",
       title: f.product,
       links: [
         { label: dict.header.docs, href: localePath(lang, "/docs/installation"), internal: true },
         { label: dict.header.components, href: localePath(lang, "/components"), internal: true },
-        { label: dict.header.pro, href: proPath(lang), internal: false },
+        { label: dict.header.pro, href: proPath(lang), zone: true },
         { label: dict.header.features, href: localePath(lang, "/features"), internal: true },
       ],
     },
     {
+      id: "footer-resources",
       title: f.resources,
       links: [
         { label: dict.nav.installation, href: localePath(lang, "/docs/installation"), internal: true },
-        { label: "llms.txt", href: "/llms.txt", internal: false },
-        { label: dict.header.github, href: GITHUB_URL, internal: false },
-        { label: "npm", href: NPM_URL, internal: false },
+        { label: "llms.txt", href: "/llms.txt" },
+        { label: dict.header.github, href: GITHUB_URL },
+        { label: "npm", href: NPM_URL },
       ],
     },
     {
+      id: "footer-legal",
       title: f.legal,
       links: [
-        { label: f.license, href: LICENSE_URL, internal: false },
-        { label: f.proTerms, href: proHref(lang, "/pricing"), internal: false },
+        { label: f.license, href: LICENSE_URL },
+        { label: f.proTerms, href: proHref(lang, "/pricing"), zone: true },
       ],
     },
   ]
@@ -57,8 +61,10 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <PrefsRow lang={lang} dict={dict} />
         </div>
         {columns.map((column) => (
-          <nav key={column.title} aria-label={column.title} className="flex flex-col gap-sm">
-            <h2 className="text-sm font-medium text-text-primary">{column.title}</h2>
+          <nav key={column.id} aria-labelledby={column.id} className="flex flex-col gap-sm">
+            <h2 id={column.id} className="text-sm font-medium text-text-primary">
+              {column.title}
+            </h2>
             <ul className="flex flex-col gap-xs">
               {column.links.map((link) => (
                 <li key={link.href + link.label}>
@@ -66,6 +72,10 @@ export function SiteFooter({ lang }: { lang: Lang }) {
                     <Link href={link.href} className={linkClassName}>
                       {link.label}
                     </Link>
+                  ) : link.zone ? (
+                    <ZoneLink lang={lang} href={link.href} className={linkClassName}>
+                      {link.label}
+                    </ZoneLink>
                   ) : (
                     <a href={link.href} className={linkClassName}>
                       {link.label}

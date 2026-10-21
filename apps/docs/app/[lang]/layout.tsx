@@ -62,7 +62,7 @@ export default async function RootLayout({
         >
           {dict.site.skipToContent}
         </a>
-        <div className="mx-auto min-h-dvh w-full max-w-[1536px] border-x border-border">
+        <div className="mx-auto flex min-h-dvh w-full max-w-[1536px] flex-col border-x border-border">
           {/* Header and docs links report a page on its way, so the docs content area can hold or skeleton it. */}
           <NavPendingProvider>
             <SiteHeader
@@ -72,7 +72,7 @@ export default async function RootLayout({
               stars={stars}
             />
             {/* Pages render their own <main>; this wrapper is only the skip-link target. */}
-            <div id="content" tabIndex={-1} className="outline-hidden">
+            <div id="content" tabIndex={-1} className="flex-1 outline-hidden">
               {children}
             </div>
             <SiteFooter lang={lang} />
