@@ -1230,3 +1230,13 @@ This entry unlocks the description rewrite. For each component it edits two fiel
 - Also in this change: Input `leadingText` / `trailingText` (a sunken segment edge to edge, split by a `border-border` line, which describes the input) and Textarea `showCount` with `maxLength` (the count inside the field at the bottom end, mono xs `text-tertiary`; a polite status says the characters left only near the limit, once typing pauses; `countLabel` translates it).
 - RadioGroup `variant="card"` (Joey: the default stays a plain circle): each labelled option is a tile (`radius-element`, `p-md`, `ring-1 ring-border`) and a press anywhere on it picks the option. The picked tile takes `bg-background-raised`, `shadow-low` and a 2px `ring-accent`. Joey approved adding `accent` to the ring colors for this on 2026-10-20 (`ring-accent`, no new token); `ring-*` otherwise stays border tokens and `focus-ring`.
 - Label: the red asterisk gives way to a quiet Required note at the end of the row (`ms-auto`, xs, regular, `text-text-tertiary`), still hidden from screen readers; "(optional)" becomes an Optional note in the same style, kept in the accessible name. `requiredText` and `optionalText` translate them.
+
+## 2026-10-21: Pro account login (Joey)
+
+- Buyers sign in on werewolf-ui.dev/pro with an email and a 6-digit code sent to it, and read the source, recipe and starter prompt of every ready item there. This is built now, ahead of the pre-sale target, so pre-sale buyers can use what is ready; it overrides the 2026-10-19 deferral for site login only. Item pages stay static: the gated content is served only to a signed-in license holder.
+- Buying requires an account. The Pro pricing page shows every plan to anyone; Get Solo and Get Team ask the visitor to sign in first, then open the Polar checkout with the account email filled in. The license belongs to the signed-in email even if the buyer edits the email on the Polar page. This replaces the single checkout link of the 2026-10-19 entry.
+- Only the Solo and Team products grant a license. An order of any other product is granted by hand.
+- Team licenses: the buyer invites up to 4 emails on the account page and can swap or remove them; removal applies on the next request, and the removed member gets an email.
+- A full refund ends access for the owner and every team member, and each of them gets an email; a partial refund keeps access. License holders and team members do not see Get Pro.
+- CLI login (`npx werewolf-ui login`, device flow) keeps the 2026-10-19 schedule. `WEREWOLF_PRO_KEY` stays, for CI, as a token created on the account page; Polar license keys are not used.
+- Support address: support@werewolf-ui.dev.
