@@ -48,7 +48,7 @@ function comingSoon(lang: Lang, page: "features" | "pricing"): Doc {
 export function docFor(path: string, lang: Lang): Doc | null {
   const clean = path.replace(/\/+$/, "") || "/"
   if (clean === "/")
-    return homeDoc(lang, components.length, {
+    return homeDoc(lang, {
       getStarted: getDictionary(lang).header.getStarted,
     })
   if (clean === "/features" || clean === "/pricing") return comingSoon(lang, clean.slice(1) as "features" | "pricing")
