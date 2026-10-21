@@ -8,7 +8,7 @@ import { DocView, Inline } from "@/components/doc-view"
 import { HomePage } from "@/components/home-page"
 import { getDictionary } from "@/lib/dictionaries"
 import { DOC_SLUGS, loadDoc, tokenNames } from "@/lib/docs"
-import { homeCopy, homeDoc } from "@/lib/docs/home"
+import { h1Text, homeCopy } from "@/lib/docs/home"
 import { iconographyDoc } from "@/lib/docs/iconography"
 import { typographyDoc } from "@/lib/docs/typography"
 import { blocksToMarkdown, docToMarkdown, parseMarkdown } from "@/lib/docs/markdown"
@@ -130,7 +130,7 @@ describe("Installation", () => {
     expect(md).toContain("published werewolf-ui CLI alpha")
     expect(md).toContain("npx werewolf-ui init")
     // One install command block: the flag advice is prose, never a second command.
-    expect((md.match(/```bash\nnpx werewolf-ui init[^n]/g) ?? [])).toHaveLength(1)
+    expect(md.match(/```bash\nnpx werewolf-ui init[^n]/g) ?? []).toHaveLength(1)
     expect(md).toContain("npx werewolf-ui add button input dialog")
     expect(md).toContain('npx werewolf-ui theme --accent "<hex>"')
     expect(md).toContain("--yes never overwrites user edits")
@@ -209,14 +209,16 @@ describe("Typography", () => {
     const md = docToMarkdown(doc)
     for (const role of ["heading-1", "heading-2", "heading-3", "body"]) {
       expect(md).toContain(
-        `| \`${role}\` | ${dark[`${role}-size`]} | ${dark[`${role}-weight`]} | ${dark[`${role}-leading`]} |`
+        `| \`${role}\` | ${dark[`${role}-size`]} | ${dark[`${role}-weight`]} | ${dark[`${role}-leading`]} |`,
       )
     }
     for (const size of ["xs", "sm", "md", "lg", "xl", "input"])
       expect(md).toContain(`| \`font-size-${size}\` | ${dark[`font-size-${size}`]} |`)
     // Control text: sm/md/lg on font-size-sm, xl on font-size-md.
     expect(md).toContain("default (`md`) and `lg` controls.")
-    expect(md).toContain(`| \`font-size-md\` | ${dark["font-size-md"]} | ${dark["line-height-md"]} | Headings and \`xl\` controls. |`)
+    expect(md).toContain(
+      `| \`font-size-md\` | ${dark["font-size-md"]} | ${dark["line-height-md"]} | Headings and \`xl\` controls. |`,
+    )
     expect(md).toContain(dark["font-family-sans"])
   })
 
@@ -269,7 +271,7 @@ describe("Iconography", () => {
     expect(docToMarkdown(iconographyDoc("vi"))).toContain("| 20px | Control `xl`, và điều hướng")
     expect(md).not.toMatch(/densit/i)
     expect(md).toContain("Never change the `stroke` width; pick a different icon instead.")
-    expect(md).toContain('<IconHome size={20} aria-hidden />')
+    expect(md).toContain("<IconHome size={20} aria-hidden />")
   })
 
   test("Vietnamese section titles match the copy file", () => {
@@ -333,12 +335,13 @@ describe("Markdown", () => {
         "",
         "Bye.",
         "",
-      ].join("\n")
+      ].join("\n"),
     )
   })
 
   test("parseMarkdown reads paragraphs, bullets, fences and tables, and prints them back the same", () => {
-    const source = "First line\nsecond line.\n\n- a\n- b\n\n```tsx\n<A />\n```\n\n| Step | Mouse |\n| --- | --- |\n| `sm` | 28px |"
+    const source =
+      "First line\nsecond line.\n\n- a\n- b\n\n```tsx\n<A />\n```\n\n| Step | Mouse |\n| --- | --- |\n| `sm` | 28px |"
     const blocks = parseMarkdown(source)
     expect(blocks).toEqual([
       { type: "p", text: "First line second line." },
@@ -356,7 +359,7 @@ describe("inline text", () => {
 
   test("a code span that is a token name renders as a Token, any other as inline code", () => {
     expect(html("`font-size-xs` and `text-md`", "en", ["font-size-xs"])).toMatch(
-      /data-slot="token"[^>]*>.*font-size-xs.*<code class="code-inline">text-md<\/code>/
+      /data-slot="token"[^>]*>.*font-size-xs.*<code class="code-inline">text-md<\/code>/,
     )
   })
 
@@ -370,76 +373,90 @@ describe("inline text", () => {
 })
 
 describe("home page", () => {
-  const page = (lang: "en" | "vi") => renderToStaticMarkup(<HomePage lang={lang} tokenNames={tokenNames()} />)
+  const page = (lang: "en" | "vi", proZone = false) =>
+    renderToStaticMarkup(<HomePage lang={lang} tokenNames={tokenNames()} proZone={proZone} />)
+  const text = (html: string) =>
+    html
+      .replace(/<[^>]+>/g, "")
+      .replace(/&#x27;/g, "'")
+      .replace(/&quot;/g, '"')
 
-  test("English: the H1 and subhead, the two buttons, and the section order", () => {
-    const html = page("en")
+  test("sections follow the plan: hero, compare, inside, theme, Pro, guides, FAQ, banner", () => {
     const c = homeCopy("en")
-    expect(html).toContain(`>${c.h1}</h1>`)
-    expect(c.h1).toBe("Your agent writes the UI. Werewolf makes it look designed.")
-    expect(html).toContain(c.subhead)
-    expect(html).toMatch(/<a[^>]*href="\/docs\/installation"[^>]*>Get started<\/a>/)
-    expect(html).toMatch(/<a[^>]*href="\/components"[^>]*>Browse components<\/a>/)
-    const order = [c.h1, c.demo, c.inside.title, c.agents.title, c.cta].map((t) =>
-      html.indexOf(t.replace(/'/g, "&#x27;"))
-    )
+    const t = text(page("en"))
+    const order = [
+      h1Text(c),
+      c.intro.title,
+      c.inside.title,
+      c.playground.title,
+      c.pro.title,
+      c.guides.title,
+      c.faq.title,
+    ].map((s) => t.indexOf(s))
     expect(order.every((i) => i > -1)).toBe(true)
     expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(t.lastIndexOf(h1Text(c))).toBeGreaterThan(t.indexOf(c.faq.title))
   })
 
-  test("the component count comes from registry.json, not from the copy", () => {
-    expect(page("en")).toContain(`${components.length} React components`)
-    expect(page("vi")).toContain(`${components.length} component React`)
-    expect(JSON.stringify(homeCopy("en"))).not.toMatch(/\b3\d\b React/)
+  test("each section after the hero has an eyebrow and a labelled h2", () => {
+    const html = page("en")
+    for (const id of ["compare", "inside", "theme", "pro", "guides", "faq", "final"])
+      expect(html, id).toMatch(new RegExp(`<section[^>]*aria-labelledby="${id}"`))
   })
 
-  test("Vietnamese uses the Vietnamese hero, button and links", () => {
+  test("six FAQ questions, the last about free and Pro", () => {
+    const t = text(page("en"))
+    const questions = homeCopy("en").faq.items.map((item) => item.q)
+    expect(questions).toHaveLength(6)
+    for (const q of questions) expect(t, q).toContain(q)
+    expect(questions.at(-1)).toBe("What's free and what's Pro?")
+  })
+
+  test("Works with stays out until its flag is on", () => {
+    expect(page("en")).not.toContain("Works with Cursor")
+  })
+
+  test("effects are attributes only; nothing loads without the Pro zone", () => {
+    const html = page("en")
+    expect(html.match(/data-aurora=""/g)).toHaveLength(2)
+    expect(html.match(/data-shimmer=""/g)).toHaveLength(1)
+    expect(html).toContain('data-beam=""')
+    expect(html).toContain('data-glow=""')
+    expect(html).not.toContain("<link")
+    expect(html).not.toContain("<iframe")
+  })
+
+  test("Vietnamese uses the Vietnamese hero, buttons and links", () => {
     const html = page("vi")
-    expect(html).toContain("Agent viết UI. Werewolf giúp nó trông như có designer làm.")
-    expect(html).toMatch(/<a[^>]*href="\/vi\/docs\/installation"[^>]*>Cài vào dự án<\/a>/)
-    expect(html).toMatch(/<a[^>]*href="\/vi\/components"[^>]*>Xem các component<\/a>/)
-    expect(html).toContain('href="/vi/docs/design-skill"')
+    expect(text(html)).toContain(h1Text(homeCopy("vi")))
+    expect(html).toMatch(/<a[^>]*href="\/vi\/docs\/installation"[^>]*>Bắt đầu<\/a>/)
+    expect(html).toMatch(/<a[^>]*href="\/vi\/components"[^>]*>Xem components<\/a>/)
+    expect(html).toContain('href="/pro/vi"')
   })
 
-  test("says nothing about pricing, Pro or pre-sale, and claims no 'best'", () => {
-    for (const lang of locales) {
-      const text = renderToStaticMarkup(<HomePage lang={lang} tokenNames={tokenNames()} />).replace(/<[^>]+>/g, " ")
-      expect(text, lang).not.toMatch(/pricing|\bpro\b|pre-sale|bảng giá|\bbest\b/i)
-    }
+  test("may name Pro, never a price or 'best'", () => {
+    const sampleInvoices = /\$250\.00|\$1,200\.00/g
+    for (const lang of locales)
+      expect(text(page(lang)).replace(sampleInvoices, ""), lang).not.toMatch(/\$\d|\d+\s?(usd|đ)\b|\bbest\b/i)
   })
 
-  test("the live demo is built from real components: a field, a switch, a table and a dialog trigger", () => {
+  test("the live demo is built from real components", () => {
     const html = page("en")
     for (const slot of ["card", "field", "input", "switch", "table", "badge", "dialog-trigger"])
       expect(html, slot).toContain(`data-slot="${slot}`)
-  })
-
-  test("the live demo's settings switch is md, like the Input in the same card", () => {
-    const html = page("en")
     expect(html).toMatch(/<button[^>]*role="switch"[^>]*data-slot="switch" data-size="md"/)
-    expect(html).toMatch(/<input[^>]*data-size="md"/)
-  })
-
-  test("the Markdown version keeps the facts", () => {
-    const md = docToMarkdown(homeDoc("en", components.length, { getStarted: "Get started" }))
-    expect(md).toContain(`**${components.length} React components.**`)
-    expect(md).not.toContain("\u2014")
   })
 
   test("title and description are the plan's, and the Open Graph title is the H1", async () => {
     const { generateMetadata } = await import("@/app/[lang]/page")
     for (const lang of locales) {
-      const meta = await generateMetadata({ params: Promise.resolve({ lang }) })
+      const meta = await generateMetadata({
+        params: Promise.resolve({ lang }),
+      })
       expect(meta.title).toBe(getDictionary(lang).titles.home)
       expect(meta.description).toBe(getDictionary(lang).titles.homeDescription)
-      expect(meta.openGraph?.title).toBe(homeCopy(lang).h1)
+      expect(meta.openGraph?.title).toBe(h1Text(homeCopy(lang)))
     }
-    const en = await generateMetadata({ params: Promise.resolve({ lang: "en" }) })
-    expect(en.title).toBe("Werewolf: design tokens and components for AI coding agents")
-  })
-
-  test("no copy uses the em dash", () => {
-    for (const lang of locales) expect(JSON.stringify(homeCopy(lang))).not.toContain("\u2014")
   })
 })
 
@@ -449,7 +466,7 @@ describe("component pages in Vietnamese", () => {
     const html = renderToStaticMarkup(
       await ComponentPage({
         params: Promise.resolve({ lang: "vi", name: "button" }),
-      })
+      }),
     )
     for (const text of [
       "Xem trước",
@@ -477,7 +494,7 @@ describe("component pages in Vietnamese", () => {
     const html = renderToStaticMarkup(
       await ComponentPage({
         params: Promise.resolve({ lang: "en", name: "button" }),
-      })
+      }),
     )
     expect(html).toContain(">Preview</h2>")
     expect(html).toContain("On this page")

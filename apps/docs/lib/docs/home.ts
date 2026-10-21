@@ -1,51 +1,247 @@
 import type { Lang } from "@/lib/i18n"
-import { format } from "@/lib/dictionaries"
 import type { Doc, Translated } from "./types"
 
-type Card = { title: string; text: string }
+type Env = Record<string, string | undefined>
+
+export const AGENTS = [
+  { id: "cursor", label: "Cursor" },
+  { id: "claude", label: "Claude Code" },
+  { id: "copilot", label: "Copilot" },
+  { id: "windsurf", label: "Windsurf" },
+  { id: "gemini", label: "Gemini CLI" },
+  { id: "cline", label: "Cline" },
+  { id: "other", label: "Other" },
+] as const
+
+export type AgentId = (typeof AGENTS)[number]["id"]
+
+export const INIT_COMMAND = "npx werewolf-ui@latest init"
+
+const AGENT_ID_HINT =
+  "Use your tool's id: cursor, claude, copilot, windsurf, gemini, cline, or other (Codex and anything else)."
+
+export const promptFor = (id: AgentId | "<id>") =>
+  [
+    `Run \`${INIT_COMMAND} --agent ${id} --yes --json\`.`,
+    ...(id === "<id>" ? [AGENT_ID_HINT] : []),
+    "Don't add --overwrite. If there's a conflict, stop and show me. Then tell me which files were created, updated or unchanged.",
+  ].join(" ")
+
+export const PRO_SCREENS = ["activity", "business", "conversion", "operations"] as const
+export type ProScreen = (typeof PRO_SCREENS)[number]
+
+export const worksWithEnabled = (env: Env = process.env) => env.NEXT_PUBLIC_HOME_WORKS_WITH === "1"
+
+export type InsideId = "tokens" | "components" | "cli" | "rules" | "mcp" | "docs"
+
+type DemoUi = {
+  card: {
+    title: string
+    description: string
+    name: string
+    namePlaceholder: string
+    notifications: string
+    cancel: string
+    save: string
+  }
+  table: {
+    invoice: string
+    status: string
+    amount: string
+    paid: string
+    due: string
+  }
+  dialog: {
+    trigger: string
+    title: string
+    description: string
+    cancel: string
+    confirm: string
+  }
+}
 
 export type HomeCopy = {
-  h1: string
+  eyebrow: string
+  h1: { before: string; shimmer: string; after: string }
   subhead: string
+  primary: string
   secondary: string
-  demo: string
-  demoUi: {
-    card: {
-      title: string
-      description: string
-      name: string
-      namePlaceholder: string
-      notifications: string
-      cancel: string
-      save: string
-    }
-    table: {
-      invoice: string
-      status: string
-      amount: string
-      paid: string
-      due: string
-    }
-    dialog: {
-      trigger: string
-      title: string
-      description: string
-      cancel: string
-      confirm: string
-    }
+  prompt: {
+    lead: string
+    agentsLabel: string
+    other: string
+    copy: string
+    copied: string
+    copyFailed: string
+    terminal: string
   }
-  inside: { title: string; cards: Card[] }
-  agents: { title: string; text: string; link: string; tools: string }
-  cta: string
+  tiles: { notifications: string; paid: string; volume: string; revenue: string; save: string; remember: string }
+  worksWith: string
+  intro: { eyebrow: string; title: string; text: string; before: string; after: string; handle: string }
+  inside: {
+    eyebrow: string
+    title: string
+    cards: { id: InsideId; title: string; text: string }[]
+    cli: { done: string[] }
+    rules: string[]
+    mcp: { call: string; reply: string }
+    docsSample: { en: string; vi: string }
+    demo: { button: string; switch: string; checkbox: string; language: string; mode: string; dark: string; light: string }
+  }
+  playground: { eyebrow: string; title: string; text: string }
+  pro: {
+    eyebrow: string
+    title: string
+    text: string
+    cta: string
+    screensLabel: string
+    fallback: string
+    screens: Record<ProScreen, string>
+  }
+  guides: { eyebrow: string; title: string; cards: { title: string; text: string; href: string }[] }
+  faq: { eyebrow: string; title: string; items: { q: string; a: string }[] }
+  banner: { cta: string }
+  demoUi: DemoUi
 }
 
 const copy: Translated<HomeCopy> = {
   en: {
-    h1: "Your agent writes the UI. Werewolf makes it look designed.",
-    subhead:
-      "Vibe coding a product? Plug Werewolf in once and your agent builds every screen from the same tokens, theme and components, with docs written for it to read. It looks right from the first screen, not after a redesign.",
+    eyebrow: "Open source · MIT",
+    h1: { before: "Ship apps that look ", shimmer: "designed", after: " from the first prompt." },
+    subhead: "Your AI writes the code. Werewolf makes it look right.",
+    primary: "Get Started",
     secondary: "Browse components",
-    demo: "Change the accent in the header. This screen, and the whole site, re-themes in light and dark.",
+    prompt: {
+      lead: "Paste this into your coding agent. It sets everything up.",
+      agentsLabel: "Your coding agent",
+      other: "Other",
+      copy: "Copy prompt",
+      copied: "Copied",
+      copyFailed: "Copy failed. The prompt is selected, press Cmd+C or Ctrl+C.",
+      terminal: "Prefer the terminal?",
+    },
+    tiles: {
+      notifications: "Email notifications",
+      paid: "Paid",
+      volume: "Volume",
+      revenue: "Revenue",
+      save: "Save",
+      remember: "Remember me",
+    },
+    worksWith: "Works with Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI and Cline",
+    intro: {
+      eyebrow: "Compare",
+      title: "Same prompt. Different result.",
+      text: "Left is what your AI ships by default. Right is the same prompt with Werewolf installed. Same app, just with real spacing, real contrast and components that match.",
+      before: "Default AI",
+      after: "With Werewolf",
+      handle: "Compare the two screens",
+    },
+    inside: {
+      eyebrow: "Inside",
+      title: "What's in the box",
+      cards: [
+        {
+          id: "tokens",
+          title: "Tokens",
+          text: "Color, radius and spacing by role, so changing a theme doesn't break anything.",
+        },
+        {
+          id: "components",
+          title: "Components",
+          text: "React + Tailwind v4, copied into your project. You own the code.",
+        },
+        { id: "cli", title: "CLI", text: "One command sets up tokens and agent rules." },
+        {
+          id: "rules",
+          title: "Agent rules",
+          text: "`init` writes rules your coding agent reads before it touches UI.",
+        },
+        { id: "mcp", title: "MCP", text: "Your agent looks up the right component instead of guessing." },
+        {
+          id: "docs",
+          title: "Bilingual docs",
+          text: "English and Vietnamese, written so both people and AI can read them.",
+        },
+      ],
+      cli: { done: ["Tokens ready", "Agent rules written", "Components can be added"] },
+      rules: [
+        "Use alias tokens. Never hardcode a color.",
+        "Pick one size per region.",
+        "Hover and pressed are overlays.",
+      ],
+      mcp: { call: 'get_component("button")', reply: "props, variants, tokens, examples" },
+      docsSample: { en: "Every component with live examples.", vi: "Toàn bộ component kèm ví dụ chạy thật." },
+      demo: {
+        button: "Save",
+        switch: "Email notifications",
+        checkbox: "Remember me",
+        language: "Sample language",
+        mode: "Sample mode",
+        dark: "Dark",
+        light: "Light",
+      },
+    },
+    playground: {
+      eyebrow: "Theme",
+      title: "Try a theme on this page",
+      text: "Pick a mode, or open Customize for accent, gray tint and radius. The screen below, and the whole site, follow.",
+    },
+    pro: {
+      eyebrow: "Pro",
+      title: "Whole screens, built from the same parts",
+      text: "Dashboards made only from Werewolf components and tokens, part of the Pro pre-sale. Each one follows the theme you pick here.",
+      cta: "Explore Pro",
+      screensLabel: "Pro screens",
+      fallback: "See every screen on the Pro page.",
+      screens: {
+        activity: "Product activity",
+        business: "Business review",
+        conversion: "Conversion and retention",
+        operations: "Service operations",
+      },
+    },
+    guides: {
+      eyebrow: "Guides",
+      title: "Start here",
+      cards: [
+        { title: "Installation", text: "Add Werewolf to a new or existing project.", href: "/docs/installation" },
+        {
+          title: "Foundations",
+          text: "Color, type, radius and the rules behind them.",
+          href: "/docs/foundations/colors",
+        },
+        { title: "Components", text: "Every component with live examples.", href: "/components" },
+      ],
+    },
+    faq: {
+      eyebrow: "FAQ",
+      title: "Questions",
+      items: [
+        {
+          q: "What is Werewolf?",
+          a: "A design system made for building with AI. Tokens, components and rules your coding agent follows.",
+        },
+        {
+          q: "Which AI tools does it work with?",
+          a: "`init` creates rules for Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI and Cline.",
+        },
+        {
+          q: 'Why not just prompt "make it look nice"?',
+          a: "That prompt gives a different look every time. Werewolf gives your agent the same rules every time, so screen 10 matches screen 1.",
+        },
+        { q: "Do I need to know design?", a: "No. The design decisions are already in the tokens and rules." },
+        {
+          q: "How do I start, and what stack does it need?",
+          a: "Easiest way: copy the prompt above into your AI tool and let it run `init`. Components and the CLI need React 19 and Tailwind v4 (Next.js or Vite). Tokens also export to CSS, JSON, SwiftUI and Compose.",
+        },
+        {
+          q: "What's free and what's Pro?",
+          a: "Tokens, components, the CLI and the MCP server are free under MIT. Pro is in pre-sale: whole screens and large agent components, bought once on the Pro page, with installation opening in January 2027.",
+        },
+      ],
+    },
+    banner: { cta: "Get Started" },
     demoUi: {
       card: {
         title: "Workspace",
@@ -71,42 +267,120 @@ const copy: Translated<HomeCopy> = {
         confirm: "Delete",
       },
     },
+  },
+  vi: {
+    eyebrow: "Mã nguồn mở · MIT",
+    h1: { before: "Ship app nhìn như ", shimmer: "có designer", after: ", ngay từ prompt đầu tiên." },
+    subhead: "AI viết code, Werewolf lo phần đẹp.",
+    primary: "Bắt đầu",
+    secondary: "Xem components",
+    prompt: {
+      lead: "Dán đoạn này vào AI agent bạn đang dùng. Nó tự cài phần còn lại.",
+      agentsLabel: "AI agent của bạn",
+      other: "Khác",
+      copy: "Copy prompt",
+      copied: "Đã copy",
+      copyFailed: "Không copy được. Prompt đã được chọn sẵn, nhấn Cmd+C hoặc Ctrl+C.",
+      terminal: "Thích dùng terminal?",
+    },
+    tiles: {
+      notifications: "Thông báo qua email",
+      paid: "Đã trả",
+      volume: "Âm lượng",
+      revenue: "Doanh thu",
+      save: "Lưu",
+      remember: "Ghi nhớ đăng nhập",
+    },
+    worksWith: "Dùng được với Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI và Cline",
+    intro: {
+      eyebrow: "So sánh",
+      title: "Cùng một prompt, khác hẳn kết quả.",
+      text: "Bên trái là UI AI tự làm. Bên phải là cùng prompt đó, có cài Werewolf. Vẫn app đó, chỉ là khoảng cách, độ tương phản và component đã khớp nhau.",
+      before: "AI tự làm",
+      after: "Có Werewolf",
+      handle: "So sánh hai màn hình",
+    },
     inside: {
-      title: "What's inside",
+      eyebrow: "Bên trong",
+      title: "Có gì bên trong",
       cards: [
+        { id: "tokens", title: "Tokens", text: "Màu, bo góc, khoảng cách đặt theo vai trò, đổi theme không vỡ." },
+        { id: "components", title: "Components", text: "React và Tailwind v4, copy thẳng vào dự án, code là của bạn." },
+        { id: "cli", title: "CLI", text: "Một lệnh là có token và rule cho agent." },
+        { id: "rules", title: "Agent rules", text: "`init` ghi rule để agent đọc trước khi động vào UI." },
+        { id: "mcp", title: "MCP", text: "Agent tra đúng component thay vì đoán." },
+        { id: "docs", title: "Docs song ngữ", text: "Docs tiếng Anh và tiếng Việt, người đọc được, AI cũng đọc được." },
+      ],
+      cli: { done: ["Token đã sẵn sàng", "Đã ghi rule cho agent", "Có thể thêm component"] },
+      rules: ["Dùng alias token. Không hardcode màu.", "Mỗi vùng chọn một size.", "Hover và pressed là lớp phủ."],
+      mcp: { call: 'get_component("button")', reply: "props, variants, tokens, examples" },
+      docsSample: { en: "Every component with live examples.", vi: "Toàn bộ component kèm ví dụ chạy thật." },
+      demo: {
+        button: "Lưu",
+        switch: "Thông báo qua email",
+        checkbox: "Ghi nhớ đăng nhập",
+        language: "Ngôn ngữ mẫu",
+        mode: "Chế độ mẫu",
+        dark: "Tối",
+        light: "Sáng",
+      },
+    },
+    playground: {
+      eyebrow: "Theme",
+      title: "Thử theme ngay trên trang này",
+      text: "Chọn chế độ sáng tối, hoặc mở Tùy chỉnh để đổi accent, độ ám xám và bo góc. Màn hình bên dưới, và cả trang, đổi theo.",
+    },
+    pro: {
+      eyebrow: "Pro",
+      title: "Màn hình hoàn chỉnh, ghép từ cùng bộ component",
+      text: "Dashboard làm hoàn toàn từ component và token của Werewolf, thuộc đợt mở bán trước của Pro. Mỗi màn hình theo đúng theme bạn chọn ở đây.",
+      cta: "Xem Pro",
+      screensLabel: "Màn hình Pro",
+      fallback: "Xem toàn bộ màn hình trên trang Pro.",
+      screens: {
+        activity: "Hoạt động sản phẩm",
+        business: "Báo cáo kinh doanh",
+        conversion: "Chuyển đổi và giữ chân",
+        operations: "Vận hành dịch vụ",
+      },
+    },
+    guides: {
+      eyebrow: "Hướng dẫn",
+      title: "Bắt đầu từ đây",
+      cards: [
+        { title: "Cài đặt", text: "Thêm Werewolf vào dự án mới hoặc dự án đang có.", href: "/docs/installation" },
+        { title: "Nền tảng", text: "Màu, chữ, bo góc và quy tắc đằng sau.", href: "/docs/foundations/colors" },
+        { title: "Components", text: "Toàn bộ component kèm ví dụ chạy thật.", href: "/components" },
+      ],
+    },
+    faq: {
+      eyebrow: "FAQ",
+      title: "Câu hỏi",
+      items: [
         {
-          title: "Tokens named for their job",
-          text: "Names like `text-secondary` or `background-raised` tell your agent where a color goes, so it doesn't guess.",
+          q: "Werewolf là gì?",
+          a: "Một design system làm cho việc build bằng AI. Có token, component và rule để agent làm theo.",
         },
         {
-          title: "One accent, a full theme",
-          text: "Pick one color and get every token for light and dark mode. Text and borders are checked for contrast before the theme builds.",
+          q: "Dùng với AI tool nào?",
+          a: "`init` tạo rule cho Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI và Cline.",
         },
         {
-          title: "{count} React components",
-          text: "Forms, overlays, navigation, tables and more. They only use the tokens, and a test blocks hardcoded colors and spacing.",
+          q: 'Sao không prompt "làm đẹp vào" là xong?',
+          a: "Prompt đó mỗi lần ra một kiểu. Werewolf đưa agent cùng một bộ rule, nên màn thứ 10 vẫn khớp màn đầu tiên.",
+        },
+        { q: "Có cần biết design không?", a: "Không. Phần quyết định design đã nằm sẵn trong token và rule." },
+        {
+          q: "Bắt đầu thế nào, cần stack gì?",
+          a: "Cách dễ nhất: copy prompt ở trên dán vào AI tool, để nó tự chạy `init`. Component và CLI cần React 19 và Tailwind v4 (Next.js hoặc Vite). Token còn xuất được ra CSS, JSON, SwiftUI và Compose.",
         },
         {
-          title: "Every platform",
-          text: "CSS variables, a Tailwind theme, JSON, SwiftUI and Jetpack Compose from the same tokens.",
+          q: "Cái gì miễn phí, cái gì là Pro?",
+          a: "Token, component, CLI và MCP server miễn phí theo MIT. Pro đang mở bán trước: các màn hình hoàn chỉnh và component lớn cho agent, mua một lần trên trang Pro, cài đặt mở từ tháng 1/2027.",
         },
       ],
     },
-    agents: {
-      title: "Built for coding agents",
-      text: "Werewolf ships a design skill: a rules file your agent reads before it writes UI. Type, spacing, surfaces and motion, each rule with one thing to write and one to avoid.",
-      link: "Read the design skill",
-      tools:
-        "The CLI alpha is available: npx werewolf-ui init sets up tokens and agent rules, add installs components, theme customizes colors, and lint checks styling. Connect npx werewolf-ui mcp to let your agent look up components, tokens and design rules in the chat.",
-    },
-    cta: "Plug it in once. Every screen your agent writes after that looks like part of the same product.",
-  },
-  vi: {
-    h1: "Agent viết UI. Werewolf giúp nó trông như có designer làm.",
-    subhead:
-      "Bạn đang vibe code một sản phẩm? Cắm Werewolf vào một lần, agent sẽ dựng mọi màn hình từ cùng một bộ token, theme và component, kèm tài liệu viết sẵn cho nó đọc. Sản phẩm trông chuẩn ngay từ màn hình đầu tiên, không phải đợi làm lại.",
-    secondary: "Xem các component",
-    demo: "Đổi màu accent trên header. Màn hình này, và cả trang, đổi theme theo, ở cả chế độ sáng lẫn tối.",
+    banner: { cta: "Bắt đầu" },
     demoUi: {
       card: {
         title: "Workspace",
@@ -132,74 +406,51 @@ const copy: Translated<HomeCopy> = {
         confirm: "Xóa",
       },
     },
-    inside: {
-      title: "Có gì bên trong",
-      cards: [
-        {
-          title: "Token đặt tên theo việc nó làm",
-          text: "Tên như `text-secondary` hay `background-raised` cho agent biết màu đó đặt ở đâu, nên nó không phải đoán.",
-        },
-        {
-          title: "Một màu accent, đủ cả theme",
-          text: "Chọn một màu là có đủ token cho chế độ sáng và tối. Chữ và viền được kiểm tra độ tương phản trước khi theme được build.",
-        },
-        {
-          title: "{count} component React",
-          text: "Form, overlay, điều hướng, bảng và nhiều thứ khác. Component chỉ dùng token, và có test chặn màu hay khoảng cách viết cứng.",
-        },
-        {
-          title: "Dùng được trên mọi nền tảng",
-          text: "CSS variables, theme Tailwind, JSON, SwiftUI và Jetpack Compose, tất cả từ cùng một bộ token.",
-        },
-      ],
-    },
-    agents: {
-      title: "Làm cho người code bằng agent",
-      text: "Werewolf có sẵn một design skill: file luật để agent đọc trước khi viết UI. Gồm chữ, khoảng cách, bề mặt và chuyển động, mỗi luật có một cách nên viết và một cách nên tránh.",
-      link: "Đọc design skill",
-      tools: "CLI alpha đã có: npx werewolf-ui init cài token và luật cho agent, add thêm component, theme đổi màu, và lint kiểm tra style. Kết nối npx werewolf-ui mcp để agent tra component, token và luật thiết kế ngay trong chat.",
-    },
-    cta: "Cắm vào một lần. Từ đó, màn hình nào agent viết ra cũng trông như cùng một sản phẩm.",
   },
 }
 
 export const homeCopy = (lang: Lang): HomeCopy => copy[lang]
 
-/** The home page as a Doc, for its Markdown version. The count comes from registry.json. */
-export function homeDoc(lang: Lang, componentCount: number, labels: { getStarted: string }): Doc {
+export const h1Text = (c: HomeCopy) => `${c.h1.before}${c.h1.shimmer}${c.h1.after}`
+
+export function homeDoc(lang: Lang, labels: { getStarted: string }): Doc {
   const c = copy[lang]
   return {
     path: "/",
-    title: c.h1,
+    title: h1Text(c),
     description: "",
     intro: c.subhead,
     sections: [
       {
-        id: "inside",
-        title: c.inside.title,
+        id: "prompt",
+        title: c.prompt.agentsLabel,
         blocks: [
-          {
-            type: "list",
-            items: c.inside.cards.map((card) => `**${format(card.title, { count: componentCount })}.** ${card.text}`),
-          },
+          { type: "p", text: c.prompt.lead },
+          { type: "code", code: promptFor("<id>"), lang: "text" },
+          { type: "p", text: `${c.prompt.terminal} \`${INIT_COMMAND}\`` },
+          { type: "code", code: "npx werewolf-ui init", lang: "bash" },
+          { type: "code", code: "npx werewolf-ui mcp", lang: "bash" },
         ],
       },
       {
-        id: "agents",
-        title: c.agents.title,
-        blocks: [
-          { type: "p", text: c.agents.text },
-          { type: "p", text: `[${c.agents.link}](/docs/design-skill)` },
-          { type: "p", text: c.agents.tools },
-        ],
+        id: "inside",
+        title: c.inside.title,
+        blocks: [{ type: "list", items: c.inside.cards.map((card) => `**${card.title}.** ${card.text}`) }],
+      },
+      {
+        id: "guides",
+        title: c.guides.title,
+        blocks: [{ type: "list", items: c.guides.cards.map((card) => `[${card.title}](${card.href}): ${card.text}`) }],
+      },
+      {
+        id: "faq",
+        title: c.faq.title,
+        blocks: [{ type: "list", items: c.faq.items.map((item) => `**${item.q}** ${item.a}`) }],
       },
       {
         id: "get-started",
         title: labels.getStarted,
-        blocks: [
-          { type: "p", text: c.cta },
-          { type: "p", text: `[${labels.getStarted}](/docs/installation)` },
-        ],
+        blocks: [{ type: "p", text: `[${labels.getStarted}](/docs/installation)` }],
       },
     ],
   }

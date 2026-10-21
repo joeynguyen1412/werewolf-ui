@@ -69,8 +69,18 @@ function useIsDesktop() {
  * Mode, accent, gray tint and radius for the whole site. Themes come from the token build's own code, so every
  * choice gets the same contrast checks, and the copied command and file give a project exactly this theme.
  */
-export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent" | "header"> }) {
+export function ThemePanel({
+  dict,
+  trigger = "button",
+}: {
+  dict: Pick<Dictionary, "theme" | "accent" | "header">
+  trigger?: "button" | "icon" | "text"
+}) {
   const t = dict.theme
+  const triggerProps =
+    trigger === "icon"
+      ? { iconOnly: true as const, "aria-label": t.trigger, title: t.trigger }
+      : { "aria-label": trigger === "text" ? undefined : t.trigger }
   const [seed, setSeed] = React.useState<Seed>(DEFAULT_SEED)
   const [used, setUsed] = React.useState<Used | null>(null)
   const [copied, setCopied] = React.useState<"command" | "css" | null>(null)
@@ -97,22 +107,30 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
   // A pending "Copied" reset must not fire after the panel is gone.
   React.useEffect(() => () => clearTimeout(flashTimer.current), [])
 
-  React.useEffect(() => {
-    const stored = readPrefs(localStorage.getItem(PREFS_KEY))
+  const loadStored = React.useCallback(() => {
+    const raw = localStorage.getItem(PREFS_KEY)
+    const stored = readPrefs(raw)
     const next = seedFromPrefs(stored)
     setSeed(next)
     latest.current = next
     saved.current = next
+    return { raw, stored, next }
+  }, [])
+
+  React.useEffect(() => {
+    const { raw, stored, next } = loadStored()
     // The stored CSS comes from the build the choices were made on; rebuild it from this build's tokens. The default
     // seed overrides nothing, so CSS, densities or malformed choices an older build left behind are cleared.
     if (!isDefaultSeed(next)) {
       evaluate(next)
-        .then((css) => savePrefs({ ...prefsFromSeed(next), css }))
+        .then((css) => {
+          if (localStorage.getItem(PREFS_KEY) === raw) savePrefs({ ...prefsFromSeed(next), css })
+        })
         .catch(() => {})
     } else if (stored.css || stored.accent || stored.tint != null || stored.radius || "density" in stored) {
       savePrefs({ ...prefsFromSeed(DEFAULT_SEED), css: "" })
     }
-  }, [evaluate])
+  }, [evaluate, loadStored])
 
   const commit = async (next: Seed) => {
     cancelAnimationFrame(frame.current)
@@ -201,13 +219,14 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
   return (
     <Sheet
       onOpenChange={(open) => {
-        if (open) void evaluate(latest.current).catch(() => {})
+        if (open) void evaluate(loadStored().next).catch(() => {})
       }}
     >
       <SheetTrigger asChild>
-        <Button variant="secondary" size="md" aria-label={t.trigger}>
+        <Button variant="secondary" size="md" {...triggerProps}>
           <IconPalette size={16} aria-hidden />
-          <span className="hidden sm:inline">{t.trigger}</span>
+          {trigger === "button" && <span className="hidden sm:inline">{t.trigger}</span>}
+          {trigger === "text" && <span>{t.customize}</span>}
         </Button>
       </SheetTrigger>
       <SheetContent

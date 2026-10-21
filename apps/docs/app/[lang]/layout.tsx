@@ -5,9 +5,13 @@ import { Analytics } from "@vercel/analytics/next"
 
 import { NavPendingProvider } from "@/components/nav-pending"
 import { PrefsSync } from "@/components/prefs-sync"
+import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { getDictionary } from "@/lib/dictionaries"
+import { githubStars } from "@/lib/github-stars"
 import { isLang, locales } from "@/lib/i18n"
+import { proAccountsEnabled } from "@/lib/site-zone"
+import { searchGroups } from "@/lib/search-groups"
 import { prefsScript } from "@/lib/site-prefs"
 import { SITE_URL } from "@/lib/site-url.mjs"
 import "../globals.css"
@@ -44,6 +48,7 @@ export default async function RootLayout({
   const { lang } = await params
   if (!isLang(lang)) notFound()
   const dict = getDictionary(lang)
+  const stars = await githubStars()
   return (
     <html lang={lang} suppressHydrationWarning className={`${geist.variable} ${mono.variable}`}>
       <head>
@@ -57,14 +62,20 @@ export default async function RootLayout({
         >
           {dict.site.skipToContent}
         </a>
-        <div className="mx-auto min-h-dvh w-full max-w-[1536px] border-x border-border">
+        <div className="mx-auto flex min-h-dvh w-full max-w-[1536px] flex-col border-x border-border">
           {/* Header and docs links report a page on its way, so the docs content area can hold or skeleton it. */}
           <NavPendingProvider>
-            <SiteHeader lang={lang} />
+            <SiteHeader
+              lang={lang}
+              searchGroups={searchGroups(lang, dict)}
+              proAccounts={proAccountsEnabled()}
+              stars={stars}
+            />
             {/* Pages render their own <main>; this wrapper is only the skip-link target. */}
-            <div id="content" tabIndex={-1} className="outline-hidden">
+            <div id="content" tabIndex={-1} className="flex-1 outline-hidden">
               {children}
             </div>
+            <SiteFooter lang={lang} />
           </NavPendingProvider>
         </div>
         <Analytics />

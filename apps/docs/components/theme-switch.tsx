@@ -5,15 +5,11 @@ import { IconDeviceDesktop, IconMoon, IconMoonFilled, IconSun, IconSunFilled } f
 
 import { Tabs, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import type { Dictionary } from "@/lib/dictionaries"
-import { PREFS_KEY, readPrefs, savePrefs, type ThemePref } from "@/lib/site-prefs"
+import { savePrefs, storedTheme, subscribePrefs, type ThemePref } from "@/lib/site-prefs"
 
 /** System, Light and Dark, icon only, names in aria-label and title. */
 export function ThemeSwitch({ dict, onChange }: { dict: Dictionary["header"]; onChange?: (theme: ThemePref) => void }) {
-  const [theme, setTheme] = React.useState<ThemePref>("system")
-
-  React.useEffect(() => {
-    setTheme(readPrefs(localStorage.getItem(PREFS_KEY)).theme ?? "system")
-  }, [])
+  const theme = React.useSyncExternalStore<ThemePref>(subscribePrefs, storedTheme, () => "system")
 
   // Tabler has no fill weight: the on state uses the *Filled variant of the same icon (DESIGN.md 9.1).
   const options: { value: ThemePref; label: string; Icon: typeof IconSun; IconOn: typeof IconSunFilled }[] = [
@@ -27,7 +23,6 @@ export function ThemeSwitch({ dict, onChange }: { dict: Dictionary["header"]; on
     <Tabs
       value={theme}
       onValueChange={(value) => {
-        setTheme(value as ThemePref)
         savePrefs({ theme: value as ThemePref })
         onChange?.(value as ThemePref)
       }}

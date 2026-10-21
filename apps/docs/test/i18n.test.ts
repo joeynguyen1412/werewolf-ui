@@ -42,6 +42,7 @@ describe("dictionaries", () => {
       "Copy",
       "Kind",
       "Pro",
+      "GitHub",
     ])
     const same = keys(en).filter((k) => {
       const get = (d: unknown) => k.split(".").reduce<unknown>((o, p) => (o as Record<string, unknown>)?.[p], d)
@@ -145,6 +146,47 @@ describe("proxy", () => {
     ]) {
       expect(re.test(path), path).toBe(false)
     }
+  })
+
+  const visit = (path: string, headers: Record<string, string>) =>
+    proxy(new NextRequest(`http://localhost:3100${path}`, { headers }))
+
+  test("a first visit from Vietnam opens the Vietnamese home page", () => {
+    const res = visit("/", { "x-vercel-ip-country": "VN", "accept-language": "en-US,en;q=0.9" })
+    expect(res.status).toBe(307)
+    expect(res.headers.get("location")).toBe("http://localhost:3100/vi")
+    expect(res.headers.get("vary")).toBe("Cookie, Accept-Language")
+  })
+
+  test("a browser that asks for Vietnamese first opens Vietnamese from anywhere", () => {
+    for (const value of ["vi", "vi-VN,vi;q=0.9,en;q=0.8", "VI-vn"]) {
+      const res = visit("/", { "x-vercel-ip-country": "DE", "accept-language": value })
+      expect(res.headers.get("location"), value).toBe("http://localhost:3100/vi")
+    }
+  })
+
+  test("everyone else gets English at the root, with the same Vary", () => {
+    const visitors: Record<string, string>[] = [
+      { "x-vercel-ip-country": "US", "accept-language": "en-US" },
+      {},
+      { "accept-language": "fr-FR,vi;q=0.5" },
+    ]
+    for (const headers of visitors) {
+      const res = visit("/", headers)
+      expect(res.headers.get("x-middleware-rewrite")).toBe("http://localhost:3100/en")
+      expect(res.headers.get("vary")).toBe("Cookie, Accept-Language")
+    }
+  })
+
+  test("a saved choice beats the region and the browser", () => {
+    const res = visit("/", { cookie: `${LANG_COOKIE}=en`, "x-vercel-ip-country": "VN", "accept-language": "vi" })
+    expect(res.headers.get("x-middleware-rewrite")).toBe("http://localhost:3100/en")
+  })
+
+  test("deeper paths never switch language by region", () => {
+    const res = visit("/docs/tokens", { "x-vercel-ip-country": "VN", "accept-language": "vi" })
+    expect(res.headers.get("x-middleware-rewrite")).toBe("http://localhost:3100/en/docs/tokens")
+    expect(res.headers.get("location")).toBeNull()
   })
 })
 

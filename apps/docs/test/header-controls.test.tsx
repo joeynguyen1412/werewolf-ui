@@ -7,9 +7,11 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vi
 import { LanguageSwitch } from "@/components/language-switch"
 import { PrefsSync } from "@/components/prefs-sync"
 import { SiteHeader } from "@/components/site-header"
+import { SiteHeaderFrame } from "@/components/site-header-frame"
 import { SiteNav } from "@/components/site-nav"
 import { DocsShell } from "@/components/docs-sidebar"
 import { navFor } from "@/lib/nav"
+import { searchGroups } from "@/lib/search-groups"
 import { ThemePanel } from "@/components/theme-panel"
 import { ThemeSwitch } from "@/components/theme-switch"
 import { getDictionary } from "@/lib/dictionaries"
@@ -81,58 +83,82 @@ const vi_ = getDictionary("vi")
 const hex = (digits: string) => `#${digits}`
 
 describe("SiteHeader markup", () => {
-  test("wordmark, sections, then language, theme and CTA in one navigation row", () => {
-    const out = renderToStaticMarkup(<SiteHeader lang="en" />)
-    expect(out).toMatch(/<a[^>]*href="\/"[^>]*><svg[^>]*>.*?<\/svg>werewolf-ui<\/a>/)
-    const links = [...out.matchAll(/<a[^>]*href="(\/[^"]*)"[^>]*>(.*?)<\/a>/g)].map((m) => [
-      m[1],
-      m[2].replace(/<[^>]+>/g, ""),
-    ])
-    expect(links.slice(0, 5)).toEqual([
+  const header = (lang: "en" | "vi" = "en", extra: { proAccounts?: boolean; stars?: number | null } = {}) =>
+    renderToStaticMarkup(<SiteHeader lang={lang} searchGroups={searchGroups(lang, getDictionary(lang))} {...extra} />)
+
+  test("wordmark, then Docs, Components and Pro; Features has left the header", () => {
+    const out = header()
+    const row = out.slice(out.indexOf('data-slot="site-header-row"'))
+    const links = [...row.matchAll(/<a[^>]*href="(\/[^"]*)"[^>]*>(.*?)<\/a>/g)].map((m) => [m[1], m[2].replace(/<[^>]+>/g, "")])
+    expect(links.slice(0, 4)).toEqual([
       ["/", "werewolf-ui"],
       ["/docs/installation", "Docs"],
       ["/components", "Components"],
-      ["/features", "FeaturesSoon"],
       ["/pro", "Pro"],
     ])
-    const order = [`aria-label="Language"`, `aria-label="Theme"`, "Get started"].map((s) => out.indexOf(s))
+    expect(out).not.toContain('href="/features"')
+  })
+
+  test("search, GitHub and Get started follow; mode, theme and language are not in the header row", () => {
+    const out = header()
+    const order = ['data-slot="header-search"', 'href="https://github.com/joeynguyen1412/werewolf-ui"', ">Get started<"].map((s) =>
+      out.indexOf(s),
+    )
     expect(order.every((i) => i > -1)).toBe(true)
     expect(order).toEqual([...order].sort((a, b) => a - b))
-    expect(out).toContain('href="/docs/installation"')
+    for (const label of ['aria-label="Mode"', 'aria-label="Theme"', 'aria-label="Language"']) expect(out).not.toContain(label)
+  })
+
+  test("the account slot appears only with Pro accounts on", () => {
+    expect(header()).not.toContain('data-slot="account-slot"')
+    expect(header("en", { proAccounts: true })).toMatch(/<span[^>]*data-slot="account-slot"/)
+  })
+
+  test("the pre-sale bar sits inside the sticky header, above the row", () => {
+    const out = header()
+    const start = out.indexOf('data-slot="site-header"')
+    const bar = out.indexOf('data-slot="presale-bar"')
+    expect(start).toBeGreaterThan(-1)
+    expect(bar).toBeGreaterThan(start)
+    expect(bar).toBeLessThan(out.indexOf('data-slot="site-header-row"'))
+    expect(bar).toBeLessThan(out.indexOf("</header>"))
   })
 
   test("Vietnamese links keep the /vi prefix and use the Vietnamese labels", () => {
-    const out = renderToStaticMarkup(<SiteHeader lang="vi" />)
+    const out = header("vi")
     expect(out).toContain('href="/vi/docs/installation"')
-    expect(out).toContain('href="/vi/features"')
-    for (const label of ["Tài liệu", "Component", "Tính năng", "Pro", "Sắp có", "Cài vào dự án", "Giao diện"])
-      expect(out).toContain(label)
+    expect(out).toContain('href="/pro/vi"')
+    expect(out).not.toContain('href="/vi/pro"')
+    for (const label of ["Tài liệu", "Component", "Pro", "Cài vào dự án"]) expect(out).toContain(label)
   })
 
-  test("Pro is the /pro zone, a plain link out of this app, in the reader's language: /pro or /pro/vi", () => {
-    const hrefs = { en: "/pro", vi: "/pro/vi" } as const
-    for (const lang of ["en", "vi"] as const) {
-      const out = renderToStaticMarkup(<SiteHeader lang={lang} />)
-      expect(out, lang).toMatch(new RegExp(`<a[^>]*href="${hrefs[lang]}"[^>]*>Pro</a>`))
-      expect(out, lang).not.toContain('href="/vi/pro"')
-    }
-  })
-
-  test("the section links also sit in the menu sheet below xl, behind a named button", () => {
-    const out = renderToStaticMarkup(<SiteHeader lang="en" />)
+  test("the menu button shows below md and the section links from md", () => {
+    const out = header()
     const tag = (re: RegExp) => out.match(re)?.[0] ?? ""
-    expect(tag(/<button[^>]*aria-label="Open navigation"[^>]*>/)).toContain("xl:hidden")
-    expect(tag(/<nav[^>]*aria-label="Main"[^>]*>/)).toContain("hidden xl:block")
+    expect(tag(/<button[^>]*aria-label="Open navigation"[^>]*>/)).toContain("md:hidden")
+    expect(tag(/<nav[^>]*aria-label="Main"[^>]*>/)).toContain("hidden md:block")
   })
 
-  test("the sticky header sits on z-sticky and pads itself by the top, left and right safe area insets", () => {
-    const header = renderToStaticMarkup(<SiteHeader lang="en" />).match(/<header[^>]*>/)?.[0] ?? ""
-    for (const c of ["sticky", "top-0", "z-sticky", "pt-safe-top", "pl-safe-left", "pr-safe-right"]) expect(header).toContain(c)
-    expect(header).toContain('data-slot="site-header"')
+  test("the sticky header sits on z-sticky, draws only a bottom border and pads itself by the safe area", () => {
+    const out = header()
+    const tag = out.match(/<header[^>]*>/)?.[0] ?? ""
+    for (const c of ["sticky", "top-0", "z-sticky", "border-b", "border-border", "pt-safe-top", "pl-safe-left", "pr-safe-right"])
+      expect(tag).toContain(c)
+    expect(tag).not.toContain("material-thin")
+    expect(tag).toContain('data-slot="site-header"')
+    const layer = out.match(/<span[^>]*data-slot="site-header-material"[^>]*>/)?.[0] ?? ""
+    for (const c of ["absolute", "inset-0", "material-thin", "border-0!", "inset-shadow-none!", "pointer-events-none"])
+      expect(layer).toContain(c)
+    expect(layer).toContain('aria-hidden="true"')
   })
 
-  test("there is no search box yet", () => {
-    expect(renderToStaticMarkup(<SiteHeader lang="en" />)).not.toMatch(/search/i)
+  test("search shows its label and GitHub shows only from lg, so the md row fits", () => {
+    const out = header("en", { stars: 1234 })
+    const search = out.match(/<button[^>]*data-slot="header-search"[^>]*>/)?.[0] ?? ""
+    expect(search).toContain("lg:w-56")
+    expect(search).toContain('aria-label="Search')
+    expect(out).toMatch(/<span class="hidden lg:inline">/)
+    expect(out.match(/<a[^>]*href="https:\/\/github.com[^"]*"[^>]*>/)?.[0]).toContain("hidden lg:inline-flex")
   })
 })
 
@@ -178,6 +204,47 @@ describe("header controls in the browser", () => {
       input.dispatchEvent(new Event("input", { bubbles: true }))
     })
 
+  test("over the homepage hero the header is clear until the page scrolls", async () => {
+    pathname = "/"
+    await act(async () => root.render(<SiteHeaderFrame><p>row</p></SiteHeaderFrame>))
+    const el = container.querySelector("header")!
+    const layer = el.querySelector('[data-slot="site-header-material"]')!
+    const before = el.className
+    try {
+      expect(el.hasAttribute("data-overlay")).toBe(true)
+      expect(layer.className).toContain("opacity-0")
+      Object.defineProperty(window, "scrollY", { value: 40, configurable: true })
+      await act(async () => window.dispatchEvent(new Event("scroll")))
+      expect(el.hasAttribute("data-overlay")).toBe(false)
+      expect(layer.className).toContain("opacity-100")
+      expect(el.className).toBe(before)
+    } finally {
+      Object.defineProperty(window, "scrollY", { value: 0, configurable: true })
+    }
+  })
+
+  test("one pill marks the current section", async () => {
+    pathname = "/components/button"
+    const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth")
+    const left = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetLeft")
+    Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 80 })
+    Object.defineProperty(HTMLElement.prototype, "offsetLeft", { configurable: true, get: () => 16 })
+    try {
+      await act(async () => root.render(<SiteNav lang="en" dict={en.header} label="Main" />))
+      expect(container.querySelectorAll('[data-slot="site-nav-pill"]')).toHaveLength(1)
+      expect(container.querySelector('[aria-current="page"]')!.textContent).toBe("Components")
+    } finally {
+      if (width) Object.defineProperty(HTMLElement.prototype, "offsetWidth", width)
+      if (left) Object.defineProperty(HTMLElement.prototype, "offsetLeft", left)
+    }
+  })
+
+  test("the prerendered English path marks the current section", async () => {
+    pathname = "/en/components/button"
+    await act(async () => root.render(<SiteNav lang="en" dict={en.header} label="Main" />))
+    expect(container.querySelector('a[href="/components"]')!.getAttribute("aria-current")).toBe("page")
+  })
+
   test("the segmented mode switch applies and restores the selected preference", async () => {
     await act(async () => root.render(<ThemeSwitch dict={en.header} />))
     const tabs = [...container.querySelectorAll('[role="tab"]')]
@@ -194,7 +261,7 @@ describe("header controls in the browser", () => {
   })
 
   test("sidebar follows the page area and opens the category of the current component", async () => {
-    const shell = () => <DocsShell nav={navFor("en", en)} componentNav={navFor("en", en, "components")} search={en.search}
+    const shell = () => <DocsShell nav={navFor("en", en)} componentNav={navFor("en", en, "components")}
       label="Docs" menuLabel="Docs menu" componentLabel="Components" componentMenuLabel="Components menu" copyPage={null}><p>Page</p></DocsShell>
     pathname = "/components"
     await act(async () => root.render(shell()))
@@ -215,7 +282,7 @@ describe("header controls in the browser", () => {
     expect(container.querySelector('a[href="/docs/installation"]')).not.toBeNull()
     expect(container.querySelector('a[href="/components/button"]')).toBeNull()
     pathname = "/vi/components/command"
-    await act(async () => root.render(<DocsShell nav={navFor("vi", vi_)} componentNav={navFor("vi", vi_, "components")} search={vi_.search}
+    await act(async () => root.render(<DocsShell nav={navFor("vi", vi_)} componentNav={navFor("vi", vi_, "components")}
       label="Tài liệu" menuLabel="Menu tài liệu" componentLabel="Component" componentMenuLabel="Menu component" copyPage={null}><p>Page</p></DocsShell>))
     expect(container.querySelector('a[href="/vi/components/command"]')!.closest('[data-state="open"]')).not.toBeNull()
     expect(container.querySelector('a[href="/vi/docs/installation"]')).toBeNull()

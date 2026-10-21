@@ -1,14 +1,17 @@
 "use client"
 
 import * as React from "react"
+import { usePathname } from "next/navigation"
 
-/**
- * The safe area insets pad the header itself, on top of the row padding inside it, so the controls clear a notch or
- * rounded corner when the page sets viewport-fit=cover.
- *
- * Keep sticky navigation aligned when language, pointer type or viewport changes the header height. */
+import { cn } from "@/registry/werewolf/lib/utils"
+import { parsePathname } from "@/lib/i18n"
+import { publicPath } from "@/lib/site-zone"
+
 export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
   const header = React.useRef<HTMLElement>(null)
+  const overlay = parsePathname(publicPath(usePathname() ?? "/")).path === "/"
+  const [scrolled, setScrolled] = React.useState(false)
+
   React.useEffect(() => {
     const element = header.current!
     const measure = () => {
@@ -16,19 +19,42 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
     }
     measure()
     const observer = new ResizeObserver(measure)
-    observer.observe(element)
+    observer.observe(element, { box: "border-box" })
     return () => {
       observer.disconnect()
       document.documentElement.style.removeProperty("--site-header-height")
     }
   }, [])
+
+  React.useEffect(() => {
+    if (!overlay) return
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      setScrolled(false)
+    }
+  }, [overlay])
+
+  const clear = overlay && !scrolled
   return (
     <header
       ref={header}
       data-slot="site-header"
-      className="sticky top-0 z-sticky border-b border-border bg-background-page pt-safe-top pl-safe-left pr-safe-right"
+      data-overlay={clear ? "" : undefined}
+      className="sticky top-0 z-sticky border-b border-border pt-safe-top pl-safe-left pr-safe-right"
     >
-      {children}
+      <span
+        aria-hidden
+        data-slot="site-header-material"
+        className={cn(
+          "pointer-events-none absolute inset-0 material-thin border-0! inset-shadow-none!",
+          "transition-opacity duration-medium ease-standard",
+          clear ? "opacity-0" : "opacity-100",
+        )}
+      />
+      <div className="relative">{children}</div>
     </header>
   )
 }

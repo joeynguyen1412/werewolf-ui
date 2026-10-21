@@ -1,21 +1,37 @@
+import type * as React from "react"
 import Link from "next/link"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { getDictionary } from "@/lib/dictionaries"
 import { localePath, type Lang } from "@/lib/i18n"
-import { ThemePanel } from "./theme-panel"
-import { LanguageSwitch } from "./language-switch"
+import { AccountSlot } from "./account-slot"
+import { GithubLink } from "./github-link"
+import { HeaderSearch } from "./header-search"
 import { LogoMark } from "./logo-mark"
 import { MobileMenu } from "./mobile-menu"
-import { SiteNav } from "./site-nav"
+import { PresaleBar } from "./presale-bar"
+import type { SearchPaletteGroup } from "./search-palette"
 import { SiteHeaderFrame } from "./site-header-frame"
+import { SiteNav } from "./site-nav"
 
-/** Appearance controls stay beside language and the install CTA in the navigation row. */
-export function SiteHeader({ lang }: { lang: Lang }) {
+export type SiteHeaderProps = {
+  lang: Lang
+  searchGroups: SearchPaletteGroup[]
+  proAccounts?: boolean
+  stars?: number | null
+  account?: React.ReactNode
+  cta?: React.ReactNode
+}
+
+export function SiteHeader({ lang, searchGroups, proAccounts = false, stars = null, account, cta }: SiteHeaderProps) {
   const dict = getDictionary(lang)
   return (
     <SiteHeaderFrame>
-      <div className="flex min-h-14 flex-wrap items-center gap-x-md gap-y-sm px-md py-sm md:px-xl">
+      <PresaleBar lang={lang} dict={dict.presale} />
+      <div
+        data-slot="site-header-row"
+        className="flex min-h-14 min-w-0 flex-wrap items-center gap-x-md gap-y-sm px-md py-sm md:px-xl"
+      >
         <MobileMenu lang={lang} dict={dict} />
         <Link
           href={localePath(lang, "/")}
@@ -24,13 +40,18 @@ export function SiteHeader({ lang }: { lang: Lang }) {
           <LogoMark />
           {dict.site.name}
         </Link>
-        <SiteNav lang={lang} dict={dict.header} label={dict.site.mainNavigation} className="hidden xl:block" />
-        <div className="ms-auto flex flex-wrap items-center gap-md">
-          <LanguageSwitch lang={lang} dict={dict.header} />
-          <ThemePanel dict={dict} />
-          <Button asChild size="md" variant="glossy" className="hidden sm:inline-flex">
-            <Link href={localePath(lang, "/docs/installation")}>{dict.header.getStarted}</Link>
-          </Button>
+        <SiteNav lang={lang} dict={dict.header} label={dict.site.mainNavigation} className="hidden md:block" />
+        <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-sm">
+          <HeaderSearch groups={searchGroups} labels={dict.search} />
+          <GithubLink lang={lang} stars={stars} dict={dict.header} />
+          {account === undefined ? <AccountSlot lang={lang} enabled={proAccounts} dict={dict.account} /> : account}
+          {cta === undefined ? (
+            <Button asChild size="md" variant="glossy" className="hidden sm:inline-flex">
+              <Link href={localePath(lang, "/docs/installation")}>{dict.header.getStarted}</Link>
+            </Button>
+          ) : (
+            cta
+          )}
         </div>
       </div>
     </SiteHeaderFrame>

@@ -168,9 +168,8 @@ describe("a .md for every page, in both languages", () => {
     }
   })
 
-  test("the home page Markdown has the H1 and the count", () => {
-    expect(markdownFor("/", "en")).toContain("# Your agent writes the UI. Werewolf makes it look designed.")
-    expect(markdownFor("/", "en")).toContain(`**${components.length} React components.**`)
+  test("the home page Markdown has the H1", () => {
+    expect(markdownFor("/", "en")).toContain("# Ship apps that look designed from the first prompt.")
     for (const lang of locales) {
       const md = markdownFor("/", lang)!
       expect(md).toContain("npx werewolf-ui init")
