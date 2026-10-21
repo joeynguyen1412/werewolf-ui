@@ -29,6 +29,13 @@ export const vi: Dictionary = {
     english: "English",
     vietnamese: "Tiếng Việt",
   },
+  account: {
+    signIn: "Đăng nhập",
+    account: "Tài khoản",
+    library: "Thư viện Pro",
+    signOut: "Đăng xuất",
+    menuFor: "Menu tài khoản của {email}",
+  },
   accent: {
     trigger: "Màu accent",
     title: "Accent",

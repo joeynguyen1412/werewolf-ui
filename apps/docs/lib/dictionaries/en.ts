@@ -30,6 +30,13 @@ export const en = {
     english: "English",
     vietnamese: "Tiếng Việt",
   },
+  account: {
+    signIn: "Sign in",
+    account: "Account",
+    library: "Pro library",
+    signOut: "Sign out",
+    menuFor: "Account menu for {email}",
+  },
   accent: {
     trigger: "Accent color",
     title: "Accent",
