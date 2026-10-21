@@ -4,39 +4,126 @@ import * as React from "react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
+import { ZoneLink } from "@/components/zone-link"
 import { PRO_SCREENS, type HomeCopy, type ProScreen } from "@/lib/docs/home"
-import { proPath, writeLangCookie, type Lang } from "@/lib/i18n"
+import { proPath, type Lang } from "@/lib/i18n"
 import { proHref } from "@/lib/pro-zone"
+import { PREFS_STYLE_ID, prefersLight, resolveTheme, storedTheme, subscribePrefs } from "@/lib/site-prefs"
 
-function useMode() {
-  const [mode, setMode] = React.useState<"light" | "dark">("dark")
-  React.useEffect(() => {
-    const root = document.documentElement
-    const read = () => setMode(root.getAttribute("data-theme") === "light" ? "light" : "dark")
-    read()
-    const observer = new MutationObserver(read)
-    observer.observe(root, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    })
-    return () => observer.disconnect()
-  }, [])
-  return mode
+const FRAME_HEIGHT = "h-[min(75dvh,720px)]"
+
+const subscribeNothing = () => () => {}
+
+function useMounted() {
+  return React.useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  )
+}
+
+function currentMode(): "light" | "dark" {
+  const attr = document.documentElement.getAttribute("data-theme")
+  if (attr === "light" || attr === "dark") return attr
+  try {
+    return resolveTheme(storedTheme(), prefersLight())
+  } catch {
+    return "dark"
+  }
+}
+
+function syncFrame(frame: HTMLIFrameElement | null) {
+  try {
+    const doc = frame?.contentDocument
+    if (!doc) return
+    doc.documentElement.setAttribute("data-theme", currentMode())
+    let style = doc.getElementById(PREFS_STYLE_ID)
+    if (!style) {
+      style = doc.createElement("style")
+      style.id = PREFS_STYLE_ID
+      doc.head.append(style)
+    }
+    style.textContent = document.getElementById(PREFS_STYLE_ID)?.textContent ?? ""
+  } catch {
+    return
+  }
+}
+
+function rendered(frame: HTMLIFrameElement) {
+  return Boolean(frame.contentDocument?.querySelector("[data-render]"))
 }
 
 function ExplorePro({ lang, copy }: { lang: Lang; copy: HomeCopy["pro"] }) {
   return (
     <Button asChild variant="secondary" size="md">
-      <a href={proPath(lang)} onClick={() => writeLangCookie(lang)}>
+      <ZoneLink lang={lang} href={proPath(lang)}>
         {copy.cta}
-      </a>
+      </ZoneLink>
     </Button>
   )
 }
 
+function FramePlaceholder({ title }: { title: string }) {
+  return (
+    <div className={`flex ${FRAME_HEIGHT} items-center justify-center p-lg text-center`}>
+      <p className="text-md font-medium text-text-secondary">{title}</p>
+    </div>
+  )
+}
+
+function ProFrame({
+  lang,
+  screen,
+  title,
+  onFail,
+}: {
+  lang: Lang
+  screen: ProScreen
+  title: string
+  onFail: () => void
+}) {
+  const ref = React.useRef<HTMLIFrameElement>(null)
+  const [src] = React.useState(() => `${proHref(lang, `/render/screens/${screen}`)}?theme=${currentMode()}`)
+  const failRef = React.useRef(onFail)
+  React.useEffect(() => {
+    failRef.current = onFail
+  })
+
+  React.useEffect(() => {
+    const frame = ref.current
+    const doc = frame?.contentDocument
+    if (frame && doc?.readyState === "complete" && doc.URL !== "about:blank") {
+      if (rendered(frame)) syncFrame(frame)
+      else failRef.current()
+    }
+    const sync = () => syncFrame(ref.current)
+    const unsubscribe = subscribePrefs(sync)
+    const observer = new MutationObserver(sync)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] })
+    return () => {
+      unsubscribe()
+      observer.disconnect()
+    }
+  }, [])
+
+  return (
+    <iframe
+      ref={ref}
+      src={src}
+      title={title}
+      loading="lazy"
+      className={`block ${FRAME_HEIGHT} w-full rounded-b-element`}
+      onLoad={(event) => {
+        if (rendered(event.currentTarget)) syncFrame(event.currentTarget)
+        else onFail()
+      }}
+    />
+  )
+}
+
 export function ProScreens({ lang, enabled, copy }: { lang: Lang; enabled: boolean; copy: HomeCopy["pro"] }) {
-  const mode = useMode()
-  const [failed, setFailed] = React.useState<ProScreen | null>(null)
+  const mounted = useMounted()
+  const [failed, setFailed] = React.useState<ReadonlySet<ProScreen>>(() => new Set())
 
   if (!enabled)
     return (
@@ -57,9 +144,9 @@ export function ProScreens({ lang, enabled, copy }: { lang: Lang; enabled: boole
     )
 
   return (
-    <div className="flex flex-col items-start gap-md">
+    <div data-slot="pro-screens" className="flex flex-col items-start gap-md">
       <div
-        data-slot="pro-screens"
+        data-slot="pro-screens-frame"
         data-beam=""
         className="relative w-full rounded-container border border-border bg-background-surface shadow-med"
       >
@@ -79,26 +166,21 @@ export function ProScreens({ lang, enabled, copy }: { lang: Lang; enabled: boole
             </TabsList>
           </div>
           {PRO_SCREENS.map((screen) => (
-            <TabsContent key={screen} value={screen} className="m-0">
-              {failed === screen ? (
-                <div className="flex h-[min(75dvh,720px)] flex-col items-center justify-center gap-md p-lg text-center">
+            <TabsContent key={screen} value={screen} className="px-2xs pb-2xs">
+              {failed.has(screen) ? (
+                <div className={`flex ${FRAME_HEIGHT} flex-col items-center justify-center gap-md p-lg text-center`}>
                   <p className="text-md font-medium text-text-primary">{copy.screens[screen]}</p>
                   <ExplorePro lang={lang} copy={copy} />
                 </div>
-              ) : (
-                <iframe
-                  src={`${proHref(lang, `/render/screens/${screen}`)}?theme=${mode}`}
+              ) : mounted ? (
+                <ProFrame
+                  lang={lang}
+                  screen={screen}
                   title={copy.screens[screen]}
-                  loading="lazy"
-                  className="block h-[min(75dvh,720px)] w-full rounded-b-container"
-                  onLoad={(event) => {
-                    try {
-                      if (!event.currentTarget.contentDocument?.querySelector("[data-render]")) setFailed(screen)
-                    } catch {
-                      setFailed(screen)
-                    }
-                  }}
+                  onFail={() => setFailed((current) => new Set(current).add(screen))}
                 />
+              ) : (
+                <FramePlaceholder title={copy.screens[screen]} />
               )}
             </TabsContent>
           ))}
