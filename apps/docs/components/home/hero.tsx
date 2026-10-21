@@ -14,30 +14,32 @@ export function Hero({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       data-aurora=""
       data-grain=""
       data-effect-palette="aurora"
-      className="relative isolate -mt-(--site-header-height) flex flex-col items-center gap-lg px-md pt-[calc(var(--site-header-height,4rem)+var(--spacing-4xl))] pb-[calc(var(--spacing-5xl)*2)] text-center md:px-xl"
+      className="relative isolate -mt-[var(--site-header-height,0px)] grid grid-rows-[2fr_1fr] px-md pt-[calc(var(--site-header-height,0px)+var(--spacing-4xl))] pb-[calc(var(--site-header-height,0px)/2+var(--spacing-4xl))] text-center md:px-xl"
     >
-      <HeroTiles copy={copy.tiles} />
-      <Badge className="relative">{copy.eyebrow}</Badge>
-      <h1 id="hero-title" className="relative max-w-3xl text-heading-1">
-        {copy.h1.before}
-        <span data-shimmer="">{copy.h1.shimmer}</span>
-        {copy.h1.after}
-      </h1>
-      <p className="relative max-w-2xl text-md text-text-secondary">{copy.subhead}</p>
-      <CopyPrompt copy={copy.prompt} />
-      <div className="relative flex flex-wrap justify-center gap-md">
-        <Button asChild size="lg" variant="glossy">
-          <Link href={localePath(lang, "/docs/installation")} data-glow="">
-            {copy.primary}
-          </Link>
-        </Button>
-        <Button asChild size="lg" variant="secondary">
-          <Link href={localePath(lang, "/components")}>{copy.secondary}</Link>
-        </Button>
+      <div data-slot="hero-content" className="relative flex w-full flex-col items-center gap-lg">
+        <Badge>{copy.eyebrow}</Badge>
+        <h1 id="hero-title" className="max-w-3xl text-heading-1">
+          {copy.h1.before}
+          <span data-shimmer="">{copy.h1.shimmer}</span>
+          {copy.h1.after}
+        </h1>
+        <p className="max-w-2xl text-md text-text-secondary">{copy.subhead}</p>
+        <CopyPrompt copy={copy.prompt} />
+        <div className="flex flex-wrap justify-center gap-md">
+          <Button asChild size="lg" variant="glossy">
+            <Link href={localePath(lang, "/docs/installation")} data-glow="">
+              {copy.primary}
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="secondary">
+            <Link href={localePath(lang, "/components")}>{copy.secondary}</Link>
+          </Button>
+        </div>
+        <p className="text-sm text-text-secondary">
+          {copy.prompt.terminal} <code className="font-mono text-text-primary">{INIT_COMMAND}</code>
+        </p>
       </div>
-      <p className="relative text-sm text-text-secondary">
-        {copy.prompt.terminal} <code className="font-mono text-text-primary">{INIT_COMMAND}</code>
-      </p>
+      <HeroTiles copy={copy.tiles} />
     </section>
   )
 }

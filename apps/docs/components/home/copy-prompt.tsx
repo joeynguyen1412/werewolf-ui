@@ -3,23 +3,36 @@
 import * as React from "react"
 import { IconCheck, IconCopy } from "@tabler/icons-react"
 
+import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
 import { AGENTS, promptFor, type AgentId, type HomeCopy } from "@/lib/docs/home"
 
+type CopyStatus = "idle" | "copied" | "failed"
+
 export function CopyPrompt({ copy }: { copy: HomeCopy["prompt"] }) {
   const [agent, setAgent] = React.useState<AgentId>("cursor")
-  const [copied, setCopied] = React.useState(false)
+  const [status, setStatus] = React.useState<CopyStatus>("idle")
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+  const promptRef = React.useRef<HTMLElement>(null)
+  const leadId = React.useId()
   React.useEffect(() => () => clearTimeout(timer.current), [])
   const text = promptFor(agent)
 
   const write = async () => {
-    await navigator.clipboard.writeText(text)
-    setCopied(true)
     clearTimeout(timer.current)
-    timer.current = setTimeout(() => setCopied(false), 2000)
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      if (promptRef.current) window.getSelection()?.selectAllChildren(promptRef.current)
+      setStatus("failed")
+      return
+    }
+    setStatus("copied")
+    timer.current = setTimeout(() => setStatus("idle"), 2000)
   }
+
+  const copied = status === "copied"
 
   return (
     <div
@@ -27,13 +40,15 @@ export function CopyPrompt({ copy }: { copy: HomeCopy["prompt"] }) {
       data-beam=""
       className="relative flex w-full max-w-2xl flex-col gap-md rounded-container border border-border bg-background-surface p-lg text-start shadow-med"
     >
-      <p className="text-sm text-text-secondary">{copy.lead}</p>
+      <p id={leadId} className="text-sm text-text-secondary">
+        {copy.lead}
+      </p>
       <ToggleGroup
         type="single"
         size="sm"
         value={agent}
         onValueChange={(value: string) => value && setAgent(value as AgentId)}
-        aria-label={copy.agentsLabel}
+        aria-labelledby={leadId}
         className="flex-wrap"
       >
         {AGENTS.map((item) => (
@@ -43,16 +58,18 @@ export function CopyPrompt({ copy }: { copy: HomeCopy["prompt"] }) {
         ))}
       </ToggleGroup>
       <pre className="overflow-x-auto whitespace-pre-wrap rounded-element bg-background-page p-md font-mono text-sm text-text-primary">
-        <code data-slot="prompt-text">{text}</code>
+        <code ref={promptRef} data-slot="prompt-text">
+          {text}
+        </code>
       </pre>
       <div className="flex justify-end">
-        <Button variant="secondary" size="md" onClick={() => void write().catch(() => {})}>
+        <Button variant="secondary" size="md" className="min-w-36" onClick={() => void write()}>
           {copied ? <IconCheck size={16} aria-hidden /> : <IconCopy size={16} aria-hidden />}
           {copied ? copy.copied : copy.copy}
         </Button>
       </div>
-      <span role="status" className="sr-only">
-        {copied ? copy.copied : ""}
+      <span role="status" className={cn(status === "failed" ? "text-sm text-text-secondary" : "sr-only")}>
+        {copied ? copy.copied : status === "failed" ? copy.copyFailed : ""}
       </span>
     </div>
   )

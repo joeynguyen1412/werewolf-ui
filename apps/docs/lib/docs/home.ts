@@ -66,7 +66,15 @@ export type HomeCopy = {
   subhead: string
   primary: string
   secondary: string
-  prompt: { lead: string; agentsLabel: string; other: string; copy: string; copied: string; terminal: string }
+  prompt: {
+    lead: string
+    agentsLabel: string
+    other: string
+    copy: string
+    copied: string
+    copyFailed: string
+    terminal: string
+  }
   tiles: { notifications: string; paid: string; volume: string; revenue: string; save: string; remember: string }
   worksWith: string
   intro: { eyebrow: string; title: string; text: string; before: string; after: string; handle: string }
@@ -108,6 +116,7 @@ const copy: Translated<HomeCopy> = {
       other: "Other",
       copy: "Copy prompt",
       copied: "Copied",
+      copyFailed: "Copy failed. The prompt is selected, press Cmd+C or Ctrl+C.",
       terminal: "Prefer the terminal?",
     },
     tiles: {
@@ -261,6 +270,7 @@ const copy: Translated<HomeCopy> = {
       other: "Khác",
       copy: "Copy prompt",
       copied: "Đã copy",
+      copyFailed: "Không copy được. Prompt đã được chọn sẵn, nhấn Cmd+C hoặc Ctrl+C.",
       terminal: "Thích dùng terminal?",
     },
     tiles: {

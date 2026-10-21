@@ -2,7 +2,7 @@
 import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { describe, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { CopyPrompt } from "@/components/home/copy-prompt"
 import { Hero } from "@/components/home/hero"
@@ -40,22 +40,49 @@ describe("hero", () => {
 })
 
 describe("copy prompt", () => {
-  test("picking an agent fills its id and Copy writes the exact prompt", async () => {
-    const writeText = vi.fn(async () => {})
-    Object.assign(navigator, { clipboard: { writeText } })
+  let clipboard: PropertyDescriptor | undefined
+  beforeEach(() => {
+    clipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard")
+  })
+  afterEach(() => {
+    if (clipboard) Object.defineProperty(navigator, "clipboard", clipboard)
+    else Reflect.deleteProperty(navigator, "clipboard")
+    document.body.replaceChildren()
+  })
+
+  const stubClipboard = (writeText: (text: string) => Promise<void>) =>
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
+
+  const mount = async () => {
     const container = document.createElement("div")
     document.body.append(container)
     const root = createRoot(container)
     await act(async () => root.render(<CopyPrompt copy={homeCopy("en").prompt} />))
     const text = () => container.querySelector('[data-slot="prompt-text"]')!.textContent!
+    const button = (label: string) => [...container.querySelectorAll("button")].find((b) => b.textContent === label)!
+    const status = () => container.querySelector('[role="status"]')!.textContent
+    return { root, text, button, status }
+  }
+
+  test("picking an agent fills its id and Copy writes the exact prompt", async () => {
+    const writeText = vi.fn(async () => {})
+    stubClipboard(writeText)
+    const { root, text, button, status } = await mount()
     expect(text()).toContain("--agent cursor")
-    const claude = [...container.querySelectorAll("button")].find((b) => b.textContent === "Claude Code")!
-    await act(async () => claude.click())
+    await act(async () => button("Claude Code").click())
     expect(text()).toContain("--agent claude")
-    const copyButton = [...container.querySelectorAll("button")].find((b) => b.textContent === "Copy prompt")!
-    await act(async () => copyButton.click())
+    await act(async () => button("Copy prompt").click())
     expect(writeText).toHaveBeenCalledWith(text())
-    expect(container.querySelector('[role="status"]')!.textContent).toBe("Copied")
+    expect(status()).toBe("Copied")
+    await act(async () => root.unmount())
+  })
+
+  test("a rejected clipboard write selects the prompt and announces the fallback", async () => {
+    stubClipboard(vi.fn(async () => Promise.reject(new Error("denied"))))
+    const { root, text, button, status } = await mount()
+    await act(async () => button("Copy prompt").click())
+    expect(status()).toBe("Copy failed. The prompt is selected, press Cmd+C or Ctrl+C.")
+    expect(window.getSelection()!.toString()).toBe(text())
     await act(async () => root.unmount())
   })
 })
