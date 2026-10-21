@@ -86,6 +86,7 @@ export type HomeCopy = {
     rules: string[]
     mcp: { call: string; reply: string }
     docsSample: { en: string; vi: string }
+    demo: { button: string; switch: string; checkbox: string; language: string; mode: string; dark: string; light: string }
   }
   playground: { eyebrow: string; title: string; text: string }
   pro: {
@@ -171,6 +172,15 @@ const copy: Translated<HomeCopy> = {
       ],
       mcp: { call: 'get_component("button")', reply: "props, variants, tokens, examples" },
       docsSample: { en: "Every component with live examples.", vi: "Toàn bộ component kèm ví dụ chạy thật." },
+      demo: {
+        button: "Save",
+        switch: "Email notifications",
+        checkbox: "Remember me",
+        language: "Sample language",
+        mode: "Sample mode",
+        dark: "Dark",
+        light: "Light",
+      },
     },
     playground: {
       eyebrow: "Theme",
@@ -305,6 +315,15 @@ const copy: Translated<HomeCopy> = {
       rules: ["Dùng alias token. Không hardcode màu.", "Mỗi vùng chọn một size.", "Hover và pressed là lớp phủ."],
       mcp: { call: 'get_component("button")', reply: "props, variants, tokens, examples" },
       docsSample: { en: "Every component with live examples.", vi: "Toàn bộ component kèm ví dụ chạy thật." },
+      demo: {
+        button: "Lưu",
+        switch: "Thông báo qua email",
+        checkbox: "Ghi nhớ đăng nhập",
+        language: "Ngôn ngữ mẫu",
+        mode: "Chế độ mẫu",
+        dark: "Tối",
+        light: "Sáng",
+      },
     },
     playground: {
       eyebrow: "Theme",
