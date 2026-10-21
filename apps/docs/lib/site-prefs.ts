@@ -16,6 +16,7 @@ export type SitePrefs = {
 
 export const PREFS_KEY = "werewolf-docs-prefs"
 export const PREFS_STYLE_ID = "werewolf-docs-prefs"
+export const PREFS_EVENT = "werewolf-prefs-change"
 
 export function resolveTheme(pref: ThemePref | undefined, prefersLight: boolean): "light" | "dark" {
   if (pref === "light" || pref === "dark") return pref
@@ -63,6 +64,21 @@ export function applyPrefs(prefs: SitePrefs, prefersLight: boolean) {
   document.documentElement.setAttribute("data-theme", resolveTheme(prefs.theme, prefersLight))
   previewCss(prefs.css)
   localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
+  window.dispatchEvent(new Event(PREFS_EVENT))
+}
+
+export function subscribePrefs(callback: () => void): () => void {
+  window.addEventListener(PREFS_EVENT, callback)
+  window.addEventListener("storage", callback)
+  return () => {
+    window.removeEventListener(PREFS_EVENT, callback)
+    window.removeEventListener("storage", callback)
+  }
+}
+
+export function storedTheme(): ThemePref {
+  const theme = readPrefs(localStorage.getItem(PREFS_KEY)).theme
+  return theme === "light" || theme === "dark" ? theme : "system"
 }
 
 /** While true, transitions are off site-wide (see globals.css), so the page doesn't fade behind every frame. */

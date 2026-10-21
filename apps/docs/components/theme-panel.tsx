@@ -77,9 +77,9 @@ export function ThemePanel({
   trigger?: "button" | "icon" | "text"
 }) {
   const t = dict.theme
-  const triggerName =
+  const triggerProps =
     trigger === "icon"
-      ? { iconOnly: true as const, "aria-label": t.trigger }
+      ? { iconOnly: true as const, "aria-label": t.trigger, title: t.trigger }
       : { "aria-label": trigger === "text" ? undefined : t.trigger }
   const [seed, setSeed] = React.useState<Seed>(DEFAULT_SEED)
   const [used, setUsed] = React.useState<Used | null>(null)
@@ -107,22 +107,30 @@ export function ThemePanel({
   // A pending "Copied" reset must not fire after the panel is gone.
   React.useEffect(() => () => clearTimeout(flashTimer.current), [])
 
-  React.useEffect(() => {
-    const stored = readPrefs(localStorage.getItem(PREFS_KEY))
+  const loadStored = React.useCallback(() => {
+    const raw = localStorage.getItem(PREFS_KEY)
+    const stored = readPrefs(raw)
     const next = seedFromPrefs(stored)
     setSeed(next)
     latest.current = next
     saved.current = next
+    return { raw, stored, next }
+  }, [])
+
+  React.useEffect(() => {
+    const { raw, stored, next } = loadStored()
     // The stored CSS comes from the build the choices were made on; rebuild it from this build's tokens. The default
     // seed overrides nothing, so CSS, densities or malformed choices an older build left behind are cleared.
     if (!isDefaultSeed(next)) {
       evaluate(next)
-        .then((css) => savePrefs({ ...prefsFromSeed(next), css }))
+        .then((css) => {
+          if (localStorage.getItem(PREFS_KEY) === raw) savePrefs({ ...prefsFromSeed(next), css })
+        })
         .catch(() => {})
     } else if (stored.css || stored.accent || stored.tint != null || stored.radius || "density" in stored) {
       savePrefs({ ...prefsFromSeed(DEFAULT_SEED), css: "" })
     }
-  }, [evaluate])
+  }, [evaluate, loadStored])
 
   const commit = async (next: Seed) => {
     cancelAnimationFrame(frame.current)
@@ -211,11 +219,11 @@ export function ThemePanel({
   return (
     <Sheet
       onOpenChange={(open) => {
-        if (open) void evaluate(latest.current).catch(() => {})
+        if (open) void evaluate(loadStored().next).catch(() => {})
       }}
     >
       <SheetTrigger asChild>
-        <Button variant="secondary" size="md" {...triggerName}>
+        <Button variant="secondary" size="md" {...triggerProps}>
           <IconPalette size={16} aria-hidden />
           {trigger === "button" && <span className="hidden sm:inline">{t.trigger}</span>}
           {trigger === "text" && <span>{t.customize}</span>}
