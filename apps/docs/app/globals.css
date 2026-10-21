@@ -45,3 +45,9 @@ html[data-theme-dragging] *::before,
 html[data-theme-dragging] *::after {
   transition: none !important;
 }
+
+@keyframes hero-drift {
+  to {
+    translate: 0 var(--drift, 0);
+  }
+}
