@@ -62,6 +62,19 @@ describe("home motion", () => {
     expect(document.head.querySelector('[data-slot="pro-effects"]')).toBeNull()
   })
 
+  test("the layout loads the stylesheet without the spotlight; the homepage adds only the spotlight", async () => {
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("pointer: fine"),
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    })) as unknown as typeof window.matchMedia
+    await act(async () => root.render(<ProEffects enabled stylesheet={false} />))
+    expect(document.head.querySelector('[data-slot="pro-effects"]')).toBeNull()
+    await act(async () => root.render(<ProEffects key="layout" enabled spotlight={false} />))
+    expect(document.head.querySelectorAll('link[data-slot="pro-effects"]')).toHaveLength(1)
+  })
+
   test("content below the fold waits, then shows when it scrolls in", async () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ top: 5000 } as DOMRect)
     await act(async () => root.render(<Reveal>below</Reveal>))

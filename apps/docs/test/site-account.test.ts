@@ -1,21 +1,15 @@
 import { describe, expect, test, vi } from "vitest"
 
 import { initials, loadProAccount, signOutOfPro, type Fetcher } from "@/lib/site-account"
-import { proAccountsEnabled, proHref, proLoginHref, proZoneEnabled, publicPath, sameOriginPath } from "@/lib/site-zone"
+import { proHref, proLoginHref, proZoneEnabled, publicPath, sameOriginPath } from "@/lib/site-zone"
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 
 describe("Pro zone", () => {
-  test("the zone and accounts switch on only with their variables", () => {
+  test("the zone, and with it the shared sign-in, switches on only with the Pro origin", () => {
     expect(proZoneEnabled({})).toBe(false)
+    expect(proZoneEnabled({ NEXT_PUBLIC_PRO_ACCOUNTS: "1" })).toBe(false)
     expect(proZoneEnabled({ WEREWOLF_PRO_ORIGIN: "https://pro.example" })).toBe(true)
-    expect(proAccountsEnabled({ NEXT_PUBLIC_PRO_ACCOUNTS: "1" })).toBe(false)
-    expect(
-      proAccountsEnabled({
-        WEREWOLF_PRO_ORIGIN: "https://pro.example",
-        NEXT_PUBLIC_PRO_ACCOUNTS: "1",
-      }),
-    ).toBe(true)
   })
 
   test("hrefs follow the Pro base path and language", () => {
