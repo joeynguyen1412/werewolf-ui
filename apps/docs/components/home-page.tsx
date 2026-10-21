@@ -1,171 +1,147 @@
+import type * as React from "react"
 import Link from "next/link"
+import { IconChevronRight } from "@tabler/icons-react"
 
-import { Badge } from "@/registry/werewolf/ui/badge"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"
 import { Button } from "@/registry/werewolf/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/registry/werewolf/ui/card"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/registry/werewolf/ui/dialog"
-import { Field, FieldControl, FieldLabel } from "@/registry/werewolf/ui/field"
-import { Input } from "@/registry/werewolf/ui/input"
-import { Switch } from "@/registry/werewolf/ui/switch"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/werewolf/ui/table"
 import { Inline } from "@/components/doc-view"
-import { format, getDictionary } from "@/lib/dictionaries"
-import { homeCopy, type HomeCopy } from "@/lib/docs/home"
+import { getDictionary } from "@/lib/dictionaries"
+import { h1Text, homeCopy, worksWithEnabled } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
-import { components } from "@/lib/nav"
+import { CompareSlider } from "./home/compare-slider"
+import { GenericScreen, WerewolfScreen } from "./home/compare-screens"
+import { Hero } from "./home/hero"
+import { InsideBento } from "./home/inside-bento"
+import { ProEffects } from "./home/pro-effects"
+import { ProEffectsPreload } from "./home/pro-effects-preload"
+import { ProScreens } from "./home/pro-screens"
+import { Reveal } from "./home/reveal"
+import { ThemePlayground } from "./home/theme-playground"
 
-const sectionClassName = "mx-auto flex w-full max-w-5xl flex-col gap-xl px-md py-3xl md:px-xl"
-
-/** The marketing page: hero, a live screen built from the components, what's inside, agents, the closing call. */
-export function HomePage({ lang, tokenNames }: { lang: Lang; tokenNames: ReadonlySet<string> }) {
-  const dict = getDictionary(lang)
-  const c = homeCopy(lang)
-  const getStarted = localePath(lang, "/docs/installation")
-  const inline = (text: string) => <Inline text={text} lang={lang} tokenNames={tokenNames} />
+function Section({
+  id,
+  eyebrow,
+  title,
+  text,
+  children,
+}: {
+  id: string
+  eyebrow: string
+  title: string
+  text?: string
+  children: React.ReactNode
+}) {
   return (
-    <main className="flex flex-col pl-safe-left pr-safe-right">
-      <section className={`${sectionClassName} items-start gap-lg py-4xl`}>
-        <h1 className="max-w-3xl text-heading-1">{c.h1}</h1>
-        <p className="max-w-2xl text-md text-text-secondary">{c.subhead}</p>
-        <div className="flex flex-wrap gap-md">
-          <Button asChild size="lg" variant="glossy">
-            <Link href={getStarted}>{dict.header.getStarted}</Link>
-          </Button>
-          <Button asChild size="lg" variant="secondary">
-            <Link href={localePath(lang, "/components")}>{c.secondary}</Link>
-          </Button>
+    <section aria-labelledby={id} className="border-t border-border">
+      <Reveal className="mx-auto flex w-full max-w-6xl flex-col gap-xl px-md py-4xl md:px-xl">
+        <div className="flex flex-col gap-sm">
+          <p className="flex items-center gap-xs text-sm font-medium text-text-secondary">
+            {eyebrow}
+            <IconChevronRight size={16} aria-hidden className="text-icon-secondary" />
+          </p>
+          <h2 id={id} className="max-w-3xl text-heading-2">
+            {title}
+          </h2>
+          {text && <p className="max-w-2xl text-md text-text-secondary">{text}</p>}
         </div>
-      </section>
-
-      <section aria-label={c.demo} className={sectionClassName}>
-        <p className="text-text-secondary">{c.demo}</p>
-        <LiveDemo copy={c.demoUi} />
-      </section>
-
-      <section aria-labelledby="inside" className={sectionClassName}>
-        <h2 id="inside" className="text-heading-2">
-          {c.inside.title}
-        </h2>
-        <ul className="grid gap-lg sm:grid-cols-2">
-          {c.inside.cards.map((card) => (
-            <li
-              key={card.title}
-              className="flex flex-col gap-sm rounded-container border border-border bg-background-surface p-lg"
-            >
-              <h3 className="text-sm font-medium text-text-primary">
-                {format(card.title, { count: components.length })}
-              </h3>
-              <p className="text-sm text-text-secondary">{inline(card.text)}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="agents" className={sectionClassName}>
-        <h2 id="agents" className="text-heading-2">
-          {c.agents.title}
-        </h2>
-        <p className="max-w-2xl text-text-secondary">{c.agents.text}</p>
-        <div>
-          <Button asChild variant="secondary">
-            <Link href={localePath(lang, "/docs/design-skill")}>{c.agents.link}</Link>
-          </Button>
-        </div>
-        <p className="max-w-2xl text-sm text-text-secondary">{c.agents.tools}</p>
-      </section>
-
-
-      <section className={`${sectionClassName} items-start border-t border-border`}>
-        <p className="max-w-2xl text-heading-3">{c.cta}</p>
-        <Button asChild size="lg" variant="glossy">
-          <Link href={getStarted}>{dict.header.getStarted}</Link>
-        </Button>
-      </section>
-    </main>
+        {children}
+      </Reveal>
+    </section>
   )
 }
 
-/** A small app screen built from real components: a form, a table and a dialog. It re-themes with the header. */
-function LiveDemo({ copy }: { copy: HomeCopy["demoUi"] }) {
+export function HomePage({
+  lang,
+  tokenNames,
+  proZone = false,
+}: {
+  lang: Lang
+  tokenNames: ReadonlySet<string>
+  proZone?: boolean
+}) {
+  const dict = getDictionary(lang)
+  const c = homeCopy(lang)
+  const inline = (text: string) => <Inline text={text} lang={lang} tokenNames={tokenNames} />
   return (
-    <div className="grid gap-lg rounded-container border border-border bg-background-page p-lg md:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>{copy.card.title}</CardTitle>
-          <CardDescription>{copy.card.description}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-lg">
-          <Field>
-            <FieldLabel>{copy.card.name}</FieldLabel>
-            <FieldControl>
-              <Input placeholder={copy.card.namePlaceholder} />
-            </FieldControl>
-          </Field>
-          {/* md, like the Input above it: a settings row in a form card. */}
-          <Switch size="md" label={copy.card.notifications} defaultChecked />
-        </CardContent>
-        <CardFooter>
-          <Button variant="secondary">{copy.card.cancel}</Button>
-          <Button variant="glossy">{copy.card.save}</Button>
-        </CardFooter>
-      </Card>
-      <Card>
-        <CardContent className="flex flex-col gap-lg">
-          <Table aria-label={copy.table.invoice}>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{copy.table.invoice}</TableHead>
-                <TableHead>{copy.table.status}</TableHead>
-                <TableHead numeric>{copy.table.amount}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow>
-                <TableCell>INV-001</TableCell>
-                <TableCell>
-                  <Badge variant="success">{copy.table.paid}</Badge>
-                </TableCell>
-                <TableCell numeric>$250.00</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell>INV-002</TableCell>
-                <TableCell>
-                  <Badge variant="warning">{copy.table.due}</Badge>
-                </TableCell>
-                <TableCell numeric>$1,200.00</TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="destructive-soft" className="self-start">
-                {copy.dialog.trigger}
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>{copy.dialog.title}</DialogTitle>
-                <DialogDescription>{copy.dialog.description}</DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="secondary">{copy.dialog.cancel}</Button>
-                </DialogClose>
-                <Button variant="destructive">{copy.dialog.confirm}</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </CardContent>
-      </Card>
-    </div>
+    <main className="flex flex-col pl-safe-left pr-safe-right">
+      <ProEffects enabled={proZone} />
+      <ProEffectsPreload enabled={proZone} />
+      <Hero lang={lang} copy={c} />
+
+      {worksWithEnabled() && (
+        <p className="border-t border-border px-md py-lg text-center text-sm text-text-secondary">{c.worksWith}</p>
+      )}
+
+      <Section id="compare" eyebrow={c.intro.eyebrow} title={c.intro.title} text={c.intro.text}>
+        <CompareSlider
+          before={<GenericScreen copy={c.demoUi.card} />}
+          after={<WerewolfScreen copy={c.demoUi.card} />}
+          labels={c.intro}
+        />
+      </Section>
+
+      <Section id="inside" eyebrow={c.inside.eyebrow} title={c.inside.title}>
+        <InsideBento lang={lang} copy={c.inside} tokenNames={tokenNames} />
+      </Section>
+
+      <Section id="theme" eyebrow={c.playground.eyebrow} title={c.playground.title} text={c.playground.text}>
+        <ThemePlayground dict={dict} copy={c.demoUi} />
+      </Section>
+
+      <Section id="pro" eyebrow={c.pro.eyebrow} title={c.pro.title} text={c.pro.text}>
+        <ProScreens lang={lang} enabled={proZone} copy={c.pro} />
+      </Section>
+
+      <Section id="guides" eyebrow={c.guides.eyebrow} title={c.guides.title}>
+        <ul className="grid gap-lg md:grid-cols-3">
+          {c.guides.cards.map((card) => (
+            <li key={card.href}>
+              <Link
+                href={localePath(lang, card.href)}
+                className="flex h-full flex-col gap-xs rounded-container border border-border bg-background-surface p-lg outline-hidden transition-control duration-fast ease-standard hover:overlay-hover focus-visible:focus-ring"
+              >
+                <span className="flex items-center justify-between text-md font-medium text-text-primary">
+                  {card.title}
+                  <IconChevronRight size={16} aria-hidden className="text-icon-secondary" />
+                </span>
+                <span className="text-sm text-text-secondary">{card.text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="faq" eyebrow={c.faq.eyebrow} title={c.faq.title}>
+        <Accordion headingLevel={3} className="max-w-3xl">
+          {c.faq.items.map((item, index) => (
+            <AccordionItem key={item.q} value={`q${index}`}>
+              <AccordionTrigger>{item.q}</AccordionTrigger>
+              <AccordionContent>
+                <p className="text-text-secondary">{inline(item.a)}</p>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </Section>
+
+      <section
+        aria-labelledby="final"
+        data-aurora=""
+        data-grain=""
+        data-effect-palette="aurora"
+        className="relative isolate border-t border-border px-md pt-4xl pb-[calc(var(--spacing-5xl)*2)] text-center md:px-xl"
+      >
+        <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-lg">
+          <h2 id="final" className="text-heading-1">
+            {h1Text(c)}
+          </h2>
+          <Button asChild size="lg" variant="glossy">
+            <Link href={localePath(lang, "/docs/installation")} data-glow="">
+              {c.banner.cta}
+            </Link>
+          </Button>
+        </div>
+      </section>
+    </main>
   )
 }

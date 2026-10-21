@@ -428,6 +428,8 @@ export function homeDoc(lang: Lang, labels: { getStarted: string }): Doc {
           { type: "p", text: c.prompt.lead },
           { type: "code", code: promptFor("<id>"), lang: "text" },
           { type: "p", text: `${c.prompt.terminal} \`${INIT_COMMAND}\`` },
+          { type: "code", code: "npx werewolf-ui init", lang: "bash" },
+          { type: "code", code: "npx werewolf-ui mcp", lang: "bash" },
         ],
       },
       {
