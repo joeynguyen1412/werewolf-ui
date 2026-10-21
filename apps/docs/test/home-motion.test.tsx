@@ -1,0 +1,77 @@
+// @vitest-environment jsdom
+import { act } from "react"
+import { createRoot, type Root } from "react-dom/client"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+
+import { ProEffects } from "@/components/home/pro-effects"
+import { Reveal } from "@/components/home/reveal"
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+let observed: ((entries: { isIntersecting: boolean }[]) => void) | null = null
+class FakeObserver {
+  constructor(cb: (entries: { isIntersecting: boolean }[]) => void) {
+    observed = cb
+  }
+  observe() {}
+  disconnect() {}
+}
+
+describe("home motion", () => {
+  let container: HTMLDivElement
+  let root: Root
+  let reduce = false
+
+  beforeEach(() => {
+    reduce = false
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("reduce") ? reduce : false,
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    })) as unknown as typeof window.matchMedia
+    globalThis.IntersectionObserver = FakeObserver as unknown as typeof IntersectionObserver
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    container.remove()
+    document.head.querySelectorAll('[data-slot="pro-effects"]').forEach((el) => el.remove())
+  })
+
+  test("the effects stylesheet loads only with the zone, and leaves with the page", async () => {
+    await act(async () => root.render(<ProEffects enabled={false} />))
+    expect(document.head.querySelector('[data-slot="pro-effects"]')).toBeNull()
+    await act(async () => root.render(<ProEffects enabled />))
+    const link = document.head.querySelector<HTMLLinkElement>('link[data-slot="pro-effects"]')!
+    expect(link.getAttribute("href")).toBe("/pro/effects.css")
+    expect(link.rel).toBe("stylesheet")
+    await act(async () => root.render(null))
+    expect(document.head.querySelector('[data-slot="pro-effects"]')).toBeNull()
+  })
+
+  test("content below the fold waits, then shows when it scrolls in", async () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ top: 5000 } as DOMRect)
+    await act(async () => root.render(<Reveal>below</Reveal>))
+    const el = container.querySelector("[data-reveal]")!
+    expect(el.getAttribute("data-reveal")).toBe("waiting")
+    await act(async () => observed!([{ isIntersecting: true }]))
+    expect(el.getAttribute("data-reveal")).toBe("shown")
+    vi.restoreAllMocks()
+  })
+
+  test("content in view and reduced motion never hide", async () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ top: 10 } as DOMRect)
+    await act(async () => root.render(<Reveal>above</Reveal>))
+    expect(container.querySelector("[data-reveal]")!.getAttribute("data-reveal")).toBe("static")
+    vi.restoreAllMocks()
+    reduce = true
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ top: 5000 } as DOMRect)
+    await act(async () => root.render(<Reveal key="b">below</Reveal>))
+    expect(container.querySelector("[data-reveal]")!.getAttribute("data-reveal")).toBe("static")
+    vi.restoreAllMocks()
+  })
+})
