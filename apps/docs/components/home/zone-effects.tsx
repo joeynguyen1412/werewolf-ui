@@ -20,7 +20,7 @@ export function ProEffects({ enabled }: { enabled: boolean }) {
     const pointer = window.matchMedia("(pointer: fine)").matches
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     if (pointer && !still) {
-      import(/* webpackIgnore: true */ /* turbopackIgnore: true */ PRO_EFFECTS_JS)
+      import(/* required by the bundler */ /* webpackIgnore: true */ /* turbopackIgnore: true */ PRO_EFFECTS_JS)
         .then((mod: EffectsModule) => {
           if (!live || typeof mod.trackSpotlight !== "function") return
           for (const element of document.querySelectorAll<HTMLElement>("[data-track-spotlight]")) {
