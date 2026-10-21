@@ -32,6 +32,14 @@ export const en = {
     github: "GitHub",
     githubStars: "GitHub, {count} stars",
   },
+  footer: {
+    tagline: "Design tokens, components and rules for AI coding agents.",
+    product: "Product",
+    resources: "Resources",
+    legal: "Legal",
+    license: "MIT license",
+    proTerms: "Pro terms",
+  },
   presale: {
     text: "Pro pre-sale is open. Installation opens January 2027.",
     link: "See Pro",

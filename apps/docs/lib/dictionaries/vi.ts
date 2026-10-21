@@ -31,6 +31,14 @@ export const vi: Dictionary = {
     github: "GitHub",
     githubStars: "GitHub, {count} sao",
   },
+  footer: {
+    tagline: "Token, component và rule cho AI coding agent.",
+    product: "Sản phẩm",
+    resources: "Tài nguyên",
+    legal: "Pháp lý",
+    license: "Giấy phép MIT",
+    proTerms: "Điều khoản Pro",
+  },
   presale: {
     text: "Pro đang mở bán trước. Cài đặt mở từ tháng 1/2027.",
     link: "Xem Pro",

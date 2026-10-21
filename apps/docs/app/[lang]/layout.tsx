@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next"
 
 import { NavPendingProvider } from "@/components/nav-pending"
 import { PrefsSync } from "@/components/prefs-sync"
+import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { getDictionary } from "@/lib/dictionaries"
 import { githubStars } from "@/lib/github-stars"
@@ -74,6 +75,7 @@ export default async function RootLayout({
             <div id="content" tabIndex={-1} className="outline-hidden">
               {children}
             </div>
+            <SiteFooter lang={lang} />
           </NavPendingProvider>
         </div>
         <Analytics />
