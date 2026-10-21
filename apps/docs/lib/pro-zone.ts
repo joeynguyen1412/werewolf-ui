@@ -14,9 +14,21 @@ export const proAccountsEnabled = (env: Env = process.env) => proZoneEnabled(env
 
 export const proHref = (lang: Lang, path: string) => `${proPath(lang)}${path === "/" ? "" : path}`
 
+const unsafeChar = (char: string) => char === "\\" || char <= "\u001f" || char === "\u007f"
+
+export function sameOriginPath(next: string): string {
+  if (!next.startsWith("/") || [...next].some(unsafeChar)) return "/"
+  const base = "http://localhost"
+  try {
+    const url = new URL(next, base)
+    return url.origin === base ? `${url.pathname}${url.search}${url.hash}` : "/"
+  } catch {
+    return "/"
+  }
+}
+
 export function proLoginHref(lang: Lang, next: string) {
-  const safe = next.startsWith("/") && !next.startsWith("//") ? next : "/"
-  return `${proHref(lang, "/login")}?next=${encodeURIComponent(safe)}`
+  return `${proHref(lang, "/login")}?next=${encodeURIComponent(sameOriginPath(next))}`
 }
 
 export const publicPath = (pathname: string) => pathname.replace(/^\/en(?=\/|$)/, "") || "/"

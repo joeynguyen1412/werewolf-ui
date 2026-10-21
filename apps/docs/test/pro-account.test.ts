@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest"
 
 import { initials, loadProAccount, signOutOfPro, type Fetcher } from "@/lib/pro-account"
-import { proAccountsEnabled, proHref, proLoginHref, proZoneEnabled, publicPath } from "@/lib/pro-zone"
+import { proAccountsEnabled, proHref, proLoginHref, proZoneEnabled, publicPath, sameOriginPath } from "@/lib/pro-zone"
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 
@@ -24,6 +24,13 @@ describe("Pro zone", () => {
     expect(proLoginHref("vi", "/vi")).toBe("/pro/vi/login?next=%2Fvi")
     expect(proLoginHref("en", "//evil.example")).toBe("/pro/login?next=%2F")
     expect(proLoginHref("en", "https://evil.example")).toBe("/pro/login?next=%2F")
+    expect(proLoginHref("en", "/\\evil.example")).toBe("/pro/login?next=%2F")
+    expect(proLoginHref("en", "/\t/evil.example")).toBe("/pro/login?next=%2F")
+    expect(proLoginHref("en", "/\n/evil.example")).toBe("/pro/login?next=%2F")
+  })
+
+  test("sameOriginPath keeps a same-origin path with its query and hash", () => {
+    expect(sameOriginPath("/docs/tokens?x=1#a")).toBe("/docs/tokens?x=1#a")
   })
 
   test("publicPath drops the internal /en prefix", () => {
