@@ -5,7 +5,7 @@ import { getDictionary } from "@/lib/dictionaries"
 import { tokenNames } from "@/lib/docs"
 import { h1Text, homeCopy } from "@/lib/docs/home"
 import type { Lang } from "@/lib/i18n"
-import { proZoneEnabled } from "@/lib/pro-zone"
+import { proZoneEnabled } from "@/lib/site-zone"
 import { pageMetadata } from "@/lib/seo"
 
 type Props = { params: Promise<{ lang: string }> }

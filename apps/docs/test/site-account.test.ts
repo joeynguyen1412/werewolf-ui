@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest"
 
-import { initials, loadProAccount, signOutOfPro, type Fetcher } from "@/lib/pro-account"
-import { proAccountsEnabled, proHref, proLoginHref, proZoneEnabled, publicPath, sameOriginPath } from "@/lib/pro-zone"
+import { initials, loadProAccount, signOutOfPro, type Fetcher } from "@/lib/site-account"
+import { proAccountsEnabled, proHref, proLoginHref, proZoneEnabled, publicPath, sameOriginPath } from "@/lib/site-zone"
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
 

@@ -1,4 +1,4 @@
-import { PRO_ACCESS_URL, PRO_SESSION_URL, PRO_SIGN_OUT_URL } from "@/lib/pro-zone"
+import { PRO_ACCESS_URL, PRO_SESSION_URL, PRO_SIGN_OUT_URL } from "@/lib/site-zone"
 
 export type ProAccount =
   | { status: "loading" }

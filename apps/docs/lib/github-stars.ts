@@ -1,5 +1,5 @@
 import type { Lang } from "@/lib/i18n"
-import type { Fetcher } from "@/lib/pro-account"
+import type { Fetcher } from "@/lib/site-account"
 import { GITHUB_REPO } from "@/lib/site-links"
 
 const serverFetch: Fetcher = (input, init) => fetch(input, init)

@@ -16,8 +16,8 @@ import {
 } from "@/registry/werewolf/ui/dropdown-menu"
 import { format, type Dictionary } from "@/lib/dictionaries"
 import { proPath, type Lang } from "@/lib/i18n"
-import { initials, loadProAccount, signOutOfPro, type ProAccount } from "@/lib/pro-account"
-import { proHref, proLoginHref, publicPath } from "@/lib/pro-zone"
+import { initials, loadProAccount, signOutOfPro, type ProAccount } from "@/lib/site-account"
+import { proHref, proLoginHref, publicPath } from "@/lib/site-zone"
 
 function useProAccount(enabled: boolean): ProAccount {
   const [account, setAccount] = React.useState<ProAccount>(enabled ? { status: "loading" } : { status: "off" })

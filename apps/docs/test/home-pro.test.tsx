@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, test } from "vitest"
 
-import { ProScreens } from "@/components/home/pro-screens"
+import { ProScreens } from "@/components/home/zone-screens"
 import { ThemePlayground } from "@/components/home/theme-playground"
 import { getDictionary } from "@/lib/dictionaries"
 import { homeCopy } from "@/lib/docs/home"

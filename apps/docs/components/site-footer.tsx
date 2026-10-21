@@ -2,7 +2,7 @@ import Link from "next/link"
 
 import { getDictionary } from "@/lib/dictionaries"
 import { localePath, proPath, type Lang } from "@/lib/i18n"
-import { proHref } from "@/lib/pro-zone"
+import { proHref } from "@/lib/site-zone"
 import { GITHUB_URL, LICENSE_URL, NPM_URL } from "@/lib/site-links"
 import { LogoMark } from "./logo-mark"
 import { PrefsRow } from "./prefs-row"

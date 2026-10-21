@@ -5,8 +5,8 @@ import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
-import { ProEffects } from "@/components/home/pro-effects"
-import { ProEffectsPreload } from "@/components/home/pro-effects-preload"
+import { ProEffects } from "@/components/home/zone-effects"
+import { ProEffectsPreload } from "@/components/home/zone-effects-preload"
 import { Reveal } from "@/components/home/reveal"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true

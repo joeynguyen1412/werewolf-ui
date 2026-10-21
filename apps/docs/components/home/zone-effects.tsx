@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { PRO_EFFECTS_CSS, PRO_EFFECTS_JS } from "@/lib/pro-zone"
+import { PRO_EFFECTS_CSS, PRO_EFFECTS_JS } from "@/lib/site-zone"
 
 type EffectsModule = { trackSpotlight?: (element: HTMLElement) => (() => void) | void }
 

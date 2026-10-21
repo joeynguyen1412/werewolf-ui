@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { parsePathname } from "@/lib/i18n"
-import { publicPath } from "@/lib/pro-zone"
+import { publicPath } from "@/lib/site-zone"
 
 export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
   const header = React.useRef<HTMLElement>(null)

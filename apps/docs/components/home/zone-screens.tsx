@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui
 import { ZoneLink } from "@/components/zone-link"
 import { PRO_SCREENS, type HomeCopy, type ProScreen } from "@/lib/docs/home"
 import { proPath, type Lang } from "@/lib/i18n"
-import { proHref } from "@/lib/pro-zone"
+import { proHref } from "@/lib/site-zone"
 import { PREFS_STYLE_ID, prefersLight, resolveTheme, storedTheme, subscribePrefs } from "@/lib/site-prefs"
 
 const FRAME_HEIGHT = "h-[min(75dvh,720px)]"
