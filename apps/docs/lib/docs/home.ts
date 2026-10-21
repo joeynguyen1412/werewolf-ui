@@ -17,8 +17,15 @@ export type AgentId = (typeof AGENTS)[number]["id"]
 
 export const INIT_COMMAND = "npx werewolf-ui@latest init"
 
+const AGENT_ID_HINT =
+  "Use your tool's id: cursor, claude, copilot, windsurf, gemini, cline, or other (Codex and anything else)."
+
 export const promptFor = (id: AgentId | "<id>") =>
-  `Run \`${INIT_COMMAND} --agent ${id} --yes --json\`. Don't add --overwrite. If there's a conflict, stop and show me. Then tell me which files were created, updated or unchanged.`
+  [
+    `Run \`${INIT_COMMAND} --agent ${id} --yes --json\`.`,
+    ...(id === "<id>" ? [AGENT_ID_HINT] : []),
+    "Don't add --overwrite. If there's a conflict, stop and show me. Then tell me which files were created, updated or unchanged.",
+  ].join(" ")
 
 export const PRO_SCREENS = ["activity", "business", "conversion", "operations"] as const
 export type ProScreen = (typeof PRO_SCREENS)[number]
@@ -164,7 +171,7 @@ const copy: Translated<HomeCopy> = {
     pro: {
       eyebrow: "Pro",
       title: "Whole screens, built from the same parts",
-      text: "Dashboards made only from Werewolf components and tokens. Each one follows the theme you pick here.",
+      text: "Dashboards made only from Werewolf components and tokens, part of the Pro pre-sale. Each one follows the theme you pick here.",
       cta: "Explore Pro",
       screensLabel: "Pro screens",
       fallback: "See every screen on the Pro page.",
@@ -211,7 +218,7 @@ const copy: Translated<HomeCopy> = {
         },
         {
           q: "What's free and what's Pro?",
-          a: "Tokens, components, the CLI and the MCP server are free under MIT. Pro adds whole screens and large agent components, bought once on the Pro page.",
+          a: "Tokens, components, the CLI and the MCP server are free under MIT. Pro is in pre-sale: whole screens and large agent components, bought once on the Pro page, with installation opening in January 2027.",
         },
       ],
     },
@@ -297,7 +304,7 @@ const copy: Translated<HomeCopy> = {
     pro: {
       eyebrow: "Pro",
       title: "Màn hình hoàn chỉnh, ghép từ cùng bộ component",
-      text: "Dashboard làm hoàn toàn từ component và token của Werewolf. Mỗi màn hình theo đúng theme bạn chọn ở đây.",
+      text: "Dashboard làm hoàn toàn từ component và token của Werewolf, thuộc đợt mở bán trước của Pro. Mỗi màn hình theo đúng theme bạn chọn ở đây.",
       cta: "Xem Pro",
       screensLabel: "Màn hình Pro",
       fallback: "Xem toàn bộ màn hình trên trang Pro.",
@@ -340,7 +347,7 @@ const copy: Translated<HomeCopy> = {
         },
         {
           q: "Cái gì miễn phí, cái gì là Pro?",
-          a: "Token, component, CLI và MCP server miễn phí theo MIT. Pro thêm các màn hình hoàn chỉnh và component lớn cho agent, mua một lần trên trang Pro.",
+          a: "Token, component, CLI và MCP server miễn phí theo MIT. Pro đang mở bán trước: các màn hình hoàn chỉnh và component lớn cho agent, mua một lần trên trang Pro, cài đặt mở từ tháng 1/2027.",
         },
       ],
     },
@@ -387,14 +394,13 @@ export function homeDoc(lang: Lang, labels: { getStarted: string }): Doc {
     sections: [
       {
         id: "prompt",
-        title: c.prompt.copy,
+        title: c.prompt.agentsLabel,
         blocks: [
           { type: "p", text: c.prompt.lead },
           { type: "code", code: promptFor("<id>"), lang: "text" },
           { type: "p", text: `${c.prompt.terminal} \`${INIT_COMMAND}\`` },
         ],
       },
-      { id: "compare", title: c.intro.title, blocks: [{ type: "p", text: c.intro.text }] },
       {
         id: "inside",
         title: c.inside.title,
