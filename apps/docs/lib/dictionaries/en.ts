@@ -48,6 +48,7 @@ export const en = {
   },
   theme: {
     trigger: "Theme",
+    customize: "Customize",
     mode: "Mode",
     accent: "Accent",
     tint: "Gray tint",

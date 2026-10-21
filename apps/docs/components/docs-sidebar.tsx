@@ -17,6 +17,7 @@ import {
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarItem,
   SidebarProvider,
@@ -48,6 +49,7 @@ export function DocsShell({
   menuLabel,
   copyPage,
   loadingLabel = "Loading page",
+  footer,
   children,
 }: {
   nav: NavGroup[]
@@ -59,6 +61,7 @@ export function DocsShell({
   /** The Copy page button, shown top right above every docs and component page. */
   copyPage: React.ReactNode
   loadingLabel?: string
+  footer?: React.ReactNode
   children: React.ReactNode
 }) {
   // Unprefixed English URLs are rewritten to /en on the server. Use the public path in both renders.
@@ -77,6 +80,7 @@ export function DocsShell({
             nav={isComponents ? componentNav : nav}
             label={isComponents ? componentLabel : label}
             pathname={pathname}
+            footer={footer}
           />
         </div>
         <div className="min-w-0 flex-1 pl-safe-left pr-safe-right md:pl-0">
@@ -88,7 +92,17 @@ export function DocsShell({
   )
 }
 
-function DocsSidebar({ nav, label, pathname }: { nav: NavGroup[]; label: string; pathname: string }) {
+function DocsSidebar({
+  nav,
+  label,
+  pathname,
+  footer,
+}: {
+  nav: NavGroup[]
+  label: string
+  pathname: string
+  footer?: React.ReactNode
+}) {
   return (
     <Sidebar>
       <SidebarContent label={label}>
@@ -107,6 +121,7 @@ function DocsSidebar({ nav, label, pathname }: { nav: NavGroup[]; label: string;
           </SidebarSection>
         ))}
       </SidebarContent>
+      {footer && <SidebarFooter>{footer}</SidebarFooter>}
     </Sidebar>
   )
 }

@@ -47,6 +47,7 @@ export const vi: Dictionary = {
   },
   theme: {
     trigger: "Giao diện",
+    customize: "Tùy chỉnh",
     mode: "Chế độ sáng tối",
     accent: "Màu accent",
     tint: "Ám màu xám",

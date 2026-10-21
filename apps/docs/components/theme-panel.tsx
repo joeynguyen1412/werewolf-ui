@@ -69,8 +69,18 @@ function useIsDesktop() {
  * Mode, accent, gray tint and radius for the whole site. Themes come from the token build's own code, so every
  * choice gets the same contrast checks, and the copied command and file give a project exactly this theme.
  */
-export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent" | "header"> }) {
+export function ThemePanel({
+  dict,
+  trigger = "button",
+}: {
+  dict: Pick<Dictionary, "theme" | "accent" | "header">
+  trigger?: "button" | "icon" | "text"
+}) {
   const t = dict.theme
+  const triggerName =
+    trigger === "icon"
+      ? { iconOnly: true as const, "aria-label": t.trigger }
+      : { "aria-label": trigger === "text" ? undefined : t.trigger }
   const [seed, setSeed] = React.useState<Seed>(DEFAULT_SEED)
   const [used, setUsed] = React.useState<Used | null>(null)
   const [copied, setCopied] = React.useState<"command" | "css" | null>(null)
@@ -205,9 +215,10 @@ export function ThemePanel({ dict }: { dict: Pick<Dictionary, "theme" | "accent"
       }}
     >
       <SheetTrigger asChild>
-        <Button variant="secondary" size="md" aria-label={t.trigger}>
+        <Button variant="secondary" size="md" {...triggerName}>
           <IconPalette size={16} aria-hidden />
-          <span className="hidden sm:inline">{t.trigger}</span>
+          {trigger === "button" && <span className="hidden sm:inline">{t.trigger}</span>}
+          {trigger === "text" && <span>{t.customize}</span>}
         </Button>
       </SheetTrigger>
       <SheetContent
