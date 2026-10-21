@@ -42,6 +42,7 @@ describe("dictionaries", () => {
       "Copy",
       "Kind",
       "Pro",
+      "GitHub",
     ])
     const same = keys(en).filter((k) => {
       const get = (d: unknown) => k.split(".").reduce<unknown>((o, p) => (o as Record<string, unknown>)?.[p], d)

@@ -29,6 +29,13 @@ export const en = {
     language: "Language",
     english: "English",
     vietnamese: "Tiếng Việt",
+    github: "GitHub",
+    githubStars: "GitHub, {count} stars",
+  },
+  presale: {
+    text: "Pro pre-sale is open. Installation opens January 2027.",
+    link: "See Pro",
+    dismiss: "Dismiss",
   },
   account: {
     signIn: "Sign in",

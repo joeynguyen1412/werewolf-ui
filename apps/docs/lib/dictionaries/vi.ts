@@ -28,6 +28,13 @@ export const vi: Dictionary = {
     language: "Ngôn ngữ",
     english: "English",
     vietnamese: "Tiếng Việt",
+    github: "GitHub",
+    githubStars: "GitHub, {count} sao",
+  },
+  presale: {
+    text: "Pro đang mở bán trước. Cài đặt mở từ tháng 1/2027.",
+    link: "Xem Pro",
+    dismiss: "Đóng",
   },
   account: {
     signIn: "Đăng nhập",
