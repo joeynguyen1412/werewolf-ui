@@ -1256,3 +1256,10 @@ This entry unlocks the description rewrite. For each component it edits two fiel
 - Docs and Pro share one origin, so they share one sign-in. The header shows Sign in, or the account menu, whenever the Pro zone is connected (`WEREWOLF_PRO_ORIGIN`). `NEXT_PUBLIC_PRO_ACCOUNTS` is no longer read; this replaces the last line of the homepage redesign entry above. Sign in still goes to `/pro/login?next=<current path>`, and a failed session request still hides the slot.
 - The site footer becomes one solid card (`bg-background-surface`, `radius-page`, `shadow-low`) on a tall aurora floor: the tagline large on the left, the Product, Resources and Legal columns, then the preferences row and the logo link. Content is unchanged.
 - Principle 6 exception widened from the homepage to the site footer on every page: the footer carries `data-aurora` with the `aurora` palette from `/pro/effects.css`. No text sits on the floor and no grain covers the card, so nothing is read over color. The layout now loads the effects stylesheet on every page; the spotlight script stays on the homepage. Without the Pro zone the footer is the same card with no floor.
+
+## 2026-10-22: NumberInput fixed text and step buttons
+
+- NumberInput `leadingText` and `trailingText` use the same sunken segment as Input. The step buttons stack at the end of the value, just before trailing text, on a mouse and on touch.
+- Touch no longer places the buttons side by side and no longer draws a `color-border` divider on them. On a coarse pointer the pair shares one `size-target-min` column. Each button takes only its own half of that column. Button's expanded hit area does not take presses here, so the two chevrons do not cover each other. This replaces the touch layout in the 2026-10-15 NumberInput note.
+- A `type="number"` Input keeps the browser arrows and clears the border WebKit paints around them.
+- A step button disabled at min or max does not put the field in the disabled look. That look follows the `disabled` prop (`data-disabled`). `:has(:disabled)` also matches a step button.

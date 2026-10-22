@@ -199,6 +199,17 @@ describe("NumberInput", () => {
     const input = inputOf(container)
     expect(input.disabled).toBe(true)
     expect(container.querySelectorAll("button:disabled")).toHaveLength(2)
+    expect(container.querySelector("[data-slot=\"number-input\"]")?.getAttribute("data-disabled")).toBe("true")
+  })
+
+  test("a step button at min or max does not mark the field disabled", () => {
+    const { container } = mount(<NumberInput defaultValue={1} min={1} max={10} />)
+    const root = container.querySelector("[data-slot=\"number-input\"]")!
+    expect(container.querySelector<HTMLButtonElement>('button[aria-label="Decrease"]')!.disabled).toBe(true)
+    expect(container.querySelector<HTMLButtonElement>('button[aria-label="Increase"]')!.disabled).toBe(false)
+    expect(root.getAttribute("data-disabled")).toBeNull()
+    expect(root.className).toContain("data-disabled:border-dashed")
+    expect(root.className).not.toContain("has-disabled:")
   })
 
   test("press and hold repeats after a short delay without adding a second click on release", () => {
@@ -236,15 +247,36 @@ describe("NumberInput", () => {
     for (const button of generated.querySelectorAll("button")) expect(button.getAttribute("aria-controls")).toBe(id)
   })
 
-  test("step buttons stack on a fine pointer, sit side by side on touch, and keep a size-target-min hit area", () => {
+  test("step buttons stack, do not cover each other, and draw no border", () => {
     const { container } = mount(<NumberInput defaultValue={1} />)
     const group = container.querySelector('[data-slot="number-input-buttons"]')!
-    for (const name of ["flex-col-reverse", "pointer-coarse:flex-row"]) expect(group.classList.contains(name), name).toBe(true)
+    expect(group.classList.contains("flex-col-reverse")).toBe(true)
+    expect(group.classList.contains("pointer-coarse:flex-row")).toBe(false)
+    expect(group.classList.contains("pointer-coarse:w-(--size-target-min)")).toBe(true)
     for (const button of container.querySelectorAll("button")) {
-      for (const name of ["relative", "before:absolute", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)", "pointer-coarse:w-(--size-target-min)"]) {
+      for (const name of ["relative", "before:pointer-events-none", "border-0"]) {
         expect(button.classList.contains(name), name).toBe(true)
       }
+      expect(button.classList.contains("pointer-coarse:border-s")).toBe(false)
+      expect(button.classList.contains("pointer-coarse:border-border")).toBe(false)
     }
+  })
+
+  test("fixed text is a sunken segment, and the step buttons sit before a trailing unit", () => {
+    const out = html(<NumberInput defaultValue={12} leadingText="$" trailingText="kg" aria-describedby="hint" />)
+    const leading = out.match(/<span data-slot="number-input-leading" data-position="leading" id="([^"]+)" class="([^"]*)">\$<\/span>/)
+    expect(leading).not.toBeNull()
+    expect(leading![2]).toContain("bg-background-sunken")
+    expect(leading![2]).toContain("border-e")
+    const trailing = out.match(/<span data-slot="number-input-trailing" data-position="trailing" id="([^"]+)" class="([^"]*)">kg<\/span>/)
+    expect(trailing).not.toBeNull()
+    expect(trailing![2]).toContain("bg-background-sunken")
+    expect(trailing![2]).toContain("border-s")
+    expect(out.indexOf('aria-label="Decrease"')).toBeLessThan(out.indexOf("number-input-trailing"))
+    expect(out).toMatch(new RegExp(`aria-describedby="hint ${leading![1]} ${trailing![1]}"`))
+    expect(out).toContain("overflow-hidden")
+    expect(out).toContain("ps-0")
+    expect(out).toContain("pe-0")
   })
 
   test("the docs preview has one control per name, so the props panel has unique keys", () => {
@@ -262,7 +294,8 @@ describe("NumberInput", () => {
       expect(button.disabled).toBe(false)
       expect(button.classList.contains("[&_svg]:text-icon-primary")).toBe(true)
       expect(button.classList.contains("[&_svg]:text-icon-secondary")).toBe(false)
-      for (const name of ["pointer-coarse:border-s", "pointer-coarse:border-border"]) expect(button.classList.contains(name), name).toBe(true)
+      expect(button.classList.contains("border-0")).toBe(true)
+      expect(button.classList.contains("pointer-coarse:border-s")).toBe(false)
       expect(button.querySelector("svg")?.getAttribute("width")).toBe("16")
     }
   })
@@ -293,8 +326,8 @@ describe("NumberInput matches components/number-input.spec.json", () => {
     const alias = (binding: ReturnType<typeof bindingsFor>[number]) => {
       if (binding.part === "root" && binding.state === "focus-visible") return binding.className.replace("focus-visible:", "has-focus-visible:")
       if (binding.part === "root" && binding.state === "disabled") return binding.property === "background-color"
-        ? "has-disabled:bg-background-disabled"
-        : "has-disabled:text-text-disabled"
+        ? "data-disabled:bg-background-disabled"
+        : "data-disabled:text-text-disabled"
       if (binding.part === "root" && binding.state === "invalid") return "has-aria-invalid:border-border-danger"
       return binding.className
     }
