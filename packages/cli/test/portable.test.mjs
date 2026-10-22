@@ -48,7 +48,10 @@ test('installed tarball runs CLI and core without repository data or private dep
     assert.ok(!Object.keys(dependencies ?? {}).some(name => name.startsWith('@werewolf-ui/')));
   }
   const entry = path.join(installed, 'dist', 'cli.mjs');
-  const run = args => execute(process.execPath, [entry, ...args], { cwd: consumer, timeout: 60000 });
+  // `add` runs npm install inside the CLI. Skip the audit and funding requests so the test does not
+  // wait on the advisory endpoint, which can hang without a response.
+  const env = { ...process.env, npm_config_audit: 'false', npm_config_fund: 'false' };
+  const run = args => execute(process.execPath, [entry, ...args], { cwd: consumer, env, timeout: 60000 });
   const help = await run(['--help']);
   assert.match(help.stdout, /npx werewolf-ui/);
   assert.equal(help.stderr, '');

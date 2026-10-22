@@ -51,8 +51,11 @@ export async function packedConsumer({ packed, framework, manager, report }) {
   const installed = await command(launcher.executable, [...launcher.prefix, ...installArgs]);
   assert.equal(installed.code, 0, installed.stderr + installed.stdout);
   const binary = path.join(root, 'node_modules/werewolf-ui/dist/cli.mjs');
+  // `add` runs the package manager inside the CLI. Skip npm's audit and funding requests so the gate
+  // does not wait on the advisory endpoint, which can hang without a response.
+  const cliEnv = { ...process.env, npm_config_audit: 'false', npm_config_fund: 'false' };
   const cli = async args => {
-    const result = await command(process.execPath, [binary, ...args, '--yes', '--json']);
+    const result = await command(process.execPath, [binary, ...args, '--yes', '--json'], { env: cliEnv });
     assert.equal(result.stderr, '', JSON.stringify(result));
     return { exitCode: result.code, result: JSON.parse(result.stdout) };
   };
