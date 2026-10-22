@@ -35,7 +35,7 @@ npx werewolf-ui mcp
 
 Every command accepts `--yes`, `--json` and `--help`. Full reference: [docs/cli.md](docs/cli.md), [packages/cli/README.md](packages/cli/README.md) and [docs/mcp.md](docs/mcp.md).
 
-Components are also published as a registry under the `@werewolf` namespace (`https://werewolf-ui.vercel.app/r/{name}.json`, see `components.json`), for tools that read registry items.
+Components are also published as a registry under the `@werewolf` namespace (`https://www.werewolf-ui.dev/r/{name}.json`, see `components.json`), for tools that read registry items.
 
 ## Components
 

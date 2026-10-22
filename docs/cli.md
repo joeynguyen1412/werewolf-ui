@@ -33,7 +33,7 @@ npx werewolf-ui --version --json
   "schemaVersion": 1,
   "command": "docs",
   "ok": true,
-  "data": { "url": "https://werewolf-ui.vercel.app/components/button", "opened": false },
+  "data": { "url": "https://www.werewolf-ui.dev/components/button", "opened": false },
   "diagnostics": []
 }
 ```

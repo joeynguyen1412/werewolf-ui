@@ -148,8 +148,8 @@ test('xdg-open lookup skips relative PATH entries and package bin folders', asyn
 
 test('openUrl spawns the parsed URL it validated', async () => {
   const { calls, spawn } = fakeSpawn(opened);
-  await openUrl('HTTPS://Werewolf-UI.vercel.app/components/button', { platform: 'darwin', spawn });
-  assert.deepEqual(calls[0].args, ['https://werewolf-ui.vercel.app/components/button']);
+  await openUrl('HTTPS://WWW.Werewolf-UI.dev/components/button', { platform: 'darwin', spawn });
+  assert.deepEqual(calls[0].args, ['https://www.werewolf-ui.dev/components/button']);
 });
 
 test('openUrl rejects non-web URLs before spawning', async () => {
