@@ -8,7 +8,7 @@ import { pickerCopy } from "@/lib/picker-copy"
 import { sidebarDefaultPreview, sidebarPanelPreview } from "@/lib/sidebar-preview"
 import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
-import { importsFor, samplePhoto, sampleSteps, sampleUser, type SampleStep } from "@/lib/example-scope"
+import { importsFor, samplePhoto, sampleSteps, sampleTasks, sampleTaskValues, sampleUser, type SampleStep, type SampleTask } from "@/lib/example-scope"
 import { chartSampleSetup } from "@/lib/chart-samples"
 
 export type Control =
@@ -172,6 +172,15 @@ const VI_CHART_LABELS = {
   point: "Điểm",
   less: "Ít hơn",
   more: "Nhiều hơn",
+}
+
+const VI_SORTABLE_LABELS = {
+  handle: "Di chuyển {label}",
+  instructions: "Nhấn Space hoặc Enter để nhấc lên. Dùng phím mũi tên để di chuyển, Space hoặc Enter để thả, Escape để hủy.",
+  pickedUp: "Đã nhấc {label}. Vị trí {position} trên {total}.",
+  moved: "Đã chuyển {label} tới vị trí {position} trên {total}.",
+  dropped: "Đã thả {label} ở vị trí {position} trên {total}.",
+  canceled: "Đã hủy di chuyển. {label} trở lại vị trí {position} trên {total}.",
 }
 
 function chartPreview(v: Values, lang: Lang): JsxNode {
@@ -1095,6 +1104,97 @@ const TEMPLATES: Record<string, Template> = {
       }),
     ],
   },
+  checklist: {
+    // The tasks come from the sample sets in example-scope; the code under the preview declares the one it reads.
+    content: [text("title", "Set up your workspace"), toggle("actions", false)],
+    replaces: ["items", "value", "defaultValue", "onValueChange"],
+    propDefaults: { description: "Finish these to get the most out of your dashboard." },
+    build: (spec, v, lang) => {
+      const readOnly = v.readOnly === true
+      return [el("Checklist", {
+        ...propAttrs(spec, v, ["items", "value", "defaultValue", "onValueChange", "labels", "progressText"]),
+        ...(lang === "vi" ? { progressText: { ref: "progressTextVi" }, ...(readOnly ? { labels: { done: "đã xong", notDone: "chưa xong" } } : {}) } : {}),
+        title: String(v.title) || "Set up your workspace",
+        items: { ref: v.actions === true ? "setupTaskActions" : "setupTasks" },
+        ...(readOnly ? { value: { ref: "setupDone" } } : { defaultValue: { ref: "setupDone" } }),
+        className: "w-96 max-w-full",
+      })]
+    },
+  },
+  "filter-bar": {
+    // filters adds a Select of statuses next to the search field, so activeCount has something to count.
+    content: [toggle("filters", true)],
+    replaces: ["onClear"],
+    propDefaults: { label: "Filter orders", activeCount: "1", resultText: "24 orders" },
+    build: (spec, v, lang) => {
+      const attrs = propAttrs(spec, v, ["label", "activeCount", "onClear", "clearLabel", "resultText"])
+      const size = String(v.size || "md")
+      const count = toNumber(v.activeCount) ?? 0
+      return [el("FilterBar", {
+        ...attrs,
+        label: String(v.label) || "Filter orders",
+        activeCount: count > 0 ? count : undefined,
+        onClear: count > 0 ? { ref: "clearFilters" } : undefined,
+        clearLabel: lang === "vi" ? "Xóa bộ lọc" : v.clearLabel && v.clearLabel !== "Clear filters" ? String(v.clearLabel) : undefined,
+        resultText: String(v.resultText) || undefined,
+        className: "w-full",
+      },
+      el("FilterBarSearch", { label: "Search orders", placeholder: "Search orders" }),
+      v.filters === true && el("Select", { defaultValue: "paid" },
+        el("SelectTrigger", { "aria-label": "Status", size: size === "md" ? undefined : size, className: "w-36" }, el("SelectValue")),
+        el("SelectContent", {},
+          el("SelectItem", { value: "all" }, "All statuses"),
+          el("SelectItem", { value: "paid" }, "Paid"),
+          el("SelectItem", { value: "refunded" }, "Refunded"))))]
+    },
+  },
+  navbar: {
+    content: [toggle("icons", false), toggle("actions", true)],
+    propDefaults: { label: "Main" },
+    build: (spec, v) => {
+      const links: [string, string, string][] = [["overview", "Overview", "IconHome"], ["customers", "Customers", "IconInbox"], ["reports", "Reports", "IconChartLine"]]
+      return [el("Navbar", {
+        ...propAttrs(spec, v, ["label", "active", "asChild", "href"]),
+        label: String(v.label) || "Main",
+        className: "w-full",
+      },
+      el("NavbarBrand", { href: "#home" }, "Acme"),
+      el("NavbarLinks", {}, ...links.map(([id, text, glyph], index) => el("NavbarLink", { href: `#${id}`, active: index === 0 || undefined },
+        v.icons === true && icon(glyph, 16), text))),
+      v.actions === true && el("NavbarActions", {}, el("Button", { variant: "ghost" }, "Sign in"), el("Button", {}, "Get started")))]
+    },
+  },
+  "resizable-panels": {
+    content: [],
+    propDefaults: { label: "Resize inbox" },
+    build: (spec, v) => {
+      const vertical = v.orientation === "vertical"
+      const text = (body: string) => el("p", { className: "text-sm text-text-secondary" }, body)
+      return [el("ResizablePanelGroup", {
+        orientation: vertical ? "vertical" : undefined,
+        className: "h-64 w-full rounded-container border border-border",
+      },
+      el("ResizablePanel", { defaultSize: 35, minSize: 20, className: "p-md" }, text(vertical ? "Query" : "Inbox")),
+      el("ResizableHandle", { label: String(v.label) || "Resize inbox", withHandle: v.withHandle === true || undefined }),
+      el("ResizablePanel", { className: "p-md" }, text(vertical ? "Output" : "Message")))]
+    },
+  },
+  "sortable-list": {
+    // badges swaps the plain rows for rows with a name and a Badge, to show that children replace the label.
+    content: [toggle("badges", false)],
+    replaces: ["value", "defaultValue", "onValueChange"],
+    propDefaults: { label: "Dashboard widgets" },
+    build: (spec, v, lang) => {
+      const rows: [string, string, string, string][] = [["revenue", "Revenue", "success", "Live"], ["signups", "Sign-ups", "info", "Daily"], ["churn", "Churn", "warning", "Alert"], ["traffic", "Traffic", "default", "Weekly"]]
+      return [el("SortableList", {
+        ...propAttrs(spec, v, ["value", "defaultValue", "onValueChange", "labels"]),
+        label: String(v.label) || "Dashboard widgets",
+        ...(lang === "vi" ? { labels: { ...VI_SORTABLE_LABELS } } : {}),
+        className: "w-80 max-w-full",
+      }, ...rows.map(([value, label, variant, badge]) => el("SortableListItem", { value, label },
+        ...(v.badges === true ? [el("span", { className: "flex-1 truncate" }, label), el("Badge", { variant: variant === "default" ? undefined : variant }, badge)] : []))))]
+    },
+  },
   switch: {
     // label and description are node props, so the preview gives them text controls. checked prints as defaultChecked,
     // so the preview can still be toggled.
@@ -1335,6 +1435,9 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   link: new Set(["asChild", "href", "target", "rel"]),
   command: new Set(["label", "search", "loop", "open", "defaultOpen", "title", "description", "heading", "value", "textValue"]),
   accordion: new Set(["headingLevel"]),
+  checklist: new Set(["headingLevel"]),
+  navbar: new Set(["active", "asChild", "href"]),
+  "resizable-panels": new Set(["keyboardStep", "defaultSize", "minSize", "maxSize"]),
   avatar: new Set(["alt"]),
   breadcrumb: new Set(["asChild"]),
   button: new Set(["type", "asChild"]),
@@ -1446,6 +1549,7 @@ const NATIVE_ENUMS = new Set(["type", "dir"])
 // headingLevel only changes what screen readers announce.
 const HIDDEN_ENUMS: Record<string, Set<string>> = {
   accordion: new Set(["headingLevel"]),
+  checklist: new Set(["headingLevel"]),
   calendar: new Set(["mode"]),
   "date-picker": new Set(["weekStartsOn", "mode", "captionLayout"]),
   // Each chart form, and area stack and bar direction, already appears under Examples.
@@ -1500,12 +1604,26 @@ function stepsDeclaration(name: string, steps: SampleStep[]): string {
   return [`const ${name} = [`, ...steps.map(step), "]"].join("\n")
 }
 
+// A Checklist sample task set as code: one task per line, its action as a small Button.
+function tasksDeclaration(name: string, tasks: SampleTask[]): string {
+  const task = ({ id, label, description, action }: SampleTask) => {
+    const fields = [`id: ${JSON.stringify(id)}`, `label: ${JSON.stringify(label)}`]
+    if (description) fields.push(`description: ${JSON.stringify(description)}`)
+    if (action) fields.push(`action: <Button size="sm" variant="secondary">${action}</Button>`)
+    return `  { ${fields.join(", ")} },`
+  }
+  return [`const ${name} = [`, ...tasks.map(task), "]"].join("\n")
+}
+
 const codeNote = (lang: Lang, english: string, vietnamese: string) => (lang === "vi" ? vietnamese : english)
 
 /** The code shown under the preview: imports, any data or state the tree reads, then the JSX. */
 export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
   const roots = new Set([...refsIn(tree)].map((ref) => ref.split(".")[0]))
   const stepSets = Object.keys(sampleSteps).filter((name) => roots.has(name))
+  const taskSets = Object.keys(sampleTasks).filter((name) => roots.has(name))
+  const taskValues = Object.keys(sampleTaskValues).filter((name) => roots.has(name))
+  const taskButtons = taskSets.some((name) => sampleTasks[name].some((task) => task.action)) ? ["Button"] : []
   const stepIcons = stepSets.flatMap((name) => sampleSteps[name].flatMap((step) => (step.icon ? [step.icon] : [])))
   const usesState = roots.has("open") || roots.has("commandOpen") || roots.has("openCommand") || roots.has("destination") || roots.has("menuPinned") || roots.has("menuSort")
   const setup = [
@@ -1527,12 +1645,16 @@ export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
     ...(roots.has("selectCommand") ? [`const selectCommand = (value: string) => { /* ${codeNote(lang, "Run the selected action.", "Chạy hành động đã chọn.")} */ }`] : []),
     ...(roots.has("createProject") ? [`const createProject = () => { /* ${codeNote(lang, "Create a project in your application.", "Tạo project trong ứng dụng của bạn.")} */ }`] : []),
     ...stepSets.map((name) => stepsDeclaration(name, sampleSteps[name])),
+    ...taskSets.map((name) => tasksDeclaration(name, sampleTasks[name])),
+    ...taskValues.map((name) => `const ${name} = ${JSON.stringify(sampleTaskValues[name])}`),
+    ...(roots.has("progressTextVi") ? ["const progressTextVi = (done: number, total: number) => `Đã xong ${done}/${total}`"] : []),
+    ...(roots.has("clearFilters") ? [`const clearFilters = () => { /* ${codeNote(lang, "Reset every filter and the search text.", "Đặt lại mọi bộ lọc và văn bản tìm kiếm.")} */ }`] : []),
     ...(roots.has("goToStep") ? [`const goToStep = (index: number) => { /* ${codeNote(lang, "Show that step of the flow.", "Hiện bước đó của luồng.")} */ }`] : []),
   ]
   const source = [
     ...(roots.has("viLocale") ? ['import { vi as viLocale } from "react-day-picker/locale"'] : []),
     ...(usesState ? [roots.has("destination") ? 'import { useState, type MouseEvent } from "react"' : 'import { useState } from "react"'] : []),
-    ...importsFor([...namesIn(tree), ...stepIcons]), "", ...chartSampleSetup(roots), ...(setup.length ? [...setup, ""] : []), printJsx(tree),
+    ...importsFor([...namesIn(tree), ...stepIcons, ...taskButtons]), "", ...chartSampleSetup(roots), ...(setup.length ? [...setup, ""] : []), printJsx(tree),
   ].join("\n")
   return localizeCode(source, lang)
 }

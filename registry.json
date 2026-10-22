@@ -1354,6 +1354,123 @@
           "type": "registry:lib"
         }
       ]
+    },
+    {
+      "name": "checklist",
+      "type": "registry:ui",
+      "title": "Checklist",
+      "description": "A titled list of tasks with a progress bar, such as getting started steps. Each task has a checkbox, or a status icon when the app decides what is done.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/checkbox",
+        "@werewolf/progress"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/checklist.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sortable-list",
+      "type": "registry:ui",
+      "title": "SortableList",
+      "description": "A list the user reorders by dragging a row's grip handle or with the keyboard, with every move announced. Rows hold any content.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/sortable-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "filter-bar",
+      "type": "registry:ui",
+      "title": "FilterBar",
+      "description": "A row of filters above a table, list or chart: a search field, your filter controls, a clear button and the result count, in a named search landmark.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/input"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/filter-bar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "navbar",
+      "type": "registry:ui",
+      "title": "Navbar",
+      "description": "Site navigation across the top of the page: brand, links and actions, with the links in a slide-in menu below md.",
+      "categories": [
+        "Navigation"
+      ],
+      "dependencies": [
+        "@radix-ui/react-slot@^1.3.3",
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/sheet"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/navbar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resizable-panels",
+      "type": "registry:ui",
+      "title": "ResizablePanels",
+      "description": "Panels side by side or stacked, with a line between them that the user drags or moves with the arrow keys. Sizes are percents, with limits per panel.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/resizable-panels.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,190 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "resizable-panels",
+  "title": "ResizablePanels",
+  "description": "Panels side by side or stacked, with a line between two panels that the user drags or moves with the arrow keys to give one more room, such as a list next to its detail or a query over its results. Sizes are percents of the group.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "separator",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves focus to the next handle."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "action": "In a horizontal group, makes the panel before the handle smaller or larger by keyboardStep percent."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "action": "In a vertical group, makes the panel above the handle smaller or larger by keyboardStep percent."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Makes the panel before the handle as small or as large as its limits allow."
+      }
+    ],
+    "notes": [
+      "Each handle is a focusable separator named by label, such as EN `Resize sidebar`. It controls the panel before it (aria-controls).",
+      "aria-valuenow is the size of the panel before the handle in percent; aria-valuemin and aria-valuemax are its limits, given the next panel's limits too.",
+      "A horizontal group has vertical separators (aria-orientation=\"vertical\") and the reverse.",
+      "In a right-to-left page the arrow keys and the drag follow the reading direction.",
+      "The 1px line has a hit area of size-target-min across it, so it is easy to grab with a finger."
+    ]
+  },
+  "anatomy": {
+    "root": "The group: a flex row or column that fills its container. Give it a height when it is horizontal.",
+    "panel": "One panel. It grows by its share and scrolls on its own when the content is larger.",
+    "handle": "The 1px line between two panels, focusable and draggable.",
+    "hitArea": "The transparent ::before across the line, size-target-min wide.",
+    "grip": "The optional small tile on the line that shows where to grab.",
+    "icon": "The grip icon in the tile, 16px."
+  },
+  "props": {
+    "orientation": {
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "horizontal",
+      "description": "Set on ResizablePanelGroup. horizontal puts the panels side by side, vertical stacks them."
+    },
+    "onLayout": {
+      "type": "function",
+      "tsType": "(sizes: number[]) => void",
+      "description": "Set on ResizablePanelGroup. Called with every panel's size in percent after a drag or a key press, to save the layout."
+    },
+    "keyboardStep": {
+      "type": "number",
+      "default": 5,
+      "description": "Set on ResizablePanelGroup. Percent a handle moves for each arrow key press."
+    },
+    "defaultSize": {
+      "type": "number",
+      "description": "Set on ResizablePanel. Starting size in percent. Panels without one share what is left."
+    },
+    "minSize": {
+      "type": "number",
+      "default": 10,
+      "description": "Set on ResizablePanel. Smallest size in percent."
+    },
+    "maxSize": {
+      "type": "number",
+      "default": 90,
+      "description": "Set on ResizablePanel. Largest size in percent."
+    },
+    "label": {
+      "type": "string",
+      "description": "Set on ResizableHandle. Names the handle, such as Resize sidebar.",
+      "required": true
+    },
+    "withHandle": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on ResizableHandle. Shows a small grip tile on the line, for a handle that is hard to find."
+    }
+  },
+  "slots": {
+    "panels": {
+      "description": "Children of ResizablePanelGroup: ResizablePanel and ResizableHandle, a handle between each two panels, as direct children."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "focus-visible",
+    "dragging"
+  ],
+  "stateAttributes": {
+    "dragging": "data-dragging"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans"
+      },
+      "handle": {
+        "border-color": "color-border",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "grip": {
+        "border-radius": "radius-inner",
+        "border-width": "border-width",
+        "border-color": "color-border",
+        "background-color": "color-background-raised"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      }
+    },
+    "variants": {
+      "orientation": {
+        "horizontal": {
+          "handle": {
+            "border-inline-start-width": "border-width"
+          },
+          "hitArea": {
+            "min-width": "size-target-min"
+          }
+        },
+        "vertical": {
+          "handle": {
+            "border-top-width": "border-width"
+          },
+          "hitArea": {
+            "min-height": "size-target-min"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "handle": {
+          "border-color": "color-border-control"
+        }
+      },
+      "focus-visible": {
+        "handle": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "dragging": {
+        "handle": {
+          "border-color": "color-focus-ring"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Set minSize so no panel shrinks below what its content needs.",
+      "Save the layout from onLayout and pass it back as defaultSize on the next visit.",
+      "Below md, stack the content or show one panel at a time instead."
+    ],
+    "dont": [
+      "Do not use for the app's main navigation column. Use Sidebar, which collapses.",
+      "Do not put more than three panels in one group.",
+      "Do not put a handle at the start or the end; a handle sits between two panels."
+    ]
+  },
+  "examples": [
+    {
+      "title": "List and detail",
+      "code": "<ResizablePanelGroup className=\"h-64 w-full rounded-container border border-border\">\n  <ResizablePanel defaultSize={35} minSize={20} className=\"p-md\">\n    <p className=\"text-sm text-text-secondary\">Inbox</p>\n  </ResizablePanel>\n  <ResizableHandle label=\"Resize inbox\" />\n  <ResizablePanel className=\"p-md\">\n    <p className=\"text-sm text-text-secondary\">Message</p>\n  </ResizablePanel>\n</ResizablePanelGroup>"
+    },
+    {
+      "title": "Stacked, with a grip",
+      "description": "A vertical group puts the panels one over the other; the grip shows where to grab.",
+      "code": "<ResizablePanelGroup orientation=\"vertical\" className=\"h-72 w-full rounded-container border border-border\">\n  <ResizablePanel defaultSize={60} className=\"p-md\">\n    <p className=\"text-sm text-text-secondary\">Query</p>\n  </ResizablePanel>\n  <ResizableHandle label=\"Resize output\" withHandle />\n  <ResizablePanel className=\"p-md\">\n    <p className=\"text-sm text-text-secondary\">Output</p>\n  </ResizablePanel>\n</ResizablePanelGroup>"
+    },
+    {
+      "title": "Three panels",
+      "code": "<ResizablePanelGroup className=\"h-64 w-full rounded-container border border-border\">\n  <ResizablePanel defaultSize={25} minSize={15} className=\"p-md\">\n    <p className=\"text-sm text-text-secondary\">Folders</p>\n  </ResizablePanel>\n  <ResizableHandle label=\"Resize folders\" />\n  <ResizablePanel className=\"p-md\">\n    <p className=\"text-sm text-text-secondary\">Files</p>\n  </ResizablePanel>\n  <ResizableHandle label=\"Resize files\" />\n  <ResizablePanel defaultSize={30} minSize={20} className=\"p-md\">\n    <p className=\"text-sm text-text-secondary\">Preview</p>\n  </ResizablePanel>\n</ResizablePanelGroup>"
+    }
+  ]
+}

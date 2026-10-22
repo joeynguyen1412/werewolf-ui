@@ -78,7 +78,7 @@
       "uniqueItems": true,
       "items": {
         "enum": [
-          "default", "hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted", "read-only", "current", "completed",
+          "default", "hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted", "read-only", "current", "completed", "dragging",
           "checked", "indeterminate", "selected+disabled",
           "checked+hover", "checked+pressed", "checked+disabled", "indeterminate+hover", "indeterminate+pressed", "indeterminate+disabled"
         ]
@@ -134,7 +134,7 @@
     "stateAttributes": {
       "description": "States that come from a prop or interaction instead of the browser. State -> the data attribute or selector set on the root or a repeated state-owning part. Bindings read it on that element or with in-data-* on a child part, instead of the default variant.",
       "type": "object",
-      "propertyNames": { "enum": ["hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted", "selected+disabled", "checked", "checked+hover", "checked+disabled", "read-only", "current", "completed"] },
+      "propertyNames": { "enum": ["hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted", "selected+disabled", "checked", "checked+hover", "checked+disabled", "read-only", "current", "completed", "dragging"] },
       "additionalProperties": { "type": "string", "pattern": "^data-([a-z]+(-[a-z]+)*|\\[state=(on|hovered|checked|disabled|checkedhover|checkeddisabled)\\])(:disabled)?$" }
     },
     "guidelines": {

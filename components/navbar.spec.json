@@ -1,0 +1,179 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "navbar",
+  "title": "Navbar",
+  "description": "Site navigation across the top of the page: the brand, a few links and the actions at the end. Below md the links move into a menu that slides in from the side. Links only: an application menu with commands is DropdownMenu, and an app with many sections uses Sidebar.",
+  "status": "draft",
+  "element": "nav",
+  "a11y": {
+    "role": "navigation",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves through the brand, the links (or the menu button below md) and the actions."
+      },
+      {
+        "keys": "Enter",
+        "action": "Follows the focused link, or opens the menu from the menu button."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the menu and returns focus to the menu button."
+      }
+    ],
+    "notes": [
+      "A navigation landmark named by label, such as EN `Main`. Give it a different label from any other nav on the page.",
+      "The links are a list. The current page's link has aria-current=\"page\" and sets data-current.",
+      "Below md the menu button is named by menuLabel (EN `Menu`, VI `Trình đơn`). The menu is a dialog titled by the same text, which traps focus while open.",
+      "Following a link from the menu closes it."
+    ]
+  },
+  "anatomy": {
+    "root": "The nav: one row, with a line under it.",
+    "brand": "The link to the home page: a logo, a name or both.",
+    "list": "The ul of links. From md up it sits after the brand; below md it moves into the menu as a column.",
+    "link": "One link: text and an optional 16px icon, the current page on the muted accent fill.",
+    "icon": "An optional icon in a link.",
+    "menuButton": "The ghost icon button that opens the menu below md.",
+    "actions": "Buttons at the end of the row, such as Sign in."
+  },
+  "props": {
+    "label": {
+      "type": "string",
+      "description": "Set on Navbar. Names the navigation landmark, such as Main.",
+      "required": true
+    },
+    "menuLabel": {
+      "type": "string",
+      "default": "Menu",
+      "description": "Set on Navbar. Name of the menu button below md, and the title of the menu it opens."
+    },
+    "sticky": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on Navbar. Sticks to the top of the scrolling page on a thin glass bar, keeping its line under it."
+    },
+    "active": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on NavbarLink. Marks the current page: aria-current=\"page\" and the muted accent fill."
+    },
+    "asChild": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on NavbarLink or NavbarBrand. Renders the link look and behavior on its only child, such as a router link."
+    },
+    "href": {
+      "type": "string",
+      "description": "Set on NavbarLink or NavbarBrand. Where the link goes."
+    }
+  },
+  "slots": {
+    "brand": {
+      "description": "Children of NavbarBrand: a logo, a name or both."
+    },
+    "links": {
+      "description": "Children of NavbarLinks: NavbarLink items, written once for both the row and the menu."
+    },
+    "actions": {
+      "description": "Children of NavbarActions: one or two Buttons."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "current"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans",
+        "gap": "spacing-lg",
+        "padding-inline": "spacing-lg",
+        "padding-block": "spacing-sm",
+        "border-bottom-width": "border-width",
+        "border-color": "color-border",
+        "background-color": "color-background-page"
+      },
+      "brand": {
+        "font-size": "font-size-md",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary",
+        "border-radius": "radius-element"
+      },
+      "list": {
+        "gap": "spacing-xs"
+      },
+      "link": {
+        "height": "size-element-md",
+        "padding-inline": "spacing-md",
+        "border-radius": "radius-element",
+        "font-size": "font-size-sm",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "actions": {
+        "gap": "spacing-sm"
+      }
+    },
+    "states": {
+      "hover": {
+        "link": {
+          "color": "color-text-primary",
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "link": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "focus-visible": {
+        "link": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "current": {
+        "link": {
+          "background-color": "color-accent-muted",
+          "color": "color-text-on-muted"
+        },
+        "icon": {
+          "color": "color-icon-accent"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Keep it to five links or fewer, each one or two words.",
+      "Mark the current page with active, set from the router.",
+      "Use sticky on long pages, so the links stay in reach."
+    ],
+    "dont": [
+      "Do not put commands (Save, Delete) in the links; links go somewhere.",
+      "Do not use a Navbar and a Sidebar for the same links.",
+      "Do not nest menus in the links; a site with deep sections needs Sidebar."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Site header",
+      "code": "<Navbar label=\"Main\" className=\"w-full\">\n  <NavbarBrand href=\"#home\">Acme</NavbarBrand>\n  <NavbarLinks>\n    <NavbarLink href=\"#overview\" active>Overview</NavbarLink>\n    <NavbarLink href=\"#customers\">Customers</NavbarLink>\n    <NavbarLink href=\"#reports\">Reports</NavbarLink>\n  </NavbarLinks>\n  <NavbarActions>\n    <Button variant=\"ghost\">Sign in</Button>\n    <Button>Get started</Button>\n  </NavbarActions>\n</Navbar>"
+    },
+    {
+      "title": "Links with icons",
+      "description": "An icon goes before the text, 16px, and takes the accent on the current page.",
+      "code": "<Navbar label=\"Main\" className=\"w-full\">\n  <NavbarBrand href=\"#home\">Acme</NavbarBrand>\n  <NavbarLinks>\n    <NavbarLink href=\"#home\" active>\n      <IconHome size={16} />\n      Home\n    </NavbarLink>\n    <NavbarLink href=\"#inbox\">\n      <IconInbox size={16} />\n      Inbox\n    </NavbarLink>\n    <NavbarLink href=\"#settings\">\n      <IconSettings size={16} />\n      Settings\n    </NavbarLink>\n  </NavbarLinks>\n</Navbar>"
+    }
+  ]
+}

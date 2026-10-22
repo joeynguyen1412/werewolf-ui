@@ -1,0 +1,121 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "filter-bar",
+  "title": "FilterBar",
+  "description": "A row of filters above a table, list or chart: a search field, any filter controls you put in it, a button that clears every filter and the number of results. It wraps onto more lines when the row is narrow.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "search",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves through the search field, each filter control, then the clear button."
+      },
+      {
+        "keys": "Escape",
+        "action": "In the search field, clears the text (the browser's own search field behavior)."
+      }
+    ],
+    "notes": [
+      "A search landmark named by label, such as EN `Filter orders`.",
+      "The search field is named by its label, not by its placeholder, and has a decorative search icon.",
+      "The result text is a polite status, so a screen reader hears EN `24 orders` after a filter changes.",
+      "The clear button shows only while a filter is set; its text says what it does (EN `Clear filters`, VI `Xóa bộ lọc`)."
+    ]
+  },
+  "anatomy": {
+    "root": "The search landmark: one row that wraps.",
+    "search": "The search field. It grows to fill the row, up to 320px from sm up.",
+    "filters": "Any filter controls between the search field and the clear button: Select, Combobox, DatePicker, ToggleGroup.",
+    "clear": "The ghost button that clears every filter, shown while activeCount is above zero.",
+    "result": "The number of results at the end of the row."
+  },
+  "props": {
+    "label": {
+      "type": "string",
+      "description": "On FilterBar: names the search landmark, such as Filter orders. On FilterBarSearch: names the search field, such as Search orders.",
+      "required": true
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "Height of the search field and the clear button. Give every filter control in the bar the same size: sm above a dense table, md by default."
+    },
+    "activeCount": {
+      "type": "number",
+      "default": 0,
+      "description": "How many filters are set. Above zero, and with onClear, the clear button shows."
+    },
+    "onClear": {
+      "type": "function",
+      "tsType": "() => void",
+      "description": "Called by the clear button. Reset every filter and the search text."
+    },
+    "clearLabel": {
+      "type": "string",
+      "default": "Clear filters",
+      "description": "Text of the clear button. Vietnamese: Xóa bộ lọc."
+    },
+    "resultText": {
+      "type": "string",
+      "description": "The number of results, such as 24 orders. Announced politely when it changes."
+    }
+  },
+  "slots": {
+    "filters": {
+      "description": "Children of FilterBar: FilterBarSearch and the filter controls, in reading order."
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans",
+        "gap": "spacing-sm"
+      },
+      "clear": {
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "result": {
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Put the search field first and the filters people use most right after it.",
+      "Give every control in the bar the same size.",
+      "Keep the results on screen while they update: mark the table pending instead of clearing it."
+    ],
+    "dont": [
+      "Do not put actions that change data (Delete, Export) in the bar; put them in the table toolbar.",
+      "Do not show the clear button when nothing is set.",
+      "Do not hide the search field's name in the placeholder only."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Orders",
+      "code": "<FilterBar label=\"Filter orders\" activeCount={1} onClear={clearFilters} resultText=\"24 orders\" className=\"w-full\">\n  <FilterBarSearch label=\"Search orders\" placeholder=\"Search orders\" />\n  <Select defaultValue=\"paid\">\n    <SelectTrigger aria-label=\"Status\" className=\"w-36\">\n      <SelectValue />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"all\">All statuses</SelectItem>\n      <SelectItem value=\"paid\">Paid</SelectItem>\n      <SelectItem value=\"refunded\">Refunded</SelectItem>\n    </SelectContent>\n  </Select>\n</FilterBar>"
+    },
+    {
+      "title": "Small, above a table",
+      "description": "Every control takes the bar's size, sm above a dense table.",
+      "code": "<FilterBar label=\"Filter members\" size=\"sm\" resultText=\"8 members\" className=\"w-full\">\n  <FilterBarSearch label=\"Search members\" placeholder=\"Name or email\" />\n  <ToggleGroup type=\"single\" size=\"sm\" variant=\"outline\" defaultValue=\"all\" aria-label=\"Role\">\n    <ToggleGroupItem value=\"all\">All</ToggleGroupItem>\n    <ToggleGroupItem value=\"admin\">Admins</ToggleGroupItem>\n    <ToggleGroupItem value=\"member\">Members</ToggleGroupItem>\n  </ToggleGroup>\n</FilterBar>"
+    },
+    {
+      "title": "Search only",
+      "code": "<FilterBar label=\"Filter projects\" className=\"w-full\">\n  <FilterBarSearch label=\"Search projects\" placeholder=\"Search projects\" />\n</FilterBar>"
+    }
+  ]
+}

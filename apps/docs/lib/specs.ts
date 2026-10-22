@@ -12,6 +12,7 @@ import buttonSpec from "@/specs/button.spec.json"
 import calendarSpec from "@/specs/calendar.spec.json"
 import cardSpec from "@/specs/card.spec.json"
 import chartSpec from "@/specs/chart.spec.json"
+import checklistSpec from "@/specs/checklist.spec.json"
 import checkboxSpec from "@/specs/checkbox.spec.json"
 import colorPickerSpec from "@/specs/color-picker.spec.json"
 import comboboxSpec from "@/specs/combobox.spec.json"
@@ -23,6 +24,7 @@ import dialogSpec from "@/specs/dialog.spec.json"
 import dropdownMenuSpec from "@/specs/dropdown-menu.spec.json"
 import emptyStateSpec from "@/specs/empty-state.spec.json"
 import fieldSpec from "@/specs/field.spec.json"
+import filterBarSpec from "@/specs/filter-bar.spec.json"
 import hoverCardSpec from "@/specs/hover-card.spec.json"
 import inputSpec from "@/specs/input.spec.json"
 import kbdSpec from "@/specs/kbd.spec.json"
@@ -30,6 +32,7 @@ import imageSpec from "@/specs/image.spec.json"
 import labelSpec from "@/specs/label.spec.json"
 import linkSpec from "@/specs/link.spec.json"
 import metadataSpec from "@/specs/metadata.spec.json"
+import navbarSpec from "@/specs/navbar.spec.json"
 import numberInputSpec from "@/specs/number-input.spec.json"
 import otpInputSpec from "@/specs/otp-input.spec.json"
 import paginationSpec from "@/specs/pagination.spec.json"
@@ -37,6 +40,7 @@ import popoverSpec from "@/specs/popover.spec.json"
 import progressSpec from "@/specs/progress.spec.json"
 import radioGroupSpec from "@/specs/radio-group.spec.json"
 import ratingSpec from "@/specs/rating.spec.json"
+import resizablePanelsSpec from "@/specs/resizable-panels.spec.json"
 import scrollAreaSpec from "@/specs/scroll-area.spec.json"
 import selectSpec from "@/specs/select.spec.json"
 import separatorSpec from "@/specs/separator.spec.json"
@@ -44,6 +48,7 @@ import sheetSpec from "@/specs/sheet.spec.json"
 import sidebarSpec from "@/specs/sidebar.spec.json"
 import skeletonSpec from "@/specs/skeleton.spec.json"
 import sliderSpec from "@/specs/slider.spec.json"
+import sortableListSpec from "@/specs/sortable-list.spec.json"
 import spinnerSpec from "@/specs/spinner.spec.json"
 import stepperSpec from "@/specs/stepper.spec.json"
 import switchSpec from "@/specs/switch.spec.json"
@@ -68,6 +73,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   button: buttonSpec as ComponentSpec,
   calendar: calendarSpec as ComponentSpec,
   card: cardSpec as ComponentSpec,
+  checklist: checklistSpec as ComponentSpec,
   chart: chartSpec as ComponentSpec,
   checkbox: checkboxSpec as ComponentSpec,
   "color-picker": colorPickerSpec as ComponentSpec,
@@ -80,6 +86,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   "dropdown-menu": dropdownMenuSpec as ComponentSpec,
   "empty-state": emptyStateSpec as ComponentSpec,
   field: fieldSpec as ComponentSpec,
+  "filter-bar": filterBarSpec as ComponentSpec,
   "hover-card": hoverCardSpec as ComponentSpec,
   input: inputSpec as ComponentSpec,
   kbd: kbdSpec as ComponentSpec,
@@ -87,6 +94,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   label: labelSpec as ComponentSpec,
   link: linkSpec as ComponentSpec,
   metadata: metadataSpec as ComponentSpec,
+  navbar: navbarSpec as ComponentSpec,
   "number-input": numberInputSpec as ComponentSpec,
   "otp-input": otpInputSpec as ComponentSpec,
   pagination: paginationSpec as ComponentSpec,
@@ -94,6 +102,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   progress: progressSpec as ComponentSpec,
   "radio-group": radioGroupSpec as ComponentSpec,
   rating: ratingSpec as ComponentSpec,
+  "resizable-panels": resizablePanelsSpec as ComponentSpec,
   "scroll-area": scrollAreaSpec as ComponentSpec,
   select: selectSpec as ComponentSpec,
   separator: separatorSpec as ComponentSpec,
@@ -102,6 +111,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   sidebar: sidebarSpec as ComponentSpec,
   skeleton: skeletonSpec as ComponentSpec,
   slider: sliderSpec as ComponentSpec,
+  "sortable-list": sortableListSpec as ComponentSpec,
   spinner: spinnerSpec as ComponentSpec,
   stepper: stepperSpec as ComponentSpec,
   switch: switchSpec as ComponentSpec,

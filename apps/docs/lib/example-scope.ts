@@ -69,6 +69,7 @@ import {
 import { Button } from "@/registry/werewolf/ui/button"
 import { BottomNav, BottomNavItem } from "@/registry/werewolf/ui/bottom-nav"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
+import { Checklist } from "@/registry/werewolf/ui/checklist"
 import { Calendar } from "@/registry/werewolf/ui/calendar"
 import { DatePicker } from "@/registry/werewolf/ui/date-picker"
 import { DataTrend } from "@/registry/werewolf/ui/data-trend"
@@ -114,12 +115,14 @@ import {
   DropdownMenuTrigger,
 } from "@/registry/werewolf/ui/dropdown-menu"
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
+import { FilterBar, FilterBarSearch } from "@/registry/werewolf/ui/filter-bar"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/registry/werewolf/ui/hover-card"
 import { Input } from "@/registry/werewolf/ui/input"
 import { NumberInput } from "@/registry/werewolf/ui/number-input"
 import { OtpInput } from "@/registry/werewolf/ui/otp-input"
 import { Label } from "@/registry/werewolf/ui/label"
 import { Metadata, MetadataItem } from "@/registry/werewolf/ui/metadata"
+import { Navbar, NavbarActions, NavbarBrand, NavbarLink, NavbarLinks } from "@/registry/werewolf/ui/navbar"
 import {
   Pagination,
   PaginationContent,
@@ -133,6 +136,7 @@ import { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } 
 import { Progress } from "@/registry/werewolf/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/ui/radio-group"
 import { Rating } from "@/registry/werewolf/ui/rating"
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/registry/werewolf/ui/resizable-panels"
 import {
   Select,
   SelectContent,
@@ -170,6 +174,7 @@ import {
 } from "@/registry/werewolf/ui/sidebar"
 import { Skeleton, SkeletonGroup } from "@/registry/werewolf/ui/skeleton"
 import { Slider } from "@/registry/werewolf/ui/slider"
+import { SortableList, SortableListItem } from "@/registry/werewolf/ui/sortable-list"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
 import { Stepper } from "@/registry/werewolf/ui/stepper"
 import { Switch } from "@/registry/werewolf/ui/switch"
@@ -251,6 +256,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Button: { component: Button, from: ui("button") },
   Card: { component: Card, from: ui("card") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
+  Checklist: { component: Checklist, from: ui("checklist") },
   ColorPicker: { component: ColorPicker, from: ui("color-picker") },
   Combobox: { component: Combobox, from: ui("combobox") },
   ComboboxItem: { component: ComboboxItem, from: ui("combobox") },
@@ -300,11 +306,18 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   HoverCardTrigger: { component: HoverCardTrigger, from: ui("hover-card") },
   HoverCardContent: { component: HoverCardContent, from: ui("hover-card") },
   Input: { component: Input, from: ui("input") },
+  FilterBar: { component: FilterBar, from: ui("filter-bar") },
+  FilterBarSearch: { component: FilterBarSearch, from: ui("filter-bar") },
   NumberInput: { component: NumberInput, from: ui("number-input") },
   OtpInput: { component: OtpInput, from: ui("otp-input") },
   Label: { component: Label, from: ui("label") },
   DataTrend: { component: DataTrend, from: ui("data-trend") },
   Metadata: { component: Metadata, from: ui("metadata") },
+  Navbar: { component: Navbar, from: ui("navbar") },
+  NavbarBrand: { component: NavbarBrand, from: ui("navbar") },
+  NavbarLinks: { component: NavbarLinks, from: ui("navbar") },
+  NavbarLink: { component: NavbarLink, from: ui("navbar") },
+  NavbarActions: { component: NavbarActions, from: ui("navbar") },
   MetadataItem: { component: MetadataItem, from: ui("metadata") },
   Pagination: { component: Pagination, from: ui("pagination") },
   PaginationContent: { component: PaginationContent, from: ui("pagination") },
@@ -322,6 +335,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   RadioGroup: { component: RadioGroup, from: ui("radio-group") },
   RadioGroupItem: { component: RadioGroupItem, from: ui("radio-group") },
   Rating: { component: Rating, from: ui("rating") },
+  ResizablePanelGroup: { component: ResizablePanelGroup, from: ui("resizable-panels") },
+  ResizablePanel: { component: ResizablePanel, from: ui("resizable-panels") },
+  ResizableHandle: { component: ResizableHandle, from: ui("resizable-panels") },
   Select: { component: Select, from: ui("select") },
   SelectTrigger: { component: SelectTrigger, from: ui("select") },
   SelectValue: { component: SelectValue, from: ui("select") },
@@ -354,6 +370,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Skeleton: { component: Skeleton, from: ui("skeleton") },
   SkeletonGroup: { component: SkeletonGroup, from: ui("skeleton") },
   Slider: { component: Slider, from: ui("slider") },
+  SortableList: { component: SortableList, from: ui("sortable-list") },
+  SortableListItem: { component: SortableListItem, from: ui("sortable-list") },
   Spinner: { component: Spinner, from: ui("spinner") },
   Stepper: { component: Stepper, from: ui("stepper") },
   Switch: { component: Switch, from: ui("switch") },
@@ -465,6 +483,40 @@ export const sampleSteps: Record<string, SampleStep[]> = {
   ],
 }
 
+// Sample tasks for Checklist examples and its preview. setupTaskActions adds an action to each open task.
+export type SampleTask = { id: string; label: string; description?: string; action?: string }
+export const sampleTasks: Record<string, SampleTask[]> = {
+  setupTasks: [
+    { id: "profile", label: "Add a profile photo", description: "Helps your team recognize you." },
+    { id: "invite", label: "Invite your team", description: "Work on dashboards together." },
+    { id: "connect", label: "Connect a data source", description: "Import events from your app." },
+    { id: "dashboard", label: "Create your first dashboard" },
+  ],
+  setupTaskActions: [
+    { id: "profile", label: "Add a profile photo", action: "Upload" },
+    { id: "invite", label: "Invite your team", action: "Invite" },
+    { id: "connect", label: "Connect a data source", action: "Connect" },
+    { id: "dashboard", label: "Create your first dashboard", action: "Create" },
+  ],
+  launchTasks: [
+    { id: "domain", label: "Point the domain at the site" },
+    { id: "copy", label: "Proofread the pricing page" },
+    { id: "analytics", label: "Turn on analytics" },
+  ],
+}
+export const sampleTaskValues: Record<string, string[]> = {
+  setupDone: ["profile"],
+  launchDone: ["domain"],
+}
+
+// The tasks with each action as a small secondary Button, the size of a dense row.
+const sampleTaskSets = Object.fromEntries(
+  Object.entries(sampleTasks).map(([name, tasks]) => [
+    name,
+    tasks.map(({ action, ...task }) => (action ? { ...task, action: createElement(Button, { size: "sm", variant: "secondary" }, action) } : task)),
+  ])
+)
+
 // The same steps with each icon as an element, 16px as in md; the Stepper resizes it with its size.
 const sampleStepSets = Object.fromEntries(
   Object.entries(sampleSteps).map(([name, steps]) => [
@@ -488,6 +540,9 @@ export const exampleHandlers = {
   noIcon: null,
   dismissAlert: () => {},
   ...sampleStepSets,
+  ...sampleTaskSets,
+  ...sampleTaskValues,
+  progressTextVi: (done: number, total: number) => `Đã xong ${done}/${total}`,
   goToStep: (_index: number) => {},
   selectCommand: (_value: string) => {},
   commandOpen: false,
@@ -497,6 +552,7 @@ export const exampleHandlers = {
   removeToken: () => {},
   undo: () => {},
   goToPage: () => {},
+  clearFilters: () => {},
   sortBy: () => {},
   previewColor: () => {},
   saveColor: () => {},

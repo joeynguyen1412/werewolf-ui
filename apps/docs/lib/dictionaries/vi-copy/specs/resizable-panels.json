@@ -1,0 +1,88 @@
+{
+  "name": "resizable-panels",
+  "card": "Các panel cạnh nhau hoặc chồng lên nhau, với một đường kẻ giữa hai panel để kéo hoặc di chuyển bằng phím mũi tên.",
+  "description": "Các panel cạnh nhau hoặc chồng lên nhau, với một đường kẻ giữa hai panel mà người dùng kéo hoặc di chuyển bằng phím mũi tên để cho một panel thêm chỗ, như một danh sách cạnh phần chi tiết hoặc một truy vấn phía trên kết quả. Kích thước là phần trăm của nhóm.",
+  "props": {
+    "orientation": "Đặt trên ResizablePanelGroup. horizontal đặt các panel cạnh nhau, vertical xếp chúng chồng lên nhau.",
+    "onLayout": "Đặt trên ResizablePanelGroup. Được gọi với kích thước của mọi panel theo phần trăm sau khi kéo hoặc nhấn phím, để lưu bố cục.",
+    "keyboardStep": "Đặt trên ResizablePanelGroup. Số phần trăm một handle di chuyển với mỗi lần nhấn phím mũi tên.",
+    "defaultSize": "Đặt trên ResizablePanel. Kích thước ban đầu theo phần trăm. Các panel không có nó chia phần còn lại.",
+    "minSize": "Đặt trên ResizablePanel. Kích thước nhỏ nhất theo phần trăm.",
+    "maxSize": "Đặt trên ResizablePanel. Kích thước lớn nhất theo phần trăm.",
+    "label": "Đặt trên ResizableHandle. Tên của handle, như Đổi kích thước hộp thư.",
+    "withHandle": "Đặt trên ResizableHandle. Hiện một ô tay nắm nhỏ trên đường kẻ, cho handle khó tìm."
+  },
+  "slots": {
+    "panels": "Children của ResizablePanelGroup: ResizablePanel và ResizableHandle, một handle giữa mỗi hai panel, là children trực tiếp."
+  },
+  "anatomy": {
+    "root": "Nhóm: một hàng hoặc cột flex lấp đầy phần chứa nó. Cho nó chiều cao khi nằm ngang.",
+    "panel": "Một panel. Giãn theo phần của nó và tự cuộn khi nội dung lớn hơn.",
+    "handle": "Đường kẻ 1px giữa hai panel, focus được và kéo được.",
+    "hitArea": "::before trong suốt ngang qua đường kẻ, rộng size-target-min.",
+    "grip": "Ô nhỏ tùy chọn trên đường kẻ cho thấy chỗ cần nắm.",
+    "icon": "Icon tay nắm trong ô, 16px."
+  },
+  "guidelines": {
+    "do": [
+      "Đặt minSize để không panel nào nhỏ hơn mức nội dung cần.",
+      "Lưu bố cục từ onLayout và truyền lại làm defaultSize ở lần ghé sau.",
+      "Dưới md, xếp nội dung chồng lên nhau hoặc hiện từng panel một."
+    ],
+    "dont": [
+      "Đừng dùng cho cột điều hướng chính của ứng dụng. Dùng Sidebar, có thể thu gọn.",
+      "Đừng đặt quá ba panel trong một nhóm.",
+      "Đừng đặt handle ở đầu hoặc cuối; handle nằm giữa hai panel."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển focus tới handle tiếp theo."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "action": "Trong nhóm nằm ngang, làm panel trước handle nhỏ hơn hoặc lớn hơn keyboardStep phần trăm."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "action": "Trong nhóm dọc, làm panel phía trên handle nhỏ hơn hoặc lớn hơn keyboardStep phần trăm."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Làm panel trước handle nhỏ nhất hoặc lớn nhất mà giới hạn cho phép."
+      }
+    ],
+    "notes": [
+      "Mỗi handle là một separator focus được, đặt tên bằng label, như EN `Resize sidebar`. Nó điều khiển panel trước nó (aria-controls).",
+      "aria-valuenow là kích thước của panel trước handle theo phần trăm; aria-valuemin và aria-valuemax là giới hạn của nó, có tính cả giới hạn của panel kế tiếp.",
+      "Nhóm nằm ngang có separator dọc (aria-orientation=\"vertical\") và ngược lại.",
+      "Trên trang phải sang trái, phím mũi tên và thao tác kéo theo hướng đọc.",
+      "Đường kẻ 1px có vùng chạm rộng size-target-min, nên dễ nắm bằng ngón tay."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Danh sách và chi tiết"
+    },
+    {
+      "title": "Xếp chồng, có tay nắm",
+      "description": "Nhóm dọc đặt các panel chồng lên nhau; tay nắm cho thấy chỗ cần nắm."
+    },
+    {
+      "title": "Ba panel"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Cho người dùng thêm chỗ cho một trong hai hoặc ba panel, như một danh sách cạnh phần chi tiết.",
+      "Chia một trình soạn thảo và kết quả của nó, hoặc một bảng và phần xem trước, theo kích thước người dùng chọn."
+    ],
+    "whenNot": [
+      "Cột điều hướng chính của ứng dụng. Dùng Sidebar.",
+      "Nội dung tràn ra khỏi một khung. Dùng ScrollArea.",
+      "Chuyển giữa các view ở cùng một chỗ. Dùng Tabs."
+    ]
+  }
+}
