@@ -2,6 +2,8 @@
 
 Status: approved by Joey in chat on 2026-10-21 (header and homepage layout). The spec itself is pending review.
 
+The hero layout, the before and after section, the Pro section without the zone and the closing banner are replaced by [2026-10-22-homepage-specimen-design.md](2026-10-22-homepage-specimen-design.md) (Joey, 2026-10-22).
+
 Copy source: [docs/plans/2026-10-16-homepage-copy.md](../plans/2026-10-16-homepage-copy.md). This spec decides layout, effects, navigation and behavior. It does not change that copy except where it says so.
 
 ## Context

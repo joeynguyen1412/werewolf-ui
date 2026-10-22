@@ -2,13 +2,14 @@ import type * as React from "react"
 import Link from "next/link"
 import { IconChevronRight } from "@tabler/icons-react"
 
+import { cn } from "@/registry/werewolf/lib/utils"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Inline } from "@/components/doc-view"
 import { getDictionary } from "@/lib/dictionaries"
 import { h1Text, homeCopy, worksWithEnabled } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
-import { CompareSlider } from "./home/compare-slider"
+import { ComparePair } from "./home/compare-pair"
 import { GenericScreen, WerewolfScreen } from "./home/compare-screens"
 import { Hero } from "./home/hero"
 import { InsideBento } from "./home/inside-bento"
@@ -38,7 +39,7 @@ function Section({
             {eyebrow}
             <IconChevronRight size={16} aria-hidden className="text-icon-secondary" />
           </p>
-          <h2 id={id} className="max-w-3xl text-heading-2">
+          <h2 id={id} className="max-w-3xl font-display text-display-2 text-balance">
             {title}
           </h2>
           {text && <p className="max-w-2xl text-md text-text-secondary">{text}</p>}
@@ -64,14 +65,14 @@ export function HomePage({
   return (
     <main className="flex flex-col pl-safe-left pr-safe-right">
       <ProEffects enabled={proZone} stylesheet={false} />
-      <Hero lang={lang} copy={c} />
+      <Hero lang={lang} copy={c} floor={proZone} />
 
       {worksWithEnabled() && (
         <p className="border-t border-border px-md py-lg text-center text-sm text-text-secondary">{c.worksWith}</p>
       )}
 
       <Section id="compare" eyebrow={c.intro.eyebrow} title={c.intro.title} text={c.intro.text}>
-        <CompareSlider
+        <ComparePair
           before={<GenericScreen copy={c.demoUi.card} />}
           after={<WerewolfScreen copy={c.demoUi.card} />}
           labels={c.intro}
@@ -127,10 +128,14 @@ export function HomePage({
         data-aurora=""
         data-grain=""
         data-effect-palette="aurora"
-        className="relative isolate border-t border-border px-md pt-4xl pb-[calc(var(--spacing-5xl)*2)] text-center md:px-xl"
+        className={cn(
+          "relative isolate border-t border-border px-md pt-4xl text-center md:px-xl",
+          // The aurora floor is only there when the Pro zone draws it; otherwise the banner ends with its button.
+          proZone ? "pb-[calc(var(--spacing-5xl)*2)]" : "pb-4xl",
+        )}
       >
-        <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-lg">
-          <h2 id="final" className="text-heading-1">
+        <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-lg">
+          <h2 id="final" className="font-display text-display-1 text-balance">
             {h1Text(c)}
           </h2>
           <Button asChild size="lg" variant="glossy">

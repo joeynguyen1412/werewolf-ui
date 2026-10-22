@@ -29,7 +29,7 @@ Minimal and modern.
 - **1px borders** (`border-width`) define structure. Prefer a border over a shadow.
 - **No or minimal shadows.** Shadows are only for floating layers (menus, popovers, dialogs). Cards on the page use a border.
 - **Small radius by default** (`radius-element` 8px). Pill is an opt-in preset, not the default look.
-- **Type:** Geist for UI text and Kbd shortcut hints, JetBrains Mono for code, technical labels and numbers in tables. Both are SIL OFL 1.1. Kbd uses compact 12px UI text, 16px (`sm`) or 20px (`md`) height and minimum width, horizontal `spacing-xs` padding and no block padding. These static hints use the numeric size scale, like Badge, rather than control heights.
+- **Type:** Geist for UI text and Kbd shortcut hints, JetBrains Mono for code, technical labels and numbers in tables. The docs homepage titles alone use Zalando Sans Expanded as a display face (2026-10-22, docs site only, not a token; see 10). Both are SIL OFL 1.1. Kbd uses compact 12px UI text, 16px (`sm`) or 20px (`md`) height and minimum width, horizontal `spacing-xs` padding and no block padding. These static hints use the numeric size scale, like Badge, rather than control heights.
 - **Icons:** Tabler Icons (MIT) in the docs and registry. The system does not depend on any one icon set: consumers can use any icon set or icon font.
 - **4px grid** for sizes and spacing.
 
@@ -581,6 +581,8 @@ Layer order stays page, surface, raised (5.1): the canvas and the Sidebar are pa
 ## 10. Typography
 
 Foundation values approved by Joey, 2026-10-15. Fonts: Geist (UI) and JetBrains Mono (code, labels), with system fallbacks. Fonts are referenced by name; the repo does not bundle font files.
+
+Marketing display face (Joey, 2026-10-22; pending review): the docs homepage H1, section titles and closing banner use Zalando Sans Expanded (SIL OFL 1.1, with Vietnamese) through the docs site classes `font-display`, `text-display-1` and `text-display-2`. It is not a token: components, docs pages and every generated theme keep the two families below.
 
 | Token | Value |
 | --- | --- |

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { notFound } from "next/navigation"
-import { Geist, JetBrains_Mono } from "next/font/google"
+import { Geist, JetBrains_Mono, Zalando_Sans_Expanded } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 
 import { ProEffects } from "@/components/home/zone-effects"
@@ -22,6 +22,9 @@ import "../globals.css"
 // registers the faces under those names, so only the @font-face is needed. className would override the tokens.
 const geist = Geist({ subsets: ["latin", "vietnamese"], variable: "--next-font-geist" })
 const mono = JetBrains_Mono({ subsets: ["latin", "vietnamese"], variable: "--next-font-jetbrains-mono" })
+// Display face for the marketing headings only (homepage H1 and section titles, docs/DECISIONS.md 2026-10-22).
+// It is not a token: registry components and docs pages keep font-family-sans.
+const display = Zalando_Sans_Expanded({ subsets: ["latin", "vietnamese"], variable: "--next-font-display" })
 
 export const dynamicParams = false
 export const generateStaticParams = () => locales.map((lang) => ({ lang }))
@@ -53,7 +56,7 @@ export default async function RootLayout({
   const stars = await githubStars()
   const proZone = proZoneEnabled()
   return (
-    <html lang={lang} suppressHydrationWarning className={`${geist.variable} ${mono.variable}`}>
+    <html lang={lang} suppressHydrationWarning className={`${geist.variable} ${mono.variable} ${display.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: prefsScript }} />
       </head>

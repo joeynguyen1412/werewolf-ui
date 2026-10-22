@@ -1280,3 +1280,14 @@ Joey asked to build the remaining wave 2 components. Each one has a draft spec, 
 
 - `SITE_URL` (`apps/docs/lib/site-url.mjs`) is now `https://www.werewolf-ui.dev`, the one primary domain of the site (docs, registry and `/pro`). Every published `/r/*.json` dependency URL, the `@werewolf` entry in `components.json`, the sitemap, canonical URLs, `/llms.txt` and the CLI `docs` command follow it. This replaces `werewolf-ui.vercel.app` in the 2026-10-08 registry entry.
 - `werewolf-ui.vercel.app` still serves the same deployment, so links and installs that already use it keep working.
+
+## 2026-10-22: Homepage visual direction "Specimen" and a marketing display face (Joey; pending review)
+
+Joey picked the direction after a visual review of the homepage against other component library sites. Spec: [docs/specs/2026-10-22-homepage-specimen-design.md](specs/2026-10-22-homepage-specimen-design.md).
+
+- Direction A, "Specimen", is the base: the homepage shows the system at work. The hero puts a real Button on the 4px grid with its height, padding, radius and two contrast ratios measured on the page, so the numbers follow the theme, the touch size and the Theme panel. The six floating component tiles are removed.
+- One detail from direction B (night and moon): the specimen shows the current mode with the moon or sun icon. Joey also allows moon and night imagery for the brand and allows the logo and mascot to change; a new logo is a separate proposal.
+- One detail from direction C (whole screens): without the Pro zone, the Pro section is the same browser frame as the live one, sized to its content, instead of four empty cards.
+- The before and after slider is replaced by two complete screens side by side, each with a list: what is wrong on the left, what the system fixed on the right. Every note is true of the markup, and a test checks the default screen's flaws.
+- Pro effects stay on the homepage (2026-10-21 rules). The aurora floor is added only when the Pro zone draws it; without it the hero and the closing banner end with their content.
+- Display face: Zalando Sans Expanded (SIL OFL 1.1, Latin and Vietnamese subsets), loaded with `next/font/google`, for the homepage H1, the homepage section titles and the closing banner only. It is a docs site class (`font-display`, with `text-display-1` and `text-display-2`), not a token. Registry components, docs pages and the generated themes keep `font-family-sans` (Geist) and `font-family-mono` (JetBrains Mono). This amends the font rule in AGENTS.md and DESIGN.md 2 and 10.
