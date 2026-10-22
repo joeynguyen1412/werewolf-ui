@@ -503,7 +503,7 @@ export function HeaderSearch({ groups, labels }: { groups: SearchPaletteGroup[];
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={labels.title}
-        className="justify-between gap-sm font-normal text-text-secondary max-md:size-element-md max-md:px-0 md:w-56"
+        className="justify-between gap-sm font-regular text-text-secondary max-md:size-element-md max-md:px-0 md:w-56"
       >
         <span className="flex min-w-0 items-center gap-sm">
           <IconSearch size={16} aria-hidden />
