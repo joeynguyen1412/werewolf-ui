@@ -93,10 +93,10 @@ export async function installDependencies({ project, specs, spawn = spawnProcess
   const command = await resolveManagerCommand(project.packageManager, { platform, env });
   const pinned = installed.filter(spec => semver.valid(spec.slice(spec.lastIndexOf('@') + 1)));
   const ranged = installed.filter(spec => !pinned.includes(spec));
-  // The CLI discards installer output, so npm's audit report and funding message are never shown. Skipping them
-  // also avoids a silent stall when the advisory endpoint does not answer. Users still get both from npm directly.
-  const operation = project.packageManager === 'npm' ? ['install', '--no-audit', '--no-fund'] : ['add'];
-  if (ranged.length) await runInstall(spawn, command, [...operation, ...ranged], project.root, project.packageManager);
-  if (pinned.length) await runInstall(spawn, command, [...operation, '-E', ...pinned], project.root, project.packageManager);
+  const operation = project.packageManager === 'npm' ? 'install' : 'add';
+  // The bulk advisory request can sit until npm's own timeout and block add.
+  const quiet = project.packageManager === 'npm' ? ['--no-audit', '--no-fund'] : [];
+  if (ranged.length) await runInstall(spawn, command, [operation, ...quiet, ...ranged], project.root, project.packageManager);
+  if (pinned.length) await runInstall(spawn, command, [operation, '-E', ...quiet, ...pinned], project.root, project.packageManager);
   return { installed };
 }

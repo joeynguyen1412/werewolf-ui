@@ -86,19 +86,45 @@ const HARDCODED = [
   { name: "dark: variant (tokens switch modes on their own)", re: /\bdark:[a-z[*&]/ },
 ]
 
+// The docs header lets the page show through the solved thin material. This exact mix is the only color function allowed.
+const HEADER_MATERIAL_TINT = "color-mix(in srgb, var(--color-background-material-thin), transparent 45%)"
+
+function sourceForColorCheck(file: string, source: string) {
+  if (!file.endsWith(`${path.sep}app${path.sep}globals.css`)) return source
+  return source.replaceAll(HEADER_MATERIAL_TINT, "var(--color-background-material-thin)")
+}
+
 test("the hardcoded color check catches what agents write out of habit", () => {
   const hit = (src: string) => HARDCODED.some(({ re }) => re.test(src))
-  for (const bad of ["#fff", "#1a1a1a", "#ffffff33", "bg-[#0a0a0a]", "rgb(0 0 0)", "rgba(0,0,0,.5)", "hsl(0 0% 0%)", "oklch(0.5 0.1 200)", "color-mix(in oklab, red, blue)", "color(display-p3 1 0 0)", "light-dark(white, black)", "bg-red-500", "text-white", "border-t-gray-200", "border-x-zinc-800", "ring-offset-white", "hover:bg-slate-50", "inset-shadow-black", "dark:bg-accent"]) {
+  for (const bad of ["#fff", "#1a1a1a", "#ffffff33", "bg-[#0a0a0a]", "rgb(0 0 0)", "rgba(0,0,0,.5)", "hsl(0 0% 0%)", "oklch(0.5 0.1 200)", "color-mix(in oklab, red, blue)", "color(display-p3 1 0 0)", "light-dark(white, black)", "bg-red-500", "text-white", "border-t-gray-200", "border-x-zinc-800", "ring-offset-white", "hover:bg-slate-50", "inset-shadow-black", "dark:bg-accent", "color-mix(in srgb, var(--color-background-material-thin), transparent 40%)"]) {
     expect(hit(bad), bad).toBe(true)
   }
-  for (const good of ["bg-accent", "text-text-primary", "border-border-control", "ring-1", "text-heading-1", "#preview", "href=\"#install\"", "shadow-raised", "border-t", "to-transparent"]) {
+  for (const good of ["bg-accent", "text-text-primary", "border-border-control", "ring-1", "text-heading-1", "#preview", "href=\"#install\"", "shadow-raised", "border-t", "to-transparent", "var(--color-background-material-thin)"]) {
     expect(hit(good), good).toBe(false)
   }
+  expect(hit(sourceForColorCheck(path.join(docsRoot, "app/globals.css"), HEADER_MATERIAL_TINT))).toBe(false)
+  expect(hit(sourceForColorCheck(path.join(docsRoot, "components/site-header-frame.tsx"), HEADER_MATERIAL_TINT))).toBe(true)
+})
+
+test("the docs header mixes the thin material so scrolled content shows through the blur", () => {
+  const css = fs.readFileSync(path.join(docsRoot, "app/globals.css"), "utf8")
+  const start = css.indexOf('[data-slot="site-header"]')
+  const header = css.slice(start, css.indexOf('@source "', start))
+  expect(header.indexOf("view-transition-name: site-header;")).toBeGreaterThan(-1)
+  expect(header.indexOf('[data-slot="site-header-material"]')).toBeGreaterThan(header.indexOf("view-transition-name"))
+  expect(header).toContain(`background-color: ${HEADER_MATERIAL_TINT};`)
+  expect(header).toContain("@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))")
+  expect(header).toContain("background-color: var(--color-background-surface);")
+  expect(header).toContain("@media (prefers-reduced-transparency: reduce)")
+  expect(header).toContain("@media (forced-colors: active)")
+  expect(header).toContain("background-color: Canvas;")
+  expect(header).toContain("backdrop-filter: none;")
+  expect(header).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
 })
 
 describe.each([...registryFiles, ...docsFiles])("%s", (file) => {
   test("hardcodes no colors", () => {
-    const source = fs.readFileSync(file, "utf8")
+    const source = sourceForColorCheck(file, fs.readFileSync(file, "utf8"))
     for (const { name, re } of HARDCODED) expect(source.match(re)?.[0], `${rel(file)}: ${name}`).toBeUndefined()
   })
 })
