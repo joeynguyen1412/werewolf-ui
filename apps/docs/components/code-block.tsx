@@ -77,7 +77,7 @@ function SingleBlock({
 function CopyRow({ code, labels, floating }: { code: string; labels: { copy: string; copied: string }; floating: boolean }) {
   if (!floating) return null
   return (
-    <div className="absolute end-sm top-sm z-sticky">
+    <div className="absolute end-sm top-sm">
       <CopyButton code={code} labels={labels} />
     </div>
   )

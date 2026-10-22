@@ -54,7 +54,9 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
           clear ? "opacity-0" : "opacity-100",
         )}
       />
-      <div className="relative">{children}</div>
+      <div data-slot="site-header-content" className="relative">
+        {children}
+      </div>
     </header>
   )
 }

@@ -6,7 +6,9 @@
   navigation: auto;
 }
 
-[data-slot="site-header"] {
+/* The name sits on the header content, not the header: a named element is a backdrop root, so on the header the
+   material's blur would only see the header itself and the page under it would show through sharp. */
+[data-slot="site-header-content"] {
   view-transition-name: site-header;
 }
 

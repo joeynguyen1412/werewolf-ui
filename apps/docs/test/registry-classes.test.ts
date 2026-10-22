@@ -108,7 +108,8 @@ test("the hardcoded color check catches what agents write out of habit", () => {
 
 test("the docs header mixes the thin material so scrolled content shows through the blur", () => {
   const css = fs.readFileSync(path.join(docsRoot, "app/globals.css"), "utf8")
-  const start = css.indexOf('[data-slot="site-header"]')
+  expect(css).not.toMatch(/\[data-slot="site-header"\] \{\s*view-transition-name/)
+  const start = css.indexOf('[data-slot="site-header-content"]')
   const header = css.slice(start, css.indexOf('@source "', start))
   expect(header.indexOf("view-transition-name: site-header;")).toBeGreaterThan(-1)
   expect(header.indexOf('[data-slot="site-header-material"]')).toBeGreaterThan(header.indexOf("view-transition-name"))
