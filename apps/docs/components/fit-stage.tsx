@@ -50,7 +50,8 @@ export function FitStage({ className, children, ...props }: React.ComponentProps
   }, [])
 
   return (
-    <div className={cn("overflow-hidden", className)} {...props}>
+    // isolate keeps a demo's own stacking (BottomNav's z-sticky) inside the stage, under the site header.
+    <div className={cn("isolate overflow-hidden", className)} {...props}>
       {/* Flex centering lets a tall preview overflow evenly above and below, so scaling from its centre brings it back
           inside the box. */}
       <div ref={boxRef} className="flex size-full items-center justify-center">
