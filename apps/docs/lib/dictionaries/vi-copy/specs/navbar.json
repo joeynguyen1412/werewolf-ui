@@ -1,0 +1,81 @@
+{
+  "name": "navbar",
+  "card": "Điều hướng trang ở đầu trang: thương hiệu, vài link và các hành động ở cuối hàng.",
+  "description": "Điều hướng trang ở đầu trang: thương hiệu, vài link và các hành động ở cuối hàng. Dưới md, các link chuyển vào một menu trượt vào từ cạnh bên. Chỉ có link: menu ứng dụng chứa lệnh là DropdownMenu, và ứng dụng có nhiều phần dùng Sidebar.",
+  "props": {
+    "label": "Đặt trên Navbar. Tên của landmark điều hướng, như Chính.",
+    "menuLabel": "Đặt trên Navbar. Tên của button menu dưới md, và tiêu đề của menu nó mở.",
+    "sticky": "Đặt trên Navbar. Dính ở đầu trang khi cuộn, trên một thanh kính mỏng, vẫn giữ đường kẻ bên dưới.",
+    "active": "Đặt trên NavbarLink. Đánh dấu trang hiện tại: aria-current=\"page\" và nền accent nhạt.",
+    "asChild": "Đặt trên NavbarLink hoặc NavbarBrand. Áp dụng giao diện và hành vi link lên child duy nhất của nó, như một link của router.",
+    "href": "Đặt trên NavbarLink hoặc NavbarBrand. Nơi link dẫn tới."
+  },
+  "slots": {
+    "brand": "Children của NavbarBrand: logo, tên hoặc cả hai.",
+    "links": "Children của NavbarLinks: các item NavbarLink, viết một lần cho cả hàng và menu.",
+    "actions": "Children của NavbarActions: một hoặc hai Button."
+  },
+  "anatomy": {
+    "root": "nav: một hàng, có đường kẻ bên dưới.",
+    "brand": "Link về trang chủ: logo, tên hoặc cả hai.",
+    "list": "ul chứa các link. Từ md trở lên nằm sau thương hiệu; dưới md chuyển vào menu thành một cột.",
+    "link": "Một link: văn bản và một icon 16px tùy chọn, trang hiện tại trên nền accent nhạt.",
+    "icon": "Icon tùy chọn trong một link.",
+    "menuButton": "Button icon ghost mở menu dưới md.",
+    "actions": "Các button ở cuối hàng, như Đăng nhập."
+  },
+  "guidelines": {
+    "do": [
+      "Giữ tối đa năm link, mỗi link một hoặc hai từ.",
+      "Đánh dấu trang hiện tại bằng active, lấy từ router.",
+      "Dùng sticky trên trang dài, để các link luôn trong tầm với."
+    ],
+    "dont": [
+      "Đừng đặt lệnh (Lưu, Xóa) vào các link; link dẫn tới một nơi.",
+      "Đừng dùng cả Navbar và Sidebar cho cùng các link.",
+      "Đừng lồng menu trong các link; một trang có nhiều phần sâu cần Sidebar."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển qua thương hiệu, các link (hoặc button menu dưới md) và các hành động."
+      },
+      {
+        "keys": "Enter",
+        "action": "Đi theo link đang focus, hoặc mở menu từ button menu."
+      },
+      {
+        "keys": "Escape",
+        "action": "Đóng menu và trả focus về button menu."
+      }
+    ],
+    "notes": [
+      "Một landmark điều hướng được đặt tên bằng label, như EN `Main`. Đặt tên khác với mọi nav khác trên trang.",
+      "Các link là một danh sách. Link của trang hiện tại có aria-current=\"page\" và đặt data-current.",
+      "Dưới md, button menu được đặt tên bằng menuLabel (EN `Menu`, VI `Trình đơn`). Menu là một dialog có tiêu đề bằng cùng văn bản, giữ focus bên trong khi mở.",
+      "Đi theo một link từ menu sẽ đóng menu."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Header của trang"
+    },
+    {
+      "title": "Link có icon",
+      "description": "Icon đứng trước văn bản, 16px, và dùng màu accent ở trang hiện tại."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Dẫn tới vài trang cấp cao nhất của một website hoặc ứng dụng nhỏ từ đầu mọi trang.",
+      "Giữ thương hiệu, các link chính và một hành động đăng nhập hoặc đăng ký trong một hàng."
+    ],
+    "whenNot": [
+      "Một ứng dụng có nhiều phần hoặc trang lồng nhau. Dùng Sidebar.",
+      "Điều hướng cấp cao nhất trên ứng dụng ưu tiên điện thoại. Dùng BottomNav.",
+      "Một menu các lệnh. Dùng DropdownMenu."
+    ]
+  }
+}

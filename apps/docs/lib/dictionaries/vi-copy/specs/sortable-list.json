@@ -1,0 +1,93 @@
+{
+  "name": "sortable-list",
+  "card": "Danh sách người dùng sắp xếp lại bằng cách kéo tay nắm của một hàng hoặc bằng bàn phím.",
+  "description": "Danh sách người dùng sắp xếp lại bằng cách kéo tay nắm của một hàng hoặc bằng bàn phím, như các widget trên dashboard hoặc danh sách ưu tiên. Mỗi hàng có một tay nắm; phần còn lại của hàng chứa nội dung bất kỳ.",
+  "props": {
+    "label": "Trên SortableList: tên của danh sách cho trình đọc màn hình, như Widget trên dashboard. Trên SortableListItem: tên của hàng trong tay nắm và trong các thông báo; cũng là nội dung của hàng khi không có children.",
+    "value": "Trên SortableList: các value của item theo thứ tự, cho danh sách được kiểm soát; item không có trong đó theo sau theo thứ tự viết. Trên SortableListItem: định danh hàng trong thứ tự. Bắt buộc trên mọi item.",
+    "defaultValue": "Thứ tự ban đầu, cho danh sách không kiểm soát. Không có nó, các hàng bắt đầu theo thứ tự viết.",
+    "onValueChange": "Được gọi với thứ tự mới sau khi thả, và sau mỗi lần di chuyển bằng bàn phím.",
+    "size": "Chiều cao và padding của hàng: hàng sm cao ít nhất size-element-md cho panel dày, hàng md ít nhất size-element-xl cho nội dung hai dòng.",
+    "disabled": "Đặt trên SortableList hoặc SortableListItem. Tắt các tay nắm; nội dung giữ nguyên.",
+    "labels": "Văn bản cho tên tay nắm, hướng dẫn bàn phím và các thông báo, với {label}, {position} và {total} được điền vào. Mặc định: EN `Move {label}`, `Picked up {label}. Position {position} of {total}.` và tương tự. Truyền văn bản tiếng Việt trên trang tiếng Việt."
+  },
+  "slots": {
+    "content": "Children của SortableListItem: nội dung bất kỳ sau tay nắm, như một icon, một tên và một Badge."
+  },
+  "anatomy": {
+    "root": "Phần bao quanh danh sách và live region của nó.",
+    "list": "ul chứa các hàng.",
+    "sortableItem": "Một hàng: tay nắm, rồi nội dung. Một surface có viền khi đứng yên; nổi lên với ring và bóng vừa khi đang di chuyển.",
+    "handle": "Button tay nắm 24px ở đầu hàng.",
+    "icon": "Icon tay nắm bên trong button, 16px.",
+    "hitArea": "::before trong suốt mở rộng tay nắm tới size-target-min.",
+    "content": "Nội dung bất kỳ sau tay nắm; là label khi không có children."
+  },
+  "guidelines": {
+    "do": [
+      "Lưu thứ tự mới ngay khi onValueChange được gọi, để tải lại trang vẫn giữ nó.",
+      "Giữ mỗi hàng trong một hoặc hai dòng, để dễ theo dõi hàng đang di chuyển.",
+      "Đặt link và button trong nội dung; chỉ tay nắm mới bắt đầu kéo."
+    ],
+    "dont": [
+      "Đừng cho sắp xếp lại khi thứ tự đến từ một phép sắp xếp, như theo ngày. Dùng Table với các cột sắp xếp được.",
+      "Đừng lồng một SortableList trong một SortableList khác.",
+      "Đừng ẩn tay nắm; đó là cách duy nhất để di chuyển một hàng trên cảm ứng và bằng bàn phím."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển tới tay nắm của hàng tiếp theo."
+      },
+      {
+        "keys": "Space / Enter",
+        "action": "Nhấc hàng đang focus lên, hoặc thả hàng đang nhấc ở vị trí hiện tại."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "action": "Di chuyển hàng đang nhấc một vị trí. ArrowLeft và ArrowRight làm tương tự."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Di chuyển hàng đang nhấc tới đầu hoặc cuối."
+      },
+      {
+        "keys": "Escape",
+        "action": "Hủy di chuyển và đặt hàng về chỗ đã nhấc lên."
+      }
+    ],
+    "notes": [
+      "Một ul được đặt tên bằng label. Mỗi tay nắm là một button có tên EN `Move {label}`, VI `Di chuyển {label}`, và được mô tả bằng hướng dẫn bàn phím.",
+      "Tay nắm đang nhấc có aria-pressed=\"true\" và hàng đặt data-dragging.",
+      "Mỗi lần nhấc, di chuyển, thả và hủy được thông báo trong một live region với vị trí mới của hàng, như EN `Revenue moved to position 2 of 4.`",
+      "Chuyển focus khỏi một tay nắm đang nhấc sẽ thả hàng ở vị trí hiện tại.",
+      "Kéo bằng chuột và cảm ứng chỉ bắt đầu trên tay nắm, nên nội dung có thể chứa link và button. Tay nắm đạt size-target-min trên cảm ứng, qua ::before trong suốt."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Widget trên dashboard"
+    },
+    {
+      "title": "Hàng có nội dung",
+      "description": "Children thay label trong hàng; label vẫn đặt tên cho tay nắm."
+    },
+    {
+      "title": "Nhỏ, có một hàng khóa",
+      "description": "Hàng bị tắt giữ vị trí trong thứ tự nhưng tay nắm không hoạt động."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Cho người dùng tự đặt thứ tự, như các widget trên dashboard hoặc danh sách ưu tiên.",
+      "Sắp xếp lại một danh sách ngắn bằng cách kéo hoặc bằng bàn phím, lưu mỗi thứ tự mới."
+    ],
+    "whenNot": [
+      "Sắp xếp hàng theo một giá trị như ngày hoặc tên. Dùng Table với các cột sắp xếp được.",
+      "Hiện các bước theo thứ tự cố định. Dùng Stepper.",
+      "Chọn nhiều item từ một danh sách. Dùng Checkbox."
+    ]
+  }
+}

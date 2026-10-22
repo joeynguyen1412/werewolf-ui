@@ -1,0 +1,224 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "sortable-list",
+  "title": "SortableList",
+  "description": "A list the user reorders by dragging a row's handle or with the keyboard, such as dashboard widgets or a priority list. Each row has a grip handle; the rest of the row holds any content.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "list",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves to the next row's handle."
+      },
+      {
+        "keys": "Space / Enter",
+        "action": "Picks up the focused row, or drops a picked-up row where it is."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "action": "Moves a picked-up row one place. ArrowLeft and ArrowRight do the same."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Moves a picked-up row to the start or the end."
+      },
+      {
+        "keys": "Escape",
+        "action": "Cancels the move and puts the row back where it was picked up."
+      }
+    ],
+    "notes": [
+      "A ul named by label. Each handle is a button named EN `Move {label}`, VI `Di chuyển {label}`, and described by the keyboard instructions.",
+      "A picked-up handle has aria-pressed=\"true\" and the row sets data-dragging.",
+      "Every pick up, move, drop and cancel is announced in a live region with the row's new position, such as EN `Revenue moved to position 2 of 4.`",
+      "Moving focus away from a picked-up handle drops the row where it is.",
+      "Pointer and touch drag start on the handle only, so the content can hold links and buttons. The handle reaches size-target-min on touch, through a transparent ::before."
+    ]
+  },
+  "anatomy": {
+    "root": "The wrapper around the list and its live region.",
+    "list": "The ul of rows.",
+    "sortableItem": "One row: the handle, then the content. A surface with a border at rest; raised with a ring and a medium shadow while it moves.",
+    "handle": "The 24px grip button at the start of the row.",
+    "icon": "The grip icon inside the handle, 16px.",
+    "hitArea": "The transparent ::before that grows the handle to size-target-min.",
+    "content": "Any content after the handle; the label when there are no children."
+  },
+  "props": {
+    "label": {
+      "type": "string",
+      "description": "On SortableList: names the list for screen readers, such as Dashboard widgets. On SortableListItem: the row's name in its handle and in the announcements; also the row's content when it has no children.",
+      "required": true
+    },
+    "value": {
+      "type": "object",
+      "tsType": "string[] on SortableList, string on SortableListItem",
+      "description": "On SortableList: item values in their order, for a controlled list; items not named follow in written order. On SortableListItem: identifies the row in the order. Required on every item."
+    },
+    "defaultValue": {
+      "type": "object",
+      "tsType": "string[]",
+      "description": "The first order, for an uncontrolled list. Without it the rows start in written order."
+    },
+    "onValueChange": {
+      "type": "function",
+      "tsType": "(value: string[]) => void",
+      "description": "Called with the new order after a drop, and after each keyboard move."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md"
+      ],
+      "default": "md",
+      "description": "Row height and padding: sm rows are at least size-element-md tall for dense panels, md rows at least size-element-xl for content with two lines."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on SortableList or SortableListItem. Turns the handles off; the content stays as it is."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "{ handle?: string; instructions?: string; pickedUp?: string; moved?: string; dropped?: string; canceled?: string }",
+      "description": "Text for the handle name, the keyboard instructions and the announcements, with {label}, {position} and {total} filled in. Defaults: EN `Move {label}`, `Picked up {label}. Position {position} of {total}.` and the like. Pass Vietnamese text on a Vietnamese page."
+    }
+  },
+  "slots": {
+    "content": {
+      "description": "Children of SortableListItem: any content after the handle, such as an icon, a name and a Badge."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "disabled",
+    "dragging"
+  ],
+  "stateAttributes": {
+    "dragging": "data-dragging"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans"
+      },
+      "list": {
+        "gap": "spacing-xs"
+      },
+      "sortableItem": {
+        "border-radius": "radius-container",
+        "border-width": "border-width",
+        "border-color": "color-border",
+        "background-color": "color-background-surface",
+        "font-size": "font-size-sm",
+        "color": "color-text-primary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "handle": {
+        "border-radius": "radius-inner",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "content": {
+        "gap": "spacing-sm"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "sortableItem": {
+            "min-height": "size-element-md",
+            "gap": "spacing-xs",
+            "padding-inline": "spacing-sm",
+            "padding-block": "spacing-xs"
+          }
+        },
+        "md": {
+          "sortableItem": {
+            "min-height": "size-element-xl",
+            "gap": "spacing-sm",
+            "padding-inline": "spacing-md",
+            "padding-block": "spacing-sm"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "handle": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "handle": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "focus-visible": {
+        "handle": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      },
+      "dragging": {
+        "sortableItem": {
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-med",
+          "ring-color": "color-border",
+          "z-index": "z-index-sticky"
+        },
+        "icon": {
+          "color": "color-icon-primary"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Save the new order as soon as onValueChange fires, so a reload keeps it.",
+      "Keep each row to one or two lines, so a moving row is easy to follow.",
+      "Put links and buttons in the content; only the handle starts a drag."
+    ],
+    "dont": [
+      "Do not make rows reorderable when the order comes from a sort, such as by date. Use Table with sortable columns.",
+      "Do not nest a SortableList inside another.",
+      "Do not hide the handle; it is the only way to move a row on touch and with the keyboard."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Dashboard widgets",
+      "code": "<SortableList label=\"Dashboard widgets\" className=\"w-80\">\n  <SortableListItem value=\"revenue\" label=\"Revenue\" />\n  <SortableListItem value=\"signups\" label=\"Sign-ups\" />\n  <SortableListItem value=\"churn\" label=\"Churn\" />\n  <SortableListItem value=\"traffic\" label=\"Traffic\" />\n</SortableList>"
+    },
+    {
+      "title": "Rows with content",
+      "description": "Children replace the label in the row; the label still names the handle.",
+      "code": "<SortableList label=\"Priorities\" className=\"w-96\">\n  <SortableListItem value=\"billing\" label=\"Fix billing emails\">\n    <span className=\"flex-1 truncate\">Fix billing emails</span>\n    <Badge variant=\"destructive\">Urgent</Badge>\n  </SortableListItem>\n  <SortableListItem value=\"onboarding\" label=\"Shorten onboarding\">\n    <span className=\"flex-1 truncate\">Shorten onboarding</span>\n    <Badge variant=\"info\">Next</Badge>\n  </SortableListItem>\n  <SortableListItem value=\"export\" label=\"CSV export\">\n    <span className=\"flex-1 truncate\">CSV export</span>\n    <Badge>Later</Badge>\n  </SortableListItem>\n</SortableList>"
+    },
+    {
+      "title": "Small, with a locked row",
+      "description": "A disabled row keeps its place in the order but has no working handle.",
+      "code": "<SortableList label=\"Columns\" size=\"sm\" className=\"w-64\">\n  <SortableListItem value=\"name\" label=\"Name\" disabled />\n  <SortableListItem value=\"email\" label=\"Email\" />\n  <SortableListItem value=\"role\" label=\"Role\" />\n  <SortableListItem value=\"joined\" label=\"Joined\" />\n</SortableList>"
+    }
+  ]
+}

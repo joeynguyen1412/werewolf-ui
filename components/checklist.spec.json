@@ -1,0 +1,187 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "checklist",
+  "title": "Checklist",
+  "description": "A titled list of tasks with a progress bar, such as the getting started steps on a dashboard. Each task has a checkbox, or a status icon when the app decides what is done. Use Stepper for a flow the user must follow in order.",
+  "status": "draft",
+  "element": "section",
+  "a11y": {
+    "role": "region",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves to the next task's checkbox, then to its action, if any."
+      },
+      {
+        "keys": "Space",
+        "action": "Marks the focused task done or not done."
+      }
+    ],
+    "notes": [
+      "A section named by its title through aria-labelledby, with the tasks in a list.",
+      "Each checkbox is named by its task label and described by the task description.",
+      "The progress bar is named by the progress text (EN `2 of 5 done`) and reports the share as a percentage.",
+      "A read-only task shows a status icon hidden from screen readers; its label ends with the word from labels (EN `done` or `not done`, VI `đã xong` or `chưa xong`).",
+      "A finished task keeps its label and place; only its color steps down, so the list does not move."
+    ]
+  },
+  "anatomy": {
+    "root": "The section: header over the list.",
+    "header": "The title, the description and the progress bar.",
+    "title": "The heading that names the checklist.",
+    "description": "Optional text under the title.",
+    "list": "The ul of tasks.",
+    "item": "One task: control, label and description, then an optional action at the end. A line splits it from the task above.",
+    "control": "The checkbox, or the status icon of a read-only task, in a box one line tall.",
+    "icon": "The status icon of a read-only task: a dashed circle while open, a filled check circle in the success color when done. 16px.",
+    "label": "The task name. Steps down to secondary text when done.",
+    "itemDescription": "Optional second line under the task name.",
+    "action": "Optional control after the text, such as a small Button. Shown only while the task is open."
+  },
+  "props": {
+    "title": {
+      "type": "node",
+      "description": "The heading of the checklist.",
+      "required": true
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional text under the title."
+    },
+    "items": {
+      "type": "object",
+      "tsType": "{ id: string; label: string; description?: string; action?: React.ReactNode; disabled?: boolean }[]",
+      "description": "The tasks in order. action shows after the text while the task is open.",
+      "required": true
+    },
+    "value": {
+      "type": "object",
+      "tsType": "string[]",
+      "description": "Ids of the finished tasks, for a controlled checklist."
+    },
+    "defaultValue": {
+      "type": "object",
+      "tsType": "string[]",
+      "description": "Ids of the tasks finished at first render, for an uncontrolled checklist."
+    },
+    "onValueChange": {
+      "type": "function",
+      "tsType": "(value: string[]) => void",
+      "description": "Called with the finished ids, in item order, when a checkbox changes."
+    },
+    "readOnly": {
+      "type": "boolean",
+      "default": false,
+      "description": "The app decides when a task is done (a profile photo exists, a teammate joined). Tasks show a status icon instead of a checkbox."
+    },
+    "showProgress": {
+      "type": "boolean",
+      "default": true,
+      "description": "Shows the progress text and bar in the header."
+    },
+    "progressText": {
+      "type": "function",
+      "tsType": "(done: number, total: number) => string",
+      "description": "The text above the bar, which also names it. Default EN `{done} of {total} done`, VI `Đã xong {done}/{total}`."
+    },
+    "headingLevel": {
+      "type": "enum",
+      "values": [
+        "2",
+        "3",
+        "4"
+      ],
+      "default": "3",
+      "description": "The heading level of the title: one below the heading the checklist sits under."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "{ done?: string; notDone?: string }",
+      "description": "Words read after each read-only task. Defaults: done, not done. Vietnamese: đã xong, chưa xong."
+    }
+  },
+  "states": [
+    "default",
+    "completed"
+  ],
+  "stateAttributes": {
+    "completed": "data-completed"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans",
+        "gap": "spacing-lg"
+      },
+      "header": {
+        "gap": "spacing-md"
+      },
+      "title": {
+        "font-size": "font-size-md",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary"
+      },
+      "description": {
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      },
+      "item": {
+        "gap": "spacing-md",
+        "padding-block": "spacing-md",
+        "border-top-width": "border-width",
+        "border-color": "color-border"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "label": {
+        "font-size": "font-size-sm",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "itemDescription": {
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      }
+    },
+    "states": {
+      "completed": {
+        "icon": {
+          "color": "color-text-success"
+        },
+        "label": {
+          "color": "color-text-secondary"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Keep it to 3 to 7 tasks, each a short verb phrase.",
+      "Use readOnly when the app can tell a task is done, and give each open task an action that starts it.",
+      "Hide the checklist once every task is done, or let the user dismiss it."
+    ],
+    "dont": [
+      "Do not use for steps that must happen in order. Use Stepper.",
+      "Do not use for a set of options. Use Checkbox in a Field.",
+      "Do not move finished tasks to the end; the list keeps its order."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Getting started",
+      "code": "<Checklist title=\"Set up your workspace\" description=\"Finish these to get the most out of your dashboard.\" items={setupTasks} defaultValue={setupDone} />"
+    },
+    {
+      "title": "Read only, with actions",
+      "description": "The app marks each task done. Open tasks show an action that starts them.",
+      "code": "<Checklist readOnly title=\"Set up your workspace\" items={setupTaskActions} value={setupDone} />"
+    },
+    {
+      "title": "Without progress",
+      "code": "<Checklist showProgress={false} title=\"Before launch\" items={launchTasks} defaultValue={launchDone} />"
+    }
+  ]
+}

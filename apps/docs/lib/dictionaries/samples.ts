@@ -1,3 +1,5 @@
+import { cloneElement, type ReactElement } from "react"
+
 import type { Lang } from "@/lib/i18n"
 import type { AttrValue, JsxElement, JsxNode } from "@/lib/jsx-lite"
 import samples from "./vi-copy/samples.json"
@@ -47,7 +49,11 @@ function walk(value: unknown): unknown {
   if (typeof value === "string") return sampleText(value)
   if (typeof value !== "object" || value == null) return value
   if (Array.isArray(value)) return value.map(walk)
-  if ("$$typeof" in value) return value
+  // A sample element with plain text inside, such as the small Button of a Checklist task, gets its text translated.
+  if ("$$typeof" in value) {
+    const element = value as unknown as ReactElement<{ children?: unknown }>
+    return typeof element.props?.children === "string" ? cloneElement(element, {}, sampleText(element.props.children)) : value
+  }
   const proto = Object.getPrototypeOf(value)
   if (proto !== Object.prototype && proto !== null) return value
   const out: Record<string, unknown> = {}

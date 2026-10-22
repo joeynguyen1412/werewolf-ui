@@ -1,0 +1,85 @@
+{
+  "name": "checklist",
+  "card": "Danh sách việc có tiêu đề và thanh tiến độ, như các bước bắt đầu trên dashboard.",
+  "description": "Danh sách việc có tiêu đề và thanh tiến độ, như các bước bắt đầu trên dashboard. Mỗi việc có một checkbox, hoặc một icon trạng thái khi ứng dụng quyết định việc nào đã xong. Dùng Stepper cho một luồng người dùng phải đi theo thứ tự.",
+  "props": {
+    "title": "Heading của checklist.",
+    "description": "Văn bản tùy chọn dưới tiêu đề.",
+    "items": "Các việc theo thứ tự. action hiện sau văn bản khi việc chưa xong.",
+    "value": "Id của các việc đã xong, cho checklist được kiểm soát.",
+    "defaultValue": "Id của các việc đã xong ở lần render đầu, cho checklist không kiểm soát.",
+    "onValueChange": "Được gọi với các id đã xong, theo thứ tự item, khi một checkbox thay đổi.",
+    "readOnly": "Ứng dụng quyết định khi nào một việc xong (đã có ảnh hồ sơ, một đồng đội đã tham gia). Các việc hiện icon trạng thái thay cho checkbox.",
+    "showProgress": "Hiện văn bản tiến độ và thanh tiến độ trong header.",
+    "progressText": "Văn bản trên thanh, cũng là tên của thanh. Mặc định EN `{done} of {total} done`, VI `Đã xong {done}/{total}`.",
+    "headingLevel": "Cấp heading của tiêu đề: thấp hơn một cấp so với heading chứa checklist.",
+    "labels": "Từ được đọc sau mỗi việc ở chế độ chỉ đọc. Mặc định: done, not done. Tiếng Việt: đã xong, chưa xong."
+  },
+  "anatomy": {
+    "root": "Section: header ở trên danh sách.",
+    "header": "Tiêu đề, mô tả và thanh tiến độ.",
+    "title": "Heading đặt tên cho checklist.",
+    "description": "Văn bản tùy chọn dưới tiêu đề.",
+    "list": "ul chứa các việc.",
+    "item": "Một việc: control, label và mô tả, rồi một action tùy chọn ở cuối. Một đường kẻ tách nó khỏi việc phía trên.",
+    "control": "Checkbox, hoặc icon trạng thái của việc chỉ đọc, trong một hộp cao một dòng.",
+    "icon": "Icon trạng thái của việc chỉ đọc: vòng tròn nét đứt khi chưa xong, vòng tròn check đặc màu success khi đã xong. 16px.",
+    "label": "Tên việc. Chuyển xuống màu chữ phụ khi đã xong.",
+    "itemDescription": "Dòng phụ tùy chọn dưới tên việc.",
+    "action": "Control tùy chọn sau văn bản, như một Button nhỏ. Chỉ hiện khi việc chưa xong."
+  },
+  "guidelines": {
+    "do": [
+      "Giữ trong khoảng 3 đến 7 việc, mỗi việc là một cụm động từ ngắn.",
+      "Dùng readOnly khi ứng dụng biết một việc đã xong, và cho mỗi việc chưa xong một action để bắt đầu.",
+      "Ẩn checklist khi mọi việc đã xong, hoặc cho người dùng đóng nó."
+    ],
+    "dont": [
+      "Đừng dùng cho các bước phải làm theo thứ tự. Dùng Stepper.",
+      "Đừng dùng cho một tập lựa chọn. Dùng Checkbox trong Field.",
+      "Đừng chuyển việc đã xong xuống cuối; danh sách giữ nguyên thứ tự."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển tới checkbox của việc tiếp theo, rồi tới action của việc đó nếu có."
+      },
+      {
+        "keys": "Space",
+        "action": "Đánh dấu việc đang focus là đã xong hoặc chưa xong."
+      }
+    ],
+    "notes": [
+      "Một section được đặt tên bằng tiêu đề qua aria-labelledby, các việc nằm trong một danh sách.",
+      "Mỗi checkbox được đặt tên bằng label của việc và được mô tả bằng mô tả của việc.",
+      "Thanh tiến độ được đặt tên bằng văn bản tiến độ (EN `2 of 5 done`) và báo phần đã xong dưới dạng phần trăm.",
+      "Việc chỉ đọc hiện một icon trạng thái bị ẩn với trình đọc màn hình; label kết thúc bằng từ trong labels (EN `done` hoặc `not done`, VI `đã xong` hoặc `chưa xong`).",
+      "Việc đã xong giữ label và vị trí; chỉ màu chữ giảm xuống, nên danh sách không bị xê dịch."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Bắt đầu"
+    },
+    {
+      "title": "Chỉ đọc, có action",
+      "description": "Ứng dụng đánh dấu từng việc đã xong. Việc chưa xong hiện một action để bắt đầu."
+    },
+    {
+      "title": "Không có tiến độ"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện các việc cần làm để thiết lập workspace hoặc tài khoản, và số việc đã xong.",
+      "Theo dõi một danh sách việc ngắn người dùng tự đánh dấu, như các bước kiểm tra trước khi ra mắt."
+    ],
+    "whenNot": [
+      "Dẫn qua các bước phải làm theo thứ tự. Dùng Stepper.",
+      "Chọn nhiều lựa chọn trong một form. Dùng Checkbox.",
+      "Hiện một thao tác đơn lẻ đã chạy được bao nhiêu. Dùng Progress."
+    ]
+  }
+}

@@ -266,6 +266,61 @@ export const usage: Record<string, Usage> = {
       "Enter free-form text. Use Input.",
     ],
   },
+  checklist: {
+    when: [
+      "Show the tasks that set up a workspace or account, and how many are done.",
+      "Track a short list of tasks the user ticks off, such as the checks before a launch.",
+    ],
+    whenNot: [
+      "Walk through steps that must happen in order. Use Stepper.",
+      "Pick several options in a form. Use Checkbox.",
+      "Show how far a single operation has run. Use Progress.",
+    ],
+  },
+  "sortable-list": {
+    when: [
+      "Let someone set their own order, such as the widgets on a dashboard or a list of priorities.",
+      "Reorder a short list by dragging or with the keyboard, saving each new order.",
+    ],
+    whenNot: [
+      "Order rows by a value such as a date or a name. Use Table with sortable columns.",
+      "Show steps in a fixed order. Use Stepper.",
+      "Pick several items from a list. Use Checkbox.",
+    ],
+  },
+  "filter-bar": {
+    when: [
+      "Narrow a table, list or chart with a search field and a few filters in one row.",
+      "Show how many results match and let someone clear every filter at once.",
+    ],
+    whenNot: [
+      "Search the whole app or run commands. Use Command.",
+      "Fill in a form that is submitted. Use Field.",
+      "Switch between views of the same content. Use Tabs.",
+    ],
+  },
+  navbar: {
+    when: [
+      "Link the few top-level pages of a site or a small app from the top of every page.",
+      "Keep the brand, the main links and a sign-in or sign-up action in one row.",
+    ],
+    whenNot: [
+      "An app with many sections or nested pages. Use Sidebar.",
+      "Top-level navigation on a phone-first app. Use BottomNav.",
+      "A menu of commands. Use DropdownMenu.",
+    ],
+  },
+  "resizable-panels": {
+    when: [
+      "Let someone give more room to one of two or three panels, such as a list next to its detail.",
+      "Split an editor and its output, or a table and a preview, at a size the user picks.",
+    ],
+    whenNot: [
+      "The app's main navigation column. Use Sidebar.",
+      "Content that overflows one box. Use ScrollArea.",
+      "Switch between views in one place. Use Tabs.",
+    ],
+  },
   "otp-input": {
     when: [
       "Enter a short verification code from an email or SMS, checked digit by digit or in full.",

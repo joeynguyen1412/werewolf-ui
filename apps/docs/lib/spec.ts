@@ -74,7 +74,8 @@ export const STATE_PART_VARIANT: Record<string, Record<string, string>> = {
   "read-only": { input: "read-only:" },
 }
 
-const STATE_OWNER_PARTS = new Set(["content", "plot"])
+// SortableList rows and ResizablePanels handles carry their own data-dragging.
+const STATE_OWNER_PARTS = new Set(["content", "plot", "sortableItem", "handle"])
 
 const PART_VARIANT: Record<string, string> = {
   plot: "",
@@ -191,6 +192,19 @@ const PART_VARIANT: Record<string, string> = {
   // OtpInput: one code cell of the visual strip, and the accent caret bar in the next slot to fill.
   slot: "",
   caret: "",
+  // Checklist: the second line under a task name.
+  itemDescription: "",
+  // SortableList: one row that moves, and the grip button at its start.
+  sortableItem: "",
+  handle: "",
+  // FilterBar: the wrapper that fades the clear button in, and the result count.
+  clear: "",
+  result: "",
+  // Navbar: the link to the home page at the start of the row.
+  brand: "",
+  // ResizablePanels: one panel, and the small grip on a handle.
+  panel: "",
+  grip: "",
 }
 
 // Parts drawn by a wrapper around a native control. The control's state shows on the wrapper through :has(), so
