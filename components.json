@@ -19,6 +19,6 @@
     "hooks": "@/registry/werewolf/hooks"
   },
   "registries": {
-    "@werewolf": "https://werewolf-ui.vercel.app/r/{name}.json"
+    "@werewolf": "https://www.werewolf-ui.dev/r/{name}.json"
   }
 }

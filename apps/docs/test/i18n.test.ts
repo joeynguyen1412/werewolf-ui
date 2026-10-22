@@ -210,8 +210,8 @@ describe("SEO", () => {
     const entries = sitemap()
     expect(entries).toHaveLength(sitePaths().length * 2)
     for (const path of sitePaths()) {
-      const english = entries.find((e) => e.url === `https://werewolf-ui.vercel.app${path === "/" ? "" : path}`)
-      const vietnamese = entries.find((e) => e.url === `https://werewolf-ui.vercel.app/vi${path === "/" ? "" : path}`)
+      const english = entries.find((e) => e.url === `https://www.werewolf-ui.dev${path === "/" ? "" : path}`)
+      const vietnamese = entries.find((e) => e.url === `https://www.werewolf-ui.dev/vi${path === "/" ? "" : path}`)
       expect(english, path).toBeDefined()
       expect(vietnamese, path).toBeDefined()
       expect(english!.alternates).toEqual(vietnamese!.alternates)

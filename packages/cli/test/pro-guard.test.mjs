@@ -59,7 +59,7 @@ test('registry and manifest items marked Pro or under another license fail', asy
 test('components.json may not declare a Pro registry', async () => {
   const hits = await scan(files({
     'components.json': JSON.stringify({ registries: {
-      '@werewolf': 'https://werewolf-ui.vercel.app/r/{name}.json',
+      '@werewolf': 'https://www.werewolf-ui.dev/r/{name}.json',
       '@werewolf-pro': { url: 'https://example.com/r/{name}.json' },
       '@paid': 'https://pro.example.com/r/{name}.json',
     } }),

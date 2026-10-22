@@ -1275,3 +1275,8 @@ Joey asked to build the remaining wave 2 components. Each one has a draft spec, 
 - **ResizablePanels:** `ResizablePanelGroup`, `ResizablePanel` (`defaultSize`, `minSize`, `maxSize` in percent) and `ResizableHandle`, a focusable separator with `aria-valuenow` and the limits of the panel before it. The line is a 1px `color-border` edge with a `size-target-min` hit area; it turns `color-border-control` on hover and `color-focus-ring` while it moves. Arrow keys move it by `keyboardStep` (5 percent), Home and End to the limits, and both keys and drag follow right-to-left. `withHandle` adds a small grip tile. `onLayout` reports the sizes.
 - Spec schema: a new state `dragging`, set as `data-dragging` (SortableList row and handle, ResizablePanels handle). The docs class map reads it on the element itself for the `sortableItem` and `handle` parts.
 - Open for review: the Checklist done color (success text, not accent); SortableList without auto scroll near the list edges and without a FLIP animation for keyboard moves; Navbar menu side (right) and the absence of a `collapsible` panel in ResizablePanels (P2).
+
+## 2026-10-22: Docs and registry origin moves to www.werewolf-ui.dev
+
+- `SITE_URL` (`apps/docs/lib/site-url.mjs`) is now `https://www.werewolf-ui.dev`, the one primary domain of the site (docs, registry and `/pro`). Every published `/r/*.json` dependency URL, the `@werewolf` entry in `components.json`, the sitemap, canonical URLs, `/llms.txt` and the CLI `docs` command follow it. This replaces `werewolf-ui.vercel.app` in the 2026-10-08 registry entry.
+- `werewolf-ui.vercel.app` still serves the same deployment, so links and installs that already use it keep working.

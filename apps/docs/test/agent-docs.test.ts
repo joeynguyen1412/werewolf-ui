@@ -29,7 +29,7 @@ beforeAll(async () => {
     await build({ out: path.join(repoRoot, "dist/tokens") })
 }, 60_000)
 
-const SITE = "https://werewolf-ui.vercel.app"
+const SITE = "https://www.werewolf-ui.dev"
 
 describe("/llms.txt", () => {
   const text = () => llmsTxt()
