@@ -286,6 +286,14 @@ describe("Input with fixed text", () => {
     expect(out).toMatch(/data-slot="input-text"[^>]*class="[^"]*text-text-disabled/)
   })
 
+  test("a number field keeps its arrows and drops the spin-button border", () => {
+    const out = html(<Input type="number" trailingText="kg" defaultValue="12" />)
+    expect(out).toContain('type="number"')
+    expect(out).toContain("&amp;::-webkit-inner-spin-button]:border-0")
+    expect(out).toContain("&amp;::-webkit-outer-spin-button]:border-0")
+    expect(out).toContain("&amp;::-webkit-inner-spin-button]:opacity-100")
+  })
+
   test("without fixed text or an icon, the input stands alone and keeps a passed description", () => {
     const out = html(<Input aria-describedby="hint" />)
     expect(out).toMatch(/^<input [^>]*aria-describedby="hint"/)

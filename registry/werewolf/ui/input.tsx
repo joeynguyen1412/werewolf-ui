@@ -123,6 +123,12 @@ function focusInput(event: React.PointerEvent<HTMLDivElement>) {
   input.focus()
 }
 
+// WebKit paints a bordered box around a number field's arrows on a coarse pointer. Drop that box and keep the arrows.
+const numberSpinClassName = [
+  "[&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:border-0 [&::-webkit-outer-spin-button]:bg-transparent",
+  "[&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:border-0 [&::-webkit-inner-spin-button]:bg-transparent [&::-webkit-inner-spin-button]:opacity-100",
+].join(" ")
+
 function Input({
   className,
   size = "md",
@@ -142,7 +148,7 @@ function Input({
         data-slot="input"
         data-size={size}
         type={type}
-        className={cn(inputVariants({ size }), className)}
+        className={cn(inputVariants({ size }), type === "number" && numberSpinClassName, className)}
         aria-describedby={describedBy}
         {...props}
       />
@@ -184,7 +190,7 @@ function Input({
         data-slot="input"
         data-size={size}
         type={type}
-        className={inputInGroupClassName}
+        className={cn(inputInGroupClassName, type === "number" && numberSpinClassName)}
         aria-describedby={describedByAll || undefined}
         {...props}
       />

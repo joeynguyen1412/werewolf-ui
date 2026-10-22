@@ -24,14 +24,14 @@
     "formatOptions": "Cách hiện giá trị khi field không đang được sửa, và trong aria-valuetext: currency, percent, unit, fraction digits. Khi đang focus, field hiện số thuần đã theo locale."
   },
   "slots": {
-    "leadingText": "Văn bản cố định tùy chọn trước số, chẳng hạn một đơn vị tiền (theo leadingText của Input, đang được lên kế hoạch).",
-    "trailingText": "Đơn vị tùy chọn sau số, chẳng hạn kg."
+    "leadingText": "Văn bản cố định trước số, chẳng hạn một đơn vị tiền. Một đoạn nền lõm sát mép, tách khỏi giá trị bằng một đường border-border, và field được mô tả bởi nó (giống leadingText của Input).",
+    "trailingText": "Văn bản cố định sau số, chẳng hạn kg. Một đoạn nền lõm sát mép, sau các button bước, tách khỏi chúng bằng một đường border-border (giống trailingText của Input)."
   },
   "anatomy": {
     "root": "Group vẽ hộp field: border, nền, các góc, vòng focus thông qua :has(). Các button bước nằm bên trong, ở cuối.",
     "input": "Input văn bản với role spinbutton, font-size-input, chữ số tabular, căn về phía đầu (trái ở LTR, phải ở RTL), với các button bước ở cuối.",
-    "decrement": "Button icon ghost phía dưới của chồng ở cuối (Tabler chevron down, 16px); cái đầu của cặp trên cảm ứng.",
-    "increment": "Button icon ghost phía trên của chồng ở cuối (Tabler chevron up, 16px); cái thứ hai của cặp trên cảm ứng.",
+    "decrement": "Button icon ghost phía dưới của chồng ở cuối giá trị (Tabler chevron down, 16px), ngay trước trailing text nếu có.",
+    "increment": "Button icon ghost phía trên của chồng ở cuối giá trị (Tabler chevron up, 16px), ngay trước trailing text nếu có.",
     "placeholder": "Văn bản placeholder của input, bằng chữ secondary như Input."
   },
   "guidelines": {
@@ -75,7 +75,7 @@
       "Parse: dấu phân cách nhóm và dấu thập phân của locale lấy từ Intl.NumberFormat formatToParts. Dấu phân cách nhóm bị bỏ, dấu thập phân đổi thành dấu chấm, rồi văn bản được parse. Chuỗi không parse được thì đặt trạng thái invalid và không gọi onValueChange.",
       "Xóa field thì gọi onValueChange(null).",
       "Các button bước là button thật, được đặt tên bởi decrementLabel và incrementLabel, disabled tại min và max, bị Tab bỏ qua (tabIndex -1) vì các phím mũi tên thay cho chúng.",
-      "Bố cục: với pointer fine, hai button xếp chồng ở cuối field, increment ở trên. Trên cảm ứng (pointer: coarse) chúng nằm cạnh nhau ở cuối, decrement rồi increment, mỗi cái ít nhất size-target-min (44px), với một vạch color-border ở cạnh đầu của mỗi button để vùng chạm nhìn thấy được.",
+      "Bố cục: hai button xếp chồng ở cuối giá trị, increment ở trên, ngay trước trailing text nếu có, cả với chuột và cảm ứng. Chúng không vẽ border. Trên cảm ứng, cặp button dùng chung một cột size-target-min. Mỗi button chỉ chiếm nửa cột của nó, nên hai chevron không đè lên nhau.",
       "Giữ một button bước thì lặp sau một độ trễ ngắn; thông báo là giá trị cuối, không phải từng bước.",
       "invalid đặt aria-invalid; Field truyền lỗi của nó bằng aria-describedby."
     ]
@@ -89,6 +89,9 @@
     },
     {
       "title": "Tiền tệ"
+    },
+    {
+      "title": "Khối lượng"
     }
   ],
   "usage": {

@@ -1251,3 +1251,11 @@ This entry unlocks the description rewrite. For each component it edits two fiel
 - First visit to `/`: a saved language wins, then a request from Vietnam, then a browser that asks for Vietnamese first; everyone else gets English. Deeper paths keep their language.
 - Account state comes from `/pro/api/auth/get-session` and `/pro/api/access` on the same origin, behind `NEXT_PUBLIC_PRO_ACCOUNTS=1`.
 
+
+
+## 2026-10-22: NumberInput fixed text and step buttons
+
+- NumberInput `leadingText` and `trailingText` use the same sunken segment as Input. The step buttons stack at the end of the value, just before trailing text, on a mouse and on touch.
+- Touch no longer places the buttons side by side and no longer draws a `color-border` divider on them. On a coarse pointer the pair shares one `size-target-min` column. Each button takes only its own half of that column. Button's expanded hit area does not take presses here, so the two chevrons do not cover each other. This replaces the touch layout in the 2026-10-15 NumberInput note.
+- A `type="number"` Input keeps the browser arrows and clears the border WebKit paints around them.
+- A step button disabled at min or max does not put the field in the disabled look. That look follows the `disabled` prop (`data-disabled`). `:has(:disabled)` also matches a step button.
