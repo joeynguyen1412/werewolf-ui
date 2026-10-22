@@ -33,6 +33,27 @@ describe("site footer", () => {
     expect(out).toContain('data-slot="prefs-row"')
   })
 
+  test("a solid card with the tagline, the preferences and the home link", () => {
+    const out = renderToStaticMarkup(<SiteFooter lang="en" />)
+    const card = out.match(/<div data-slot="site-footer-card" class="([^"]*)"/)?.[1] ?? ""
+    for (const name of ["rounded-page", "bg-background-surface", "border-border"]) expect(card, name).toContain(name)
+    expect(out).toContain("Design tokens, components and rules for AI coding agents.")
+    expect(out).toMatch(/<a[^>]*href="\/"[^>]*>.*werewolf-ui<\/a>/s)
+  })
+
+  test("the aurora floor only with the Pro zone, and no text on it", () => {
+    const off = renderToStaticMarkup(<SiteFooter lang="en" />)
+    expect(off).not.toContain("data-aurora")
+    expect(off).not.toContain("data-effect-palette")
+    const on = renderToStaticMarkup(<SiteFooter lang="en" effects />)
+    expect(on).toMatch(/<footer[^>]*data-aurora=""[^>]*data-effect-palette="aurora"/)
+    expect(on).not.toContain("data-grain")
+    const card = on.indexOf('data-slot="site-footer-card"')
+    const afterCard = on.slice(on.lastIndexOf("</div></div></div>"))
+    expect(card).toBeGreaterThan(-1)
+    expect(afterCard).toBe("</div></div></div></footer>")
+  })
+
   test("Vietnamese keeps the prefixes", () => {
     const out = renderToStaticMarkup(<SiteFooter lang="vi" />)
     for (const href of ["/vi/docs/installation", "/vi/components", "/pro/vi", "/vi/features", "/pro/vi/pricing"])

@@ -13,7 +13,6 @@ import { GenericScreen, WerewolfScreen } from "./home/compare-screens"
 import { Hero } from "./home/hero"
 import { InsideBento } from "./home/inside-bento"
 import { ProEffects } from "./home/zone-effects"
-import { ProEffectsPreload } from "./home/zone-effects-preload"
 import { ProScreens } from "./home/zone-screens"
 import { Reveal } from "./home/reveal"
 import { ThemePlayground } from "./home/theme-playground"
@@ -64,8 +63,7 @@ export function HomePage({
   const inline = (text: string) => <Inline text={text} lang={lang} tokenNames={tokenNames} />
   return (
     <main className="flex flex-col pl-safe-left pr-safe-right">
-      <ProEffects enabled={proZone} />
-      <ProEffectsPreload enabled={proZone} />
+      <ProEffects enabled={proZone} stylesheet={false} />
       <Hero lang={lang} copy={c} />
 
       {worksWithEnabled() && (
