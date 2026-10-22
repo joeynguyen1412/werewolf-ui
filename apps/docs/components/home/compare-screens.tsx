@@ -9,7 +9,7 @@ type CardCopy = HomeCopy["demoUi"]["card"]
 
 export function GenericScreen({ copy }: { copy: CardCopy }) {
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-2xs rounded-inner border border-border bg-background-surface p-xs text-sm">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-2xs rounded-container border border-border bg-background-surface p-xs text-sm shadow-low">
       <p className="text-sm text-text-primary">{copy.title}</p>
       <p className="text-sm text-text-primary">{copy.description}</p>
       <label className="text-sm text-text-primary">
@@ -38,7 +38,7 @@ export function GenericScreen({ copy }: { copy: CardCopy }) {
 
 export function WerewolfScreen({ copy }: { copy: CardCopy }) {
   return (
-    <Card className="mx-auto max-w-md">
+    <Card className="mx-auto w-full max-w-md">
       <CardHeader>
         <CardTitle>{copy.title}</CardTitle>
         <CardDescription>{copy.description}</CardDescription>

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { CopyPrompt } from "@/components/home/copy-prompt"
 import { Hero } from "@/components/home/hero"
+import { contrastRatio } from "@/components/home/hero-specimen"
 import { homeCopy } from "@/lib/docs/home"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -26,16 +27,42 @@ describe("hero", () => {
     expect(html).toContain("npx werewolf-ui@latest init")
   })
 
-  test("aurora and grain on the section, beam on the prompt card, decorative tiles are inert", () => {
+  test("aurora and grain on the section, beam on the prompt card, the specimen is decorative and inert", () => {
     expect(html).toMatch(/<section[^>]*data-aurora=""[^>]*data-grain=""/)
     expect(html).toMatch(/data-slot="copy-prompt"[^>]*data-beam=""|data-beam=""[^>]*data-slot="copy-prompt"/)
-    expect(html).toMatch(/<div[^>]*aria-hidden="true"[^>]*inert=""/)
+    expect(html).toMatch(/<div[^>]*data-slot="hero-specimen"[^>]*aria-hidden="true"[^>]*inert=""/)
+    expect(html).not.toContain('data-slot="hero-tile"')
+  })
+
+  test("the H1 uses the display face; the specimen is a real lg Button labelled with its tokens", () => {
+    expect(html).toMatch(/<h1[^>]*class="[^"]*font-display[^"]*text-display-1/)
+    const specimen = html.slice(html.indexOf('data-slot="hero-specimen"'))
+    expect(specimen).toMatch(/<button[^>]*data-slot="button"[^>]*data-size="lg"[^>]*>Save changes<\/button>/)
+    for (const token of ["size-element-lg", "radius-element", "spacing-lg", "text-on-accent", "text-secondary"])
+      expect(specimen, token).toContain(token)
+  })
+
+  test("the aurora floor is only added with the Pro zone", () => {
+    const section = (h: string) => h.match(/<section[^>]*>/)![0]
+    expect(section(html)).toContain("pb-4xl")
+    expect(section(renderToStaticMarkup(<Hero lang="en" copy={homeCopy("en")} floor />))).toContain(
+      "pb-[calc(var(--spacing-5xl)*2)]",
+    )
   })
 
   test("Vietnamese hero", () => {
     const vi_ = renderToStaticMarkup(<Hero lang="vi" copy={homeCopy("vi")} />)
     expect(vi_).toContain('href="/vi/docs/installation"')
     expect(vi_).toContain("có designer")
+    expect(vi_).toContain("Lưu thay đổi")
+  })
+})
+
+describe("specimen contrast", () => {
+  test("matches the WCAG 2 ratios", () => {
+    expect(contrastRatio([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5)
+    expect(contrastRatio([255, 255, 255], [255, 255, 255])).toBe(1)
+    expect(contrastRatio([255, 255, 255], [17, 17, 17])).toBeCloseTo(18.88, 2)
   })
 })
 

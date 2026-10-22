@@ -74,8 +74,30 @@ html[data-theme-dragging] *::after {
   transition: none !important;
 }
 
-@keyframes hero-drift {
-  to {
-    translate: 0 var(--drift, 0);
-  }
+/* Marketing display face (docs/DECISIONS.md 2026-10-22): the homepage H1 and section titles only. Registry
+   components and docs pages keep font-family-sans, so this is a docs site class, not a token. */
+@theme inline {
+  --font-display: var(--next-font-display), var(--font-family-sans);
+}
+
+/* Homepage title sizes. The expanded face is wide, so the steps are a little tighter than the heading scale and
+   the tracking is pulled in. Line height leaves room for stacked Vietnamese marks (Ẩ, Ổ). */
+@utility text-display-1 {
+  font-size: clamp(2.25rem, 1.4rem + 2.8vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-weight: var(--font-weight-semibold);
+}
+
+@utility text-display-2 {
+  font-size: clamp(1.625rem, 1.3rem + 1.3vw, 2.375rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The hero specimen sits on the 4px grid it measures: a dot at every 16px crossing, in the border token. */
+@utility bg-specimen-grid {
+  background-image: radial-gradient(circle at 1px 1px, var(--color-border-strong) 1px, transparent 1.5px);
+  background-size: 16px 16px;
 }

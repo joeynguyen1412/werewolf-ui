@@ -75,9 +75,17 @@ export type HomeCopy = {
     copyFailed: string
     terminal: string
   }
-  tiles: { notifications: string; paid: string; volume: string; revenue: string; save: string; remember: string }
+  specimen: { label: string; button: string; sample: string; note: string; dark: string; light: string }
   worksWith: string
-  intro: { eyebrow: string; title: string; text: string; before: string; after: string; handle: string }
+  intro: {
+    eyebrow: string
+    title: string
+    text: string
+    before: string
+    after: string
+    beforeNotes: string[]
+    afterNotes: string[]
+  }
   inside: {
     eyebrow: string
     title: string
@@ -120,13 +128,13 @@ const copy: Translated<HomeCopy> = {
       copyFailed: "Copy failed. The prompt is selected, press Cmd+C or Ctrl+C.",
       terminal: "Prefer the terminal?",
     },
-    tiles: {
-      notifications: "Email notifications",
-      paid: "Paid",
-      volume: "Volume",
-      revenue: "Revenue",
-      save: "Save",
-      remember: "Remember me",
+    specimen: {
+      label: "Button · size lg",
+      button: "Save changes",
+      sample: "Secondary text on a surface.",
+      note: "Measured on this page",
+      dark: "dark",
+      light: "light",
     },
     worksWith: "Works with Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI and Cline",
     intro: {
@@ -135,7 +143,20 @@ const copy: Translated<HomeCopy> = {
       text: "Left is what your AI ships by default. Right is the same prompt with Werewolf installed. Same app, just with real spacing, real contrast and components that match.",
       before: "Default AI",
       after: "With Werewolf",
-      handle: "Compare the two screens",
+      beforeNotes: [
+        "Title and description share one size and weight.",
+        "Three corner styles in one card.",
+        "Everything sits 4px apart, so nothing groups.",
+        "Save looks the same as Cancel.",
+        "Buttons are shorter than the minimum target.",
+      ],
+      afterNotes: [
+        "Title, description and label step down one type scale.",
+        "One radius per layer: the card, then its controls.",
+        "Spacing tokens group the field and the actions.",
+        "Save is the one raised action, Cancel stays quiet.",
+        "Controls are 32px, 36px on touch, with a 44px touch target.",
+      ],
     },
     inside: {
       eyebrow: "Inside",
@@ -283,13 +304,13 @@ const copy: Translated<HomeCopy> = {
       copyFailed: "Không copy được. Prompt đã được chọn sẵn, nhấn Cmd+C hoặc Ctrl+C.",
       terminal: "Thích dùng terminal?",
     },
-    tiles: {
-      notifications: "Thông báo qua email",
-      paid: "Đã trả",
-      volume: "Âm lượng",
-      revenue: "Doanh thu",
-      save: "Lưu",
-      remember: "Ghi nhớ đăng nhập",
+    specimen: {
+      label: "Button · size lg",
+      button: "Lưu thay đổi",
+      sample: "Chữ phụ trên nền surface.",
+      note: "Đo ngay trên trang này",
+      dark: "tối",
+      light: "sáng",
     },
     worksWith: "Dùng được với Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI và Cline",
     intro: {
@@ -298,7 +319,20 @@ const copy: Translated<HomeCopy> = {
       text: "Bên trái là UI AI tự làm. Bên phải là cùng prompt đó, có cài Werewolf. Vẫn app đó, chỉ là khoảng cách, độ tương phản và component đã khớp nhau.",
       before: "AI tự làm",
       after: "Có Werewolf",
-      handle: "So sánh hai màn hình",
+      beforeNotes: [
+        "Tiêu đề và mô tả cùng cỡ, cùng độ đậm.",
+        "Ba kiểu bo góc trong một thẻ.",
+        "Mọi thứ cách nhau 4px, không có nhóm nào.",
+        "Nút Lưu trông giống hệt nút Hủy.",
+        "Nút thấp hơn vùng chạm tối thiểu.",
+      ],
+      afterNotes: [
+        "Tiêu đề, mô tả và nhãn giảm dần theo một thang chữ.",
+        "Mỗi lớp một bo góc: thẻ, rồi đến control bên trong.",
+        "Token khoảng cách gom ô nhập và các nút thành nhóm.",
+        "Lưu là nút nổi duy nhất, Hủy nằm yên.",
+        "Control cao 32px, 36px trên màn cảm ứng, vùng chạm 44px.",
+      ],
     },
     inside: {
       eyebrow: "Bên trong",
