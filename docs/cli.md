@@ -78,7 +78,7 @@ npx werewolf-ui add button input dialog --yes --json
 npx werewolf-ui add button --overwrite src/components/ui/button.tsx --yes --json
 ```
 
-Options: `--cwd`, `--package-manager`, `--overwrite <component-path>` (repeatable). Requires `init`. Resolves registry dependencies in order, maps imports to the app's compiler aliases, installs missing npm dependencies first, then commits files. Identical files skip. Any differing component file conflicts until its exact path is passed to `--overwrite`. Existing seed and stylesheet bytes are preserved; only a missing generated stylesheet is rebuilt from the current seed.
+Options: `--cwd`, `--package-manager`, `--overwrite <component-path>` (repeatable). Requires `init`. Resolves registry dependencies in order, maps imports to the app's compiler aliases, installs missing npm dependencies first (with npm, as `npm install --no-audit --no-fund`: the CLI does not print installer output, so run `npm audit` yourself), then commits files. Identical files skip. Any differing component file conflicts until its exact path is passed to `--overwrite`. Existing seed and stylesheet bytes are preserved; only a missing generated stylesheet is rebuilt from the current seed.
 
 ### theme
 
