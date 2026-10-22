@@ -22,7 +22,8 @@ for (const manager of ['npm', 'pnpm', 'yarn', 'bun']) {
     const result = await installDependencies({ project: { root: '/consumer with spaces', packageManager: manager },
       specs: ['zod@3.0.0', '@scope/pkg@1.2.3', 'zod@3.0.0'], spawn: runner(calls), platform: 'linux' });
     assert.deepEqual(result.installed, ['@scope/pkg@1.2.3', 'zod@3.0.0']);
-    assert.deepEqual(calls, [[manager, [manager === 'npm' ? 'install' : 'add', '-E', '@scope/pkg@1.2.3', 'zod@3.0.0'],
+    const quiet = manager === 'npm' ? ['--no-audit', '--no-fund'] : [];
+    assert.deepEqual(calls, [[manager, [manager === 'npm' ? 'install' : 'add', '-E', ...quiet, '@scope/pkg@1.2.3', 'zod@3.0.0'],
       { cwd: '/consumer with spaces', shell: false, stdio: ['ignore', 'pipe', 'pipe'] }]]);
   });
 }
@@ -63,7 +64,7 @@ test('empty install does not spawn', async () => {
 test('ranges and exact pins install in separate groups without widening pins', async () => {
   const calls = [];
   await installDependencies({ project: { root: '/app', packageManager: 'npm' }, specs: ['cn@0.4.0', 'example@^1.0.0', 'unversioned'], spawn: runner(calls), platform: 'linux' });
-  assert.deepEqual(calls.map(call => call[1]), [['install', 'example@^1.0.0', 'unversioned'], ['install', '-E', 'cn@0.4.0']]);
+  assert.deepEqual(calls.map(call => call[1]), [['install', '--no-audit', '--no-fund', 'example@^1.0.0', 'unversioned'], ['install', '-E', '--no-audit', '--no-fund', 'cn@0.4.0']]);
 });
 
 test('synchronous runner errors propagate as installation errors', async () => {
@@ -84,7 +85,8 @@ for (const [manager, script] of [['npm', 'node_modules/npm/bin/npm-cli.js'], ['p
     await installDependencies({ project: { root: app.root, packageManager: manager }, specs: ['react@19.0.0'],
       spawn: runner(calls), platform: 'win32', env });
     assert.equal(calls[0][0], process.execPath);
-    assert.deepEqual(calls[0][1], [path.join(app.root, 'bin', script), manager === 'npm' ? 'install' : 'add', '-E', 'react@19.0.0']);
+    const quiet = manager === 'npm' ? ['--no-audit', '--no-fund'] : [];
+    assert.deepEqual(calls[0][1], [path.join(app.root, 'bin', script), manager === 'npm' ? 'install' : 'add', '-E', ...quiet, 'react@19.0.0']);
     assert.equal(calls[0][2].shell, false);
   });
 }

@@ -219,7 +219,7 @@ immediately before each file commit.
 `installDependencies({project,specs,spawn})` sorts and deduplicates specs,
 rejects version conflicts before spawning, preserves exact pins and returns
 `{installed}`. It supports all four adapters through argument arrays with no
-shell. On Windows it locates native executables or resolves standard `.cmd`
+shell. npm installs pass `--no-audit` and `--no-fund`. On Windows it locates native executables or resolves standard `.cmd`
 launchers to their underlying scripts, then invokes Node directly. Unsupported
 custom launchers fail with remediation. Subprocess errors include the exit code
 or signal and up to 8 KiB of trailing stderr, without writing to CLI stdout.

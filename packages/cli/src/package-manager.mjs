@@ -94,7 +94,9 @@ export async function installDependencies({ project, specs, spawn = spawnProcess
   const pinned = installed.filter(spec => semver.valid(spec.slice(spec.lastIndexOf('@') + 1)));
   const ranged = installed.filter(spec => !pinned.includes(spec));
   const operation = project.packageManager === 'npm' ? 'install' : 'add';
-  if (ranged.length) await runInstall(spawn, command, [operation, ...ranged], project.root, project.packageManager);
-  if (pinned.length) await runInstall(spawn, command, [operation, '-E', ...pinned], project.root, project.packageManager);
+  // The bulk advisory request can sit until npm's own timeout and block add.
+  const quiet = project.packageManager === 'npm' ? ['--no-audit', '--no-fund'] : [];
+  if (ranged.length) await runInstall(spawn, command, [operation, ...quiet, ...ranged], project.root, project.packageManager);
+  if (pinned.length) await runInstall(spawn, command, [operation, '-E', ...quiet, ...pinned], project.root, project.packageManager);
   return { installed };
 }
