@@ -10,6 +10,32 @@
   view-transition-name: site-header;
 }
 
+[data-slot="site-header-material"] {
+  background-color: color-mix(in srgb, var(--color-background-material-thin), transparent 45%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-slot="site-header-material"] {
+    background-color: var(--color-background-surface);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-slot="site-header-material"] {
+    background-color: var(--color-background-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-slot="site-header-material"] {
+    background-color: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 @source "../../../registry";
 /* Spec examples render on the component pages, so their classes (w-32, gap-md) must exist even when no component uses them. */
 @source "../../../components";
