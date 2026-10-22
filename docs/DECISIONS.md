@@ -1251,7 +1251,11 @@ This entry unlocks the description rewrite. For each component it edits two fiel
 - First visit to `/`: a saved language wins, then a request from Vietnam, then a browser that asks for Vietnamese first; everyone else gets English. Deeper paths keep their language.
 - Account state comes from `/pro/api/auth/get-session` and `/pro/api/access` on the same origin, behind `NEXT_PUBLIC_PRO_ACCOUNTS=1`.
 
+## 2026-10-21: Shared sign-in and aurora site footer (Joey; pending review)
 
+- Docs and Pro share one origin, so they share one sign-in. The header shows Sign in, or the account menu, whenever the Pro zone is connected (`WEREWOLF_PRO_ORIGIN`). `NEXT_PUBLIC_PRO_ACCOUNTS` is no longer read; this replaces the last line of the homepage redesign entry above. Sign in still goes to `/pro/login?next=<current path>`, and a failed session request still hides the slot.
+- The site footer becomes one solid card (`bg-background-surface`, `radius-page`, `shadow-low`) on a tall aurora floor: the tagline large on the left, the Product, Resources and Legal columns, then the preferences row and the logo link. Content is unchanged.
+- Principle 6 exception widened from the homepage to the site footer on every page: the footer carries `data-aurora` with the `aurora` palette from `/pro/effects.css`. No text sits on the floor and no grain covers the card, so nothing is read over color. The layout now loads the effects stylesheet on every page; the spotlight script stays on the homepage. Without the Pro zone the footer is the same card with no floor.
 
 ## 2026-10-22: NumberInput fixed text and step buttons
 

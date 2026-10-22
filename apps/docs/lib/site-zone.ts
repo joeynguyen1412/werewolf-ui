@@ -8,9 +8,8 @@ export const PRO_SESSION_URL = "/pro/api/auth/get-session"
 export const PRO_ACCESS_URL = "/pro/api/access"
 export const PRO_SIGN_OUT_URL = "/pro/api/auth/sign-out"
 
+// Docs and Pro share one origin, so one session: when /pro is connected the header shows Sign in or the account.
 export const proZoneEnabled = (env: Env = process.env) => Boolean(env.WEREWOLF_PRO_ORIGIN)
-
-export const proAccountsEnabled = (env: Env = process.env) => proZoneEnabled(env) && env.NEXT_PUBLIC_PRO_ACCOUNTS === "1"
 
 export const proHref = (lang: Lang, path: string) => `${proPath(lang)}${path === "/" ? "" : path}`
 

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation"
 import { Geist, JetBrains_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 
+import { ProEffects } from "@/components/home/zone-effects"
+import { ProEffectsPreload } from "@/components/home/zone-effects-preload"
 import { NavPendingProvider } from "@/components/nav-pending"
 import { PrefsSync } from "@/components/prefs-sync"
 import { SiteFooter } from "@/components/site-footer"
@@ -10,7 +12,7 @@ import { SiteHeader } from "@/components/site-header"
 import { getDictionary } from "@/lib/dictionaries"
 import { githubStars } from "@/lib/github-stars"
 import { isLang, locales } from "@/lib/i18n"
-import { proAccountsEnabled } from "@/lib/site-zone"
+import { proZoneEnabled } from "@/lib/site-zone"
 import { searchGroups } from "@/lib/search-groups"
 import { prefsScript } from "@/lib/site-prefs"
 import { SITE_URL } from "@/lib/site-url.mjs"
@@ -49,6 +51,7 @@ export default async function RootLayout({
   if (!isLang(lang)) notFound()
   const dict = getDictionary(lang)
   const stars = await githubStars()
+  const proZone = proZoneEnabled()
   return (
     <html lang={lang} suppressHydrationWarning className={`${geist.variable} ${mono.variable}`}>
       <head>
@@ -56,6 +59,8 @@ export default async function RootLayout({
       </head>
       <body>
         <PrefsSync lang={lang} />
+        <ProEffectsPreload enabled={proZone} />
+        <ProEffects enabled={proZone} spotlight={false} />
         <a
           href="#content"
           className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-sm focus-visible:left-sm focus-visible:z-tooltip focus-visible:rounded-element focus-visible:bg-background-raised focus-visible:px-md focus-visible:py-sm focus-visible:focus-ring"
@@ -68,14 +73,14 @@ export default async function RootLayout({
             <SiteHeader
               lang={lang}
               searchGroups={searchGroups(lang, dict)}
-              proAccounts={proAccountsEnabled()}
+              proAccounts={proZone}
               stars={stars}
             />
             {/* Pages render their own <main>; this wrapper is only the skip-link target. */}
             <div id="content" tabIndex={-1} className="flex-1 outline-hidden">
               {children}
             </div>
-            <SiteFooter lang={lang} />
+            <SiteFooter lang={lang} effects={proZone} />
           </NavPendingProvider>
         </div>
         <Analytics />

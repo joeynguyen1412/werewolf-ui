@@ -71,7 +71,7 @@ sequenceDiagram
   end
 ```
 
-- Enabled only when `NEXT_PUBLIC_PRO_ACCOUNTS=1` and `WEREWOLF_PRO_ORIGIN` are set in the docs project. Otherwise the account slot renders nothing, as the Pro header does today.
+- Enabled whenever `WEREWOLF_PRO_ORIGIN` is set in the docs project: docs and Pro share one origin, so they share one sign-in (2026-10-21, replaces the `NEXT_PUBLIC_PRO_ACCOUNTS` flag). Otherwise the account slot renders nothing.
 - The slot reserves its width while pending so the row does not shift.
 - Sign out calls `POST /pro/api/auth/sign-out`, then refreshes the page.
 - `/pro/login` must accept a `next` path and return to it after sign-in, limited to same-origin paths (open-redirect guard). This is a Pro change.
@@ -92,6 +92,19 @@ The header is slot-based in `apps/docs/components/site-header.tsx` (one file, no
 
 - Docs, components and the Pro library sidebar gain a `SidebarFooter` with the mode switch, the Theme button (opens the existing Theme panel: accent, gray tint, radius, copy command; anchored to the right of the sidebar, to the top inside the mobile sheet) and the language switch.
 - New site footer on every page (both zones): Product (Docs, Components, Pro, Features), Resources (Installation, `/llms.txt`, GitHub, npm), Legal (MIT license, Pro terms on `/pro`), plus a compact row with mode, Theme and language. Pages without a sidebar (homepage, Pro account pages, `/features`) rely on it.
+- Footer layout (2026-10-21): one solid card inset from the edges, the tagline large on the left, the three columns on the right, the preferences row and the logo link along the bottom. With the Pro zone the footer carries `data-aurora` (`aurora` palette) and a tall empty floor below the card; no text sits on the floor. The layout loads `/pro/effects.css` on every page for it.
+
+```
+┌ footer (aurora floor with the Pro zone) ────────────────────────┐
+│ ┌ card ───────────────────────────────────────────────────────┐ │
+│ │ Design tokens, components      Product  Resources  Legal    │ │
+│ │ and rules for AI coding agents. Docs    Installation MIT    │ │
+│ │                                 ...                         │ │
+│ │ [mode] [theme] [EN|VI]                      [logo] werewolf │ │
+│ └─────────────────────────────────────────────────────────────┘ │
+│                         (aurora, no text)                       │
+└─────────────────────────────────────────────────────────────────┘
+```
 - Choices stay in `werewolf-docs-prefs` and the language cookie, which both zones already share.
 
 ## Language on first visit
