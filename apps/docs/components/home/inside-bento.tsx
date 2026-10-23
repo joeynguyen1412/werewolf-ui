@@ -2,13 +2,9 @@ import * as React from "react"
 import { IconCheck } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import { Badge } from "@/registry/werewolf/ui/badge"
-import { Button } from "@/registry/werewolf/ui/button"
-import { Checkbox } from "@/registry/werewolf/ui/checkbox"
-import { Switch } from "@/registry/werewolf/ui/switch"
-import { Inline } from "@/components/doc-view"
 import { INIT_COMMAND, type HomeCopy, type InsideId } from "@/lib/docs/home"
 import type { Lang } from "@/lib/i18n"
+import { ComponentsMarquee } from "./components-marquee"
 import { DocsLangDemo } from "./docs-lang-demo"
 import { Reveal } from "./reveal"
 import { TokensModeDemo } from "./tokens-mode-demo"
@@ -21,19 +17,6 @@ const WIDE_CELL: Partial<Record<InsideId, string>> = {
 }
 
 const MONO_BLOCK = "rounded-element bg-background-page p-md font-mono text-sm text-text-primary"
-
-function ComponentsDemo({ copy }: { copy: HomeCopy["inside"] }) {
-  return (
-    <div className="flex flex-wrap items-center gap-md">
-      <Button variant="secondary" size="sm">
-        {copy.demo.button}
-      </Button>
-      <Switch size="sm" label={copy.demo.switch} defaultChecked />
-      <Checkbox defaultChecked aria-label={copy.demo.checkbox} />
-      <Badge variant="success">MIT</Badge>
-    </div>
-  )
-}
 
 function CliDemo({ copy }: { copy: HomeCopy["inside"] }) {
   return (
@@ -88,18 +71,10 @@ function McpDemo({ copy }: { copy: HomeCopy["inside"] }) {
   )
 }
 
-export function InsideBento({
-  lang,
-  copy,
-  tokenNames,
-}: {
-  lang: Lang
-  copy: HomeCopy["inside"]
-  tokenNames: ReadonlySet<string>
-}) {
+export function InsideBento({ lang, copy }: { lang: Lang; copy: HomeCopy["inside"] }) {
   const demos: Record<InsideId, React.ReactNode> = {
     tokens: <TokensModeDemo copy={copy} />,
-    components: <ComponentsDemo copy={copy} />,
+    components: <ComponentsMarquee copy={copy.demo} />,
     cli: <CliDemo copy={copy} />,
     rules: <RulesDemo copy={copy} />,
     mcp: <McpDemo copy={copy} />,
@@ -114,17 +89,18 @@ export function InsideBento({
           data-track-spotlight=""
           data-cell={card.id}
           className={cn(
-            "relative flex flex-col gap-md overflow-clip rounded-container border border-border bg-background-surface p-lg",
+            // Each feature is its own framed cell. Inside it the demos are plain fills, never a second framed box.
+            "group/cell relative flex min-w-0 flex-col gap-md overflow-clip rounded-container border border-border bg-background-surface p-lg",
             WIDE_CELL[card.id],
+            card.id === "components" && "min-h-72",
           )}
         >
-          <div className="relative flex flex-col gap-xs">
-            <h3 className="text-md font-medium text-text-primary">{card.title}</h3>
-            <p className="text-sm text-text-secondary">
-              <Inline text={card.text} lang={lang} tokenNames={tokenNames} />
-            </p>
-          </div>
-          <div className="relative mt-auto">{demos[card.id]}</div>
+          {/* Title and demo only: the demo shows what the line said. The line stays in the Markdown version. The
+              Components rows sit behind the title (rendered first), every other demo sits under it. */}
+          {card.id === "components" && demos.components}
+          {/* self-start: the title is only as wide as its text, so it never covers the Components pause button. */}
+          <h3 className="relative self-start text-md font-medium text-text-primary">{card.title}</h3>
+          {card.id !== "components" && <div className="relative">{demos[card.id]}</div>}
         </li>
       ))}
     </ul>

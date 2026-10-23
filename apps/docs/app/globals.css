@@ -87,17 +87,58 @@ html[data-theme-dragging] *::after {
   line-height: 1.08;
   letter-spacing: -0.035em;
   font-weight: var(--font-weight-semibold);
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 @utility text-display-2 {
-  font-size: clamp(1.625rem, 1.3rem + 1.3vw, 2.375rem);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
   font-weight: var(--font-weight-semibold);
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 /* The hero specimen sits on the 4px grid it measures: a dot at every 16px crossing, in the border token. */
 @utility bg-specimen-grid {
   background-image: radial-gradient(circle at 1px 1px, var(--color-border-strong) 1px, transparent 1.5px);
   background-size: 16px 16px;
+}
+
+/* Homepage Components cell: a row of components drifting sideways in a loop. One loop is 15 times the loop token
+   (30s at 2s), slow enough to read. Transform only; still under reduced motion. */
+@keyframes home-marquee {
+  to {
+    translate: -50% 0;
+  }
+}
+
+@utility animate-marquee {
+  animation: home-marquee calc(var(--duration-loop) * 15) linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* The cell's own surface at the top, clear by the bottom, so the title reads over the moving rows. */
+@utility fade-surface-down {
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-background-surface) 0%,
+    var(--color-background-surface) 22%,
+    transparent 70%
+  );
+}
+
+/* Soft left and right ends for the moving rows. A mask reads only alpha, so any opaque token works as the ink. */
+@utility mask-fade-x {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--color-text-primary) 8%,
+    var(--color-text-primary) 92%,
+    transparent
+  );
 }

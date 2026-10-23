@@ -61,11 +61,11 @@ type DemoUi = {
 }
 
 export type HomeCopy = {
-  eyebrow: string
   h1: { before: string; shimmer: string; after: string }
   subhead: string
   primary: string
   secondary: string
+  setup: { title: string }
   prompt: {
     lead: string
     agentsLabel: string
@@ -78,7 +78,6 @@ export type HomeCopy = {
   specimen: { label: string; button: string; sample: string; note: string; dark: string; light: string }
   worksWith: string
   intro: {
-    eyebrow: string
     title: string
     text: string
     before: string
@@ -87,18 +86,32 @@ export type HomeCopy = {
     afterNotes: string[]
   }
   inside: {
-    eyebrow: string
     title: string
     cards: { id: InsideId; title: string; text: string }[]
     cli: { done: string[] }
     rules: string[]
     mcp: { call: string; reply: string }
     docsSample: { en: string; vi: string }
-    demo: { button: string; switch: string; checkbox: string; language: string; mode: string; dark: string; light: string }
+    demo: {
+      button: string
+      switch: string
+      checkbox: string
+      language: string
+      mode: string
+      dark: string
+      light: string
+      invite: string
+      done: string
+      fresh: string
+      due: string
+      search: string
+      progress: string
+      pause: string
+      play: string
+    }
   }
-  playground: { eyebrow: string; title: string; text: string }
+  playground: { title: string; text: string }
   pro: {
-    eyebrow: string
     title: string
     text: string
     cta: string
@@ -106,19 +119,19 @@ export type HomeCopy = {
     fallback: string
     screens: Record<ProScreen, string>
   }
-  guides: { eyebrow: string; title: string; cards: { title: string; text: string; href: string }[] }
-  faq: { eyebrow: string; title: string; items: { q: string; a: string }[] }
+  guides: { title: string; cards: { title: string; text: string; href: string }[] }
+  faq: { title: string; items: { q: string; a: string }[] }
   banner: { cta: string }
   demoUi: DemoUi
 }
 
 const copy: Translated<HomeCopy> = {
   en: {
-    eyebrow: "Open source · MIT",
     h1: { before: "Ship apps that look ", shimmer: "designed", after: " from the first prompt." },
     subhead: "Your AI writes the code. Werewolf makes it look right.",
     primary: "Get Started",
     secondary: "Browse components",
+    setup: { title: "Set it up from your agent" },
     prompt: {
       lead: "Paste this into your coding agent. It sets everything up.",
       agentsLabel: "Your coding agent",
@@ -129,7 +142,7 @@ const copy: Translated<HomeCopy> = {
       terminal: "Prefer the terminal?",
     },
     specimen: {
-      label: "Button · size lg",
+      label: "Button, size lg",
       button: "Save changes",
       sample: "Secondary text on a surface.",
       note: "Measured on this page",
@@ -138,7 +151,6 @@ const copy: Translated<HomeCopy> = {
     },
     worksWith: "Works with Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI and Cline",
     intro: {
-      eyebrow: "Compare",
       title: "Same prompt. Different result.",
       text: "Left is what your AI ships by default. Right is the same prompt with Werewolf installed. Same app, just with real spacing, real contrast and components that match.",
       before: "Default AI",
@@ -146,43 +158,38 @@ const copy: Translated<HomeCopy> = {
       beforeNotes: [
         "Title and description share one size and weight.",
         "Three corner styles in one card.",
-        "Everything sits 4px apart, so nothing groups.",
         "Save looks the same as Cancel.",
-        "Buttons are shorter than the minimum target.",
       ],
       afterNotes: [
         "Title, description and label step down one type scale.",
         "One radius per layer: the card, then its controls.",
-        "Spacing tokens group the field and the actions.",
         "Save is the one raised action, Cancel stays quiet.",
-        "Controls are 32px, 36px on touch, with a 44px touch target.",
       ],
     },
     inside: {
-      eyebrow: "Inside",
       title: "What's in the box",
       cards: [
         {
           id: "tokens",
           title: "Tokens",
-          text: "Color, radius and spacing by role, so changing a theme doesn't break anything.",
+          text: "Color, radius and spacing by role, so a new theme breaks nothing.",
         },
         {
           id: "components",
           title: "Components",
-          text: "React + Tailwind v4, copied into your project. You own the code.",
+          text: "React and Tailwind v4, copied into your project.",
         },
-        { id: "cli", title: "CLI", text: "One command sets up tokens and agent rules." },
+        { id: "cli", title: "CLI", text: "One command sets up tokens and rules." },
         {
           id: "rules",
           title: "Agent rules",
-          text: "`init` writes rules your coding agent reads before it touches UI.",
+          text: "Rules your agent reads before it touches UI.",
         },
-        { id: "mcp", title: "MCP", text: "Your agent looks up the right component instead of guessing." },
+        { id: "mcp", title: "MCP", text: "Your agent looks components up instead of guessing." },
         {
           id: "docs",
           title: "Bilingual docs",
-          text: "English and Vietnamese, written so both people and AI can read them.",
+          text: "English and Vietnamese, for people and for AI.",
         },
       ],
       cli: { done: ["Tokens ready", "Agent rules written", "Components can be added"] },
@@ -201,15 +208,21 @@ const copy: Translated<HomeCopy> = {
         mode: "Sample mode",
         dark: "Dark",
         light: "Light",
+        invite: "Invite",
+        done: "Done",
+        fresh: "New",
+        due: "Due",
+        search: "Search",
+        progress: "Upload",
+        pause: "Pause the moving components",
+        play: "Play the moving components",
       },
     },
     playground: {
-      eyebrow: "Theme",
       title: "Try a theme on this page",
       text: "Pick a mode, or open Customize for accent, gray tint and radius. The screen below, and the whole site, follow.",
     },
     pro: {
-      eyebrow: "Pro",
       title: "Whole screens, built from the same parts",
       text: "Dashboards made only from Werewolf components and tokens, part of the Pro pre-sale. Each one follows the theme you pick here.",
       cta: "Explore Pro",
@@ -223,7 +236,6 @@ const copy: Translated<HomeCopy> = {
       },
     },
     guides: {
-      eyebrow: "Guides",
       title: "Start here",
       cards: [
         { title: "Installation", text: "Add Werewolf to a new or existing project.", href: "/docs/installation" },
@@ -236,7 +248,6 @@ const copy: Translated<HomeCopy> = {
       ],
     },
     faq: {
-      eyebrow: "FAQ",
       title: "Questions",
       items: [
         {
@@ -290,11 +301,11 @@ const copy: Translated<HomeCopy> = {
     },
   },
   vi: {
-    eyebrow: "Mã nguồn mở · MIT",
     h1: { before: "Ship app nhìn như ", shimmer: "có designer", after: ", ngay từ prompt đầu tiên." },
     subhead: "AI viết code, Werewolf lo phần đẹp.",
     primary: "Bắt đầu",
     secondary: "Xem components",
+    setup: { title: "Cài đặt ngay trong agent của bạn" },
     prompt: {
       lead: "Dán đoạn này vào AI agent bạn đang dùng. Nó tự cài phần còn lại.",
       agentsLabel: "AI agent của bạn",
@@ -305,7 +316,7 @@ const copy: Translated<HomeCopy> = {
       terminal: "Thích dùng terminal?",
     },
     specimen: {
-      label: "Button · size lg",
+      label: "Button, size lg",
       button: "Lưu thay đổi",
       sample: "Chữ phụ trên nền surface.",
       note: "Đo ngay trên trang này",
@@ -314,7 +325,6 @@ const copy: Translated<HomeCopy> = {
     },
     worksWith: "Dùng được với Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI và Cline",
     intro: {
-      eyebrow: "So sánh",
       title: "Cùng một prompt, khác hẳn kết quả.",
       text: "Bên trái là UI AI tự làm. Bên phải là cùng prompt đó, có cài Werewolf. Vẫn app đó, chỉ là khoảng cách, độ tương phản và component đã khớp nhau.",
       before: "AI tự làm",
@@ -322,28 +332,23 @@ const copy: Translated<HomeCopy> = {
       beforeNotes: [
         "Tiêu đề và mô tả cùng cỡ, cùng độ đậm.",
         "Ba kiểu bo góc trong một thẻ.",
-        "Mọi thứ cách nhau 4px, không có nhóm nào.",
         "Nút Lưu trông giống hệt nút Hủy.",
-        "Nút thấp hơn vùng chạm tối thiểu.",
       ],
       afterNotes: [
         "Tiêu đề, mô tả và nhãn giảm dần theo một thang chữ.",
         "Mỗi lớp một bo góc: thẻ, rồi đến control bên trong.",
-        "Token khoảng cách gom ô nhập và các nút thành nhóm.",
         "Lưu là nút nổi duy nhất, Hủy nằm yên.",
-        "Control cao 32px, 36px trên màn cảm ứng, vùng chạm 44px.",
       ],
     },
     inside: {
-      eyebrow: "Bên trong",
       title: "Có gì bên trong",
       cards: [
-        { id: "tokens", title: "Tokens", text: "Màu, bo góc, khoảng cách đặt theo vai trò, đổi theme không vỡ." },
-        { id: "components", title: "Components", text: "React và Tailwind v4, copy thẳng vào dự án, code là của bạn." },
-        { id: "cli", title: "CLI", text: "Một lệnh là có token và rule cho agent." },
-        { id: "rules", title: "Agent rules", text: "`init` ghi rule để agent đọc trước khi động vào UI." },
+        { id: "tokens", title: "Tokens", text: "Màu, bo góc, khoảng cách theo vai trò, đổi theme không vỡ." },
+        { id: "components", title: "Components", text: "React và Tailwind v4, copy thẳng vào dự án." },
+        { id: "cli", title: "CLI", text: "Một lệnh là có token và rule." },
+        { id: "rules", title: "Agent rules", text: "Rule agent đọc trước khi động vào UI." },
         { id: "mcp", title: "MCP", text: "Agent tra đúng component thay vì đoán." },
-        { id: "docs", title: "Docs song ngữ", text: "Docs tiếng Anh và tiếng Việt, người đọc được, AI cũng đọc được." },
+        { id: "docs", title: "Docs song ngữ", text: "Tiếng Anh và tiếng Việt, cho người và cho AI." },
       ],
       cli: { done: ["Token đã sẵn sàng", "Đã ghi rule cho agent", "Có thể thêm component"] },
       rules: ["Dùng alias token. Không hardcode màu.", "Mỗi vùng chọn một size.", "Hover và pressed là lớp phủ."],
@@ -357,15 +362,21 @@ const copy: Translated<HomeCopy> = {
         mode: "Chế độ mẫu",
         dark: "Tối",
         light: "Sáng",
+        invite: "Mời",
+        done: "Xong",
+        fresh: "Mới",
+        due: "Đến hạn",
+        search: "Tìm kiếm",
+        progress: "Tải lên",
+        pause: "Dừng dải component đang chạy",
+        play: "Chạy lại dải component",
       },
     },
     playground: {
-      eyebrow: "Theme",
       title: "Thử theme ngay trên trang này",
       text: "Chọn chế độ sáng tối, hoặc mở Tùy chỉnh để đổi accent, độ ám xám và bo góc. Màn hình bên dưới, và cả trang, đổi theo.",
     },
     pro: {
-      eyebrow: "Pro",
       title: "Màn hình hoàn chỉnh, ghép từ cùng bộ component",
       text: "Dashboard làm hoàn toàn từ component và token của Werewolf, thuộc đợt mở bán trước của Pro. Mỗi màn hình theo đúng theme bạn chọn ở đây.",
       cta: "Xem Pro",
@@ -379,7 +390,6 @@ const copy: Translated<HomeCopy> = {
       },
     },
     guides: {
-      eyebrow: "Hướng dẫn",
       title: "Bắt đầu từ đây",
       cards: [
         { title: "Cài đặt", text: "Thêm Werewolf vào dự án mới hoặc dự án đang có.", href: "/docs/installation" },
@@ -388,7 +398,6 @@ const copy: Translated<HomeCopy> = {
       ],
     },
     faq: {
-      eyebrow: "FAQ",
       title: "Câu hỏi",
       items: [
         {

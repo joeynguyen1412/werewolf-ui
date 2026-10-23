@@ -14,7 +14,7 @@ import { homeCopy } from "@/lib/docs/home"
 describe("hero", () => {
   const html = renderToStaticMarkup(<Hero lang="en" copy={homeCopy("en")} />)
 
-  test("one h1 with the shimmer phrase, the subhead and both calls to action", () => {
+  test("one h1 with the shimmer phrase, the subhead and both calls to action, nothing else in text", () => {
     expect(html.match(/<h1/g)).toHaveLength(1)
     expect(html).toMatch(
       /<h1[^>]*>Ship apps that look <span data-shimmer="">designed<\/span> from the first prompt\.<\/h1>/,
@@ -24,12 +24,16 @@ describe("hero", () => {
       /<a[^>]*href="\/docs\/installation"[^>]*data-glow=""[^>]*>Get Started<\/a>|<a[^>]*data-glow=""[^>]*href="\/docs\/installation"[^>]*>Get Started<\/a>/,
     )
     expect(html).toMatch(/<a[^>]*href="\/components"[^>]*>Browse components<\/a>/)
-    expect(html).toContain("npx werewolf-ui@latest init")
+    // The copy-prompt and the terminal line moved to the setup section; the badge (a meta pill) is gone.
+    expect(html).not.toContain('data-slot="copy-prompt"')
+    expect(html).not.toContain("npx werewolf-ui@latest init")
+    expect(html).not.toContain('data-slot="badge"')
   })
 
-  test("aurora and grain on the section, beam on the prompt card, the specimen is decorative and inert", () => {
-    expect(html).toMatch(/<section[^>]*data-aurora=""[^>]*data-grain=""/)
-    expect(html).toMatch(/data-slot="copy-prompt"[^>]*data-beam=""|data-beam=""[^>]*data-slot="copy-prompt"/)
+  test("the hero is one inset, rounded panel carrying the aurora and grain; the specimen is decorative and inert", () => {
+    expect(html).toMatch(/<section[^>]*class="p-sm md:p-lg lg:p-xl"/)
+    expect(html).toMatch(/<div data-slot="hero-panel" data-aurora="" data-grain=""[^>]*class="[^"]*rounded-page/)
+    expect(html).toMatch(/data-slot="hero-panel"[^>]*lg:min-h-\[calc\(100dvh-/)
     expect(html).toMatch(/<div[^>]*data-slot="hero-specimen"[^>]*aria-hidden="true"[^>]*inert=""/)
     expect(html).not.toContain('data-slot="hero-tile"')
   })
@@ -43,9 +47,9 @@ describe("hero", () => {
   })
 
   test("the aurora floor is only added with the Pro zone", () => {
-    const section = (h: string) => h.match(/<section[^>]*>/)![0]
-    expect(section(html)).toContain("pb-4xl")
-    expect(section(renderToStaticMarkup(<Hero lang="en" copy={homeCopy("en")} floor />))).toContain(
+    const inner = (h: string) => h.slice(h.indexOf('data-slot="hero-panel"')).match(/<div class="[^"]*"/g)![0]
+    expect(inner(html)).toContain("pb-4xl")
+    expect(inner(renderToStaticMarkup(<Hero lang="en" copy={homeCopy("en")} floor />))).toContain(
       "pb-[calc(var(--spacing-5xl)*2)]",
     )
   })
