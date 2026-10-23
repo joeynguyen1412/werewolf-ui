@@ -92,13 +92,14 @@ export function InsideBento({ lang, copy }: { lang: Lang; copy: HomeCopy["inside
             // Each feature is its own framed cell. Inside it the demos are plain fills, never a second framed box.
             "group/cell relative flex min-w-0 flex-col gap-md overflow-clip rounded-container border border-border bg-background-surface p-lg",
             WIDE_CELL[card.id],
-            card.id === "components" && "min-h-56",
+            card.id === "components" && "min-h-72",
           )}
         >
           {/* Title and demo only: the demo shows what the line said. The line stays in the Markdown version. The
               Components rows sit behind the title (rendered first), every other demo sits under it. */}
           {card.id === "components" && demos.components}
-          <h3 className="relative text-md font-medium text-text-primary">{card.title}</h3>
+          {/* self-start: the title is only as wide as its text, so it never covers the Components pause button. */}
+          <h3 className="relative self-start text-md font-medium text-text-primary">{card.title}</h3>
           {card.id !== "components" && <div className="relative">{demos[card.id]}</div>}
         </li>
       ))}
