@@ -63,17 +63,9 @@ function ExplorePro({ lang, copy }: { lang: Lang; copy: HomeCopy["pro"] }) {
   )
 }
 
+// The tab row of the live frame. No drawn window controls: the frame holds real screens, it does not imitate a browser.
 function FrameBar({ children }: { children?: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-md overflow-x-auto border-b border-border px-md py-sm">
-      <span aria-hidden className="flex gap-xs">
-        <span className="size-2 rounded-full bg-background-raised" />
-        <span className="size-2 rounded-full bg-background-raised" />
-        <span className="size-2 rounded-full bg-background-raised" />
-      </span>
-      {children}
-    </div>
-  )
+  return <div className="flex items-center gap-md overflow-x-auto border-b border-border px-md py-sm">{children}</div>
 }
 
 function FramePlaceholder({ title }: { title: string }) {
@@ -138,31 +130,23 @@ export function ProScreens({ lang, enabled, copy }: { lang: Lang; enabled: boole
   const mounted = useMounted()
   const [failed, setFailed] = React.useState<ReadonlySet<ProScreen>>(() => new Set())
 
-  // Without the Pro zone: the same browser frame, sized to its content, listing the screens and linking to Pro.
+  // Without the Pro zone: the four screens as a set, then the fallback line and Explore Pro. No empty frame.
   if (!enabled)
     return (
-      <div data-slot="pro-screens" className="flex flex-col items-start gap-md">
-        <div
-          data-slot="pro-screens-frame"
-          className="w-full rounded-container border border-border bg-background-surface shadow-med"
-        >
-          <FrameBar />
-          <div className="flex flex-col gap-lg p-lg md:p-xl">
-            <ul className="grid gap-sm sm:grid-cols-2">
-              {PRO_SCREENS.map((screen) => (
-                <li
-                  key={screen}
-                  className="rounded-element border border-border bg-background-page bg-specimen-grid px-md py-lg text-md font-medium text-text-primary"
-                >
-                  {copy.screens[screen]}
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap items-center justify-between gap-md">
-              <p className="text-sm text-text-secondary">{copy.fallback}</p>
-              <ExplorePro lang={lang} copy={copy} />
-            </div>
-          </div>
+      <div data-slot="pro-screens" className="flex flex-col gap-xl">
+        <ul className="grid gap-md sm:grid-cols-2">
+          {PRO_SCREENS.map((screen) => (
+            <li
+              key={screen}
+              className="rounded-container border border-border bg-background-surface px-lg py-xl text-md font-medium text-text-primary"
+            >
+              {copy.screens[screen]}
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap items-center justify-between gap-md">
+          <p className="text-sm text-text-secondary">{copy.fallback}</p>
+          <ExplorePro lang={lang} copy={copy} />
         </div>
       </div>
     )

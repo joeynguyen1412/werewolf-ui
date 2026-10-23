@@ -87,13 +87,17 @@ html[data-theme-dragging] *::after {
   line-height: 1.08;
   letter-spacing: -0.035em;
   font-weight: var(--font-weight-semibold);
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 @utility text-display-2 {
-  font-size: clamp(1.625rem, 1.3rem + 1.3vw, 2.375rem);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
   font-weight: var(--font-weight-semibold);
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 /* The hero specimen sits on the 4px grid it measures: a dot at every 16px crossing, in the border token. */

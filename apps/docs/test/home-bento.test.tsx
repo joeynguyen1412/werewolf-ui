@@ -6,13 +6,12 @@ import { describe, expect, test } from "vitest"
 
 import { InsideBento } from "@/components/home/inside-bento"
 import { TokensModeDemo } from "@/components/home/tokens-mode-demo"
-import { tokenNames } from "@/lib/docs"
 import { homeCopy } from "@/lib/docs/home"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 describe("what's in the box", () => {
-  const html = renderToStaticMarkup(<InsideBento lang="en" copy={homeCopy("en").inside} tokenNames={tokenNames()} />)
+  const html = renderToStaticMarkup(<InsideBento lang="en" copy={homeCopy("en").inside} />)
 
   test("six cells in plan order, each a spotlight that tracks the pointer", () => {
     const titles = [...html.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map((m) => m[1])
@@ -54,7 +53,7 @@ describe("what's in the box", () => {
   })
 
   test("the Vietnamese page starts the language demo in Vietnamese", () => {
-    const vi = renderToStaticMarkup(<InsideBento lang="vi" copy={homeCopy("vi").inside} tokenNames={tokenNames()} />)
+    const vi = renderToStaticMarkup(<InsideBento lang="vi" copy={homeCopy("vi").inside} />)
     expect(vi).toContain("Docs song ngữ")
     expect(vi).toContain('<p lang="vi" aria-live="polite"')
     expect(vi).toContain('aria-label="Ngôn ngữ mẫu"')

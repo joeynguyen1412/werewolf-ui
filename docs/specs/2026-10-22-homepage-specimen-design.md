@@ -68,6 +68,34 @@ The browser frame of the live section (three dots, then content), sized to its c
 
 The H1 again in `text-display-1`, then Get Started. The aurora floor below it is added only with the Pro zone.
 
+## 2026-10-23 audit pass
+
+Supersedes the hero diagram and the section notes above where they differ (docs/DECISIONS.md, 2026-10-23).
+
+```
+┌ page ────────────────────────────────────────────────────────────────────┐
+│ header                                                                   │
+│ ┌ hero panel: surface, border, radius-page, shadow-low, inset 24px ────┐ │
+│ │  Ship apps that look            . . . . . . . . . . . . . . . . . .  │ │
+│ │  designed from the               w 125  px 16  spacing-lg            │ │
+│ │  first prompt.   (display-1)     h 36 [ Save changes ] r 8           │ │
+│ │  Your AI writes the code. ...    18.1:1 ✓ AA text-on-accent          │ │
+│ │  [Get Started] [Browse components]                                   │ │
+│ └──────────────────────────────────────────────────────────────────────┘ │
+│  Set it up from your agent        ┌ copy-prompt (beam) ──────────────┐   │
+│  Paste this into your coding ...  │ Your coding agent  [Cursor] ...  │   │
+│  Prefer the terminal? npx ...     └──────────────────────────────────┘   │
+│  (whitespace only between sections, no rules, no eyebrows)               │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+- Order: hero panel, setup, compare, what's in the box, theme, Pro, FAQ, closing banner. The guides section is gone from the page and stays in the Markdown version.
+- The panel is inset `spacing-sm` on phones, `spacing-lg` from `md` and `spacing-xl` (24px) from `lg`, where it fills the screen under the header (`100dvh` minus the header and both insets) and centers its content. With the Pro zone the content keeps the empty aurora floor inside the panel.
+- The specimen has no frame of its own inside the panel: the dot grid marks its area. Annotation parts are separated by space, never by middle dots.
+- Sections: `py-4xl`, the first one `pt-5xl`; heads `font-display text-display-2` (28px to 48px) with `text-pretty`; `split` sections (setup, FAQ) put the head in a 2 to 3 column split from `lg`.
+- No containers inside containers: the compare screens, the theme demo cards and the bento demos sit on the page. The live Pro frame keeps its tab row but no drawn window dots; without the zone the four screen names are a two by two set with the fallback line and Explore Pro.
+- Words: about 80 per screen at 1440. Compare keeps three notes per side; the bento shows each feature's title and demo, its line only in the Markdown version.
+
 ## Out of scope
 
 - A new logo or mascot (moon imagery is allowed; needs its own proposal).

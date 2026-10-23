@@ -6,7 +6,6 @@ import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Switch } from "@/registry/werewolf/ui/switch"
-import { Inline } from "@/components/doc-view"
 import { INIT_COMMAND, type HomeCopy, type InsideId } from "@/lib/docs/home"
 import type { Lang } from "@/lib/i18n"
 import { DocsLangDemo } from "./docs-lang-demo"
@@ -88,15 +87,7 @@ function McpDemo({ copy }: { copy: HomeCopy["inside"] }) {
   )
 }
 
-export function InsideBento({
-  lang,
-  copy,
-  tokenNames,
-}: {
-  lang: Lang
-  copy: HomeCopy["inside"]
-  tokenNames: ReadonlySet<string>
-}) {
+export function InsideBento({ lang, copy }: { lang: Lang; copy: HomeCopy["inside"] }) {
   const demos: Record<InsideId, React.ReactNode> = {
     tokens: <TokensModeDemo copy={copy} />,
     components: <ComponentsDemo copy={copy} />,
@@ -106,7 +97,7 @@ export function InsideBento({
     docs: <DocsLangDemo lang={lang} copy={copy} />,
   }
   return (
-    <ul className="grid gap-lg md:grid-cols-3">
+    <ul className="grid gap-x-2xl gap-y-3xl md:grid-cols-3">
       {copy.cards.map((card) => (
         <li
           key={card.id}
@@ -114,17 +105,13 @@ export function InsideBento({
           data-track-spotlight=""
           data-cell={card.id}
           className={cn(
-            "relative flex flex-col gap-md overflow-clip rounded-container border border-border bg-background-surface p-lg",
+            "relative flex min-w-0 flex-col gap-md",
             WIDE_CELL[card.id],
           )}
         >
-          <div className="relative flex flex-col gap-xs">
-            <h3 className="text-md font-medium text-text-primary">{card.title}</h3>
-            <p className="text-sm text-text-secondary">
-              <Inline text={card.text} lang={lang} tokenNames={tokenNames} />
-            </p>
-          </div>
-          <div className="relative mt-auto">{demos[card.id]}</div>
+          {/* Title and demo only: the demo shows what the line said. The line stays in the Markdown version. */}
+          <h3 className="relative text-md font-medium text-text-primary">{card.title}</h3>
+          <div className="relative">{demos[card.id]}</div>
         </li>
       ))}
     </ul>
