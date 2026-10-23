@@ -105,3 +105,40 @@ html[data-theme-dragging] *::after {
   background-image: radial-gradient(circle at 1px 1px, var(--color-border-strong) 1px, transparent 1.5px);
   background-size: 16px 16px;
 }
+
+/* Homepage Components cell: a row of components drifting sideways in a loop. One loop is 15 times the loop token
+   (30s at 2s), slow enough to read. Transform only; still under reduced motion. */
+@keyframes home-marquee {
+  to {
+    translate: -50% 0;
+  }
+}
+
+@utility animate-marquee {
+  animation: home-marquee calc(var(--duration-loop) * 15) linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* The cell's own surface at the top, clear by the bottom, so the title reads over the moving rows. */
+@utility fade-surface-down {
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-background-surface) 0%,
+    var(--color-background-surface) 22%,
+    transparent 70%
+  );
+}
+
+/* Soft left and right ends for the moving rows. A mask reads only alpha, so any opaque token works as the ink. */
+@utility mask-fade-x {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--color-text-primary) 8%,
+    var(--color-text-primary) 92%,
+    transparent
+  );
+}

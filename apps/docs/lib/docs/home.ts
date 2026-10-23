@@ -92,7 +92,23 @@ export type HomeCopy = {
     rules: string[]
     mcp: { call: string; reply: string }
     docsSample: { en: string; vi: string }
-    demo: { button: string; switch: string; checkbox: string; language: string; mode: string; dark: string; light: string }
+    demo: {
+      button: string
+      switch: string
+      checkbox: string
+      language: string
+      mode: string
+      dark: string
+      light: string
+      invite: string
+      done: string
+      fresh: string
+      due: string
+      search: string
+      progress: string
+      pause: string
+      play: string
+    }
   }
   playground: { title: string; text: string }
   pro: {
@@ -192,6 +208,14 @@ const copy: Translated<HomeCopy> = {
         mode: "Sample mode",
         dark: "Dark",
         light: "Light",
+        invite: "Invite",
+        done: "Done",
+        fresh: "New",
+        due: "Due",
+        search: "Search",
+        progress: "Upload",
+        pause: "Pause the moving components",
+        play: "Play the moving components",
       },
     },
     playground: {
@@ -338,6 +362,14 @@ const copy: Translated<HomeCopy> = {
         mode: "Chế độ mẫu",
         dark: "Tối",
         light: "Sáng",
+        invite: "Mời",
+        done: "Xong",
+        fresh: "Mới",
+        due: "Đến hạn",
+        search: "Tìm kiếm",
+        progress: "Tải lên",
+        pause: "Dừng dải component đang chạy",
+        play: "Chạy lại dải component",
       },
     },
     playground: {
