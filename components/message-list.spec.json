@@ -1,0 +1,154 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "message-list",
+  "title": "MessageList",
+  "description": "The scrolling log of a conversation: MessageBubbles in order, oldest first, with a typing indicator after the last one. It opens at the newest message and follows new ones while the reader is at the end; once they scroll up it stays put and offers a button back down.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "log",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves focus to the log, then to the links and actions in the messages."
+      },
+      {
+        "keys": "Arrow Up / Arrow Down",
+        "action": "With the log focused, scrolls through the messages."
+      },
+      {
+        "keys": "Page Up / Page Down, Home / End",
+        "action": "With the log focused, scrolls a page at a time, or to the first or the newest message."
+      }
+    ],
+    "notes": [
+      "The scrolling region is a log named by label (EN `Messages with Linh`), so a screen reader reads new messages as they arrive, politely.",
+      "The log takes focus, so the keyboard can scroll it, and shows the focus ring.",
+      "The typing indicator is drawn only. Its words, typingLabel (EN `Linh is typing`), go to a separate status region outside the log, so they are read once and never as a message.",
+      "The jump button is named by labels.jumpToLatest (EN `Jump to latest`, VI `Tới tin mới nhất`). While the reader is at the end it is hidden and out of the tab order.",
+      "Following new messages never moves focus. Jumping moves focus back to the log, since the button hides."
+    ]
+  },
+  "anatomy": {
+    "root": "The frame. Give it a height (h-96, flex-1); the viewport fills it.",
+    "viewport": "The scrolling log.",
+    "content": "The column of messages, with padding so a focus ring never touches the edge.",
+    "typing": "The typing row after the last message: an optional avatar and the typing bubble.",
+    "typingBubble": "A neutral bubble one line tall with three dots.",
+    "dot": "One 6px dot. The three pulse one after the other on the duration-loop cycle and hold still under reduced motion.",
+    "jump": "The secondary icon Button at the bottom that scrolls back to the newest message, shown while the reader is away from the end."
+  },
+  "props": {
+    "label": {
+      "type": "string",
+      "description": "Names the log for screen readers, such as Messages with Linh.",
+      "required": true
+    },
+    "typing": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shows the typing indicator after the last message and says typingLabel once."
+    },
+    "typingLabel": {
+      "type": "string",
+      "default": "Typing",
+      "description": "What the status region says while typing is on, such as Linh is typing. Vietnamese: Linh đang soạn tin."
+    },
+    "typingAvatar": {
+      "type": "node",
+      "description": "An Avatar beside the typing indicator, so it lines up with that person's messages. Pass alt=\"\"."
+    },
+    "stickToBottom": {
+      "type": "boolean",
+      "default": true,
+      "description": "Follows new messages, and replies that grow as they stream in, while the reader is at the end."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "{ jumpToLatest?: string }",
+      "description": "The name of the jump button. Default Jump to latest. Vietnamese: Tới tin mới nhất."
+    },
+    "children": {
+      "type": "node",
+      "description": "MessageBubbles, oldest first, with a Separator label between days.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "focus-visible"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans"
+      },
+      "viewport": {
+        "border-radius": "radius-element"
+      },
+      "content": {
+        "gap": "spacing-md",
+        "padding": "spacing-md"
+      },
+      "typing": {
+        "gap": "spacing-sm",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-enter"
+      },
+      "typingBubble": {
+        "border-radius": "radius-container",
+        "border-width": "border-width",
+        "border-color": "color-border",
+        "background-color": "color-background-surface",
+        "padding-inline": "spacing-md",
+        "padding-block": "spacing-sm",
+        "gap": "spacing-xs",
+        "color": "color-icon-secondary"
+      },
+      "dot": {
+        "animation-duration": "duration-loop"
+      },
+      "jump": {
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      }
+    },
+    "states": {
+      "focus-visible": {
+        "viewport": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Give the list a fixed or flexible height, such as h-96 or flex-1 in a column, so it scrolls instead of growing the page.",
+      "Turn typing on only while the other person or the assistant is writing, and name them in typingLabel.",
+      "Split days with a Separator label, such as Today."
+    ],
+    "dont": [
+      "Do not scroll the reader down while they read older messages; leave stickToBottom on and let the jump button bring them back.",
+      "Do not use a Spinner for typing; the typing indicator is part of the list.",
+      "Do not put the Composer inside the list; place it below."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Conversation",
+      "code": "<MessageList label=\"Messages with Linh\" className=\"h-80 w-full max-w-md rounded-container border border-border\"><Separator label=\"Today\" /><MessageBubble author=\"Linh Tran\" avatar={<Avatar alt=\"\" color=\"blue\">LT</Avatar>} time=\"10:41\">Can you send the brief before the call?</MessageBubble><MessageBubble side=\"end\" variant=\"accent\" time=\"10:42\" status=\"read\">Sure, sending it now.</MessageBubble><MessageBubble author=\"Linh Tran\" avatar={<Avatar alt=\"\" color=\"blue\">LT</Avatar>} time=\"10:44\">Got it, thanks!</MessageBubble></MessageList>"
+    },
+    {
+      "title": "Typing",
+      "description": "The indicator sits after the last message; its words go to a status region.",
+      "code": "<MessageList typing typingLabel=\"Linh is typing\" typingAvatar={<Avatar alt=\"\" color=\"blue\">LT</Avatar>} label=\"Messages with Linh\" className=\"h-64 w-full max-w-md rounded-container border border-border\"><MessageBubble side=\"end\" variant=\"accent\" time=\"10:42\" status=\"read\">Are we still on for 3?</MessageBubble></MessageList>"
+    },
+    {
+      "title": "Assistant",
+      "description": "Replies from an assistant use plain bubbles; the reader's own messages stay in neutral bubbles at the end.",
+      "code": "<MessageList label=\"Chat with the assistant\" className=\"h-80 w-full max-w-lg rounded-container border border-border\"><MessageBubble side=\"end\">Summarize the October report.</MessageBubble><MessageBubble variant=\"plain\" author=\"Assistant\" avatar={<Avatar alt=\"\"><IconSparkles size={16} /></Avatar>}>Sales grew in two of three regions. The third held steady, and returns fell for the second month in a row.</MessageBubble></MessageList>"
+    }
+  ]
+}

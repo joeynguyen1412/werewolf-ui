@@ -8,6 +8,7 @@ import avatarSpec from "@/specs/avatar.spec.json"
 import badgeSpec from "@/specs/badge.spec.json"
 import breadcrumbSpec from "@/specs/breadcrumb.spec.json"
 import bottomNavSpec from "@/specs/bottom-nav.spec.json"
+import attachmentPreviewSpec from "@/specs/attachment-preview.spec.json"
 import buttonSpec from "@/specs/button.spec.json"
 import calendarSpec from "@/specs/calendar.spec.json"
 import cardSpec from "@/specs/card.spec.json"
@@ -16,6 +17,8 @@ import checklistSpec from "@/specs/checklist.spec.json"
 import checkboxSpec from "@/specs/checkbox.spec.json"
 import colorPickerSpec from "@/specs/color-picker.spec.json"
 import comboboxSpec from "@/specs/combobox.spec.json"
+import composerSpec from "@/specs/composer.spec.json"
+import conversationListSpec from "@/specs/conversation-list.spec.json"
 import commandSpec from "@/specs/command.spec.json"
 import contextMenuSpec from "@/specs/context-menu.spec.json"
 import datePickerSpec from "@/specs/date-picker.spec.json"
@@ -31,6 +34,8 @@ import kbdSpec from "@/specs/kbd.spec.json"
 import imageSpec from "@/specs/image.spec.json"
 import labelSpec from "@/specs/label.spec.json"
 import linkSpec from "@/specs/link.spec.json"
+import messageBubbleSpec from "@/specs/message-bubble.spec.json"
+import messageListSpec from "@/specs/message-list.spec.json"
 import metadataSpec from "@/specs/metadata.spec.json"
 import navbarSpec from "@/specs/navbar.spec.json"
 import numberInputSpec from "@/specs/number-input.spec.json"
@@ -70,6 +75,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   badge: badgeSpec as ComponentSpec,
   breadcrumb: breadcrumbSpec as ComponentSpec,
   "bottom-nav": bottomNavSpec as ComponentSpec,
+  "attachment-preview": attachmentPreviewSpec as ComponentSpec,
   button: buttonSpec as ComponentSpec,
   calendar: calendarSpec as ComponentSpec,
   card: cardSpec as ComponentSpec,
@@ -78,6 +84,8 @@ export const SPECS: Record<string, ComponentSpec> = {
   checkbox: checkboxSpec as ComponentSpec,
   "color-picker": colorPickerSpec as ComponentSpec,
   combobox: comboboxSpec as ComponentSpec,
+  composer: composerSpec as ComponentSpec,
+  "conversation-list": conversationListSpec as ComponentSpec,
   command: commandSpec as ComponentSpec,
   "context-menu": contextMenuSpec as ComponentSpec,
   "date-picker": datePickerSpec as ComponentSpec,
@@ -93,6 +101,8 @@ export const SPECS: Record<string, ComponentSpec> = {
   image: imageSpec as ComponentSpec,
   label: labelSpec as ComponentSpec,
   link: linkSpec as ComponentSpec,
+  "message-bubble": messageBubbleSpec as ComponentSpec,
+  "message-list": messageListSpec as ComponentSpec,
   metadata: metadataSpec as ComponentSpec,
   navbar: navbarSpec as ComponentSpec,
   "number-input": numberInputSpec as ComponentSpec,

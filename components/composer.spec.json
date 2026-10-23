@@ -1,0 +1,207 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "composer",
+  "title": "Composer",
+  "description": "The field where a message is written, under a MessageList: attachments, a text field that grows with its text, your tools and a send button. Enter sends and Shift+Enter starts a new line. While a reply is on its way the send button can become a stop button.",
+  "status": "draft",
+  "element": "form",
+  "a11y": {
+    "role": "textbox",
+    "keyboard": [
+      {
+        "keys": "Enter",
+        "action": "Sends the message, unless submitOnEnter is false. Enter that confirms an input method's text never sends."
+      },
+      {
+        "keys": "Shift + Enter",
+        "action": "Starts a new line."
+      },
+      {
+        "keys": "Tab",
+        "action": "Moves from the text field to the attachments, the tools and the send button."
+      }
+    ],
+    "notes": [
+      "A form with a multi-line text field named by label (EN `Message`, VI `Tin nhắn`). The placeholder is a hint, not the name.",
+      "The send button is named by labels.send (EN `Send`, VI `Gửi`). With nothing to send it is aria-disabled: it keeps its place in the tab order and does nothing.",
+      "While pending with onStop, the send button becomes a stop button named by labels.stop (EN `Stop`, VI `Dừng`).",
+      "Sending keeps focus in the text field, so the next message can be typed at once.",
+      "The field box shows the focus halo only while the text field has focus; a focused tool keeps just its own ring.",
+      "On a phone the Enter key shows Send (enterkeyhint)."
+    ]
+  },
+  "anatomy": {
+    "root": "The form, drawn as Textarea's raised field box: attachments, text and toolbar stacked.",
+    "attachments": "Optional row of AttachmentPreview tiles above the text. It wraps.",
+    "input": "The text field. One line at first; it grows with its text up to maxRows lines, then scrolls.",
+    "placeholder": "The hint in the empty field, in secondary text.",
+    "toolbar": "The row under the text: your tools at the start, the send or stop button at the end.",
+    "actions": "Your tools, such as an attach button. Ghost icon Buttons in size sm.",
+    "send": "The solid icon Button in size sm that sends, or the secondary stop button while pending."
+  },
+  "props": {
+    "label": {
+      "type": "string",
+      "description": "Names the text field for screen readers, such as Message.",
+      "required": true
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "A hint inside the empty field, such as Write a message."
+    },
+    "value": {
+      "type": "string",
+      "description": "The text, for a controlled composer. Clear it yourself in onSubmit."
+    },
+    "defaultValue": {
+      "type": "string",
+      "description": "The text at first render, for an uncontrolled composer. It clears itself after sending."
+    },
+    "onValueChange": {
+      "type": "function",
+      "tsType": "(value: string) => void",
+      "description": "Called with the text on every change."
+    },
+    "onSubmit": {
+      "type": "function",
+      "tsType": "(value: string) => void",
+      "description": "Called with the text when the message is sent."
+    },
+    "canSubmit": {
+      "type": "boolean",
+      "description": "Whether the message can be sent. Default: the text is not blank. Pass true to send attachments without text."
+    },
+    "pending": {
+      "type": "boolean",
+      "default": false,
+      "description": "A reply is on its way: nothing can be sent, and with onStop the send button becomes a stop button. Typing still works."
+    },
+    "onStop": {
+      "type": "function",
+      "tsType": "() => void",
+      "description": "Called by the stop button while pending, such as to cancel a reply that streams in."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Nothing can be typed or sent, such as in a conversation the reader has left."
+    },
+    "maxRows": {
+      "type": "number",
+      "default": 8,
+      "description": "The text field grows with its text up to this many lines, then scrolls."
+    },
+    "submitOnEnter": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enter sends and Shift+Enter starts a new line. With false, Enter starts a new line and only the button sends."
+    },
+    "actions": {
+      "type": "node",
+      "description": "Tools at the start of the toolbar, such as an attach button. Use ghost icon Buttons in size sm."
+    },
+    "attachments": {
+      "type": "node",
+      "description": "AttachmentPreview tiles above the text."
+    },
+    "name": {
+      "type": "string",
+      "description": "The name of the text field in a submitted form."
+    },
+    "autoFocus": {
+      "type": "boolean",
+      "default": false,
+      "description": "Focuses the text field on mount, such as when a conversation opens."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "{ send?: string; stop?: string }",
+      "description": "Names of the send and stop buttons. Defaults: Send, Stop. Vietnamese: Gửi, Dừng."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "disabled"
+  ],
+  "stateAttributes": {
+    "disabled": "data-disabled"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans",
+        "gap": "spacing-sm",
+        "border-radius": "radius-container",
+        "border-width": "border-width",
+        "border-color": "color-border-strong",
+        "background-color": "color-background-raised",
+        "padding-inline": "spacing-md",
+        "padding-block": "spacing-sm",
+        "box-shadow": "shadow-low",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "attachments": {
+        "gap": "spacing-sm"
+      },
+      "input": {
+        "font-size": "font-size-input",
+        "line-height": "body-leading",
+        "color": "color-text-primary"
+      },
+      "placeholder": {
+        "color": "color-text-secondary"
+      },
+      "toolbar": {
+        "gap": "spacing-sm"
+      },
+      "actions": {
+        "gap": "spacing-2xs"
+      }
+    },
+    "states": {
+      "hover": {
+        "root": {
+          "border-color": "color-border-control"
+        }
+      },
+      "disabled": {
+        "root": {
+          "border-color": "color-border-strong"
+        },
+        "input": {
+          "color": "color-text-disabled"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Place the Composer under its MessageList, and keep focus in it after sending.",
+      "Turn pending on while an assistant's reply streams in, and pass onStop so the reader can cancel it.",
+      "Put only a few tools in actions, such as attach and a model or format picker."
+    ],
+    "dont": [
+      "Do not clear a controlled composer before onSubmit has the text; clear it in onSubmit.",
+      "Do not use the placeholder as the name; label names the field.",
+      "Do not add a second send button outside the field."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Message",
+      "code": "<Composer label=\"Message\" placeholder=\"Write a message\" onSubmit={sendMessage} actions={<Button size=\"sm\" variant=\"ghost\" iconOnly aria-label=\"Attach a file\"><IconPaperclip size={16} /></Button>} className=\"max-w-md\" />"
+    },
+    {
+      "title": "With attachments",
+      "description": "Files show above the text while they upload; canSubmit lets the message go without text.",
+      "code": "<Composer canSubmit label=\"Message\" placeholder=\"Add a message\" onSubmit={sendMessage} attachments={<AttachmentPreview name=\"brief.pdf\" type=\"application/pdf\" fileSize={482000} onRemove={removeFile} />} actions={<Button size=\"sm\" variant=\"ghost\" iconOnly aria-label=\"Attach a file\"><IconPaperclip size={16} /></Button>} className=\"max-w-md\" />"
+    },
+    {
+      "title": "Stop a reply",
+      "description": "While the assistant answers, the send button becomes a stop button.",
+      "code": "<Composer pending label=\"Message\" placeholder=\"Ask anything\" onSubmit={sendMessage} onStop={stopReply} className=\"max-w-md\" />"
+    }
+  ]
+}

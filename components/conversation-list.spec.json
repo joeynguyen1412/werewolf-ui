@@ -1,0 +1,199 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "conversation-list",
+  "title": "ConversationList",
+  "description": "A named list of conversations, such as the column beside a chat: each row links to one, with an avatar, the name, the time and the last message, and a count of unread messages. The open conversation takes the muted accent fill.",
+  "status": "draft",
+  "element": "nav",
+  "a11y": {
+    "role": "navigation",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves to the next conversation."
+      },
+      {
+        "keys": "Enter",
+        "action": "Opens the focused conversation."
+      }
+    ],
+    "notes": [
+      "A navigation landmark named by label (EN `Conversations`, VI `Cuộc trò chuyện`), with the rows in a list.",
+      "Each row is one link (or a button without href), so its name is everything it shows: name, time and last message.",
+      "The open conversation has aria-current=\"page\".",
+      "The unread count and dot are hidden from screen readers; the row ends with words from labels.unread (EN `3 unread messages`, `Unread`). An unread row is also told apart by weight and text color, not by the accent pill alone.",
+      "Pass alt=\"\" to the Avatar when title names the same person."
+    ]
+  },
+  "anatomy": {
+    "root": "The navigation landmark.",
+    "list": "The ul of rows.",
+    "conversation": "One row: a link or button with the avatar, then two lines.",
+    "avatar": "Optional Avatar at the start. Size lg suits two lines.",
+    "title": "The person, group or agent, on one line. Semibold while unread.",
+    "time": "When the last message came, at the end of the first line.",
+    "preview": "The last message on one line, cut with an ellipsis. Primary text while unread.",
+    "unread": "The unread count: a solid accent pill (99+ above 99), or an 8px accent dot for unread=true."
+  },
+  "props": {
+    "label": {
+      "type": "string",
+      "description": "On ConversationList: names the navigation landmark, such as Conversations.",
+      "required": true
+    },
+    "title": {
+      "type": "node",
+      "description": "On ConversationListItem: the person, group or agent, such as Linh Tran.",
+      "required": true
+    },
+    "preview": {
+      "type": "node",
+      "description": "The last message, on one line."
+    },
+    "time": {
+      "type": "node",
+      "description": "When the last message came, as shown, such as 10:42 or Mon."
+    },
+    "dateTime": {
+      "type": "string",
+      "description": "The machine-readable time, such as 2026-10-23T10:42."
+    },
+    "avatar": {
+      "type": "node",
+      "description": "An Avatar at the start. Pass alt=\"\" when title names the same person."
+    },
+    "unread": {
+      "type": "number",
+      "tsType": "number | boolean",
+      "description": "The number of unread messages, or true for an unread dot. 0 or false: read."
+    },
+    "active": {
+      "type": "boolean",
+      "default": false,
+      "description": "The open conversation: aria-current=\"page\" and the muted accent fill."
+    },
+    "href": {
+      "type": "string",
+      "description": "With it the row is a link; without it a button."
+    },
+    "asChild": {
+      "type": "boolean",
+      "default": false,
+      "description": "For router links: the row's classes and content move onto its only child."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "{ unread?: (count: number | undefined) => string }",
+      "description": "On ConversationList: the words read after an unread row; count is undefined for a dot. Defaults: 3 unread messages, Unread. Vietnamese: 3 tin chưa đọc, Chưa đọc."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "current",
+    "unread"
+  ],
+  "stateAttributes": {
+    "current": "data-current",
+    "unread": "data-unread"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans"
+      },
+      "list": {
+        "gap": "spacing-2xs"
+      },
+      "conversation": {
+        "gap": "spacing-md",
+        "border-radius": "radius-element",
+        "padding-inline": "spacing-md",
+        "padding-block": "spacing-sm",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "title": {
+        "font-size": "font-size-sm",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary"
+      },
+      "time": {
+        "font-size": "font-size-xs",
+        "color": "color-text-tertiary"
+      },
+      "preview": {
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      },
+      "unread": {
+        "border-radius": "radius-full",
+        "background-color": "color-accent",
+        "padding-inline": "spacing-xs",
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-on-accent"
+      }
+    },
+    "states": {
+      "hover": {
+        "conversation": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "conversation": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "focus-visible": {
+        "conversation": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "current": {
+        "conversation": {
+          "background-color": "color-accent-muted"
+        },
+        "title": {
+          "color": "color-text-on-muted"
+        }
+      },
+      "unread": {
+        "title": {
+          "font-weight": "font-weight-semibold"
+        },
+        "preview": {
+          "color": "color-text-primary"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Keep the list in its own column beside the MessageList, or in a Sheet on a phone.",
+      "Show the last message and its time, so the reader can pick a conversation without opening it.",
+      "Mark the open conversation with active."
+    ],
+    "dont": [
+      "Do not use for site or app navigation; use Sidebar.",
+      "Do not show a count of 0; leave unread out once the messages are read.",
+      "Do not put buttons inside a row; the whole row is one link."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Inbox",
+      "code": "<ConversationList label=\"Conversations\" className=\"w-80 max-w-full\"><ConversationListItem active href=\"#linh\" title=\"Linh Tran\" preview=\"Got it, thanks!\" time=\"10:44\" avatar={<Avatar alt=\"\" color=\"blue\" size=\"lg\">LT</Avatar>} /><ConversationListItem href=\"#design\" title=\"Design team\" preview=\"Minh: The new icons are in.\" time=\"09:12\" unread={3} avatar={<Avatar alt=\"\" color=\"purple\" size=\"lg\">DT</Avatar>} /><ConversationListItem href=\"#an\" title=\"An Pham\" preview=\"See you Monday.\" time=\"Mon\" avatar={<Avatar alt=\"\" color=\"green\" size=\"lg\">AP</Avatar>} /></ConversationList>"
+    },
+    {
+      "title": "Without avatars",
+      "description": "Rows without avatars suit a list of threads or assistant chats. unread as true shows a dot.",
+      "code": "<ConversationList label=\"Chats\" className=\"w-72 max-w-full\"><ConversationListItem active title=\"Quarterly report summary\" preview=\"Sales grew in two of three regions.\" time=\"Today\" /><ConversationListItem unread title=\"Onboarding email draft\" preview=\"Here is a shorter version.\" time=\"Yesterday\" /><ConversationListItem title=\"SQL for churn by plan\" preview=\"The query groups accounts by plan.\" time=\"Oct 20\" /></ConversationList>"
+    }
+  ]
+}

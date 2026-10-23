@@ -32,6 +32,7 @@ export const COMPONENT_GROUPS = [
   "Layout",
   "Data display",
   "Feedback",
+  "Chat",
 ] as const
 export type ComponentGroup = (typeof COMPONENT_GROUPS)[number]
 

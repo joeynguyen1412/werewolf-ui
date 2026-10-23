@@ -39,9 +39,9 @@ Components are also published as a registry under the `@werewolf` namespace (`ht
 
 ## Components
 
-60 components ship in the registry (`registry/werewolf/ui/`), each with a spec in `components/<name>.spec.json`:
+65 components ship in the registry (`registry/werewolf/ui/`), each with a spec in `components/<name>.spec.json`:
 
-`button`, `input`, `number-input`, `select`, `tabs`, `calendar`, `date-picker`, `card`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `rating`, `switch`, `separator`, `skeleton`, `spinner`, `stepper`, `progress`, `popover`, `dropdown-menu`, `sheet`, `sidebar`, `slider`, `color-picker`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata`, `alert`, `kbd`, `image`, `toggle`, `toggle-group`, `link`, `empty-state`, `command`, `scroll-area`, `hover-card`, `context-menu`, `bottom-nav`, `data-trend`, `otp-input`, `chart`, `checklist`, `sortable-list`, `filter-bar`, `navbar`, `resizable-panels`.
+`button`, `input`, `number-input`, `select`, `tabs`, `calendar`, `date-picker`, `card`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `rating`, `switch`, `separator`, `skeleton`, `spinner`, `stepper`, `progress`, `popover`, `dropdown-menu`, `sheet`, `sidebar`, `slider`, `color-picker`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata`, `alert`, `kbd`, `image`, `toggle`, `toggle-group`, `link`, `empty-state`, `command`, `scroll-area`, `hover-card`, `context-menu`, `bottom-nav`, `data-trend`, `otp-input`, `chart`, `checklist`, `sortable-list`, `filter-bar`, `navbar`, `resizable-panels`, `message-list`, `message-bubble`, `composer`, `attachment-preview`, `conversation-list`.
 
 The registry also ships `tokens` (the token stylesheet, installed to `styles/werewolf.css`) and a `utils` helper for class joining.
 
@@ -103,7 +103,7 @@ Build waves from [docs/component-backlog.md](docs/component-backlog.md), checked
 | 1 | Foundation and mobile | NumberInput, Stepper, Rating, ScrollArea, HoverCard, ContextMenu, BottomNav and DatePicker `mode="range"` are on `main`; Sheet `swipeToDismiss` and ActionSheet are planned |
 | 2 | SaaS dashboard | DataTrend and Chart are on `main` (pending review); FilterBar, Navbar, ResizablePanels, Checklist and SortableList are built, pending review |
 | 3 | Checkout | Planned |
-| 4 | Chat | Planned |
+| 4 | Chat | MessageList, MessageBubble, Composer, AttachmentPreview and ConversationList are built, pending review; CodeBlock, Timeline and agent components are planned |
 | 5 | Travel and booking | Planned |
 
 ## License

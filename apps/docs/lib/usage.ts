@@ -321,6 +321,61 @@ export const usage: Record<string, Usage> = {
       "Switch between views in one place. Use Tabs.",
     ],
   },
+  "message-list": {
+    when: [
+      "Show the messages of a conversation in order, with new ones followed while the reader is at the end.",
+      "Show that the other person or an assistant is writing a reply.",
+    ],
+    whenNot: [
+      "A feed of posts or events that is not a conversation. Use a list of Cards.",
+      "Notifications that come and go. Use Toast.",
+      "The steps an agent took. Use a list, or Stepper for a flow in order.",
+    ],
+  },
+  "message-bubble": {
+    when: [
+      "Show one message in a chat between people, or with an assistant, with its sender, time and status.",
+      "Group messages that follow one from the same sender.",
+    ],
+    whenNot: [
+      "A comment on a page or a review. Use Card or plain text.",
+      "A short status line in the interface. Use Alert or Toast.",
+      "A tip on a control. Use Tooltip.",
+    ],
+  },
+  composer: {
+    when: [
+      "Write and send a message under a conversation, with attachments and a few tools.",
+      "Ask an assistant something, and stop its reply while it streams in.",
+    ],
+    whenNot: [
+      "A form field that is submitted with other fields. Use Textarea in a Field.",
+      "Search a list or the app. Use FilterBar or Command.",
+      "A one-line value. Use Input.",
+    ],
+  },
+  "attachment-preview": {
+    when: [
+      "Show files picked for a message while they upload, with a way to remove them.",
+      "Show the files in a sent message, as links that open them.",
+    ],
+    whenNot: [
+      "Show a picture that should be seen. Use Image.",
+      "Pick files from a drop zone. Use a file input in a Field.",
+      "A list of documents in a project. Use Table.",
+    ],
+  },
+  "conversation-list": {
+    when: [
+      "List the conversations beside a chat, with the last message, the time and unread counts.",
+      "Switch between past chats with an assistant.",
+    ],
+    whenNot: [
+      "The main navigation of an app. Use Sidebar.",
+      "A list of people to pick from. Use Combobox.",
+      "Rows of data with columns. Use Table.",
+    ],
+  },
   "otp-input": {
     when: [
       "Enter a short verification code from an email or SMS, checked digit by digit or in full.",

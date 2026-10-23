@@ -1,0 +1,79 @@
+{
+  "name": "conversation-list",
+  "card": "Danh sách cuộc trò chuyện cạnh khung chat, với tin cuối, thời gian và số tin chưa đọc.",
+  "description": "Một danh sách cuộc trò chuyện có tên, như cột cạnh khung chat: mỗi hàng dẫn tới một cuộc, với avatar, tên, thời gian và tin cuối, và số tin chưa đọc. Cuộc trò chuyện đang mở dùng nền accent dịu.",
+  "props": {
+    "label": "Trên ConversationList: tên của landmark điều hướng, như Cuộc trò chuyện.",
+    "title": "Trên ConversationListItem: người, nhóm hoặc agent, như Linh Tran.",
+    "preview": "Tin cuối, trên một dòng.",
+    "time": "Lúc tin cuối tới, như được hiện, như 10:42 hoặc T2.",
+    "dateTime": "Thời gian dạng máy đọc, như 2026-10-23T10:42.",
+    "avatar": "Một Avatar ở đầu. Truyền alt=\"\" khi title đã nêu tên cùng người đó.",
+    "unread": "Số tin chưa đọc, hoặc true cho một chấm chưa đọc. 0 hoặc false: đã đọc.",
+    "active": "Cuộc trò chuyện đang mở: aria-current=\"page\" và nền accent dịu.",
+    "href": "Có nó thì hàng là liên kết; không có thì là nút.",
+    "asChild": "Cho liên kết của router: class và nội dung của hàng chuyển sang phần tử con duy nhất.",
+    "labels": "Trên ConversationList: chữ được đọc sau một hàng chưa đọc; count là undefined cho chấm. Mặc định: 3 unread messages, Unread. Tiếng Việt: 3 tin chưa đọc, Chưa đọc."
+  },
+  "anatomy": {
+    "root": "Landmark điều hướng.",
+    "list": "ul chứa các hàng.",
+    "conversation": "Một hàng: liên kết hoặc nút với avatar, rồi hai dòng.",
+    "avatar": "Avatar tùy chọn ở đầu. Cỡ lg hợp với hai dòng.",
+    "title": "Người, nhóm hoặc agent, trên một dòng. Semibold khi chưa đọc.",
+    "time": "Lúc tin cuối tới, ở cuối dòng đầu.",
+    "preview": "Tin cuối trên một dòng, cắt bằng dấu ba chấm. Chữ chính khi chưa đọc.",
+    "unread": "Số tin chưa đọc: một viên accent đặc (99+ khi trên 99), hoặc một chấm accent 8px cho unread=true."
+  },
+  "guidelines": {
+    "do": [
+      "Giữ danh sách trong cột riêng cạnh MessageList, hoặc trong Sheet trên điện thoại.",
+      "Hiện tin cuối và thời gian của nó, để người đọc chọn cuộc trò chuyện mà không cần mở.",
+      "Đánh dấu cuộc trò chuyện đang mở bằng active."
+    ],
+    "dont": [
+      "Đừng dùng cho điều hướng của site hay ứng dụng; dùng Sidebar.",
+      "Đừng hiện số 0; bỏ unread khi các tin đã được đọc.",
+      "Đừng đặt nút trong một hàng; cả hàng là một liên kết."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển tới cuộc trò chuyện tiếp theo."
+      },
+      {
+        "keys": "Enter",
+        "action": "Mở cuộc trò chuyện đang có focus."
+      }
+    ],
+    "notes": [
+      "Một landmark điều hướng được đặt tên bằng label (EN `Conversations`, VI `Cuộc trò chuyện`), các hàng nằm trong một danh sách.",
+      "Mỗi hàng là một liên kết (hoặc một nút khi không có href), nên tên của nó là mọi thứ nó hiện: tên, thời gian và tin cuối.",
+      "Cuộc trò chuyện đang mở có aria-current=\"page\".",
+      "Số và chấm chưa đọc bị ẩn với trình đọc màn hình; hàng kết thúc bằng chữ từ labels.unread (EN `3 unread messages`, `Unread`). Hàng chưa đọc còn được phân biệt bằng độ đậm và màu chữ, không chỉ bằng viên accent.",
+      "Truyền alt=\"\" cho Avatar khi title đã nêu tên cùng người đó."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Hộp thư"
+    },
+    {
+      "title": "Không có avatar",
+      "description": "Hàng không có avatar hợp với danh sách chủ đề hoặc các cuộc chat với trợ lý. unread là true hiện một chấm."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Liệt kê các cuộc trò chuyện cạnh khung chat, với tin cuối, thời gian và số tin chưa đọc.",
+      "Chuyển giữa các cuộc chat cũ với trợ lý."
+    ],
+    "whenNot": [
+      "Điều hướng chính của ứng dụng. Dùng Sidebar.",
+      "Một danh sách người để chọn. Dùng Combobox.",
+      "Các hàng dữ liệu có cột. Dùng Table."
+    ]
+  }
+}

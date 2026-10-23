@@ -1,0 +1,84 @@
+{
+  "name": "message-bubble",
+  "card": "Một tin nhắn trong cuộc trò chuyện, với người gửi, thời gian và trạng thái gửi.",
+  "description": "Một tin nhắn trong cuộc trò chuyện: bong bóng chứa nội dung, avatar và tên người gửi tùy chọn, và phần chân với thời gian, trạng thái gửi và các thao tác. Đặt tin nhắn trong MessageList; dùng plain cho câu trả lời dài của trợ lý.",
+  "props": {
+    "side": "start cho tin của người khác, end cho tin của chính người đọc.",
+    "variant": "default: bong bóng trung tính có viền. accent: tin của chính người đọc trong cuộc trò chuyện giữa người với người. plain: không có nền, cho câu trả lời dài của trợ lý.",
+    "author": "Tên người gửi phía trên bong bóng. Bị ẩn trên tin nối tiếp, nhưng vẫn được đọc.",
+    "avatar": "Một Avatar cạnh bong bóng. Truyền alt=\"\" khi author đã nêu tên người gửi.",
+    "time": "Thời gian hiển thị, như 10:42.",
+    "dateTime": "Thời gian dạng máy đọc cho phần tử time, như 2026-10-23T10:42.",
+    "status": "Trạng thái gửi của tin do chính người đọc gửi.",
+    "actions": "Các control ở phần chân, như nút Thử lại cho tin chưa gửi được. Dùng Button ghost cỡ sm.",
+    "grouped": "Nối tiếp tin phía trên của cùng người gửi: không có tên hay avatar, và khoảng cách nhỏ hơn.",
+    "labels": "Từ cho mỗi trạng thái. Mặc định: Sending, Sent, Read, Not sent. Tiếng Việt: Đang gửi, Đã gửi, Đã xem, Chưa gửi được.",
+    "children": "Tin nhắn: văn bản, hoặc văn bản kèm liên kết và các ô AttachmentPreview."
+  },
+  "anatomy": {
+    "root": "Một hàng: cột avatar, rồi phần thân. Đảo chiều với side end.",
+    "avatar": "Cột tùy chọn cho Avatar ở mép ngoài. Giữ nguyên độ rộng trên tin nối tiếp, để các bong bóng thẳng hàng.",
+    "body": "Tên người gửi, bong bóng và phần chân, xếp chồng. Tối đa 80% hàng, trừ plain.",
+    "author": "Tên người gửi phía trên bong bóng.",
+    "bubble": "Nội dung tin nhắn. Giữ các dấu xuống dòng người gửi đã gõ và ngắt các từ dài.",
+    "footer": "Thời gian, trạng thái và các thao tác dưới bong bóng.",
+    "status": "Trạng thái gửi: một icon 12px kèm chữ cho trình đọc màn hình, hoặc chữ hiển thị cho tin chưa gửi được.",
+    "icon": "Icon trạng thái: đồng hồ khi đang gửi, một dấu check khi đã gửi, hai dấu check khi đã xem, vòng tròn cảnh báo khi gửi lỗi.",
+    "actions": "Các control tùy chọn, như nút Thử lại hoặc Sao chép."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng side end với variant accent cho tin của chính người đọc trong cuộc trò chuyện giữa người với người, và side start với default cho mọi người khác.",
+      "Dùng variant plain cho câu trả lời của trợ lý, thường dài và chứa danh sách hoặc code.",
+      "Đặt grouped cho các tin nối tiếp một tin của cùng người gửi trong vài phút."
+    ],
+    "dont": [
+      "Đừng đặt Card hay một bong bóng khác trong bong bóng.",
+      "Đừng hiện thời gian trên mọi tin nối tiếp; hiện nó ở tin cuối của nhóm.",
+      "Đừng phân biệt hai phía chỉ bằng màu; giữ start và end."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển tới các liên kết và thao tác trong tin nhắn, nếu có."
+      }
+    ],
+    "notes": [
+      "Tên người gửi đứng trước nội dung, nên trình đọc màn hình đọc ai viết trước. Trên tin nối tiếp, tên bị ẩn nhưng vẫn được đọc.",
+      "Truyền alt=\"\" cho Avatar khi author đã nêu tên cùng người đó, để tên không bị đọc hai lần.",
+      "Thời gian là phần tử time; truyền dateTime với giá trị dạng máy đọc.",
+      "Icon trạng thái bị ẩn với trình đọc màn hình; trạng thái được đọc bằng chữ từ labels (EN `Sent`, `Read`, VI `Đã gửi`, `Đã xem`). Tin gửi lỗi hiện chữ của nó, EN `Not sent`, bằng màu danger.",
+      "Màu không bao giờ tự mình thể hiện phía: bong bóng còn nằm ở đầu hoặc cuối hàng."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Hai người"
+    },
+    {
+      "title": "Tin nối tiếp",
+      "description": "Các tin nối tiếp một tin của cùng người gửi bỏ tên và avatar, và nằm gần nhau hơn."
+    },
+    {
+      "title": "Chưa gửi được",
+      "description": "Tin gửi lỗi nói rõ bằng chữ và cho cách gửi lại."
+    },
+    {
+      "title": "Câu trả lời của trợ lý",
+      "description": "Plain không có nền, nên câu trả lời dài đọc như văn bản trên trang, với các thao tác bên dưới."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện một tin nhắn trong cuộc trò chuyện giữa người với người, hoặc với trợ lý, kèm người gửi, thời gian và trạng thái.",
+      "Gom các tin nối tiếp một tin của cùng người gửi."
+    ],
+    "whenNot": [
+      "Một bình luận trên trang hay một bài đánh giá. Dùng Card hoặc văn bản thường.",
+      "Một dòng trạng thái ngắn trong giao diện. Dùng Alert hoặc Toast.",
+      "Một gợi ý trên control. Dùng Tooltip."
+    ]
+  }
+}

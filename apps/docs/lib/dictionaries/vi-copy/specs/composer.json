@@ -1,0 +1,93 @@
+{
+  "name": "composer",
+  "card": "Ô soạn tin dưới cuộc trò chuyện, với tệp đính kèm, công cụ và nút gửi.",
+  "description": "Ô để viết tin nhắn, dưới một MessageList: tệp đính kèm, ô văn bản giãn theo nội dung, công cụ của bạn và nút gửi. Enter để gửi và Shift+Enter để xuống dòng. Khi một câu trả lời đang tới, nút gửi có thể thành nút dừng.",
+  "props": {
+    "label": "Tên của ô văn bản cho trình đọc màn hình, như Tin nhắn.",
+    "placeholder": "Gợi ý trong ô trống, như Viết tin nhắn.",
+    "value": "Nội dung, cho composer được kiểm soát. Tự xóa nó trong onSubmit.",
+    "defaultValue": "Nội dung ở lần render đầu, cho composer không kiểm soát. Nó tự xóa sau khi gửi.",
+    "onValueChange": "Được gọi với nội dung mỗi khi thay đổi.",
+    "onSubmit": "Được gọi với nội dung khi tin nhắn được gửi.",
+    "canSubmit": "Tin nhắn có gửi được không. Mặc định: nội dung không trống. Truyền true để gửi tệp đính kèm không kèm chữ.",
+    "pending": "Một câu trả lời đang tới: không gửi được gì, và với onStop nút gửi thành nút dừng. Vẫn gõ được.",
+    "onStop": "Được gọi bởi nút dừng khi pending, như để hủy một câu trả lời đang được gửi tới.",
+    "disabled": "Không gõ hay gửi được gì, như trong cuộc trò chuyện người đọc đã rời.",
+    "maxRows": "Ô văn bản giãn theo nội dung tới số dòng này, rồi cuộn.",
+    "submitOnEnter": "Enter để gửi và Shift+Enter để xuống dòng. Với false, Enter xuống dòng và chỉ nút mới gửi.",
+    "actions": "Công cụ ở đầu thanh công cụ, như nút đính kèm. Dùng Button icon ghost cỡ sm.",
+    "attachments": "Các ô AttachmentPreview phía trên nội dung.",
+    "name": "Tên của ô văn bản trong form được gửi.",
+    "autoFocus": "Focus vào ô văn bản khi mount, như khi một cuộc trò chuyện mở ra.",
+    "labels": "Tên của nút gửi và nút dừng. Mặc định: Send, Stop. Tiếng Việt: Gửi, Dừng."
+  },
+  "anatomy": {
+    "root": "Form, được vẽ như hộp field nổi của Textarea: tệp đính kèm, nội dung và thanh công cụ xếp chồng.",
+    "attachments": "Hàng tùy chọn các ô AttachmentPreview phía trên nội dung. Nó xuống dòng khi hẹp.",
+    "input": "Ô văn bản. Ban đầu một dòng; nó giãn theo nội dung tới maxRows dòng, rồi cuộn.",
+    "placeholder": "Gợi ý trong ô trống, bằng chữ phụ.",
+    "toolbar": "Hàng dưới nội dung: công cụ của bạn ở đầu, nút gửi hoặc dừng ở cuối.",
+    "actions": "Công cụ của bạn, như nút đính kèm. Button icon ghost cỡ sm.",
+    "send": "Button icon solid cỡ sm để gửi, hoặc nút dừng secondary khi pending."
+  },
+  "guidelines": {
+    "do": [
+      "Đặt Composer dưới MessageList của nó, và giữ focus trong nó sau khi gửi.",
+      "Bật pending khi câu trả lời của trợ lý đang được gửi tới, và truyền onStop để người đọc hủy được.",
+      "Chỉ đặt vài công cụ trong actions, như đính kèm và chọn model hay định dạng."
+    ],
+    "dont": [
+      "Đừng xóa composer được kiểm soát trước khi onSubmit nhận nội dung; xóa nó trong onSubmit.",
+      "Đừng dùng placeholder làm tên; label đặt tên cho ô.",
+      "Đừng thêm nút gửi thứ hai bên ngoài ô."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Enter",
+        "action": "Gửi tin nhắn, trừ khi submitOnEnter là false. Enter xác nhận chữ của bộ gõ không bao giờ gửi."
+      },
+      {
+        "keys": "Shift + Enter",
+        "action": "Xuống dòng."
+      },
+      {
+        "keys": "Tab",
+        "action": "Chuyển từ ô văn bản tới tệp đính kèm, công cụ và nút gửi."
+      }
+    ],
+    "notes": [
+      "Một form với ô văn bản nhiều dòng được đặt tên bằng label (EN `Message`, VI `Tin nhắn`). Placeholder là gợi ý, không phải tên.",
+      "Nút gửi được đặt tên bằng labels.send (EN `Send`, VI `Gửi`). Khi không có gì để gửi, nó là aria-disabled: vẫn giữ chỗ trong thứ tự tab và không làm gì.",
+      "Khi pending có onStop, nút gửi thành nút dừng được đặt tên bằng labels.stop (EN `Stop`, VI `Dừng`).",
+      "Gửi xong, focus vẫn ở ô văn bản, để gõ tin tiếp theo ngay.",
+      "Hộp field chỉ hiện quầng focus khi ô văn bản có focus; một công cụ có focus chỉ giữ vòng focus của riêng nó.",
+      "Trên điện thoại, phím Enter hiện Gửi (enterkeyhint)."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Tin nhắn"
+    },
+    {
+      "title": "Có tệp đính kèm",
+      "description": "Tệp hiện phía trên nội dung khi đang tải lên; canSubmit cho phép gửi tin không kèm chữ."
+    },
+    {
+      "title": "Dừng câu trả lời",
+      "description": "Khi trợ lý đang trả lời, nút gửi thành nút dừng."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Viết và gửi tin nhắn dưới một cuộc trò chuyện, với tệp đính kèm và vài công cụ.",
+      "Hỏi trợ lý một điều, và dừng câu trả lời khi nó đang được gửi tới."
+    ],
+    "whenNot": [
+      "Một field trong form được gửi cùng các field khác. Dùng Textarea trong Field.",
+      "Tìm trong danh sách hoặc ứng dụng. Dùng FilterBar hoặc Command.",
+      "Một giá trị một dòng. Dùng Input."
+    ]
+  }
+}

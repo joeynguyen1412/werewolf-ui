@@ -1,0 +1,82 @@
+{
+  "name": "message-list",
+  "card": "Nhật ký cuộn của một cuộc trò chuyện, mở ở tin mới nhất và đi theo tin mới.",
+  "description": "Nhật ký cuộn của một cuộc trò chuyện: các MessageBubble theo thứ tự, cũ nhất trước, với chỉ báo đang soạn tin sau tin cuối. Nó mở ở tin mới nhất và đi theo tin mới khi người đọc đang ở cuối; khi họ cuộn lên, nó giữ nguyên vị trí và hiện một nút để quay xuống.",
+  "props": {
+    "label": "Tên của nhật ký cho trình đọc màn hình, như Tin nhắn với Linh.",
+    "typing": "Hiện chỉ báo đang soạn tin sau tin cuối và đọc typingLabel một lần.",
+    "typingLabel": "Điều vùng trạng thái đọc khi typing bật, như Linh is typing. Tiếng Việt: Linh đang soạn tin.",
+    "typingAvatar": "Một Avatar cạnh chỉ báo đang soạn tin, để nó thẳng hàng với tin của người đó. Truyền alt=\"\".",
+    "stickToBottom": "Đi theo tin mới, và các câu trả lời dài dần khi đang được gửi tới, khi người đọc đang ở cuối.",
+    "labels": "Tên của nút quay xuống. Mặc định Jump to latest. Tiếng Việt: Tới tin mới nhất.",
+    "children": "Các MessageBubble, cũ nhất trước, với nhãn Separator giữa các ngày."
+  },
+  "anatomy": {
+    "root": "Khung. Cho nó một chiều cao (h-96, flex-1); vùng xem lấp đầy nó.",
+    "viewport": "Nhật ký cuộn.",
+    "content": "Cột tin nhắn, có padding để vòng focus không chạm mép.",
+    "typing": "Hàng đang soạn tin sau tin cuối: một avatar tùy chọn và bong bóng đang soạn tin.",
+    "typingBubble": "Một bong bóng trung tính cao một dòng với ba chấm.",
+    "dot": "Một chấm 6px. Ba chấm nhấp nháy lần lượt theo chu kỳ duration-loop và đứng yên khi giảm chuyển động.",
+    "jump": "Button icon secondary ở dưới cùng, cuộn về tin mới nhất, hiện khi người đọc rời khỏi cuối."
+  },
+  "guidelines": {
+    "do": [
+      "Cho danh sách một chiều cao cố định hoặc co giãn, như h-96 hoặc flex-1 trong một cột, để nó cuộn thay vì kéo dài trang.",
+      "Chỉ bật typing khi người kia hoặc trợ lý đang viết, và nêu tên họ trong typingLabel.",
+      "Tách các ngày bằng nhãn Separator, như Hôm nay."
+    ],
+    "dont": [
+      "Đừng cuộn người đọc xuống khi họ đang đọc tin cũ; giữ stickToBottom bật và để nút quay xuống đưa họ về.",
+      "Đừng dùng Spinner cho đang soạn tin; chỉ báo đang soạn tin là một phần của danh sách.",
+      "Đừng đặt Composer trong danh sách; đặt nó bên dưới."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển focus tới nhật ký, rồi tới các liên kết và thao tác trong tin nhắn."
+      },
+      {
+        "keys": "Arrow Up / Arrow Down",
+        "action": "Khi nhật ký có focus, cuộn qua các tin nhắn."
+      },
+      {
+        "keys": "Page Up / Page Down, Home / End",
+        "action": "Khi nhật ký có focus, cuộn từng trang, hoặc tới tin đầu tiên hay tin mới nhất."
+      }
+    ],
+    "notes": [
+      "Vùng cuộn là một log được đặt tên bằng label (EN `Messages with Linh`), nên trình đọc màn hình đọc tin mới khi chúng tới, một cách lịch sự.",
+      "Nhật ký nhận focus, để bàn phím cuộn được nó, và hiện vòng focus.",
+      "Chỉ báo đang soạn tin chỉ được vẽ. Chữ của nó, typingLabel (EN `Linh is typing`), đi vào một vùng trạng thái riêng ngoài nhật ký, nên được đọc một lần và không bao giờ như một tin nhắn.",
+      "Nút quay xuống được đặt tên bằng labels.jumpToLatest (EN `Jump to latest`, VI `Tới tin mới nhất`). Khi người đọc ở cuối, nó bị ẩn và ra khỏi thứ tự tab.",
+      "Việc đi theo tin mới không bao giờ di chuyển focus. Khi quay xuống, focus về lại nhật ký, vì nút bị ẩn."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Cuộc trò chuyện"
+    },
+    {
+      "title": "Đang soạn tin",
+      "description": "Chỉ báo nằm sau tin cuối; chữ của nó đi vào một vùng trạng thái."
+    },
+    {
+      "title": "Trợ lý",
+      "description": "Câu trả lời của trợ lý dùng bong bóng plain; tin của chính người đọc giữ bong bóng trung tính ở phía cuối."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện các tin nhắn của một cuộc trò chuyện theo thứ tự, đi theo tin mới khi người đọc đang ở cuối.",
+      "Cho thấy người kia hoặc trợ lý đang viết câu trả lời."
+    ],
+    "whenNot": [
+      "Một luồng bài đăng hay sự kiện không phải cuộc trò chuyện. Dùng một danh sách Card.",
+      "Thông báo đến rồi đi. Dùng Toast.",
+      "Các bước một agent đã làm. Dùng một danh sách, hoặc Stepper cho một luồng theo thứ tự."
+    ]
+  }
+}

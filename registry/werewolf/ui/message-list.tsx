@@ -1,0 +1,178 @@
+"use client"
+
+import * as React from "react"
+import { IconArrowDown } from "@tabler/icons-react"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+import { Button } from "@/registry/werewolf/ui/button"
+
+export type MessageListLabels = {
+  /** The name of the button that scrolls back to the newest message. Default "Jump to latest". */
+  jumpToLatest?: string
+}
+
+// Token bindings mirror components/message-list.spec.json. The scrolling log of a conversation. It opens at the
+// newest message and follows new ones while the reader is at the end; once they scroll up it stays put and offers a
+// button back down. The typing indicator sits after the last message; its words go to a separate status region.
+export const messageListRootClassName = "relative flex min-h-0 flex-col font-sans"
+// The jump scrolls smoothly with motion allowed (scroll-smooth); following new messages always jumps at once.
+export const messageListViewportClassName =
+  "min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-element outline-hidden focus-visible:focus-ring motion-safe:scroll-smooth"
+export const messageListContentClassName = "flex flex-col gap-md p-md"
+// Three dots in a neutral bubble that pulse one after the other on the duration-loop cycle; they hold still under
+// reduced motion. The bubble fades in like a message.
+export const messageListTypingClassName =
+  "flex items-start gap-sm transition-opacity duration-medium ease-enter starting:opacity-0"
+export const messageListTypingBubbleClassName =
+  "flex h-lh box-content items-center gap-xs rounded-container border border-border bg-background-surface px-md py-sm text-sm text-icon-secondary"
+export const messageListDotClassName = "size-1.5 rounded-full bg-current motion-safe:animate-pulse"
+// The delays split the loop in three, so the pulse runs left to right whatever the cycle is.
+const DOT_DELAYS = ["", "[animation-delay:calc(var(--duration-loop)*0.15)]", "[animation-delay:calc(var(--duration-loop)*0.3)]"]
+export const messageListJumpClassName =
+  "absolute bottom-md left-1/2 -translate-x-1/2 transition-opacity duration-fast ease-standard data-hidden:pointer-events-none data-hidden:opacity-0"
+
+// How close to the end, in px, still counts as reading the newest message.
+const AT_END = 32
+
+const DEFAULT_LABELS: Required<MessageListLabels> = { jumpToLatest: "Jump to latest" }
+
+const isAtEnd = (el: HTMLElement) => el.scrollHeight - el.scrollTop - el.clientHeight <= AT_END
+
+export type MessageListProps = Omit<React.ComponentPropsWithoutRef<"div">, "role"> & {
+  /** Names the log for screen readers: "Messages with Linh". */
+  label: string
+  /** Shows the typing indicator after the last message and says typingLabel once. */
+  typing?: boolean
+  /** What the status region says while typing is on: "Linh is typing". Default "Typing". */
+  typingLabel?: string
+  /** An Avatar beside the typing indicator, so it lines up with the messages from that person. */
+  typingAvatar?: React.ReactNode
+  /** Follows new messages while the reader is at the end. */
+  stickToBottom?: boolean
+  labels?: MessageListLabels
+}
+
+function MessageList({
+  label,
+  typing = false,
+  typingLabel = "Typing",
+  typingAvatar,
+  stickToBottom = true,
+  labels,
+  className,
+  children,
+  ...props
+}: MessageListProps) {
+  const viewportRef = React.useRef<HTMLDivElement>(null)
+  const contentRef = React.useRef<HTMLDivElement>(null)
+  // Read on every change, so it holds the position from before the new content came in.
+  const atEnd = React.useRef(true)
+  // True while a jump scrolls smoothly down, so the scroll events on the way do not bring the button back.
+  const jumping = React.useRef(false)
+  const [away, setAway] = React.useState(false)
+  const words = { ...DEFAULT_LABELS, ...labels }
+
+  const toEnd = React.useCallback((behavior: ScrollBehavior) => {
+    const el = viewportRef.current
+    if (!el) return
+    if (typeof el.scrollTo === "function") el.scrollTo({ top: el.scrollHeight, behavior })
+    else el.scrollTop = el.scrollHeight
+  }, [])
+
+  // A conversation opens at its newest message.
+  React.useLayoutEffect(() => {
+    toEnd("instant")
+  }, [toEnd])
+
+  // New messages, a new typing indicator: follow them if the reader was at the end before they came in. Only content
+  // changes count, so the list's own state (the jump button) never cuts a smooth jump short.
+  React.useLayoutEffect(() => {
+    if (stickToBottom && atEnd.current && !jumping.current) toEnd("instant")
+  }, [children, typing, stickToBottom, toEnd])
+
+  // Content that grows on its own (a reply that streams in, an image that loads) is followed the same way.
+  React.useEffect(() => {
+    const content = contentRef.current
+    if (!content || typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(() => {
+      if (stickToBottom && atEnd.current && !jumping.current) toEnd("instant")
+    })
+    observer.observe(content)
+    return () => observer.disconnect()
+  }, [stickToBottom, toEnd])
+
+  const onScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    const end = isAtEnd(event.currentTarget)
+    if (jumping.current) {
+      if (!end) return
+      jumping.current = false
+    }
+    atEnd.current = end
+    setAway(!end)
+  }
+
+  // The reader takes over: a jump on its way stops counting.
+  const stopJump = () => {
+    jumping.current = false
+  }
+
+  const jump = () => {
+    atEnd.current = true
+    jumping.current = true
+    // A jump that never reaches the end (the content shrank) stops counting after a second.
+    window.setTimeout(stopJump, 1000)
+    setAway(false)
+    // auto takes the viewport's own scroll-behavior: smooth, or instant under reduced motion.
+    toEnd("auto")
+    viewportRef.current?.focus({ preventScroll: true })
+  }
+
+  return (
+    <div data-slot="message-list" className={cn(messageListRootClassName, className)} {...props}>
+      <div
+        ref={viewportRef}
+        data-slot="message-list-viewport"
+        role="log"
+        aria-label={label}
+        // A scrolling region takes focus, so the keyboard can scroll it.
+        tabIndex={0}
+        onScroll={onScroll}
+        onWheel={stopJump}
+        onTouchStart={stopJump}
+        onKeyDown={stopJump}
+        className={messageListViewportClassName}
+      >
+        <div ref={contentRef} data-slot="message-list-content" className={messageListContentClassName}>
+          {children}
+          {typing && (
+            // Drawn only: the words go to the status region below, outside the log, so they are read once.
+            <div data-slot="message-list-typing" aria-hidden="true" className={messageListTypingClassName}>
+              {typingAvatar !== undefined && <div className="flex w-8 shrink-0 justify-center">{typingAvatar}</div>}
+              <div data-slot="message-list-typing-bubble" className={messageListTypingBubbleClassName}>
+                {DOT_DELAYS.map((delay, index) => (
+                  <span key={index} data-slot="message-list-dot" className={cn(messageListDotClassName, delay)} />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+      <div data-slot="message-list-status" role="status" className="sr-only">
+        {typing ? typingLabel : ""}
+      </div>
+      <div
+        data-slot="message-list-jump"
+        data-hidden={!away || undefined}
+        // Hidden: out of the tab order and the accessibility tree, and the pointer passes through.
+        aria-hidden={!away || undefined}
+        className={messageListJumpClassName}
+      >
+        <Button size="sm" variant="secondary" iconOnly aria-label={words.jumpToLatest} tabIndex={away ? undefined : -1} onClick={jump}>
+          <IconArrowDown size={16} aria-hidden="true" />
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+export { MessageList }

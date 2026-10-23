@@ -111,6 +111,7 @@ export const vi: Dictionary = {
     Layout: "Bố cục",
     "Data display": "Hiển thị dữ liệu",
     Feedback: "Trạng thái",
+    Chat: "Trò chuyện",
   },
   search: {
     trigger: "Tìm trong docs…",

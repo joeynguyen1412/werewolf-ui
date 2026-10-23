@@ -41,6 +41,8 @@ import {
   IconTruck,
   IconCreditCard,
   IconReceipt,
+  IconPaperclip,
+  IconSparkles,
 } from "@tabler/icons-react"
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"
@@ -70,6 +72,11 @@ import { Button } from "@/registry/werewolf/ui/button"
 import { BottomNav, BottomNavItem } from "@/registry/werewolf/ui/bottom-nav"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Checklist } from "@/registry/werewolf/ui/checklist"
+import { AttachmentPreview } from "@/registry/werewolf/ui/attachment-preview"
+import { Composer } from "@/registry/werewolf/ui/composer"
+import { ConversationList, ConversationListItem } from "@/registry/werewolf/ui/conversation-list"
+import { MessageBubble } from "@/registry/werewolf/ui/message-bubble"
+import { MessageList } from "@/registry/werewolf/ui/message-list"
 import { Calendar } from "@/registry/werewolf/ui/calendar"
 import { DatePicker } from "@/registry/werewolf/ui/date-picker"
 import { DataTrend } from "@/registry/werewolf/ui/data-trend"
@@ -257,6 +264,12 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Card: { component: Card, from: ui("card") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
   Checklist: { component: Checklist, from: ui("checklist") },
+  AttachmentPreview: { component: AttachmentPreview, from: ui("attachment-preview") },
+  Composer: { component: Composer, from: ui("composer") },
+  ConversationList: { component: ConversationList, from: ui("conversation-list") },
+  ConversationListItem: { component: ConversationListItem, from: ui("conversation-list") },
+  MessageBubble: { component: MessageBubble, from: ui("message-bubble") },
+  MessageList: { component: MessageList, from: ui("message-list") },
   ColorPicker: { component: ColorPicker, from: ui("color-picker") },
   Combobox: { component: Combobox, from: ui("combobox") },
   ComboboxItem: { component: ComboboxItem, from: ui("combobox") },
@@ -439,6 +452,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   IconTruck: { component: IconTruck, from: ICONS },
   IconCreditCard: { component: IconCreditCard, from: ICONS },
   IconReceipt: { component: IconReceipt, from: ICONS },
+  IconPaperclip: { component: IconPaperclip, from: ICONS },
+  IconSparkles: { component: IconSparkles, from: ICONS },
 }
 
 // Sample data a preview may read, such as alt={user.name} on Avatar. The printed code declares the same value.
@@ -553,6 +568,10 @@ export const exampleHandlers = {
   undo: () => {},
   goToPage: () => {},
   clearFilters: () => {},
+  sendMessage: (_value: string) => {},
+  removeFile: () => {},
+  stopReply: () => {},
+  conversationLabelsVi: { unread: (count?: number) => (count === undefined ? "Chưa đọc" : `${count} tin chưa đọc`) },
   sortBy: () => {},
   previewColor: () => {},
   saveColor: () => {},

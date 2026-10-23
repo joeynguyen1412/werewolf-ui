@@ -183,6 +183,15 @@ const VI_SORTABLE_LABELS = {
   canceled: "Đã hủy di chuyển. {label} trở lại vị trí {position} trên {total}.",
 }
 
+// Words the chat components read out or show, for Vietnamese pages.
+const VI_MESSAGE_LABELS = { sending: "Đang gửi", sent: "Đã gửi", read: "Đã xem", failed: "Chưa gửi được" }
+const VI_JUMP_LABELS = { jumpToLatest: "Tới tin mới nhất" }
+const VI_COMPOSER_LABELS = { send: "Gửi", stop: "Dừng" }
+const VI_ATTACHMENT_LABELS = { remove: "Gỡ {name}", uploading: "Đang tải lên {name}" }
+
+// The sample person in the chat previews: Linh on the start side, the reader on the end side.
+const linhAvatar = (size?: string) => el("Avatar", { alt: "", color: "blue", size }, "LT")
+
 function chartPreview(v: Values, lang: Lang): JsxNode {
   const type = String(v.type || "line")
   // Props at their spec default are left out, so each chart type keeps its own default (sparkline height,
@@ -1195,6 +1204,100 @@ const TEMPLATES: Record<string, Template> = {
         ...(v.badges === true ? [el("span", { className: "flex-1 truncate" }, label), el("Badge", { variant: variant === "default" ? undefined : variant }, badge)] : []))))]
     },
   },
+  "message-bubble": {
+    // status has no default in the spec, so the panel offers None first; the Variants section still shows each status.
+    content: [text("text", "Can you send the brief before the call?"), choice("status", ["none", "sending", "sent", "read", "failed"], "none"), toggle("showAuthor", true), toggle("showAvatar", true), toggle("showTime", true)],
+    replaces: ["status"],
+    build: (spec, v, lang) => {
+      const status = String(v.status || "none")
+      return [el("MessageBubble", {
+        ...propAttrs(spec, v, ["status", "dateTime", "labels"]),
+        author: v.showAuthor === true ? "Linh Tran" : undefined,
+        avatar: v.showAvatar === true ? linhAvatar() : undefined,
+        time: v.showTime === true ? "10:42" : undefined,
+        status: status === "none" ? undefined : status,
+        labels: lang === "vi" && status !== "none" ? { ...VI_MESSAGE_LABELS } : undefined,
+        className: "max-w-md",
+      }, String(v.text) || "Can you send the brief before the call?")]
+    },
+  },
+  "message-list": {
+    content: [toggle("avatars", true)],
+    propDefaults: { label: "Messages with Linh", typingLabel: "Linh is typing" },
+    build: (spec, v, lang) => {
+      const avatar = () => (v.avatars === true ? linhAvatar() : undefined)
+      const typing = v.typing === true
+      return [el("MessageList", {
+        ...propAttrs(spec, v, ["label", "typingLabel", "labels"]),
+        label: String(v.label) || "Messages with Linh",
+        typingLabel: typing && v.typingLabel !== "Typing" ? String(v.typingLabel) || undefined : undefined,
+        typingAvatar: typing ? avatar() : undefined,
+        labels: lang === "vi" ? { ...VI_JUMP_LABELS } : undefined,
+        className: "h-80 w-full max-w-md rounded-container border border-border",
+      },
+      el("Separator", { label: "Today" }),
+      el("MessageBubble", { author: "Linh Tran", avatar: avatar(), time: "10:41" }, "Can you send the brief before the call?"),
+      el("MessageBubble", { side: "end", variant: "accent", time: "10:42", status: "read", labels: lang === "vi" ? { ...VI_MESSAGE_LABELS } : undefined }, "Sure, sending it now."),
+      el("MessageBubble", { author: "Linh Tran", avatar: avatar() }, "Got it, thanks!"),
+      el("MessageBubble", { grouped: true, author: "Linh Tran", avatar: avatar(), time: "10:44" }, "I will read it before the call."))]
+    },
+  },
+  composer: {
+    // tools adds an attach button to the toolbar; attachment adds a file above the text, which can be sent without it.
+    content: [toggle("tools", true), toggle("attachment", false)],
+    propDefaults: { label: "Message", placeholder: "Write a message" },
+    build: (spec, v, lang) => {
+      const rows = toNumber(v.maxRows)
+      return [el("Composer", {
+        ...propAttrs(spec, v, ["label", "placeholder", "maxRows", "canSubmit", "labels"]),
+        label: String(v.label) || "Message",
+        placeholder: String(v.placeholder) || undefined,
+        maxRows: rows === undefined || rows === 8 || v.maxRows === "" ? undefined : rows,
+        canSubmit: v.attachment === true || undefined,
+        onSubmit: { ref: "sendMessage" },
+        onStop: v.pending === true ? { ref: "stopReply" } : undefined,
+        labels: lang === "vi" ? { ...VI_COMPOSER_LABELS } : undefined,
+        attachments: v.attachment === true
+          ? el("AttachmentPreview", { name: "brief.pdf", type: "application/pdf", fileSize: 482000, onRemove: { ref: "removeFile" }, labels: lang === "vi" ? { ...VI_ATTACHMENT_LABELS } : undefined })
+          : undefined,
+        actions: v.tools === true ? el("Button", { size: "sm", variant: "ghost", iconOnly: true, "aria-label": "Attach a file" }, icon("IconPaperclip", 16)) : undefined,
+        className: "w-full max-w-md",
+      })]
+    },
+  },
+  "attachment-preview": {
+    content: [toggle("removable", true)],
+    propDefaults: { name: "brief.pdf", type: "application/pdf", fileSize: "482000" },
+    build: (spec, v, lang) => {
+      const number = (value: string | boolean | undefined) => (value === undefined || value === "" ? undefined : toNumber(String(value)))
+      return [el("AttachmentPreview", {
+        ...propAttrs(spec, v, ["name", "type", "fileSize", "progress", "labels"]),
+        name: String(v.name) || "brief.pdf",
+        type: String(v.type) || undefined,
+        fileSize: number(v.fileSize),
+        progress: number(v.progress),
+        onRemove: v.removable === true ? { ref: "removeFile" } : undefined,
+        labels: lang === "vi" ? { ...VI_ATTACHMENT_LABELS } : undefined,
+      })]
+    },
+  },
+  "conversation-list": {
+    // The first row is the open conversation; unread sets the count on the second one.
+    content: [toggle("avatars", true)],
+    propDefaults: { label: "Conversations", unread: "3" },
+    build: (spec, v, lang) => {
+      const count = toNumber(String(v.unread || "0")) ?? 0
+      const avatar = (color: string, initials: string) => (v.avatars === true ? el("Avatar", { alt: "", color, size: "lg" }, initials) : undefined)
+      return [el("ConversationList", {
+        label: String(v.label) || "Conversations",
+        labels: lang === "vi" ? { ref: "conversationLabelsVi" } : undefined,
+        className: "w-80 max-w-full",
+      },
+      el("ConversationListItem", { active: true, href: "#linh", title: "Linh Tran", preview: "Got it, thanks!", time: "10:44", avatar: avatar("blue", "LT") }),
+      el("ConversationListItem", { href: "#design", title: "Design team", preview: "Minh: The new icons are in.", time: "09:12", unread: count > 0 ? count : undefined, avatar: avatar("purple", "DT") }),
+      el("ConversationListItem", { href: "#an", title: "An Pham", preview: "See you Monday.", time: "Mon", avatar: avatar("green", "AP") }))]
+    },
+  },
   switch: {
     // label and description are node props, so the preview gives them text controls. checked prints as defaultChecked,
     // so the preview can still be toggled.
@@ -1438,6 +1541,11 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   checklist: new Set(["headingLevel"]),
   navbar: new Set(["active", "asChild", "href"]),
   "resizable-panels": new Set(["keyboardStep", "defaultSize", "minSize", "maxSize"]),
+  "message-bubble": new Set(["dateTime"]),
+  "message-list": new Set(["stickToBottom"]),
+  composer: new Set(["value", "defaultValue", "name", "autoFocus", "submitOnEnter", "canSubmit"]),
+  "attachment-preview": new Set(["src", "href"]),
+  "conversation-list": new Set(["dateTime", "active", "href", "asChild"]),
   avatar: new Set(["alt"]),
   breadcrumb: new Set(["asChild"]),
   button: new Set(["type", "asChild"]),
@@ -1648,6 +1756,10 @@ export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
     ...taskSets.map((name) => tasksDeclaration(name, sampleTasks[name])),
     ...taskValues.map((name) => `const ${name} = ${JSON.stringify(sampleTaskValues[name])}`),
     ...(roots.has("progressTextVi") ? ["const progressTextVi = (done: number, total: number) => `Đã xong ${done}/${total}`"] : []),
+    ...(roots.has("sendMessage") ? [`const sendMessage = (text: string) => { /* ${codeNote(lang, "Add the message to the conversation.", "Thêm tin nhắn vào cuộc trò chuyện.")} */ }`] : []),
+    ...(roots.has("stopReply") ? [`const stopReply = () => { /* ${codeNote(lang, "Cancel the reply that is streaming in.", "Hủy câu trả lời đang được gửi tới.")} */ }`] : []),
+    ...(roots.has("removeFile") ? [`const removeFile = () => { /* ${codeNote(lang, "Remove the file from the message.", "Gỡ tệp khỏi tin nhắn.")} */ }`] : []),
+    ...(roots.has("conversationLabelsVi") ? ["const conversationLabelsVi = { unread: (count?: number) => (count === undefined ? \"Chưa đọc\" : `${count} tin chưa đọc`) }"] : []),
     ...(roots.has("clearFilters") ? [`const clearFilters = () => { /* ${codeNote(lang, "Reset every filter and the search text.", "Đặt lại mọi bộ lọc và văn bản tìm kiếm.")} */ }`] : []),
     ...(roots.has("goToStep") ? [`const goToStep = (index: number) => { /* ${codeNote(lang, "Show that step of the flow.", "Hiện bước đó của luồng.")} */ }`] : []),
   ]

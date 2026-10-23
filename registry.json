@@ -1471,6 +1471,121 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "message-list",
+      "type": "registry:ui",
+      "title": "MessageList",
+      "description": "The scrolling log of a conversation. It opens at the newest message, follows new ones while the reader is at the end, and shows a typing indicator.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/message-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-bubble",
+      "type": "registry:ui",
+      "title": "MessageBubble",
+      "description": "One message: the bubble with its text, an optional avatar and author, and the time, delivery status and actions under it.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1",
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/message-bubble.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "composer",
+      "type": "registry:ui",
+      "title": "Composer",
+      "description": "The field where a message is written: attachments, text that grows as you type, your tools and a send button that becomes stop while a reply streams in.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/composer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "attachment-preview",
+      "type": "registry:ui",
+      "title": "AttachmentPreview",
+      "description": "A file attached to a message: thumbnail or type icon, name, then size, upload progress or error, and a remove button.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/progress"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/attachment-preview.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "conversation-list",
+      "type": "registry:ui",
+      "title": "ConversationList",
+      "description": "A list of conversations beside a chat: avatar, name, time, last message and an unread count. The open one is marked.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@radix-ui/react-slot@^1.3.3"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/conversation-list.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

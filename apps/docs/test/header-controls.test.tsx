@@ -265,7 +265,7 @@ describe("header controls in the browser", () => {
       label="Docs" menuLabel="Docs menu" componentLabel="Components" componentMenuLabel="Components menu" copyPage={null}><p>Page</p></DocsShell>
     pathname = "/components"
     await act(async () => root.render(shell()))
-    expect(container.querySelectorAll('[data-slot="sidebar-group-trigger"]')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-slot="sidebar-group-trigger"]')).toHaveLength(8)
     expect(container.querySelectorAll('details, summary')).toHaveLength(0)
     const expanded = [...container.querySelectorAll('[data-slot="sidebar-group-trigger"][aria-expanded="true"]')]
     expect(expanded).toHaveLength(0)
@@ -276,7 +276,7 @@ describe("header controls in the browser", () => {
     expect(container.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe("/components/button")
     expect(container.querySelector('a[href="/components/button"]')!.closest('[data-slot="sidebar-group-content"]')!.getAttribute("data-state")).toBe("open")
     const closed = [...container.querySelectorAll('[data-slot="sidebar-group-content"][data-state="closed"]')]
-    expect(closed).toHaveLength(6)
+    expect(closed).toHaveLength(7)
     pathname = "/docs/tokens"
     await act(async () => root.render(shell()))
     expect(container.querySelector('a[href="/docs/installation"]')).not.toBeNull()

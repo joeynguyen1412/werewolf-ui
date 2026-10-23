@@ -1,0 +1,201 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "message-bubble",
+  "title": "MessageBubble",
+  "description": "One message in a conversation: the bubble with its text, an optional avatar and author name, and a footer with the time, the delivery status and any actions. Put messages in a MessageList; use plain for long replies from an assistant.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "generic",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves to the links and actions in the message, if any."
+      }
+    ],
+    "notes": [
+      "The author name comes before the text, so a screen reader hears who wrote it first. On a grouped message the name is hidden but still read.",
+      "Pass alt=\"\" to the Avatar when author names the same person, so the name is not read twice.",
+      "The time is a time element; pass dateTime with the machine-readable value.",
+      "The status icon is hidden from screen readers; the status is read in words from labels (EN `Sent`, `Read`, VI `Đã gửi`, `Đã xem`). A failed message shows its words, EN `Not sent`, in the danger color.",
+      "Color never carries the side on its own: the bubble also sits at the start or the end of the row."
+    ]
+  },
+  "anatomy": {
+    "root": "One row: the avatar column, then the body. Reversed for side end.",
+    "avatar": "Optional column for an Avatar at the outer edge. Keeps its width on a grouped message, so the bubbles line up.",
+    "body": "The author, the bubble and the footer, stacked. At most 80% of the row, except plain.",
+    "author": "The sender's name above the bubble.",
+    "bubble": "The message text. Keeps the line breaks the sender typed and wraps long words.",
+    "footer": "The time, the status and the actions under the bubble.",
+    "status": "The delivery status: a 12px icon with its words for screen readers, or the visible words for a failed message.",
+    "icon": "The status icon: clock while sending, one check when sent, two checks when read, alert circle when it failed.",
+    "actions": "Optional controls, such as a Retry or Copy button."
+  },
+  "props": {
+    "side": {
+      "type": "enum",
+      "values": [
+        "start",
+        "end"
+      ],
+      "default": "start",
+      "description": "start for messages from others, end for the reader's own."
+    },
+    "variant": {
+      "type": "enum",
+      "values": [
+        "default",
+        "accent",
+        "plain"
+      ],
+      "default": "default",
+      "description": "default: a neutral bubble with an edge. accent: the reader's own messages in a chat between people. plain: no fill, for a long reply from an assistant."
+    },
+    "author": {
+      "type": "node",
+      "description": "The sender's name above the bubble. Hidden on a grouped message, but still read."
+    },
+    "avatar": {
+      "type": "node",
+      "description": "An Avatar beside the bubble. Pass alt=\"\" when author names the sender."
+    },
+    "time": {
+      "type": "node",
+      "description": "The time as shown, such as 10:42."
+    },
+    "dateTime": {
+      "type": "string",
+      "description": "The machine-readable time for the time element, such as 2026-10-23T10:42."
+    },
+    "status": {
+      "type": "enum",
+      "values": [
+        "sending",
+        "sent",
+        "read",
+        "failed"
+      ],
+      "description": "The delivery status of the reader's own message."
+    },
+    "actions": {
+      "type": "node",
+      "description": "Controls in the footer, such as a Retry button for a failed message. Use ghost Buttons in size sm."
+    },
+    "grouped": {
+      "type": "boolean",
+      "default": false,
+      "description": "Continues the message above from the same author: no name or avatar, and a smaller gap."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "{ sending?: string; sent?: string; read?: string; failed?: string }",
+      "description": "Words for each status. Defaults: Sending, Sent, Read, Not sent. Vietnamese: Đang gửi, Đã gửi, Đã xem, Chưa gửi được."
+    },
+    "children": {
+      "type": "node",
+      "description": "The message: text, or text with links and AttachmentPreview tiles.",
+      "required": true
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans",
+        "gap": "spacing-sm",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-enter"
+      },
+      "body": {
+        "gap": "spacing-xs"
+      },
+      "author": {
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary"
+      },
+      "bubble": {
+        "font-size": "font-size-sm"
+      },
+      "footer": {
+        "font-size": "font-size-xs",
+        "color": "color-text-tertiary",
+        "gap": "spacing-sm"
+      },
+      "status": {
+        "gap": "spacing-2xs"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "actions": {
+        "gap": "spacing-2xs"
+      }
+    },
+    "variants": {
+      "variant": {
+        "default": {
+          "bubble": {
+            "border-radius": "radius-container",
+            "border-width": "border-width",
+            "border-color": "color-border",
+            "background-color": "color-background-surface",
+            "padding-inline": "spacing-md",
+            "padding-block": "spacing-sm",
+            "color": "color-text-primary"
+          }
+        },
+        "accent": {
+          "bubble": {
+            "border-radius": "radius-container",
+            "background-color": "color-accent",
+            "padding-inline": "spacing-md",
+            "padding-block": "spacing-sm",
+            "color": "color-text-on-accent"
+          }
+        },
+        "plain": {
+          "bubble": {
+            "color": "color-text-primary"
+          }
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use side end with variant accent for the reader's own messages in a chat between people, and side start with default for everyone else.",
+      "Use variant plain for an assistant's replies, which are often long and hold lists or code.",
+      "Set grouped on messages that follow one from the same author within a few minutes."
+    ],
+    "dont": [
+      "Do not put a Card or another bubble inside a bubble.",
+      "Do not show the time on every grouped message; show it on the last one of the group.",
+      "Do not tell the sides apart by color only; keep start and end."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Two people",
+      "code": "<div className=\"flex w-full max-w-md flex-col gap-md\"><MessageBubble author=\"Linh Tran\" avatar={<Avatar alt=\"\" color=\"blue\">LT</Avatar>} time=\"10:41\">Can you send the brief before the call?</MessageBubble><MessageBubble side=\"end\" variant=\"accent\" time=\"10:42\" status=\"read\">Sure, sending it now.</MessageBubble></div>"
+    },
+    {
+      "title": "Grouped messages",
+      "description": "Messages that follow one from the same author drop the name and avatar and sit closer.",
+      "code": "<div className=\"flex w-full max-w-md flex-col gap-md\"><MessageBubble author=\"Linh Tran\" avatar={<Avatar alt=\"\" color=\"blue\">LT</Avatar>}>The brief looks good.</MessageBubble><MessageBubble grouped author=\"Linh Tran\" avatar={<Avatar alt=\"\" color=\"blue\">LT</Avatar>} time=\"10:45\">One question about the timeline, though.</MessageBubble></div>"
+    },
+    {
+      "title": "Not sent",
+      "description": "A failed message says so in words and offers a way to send it again.",
+      "code": "<MessageBubble side=\"end\" variant=\"accent\" time=\"10:46\" status=\"failed\" actions={<Button size=\"sm\" variant=\"ghost\">Retry</Button>} className=\"max-w-md\">See you at 3.</MessageBubble>"
+    },
+    {
+      "title": "Assistant reply",
+      "description": "Plain has no fill, so a long reply reads as page text, with actions under it.",
+      "code": "<MessageBubble variant=\"plain\" author=\"Assistant\" avatar={<Avatar alt=\"\"><IconSparkles size={16} /></Avatar>} actions={<Button size=\"sm\" variant=\"ghost\" iconOnly aria-label=\"Copy\"><IconCopy size={16} /></Button>} className=\"max-w-md\">The report covers three regions. Sales grew in two of them, and the third held steady.</MessageBubble>"
+    }
+  ]
+}
