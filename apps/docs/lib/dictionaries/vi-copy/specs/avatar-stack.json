@@ -1,0 +1,61 @@
+{
+  "name": "avatar-stack",
+  "card": "Vài người dưới dạng Avatar chồng lên nhau trong một hàng, thêm +N cho số còn lại.",
+  "description": "Vài người dưới dạng Avatar chồng lên nhau trong một hàng, người đầu tiên nằm trên, rồi một vòng tròn +N cho số còn lại. Dùng cho ai đang soạn tin, ai đã xem tin, ai đang trong cuộc gọi; cho một vòng tròn đại diện cả nhóm, dùng GroupAvatar.",
+  "props": {
+    "children": "Các Avatar cùng cỡ, với alt=\"\".",
+    "max": "Số avatar hiện trước khi phần còn lại gộp thành +N.",
+    "size": "Cỡ của các avatar: độ chồng và vòng +N theo cỡ này. Mặc định: cỡ của avatar đầu tiên, nếu không thì md.",
+    "label": "Tên của cụm cho trình đọc màn hình, như Linh, An và 2 người khác. Không có nó, cụm bị ẩn với trình đọc màn hình."
+  },
+  "anatomy": {
+    "root": "Hàng, được xếp từ cuối lên đầu để avatar đầu tiên được vẽ trên cùng mà không cần z-index.",
+    "item": "Một Avatar, chồng lên avatar kế tiếp một phần tư chiều rộng, với vòng 2px bằng màu phía sau.",
+    "more": "Vòng tròn +N màu xám cho những người vượt quá max, cùng cỡ với các avatar."
+  },
+  "guidelines": {
+    "do": [
+      "Giữ max ở 3 hoặc 4; vòng +N đếm phần còn lại.",
+      "Cho mọi avatar cùng một cỡ, và truyền cỡ đó.",
+      "Nêu tên mọi người bằng chữ cạnh cụm, hoặc bằng label."
+    ],
+    "dont": [
+      "Đừng dùng cụm cho một nhóm; dùng GroupAvatar.",
+      "Đừng trộn nhiều cỡ trong một cụm.",
+      "Đừng biến mỗi avatar thành liên kết; phần chồng khiến chúng quá nhỏ để nhấn."
+    ]
+  },
+  "a11y": {
+    "keyboard": [],
+    "notes": [
+      "Với label (EN `Linh, An and 2 others`), cụm là một hình ảnh được đặt tên bằng nó; không có label thì cụm bị ẩn với trình đọc màn hình, dùng khi tên đã được viết cạnh nó.",
+      "Truyền alt=\"\" cho mọi Avatar bên trong: cụm, hoặc chữ bên cạnh, đã nêu tên họ.",
+      "Vòng cắt mỗi avatar là màu phía sau cụm (--ring-offset-color, mặc định là nền trang), nên nó không thêm màu riêng.",
+      "Không tương tác. Để mở danh sách người, đặt cụm trong một nút và đặt tên cho nút."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Ba người"
+    },
+    {
+      "title": "Nhiều hơn max",
+      "description": "Những người vượt quá max gộp thành một vòng +N."
+    },
+    {
+      "title": "Đã xem bởi",
+      "description": "Các avatar nhỏ dưới tin nhắn cho biết ai đã đọc nó."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện vài người cùng lúc: ai đang soạn tin, ai đã xem tin, ai đang trong cuộc gọi.",
+      "Gợi ý thành viên của một dự án trong chỗ nhỏ, với +N cho phần còn lại."
+    ],
+    "whenNot": [
+      "Một vòng tròn cho cả nhóm hay đội. Dùng GroupAvatar.",
+      "Danh sách người để đọc và chọn. Dùng danh sách với Avatar và tên.",
+      "Một người. Dùng Avatar."
+    ]
+  }
+}

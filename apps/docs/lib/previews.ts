@@ -8,7 +8,7 @@ import { pickerCopy } from "@/lib/picker-copy"
 import { sidebarDefaultPreview, sidebarPanelPreview } from "@/lib/sidebar-preview"
 import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
-import { importsFor, samplePhoto, sampleSteps, sampleTasks, sampleTaskValues, sampleUser, type SampleStep, type SampleTask } from "@/lib/example-scope"
+import { EMOJI_CATEGORY_LABELS_VI, importsFor, sampleGroups, samplePhoto, sampleSteps, sampleTasks, sampleTaskValues, sampleUser, type SampleStep, type SampleTask } from "@/lib/example-scope"
 import { chartSampleSetup } from "@/lib/chart-samples"
 
 export type Control =
@@ -182,6 +182,47 @@ const VI_SORTABLE_LABELS = {
   dropped: "Đã thả {label} ở vị trí {position} trên {total}.",
   canceled: "Đã hủy di chuyển. {label} trở lại vị trí {position} trên {total}.",
 }
+
+// Words the chat components read out or show, for Vietnamese pages.
+const VI_MESSAGE_LABELS = {
+  sending: "Đang gửi",
+  sent: "Đã gửi",
+  delivered: "Đã nhận",
+  read: "Đã xem",
+  failed: "Chưa gửi được",
+  retry: "Thử lại",
+  edited: "Đã sửa",
+  pinned: "Đã ghim",
+  forwarded: "Đã chuyển tiếp",
+  replyTo: "Trả lời",
+  select: "Chọn tin nhắn",
+}
+const VI_JUMP_LABELS = { jumpToLatest: "Tới tin mới nhất" }
+const VI_COMPOSER_LABELS = { send: "Gửi", stop: "Dừng", replyingTo: "Đang trả lời", cancelReply: "Hủy trả lời" }
+const VI_EMOJI_LABELS = {
+  picker: "Biểu tượng cảm xúc",
+  search: "Tìm biểu tượng cảm xúc",
+  searchPlaceholder: "Tìm kiếm",
+  categories: "Nhóm biểu tượng",
+  frequent: "Dùng thường xuyên",
+  results: "Kết quả",
+  empty: "Không tìm thấy biểu tượng nào",
+}
+
+// The toolbar a chat preview hangs on a message, with every built-in action.
+const messageToolbar = (lang: Lang) =>
+  el("MessageActions", {
+    onReact: { ref: "addReaction" },
+    onReply: { ref: "replyToMessage" },
+    onForward: { ref: "forwardMessage" },
+    onPinnedChange: { ref: "setPinned" },
+    onSelect: { ref: "startSelection" },
+    labels: lang === "vi" ? { ref: "messageActionsLabelsVi" } : undefined,
+  })
+const VI_ATTACHMENT_LABELS = { remove: "Gỡ {name}", uploading: "Đang tải lên {name}" }
+
+// The sample person in the chat previews: Linh on the start side, the reader on the end side.
+const linhAvatar = (size?: string) => el("Avatar", { alt: "", color: "blue", size }, "LT")
 
 function chartPreview(v: Values, lang: Lang): JsxNode {
   const type = String(v.type || "line")
@@ -1195,6 +1236,184 @@ const TEMPLATES: Record<string, Template> = {
         ...(v.badges === true ? [el("span", { className: "flex-1 truncate" }, label), el("Badge", { variant: variant === "default" ? undefined : variant }, badge)] : []))))]
     },
   },
+  "message-bubble": {
+    // status has no default in the spec, so the panel offers None first; the Variants section still shows each status.
+    // toolbar hangs a MessageActions on the message (hover or focus it); reactions and reply add the sample ones.
+    content: [
+      text("text", "Can you send the brief before the call?"),
+      choice("status", ["none", "sending", "sent", "delivered", "read", "failed"], "none"),
+      toggle("showAuthor", true),
+      toggle("showAvatar", true),
+      toggle("showTime", true),
+      toggle("showToolbar", true),
+      toggle("showReactions", true),
+      toggle("showReply", false),
+    ],
+    replaces: ["status"],
+    build: (spec, v, lang) => {
+      const status = String(v.status || "none")
+      const toolbar = v.showToolbar === true
+      return [el("MessageBubble", {
+        ...propAttrs(spec, v, ["status", "dateTime", "labels", "value"]),
+        value: toolbar ? "m1" : undefined,
+        author: v.showAuthor === true ? "Linh Tran" : undefined,
+        avatar: v.showAvatar === true ? linhAvatar() : undefined,
+        time: v.showTime === true ? "10:42" : undefined,
+        status: status === "none" ? undefined : status,
+        onRetry: status === "failed" ? { ref: "retrySend" } : undefined,
+        replyTo: v.showReply === true ? { ref: "sampleReply" } : undefined,
+        reactions: v.showReactions === true ? { ref: "sampleReactions" } : undefined,
+        onReactionToggle: v.showReactions === true ? { ref: "toggleReaction" } : undefined,
+        toolbar: toolbar ? messageToolbar(lang) : undefined,
+        labels: lang === "vi" ? { ...VI_MESSAGE_LABELS } : undefined,
+        className: toolbar ? "max-w-md pt-xl" : "max-w-md",
+      }, String(v.text) || "Can you send the brief before the call?")]
+    },
+  },
+  "message-list": {
+    // groupTyping names two people typing with typingUsers instead of one typingLabel.
+    content: [toggle("avatars", true), toggle("groupTyping", false)],
+    propDefaults: { label: "Messages with Linh", typingLabel: "Linh is typing" },
+    build: (spec, v, lang) => {
+      const avatar = () => (v.avatars === true ? linhAvatar() : undefined)
+      const typing = v.typing === true
+      return [el("MessageList", {
+        ...propAttrs(spec, v, ["label", "typingLabel", "labels"]),
+        label: String(v.label) || "Messages with Linh",
+        typing: typing && v.groupTyping !== true ? true : undefined,
+        typingUsers: typing && v.groupTyping === true ? { ref: "typingPeople" } : undefined,
+        typingLabel: typing && v.groupTyping !== true ? String(v.typingLabel) || undefined : undefined,
+        typingAvatar: typing && v.groupTyping !== true ? avatar() : undefined,
+        labels: lang === "vi" ? { ref: "messageListLabelsVi" } : undefined,
+        className: "h-80 w-full max-w-md rounded-container border border-border",
+      },
+      el("Separator", { label: "Today" }),
+      el("MessageBubble", { value: "m1", author: "Linh Tran", avatar: avatar(), time: "10:41", toolbar: messageToolbar(lang) }, "Can you send the brief before the call?"),
+      el("MessageBubble", { value: "m2", side: "end", variant: "accent", time: "10:42", status: "read", toolbar: messageToolbar(lang), labels: lang === "vi" ? { ...VI_MESSAGE_LABELS } : undefined }, "Sure, sending it now."),
+      el("MessageBubble", { value: "m3", author: "Linh Tran", avatar: avatar(), toolbar: messageToolbar(lang) }, "Got it, thanks!"),
+      el("MessageBubble", { value: "m4", grouped: true, author: "Linh Tran", avatar: avatar(), time: "10:44", toolbar: messageToolbar(lang) }, "I will read it before the call."))]
+    },
+  },
+  composer: {
+    // tools adds an attach button to the toolbar; attachment adds a file above the text, which can be sent without it.
+    content: [toggle("tools", true), toggle("attachment", false), toggle("reply", false)],
+    propDefaults: { label: "Message", placeholder: "Write a message" },
+    build: (spec, v, lang) => {
+      const rows = toNumber(v.maxRows)
+      return [el("Composer", {
+        ...propAttrs(spec, v, ["label", "placeholder", "maxRows", "canSubmit", "labels"]),
+        label: String(v.label) || "Message",
+        placeholder: String(v.placeholder) || undefined,
+        maxRows: rows === undefined || rows === 8 || v.maxRows === "" ? undefined : rows,
+        canSubmit: v.attachment === true || undefined,
+        replyTo: v.reply === true ? { ref: "sampleReply" } : undefined,
+        onCancelReply: v.reply === true ? { ref: "cancelReply" } : undefined,
+        onSubmit: { ref: "sendMessage" },
+        onStop: v.pending === true ? { ref: "stopReply" } : undefined,
+        labels: lang === "vi" ? { ...VI_COMPOSER_LABELS } : undefined,
+        attachments: v.attachment === true
+          ? el("AttachmentPreview", { name: "brief.pdf", type: "application/pdf", fileSize: 482000, onRemove: { ref: "removeFile" }, labels: lang === "vi" ? { ...VI_ATTACHMENT_LABELS } : undefined })
+          : undefined,
+        actions: v.tools === true ? el("Button", { size: "sm", variant: "ghost", iconOnly: true, "aria-label": "Attach a file" }, icon("IconPaperclip", 16)) : undefined,
+        className: "w-full max-w-md",
+      })]
+    },
+  },
+  "emoji-picker": {
+    // frequent adds a section of the user's most used emoji at the top.
+    content: [toggle("frequent", true)],
+    build: (spec, v, lang) => {
+      const columns = toNumber(v.columns)
+      return [el("EmojiPicker", {
+        ...propAttrs(spec, v, ["columns", "labels", "frequent"]),
+        columns: columns === undefined || columns === 8 || v.columns === "" ? undefined : columns,
+        frequent: v.frequent === true ? ["👍", "❤️", "😂", "🎉", "🙏", "🔥"] : undefined,
+        onEmojiSelect: { ref: "pickEmoji" },
+        categories: lang === "vi" ? { ref: "emojiCategoriesVi" } : undefined,
+        labels: lang === "vi" ? { ...VI_EMOJI_LABELS } : undefined,
+        className: "rounded-container border border-border p-sm",
+      })]
+    },
+  },
+  "message-actions": {
+    // Each switch shows one built-in action; more adds a DropdownMenu after them.
+    content: [toggle("react", true), toggle("reply", true), toggle("forward", true), toggle("pin", true), toggle("select", true), toggle("more", false)],
+    build: (spec, v, lang) => [el("MessageActions", {
+      ...propAttrs(spec, v, ["labels"]),
+      onReact: v.react === true ? { ref: "addReaction" } : undefined,
+      onReply: v.reply === true ? { ref: "replyToMessage" } : undefined,
+      onForward: v.forward === true ? { ref: "forwardMessage" } : undefined,
+      onPinnedChange: v.pin === true ? { ref: "setPinned" } : undefined,
+      onSelect: v.select === true ? { ref: "startSelection" } : undefined,
+      labels: lang === "vi" ? { ref: "messageActionsLabelsVi" } : undefined,
+    }, v.more === true && el("DropdownMenu", {},
+      el("DropdownMenuTrigger", { asChild: true },
+        el("Button", { size: "sm", variant: "ghost", iconOnly: true, "aria-label": "More actions" }, icon("IconDots", 16))),
+      el("DropdownMenuContent", { align: "end" },
+        el("DropdownMenuItem", { leadingIcon: icon("IconCopy", 16) }, "Copy text"),
+        el("DropdownMenuItem", { leadingIcon: icon("IconPencil", 16) }, "Edit"),
+        el("DropdownMenuItem", { destructive: true, leadingIcon: icon("IconTrash", 16) }, "Delete"))))],
+  },
+  "avatar-stack": {
+    // people sets how many avatars go in, so max can fold the rest into +N.
+    content: [choice("people", ["2", "3", "5"], "3")],
+    propDefaults: { label: "Linh, An and Minh", size: "md" },
+    build: (spec, v) => {
+      const people: [string, string][] = [["blue", "LT"], ["green", "AP"], ["purple", "M"], ["orange", "B"], ["teal", "H"]]
+      const count = Number(v.people) || 3
+      // The stack takes its size from its avatars, so only the avatars print it.
+      const size = String(v.size || "md")
+      const max = toNumber(v.max)
+      return [el("AvatarStack", {
+        ...propAttrs(spec, v, ["max", "label", "size"]),
+        max: max === undefined || max === 3 || v.max === "" ? undefined : max,
+        label: String(v.label) || undefined,
+      }, ...people.slice(0, count).map(([color, initials]) => el("Avatar", { alt: "", color, size: size === "md" ? undefined : size }, initials)))]
+    },
+  },
+  "group-avatar": {
+    content: [choice("members", ["pairMembers", "trioMembers", "designTeam", "companyMembers"], "designTeam")],
+    propDefaults: { alt: "Design team" },
+    build: (spec, v) => [el("GroupAvatar", {
+      ...propAttrs(spec, v, ["alt", "members"]),
+      alt: String(v.alt),
+      members: { ref: String(v.members || "designTeam") },
+    })],
+  },
+  "attachment-preview": {
+    content: [toggle("removable", true)],
+    propDefaults: { name: "brief.pdf", type: "application/pdf", fileSize: "482000" },
+    build: (spec, v, lang) => {
+      const number = (value: string | boolean | undefined) => (value === undefined || value === "" ? undefined : toNumber(String(value)))
+      return [el("AttachmentPreview", {
+        ...propAttrs(spec, v, ["name", "type", "fileSize", "progress", "labels"]),
+        name: String(v.name) || "brief.pdf",
+        type: String(v.type) || undefined,
+        fileSize: number(v.fileSize),
+        progress: number(v.progress),
+        onRemove: v.removable === true ? { ref: "removeFile" } : undefined,
+        labels: lang === "vi" ? { ...VI_ATTACHMENT_LABELS } : undefined,
+      })]
+    },
+  },
+  "conversation-list": {
+    // The first row is the open conversation; unread sets the count on the second one.
+    content: [toggle("avatars", true)],
+    propDefaults: { label: "Conversations", unread: "3" },
+    build: (spec, v, lang) => {
+      const count = toNumber(String(v.unread || "0")) ?? 0
+      const avatar = (color: string, initials: string) => (v.avatars === true ? el("Avatar", { alt: "", color, size: "lg" }, initials) : undefined)
+      const group = v.avatars === true ? el("GroupAvatar", { alt: "", size: "lg", members: { ref: "designTeam" } }) : undefined
+      return [el("ConversationList", {
+        label: String(v.label) || "Conversations",
+        labels: lang === "vi" ? { ref: "conversationLabelsVi" } : undefined,
+        className: "w-80 max-w-full",
+      },
+      el("ConversationListItem", { active: true, href: "#linh", title: "Linh Tran", preview: "Got it, thanks!", time: "10:44", avatar: avatar("blue", "LT") }),
+      el("ConversationListItem", { href: "#design", title: "Design team", preview: "Minh: The new icons are in.", time: "09:12", unread: count > 0 ? count : undefined, typing: v.typing === true ? "Minh is typing" : undefined, avatar: group }),
+      el("ConversationListItem", { href: "#an", title: "An Pham", preview: "See you Monday.", time: "Mon", avatar: avatar("green", "AP") }))]
+    },
+  },
   switch: {
     // label and description are node props, so the preview gives them text controls. checked prints as defaultChecked,
     // so the preview can still be toggled.
@@ -1438,6 +1657,12 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   checklist: new Set(["headingLevel"]),
   navbar: new Set(["active", "asChild", "href"]),
   "resizable-panels": new Set(["keyboardStep", "defaultSize", "minSize", "maxSize"]),
+  "message-bubble": new Set(["dateTime", "value"]),
+  "message-list": new Set(["stickToBottom"]),
+  "emoji-picker": new Set(["autoFocus"]),
+  composer: new Set(["value", "defaultValue", "name", "autoFocus", "submitOnEnter", "canSubmit"]),
+  "attachment-preview": new Set(["src", "href"]),
+  "conversation-list": new Set(["dateTime", "active", "href", "asChild"]),
   avatar: new Set(["alt"]),
   breadcrumb: new Set(["asChild"]),
   button: new Set(["type", "asChild"]),
@@ -1550,6 +1775,8 @@ const NATIVE_ENUMS = new Set(["type", "dir"])
 const HIDDEN_ENUMS: Record<string, Set<string>> = {
   accordion: new Set(["headingLevel"]),
   checklist: new Set(["headingLevel"]),
+  // The typing indicator is off in the preview, so both looks would match; Examples show plain.
+  "message-list": new Set(["typingVariant"]),
   calendar: new Set(["mode"]),
   "date-picker": new Set(["weekStartsOn", "mode", "captionLayout"]),
   // Each chart form, and area stack and bar direction, already appears under Examples.
@@ -1648,13 +1875,55 @@ export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
     ...taskSets.map((name) => tasksDeclaration(name, sampleTasks[name])),
     ...taskValues.map((name) => `const ${name} = ${JSON.stringify(sampleTaskValues[name])}`),
     ...(roots.has("progressTextVi") ? ["const progressTextVi = (done: number, total: number) => `Đã xong ${done}/${total}`"] : []),
+    ...(roots.has("sendMessage") ? [`const sendMessage = (text: string) => { /* ${codeNote(lang, "Add the message to the conversation.", "Thêm tin nhắn vào cuộc trò chuyện.")} */ }`] : []),
+    ...(roots.has("stopReply") ? [`const stopReply = () => { /* ${codeNote(lang, "Cancel the reply that is streaming in.", "Hủy câu trả lời đang được gửi tới.")} */ }`] : []),
+    ...(roots.has("removeFile") ? [`const removeFile = () => { /* ${codeNote(lang, "Remove the file from the message.", "Gỡ tệp khỏi tin nhắn.")} */ }`] : []),
+    ...(roots.has("retrySend") ? [`const retrySend = () => { /* ${codeNote(lang, "Send the message again.", "Gửi lại tin nhắn.")} */ }`] : []),
+    ...(roots.has("addReaction") ? [`const addReaction = (emoji: string) => { /* ${codeNote(lang, "Add the reader's reaction to the message.", "Thêm cảm xúc của người đọc vào tin nhắn.")} */ }`] : []),
+    ...(roots.has("toggleReaction") ? [`const toggleReaction = (emoji: string) => { /* ${codeNote(lang, "Add or remove the reader's reaction.", "Thêm hoặc bỏ cảm xúc của người đọc.")} */ }`] : []),
+    ...(roots.has("pickEmoji") ? [`const pickEmoji = (emoji: string) => { /* ${codeNote(lang, "Insert the emoji where the caret is.", "Chèn biểu tượng vào vị trí con trỏ.")} */ }`] : []),
+    ...(roots.has("replyToMessage") ? [`const replyToMessage = () => { /* ${codeNote(lang, "Put the message in the Composer's replyTo.", "Đưa tin nhắn vào replyTo của Composer.")} */ }`] : []),
+    ...(roots.has("forwardMessage") ? [`const forwardMessage = () => { /* ${codeNote(lang, "Open the forward dialog.", "Mở hộp thoại chuyển tiếp.")} */ }`] : []),
+    ...(roots.has("setPinned") ? [`const setPinned = (pinned: boolean) => { /* ${codeNote(lang, "Pin or unpin the message.", "Ghim hoặc bỏ ghim tin nhắn.")} */ }`] : []),
+    ...(roots.has("startSelection") ? [`const startSelection = () => { /* ${codeNote(lang, "Turn on selection mode with this message picked.", "Bật chế độ chọn với tin nhắn này được chọn.")} */ }`] : []),
+    ...(roots.has("setSelectionMode") ? [`const setSelectionMode = (selectionMode: boolean) => { /* ${codeNote(lang, "Leave selection mode.", "Thoát chế độ chọn.")} */ }`] : []),
+    ...(roots.has("cancelReply") ? [`const cancelReply = () => { /* ${codeNote(lang, "Clear the Composer's replyTo.", "Xóa replyTo của Composer.")} */ }`] : []),
+    ...(roots.has("sampleReactions") ? ['const sampleReactions = [{ emoji: "👍", count: 3, reacted: true }, { emoji: "🎉", count: 1 }]'] : []),
+    ...(roots.has("sampleReply") ? [`const sampleReply = { author: "Linh Tran", text: ${JSON.stringify(codeNote(lang, "Can you send the brief before the call?", "Bạn gửi bản brief trước buổi gọi được không?"))} }`] : []),
+    ...(roots.has("sendTyping") ? [`const sendTyping = (typing: boolean) => { /* ${codeNote(lang, "Tell the others in the conversation, such as over a websocket.", "Báo cho những người khác trong cuộc trò chuyện, như qua websocket.")} */ }`] : []),
+    ...(roots.has("typingPeople")
+      ? ['const typingPeople = [', '  { name: "Linh", avatar: <Avatar alt="" color="blue">LT</Avatar> },', '  { name: "An", avatar: <Avatar alt="" color="green">AP</Avatar> },', "]"]
+      : []),
+    ...Object.keys(sampleGroups)
+      .filter((name) => roots.has(name))
+      .map((name) => {
+        const member = (fields: Record<string, string>) => `{ ${Object.entries(fields).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join(", ")} }`
+        return `const ${name} = [${sampleGroups[name].map(member).join(", ")}]`
+      }),
+    ...(roots.has("pickedMessages") ? ['const pickedMessages = ["m2"]'] : []),
+    ...(roots.has("messageListLabelsVi")
+      ? [
+          "const typingVi = (names: string[]) =>",
+          "  names.length === 0 ? \"Đang soạn tin\" : names.length === 1 ? `${names[0]} đang soạn tin` : names.length === 2 ? `${names[0]} và ${names[1]} đang soạn tin` : `${names[0]}, ${names[1]} và ${names.length - 2} người khác đang soạn tin`",
+          "const messageListLabelsVi = { jumpToLatest: \"Tới tin mới nhất\", selected: (count: number) => `Đã chọn ${count}`, typing: typingVi }",
+        ]
+      : []),
+    ...(roots.has("messageActionsLabelsVi") ? ['const messageActionsLabelsVi = { toolbar: "Thao tác tin nhắn", react: "Bày tỏ cảm xúc", reply: "Trả lời", forward: "Chuyển tiếp", pin: "Ghim", select: "Chọn", moreReactions: "Thêm cảm xúc", quickReactions: "Cảm xúc nhanh" }'] : []),
+    ...(roots.has("emojiCategoriesVi")
+      ? [
+          `const categoryNamesVi: Record<string, string> = ${JSON.stringify(EMOJI_CATEGORY_LABELS_VI)}`,
+          "const emojiCategoriesVi = EMOJI_CATEGORIES.map((category) => ({ ...category, label: categoryNamesVi[category.id] ?? category.label }))",
+        ]
+      : []),
+    ...(roots.has("conversationLabelsVi") ? ["const conversationLabelsVi = { unread: (count?: number) => (count === undefined ? \"Chưa đọc\" : `${count} tin chưa đọc`), typing: \"Đang soạn tin\" }"] : []),
     ...(roots.has("clearFilters") ? [`const clearFilters = () => { /* ${codeNote(lang, "Reset every filter and the search text.", "Đặt lại mọi bộ lọc và văn bản tìm kiếm.")} */ }`] : []),
     ...(roots.has("goToStep") ? [`const goToStep = (index: number) => { /* ${codeNote(lang, "Show that step of the flow.", "Hiện bước đó của luồng.")} */ }`] : []),
   ]
   const source = [
     ...(roots.has("viLocale") ? ['import { vi as viLocale } from "react-day-picker/locale"'] : []),
+    ...(roots.has("emojiCategoriesVi") ? ['import { EMOJI_CATEGORIES } from "@/lib/emoji-data"'] : []),
     ...(usesState ? [roots.has("destination") ? 'import { useState, type MouseEvent } from "react"' : 'import { useState } from "react"'] : []),
-    ...importsFor([...namesIn(tree), ...stepIcons, ...taskButtons]), "", ...chartSampleSetup(roots), ...(setup.length ? [...setup, ""] : []), printJsx(tree),
+    ...importsFor([...namesIn(tree), ...stepIcons, ...taskButtons, ...(roots.has("typingPeople") ? ["Avatar"] : [])]), "", ...chartSampleSetup(roots), ...(setup.length ? [...setup, ""] : []), printJsx(tree),
   ].join("\n")
   return localizeCode(source, lang)
 }

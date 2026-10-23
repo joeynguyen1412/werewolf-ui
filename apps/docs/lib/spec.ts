@@ -74,8 +74,9 @@ export const STATE_PART_VARIANT: Record<string, Record<string, string>> = {
   "read-only": { input: "read-only:" },
 }
 
-// SortableList rows and ResizablePanels handles carry their own data-dragging.
-const STATE_OWNER_PARTS = new Set(["content", "plot", "sortableItem", "handle"])
+// SortableList rows and ResizablePanels handles carry their own data-dragging; a ConversationList row its own
+// data-current and data-unread; an EmojiPicker category button its own data-current.
+const STATE_OWNER_PARTS = new Set(["content", "plot", "sortableItem", "handle", "conversation", "category"])
 
 const PART_VARIANT: Record<string, string> = {
   plot: "",
@@ -205,6 +206,39 @@ const PART_VARIANT: Record<string, string> = {
   // ResizablePanels: one panel, and the small grip on a handle.
   panel: "",
   grip: "",
+  // MessageBubble: the name above the bubble, the bubble, and the delivery status in the footer.
+  author: "",
+  bubble: "",
+  status: "",
+  // MessageList: the typing row, its bubble and dots, and the button back to the newest message.
+  typing: "",
+  typingBubble: "",
+  dot: "",
+  jump: "",
+  // Composer: the row of attachments above the text.
+  attachments: "",
+  // AttachmentPreview: the thumbnail box, the file name and its size.
+  thumbnail: "",
+  name: "",
+  meta: "",
+  // ConversationList: one row, and the time, last message and unread count in it.
+  conversation: "",
+  time: "",
+  preview: "",
+  unread: "",
+  // MessageBubble: the forwarded note, the quote of the message answered, the reaction chips and the Retry button.
+  forwarded: "",
+  reply: "",
+  reactions: "",
+  reaction: "",
+  retry: "",
+  // EmojiPicker: the row of category buttons, one button, one section and its heading.
+  nav: "",
+  category: "",
+  section: "",
+  heading: "",
+  // MessageList: who is typing, in words; ConversationList: the typing line in place of the last message.
+  typingText: "",
 }
 
 // Parts drawn by a wrapper around a native control. The control's state shows on the wrapper through :has(), so

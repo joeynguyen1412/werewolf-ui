@@ -10,6 +10,7 @@ import {
   IconForms,
   IconLayout,
   IconMessage,
+  IconMessages,
   IconStack2,
   type TablerIcon,
 } from "@tabler/icons-react"
@@ -37,6 +38,7 @@ const GROUP_ICONS: Record<ComponentGroup, TablerIcon> = {
   Layout: IconLayout,
   "Data display": IconChartBar,
   Feedback: IconMessage,
+  Chat: IconMessages,
 }
 
 // The measured header height keeps both the desktop rail and mobile menu below it.

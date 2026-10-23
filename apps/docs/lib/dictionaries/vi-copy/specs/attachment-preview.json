@@ -1,0 +1,87 @@
+{
+  "name": "attachment-preview",
+  "card": "Một tệp đính kèm tin nhắn, với tên, kích thước hoặc tiến độ tải lên, và nút gỡ.",
+  "description": "Một tệp đính kèm một tin nhắn hoặc một tin đang soạn: ảnh thu nhỏ hoặc icon loại tệp, tên tệp, rồi kích thước, tiến độ tải lên hoặc lý do lỗi, và nút gỡ. Đặt các ô trong attachments của Composer, hoặc trong tin đã gửi với href.",
+  "props": {
+    "name": "Tên tệp, được hiện và dùng trong tên của nút gỡ và thanh tiến độ.",
+    "type": "Loại MIME, quyết định icon, như application/pdf. Không có nó, đuôi của name quyết định.",
+    "fileSize": "Kích thước tính bằng byte, hiện dưới tên.",
+    "src": "URL ảnh thu nhỏ cho ảnh, như object URL của tệp đã chọn. Không có nó, icon loại tệp được hiện.",
+    "progress": "Tiến độ tải lên từ 0 tới 100; null cho lần tải lên không rõ độ dài. Bỏ đi khi tệp đã tải lên xong.",
+    "error": "Lý do tải lên thất bại, như File is larger than 25 MB. Chuyển viền sang danger và hiện dưới tên.",
+    "href": "Mở hoặc tải tệp về, như tệp đính kèm trong tin đã gửi.",
+    "onRemove": "Hiện nút gỡ và được gọi khi nút được nhấn.",
+    "formatSize": "Định dạng fileSize. Mặc định theo đơn vị thập phân, như 482 KB hoặc 1.3 MB.",
+    "labels": "Tên nút và thanh tiến độ, với {name} cho tệp. Mặc định: Remove {name}, Uploading {name}. Tiếng Việt: Gỡ {name}, Đang tải lên {name}."
+  },
+  "anatomy": {
+    "root": "Ô: ảnh thu nhỏ, phần thân và nút gỡ trên một hàng, rộng tối đa 256px.",
+    "thumbnail": "Một hộp 40px nền sunken với ảnh, hoặc icon của loại tệp.",
+    "image": "Ảnh thu nhỏ. Nó hiện dần khi tải xong và mờ xuống opacity-pending khi tệp đang tải lên.",
+    "icon": "Icon loại tệp, 20px: ảnh, video, nhạc, PDF, tệp nén, văn bản hoặc tệp thường.",
+    "body": "Tên ở trên kích thước, thanh tiến độ hoặc lỗi.",
+    "name": "Tên tệp trên một dòng, cắt bằng dấu ba chấm. Là liên kết khi có href.",
+    "meta": "Kích thước tệp, như 482 KB.",
+    "error": "Lý do tải lên thất bại, bằng màu danger.",
+    "remove": "Button icon ghost cỡ sm để gỡ tệp."
+  },
+  "guidelines": {
+    "do": [
+      "Hiện một ô ngay khi tệp được chọn, kèm tiến độ, để người đọc thấy nó đang được gửi.",
+      "Nói lý do tải lên thất bại, như giới hạn kích thước, và giữ ô để có thể gỡ.",
+      "Truyền href cho tệp trong tin đã gửi, để chúng mở được."
+    ],
+    "dont": [
+      "Đừng hiện ảnh lớn hơn ở đây; dùng Image trong tin nhắn cho ảnh cần được xem.",
+      "Đừng giấu tên tệp sau ảnh thu nhỏ.",
+      "Đừng tự gỡ tệp lỗi; để người đọc gỡ nó."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển tới liên kết tệp, nếu có href, rồi tới nút gỡ."
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "Trên nút gỡ, gỡ tệp. Trên liên kết, mở tệp."
+      }
+    ],
+    "notes": [
+      "Tên tệp được viết ra; ảnh thu nhỏ và icon loại tệp chỉ để trang trí.",
+      "Nút gỡ được đặt tên kèm tệp, EN `Remove brief.pdf`, từ labels.remove với {name}.",
+      "Khi tệp đang tải lên, một thanh tiến độ tên EN `Uploading brief.pdf` báo phần trăm.",
+      "Lần tải lên thất bại hiện lý do dưới tên bằng màu danger, bằng chữ, không chỉ bằng viền đỏ. Nút gỡ và liên kết được mô tả bằng nó.",
+      "Liên kết phủ cả ô cho con trỏ; chỉ có tên nằm trong thứ tự tab."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Tệp"
+    },
+    {
+      "title": "Đang tải lên",
+      "description": "Thanh tiến độ thế chỗ kích thước cho tới khi tệp tải lên xong."
+    },
+    {
+      "title": "Tải lên thất bại",
+      "description": "Lý do hiện dưới tên và viền chuyển sang danger."
+    },
+    {
+      "title": "Trong tin đã gửi",
+      "description": "Với href, tên mở tệp, và cả ô là vùng nhấn của nó."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện các tệp đã chọn cho tin nhắn khi chúng đang tải lên, với cách gỡ chúng.",
+      "Hiện các tệp trong tin đã gửi, dưới dạng liên kết để mở."
+    ],
+    "whenNot": [
+      "Hiện một bức ảnh cần được xem. Dùng Image.",
+      "Chọn tệp từ vùng thả. Dùng input tệp trong Field.",
+      "Một danh sách tài liệu trong dự án. Dùng Table."
+    ]
+  }
+}

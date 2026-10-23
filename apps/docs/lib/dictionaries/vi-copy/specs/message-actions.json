@@ -1,0 +1,92 @@
+{
+  "name": "message-actions",
+  "card": "Thanh thao tác của tin nhắn khi hover: bày tỏ cảm xúc, trả lời, chuyển tiếp, ghim và chọn.",
+  "description": "Thanh thao tác tin nhắn hiện khi hover, focus hoặc chạm: bày tỏ cảm xúc, trả lời, chuyển tiếp, ghim và chọn, rồi tới các control của bạn như menu Thêm. Nút cảm xúc mở cảm xúc nhanh và EmojiPicker đầy đủ. Truyền nó cho MessageBubble làm toolbar.",
+  "props": {
+    "onReact": "Hiện nút cảm xúc, và được gọi với emoji được chọn.",
+    "quickReactions": "Các cảm xúc đưa ra trước. Mặc định 👍 ❤️ 😂 😮 😢 🙏.",
+    "frequentEmoji": "Emoji hiện đầu tiên trong bộ chọn đầy đủ. Mặc định: các cảm xúc nhanh.",
+    "onReply": "Hiện nút Trả lời. Đưa tin vào replyTo của Composer.",
+    "onForward": "Hiện nút Chuyển tiếp.",
+    "pinned": "Tin có đang được ghim không. Nút Ghim ở trạng thái nhấn khi đang ghim.",
+    "onPinnedChange": "Hiện nút Ghim, và được gọi với trạng thái ghim mới.",
+    "onSelect": "Hiện nút Chọn. Bật chế độ chọn trong MessageList với tin này được chọn.",
+    "labels": "Tên của thanh và các nút. Mặc định: Message actions, React, Reply, Forward, Pin, Select, More reactions, Quick reactions. Tiếng Việt: Thao tác tin nhắn, Bày tỏ cảm xúc, Trả lời, Chuyển tiếp, Ghim, Chọn, Thêm cảm xúc, Cảm xúc nhanh.",
+    "children": "Thêm control sau các nút có sẵn, như DropdownMenu với Sao chép, Sửa và Xóa. Dùng Button icon ghost cỡ sm."
+  },
+  "anatomy": {
+    "root": "Thanh thao tác: nền raised với viền ring và shadow-med, padding 4px.",
+    "action": "Mỗi thao tác có sẵn: Button icon ghost cỡ sm kèm Tooltip. Cảm xúc, Trả lời, Chuyển tiếp, Ghim và Chọn, theo thứ tự đó.",
+    "popover": "Popover mà nút cảm xúc mở phía trên thanh.",
+    "quick": "Hàng cảm xúc nhanh với nút Thêm cảm xúc.",
+    "reaction": "Một nút cảm xúc nhanh, cỡ của control md, chữ cỡ xl.",
+    "picker": "EmojiPicker hiện sau khi nhấn Thêm cảm xúc."
+  },
+  "guidelines": {
+    "do": [
+      "Chỉ truyền các handler cuộc trò chuyện hỗ trợ; mỗi handler hiện nút của nó.",
+      "Đặt thao tác hiếm hoặc nguy hiểm (Sao chép, Sửa, Xóa) trong một DropdownMenu làm children.",
+      "Giữ cảm xúc nhanh ở sáu hoặc ít hơn."
+    ],
+    "dont": [
+      "Đừng đặt nút chữ trong thanh; nó chỉ chứa nút icon.",
+      "Đừng hiện thanh trên mọi tin cùng lúc; MessageBubble hiện nó khi hover, focus hoặc chạm.",
+      "Đừng thêm hàng cảm xúc thứ hai dưới thanh; cảm xúc hiện trên tin nhắn."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển vào thanh, tới nút có focus gần nhất. Thanh là một điểm dừng tab."
+      },
+      {
+        "keys": "Arrow Left / Arrow Right",
+        "action": "Chuyển tới nút trước hoặc sau, vòng lại ở hai đầu. Theo chiều phải sang trái."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Chuyển tới nút đầu tiên hoặc cuối cùng."
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "Chạy thao tác có focus. Trên nút cảm xúc, mở các cảm xúc."
+      },
+      {
+        "keys": "Escape",
+        "action": "Đóng các cảm xúc và đưa focus về nút cảm xúc."
+      }
+    ],
+    "notes": [
+      "Một toolbar được đặt tên bằng labels.toolbar (EN `Message actions`, VI `Thao tác tin nhắn`).",
+      "Mỗi nút là nút icon được đặt tên bằng thao tác của nó và hiện cùng chữ đó trong Tooltip.",
+      "Ghim là nút bật tắt: aria-pressed là true khi tin đang được ghim, và icon của nó chuyển sang dạng đặc.",
+      "Các cảm xúc nhanh là nút được đặt tên bằng tên emoji, như EN `thumbs up`. Thêm cảm xúc mở EmojiPicker và focus vào ô tìm kiếm.",
+      "Chỉ các thao tác có handler mới hiện, nên thanh không bao giờ đưa ra thứ không làm gì."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Thanh thao tác"
+    },
+    {
+      "title": "Tin đã ghim",
+      "description": "Nút Ghim giữ trạng thái nhấn, với icon đặc, khi tin đang được ghim."
+    },
+    {
+      "title": "Có menu Thêm",
+      "description": "Các control của bạn đứng sau các nút có sẵn."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Đưa ra các thao tác trên một tin (cảm xúc, trả lời, chuyển tiếp, ghim, chọn) khi người đọc trỏ vào, focus hoặc chạm vào nó.",
+      "Thêm menu Thêm với các thao tác hiếm hơn, như Sao chép, Sửa và Xóa."
+    ],
+    "whenNot": [
+      "Thao tác trên nhiều tin được chọn cùng lúc. Dùng chế độ chọn của MessageList với một thanh Button.",
+      "Một thanh công cụ luôn hiện trên tài liệu. Dùng ToggleGroup hoặc một hàng Button.",
+      "Menu chuột phải trên bất kỳ mục nào. Dùng ContextMenu."
+    ]
+  }
+}

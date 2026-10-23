@@ -1,0 +1,108 @@
+{
+  "name": "message-list",
+  "card": "Nhật ký cuộn của một cuộc trò chuyện, mở ở tin mới nhất và đi theo tin mới.",
+  "description": "Nhật ký cuộn của một cuộc trò chuyện: các MessageBubble theo thứ tự, cũ nhất trước, với chỉ báo đang soạn tin sau tin cuối. Nó mở ở tin mới nhất và đi theo tin mới khi người đọc đang ở cuối; khi họ cuộn lên, nó giữ nguyên vị trí và hiện một nút để quay xuống.",
+  "props": {
+    "label": "Tên của nhật ký cho trình đọc màn hình, như Tin nhắn với Linh.",
+    "typing": "Hiện chỉ báo đang soạn tin sau tin cuối và đọc một lần ai đang soạn tin. typingUsers cũng bật nó.",
+    "typingUsers": "Những người đang soạn tin lúc này. Có bất kỳ ai là typing bật và tên họ hiện cạnh các chấm (EN `Linh and An are typing`). Avatar của một người thẳng hàng với tin của họ; từ hai người trở lên thì chồng lên nhau trong một AvatarStack, tối đa ba và +N.",
+    "typingLabel": "Chữ nói ai đang soạn tin, thay cho chữ dựng từ typingUsers, như Linh đang soạn tin.",
+    "typingAvatar": "Một Avatar cạnh chỉ báo đang soạn tin, để nó thẳng hàng với tin của người đó. Truyền alt=\"\".",
+    "typingVariant": "default vẽ các chấm trong bong bóng trung tính, như tin của một người; plain vẽ chúng không có bong bóng, cho trợ lý viết câu trả lời dạng plain.",
+    "stickToBottom": "Đi theo tin mới, và các câu trả lời dài dần khi đang được gửi tới, khi người đọc đang ở cuối.",
+    "selectionMode": "Hiện checkbox trên mọi MessageBubble có value. Nhấn một tin để chọn nó; Shift kèm một cú nhấp chọn mọi tin giữa nó và tin được chọn gần nhất.",
+    "onSelectionModeChange": "Được gọi với false khi nhấn Escape trong chế độ chọn, để bạn thoát chế độ này.",
+    "selected": "Value của các tin được chọn, cho lựa chọn được kiểm soát.",
+    "defaultSelected": "Value được chọn ở lần render đầu, cho lựa chọn không kiểm soát.",
+    "onSelectedChange": "Được gọi với các value được chọn, theo thứ tự tin nhắn.",
+    "labels": "Tên của nút quay xuống và chữ được đọc cho lựa chọn và cho người đang soạn tin. Mặc định: Jump to latest, 2 selected, Typing, Linh is typing, Linh and An are typing, Linh, An and 2 others are typing. Tiếng Việt: Tới tin mới nhất, Đã chọn 2, Đang soạn tin, Linh đang soạn tin, Linh và An đang soạn tin, Linh, An và 2 người khác đang soạn tin.",
+    "children": "Các MessageBubble, cũ nhất trước, với nhãn Separator giữa các ngày."
+  },
+  "anatomy": {
+    "root": "Khung. Cho nó một chiều cao (h-96, flex-1); vùng xem lấp đầy nó.",
+    "viewport": "Nhật ký cuộn.",
+    "content": "Cột tin nhắn, có padding để vòng focus không chạm mép.",
+    "typing": "Hàng đang soạn tin sau tin cuối: avatar của người đang gõ, hoặc một AvatarStack khi có từ hai người, các chấm và tên người đang soạn tin.",
+    "typingBubble": "Một bong bóng trung tính cao một dòng với ba chấm; với typingVariant plain, chỉ có các chấm.",
+    "typingText": "Ai đang soạn tin, bằng chữ, cạnh các chấm, bằng màu chữ phụ, khi typingUsers nêu tên họ. Chỉ được vẽ: vùng trạng thái đọc cùng chữ đó.",
+    "dot": "Một chấm 6px. Ba chấm nhấp nháy lần lượt theo chu kỳ duration-loop và đứng yên khi giảm chuyển động.",
+    "jump": "Button icon secondary ở dưới cùng, cuộn về tin mới nhất, hiện khi người đọc rời khỏi cuối."
+  },
+  "guidelines": {
+    "do": [
+      "Cho danh sách một chiều cao cố định hoặc co giãn, như h-96 hoặc flex-1 trong một cột, để nó cuộn thay vì kéo dài trang.",
+      "Chỉ bật typing khi có người đang viết: truyền typingUsers từ sự kiện realtime của bạn (onTypingChange của Composer phía bên kia), và xóa khi tin của họ tới.",
+      "Tách các ngày bằng nhãn Separator, như Hôm nay.",
+      "Để chọn, cho mỗi MessageBubble một value, và hiện các thao tác cho tin được chọn (Chuyển tiếp, Xóa) trong một thanh cạnh danh sách."
+    ],
+    "dont": [
+      "Đừng cuộn người đọc xuống khi họ đang đọc tin cũ; giữ stickToBottom bật và để nút quay xuống đưa họ về.",
+      "Đừng dùng Spinner cho đang soạn tin; chỉ báo đang soạn tin là một phần của danh sách.",
+      "Đừng đặt Composer trong danh sách; đặt nó bên dưới."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển focus tới nhật ký, rồi tới các liên kết và thao tác trong tin nhắn."
+      },
+      {
+        "keys": "Arrow Up / Arrow Down",
+        "action": "Khi nhật ký có focus, cuộn qua các tin nhắn."
+      },
+      {
+        "keys": "Page Up / Page Down, Home / End",
+        "action": "Khi nhật ký có focus, cuộn từng trang, hoặc tới tin đầu tiên hay tin mới nhất."
+      },
+      {
+        "keys": "Escape",
+        "action": "Trong chế độ chọn, gọi onSelectionModeChange(false)."
+      }
+    ],
+    "notes": [
+      "Vùng cuộn là một log được đặt tên bằng label (EN `Messages with Linh`), nên trình đọc màn hình đọc tin mới khi chúng tới, một cách lịch sự.",
+      "Nhật ký nhận focus, để bàn phím cuộn được nó, và hiện vòng focus.",
+      "Chỉ báo đang soạn tin chỉ được vẽ. Chữ của nó (EN `Linh is typing`, `Linh and An are typing`) đi vào một vùng trạng thái riêng ngoài nhật ký, nên được đọc một lần khi bắt đầu gõ hoặc khi người gõ thay đổi, và không bao giờ như một tin nhắn.",
+      "Nút quay xuống được đặt tên bằng labels.jumpToLatest (EN `Jump to latest`, VI `Tới tin mới nhất`). Khi người đọc ở cuối, nó bị ẩn và ra khỏi thứ tự tab.",
+      "Việc đi theo tin mới không bao giờ di chuyển focus. Khi quay xuống, focus về lại nhật ký, vì nút bị ẩn.",
+      "Trong chế độ chọn, một vùng trạng thái thứ hai đọc số lượng, EN `2 selected`, VI `Đã chọn 2`, khi nó thay đổi."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Cuộc trò chuyện"
+    },
+    {
+      "title": "Đang soạn tin",
+      "description": "Chỉ báo nằm sau tin cuối; chữ của nó đi vào một vùng trạng thái."
+    },
+    {
+      "title": "Nhiều người đang soạn tin",
+      "description": "typingUsers nêu tên mọi người đang viết; chữ nói đó là ai, và avatar đầu tiên thẳng hàng với tin của họ."
+    },
+    {
+      "title": "Trợ lý đang suy nghĩ",
+      "description": "typingVariant plain vẽ các chấm không có bong bóng, ở chỗ câu trả lời plain sẽ hiện."
+    },
+    {
+      "title": "Trợ lý",
+      "description": "Câu trả lời của trợ lý dùng bong bóng plain; tin của chính người đọc giữ bong bóng trung tính ở phía cuối."
+    },
+    {
+      "title": "Chọn tin nhắn",
+      "description": "Trong chế độ chọn, mỗi tin có một checkbox; nhấn một hàng để chọn nó, và Shift chọn cả một khoảng."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện các tin nhắn của một cuộc trò chuyện theo thứ tự, đi theo tin mới khi người đọc đang ở cuối.",
+      "Cho thấy người kia hoặc trợ lý đang viết câu trả lời."
+    ],
+    "whenNot": [
+      "Một luồng bài đăng hay sự kiện không phải cuộc trò chuyện. Dùng một danh sách Card.",
+      "Thông báo đến rồi đi. Dùng Toast.",
+      "Các bước một agent đã làm. Dùng một danh sách, hoặc Stepper cho một luồng theo thứ tự."
+    ]
+  }
+}

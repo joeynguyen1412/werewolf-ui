@@ -1,0 +1,85 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "group-avatar",
+  "title": "GroupAvatar",
+  "description": "One circle the size of an Avatar for a group, split into tiles instead of stacked: one member fills it, two split it in halves, three take a half and two quarters, four or more take four quarters with +N for the rest. Use it for a group chat or a team.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "img",
+    "keyboard": [],
+    "notes": [
+      "alt names the group (EN `Design team`) on the circle, one image for screen readers. Pass alt=\"\" when the name is written next to it.",
+      "The tiles, their letters and photos are hidden from screen readers; the group's name is what counts.",
+      "The hues are decoration, as on Avatar."
+    ]
+  },
+  "anatomy": {
+    "root": "The circle: 24, 32 or 40px, cut round, holding a grid of tiles with a 2px gap.",
+    "tile": "One member: their photo, or the first letter of their initials or name on a soft hue pair. In the 24px circle a split tile shows its color alone.",
+    "more": "The gray tile with +N (9+ above 9) when the group has more than four members."
+  },
+  "props": {
+    "members": {
+      "type": "object",
+      "tsType": "{ name: string; src?: string; initials?: string; color?: \"gray\" | \"red\" | \"orange\" | \"yellow\" | \"green\" | \"teal\" | \"blue\" | \"purple\" | \"pink\" }[]",
+      "required": true,
+      "description": "The members to show, in order. Up to four show; past four, three show and the fourth tile counts the rest. color defaults to blue, green, purple, orange."
+    },
+    "alt": {
+      "type": "string",
+      "required": true,
+      "description": "The name of the group, such as Design team. Pass an empty string when the name is written next to it."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "sm 24px, md 32px, lg 40px, as Avatar."
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "border-radius": "radius-full",
+        "gap": "spacing-2xs",
+        "font-family": "font-family-sans",
+        "font-weight": "font-weight-medium"
+      },
+      "tile": {
+        "font-size": "font-size-xs"
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use lg next to two lines of text, as in ConversationList.",
+      "Pass photos when you have them; letters are the fallback.",
+      "Keep the members' order stable, so the circle does not change between visits."
+    ],
+    "dont": [
+      "Do not use it for a list of people to tell apart; use AvatarStack.",
+      "Do not use sm for groups of three or more where letters matter; the tiles are too small for them.",
+      "Do not put a status dot on a tile; put it on the circle."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Group sizes",
+      "description": "Two, three, four and more members.",
+      "code": "<div className=\"flex items-center gap-md\"><GroupAvatar alt=\"Linh and An\" members={pairMembers} /><GroupAvatar alt=\"Launch crew\" members={trioMembers} /><GroupAvatar alt=\"Design team\" members={designTeam} /><GroupAvatar alt=\"Company\" members={companyMembers} /></div>"
+    },
+    {
+      "title": "Beside a name",
+      "description": "With the group's name written next to it, alt is empty.",
+      "code": "<div className=\"flex items-center gap-sm\"><GroupAvatar alt=\"\" size=\"lg\" members={designTeam} /><span className=\"text-sm font-medium text-text-primary\">Design team</span></div>"
+    }
+  ]
+}

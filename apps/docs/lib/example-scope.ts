@@ -41,6 +41,9 @@ import {
   IconTruck,
   IconCreditCard,
   IconReceipt,
+  IconPaperclip,
+  IconSparkles,
+  IconMoodSmile,
 } from "@tabler/icons-react"
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"
@@ -56,6 +59,8 @@ import {
   AlertDialogTrigger,
 } from "@/registry/werewolf/ui/alert-dialog"
 import { Avatar } from "@/registry/werewolf/ui/avatar"
+import { AvatarStack } from "@/registry/werewolf/ui/avatar-stack"
+import { GroupAvatar } from "@/registry/werewolf/ui/group-avatar"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import {
   Breadcrumb,
@@ -70,6 +75,14 @@ import { Button } from "@/registry/werewolf/ui/button"
 import { BottomNav, BottomNavItem } from "@/registry/werewolf/ui/bottom-nav"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Checklist } from "@/registry/werewolf/ui/checklist"
+import { AttachmentPreview } from "@/registry/werewolf/ui/attachment-preview"
+import { Composer } from "@/registry/werewolf/ui/composer"
+import { ConversationList, ConversationListItem } from "@/registry/werewolf/ui/conversation-list"
+import { MessageBubble } from "@/registry/werewolf/ui/message-bubble"
+import { MessageActions } from "@/registry/werewolf/ui/message-actions"
+import { EmojiPicker } from "@/registry/werewolf/ui/emoji-picker"
+import { EMOJI_CATEGORIES } from "@/registry/werewolf/lib/emoji-data"
+import { MessageList } from "@/registry/werewolf/ui/message-list"
 import { Calendar } from "@/registry/werewolf/ui/calendar"
 import { DatePicker } from "@/registry/werewolf/ui/date-picker"
 import { DataTrend } from "@/registry/werewolf/ui/data-trend"
@@ -241,6 +254,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   AlertDialogCancel: { component: AlertDialogCancel, from: ui("alert-dialog") },
   AlertDialogAction: { component: AlertDialogAction, from: ui("alert-dialog") },
   Avatar: { component: Avatar, from: ui("avatar") },
+  AvatarStack: { component: AvatarStack, from: ui("avatar-stack") },
+  GroupAvatar: { component: GroupAvatar, from: ui("group-avatar") },
   Badge: { component: Badge, from: ui("badge") },
   Breadcrumb: { component: Breadcrumb, from: ui("breadcrumb") },
   BreadcrumbList: { component: BreadcrumbList, from: ui("breadcrumb") },
@@ -257,6 +272,14 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Card: { component: Card, from: ui("card") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
   Checklist: { component: Checklist, from: ui("checklist") },
+  AttachmentPreview: { component: AttachmentPreview, from: ui("attachment-preview") },
+  Composer: { component: Composer, from: ui("composer") },
+  ConversationList: { component: ConversationList, from: ui("conversation-list") },
+  ConversationListItem: { component: ConversationListItem, from: ui("conversation-list") },
+  MessageBubble: { component: MessageBubble, from: ui("message-bubble") },
+  MessageActions: { component: MessageActions, from: ui("message-actions") },
+  EmojiPicker: { component: EmojiPicker, from: ui("emoji-picker") },
+  MessageList: { component: MessageList, from: ui("message-list") },
   ColorPicker: { component: ColorPicker, from: ui("color-picker") },
   Combobox: { component: Combobox, from: ui("combobox") },
   ComboboxItem: { component: ComboboxItem, from: ui("combobox") },
@@ -439,6 +462,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   IconTruck: { component: IconTruck, from: ICONS },
   IconCreditCard: { component: IconCreditCard, from: ICONS },
   IconReceipt: { component: IconReceipt, from: ICONS },
+  IconPaperclip: { component: IconPaperclip, from: ICONS },
+  IconSparkles: { component: IconSparkles, from: ICONS },
+  IconMoodSmile: { component: IconMoodSmile, from: ICONS },
 }
 
 // Sample data a preview may read, such as alt={user.name} on Avatar. The printed code declares the same value.
@@ -528,6 +554,56 @@ const sampleStepSets = Object.fromEntries(
 // Handlers an example or preview may name, such as onRemove={removeToken}. The docs render examples without app
 // state, so they do nothing (pageHref only makes a same-page link); the printed code shows where the app's own
 // handler goes. The sample data rides along, so every render scope has it.
+// Vietnamese words for the chat previews that take nested labels or functions, so they are passed by name.
+export const EMOJI_PICKER_LABELS_VI = {
+  picker: "Biểu tượng cảm xúc",
+  search: "Tìm biểu tượng cảm xúc",
+  searchPlaceholder: "Tìm kiếm",
+  categories: "Nhóm biểu tượng",
+  frequent: "Dùng thường xuyên",
+  results: "Kết quả",
+  empty: "Không tìm thấy biểu tượng nào",
+}
+export const EMOJI_CATEGORY_LABELS_VI: Record<string, string> = {
+  smileys: "Mặt cười",
+  people: "Con người",
+  animals: "Động vật và thiên nhiên",
+  food: "Đồ ăn và thức uống",
+  activities: "Hoạt động",
+  travel: "Du lịch và địa điểm",
+  objects: "Đồ vật",
+  symbols: "Ký hiệu",
+}
+const MESSAGE_ACTIONS_LABELS_VI = {
+  toolbar: "Thao tác tin nhắn",
+  react: "Bày tỏ cảm xúc",
+  reply: "Trả lời",
+  forward: "Chuyển tiếp",
+  pin: "Ghim",
+  select: "Chọn",
+  moreReactions: "Thêm cảm xúc",
+  quickReactions: "Cảm xúc nhanh",
+  emojiPicker: EMOJI_PICKER_LABELS_VI,
+}
+
+// Who is typing, in Vietnamese: "Linh đang soạn tin", "Linh và An đang soạn tin", "Linh, An và 2 người khác đang soạn tin".
+export function typingVi(names: string[]) {
+  if (names.length === 0) return "Đang soạn tin"
+  if (names.length === 1) return `${names[0]} đang soạn tin`
+  if (names.length === 2) return `${names[0]} và ${names[1]} đang soạn tin`
+  if (names.length === 3) return `${names[0]}, ${names[1]} và ${names[2]} đang soạn tin`
+  return `${names[0]}, ${names[1]} và ${names.length - 2} người khác đang soạn tin`
+}
+
+// Sample groups for GroupAvatar and ConversationList, by name so the printed code can declare the same arrays.
+export type SampleMember = { name: string; initials?: string; color?: "blue" | "green" | "purple" | "orange" | "teal" | "pink" }
+export const sampleGroups: Record<string, SampleMember[]> = {
+  pairMembers: [{ name: "Linh Tran" }, { name: "An Pham" }],
+  trioMembers: [{ name: "Linh Tran" }, { name: "An Pham" }, { name: "Minh Le" }],
+  designTeam: [{ name: "Linh Tran" }, { name: "An Pham" }, { name: "Minh Le" }, { name: "Bao Do" }],
+  companyMembers: [{ name: "Linh Tran" }, { name: "An Pham" }, { name: "Minh Le" }, { name: "Bao Do" }, { name: "Hoa Vu" }, { name: "Khoa Ngo" }],
+}
+
 export const exampleHandlers = {
   ...chartSamples,
   destination: "#home",
@@ -553,6 +629,35 @@ export const exampleHandlers = {
   undo: () => {},
   goToPage: () => {},
   clearFilters: () => {},
+  sendMessage: (_value: string) => {},
+  removeFile: () => {},
+  stopReply: () => {},
+  retrySend: () => {},
+  addReaction: (_emoji: string) => {},
+  toggleReaction: (_emoji: string) => {},
+  pickEmoji: (_emoji: string) => {},
+  replyToMessage: () => {},
+  forwardMessage: () => {},
+  setPinned: (_pinned: boolean) => {},
+  startSelection: () => {},
+  setSelectionMode: (_selectionMode: boolean) => {},
+  cancelReply: () => {},
+  sampleReactions: [
+    { emoji: "👍", count: 3, reacted: true },
+    { emoji: "🎉", count: 1 },
+  ],
+  sampleReply: { author: "Linh Tran", text: "Can you send the brief before the call?" },
+  pickedMessages: ["m2"],
+  ...sampleGroups,
+  sendTyping: (_typing: boolean) => {},
+  typingPeople: [
+    { name: "Linh", avatar: createElement(Avatar, { alt: "", color: "blue" }, "LT") },
+    { name: "An", avatar: createElement(Avatar, { alt: "", color: "green" }, "AP") },
+  ],
+  messageListLabelsVi: { jumpToLatest: "Tới tin mới nhất", selected: (count: number) => `Đã chọn ${count}`, typing: typingVi },
+  messageActionsLabelsVi: MESSAGE_ACTIONS_LABELS_VI,
+  emojiCategoriesVi: EMOJI_CATEGORIES.map((category) => ({ ...category, label: EMOJI_CATEGORY_LABELS_VI[category.id] ?? category.label })),
+  conversationLabelsVi: { unread: (count?: number) => (count === undefined ? "Chưa đọc" : `${count} tin chưa đọc`), typing: "Đang soạn tin" },
   sortBy: () => {},
   previewColor: () => {},
   saveColor: () => {},

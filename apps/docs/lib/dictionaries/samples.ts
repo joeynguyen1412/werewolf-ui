@@ -22,6 +22,13 @@ const TEXT_ATTRS = new Set([
   "valueText",
   "rangeStartLabel",
   "rangeEndLabel",
+  // MessageBubble, MessageList, AttachmentPreview and ConversationList sample text.
+  "author",
+  "preview",
+  "time",
+  "typingLabel",
+  "typing",
+  "error",
 ])
 
 const PREFIXES: [string, string][] = [

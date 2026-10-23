@@ -1,0 +1,124 @@
+{
+  "name": "message-bubble",
+  "card": "Một tin nhắn trong cuộc trò chuyện, với cảm xúc, trả lời, trạng thái gửi và thanh thao tác khi hover.",
+  "description": "Một tin nhắn trong cuộc trò chuyện: bong bóng chứa nội dung, avatar và tên người gửi tùy chọn, trích dẫn tin được trả lời, các cảm xúc, phần chân với thời gian, đã sửa, đã ghim và trạng thái gửi, và một thanh thao tác khi hover. Đặt tin nhắn trong MessageList; dùng plain cho câu trả lời dài của trợ lý.",
+  "props": {
+    "value": "Định danh tin nhắn để chọn trong MessageList.",
+    "side": "start cho tin của người khác, end cho tin của chính người đọc.",
+    "variant": "default: bong bóng trung tính có viền. accent: tin của chính người đọc trong cuộc trò chuyện giữa người với người. plain: không có nền, cho câu trả lời dài của trợ lý.",
+    "author": "Tên người gửi phía trên bong bóng. Bị ẩn trên tin nối tiếp, nhưng vẫn được đọc.",
+    "avatar": "Một Avatar cạnh bong bóng. Truyền alt=\"\" khi author đã nêu tên người gửi.",
+    "time": "Thời gian hiển thị, như 10:42.",
+    "dateTime": "Thời gian dạng máy đọc cho phần tử time, như 2026-10-23T10:42.",
+    "status": "Trạng thái gửi của tin do chính người đọc gửi: sending (đang gửi), sent (máy chủ đã nhận), delivered (đã tới thiết bị người kia), read (đã xem) hoặc failed (lỗi).",
+    "onRetry": "Với status failed: hiện nút Thử lại gọi hàm này.",
+    "edited": "Tin đã được sửa sau khi gửi: chữ Đã sửa hiện ở phần chân.",
+    "pinned": "Tin được ghim trong cuộc trò chuyện: một icon ghim hiện ở phần chân.",
+    "forwarded": "Tin được chuyển tiếp từ cuộc trò chuyện khác: chữ Đã chuyển tiếp hiện phía trên.",
+    "replyTo": "Tin nhắn mà tin này trả lời, được trích dẫn phía trên bong bóng. onClick biến trích dẫn thành nút cuộn tới tin đó.",
+    "reactions": "Các cảm xúc dưới bong bóng, dạng chip kèm số lượng. reacted đánh dấu cảm xúc của chính người đọc.",
+    "onReactionToggle": "Biến mỗi chip cảm xúc thành nút bật tắt để thêm hoặc bỏ cảm xúc của người đọc.",
+    "toolbar": "Một MessageActions hiện trên bong bóng khi hover, focus hoặc chạm. Bị ẩn trong chế độ chọn.",
+    "actions": "Các control ở phần chân, như nút Sao chép. Dùng Button ghost cỡ sm. Cho thao tác khi hover, dùng toolbar.",
+    "grouped": "Nối tiếp tin phía trên của cùng người gửi: không có tên hay avatar, và khoảng cách nhỏ hơn.",
+    "labels": "Mọi chữ tin nhắn hiện hoặc đọc ra. Mặc định: Sending, Sent, Delivered, Seen, Not sent, Retry, Edited, Pinned, Forwarded, Reply to, Select message. Tiếng Việt: Đang gửi, Đã gửi, Đã nhận, Đã xem, Chưa gửi được, Thử lại, Đã sửa, Đã ghim, Đã chuyển tiếp, Trả lời, Chọn tin nhắn.",
+    "children": "Tin nhắn: văn bản, hoặc văn bản kèm liên kết và các ô AttachmentPreview."
+  },
+  "anatomy": {
+    "root": "Một hàng: checkbox chọn, cột avatar, rồi phần thân. Đảo chiều với side end. Trong chế độ chọn, hàng có padding, bo góc, và dùng nền accent dịu khi được chọn.",
+    "select": "Checkbox của tin nhắn trong chế độ chọn, trong một hộp cao một dòng.",
+    "avatar": "Cột tùy chọn cho Avatar ở mép ngoài. Giữ nguyên độ rộng trên tin nối tiếp, để các bong bóng thẳng hàng.",
+    "body": "Tên người gửi, các ghi chú, bong bóng, cảm xúc và phần chân, xếp chồng. Tối đa 80% hàng, trừ plain.",
+    "author": "Tên người gửi phía trên bong bóng.",
+    "forwarded": "Ghi chú phía trên tin được chuyển tiếp: icon chuyển tiếp 12px và chữ Đã chuyển tiếp.",
+    "reply": "Trích dẫn tin được trả lời: người gửi và một dòng của tin, sau một viền đầu đậm. Là nút khi có onClick.",
+    "bubble": "Nội dung tin nhắn. Giữ các dấu xuống dòng người gửi đã gõ và ngắt các từ dài.",
+    "toolbar": "MessageActions truyền vào toolbar, nổi trên góc trên phía ngoài của bong bóng.",
+    "reactions": "Hàng chip cảm xúc dưới bong bóng. Nó xuống dòng khi hẹp.",
+    "reaction": "Một chip: emoji và số lượng, cao 24px với vùng chạm 44px. Ở trạng thái nhấn, nền accent dịu, khi người đọc đã bày tỏ cảm xúc đó.",
+    "footer": "Thời gian, đã sửa, ghim, trạng thái, Thử lại và các thao tác dưới bong bóng.",
+    "status": "Trạng thái gửi: một icon 12px kèm chữ cho trình đọc màn hình, hoặc chữ hiển thị cho tin gửi lỗi.",
+    "icon": "Icon trạng thái: đồng hồ khi đang gửi, một dấu check khi đã gửi, hai dấu check khi đã nhận, hai dấu check màu icon accent khi đã xem, vòng tròn cảnh báo khi gửi lỗi.",
+    "retry": "Nút chữ gạch chân để gửi lại tin gửi lỗi.",
+    "actions": "Các control tùy chọn ở phần chân, như nút Sao chép."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng side end với variant accent cho tin của chính người đọc trong cuộc trò chuyện giữa người với người, và side start với default cho mọi người khác.",
+      "Dùng variant plain cho câu trả lời của trợ lý, thường dài và chứa danh sách hoặc code.",
+      "Đặt grouped cho các tin nối tiếp một tin của cùng người gửi trong vài phút.",
+      "Truyền một MessageActions làm toolbar chỉ với các thao tác cuộc trò chuyện hỗ trợ, và hiện cảm xúc dưới bong bóng.",
+      "Giữ tin gửi lỗi tại chỗ với status failed và onRetry, thay vì xóa nó."
+    ],
+    "dont": [
+      "Đừng đặt Card hay một bong bóng khác trong bong bóng.",
+      "Đừng hiện thời gian trên mọi tin nối tiếp; hiện nó ở tin cuối của nhóm.",
+      "Đừng phân biệt hai phía chỉ bằng màu; giữ start và end.",
+      "Đừng giấu thao tác chỉ sau hover: MessageActions cũng hiện khi focus và khi chạm."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển tới trích dẫn, thanh thao tác, các cảm xúc, Thử lại và các thao tác ở phần chân, theo thứ tự đó. Thanh thao tác là một điểm dừng tab."
+      },
+      {
+        "keys": "Arrow Left / Arrow Right",
+        "action": "Trong thanh thao tác, chuyển giữa các nút (MessageActions)."
+      },
+      {
+        "keys": "Space",
+        "action": "Trong chế độ chọn, trên checkbox, chọn hoặc bỏ chọn tin nhắn. Shift kèm một cú nhấp chọn cả một khoảng."
+      }
+    ],
+    "notes": [
+      "Tên người gửi đứng trước nội dung, nên trình đọc màn hình đọc ai viết trước. Trên tin nối tiếp, tên bị ẩn nhưng vẫn được đọc.",
+      "Truyền alt=\"\" cho Avatar khi author đã nêu tên cùng người đó, để tên không bị đọc hai lần.",
+      "Thời gian là phần tử time; truyền dateTime với giá trị dạng máy đọc.",
+      "Icon trạng thái bị ẩn với trình đọc màn hình; trạng thái được đọc bằng chữ từ labels (EN `Sent`, `Delivered`, `Seen`, VI `Đã gửi`, `Đã nhận`, `Đã xem`). Tin gửi lỗi hiện chữ của nó, EN `Not sent`, bằng màu danger, kèm nút Thử lại khi có onRetry.",
+      "Đã xem và đã nhận dùng chung icon hai dấu check; đã xem dùng màu icon accent, và chữ phân biệt chúng cho trình đọc màn hình.",
+      "Trích dẫn tin được trả lời được đọc với EN `Reply to` trước người gửi. Khi có onClick, nó là nút cuộn tới tin đó.",
+      "Mỗi chip cảm xúc là nút bật tắt có aria-pressed, tên EN `👍 2`; không có onReactionToggle thì các chip là văn bản.",
+      "Thanh thao tác hiện khi hover, khi bất kỳ phần nào của tin có focus, khi popover emoji đang mở, và sau một lần chạm trên màn hình cảm ứng. Nó không bao giờ là cách duy nhất tới một thao tác: focus bằng bàn phím cũng làm nó hiện.",
+      "Trong chế độ chọn, mỗi tin có một checkbox tên EN `Select message` và được mô tả bằng nội dung tin; nhấn bất kỳ đâu trên hàng để bật tắt, và hàng được chọn dùng nền accent dịu.",
+      "Màu không bao giờ tự mình thể hiện phía: bong bóng còn nằm ở đầu hoặc cuối hàng."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Hai người"
+    },
+    {
+      "title": "Tin nối tiếp",
+      "description": "Các tin nối tiếp một tin của cùng người gửi bỏ tên và avatar, và nằm gần nhau hơn."
+    },
+    {
+      "title": "Trạng thái gửi",
+      "description": "Tin của chính người đọc cho biết nó đang ở đâu: đang gửi, đã gửi, đã nhận, đã xem, hoặc chưa gửi được kèm cách thử lại."
+    },
+    {
+      "title": "Thao tác khi hover",
+      "description": "Hover hoặc focus tin nhắn để hiện thanh thao tác: bày tỏ cảm xúc, trả lời, chuyển tiếp, ghim và chọn."
+    },
+    {
+      "title": "Cảm xúc, trả lời và hơn nữa",
+      "description": "Tin trả lời trích dẫn tin được trả lời; cảm xúc bật tắt được; đã sửa, đã ghim và đã chuyển tiếp hiện thành ghi chú."
+    },
+    {
+      "title": "Câu trả lời của trợ lý",
+      "description": "Plain không có nền, nên câu trả lời dài đọc như văn bản trên trang, với các thao tác bên dưới."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện một tin nhắn trong cuộc trò chuyện giữa người với người, hoặc với trợ lý, kèm người gửi, thời gian và trạng thái.",
+      "Gom các tin nối tiếp một tin của cùng người gửi."
+    ],
+    "whenNot": [
+      "Một bình luận trên trang hay một bài đánh giá. Dùng Card hoặc văn bản thường.",
+      "Một dòng trạng thái ngắn trong giao diện. Dùng Alert hoặc Toast.",
+      "Một gợi ý trên control. Dùng Tooltip."
+    ]
+  }
+}

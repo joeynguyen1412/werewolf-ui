@@ -112,6 +112,7 @@ export const en = {
     Layout: "Layout",
     "Data display": "Data display",
     Feedback: "Feedback",
+    Chat: "Chat",
   },
   search: {
     trigger: "Search docs…",

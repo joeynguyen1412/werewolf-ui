@@ -321,6 +321,105 @@ export const usage: Record<string, Usage> = {
       "Switch between views in one place. Use Tabs.",
     ],
   },
+  "message-list": {
+    when: [
+      "Show the messages of a conversation in order, with new ones followed while the reader is at the end.",
+      "Show that the other person or an assistant is writing a reply.",
+    ],
+    whenNot: [
+      "A feed of posts or events that is not a conversation. Use a list of Cards.",
+      "Notifications that come and go. Use Toast.",
+      "The steps an agent took. Use a list, or Stepper for a flow in order.",
+    ],
+  },
+  "message-bubble": {
+    when: [
+      "Show one message in a chat between people, or with an assistant, with its sender, time and status.",
+      "Group messages that follow one from the same sender.",
+    ],
+    whenNot: [
+      "A comment on a page or a review. Use Card or plain text.",
+      "A short status line in the interface. Use Alert or Toast.",
+      "A tip on a control. Use Tooltip.",
+    ],
+  },
+  composer: {
+    when: [
+      "Write and send a message under a conversation, with attachments and a few tools.",
+      "Ask an assistant something, and stop its reply while it streams in.",
+    ],
+    whenNot: [
+      "A form field that is submitted with other fields. Use Textarea in a Field.",
+      "Search a list or the app. Use FilterBar or Command.",
+      "A one-line value. Use Input.",
+    ],
+  },
+  "avatar-stack": {
+    when: [
+      "Show a few people at once: who is typing, who has seen a message, who is in a call.",
+      "Hint at the members of a project in a small space, with +N for the rest.",
+    ],
+    whenNot: [
+      "One circle for a whole group or team. Use GroupAvatar.",
+      "A list of people to read and pick from. Use a list with Avatar and names.",
+      "One person. Use Avatar.",
+    ],
+  },
+  "group-avatar": {
+    when: [
+      "Stand for a group chat or a team with one circle, such as in ConversationList.",
+      "Show a group's members inside the space of one Avatar.",
+    ],
+    whenNot: [
+      "Show several people side by side. Use AvatarStack.",
+      "One person. Use Avatar.",
+      "A workspace or brand with its own logo. Use Avatar with src.",
+    ],
+  },
+  "message-actions": {
+    when: [
+      "Offer the actions on one message (react, reply, forward, pin, select) when the reader points at it, focuses it or taps it.",
+      "Add a More menu with the rarer actions, such as Copy, Edit and Delete.",
+    ],
+    whenNot: [
+      "Actions on many picked messages at once. Use MessageList selection with a bar of Buttons.",
+      "A toolbar that is always shown above a document. Use ToggleGroup or Buttons in a row.",
+      "A right-click menu on any item. Use ContextMenu.",
+    ],
+  },
+  "emoji-picker": {
+    when: [
+      "Pick an emoji to put in a message or as a reaction.",
+      "Let someone search a set of emoji by name.",
+    ],
+    whenNot: [
+      "Pick from a few fixed reactions. Use the quick reactions in MessageActions.",
+      "Pick an icon for a project or a page. Use a grid of icon Buttons in a Popover.",
+      "Rate something. Use Rating.",
+    ],
+  },
+  "attachment-preview": {
+    when: [
+      "Show files picked for a message while they upload, with a way to remove them.",
+      "Show the files in a sent message, as links that open them.",
+    ],
+    whenNot: [
+      "Show a picture that should be seen. Use Image.",
+      "Pick files from a drop zone. Use a file input in a Field.",
+      "A list of documents in a project. Use Table.",
+    ],
+  },
+  "conversation-list": {
+    when: [
+      "List the conversations beside a chat, with the last message, the time and unread counts.",
+      "Switch between past chats with an assistant.",
+    ],
+    whenNot: [
+      "The main navigation of an app. Use Sidebar.",
+      "A list of people to pick from. Use Combobox.",
+      "Rows of data with columns. Use Table.",
+    ],
+  },
   "otp-input": {
     when: [
       "Enter a short verification code from an email or SMS, checked digit by digit or in full.",

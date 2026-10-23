@@ -1,0 +1,176 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "attachment-preview",
+  "title": "AttachmentPreview",
+  "description": "A file attached to a message or to one being written: a thumbnail or a type icon, the file name, then its size, its upload progress or why it failed, and a remove button. Put tiles in the Composer's attachments, or in a sent message with href.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "generic",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves to the file link, if href is set, then to the remove button."
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "On the remove button, removes the file. On the link, opens it."
+      }
+    ],
+    "notes": [
+      "The file name is written out; the thumbnail and the type icon are decorative.",
+      "The remove button is named with the file, EN `Remove brief.pdf`, from labels.remove with {name}.",
+      "While the file uploads, a progress bar named EN `Uploading brief.pdf` reports the percentage.",
+      "A failed upload shows its reason under the name in the danger color, as text, not by the red edge alone. The remove button and the link are described by it.",
+      "The link stretches over the whole tile for the pointer; only the name is in the tab order."
+    ]
+  },
+  "anatomy": {
+    "root": "The tile: thumbnail, body and remove button in one row, 256px wide at most.",
+    "thumbnail": "A 40px box in the sunken fill with the image, or the icon for the file type.",
+    "image": "The thumbnail image. It fades in once loaded and dims to opacity-pending while the file uploads.",
+    "icon": "The file type icon, 20px: photo, video, music, PDF, archive, text or a plain file.",
+    "body": "The name over the size, the progress bar or the error.",
+    "name": "The file name on one line, cut with an ellipsis. A link when href is set.",
+    "meta": "The file size, such as 482 KB.",
+    "error": "Why the upload failed, in the danger color.",
+    "remove": "The ghost icon Button in size sm that removes the file."
+  },
+  "props": {
+    "name": {
+      "type": "string",
+      "description": "The file name, shown and used in the remove button and progress names.",
+      "required": true
+    },
+    "type": {
+      "type": "string",
+      "description": "The MIME type, which picks the icon, such as application/pdf. Without it the extension of name decides."
+    },
+    "fileSize": {
+      "type": "number",
+      "description": "The size in bytes, shown under the name."
+    },
+    "src": {
+      "type": "string",
+      "description": "A thumbnail URL for an image, such as an object URL of the picked file. Without it the type icon shows."
+    },
+    "progress": {
+      "type": "number",
+      "tsType": "number | null",
+      "description": "Upload progress from 0 to 100; null for an upload of unknown length. Leave it out once the file is uploaded."
+    },
+    "error": {
+      "type": "string",
+      "description": "Why the upload failed, such as File is larger than 25 MB. Turns the edge to danger and shows under the name."
+    },
+    "href": {
+      "type": "string",
+      "description": "Opens or downloads the file, such as an attachment in a sent message."
+    },
+    "onRemove": {
+      "type": "function",
+      "tsType": "() => void",
+      "description": "Shows a remove button and is called when it is pressed."
+    },
+    "formatSize": {
+      "type": "function",
+      "tsType": "(bytes: number) => string",
+      "description": "Formats fileSize. Default decimal units, such as 482 KB or 1.3 MB."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "{ remove?: string; uploading?: string }",
+      "description": "Button and progress names, with {name} for the file. Defaults: Remove {name}, Uploading {name}. Vietnamese: Gỡ {name}, Đang tải lên {name}."
+    }
+  },
+  "states": [
+    "default",
+    "loading",
+    "invalid"
+  ],
+  "stateAttributes": {
+    "loading": "data-uploading",
+    "invalid": "data-invalid"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans",
+        "gap": "spacing-sm",
+        "border-radius": "radius-container",
+        "border-width": "border-width",
+        "border-color": "color-border",
+        "background-color": "color-background-surface",
+        "padding": "spacing-sm",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-enter"
+      },
+      "thumbnail": {
+        "border-radius": "radius-inner",
+        "background-color": "color-background-sunken",
+        "color": "color-icon-secondary"
+      },
+      "body": {
+        "gap": "spacing-xs"
+      },
+      "name": {
+        "font-size": "font-size-sm",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary"
+      },
+      "meta": {
+        "font-size": "font-size-xs",
+        "color": "color-text-secondary"
+      },
+      "error": {
+        "font-size": "font-size-xs",
+        "color": "color-text-danger"
+      }
+    },
+    "states": {
+      "loading": {
+        "image": {
+          "opacity": "opacity-pending"
+        }
+      },
+      "invalid": {
+        "root": {
+          "border-color": "color-border-danger"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Show a tile as soon as a file is picked, with its progress, so the reader sees it is on its way.",
+      "Say why an upload failed, such as the size limit, and keep the tile so it can be removed.",
+      "Pass href on files in sent messages, so they open."
+    ],
+    "dont": [
+      "Do not show images larger here; use Image in the message for a picture that should be seen.",
+      "Do not hide the file name behind the thumbnail.",
+      "Do not remove a failed file on its own; let the reader remove it."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Files",
+      "code": "<div className=\"flex flex-wrap gap-sm\"><AttachmentPreview name=\"brief.pdf\" type=\"application/pdf\" fileSize={482000} onRemove={removeFile} /><AttachmentPreview name=\"assets.zip\" type=\"application/zip\" fileSize={12400000} onRemove={removeFile} /></div>"
+    },
+    {
+      "title": "Uploading",
+      "description": "A progress bar takes the place of the size until the file is uploaded.",
+      "code": "<AttachmentPreview name=\"photo.jpg\" type=\"image/jpeg\" progress={40} onRemove={removeFile} />"
+    },
+    {
+      "title": "Upload failed",
+      "description": "The reason shows under the name and the edge turns to danger.",
+      "code": "<AttachmentPreview name=\"recording.mov\" type=\"video/quicktime\" error=\"File is larger than 25 MB\" onRemove={removeFile} />"
+    },
+    {
+      "title": "In a sent message",
+      "description": "With href the name opens the file, and the whole tile is its target.",
+      "code": "<AttachmentPreview name=\"invoice-0042.pdf\" type=\"application/pdf\" fileSize={96000} href=\"#invoice\" />"
+    }
+  ]
+}
