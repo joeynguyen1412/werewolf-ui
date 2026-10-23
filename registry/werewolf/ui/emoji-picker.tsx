@@ -319,8 +319,8 @@ function EmojiPicker({
                 }}
                 data-slot="emoji-picker-section"
                 data-section={section.id}
-                aria-labelledby={`${baseId}-${section.id}`} className={emojiPickerSectionClassName}>
-                <h3 id={`${baseId}-${section.id}`} data-slot="emoji-picker-heading" className={emojiPickerHeadingClassName}>
+                aria-labelledby={`${baseId}_${section.id}`} className={emojiPickerSectionClassName}>
+                <h3 id={`${baseId}_${section.id}`} data-slot="emoji-picker-heading" className={emojiPickerHeadingClassName}>
                   {section.label}
                 </h3>
                 <div
@@ -333,7 +333,7 @@ function EmojiPicker({
                     const at = index
                     return (
                       <button
-                        key={`${section.id}-${emoji.emoji}`}
+                        key={section.id + emoji.emoji}
                         type="button"
                         data-slot="emoji-picker-item"
                         data-index={at}

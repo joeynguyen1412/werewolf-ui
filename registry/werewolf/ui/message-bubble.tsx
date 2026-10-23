@@ -74,10 +74,13 @@ export const messageBubbleRootClassName = cn(
   "transition-[translate,opacity,background-color] duration-medium ease-enter starting:opacity-0 motion-safe:starting:translate-y-2",
   // A message that continues the one above from the same author sits closer to it.
   "data-grouped:-mt-sm",
-  "data-selectable:cursor-pointer data-selectable:rounded-container data-selectable:px-sm data-selectable:py-xs",
+  // select-none: a Shift press picks a range of messages, not a range of text.
+  "data-selectable:cursor-pointer data-selectable:rounded-container data-selectable:px-sm data-selectable:py-xs data-selectable:select-none",
   "data-selected:bg-accent-muted"
 )
-export const messageBubbleSelectClassName = "flex h-lh shrink-0 items-center self-center text-sm"
+// The checkbox sits at the start edge of every row, the reader's own messages included.
+export const messageBubbleSelectClassName =
+  "flex h-lh shrink-0 items-center self-center text-sm group-data-[side=end]/message:order-last group-data-[side=end]/message:me-auto"
 // The avatar column keeps its width on grouped messages, so their bubbles line up under the first one.
 export const messageBubbleAvatarClassName = "flex w-8 shrink-0 justify-center"
 export const messageBubbleBodyClassName =
