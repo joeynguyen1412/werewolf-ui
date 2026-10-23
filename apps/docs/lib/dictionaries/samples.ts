@@ -27,6 +27,7 @@ const TEXT_ATTRS = new Set([
   "preview",
   "time",
   "typingLabel",
+  "typing",
   "error",
 ])
 

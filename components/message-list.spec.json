@@ -28,7 +28,7 @@
     "notes": [
       "The scrolling region is a log named by label (EN `Messages with Linh`), so a screen reader reads new messages as they arrive, politely.",
       "The log takes focus, so the keyboard can scroll it, and shows the focus ring.",
-      "The typing indicator is drawn only. Its words, typingLabel (EN `Linh is typing`), go to a separate status region outside the log, so they are read once and never as a message.",
+      "The typing indicator is drawn only. Its words (EN `Linh is typing`, `Linh and An are typing`) go to a separate status region outside the log, so they are read once when typing starts or the people change, and never as a message.",
       "The jump button is named by labels.jumpToLatest (EN `Jump to latest`, VI `Tới tin mới nhất`). While the reader is at the end it is hidden and out of the tab order.",
       "Following new messages never moves focus. Jumping moves focus back to the log, since the button hides.",
       "In selection mode a second status region announces the count, EN `2 selected`, VI `Đã chọn 2`, as it changes."
@@ -38,8 +38,9 @@
     "root": "The frame. Give it a height (h-96, flex-1); the viewport fills it.",
     "viewport": "The scrolling log.",
     "content": "The column of messages, with padding so a focus ring never touches the edge.",
-    "typing": "The typing row after the last message: an optional avatar and the typing bubble.",
-    "typingBubble": "A neutral bubble one line tall with three dots.",
+    "typing": "The typing row after the last message: the first typing person's avatar, the dots and who is typing.",
+    "typingBubble": "A neutral bubble one line tall with three dots; with typingVariant plain, the dots alone.",
+    "typingText": "Who is typing, in words, beside the dots, when typingUsers names them. Drawn only: the status region reads the same words.",
     "dot": "One 6px dot. The three pulse one after the other on the duration-loop cycle and hold still under reduced motion.",
     "jump": "The secondary icon Button at the bottom that scrolls back to the newest message, shown while the reader is away from the end."
   },
@@ -52,16 +53,29 @@
     "typing": {
       "type": "boolean",
       "default": false,
-      "description": "Shows the typing indicator after the last message and says typingLabel once."
+      "description": "Shows the typing indicator after the last message and says who is typing once. typingUsers turns it on too."
+    },
+    "typingUsers": {
+      "type": "object",
+      "tsType": "{ name: string; avatar?: React.ReactNode }[]",
+      "description": "The people typing right now. Any entry turns typing on, names them beside the dots (EN `Linh and An are typing`) and shows the first avatar."
     },
     "typingLabel": {
       "type": "string",
-      "default": "Typing",
-      "description": "What the status region says while typing is on, such as Linh is typing. Vietnamese: Linh đang soạn tin."
+      "description": "The words for who is typing, instead of the ones built from typingUsers, such as Linh is typing."
     },
     "typingAvatar": {
       "type": "node",
       "description": "An Avatar beside the typing indicator, so it lines up with that person's messages. Pass alt=\"\"."
+    },
+    "typingVariant": {
+      "type": "enum",
+      "values": [
+        "default",
+        "plain"
+      ],
+      "default": "default",
+      "description": "default draws the dots in a neutral bubble, like a message from a person; plain draws them without one, for an assistant that writes plain replies."
     },
     "stickToBottom": {
       "type": "boolean",
@@ -95,8 +109,8 @@
     },
     "labels": {
       "type": "object",
-      "tsType": "{ jumpToLatest?: string; selected?: (count: number) => string }",
-      "description": "The name of the jump button and the words announced as the selection changes. Defaults: Jump to latest, 2 selected. Vietnamese: Tới tin mới nhất, Đã chọn 2."
+      "tsType": "{ jumpToLatest?: string; selected?: (count: number) => string; typing?: (names: string[]) => string }",
+      "description": "The name of the jump button and the words announced for the selection and for who is typing. Defaults: Jump to latest, 2 selected, Typing, Linh is typing, Linh and An are typing, Linh, An and 2 others are typing. Vietnamese: Tới tin mới nhất, Đã chọn 2, Đang soạn tin, Linh đang soạn tin, Linh và An đang soạn tin, Linh, An và 2 người khác đang soạn tin."
     },
     "children": {
       "type": "node",
@@ -126,11 +140,6 @@
         "transition-timing-function": "ease-enter"
       },
       "typingBubble": {
-        "border-radius": "radius-container",
-        "border-width": "border-width",
-        "border-color": "color-border",
-        "background-color": "color-background-surface",
-        "padding-inline": "spacing-md",
         "padding-block": "spacing-sm",
         "gap": "spacing-xs",
         "color": "color-icon-secondary"
@@ -141,6 +150,10 @@
       "jump": {
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
+      },
+      "typingText": {
+        "font-size": "font-size-xs",
+        "color": "color-text-tertiary"
       }
     },
     "states": {
@@ -151,12 +164,28 @@
           "outline-offset": "outline-offset-focus-ring"
         }
       }
+    },
+    "variants": {
+      "typingVariant": {
+        "default": {
+          "typingBubble": {
+            "border-radius": "radius-container",
+            "border-width": "border-width",
+            "border-color": "color-border",
+            "background-color": "color-background-surface",
+            "padding-inline": "spacing-md"
+          }
+        },
+        "plain": {
+          "typingBubble": {}
+        }
+      }
     }
   },
   "guidelines": {
     "do": [
       "Give the list a fixed or flexible height, such as h-96 or flex-1 in a column, so it scrolls instead of growing the page.",
-      "Turn typing on only while the other person or the assistant is writing, and name them in typingLabel.",
+      "Turn typing on only while someone is writing: pass typingUsers from your realtime events (the other side's Composer onTypingChange), and clear it when their message arrives.",
       "Split days with a Separator label, such as Today.",
       "For selection, give every MessageBubble a value, and show the actions for the picked messages (Forward, Delete) in a bar beside the list."
     ],
@@ -175,6 +204,16 @@
       "title": "Typing",
       "description": "The indicator sits after the last message; its words go to a status region.",
       "code": "<MessageList typing typingLabel=\"Linh is typing\" typingAvatar={<Avatar alt=\"\" color=\"blue\">LT</Avatar>} label=\"Messages with Linh\" className=\"h-64 w-full max-w-md rounded-container border border-border\"><MessageBubble side=\"end\" variant=\"accent\" time=\"10:42\" status=\"read\">Are we still on for 3?</MessageBubble></MessageList>"
+    },
+    {
+      "title": "Several people typing",
+      "description": "typingUsers names everyone writing; the words say who, and the first avatar lines up with their messages.",
+      "code": "<MessageList typingUsers={typingPeople} label=\"Design team\" className=\"h-64 w-full max-w-md rounded-container border border-border\"><MessageBubble author=\"Minh\" avatar={<Avatar alt=\"\" color=\"purple\">M</Avatar>} time=\"09:12\">The new icons are in.</MessageBubble></MessageList>"
+    },
+    {
+      "title": "Assistant thinking",
+      "description": "typingVariant plain draws the dots without a bubble, where the plain reply will appear.",
+      "code": "<MessageList typing typingVariant=\"plain\" typingLabel=\"Assistant is writing\" typingAvatar={<Avatar alt=\"\"><IconSparkles size={16} /></Avatar>} label=\"Chat with the assistant\" className=\"h-64 w-full max-w-lg rounded-container border border-border\"><MessageBubble side=\"end\">Summarize the October report.</MessageBubble></MessageList>"
     },
     {
       "title": "Assistant",

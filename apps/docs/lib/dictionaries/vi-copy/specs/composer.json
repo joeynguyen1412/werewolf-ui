@@ -19,6 +19,8 @@
     "attachments": "Các ô AttachmentPreview phía trên nội dung.",
     "replyTo": "Tin đang được trả lời, hiện trong một thanh phía trên nội dung và được đọc cùng ô văn bản.",
     "onCancelReply": "Hiện một nút trong thanh trả lời để hủy trả lời.",
+    "onTypingChange": "Được gọi với true khi người đọc bắt đầu gõ và false khi họ dừng: sau typingTimeout không có phím nào, khi nội dung bị xóa hoặc được gửi, khi ô mất focus, và khi unmount. Gửi nó cho những người khác, họ hiện nó bằng typingUsers của MessageList.",
+    "typingTimeout": "Thời gian không gõ, tính bằng ms, trước khi gọi onTypingChange(false).",
     "name": "Tên của ô văn bản trong form được gửi.",
     "autoFocus": "Focus vào ô văn bản khi mount, như khi một cuộc trò chuyện mở ra.",
     "labels": "Tên các nút và chữ trước một tin trả lời. Mặc định: Send, Stop, Replying to, Cancel reply. Tiếng Việt: Gửi, Dừng, Đang trả lời, Hủy trả lời."
@@ -67,7 +69,8 @@
       "Gửi xong, focus vẫn ở ô văn bản, để gõ tin tiếp theo ngay.",
       "Hộp field chỉ hiện quầng focus khi ô văn bản có focus; một công cụ có focus chỉ giữ vòng focus của riêng nó.",
       "Trên điện thoại, phím Enter hiện Gửi (enterkeyhint).",
-      "Khi đang trả lời, ô văn bản được mô tả bằng thanh trả lời, nên trình đọc màn hình đọc EN `Replying to Linh Tran` cùng tin đó."
+      "Khi đang trả lời, ô văn bản được mô tả bằng thanh trả lời, nên trình đọc màn hình đọc EN `Replying to Linh Tran` cùng tin đó.",
+      "onTypingChange được gọi một lần khi bắt đầu gõ và một lần khi dừng, không phải mỗi phím, nên số sự kiện gửi đi luôn ít."
     ]
   },
   "examples": [
@@ -85,6 +88,10 @@
     {
       "title": "Trả lời",
       "description": "Nút Trả lời trong MessageActions đưa tin vào replyTo; thanh nằm trên nội dung cho tới khi tin được gửi hoặc bị hủy."
+    },
+    {
+      "title": "Báo cho người khác bạn đang gõ",
+      "description": "onTypingChange báo khi bắt đầu và khi dừng gõ; gửi nó qua kênh realtime của bạn."
     }
   ],
   "usage": {

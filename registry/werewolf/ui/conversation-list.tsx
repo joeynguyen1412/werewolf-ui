@@ -8,6 +8,8 @@ import { cn } from "@/registry/werewolf/lib/utils"
 export type ConversationListLabels = {
   /** Read after a conversation with unread messages. count is undefined for an unread dot. Default "3 unread messages", "Unread". */
   unread?: (count: number | undefined) => string
+  /** Shown instead of the last message while someone types, when typing is true. Default "Typing". */
+  typing?: string
 }
 
 // Token bindings mirror components/conversation-list.spec.json. A named navigation list of conversations, such as
@@ -29,6 +31,11 @@ export const conversationListTitleClassName =
   "min-w-0 flex-1 truncate text-sm font-medium text-text-primary in-data-current:text-text-on-muted in-data-unread:font-semibold"
 export const conversationListTimeClassName = "shrink-0 text-xs text-text-tertiary tabular-nums"
 export const conversationListPreviewClassName = "min-w-0 flex-1 truncate text-sm text-text-secondary in-data-unread:text-text-primary"
+// While someone types, the last message gives way to three pulsing dots and the words, in the accent text color
+// (solved for both the surface and the open row's muted fill).
+export const conversationListTypingClassName = "flex min-w-0 flex-1 items-center gap-xs text-sm text-text-accent"
+export const conversationListTypingDotClassName = "size-1 shrink-0 rounded-full bg-current motion-safe:animate-pulse"
+const TYPING_DOT_DELAYS = ["", "[animation-delay:calc(var(--duration-loop)*0.15)]", "[animation-delay:calc(var(--duration-loop)*0.3)]"]
 // The count is a solid accent pill, so its number takes the on-accent text (AGENTS.md, unread counts).
 export const conversationListUnreadClassName =
   "inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-accent px-xs text-xs font-medium text-text-on-accent tabular-nums"
@@ -37,7 +44,7 @@ export const conversationListDotClassName = "size-2 shrink-0 rounded-full bg-acc
 const defaultUnread = (count: number | undefined) =>
   count === undefined ? "Unread" : count === 1 ? "1 unread message" : `${count} unread messages`
 
-const ConversationListContext = React.createContext<Required<ConversationListLabels>>({ unread: defaultUnread })
+const ConversationListContext = React.createContext<Required<ConversationListLabels>>({ unread: defaultUnread, typing: "Typing" })
 
 export type ConversationListProps = React.ComponentPropsWithoutRef<"nav"> & {
   /** Names the navigation landmark: "Conversations". */
@@ -46,7 +53,10 @@ export type ConversationListProps = React.ComponentPropsWithoutRef<"nav"> & {
 }
 
 function ConversationList({ label, labels, className, children, ...props }: ConversationListProps) {
-  const words = React.useMemo(() => ({ unread: labels?.unread ?? defaultUnread }), [labels?.unread])
+  const words = React.useMemo(
+    () => ({ unread: labels?.unread ?? defaultUnread, typing: labels?.typing ?? "Typing" }),
+    [labels?.unread, labels?.typing]
+  )
   return (
     <ConversationListContext.Provider value={words}>
       <nav data-slot="conversation-list" aria-label={label} className={cn(conversationListRootClassName, className)} {...props}>
@@ -73,6 +83,8 @@ export type ConversationListItemProps = Omit<React.ComponentPropsWithoutRef<"a">
   avatar?: React.ReactNode
   /** The number of unread messages, or true for an unread dot. 0 or false: read. */
   unread?: number | boolean
+  /** Someone is typing in this conversation: the last message gives way to dots and the words. A string replaces the words: "Linh is typing". */
+  typing?: boolean | string
   /** The open conversation: aria-current="page" and the muted accent fill. */
   active?: boolean
   /** With it the row is a link; without it a button. */
@@ -89,6 +101,7 @@ function ConversationListItem({
   dateTime,
   avatar,
   unread,
+  typing = false,
   active = false,
   href,
   asChild = false,
@@ -119,11 +132,22 @@ function ConversationListItem({
             </time>
           )}
         </span>
-        {(preview !== undefined || isUnread) && (
+        {(preview !== undefined || isUnread || typing !== false) && (
           <span className={conversationListRowClassName}>
-            <span data-slot="conversation-list-preview" className={conversationListPreviewClassName}>
-              {preview}
-            </span>
+            {typing !== false ? (
+              <span data-slot="conversation-list-typing" className={conversationListTypingClassName}>
+                <span aria-hidden="true" className="flex items-center gap-2xs">
+                  {TYPING_DOT_DELAYS.map((delay, index) => (
+                    <span key={index} className={cn(conversationListTypingDotClassName, delay)} />
+                  ))}
+                </span>
+                <span className="truncate">{typeof typing === "string" ? typing : words.typing}</span>
+              </span>
+            ) : (
+              <span data-slot="conversation-list-preview" className={conversationListPreviewClassName}>
+                {preview}
+              </span>
+            )}
             {isUnread && (
               <>
                 <span
@@ -147,6 +171,7 @@ function ConversationListItem({
       data-slot="conversation-list-item"
       data-current={active || undefined}
       data-unread={isUnread || undefined}
+      data-typing={typing !== false || undefined}
       aria-current={active ? "page" : undefined}
       href={asChild ? undefined : href}
       type={!asChild && href === undefined ? "button" : undefined}

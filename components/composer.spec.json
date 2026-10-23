@@ -28,7 +28,8 @@
       "Sending keeps focus in the text field, so the next message can be typed at once.",
       "The field box shows the focus halo only while the text field has focus; a focused tool keeps just its own ring.",
       "On a phone the Enter key shows Send (enterkeyhint).",
-      "While replying, the text field is described by the reply bar, so a screen reader hears EN `Replying to Linh Tran` with the message."
+      "While replying, the text field is described by the reply bar, so a screen reader hears EN `Replying to Linh Tran` with the message.",
+      "onTypingChange fires once when typing starts and once when it stops, never on every key, so the events it sends stay few."
     ]
   },
   "anatomy": {
@@ -115,6 +116,16 @@
       "type": "function",
       "tsType": "() => void",
       "description": "Shows a button in the reply bar that cancels the reply."
+    },
+    "onTypingChange": {
+      "type": "function",
+      "tsType": "(typing: boolean) => void",
+      "description": "Called with true when the reader starts typing and false once they stop: after typingTimeout without a key, when the text is cleared or sent, when the field loses focus, and on unmount. Send it to the others, who show it with MessageList typingUsers."
+    },
+    "typingTimeout": {
+      "type": "number",
+      "default": 3000,
+      "description": "How long without typing, in ms, before onTypingChange(false)."
     },
     "name": {
       "type": "string",
@@ -225,6 +236,11 @@
       "title": "Reply",
       "description": "Reply in MessageActions puts the message in replyTo; the bar sits above the text until it is sent or canceled.",
       "code": "<Composer label=\"Message\" placeholder=\"Write a reply\" replyTo={sampleReply} onCancelReply={cancelReply} onSubmit={sendMessage} className=\"max-w-md\" />"
+    },
+    {
+      "title": "Tell others you are typing",
+      "description": "onTypingChange reports when typing starts and stops; send it over your realtime channel.",
+      "code": "<Composer label=\"Message\" placeholder=\"Write a message\" onTypingChange={sendTyping} onSubmit={sendMessage} className=\"max-w-md\" />"
     }
   ]
 }

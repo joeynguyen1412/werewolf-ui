@@ -2,7 +2,7 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { afterEach, beforeEach, describe, expect, test } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import spec from "../../../components/composer.spec.json"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
@@ -166,6 +166,38 @@ describe("Composer", () => {
     expect(canceled).toBe(1)
     const box = container.querySelector('[data-slot="composer"]')!
     expect(box.firstElementChild?.getAttribute("data-slot")).toBe("composer-reply")
+  })
+
+  test("onTypingChange fires once when typing starts and once when it stops", async () => {
+    vi.useFakeTimers()
+    try {
+      const events: boolean[] = []
+      await act(async () => root.render(<Composer label="Message" typingTimeout={1000} onTypingChange={(t) => events.push(t)} onSubmit={() => {}} />))
+      await act(async () => setValue(textarea(), "H"))
+      await act(async () => setValue(textarea(), "He"))
+      await act(async () => setValue(textarea(), "Hey"))
+      expect(events).toEqual([true])
+      await act(async () => vi.advanceTimersByTime(999))
+      expect(events).toEqual([true])
+      await act(async () => vi.advanceTimersByTime(1))
+      expect(events).toEqual([true, false])
+      await act(async () => setValue(textarea(), "Hey you"))
+      expect(events).toEqual([true, false, true])
+      await act(async () => press(textarea(), { key: "Enter" }))
+      expect(events).toEqual([true, false, true, false])
+      await act(async () => setValue(textarea(), "a"))
+      await act(async () => setValue(textarea(), ""))
+      expect(events).toEqual([true, false, true, false, true, false])
+      await act(async () => setValue(textarea(), "b"))
+      await act(async () => textarea().dispatchEvent(new FocusEvent("focusout", { bubbles: true })))
+      expect(events.at(-1)).toBe(false)
+      await act(async () => setValue(textarea(), "c"))
+      await act(async () => root.render(<></>))
+      expect(events.at(-1)).toBe(false)
+      expect(events.filter((e) => e).length).toBe(events.filter((e) => !e).length)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   test("no reply bar and no description without replyTo", () => {

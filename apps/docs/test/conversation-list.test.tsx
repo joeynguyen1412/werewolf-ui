@@ -23,6 +23,7 @@ const inbox = (
     <ConversationListItem active href="#linh" title="Linh Tran" preview="Got it, thanks!" time="10:44" dateTime="2026-10-23T10:44" avatar={<Avatar alt="">LT</Avatar>} />
     <ConversationListItem href="#design" title="Design team" preview="The icons are in." time="09:12" unread={3} />
     <ConversationListItem href="#an" title="An Pham" preview="See you Monday." unread={0} />
+    <ConversationListItem href="#minh" title="Minh" typing />
   </ConversationList>
 )
 
@@ -32,7 +33,7 @@ describe("ConversationList", () => {
     const nav = out.querySelector("nav")!
     expect(nav.getAttribute("aria-label")).toBe("Conversations")
     const links = [...nav.querySelectorAll("ul > li > a")]
-    expect(links.map((link) => link.getAttribute("href"))).toEqual(["#linh", "#design", "#an"])
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["#linh", "#design", "#an", "#minh"])
     expect(links[0].getAttribute("aria-current")).toBe("page")
     expect(links[0].hasAttribute("data-current")).toBe(true)
     expect(links[1].hasAttribute("aria-current")).toBe(false)
@@ -89,6 +90,28 @@ describe("ConversationList", () => {
     expect(link.querySelector('[data-slot="conversation-list-title"]')?.textContent).toBe("Router")
   })
 
+  test("typing replaces the last message with dots and words, read as part of the row", () => {
+    const out = dom(
+      <ConversationList label="Chats" labels={{ typing: "Đang soạn tin" }}>
+        <ConversationListItem href="#a" title="Linh" preview="See you" typing />
+        <ConversationListItem href="#b" title="Team" preview="Hi" typing="Minh is typing" unread={2} />
+        <ConversationListItem href="#c" title="An" preview="Bye" />
+      </ConversationList>
+    )
+    const [linh, team, an] = out.querySelectorAll("a")
+    expect(linh.hasAttribute("data-typing")).toBe(true)
+    expect(linh.querySelector('[data-slot="conversation-list-preview"]')).toBeNull()
+    const line = linh.querySelector('[data-slot="conversation-list-typing"]')!
+    expect(line.textContent).toBe("Đang soạn tin")
+    expect(line.className).toContain("text-text-accent")
+    expect(line.querySelector('[aria-hidden="true"]')?.children).toHaveLength(3)
+    expect(line.querySelector('[aria-hidden="true"] span')?.className).toContain("motion-safe:animate-pulse")
+    expect(team.querySelector('[data-slot="conversation-list-typing"]')?.textContent).toBe("Minh is typing")
+    expect(team.querySelector('[data-slot="conversation-list-unread"]')?.textContent).toBe("2")
+    expect(an.hasAttribute("data-typing")).toBe(false)
+    expect(an.querySelector('[data-slot="conversation-list-preview"]')?.textContent).toBe("Bye")
+  })
+
   test("rows have pointer and keyboard feedback", () => {
     const row = slot(dom(inbox), "conversation-list-item")!
     for (const name of ["transition-control", "duration-fast", "ease-standard", "hover:overlay-hover", "active:overlay-pressed", "focus-visible:focus-ring"]) {
@@ -106,6 +129,7 @@ describe("ConversationList", () => {
       time: "conversation-list-time",
       preview: "conversation-list-preview",
       unread: "conversation-list-unread",
+      typing: "conversation-list-typing",
     }
     for (const binding of bindingsFor(listSpec, {})) {
       const element = slot(out, slots[binding.part])

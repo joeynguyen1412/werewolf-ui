@@ -582,6 +582,15 @@ const MESSAGE_ACTIONS_LABELS_VI = {
   emojiPicker: EMOJI_PICKER_LABELS_VI,
 }
 
+// Who is typing, in Vietnamese: "Linh đang soạn tin", "Linh và An đang soạn tin", "Linh, An và 2 người khác đang soạn tin".
+export function typingVi(names: string[]) {
+  if (names.length === 0) return "Đang soạn tin"
+  if (names.length === 1) return `${names[0]} đang soạn tin`
+  if (names.length === 2) return `${names[0]} và ${names[1]} đang soạn tin`
+  if (names.length === 3) return `${names[0]}, ${names[1]} và ${names[2]} đang soạn tin`
+  return `${names[0]}, ${names[1]} và ${names.length - 2} người khác đang soạn tin`
+}
+
 export const exampleHandlers = {
   ...chartSamples,
   destination: "#home",
@@ -626,10 +635,15 @@ export const exampleHandlers = {
   ],
   sampleReply: { author: "Linh Tran", text: "Can you send the brief before the call?" },
   pickedMessages: ["m2"],
-  messageListLabelsVi: { jumpToLatest: "Tới tin mới nhất", selected: (count: number) => `Đã chọn ${count}` },
+  sendTyping: (_typing: boolean) => {},
+  typingPeople: [
+    { name: "Linh", avatar: createElement(Avatar, { alt: "", color: "blue" }, "LT") },
+    { name: "An", avatar: createElement(Avatar, { alt: "", color: "green" }, "AP") },
+  ],
+  messageListLabelsVi: { jumpToLatest: "Tới tin mới nhất", selected: (count: number) => `Đã chọn ${count}`, typing: typingVi },
   messageActionsLabelsVi: MESSAGE_ACTIONS_LABELS_VI,
   emojiCategoriesVi: EMOJI_CATEGORIES.map((category) => ({ ...category, label: EMOJI_CATEGORY_LABELS_VI[category.id] ?? category.label })),
-  conversationLabelsVi: { unread: (count?: number) => (count === undefined ? "Chưa đọc" : `${count} tin chưa đọc`) },
+  conversationLabelsVi: { unread: (count?: number) => (count === undefined ? "Chưa đọc" : `${count} tin chưa đọc`), typing: "Đang soạn tin" },
   sortBy: () => {},
   previewColor: () => {},
   saveColor: () => {},

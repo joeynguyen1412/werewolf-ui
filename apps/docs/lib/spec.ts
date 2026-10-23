@@ -237,6 +237,8 @@ const PART_VARIANT: Record<string, string> = {
   category: "",
   section: "",
   heading: "",
+  // MessageList: who is typing, in words; ConversationList: the typing line in place of the last message.
+  typingText: "",
 }
 
 // Parts drawn by a wrapper around a native control. The control's state shows on the wrapper through :has(), so

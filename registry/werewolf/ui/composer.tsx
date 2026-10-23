@@ -75,6 +75,13 @@ export type ComposerProps = Omit<React.ComponentPropsWithoutRef<"form">, "onSubm
   replyTo?: { author: React.ReactNode; text: React.ReactNode }
   /** Shows a button in the reply bar that cancels the reply. */
   onCancelReply?: () => void
+  /**
+   * Called with true when the reader starts typing and false once they stop: after typingTimeout without a key, when
+   * the text is cleared or sent, when the field loses focus, and on unmount. Send it to the others in the conversation.
+   */
+  onTypingChange?: (typing: boolean) => void
+  /** How long without typing, in ms, before onTypingChange(false). */
+  typingTimeout?: number
   /** The name of the text field in a submitted form. */
   name?: string
   autoFocus?: boolean
@@ -98,6 +105,8 @@ function Composer({
   attachments,
   replyTo,
   onCancelReply,
+  onTypingChange,
+  typingTimeout = 3000,
   name,
   autoFocus,
   labels,
@@ -112,6 +121,28 @@ function Composer({
   const words = { ...DEFAULT_LABELS, ...labels }
   const sendable = !disabled && !pending && (canSubmit ?? text.trim().length > 0)
   const stoppable = pending && onStop !== undefined && !disabled
+
+  // Typing is reported once when it starts and once when it stops, never on every key.
+  const typingRef = React.useRef(false)
+  const typingTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const onTypingRef = React.useRef(onTypingChange)
+  onTypingRef.current = onTypingChange
+  const stopTyping = React.useCallback(() => {
+    clearTimeout(typingTimer.current)
+    if (!typingRef.current) return
+    typingRef.current = false
+    onTypingRef.current?.(false)
+  }, [])
+  const keepTyping = (next: string) => {
+    if (!next.trim()) return stopTyping()
+    if (!typingRef.current) {
+      typingRef.current = true
+      onTypingRef.current?.(true)
+    }
+    clearTimeout(typingTimer.current)
+    typingTimer.current = setTimeout(stopTyping, typingTimeout)
+  }
+  React.useEffect(() => stopTyping, [stopTyping])
 
   const setText = (next: string) => {
     if (value === undefined) setInner(next)
@@ -148,6 +179,7 @@ function Composer({
 
   const send = () => {
     if (!sendable) return
+    stopTyping()
     onSubmit?.(text)
     if (value === undefined) setInner("")
     textareaRef.current?.focus()
@@ -218,7 +250,11 @@ function Composer({
         disabled={disabled}
         autoFocus={autoFocus}
         enterKeyHint={submitOnEnter ? "send" : "enter"}
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => {
+          setText(event.target.value)
+          keepTyping(event.target.value)
+        }}
+        onBlur={stopTyping}
         onKeyDown={onKeyDown}
         className={composerInputClassName}
       />

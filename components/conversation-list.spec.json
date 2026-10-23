@@ -22,7 +22,8 @@
       "Each row is one link (or a button without href), so its name is everything it shows: name, time and last message.",
       "The open conversation has aria-current=\"page\".",
       "The unread count and dot are hidden from screen readers; the row ends with words from labels.unread (EN `3 unread messages`, `Unread`). An unread row is also told apart by weight and text color, not by the accent pill alone.",
-      "Pass alt=\"\" to the Avatar when title names the same person."
+      "Pass alt=\"\" to the Avatar when title names the same person.",
+      "While someone types, the row's name ends with the typing words instead of the last message; the dots are hidden from screen readers."
     ]
   },
   "anatomy": {
@@ -33,6 +34,7 @@
     "title": "The person, group or agent, on one line. Semibold while unread.",
     "time": "When the last message came, at the end of the first line.",
     "preview": "The last message on one line, cut with an ellipsis. Primary text while unread.",
+    "typing": "While someone types, in place of the last message: three 4px dots that pulse one after the other on duration-loop (still under reduced motion) and the words, in the accent text color.",
     "unread": "The unread count: a solid accent pill (99+ above 99), or an 8px accent dot for unread=true."
   },
   "props": {
@@ -67,6 +69,12 @@
       "tsType": "number | boolean",
       "description": "The number of unread messages, or true for an unread dot. 0 or false: read."
     },
+    "typing": {
+      "type": "boolean",
+      "tsType": "boolean | string",
+      "default": false,
+      "description": "Someone is typing in this conversation: the last message gives way to pulsing dots and the words, in the accent text color. A string replaces the words, such as Linh is typing."
+    },
     "active": {
       "type": "boolean",
       "default": false,
@@ -83,8 +91,8 @@
     },
     "labels": {
       "type": "object",
-      "tsType": "{ unread?: (count: number | undefined) => string }",
-      "description": "On ConversationList: the words read after an unread row; count is undefined for a dot. Defaults: 3 unread messages, Unread. Vietnamese: 3 tin chưa đọc, Chưa đọc."
+      "tsType": "{ unread?: (count: number | undefined) => string; typing?: string }",
+      "description": "On ConversationList: the words read after an unread row (count is undefined for a dot) and shown while someone types. Defaults: 3 unread messages, Unread, Typing. Vietnamese: 3 tin chưa đọc, Chưa đọc, Đang soạn tin."
     }
   },
   "states": [
@@ -135,6 +143,11 @@
         "font-size": "font-size-xs",
         "font-weight": "font-weight-medium",
         "color": "color-text-on-accent"
+      },
+      "typing": {
+        "gap": "spacing-xs",
+        "font-size": "font-size-sm",
+        "color": "color-text-accent"
       }
     },
     "states": {
@@ -188,7 +201,7 @@
   "examples": [
     {
       "title": "Inbox",
-      "code": "<ConversationList label=\"Conversations\" className=\"w-80 max-w-full\"><ConversationListItem active href=\"#linh\" title=\"Linh Tran\" preview=\"Got it, thanks!\" time=\"10:44\" avatar={<Avatar alt=\"\" color=\"blue\" size=\"lg\">LT</Avatar>} /><ConversationListItem href=\"#design\" title=\"Design team\" preview=\"Minh: The new icons are in.\" time=\"09:12\" unread={3} avatar={<Avatar alt=\"\" color=\"purple\" size=\"lg\">DT</Avatar>} /><ConversationListItem href=\"#an\" title=\"An Pham\" preview=\"See you Monday.\" time=\"Mon\" avatar={<Avatar alt=\"\" color=\"green\" size=\"lg\">AP</Avatar>} /></ConversationList>"
+      "code": "<ConversationList label=\"Conversations\" className=\"w-80 max-w-full\"><ConversationListItem active href=\"#linh\" title=\"Linh Tran\" preview=\"Got it, thanks!\" time=\"10:44\" avatar={<Avatar alt=\"\" color=\"blue\" size=\"lg\">LT</Avatar>} /><ConversationListItem href=\"#design\" title=\"Design team\" preview=\"Minh: The new icons are in.\" typing=\"Minh is typing\" time=\"09:12\" unread={3} avatar={<Avatar alt=\"\" color=\"purple\" size=\"lg\">DT</Avatar>} /><ConversationListItem href=\"#an\" title=\"An Pham\" preview=\"See you Monday.\" time=\"Mon\" avatar={<Avatar alt=\"\" color=\"green\" size=\"lg\">AP</Avatar>} /></ConversationList>"
     },
     {
       "title": "Without avatars",

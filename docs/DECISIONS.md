@@ -1331,3 +1331,12 @@ Joey asked for an audit and redesign of the homepage, with anything that does no
 - Compare notes: three per side instead of five, so no screen carries more than about 80 words. The specimen footnote moves from `text-text-tertiary` (3.49:1 on the light surface) to `text-text-secondary`.
 - FAQ: head on the left, questions on the right from `lg`.
 - Not changed, raised for review: the Input rest edge measures 1.42:1 against the surface (the raised field design approved 2026-10-20); the `animate-exit-collapse` keyframes animate height.
+
+## 2026-10-23: Typing in chat, both ways (Joey asked; pending review)
+
+Joey asked for typing to be covered as fully as the message actions. No token, seed or dependency change; TypingIndicator stays part of MessageList (2026-10-15).
+
+- **Showing who types (MessageList):** `typingUsers` (`{ name, avatar? }[]`) turns the indicator on, shows the first person's avatar and names them beside the dots in `text-xs text-text-tertiary`: `Linh is typing`, `Linh and An are typing`, `Linh, An and Minh are typing`, `Linh, An and 2 others are typing`. The same words go to the status region outside the log, so they are read once when typing starts or the people change. `labels.typing(names)` translates them (VI `Linh và An đang soạn tin`); `typingLabel` still overrides; plain `typing` without names reads `Typing` and shows no words. `typingVariant="plain"` draws the dots without the bubble, for an assistant that answers in plain replies.
+- **Reporting typing (Composer):** `onTypingChange(typing)` fires `true` once when the reader starts typing and `false` once when they stop: after `typingTimeout` (3000 ms) without input, when the text is cleared or sent, on blur and on unmount. Never on every key, so the realtime events stay few. The app sends them to the others, who pass them to `typingUsers`.
+- **In the list (ConversationList):** `typing` on a row replaces the last message with three 4px dots pulsing on `duration-loop` and `labels.typing` (`Typing`, VI `Đang soạn tin`), or the string passed (`Minh is typing`), in `color-text-accent`, which is solved for both the surface and the open row's `color-accent-muted`. The dots are hidden from screen readers; the words are part of the row's name. The unread count stays.
+- Open for review: only the first typing person's avatar shows (no stacked avatars); the accent color for the typing line in the list.

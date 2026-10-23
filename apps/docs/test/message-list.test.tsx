@@ -77,6 +77,39 @@ describe("MessageList", () => {
     expect(status.closest('[role="log"]')).toBeNull()
   })
 
+  test("typingUsers names who is typing, in the status region and beside the dots, with the first avatar", () => {
+    const words = (users: { name: string }[]) => {
+      const out = dom(<MessageList typingUsers={users} label="Chat">{messages(1)}</MessageList>)
+      return [slot(out, "message-list-status")?.textContent, slot(out, "message-list-typing-text")?.textContent]
+    }
+    expect(words([{ name: "Linh" }])).toEqual(["Linh is typing", "Linh is typing"])
+    expect(words([{ name: "Linh" }, { name: "An" }])).toEqual(["Linh and An are typing", "Linh and An are typing"])
+    expect(words([{ name: "Linh" }, { name: "An" }, { name: "Minh" }])[0]).toBe("Linh, An and Minh are typing")
+    expect(words([{ name: "Linh" }, { name: "An" }, { name: "Minh" }, { name: "Bao" }])[0]).toBe("Linh, An and 2 others are typing")
+    expect(words([])).toEqual(["", undefined])
+
+    const out = dom(<MessageList typingUsers={[{ name: "Linh" }, { name: "An", avatar: <span data-testid="an" /> }]} label="Chat">{messages(1)}</MessageList>)
+    expect(out.querySelector('[data-slot="message-list-typing"] [data-testid="an"]')).not.toBeNull()
+    expect(slot(out, "message-list-typing-text")?.closest('[aria-hidden="true"]')).not.toBeNull()
+  })
+
+  test("typing words translate through labels, and typingLabel wins over them", () => {
+    const vi = dom(<MessageList typingUsers={[{ name: "Linh" }]} labels={{ typing: (names) => `${names.join(", ")} đang soạn tin` }} label="Chat">{messages(1)}</MessageList>)
+    expect(slot(vi, "message-list-status")?.textContent).toBe("Linh đang soạn tin")
+    const fixed = dom(<MessageList typingUsers={[{ name: "Linh" }]} typingLabel="Someone is typing" label="Chat">{messages(1)}</MessageList>)
+    expect(slot(fixed, "message-list-status")?.textContent).toBe("Someone is typing")
+    const anonymous = dom(<MessageList typing label="Chat">{messages(1)}</MessageList>)
+    expect(slot(anonymous, "message-list-status")?.textContent).toBe("Typing")
+    expect(slot(anonymous, "message-list-typing-text")).toBeNull()
+  })
+
+  test("typingVariant plain draws the dots without a bubble", () => {
+    const bubble = slot(dom(<MessageList typing typingVariant="plain" label="Chat">{messages(1)}</MessageList>), "message-list-typing-bubble")!
+    expect(bubble.getAttribute("data-variant")).toBe("plain")
+    expect(bubble.className).toContain("data-[variant=plain]:bg-transparent")
+    expect(bubble.className).toContain("data-[variant=plain]:border-transparent")
+  })
+
   test("the dots pulse one after the other on the loop token, and hold still under reduced motion", () => {
     const out = dom(<MessageList typing label="Chat">{messages(1)}</MessageList>)
     const dots = [...out.querySelectorAll<HTMLElement>('[data-slot="message-list-dot"]')]
@@ -182,13 +215,14 @@ describe("MessageList", () => {
   })
 
   test("every token binding in the spec appears as a class on its part", () => {
-    const out = dom(<MessageList typing label="Chat">{messages(1)}</MessageList>)
+    const out = dom(<MessageList typingUsers={[{ name: "Linh" }]} label="Chat">{messages(1)}</MessageList>)
     const slots: Record<string, string> = {
       root: "message-list",
       viewport: "message-list-viewport",
       content: "message-list-content",
       typing: "message-list-typing",
       typingBubble: "message-list-typing-bubble",
+      typingText: "message-list-typing-text",
       dot: "message-list-dot",
       jump: "message-list-jump",
     }

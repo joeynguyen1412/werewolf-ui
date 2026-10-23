@@ -1271,7 +1271,8 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   "message-list": {
-    content: [toggle("avatars", true)],
+    // groupTyping names two people typing with typingUsers instead of one typingLabel.
+    content: [toggle("avatars", true), toggle("groupTyping", false)],
     propDefaults: { label: "Messages with Linh", typingLabel: "Linh is typing" },
     build: (spec, v, lang) => {
       const avatar = () => (v.avatars === true ? linhAvatar() : undefined)
@@ -1279,8 +1280,10 @@ const TEMPLATES: Record<string, Template> = {
       return [el("MessageList", {
         ...propAttrs(spec, v, ["label", "typingLabel", "labels"]),
         label: String(v.label) || "Messages with Linh",
-        typingLabel: typing && v.typingLabel !== "Typing" ? String(v.typingLabel) || undefined : undefined,
-        typingAvatar: typing ? avatar() : undefined,
+        typing: typing && v.groupTyping !== true ? true : undefined,
+        typingUsers: typing && v.groupTyping === true ? { ref: "typingPeople" } : undefined,
+        typingLabel: typing && v.groupTyping !== true ? String(v.typingLabel) || undefined : undefined,
+        typingAvatar: typing && v.groupTyping !== true ? avatar() : undefined,
         labels: lang === "vi" ? { ref: "messageListLabelsVi" } : undefined,
         className: "h-80 w-full max-w-md rounded-container border border-border",
       },
@@ -1380,7 +1383,7 @@ const TEMPLATES: Record<string, Template> = {
         className: "w-80 max-w-full",
       },
       el("ConversationListItem", { active: true, href: "#linh", title: "Linh Tran", preview: "Got it, thanks!", time: "10:44", avatar: avatar("blue", "LT") }),
-      el("ConversationListItem", { href: "#design", title: "Design team", preview: "Minh: The new icons are in.", time: "09:12", unread: count > 0 ? count : undefined, avatar: avatar("purple", "DT") }),
+      el("ConversationListItem", { href: "#design", title: "Design team", preview: "Minh: The new icons are in.", time: "09:12", unread: count > 0 ? count : undefined, typing: v.typing === true ? "Minh is typing" : undefined, avatar: avatar("purple", "DT") }),
       el("ConversationListItem", { href: "#an", title: "An Pham", preview: "See you Monday.", time: "Mon", avatar: avatar("green", "AP") }))]
     },
   },
@@ -1745,6 +1748,8 @@ const NATIVE_ENUMS = new Set(["type", "dir"])
 const HIDDEN_ENUMS: Record<string, Set<string>> = {
   accordion: new Set(["headingLevel"]),
   checklist: new Set(["headingLevel"]),
+  // The typing indicator is off in the preview, so both looks would match; Examples show plain.
+  "message-list": new Set(["typingVariant"]),
   calendar: new Set(["mode"]),
   "date-picker": new Set(["weekStartsOn", "mode", "captionLayout"]),
   // Each chart form, and area stack and bar direction, already appears under Examples.
@@ -1858,8 +1863,18 @@ export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
     ...(roots.has("cancelReply") ? [`const cancelReply = () => { /* ${codeNote(lang, "Clear the Composer's replyTo.", "Xóa replyTo của Composer.")} */ }`] : []),
     ...(roots.has("sampleReactions") ? ['const sampleReactions = [{ emoji: "👍", count: 3, reacted: true }, { emoji: "🎉", count: 1 }]'] : []),
     ...(roots.has("sampleReply") ? [`const sampleReply = { author: "Linh Tran", text: ${JSON.stringify(codeNote(lang, "Can you send the brief before the call?", "Bạn gửi bản brief trước buổi gọi được không?"))} }`] : []),
+    ...(roots.has("sendTyping") ? [`const sendTyping = (typing: boolean) => { /* ${codeNote(lang, "Tell the others in the conversation, such as over a websocket.", "Báo cho những người khác trong cuộc trò chuyện, như qua websocket.")} */ }`] : []),
+    ...(roots.has("typingPeople")
+      ? ['const typingPeople = [', '  { name: "Linh", avatar: <Avatar alt="" color="blue">LT</Avatar> },', '  { name: "An", avatar: <Avatar alt="" color="green">AP</Avatar> },', "]"]
+      : []),
     ...(roots.has("pickedMessages") ? ['const pickedMessages = ["m2"]'] : []),
-    ...(roots.has("messageListLabelsVi") ? ["const messageListLabelsVi = { jumpToLatest: \"Tới tin mới nhất\", selected: (count: number) => `Đã chọn ${count}` }"] : []),
+    ...(roots.has("messageListLabelsVi")
+      ? [
+          "const typingVi = (names: string[]) =>",
+          "  names.length === 0 ? \"Đang soạn tin\" : names.length === 1 ? `${names[0]} đang soạn tin` : names.length === 2 ? `${names[0]} và ${names[1]} đang soạn tin` : `${names[0]}, ${names[1]} và ${names.length - 2} người khác đang soạn tin`",
+          "const messageListLabelsVi = { jumpToLatest: \"Tới tin mới nhất\", selected: (count: number) => `Đã chọn ${count}`, typing: typingVi }",
+        ]
+      : []),
     ...(roots.has("messageActionsLabelsVi") ? ['const messageActionsLabelsVi = { toolbar: "Thao tác tin nhắn", react: "Bày tỏ cảm xúc", reply: "Trả lời", forward: "Chuyển tiếp", pin: "Ghim", select: "Chọn", moreReactions: "Thêm cảm xúc", quickReactions: "Cảm xúc nhanh" }'] : []),
     ...(roots.has("emojiCategoriesVi")
       ? [
@@ -1867,7 +1882,7 @@ export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
           "const emojiCategoriesVi = EMOJI_CATEGORIES.map((category) => ({ ...category, label: categoryNamesVi[category.id] ?? category.label }))",
         ]
       : []),
-    ...(roots.has("conversationLabelsVi") ? ["const conversationLabelsVi = { unread: (count?: number) => (count === undefined ? \"Chưa đọc\" : `${count} tin chưa đọc`) }"] : []),
+    ...(roots.has("conversationLabelsVi") ? ["const conversationLabelsVi = { unread: (count?: number) => (count === undefined ? \"Chưa đọc\" : `${count} tin chưa đọc`), typing: \"Đang soạn tin\" }"] : []),
     ...(roots.has("clearFilters") ? [`const clearFilters = () => { /* ${codeNote(lang, "Reset every filter and the search text.", "Đặt lại mọi bộ lọc và văn bản tìm kiếm.")} */ }`] : []),
     ...(roots.has("goToStep") ? [`const goToStep = (index: number) => { /* ${codeNote(lang, "Show that step of the flow.", "Hiện bước đó của luồng.")} */ }`] : []),
   ]
@@ -1875,7 +1890,7 @@ export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
     ...(roots.has("viLocale") ? ['import { vi as viLocale } from "react-day-picker/locale"'] : []),
     ...(roots.has("emojiCategoriesVi") ? ['import { EMOJI_CATEGORIES } from "@/lib/emoji-data"'] : []),
     ...(usesState ? [roots.has("destination") ? 'import { useState, type MouseEvent } from "react"' : 'import { useState } from "react"'] : []),
-    ...importsFor([...namesIn(tree), ...stepIcons, ...taskButtons]), "", ...chartSampleSetup(roots), ...(setup.length ? [...setup, ""] : []), printJsx(tree),
+    ...importsFor([...namesIn(tree), ...stepIcons, ...taskButtons, ...(roots.has("typingPeople") ? ["Avatar"] : [])]), "", ...chartSampleSetup(roots), ...(setup.length ? [...setup, ""] : []), printJsx(tree),
   ].join("\n")
   return localizeCode(source, lang)
 }
