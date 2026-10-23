@@ -98,6 +98,11 @@ function Ratio({ value, token }: { value: number | null | undefined; token: stri
   )
 }
 
+// Measurements read as a drawing: a value, then its token, set apart by space, never joined by dots.
+function Part({ children, quiet }: { children: React.ReactNode; quiet?: boolean }) {
+  return <span className={quiet ? "hidden sm:inline" : undefined}>{children}</span>
+}
+
 const dim = "absolute flex font-mono text-xs whitespace-nowrap text-text-blue"
 
 /**
@@ -133,14 +138,12 @@ export function HeroSpecimen({ copy }: { copy: HomeCopy["specimen"] }) {
     }
   }, [])
 
-  const n = (value: number | undefined) => (value == null ? "" : `${value} · `)
-
   return (
     <div
       data-slot="hero-specimen"
       aria-hidden="true"
       inert
-      className="relative flex w-full flex-col gap-xl rounded-container border border-border bg-background-surface bg-specimen-grid p-lg shadow-low md:p-xl"
+      className="relative flex w-full min-w-0 flex-col gap-xl rounded-container bg-specimen-grid p-lg md:p-xl"
     >
       <div className="flex items-center justify-between gap-md font-mono text-xs text-text-secondary">
         <span>{copy.label}</span>
@@ -156,17 +159,25 @@ export function HeroSpecimen({ copy }: { copy: HomeCopy["specimen"] }) {
 
       <div className="flex justify-center py-3xl">
         <div className="relative">
-          <span className={cn(dim, "inset-x-0 bottom-full mb-sm justify-center border-b border-border-blue pb-2xs")}>
-            {reading ? `w ${reading.width} · px ${reading.paddingX}` : "w · px"} · spacing-lg
+          <span
+            className={cn(dim, "inset-x-0 bottom-full mb-sm justify-center gap-sm border-b border-border-blue pb-2xs")}
+          >
+            <Part>w {reading?.width ?? ""}</Part>
+            <Part>px {reading?.paddingX ?? ""}</Part>
+            <Part>spacing-lg</Part>
           </span>
-          <span className={cn(dim, "inset-y-0 right-full mr-sm items-center border-r border-border-blue pr-xs")}>
-            h {reading?.height ?? ""}
-            <span className="hidden sm:inline">&nbsp;· size-element-lg</span>
+          <span className={cn(dim, "inset-y-0 right-full mr-sm items-center gap-sm border-r border-border-blue pr-xs")}>
+            <Part>h {reading?.height ?? ""}</Part>
+            <Part quiet>size-element-lg</Part>
           </span>
           <span
-            className={cn(dim, "inset-y-0 left-full ml-sm hidden items-center border-l border-border-blue pl-xs sm:flex")}
+            className={cn(
+              dim,
+              "inset-y-0 left-full ml-sm hidden items-center gap-sm border-l border-border-blue pl-xs sm:flex",
+            )}
           >
-            r {n(reading?.radius)}radius-element
+            <Part>r {reading?.radius ?? ""}</Part>
+            <Part>radius-element</Part>
           </span>
           <Button ref={buttonRef} size="lg" tabIndex={-1}>
             {copy.button}
@@ -183,7 +194,7 @@ export function HeroSpecimen({ copy }: { copy: HomeCopy["specimen"] }) {
         </p>
         <div className="flex flex-wrap items-center justify-between gap-sm">
           <Ratio value={reading?.textRatio} token="text-secondary" />
-          <span className="font-mono text-xs text-text-tertiary">{copy.note}</span>
+          <span className="font-mono text-xs text-text-secondary">{copy.note}</span>
         </div>
       </div>
     </div>

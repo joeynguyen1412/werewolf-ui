@@ -49,10 +49,10 @@ export function CopyPrompt({ copy }: { copy: HomeCopy["prompt"] }) {
     <div
       data-slot="copy-prompt"
       data-beam=""
-      className="relative flex w-full max-w-2xl flex-col gap-md rounded-container border border-border bg-background-surface p-lg text-start shadow-med"
+      className="relative flex w-full flex-col gap-md rounded-container border border-border bg-background-surface p-lg text-start shadow-med"
     >
       <p id={leadId} className="text-sm text-text-secondary">
-        {copy.lead}
+        {copy.agentsLabel}
       </p>
       <ToggleGroup
         type="single"

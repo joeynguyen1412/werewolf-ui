@@ -20,11 +20,7 @@ function Side({
   return (
     <figure data-side={side} className="m-0 flex min-w-0 flex-col gap-md">
       <figcaption>{label}</figcaption>
-      <div
-        aria-hidden="true"
-        inert
-        className="flex min-h-72 items-center rounded-container border border-border bg-background-page bg-specimen-grid p-lg"
-      >
+      <div aria-hidden="true" inert className="flex items-center md:min-h-72">
         {children}
       </div>
       <ul className="flex flex-col gap-xs">

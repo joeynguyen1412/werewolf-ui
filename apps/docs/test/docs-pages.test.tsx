@@ -381,16 +381,17 @@ describe("home page", () => {
       .replace(/&#x27;/g, "'")
       .replace(/&quot;/g, '"')
 
-  test("sections follow the plan: hero, compare, inside, theme, Pro, guides, FAQ, banner", () => {
+  test("sections follow the plan: hero, setup, compare, inside, theme, Pro, FAQ, banner", () => {
     const c = homeCopy("en")
     const t = text(page("en"))
+    expect(t).not.toContain(c.guides.title)
     const order = [
       h1Text(c),
+      c.setup.title,
       c.intro.title,
       c.inside.title,
       c.playground.title,
       c.pro.title,
-      c.guides.title,
       c.faq.title,
     ].map((s) => t.indexOf(s))
     expect(order.every((i) => i > -1)).toBe(true)
@@ -398,10 +399,16 @@ describe("home page", () => {
     expect(t.lastIndexOf(h1Text(c))).toBeGreaterThan(t.indexOf(c.faq.title))
   })
 
-  test("each section after the hero has an eyebrow and a labelled h2", () => {
+  test("each section after the hero opens with its labelled h2: no eyebrow, no rule between sections", () => {
     const html = page("en")
-    for (const id of ["compare", "inside", "theme", "pro", "guides", "faq", "final"])
-      expect(html, id).toMatch(new RegExp(`<section[^>]*aria-labelledby="${id}"`))
+    for (const id of ["setup", "compare", "inside", "theme", "pro", "faq", "final"]) {
+      const open = html.match(new RegExp(`<section[^>]*aria-labelledby="${id}"[^>]*>`))?.[0]
+      expect(open, id).toBeDefined()
+      expect(open, id).not.toMatch(/border-t/)
+      expect(html, id).toMatch(new RegExp(`<h2 id="${id}"`))
+    }
+    expect(html).not.toContain("tabler-icon-chevron-right")
+    expect(html).not.toMatch(/ · /)
   })
 
   test("six FAQ questions, the last about free and Pro", () => {

@@ -19,7 +19,7 @@ import type { HomeCopy } from "@/lib/docs/home"
 
 export function LiveDemo({ copy }: { copy: HomeCopy["demoUi"] }) {
   return (
-    <div className="grid gap-lg rounded-container border border-border bg-background-page p-lg md:grid-cols-2">
+    <div className="grid gap-lg md:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle>{copy.card.title}</CardTitle>
