@@ -1476,7 +1476,7 @@
       "name": "message-list",
       "type": "registry:ui",
       "title": "MessageList",
-      "description": "The scrolling log of a conversation. It opens at the newest message, follows new ones while the reader is at the end, and shows a typing indicator.",
+      "description": "The scrolling log of a conversation. It opens at the newest message, follows new ones while the reader is at the end, shows a typing indicator and picks messages in selection mode.",
       "categories": [
         "Chat"
       ],
@@ -1486,7 +1486,8 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
-        "@werewolf/button"
+        "@werewolf/button",
+        "@werewolf/message-bubble"
       ],
       "files": [
         {
@@ -1499,7 +1500,7 @@
       "name": "message-bubble",
       "type": "registry:ui",
       "title": "MessageBubble",
-      "description": "One message: the bubble with its text, an optional avatar and author, and the time, delivery status and actions under it.",
+      "description": "One message: the bubble, avatar and author, a reply quote, reactions, a hover toolbar slot, selection, and the time, edited, pinned and delivery status (sending, sent, delivered, seen, failed with retry).",
       "categories": [
         "Chat"
       ],
@@ -1509,7 +1510,8 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
-        "@werewolf/tokens"
+        "@werewolf/tokens",
+        "@werewolf/checkbox"
       ],
       "files": [
         {
@@ -1522,7 +1524,7 @@
       "name": "composer",
       "type": "registry:ui",
       "title": "Composer",
-      "description": "The field where a message is written: attachments, text that grows as you type, your tools and a send button that becomes stop while a reply streams in.",
+      "description": "The field where a message is written: a reply bar, attachments, text that grows as you type, your tools and a send button that becomes stop while a reply streams in.",
       "categories": [
         "Chat"
       ],
@@ -1584,6 +1586,63 @@
         {
           "path": "registry/werewolf/ui/conversation-list.tsx",
           "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-actions",
+      "type": "registry:ui",
+      "title": "MessageActions",
+      "description": "The toolbar a message shows on hover, focus or a tap: react with quick reactions or the full emoji picker, reply, forward, pin, select and your own menu.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/popover",
+        "@werewolf/tooltip",
+        "@werewolf/emoji-picker"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/message-actions.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/emoji-data.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "emoji-picker",
+      "type": "registry:ui",
+      "title": "EmojiPicker",
+      "description": "Search and pick an emoji from a grid in categories, with frequently used ones first and full keyboard support.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/input"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/emoji-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/emoji-data.ts",
+          "type": "registry:lib"
         }
       ]
     }

@@ -19,6 +19,10 @@
       {
         "keys": "Page Up / Page Down, Home / End",
         "action": "With the log focused, scrolls a page at a time, or to the first or the newest message."
+      },
+      {
+        "keys": "Escape",
+        "action": "In selection mode, calls onSelectionModeChange(false)."
       }
     ],
     "notes": [
@@ -26,7 +30,8 @@
       "The log takes focus, so the keyboard can scroll it, and shows the focus ring.",
       "The typing indicator is drawn only. Its words, typingLabel (EN `Linh is typing`), go to a separate status region outside the log, so they are read once and never as a message.",
       "The jump button is named by labels.jumpToLatest (EN `Jump to latest`, VI `Tới tin mới nhất`). While the reader is at the end it is hidden and out of the tab order.",
-      "Following new messages never moves focus. Jumping moves focus back to the log, since the button hides."
+      "Following new messages never moves focus. Jumping moves focus back to the log, since the button hides.",
+      "In selection mode a second status region announces the count, EN `2 selected`, VI `Đã chọn 2`, as it changes."
     ]
   },
   "anatomy": {
@@ -63,10 +68,35 @@
       "default": true,
       "description": "Follows new messages, and replies that grow as they stream in, while the reader is at the end."
     },
+    "selectionMode": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shows a checkbox on every MessageBubble with a value. A press on a message picks it; Shift with a click picks every message between it and the last one picked."
+    },
+    "onSelectionModeChange": {
+      "type": "function",
+      "tsType": "(selectionMode: boolean) => void",
+      "description": "Called with false when Escape is pressed in selection mode, so you can leave it."
+    },
+    "selected": {
+      "type": "object",
+      "tsType": "string[]",
+      "description": "Values of the picked messages, for controlled selection."
+    },
+    "defaultSelected": {
+      "type": "object",
+      "tsType": "string[]",
+      "description": "Values picked at first render, for uncontrolled selection."
+    },
+    "onSelectedChange": {
+      "type": "function",
+      "tsType": "(selected: string[]) => void",
+      "description": "Called with the picked values, in the order of the messages."
+    },
     "labels": {
       "type": "object",
-      "tsType": "{ jumpToLatest?: string }",
-      "description": "The name of the jump button. Default Jump to latest. Vietnamese: Tới tin mới nhất."
+      "tsType": "{ jumpToLatest?: string; selected?: (count: number) => string }",
+      "description": "The name of the jump button and the words announced as the selection changes. Defaults: Jump to latest, 2 selected. Vietnamese: Tới tin mới nhất, Đã chọn 2."
     },
     "children": {
       "type": "node",
@@ -127,7 +157,8 @@
     "do": [
       "Give the list a fixed or flexible height, such as h-96 or flex-1 in a column, so it scrolls instead of growing the page.",
       "Turn typing on only while the other person or the assistant is writing, and name them in typingLabel.",
-      "Split days with a Separator label, such as Today."
+      "Split days with a Separator label, such as Today.",
+      "For selection, give every MessageBubble a value, and show the actions for the picked messages (Forward, Delete) in a bar beside the list."
     ],
     "dont": [
       "Do not scroll the reader down while they read older messages; leave stickToBottom on and let the jump button bring them back.",
@@ -149,6 +180,11 @@
       "title": "Assistant",
       "description": "Replies from an assistant use plain bubbles; the reader's own messages stay in neutral bubbles at the end.",
       "code": "<MessageList label=\"Chat with the assistant\" className=\"h-80 w-full max-w-lg rounded-container border border-border\"><MessageBubble side=\"end\">Summarize the October report.</MessageBubble><MessageBubble variant=\"plain\" author=\"Assistant\" avatar={<Avatar alt=\"\"><IconSparkles size={16} /></Avatar>}>Sales grew in two of three regions. The third held steady, and returns fell for the second month in a row.</MessageBubble></MessageList>"
+    },
+    {
+      "title": "Pick messages",
+      "description": "In selection mode every message has a checkbox; a press on a row picks it, and Shift picks a range.",
+      "code": "<MessageList selectionMode defaultSelected={pickedMessages} onSelectionModeChange={setSelectionMode} label=\"Messages with Linh\" className=\"h-80 w-full max-w-md rounded-container border border-border\"><MessageBubble value=\"m1\" author=\"Linh Tran\" avatar={<Avatar alt=\"\" color=\"blue\">LT</Avatar>} time=\"10:41\">Can you send the brief before the call?</MessageBubble><MessageBubble value=\"m2\" side=\"end\" variant=\"accent\" time=\"10:42\" status=\"read\">Sure, sending it now.</MessageBubble><MessageBubble value=\"m3\" author=\"Linh Tran\" avatar={<Avatar alt=\"\" color=\"blue\">LT</Avatar>} time=\"10:44\">Got it, thanks!</MessageBubble></MessageList>"
     }
   ]
 }

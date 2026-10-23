@@ -1,0 +1,212 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "emoji-picker",
+  "title": "EmojiPicker",
+  "description": "A search field, a row of category buttons and a scrolling grid of emoji, with a preview of the emoji under the pointer or the focus. Built in: 536 common emoji in eight categories, with English names to search. It has no frame: put it in a Popover, or use it inside MessageActions.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "group",
+    "keyboard": [
+      {
+        "keys": "Arrow Down",
+        "action": "From the search field, moves into the grid."
+      },
+      {
+        "keys": "Arrow keys",
+        "action": "In the grid, move by one emoji or one row. Arrow Up from the first row goes back to the search field."
+      },
+      {
+        "keys": "Home / End",
+        "action": "In the grid, move to the first or the last emoji."
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "Picks the focused emoji. Enter in the search field picks the first result."
+      },
+      {
+        "keys": "Tab",
+        "action": "Moves from the search field to the category buttons, then to the grid, which is one tab stop."
+      }
+    ],
+    "notes": [
+      "A group named by labels.picker (EN `Emoji`, VI `Biểu tượng cảm xúc`). The search field is named by labels.search.",
+      "Each emoji is a button named by its name, such as EN `thumbs up`, so a screen reader never reads only the glyph.",
+      "Each section is a region named by its heading. The category buttons are named by their category and the one in view has aria-current.",
+      "The preview under the grid is drawn only; the buttons already say their names.",
+      "When nothing matches, the empty text is a polite status, EN `No emoji found`.",
+      "Built-in names are English. Pass categories with names in another language to search in it."
+    ]
+  },
+  "anatomy": {
+    "root": "The picker: search, categories, grid and preview, stacked, 288px wide.",
+    "search": "An Input in size sm with a search icon.",
+    "nav": "The row of category buttons, hidden while searching.",
+    "category": "A 28px icon button that scrolls its section into view, with a 44px touch target. The section in view takes the muted accent fill.",
+    "viewport": "The 256px scrolling area of sections.",
+    "section": "One category: its heading over its grid.",
+    "heading": "The category name above its emoji.",
+    "item": "One emoji button, the size of an md control, at the xl text size.",
+    "empty": "The text shown when nothing matches the search.",
+    "preview": "The emoji under the pointer or the focus, with its name, under a line."
+  },
+  "props": {
+    "onEmojiSelect": {
+      "type": "function",
+      "tsType": "(emoji: string) => void",
+      "description": "Called with the emoji the user picks, such as 👍."
+    },
+    "frequent": {
+      "type": "object",
+      "tsType": "string[]",
+      "description": "Emoji the user picks most, shown first. Keep the list yourself, such as in local storage."
+    },
+    "categories": {
+      "type": "object",
+      "tsType": "{ id: string; label: string; emojis: { emoji: string; name: string; keywords?: string[] }[] }[]",
+      "description": "The categories to show. Default: the built-in set. The ids smileys, people, animals, food, activities, travel, objects and symbols pick a built-in icon."
+    },
+    "columns": {
+      "type": "number",
+      "default": 8,
+      "description": "Emoji per row."
+    },
+    "showPreview": {
+      "type": "boolean",
+      "default": true,
+      "description": "Shows the emoji under the pointer or the focus, with its name, under the grid."
+    },
+    "autoFocus": {
+      "type": "boolean",
+      "default": false,
+      "description": "Focuses the search field on mount, such as when the picker opens in a Popover."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "{ picker?: string; search?: string; searchPlaceholder?: string; categories?: string; frequent?: string; results?: string; empty?: string }",
+      "description": "Names and headings. Defaults: Emoji, Search emoji, Search, Emoji categories, Frequently used, Results, No emoji found. Vietnamese: Biểu tượng cảm xúc, Tìm biểu tượng cảm xúc, Tìm kiếm, Nhóm biểu tượng, Dùng thường xuyên, Kết quả, Không tìm thấy biểu tượng nào."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "current"
+  ],
+  "stateAttributes": {
+    "current": "data-current"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans",
+        "gap": "spacing-sm"
+      },
+      "nav": {
+        "gap": "spacing-2xs"
+      },
+      "category": {
+        "border-radius": "radius-element",
+        "color": "color-icon-secondary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "viewport": {
+        "border-radius": "radius-element"
+      },
+      "section": {
+        "gap": "spacing-xs",
+        "padding-bottom": "spacing-sm"
+      },
+      "heading": {
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary"
+      },
+      "item": {
+        "border-radius": "radius-element",
+        "font-size": "font-size-xl",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "empty": {
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      },
+      "preview": {
+        "height": "size-element-md",
+        "border-top-width": "border-width",
+        "border-color": "color-border",
+        "gap": "spacing-sm",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      }
+    },
+    "states": {
+      "hover": {
+        "category": {
+          "overlay": "color-overlay-hover"
+        },
+        "item": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "category": {
+          "overlay": "color-overlay-pressed"
+        },
+        "item": {
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
+        }
+      },
+      "focus-visible": {
+        "category": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        },
+        "item": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "current": {
+        "category": {
+          "background-color": "color-accent-muted",
+          "color": "color-icon-accent"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Open it from a button in a Popover, and close the Popover when an emoji is picked.",
+      "Pass frequent with the user's most used emoji, kept by your app.",
+      "Pass categories with translated names when search should work in the page's language."
+    ],
+    "dont": [
+      "Do not use it to pick reactions only; MessageActions offers quick reactions first.",
+      "Do not shrink it below 8 columns of md buttons on touch screens.",
+      "Do not show emoji as images of text; keep the system emoji font."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Picker",
+      "code": "<EmojiPicker onEmojiSelect={pickEmoji} className=\"rounded-container border border-border p-sm\" />"
+    },
+    {
+      "title": "Frequently used",
+      "description": "Emoji the user picks most come first, in their own section.",
+      "code": "<EmojiPicker frequent={[\"👍\", \"❤️\", \"😂\", \"🎉\", \"🙏\", \"🔥\"]} onEmojiSelect={pickEmoji} className=\"rounded-container border border-border p-sm\" />"
+    },
+    {
+      "title": "In a popover",
+      "description": "The usual place: a button beside a field opens it.",
+      "code": "<Popover><PopoverTrigger asChild><Button variant=\"secondary\" iconOnly aria-label=\"Add emoji\"><IconMoodSmile size={16} /></Button></PopoverTrigger><PopoverContent className=\"w-auto p-sm\"><EmojiPicker autoFocus onEmojiSelect={pickEmoji} /></PopoverContent></Popover>"
+    }
+  ]
+}

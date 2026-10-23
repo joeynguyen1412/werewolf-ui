@@ -75,8 +75,8 @@ export const STATE_PART_VARIANT: Record<string, Record<string, string>> = {
 }
 
 // SortableList rows and ResizablePanels handles carry their own data-dragging; a ConversationList row its own
-// data-current and data-unread.
-const STATE_OWNER_PARTS = new Set(["content", "plot", "sortableItem", "handle", "conversation"])
+// data-current and data-unread; an EmojiPicker category button its own data-current.
+const STATE_OWNER_PARTS = new Set(["content", "plot", "sortableItem", "handle", "conversation", "category"])
 
 const PART_VARIANT: Record<string, string> = {
   plot: "",
@@ -226,6 +226,17 @@ const PART_VARIANT: Record<string, string> = {
   time: "",
   preview: "",
   unread: "",
+  // MessageBubble: the forwarded note, the quote of the message answered, the reaction chips and the Retry button.
+  forwarded: "",
+  reply: "",
+  reactions: "",
+  reaction: "",
+  retry: "",
+  // EmojiPicker: the row of category buttons, one button, one section and its heading.
+  nav: "",
+  category: "",
+  section: "",
+  heading: "",
 }
 
 // Parts drawn by a wrapper around a native control. The control's state shows on the wrapper through :has(), so

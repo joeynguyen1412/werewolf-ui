@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconPlayerStop, IconSend } from "@tabler/icons-react"
+import { IconArrowBackUp, IconPlayerStop, IconSend, IconX } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
@@ -11,6 +11,10 @@ export type ComposerLabels = {
   send?: string
   /** The name of the button that stops a reply while pending. Default "Stop". */
   stop?: string
+  /** Read before the author in the reply bar. Default "Replying to". */
+  replyingTo?: string
+  /** The name of the button that closes the reply bar. Default "Cancel reply". */
+  cancelReply?: string
 }
 
 // Token bindings mirror components/composer.spec.json. The field where a message is written: Textarea's raised field
@@ -33,8 +37,16 @@ export const composerInputClassName = cn(
 )
 export const composerToolbarClassName = "flex items-center gap-sm"
 export const composerActionsClassName = "flex min-w-0 flex-1 items-center gap-2xs"
+// The message being answered, above everything else in the box: the quote edge of MessageBubble's reply, the author
+// and one line of the message, and a button that cancels the reply.
+export const composerReplyClassName = cn(
+  "flex min-w-0 items-center gap-sm border-s border-border-strong ps-sm text-xs [&>svg]:text-icon-secondary",
+  "transition-opacity duration-fast ease-enter starting:opacity-0"
+)
+export const composerReplyAuthorClassName = "truncate font-medium text-text-secondary"
+export const composerReplyTextClassName = "truncate text-text-tertiary"
 
-const DEFAULT_LABELS: Required<ComposerLabels> = { send: "Send", stop: "Stop" }
+const DEFAULT_LABELS: Required<ComposerLabels> = { send: "Send", stop: "Stop", replyingTo: "Replying to", cancelReply: "Cancel reply" }
 
 export type ComposerProps = Omit<React.ComponentPropsWithoutRef<"form">, "onSubmit" | "defaultValue" | "onChange"> & {
   /** Names the text field for screen readers: "Message". */
@@ -59,6 +71,10 @@ export type ComposerProps = Omit<React.ComponentPropsWithoutRef<"form">, "onSubm
   actions?: React.ReactNode
   /** AttachmentPreview tiles above the text. */
   attachments?: React.ReactNode
+  /** The message being answered, shown in a bar above the text. */
+  replyTo?: { author: React.ReactNode; text: React.ReactNode }
+  /** Shows a button in the reply bar that cancels the reply. */
+  onCancelReply?: () => void
   /** The name of the text field in a submitted form. */
   name?: string
   autoFocus?: boolean
@@ -80,6 +96,8 @@ function Composer({
   submitOnEnter = true,
   actions,
   attachments,
+  replyTo,
+  onCancelReply,
   name,
   autoFocus,
   labels,
@@ -88,6 +106,7 @@ function Composer({
 }: ComposerProps) {
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const attachmentsRef = React.useRef<HTMLDivElement>(null)
+  const replyId = React.useId()
   const [inner, setInner] = React.useState(defaultValue)
   const text = value ?? inner
   const words = { ...DEFAULT_LABELS, ...labels }
@@ -162,6 +181,25 @@ function Composer({
       }}
       {...props}
     >
+      {replyTo && (
+        <div data-slot="composer-reply" className={composerReplyClassName}>
+          <IconArrowBackUp size={16} aria-hidden="true" className="shrink-0" />
+          <span id={replyId} className="flex min-w-0 flex-1 flex-col">
+            <span data-slot="composer-reply-author" className={composerReplyAuthorClassName}>
+              <span className="sr-only">{words.replyingTo} </span>
+              {replyTo.author}
+            </span>
+            <span data-slot="composer-reply-text" className={composerReplyTextClassName}>
+              {replyTo.text}
+            </span>
+          </span>
+          {onCancelReply && (
+            <Button size="sm" variant="ghost" iconOnly aria-label={words.cancelReply} onClick={onCancelReply}>
+              <IconX size={16} aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+      )}
       {attachments !== undefined && attachments !== null && attachments !== false && (
         <div ref={attachmentsRef} data-slot="composer-attachments" className={composerAttachmentsClassName}>
           {attachments}
@@ -171,6 +209,8 @@ function Composer({
         ref={textareaRef}
         data-slot="composer-input"
         aria-label={label}
+        // The field says which message it answers.
+        aria-describedby={replyTo ? replyId : undefined}
         name={name}
         rows={1}
         value={text}

@@ -135,6 +135,52 @@ describe("MessageList", () => {
     expect(scrollTo).toHaveBeenCalledTimes(1)
   })
 
+  const picked = (count: number) =>
+    Array.from({ length: count }, (_, index) => (
+      <MessageBubble key={index} value={`m${index + 1}`} author="Linh">
+        {`Message ${index + 1}`}
+      </MessageBubble>
+    ))
+
+  test("selection mode gives each message a checkbox; presses pick, Shift picks a range, in message order", async () => {
+    const changes: string[][] = []
+    await act(async () => root.render(<MessageList selectionMode label="Chat" onSelectedChange={(v) => changes.push(v)}>{picked(5)}</MessageList>))
+    const boxes = () => [...container.querySelectorAll<HTMLButtonElement>('[role="checkbox"]')]
+    expect(boxes()).toHaveLength(5)
+    await act(async () => boxes()[3].click())
+    await act(async () => slot(container, "message-list-content")!.querySelectorAll<HTMLElement>('[data-slot="message-bubble-content"]')[1].dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: true })))
+    expect(changes).toEqual([["m4"], ["m2", "m3", "m4"]])
+    expect(boxes().map((box) => box.getAttribute("aria-checked"))).toEqual(["false", "true", "true", "true", "false"])
+    expect(slot(container, "message-list-selection-status")?.textContent).toBe("3 selected")
+    await act(async () => boxes()[2].click())
+    expect(changes.at(-1)).toEqual(["m2", "m4"])
+  })
+
+  test("controlled selection follows selected only, and Escape asks to leave selection mode", async () => {
+    const modes: boolean[] = []
+    const changes: string[][] = []
+    await act(async () =>
+      root.render(
+        <MessageList selectionMode selected={["m1"]} onSelectedChange={(v) => changes.push(v)} onSelectionModeChange={(m) => modes.push(m)} label="Chat" labels={{ selected: (n) => `Đã chọn ${n}` }}>
+          {picked(3)}
+        </MessageList>
+      )
+    )
+    const boxes = [...container.querySelectorAll<HTMLButtonElement>('[role="checkbox"]')]
+    await act(async () => boxes[1].click())
+    expect(changes).toEqual([["m1", "m2"]])
+    expect(boxes[1].getAttribute("aria-checked")).toBe("false")
+    expect(slot(container, "message-list-selection-status")?.textContent).toBe("Đã chọn 1")
+    await act(async () => boxes[1].dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })))
+    expect(modes).toEqual([false])
+  })
+
+  test("without selection mode there are no checkboxes and no selection words", () => {
+    const out = dom(<MessageList label="Chat">{picked(2)}</MessageList>)
+    expect(out.querySelector('[role="checkbox"]')).toBeNull()
+    expect(slot(out, "message-list-selection-status")?.textContent).toBe("")
+  })
+
   test("every token binding in the spec appears as a class on its part", () => {
     const out = dom(<MessageList typing label="Chat">{messages(1)}</MessageList>)
     const slots: Record<string, string> = {

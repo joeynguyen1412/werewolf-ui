@@ -17,12 +17,15 @@
     "submitOnEnter": "Enter để gửi và Shift+Enter để xuống dòng. Với false, Enter xuống dòng và chỉ nút mới gửi.",
     "actions": "Công cụ ở đầu thanh công cụ, như nút đính kèm. Dùng Button icon ghost cỡ sm.",
     "attachments": "Các ô AttachmentPreview phía trên nội dung.",
+    "replyTo": "Tin đang được trả lời, hiện trong một thanh phía trên nội dung và được đọc cùng ô văn bản.",
+    "onCancelReply": "Hiện một nút trong thanh trả lời để hủy trả lời.",
     "name": "Tên của ô văn bản trong form được gửi.",
     "autoFocus": "Focus vào ô văn bản khi mount, như khi một cuộc trò chuyện mở ra.",
-    "labels": "Tên của nút gửi và nút dừng. Mặc định: Send, Stop. Tiếng Việt: Gửi, Dừng."
+    "labels": "Tên các nút và chữ trước một tin trả lời. Mặc định: Send, Stop, Replying to, Cancel reply. Tiếng Việt: Gửi, Dừng, Đang trả lời, Hủy trả lời."
   },
   "anatomy": {
     "root": "Form, được vẽ như hộp field nổi của Textarea: tệp đính kèm, nội dung và thanh công cụ xếp chồng.",
+    "reply": "Thanh của tin đang được trả lời, đầu tiên trong hộp: icon trả lời, người gửi và một dòng của tin, và nút hủy.",
     "attachments": "Hàng tùy chọn các ô AttachmentPreview phía trên nội dung. Nó xuống dòng khi hẹp.",
     "input": "Ô văn bản. Ban đầu một dòng; nó giãn theo nội dung tới maxRows dòng, rồi cuộn.",
     "placeholder": "Gợi ý trong ô trống, bằng chữ phụ.",
@@ -63,7 +66,8 @@
       "Khi pending có onStop, nút gửi thành nút dừng được đặt tên bằng labels.stop (EN `Stop`, VI `Dừng`).",
       "Gửi xong, focus vẫn ở ô văn bản, để gõ tin tiếp theo ngay.",
       "Hộp field chỉ hiện quầng focus khi ô văn bản có focus; một công cụ có focus chỉ giữ vòng focus của riêng nó.",
-      "Trên điện thoại, phím Enter hiện Gửi (enterkeyhint)."
+      "Trên điện thoại, phím Enter hiện Gửi (enterkeyhint).",
+      "Khi đang trả lời, ô văn bản được mô tả bằng thanh trả lời, nên trình đọc màn hình đọc EN `Replying to Linh Tran` cùng tin đó."
     ]
   },
   "examples": [
@@ -77,6 +81,10 @@
     {
       "title": "Dừng câu trả lời",
       "description": "Khi trợ lý đang trả lời, nút gửi thành nút dừng."
+    },
+    {
+      "title": "Trả lời",
+      "description": "Nút Trả lời trong MessageActions đưa tin vào replyTo; thanh nằm trên nội dung cho tới khi tin được gửi hoặc bị hủy."
     }
   ],
   "usage": {

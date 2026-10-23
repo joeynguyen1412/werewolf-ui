@@ -1,0 +1,172 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "message-actions",
+  "title": "MessageActions",
+  "description": "The toolbar a message shows on hover, focus or a tap: react, reply, forward, pin and select, then your own controls such as a More menu. React opens the quick reactions and the full EmojiPicker. Pass it to MessageBubble as toolbar.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "toolbar",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves into the toolbar, to the button that last had focus. The toolbar is one tab stop."
+      },
+      {
+        "keys": "Arrow Left / Arrow Right",
+        "action": "Moves to the previous or next button, wrapping around. Follows right-to-left."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Moves to the first or the last button."
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "Runs the focused action. On React, opens the reactions."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the reactions and returns focus to React."
+      }
+    ],
+    "notes": [
+      "A toolbar named by labels.toolbar (EN `Message actions`, VI `Thao tác tin nhắn`).",
+      "Every button is an icon button named by its action and shows the same words in a Tooltip.",
+      "Pin is a toggle button: aria-pressed is true while the message is pinned, and its icon turns filled.",
+      "The quick reactions are buttons named by the emoji's name, such as EN `thumbs up`. More reactions opens the EmojiPicker and focuses its search.",
+      "Only actions with a handler show, so the toolbar never offers something that does nothing."
+    ]
+  },
+  "anatomy": {
+    "root": "The toolbar: the raised fill with a ring and shadow-med, 4px of padding.",
+    "action": "Each built-in action: a ghost icon Button in size sm with a Tooltip. React, Reply, Forward, Pin and Select, in that order.",
+    "popover": "The Popover React opens above the toolbar.",
+    "quick": "The row of quick reactions with a More reactions button.",
+    "reaction": "One quick reaction button, the size of an md control, at the xl text size.",
+    "picker": "The EmojiPicker shown after More reactions."
+  },
+  "props": {
+    "onReact": {
+      "type": "function",
+      "tsType": "(emoji: string) => void",
+      "description": "Shows React, and is called with the emoji picked."
+    },
+    "quickReactions": {
+      "type": "object",
+      "tsType": "string[]",
+      "description": "The reactions offered first. Default 👍 ❤️ 😂 😮 😢 🙏."
+    },
+    "frequentEmoji": {
+      "type": "object",
+      "tsType": "string[]",
+      "description": "Emoji shown first in the full picker. Default: the quick reactions."
+    },
+    "onReply": {
+      "type": "function",
+      "tsType": "() => void",
+      "description": "Shows Reply. Put the message in the Composer's replyTo."
+    },
+    "onForward": {
+      "type": "function",
+      "tsType": "() => void",
+      "description": "Shows Forward."
+    },
+    "pinned": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the message is pinned. Pin is pressed while it is."
+    },
+    "onPinnedChange": {
+      "type": "function",
+      "tsType": "(pinned: boolean) => void",
+      "description": "Shows Pin, and is called with the new pinned state."
+    },
+    "onSelect": {
+      "type": "function",
+      "tsType": "() => void",
+      "description": "Shows Select. Turn on selection mode in the MessageList with this message picked."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "{ toolbar?: string; react?: string; reply?: string; forward?: string; pin?: string; select?: string; moreReactions?: string; quickReactions?: string; emojiPicker?: EmojiPickerLabels }",
+      "description": "Names of the toolbar and its buttons. Defaults: Message actions, React, Reply, Forward, Pin, Select, More reactions, Quick reactions. Vietnamese: Thao tác tin nhắn, Bày tỏ cảm xúc, Trả lời, Chuyển tiếp, Ghim, Chọn, Thêm cảm xúc, Cảm xúc nhanh."
+    },
+    "children": {
+      "type": "node",
+      "description": "More controls after the built-in ones, such as a DropdownMenu with Copy, Edit and Delete. Use ghost icon Buttons in size sm."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans",
+        "gap": "spacing-2xs",
+        "border-radius": "radius-element",
+        "background-color": "color-background-raised",
+        "padding": "spacing-2xs",
+        "box-shadow": "shadow-med",
+        "ring-color": "color-border"
+      },
+      "reaction": {
+        "border-radius": "radius-element",
+        "font-size": "font-size-xl",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      }
+    },
+    "states": {
+      "hover": {
+        "reaction": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "reaction": {
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
+        }
+      },
+      "focus-visible": {
+        "reaction": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Pass only the handlers the conversation supports; each one shows its button.",
+      "Put rare or destructive actions (Copy, Edit, Delete) in a DropdownMenu as children.",
+      "Keep the quick reactions to six or fewer."
+    ],
+    "dont": [
+      "Do not put text buttons in the toolbar; it holds icon buttons only.",
+      "Do not show the toolbar on every message at once; MessageBubble shows it on hover, focus or a tap.",
+      "Do not add a second reaction row under the toolbar; reactions show on the message."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Toolbar",
+      "code": "<MessageActions onReact={addReaction} onReply={replyToMessage} onForward={forwardMessage} onPinnedChange={setPinned} onSelect={startSelection} />"
+    },
+    {
+      "title": "Pinned message",
+      "description": "Pin stays pressed, with a filled icon, while the message is pinned.",
+      "code": "<MessageActions pinned onReact={addReaction} onReply={replyToMessage} onPinnedChange={setPinned} />"
+    },
+    {
+      "title": "With a More menu",
+      "description": "Your own controls follow the built-in ones.",
+      "code": "<MessageActions onReact={addReaction} onReply={replyToMessage}><DropdownMenu><DropdownMenuTrigger asChild><Button size=\"sm\" variant=\"ghost\" iconOnly aria-label=\"More actions\"><IconDots size={16} /></Button></DropdownMenuTrigger><DropdownMenuContent align=\"end\"><DropdownMenuItem leadingIcon={<IconCopy size={16} />}>Copy text</DropdownMenuItem><DropdownMenuItem leadingIcon={<IconPencil size={16} />}>Edit</DropdownMenuItem><DropdownMenuItem destructive leadingIcon={<IconTrash size={16} />}>Delete</DropdownMenuItem></DropdownMenuContent></DropdownMenu></MessageActions>"
+    }
+  ]
+}

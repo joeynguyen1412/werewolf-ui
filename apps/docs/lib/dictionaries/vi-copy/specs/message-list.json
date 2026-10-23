@@ -8,7 +8,12 @@
     "typingLabel": "Điều vùng trạng thái đọc khi typing bật, như Linh is typing. Tiếng Việt: Linh đang soạn tin.",
     "typingAvatar": "Một Avatar cạnh chỉ báo đang soạn tin, để nó thẳng hàng với tin của người đó. Truyền alt=\"\".",
     "stickToBottom": "Đi theo tin mới, và các câu trả lời dài dần khi đang được gửi tới, khi người đọc đang ở cuối.",
-    "labels": "Tên của nút quay xuống. Mặc định Jump to latest. Tiếng Việt: Tới tin mới nhất.",
+    "selectionMode": "Hiện checkbox trên mọi MessageBubble có value. Nhấn một tin để chọn nó; Shift kèm một cú nhấp chọn mọi tin giữa nó và tin được chọn gần nhất.",
+    "onSelectionModeChange": "Được gọi với false khi nhấn Escape trong chế độ chọn, để bạn thoát chế độ này.",
+    "selected": "Value của các tin được chọn, cho lựa chọn được kiểm soát.",
+    "defaultSelected": "Value được chọn ở lần render đầu, cho lựa chọn không kiểm soát.",
+    "onSelectedChange": "Được gọi với các value được chọn, theo thứ tự tin nhắn.",
+    "labels": "Tên của nút quay xuống và chữ được đọc khi lựa chọn thay đổi. Mặc định: Jump to latest, 2 selected. Tiếng Việt: Tới tin mới nhất, Đã chọn 2.",
     "children": "Các MessageBubble, cũ nhất trước, với nhãn Separator giữa các ngày."
   },
   "anatomy": {
@@ -24,7 +29,8 @@
     "do": [
       "Cho danh sách một chiều cao cố định hoặc co giãn, như h-96 hoặc flex-1 trong một cột, để nó cuộn thay vì kéo dài trang.",
       "Chỉ bật typing khi người kia hoặc trợ lý đang viết, và nêu tên họ trong typingLabel.",
-      "Tách các ngày bằng nhãn Separator, như Hôm nay."
+      "Tách các ngày bằng nhãn Separator, như Hôm nay.",
+      "Để chọn, cho mỗi MessageBubble một value, và hiện các thao tác cho tin được chọn (Chuyển tiếp, Xóa) trong một thanh cạnh danh sách."
     ],
     "dont": [
       "Đừng cuộn người đọc xuống khi họ đang đọc tin cũ; giữ stickToBottom bật và để nút quay xuống đưa họ về.",
@@ -45,6 +51,10 @@
       {
         "keys": "Page Up / Page Down, Home / End",
         "action": "Khi nhật ký có focus, cuộn từng trang, hoặc tới tin đầu tiên hay tin mới nhất."
+      },
+      {
+        "keys": "Escape",
+        "action": "Trong chế độ chọn, gọi onSelectionModeChange(false)."
       }
     ],
     "notes": [
@@ -52,7 +62,8 @@
       "Nhật ký nhận focus, để bàn phím cuộn được nó, và hiện vòng focus.",
       "Chỉ báo đang soạn tin chỉ được vẽ. Chữ của nó, typingLabel (EN `Linh is typing`), đi vào một vùng trạng thái riêng ngoài nhật ký, nên được đọc một lần và không bao giờ như một tin nhắn.",
       "Nút quay xuống được đặt tên bằng labels.jumpToLatest (EN `Jump to latest`, VI `Tới tin mới nhất`). Khi người đọc ở cuối, nó bị ẩn và ra khỏi thứ tự tab.",
-      "Việc đi theo tin mới không bao giờ di chuyển focus. Khi quay xuống, focus về lại nhật ký, vì nút bị ẩn."
+      "Việc đi theo tin mới không bao giờ di chuyển focus. Khi quay xuống, focus về lại nhật ký, vì nút bị ẩn.",
+      "Trong chế độ chọn, một vùng trạng thái thứ hai đọc số lượng, EN `2 selected`, VI `Đã chọn 2`, khi nó thay đổi."
     ]
   },
   "examples": [
@@ -66,6 +77,10 @@
     {
       "title": "Trợ lý",
       "description": "Câu trả lời của trợ lý dùng bong bóng plain; tin của chính người đọc giữ bong bóng trung tính ở phía cuối."
+    },
+    {
+      "title": "Chọn tin nhắn",
+      "description": "Trong chế độ chọn, mỗi tin có một checkbox; nhấn một hàng để chọn nó, và Shift chọn cả một khoảng."
     }
   ],
   "usage": {

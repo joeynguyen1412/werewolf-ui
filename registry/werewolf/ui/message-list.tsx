@@ -5,10 +5,13 @@ import { IconArrowDown } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
+import { MessageSelectionContext, type MessageSelection } from "@/registry/werewolf/ui/message-bubble"
 
 export type MessageListLabels = {
   /** The name of the button that scrolls back to the newest message. Default "Jump to latest". */
   jumpToLatest?: string
+  /** Announced as the selection changes. Default "2 selected". */
+  selected?: (count: number) => string
 }
 
 // Token bindings mirror components/message-list.spec.json. The scrolling log of a conversation. It opens at the
@@ -34,7 +37,10 @@ export const messageListJumpClassName =
 // How close to the end, in px, still counts as reading the newest message.
 const AT_END = 32
 
-const DEFAULT_LABELS: Required<MessageListLabels> = { jumpToLatest: "Jump to latest" }
+const DEFAULT_LABELS: Required<MessageListLabels> = {
+  jumpToLatest: "Jump to latest",
+  selected: (count) => `${count} selected`,
+}
 
 const isAtEnd = (el: HTMLElement) => el.scrollHeight - el.scrollTop - el.clientHeight <= AT_END
 
@@ -49,6 +55,16 @@ export type MessageListProps = Omit<React.ComponentPropsWithoutRef<"div">, "role
   typingAvatar?: React.ReactNode
   /** Follows new messages while the reader is at the end. */
   stickToBottom?: boolean
+  /** Shows a checkbox on every MessageBubble with a value; a press on a message picks it, Shift picks a range. */
+  selectionMode?: boolean
+  /** Called with false when Escape is pressed in selection mode, so you can leave it. */
+  onSelectionModeChange?: (selectionMode: boolean) => void
+  /** Values of the picked messages, for controlled selection. */
+  selected?: readonly string[]
+  /** Values picked at first render, for uncontrolled selection. */
+  defaultSelected?: readonly string[]
+  /** Called with the picked values, in the order of the messages. */
+  onSelectedChange?: (selected: string[]) => void
   labels?: MessageListLabels
 }
 
@@ -58,6 +74,11 @@ function MessageList({
   typingLabel = "Typing",
   typingAvatar,
   stickToBottom = true,
+  selectionMode = false,
+  onSelectionModeChange,
+  selected: selectedProp,
+  defaultSelected,
+  onSelectedChange,
   labels,
   className,
   children,
@@ -71,6 +92,45 @@ function MessageList({
   const jumping = React.useRef(false)
   const [away, setAway] = React.useState(false)
   const words = { ...DEFAULT_LABELS, ...labels }
+  const [innerSelected, setInnerSelected] = React.useState<readonly string[]>(defaultSelected ?? [])
+  const picked = selectedProp ?? innerSelected
+  // The last message toggled, where a Shift range starts.
+  const anchor = React.useRef<string | null>(null)
+
+  // Messages in the order they are shown, read from the page so the list needs no registry of its children.
+  const order = React.useCallback(
+    () =>
+      [...(contentRef.current?.querySelectorAll<HTMLElement>('[data-slot="message-bubble"]') ?? [])]
+        .map((element) => element.dataset.value)
+        .filter((value): value is string => value !== undefined),
+    []
+  )
+
+  const selection = React.useMemo<MessageSelection>(() => {
+    const set = new Set(picked)
+    return {
+      selectionMode,
+      isSelected: (value) => set.has(value),
+      toggle: (value, range) => {
+        const values = order()
+        const next = new Set(set)
+        const on = !set.has(value)
+        const from = range && anchor.current !== null ? values.indexOf(anchor.current) : -1
+        const to = values.indexOf(value)
+        if (from >= 0 && to >= 0) {
+          for (const item of values.slice(Math.min(from, to), Math.max(from, to) + 1)) {
+            if (on) next.add(item)
+            else next.delete(item)
+          }
+        } else if (on) next.add(value)
+        else next.delete(value)
+        anchor.current = value
+        const ordered = values.filter((item) => next.has(item))
+        if (selectedProp === undefined) setInnerSelected(ordered)
+        onSelectedChange?.(ordered)
+      },
+    }
+  }, [picked, selectionMode, order, selectedProp, onSelectedChange])
 
   const toEnd = React.useCallback((behavior: ScrollBehavior) => {
     const el = viewportRef.current
@@ -139,11 +199,17 @@ function MessageList({
         onScroll={onScroll}
         onWheel={stopJump}
         onTouchStart={stopJump}
-        onKeyDown={stopJump}
+        onKeyDown={(event) => {
+          stopJump()
+          if (selectionMode && event.key === "Escape" && onSelectionModeChange) {
+            event.preventDefault()
+            onSelectionModeChange(false)
+          }
+        }}
         className={messageListViewportClassName}
       >
         <div ref={contentRef} data-slot="message-list-content" className={messageListContentClassName}>
-          {children}
+          <MessageSelectionContext.Provider value={selection}>{children}</MessageSelectionContext.Provider>
           {typing && (
             // Drawn only: the words go to the status region below, outside the log, so they are read once.
             <div data-slot="message-list-typing" aria-hidden="true" className={messageListTypingClassName}>
@@ -159,6 +225,9 @@ function MessageList({
       </div>
       <div data-slot="message-list-status" role="status" className="sr-only">
         {typing ? typingLabel : ""}
+      </div>
+      <div data-slot="message-list-selection-status" role="status" className="sr-only">
+        {selectionMode ? words.selected(picked.length) : ""}
       </div>
       <div
         data-slot="message-list-jump"

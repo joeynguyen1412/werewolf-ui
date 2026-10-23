@@ -152,6 +152,28 @@ describe("Composer", () => {
     expect(slot(out, "composer-actions")?.textContent).toBe("Attach")
   })
 
+  test("a reply bar names the message answered, describes the field and can be canceled", async () => {
+    let canceled = 0
+    await act(async () =>
+      root.render(<Composer label="Message" replyTo={{ author: "Linh Tran", text: "See you at 3?" }} onCancelReply={() => (canceled += 1)} labels={{ cancelReply: "Hủy trả lời" }} />)
+    )
+    const bar = container.querySelector('[data-slot="composer-reply"]')!
+    expect(bar.textContent).toBe("Replying to Linh TranSee you at 3?")
+    const describedBy = textarea().getAttribute("aria-describedby")!
+    expect(document.getElementById(describedBy)?.textContent).toBe("Replying to Linh TranSee you at 3?")
+    const cancel = container.querySelector<HTMLButtonElement>('button[aria-label="Hủy trả lời"]')!
+    await act(async () => cancel.click())
+    expect(canceled).toBe(1)
+    const box = container.querySelector('[data-slot="composer"]')!
+    expect(box.firstElementChild?.getAttribute("data-slot")).toBe("composer-reply")
+  })
+
+  test("no reply bar and no description without replyTo", () => {
+    const out = dom(<Composer label="Message" />)
+    expect(out.querySelector('[data-slot="composer-reply"]')).toBeNull()
+    expect(out.querySelector("textarea")?.hasAttribute("aria-describedby")).toBe(false)
+  })
+
   test("the focus halo follows the text field only", () => {
     const box = slot(dom(<Composer label="Message" />), "composer")!
     expect(box.className).toContain("has-[textarea:focus-visible]:ring-4")
@@ -159,9 +181,10 @@ describe("Composer", () => {
   })
 
   test("every token binding in the spec appears as a class on its part", () => {
-    const out = dom(<Composer label="Message" attachments={<span />} actions={<span />} />)
+    const out = dom(<Composer label="Message" attachments={<span />} actions={<span />} replyTo={{ author: "A", text: "B" }} />)
     const slots: Record<string, string> = {
       root: "composer",
+      reply: "composer-reply",
       attachments: "composer-attachments",
       input: "composer-input",
       placeholder: "composer-input",

@@ -43,6 +43,7 @@ import {
   IconReceipt,
   IconPaperclip,
   IconSparkles,
+  IconMoodSmile,
 } from "@tabler/icons-react"
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"
@@ -76,6 +77,9 @@ import { AttachmentPreview } from "@/registry/werewolf/ui/attachment-preview"
 import { Composer } from "@/registry/werewolf/ui/composer"
 import { ConversationList, ConversationListItem } from "@/registry/werewolf/ui/conversation-list"
 import { MessageBubble } from "@/registry/werewolf/ui/message-bubble"
+import { MessageActions } from "@/registry/werewolf/ui/message-actions"
+import { EmojiPicker } from "@/registry/werewolf/ui/emoji-picker"
+import { EMOJI_CATEGORIES } from "@/registry/werewolf/lib/emoji-data"
 import { MessageList } from "@/registry/werewolf/ui/message-list"
 import { Calendar } from "@/registry/werewolf/ui/calendar"
 import { DatePicker } from "@/registry/werewolf/ui/date-picker"
@@ -269,6 +273,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   ConversationList: { component: ConversationList, from: ui("conversation-list") },
   ConversationListItem: { component: ConversationListItem, from: ui("conversation-list") },
   MessageBubble: { component: MessageBubble, from: ui("message-bubble") },
+  MessageActions: { component: MessageActions, from: ui("message-actions") },
+  EmojiPicker: { component: EmojiPicker, from: ui("emoji-picker") },
   MessageList: { component: MessageList, from: ui("message-list") },
   ColorPicker: { component: ColorPicker, from: ui("color-picker") },
   Combobox: { component: Combobox, from: ui("combobox") },
@@ -454,6 +460,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   IconReceipt: { component: IconReceipt, from: ICONS },
   IconPaperclip: { component: IconPaperclip, from: ICONS },
   IconSparkles: { component: IconSparkles, from: ICONS },
+  IconMoodSmile: { component: IconMoodSmile, from: ICONS },
 }
 
 // Sample data a preview may read, such as alt={user.name} on Avatar. The printed code declares the same value.
@@ -543,6 +550,38 @@ const sampleStepSets = Object.fromEntries(
 // Handlers an example or preview may name, such as onRemove={removeToken}. The docs render examples without app
 // state, so they do nothing (pageHref only makes a same-page link); the printed code shows where the app's own
 // handler goes. The sample data rides along, so every render scope has it.
+// Vietnamese words for the chat previews that take nested labels or functions, so they are passed by name.
+export const EMOJI_PICKER_LABELS_VI = {
+  picker: "Biểu tượng cảm xúc",
+  search: "Tìm biểu tượng cảm xúc",
+  searchPlaceholder: "Tìm kiếm",
+  categories: "Nhóm biểu tượng",
+  frequent: "Dùng thường xuyên",
+  results: "Kết quả",
+  empty: "Không tìm thấy biểu tượng nào",
+}
+export const EMOJI_CATEGORY_LABELS_VI: Record<string, string> = {
+  smileys: "Mặt cười",
+  people: "Con người",
+  animals: "Động vật và thiên nhiên",
+  food: "Đồ ăn và thức uống",
+  activities: "Hoạt động",
+  travel: "Du lịch và địa điểm",
+  objects: "Đồ vật",
+  symbols: "Ký hiệu",
+}
+const MESSAGE_ACTIONS_LABELS_VI = {
+  toolbar: "Thao tác tin nhắn",
+  react: "Bày tỏ cảm xúc",
+  reply: "Trả lời",
+  forward: "Chuyển tiếp",
+  pin: "Ghim",
+  select: "Chọn",
+  moreReactions: "Thêm cảm xúc",
+  quickReactions: "Cảm xúc nhanh",
+  emojiPicker: EMOJI_PICKER_LABELS_VI,
+}
+
 export const exampleHandlers = {
   ...chartSamples,
   destination: "#home",
@@ -571,6 +610,25 @@ export const exampleHandlers = {
   sendMessage: (_value: string) => {},
   removeFile: () => {},
   stopReply: () => {},
+  retrySend: () => {},
+  addReaction: (_emoji: string) => {},
+  toggleReaction: (_emoji: string) => {},
+  pickEmoji: (_emoji: string) => {},
+  replyToMessage: () => {},
+  forwardMessage: () => {},
+  setPinned: (_pinned: boolean) => {},
+  startSelection: () => {},
+  setSelectionMode: (_selectionMode: boolean) => {},
+  cancelReply: () => {},
+  sampleReactions: [
+    { emoji: "👍", count: 3, reacted: true },
+    { emoji: "🎉", count: 1 },
+  ],
+  sampleReply: { author: "Linh Tran", text: "Can you send the brief before the call?" },
+  pickedMessages: ["m2"],
+  messageListLabelsVi: { jumpToLatest: "Tới tin mới nhất", selected: (count: number) => `Đã chọn ${count}` },
+  messageActionsLabelsVi: MESSAGE_ACTIONS_LABELS_VI,
+  emojiCategoriesVi: EMOJI_CATEGORIES.map((category) => ({ ...category, label: EMOJI_CATEGORY_LABELS_VI[category.id] ?? category.label })),
   conversationLabelsVi: { unread: (count?: number) => (count === undefined ? "Chưa đọc" : `${count} tin chưa đọc`) },
   sortBy: () => {},
   previewColor: () => {},

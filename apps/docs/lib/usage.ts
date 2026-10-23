@@ -354,6 +354,28 @@ export const usage: Record<string, Usage> = {
       "A one-line value. Use Input.",
     ],
   },
+  "message-actions": {
+    when: [
+      "Offer the actions on one message (react, reply, forward, pin, select) when the reader points at it, focuses it or taps it.",
+      "Add a More menu with the rarer actions, such as Copy, Edit and Delete.",
+    ],
+    whenNot: [
+      "Actions on many picked messages at once. Use MessageList selection with a bar of Buttons.",
+      "A toolbar that is always shown above a document. Use ToggleGroup or Buttons in a row.",
+      "A right-click menu on any item. Use ContextMenu.",
+    ],
+  },
+  "emoji-picker": {
+    when: [
+      "Pick an emoji to put in a message or as a reaction.",
+      "Let someone search a set of emoji by name.",
+    ],
+    whenNot: [
+      "Pick from a few fixed reactions. Use the quick reactions in MessageActions.",
+      "Pick an icon for a project or a page. Use a grid of icon Buttons in a Popover.",
+      "Rate something. Use Rating.",
+    ],
+  },
   "attachment-preview": {
     when: [
       "Show files picked for a message while they upload, with a way to remove them.",

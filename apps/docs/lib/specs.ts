@@ -25,6 +25,7 @@ import datePickerSpec from "@/specs/date-picker.spec.json"
 import dataTrendSpec from "@/specs/data-trend.spec.json"
 import dialogSpec from "@/specs/dialog.spec.json"
 import dropdownMenuSpec from "@/specs/dropdown-menu.spec.json"
+import emojiPickerSpec from "@/specs/emoji-picker.spec.json"
 import emptyStateSpec from "@/specs/empty-state.spec.json"
 import fieldSpec from "@/specs/field.spec.json"
 import filterBarSpec from "@/specs/filter-bar.spec.json"
@@ -34,6 +35,7 @@ import kbdSpec from "@/specs/kbd.spec.json"
 import imageSpec from "@/specs/image.spec.json"
 import labelSpec from "@/specs/label.spec.json"
 import linkSpec from "@/specs/link.spec.json"
+import messageActionsSpec from "@/specs/message-actions.spec.json"
 import messageBubbleSpec from "@/specs/message-bubble.spec.json"
 import messageListSpec from "@/specs/message-list.spec.json"
 import metadataSpec from "@/specs/metadata.spec.json"
@@ -92,6 +94,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   "data-trend": dataTrendSpec as ComponentSpec,
   dialog: dialogSpec as ComponentSpec,
   "dropdown-menu": dropdownMenuSpec as ComponentSpec,
+  "emoji-picker": emojiPickerSpec as ComponentSpec,
   "empty-state": emptyStateSpec as ComponentSpec,
   field: fieldSpec as ComponentSpec,
   "filter-bar": filterBarSpec as ComponentSpec,
@@ -101,6 +104,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   image: imageSpec as ComponentSpec,
   label: labelSpec as ComponentSpec,
   link: linkSpec as ComponentSpec,
+  "message-actions": messageActionsSpec as ComponentSpec,
   "message-bubble": messageBubbleSpec as ComponentSpec,
   "message-list": messageListSpec as ComponentSpec,
   metadata: metadataSpec as ComponentSpec,
