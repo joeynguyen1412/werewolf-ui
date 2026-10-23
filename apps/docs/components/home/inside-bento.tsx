@@ -97,7 +97,7 @@ export function InsideBento({ lang, copy }: { lang: Lang; copy: HomeCopy["inside
     docs: <DocsLangDemo lang={lang} copy={copy} />,
   }
   return (
-    <ul className="grid gap-x-2xl gap-y-3xl md:grid-cols-3">
+    <ul className="grid gap-lg md:grid-cols-3">
       {copy.cards.map((card) => (
         <li
           key={card.id}
@@ -105,7 +105,8 @@ export function InsideBento({ lang, copy }: { lang: Lang; copy: HomeCopy["inside
           data-track-spotlight=""
           data-cell={card.id}
           className={cn(
-            "relative flex min-w-0 flex-col gap-md",
+            // Each feature is its own framed cell. Inside it the demos are plain fills, never a second framed box.
+            "relative flex min-w-0 flex-col gap-md overflow-clip rounded-container border border-border bg-background-surface p-lg",
             WIDE_CELL[card.id],
           )}
         >

@@ -93,7 +93,7 @@ Supersedes the hero diagram and the section notes above where they differ (docs/
 - The panel is inset `spacing-sm` on phones, `spacing-lg` from `md` and `spacing-xl` (24px) from `lg`, where it fills the screen under the header (`100dvh` minus the header and both insets) and centers its content. With the Pro zone the content keeps the empty aurora floor inside the panel.
 - The specimen has no frame of its own inside the panel: the dot grid marks its area. Annotation parts are separated by space, never by middle dots.
 - Sections: `py-4xl`, the first one `pt-5xl`; heads `font-display text-display-2` (28px to 48px) with `text-pretty`; `split` sections (setup, FAQ) put the head in a 2 to 3 column split from `lg`.
-- No containers inside containers: the compare screens, the theme demo cards and the bento demos sit on the page. The live Pro frame keeps its tab row but no drawn window dots; without the zone the four screen names are a two by two set with the fallback line and Explore Pro.
+- No containers inside containers: the compare screens and the theme demo cards sit on the page. Each bento cell keeps its frame (`radius-container`, border, surface) so the cells read as separate boxes; the demos inside are plain fills, except the token preview, which keeps a hairline edge because it renders the other mode's page. The live Pro frame keeps its tab row but no drawn window dots; without the zone the four screen names are a two by two set with the fallback line and Explore Pro.
 - Words: about 80 per screen at 1440. Compare keeps three notes per side; the bento shows each feature's title and demo, its line only in the Markdown version.
 
 ## Out of scope
