@@ -5,7 +5,7 @@
   "props": {
     "label": "Tên của nhật ký cho trình đọc màn hình, như Tin nhắn với Linh.",
     "typing": "Hiện chỉ báo đang soạn tin sau tin cuối và đọc một lần ai đang soạn tin. typingUsers cũng bật nó.",
-    "typingUsers": "Những người đang soạn tin lúc này. Có bất kỳ ai là typing bật, tên họ hiện cạnh các chấm (EN `Linh and An are typing`) và avatar của người đầu tiên được hiện.",
+    "typingUsers": "Những người đang soạn tin lúc này. Có bất kỳ ai là typing bật và tên họ hiện cạnh các chấm (EN `Linh and An are typing`). Avatar của một người thẳng hàng với tin của họ; từ hai người trở lên thì chồng lên nhau trong một AvatarStack, tối đa ba và +N.",
     "typingLabel": "Chữ nói ai đang soạn tin, thay cho chữ dựng từ typingUsers, như Linh đang soạn tin.",
     "typingAvatar": "Một Avatar cạnh chỉ báo đang soạn tin, để nó thẳng hàng với tin của người đó. Truyền alt=\"\".",
     "typingVariant": "default vẽ các chấm trong bong bóng trung tính, như tin của một người; plain vẽ chúng không có bong bóng, cho trợ lý viết câu trả lời dạng plain.",
@@ -22,9 +22,9 @@
     "root": "Khung. Cho nó một chiều cao (h-96, flex-1); vùng xem lấp đầy nó.",
     "viewport": "Nhật ký cuộn.",
     "content": "Cột tin nhắn, có padding để vòng focus không chạm mép.",
-    "typing": "Hàng đang soạn tin sau tin cuối: avatar của người đầu tiên đang gõ, các chấm và tên người đang soạn tin.",
+    "typing": "Hàng đang soạn tin sau tin cuối: avatar của người đang gõ, hoặc một AvatarStack khi có từ hai người, các chấm và tên người đang soạn tin.",
     "typingBubble": "Một bong bóng trung tính cao một dòng với ba chấm; với typingVariant plain, chỉ có các chấm.",
-    "typingText": "Ai đang soạn tin, bằng chữ, cạnh các chấm, khi typingUsers nêu tên họ. Chỉ được vẽ: vùng trạng thái đọc cùng chữ đó.",
+    "typingText": "Ai đang soạn tin, bằng chữ, cạnh các chấm, bằng màu chữ phụ, khi typingUsers nêu tên họ. Chỉ được vẽ: vùng trạng thái đọc cùng chữ đó.",
     "dot": "Một chấm 6px. Ba chấm nhấp nháy lần lượt theo chu kỳ duration-loop và đứng yên khi giảm chuyển động.",
     "jump": "Button icon secondary ở dưới cùng, cuộn về tin mới nhất, hiện khi người đọc rời khỏi cuối."
   },

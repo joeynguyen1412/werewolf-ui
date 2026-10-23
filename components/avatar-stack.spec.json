@@ -1,0 +1,93 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "avatar-stack",
+  "title": "AvatarStack",
+  "description": "A few people as Avatars that overlap in a row, the first on top, then a +N circle for the rest. Use it for who is typing, who has seen a message or who is in a call; for one circle that stands for a whole group, use GroupAvatar.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "img",
+    "keyboard": [],
+    "notes": [
+      "With label (EN `Linh, An and 2 others`) the stack is one image named by it; without label it is hidden from screen readers, for when the names are written next to it.",
+      "Pass alt=\"\" to every Avatar inside: the stack, or the text beside it, names them.",
+      "The ring that cuts each avatar out is the color behind the stack (--ring-offset-color, the page by default), so it never adds a color of its own.",
+      "Not interactive. To open the list of people, put the stack in a button and name the button."
+    ]
+  },
+  "anatomy": {
+    "root": "The row, laid out last to first so the first avatar is painted on top without a z-index.",
+    "item": "One Avatar, overlapping the next by a quarter of its width, with a 2px ring in the color behind it.",
+    "more": "The gray +N circle for the people past max, the size of the avatars."
+  },
+  "props": {
+    "children": {
+      "type": "node",
+      "required": true,
+      "description": "Avatars of one size, with alt=\"\"."
+    },
+    "max": {
+      "type": "number",
+      "default": 3,
+      "description": "How many avatars show before the rest fold into +N."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "description": "The size of the avatars: the overlap and the +N circle follow it. Default: the first avatar's size, else md."
+    },
+    "label": {
+      "type": "string",
+      "description": "Names the stack for screen readers, such as Linh, An and 2 others. Without it the stack is hidden from them."
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "item": {
+        "border-radius": "radius-full"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {},
+        "md": {},
+        "lg": {}
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Keep max at 3 or 4; the +N circle counts the rest.",
+      "Give every avatar the same size, and pass that size.",
+      "Name the people in text next to the stack, or with label."
+    ],
+    "dont": [
+      "Do not use a stack for one group; use GroupAvatar.",
+      "Do not mix sizes in one stack.",
+      "Do not make each avatar a link; the overlap leaves them too small to press."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Three people",
+      "code": "<AvatarStack label=\"Linh, An and Minh\"><Avatar alt=\"\" color=\"blue\">LT</Avatar><Avatar alt=\"\" color=\"green\">AP</Avatar><Avatar alt=\"\" color=\"purple\">M</Avatar></AvatarStack>"
+    },
+    {
+      "title": "More than max",
+      "description": "People past max fold into a +N circle.",
+      "code": "<AvatarStack max={3} label=\"Linh, An, Minh and 2 others\"><Avatar alt=\"\" color=\"blue\">LT</Avatar><Avatar alt=\"\" color=\"green\">AP</Avatar><Avatar alt=\"\" color=\"purple\">M</Avatar><Avatar alt=\"\" color=\"orange\">B</Avatar><Avatar alt=\"\" color=\"teal\">H</Avatar></AvatarStack>"
+    },
+    {
+      "title": "Seen by",
+      "description": "Small avatars under a message say who has read it.",
+      "code": "<div className=\"flex items-center gap-xs text-xs text-text-secondary\"><AvatarStack size=\"sm\"><Avatar alt=\"\" size=\"sm\" color=\"blue\">LT</Avatar><Avatar alt=\"\" size=\"sm\" color=\"green\">AP</Avatar></AvatarStack>Seen by Linh and An</div>"
+    }
+  ]
+}

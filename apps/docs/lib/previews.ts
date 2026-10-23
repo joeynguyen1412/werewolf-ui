@@ -8,7 +8,7 @@ import { pickerCopy } from "@/lib/picker-copy"
 import { sidebarDefaultPreview, sidebarPanelPreview } from "@/lib/sidebar-preview"
 import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
-import { EMOJI_CATEGORY_LABELS_VI, importsFor, samplePhoto, sampleSteps, sampleTasks, sampleTaskValues, sampleUser, type SampleStep, type SampleTask } from "@/lib/example-scope"
+import { EMOJI_CATEGORY_LABELS_VI, importsFor, sampleGroups, samplePhoto, sampleSteps, sampleTasks, sampleTaskValues, sampleUser, type SampleStep, type SampleTask } from "@/lib/example-scope"
 import { chartSampleSetup } from "@/lib/chart-samples"
 
 export type Control =
@@ -1354,6 +1354,32 @@ const TEMPLATES: Record<string, Template> = {
         el("DropdownMenuItem", { leadingIcon: icon("IconPencil", 16) }, "Edit"),
         el("DropdownMenuItem", { destructive: true, leadingIcon: icon("IconTrash", 16) }, "Delete"))))],
   },
+  "avatar-stack": {
+    // people sets how many avatars go in, so max can fold the rest into +N.
+    content: [choice("people", ["2", "3", "5"], "3")],
+    propDefaults: { label: "Linh, An and Minh", size: "md" },
+    build: (spec, v) => {
+      const people: [string, string][] = [["blue", "LT"], ["green", "AP"], ["purple", "M"], ["orange", "B"], ["teal", "H"]]
+      const count = Number(v.people) || 3
+      // The stack takes its size from its avatars, so only the avatars print it.
+      const size = String(v.size || "md")
+      const max = toNumber(v.max)
+      return [el("AvatarStack", {
+        ...propAttrs(spec, v, ["max", "label", "size"]),
+        max: max === undefined || max === 3 || v.max === "" ? undefined : max,
+        label: String(v.label) || undefined,
+      }, ...people.slice(0, count).map(([color, initials]) => el("Avatar", { alt: "", color, size: size === "md" ? undefined : size }, initials)))]
+    },
+  },
+  "group-avatar": {
+    content: [choice("members", ["pairMembers", "trioMembers", "designTeam", "companyMembers"], "designTeam")],
+    propDefaults: { alt: "Design team" },
+    build: (spec, v) => [el("GroupAvatar", {
+      ...propAttrs(spec, v, ["alt", "members"]),
+      alt: String(v.alt),
+      members: { ref: String(v.members || "designTeam") },
+    })],
+  },
   "attachment-preview": {
     content: [toggle("removable", true)],
     propDefaults: { name: "brief.pdf", type: "application/pdf", fileSize: "482000" },
@@ -1377,13 +1403,14 @@ const TEMPLATES: Record<string, Template> = {
     build: (spec, v, lang) => {
       const count = toNumber(String(v.unread || "0")) ?? 0
       const avatar = (color: string, initials: string) => (v.avatars === true ? el("Avatar", { alt: "", color, size: "lg" }, initials) : undefined)
+      const group = v.avatars === true ? el("GroupAvatar", { alt: "", size: "lg", members: { ref: "designTeam" } }) : undefined
       return [el("ConversationList", {
         label: String(v.label) || "Conversations",
         labels: lang === "vi" ? { ref: "conversationLabelsVi" } : undefined,
         className: "w-80 max-w-full",
       },
       el("ConversationListItem", { active: true, href: "#linh", title: "Linh Tran", preview: "Got it, thanks!", time: "10:44", avatar: avatar("blue", "LT") }),
-      el("ConversationListItem", { href: "#design", title: "Design team", preview: "Minh: The new icons are in.", time: "09:12", unread: count > 0 ? count : undefined, typing: v.typing === true ? "Minh is typing" : undefined, avatar: avatar("purple", "DT") }),
+      el("ConversationListItem", { href: "#design", title: "Design team", preview: "Minh: The new icons are in.", time: "09:12", unread: count > 0 ? count : undefined, typing: v.typing === true ? "Minh is typing" : undefined, avatar: group }),
       el("ConversationListItem", { href: "#an", title: "An Pham", preview: "See you Monday.", time: "Mon", avatar: avatar("green", "AP") }))]
     },
   },
@@ -1867,6 +1894,12 @@ export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
     ...(roots.has("typingPeople")
       ? ['const typingPeople = [', '  { name: "Linh", avatar: <Avatar alt="" color="blue">LT</Avatar> },', '  { name: "An", avatar: <Avatar alt="" color="green">AP</Avatar> },', "]"]
       : []),
+    ...Object.keys(sampleGroups)
+      .filter((name) => roots.has(name))
+      .map((name) => {
+        const member = (fields: Record<string, string>) => `{ ${Object.entries(fields).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join(", ")} }`
+        return `const ${name} = [${sampleGroups[name].map(member).join(", ")}]`
+      }),
     ...(roots.has("pickedMessages") ? ['const pickedMessages = ["m2"]'] : []),
     ...(roots.has("messageListLabelsVi")
       ? [

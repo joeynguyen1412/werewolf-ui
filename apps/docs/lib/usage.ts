@@ -354,6 +354,28 @@ export const usage: Record<string, Usage> = {
       "A one-line value. Use Input.",
     ],
   },
+  "avatar-stack": {
+    when: [
+      "Show a few people at once: who is typing, who has seen a message, who is in a call.",
+      "Hint at the members of a project in a small space, with +N for the rest.",
+    ],
+    whenNot: [
+      "One circle for a whole group or team. Use GroupAvatar.",
+      "A list of people to read and pick from. Use a list with Avatar and names.",
+      "One person. Use Avatar.",
+    ],
+  },
+  "group-avatar": {
+    when: [
+      "Stand for a group chat or a team with one circle, such as in ConversationList.",
+      "Show a group's members inside the space of one Avatar.",
+    ],
+    whenNot: [
+      "Show several people side by side. Use AvatarStack.",
+      "One person. Use Avatar.",
+      "A workspace or brand with its own logo. Use Avatar with src.",
+    ],
+  },
   "message-actions": {
     when: [
       "Offer the actions on one message (react, reply, forward, pin, select) when the reader points at it, focuses it or taps it.",

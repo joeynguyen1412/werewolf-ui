@@ -31,9 +31,8 @@ export const conversationListTitleClassName =
   "min-w-0 flex-1 truncate text-sm font-medium text-text-primary in-data-current:text-text-on-muted in-data-unread:font-semibold"
 export const conversationListTimeClassName = "shrink-0 text-xs text-text-tertiary tabular-nums"
 export const conversationListPreviewClassName = "min-w-0 flex-1 truncate text-sm text-text-secondary in-data-unread:text-text-primary"
-// While someone types, the last message gives way to three pulsing dots and the words, in the accent text color
-// (solved for both the surface and the open row's muted fill).
-export const conversationListTypingClassName = "flex min-w-0 flex-1 items-center gap-xs text-sm text-text-accent"
+// While someone types, the last message gives way to three pulsing dots and the words, in secondary text.
+export const conversationListTypingClassName = "flex min-w-0 flex-1 items-center gap-xs text-sm text-text-secondary"
 export const conversationListTypingDotClassName = "size-1 shrink-0 rounded-full bg-current motion-safe:animate-pulse"
 const TYPING_DOT_DELAYS = ["", "[animation-delay:calc(var(--duration-loop)*0.15)]", "[animation-delay:calc(var(--duration-loop)*0.3)]"]
 // The count is a solid accent pill, so its number takes the on-accent text (AGENTS.md, unread counts).

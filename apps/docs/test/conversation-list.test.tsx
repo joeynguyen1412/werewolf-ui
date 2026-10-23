@@ -103,7 +103,7 @@ describe("ConversationList", () => {
     expect(linh.querySelector('[data-slot="conversation-list-preview"]')).toBeNull()
     const line = linh.querySelector('[data-slot="conversation-list-typing"]')!
     expect(line.textContent).toBe("Đang soạn tin")
-    expect(line.className).toContain("text-text-accent")
+    expect(line.className).toContain("text-text-secondary")
     expect(line.querySelector('[aria-hidden="true"]')?.children).toHaveLength(3)
     expect(line.querySelector('[aria-hidden="true"] span')?.className).toContain("motion-safe:animate-pulse")
     expect(team.querySelector('[data-slot="conversation-list-typing"]')?.textContent).toBe("Minh is typing")

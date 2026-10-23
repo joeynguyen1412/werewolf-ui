@@ -59,6 +59,8 @@ import {
   AlertDialogTrigger,
 } from "@/registry/werewolf/ui/alert-dialog"
 import { Avatar } from "@/registry/werewolf/ui/avatar"
+import { AvatarStack } from "@/registry/werewolf/ui/avatar-stack"
+import { GroupAvatar } from "@/registry/werewolf/ui/group-avatar"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import {
   Breadcrumb,
@@ -252,6 +254,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   AlertDialogCancel: { component: AlertDialogCancel, from: ui("alert-dialog") },
   AlertDialogAction: { component: AlertDialogAction, from: ui("alert-dialog") },
   Avatar: { component: Avatar, from: ui("avatar") },
+  AvatarStack: { component: AvatarStack, from: ui("avatar-stack") },
+  GroupAvatar: { component: GroupAvatar, from: ui("group-avatar") },
   Badge: { component: Badge, from: ui("badge") },
   Breadcrumb: { component: Breadcrumb, from: ui("breadcrumb") },
   BreadcrumbList: { component: BreadcrumbList, from: ui("breadcrumb") },
@@ -591,6 +595,15 @@ export function typingVi(names: string[]) {
   return `${names[0]}, ${names[1]} và ${names.length - 2} người khác đang soạn tin`
 }
 
+// Sample groups for GroupAvatar and ConversationList, by name so the printed code can declare the same arrays.
+export type SampleMember = { name: string; initials?: string; color?: "blue" | "green" | "purple" | "orange" | "teal" | "pink" }
+export const sampleGroups: Record<string, SampleMember[]> = {
+  pairMembers: [{ name: "Linh Tran" }, { name: "An Pham" }],
+  trioMembers: [{ name: "Linh Tran" }, { name: "An Pham" }, { name: "Minh Le" }],
+  designTeam: [{ name: "Linh Tran" }, { name: "An Pham" }, { name: "Minh Le" }, { name: "Bao Do" }],
+  companyMembers: [{ name: "Linh Tran" }, { name: "An Pham" }, { name: "Minh Le" }, { name: "Bao Do" }, { name: "Hoa Vu" }, { name: "Khoa Ngo" }],
+}
+
 export const exampleHandlers = {
   ...chartSamples,
   destination: "#home",
@@ -635,6 +648,7 @@ export const exampleHandlers = {
   ],
   sampleReply: { author: "Linh Tran", text: "Can you send the brief before the call?" },
   pickedMessages: ["m2"],
+  ...sampleGroups,
   sendTyping: (_typing: boolean) => {},
   typingPeople: [
     { name: "Linh", avatar: createElement(Avatar, { alt: "", color: "blue" }, "LT") },

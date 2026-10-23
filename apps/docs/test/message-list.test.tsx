@@ -9,6 +9,7 @@ import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { controlsFor, defaultValues, previewCode, previewTree } from "@/lib/previews"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
+import { Avatar } from "@/registry/werewolf/ui/avatar"
 import { MessageBubble } from "@/registry/werewolf/ui/message-bubble"
 import { MessageList } from "@/registry/werewolf/ui/message-list"
 
@@ -91,6 +92,19 @@ describe("MessageList", () => {
     const out = dom(<MessageList typingUsers={[{ name: "Linh" }, { name: "An", avatar: <span data-testid="an" /> }]} label="Chat">{messages(1)}</MessageList>)
     expect(out.querySelector('[data-slot="message-list-typing"] [data-testid="an"]')).not.toBeNull()
     expect(slot(out, "message-list-typing-text")?.closest('[aria-hidden="true"]')).not.toBeNull()
+  })
+
+  test("two or more typing people overlap in an AvatarStack, three at most and +N", () => {
+    const user = (name: string) => ({ name, avatar: <Avatar alt="" size="sm">{name[0]}</Avatar> })
+    const one = dom(<MessageList typingUsers={[user("Linh")]} label="Chat">{messages(1)}</MessageList>)
+    expect(one.querySelector('[data-slot="avatar-stack"]')).toBeNull()
+    expect(slot(one, "message-list-typing-avatar")?.querySelectorAll('[data-slot="avatar"]')).toHaveLength(1)
+    const four = dom(<MessageList typingUsers={["Linh", "An", "Minh", "Bao"].map(user)} label="Chat">{messages(1)}</MessageList>)
+    const stack = slot(four, "message-list-typing-avatar")!.querySelector('[data-slot="avatar-stack"]')!
+    expect(stack.getAttribute("data-size")).toBe("sm")
+    expect(stack.querySelectorAll('[data-slot="avatar"]')).toHaveLength(3)
+    expect(stack.querySelector('[data-slot="avatar-stack-more"]')?.textContent).toBe("+1")
+    expect(slot(four, "message-list-typing-text")?.className).toContain("text-text-secondary")
   })
 
   test("typing words translate through labels, and typingLabel wins over them", () => {

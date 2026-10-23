@@ -5,6 +5,7 @@ import { IconArrowDown } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
+import { AvatarStack } from "@/registry/werewolf/ui/avatar-stack"
 import { MessageSelectionContext, type MessageSelection } from "@/registry/werewolf/ui/message-bubble"
 
 export type MessageListLabels = {
@@ -23,7 +24,7 @@ export type MessageListLabels = {
 /** Someone writing a reply right now. */
 export type MessageListTypingUser = {
   name: string
-  /** Their Avatar, with alt="" since the name is in the words. Only the first person's shows. */
+  /** Their Avatar, with alt="" since the name is in the words. With two people or more they overlap in an AvatarStack. */
   avatar?: React.ReactNode
 }
 
@@ -54,7 +55,7 @@ export const messageListTypingBubbleClassName = cn(
   "data-[variant=plain]:border-transparent data-[variant=plain]:bg-transparent data-[variant=plain]:px-0"
 )
 // Who is typing, in words, beside the dots. Drawn only: the status region reads the same words.
-export const messageListTypingTextClassName = "min-w-0 truncate text-xs text-text-tertiary"
+export const messageListTypingTextClassName = "min-w-0 truncate text-xs text-text-secondary"
 export const messageListDotClassName = "size-1.5 rounded-full bg-current motion-safe:animate-pulse"
 // The delays split the loop in three, so the pulse runs left to right whatever the cycle is.
 const DOT_DELAYS = ["", "[animation-delay:calc(var(--duration-loop)*0.15)]", "[animation-delay:calc(var(--duration-loop)*0.3)]"]
@@ -129,7 +130,12 @@ function MessageList({
   const typingNames = (typingUsers ?? []).map((user) => user.name)
   const typing = typingProp || typingNames.length > 0
   const typingWords = typingLabel ?? words.typing(typingNames)
-  const typingAvatar = typingAvatarProp ?? typingUsers?.find((user) => user.avatar !== undefined)?.avatar
+  const typingAvatars = (typingUsers ?? []).flatMap((user, index) =>
+    React.isValidElement(user.avatar) ? [React.cloneElement(user.avatar, { key: `${index}${user.name}` })] : []
+  )
+  // One person lines up with their messages in the avatar column; two or more overlap, three at most and "+N".
+  const typingAvatar =
+    typingAvatarProp ?? (typingAvatars.length > 1 ? <AvatarStack max={3}>{typingAvatars}</AvatarStack> : typingAvatars[0])
   const [innerSelected, setInnerSelected] = React.useState<readonly string[]>(defaultSelected ?? [])
   const picked = selectedProp ?? innerSelected
   // The last message toggled, where a Shift range starts.
@@ -251,7 +257,11 @@ function MessageList({
           {typing && (
             // Drawn only: the words go to the status region below, outside the log, so they are read once.
             <div data-slot="message-list-typing" aria-hidden="true" className={messageListTypingClassName}>
-              {typingAvatar !== undefined && <div className="flex w-8 shrink-0 justify-center">{typingAvatar}</div>}
+              {typingAvatar !== undefined && (
+                <div data-slot="message-list-typing-avatar" className="flex min-w-8 shrink-0 justify-center">
+                  {typingAvatar}
+                </div>
+              )}
               <div className={messageListTypingMainClassName}>
                 <div data-slot="message-list-typing-bubble" data-variant={typingVariant} className={messageListTypingBubbleClassName}>
                   {DOT_DELAYS.map((delay, index) => (

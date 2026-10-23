@@ -369,6 +369,46 @@
       ]
     },
     {
+      "name": "avatar-stack",
+      "type": "registry:ui",
+      "title": "AvatarStack",
+      "description": "A few people as Avatars that overlap in a row, the first on top, then +N for the rest. Each one is cut out of the next by a ring in the color behind it.",
+      "categories": [
+        "Data display"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/avatar"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/avatar-stack.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "group-avatar",
+      "type": "registry:ui",
+      "title": "GroupAvatar",
+      "description": "One circle for a group, split into tiles instead of stacked: two halves, a half and two quarters, or four quarters with +N.",
+      "categories": [
+        "Data display"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/avatar"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/group-avatar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "label",
       "type": "registry:ui",
       "title": "Label",
@@ -1487,6 +1527,7 @@
         "@werewolf/utils",
         "@werewolf/tokens",
         "@werewolf/button",
+        "@werewolf/avatar-stack",
         "@werewolf/message-bubble"
       ],
       "files": [

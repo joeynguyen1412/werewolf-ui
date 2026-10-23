@@ -5,6 +5,7 @@ import accordionSpec from "@/specs/accordion.spec.json"
 import alertDialogSpec from "@/specs/alert-dialog.spec.json"
 import alertSpec from "@/specs/alert.spec.json"
 import avatarSpec from "@/specs/avatar.spec.json"
+import avatarStackSpec from "@/specs/avatar-stack.spec.json"
 import badgeSpec from "@/specs/badge.spec.json"
 import breadcrumbSpec from "@/specs/breadcrumb.spec.json"
 import bottomNavSpec from "@/specs/bottom-nav.spec.json"
@@ -28,6 +29,7 @@ import dropdownMenuSpec from "@/specs/dropdown-menu.spec.json"
 import emojiPickerSpec from "@/specs/emoji-picker.spec.json"
 import emptyStateSpec from "@/specs/empty-state.spec.json"
 import fieldSpec from "@/specs/field.spec.json"
+import groupAvatarSpec from "@/specs/group-avatar.spec.json"
 import filterBarSpec from "@/specs/filter-bar.spec.json"
 import hoverCardSpec from "@/specs/hover-card.spec.json"
 import inputSpec from "@/specs/input.spec.json"
@@ -74,6 +76,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   alert: alertSpec as ComponentSpec,
   "alert-dialog": alertDialogSpec as ComponentSpec,
   avatar: avatarSpec as ComponentSpec,
+  "avatar-stack": avatarStackSpec as ComponentSpec,
   badge: badgeSpec as ComponentSpec,
   breadcrumb: breadcrumbSpec as ComponentSpec,
   "bottom-nav": bottomNavSpec as ComponentSpec,
@@ -97,6 +100,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   "emoji-picker": emojiPickerSpec as ComponentSpec,
   "empty-state": emptyStateSpec as ComponentSpec,
   field: fieldSpec as ComponentSpec,
+  "group-avatar": groupAvatarSpec as ComponentSpec,
   "filter-bar": filterBarSpec as ComponentSpec,
   "hover-card": hoverCardSpec as ComponentSpec,
   input: inputSpec as ComponentSpec,

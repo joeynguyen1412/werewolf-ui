@@ -38,9 +38,9 @@
     "root": "The frame. Give it a height (h-96, flex-1); the viewport fills it.",
     "viewport": "The scrolling log.",
     "content": "The column of messages, with padding so a focus ring never touches the edge.",
-    "typing": "The typing row after the last message: the first typing person's avatar, the dots and who is typing.",
+    "typing": "The typing row after the last message: the typing person's avatar, or an AvatarStack of two or more, the dots and who is typing.",
     "typingBubble": "A neutral bubble one line tall with three dots; with typingVariant plain, the dots alone.",
-    "typingText": "Who is typing, in words, beside the dots, when typingUsers names them. Drawn only: the status region reads the same words.",
+    "typingText": "Who is typing, in words, beside the dots, in secondary text, when typingUsers names them. Drawn only: the status region reads the same words.",
     "dot": "One 6px dot. The three pulse one after the other on the duration-loop cycle and hold still under reduced motion.",
     "jump": "The secondary icon Button at the bottom that scrolls back to the newest message, shown while the reader is away from the end."
   },
@@ -58,7 +58,7 @@
     "typingUsers": {
       "type": "object",
       "tsType": "{ name: string; avatar?: React.ReactNode }[]",
-      "description": "The people typing right now. Any entry turns typing on, names them beside the dots (EN `Linh and An are typing`) and shows the first avatar."
+      "description": "The people typing right now. Any entry turns typing on and names them beside the dots (EN `Linh and An are typing`). One person's avatar lines up with their messages; two or more overlap in an AvatarStack, three at most and +N."
     },
     "typingLabel": {
       "type": "string",
@@ -153,7 +153,7 @@
       },
       "typingText": {
         "font-size": "font-size-xs",
-        "color": "color-text-tertiary"
+        "color": "color-text-secondary"
       }
     },
     "states": {

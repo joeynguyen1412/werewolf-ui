@@ -30,11 +30,11 @@
     "root": "The navigation landmark.",
     "list": "The ul of rows.",
     "conversation": "One row: a link or button with the avatar, then two lines.",
-    "avatar": "Optional Avatar at the start. Size lg suits two lines.",
+    "avatar": "Optional Avatar, or GroupAvatar for a group, at the start. Size lg suits two lines.",
     "title": "The person, group or agent, on one line. Semibold while unread.",
     "time": "When the last message came, at the end of the first line.",
     "preview": "The last message on one line, cut with an ellipsis. Primary text while unread.",
-    "typing": "While someone types, in place of the last message: three 4px dots that pulse one after the other on duration-loop (still under reduced motion) and the words, in the accent text color.",
+    "typing": "While someone types, in place of the last message: three 4px dots that pulse one after the other on duration-loop (still under reduced motion) and the words, in secondary text.",
     "unread": "The unread count: a solid accent pill (99+ above 99), or an 8px accent dot for unread=true."
   },
   "props": {
@@ -62,7 +62,7 @@
     },
     "avatar": {
       "type": "node",
-      "description": "An Avatar at the start. Pass alt=\"\" when title names the same person."
+      "description": "An Avatar at the start, or a GroupAvatar for a group. Pass alt=\"\" when title names the same person or group."
     },
     "unread": {
       "type": "number",
@@ -73,7 +73,7 @@
       "type": "boolean",
       "tsType": "boolean | string",
       "default": false,
-      "description": "Someone is typing in this conversation: the last message gives way to pulsing dots and the words, in the accent text color. A string replaces the words, such as Linh is typing."
+      "description": "Someone is typing in this conversation: the last message gives way to pulsing dots and the words, in secondary text. A string replaces the words, such as Linh is typing."
     },
     "active": {
       "type": "boolean",
@@ -147,7 +147,7 @@
       "typing": {
         "gap": "spacing-xs",
         "font-size": "font-size-sm",
-        "color": "color-text-accent"
+        "color": "color-text-secondary"
       }
     },
     "states": {
@@ -201,7 +201,7 @@
   "examples": [
     {
       "title": "Inbox",
-      "code": "<ConversationList label=\"Conversations\" className=\"w-80 max-w-full\"><ConversationListItem active href=\"#linh\" title=\"Linh Tran\" preview=\"Got it, thanks!\" time=\"10:44\" avatar={<Avatar alt=\"\" color=\"blue\" size=\"lg\">LT</Avatar>} /><ConversationListItem href=\"#design\" title=\"Design team\" preview=\"Minh: The new icons are in.\" typing=\"Minh is typing\" time=\"09:12\" unread={3} avatar={<Avatar alt=\"\" color=\"purple\" size=\"lg\">DT</Avatar>} /><ConversationListItem href=\"#an\" title=\"An Pham\" preview=\"See you Monday.\" time=\"Mon\" avatar={<Avatar alt=\"\" color=\"green\" size=\"lg\">AP</Avatar>} /></ConversationList>"
+      "code": "<ConversationList label=\"Conversations\" className=\"w-80 max-w-full\"><ConversationListItem active href=\"#linh\" title=\"Linh Tran\" preview=\"Got it, thanks!\" time=\"10:44\" avatar={<Avatar alt=\"\" color=\"blue\" size=\"lg\">LT</Avatar>} /><ConversationListItem href=\"#design\" title=\"Design team\" preview=\"Minh: The new icons are in.\" typing=\"Minh is typing\" time=\"09:12\" unread={3} avatar={<GroupAvatar alt=\"\" size=\"lg\" members={designTeam} />} /><ConversationListItem href=\"#an\" title=\"An Pham\" preview=\"See you Monday.\" time=\"Mon\" avatar={<Avatar alt=\"\" color=\"green\" size=\"lg\">AP</Avatar>} /></ConversationList>"
     },
     {
       "title": "Without avatars",
