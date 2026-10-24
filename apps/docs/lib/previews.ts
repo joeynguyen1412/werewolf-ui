@@ -1127,6 +1127,33 @@ const TEMPLATES: Record<string, Template> = {
     content: [],
     build: (spec, v) => [el("Spinner", { ...propAttrs(spec, v, ["label"]), label: "Loading" })],
   },
+  timeline: {
+    // marker picks a dot, an icon or an avatar for every event; descriptions adds a line under each title.
+    content: [choice("marker", ["dot", "icon", "avatar"], "icon"), toggle("descriptions", true)],
+    build: (spec, v, lang) => {
+      const vi = lang === "vi"
+      const size = String(v.size || "md")
+      const events: [string, string, string, string, string, string][] = [
+        ["success", "IconSearch", vi ? "Đã tìm trong tài liệu" : "Searched the docs", "10:42", vi ? "Tìm thấy 4 trang về token." : "Found 4 pages about tokens.", "LT"],
+        ["success", "IconFileText", vi ? "Đã đọc tokens.css" : "Read tokens.css", "10:43", vi ? "312 dòng, 48 token màu." : "312 lines, 48 color tokens.", "AP"],
+        ["info", "IconLoader2", vi ? "Đang viết câu trả lời" : "Writing the answer", "10:43", vi ? "Bước hiện tại." : "The current step.", "M"],
+      ]
+      const colors = ["blue", "green", "purple"]
+      return [el("Timeline", {
+        ...propAttrs(spec, v, ["statusLabels"]),
+        ...(vi ? { statusLabels: { success: "xong", warning: "cần chú ý", danger: "thất bại", info: "đang chạy" } } : {}),
+      }, ...events.map(([status, icon, title, time, description, initials], i) => el("TimelineItem", {
+        status,
+        ...(v.marker === "icon" ? { icon: el(icon, {}) } : {}),
+        ...(v.marker === "avatar" ? { avatar: el("Avatar", { alt: "", color: colors[i], size: size === "md" ? undefined : size }, initials) } : {}),
+        title,
+        time,
+        dateTime: `2026-10-24T${time}`,
+        ...(v.descriptions === true ? { description } : {}),
+        ...(i === 2 ? { current: true } : {}),
+      })))]
+    },
+  },
   stepper: {
     // icons and descriptions pick one of the sample checkout flows in example-scope; the code under it declares it.
     content: [toggle("icons", false), toggle("descriptions", false)],
@@ -1654,6 +1681,7 @@ export const hasPreview = (name: string) => name in TEMPLATES
 // - colSpan: the preview table has no cell to span.
 // required stays on Field and Label, which show it with a marker; input type stays (password and number look different).
 export const PANEL_HIDDEN: Record<string, Set<string>> = {
+  timeline: new Set(["status", "icon", "avatar", "title", "time", "dateTime", "description", "current", "statusLabels"]),
   chart: new Set(["formatValue", "formatX", "hiddenSeries", "defaultHiddenSeries", "onHiddenSeriesChange", "domain", "range", "marker", "columns", "thresholds", "labels"]),
   "context-menu": new Set(["asChild", "modal", "destructive", "inset", "shortcut", "value"]),
   "hover-card": new Set(["asChild", "defaultOpen", "open"]),

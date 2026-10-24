@@ -415,6 +415,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     "attachment-preview": ["src", "href"],
     "code-block": ["code", "wrap", "onWrapChange", "onCopy", "startLine", "maxHeight", "labels"],
     "conversation-list": ["dateTime", "active", "href", "asChild"],
+    timeline: ["status", "icon", "avatar", "title", "time", "dateTime", "description", "current", "statusLabels"],
     dialog: ["modal"],
     popover: ["modal"],
     "dropdown-menu": ["modal", "loop", "asChild"],

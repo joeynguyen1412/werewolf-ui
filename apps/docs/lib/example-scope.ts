@@ -7,6 +7,9 @@ import {
   IconCalendar,
   IconChartLine,
   IconCheck,
+  IconFileText,
+  IconLoader2,
+  IconX,
   IconCircleDashed,
   IconCopy,
   IconDots,
@@ -191,6 +194,7 @@ import { Skeleton, SkeletonGroup } from "@/registry/werewolf/ui/skeleton"
 import { Slider } from "@/registry/werewolf/ui/slider"
 import { SortableList, SortableListItem } from "@/registry/werewolf/ui/sortable-list"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
+import { Timeline, TimelineItem } from "@/registry/werewolf/ui/timeline"
 import { Stepper } from "@/registry/werewolf/ui/stepper"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import {
@@ -272,6 +276,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   DatePicker: { component: DatePicker, from: ui("date-picker") },
   Button: { component: Button, from: ui("button") },
   Card: { component: Card, from: ui("card") },
+  Timeline: { component: Timeline, from: ui("timeline") },
+  TimelineItem: { component: TimelineItem, from: ui("timeline") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
   Checklist: { component: Checklist, from: ui("checklist") },
   AttachmentPreview: { component: AttachmentPreview, from: ui("attachment-preview") },
@@ -428,6 +434,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Tokenizer: { component: Tokenizer, from: ui("tokenizer") },
   Tooltip: { component: Tooltip, from: ui("tooltip") },
   IconCheck: { component: IconCheck, from: ICONS },
+  IconFileText: { component: IconFileText, from: ICONS },
+  IconLoader2: { component: IconLoader2, from: ICONS },
+  IconX: { component: IconX, from: ICONS },
   IconPlus: { component: IconPlus, from: ICONS },
   IconArrowRight: { component: IconArrowRight, from: ICONS },
   IconTrash: { component: IconTrash, from: ICONS },

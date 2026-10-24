@@ -60,6 +60,7 @@ import skeletonSpec from "@/specs/skeleton.spec.json"
 import sliderSpec from "@/specs/slider.spec.json"
 import sortableListSpec from "@/specs/sortable-list.spec.json"
 import spinnerSpec from "@/specs/spinner.spec.json"
+import timelineSpec from "@/specs/timeline.spec.json"
 import stepperSpec from "@/specs/stepper.spec.json"
 import switchSpec from "@/specs/switch.spec.json"
 import tableSpec from "@/specs/table.spec.json"
@@ -134,6 +135,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   "sortable-list": sortableListSpec as ComponentSpec,
   spinner: spinnerSpec as ComponentSpec,
   stepper: stepperSpec as ComponentSpec,
+  timeline: timelineSpec as ComponentSpec,
   switch: switchSpec as ComponentSpec,
   table: tableSpec as ComponentSpec,
   tabs: tabsSpec as ComponentSpec,
