@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
+import { IconEye, IconEyeOff, IconLoader2, IconX } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -101,7 +102,27 @@ const inputTextVariants = cva(
 
 const inputTextDisabledClassName = "bg-transparent text-text-disabled"
 
-type InputProps = Omit<React.ComponentProps<"input">, "size"> &
+// A small control inside the field box: a clear button, a show-password toggle, a copy button. 24px square at
+// most, ghost look, a transparent ::before that grows the hit area to size-target-min (24px mouse, 44px touch).
+const inputGroupButtonClassName = [
+  "relative inline-flex h-6 min-w-6 shrink-0 items-center justify-center gap-2xs rounded-inner px-2xs",
+  "bg-transparent font-sans text-sm font-medium text-text-secondary [&_svg]:text-icon-secondary",
+  "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
+  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
+  "hover:overlay-hover hover:text-text-primary hover:[&_svg]:text-icon-primary active:overlay-pressed",
+  "outline-hidden focus-visible:focus-ring",
+  "disabled:pointer-events-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
+].join(" ")
+
+// A real control or a hint (Kbd) inside an InputGroup. Unlike leadingIcon it is not hidden from screen readers.
+const inputGroupAddonClassName = "flex shrink-0 items-center gap-xs"
+
+type InputSize = NonNullable<VariantProps<typeof inputVariants>["size"]>
+
+// Inside an InputGroup, Input draws no box of its own: the group is the field.
+const InputGroupContext = React.createContext<{ size: InputSize } | null>(null)
+
+type InputBaseProps = Omit<React.ComponentProps<"input">, "size" | "type"> &
   VariantProps<typeof inputVariants> & {
     /** Decorative icon before the text, e.g. <IconSearch size={16} />. */
     leadingIcon?: React.ReactNode
@@ -111,7 +132,27 @@ type InputProps = Omit<React.ComponentProps<"input">, "size"> &
     leadingText?: React.ReactNode
     /** Fixed text after the value, such as a unit (kg) or a domain (.com). */
     trailingText?: React.ReactNode
+    /** Sets aria-invalid, which draws the danger border. Pair it with error text linked through aria-describedby. */
+    invalid?: boolean
+    /** A clear button at the end while the field has a value. Escape clears a search field too. */
+    clearable?: boolean
+    /** Called after the clear button (or Escape in a search field) empties the field. */
+    onClear?: () => void
+    /** Name of the clear button, such as "Clear search". Default "Clear". */
+    clearLabel?: string
+    /** A spinner at the end while the value is checked or searched. Sets aria-busy on the input. */
+    loading?: boolean
+    /** What the spinner says to a screen reader. Default "Loading". */
+    loadingLabel?: string
   }
+
+type InputProps = InputBaseProps & {
+  type?: React.HTMLInputTypeAttribute
+  /** On type="password" only: a button at the end that shows the password as text. It is a toggle (aria-pressed). */
+  showPasswordToggle?: boolean
+  /** Name of the toggle. Default "Show password". */
+  showPasswordLabel?: string
+}
 
 // The group is the visible field, so a press anywhere on it (an icon, the padding) focuses the input, as a press on
 // the input would. preventDefault keeps focus from landing on the body first. Real controls inside are left alone.
@@ -129,6 +170,13 @@ const numberSpinClassName = [
   "[&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:border-0 [&::-webkit-inner-spin-button]:bg-transparent [&::-webkit-inner-spin-button]:opacity-100",
 ].join(" ")
 
+// Empties the field the way typing would, so a controlled parent hears it through onChange.
+function clearValue(input: HTMLInputElement) {
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set
+  setter?.call(input, "")
+  input.dispatchEvent(new Event("input", { bubbles: true }))
+}
+
 function Input({
   className,
   size = "md",
@@ -137,45 +185,95 @@ function Input({
   trailingIcon,
   leadingText,
   trailingText,
+  invalid = false,
+  clearable = false,
+  onClear,
+  clearLabel = "Clear",
+  loading = false,
+  loadingLabel = "Loading",
+  showPasswordToggle: showPasswordToggleProp = false,
+  showPasswordLabel = "Show password",
   "aria-describedby": describedBy,
+  "aria-invalid": ariaInvalid,
+  ref,
+  value,
+  defaultValue,
+  onChange,
+  onKeyDown,
   ...props
 }: InputProps) {
+  // The toggle reveals a password; on any other type it has nothing to reveal.
+  const showPasswordToggle = showPasswordToggleProp && type === "password"
   const leadingTextId = React.useId()
   const trailingTextId = React.useId()
-  if (!leadingIcon && !trailingIcon && !leadingText && !trailingText) {
+  const group = React.useContext(InputGroupContext)
+  const inputRef = React.useRef<HTMLInputElement>(null)
+  const setRef = React.useCallback(
+    (node: HTMLInputElement | null) => {
+      inputRef.current = node
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref]
+  )
+  const [typed, setTyped] = React.useState(() => String(defaultValue ?? "").length > 0)
+  const hasValue = value === undefined ? typed : String(value).length > 0
+  const [passwordShown, setPasswordShown] = React.useState(false)
+  const fieldSize = group?.size ?? size ?? "md"
+
+  const clear = () => {
+    const input = inputRef.current
+    if (!input) return
+    clearValue(input)
+    setTyped(false)
+    onClear?.()
+    input.focus()
+  }
+
+  const inputProps = {
+    ref: setRef,
+    "data-slot": "input",
+    "data-size": fieldSize,
+    type: showPasswordToggle && passwordShown ? "text" : type,
+    value,
+    defaultValue,
+    "aria-invalid": invalid ? true : ariaInvalid,
+    "aria-busy": loading || undefined,
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+      setTyped(event.currentTarget.value.length > 0)
+      onChange?.(event)
+    },
+    onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
+      onKeyDown?.(event)
+      if (event.defaultPrevented) return
+      if (clearable && type === "search" && event.key === "Escape" && event.currentTarget.value) {
+        event.preventDefault()
+        clear()
+      }
+    },
+    ...props,
+  }
+
+  const hasEnd = clearable || loading || showPasswordToggle
+  if (!group && !leadingIcon && !trailingIcon && !leadingText && !trailingText && !hasEnd) {
     return (
       <input
-        data-slot="input"
-        data-size={size}
-        type={type}
-        className={cn(inputVariants({ size }), type === "number" && numberSpinClassName, className)}
+        {...inputProps}
+        className={cn(inputVariants({ size: fieldSize }), type === "number" && numberSpinClassName, className)}
         aria-describedby={describedBy}
-        {...props}
       />
     )
   }
 
   const textClassName = (position: "leading" | "trailing") =>
-    cn(inputTextVariants({ position, size }), props.disabled && inputTextDisabledClassName)
+    cn(inputTextVariants({ position, size: fieldSize }), props.disabled && inputTextDisabledClassName)
   // The fixed text is part of what the value means, so the input points at it after any description passed in.
   const describedByAll = [describedBy, leadingText ? leadingTextId : undefined, trailingText ? trailingTextId : undefined]
     .filter(Boolean)
     .join(" ")
 
-  // className styles the field box in both shapes: the input alone, or the group around it.
-  return (
-    <div
-      data-slot="input-group"
-      data-size={size}
-      className={cn(
-        inputGroupVariants({ size }),
-        (leadingText || trailingText) && "overflow-hidden",
-        leadingText && "ps-0",
-        trailingText && "pe-0",
-        className
-      )}
-      onPointerDown={focusInput}
-    >
+  const parts = (
+    <>
       {leadingText && (
         <span data-slot="input-text" data-position="leading" id={leadingTextId} className={textClassName("leading")}>
           {leadingText}
@@ -187,13 +285,45 @@ function Input({
         </span>
       )}
       <input
-        data-slot="input"
-        data-size={size}
-        type={type}
-        className={cn(inputInGroupClassName, type === "number" && numberSpinClassName)}
+        {...inputProps}
+        className={cn(inputInGroupClassName, type === "number" && numberSpinClassName, group && className)}
         aria-describedby={describedByAll || undefined}
-        {...props}
       />
+      {loading && (
+        // The Spinner arc inline (16px, secondary icon color), so Input adds no registry dependency.
+        <span role="status" data-slot="input-spinner" className="inline-flex shrink-0 items-center text-icon-secondary">
+          <IconLoader2 size={16} aria-hidden="true" className="motion-safe:animate-spin" />
+          <span className="sr-only">{loadingLabel}</span>
+        </span>
+      )}
+      {clearable && hasValue && !props.disabled && !props.readOnly && (
+        <button
+          type="button"
+          data-slot="input-clear"
+          aria-label={clearLabel}
+          className={inputGroupButtonClassName}
+          onClick={clear}
+        >
+          <IconX size={fieldSize === "xl" ? 20 : 16} aria-hidden="true" />
+        </button>
+      )}
+      {showPasswordToggle && (
+        <button
+          type="button"
+          data-slot="input-password-toggle"
+          aria-label={showPasswordLabel}
+          aria-pressed={passwordShown}
+          disabled={props.disabled}
+          className={inputGroupButtonClassName}
+          onClick={() => setPasswordShown((shown) => !shown)}
+        >
+          {passwordShown ? (
+            <IconEyeOff size={fieldSize === "xl" ? 20 : 16} aria-hidden="true" />
+          ) : (
+            <IconEye size={fieldSize === "xl" ? 20 : 16} aria-hidden="true" />
+          )}
+        </button>
+      )}
       {trailingIcon && (
         <span data-slot="input-icon" data-position="trailing" aria-hidden="true" className={inputIconClassName}>
           {trailingIcon}
@@ -204,17 +334,92 @@ function Input({
           {trailingText}
         </span>
       )}
+    </>
+  )
+
+  // Inside an InputGroup the group draws the box; className then styles the input.
+  if (group) return parts
+
+  // className styles the field box in both shapes: the input alone, or the group around it.
+  return (
+    <div
+      data-slot="input-group"
+      data-size={fieldSize}
+      className={cn(
+        inputGroupVariants({ size: fieldSize }),
+        (leadingText || trailingText) && "overflow-hidden",
+        leadingText && "ps-0",
+        trailingText && "pe-0",
+        className
+      )}
+      onPointerDown={focusInput}
+    >
+      {parts}
     </div>
+  )
+}
+
+type InputGroupProps = React.ComponentProps<"div"> & VariantProps<typeof inputGroupVariants>
+
+/** The field box around an Input and real controls: an InputGroupButton, a Kbd hint in an InputGroupAddon. */
+function InputGroup({ className, size = "md", onPointerDown, children, ...props }: InputGroupProps) {
+  const s = size ?? "md"
+  const context = React.useMemo(() => ({ size: s }), [s])
+  return (
+    <InputGroupContext.Provider value={context}>
+      <div
+        data-slot="input-group"
+        data-size={s}
+        className={cn(inputGroupVariants({ size: s }), className)}
+        onPointerDown={(event) => {
+          onPointerDown?.(event)
+          if (!event.defaultPrevented) focusInput(event)
+        }}
+        {...props}
+      >
+        {children}
+      </div>
+    </InputGroupContext.Provider>
+  )
+}
+
+/** Anything that is not the input inside an InputGroup: a Kbd hint, a badge, a group of buttons. */
+function InputGroupAddon({ className, ...props }: React.ComponentProps<"span">) {
+  return <span data-slot="input-group-addon" className={cn(inputGroupAddonClassName, className)} {...props} />
+}
+
+type InputGroupButtonProps = React.ComponentProps<"button"> & {
+  /** A square button holding only an icon. Give it an aria-label. */
+  iconOnly?: boolean
+}
+
+/** A small ghost button inside an InputGroup: copy, send, open a picker. */
+function InputGroupButton({ className, type = "button", iconOnly = false, ...props }: InputGroupButtonProps) {
+  return (
+    <button
+      data-slot="input-group-button"
+      data-icon-only={iconOnly || undefined}
+      type={type}
+      className={cn(inputGroupButtonClassName, iconOnly && "px-0", className)}
+      {...props}
+    />
   )
 }
 
 export {
   Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  inputGroupAddonClassName,
+  inputGroupButtonClassName,
   inputGroupVariants,
   inputIconClassName,
   inputInGroupClassName,
   inputTextDisabledClassName,
   inputTextVariants,
   inputVariants,
+  type InputGroupButtonProps,
+  type InputGroupProps,
   type InputProps,
 }

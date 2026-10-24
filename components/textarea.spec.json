@@ -34,22 +34,13 @@
   "props": {
     "size": {
       "type": "enum",
-      "values": [
-        "sm",
-        "md",
-        "lg",
-        "xl"
-      ],
+      "values": ["sm", "md", "lg", "xl"],
       "default": "md",
       "description": "Padding and minimum height, matching the Input of the same size. Use the size of the other fields in the form."
     },
     "resize": {
       "type": "enum",
-      "values": [
-        "none",
-        "vertical",
-        "both"
-      ],
+      "values": ["none", "vertical", "both"],
       "default": "vertical",
       "description": "Which way the user can drag the corner. vertical keeps the width of the form; none for a fixed box, such as a chat composer."
     },
@@ -80,15 +71,14 @@
     "countLabel": {
       "type": "function",
       "description": "What a screen reader hears near the limit, given the characters left. Defaults to \"12 characters left\"; pass a translated function on a page in another language."
+    },
+    "invalid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Sets aria-invalid, which draws the danger border. Pair it with error text in color-text-danger linked through aria-describedby."
     }
   },
-  "states": [
-    "default",
-    "focus-visible",
-    "disabled",
-    "invalid",
-    "hover"
-  ],
+  "states": ["default", "focus-visible", "disabled", "invalid", "hover"],
   "tokens": {
     "base": {
       "root": {

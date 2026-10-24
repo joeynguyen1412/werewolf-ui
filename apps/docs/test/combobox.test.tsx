@@ -203,3 +203,12 @@ export function ComboboxNeedsEmptyText() {
     </>
   )
 }
+
+test("Combobox invalid sets aria-invalid on the input", () => {
+  const out = renderToStaticMarkup(
+    <Combobox invalid aria-label="Fruit" emptyText="None">
+      <ComboboxItem value="pear">Pear</ComboboxItem>
+    </Combobox>
+  )
+  expect(out).toMatch(/<input[^>]*aria-invalid="true"/)
+})

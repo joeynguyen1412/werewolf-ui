@@ -242,7 +242,7 @@ describe("variants", () => {
     const byName = Object.fromEntries(specs.map((s) => [s.name, visualEnums(s).map(([n]) => n)]))
     expect(byName.button).toEqual(["variant", "size"])
     expect(byName.input).toEqual(["size"])
-    expect(byName.badge).toEqual(["variant"])
+    expect(byName.badge).toEqual(["variant", "size"])
     expect(byName.token).toEqual(["color"])
     expect(byName.card).toEqual(["variant", "size"])
     expect(byName.select).toEqual(["size"])
@@ -413,7 +413,10 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     "message-list": ["stickToBottom"],
     composer: ["value", "defaultValue", "name", "autoFocus", "submitOnEnter", "canSubmit"],
     "attachment-preview": ["src", "href"],
+    "file-upload": ["value", "defaultValue", "onValueChange", "onFilesAdd", "onRemove", "onRetry", "accept", "maxSize", "maxFiles", "name", "inputId", "formatSize", "labels", "error", "hint"],
+    "code-block": ["code", "wrap", "onWrapChange", "onCopy", "startLine", "maxHeight", "labels"],
     "conversation-list": ["dateTime", "active", "href", "asChild"],
+    timeline: ["status", "icon", "avatar", "title", "time", "dateTime", "description", "current", "statusLabels"],
     dialog: ["modal"],
     popover: ["modal"],
     "dropdown-menu": ["modal", "loop", "asChild"],

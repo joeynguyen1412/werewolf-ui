@@ -121,3 +121,26 @@ export function RemovableNeedsALabel() {
     </>
   )
 }
+
+describe("Token disabled", () => {
+  test("hides the remove button, keeps the value and sets data-disabled", () => {
+    const markup = html(
+      <Token disabled onRemove={() => {}} removeLabel="Remove design">
+        design
+      </Token>
+    )
+    expect(markup).toContain("data-disabled")
+    expect(markup).toContain("design")
+    expect(markup).not.toContain("token-remove")
+    expect(html(<Token>design</Token>)).not.toContain("data-disabled")
+  })
+
+  test("is visibly disabled and announced as such", () => {
+    const markup = html(<Token disabled>design</Token>)
+    expect(markup).toContain('aria-disabled="true"')
+    expect(markup).toContain("bg-background-disabled")
+    expect(markup).toContain("text-text-disabled")
+    expect(markup).not.toContain("bg-background-pink")
+    expect(html(<Token>design</Token>)).not.toContain("aria-disabled")
+  })
+})

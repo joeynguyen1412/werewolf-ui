@@ -3,12 +3,17 @@
   "card": "Kích hoạt một hành động. Các variant: solid, secondary, ghost, destructive, destructive-soft. Các size: sm, md, lg. iconOnly cho button icon vuông, bắt buộc có aria-label.",
   "description": "Kích hoạt một hành động. Solid cho hành động chính trong một view, secondary cho phần còn lại, ghost cho hành động nhẹ trong toolbar và hàng, destructive (hoặc destructive-soft) cho hành động phá hủy. glossy và destructive-glossy là bản nổi của solid và destructive. iconOnly tạo button vuông với aria-label bắt buộc.",
   "props": {
-    "variant": "solid: hành động chính, trên accent. secondary: hành động trung tính. ghost: hành động trung tính, không nền hoặc viền cho đến khi hover, cho toolbar, button icon và hành động trong hàng. destructive: hành động phá hủy như Xóa, trên nền red solid với color-text-on-danger (4.53:1). destructive-soft: hành động phá hủy nhẹ hơn trên nền red soft. glossy: hành động chính, dạng nổi: nền accent dưới một lớp sáng chiếu từ trên, với cạnh trong và shadow med. destructive-glossy: cùng vẻ nổi đó trên nền red solid.",
+    "variant": "solid: hành động chính, trên accent. secondary: hành động trung tính. ghost: hành động trung tính, không nền hoặc viền cho đến khi hover, cho toolbar, button icon và hành động trong hàng. destructive: hành động phá hủy như Xóa, trên nền red solid với color-text-on-danger (4.53:1). destructive-soft: hành động phá hủy nhẹ hơn trên nền red soft. glossy: hành động chính, dạng nổi: nền accent dưới một lớp sáng chiếu từ trên, với cạnh trong và shadow med. destructive-glossy: cùng vẻ nổi đó trên nền red solid. soft: một hành động mạnh nhưng không phải hành động chính, trên color-accent-muted với color-text-on-muted. link: một hành động chỉ có chữ trong đoạn văn, color-text-accent và luôn gạch chân, không có chiều cao hay padding riêng.",
     "size": "Chiều cao từ size-element-*: sm 28px, md 32px (mặc định), lg 36px, xl 44px khi dùng chuột. Trên cảm ứng md tăng lên 36px, lg lên 44px và xl lên 48px; sm giữ nguyên vẻ và vùng chạm 44px. Dùng lg hoặc xl cho vùng chạm lớn hơn, chẳng hạn hành động chính của màn hình mobile. Chữ là 14px ở sm, 14px ở md và lg, 16px ở xl.",
     "iconOnly": "Button vuông chỉ hiện một icon: rộng bằng cao, không padding nhãn. Bắt buộc aria-label (type bắt buộc điều đó). Truyền icon theo size của button: 16 ở sm, md và lg, 20 ở xl.",
     "disabled": "Không tương tác. Dùng giao diện disabled trung tính cho mọi variant.",
     "asChild": "Render phần tử child (ví dụ một link) với style của button, thay vì một button.",
-    "type": "Type native của button."
+    "type": "Type native của button.",
+    "fullWidth": "Lấp đầy chiều rộng của vùng chứa, chẳng hạn hành động chính ở cuối một form trên di động.",
+    "leadingIcon": "Icon Tabler trước label. Đây là cách đặt icon vào nút: loading đổi nó thành spinner. Truyền size 16 ở sm, md và lg, 20 ở xl, và aria-hidden.",
+    "trailingIcon": "Icon Tabler sau label, chẳng hạn mũi tên cho bước tiếp theo. Cùng quy tắc size với leadingIcon.",
+    "loading": "Đang xử lý sau khi bấm. Spinner thế chỗ leadingIcon, hoặc nằm trên label đã ẩn để giữ chiều rộng. Đặt aria-busy và aria-disabled, bỏ click handler và ép type button, nên lượt bấm và Enter bị bỏ qua mà không cần code client; nút giữ focus, vẫn trong thứ tự tab và giữ màu, với con trỏ progress. Không hỗ trợ asChild: loading bị bỏ qua, có cảnh báo khi phát triển.",
+    "loadingText": "Label khi đang tải, chẳng hạn Saving. Nó thay label và là tên accessible. Không có nó, label và tên giữ nguyên, dưới spinner."
   },
   "slots": {
     "label": "Động từ hoặc cụm động từ ngắn, sentence case: Lưu, Xóa dự án.",
@@ -60,7 +65,8 @@
       "Với asChild (ví dụ một link), dùng aria-disabled thay cho disabled. Các style disabled đi theo nó.",
       "Button chỉ có icon cần một aria-label. Với iconOnly, type bắt buộc nó, nên code không biên dịch nếu thiếu.",
       "Pressed co button về scale-pressed. Dưới prefers-reduced-motion nó không di chuyển; overlay pressed vẫn hiện.",
-      "Các variant glossy giữ nhãn ở 4.5:1 trở lên trên toàn bộ lớp sáng, lúc nghỉ, khi hover và khi pressed: bộ sinh theme tính các lớp gloss cho việc này và làm build thất bại nếu không đạt."
+      "Các variant glossy giữ nhãn ở 4.5:1 trở lên trên toàn bộ lớp sáng, lúc nghỉ, khi hover và khi pressed: bộ sinh theme tính các lớp gloss cho việc này và làm build thất bại nếu không đạt.",
+      "loading đặt aria-busy và aria-disabled. Spinner chỉ để trang trí. Không có loadingText, nút giữ label làm tên; có loadingText thì tên là chữ hiển thị. Nút không bị disabled khi đang tải, nên focus không nhảy đi, và không trông như disabled: giữ màu, có spinner và con trỏ progress."
     ]
   },
   "examples": [
@@ -84,6 +90,18 @@
     },
     {
       "title": "Disabled"
+    },
+    {
+      "title": "Soft"
+    },
+    {
+      "title": "Link"
+    },
+    {
+      "title": "Đang tải"
+    },
+    {
+      "title": "Icon sau và rộng hết"
     }
   ],
   "usage": {

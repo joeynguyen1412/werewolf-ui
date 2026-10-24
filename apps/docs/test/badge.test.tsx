@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 
 import spec from "../../../components/badge.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { Badge, badgeVariants } from "@/registry/werewolf/ui/badge"
+import { Badge, badgeDotClassName, badgeVariants } from "@/registry/werewolf/ui/badge"
 
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 const classesOf = (markup: string) => new Set(markup.match(/class="([^"]*)"/)?.[1].split(" "))
@@ -133,4 +133,29 @@ describe("Badge matches components/badge.spec.json", () => {
 test("badge is not a live region by default: spec role is generic and the component sets no role", () => {
   expect(badgeSpec.a11y.role).toBe("generic")
   expect(renderToStaticMarkup(<Badge>New</Badge>)).not.toContain("role=")
+})
+
+describe("Badge P2 and P3 props", () => {
+  test("dot draws a decorative 6px dot on the hue solid before the label", () => {
+    const markup = html(
+      <Badge variant="destructive" dot>
+        Failed
+      </Badge>
+    )
+    expect(markup).toMatch(/data-slot="badge-dot" aria-hidden="true" class="[^"]*bg-danger/)
+    expect(markup.indexOf("badge-dot")).toBeLessThan(markup.indexOf("Failed"))
+    expect(badgeDotClassName.split(" ")).toContain("size-1.5")
+    expect(html(<Badge variant="blue" dot>Design</Badge>)).toContain("bg-blue")
+    expect(html(<Badge>New</Badge>)).not.toContain("badge-dot")
+  })
+
+  test("size sm is 20px with tighter padding; md stays 24px by default", () => {
+    const sm = new Set(badgeVariants({ size: "sm" }).split(/\s+/))
+    expect(sm.has("h-5")).toBe(true)
+    expect(sm.has("px-xs")).toBe(true)
+    expect(sm.has("h-6")).toBe(false)
+    const md = new Set(badgeVariants({}).split(/\s+/))
+    expect(md.has("h-6")).toBe(true)
+    expect(html(<Badge size="sm">New</Badge>)).toContain('data-size="sm"')
+  })
 })

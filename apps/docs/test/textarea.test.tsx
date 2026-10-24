@@ -210,3 +210,8 @@ describe("Textarea with showCount", () => {
     expect(inner).toContain("resize-y")
   })
 })
+
+test("Textarea invalid sets aria-invalid", () => {
+  expect(renderToStaticMarkup(<Textarea invalid />)).toContain('aria-invalid="true"')
+  expect(renderToStaticMarkup(<Textarea invalid showCount />)).toContain('aria-invalid="true"')
+})

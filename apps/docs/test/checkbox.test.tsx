@@ -241,3 +241,7 @@ export function DescriptionNeedsALabel() {
     </>
   )
 }
+
+test("Checkbox invalid sets aria-invalid on the box", () => {
+  expect(renderToStaticMarkup(<Checkbox invalid aria-label="Accept" />)).toMatch(/<button[^>]*aria-invalid="true"/)
+})

@@ -80,17 +80,56 @@ function SelectValue({ className, ...props }: React.ComponentProps<typeof Select
   )
 }
 
-type SelectTriggerProps = React.ComponentProps<typeof SelectPrimitive.Trigger> & VariantProps<typeof selectTriggerVariants>
+// The leading icon sits with the value on the start side: 16px in sm, md and lg, 20px in xl, like Input.
+// gap-xs between icon and value in sm, gap-sm from md up (DESIGN.md icon gaps).
+const selectLeadingClassName = "flex min-w-0 flex-1 items-center"
+const selectLeadingGaps = { sm: "gap-xs", md: "gap-sm", lg: "gap-sm", xl: "gap-sm" } as const
+const selectLeadingIconSizes = {
+  sm: "[&_svg:not([class*='size-'])]:size-4",
+  md: "[&_svg:not([class*='size-'])]:size-4",
+  lg: "[&_svg:not([class*='size-'])]:size-4",
+  xl: "[&_svg:not([class*='size-'])]:size-5",
+} as const
 
-function SelectTrigger({ className, size = "md", children, ...props }: SelectTriggerProps) {
+type SelectTriggerProps = React.ComponentProps<typeof SelectPrimitive.Trigger> &
+  VariantProps<typeof selectTriggerVariants> & {
+    /** A decorative icon before the value (a globe for language). Hidden from screen readers. */
+    leadingIcon?: React.ReactNode
+    /** Marks the value as wrong: sets aria-invalid, which draws the danger border. Pair it with an error message. */
+    invalid?: boolean
+  }
+
+function SelectTrigger({
+  className,
+  size = "md",
+  leadingIcon,
+  invalid,
+  "aria-invalid": ariaInvalid,
+  children,
+  ...props
+}: SelectTriggerProps) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       data-size={size}
       className={cn(selectTriggerVariants({ size }), className)}
       {...props}
+      aria-invalid={invalid ? true : ariaInvalid}
     >
-      {children}
+      {leadingIcon ? (
+        <span className={cn(selectLeadingClassName, selectLeadingGaps[size ?? "md"])}>
+          <span
+            data-slot="select-leading-icon"
+            aria-hidden="true"
+            className={cn("flex shrink-0", selectLeadingIconSizes[size ?? "md"])}
+          >
+            {leadingIcon}
+          </span>
+          {children}
+        </span>
+      ) : (
+        children
+      )}
       <SelectPrimitive.Icon asChild>
         {/* DESIGN.md 9.1: 16px in sm, md and lg controls, 20px in xl. */}
         <IconSelector size={size === "xl" ? 20 : 16} />

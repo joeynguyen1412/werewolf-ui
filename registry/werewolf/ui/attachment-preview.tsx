@@ -174,4 +174,5 @@ function AttachmentPreview({
   )
 }
 
-export { AttachmentPreview }
+// iconFor is shared with FileUpload, which lays out the same tile with a retry button and an uploaded mark.
+export { AttachmentPreview, iconFor as attachmentPreviewIconFor }

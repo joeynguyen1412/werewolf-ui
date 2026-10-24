@@ -59,35 +59,35 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 | --- | --- | --- | --- |
 | **Input** | `leadingIcon`, `trailingIcon` | Done | Decorative. With an icon, a group wrapper draws the field box; the input's focus ring, disabled look and danger border show on it through `:has()`. A press on the icon focuses the input. |
 | | `leadingText`, `trailingText` | Done | Fixed text such as `https://`, `USD`, `kg`: a sunken segment edge to edge in the group, split by a `border-border` line; the input is described by it. Not named `prefix`: that is an existing HTML attribute. |
-| | `clearable` + `onClear` | P2 | A clear button when there is a value; Escape clears a search field. Named button ("Clear search"). |
-| | `showPasswordToggle` | P2 | `type="password"` only. Button with `aria-pressed`, label "Show password". |
-| | `loading` | P2 | Spinner at the end while a value is checked or searched. Needs Spinner. |
-| | `invalid` | P2 | Sets `aria-invalid`. Same on every form control. |
-| | `InputGroup`, `InputGroupAddon`, `InputGroupButton` | P2 | Compound for real controls inside the field (a button, a Kbd hint). The icon props stay decorative. |
+| | `clearable` + `onClear` | Done | A clear button (`clearLabel`, default "Clear") while there is a value; it refocuses the input. Escape clears a `type="search"` field. |
+| | `showPasswordToggle` | Done | `type="password"` only (ignored on other types). Toggle with `aria-pressed`, `showPasswordLabel` default "Show password". |
+| | `loading` | Done | Spinner sm at the end and `aria-busy`; `loadingLabel` names it. |
+| | `invalid` | Done | Sets `aria-invalid`. Also on Textarea, Checkbox, Combobox and Tokenizer. |
+| | `InputGroup`, `InputGroupAddon`, `InputGroupButton` | Done | The group draws the box; an Input inside draws none. InputGroupButton is a 24px ghost button with a target-min hit area. |
 | | `type`: `date`, `time`, `file` | P3 | Native pickers need their own styling review. |
 | **Button** | `variant="ghost"` | Done | No fill or border until hover; neutral overlays. |
 | | `iconOnly` | Done | Square; the type requires `aria-label`. |
-| | `variant="soft"` | P2 | `accent-muted` + `text-on-muted`. For a strong but not main action. |
-| | `loading` + `loadingText` | P2 | Keeps the width, swaps the leading icon for Spinner, sets `aria-busy`, blocks clicks. Needs Spinner. |
-| | `leadingIcon`, `trailingIcon` | P2 | Alias for an icon child, so the icon size always matches the button size. Spec picks one as the way to write it. |
-| | `variant="link"` | P3 | Text-only action inside running text. |
-| | `fullWidth` | P3 | `className="w-full"` works today. |
+| | `variant="soft"` | Done | `bg-accent-muted` + `text-text-on-muted`, neutral overlays. |
+| | `loading` + `loadingText` | Done | Spinner replaces `leadingIcon`, or sits over the hidden label. `aria-busy`, presses ignored, not `disabled`. Not with `asChild`. |
+| | `leadingIcon`, `trailingIcon` | Done | The spec names `leadingIcon` as the way to write a button icon. Works with `asChild`. |
+| | `variant="link"` | Done | Underlined `text-accent`, no height or padding of its own. |
+| | `fullWidth` | Done | `w-full`. |
 | **Select** | `SelectGroup`, `SelectLabel`, `SelectSeparator` | Done | Groups are labelled by their heading; the separator is decorative. |
 | | Spec: `required`, `open`, `defaultOpen`, `onOpenChange`, `dir` | Done | The primitive already supports them; now documented. |
 | | Item `leadingIcon`, `description` | P2 | Today's guideline says an option is one line of text; changing it is a design decision. |
-| | Trigger `leadingIcon`, `invalid` | P2 | A globe for language, a flag for country. |
-| | Content `position` (`item-aligned` \| `popper`), `side`, `align` | P3 | `item-aligned` is the current behavior. |
+| | Trigger `leadingIcon`, `invalid` | Done | 16px icon before the value (20px in xl), aria-hidden. `invalid` sets aria-invalid for the danger border. |
+| | Content `position` (`item-aligned` \| `popper`), `side`, `align` | Done | The primitive already passes them through; now documented with a popper example. |
 | **Tabs** | `TabsList fullWidth` | Done | Tabs share the width equally. |
-| | `orientation="vertical"` | P2 | Settings pages with a side list of sections. |
+| | `orientation="vertical"` | Done | The list stacks at the start, the bar moves to the end edge, Up and Down arrows move between tabs. |
 | | Overflow scroll for a long underline row | P2 | Behavior, no prop. |
-| | Example: a tab with a count (Badge) | P2 | Composition, no prop. |
-| | `activationMode` | P3 | The primitive supports `manual`; document when a panel is slow to render. |
+| | Example: a tab with a count (Badge) | Done | Example with `Badge size="sm"` after the label. |
+| | `activationMode` | Done | Documented with a manual example. |
 | **Badge** | `pink` | Done | Badge now has every category hue Token and Avatar have. |
-| | `dot` | P2 | A leading status dot on the `<hue>` solid. |
-| | `size` | P3 | `sm` \| `md`. |
+| | `dot` | Done | 6px decorative dot on the hue's solid, aria-hidden. |
+| | `size` | Done | `sm` 20px (like Token), `md` 24px default. |
 | **Token** | `onRemove` + `removeLabel` | Done | 16px remove button inside the 20px pill, `size-target-min` hit area. Tokenizer builds on it. |
 | | Leading `avatar` | Done | A solid Avatar passed as a node, drawn at 16px with 12px initials and pulled into the padding, so the token stays 20px tall. Hidden from screen readers: the label names the person. |
-| | `disabled` | P2 | With `onRemove`: the value stays, the button goes. |
+| | `disabled` | Done | Hides the remove button, keeps the value, sets data-disabled. |
 | | `selected` (filter chip) | Dropped | Decided (Joey, 2026-10-15): filter chips are a ToggleGroup variant `chip` (`aria-pressed`). Token stays a display element. |
 | **Card** | `variant` (`outline` \| `elevated` \| `sunken`) | Done | Done 2026-10-24: `outline` and `sunken` only; `elevated` removed after the design audit (page cards take no shadow). Sunken keeps `border-border`. |
 | | `size` (padding) | Done | Dense dashboards. Done 2026-10-24: `sm` uses spacing-lg on every part. |
@@ -170,7 +170,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `readOnly` | boolean | `false` | Done | Same look as default; no hover restyle |
 | `rows` | number? | `3` | Done | Native rows |
 | `resize` | `none` \| `vertical` \| `both` | `vertical` | Done | |
-| `invalid` | boolean | `false` | P2 | Sets `aria-invalid`. Works today through `aria-invalid` or a FieldError |
+| `invalid` | boolean | `false` | Done | Sets `aria-invalid` |
 | `autoResize` | boolean | `false` | P2 | Grows with the text between `minRows` and `maxRows`, then scrolls |
 | `minRows`, `maxRows` | number? | | P2 | With `autoResize` |
 | `maxLength` + `showCount` | | | Done | Count inside the field box at the bottom end; `countLabel` translates what a screen reader hears |
@@ -189,7 +189,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `disabled` | boolean | `false` | Done | |
 | `required` | boolean | `false` | Done | |
 | `name` / `value` | string? | | Done | Form; a hidden input submits `value` (default `on`) while the box is on |
-| `invalid` | boolean | `false` | P2 | Danger edge plus error text through Field |
+| `invalid` | boolean | `false` | Done | Sets `aria-invalid`; error text through Field |
 | `label`, `description` | node? | | Done | Label after the box (a press toggles it) and a second line under it, through `LabelRow` |
 | `size` | `sm` \| `md` | `md` | P3 | |
 | `CheckboxGroup` | `value[]`, `onValueChange`, `orientation` | | P2 | A labelled group (`fieldset` + `legend`) |
@@ -472,7 +472,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `placeholder` | string? | | Done | |
 | `emptyText` | string | | Done | When the filter has no hits; Writer supplies final copy |
 | `name` | string? | | Done | Form |
-| `invalid` | boolean | `false` | P2 | |
+| `invalid` | boolean | `false` | Done | Sets `aria-invalid` on the input |
 | `onSearchChange` | fn | | P2 | Async search; the app filters |
 | `loading` | boolean | `false` | P2 | Spinner and a polite "Loading" while results arrive |
 | `clearable` | boolean | `false` | P2 | |
@@ -502,7 +502,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `allowDuplicates` | boolean | `false` | P2 | |
 | `suggestions` | string[] | | P2 | Reuses the Combobox list |
 | `maxVisible` | number? | | P3 | "+3 more" after N tokens |
-| `invalid` | boolean | `false` | P2 | |
+| `invalid` | boolean | `false` | Done | Sets `aria-invalid` on the input |
 
 **Exports:** `Tokenizer`, a single root (Done). Each value is a `Token` with `onRemove`; Backspace in an empty input removes the last one, and focus moves to the input after a remove.
 
@@ -561,7 +561,7 @@ The seven requested components below are built in `feat/feedback-command-compone
 | **Link** | Underlined text links (dark `text-accent` equals `text-primary`, so links must be underlined) | `variant` (`default` \| `subtle`), `external`, `asChild`; always underlined (built, pending review) |
 | **NumberInput** | Quantities with step buttons | `min`, `max`, `step`, locale-aware `formatOptions`, controlled or uncontrolled value, accessible step buttons (implemented on `main`) |
 | **InputOTP** | One-time codes | `length`, `pattern`, `onComplete` |
-| **FileUpload** (dropzone) | Attachments | `accept`, `multiple`, `maxSize`, `onFilesChange` |
+| **FileUpload** (dropzone) | Attachments | `accept`, `multiple`, `maxSize`, `maxFiles`, `value` / `onValueChange`, `onFilesAdd`, `onRetry` (built 2026-10-24, pending review) |
 | **Command** (palette) | Search everything, run actions | inline Command and CommandDialog, search, groups, item actions, disabled results and shortcuts (built, pending review) |
 | **Image** | Joey asked (2026-10-09): images on the site and in apps must never show an empty box or pop in | `src`, `alt`, `placeholderSrc` (inline blurred data URL), `ratio`; the full image fades in once loaded, no fade under reduced motion (built, pending review) |
 | **HoverCard** | Preview of a linked user or item | `openDelay`, `closeDelay`, `side` (on main; expanded previews and examples pending review) |
@@ -601,7 +601,7 @@ Scope and order agreed in the team room. Plan only: each item ships as its own s
 | 1 | Foundation and mobile | NumberInput, Stepper (steps of a flow), Rating, ScrollArea, HoverCard, ContextMenu (reuses DropdownMenu items), BottomNav | DatePicker `mode="range"`; Sheet `side="bottom"` covers Drawer, plus `swipeToDismiss`; ActionSheet is DropdownMenu rendering as a bottom Sheet below md; safe area spacing, chart role aliases, z-index scale and panel widths (implemented in #159 and #160) |
 | 2 | SaaS dashboard | DataTrend (shipped in #169), then Chart (approved 2026-10-16, implementation pending review), FilterBar, Navbar (links only, no Menubar mode), ResizablePanels, Checklist, SortableList (reorder by drag and by keyboard). FilterBar, Navbar, ResizablePanels, Checklist and SortableList are built with draft specs, pending review (DECISIONS 2026-10-22) | Joey approves DataTrend first on 2026-10-16: metric label, value, optional leading icon and automatic tone from trend, composed inside Card and future chart demos. StatCard remains a composition; filter chips are a ToggleGroup variant `chip` (`aria-pressed`), not Token |
 | 3 | Checkout | InputOTP (one input, `autocomplete="one-time-code"`), PhoneInput, PaymentMethod | CardInput as a three-field pattern (`autocomplete` `cc-number`, `cc-exp`, `cc-csc`, each `inputmode="numeric"`); CouponInput as Input with a trailing action; AddressForm, OrderSummary, PriceTag as Field / Card / Metadata patterns, not components |
-| 4 | Chat and agent | MessageList (own PR, with tests), MessageBubble, Composer, AttachmentPreview, ConversationList (these five, plus MessageActions and EmojiPicker, are built with draft specs, pending review, DECISIONS 2026-10-23), CodeBlock (registry item, separate from the docs site's CodeBlock), Timeline (ordered events, such as the steps of an agent run), agent components (small primitives free, large components Pro; list not set) | TypingIndicator as part of MessageList (`role="status"`), not a Spinner variant; Reaction picker as a Popover pattern |
+| 4 | Chat and agent | MessageList (own PR, with tests), MessageBubble, Composer, AttachmentPreview, ConversationList (these five, plus MessageActions and EmojiPicker, are built with draft specs, pending review, DECISIONS 2026-10-23), CodeBlock (registry item, separate from the docs site's CodeBlock; built 2026-10-24 with a draft spec, pending review), Timeline (ordered events, such as the steps of an agent run; built 2026-10-24 with a draft spec, pending review), agent components (small primitives free, large components Pro; list not set) | TypingIndicator as part of MessageList (`role="status"`), not a Spinner variant; Reaction picker as a Popover pattern |
 | 5 | Travel and booking | Carousel, TimeSlotPicker, SeatMap | GuestCounter is NumberInput; Listing card is a Card pattern |
 
 Patterns ship as documented examples (docs page plus a registry example), not new exports, so the API surface stays small.

@@ -10,6 +10,7 @@ import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
 import { EMOJI_CATEGORY_LABELS_VI, importsFor, sampleGroups, samplePhoto, sampleSteps, sampleTasks, sampleTaskValues, sampleUser, type SampleStep, type SampleTask } from "@/lib/example-scope"
 import { chartSampleSetup } from "@/lib/chart-samples"
+import { codeSampleSetup } from "@/lib/code-samples"
 
 export type Control =
   | {
@@ -254,6 +255,20 @@ function chartPreview(v: Values, lang: Lang): JsxNode {
     ...(type === "area" ? { stack: String(v.stack || "none") } : {}),
     ...(type === "bar" ? { orientation: String(v.orientation || "vertical"), layout: String(v.layout || "grouped"), compact: v.compact === true } : {}),
   })
+}
+
+const VI_FILE_UPLOAD_LABELS = {
+  prompt: "Thả tệp vào đây hoặc {browse}",
+  browse: "Chọn tệp",
+  list: "Tệp",
+  remove: "Gỡ {name}",
+  retry: "Thử lại {name}",
+  uploading: "Đang tải lên {name}",
+  done: "Đã tải lên",
+  tooLarge: "Lớn hơn {size}",
+  wrongType: "Loại tệp không được chấp nhận",
+  tooMany: "Bạn có thể thêm tối đa {max} tệp",
+  rejected: "{name}, {error}",
 }
 
 const TEMPLATES: Record<string, Template> = {
@@ -1126,6 +1141,47 @@ const TEMPLATES: Record<string, Template> = {
     content: [],
     build: (spec, v) => [el("Spinner", { ...propAttrs(spec, v, ["label"]), label: "Loading" })],
   },
+  timeline: {
+    // marker picks a dot, an icon or an avatar for every event; descriptions adds a line under each title.
+    content: [choice("marker", ["dot", "icon", "avatar"], "icon"), toggle("descriptions", true)],
+    build: (spec, v, lang) => {
+      const vi = lang === "vi"
+      const size = String(v.size || "md")
+      const events: [string, string, string, string, string, string][] = [
+        ["success", "IconSearch", vi ? "Đã tìm trong tài liệu" : "Searched the docs", "10:42", vi ? "Tìm thấy 4 trang về token." : "Found 4 pages about tokens.", "LT"],
+        ["success", "IconFileText", vi ? "Đã đọc tokens.css" : "Read tokens.css", "10:43", vi ? "312 dòng, 48 token màu." : "312 lines, 48 color tokens.", "AP"],
+        ["info", "IconLoader2", vi ? "Đang viết câu trả lời" : "Writing the answer", "10:43", vi ? "Bước hiện tại." : "The current step.", "M"],
+      ]
+      const colors = ["blue", "green", "purple"]
+      return [el("Timeline", {
+        ...propAttrs(spec, v, ["statusLabels"]),
+        ...(vi ? { statusLabels: { success: "xong", warning: "cần chú ý", danger: "thất bại", info: "đang chạy" } } : {}),
+      }, ...events.map(([status, icon, title, time, description, initials], i) => el("TimelineItem", {
+        status,
+        ...(v.marker === "icon" ? { icon: el(icon, {}) } : {}),
+        ...(v.marker === "avatar" ? { avatar: el("Avatar", { alt: "", color: colors[i], size: size === "md" ? undefined : size }, initials) } : {}),
+        title,
+        time,
+        dateTime: `2026-10-24T${time}`,
+        ...(v.descriptions === true ? { description } : {}),
+        ...(i === 2 ? { current: true } : {}),
+      })))]
+    },
+  },
+  "file-upload": {
+    // files lists sample uploads (one done, one uploading, one failed) under the dropzone.
+    content: [toggle("files", true), toggle("limits", true)],
+    build: (spec, v, lang) => {
+      const vi = lang === "vi"
+      return [el("FileUpload", {
+        ...propAttrs(spec, v, ["labels", "error"]),
+        ...(vi ? { labels: { ...VI_FILE_UPLOAD_LABELS } } : {}),
+        ...(v.invalid === true ? { error: vi ? "Thêm ít nhất một tệp" : "Add at least one file" } : {}),
+        ...(v.limits === true ? { hint: vi ? "PNG, JPG hoặc PDF, tối đa 25 MB" : "PNG, JPG or PDF, up to 25 MB" } : {}),
+        ...(v.files === true ? { defaultValue: { ref: "sampleUploads" }, onRetry: { ref: "retryUpload" } } : {}),
+      })]
+    },
+  },
   stepper: {
     // icons and descriptions pick one of the sample checkout flows in example-scope; the code under it declares it.
     content: [toggle("icons", false), toggle("descriptions", false)],
@@ -1396,6 +1452,16 @@ const TEMPLATES: Record<string, Template> = {
       })]
     },
   },
+  "code-block": {
+    content: [choice("sample", ["codeSampleTsx", "codeSampleCss", "codeSampleJson", "codeSampleLong"], "codeSampleTsx")],
+    propDefaults: { filename: "app/page.tsx", language: "tsx", showLineNumbers: true },
+    build: (spec, v) => {
+      return [el("CodeBlock", {
+        ...propAttrs(spec, v, ["code", "highlightLines"]),
+        code: { ref: String(v.sample || "codeSampleTsx") },
+      })]
+    },
+  },
   "conversation-list": {
     // The first row is the open conversation; unread sets the count on the second one.
     content: [toggle("avatars", true)],
@@ -1643,6 +1709,8 @@ export const hasPreview = (name: string) => name in TEMPLATES
 // - colSpan: the preview table has no cell to span.
 // required stays on Field and Label, which show it with a marker; input type stays (password and number look different).
 export const PANEL_HIDDEN: Record<string, Set<string>> = {
+  "file-upload": new Set(["value", "defaultValue", "onValueChange", "onFilesAdd", "onRemove", "onRetry", "accept", "maxSize", "maxFiles", "name", "inputId", "formatSize", "labels", "error", "hint"]),
+  timeline: new Set(["status", "icon", "avatar", "title", "time", "dateTime", "description", "current", "statusLabels"]),
   chart: new Set(["formatValue", "formatX", "hiddenSeries", "defaultHiddenSeries", "onHiddenSeriesChange", "domain", "range", "marker", "columns", "thresholds", "labels"]),
   "context-menu": new Set(["asChild", "modal", "destructive", "inset", "shortcut", "value"]),
   "hover-card": new Set(["asChild", "defaultOpen", "open"]),
@@ -1662,6 +1730,7 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   "emoji-picker": new Set(["autoFocus"]),
   composer: new Set(["value", "defaultValue", "name", "autoFocus", "submitOnEnter", "canSubmit"]),
   "attachment-preview": new Set(["src", "href"]),
+  "code-block": new Set(["code", "wrap", "onWrapChange", "onCopy", "startLine", "maxHeight", "labels"]),
   "conversation-list": new Set(["dateTime", "active", "href", "asChild"]),
   avatar: new Set(["alt"]),
   breadcrumb: new Set(["asChild"]),
@@ -1781,6 +1850,8 @@ const HIDDEN_ENUMS: Record<string, Set<string>> = {
   "date-picker": new Set(["weekStartsOn", "mode", "captionLayout"]),
   // Each chart form, and area stack and bar direction, already appears under Examples.
   chart: new Set(["type", "stack", "orientation", "layout"]),
+  // Placement only moves the closed popup; the trigger looks the same.
+  select: new Set(["position", "side", "align"]),
 }
 
 /** Enum props shown in the Variants section, in spec order. Needs a preview template to render them. */
@@ -1923,7 +1994,7 @@ export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
     ...(roots.has("viLocale") ? ['import { vi as viLocale } from "react-day-picker/locale"'] : []),
     ...(roots.has("emojiCategoriesVi") ? ['import { EMOJI_CATEGORIES } from "@/lib/emoji-data"'] : []),
     ...(usesState ? [roots.has("destination") ? 'import { useState, type MouseEvent } from "react"' : 'import { useState } from "react"'] : []),
-    ...importsFor([...namesIn(tree), ...stepIcons, ...taskButtons, ...(roots.has("typingPeople") ? ["Avatar"] : [])]), "", ...chartSampleSetup(roots), ...(setup.length ? [...setup, ""] : []), printJsx(tree),
+    ...importsFor([...namesIn(tree), ...stepIcons, ...taskButtons, ...(roots.has("typingPeople") ? ["Avatar"] : [])]), "", ...chartSampleSetup(roots), ...codeSampleSetup(roots), ...(setup.length ? [...setup, ""] : []), printJsx(tree),
   ].join("\n")
   return localizeCode(source, lang)
 }

@@ -102,6 +102,8 @@ type ComboboxProps = Omit<React.ComponentProps<"input">, "value" | "defaultValue
     onOpenChange?: (open: boolean) => void
     /** What the list says when the text matches no option: "No country found." */
     emptyText: string
+    /** Sets aria-invalid, which draws the danger border. Pair it with error text linked through aria-describedby. */
+    invalid?: boolean
     /** ComboboxItem and ComboboxGroup elements. */
     children: React.ReactNode
   }
@@ -116,6 +118,8 @@ function Combobox({
   defaultOpen = false,
   onOpenChange,
   emptyText,
+  invalid = false,
+  "aria-invalid": ariaInvalid,
   name,
   disabled = false,
   children,
@@ -282,6 +286,7 @@ function Combobox({
               }
             }}
             {...props}
+            aria-invalid={invalid ? true : ariaInvalid}
           />
           <IconChevronDown size={size === "xl" ? 20 : 16} aria-hidden="true" />
           {name && <input type="hidden" name={name} value={value} />}

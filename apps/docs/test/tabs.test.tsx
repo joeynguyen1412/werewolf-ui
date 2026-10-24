@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 // Markup and token bindings, then keyboard behavior in jsdom. Checklist: WAI-ARIA APG tabs pattern, automatic activation.
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -222,6 +224,15 @@ const UNBOUND_ON_PURPOSE: Record<string, string> = {
   "after:h-0.5": "no token sets the thickness of a selection bar; 2px from the numeric size scale",
   "h-0.5": "the indicator's bar, the same 2px as the mark",
   "data-pending:duration-medium": "pending is a prop, not a spec state; the dim keeps duration-medium while the panel fades in faster",
+  "data-[orientation=vertical]:h-auto": "a vertical list or bar grows with its tabs instead of one row's height",
+  "data-[orientation=vertical]:after:h-auto": "the vertical selection bar runs the tab's height",
+  "data-[orientation=vertical]:border-b-0": "the underline list moves its rule from the bottom edge to the end edge",
+  "data-[orientation=vertical]:border-e": "the underline list's rule on the end edge, the same border as the bottom one",
+  "data-[orientation=vertical]:pb-0": "no room under the list for a bottom bar when it is vertical",
+  "data-[orientation=vertical]:h-element-sm": "a stacked tab keeps the row height of its size",
+  "data-[orientation=vertical]:h-element-md": "a stacked tab keeps the row height of its size",
+  "data-[orientation=vertical]:h-element-lg": "a stacked tab keeps the row height of its size",
+  "data-[orientation=vertical]:h-element-xl": "a stacked tab keeps the row height of its size",
 }
 
 describe("Tabs matches components/tabs.spec.json", () => {
@@ -454,5 +465,53 @@ describe("Tabs indicator", () => {
     await mount(<Sections />)
     expect(indicator()).toBeNull()
     expect(document.querySelector('[role="tablist"]')!.hasAttribute("data-indicator")).toBe(false)
+  })
+})
+
+describe("Tabs P2 props", () => {
+  test("the vertical bar sits on the logical end edge, with no physical left or right", () => {
+    const src = readFileSync(join(process.cwd(), "../../registry/werewolf/ui/tabs.tsx"), "utf8")
+    const line = src.split("\n").find((l: string) => l.startsWith("const tabsIndicatorVerticalClassName"))!
+    expect(line).toContain("-end-px")
+    expect(line).not.toMatch(/right-|left-|rtl:/)
+  })
+
+  const vertical = (variant: Variant) =>
+    renderToStaticMarkup(
+      <Tabs defaultValue="a" orientation="vertical">
+        <TabsList aria-label="Settings" variant={variant}>
+          <TabsTrigger value="a">A</TabsTrigger>
+          <TabsTrigger value="b">B</TabsTrigger>
+        </TabsList>
+        <TabsContent value="a">Panel A</TabsContent>
+      </Tabs>
+    )
+
+  test("orientation vertical marks the list for assistive tech and lays the root out in a row", () => {
+    const markup = vertical("underline")
+    expect(markup).toContain('aria-orientation="vertical"')
+    expect(split(tabsRootClassName)).toContain("data-[orientation=vertical]:flex-row")
+    expect(classesOf(markup, "tabs-list").has("data-[orientation=vertical]:flex-col")).toBe(true)
+  })
+
+  test("vertical underline moves the baseline and the fallback mark to the end edge", () => {
+    const list = split(tabsListVariants({ variant: "underline" }))
+    expect(list).toContain("data-[orientation=vertical]:border-e")
+    expect(list).toContain("data-[orientation=vertical]:border-b-0")
+    const trigger = split(tabsTriggerVariants({ variant: "underline" }))
+    expect(trigger).toContain("data-[orientation=vertical]:after:-end-xs")
+    expect(trigger).toContain("data-[orientation=vertical]:after:w-0.5")
+  })
+
+  test("vertical tabs keep the size's element height", () => {
+    for (const size of sizes) {
+      expect(split(tabsTriggerVariants({ size }))).toContain(`data-[orientation=vertical]:h-element-${size}`)
+    }
+  })
+
+  test("activationMode and orientation are documented on Tabs", () => {
+    const props = tabsSpec.props
+    expect(props.orientation.values).toEqual(["horizontal", "vertical"])
+    expect(props.activationMode.values).toEqual(["automatic", "manual"])
   })
 })

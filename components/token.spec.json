@@ -8,8 +8,14 @@
   "a11y": {
     "role": "generic",
     "keyboard": [
-      { "keys": "Tab", "action": "With onRemove: moves focus to the remove button and shows the focus ring." },
-      { "keys": "Enter, Space", "action": "With onRemove: removes the token." }
+      {
+        "keys": "Tab",
+        "action": "With onRemove: moves focus to the remove button and shows the focus ring."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "With onRemove: removes the token."
+      }
     ],
     "notes": [
       "Token itself is not interactive. To make a token copyable, wrap it in a button and give the button the label.",
@@ -32,17 +38,7 @@
   "props": {
     "color": {
       "type": "enum",
-      "values": [
-        "pink",
-        "red",
-        "orange",
-        "yellow",
-        "green",
-        "teal",
-        "blue",
-        "purple",
-        "gray"
-      ],
+      "values": ["pink", "red", "orange", "yellow", "green", "teal", "blue", "purple", "gray"],
       "default": "pink",
       "description": "Soft pair: background-<hue> with text-<hue>. Never the solid. pink is the default so tokens stand apart from status badges."
     },
@@ -61,6 +57,11 @@
     "removeLabel": {
       "type": "string",
       "description": "Accessible name of the remove button, with the value in it: Remove spacing-md. Required with onRemove."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "The value stays but can no longer be removed: hides the remove button, sets data-disabled and aria-disabled, and draws the pill in background-disabled and text-disabled."
     }
   },
   "slots": {
@@ -72,12 +73,7 @@
       "description": "Optional leading icon. Use either an icon or a swatch, not both."
     }
   },
-  "states": [
-    "default",
-    "hover",
-    "pressed",
-    "focus-visible"
-  ],
+  "states": ["default", "hover", "pressed", "focus-visible"],
   "tokens": {
     "base": {
       "root": {
@@ -99,11 +95,23 @@
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
-      "hitArea": { "min-height": "size-target-min", "min-width": "size-target-min" }
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      }
     },
     "states": {
-      "hover": { "remove": { "overlay": "color-overlay-hover" } },
-      "pressed": { "remove": { "overlay": "color-overlay-pressed", "scale": "scale-pressed" } },
+      "hover": {
+        "remove": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "remove": {
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
+        }
+      },
       "focus-visible": {
         "remove": {
           "outline-color": "color-focus-ring",
@@ -236,6 +244,11 @@
       "title": "With avatar",
       "description": "A recipient the user picked. The token names the person, so the avatar's alt is empty.",
       "code": "<Token\n  color=\"gray\"\n  avatar={<Avatar variant=\"solid\" color=\"blue\" alt=\"\">A</Avatar>}\n  onRemove={removeToken}\n  removeLabel=\"Remove ada@example.com\"\n>\n  ada@example.com\n</Token>"
+    },
+    {
+      "title": "Disabled",
+      "description": "The remove button is gone; the value stays.",
+      "code": "<Token color=\"blue\" disabled onRemove={removeToken} removeLabel=\"Remove design\">design</Token>"
     }
   ]
 }

@@ -10,6 +10,7 @@ import badgeSpec from "@/specs/badge.spec.json"
 import breadcrumbSpec from "@/specs/breadcrumb.spec.json"
 import bottomNavSpec from "@/specs/bottom-nav.spec.json"
 import attachmentPreviewSpec from "@/specs/attachment-preview.spec.json"
+import codeBlockSpec from "@/specs/code-block.spec.json"
 import buttonSpec from "@/specs/button.spec.json"
 import calendarSpec from "@/specs/calendar.spec.json"
 import cardSpec from "@/specs/card.spec.json"
@@ -56,9 +57,11 @@ import separatorSpec from "@/specs/separator.spec.json"
 import sheetSpec from "@/specs/sheet.spec.json"
 import sidebarSpec from "@/specs/sidebar.spec.json"
 import skeletonSpec from "@/specs/skeleton.spec.json"
+import fileUploadSpec from "@/specs/file-upload.spec.json"
 import sliderSpec from "@/specs/slider.spec.json"
 import sortableListSpec from "@/specs/sortable-list.spec.json"
 import spinnerSpec from "@/specs/spinner.spec.json"
+import timelineSpec from "@/specs/timeline.spec.json"
 import stepperSpec from "@/specs/stepper.spec.json"
 import switchSpec from "@/specs/switch.spec.json"
 import tableSpec from "@/specs/table.spec.json"
@@ -81,6 +84,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   breadcrumb: breadcrumbSpec as ComponentSpec,
   "bottom-nav": bottomNavSpec as ComponentSpec,
   "attachment-preview": attachmentPreviewSpec as ComponentSpec,
+  "code-block": codeBlockSpec as ComponentSpec,
   button: buttonSpec as ComponentSpec,
   calendar: calendarSpec as ComponentSpec,
   card: cardSpec as ComponentSpec,
@@ -129,9 +133,11 @@ export const SPECS: Record<string, ComponentSpec> = {
   sidebar: sidebarSpec as ComponentSpec,
   skeleton: skeletonSpec as ComponentSpec,
   slider: sliderSpec as ComponentSpec,
+  "file-upload": fileUploadSpec as ComponentSpec,
   "sortable-list": sortableListSpec as ComponentSpec,
   spinner: spinnerSpec as ComponentSpec,
   stepper: stepperSpec as ComponentSpec,
+  timeline: timelineSpec as ComponentSpec,
   switch: switchSpec as ComponentSpec,
   table: tableSpec as ComponentSpec,
   tabs: tabsSpec as ComponentSpec,
