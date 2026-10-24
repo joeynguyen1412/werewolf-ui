@@ -382,7 +382,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `aria-label` / `aria-labelledby`, `thumbLabels` | string, string[] | | Done | The type requires a name, which every thumb takes; `thumbLabels` names each thumb of a range |
 | `name` | string? | | Done | Form; the primitive already submits it, so it is documented with P1 |
 | `size` | `sm` \| `md` | `md` | P2 | Track and thumb |
-| `showValue` + `formatValue` | | | P2 | Value above the thumb while dragging, and as `aria-valuetext` |
+| `showValue` + `formatValue` | boolean, fn | `true` | Done | Value in a tooltip over the thumb while dragging or on keyboard focus; `formatValue` also sets `aria-valuetext` |
 | `marks` | `{ value, label? }[]` | | P2 | Ticks under the track |
 | `minStepsBetweenThumbs` | number | `0` | P3 | Range sliders |
 
