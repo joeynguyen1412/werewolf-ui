@@ -247,10 +247,58 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
-## Pending for the next alpha
+## Release 0.1.0-alpha.2 (pending publication)
 
-These radius changes are pending: no published release has them yet. They
-change the radius tokens a project gets from its seed.
+`werewolf-ui@0.1.0-alpha.1` is published on 2026-10-16 (dist tags `latest`
+and `alpha`). Its catalog has 53 components; every component added to the
+registry after it returns `WW_COMPONENT` from `add`. Joey asks on 2026-10-24
+for a new release. `0.1.0-alpha.2` is bumped in a reviewed change and is not
+published until Joey approves the stage.
+
+Changelog against `0.1.0-alpha.1` (from the packed `data/manifest.json` of
+both versions and the commits to `packages/` since):
+
+- 20 more components in the catalog: AttachmentPreview, AvatarStack,
+  ButtonGroup, Chart, Checklist, CodeBlock, Composer, ConversationList,
+  EmojiPicker, FileUpload, FilterBar, GroupAvatar, MessageActions,
+  MessageBubble, MessageList, Navbar, OtpInput, ResizablePanels, SortableList
+  and Timeline (73 components in all).
+- Nine chart tokens: `color-background-chart-1` to `-8` and
+  `color-border-chart-marker`. The seed format is unchanged.
+- Updated components on the same names (raised form fields, quieter Button
+  secondary and ghost, inset Sidebar layout, more props for Input, Button,
+  Select, Tabs, Badge, Token, Card, Dialog, AlertDialog and Avatar, Slider
+  value tooltip). `add` reports a conflict for an installed file that
+  differs, so existing apps keep their copy until they pass `--overwrite`.
+- Updated design skill rules (inset app layout and the other rule changes
+  since 2026-10-17).
+- `get_component` and the catalog carry dependency counts per component.
+- `add` passes `--no-audit` and `--no-fund` to npm.
+- `docs` prints URLs on `https://www.werewolf-ui.dev`; alpha.1 printed
+  `werewolf-ui.vercel.app`, which keeps working.
+- The packed README no longer says the package is unpublished.
+
+Publish it with the [publication procedure](#publication-procedure): the
+trusted publisher from the first release still exists, so skip step 2.
+
+1. Merge the version bump. Actions, **Publish**, Run workflow on `main` with
+   version `0.1.0-alpha.2` and `dry_run` checked. Wait for green.
+2. Run it again with `dry_run` unchecked.
+3. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+4. Check `npm view werewolf-ui dist-tags`. If `latest` still points to
+   `0.1.0-alpha.1`, run `npm dist-tag add werewolf-ui@0.1.0-alpha.2 latest`
+   after a clean install check.
+5. Update `apps/docs/lib/docs/release.ts` (version, date, catalog) so the docs
+   pin and describe the new version.
+
+## Radius presets (shipped in 0.1.0-alpha.1)
+
+These radius changes were listed here as pending; the published
+`0.1.0-alpha.1` already has them (checked in its packed `dist/core.mjs` on
+2026-10-24). They change the radius tokens a project gets from its seed.
 
 - `radius-base` accepts a new preset, `round`: `radius-inner` 6px,
   `radius-element` 12px, `radius-container` 16px and `radius-page` 20px.
