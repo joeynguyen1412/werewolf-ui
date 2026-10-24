@@ -110,6 +110,8 @@ type TextareaProps = React.ComponentProps<"textarea"> &
   VariantProps<typeof textareaCva> & {
     /** Shows the number of characters typed, out of maxLength when it is set ("34 / 160"), at the bottom end of the field. */
     showCount?: boolean;
+    /** Sets aria-invalid, which draws the danger border. Pair it with error text linked through aria-describedby. */
+    invalid?: boolean;
     /** What a screen reader hears near the limit, for a translated page. Defaults to "12 characters left". */
     countLabel?: (remaining: number) => string;
   };
@@ -129,6 +131,8 @@ function Textarea({
   rows = 3,
   showCount = false,
   countLabel = defaultCountLabel,
+  invalid = false,
+  "aria-invalid": ariaInvalid,
   maxLength,
   value,
   defaultValue,
@@ -169,6 +173,7 @@ function Textarea({
     value,
     defaultValue,
     ...props,
+    "aria-invalid": invalid ? true : ariaInvalid,
   };
 
   if (!showCount) {

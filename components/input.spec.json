@@ -8,8 +8,18 @@
   "a11y": {
     "role": "textbox",
     "keyboard": [
-      { "keys": "Tab", "action": "Moves focus to the input and shows the focus ring." },
-      { "keys": "Any printable key", "action": "Inserts text at the caret." }
+      {
+        "keys": "Tab",
+        "action": "Moves focus to the input and shows the focus ring."
+      },
+      {
+        "keys": "Any printable key",
+        "action": "Inserts text at the caret."
+      },
+      {
+        "keys": "Escape",
+        "action": "In a clearable search field, clears the value and keeps focus."
+      }
     ],
     "notes": [
       "Pair with a visible label (htmlFor / id). Placeholder alone is not a label.",
@@ -18,7 +28,9 @@
       "Invalid uses aria-invalid=\"true\" plus visible error text in color-text-danger linked with aria-describedby.",
       "font-size-input is 14px on mouse and 16px on touch so iOS Safari does not zoom the page on focus.",
       "leadingIcon and trailingIcon are decorative (aria-hidden). The label and the text carry the meaning, so a screen reader hears the same field with or without them.",
-      "A press on an icon or the padding of the group focuses the input, like a press on the field itself."
+      "A press on an icon or the padding of the group focuses the input, like a press on the field itself.",
+      "The clear button, the show-password toggle and InputGroupButton are real buttons in the tab order after the input, each with a name. The show-password toggle keeps its name and reports its state with aria-pressed.",
+      "loading sets aria-busy on the input and the Spinner has role status with its own label, so the wait is announced."
     ]
   },
   "anatomy": {
@@ -26,7 +38,9 @@
     "placeholder": "Hint text shown when the value is empty. Colored with text-secondary, so it reaches 4.5:1 on the raised fill.",
     "group": "The field box when an icon or fixed text is set: a wrapper with the same fill, border, radius and height as the input alone. It shows the input's focus, disabled look and danger border through :has(). className lands here.",
     "groupIcon": "The leading or trailing icon inside the group. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1). Decorative.",
-    "addon": "The leadingText or trailingText segment: sunken fill, text-secondary, a border-border line on the side that faces the value, edge to edge in the group."
+    "addon": "The leadingText or trailingText segment: sunken fill, text-secondary, a border-border line on the side that faces the value, edge to edge in the group.",
+    "groupButton": "A clear button, the show-password toggle or an InputGroupButton inside the group: a 24px ghost button on radius-inner with a ::before hit area of size-target-min. Icon 16px, 20px in xl.",
+    "groupAddon": "InputGroupAddon: a real control or a hint such as a Kbd next to the input inside an InputGroup. Not hidden from screen readers."
   },
   "props": {
     "size": {
@@ -58,7 +72,7 @@
     },
     "trailingIcon": {
       "type": "node",
-      "description": "Decorative Tabler icon after the text, such as a lock on a readonly value. Same size rule as leadingIcon. Not for buttons: a clear or show-password button is planned as its own prop."
+      "description": "Decorative Tabler icon after the text, such as a lock on a readonly value. Same size rule as leadingIcon. Not for buttons: use clearable, showPasswordToggle or an InputGroupButton."
     },
     "leadingText": {
       "type": "node",
@@ -67,10 +81,51 @@
     "trailingText": {
       "type": "node",
       "description": "Fixed text joined to the end of the field, such as a unit (kg, %) or a domain (.com). Same look and reading as leadingText."
+    },
+    "invalid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Sets aria-invalid, which draws the danger border. Pair it with error text in color-text-danger linked through aria-describedby."
+    },
+    "clearable": {
+      "type": "boolean",
+      "default": false,
+      "description": "A clear button at the end while the field has a value. It empties the field, calls onClear and puts focus back in the input. In a search field Escape clears too."
+    },
+    "onClear": {
+      "type": "function",
+      "description": "Called after the clear button, or Escape in a search field, empties the field. onChange fires first, so a controlled value is already empty."
+    },
+    "clearLabel": {
+      "type": "string",
+      "default": "Clear",
+      "description": "Name of the clear button, such as Clear search, for a translated page."
+    },
+    "showPasswordToggle": {
+      "type": "boolean",
+      "default": false,
+      "description": "With type password only: a toggle button at the end that shows the password as text. Its name stays the same and aria-pressed says whether the password is shown."
+    },
+    "showPasswordLabel": {
+      "type": "string",
+      "default": "Show password",
+      "description": "Name of the show-password toggle, for a translated page."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "description": "A small Spinner at the end while the value is checked or searched. Sets aria-busy on the input; the field stays editable."
+    },
+    "loadingLabel": {
+      "type": "string",
+      "default": "Loading",
+      "description": "What the spinner says to a screen reader, such as Checking name."
     }
   },
   "slots": {
-    "value": { "description": "Controlled or uncontrolled text value." }
+    "value": {
+      "description": "Controlled or uncontrolled text value."
+    }
   },
   "states": ["default", "focus-visible", "disabled", "invalid", "hover"],
   "tokens": {
@@ -87,7 +142,9 @@
         "transition-timing-function": "ease-standard",
         "box-shadow": "shadow-low"
       },
-      "placeholder": { "color": "color-text-secondary" },
+      "placeholder": {
+        "color": "color-text-secondary"
+      },
       "group": {
         "background-color": "color-background-raised",
         "border-color": "color-border-strong",
@@ -100,7 +157,9 @@
         "transition-timing-function": "ease-standard",
         "box-shadow": "shadow-low"
       },
-      "groupIcon": { "color": "color-icon-secondary" },
+      "groupIcon": {
+        "color": "color-icon-secondary"
+      },
       "addon": {
         "background-color": "color-background-sunken",
         "color": "color-text-secondary",
@@ -114,29 +173,57 @@
     "variants": {
       "size": {
         "sm": {
-          "root": { "height": "size-element-sm", "padding-inline": "spacing-md" },
-          "group": { "height": "size-element-sm", "padding-inline": "spacing-md", "gap": "spacing-xs" },
+          "root": {
+            "height": "size-element-sm",
+            "padding-inline": "spacing-md"
+          },
+          "group": {
+            "height": "size-element-sm",
+            "padding-inline": "spacing-md",
+            "gap": "spacing-xs"
+          },
           "addon": {
             "padding-inline": "spacing-sm"
           }
         },
         "md": {
-          "root": { "height": "size-element-md", "padding-inline": "spacing-md" },
-          "group": { "height": "size-element-md", "padding-inline": "spacing-md", "gap": "spacing-sm" },
+          "root": {
+            "height": "size-element-md",
+            "padding-inline": "spacing-md"
+          },
+          "group": {
+            "height": "size-element-md",
+            "padding-inline": "spacing-md",
+            "gap": "spacing-sm"
+          },
           "addon": {
             "padding-inline": "spacing-sm"
           }
         },
         "lg": {
-          "root": { "height": "size-element-lg", "padding-inline": "spacing-md" },
-          "group": { "height": "size-element-lg", "padding-inline": "spacing-md", "gap": "spacing-sm" },
+          "root": {
+            "height": "size-element-lg",
+            "padding-inline": "spacing-md"
+          },
+          "group": {
+            "height": "size-element-lg",
+            "padding-inline": "spacing-md",
+            "gap": "spacing-sm"
+          },
           "addon": {
             "padding-inline": "spacing-md"
           }
         },
         "xl": {
-          "root": { "height": "size-element-xl", "padding-inline": "spacing-lg" },
-          "group": { "height": "size-element-xl", "padding-inline": "spacing-lg", "gap": "spacing-sm" },
+          "root": {
+            "height": "size-element-xl",
+            "padding-inline": "spacing-lg"
+          },
+          "group": {
+            "height": "size-element-xl",
+            "padding-inline": "spacing-lg",
+            "gap": "spacing-sm"
+          },
           "addon": {
             "padding-inline": "spacing-lg"
           }
@@ -163,11 +250,17 @@
           "color": "color-text-disabled",
           "border-color": "color-border-strong"
         },
-        "groupIcon": { "color": "color-icon-disabled" }
+        "groupIcon": {
+          "color": "color-icon-disabled"
+        }
       },
       "invalid": {
-        "root": { "border-color": "color-border-danger" },
-        "group": { "border-color": "color-border-danger" }
+        "root": {
+          "border-color": "color-border-danger"
+        },
+        "group": {
+          "border-color": "color-border-danger"
+        }
       },
       "hover": {
         "root": {
@@ -225,7 +318,23 @@
     },
     {
       "title": "Invalid",
-      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"signup-email\" className=\"text-sm text-text-primary\">Email</label>\n  <Input id=\"signup-email\" type=\"email\" aria-invalid=\"true\" aria-describedby=\"signup-email-error\" defaultValue=\"not-an-email\" />\n  <p id=\"signup-email-error\" className=\"text-sm text-text-danger\">Enter an email like you@example.com.</p>\n</div>"
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"signup-email\" className=\"text-sm text-text-primary\">Email</label>\n  <Input id=\"signup-email\" type=\"email\" invalid aria-describedby=\"signup-email-error\" defaultValue=\"not-an-email\" />\n  <p id=\"signup-email-error\" className=\"text-sm text-text-danger\">Enter an email like you@example.com.</p>\n</div>"
+    },
+    {
+      "title": "Clearable search",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"clear-search\" className=\"text-sm text-text-primary\">Search</label>\n  <Input id=\"clear-search\" type=\"search\" leadingIcon={<IconSearch size={16} />} clearable clearLabel=\"Clear search\" defaultValue=\"werewolf\" />\n</div>"
+    },
+    {
+      "title": "Show password",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"show-password\" className=\"text-sm text-text-primary\">Password</label>\n  <Input id=\"show-password\" type=\"password\" showPasswordToggle defaultValue=\"hunter22\" />\n</div>"
+    },
+    {
+      "title": "Loading",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"handle\" className=\"text-sm text-text-primary\">Username</label>\n  <Input id=\"handle\" loading loadingLabel=\"Checking username\" defaultValue=\"joey\" />\n</div>"
+    },
+    {
+      "title": "Input group",
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"invite-link\" className=\"text-sm text-text-primary\">Invite link</label>\n  <InputGroup>\n    <Input id=\"invite-link\" readOnly defaultValue=\"https://werewolf.dev/i/7f3k\" />\n    <InputGroupButton iconOnly aria-label=\"Copy link\">\n      <IconCopy size={16} aria-hidden=\"true\" />\n    </InputGroupButton>\n  </InputGroup>\n</div>"
     }
   ]
 }

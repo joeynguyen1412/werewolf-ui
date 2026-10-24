@@ -36,7 +36,10 @@ const checkboxIndicatorClassName = [
 ].join(" ")
 
 // A description is a second line under the label, so it comes only with one.
-type CheckboxProps = React.ComponentProps<typeof CheckboxPrimitive.Root> &
+type CheckboxProps = React.ComponentProps<typeof CheckboxPrimitive.Root> & {
+  /** Sets aria-invalid, which draws the danger border. Pair it with error text linked through aria-describedby. */
+  invalid?: boolean
+} &
   (
     | { label?: undefined; description?: undefined; requiredText?: undefined }
     | {
@@ -54,6 +57,8 @@ function Checkbox({
   label,
   description,
   requiredText,
+  invalid = false,
+  "aria-invalid": ariaInvalid,
   id: idProp,
   "aria-describedby": describedBy,
   ...props
@@ -68,6 +73,7 @@ function Checkbox({
       aria-describedby={[describedBy, description ? descriptionId : undefined].filter(Boolean).join(" ") || undefined}
       className={cn(checkboxClassName, !label && className)}
       {...props}
+      aria-invalid={invalid ? true : ariaInvalid}
     >
       <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" className={checkboxIndicatorClassName}>
         {/* The indicator shows on and partly on; the box's data-state picks the glyph. Icons as in a 16px control. */}

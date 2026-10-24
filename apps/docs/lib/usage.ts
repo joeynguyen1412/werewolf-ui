@@ -409,6 +409,39 @@ export const usage: Record<string, Usage> = {
       "A list of documents in a project. Use Table.",
     ],
   },
+  "code-block": {
+    when: [
+      "Show code to read or copy in docs, a setup guide or a changelog.",
+      "Point at the lines of a file that matter, with line numbers and highlighted lines.",
+    ],
+    whenNot: [
+      "A word or a short name inside a sentence. Use a code element in the text.",
+      "Code the reader edits. Use a code editor or a Textarea.",
+      "A long log that streams in. Use a scrolling log view.",
+    ],
+  },
+  timeline: {
+    when: [
+      "Show events in the order they happened, such as the steps of an agent run, a deploy or the history of an order.",
+      "An activity feed where each entry says who did what and when.",
+    ],
+    whenNot: [
+      "Steps of a flow the user moves through. Use Stepper.",
+      "A list of items with no order in time. Use a list or Table.",
+      "A single status. Use Badge or Alert.",
+    ],
+  },
+  "file-upload": {
+    when: [
+      "Let people add files to a form, a ticket or a project, by dragging them in or picking them.",
+      "Show each file's upload progress, and let a failed upload be retried or removed.",
+    ],
+    whenNot: [
+      "Attach files to a chat message. Use Composer with AttachmentPreview.",
+      "Show files already sent, as links. Use AttachmentPreview with href.",
+      "Pick one avatar that should be seen large. Show the image with a change Button.",
+    ],
+  },
   "conversation-list": {
     when: [
       "List the conversations beside a chat, with the last message, the time and unread counts.",

@@ -157,3 +157,7 @@ describe("Tokenizer matches components/tokenizer.spec.json", () => {
     }
   })
 })
+
+test("Tokenizer invalid sets aria-invalid on the input", () => {
+  expect(renderToStaticMarkup(<Tokenizer invalid aria-label="Tags" />)).toMatch(/<input[^>]*aria-invalid="true"/)
+})
