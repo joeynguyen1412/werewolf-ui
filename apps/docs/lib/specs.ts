@@ -56,6 +56,7 @@ import separatorSpec from "@/specs/separator.spec.json"
 import sheetSpec from "@/specs/sheet.spec.json"
 import sidebarSpec from "@/specs/sidebar.spec.json"
 import skeletonSpec from "@/specs/skeleton.spec.json"
+import fileUploadSpec from "@/specs/file-upload.spec.json"
 import sliderSpec from "@/specs/slider.spec.json"
 import sortableListSpec from "@/specs/sortable-list.spec.json"
 import spinnerSpec from "@/specs/spinner.spec.json"
@@ -129,6 +130,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   sidebar: sidebarSpec as ComponentSpec,
   skeleton: skeletonSpec as ComponentSpec,
   slider: sliderSpec as ComponentSpec,
+  "file-upload": fileUploadSpec as ComponentSpec,
   "sortable-list": sortableListSpec as ComponentSpec,
   spinner: spinnerSpec as ComponentSpec,
   stepper: stepperSpec as ComponentSpec,

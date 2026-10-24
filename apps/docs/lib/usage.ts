@@ -409,6 +409,17 @@ export const usage: Record<string, Usage> = {
       "A list of documents in a project. Use Table.",
     ],
   },
+  "file-upload": {
+    when: [
+      "Let people add files to a form, a ticket or a project, by dragging them in or picking them.",
+      "Show each file's upload progress, and let a failed upload be retried or removed.",
+    ],
+    whenNot: [
+      "Attach files to a chat message. Use Composer with AttachmentPreview.",
+      "Show files already sent, as links. Use AttachmentPreview with href.",
+      "Pick one avatar that should be seen large. Show the image with a change Button.",
+    ],
+  },
   "conversation-list": {
     when: [
       "List the conversations beside a chat, with the last message, the time and unread counts.",

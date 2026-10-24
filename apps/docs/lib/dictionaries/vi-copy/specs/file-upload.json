@@ -1,0 +1,115 @@
+{
+  "name": "file-upload",
+  "card": "Một vùng thả tệp quanh input tệp thật, với danh sách tệp, tiến độ tải lên, thử lại và nút gỡ.",
+  "description": "Chọn tệp bằng một vùng thả: kéo tệp vào, hoặc nhấp hay nhấn Enter trên nó để mở hộp chọn tệp. Tệp quá lớn hoặc sai loại bị từ chối kèm lý do. Các tệp đã chọn hiện bên dưới với tiến độ tải lên, dấu đã tải lên hoặc lỗi với nút thử lại, và nút gỡ mang tên từng tệp.",
+  "props": {
+    "value": "Các tệp, có kiểm soát. Mỗi mục có id, name, type, size, src, status (uploading, done hoặc error), progress và error.",
+    "defaultValue": "Các tệp ban đầu, không kiểm soát.",
+    "onValueChange": "Được gọi với cả danh sách sau khi tệp được thêm hoặc gỡ.",
+    "onFilesAdd": "Được gọi với các tệp mới được chấp nhận, để bắt đầu tải lên.",
+    "onRemove": "Được gọi khi nút gỡ được nhấn, trước khi danh sách đổi, để hủy lần tải lên.",
+    "onRetry": "Hiện nút thử lại trên các lần tải lên thất bại và được gọi khi nút được nhấn.",
+    "accept": "Loại tệp, như trên input, như image/*,.pdf. Tệp thả vào thuộc loại khác bị từ chối.",
+    "maxSize": "Tệp lớn nhất tính bằng byte. Tệp lớn hơn được liệt kê kèm lỗi.",
+    "maxFiles": "Số tệp tối đa trong danh sách. Tệp vượt quá không được thêm, và một thông báo nói điều đó.",
+    "multiple": "Cho phép nhiều hơn một tệp. Không có nó, tệp mới thế chỗ tệp cũ.",
+    "disabled": "Tắt vùng thả và các nút.",
+    "invalid": "Đánh dấu trường không hợp lệ, với viền danger. Dùng kèm error.",
+    "error": "Lý do trường không hợp lệ, hiện dưới vùng thả và được đọc cùng input.",
+    "hint": "Một dòng dưới lời nhắc, như loại tệp và giới hạn kích thước.",
+    "size": "Khoảng đệm, icon và chữ của vùng thả: sm cho bảng bên, lg cho trang chủ yếu là tải lên.",
+    "name": "Tên của input, để gửi form.",
+    "inputId": "id của input, cho Label với htmlFor.",
+    "formatSize": "Định dạng kích thước tệp và maxSize. Mặc định theo đơn vị thập phân, như 482 KB.",
+    "labels": "Các chữ: prompt, browse, list, remove, retry, uploading ({name}), done, tooLarge ({size}), wrongType, tooMany ({max}). Tiếng Việt gợi ý: Thả tệp vào đây hoặc, Chọn tệp, Tệp, Gỡ {name}, Thử lại {name}, Đang tải lên {name}, Đã tải lên, Lớn hơn {size}, Loại tệp không được chấp nhận, Bạn có thể thêm tối đa {max} tệp."
+  },
+  "anatomy": {
+    "root": "Cột: vùng thả, lỗi, rồi danh sách tệp.",
+    "dropzone": "Label viền nét đứt nhận tệp thả vào và mở hộp chọn tệp, nền sunken.",
+    "input": "input type=file thật, ẩn đi về mặt hiển thị trong vùng thả.",
+    "icon": "Icon tải lên trong một vòng tròn raised.",
+    "prompt": "Lời nhắc và nút chọn tệp.",
+    "browse": "Chọn tệp, vẽ như Button secondary. Là một phần của label, không phải điều khiển thứ hai.",
+    "hint": "Loại tệp và giới hạn, bằng chữ secondary.",
+    "error": "Lý do trường không hợp lệ, hoặc thông báo maxFiles, bằng màu danger.",
+    "list": "Danh sách tệp đã chọn.",
+    "item": "Một ô tệp bố cục như AttachmentPreview: ảnh thu nhỏ, tên trên kích thước, tiến độ hoặc lỗi, rồi dấu và các nút.",
+    "thumbnail": "Ảnh hoặc icon loại tệp.",
+    "image": "Ảnh thu nhỏ của tệp ảnh.",
+    "body": "Tên ở trên kích thước, thanh tiến độ hoặc lỗi.",
+    "name": "Tên tệp trên một dòng, cắt bằng dấu ba chấm.",
+    "meta": "Kích thước tệp.",
+    "itemError": "Lý do tải lên thất bại hoặc lý do tệp bị từ chối.",
+    "done": "Dấu tích success của tệp đã tải lên.",
+    "retry": "Button icon ghost để thử tải lên lại. Không hiện trên tệp bị từ chối.",
+    "remove": "Button icon ghost để gỡ tệp."
+  },
+  "guidelines": {
+    "do": [
+      "Nói loại tệp được nhận và giới hạn kích thước trong hint, để không ai phải thử sai mới biết.",
+      "Bắt đầu tải lên trong onFilesAdd và hiện tiến độ từng tệp trong value.",
+      "Giữ tệp lỗi trong danh sách kèm lý do, và truyền onRetry khi thử lại có thể thành công."
+    ],
+    "dont": [
+      "Đừng giấu input hay thay nó bằng div; input thật cho sẵn hộp chọn tệp, bàn phím và form.",
+      "Đừng tự gỡ tệp lỗi; để người dùng gỡ.",
+      "Đừng dùng nó cho một ảnh đại diện hay ảnh bìa cần được xem lớn; hiện ảnh và một nút đổi."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển tới input tệp trong vùng thả, rồi tới nút thử lại và nút gỡ của từng tệp."
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "Trên vùng thả, mở hộp chọn tệp. Trên nút thử lại hoặc gỡ, thử lại hoặc gỡ tệp đó."
+      }
+    ],
+    "notes": [
+      "Vùng thả là một label bao quanh input type=file thật, nên hộp chọn tệp, accept và multiple là của trình duyệt, và trình đọc màn hình đặt tên input bằng lời nhắc và chữ chọn tệp.",
+      "Input được mô tả bằng hint, lỗi và danh sách tệp.",
+      "invalid đặt aria-invalid trên input; error hiện dưới vùng thả bằng chữ, không chỉ bằng viền đỏ. Thông báo maxFiles được đọc như một alert.",
+      "Nút gỡ của mỗi tệp mang tên tệp, EN `Remove brief.pdf`; nút thử lại EN `Retry brief.pdf`. Cả hai được mô tả bằng lỗi của tệp.",
+      "Tệp đang tải lên có thanh tiến độ tên EN `Uploading brief.pdf`. Tệp đã tải lên có dấu tích với chữ ẩn Uploaded.",
+      "Sau khi gỡ một tệp, focus trở về input, để không bị mất."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Ảnh",
+      "description": "accept và maxSize từ chối các tệp khác kèm lý do, và hint nói quy tắc từ trước."
+    },
+    {
+      "title": "Tiến độ tải lên",
+      "description": "Mỗi tệp hiện tiến độ, dấu đã tải lên, hoặc lỗi với nút thử lại."
+    },
+    {
+      "title": "Có nhãn",
+      "description": "Đặt tên trường bằng Label và inputId. maxFiles 1 giữ một tệp."
+    },
+    {
+      "title": "Không hợp lệ",
+      "description": "invalid chuyển viền sang danger, và error nói lý do dưới vùng thả."
+    },
+    {
+      "title": "Vô hiệu"
+    },
+    {
+      "title": "Trong bảng bên",
+      "description": "size sm giữ vùng thả thấp."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Cho người dùng thêm tệp vào form, ticket hoặc dự án, bằng cách kéo vào hoặc chọn.",
+      "Hiện tiến độ tải lên từng tệp, và cho thử lại hoặc gỡ lần tải lên thất bại."
+    ],
+    "whenNot": [
+      "Đính kèm tệp vào tin nhắn chat. Dùng Composer với AttachmentPreview.",
+      "Hiện tệp đã gửi, dưới dạng liên kết. Dùng AttachmentPreview với href.",
+      "Chọn một ảnh đại diện cần được xem lớn. Hiện ảnh với một Button đổi."
+    ]
+  }
+}

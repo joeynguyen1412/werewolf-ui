@@ -1585,6 +1585,32 @@
       ]
     },
     {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "FileUpload",
+      "description": "A dropzone around a real file input, with accept, maxSize, maxFiles and multiple, and a list of files with upload progress, retry and remove buttons.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button",
+        "@werewolf/progress",
+        "@werewolf/attachment-preview"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/file-upload.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "attachment-preview",
       "type": "registry:ui",
       "title": "AttachmentPreview",

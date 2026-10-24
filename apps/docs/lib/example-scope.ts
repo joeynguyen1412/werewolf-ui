@@ -186,6 +186,7 @@ import {
   SidebarTrigger,
 } from "@/registry/werewolf/ui/sidebar"
 import { Skeleton, SkeletonGroup } from "@/registry/werewolf/ui/skeleton"
+import { FileUpload, type FileUploadItem } from "@/registry/werewolf/ui/file-upload"
 import { Slider } from "@/registry/werewolf/ui/slider"
 import { SortableList, SortableListItem } from "@/registry/werewolf/ui/sortable-list"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
@@ -273,6 +274,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Checkbox: { component: Checkbox, from: ui("checkbox") },
   Checklist: { component: Checklist, from: ui("checklist") },
   AttachmentPreview: { component: AttachmentPreview, from: ui("attachment-preview") },
+  FileUpload: { component: FileUpload, from: ui("file-upload") },
   Composer: { component: Composer, from: ui("composer") },
   ConversationList: { component: ConversationList, from: ui("conversation-list") },
   ConversationListItem: { component: ConversationListItem, from: ui("conversation-list") },
@@ -631,6 +633,17 @@ export const exampleHandlers = {
   clearFilters: () => {},
   sendMessage: (_value: string) => {},
   removeFile: () => {},
+  uploadFiles: (_items: FileUploadItem[]) => {},
+  retryUpload: (_item: FileUploadItem) => {},
+  sampleUploads: [
+    { id: "brief", name: "brief.pdf", type: "application/pdf", size: 482000, status: "done" },
+    { id: "photo", name: "site-photo.jpg", type: "image/jpeg", size: 2400000, status: "uploading", progress: 64 },
+    { id: "clip", name: "walkthrough.mov", type: "video/quicktime", size: 18000000, status: "error", error: "The connection dropped" },
+  ] satisfies FileUploadItem[],
+  sampleUploadsDone: [
+    { id: "notes", name: "meeting-notes.md", type: "text/markdown", size: 6400, status: "done" },
+    { id: "assets", name: "assets.zip", type: "application/zip", size: 12400000, status: "done" },
+  ] satisfies FileUploadItem[],
   stopReply: () => {},
   retrySend: () => {},
   addReaction: (_emoji: string) => {},

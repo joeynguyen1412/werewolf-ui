@@ -1,0 +1,444 @@
+"use client"
+
+import * as React from "react"
+import { IconCircleCheck, IconRefresh, IconUpload, IconX } from "@tabler/icons-react"
+import { cva } from "class-variance-authority"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+import {
+  attachmentPreviewBodyClassName,
+  attachmentPreviewErrorClassName,
+  attachmentPreviewIconFor,
+  attachmentPreviewImageClassName,
+  attachmentPreviewMetaClassName,
+  attachmentPreviewNameClassName,
+  attachmentPreviewRootClassName,
+  attachmentPreviewThumbnailClassName,
+  formatFileSize,
+} from "@/registry/werewolf/ui/attachment-preview"
+import { Button, buttonVariants } from "@/registry/werewolf/ui/button"
+import { Progress } from "@/registry/werewolf/ui/progress"
+
+export type FileUploadStatus = "uploading" | "done" | "error"
+
+export type FileUploadItem = {
+  /** A stable key for the row. */
+  id: string
+  /** The picked file. Left out for files that are already on the server. */
+  file?: File
+  name: string
+  /** The MIME type, which picks the icon. */
+  type?: string
+  /** The size in bytes. */
+  size?: number
+  /** A thumbnail URL for an image. */
+  src?: string
+  /** Left out: the file is picked but not sent yet. */
+  status?: FileUploadStatus
+  /** Upload progress from 0 to 100 while uploading; null for an unknown length. */
+  progress?: number | null
+  /** Why the upload failed or why the file was turned down. */
+  error?: string
+  /** Set on files turned down by accept or maxSize: they can be removed but not retried. */
+  rejected?: boolean
+}
+
+export type FileUploadLabels = {
+  /** The dropzone's main line. Default "Drop files here or". */
+  prompt?: string
+  /** The words on the browse button. Default "Browse files". */
+  browse?: string
+  /** The list's name. Default "Files". */
+  list?: string
+  /** {name} is the file name. */
+  remove?: string
+  retry?: string
+  uploading?: string
+  done?: string
+  /** {name} and {size} (maxSize formatted). */
+  tooLarge?: string
+  /** {name} and {accept}. */
+  wrongType?: string
+  /** {max} is maxFiles. */
+  tooMany?: string
+}
+
+const DEFAULT_LABELS: Required<FileUploadLabels> = {
+  prompt: "Drop files here or",
+  browse: "Browse files",
+  list: "Files",
+  remove: "Remove {name}",
+  retry: "Retry {name}",
+  uploading: "Uploading {name}",
+  done: "Uploaded",
+  tooLarge: "Larger than {size}",
+  wrongType: "Not an accepted file type",
+  tooMany: "You can add up to {max} files",
+}
+
+const fill = (template: string, words: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => (key in words ? String(words[key]) : match))
+
+/** Whether a file matches an accept string such as "image/*,.pdf", as the browser's picker reads it. */
+export function fileMatchesAccept(file: { name: string; type?: string }, accept: string | undefined): boolean {
+  if (!accept) return true
+  const name = file.name.toLowerCase()
+  const type = (file.type ?? "").toLowerCase()
+  return accept
+    .split(",")
+    .map((part) => part.trim().toLowerCase())
+    .filter(Boolean)
+    .some((rule) => {
+      if (rule.startsWith(".")) return name.endsWith(rule)
+      if (rule.endsWith("/*")) return type.startsWith(rule.slice(0, -1))
+      return type === rule
+    })
+}
+
+let nextId = 0
+const newId = () => `file-${Date.now().toString(36)}-${(nextId++).toString(36)}`
+
+// Token bindings mirror components/file-upload.spec.json. A dashed dropzone with an upload icon, a prompt, the
+// limits and a browse button; the real file input sits inside it, so a click, Enter or Space opens the picker and the
+// focus ring shows on the dropzone. Picked files list below as tiles that reuse AttachmentPreview's layout.
+const fileUploadDropzoneVariants = cva(
+  [
+    "relative flex flex-col items-center justify-center text-center font-sans",
+    "rounded-container border border-dashed border-border-strong bg-background-sunken text-text-primary",
+    "cursor-pointer transition-[border-color,background-color] duration-fast ease-standard",
+    "hover:border-border-control has-focus-visible:focus-ring",
+    "data-dragging:border-border-info data-dragging:bg-background-info",
+    "data-invalid:border-border-danger",
+    "data-disabled:pointer-events-none data-disabled:bg-transparent data-disabled:text-text-disabled data-disabled:[&_svg]:text-icon-disabled",
+  ],
+  {
+    variants: {
+      size: {
+        sm: "gap-xs p-md text-sm",
+        md: "gap-sm p-lg text-sm",
+        lg: "gap-md p-xl text-md",
+      },
+    },
+    defaultVariants: { size: "md" },
+  }
+)
+const fileUploadIconVariants = cva(
+  "flex shrink-0 items-center justify-center rounded-full bg-background-raised text-icon-secondary shadow-low",
+  { variants: { size: { sm: "size-8", md: "size-10", lg: "size-12" } }, defaultVariants: { size: "md" } }
+)
+const ICON_SIZES = { sm: 16, md: 20, lg: 24 } as const
+const BUTTON_SIZES = { sm: "sm", md: "sm", lg: "md" } as const
+
+export const fileUploadRootClassName = "flex w-full flex-col gap-sm"
+export const fileUploadHintClassName = "text-xs text-text-secondary in-data-disabled:text-text-disabled"
+export const fileUploadInputClassName = "sr-only"
+export const fileUploadErrorClassName = "text-xs text-text-danger"
+export const fileUploadListClassName = "flex flex-col gap-xs"
+export const fileUploadItemClassName = cn(attachmentPreviewRootClassName, "w-full")
+export const fileUploadDoneClassName = "flex shrink-0 items-center text-text-success"
+
+export type FileUploadProps = Omit<React.ComponentPropsWithoutRef<"div">, "defaultValue" | "onChange"> & {
+  /** The files, controlled. */
+  value?: FileUploadItem[]
+  /** The first files, uncontrolled. */
+  defaultValue?: FileUploadItem[]
+  /** Called with the whole list after files are added or removed. */
+  onValueChange?: (items: FileUploadItem[]) => void
+  /** Called with the accepted new files, to start their uploads. */
+  onFilesAdd?: (items: FileUploadItem[]) => void
+  /** Called when a remove button is pressed, before the list changes. */
+  onRemove?: (item: FileUploadItem) => void
+  /** Shows a retry button on failed uploads. */
+  onRetry?: (item: FileUploadItem) => void
+  /** File types, as on the input: "image/*,.pdf". */
+  accept?: string
+  /** The largest file in bytes. */
+  maxSize?: number
+  /** The most files in the list. */
+  maxFiles?: number
+  /** Allows picking more than one file. Default false. */
+  multiple?: boolean
+  disabled?: boolean
+  /** Marks the field invalid; pair it with error. */
+  invalid?: boolean
+  /** Why the field is invalid, shown under the dropzone and read with it. */
+  error?: React.ReactNode
+  /** A line under the prompt, such as the types and the size limit. */
+  hint?: React.ReactNode
+  size?: "sm" | "md" | "lg"
+  /** The input's name, for a form post. */
+  name?: string
+  /** The input's id, for a Label. */
+  inputId?: string
+  formatSize?: (bytes: number) => string
+  labels?: FileUploadLabels
+}
+
+function FileUpload({
+  value,
+  defaultValue,
+  onValueChange,
+  onFilesAdd,
+  onRemove,
+  onRetry,
+  accept,
+  maxSize,
+  maxFiles,
+  multiple = false,
+  disabled = false,
+  invalid = false,
+  error,
+  hint,
+  size = "md",
+  name,
+  inputId,
+  formatSize = formatFileSize,
+  labels,
+  className,
+  "aria-describedby": describedBy,
+  ...props
+}: FileUploadProps) {
+  const words = { ...DEFAULT_LABELS, ...labels }
+  const [inner, setInner] = React.useState<FileUploadItem[]>(defaultValue ?? [])
+  const items = value ?? inner
+  const [dragging, setDragging] = React.useState(false)
+  const [notice, setNotice] = React.useState<string | null>(null)
+  const dragDepth = React.useRef(0)
+  const inputRef = React.useRef<HTMLInputElement>(null)
+  const hintId = React.useId()
+  const errorId = React.useId()
+  const listId = React.useId()
+
+  const commit = (next: FileUploadItem[]) => {
+    if (value === undefined) setInner(next)
+    onValueChange?.(next)
+  }
+
+  const addFiles = (files: File[]) => {
+    if (disabled || files.length === 0) return
+    const picked = multiple ? files : files.slice(0, 1)
+    const room = maxFiles === undefined ? Infinity : Math.max(0, maxFiles - (multiple ? items.length : 0))
+    const kept = picked.slice(0, room)
+    setNotice(kept.length < picked.length && maxFiles !== undefined ? fill(words.tooMany, { max: maxFiles }) : null)
+    const added: FileUploadItem[] = kept.map((file) => {
+      const base = { id: newId(), file, name: file.name, type: file.type || undefined, size: file.size }
+      if (!fileMatchesAccept(file, accept)) return { ...base, status: "error", rejected: true, error: fill(words.wrongType, { name: file.name, accept: accept ?? "" }) }
+      if (maxSize !== undefined && file.size > maxSize)
+        return { ...base, status: "error", rejected: true, error: fill(words.tooLarge, { name: file.name, size: formatSize(maxSize) }) }
+      return base
+    })
+    if (added.length === 0) return
+    commit(multiple ? [...items, ...added] : added)
+    const accepted = added.filter((item) => !item.rejected)
+    if (accepted.length > 0) onFilesAdd?.(accepted)
+  }
+
+  const remove = (item: FileUploadItem) => {
+    onRemove?.(item)
+    commit(items.filter((other) => other.id !== item.id))
+    setNotice(null)
+    inputRef.current?.focus()
+  }
+
+  const onDragEnter = (event: React.DragEvent) => {
+    if (disabled || !event.dataTransfer.types.includes("Files")) return
+    event.preventDefault()
+    dragDepth.current += 1
+    setDragging(true)
+  }
+  const onDragLeave = () => {
+    dragDepth.current = Math.max(0, dragDepth.current - 1)
+    if (dragDepth.current === 0) setDragging(false)
+  }
+  const onDrop = (event: React.DragEvent) => {
+    event.preventDefault()
+    dragDepth.current = 0
+    setDragging(false)
+    addFiles(Array.from(event.dataTransfer.files))
+  }
+
+  const errorText = error ?? notice
+  const showError = Boolean(errorText)
+  const described = [describedBy, hint ? hintId : null, showError ? errorId : null, items.length > 0 ? listId : null]
+    .filter(Boolean)
+    .join(" ")
+
+  return (
+    <div
+      data-slot="file-upload"
+      data-size={size}
+      data-dragging={dragging || undefined}
+      data-disabled={disabled || undefined}
+      data-invalid={invalid || undefined}
+      className={cn(fileUploadRootClassName, className)}
+      {...props}
+    >
+      <label
+        data-slot="file-upload-dropzone"
+        data-dragging={dragging || undefined}
+        data-invalid={invalid || undefined}
+        data-disabled={disabled || undefined}
+        className={fileUploadDropzoneVariants({ size })}
+        onDragEnter={onDragEnter}
+        onDragOver={(event) => {
+          if (disabled) return
+          event.preventDefault()
+          event.dataTransfer.dropEffect = "copy"
+        }}
+        onDragLeave={onDragLeave}
+        onDrop={onDrop}
+      >
+        <input
+          ref={inputRef}
+          data-slot="file-upload-input"
+          type="file"
+          id={inputId}
+          name={name}
+          accept={accept}
+          multiple={multiple}
+          disabled={disabled}
+          aria-invalid={invalid || undefined}
+          aria-describedby={described || undefined}
+          className={fileUploadInputClassName}
+          onChange={(event) => {
+            addFiles(Array.from(event.currentTarget.files ?? []))
+            // Lets the same file be picked again after it is removed.
+            event.currentTarget.value = ""
+          }}
+        />
+        <span data-slot="file-upload-icon" aria-hidden="true" className={fileUploadIconVariants({ size })}>
+          <IconUpload size={ICON_SIZES[size]} />
+        </span>
+        <span data-slot="file-upload-prompt" className="flex flex-wrap items-center justify-center gap-xs">
+          <span>{words.prompt}</span>
+          {/* Styled as a Button, but a span: the whole label opens the picker and holds the input's name. */}
+          <span
+            data-slot="file-upload-browse"
+            className={cn(buttonVariants({ variant: "secondary", size: BUTTON_SIZES[size] }), disabled && "bg-background-disabled text-text-disabled shadow-none")}
+          >
+            {words.browse}
+          </span>
+        </span>
+        {hint && (
+          <span id={hintId} data-slot="file-upload-hint" className={fileUploadHintClassName}>
+            {hint}
+          </span>
+        )}
+      </label>
+      {showError && (
+        <p id={errorId} data-slot="file-upload-error" role={notice && !error ? "alert" : undefined} className={fileUploadErrorClassName}>
+          {errorText}
+        </p>
+      )}
+      {items.length > 0 && (
+        <ul id={listId} data-slot="file-upload-list" aria-label={words.list} className={fileUploadListClassName}>
+          {items.map((item) => (
+            <FileUploadRow
+              key={item.id}
+              item={item}
+              words={words}
+              disabled={disabled}
+              formatSize={formatSize}
+              onRemove={() => remove(item)}
+              onRetry={onRetry && !item.rejected ? () => onRetry(item) : undefined}
+            />
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function FileUploadRow({
+  item,
+  words,
+  disabled,
+  formatSize,
+  onRemove,
+  onRetry,
+}: {
+  item: FileUploadItem
+  words: Required<FileUploadLabels>
+  disabled: boolean
+  formatSize: (bytes: number) => string
+  onRemove: () => void
+  onRetry?: () => void
+}) {
+  const errorId = React.useId()
+  const failed = item.status === "error"
+  const uploading = item.status === "uploading"
+  const Icon = attachmentPreviewIconFor(item.type, item.name)
+  const describedBy = failed && item.error ? errorId : undefined
+
+  return (
+    <li
+      data-slot="file-upload-item"
+      data-status={item.status ?? "idle"}
+      data-uploading={uploading || undefined}
+      data-invalid={failed || undefined}
+      className={fileUploadItemClassName}
+    >
+      <span data-slot="file-upload-thumbnail" className={attachmentPreviewThumbnailClassName}>
+        {item.src ? (
+          <img data-slot="file-upload-image" src={item.src} alt="" className={attachmentPreviewImageClassName} />
+        ) : (
+          <Icon size={20} aria-hidden="true" />
+        )}
+      </span>
+      <div data-slot="file-upload-body" className={attachmentPreviewBodyClassName}>
+        <span data-slot="file-upload-name" className={attachmentPreviewNameClassName}>
+          {item.name}
+        </span>
+        {failed ? (
+          <span id={errorId} data-slot="file-upload-item-error" className={attachmentPreviewErrorClassName}>
+            {item.error}
+          </span>
+        ) : uploading ? (
+          <Progress size="sm" value={item.progress ?? null} aria-label={fill(words.uploading, { name: item.name })} />
+        ) : (
+          item.size !== undefined && (
+            <span data-slot="file-upload-meta" className={attachmentPreviewMetaClassName}>
+              {formatSize(item.size)}
+            </span>
+          )
+        )}
+      </div>
+      {item.status === "done" && (
+        <span data-slot="file-upload-done" className={fileUploadDoneClassName}>
+          <IconCircleCheck size={16} aria-hidden="true" />
+          <span className="sr-only">{words.done}</span>
+        </span>
+      )}
+      {failed && onRetry && (
+        <Button
+          data-slot="file-upload-retry"
+          size="sm"
+          variant="ghost"
+          iconOnly
+          disabled={disabled}
+          aria-label={fill(words.retry, { name: item.name })}
+          aria-describedby={describedBy}
+          onClick={onRetry}
+          className="shrink-0"
+        >
+          <IconRefresh size={16} aria-hidden="true" />
+        </Button>
+      )}
+      <Button
+        data-slot="file-upload-remove"
+        size="sm"
+        variant="ghost"
+        iconOnly
+        disabled={disabled}
+        aria-label={fill(words.remove, { name: item.name })}
+        aria-describedby={describedBy}
+        onClick={onRemove}
+        className="shrink-0"
+      >
+        <IconX size={16} aria-hidden="true" />
+      </Button>
+    </li>
+  )
+}
+
+export { FileUpload, fileUploadDropzoneVariants }

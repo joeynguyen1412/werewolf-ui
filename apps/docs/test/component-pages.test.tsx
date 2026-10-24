@@ -413,6 +413,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     "message-list": ["stickToBottom"],
     composer: ["value", "defaultValue", "name", "autoFocus", "submitOnEnter", "canSubmit"],
     "attachment-preview": ["src", "href"],
+    "file-upload": ["value", "defaultValue", "onValueChange", "onFilesAdd", "onRemove", "onRetry", "accept", "maxSize", "maxFiles", "name", "inputId", "formatSize", "labels", "error", "hint"],
     "conversation-list": ["dateTime", "active", "href", "asChild"],
     dialog: ["modal"],
     popover: ["modal"],
