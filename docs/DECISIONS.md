@@ -1452,3 +1452,11 @@ Joey saw the shadows of attached secondary Buttons fall on each other and asked 
 - `werewolf-ui@0.1.0-alpha.2` is on npm, so `apps/docs/lib/docs/release.ts` names it, lists its 76 packed items and adds the release date. Troubleshooting now says no component is newer than the CLI, and component pages need no registry fallback.
 - The changelog keeps its dated site rows under "Site updates" and shows "Since 0.1.0-alpha.2" as empty until a component lands after the release.
 - Open for review: `latest` must point to `0.1.0-alpha.2` (`npm dist-tag add`, Joey) for `npx werewolf-ui` without a version to get it.
+
+## 2026-10-24: GroupAvatar as overlapping circles (Joey asked; pending review)
+
+Joey asked for the group avatar to show its members as round avatars that overlap, from a reference image, instead of tiles splitting one circle. Supersedes the GroupAvatar layout in the 2026-10-23 entry; the API (`members`, `alt`, `size`) and the `+N` rules are unchanged. No token, seed or dependency change.
+
+- **Layout:** the root is a square the size of an Avatar (24, 32, 40px), not clipped. One member fills it; two sit corner to corner at 64% of the side; three make a triangle (first centered on top) at 56%; four or more fill the four corners at 56%, the fourth counting the rest. Logical insets, so it mirrors right to left. Later members are painted over earlier ones with no z-index.
+- **Ring:** each circle is cut out of the one under it by AvatarStack's 2px box-shadow ring in `--ring-offset-color` (the page by default), so the color behind the group shows through. A lone member has no ring.
+- Letters are centered in each circle at `font-size-xs`; in the 24px square the small circles show their color only, as before.

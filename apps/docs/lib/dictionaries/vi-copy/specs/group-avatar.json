@@ -1,34 +1,34 @@
 {
   "name": "group-avatar",
-  "card": "Một vòng tròn cho cả nhóm, chia thành các ô thay vì chồng lên nhau.",
-  "description": "Một vòng tròn cỡ Avatar cho một nhóm, chia thành các ô thay vì chồng lên nhau: một thành viên lấp đầy, hai thành viên chia đôi, ba thành viên chiếm một nửa và hai phần tư, bốn trở lên chiếm bốn phần tư với +N cho phần còn lại. Dùng cho nhóm chat hoặc một đội.",
+  "card": "Một khung cho cả nhóm, các thành viên là những vòng tròn chồng lên nhau.",
+  "description": "Một khung cỡ Avatar cho một nhóm, chứa các thành viên là những avatar tròn nhỏ chồng lên nhau, mỗi vòng được tách khỏi vòng bên dưới bằng một viền: một thành viên lấp đầy, hai thành viên nằm chéo góc, ba thành viên xếp tam giác, bốn trở lên chiếm bốn góc với +N cho phần còn lại. Dùng cho nhóm chat hoặc một đội.",
   "props": {
-    "members": "Các thành viên được hiện, theo thứ tự. Hiện tối đa bốn; quá bốn thì hiện ba và ô thứ tư đếm phần còn lại. color mặc định là blue, green, purple, orange.",
+    "members": "Các thành viên được hiện, theo thứ tự; người sau nằm đè lên người trước. Hiện tối đa bốn; quá bốn thì hiện ba và vòng thứ tư đếm phần còn lại. color mặc định là blue, green, purple, orange.",
     "alt": "Tên của nhóm, như Nhóm thiết kế. Truyền chuỗi rỗng khi tên đã được viết cạnh nó.",
     "size": "sm 24px, md 32px, lg 40px, như Avatar."
   },
   "anatomy": {
-    "root": "Vòng tròn: 24, 32 hoặc 40px, cắt tròn, chứa lưới các ô với khe 2px.",
-    "tile": "Một thành viên: ảnh của họ, hoặc chữ cái đầu của tên viết tắt hay tên trên cặp màu dịu. Trong vòng 24px, một ô bị chia chỉ hiện màu.",
-    "more": "Ô xám với +N (9+ khi trên 9) khi nhóm có hơn bốn thành viên."
+    "root": "Khung vuông: 24, 32 hoặc 40px, chứa các vòng tròn chồng lên nhau.",
+    "tile": "Một thành viên dạng vòng tròn: ảnh của họ, hoặc chữ cái đầu của tên viết tắt hay tên trên cặp màu dịu. Viền 2px theo màu nền phía sau tách nó khỏi vòng bên dưới. Trong khung 24px, vòng nhỏ chỉ hiện màu.",
+    "more": "Vòng xám với +N (9+ khi trên 9) khi nhóm có hơn bốn thành viên."
   },
   "guidelines": {
     "do": [
       "Dùng lg cạnh hai dòng chữ, như trong ConversationList.",
       "Truyền ảnh khi có; chữ cái là dự phòng.",
-      "Giữ thứ tự thành viên ổn định, để vòng tròn không đổi giữa các lần xem."
+      "Giữ thứ tự thành viên ổn định, để nhóm không đổi giữa các lần xem."
     ],
     "dont": [
       "Đừng dùng nó cho danh sách người cần phân biệt; dùng AvatarStack.",
-      "Đừng dùng sm cho nhóm từ ba người trở lên khi chữ cái quan trọng; các ô quá nhỏ.",
-      "Đừng đặt chấm trạng thái lên một ô; đặt nó lên vòng tròn."
+      "Đừng dùng sm cho nhóm từ ba người trở lên khi chữ cái quan trọng; các vòng quá nhỏ.",
+      "Đừng đặt chấm trạng thái lên vòng của một thành viên; đặt nó lên cả nhóm."
     ]
   },
   "a11y": {
     "keyboard": [],
     "notes": [
-      "alt đặt tên nhóm (EN `Design team`) trên vòng tròn, một hình ảnh cho trình đọc màn hình. Truyền alt=\"\" khi tên đã được viết cạnh nó.",
-      "Các ô, chữ cái và ảnh của chúng bị ẩn với trình đọc màn hình; tên nhóm mới là thứ được đọc.",
+      "alt đặt tên nhóm (EN `Design team`) trên khung, một hình ảnh cho trình đọc màn hình. Truyền alt=\"\" khi tên đã được viết cạnh nó.",
+      "Các vòng tròn, chữ cái và ảnh của chúng bị ẩn với trình đọc màn hình; tên nhóm mới là thứ được đọc.",
       "Màu chỉ để trang trí, như ở Avatar."
     ]
   },
@@ -44,8 +44,8 @@
   ],
   "usage": {
     "when": [
-      "Đại diện cho nhóm chat hay một đội bằng một vòng tròn, như trong ConversationList.",
-      "Hiện các thành viên của nhóm trong chỗ của một Avatar."
+      "Đại diện cho nhóm chat hay một đội trong chỗ của một Avatar, như trong ConversationList.",
+      "Hiện các thành viên của nhóm thành những vòng tròn nhỏ chồng lên nhau."
     ],
     "whenNot": [
       "Hiện nhiều người cạnh nhau. Dùng AvatarStack.",

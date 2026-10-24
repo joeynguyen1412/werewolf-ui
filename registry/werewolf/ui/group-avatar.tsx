@@ -16,23 +16,26 @@ export type GroupAvatarMember = {
   color?: Hue
 }
 
-// Token bindings mirror components/group-avatar.spec.json. One circle the size of an Avatar for a group, split
-// into tiles rather than stacked: one member fills it, two split it down the middle, three take a half and two
-// quarters, four or more take four quarters, the last one "+N" for the rest. The tiles are Avatar's soft hue pairs or
-// photos, with a spacing-2xs gap that shows the surface behind.
-export const groupAvatarRootClassName = "grid shrink-0 gap-2xs overflow-hidden rounded-full font-sans font-medium select-none"
+// Token bindings mirror components/group-avatar.spec.json. One square the size of an Avatar for a group, holding the
+// members as small round avatars that overlap: one member fills it, two sit corner to corner, three make a triangle,
+// four or more fill the four corners, the last one "+N" for the rest. Later members are painted over earlier ones,
+// with no z-index. Each circle is cut out of the one under it by a 2px ring in the color behind the group: the same
+// --ring-offset-color AvatarStack and the focus ring's gap use (the page by default; Card, Popover and other raised
+// panels set their own), so no color is guessed.
+export const groupAvatarRootClassName = "relative inline-block shrink-0 font-sans font-medium select-none"
 const SIZES = { sm: "size-6", md: "size-8", lg: "size-10" } as const
-const LAYOUTS = ["", "", "grid-cols-2", "grid-cols-2 grid-rows-2", "grid-cols-2 grid-rows-2"]
-export const groupAvatarTileClassName = "flex size-full min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-none text-xs leading-none"
+export const groupAvatarTileClassName = "absolute overflow-hidden rounded-full text-xs leading-none"
+const RING = "shadow-[0_0_0_var(--spacing-2xs)_var(--ring-offset-color,var(--color-background-page))]"
 const DEFAULT_HUES: Hue[] = ["blue", "green", "purple", "orange"]
-// A lone member fills the circle at Avatar's own initials size.
+// A lone member fills the square at Avatar's own initials size.
 const WHOLE_TEXT = { sm: "text-xs", md: "text-sm", lg: "text-md" } as const
-// The circle cuts each tile's outer corner, so a letter sits toward the center: halves at their inner edge, quarters
-// in their inner corner. Logical alignment, so it holds right to left. By tile count, then tile index.
+// Where each circle sits, by tile count, then tile index. Two circles take two thirds of the side, three and four a
+// little over half, so neighbors overlap by about a tenth. Logical insets, so it mirrors right to left.
 const PLACE: Record<number, string[]> = {
-  2: ["justify-end pe-2xs", "justify-start ps-2xs"],
-  3: ["justify-end pe-2xs", "items-end justify-start", "items-start justify-start"],
-  4: ["items-end justify-end", "items-end justify-start", "items-start justify-end", "items-start justify-start"],
+  1: ["inset-0 size-full"],
+  2: ["top-0 start-0 size-[64%]", "bottom-0 end-0 size-[64%]"],
+  3: ["top-0 start-[22%] size-[56%]", "bottom-0 start-0 size-[56%]", "bottom-0 end-0 size-[56%]"],
+  4: ["top-0 start-0 size-[56%]", "top-0 end-0 size-[56%]", "bottom-0 start-0 size-[56%]", "bottom-0 end-0 size-[56%]"],
 }
 
 const firstLetter = (member: GroupAvatarMember) => Array.from((member.initials ?? member.name).trim())[0]?.toUpperCase() ?? ""
@@ -50,7 +53,7 @@ function GroupAvatar({ members, alt, size = "md", className, ...props }: GroupAv
   const shown = members.slice(0, many ? 3 : 4)
   const tiles = shown.length + (many ? 1 : 0)
   const rest = members.length - 3
-  // In the 24px circle a split tile is narrower than a letter, so it shows its color alone.
+  // In the 24px square a small circle is narrower than a letter, so it shows its color alone.
   const letters = size !== "sm" || tiles === 1
   return (
     <div
@@ -60,7 +63,7 @@ function GroupAvatar({ members, alt, size = "md", className, ...props }: GroupAv
       role={alt ? "img" : undefined}
       aria-label={alt || undefined}
       aria-hidden={alt ? undefined : true}
-      className={cn(groupAvatarRootClassName, SIZES[size], LAYOUTS[tiles], className)}
+      className={cn(groupAvatarRootClassName, SIZES[size], className)}
       {...props}
     >
       {shown.map((member, index) => (
@@ -70,17 +73,16 @@ function GroupAvatar({ members, alt, size = "md", className, ...props }: GroupAv
           className={cn(
             avatarVariants({ color: member.color ?? DEFAULT_HUES[index % DEFAULT_HUES.length], size }),
             groupAvatarTileClassName,
-            tiles === 1 && WHOLE_TEXT[size],
-            tiles === 3 && index === 0 && "row-span-2",
-            PLACE[tiles]?.[index]
+            PLACE[tiles][index],
+            tiles === 1 ? WHOLE_TEXT[size] : RING
           )}
         >
           {member.src ? <img src={member.src} alt="" className={avatarImageClassName} /> : letters ? firstLetter(member) : null}
         </span>
       ))}
       {many && (
-        <span data-slot="group-avatar-tile" data-more="" className={cn(avatarVariants({ color: "gray", size }), groupAvatarTileClassName, PLACE[4][3], "tabular-nums")}>
-          {/* A quarter of the 40px circle holds two characters, of the 32px one a single digit. */}
+        <span data-slot="group-avatar-tile" data-more="" className={cn(avatarVariants({ color: "gray", size }), groupAvatarTileClassName, PLACE[4][3], RING, "tabular-nums")}>
+          {/* A small circle in the 40px square holds two characters, in the 32px one a single digit. */}
           {letters ? (size === "lg" ? (rest > 9 ? "9+" : `+${rest}`) : rest > 9 ? "+" : rest) : null}
         </span>
       )}

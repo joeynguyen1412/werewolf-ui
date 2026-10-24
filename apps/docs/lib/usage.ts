@@ -367,8 +367,8 @@ export const usage: Record<string, Usage> = {
   },
   "group-avatar": {
     when: [
-      "Stand for a group chat or a team with one circle, such as in ConversationList.",
-      "Show a group's members inside the space of one Avatar.",
+      "Stand for a group chat or a team in the space of one Avatar, such as in ConversationList.",
+      "Show a group's members as small overlapping circles.",
     ],
     whenNot: [
       "Show several people side by side. Use AvatarStack.",
