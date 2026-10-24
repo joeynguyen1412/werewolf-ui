@@ -247,13 +247,17 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
-## Release 0.1.0-alpha.2 (pending publication)
+## Release 0.1.0-alpha.2
 
-`werewolf-ui@0.1.0-alpha.1` is published on 2026-10-16 (dist tags `latest`
-and `alpha`). Its catalog has 53 components; every component added to the
-registry after it returns `WW_COMPONENT` from `add`. Joey asks on 2026-10-24
-for a new release. `0.1.0-alpha.2` is bumped in a reviewed change and is not
-published until Joey approves the stage.
+`werewolf-ui@0.1.0-alpha.2` is published on 2026-10-24 (Publish run #6 on
+`main` at `1ffd1fc`, stage approved by Joey, dist tag `alpha`). Integrity
+`sha512-NTWA3g5GWbsDjYxkO0OEws4LP6telFCUPNTthvlgIZWP/LsDigQwcgNSqZNgcXvEilLEydr5W/ciY7g0YjnzvQ==`.
+The packed catalog has 76 items (73 components). Run #4 failed at the gate
+because it ran before the version bump was merged; run #5 was the dry run.
+
+The previous release, `werewolf-ui@0.1.0-alpha.1` (2026-10-16), had 53
+components; every component added to the registry after it returned
+`WW_COMPONENT` from `add`.
 
 Changelog against `0.1.0-alpha.1` (from the packed `data/manifest.json` of
 both versions and the commits to `packages/` since):

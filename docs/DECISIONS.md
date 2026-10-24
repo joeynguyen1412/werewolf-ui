@@ -1433,9 +1433,9 @@ Joey asked to rewrite the Docs tab so it matches `main` and the published CLI, a
 - The CLI page renders the diagnostic code table of [cli.md](cli.md), so the two cannot drift.
 - Open for review: the page list and order; component pages still show `npx werewolf-ui add <name>` for components newer than the CLI (publishing a new CLI version fixes it, or the page can show the registry command until then).
 
-## 2026-10-24: Release 0.1.0-alpha.2 (Joey asked; pending publication)
+## 2026-10-24: Release 0.1.0-alpha.2 (Joey asked; published 2026-10-24)
 
-- Joey asks to update the CLI so the 20 components added since `0.1.0-alpha.1` install with `npx werewolf-ui add`. The version is bumped to `0.1.0-alpha.2`; the changelog is in [release.md](release.md#release-010-alpha2-pending-publication).
+- Joey asks to update the CLI so the 20 components added since `0.1.0-alpha.1` install with `npx werewolf-ui add`. The version is bumped to `0.1.0-alpha.2`; the changelog is in [release.md](release.md#release-010-alpha2).
 - Publication follows the existing procedure (Publish workflow dry run, real run, Joey approves the stage with two-factor authentication). The docs keep `0.1.0-alpha.1` in `apps/docs/lib/docs/release.ts` until the new version is on npm, so the MCP pin never names an unpublished version.
 - The "Pending for the next alpha" radius list in release.md was stale: `0.1.0-alpha.1` already ships those presets.
 
@@ -1446,3 +1446,9 @@ Joey saw the shadows of attached secondary Buttons fall on each other and asked 
 - An attached group removes each Button's own shadow (`[&>[data-slot]]:shadow-none`, also while pressed) and draws one shadow around the block, the same step the Button would use: `shadow-low` for `secondary` and `solid`, `shadow-med` for `glossy` and `destructive-glossy`, none for the other variants. The root takes `rounded-element` so the shadow follows the outer corners.
 - A group with `attached={false}` is unchanged: each Button keeps its own shadow.
 - Open for review: a glossy group no longer drops from `shadow-med` to `shadow-low` while one of its Buttons is pressed.
+
+## 2026-10-24: Docs describe 0.1.0-alpha.2
+
+- `werewolf-ui@0.1.0-alpha.2` is on npm, so `apps/docs/lib/docs/release.ts` names it, lists its 76 packed items and adds the release date. Troubleshooting now says no component is newer than the CLI, and component pages need no registry fallback.
+- The changelog keeps its dated site rows under "Site updates" and shows "Since 0.1.0-alpha.2" as empty until a component lands after the release.
+- Open for review: `latest` must point to `0.1.0-alpha.2` (`npm dist-tag add`, Joey) for `npx werewolf-ui` without a version to get it.
