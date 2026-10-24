@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest"
 import spec from "../../../components/button-group.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { Button } from "@/registry/werewolf/ui/button"
-import { ButtonGroup, ButtonGroupSeparator, buttonGroupSeparatorClassName, buttonGroupVariants } from "@/registry/werewolf/ui/button-group"
+import { ButtonGroup, ButtonGroupSeparator, buttonGroupSeparatorClassName, buttonGroupVariants, type ButtonGroupProps } from "@/registry/werewolf/ui/button-group"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 const groupSpec = spec as ComponentSpec
@@ -75,7 +75,7 @@ describe("ButtonGroup markup", () => {
     const out = renderToStaticMarkup(<ButtonGroup aria-label="Pages" attached={false}><Button>Previous</Button><Button>Next</Button></ButtonGroup>)
     const root = classesOf(out, "button-group")
     expect(root.has("gap-sm")).toBe(true)
-    expect([...root].some((c) => c.includes("rounded"))).toBe(false)
+    expect([...root].some((c) => c.includes("-none"))).toBe(false)
     expect(out).not.toContain("data-attached")
   })
 
@@ -100,15 +100,38 @@ describe("ButtonGroup markup", () => {
 
   test("styles match the spec token bindings, and no token class is left out of the spec", () => {
     // attached={false} adds gap-sm, which the attached prop describes: the spec schema binds enum props only.
-    const rootClasses = new Set(buttonGroupVariants({}).split(/\s+/))
     const separatorClasses = new Set(buttonGroupSeparatorClassName.split(/\s+/))
-    const bindings = bindingsFor(groupSpec, {})
-    const missing = bindings.filter((b) => !(b.part === "separator" ? separatorClasses : rootClasses).has(b.className))
-    expect(missing).toEqual([])
-    const bound = new Set(bindings.map((b) => b.className))
-    const tokenUtility = /^(?:bg-|text-|border-(?:border|s$)|font-|(?:p|px|py|gap)-(?:xs|sm|md|lg|xl)|h-element|shadow-|duration-|ease-)/
-    const undocumented = [...rootClasses, ...separatorClasses].filter((c) => tokenUtility.test(c.split(":").at(-1) ?? "") && !bound.has(c))
-    expect(undocumented).toEqual([])
+    for (const variant of groupSpec.props.variant.values ?? []) {
+      const out = renderToStaticMarkup(<ButtonGroup aria-label="Actions" variant={variant as ButtonGroupProps["variant"]}><Button>One</Button><ButtonGroupSeparator /><Button>Two</Button></ButtonGroup>)
+      const rootClasses = classesOf(out, "button-group")
+      const bindings = bindingsFor(groupSpec, { variant })
+      const missing = bindings.filter((b) => !(b.part === "separator" ? separatorClasses : rootClasses).has(b.className))
+      expect(missing, variant).toEqual([])
+      const bound = new Set(bindings.map((b) => b.className))
+      const tokenUtility = /^(?:bg-|text-|border-(?:border|s$)|font-|rounded-(?!.*-none$)|(?:p|px|py|gap)-(?:xs|sm|md|lg|xl)|h-element|shadow-(?!none$)|duration-|ease-)/
+      const undocumented = [...rootClasses, ...separatorClasses].filter((c) => tokenUtility.test(c.split(":").at(-1) ?? "") && !bound.has(c))
+      expect(undocumented, variant).toEqual([])
+    }
+  })
+
+  test("attached: one shadow for the whole group, none on each Button", () => {
+    const out = renderToStaticMarkup(<ButtonGroup aria-label="File actions"><Button>Rename</Button><Button>Duplicate</Button></ButtonGroup>)
+    const root = classesOf(out, "button-group")
+    expect(root.has("shadow-low")).toBe(true)
+    expect(root.has("rounded-element")).toBe(true)
+    expect(root.has("[&>[data-slot]]:shadow-none")).toBe(true)
+    expect(root.has("[&>[data-slot]]:active:shadow-none")).toBe(true)
+    const glossy = classesOf(renderToStaticMarkup(<ButtonGroup aria-label="Publish" variant="glossy"><Button>Publish</Button></ButtonGroup>), "button-group")
+    expect(glossy.has("shadow-med")).toBe(true)
+    const ghost = classesOf(renderToStaticMarkup(<ButtonGroup aria-label="Tools" variant="ghost"><Button>Cut</Button></ButtonGroup>), "button-group")
+    expect([...ghost].some((c) => /^shadow-(low|med)$/.test(c))).toBe(false)
+  })
+
+  test("spaced apart: each Button keeps its own shadow and the group draws none", () => {
+    const out = renderToStaticMarkup(<ButtonGroup aria-label="Pages" attached={false}><Button>Previous</Button><Button>Next</Button></ButtonGroup>)
+    const root = classesOf(out, "button-group")
+    expect([...root].some((c) => c.includes("shadow"))).toBe(false)
+    expect(out.match(/data-slot="button"[^>]*shadow-low/g)).toHaveLength(2)
   })
 })
 

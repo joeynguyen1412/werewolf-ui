@@ -4,11 +4,12 @@ import { cva } from "class-variance-authority"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button, type ButtonProps } from "@/registry/werewolf/ui/button"
 
-// Token bindings mirror components/button-group.spec.json. The group draws no box of its own: the Buttons inside
-// keep their fill, border, shadow and motion, and the group only joins them (attached) or spaces them out.
+// Token bindings mirror components/button-group.spec.json. The group draws no fill of its own: the Buttons inside
+// keep their fill, border and motion, and the group only joins them (attached) or spaces them out.
 const buttonGroupVariants = cva(
   // isolate: the z-sticky that lifts a focused Button over its neighbours stays inside the group.
-  "group/buttongroup relative isolate inline-flex w-fit [&>*:focus-visible]:z-sticky",
+  // rounded-element: the group shadow follows the outer corners of the joined Buttons.
+  "group/buttongroup relative isolate inline-flex w-fit rounded-element [&>*:focus-visible]:z-sticky",
   {
     variants: {
       orientation: {
@@ -37,6 +38,12 @@ const buttonGroupVariants = cva(
         attached: true,
         className: "[&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none [&>*:not(:last-child)]:border-b-0",
       },
+      // One shadow for the whole block: each Button drops its own (a shadow per Button would fall on its neighbour),
+      // and the group draws the shadow of its variant around the joined shape.
+      {
+        attached: true,
+        className: "[&>[data-slot]]:shadow-none [&>[data-slot]]:active:shadow-none",
+      },
       // A full-width row shares the width between its Buttons.
       { orientation: "horizontal", fullWidth: true, className: "[&>[data-slot=button]]:flex-1" },
     ],
@@ -47,6 +54,14 @@ const buttonGroupVariants = cva(
     },
   }
 )
+
+// The shadow an attached group draws for the variant whose Buttons have one: the same step the Button uses.
+const GROUP_SHADOW: Partial<Record<NonNullable<ButtonProps["variant"]>, string>> = {
+  solid: "shadow-low",
+  secondary: "shadow-low",
+  glossy: "shadow-med",
+  "destructive-glossy": "shadow-med",
+}
 
 // A 1px line between two solid Buttons, which have no border of their own to show where one ends. It follows the
 // group: a vertical line in a row, a horizontal line in a column. Bordered Buttons (secondary) need none.
@@ -105,7 +120,7 @@ function ButtonGroup({
       data-attached={attached || undefined}
       data-size={size}
       data-variant={variant}
-      className={cn(buttonGroupVariants({ orientation, attached, fullWidth }), className)}
+      className={cn(buttonGroupVariants({ orientation, attached, fullWidth }), attached && GROUP_SHADOW[variant], className)}
       {...props}
     >
       {items}
