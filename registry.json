@@ -1628,6 +1628,30 @@
       ]
     },
     {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "CodeBlock",
+      "description": "A block of code to read and copy: file name and language header, copy button with feedback, line numbers, highlighted lines, wrap or scroll, and a small pluggable highlighter.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/code-block.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "conversation-list",
       "type": "registry:ui",
       "title": "ConversationList",

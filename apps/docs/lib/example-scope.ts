@@ -79,6 +79,7 @@ import { BottomNav, BottomNavItem } from "@/registry/werewolf/ui/bottom-nav"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Checklist } from "@/registry/werewolf/ui/checklist"
 import { AttachmentPreview } from "@/registry/werewolf/ui/attachment-preview"
+import { CodeBlock } from "@/registry/werewolf/ui/code-block"
 import { Composer } from "@/registry/werewolf/ui/composer"
 import { ConversationList, ConversationListItem } from "@/registry/werewolf/ui/conversation-list"
 import { MessageBubble } from "@/registry/werewolf/ui/message-bubble"
@@ -91,6 +92,7 @@ import { DatePicker } from "@/registry/werewolf/ui/date-picker"
 import { DataTrend } from "@/registry/werewolf/ui/data-trend"
 import { Chart } from "@/registry/werewolf/ui/chart"
 import { chartSamples } from "@/lib/chart-samples"
+import { codeSamples, highlightSql } from "@/lib/code-samples"
 import { ColorPicker } from "@/registry/werewolf/ui/color-picker"
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
 import {
@@ -279,6 +281,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Checkbox: { component: Checkbox, from: ui("checkbox") },
   Checklist: { component: Checklist, from: ui("checklist") },
   AttachmentPreview: { component: AttachmentPreview, from: ui("attachment-preview") },
+  CodeBlock: { component: CodeBlock, from: ui("code-block") },
   Composer: { component: Composer, from: ui("composer") },
   ConversationList: { component: ConversationList, from: ui("conversation-list") },
   ConversationListItem: { component: ConversationListItem, from: ui("conversation-list") },
@@ -615,6 +618,8 @@ export const sampleGroups: Record<string, SampleMember[]> = {
 
 export const exampleHandlers = {
   ...chartSamples,
+  ...codeSamples,
+  highlightSql,
   destination: "#home",
   selectDestination: (event: React.MouseEvent<HTMLAnchorElement>) => event.preventDefault(),
   menuPinned: false,

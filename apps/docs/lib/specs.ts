@@ -10,6 +10,7 @@ import badgeSpec from "@/specs/badge.spec.json"
 import breadcrumbSpec from "@/specs/breadcrumb.spec.json"
 import bottomNavSpec from "@/specs/bottom-nav.spec.json"
 import attachmentPreviewSpec from "@/specs/attachment-preview.spec.json"
+import codeBlockSpec from "@/specs/code-block.spec.json"
 import buttonSpec from "@/specs/button.spec.json"
 import calendarSpec from "@/specs/calendar.spec.json"
 import cardSpec from "@/specs/card.spec.json"
@@ -82,6 +83,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   breadcrumb: breadcrumbSpec as ComponentSpec,
   "bottom-nav": bottomNavSpec as ComponentSpec,
   "attachment-preview": attachmentPreviewSpec as ComponentSpec,
+  "code-block": codeBlockSpec as ComponentSpec,
   button: buttonSpec as ComponentSpec,
   calendar: calendarSpec as ComponentSpec,
   card: cardSpec as ComponentSpec,

@@ -217,6 +217,8 @@ const PART_VARIANT: Record<string, string> = {
   jump: "",
   // Composer: the row of attachments above the text.
   attachments: "",
+  // CodeBlock: the number at the start of a line.
+  lineNumber: "",
   // AttachmentPreview: the thumbnail box, the file name and its size.
   thumbnail: "",
   name: "",

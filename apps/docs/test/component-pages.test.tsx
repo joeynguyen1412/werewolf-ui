@@ -413,6 +413,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     "message-list": ["stickToBottom"],
     composer: ["value", "defaultValue", "name", "autoFocus", "submitOnEnter", "canSubmit"],
     "attachment-preview": ["src", "href"],
+    "code-block": ["code", "wrap", "onWrapChange", "onCopy", "startLine", "maxHeight", "labels"],
     "conversation-list": ["dateTime", "active", "href", "asChild"],
     timeline: ["status", "icon", "avatar", "title", "time", "dateTime", "description", "current", "statusLabels"],
     dialog: ["modal"],
