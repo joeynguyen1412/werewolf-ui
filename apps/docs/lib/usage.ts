@@ -409,6 +409,17 @@ export const usage: Record<string, Usage> = {
       "A list of documents in a project. Use Table.",
     ],
   },
+  "code-block": {
+    when: [
+      "Show code to read or copy in docs, a setup guide or a changelog.",
+      "Point at the lines of a file that matter, with line numbers and highlighted lines.",
+    ],
+    whenNot: [
+      "A word or a short name inside a sentence. Use a code element in the text.",
+      "Code the reader edits. Use a code editor or a Textarea.",
+      "A long log that streams in. Use a scrolling log view.",
+    ],
+  },
   "conversation-list": {
     when: [
       "List the conversations beside a chat, with the last message, the time and unread counts.",

@@ -10,6 +10,7 @@ import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
 import { EMOJI_CATEGORY_LABELS_VI, importsFor, sampleGroups, samplePhoto, sampleSteps, sampleTasks, sampleTaskValues, sampleUser, type SampleStep, type SampleTask } from "@/lib/example-scope"
 import { chartSampleSetup } from "@/lib/chart-samples"
+import { codeSampleSetup } from "@/lib/code-samples"
 
 export type Control =
   | {
@@ -1396,6 +1397,16 @@ const TEMPLATES: Record<string, Template> = {
       })]
     },
   },
+  "code-block": {
+    content: [choice("sample", ["codeSampleTsx", "codeSampleCss", "codeSampleJson", "codeSampleLong"], "codeSampleTsx")],
+    propDefaults: { filename: "app/page.tsx", language: "tsx", showLineNumbers: true },
+    build: (spec, v) => {
+      return [el("CodeBlock", {
+        ...propAttrs(spec, v, ["code", "highlightLines"]),
+        code: { ref: String(v.sample || "codeSampleTsx") },
+      })]
+    },
+  },
   "conversation-list": {
     // The first row is the open conversation; unread sets the count on the second one.
     content: [toggle("avatars", true)],
@@ -1662,6 +1673,7 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   "emoji-picker": new Set(["autoFocus"]),
   composer: new Set(["value", "defaultValue", "name", "autoFocus", "submitOnEnter", "canSubmit"]),
   "attachment-preview": new Set(["src", "href"]),
+  "code-block": new Set(["code", "wrap", "onWrapChange", "onCopy", "startLine", "maxHeight", "labels"]),
   "conversation-list": new Set(["dateTime", "active", "href", "asChild"]),
   avatar: new Set(["alt"]),
   breadcrumb: new Set(["asChild"]),
@@ -1923,7 +1935,7 @@ export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
     ...(roots.has("viLocale") ? ['import { vi as viLocale } from "react-day-picker/locale"'] : []),
     ...(roots.has("emojiCategoriesVi") ? ['import { EMOJI_CATEGORIES } from "@/lib/emoji-data"'] : []),
     ...(usesState ? [roots.has("destination") ? 'import { useState, type MouseEvent } from "react"' : 'import { useState } from "react"'] : []),
-    ...importsFor([...namesIn(tree), ...stepIcons, ...taskButtons, ...(roots.has("typingPeople") ? ["Avatar"] : [])]), "", ...chartSampleSetup(roots), ...(setup.length ? [...setup, ""] : []), printJsx(tree),
+    ...importsFor([...namesIn(tree), ...stepIcons, ...taskButtons, ...(roots.has("typingPeople") ? ["Avatar"] : [])]), "", ...chartSampleSetup(roots), ...codeSampleSetup(roots), ...(setup.length ? [...setup, ""] : []), printJsx(tree),
   ].join("\n")
   return localizeCode(source, lang)
 }
