@@ -182,14 +182,13 @@ function Button({
     // A plain <button> defaults to type="button" so it never submits a form by accident.
     type: asChild ? type : (type ?? "button"),
     className: cn(buttonVariants({ variant, size: s, iconOnly, fullWidth }), loading && "pointer-events-none", className),
-    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
-      // Loading keeps focus on the button (it is not disabled) but ignores presses, so the action never runs twice.
-      if (loading) {
-        event.preventDefault()
-        return
-      }
-      onClick?.(event)
-    },
+    // Loading keeps focus on the button (it is not disabled) but ignores presses, so the action never runs twice.
+    // The guard is only attached while loading, so a server-rendered Button passes no handler.
+    onClick: loading
+      ? (event: React.MouseEvent<HTMLButtonElement>) => {
+          event.preventDefault()
+        }
+      : onClick,
     ...props,
   }
 
