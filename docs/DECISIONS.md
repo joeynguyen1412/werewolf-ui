@@ -1432,3 +1432,11 @@ Joey asked to rewrite the Docs tab so it matches `main` and the published CLI, a
 - `apps/docs/lib/docs/release.ts` holds the published version (`0.1.0-alpha.1`), the release dates and the catalog packed into that version. The MCP entry now pins `0.1.0-alpha.1` instead of `0.1.0-alpha.0`. Components that reached the registry after that release (Chart, OtpInput, the Wave 2 and chat components, CodeBlock, Timeline, FileUpload, ButtonGroup) return `WW_COMPONENT` from `npx werewolf-ui add`; Troubleshooting lists them from the registry and gives the registry command.
 - The CLI page renders the diagnostic code table of [cli.md](cli.md), so the two cannot drift.
 - Open for review: the page list and order; component pages still show `npx werewolf-ui add <name>` for components newer than the CLI (publishing a new CLI version fixes it, or the page can show the registry command until then).
+
+## 2026-10-24: ButtonGroup, one shadow per attached group (Joey asked; pending review)
+
+Joey saw the shadows of attached secondary Buttons fall on each other and asked for one shadow for the whole group.
+
+- An attached group removes each Button's own shadow (`[&>[data-slot]]:shadow-none`, also while pressed) and draws one shadow around the block, the same step the Button would use: `shadow-low` for `secondary` and `solid`, `shadow-med` for `glossy` and `destructive-glossy`, none for the other variants. The root takes `rounded-element` so the shadow follows the outer corners.
+- A group with `attached={false}` is unchanged: each Button keeps its own shadow.
+- Open for review: a glossy group no longer drops from `shadow-med` to `shadow-low` while one of its Buttons is pressed.
