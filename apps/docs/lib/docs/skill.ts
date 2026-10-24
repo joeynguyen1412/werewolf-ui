@@ -90,7 +90,7 @@ const copy: Translated<Copy> = {
     },
     useIt: {
       title: "2. Install with the CLI",
-      text: "Run `npx werewolf-ui init` once in a [supported app](/docs/installation). It installs `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md` and `.cursor/rules/werewolf.mdc`. Have your agent read the skill before writing UI.",
+      text: "Run `npx werewolf-ui init` once in a [supported app](/docs/installation). It installs `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md` and the rule file of each selected agent (`.cursor/rules/werewolf.mdc` is always included; see [AI agents and MCP](/docs/agents)). Have your agent read the skill before writing UI.",
     },
     manual: {
       title: "3. Manual setup",
@@ -109,7 +109,7 @@ const copy: Translated<Copy> = {
     },
     useIt: {
       title: "2. Cài bằng CLI",
-      text: "Chạy `npx werewolf-ui init` một lần trong [app được hỗ trợ](/docs/installation). Lệnh cài `.agents/skills/werewolf-design/SKILL.md`, một phần do CLI quản lý trong `AGENTS.md` và `.cursor/rules/werewolf.mdc`. Cho agent đọc skill trước khi viết UI.",
+      text: "Chạy `npx werewolf-ui init` một lần trong [app được hỗ trợ](/docs/installation). Lệnh cài `.agents/skills/werewolf-design/SKILL.md`, một phần do CLI quản lý trong `AGENTS.md` và file luật của từng agent được chọn (luôn có `.cursor/rules/werewolf.mdc`; xem [AI agent và MCP](/docs/agents)). Cho agent đọc skill trước khi viết UI.",
     },
     manual: {
       title: "3. Cài thủ công",

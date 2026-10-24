@@ -1,0 +1,150 @@
+import { promptFor } from "@/lib/docs/home"
+import type { Lang } from "@/lib/i18n"
+import { CLI_VERSION } from "./release"
+import type { Doc, Translated } from "./types"
+
+export const MCP_CONFIG = JSON.stringify(
+  { command: "npx", args: ["--yes", `werewolf-ui@${CLI_VERSION}`, "mcp", "--cwd", "/absolute/path/to/app"] },
+  null,
+  2,
+)
+
+const TOOL_ROWS = [
+  ["`list_components`", '`{"status":"draft","limit":10}`'],
+  ["`search`", '`{"query":"button","kind":"component"}`'],
+  ["`get_component`", '`{"name":"button"}`'],
+  ["`generate_theme`", '`{"seed":{"radius-base":"round"}}`'],
+  ["`lint`", '`{"paths":["src/App.tsx"]}`'],
+]
+
+const AGENT_FILE_ROWS = [
+  ["`claude`", "A block with `@AGENTS.md` in `CLAUDE.md`, and `.claude/skills/werewolf-design/SKILL.md`"],
+  ["`cursor`", "`.cursor/rules/werewolf.mdc`"],
+  ["`copilot`", "`.github/instructions/werewolf.instructions.md`"],
+  ["`windsurf`", "`.windsurf/rules/werewolf.md` (or `.devin/rules/werewolf.md` when `.devin/` exists)"],
+  ["`gemini`", "A block with `@./AGENTS.md` in `GEMINI.md`"],
+  ["`cline`", "`.clinerules/werewolf.md`"],
+  ["`codex`, `jules`, `amp`, `other`", "None: they read `AGENTS.md`"],
+]
+
+const en = {
+  title: "AI agents and MCP",
+  description: "Give your coding agent the rules, let it look things up through MCP, and review what it writes.",
+  intro:
+    "Werewolf is built to be used through a coding agent. Your agent gets three things: rules it reads before it writes UI, an MCP server to look up components and tokens, and a linter to check its own work.",
+  rules: {
+    title: "Rules your agent reads",
+    text: "`npx werewolf-ui init` always writes `AGENTS.md` (a managed block between `<!-- werewolf:start -->` and `<!-- werewolf:end -->`) and `.agents/skills/werewolf-design/SKILL.md`, the [design skill](/docs/design-skill). It adds each selected agent's own file. Without `--agent`, it keeps the Cursor rule and adds every agent it detects from the environment or project files.",
+    head: ["`--agent`", "Files besides `AGENTS.md` and the skill"],
+    note: "Your own text around the managed blocks stays untouched. Init never deletes files of agents you did not select.",
+  },
+  prompt: {
+    title: "Let your agent install it",
+    text: "Paste this prompt into your agent from the app directory. It asks the agent to run init with its own id and to stop on a conflict instead of overwriting your files.",
+  },
+  mcp: {
+    title: "Connect the MCP server",
+    text: "Add this process entry to your client's MCP settings and replace `/absolute/path/to/app` with your app directory. The exact version pin keeps the client from fetching a newer release you have not reviewed. The client needs Node 20+ with `npx` on its PATH.",
+    note: "The first launch downloads the package; after that the bundled catalog works offline, with no hosted service or API key. Any existing directory works, init is optional. Stdout carries protocol messages only, so do not redirect stderr into it.",
+  },
+  tools: {
+    title: "The five tools",
+    text: "Every tool is read-only. MCP never installs components, edits files or writes a theme: your agent uses the CLI for that.",
+    head: ["Tool", "Example arguments", "Returns"],
+    returns: [
+      "Component summaries with their API status, paged",
+      "Ranked components, tokens or rules",
+      "Spec, source, examples, usage, dependencies and the install command",
+      "Dark and light token maps and contrast checks for a seed",
+      "Styling diagnostics and what was checked",
+    ],
+  },
+  markdown: {
+    title: "Docs as Markdown",
+    text: "Every page of this site has a Markdown version: add `.md` to the path, for example `/docs/installation.md` or `/vi/docs/installation.md`. [llms.txt](/llms.txt) lists every docs page and component with a link to its Markdown. Copy page in the docs header copies the page you are reading.",
+  },
+  review: {
+    title: "Review what your agent wrote",
+    text: "Ask your agent to run lint after every UI change and to fix what it reports. With `--json` it reads one result document; `--fix --yes` applies only edits the linter can prove. Check `data.coverage`: dynamic styles that lint cannot read are warnings, not passes.",
+  },
+}
+
+const vi: typeof en = {
+  title: "AI agent và MCP",
+  description: "Đưa luật cho agent code, cho agent tra cứu qua MCP, và kiểm tra những gì nó viết.",
+  intro:
+    "Werewolf được làm để dùng qua agent code. Agent của bạn có ba thứ: luật để đọc trước khi viết UI, MCP server để tra component và token, và linter để tự kiểm tra code.",
+  rules: {
+    title: "Luật agent đọc",
+    text: "`npx werewolf-ui init` luôn ghi `AGENTS.md` (một phần do CLI quản lý, giữa `<!-- werewolf:start -->` và `<!-- werewolf:end -->`) và `.agents/skills/werewolf-design/SKILL.md`, tức [design skill](/docs/design-skill). Lệnh thêm file riêng của từng agent được chọn. Không có `--agent`, init giữ luật của Cursor và thêm mọi agent nó nhận ra từ môi trường hoặc file trong dự án.",
+    head: ["`--agent`", "File ngoài `AGENTS.md` và skill"],
+    note: "Nội dung của bạn quanh phần do CLI quản lý được giữ nguyên. Init không bao giờ xóa file của agent bạn không chọn.",
+  },
+  prompt: {
+    title: "Để agent tự cài",
+    text: "Dán prompt này vào agent khi đang ở thư mục app. Prompt yêu cầu agent chạy init với id của chính nó và dừng lại khi có xung đột thay vì ghi đè file của bạn.",
+  },
+  mcp: {
+    title: "Kết nối MCP server",
+    text: "Thêm cấu hình tiến trình này vào phần MCP của client và thay `/absolute/path/to/app` bằng thư mục app. Phiên bản được ghim chính xác để client không tự tải bản mới mà bạn chưa xem. Client cần Node 20+ và `npx` trên PATH.",
+    note: "Lần chạy đầu tải package; sau đó catalog trong package dùng được offline, không cần dịch vụ online hay API key. Thư mục nào đã tồn tại cũng được, init không bắt buộc. Stdout chỉ dành cho giao thức, nên đừng chuyển stderr vào đó.",
+  },
+  tools: {
+    title: "Năm công cụ",
+    text: "Mọi công cụ đều chỉ đọc. MCP không cài component, sửa file hay ghi theme: agent dùng CLI cho những việc đó.",
+    head: ["Công cụ", "Ví dụ tham số", "Trả về"],
+    returns: [
+      "Tóm tắt component kèm trạng thái API, có phân trang",
+      "Component, token hoặc luật, xếp theo độ khớp",
+      "Spec, mã nguồn, ví dụ, cách dùng, dependency và lệnh cài",
+      "Bảng token tối và sáng cùng kết quả kiểm tra tương phản cho một seed",
+      "Lỗi style và phạm vi đã kiểm tra",
+    ],
+  },
+  markdown: {
+    title: "Tài liệu dạng Markdown",
+    text: "Mọi trang của site đều có bản Markdown: thêm `.md` vào đường dẫn, ví dụ `/docs/installation.md` hoặc `/vi/docs/installation.md`. [llms.txt](/llms.txt) liệt kê mọi trang docs và component kèm link Markdown. Nút Copy trang trên header docs copy trang bạn đang đọc.",
+  },
+  review: {
+    title: "Kiểm tra code agent viết",
+    text: "Bảo agent chạy lint sau mỗi lần sửa UI và sửa những gì lint báo. Với `--json`, agent đọc một bản kết quả duy nhất; `--fix --yes` chỉ áp dụng chỉnh sửa mà linter chứng minh được. Xem `data.coverage`: style động mà lint không đọc được là cảnh báo, không phải đã đạt.",
+  },
+}
+
+const copy: Translated<typeof en> = { en, vi }
+
+export function agentsDoc(lang: Lang): Doc {
+  const c = copy[lang]
+  return {
+    path: "/docs/agents",
+    title: c.title,
+    description: c.description,
+    intro: c.intro,
+    sections: [
+      { id: "rules", title: c.rules.title, blocks: [
+        { type: "p", text: c.rules.text },
+        { type: "code", lang: "bash", code: "npx werewolf-ui init --agent claude,copilot" },
+        { type: "table", head: c.rules.head, rows: AGENT_FILE_ROWS },
+        { type: "p", text: c.rules.note },
+      ] },
+      { id: "prompt", title: c.prompt.title, blocks: [
+        { type: "p", text: c.prompt.text },
+        { type: "code", lang: "text", code: promptFor("<id>") },
+      ] },
+      { id: "mcp", title: c.mcp.title, blocks: [
+        { type: "p", text: c.mcp.text },
+        { type: "code", lang: "json", code: MCP_CONFIG },
+        { type: "p", text: c.mcp.note },
+      ] },
+      { id: "tools", title: c.tools.title, blocks: [
+        { type: "p", text: c.tools.text },
+        { type: "table", head: c.tools.head, rows: TOOL_ROWS.map((row, i) => [...row, c.tools.returns[i]]) },
+      ] },
+      { id: "markdown", title: c.markdown.title, blocks: [{ type: "p", text: c.markdown.text }] },
+      { id: "review", title: c.review.title, blocks: [
+        { type: "p", text: c.review.text },
+        { type: "code", lang: "bash", code: "npx werewolf-ui lint src --json\nnpx werewolf-ui lint src --fix --yes --json" },
+      ] },
+    ],
+  }
+}

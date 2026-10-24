@@ -1422,3 +1422,13 @@ Joey asked for a button group. One new registry component built on Button, with 
 - **Roomy default:** the group defaults to `size="lg"` (36px on mouse, 44px on touch) and `variant="secondary"`, since Joey prefers larger controls with more room. This differs from the `md` default of single controls.
 - **ButtonGroupSeparator:** a decorative 1px `color-border-strong` line for attached solid Buttons, which have a transparent border and would otherwise merge. It reads the group orientation through a named group selector (`border-s` in a row, `border-t` in a column).
 - Open for review: the `lg` and `secondary` defaults; `border-strong` for the separator on accent and danger fills; cloneElement reaching only direct Button children; no toolbar keyboard mode.
+
+## 2026-10-24: Docs section rewrite (Joey asked; pending review)
+
+Joey asked to rewrite the Docs tab so it matches `main` and the published CLI, and to add what a complete docs section needs.
+
+- The sidebar has four groups: Get started (Introduction, Installation, Design skill), Guides (Using components, Theming, AI agents and MCP, Accessibility), Foundations (unchanged) and Reference (CLI, Troubleshooting and FAQ, Changelog). The header's Docs link opens Introduction; Get started still opens Installation. Every page is in English and Vietnamese, in the sitemap, in `/llms.txt` and has a `.md` version.
+- Installation keeps the setup steps and moves lint, MCP, token export and `docs` to the CLI and AI agents pages. It adds `--agent`, the agent prompt from the homepage, and a lint step.
+- `apps/docs/lib/docs/release.ts` holds the published version (`0.1.0-alpha.1`), the release dates and the catalog packed into that version. The MCP entry now pins `0.1.0-alpha.1` instead of `0.1.0-alpha.0`. Components that reached the registry after that release (Chart, OtpInput, the Wave 2 and chat components, CodeBlock, Timeline, FileUpload, ButtonGroup) return `WW_COMPONENT` from `npx werewolf-ui add`; Troubleshooting lists them from the registry and gives the registry command.
+- The CLI page renders the diagnostic code table of [cli.md](cli.md), so the two cannot drift.
+- Open for review: the page list and order; component pages still show `npx werewolf-ui add <name>` for components newer than the CLI (publishing a new CLI version fixes it, or the page can show the registry command until then).

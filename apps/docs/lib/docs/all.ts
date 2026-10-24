@@ -82,12 +82,20 @@ export const pathFromMarkdown = (segments: string[]): string => {
 
 /** Docs in the order llms.txt lists them. */
 export const LLMS_DOCS = [
+  "/docs/introduction",
   "/docs/installation",
   "/docs/design-skill",
+  "/docs/usage",
+  "/docs/theming",
+  "/docs/agents",
+  "/docs/accessibility",
   "/docs/foundations/colors",
   "/docs/typography",
   "/docs/iconography",
   "/docs/tokens",
+  "/docs/cli",
+  "/docs/troubleshooting",
+  "/docs/changelog",
 ] as const
 
 export const LLMS_OPENING =

@@ -92,7 +92,7 @@ describe("SiteHeader markup", () => {
     const links = [...row.matchAll(/<a[^>]*href="(\/[^"]*)"[^>]*>(.*?)<\/a>/g)].map((m) => [m[1], m[2].replace(/<[^>]+>/g, "")])
     expect(links.slice(0, 4)).toEqual([
       ["/", "werewolf-ui"],
-      ["/docs/installation", "Docs"],
+      ["/docs/introduction", "Docs"],
       ["/components", "Components"],
       ["/pro", "Pro"],
     ])

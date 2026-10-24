@@ -62,6 +62,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `registry/werewolf/ui/button-group.tsx`, `components/button-group.spec.json` | ButtonGroup and ButtonGroupSeparator: a named row or column of Buttons, attached (shared edges, outer corners round) or spaced with `gap-sm`; group `size` (default `lg`) and `variant` (default `secondary`) reach direct Button children as defaults; stays a Server Component; no new dependency | Built 2026-10-24, pending review ([docs/DECISIONS.md](docs/DECISIONS.md)) |
 | `registry/werewolf/ui/code-block.tsx`, `components/code-block.spec.json` | CodeBlock with a header, copy feedback, line numbers, highlighted lines, wrap toggle and a small pluggable highlighter; no new dependency | Built 2026-10-24, pending review ([docs/DECISIONS.md](docs/DECISIONS.md)) |
 | `apps/docs/` | Next.js docs (`/components/<name>`, `/tokens`), serves the registry at `/r/<name>.json`, registry and spec tests | Approved (Joey, 2026-10-14); CLI as the primary installation path across EN/VI pages and agent Markdown is pending review |
+| `apps/docs/lib/docs/` | Written docs pages as data (EN and VI): Introduction, Installation, Design skill, Using components, Theming, AI agents and MCP, Accessibility, Typography, Iconography, CLI, Troubleshooting and FAQ, Changelog. `release.ts` holds the published CLI version and its packed catalog; update it in the PR that publishes a new version | Docs section rewrite requested by Joey 2026-10-24, pending review |
 
 Not in the repo yet: `.cursor/rules`.
 

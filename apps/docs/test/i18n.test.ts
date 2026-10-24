@@ -36,6 +36,8 @@ describe("dictionaries", () => {
       "#111111",
       "Copy CSS",
       "Design skill",
+      "CLI",
+      "Changelog",
       "Props",
       "Code",
       "Role",
