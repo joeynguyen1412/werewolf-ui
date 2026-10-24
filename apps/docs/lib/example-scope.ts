@@ -8,6 +8,9 @@ import {
   IconChartLine,
   IconCheck,
   IconDeviceFloppy,
+  IconFileText,
+  IconLoader2,
+  IconX,
   IconCircleDashed,
   IconCopy,
   IconDots,
@@ -77,6 +80,7 @@ import { BottomNav, BottomNavItem } from "@/registry/werewolf/ui/bottom-nav"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Checklist } from "@/registry/werewolf/ui/checklist"
 import { AttachmentPreview } from "@/registry/werewolf/ui/attachment-preview"
+import { CodeBlock } from "@/registry/werewolf/ui/code-block"
 import { Composer } from "@/registry/werewolf/ui/composer"
 import { ConversationList, ConversationListItem } from "@/registry/werewolf/ui/conversation-list"
 import { MessageBubble } from "@/registry/werewolf/ui/message-bubble"
@@ -89,6 +93,7 @@ import { DatePicker } from "@/registry/werewolf/ui/date-picker"
 import { DataTrend } from "@/registry/werewolf/ui/data-trend"
 import { Chart } from "@/registry/werewolf/ui/chart"
 import { chartSamples } from "@/lib/chart-samples"
+import { codeSamples, highlightSql } from "@/lib/code-samples"
 import { ColorPicker } from "@/registry/werewolf/ui/color-picker"
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
 import {
@@ -190,6 +195,7 @@ import { Skeleton, SkeletonGroup } from "@/registry/werewolf/ui/skeleton"
 import { Slider } from "@/registry/werewolf/ui/slider"
 import { SortableList, SortableListItem } from "@/registry/werewolf/ui/sortable-list"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
+import { Timeline, TimelineItem } from "@/registry/werewolf/ui/timeline"
 import { Stepper } from "@/registry/werewolf/ui/stepper"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import {
@@ -271,9 +277,12 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   DatePicker: { component: DatePicker, from: ui("date-picker") },
   Button: { component: Button, from: ui("button") },
   Card: { component: Card, from: ui("card") },
+  Timeline: { component: Timeline, from: ui("timeline") },
+  TimelineItem: { component: TimelineItem, from: ui("timeline") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
   Checklist: { component: Checklist, from: ui("checklist") },
   AttachmentPreview: { component: AttachmentPreview, from: ui("attachment-preview") },
+  CodeBlock: { component: CodeBlock, from: ui("code-block") },
   Composer: { component: Composer, from: ui("composer") },
   ConversationList: { component: ConversationList, from: ui("conversation-list") },
   ConversationListItem: { component: ConversationListItem, from: ui("conversation-list") },
@@ -430,6 +439,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Tooltip: { component: Tooltip, from: ui("tooltip") },
   IconCheck: { component: IconCheck, from: ICONS },
   IconDeviceFloppy: { component: IconDeviceFloppy, from: ICONS },
+  IconFileText: { component: IconFileText, from: ICONS },
+  IconLoader2: { component: IconLoader2, from: ICONS },
+  IconX: { component: IconX, from: ICONS },
   IconPlus: { component: IconPlus, from: ICONS },
   IconArrowRight: { component: IconArrowRight, from: ICONS },
   IconTrash: { component: IconTrash, from: ICONS },
@@ -611,6 +623,8 @@ export const sampleGroups: Record<string, SampleMember[]> = {
 
 export const exampleHandlers = {
   ...chartSamples,
+  ...codeSamples,
+  highlightSql,
   destination: "#home",
   selectDestination: (event: React.MouseEvent<HTMLAnchorElement>) => event.preventDefault(),
   menuPinned: false,

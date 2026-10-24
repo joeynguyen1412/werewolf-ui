@@ -1,0 +1,94 @@
+{
+  "name": "timeline",
+  "card": "Một danh sách sự kiện theo thứ tự, mỗi sự kiện có điểm đánh dấu, đường nối, tiêu đề, thời gian và mô tả.",
+  "description": "Một danh sách sự kiện có thứ tự, như các bước của một lượt chạy agent hay lịch sử một đơn hàng: mỗi sự kiện có điểm đánh dấu (chấm, icon hoặc avatar) tô theo trạng thái, đường nối tới sự kiện sau, tiêu đề, thời gian, mô tả và nội dung tùy ý. Mặc định dọc, hoặc ngang thành một hàng.",
+  "props": {
+    "orientation": "vertical xếp sự kiện từ trên xuống; horizontal đặt chúng thành các cột đều nhau, cuộn ngang khi hẹp.",
+    "size": "Cỡ ô đánh dấu, chữ và khoảng cách: điểm đánh dấu 24, 32 hoặc 40px.",
+    "statusLabels": "Chữ được đọc sau tiêu đề và thời gian cho mỗi trạng thái. Mặc định: done, needs attention, failed, in progress. Tiếng Việt: xong, cần chú ý, thất bại, đang chạy.",
+    "status": "Trên TimelineItem. Tô điểm đánh dấu bằng token trạng thái.",
+    "icon": "Trên TimelineItem. Một icon trong vòng tròn nhạt theo trạng thái, thay cho chấm.",
+    "avatar": "Trên TimelineItem. Một Avatar thay cho chấm, như người đã thực hiện. Dùng cùng size với Timeline.",
+    "title": "Trên TimelineItem. Việc đã xảy ra.",
+    "time": "Trên TimelineItem. Thời điểm, như 10:42 hoặc 2 giờ trước.",
+    "dateTime": "Trên TimelineItem. Ngày giờ máy đọc được cho time, như 2026-10-24T10:42.",
+    "description": "Trên TimelineItem. Một hai dòng chi tiết dưới tiêu đề.",
+    "current": "Trên TimelineItem. Đánh dấu sự kiện hiện tại bằng aria-current=\"step\".",
+    "scrollLabel": "Tên vùng cuộn của timeline ngang, vùng này nhận focus bàn phím để cuộn. Mặc định \"Timeline\"."
+  },
+  "anatomy": {
+    "root": "ol: các sự kiện xếp dọc, hoặc thành hàng cuộn ngang khi hẹp.",
+    "item": "Một sự kiện, thẻ li: rail rồi phần thân.",
+    "rail": "Điểm đánh dấu và đường nối tới điểm sau. Ẩn với trình đọc màn hình.",
+    "marker": "Ô cỡ điểm đánh dấu (24, 32 hoặc 40px) chứa chấm, icon trong vòng tròn nhạt hoặc avatar, để tiêu đề thẳng hàng dù là loại nào.",
+    "connector": "Đường 1px (border-strong) từ điểm đánh dấu này tới điểm sau, có khoảng hở ở hai đầu. Sự kiện cuối không có.",
+    "body": "Hàng tiêu đề, mô tả và nội dung.",
+    "title": "Việc đã xảy ra, chữ primary đậm vừa.",
+    "time": "Thời điểm, chữ secondary với số tabular. Dọc: cùng hàng với tiêu đề, không rớt dòng. Ngang: luôn nằm dưới tiêu đề.",
+    "description": "Một hai dòng chi tiết bằng chữ secondary.",
+    "content": "Mọi thứ dưới mô tả, như Card, CodeBlock hoặc Button."
+  },
+  "guidelines": {
+    "do": [
+      "Xếp sự kiện theo thứ tự đã xảy ra, cũ trước, trừ khi mới nhất quan trọng hơn, như một luồng hoạt động.",
+      "Dùng status cho kết quả của sự kiện, và nói điều đó trong tiêu đề.",
+      "Mỗi Timeline nên dùng một loại điểm đánh dấu; chỉ trộn icon và avatar khi ai làm là quan trọng."
+    ],
+    "dont": [
+      "Đừng dùng Timeline cho các bước của một luồng người dùng đi qua; dùng Stepper.",
+      "Đừng chỉ dựa vào màu điểm đánh dấu; statusLabels và tiêu đề mang ý nghĩa.",
+      "Đừng đặt form dài trong một sự kiện; dẫn tới một trang khác."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Đi qua các liên kết hoặc nút bên trong sự kiện. Bản thân danh sách không nhận focus."
+      }
+    ],
+    "notes": [
+      "Timeline là một danh sách có thứ tự, nên trình đọc màn hình đọc số sự kiện và vị trí của từng cái.",
+      "Điểm đánh dấu và đường nối ẩn với trình đọc màn hình. Trạng thái khác default thêm chữ sau tiêu đề, EN `done`, `needs attention`, `failed`, `in progress`; đổi bằng statusLabels.",
+      "current đánh dấu một sự kiện bằng aria-current=\"step\".",
+      "Truyền dateTime cho time để nó thành thẻ time với ngày giờ máy đọc được."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Lượt chạy agent",
+      "description": "Icon trong vòng tròn nhạt theo trạng thái cho các bước, bước hiện tại được đánh dấu."
+    },
+    {
+      "title": "Lịch sử đơn hàng",
+      "description": "Chấm tô theo trạng thái, có mô tả dưới mỗi sự kiện."
+    },
+    {
+      "title": "Trạng thái",
+      "description": "Mỗi trạng thái tô chấm (đậm) hoặc vòng icon (nhạt) bằng token trạng thái của nó."
+    },
+    {
+      "title": "Hoạt động với avatar",
+      "description": "Avatar cho biết ai đã làm; nội dung chứa mọi thứ dưới mô tả."
+    },
+    {
+      "title": "Bước thất bại",
+      "description": "danger đánh dấu sự kiện thất bại; đặt nút thử lại trong nội dung."
+    },
+    {
+      "title": "Ngang",
+      "description": "orientation=\"horizontal\" đặt sự kiện thành các cột đều, cuộn ngang khi hẹp."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện các sự kiện theo thứ tự đã xảy ra, như các bước của một lượt chạy agent, một lần deploy hay lịch sử đơn hàng.",
+      "Một luồng hoạt động, mỗi mục nói ai đã làm gì và khi nào."
+    ],
+    "whenNot": [
+      "Các bước của một luồng người dùng đi qua. Dùng Stepper.",
+      "Danh sách không có thứ tự thời gian. Dùng danh sách hoặc Table.",
+      "Một trạng thái đơn lẻ. Dùng Badge hoặc Alert."
+    ]
+  }
+}
