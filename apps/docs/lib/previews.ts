@@ -291,8 +291,6 @@ const TEMPLATES: Record<string, Template> = {
             el("ContextMenuRadioItem", { value: "name" }, "Name"), el("ContextMenuRadioItem", { value: "date" }, "Date")), ...actions]
           : actions
       return [el("div", { className: "flex w-64 max-w-full flex-col gap-md" },
-        el("div", { role: "group", "aria-label": "File actions", className: "flex gap-sm" },
-          el("Button", { size: "sm", variant: "outline" }, "Rename"), el("Button", { size: "sm", variant: "outline" }, "Delete")),
         el("ContextMenu", { modal: attrs.modal, longPressDelay: toNumber(attrs.longPressDelay) },
           el("ContextMenuTrigger", { disabled: attrs.disabled, className: "flex min-h-28 flex-col justify-center gap-sm rounded-container border border-dashed border-border px-lg py-xl", "aria-label": "More actions for report.pdf" },
             el("p", { className: "text-sm font-medium text-text-primary" }, "report.pdf"),

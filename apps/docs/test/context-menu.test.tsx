@@ -60,9 +60,9 @@ describe("ContextMenu markup", () => {
     for (const example of contextMenuSpec.examples) {
       const out = renderToStaticMarkup(<>{renderJsx(parseJsx(example.code), { components: scopeComponents, values: exampleHandlers })}</>)
       expect(out, example.title).toContain('data-slot="context-menu-trigger"')
-      expect(out, example.title).toContain('aria-label="File actions"')
-      expect(out, example.title).toContain("Rename")
-      expect(out, example.title).toContain("Delete")
+      expect(out, example.title).not.toContain('role="group"')
+      expect(out, example.title).not.toContain("Rename")
+      expect(out, example.title).not.toContain("Delete")
     }
   })
 })
