@@ -124,6 +124,13 @@ describe("Avatar P2 and P3 props", () => {
     expect(out).not.toContain("ring-[")
   })
 
+  test("the status dot keeps size-1/4 and the rim sits 2px outside it", () => {
+    const out = html(<Avatar alt="Ada" status="away">A</Avatar>)
+    expect(out).toMatch(/data-slot="avatar-status"[^>]*class="[^"]*size-1\/4[^"]*min-h-2/)
+    expect(out).toContain("-inset-2xs")
+    expect(out).not.toMatch(/data-slot="avatar-status"[^>]*p-2xs/)
+  })
+
   test("with alt empty the status is still named, and the initials stay hidden", () => {
     const out = html(<Avatar alt="" status="away">AL</Avatar>)
     expect(out).not.toMatch(/data-slot="avatar"[^>]*aria-hidden/)

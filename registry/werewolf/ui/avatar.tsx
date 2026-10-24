@@ -92,11 +92,13 @@ const STATUS = {
 
 type AvatarStatus = keyof typeof STATUS
 
-// The dot on the bottom end edge, a quarter of the circle wide. A background-surface rim (the outer span, padded by
-// spacing-2xs) separates it from any fill; ring colors only come from border tokens, so the rim is a background.
-const avatarStatusClassName = "absolute end-0 bottom-0 flex size-1/4 min-h-2 min-w-2 rounded-full bg-background-surface p-2xs"
+// The dot on the bottom end edge, a quarter of the circle wide (8px at least). A background-surface rim separates it
+// from any fill; ring colors only come from border tokens, so the rim is a background span behind the dot.
+const avatarStatusClassName = "absolute end-0 bottom-0 size-1/4 min-h-2 min-w-2"
+// The rim sits 2px outside the dot on every side, so the dot keeps its full size-1/4.
+const avatarStatusRimClassName = "absolute -inset-2xs rounded-full bg-background-surface"
 
-const avatarStatusDotClassName = "size-full rounded-full"
+const avatarStatusDotClassName = "relative block size-full rounded-full"
 
 // One or two initials from a name: "Ada Lovelace" is AL, "Ada" is A.
 function initialsFromName(name: string) {
@@ -182,6 +184,7 @@ function Avatar({
       </AvatarPrimitive.Fallback>
       {status && (
         <span data-slot="avatar-status" aria-hidden="true" className={avatarStatusClassName}>
+          <span className={avatarStatusRimClassName} />
           <span className={cn(avatarStatusDotClassName, STATUS[status].className)} />
         </span>
       )}
@@ -190,4 +193,4 @@ function Avatar({
   )
 }
 
-export { Avatar, avatarImageClassName, avatarStatusClassName, avatarStatusDotClassName, avatarVariants, initialsFromName, hueFromName, type AvatarProps, type AvatarStatus }
+export { Avatar, avatarImageClassName, avatarStatusClassName, avatarStatusDotClassName, avatarStatusRimClassName, avatarVariants, initialsFromName, hueFromName, type AvatarProps, type AvatarStatus }
