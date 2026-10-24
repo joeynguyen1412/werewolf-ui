@@ -5,9 +5,14 @@
   "props": {
     "variant": "soft: background-<hue> với text-<hue>, cho danh sách và header comment. solid: nền solid <hue> với text-on-<hue>, bên trong Token hoặc trên ảnh hay gradient, nơi nền soft không nổi bật.",
     "color": "Cặp hue phía sau chữ cái đầu. Không bao giờ là accent. Để giữ một màu cho một người trên cả trang, chọn hue từ thứ ổn định, chẳng hạn user id của họ.",
-    "size": "sm 24px cho danh sách dày và hàng table, md 32px cho header comment và danh sách thành viên, lg 40px cho header hồ sơ.",
+    "size": "xs 20px cho danh sách dày, sm 24px cho hàng bảng, md 32px cho header bình luận và danh sách thành viên, lg 40px, xl 48px cho header hồ sơ.",
     "src": "URL của ảnh. Chữ cái đầu hiện cho đến khi ảnh tải xong, và ở lại nếu tải lỗi.",
-    "alt": "Tên của người, team hoặc workspace: Ada Lovelace. Truyền chuỗi rỗng khi tên được viết cạnh avatar."
+    "alt": "Tên của người, team hoặc workspace: Ada Lovelace. Truyền chuỗi rỗng khi tên được viết cạnh avatar.",
+    "shape": "circle cho người; square (radius-element) cho workspace và tổ chức.",
+    "name": "Suy ra chữ viết tắt (một hoặc hai chữ) khi không có children và, khi không có color, một hue cố định từ tên.",
+    "delayMs": "Khi có src, số mili giây chờ trước khi hiện fallback, để ảnh tải nhanh không làm nháy chữ viết tắt.",
+    "status": "Một chấm ở cạnh dưới cuối: solid success, warning, danger hoặc gray trên viền background-surface; away có thêm cạnh border-warning, vì màu warning dưới 3:1 trên bề mặt sáng. Cũng thêm vào tên của avatar (\"Ada Lovelace, Online\").",
+    "statusLabel": "Từ status được đọc; mặc định Online, Away, Busy hoặc Offline. Dịch ở đây."
   },
   "slots": {
     "fallback": "Một hoặc hai chữ cái đầu, chẳng hạn AL. Trên variant soft, một icon cho người không có tên."
@@ -16,7 +21,8 @@
     "root": "Hình tròn: radius-full, nền hue, và tên của avatar. 24, 32 hoặc 40px.",
     "image": "Ảnh, được cắt để phủ kín hình tròn. Chỉ render sau khi đã tải xong, rồi hiện dần với duration-medium (không hiện dần khi giảm chuyển động).",
     "fallback": "Children: một hoặc hai chữ cái đầu, weight medium, hiện cho đến khi ảnh tải xong và khi ảnh lỗi hoặc thiếu.",
-    "icon": "Icon Tabler tùy chọn làm fallback trên variant soft, 12px ở sm, 16px ở md, 20px ở lg."
+    "icon": "Icon Tabler tùy chọn làm fallback trên variant soft, 12px ở sm, 16px ở md, 20px ở lg.",
+    "status": "Chấm hiện diện tùy chọn, data-slot avatar-status, aria-hidden, trên một viền background-surface; status nằm trong tên của root, hoặc trong text ẩn khi alt là \"\"."
   },
   "guidelines": {
     "do": [
@@ -39,7 +45,8 @@
       "Khi tên được viết cạnh avatar, như ở header comment hoặc danh sách thành viên, truyền alt=\"\": avatar bị ẩn khỏi trình đọc màn hình, nên tên không bị đọc hai lần.",
       "Avatar không tương tác. Để mở một hồ sơ, đặt avatar và tên trong cùng một link, rồi đặt tên cho link.",
       "Hue chỉ để trang trí. Đừng để nó tự mang nghĩa như vai trò hoặc status.",
-      "Chữ cái đầu trên solid dùng text-on-<hue>, đạt 4.5:1 trên mọi hue ở cả hai mode. Không có token icon cho nền hue solid, nên fallback bằng icon chỉ dành cho variant soft."
+      "Chữ cái đầu trên solid dùng text-on-<hue>, đạt 4.5:1 trên mọi hue ở cả hai mode. Không có token icon cho nền hue solid, nên fallback bằng icon chỉ dành cho variant soft.",
+      "Chấm status không bao giờ là tín hiệu duy nhất: từ của nó nằm trong aria-label của avatar. Với alt=\"\", avatar không bị ẩn; từ status được đọc từ text ẩn."
     ]
   },
   "examples": [
@@ -57,6 +64,19 @@
     {
       "title": "Không có tên",
       "description": "Icon trên variant soft, cho khách hoặc tài khoản đã xóa."
+    },
+    {
+      "title": "Từ tên",
+      "description": "Chữ viết tắt và một hue cố định từ tên."
+    },
+    {
+      "title": "Status"
+    },
+    {
+      "title": "Vuông"
+    },
+    {
+      "title": "Size thêm"
     }
   ],
   "usage": {

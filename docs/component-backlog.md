@@ -89,17 +89,17 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 | | Leading `avatar` | Done | A solid Avatar passed as a node, drawn at 16px with 12px initials and pulled into the padding, so the token stays 20px tall. Hidden from screen readers: the label names the person. |
 | | `disabled` | Done | Hides the remove button, keeps the value, sets data-disabled. |
 | | `selected` (filter chip) | Dropped | Decided (Joey, 2026-10-15): filter chips are a ToggleGroup variant `chip` (`aria-pressed`). Token stays a display element. |
-| **Card** | `variant` (`outline` \| `elevated` \| `sunken`) | P2 | Elevated: `background-raised` + `shadow-low`. |
-| | `size` (padding) | P2 | Dense dashboards. |
+| **Card** | `variant` (`outline` \| `elevated` \| `sunken`) | Done | Done 2026-10-24: `outline` and `sunken` only; `elevated` removed after the design audit (page cards take no shadow). Sunken keeps `border-border`. |
+| | `size` (padding) | Done | Dense dashboards. Done 2026-10-24: `sm` uses spacing-lg on every part. |
 | | `interactive` / `asChild` | P2 | The whole card is one link: hover overlay, focus ring, no other controls inside. |
-| | `CardMedia` | P3 | Full-bleed image at the top. |
+| | `CardMedia` | Done | Full-bleed image at the top. Done 2026-10-24. |
 | **Dialog** | `DialogContent size` (`sm` \| `md` \| `lg` \| `xl` \| `full`) | Done | `md` is the old 512px. |
 | | Spec: `defaultOpen`, `onOpenChange`, `modal` | Done | |
-| | `DialogBody` | P2 | Scrolls on its own; header and footer stay put. |
-| | `dismissible` | P3 | Stop a scrim click from closing a dialog with unsaved input. |
+| | `DialogBody` | Done | Scrolls on its own; header and footer stay put. Done 2026-10-24: the panel becomes a flex column when it has a body. |
+| | `dismissible` | Done | Stop a scrim click from closing a dialog with unsaved input. Done 2026-10-24: on DialogContent; Escape still closes. |
 | **AlertDialog** | Spec: `defaultOpen`, `onOpenChange` | Done | |
 | | Action `loading` | P2 | Keeps the dialog open while the action runs. Needs Button `loading`. |
-| | `AlertDialogMedia`, `size` | P3 | A warning icon above the title; `sm` \| `md`. |
+| | `AlertDialogMedia`, `size` | Done | A warning icon above the title; `sm` \| `md`. Done 2026-10-24: danger soft circle; `sm` is max-w-sm. |
 
 ## New components, in build order
 
@@ -114,11 +114,11 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 | `size` | `sm` \| `md` \| `lg` | `md` | Done | Circle, 24 / 32 / 40 from the numeric size scale (`size-6`, `size-8`, `size-10`). No size token yet, see [Open questions](#open-questions) |
 | `src` | string? | | Done | Image URL; the children (initials, or an icon on soft) show until it loads and stay when it fails |
 | `alt` | string | | Done | Always required by the type. Names the root (`role="img"`), so the photo and the initials share one name; `alt=""` hides an avatar whose name is written next to it |
-| `delayMs` | number? | | P2 | Wait before showing the fallback, so a fast image doesn't flash initials |
-| `name` | string? | | P2 | Derives the initials (one or two letters) and, without `color`, a stable hue from the name |
-| `status` | `online` \| `away` \| `busy` \| `offline` | | P2 | Dot on the edge: `success` / `warning` / `danger` / `gray` solid with a `background-surface` ring. Also named in text (`aria-label` or visually hidden) |
-| `shape` | `circle` \| `square` | `circle` | P2 | Square (`radius-element`) for workspaces and orgs |
-| `size` `xs`, `xl` | | | P3 | 20 / 48 for dense lists and profile headers |
+| `delayMs` | number? | | Done | Wait before showing the fallback, so a fast image doesn't flash initials. Done 2026-10-24: passed to the fallback only when there is a `src`. |
+| `name` | string? | | Done | Derives the initials (one or two letters) and, without `color`, a stable hue from the name. Done 2026-10-24: `initialsFromName` and `hueFromName` are exported. |
+| `status` | `online` \| `away` \| `busy` \| `offline` | | Done | Dot on the edge: `success` / `warning` / `danger` / `gray` solid on a `background-surface` rim (away adds a `border-warning` edge). Also named in text (`aria-label` or visually hidden). Done 2026-10-24: the word is added to the root aria-label; `statusLabel` translates it; with `alt=""` it is visually hidden text. |
+| `shape` | `circle` \| `square` | `circle` | Done | Square (`radius-element`) for workspaces and orgs. Done 2026-10-24. |
+| `size` `xs`, `xl` | | | Done | 20 / 48 for dense lists and profile headers. Done 2026-10-24: xl initials use text-lg. |
 | `AvatarGroup` | `max`, `size` | | P2 | Overlapping stack with a `+N` avatar; the group names the total |
 
 **Slots / parts:** `root`, `image`, `fallback` (initials or icon), `status`.

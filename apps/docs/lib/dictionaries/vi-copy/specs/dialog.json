@@ -8,7 +8,8 @@
     "onOpenChange": "Đặt trên Dialog. Được gọi với true hoặc false khi dialog mở hoặc đóng (trigger, button đóng, Escape, scrim).",
     "modal": "Đặt trên Dialog. true giữ focus bên trong và ẩn phần còn lại của trang khỏi công nghệ hỗ trợ. Giữ nó là true; false chỉ cho panel mà người dùng làm việc ngay cạnh, lúc đó nên dùng Sheet.",
     "size": "Đặt trên DialogContent. Bề rộng tối đa của panel: sm 448px (xác nhận ngắn), md 512px (form vài field), lg 672px, xl 896px (bảng, bản xem trước), full là cả viewport trừ spacing-lg mỗi bên, chiều cao cũng vậy. Trên màn hình hẹp, mọi size phủ kín chiều ngang trừ spacing-lg.",
-    "showCloseButton": "DialogContent: hiện button đóng ở góc. DialogFooter nhận cùng prop (mặc định false) để thêm một button Close phụ."
+    "showCloseButton": "DialogContent: hiện button đóng ở góc. DialogFooter nhận cùng prop (mặc định false) để thêm một button Close phụ.",
+    "dismissible": "Đặt trên DialogContent. false chặn cú nhấn bên ngoài panel đóng dialog, cho form có dữ liệu chưa lưu. Escape, nút đóng ở góc và Cancel vẫn đóng được."
   },
   "slots": {
     "trigger": "Phần tử mở dialog.",
@@ -27,7 +28,8 @@
     "footer": "Hàng hành động ở dưới.",
     "close": "Button icon để đóng dialog.",
     "icon": "Tabler XIcon trong control đóng, 16px.",
-    "hitArea": "::before trong suốt trên control đóng, không bao giờ nhỏ hơn size-target-min."
+    "hitArea": "::before trong suốt trên control đóng, không bao giờ nhỏ hơn size-target-min.",
+    "body": "DialogBody tùy chọn giữa header và footer. Nó tự cuộn, nên header và footer đứng yên."
   },
   "guidelines": {
     "do": [
@@ -61,12 +63,20 @@
       "Giữ focus bên trong và đóng khi Escape. Ẩn phần còn lại của trang khỏi công nghệ hỗ trợ (aria-hidden trên các phần tử anh em); nó không đặt aria-modal.",
       "Luôn có DialogTitle (nhìn thấy hoặc sr-only) để dialog có tên truy cập.",
       "Nút đóng ở góc là một DialogClose với nhãn sr-only \"Close\" và một Tabler XIcon. Nếu showCloseButton là false trên DialogContent, footer phải có Cancel hoặc Close.",
-      "Đừng lồng các dialog."
+      "Đừng lồng các dialog.",
+      "DialogBody cuộn được thì đến bằng Tab qua các control bên trong. Với body chỉ có chữ, thêm tabIndex={0} và aria-label để người dùng bàn phím cuộn được."
     ]
   },
   "examples": [
     {
       "title": "Mặc định"
+    },
+    {
+      "title": "Thân cuộn"
+    },
+    {
+      "title": "Không đóng khi nhấn ngoài",
+      "description": "Cho form có dữ liệu chưa lưu."
     }
   ],
   "usage": {

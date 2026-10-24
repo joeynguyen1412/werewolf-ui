@@ -5,11 +5,22 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // Token bindings mirror components/card.spec.json. Compound parts each carry their own token classes.
 
 const cardClassName =
-  "relative flex flex-col rounded-container border border-border bg-background-surface [--ring-offset-color:var(--color-background-surface)] font-sans text-text-primary"
+  "group/card relative flex flex-col rounded-container border border-border bg-background-surface [--ring-offset-color:var(--color-background-surface)] font-sans text-text-primary"
+
+// outline is the default card on the page (border, no shadow). sunken is a well: background-sunken, the border kept,
+// because sunken against the page is close to 1:1 and the edge would disappear. No shadow variant: page cards never
+// take a shadow (DESIGN.md).
+const cardVariantClassNames = {
+  outline: "",
+  sunken: "bg-background-sunken [--ring-offset-color:var(--color-background-sunken)]",
+} as const
+
+type CardVariant = keyof typeof cardVariantClassNames
+type CardSize = "sm" | "md"
 
 // A grid so CardAction can sit top right, next to title and description.
 // One column; CardAction's col-start-2 adds an implicit auto column only when it is there.
-const cardHeaderClassName = "grid auto-rows-min grid-cols-1 items-start gap-sm p-xl"
+const cardHeaderClassName = "grid auto-rows-min grid-cols-1 items-start gap-sm p-xl group-data-dense/card:p-lg"
 
 const cardTitleClassName = "text-md font-medium text-text-primary"
 
@@ -19,12 +30,39 @@ const cardActionClassName = "col-start-2 row-span-2 row-start-1 self-start justi
 
 // No top padding after the header (it already has spacing-xl; two paddings would make a 48px gap).
 // first:pt-xl covers a card without a header, so content never touches the top border.
-const cardContentClassName = "px-xl pb-xl first:pt-xl"
+// size="sm" (dense dashboards) swaps spacing-xl for spacing-lg on every part, read from the Card's data-dense.
+const cardContentClassName =
+  "px-xl pb-xl first:pt-xl group-data-dense/card:px-lg group-data-dense/card:pb-lg group-data-dense/card:first:pt-lg"
 
-const cardFooterClassName = "flex items-center gap-sm px-xl pb-xl first:pt-xl"
+const cardFooterClassName =
+  "flex items-center gap-sm px-xl pb-xl first:pt-xl group-data-dense/card:px-lg group-data-dense/card:pb-lg group-data-dense/card:first:pt-lg"
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="card" className={cn(cardClassName, className)} {...props} />
+// A full-bleed image (or video) at the top: it meets the border and takes the card's top corners.
+const cardMediaClassName =
+  "overflow-hidden first:rounded-t-[calc(var(--radius-container)-1px)] [&>img]:block [&>img]:w-full [&>img]:object-cover [&>video]:block [&>video]:w-full"
+
+type CardProps = React.ComponentProps<"div"> & {
+  /** outline on the page (default), sunken as a well. */
+  variant?: CardVariant
+  /** Padding: md is spacing-xl, sm is spacing-lg for dense dashboards. */
+  size?: CardSize
+}
+
+function Card({ className, variant = "outline", size = "md", ...props }: CardProps) {
+  return (
+    <div
+      data-slot="card"
+      data-variant={variant}
+      data-size={size}
+      data-dense={size === "sm" ? "" : undefined}
+      className={cn(cardClassName, cardVariantClassNames[variant], className)}
+      {...props}
+    />
+  )
+}
+
+function CardMedia({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="card-media" className={cn(cardMediaClassName, className)} {...props} />
 }
 
 function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -59,11 +97,15 @@ export {
   CardAction,
   CardContent,
   CardFooter,
+  CardMedia,
   cardClassName,
+  cardVariantClassNames,
+  cardMediaClassName,
   cardHeaderClassName,
   cardTitleClassName,
   cardDescriptionClassName,
   cardActionClassName,
   cardContentClassName,
   cardFooterClassName,
+  type CardProps,
 }

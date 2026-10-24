@@ -38,8 +38,9 @@ const SOLID: Record<(typeof HUES)[number], string> = {
 
 const avatarCva = cva(
   [
-    "relative inline-flex shrink-0 items-center justify-center overflow-hidden align-middle select-none",
-    "rounded-full font-sans font-medium",
+    // No overflow-hidden on the root, so the status dot can sit on the edge; the photo and fallback take its corners.
+    "relative inline-flex shrink-0 items-center justify-center align-middle select-none",
+    "font-sans font-medium",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],
   {
@@ -49,10 +50,16 @@ const avatarCva = cva(
       // 24 / 32 / 40px from the numeric size scale; no size token covers avatars yet (backlog open question 2).
       // Initials scale with the circle (leading-none after the size, so the size's line height never wins); an icon on
       // the soft fill is 12 / 16 / 20px.
+      // circle for people; square (radius-element) for workspaces and orgs.
+      shape: { circle: "rounded-full", square: "rounded-element" },
       size: {
+        // 20px for dense lists; initials stay at text-xs, the smallest text token.
+        xs: "size-5 text-xs leading-none [&_svg:not([class*='size-'])]:size-3",
         sm: "size-6 text-xs leading-none [&_svg:not([class*='size-'])]:size-3",
         md: "size-8 text-sm leading-none [&_svg:not([class*='size-'])]:size-4",
         lg: "size-10 text-md leading-none [&_svg:not([class*='size-'])]:size-5",
+        // 48px for profile headers.
+        xl: "size-12 text-lg leading-none [&_svg:not([class*='size-'])]:size-6",
       },
     },
     compoundVariants: [
@@ -62,6 +69,7 @@ const avatarCva = cva(
     defaultVariants: {
       variant: "soft",
       color: "gray",
+      shape: "circle",
       size: "md",
     },
   }
@@ -72,7 +80,41 @@ const avatarVariants = (...args: Parameters<typeof avatarCva>) => cn(avatarCva(.
 // The photo is rendered only once it has loaded, and fades in over the initials' fill with duration-medium (from
 // @starting-style), so it never pops in. No fade under prefers-reduced-motion.
 const avatarImageClassName =
-  "size-full object-cover transition-opacity duration-medium ease-standard starting:opacity-0 motion-reduce:transition-none"
+  "size-full rounded-[inherit] object-cover transition-opacity duration-medium ease-standard starting:opacity-0 motion-reduce:transition-none"
+
+const STATUS = {
+  online: { className: "bg-success", label: "Online" },
+  // The warning fill is under 3:1 on the light surface, so its edge is drawn in border-warning (3:1 or more in both modes).
+  away: { className: "border border-border-warning bg-warning", label: "Away" },
+  busy: { className: "bg-danger", label: "Busy" },
+  offline: { className: "bg-gray", label: "Offline" },
+} as const
+
+type AvatarStatus = keyof typeof STATUS
+
+// The dot on the bottom end edge, a quarter of the circle wide (8px at least). A background-surface rim separates it
+// from any fill; ring colors only come from border tokens, so the rim is a background span behind the dot.
+const avatarStatusClassName = "absolute end-0 bottom-0 size-1/4 min-h-2 min-w-2"
+// The rim sits 2px outside the dot on every side, so the dot keeps its full size-1/4.
+const avatarStatusRimClassName = "absolute -inset-2xs rounded-full bg-background-surface"
+
+const avatarStatusDotClassName = "relative block size-full rounded-full"
+
+// One or two initials from a name: "Ada Lovelace" is AL, "Ada" is A.
+function initialsFromName(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return ""
+  const first = Array.from(words[0])[0] ?? ""
+  const last = words.length > 1 ? (Array.from(words[words.length - 1])[0] ?? "") : ""
+  return (first + last).toUpperCase()
+}
+
+// A stable hue per name (never accent), so the same person always gets the same color.
+function hueFromName(name: string): (typeof HUES)[number] {
+  let hash = 0
+  for (const char of name) hash = (hash * 31 + (char.codePointAt(0) ?? 0)) | 0
+  return HUES[Math.abs(hash) % HUES.length]
+}
 
 type AvatarProps = Omit<React.ComponentProps<typeof AvatarPrimitive.Root>, "color" | "children"> &
   VariantProps<typeof avatarCva> & {
@@ -85,29 +127,70 @@ type AvatarProps = Omit<React.ComponentProps<typeof AvatarPrimitive.Root>, "colo
     alt: string
     /** Fallback: one or two initials. On the soft variant, an icon for someone without a name. */
     children?: React.ReactNode
+    /** Derives the initials (when there are no children) and, without color, a stable hue. */
+    name?: string
+    /** Milliseconds to wait before showing the fallback, so a fast photo never flashes the initials. */
+    delayMs?: number
+    /** A presence dot on the edge, also named in the avatar's label. */
+    status?: AvatarStatus
+    /** The status name read out ("Online"); translate it here. */
+    statusLabel?: string
   }
 
-function Avatar({ className, variant = "soft", color = "gray", size = "md", src, alt, children, ...props }: AvatarProps) {
+function Avatar({
+  className,
+  variant = "soft",
+  color,
+  shape = "circle",
+  size = "md",
+  src,
+  alt,
+  children,
+  name,
+  delayMs,
+  status,
+  statusLabel,
+  ...props
+}: AvatarProps) {
+  const hue = color ?? (name ? hueFromName(name) : "gray")
+  const statusName = status ? (statusLabel ?? STATUS[status].label) : ""
+  const label = alt && status ? `${alt}, ${statusName}` : alt
+  // alt="" hides the avatar, but a status is not written next to it, so it stays readable on its own.
+  const hidden = !alt && !status
   return (
     // The name sits on the root, so it is the same for the photo and the initials, and the initials are never read
     // out letter by letter. alt="" hides the avatar instead.
     <AvatarPrimitive.Root
       data-slot="avatar"
       data-variant={variant}
-      data-color={color}
+      data-color={hue}
+      data-shape={shape}
       data-size={size}
+      data-status={status}
       role={alt ? "img" : undefined}
-      aria-label={alt || undefined}
-      aria-hidden={alt ? undefined : true}
-      className={cn(avatarVariants({ variant, color, size }), className)}
+      aria-label={label || undefined}
+      aria-hidden={hidden || undefined}
+      className={cn(avatarVariants({ variant, color: hue, shape, size }), className)}
       {...props}
     >
       {src && <AvatarPrimitive.Image data-slot="avatar-image" src={src} alt="" className={avatarImageClassName} />}
-      <AvatarPrimitive.Fallback data-slot="avatar-fallback" className="inline-flex size-full items-center justify-center">
-        {children}
+      <AvatarPrimitive.Fallback
+        data-slot="avatar-fallback"
+        delayMs={src ? delayMs : undefined}
+        aria-hidden={!alt && status ? true : undefined}
+        className="inline-flex size-full items-center justify-center overflow-hidden rounded-[inherit]"
+      >
+        {children ?? (name ? initialsFromName(name) : null)}
       </AvatarPrimitive.Fallback>
+      {status && (
+        <span data-slot="avatar-status" aria-hidden="true" className={avatarStatusClassName}>
+          <span className={avatarStatusRimClassName} />
+          <span className={cn(avatarStatusDotClassName, STATUS[status].className)} />
+        </span>
+      )}
+      {status && !alt && <span className="sr-only">{statusName}</span>}
     </AvatarPrimitive.Root>
   )
 }
 
-export { Avatar, avatarImageClassName, avatarVariants, type AvatarProps }
+export { Avatar, avatarImageClassName, avatarStatusClassName, avatarStatusDotClassName, avatarStatusRimClassName, avatarVariants, initialsFromName, hueFromName, type AvatarProps, type AvatarStatus }

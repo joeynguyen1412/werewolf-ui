@@ -49,12 +49,14 @@ import {
   IconPaperclip,
   IconSparkles,
   IconMoodSmile,
+  IconAlertTriangle,
 } from "@tabler/icons-react"
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"
 import {
   AlertDialog,
   AlertDialogAction,
+  AlertDialogMedia,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -110,9 +112,10 @@ import {
   ContextMenuShortcut,
   ContextMenuTrigger,
 } from "@/registry/werewolf/ui/context-menu"
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/registry/werewolf/ui/card"
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardMedia, CardTitle } from "@/registry/werewolf/ui/card"
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -262,6 +265,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   AlertDialogFooter: { component: AlertDialogFooter, from: ui("alert-dialog") },
   AlertDialogCancel: { component: AlertDialogCancel, from: ui("alert-dialog") },
   AlertDialogAction: { component: AlertDialogAction, from: ui("alert-dialog") },
+  AlertDialogMedia: { component: AlertDialogMedia, from: ui("alert-dialog") },
   Avatar: { component: Avatar, from: ui("avatar") },
   AvatarStack: { component: AvatarStack, from: ui("avatar-stack") },
   GroupAvatar: { component: GroupAvatar, from: ui("group-avatar") },
@@ -314,6 +318,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   CardAction: { component: CardAction, from: ui("card") },
   CardContent: { component: CardContent, from: ui("card") },
   CardFooter: { component: CardFooter, from: ui("card") },
+  CardMedia: { component: CardMedia, from: ui("card") },
   Dialog: { component: Dialog, from: ui("dialog") },
   DialogTrigger: { component: DialogTrigger, from: ui("dialog") },
   DialogContent: { component: DialogContent, from: ui("dialog") },
@@ -322,6 +327,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   DialogDescription: { component: DialogDescription, from: ui("dialog") },
   DialogFooter: { component: DialogFooter, from: ui("dialog") },
   DialogClose: { component: DialogClose, from: ui("dialog") },
+  DialogBody: { component: DialogBody, from: ui("dialog") },
   DropdownMenu: { component: DropdownMenu, from: ui("dropdown-menu") },
   DropdownMenuTrigger: { component: DropdownMenuTrigger, from: ui("dropdown-menu") },
   DropdownMenuContent: { component: DropdownMenuContent, from: ui("dropdown-menu") },
@@ -465,6 +471,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   IconMail: { component: IconMail, from: ICONS },
   IconMailFilled: { component: IconMailFilled, from: ICONS },
   IconLock: { component: IconLock, from: ICONS },
+  IconAlertTriangle: { component: IconAlertTriangle, from: ICONS },
   IconDots: { component: IconDots, from: ICONS },
   IconPencil: { component: IconPencil, from: ICONS },
   IconCopy: { component: IconCopy, from: ICONS },
