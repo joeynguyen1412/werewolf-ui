@@ -24,8 +24,11 @@ const TimelineLastContext = React.createContext(false)
 // icon or an avatar) on a connector line, then a title, a time, a description and any content.
 export const timelineRootClassNames: Record<TimelineOrientation, string> = {
   vertical: "flex list-none flex-col p-0 font-sans",
-  horizontal: "flex w-full list-none flex-row overflow-x-auto p-0 font-sans",
+  horizontal: "flex w-full min-w-max list-none flex-row p-0 font-sans",
 }
+
+// A horizontal timeline scrolls in this region, which the keyboard can focus so it can scroll with no links inside.
+export const timelineScrollClassName = "w-full min-w-0 overflow-x-auto rounded-inner outline-hidden focus-visible:focus-ring"
 
 export const timelineItemClassNames: Record<TimelineOrientation, string> = {
   vertical: "flex min-w-0",
@@ -43,7 +46,9 @@ export const timelineRailClassNames: Record<TimelineOrientation, string> = {
   horizontal: "flex items-center",
 }
 
-// The marker box is the same size for a dot, an icon or an avatar, so titles line up whatever the marker.
+// The marker box is the same size for a dot, an icon or an avatar, so titles line up whatever the marker. These are
+// fixed sizes on purpose, not the density-driven size-element-* scale: the marker is not a control, and the line, dot
+// and title must line up the same in every density.
 export const timelineMarkerBoxSizeClassNames: Record<TimelineSize, string> = { sm: "size-6", md: "size-8", lg: "size-10" }
 export const timelineMarkerBoxClassName = "flex shrink-0 items-center justify-center"
 
@@ -66,15 +71,15 @@ export const timelineIconClassNames: Record<TimelineStatus, string> = {
 }
 export const timelineIconBaseClassName = "flex size-full items-center justify-center rounded-full"
 export const timelineIconSizeClassNames: Record<TimelineSize, string> = {
-  sm: "[&_svg]:size-3",
+  sm: "[&_svg]:size-4",
   md: "[&_svg]:size-4",
-  lg: "[&_svg]:size-5",
+  lg: "[&_svg]:size-4",
 }
 
 // The line keeps a gap from both markers.
 export const timelineConnectorClassNames: Record<TimelineOrientation, string> = {
-  vertical: "my-xs w-px flex-1 bg-background-gray",
-  horizontal: "mx-xs h-px flex-1 bg-background-gray",
+  vertical: "my-xs w-0 flex-1 border-s border-border-strong",
+  horizontal: "mx-xs h-0 flex-1 border-t border-border-strong",
 }
 
 // Space under a vertical item (or after a horizontal one), which the line runs through. The last item has none.
@@ -86,13 +91,19 @@ const bodySpacingClassNames: Record<TimelineOrientation, Record<TimelineSize, st
 export const timelineBodyClassName = "flex min-w-0 flex-1 flex-col"
 
 // A vertical header is at least as tall as the marker box, so a one-line title sits on the marker's center line.
+// Fixed sizes on purpose, matching the marker box.
 const verticalHeaderSizeClassNames: Record<TimelineSize, string> = { sm: "min-h-6", md: "min-h-8", lg: "min-h-10" }
-export const timelineHeaderClassName = "flex flex-wrap items-baseline gap-x-sm gap-y-2xs"
+// One fixed layout per orientation: vertical keeps the time on the title's row (the title wraps, the time never
+// moves); horizontal columns are narrow, so the time always sits under the title.
+export const timelineHeaderClassNames: Record<TimelineOrientation, string> = {
+  vertical: "flex flex-nowrap items-center gap-x-sm",
+  horizontal: "flex flex-col items-start gap-y-2xs",
+}
 
-export const timelineTitleClassName = "min-w-0 font-medium text-text-primary wrap-break-word"
+export const timelineTitleClassName = "min-w-0 flex-1 font-medium text-text-primary wrap-break-word"
 export const timelineTitleSizeClassNames: Record<TimelineSize, string> = { sm: "text-sm", md: "text-md", lg: "text-lg" }
 
-export const timelineTimeClassName = "shrink-0 text-text-tertiary tabular-nums"
+export const timelineTimeClassName = "shrink-0 text-text-secondary tabular-nums"
 export const timelineTimeSizeClassNames: Record<TimelineSize, string> = { sm: "text-xs", md: "text-xs", lg: "text-sm" }
 
 export const timelineDescriptionClassName = "text-text-secondary wrap-break-word"
@@ -105,16 +116,17 @@ export type TimelineProps = React.ComponentPropsWithoutRef<"ol"> & {
   orientation?: TimelineOrientation
   /** Marker box, text and spacing: 24, 32 or 40px markers. */
   size?: TimelineSize
-  /** Words read after a title for each status, since color alone does not reach every reader. */
+  /** Words read for each status, since color alone does not reach every reader. */
   statusLabels?: TimelineStatusLabels
+  /** Names the scroll region of a horizontal timeline. Default "Timeline". */
+  scrollLabel?: string
 }
 
-function Timeline({ orientation = "vertical", size = "md", statusLabels, className, children, ...props }: TimelineProps) {
+function Timeline({ orientation = "vertical", size = "md", statusLabels, scrollLabel = "Timeline", className, children, ...props }: TimelineProps) {
   const labels = React.useMemo(() => ({ ...DEFAULT_STATUS_LABELS, ...statusLabels }), [statusLabels])
   const value = React.useMemo(() => ({ orientation, size, labels }), [orientation, size, labels])
-  return (
-    <TimelineContext.Provider value={value}>
-      <ol
+  const list = (
+    <ol
         data-slot="timeline"
         data-orientation={orientation}
         data-size={size}
@@ -127,6 +139,16 @@ function Timeline({ orientation = "vertical", size = "md", statusLabels, classNa
           </TimelineLastContext.Provider>
         ))}
       </ol>
+  )
+  return (
+    <TimelineContext.Provider value={value}>
+      {orientation === "horizontal" ? (
+        <div data-slot="timeline-scroll" role="region" aria-label={scrollLabel} tabIndex={0} className={timelineScrollClassName}>
+          {list}
+        </div>
+      ) : (
+        list
+      )}
     </TimelineContext.Provider>
   )
 }
@@ -201,11 +223,10 @@ function TimelineItem({
         className={cn(timelineBodyClassName, !last && bodySpacingClassNames[orientation][size])}
       >
         {(title || time) && (
-          <div data-slot="timeline-header" className={cn(timelineHeaderClassName, vertical && "items-center", vertical && verticalHeaderSizeClassNames[size])}>
+          <div data-slot="timeline-header" className={cn(timelineHeaderClassNames[orientation], vertical && verticalHeaderSizeClassNames[size])}>
             {title && (
               <span data-slot="timeline-title" className={cn(timelineTitleClassName, timelineTitleSizeClassNames[size])}>
                 {title}
-                {status !== "default" && <span className="sr-only">, {labels[status]}</span>}
               </span>
             )}
             {time &&
@@ -219,6 +240,12 @@ function TimelineItem({
                 </span>
               ))}
           </div>
+        )}
+        {/* Read after the title and time, and present even when there is no title. */}
+        {status !== "default" && (
+          <span data-slot="timeline-status" className="sr-only">
+            {labels[status]}
+          </span>
         )}
         {description && (
           <p data-slot="timeline-description" className={cn("m-0", timelineDescriptionClassName, timelineDescriptionSizeClassNames[size])}>

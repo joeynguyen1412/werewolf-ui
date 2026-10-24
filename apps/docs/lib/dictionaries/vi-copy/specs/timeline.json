@@ -5,7 +5,7 @@
   "props": {
     "orientation": "vertical xếp sự kiện từ trên xuống; horizontal đặt chúng thành các cột đều nhau, cuộn ngang khi hẹp.",
     "size": "Cỡ ô đánh dấu, chữ và khoảng cách: điểm đánh dấu 24, 32 hoặc 40px.",
-    "statusLabels": "Chữ được đọc sau tiêu đề cho mỗi trạng thái. Mặc định: done, needs attention, failed, in progress. Tiếng Việt: xong, cần chú ý, thất bại, đang chạy.",
+    "statusLabels": "Chữ được đọc sau tiêu đề và thời gian cho mỗi trạng thái. Mặc định: done, needs attention, failed, in progress. Tiếng Việt: xong, cần chú ý, thất bại, đang chạy.",
     "status": "Trên TimelineItem. Tô điểm đánh dấu bằng token trạng thái.",
     "icon": "Trên TimelineItem. Một icon trong vòng tròn nhạt theo trạng thái, thay cho chấm.",
     "avatar": "Trên TimelineItem. Một Avatar thay cho chấm, như người đã thực hiện. Dùng cùng size với Timeline.",
@@ -13,17 +13,18 @@
     "time": "Trên TimelineItem. Thời điểm, như 10:42 hoặc 2 giờ trước.",
     "dateTime": "Trên TimelineItem. Ngày giờ máy đọc được cho time, như 2026-10-24T10:42.",
     "description": "Trên TimelineItem. Một hai dòng chi tiết dưới tiêu đề.",
-    "current": "Trên TimelineItem. Đánh dấu sự kiện hiện tại bằng aria-current=\"step\"."
+    "current": "Trên TimelineItem. Đánh dấu sự kiện hiện tại bằng aria-current=\"step\".",
+    "scrollLabel": "Tên vùng cuộn của timeline ngang, vùng này nhận focus bàn phím để cuộn. Mặc định \"Timeline\"."
   },
   "anatomy": {
     "root": "ol: các sự kiện xếp dọc, hoặc thành hàng cuộn ngang khi hẹp.",
     "item": "Một sự kiện, thẻ li: rail rồi phần thân.",
     "rail": "Điểm đánh dấu và đường nối tới điểm sau. Ẩn với trình đọc màn hình.",
     "marker": "Ô cỡ điểm đánh dấu (24, 32 hoặc 40px) chứa chấm, icon trong vòng tròn nhạt hoặc avatar, để tiêu đề thẳng hàng dù là loại nào.",
-    "connector": "Đường xám 1px từ điểm này tới điểm sau, có khoảng hở ở hai đầu. Sự kiện cuối không có.",
+    "connector": "Đường 1px (border-strong) từ điểm đánh dấu này tới điểm sau, có khoảng hở ở hai đầu. Sự kiện cuối không có.",
     "body": "Hàng tiêu đề, mô tả và nội dung.",
     "title": "Việc đã xảy ra, chữ primary đậm vừa.",
-    "time": "Thời điểm, chữ tertiary với số đều.",
+    "time": "Thời điểm, chữ secondary với số tabular. Dọc: cùng hàng với tiêu đề, không rớt dòng. Ngang: luôn nằm dưới tiêu đề.",
     "description": "Một hai dòng chi tiết bằng chữ secondary.",
     "content": "Mọi thứ dưới mô tả, như Card, CodeBlock hoặc Button."
   },

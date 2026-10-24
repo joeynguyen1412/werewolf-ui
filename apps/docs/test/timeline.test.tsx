@@ -67,15 +67,53 @@ describe("Timeline", () => {
     expect(circle.className).toContain("text-text-danger")
   })
 
-  test("reads the status after the title, with overridable words", () => {
+  test("reads the status after the title and time, with overridable words", () => {
     const root = dom(
       <Timeline statusLabels={{ success: "xong" }}>
-        <TimelineItem status="success" title="Build" />
+        <TimelineItem status="success" title="Build" time="10:42" />
         <TimelineItem status="danger" title="Deploy" />
         <TimelineItem title="Wait" />
       </Timeline>
     )
-    expect(slots(root, "timeline-title").map((t) => t.textContent)).toEqual(["Build, xong", "Deploy, failed", "Wait"])
+    expect(slots(root, "timeline-status").map((t) => t.textContent)).toEqual(["xong", "failed"])
+    expect(slots(root, "timeline-status").every((t) => t.className.includes("sr-only"))).toBe(true)
+    const first = slots(root, "timeline-body")[0]
+    expect(first.textContent).toBe("Build10:42xong")
+    expect(slots(root, "timeline-title").map((t) => t.textContent)).toEqual(["Build", "Deploy", "Wait"])
+  })
+
+  test("reads the status of an item with only a time", () => {
+    const root = dom(<Timeline><TimelineItem status="warning" time="Oct 23" /></Timeline>)
+    expect(slot(root, "timeline-title")).toBeNull()
+    expect(slot(root, "timeline-status")!.textContent).toBe("needs attention")
+  })
+
+  test("vertical keeps the time on the title row: no wrap, the title shrinks, the time does not", () => {
+    const root = dom(<Timeline size="sm"><TimelineItem title="A long title that wraps in a narrow column" time="10:42" /></Timeline>)
+    const header = slot(root, "timeline-header")!.className.split(" ")
+    expect(header).toEqual(expect.arrayContaining(["flex", "flex-nowrap", "items-center"]))
+    expect(header).not.toContain("flex-wrap")
+    expect(slot(root, "timeline-title")!.className.split(" ")).toEqual(expect.arrayContaining(["min-w-0", "flex-1", "wrap-break-word"]))
+    expect(slot(root, "timeline-time")!.className.split(" ")).toEqual(expect.arrayContaining(["shrink-0", "text-text-secondary"]))
+  })
+
+  test("horizontal always puts the time under the title, also in a 128px (sm) column", () => {
+    const root = dom(<Timeline orientation="horizontal" size="sm"><TimelineItem title="Out for delivery" time="Oct 24" /><TimelineItem title="B" /></Timeline>)
+    expect(slot(root, "timeline-item")!.className.split(" ")).toContain("min-w-32")
+    const header = slot(root, "timeline-header")!.className.split(" ")
+    expect(header).toEqual(expect.arrayContaining(["flex", "flex-col", "gap-y-2xs"]))
+    expect(header).not.toContain("flex-wrap")
+    const [title, time] = [...slot(root, "timeline-header")!.children]
+    expect(title.getAttribute("data-slot")).toBe("timeline-title")
+    expect(time.getAttribute("data-slot")).toBe("timeline-time")
+  })
+
+  test("the connector is a 1px border-strong line and icons are 16px at every size", () => {
+    for (const size of ["sm", "md", "lg"] as const) {
+      const root = dom(<Timeline size={size}><TimelineItem icon={<svg />} title="A" /><TimelineItem title="B" /></Timeline>)
+      expect(slot(root, "timeline-connector")!.className).toContain("border-border-strong")
+      expect(slot(root, "timeline-marker")!.innerHTML).toContain("[&amp;_svg]:size-4")
+    }
   })
 
   test("renders time as a time element when dateTime is given", () => {
@@ -112,6 +150,19 @@ describe("Timeline", () => {
     expect(slot(a, "timeline-content")!.querySelector("button")).not.toBeNull()
     expect(slot(b, "timeline-description")).toBeNull()
     expect(slot(b, "timeline-content")).toBeNull()
+  })
+
+  test("a horizontal timeline scrolls in a focusable, named region; vertical has none", () => {
+    const root = dom(<Timeline orientation="horizontal" scrollLabel="Đơn hàng"><TimelineItem title="A" /></Timeline>)
+    const region = slot(root, "timeline-scroll")!
+    expect(region.getAttribute("role")).toBe("region")
+    expect(region.getAttribute("tabindex")).toBe("0")
+    expect(region.getAttribute("aria-label")).toBe("Đơn hàng")
+    expect(region.className).toContain("overflow-x-auto")
+    expect(region.className).toContain("focus-visible:focus-ring")
+    expect(region.firstElementChild!.tagName).toBe("OL")
+    expect(slot(dom(<Timeline orientation="horizontal"><TimelineItem title="A" /></Timeline>), "timeline-scroll")!.getAttribute("aria-label")).toBe("Timeline")
+    expect(slot(dom(<Timeline><TimelineItem title="A" /></Timeline>), "timeline-scroll")).toBeNull()
   })
 
   test("lays out horizontally", () => {

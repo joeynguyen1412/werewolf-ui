@@ -25,10 +25,10 @@
     "item": "One event, a li: the rail, then the body.",
     "rail": "The marker and the line to the next marker. Hidden from screen readers.",
     "marker": "A box the size of the marker (24, 32 or 40px) that holds a dot, an icon in a soft status circle, or an avatar, so titles line up whatever the marker. Dots use the solid status color (color-gray, color-success, color-warning, color-danger, color-info); icons use the soft status fill and text (color-background-* with color-text-*).",
-    "connector": "The 1px gray line from one marker to the next, with a gap at both ends. The last event has none.",
+    "connector": "The 1px line (border-strong) from one marker to the next, with a gap at both ends. The last event has none.",
     "body": "The title row, the description and the content.",
     "title": "What happened, in medium weight primary text.",
-    "time": "When it happened, in tertiary text with tabular numbers.",
+    "time": "When it happened, in secondary text with tabular numbers. Vertical: on the title's row, never wrapping under it. Horizontal: always under the title.",
     "description": "A line or two of detail in secondary text.",
     "content": "Anything under the description, such as a Card, a CodeBlock or Buttons."
   },
@@ -97,6 +97,11 @@
       "type": "boolean",
       "description": "On TimelineItem. Marks the current event with aria-current=\"step\".",
       "default": false
+    },
+    "scrollLabel": {
+      "type": "string",
+      "description": "Names the scroll region of a horizontal timeline, which the keyboard can focus to scroll. Default \"Timeline\".",
+      "default": "Timeline"
     }
   },
   "states": [
@@ -105,14 +110,15 @@
   "tokens": {
     "base": {
       "connector": {
-        "background-color": "color-background-gray"
+        "border-width": "border-width",
+        "border-color": "color-border-strong"
       },
       "title": {
         "font-weight": "font-weight-medium",
         "color": "color-text-primary"
       },
       "time": {
-        "color": "color-text-tertiary"
+        "color": "color-text-secondary"
       },
       "description": {
         "color": "color-text-secondary"
