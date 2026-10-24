@@ -1433,6 +1433,12 @@ Joey asked to rewrite the Docs tab so it matches `main` and the published CLI, a
 - The CLI page renders the diagnostic code table of [cli.md](cli.md), so the two cannot drift.
 - Open for review: the page list and order; component pages still show `npx werewolf-ui add <name>` for components newer than the CLI (publishing a new CLI version fixes it, or the page can show the registry command until then).
 
+## 2026-10-24: Release 0.1.0-alpha.2 (Joey asked; pending publication)
+
+- Joey asks to update the CLI so the 20 components added since `0.1.0-alpha.1` install with `npx werewolf-ui add`. The version is bumped to `0.1.0-alpha.2`; the changelog is in [release.md](release.md#release-010-alpha2-pending-publication).
+- Publication follows the existing procedure (Publish workflow dry run, real run, Joey approves the stage with two-factor authentication). The docs keep `0.1.0-alpha.1` in `apps/docs/lib/docs/release.ts` until the new version is on npm, so the MCP pin never names an unpublished version.
+- The "Pending for the next alpha" radius list in release.md was stale: `0.1.0-alpha.1` already ships those presets.
+
 ## 2026-10-24: ButtonGroup, one shadow per attached group (Joey asked; pending review)
 
 Joey saw the shadows of attached secondary Buttons fall on each other and asked for one shadow for the whole group.

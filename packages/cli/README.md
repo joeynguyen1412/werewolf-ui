@@ -1,6 +1,6 @@
 # Werewolf CLI (alpha)
 
-Published on npm as `werewolf-ui@0.1.0-alpha.0` (dist tags `latest` and `alpha`). Run it with `npx werewolf-ui` from a supported app. Component APIs remain draft.
+Published on npm as `werewolf-ui` (dist tags `latest` and `alpha`; run `npx werewolf-ui --version` to see which version you have). Run it with `npx werewolf-ui` from a supported app. Component APIs remain draft.
 
 ## Platform token export (E1, shipped in PR #134)
 
@@ -413,7 +413,7 @@ npm ci
 npm run build:cli
 npm pack --workspace werewolf-ui --pack-destination /absolute/path/to/output
 cd /absolute/path/to/consumer
-npm install /absolute/path/to/output/werewolf-ui-0.1.0-alpha.1.tgz --engine-strict
+npm install /absolute/path/to/output/werewolf-ui-0.1.0-alpha.2.tgz --engine-strict
 ```
 
 The supported alpha layouts are Next.js app-router (app or src/app) and Vite React

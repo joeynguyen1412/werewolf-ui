@@ -1,6 +1,6 @@
 {
   "name": "werewolf-ui",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "type": "module",
   "description": "Werewolf local alpha CLI, token export and five offline MCP tools.",
   "license": "MIT",
