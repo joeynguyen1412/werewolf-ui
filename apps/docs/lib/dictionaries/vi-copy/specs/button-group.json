@@ -1,0 +1,84 @@
+{
+  "name": "button-group",
+  "card": "Nhóm Button liên quan, nối liền hoặc cách nhau, cùng một size và variant.",
+  "description": "Một hàng hoặc cột Button liên quan có tên, nối thành một khối có cạnh chung hoặc cách nhau. Nhóm đặt một size và variant cho các Button của nó.",
+  "props": {
+    "orientation": "Một hàng hoặc một cột Button.",
+    "attached": "Nối các Button thành một khối có cạnh chung. false thì cách chúng ra bằng khoảng spacing-sm.",
+    "size": "Size của mọi Button trong nhóm, cùng các bước với Button: sm 28px, md 32px, lg 36px (mặc định của nhóm), xl 44px với chuột; trên cảm ứng md là 36px, lg 44px và xl 48px. Button tự đặt size thì giữ size của nó.",
+    "variant": "Variant của mọi Button trong nhóm. Button tự đặt variant thì giữ variant của nó. Đặt ButtonGroupSeparator giữa các Button solid nối liền.",
+    "fullWidth": "Lấp đầy chiều rộng của container. Trong một hàng, các Button chia đều chiều rộng."
+  },
+  "slots": {
+    "children": "Các Button, và ButtonGroupSeparator giữa các Button solid nối liền. Chỉ Button con trực tiếp mới nhận size và variant của nhóm."
+  },
+  "anatomy": {
+    "root": "Nhóm có tên. Nhóm không vẽ khung: các Button giữ fill, viền, shadow và motion của chúng.",
+    "item": "Một Button trong nhóm. Khi nối liền, chỉ các góc ngoài còn bo tròn và viền giữa hai Button gộp thành một đường.",
+    "separator": "Đường 1px tùy chọn giữa hai Button solid, vốn không có viền để thấy chỗ một Button kết thúc."
+  },
+  "guidelines": {
+    "do": [
+      "Gom hai đến năm thao tác liên quan chặt, như Rename, Duplicate và Archive, hoặc một thao tác chính và một menu thêm.",
+      "Đặt tên nhóm bằng aria-label hoặc một tiêu đề hiển thị qua aria-labelledby.",
+      "Dùng một variant cho cả nhóm. Dùng ButtonGroupSeparator giữa các Button solid nối liền."
+    ],
+    "dont": [
+      "Đừng gom các thao tác không liên quan hoặc một thao tác chính với Cancel. Đặt các Button đó cạnh nhau.",
+      "Đừng dùng nhóm cho một lựa chọn luôn được chọn; dùng ToggleGroup hoặc Tabs.",
+      "Đừng đặt Button link trong nhóm."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab, Shift+Tab",
+        "action": "Đi qua từng Button. Mỗi Button giữ điểm dừng tab riêng."
+      },
+      {
+        "keys": "Space, Enter",
+        "action": "Nhấn Button đang focus."
+      }
+    ],
+    "notes": [
+      "Nhóm cần aria-label hoặc aria-labelledby, để trình đọc màn hình đọc các Button thuộc về gì.",
+      "Mỗi Button giữ tên riêng. Button chỉ có icon cần aria-label.",
+      "Button đang focus nổi lên trên các Button bên cạnh, nên focus ring không bao giờ bị Button kế tiếp che.",
+      "ButtonGroupSeparator chỉ để trang trí và bị ẩn với trình đọc màn hình.",
+      "Với một lựa chọn luôn được chọn, dùng ToggleGroup hoặc Tabs: Button trong nhóm không có trạng thái pressed."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Thao tác nối liền"
+    },
+    {
+      "title": "Icon và label",
+      "description": "Button chỉ có icon mang tên riêng."
+    },
+    {
+      "title": "Split button",
+      "description": "Một thao tác chính và một menu thêm. Button solid không có viền, nên separator đánh dấu chỗ một Button kết thúc."
+    },
+    {
+      "title": "Cách nhau"
+    },
+    {
+      "title": "Chiều dọc"
+    },
+    {
+      "title": "Toàn chiều rộng"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Giữ hai đến năm thao tác liên quan cùng nhau, như Copy, Edit và Delete trong toolbar.",
+      "Một thao tác chính với menu thêm bên cạnh (split button)."
+    ],
+    "whenNot": [
+      "Một lựa chọn luôn được chọn, như view hoặc căn chỉnh. Dùng ToggleGroup hoặc Tabs.",
+      "Các thao tác không liên quan, hoặc thao tác chính cạnh Cancel. Đặt các Button cạnh nhau.",
+      "Chuyển giữa các trang kết quả. Dùng Pagination."
+    ]
+  }
+}

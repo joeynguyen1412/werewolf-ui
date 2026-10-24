@@ -3,7 +3,11 @@ import type * as React from "react"
 import { createElement } from "react"
 import { vi as viLocale } from "react-day-picker/locale"
 import {
+  IconArrowLeft,
   IconArrowRight,
+  IconChevronDown,
+  IconDownload,
+  IconMinus,
   IconCalendar,
   IconChartLine,
   IconCheck,
@@ -79,6 +83,7 @@ import {
   BreadcrumbSeparator,
 } from "@/registry/werewolf/ui/breadcrumb"
 import { Button } from "@/registry/werewolf/ui/button"
+import { ButtonGroup, ButtonGroupSeparator } from "@/registry/werewolf/ui/button-group"
 import { BottomNav, BottomNavItem } from "@/registry/werewolf/ui/bottom-nav"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Checklist } from "@/registry/werewolf/ui/checklist"
@@ -282,6 +287,8 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Calendar: { component: Calendar, from: ui("calendar") },
   DatePicker: { component: DatePicker, from: ui("date-picker") },
   Button: { component: Button, from: ui("button") },
+  ButtonGroup: { component: ButtonGroup, from: ui("button-group") },
+  ButtonGroupSeparator: { component: ButtonGroupSeparator, from: ui("button-group") },
   Card: { component: Card, from: ui("card") },
   Timeline: { component: Timeline, from: ui("timeline") },
   TimelineItem: { component: TimelineItem, from: ui("timeline") },
@@ -453,6 +460,10 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   IconLoader2: { component: IconLoader2, from: ICONS },
   IconX: { component: IconX, from: ICONS },
   IconPlus: { component: IconPlus, from: ICONS },
+  IconArrowLeft: { component: IconArrowLeft, from: ICONS },
+  IconChevronDown: { component: IconChevronDown, from: ICONS },
+  IconDownload: { component: IconDownload, from: ICONS },
+  IconMinus: { component: IconMinus, from: ICONS },
   IconArrowRight: { component: IconArrowRight, from: ICONS },
   IconTrash: { component: IconTrash, from: ICONS },
   IconUser: { component: IconUser, from: ICONS },

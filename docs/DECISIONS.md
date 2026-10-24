@@ -1412,3 +1412,13 @@ Joey asked for a tooltip with the value while a Slider is dragged. No token, see
 - **`formatValue`** (`(value, index) => string`): writes the tooltip text and, only when set, the thumb's `aria-valuetext`. The tooltip is `aria-hidden`, so a screen reader reads the number once.
 - The tooltip reuses Tooltip's surface (`tooltipContentClassName`: inverse fill and text, `radius-element`, `shadow-med`, `duration-fast` fade in), so Slider now depends on the `tooltip` registry item. It is drawn inside the thumb, not in a portal, so it follows the thumb with no measuring: `spacing-xs` above a horizontal thumb, to the right of a vertical one. A parent with overflow hidden clips it; the spec says so.
 - Open for review: the default (`true`), and showing it on keyboard focus.
+
+## 2026-10-24: ButtonGroup (Joey asked; pending review)
+
+Joey asked for a button group. One new registry component built on Button, with a draft spec, EN and VI docs pages and regression tests. No token, seed or dependency change, and Button itself is unchanged.
+
+- **ButtonGroup:** a `div` with `role="group"`; the type requires `aria-label` or `aria-labelledby`. It draws no box: the Buttons keep their fill, border, shadow and motion. `attached` (default `true`) joins them: only the outer corners stay round (`rounded-s-none` / `rounded-e-none`, or `-t-` / `-b-` in a column) and neighbouring borders collapse into one line. `attached={false}` spaces them with `gap-sm`. `orientation` is `horizontal` or `vertical`; `fullWidth` fills the container and shares a row equally. The group is `isolate` and a focused Button takes `z-sticky`, so its focus ring is never covered by the next Button. Every Button keeps its own tab stop (a group, not a toolbar with arrow keys).
+- **Size and variant:** the group `size` and `variant` reach direct Button children through `cloneElement`, as defaults a Button can override. No context, so the group needs no "use client" and renders in Server Components like Button. A Button wrapped in another element (a Tooltip, a menu trigger) sets its own.
+- **Roomy default:** the group defaults to `size="lg"` (36px on mouse, 44px on touch) and `variant="secondary"`, since Joey prefers larger controls with more room. This differs from the `md` default of single controls.
+- **ButtonGroupSeparator:** a decorative 1px `color-border-strong` line for attached solid Buttons, which have a transparent border and would otherwise merge. It reads the group orientation through a named group selector (`border-s` in a row, `border-t` in a column).
+- Open for review: the `lg` and `secondary` defaults; `border-strong` for the separator on accent and danger fills; cloneElement reaching only direct Button children; no toolbar keyboard mode.

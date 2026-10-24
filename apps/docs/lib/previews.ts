@@ -584,6 +584,25 @@ const TEMPLATES: Record<string, Template> = {
       return [el("Button", attrs, ...inner)]
     },
   },
+  "button-group": {
+    // content picks labels with icons, labels only or icons only; a solid attached group gets separators between Buttons.
+    content: [choice("content", ["labels", "icons", "iconOnly"], "labels")],
+    build: (spec, v, lang) => {
+      const vi = lang === "vi"
+      const glyph = v.size === "xl" ? 20 : 16
+      const actions: [string, string][] = [
+        ["IconCopy", vi ? "Nhân bản" : "Duplicate"],
+        ["IconPencil", vi ? "Sửa" : "Edit"],
+        ["IconTrash", vi ? "Xóa" : "Delete"],
+      ]
+      const solid = ["solid", "destructive", "glossy", "destructive-glossy"].includes(String(v.variant)) && v.attached !== false
+      const buttons = actions.map(([name, label]) => v.content === "iconOnly"
+        ? el("Button", { iconOnly: true, "aria-label": label }, icon(name, glyph))
+        : el("Button", v.content === "icons" ? { leadingIcon: icon(name, glyph) } : {}, label))
+      const children = solid ? buttons.flatMap((button, i) => (i === 0 ? [button] : [el("ButtonGroupSeparator", {}), button])) : buttons
+      return [el("ButtonGroup", { ...propAttrs(spec, v), "aria-label": vi ? "Thao tác với tệp" : "File actions" }, ...children)]
+    },
+  },
   "dropdown-menu": {
     // open goes on DropdownMenu; side, align and sideOffset on the content; the item props on Rename. defaultOpen has
     // no control here.
