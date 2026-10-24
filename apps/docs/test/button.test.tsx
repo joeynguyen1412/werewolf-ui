@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 
@@ -143,7 +143,7 @@ describe("Button", () => {
 
   test("disabled is flat on every variant: no gloss, no shadow, no inner edges", () => {
     const classes = new Set(buttonVariants({ variant: "glossy" }).split(/\s+/))
-    for (const state of ["disabled", "aria-disabled"]) {
+    for (const state of ["disabled", "aria-disabled:not-aria-busy"]) {
       for (const c of ["bg-none", "shadow-none", "inset-shadow-none"]) expect(classes.has(`${state}:${c}`), `${state}:${c}`).toBe(true)
     }
   })
@@ -207,16 +207,26 @@ describe("Button P2 props", () => {
     expect(out.indexOf("Next")).toBeLessThan(out.indexOf("trail"))
   })
 
-  test("loading swaps the leading icon for a spinner, shows loadingText and keeps the original name", () => {
+  test("loading swaps the leading icon for a spinner, and loadingText is the visible text and the name", () => {
     const out = html(<Button loading loadingText="Saving" leadingIcon={<i data-x="lead" />}>Save</Button>)
     expect(out).toContain('aria-busy="true"')
     expect(out).toContain('aria-disabled="true"')
     expect(out).toContain('data-slot="button-spinner"')
     expect(out).not.toContain("lead")
-    expect(out).toContain('<span aria-hidden="true">Saving</span>')
-    expect(out).toContain('<span class="sr-only">Save</span>')
+    expect(out).toContain("Saving")
+    expect(out).not.toContain("Save<")
+    expect(out).not.toContain("sr-only")
     expect(out).not.toMatch(/ disabled=/)
     expect(out).not.toContain('role="status"')
+  })
+
+  test("loading does not look disabled: aria-disabled styles skip aria-busy, real disabled keeps them", () => {
+    const cls = classesOf(html(<Button loading>Pay</Button>))
+    expect(cls.has("cursor-progress")).toBe(true)
+    expect(cls.has("pointer-events-none")).toBe(false)
+    expect([...cls].filter((c) => c.startsWith("aria-disabled:") && !c.startsWith("aria-disabled:not-aria-busy:"))).toEqual([])
+    expect(cls.has("disabled:bg-background-disabled")).toBe(true)
+    expect(cls.has("aria-disabled:not-aria-busy:bg-background-disabled")).toBe(true)
   })
 
   test("loading without an icon keeps the label (transparent, still named) under the spinner, so the width holds", () => {
@@ -237,12 +247,15 @@ describe("Button P2 props", () => {
     expect(html(<Button loading>Pay</Button>)).toContain("tabler-icon-loader-2")
   })
 
-  test("asChild with loading puts the spinner inside the child", () => {
+  test("asChild ignores loading and warns in development", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     const out = html(<Button asChild loading leadingIcon={<i data-x="lead" />}><a href="/x">Docs</a></Button>)
     expect(out).toMatch(/^<a /)
-    expect(out).toContain('data-slot="button-spinner"')
-    expect(out).toContain('aria-disabled="true"')
-    expect(out).not.toContain("lead")
+    expect(out).not.toContain('data-slot="button-spinner"')
+    expect(out).not.toContain('aria-busy="')
+    expect(out).toContain("lead")
+    expect(warn).toHaveBeenCalled()
+    warn.mockRestore()
   })
 
   test("asChild keeps the child as root with icons inside", () => {
