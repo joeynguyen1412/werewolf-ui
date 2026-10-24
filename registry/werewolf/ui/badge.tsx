@@ -9,8 +9,6 @@ const badgeCva = cva(
   [
     "inline-flex shrink-0 items-center justify-center whitespace-nowrap",
     "rounded-element border border-transparent font-sans text-xs font-medium",
-    // 24px tall from the numeric size scale (no size token, like Avatar); the label centers in it, no block padding.
-    "h-6 gap-xs px-sm",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3",
   ],
   {
@@ -36,9 +34,16 @@ const badgeCva = cva(
         // Every hue Token and Avatar have, so a category keeps its color across components.
         pink: "bg-background-pink text-text-pink [&_svg]:text-text-pink",
       },
+      // Heights from the numeric size scale (no size token, like Avatar); the label centers in it, no block padding.
+      // md is 24px. sm is 20px, like Token, for dense tables and a count inside a tab.
+      size: {
+        sm: "h-5 gap-xs px-xs",
+        md: "h-6 gap-xs px-sm",
+      },
     },
     defaultVariants: {
       variant: "default",
+      size: "md",
     },
   }
 )
@@ -47,17 +52,53 @@ const badgeCva = cva(
 // called on its own (for example to style a static span in a table cell). Badges are never links or buttons.
 const badgeVariants = (...args: Parameters<typeof badgeCva>) => cn(badgeCva(...args))
 
-type BadgeProps = React.ComponentProps<"span"> & VariantProps<typeof badgeCva>
+// The status dot is the only solid in a badge: 6px, on the solid of the badge's hue. Decorative, so the label still
+// carries the meaning and color is never the only cue.
+const badgeDotColors = {
+  default: "bg-gray",
+  accent: "bg-accent",
+  destructive: "bg-danger",
+  success: "bg-success",
+  warning: "bg-warning",
+  info: "bg-info",
+  outline: "bg-gray",
+  red: "bg-red",
+  orange: "bg-orange",
+  yellow: "bg-yellow",
+  green: "bg-green",
+  teal: "bg-teal",
+  blue: "bg-blue",
+  purple: "bg-purple",
+  pink: "bg-pink",
+} as const
 
-function Badge({ className, variant = "default", ...props }: BadgeProps) {
+const badgeDotClassName = "size-1.5 shrink-0 rounded-full"
+
+type BadgeProps = React.ComponentProps<"span"> &
+  VariantProps<typeof badgeCva> & {
+    /** A leading status dot on the hue's solid. Decorative: hidden from screen readers. */
+    dot?: boolean
+  }
+
+function Badge({ className, variant = "default", size = "md", dot = false, children, ...props }: BadgeProps) {
   return (
     <span
       data-slot="badge"
       data-variant={variant}
-      className={cn(badgeVariants({ variant }), className)}
+      data-size={size}
+      className={cn(badgeVariants({ variant, size }), className)}
       {...props}
-    />
+    >
+      {dot && (
+        <span
+          data-slot="badge-dot"
+          aria-hidden="true"
+          className={cn(badgeDotClassName, badgeDotColors[variant ?? "default"])}
+        />
+      )}
+      {children}
+    </span>
   )
 }
 
-export { Badge, badgeVariants, type BadgeProps }
+export { Badge, badgeVariants, badgeDotClassName, type BadgeProps }

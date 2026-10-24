@@ -66,6 +66,8 @@ type TokenProps = Omit<React.ComponentProps<"span">, "color"> &
     swatch?: string
     /** A solid Avatar before the label, for a person or team: <Avatar variant="solid" color="blue" alt="">A</Avatar>. */
     avatar?: React.ReactNode
+    /** The value stays but can no longer be removed: hides the remove button and sets data-disabled. */
+    disabled?: boolean
   } & (
     | { onRemove?: undefined; removeLabel?: undefined }
     | {
@@ -76,9 +78,15 @@ type TokenProps = Omit<React.ComponentProps<"span">, "color"> &
       }
   )
 
-function Token({ className, color = "pink", swatch, avatar, onRemove, removeLabel, children, ...props }: TokenProps) {
+function Token({ className, color = "pink", swatch, avatar, disabled, onRemove, removeLabel, children, ...props }: TokenProps) {
   return (
-    <span data-slot="token" data-color={color} className={cn(tokenVariants({ color }), className)} {...props}>
+    <span
+      data-slot="token"
+      data-color={color}
+      data-disabled={disabled ? "" : undefined}
+      className={cn(tokenVariants({ color }), className)}
+      {...props}
+    >
       {avatar && (
         <span data-slot="token-avatar" aria-hidden="true" className={tokenAvatarClassName}>
           {avatar}
@@ -93,7 +101,7 @@ function Token({ className, color = "pink", swatch, avatar, onRemove, removeLabe
         />
       )}
       {children}
-      {onRemove && (
+      {onRemove && !disabled && (
         <button type="button" data-slot="token-remove" aria-label={removeLabel} onClick={onRemove} className={tokenRemoveClassName}>
           <IconX size={12} />
         </button>

@@ -9,14 +9,23 @@ import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/tabs.spec.json. The list is the control: it takes the size-element-* height, so a
 // tab list lines up with a Button or Input of the same size, and the triggers stretch to fill it.
-const tabsRootClassName = "flex flex-col gap-lg"
+// orientation="vertical": the list stands at the start, the panel beside it (a settings page with sections).
+const tabsRootClassName = "flex flex-col gap-lg data-[orientation=vertical]:flex-row"
 
-// relative: the moving selection mark (tabsIndicatorVariants) is placed inside the list.
-const tabsListVariants = cva("relative items-stretch gap-xs", {
+const tabsListBaseClassName =
+  "relative items-stretch gap-xs data-[orientation=vertical]:h-auto data-[orientation=vertical]:flex-col data-[orientation=vertical]:self-start"
+
+// relative: the moving selection mark (tabsIndicatorVariants) is placed inside the list. Vertical: the tabs stack,
+// each as tall as the size's element height, and the list hugs them.
+const tabsListVariants = cva(tabsListBaseClassName, {
   variants: {
     variant: {
       // A baseline under the whole row. pb-xs keeps the hover layer of a tab off the selection bar.
-      underline: "flex border-b border-border pb-xs",
+      // Vertical: the baseline moves to the end edge and pe-xs keeps the hover layer off the bar.
+      underline: [
+        "flex border-b border-border pb-xs",
+        "data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:border-e data-[orientation=vertical]:pb-0 data-[orientation=vertical]:pe-xs",
+      ],
       // A sunken track; the selected tab is a raised segment inside it. w-fit: the track hugs its tabs.
       segmented: "inline-flex w-fit rounded-element border border-border bg-background-sunken p-xs",
     },
@@ -52,6 +61,7 @@ const tabsTriggerVariants = cva(
     "aria-selected:text-text-primary aria-selected:[&_svg]:text-icon-primary",
     "disabled:pointer-events-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
+    "data-[orientation=vertical]:justify-start",
   ],
   {
     variants: {
@@ -64,6 +74,10 @@ const tabsTriggerVariants = cva(
           "rounded-element hover:overlay-hover active:overlay-pressed",
           "after:absolute after:inset-x-0 after:-bottom-xs after:h-0.5 after:translate-y-px",
           "aria-selected:after:bg-accent in-data-indicator:after:hidden",
+          // Vertical: the bar stands on the end edge, over the list's end border.
+          "data-[orientation=vertical]:after:inset-x-auto data-[orientation=vertical]:after:inset-y-0 data-[orientation=vertical]:after:-end-xs",
+          "data-[orientation=vertical]:after:h-auto data-[orientation=vertical]:after:w-0.5 data-[orientation=vertical]:after:translate-y-0",
+          "data-[orientation=vertical]:after:translate-x-px rtl:data-[orientation=vertical]:after:-translate-x-px",
         ],
         // radius-inner inside the track's radius-element, 4px apart (concentric corners). At round and pill the inner
         // step stops at 6px, so the corners are not concentric there (close at round; accepted). The raised segment
@@ -80,10 +94,10 @@ const tabsTriggerVariants = cva(
       // xl), padding one step tighter than Button. Icon sizes must match the size prop passed to the icon
       // (DESIGN.md 9.1), because CSS width and height override the icon's own attributes.
       size: {
-        sm: "gap-xs px-sm text-sm [&_svg:not([class*='size-'])]:size-4",
-        md: "gap-sm px-sm text-sm [&_svg:not([class*='size-'])]:size-4",
-        lg: "gap-sm px-md text-sm [&_svg:not([class*='size-'])]:size-4",
-        xl: "gap-sm px-lg text-md [&_svg:not([class*='size-'])]:size-5",
+        sm: "gap-xs px-sm text-sm [&_svg:not([class*='size-'])]:size-4 data-[orientation=vertical]:h-element-sm",
+        md: "gap-sm px-sm text-sm [&_svg:not([class*='size-'])]:size-4 data-[orientation=vertical]:h-element-md",
+        lg: "gap-sm px-md text-sm [&_svg:not([class*='size-'])]:size-4 data-[orientation=vertical]:h-element-lg",
+        xl: "gap-sm px-lg text-md [&_svg:not([class*='size-'])]:size-5 data-[orientation=vertical]:h-element-xl",
       },
       // Square: as wide as the list makes it tall, the icon centered.
       iconOnly: {
@@ -128,6 +142,9 @@ const tabsIndicatorVariants = cva(
   }
 )
 
+// Vertical underline: the 2px bar on the list's end border, as tall as the selected tab.
+const tabsIndicatorVerticalClassName = "top-0 bottom-auto left-auto -right-px h-auto w-0.5 rtl:right-auto rtl:-left-px"
+
 // A newly shown panel fades in over duration-fast. pending: the next tab is still loading. The panel on screen stays
 // (never blanked), dims to opacity-pending with duration-medium, and is marked aria-busy; a polite status next to it
 // says pendingLabel. No fade under reduced motion.
@@ -154,10 +171,10 @@ function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive
 
 type TabsListProps = React.ComponentProps<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVariants>
 
-type TabBox = { x: number; y: number; width: number; height: number }
+type TabBox = { x: number; y: number; width: number; height: number; vertical: boolean }
 
 const sameBox = (a: TabBox | null, b: TabBox | null) =>
-  a === b || (a !== null && b !== null && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height)
+  a === b || (a !== null && b !== null && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height && a.vertical === b.vertical)
 
 // Where the selected tab sits in the list, in layout pixels: offsets, which ignore the press scale on the tab. It
 // follows the selection and any change of size (a web font arriving, a narrower screen). Null until it has measured,
@@ -179,7 +196,8 @@ function useSelectedTabBox(listRef: React.RefObject<HTMLDivElement | null>) {
           x += node.offsetLeft
           y += node.offsetTop
         }
-        next = { x, y, width: tab.offsetWidth, height: tab.offsetHeight }
+        const vertical = list.getAttribute("aria-orientation") === "vertical"
+        next = { x, y, width: tab.offsetWidth, height: tab.offsetHeight, vertical }
       }
       const update = () => setBox((previous) => (sameBox(previous, next) ? previous : next))
       if (now) flushSync(update)
@@ -229,6 +247,8 @@ function TabsList({ className, variant = "underline", size = "md", fullWidth = f
     if (box) setSlide(true)
   }, [box])
   const segmented = context.variant === "segmented"
+  // A vertical underline bar stands on the end edge and follows the tab down; the segment moves both ways.
+  const verticalBar = box?.vertical === true && !segmented
   return (
     <TabsListContext.Provider value={context}>
       <TabsPrimitive.List
@@ -246,11 +266,11 @@ function TabsList({ className, variant = "underline", size = "md", fullWidth = f
           <span
             data-slot="tabs-indicator"
             aria-hidden="true"
-            className={tabsIndicatorVariants({ variant: context.variant })}
+            className={cn(tabsIndicatorVariants({ variant: context.variant }), verticalBar && tabsIndicatorVerticalClassName)}
             style={{
-              translate: `${box.x}px ${segmented ? box.y : 0}px`,
-              width: box.width,
-              height: segmented ? box.height : undefined,
+              translate: `${verticalBar ? 0 : box.x}px ${segmented || verticalBar ? box.y : 0}px`,
+              width: verticalBar ? undefined : box.width,
+              height: segmented || verticalBar ? box.height : undefined,
               transition: slide ? undefined : "none",
             }}
           />

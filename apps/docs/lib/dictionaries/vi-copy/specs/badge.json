@@ -3,7 +3,9 @@
   "card": "Nhãn gọn cho status hoặc danh mục. Nền soft (background-<hue> với text-<hue>) hoặc outline.",
   "description": "Nhãn ngắn cho một status hoặc một danh mục. Nó dùng nền soft, hoặc outline khi cần giữ nhẹ. Nó không bao giờ dùng hue solid. Nền solid với text-on-<hue> dành cho Avatar.",
   "props": {
-    "variant": "default là nhãn xám trung tính. accent dùng muted accent. outline không có nền, chỉ một viền mỏng. destructive, success, warning và info thể hiện status. red, orange, yellow, green, teal, blue, purple và pink đánh dấu danh mục. Mọi variant có nền ghép nền soft với màu chữ tương ứng, không bao giờ dùng solid."
+    "variant": "default là nhãn xám trung tính. accent dùng muted accent. outline không có nền, chỉ một viền mỏng. destructive, success, warning và info thể hiện status. red, orange, yellow, green, teal, blue, purple và pink đánh dấu danh mục. Mọi variant có nền ghép nền soft với màu chữ tương ứng, không bao giờ dùng solid.",
+    "size": "md cao 24px. sm cao 20px với padding hẹp hơn, như Token, cho bảng dày và số đếm trong tab.",
+    "dot": "Một chấm status 6px trước nhãn, theo solid của hue của badge (bg-danger cho destructive, bg-<hue> cho một hue). Solid duy nhất trong badge. Trang trí: nhãn vẫn mang ý nghĩa."
   },
   "slots": {
     "label": "Nhãn ngắn, sentence case hoặc một từ status.",
@@ -11,7 +13,8 @@
   },
   "anatomy": {
     "root": "Bề mặt badge: cao 24px (h-6 trên thang size số, chưa có size token), nền soft, radius-element, chữ gọn.",
-    "icon": "Icon Tabler tùy chọn trước nhãn, 12px."
+    "icon": "Icon Tabler tùy chọn trước nhãn, 12px.",
+    "dot": "Chấm status 6px tùy chọn, data-slot badge-dot, aria-hidden."
   },
   "guidelines": {
     "do": [
@@ -46,6 +49,12 @@
     },
     {
       "title": "Info"
+    },
+    {
+      "title": "Chấm status"
+    },
+    {
+      "title": "Nhỏ"
     }
   ],
   "usage": {

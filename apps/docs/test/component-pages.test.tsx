@@ -242,7 +242,7 @@ describe("variants", () => {
     const byName = Object.fromEntries(specs.map((s) => [s.name, visualEnums(s).map(([n]) => n)]))
     expect(byName.button).toEqual(["variant", "size"])
     expect(byName.input).toEqual(["size"])
-    expect(byName.badge).toEqual(["variant"])
+    expect(byName.badge).toEqual(["variant", "size"])
     expect(byName.token).toEqual(["color"])
     expect(byName.card).toEqual([])
     expect(byName.select).toEqual(["size"])

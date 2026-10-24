@@ -14,7 +14,12 @@
     "open": "Đặt trên Select. Danh sách có đang mở hay không, khi bạn kiểm soát nó. Đi cùng onOpenChange.",
     "defaultOpen": "Đặt trên Select. Mở danh sách ở lần render đầu, khi bạn không kiểm soát nó.",
     "onOpenChange": "Đặt trên Select. Được gọi với true hoặc false khi danh sách mở hoặc đóng.",
-    "dir": "Đặt trên Select. Hướng đọc của danh sách và bàn phím của nó. Bỏ qua để theo trang."
+    "dir": "Đặt trên Select. Hướng đọc của danh sách và bàn phím của nó. Bỏ qua để theo trang.",
+    "leadingIcon": "Đặt trên SelectTrigger. Icon Tabler trang trí trước giá trị, chẳng hạn quả địa cầu cho ngôn ngữ: 16px ở sm, md và lg, 20px ở xl. Ẩn với screen reader.",
+    "invalid": "Đặt trên SelectTrigger. Đánh dấu giá trị sai: đặt aria-invalid, vẽ viền danger. Liên kết chữ lỗi bằng aria-describedby.",
+    "position": "Đặt trên SelectContent. item-aligned mở danh sách đè lên trigger với option hiện tại nằm trên nó. popper mở bên dưới hoặc bên trên trigger như một menu; khi đó side, align và sideOffset có tác dụng.",
+    "side": "Đặt trên SelectContent, chỉ với position=\"popper\". Phía ưu tiên; danh sách lật khi không đủ chỗ.",
+    "align": "Đặt trên SelectContent, chỉ với position=\"popper\". Cách danh sách thẳng hàng với trigger dọc theo phía đó."
   },
   "slots": {
     "trigger": "SelectTrigger với một SelectValue bên trong.",
@@ -32,7 +37,8 @@
     "groupLabel": "SelectLabel: heading của một nhóm, nhỏ hơn một phương án, chữ secondary. Không chọn được.",
     "separator": "SelectSeparator: một đường ngang suốt danh sách, giữa hai nhóm.",
     "scrollButton": "SelectContent hiện một caret ở trên hoặc dưới khi còn phương án ngoài tầm nhìn; trỏ vào caret thì danh sách cuộn. Tabler ChevronUpIcon hoặc CaretDownIcon, 16px.",
-    "hitArea": "::before trong suốt, căn giữa trigger, không nhỏ hơn size-target-min (24px với chuột, 44px với cảm ứng), nên sm vẫn là đích chạm 44px."
+    "hitArea": "::before trong suốt, căn giữa trigger, không nhỏ hơn size-target-min (24px với chuột, 44px với cảm ứng), nên sm vẫn là đích chạm 44px.",
+    "leadingIcon": "Icon trang trí tùy chọn trước giá trị, data-slot select-leading-icon, aria-hidden."
   },
   "guidelines": {
     "do": [
@@ -107,6 +113,13 @@
     {
       "title": "Không hợp lệ",
       "description": "Viền danger cùng chữ lỗi liên kết bằng aria-describedby."
+    },
+    {
+      "title": "Icon dẫn đầu"
+    },
+    {
+      "title": "Vị trí popper",
+      "description": "Danh sách mở bên dưới trigger như một menu thay vì đè lên nó."
     }
   ],
   "usage": {

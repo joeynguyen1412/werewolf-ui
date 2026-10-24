@@ -59,17 +59,13 @@
     "groupLabel": "SelectLabel: the heading of a group, smaller than an option, in secondary text. Not selectable.",
     "separator": "SelectSeparator: a line across the full list between two groups.",
     "scrollButton": "SelectContent shows a caret at the top or bottom while more options are out of view; pointing at it scrolls the list. Tabler ChevronUpIcon or CaretDownIcon, 16px.",
-    "hitArea": "Transparent ::before centered on the trigger, never smaller than size-target-min (24px on mouse, 44px on touch), so sm stays a 44px touch target."
+    "hitArea": "Transparent ::before centered on the trigger, never smaller than size-target-min (24px on mouse, 44px on touch), so sm stays a 44px touch target.",
+    "leadingIcon": "Optional decorative icon before the value, data-slot select-leading-icon, aria-hidden."
   },
   "props": {
     "size": {
       "type": "enum",
-      "values": [
-        "sm",
-        "md",
-        "lg",
-        "xl"
-      ],
+      "values": ["sm", "md", "lg", "xl"],
       "default": "md",
       "description": "Trigger height from size-element-*, set on SelectTrigger: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse; on touch md is 36px, lg 44px and xl 48px. Match the Input or Button next to it: md in forms, sm only in dense mouse-first UI, lg or xl for the main field of a screen."
     },
@@ -97,17 +93,13 @@
     "name": {
       "type": "string",
       "description": "Set on Select. Submits the value with a form under this name.",
-      "platforms": [
-        "web"
-      ]
+      "platforms": ["web"]
     },
     "required": {
       "type": "boolean",
       "default": false,
       "description": "Set on Select. A form can't be submitted until a value is picked. Say it in the label too, not only with this prop.",
-      "platforms": [
-        "web"
-      ]
+      "platforms": ["web"]
     },
     "open": {
       "type": "boolean",
@@ -124,14 +116,36 @@
     },
     "dir": {
       "type": "enum",
-      "values": [
-        "ltr",
-        "rtl"
-      ],
+      "values": ["ltr", "rtl"],
       "description": "Set on Select. Reading direction of the list and its keyboard. Leave it out to follow the page.",
-      "platforms": [
-        "web"
-      ]
+      "platforms": ["web"]
+    },
+    "leadingIcon": {
+      "type": "node",
+      "description": "Set on SelectTrigger. A decorative Tabler icon before the value, such as a globe for language: 16px in sm, md and lg, 20px in xl. Hidden from screen readers."
+    },
+    "invalid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on SelectTrigger. Marks the value as wrong: sets aria-invalid, which draws the danger border. Link the error text with aria-describedby."
+    },
+    "position": {
+      "type": "enum",
+      "values": ["item-aligned", "popper"],
+      "default": "item-aligned",
+      "description": "Set on SelectContent. item-aligned opens the list over the trigger with the current option on it. popper opens it below or above the trigger like a menu; then side, align and sideOffset apply."
+    },
+    "side": {
+      "type": "enum",
+      "values": ["top", "right", "bottom", "left"],
+      "default": "bottom",
+      "description": "Set on SelectContent, with position=\"popper\" only. The preferred side; the list flips when there is no room."
+    },
+    "align": {
+      "type": "enum",
+      "values": ["start", "center", "end"],
+      "default": "start",
+      "description": "Set on SelectContent, with position=\"popper\" only. How the list lines up with the trigger along that side."
     }
   },
   "slots": {
@@ -144,15 +158,7 @@
       "required": true
     }
   },
-  "states": [
-    "default",
-    "placeholder",
-    "focus-visible",
-    "highlighted",
-    "disabled",
-    "invalid",
-    "hover"
-  ],
+  "states": ["default", "placeholder", "focus-visible", "highlighted", "disabled", "invalid", "hover"],
   "tokens": {
     "base": {
       "trigger": {
@@ -316,7 +322,16 @@
     {
       "title": "Invalid",
       "description": "The danger border plus error text linked with aria-describedby.",
-      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"invite-role\" className=\"text-sm text-text-primary\">Role</label>\n  <Select>\n    <SelectTrigger id=\"invite-role\" aria-invalid aria-describedby=\"invite-role-error\">\n      <SelectValue placeholder=\"Choose a role\" />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"viewer\">Viewer</SelectItem>\n      <SelectItem value=\"editor\">Editor</SelectItem>\n    </SelectContent>\n  </Select>\n  <p id=\"invite-role-error\" className=\"text-sm text-text-danger\">Choose a role for the new member.</p>\n</div>"
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"invite-role\" className=\"text-sm text-text-primary\">Role</label>\n  <Select>\n    <SelectTrigger id=\"invite-role\" invalid aria-describedby=\"invite-role-error\">\n      <SelectValue placeholder=\"Choose a role\" />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"viewer\">Viewer</SelectItem>\n      <SelectItem value=\"editor\">Editor</SelectItem>\n    </SelectContent>\n  </Select>\n  <p id=\"invite-role-error\" className=\"text-sm text-text-danger\">Choose a role for the new member.</p>\n</div>"
+    },
+    {
+      "title": "Leading icon",
+      "code": "<div className=\"w-full max-w-xs\">\n  <Select defaultValue=\"en\">\n    <SelectTrigger aria-label=\"Language\" leadingIcon={<IconWorld size={16} />}>\n      <SelectValue />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"en\">English</SelectItem>\n      <SelectItem value=\"vi\">Tiếng Việt</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
+    },
+    {
+      "title": "Popper position",
+      "description": "The list opens below the trigger like a menu instead of over it.",
+      "code": "<div className=\"w-full max-w-xs\">\n  <Select>\n    <SelectTrigger aria-label=\"Sort\">\n      <SelectValue placeholder=\"Sort by\" />\n    </SelectTrigger>\n    <SelectContent position=\"popper\" side=\"bottom\" align=\"start\" sideOffset={4}>\n      <SelectItem value=\"newest\">Newest</SelectItem>\n      <SelectItem value=\"oldest\">Oldest</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
     }
   ]
 }

@@ -1781,6 +1781,8 @@ const HIDDEN_ENUMS: Record<string, Set<string>> = {
   "date-picker": new Set(["weekStartsOn", "mode", "captionLayout"]),
   // Each chart form, and area stack and bar direction, already appears under Examples.
   chart: new Set(["type", "stack", "orientation", "layout"]),
+  // Placement only moves the closed popup; the trigger looks the same.
+  select: new Set(["position", "side", "align"]),
 }
 
 /** Enum props shown in the Variants section, in spec order. Needs a preview template to render them. */

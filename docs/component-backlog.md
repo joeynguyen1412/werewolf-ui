@@ -75,19 +75,19 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 | **Select** | `SelectGroup`, `SelectLabel`, `SelectSeparator` | Done | Groups are labelled by their heading; the separator is decorative. |
 | | Spec: `required`, `open`, `defaultOpen`, `onOpenChange`, `dir` | Done | The primitive already supports them; now documented. |
 | | Item `leadingIcon`, `description` | P2 | Today's guideline says an option is one line of text; changing it is a design decision. |
-| | Trigger `leadingIcon`, `invalid` | P2 | A globe for language, a flag for country. |
-| | Content `position` (`item-aligned` \| `popper`), `side`, `align` | P3 | `item-aligned` is the current behavior. |
+| | Trigger `leadingIcon`, `invalid` | Done | 16px icon before the value (20px in xl), aria-hidden. `invalid` sets aria-invalid for the danger border. |
+| | Content `position` (`item-aligned` \| `popper`), `side`, `align` | Done | The primitive already passes them through; now documented with a popper example. |
 | **Tabs** | `TabsList fullWidth` | Done | Tabs share the width equally. |
-| | `orientation="vertical"` | P2 | Settings pages with a side list of sections. |
+| | `orientation="vertical"` | Done | The list stacks at the start, the bar moves to the end edge, Up and Down arrows move between tabs. |
 | | Overflow scroll for a long underline row | P2 | Behavior, no prop. |
-| | Example: a tab with a count (Badge) | P2 | Composition, no prop. |
-| | `activationMode` | P3 | The primitive supports `manual`; document when a panel is slow to render. |
+| | Example: a tab with a count (Badge) | Done | Example with `Badge size="sm"` after the label. |
+| | `activationMode` | Done | Documented with a manual example. |
 | **Badge** | `pink` | Done | Badge now has every category hue Token and Avatar have. |
-| | `dot` | P2 | A leading status dot on the `<hue>` solid. |
-| | `size` | P3 | `sm` \| `md`. |
+| | `dot` | Done | 6px decorative dot on the hue's solid, aria-hidden. |
+| | `size` | Done | `sm` 20px (like Token), `md` 24px default. |
 | **Token** | `onRemove` + `removeLabel` | Done | 16px remove button inside the 20px pill, `size-target-min` hit area. Tokenizer builds on it. |
 | | Leading `avatar` | Done | A solid Avatar passed as a node, drawn at 16px with 12px initials and pulled into the padding, so the token stays 20px tall. Hidden from screen readers: the label names the person. |
-| | `disabled` | P2 | With `onRemove`: the value stays, the button goes. |
+| | `disabled` | Done | Hides the remove button, keeps the value, sets data-disabled. |
 | | `selected` (filter chip) | Dropped | Decided (Joey, 2026-10-15): filter chips are a ToggleGroup variant `chip` (`aria-pressed`). Token stays a display element. |
 | **Card** | `variant` (`outline` \| `elevated` \| `sunken`) | P2 | Elevated: `background-raised` + `shadow-low`. |
 | | `size` (padding) | P2 | Dense dashboards. |

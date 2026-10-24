@@ -1349,3 +1349,11 @@ Joey asked for a group avatar that is not stacked, secondary text for typing, an
 - **AvatarStack:** Avatars overlapping in a row, a quarter of their width (`-me-xs` in sm, `-me-sm` in md and lg), `max` 3 then a gray `+N` circle. The first person is painted on top by laying the row out reversed (`flex-row-reverse`), with no z-index. Each avatar is cut out of the next by a 2px ring drawn as a box shadow in `--ring-offset-color`, the same variable the focus ring's gap uses (the page by default; Card and raised panels set their own), so no color is guessed. The size follows the first avatar unless `size` is set. `label` makes it one named image; without it, it is hidden from screen readers.
 - **Typing:** MessageList shows one typing person's avatar in the avatar column, and two or more in an AvatarStack (three at most and `+N`). The typing words beside the dots, and the typing line in ConversationList, use `color-text-secondary` instead of tertiary and accent. This supersedes those two colors in the typing entry above.
 - Open for review: the 2px gap color between GroupAvatar tiles is whatever is behind the circle; the ring of AvatarStack as an arbitrary box-shadow class on the focus gap variable.
+
+## 2026-10-24: P2 and P3 props for Select, Tabs, Badge and Token (Joey asked; pending review)
+
+- Select trigger `leadingIcon` (16px, 20px in xl, aria-hidden) and `invalid` (aria-invalid). Content `position`, `side`, `align` documented only.
+- Tabs `orientation="vertical"`: the list stacks at the start, the underline bar moves to the end edge. `activationMode` documented. A count example uses `Badge size="sm"`.
+- Badge `dot` uses the hue's solid (the only solid in a badge); `size` `sm` is 20px with px-xs.
+- Token `disabled` hides the remove button and keeps the look.
+- Not done: Select item `leadingIcon`/`description` (open question 6) and overflow scroll on the underline tab row (clipping the focus ring needs a design call).
