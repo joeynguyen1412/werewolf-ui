@@ -1,5 +1,6 @@
 import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
+import { Slot, Slottable } from "@radix-ui/react-slot"
+import { IconLoader2 } from "@tabler/icons-react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -21,7 +22,8 @@ const buttonVariants = cva(
     "outline-hidden focus-visible:focus-ring",
     // Disabled is flat on every variant: bg-none drops the gloss sheen, the shadow classes its drop shadow and edges.
     "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:bg-none disabled:shadow-none disabled:inset-shadow-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
-    "aria-disabled:pointer-events-none aria-disabled:border-transparent aria-disabled:bg-background-disabled aria-disabled:bg-none aria-disabled:shadow-none aria-disabled:inset-shadow-none aria-disabled:text-text-disabled aria-disabled:[&_svg]:text-icon-disabled",
+    // A loading button is aria-disabled and aria-busy: it keeps its colors, so the disabled look skips aria-busy.
+    "aria-disabled:not-aria-busy:pointer-events-none aria-disabled:not-aria-busy:border-transparent aria-disabled:not-aria-busy:bg-background-disabled aria-disabled:not-aria-busy:bg-none aria-disabled:not-aria-busy:shadow-none aria-disabled:not-aria-busy:inset-shadow-none aria-disabled:not-aria-busy:text-text-disabled aria-disabled:not-aria-busy:[&_svg]:text-icon-disabled",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],
   {
@@ -35,6 +37,11 @@ const buttonVariants = cva(
         secondary: "border-border bg-background-raised shadow-low text-text-primary [&_svg]:text-icon-secondary hover:overlay-hover active:overlay-pressed",
         // Agents guess this name first. Label and icon use the danger solid's own on-tokens
         // (4.53:1) and overlays, the only pairing allowed on color-danger.
+        // A strong action that is not the main one: the muted accent fill with its own on-muted text.
+        soft: "bg-accent-muted text-text-on-muted [&_svg]:text-text-on-muted hover:overlay-hover active:overlay-pressed",
+        // A text-only action inside running text: always underlined (text-accent equals text-primary in dark), no
+        // fill, no height or padding of its own. The hit area still reaches size-target-min.
+        link: "h-auto bg-transparent px-0 text-text-accent underline underline-offset-4 [&_svg]:text-icon-accent hover:decoration-2 disabled:bg-transparent aria-disabled:bg-transparent",
         destructive: "bg-danger text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger active:overlay-pressed-on-danger",
         // Lighter destructive actions. The soft pair holds 4.5:1 in every state.
         "destructive-soft": "border-border-danger bg-background-danger text-text-danger [&_svg]:text-text-danger hover:overlay-hover active:overlay-pressed",
@@ -61,19 +68,47 @@ const buttonVariants = cva(
         true: "aspect-square px-0",
         false: "",
       },
+      fullWidth: {
+        true: "w-full",
+        false: "",
+      },
     },
+    // A link sits in running text: it takes the text size and line around it, not a control height.
+    compoundVariants: [
+      { variant: "link", size: ["sm", "md", "lg", "xl"], className: "h-auto px-0" },
+    ],
     defaultVariants: {
       variant: "solid",
       size: "md",
       iconOnly: false,
+      fullWidth: false,
     },
   }
 )
 
+// One Tabler icon per side, sized by the button (16px up to lg, 20px in xl). Spinner sizes follow the icon.
+const SPINNER_SIZE = { sm: 16, md: 16, lg: 16, xl: 20 } as const
+
+// The same Tabler IconLoader2 as Input's spinner. It takes the label color and holds still under reduced motion. It
+// is decorative: aria-busy on the button carries the wait, and the button keeps its own name.
+function ButtonSpinner({ size }: { size: number }) {
+  return <IconLoader2 data-slot="button-spinner" size={size} aria-hidden="true" className="shrink-0 motion-safe:animate-spin" />
+}
+
 // An icon-only button has no visible text, so it must carry its name in aria-label.
 type ButtonProps = React.ComponentProps<"button"> &
-  Omit<VariantProps<typeof buttonVariants>, "iconOnly"> & {
+  Omit<VariantProps<typeof buttonVariants>, "iconOnly" | "fullWidth"> & {
     asChild?: boolean
+    /** Fills the width of its container. */
+    fullWidth?: boolean
+    /** Icon before the label: the way to write a button icon, so loading can swap it for the spinner. */
+    leadingIcon?: React.ReactNode
+    /** Icon after the label, such as an arrow or a caret. */
+    trailingIcon?: React.ReactNode
+    /** Work in progress: a spinner takes the leading icon's place, presses are ignored, colors stay. Ignored with asChild. */
+    loading?: boolean
+    /** Label while loading, such as "Saving". It is also the accessible name. Without it the label and name stay. */
+    loadingText?: string
   } & (
     | { iconOnly?: false }
     | {
@@ -82,21 +117,83 @@ type ButtonProps = React.ComponentProps<"button"> &
       }
   )
 
-function Button({ className, variant = "solid", size = "md", iconOnly = false, asChild = false, type, ...props }: ButtonProps) {
-  const Comp = asChild ? Slot : "button"
-
-  return (
-    <Comp
-      data-slot="button"
-      data-variant={variant}
-      data-size={size}
-      data-icon-only={iconOnly || undefined}
-      // A plain <button> defaults to type="button" so it never submits a form by accident.
-      type={asChild ? type : (type ?? "button")}
-      className={cn(buttonVariants({ variant, size, iconOnly }), className)}
-      {...props}
-    />
+function Button({
+  className,
+  variant = "solid",
+  size = "md",
+  iconOnly = false,
+  fullWidth = false,
+  asChild = false,
+  leadingIcon,
+  trailingIcon,
+  loading: loadingProp = false,
+  loadingText,
+  type,
+  children,
+  onClick,
+  ...props
+}: ButtonProps) {
+  const s = size ?? "md"
+  // Loading needs a real button: with asChild it is ignored, and development builds warn.
+  if (asChild && loadingProp && process.env.NODE_ENV !== "production") {
+    console.warn("The Button loading prop is not supported with asChild and is ignored.")
+  }
+  const loading = loadingProp && !asChild
+  const spinner = loading ? <ButtonSpinner size={SPINNER_SIZE[s]} /> : null
+  // Without a leading icon (or on an icon-only button) the spinner sits over the label drawn in transparent text, so
+  // the width holds. Transparent text (not invisible) keeps the label in the accessibility tree, so the name stays.
+  const overlaySpinner = loading && (iconOnly || !leadingIcon) && !loadingText
+  // loadingText replaces the label, so the accessible name is the visible text.
+  const label = loading && loadingText ? loadingText : children
+  const content = (
+    <>
+      {loading && !overlaySpinner ? spinner : leadingIcon}
+      {overlaySpinner ? (
+        <>
+          <span className="contents text-transparent [&_svg]:opacity-0">{label}</span>
+          <span data-slot="button-loading" aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+            {spinner}
+          </span>
+        </>
+      ) : null}
+      {!overlaySpinner && label}
+      {trailingIcon}
+    </>
   )
+
+  const rootProps = {
+    "data-slot": "button",
+    "data-variant": variant,
+    "data-size": s,
+    "data-icon-only": iconOnly || undefined,
+    "data-loading": loading || undefined,
+    // Loading is aria-disabled, not disabled: focus stays and the button stays in the tab order, and it keeps its
+    // colors with a progress cursor. No click handler is attached while loading, and the button is forced to
+    // type="button", so a press, Enter or Space neither runs the action again nor submits the form.
+    // No JS guard, so Button needs no "use client" and still renders in Server Components.
+    "aria-busy": loading || undefined,
+    "aria-disabled": loading || undefined,
+    // A plain <button> defaults to type="button" so it never submits a form by accident.
+    type: asChild ? type : loading ? "button" : (type ?? "button"),
+    className: cn(buttonVariants({ variant, size: s, iconOnly, fullWidth }), loading && "cursor-progress", className),
+    ...props,
+    onClick: loading ? undefined : onClick,
+  }
+
+  // With asChild the child element is the root and the icons go inside it.
+  if (asChild) {
+    const lead = leadingIcon
+    if (!lead && !trailingIcon) return <Slot {...rootProps}>{children}</Slot>
+    return (
+      <Slot {...rootProps}>
+        {lead}
+        <Slottable>{children}</Slottable>
+        {trailingIcon}
+      </Slot>
+    )
+  }
+
+  return <button {...rootProps}>{content}</button>
 }
 
 export { Button, buttonVariants, type ButtonProps }

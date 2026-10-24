@@ -7,6 +7,7 @@ import {
   IconCalendar,
   IconChartLine,
   IconCheck,
+  IconDeviceFloppy,
   IconFileText,
   IconLoader2,
   IconX,
@@ -135,7 +136,7 @@ import {
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
 import { FilterBar, FilterBarSearch } from "@/registry/werewolf/ui/filter-bar"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/registry/werewolf/ui/hover-card"
-import { Input } from "@/registry/werewolf/ui/input"
+import { Input, InputGroup, InputGroupAddon, InputGroupButton } from "@/registry/werewolf/ui/input"
 import { NumberInput } from "@/registry/werewolf/ui/number-input"
 import { OtpInput } from "@/registry/werewolf/ui/otp-input"
 import { Label } from "@/registry/werewolf/ui/label"
@@ -338,6 +339,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   HoverCardTrigger: { component: HoverCardTrigger, from: ui("hover-card") },
   HoverCardContent: { component: HoverCardContent, from: ui("hover-card") },
   Input: { component: Input, from: ui("input") },
+  InputGroup: { component: InputGroup, from: ui("input") },
+  InputGroupAddon: { component: InputGroupAddon, from: ui("input") },
+  InputGroupButton: { component: InputGroupButton, from: ui("input") },
   FilterBar: { component: FilterBar, from: ui("filter-bar") },
   FilterBarSearch: { component: FilterBarSearch, from: ui("filter-bar") },
   NumberInput: { component: NumberInput, from: ui("number-input") },
@@ -434,6 +438,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Tokenizer: { component: Tokenizer, from: ui("tokenizer") },
   Tooltip: { component: Tooltip, from: ui("tooltip") },
   IconCheck: { component: IconCheck, from: ICONS },
+  IconDeviceFloppy: { component: IconDeviceFloppy, from: ICONS },
   IconFileText: { component: IconFileText, from: ICONS },
   IconLoader2: { component: IconLoader2, from: ICONS },
   IconX: { component: IconX, from: ICONS },

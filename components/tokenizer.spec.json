@@ -54,12 +54,7 @@
     },
     "size": {
       "type": "enum",
-      "values": [
-        "sm",
-        "md",
-        "lg",
-        "xl"
-      ],
+      "values": ["sm", "md", "lg", "xl"],
       "default": "md",
       "description": "Least height of the box from size-element-*: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse; on touch md is 36px, lg 44px and xl 48px. It grows as tokens wrap. Match the Input or Button next to it: md in forms, sm only in dense mouse-first UI, lg or xl for the main field of a screen."
     },
@@ -79,14 +74,14 @@
     "removeLabel": {
       "type": "function",
       "description": "Names each remove button from its value: (value) => `Remove ${value}` by default."
+    },
+    "invalid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Sets aria-invalid, which draws the danger border. Pair it with error text in color-text-danger linked through aria-describedby."
     }
   },
-  "states": [
-    "default",
-    "disabled",
-    "invalid",
-    "hover"
-  ],
+  "states": ["default", "disabled", "invalid", "hover"],
   "tokens": {
     "base": {
       "group": {

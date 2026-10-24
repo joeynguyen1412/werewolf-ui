@@ -59,19 +59,19 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 | --- | --- | --- | --- |
 | **Input** | `leadingIcon`, `trailingIcon` | Done | Decorative. With an icon, a group wrapper draws the field box; the input's focus ring, disabled look and danger border show on it through `:has()`. A press on the icon focuses the input. |
 | | `leadingText`, `trailingText` | Done | Fixed text such as `https://`, `USD`, `kg`: a sunken segment edge to edge in the group, split by a `border-border` line; the input is described by it. Not named `prefix`: that is an existing HTML attribute. |
-| | `clearable` + `onClear` | P2 | A clear button when there is a value; Escape clears a search field. Named button ("Clear search"). |
-| | `showPasswordToggle` | P2 | `type="password"` only. Button with `aria-pressed`, label "Show password". |
-| | `loading` | P2 | Spinner at the end while a value is checked or searched. Needs Spinner. |
-| | `invalid` | P2 | Sets `aria-invalid`. Same on every form control. |
-| | `InputGroup`, `InputGroupAddon`, `InputGroupButton` | P2 | Compound for real controls inside the field (a button, a Kbd hint). The icon props stay decorative. |
+| | `clearable` + `onClear` | Done | A clear button (`clearLabel`, default "Clear") while there is a value; it refocuses the input. Escape clears a `type="search"` field. |
+| | `showPasswordToggle` | Done | `type="password"` only (ignored on other types). Toggle with `aria-pressed`, `showPasswordLabel` default "Show password". |
+| | `loading` | Done | Spinner sm at the end and `aria-busy`; `loadingLabel` names it. |
+| | `invalid` | Done | Sets `aria-invalid`. Also on Textarea, Checkbox, Combobox and Tokenizer. |
+| | `InputGroup`, `InputGroupAddon`, `InputGroupButton` | Done | The group draws the box; an Input inside draws none. InputGroupButton is a 24px ghost button with a target-min hit area. |
 | | `type`: `date`, `time`, `file` | P3 | Native pickers need their own styling review. |
 | **Button** | `variant="ghost"` | Done | No fill or border until hover; neutral overlays. |
 | | `iconOnly` | Done | Square; the type requires `aria-label`. |
-| | `variant="soft"` | P2 | `accent-muted` + `text-on-muted`. For a strong but not main action. |
-| | `loading` + `loadingText` | P2 | Keeps the width, swaps the leading icon for Spinner, sets `aria-busy`, blocks clicks. Needs Spinner. |
-| | `leadingIcon`, `trailingIcon` | P2 | Alias for an icon child, so the icon size always matches the button size. Spec picks one as the way to write it. |
-| | `variant="link"` | P3 | Text-only action inside running text. |
-| | `fullWidth` | P3 | `className="w-full"` works today. |
+| | `variant="soft"` | Done | `bg-accent-muted` + `text-text-on-muted`, neutral overlays. |
+| | `loading` + `loadingText` | Done | Spinner replaces `leadingIcon`, or sits over the hidden label. `aria-busy`, presses ignored, not `disabled`. Not with `asChild`. |
+| | `leadingIcon`, `trailingIcon` | Done | The spec names `leadingIcon` as the way to write a button icon. Works with `asChild`. |
+| | `variant="link"` | Done | Underlined `text-accent`, no height or padding of its own. |
+| | `fullWidth` | Done | `w-full`. |
 | **Select** | `SelectGroup`, `SelectLabel`, `SelectSeparator` | Done | Groups are labelled by their heading; the separator is decorative. |
 | | Spec: `required`, `open`, `defaultOpen`, `onOpenChange`, `dir` | Done | The primitive already supports them; now documented. |
 | | Item `leadingIcon`, `description` | P2 | Today's guideline says an option is one line of text; changing it is a design decision. |
@@ -170,7 +170,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `readOnly` | boolean | `false` | Done | Same look as default; no hover restyle |
 | `rows` | number? | `3` | Done | Native rows |
 | `resize` | `none` \| `vertical` \| `both` | `vertical` | Done | |
-| `invalid` | boolean | `false` | P2 | Sets `aria-invalid`. Works today through `aria-invalid` or a FieldError |
+| `invalid` | boolean | `false` | Done | Sets `aria-invalid` |
 | `autoResize` | boolean | `false` | P2 | Grows with the text between `minRows` and `maxRows`, then scrolls |
 | `minRows`, `maxRows` | number? | | P2 | With `autoResize` |
 | `maxLength` + `showCount` | | | Done | Count inside the field box at the bottom end; `countLabel` translates what a screen reader hears |
@@ -189,7 +189,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `disabled` | boolean | `false` | Done | |
 | `required` | boolean | `false` | Done | |
 | `name` / `value` | string? | | Done | Form; a hidden input submits `value` (default `on`) while the box is on |
-| `invalid` | boolean | `false` | P2 | Danger edge plus error text through Field |
+| `invalid` | boolean | `false` | Done | Sets `aria-invalid`; error text through Field |
 | `label`, `description` | node? | | Done | Label after the box (a press toggles it) and a second line under it, through `LabelRow` |
 | `size` | `sm` \| `md` | `md` | P3 | |
 | `CheckboxGroup` | `value[]`, `onValueChange`, `orientation` | | P2 | A labelled group (`fieldset` + `legend`) |
@@ -472,7 +472,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `placeholder` | string? | | Done | |
 | `emptyText` | string | | Done | When the filter has no hits; Writer supplies final copy |
 | `name` | string? | | Done | Form |
-| `invalid` | boolean | `false` | P2 | |
+| `invalid` | boolean | `false` | Done | Sets `aria-invalid` on the input |
 | `onSearchChange` | fn | | P2 | Async search; the app filters |
 | `loading` | boolean | `false` | P2 | Spinner and a polite "Loading" while results arrive |
 | `clearable` | boolean | `false` | P2 | |
@@ -502,7 +502,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `allowDuplicates` | boolean | `false` | P2 | |
 | `suggestions` | string[] | | P2 | Reuses the Combobox list |
 | `maxVisible` | number? | | P3 | "+3 more" after N tokens |
-| `invalid` | boolean | `false` | P2 | |
+| `invalid` | boolean | `false` | Done | Sets `aria-invalid` on the input |
 
 **Exports:** `Tokenizer`, a single root (Done). Each value is a `Token` with `onRemove`; Backspace in an empty input removes the last one, and focus moves to the input after a remove.
 

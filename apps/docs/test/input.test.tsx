@@ -9,7 +9,7 @@ import { IconLock, IconSearch } from "@tabler/icons-react"
 
 import spec from "../../../components/input.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { Input, inputGroupVariants, inputIconClassName, inputInGroupClassName, inputTextVariants, inputVariants } from "@/registry/werewolf/ui/input"
+import { Input, InputGroup, InputGroupButton, inputGroupVariants, inputIconClassName, inputInGroupClassName, inputTextVariants, inputVariants } from "@/registry/werewolf/ui/input"
 import { buildTokens, repoRoot } from "./helpers/tokens"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -297,5 +297,78 @@ describe("Input with fixed text", () => {
   test("without fixed text or an icon, the input stands alone and keeps a passed description", () => {
     const out = html(<Input aria-describedby="hint" />)
     expect(out).toMatch(/^<input [^>]*aria-describedby="hint"/)
+  })
+})
+
+describe("Input P2 props", () => {
+  const mount = (node: React.ReactElement) => {
+    const host = document.createElement("div")
+    document.body.append(host)
+    const root = createRoot(host)
+    act(() => root.render(node))
+    return { host, unmount: () => act(() => root.unmount()) }
+  }
+
+  test("invalid sets aria-invalid on the input", () => {
+    expect(html(<Input invalid />)).toContain('aria-invalid="true"')
+    expect(html(<Input />)).not.toContain("aria-invalid=")
+  })
+
+  test("clearable shows a named clear button only with a value, and clearing empties, calls onClear and refocuses", () => {
+    expect(html(<Input clearable />)).not.toContain("input-clear")
+    let cleared = 0
+    const { host, unmount } = mount(<Input clearable clearLabel="Clear search" defaultValue="wolf" onClear={() => cleared++} />)
+    const button = host.querySelector<HTMLButtonElement>('[data-slot="input-clear"]')!
+    expect(button.getAttribute("aria-label")).toBe("Clear search")
+    expect(button.type).toBe("button")
+    act(() => button.click())
+    const input = host.querySelector("input")!
+    expect(input.value).toBe("")
+    expect(cleared).toBe(1)
+    expect(document.activeElement).toBe(input)
+    expect(host.querySelector('[data-slot="input-clear"]')).toBeNull()
+    unmount()
+  })
+
+  test("Escape clears a clearable search field", () => {
+    const { host, unmount } = mount(<Input type="search" clearable defaultValue="wolf" />)
+    const input = host.querySelector("input")!
+    act(() => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+    })
+    expect(input.value).toBe("")
+    unmount()
+  })
+
+  test("showPasswordToggle is a pressed-state toggle that switches the type", () => {
+    const { host, unmount } = mount(<Input type="password" showPasswordToggle />)
+    const toggle = host.querySelector<HTMLButtonElement>('[data-slot="input-password-toggle"]')!
+    expect(toggle.getAttribute("aria-label")).toBe("Show password")
+    expect(toggle.getAttribute("aria-pressed")).toBe("false")
+    act(() => toggle.click())
+    expect(host.querySelector("input")!.type).toBe("text")
+    expect(toggle.getAttribute("aria-pressed")).toBe("true")
+    unmount()
+    expect(html(<Input type="text" showPasswordToggle />)).not.toContain("input-password-toggle")
+  })
+
+  test("loading adds a named status spinner and aria-busy", () => {
+    const out = html(<Input loading loadingLabel="Checking" />)
+    expect(out).toContain('aria-busy="true"')
+    expect(out).toContain('role="status"')
+    expect(out).toContain("Checking")
+  })
+
+  test("InputGroup draws one box: the Input inside renders no box of its own", () => {
+    const out = html(
+      <InputGroup size="lg">
+        <Input aria-label="Link" />
+        <InputGroupButton iconOnly aria-label="Copy">x</InputGroupButton>
+      </InputGroup>
+    )
+    expect(out.match(/data-slot="input-group"/g)).toHaveLength(1)
+    expect(out).toContain('data-slot="input-group-button"')
+    expect(out).toContain('type="button"')
+    expect(out).toMatch(/<input[^>]*data-size="lg"/)
   })
 })
