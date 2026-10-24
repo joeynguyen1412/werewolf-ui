@@ -21,13 +21,13 @@
     "name": "Tên của input, để gửi form.",
     "inputId": "id của input, cho Label với htmlFor.",
     "formatSize": "Định dạng kích thước tệp và maxSize. Mặc định theo đơn vị thập phân, như 482 KB.",
-    "labels": "Các chữ: prompt, browse, list, remove, retry, uploading ({name}), done, tooLarge ({size}), wrongType, tooMany ({max}). Tiếng Việt gợi ý: Thả tệp vào đây hoặc, Chọn tệp, Tệp, Gỡ {name}, Thử lại {name}, Đang tải lên {name}, Đã tải lên, Lớn hơn {size}, Loại tệp không được chấp nhận, Bạn có thể thêm tối đa {max} tệp."
+    "labels": "Các chữ: prompt ({browse} đánh dấu chỗ nút), browse, list, remove, retry, uploading ({name}), done, tooLarge ({name}, {size}), wrongType ({name}, {accept}), tooMany ({max}), rejected ({name}, {error}). Tiếng Việt gợi ý: Thả tệp vào đây hoặc {browse}, Chọn tệp, Tệp, Gỡ {name}, Thử lại {name}, Đang tải lên {name}, Đã tải lên, Lớn hơn {size}, Loại tệp không được chấp nhận, Bạn có thể thêm tối đa {max} tệp, {name}, {error}."
   },
   "anatomy": {
     "root": "Cột: vùng thả, lỗi, rồi danh sách tệp.",
-    "dropzone": "Label viền nét đứt nhận tệp thả vào và mở hộp chọn tệp, nền sunken.",
+    "dropzone": "Vùng viền nét đứt nhận tệp thả vào và mở hộp chọn tệp, nền sunken, viền control. Hover thêm lớp phủ hover.",
     "input": "input type=file thật, ẩn đi về mặt hiển thị trong vùng thả.",
-    "icon": "Icon tải lên trong một vòng tròn raised.",
+    "icon": "Icon tải lên 16px trong một vòng tròn raised. Vòng tròn cố định 32, 40 hoặc 48px, là hình minh họa, không theo cỡ control.",
     "prompt": "Lời nhắc và nút chọn tệp.",
     "browse": "Chọn tệp, vẽ như Button secondary. Là một phần của label, không phải điều khiển thứ hai.",
     "hint": "Loại tệp và giới hạn, bằng chữ secondary.",
@@ -68,9 +68,9 @@
       }
     ],
     "notes": [
-      "Vùng thả là một label bao quanh input type=file thật, nên hộp chọn tệp, accept và multiple là của trình duyệt, và trình đọc màn hình đặt tên input bằng lời nhắc và chữ chọn tệp.",
+      "Vùng thả chứa một label bao quanh input type=file thật, nên hộp chọn tệp, accept và multiple là của trình duyệt, và trình đọc màn hình đặt tên input bằng lời nhắc và chữ chọn tệp. Hint nằm ngoài label nên chỉ được đọc một lần, như phần mô tả. Enter và Space đều mở hộp chọn tệp.",
       "Input được mô tả bằng hint, lỗi và danh sách tệp.",
-      "invalid đặt aria-invalid trên input; error hiện dưới vùng thả bằng chữ, không chỉ bằng viền đỏ. Thông báo maxFiles được đọc như một alert.",
+      "invalid đặt aria-invalid trên input; error hiện dưới vùng thả bằng chữ, không chỉ bằng viền đỏ. Thông báo maxFiles được đọc như một alert. Mỗi tệp bị từ chối bởi accept hoặc maxSize được đọc trong một status ẩn, EN `brief.pdf, Larger than 5 MB`.",
       "Nút gỡ của mỗi tệp mang tên tệp, EN `Remove brief.pdf`; nút thử lại EN `Retry brief.pdf`. Cả hai được mô tả bằng lỗi của tệp.",
       "Tệp đang tải lên có thanh tiến độ tên EN `Uploading brief.pdf`. Tệp đã tải lên có dấu tích với chữ ẩn Uploaded.",
       "Sau khi gỡ một tệp, focus trở về input, để không bị mất."

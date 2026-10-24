@@ -18,9 +18,9 @@
       }
     ],
     "notes": [
-      "The dropzone is a label around a real input type=file, so the picker, accept and multiple are the browser's own, and screen readers name the input by the prompt and the browse words.",
+      "The dropzone holds a label around a real input type=file, so the picker, accept and multiple are the browser's own, and screen readers name the input by the prompt and the browse words. The hint sits outside the label, so it is read once, as the description. Enter and Space both open the picker.",
       "The input is described by the hint, the error and the file list.",
-      "invalid sets aria-invalid on the input; error is shown under the dropzone in words, not by the red edge alone. A maxFiles notice is announced as an alert.",
+      "invalid sets aria-invalid on the input; error is shown under the dropzone in words, not by the red edge alone. A maxFiles notice is announced as an alert. Each file turned down by accept or maxSize is announced in a hidden status, EN `brief.pdf, Larger than 5 MB`.",
       "Each file's remove button is named with it, EN `Remove brief.pdf`; the retry button EN `Retry brief.pdf`. Both are described by the file's error.",
       "An uploading file has a progress bar named EN `Uploading brief.pdf`. An uploaded file has a check mark with the hidden word Uploaded.",
       "After a file is removed, focus goes back to the input, so it is not lost."
@@ -28,9 +28,9 @@
   },
   "anatomy": {
     "root": "The column: dropzone, error, then the file list.",
-    "dropzone": "The dashed label that takes drops and opens the picker, in the sunken fill.",
+    "dropzone": "The dashed area that takes drops and opens the picker, in the sunken fill, with the control border. Hover adds the hover overlay.",
     "input": "The real input type=file, visually hidden inside the dropzone.",
-    "icon": "The upload icon in a raised circle.",
+    "icon": "The 16px upload icon in a raised circle. The circle is a fixed 32, 40 or 48px, as an illustration outside the control sizes.",
     "prompt": "The prompt words and the browse button.",
     "browse": "Browse files, drawn as a secondary Button. Part of the label, not a second control.",
     "hint": "The types and the limits, in secondary text.",
@@ -141,7 +141,7 @@
     "labels": {
       "type": "object",
       "tsType": "FileUploadLabels",
-      "description": "The words: prompt, browse, list, remove, retry, uploading ({name}), done, tooLarge ({size}), wrongType, tooMany ({max}). Defaults: Drop files here or, Browse files, Files, Remove {name}, Retry {name}, Uploading {name}, Uploaded, Larger than {size}, Not an accepted file type, You can add up to {max} files."
+      "description": "The words: prompt ({browse} marks the button), browse, list, remove, retry, uploading ({name}), done, tooLarge ({name}, {size}), wrongType ({name}, {accept}), tooMany ({max}), rejected ({name}, {error}). Defaults: Drop files here or {browse}, Browse files, Files, Remove {name}, Retry {name}, Uploading {name}, Uploaded, Larger than {size}, Not an accepted file type, You can add up to {max} files, {name}, {error}."
     }
   },
   "states": [
@@ -168,7 +168,7 @@
         "font-family": "font-family-sans",
         "border-radius": "radius-container",
         "border-width": "border-width",
-        "border-color": "color-border-strong",
+        "border-color": "color-border-control",
         "background-color": "color-background-sunken",
         "color": "color-text-primary",
         "transition-duration": "duration-fast",

@@ -257,7 +257,7 @@ function chartPreview(v: Values, lang: Lang): JsxNode {
 }
 
 const VI_FILE_UPLOAD_LABELS = {
-  prompt: "Thả tệp vào đây hoặc",
+  prompt: "Thả tệp vào đây hoặc {browse}",
   browse: "Chọn tệp",
   list: "Tệp",
   remove: "Gỡ {name}",
@@ -267,6 +267,7 @@ const VI_FILE_UPLOAD_LABELS = {
   tooLarge: "Lớn hơn {size}",
   wrongType: "Loại tệp không được chấp nhận",
   tooMany: "Bạn có thể thêm tối đa {max} tệp",
+  rejected: "{name}, {error}",
 }
 
 const TEMPLATES: Record<string, Template> = {

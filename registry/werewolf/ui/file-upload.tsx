@@ -44,7 +44,7 @@ export type FileUploadItem = {
 }
 
 export type FileUploadLabels = {
-  /** The dropzone's main line. Default "Drop files here or". */
+  /** The dropzone's main line; {browse} marks where the browse button goes. Default "Drop files here or {browse}". */
   prompt?: string
   /** The words on the browse button. Default "Browse files". */
   browse?: string
@@ -55,16 +55,18 @@ export type FileUploadLabels = {
   retry?: string
   uploading?: string
   done?: string
-  /** {name} and {size} (maxSize formatted). */
+  /** Shown on a file over maxSize. Can use {name} and {size} (maxSize formatted). Default "Larger than {size}". */
   tooLarge?: string
-  /** {name} and {accept}. */
+  /** Shown on a file accept turns down. Can use {name} and {accept}. Default "Not an accepted file type". */
   wrongType?: string
+  /** Announced for each turned-down file. {name} and {error}. Default "{name}, {error}". */
+  rejected?: string
   /** {max} is maxFiles. */
   tooMany?: string
 }
 
 const DEFAULT_LABELS: Required<FileUploadLabels> = {
-  prompt: "Drop files here or",
+  prompt: "Drop files here or {browse}",
   browse: "Browse files",
   list: "Files",
   remove: "Remove {name}",
@@ -74,6 +76,7 @@ const DEFAULT_LABELS: Required<FileUploadLabels> = {
   tooLarge: "Larger than {size}",
   wrongType: "Not an accepted file type",
   tooMany: "You can add up to {max} files",
+  rejected: "{name}, {error}",
 }
 
 const fill = (template: string, words: Record<string, string | number>) =>
@@ -99,14 +102,14 @@ let nextId = 0
 const newId = () => `file-${Date.now().toString(36)}-${(nextId++).toString(36)}`
 
 // Token bindings mirror components/file-upload.spec.json. A dashed dropzone with an upload icon, a prompt, the
-// limits and a browse button; the real file input sits inside it, so a click, Enter or Space opens the picker and the
-// focus ring shows on the dropzone. Picked files list below as tiles that reuse AttachmentPreview's layout.
+// limits and a browse button. The real file input sits in a label inside it, so a click, Enter or Space opens the
+// picker and the focus ring shows on the dropzone. The hint sits outside the label so it is read once, as a description. Picked files list below as tiles that reuse AttachmentPreview's layout.
 const fileUploadDropzoneVariants = cva(
   [
     "relative flex flex-col items-center justify-center text-center font-sans",
-    "rounded-container border border-dashed border-border-strong bg-background-sunken text-text-primary",
+    "rounded-container border border-dashed border-border-control bg-background-sunken text-text-primary",
     "cursor-pointer transition-[border-color,background-color] duration-fast ease-standard",
-    "hover:border-border-control has-focus-visible:focus-ring",
+    "hover:overlay-hover has-focus-visible:focus-ring",
     "data-dragging:border-border-info data-dragging:bg-background-info",
     "data-invalid:border-border-danger",
     "data-disabled:pointer-events-none data-disabled:bg-transparent data-disabled:text-text-disabled data-disabled:[&_svg]:text-icon-disabled",
@@ -122,12 +125,18 @@ const fileUploadDropzoneVariants = cva(
     defaultVariants: { size: "md" },
   }
 )
+// The icon circle is a fixed 32, 40 or 48px on purpose: it is an illustration, not a control, so it stays outside the
+// density-driven size-element-* scale. The icon inside is 16px at every size.
 const fileUploadIconVariants = cva(
   "flex shrink-0 items-center justify-center rounded-full bg-background-raised text-icon-secondary shadow-low",
   { variants: { size: { sm: "size-8", md: "size-10", lg: "size-12" } }, defaultVariants: { size: "md" } }
 )
-const ICON_SIZES = { sm: 16, md: 20, lg: 24 } as const
 const BUTTON_SIZES = { sm: "sm", md: "sm", lg: "md" } as const
+
+const fileUploadLabelVariants = cva("flex cursor-pointer flex-col items-center", {
+  variants: { size: { sm: "gap-xs", md: "gap-sm", lg: "gap-md" } },
+  defaultVariants: { size: "md" },
+})
 
 export const fileUploadRootClassName = "flex w-full flex-col gap-sm"
 export const fileUploadHintClassName = "text-xs text-text-secondary in-data-disabled:text-text-disabled"
@@ -159,10 +168,6 @@ export type FileUploadProps = Omit<React.ComponentPropsWithoutRef<"div">, "defau
   /** Allows picking more than one file. Default false. */
   multiple?: boolean
   disabled?: boolean
-  /** Marks the field invalid; pair it with error. */
-  invalid?: boolean
-  /** Why the field is invalid, shown under the dropzone and read with it. */
-  error?: React.ReactNode
   /** A line under the prompt, such as the types and the size limit. */
   hint?: React.ReactNode
   size?: "sm" | "md" | "lg"
@@ -172,7 +177,18 @@ export type FileUploadProps = Omit<React.ComponentPropsWithoutRef<"div">, "defau
   inputId?: string
   formatSize?: (bytes: number) => string
   labels?: FileUploadLabels
-}
+} & (
+    | {
+        invalid?: false
+        /** Why the field is invalid, shown under the dropzone and read with it. */
+        error?: React.ReactNode
+      }
+    | {
+        /** Marks the field invalid. It needs error, so the danger edge always comes with words that say why. */
+        invalid: boolean
+        error: React.ReactNode
+      }
+  )
 
 function FileUpload({
   value,
@@ -208,6 +224,8 @@ function FileUpload({
   const hintId = React.useId()
   const errorId = React.useId()
   const listId = React.useId()
+  // Turned-down files are announced here, since their error only shows inside the list.
+  const [announcement, setAnnouncement] = React.useState("")
 
   const commit = (next: FileUploadItem[]) => {
     if (value === undefined) setInner(next)
@@ -227,6 +245,8 @@ function FileUpload({
         return { ...base, status: "error", rejected: true, error: fill(words.tooLarge, { name: file.name, size: formatSize(maxSize) }) }
       return base
     })
+    const turnedDown = added.filter((item) => item.rejected)
+    setAnnouncement(turnedDown.map((item) => fill(words.rejected, { name: item.name, error: item.error ?? "" })).join(". "))
     if (added.length === 0) return
     commit(multiple ? [...items, ...added] : added)
     const accepted = added.filter((item) => !item.rejected)
@@ -234,6 +254,7 @@ function FileUpload({
   }
 
   const remove = (item: FileUploadItem) => {
+    setAnnouncement("")
     onRemove?.(item)
     commit(items.filter((other) => other.id !== item.id))
     setNotice(null)
@@ -257,6 +278,7 @@ function FileUpload({
     addFiles(Array.from(event.dataTransfer.files))
   }
 
+  const [promptBefore, promptAfter = ""] = words.prompt.includes("{browse}") ? words.prompt.split("{browse}", 2) : [words.prompt]
   const errorText = error ?? notice
   const showError = Boolean(errorText)
   const described = [describedBy, hint ? hintId : null, showError ? errorId : null, items.length > 0 ? listId : null]
@@ -273,12 +295,16 @@ function FileUpload({
       className={cn(fileUploadRootClassName, className)}
       {...props}
     >
-      <label
+      <div
         data-slot="file-upload-dropzone"
         data-dragging={dragging || undefined}
         data-invalid={invalid || undefined}
         data-disabled={disabled || undefined}
         className={fileUploadDropzoneVariants({ size })}
+        // The padding and the hint open the picker too; the label already does on its own.
+        onClick={(event) => {
+          if (!(event.target as Element).closest("label")) inputRef.current?.click()
+        }}
         onDragEnter={onDragEnter}
         onDragOver={(event) => {
           if (disabled) return
@@ -288,6 +314,7 @@ function FileUpload({
         onDragLeave={onDragLeave}
         onDrop={onDrop}
       >
+        <label data-slot="file-upload-label" className={fileUploadLabelVariants({ size })}>
         <input
           ref={inputRef}
           data-slot="file-upload-input"
@@ -300,6 +327,12 @@ function FileUpload({
           aria-invalid={invalid || undefined}
           aria-describedby={described || undefined}
           className={fileUploadInputClassName}
+          // Enter on a file input does not open the picker in every browser; Space does.
+          onKeyDown={(event) => {
+            if (event.key !== "Enter") return
+            event.preventDefault()
+            inputRef.current?.click()
+          }}
           onChange={(event) => {
             addFiles(Array.from(event.currentTarget.files ?? []))
             // Lets the same file be picked again after it is removed.
@@ -307,24 +340,28 @@ function FileUpload({
           }}
         />
         <span data-slot="file-upload-icon" aria-hidden="true" className={fileUploadIconVariants({ size })}>
-          <IconUpload size={ICON_SIZES[size]} />
+          <IconUpload size={16} />
         </span>
         <span data-slot="file-upload-prompt" className="flex flex-wrap items-center justify-center gap-xs">
-          <span>{words.prompt}</span>
-          {/* Styled as a Button, but a span: the whole label opens the picker and holds the input's name. */}
+          {promptBefore && <span>{promptBefore}</span>}
+          {/* Styled as a Button, but a span: the whole label opens the picker and holds the input's name.
+              aria-disabled picks up Button's own disabled look. */}
           <span
             data-slot="file-upload-browse"
-            className={cn(buttonVariants({ variant: "secondary", size: BUTTON_SIZES[size] }), disabled && "bg-background-disabled text-text-disabled shadow-none")}
+            aria-disabled={disabled || undefined}
+            className={buttonVariants({ variant: "secondary", size: BUTTON_SIZES[size] })}
           >
             {words.browse}
           </span>
+          {promptAfter && <span>{promptAfter}</span>}
         </span>
+        </label>
         {hint && (
           <span id={hintId} data-slot="file-upload-hint" className={fileUploadHintClassName}>
             {hint}
           </span>
         )}
-      </label>
+      </div>
       {showError && (
         <p id={errorId} data-slot="file-upload-error" role={notice && !error ? "alert" : undefined} className={fileUploadErrorClassName}>
           {errorText}
@@ -345,6 +382,9 @@ function FileUpload({
           ))}
         </ul>
       )}
+      <span data-slot="file-upload-status" role="status" className="sr-only">
+        {announcement}
+      </span>
     </div>
   )
 }

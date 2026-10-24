@@ -43,16 +43,20 @@ describe("FileUpload markup", () => {
   test("the dropzone is a label around a real file input with accept and multiple", () => {
     const out = dom(<FileUpload accept="image/*" multiple name="photos" inputId="photos" hint="Up to 5 MB" />)
     const zone = slot(out, "file-upload-dropzone")!
-    expect(zone.tagName).toBe("LABEL")
-    const input = zone.querySelector("input")!
+    const label = slot(out, "file-upload-label")!
+    expect(label.tagName).toBe("LABEL")
+    expect(zone.contains(label)).toBe(true)
+    const input = label.querySelector("input")!
     expect(input.type).toBe("file")
     expect(input.getAttribute("accept")).toBe("image/*")
     expect(input.multiple).toBe(true)
     expect(input.name).toBe("photos")
     expect(input.id).toBe("photos")
     expect(input.getAttribute("aria-describedby")).toBe(slot(out, "file-upload-hint")!.id)
-    expect(zone.textContent).toContain("Drop files here or")
-    expect(zone.textContent).toContain("Browse files")
+    expect(label.textContent).toBe("Drop files here or Browse files")
+    // The hint describes the input, so it sits outside the label and is not read twice.
+    expect(label.contains(slot(out, "file-upload-hint"))).toBe(false)
+    expect(zone.contains(slot(out, "file-upload-hint"))).toBe(true)
     expect(slot(out, "file-upload-icon")!.getAttribute("aria-hidden")).toBe("true")
   })
 
@@ -103,6 +107,27 @@ describe("FileUpload markup", () => {
     expect(slots(out, "file-upload-remove").map((b) => b.getAttribute("aria-label"))).toEqual(["Gỡ brief.pdf", "Gỡ photo.jpg", "Gỡ clip.mov"])
   })
 
+  test("the prompt places the browse button at {browse}", () => {
+    const out = dom(<FileUpload labels={{ prompt: "{browse} or drop them here", browse: "Pick" }} />)
+    const prompt = slot(out, "file-upload-browse")!.parentElement!
+    expect(prompt.firstElementChild).toBe(slot(out, "file-upload-browse"))
+    expect(slot(out, "file-upload-label")!.textContent).toBe("Pick or drop them here")
+  })
+
+  test("the dropzone has the control border, a 16px icon at every size, and Button's disabled look", () => {
+    for (const size of ["sm", "md", "lg"] as const) {
+      const out = dom(<FileUpload size={size} disabled />)
+      const zone = slot(out, "file-upload-dropzone")!
+      expect(zone.className).toContain("border-border-control")
+      expect(zone.className).not.toContain("border-border-strong")
+      const svg = slot(out, "file-upload-icon")!.querySelector("svg")!
+      expect(svg.getAttribute("width")).toBe("16")
+      const browse = slot(out, "file-upload-browse")!
+      expect(browse.getAttribute("aria-disabled")).toBe("true")
+      expect(browse.className).toContain("aria-disabled:bg-background-disabled")
+    }
+  })
+
   test("without onRetry there is no retry button", () => {
     expect(slot(dom(<FileUpload defaultValue={sample} />), "file-upload-retry")).toBeNull()
   })
@@ -131,6 +156,32 @@ describe("FileUpload behavior", () => {
     container.remove()
   })
   const input = () => container.querySelector<HTMLInputElement>('input[type="file"]')!
+
+  test("turned-down files are announced in a hidden status", async () => {
+    await act(async () => root.render(<FileUpload multiple accept="image/*" maxSize={1000} />))
+    const status = slot(container, "file-upload-status")!
+    expect(status.getAttribute("role")).toBe("status")
+    expect(status.className).toContain("sr-only")
+    expect(status.textContent).toBe("")
+    await act(async () => pick(input(), [file("a.png", 10, "image/png"), file("big.png", 5000, "image/png"), file("a.txt", 10, "text/plain")]))
+    expect(status.textContent).toBe("big.png, Larger than 1.0 KB. a.txt, Not an accepted file type")
+    await act(async () => pick(input(), [file("b.png", 10, "image/png")]))
+    expect(status.textContent).toBe("")
+  })
+
+  test("Enter on the input opens the picker; a click on the hint does too", async () => {
+    await act(async () => root.render(<FileUpload hint="PDF only" />))
+    let clicks = 0
+    input().click = () => {
+      clicks++
+    }
+    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })
+    await act(async () => input().dispatchEvent(enter))
+    expect(clicks).toBe(1)
+    expect(enter.defaultPrevented).toBe(true)
+    await act(async () => slot(container, "file-upload-hint")!.dispatchEvent(new MouseEvent("click", { bubbles: true })))
+    expect(clicks).toBe(2)
+  })
 
   test("uncontrolled: picked files are listed and accepted ones go to onFilesAdd", async () => {
     const added: string[] = []
