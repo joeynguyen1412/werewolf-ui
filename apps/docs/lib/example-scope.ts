@@ -7,6 +7,10 @@ import {
   IconCalendar,
   IconChartLine,
   IconCheck,
+  IconDeviceFloppy,
+  IconFileText,
+  IconLoader2,
+  IconX,
   IconCircleDashed,
   IconCopy,
   IconDots,
@@ -76,6 +80,7 @@ import { BottomNav, BottomNavItem } from "@/registry/werewolf/ui/bottom-nav"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Checklist } from "@/registry/werewolf/ui/checklist"
 import { AttachmentPreview } from "@/registry/werewolf/ui/attachment-preview"
+import { CodeBlock } from "@/registry/werewolf/ui/code-block"
 import { Composer } from "@/registry/werewolf/ui/composer"
 import { ConversationList, ConversationListItem } from "@/registry/werewolf/ui/conversation-list"
 import { MessageBubble } from "@/registry/werewolf/ui/message-bubble"
@@ -88,6 +93,7 @@ import { DatePicker } from "@/registry/werewolf/ui/date-picker"
 import { DataTrend } from "@/registry/werewolf/ui/data-trend"
 import { Chart } from "@/registry/werewolf/ui/chart"
 import { chartSamples } from "@/lib/chart-samples"
+import { codeSamples, highlightSql } from "@/lib/code-samples"
 import { ColorPicker } from "@/registry/werewolf/ui/color-picker"
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
 import {
@@ -130,7 +136,7 @@ import {
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
 import { FilterBar, FilterBarSearch } from "@/registry/werewolf/ui/filter-bar"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/registry/werewolf/ui/hover-card"
-import { Input } from "@/registry/werewolf/ui/input"
+import { Input, InputGroup, InputGroupAddon, InputGroupButton } from "@/registry/werewolf/ui/input"
 import { NumberInput } from "@/registry/werewolf/ui/number-input"
 import { OtpInput } from "@/registry/werewolf/ui/otp-input"
 import { Label } from "@/registry/werewolf/ui/label"
@@ -190,6 +196,7 @@ import { FileUpload, type FileUploadItem } from "@/registry/werewolf/ui/file-upl
 import { Slider } from "@/registry/werewolf/ui/slider"
 import { SortableList, SortableListItem } from "@/registry/werewolf/ui/sortable-list"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
+import { Timeline, TimelineItem } from "@/registry/werewolf/ui/timeline"
 import { Stepper } from "@/registry/werewolf/ui/stepper"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import {
@@ -271,10 +278,13 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   DatePicker: { component: DatePicker, from: ui("date-picker") },
   Button: { component: Button, from: ui("button") },
   Card: { component: Card, from: ui("card") },
+  Timeline: { component: Timeline, from: ui("timeline") },
+  TimelineItem: { component: TimelineItem, from: ui("timeline") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
   Checklist: { component: Checklist, from: ui("checklist") },
   AttachmentPreview: { component: AttachmentPreview, from: ui("attachment-preview") },
   FileUpload: { component: FileUpload, from: ui("file-upload") },
+  CodeBlock: { component: CodeBlock, from: ui("code-block") },
   Composer: { component: Composer, from: ui("composer") },
   ConversationList: { component: ConversationList, from: ui("conversation-list") },
   ConversationListItem: { component: ConversationListItem, from: ui("conversation-list") },
@@ -331,6 +341,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   HoverCardTrigger: { component: HoverCardTrigger, from: ui("hover-card") },
   HoverCardContent: { component: HoverCardContent, from: ui("hover-card") },
   Input: { component: Input, from: ui("input") },
+  InputGroup: { component: InputGroup, from: ui("input") },
+  InputGroupAddon: { component: InputGroupAddon, from: ui("input") },
+  InputGroupButton: { component: InputGroupButton, from: ui("input") },
   FilterBar: { component: FilterBar, from: ui("filter-bar") },
   FilterBarSearch: { component: FilterBarSearch, from: ui("filter-bar") },
   NumberInput: { component: NumberInput, from: ui("number-input") },
@@ -427,6 +440,10 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Tokenizer: { component: Tokenizer, from: ui("tokenizer") },
   Tooltip: { component: Tooltip, from: ui("tooltip") },
   IconCheck: { component: IconCheck, from: ICONS },
+  IconDeviceFloppy: { component: IconDeviceFloppy, from: ICONS },
+  IconFileText: { component: IconFileText, from: ICONS },
+  IconLoader2: { component: IconLoader2, from: ICONS },
+  IconX: { component: IconX, from: ICONS },
   IconPlus: { component: IconPlus, from: ICONS },
   IconArrowRight: { component: IconArrowRight, from: ICONS },
   IconTrash: { component: IconTrash, from: ICONS },
@@ -608,6 +625,8 @@ export const sampleGroups: Record<string, SampleMember[]> = {
 
 export const exampleHandlers = {
   ...chartSamples,
+  ...codeSamples,
+  highlightSql,
   destination: "#home",
   selectDestination: (event: React.MouseEvent<HTMLAnchorElement>) => event.preventDefault(),
   menuPinned: false,

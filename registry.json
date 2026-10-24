@@ -47,12 +47,13 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "Triggers an action. Variants: solid, secondary, ghost, destructive, destructive-soft. Sizes: sm, md, lg. iconOnly for a square icon button with a required aria-label.",
+      "description": "Triggers an action. Variants: solid, secondary, ghost, destructive, destructive-soft. Sizes: sm, md, lg. iconOnly for a square icon button with a required aria-label. soft and link variants, fullWidth, leadingIcon, trailingIcon, loading and loadingText.",
       "categories": [
         "Actions"
       ],
       "dependencies": [
         "@radix-ui/react-slot@^1.3.3",
+        "@tabler/icons-react@^3.49.0",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
@@ -70,11 +71,12 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "Single-line text field. Sizes: sm, md, lg. Optional decorative leadingIcon and trailingIcon.",
+      "description": "Single-line text field. Sizes: sm, md, lg. Optional decorative leadingIcon and trailingIcon, invalid, clearable, showPasswordToggle, loading, and an InputGroup with addons and buttons.",
       "categories": [
         "Forms"
       ],
       "dependencies": [
+        "@tabler/icons-react@^3.49.0",
         "class-variance-authority@^0.7.1"
       ],
       "registryDependencies": [
@@ -680,6 +682,25 @@
       "files": [
         {
           "path": "registry/werewolf/ui/stepper.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "An ordered list of events with dot, icon or avatar markers colored by status, a connector line, title, time, description and content; vertical or horizontal.",
+      "categories": [
+        "Data display"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/timeline.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1630,6 +1651,30 @@
       "files": [
         {
           "path": "registry/werewolf/ui/attachment-preview.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "CodeBlock",
+      "description": "A block of code to read and copy: file name and language header, copy button with feedback, line numbers, highlighted lines, wrap or scroll, and a small pluggable highlighter.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/button"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/code-block.tsx",
           "type": "registry:ui"
         }
       ]

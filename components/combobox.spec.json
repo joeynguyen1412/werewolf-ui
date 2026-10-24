@@ -84,12 +84,7 @@
     },
     "size": {
       "type": "enum",
-      "values": [
-        "sm",
-        "md",
-        "lg",
-        "xl"
-      ],
+      "values": ["sm", "md", "lg", "xl"],
       "default": "md",
       "description": "Field height from size-element-*. Match the Input or Button next to it: md in forms, sm only in dense mouse-first UI, lg or xl for the main field of a screen and on touch-first screens."
     },
@@ -101,6 +96,11 @@
     "name": {
       "type": "string",
       "description": "Form name. The picked value is submitted under it."
+    },
+    "invalid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Sets aria-invalid, which draws the danger border. Pair it with error text in color-text-danger linked through aria-describedby."
     }
   },
   "slots": {
@@ -109,14 +109,7 @@
       "required": true
     }
   },
-  "states": [
-    "default",
-    "focus-visible",
-    "highlighted",
-    "disabled",
-    "invalid",
-    "hover"
-  ],
+  "states": ["default", "focus-visible", "highlighted", "disabled", "invalid", "hover"],
   "tokens": {
     "base": {
       "group": {

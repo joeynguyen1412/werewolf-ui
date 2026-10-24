@@ -118,7 +118,8 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
     // Code remains in the server markup but stays outside layout until selected.
     // It is not drawn, focusable or read out while inactive.
     const codePanels = (markup.match(/<div[^>]*role="tabpanel"[^>]*>/g) ?? []).filter((p) => /id="[^"]*-content-code"/.test(p))
-    expect(markup.match(/<pre\b/g)).toHaveLength(1 + codePanels.length)
+    // The CodeBlock component draws its own pre in its previews; only the page's code views count here.
+    expect(markup.match(/<pre\b(?![^>]*data-slot="code-block-content")/g)).toHaveLength(1 + codePanels.length)
     for (const panel of codePanels) {
       expect(panel).toContain('data-state="inactive"')
       expect(panel).toContain("data-[state=inactive]:invisible")

@@ -1,0 +1,306 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "code-block",
+  "title": "CodeBlock",
+  "description": "A block of code to read and copy: an optional header with the file name and the language, a copy button that says when it copied, line numbers, highlighted lines, and long lines that scroll sideways or wrap. A small built-in highlighter colors TS, JS, JSON, CSS, HTML and shell with text tokens; pass highlight to plug in another one.",
+  "status": "draft",
+  "element": "figure",
+  "a11y": {
+    "role": "figure",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves to the wrap toggle and the copy button, then to the code, which scrolls with the arrow keys while long lines overflow."
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "On the copy button, copies the code. On the wrap toggle, wraps or unwraps long lines."
+      }
+    ],
+    "notes": [
+      "With a file name or a language the figure is named by its header, so the code is announced as, EN `app/page.tsx tsx`.",
+      "The copy button is named EN `Copy code`. After a copy its name turns to EN `Copied` for two seconds and a status region announces it.",
+      "The wrap toggle is a pressed button (aria-pressed), named EN `Wrap lines`.",
+      "Line numbers are hidden from screen readers and from text selection, so a copied selection holds only code.",
+      "A highlighted line is shown with the info fill and an info bar at its start, and screen readers hear the word highlighted after it. Say what it means in the text around the block too; color alone does not reach every reader."
+    ]
+  },
+  "anatomy": {
+    "root": "The figure: a sunken, surface or plain panel holding the header and the code.",
+    "header": "The figcaption: file name and language at the start, buttons at the end, over a quiet line.",
+    "name": "The file name, in monospace, cut with an ellipsis.",
+    "label": "The language, such as tsx, in secondary text.",
+    "actions": "The wrap toggle and the copy button, ghost icon Buttons in size sm. Without a header they float at the top end corner.",
+    "content": "The pre that scrolls sideways while lines are long. It takes focus so the keyboard can scroll it.",
+    "line": "One line of code. A highlighted line takes the info fill across the whole scroll width and an info bar at its start.",
+    "lineNumber": "The number of the line, in secondary text, right aligned. It turns to the info text on a highlighted line."
+  },
+  "props": {
+    "code": {
+      "type": "string",
+      "description": "The code, as plain text. It is what the copy button copies.",
+      "required": true
+    },
+    "language": {
+      "type": "string",
+      "description": "The language, such as tsx, json, css, html or bash. Shown in the header, and picks the built-in grammar."
+    },
+    "filename": {
+      "type": "string",
+      "description": "A file name at the start of the header, such as app/page.tsx. It also names the code region."
+    },
+    "showLanguage": {
+      "type": "boolean",
+      "description": "Shows the language in the header.",
+      "default": true
+    },
+    "variant": {
+      "type": "enum",
+      "values": [
+        "default",
+        "surface",
+        "plain"
+      ],
+      "default": "default",
+      "description": "default sits sunken in a page or card, surface stands on a sunken area, plain has no fill and no edge, for code inside another panel."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "Code text, line height and padding: 12, 14 or 16px text."
+    },
+    "showLineNumbers": {
+      "type": "boolean",
+      "description": "Numbers each line.",
+      "default": false
+    },
+    "startLine": {
+      "type": "number",
+      "description": "The number of the first line, for an excerpt.",
+      "default": 1
+    },
+    "highlightLines": {
+      "type": "object",
+      "tsType": "number[]",
+      "description": "Line numbers to mark, counted from startLine, such as [3, 4]."
+    },
+    "wrap": {
+      "type": "boolean",
+      "description": "Long lines wrap instead of scrolling sideways. Controlled; pair with onWrapChange."
+    },
+    "defaultWrap": {
+      "type": "boolean",
+      "description": "Whether long lines start wrapped, uncontrolled.",
+      "default": false
+    },
+    "onWrapChange": {
+      "type": "function",
+      "tsType": "(wrap: boolean) => void",
+      "description": "Called when the wrap toggle is pressed."
+    },
+    "showWrapButton": {
+      "type": "boolean",
+      "description": "Shows a toggle that wraps long lines.",
+      "default": false
+    },
+    "showCopyButton": {
+      "type": "boolean",
+      "description": "Shows the copy button.",
+      "default": true
+    },
+    "onCopy": {
+      "type": "function",
+      "tsType": "(code: string) => void",
+      "description": "Called after the code is copied."
+    },
+    "highlight": {
+      "type": "function",
+      "tsType": "boolean | CodeBlockHighlighter",
+      "description": "true uses the built-in highlighter, false shows plain text, and a function (code, language) => tokens per line plugs in another one, such as a server-side highlighter's tokens.",
+      "default": true
+    },
+    "maxHeight": {
+      "type": "string",
+      "description": "The tallest the code grows before it scrolls, as a CSS length, such as 320px."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "{ copy?: string; copied?: string; copyFailed?: string; wrap?: string; highlighted?: string; region?: string }",
+      "description": "Button names, messages and the words read for a highlighted line and the code region. Defaults: Copy code, Copied, Couldn't copy, Wrap lines, (highlighted), Code. Vietnamese: Sao chép mã, Đã sao chép, Không sao chép được, Xuống dòng, (đánh dấu), Mã."
+    }
+  },
+  "states": [
+    "default",
+    "highlighted"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-mono",
+        "color": "color-text-primary"
+      },
+      "header": {
+        "border-bottom-width": "border-width",
+        "border-color": "color-border",
+        "gap": "spacing-sm",
+        "font-family": "font-family-sans"
+      },
+      "name": {
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary"
+      },
+      "label": {
+        "font-size": "font-size-xs",
+        "color": "color-text-secondary"
+      },
+      "actions": {
+        "gap": "spacing-2xs"
+      },
+      "content": {
+        "border-radius": "radius-inner"
+      },
+      "lineNumber": {
+        "color": "color-text-secondary"
+      }
+    },
+    "variants": {
+      "variant": {
+        "default": {
+          "root": {
+            "border-radius": "radius-container",
+            "border-width": "border-width",
+            "border-color": "color-border",
+            "background-color": "color-background-sunken"
+          }
+        },
+        "surface": {
+          "root": {
+            "border-radius": "radius-container",
+            "border-width": "border-width",
+            "border-color": "color-border",
+            "background-color": "color-background-surface"
+          }
+        },
+        "plain": {}
+      },
+      "size": {
+        "sm": {
+          "root": {
+            "font-size": "font-size-xs",
+            "line-height": "line-height-xs"
+          },
+          "header": {
+            "padding-block": "spacing-xs"
+          },
+          "content": {
+            "padding-block": "spacing-sm"
+          },
+          "line": {
+            "padding-inline": "spacing-md",
+            "gap": "spacing-md"
+          }
+        },
+        "md": {
+          "root": {
+            "font-size": "font-size-sm",
+            "line-height": "line-height-sm"
+          },
+          "header": {
+            "padding-block": "spacing-xs"
+          },
+          "content": {
+            "padding-block": "spacing-md"
+          },
+          "line": {
+            "padding-inline": "spacing-lg",
+            "gap": "spacing-lg"
+          }
+        },
+        "lg": {
+          "root": {
+            "font-size": "font-size-md",
+            "line-height": "line-height-md"
+          },
+          "header": {
+            "padding-block": "spacing-sm"
+          },
+          "content": {
+            "padding-block": "spacing-lg"
+          },
+          "line": {
+            "padding-inline": "spacing-xl",
+            "gap": "spacing-lg"
+          }
+        }
+      }
+    },
+    "states": {
+      "highlighted": {
+        "line": {
+          "background-color": "color-background-info",
+          "border-color": "color-border-info"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Name the file when the code belongs in one, so the reader knows where to paste it.",
+      "Highlight the lines that changed or that the text talks about, and say so in the text.",
+      "Keep long lines scrolling for code people copy; offer the wrap toggle for reading on narrow screens."
+    ],
+    "dont": [
+      "Do not put a CodeBlock inside a sentence; use a code element for a name or a short command.",
+      "Do not rely on color to tell lines apart; highlighted lines need words around them.",
+      "Do not add a heavy highlighter just for color; the built-in one covers the common languages, and highlight plugs in another one only where needed."
+    ]
+  },
+  "examples": [
+    {
+      "title": "File",
+      "description": "A file name and a language in the header, with the copy button at the end.",
+      "code": "<CodeBlock filename=\"app/page.tsx\" language=\"tsx\" code={codeSampleTsx} />"
+    },
+    {
+      "title": "Line numbers and highlighted lines",
+      "description": "highlightLines marks lines with the info fill and an info bar; count them from startLine.",
+      "code": "<CodeBlock filename=\"app/page.tsx\" language=\"tsx\" code={codeSampleTsx} showLineNumbers highlightLines={[4, 5]} />"
+    },
+    {
+      "title": "Excerpt",
+      "description": "startLine numbers an excerpt from where it sits in the file.",
+      "code": "<CodeBlock filename=\"tokens.css\" language=\"css\" code={codeSampleCss} showLineNumbers startLine={42} highlightLines={[43]} />"
+    },
+    {
+      "title": "Wrap",
+      "description": "Long lines scroll sideways by default. showWrapButton adds a toggle; defaultWrap starts wrapped.",
+      "code": "<CodeBlock language=\"bash\" code={codeSampleLong} showWrapButton />"
+    },
+    {
+      "title": "Without a header",
+      "description": "With no file name or language the copy button floats at the top end corner.",
+      "code": "<CodeBlock language=\"bash\" showLanguage={false} code=\"npx shadcn@latest add @werewolf/code-block\" />"
+    },
+    {
+      "title": "Plain text",
+      "description": "highlight={false} turns the colors off; a language with no built-in grammar renders plain too.",
+      "code": "<CodeBlock filename=\"notes.txt\" highlight={false} code={codeSampleText} />"
+    },
+    {
+      "title": "Your own highlighter",
+      "description": "Pass a function that returns tokens per line, such as one built from a server-side highlighter's output.",
+      "code": "<CodeBlock language=\"sql\" code={codeSampleSql} highlight={highlightSql} />"
+    },
+    {
+      "title": "Tall code",
+      "description": "maxHeight caps the code; it scrolls both ways and takes focus for the keyboard.",
+      "code": "<CodeBlock filename=\"package.json\" language=\"json\" code={codeSampleJson} showLineNumbers maxHeight=\"160px\" />"
+    }
+  ]
+}

@@ -51,6 +51,8 @@ type TokenizerProps = Omit<React.ComponentProps<"input">, "value" | "defaultValu
     onValueChange?: (value: string[]) => void
     /** The most values it takes; at the cap the text field stops adding. */
     max?: number
+    /** Sets aria-invalid, which draws the danger border. Pair it with error text linked through aria-describedby. */
+    invalid?: boolean
     /** Name of each token's remove button, with the value in it. */
     removeLabel?: (value: string) => string
   }
@@ -85,6 +87,8 @@ function Tokenizer({
   placeholder,
   onKeyDown,
   ref,
+  invalid = false,
+  "aria-invalid": ariaInvalid,
   ...props
 }: TokenizerProps) {
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
@@ -155,6 +159,7 @@ function Tokenizer({
           }
         }}
         {...props}
+        aria-invalid={invalid ? true : ariaInvalid}
       />
       {name && values.map((v) => <input key={v} type="hidden" name={name} value={v} />)}
     </div>

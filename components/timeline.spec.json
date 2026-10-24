@@ -1,0 +1,228 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "timeline",
+  "title": "Timeline",
+  "description": "An ordered list of events, such as the steps of an agent run or the history of an order: each event has a marker (a dot, an icon or an avatar) colored by its status, a connector line to the next one, a title, a time, a description and any content. Vertical by default, or horizontal in a row.",
+  "status": "draft",
+  "element": "ol",
+  "a11y": {
+    "role": "list",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves through any links or buttons inside the events. The list itself takes no focus."
+      }
+    ],
+    "notes": [
+      "The Timeline is an ordered list, so screen readers announce the number of events and the position of each one.",
+      "Markers and lines are hidden from screen readers. A status other than default adds words after the title, EN `done`, `needs attention`, `failed`, `in progress`; change them with statusLabels.",
+      "current marks one event with aria-current=\"step\".",
+      "Give time a dateTime so it renders as a time element with a machine-readable date."
+    ]
+  },
+  "anatomy": {
+    "root": "The ol: events stacked down the page, or in a row that scrolls sideways when narrow.",
+    "item": "One event, a li: the rail, then the body.",
+    "rail": "The marker and the line to the next marker. Hidden from screen readers.",
+    "marker": "A box the size of the marker (24, 32 or 40px) that holds a dot, an icon in a soft status circle, or an avatar, so titles line up whatever the marker. Dots use the solid status color (color-gray, color-success, color-warning, color-danger, color-info); icons use the soft status fill and text (color-background-* with color-text-*).",
+    "connector": "The 1px line (border-strong) from one marker to the next, with a gap at both ends. The last event has none.",
+    "body": "The title row, the description and the content.",
+    "title": "What happened, in medium weight primary text.",
+    "time": "When it happened, in secondary text with tabular numbers. Vertical: on the title's row, never wrapping under it. Horizontal: always under the title.",
+    "description": "A line or two of detail in secondary text.",
+    "content": "Anything under the description, such as a Card, a CodeBlock or Buttons."
+  },
+  "props": {
+    "orientation": {
+      "type": "enum",
+      "values": [
+        "vertical",
+        "horizontal"
+      ],
+      "default": "vertical",
+      "description": "vertical stacks events down the page; horizontal lays them out in equal columns that scroll sideways when narrow."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "Marker box, text and spacing: 24, 32 or 40px markers."
+    },
+    "statusLabels": {
+      "type": "object",
+      "tsType": "{ success?: string; warning?: string; danger?: string; info?: string }",
+      "description": "Words read after a title for each status. Defaults: done, needs attention, failed, in progress. Vietnamese: xong, cần chú ý, thất bại, đang chạy."
+    },
+    "status": {
+      "type": "enum",
+      "values": [
+        "default",
+        "success",
+        "warning",
+        "danger",
+        "info"
+      ],
+      "default": "default",
+      "description": "On TimelineItem. Colors the marker from the status tokens."
+    },
+    "icon": {
+      "type": "node",
+      "description": "On TimelineItem. An icon in a soft status circle, in place of the dot."
+    },
+    "avatar": {
+      "type": "node",
+      "description": "On TimelineItem. An Avatar in place of the dot, such as the person who acted. Give it the Timeline's size."
+    },
+    "title": {
+      "type": "node",
+      "description": "On TimelineItem. What happened."
+    },
+    "time": {
+      "type": "node",
+      "description": "On TimelineItem. When it happened, as shown, such as 10:42 or 2 hours ago."
+    },
+    "dateTime": {
+      "type": "string",
+      "description": "On TimelineItem. A machine-readable date for time, such as 2026-10-24T10:42."
+    },
+    "description": {
+      "type": "node",
+      "description": "On TimelineItem. A line or two of detail under the title."
+    },
+    "current": {
+      "type": "boolean",
+      "description": "On TimelineItem. Marks the current event with aria-current=\"step\".",
+      "default": false
+    },
+    "scrollLabel": {
+      "type": "string",
+      "description": "Names the scroll region of a horizontal timeline, which the keyboard can focus to scroll. Default \"Timeline\".",
+      "default": "Timeline"
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "connector": {
+        "border-width": "border-width",
+        "border-color": "color-border-strong"
+      },
+      "title": {
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary"
+      },
+      "time": {
+        "color": "color-text-secondary"
+      },
+      "description": {
+        "color": "color-text-secondary"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "item": {
+            "gap": "spacing-sm"
+          },
+          "title": {
+            "font-size": "font-size-sm"
+          },
+          "description": {
+            "font-size": "font-size-xs"
+          },
+          "time": {
+            "font-size": "font-size-xs"
+          },
+          "body": {
+            "padding-bottom": "spacing-lg"
+          }
+        },
+        "md": {
+          "item": {
+            "gap": "spacing-md"
+          },
+          "title": {
+            "font-size": "font-size-md"
+          },
+          "description": {
+            "font-size": "font-size-sm"
+          },
+          "time": {
+            "font-size": "font-size-xs"
+          },
+          "body": {
+            "padding-bottom": "spacing-xl"
+          }
+        },
+        "lg": {
+          "item": {
+            "gap": "spacing-lg"
+          },
+          "title": {
+            "font-size": "font-size-lg"
+          },
+          "description": {
+            "font-size": "font-size-md"
+          },
+          "time": {
+            "font-size": "font-size-sm"
+          },
+          "body": {
+            "padding-bottom": "spacing-2xl"
+          }
+        }
+      }
+    },
+    "states": {}
+  },
+  "guidelines": {
+    "do": [
+      "Put events in the order they happened, oldest first, unless the newest matters most, as in an activity feed.",
+      "Use status for the outcome of an event, and say it in the title too.",
+      "Use one kind of marker per Timeline where you can; mix icons and avatars only when who acted matters."
+    ],
+    "dont": [
+      "Do not use Timeline for the steps of a flow the user moves through; use Stepper.",
+      "Do not rely on the marker color alone; statusLabels and the title carry the meaning.",
+      "Do not put long forms inside an event; link to a page instead."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Agent run",
+      "description": "Icons in soft status circles for the steps of a run, with the current step marked.",
+      "code": "<Timeline>\n  <TimelineItem status=\"success\" icon={<IconSearch />} title=\"Searched the docs\" time=\"10:42\" dateTime=\"2026-10-24T10:42\" description=\"Found 4 pages about tokens.\" />\n  <TimelineItem status=\"success\" icon={<IconFileText />} title=\"Read tokens.css\" time=\"10:43\" />\n  <TimelineItem status=\"info\" icon={<IconLoader2 />} title=\"Writing the answer\" time=\"10:43\" current />\n</Timeline>"
+    },
+    {
+      "title": "Order history",
+      "description": "Dots colored by status, with a description under each event.",
+      "code": "<Timeline>\n  <TimelineItem status=\"success\" title=\"Delivered\" time=\"Oct 24\" description=\"Left at the front desk.\" />\n  <TimelineItem status=\"warning\" title=\"Delivery delayed\" time=\"Oct 23\" description=\"Weather on the route.\" />\n  <TimelineItem title=\"Shipped\" time=\"Oct 21\" />\n  <TimelineItem title=\"Order placed\" time=\"Oct 20\" />\n</Timeline>"
+    },
+    {
+      "title": "Statuses",
+      "description": "Each status colors the dot (solid) or the icon circle (soft) from its status tokens.",
+      "code": "<Timeline>\n  <TimelineItem title=\"Default\" time=\"09:00\" />\n  <TimelineItem status=\"success\" title=\"Success\" time=\"09:05\" />\n  <TimelineItem status=\"warning\" title=\"Warning\" time=\"09:10\" />\n  <TimelineItem status=\"danger\" title=\"Danger\" time=\"09:15\" />\n  <TimelineItem status=\"info\" title=\"Info\" time=\"09:20\" />\n</Timeline>"
+    },
+    {
+      "title": "Activity with avatars",
+      "description": "An avatar marker shows who acted; content holds anything under the description.",
+      "code": "<Timeline>\n  <TimelineItem avatar={<Avatar alt=\"\" color=\"blue\">LT</Avatar>} title=\"Linh commented\" time=\"2 hours ago\">\n    <Card className=\"p-md text-sm\">Can we keep the old name for one release?</Card>\n  </TimelineItem>\n  <TimelineItem avatar={<Avatar alt=\"\" color=\"green\">AP</Avatar>} title=\"An opened the pull request\" time=\"Yesterday\" />\n</Timeline>"
+    },
+    {
+      "title": "Failed step",
+      "description": "danger marks a failed event; put the retry in the content.",
+      "code": "<Timeline>\n  <TimelineItem status=\"success\" icon={<IconCheck />} title=\"Build\" time=\"1m 12s\" />\n  <TimelineItem status=\"danger\" icon={<IconX />} title=\"Deploy\" time=\"8s\" description=\"The health check timed out.\">\n    <Button size=\"sm\" variant=\"outline\">Retry</Button>\n  </TimelineItem>\n</Timeline>"
+    },
+    {
+      "title": "Horizontal",
+      "description": "orientation=\"horizontal\" lays events out in equal columns that scroll sideways when narrow.",
+      "code": "<Timeline orientation=\"horizontal\">\n  <TimelineItem status=\"success\" title=\"Placed\" time=\"Oct 20\" />\n  <TimelineItem status=\"success\" title=\"Shipped\" time=\"Oct 21\" />\n  <TimelineItem status=\"info\" title=\"Out for delivery\" time=\"Oct 24\" current />\n  <TimelineItem title=\"Delivered\" />\n</Timeline>"
+    }
+  ]
+}

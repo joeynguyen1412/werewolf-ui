@@ -51,11 +51,7 @@
     },
     "checked": {
       "type": "enum",
-      "values": [
-        "false",
-        "true",
-        "indeterminate"
-      ],
+      "values": ["false", "true", "indeterminate"],
       "default": "false",
       "description": "Controlled state: true, false or \"indeterminate\" (partly on). Pair it with onCheckedChange."
     },
@@ -86,6 +82,11 @@
       "type": "string",
       "default": "on",
       "description": "Value submitted while the box is on."
+    },
+    "invalid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Sets aria-invalid, which draws the danger border. Pair it with error text in color-text-danger linked through aria-describedby."
     }
   },
   "states": [

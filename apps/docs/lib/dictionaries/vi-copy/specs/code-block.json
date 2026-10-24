@@ -1,0 +1,111 @@
+{
+  "name": "code-block",
+  "card": "Một khối mã để đọc và sao chép, với tên tệp, số dòng, dòng được đánh dấu và nút sao chép.",
+  "description": "Một khối mã để đọc và sao chép: phần đầu tùy chọn với tên tệp và ngôn ngữ, nút sao chép báo khi đã chép, số dòng, dòng được đánh dấu, và dòng dài cuộn ngang hoặc xuống dòng. Bộ tô màu nhỏ có sẵn tô TS, JS, JSON, CSS, HTML và shell bằng token màu chữ; truyền highlight để cắm bộ khác.",
+  "props": {
+    "code": "Mã, dạng văn bản thuần. Đây là thứ nút sao chép chép đi.",
+    "language": "Ngôn ngữ, như tsx, json, css, html hoặc bash. Hiện ở phần đầu và chọn ngữ pháp có sẵn.",
+    "filename": "Tên tệp ở đầu phần đầu, như app/page.tsx. Nó cũng đặt tên cho vùng code.",
+    "showLanguage": "Hiện ngôn ngữ ở phần đầu.",
+    "variant": "default nằm lõm trong trang hoặc card, surface nổi trên vùng lõm, plain không nền không viền, cho mã trong một panel khác.",
+    "size": "Cỡ chữ mã, chiều cao dòng và padding: chữ 12, 14 hoặc 16px.",
+    "showLineNumbers": "Đánh số từng dòng.",
+    "startLine": "Số của dòng đầu tiên, cho một đoạn trích từ giữa tệp.",
+    "highlightLines": "Các số dòng được đánh dấu bằng nền info, đếm từ startLine.",
+    "wrap": "Dòng dài xuống dòng thay vì cuộn ngang, khi được điều khiển.",
+    "defaultWrap": "Trạng thái xuống dòng ban đầu khi không được điều khiển.",
+    "onWrapChange": "Được gọi khi nút xuống dòng được nhấn.",
+    "showWrapButton": "Hiện nút bật tắt xuống dòng.",
+    "showCopyButton": "Hiện nút sao chép.",
+    "onCopy": "Được gọi với mã sau khi chép xong.",
+    "highlight": "true dùng bộ tô màu có sẵn, false tắt màu, hoặc một hàm trả về token cho từng dòng.",
+    "maxHeight": "Chiều cao tối đa của phần mã, như 320px; phần thừa cuộn dọc.",
+    "labels": "Tên các nút, thông báo và chữ đọc cho dòng được đánh dấu và vùng mã. Mặc định: Copy code, Copied, Couldn't copy, Wrap lines, (highlighted), Code. Tiếng Việt: Sao chép mã, Đã sao chép, Không sao chép được, Xuống dòng, (đánh dấu), Mã."
+  },
+  "anatomy": {
+    "root": "figure: một panel lõm, surface hoặc plain chứa phần đầu và mã.",
+    "header": "figcaption: tên tệp và ngôn ngữ ở đầu, các nút ở cuối, trên một đường kẻ nhạt.",
+    "name": "Tên tệp, chữ monospace, cắt bằng dấu ba chấm.",
+    "label": "Ngôn ngữ, như tsx, bằng chữ secondary.",
+    "actions": "Nút xuống dòng và nút sao chép, Button icon ghost cỡ sm. Không có phần đầu thì chúng nổi ở góc trên cuối.",
+    "content": "Thẻ pre cuộn ngang khi dòng dài. Nó nhận focus để bàn phím cuộn được.",
+    "line": "Một dòng mã. Dòng được đánh dấu có nền info suốt chiều rộng cuộn.",
+    "lineNumber": "Số dòng, chữ secondary, căn phải. Chuyển sang chữ info trên dòng được đánh dấu."
+  },
+  "guidelines": {
+    "do": [
+      "Ghi tên tệp khi mã thuộc về một tệp, để người đọc biết dán vào đâu.",
+      "Đánh dấu các dòng đã đổi hoặc được nhắc tới, và nói điều đó trong phần chữ.",
+      "Để dòng dài cuộn ngang cho mã cần chép; thêm nút xuống dòng để đọc trên màn hình hẹp."
+    ],
+    "dont": [
+      "Đừng đặt CodeBlock giữa câu; dùng thẻ code cho một tên hoặc lệnh ngắn.",
+      "Đừng chỉ dựa vào màu để phân biệt dòng; dòng được đánh dấu cần chữ đi kèm.",
+      "Đừng thêm bộ tô màu nặng chỉ để có màu; bộ có sẵn đủ cho các ngôn ngữ thường gặp, và highlight cắm bộ khác khi thật cần."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển tới nút xuống dòng và nút sao chép, rồi tới phần mã, cuộn được bằng phím mũi tên khi dòng dài tràn ra."
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "Trên nút sao chép, chép mã. Trên nút xuống dòng, bật hoặc tắt xuống dòng."
+      }
+    ],
+    "notes": [
+      "Có tên tệp hoặc ngôn ngữ thì figure được đặt tên bằng phần đầu, nên mã được đọc là EN `app/page.tsx tsx`.",
+      "Nút sao chép tên EN `Copy code`. Sau khi chép, tên chuyển thành EN `Copied` trong hai giây và một vùng status thông báo.",
+      "Nút xuống dòng là nút nhấn giữ (aria-pressed), tên EN `Wrap lines`.",
+      "Số dòng bị ẩn khỏi trình đọc màn hình và khỏi vùng chọn, nên khi chép chỉ có mã.",
+      "Dòng được đánh dấu hiện bằng nền info. Hãy nói ý nghĩa của nó trong phần chữ; màu không tới được mọi người đọc."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Tệp",
+      "description": "Tên tệp và ngôn ngữ ở phần đầu, nút sao chép ở cuối."
+    },
+    {
+      "title": "Số dòng và dòng được đánh dấu",
+      "description": "highlightLines đánh dấu dòng bằng nền info và một vạch info; đếm từ startLine."
+    },
+    {
+      "title": "Đoạn trích",
+      "description": "startLine đánh số đoạn trích theo vị trí của nó trong tệp."
+    },
+    {
+      "title": "Xuống dòng",
+      "description": "Dòng dài mặc định cuộn ngang. showWrapButton thêm nút bật tắt; defaultWrap bắt đầu ở chế độ xuống dòng."
+    },
+    {
+      "title": "Không có phần đầu",
+      "description": "Không có tên tệp hoặc ngôn ngữ thì nút sao chép nổi ở góc trên cuối."
+    },
+    {
+      "title": "Văn bản thuần",
+      "description": "highlight={false} tắt màu; ngôn ngữ không có ngữ pháp sẵn cũng hiện thuần."
+    },
+    {
+      "title": "Bộ tô màu của bạn",
+      "description": "Truyền một hàm trả về token cho từng dòng, như hàm dựng từ kết quả của một bộ tô màu phía server."
+    },
+    {
+      "title": "Mã dài",
+      "description": "maxHeight giới hạn chiều cao; mã cuộn cả hai chiều và nhận focus cho bàn phím."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện mã để đọc hoặc chép trong tài liệu, hướng dẫn cài đặt hoặc changelog.",
+      "Chỉ ra những dòng quan trọng của một tệp, với số dòng và dòng được đánh dấu."
+    ],
+    "whenNot": [
+      "Một từ hoặc tên ngắn trong câu. Dùng thẻ code trong văn bản.",
+      "Mã người đọc sửa. Dùng trình soạn mã hoặc Textarea.",
+      "Một log dài đang chạy. Dùng khung log cuộn."
+    ]
+  }
+}

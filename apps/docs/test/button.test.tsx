@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
+import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 
 import spec from "../../../components/button.spec.json"
@@ -8,7 +9,7 @@ import { Button, buttonVariants } from "@/registry/werewolf/ui/button"
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 const classesOf = (markup: string) => new Set(markup.match(/class="([^"]*)"/)?.[1].split(" "))
 const buttonSpec = spec as ComponentSpec
-const variants = buttonSpec.props.variant.values as ("solid" | "secondary" | "ghost" | "destructive" | "destructive-soft" | "glossy" | "destructive-glossy")[]
+const variants = buttonSpec.props.variant.values as ("solid" | "secondary" | "soft" | "ghost" | "link" | "destructive" | "destructive-soft" | "glossy" | "destructive-glossy")[]
 type Size = "sm" | "md" | "lg" | "xl"
 const sizes = buttonSpec.props.size.values as Size[]
 
@@ -142,7 +143,7 @@ describe("Button", () => {
 
   test("disabled is flat on every variant: no gloss, no shadow, no inner edges", () => {
     const classes = new Set(buttonVariants({ variant: "glossy" }).split(/\s+/))
-    for (const state of ["disabled", "aria-disabled"]) {
+    for (const state of ["disabled", "aria-disabled:not-aria-busy"]) {
       for (const c of ["bg-none", "shadow-none", "inset-shadow-none"]) expect(classes.has(`${state}:${c}`), `${state}:${c}`).toBe(true)
     }
   })
@@ -184,3 +185,82 @@ export function IconOnlyNeedsALabel() {
     </>
   )
 }
+
+describe("Button P2 props", () => {
+  test("soft uses the muted accent fill and its on-muted text", () => {
+    const classes = new Set(buttonVariants({ variant: "soft" }).split(/\s+/))
+    for (const c of ["bg-accent-muted", "text-text-on-muted"]) expect(classes.has(c), c).toBe(true)
+  })
+
+  test("link is underlined accent text with no control height", () => {
+    const classes = new Set(buttonVariants({ variant: "link", size: "md" }).split(/\s+/))
+    for (const c of ["text-text-accent", "underline", "h-auto", "px-0"]) expect(classes.has(c), c).toBe(true)
+  })
+
+  test("fullWidth fills the container", () => {
+    expect(classesOf(html(<Button fullWidth>Go</Button>)).has("w-full")).toBe(true)
+  })
+
+  test("leadingIcon and trailingIcon sit around the label", () => {
+    const out = html(<Button leadingIcon={<i data-x="lead" />} trailingIcon={<i data-x="trail" />}>Next</Button>)
+    expect(out.indexOf("lead")).toBeLessThan(out.indexOf("Next"))
+    expect(out.indexOf("Next")).toBeLessThan(out.indexOf("trail"))
+  })
+
+  test("loading swaps the leading icon for a spinner, and loadingText is the visible text and the name", () => {
+    const out = html(<Button loading loadingText="Saving" leadingIcon={<i data-x="lead" />}>Save</Button>)
+    expect(out).toContain('aria-busy="true"')
+    expect(out).toContain('aria-disabled="true"')
+    expect(out).toContain('data-slot="button-spinner"')
+    expect(out).not.toContain("lead")
+    expect(out).toContain("Saving")
+    expect(out).not.toContain("Save<")
+    expect(out).not.toContain("sr-only")
+    expect(out).not.toMatch(/ disabled=/)
+    expect(out).not.toContain('role="status"')
+  })
+
+  test("loading does not look disabled: aria-disabled styles skip aria-busy, real disabled keeps them", () => {
+    const cls = classesOf(html(<Button loading>Pay</Button>))
+    expect(cls.has("cursor-progress")).toBe(true)
+    expect(cls.has("pointer-events-none")).toBe(false)
+    expect([...cls].filter((c) => c.startsWith("aria-disabled:") && !c.startsWith("aria-disabled:not-aria-busy:"))).toEqual([])
+    expect(cls.has("disabled:bg-background-disabled")).toBe(true)
+    expect(cls.has("aria-disabled:not-aria-busy:bg-background-disabled")).toBe(true)
+  })
+
+  test("loading without an icon keeps the label (transparent, still named) under the spinner, so the width holds", () => {
+    const out = html(<Button loading>Refresh</Button>)
+    expect(out).toContain('data-slot="button-loading"')
+    expect(out).toContain("text-transparent")
+    expect(out).not.toContain("invisible")
+    expect(out).toContain("Refresh")
+  })
+
+  test("loading is server safe: no click handler, never a submit, IconLoader2 spinner", () => {
+    const calls: string[] = []
+    const el = Button({ loading: true, type: "submit", onClick: () => calls.push("x"), children: "Pay" }) as React.ReactElement<Record<string, unknown>>
+    expect(el.props.onClick).toBeUndefined()
+    expect(el.props.type).toBe("button")
+    const idle = Button({ onClick: () => calls.push("x"), children: "Pay" }) as React.ReactElement<Record<string, unknown>>
+    expect(typeof idle.props.onClick).toBe("function")
+    expect(html(<Button loading>Pay</Button>)).toContain("tabler-icon-loader-2")
+  })
+
+  test("asChild ignores loading and warns in development", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const out = html(<Button asChild loading leadingIcon={<i data-x="lead" />}><a href="/x">Docs</a></Button>)
+    expect(out).toMatch(/^<a /)
+    expect(out).not.toContain('data-slot="button-spinner"')
+    expect(out).not.toContain('aria-busy="')
+    expect(out).toContain("lead")
+    expect(warn).toHaveBeenCalled()
+    warn.mockRestore()
+  })
+
+  test("asChild keeps the child as root with icons inside", () => {
+    const out = html(<Button asChild leadingIcon={<i data-x="lead" />}><a href="/x">Docs</a></Button>)
+    expect(out).toMatch(/^<a /)
+    expect(out).toContain("lead")
+  })
+})
