@@ -1404,6 +1404,15 @@ Joey asked for the remaining P2 and P3 rows of the backlog on existing component
 - **Avatar:** `delayMs`, `name` (initials and a stable hue), `status` with `statusLabel`, `shape` `square` on `radius-element`, sizes `xs` (20px) and `xl` (48px, `text-lg`). The root no longer clips, so the status dot sits on the edge; the photo and fallback take its corners. The dot sits on a `background-surface` rim (ring colors only come from border tokens, so the rim is a background span 2px outside the dot on every side, `-inset-2xs`; the dot keeps its full `size-1/4`, 8px at least). Away adds a `border-warning` edge: the warning fill is 2.90:1 on the light surface, the edge is 3.17:1 light and 3.21:1 dark. With `alt=""` the status word is visually hidden text, not dropped. `AvatarGroup` is not built: AvatarStack already covers it.
 - Open for review: all of the above choices, except the Card `elevated` question, settled by removing it.
 
+## 2026-10-24: Slider value tooltip (Joey asked; pending review)
+
+Joey asked for a tooltip with the value while a Slider is dragged. No token, seed or new npm dependency.
+
+- **`showValue`** (boolean, default `true`): a tooltip over the thumb shows its value from a press on the slider until the pointer is let go, and while the thumb has keyboard focus (a keyboard move, or a focus-visible focus). At rest, or after a pointer press that leaves the thumb focused, it stays hidden. `showValue={false}` turns it off. Default on because Joey asked for it on every drag; Progress `showValue` stays `false`, since its number sits in the label row, not over a moving thumb.
+- **`formatValue`** (`(value, index) => string`): writes the tooltip text and, only when set, the thumb's `aria-valuetext`. The tooltip is `aria-hidden`, so a screen reader reads the number once.
+- The tooltip reuses Tooltip's surface (`tooltipContentClassName`: inverse fill and text, `radius-element`, `shadow-med`, `duration-fast` fade in), so Slider now depends on the `tooltip` registry item. It is drawn inside the thumb, not in a portal, so it follows the thumb with no measuring: `spacing-xs` above a horizontal thumb, to the right of a vertical one. A parent with overflow hidden clips it; the spec says so.
+- Open for review: the default (`true`), and showing it on keyboard focus.
+
 ## 2026-10-24: ButtonGroup (Joey asked; pending review)
 
 Joey asked for a button group. One new registry component built on Button, with a draft spec, EN and VI docs pages and regression tests. No token, seed or dependency change, and Button itself is unchanged.

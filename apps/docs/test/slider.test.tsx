@@ -9,7 +9,8 @@ import spec from "../../../components/slider.spec.json"
 import { parseJsx, printJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { Slider, sliderRangeClassName, sliderThumbClassName, sliderTrackClassName } from "@/registry/werewolf/ui/slider"
+import { Slider, sliderRangeClassName, sliderThumbClassName, sliderTrackClassName, sliderValueClassName } from "@/registry/werewolf/ui/slider"
+import { tooltipContentClassName } from "@/registry/werewolf/ui/tooltip"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -26,6 +27,9 @@ describe("Slider in the browser", () => {
       unobserve() {}
       disconnect() {}
     } as unknown as typeof ResizeObserver
+    // jsdom has no pointer capture; the primitive captures the pointer on press.
+    for (const name of ["setPointerCapture", "releasePointerCapture"] as const) HTMLElement.prototype[name] ??= () => {}
+    HTMLElement.prototype.hasPointerCapture ??= () => false
   })
 
   beforeEach(() => {
@@ -81,6 +85,82 @@ describe("Slider in the browser", () => {
     expect(commits).toEqual([[65], [100]])
   })
 
+  const tooltip = () => container.querySelector('[data-slot="slider-value"]')
+  const pointer = (target: EventTarget, type: string) =>
+    act(async () => {
+      target.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0 }))
+    })
+
+  test("no value tooltip at rest", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} />))
+    expect(tooltip()).toBeNull()
+  })
+
+  test("dragging shows the value over the thumb until the pointer is let go", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} />))
+    await pointer(container.querySelector('[data-slot="slider"]')!, "pointerdown")
+    // The primitive moves and focuses the thumb nearest the press.
+    expect(document.activeElement).toBe(thumbs()[0])
+    expect(tooltip()?.textContent).toBe(thumbs()[0].getAttribute("aria-valuenow"))
+    expect(tooltip()!.getAttribute("aria-hidden")).toBe("true")
+    expect(tooltip()!.parentElement).toBe(thumbs()[0])
+    await pointer(document, "pointerup")
+    expect(tooltip()).toBeNull()
+  })
+
+  test("the keyboard shows the value, follows each step and hides on blur", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} step={5} />))
+    await act(async () => thumbs()[0].focus())
+    await key(thumbs()[0], "ArrowRight")
+    expect(tooltip()?.textContent).toBe("65")
+    await act(async () => thumbs()[0].blur())
+    expect(tooltip()).toBeNull()
+  })
+
+  test("each thumb of a range shows its own value", async () => {
+    await act(async () => root.render(<Slider aria-label="Price" thumbLabels={["Minimum price", "Maximum price"]} defaultValue={[20, 80]} />))
+    await act(async () => thumbs()[1].focus())
+    await key(thumbs()[1], "ArrowLeft")
+    expect(tooltip()?.textContent).toBe("79")
+    expect(tooltip()!.parentElement).toBe(thumbs()[1])
+  })
+
+  test("a controlled slider shows the value it is given", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" value={[30]} />))
+    await act(async () => thumbs()[0].focus())
+    await key(thumbs()[0], "ArrowRight")
+    expect(tooltip()?.textContent).toBe("30")
+  })
+
+  test("formatValue writes the tooltip and aria-valuetext", async () => {
+    await act(async () => root.render(<Slider aria-label="Price" defaultValue={[40]} formatValue={(v) => `$${v}`} />))
+    expect(thumbs()[0].getAttribute("aria-valuetext")).toBe("$40")
+    await act(async () => thumbs()[0].focus())
+    await key(thumbs()[0], "ArrowRight")
+    expect(tooltip()?.textContent).toBe("$41")
+    expect(thumbs()[0].getAttribute("aria-valuetext")).toBe("$41")
+  })
+
+  test("without formatValue there is no aria-valuetext, so the number is read once", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[40]} />))
+    expect(thumbs()[0].hasAttribute("aria-valuetext")).toBe(false)
+  })
+
+  test("showValue={false} never shows the tooltip", async () => {
+    await act(async () => root.render(<Slider aria-label="Zoom" defaultValue={[50]} showValue={false} />))
+    await act(async () => thumbs()[0].focus())
+    await key(thumbs()[0], "ArrowRight")
+    await pointer(container.querySelector('[data-slot="slider"]')!, "pointerdown")
+    expect(tooltip()).toBeNull()
+  })
+
+  test("the vertical tooltip sits beside the thumb", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} orientation="vertical" />))
+    await act(async () => thumbs()[0].focus())
+    await key(thumbs()[0], "ArrowUp")
+    expect(tooltip()!.className.split(" ")).toEqual(expect.arrayContaining(["left-full", "ml-xs"]))
+  })
+
   test("disabled can't be moved and marks the slider for the disabled look", async () => {
     await act(async () => root.render(<Slider aria-label="Brightness" defaultValue={[30]} disabled />))
     await key(thumbs()[0], "ArrowRight")
@@ -100,6 +180,10 @@ describe("Slider classes", () => {
     expect(sliderThumbClassName.split(" ")).toEqual(expect.arrayContaining(["size-4", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"]))
   })
 
+  test("the value tooltip is Tooltip's surface", () => {
+    expect(sliderValueClassName.split(" ")).toEqual(expect.arrayContaining(tooltipContentClassName.split(" ")))
+  })
+
   test("the track is the soft gray fill, like Progress", () => {
     expect(sliderTrackClassName.split(" ")).toContain("bg-background-gray")
   })
@@ -113,6 +197,7 @@ describe("Slider matches components/slider.spec.json", () => {
       range: new Set(sliderRangeClassName.split(" ")),
       thumb,
       hitArea: thumb,
+      value: new Set(sliderValueClassName.split(" ")),
     }
     const missing = bindingsFor(sliderSpec, {})
       .filter((b) => !byPart[b.part]?.has(b.className))
