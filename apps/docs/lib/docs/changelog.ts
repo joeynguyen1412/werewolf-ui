@@ -12,6 +12,12 @@ const en = {
   site: {
     title: `Since ${CLI_VERSION}`,
     text: "On the site and registry, not yet in the published CLI. Install these components from the registry, as shown in [Troubleshooting](/docs/troubleshooting).",
+    none: "Nothing yet: every component on the site is in the published CLI.",
+    rows: [] as string[][],
+  },
+  history: {
+    title: "Site updates",
+    text: "Changes to the site and registry, newest first. Every component below ships in 0.1.0-alpha.2.",
     head: ["Date", "Change"],
     rows: [
       ["2026-10-24", `New ${link("ButtonGroup", "button-group")}, ${link("CodeBlock", "code-block")}, ${link("FileUpload", "file-upload")} and ${link("Timeline", "timeline")}. Slider shows its value in a tooltip while dragging. More props for Input, Button, Select, Tabs, Badge, Token, Card, Dialog, AlertDialog and Avatar. These docs are rewritten with new guides and a CLI reference.`],
@@ -25,6 +31,7 @@ const en = {
   releases: {
     title: "CLI releases",
     notes: {
+      "0.1.0-alpha.2": "The catalog adds 20 components: AttachmentPreview, AvatarStack, ButtonGroup, Chart, Checklist, CodeBlock, Composer, ConversationList, EmojiPicker, FileUpload, FilterBar, GroupAvatar, MessageActions, MessageBubble, MessageList, Navbar, OtpInput, ResizablePanels, SortableList and Timeline (73 in all). Nine chart tokens, the updated components and design rules listed under Site updates, and dependency counts in the MCP catalog. Installed files that differ are reported as conflicts, so existing apps keep their copy until you pass `--overwrite`.",
       "0.1.0-alpha.1": "The license changes to MIT. The catalog adds BottomNav, ContextMenu, DataTrend, HoverCard, NumberInput, Rating, ScrollArea and Stepper.",
       "0.1.0-alpha.0": "First public alpha: `init`, `add`, `theme`, `lint` with `--fix`, `tokens build` for web, iOS and Android, `docs`, and `mcp` with five read-only tools.",
     } as Record<string, string>,
@@ -39,6 +46,12 @@ const vi: typeof en = {
   site: {
     title: `Kể từ ${CLI_VERSION}`,
     text: "Đã có trên site và registry, chưa có trong bản CLI đã phát hành. Cài các component này qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting).",
+    none: "Chưa có gì: mọi component trên site đều đã có trong bản CLI đã phát hành.",
+    rows: [],
+  },
+  history: {
+    title: "Cập nhật site",
+    text: "Các thay đổi trên site và registry, mới nhất trước. Mọi component bên dưới đều có trong 0.1.0-alpha.2.",
     head: ["Ngày", "Thay đổi"],
     rows: [
       ["2026-10-24", `Thêm ${link("ButtonGroup", "button-group")}, ${link("CodeBlock", "code-block")}, ${link("FileUpload", "file-upload")} và ${link("Timeline", "timeline")}. Slider hiện giá trị trong tooltip khi kéo. Thêm prop cho Input, Button, Select, Tabs, Badge, Token, Card, Dialog, AlertDialog và Avatar. Tài liệu này được viết lại, có thêm hướng dẫn và tài liệu CLI.`],
@@ -52,6 +65,7 @@ const vi: typeof en = {
   releases: {
     title: "Các bản CLI",
     notes: {
+      "0.1.0-alpha.2": "Catalog thêm 20 component: AttachmentPreview, AvatarStack, ButtonGroup, Chart, Checklist, CodeBlock, Composer, ConversationList, EmojiPicker, FileUpload, FilterBar, GroupAvatar, MessageActions, MessageBubble, MessageList, Navbar, OtpInput, ResizablePanels, SortableList và Timeline (tổng 73). Thêm chín token biểu đồ, các component và quy tắc thiết kế đã cập nhật ở mục Cập nhật site, và số dependency trong catalog MCP. File đã cài mà khác bản mới sẽ được báo là xung đột, nên app hiện có giữ bản của mình cho đến khi bạn truyền `--overwrite`.",
       "0.1.0-alpha.1": "Giấy phép đổi sang MIT. Catalog thêm BottomNav, ContextMenu, DataTrend, HoverCard, NumberInput, Rating, ScrollArea và Stepper.",
       "0.1.0-alpha.0": "Bản alpha công khai đầu tiên: `init`, `add`, `theme`, `lint` với `--fix`, `tokens build` cho web, iOS và Android, `docs`, và `mcp` với năm công cụ chỉ đọc.",
     },
@@ -68,9 +82,12 @@ export function changelogDoc(lang: Lang): Doc {
     description: c.description,
     intro: c.intro,
     sections: [
-      { id: "since-release", title: c.site.title, blocks: [
-        { type: "p", text: c.site.text },
-        { type: "table", head: c.site.head, rows: c.site.rows },
+      { id: "since-release", title: c.site.title, blocks: c.site.rows.length
+        ? [{ type: "p", text: c.site.text }, { type: "table", head: c.history.head, rows: c.site.rows }]
+        : [{ type: "p", text: c.site.none }] },
+      { id: "site-updates", title: c.history.title, blocks: [
+        { type: "p", text: c.history.text },
+        { type: "table", head: c.history.head, rows: c.history.rows },
       ] },
       {
         id: "releases",

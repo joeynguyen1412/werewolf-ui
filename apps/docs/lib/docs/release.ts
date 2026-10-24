@@ -4,22 +4,26 @@
 import { components } from "@/lib/nav"
 
 /** The version `latest` and `alpha` point to on npm. */
-export const CLI_VERSION = "0.1.0-alpha.1"
+export const CLI_VERSION = "0.1.0-alpha.2"
 
 /** Every registry item packed into CLI_VERSION (`data/manifest.json`), components and support items alike. */
 export const CLI_CATALOG: readonly string[] = [
-  "accordion", "alert", "alert-dialog", "avatar", "badge", "bottom-nav", "breadcrumb", "button", "calendar", "card",
-  "checkbox", "color-picker", "combobox", "command", "context-menu", "data-trend", "date-picker", "dialog",
-  "dropdown-menu", "empty-state", "field", "hover-card", "image", "input", "kbd", "label", "link", "material",
-  "metadata", "number-input", "pagination", "popover", "progress", "radio-group", "rating", "scroll-area", "select",
-  "separator", "sheet", "sidebar", "skeleton", "slider", "spinner", "stepper", "switch", "table", "tabs", "textarea",
-  "toast", "toggle", "toggle-group", "token", "tokenizer", "tokens", "tooltip", "utils",
+  "accordion", "alert", "alert-dialog", "attachment-preview", "avatar", "avatar-stack", "badge", "bottom-nav",
+  "breadcrumb", "button", "button-group", "calendar", "card", "chart", "checkbox", "checklist", "code-block",
+  "color-picker", "combobox", "command", "composer", "context-menu", "conversation-list", "data-trend", "date-picker",
+  "dialog", "dropdown-menu", "emoji-picker", "empty-state", "field", "file-upload", "filter-bar", "group-avatar",
+  "hover-card", "image", "input", "kbd", "label", "link", "material", "message-actions", "message-bubble",
+  "message-list", "metadata", "navbar", "number-input", "otp-input", "pagination", "popover", "progress", "radio-group",
+  "rating", "resizable-panels", "scroll-area", "select", "separator", "sheet", "sidebar", "skeleton", "slider",
+  "sortable-list", "spinner", "stepper", "switch", "table", "tabs", "textarea", "timeline", "toast", "toggle",
+  "toggle-group", "token", "tokenizer", "tokens", "tooltip", "utils",
 ]
 
 export type Release = { version: string; date: string }
 
 /** Published versions, newest first. Dates are the npm publish dates (UTC). */
 export const RELEASES: readonly Release[] = [
+  { version: "0.1.0-alpha.2", date: "2026-10-24" },
   { version: "0.1.0-alpha.1", date: "2026-10-16" },
   { version: "0.1.0-alpha.0", date: "2026-10-13" },
 ]
