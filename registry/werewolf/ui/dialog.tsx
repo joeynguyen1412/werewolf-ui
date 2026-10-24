@@ -58,7 +58,7 @@ const dialogDescriptionClassName = "text-sm text-text-secondary"
 
 // Scrolls on its own between the header and the footer. It runs to the panel's side edges (so the scrollbar sits at
 // the edge) and pads its content back in; the vertical padding keeps the children's focus rings unclipped.
-const dialogBodyClassName = "-mx-xl min-h-0 flex-1 overflow-y-auto px-xl py-2xs"
+const dialogBodyClassName = "-mx-xl min-h-0 flex-1 overflow-y-auto px-xl py-xs"
 
 const dialogCloseClassName = [
   "absolute top-md right-md inline-flex h-element-sm aspect-square items-center justify-center",

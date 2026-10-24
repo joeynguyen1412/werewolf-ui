@@ -89,7 +89,7 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 | | Leading `avatar` | Done | A solid Avatar passed as a node, drawn at 16px with 12px initials and pulled into the padding, so the token stays 20px tall. Hidden from screen readers: the label names the person. |
 | | `disabled` | P2 | With `onRemove`: the value stays, the button goes. |
 | | `selected` (filter chip) | Dropped | Decided (Joey, 2026-10-15): filter chips are a ToggleGroup variant `chip` (`aria-pressed`). Token stays a display element. |
-| **Card** | `variant` (`outline` \| `elevated` \| `sunken`) | Done | Elevated: `background-raised` + `shadow-low`. Done 2026-10-24: elevated keeps the border; sunken drops it (pending review). |
+| **Card** | `variant` (`outline` \| `elevated` \| `sunken`) | Done | Done 2026-10-24: `outline` and `sunken` only; `elevated` removed after the design audit (page cards take no shadow). Sunken keeps `border-border`. |
 | | `size` (padding) | Done | Dense dashboards. Done 2026-10-24: `sm` uses spacing-lg on every part. |
 | | `interactive` / `asChild` | P2 | The whole card is one link: hover overlay, focus ring, no other controls inside. |
 | | `CardMedia` | Done | Full-bleed image at the top. Done 2026-10-24. |
@@ -116,7 +116,7 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 | `alt` | string | | Done | Always required by the type. Names the root (`role="img"`), so the photo and the initials share one name; `alt=""` hides an avatar whose name is written next to it |
 | `delayMs` | number? | | Done | Wait before showing the fallback, so a fast image doesn't flash initials. Done 2026-10-24: passed to the fallback only when there is a `src`. |
 | `name` | string? | | Done | Derives the initials (one or two letters) and, without `color`, a stable hue from the name. Done 2026-10-24: `initialsFromName` and `hueFromName` are exported. |
-| `status` | `online` \| `away` \| `busy` \| `offline` | | Done | Dot on the edge: `success` / `warning` / `danger` / `gray` solid with a `background-surface` ring. Also named in text (`aria-label` or visually hidden). Done 2026-10-24: the word is added to the root aria-label; `statusLabel` translates it. |
+| `status` | `online` \| `away` \| `busy` \| `offline` | | Done | Dot on the edge: `success` / `warning` / `danger` / `gray` solid on a `background-surface` rim (away adds a `border-warning` edge). Also named in text (`aria-label` or visually hidden). Done 2026-10-24: the word is added to the root aria-label; `statusLabel` translates it; with `alt=""` it is visually hidden text. |
 | `shape` | `circle` \| `square` | `circle` | Done | Square (`radius-element`) for workspaces and orgs. Done 2026-10-24. |
 | `size` `xs`, `xl` | | | Done | 20 / 48 for dense lists and profile headers. Done 2026-10-24: xl initials use text-lg. |
 | `AvatarGroup` | `max`, `size` | | P2 | Overlapping stack with a `+N` avatar; the group names the total |

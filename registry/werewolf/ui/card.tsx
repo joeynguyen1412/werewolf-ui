@@ -7,13 +7,12 @@ import { cn } from "@/registry/werewolf/lib/utils"
 const cardClassName =
   "group/card relative flex flex-col rounded-container border border-border bg-background-surface [--ring-offset-color:var(--color-background-surface)] font-sans text-text-primary"
 
-// outline is the default card on the page (border, no shadow). elevated lifts it: background-raised + shadow-low, the
-// border kept as the edge, the same way Dialog pairs a border with its shadow. sunken is a well inside a surface:
-// background-sunken, no border.
+// outline is the default card on the page (border, no shadow). sunken is a well: background-sunken, the border kept,
+// because sunken against the page is close to 1:1 and the edge would disappear. No shadow variant: page cards never
+// take a shadow (DESIGN.md).
 const cardVariantClassNames = {
   outline: "",
-  elevated: "bg-background-raised [--ring-offset-color:var(--color-background-raised)] shadow-low",
-  sunken: "border-transparent bg-background-sunken [--ring-offset-color:var(--color-background-sunken)]",
+  sunken: "bg-background-sunken [--ring-offset-color:var(--color-background-sunken)]",
 } as const
 
 type CardVariant = keyof typeof cardVariantClassNames
@@ -43,7 +42,7 @@ const cardMediaClassName =
   "overflow-hidden first:rounded-t-[calc(var(--radius-container)-1px)] [&>img]:block [&>img]:w-full [&>img]:object-cover [&>video]:block [&>video]:w-full"
 
 type CardProps = React.ComponentProps<"div"> & {
-  /** outline on the page (default), elevated with a low shadow, sunken as a well. */
+  /** outline on the page (default), sunken as a well. */
   variant?: CardVariant
   /** Padding: md is spacing-xl, sm is spacing-lg for dense dashboards. */
   size?: CardSize

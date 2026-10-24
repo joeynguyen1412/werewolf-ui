@@ -16,11 +16,14 @@ const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 
 describe("Card P2 and P3 props", () => {
   test("variant sets data-variant and its surface classes", () => {
-    const out = html(<Card variant="elevated">x</Card>)
-    expect(out).toContain('data-variant="elevated"')
-    expect(out).toContain("shadow-low")
-    expect(out).toContain("bg-background-raised")
-    expect(cardVariantClassNames.sunken).toContain("bg-background-sunken")
+    const out = html(<Card variant="sunken">x</Card>)
+    expect(out).toContain('data-variant="sunken"')
+    expect(out).toContain("bg-background-sunken")
+    // Page cards never take a shadow, and sunken keeps the border so its edge shows on the page.
+    expect(out).not.toMatch(/shadow-/)
+    expect(out).not.toContain("border-transparent")
+    expect(out).toContain("border-border")
+    expect(Object.keys(cardVariantClassNames)).toEqual(["outline", "sunken"])
     expect(html(<Card>x</Card>)).toContain('data-variant="outline"')
   })
 
@@ -48,6 +51,8 @@ describe("Dialog P2 and P3 props", () => {
     expect(html(<DialogBody>b</DialogBody>)).toContain('data-slot="dialog-body"')
     expect(dialogBodyClassName).toContain("overflow-y-auto")
     expect(dialogBodyClassName).toContain("min-h-0")
+    // 4px top and bottom: the focus ring (2px offset + 2px width) of the first and last control is not clipped.
+    expect(dialogBodyClassName).toContain("py-xs")
     expect(dialogContentClassName).toContain("has-[>[data-slot=dialog-body]]:overflow-hidden")
   })
 
@@ -115,6 +120,20 @@ describe("Avatar P2 and P3 props", () => {
     expect(out).toContain("bg-danger")
     expect(out).toContain('aria-label="Ada Lovelace, Busy"')
     expect(html(<Avatar alt="Ada" status="online" statusLabel="Trực tuyến">A</Avatar>)).toContain('aria-label="Ada, Trực tuyến"')
+    expect(out).toContain("bg-background-surface")
+    expect(out).not.toContain("ring-[")
+  })
+
+  test("with alt empty the status is still named, and the initials stay hidden", () => {
+    const out = html(<Avatar alt="" status="away">AL</Avatar>)
+    expect(out).not.toMatch(/data-slot="avatar"[^>]*aria-hidden/)
+    expect(out).toMatch(/data-slot="avatar-fallback"[^>]*aria-hidden="true"/)
+    expect(out).toContain('<span class="sr-only">Away</span>')
+    expect(html(<Avatar alt="">AL</Avatar>)).toContain('aria-hidden="true"')
+  })
+
+  test("the away dot has a border-warning edge, since the warning fill is under 3:1 on light surfaces", () => {
+    expect(html(<Avatar alt="Ada" status="away">A</Avatar>)).toContain("border-border-warning")
   })
 
   test("shape square and sizes xs and xl", () => {

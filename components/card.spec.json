@@ -30,11 +30,10 @@
       "type": "enum",
       "values": [
         "outline",
-        "elevated",
         "sunken"
       ],
       "default": "outline",
-      "description": "Set on Card. outline is the bordered card on the page. elevated sits on background-raised with shadow-low, for a card that floats over busy content. sunken is a well on background-sunken with no border, for a group inside another surface."
+      "description": "Set on Card. outline is the bordered card on the page. sunken is a well on background-sunken that keeps the border, for a quieter group. Cards on the page never take a shadow."
     },
     "size": {
       "type": "enum",
@@ -117,8 +116,8 @@
       "code": "<Card>\n  <CardHeader>\n    <CardTitle>Project</CardTitle>\n    <CardDescription>Last edited 2 hours ago.</CardDescription>\n    <CardAction>\n      <Button variant=\"secondary\" size=\"sm\">Share</Button>\n    </CardAction>\n  </CardHeader>\n  <CardContent>Design tokens and components for vibe coders.</CardContent>\n</Card>"
     },
     {
-      "title": "Elevated",
-      "code": "<Card variant=\"elevated\" className=\"w-full max-w-sm\">\n  <CardHeader>\n    <CardTitle>Usage</CardTitle>\n    <CardDescription>1,240 requests this week.</CardDescription>\n  </CardHeader>\n</Card>"
+      "title": "Sunken",
+      "code": "<Card variant=\"sunken\" className=\"w-full max-w-sm\">\n  <CardHeader>\n    <CardTitle>Usage</CardTitle>\n    <CardDescription>1,240 requests this week.</CardDescription>\n  </CardHeader>\n</Card>"
     },
     {
       "title": "Small",

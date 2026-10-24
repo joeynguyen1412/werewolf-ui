@@ -11,7 +11,7 @@
     "shape": "circle cho người; square (radius-element) cho workspace và tổ chức.",
     "name": "Suy ra chữ viết tắt (một hoặc hai chữ) khi không có children và, khi không có color, một hue cố định từ tên.",
     "delayMs": "Khi có src, số mili giây chờ trước khi hiện fallback, để ảnh tải nhanh không làm nháy chữ viết tắt.",
-    "status": "Một chấm ở cạnh dưới cuối: solid success, warning, danger hoặc gray với vòng background-surface. Cũng thêm vào tên của avatar (\"Ada Lovelace, Online\").",
+    "status": "Một chấm ở cạnh dưới cuối: solid success, warning, danger hoặc gray trên viền background-surface; away có thêm cạnh border-warning, vì màu warning dưới 3:1 trên bề mặt sáng. Cũng thêm vào tên của avatar (\"Ada Lovelace, Online\").",
     "statusLabel": "Từ status được đọc; mặc định Online, Away, Busy hoặc Offline. Dịch ở đây."
   },
   "slots": {
@@ -22,7 +22,7 @@
     "image": "Ảnh, được cắt để phủ kín hình tròn. Chỉ render sau khi đã tải xong, rồi hiện dần với duration-medium (không hiện dần khi giảm chuyển động).",
     "fallback": "Children: một hoặc hai chữ cái đầu, weight medium, hiện cho đến khi ảnh tải xong và khi ảnh lỗi hoặc thiếu.",
     "icon": "Icon Tabler tùy chọn làm fallback trên variant soft, 12px ở sm, 16px ở md, 20px ở lg.",
-    "status": "Chấm hiện diện tùy chọn, data-slot avatar-status, aria-hidden; status nằm trong tên của root."
+    "status": "Chấm hiện diện tùy chọn, data-slot avatar-status, aria-hidden, trên một viền background-surface; status nằm trong tên của root, hoặc trong text ẩn khi alt là \"\"."
   },
   "guidelines": {
     "do": [
@@ -46,7 +46,7 @@
       "Avatar không tương tác. Để mở một hồ sơ, đặt avatar và tên trong cùng một link, rồi đặt tên cho link.",
       "Hue chỉ để trang trí. Đừng để nó tự mang nghĩa như vai trò hoặc status.",
       "Chữ cái đầu trên solid dùng text-on-<hue>, đạt 4.5:1 trên mọi hue ở cả hai mode. Không có token icon cho nền hue solid, nên fallback bằng icon chỉ dành cho variant soft.",
-      "Chấm status không bao giờ là tín hiệu duy nhất: từ của nó nằm trong aria-label của avatar. Với alt=\"\", ghi status cạnh avatar."
+      "Chấm status không bao giờ là tín hiệu duy nhất: từ của nó nằm trong aria-label của avatar. Với alt=\"\", avatar không bị ẩn; từ status được đọc từ text ẩn."
     ]
   },
   "examples": [

@@ -84,16 +84,19 @@ const avatarImageClassName =
 
 const STATUS = {
   online: { className: "bg-success", label: "Online" },
-  away: { className: "bg-warning", label: "Away" },
+  // The warning fill is under 3:1 on the light surface, so its edge is drawn in border-warning (3:1 or more in both modes).
+  away: { className: "border border-border-warning bg-warning", label: "Away" },
   busy: { className: "bg-danger", label: "Busy" },
   offline: { className: "bg-gray", label: "Offline" },
 } as const
 
 type AvatarStatus = keyof typeof STATUS
 
-// The dot on the bottom end edge, a quarter of the circle wide, ringed in background-surface so it reads on any fill.
-const avatarStatusClassName =
-  "absolute end-0 bottom-0 size-1/4 min-h-1.5 min-w-1.5 rounded-full ring-2 ring-[var(--color-background-surface)]"
+// The dot on the bottom end edge, a quarter of the circle wide. A background-surface rim (the outer span, padded by
+// spacing-2xs) separates it from any fill; ring colors only come from border tokens, so the rim is a background.
+const avatarStatusClassName = "absolute end-0 bottom-0 flex size-1/4 min-h-2 min-w-2 rounded-full bg-background-surface p-2xs"
+
+const avatarStatusDotClassName = "size-full rounded-full"
 
 // One or two initials from a name: "Ada Lovelace" is AL, "Ada" is A.
 function initialsFromName(name: string) {
@@ -148,7 +151,10 @@ function Avatar({
   ...props
 }: AvatarProps) {
   const hue = color ?? (name ? hueFromName(name) : "gray")
-  const label = alt && status ? `${alt}, ${statusLabel ?? STATUS[status].label}` : alt
+  const statusName = status ? (statusLabel ?? STATUS[status].label) : ""
+  const label = alt && status ? `${alt}, ${statusName}` : alt
+  // alt="" hides the avatar, but a status is not written next to it, so it stays readable on its own.
+  const hidden = !alt && !status
   return (
     // The name sits on the root, so it is the same for the photo and the initials, and the initials are never read
     // out letter by letter. alt="" hides the avatar instead.
@@ -161,7 +167,7 @@ function Avatar({
       data-status={status}
       role={alt ? "img" : undefined}
       aria-label={label || undefined}
-      aria-hidden={alt ? undefined : true}
+      aria-hidden={hidden || undefined}
       className={cn(avatarVariants({ variant, color: hue, shape, size }), className)}
       {...props}
     >
@@ -169,13 +175,19 @@ function Avatar({
       <AvatarPrimitive.Fallback
         data-slot="avatar-fallback"
         delayMs={src ? delayMs : undefined}
+        aria-hidden={!alt && status ? true : undefined}
         className="inline-flex size-full items-center justify-center overflow-hidden rounded-[inherit]"
       >
         {children ?? (name ? initialsFromName(name) : null)}
       </AvatarPrimitive.Fallback>
-      {status && <span data-slot="avatar-status" aria-hidden="true" className={cn(avatarStatusClassName, STATUS[status].className)} />}
+      {status && (
+        <span data-slot="avatar-status" aria-hidden="true" className={avatarStatusClassName}>
+          <span className={cn(avatarStatusDotClassName, STATUS[status].className)} />
+        </span>
+      )}
+      {status && !alt && <span className="sr-only">{statusName}</span>}
     </AvatarPrimitive.Root>
   )
 }
 
-export { Avatar, avatarImageClassName, avatarStatusClassName, avatarVariants, initialsFromName, hueFromName, type AvatarProps, type AvatarStatus }
+export { Avatar, avatarImageClassName, avatarStatusClassName, avatarStatusDotClassName, avatarVariants, initialsFromName, hueFromName, type AvatarProps, type AvatarStatus }
