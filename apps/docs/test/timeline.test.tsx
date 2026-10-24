@@ -152,11 +152,11 @@ describe("Timeline", () => {
     expect(slot(b, "timeline-content")).toBeNull()
   })
 
-  test("a horizontal timeline scrolls in a focusable, named region; vertical has none", () => {
+  test("a horizontal timeline scrolls in a named region with no tab stop until it overflows; vertical has none", () => {
     const root = dom(<Timeline orientation="horizontal" scrollLabel="Đơn hàng"><TimelineItem title="A" /></Timeline>)
     const region = slot(root, "timeline-scroll")!
     expect(region.getAttribute("role")).toBe("region")
-    expect(region.getAttribute("tabindex")).toBe("0")
+    expect(region.hasAttribute("tabindex")).toBe(false)
     expect(region.getAttribute("aria-label")).toBe("Đơn hàng")
     expect(region.className).toContain("overflow-x-auto")
     expect(region.className).toContain("focus-visible:focus-ring")

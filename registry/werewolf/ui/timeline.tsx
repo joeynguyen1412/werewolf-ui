@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -122,9 +124,28 @@ export type TimelineProps = React.ComponentPropsWithoutRef<"ol"> & {
   scrollLabel?: string
 }
 
+// True while the element is wider inside than out, so it can scroll sideways.
+function useOverflowsX(ref: React.RefObject<HTMLElement | null>, active: boolean) {
+  const [overflows, setOverflows] = React.useState(false)
+  React.useEffect(() => {
+    const node = ref.current
+    if (!active || !node) return
+    const measure = () => setOverflows(node.scrollWidth > node.clientWidth)
+    measure()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    if (node.firstElementChild) observer.observe(node.firstElementChild)
+    return () => observer.disconnect()
+  }, [ref, active])
+  return overflows
+}
+
 function Timeline({ orientation = "vertical", size = "md", statusLabels, scrollLabel = "Timeline", className, children, ...props }: TimelineProps) {
   const labels = React.useMemo(() => ({ ...DEFAULT_STATUS_LABELS, ...statusLabels }), [statusLabels])
   const value = React.useMemo(() => ({ orientation, size, labels }), [orientation, size, labels])
+  const scrollRef = React.useRef<HTMLDivElement>(null)
+  const overflows = useOverflowsX(scrollRef, orientation === "horizontal")
   const list = (
     <ol
         data-slot="timeline"
@@ -143,7 +164,11 @@ function Timeline({ orientation = "vertical", size = "md", statusLabels, scrollL
   return (
     <TimelineContext.Provider value={value}>
       {orientation === "horizontal" ? (
-        <div data-slot="timeline-scroll" role="region" aria-label={scrollLabel} tabIndex={0} className={timelineScrollClassName}>
+        <div data-slot="timeline-scroll" role="region" aria-label={scrollLabel}
+          // Keyboard users only need a tab stop when there is something to scroll.
+          tabIndex={overflows ? 0 : undefined}
+          ref={scrollRef}
+          className={timelineScrollClassName}>
           {list}
         </div>
       ) : (
