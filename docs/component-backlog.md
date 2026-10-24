@@ -561,7 +561,7 @@ The seven requested components below are built in `feat/feedback-command-compone
 | **Link** | Underlined text links (dark `text-accent` equals `text-primary`, so links must be underlined) | `variant` (`default` \| `subtle`), `external`, `asChild`; always underlined (built, pending review) |
 | **NumberInput** | Quantities with step buttons | `min`, `max`, `step`, locale-aware `formatOptions`, controlled or uncontrolled value, accessible step buttons (implemented on `main`) |
 | **InputOTP** | One-time codes | `length`, `pattern`, `onComplete` |
-| **FileUpload** (dropzone) | Attachments | `accept`, `multiple`, `maxSize`, `onFilesChange` |
+| **FileUpload** (dropzone) | Attachments | `accept`, `multiple`, `maxSize`, `maxFiles`, `value` / `onValueChange`, `onFilesAdd`, `onRetry` (built 2026-10-24, pending review) |
 | **Command** (palette) | Search everything, run actions | inline Command and CommandDialog, search, groups, item actions, disabled results and shortcuts (built, pending review) |
 | **Image** | Joey asked (2026-10-09): images on the site and in apps must never show an empty box or pop in | `src`, `alt`, `placeholderSrc` (inline blurred data URL), `ratio`; the full image fades in once loaded, no fade under reduced motion (built, pending review) |
 | **HoverCard** | Preview of a linked user or item | `openDelay`, `closeDelay`, `side` (on main; expanded previews and examples pending review) |

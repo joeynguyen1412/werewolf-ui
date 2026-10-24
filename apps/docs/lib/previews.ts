@@ -257,6 +257,20 @@ function chartPreview(v: Values, lang: Lang): JsxNode {
   })
 }
 
+const VI_FILE_UPLOAD_LABELS = {
+  prompt: "Thả tệp vào đây hoặc {browse}",
+  browse: "Chọn tệp",
+  list: "Tệp",
+  remove: "Gỡ {name}",
+  retry: "Thử lại {name}",
+  uploading: "Đang tải lên {name}",
+  done: "Đã tải lên",
+  tooLarge: "Lớn hơn {size}",
+  wrongType: "Loại tệp không được chấp nhận",
+  tooMany: "Bạn có thể thêm tối đa {max} tệp",
+  rejected: "{name}, {error}",
+}
+
 const TEMPLATES: Record<string, Template> = {
   chart: {
     content: [choice("dataset", ["standard", "missing", "signed", "eight"], "standard")],
@@ -1154,6 +1168,20 @@ const TEMPLATES: Record<string, Template> = {
       })))]
     },
   },
+  "file-upload": {
+    // files lists sample uploads (one done, one uploading, one failed) under the dropzone.
+    content: [toggle("files", true), toggle("limits", true)],
+    build: (spec, v, lang) => {
+      const vi = lang === "vi"
+      return [el("FileUpload", {
+        ...propAttrs(spec, v, ["labels", "error"]),
+        ...(vi ? { labels: { ...VI_FILE_UPLOAD_LABELS } } : {}),
+        ...(v.invalid === true ? { error: vi ? "Thêm ít nhất một tệp" : "Add at least one file" } : {}),
+        ...(v.limits === true ? { hint: vi ? "PNG, JPG hoặc PDF, tối đa 25 MB" : "PNG, JPG or PDF, up to 25 MB" } : {}),
+        ...(v.files === true ? { defaultValue: { ref: "sampleUploads" }, onRetry: { ref: "retryUpload" } } : {}),
+      })]
+    },
+  },
   stepper: {
     // icons and descriptions pick one of the sample checkout flows in example-scope; the code under it declares it.
     content: [toggle("icons", false), toggle("descriptions", false)],
@@ -1681,6 +1709,7 @@ export const hasPreview = (name: string) => name in TEMPLATES
 // - colSpan: the preview table has no cell to span.
 // required stays on Field and Label, which show it with a marker; input type stays (password and number look different).
 export const PANEL_HIDDEN: Record<string, Set<string>> = {
+  "file-upload": new Set(["value", "defaultValue", "onValueChange", "onFilesAdd", "onRemove", "onRetry", "accept", "maxSize", "maxFiles", "name", "inputId", "formatSize", "labels", "error", "hint"]),
   timeline: new Set(["status", "icon", "avatar", "title", "time", "dateTime", "description", "current", "statusLabels"]),
   chart: new Set(["formatValue", "formatX", "hiddenSeries", "defaultHiddenSeries", "onHiddenSeriesChange", "domain", "range", "marker", "columns", "thresholds", "labels"]),
   "context-menu": new Set(["asChild", "modal", "destructive", "inset", "shortcut", "value"]),

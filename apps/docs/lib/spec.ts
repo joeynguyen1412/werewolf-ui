@@ -206,6 +206,12 @@ const PART_VARIANT: Record<string, string> = {
   // ResizablePanels: one panel, and the small grip on a handle.
   panel: "",
   grip: "",
+  // FileUpload: the dashed dropzone, its prompt row and hint line, a file's error and its uploaded mark.
+  dropzone: "",
+  prompt: "",
+  hint: "",
+  itemError: "",
+  done: "",
   // MessageBubble: the name above the bubble, the bubble, and the delivery status in the footer.
   author: "",
   bubble: "",

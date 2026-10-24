@@ -1,0 +1,340 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "file-upload",
+  "title": "FileUpload",
+  "description": "Pick files with a dropzone: drag them in, or click or press Enter on it to open the file picker. Files that are too large or of the wrong type are turned down with a reason. Picked files list below with their upload progress, an uploaded mark or the error with a retry button, and a remove button named with each file.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "generic",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves to the file input in the dropzone, then to each file's retry and remove buttons."
+      },
+      {
+        "keys": "Enter / Space",
+        "action": "On the dropzone, opens the file picker. On a retry or remove button, retries or removes that file."
+      }
+    ],
+    "notes": [
+      "The dropzone holds a label around a real input type=file, so the picker, accept and multiple are the browser's own, and screen readers name the input by the prompt and the browse words. The hint sits outside the label, so it is read once, as the description. Enter and Space both open the picker.",
+      "The input is described by the hint, the error and the file list.",
+      "invalid sets aria-invalid on the input; error is shown under the dropzone in words, not by the red edge alone. A maxFiles notice is announced as an alert. Each file turned down by accept or maxSize is announced in a hidden status, EN `brief.pdf, Larger than 5 MB`.",
+      "Each file's remove button is named with it, EN `Remove brief.pdf`; the retry button EN `Retry brief.pdf`. Both are described by the file's error.",
+      "An uploading file has a progress bar named EN `Uploading brief.pdf`. An uploaded file has a check mark with the hidden word Uploaded.",
+      "After a file is removed, focus goes back to the input, so it is not lost."
+    ]
+  },
+  "anatomy": {
+    "root": "The column: dropzone, error, then the file list.",
+    "dropzone": "The dashed area that takes drops and opens the picker, in the sunken fill, with the control border. Hover adds the hover overlay.",
+    "input": "The real input type=file, visually hidden inside the dropzone.",
+    "icon": "The 16px upload icon in a raised circle. The circle is a fixed 32, 40 or 48px, as an illustration outside the control sizes.",
+    "prompt": "The prompt words and the browse button.",
+    "browse": "Browse files, drawn as a secondary Button. Part of the label, not a second control.",
+    "hint": "The types and the limits, in secondary text.",
+    "error": "Why the field is invalid, or the maxFiles notice, in the danger color.",
+    "list": "The list of picked files.",
+    "item": "A file tile laid out as AttachmentPreview: thumbnail, name over size, progress or error, then the mark and buttons.",
+    "thumbnail": "The image or the file type icon.",
+    "image": "The thumbnail of an image file.",
+    "body": "The name over the size, the progress bar or the error.",
+    "name": "The file name on one line, cut with an ellipsis.",
+    "meta": "The file size.",
+    "itemError": "Why the upload failed or why the file was turned down.",
+    "done": "The success check mark of an uploaded file.",
+    "retry": "The ghost icon Button that retries a failed upload. Not shown on turned-down files.",
+    "remove": "The ghost icon Button that removes the file."
+  },
+  "props": {
+    "value": {
+      "type": "object",
+      "tsType": "FileUploadItem[]",
+      "description": "The files, controlled. Each item has id, name, type, size, src, status (uploading, done or error), progress and error."
+    },
+    "defaultValue": {
+      "type": "object",
+      "tsType": "FileUploadItem[]",
+      "description": "The first files, uncontrolled."
+    },
+    "onValueChange": {
+      "type": "function",
+      "tsType": "(items: FileUploadItem[]) => void",
+      "description": "Called with the whole list after files are added or removed."
+    },
+    "onFilesAdd": {
+      "type": "function",
+      "tsType": "(items: FileUploadItem[]) => void",
+      "description": "Called with the accepted new files, to start their uploads."
+    },
+    "onRemove": {
+      "type": "function",
+      "tsType": "(item: FileUploadItem) => void",
+      "description": "Called when a remove button is pressed, before the list changes, to cancel an upload."
+    },
+    "onRetry": {
+      "type": "function",
+      "tsType": "(item: FileUploadItem) => void",
+      "description": "Shows a retry button on failed uploads and is called when it is pressed."
+    },
+    "accept": {
+      "type": "string",
+      "description": "File types, as on the input, such as image/*,.pdf. Dropped files of other types are turned down."
+    },
+    "maxSize": {
+      "type": "number",
+      "description": "The largest file in bytes. Larger files are listed with an error."
+    },
+    "maxFiles": {
+      "type": "number",
+      "description": "The most files in the list. Files over it are not added, and a notice says so."
+    },
+    "multiple": {
+      "type": "boolean",
+      "default": false,
+      "description": "Allows more than one file. Without it a new file takes the place of the old one."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Turns off the dropzone and the buttons."
+    },
+    "invalid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Marks the field invalid, with a danger edge. Pair it with error."
+    },
+    "error": {
+      "type": "node",
+      "tsType": "React.ReactNode",
+      "description": "Why the field is invalid, shown under the dropzone and read with the input."
+    },
+    "hint": {
+      "type": "node",
+      "tsType": "React.ReactNode",
+      "description": "A line under the prompt, such as the types and the size limit."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md",
+      "description": "Dropzone padding, icon and text: sm for a side panel, lg for a page that is mostly the upload."
+    },
+    "name": {
+      "type": "string",
+      "description": "The input's name, for a form post."
+    },
+    "inputId": {
+      "type": "string",
+      "description": "The input's id, for a Label with htmlFor."
+    },
+    "formatSize": {
+      "type": "function",
+      "tsType": "(bytes: number) => string",
+      "description": "Formats file sizes and maxSize. Default decimal units, such as 482 KB."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "FileUploadLabels",
+      "description": "The words: prompt ({browse} marks the button), browse, list, remove, retry, uploading ({name}), done, tooLarge ({name}, {size}), wrongType ({name}, {accept}), tooMany ({max}), rejected ({name}, {error}). Defaults: Drop files here or {browse}, Browse files, Files, Remove {name}, Retry {name}, Uploading {name}, Uploaded, Larger than {size}, Not an accepted file type, You can add up to {max} files, {name}, {error}."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "focus-visible",
+    "dragging",
+    "disabled",
+    "invalid",
+    "loading"
+  ],
+  "stateAttributes": {
+    "dragging": "data-dragging",
+    "disabled": "data-disabled",
+    "invalid": "data-invalid",
+    "loading": "data-uploading"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "gap": "spacing-sm"
+      },
+      "dropzone": {
+        "font-family": "font-family-sans",
+        "border-radius": "radius-container",
+        "border-width": "border-width",
+        "border-color": "color-border-control",
+        "background-color": "color-background-sunken",
+        "color": "color-text-primary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "icon": {
+        "background-color": "color-background-raised",
+        "color": "color-icon-secondary",
+        "box-shadow": "shadow-low"
+      },
+      "prompt": {
+        "gap": "spacing-xs"
+      },
+      "hint": {
+        "font-size": "font-size-xs",
+        "color": "color-text-secondary"
+      },
+      "error": {
+        "font-size": "font-size-xs",
+        "color": "color-text-danger"
+      },
+      "list": {
+        "gap": "spacing-xs"
+      },
+      "item": {
+        "font-family": "font-family-sans",
+        "gap": "spacing-sm",
+        "border-radius": "radius-container",
+        "border-width": "border-width",
+        "border-color": "color-border",
+        "background-color": "color-background-surface",
+        "padding": "spacing-sm"
+      },
+      "thumbnail": {
+        "border-radius": "radius-inner",
+        "background-color": "color-background-sunken",
+        "color": "color-icon-secondary"
+      },
+      "body": {
+        "gap": "spacing-xs"
+      },
+      "name": {
+        "font-size": "font-size-sm",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary"
+      },
+      "meta": {
+        "font-size": "font-size-xs",
+        "color": "color-text-secondary"
+      },
+      "itemError": {
+        "font-size": "font-size-xs",
+        "color": "color-text-danger"
+      },
+      "done": {
+        "color": "color-text-success"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "dropzone": {
+            "gap": "spacing-xs",
+            "padding": "spacing-md",
+            "font-size": "font-size-sm"
+          }
+        },
+        "md": {
+          "dropzone": {
+            "gap": "spacing-sm",
+            "padding": "spacing-lg",
+            "font-size": "font-size-sm"
+          }
+        },
+        "lg": {
+          "dropzone": {
+            "gap": "spacing-md",
+            "padding": "spacing-xl",
+            "font-size": "font-size-md"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "dropzone": {
+          "border-color": "color-border-control"
+        }
+      },
+      "focus-visible": {
+        "dropzone": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "dragging": {
+        "dropzone": {
+          "border-color": "color-border-info",
+          "background-color": "color-background-info"
+        }
+      },
+      "disabled": {
+        "dropzone": {
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        },
+        "hint": {
+          "color": "color-text-disabled"
+        }
+      },
+      "invalid": {
+        "dropzone": {
+          "border-color": "color-border-danger"
+        }
+      },
+      "loading": {
+        "image": {
+          "opacity": "opacity-pending"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Say the accepted types and the size limit in hint, so nobody finds out by failing.",
+      "Start uploads in onFilesAdd and show each file's progress in value.",
+      "Keep failed files in the list with the reason, and pass onRetry when a retry can work."
+    ],
+    "dont": [
+      "Do not hide the input or replace it with a div; the real input gives the picker, the keyboard and forms for free.",
+      "Do not remove a failed file on its own; let the person remove it.",
+      "Do not use it for one avatar or cover photo that should be seen large; show the image and a change button instead."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Images",
+      "description": "accept and maxSize turn down other files with a reason, and hint says the rules up front.",
+      "code": "<FileUpload multiple accept=\"image/*\" maxSize={5000000} hint=\"PNG, JPG or GIF, up to 5 MB\" onFilesAdd={uploadFiles} />"
+    },
+    {
+      "title": "Upload progress",
+      "description": "Each file shows its progress, an uploaded mark, or its error with a retry button.",
+      "code": "<FileUpload multiple defaultValue={sampleUploads} onRetry={retryUpload} hint=\"Up to 25 MB each\" />"
+    },
+    {
+      "title": "With a label",
+      "description": "Name the field with Label and inputId. maxFiles 1 keeps one file.",
+      "code": "<div className=\"flex w-full flex-col gap-xs\"><Label htmlFor=\"resume\">Resume</Label><FileUpload inputId=\"resume\" accept=\".pdf,.doc,.docx\" maxFiles={1} hint=\"PDF or Word, up to 10 MB\" maxSize={10000000} /></div>"
+    },
+    {
+      "title": "Invalid",
+      "description": "invalid turns the edge to danger, and error says why under the dropzone.",
+      "code": "<FileUpload invalid error=\"Add at least one receipt\" hint=\"PDF or image\" accept=\"application/pdf,image/*\" />"
+    },
+    {
+      "title": "Disabled",
+      "code": "<FileUpload disabled hint=\"Uploads open after the review\" />"
+    },
+    {
+      "title": "In a side panel",
+      "description": "size sm keeps the dropzone short.",
+      "code": "<FileUpload size=\"sm\" multiple defaultValue={sampleUploadsDone} hint=\"Up to 25 MB each\" />"
+    }
+  ]
+}
