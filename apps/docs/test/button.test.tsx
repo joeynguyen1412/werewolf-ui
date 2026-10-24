@@ -8,7 +8,7 @@ import { Button, buttonVariants } from "@/registry/werewolf/ui/button"
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 const classesOf = (markup: string) => new Set(markup.match(/class="([^"]*)"/)?.[1].split(" "))
 const buttonSpec = spec as ComponentSpec
-const variants = buttonSpec.props.variant.values as ("solid" | "secondary" | "ghost" | "destructive" | "destructive-soft" | "glossy" | "destructive-glossy")[]
+const variants = buttonSpec.props.variant.values as ("solid" | "secondary" | "soft" | "ghost" | "link" | "destructive" | "destructive-soft" | "glossy" | "destructive-glossy")[]
 type Size = "sm" | "md" | "lg" | "xl"
 const sizes = buttonSpec.props.size.values as Size[]
 
@@ -184,3 +184,48 @@ export function IconOnlyNeedsALabel() {
     </>
   )
 }
+
+describe("Button P2 props", () => {
+  test("soft uses the muted accent fill and its on-muted text", () => {
+    const classes = new Set(buttonVariants({ variant: "soft" }).split(/\s+/))
+    for (const c of ["bg-accent-muted", "text-text-on-muted"]) expect(classes.has(c), c).toBe(true)
+  })
+
+  test("link is underlined accent text with no control height", () => {
+    const classes = new Set(buttonVariants({ variant: "link", size: "md" }).split(/\s+/))
+    for (const c of ["text-text-accent", "underline", "h-auto", "px-0"]) expect(classes.has(c), c).toBe(true)
+  })
+
+  test("fullWidth fills the container", () => {
+    expect(classesOf(html(<Button fullWidth>Go</Button>)).has("w-full")).toBe(true)
+  })
+
+  test("leadingIcon and trailingIcon sit around the label", () => {
+    const out = html(<Button leadingIcon={<i data-x="lead" />} trailingIcon={<i data-x="trail" />}>Next</Button>)
+    expect(out.indexOf("lead")).toBeLessThan(out.indexOf("Next"))
+    expect(out.indexOf("Next")).toBeLessThan(out.indexOf("trail"))
+  })
+
+  test("loading swaps the leading icon for a spinner, sets aria-busy and shows loadingText", () => {
+    const out = html(<Button loading loadingText="Saving" leadingIcon={<i data-x="lead" />}>Save</Button>)
+    expect(out).toContain('aria-busy="true"')
+    expect(out).toContain('data-slot="button-spinner"')
+    expect(out).not.toContain("lead")
+    expect(out).toContain("Saving")
+    expect(out).not.toContain(">Save<")
+    expect(out).not.toMatch(/ disabled=/)
+  })
+
+  test("loading without an icon keeps the label (hidden) under the spinner, so the width holds", () => {
+    const out = html(<Button loading>Refresh</Button>)
+    expect(out).toContain('data-slot="button-loading"')
+    expect(out).toContain("invisible")
+    expect(out).toContain("Refresh")
+  })
+
+  test("asChild keeps the child as root with icons inside", () => {
+    const out = html(<Button asChild leadingIcon={<i data-x="lead" />}><a href="/x">Docs</a></Button>)
+    expect(out).toMatch(/^<a /)
+    expect(out).toContain("lead")
+  })
+})

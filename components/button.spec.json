@@ -8,8 +8,14 @@
   "a11y": {
     "role": "button",
     "keyboard": [
-      { "keys": "Tab", "action": "Moves focus to the button and shows the focus ring." },
-      { "keys": "Enter, Space", "action": "Activates the button." }
+      {
+        "keys": "Tab",
+        "action": "Moves focus to the button and shows the focus ring."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "Activates the button."
+      }
     ],
     "notes": [
       "Defaults to type=\"button\" so it never submits a form by accident. Pass type=\"submit\" for form submits.",
@@ -17,7 +23,8 @@
       "With asChild (for example a link), use aria-disabled instead of disabled. The disabled styles follow it.",
       "An icon-only button needs an aria-label. With iconOnly the type requires it, so the code does not compile without one.",
       "Pressed scales the button to scale-pressed. Under prefers-reduced-motion it does not move; the pressed overlay still shows.",
-      "The glossy variants keep the label at 4.5:1 or more over the whole sheen, at rest, hovered and pressed: the theme generator solves the gloss layers for it and fails the build otherwise."
+      "The glossy variants keep the label at 4.5:1 or more over the whole sheen, at rest, hovered and pressed: the theme generator solves the gloss layers for it and fails the build otherwise.",
+      "loading sets aria-busy and the Spinner has role status, so the wait is announced. The button is not disabled while loading, so focus does not jump away."
     ]
   },
   "anatomy": {
@@ -29,9 +36,19 @@
   "props": {
     "variant": {
       "type": "enum",
-      "values": ["solid", "secondary", "ghost", "destructive", "destructive-soft", "glossy", "destructive-glossy"],
+      "values": [
+        "solid",
+        "secondary",
+        "soft",
+        "ghost",
+        "link",
+        "destructive",
+        "destructive-soft",
+        "glossy",
+        "destructive-glossy"
+      ],
       "default": "solid",
-      "description": "solid: the main action, on the accent. secondary: neutral actions. ghost: neutral actions with no fill or border until hover, for toolbars, icon buttons and actions inside rows. destructive: destructive actions such as Delete, on the red solid with color-text-on-danger (4.53:1). destructive-soft: lighter destructive actions on the soft red fill. glossy: the main action, raised: the accent fill under a sheen lit from above, with inner edges and a med shadow. destructive-glossy: the same raised look on the red solid."
+      "description": "solid: the main action, on the accent. secondary: neutral actions. ghost: neutral actions with no fill or border until hover, for toolbars, icon buttons and actions inside rows. destructive: destructive actions such as Delete, on the red solid with color-text-on-danger (4.53:1). destructive-soft: lighter destructive actions on the soft red fill. glossy: the main action, raised: the accent fill under a sheen lit from above, with inner edges and a med shadow. destructive-glossy: the same raised look on the red solid. soft: a strong action that is not the main one, on color-accent-muted with color-text-on-muted. link: a text-only action in running text, color-text-accent and always underlined, with no height or padding of its own."
     },
     "size": {
       "type": "enum",
@@ -61,11 +78,38 @@
       "default": "button",
       "description": "Native button type.",
       "platforms": ["web"]
+    },
+    "fullWidth": {
+      "type": "boolean",
+      "default": false,
+      "description": "Fills the width of its container, such as the main action at the bottom of a mobile form."
+    },
+    "leadingIcon": {
+      "type": "node",
+      "description": "Tabler icon before the label. The way to put an icon in a button: loading swaps it for the spinner. Pass size 16 in sm, md and lg, 20 in xl, and aria-hidden."
+    },
+    "trailingIcon": {
+      "type": "node",
+      "description": "Tabler icon after the label, such as an arrow for a next step. Same size rule as leadingIcon."
+    },
+    "loading": {
+      "type": "boolean",
+      "default": false,
+      "description": "Work in progress after a press. A Spinner takes the place of leadingIcon, or sits over the hidden label so the width holds. Sets aria-busy and ignores presses; the button keeps focus and stays in the tab order. Needs a real button, not asChild."
+    },
+    "loadingText": {
+      "type": "string",
+      "description": "Label while loading, such as Saving. It also names the spinner. Without it the label stays and the spinner is named Loading."
     }
   },
   "slots": {
-    "label": { "description": "Short verb or verb phrase, sentence case: Save, Delete project.", "required": true },
-    "icon": { "description": "Optional icon before or after the label." }
+    "label": {
+      "description": "Short verb or verb phrase, sentence case: Save, Delete project.",
+      "required": true
+    },
+    "icon": {
+      "description": "Optional icon before or after the label."
+    }
   },
   "states": ["default", "hover", "pressed", "focus-visible", "disabled"],
   "tokens": {
@@ -78,50 +122,148 @@
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
-      "hitArea": { "min-height": "size-target-min", "min-width": "size-target-min" }
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      }
     },
     "variants": {
       "variant": {
         "solid": {
-          "root": { "background-color": "color-accent", "color": "color-text-on-accent", "box-shadow": "shadow-low" },
-          "icon": { "color": "color-icon-on-accent" }
+          "root": {
+            "background-color": "color-accent",
+            "color": "color-text-on-accent",
+            "box-shadow": "shadow-low"
+          },
+          "icon": {
+            "color": "color-icon-on-accent"
+          }
         },
         "secondary": {
-          "root": { "background-color": "color-background-raised", "border-color": "color-border", "color": "color-text-primary", "box-shadow": "shadow-low" },
-          "icon": { "color": "color-icon-secondary" }
+          "root": {
+            "background-color": "color-background-raised",
+            "border-color": "color-border",
+            "color": "color-text-primary",
+            "box-shadow": "shadow-low"
+          },
+          "icon": {
+            "color": "color-icon-secondary"
+          }
         },
         "ghost": {
-          "root": { "color": "color-text-secondary" },
-          "icon": { "color": "color-icon-secondary" }
+          "root": {
+            "color": "color-text-secondary"
+          },
+          "icon": {
+            "color": "color-icon-secondary"
+          }
         },
         "destructive": {
-          "root": { "background-color": "color-danger", "color": "color-text-on-danger" },
-          "icon": { "color": "color-icon-on-danger" }
+          "root": {
+            "background-color": "color-danger",
+            "color": "color-text-on-danger"
+          },
+          "icon": {
+            "color": "color-icon-on-danger"
+          }
         },
         "destructive-soft": {
-          "root": { "background-color": "color-background-danger", "color": "color-text-danger", "border-color": "color-border-danger" },
-          "icon": { "color": "color-text-danger" }
+          "root": {
+            "background-color": "color-background-danger",
+            "color": "color-text-danger",
+            "border-color": "color-border-danger"
+          },
+          "icon": {
+            "color": "color-text-danger"
+          }
         },
         "glossy": {
-          "root": { "background-color": "color-accent", "color": "color-text-on-accent", "box-shadow": "shadow-med" },
-          "gloss": { "gloss-highlight": "color-overlay-highlight-on-accent", "gloss-shade": "color-overlay-shade-on-accent" },
-          "icon": { "color": "color-icon-on-accent" }
+          "root": {
+            "background-color": "color-accent",
+            "color": "color-text-on-accent",
+            "box-shadow": "shadow-med"
+          },
+          "gloss": {
+            "gloss-highlight": "color-overlay-highlight-on-accent",
+            "gloss-shade": "color-overlay-shade-on-accent"
+          },
+          "icon": {
+            "color": "color-icon-on-accent"
+          }
         },
         "destructive-glossy": {
-          "root": { "background-color": "color-danger", "color": "color-text-on-danger", "box-shadow": "shadow-med" },
-          "gloss": { "gloss-highlight": "color-overlay-highlight-on-danger", "gloss-shade": "color-overlay-shade-on-danger" },
-          "icon": { "color": "color-icon-on-danger" }
+          "root": {
+            "background-color": "color-danger",
+            "color": "color-text-on-danger",
+            "box-shadow": "shadow-med"
+          },
+          "gloss": {
+            "gloss-highlight": "color-overlay-highlight-on-danger",
+            "gloss-shade": "color-overlay-shade-on-danger"
+          },
+          "icon": {
+            "color": "color-icon-on-danger"
+          }
+        },
+        "soft": {
+          "root": {
+            "background-color": "color-accent-muted",
+            "color": "color-text-on-muted"
+          },
+          "icon": {
+            "color": "color-text-on-muted"
+          }
+        },
+        "link": {
+          "root": {
+            "color": "color-text-accent"
+          },
+          "icon": {
+            "color": "color-icon-accent"
+          }
         }
       },
       "size": {
-        "sm": { "root": { "height": "size-element-sm", "padding-inline": "spacing-md", "gap": "spacing-xs", "font-size": "font-size-sm" } },
-        "md": { "root": { "height": "size-element-md", "padding-inline": "spacing-md", "gap": "spacing-sm", "font-size": "font-size-sm" } },
-        "lg": { "root": { "height": "size-element-lg", "padding-inline": "spacing-lg", "gap": "spacing-sm", "font-size": "font-size-sm" } },
-        "xl": { "root": { "height": "size-element-xl", "padding-inline": "spacing-xl", "gap": "spacing-sm", "font-size": "font-size-md" } }
+        "sm": {
+          "root": {
+            "height": "size-element-sm",
+            "padding-inline": "spacing-md",
+            "gap": "spacing-xs",
+            "font-size": "font-size-sm"
+          }
+        },
+        "md": {
+          "root": {
+            "height": "size-element-md",
+            "padding-inline": "spacing-md",
+            "gap": "spacing-sm",
+            "font-size": "font-size-sm"
+          }
+        },
+        "lg": {
+          "root": {
+            "height": "size-element-lg",
+            "padding-inline": "spacing-lg",
+            "gap": "spacing-sm",
+            "font-size": "font-size-sm"
+          }
+        },
+        "xl": {
+          "root": {
+            "height": "size-element-xl",
+            "padding-inline": "spacing-xl",
+            "gap": "spacing-sm",
+            "font-size": "font-size-md"
+          }
+        }
       }
     },
     "states": {
-      "pressed": { "root": { "scale": "scale-pressed" } },
+      "pressed": {
+        "root": {
+          "scale": "scale-pressed"
+        }
+      },
       "focus-visible": {
         "root": {
           "outline-color": "color-focus-ring",
@@ -130,42 +272,120 @@
         }
       },
       "disabled": {
-        "root": { "background-color": "color-background-disabled", "color": "color-text-disabled" },
-        "icon": { "color": "color-icon-disabled" }
+        "root": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
       }
     },
     "variantStates": {
       "variant": {
         "solid": {
-          "hover": { "root": { "overlay": "color-overlay-hover-on-accent" } },
-          "pressed": { "root": { "overlay": "color-overlay-pressed-on-accent" } }
+          "hover": {
+            "root": {
+              "overlay": "color-overlay-hover-on-accent"
+            }
+          },
+          "pressed": {
+            "root": {
+              "overlay": "color-overlay-pressed-on-accent"
+            }
+          }
         },
         "secondary": {
-          "hover": { "root": { "overlay": "color-overlay-hover" } },
-          "pressed": { "root": { "overlay": "color-overlay-pressed" } }
+          "hover": {
+            "root": {
+              "overlay": "color-overlay-hover"
+            }
+          },
+          "pressed": {
+            "root": {
+              "overlay": "color-overlay-pressed"
+            }
+          }
         },
         "ghost": {
-          "hover": { "root": { "overlay": "color-overlay-hover", "color": "color-text-primary" }, "icon": {
+          "hover": {
+            "root": {
+              "overlay": "color-overlay-hover",
+              "color": "color-text-primary"
+            },
+            "icon": {
               "color": "color-icon-primary"
-            } },
-          "pressed": { "root": { "overlay": "color-overlay-pressed" } }
+            }
+          },
+          "pressed": {
+            "root": {
+              "overlay": "color-overlay-pressed"
+            }
+          }
         },
         "destructive": {
-          "hover": { "root": { "overlay": "color-overlay-hover-on-danger" } },
-          "pressed": { "root": { "overlay": "color-overlay-pressed-on-danger" } }
+          "hover": {
+            "root": {
+              "overlay": "color-overlay-hover-on-danger"
+            }
+          },
+          "pressed": {
+            "root": {
+              "overlay": "color-overlay-pressed-on-danger"
+            }
+          }
         },
         "destructive-soft": {
-          "hover": { "root": { "overlay": "color-overlay-hover" } },
-          "pressed": { "root": { "overlay": "color-overlay-pressed" } }
+          "hover": {
+            "root": {
+              "overlay": "color-overlay-hover"
+            }
+          },
+          "pressed": {
+            "root": {
+              "overlay": "color-overlay-pressed"
+            }
+          }
         },
         "glossy": {
-          "hover": { "root": { "overlay": "color-overlay-hover-on-accent" } },
-          "pressed": { "root": { "overlay": "color-overlay-pressed-on-accent", "box-shadow": "shadow-low" } }
+          "hover": {
+            "root": {
+              "overlay": "color-overlay-hover-on-accent"
+            }
+          },
+          "pressed": {
+            "root": {
+              "overlay": "color-overlay-pressed-on-accent",
+              "box-shadow": "shadow-low"
+            }
+          }
         },
         "destructive-glossy": {
-          "hover": { "root": { "overlay": "color-overlay-hover-on-danger" } },
-          "pressed": { "root": { "overlay": "color-overlay-pressed-on-danger", "box-shadow": "shadow-low" } }
-        }
+          "hover": {
+            "root": {
+              "overlay": "color-overlay-hover-on-danger"
+            }
+          },
+          "pressed": {
+            "root": {
+              "overlay": "color-overlay-pressed-on-danger",
+              "box-shadow": "shadow-low"
+            }
+          }
+        },
+        "soft": {
+          "hover": {
+            "root": {
+              "overlay": "color-overlay-hover"
+            }
+          },
+          "pressed": {
+            "root": {
+              "overlay": "color-overlay-pressed"
+            }
+          }
+        },
+        "link": {}
       }
     }
   },
@@ -193,7 +413,10 @@
     ]
   },
   "examples": [
-    { "title": "Default", "code": "<Button>Save</Button>" },
+    {
+      "title": "Default",
+      "code": "<Button>Save</Button>"
+    },
     {
       "title": "With icon",
       "code": "<Button variant=\"secondary\">\n  <IconPlus size={16} />\n  New file\n</Button>"
@@ -213,6 +436,25 @@
       "description": "The main action, raised off the page. Use it in place of solid, not next to it.",
       "code": "<Button variant=\"glossy\" size=\"xl\">Get started</Button>"
     },
-    { "title": "Disabled", "code": "<Button disabled>Save</Button>" }
+    {
+      "title": "Disabled",
+      "code": "<Button disabled>Save</Button>"
+    },
+    {
+      "title": "Soft",
+      "code": "<Button variant=\"soft\" leadingIcon={<IconPlus size={16} aria-hidden=\"true\" />}>Add member</Button>"
+    },
+    {
+      "title": "Link",
+      "code": "<p className=\"flex items-center gap-xs text-sm text-text-primary\">\n  No account yet?\n  <Button variant=\"link\">Create one</Button>\n</p>"
+    },
+    {
+      "title": "Loading",
+      "code": "<div className=\"flex gap-sm\">\n  <Button loading loadingText=\"Saving\" leadingIcon={<IconDeviceFloppy size={16} aria-hidden=\"true\" />}>Save</Button>\n  <Button variant=\"secondary\" loading>Refresh</Button>\n</div>"
+    },
+    {
+      "title": "Trailing icon and full width",
+      "code": "<div className=\"w-full max-w-sm\">\n  <Button fullWidth trailingIcon={<IconArrowRight size={16} aria-hidden=\"true\" />}>Continue</Button>\n</div>"
+    }
   ]
 }

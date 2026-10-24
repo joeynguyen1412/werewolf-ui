@@ -12,7 +12,8 @@
     "disabled": "Không focus hoặc bật tắt được. Cũng vô hiệu Label của nó.",
     "required": "Phải bật thì mới gửi được form, chẳng hạn chấp nhận điều khoản. Cũng đánh dấu Label của nó là required.",
     "name": "Tên trong form. Form gửi value dưới tên này khi ô đang bật.",
-    "value": "Giá trị được gửi khi ô đang bật."
+    "value": "Giá trị được gửi khi ô đang bật.",
+    "invalid": "Đặt aria-invalid, để viền chuyển sang màu danger. Ghép với văn bản lỗi màu color-text-danger nối qua aria-describedby."
   },
   "slots": {},
   "anatomy": {

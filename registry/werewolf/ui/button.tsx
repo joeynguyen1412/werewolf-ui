@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
+import { Slot, Slottable } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -35,6 +35,11 @@ const buttonVariants = cva(
         secondary: "border-border bg-background-raised shadow-low text-text-primary [&_svg]:text-icon-secondary hover:overlay-hover active:overlay-pressed",
         // Agents guess this name first. Label and icon use the danger solid's own on-tokens
         // (4.53:1) and overlays, the only pairing allowed on color-danger.
+        // A strong action that is not the main one: the muted accent fill with its own on-muted text.
+        soft: "bg-accent-muted text-text-on-muted [&_svg]:text-text-on-muted hover:overlay-hover active:overlay-pressed",
+        // A text-only action inside running text: always underlined (text-accent equals text-primary in dark), no
+        // fill, no height or padding of its own. The hit area still reaches size-target-min.
+        link: "h-auto bg-transparent px-0 text-text-accent underline underline-offset-4 [&_svg]:text-icon-accent hover:decoration-2 disabled:bg-transparent aria-disabled:bg-transparent",
         destructive: "bg-danger text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger active:overlay-pressed-on-danger",
         // Lighter destructive actions. The soft pair holds 4.5:1 in every state.
         "destructive-soft": "border-border-danger bg-background-danger text-text-danger [&_svg]:text-text-danger hover:overlay-hover active:overlay-pressed",
@@ -61,19 +66,65 @@ const buttonVariants = cva(
         true: "aspect-square px-0",
         false: "",
       },
+      fullWidth: {
+        true: "w-full",
+        false: "",
+      },
     },
+    // A link sits in running text: it takes the text size and line around it, not a control height.
+    compoundVariants: [
+      { variant: "link", size: ["sm", "md", "lg", "xl"], className: "h-auto px-0" },
+    ],
     defaultVariants: {
       variant: "solid",
       size: "md",
       iconOnly: false,
+      fullWidth: false,
     },
   }
 )
 
+// One Tabler icon per side, sized by the button (16px up to lg, 20px in xl). Spinner sizes follow the icon.
+const SPINNER_SIZE = { sm: 16, md: 16, lg: 16, xl: 20 } as const
+
+// The Spinner arc drawn inline, so Button keeps no registry dependency beyond utils and tokens (the dependency
+// ceiling). It takes the label color, holds still under reduced motion and is named in visually hidden text.
+function ButtonSpinner({ size, label }: { size: number; label: string }) {
+  return (
+    <span role="status" data-slot="button-spinner" className="inline-flex shrink-0 items-center justify-center">
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="motion-safe:animate-spin"
+      >
+        <path d="M12 3a9 9 0 1 0 9 9" />
+      </svg>
+      <span className="sr-only">{label}</span>
+    </span>
+  )
+}
+
 // An icon-only button has no visible text, so it must carry its name in aria-label.
 type ButtonProps = React.ComponentProps<"button"> &
-  Omit<VariantProps<typeof buttonVariants>, "iconOnly"> & {
+  Omit<VariantProps<typeof buttonVariants>, "iconOnly" | "fullWidth"> & {
     asChild?: boolean
+    /** Fills the width of its container. */
+    fullWidth?: boolean
+    /** Icon before the label: the way to write a button icon, so loading can swap it for the spinner. */
+    leadingIcon?: React.ReactNode
+    /** Icon after the label, such as an arrow or a caret. */
+    trailingIcon?: React.ReactNode
+    /** Work in progress: a spinner takes the leading icon's place, aria-busy is set and presses are ignored. */
+    loading?: boolean
+    /** Label while loading, such as "Saving". Without it the label stays and the spinner is named "Loading". */
+    loadingText?: string
   } & (
     | { iconOnly?: false }
     | {
@@ -82,21 +133,79 @@ type ButtonProps = React.ComponentProps<"button"> &
       }
   )
 
-function Button({ className, variant = "solid", size = "md", iconOnly = false, asChild = false, type, ...props }: ButtonProps) {
-  const Comp = asChild ? Slot : "button"
-
-  return (
-    <Comp
-      data-slot="button"
-      data-variant={variant}
-      data-size={size}
-      data-icon-only={iconOnly || undefined}
-      // A plain <button> defaults to type="button" so it never submits a form by accident.
-      type={asChild ? type : (type ?? "button")}
-      className={cn(buttonVariants({ variant, size, iconOnly }), className)}
-      {...props}
-    />
+function Button({
+  className,
+  variant = "solid",
+  size = "md",
+  iconOnly = false,
+  fullWidth = false,
+  asChild = false,
+  leadingIcon,
+  trailingIcon,
+  loading = false,
+  loadingText,
+  type,
+  children,
+  onClick,
+  ...props
+}: ButtonProps) {
+  const s = size ?? "md"
+  const spinner = loading ? (
+    <ButtonSpinner size={SPINNER_SIZE[s]} label={loadingText ?? "Loading"} />
+  ) : null
+  // Without a leading icon (or on an icon-only button) the spinner sits over the hidden content, so the width holds.
+  const overlaySpinner = loading && (iconOnly || !leadingIcon) && !loadingText
+  const label = loading && loadingText ? loadingText : children
+  const content = (
+    <>
+      {loading && !overlaySpinner ? spinner : leadingIcon}
+      {overlaySpinner ? (
+        <>
+          <span className="contents invisible">{label}</span>
+          <span data-slot="button-loading" className="absolute inset-0 flex items-center justify-center">
+            {spinner}
+          </span>
+        </>
+      ) : null}
+      {!overlaySpinner && label}
+      {trailingIcon}
+    </>
   )
+
+  const rootProps = {
+    "data-slot": "button",
+    "data-variant": variant,
+    "data-size": s,
+    "data-icon-only": iconOnly || undefined,
+    "data-loading": loading || undefined,
+    "aria-busy": loading || undefined,
+    // A plain <button> defaults to type="button" so it never submits a form by accident.
+    type: asChild ? type : (type ?? "button"),
+    className: cn(buttonVariants({ variant, size: s, iconOnly, fullWidth }), loading && "pointer-events-none", className),
+    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+      // Loading keeps focus on the button (it is not disabled) but ignores presses, so the action never runs twice.
+      if (loading) {
+        event.preventDefault()
+        return
+      }
+      onClick?.(event)
+    },
+    ...props,
+  }
+
+  // With asChild the child element is the root and the icons go inside it. Loading needs a real button.
+  if (asChild) {
+    if (!leadingIcon && !trailingIcon) return <Slot {...rootProps}>{children}</Slot>
+    return (
+      <Slot {...rootProps}>
+        {leadingIcon}
+        <Slottable>{children}</Slottable>
+        {trailingIcon}
+      </Slot>
+    )
+  }
+
+  return <button {...rootProps}>{content}</button>
 }
 
 export { Button, buttonVariants, type ButtonProps }

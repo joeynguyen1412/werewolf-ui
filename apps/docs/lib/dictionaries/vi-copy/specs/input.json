@@ -8,9 +8,17 @@
     "readOnly": "Giá trị đọc, chọn và sao chép được nhưng không sửa được. Cùng kiểu với mặc định; giữ vòng focus.",
     "type": "type của input gốc cho các field dạng văn bản một dòng.",
     "leadingIcon": "Icon Tabler trang trí trước văn bản, chẳng hạn kính lúp trong field tìm kiếm. Truyền size, và: 16 ở sm, md và lg, 20 ở xl.",
-    "trailingIcon": "Icon Tabler trang trí sau văn bản, chẳng hạn ổ khóa trên một giá trị readonly. Cùng quy tắc size với leadingIcon. Không dành cho button: button xóa hoặc hiện mật khẩu được lên kế hoạch thành prop riêng.",
+    "trailingIcon": "Icon Tabler trang trí sau văn bản, chẳng hạn ổ khóa trên một giá trị readonly. Cùng quy tắc size với leadingIcon. Không dành cho nút: dùng clearable, showPasswordToggle hoặc một InputGroupButton.",
     "leadingText": "Văn bản cố định gắn vào đầu field, chẳng hạn https://, một tên miền hoặc đơn vị tiền. Vẽ thành một đoạn nền lõm, tách khỏi giá trị bằng một đường kẻ; input được mô tả bởi nó, nên trình đọc màn hình đọc nó cùng field.",
-    "trailingText": "Văn bản cố định gắn vào cuối field, chẳng hạn đơn vị (kg, %) hoặc tên miền (.com). Cùng kiểu và cách đọc với leadingText."
+    "trailingText": "Văn bản cố định gắn vào cuối field, chẳng hạn đơn vị (kg, %) hoặc tên miền (.com). Cùng kiểu và cách đọc với leadingText.",
+    "invalid": "Đặt aria-invalid, để viền chuyển sang màu danger. Ghép với văn bản lỗi màu color-text-danger nối qua aria-describedby.",
+    "clearable": "Một nút xóa ở cuối khi field có giá trị. Nút làm trống field, gọi onClear và trả focus về input. Trong field tìm kiếm, Escape cũng xóa.",
+    "onClear": "Được gọi sau khi nút xóa, hoặc Escape trong field tìm kiếm, làm trống field. onChange chạy trước, nên giá trị được kiểm soát đã trống.",
+    "clearLabel": "Tên của nút xóa, chẳng hạn Clear search, cho trang dịch sang ngôn ngữ khác.",
+    "showPasswordToggle": "Chỉ với type password: một nút bật tắt ở cuối hiện mật khẩu dạng văn bản. Tên của nút giữ nguyên và aria-pressed cho biết mật khẩu có đang hiện không.",
+    "showPasswordLabel": "Tên của nút hiện mật khẩu, cho trang dịch sang ngôn ngữ khác.",
+    "loading": "Một Spinner nhỏ ở cuối khi giá trị đang được kiểm tra hoặc tìm. Đặt aria-busy trên input; field vẫn sửa được.",
+    "loadingLabel": "Điều spinner nói với trình đọc màn hình, chẳng hạn Checking name."
   },
   "slots": {
     "value": "Giá trị văn bản controlled hoặc uncontrolled."
@@ -20,7 +28,9 @@
     "placeholder": "Văn bản gợi ý hiện khi giá trị trống. Tô bằng text-secondary, nên đạt 4.5:1 trên nền nổi.",
     "group": "Hộp field khi có icon hoặc văn bản cố định: một wrapper cùng nền, border, radius và chiều cao với input đứng một mình. Hiện trạng thái focus, kiểu disabled và viền danger của input thông qua :has(). className nằm ở đây.",
     "groupIcon": "Icon phía trước hoặc phía sau bên trong group. 16px ở sm, md và lg, 20px ở xl (DESIGN.md 9.1). Mang tính trang trí.",
-    "addon": "Đoạn leadingText hoặc trailingText: nền lõm, text-secondary, một đường border-border ở phía hướng về giá trị, sát hai mép của group."
+    "addon": "Đoạn leadingText hoặc trailingText: nền lõm, text-secondary, một đường border-border ở phía hướng về giá trị, sát hai mép của group.",
+    "groupButton": "Một nút xóa, nút hiện mật khẩu hoặc một InputGroupButton trong group: nút ghost 24px trên radius-inner với vùng bấm ::before bằng size-target-min. Icon 16px, 20px ở xl.",
+    "groupAddon": "InputGroupAddon: một control thật hoặc một gợi ý như Kbd cạnh input trong một InputGroup. Không bị ẩn khỏi trình đọc màn hình."
   },
   "guidelines": {
     "do": [
@@ -52,6 +62,10 @@
       {
         "keys": "Any printable key",
         "action": "Chèn văn bản tại con nháy."
+      },
+      {
+        "keys": "Escape",
+        "action": "Trong field tìm kiếm có clearable, xóa giá trị và giữ focus."
       }
     ],
     "notes": [
@@ -61,7 +75,9 @@
       "Không hợp lệ dùng aria-invalid=\"true\" cùng văn bản lỗi nhìn thấy bằng color-text-danger liên kết với aria-describedby.",
       "font-size-input là 14px với chuột và 16px trên cảm ứng để iOS Safari không phóng to trang khi focus.",
       "leadingIcon và trailingIcon mang tính trang trí (aria-hidden). Label và văn bản mang ý nghĩa, nên trình đọc màn hình nghe cùng một field dù có hay không có chúng.",
-      "Một lần nhấn lên icon hoặc padding của group đưa focus vào input, giống nhấn lên chính field."
+      "Một lần nhấn lên icon hoặc padding của group đưa focus vào input, giống nhấn lên chính field.",
+      "Nút xóa, nút hiện mật khẩu và InputGroupButton là nút thật trong thứ tự tab sau input, mỗi nút có tên. Nút hiện mật khẩu giữ tên và báo trạng thái bằng aria-pressed.",
+      "loading đặt aria-busy trên input và Spinner có role status với label riêng, nên việc chờ được đọc lên."
     ]
   },
   "examples": [
@@ -84,6 +100,18 @@
     },
     {
       "title": "Không hợp lệ"
+    },
+    {
+      "title": "Clear tìm kiếm"
+    },
+    {
+      "title": "Hiện mật khẩu"
+    },
+    {
+      "title": "Đang tải"
+    },
+    {
+      "title": "Input group"
     }
   ],
   "usage": {
