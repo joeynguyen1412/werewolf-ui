@@ -310,6 +310,8 @@ describe("Select P2 props", () => {
     expect(markup).toContain("[&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4")
     expect(trigger({ size: "xl", leadingIcon: <svg /> })).toContain("[&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-5")
     expect(trigger({})).not.toContain("select-leading-icon")
+    expect(trigger({ size: "sm", leadingIcon: <svg /> })).toContain("gap-xs")
+    expect(trigger({ size: "md", leadingIcon: <svg /> })).toMatch(/flex-1 items-center gap-sm/)
   })
 
   test("spec documents position, side and align on SelectContent", () => {

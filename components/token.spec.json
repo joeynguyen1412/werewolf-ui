@@ -61,7 +61,7 @@
     "disabled": {
       "type": "boolean",
       "default": false,
-      "description": "The value stays but can no longer be removed: hides the remove button and sets data-disabled. The pill keeps its look."
+      "description": "The value stays but can no longer be removed: hides the remove button, sets data-disabled and aria-disabled, and draws the pill in background-disabled and text-disabled."
     }
   },
   "slots": {

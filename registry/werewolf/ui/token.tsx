@@ -38,6 +38,9 @@ const tokenCva = cva(
 
 const tokenVariants = (...args: Parameters<typeof tokenCva>) => cn(tokenCva(...args))
 
+// disabled swaps the hue pair for the disabled tokens, so a locked value reads differently from one without onRemove.
+const tokenDisabledClassName = "bg-background-disabled text-text-disabled [&_svg]:text-icon-disabled"
+
 // The swatch sits on the soft fill, so it gets a strong border to stay visible when its color is close to the fill.
 const tokenSwatchClassName = "size-3 shrink-0 rounded-full border border-border-strong"
 
@@ -84,7 +87,8 @@ function Token({ className, color = "pink", swatch, avatar, disabled, onRemove, 
       data-slot="token"
       data-color={color}
       data-disabled={disabled ? "" : undefined}
-      className={cn(tokenVariants({ color }), className)}
+      aria-disabled={disabled || undefined}
+      className={cn(tokenVariants({ color }), disabled && tokenDisabledClassName, className)}
       {...props}
     >
       {avatar && (
@@ -110,4 +114,4 @@ function Token({ className, color = "pink", swatch, avatar, disabled, onRemove, 
   )
 }
 
-export { Token, tokenVariants, tokenAvatarClassName, tokenRemoveClassName, tokenSwatchClassName, type TokenProps }
+export { Token, tokenVariants, tokenDisabledClassName, tokenAvatarClassName, tokenRemoveClassName, tokenSwatchClassName, type TokenProps }

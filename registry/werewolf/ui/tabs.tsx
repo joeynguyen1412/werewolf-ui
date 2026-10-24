@@ -125,7 +125,7 @@ const tabsTriggerVariants = cva(
 // shadow, and the mark is a single empty box, so the cost is small.
 const tabsIndicatorVariants = cva(
   [
-    "pointer-events-none absolute left-0",
+    "pointer-events-none absolute",
     "motion-safe:transition-[translate,width,height] duration-medium ease-standard",
   ],
   {
@@ -142,8 +142,11 @@ const tabsIndicatorVariants = cva(
   }
 )
 
-// Vertical underline: the 2px bar on the list's end border, as tall as the selected tab.
-const tabsIndicatorVerticalClassName = "top-0 bottom-auto left-auto -right-px h-auto w-0.5 rtl:right-auto rtl:-left-px"
+// Horizontal bars start at the physical left: the measured offset is a translate-x from there.
+const tabsIndicatorHorizontalClassName = "left-0"
+
+// Vertical underline: the 2px bar on the list's end border (logical, so RTL needs no override), as tall as the tab.
+const tabsIndicatorVerticalClassName = "top-0 bottom-auto -end-px h-auto w-0.5"
 
 // A newly shown panel fades in over duration-fast. pending: the next tab is still loading. The panel on screen stays
 // (never blanked), dims to opacity-pending with duration-medium, and is marked aria-busy; a polite status next to it
@@ -266,7 +269,7 @@ function TabsList({ className, variant = "underline", size = "md", fullWidth = f
           <span
             data-slot="tabs-indicator"
             aria-hidden="true"
-            className={cn(tabsIndicatorVariants({ variant: context.variant }), verticalBar && tabsIndicatorVerticalClassName)}
+            className={cn(tabsIndicatorVariants({ variant: context.variant }), verticalBar ? tabsIndicatorVerticalClassName : tabsIndicatorHorizontalClassName)}
             style={{
               translate: `${verticalBar ? 0 : box.x}px ${segmented || verticalBar ? box.y : 0}px`,
               width: verticalBar ? undefined : box.width,

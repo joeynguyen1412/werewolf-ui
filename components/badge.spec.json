@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "badge",
   "title": "Badge",
-  "description": "A short label for a status or a category. It uses a soft fill, or an outline when it should stay quiet. It never uses a solid hue. Solids with text-on-<hue> are for Avatar.",
+  "description": "A short label for a status or a category. It uses a soft fill, or an outline when it should stay quiet. Its fill is never a solid hue; a solid appears only as the small decorative dot. Solid fills with text-on-<hue> are for Avatar.",
   "status": "draft",
   "element": "span",
   "a11y": {
@@ -40,7 +40,7 @@
         "pink"
       ],
       "default": "default",
-      "description": "default is a neutral gray label. accent uses the muted accent. outline has no fill, only a thin border. destructive, success, warning and info show a status. red, orange, yellow, green, teal, blue, purple and pink mark a category. Every filled variant pairs the soft background with its matching text color, never the solid."
+      "description": "default is a neutral gray label. accent uses the muted accent. outline has no fill, only a thin border. destructive, success, warning and info show a status. red, orange, yellow, green, teal, blue, purple and pink mark a category. Every filled variant pairs the soft background with its matching text color; the fill is never the solid (the dot is the only solid)."
     },
     "size": {
       "type": "enum",

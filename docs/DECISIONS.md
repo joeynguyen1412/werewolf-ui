@@ -1355,5 +1355,7 @@ Joey asked for a group avatar that is not stacked, secondary text for typing, an
 - Select trigger `leadingIcon` (16px, 20px in xl, aria-hidden) and `invalid` (aria-invalid). Content `position`, `side`, `align` documented only.
 - Tabs `orientation="vertical"`: the list stacks at the start, the underline bar moves to the end edge. `activationMode` documented. A count example uses `Badge size="sm"`.
 - Badge `dot` uses the hue's solid (the only solid in a badge); `size` `sm` is 20px with px-xs.
-- Token `disabled` hides the remove button and keeps the look.
+- Token `disabled` hides the remove button, sets `aria-disabled` and draws the pill in `background-disabled` / `text-disabled`, after the design audit: keeping the look made it impossible to tell from a token with no `onRemove`.
+- Select `leadingIcon` uses `gap-xs` in sm and `gap-sm` from md up. The vertical Tabs bar is placed with logical `-end-px`, so RTL needs no override.
+- Badge dot contrast, logged after the design audit: the dot is decorative (aria-hidden, the label carries the meaning), so it is not held to 3:1. Against its soft fill in light mode it is under 3:1 for yellow and warning (2.61), orange (2.87), teal (2.92), green and success (2.93) and pink (2.94); in dark mode every hue is 3.40 or more. Kept as is; a stronger dot would need a token change.
 - Not done: Select item `leadingIcon`/`description` (open question 6) and overflow scroll on the underline tab row (clipping the focus ring needs a design call).

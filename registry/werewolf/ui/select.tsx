@@ -81,7 +81,9 @@ function SelectValue({ className, ...props }: React.ComponentProps<typeof Select
 }
 
 // The leading icon sits with the value on the start side: 16px in sm, md and lg, 20px in xl, like Input.
-const selectLeadingClassName = "flex min-w-0 flex-1 items-center gap-sm"
+// gap-xs between icon and value in sm, gap-sm from md up (DESIGN.md icon gaps).
+const selectLeadingClassName = "flex min-w-0 flex-1 items-center"
+const selectLeadingGaps = { sm: "gap-xs", md: "gap-sm", lg: "gap-sm", xl: "gap-sm" } as const
 const selectLeadingIconSizes = {
   sm: "[&_svg:not([class*='size-'])]:size-4",
   md: "[&_svg:not([class*='size-'])]:size-4",
@@ -115,7 +117,7 @@ function SelectTrigger({
       aria-invalid={invalid ? true : ariaInvalid}
     >
       {leadingIcon ? (
-        <span className={selectLeadingClassName}>
+        <span className={cn(selectLeadingClassName, selectLeadingGaps[size ?? "md"])}>
           <span
             data-slot="select-leading-icon"
             aria-hidden="true"

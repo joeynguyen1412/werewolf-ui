@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 // Markup and token bindings, then keyboard behavior in jsdom. Checklist: WAI-ARIA APG tabs pattern, automatic activation.
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -467,6 +469,13 @@ describe("Tabs indicator", () => {
 })
 
 describe("Tabs P2 props", () => {
+  test("the vertical bar sits on the logical end edge, with no physical left or right", () => {
+    const src = readFileSync(join(process.cwd(), "../../registry/werewolf/ui/tabs.tsx"), "utf8")
+    const line = src.split("\n").find((l: string) => l.startsWith("const tabsIndicatorVerticalClassName"))!
+    expect(line).toContain("-end-px")
+    expect(line).not.toMatch(/right-|left-|rtl:/)
+  })
+
   const vertical = (variant: Variant) =>
     renderToStaticMarkup(
       <Tabs defaultValue="a" orientation="vertical">
