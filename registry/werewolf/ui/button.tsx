@@ -1,5 +1,6 @@
 import * as React from "react"
 import { Slot, Slottable } from "@radix-ui/react-slot"
+import { IconLoader2 } from "@tabler/icons-react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -87,28 +88,10 @@ const buttonVariants = cva(
 // One Tabler icon per side, sized by the button (16px up to lg, 20px in xl). Spinner sizes follow the icon.
 const SPINNER_SIZE = { sm: 16, md: 16, lg: 16, xl: 20 } as const
 
-// The Spinner arc drawn inline, so Button keeps no registry dependency beyond utils and tokens (the dependency
-// ceiling). It takes the label color, holds still under reduced motion and is named in visually hidden text.
-function ButtonSpinner({ size, label }: { size: number; label: string }) {
-  return (
-    <span role="status" data-slot="button-spinner" className="inline-flex shrink-0 items-center justify-center">
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        className="motion-safe:animate-spin"
-      >
-        <path d="M12 3a9 9 0 1 0 9 9" />
-      </svg>
-      <span className="sr-only">{label}</span>
-    </span>
-  )
+// The same Tabler IconLoader2 as Input's spinner. It takes the label color and holds still under reduced motion. It
+// is decorative: aria-busy on the button carries the wait, and the button keeps its own name.
+function ButtonSpinner({ size }: { size: number }) {
+  return <IconLoader2 data-slot="button-spinner" size={size} aria-hidden="true" className="shrink-0 motion-safe:animate-spin" />
 }
 
 // An icon-only button has no visible text, so it must carry its name in aria-label.
@@ -121,9 +104,9 @@ type ButtonProps = React.ComponentProps<"button"> &
     leadingIcon?: React.ReactNode
     /** Icon after the label, such as an arrow or a caret. */
     trailingIcon?: React.ReactNode
-    /** Work in progress: a spinner takes the leading icon's place, aria-busy is set and presses are ignored. */
+    /** Work in progress: a spinner takes the leading icon's place; aria-busy and aria-disabled are set and presses are ignored. */
     loading?: boolean
-    /** Label while loading, such as "Saving". Without it the label stays and the spinner is named "Loading". */
+    /** Visible label while loading, such as "Saving". The accessible name stays the original label. */
     loadingText?: string
   } & (
     | { iconOnly?: false }
@@ -150,19 +133,27 @@ function Button({
   ...props
 }: ButtonProps) {
   const s = size ?? "md"
-  const spinner = loading ? (
-    <ButtonSpinner size={SPINNER_SIZE[s]} label={loadingText ?? "Loading"} />
-  ) : null
-  // Without a leading icon (or on an icon-only button) the spinner sits over the hidden content, so the width holds.
+  const spinner = loading ? <ButtonSpinner size={SPINNER_SIZE[s]} /> : null
+  // Without a leading icon (or on an icon-only button) the spinner sits over the label drawn in transparent text, so the width holds.
+  // Transparent text (not invisible) keeps the label in the accessibility tree, so the name never changes while loading.
   const overlaySpinner = loading && (iconOnly || !leadingIcon) && !loadingText
-  const label = loading && loadingText ? loadingText : children
+  // loadingText is shown but hidden from screen readers; the original label stays as visually hidden text.
+  const label =
+    loading && loadingText ? (
+      <>
+        <span aria-hidden="true">{loadingText}</span>
+        <span className="sr-only">{children}</span>
+      </>
+    ) : (
+      children
+    )
   const content = (
     <>
       {loading && !overlaySpinner ? spinner : leadingIcon}
       {overlaySpinner ? (
         <>
-          <span className="contents invisible">{label}</span>
-          <span data-slot="button-loading" className="absolute inset-0 flex items-center justify-center">
+          <span className="contents text-transparent [&_svg]:opacity-0">{label}</span>
+          <span data-slot="button-loading" aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
             {spinner}
           </span>
         </>
@@ -178,26 +169,27 @@ function Button({
     "data-size": s,
     "data-icon-only": iconOnly || undefined,
     "data-loading": loading || undefined,
+    // Loading is aria-disabled, not disabled: focus stays and the button stays in the tab order, while the
+    // aria-disabled look and pointer-events-none stop the mouse. No click handler is attached while loading, and a
+    // plain button is forced to type="button", so Enter or Space neither runs the action again nor submits the form.
+    // No JS guard, so Button needs no "use client" and still renders in Server Components.
     "aria-busy": loading || undefined,
+    "aria-disabled": loading || undefined,
     // A plain <button> defaults to type="button" so it never submits a form by accident.
-    type: asChild ? type : (type ?? "button"),
+    type: asChild ? type : loading ? "button" : (type ?? "button"),
     className: cn(buttonVariants({ variant, size: s, iconOnly, fullWidth }), loading && "pointer-events-none", className),
-    // Loading keeps focus on the button (it is not disabled) but ignores presses, so the action never runs twice.
-    // The guard is only attached while loading, so a server-rendered Button passes no handler.
-    onClick: loading
-      ? (event: React.MouseEvent<HTMLButtonElement>) => {
-          event.preventDefault()
-        }
-      : onClick,
     ...props,
+    onClick: loading ? undefined : onClick,
   }
 
-  // With asChild the child element is the root and the icons go inside it. Loading needs a real button.
+  // With asChild the child element is the root and the icons go inside it. While loading, the spinner takes the
+  // leading icon's place; the child keeps its own label.
   if (asChild) {
-    if (!leadingIcon && !trailingIcon) return <Slot {...rootProps}>{children}</Slot>
+    const lead = loading ? spinner : leadingIcon
+    if (!lead && !trailingIcon) return <Slot {...rootProps}>{children}</Slot>
     return (
       <Slot {...rootProps}>
-        {leadingIcon}
+        {lead}
         <Slottable>{children}</Slottable>
         {trailingIcon}
       </Slot>

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest"
+import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 
 import spec from "../../../components/button.spec.json"
@@ -206,21 +207,42 @@ describe("Button P2 props", () => {
     expect(out.indexOf("Next")).toBeLessThan(out.indexOf("trail"))
   })
 
-  test("loading swaps the leading icon for a spinner, sets aria-busy and shows loadingText", () => {
+  test("loading swaps the leading icon for a spinner, shows loadingText and keeps the original name", () => {
     const out = html(<Button loading loadingText="Saving" leadingIcon={<i data-x="lead" />}>Save</Button>)
     expect(out).toContain('aria-busy="true"')
+    expect(out).toContain('aria-disabled="true"')
     expect(out).toContain('data-slot="button-spinner"')
     expect(out).not.toContain("lead")
-    expect(out).toContain("Saving")
-    expect(out).not.toContain(">Save<")
+    expect(out).toContain('<span aria-hidden="true">Saving</span>')
+    expect(out).toContain('<span class="sr-only">Save</span>')
     expect(out).not.toMatch(/ disabled=/)
+    expect(out).not.toContain('role="status"')
   })
 
-  test("loading without an icon keeps the label (hidden) under the spinner, so the width holds", () => {
+  test("loading without an icon keeps the label (transparent, still named) under the spinner, so the width holds", () => {
     const out = html(<Button loading>Refresh</Button>)
     expect(out).toContain('data-slot="button-loading"')
-    expect(out).toContain("invisible")
+    expect(out).toContain("text-transparent")
+    expect(out).not.toContain("invisible")
     expect(out).toContain("Refresh")
+  })
+
+  test("loading is server safe: no click handler, never a submit, IconLoader2 spinner", () => {
+    const calls: string[] = []
+    const el = Button({ loading: true, type: "submit", onClick: () => calls.push("x"), children: "Pay" }) as React.ReactElement<Record<string, unknown>>
+    expect(el.props.onClick).toBeUndefined()
+    expect(el.props.type).toBe("button")
+    const idle = Button({ onClick: () => calls.push("x"), children: "Pay" }) as React.ReactElement<Record<string, unknown>>
+    expect(typeof idle.props.onClick).toBe("function")
+    expect(html(<Button loading>Pay</Button>)).toContain("tabler-icon-loader-2")
+  })
+
+  test("asChild with loading puts the spinner inside the child", () => {
+    const out = html(<Button asChild loading leadingIcon={<i data-x="lead" />}><a href="/x">Docs</a></Button>)
+    expect(out).toMatch(/^<a /)
+    expect(out).toContain('data-slot="button-spinner"')
+    expect(out).toContain('aria-disabled="true"')
+    expect(out).not.toContain("lead")
   })
 
   test("asChild keeps the child as root with icons inside", () => {

@@ -12,8 +12,8 @@
     "fullWidth": "Lấp đầy chiều rộng của vùng chứa, chẳng hạn hành động chính ở cuối một form trên di động.",
     "leadingIcon": "Icon Tabler trước label. Đây là cách đặt icon vào nút: loading đổi nó thành spinner. Truyền size 16 ở sm, md và lg, 20 ở xl, và aria-hidden.",
     "trailingIcon": "Icon Tabler sau label, chẳng hạn mũi tên cho bước tiếp theo. Cùng quy tắc size với leadingIcon.",
-    "loading": "Đang xử lý sau khi bấm. Spinner thế chỗ leadingIcon, hoặc nằm trên label đã ẩn để giữ chiều rộng. Đặt aria-busy và bỏ qua lượt bấm; nút giữ focus và vẫn trong thứ tự tab. Cần nút thật, không dùng asChild.",
-    "loadingText": "Label khi đang tải, chẳng hạn Saving. Nó cũng là tên của spinner. Không có nó, label giữ nguyên và spinner có tên Loading."
+    "loading": "Đang xử lý sau khi bấm. Spinner thế chỗ leadingIcon, hoặc nằm trên label đã ẩn để giữ chiều rộng. Đặt aria-busy và aria-disabled, bỏ click handler và ép type button, nên lượt bấm và Enter bị bỏ qua mà không cần code client; nút giữ focus, vẫn trong thứ tự tab và giữ tên. Với asChild, spinner thế chỗ leading icon bên trong phần tử con, nhưng link vẫn theo Enter, nên hãy dùng nút thật.",
+    "loadingText": "Label hiển thị khi đang tải, chẳng hạn Saving. Trình đọc màn hình vẫn giữ label gốc làm tên. Không có nó, label giữ nguyên dưới spinner."
   },
   "slots": {
     "label": "Động từ hoặc cụm động từ ngắn, sentence case: Lưu, Xóa dự án.",
@@ -66,7 +66,7 @@
       "Button chỉ có icon cần một aria-label. Với iconOnly, type bắt buộc nó, nên code không biên dịch nếu thiếu.",
       "Pressed co button về scale-pressed. Dưới prefers-reduced-motion nó không di chuyển; overlay pressed vẫn hiện.",
       "Các variant glossy giữ nhãn ở 4.5:1 trở lên trên toàn bộ lớp sáng, lúc nghỉ, khi hover và khi pressed: bộ sinh theme tính các lớp gloss cho việc này và làm build thất bại nếu không đạt.",
-      "loading đặt aria-busy và Spinner có role status, nên việc chờ được đọc lên. Nút không bị disabled khi đang tải, nên focus không nhảy đi."
+      "loading đặt aria-busy và aria-disabled. Spinner chỉ để trang trí và nút giữ tên của nó, kể cả với loadingText. Nút không bị disabled khi đang tải, nên focus không nhảy đi; nút mang giao diện aria-disabled, và spinner là dấu hiệu đang xử lý."
     ]
   },
   "examples": [

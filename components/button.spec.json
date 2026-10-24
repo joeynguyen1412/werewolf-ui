@@ -24,7 +24,7 @@
       "An icon-only button needs an aria-label. With iconOnly the type requires it, so the code does not compile without one.",
       "Pressed scales the button to scale-pressed. Under prefers-reduced-motion it does not move; the pressed overlay still shows.",
       "The glossy variants keep the label at 4.5:1 or more over the whole sheen, at rest, hovered and pressed: the theme generator solves the gloss layers for it and fails the build otherwise.",
-      "loading sets aria-busy and the Spinner has role status, so the wait is announced. The button is not disabled while loading, so focus does not jump away."
+      "loading sets aria-busy and aria-disabled. The spinner is decorative and the button keeps its own accessible name, also with loadingText. The button is not disabled while loading, so focus does not jump away; it takes the aria-disabled look, and the spinner is the cue that work is running."
     ]
   },
   "anatomy": {
@@ -95,11 +95,11 @@
     "loading": {
       "type": "boolean",
       "default": false,
-      "description": "Work in progress after a press. A Spinner takes the place of leadingIcon, or sits over the hidden label so the width holds. Sets aria-busy and ignores presses; the button keeps focus and stays in the tab order. Needs a real button, not asChild."
+      "description": "Work in progress after a press. A Spinner takes the place of leadingIcon, or sits over the hidden label so the width holds. Sets aria-busy and aria-disabled, drops the click handler and forces type button, so presses and Enter are ignored with no client code; the button keeps focus, stays in the tab order and keeps its name. With asChild the spinner takes the leading icon's place inside the child, but a link still follows Enter, so prefer a real button."
     },
     "loadingText": {
       "type": "string",
-      "description": "Label while loading, such as Saving. It also names the spinner. Without it the label stays and the spinner is named Loading."
+      "description": "Visible label while loading, such as Saving. Screen readers keep the original label as the name. Without it the label stays under the spinner."
     }
   },
   "slots": {
