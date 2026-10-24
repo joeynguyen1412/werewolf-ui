@@ -1,0 +1,156 @@
+import type { Lang } from "@/lib/i18n"
+import { components } from "@/lib/nav"
+import { CLI_VERSION } from "./release"
+import type { Doc, Translated } from "./types"
+
+const en = (count: number) => ({
+  title: "Introduction",
+  description: "What Werewolf is, what is in it, and how these docs are organized.",
+  intro:
+    "Werewolf is a design system for building UI with AI coding agents. It gives your agent tokens, components and written rules, so screen 10 follows the same design as screen 1.",
+  get: {
+    title: "What you get",
+    items: [
+      "**Tokens**: color, size, radius, spacing, type and motion by role, generated for dark and light mode from three choices. Every theme passes contrast checks before it builds.",
+      `**Components**: ${count} React components on Tailwind CSS v4, copied into your project as source you own. Browse them on [Components](/components).`,
+      "**CLI**: `npx werewolf-ui` sets up tokens and agent rules, adds components, changes the theme, checks styling and exports tokens.",
+      "**Agent rules**: the [design skill](/docs/design-skill) plus rule files for Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI, Cline and any agent that reads `AGENTS.md`.",
+      "**MCP server**: five read-only tools that let your agent look up components, tokens and rules offline.",
+      "**Docs for agents**: a Markdown version of every page and [llms.txt](/llms.txt).",
+    ],
+  },
+  how: {
+    title: "How it works",
+    steps: [
+      {
+        title: "One seed",
+        text: "`tokens/seed.json` holds three choices: accent color, gray tint and radius. The theme generator turns them into every token for both modes and refuses a theme that fails contrast.",
+      },
+      {
+        title: "Tokens by role",
+        text: "Components use token classes such as `bg-background-surface` and `text-text-secondary`, never raw colors. Change the seed and every component follows.",
+      },
+      {
+        title: "Rules for your agent",
+        text: "The design skill tells your agent which token, size and spacing to pick. `npx werewolf-ui lint` catches what slips through.",
+      },
+    ],
+  },
+  platforms: {
+    title: "Platforms",
+    text: "Components need React 19 and Tailwind CSS v4, in Next.js (app router) or Vite. Tokens also export to CSS, JSON, SwiftUI and Compose. Native components are planned for v2.",
+  },
+  status: {
+    title: "Alpha status",
+    text: `The CLI is published on npm as \`werewolf-ui@${CLI_VERSION}\`. Component APIs are drafts and can change between alpha releases; each component page shows its spec status. The [changelog](/docs/changelog) lists what changed.`,
+  },
+  pro: {
+    title: "Free and Pro",
+    text: "Tokens, components, the CLI and the MCP server are free under the MIT license. Pro is in pre-sale: whole screens and large agent components, bought once on the [Pro page](/pricing), with installation opening in January 2027. Docs and Pro share one sign-in: sign in on the Pro page with your email and a 6-digit code, and the header shows your account on every page.",
+  },
+  map: {
+    title: "How these docs are organized",
+    head: ["Section", "Pages"],
+    rows: [
+      ["Get started", "[Introduction](/docs/introduction), [Installation](/docs/installation), [Design skill](/docs/design-skill)"],
+      ["Guides", "[Using components](/docs/usage), [Theming](/docs/theming), [AI agents and MCP](/docs/agents), [Accessibility](/docs/accessibility)"],
+      ["Foundations", "[Colors](/docs/foundations/colors), [Typography](/docs/typography), [Iconography](/docs/iconography), [Tokens](/docs/tokens)"],
+      ["Reference", "[CLI](/docs/cli), [Troubleshooting and FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)"],
+    ],
+    next: "New here? Start with [Installation](/docs/installation).",
+  },
+})
+
+const vi = (count: number): ReturnType<typeof en> => ({
+  title: "Giới thiệu",
+  description: "Werewolf là gì, gồm những gì, và tài liệu này được sắp xếp ra sao.",
+  intro:
+    "Werewolf là design system để dựng UI cùng agent code AI. Nó đưa cho agent token, component và luật viết sẵn, nên màn hình thứ 10 vẫn theo đúng thiết kế của màn hình đầu tiên.",
+  get: {
+    title: "Bạn có gì",
+    items: [
+      "**Token**: màu, kích thước, bo góc, khoảng cách, chữ và chuyển động theo vai trò, tạo cho cả chế độ tối và sáng từ ba lựa chọn. Mọi theme phải qua kiểm tra tương phản mới được build.",
+      `**Component**: ${count} component React trên Tailwind CSS v4, copy vào dự án dưới dạng mã nguồn của bạn. Xem tất cả ở [Component](/components).`,
+      "**CLI**: `npx werewolf-ui` cài token và luật cho agent, thêm component, đổi theme, kiểm tra style và xuất token.",
+      "**Luật cho agent**: [design skill](/docs/design-skill) cùng file luật cho Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI, Cline và mọi agent đọc `AGENTS.md`.",
+      "**MCP server**: năm công cụ chỉ đọc để agent tra component, token và luật, chạy offline.",
+      "**Tài liệu cho agent**: bản Markdown của mọi trang và [llms.txt](/llms.txt).",
+    ],
+  },
+  how: {
+    title: "Cách hoạt động",
+    steps: [
+      {
+        title: "Một seed",
+        text: "`tokens/seed.json` chứa ba lựa chọn: màu accent, độ ám xám và bo góc. Bộ tạo theme biến chúng thành mọi token cho cả hai chế độ, và từ chối theme không đạt tương phản.",
+      },
+      {
+        title: "Token theo vai trò",
+        text: "Component dùng class token như `bg-background-surface` và `text-text-secondary`, không bao giờ dùng màu thô. Đổi seed là mọi component đổi theo.",
+      },
+      {
+        title: "Luật cho agent",
+        text: "Design skill chỉ cho agent chọn token, kích thước và khoảng cách nào. `npx werewolf-ui lint` bắt những gì còn sót.",
+      },
+    ],
+  },
+  platforms: {
+    title: "Nền tảng",
+    text: "Component cần React 19 và Tailwind CSS v4, trong Next.js (app router) hoặc Vite. Token còn xuất được ra CSS, JSON, SwiftUI và Compose. Component native dự kiến có ở v2.",
+  },
+  status: {
+    title: "Trạng thái alpha",
+    text: `CLI đã có trên npm với tên \`werewolf-ui@${CLI_VERSION}\`. API của component vẫn là bản nháp và có thể đổi giữa các bản alpha; trang mỗi component ghi trạng thái spec của nó. [Changelog](/docs/changelog) liệt kê những gì đã thay đổi.`,
+  },
+  pro: {
+    title: "Miễn phí và Pro",
+    text: "Token, component, CLI và MCP server miễn phí theo giấy phép MIT. Pro đang mở bán trước: các màn hình hoàn chỉnh và component agent lớn, mua một lần trên [trang Pro](/pricing), mở cài đặt vào tháng 1 năm 2027. Docs và Pro dùng chung một lần đăng nhập: đăng nhập trên trang Pro bằng email và mã 6 số, header sẽ hiện tài khoản của bạn trên mọi trang.",
+  },
+  map: {
+    title: "Tài liệu được sắp xếp thế nào",
+    head: ["Mục", "Trang"],
+    rows: [
+      ["Bắt đầu", "[Giới thiệu](/docs/introduction), [Cài đặt](/docs/installation), [Design skill](/docs/design-skill)"],
+      ["Hướng dẫn", "[Dùng component](/docs/usage), [Theme](/docs/theming), [AI agent và MCP](/docs/agents), [Khả năng tiếp cận](/docs/accessibility)"],
+      ["Nền tảng", "[Màu sắc](/docs/foundations/colors), [Kiểu chữ](/docs/typography), [Icon](/docs/iconography), [Token](/docs/tokens)"],
+      ["Tra cứu", "[CLI](/docs/cli), [Xử lý sự cố và FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)"],
+    ],
+    next: "Mới bắt đầu? Đọc [Cài đặt](/docs/installation) trước.",
+  },
+})
+
+const copy: Translated<typeof en> = { en, vi }
+
+export function introductionDoc(lang: Lang): Doc {
+  const c = copy[lang](components.length)
+  return {
+    path: "/docs/introduction",
+    title: c.title,
+    description: c.description,
+    intro: c.intro,
+    sections: [
+      { id: "what-you-get", title: c.get.title, blocks: [{ type: "list", items: c.get.items }] },
+      {
+        id: "how-it-works",
+        title: c.how.title,
+        blocks: [
+          {
+            type: "steps",
+            items: c.how.steps.map((s) => ({ title: s.title, blocks: [{ type: "p" as const, text: s.text }] })),
+          },
+        ],
+      },
+      { id: "platforms", title: c.platforms.title, blocks: [{ type: "p", text: c.platforms.text }] },
+      { id: "alpha", title: c.status.title, blocks: [{ type: "p", text: c.status.text }] },
+      { id: "free-and-pro", title: c.pro.title, blocks: [{ type: "p", text: c.pro.text }] },
+      {
+        id: "docs-map",
+        title: c.map.title,
+        blocks: [
+          { type: "table", head: c.map.head, rows: c.map.rows },
+          { type: "p", text: c.map.next },
+        ],
+      },
+    ],
+  }
+}

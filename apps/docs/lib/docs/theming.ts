@@ -1,0 +1,167 @@
+import { RADIUS_PRESET_NAMES, radiusScale } from "@werewolf-ui/tokens/radius"
+
+import type { Lang } from "@/lib/i18n"
+import { DEFAULT_SEED } from "@/lib/theme-defaults"
+import type { Doc, Translated } from "./types"
+
+const SEED_EXAMPLE = `{
+  "seed": {
+    "accent": { "$type": "color", "$value": "${DEFAULT_SEED.accent}" },
+    "gray-tint": { "$type": "number", "$value": ${DEFAULT_SEED["gray-tint"]} },
+    "radius-base": { "$type": "string", "$value": "${DEFAULT_SEED["radius-base"]}" }
+  }
+}`
+
+const THEME_COMMANDS = `npx werewolf-ui theme --accent "<hex>"
+npx werewolf-ui theme --gray-tint 0.25 --radius-base round
+npx werewolf-ui theme --radius-base 6px`
+
+const EXPORT_COMMANDS = `npx werewolf-ui tokens build --out exported-tokens
+npx werewolf-ui tokens build --platform ios --out exported-tokens
+npx werewolf-ui tokens build --platform android --out exported-tokens`
+
+const px = (value: string) => (value === "9999px" ? "full" : value)
+const radiusRows = () =>
+  RADIUS_PRESET_NAMES.map((name) => {
+    const r = radiusScale(name)
+    return [`\`${name}\``, px(r.inner), px(r.element), px(r.container), px(r.page)]
+  })
+
+const en = {
+  title: "Theming",
+  description: "Change the accent, gray tint and radius, switch modes, and export tokens to other platforms.",
+  intro:
+    "A theme is three choices in one seed file. The generator derives every color, radius and focus ring for dark and light mode from them, so you never override tokens one by one.",
+  seed: {
+    title: "The seed",
+    text: "`npx werewolf-ui init` creates `tokens/seed.json` with the defaults below. Only the theme command changes it after that.",
+    head: ["Choice", "Values", "What it changes", "Default"],
+    rows: [
+      ["`accent`", "A 3 or 6 digit hex", "The accent tokens, the focus ring, and the hue of the grays when gray tint is above 0", `\`${DEFAULT_SEED.accent}\``],
+      ["`gray-tint`", "0 to 1", "How much of the accent hue the neutral backgrounds, text, icons and borders take", `\`${DEFAULT_SEED["gray-tint"]}\``],
+      ["`radius-base`", "`sharp`, `default`, `round`, `pill`, or a px value", "Every corner radius", `\`${DEFAULT_SEED["radius-base"]}\``],
+    ],
+  },
+  preview: {
+    title: "Preview on this site",
+    text: "Open the Theme panel in the header and pick an accent, gray tint and radius. Every page of the docs, components included, updates live. Copy command gives you the matching theme command for your app.",
+  },
+  apply: {
+    title: "Apply it to your app",
+    text: "The theme command updates the seed and regenerates `styles/werewolf.css` together. Pass any of the three choices; omitted ones stay as they are. Both modes must pass every contrast check before anything is written, so a failed theme leaves the current one working.",
+    edited: "If you edited the generated stylesheet by hand, the command reports a conflict instead of overwriting it. Review the file, then pass its path to `--overwrite`.",
+  },
+  accent: {
+    title: "How the accent behaves",
+    text: `The accent is for primary actions, selection, links and focus, not for decoration or large fills. When an accent is too dark or too light to reach 3:1 on the page in one mode, the generator adjusts it for that mode. The default \`${DEFAULT_SEED.accent}\` stays exact in light mode and turns near white in dark mode, with text on it picked for contrast. Because the dark accent then equals the main text color, links are always underlined.`,
+  },
+  radius: {
+    title: "Radius presets",
+    text: "Each preset sets four steps. A px value `N` gives `N` for elements, `N + 4` for containers and `N + 8` for pages, with the inner step capped at 6px.",
+    head: ["Preset", "`radius-inner`", "`radius-element`", "`radius-container`", "`radius-page`"],
+  },
+  modes: {
+    title: "Dark and light mode",
+    text: "Dark is the default on `:root`. `data-theme=\"light\"` on any element switches it and everything inside it to light; `data-theme=\"dark\"` switches back. Remember the visitor's choice in your own app code.",
+  },
+  touch: {
+    title: "Touch sizes",
+    text: "The stylesheet ends with one `@media (pointer: coarse)` block that raises control heights, hit areas and input text on touch screens. It follows the input, not the screen width, so an iPad with a trackpad keeps mouse sizes. You do not need your own media queries for sizes.",
+  },
+  exportTokens: {
+    title: "Export tokens to other platforms",
+    text: "Export the tokens of an initialized app to a directory inside it. Every export writes `json/dark.json` and `json/light.json`, plus the files of one platform: `web/` (CSS and the Tailwind theme), `ios/` (SwiftUI) or `android/` (Compose). Run the command once per platform. Native files use the touch sizes and contain tokens only; native components are planned for v2.",
+  },
+  manual: {
+    title: "Without the CLI",
+    text: "In the Theme panel, Copy CSS or Download werewolf.css gives you the stylesheet for your choices; replace `styles/werewolf.css` with it. For the default theme only, [download tokens.css](/tokens.css). A stylesheet you replace by hand counts as your edit, so a later `theme` run asks for `--overwrite`.",
+  },
+}
+
+const vi: typeof en = {
+  title: "Theme",
+  description: "Đổi accent, độ ám xám và bo góc, chuyển chế độ, và xuất token sang nền tảng khác.",
+  intro:
+    "Một theme là ba lựa chọn trong một file seed. Bộ tạo theme suy ra mọi màu, bo góc và vòng focus cho chế độ tối và sáng từ đó, nên bạn không bao giờ phải ghi đè từng token.",
+  seed: {
+    title: "Seed",
+    text: "`npx werewolf-ui init` tạo `tokens/seed.json` với giá trị mặc định bên dưới. Sau đó chỉ lệnh theme thay đổi file này.",
+    head: ["Lựa chọn", "Giá trị", "Thay đổi gì", "Mặc định"],
+    rows: [
+      ["`accent`", "Mã hex 3 hoặc 6 ký tự", "Các token accent, vòng focus, và sắc độ của màu xám khi độ ám xám lớn hơn 0", `\`${DEFAULT_SEED.accent}\``],
+      ["`gray-tint`", "0 đến 1", "Mức sắc accent mà nền, chữ, icon và viền trung tính nhận vào", `\`${DEFAULT_SEED["gray-tint"]}\``],
+      ["`radius-base`", "`sharp`, `default`, `round`, `pill`, hoặc giá trị px", "Mọi bo góc", `\`${DEFAULT_SEED["radius-base"]}\``],
+    ],
+  },
+  preview: {
+    title: "Xem thử trên site này",
+    text: "Mở panel Giao diện trên header và chọn accent, độ ám xám và bo góc. Mọi trang docs, kể cả component, cập nhật ngay. Nút Copy lệnh cho bạn lệnh theme tương ứng để chạy trong app.",
+  },
+  apply: {
+    title: "Áp dụng vào app",
+    text: "Lệnh theme cập nhật seed và tạo lại `styles/werewolf.css` cùng lúc. Truyền lựa chọn nào cũng được; lựa chọn không truyền giữ nguyên. Cả hai chế độ phải qua mọi kiểm tra tương phản trước khi ghi, nên theme lỗi sẽ không làm hỏng theme hiện tại.",
+    edited: "Nếu bạn đã tự sửa stylesheet được tạo, lệnh sẽ báo xung đột thay vì ghi đè. Xem lại file, rồi truyền đường dẫn của nó vào `--overwrite`.",
+  },
+  accent: {
+    title: "Accent hoạt động thế nào",
+    text: `Accent dành cho hành động chính, lựa chọn, link và focus, không dùng để trang trí hay tô nền lớn. Khi accent quá tối hoặc quá sáng để đạt 3:1 trên nền trang ở một chế độ, bộ tạo theme chỉnh nó cho chế độ đó. Màu mặc định \`${DEFAULT_SEED.accent}\` giữ nguyên ở chế độ sáng và thành gần trắng ở chế độ tối, chữ trên nó được chọn theo độ tương phản. Vì accent tối lúc đó trùng màu chữ chính, link luôn có gạch chân.`,
+  },
+  radius: {
+    title: "Các mức bo góc",
+    text: "Mỗi mức đặt bốn bậc. Giá trị px `N` cho `N` với element, `N + 4` với container và `N + 8` với page, bậc inner tối đa 6px.",
+    head: ["Mức", "`radius-inner`", "`radius-element`", "`radius-container`", "`radius-page`"],
+  },
+  modes: {
+    title: "Chế độ tối và sáng",
+    text: "Mặc định là tối trên `:root`. `data-theme=\"light\"` trên một phần tử chuyển nó và mọi thứ bên trong sang sáng; `data-theme=\"dark\"` chuyển lại. Việc nhớ lựa chọn của người xem do code app của bạn đảm nhận.",
+  },
+  touch: {
+    title: "Kích thước cảm ứng",
+    text: "Stylesheet kết thúc bằng một khối `@media (pointer: coarse)` nâng chiều cao control, vùng chạm và cỡ chữ input trên màn hình cảm ứng. Nó theo thiết bị nhập, không theo chiều rộng màn hình, nên iPad dùng trackpad vẫn giữ kích thước chuột. Bạn không cần tự viết media query cho kích thước.",
+  },
+  exportTokens: {
+    title: "Xuất token sang nền tảng khác",
+    text: "Xuất token của app đã khởi tạo vào một thư mục bên trong app. Mỗi lần xuất ghi `json/dark.json` và `json/light.json`, cộng file của một nền tảng: `web/` (CSS và theme Tailwind), `ios/` (SwiftUI) hoặc `android/` (Compose). Chạy lệnh một lần cho mỗi nền tảng. File native dùng kích thước cảm ứng và chỉ chứa token; component native dự kiến có ở v2.",
+  },
+  manual: {
+    title: "Không dùng CLI",
+    text: "Trong panel Giao diện, Copy CSS hoặc Tải werewolf.css cho bạn stylesheet theo lựa chọn; thay `styles/werewolf.css` bằng file đó. Chỉ cần theme mặc định thì [tải tokens.css](/tokens.css). Stylesheet bạn tự thay được tính là chỉnh sửa của bạn, nên lần chạy `theme` sau sẽ cần `--overwrite`.",
+  },
+}
+
+const copy: Translated<typeof en> = { en, vi }
+
+export function themingDoc(lang: Lang): Doc {
+  const c = copy[lang]
+  return {
+    path: "/docs/theming",
+    title: c.title,
+    description: c.description,
+    intro: c.intro,
+    sections: [
+      { id: "seed", title: c.seed.title, blocks: [
+        { type: "p", text: c.seed.text },
+        { type: "table", head: c.seed.head, rows: c.seed.rows },
+        { type: "code", lang: "json", code: SEED_EXAMPLE },
+      ] },
+      { id: "preview", title: c.preview.title, blocks: [{ type: "p", text: c.preview.text }] },
+      { id: "apply", title: c.apply.title, blocks: [
+        { type: "p", text: c.apply.text },
+        { type: "code", lang: "bash", code: THEME_COMMANDS },
+        { type: "p", text: c.apply.edited },
+      ] },
+      { id: "accent", title: c.accent.title, blocks: [{ type: "p", text: c.accent.text }] },
+      { id: "radius", title: c.radius.title, blocks: [
+        { type: "p", text: c.radius.text },
+        { type: "table", head: c.radius.head, rows: radiusRows() },
+      ] },
+      { id: "modes", title: c.modes.title, blocks: [{ type: "p", text: c.modes.text }] },
+      { id: "touch", title: c.touch.title, blocks: [{ type: "p", text: c.touch.text }] },
+      { id: "export", title: c.exportTokens.title, blocks: [
+        { type: "p", text: c.exportTokens.text },
+        { type: "code", lang: "bash", code: EXPORT_COMMANDS },
+      ] },
+      { id: "manual", title: c.manual.title, blocks: [{ type: "p", text: c.manual.text }] },
+    ],
+  }
+}

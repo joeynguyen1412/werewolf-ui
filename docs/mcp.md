@@ -1,6 +1,6 @@
 # Local MCP tools
 
-The CLI alpha includes a stdio server with five read-only tools. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-alpha.0`. Component APIs remain draft.
+The CLI alpha includes a stdio server with five read-only tools. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-alpha.1` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
 
 ## Connect the published package
 

@@ -1,19 +1,56 @@
 import type { Lang } from "@/lib/i18n"
 import { readTokenValues } from "@/lib/token-values"
+import { accessibilityDoc } from "./accessibility"
+import { agentsDoc } from "./agents"
+import { changelogDoc } from "./changelog"
+import { cliDoc } from "./cli"
 import { iconographyDoc } from "./iconography"
 import { installationDoc } from "./installation"
+import { introductionDoc } from "./introduction"
 import { designSkillDoc, skillFor } from "./skill"
+import { themingDoc } from "./theming"
+import { troubleshootingDoc } from "./troubleshooting"
 import { typographyDoc } from "./typography"
+import { usageDoc } from "./usage"
 import type { Doc } from "./types"
 
 /** The written docs pages served at /docs/<slug>. Colors and Tokens are built from the token build and keep their own routes. */
-export const DOC_SLUGS = ["installation", "design-skill", "typography", "iconography"] as const
+export const DOC_SLUGS = [
+  "introduction",
+  "installation",
+  "design-skill",
+  "usage",
+  "theming",
+  "agents",
+  "accessibility",
+  "typography",
+  "iconography",
+  "cli",
+  "troubleshooting",
+  "changelog",
+] as const
 export type DocSlug = (typeof DOC_SLUGS)[number]
 
 export const isDocSlug = (slug: string): slug is DocSlug => (DOC_SLUGS as readonly string[]).includes(slug)
 
 export function loadDoc(slug: DocSlug, lang: Lang): Doc {
   switch (slug) {
+    case "introduction":
+      return introductionDoc(lang)
+    case "usage":
+      return usageDoc(lang)
+    case "theming":
+      return themingDoc(lang)
+    case "agents":
+      return agentsDoc(lang)
+    case "accessibility":
+      return accessibilityDoc(lang)
+    case "cli":
+      return cliDoc(lang)
+    case "troubleshooting":
+      return troubleshootingDoc(lang)
+    case "changelog":
+      return changelogDoc(lang)
     case "installation":
       return installationDoc(lang)
     case "design-skill":

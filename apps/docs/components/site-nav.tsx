@@ -20,7 +20,7 @@ const linkClassName = [
 export function siteLinks(lang: Lang, dict: Dictionary["header"]) {
   return [
     {
-      path: "/docs/installation",
+      path: "/docs/introduction",
       match: "/docs",
       label: dict.docs,
       zone: false,

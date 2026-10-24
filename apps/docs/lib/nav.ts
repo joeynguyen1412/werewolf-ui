@@ -67,7 +67,20 @@ export function navFor(lang: Lang, dict: Dictionary, area: "docs" | "components"
   return [
     {
       label: dict.nav.getStarted,
-      items: [item(dict.nav.installation, docsPath("installation")), item(dict.nav.designSkill, docsPath("design-skill"))],
+      items: [
+        item(dict.nav.introduction, docsPath("introduction")),
+        item(dict.nav.installation, docsPath("installation")),
+        item(dict.nav.designSkill, docsPath("design-skill")),
+      ],
+    },
+    {
+      label: dict.nav.guides,
+      items: [
+        item(dict.nav.usage, docsPath("usage")),
+        item(dict.nav.theming, docsPath("theming")),
+        item(dict.nav.agents, docsPath("agents")),
+        item(dict.nav.accessibility, docsPath("accessibility")),
+      ],
     },
     {
       label: dict.nav.foundations,
@@ -76,6 +89,14 @@ export function navFor(lang: Lang, dict: Dictionary, area: "docs" | "components"
         item(dict.nav.typography, docsPath("typography")),
         item(dict.nav.iconography, docsPath("iconography")),
         item(dict.nav.tokens, docsPath("tokens")),
+      ],
+    },
+    {
+      label: dict.nav.reference,
+      items: [
+        item(dict.nav.cli, docsPath("cli")),
+        item(dict.nav.troubleshooting, docsPath("troubleshooting")),
+        item(dict.nav.changelog, docsPath("changelog")),
       ],
     },
   ]

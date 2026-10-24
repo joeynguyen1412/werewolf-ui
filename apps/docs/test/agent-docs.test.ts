@@ -113,7 +113,7 @@ describe("a .md for every page, in both languages", () => {
     const pages = new Set(sitePaths().flatMap((p) => locales.map((l) => `${SITE}${markdownPath(p, l)}`)))
     for (const lang of locales) {
       for (const p of sitePaths()) {
-        for (const [, url] of markdownFor(p, lang)!.matchAll(/\]\((https:\/\/werewolf-ui\.vercel\.app[^)]*)\)/g)) {
+        for (const [, url] of markdownFor(p, lang)!.matchAll(/\]\((https:\/\/www\.werewolf-ui\.dev[^)]*)\)/g)) {
           if (/\.(css|json|txt)$/.test(url)) continue
           expect(pages.has(url), `${lang} ${p} -> ${url}`).toBe(true)
         }
@@ -122,7 +122,7 @@ describe("a .md for every page, in both languages", () => {
   })
 
   test("a docs page's Markdown is its own text: the page and the file share one source", () => {
-    expect(markdownFor("/docs/installation", "en")).toContain("Werewolf is a set of tokens and React components.")
+    expect(markdownFor("/docs/installation", "en")).toContain("Werewolf installs with one CLI, published on npm")
     expect(markdownFor("/docs/design-skill", "vi")).toContain("Design skill là file luật cho agent code.")
   })
 

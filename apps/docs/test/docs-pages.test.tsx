@@ -8,6 +8,9 @@ import { DocView, Inline } from "@/components/doc-view"
 import { HomePage } from "@/components/home-page"
 import { getDictionary } from "@/lib/dictionaries"
 import { DOC_SLUGS, loadDoc, tokenNames } from "@/lib/docs"
+import { promptFor } from "@/lib/docs/home"
+import { CLI_CATALOG, CLI_VERSION, RELEASES, componentsNewerThanCli } from "@/lib/docs/release"
+import { troubleshootingDoc } from "@/lib/docs/troubleshooting"
 import { h1Text, homeCopy } from "@/lib/docs/home"
 import { iconographyDoc } from "@/lib/docs/iconography"
 import { typographyDoc } from "@/lib/docs/typography"
@@ -16,7 +19,7 @@ import { parseSkill, ruleId, skillFor } from "@/lib/docs/skill"
 import { visibleText } from "./helpers/visible-text"
 import type { Block, Doc, DocSection } from "@/lib/docs/types"
 import { locales } from "@/lib/i18n"
-import { components } from "@/lib/nav"
+import { components, navFor } from "@/lib/nav"
 import { sitePaths } from "@/lib/seo"
 import { repoRoot } from "./helpers/tokens"
 
@@ -106,8 +109,22 @@ describe("every written docs page exists in both languages", () => {
 
   test("titles match the sidebar names", () => {
     const names = (lang: "en" | "vi") => DOC_SLUGS.map((s) => loadDoc(s, lang).title)
-    expect(names("en")).toEqual(["Installation", "Design skill", "Typography", "Iconography"])
-    expect(names("vi")).toEqual(["Cài đặt", "Design skill", "Kiểu chữ", "Icon"])
+    const nav = (lang: "en" | "vi") => {
+      const n = getDictionary(lang).nav
+      return [
+        n.introduction, n.installation, n.designSkill, n.usage, n.theming, n.agents, n.accessibility,
+        n.typography, n.iconography, n.cli, n.troubleshooting, n.changelog,
+      ]
+    }
+    for (const lang of locales) expect(names(lang)).toEqual(nav(lang))
+    expect(names("en").slice(0, 3)).toEqual(["Introduction", "Installation", "Design skill"])
+    expect(names("vi").slice(0, 3)).toEqual(["Giới thiệu", "Cài đặt", "Design skill"])
+  })
+
+  test("every docs page in the sidebar has a route and a sitemap entry", () => {
+    const paths = new Set(sitePaths())
+    for (const group of navFor("en", getDictionary("en")))
+      for (const item of group.items) expect(paths.has(item.href), item.href).toBe(true)
   })
 })
 
@@ -120,34 +137,78 @@ describe("Installation", () => {
       "3. Add components",
       "4. Customize your theme",
       "5. Give your agent the rules",
-      "CLI tools",
+      "6. Check the result",
+      "Let your agent run the setup",
+      "Next steps",
       "Alternative: registry and manual setup",
     ])
     const md = docToMarkdown(doc)
     expect(md).toContain("Node 20+, React 19 and Tailwind CSS v4")
     expect(md).toContain("npx shadcn add https://www.werewolf-ui.dev/r/button.json")
     expect(md).toContain('@import "../styles/werewolf.css";')
-    expect(md).toContain("published werewolf-ui CLI alpha")
+    expect(md).toContain(`\`werewolf-ui@${CLI_VERSION}\` (alpha)`)
     expect(md).toContain("npx werewolf-ui init")
     // One install command block: the flag advice is prose, never a second command.
     expect(md.match(/```bash\nnpx werewolf-ui init[^n]/g) ?? []).toHaveLength(1)
     expect(md).toContain("npx werewolf-ui add button input dialog")
     expect(md).toContain('npx werewolf-ui theme --accent "<hex>"')
-    expect(md).toContain("--yes never overwrites user edits")
-    expect(md).toContain("npx werewolf-ui tokens build --platform ios --out exported-tokens")
+    expect(md).toContain("--agent claude,copilot")
+    expect(md).toContain(promptFor("<id>"))
+    expect(md).toContain("npx werewolf-ui lint src --fix")
     expect(md).not.toContain("not published")
-    expect(md).toContain('"werewolf-ui@0.1.0-alpha.0"')
-    expect(md).toContain('"/absolute/path/to/app"')
-    expect(md).toContain("Stdout is protocol traffic")
-    expect(md).toContain("npx werewolf-ui lint src --json")
-    expect(md).toContain("npx werewolf-ui lint src --fix --yes --json")
-    expect(md).toContain("Ambiguous colors remain errors with suggestions; dynamic styles remain warnings.")
-    expect(md).toContain("Native output contains tokens with touch sizes, not native components.")
     expect(md).not.toContain("components.json")
     expect(doc.outro).toBe("Need only the default token stylesheet? [Download tokens.css](/tokens.css).")
     const registry = md.indexOf("npx shadcn add https://www.werewolf-ui.dev/r/button.json")
     expect(registry).toBeGreaterThan(md.indexOf("npx werewolf-ui add button"))
     expect(md.indexOf('@import "../styles/werewolf.css";')).toBeGreaterThan(registry)
+  })
+})
+
+describe("CLI version and catalog", () => {
+  test("the documented version is a published release and the newest one", () => {
+    expect(RELEASES[0].version).toBe(CLI_VERSION)
+    for (const r of RELEASES) expect(r.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  test("the catalog of the published CLI only names registry items", () => {
+    const names = new Set(components.map((c) => c.name).concat(["utils", "material", "tokens"]))
+    for (const name of CLI_CATALOG) expect(names.has(name), name).toBe(true)
+  })
+
+  test("components newer than the CLI are listed on Troubleshooting with the registry command", () => {
+    const newer = componentsNewerThanCli()
+    const md = docToMarkdown(loadDoc("troubleshooting", "en"))
+    for (const c of newer) expect(md).toContain(`[${c.title}](/components/${c.name})`)
+    if (newer.length) expect(md).toContain(`npx shadcn add https://www.werewolf-ui.dev/r/${newer[0].name}.json`)
+    expect(docToMarkdown(troubleshootingDoc("en", []))).toContain("None right now")
+  })
+
+  test("MCP pins the documented version", () => {
+    expect(docToMarkdown(loadDoc("agents", "en"))).toContain(`"werewolf-ui@${CLI_VERSION}"`)
+  })
+})
+
+describe("CLI reference", () => {
+  test("lists every diagnostic code of docs/cli.md and every command", () => {
+    const raw = fs.readFileSync(path.join(repoRoot, "docs/cli.md"), "utf8")
+    const section = raw.slice(raw.indexOf("## Diagnostic codes"), raw.indexOf("## Limitations"))
+    const codes = [...section.matchAll(/^\| `(WW_[A-Z_]+)` \|/gm)].map((m) => m[1])
+    expect(codes.length).toBeGreaterThan(30)
+    for (const lang of locales) {
+      const md = docToMarkdown(loadDoc("cli", lang))
+      for (const code of codes) expect(md, `${lang} ${code}`).toContain(`| \`${code}\` |`)
+      for (const cmd of ["init", "add", "theme", "lint", "mcp", "tokens build", "docs"]) expect(md).toContain(`### ${cmd}`)
+      expect(md).not.toMatch(/npx wolf /)
+    }
+  })
+})
+
+describe("Theming", () => {
+  test("the seed table and radius presets come from the token sources", () => {
+    const md = docToMarkdown(loadDoc("theming", "en"))
+    expect(md).toContain("| `default` | 4px | 8px | 12px | 16px |")
+    expect(md).toContain("| `pill` | 6px | full | 20px | 28px |")
+    expect(md).toContain('"$value": "#111111"')
   })
 })
 

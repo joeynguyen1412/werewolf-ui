@@ -1,0 +1,278 @@
+import fs from "node:fs"
+import path from "node:path"
+
+import type { Lang } from "@/lib/i18n"
+import { parseMarkdown } from "./markdown"
+import { CLI_VERSION } from "./release"
+import type { Block, Doc, DocSection, Translated } from "./types"
+
+export const CLI_REFERENCE_FILE = "docs/cli.md"
+
+function readReference(): string {
+  const candidates = [path.join(process.cwd(), CLI_REFERENCE_FILE), path.join(process.cwd(), "../..", CLI_REFERENCE_FILE)]
+  const file = candidates.find((f) => fs.existsSync(f))
+  if (!file) throw new Error(`${CLI_REFERENCE_FILE} not found (cwd ${process.cwd()})`)
+  return fs.readFileSync(file, "utf8")
+}
+
+/** The diagnostic code table of docs/cli.md, so the page lists exactly the codes the CLI test checks. */
+export function diagnosticTable(source: string = readReference()): Extract<Block, { type: "table" }> {
+  const section = source.split(/^## /m).find((s) => s.startsWith("Diagnostic codes"))
+  const table = section && parseMarkdown(section.split("\n").slice(1).join("\n")).find((b) => b.type === "table")
+  if (!table || table.type !== "table") throw new Error(`no diagnostic table in ${CLI_REFERENCE_FILE}`)
+  return table
+}
+
+type Command = { id: string; name: string; text: string; code: string; options?: string[][] }
+
+const en = {
+  title: "CLI",
+  description: "Every command, option and exit code of npx werewolf-ui.",
+  intro: `The CLI is published on npm as \`werewolf-ui\`; this page describes \`${CLI_VERSION}\`. Run every command from your app as \`npx werewolf-ui <command>\`. Do not use \`npx wolf\`: that runs an unrelated package.`,
+  overview: {
+    title: "Commands",
+    head: ["Command", "What it does", "Writes files"],
+    rows: [
+      ["`init`", "Seed, token stylesheet, CSS import and agent rules", "Yes"],
+      ["`add <name...>`", "Component source and its dependencies", "Yes, and runs the package manager"],
+      ["`theme`", "Changes seed choices and regenerates the stylesheet", "Seed and stylesheet"],
+      ["`lint [paths...]`", "Static styling checks, optional safe fixes", "Only with `--fix`"],
+      ["`mcp`", "Local MCP server with five read-only tools", "Never"],
+      ["`tokens build`", "Exports tokens for one platform", "Under `--out`"],
+      ["`docs [component]`", "Prints the docs URL and opens it in a terminal", "Never"],
+    ],
+  },
+  global: {
+    title: "Options for every command",
+    items: [
+      "`--help` prints every command; `<command> --help` prints only that command.",
+      "`--yes` is accepted everywhere. No command prompts, and `--yes` never authorizes an overwrite.",
+      "`--json` prints exactly one result document on stdout and nothing else: `schemaVersion`, `command`, `ok`, `data` and `diagnostics`.",
+      "`--cwd <path>` selects the app. Options take one value each, as `--cwd ./apps/web`, not `--cwd=./apps/web`.",
+      "`--overwrite <path>` replaces one exact generated file after you review it. It is the only option you can repeat.",
+    ],
+  },
+  commands: [
+    {
+      id: "init",
+      name: "init",
+      text: "Sets up an app once. Creates `werewolf.json` and the seed only if they are missing, writes the token stylesheet, adds one import after your Tailwind import, and installs the agent rules. A repeat run with no changes writes nothing.",
+      code: "npx werewolf-ui init\nnpx werewolf-ui init --cwd ./apps/web --package-manager pnpm\nnpx werewolf-ui init --agent claude,copilot",
+      options: [
+        ["`--css`", "The app stylesheet that imports Tailwind"],
+        ["`--seed`", "Seed path. Default `tokens/seed.json`"],
+        ["`--output`", "Generated stylesheet. Default `styles/werewolf.css`"],
+        ["`--package-manager`", "`npm`, `pnpm`, `yarn` or `bun`, when there is no lockfile or they disagree"],
+        ["`--agent`", "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` or `all`, as a comma list"],
+      ],
+    },
+    {
+      id: "add",
+      name: "add",
+      text: "Requires init. Resolves registry dependencies, installs missing npm packages first, maps imports to your aliases, then writes the files. Identical files are skipped; a differing file conflicts until you pass its path to `--overwrite`.",
+      code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx",
+    },
+    {
+      id: "theme",
+      name: "theme",
+      text: "Changes only the choices you pass and regenerates the stylesheet. Both modes must pass every contrast check before anything is written.",
+      code: 'npx werewolf-ui theme --accent "<hex>" --gray-tint 0.25 --radius-base round',
+      options: [
+        ["`--accent`", "A 3 or 6 digit hex color"],
+        ["`--gray-tint`", "A number from 0 to 1"],
+        ["`--radius-base`", "`sharp`, `default`, `round`, `pill`, or a px value such as `6px`"],
+      ],
+    },
+    {
+      id: "lint",
+      name: "lint",
+      text: "Checks `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs` and `.css` files, up to 500 files and 1 MiB per file. Paths are project-relative files or folders, without globs. It installs nothing and works before init too. `--fix` applies only exact edits and reanalyzes before writing.",
+      code: "npx werewolf-ui lint\nnpx werewolf-ui lint src --fix",
+    },
+    {
+      id: "mcp",
+      name: "mcp",
+      text: "Starts the local MCP server over stdio for a client to launch. Any existing directory works. See [AI agents and MCP](/docs/agents) for the client setup.",
+      code: "npx werewolf-ui mcp --cwd ./my-app",
+    },
+    {
+      id: "tokens-build",
+      name: "tokens build",
+      text: "Requires init. Exports `json/dark.json` and `json/light.json` plus one platform's files, without changing the seed.",
+      code: "npx werewolf-ui tokens build --out exported-tokens\nnpx werewolf-ui tokens build --platform android --out exported-tokens",
+      options: [
+        ["`--platform`", "`web` (default), `ios` or `android`"],
+        ["`--out`", "Required. A directory inside the project"],
+      ],
+    },
+    {
+      id: "docs",
+      name: "docs",
+      text: "Prints a component's page URL, or the installation page without a name. It opens a browser only in an interactive terminal without `--json`. The site describes its latest version, which can differ from your installed CLI.",
+      code: "npx werewolf-ui docs\nnpx werewolf-ui docs date-picker",
+    },
+  ] as Command[],
+  optionHead: ["Option", "Value"],
+  exit: {
+    title: "Exit codes",
+    head: ["Code", "Meaning"],
+    rows: [
+      ["0", "Success. Lint found no errors, though warnings may remain."],
+      ["1", "Operational failure: a conflict, a write or install failure. Lint found errors."],
+      ["2", "Invalid arguments, an unknown component, an invalid seed, or an unsupported or ambiguous project."],
+      ["130", "Cancelled."],
+    ],
+  },
+  conflicts: {
+    title: "Conflicts and overwrites",
+    items: [
+      "The CLI records what it generated in `.werewolf/managed.json`. Unchanged generated files update; files you edited return `WW_CONFLICT` with their exact path, and nothing is written.",
+      "`--overwrite` selects only generated output, components in the current request or exported files. It can never select your seed, `werewolf.json`, your app stylesheet or `AGENTS.md`.",
+      "File writes roll back on failure. Package installs are not rolled back.",
+    ],
+  },
+  codes: {
+    title: "Diagnostic codes",
+    text: "Messages are in English and may change; codes are stable. [Troubleshooting](/docs/troubleshooting) explains the common ones.",
+  },
+}
+
+const vi: typeof en = {
+  title: "CLI",
+  description: "Mọi lệnh, tùy chọn và mã thoát của npx werewolf-ui.",
+  intro: `CLI có trên npm với tên \`werewolf-ui\`; trang này mô tả bản \`${CLI_VERSION}\`. Chạy mọi lệnh trong app dưới dạng \`npx werewolf-ui <lệnh>\`. Đừng dùng \`npx wolf\`: lệnh đó chạy một package không liên quan.`,
+  overview: {
+    title: "Các lệnh",
+    head: ["Lệnh", "Làm gì", "Ghi file"],
+    rows: [
+      ["`init`", "Seed, stylesheet token, CSS import và luật cho agent", "Có"],
+      ["`add <name...>`", "Mã nguồn component và dependency", "Có, và chạy package manager"],
+      ["`theme`", "Đổi lựa chọn trong seed và tạo lại stylesheet", "Seed và stylesheet"],
+      ["`lint [paths...]`", "Kiểm tra style tĩnh, có thể tự sửa an toàn", "Chỉ khi có `--fix`"],
+      ["`mcp`", "MCP server chạy local với năm công cụ chỉ đọc", "Không bao giờ"],
+      ["`tokens build`", "Xuất token cho một nền tảng", "Trong `--out`"],
+      ["`docs [component]`", "In URL tài liệu và mở nó trong terminal", "Không bao giờ"],
+    ],
+  },
+  global: {
+    title: "Tùy chọn cho mọi lệnh",
+    items: [
+      "`--help` in mọi lệnh; `<lệnh> --help` chỉ in lệnh đó.",
+      "`--yes` dùng được ở mọi lệnh. Không lệnh nào hỏi lại, và `--yes` không bao giờ cho phép ghi đè.",
+      "`--json` in đúng một bản kết quả ra stdout và không gì khác: `schemaVersion`, `command`, `ok`, `data` và `diagnostics`.",
+      "`--cwd <path>` chọn app. Mỗi tùy chọn nhận một giá trị, viết `--cwd ./apps/web`, không viết `--cwd=./apps/web`.",
+      "`--overwrite <path>` thay một file được tạo cụ thể sau khi bạn đã xem. Đây là tùy chọn duy nhất được lặp lại.",
+    ],
+  },
+  commands: [
+    {
+      id: "init",
+      name: "init",
+      text: "Thiết lập app một lần. Chỉ tạo `werewolf.json` và seed nếu chưa có, ghi stylesheet token, thêm một dòng import sau import Tailwind, và cài luật cho agent. Chạy lại khi không có gì đổi thì không ghi gì.",
+      code: "npx werewolf-ui init\nnpx werewolf-ui init --cwd ./apps/web --package-manager pnpm\nnpx werewolf-ui init --agent claude,copilot",
+      options: [
+        ["`--css`", "Stylesheet của app có import Tailwind"],
+        ["`--seed`", "Đường dẫn seed. Mặc định `tokens/seed.json`"],
+        ["`--output`", "Stylesheet được tạo. Mặc định `styles/werewolf.css`"],
+        ["`--package-manager`", "`npm`, `pnpm`, `yarn` hoặc `bun`, khi không có lockfile hoặc thông tin không khớp"],
+        ["`--agent`", "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` hoặc `all`, phân cách bằng dấu phẩy"],
+      ],
+    },
+    {
+      id: "add",
+      name: "add",
+      text: "Cần init trước. Giải quyết dependency trong registry, cài package npm còn thiếu trước, ánh xạ import theo alias, rồi mới ghi file. File giống hệt được bỏ qua; file khác nội dung báo xung đột cho tới khi bạn truyền đường dẫn của nó vào `--overwrite`.",
+      code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx",
+    },
+    {
+      id: "theme",
+      name: "theme",
+      text: "Chỉ đổi những lựa chọn bạn truyền vào và tạo lại stylesheet. Cả hai chế độ phải qua mọi kiểm tra tương phản trước khi ghi.",
+      code: 'npx werewolf-ui theme --accent "<hex>" --gray-tint 0.25 --radius-base round',
+      options: [
+        ["`--accent`", "Màu hex 3 hoặc 6 ký tự"],
+        ["`--gray-tint`", "Số từ 0 đến 1"],
+        ["`--radius-base`", "`sharp`, `default`, `round`, `pill`, hoặc giá trị px như `6px`"],
+      ],
+    },
+    {
+      id: "lint",
+      name: "lint",
+      text: "Kiểm tra file `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs` và `.css`, tối đa 500 file và 1 MiB mỗi file. Đường dẫn là file hoặc thư mục tính từ dự án, không dùng glob. Lint không cài gì và chạy được cả trước init. `--fix` chỉ áp dụng chỉnh sửa chính xác và phân tích lại trước khi ghi.",
+      code: "npx werewolf-ui lint\nnpx werewolf-ui lint src --fix",
+    },
+    {
+      id: "mcp",
+      name: "mcp",
+      text: "Khởi động MCP server local qua stdio để client gọi. Thư mục nào đã tồn tại cũng được. Xem [AI agent và MCP](/docs/agents) để cài client.",
+      code: "npx werewolf-ui mcp --cwd ./my-app",
+    },
+    {
+      id: "tokens-build",
+      name: "tokens build",
+      text: "Cần init trước. Xuất `json/dark.json` và `json/light.json` cùng file của một nền tảng, không thay đổi seed.",
+      code: "npx werewolf-ui tokens build --out exported-tokens\nnpx werewolf-ui tokens build --platform android --out exported-tokens",
+      options: [
+        ["`--platform`", "`web` (mặc định), `ios` hoặc `android`"],
+        ["`--out`", "Bắt buộc. Một thư mục bên trong dự án"],
+      ],
+    },
+    {
+      id: "docs",
+      name: "docs",
+      text: "In URL trang của component, hoặc trang cài đặt nếu không truyền tên. Lệnh chỉ mở trình duyệt trong terminal tương tác và khi không có `--json`. Site mô tả phiên bản mới nhất, có thể khác bản CLI bạn đang cài.",
+      code: "npx werewolf-ui docs\nnpx werewolf-ui docs date-picker",
+    },
+  ],
+  optionHead: ["Tùy chọn", "Giá trị"],
+  exit: {
+    title: "Mã thoát",
+    head: ["Mã", "Ý nghĩa"],
+    rows: [
+      ["0", "Thành công. Lint không thấy lỗi, có thể còn cảnh báo."],
+      ["1", "Lỗi khi chạy: xung đột, ghi file hoặc cài package thất bại. Lint tìm thấy lỗi."],
+      ["2", "Tham số sai, component không tồn tại, seed không hợp lệ, hoặc dự án không được hỗ trợ hay chưa rõ ràng."],
+      ["130", "Đã hủy."],
+    ],
+  },
+  conflicts: {
+    title: "Xung đột và ghi đè",
+    items: [
+      "CLI ghi lại những gì nó tạo trong `.werewolf/managed.json`. File được tạo chưa bị sửa sẽ được cập nhật; file bạn đã sửa trả về `WW_CONFLICT` kèm đường dẫn chính xác, và không có gì được ghi.",
+      "`--overwrite` chỉ chọn được file do CLI tạo, component trong lệnh hiện tại hoặc file được xuất. Nó không bao giờ chọn được seed, `werewolf.json`, stylesheet của app hay `AGENTS.md`.",
+      "Ghi file thất bại thì được hoàn tác. Việc cài package thì không.",
+    ],
+  },
+  codes: {
+    title: "Mã chẩn đoán",
+    text: "Thông báo bằng tiếng Anh và có thể đổi; mã thì cố định. Trang [Xử lý sự cố](/docs/troubleshooting) giải thích các mã hay gặp.",
+  },
+}
+
+const copy: Translated<typeof en> = { en, vi }
+
+export function cliDoc(lang: Lang, codes = diagnosticTable()): Doc {
+  const c = copy[lang]
+  const commands: DocSection[] = c.commands.map((cmd) => ({
+    id: cmd.id,
+    title: cmd.name,
+    blocks: [
+      { type: "code", lang: "bash", code: cmd.code },
+      { type: "p", text: cmd.text },
+      ...(cmd.options ? [{ type: "table" as const, head: c.optionHead, rows: cmd.options }] : []),
+    ],
+  }))
+  return {
+    path: "/docs/cli",
+    title: c.title,
+    description: c.description,
+    intro: c.intro,
+    sections: [
+      { id: "commands", title: c.overview.title, blocks: [{ type: "table", head: c.overview.head, rows: c.overview.rows }], sections: commands },
+      { id: "global-options", title: c.global.title, blocks: [{ type: "list", items: c.global.items }] },
+      { id: "exit-codes", title: c.exit.title, blocks: [{ type: "table", head: c.exit.head, rows: c.exit.rows }] },
+      { id: "conflicts", title: c.conflicts.title, blocks: [{ type: "list", items: c.conflicts.items }] },
+      { id: "diagnostic-codes", title: c.codes.title, blocks: [{ type: "p", text: c.codes.text }, codes] },
+    ],
+  }
+}

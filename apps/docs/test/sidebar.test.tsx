@@ -46,7 +46,7 @@ describe("docs sidebar", () => {
   const componentNav = navFor("en", en, "components")
 
   test("keeps guides separate from the component categories", () => {
-    expect(nav.map((g) => g.label)).toEqual(["Get started", "Foundations"])
+    expect(nav.map((g) => g.label)).toEqual(["Get started", "Guides", "Foundations", "Reference"])
     expect(componentNav.map((g) => g.label)).toEqual(COMPONENT_GROUPS)
   })
 
@@ -65,18 +65,25 @@ describe("docs sidebar", () => {
     const viComponents = navFor("vi", viDict, "components")
     expect(viComponents.map((g) => g.label)).toEqual(COMPONENT_GROUPS.map((group) => viDict.groups[group]))
     expect(viComponents.flatMap((g) => g.items).every((i) => i.href.startsWith("/vi/components/"))).toBe(true)
-    expect(viNav.map((g) => g.label).slice(0, 2)).toEqual(["Bắt đầu", "Nền tảng"])
+    expect(viNav.map((g) => g.label)).toEqual(["Bắt đầu", "Hướng dẫn", "Nền tảng", "Tra cứu"])
     expect(viNav.flatMap((g) => g.items).every((i) => i.href.startsWith("/vi/"))).toBe(true)
   })
 
-  test("Get started comes first, then Foundations, all under /docs", () => {
-    expect(nav[0].items.map((i) => i.href)).toEqual(["/docs/installation", "/docs/design-skill"])
+  test("Get started, Guides, Foundations, then Reference, all under /docs", () => {
+    expect(nav[0].items.map((i) => i.href)).toEqual(["/docs/introduction", "/docs/installation", "/docs/design-skill"])
     expect(nav[1].items.map((i) => i.href)).toEqual([
+      "/docs/usage",
+      "/docs/theming",
+      "/docs/agents",
+      "/docs/accessibility",
+    ])
+    expect(nav[2].items.map((i) => i.href)).toEqual([
       "/docs/foundations/colors",
       "/docs/typography",
       "/docs/iconography",
       "/docs/tokens",
     ])
+    expect(nav[3].items.map((i) => i.href)).toEqual(["/docs/cli", "/docs/troubleshooting", "/docs/changelog"])
   })
 
   test("renders in the Werewolf Sidebar with one current page", () => {
