@@ -19,33 +19,50 @@ const members = (count: number) => ["Linh", "An", "Minh", "Bao", "Hoa", "Khoa"].
 const tiles = (out: ParentNode) => [...out.querySelectorAll('[data-slot="group-avatar-tile"]')]
 
 describe("GroupAvatar", () => {
-  test("is one named image the size of an Avatar, split instead of stacked", () => {
+  test("is one named image the size of an Avatar, not clipped to a circle", () => {
     const out = dom(<GroupAvatar alt="Design team" members={members(2)} />)
     const root = out.querySelector('[data-slot="group-avatar"]')!
     expect(root.getAttribute("role")).toBe("img")
     expect(root.getAttribute("aria-label")).toBe("Design team")
     expect(root.className).toContain("size-8")
-    expect(root.className).toContain("rounded-full")
-    expect(root.className).toContain("overflow-hidden")
+    expect(root.className).toContain("relative")
+    expect(root.className).not.toContain("overflow-hidden")
     expect(out.querySelector('[data-slot="avatar-stack"]')).toBeNull()
     const hidden = dom(<GroupAvatar alt="" members={members(2)} />).querySelector('[data-slot="group-avatar"]')!
     expect(hidden.getAttribute("aria-hidden")).toBe("true")
   })
 
-  test("one fills, two split in halves, three take a half and two quarters, four take quarters", () => {
-    const layout = (count: number) => {
-      const root = dom(<GroupAvatar alt="Group" members={members(count)} />).querySelector('[data-slot="group-avatar"]')!
-      return { count: root.getAttribute("data-count"), className: root.className, tiles: tiles(root) }
+  test("members are round circles that overlap, each cut out by a ring", () => {
+    const layout = (count: number) => tiles(dom(<GroupAvatar alt="Group" members={members(count)} />))
+    const one = layout(1)
+    expect(one).toHaveLength(1)
+    expect(one[0].className).toContain("size-full")
+    expect(one[0].className).toContain("text-sm")
+    expect(one[0].className).not.toContain("shadow-")
+    for (const count of [2, 3, 4]) {
+      for (const tile of layout(count)) {
+        expect(tile.className).toContain("absolute")
+        expect(tile.className).toContain("rounded-full")
+        expect(tile.className).toContain("var(--ring-offset-color")
+        expect(tile.className).not.toContain("size-8")
+      }
     }
-    expect(layout(1).tiles).toHaveLength(1)
-    expect(layout(1).tiles[0].className).toContain("text-sm")
-    expect(layout(2).className).toContain("grid-cols-2")
-    expect(layout(2).className).not.toContain("grid-rows-2")
-    const three = layout(3)
-    expect(three.className).toContain("grid-rows-2")
-    expect(three.tiles[0].className).toContain("row-span-2")
-    expect(three.tiles[1].className).not.toContain("row-span-2")
-    expect(layout(4).tiles.map((tile) => tile.textContent)).toEqual(["L", "A", "M", "B"])
+    // Two corner to corner, larger than half so they overlap.
+    expect(layout(2).map((tile) => tile.className.match(/(top|bottom)-0 (start|end)-0 size-\[64%\]/)?.[0])).toEqual([
+      "top-0 start-0 size-[64%]",
+      "bottom-0 end-0 size-[64%]",
+    ])
+    // Three in a triangle, the first centered on top.
+    expect(layout(3)[0].className).toContain("start-[22%]")
+    const four = layout(4)
+    expect(four.map((tile) => tile.className.match(/(top|bottom)-0 (start|end)-0/)?.[0])).toEqual([
+      "top-0 start-0",
+      "top-0 end-0",
+      "bottom-0 start-0",
+      "bottom-0 end-0",
+    ])
+    expect(four.every((tile) => tile.className.includes("size-[56%]"))).toBe(true)
+    expect(four.map((tile) => tile.textContent)).toEqual(["L", "A", "M", "B"])
   })
 
   test("past four members, three show and the last tile counts the rest", () => {
@@ -72,20 +89,7 @@ describe("GroupAvatar", () => {
     expect(minh.className).toContain("bg-background-purple")
   })
 
-  test("letters sit toward the center, so the round edge never cuts them", () => {
-    const four = tiles(dom(<GroupAvatar alt="Group" members={members(4)} />))
-    expect(four.map((tile) => tile.className.match(/items-(end|start) justify-(end|start)/)?.[0])).toEqual([
-      "items-end justify-end",
-      "items-end justify-start",
-      "items-start justify-end",
-      "items-start justify-start",
-    ])
-    const two = tiles(dom(<GroupAvatar alt="Group" members={members(2)} />))
-    expect(two[0].className).toContain("justify-end")
-    expect(two[1].className).toContain("justify-start")
-  })
-
-  test("in the 24px circle, split tiles show color only", () => {
+  test("in the 24px square, small circles show color only", () => {
     expect(tiles(dom(<GroupAvatar alt="Group" size="sm" members={members(3)} />)).map((t) => t.textContent)).toEqual(["", "", ""])
     expect(tiles(dom(<GroupAvatar alt="Group" size="sm" members={members(1)} />))[0].textContent).toBe("L")
   })
