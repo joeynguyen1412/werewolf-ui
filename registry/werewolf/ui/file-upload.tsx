@@ -190,6 +190,10 @@ export type FileUploadProps = Omit<React.ComponentPropsWithoutRef<"div">, "defau
       }
   )
 
+// Button's own disabled look, for the browse span, which is not a control.
+const fileUploadBrowseDisabledClassName =
+  "pointer-events-none border-transparent bg-background-disabled bg-none shadow-none inset-shadow-none text-text-disabled [&_svg]:text-icon-disabled"
+
 function FileUpload({
   value,
   defaultValue,
@@ -246,7 +250,10 @@ function FileUpload({
       return base
     })
     const turnedDown = added.filter((item) => item.rejected)
-    setAnnouncement(turnedDown.map((item) => fill(words.rejected, { name: item.name, error: item.error ?? "" })).join(". "))
+    const message = turnedDown.map((item) => fill(words.rejected, { name: item.name, error: item.error ?? "" })).join(". ")
+    // The same words again would not change the status, so readers would stay silent. A trailing no-break space,
+    // toggled on each repeat, changes the text without changing what is read.
+    setAnnouncement((previous) => (message && previous === message ? `${message}\u00a0` : message))
     if (added.length === 0) return
     commit(multiple ? [...items, ...added] : added)
     const accepted = added.filter((item) => !item.rejected)
@@ -345,11 +352,11 @@ function FileUpload({
         <span data-slot="file-upload-prompt" className="flex flex-wrap items-center justify-center gap-xs">
           {promptBefore && <span>{promptBefore}</span>}
           {/* Styled as a Button, but a span: the whole label opens the picker and holds the input's name.
-              aria-disabled picks up Button's own disabled look. */}
+              It is not a control, so it carries data-disabled (not aria-disabled) and takes Button's disabled look. */}
           <span
             data-slot="file-upload-browse"
-            aria-disabled={disabled || undefined}
-            className={buttonVariants({ variant: "secondary", size: BUTTON_SIZES[size] })}
+            data-disabled={disabled || undefined}
+            className={cn(buttonVariants({ variant: "secondary", size: BUTTON_SIZES[size] }), disabled && fileUploadBrowseDisabledClassName)}
           >
             {words.browse}
           </span>

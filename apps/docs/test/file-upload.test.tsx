@@ -123,8 +123,13 @@ describe("FileUpload markup", () => {
       const svg = slot(out, "file-upload-icon")!.querySelector("svg")!
       expect(svg.getAttribute("width")).toBe("16")
       const browse = slot(out, "file-upload-browse")!
-      expect(browse.getAttribute("aria-disabled")).toBe("true")
-      expect(browse.className).toContain("aria-disabled:bg-background-disabled")
+      expect(browse.hasAttribute("aria-disabled")).toBe(false)
+      expect(browse.getAttribute("data-disabled")).toBe("true")
+      expect(browse.className.split(" ")).toContain("bg-background-disabled")
+      expect(browse.className.split(" ")).toContain("text-text-disabled")
+      const enabled = slot(dom(<FileUpload size={size} />), "file-upload-browse")!
+      expect(enabled.hasAttribute("data-disabled")).toBe(false)
+      expect(enabled.className.split(" ")).not.toContain("bg-background-disabled")
     }
   })
 
@@ -167,6 +172,18 @@ describe("FileUpload behavior", () => {
     expect(status.textContent).toBe("big.png, Larger than 1.0 KB. a.txt, Not an accepted file type")
     await act(async () => pick(input(), [file("b.png", 10, "image/png")]))
     expect(status.textContent).toBe("")
+  })
+
+  test("the same turned-down file picked again is announced again", async () => {
+    await act(async () => root.render(<FileUpload multiple accept="image/*" />))
+    const status = slot(container, "file-upload-status")!
+    const said = "a.txt, Not an accepted file type"
+    await act(async () => pick(input(), [file("a.txt", 10, "text/plain")]))
+    expect(status.textContent).toBe(said)
+    await act(async () => pick(input(), [file("a.txt", 10, "text/plain")]))
+    expect(status.textContent).toBe(`${said}\u00a0`)
+    await act(async () => pick(input(), [file("a.txt", 10, "text/plain")]))
+    expect(status.textContent).toBe(said)
   })
 
   test("Enter on the input opens the picker; a click on the hint does too", async () => {
