@@ -409,6 +409,17 @@ export const usage: Record<string, Usage> = {
       "A list of documents in a project. Use Table.",
     ],
   },
+  timeline: {
+    when: [
+      "Show events in the order they happened, such as the steps of an agent run, a deploy or the history of an order.",
+      "An activity feed where each entry says who did what and when.",
+    ],
+    whenNot: [
+      "Steps of a flow the user moves through. Use Stepper.",
+      "A list of items with no order in time. Use a list or Table.",
+      "A single status. Use Badge or Alert.",
+    ],
+  },
   "conversation-list": {
     when: [
       "List the conversations beside a chat, with the last message, the time and unread counts.",
