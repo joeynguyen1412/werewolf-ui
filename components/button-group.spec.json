@@ -26,7 +26,7 @@
     ]
   },
   "anatomy": {
-    "root": "The named group. It draws no box: the Buttons keep their own fill, border, shadow and motion.",
+    "root": "The named group. It draws no fill: the Buttons keep their own fill, border and motion. Attached, the Buttons drop their own shadows and the group draws one shadow (the variant's step) around the whole block.",
     "item": "A Button inside the group. Attached, only the outer corners stay round and neighbouring borders collapse into one line.",
     "separator": "An optional 1px line between two solid Buttons, which have no border to show where one ends."
   },
@@ -69,7 +69,7 @@
         "destructive-glossy"
       ],
       "default": "secondary",
-      "description": "The Button variant for every Button in the group. A Button that sets its own variant keeps it. Put a ButtonGroupSeparator between attached solid Buttons."
+      "description": "The Button variant for every Button in the group. A Button that sets its own variant keeps it. An attached group draws one shadow for the variant (shadow-low for secondary and solid, shadow-med for the glossy ones) instead of one per Button. Put a ButtonGroupSeparator between attached solid Buttons."
     },
     "fullWidth": {
       "type": "boolean",
@@ -88,9 +88,40 @@
   ],
   "tokens": {
     "base": {
+      "root": {
+        "border-radius": "radius-element"
+      },
       "separator": {
         "border-color": "color-border-strong",
         "border-inline-start-width": "border-width"
+      }
+    },
+    "variants": {
+      "variant": {
+        "secondary": {
+          "root": {
+            "box-shadow": "shadow-low"
+          }
+        },
+        "solid": {
+          "root": {
+            "box-shadow": "shadow-low"
+          }
+        },
+        "soft": {},
+        "ghost": {},
+        "destructive": {},
+        "destructive-soft": {},
+        "glossy": {
+          "root": {
+            "box-shadow": "shadow-med"
+          }
+        },
+        "destructive-glossy": {
+          "root": {
+            "box-shadow": "shadow-med"
+          }
+        }
       }
     }
   },

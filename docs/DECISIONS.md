@@ -1438,3 +1438,11 @@ Joey asked to rewrite the Docs tab so it matches `main` and the published CLI, a
 - Joey asks to update the CLI so the 20 components added since `0.1.0-alpha.1` install with `npx werewolf-ui add`. The version is bumped to `0.1.0-alpha.2`; the changelog is in [release.md](release.md#release-010-alpha2-pending-publication).
 - Publication follows the existing procedure (Publish workflow dry run, real run, Joey approves the stage with two-factor authentication). The docs keep `0.1.0-alpha.1` in `apps/docs/lib/docs/release.ts` until the new version is on npm, so the MCP pin never names an unpublished version.
 - The "Pending for the next alpha" radius list in release.md was stale: `0.1.0-alpha.1` already ships those presets.
+
+## 2026-10-24: ButtonGroup, one shadow per attached group (Joey asked; pending review)
+
+Joey saw the shadows of attached secondary Buttons fall on each other and asked for one shadow for the whole group.
+
+- An attached group removes each Button's own shadow (`[&>[data-slot]]:shadow-none`, also while pressed) and draws one shadow around the block, the same step the Button would use: `shadow-low` for `secondary` and `solid`, `shadow-med` for `glossy` and `destructive-glossy`, none for the other variants. The root takes `rounded-element` so the shadow follows the outer corners.
+- A group with `attached={false}` is unchanged: each Button keeps its own shadow.
+- Open for review: a glossy group no longer drops from `shadow-med` to `shadow-low` while one of its Buttons is pressed.
