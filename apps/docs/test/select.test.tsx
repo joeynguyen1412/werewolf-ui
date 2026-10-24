@@ -286,3 +286,39 @@ describe("SelectValue", () => {
     expect(out).toMatch(/<span data-slot="select-value" class="min-w-0 truncate">/)
   })
 })
+
+describe("Select P2 props", () => {
+  const trigger = (props: React.ComponentProps<typeof SelectTrigger>) =>
+    renderToStaticMarkup(
+      <Select>
+        <SelectTrigger aria-label="Language" {...props}>
+          <SelectValue placeholder="Choose" />
+        </SelectTrigger>
+      </Select>
+    )
+
+  test("invalid sets aria-invalid, which the trigger draws with the danger border", () => {
+    expect(trigger({ invalid: true })).toContain('aria-invalid="true"')
+    expect(trigger({})).not.toContain("aria-invalid=")
+    expect(split(selectTriggerVariants({}))).toContain("aria-invalid:border-border-danger")
+  })
+
+  test("leadingIcon renders before the value, hidden from screen readers, 16px up to lg and 20px in xl", () => {
+    const markup = trigger({ leadingIcon: <svg data-testid="globe" /> })
+    expect(markup).toMatch(/data-slot="select-leading-icon" aria-hidden="true"[^>]*>\s*<svg/)
+    expect(markup.indexOf("select-leading-icon")).toBeLessThan(markup.indexOf("select-value"))
+    expect(markup).toContain("[&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4")
+    expect(trigger({ size: "xl", leadingIcon: <svg /> })).toContain("[&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-5")
+    expect(trigger({})).not.toContain("select-leading-icon")
+    expect(trigger({ size: "sm", leadingIcon: <svg /> })).toContain("gap-xs")
+    expect(trigger({ size: "md", leadingIcon: <svg /> })).toMatch(/flex-1 items-center gap-sm/)
+  })
+
+  test("spec documents position, side and align on SelectContent", () => {
+    const props = (spec as ComponentSpec).props
+    expect(props.position.values).toEqual(["item-aligned", "popper"])
+    expect(props.position.default).toBe("item-aligned")
+    expect(props.side.values).toEqual(["top", "right", "bottom", "left"])
+    expect(props.align.values).toEqual(["start", "center", "end"])
+  })
+})

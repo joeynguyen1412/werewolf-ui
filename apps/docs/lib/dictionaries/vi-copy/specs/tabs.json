@@ -12,7 +12,9 @@
     "value": "Đặt trên Tabs. Value của tab được chọn, khi bạn control nó. Đi cùng onValueChange.",
     "onValueChange": "Đặt trên Tabs. Được gọi với value của tab vừa được chọn.",
     "pending": "TabsContent: tab người dùng chọn vẫn đang tải. Chuyển tab trong một transition (useTransition) để panel hiện tại ở lại trên màn hình, và truyền isPending: panel mờ xuống opacity-pending và được đánh dấu aria-busy thay vì để trống.",
-    "pendingLabel": "TabsContent: trình đọc màn hình đọc trong một status polite khi pending."
+    "pendingLabel": "TabsContent: trình đọc màn hình đọc trong một status polite khi pending.",
+    "orientation": "Đặt trên Tabs. vertical xếp các tab thành một cột ở đầu, panel nằm bên cạnh, cho trang cài đặt có nhiều phần. Phím Lên và Xuống chuyển tab thay cho Trái và Phải. Thanh underline chuyển sang cạnh cuối.",
+    "activationMode": "Đặt trên Tabs. automatic hiện panel ngay khi tab của nó nhận focus. manual chờ Enter hoặc Space: dùng khi panel render chậm, để đi qua các tab bằng phím mũi tên không tải từng cái."
   },
   "slots": {
     "list": "TabsList với một TabsTrigger cho mỗi tab. Mỗi TabsTrigger có một value.",
@@ -64,6 +66,10 @@
       {
         "keys": "Home, End",
         "action": "Chuyển focus tới tab đầu hoặc tab cuối và chọn tab đó."
+      },
+      {
+        "keys": "ArrowDown, ArrowUp",
+        "action": "Với orientation=\"vertical\": chuyển focus tới tab tiếp theo hoặc tab trước và chọn tab đó, như ArrowRight và ArrowLeft trong list ngang."
       }
     ],
     "notes": [
@@ -72,7 +78,8 @@
       "Tab chỉ có icon không có chữ nhìn thấy, nên cần aria-label. TypeScript bắt buộc aria-label khi iconOnly được đặt.",
       "Tab disabled dùng thuộc tính disabled gốc: không chọn được, và phím mũi tên bỏ qua.",
       "Lựa chọn không bao giờ chỉ hiện bằng màu: underline thêm thanh, segmented thêm đoạn nổi, trên màu chữ đậm hơn.",
-      "Panel focus được, nên người dùng bàn phím tới được chữ của panel ngay cả khi panel không có control. Panel hiện focus ring."
+      "Panel focus được, nên người dùng bàn phím tới được chữ của panel ngay cả khi panel không có control. Panel hiện focus ring.",
+      "Với orientation=\"vertical\", danh sách đặt aria-orientation=\"vertical\", nên screen reader thông báo Lên và Xuống là cách di chuyển."
     ]
   },
   "examples": [
@@ -99,6 +106,17 @@
     {
       "title": "Đang tải tab tiếp theo",
       "description": "Người dùng chọn Hoạt động, tab này vẫn đang tải: Tổng quan ở lại trên màn hình, mờ và được đánh dấu busy. Trong app, pending là isPending của transition đổi tab."
+    },
+    {
+      "title": "Dọc"
+    },
+    {
+      "title": "Có số đếm",
+      "description": "Một Badge sau nhãn. Số đếm là một phần tên tab, nên được đọc cùng."
+    },
+    {
+      "title": "Kích hoạt thủ công",
+      "description": "Phím mũi tên di chuyển focus; Enter hoặc Space hiện panel."
     }
   ],
   "usage": {

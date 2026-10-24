@@ -19,6 +19,10 @@
       {
         "keys": "Home, End",
         "action": "Moves focus to the first or last tab and selects it."
+      },
+      {
+        "keys": "ArrowDown, ArrowUp",
+        "action": "With orientation=\"vertical\": moves focus to the next or previous tab and selects it, like ArrowRight and ArrowLeft in a horizontal list."
       }
     ],
     "notes": [
@@ -27,7 +31,8 @@
       "An icon-only tab has no visible text, so it needs an aria-label. TypeScript requires one when iconOnly is set.",
       "A disabled tab uses the native disabled attribute: it can't be selected, and arrow keys skip it.",
       "Selection is never shown by color alone: underline adds the bar, segmented the raised segment, on top of the stronger text color.",
-      "The panel is focusable, so keyboard users can reach its text even when it holds no control. It shows the focus ring."
+      "The panel is focusable, so keyboard users can reach its text even when it holds no control. It shows the focus ring.",
+      "With orientation=\"vertical\" the list sets aria-orientation=\"vertical\", so screen readers announce Up and Down as the way to move."
     ]
   },
   "anatomy": {
@@ -43,21 +48,13 @@
   "props": {
     "variant": {
       "type": "enum",
-      "values": [
-        "underline",
-        "segmented"
-      ],
+      "values": ["underline", "segmented"],
       "default": "underline",
       "description": "Set on TabsList. underline: sections of a page or a card. segmented: switching views of the same content in a small space, such as Grid and List, or a filter next to other controls."
     },
     "size": {
       "type": "enum",
-      "values": [
-        "sm",
-        "md",
-        "lg",
-        "xl"
-      ],
+      "values": ["sm", "md", "lg", "xl"],
       "default": "md",
       "description": "Set on TabsList. List height from size-element-*: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse; on touch md is 36px, lg 44px and xl 48px. Match the Button or Input next to it; use lg or xl for the main sections of a screen on touch."
     },
@@ -97,6 +94,18 @@
       "type": "string",
       "default": "Loading",
       "description": "TabsContent: read by screen readers in a polite status while pending."
+    },
+    "orientation": {
+      "type": "enum",
+      "values": ["horizontal", "vertical"],
+      "default": "horizontal",
+      "description": "Set on Tabs. vertical stacks the tabs in a column at the start with the panel beside it, for a settings page with sections. Up and Down arrows move between tabs instead of Left and Right. The underline bar moves to the end edge."
+    },
+    "activationMode": {
+      "type": "enum",
+      "values": ["automatic", "manual"],
+      "default": "automatic",
+      "description": "Set on Tabs. automatic shows a panel as soon as its tab gets focus. manual waits for Enter or Space: use it when a panel is slow to render, so arrowing past tabs does not load each one."
     }
   },
   "slots": {
@@ -115,14 +124,7 @@
       "required": true
     }
   },
-  "states": [
-    "default",
-    "hover",
-    "pressed",
-    "focus-visible",
-    "selected",
-    "disabled"
-  ],
+  "states": ["default", "hover", "pressed", "focus-visible", "selected", "disabled"],
   "tokens": {
     "base": {
       "root": {
@@ -357,6 +359,20 @@
       "title": "Next tab loading",
       "description": "The user picked Activity, which is still loading: Overview stays on screen, dimmed and marked busy. In an app, pending is the isPending of the transition that changes the tab.",
       "code": "<Tabs defaultValue=\"overview\" className=\"w-80\">\n  <TabsList>\n    <TabsTrigger value=\"overview\">Overview</TabsTrigger>\n    <TabsTrigger value=\"activity\">Activity</TabsTrigger>\n  </TabsList>\n  <TabsContent value=\"overview\" pending pendingLabel=\"Loading activity\" className=\"text-sm text-text-secondary\">\n    Revenue is up 12% this month.\n  </TabsContent>\n  <TabsContent value=\"activity\" className=\"text-sm text-text-secondary\">\n    3 new comments.\n  </TabsContent>\n</Tabs>"
+    },
+    {
+      "title": "Vertical",
+      "code": "<Tabs defaultValue=\"profile\" orientation=\"vertical\" className=\"w-full\">\n  <TabsList aria-label=\"Settings\">\n    <TabsTrigger value=\"profile\">Profile</TabsTrigger>\n    <TabsTrigger value=\"notifications\">Notifications</TabsTrigger>\n    <TabsTrigger value=\"billing\">Billing</TabsTrigger>\n  </TabsList>\n  <TabsContent value=\"profile\" className=\"text-sm text-text-secondary\">Name, photo and bio.</TabsContent>\n  <TabsContent value=\"notifications\" className=\"text-sm text-text-secondary\">Email and push alerts.</TabsContent>\n  <TabsContent value=\"billing\" className=\"text-sm text-text-secondary\">Plan and invoices.</TabsContent>\n</Tabs>"
+    },
+    {
+      "title": "With a count",
+      "description": "A Badge after the label. The count is part of the tab name, so it is read out with it.",
+      "code": "<Tabs defaultValue=\"open\" className=\"w-full\">\n  <TabsList aria-label=\"Issues\">\n    <TabsTrigger value=\"open\">\n      Open\n      <Badge size=\"sm\">12</Badge>\n    </TabsTrigger>\n    <TabsTrigger value=\"closed\">\n      Closed\n      <Badge size=\"sm\">3</Badge>\n    </TabsTrigger>\n  </TabsList>\n  <TabsContent value=\"open\" className=\"text-sm text-text-secondary\">12 open issues.</TabsContent>\n  <TabsContent value=\"closed\" className=\"text-sm text-text-secondary\">3 closed issues.</TabsContent>\n</Tabs>"
+    },
+    {
+      "title": "Manual activation",
+      "description": "Arrow keys move focus; Enter or Space shows the panel.",
+      "code": "<Tabs defaultValue=\"summary\" activationMode=\"manual\" className=\"w-full\">\n  <TabsList aria-label=\"Report\">\n    <TabsTrigger value=\"summary\">Summary</TabsTrigger>\n    <TabsTrigger value=\"details\">Details</TabsTrigger>\n  </TabsList>\n  <TabsContent value=\"summary\" className=\"text-sm text-text-secondary\">Totals for the month.</TabsContent>\n  <TabsContent value=\"details\" className=\"text-sm text-text-secondary\">Every row of the report.</TabsContent>\n</Tabs>"
     }
   ]
 }

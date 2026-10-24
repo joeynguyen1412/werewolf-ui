@@ -38,6 +38,9 @@ const tokenCva = cva(
 
 const tokenVariants = (...args: Parameters<typeof tokenCva>) => cn(tokenCva(...args))
 
+// disabled swaps the hue pair for the disabled tokens, so a locked value reads differently from one without onRemove.
+const tokenDisabledClassName = "bg-background-disabled text-text-disabled [&_svg]:text-icon-disabled"
+
 // The swatch sits on the soft fill, so it gets a strong border to stay visible when its color is close to the fill.
 const tokenSwatchClassName = "size-3 shrink-0 rounded-full border border-border-strong"
 
@@ -66,6 +69,8 @@ type TokenProps = Omit<React.ComponentProps<"span">, "color"> &
     swatch?: string
     /** A solid Avatar before the label, for a person or team: <Avatar variant="solid" color="blue" alt="">A</Avatar>. */
     avatar?: React.ReactNode
+    /** The value stays but can no longer be removed: hides the remove button and sets data-disabled. */
+    disabled?: boolean
   } & (
     | { onRemove?: undefined; removeLabel?: undefined }
     | {
@@ -76,9 +81,16 @@ type TokenProps = Omit<React.ComponentProps<"span">, "color"> &
       }
   )
 
-function Token({ className, color = "pink", swatch, avatar, onRemove, removeLabel, children, ...props }: TokenProps) {
+function Token({ className, color = "pink", swatch, avatar, disabled, onRemove, removeLabel, children, ...props }: TokenProps) {
   return (
-    <span data-slot="token" data-color={color} className={cn(tokenVariants({ color }), className)} {...props}>
+    <span
+      data-slot="token"
+      data-color={color}
+      data-disabled={disabled ? "" : undefined}
+      aria-disabled={disabled || undefined}
+      className={cn(tokenVariants({ color }), disabled && tokenDisabledClassName, className)}
+      {...props}
+    >
       {avatar && (
         <span data-slot="token-avatar" aria-hidden="true" className={tokenAvatarClassName}>
           {avatar}
@@ -93,7 +105,7 @@ function Token({ className, color = "pink", swatch, avatar, onRemove, removeLabe
         />
       )}
       {children}
-      {onRemove && (
+      {onRemove && !disabled && (
         <button type="button" data-slot="token-remove" aria-label={removeLabel} onClick={onRemove} className={tokenRemoveClassName}>
           <IconX size={12} />
         </button>
@@ -102,4 +114,4 @@ function Token({ className, color = "pink", swatch, avatar, onRemove, removeLabe
   )
 }
 
-export { Token, tokenVariants, tokenAvatarClassName, tokenRemoveClassName, tokenSwatchClassName, type TokenProps }
+export { Token, tokenVariants, tokenDisabledClassName, tokenAvatarClassName, tokenRemoveClassName, tokenSwatchClassName, type TokenProps }
