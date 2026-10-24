@@ -62,11 +62,12 @@ const headerCva = cva("flex min-w-0 items-center gap-sm border-b border-border f
 export const codeBlockFilenameClassName = "min-w-0 truncate font-mono text-xs font-medium text-text-primary"
 export const codeBlockLanguageClassName = "shrink-0 text-xs text-text-secondary"
 export const codeBlockActionsClassName = "ms-auto flex shrink-0 items-center gap-2xs"
-// Without a header the buttons float over the top end corner of the code. The first line keeps clear of them.
+// Without a header the buttons float over the top end corner of the code. The scroller's end padding keeps the code
+// clear of them.
 export const codeBlockFloatingActionsClassName = "absolute end-xs top-xs z-sticky flex items-center gap-2xs"
 const floatingClearCva = cva("", {
   variants: {
-    buttons: { 1: "[&_[data-slot=code-block-line]:first-child]:pe-3xl", 2: "[&_[data-slot=code-block-line]:first-child]:pe-4xl" },
+    buttons: { 1: "pe-3xl", 2: "pe-4xl" },
   },
 })
 // The scroller: focusable while it can scroll, so the keyboard reaches long lines.
@@ -346,7 +347,6 @@ function CodeBlock({
       data-variant={variant}
       data-size={size}
       data-wrap={wrap}
-      aria-labelledby={hasHeader ? captionId : undefined}
       className={cn(codeBlockVariants({ variant, size }), "m-0", className)}
       style={style}
       {...props}
@@ -387,6 +387,7 @@ function CodeBlock({
         // A scroller must be reachable by keyboard; once lines wrap there is nothing to scroll sideways.
         tabIndex={wrap && !maxHeight ? undefined : 0}
         role="region"
+        // The header names the region, not the figure too, so the name is read once.
         aria-labelledby={hasHeader ? captionId : undefined}
         aria-label={hasHeader ? undefined : words.region}
         className={cn(

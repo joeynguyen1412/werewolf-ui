@@ -5,7 +5,7 @@
   "props": {
     "code": "Mã, dạng văn bản thuần. Đây là thứ nút sao chép chép đi.",
     "language": "Ngôn ngữ, như tsx, json, css, html hoặc bash. Hiện ở phần đầu và chọn ngữ pháp có sẵn.",
-    "filename": "Tên tệp ở đầu phần đầu, như app/page.tsx. Nó cũng đặt tên cho figure.",
+    "filename": "Tên tệp ở đầu phần đầu, như app/page.tsx. Nó cũng đặt tên cho vùng code.",
     "showLanguage": "Hiện ngôn ngữ ở phần đầu.",
     "variant": "default nằm lõm trong trang hoặc card, surface nổi trên vùng lõm, plain không nền không viền, cho mã trong một panel khác.",
     "size": "Cỡ chữ mã, chiều cao dòng và padding: chữ 12, 14 hoặc 16px.",

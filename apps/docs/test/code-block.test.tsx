@@ -39,13 +39,14 @@ afterEach(async () => {
 })
 
 describe("CodeBlock", () => {
-  test("a header with the file name and language names the figure", () => {
+  test("a header with the file name and language names the code region, once", () => {
     const out = dom(<CodeBlock code={sample} filename="app/page.tsx" language="tsx" />)
     const figure = slot(out, "code-block")!
     expect(figure.tagName).toBe("FIGURE")
     const caption = slot(out, "code-block-header")!
     expect(caption.tagName).toBe("FIGCAPTION")
-    const id = figure.getAttribute("aria-labelledby")!
+    expect(figure.hasAttribute("aria-labelledby")).toBe(false)
+    const id = slot(out, "code-block-content")!.getAttribute("aria-labelledby")!
     expect(out.querySelector(`[id="${id}"]`)?.textContent).toBe("app/page.tsxtsx")
     expect(slot(out, "code-block-filename")?.textContent).toBe("app/page.tsx")
     expect(slot(out, "code-block-language")?.textContent).toBe("tsx")
@@ -171,13 +172,14 @@ describe("CodeBlock", () => {
     expect(out.querySelectorAll('[data-slot="code-block-line"]')[0].querySelector(".sr-only")).toBeNull()
   })
 
-  test("floating buttons keep clear of the first line", () => {
-    const one = dom(<CodeBlock code={sample} />)
-    expect(slot(one, "code-block-content")!.className).toContain("first-child]:pe-3xl")
-    const two = dom(<CodeBlock code={sample} showWrapButton />)
-    expect(slot(two, "code-block-content")!.className).toContain("first-child]:pe-4xl")
-    const header = dom(<CodeBlock code={sample} filename="a.ts" />)
-    expect(slot(header, "code-block-content")!.className).not.toContain("pe-3xl")
+  test("floating buttons keep clear of the code through the scroller's end padding", () => {
+    const classes = (node: React.ReactElement) => slot(dom(node), "code-block-content")!.className.split(" ")
+    const one = classes(<CodeBlock code={sample} />)
+    expect(one).toContain("pe-3xl")
+    expect(one).not.toContain("pe-xs")
+    expect(classes(<CodeBlock code={sample} showWrapButton />)).toContain("pe-4xl")
+    const header = classes(<CodeBlock code={sample} filename="a.ts" />)
+    expect(header).not.toContain("pe-3xl")
   })
 
   test("the wrap toggle is a pressed button, controlled or not", async () => {

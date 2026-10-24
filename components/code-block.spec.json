@@ -47,7 +47,7 @@
     },
     "filename": {
       "type": "string",
-      "description": "A file name at the start of the header, such as app/page.tsx. It also names the figure."
+      "description": "A file name at the start of the header, such as app/page.tsx. It also names the code region."
     },
     "showLanguage": {
       "type": "boolean",
