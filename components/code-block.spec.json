@@ -22,7 +22,7 @@
       "The copy button is named EN `Copy code`. After a copy its name turns to EN `Copied` for two seconds and a status region announces it.",
       "The wrap toggle is a pressed button (aria-pressed), named EN `Wrap lines`.",
       "Line numbers are hidden from screen readers and from text selection, so a copied selection holds only code.",
-      "A highlighted line is shown with the info fill. Say what it means in the text around the block too; color alone does not reach every reader."
+      "A highlighted line is shown with the info fill and an info bar at its start, and screen readers hear the word highlighted after it. Say what it means in the text around the block too; color alone does not reach every reader."
     ]
   },
   "anatomy": {
@@ -32,8 +32,8 @@
     "label": "The language, such as tsx, in secondary text.",
     "actions": "The wrap toggle and the copy button, ghost icon Buttons in size sm. Without a header they float at the top end corner.",
     "content": "The pre that scrolls sideways while lines are long. It takes focus so the keyboard can scroll it.",
-    "line": "One line of code. A highlighted line takes the info fill across the whole scroll width.",
-    "lineNumber": "The number of the line, in tertiary text, right aligned. It turns to the info text on a highlighted line."
+    "line": "One line of code. A highlighted line takes the info fill across the whole scroll width and an info bar at its start.",
+    "lineNumber": "The number of the line, in secondary text, right aligned. It turns to the info text on a highlighted line."
   },
   "props": {
     "code": {
@@ -130,8 +130,8 @@
     },
     "labels": {
       "type": "object",
-      "tsType": "{ copy?: string; copied?: string; wrap?: string }",
-      "description": "Button names and the copied message. Defaults: Copy code, Copied, Wrap lines. Vietnamese: Sao chép mã, Đã sao chép, Xuống dòng."
+      "tsType": "{ copy?: string; copied?: string; copyFailed?: string; wrap?: string; highlighted?: string; region?: string }",
+      "description": "Button names, messages and the words read for a highlighted line and the code region. Defaults: Copy code, Copied, Couldn't copy, Wrap lines, (highlighted), Code. Vietnamese: Sao chép mã, Đã sao chép, Không sao chép được, Xuống dòng, (đánh dấu), Mã."
     }
   },
   "states": [
@@ -166,7 +166,7 @@
         "border-radius": "radius-inner"
       },
       "lineNumber": {
-        "color": "color-text-tertiary"
+        "color": "color-text-secondary"
       }
     },
     "variants": {
@@ -243,7 +243,8 @@
     "states": {
       "highlighted": {
         "line": {
-          "background-color": "color-background-info"
+          "background-color": "color-background-info",
+          "border-color": "color-border-info"
         }
       }
     }
@@ -268,7 +269,7 @@
     },
     {
       "title": "Line numbers and highlighted lines",
-      "description": "highlightLines marks lines with the info fill; count them from startLine.",
+      "description": "highlightLines marks lines with the info fill and an info bar; count them from startLine.",
       "code": "<CodeBlock filename=\"app/page.tsx\" language=\"tsx\" code={codeSampleTsx} showLineNumbers highlightLines={[4, 5]} />"
     },
     {

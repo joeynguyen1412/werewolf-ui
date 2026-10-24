@@ -20,7 +20,7 @@
     "onCopy": "Được gọi với mã sau khi chép xong.",
     "highlight": "true dùng bộ tô màu có sẵn, false tắt màu, hoặc một hàm trả về token cho từng dòng.",
     "maxHeight": "Chiều cao tối đa của phần mã, như 320px; phần thừa cuộn dọc.",
-    "labels": "Tên các nút và thông báo. Mặc định: Copy code, Copied, Wrap lines. Tiếng Việt: Sao chép mã, Đã sao chép, Xuống dòng."
+    "labels": "Tên các nút, thông báo và chữ đọc cho dòng được đánh dấu và vùng mã. Mặc định: Copy code, Copied, Couldn't copy, Wrap lines, (highlighted), Code. Tiếng Việt: Sao chép mã, Đã sao chép, Không sao chép được, Xuống dòng, (đánh dấu), Mã."
   },
   "anatomy": {
     "root": "figure: một panel lõm, surface hoặc plain chứa phần đầu và mã.",
@@ -30,7 +30,7 @@
     "actions": "Nút xuống dòng và nút sao chép, Button icon ghost cỡ sm. Không có phần đầu thì chúng nổi ở góc trên cuối.",
     "content": "Thẻ pre cuộn ngang khi dòng dài. Nó nhận focus để bàn phím cuộn được.",
     "line": "Một dòng mã. Dòng được đánh dấu có nền info suốt chiều rộng cuộn.",
-    "lineNumber": "Số dòng, chữ tertiary, căn phải. Chuyển sang chữ info trên dòng được đánh dấu."
+    "lineNumber": "Số dòng, chữ secondary, căn phải. Chuyển sang chữ info trên dòng được đánh dấu."
   },
   "guidelines": {
     "do": [
@@ -70,7 +70,7 @@
     },
     {
       "title": "Số dòng và dòng được đánh dấu",
-      "description": "highlightLines đánh dấu dòng bằng nền info; đếm từ startLine."
+      "description": "highlightLines đánh dấu dòng bằng nền info và một vạch info; đếm từ startLine."
     },
     {
       "title": "Đoạn trích",

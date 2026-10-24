@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconCheck, IconCopy, IconTextWrap } from "@tabler/icons-react"
+import { IconAlertCircle, IconCheck, IconCopy, IconTextWrap } from "@tabler/icons-react"
 import { cva } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -12,8 +12,14 @@ export type CodeBlockLabels = {
   copy?: string
   /** The name of the copy button for two seconds after a copy, and the words announced. Default "Copied". */
   copied?: string
+  /** The name of the copy button for two seconds after a copy fails, and the words announced. Default "Couldn't copy". */
+  copyFailed?: string
   /** The name of the wrap toggle. Default "Wrap lines". */
   wrap?: string
+  /** Read after a highlighted line. Default "(highlighted)". */
+  highlighted?: string
+  /** Names the scroll region when there is no file name or language. Default "Code". */
+  region?: string
 }
 
 /** One piece of a highlighted line: its text and the classes that color it. */
@@ -56,27 +62,39 @@ const headerCva = cva("flex min-w-0 items-center gap-sm border-b border-border f
 export const codeBlockFilenameClassName = "min-w-0 truncate font-mono text-xs font-medium text-text-primary"
 export const codeBlockLanguageClassName = "shrink-0 text-xs text-text-secondary"
 export const codeBlockActionsClassName = "ms-auto flex shrink-0 items-center gap-2xs"
-// Without a header the buttons float over the top end corner of the code.
+// Without a header the buttons float over the top end corner of the code. The first line keeps clear of them.
 export const codeBlockFloatingActionsClassName = "absolute end-xs top-xs z-sticky flex items-center gap-2xs"
+const floatingClearCva = cva("", {
+  variants: {
+    buttons: { 1: "[&_[data-slot=code-block-line]:first-child]:pe-3xl", 2: "[&_[data-slot=code-block-line]:first-child]:pe-4xl" },
+  },
+})
 // The scroller: focusable while it can scroll, so the keyboard reaches long lines.
 export const codeBlockContentClassName =
-  "m-0 min-w-0 overflow-x-auto outline-hidden focus-visible:focus-ring rounded-inner [scrollbar-width:thin] data-[wrap=true]:overflow-x-hidden"
+  "m-0 min-w-0 overflow-x-auto outline-hidden focus-visible:focus-ring rounded-inner data-[wrap=true]:overflow-x-hidden"
 const contentPaddingCva = cva("", {
   variants: { size: { sm: "py-sm", md: "py-md", lg: "py-lg" } },
   defaultVariants: { size: "md" },
 })
 // Lines are as wide as the longest one, so a highlighted line's fill reaches the end of the scroll.
 export const codeBlockCodeClassName = "block w-max min-w-full"
-const lineCva = cva("flex transition-[background-color] duration-fast ease-standard data-highlighted:bg-background-info", {
+const lineCva = cva("flex border-s-2 border-transparent transition-[background-color] duration-fast ease-standard data-highlighted:border-border-info data-highlighted:bg-background-info", {
   variants: { size: { sm: "px-md gap-md", md: "px-lg gap-lg", lg: "px-xl gap-lg" } },
   defaultVariants: { size: "md" },
 })
 export const codeBlockLineNumberClassName =
-  "shrink-0 text-end tabular-nums text-text-tertiary select-none in-data-highlighted:text-text-info"
+  "shrink-0 text-end tabular-nums text-text-secondary select-none in-data-highlighted:text-text-info"
 export const codeBlockLineTextClassName = "min-h-lh min-w-0 flex-1 whitespace-pre in-data-[wrap=true]:whitespace-pre-wrap in-data-[wrap=true]:break-all"
 export const codeBlockStatusClassName = "sr-only"
 
-const DEFAULT_LABELS: Required<CodeBlockLabels> = { copy: "Copy code", copied: "Copied", wrap: "Wrap lines" }
+const DEFAULT_LABELS: Required<CodeBlockLabels> = {
+  copy: "Copy code",
+  copied: "Copied",
+  copyFailed: "Couldn't copy",
+  wrap: "Wrap lines",
+  highlighted: "(highlighted)",
+  region: "Code",
+}
 
 // The built-in highlighter: a small, lossless grammar per language. Colors come only from text tokens, solved for
 // contrast in both themes. Unknown languages render plain text.
@@ -242,7 +260,10 @@ function CodeBlock({
   const words = { ...DEFAULT_LABELS, ...labels }
   const [uncontrolledWrap, setUncontrolledWrap] = React.useState(defaultWrap)
   const wrap = wrapProp ?? uncontrolledWrap
-  const [copied, setCopied] = React.useState(false)
+  // "copied" or "failed" for two seconds after a copy.
+  const [copyState, setCopyState] = React.useState<"idle" | "copied" | "failed">("idle")
+  const copied = copyState === "copied"
+  const failed = copyState === "failed"
   const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const captionId = React.useId()
   React.useEffect(() => () => clearTimeout(timer.current), [])
@@ -262,19 +283,22 @@ function CodeBlock({
   }
 
   const copy = async () => {
+    let ok = true
     try {
       await navigator.clipboard.writeText(code)
     } catch {
-      return
+      // Blocked clipboard (no permission, http, a sandboxed iframe): say so instead of failing quietly.
+      ok = false
     }
-    setCopied(true)
-    onCopy?.(code)
+    setCopyState(ok ? "copied" : "failed")
+    if (ok) onCopy?.(code)
     clearTimeout(timer.current)
-    timer.current = setTimeout(() => setCopied(false), 2000)
+    timer.current = setTimeout(() => setCopyState("idle"), 2000)
   }
 
   const languageLabel = showLanguage && language ? language : undefined
   const hasHeader = Boolean(filename || languageLabel)
+  const buttonCount = Number(showWrapButton) + Number(showCopyButton)
   const buttons = (showWrapButton || showCopyButton) && (
     <>
       {showWrapButton && (
@@ -286,7 +310,8 @@ function CodeBlock({
           aria-label={words.wrap}
           aria-pressed={wrap}
           onClick={() => setWrap(!wrap)}
-          className="aria-pressed:bg-background-gray aria-pressed:text-text-primary aria-pressed:[&_svg]:text-icon-primary"
+          // The on state of Toggle.
+          className="aria-pressed:bg-accent-muted aria-pressed:text-text-on-muted aria-pressed:[&_svg]:text-icon-accent"
         >
           <IconTextWrap size={16} aria-hidden="true" />
         </Button>
@@ -295,14 +320,21 @@ function CodeBlock({
         <Button
           data-slot="code-block-copy"
           data-copied={copied || undefined}
+          data-copy-failed={failed || undefined}
           size="sm"
           variant="ghost"
           iconOnly
-          aria-label={copied ? words.copied : words.copy}
+          aria-label={copied ? words.copied : failed ? words.copyFailed : words.copy}
           onClick={copy}
-          className="data-copied:[&_svg]:text-text-success"
+          className="data-copied:[&_svg]:text-text-success data-copy-failed:[&_svg]:text-text-danger"
         >
-          {copied ? <IconCheck size={16} aria-hidden="true" /> : <IconCopy size={16} aria-hidden="true" />}
+          {copied ? (
+            <IconCheck size={16} aria-hidden="true" />
+          ) : failed ? (
+            <IconAlertCircle size={16} aria-hidden="true" />
+          ) : (
+            <IconCopy size={16} aria-hidden="true" />
+          )}
         </Button>
       )}
     </>
@@ -354,7 +386,15 @@ function CodeBlock({
         data-wrap={wrap}
         // A scroller must be reachable by keyboard; once lines wrap there is nothing to scroll sideways.
         tabIndex={wrap && !maxHeight ? undefined : 0}
-        className={cn(codeBlockContentClassName, contentPaddingCva({ size }), maxHeight && "overflow-y-auto")}
+        role="region"
+        aria-labelledby={hasHeader ? captionId : undefined}
+        aria-label={hasHeader ? undefined : words.region}
+        className={cn(
+          codeBlockContentClassName,
+          contentPaddingCva({ size }),
+          maxHeight && "overflow-y-auto",
+          !hasHeader && buttonCount > 0 && floatingClearCva({ buttons: buttonCount as 1 | 2 })
+        )}
         style={maxHeight ? { maxHeight } : undefined}
       >
         <code data-slot="code-block-code" data-language={language} className={codeBlockCodeClassName}>
@@ -383,6 +423,7 @@ function CodeBlock({
                           <React.Fragment key={i}>{token.text}</React.Fragment>
                         )
                   )}
+                  {highlighted && <span className="sr-only"> {words.highlighted}</span>}
                 </span>
               </span>
             )
@@ -390,7 +431,7 @@ function CodeBlock({
         </code>
       </pre>
       <span data-slot="code-block-status" role="status" className={codeBlockStatusClassName}>
-        {copied ? words.copied : ""}
+        {copied ? words.copied : failed ? words.copyFailed : ""}
       </span>
     </figure>
   )

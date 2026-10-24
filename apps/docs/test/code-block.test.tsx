@@ -133,6 +133,53 @@ describe("CodeBlock", () => {
     expect(slot(out, "code-block-status")!.textContent).toBe("")
   })
 
+  test("a blocked clipboard says Couldn't copy for two seconds and skips onCopy", async () => {
+    vi.useFakeTimers()
+    const writeText = vi.fn(async () => {
+      throw new Error("denied")
+    })
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true })
+    const onCopy = vi.fn()
+    const out = await mount(<CodeBlock code={sample} onCopy={onCopy} />)
+    const button = slot(out, "code-block-copy")!
+    await act(async () => button.click())
+    expect(onCopy).not.toHaveBeenCalled()
+    expect(button.getAttribute("aria-label")).toBe("Couldn't copy")
+    expect(button.hasAttribute("data-copy-failed")).toBe(true)
+    expect(slot(out, "code-block-status")!.textContent).toBe("Couldn't copy")
+    await act(async () => vi.advanceTimersByTime(2000))
+    expect(button.getAttribute("aria-label")).toBe("Copy code")
+    expect(slot(out, "code-block-status")!.textContent).toBe("")
+  })
+
+  test("the scroller is a named region: the header names it, or the region label", () => {
+    const named = dom(<CodeBlock code={sample} filename="app/page.tsx" />)
+    const pre = slot(named, "code-block-content")!
+    expect(pre.getAttribute("role")).toBe("region")
+    const id = pre.getAttribute("aria-labelledby")!
+    expect(named.querySelector(`[id="${id}"]`)!.textContent).toContain("app/page.tsx")
+    const bare = dom(<CodeBlock code={sample} labels={{ region: "Lệnh" }} />)
+    expect(slot(bare, "code-block-content")!.getAttribute("aria-label")).toBe("Lệnh")
+  })
+
+  test("a highlighted line has an info bar and words for screen readers, not color alone", () => {
+    const out = dom(<CodeBlock code={sample} highlightLines={[2]} />)
+    const line = out.querySelectorAll('[data-slot="code-block-line"]')[1]
+    expect(line.className).toContain("data-highlighted:border-border-info")
+    expect(line.className).toContain("border-s-2")
+    expect(line.querySelector(".sr-only")!.textContent).toBe(" (highlighted)")
+    expect(out.querySelectorAll('[data-slot="code-block-line"]')[0].querySelector(".sr-only")).toBeNull()
+  })
+
+  test("floating buttons keep clear of the first line", () => {
+    const one = dom(<CodeBlock code={sample} />)
+    expect(slot(one, "code-block-content")!.className).toContain("first-child]:pe-3xl")
+    const two = dom(<CodeBlock code={sample} showWrapButton />)
+    expect(slot(two, "code-block-content")!.className).toContain("first-child]:pe-4xl")
+    const header = dom(<CodeBlock code={sample} filename="a.ts" />)
+    expect(slot(header, "code-block-content")!.className).not.toContain("pe-3xl")
+  })
+
   test("the wrap toggle is a pressed button, controlled or not", async () => {
     const onWrapChange = vi.fn()
     const out = await mount(<CodeBlock code={sample} showWrapButton onWrapChange={onWrapChange} labels={{ wrap: "Xuống dòng" }} />)
