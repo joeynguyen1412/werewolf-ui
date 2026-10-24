@@ -1,0 +1,137 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "button-group",
+  "title": "ButtonGroup",
+  "description": "A named row or column of related Buttons, joined into one block with shared edges or spaced apart. The group sets one size and variant for its Buttons.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "group",
+    "keyboard": [
+      {
+        "keys": "Tab, Shift+Tab",
+        "action": "Moves through the Buttons one by one. Every Button keeps its own tab stop."
+      },
+      {
+        "keys": "Space, Enter",
+        "action": "Presses the focused Button."
+      }
+    ],
+    "notes": [
+      "The group requires aria-label or aria-labelledby, so screen readers announce what the Buttons belong to.",
+      "Every Button keeps its own name. An icon-only Button requires aria-label.",
+      "The focused Button rises above its neighbours, so its focus ring is never cut by the next Button.",
+      "ButtonGroupSeparator is decorative and hidden from screen readers.",
+      "For a choice that stays selected, use ToggleGroup or Tabs: the Buttons of a group carry no pressed state."
+    ]
+  },
+  "anatomy": {
+    "root": "The named group. It draws no box: the Buttons keep their own fill, border, shadow and motion.",
+    "item": "A Button inside the group. Attached, only the outer corners stay round and neighbouring borders collapse into one line.",
+    "separator": "An optional 1px line between two solid Buttons, which have no border to show where one ends."
+  },
+  "props": {
+    "orientation": {
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "horizontal",
+      "description": "A row or a column of Buttons."
+    },
+    "attached": {
+      "type": "boolean",
+      "default": true,
+      "description": "Joins the Buttons into one block with shared edges. false spaces them out with a spacing-sm gap."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "default": "lg",
+      "description": "The Button size for every Button in the group, the same steps as Button: sm 28px, md 32px, lg 36px (the group default), xl 44px with a mouse; on touch md is 36px, lg 44px and xl 48px. A Button that sets its own size keeps it."
+    },
+    "variant": {
+      "type": "enum",
+      "values": [
+        "secondary",
+        "solid",
+        "soft",
+        "ghost",
+        "destructive",
+        "destructive-soft",
+        "glossy",
+        "destructive-glossy"
+      ],
+      "default": "secondary",
+      "description": "The Button variant for every Button in the group. A Button that sets its own variant keeps it. Put a ButtonGroupSeparator between attached solid Buttons."
+    },
+    "fullWidth": {
+      "type": "boolean",
+      "default": false,
+      "description": "Fills the width of its container. In a row the Buttons share the width equally."
+    }
+  },
+  "slots": {
+    "children": {
+      "description": "Buttons, and ButtonGroupSeparator between attached solid Buttons. Only direct Button children take the group size and variant.",
+      "required": true
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "separator": {
+        "border-color": "color-border-strong",
+        "border-inline-start-width": "border-width"
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Group two to five closely related actions, such as Rename, Duplicate and Archive, or a main action and a menu with more.",
+      "Name the group with aria-label or a visible heading through aria-labelledby.",
+      "Use one variant for the whole group. Use a ButtonGroupSeparator between attached solid Buttons."
+    ],
+    "dont": [
+      "Do not group unrelated actions or a main action with a Cancel. Place those Buttons side by side instead.",
+      "Do not use a group for a choice that stays selected; use ToggleGroup or Tabs.",
+      "Do not put a link Button in a group."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Attached actions",
+      "code": "<ButtonGroup aria-label=\"File actions\">\n  <Button>Rename</Button>\n  <Button>Duplicate</Button>\n  <Button>Archive</Button>\n</ButtonGroup>"
+    },
+    {
+      "title": "Icons and labels",
+      "description": "Icon-only Buttons carry their own name.",
+      "code": "<ButtonGroup aria-label=\"Text formatting\">\n  <Button iconOnly aria-label=\"Bold\"><IconBold size={16} /></Button>\n  <Button iconOnly aria-label=\"Italic\"><IconItalic size={16} /></Button>\n  <Button iconOnly aria-label=\"Underline\"><IconUnderline size={16} /></Button>\n</ButtonGroup>"
+    },
+    {
+      "title": "Split button",
+      "description": "A main action and a menu with more. Solid Buttons have no border, so a separator marks where one ends.",
+      "code": "<ButtonGroup aria-label=\"Publish\" variant=\"solid\">\n  <Button leadingIcon={<IconSparkles size={16} />}>Publish</Button>\n  <ButtonGroupSeparator />\n  <Button iconOnly aria-label=\"More publish options\"><IconChevronDown size={16} /></Button>\n</ButtonGroup>"
+    },
+    {
+      "title": "Spaced apart",
+      "code": "<ButtonGroup aria-label=\"Pages\" attached={false}>\n  <Button leadingIcon={<IconArrowLeft size={16} />}>Previous</Button>\n  <Button trailingIcon={<IconArrowRight size={16} />}>Next</Button>\n</ButtonGroup>"
+    },
+    {
+      "title": "Vertical",
+      "code": "<ButtonGroup aria-label=\"Zoom\" orientation=\"vertical\">\n  <Button iconOnly aria-label=\"Zoom in\"><IconPlus size={16} /></Button>\n  <Button iconOnly aria-label=\"Zoom out\"><IconMinus size={16} /></Button>\n</ButtonGroup>"
+    },
+    {
+      "title": "Full width",
+      "code": "<ButtonGroup aria-label=\"Share\" fullWidth>\n  <Button leadingIcon={<IconLink size={16} />}>Share link</Button>\n  <Button leadingIcon={<IconMail size={16} />}>Email</Button>\n  <Button leadingIcon={<IconDownload size={16} />}>Download</Button>\n</ButtonGroup>"
+    }
+  ]
+}

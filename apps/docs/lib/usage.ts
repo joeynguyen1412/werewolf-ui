@@ -420,6 +420,17 @@ export const usage: Record<string, Usage> = {
       "A long log that streams in. Use a scrolling log view.",
     ],
   },
+  "button-group": {
+    when: [
+      "Keep two to five related actions together, such as Copy, Edit and Delete in a toolbar.",
+      "A main action with a menu of more next to it (a split button).",
+    ],
+    whenNot: [
+      "A choice that stays selected, such as a view or alignment. Use ToggleGroup or Tabs.",
+      "Unrelated actions, or a main action next to Cancel. Place the Buttons side by side.",
+      "Moving between pages of results. Use Pagination.",
+    ],
+  },
   timeline: {
     when: [
       "Show events in the order they happened, such as the steps of an agent run, a deploy or the history of an order.",

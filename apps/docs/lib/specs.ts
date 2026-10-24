@@ -12,6 +12,7 @@ import bottomNavSpec from "@/specs/bottom-nav.spec.json"
 import attachmentPreviewSpec from "@/specs/attachment-preview.spec.json"
 import codeBlockSpec from "@/specs/code-block.spec.json"
 import buttonSpec from "@/specs/button.spec.json"
+import buttonGroupSpec from "@/specs/button-group.spec.json"
 import calendarSpec from "@/specs/calendar.spec.json"
 import cardSpec from "@/specs/card.spec.json"
 import chartSpec from "@/specs/chart.spec.json"
@@ -86,6 +87,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   "attachment-preview": attachmentPreviewSpec as ComponentSpec,
   "code-block": codeBlockSpec as ComponentSpec,
   button: buttonSpec as ComponentSpec,
+  "button-group": buttonGroupSpec as ComponentSpec,
   calendar: calendarSpec as ComponentSpec,
   card: cardSpec as ComponentSpec,
   checklist: checklistSpec as ComponentSpec,
