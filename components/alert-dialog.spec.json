@@ -36,7 +36,8 @@
     "header": "Title and description, left-aligned. No icon in v1.",
     "title": "Accessible name. States the question (\"Delete project?\").",
     "description": "Required. Says what will happen and that it can't be undone.",
-    "footer": "Cancel (secondary) then the action (destructive). Cancel sits left on desktop and at the bottom on mobile."
+    "footer": "Cancel (secondary) then the action (destructive). Cancel sits left on desktop and at the bottom on mobile.",
+    "media": "Optional AlertDialogMedia above the title: a 40px circle on background-danger with a 20px warning icon. Decorative, aria-hidden."
   },
   "props": {
     "open": {
@@ -60,6 +61,15 @@
       "platforms": [
         "web"
       ]
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md"
+      ],
+      "default": "md",
+      "description": "Set on AlertDialogContent. md is 448px wide; sm is 384px for a one-line question."
     }
   },
   "slots": {
@@ -152,6 +162,10 @@
     {
       "title": "Delete project",
       "code": "<AlertDialog>\n  <AlertDialogTrigger asChild>\n    <Button variant=\"destructive-soft\">Delete project</Button>\n  </AlertDialogTrigger>\n  <AlertDialogContent>\n    <AlertDialogHeader>\n      <AlertDialogTitle>Delete project?</AlertDialogTitle>\n      <AlertDialogDescription>This removes the project and all its files for everyone on your team. You can't undo it.</AlertDialogDescription>\n    </AlertDialogHeader>\n    <AlertDialogFooter>\n      <AlertDialogCancel>Cancel</AlertDialogCancel>\n      <AlertDialogAction>Delete project</AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>"
+    },
+    {
+      "title": "With media",
+      "code": "<AlertDialog>\n  <AlertDialogTrigger asChild>\n    <Button variant=\"destructive-soft\">Delete project</Button>\n  </AlertDialogTrigger>\n  <AlertDialogContent size=\"sm\">\n    <AlertDialogHeader>\n      <AlertDialogMedia>\n        <IconAlertTriangle />\n      </AlertDialogMedia>\n      <AlertDialogTitle>Delete project?</AlertDialogTitle>\n      <AlertDialogDescription>You can't undo it.</AlertDialogDescription>\n    </AlertDialogHeader>\n    <AlertDialogFooter>\n      <AlertDialogCancel>Cancel</AlertDialogCancel>\n      <AlertDialogAction>Delete project</AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>"
     }
   ]
 }

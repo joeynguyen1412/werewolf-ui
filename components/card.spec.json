@@ -22,9 +22,30 @@
     "title": "Primary label of the card.",
     "description": "Supporting text under the title.",
     "content": "Main body of the card.",
-    "footer": "Actions or meta row at the bottom."
+    "footer": "Actions or meta row at the bottom.",
+    "media": "Optional full-bleed image or video at the top (CardMedia), meeting the border and the top corners."
   },
-  "props": {},
+  "props": {
+    "variant": {
+      "type": "enum",
+      "values": [
+        "outline",
+        "elevated",
+        "sunken"
+      ],
+      "default": "outline",
+      "description": "Set on Card. outline is the bordered card on the page. elevated sits on background-raised with shadow-low, for a card that floats over busy content. sunken is a well on background-sunken with no border, for a group inside another surface."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md"
+      ],
+      "default": "md",
+      "description": "Set on Card. The padding of every part: md is spacing-xl, sm is spacing-lg for dense dashboards."
+    }
+  },
   "slots": {
     "header": {
       "description": "Optional header: title, description, and an optional CardAction."
@@ -94,6 +115,19 @@
     {
       "title": "With action",
       "code": "<Card>\n  <CardHeader>\n    <CardTitle>Project</CardTitle>\n    <CardDescription>Last edited 2 hours ago.</CardDescription>\n    <CardAction>\n      <Button variant=\"secondary\" size=\"sm\">Share</Button>\n    </CardAction>\n  </CardHeader>\n  <CardContent>Design tokens and components for vibe coders.</CardContent>\n</Card>"
+    },
+    {
+      "title": "Elevated",
+      "code": "<Card variant=\"elevated\" className=\"w-full max-w-sm\">\n  <CardHeader>\n    <CardTitle>Usage</CardTitle>\n    <CardDescription>1,240 requests this week.</CardDescription>\n  </CardHeader>\n</Card>"
+    },
+    {
+      "title": "Small",
+      "description": "Tighter padding for dense dashboards.",
+      "code": "<Card size=\"sm\" className=\"w-full max-w-sm\">\n  <CardHeader>\n    <CardTitle>Revenue</CardTitle>\n    <CardDescription>Up 12% from last month.</CardDescription>\n  </CardHeader>\n</Card>"
+    },
+    {
+      "title": "With media",
+      "code": "<Card className=\"w-full max-w-sm\">\n  <CardMedia>\n    <div className=\"h-32 bg-background-sunken\" />\n  </CardMedia>\n  <CardHeader>\n    <CardTitle>Launch notes</CardTitle>\n    <CardDescription>What shipped in October.</CardDescription>\n  </CardHeader>\n</Card>"
     }
   ]
 }

@@ -244,7 +244,7 @@ describe("variants", () => {
     expect(byName.input).toEqual(["size"])
     expect(byName.badge).toEqual(["variant"])
     expect(byName.token).toEqual(["color"])
-    expect(byName.card).toEqual([])
+    expect(byName.card).toEqual(["variant", "size"])
     expect(byName.select).toEqual(["size"])
     expect(byName.dialog).toEqual(["size"])
     expect(byName.calendar).toEqual(["weekStartsOn", "captionLayout"])

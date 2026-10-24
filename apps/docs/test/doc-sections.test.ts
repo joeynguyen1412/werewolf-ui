@@ -20,7 +20,7 @@ test("button has every section, variants nested by prop, examples nested by titl
 })
 
 test("a component without visual enums has no variants section", () => {
-  expect(sectionsFor(read("card")).map((s) => s.id)).not.toContain("variants")
+  expect(sectionsFor(read("date-picker")).map((s) => s.id)).not.toContain("variants")
 })
 
 // A real spec with every optional part emptied: no preview template, examples, guidelines, props, slots or anatomy.

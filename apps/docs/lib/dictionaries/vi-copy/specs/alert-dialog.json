@@ -5,7 +5,8 @@
   "props": {
     "open": "Đặt trên AlertDialog. Dialog có đang mở hay không, khi bạn điều khiển nó. Ghép với onOpenChange.",
     "defaultOpen": "Đặt trên AlertDialog. Mở dialog ở lần render đầu, khi bạn không điều khiển nó.",
-    "onOpenChange": "Đặt trên AlertDialog. Được gọi với true hoặc false khi dialog mở hoặc đóng (trigger, Cancel, Action, Escape). Bạn tự đóng nó sau một hành động async bằng cách điều khiển open."
+    "onOpenChange": "Đặt trên AlertDialog. Được gọi với true hoặc false khi dialog mở hoặc đóng (trigger, Cancel, Action, Escape). Bạn tự đóng nó sau một hành động async bằng cách điều khiển open.",
+    "size": "Đặt trên AlertDialogContent. md rộng 448px; sm rộng 384px cho câu hỏi một dòng."
   },
   "slots": {
     "trigger": "Phần tử mở dialog.",
@@ -21,7 +22,8 @@
     "header": "Title và description, căn trái. Không có icon trong v1.",
     "title": "Tên truy cập. Nêu câu hỏi (\"Xóa dự án?\").",
     "description": "Bắt buộc. Nói chuyện gì sẽ xảy ra và rằng không hoàn tác được.",
-    "footer": "Cancel (secondary) rồi đến action (destructive). Cancel nằm bên trái trên desktop và ở dưới cùng trên mobile."
+    "footer": "Cancel (secondary) rồi đến action (destructive). Cancel nằm bên trái trên desktop và ở dưới cùng trên mobile.",
+    "media": "AlertDialogMedia tùy chọn trên title: hình tròn 40px trên background-danger với icon cảnh báo 20px. Trang trí, aria-hidden."
   },
   "guidelines": {
     "do": [
@@ -64,6 +66,9 @@
   "examples": [
     {
       "title": "Xóa dự án"
+    },
+    {
+      "title": "Có media"
     }
   ],
   "usage": {

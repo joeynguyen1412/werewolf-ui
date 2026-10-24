@@ -13,14 +13,16 @@
       "When the name is written next to the avatar, as in a comment header or a member list, pass alt=\"\": the avatar is hidden from screen readers, so the name is not read twice.",
       "Avatar is not interactive. To open a profile, put the avatar and the name inside one link, and name the link.",
       "The hue is decoration. Never let it carry meaning such as a role or a status on its own.",
-      "Solid initials use text-on-<hue>, which meets 4.5:1 on every hue in both modes. There is no icon token for a hue solid, so an icon fallback is for the soft variant only."
+      "Solid initials use text-on-<hue>, which meets 4.5:1 on every hue in both modes. There is no icon token for a hue solid, so an icon fallback is for the soft variant only.",
+      "The status dot is never the only signal: its word is part of the avatar's aria-label. With alt=\"\" write the status next to the avatar."
     ]
   },
   "anatomy": {
     "root": "The circle: radius-full, the hue fill, and the name of the avatar. 24, 32 or 40px.",
     "image": "The photo, cropped to fill the circle. Rendered only once it has loaded, then it fades in with duration-medium (no fade under reduced motion).",
     "fallback": "The children: one or two initials in medium weight, shown until the photo loads and when it fails or is missing.",
-    "icon": "Optional Tabler icon as the fallback on the soft variant, 12px in sm, 16px in md, 20px in lg."
+    "icon": "Optional Tabler icon as the fallback on the soft variant, 12px in sm, 16px in md, 20px in lg.",
+    "status": "Optional presence dot, data-slot avatar-status, aria-hidden; the status is in the root's name."
   },
   "props": {
     "variant": {
@@ -51,12 +53,14 @@
     "size": {
       "type": "enum",
       "values": [
+        "xs",
         "sm",
         "md",
-        "lg"
+        "lg",
+        "xl"
       ],
       "default": "md",
-      "description": "sm 24px for dense lists and table rows, md 32px for comment headers and member lists, lg 40px for profile headers."
+      "description": "xs 20px for dense lists, sm 24px for table rows, md 32px for comment headers and member lists, lg 40px, xl 48px for profile headers."
     },
     "src": {
       "type": "string",
@@ -66,6 +70,37 @@
       "type": "string",
       "required": true,
       "description": "Name of the person, team or workspace: Ada Lovelace. Pass an empty string when the name is written next to the avatar."
+    },
+    "shape": {
+      "type": "enum",
+      "values": [
+        "circle",
+        "square"
+      ],
+      "default": "circle",
+      "description": "circle for people; square (radius-element) for workspaces and orgs."
+    },
+    "name": {
+      "type": "string",
+      "description": "Derives the initials (one or two letters) when there are no children and, without color, a stable hue from the name."
+    },
+    "delayMs": {
+      "type": "number",
+      "description": "With src, milliseconds to wait before the fallback shows, so a fast photo never flashes the initials."
+    },
+    "status": {
+      "type": "enum",
+      "values": [
+        "online",
+        "away",
+        "busy",
+        "offline"
+      ],
+      "description": "A dot on the bottom end edge: success, warning, danger or gray solid with a background-surface ring. Also added to the avatar's name (\"Ada Lovelace, Online\")."
+    },
+    "statusLabel": {
+      "type": "string",
+      "description": "The status word read out; defaults to Online, Away, Busy or Offline. Translate it here."
     }
   },
   "slots": {
@@ -91,6 +126,11 @@
     },
     "variants": {
       "size": {
+        "xs": {
+          "root": {
+            "font-size": "font-size-xs"
+          }
+        },
         "sm": {
           "root": {
             "font-size": "font-size-xs"
@@ -104,6 +144,11 @@
         "lg": {
           "root": {
             "font-size": "font-size-md"
+          }
+        },
+        "xl": {
+          "root": {
+            "font-size": "font-size-lg"
           }
         }
       }
@@ -387,6 +432,23 @@
       "title": "Without a name",
       "description": "An icon on the soft variant, for a guest or a deleted account.",
       "code": "<Avatar alt=\"Guest\">\n  <IconUser size={16} />\n</Avatar>"
+    },
+    {
+      "title": "From a name",
+      "description": "Initials and a stable hue from the name.",
+      "code": "<Avatar name=\"Ada Lovelace\" alt=\"Ada Lovelace\" />"
+    },
+    {
+      "title": "Status",
+      "code": "<Avatar alt=\"Ada Lovelace\" color=\"blue\" status=\"online\">\n  AL\n</Avatar>"
+    },
+    {
+      "title": "Square",
+      "code": "<Avatar alt=\"Werewolf\" shape=\"square\" color=\"purple\">\n  W\n</Avatar>"
+    },
+    {
+      "title": "Extra sizes",
+      "code": "<div className=\"flex items-center gap-sm\">\n  <Avatar alt=\"Ada Lovelace\" size=\"xs\">AL</Avatar>\n  <Avatar alt=\"Ada Lovelace\" size=\"xl\">AL</Avatar>\n</div>"
     }
   ]
 }

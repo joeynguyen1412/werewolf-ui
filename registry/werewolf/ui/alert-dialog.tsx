@@ -19,6 +19,19 @@ import {
 // no close on a scrim click, and focus on Cancel when it opens. No corner close: Cancel or Escape are the way out.
 const alertDialogContentClassName = cn(dialogContentClassName, "max-w-md")
 
+// sm narrows the panel to max-w-sm for a one-line question; md (default) is the max-w-md above.
+const alertDialogSizeClassNames = { sm: "max-w-sm", md: "" } as const
+
+// A warning icon above the title, on the danger soft fill: 40px circle, 20px icon.
+const alertDialogMediaClassName = cn(
+  "mb-xs inline-flex size-10 shrink-0",
+  "items-center justify-center",
+  "rounded-full",
+  "bg-background-danger text-text-danger",
+  "[&_svg]:pointer-events-none",
+  "[&_svg]:size-5 [&_svg]:shrink-0"
+)
+
 function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
 }
@@ -41,17 +54,27 @@ function AlertDialogOverlay({ className, ...props }: React.ComponentProps<typeof
   )
 }
 
-function AlertDialogContent({ className, ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
+type AlertDialogContentProps = React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
+  size?: keyof typeof alertDialogSizeClassNames
+}
+
+function AlertDialogContent({ className, size = "md", ...props }: AlertDialogContentProps) {
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
-        className={cn(alertDialogContentClassName, className)}
+        data-size={size}
+        className={cn(alertDialogContentClassName, alertDialogSizeClassNames[size], className)}
         {...props}
       />
     </AlertDialogPortal>
   )
+}
+
+// Decorative: the title says what is at stake, so the icon is hidden from screen readers.
+function AlertDialogMedia({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="alert-dialog-media" aria-hidden="true" className={cn(alertDialogMediaClassName, className)} {...props} />
 }
 
 function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -107,9 +130,13 @@ export {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogOverlay,
   AlertDialogPortal,
   AlertDialogTitle,
   AlertDialogTrigger,
   alertDialogContentClassName,
+  alertDialogMediaClassName,
+  alertDialogSizeClassNames,
+  type AlertDialogContentProps,
 }

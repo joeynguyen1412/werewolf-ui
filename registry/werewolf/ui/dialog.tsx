@@ -19,6 +19,8 @@ const dialogContentVariants = cva(
     "fixed top-1/2 left-1/2 z-overlay grid w-[calc(100%-2*var(--spacing-lg))] -translate-x-1/2 -translate-y-1/2",
     // At least spacing-lg from every viewport edge; taller content scrolls inside the panel.
     "max-h-[calc(100dvh-2*var(--spacing-lg))] overflow-y-auto",
+    // With a DialogBody the panel stops scrolling and becomes a column: header and footer stay put, the body scrolls.
+    "has-[>[data-slot=dialog-body]]:flex has-[>[data-slot=dialog-body]]:flex-col has-[>[data-slot=dialog-body]]:overflow-hidden",
     "gap-lg rounded-page border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xl font-sans text-text-primary shadow-high",
     "outline-hidden focus-visible:focus-ring",
     // Fades and scales in on open, only when the user allows motion; otherwise it fades in. On close it does the same
@@ -53,6 +55,10 @@ const dialogFooterClassName = "flex flex-col-reverse gap-sm sm:flex-row sm:justi
 const dialogTitleClassName = "text-md font-medium text-text-primary"
 
 const dialogDescriptionClassName = "text-sm text-text-secondary"
+
+// Scrolls on its own between the header and the footer. It runs to the panel's side edges (so the scrollbar sits at
+// the edge) and pads its content back in; the vertical padding keeps the children's focus rings unclipped.
+const dialogBodyClassName = "-mx-xl min-h-0 flex-1 overflow-y-auto px-xl py-2xs"
 
 const dialogCloseClassName = [
   "absolute top-md right-md inline-flex h-element-sm aspect-square items-center justify-center",
@@ -94,16 +100,35 @@ type DialogContentProps = React.ComponentProps<typeof DialogPrimitive.Content> &
     showCloseButton?: boolean
     /** Classes for the scrim behind the panel, merged after its own. */
     overlayClassName?: string
+    /**
+     * false stops a click on the scrim (or anywhere outside) from closing the dialog, for a form with unsaved input.
+     * Escape, the close button and Cancel still close it.
+     */
+    dismissible?: boolean
   }
 
-function DialogContent({ className, children, size = "md", showCloseButton = true, overlayClassName, ...props }: DialogContentProps) {
+function DialogContent({
+  className,
+  children,
+  size = "md",
+  showCloseButton = true,
+  overlayClassName,
+  dismissible = true,
+  onInteractOutside,
+  ...props
+}: DialogContentProps) {
   return (
     <DialogPortal>
       <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         data-size={size}
+        data-dismissible={dismissible ? undefined : "false"}
         className={cn(dialogContentVariants({ size }), className)}
+        onInteractOutside={(event) => {
+          onInteractOutside?.(event)
+          if (!dismissible) event.preventDefault()
+        }}
         {...props}
       >
         {children}
@@ -116,6 +141,10 @@ function DialogContent({ className, children, size = "md", showCloseButton = tru
       </DialogPrimitive.Content>
     </DialogPortal>
   )
+}
+
+function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="dialog-body" className={cn(dialogBodyClassName, className)} {...props} />
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -157,6 +186,7 @@ function DialogDescription({ className, ...props }: React.ComponentProps<typeof 
 
 export {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -173,6 +203,7 @@ export {
   dialogFooterClassName,
   dialogTitleClassName,
   dialogDescriptionClassName,
+  dialogBodyClassName,
   dialogCloseClassName,
   type DialogContentProps,
 }
