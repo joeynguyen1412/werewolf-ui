@@ -9,6 +9,8 @@ import { seedChoices } from '../seed.mjs';
 import { insertThemeImport } from '../css-imports.mjs';
 import { missingDependencies, dependencySnapshot, dependencyChanges } from '../dependencies.mjs';
 import { installDependencies } from '../package-manager.mjs';
+import { parseItemName, resolveRemoteItems, remoteDestination } from '../registries.mjs';
+import { credentialsPath, readCredentials } from '../credentials.mjs';
 
 const uninitialized = () => new WerewolfError('WW_NOT_INITIALIZED', 'Initialize the selected app first: npx werewolf-ui init --yes.');
 const guard = (file, bytes) => ({ path: file, before: bytes, after: bytes, ownership: 'user-managed-block' });
@@ -39,17 +41,46 @@ function destination(file, config) {
   return validateRelativePath(path.posix.join(config.directories[kind].replaceAll('\\', '/'), validateRelativePath(file.path.slice(prefix.length))));
 }
 
-export async function planAdd({ project, core, names }) {
+const SCRIPT = /\.[cm]?[jt]sx?$/;
+// A remote item may create source files and stylesheets, never tooling, dependency or hidden files.
+const PROTECTED = /(^|\/)(\.[^/]*|node_modules)(\/|$)|^(package\.json|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|tsconfig\.json|jsconfig\.json|components\.json)$/;
+
+// Registries often list a package without a version; it then takes the version another item asks for.
+function mergeSpecs(specs) {
+  const name = spec => spec.lastIndexOf('@') > 0 ? spec.slice(0, spec.lastIndexOf('@')) : spec;
+  const versioned = new Set(specs.filter(spec => spec.lastIndexOf('@') > 0).map(name));
+  return specs.filter(spec => spec.lastIndexOf('@') > 0 || !versioned.has(spec));
+}
+
+/** Remote items are fetched before planning; io carries env, fetch, signal and the credentials file for tests. */
+async function remoteItems(project, requested, io) {
+  if (!requested.length) return { items: [], builtin: [] };
+  const env = io.env ?? process.env;
+  const credentials = await readCredentials(io.credentialsFile ?? credentialsPath({ env }));
+  return resolveRemoteItems({ requested, registries: project.registries ?? {}, credentials, env, fetch: io.fetch, signal: io.signal });
+}
+
+export async function planAdd({ project, core, names }, io = {}) {
   project = { ...project, config: { ...project.config,
     ...Object.fromEntries(['css', 'seed', 'output'].map(key => [key, project.config[key].replaceAll('\\', '/')])) } };
-  const { items, componentNames } = core.resolveComponents({ names });
+  const parsed = names.map(parseItemName);
+  const localNames = parsed.filter(name => name.namespace === null).map(name => name.item);
+  if (localNames.length) core.resolveComponents({ names: localNames });
   const { ledger, output, guards } = await initializationFiles(project, core);
+  const remote = await remoteItems(project, parsed.filter(name => name.namespace !== null), io);
+  const { items, componentNames } = localNames.length || remote.builtin.length
+    ? core.resolveComponents({ names: localNames, dependencies: remote.builtin }) : { items: [], componentNames: [] };
   const files = new Map();
   const reserved = [...RESERVED_PATHS, project.config.seed, project.config.css, project.config.output];
-  for (const file of items.filter(item => item.name !== 'tokens').flatMap(item => item.files)) {
-    const target = destination(file, project.config);
+  const sources = [
+    ...items.filter(item => item.name !== 'tokens').flatMap(item => item.files).map(file => ({ file, target: destination(file, project.config), remote: false })),
+    ...remote.items.flatMap(item => item.files.map(file => ({ file, target: remoteDestination(file, project.config.directories), remote: true, item }))),
+  ];
+  for (const { file, target, remote: fromRegistry, item } of sources) {
     if (reserved.includes(target)) throw new WerewolfError('WW_PROJECT_CONFIG', `Component target ${target} overlaps project configuration. Select separate install directories.`, { exitCode: 2 });
-    const after = Buffer.from(remapImports({ source: file.content, aliases: project.config.aliases, fileName: file.path }));
+    if (fromRegistry && PROTECTED.test(target)) throw new WerewolfError('WW_REGISTRY_RESPONSE', `${item.namespace}/${item.name} may not write ${target}.`);
+    const content = !fromRegistry || SCRIPT.test(target) ? remapImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry }) : file.content;
+    const after = Buffer.from(content);
     if (files.has(target)) {
       if (!files.get(target).after.equals(after)) throw new WerewolfError('WW_CONFLICT', `Catalog sources disagree on ${target}.`);
       continue;
@@ -62,12 +93,14 @@ export async function planAdd({ project, core, names }) {
   const generated = [...components, ...(output.ownership === 'generated' ? [output] : [])];
   const writes = { files: [...guards, output, ...components, managedLedger(ledger, generated)], conflicts };
   const manifest = JSON.parse((await readPlanFile(project.root, 'package.json')).toString('utf8').replace(/^\uFEFF/, ''));
-  return { writes, dependencySpecs: missingDependencies(manifest, items.flatMap(item => item.dependencies)), componentNames };
+  const dependencies = mergeSpecs([...items, ...remote.items].flatMap(item => item.dependencies));
+  return { writes, dependencySpecs: missingDependencies(manifest, dependencies), componentNames,
+    registryItems: remote.items.map(item => `${item.namespace}/${item.name}`) };
 }
 
 /** Dependencies are external side effects; file rollback never undoes their installation. */
 export async function add({ project, core, names, overwrite = [] }, io = {}) {
-  const { writes, dependencySpecs, componentNames } = await planAdd({ project, core, names });
+  const { writes, dependencySpecs, componentNames, registryItems } = await planAdd({ project, core, names }, io);
   const initialTargets = await preflightWritePlan({ project, plan: writes, overwrite }, io);
   const snapshot = await dependencySnapshot(project.root);
   let installed = [];
@@ -82,7 +115,7 @@ export async function add({ project, core, names, overwrite = [] }, io = {}) {
   try {
     const targets = await preflightWritePlan({ project, plan: writes, overwrite }, io);
     if (targets.some((target, index) => target !== initialTargets[index])) throw new WerewolfError('WW_PATH', 'Install target changed through a symbolic link during dependency installation. Review the configured directories before retrying.', { exitCode: 2 });
-    return { ...await applyWritePlan({ project, plan: writes, overwrite }, io), componentNames, installedDependencies: installed, ...changes };
+    return { ...await applyWritePlan({ project, plan: writes, overwrite }, io), componentNames, registryItems, installedDependencies: installed, ...changes };
   } catch (cause) {
     throw new WerewolfError(cause.code?.startsWith('WW_') ? cause.code : 'WW_WRITE', `${cause.message} File rollback does not undo dependency installation. Review the reported manifest and lockfile changes.`, {
       cause, exitCode: cause.exitCode ?? 1, details: { ...cause.details, ...changes, installedDependencies: installed },

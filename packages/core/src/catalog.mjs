@@ -69,15 +69,19 @@ export function createCatalog(manifest) {
 
   return {
     dataVersion: manifest.dataVersion,
-    resolveComponents({ names }) {
-      if (!Array.isArray(names) || !names.length || names.some(name => typeof name !== 'string' || !name)) {
+    /** `dependencies` are catalog items a remote registry item needs ({ name, requiredBy }); any item type may be named. */
+    resolveComponents({ names, dependencies = [] }) {
+      if (!Array.isArray(names) || (!names.length && !dependencies.length) || names.some(name => typeof name !== 'string' || !name)) {
         throw new WerewolfError('WW_ARGUMENT', 'Choose one or more component names: npx werewolf-ui add button input.', { exitCode: 2 });
       }
       for (const name of names) {
         if (byName.get(name)?.type !== 'registry:ui') throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name}.`, { exitCode: 2 });
       }
+      for (const { name, requiredBy } of dependencies) {
+        if (!byName.has(name)) throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name} (needed by ${requiredBy}).`, { exitCode: 2 });
+      }
       const visited = new Set();
-      for (const name of names) {
+      for (const name of [...names, ...dependencies.map(dependency => dependency.name)]) {
         if (visited.has(name)) continue;
         dependencyClosure(name, byName, visited);
         visited.add(name);

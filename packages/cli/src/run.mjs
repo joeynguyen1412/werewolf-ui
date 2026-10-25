@@ -9,6 +9,7 @@ import { tokensBuild } from './commands/tokens-build.mjs';
 import { lint } from './commands/lint.mjs';
 import { mcp } from './commands/mcp.mjs';
 import { docs } from './commands/docs.mjs';
+import { login, logout } from './commands/login.mjs';
 import { checkCancellation } from '../../core/src/project-files.mjs';
 import { writeOutput } from './output.mjs';
 import { AGENT_IDS, parseAgentIds } from './rules.mjs';
@@ -25,6 +26,16 @@ const COMMAND_HELP = {
     'npx werewolf-ui add <name...> [--cwd <path>] [--package-manager npm|pnpm|yarn|bun]',
     '  [--overwrite <component-path>] [--yes] [--json]',
     'Add preserves custom themes and refuses differing components without explicit overwrite.',
+    'A name like @<namespace>/<item> installs from a remote registry in werewolf.json, or one saved by login.',
+  ],
+  login: [
+    'npx werewolf-ui login [<registry-url>|<namespace>] [--cwd <path>] [--yes] [--json]',
+    'Login signs in to a remote registry in the browser and saves its key on this computer.',
+    'Inside an app it also adds the registry to werewolf.json. The code to confirm prints on stderr.',
+  ],
+  logout: [
+    'npx werewolf-ui logout [<namespace>] [--yes] [--json]',
+    'Logout removes the saved key and asks the registry to revoke it.',
   ],
   theme: [
     'npx werewolf-ui theme [--accent <hex>] [--gray-tint <0..1>] [--radius-base <preset|px>]',
@@ -83,6 +94,19 @@ function parseArguments(argv) {
   const seen = new Set();
   for (let index = 1; index < args.length; index++) {
     const flag = args[index];
+    if (command === 'login' || command === 'logout') {
+      if (!flag.startsWith('-')) {
+        if (options.target !== undefined) throw argumentError(`Choose at most one registry. ${help}`);
+        options.target = flag;
+        continue;
+      }
+      if (command === 'logout' || flag !== '--cwd' || seen.has(flag)) throw argumentError(`Unknown or repeated ${command} option: ${flag}. ${help}`);
+      seen.add(flag);
+      const value = args[++index];
+      if (!value || value.startsWith('-')) throw argumentError('--cwd requires one directory.');
+      options.cwd = value;
+      continue;
+    }
     if (command === 'docs') {
       if (flag.startsWith('-')) throw argumentError(`Unknown docs option: ${flag}. ${help}`);
       if (options.name !== undefined) throw argumentError(`Choose at most one component: npx werewolf-ui docs ${options.name}.`);
@@ -145,6 +169,8 @@ async function dispatch(options, io) {
   if (options.command === 'lint') checkCancellation(io.signal);
   const loadCore = () => io.core ?? createCore({ dataUrl: io.dataUrl ?? new URL('../data/manifest.json', import.meta.url) });
   if (options.command === 'docs') return docs({ core: await loadCore(), name: options.name, json: options.json }, io);
+  if (options.command === 'login') return login({ target: options.target, cwd: options.cwd, json: options.json }, io);
+  if (options.command === 'logout') return logout({ target: options.target }, io);
   if (options.command === 'mcp') return mcp({ core: await loadCore(), projectRoot: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.') }, io);
   // Lint installs nothing, so it does not need a lockfile or package-manager choice.
   const project = await detectProject({ cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), overrides: options.overrides,

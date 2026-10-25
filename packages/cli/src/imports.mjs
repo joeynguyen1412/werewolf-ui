@@ -21,15 +21,30 @@ function mappedSpecifier(specifier, aliases) {
   return `${aliases[kind].replace(/\/$/, '')}/${suffix}`;
 }
 
+// Remote registry items import with the common registry aliases. Longest prefix first.
+function remoteSpecifier(specifier, aliases) {
+  const components = aliases.ui.replace(/\/$/, '').endsWith('/ui') ? aliases.ui.replace(/\/$/, '').slice(0, -3) : null;
+  const prefixes = [['@/components/ui/', aliases.ui], ['@/components/', components], ['@/lib/', aliases.lib], ['@/hooks/', aliases.hooks]];
+  const match = prefixes.find(([prefix]) => specifier.startsWith(prefix));
+  if (!match) return null;
+  if (!match[1]) throw importError(`No configured mapping for ${specifier}. Set a ui alias that ends in /ui.`);
+  const suffix = specifier.slice(match[0].length);
+  try { validateRelativePath(suffix); }
+  catch (cause) { throw importError(`Unsafe module ${specifier}: ${cause.message}`); }
+  return `${match[1].replace(/\/$/, '')}/${suffix}`;
+}
+
 /** Edit module literal ranges, retaining directives, comments and all other source bytes. */
-export function remapImports({ source, aliases, fileName = 'component.tsx' }) {
+export function remapImports({ source, aliases, fileName = 'component.tsx', remote = false }) {
   const tree = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, /\.(?:ts|mts|cts)$/.test(fileName) ? ts.ScriptKind.TS : ts.ScriptKind.TSX);
   if (tree.parseDiagnostics.length) throw importError(`Cannot parse ${fileName}: ${ts.flattenDiagnosticMessageText(tree.parseDiagnostics[0].messageText, ' ')}`);
   const edits = [];
   function visit(node) {
     const literal = moduleLiteral(node);
-    if (literal && ts.isStringLiteralLike(literal) && literal.text.startsWith(PREFIX)) {
-      const mapped = mappedSpecifier(literal.text, aliases);
+    const mapped = literal && ts.isStringLiteralLike(literal)
+      ? literal.text.startsWith(PREFIX) ? mappedSpecifier(literal.text, aliases) : remote ? remoteSpecifier(literal.text, aliases) : null
+      : null;
+    if (mapped !== null) {
       const start = literal.getStart(tree);
       const quote = source[start];
       let escaped = JSON.stringify(mapped).slice(1, -1).replaceAll("'", quote === "'" ? "\\'" : "'");
