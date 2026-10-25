@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 export async function consumer(t, { framework = 'vite' } = {}) {
-  if (!['next', 'vite'].includes(framework)) throw new Error('Unsupported fixture framework.');
+  if (!['next', 'vite', 'react'].includes(framework)) throw new Error('Unsupported fixture framework.');
   const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf consumer ')));
   const cleanup = () => fs.rm(root, { recursive: true, force: true });
   t.after(cleanup);

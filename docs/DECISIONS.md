@@ -1474,3 +1474,10 @@ Joey asked for the group avatar to show its members as round avatars that overla
 
 - Joey merged the remote registry and login change (#234) and asked for the next steps. Buyers need a published CLI with `login`, so the version is bumped to `0.1.0-alpha.3`; the changelog is in [release.md](release.md#release-010-alpha3-pending-publication).
 - Publication follows the existing procedure (Publish workflow dry run, real run, Joey approves the stage with two-factor authentication). The docs keep `0.1.0-alpha.2` in `apps/docs/lib/docs/release.ts` until the new version is on npm.
+
+## 2026-10-25: CLI runs in any React TypeScript project (Joey asked; pending review)
+
+- Joey asked whether the CLI can run in every project. Before this change, project detection stopped with `WW_PROJECT_CONFIG` unless `package.json` declared `next` or `vite`, although the framework only chose the default stylesheet path.
+- A project without `next` or `vite` now resolves as framework `react` (React Router, Astro with React, Electron, Storybook, component packages). It keeps every other check: React 19, Tailwind CSS v4, a compiler path alias and one lockfile. Its stylesheet is the single match among `src/index.css`, `src/styles.css`, `src/app.css`, `app/globals.css`, `src/app/globals.css` and `app/app.css`, or the `--css` choice. Next.js and Vite behave as before.
+- `werewolf.json` accepts `framework: "react"`. Earlier CLI versions reject that value, so a project initialized this way needs this version or newer.
+- Open: a tokens-only mode for projects without React or Tailwind (plain packages, native apps) is not part of this change.

@@ -22,14 +22,23 @@ async function projectRoot(cwd) {
   }
 }
 
+// next and vite keep their own CSS defaults. Any other React setup (React Router, Astro, Electron,
+// Storybook, a component package) is "react": the same React 19, Tailwind 4 and alias checks apply.
+export const FRAMEWORKS = ['next', 'vite', 'react'];
+const CSS_CANDIDATES = {
+  next: ['app/globals.css', 'src/app/globals.css'],
+  vite: ['src/index.css'],
+  react: ['src/index.css', 'src/styles.css', 'src/app.css', 'app/globals.css', 'src/app/globals.css', 'app/app.css'],
+};
+
 function frameworkFor(manifest, overrides) {
   if (manifest.workspaces) throw projectError('WW_PROJECT_AMBIGUOUS', 'A workspace root is not a selected app. Use --cwd to select the consumer app package.');
   const dependencies = { ...manifest.devDependencies, ...manifest.dependencies };
   const frameworks = ['next', 'vite'].filter(name => Object.hasOwn(dependencies, name));
   if (frameworks.length > 1) throw projectError('WW_PROJECT_AMBIGUOUS', 'Multiple app frameworks found. Select an app manifest containing one supported framework.');
-  if (!frameworks.length) throw projectError('WW_PROJECT_CONFIG', 'Select a React TypeScript app using one supported framework (next or vite).');
-  if (overrides.framework && overrides.framework !== frameworks[0]) throw projectError('WW_PROJECT_CONFIG', `Configured framework ${overrides.framework} does not match package.json (${frameworks[0]}).`);
-  return frameworks[0];
+  const detected = frameworks[0] ?? 'react';
+  if (overrides.framework && overrides.framework !== detected) throw projectError('WW_PROJECT_CONFIG', `Configured framework ${overrides.framework} does not match package.json (${detected}).`);
+  return detected;
 }
 
 async function compatibleVersion(root, manifest, name, major) {
@@ -63,7 +72,7 @@ async function cssPath(root, framework, explicit) {
     await resolveProjectPath({ root, relativePath: explicit, mustExist: true });
     return explicit;
   }
-  const candidates = framework === 'next' ? ['app/globals.css', 'src/app/globals.css'] : ['src/index.css'];
+  const candidates = CSS_CANDIDATES[framework];
   const found = [];
   for (const candidate of candidates) {
     const resolved = await resolveProjectPath({ root, relativePath: candidate, mustExist: false });
@@ -71,7 +80,7 @@ async function cssPath(root, framework, explicit) {
     catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
   if (found.length > 1) throw projectError('WW_PROJECT_AMBIGUOUS', 'Multiple app CSS files found. Set css explicitly in werewolf.json or pass a CSS override.');
-  if (!found.length) throw projectError('WW_PROJECT_CONFIG', `No supported app CSS file found. Create ${candidates.join(' or ')} or select css explicitly.`);
+  if (!found.length) throw projectError('WW_PROJECT_CONFIG', `No supported app CSS file found. Create ${candidates.join(' or ')}, or pass --css <file> (or set css in werewolf.json).`);
   return found[0];
 }
 

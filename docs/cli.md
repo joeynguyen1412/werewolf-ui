@@ -218,7 +218,7 @@ The command always prints or returns the URL. It opens a browser only when stdin
 | Area | Supported in this alpha | Verified by |
 | --- | --- | --- |
 | Node | 20 or newer | CI gates on Node 20 and 24; see release evidence for actual results |
-| App layouts | Next.js app router (`app` or `src/app`), Vite React TypeScript | B4 packed acceptance builds both apps |
+| App layouts | Next.js app router (`app` or `src/app`), Vite React TypeScript. Any other React TypeScript setup (no `next` or `vite` dependency) runs as framework `react`: the CSS file is found from `src/index.css`, `src/styles.css`, `src/app.css`, `app/globals.css`, `src/app/globals.css` or `app/app.css`, or chosen with `--css` | B4 packed acceptance builds the Next.js and Vite apps; framework `react` is covered by project detection tests only |
 | Libraries | React 19, Tailwind CSS v4, existing compiler path aliases | Project detection tests |
 | Package managers | npm, pnpm, yarn, bun, detected from exactly one lockfile | E3 real installer/browser gate: npm in both layouts, pnpm/yarn/bun in Vite with node_modules. Exact versions and limits in [release checks](release.md) |
 | Operating systems | macOS and Linux tested; Windows with npm and Vite | E3 Windows path/process and npm Vite CI gates pass on Node 20 and 24 (see [release checks](release.md)); browser-opener behavior remains mocked |
@@ -269,7 +269,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_PLATFORM` | 2 | `--platform` is not `web`, `ios` or `android`. |
 | `WW_PROJECT_ALIAS` | 2 | Compiler aliases are missing, ambiguous or disagree with `werewolf.json`. |
 | `WW_PROJECT_AMBIGUOUS` | 2 | A workspace root, several frameworks, stylesheets or lockfiles, or a lockfile that disagrees with `packageManager`. Select explicitly. |
-| `WW_PROJECT_CONFIG` | 2 | `werewolf.json` or a compatible registry config is invalid. |
+| `WW_PROJECT_CONFIG` | 2 | `werewolf.json` or a compatible registry config is invalid, a configured `framework` does not match `package.json`, no app stylesheet is found, or no lockfile is found. |
 | `WW_PROJECT_ROOT` | 2 | No app `package.json` at the selected directory. |
 | `WW_PROJECT_VERSION` | 2 | Node, React or the styling framework version is unsupported or undeclared. |
 | `WW_PROTOCOL` | 1 | MCP input or output failed; the connection is closed. |
