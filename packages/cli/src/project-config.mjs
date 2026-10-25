@@ -45,7 +45,7 @@ export function validateConfig(config, { stored = false } = {}) {
   if ((stored || Object.hasOwn(config, 'schemaVersion')) && config.schemaVersion !== 1) {
     throw projectError('WW_PROJECT_CONFIG', 'werewolf.json schemaVersion must be 1. Migrate the config before continuing.');
   }
-  if (Object.hasOwn(config, 'framework') && !['next', 'vite'].includes(config.framework)) throw projectError('WW_PROJECT_CONFIG', 'framework must be next or vite.');
+  if (Object.hasOwn(config, 'framework') && !['next', 'vite', 'react'].includes(config.framework)) throw projectError('WW_PROJECT_CONFIG', 'framework must be next, vite or react.');
   if (Object.hasOwn(config, 'packageManager') && !['npm', 'pnpm', 'yarn', 'bun'].includes(config.packageManager)) throw projectError('WW_PROJECT_CONFIG', 'packageManager must be npm, pnpm, yarn or bun.');
   for (const key of ['css', 'seed', 'output']) if (Object.hasOwn(config, key)) validateRelativePath(config[key]);
   for (const key of ['aliases', 'directories']) {

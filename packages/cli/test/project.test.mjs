@@ -91,6 +91,43 @@ test('wrong root and workspace root are not searched for a convenient app', asyn
   await assert.rejects(detectProject({ cwd: app.root }), { code: 'WW_PROJECT_AMBIGUOUS' });
 });
 
+test('a React app without next or vite resolves as framework react', async t => {
+  const app = await consumer(t, { framework: 'react' });
+  const project = await detectProject({ cwd: app.root });
+  assert.equal(project.framework, 'react');
+  assert.equal(project.config.framework, 'react');
+  assert.equal(project.config.css, 'src/index.css');
+  assert.equal(project.config.directories.ui, 'src/components/ui');
+});
+
+test('framework react finds other common stylesheets and accepts an explicit one', async t => {
+  const app = await consumer(t, { framework: 'react' });
+  await fs.rm(path.join(app.root, 'src/index.css'));
+  await app.write('app/app.css', '@import "tailwindcss";\n');
+  assert.equal((await detectProject({ cwd: app.root })).config.css, 'app/app.css');
+  await fs.rm(path.join(app.root, 'app/app.css'));
+  await assert.rejects(detectProject({ cwd: app.root }), { code: 'WW_PROJECT_CONFIG', message: /--css/ });
+  await app.write('styles/main.css', '@import "tailwindcss";\n');
+  assert.equal((await detectProject({ cwd: app.root, overrides: { css: 'styles/main.css' } })).config.css, 'styles/main.css');
+});
+
+test('framework react still requires React 19 and Tailwind 4', async t => {
+  const app = await consumer(t, { framework: 'react' });
+  const manifest = JSON.parse(await app.read('package.json'));
+  delete manifest.dependencies.react;
+  await app.write('package.json', manifest);
+  await assert.rejects(detectProject({ cwd: app.root }), { code: 'WW_PROJECT_VERSION' });
+});
+
+test('a stored framework must match the detected one', async t => {
+  const app = await consumer(t, { framework: 'next' });
+  await app.write('werewolf.json', { schemaVersion: 1, framework: 'react' });
+  await assert.rejects(detectProject({ cwd: app.root }), { code: 'WW_PROJECT_CONFIG' });
+  const plain = await consumer(t, { framework: 'react' });
+  await plain.write('werewolf.json', { schemaVersion: 1, framework: 'react' });
+  assert.equal((await detectProject({ cwd: plain.root })).framework, 'react');
+});
+
 test('framework and CSS detection fail closed', async t => {
   const app = await consumer(t);
   await fs.rm(path.join(app.root, 'src/index.css'));
