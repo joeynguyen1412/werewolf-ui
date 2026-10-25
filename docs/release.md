@@ -247,6 +247,47 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
+## Release 0.1.0-alpha.3 (pending publication)
+
+`werewolf-ui@0.1.0-alpha.2` has no `login` and installs only from the bundled
+catalog. `0.1.0-alpha.3` is bumped in a reviewed change and is not published
+until Joey approves the stage.
+
+Changelog against `0.1.0-alpha.2` (commits to `packages/`, `registry/` and
+`components/` since `1ffd1fc`):
+
+- `add @<namespace>/<item>` installs from a remote registry configured under
+  `registries` in `werewolf.json` or `components.json`, with keys in headers
+  read from the environment (#234).
+- New commands `login` (OAuth device flow; the key is saved outside the app)
+  and `logout` (revokes and removes it) (#234).
+- New diagnostics: `WW_REGISTRY_UNKNOWN`, `WW_REGISTRY_AUTH`,
+  `WW_REGISTRY_ACCESS`, `WW_REGISTRY_NOT_FOUND`, `WW_REGISTRY_OFFLINE`,
+  `WW_REGISTRY_RESPONSE`, `WW_LOGIN`, `WW_CREDENTIALS`.
+- GroupAvatar shows members as overlapping round avatars instead of tiles
+  splitting one circle (#232). `add` reports a conflict for an installed copy
+  that differs.
+- ContextMenu spec examples no longer show visible Rename and Delete buttons
+  (#233).
+- Only names with a namespace other than `@werewolf` touch the network; every
+  other command stays offline.
+
+Publish it the same way as `0.1.0-alpha.2` below, with version
+`0.1.0-alpha.3`:
+
+1. Merge the version bump. Actions, **Publish**, Run workflow on `main` with
+   version `0.1.0-alpha.3` and `dry_run` checked. Wait for green.
+2. Run it again with `dry_run` unchecked.
+3. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+4. Check `npm view werewolf-ui dist-tags`. If `latest` still points to
+   `0.1.0-alpha.2`, run `npm dist-tag add werewolf-ui@0.1.0-alpha.3 latest`
+   after a clean install check.
+5. Update `apps/docs/lib/docs/release.ts` and the changelog so the docs pin
+   and describe the new version.
+
 ## Release 0.1.0-alpha.2
 
 `werewolf-ui@0.1.0-alpha.2` is published on 2026-10-24 (Publish run #6 on

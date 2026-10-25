@@ -18,7 +18,7 @@ test('catalog returns source, draft spec, usage and transitive dependencies toge
   assert.ok(button.registryDependencies.includes('tokens'));
   assert.ok(button.usage.when.length > 0);
   assert.equal(button.rules, await fs.readFile(new URL('../../../skills/werewolf-design/SKILL.md', import.meta.url), 'utf8'));
-  assert.equal(button.dataVersion, '0.1.0-alpha.2');
+  assert.equal(button.dataVersion, '0.1.0-alpha.3');
   assert.throws(() => core.getComponent({ name: 'missing-component' }), { code: 'WW_COMPONENT' });
 });
 

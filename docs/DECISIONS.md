@@ -1469,3 +1469,8 @@ Joey asked for the group avatar to show its members as round avatars that overla
 - Without an argument, login works only when one registry is already known, so the first sign-in passes the URL (`npx werewolf-ui login https://www.werewolf-ui.dev/pro` for Pro).
 - Remote files follow the registry `target` layout mapped to the app directories, are recorded in `.werewolf/managed.json` and conflict like components. They may not write hidden paths, `node_modules`, `package.json`, lockfiles or compiler and registry config. New codes: `WW_REGISTRY_*`, `WW_LOGIN`, `WW_CREDENTIALS` ([docs/cli.md](cli.md)).
 - Open: MCP reading remote indexes (proposal item 3) is not part of this change.
+
+## 2026-10-25: Release 0.1.0-alpha.3 (Joey asked; pending publication)
+
+- Joey merged the remote registry and login change (#234) and asked for the next steps. Buyers need a published CLI with `login`, so the version is bumped to `0.1.0-alpha.3`; the changelog is in [release.md](release.md#release-010-alpha3-pending-publication).
+- Publication follows the existing procedure (Publish workflow dry run, real run, Joey approves the stage with two-factor authentication). The docs keep `0.1.0-alpha.2` in `apps/docs/lib/docs/release.ts` until the new version is on npm.
