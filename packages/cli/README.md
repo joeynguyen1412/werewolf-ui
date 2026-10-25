@@ -144,6 +144,24 @@ only http(s) URLs and waits at most 5 seconds. Failure keeps exit 0, sets
 `opened: false` and adds a `WW_OPEN` warning. All opener branches are tested with
 an injected spawn; a real browser launch is not part of the suite.
 
+## Remote registries and login (pending review)
+
+```bash
+npx werewolf-ui login https://acme.example/acme
+npx werewolf-ui add @acme/settings-page --yes --json
+npx werewolf-ui logout @acme
+```
+
+`add @<namespace>/<item>` fetches the item from the registry configured under
+`registries` in `werewolf.json` (or `components.json`), sends a key as a bearer
+header, installs the built-in components it names from the bundled catalog, then
+runs the same write plan, import mapping and rollback as any other add. `login`
+signs in with the OAuth device flow, saves the key in the user config folder
+(never in the app) and adds the registry to `werewolf.json`, with the key read
+from an environment variable for CI. Only names with a namespace other than
+`@werewolf` touch the network. Full protocol and limits:
+[docs/cli.md](../../docs/cli.md#remote-registries).
+
 From any directory:
 
 ```bash
@@ -356,7 +374,7 @@ The selection applies only to component files in this request and a missing
 generated output being restored. It cannot overwrite seed, config, app CSS, agent
 instructions or ownership records. Existing theme edits stay intact.
 
-The internal planAdd({project,core,names}) returns {writes,dependencySpecs,componentNames}.
+The internal planAdd({project,core,names}, io) returns {writes,dependencySpecs,componentNames,registryItems}.
 Writes use B2's WritePlan and ownership ledger. Conflict, byte, physical-target and
 root-confinement preflight runs before the package manager. Compatible declared
 dependencies skip installation; incompatible declarations and differing exact pins

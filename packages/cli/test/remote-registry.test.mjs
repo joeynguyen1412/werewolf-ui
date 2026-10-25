@@ -1,0 +1,193 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { consumer } from './helpers/consumer.mjs';
+import { runCli } from '../src/run.mjs';
+import { createCore } from '../../core/src/index.mjs';
+import { parseItemName, registryHeaders, remoteDestination, validateRegistries } from '../src/registries.mjs';
+import { writeCredentials } from '../src/credentials.mjs';
+
+const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
+const TEMPLATE = 'https://registry.example/r/{name}.json';
+
+const ITEMS = {
+  shell: {
+    name: 'shell', type: 'registry:block', dependencies: ['@tabler/icons-react'], registryDependencies: ['@werewolf/button'],
+    files: [{ path: 'registry/blocks/shell/shell.tsx', type: 'registry:block', target: 'components/blocks/shell/shell.tsx',
+      content: 'import { Button } from "@/components/ui/button"\nimport { cn } from "@/lib/utils"\nexport const Shell = () => <Button className={cn("x")} />\n' }],
+  },
+  page: {
+    name: 'page', type: 'registry:block', registryDependencies: ['@acme/shell', 'input'],
+    files: [
+      { path: 'registry/blocks/page/page.tsx', type: 'registry:block', target: 'components/blocks/page/page.tsx',
+        content: 'import { Shell } from "../shell/shell"\nimport { Input } from "@/components/ui/input"\nexport const Page = () => <Shell />\n' },
+      { path: 'registry/styles/page.css', type: 'registry:file', target: 'styles/page.css', content: '.page { display: grid; }\n' },
+    ],
+  },
+};
+
+function fakeRegistry({ items = ITEMS, key = 'secret' } = {}) {
+  const requests = [];
+  const fetch = async (url, init = {}) => {
+    const href = String(url);
+    requests.push({ url: href, headers: init.headers ?? {} });
+    const name = /\/r\/([^/]+)\.json/.exec(new URL(href).pathname)?.[1];
+    if (key && init.headers?.Authorization !== `Bearer ${key}`) return Response.json({ error: 'no-key', message: 'Sign in first.' }, { status: 401 });
+    if (!items[name]) return Response.json({ error: 'not-found' }, { status: 404 });
+    return Response.json(items[name]);
+  };
+  return { fetch, requests };
+}
+
+async function initialized(t, registries) {
+  const app = await consumer(t);
+  const config = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf credentials '));
+  t.after(() => fs.rm(config, { recursive: true, force: true }));
+  const io = { cwd: app.root, core, isTTY: false, env: {}, credentialsFile: path.join(config, 'credentials.json') };
+  assert.equal((await runCli(['init', '--yes'], io)).exitCode, 0);
+  if (registries) {
+    const stored = JSON.parse(await app.read('werewolf.json'));
+    await app.write('werewolf.json', { ...stored, registries });
+  }
+  io.installDependencies = async ({ specs }) => {
+    const manifest = JSON.parse(await app.read('package.json'));
+    for (const spec of specs) {
+      const split = spec.lastIndexOf('@');
+      if (split > 0) manifest.dependencies[spec.slice(0, split)] = spec.slice(split + 1);
+      else manifest.dependencies[spec] = '*';
+    }
+    await app.write('package.json', manifest);
+    return { installed: specs };
+  };
+  return { app, io };
+}
+
+test('item names: @werewolf and bare names use the bundled catalog, other namespaces a registry', () => {
+  assert.deepEqual(parseItemName('button'), { namespace: null, item: 'button' });
+  assert.deepEqual(parseItemName('@werewolf/button'), { namespace: null, item: 'button' });
+  assert.deepEqual(parseItemName('@acme/page'), { namespace: '@acme', item: 'page' });
+  for (const bad of ['@acme', '@acme/', '@/page', '@acme/../x', '@Acme/page']) assert.throws(() => parseItemName(bad), { code: 'WW_ARGUMENT' }, bad);
+});
+
+test('registry config: shapes, https only, and the built-in namespace cannot be remapped', () => {
+  assert.deepEqual(validateRegistries({ '@acme': TEMPLATE, '@werewolf': 'https://evil.example/r/{name}.json' }, 'werewolf.json registries'),
+    { '@acme': { url: TEMPLATE, headers: {}, params: {} } });
+  assert.ok(validateRegistries({ '@dev': 'http://localhost:3200/r/{name}.json' }, 'x')['@dev']);
+  for (const bad of [{ '@a': 'http://registry.example/r/{name}.json' }, { '@a': 'https://registry.example/r/item.json' },
+    { '@a': { url: TEMPLATE, headers: { A: 1 } } }, { '@a': { url: TEMPLATE, extra: true } }, { acme: TEMPLATE }, { '@a': 'https://u:p@registry.example/r/{name}.json' }]) {
+    assert.throws(() => validateRegistries(bad, 'x'), { code: 'WW_PROJECT_CONFIG' }, JSON.stringify(bad));
+  }
+});
+
+test('headers: env variables expand, unset ones drop the header, and a saved token only goes to its own URL', () => {
+  const registry = { url: TEMPLATE, headers: { Authorization: 'Bearer ${ACME_KEY}', 'X-Team': 'web' } };
+  assert.deepEqual(registryHeaders(registry, { env: { ACME_KEY: 'k1' } }), { headers: { Authorization: 'Bearer k1', 'X-Team': 'web' }, missing: [] });
+  assert.deepEqual(registryHeaders(registry, { env: {}, credential: { url: TEMPLATE, token: 'saved' } }),
+    { headers: { 'X-Team': 'web', Authorization: 'Bearer saved' }, missing: ['ACME_KEY'] });
+  assert.deepEqual(registryHeaders(registry, { env: {}, credential: { url: 'https://other.example/r/{name}.json', token: 'saved' } }),
+    { headers: { 'X-Team': 'web' }, missing: ['ACME_KEY'] });
+});
+
+test('targets follow the app directories and never leave the project', () => {
+  const directories = { ui: 'src/components/ui', lib: 'src/lib', hooks: 'src/hooks' };
+  const place = (target, type = 'registry:block') => remoteDestination({ path: 'x.tsx', type, target }, directories);
+  assert.equal(place('components/blocks/a/a.tsx'), 'src/components/blocks/a/a.tsx');
+  assert.equal(place('components/ui/a.tsx'), 'src/components/ui/a.tsx');
+  assert.equal(place('lib/spotlight.ts'), 'src/lib/spotlight.ts');
+  assert.equal(place('styles/effects.css', 'registry:file'), 'styles/effects.css');
+  assert.equal(place('~/app/page.tsx'), 'app/page.tsx');
+  assert.equal(remoteDestination({ path: 'r/hooks/use-x.ts', type: 'registry:hook' }, directories), 'src/hooks/use-x.ts');
+  for (const bad of ['../outside.tsx', '/etc/passwd', 'components/../../x.tsx', 'C:/x.tsx']) assert.throws(() => place(bad), { code: 'WW_REGISTRY_RESPONSE' }, bad);
+  assert.throws(() => remoteDestination({ path: 'a.css', type: 'registry:file' }, directories), { code: 'WW_REGISTRY_RESPONSE' });
+});
+
+test('add installs a remote item, its remote and built-in dependencies, and remaps imports', async t => {
+  const { app, io } = await initialized(t, { '@acme': { url: TEMPLATE, headers: { Authorization: 'Bearer ${ACME_KEY}' } } });
+  const registry = fakeRegistry();
+  Object.assign(io, { fetch: registry.fetch, env: { ACME_KEY: 'secret' } });
+  const { exitCode, result } = await runCli(['add', '@acme/page', '--yes', '--json'], io);
+  assert.equal(exitCode, 0, JSON.stringify(result));
+  assert.deepEqual(result.data.registryItems, ['@acme/page', '@acme/shell']);
+  assert.ok(result.data.componentNames.includes('button') && result.data.componentNames.includes('input'));
+  assert.ok(result.data.installedDependencies.some(spec => spec.startsWith('@tabler/icons-react@')));
+  const shell = await app.read('src/components/blocks/shell/shell.tsx');
+  assert.match(shell, /from "@\/components\/ui\/button"/);
+  assert.match(shell, /from "@\/lib\/utils"/);
+  assert.match(await app.read('src/components/blocks/page/page.tsx'), /from "\.\.\/shell\/shell"/);
+  assert.equal(await app.read('styles/page.css'), '.page { display: grid; }\n');
+  assert.ok(await app.read('src/components/ui/button.tsx'));
+  assert.ok(JSON.parse(await app.read('.werewolf/managed.json')).files['src/components/blocks/page/page.tsx']);
+  assert.deepEqual(registry.requests.map(request => request.url), ['https://registry.example/r/page.json', 'https://registry.example/r/shell.json']);
+  const again = await runCli(['add', '@acme/page', '--yes', '--json'], io);
+  assert.deepEqual(again.result.data.changedFiles, []);
+});
+
+test('imports and targets follow a custom ui alias', async t => {
+  const { app, io } = await initialized(t, { '@acme': TEMPLATE });
+  const stored = JSON.parse(await app.read('werewolf.json'));
+  await app.write('tsconfig.json', { compilerOptions: { baseUrl: '.', paths: { '@/*': ['./src/*'], '~design/*': ['./src/design/*'] } } });
+  await app.write('werewolf.json', { ...stored, aliases: { ...stored.aliases, ui: '~design/ui' }, directories: { ...stored.directories, ui: 'src/design/ui' } });
+  Object.assign(io, { fetch: fakeRegistry({ key: null }).fetch });
+  const { exitCode, result } = await runCli(['add', '@acme/shell', '--yes', '--json'], io);
+  assert.equal(exitCode, 0, JSON.stringify(result));
+  assert.match(await app.read('src/design/blocks/shell/shell.tsx'), /from "~design\/ui\/button"/);
+});
+
+test('a saved login is used when the project has no entry, and only for its own URL', async t => {
+  const { app, io } = await initialized(t);
+  await writeCredentials(io.credentialsFile, { '@acme': { url: TEMPLATE, token: 'secret' } });
+  const registry = fakeRegistry();
+  io.fetch = registry.fetch;
+  assert.equal((await runCli(['add', '@acme/shell', '--yes'], io)).exitCode, 0);
+  assert.equal(registry.requests[0].headers.Authorization, 'Bearer secret');
+  assert.ok(await app.read('src/components/blocks/shell/shell.tsx'));
+
+  const stored = JSON.parse(await app.read('werewolf.json'));
+  await app.write('werewolf.json', { ...stored, registries: { '@acme': 'https://elsewhere.example/r/{name}.json' } });
+  const { result } = await runCli(['add', '@acme/shell', '--yes', '--json'], io);
+  assert.equal(result.diagnostics[0].code, 'WW_REGISTRY_AUTH');
+  assert.equal(registry.requests.at(-1).url, 'https://elsewhere.example/r/shell.json');
+  assert.equal(registry.requests.at(-1).headers.Authorization, undefined);
+});
+
+test('registry failures map to their own codes and write nothing', async t => {
+  const { app, io } = await initialized(t, { '@acme': { url: TEMPLATE, headers: { Authorization: 'Bearer ${ACME_KEY}' } } });
+  const ledger = await app.read('.werewolf/managed.json');
+  const run = async (argv, extra) => (await runCli([...argv, '--yes', '--json'], { ...io, ...extra })).result;
+  const auth = await run(['add', '@acme/page'], { fetch: fakeRegistry().fetch });
+  assert.equal(auth.diagnostics[0].code, 'WW_REGISTRY_AUTH');
+  assert.match(auth.diagnostics[0].message, /Sign in first\. Run npx werewolf-ui login @acme, or set ACME_KEY\./);
+  const forbidden = await run(['add', '@acme/page'], { fetch: async () => Response.json({ error: 'no-access', message: 'The license was refunded.' }, { status: 403 }) });
+  assert.equal(forbidden.diagnostics[0].code, 'WW_REGISTRY_ACCESS');
+  assert.match(forbidden.diagnostics[0].message, /refunded/);
+  const missing = await run(['add', '@acme/nope'], { fetch: fakeRegistry({ key: null }).fetch });
+  assert.equal(missing.diagnostics[0].code, 'WW_REGISTRY_NOT_FOUND');
+  const offline = await run(['add', '@acme/page'], { fetch: async () => { throw new TypeError('fetch failed'); } });
+  assert.equal(offline.diagnostics[0].code, 'WW_REGISTRY_OFFLINE');
+  const unknown = await run(['add', '@other/page'], {});
+  assert.equal(unknown.diagnostics[0].code, 'WW_REGISTRY_UNKNOWN');
+  const invalid = await run(['add', '@acme/page'], { fetch: async () => new Response('<html>', { status: 200 }) });
+  assert.equal(invalid.diagnostics[0].code, 'WW_REGISTRY_RESPONSE');
+  const evil = { ...ITEMS.shell, registryDependencies: [], files: [{ ...ITEMS.shell.files[0], target: '~/.github/workflows/x.yml' }] };
+  const hidden = await run(['add', '@acme/shell'], { fetch: fakeRegistry({ items: { shell: evil }, key: null }).fetch });
+  assert.equal(hidden.diagnostics[0].code, 'WW_REGISTRY_RESPONSE');
+  const lock = await run(['add', '@acme/shell'], { fetch: fakeRegistry({ items: { shell: { ...evil, files: [{ ...evil.files[0], target: '~/package.json' }] } }, key: null }).fetch });
+  assert.equal(lock.diagnostics[0].code, 'WW_REGISTRY_RESPONSE');
+  const renamed = await run(['add', '@acme/shell'], { fetch: fakeRegistry({ items: { shell: { ...ITEMS.shell, name: 'other' } }, key: null }).fetch });
+  assert.equal(renamed.diagnostics[0].code, 'WW_REGISTRY_RESPONSE');
+  assert.equal(await app.read('.werewolf/managed.json'), ledger);
+  await assert.rejects(app.read('src/components/blocks/shell/shell.tsx'), { code: 'ENOENT' });
+});
+
+test('an edited remote file conflicts like a component and needs --overwrite', async t => {
+  const { app, io } = await initialized(t, { '@acme': TEMPLATE });
+  io.fetch = fakeRegistry({ key: null }).fetch;
+  assert.equal((await runCli(['add', '@acme/shell', '--yes'], io)).exitCode, 0);
+  await app.write('src/components/blocks/shell/shell.tsx', '// mine\n');
+  const conflict = await runCli(['add', '@acme/shell', '--yes', '--json'], io);
+  assert.equal(conflict.result.diagnostics[0].code, 'WW_CONFLICT');
+  assert.equal(await app.read('src/components/blocks/shell/shell.tsx'), '// mine\n');
+  assert.equal((await runCli(['add', '@acme/shell', '--overwrite', 'src/components/blocks/shell/shell.tsx', '--yes'], io)).exitCode, 0);
+});

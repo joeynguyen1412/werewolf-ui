@@ -28,3 +28,10 @@ for (const [label, dependency] of [['cycle', 'button'], ['missing dependency', '
     assert.throws(() => validateAssets(manifest), { code: 'WW_ASSETS' });
   });
 }
+
+test('a remote item may name any catalog item it needs, including support items', () => {
+  const resolved = core.resolveComponents({ names: [], dependencies: [{ name: 'utils', requiredBy: '@acme/page' }, { name: 'button', requiredBy: '@acme/page' }] });
+  assert.deepEqual(resolved.items.map(item => item.name), ['utils', 'tokens', 'button']);
+  assert.deepEqual(resolved.componentNames, ['button']);
+  assert.throws(() => core.resolveComponents({ names: [], dependencies: [{ name: 'nope', requiredBy: '@acme/page' }] }), { code: 'WW_COMPONENT', message: /needed by @acme\/page/ });
+});

@@ -5,7 +5,9 @@ Alpha. The CLI is published on npm as `werewolf-ui@0.1.0-alpha.1` (dist tags `la
 | Command | Purpose | Reads a consumer project | Writes files |
 | --- | --- | --- | --- |
 | `init` | Seed, generated token CSS, theme import and agent rules | Yes | Yes, staged with rollback |
-| `add <name...>` | Component source and its dependencies | Yes, initialized | Yes, staged with rollback; runs the package manager |
+| `add <name...>` | Component source and its dependencies, from the bundled catalog or a remote registry | Yes, initialized | Yes, staged with rollback; runs the package manager |
+| `login [registry]` | Sign in to a remote registry in the browser and save its key | Reads `werewolf.json` if present | The key file in the user config folder; adds the registry to `werewolf.json` |
+| `logout [namespace]` | Remove a saved key and revoke it at the registry | No | The key file only |
 | `theme` | Change seed choices and regenerate token CSS | Yes, initialized | Seed and generated CSS together |
 | `lint [paths...]` | Static styling checks, optional safe fixes | Yes (init optional) | Only with `--fix` |
 | `mcp` | Local stdio server with five read-only tools | Any existing directory | Never |
@@ -46,7 +48,7 @@ A failure keeps the same five keys, with `ok: false`, `data: null` and at least 
 | --- | --- |
 | 0 | Success. Lint found no errors (warnings may remain). Docs could not open a browser but printed the URL. |
 | 1 | Operational failure: conflict, write or install failure, missing assets. Lint found errors or truncated its report. |
-| 2 | Invalid arguments, unknown component, invalid seed, or unsupported or ambiguous project configuration. |
+| 2 | Invalid arguments, unknown component or registry item, invalid seed, or unsupported or ambiguous project configuration. |
 | 130 | Cancelled (lint and file transactions). |
 
 ## Commands
@@ -79,6 +81,75 @@ npx werewolf-ui add button --overwrite src/components/ui/button.tsx --yes --json
 ```
 
 Options: `--cwd`, `--package-manager`, `--overwrite <component-path>` (repeatable). Requires `init`. Resolves registry dependencies in order, maps imports to the app's compiler aliases, installs missing npm dependencies first, then commits files. npm installs pass `--no-audit` and `--no-fund` so a stalled registry advisory request cannot hold the command. Identical files skip. Any differing component file conflicts until its exact path is passed to `--overwrite`. Existing seed and stylesheet bytes are preserved; only a missing generated stylesheet is rebuilt from the current seed.
+
+#### Remote registries
+
+```bash
+npx werewolf-ui add @acme/settings-page --yes --json
+```
+
+A name `@<namespace>/<item>` installs from a remote registry; `@werewolf/<item>` and a bare name use the bundled catalog. The namespace comes from `registries` in `werewolf.json` (or `components.json`, same shape, `werewolf.json` wins), or from a registry saved by `login` when the app has no entry:
+
+```json
+{
+  "registries": {
+    "@acme": {
+      "url": "https://acme.example/r/{name}.json",
+      "headers": { "Authorization": "Bearer ${ACME_KEY}" }
+    }
+  }
+}
+```
+
+- `url` must contain `{name}` and use https (http only on localhost). A plain string is the same as `{ "url": ... }`. `params` adds query parameters. `@werewolf` cannot be remapped.
+- `${NAME}` in a header or parameter reads the environment. A header whose variables are unset is left out; then the key saved by `login` is sent, but only to the exact `url` it was saved for. Review `registries` in an app you did not write: header values go to that registry.
+- The CLI fetches the item, then its `registryDependencies`: other names in the same or another configured namespace are fetched too; `@werewolf/<name>` and bare names install from the bundled catalog. URL dependencies are refused.
+- Files land by `target`, moved to the app's directories: `components/ui/` to the ui directory, `components/` to its parent, `lib/` and `hooks/` to those directories, `~/` and anything else from the app root. Hidden paths, `node_modules`, `package.json`, lockfiles and compiler or registry config are refused. Imports of `@/components/ui/`, `@/components/`, `@/lib/` and `@/hooks/` are mapped to the app's aliases.
+- Remote files are recorded in `.werewolf/managed.json` and follow the same conflict and `--overwrite` rules as components. An npm dependency listed without a version takes the version another item requests.
+- Items using `devDependencies`, `css`, `cssVars`, `envVars` or `tailwind` are refused for now. The response is capped at 8 MiB and 64 items; each request times out after 30 seconds.
+- `--json` adds `data.registryItems`, the remote items installed.
+
+### login
+
+```bash
+npx werewolf-ui login https://acme.example/acme
+npx werewolf-ui login @acme
+npx werewolf-ui login
+```
+
+Signs in with the OAuth device flow (RFC 8628). The argument is a registry URL, a namespace configured in the app or saved before, or nothing when exactly one registry is known. Option: `--cwd`.
+
+1. Reads `<base>/.well-known/werewolf-registry.json`, where `<base>` is the URL given, or the part of the item URL before `/r/{name}.json`.
+2. Asks the registry for a code, prints the address and the code on stderr (also with `--json`), and opens the address when stdin and stderr are a terminal and `--json` is absent.
+3. Polls until the code is confirmed in the browser, declined or expired, at the interval the registry asks for.
+4. Saves the key in `credentials.json` in the user config folder (`$XDG_CONFIG_HOME/werewolf-ui`, `~/.config/werewolf-ui`, or `%APPDATA%\werewolf-ui` on Windows; `WEREWOLF_UI_CONFIG_DIR` overrides), readable by the current user only. It is never written into the app.
+5. When the directory has a `werewolf.json` without that namespace, adds the registry with `Authorization: Bearer ${<tokenEnv>}`, so CI installs with a key in that variable and everyone else with their own login. An existing entry is left as it is.
+
+The registry description:
+
+```json
+{
+  "schemaVersion": 1,
+  "namespace": "@acme",
+  "url": "https://acme.example/acme/r/{name}.json",
+  "tokenEnv": "ACME_KEY",
+  "deviceAuthorization": {
+    "deviceCodeUrl": "https://acme.example/acme/api/cli/device/code",
+    "tokenUrl": "https://acme.example/acme/api/cli/device/token"
+  },
+  "revocationUrl": "https://acme.example/acme/api/cli/revoke"
+}
+```
+
+Every URL in it must be on the registry's own origin. The device code request sends `client_id=werewolf-ui`; the token response carries `access_token` and may carry `email`. Item requests send the key as `Authorization: Bearer <key>`; the registry answers 401 for a missing or unknown key, 403 when the key has no access, and 404 for an unknown item. A JSON body `{ "error", "message" }` on an error is shown to the user.
+
+### logout
+
+```bash
+npx werewolf-ui logout @acme
+```
+
+Removes the saved key for the namespace (the only one when none is named) and posts it to `revocationUrl` as a bearer token. The local key is removed even if the registry cannot be reached; the result then says to revoke it on the registry's account page.
 
 ### theme
 
@@ -173,6 +244,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_COMMAND` | 2 | Unknown command or unsupported top-level arguments. |
 | `WW_COMPONENT` | 2 | Unknown component name. |
 | `WW_CONFLICT` | 1 | A file differs from what the CLI expects, or changed during the command. |
+| `WW_CREDENTIALS` | 1 | The saved key file cannot be read, parsed or written. Move it aside and run `npx werewolf-ui login` again. |
 | `WW_CSS_IMPORT` | 2 | The app stylesheet is missing or malformed, or its styling and theme imports are missing, duplicated or misplaced. |
 | `WW_CURSOR` | 2 | A pagination cursor is invalid, stale or from different filters (MCP). |
 | `WW_DARK_VARIANT` | lint error | A `dark:` variant; tokens switch with `data-theme`. |
@@ -188,6 +260,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_INTERNAL` | none | An MCP tool could not complete or produced an invalid result. |
 | `WW_IO` | 1 | An unexpected filesystem or runtime error. |
 | `WW_LIMIT` | lint error, or 1 | A file, file count or traversal limit was exceeded. An ignore file over 1 MiB stops lint with exit 1. MCP returns it for oversized input. |
+| `WW_LOGIN` | 1 | Sign-in failed: the registry offers no CLI sign-in, its description is invalid or points at another site, or the code was declined or expired. |
 | `WW_NOT_INITIALIZED` | 1 | The app has no `werewolf.json`, seed or ownership record. Run `npx werewolf-ui init --yes`. |
 | `WW_OPACITY` | lint error | A color with alpha, or an opacity outside the role tokens. |
 | `WW_OPEN` | 0 (warning) | The docs URL could not be opened in a browser. Open it yourself. |
@@ -200,6 +273,12 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_PROJECT_ROOT` | 2 | No app `package.json` at the selected directory. |
 | `WW_PROJECT_VERSION` | 2 | Node, React or the styling framework version is unsupported or undeclared. |
 | `WW_PROTOCOL` | 1 | MCP input or output failed; the connection is closed. |
+| `WW_REGISTRY_ACCESS` | 1 | The registry accepted the key but refused the item (403), for example an ended license. |
+| `WW_REGISTRY_AUTH` | 1 | The registry needs a key, or rejected it (401). Run `npx werewolf-ui login` or set the key variable. |
+| `WW_REGISTRY_NOT_FOUND` | 2 | The registry has no item with that name (404). |
+| `WW_REGISTRY_OFFLINE` | 1 | The registry could not be reached or timed out. Nothing was written. |
+| `WW_REGISTRY_RESPONSE` | 1 | The registry answered with an error status, invalid JSON, an invalid or unsupported item, or a file target outside what an item may write. |
+| `WW_REGISTRY_UNKNOWN` | 2 | No registry is configured or saved for the namespace. |
 | `WW_SEED` | 2 | The seed is malformed or a choice is out of range. |
 | `WW_SIZE` | lint error | A control height outside the element size tokens, or a per-breakpoint size. |
 | `WW_SOLID_PAIR` | lint error | An on-solid text or icon token paired with a different fill. |

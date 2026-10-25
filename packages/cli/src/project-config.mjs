@@ -40,7 +40,8 @@ export async function readProjectJson(root, relativePath, { optional = false, co
 
 const CONFIG_KEYS = ['schemaVersion', 'framework', 'packageManager', 'css', 'seed', 'output', 'aliases', 'directories'];
 export function validateConfig(config, { stored = false } = {}) {
-  knownFields(config, CONFIG_KEYS, stored ? 'werewolf.json' : 'overrides');
+  // Remote registries live only in the stored file; project.mjs validates them.
+  knownFields(config, stored ? [...CONFIG_KEYS, 'registries'] : CONFIG_KEYS, stored ? 'werewolf.json' : 'overrides');
   if ((stored || Object.hasOwn(config, 'schemaVersion')) && config.schemaVersion !== 1) {
     throw projectError('WW_PROJECT_CONFIG', 'werewolf.json schemaVersion must be 1. Migrate the config before continuing.');
   }

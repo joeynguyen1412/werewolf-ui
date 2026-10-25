@@ -7,6 +7,7 @@ import { resolveProjectPaths } from './paths.mjs';
 import { readProjectJson, validateConfig, registryConfig, projectError } from './project-config.mjs';
 import { compilerMappings, defaultAliases, resolveAlias } from './compiler-aliases.mjs';
 import { detectPackageManager } from './package-manager.mjs';
+import { validateRegistries } from './registries.mjs';
 
 async function projectRoot(cwd) {
   if (typeof cwd !== 'string' || !cwd) throw projectError('WW_PROJECT_ROOT', 'Choose a project directory with --cwd.');
@@ -93,7 +94,10 @@ export async function detectProject({ cwd = process.cwd(), overrides = {}, requi
   const manifest = await readProjectJson(root, 'package.json');
   const stored = await readProjectJson(root, 'werewolf.json', { optional: true });
   if (stored) validateConfig(stored, { stored: true });
-  const registry = registryConfig(await readProjectJson(root, 'components.json', { optional: true }));
+  const components = await readProjectJson(root, 'components.json', { optional: true });
+  const registry = registryConfig(components);
+  const registries = { ...validateRegistries(components?.registries ?? {}, 'components.json registries'),
+    ...validateRegistries(stored?.registries ?? {}, 'werewolf.json registries') };
   const merged = { ...registry, ...stored, ...overrides, aliases: { ...registry.aliases, ...stored?.aliases, ...overrides.aliases }, directories: { ...stored?.directories, ...overrides.directories } };
   const framework = frameworkFor(manifest, merged);
   const packageManager = requirePackageManager
@@ -102,6 +106,7 @@ export async function detectProject({ cwd = process.cwd(), overrides = {}, requi
   const reactVersion = await compatibleVersion(root, manifest, 'react', 19);
   const tailwindVersion = await compatibleVersion(root, manifest, 'tailwindcss', 4);
   const config = { schemaVersion: 1, framework, packageManager, css: await cssPath(root, framework, merged.css),
-    seed: merged.seed ?? 'tokens/seed.json', output: merged.output ?? 'styles/werewolf.css', ...await aliasConfig(root, merged) };
-  return { root, framework, packageManager, config, reactVersion, tailwindVersion, paths: await resolveProjectPaths({ root, config }) };
+    seed: merged.seed ?? 'tokens/seed.json', output: merged.output ?? 'styles/werewolf.css', ...await aliasConfig(root, merged),
+    ...(stored?.registries !== undefined && { registries: stored.registries }) };
+  return { root, framework, packageManager, config, registries, reactVersion, tailwindVersion, paths: await resolveProjectPaths({ root, config }) };
 }
