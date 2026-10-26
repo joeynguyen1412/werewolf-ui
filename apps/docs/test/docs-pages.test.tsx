@@ -486,10 +486,19 @@ describe("home page", () => {
     expect(page("en")).not.toContain("Works with Cursor")
   })
 
+  test("every section and the closing banner reveal their text one item after another", () => {
+    const html = page("en")
+    expect(html.match(/data-reveal-item=""/g)!.length).toBeGreaterThanOrEqual(14)
+    expect(html).toMatch(/<h2 id="setup" data-reveal-item="" style="--reveal-step:0"/)
+    expect(html).toMatch(/<h2 id="final" data-reveal-item="" style="--reveal-step:0"/)
+    const hero = html.slice(html.indexOf('data-slot="hero-content"'), html.indexOf('data-slot="hero-specimen"'))
+    expect(hero.match(/motion-safe:starting:opacity-0/g)).toHaveLength(3)
+  })
+
   test("effects are attributes only; nothing loads without the Pro zone", () => {
     const html = page("en")
-    expect(html.match(/data-aurora=""/g)).toHaveLength(2)
-    expect(html.match(/data-shimmer=""/g)).toHaveLength(1)
+    expect(html.match(/data-aurora=""/g)).toHaveLength(1)
+    expect(html.match(/data-shimmer=""/g)).toHaveLength(2)
     expect(html).toContain('data-beam=""')
     expect(html).toContain('data-glow=""')
     expect(html).not.toContain("<link")

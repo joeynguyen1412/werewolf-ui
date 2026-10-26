@@ -1,3 +1,4 @@
+import type * as React from "react"
 import Link from "next/link"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -5,6 +6,7 @@ import { Button } from "@/registry/werewolf/ui/button"
 import type { HomeCopy } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
 import { HeroSpecimen } from "./hero-specimen"
+import { LOAD_REVEAL_ITEM } from "./reveal-item"
 
 /**
  * The hero is one raised panel inset from the viewport (spacing-xl, 24px, from lg; less on small screens) and
@@ -12,6 +14,8 @@ import { HeroSpecimen } from "./hero-specimen"
  * moves to the next section, so the hero holds the headline, one sentence and its actions. With the Pro zone the
  * aurora draws inside the panel and the content keeps an empty floor below it, so no text sits on vivid color.
  */
+const step = (n: number) => ({ "--reveal-step": n }) as React.CSSProperties
+
 export function Hero({ lang, copy, floor = false }: { lang: Lang; copy: HomeCopy; floor?: boolean }) {
   return (
     <section aria-labelledby="hero-title" className="p-sm md:p-lg lg:p-xl">
@@ -29,13 +33,19 @@ export function Hero({ lang, copy, floor = false }: { lang: Lang; copy: HomeCopy
           )}
         >
           <div data-slot="hero-content" className="flex min-w-0 flex-col items-start gap-xl">
-            <h1 id="hero-title" className="font-display text-display-1 text-pretty">
+            <h1
+              id="hero-title"
+              style={step(0)}
+              className={cn("font-display text-display-1 text-pretty", LOAD_REVEAL_ITEM)}
+            >
               {copy.h1.before}
               <span data-shimmer="">{copy.h1.shimmer}</span>
               {copy.h1.after}
             </h1>
-            <p className="max-w-xl text-lg text-text-secondary">{copy.subhead}</p>
-            <div className="flex flex-wrap gap-md">
+            <p style={step(1)} className={cn("max-w-xl text-lg text-text-secondary", LOAD_REVEAL_ITEM)}>
+              {copy.subhead}
+            </p>
+            <div style={step(2)} className={cn("flex flex-wrap gap-md", LOAD_REVEAL_ITEM)}>
               <Button asChild size="lg" variant="glossy">
                 <Link href={localePath(lang, "/docs/installation")} data-glow="">
                   {copy.primary}

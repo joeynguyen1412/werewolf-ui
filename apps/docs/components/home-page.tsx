@@ -6,7 +6,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/registry/werewolf/ui/button"
 import { Inline } from "@/components/doc-view"
 import { getDictionary } from "@/lib/dictionaries"
-import { h1Text, homeCopy, INIT_COMMAND, worksWithEnabled } from "@/lib/docs/home"
+import { homeCopy, INIT_COMMAND, worksWithEnabled } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
 import { ComparePair } from "./home/compare-pair"
 import { CrmAfterScreen } from "./home/crm-demo/after"
@@ -17,6 +17,7 @@ import { InsideBento } from "./home/inside-bento"
 import { ProEffects } from "./home/zone-effects"
 import { ProScreens } from "./home/zone-screens"
 import { Reveal } from "./home/reveal"
+import { revealItem } from "./home/reveal-item"
 import { ThemePlayground } from "./home/theme-playground"
 
 /**
@@ -42,6 +43,7 @@ function Section({
   return (
     <section aria-labelledby={id}>
       <Reveal
+        stagger
         className={cn(
           "mx-auto grid w-full max-w-6xl gap-2xl px-md md:px-xl",
           // The first section clears the hero panel by more than the sections clear each other.
@@ -50,12 +52,18 @@ function Section({
         )}
       >
         <div className="flex min-w-0 flex-col gap-md">
-          <h2 id={id} className="max-w-3xl font-display text-display-2 text-pretty">
+          <h2 id={id} {...revealItem(0)} className="max-w-3xl font-display text-display-2 text-pretty">
             {title}
           </h2>
-          {text && <div className="max-w-2xl text-md text-text-secondary">{text}</div>}
+          {text && (
+            <div {...revealItem(1)} className="max-w-2xl text-md text-text-secondary">
+              {text}
+            </div>
+          )}
         </div>
-        <div className="min-w-0">{children}</div>
+        <div {...revealItem(text ? 2 : 1)} className="min-w-0">
+          {children}
+        </div>
       </Reveal>
     </section>
   )
@@ -98,11 +106,7 @@ export function HomePage({
       </Section>
 
       <Section id="compare" title={c.intro.title} text={c.intro.text}>
-        <ComparePair
-          before={<CrmBeforeScreen />}
-          after={<CrmAfterScreen lang={lang} />}
-          labels={c.intro}
-        />
+        <ComparePair before={<CrmBeforeScreen />} after={<CrmAfterScreen lang={lang} />} labels={c.intro} />
       </Section>
 
       <Section id="inside" title={c.inside.title}>
@@ -130,27 +134,21 @@ export function HomePage({
         </Accordion>
       </Section>
 
-      <section
-        aria-labelledby="final"
-        data-aurora=""
-        data-grain=""
-        data-effect-palette="aurora"
-        className={cn(
-          "relative isolate px-md pt-4xl text-center md:px-xl",
-          // The aurora floor is only there when the Pro zone draws it; otherwise the banner ends with its button.
-          proZone ? "pb-[calc(var(--spacing-5xl)*2)]" : "pb-5xl",
-        )}
-      >
-        <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-2xl">
-          <h2 id="final" className="font-display text-display-1 text-pretty">
-            {h1Text(c)}
+      <section aria-labelledby="final" className="px-md pt-4xl pb-5xl text-center md:px-xl">
+        <Reveal stagger className="mx-auto flex max-w-4xl flex-col items-center gap-2xl">
+          <h2 id="final" {...revealItem(0)} className="font-display text-display-1 text-pretty">
+            {c.h1.before}
+            <span data-shimmer="">{c.h1.shimmer}</span>
+            {c.h1.after}
           </h2>
-          <Button asChild size="lg" variant="glossy">
-            <Link href={localePath(lang, "/docs/installation")} data-glow="">
-              {c.banner.cta}
-            </Link>
-          </Button>
-        </div>
+          <div {...revealItem(1)}>
+            <Button asChild size="lg" variant="glossy">
+              <Link href={localePath(lang, "/docs/installation")} data-glow="">
+                {c.banner.cta}
+              </Link>
+            </Button>
+          </div>
+        </Reveal>
       </section>
     </main>
   )
