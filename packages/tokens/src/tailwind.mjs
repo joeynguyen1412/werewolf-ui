@@ -13,7 +13,9 @@ const glossSolid = (n) => n !== 'color-overlay-highlight-on-material' && n.match
 // The material (glass) colors are only drawn through the material-* utilities, which carry the blur, the highlights and
 // every fallback. A bare bg-background-material-thin would be see-through with no blur and no solid fallback.
 const isMaterial = (n) => /(^|-)material(-|$)/.test(n);
-export const MATERIAL_LEVELS = { thin: 'background-surface', thick: 'background-raised', refract: 'background-raised' };
+export const MATERIAL_LEVELS = { thin: 'background-surface', thick: 'background-raised', refract: 'background-raised', clear: 'background-raised' };
+// The levels that take the edge refraction (refractMaterial in the registry item `material`).
+const REFRACT_LEVELS = ['refract', 'clear'];
 // Tailwind namespaces that take the spacing tokens: p-md, m-sm, gap-lg, space-y-xs, top-md. Not --spacing-*:
 // Tailwind reads that one for widths too, and `max-w-md` would turn into 12px.
 const SPACING_NAMESPACES = ['padding', 'margin', 'gap', 'space', 'inset'];
@@ -239,12 +241,12 @@ export function tailwindCss({ dark, light, touch = {} }) {
 }`;
   // Not inherited, so a child with an overlay doesn't pick up its glossy parent's sheen.
   const glossProperty = `@property --werewolf-gloss {\n  syntax: "*";\n  inherits: false;\n}`;
-  // The material (glass) levels. The edge and top highlights ride on --tw-inset-shadow, like gloss, so shadow and
-  // ring utilities on the same element add to them instead of replacing them. The box-shadow below repeats the
-  // stock composition, so the highlights show on a bar with no shadow utility too.
+  // The material (glass) levels. The edge is a real 1px border around the element (no inner highlight), its top side
+  // a little lighter, like light falling on glass. The box-shadow below repeats the stock composition so shadow and
+  // ring utilities on the same element still add up.
   const boxShadow = 'box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);';
-  // The solid fallback drops the material highlights, so it hands the edge back to shadow-* (initial: the mode's edge).
-  const solid = (level) => [`--ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`, `background-color: var(--color-${MATERIAL_LEVELS[level]});`, '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', '--tw-inset-shadow: 0 0 #0000;', '--werewolf-shadow-edge: initial;'];
+  // The solid fallback hides the material border, so it hands the edge back to shadow-* (initial: the mode's edge).
+  const solid = (level) => [`--ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`, `background-color: var(--color-${MATERIAL_LEVELS[level]});`, 'border-color: transparent;', 'border-top-color: transparent;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', '--werewolf-shadow-edge: initial;'];
   const nest = (head, lines) => `  ${head} {\n${lines.map((l) => `    ${l}`).join('\n')}\n  }`;
   const material = (level) => {
     const filter = `blur(var(--blur-material-${level})) saturate(var(--saturate-material-${level}))`;
@@ -252,16 +254,17 @@ export function tailwindCss({ dark, light, touch = {} }) {
       `@utility material-${level} {`,
       `  --ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`,
       `  background-color: var(--color-background-material-${level});`,
-      // A transparent border, kept (never removed), so forced colors paint it as a system-color outline.
-      '  border: var(--border-width) solid transparent;',
+      // A real 1px border around the glass in the edge color. Forced colors paint it as a system-color outline.
+      '  border: var(--border-width) solid var(--color-border-material-edge);',
+      '  border-top-color: var(--color-overlay-highlight-on-material);',
       `  -webkit-backdrop-filter: ${filter};`,
       `  backdrop-filter: ${filter};`,
-      '  --tw-inset-shadow: inset 0 var(--border-width) 0 var(--color-overlay-highlight-on-material), inset 0 0 0 var(--border-width) var(--color-border-material-edge);',
+      '  --tw-inset-shadow: 0 0 #0000;',
       // The level draws its own edge, so a shadow-* class on it drops the dark shadow edge instead of adding a second.
       `  --werewolf-shadow-edge: ${NO_SHADOW};`,
       `  ${boxShadow}`,
     ];
-    if (level === 'refract') {
+    if (REFRACT_LEVELS.includes(level)) {
       // The displacement filter (an SVG filter sized to the element, set on --werewolf-refract-filter) is added only
       // when the runtime check has marked the root, the browser blurs backdrops, and no solid fallback applies.
       out.push(nest('@media (forced-colors: none) and (prefers-reduced-transparency: no-preference)', [
@@ -275,7 +278,7 @@ export function tailwindCss({ dark, light, touch = {} }) {
     out.push(
       nest('@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))', solid(level)),
       nest('@media (prefers-reduced-transparency: reduce)', solid(level)),
-      nest('@media (forced-colors: active)', ['background-color: Canvas;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', 'border-color: CanvasText;', 'box-shadow: none;']),
+      nest('@media (forced-colors: active)', ['background-color: Canvas;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', 'border-color: CanvasText;', 'border-top-color: CanvasText;', 'box-shadow: none;']),
       '}',
     );
     return out.join('\n');
@@ -345,7 +348,7 @@ export function tailwindCss({ dark, light, touch = {} }) {
     '',
     ...(materials.length ? [
       '/* Glass, the material levels: material-thin (bars), material-thick (sheets, popovers, dialogs, menus), material-refract (fixed-size',
-      '   elements only). Solid fill without backdrop blur, under reduced transparency and in forced colors. Refraction only',
+      '   elements only), material-clear (see-through showcase glass over Werewolf colors, primary text only). Solid fill without backdrop blur, under reduced transparency and in forced colors. Refraction only',
       '   under [data-material-refract] on the root, set by a runtime check, never by @supports. */',
       materialProperty,
       ...materials.map(material),

@@ -121,6 +121,7 @@ export const tokenCopy = {
     sampleLine: "Invite people to your workspace",
     bar: "Bar",
     glassReadable: "Secondary text stays readable over anything behind it.",
+    glassClear: "See-through glass that bends the colors at its edge. Primary text only, over Werewolf colors.",
     revenue: "Revenue is up this month.",
     updated: "Updated a moment ago",
     stateDefault: "Default",
@@ -154,6 +155,7 @@ export const tokenCopy = {
     sampleLine: "Mời mọi người vào workspace",
     bar: "Thanh",
     glassReadable: "Chữ phụ vẫn đọc được trên bất kỳ thứ gì phía sau.",
+    glassClear: "Kính trong suốt, bẻ cong màu ở mép kính. Chỉ dùng chữ chính, trên nền màu của Werewolf.",
     revenue: "Doanh thu tăng trong tháng này.",
     updated: "Vừa cập nhật",
     stateDefault: "Mặc định",
@@ -185,6 +187,7 @@ export const tokenCopy = {
   sampleLine: string
   bar: string
   glassReadable: string
+  glassClear: string
   revenue: string
   updated: string
   stateDefault: string

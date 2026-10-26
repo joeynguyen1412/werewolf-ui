@@ -21,8 +21,8 @@
     {
       "name": "material",
       "type": "registry:lib",
-      "title": "Refraction check for material-refract",
-      "description": "enableMaterialRefraction(): a runtime check that turns on the edge refraction of material-refract in Chromium-based browsers by setting data-material-refract on the root. Everywhere else material-refract looks like material-thick. No framework dependency.",
+      "title": "Refraction for material-refract and material-clear",
+      "description": "enableMaterialRefraction(): a runtime check that turns on edge refraction in Chromium-based browsers by setting data-material-refract on the root. refractMaterial(element): builds the displacement map for one material-refract or material-clear element and keeps it sized. Everywhere else the glass keeps its blur without displacement. No framework dependency.",
       "files": [
         {
           "path": "registry/werewolf/lib/material.ts",

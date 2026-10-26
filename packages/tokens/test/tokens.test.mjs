@@ -64,9 +64,9 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       const states = ['color-background-disabled', 'color-icon-disabled',
         ...['accent', ...STATUS].flatMap((s) => [`color-overlay-hover-on-${s}`, `color-overlay-pressed-on-${s}`])];
       assert.equal(states.length, 12);
-      // Glass (2026-10-09): three material fills, the edge highlight and the top highlight. They replace the old
+      // Glass (2026-10-09): material fills (clear added 2026-10-26), the edge highlight and the top highlight. They replace the old
       // color-background-glass and color-border-glass.
-      const material = [...['thin', 'thick', 'refract'].map((l) => `color-background-material-${l}`),
+      const material = [...['thin', 'thick', 'refract', 'clear'].map((l) => `color-background-material-${l}`),
         'color-border-material-edge', 'color-overlay-highlight-on-material'];
       const gloss = ['accent', 'danger'].flatMap((s) => [`color-overlay-highlight-on-${s}`, `color-overlay-shade-on-${s}`]);
       const chart = CHART.map((_, i) => `color-chart-${i + 1}`);
@@ -77,7 +77,7 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       // the info set (solid, soft fill, border, text, text-on, icon-on, hover-on, pressed-on) = 113, minus the 2 old
       // glass colors, plus the 5 material colors = 116 color tokens per mode. Wave 1 adds eight chart role aliases.
       const colorNames = Object.keys(t).filter((k) => k.startsWith('color-'));
-      assert.equal(colorNames.length, 133, `${mode}: color token count`);
+      assert.equal(colorNames.length, 134, `${mode}: color token count`);
       assert.equal(t["color-border-chart-marker"], "#ffffff");
       assert.deepEqual(new Set(colorNames), new Set(all), `${mode}: unexpected color tokens`);
       assert.ok(!Object.keys(t).some((k) => k.startsWith('_derived')), 'internal tokens leaked');

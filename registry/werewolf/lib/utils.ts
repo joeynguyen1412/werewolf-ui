@@ -27,8 +27,8 @@ const borders = ["border", "border-strong", "border-control", "border-chart-mark
 const overlays = ["hover", "pressed"].flatMap((s) => [`overlay-${s}`, ...["accent", ...statuses].map((x) => `overlay-${s}-on-${x}`)])
 // Sheen and inner edges on a solid with a glossy Button.
 const glosses = ["accent", "danger"].map((s) => `gloss-on-${s}`)
-// Glass layers: fill, backdrop blur and saturation, edge and top highlights, and the solid fallbacks in one class.
-const materials = ["thin", "thick", "refract"].map((l) => `material-${l}`)
+// Glass layers: fill, backdrop blur and saturation, the 1px border, and the solid fallbacks in one class.
+const materials = ["thin", "thick", "refract", "clear"].map((l) => `material-${l}`)
 const heights = ["element-sm", "element-md", "element-lg", "element-xl"]
 // Panel widths by role: w-panel-sidebar, max-w-panel-sm, min-w-panel-md.
 const panels = ["sidebar", "popover", "sm", "md", "lg"].map((n) => `panel-${n}`)
@@ -48,7 +48,7 @@ export const werewolfClasses = {
     "drop-shadow": ["low", "med", "high"],
     ease: ["standard", "enter", "exit"],
     spacing: ["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "safe-top", "safe-right", "safe-bottom", "safe-left"], // p-md, gap-sm, m-lg, space-y-xs, top-md, pb-safe-bottom
-    blur: ["sm", "md", "lg", "material-thin", "material-thick", "material-refract"], // blur-md, backdrop-blur-lg
+    blur: ["sm", "md", "lg", "material-thin", "material-thick", "material-refract", "material-clear"], // blur-md, backdrop-blur-lg
     animate: exits, // animate-exit-fade, next to animate-pulse
   },
   classGroups: {

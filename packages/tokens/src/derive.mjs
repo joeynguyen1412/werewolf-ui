@@ -47,6 +47,7 @@ export function deriveColors(seed, mode) {
     material: {
       thin: h('background-material-thin'),
       thick: h('background-material-thick'),
+      clear: h('background-material-clear'),
       edge: h('border-material-edge'),
       highlight: h('overlay-highlight-on-material'),
     },
@@ -137,9 +138,9 @@ export function deriveScales(seed) {
     // recede, under disabled so decoration never outweighs a control.
     opacity: { disabled: 0.4, pending: 0.6, subtle: 0.3 },
     // Glass levels have independent blur values, capped at 20px.
-    blur: { sm: '4px', md: '12px', lg: '24px', 'material-thin': '8px', 'material-thick': '16px', 'material-refract': '20px' },
+    blur: { sm: '4px', md: '12px', lg: '24px', 'material-thin': '8px', 'material-thick': '16px', 'material-refract': '20px', 'material-clear': '6px' },
     // Backdrop saturate() factor per material level: keeps the colors behind the glass alive under the tint.
-    saturate: { 'material-thin': 1.2, 'material-thick': 1.4, 'material-refract': 1.8 },
+    saturate: { 'material-thin': 1.6, 'material-thick': 1.8, 'material-refract': 2, 'material-clear': 2 },
     font: {
       'family-sans': ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       'family-mono': ['JetBrains Mono', 'ui-monospace', 'monospace'],

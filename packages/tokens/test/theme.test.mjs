@@ -530,19 +530,21 @@ test('material: primary and secondary text 4.5:1 over a black and a white backdr
 test('material: default seed values (spec 2026-10-09 table)', async () => {
   const out = await buildSeed('#111111', 0);
   const want = {
-    light: { thin: '#fafafae6', thick: '#ffffffd9', edge: '#ffffff99', highlight: '#ffffffcc' },
-    dark: { thin: '#111111d9', thick: '#181818e6', edge: '#ffffff1f', highlight: '#ffffff29' },
+    light: { thin: '#fafafae6', thick: '#ffffffd9', clear: '#ffffff33', edge: '#ffffff59', highlight: '#ffffff80' },
+    dark: { thin: '#111111d9', thick: '#181818e6', clear: '#18181880', edge: '#ffffff1f', highlight: '#ffffff29' },
   };
   for (const mode of MODES) {
     const t = out[mode].tokens;
     assert.equal(t['color-background-material-thin'], want[mode].thin, `${mode} thin`);
     assert.equal(t['color-background-material-thick'], want[mode].thick, `${mode} thick`);
+    assert.equal(t['color-background-material-clear'], want[mode].clear, `${mode} clear`);
     assert.equal(t['color-border-material-edge'], want[mode].edge, `${mode} edge`);
     assert.equal(t['color-overlay-highlight-on-material'], want[mode].highlight, `${mode} highlight`);
     assert.equal(t['blur-material-thin'], '8px');
     assert.equal(t['blur-material-thick'], '16px');
     assert.equal(t['blur-material-refract'], '20px');
-    assert.deepEqual(['thin', 'thick', 'refract'].map((l) => Number(t[`saturate-material-${l}`])), [1.2, 1.4, 1.8]);
+    assert.equal(t['blur-material-clear'], '6px');
+    assert.deepEqual(['thin', 'thick', 'refract', 'clear'].map((l) => Number(t[`saturate-material-${l}`])), [1.6, 1.8, 2, 2]);
     for (const n of Object.keys(t)) {
       assert.ok(!n.startsWith('opacity-material'), `${mode}: ${n} must not ship (alpha is baked into the material colors)`);
       assert.ok(!/glass/.test(n), `${mode}: old glass token ${n} still ships`);
@@ -586,4 +588,26 @@ test('soft pairs stay >= 4.5:1 under the hover and pressed overlays (soft button
 test('pink seed is inside sRGB, so its solid ships unclipped', () => {
   const { l, c, h } = HUE_SEEDS.pink;
   assert.ok(new Color('oklch', [l, c, h]).inGamut('srgb'));
+});
+
+// material-clear (2026-10-26): primary text keeps 4.5:1 over every page background, every hue (solid and soft) and
+// every 50/50 mix of two of them, for every sample seed and gray-tint. It never claims black or white backdrops.
+test('material-clear: primary text 4.5:1 over the Werewolf backdrops and their mixes, every sample seed x gray-tint, both modes', async () => {
+  const hues = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'pink'];
+  for (const accent of SAMPLES) for (const grayTint of [0, 0.5, 1]) {
+    const out = await buildSeed(accent, grayTint);
+    for (const mode of MODES) {
+      const t = out[mode].tokens;
+      const fill = t['color-background-material-clear'];
+      assert.match(fill, /^#[0-9a-f]{8}$/, `${accent} ${mode}: material-clear must be translucent, got ${fill}`);
+      assert.equal(fill.slice(0, 7), t['color-background-raised'], `${accent} ${mode}: material-clear is background-raised with alpha`);
+      assert.ok(parseInt(fill.slice(7), 16) < parseInt(t['color-background-material-thick'].slice(7), 16), `${accent} ${mode}: clear is more see-through than thick`);
+      const base = [...['page', 'surface', 'raised', 'sunken'].map((k) => t[`color-background-${k}`]), ...hues.flatMap((h) => [t[`color-${h}`], t[`color-background-${h}`]])];
+      const backdrops = [...base, ...base.flatMap((a, i) => base.slice(i + 1).map((b) => blend(`${a}80`, b)))];
+      for (const backdrop of backdrops) {
+        const r = wcagContrast(t['color-text-primary'], blend(fill, backdrop));
+        assert.ok(r >= 4.5, `${accent} ${grayTint} ${mode}: text-primary on material-clear over ${backdrop} = ${r.toFixed(2)} < 4.5`);
+      }
+    }
+  }
 });

@@ -128,19 +128,33 @@ export function composite(layer, under) {
 const BACKDROPS = { black: make(0, 0, 0), white: make(1, 0, 0) };
 // The text that must stay readable on every material level, and its WCAG minimum (spec 2026-10-09, section 2).
 export const MATERIAL_TEXTS = [['text-primary', 4.5], ['text-secondary', 4.5]];
+// material-clear (the see-through level, closest to liquid glass) carries primary text only, like a large label or an
+// icon, and is solved over the backdrops Werewolf itself paints: the page backgrounds and every hue, solid and soft.
+// It is never placed over photos, video or user content, where thin or thick keep the any-backdrop guarantee.
+// Blur averages neighbouring colors and an average can be darker than both (luminance is not linear in sRGB), so
+// every 50/50 mix of two backdrops is a backdrop too.
+export const MATERIAL_CLEAR_TEXTS = [['text-primary', 4.5]];
+export function materialClearBackdrops(t) {
+  const base = [
+    ...['page', 'surface', 'raised', 'sunken'].map((k) => t[`background-${k}`]),
+    ...Object.keys(HUES).flatMap((hue) => [t[hue], t[`background-${hue}`]]),
+  ];
+  const mixes = base.flatMap((a, i) => base.slice(i + 1).map((b) => composite(make(a.l, a.c, a.h, 0.5), b)));
+  return [...base, ...mixes];
+}
 // The material opacities sit on a 0.05 grid: the lowest passing step is the exact minimum rounded up.
 export const MATERIAL_ALPHA_STEP = 0.05;
 /**
  * Lowest alpha of `base` on the 0.05 grid at which every [text, min] pair keeps its WCAG ratio over a black and a
  * white backdrop: the exact minimum rounded up to 0.05. Composited from the hex values, as a browser paints it.
  */
-function solveMaterial(base, texts) {
+function solveMaterial(base, texts, backdrops = Object.values(BACKDROPS)) {
   for (let i = 1; i <= 1 / MATERIAL_ALPHA_STEP; i++) {
     const a = r2(i * MATERIAL_ALPHA_STEP);
     // Checked at the 8-bit alpha just under the step (0.85 -> 216/255), so a step only passes on its own merit,
     // never because the hex rounding happens to lift it (0.85 is written as d9, 0.851).
     const probe = make(base.l, base.c, base.h, Math.floor(a * 255) / 255);
-    const ok = Object.values(BACKDROPS).every((bd) => texts.every(([fg, min]) => wcag(fg, composite(probe, bd)) >= min));
+    const ok = backdrops.every((bd) => texts.every(([fg, min]) => wcag(fg, composite(probe, bd)) >= min));
     if (ok) return make(base.l, base.c, base.h, a);
   }
   return make(base.l, base.c, base.h);
@@ -327,8 +341,8 @@ export function generateTheme(seedIn) {
     const materialTexts = MATERIAL_TEXTS.map(([k, min]) => [t[k], min]);
     t['background-material-thin'] = solveMaterial(t['background-surface'], materialTexts);
     t['background-material-thick'] = solveMaterial(t['background-raised'], materialTexts);
-    t['border-material-edge'] = make(1, 0, 0, light ? 0.6 : 0.12);
-    t['overlay-highlight-on-material'] = make(1, 0, 0, light ? 0.8 : 0.16);
+    t['border-material-edge'] = make(1, 0, 0, light ? 0.35 : 0.12);
+    t['overlay-highlight-on-material'] = make(1, 0, 0, light ? 0.5 : 0.16);
 
     // accent
     const seedBase = { ...S, cSeed: C };
@@ -404,6 +418,10 @@ export function generateTheme(seedIn) {
       t[`icon-on-${s}`] = t[`text-on-${s}`];      refs[mode][`icon-on-${s}`] = `text-on-${s}`;
     }
 
+    // material-clear: the raised surface at the lowest alpha, rounded up to 0.05, where primary text keeps 4.5:1 over
+    // every page background and hue (solved after the hues, which are its backdrops).
+    t['background-material-clear'] = solveMaterial(t['background-raised'], MATERIAL_CLEAR_TEXTS.map(([k, min]) => [t[k], min]), materialClearBackdrops(t));
+
     // hover and pressed on the solids that carry content (see solidOverlays)
     for (const [s, onKey] of Object.entries(CONTENT_SOLIDS)) {
       const { hover, pressed } = solidOverlays(t[s], t[onKey]);
@@ -464,6 +482,10 @@ export function generateTheme(seedIn) {
         for (const [k, min] of MATERIAL_TEXTS) check(mode, k, t[k], `background-material-${level} over ${name}`, shown, 'wcag', min);
       }
     }
+    materialClearBackdrops(t).forEach((bd, i) => {
+      const shown = composite(t['background-material-clear'], bd);
+      for (const [k, min] of MATERIAL_CLEAR_TEXTS) check(mode, k, t[k], `background-material-clear over backdrop ${i} (${bd.hex})`, shown, 'wcag', min);
+    });
     for (const [s, onKey] of Object.entries(CONTENT_SOLIDS)) {
       for (const [state, min] of Object.entries(SOLID_STATE_DELTA_L)) {
         const token = `overlay-${state}-on-${s}`;
