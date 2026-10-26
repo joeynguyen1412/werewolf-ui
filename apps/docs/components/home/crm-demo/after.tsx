@@ -9,6 +9,7 @@ import {
   IconChevronLeft,
   IconChevronRight,
   IconChecklist,
+  IconFileDescription,
   IconCirclePlus,
   IconClock,
   IconCurrencyDollar,
@@ -29,6 +30,7 @@ import {
   IconUpload,
   IconUser,
   IconUserPlus,
+  IconUserQuestion,
   IconUsers,
   IconUsersGroup,
   IconWorld,
@@ -37,16 +39,18 @@ import {
 import type * as React from "react"
 
 import type { Lang } from "@/lib/i18n"
+import { cn } from "@/registry/werewolf/lib/utils"
 import { Avatar } from "@/registry/werewolf/ui/avatar"
 import { Badge, type BadgeProps } from "@/registry/werewolf/ui/badge"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/registry/werewolf/ui/breadcrumb"
 import { Button } from "@/registry/werewolf/ui/button"
+import { Card, CardContent } from "@/registry/werewolf/ui/card"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@/registry/werewolf/ui/pagination"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarInset, SidebarItem, SidebarProvider, SidebarSection } from "@/registry/werewolf/ui/sidebar"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/werewolf/ui/table"
-import { CRM_CONTACTS, CRM_TOTAL, CRM_USER, crmCopy, type CrmCopy, type CrmListKey, type LeadStatus, type LeadType } from "./data"
+import { CRM_CONTACTS, CRM_STATS, CRM_TOTAL, CRM_USER, crmCopy, type CrmCopy, type CrmListKey, type LeadStatus, type LeadType } from "./data"
 
 // The "after" side of the homepage comparison: the sample CRM contact list built only from Werewolf components and
 // tokens. Layout follows the inset app layout (DESIGN.md 9.4) on a sunken canvas: an icon rail for the app, a list
@@ -281,6 +285,33 @@ function ContactsTable({ copy }: { copy: CrmCopy }) {
   )
 }
 
+// Four counts over the table, each with a soft tile in its own hue: outline cards, no shadow (DESIGN.md 9.4).
+function Stats({ copy }: { copy: CrmCopy }) {
+  const stats = [
+    { key: "total", icon: <IconUsers size={20} />, tile: "bg-background-purple text-text-purple" },
+    { key: "customers", icon: <IconUser size={20} />, tile: "bg-background-green text-text-green" },
+    { key: "proposal", icon: <IconFileDescription size={20} />, tile: "bg-background-yellow text-text-yellow" },
+    { key: "unassigned", icon: <IconUserQuestion size={20} />, tile: "bg-background-red text-text-red" },
+  ] as const
+  return (
+    <div className="grid grid-cols-4 gap-md">
+      {stats.map((stat) => (
+        <Card key={stat.key} size="sm">
+          <CardContent className="flex items-center gap-md">
+            <span aria-hidden="true" className={cn("flex size-element-xl shrink-0 items-center justify-center rounded-element", stat.tile)}>
+              {stat.icon}
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="text-heading-3 tabular-nums">{CRM_STATS[stat.key]}</span>
+              <span className="truncate text-sm text-text-secondary">{copy.stats[stat.key]}</span>
+            </span>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  )
+}
+
 // Previous and next as square icon buttons; their names stay for screen readers.
 function Pager({ copy }: { copy: CrmCopy }) {
   return (
@@ -334,6 +365,7 @@ export function CrmAfterScreen({ lang }: { lang: Lang }) {
             </div>
           </div>
         </header>
+        <Stats copy={copy} />
         <section className="flex min-h-0 flex-1 flex-col gap-md">
           <div className="flex items-center gap-sm">
             <Button variant="secondary" size="sm">
