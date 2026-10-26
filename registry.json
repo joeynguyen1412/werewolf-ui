@@ -729,6 +729,36 @@
       ]
     },
     {
+      "name": "logo",
+      "type": "registry:ui",
+      "title": "Logo",
+      "description": "The mark of another product (AI agents, Google services, social networks, developer tools) or the flag of a country, at icon sizes, in the icon color or its own colors.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/logo.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/werewolf/lib/logo-data.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/flag-data.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",

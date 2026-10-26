@@ -1,0 +1,68 @@
+{
+  "name": "logo",
+  "card": "Logo của sản phẩm khác (AI agent, Google, mạng xã hội, công cụ) hoặc cờ quốc gia, ở cỡ biểu tượng.",
+  "description": "Logo của một sản phẩm khác hoặc cờ của một quốc gia, ở cỡ biểu tượng: AI agent, dịch vụ Google, mạng xã hội, công cụ cho dev và cờ. Logo thương hiệu là một đường viền một màu theo màu biểu tượng, hoặc màu biểu tượng khi dùng colored={false}; cờ giữ nguyên màu của nó. Dùng cho tùy chọn đăng nhập, danh sách tích hợp, tài khoản đã kết nối và bộ chọn ngôn ngữ hay khu vực; cho logo của chính sản phẩm bạn, dùng một ảnh.",
+  "props": {
+    "name": "Một sản phẩm: github, claude, google... Dùng name hoặc country, không dùng cả hai.",
+    "country": "Một quốc gia, bằng mã ISO 3166-1 chữ thường: vn, us, jp. Dùng name hoặc country, không dùng cả hai.",
+    "size": "Rộng 16, 20, 24 hoặc 32px, các cỡ của một biểu tượng.",
+    "colored": "Với thương hiệu: hiện màu riêng của nó. Thương hiệu màu đen vẫn giữ màu biểu tượng. Đặt colored={false} để vẽ bằng màu biểu tượng.",
+    "shape": "Với cờ: rectangle giữ cờ 4:3; square và circle cắt phần giữa của cờ.",
+    "label": "Đặt tên cho logo cho trình đọc màn hình, như GitHub. Không có nó, logo bị ẩn với trình đọc màn hình."
+  },
+  "anatomy": {
+    "root": "Thẻ span đặt kích thước và mang tên cho trình đọc màn hình.",
+    "mark": "Thương hiệu: đường viền, vẽ bằng màu biểu tượng hoặc màu thương hiệu. Cờ: cờ 4:3, cắt phần giữa khi là square và circle."
+  },
+  "guidelines": {
+    "do": [
+      "Viết tên sản phẩm hoặc quốc gia cạnh logo, hoặc truyền label.",
+      "Dùng cùng cỡ và cùng kiểu (tất cả màu riêng, hoặc tất cả màu biểu tượng với colored={false}) cho các logo trong một danh sách.",
+      "Dùng shape circle cho bộ chọn ngôn ngữ hay khu vực đặt cạnh avatar."
+    ],
+    "dont": [
+      "Đừng đổi màu cờ, và đừng nhuộm thương hiệu bằng màu không phải của nó.",
+      "Đừng dùng cờ để đại diện cho ngôn ngữ; một ngôn ngữ được nói ở nhiều quốc gia.",
+      "Đừng dùng logo thương hiệu để ngụ ý thương hiệu đó bảo trợ sản phẩm của bạn."
+    ]
+  },
+  "a11y": {
+    "keyboard": [],
+    "notes": [
+      "Với label (EN `GitHub`), logo là một hình ảnh được đặt tên bằng nó; không có label thì logo bị ẩn với trình đọc màn hình, dùng khi tên đã được viết cạnh nó.",
+      "Không tương tác. Để biến nó thành điều khiển, đặt nó trong một Button hoặc liên kết và đặt tên cho điều khiển đó.",
+      "Thương hiệu màu đen dùng màu biểu tượng nên luôn thấy được ở cả hai chế độ. Cờ có viền 1px màu viền, nên cờ trắng vẫn có cạnh trên nền sáng.",
+      "Màu không bao giờ là dấu hiệu duy nhất: ghép cờ với tên quốc gia khi lựa chọn quan trọng."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Màu thương hiệu",
+      "description": "Mỗi thương hiệu hiện màu riêng. Thương hiệu đen giữ màu biểu tượng."
+    },
+    {
+      "title": "Màu biểu tượng",
+      "description": "colored={false} vẽ mọi logo bằng màu biểu tượng, một tông cho danh sách trầm."
+    },
+    {
+      "title": "Cờ",
+      "description": "Cờ giữ màu riêng. Chữ nhật, vuông và tròn."
+    },
+    {
+      "title": "Tùy chọn đăng nhập",
+      "description": "Mỗi Logo bị ẩn với trình đọc màn hình; chữ trên nút đặt tên cho nó."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện sản phẩm đứng sau một tùy chọn đăng nhập, một tích hợp, một tài khoản đã kết nối hoặc bộ chọn model.",
+      "Hiện một quốc gia trong bộ chọn khu vực hay tiền tệ, hoặc cạnh số điện thoại hay địa chỉ."
+    ],
+    "whenNot": [
+      "Logo của chính sản phẩm bạn. Dùng Image.",
+      "Một người hay một đội. Dùng Avatar.",
+      "Biểu tượng hành động chung. Dùng biểu tượng từ bộ biểu tượng.",
+      "Một ngôn ngữ. Cờ chỉ một quốc gia, không phải ngôn ngữ; hãy viết tên ngôn ngữ."
+    ]
+  }
+}

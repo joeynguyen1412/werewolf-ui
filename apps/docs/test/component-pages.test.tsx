@@ -416,6 +416,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     "file-upload": ["value", "defaultValue", "onValueChange", "onFilesAdd", "onRemove", "onRetry", "accept", "maxSize", "maxFiles", "name", "inputId", "formatSize", "labels", "error", "hint"],
     "code-block": ["code", "wrap", "onWrapChange", "onCopy", "startLine", "maxHeight", "labels"],
     "conversation-list": ["dateTime", "active", "href", "asChild"],
+    logo: ["name", "country"],
     timeline: ["status", "icon", "avatar", "title", "time", "dateTime", "description", "current", "statusLabels"],
     dialog: ["modal"],
     popover: ["modal"],

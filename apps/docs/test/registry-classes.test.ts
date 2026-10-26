@@ -123,7 +123,9 @@ test("the docs header mixes the thin material so scrolled content shows through 
   expect(header).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
 })
 
-describe.each([...registryFiles, ...docsFiles])("%s", (file) => {
+const COLOR_DATA = ["logo-data.ts", "flag-data.ts"].map((name) => path.join(repoRoot, "registry/werewolf/lib", name))
+
+describe.each([...registryFiles, ...docsFiles].filter((f) => !COLOR_DATA.includes(f)))("%s", (file) => {
   test("hardcodes no colors", () => {
     const source = sourceForColorCheck(file, fs.readFileSync(file, "utf8"))
     for (const { name, re } of HARDCODED) expect(source.match(re)?.[0], `${rel(file)}: ${name}`).toBeUndefined()

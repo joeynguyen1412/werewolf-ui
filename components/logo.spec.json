@@ -1,0 +1,277 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "logo",
+  "title": "Logo",
+  "description": "The mark of another product or the flag of a country, at icon sizes: AI agents, Google services, social networks, developer tools and flags. A brand mark is one outline in the brand's own color, or in the icon color with colored={false}; a flag keeps its own colors. Use it for sign-in options, integration lists, connected accounts and language or region pickers; for your own product's mark, use an image.",
+  "status": "draft",
+  "element": "span",
+  "a11y": {
+    "role": "img",
+    "keyboard": [],
+    "notes": [
+      "With label (EN `GitHub`) the mark is one image named by it; without label it is hidden from screen readers, for when the name is written next to it.",
+      "Not interactive. To make it a control, put it inside a Button or a link and name that control.",
+      "Brand marks that are black use the icon color, so they stay visible in both modes. A flag has a 1px border in the border color, so a white flag keeps its edge on a light page.",
+      "Color is never the only cue: pair a flag with the country's name when the choice matters."
+    ]
+  },
+  "anatomy": {
+    "root": "The span that sets the size and carries the name for screen readers. On a flag it draws the 1px border and the corners.",
+    "mark": "A brand: the outline, drawn in the icon color or the brand color. A flag: the 4:3 flag, cropped to the middle for square and circle."
+  },
+  "props": {
+    "name": {
+      "type": "enum",
+      "values": [
+        "anthropic",
+        "claude",
+        "gemini",
+        "copilot",
+        "mistral",
+        "perplexity",
+        "deepseek",
+        "ollama",
+        "huggingface",
+        "cursor",
+        "openrouter",
+        "meta",
+        "nvidia",
+        "windsurf",
+        "google",
+        "google-drive",
+        "google-cloud",
+        "google-meet",
+        "chrome",
+        "firebase",
+        "facebook",
+        "instagram",
+        "x",
+        "youtube",
+        "tiktok",
+        "whatsapp",
+        "telegram",
+        "reddit",
+        "discord",
+        "threads",
+        "bluesky",
+        "mastodon",
+        "pinterest",
+        "snapchat",
+        "twitch",
+        "wechat",
+        "line",
+        "signal",
+        "zalo",
+        "kakaotalk",
+        "medium",
+        "substack",
+        "github",
+        "gitlab",
+        "figma",
+        "notion",
+        "linear",
+        "vercel",
+        "stripe",
+        "supabase",
+        "docker",
+        "react",
+        "nextjs",
+        "tailwind",
+        "npm",
+        "git",
+        "jira",
+        "atlassian",
+        "trello",
+        "zoom",
+        "spotify",
+        "dropbox",
+        "shopify",
+        "paypal",
+        "postgresql",
+        "mongodb",
+        "redis",
+        "cloudflare",
+        "netlify",
+        "stackoverflow",
+        "replit",
+        "bun",
+        "nodejs",
+        "typescript",
+        "python",
+        "rust",
+        "go",
+        "vite",
+        "firefox"
+      ],
+      "description": "A product: github, claude, google and so on. Use name or country, not both."
+    },
+    "country": {
+      "type": "enum",
+      "values": [
+        "vn",
+        "us",
+        "gb",
+        "cn",
+        "jp",
+        "kr",
+        "in",
+        "sg",
+        "th",
+        "id",
+        "my",
+        "ph",
+        "la",
+        "kh",
+        "mm",
+        "tw",
+        "hk",
+        "fr",
+        "de",
+        "it",
+        "pt",
+        "nl",
+        "be",
+        "ch",
+        "at",
+        "se",
+        "no",
+        "dk",
+        "fi",
+        "is",
+        "ie",
+        "pl",
+        "cz",
+        "sk",
+        "hu",
+        "ro",
+        "bg",
+        "gr",
+        "si",
+        "ua",
+        "ru",
+        "tr",
+        "il",
+        "ae",
+        "qa",
+        "iq",
+        "pk",
+        "bd",
+        "np",
+        "au",
+        "nz",
+        "ca",
+        "br",
+        "ar",
+        "cl",
+        "co",
+        "pe",
+        "ve",
+        "uy",
+        "za",
+        "ng",
+        "eg",
+        "ke",
+        "ma",
+        "et",
+        "gh",
+        "tz",
+        "eu"
+      ],
+      "description": "A country, as its lowercase ISO 3166-1 code: vn, us, jp. Use name or country, not both."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "default": "md",
+      "description": "16, 20, 24 or 32px wide, the sizes of an icon."
+    },
+    "colored": {
+      "type": "boolean",
+      "default": true,
+      "description": "For a brand: show its own color. Brands that are black stay in the icon color. Set colored={false} to draw it in the icon color."
+    },
+    "shape": {
+      "type": "enum",
+      "values": [
+        "rectangle",
+        "square",
+        "circle"
+      ],
+      "default": "rectangle",
+      "description": "For a flag: rectangle keeps the 4:3 flag; square and circle crop it to the middle."
+    },
+    "label": {
+      "type": "string",
+      "description": "Names the mark for screen readers, such as GitHub. Without it the mark is hidden from them."
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "color": "color-icon-primary",
+        "border-width": "border-width",
+        "border-color": "color-border",
+        "border-radius": "radius-inner"
+      }
+    },
+    "variants": {
+      "shape": {
+        "rectangle": {},
+        "square": {},
+        "circle": {
+          "root": {
+            "border-radius": "radius-full"
+          }
+        }
+      },
+      "size": {
+        "sm": {},
+        "md": {},
+        "lg": {},
+        "xl": {}
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Write the product or country name next to the mark, or pass label.",
+      "Use the same size and the same look (all in their own colors, or all in the icon color with colored={false}) for the marks in one list.",
+      "Use shape circle for a language or region picker that sits beside avatars."
+    ],
+    "dont": [
+      "Do not recolor a flag, and do not tint a brand with a color that is not its own.",
+      "Do not use a flag to stand for a language; one language is spoken in many countries.",
+      "Do not use a brand mark to suggest the brand endorses your product."
+    ]
+  },
+  "examples": [
+    {
+      "title": "In brand colors",
+      "description": "Each brand shows its own color. Black brands stay in the icon color.",
+      "code": "<div className=\"flex items-center gap-lg\"><Logo name=\"google\" label=\"Google\" size=\"lg\" /><Logo name=\"discord\" label=\"Discord\" size=\"lg\" /><Logo name=\"figma\" label=\"Figma\" size=\"lg\" /><Logo name=\"stripe\" label=\"Stripe\" size=\"lg\" /><Logo name=\"github\" label=\"GitHub\" size=\"lg\" /></div>"
+    },
+    {
+      "title": "In the icon color",
+      "description": "colored={false} draws every mark in the icon color, one tone for a quiet list.",
+      "code": "<div className=\"flex items-center gap-lg\"><Logo name=\"anthropic\" colored={false} label=\"Anthropic\" size=\"lg\" /><Logo name=\"claude\" colored={false} label=\"Claude\" size=\"lg\" /><Logo name=\"gemini\" colored={false} label=\"Gemini\" size=\"lg\" /><Logo name=\"mistral\" colored={false} label=\"Mistral\" size=\"lg\" /><Logo name=\"deepseek\" colored={false} label=\"DeepSeek\" size=\"lg\" /></div>"
+    },
+    {
+      "title": "Flags",
+      "description": "A flag keeps its own colors. Rectangle, square and circle.",
+      "code": "<div className=\"flex items-center gap-lg\"><Logo country=\"vn\" label=\"Vietnam\" size=\"lg\" /><Logo country=\"us\" label=\"United States\" size=\"lg\" shape=\"square\" /><Logo country=\"jp\" label=\"Japan\" size=\"lg\" shape=\"circle\" /><Logo country=\"fr\" label=\"France\" size=\"lg\" shape=\"circle\" /></div>"
+    },
+    {
+      "title": "Sign-in options",
+      "description": "Each Logo is hidden from screen readers; the button text names it.",
+      "code": "<div className=\"flex w-full max-w-72 flex-col gap-sm\"><Button variant=\"secondary\" size=\"lg\" leadingIcon={<Logo name=\"google\" />}>Continue with Google</Button><Button variant=\"secondary\" size=\"lg\" leadingIcon={<Logo name=\"github\" />}>Continue with GitHub</Button></div>"
+    }
+  ]
+}

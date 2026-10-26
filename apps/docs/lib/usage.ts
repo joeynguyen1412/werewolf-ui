@@ -431,6 +431,18 @@ export const usage: Record<string, Usage> = {
       "Moving between pages of results. Use Pagination.",
     ],
   },
+  logo: {
+    when: [
+      "Show the product behind a sign-in option, an integration, a connected account or a model picker.",
+      "Show a country in a region or currency picker, or beside a phone number or an address.",
+    ],
+    whenNot: [
+      "Your own product's mark. Use an Image.",
+      "A person or a team. Use Avatar.",
+      "A generic action icon. Use an icon from the icon set.",
+      "A language. A flag names a country, not a language; write the language's name.",
+    ],
+  },
   timeline: {
     when: [
       "Show events in the order they happened, such as the steps of an agent run, a deploy or the history of an order.",
