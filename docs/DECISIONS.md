@@ -1506,3 +1506,9 @@ Joey asked for a Logo component for the places that show other products' marks: 
 - New level `material-clear`: `color-background-raised` at the lowest alpha where `color-text-primary` keeps 4.5:1 over every page background, every hue (solid and soft) and every 50/50 mix of two of them. Default seed: 0.20 light, 0.50 dark. Primary text and icons only; never over photos, video or user content. Spec: [2026-10-26-material-clear.md](specs/2026-10-26-material-clear.md).
 - Every level drops its inner edge and top highlights for a real 1px border around the element, lighter on top (Joey: the inner edge did not look good); backdrop saturation rises to 1.6 / 1.8 / 2 (clear 2). Neither changes the contrast numbers.
 - `refractMaterial(element)` in the `material` registry item finally builds the displacement map that `material-refract` (and now `material-clear`) reads, so the edge refraction draws in Chromium-based browsers.
+
+## 2026-10-26: Homepage corners at full radius, no border beam, display face on every page H1 (Joey asked; pending review)
+
+- With the theme radius at Pill, `radius-element` is 9999px, so homepage blocks that used it as a panel radius (the Tokens list, the CLI, Agent rules and MCP code blocks, the copy prompt block and the bottom of the Pro screens frame) turned into huge curves. They now use `radius-item` (container minus 5px), so they stay concentric inside their card at every radius level. `radius-element` stays for controls only.
+- The animated border beam (`data-beam`) is removed from the whole homepage: the copy prompt card and the Pro screens frame. Aurora, shimmer, glow and spotlight are unchanged.
+- The display face (2026-10-22) now also sets the single H1 of every docs page (written docs, components index and pages, tokens, colors, coming soon pages) and of every Pro library and account page. Every other heading keeps `font-family-sans`; the homepage keeps its display section titles.

@@ -16,7 +16,7 @@ const WIDE_CELL: Partial<Record<InsideId, string>> = {
   docs: "md:col-span-3",
 }
 
-const MONO_BLOCK = "rounded-element bg-background-page p-md font-mono text-sm text-text-primary"
+const MONO_BLOCK = "rounded-item bg-background-page p-md font-mono text-sm text-text-primary"
 
 function CliDemo({ copy }: { copy: HomeCopy["inside"] }) {
   return (

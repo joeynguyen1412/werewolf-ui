@@ -117,7 +117,7 @@ function ProFrame({
       src={src}
       title={title}
       loading="lazy"
-      className={`block ${FRAME_HEIGHT} w-full rounded-b-element`}
+      className={`block ${FRAME_HEIGHT} w-full rounded-b-item`}
       onLoad={(event) => {
         if (rendered(event.currentTarget)) syncFrame(event.currentTarget)
         else onFail()
@@ -155,7 +155,6 @@ export function ProScreens({ lang, enabled, copy }: { lang: Lang; enabled: boole
     <div data-slot="pro-screens" className="flex flex-col items-start gap-md">
       <div
         data-slot="pro-screens-frame"
-        data-beam=""
         className="relative w-full rounded-container border border-border bg-background-surface shadow-med"
       >
         <Tabs defaultValue={PRO_SCREENS[0]}>

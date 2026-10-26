@@ -215,7 +215,7 @@ export function DocView({ doc, lang, tokenNames }: { doc: Doc; lang: Lang; token
     <div className="mx-auto flex max-w-6xl gap-2xl px-md py-2xl md:px-xl">
       <main className="flex min-w-0 max-w-[720px] flex-1 flex-col gap-2xl">
         <header className="flex flex-col gap-md">
-          <h1 className="text-heading-1">{doc.title}</h1>
+          <h1 className="font-display text-heading-1">{doc.title}</h1>
           <p className="text-body text-text-secondary">
             <Inline text={doc.intro} {...ctx} />
           </p>

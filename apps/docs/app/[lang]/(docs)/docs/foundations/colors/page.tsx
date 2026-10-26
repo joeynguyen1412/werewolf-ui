@@ -152,7 +152,7 @@ export default async function ColorsPage({ params }: { params: Promise<{ lang: s
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-3xl px-xl py-2xl">
       <header className="flex flex-col gap-md border-b border-border pb-2xl">
-        <h1 className="text-heading-1">{getDictionary(lang).nav.colors}</h1>
+        <h1 className="font-display text-heading-1">{getDictionary(lang).nav.colors}</h1>
         <p className="max-w-prose text-body text-text-secondary">
           {lang === "vi" ? "Mỗi token đặt tên theo việc nó làm, như" : "Each token is named for its job, like"}{" "}
           <Token swatch="var(--color-background-surface)" className="font-mono">background-surface</Token>{" "}

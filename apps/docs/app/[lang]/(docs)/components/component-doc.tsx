@@ -76,7 +76,7 @@ export function ComponentDoc({
       <div className="mx-auto flex max-w-6xl gap-2xl px-md py-2xl md:px-xl">
         <main className="flex min-w-0 flex-1 flex-col gap-3xl">
           <header className="flex flex-col gap-md">
-            <h1 className="text-heading-1">{spec.title}</h1>
+            <h1 className="font-display text-heading-1">{spec.title}</h1>
             <p className="max-w-prose text-body text-text-secondary">{spec.description}</p>
             <DependencyBadges name={spec.name} />
           </header>
