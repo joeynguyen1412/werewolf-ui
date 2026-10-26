@@ -341,8 +341,8 @@ export function generateTheme(seedIn) {
     const materialTexts = MATERIAL_TEXTS.map(([k, min]) => [t[k], min]);
     t['background-material-thin'] = solveMaterial(t['background-surface'], materialTexts);
     t['background-material-thick'] = solveMaterial(t['background-raised'], materialTexts);
-    t['border-material-edge'] = make(1, 0, 0, light ? 0.6 : 0.12);
-    t['overlay-highlight-on-material'] = make(1, 0, 0, light ? 0.8 : 0.16);
+    t['border-material-edge'] = make(1, 0, 0, light ? 0.35 : 0.12);
+    t['overlay-highlight-on-material'] = make(1, 0, 0, light ? 0.5 : 0.16);
 
     // accent
     const seedBase = { ...S, cSeed: C };

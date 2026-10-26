@@ -26,7 +26,7 @@ What it does not promise: anything over black, white, photos, video or user cont
 
 ## 2. Optics on every level
 
-- ~~Specular rim and inner glow~~ (replaced the same day at Joey's review: the inner highlight did not look good). The edge is now a real 1px border around the element in `color-border-material-edge`, its top side in `color-overlay-highlight-on-material`. No inset highlight or glow. Earlier draft: a 135deg gradient in the transparent border, `color-overlay-highlight-on-material` at the top-left and bottom-right corners fading to `color-border-material-edge` and a faint middle. The fill is a padding-box image so the rim shows only in the border.
+- ~~Specular rim and inner glow~~ (replaced the same day at Joey's review: the inner highlight did not look good). The edge is now a real 1px border around the element in `color-border-material-edge`, its top side in `color-overlay-highlight-on-material`. No inset highlight or glow. Fainter in light at Joey's review: edge white at 35%, top side 50% (was 60% and 80%). Dark stays at 12% and 16%. Earlier draft: a 135deg gradient in the transparent border, `color-overlay-highlight-on-material` at the top-left and bottom-right corners fading to `color-border-material-edge` and a faint middle. The fill is a padding-box image so the rim shows only in the border.
 - Saturation: thin 1.6, thick 1.8, refract 2, clear 2 (was 1.2, 1.4, 1.8). Saturation leaves black, white and grays as they are, so the black and white guarantee of thin and thick holds.
 - The solid fallbacks hide the border (`border-color: transparent`) and hand the edge back to `shadow-*`; forced colors paint it `CanvasText`.
 

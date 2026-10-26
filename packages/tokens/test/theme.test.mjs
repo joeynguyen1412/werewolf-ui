@@ -530,7 +530,7 @@ test('material: primary and secondary text 4.5:1 over a black and a white backdr
 test('material: default seed values (spec 2026-10-09 table)', async () => {
   const out = await buildSeed('#111111', 0);
   const want = {
-    light: { thin: '#fafafae6', thick: '#ffffffd9', clear: '#ffffff33', edge: '#ffffff99', highlight: '#ffffffcc' },
+    light: { thin: '#fafafae6', thick: '#ffffffd9', clear: '#ffffff33', edge: '#ffffff59', highlight: '#ffffff80' },
     dark: { thin: '#111111d9', thick: '#181818e6', clear: '#18181880', edge: '#ffffff1f', highlight: '#ffffff29' },
   };
   for (const mode of MODES) {
