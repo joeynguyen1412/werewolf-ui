@@ -4,7 +4,7 @@ Date: 2026-10-26. Status: asked by Joey (2026-10-26), pending review. Builds on 
 
 ## Goal
 
-Joey asked for Werewolf glass to come close to Apple's liquid glass. Three things separate the two today:
+Joey asked for Werewolf glass to look like liquid glass. Three things hold it back today:
 
 1. Transparency. The levels are solved so secondary text keeps 4.5:1 over pure black and pure white, which makes them 85 to 90% opaque. Little of the backdrop shows through.
 2. Optics. The edge is a flat 1px line. Liquid glass catches light along a curved rim.
