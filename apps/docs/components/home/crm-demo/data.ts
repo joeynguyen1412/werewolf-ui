@@ -86,6 +86,8 @@ export type CrmCopy = {
   showing: (shown: number, total: number) => string
   previous: string
   next: string
+  /** The stat cards over the table. */
+  stats: { total: string; customers: string; proposal: string; unassigned: string }
 }
 
 const en: CrmCopy = {
@@ -141,6 +143,7 @@ const en: CrmCopy = {
   showing: (shown, total) => `${shown} of ${total}`,
   previous: "Previous",
   next: "Next",
+  stats: { total: "Total contacts", customers: "Customers", proposal: "In proposal", unassigned: "Unassigned" },
 }
 
 const vi: CrmCopy = {
@@ -196,8 +199,17 @@ const vi: CrmCopy = {
   showing: (shown, total) => `${shown} / ${total}`,
   previous: "Trước",
   next: "Sau",
+  stats: { total: "Tổng liên hệ", customers: "Khách hàng", proposal: "Gửi đề xuất", unassigned: "Chưa giao" },
 }
 
 export function crmCopy(lang: Lang): CrmCopy {
   return lang === "vi" ? vi : en
+}
+
+/** The numbers on the stat cards, counted from the rows so both screens agree. */
+export const CRM_STATS = {
+  total: CRM_TOTAL,
+  customers: CRM_CONTACTS.filter((contact) => contact.type === "customer").length,
+  proposal: CRM_CONTACTS.filter((contact) => contact.status === "proposal").length,
+  unassigned: CRM_CONTACTS.filter((contact) => contact.owner === null).length,
 }

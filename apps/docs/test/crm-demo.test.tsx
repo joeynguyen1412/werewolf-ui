@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, test } from "vitest"
 
 import { CrmAfterScreen } from "@/components/home/crm-demo/after"
-import { CRM_CONTACTS, crmCopy } from "@/components/home/crm-demo/data"
+import { CRM_CONTACTS, CRM_STATS, crmCopy } from "@/components/home/crm-demo/data"
 import { locales } from "@/lib/i18n"
 
 describe("CRM demo, after side", () => {
@@ -13,6 +13,7 @@ describe("CRM demo, after side", () => {
       for (const contact of CRM_CONTACTS) expect(html, contact.name).toContain(contact.name)
       expect(html).toContain(copy.lists[copy.current])
       expect(html).toContain(copy.addPerson)
+      for (const label of Object.values(copy.stats)) expect(html, label).toContain(label)
     }
   })
 
@@ -22,5 +23,9 @@ describe("CRM demo, after side", () => {
       expect(html, slot).toContain(`data-slot="${slot}"`)
     }
     expect(html).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|oklch\(/i)
+  })
+
+  test("the stat cards count the shared rows, like the before page", () => {
+    expect(CRM_STATS).toEqual({ total: 30, customers: 4, proposal: 3, unassigned: 7 })
   })
 })
