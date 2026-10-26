@@ -62,6 +62,7 @@ import fileUploadSpec from "@/specs/file-upload.spec.json"
 import sliderSpec from "@/specs/slider.spec.json"
 import sortableListSpec from "@/specs/sortable-list.spec.json"
 import spinnerSpec from "@/specs/spinner.spec.json"
+import logoSpec from "@/specs/logo.spec.json"
 import timelineSpec from "@/specs/timeline.spec.json"
 import stepperSpec from "@/specs/stepper.spec.json"
 import switchSpec from "@/specs/switch.spec.json"
@@ -139,6 +140,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   "sortable-list": sortableListSpec as ComponentSpec,
   spinner: spinnerSpec as ComponentSpec,
   stepper: stepperSpec as ComponentSpec,
+  logo: logoSpec as ComponentSpec,
   timeline: timelineSpec as ComponentSpec,
   switch: switchSpec as ComponentSpec,
   table: tableSpec as ComponentSpec,

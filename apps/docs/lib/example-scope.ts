@@ -205,6 +205,7 @@ import { FileUpload, type FileUploadItem } from "@/registry/werewolf/ui/file-upl
 import { Slider } from "@/registry/werewolf/ui/slider"
 import { SortableList, SortableListItem } from "@/registry/werewolf/ui/sortable-list"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
+import { Logo } from "@/registry/werewolf/ui/logo"
 import { Timeline, TimelineItem } from "@/registry/werewolf/ui/timeline"
 import { Stepper } from "@/registry/werewolf/ui/stepper"
 import { Switch } from "@/registry/werewolf/ui/switch"
@@ -290,6 +291,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   ButtonGroup: { component: ButtonGroup, from: ui("button-group") },
   ButtonGroupSeparator: { component: ButtonGroupSeparator, from: ui("button-group") },
   Card: { component: Card, from: ui("card") },
+  Logo: { component: Logo, from: ui("logo") },
   Timeline: { component: Timeline, from: ui("timeline") },
   TimelineItem: { component: TimelineItem, from: ui("timeline") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },

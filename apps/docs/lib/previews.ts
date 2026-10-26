@@ -1236,7 +1236,6 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   "filter-bar": {
-    // filters adds a Select of statuses next to the search field, so activeCount has something to count.
     content: [toggle("filters", true)],
     replaces: ["onClear"],
     propDefaults: { label: "Filter orders", activeCount: "1", resultText: "24 orders" },
@@ -1426,6 +1425,18 @@ const TEMPLATES: Record<string, Template> = {
         el("DropdownMenuItem", { leadingIcon: icon("IconCopy", 16) }, "Copy text"),
         el("DropdownMenuItem", { leadingIcon: icon("IconPencil", 16) }, "Edit"),
         el("DropdownMenuItem", { destructive: true, leadingIcon: icon("IconTrash", 16) }, "Delete"))))],
+  },
+  logo: {
+    // mark picks a product or, for a two-letter code, a country; the spec's name and country props are hidden in the panel.
+    content: [choice("mark", ["github", "claude", "google", "figma", "discord", "vn", "us", "jp"], "claude")],
+    build: (spec, v) => {
+      const mark = String(v.mark || "claude")
+      const isFlag = mark.length === 2
+      return [el("Logo", {
+        ...(isFlag ? { country: mark } : { name: mark }),
+        ...propAttrs(spec, v, ["name", "country", isFlag ? "colored" : "shape"]),
+      })]
+    },
   },
   "avatar-stack": {
     // people sets how many avatars go in, so max can fold the rest into +N.
@@ -1726,6 +1737,7 @@ export const hasPreview = (name: string) => name in TEMPLATES
 // - colSpan: the preview table has no cell to span.
 // required stays on Field and Label, which show it with a marker; input type stays (password and number look different).
 export const PANEL_HIDDEN: Record<string, Set<string>> = {
+  logo: new Set(["name", "country"]),
   "file-upload": new Set(["value", "defaultValue", "onValueChange", "onFilesAdd", "onRemove", "onRetry", "accept", "maxSize", "maxFiles", "name", "inputId", "formatSize", "labels", "error", "hint"]),
   timeline: new Set(["status", "icon", "avatar", "title", "time", "dateTime", "description", "current", "statusLabels"]),
   chart: new Set(["formatValue", "formatX", "hiddenSeries", "defaultHiddenSeries", "onHiddenSeriesChange", "domain", "range", "marker", "columns", "thresholds", "labels"]),
