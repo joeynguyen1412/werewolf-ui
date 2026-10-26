@@ -23,7 +23,7 @@ export function ComingSoon({
   return (
     <main className="mx-auto flex max-w-[720px] flex-col items-start gap-lg py-3xl pl-[calc(var(--spacing-md)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] md:pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] md:pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]">
       <Badge variant="accent">{badge}</Badge>
-      <h1 className="text-heading-1">{title}</h1>
+      <h1 className="font-display text-heading-1">{title}</h1>
       <div className="flex flex-col gap-md">{children}</div>
       <Button asChild variant="secondary">
         <Link href={localePath(lang, linkPath)}>{link}</Link>

@@ -49,7 +49,7 @@ describe("Pro screens", () => {
       expect(frame.getAttribute("src")).toBe("/pro/vi/render/screens/activity?theme=light")
       expect(frameDoc.documentElement.getAttribute("data-theme")).toBe("dark")
       expect(frameDoc.getElementById(PREFS_STYLE_ID)!.textContent).toBe(":root{--accent-test:1}")
-      expect(container.querySelector('[data-slot="pro-screens-frame"]')!.hasAttribute("data-beam")).toBe(true)
+      expect(container.querySelector('[data-slot="pro-screens-frame"]')!.hasAttribute("data-beam")).toBe(false)
       await act(async () => root.unmount())
     } finally {
       container.remove()

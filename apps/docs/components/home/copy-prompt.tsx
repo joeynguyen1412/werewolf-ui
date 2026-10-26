@@ -48,7 +48,6 @@ export function CopyPrompt({ copy }: { copy: HomeCopy["prompt"] }) {
   return (
     <div
       data-slot="copy-prompt"
-      data-beam=""
       className="relative flex w-full flex-col gap-md rounded-container border border-border bg-background-surface p-lg text-start shadow-med"
     >
       <p id={leadId} className="text-sm text-text-secondary">
@@ -68,7 +67,7 @@ export function CopyPrompt({ copy }: { copy: HomeCopy["prompt"] }) {
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <pre className="overflow-x-auto whitespace-pre-wrap rounded-element bg-background-page p-md font-mono text-sm text-text-primary">
+      <pre className="overflow-x-auto whitespace-pre-wrap rounded-item bg-background-page p-md font-mono text-sm text-text-primary">
         <code ref={promptRef} data-slot="prompt-text">
           {text}
         </code>

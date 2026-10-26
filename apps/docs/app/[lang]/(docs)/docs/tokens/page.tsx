@@ -92,7 +92,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-3xl px-xl py-2xl">
       <header className="flex flex-col gap-md border-b border-border pb-2xl">
-        <h1 className="text-heading-1">{getDictionary(lang).nav.tokens}</h1>
+        <h1 className="font-display text-heading-1">{getDictionary(lang).nav.tokens}</h1>
         <p className="max-w-prose text-body text-text-secondary">
           {t.pageIntro}{" "}
           <Link href={localePath(lang, "/docs/foundations/colors")} className="text-text-primary underline underline-offset-2">

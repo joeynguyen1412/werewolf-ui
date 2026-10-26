@@ -499,7 +499,7 @@ describe("home page", () => {
     const html = page("en")
     expect(html.match(/data-aurora=""/g)).toHaveLength(1)
     expect(html.match(/data-shimmer=""/g)).toHaveLength(2)
-    expect(html).toContain('data-beam=""')
+    expect(html).not.toContain("data-beam")
     expect(html).toContain('data-glow=""')
     expect(html).not.toContain("<link")
     expect(html).not.toContain("<iframe")

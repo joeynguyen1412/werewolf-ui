@@ -27,7 +27,7 @@ export default async function ComponentsIndexPage({ params }: Props) {
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-2xl px-md py-2xl md:px-xl">
       <header className="flex max-w-[720px] flex-col gap-sm">
-        <h1 className="text-heading-1">{dict.header.components}</h1>
+        <h1 className="font-display text-heading-1">{dict.header.components}</h1>
         <p className="text-text-secondary">{format(dict.index.intro, { count: components.length })}</p>
       </header>
       <ComponentCards

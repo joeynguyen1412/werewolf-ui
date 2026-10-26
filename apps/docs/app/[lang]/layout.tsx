@@ -22,8 +22,8 @@ import "../globals.css"
 // registers the faces under those names, so only the @font-face is needed. className would override the tokens.
 const geist = Geist({ subsets: ["latin", "vietnamese"], variable: "--next-font-geist" })
 const mono = JetBrains_Mono({ subsets: ["latin", "vietnamese"], variable: "--next-font-jetbrains-mono" })
-// Display face for the marketing headings only (homepage H1 and section titles, docs/DECISIONS.md 2026-10-22).
-// It is not a token: registry components and docs pages keep font-family-sans.
+// Display face for the homepage H1 and section titles (docs/DECISIONS.md 2026-10-22) and the one H1 of every other
+// page (2026-10-26). It is not a token: registry components and all other headings keep font-family-sans.
 const display = Zalando_Sans_Expanded({ subsets: ["latin", "vietnamese"], variable: "--next-font-display" })
 
 export const dynamicParams = false

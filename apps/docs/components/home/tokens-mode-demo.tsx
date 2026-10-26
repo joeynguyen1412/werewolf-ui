@@ -28,7 +28,7 @@ export function TokensModeDemo({ copy }: { copy: HomeCopy["inside"] }) {
       <ul
         data-slot="tokens-sample"
         data-theme={mode}
-        className="flex flex-col gap-sm rounded-element border border-border p-md transition-[background-color,border-color,color] duration-medium ease-standard"
+        className="flex flex-col gap-sm rounded-item border border-border p-md transition-[background-color,border-color,color] duration-medium ease-standard"
       >
         {ROWS.map((row) => (
           <li key={row.name} className="flex items-center gap-sm font-mono text-sm text-text-secondary">
