@@ -468,7 +468,9 @@ describe("home page", () => {
       expect(open, id).not.toMatch(/border-t/)
       expect(html, id).toMatch(new RegExp(`<h2 id="${id}"`))
     }
-    expect(html).not.toContain("tabler-icon-chevron-right")
+    // The sample app in the compare frame has its own breadcrumb and pager chevrons; section heads have none.
+    const outsideDemo = html.replace(/<div data-slot="compare"[\s\S]*?<\/section>/, "</section>")
+    expect(outsideDemo).not.toContain("tabler-icon-chevron-right")
     expect(html).not.toMatch(/ · /)
   })
 

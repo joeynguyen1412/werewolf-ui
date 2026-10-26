@@ -9,7 +9,8 @@ import { getDictionary } from "@/lib/dictionaries"
 import { h1Text, homeCopy, INIT_COMMAND, worksWithEnabled } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
 import { ComparePair } from "./home/compare-pair"
-import { GenericScreen, WerewolfScreen } from "./home/compare-screens"
+import { CrmAfterScreen } from "./home/crm-demo/after"
+import { CrmBeforeScreen } from "./home/crm-demo/before"
 import { CopyPrompt } from "./home/copy-prompt"
 import { Hero } from "./home/hero"
 import { InsideBento } from "./home/inside-bento"
@@ -98,8 +99,8 @@ export function HomePage({
 
       <Section id="compare" title={c.intro.title} text={c.intro.text}>
         <ComparePair
-          before={<GenericScreen copy={c.demoUi.card} />}
-          after={<WerewolfScreen copy={c.demoUi.card} />}
+          before={<CrmBeforeScreen />}
+          after={<CrmAfterScreen lang={lang} />}
           labels={c.intro}
         />
       </Section>

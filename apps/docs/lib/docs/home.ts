@@ -82,6 +82,10 @@ export type HomeCopy = {
     text: string
     before: string
     after: string
+    /** Names the drag handle. */
+    slider: string
+    /** Read as the handle moves; {n} is the share of the frame the default screen shows. */
+    sliderValue: string
     beforeNotes: string[]
     afterNotes: string[]
   }
@@ -152,18 +156,20 @@ const copy: Translated<HomeCopy> = {
     worksWith: "Works with Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI and Cline",
     intro: {
       title: "Same prompt. Different result.",
-      text: "Left is what your AI ships by default. Right is the same prompt with Werewolf installed. Same app, just with real spacing, real contrast and components that match.",
+      text: "One CRM screen from one prompt. Drag the handle: left is what your AI ships by default, right is the same prompt with Werewolf installed.",
       before: "Default AI",
       after: "With Werewolf",
+      slider: "Compare the two screens",
+      sliderValue: "{n}% default AI",
       beforeNotes: [
-        "Title and description share one size and weight.",
-        "Three corner styles in one card.",
-        "Save looks the same as Cancel.",
+        "Colors picked by hand: a purple brand, a hex per avatar, and no dark mode.",
+        "Every row repeats a green privacy pill, so nothing stands out.",
+        "Four header buttons, stat cards and filters push the table down.",
       ],
       afterNotes: [
-        "Title, description and label step down one type scale.",
-        "One radius per layer: the card, then its controls.",
-        "Save is the one raised action, Cancel stays quiet.",
+        "Every color is a token, so the screen follows your theme and dark mode.",
+        "Privacy is quiet text; only lead type and status carry color.",
+        "One primary action, and the table starts right under the title.",
       ],
     },
     inside: {
@@ -326,18 +332,20 @@ const copy: Translated<HomeCopy> = {
     worksWith: "Dùng được với Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI và Cline",
     intro: {
       title: "Cùng một prompt, khác hẳn kết quả.",
-      text: "Bên trái là UI AI tự làm. Bên phải là cùng prompt đó, có cài Werewolf. Vẫn app đó, chỉ là khoảng cách, độ tương phản và component đã khớp nhau.",
+      text: "Một màn CRM từ cùng một prompt. Kéo thanh ở giữa: bên trái là UI AI tự làm, bên phải là cùng prompt đó có cài Werewolf.",
       before: "AI tự làm",
       after: "Có Werewolf",
+      slider: "So sánh hai màn hình",
+      sliderValue: "{n}% bản AI tự làm",
       beforeNotes: [
-        "Tiêu đề và mô tả cùng cỡ, cùng độ đậm.",
-        "Ba kiểu bo góc trong một thẻ.",
-        "Nút Lưu trông giống hệt nút Hủy.",
+        "Màu chọn bằng mắt: tím thương hiệu, mỗi avatar một mã hex, không có dark mode.",
+        "Dòng nào cũng lặp lại một nhãn quyền xem màu xanh, nên không gì nổi bật.",
+        "Bốn nút ở đầu trang, thẻ số liệu và bộ lọc đẩy bảng xuống dưới.",
       ],
       afterNotes: [
-        "Tiêu đề, mô tả và nhãn giảm dần theo một thang chữ.",
-        "Mỗi lớp một bo góc: thẻ, rồi đến control bên trong.",
-        "Lưu là nút nổi duy nhất, Hủy nằm yên.",
+        "Mọi màu đều là token, nên màn hình theo theme và dark mode của bạn.",
+        "Quyền xem là chữ phụ; chỉ loại lead và trạng thái có màu.",
+        "Một hành động chính, và bảng bắt đầu ngay dưới tiêu đề.",
       ],
     },
     inside: {
