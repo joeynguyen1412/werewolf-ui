@@ -7,7 +7,7 @@ Werewolf colors are role tokens. Pick the token by what the color does, not by h
 | Role | Tokens | Use for |
 | --- | --- | --- |
 | Background | `color-background-page`, `-surface`, `-raised`, `-sunken`, `-inverse` | App canvas, cards, popovers, menus and form fields, wells, inverted blocks |
-| Background (states) | `color-background-disabled`, `color-background-material-thin`, `-thick`, `-refract` | Disabled controls, and the see-through fills of the material levels, used only through the material-* utilities |
+| Background (states) | `color-background-disabled`, `color-background-material-thin`, `-thick`, `-refract`, `-clear` | Disabled controls, and the see-through fills of the material levels, used only through the material-* utilities |
 | Text | `color-text-primary`, `-secondary`, `-tertiary`, `-disabled`, `-inverse` | Body and headings, supporting text, hints, disabled labels, text on inverse |
 | Icon | `color-icon-primary`, `color-icon-secondary`, `color-icon-disabled` | Icons next to primary or secondary text, icons in disabled controls |
 | Border | `color-border`, `color-border-strong`, `color-border-control`, `color-border-material-edge`, `color-focus-ring` | Dividers and outlines, emphasized outlines and resting form field edges, form field edges on hover (3:1), the material edge highlight, keyboard focus |
@@ -29,7 +29,7 @@ The glossy Button variants put a sheen on `color-accent` or `color-danger`: `col
 
 Disabled controls use `color-background-disabled` with `color-text-disabled` and `color-icon-disabled`, for every variant. They must also be non-interactive.
 
-Glass layers use the material levels, always through one utility: `material-thin` for bars (header, nav bar, tab bar), `material-thick` for sheets, popovers, dialogs and menus, `material-refract` for fixed-size elements only. The utility draws the fill, the backdrop blur and saturation, the edge and top highlights, and the solid fallbacks. Each fill's alpha is the lowest, rounded up to 0.05, at which `color-text-primary` and `color-text-secondary` keep 4.5:1 over a pure black and a pure white backdrop, blur not counted. Use only primary and secondary text on glass. Don't put text on a fully transparent blurred layer.
+Glass layers use the material levels, always through one utility: `material-thin` for bars (header, nav bar, tab bar), `material-thick` for sheets, popovers, dialogs and menus, `material-refract` for fixed-size elements only, `material-clear` for see-through showcase glass over Werewolf colors. The utility draws the fill, the backdrop blur and saturation, the edge and top highlights, and the solid fallbacks. Each fill's alpha is the lowest, rounded up to 0.05, at which `color-text-primary` and `color-text-secondary` keep 4.5:1 over a pure black and a pure white backdrop, blur not counted. Use only primary and secondary text on glass. `material-clear` is solved over the page backgrounds, every hue and their mixes instead, so it carries primary text only and never sits on photos, video or user content. Don't put text on a fully transparent blurred layer.
 
 ## Hue palette
 

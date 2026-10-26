@@ -47,6 +47,11 @@
           "$type": "color",
           "$value": "{color.background.material.thick}",
           "$description": "Fill of material-refract (fixed-size elements only). Same as color-background-material-thick. Only through the material-refract utility."
+        },
+        "clear": {
+          "$type": "color",
+          "$value": "{_derived.material.clear}",
+          "$description": "Fill of material-clear (showcase glass over Werewolf colors): color-background-raised at the lowest alpha, rounded up to 0.05, where primary text keeps 4.5:1 over every page background and hue. Primary text and icons only; never over photos, video or user content. Only through the material-clear utility."
         }
       },
       "gray": {
@@ -914,6 +919,11 @@
         "$type": "dimension",
         "$value": "{_derived.blur.material-refract}",
         "$description": "Backdrop blur of material-refract."
+      },
+      "clear": {
+        "$type": "dimension",
+        "$value": "{_derived.blur.material-clear}",
+        "$description": "Backdrop blur of material-clear. Low, so the colors behind stay readable as shapes."
       }
     }
   },
@@ -933,6 +943,11 @@
         "$type": "number",
         "$value": "{_derived.saturate.material-refract}",
         "$description": "Backdrop saturate() factor of material-refract."
+      },
+      "clear": {
+        "$type": "number",
+        "$value": "{_derived.saturate.material-clear}",
+        "$description": "Backdrop saturate() factor of material-clear."
       }
     }
   },

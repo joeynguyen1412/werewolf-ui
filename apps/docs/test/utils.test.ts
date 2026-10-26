@@ -86,7 +86,7 @@ describe("cn declares every class the token build generates", () => {
 describe("material", () => {
   test("material utilities match the material fill tokens", () => {
     const levels = names.flatMap((n) => n.match(/^color-background-material-([a-z]+)$/)?.[1] ?? [])
-    expect(new Set(levels)).toEqual(new Set(["thin", "thick", "refract"]))
+    expect(new Set(levels)).toEqual(new Set(["thin", "thick", "refract", "clear"]))
     expect(new Set(werewolfClasses.classGroups.material)).toEqual(new Set(levels.map((l) => `material-${l}`)))
   })
 

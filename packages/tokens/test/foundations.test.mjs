@@ -47,7 +47,7 @@ test('panel widths are named by role', () => {
 });
 
 test('material levels use distinct blur and saturation values', () => {
-  for (const [level, blur, saturation] of [['thin', 8, 1.2], ['thick', 16, 1.4], ['refract', 20, 1.8]]) {
+  for (const [level, blur, saturation] of [['thin', 8, 1.6], ['thick', 16, 1.8], ['refract', 20, 2], ['clear', 6, 2]]) {
     assert.equal(theme.dark[`blur-material-${level}`], `${blur}px`);
     assert.equal(theme.dark[`saturate-material-${level}`], saturation);
   }

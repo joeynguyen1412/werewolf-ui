@@ -151,7 +151,7 @@ Values (dark / light). Hue values do not depend on the accent (any seed gives th
 
 `color-text-on-<hue>` (text on the solid, used by the solid Avatar fallback) is white or `#0a0a0a`, whichever contrasts more: `#0a0a0a` for red, orange, yellow, green, teal, blue and pink; white for gray and purple. Lowest ratio 4.53 (red), tested >= 4.5 in both modes. There is no `color-icon-on-<hue>`.
 
-Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status tokens (5.3) add 16 names (4 statuses x 4 properties). The 8 on-status tokens (5.3) bring the total to 95; the solid overlays (5.6) and the disabled tokens (5.8) add 12 more, 107; the gloss layers (5.6) add 4, 111; the material colors (5.8) add 5, 116; chart series aliases add 8 and their soft background aliases add 8, 132. The chart marker border adds one, 133 in all.
+Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status tokens (5.3) add 16 names (4 statuses x 4 properties). The 8 on-status tokens (5.3) bring the total to 95; the solid overlays (5.6) and the disabled tokens (5.8) add 12 more, 107; the gloss layers (5.6) add 4, 111; the material colors (5.8) add 6, 117; chart series aliases add 8 and their soft background aliases add 8, 133. The chart marker border adds one, 134 in all.
 
 Do:
 - Badge or banner: `color-background-<hue>` + `color-text-<hue>`, plus `color-border-<hue>` if it needs an outline. This pair always reaches 4.5:1.
@@ -265,7 +265,8 @@ Every row is a check in `theme.mjs` (both modes) and most are repeated on the bu
 | `color-text-disabled` | none | No minimum (WCAG exempts disabled controls) |
 | On-color of accent, danger, success, warning, info | that solid with its hover or pressed overlay | 4.5:1, plus OKLCH L change of 0.05 (hover) / 0.10 (pressed) |
 | `color-text-<hue>` (and status text) | `color-background-<hue>` with `color-overlay-hover` or `-pressed` on it | 4.5:1 |
-| `color-text-primary` / `color-text-secondary` | each `color-background-material-*` over pure black and over pure white | 4.5:1 / 4.5:1 |
+| `color-text-primary` / `color-text-secondary` | `color-background-material-thin`, `-thick`, `-refract` over pure black and over pure white | 4.5:1 / 4.5:1 |
+| `color-text-primary` | `color-background-material-clear` over every page background, every hue (solid and soft) and every 50/50 mix of two of them | 4.5:1 |
 | Every token | sRGB gamut | Must be displayable |
 
 APCA comes from `colorjs.io` (MIT, APCA 0.0.98G). `apca-w3` is not used because of its license.
@@ -329,11 +330,12 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 | `color-background-material-thin` | Fill of `material-thin` (header, nav bar, tab bar) | `#111113d9` / `#fafafde6` |
 | `color-background-material-thick` | Fill of `material-thick` (sheet, popover, dialog, menus) | `#18181be6` / `#ffffffd9` |
 | `color-background-material-refract` | Fill of `material-refract`. Refers to `-thick` | `#18181be6` / `#ffffffd9` |
+| `color-background-material-clear` | Fill of `material-clear`, the see-through showcase glass. Primary text only | `#18181880` / `#ffffff33` |
 | `color-border-material-edge` | 1px inner edge highlight of every material level | `#ffffff1f` / `#ffffff99` |
 | `color-overlay-highlight-on-material` | 1px top highlight of every material level. Carries no text | `#ffffff29` / `#ffffffcc` |
 
 - Disabled: neutral fill at OKLCH L 0.235 dark / 0.945 light, between surface and border. No contrast minimum (WCAG exempts disabled controls), but it stays apart from page, surface and raised. Every variant uses the same disabled look.
-- The material levels (glass, spec `docs/specs/2026-10-09-material-design.md`): `material-thin` tints with `color-background-surface`, `material-thick` and `material-refract` with `color-background-raised`. The alpha is solved at build time (`theme.mjs`): the lowest alpha, rounded up to 0.05, at which `color-text-primary` and `color-text-secondary` keep 4.5:1 over a pure black **and** a pure white backdrop. Blur is not counted as help. The glass is less see-through than decorative glass so text on it stays readable. Default seed, light / dark: thin 0.90 / 0.85, thick 0.85 / 0.90. There are no opacity tokens; the alpha lives in the colors and follows the palette.
+- The material levels (glass, spec `docs/specs/2026-10-09-material-design.md`): `material-thin` tints with `color-background-surface`, `material-thick` and `material-refract` with `color-background-raised`. The alpha is solved at build time (`theme.mjs`): the lowest alpha, rounded up to 0.05, at which `color-text-primary` and `color-text-secondary` keep 4.5:1 over a pure black **and** a pure white backdrop. Blur is not counted as help. The glass is less see-through than decorative glass so text on it stays readable. Default seed, light / dark: thin 0.90 / 0.85, thick 0.85 / 0.90. `material-clear` (approved 2026-10-26, spec `docs/specs/2026-10-26-material-clear.md`) is the exception that looks like liquid glass: `color-background-raised` at the lowest alpha where `color-text-primary` keeps 4.5:1 over every page background, every hue (solid and soft) and every 50/50 mix of two of them, because blur mixes neighbours. Default seed, light / dark: 0.20 / 0.50. It promises nothing over black, white or photos, so it never sits on images, video or user content, and it carries primary text and icons only. There are no opacity tokens; the alpha lives in the colors and follows the palette.
 - The material colors are drawn only through the `material-*` utilities (7.2). They have no `bg-*`, `border-*` or `ring-*` class.
 - These replace `color-background-glass` and `color-border-glass` (removed 2026-10-09).
 
@@ -388,9 +390,11 @@ Don't name shadows after components (`shadow-card`). Don't use shadows on cards 
 | `blur-material-thin` | 8px | Backdrop blur of `material-thin` |
 | `blur-material-thick` | 16px | Backdrop blur of `material-thick` |
 | `blur-material-refract` | 20px | Backdrop blur of `material-refract` |
-| `saturate-material-thin` | 1.2 | Backdrop `saturate()` of `material-thin` |
-| `saturate-material-thick` | 1.4 | Backdrop `saturate()` of `material-thick` |
-| `saturate-material-refract` | 1.8 | Backdrop `saturate()` of `material-refract` |
+| `blur-material-clear` | 6px | Backdrop blur of `material-clear`, low so the shapes behind stay visible |
+| `saturate-material-thin` | 1.6 | Backdrop `saturate()` of `material-thin` |
+| `saturate-material-thick` | 1.8 | Backdrop `saturate()` of `material-thick` |
+| `saturate-material-refract` | 2 | Backdrop `saturate()` of `material-refract` |
+| `saturate-material-clear` | 2 | Backdrop `saturate()` of `material-clear` |
 
 Blur is a backdrop effect: it blurs what is behind the layer. One exception (approved 2026-10-14): Image blurs its own small placeholder with `blur-lg` as a filter, to smooth a few pixels scaled up to the frame; there is no text on it. Never put text on a fully transparent blurred layer: contrast is only guaranteed with a material fill. Shipped to native as dimensions and numbers; how SwiftUI and Compose render it is up to the platform.
 
@@ -401,10 +405,12 @@ Glass is three levels, one utility each, which draw the fill (5.8), the backdrop
 | `material-thin` | Header, nav bar, tab bar |
 | `material-thick` | Sheet, popover, dialog surfaces, menus. Add `ring-1 ring-border` and `shadow-med` (popovers, menus) or `shadow-high` (sheets, dialogs) |
 | `material-refract` | Fixed-size elements only: tab bar, floating action button, nav bar |
+| `material-clear` | See-through showcase glass over Werewolf colors (effects, hue fills, the page): a floating tab bar, a hero card, a media control over a color backdrop. Primary text and icons only; never over photos, video or user content |
 
 - The material blur is capped at 20px.
 - Fallbacks, built into each utility: without backdrop blur (`@supports not`, with and without `-webkit-`) the fill turns into the solid `color-background-surface` (thin) or `color-background-raised` (thick, refract), with no highlights. `prefers-reduced-transparency: reduce` does the same, as an extra only, since some browsers never report it. Forced colors: `Canvas` fill, the utility's transparent 1px border painted `CanvasText`, no blur, no shadow. The border is always there (transparent) so forced colors have an edge to paint.
-- Refraction (glass that bends the background at its edges): `material-refract` adds an SVG displacement filter, sized to the element, to its backdrop filter. Only Chromium-based browsers draw it, and one other engine reports `@supports` for it and then draws a hole, so it is never switched on through `@supports`. `enableMaterialRefraction()` (registry item `material`, no framework dependency) checks for a Chromium engine at runtime and sets `data-material-refract` on the root; only then does the filter set on `--werewolf-refract-filter` apply. Without it, `material-refract` keeps its own 20px blur and 1.8 saturation without displacement. Only on elements whose size and corner radius never change, because the displacement map must match them.
+- Every level draws a specular rim in its transparent border, brightest at the top-left and bottom-right corners (`color-overlay-highlight-on-material` fading to `color-border-material-edge`), a 1px top highlight and a soft inner glow, as light caught by the edge of real glass. They carry no text and never enter the contrast check; the solid fallbacks drop them.
+- Refraction (glass that bends the background at its edges): `material-refract` and `material-clear` add an SVG displacement filter, sized to the element, to their backdrop filter. Only Chromium-based browsers draw it, and one other engine reports `@supports` for it and then draws a hole, so it is never switched on through `@supports`. `enableMaterialRefraction()` (registry item `material`, no framework dependency) checks for a Chromium engine at runtime and sets `data-material-refract` on the root; `refractMaterial(element)` then builds the map for one element (a curved lip along its rounded edge that pulls the backdrop inward, the flat middle still) and sets it on `--werewolf-refract-filter`, rebuilding it when the size or corner radius changes. Without both, the level keeps its own blur and saturation without displacement. Keep refraction on elements whose size rarely changes: each change rebuilds the map.
 - Before a component uses refraction, check scrolling and animation by hand on an older iPhone and on a low-end Android phone.
 - Usage (15, rule 20): at most 2 glass layers visible on a screen; never inside long scrolling lists or on list rows; only floating and overlay layers, never the page background or cards; no glass on glass beyond the 2-layer cap; reduced motion gets no animated highlight.
 
@@ -730,7 +736,7 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 17 | Never blank content while the next content loads | Change it in a transition and mark it `pending` (TabsContent, Table): `opacity-pending`, `aria-busy`. Skeleton only for a first load, after about 150ms, at least 300ms (`useSkeletonDelay`), in `SkeletonGroup`; lines at the text's own size (`h-lh`), controls `shape="control"` at the control's `size` |
 | 18 | Images keep their space and fade in | `Image` with `ratio` and an inline blurred `placeholderSrc`; the full image fades in with `duration-medium`, no fade under reduced motion. In Next.js, `next/image` with `placeholder="blur"` for static images |
 | 19 | Opacity comes from three role tokens | `opacity-pending` (content while it loads), `opacity-disabled` (non-text content in a disabled control), `opacity-subtle` (decorative imagery). No other step, no color alpha (`/60`), never on text to make it lighter: use `text-text-secondary` (7.3) |
-| 20 | Glass only on floating layers, two at most | `material-thin` (bars), `material-thick` (sheets, popovers, dialogs, menus), `material-refract` (fixed-size elements only). At most 2 glass layers on a screen; never on the page, cards, list rows or inside long scrolling lists; reduced motion gets no animated highlight (7.2) |
+| 20 | Glass only on floating layers, two at most | `material-thin` (bars), `material-thick` (sheets, popovers, dialogs, menus), `material-refract` (fixed-size elements only), `material-clear` (showcase glass over Werewolf colors, primary text only). At most 2 glass layers on a screen; never on the page, cards, list rows or inside long scrolling lists; reduced motion gets no animated highlight (7.2) |
 | 21 | Every state change a component makes is visible in motion | New components are not done without it. Hover, press and focus change color properties over `duration-fast ease-standard`; arrivals (dialogs, sheets, popovers, menus, tooltips, expanding rows) animate in with `ease-enter`, `duration-medium` (dialogs and sheets `duration-slow`), and leave with `data-[state=closed]:animate-exit-*` (`ease-exit`, one step faster); slides behind `motion-safe:` (11). Anchored layers grow from their trigger's side. Nothing animates on an action repeated from the keyboard many times a day. Static containers are exempt; delegated interactive children must carry motion |
 | 22 | App content sits in one inset surface | `<Sidebar inset>` beside `<SidebarInset>` (9.4). SidebarInset owns the page padding (`p-2xl`, `p-lg` below md): never pad the content again or wrap the page in a Card. Sections inside are `gap-2xl`; related metrics share one bordered frame divided by `border-s` / `border-t` |
 
