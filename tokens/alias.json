@@ -375,7 +375,7 @@
         "edge": {
           "$type": "color",
           "$value": "{_derived.material.edge}",
-          "$description": "1px inner edge highlight of every material level. Only through the material-* utilities."
+          "$description": "1px border around every material level (sides and bottom). Only through the material-* utilities."
         }
       },
       "gray": {
@@ -536,7 +536,7 @@
       "highlight-on-material": {
         "$type": "color",
         "$value": "{_derived.material.highlight}",
-        "$description": "1px top highlight along the top inner edge of every material level. Carries no text. Only through the material-* utilities."
+        "$description": "Top side of the 1px border around every material level, lighter than the other sides. Carries no text. Only through the material-* utilities."
       }
     },
     "gray": {

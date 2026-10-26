@@ -213,20 +213,21 @@ test('material utilities: fill, blur and saturation, highlights, and every fallb
     assert.ok(start >= 0, `material-${level} missing`);
     const body = css.slice(start, css.indexOf('\n}\n', start));
     const filter = `blur(var(--blur-material-${level})) saturate(var(--saturate-material-${level}))`;
-    // The fill is a padding-box image over the specular rim, which shows only in the transparent border.
-    assert.ok(body.includes(`background-image: linear-gradient(var(--color-background-material-${level}), var(--color-background-material-${level})), linear-gradient(135deg,`), `${level}: fill over the rim`);
-    assert.ok(body.includes('background-clip: padding-box, border-box;'), `${level}: fill clipped to the padding box`);
+    assert.ok(body.includes(`background-color: var(--color-background-material-${level});`), `${level}: fill`);
+    // A real border around the glass, lighter on top; no inner highlight.
+    assert.ok(body.includes('  border: var(--border-width) solid var(--color-border-material-edge);'), `${level}: real border`);
+    assert.ok(body.includes('  border-top-color: var(--color-overlay-highlight-on-material);'), `${level}: lighter top border`);
+    assert.ok(body.includes('  --tw-inset-shadow: 0 0 #0000;'), `${level}: no inner highlight`);
     assert.ok(body.includes(`-webkit-backdrop-filter: ${filter};`) && body.includes(`  backdrop-filter: ${filter};`), `${level}: backdrop filter`);
     assert.ok(body.includes('var(--color-overlay-highlight-on-material)') && body.includes('var(--color-border-material-edge)'), `${level}: highlights`);
     const solid = level === 'thin' ? 'background-surface' : 'background-raised';
     assert.ok(body.includes('@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))'), `${level}: @supports fallback`);
     assert.ok(body.includes('@media (prefers-reduced-transparency: reduce)'), `${level}: reduced transparency`);
     assert.equal(body.split(`background-color: var(--color-${solid});`).length - 1, 2, `${level}: solid ${solid} in both fallbacks`);
-    assert.equal(body.split('background-image: none;').length - 1, 3, `${level}: rim and fill dropped in both fallbacks and forced colors`);
+    assert.equal(body.split('border-color: transparent;').length - 1, 2, `${level}: border hidden in both solid fallbacks`);
     // The level draws its own edge, so it drops the dark shadow edge; the solid fallbacks (no highlights) hand it back.
     assert.ok(body.includes('\n  --werewolf-shadow-edge: 0 0 #0000;'), `${level}: drops the shadow edge`);
     assert.equal(body.split('--werewolf-shadow-edge: initial;').length - 1, 2, `${level}: shadow edge back in both solid fallbacks`);
-    assert.ok(body.includes('  border: var(--border-width) solid transparent;'), `${level}: transparent border kept for forced colors`);
     assert.match(body, /@media \(forced-colors: active\) \{\n {4}background-color: Canvas;[\s\S]*border-color: CanvasText;/, `${level}: forced colors`);
     assert.ok(!/\/\d/.test(body.replace(/\/\*[\s\S]*?\*\//g, '')), `${level}: no slash alpha`);
     // Refraction never comes from @supports url(): only material-refract and material-clear have it, only under the root attribute.

@@ -27,7 +27,7 @@ const borders = ["border", "border-strong", "border-control", "border-chart-mark
 const overlays = ["hover", "pressed"].flatMap((s) => [`overlay-${s}`, ...["accent", ...statuses].map((x) => `overlay-${s}-on-${x}`)])
 // Sheen and inner edges on a solid with a glossy Button.
 const glosses = ["accent", "danger"].map((s) => `gloss-on-${s}`)
-// Glass layers: fill, backdrop blur and saturation, edge and top highlights, and the solid fallbacks in one class.
+// Glass layers: fill, backdrop blur and saturation, the 1px border, and the solid fallbacks in one class.
 const materials = ["thin", "thick", "refract", "clear"].map((l) => `material-${l}`)
 const heights = ["element-sm", "element-md", "element-lg", "element-xl"]
 // Panel widths by role: w-panel-sidebar, max-w-panel-sm, min-w-panel-md.

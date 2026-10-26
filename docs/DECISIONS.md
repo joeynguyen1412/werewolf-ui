@@ -1504,5 +1504,5 @@ Joey asked for a Logo component for the places that show other products' marks: 
 
 - Joey asked for the Werewolf glass to look like liquid glass: clear, bright at the edge and bending what is behind it. The existing levels stay solved over pure black and white (spec 2026-10-09), which keeps them 85 to 90% opaque; that guarantee is kept.
 - New level `material-clear`: `color-background-raised` at the lowest alpha where `color-text-primary` keeps 4.5:1 over every page background, every hue (solid and soft) and every 50/50 mix of two of them. Default seed: 0.20 light, 0.50 dark. Primary text and icons only; never over photos, video or user content. Spec: [2026-10-26-material-clear.md](specs/2026-10-26-material-clear.md).
-- Every level gains a specular rim in its border and a soft inner glow; backdrop saturation rises to 1.6 / 1.8 / 2 (clear 2). Neither changes the contrast numbers.
+- Every level drops its inner edge and top highlights for a real 1px border around the element, lighter on top (Joey: the inner edge did not look good); backdrop saturation rises to 1.6 / 1.8 / 2 (clear 2). Neither changes the contrast numbers.
 - `refractMaterial(element)` in the `material` registry item finally builds the displacement map that `material-refract` (and now `material-clear`) reads, so the edge refraction draws in Chromium-based browsers.

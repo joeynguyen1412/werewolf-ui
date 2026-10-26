@@ -241,33 +241,25 @@ export function tailwindCss({ dark, light, touch = {} }) {
 }`;
   // Not inherited, so a child with an overlay doesn't pick up its glossy parent's sheen.
   const glossProperty = `@property --werewolf-gloss {\n  syntax: "*";\n  inherits: false;\n}`;
-  // The material (glass) levels. The edge and top highlights ride on --tw-inset-shadow, like gloss, so shadow and
-  // ring utilities on the same element add to them instead of replacing them. The box-shadow below repeats the
-  // stock composition, so the highlights show on a bar with no shadow utility too.
+  // The material (glass) levels. The edge is a real 1px border around the element (no inner highlight), its top side
+  // a little lighter, like light falling on glass. The box-shadow below repeats the stock composition so shadow and
+  // ring utilities on the same element still add up.
   const boxShadow = 'box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);';
-  // The solid fallback drops the material highlights, so it hands the edge back to shadow-* (initial: the mode's edge).
-  const solid = (level) => [`--ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`, `background-color: var(--color-${MATERIAL_LEVELS[level]});`, 'background-image: none;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', '--tw-inset-shadow: 0 0 #0000;', '--werewolf-shadow-edge: initial;'];
-  // The specular rim: light catching the glass edge, brightest at the top-left and bottom-right corners and faint
-  // along the sides, drawn in the transparent border under the fill. The inner glow is the light the glass gathers
-  // along its edge. Both carry no text and never enter the contrast check.
-  const rim = 'linear-gradient(135deg, var(--color-overlay-highlight-on-material), var(--color-border-material-edge) 25%, color-mix(in srgb, var(--color-border-material-edge) 40%, transparent) 50%, var(--color-border-material-edge) 75%, var(--color-overlay-highlight-on-material))';
-  const glow = 'inset 0 0 var(--spacing-md) 0 color-mix(in srgb, var(--color-overlay-highlight-on-material) 30%, transparent)';
+  // The solid fallback hides the material border, so it hands the edge back to shadow-* (initial: the mode's edge).
+  const solid = (level) => [`--ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`, `background-color: var(--color-${MATERIAL_LEVELS[level]});`, 'border-color: transparent;', 'border-top-color: transparent;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', '--werewolf-shadow-edge: initial;'];
   const nest = (head, lines) => `  ${head} {\n${lines.map((l) => `    ${l}`).join('\n')}\n  }`;
   const material = (level) => {
     const filter = `blur(var(--blur-material-${level})) saturate(var(--saturate-material-${level}))`;
     const out = [
       `@utility material-${level} {`,
       `  --ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`,
-      // The fill is an image on the padding box, so the rim under it shows only in the border.
-      '  background-color: transparent;',
-      `  background-image: linear-gradient(var(--color-background-material-${level}), var(--color-background-material-${level})), ${rim};`,
-      '  background-origin: border-box;',
-      '  background-clip: padding-box, border-box;',
-      // A transparent border, kept (never removed), so forced colors paint it as a system-color outline.
-      '  border: var(--border-width) solid transparent;',
+      `  background-color: var(--color-background-material-${level});`,
+      // A real 1px border around the glass in the edge color. Forced colors paint it as a system-color outline.
+      '  border: var(--border-width) solid var(--color-border-material-edge);',
+      '  border-top-color: var(--color-overlay-highlight-on-material);',
       `  -webkit-backdrop-filter: ${filter};`,
       `  backdrop-filter: ${filter};`,
-      `  --tw-inset-shadow: inset 0 var(--border-width) 0 var(--color-overlay-highlight-on-material), ${glow};`,
+      '  --tw-inset-shadow: 0 0 #0000;',
       // The level draws its own edge, so a shadow-* class on it drops the dark shadow edge instead of adding a second.
       `  --werewolf-shadow-edge: ${NO_SHADOW};`,
       `  ${boxShadow}`,
@@ -286,7 +278,7 @@ export function tailwindCss({ dark, light, touch = {} }) {
     out.push(
       nest('@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))', solid(level)),
       nest('@media (prefers-reduced-transparency: reduce)', solid(level)),
-      nest('@media (forced-colors: active)', ['background-color: Canvas;', 'background-image: none;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', 'border-color: CanvasText;', 'box-shadow: none;']),
+      nest('@media (forced-colors: active)', ['background-color: Canvas;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', 'border-color: CanvasText;', 'border-top-color: CanvasText;', 'box-shadow: none;']),
       '}',
     );
     return out.join('\n');

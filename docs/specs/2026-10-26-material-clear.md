@@ -7,7 +7,7 @@ Date: 2026-10-26. Status: asked by Joey (2026-10-26), pending review. Builds on 
 Joey asked for Werewolf glass to look like liquid glass. Three things hold it back today:
 
 1. Transparency. The levels are solved so secondary text keeps 4.5:1 over pure black and pure white, which makes them 85 to 90% opaque. Little of the backdrop shows through.
-2. Optics. The edge is a flat 1px line. Liquid glass catches light along a curved rim.
+2. Optics. The edge was an inner 1px line drawn with inset shadows.
 3. Refraction. `material-refract` reads `--werewolf-refract-filter`, but nothing built the map, so it never bent anything.
 
 ## 1. New level: material-clear
@@ -26,10 +26,9 @@ What it does not promise: anything over black, white, photos, video or user cont
 
 ## 2. Optics on every level
 
-- Specular rim: a 135deg gradient in the transparent border, `color-overlay-highlight-on-material` at the top-left and bottom-right corners fading to `color-border-material-edge` and a faint middle. The fill is a padding-box image so the rim shows only in the border.
-- Inner glow: `inset 0 0 var(--spacing-md)` in the top highlight color at 30%.
+- ~~Specular rim and inner glow~~ (replaced the same day at Joey's review: the inner highlight did not look good). The edge is now a real 1px border around the element in `color-border-material-edge`, its top side in `color-overlay-highlight-on-material`. No inset highlight or glow. Earlier draft: a 135deg gradient in the transparent border, `color-overlay-highlight-on-material` at the top-left and bottom-right corners fading to `color-border-material-edge` and a faint middle. The fill is a padding-box image so the rim shows only in the border.
 - Saturation: thin 1.6, thick 1.8, refract 2, clear 2 (was 1.2, 1.4, 1.8). Saturation leaves black, white and grays as they are, so the black and white guarantee of thin and thick holds.
-- Every fallback (no backdrop blur, reduced transparency, forced colors) drops the rim with `background-image: none`.
+- The solid fallbacks hide the border (`border-color: transparent`) and hand the edge back to `shadow-*`; forced colors paint it `CanvasText`.
 
 ## 3. Refraction
 
