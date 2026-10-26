@@ -199,7 +199,7 @@ const vi: CrmCopy = {
   showing: (shown, total) => `${shown} / ${total}`,
   previous: "Trước",
   next: "Sau",
-  stats: { total: "Tổng liên hệ", customers: "Khách hàng", proposal: "Đang đề xuất", unassigned: "Chưa giao" },
+  stats: { total: "Tổng liên hệ", customers: "Khách hàng", proposal: "Gửi đề xuất", unassigned: "Chưa giao" },
 }
 
 export function crmCopy(lang: Lang): CrmCopy {
