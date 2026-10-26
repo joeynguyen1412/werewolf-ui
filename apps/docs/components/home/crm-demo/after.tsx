@@ -6,6 +6,8 @@ import {
   IconBuildingPlus,
   IconCalendarEvent,
   IconChartLine,
+  IconChevronLeft,
+  IconChevronRight,
   IconChecklist,
   IconCirclePlus,
   IconClock,
@@ -41,7 +43,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 import { Button } from "@/registry/werewolf/ui/button"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Input } from "@/registry/werewolf/ui/input"
-import { Pagination } from "@/registry/werewolf/ui/pagination"
+import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@/registry/werewolf/ui/pagination"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarInset, SidebarItem, SidebarProvider, SidebarSection } from "@/registry/werewolf/ui/sidebar"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/werewolf/ui/table"
 import { CRM_CONTACTS, CRM_TOTAL, CRM_USER, crmCopy, type CrmCopy, type CrmListKey, type LeadStatus, type LeadType } from "./data"
@@ -236,10 +238,10 @@ function ContactsTable({ copy }: { copy: CrmCopy }) {
       <TableBody>
         {CRM_CONTACTS.map((contact, index) => (
           <TableRow key={contact.name}>
-            <TableCell fit>
+            <TableCell fit className="py-xs">
               <Checkbox aria-label={copy.selectRow(contact.name)} defaultChecked={index === 1} />
             </TableCell>
-            <TableCell>
+            <TableCell className="py-xs">
               <span className="flex items-center gap-sm">
                 <Avatar alt="" name={contact.name} shape="square" size="md" />
                 <span className="flex min-w-0 flex-col">
@@ -253,20 +255,20 @@ function ContactsTable({ copy }: { copy: CrmCopy }) {
                 </span>
               </span>
             </TableCell>
-            <TableCell>
+            <TableCell className="py-xs">
               <Badge variant={TYPE_VARIANT[contact.type]} size="sm">
                 {copy.types[contact.type]}
               </Badge>
             </TableCell>
-            <TableCell>
+            <TableCell className="py-xs">
               <Badge variant={STATUS_VARIANT[contact.status]} size="sm" dot>
                 {copy.statuses[contact.status]}
               </Badge>
             </TableCell>
-            <TableCell>
+            <TableCell className="py-xs">
               <Owner name={contact.owner} copy={copy} />
             </TableCell>
-            <TableCell>
+            <TableCell className="py-xs">
               <span className="flex items-center gap-xs text-text-secondary">
                 <IconWorld size={16} aria-hidden="true" className="text-icon-secondary" />
                 {copy.sharedWithEveryone}
@@ -279,47 +281,79 @@ function ContactsTable({ copy }: { copy: CrmCopy }) {
   )
 }
 
+// Previous and next as square icon buttons; their names stay for screen readers.
+function Pager({ copy }: { copy: CrmCopy }) {
+  return (
+    <Pagination className="ms-auto">
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationLink disabled aria-label={copy.previous} className="px-0">
+            <IconChevronLeft size={16} aria-hidden="true" className="rtl:rotate-180" />
+          </PaginationLink>
+        </PaginationItem>
+        {[1, 2, 3].map((page) => (
+          <PaginationItem key={page}>
+            <PaginationLink isActive={page === 1}>{page}</PaginationLink>
+          </PaginationItem>
+        ))}
+        <PaginationItem>
+          <PaginationLink aria-label={copy.next} className="px-0">
+            <IconChevronRight size={16} aria-hidden="true" className="rtl:rotate-180" />
+          </PaginationLink>
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  )
+}
+
 export function CrmAfterScreen({ lang }: { lang: Lang }) {
   const copy = crmCopy(lang)
   return (
     <div data-slot="crm-after" className="flex size-full bg-background-sunken font-sans text-text-primary">
       <AppRail copy={copy} />
       <ListPanel copy={copy} />
-      <SidebarInset className="m-sm ms-0 gap-md overflow-hidden rounded-page border border-border bg-background-page p-lg [--ring-offset-color:var(--color-background-page)]">
-        <TopBar copy={copy} />
-        <div className="flex items-center gap-md">
-          <h1 className="text-heading-2">{copy.lists[copy.current]}</h1>
-          <Badge>{CRM_TOTAL}</Badge>
-          <div className="ms-auto flex items-center gap-sm">
-            <Button variant="secondary" size="md">
-              <IconUpload size={16} />
-              {copy.import}
+      <SidebarInset className="m-sm ms-0 gap-xl overflow-hidden rounded-page border border-border bg-background-page p-2xl md:ms-0 [--ring-offset-color:var(--color-background-page)]">
+        <header className="flex flex-col gap-lg">
+          <TopBar copy={copy} />
+          <div className="flex items-center gap-sm">
+            <h1 className="text-heading-2">{copy.lists[copy.current]}</h1>
+            <Badge>{CRM_TOTAL}</Badge>
+            <div className="ms-auto flex items-center gap-sm">
+              <Button variant="secondary" size="md">
+                <IconUpload size={16} />
+                {copy.import}
+              </Button>
+              <Button variant="secondary" size="md">
+                <IconBuildingPlus size={16} />
+                {copy.addCompany}
+              </Button>
+              <Button variant="solid" size="md">
+                <IconUserPlus size={16} />
+                {copy.addPerson}
+              </Button>
+            </div>
+          </div>
+        </header>
+        <section className="flex min-h-0 flex-1 flex-col gap-md">
+          <div className="flex items-center gap-sm">
+            <Button variant="secondary" size="sm">
+              <IconFilter size={16} />
+              {copy.segmentSearch}
             </Button>
-            <Button variant="secondary" size="md">
-              <IconBuildingPlus size={16} />
-              {copy.addCompany}
-            </Button>
-            <Button variant="solid" size="md">
-              <IconUserPlus size={16} />
-              {copy.addPerson}
+            <Button variant="ghost" size="sm" className="ms-auto">
+              <IconLayoutColumns size={16} />
+              {copy.configureTable}
             </Button>
           </div>
-        </div>
-        <div className="flex items-center gap-sm">
-          <Button variant="secondary" size="sm">
-            <IconFilter size={16} />
-            {copy.segmentSearch}
-          </Button>
-          <Button variant="ghost" size="sm" className="ms-auto">
-            <IconLayoutColumns size={16} />
-            {copy.configureTable}
-          </Button>
-        </div>
-        <ContactsTable copy={copy} />
-        <div className="mt-auto flex items-center gap-md">
-          <p className="text-sm text-text-secondary tabular-nums">{copy.showing(CRM_CONTACTS.length, CRM_TOTAL)}</p>
-          <Pagination page={1} pageCount={3} className="ms-auto" />
-        </div>
+          {/* The list scrolls inside the page, so the pager stays in view under it. */}
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <ContactsTable copy={copy} />
+          </div>
+          <footer className="flex items-center gap-md border-t border-border pt-md">
+            <p className="text-sm text-text-secondary tabular-nums">{copy.showing(CRM_CONTACTS.length, CRM_TOTAL)}</p>
+            <Pager copy={copy} />
+          </footer>
+        </section>
       </SidebarInset>
     </div>
   )
