@@ -88,6 +88,9 @@ export type CrmCopy = {
   next: string
   /** The stat cards over the table. */
   stats: { total: string; customers: string; proposal: string; unassigned: string }
+  statsComparison: string
+  /** Read before each change by screen readers. */
+  trendLabels: { up: string; down: string; flat: string }
 }
 
 const en: CrmCopy = {
@@ -144,6 +147,8 @@ const en: CrmCopy = {
   previous: "Previous",
   next: "Next",
   stats: { total: "Total contacts", customers: "Customers", proposal: "In proposal", unassigned: "Unassigned" },
+  statsComparison: "vs last week",
+  trendLabels: { up: "Increased by", down: "Decreased by", flat: "No change" },
 }
 
 const vi: CrmCopy = {
@@ -200,6 +205,8 @@ const vi: CrmCopy = {
   previous: "Trước",
   next: "Sau",
   stats: { total: "Tổng liên hệ", customers: "Khách hàng", proposal: "Gửi đề xuất", unassigned: "Chưa giao" },
+  statsComparison: "so với tuần trước",
+  trendLabels: { up: "Tăng", down: "Giảm", flat: "Không đổi" },
 }
 
 export function crmCopy(lang: Lang): CrmCopy {

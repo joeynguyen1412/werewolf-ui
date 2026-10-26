@@ -44,8 +44,8 @@ import { Avatar } from "@/registry/werewolf/ui/avatar"
 import { Badge, type BadgeProps } from "@/registry/werewolf/ui/badge"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/registry/werewolf/ui/breadcrumb"
 import { Button } from "@/registry/werewolf/ui/button"
-import { Card, CardContent } from "@/registry/werewolf/ui/card"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
+import { DataTrend } from "@/registry/werewolf/ui/data-trend"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@/registry/werewolf/ui/pagination"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarInset, SidebarItem, SidebarProvider, SidebarSection } from "@/registry/werewolf/ui/sidebar"
@@ -285,28 +285,30 @@ function ContactsTable({ copy }: { copy: CrmCopy }) {
   )
 }
 
-// Four counts over the table, each with a soft tile in its own hue: outline cards, no shadow (DESIGN.md 9.4).
+// Four counts over the table in one bordered frame divided by borders, not four Cards: the headline metric strip of
+// the Pro dashboards. DataTrend draws label, value and the week's change.
 function Stats({ copy }: { copy: CrmCopy }) {
   const stats = [
-    { key: "total", icon: <IconUsers size={20} />, tile: "bg-background-purple text-text-purple" },
-    { key: "customers", icon: <IconUser size={20} />, tile: "bg-background-green text-text-green" },
-    { key: "proposal", icon: <IconFileDescription size={20} />, tile: "bg-background-yellow text-text-yellow" },
-    { key: "unassigned", icon: <IconUserQuestion size={20} />, tile: "bg-background-red text-text-red" },
+    { key: "total", icon: <IconUsers size={16} />, trend: "up", change: "4" },
+    { key: "customers", icon: <IconUser size={16} />, trend: "up", change: "1" },
+    { key: "proposal", icon: <IconFileDescription size={16} />, trend: "flat", change: "0" },
+    { key: "unassigned", icon: <IconUserQuestion size={16} />, trend: "flat", change: "0" },
   ] as const
   return (
-    <div className="grid grid-cols-4 gap-md">
-      {stats.map((stat) => (
-        <Card key={stat.key} size="sm">
-          <CardContent className="flex items-center gap-md">
-            <span aria-hidden="true" className={cn("flex size-element-xl shrink-0 items-center justify-center rounded-element", stat.tile)}>
-              {stat.icon}
-            </span>
-            <span className="flex min-w-0 flex-col">
-              <span className="text-heading-3 tabular-nums">{CRM_STATS[stat.key]}</span>
-              <span className="truncate text-sm text-text-secondary">{copy.stats[stat.key]}</span>
-            </span>
-          </CardContent>
-        </Card>
+    <div data-slot="crm-stats" className="grid grid-cols-4 overflow-hidden rounded-container border border-border">
+      {stats.map((stat, index) => (
+        <DataTrend
+          key={stat.key}
+          size="sm"
+          label={copy.stats[stat.key]}
+          leadingIcon={stat.icon}
+          value={CRM_STATS[stat.key]}
+          trend={stat.trend}
+          change={stat.change}
+          comparison={copy.statsComparison}
+          trendLabels={copy.trendLabels}
+          className={cn("border-border px-xl py-lg", index > 0 && "border-s")}
+        />
       ))}
     </div>
   )

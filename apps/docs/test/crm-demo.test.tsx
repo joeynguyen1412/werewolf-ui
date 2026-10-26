@@ -19,7 +19,7 @@ describe("CRM demo, after side", () => {
 
   test("is built from Werewolf components, with no hardcoded colors", () => {
     const html = renderToStaticMarkup(<CrmAfterScreen lang="en" />)
-    for (const slot of ["sidebar", "sidebar-inset", "breadcrumb-page", "button", "badge", "avatar", "checkbox"]) {
+    for (const slot of ["sidebar", "sidebar-inset", "breadcrumb-page", "button", "badge", "data-trend", "avatar", "checkbox"]) {
       expect(html, slot).toContain(`data-slot="${slot}"`)
     }
     expect(html).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|oklch\(/i)
