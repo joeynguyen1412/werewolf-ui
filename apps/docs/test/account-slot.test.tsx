@@ -27,6 +27,7 @@ describe("account slot", () => {
     await act(async () => root.unmount())
     container.remove()
     vi.unstubAllGlobals()
+    localStorage.clear()
   })
 
   const mount = (enabled: boolean) =>
@@ -76,5 +77,60 @@ describe("account slot", () => {
     )
     await mount(true)
     expect(container.querySelector('[data-slot="account-slot"]')).toBeNull()
+  })
+
+  const proMember = vi.fn(async (url: string) =>
+    url === "/pro/api/access" ? json({ access: true }) : json({ user: { email: "ada@example.com" } }),
+  )
+
+  test("signed in: the menu shows the plan beside the email", async () => {
+    vi.stubGlobal("fetch", proMember)
+    await mount(true)
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>('button[data-slot="account-slot"]')!
+        .dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "ArrowDown" }))
+    })
+    const badge = document.body.querySelector('[data-slot="badge"]')
+    expect(badge?.textContent).toBe("Pro")
+  })
+
+  test("a free account reads Free", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url === "/pro/api/access" ? json({ access: false }) : json({ user: { email: "ada@example.com" } }),
+      ),
+    )
+    await mount(true)
+    await act(async () => {
+      container
+        .querySelector<HTMLButtonElement>('button[data-slot="account-slot"]')!
+        .dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "ArrowDown" }))
+    })
+    expect(document.body.querySelector('[data-slot="badge"]')?.textContent).toBe("Free")
+  })
+
+  test("the last known account shows before the session check answers", async () => {
+    localStorage.setItem("werewolf-account", "ada@example.com")
+    localStorage.setItem("werewolf-pro-access", "1")
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => {})))
+    await mount(true)
+    const button = container.querySelector<HTMLButtonElement>('button[data-slot="account-slot"]')!
+    expect(button.getAttribute("aria-label")).toBe("Account menu for ada@example.com")
+  })
+
+  test("a known signed-out visitor sees Sign in at once", async () => {
+    localStorage.setItem("werewolf-account", "")
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => {})))
+    await mount(true)
+    expect(container.querySelector('a[data-slot="account-slot"]')?.textContent).toBe("Sign in")
+  })
+
+  test("the session check updates the hint for the next page", async () => {
+    vi.stubGlobal("fetch", proMember)
+    await mount(true)
+    expect(localStorage.getItem("werewolf-account")).toBe("ada@example.com")
+    expect(localStorage.getItem("werewolf-pro-access")).toBe("1")
   })
 })

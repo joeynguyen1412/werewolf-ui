@@ -51,6 +51,8 @@ export const en = {
     library: "Pro library",
     signOut: "Sign out",
     menuFor: "Account menu for {email}",
+    planPro: "Pro",
+    planFree: "Free",
   },
   accent: {
     trigger: "Accent color",

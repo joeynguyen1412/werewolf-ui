@@ -50,6 +50,8 @@ export const vi: Dictionary = {
     library: "Thư viện Pro",
     signOut: "Đăng xuất",
     menuFor: "Menu tài khoản của {email}",
+    planPro: "Pro",
+    planFree: "Miễn phí",
   },
   accent: {
     trigger: "Màu accent",
