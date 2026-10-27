@@ -131,20 +131,20 @@ function ComponentCard({
   )
 }
 
-/** A group's own card at the start of its run of cards: its icon, name and count, on the accent fill. */
+/** A group's own card at the start of its run of cards: its icon, name and count, on the soft accent fill. */
 function GroupCard({ group, label, count, headingId }: { group: string; label: string; count: string; headingId: string }) {
   const Icon = GROUP_ICONS[group as keyof typeof GROUP_ICONS]
   return (
     <div
       data-group-card=""
-      className="flex items-center gap-md rounded-container bg-accent p-lg text-text-on-accent md:w-56 md:shrink-0 md:flex-col md:items-start md:justify-between md:p-xl"
+      className="flex items-center gap-md rounded-container bg-accent-muted p-lg text-text-on-muted md:w-56 md:shrink-0 md:flex-col md:items-start md:justify-between md:p-xl"
     >
-      <span className="inline-flex size-element-xl shrink-0 items-center justify-center rounded-element bg-accent-muted text-text-on-muted">
+      <span className="inline-flex size-element-xl shrink-0 items-center justify-center rounded-element bg-background-page text-icon-accent">
         {Icon && <Icon size={20} aria-hidden />}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-xs md:flex-none">
-        <h2 id={headingId} className="text-heading-3 text-text-on-accent text-balance">{label}</h2>
-        <span className="font-mono text-sm text-text-on-accent">{count}</span>
+        <h2 id={headingId} className="text-heading-3 text-text-on-muted text-balance">{label}</h2>
+        <span className="font-mono text-sm text-text-on-muted">{count}</span>
       </div>
     </div>
   )
