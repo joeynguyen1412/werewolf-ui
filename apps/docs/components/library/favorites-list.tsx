@@ -2,13 +2,14 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { IconArrowRight, IconHeart } from "@tabler/icons-react"
+import { IconArrowRight, IconBolt, IconCheck, IconHeart } from "@tabler/icons-react"
 
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
 import { EmptyState } from "@/registry/werewolf/ui/empty-state"
 import { Skeleton } from "@/registry/werewolf/ui/skeleton"
 import { FavoriteButton } from "@/components/library/favorite-button"
+import { readAccountHint } from "@/lib/account-hint"
 import { format, getDictionary } from "@/lib/dictionaries"
 import { useFavorites, type Favorite } from "@/lib/favorites"
 import { localePath, proPath, type Lang } from "@/lib/i18n"
@@ -96,7 +97,29 @@ function FavoriteCard({ entry, lang }: { entry: Favorite; lang: Lang }) {
         />
       </div>
       <p className="line-clamp-2 min-h-[2lh] text-sm text-text-secondary">{entry.description}</p>
-      {entry.kind === "pro" && <Badge variant="accent" className="self-start">Pro</Badge>}
+      {entry.kind === "pro" && <ProBadge />}
     </article>
+  )
+}
+
+const noSubscribe = () => () => {}
+const readAccess = () => {
+  const hint = readAccountHint()
+  return hint?.status === "signed-in" && hint.access
+}
+
+/** As on the Pro cards: pink before Pro is bought, green with a check after (Joey, 2026-10-27). */
+function ProBadge() {
+  const access = React.useSyncExternalStore(noSubscribe, readAccess, () => false)
+  return access ? (
+    <Badge variant="success" className="self-start">
+      <IconCheck size={12} aria-hidden="true" />
+      Pro
+    </Badge>
+  ) : (
+    <Badge variant="pink" className="self-start">
+      <IconBolt size={12} aria-hidden="true" />
+      Pro
+    </Badge>
   )
 }
