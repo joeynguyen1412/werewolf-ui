@@ -1,24 +1,23 @@
 {
   "name": "logo",
   "card": "Logo của sản phẩm khác (AI agent, Google, mạng xã hội, công cụ) hoặc cờ quốc gia, ở cỡ biểu tượng.",
-  "description": "Logo của một sản phẩm khác hoặc cờ của một quốc gia, ở cỡ biểu tượng: AI agent, dịch vụ Google, mạng xã hội, công cụ cho dev và cờ. Logo thương hiệu là một đường viền một màu theo màu biểu tượng, hoặc màu biểu tượng khi dùng colored={false}; cờ giữ nguyên màu của nó. Dùng cho tùy chọn đăng nhập, danh sách tích hợp, tài khoản đã kết nối và bộ chọn ngôn ngữ hay khu vực; cho logo của chính sản phẩm bạn, dùng một ảnh.",
+  "description": "Logo Werewolf, logo của một sản phẩm khác hoặc cờ của một quốc gia, ở cỡ biểu tượng: Werewolf (mặc định), AI agent, dịch vụ Google, mạng xã hội, công cụ cho dev và cờ. Logo thương hiệu là một đường viền theo màu riêng của thương hiệu, hoặc màu biểu tượng khi dùng colored={false}; logo Werewolf và cờ giữ nguyên màu của chúng. Mọi cờ là hình chữ nhật 4:3 với cùng viền 1px và cùng bo góc. Dùng cho tùy chọn đăng nhập, danh sách tích hợp, tài khoản đã kết nối và bộ chọn khu vực.",
   "props": {
-    "name": "Một sản phẩm: github, claude, google... Dùng name hoặc country, không dùng cả hai.",
+    "name": "Một sản phẩm: werewolf (mặc định), github, claude, google... Dùng name hoặc country, không dùng cả hai.",
     "country": "Một quốc gia, bằng mã ISO 3166-1 chữ thường: vn, us, jp. Dùng name hoặc country, không dùng cả hai.",
     "size": "Rộng 16, 20, 24 hoặc 32px, các cỡ của một biểu tượng.",
     "colored": "Với thương hiệu: hiện màu riêng của nó. Thương hiệu màu đen vẫn giữ màu biểu tượng. Đặt colored={false} để vẽ bằng màu biểu tượng.",
-    "shape": "Với cờ: rectangle giữ cờ 4:3; square và circle cắt phần giữa của cờ.",
     "label": "Đặt tên cho logo cho trình đọc màn hình, như GitHub. Không có nó, logo bị ẩn với trình đọc màn hình."
   },
   "anatomy": {
     "root": "Thẻ span đặt kích thước và mang tên cho trình đọc màn hình.",
-    "mark": "Thương hiệu: đường viền, vẽ bằng màu biểu tượng hoặc màu thương hiệu. Cờ: cờ 4:3, cắt phần giữa khi là square và circle."
+    "mark": "Thương hiệu: đường viền, vẽ bằng màu biểu tượng hoặc màu thương hiệu. Werewolf: đầu sói chấm bi trên nền đen. Cờ: nguyên cờ 4:3, không bao giờ bị cắt."
   },
   "guidelines": {
     "do": [
       "Viết tên sản phẩm hoặc quốc gia cạnh logo, hoặc truyền label.",
       "Dùng cùng cỡ và cùng kiểu (tất cả màu riêng, hoặc tất cả màu biểu tượng với colored={false}) cho các logo trong một danh sách.",
-      "Dùng shape circle cho bộ chọn ngôn ngữ hay khu vực đặt cạnh avatar."
+      "Hiện mọi cờ đúng như nó: hình chữ nhật 4:3 với cùng viền và bo góc, không cắt thành hình vuông hay hình tròn."
     ],
     "dont": [
       "Đừng đổi màu cờ, và đừng nhuộm thương hiệu bằng màu không phải của nó.",
@@ -37,6 +36,10 @@
   },
   "examples": [
     {
+      "title": "Werewolf",
+      "description": "Không có name, Logo hiện logo Werewolf bằng màu riêng của nó."
+    },
+    {
       "title": "Màu thương hiệu",
       "description": "Mỗi thương hiệu hiện màu riêng. Thương hiệu đen giữ màu biểu tượng."
     },
@@ -46,7 +49,7 @@
     },
     {
       "title": "Cờ",
-      "description": "Cờ giữ màu riêng. Chữ nhật, vuông và tròn."
+      "description": "Cờ giữ màu riêng. Mọi cờ là cùng một hình chữ nhật 4:3 với cùng viền và bo góc."
     },
     {
       "title": "Tùy chọn đăng nhập",
@@ -59,7 +62,7 @@
       "Hiện một quốc gia trong bộ chọn khu vực hay tiền tệ, hoặc cạnh số điện thoại hay địa chỉ."
     ],
     "whenNot": [
-      "Logo của chính sản phẩm bạn. Dùng Image.",
+      "Logo của chính sản phẩm bạn, trừ Werewolf. Dùng Image.",
       "Một người hay một đội. Dùng Avatar.",
       "Biểu tượng hành động chung. Dùng biểu tượng từ bộ biểu tượng.",
       "Một ngôn ngữ. Cờ chỉ một quốc gia, không phải ngôn ngữ; hãy viết tên ngôn ngữ."

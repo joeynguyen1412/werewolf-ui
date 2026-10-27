@@ -7,18 +7,14 @@ import { BRAND_LOGOS, type BrandName } from "@/registry/werewolf/lib/logo-data";
 
 // Token bindings mirror components/logo.spec.json. The mark of another product (an AI agent, a social network, a
 // developer tool) or the flag of a country, at the same 16, 20, 24 and 32px as an icon. A brand mark is one outline in
-// the brand's own color, or in the icon color with colored={false}. A flag is always in its own colors.
+// the brand's own color, or in the icon color with colored={false}. The werewolf mark (the default) and a flag are always
+// in their own colors. Every flag has one format and one shape: a 4:3 rectangle with the same hairline border and corner.
 const logoCva = cva("shrink-0 select-none", {
   variants: {
     size: { sm: "", md: "", lg: "", xl: "" },
     kind: {
       brand: "inline-block text-icon-primary",
-      flag: "inline-flex overflow-hidden border border-border",
-    },
-    shape: {
-      rectangle: "aspect-[4/3] rounded-inner",
-      square: "aspect-square rounded-inner",
-      circle: "aspect-square rounded-full",
+      flag: "inline-flex aspect-[4/3] overflow-hidden rounded-inner border border-border",
     },
   },
   compoundVariants: [
@@ -31,11 +27,10 @@ const logoCva = cva("shrink-0 select-none", {
     { kind: "flag", size: "lg", className: "w-6" },
     { kind: "flag", size: "xl", className: "w-8" },
   ],
-  defaultVariants: { size: "md", shape: "rectangle" },
+  defaultVariants: { size: "md" },
 });
 
 type LogoSize = "sm" | "md" | "lg" | "xl";
-type LogoShape = "rectangle" | "square" | "circle";
 
 type LogoBaseProps = Omit<
   React.ComponentPropsWithoutRef<"span">,
@@ -48,12 +43,11 @@ type LogoBaseProps = Omit<
 };
 
 type BrandLogoProps = LogoBaseProps & {
-  /** The product, such as github or claude. */
-  name: BrandName;
+  /** The product, such as github or claude. Default: werewolf, the Werewolf mark. */
+  name?: BrandName;
   country?: never;
   /** Show the brand's own color. Brands that are black stay in the icon color. Default: the icon color. */
   colored?: boolean;
-  shape?: never;
 };
 
 type FlagLogoProps = LogoBaseProps & {
@@ -61,8 +55,6 @@ type FlagLogoProps = LogoBaseProps & {
   country: FlagCode;
   name?: never;
   colored?: never;
-  /** rectangle keeps the 4:3 flag; square and circle crop it to its middle. */
-  shape?: LogoShape;
 };
 
 type LogoProps = BrandLogoProps | FlagLogoProps;
@@ -70,13 +62,19 @@ type LogoProps = BrandLogoProps | FlagLogoProps;
 const logoNames = Object.keys(BRAND_LOGOS) as BrandName[];
 const logoCountries = Object.keys(FLAGS) as FlagCode[];
 
+// Flag ids (clip paths, markers, gradients) start with the country code. Prefix them with a per-instance id, so the
+// same flag twice on a page never points at the other copy's defs.
+function scopeFlagIds(markup: string, country: string, scope: string) {
+  return markup.replace(new RegExp("(id=\\x22|#)(" + country + "\\x2d)", "g"), "$1" + scope + "_$2");
+}
+
 function Logo(props: LogoProps) {
   const { size = "md", label, className } = props;
+  const scope = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
 
   if (props.country !== undefined) {
     const {
       country,
-      shape = "rectangle",
       name: _name,
       colored: _colored,
       size: _size,
@@ -92,30 +90,27 @@ function Logo(props: LogoProps) {
         data-kind="flag"
         data-country={country}
         data-size={size}
-        data-shape={shape}
         role={label ? "img" : undefined}
         aria-label={label || undefined}
         aria-hidden={label ? undefined : true}
         {...spanProps}
-        className={cn(logoCva({ kind: "flag", size, shape }), className)}
+        className={cn(logoCva({ kind: "flag", size }), className)}
       >
         <svg
-          viewBox={shape === "rectangle" ? "0 0 640 480" : "80 0 480 480"}
-          preserveAspectRatio="xMidYMid slice"
+          viewBox="0 0 640 480"
           className="size-full"
           aria-hidden="true"
           focusable="false"
-          dangerouslySetInnerHTML={{ __html: markup }}
+          dangerouslySetInnerHTML={{ __html: scopeFlagIds(markup, country, scope) }}
         />
       </span>
     );
   }
 
   const {
-    name,
+    name = "werewolf",
     colored = true,
     country: _country,
-    shape: _shape,
     size: _size,
     label: _label,
     className: _className,
@@ -136,19 +131,29 @@ function Logo(props: LogoProps) {
       {...spanProps}
       className={cn(logoCva({ kind: "brand", size }), className)}
     >
-      <svg
-        viewBox="0 0 24 24"
-        fill="currentColor"
-        className="size-full"
-        style={colored && brand.hex ? { color: brand.hex } : undefined}
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d={brand.path} />
-      </svg>
+      {"svg" in brand ? (
+        <svg
+          viewBox={brand.viewBox}
+          className="size-full"
+          aria-hidden="true"
+          focusable="false"
+          dangerouslySetInnerHTML={{ __html: brand.svg }}
+        />
+      ) : (
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          className="size-full"
+          style={colored && brand.hex ? { color: brand.hex } : undefined}
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d={brand.path} />
+        </svg>
+      )}
     </span>
   );
 }
 
 export { Logo, logoCountries, logoNames };
-export type { LogoProps, LogoSize, LogoShape };
+export type { LogoProps, LogoSize };

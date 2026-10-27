@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import fs from "node:fs";
+import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 
@@ -6,6 +8,7 @@ import spec from "../../../components/logo.spec.json";
 import { FLAGS } from "@/registry/werewolf/lib/flag-data";
 import { BRAND_LOGOS } from "@/registry/werewolf/lib/logo-data";
 import { Logo, logoCountries, logoNames } from "@/registry/werewolf/ui/logo";
+import { repoRoot } from "./helpers/tokens";
 
 const dom = (node: React.ReactElement) => {
   const container = document.createElement("div");
@@ -65,15 +68,37 @@ describe("Logo", () => {
     expect(flag.innerHTML).toContain("#da251d");
   });
 
-  test("square and circle crop the flag to its middle", () => {
-    const square = dom(<Logo country="jp" shape="square" />);
-    expect(square.className).toContain("aspect-square");
-    expect(square.querySelector("svg")?.getAttribute("viewBox")).toBe(
-      "80 0 480 480",
-    );
-    expect(dom(<Logo country="jp" shape="circle" />).className).toContain(
-      "rounded-full",
-    );
+  test("every flag is the same 4:3 rectangle: one border, one corner, never cropped", () => {
+    const classesOf = (code: string) => {
+      const flag = dom(<Logo country={code as "vn"} />);
+      return { className: flag.className, viewBox: flag.querySelector("svg")?.getAttribute("viewBox"), shape: flag.dataset.shape };
+    };
+    const first = classesOf("vn");
+    expect(first.className).toContain("rounded-inner");
+    expect(first.className).not.toContain("rounded-full");
+    expect(first.className).not.toContain("aspect-square");
+    for (const code of logoCountries) expect(classesOf(code), code).toEqual(first);
+    // shape is gone from the spec and the component.
+    expect(Object.keys(spec.props)).not.toContain("shape");
+    expect(dom(<Logo country="jp" {...({ shape: "circle" } as object)} />).className).not.toContain("rounded-full");
+  });
+
+  test("Werewolf is the default mark, the exact wolf head from app/icon.svg", () => {
+    const bare = dom(<Logo />);
+    expect(bare.dataset.kind).toBe("brand");
+    expect(bare.dataset.name).toBe("werewolf");
+    expect(logoNames[0]).toBe("werewolf");
+    expect((spec.props.name as { default?: string }).default).toBe("werewolf");
+    const icon = fs.readFileSync(path.join(repoRoot, "apps/docs/app/icon.svg"), "utf8");
+    const norm = (svg: string) => svg.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").replace(/>\s+</g, "><").replace(/\s*\/>/g, "/>").trim();
+    expect(BRAND_LOGOS.werewolf.svg).toBe(norm(icon));
+    expect(bare.querySelector("svg")?.getAttribute("viewBox")).toBe("0 0 100 100");
+    expect(bare.querySelectorAll("circle")).toHaveLength(34);
+    expect(bare.querySelector("rect")?.getAttribute("fill")).toBe("#000000");
+    // The docs mark component draws the same dots.
+    const mark = fs.readFileSync(path.join(repoRoot, "apps/docs/components/logo-mark.tsx"), "utf8");
+    const circles = (src: string) => [...src.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)].map((m) => m.slice(1).join(","));
+    expect(circles(BRAND_LOGOS.werewolf.svg)).toEqual(circles(mark));
   });
 
   test("with label it is one named image; without it, hidden from screen readers", () => {
@@ -92,6 +117,16 @@ describe("Logo", () => {
     );
     expect(logo.className).toContain("mx-auto");
     expect(logo.getAttribute("data-testid")).toBe("x");
+  });
+
+  test("two copies of one flag on a page get their own ids and point at their own defs", () => {
+    const page = document.createElement("div");
+    page.innerHTML = renderToStaticMarkup(<><Logo country="vn" /><Logo country="vn" /></>);
+    const ids = [...page.querySelectorAll("[id]")].map((el) => el.id);
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+    const refs = [...page.querySelectorAll("[clip-path]")].map((el) => el.getAttribute("clip-path"));
+    expect(refs).toEqual(ids.map((id) => `url(#${id})`));
   });
 
   test("an unknown name or country renders nothing", () => {
