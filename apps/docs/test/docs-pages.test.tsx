@@ -541,7 +541,7 @@ describe("home page", () => {
 
 describe("component pages in Vietnamese", () => {
   test("section titles and labels are translated, names and code are not", async () => {
-    const { default: ComponentPage } = await import("@/app/[lang]/(docs)/components/[name]/page")
+    const { default: ComponentPage } = await import("@/app/[lang]/(library)/components/[name]/page")
     const html = renderToStaticMarkup(
       await ComponentPage({
         params: Promise.resolve({ lang: "vi", name: "button" }),
@@ -569,7 +569,7 @@ describe("component pages in Vietnamese", () => {
   })
 
   test("English stays English", async () => {
-    const { default: ComponentPage } = await import("@/app/[lang]/(docs)/components/[name]/page")
+    const { default: ComponentPage } = await import("@/app/[lang]/(library)/components/[name]/page")
     const html = renderToStaticMarkup(
       await ComponentPage({
         params: Promise.resolve({ lang: "en", name: "button" }),

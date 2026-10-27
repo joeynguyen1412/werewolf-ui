@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 
 import registry from "../../../registry.json"
-import { ComponentDoc } from "@/app/[lang]/(docs)/components/component-doc"
+import { ComponentDoc } from "@/app/[lang]/(library)/components/component-doc"
 import { dependencyCountFor } from "@/lib/dependency-counts"
 import { format, getDictionary } from "@/lib/dictionaries"
 import { markdownFor } from "@/lib/docs/all"

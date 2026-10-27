@@ -32,9 +32,6 @@ describe("preferences row", () => {
     const out = renderToStaticMarkup(
       <DocsShell
         nav={navFor("en", en)}
-        componentNav={navFor("en", en, "components")}
-        componentLabel="Components"
-        componentMenuLabel="Components menu"
         label="Docs"
         menuLabel="Docs menu"
         copyPage={null}

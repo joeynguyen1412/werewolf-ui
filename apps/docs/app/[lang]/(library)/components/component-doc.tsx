@@ -73,12 +73,15 @@ export function ComponentDoc({
     <DocLang.Provider value={lang}>
     <DocUsage.Provider value={pageUsage}>
     <DocText.Provider value={dict.componentDoc}>
-      <div className="mx-auto flex max-w-6xl gap-2xl px-md py-2xl md:px-xl">
+      <div data-slot="component-doc" className="flex gap-2xl">
         <main className="flex min-w-0 flex-1 flex-col gap-3xl">
-          <header className="flex flex-col gap-md">
-            <h1 className="font-display text-heading-1">{spec.title}</h1>
-            <p className="max-w-prose text-body text-text-secondary">{spec.description}</p>
-            <DependencyBadges name={spec.name} />
+          {/* The name large on one side, what it is on the other, on one line from lg up. */}
+          <header data-enter="" className="grid gap-md lg:grid-cols-2 lg:items-end lg:gap-2xl">
+            <h1 className="min-w-0 font-display text-display-1 text-balance break-words">{spec.title}</h1>
+            <div className="flex min-w-0 flex-col gap-md">
+              <p className="max-w-prose text-body text-text-secondary">{spec.description}</p>
+              <DependencyBadges name={spec.name} />
+            </div>
           </header>
 
           {shown.has("preview") && <PreviewSection spec={spec} />}
@@ -102,7 +105,7 @@ export function ComponentDoc({
 function Section({ id, className, children }: { id: SectionId; className?: string; children: React.ReactNode }) {
   const t = useText()
   return (
-    <section aria-labelledby={id} className={cn("flex flex-col gap-lg", className)}>
+    <section data-enter="" aria-labelledby={id} className={cn("flex flex-col gap-lg", className)}>
       <h2 data-doc-heading id={id} className={cn(anchorClassName, "text-heading-3")}>
         {t.sections[id]}
       </h2>

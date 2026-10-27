@@ -109,8 +109,8 @@ describe("SiteHeader markup", () => {
     for (const label of ['aria-label="Mode"', 'aria-label="Theme"', 'aria-label="Language"']) expect(out).not.toContain(label)
   })
 
-  test("the account slot appears only with Pro accounts on", () => {
-    expect(header()).not.toContain('data-slot="account-slot"')
+  test("the user button is always there: favorites alone without Pro accounts, the account once they are on", () => {
+    expect(header()).toMatch(/<button[^>]*data-slot="account-slot"[^>]*aria-label="Account menu"/)
     expect(header("en", { proAccounts: true })).toMatch(/<span[^>]*data-slot="account-slot"/)
   })
 
@@ -139,11 +139,13 @@ describe("SiteHeader markup", () => {
     expect(tag(/<nav[^>]*aria-label="Main"[^>]*>/)).toContain("hidden md:block")
   })
 
-  test("the sticky header sits on z-sticky, draws only a bottom border and pads itself by the safe area", () => {
+  test("the sticky header sits on z-sticky, draws no border and pads itself by the safe area", () => {
     const out = header()
     const tag = out.match(/<header[^>]*>/)?.[0] ?? ""
-    for (const c of ["sticky", "top-0", "z-sticky", "border-b", "border-border", "pt-safe-top", "pl-safe-left", "pr-safe-right"])
+    for (const c of ["sticky", "top-0", "z-sticky", "pt-safe-top", "pl-safe-left", "pr-safe-right"])
       expect(tag).toContain(c)
+    // The page runs on under the header (Joey, 2026-10-27): no rule between them.
+    expect(tag).not.toMatch(/\bborder-(b|border)\b/)
     expect(tag).not.toContain("material-thin")
     expect(tag).toContain('data-slot="site-header"')
     const layer = out.match(/<span[^>]*data-slot="site-header-material"[^>]*>/)?.[0] ?? ""
@@ -260,32 +262,16 @@ describe("header controls in the browser", () => {
     expect(container.querySelector('[aria-label="Light"]')?.getAttribute("aria-selected")).toBe("true")
   })
 
-  test("sidebar follows the page area and opens the category of the current component", async () => {
-    const shell = () => <DocsShell nav={navFor("en", en)} componentNav={navFor("en", en, "components")}
-      label="Docs" menuLabel="Docs menu" componentLabel="Components" componentMenuLabel="Components menu" copyPage={null}><p>Page</p></DocsShell>
-    pathname = "/components"
-    await act(async () => root.render(shell()))
-    expect(container.querySelectorAll('[data-slot="sidebar-group-trigger"]')).toHaveLength(8)
-    expect(container.querySelectorAll('details, summary')).toHaveLength(0)
-    const expanded = [...container.querySelectorAll('[data-slot="sidebar-group-trigger"][aria-expanded="true"]')]
-    expect(expanded).toHaveLength(0)
-    expect(container.querySelector('a[href="/components/button"]')).toBeNull()
-    expect(container.querySelector('a[href="/docs/installation"]')).toBeNull()
-    pathname = "/en/components/button"
-    await act(async () => root.render(shell()))
-    expect(container.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe("/components/button")
-    expect(container.querySelector('a[href="/components/button"]')!.closest('[data-slot="sidebar-group-content"]')!.getAttribute("data-state")).toBe("open")
-    const closed = [...container.querySelectorAll('[data-slot="sidebar-group-content"][data-state="closed"]')]
-    expect(closed).toHaveLength(7)
+  test("the docs sidebar lists the guides, and the components library has none", async () => {
+    const shell = () => <DocsShell nav={navFor("en", en)} label="Docs" menuLabel="Docs menu" copyPage={null}><p>Page</p></DocsShell>
     pathname = "/docs/tokens"
     await act(async () => root.render(shell()))
     expect(container.querySelector('a[href="/docs/installation"]')).not.toBeNull()
-    expect(container.querySelector('a[href="/components/button"]')).toBeNull()
-    pathname = "/vi/components/command"
-    await act(async () => root.render(<DocsShell nav={navFor("vi", vi_)} componentNav={navFor("vi", vi_, "components")}
-      label="Tài liệu" menuLabel="Menu tài liệu" componentLabel="Component" componentMenuLabel="Menu component" copyPage={null}><p>Page</p></DocsShell>))
-    expect(container.querySelector('a[href="/vi/components/command"]')!.closest('[data-state="open"]')).not.toBeNull()
-    expect(container.querySelector('a[href="/vi/docs/installation"]')).toBeNull()
+    expect(container.querySelector('a[href^="/components/"]')).toBeNull()
+    expect(container.querySelectorAll('[data-slot="sidebar-group-trigger"]')).toHaveLength(0)
+    pathname = "/vi/docs/tokens"
+    await act(async () => root.render(<DocsShell nav={navFor("vi", vi_)} label="Tài liệu" menuLabel="Menu tài liệu" copyPage={null}><p>Page</p></DocsShell>))
+    expect(container.querySelector('a[href="/vi/docs/installation"]')).not.toBeNull()
   })
 
   test("the language switch saves a cookie and goes to the same page in the other language", async () => {

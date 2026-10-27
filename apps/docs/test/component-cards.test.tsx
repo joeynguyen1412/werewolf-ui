@@ -16,7 +16,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test } from "vitest"
 
-import { ComponentCards } from "@/app/[lang]/(docs)/components/component-cards"
+import { ComponentCards } from "@/app/[lang]/(library)/components/component-cards"
 import { hasPreview } from "@/lib/previews"
 import { components } from "@/lib/nav"
 import { SPECS } from "@/lib/specs"
