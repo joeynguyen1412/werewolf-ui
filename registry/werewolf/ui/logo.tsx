@@ -7,7 +7,8 @@ import { BRAND_LOGOS, type BrandName } from "@/registry/werewolf/lib/logo-data";
 
 // Token bindings mirror components/logo.spec.json. The mark of another product (an AI agent, a social network, a
 // developer tool) or the flag of a country, at the same 16, 20, 24 and 32px as an icon. A brand mark is one outline in
-// the brand's own color, or in the icon color with colored={false}. The werewolf mark (the default) and a flag are always
+// the brand's own color, or in the icon color with colored={false}. Eight brands (the Google products, Instagram, Zalo)
+// have a full-color mark with its own gradients; colored={false} draws their one-color outline instead. The werewolf mark (the default) and a flag are always
 // in their own colors. Every flag has one format and one shape: a 4:3 rectangle with the same hairline border and corner.
 const logoCva = cva("shrink-0 select-none", {
   variants: {
@@ -62,10 +63,15 @@ type LogoProps = BrandLogoProps | FlagLogoProps;
 const logoNames = Object.keys(BRAND_LOGOS) as BrandName[];
 const logoCountries = Object.keys(FLAGS) as FlagCode[];
 
-// Flag ids (clip paths, markers, gradients) start with the country code. Prefix them with a per-instance id, so the
-// same flag twice on a page never points at the other copy's defs.
-function scopeFlagIds(markup: string, country: string, scope: string) {
-  return markup.replace(new RegExp("(id=\\x22|#)(" + country + "\\x2d)", "g"), "$1" + scope + "_$2");
+// A flag or a full-color brand mark has its own ids (clip paths, gradients, masks). Prefix every id and every reference
+// to it with a per-instance id, so the same mark twice on a page never points at the other copy's defs. Hex colors
+// are left alone: only names declared by an id in the same markup are rewritten.
+function scopeIds(markup: string, scope: string) {
+  const ids = new Set(Array.from(markup.matchAll(/\sid="([^"]+)"/g), (m) => m[1]));
+  if (ids.size === 0) return markup;
+  return markup.replace(/(\sid="|#)([\w.:\x2d]+)/g, (match: string, lead: string, id: string) =>
+    ids.has(id) ? lead + scope + "_" + id : match,
+  );
 }
 
 function Logo(props: LogoProps) {
@@ -101,7 +107,7 @@ function Logo(props: LogoProps) {
           className="size-full"
           aria-hidden="true"
           focusable="false"
-          dangerouslySetInnerHTML={{ __html: scopeFlagIds(markup, country, scope) }}
+          dangerouslySetInnerHTML={{ __html: scopeIds(markup, scope) }}
         />
       </span>
     );
@@ -124,7 +130,7 @@ function Logo(props: LogoProps) {
       data-kind="brand"
       data-name={name}
       data-size={size}
-      data-colored={colored && brand.hex ? "" : undefined}
+      data-colored={colored && (brand.hex || ("color" in brand && brand.color)) ? "" : undefined}
       role={label ? "img" : undefined}
       aria-label={label || undefined}
       aria-hidden={label ? undefined : true}
@@ -138,6 +144,14 @@ function Logo(props: LogoProps) {
           aria-hidden="true"
           focusable="false"
           dangerouslySetInnerHTML={{ __html: brand.svg }}
+        />
+      ) : colored && "color" in brand && brand.color ? (
+        <svg
+          viewBox={brand.color.viewBox}
+          className="size-full"
+          aria-hidden="true"
+          focusable="false"
+          dangerouslySetInnerHTML={{ __html: scopeIds(brand.color.svg, scope) }}
         />
       ) : (
         <svg

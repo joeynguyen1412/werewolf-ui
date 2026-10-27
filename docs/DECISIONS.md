@@ -1509,6 +1509,14 @@ Joey asked for a Logo component for the places that show other products' marks: 
 - Open for review: the brand list; `border-border` on flags; dropping the large flags; `colored` defaults to true (Joey, 2026-10-26); low-contrast brand colors (Snapchat yellow on a light page) are not adjusted.
 
 
+## 2026-10-27: Official full-color icons for eight brands
+
+- **Why:** Simple Icons only has one-color outlines. For Gemini, Google, Google Drive, Google Cloud, Google Meet, Chrome, Instagram and Zalo the brand's own mark is multi-color, so the outline looked wrong in color.
+- **What:** these eight entries in `logo-data.ts` get a `color` SVG, the brand's own file inlined unchanged (only the XML declaration, editor metadata and whitespace between tags dropped). colored={false} still draws the Simple Icons outline in one color. Ids inside the color SVG are scoped per instance with `useId`, the same as flags; the flag-only helper became one `scopeIds` for both.
+- **Sources:** the six Google icons are Google's product icons on gstatic.com (`images/branding/productlogos/<name>/<version>/192px.svg`); Zalo is the app icon from Zalo's widget CDN (`page.widget.zalo.me/static/images/2.0/Logo.svg`), no wordmark. Instagram: Meta's brand pack gradient glyph SVG is one embedded raster, so we use the Commons vector `File:Instagram_logo_2022.svg`, whose page names Instagram as author and instagram.com as source. Exact URLs and licenses are in the `logo-data.ts` header and `apps/docs/test/fixtures/logos/SOURCES.md`.
+- **License:** none of the eight is openly licensed except as Commons tags Instagram (PD-Shape, PD-textlogo, Trademarked). They are trademarks used to name the product, per each owner's brand rules.
+- **Tests:** the downloaded files are kept as fixtures; `logo-sources.test.tsx` checks every shape and color stop against them, that colored={false} is the one-color outline, that there is no raster image, and that two copies get distinct ids.
+
 ## 2026-10-27: Logo fixes, Werewolf default, one flag shape (Joey asked; pending review)
 
 - **Werewolf mark, the default:** `name="werewolf"` is the dot-matrix wolf head merged in [#238](https://github.com/joeynguyen1412/werewolf-ui/pull/238), copied exactly from `apps/docs/app/icon.svg` (100x100, black tile, white dots, fixed colors in both modes). `<Logo />` with no `name` or `country` shows it, and so do the docs preview and the component list card.

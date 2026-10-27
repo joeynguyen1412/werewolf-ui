@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "logo",
   "title": "Logo",
-  "description": "The Werewolf mark, the mark of another product or the flag of a country, at icon sizes: Werewolf (the default), AI agents, Google services, social networks, developer tools and flags. A brand mark is one outline in the brand's own color, or in the icon color with colored={false}; the Werewolf mark and a flag keep their own colors. Every flag is a 4:3 rectangle with the same 1px border and corner radius. Use it for sign-in options, integration lists, connected accounts and region pickers.",
+  "description": "The Werewolf mark, the mark of another product or the flag of a country, at icon sizes: Werewolf (the default), AI agents, Google services, social networks, developer tools and flags. A brand mark is one outline in the brand's own color, or in the icon color with colored={false}. Gemini, Google, Google Drive, Google Cloud, Google Meet, Chrome, Instagram and Zalo use their official full-color icon instead, and the one-color outline with colored={false}; the Werewolf mark and a flag keep their own colors. Every flag is a 4:3 rectangle with the same 1px border and corner radius. Use it for sign-in options, integration lists, connected accounts and region pickers.",
   "status": "draft",
   "element": "span",
   "a11y": {

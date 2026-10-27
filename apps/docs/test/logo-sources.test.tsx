@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // Every brand and every flag must render its own SVG, copied unchanged from the source package. The first Logo tests
 // only checked github and vn, so they missed the docs galleries drawing the default mark for every name and country.
+import * as React from "react";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -67,8 +68,82 @@ describe("Logo data matches its source packages", () => {
   });
 
   test("no raster images anywhere in the marks", () => {
-    for (const markup of [...Object.values(FLAGS), ...Object.values(BRAND_LOGOS).map((b) => ("svg" in b ? b.svg : b.path))])
+    for (const markup of [...Object.values(FLAGS), ...Object.values(BRAND_LOGOS).flatMap((b) => ("svg" in b ? [b.svg] : [b.path, ("color" in b && b.color?.svg) || ""]))])
       expect(markup).not.toMatch(/<image|data:image|\.png|\.jpe?g|\.webp/i);
+  });
+});
+
+// The eight brands whose Simple Icons mark is only a one-color outline draw the brand's own full-color file instead.
+// The downloaded files sit in fixtures/logos unchanged; see SOURCES.md there for each URL and license.
+const fixturesDir = path.join(import.meta.dirname, "fixtures/logos");
+const colorBrands = ["gemini", "google", "google-drive", "google-cloud", "google-meet", "chrome", "instagram", "zalo"] as const;
+const fixture = (name: string) => fs.readFileSync(path.join(fixturesDir, `${name}.svg`), "utf8");
+// Every drawn element of an SVG as tag plus attributes, with editor metadata left out and the per-instance id prefix
+// taken off, so a rendered mark and its source file compare equal only if no shape, color or stop was changed.
+const shapes = (svg: Element, prefix = "") =>
+  [...svg.querySelectorAll("*")]
+    .filter((el) => !el.tagName.includes(":"))
+    .map((el) => [
+      el.tagName.toLowerCase(),
+      ...[...el.attributes]
+        .filter((a) => !/^(inkscape|sodipodi):/.test(a.name))
+        .map((a) => `${a.name}=${prefix ? a.value.split(prefix).join("") : a.value}`)
+        .sort(),
+    ].join(" "));
+
+describe("full-color brand marks match the brand's own file", () => {
+  test("the fixtures are the eight brands, each with a source and license in SOURCES.md and the data header", () => {
+    const sources = fs.readFileSync(path.join(fixturesDir, "SOURCES.md"), "utf8");
+    const header = fs.readFileSync(path.join(import.meta.dirname, "../../../registry/werewolf/lib/logo-data.ts"), "utf8");
+    expect(fs.readdirSync(fixturesDir).filter((f) => f.endsWith(".svg")).sort()).toEqual(colorBrands.map((n) => `${n}.svg`).sort());
+    for (const name of colorBrands) {
+      expect(sources).toContain(`| ${name}.svg | https://`);
+      expect(header).toMatch(new RegExp(`//   ${name} +https://`));
+    }
+    const withColor = logoNames.filter((n) => { const b = BRAND_LOGOS[n]; return "color" in b && b.color; });
+    expect(withColor.sort()).toEqual([...colorBrands].sort());
+  });
+
+  test.each(colorBrands)("%s renders its source file's shapes, colors and gradients unchanged", (name) => {
+    const file = fixture(name);
+    expect(file).not.toMatch(/<image|data:image/i);
+    const source = dom(file).querySelector("svg")!;
+    const root = dom(renderToStaticMarkup(<Logo name={name} />)).firstElementChild!;
+    expect(root.hasAttribute("data-colored")).toBe(true);
+    const svg = root.querySelector("svg")!;
+    expect(svg.getAttribute("viewBox")).toBe(source.getAttribute("viewBox"));
+    const firstId = source.querySelector("[id]")?.getAttribute("id");
+    const prefix = firstId ? svg.querySelector("[id]")!.getAttribute("id")!.slice(0, -firstId.length) : "";
+    if (firstId) expect(prefix).not.toBe("");
+    expect(shapes(svg, prefix)).toEqual(shapes(source));
+    // More than one color: several fills or a gradient's stops, never the one-color outline.
+    const colors = new Set(
+      [...svg.querySelectorAll("*")].flatMap((el) => [el.getAttribute("fill"), el.getAttribute("stop-color"), el.getAttribute("style")])
+        .filter((c): c is string => !!c && !c.startsWith("url(") && c !== "none"),
+    );
+    expect(colors.size).toBeGreaterThan(1);
+  });
+
+  test.each(colorBrands)("%s with colored={false} is the one-color Simple Icons outline", (name) => {
+    const brand = BRAND_LOGOS[name];
+    const root = dom(renderToStaticMarkup(<Logo name={name} colored={false} />)).firstElementChild!;
+    expect(root.hasAttribute("data-colored")).toBe(false);
+    const svg = root.querySelector("svg")!;
+    expect(svg.getAttribute("fill")).toBe("currentColor");
+    expect(svg.getAttribute("style")).toBeNull();
+    expect([...svg.querySelectorAll("*")].map((el) => el.tagName.toLowerCase())).toEqual(["path"]);
+    expect(svg.querySelector("path")!.getAttribute("d")).toBe(brand.path);
+  });
+
+  test("two copies of a full-color mark get their own ids and references", () => {
+    const html = renderToStaticMarkup(
+      <>{colorBrands.map((n) => <React.Fragment key={n}><Logo name={n} /><Logo name={n} /></React.Fragment>)}</>,
+    );
+    const page = dom(html);
+    const ids = [...page.querySelectorAll("[id]")].map((el) => el.id);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const ref of html.matchAll(/(?:url\(#|href="#)([^)"]+)/g)) expect(ids).toContain(ref[1]);
   });
 });
 
@@ -82,7 +157,7 @@ describe("every brand and every flag renders its own SVG", () => {
       expect(seen.has(svg), `${name} draws the same SVG as ${seen.get(svg)}`).toBe(false);
       seen.set(svg, name);
       const brand = BRAND_LOGOS[name];
-      if ("path" in brand) expect(root.querySelector("path")?.getAttribute("d")).toBe(brand.path);
+      if ("path" in brand && !("color" in brand && brand.color)) expect(root.querySelector("path")?.getAttribute("d")).toBe(brand.path);
     }
   });
 
