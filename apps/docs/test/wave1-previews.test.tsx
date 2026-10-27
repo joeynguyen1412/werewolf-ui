@@ -3,8 +3,8 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeAll, beforeEach, expect, test } from "vitest"
 
-import { ComponentCards } from "@/app/[lang]/(docs)/components/component-cards"
-import { ComponentDoc } from "@/app/[lang]/(docs)/components/component-doc"
+import { ComponentCards } from "@/app/[lang]/(library)/components/component-cards"
+import { ComponentDoc } from "@/app/[lang]/(library)/components/component-doc"
 import { controlsFor, defaultValues, previewCode, previewTree, visualEnums } from "@/lib/previews"
 import { SPECS } from "@/lib/specs"
 

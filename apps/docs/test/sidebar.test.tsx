@@ -10,7 +10,7 @@ import { getDictionary } from "@/lib/dictionaries"
 import { DocView } from "@/components/doc-view"
 import { installationDoc } from "@/lib/docs/installation"
 import { registryItemUrl } from "@/lib/site-url.mjs"
-import ComponentPage, { dynamicParams, generateStaticParams } from "@/app/[lang]/(docs)/components/[name]/page"
+import ComponentPage, { dynamicParams, generateStaticParams } from "@/app/[lang]/(library)/components/[name]/page"
 import {
   getAccessFallbackHTTPStatus,
   isHTTPAccessFallbackError,
@@ -88,7 +88,7 @@ describe("docs sidebar", () => {
 
   test("renders in the Werewolf Sidebar with one current page", () => {
     const markup = renderToStaticMarkup(
-      <DocsShell nav={nav} componentNav={componentNav} componentLabel="Components" componentMenuLabel="Components menu" label="Docs" menuLabel="Docs menu" copyPage={null}>
+      <DocsShell nav={nav} label="Docs" menuLabel="Docs menu" copyPage={null}>
         <p>page</p>
       </DocsShell>
     )

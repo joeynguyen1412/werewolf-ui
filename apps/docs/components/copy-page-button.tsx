@@ -20,7 +20,7 @@ export function CopyPageButton({
   copiedLabel: string
   className?: string
 }) {
-  const { lang, path } = parsePathname(usePathname())
+  const { lang, path } = parsePathname(usePathname() ?? "/")
   const [copied, setCopied] = React.useState(false)
 
   const copy = async () => {

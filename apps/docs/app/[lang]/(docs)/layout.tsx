@@ -17,11 +17,8 @@ export default async function DocsLayout({
   return (
     <DocsShell
       nav={navFor(lang, dict)}
-      componentNav={navFor(lang, dict, "components")}
       label={dict.site.docsNavigation}
       menuLabel={dict.site.docsMenu}
-      componentLabel={dict.site.componentsNavigation}
-      componentMenuLabel={dict.site.componentsMenu}
       loadingLabel={dict.site.loadingPage}
       copyPage={<CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} />}
       footer={<PrefsRow lang={lang} dict={dict} />}

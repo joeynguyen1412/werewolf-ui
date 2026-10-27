@@ -218,7 +218,7 @@ describe("Input examples have a visible label", () => {
       "apps/docs/components/docs-sidebar.tsx",
       "apps/docs/components/theme-panel.tsx",
       "apps/docs/components/site-header.tsx",
-      "apps/docs/app/[lang]/(docs)/components/component-doc.tsx",
+      "apps/docs/app/[lang]/(library)/components/component-doc.tsx",
     ].flatMap((f) =>
       idsIn(fs.readFileSync(path.join(repoRoot, f), "utf8"))
     )

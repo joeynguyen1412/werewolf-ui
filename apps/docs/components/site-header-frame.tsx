@@ -38,12 +38,13 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
   }, [overlay])
 
   const clear = overlay && !scrolled
+  // No rule under the header: the page runs on under it, and once content scrolls below it the glass sets it apart.
   return (
     <header
       ref={header}
       data-slot="site-header"
       data-overlay={clear ? "" : undefined}
-      className="sticky top-0 z-sticky border-b border-border pt-safe-top pl-safe-left pr-safe-right"
+      className="sticky top-0 z-sticky pt-safe-top pl-safe-left pr-safe-right"
     >
       <span
         aria-hidden

@@ -4,7 +4,7 @@ import path from "node:path"
 import { describe, expect, test } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 
-import { ComponentDoc } from "@/app/[lang]/(docs)/components/component-doc"
+import { ComponentDoc } from "@/app/[lang]/(library)/components/component-doc"
 import { sectionsFor, variantId } from "@/lib/doc-sections"
 import { controlsFor, hasPreview, optionLabel, visualEnums } from "@/lib/previews"
 import { usage } from "@/lib/usage"
