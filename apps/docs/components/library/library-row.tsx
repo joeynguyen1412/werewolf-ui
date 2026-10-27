@@ -175,7 +175,13 @@ export function LibraryRow({
 
   return (
     <>
-      <div ref={outerRef} data-slot="library-row" className="relative" style={{ height }}>
+      <div
+        ref={outerRef}
+        data-slot="library-row"
+        data-canvas=""
+        className="relative bg-background-page [--ring-offset-color:var(--color-background-page)] md:mx-sm md:mb-sm md:rounded-page md:border md:border-border"
+        style={{ height }}
+      >
         <div
           ref={stickyRef}
           onFocus={onFocus}

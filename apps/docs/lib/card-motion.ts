@@ -71,7 +71,7 @@ function makeGhost(from: Rect, radiusFrom: Element) {
   const element = document.createElement("div")
   element.setAttribute("aria-hidden", "true")
   element.dataset.slot = "card-ghost"
-  element.className = "pointer-events-none fixed z-overlay border border-border bg-background-surface shadow-high"
+  element.className = "pointer-events-none fixed z-overlay border border-border bg-background-page shadow-high"
   element.style.borderRadius = getComputedStyle(radiusFrom).borderRadius
   Object.assign(element.style, box(from))
   document.body.append(element)

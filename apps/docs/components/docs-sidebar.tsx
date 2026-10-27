@@ -15,7 +15,9 @@ import {
 import { isActive, type NavGroup } from "@/lib/nav"
 import { LinkPending, NavPendingContent } from "@/components/nav-pending"
 
-// The docs pages' sidebar. The components library (/components) has no sidebar: its groups are the BottomNav there.
+// The docs pages' sidebar and content panel, laid out like a Pro app screen: the sidebar sits on the gray canvas
+// with the header, and the page is one panel on bg-background-page lifted off it (globals.css, data-canvas). The components library (/components) has no sidebar: its groups are the
+// BottomNav there.
 // The measured header height keeps both the desktop rail and mobile menu below it.
 export function DocsShell({
   nav,
@@ -40,7 +42,7 @@ export function DocsShell({
   return (
     <SidebarProvider collapsible="none">
       <div className="md:flex">
-        <div className="sticky top-[var(--site-header-height,8rem)] z-sticky flex h-element-lg items-center gap-sm border-b border-border bg-background-page pl-[calc(var(--spacing-md)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] md:hidden">
+        <div className="sticky top-[var(--site-header-height,8rem)] z-sticky flex h-element-lg items-center gap-sm bg-background-sunken pl-[calc(var(--spacing-md)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] md:hidden">
           <SidebarTrigger label={menuLabel} />
           <span className="text-sm font-medium text-text-secondary">{label}</span>
         </div>
@@ -52,7 +54,10 @@ export function DocsShell({
             footer={footer}
           />
         </div>
-        <div className="min-w-0 flex-1 pl-safe-left pr-safe-right md:pl-0">
+        <div
+          data-canvas=""
+          className="min-w-0 flex-1 bg-background-page pl-safe-left pr-safe-right [--ring-offset-color:var(--color-background-page)] md:mb-sm md:me-sm md:rounded-page md:border md:border-border md:pl-0"
+        >
           <div className="flex justify-end px-md pt-md md:px-xl">{copyPage}</div>
           <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
         </div>
@@ -73,7 +78,7 @@ function DocsSidebar({
   footer?: React.ReactNode
 }) {
   return (
-    <Sidebar>
+    <Sidebar inset className="bg-background-sunken [--ring-offset-color:var(--color-background-sunken)]">
       <SidebarContent label={label}>
         {nav.map((group) => (
           <SidebarSection key={group.label} label={group.label}>

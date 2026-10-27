@@ -70,7 +70,7 @@ export default async function RootLayout({
         >
           {dict.site.skipToContent}
         </a>
-        <div className="mx-auto flex min-h-dvh w-full max-w-[1536px] flex-col border-x border-border">
+        <div data-slot="site-frame" className="mx-auto flex min-h-dvh w-full max-w-[1536px] flex-col border-x border-border">
           {/* Header and docs links report a page on its way, so the docs content area can hold or skeleton it. */}
           <NavPendingProvider>
             <SiteHeader

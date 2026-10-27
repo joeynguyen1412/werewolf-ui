@@ -16,6 +16,24 @@
   background-color: color-mix(in srgb, var(--color-background-material-thin), transparent 45%);
 }
 
+/* Docs and library pages sit on the canvas, as Pro app screens do: the gray page, the header and the sidebar on it,
+   and the content in one panel (an element marked data-canvas). The header turns into the canvas, so the panel
+   scrolls under it. The homepage and the marketing pages keep the plain page. */
+body:has([data-canvas]) {
+  background-color: var(--color-background-sunken);
+  --ring-offset-color: var(--color-background-sunken);
+}
+
+body:has([data-canvas]) [data-slot="site-frame"] {
+  border-color: transparent;
+}
+
+body:has([data-canvas]) [data-slot="site-header-material"] {
+  background-color: var(--color-background-sunken);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   [data-slot="site-header-material"] {
     background-color: var(--color-background-surface);

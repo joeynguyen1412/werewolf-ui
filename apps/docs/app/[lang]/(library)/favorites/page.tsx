@@ -21,12 +21,14 @@ export default async function FavoritesPage({ params }: Props) {
   const lang = (await params).lang as Lang
   const dict = getDictionary(lang)
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-2xl px-md py-2xl md:px-xl">
-      <header className="flex max-w-[720px] flex-col gap-sm">
-        <h1 className="font-display text-heading-1">{dict.library.favorites}</h1>
-        <p className="text-text-secondary">{dict.library.favoritesIntro}</p>
-      </header>
-      <FavoritesList lang={lang} />
+    <main data-canvas="" className="flex flex-1 flex-col bg-background-page md:mx-sm md:mb-sm md:rounded-page md:border md:border-border">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-2xl px-md py-2xl md:px-xl">
+        <header className="flex max-w-[720px] flex-col gap-sm">
+          <h1 className="font-display text-heading-1">{dict.library.favorites}</h1>
+          <p className="text-text-secondary">{dict.library.favoritesIntro}</p>
+        </header>
+        <FavoritesList lang={lang} />
+      </div>
     </main>
   )
 }

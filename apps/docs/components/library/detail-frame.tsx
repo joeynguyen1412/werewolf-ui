@@ -103,7 +103,8 @@ export function DetailFrame({
         <div
           ref={cardRef}
           data-slot="page-card"
-          className="flex min-h-[calc(100dvh-var(--site-header-height,4rem)-var(--spacing-md))] flex-col gap-xl rounded-page border border-border bg-background-surface p-lg shadow-low md:p-2xl"
+          data-canvas=""
+          className="flex min-h-[calc(100dvh-var(--site-header-height,4rem)-var(--spacing-md))] flex-col gap-xl rounded-page border border-border bg-background-page p-lg [--ring-offset-color:var(--color-background-page)] md:p-2xl"
         >
           <div className="flex items-center justify-end gap-sm">
             {actions}
