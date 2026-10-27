@@ -6,12 +6,12 @@ Options:
 
 - `seed`: the same three choices as `generateTheme`, inheriting packaged defaults.
 - `classHelpers`: extraction helper configuration from C1.
-- `rules`: an array of the nine `WW_*` rule codes from `rules.mjs`, defaulting to all nine. Extraction diagnostics remain enabled.
+- `rules`: an array of the eleven `WW_*` rule codes from `rules.mjs`, defaulting to all eleven. Extraction diagnostics remain enabled.
 - `maxDiagnostics`: an integer from 1 to 1,000, default 1,000. A truncated result reserves its last slot for `WW_TRUNCATED` with the omitted count. Coverage still covers the supplied files within the file limit.
 
 Results contain `schemaVersion: 1`, the selected `dataVersion`, sorted `checkedFiles`, deterministic `diagnostics` and C1's four coverage counts. Files sort by their supplied path; diagnostics sort by path, original UTF-16 start offset and code. Limits remain 500 files and 1 MiB per file. Repeated paths and invalid options reject with `WW_ARGUMENT`. Oversized or excess source reports `WW_LIMIT`. Parser errors and unresolved expressions retain their locations and coverage.
 
-The rules check hardcoded colors, unknown public tokens, wrong token properties, removed system utility groups, numeric/arbitrary spacing, opacity, dark variants, invalid/responsive control sizes and statically provable solid pairs. Ordinary application classes, private variables, geometry, container widths, zero spacing and supported structural values remain valid. Dimensional formulas can subtract spacing or border terms; border tokens can paint scrollbar thumbs. Transparent background/border structure, SVG currentColor inheritance, reset values and explicit forced-color system colors are not palette choices.
+The rules check hardcoded colors, unknown public tokens, wrong token properties, removed system utility groups, numeric/arbitrary spacing, opacity, dark variants, invalid/responsive control sizes and statically provable solid pairs, page heights in `vh` instead of `dvh` (`WW_VIEWPORT_HEIGHT`) and placeholder copy (`WW_PLACEHOLDER`: filler text in any string, TODO or FIXME in shown text, links and images that point nowhere; comments are not read). Ordinary application classes, private variables, geometry, container widths, zero spacing and supported structural values remain valid. Dimensional formulas can subtract spacing or border terms; border tokens can paint scrollbar thumbs. Transparent background/border structure, SVG currentColor inheritance, reset values and explicit forced-color system colors are not palette choices.
 
 Suggestions have at most three compatible semantic choices, ordered by spelling or color distance with deterministic ties. The compiler derives utility metadata and availability from the generated theme. One design is cached per normalized seed/dataVersion in the owning core instance, with at most four seed designs. No consumer stylesheet is compiled.
 

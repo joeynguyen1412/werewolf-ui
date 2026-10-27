@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Werewolf-UI/werewolf-ui/components/screen-recipe.schema.json",
+  "title": "Werewolf screen recipe",
+  "description": "Machine-readable recipe for one screen or block built from Werewolf components: which page shell it starts from, which user intents it answers, what the user must replace and which states it ships. One file per screen (`<name>.recipe.json`). The CLI, MCP and docs read recipes without the screen's source. Prose for people (behavior tables, notes) stays in the Markdown guide the recipe points to. The shell and layout lists are closed: adding one is a design decision recorded in docs/DECISIONS.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "name",
+    "title",
+    "kind",
+    "registry",
+    "guide",
+    "entry",
+    "useWhen",
+    "avoidWhen",
+    "regions",
+    "fill",
+    "states",
+    "data"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "screen"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "shell"
+        ],
+        "properties": {
+          "shell": {
+            "$ref": "#/$defs/shell"
+          },
+          "shells": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "block"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "shells"
+        ],
+        "properties": {
+          "shells": {
+            "type": "array"
+          },
+          "shell": false
+        }
+      }
+    }
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "description": "Kebab-case id of the screen, unique across recipes. Matches the file name (<name>.recipe.json) and the library slug. Several screens can share one registry item.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "description": "screen: a whole page with its own frame, declares exactly one shell. block: a section placed inside a page the user already has, lists the shells it fits.",
+      "enum": [
+        "screen",
+        "block"
+      ]
+    },
+    "registry": {
+      "description": "Registry item that installs the screen.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "guide": {
+      "description": "Markdown guide for people, relative to the repository root: behavior, notes and the starter prompt.",
+      "type": "string",
+      "pattern": "^[^/].*\\.md$"
+    },
+    "entry": {
+      "description": "The component a user renders, as a file relative to the repository root and an exported symbol.",
+      "$ref": "#/$defs/symbol"
+    },
+    "shell": {
+      "description": "The page shell of a screen. sidebar: an app with several sections (DESIGN.md 9.4). topbar: an app with few sections or mobile first. focus: one task with no navigation, such as sign-in (9.5). steps: a linear flow of several screens. marketing: a public page made of stacked sections (9.6).",
+      "$ref": "#/$defs/shell"
+    },
+    "shells": {
+      "description": "The shells a block fits.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/shell"
+      }
+    },
+    "layout": {
+      "description": "Optional arrangement inside the shell's content region. split: a list and the item it opens, side by side; below md the item replaces the list. state: one EmptyState centered in the content region (empty, not found, error, no access).",
+      "enum": [
+        "split",
+        "state"
+      ]
+    },
+    "useWhen": {
+      "description": "User intents the screen answers, written the way a user asks. MCP search matches on these.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "avoidWhen": {
+      "description": "Intents that look close but need another screen, with the name of that screen, or null when no screen covers it yet.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "intent",
+          "use"
+        ],
+        "properties": {
+          "intent": {
+            "type": "string",
+            "minLength": 1
+          },
+          "use": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "regions": {
+      "description": "Each named region of the screen, the Werewolf components in it and its element size step (composition rule 16: one step per region).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "region",
+          "components",
+          "size"
+        ],
+        "properties": {
+          "region": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "components": {
+            "description": "Registry names of the free components in the region.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          },
+          "size": {
+            "enum": [
+              "sm",
+              "md",
+              "lg",
+              "xl"
+            ]
+          }
+        }
+      }
+    },
+    "fill": {
+      "description": "Every point the user must replace for the screen to work with their product. Nothing outside this list needs editing.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "file",
+          "symbol",
+          "note"
+        ],
+        "properties": {
+          "kind": {
+            "description": "copy: text. data: sample records to swap for a query. route: navigation. action: a handler that should call the user's API. config: options such as statuses or plans.",
+            "enum": [
+              "copy",
+              "data",
+              "route",
+              "action",
+              "config"
+            ]
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^[^/].*\\.(ts|tsx)$"
+          },
+          "symbol": {
+            "description": "An exported or top-level name in the file.",
+            "type": "string",
+            "pattern": "^[A-Za-z_$][\\w$]*$"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "states": {
+      "description": "States the screen ships and shows in its preview.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "ready",
+          "first-load",
+          "pending",
+          "empty",
+          "no-results",
+          "error",
+          "no-access",
+          "read-only",
+          "success"
+        ]
+      }
+    },
+    "data": {
+      "description": "The illustrative data: where it lives and the shape real data must match.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shape"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^[^/].*\\.(ts|tsx)$"
+        },
+        "symbols": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_$][\\w$]*$"
+          }
+        },
+        "shape": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "$defs": {
+    "shell": {
+      "enum": [
+        "sidebar",
+        "topbar",
+        "focus",
+        "steps",
+        "marketing"
+      ]
+    },
+    "symbol": {
+      "type": "object",
+      "required": [
+        "file",
+        "symbol"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^[^/].*\\.(ts|tsx)$"
+        },
+        "symbol": {
+          "type": "string",
+          "pattern": "^[A-Za-z_$][\\w$]*$"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

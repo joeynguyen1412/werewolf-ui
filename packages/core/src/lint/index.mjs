@@ -1,6 +1,7 @@
 import { extractStyleSites, normalizeHelpers } from './sites.mjs';
 import { createUtilityCache, compare } from './utilities.mjs';
 import { evaluateRules, RULE_CODES } from './rules.mjs';
+import { placeholderDiagnostics } from './content.mjs';
 import { WerewolfError } from '../errors.mjs';
 
 /** Internal source extraction, shared by the public source-only linter. */
@@ -42,6 +43,7 @@ export function createLinter(assets) {
       for (const key of Object.keys(coverage)) coverage[key] += extracted.coverage[key];
       diagnostics.push(...extracted.diagnostics, ...evaluateRules({ sites: extracted.sites, file: file.path, utilities,
         unresolved: extracted.diagnostics.filter(diagnostic => diagnostic.code === 'WW_DYNAMIC') }).filter(diagnostic => rules.has(diagnostic.code)));
+      if (rules.has('WW_PLACEHOLDER') && !extracted.coverage.parseFailures && !extracted.coverage.limitFailures) diagnostics.push(...placeholderDiagnostics(file));
     }
     if (ordered.length > 500) {
       coverage.limitFailures += ordered.length - 500;

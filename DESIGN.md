@@ -582,7 +582,52 @@ Pending review (Joey asked for it 2026-10-20). Every app screen with a Sidebar u
 </SidebarProvider>
 ```
 
-Layer order stays page, surface, raised (5.1): the canvas and the Sidebar are page, the inset is surface, cards on it are surface with a border. Related metrics share one bordered frame divided by `border-s` or `border-t` instead of a row of small Cards (rule 11). Marketing pages, auth screens without navigation and the docs site are out of scope.
+Layer order stays page, surface, raised (5.1): the canvas and the Sidebar are page, the inset is surface, cards on it are surface with a border. Related metrics share one bordered frame divided by `border-s` or `border-t` instead of a row of small Cards (rule 11). Marketing pages (9.6), auth screens without navigation (9.5) and the docs site are out of scope.
+
+### 9.5 Focus layout
+
+Pending review (Joey asked for the page shells, 2026-10-27). One task with no navigation: sign in, sign up, verify a code, accept an invite. The `focus` shell of a screen recipe (`components/screen-recipe.schema.json`). No new tokens.
+
+| Region | Classes | Tokens |
+| --- | --- | --- |
+| Canvas | `grid min-h-dvh bg-background-page`; with a side panel `lg:grid-cols-2` | `color-background-page` |
+| Column | a `main`, `flex flex-col px-lg py-xl`, `sm:px-2xl` | `spacing-lg`, `spacing-xl`, `spacing-2xl` |
+| Brand | logo and product name at the top of the column, `gap-sm` | `spacing-sm` |
+| Task | centered in the leftover height (`flex-1 justify-center py-3xl`), one column `mx-auto w-full max-w-sm gap-2xl`: heading block, then the form | `spacing-3xl`, `spacing-2xl` |
+| Footer | one row of small links (`text-xs`) at the bottom of the column | `font-size-xs` |
+| Side panel | optional, from `lg` up only: a quote, a product image or a soft fill. Never a second form | `color-background-sunken` or a soft hue fill |
+
+The form sits on the canvas, not in a Card; a Card is allowed only when the page shows a second, unrelated block beside it. Controls in the task use one size (`lg`), and the primary Button is full width. Below `lg` the side panel is not rendered.
+
+### 9.6 Marketing layout
+
+Pending review (Joey asked for the page shells, 2026-10-27). A public page: landing, pricing, changelog. The `marketing` shell of a screen recipe. No new tokens.
+
+| Region | Classes | Tokens |
+| --- | --- | --- |
+| Canvas | `flex min-h-dvh flex-col bg-background-page` | `color-background-page` |
+| Header | sticky, `border-b border-border bg-background-page` (rule 12), content in the page column, `h-16` row, `gap-lg` | `color-border`, `spacing-lg` |
+| Page column | `mx-auto w-full max-w-6xl px-lg` for navigation and wide sections; text sections narrow to `max-w-3xl` | `spacing-lg` |
+| Section | a `section` with its own heading, `py-3xl` to `py-4xl`; neighbouring sections are separated by `border-t border-border` or by space, not both | `spacing-3xl`, `spacing-4xl`, `color-border` |
+| Hero | one headline, one supporting line, one action row (one primary Button), one visual. Nothing else | |
+| Footer | links in columns, `border-t border-border`, `text-sm text-text-secondary` | `color-border`, `color-text-secondary` |
+
+Each section layout appears once per page. Content is readable without scrolling effects: a reveal never hides a section from a full-page capture or from a reader who does not scroll. Effects and decoration stay behind sections, never on the header or on forms.
+
+### 9.7 Steps layout
+
+Pending review (Joey asked for the page shells, 2026-10-27). A linear flow of several screens: onboarding, import, checkout. The `steps` shell of a screen recipe. No new tokens.
+
+| Region | Classes | Tokens |
+| --- | --- | --- |
+| Canvas | `flex min-h-dvh flex-col bg-background-sunken` | `color-background-sunken` |
+| Header | brand on the left, one quiet way out (sign out, close) on the right, `px-lg py-md`, `sm:px-2xl` | `spacing-lg`, `spacing-md`, `spacing-2xl` |
+| Step panel | one panel `mx-auto w-full max-w-2xl rounded-page border border-border bg-background-page px-lg py-2xl`, `sm:px-3xl sm:py-3xl`, `gap-3xl` | `color-background-page`, `color-border`, `radius-page`, `spacing-3xl` |
+| Progress | Stepper at the top of the panel, `size="sm"`, inside a `nav` | |
+| Step body | the step's heading and fields | |
+| Actions | Back (secondary) on the left, Next (primary) on the right, in the panel's last row | |
+
+One step on screen at a time. Moving between steps keeps the panel in place and moves focus to the step heading.
 
 ## 10. Typography
 
