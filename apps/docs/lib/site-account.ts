@@ -13,14 +13,15 @@ const browserFetch: Fetcher = (input, init) => fetch(input, init)
 
 export async function loadProAccount(fetcher: Fetcher = browserFetch): Promise<ProAccount> {
   try {
-    const session = await fetcher(PRO_SESSION_URL, read)
+    // Ask for the session and access together, so the header waits for one round trip instead of two.
+    const [session, access] = await Promise.all([fetcher(PRO_SESSION_URL, read), loadAccess(fetcher)])
     if (!session.ok) return { status: "off" }
     const body = (await session.json()) as {
       user?: { email?: unknown }
     } | null
     const email = typeof body?.user?.email === "string" ? body.user.email : ""
     if (!email) return { status: "signed-out" }
-    return { status: "signed-in", email, access: await loadAccess(fetcher) }
+    return { status: "signed-in", email, access }
   } catch {
     return { status: "off" }
   }

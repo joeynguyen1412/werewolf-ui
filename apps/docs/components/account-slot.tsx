@@ -2,9 +2,10 @@
 
 import * as React from "react"
 import { usePathname } from "next/navigation"
-import { IconLayoutDashboard, IconLogout, IconUser, IconUserCircle } from "@tabler/icons-react"
+import { IconCheck, IconLayoutDashboard, IconLogout, IconUser, IconUserCircle } from "@tabler/icons-react"
 
 import { Avatar } from "@/registry/werewolf/ui/avatar"
+import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
 import {
   DropdownMenu,
@@ -14,6 +15,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/registry/werewolf/ui/dropdown-menu"
+import { Skeleton } from "@/registry/werewolf/ui/skeleton"
+import { readAccountHint, writeAccountHint } from "@/lib/account-hint"
 import { format, type Dictionary } from "@/lib/dictionaries"
 import { proPath, type Lang } from "@/lib/i18n"
 import { initials, loadProAccount, signOutOfPro, type ProAccount } from "@/lib/site-account"
@@ -21,11 +24,19 @@ import { proHref, proLoginHref, publicPath } from "@/lib/site-zone"
 
 function useProAccount(enabled: boolean): ProAccount {
   const [account, setAccount] = React.useState<ProAccount>(enabled ? { status: "loading" } : { status: "off" })
+  // Before the first paint after hydration: show the last known account, then let the session check correct it.
+  React.useLayoutEffect(() => {
+    if (!enabled) return
+    const hint = readAccountHint()
+    if (hint) setAccount(hint)
+  }, [enabled])
   React.useEffect(() => {
     if (!enabled) return
     let live = true
     void loadProAccount().then((next) => {
-      if (live) setAccount(next)
+      if (!live) return
+      writeAccountHint(next)
+      setAccount(next)
     })
     return () => {
       live = false
@@ -39,8 +50,13 @@ export function AccountSlot({ lang, enabled, dict }: { lang: Lang; enabled: bool
   const pathname = publicPath(usePathname() ?? "/")
 
   if (account.status === "off") return null
+  // First visit, nothing known yet: an avatar-sized placeholder instead of an empty gap.
   if (account.status === "loading")
-    return <span data-slot="account-slot" aria-hidden="true" className="inline-block h-element-md w-20" />
+    return (
+      <span data-slot="account-slot" aria-hidden="true" className="inline-flex size-element-md items-center justify-center">
+        <Skeleton shape="circular" size="sm" />
+      </span>
+    )
   if (account.status === "signed-out")
     return (
       <Button asChild variant="ghost" size="md">
@@ -66,10 +82,18 @@ export function AccountSlot({ lang, enabled, dict }: { lang: Lang; enabled: bool
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel className="max-w-64">
-          <span className="block truncate" title={account.email}>
+        <DropdownMenuLabel className="flex max-w-72 items-center gap-sm">
+          <span className="min-w-0 flex-1 truncate" title={account.email}>
             {account.email}
           </span>
+          {account.access ? (
+            <Badge variant="success" className="shrink-0">
+              <IconCheck size={12} aria-hidden="true" />
+              {dict.planPro}
+            </Badge>
+          ) : (
+            <Badge className="shrink-0">{dict.planFree}</Badge>
+          )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
@@ -90,7 +114,10 @@ export function AccountSlot({ lang, enabled, dict }: { lang: Lang; enabled: bool
           leadingIcon={<IconLogout size={16} aria-hidden />}
           onSelect={() => {
             void signOutOfPro()
-              .then(() => window.location.reload())
+              .then(() => {
+                writeAccountHint({ status: "signed-out" })
+                window.location.reload()
+              })
               .catch(() => {})
           }}
         >

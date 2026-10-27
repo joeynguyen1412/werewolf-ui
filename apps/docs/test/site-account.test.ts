@@ -60,6 +60,20 @@ describe("Pro account", () => {
     })
   })
 
+  test("session and access are asked for together, in one round trip", async () => {
+    let answer = () => {}
+    const sessionAnswered = new Promise<void>((resolve) => (answer = resolve))
+    const fetcher = vi.fn<Fetcher>(async (url) => {
+      if (url === "/pro/api/access") return json({ access: true })
+      await sessionAnswered
+      return json({ user: { email: "ada@example.com" } })
+    })
+    const result = loadProAccount(fetcher)
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual(["/pro/api/auth/get-session", "/pro/api/access"])
+    answer()
+    expect(await result).toEqual({ status: "signed-in", email: "ada@example.com", access: true })
+  })
+
   test("access errors mean no access, not signed out", async () => {
     const fetcher = vi.fn<Fetcher>(async (url) =>
       url === "/pro/api/access" ? json({ error: "unavailable" }, 503) : json({ user: { email: "ada@example.com" } }),
