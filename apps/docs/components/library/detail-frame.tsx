@@ -54,6 +54,7 @@ export function DetailFrame({
   const cardRef = React.useRef<HTMLDivElement>(null)
   const previousRef = React.useRef<HTMLAnchorElement>(null)
   const nextRef = React.useRef<HTMLAnchorElement>(null)
+  const closeRef = React.useRef<HTMLAnchorElement>(null)
   const keyboard = React.useRef(false)
 
   React.useLayoutEffect(() => {
@@ -99,7 +100,13 @@ export function DetailFrame({
 
   return (
     <>
-      <div className="px-sm pt-sm pb-[calc(var(--size-element-xl)+var(--spacing-4xl)+var(--spacing-safe-bottom))] md:px-[calc(var(--size-element-xl)+var(--spacing-2xl))] md:pt-md">
+      {/* A press on the canvas around the page card closes it, as the close button does. */}
+      <div
+        className="px-sm pt-sm pb-[calc(var(--size-element-xl)+var(--spacing-4xl)+var(--spacing-safe-bottom))] md:px-[calc(var(--size-element-xl)+var(--spacing-2xl))] md:pt-md"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeRef.current?.click()
+        }}
+      >
         <div
           ref={cardRef}
           data-slot="page-card"
@@ -110,7 +117,7 @@ export function DetailFrame({
             {actions}
             <FavoriteButton entry={favorite} saveLabel={saveLabel} removeLabel={removeLabel} />
             <Button asChild variant="secondary" size="md" iconOnly aria-label={closeLabel}>
-              <Link href={closeHref} scroll={false} onClick={onClose}>
+              <Link ref={closeRef} href={closeHref} scroll={false} onClick={onClose}>
                 <IconX size={16} aria-hidden />
               </Link>
             </Button>

@@ -14,6 +14,7 @@ import {
 } from "@/registry/werewolf/ui/sidebar"
 import { isActive, type NavGroup } from "@/lib/nav"
 import { LinkPending, NavPendingContent } from "@/components/nav-pending"
+import { CanvasPanel } from "@/components/canvas-panel"
 
 // The docs pages' sidebar and content panel, laid out like a Pro app screen: the sidebar sits on the gray canvas
 // with the header, and the page is one panel on bg-background-page lifted off it (globals.css, data-canvas). The components library (/components) has no sidebar: its groups are the
@@ -54,13 +55,10 @@ export function DocsShell({
             footer={footer}
           />
         </div>
-        <div
-          data-canvas=""
-          className="min-w-0 flex-1 bg-background-page pl-safe-left pr-safe-right [--ring-offset-color:var(--color-background-page)] md:mb-sm md:me-sm md:rounded-page md:border md:border-border md:pl-0"
-        >
+        <CanvasPanel className="min-w-0 flex-1 pl-safe-left pr-safe-right md:me-sm md:pl-0">
           <div className="flex justify-end px-md pt-md md:px-xl">{copyPage}</div>
           <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
-        </div>
+        </CanvasPanel>
       </div>
     </SidebarProvider>
   )

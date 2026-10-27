@@ -9,6 +9,7 @@ import * as React from "react"
 import Link from "next/link"
 import { IconArrowRight } from "@tabler/icons-react"
 
+import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
 import { format, getDictionary } from "@/lib/dictionaries"
 import { renderJsx } from "@/lib/jsx-lite"
@@ -31,7 +32,7 @@ function keepPage(event: React.MouseEvent) {
   if ((event.target as Element).closest("a[href]")) event.preventDefault()
 }
 
-function CardPreview({ name, lang, showAgain }: { name: string; lang: Lang; showAgain: string }) {
+function CardPreview({ name, lang, showAgain, fill }: { name: string; lang: Lang; showAgain: string; fill: boolean }) {
   const example = useExampleValues(true, lang)
   const spec = SPECS[name]
   if (!spec || !hasPreview(name)) return null
@@ -48,7 +49,12 @@ function CardPreview({ name, lang, showAgain }: { name: string; lang: Lang; show
     <FitStage
       data-preview=""
       onClickCapture={keepPage}
-      className="order-1 h-64 shrink-0 border-b border-border bg-background-page p-lg [&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-full [&_[data-slot=toast-viewport]]:max-w-panel-md [&_[data-slot=toast-viewport]]:p-0"
+      className={cn(
+        "order-1 h-64 shrink-0 border-b",
+        // In the two rows of the wide library the stage takes the room the card has left over its footer.
+        fill && "md:h-auto md:min-h-0 md:flex-1 md:shrink",
+        "border-border bg-background-page p-lg [&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-full [&_[data-slot=toast-viewport]]:max-w-panel-md [&_[data-slot=toast-viewport]]:p-0",
+      )}
     >
       {/* A closing toast stays in the tree so it can animate out; the button joins it. */}
       {(name !== "alert" || example.alertVisible) && renderJsx(tree, { components: scopeComponents, values: example.values })}
@@ -65,18 +71,24 @@ function CardPreview({ name, lang, showAgain }: { name: string; lang: Lang; show
 const CONTROLS =
   'a, button, input, select, textarea, label, summary, [contenteditable="true"], [role="button"], [role="checkbox"], [role="combobox"], [role="option"], [role="radio"], [role="slider"], [role="switch"], [role="tab"], [role="menuitem"]'
 
-function ComponentCard({
+export function ComponentCard({
   name,
   title,
   description,
   lang,
   showAgain,
+  className = "md:w-80 md:shrink-0",
+  fill = false,
 }: {
   name: string
   title: string
   description: string
   lang: Lang
   showAgain: string
+  /** The list item's sizing: a fixed width in the sideways row, the grid's cell elsewhere. */
+  className?: string
+  /** Fill the height the row gives it: the stage grows or shrinks, the footer keeps its size (md up). */
+  fill?: boolean
 }) {
   const id = React.useId()
   const dict = getDictionary(lang)
@@ -98,7 +110,7 @@ function ComponentCard({
     linkRef.current?.click()
   }
   return (
-    <li className="md:w-80 md:shrink-0">
+    <li className={className}>
       {/* The footer comes first in the DOM, so the component's name is read before its controls; order-1 on the stage
           draws the preview on top. */}
       <article
@@ -108,7 +120,7 @@ function ComponentCard({
         onClick={onCardClick}
         className="relative isolate flex h-full cursor-pointer flex-col overflow-hidden rounded-container border border-border bg-background-surface transition-control duration-fast ease-standard hover:shadow-med"
       >
-        <div className="relative order-2 flex flex-1 flex-col gap-xs p-lg transition-control duration-fast ease-standard hover:overlay-hover">
+        <div className={cn("relative order-2 flex flex-1 flex-col gap-xs p-lg", fill && "md:flex-none", "transition-control duration-fast ease-standard hover:overlay-hover")}>
           <h3 id={id} className="flex items-center justify-between gap-sm text-sm font-medium text-text-primary">
             <Link ref={linkRef} href={componentHref(name, lang)} onClick={onOpen} className="rounded-element outline-hidden focus-visible:focus-ring">
               {title}
@@ -118,7 +130,7 @@ function ComponentCard({
           {/* Two lines are always reserved, so every footer, and so every card, has the same height. */}
           <p className="line-clamp-2 min-h-[2lh] text-sm text-text-secondary">{summary}</p>
         </div>
-        <CardPreview name={name} lang={lang} showAgain={showAgain} />
+        <CardPreview name={name} lang={lang} showAgain={showAgain} fill={fill} />
         <FavoriteButton
           entry={{ id: `component:${name}`, kind: "component", title, description: summary, path: `/components/${name}` }}
           saveLabel={format(dict.library.save, { name: title })}
@@ -189,7 +201,8 @@ export function ComponentCards({
             className="flex scroll-mt-[calc(var(--site-header-height,4rem)+var(--spacing-md))] flex-col gap-md md:shrink-0 md:flex-row md:gap-lg"
           >
             <GroupCard group={group} label={dict.groups[group]} count={format(dict.library.groupCount, { count: items.length })} headingId={`group-${slug}-title`} />
-            <ul className="grid grid-cols-1 gap-md sm:grid-cols-2 md:flex md:gap-lg">
+            {/* Two rows from md up, filled down then across, so the row is half as long. */}
+            <ul className="grid grid-cols-1 gap-md sm:grid-cols-2 md:auto-cols-max md:grid-flow-col md:grid-cols-none md:grid-rows-2 md:gap-lg">
               {items.map((c) => (
                 <ComponentCard
                   key={c.name}
@@ -198,6 +211,7 @@ export function ComponentCards({
                   description={descriptions?.[c.name] ?? c.description}
                   lang={lang}
                   showAgain={dict.index.showAgain}
+                  fill
                 />
               ))}
             </ul>
