@@ -4,6 +4,8 @@ type Env = Record<string, string | undefined>
 
 export const PRO_EFFECTS_CSS = "/pro/effects.css"
 export const PRO_EFFECTS_JS = "/pro/effects.js"
+// Pro motion for the homepage (Motion bundled in), from the Pro zone. Elements opt in with data-pro-motion.
+export const PRO_MOTION_JS = "/pro/motion.js"
 export const PRO_SESSION_URL = "/pro/api/auth/get-session"
 export const PRO_ACCESS_URL = "/pro/api/access"
 export const PRO_SIGN_OUT_URL = "/pro/api/auth/sign-out"

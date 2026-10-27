@@ -141,6 +141,7 @@ export function HeroSpecimen({ copy }: { copy: HomeCopy["specimen"] }) {
   return (
     <div
       data-slot="hero-specimen"
+      data-pro-motion="parallax"
       aria-hidden="true"
       inert
       className="relative flex w-full min-w-0 flex-col gap-xl rounded-container bg-specimen-grid p-lg md:p-xl"

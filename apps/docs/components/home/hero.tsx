@@ -47,12 +47,12 @@ export function Hero({ lang, copy, floor = false }: { lang: Lang; copy: HomeCopy
             </p>
             <div style={step(2)} className={cn("flex flex-wrap gap-md", LOAD_REVEAL_ITEM)}>
               <Button asChild size="lg" variant="glossy">
-                <Link href={localePath(lang, "/docs/installation")} data-glow="">
+                <Link href={localePath(lang, "/docs/installation")} data-glow="" data-pro-motion="magnetic">
                   {copy.primary}
                 </Link>
               </Button>
               <Button asChild size="lg" variant="secondary">
-                <Link href={localePath(lang, "/components")}>{copy.secondary}</Link>
+                <Link href={localePath(lang, "/components")} data-pro-motion="magnetic">{copy.secondary}</Link>
               </Button>
             </div>
           </div>

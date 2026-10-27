@@ -87,6 +87,7 @@ export function InsideBento({ lang, copy }: { lang: Lang; copy: HomeCopy["inside
           key={card.id}
           data-spotlight=""
           data-track-spotlight=""
+          data-pro-motion="lift"
           data-cell={card.id}
           className={cn(
             // Each feature is its own framed cell. Inside it the demos are plain fills, never a second framed box.
