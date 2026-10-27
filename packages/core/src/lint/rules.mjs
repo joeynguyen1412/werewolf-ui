@@ -2,7 +2,9 @@ import { colorNamespaces } from '@werewolf-ui/tokens/tailwind';
 import { splitCandidate, compare } from './utilities.mjs';
 import { rankSuggestions, uniqueTypo, colorSuggestions, parseColor } from './suggest.mjs';
 
-export const RULE_CODES = Object.freeze(['WW_COLOR_LITERAL', 'WW_TOKEN_UNKNOWN', 'WW_TOKEN_PROPERTY', 'WW_CLASS_REMOVED', 'WW_SPACING', 'WW_OPACITY', 'WW_DARK_VARIANT', 'WW_SIZE', 'WW_SOLID_PAIR']);
+export const RULE_CODES = Object.freeze(['WW_COLOR_LITERAL', 'WW_TOKEN_UNKNOWN', 'WW_TOKEN_PROPERTY', 'WW_CLASS_REMOVED', 'WW_SPACING', 'WW_OPACITY', 'WW_DARK_VARIANT', 'WW_SIZE', 'WW_SOLID_PAIR', 'WW_VIEWPORT_HEIGHT', 'WW_PLACEHOLDER']);
+const VIEWPORT_HEIGHT = /\d(?:\.\d+)?vh\b/;
+const HEIGHT_PROPERTY = /^(?:(?:min-|max-)?height|(?:min-|max-)?block-size)$/;
 const PUBLIC_PREFIX = /^(?:color-|radius-|size-|spacing-|line-height-|font-(?:size|weight|family)-|shadow-|blur-|saturate-|opacity-|duration-|ease-|scale-|border-width(?:$|-)|outline-(?:width|offset)-|heading-\d+-|body-)/;
 const SPACING_CLASS = /^(-?)(p[xysetrbl]?|m[xysetrbl]?|gap(?:-[xy])?|space-[xy])-(.+)$/;
 const SPACING_PROPERTY = /^(?:padding|margin)(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?$|^(?:column-|row-)?gap$/;
@@ -149,6 +151,10 @@ function declarationRules(site, file, utilities) {
     const exact = choices.filter(name => utilities.theme.modes.dark[name] === value.trim());
     diagnostics.push(report(site, file, 'WW_SPACING', `Use spacing tokens for ${property}.`, rankSuggestions(value, choices).map(n => `var(--${n})`), exact.length === 1 ? `var(--${exact[0]})` : null));
   }
+  if (HEIGHT_PROPERTY.test(property) && VIEWPORT_HEIGHT.test(value)) {
+    const replacement = /^\s*100vh\s*$/.test(value) ? '100dvh' : null;
+    diagnostics.push(report(site, file, 'WW_VIEWPORT_HEIGHT', 'Use dynamic viewport units (dvh): vh ignores mobile browser bars and cuts off the bottom of the page.', ['100dvh'], replacement));
+  }
   if (property === 'opacity' && !RESET.has(value) && !/^(?:0(?:\.0+)?|1(?:\.0+)?|0%|100%)$/.test(value) && !variables.some(name => utilities.names.has(name) && name.startsWith('opacity-'))) {
     diagnostics.push(report(site, file, 'WW_OPACITY', 'Use a role opacity token; text uses semantic text colors.', (compatible ?? []).map(n => `var(--${n})`)));
   }
@@ -205,7 +211,14 @@ function classRules(site, file, utilities) {
   if ((base.startsWith('opacity-') && !/^(?:opacity-0|opacity-100)$/.test(base) && !meta) || (COLOR_UTILITY.test(base) && base.includes('/') && !fontSize)) {
     diagnostics.push(report(site, file, 'WW_OPACITY', 'Use role opacity tokens, without color alpha modifiers.', suggest()));
   }
+  const screenHeight = /^(-?)((?:min-|max-)?h)-screen$/.exec(base);
+  if (screenHeight) {
+    diagnostics.push(report(site, file, 'WW_VIEWPORT_HEIGHT', 'Use dynamic viewport units: h-screen is 100vh, which ignores mobile browser bars.', [replacementClass(site.value, `${screenHeight[2]}-dvh`)], replacementClass(site.value, `${screenHeight[2]}-dvh`)));
+  }
   const arbitrary = arbitraryValue(base, utilities);
+  if (arbitrary && /^(?:min|max)-h$/.test(arbitrary.root ?? '') && VIEWPORT_HEIGHT.test(arbitrary.value)) {
+    diagnostics.push(report(site, file, 'WW_VIEWPORT_HEIGHT', 'Use dynamic viewport units (dvh): vh ignores mobile browser bars and cuts off the bottom of the page.', [replacementClass(site.value, `${arbitrary.root}-dvh`)]));
+  }
   if (arbitrary && !spacing) {
     const property = arbitrary.property ?? arbitraryProperty(arbitrary.root, arbitrary.value, arbitrary.type);
     if (property) diagnostics.push(...declarationRules({ ...site, property, value: arbitrary.value, editOffsets: null }, file, utilities));

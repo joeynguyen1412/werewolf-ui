@@ -40,6 +40,20 @@ const cases = [
   ['WW_SIZE', jsx('md:h-element-lg')],
   ['WW_SOLID_PAIR', jsx('bg-accent text-text-primary')],
   ['WW_SOLID_PAIR', jsx('bg-danger text-icon-primary')],
+  ['WW_VIEWPORT_HEIGHT', jsx('h-screen')],
+  ['WW_VIEWPORT_HEIGHT', jsx('md:min-h-screen')],
+  ['WW_VIEWPORT_HEIGHT', jsx('h-[100vh]')],
+  ['WW_VIEWPORT_HEIGHT', jsx('min-h-[calc(100vh-4rem)]')],
+  ['WW_VIEWPORT_HEIGHT', '.x { min-height: 100vh; }', 'x.css'],
+  ['WW_VIEWPORT_HEIGHT', 'export const App = () => <div style={{ height: "100vh" }} />;'],
+  ['WW_PLACEHOLDER', 'export const App = () => <p>Lorem ipsum dolor sit amet</p>;'],
+  ['WW_PLACEHOLDER', 'export const App = () => <h1>Your headline here</h1>;'],
+  ['WW_PLACEHOLDER', 'export const App = () => <p>TODO: write the pitch</p>;'],
+  ['WW_PLACEHOLDER', 'export const App = () => <img alt="FIXME" src="/a.png" />;'],
+  ['WW_PLACEHOLDER', 'export const App = () => <a href="#">Docs</a>;'],
+  ['WW_PLACEHOLDER', 'export const App = () => <a href={""}>Docs</a>;'],
+  ['WW_PLACEHOLDER', 'export const App = () => <img alt="Team" src="" />;'],
+  ['WW_PLACEHOLDER', 'export const rows = [{ name: "Acme", note: "Lorem ipsum" }];', 'src/data.ts'],
 ];
 for (const [code, content, path] of cases) test(`${code}: ${content}`, async () => {
   const result = await run(content, path);
@@ -60,6 +74,10 @@ const valid = [
   '.x { border: 1px solid transparent; fill: currentColor; stroke: none; color: inherit; padding: 0; opacity: 1; width: 16px; --app-color: red; background-image: url(icon.svg#fff); }',
   '.x { color: var(--app-text); padding: var(--spacing-md); font-size: var(--font-size-md); border-color: var(--color-border); }',
   'const text = "#fff dark:bg-red-500"; export const App = () => <a href="#fff">#fff</a>;',
+  jsx('h-dvh min-h-dvh max-h-svh h-[calc(100dvh-var(--spacing-lg))] min-h-[50dvh]'),
+  '.x { min-height: 100dvh; height: 100svh; }',
+  '// TODO: wire the API\nexport const App = () => <a href="#pricing" title="Pricing">Pricing <span>{/* FIXME later */}</span></a>;',
+  'const kind = "TODO"; export const App = ({ todo }) => <Badge variant="TODO" data-state={kind}>Tasks to do</Badge>;',
 ];
 for (const content of valid) test(`permitted: ${content}`, async () => {
   assert.deepEqual((await run(content, content.startsWith('.x') ? 'x.css' : 'x.tsx')).diagnostics, []);
@@ -267,4 +285,24 @@ test('line-height tokens retain unknown-token and property checks', async () => 
   }
   assert.deepEqual((await run('.x { line-height: var(--line-height-sm); }', 'x.css')).diagnostics, []);
   assert.deepEqual((await run(jsx('text-sm leading-sm'))).diagnostics, []);
+});
+
+test('h-screen gets an exact dynamic unit fix that keeps variants', async () => {
+  for (const [value, replacement] of [['h-screen', 'h-dvh'], ['md:min-h-screen', 'md:min-h-dvh'], ['max-h-screen!', 'max-h-dvh!']]) {
+    const [d] = (await run(jsx(value))).diagnostics;
+    assert.equal(d.code, 'WW_VIEWPORT_HEIGHT');
+    assert.equal(d.fix?.replacement, replacement);
+  }
+  const [css] = (await run('.x { height: 100vh; }', 'x.css')).diagnostics;
+  assert.equal(css.fix?.replacement, '100dvh');
+  assert.equal((await run(jsx('h-[100vh]'))).diagnostics.filter(d => d.code === 'WW_VIEWPORT_HEIGHT').length, 1);
+});
+test('placeholder copy points at the text and can be switched off with the rules option', async () => {
+  const content = 'export const App = () => <p>Lorem ipsum</p>;';
+  const [d] = (await run(content)).diagnostics;
+  assert.equal(d.code, 'WW_PLACEHOLDER');
+  assert.equal(content.slice(d.offsets.start, d.offsets.end), 'Lorem ipsum');
+  assert.equal(d.fix, null);
+  assert.deepEqual((await run(content, 'src/App.tsx', { rules: ['WW_SPACING'] })).diagnostics, []);
+  assert.deepEqual((await run('.x { content: "Lorem ipsum"; }', 'x.css')).diagnostics, []);
 });

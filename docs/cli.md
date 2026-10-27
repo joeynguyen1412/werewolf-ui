@@ -265,6 +265,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_OPACITY` | lint error | A color with alpha, or an opacity outside the role tokens. |
 | `WW_OPEN` | 0 (warning) | The docs URL could not be opened in a browser. Open it yourself. |
 | `WW_PARSE` | lint error | A source file cannot be parsed. Its styles were not checked. |
+| `WW_PLACEHOLDER` | lint error | Copy that was never written: lorem ipsum or "your text here" in any string, TODO or FIXME in text the page shows, and `href="#"`, `href=""` or `src=""`. Comments are not read. |
 | `WW_PATH` | 2 | A path is absolute, escapes the project, crosses a symlink or changed its target. |
 | `WW_PLATFORM` | 2 | `--platform` is not `web`, `ios` or `android`. |
 | `WW_PROJECT_ALIAS` | 2 | Compiler aliases are missing, ambiguous or disagree with `werewolf.json`. |
@@ -287,6 +288,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_TOKEN_PROPERTY` | lint error | A real token used for a property it does not supply. |
 | `WW_TOKEN_UNKNOWN` | lint error | A token name that does not exist. |
 | `WW_TRUNCATED` | 1 (lint) | The diagnostic limit was reached; rerun on fewer files. |
+| `WW_VIEWPORT_HEIGHT` | lint error | A page height in `vh` (`h-screen`, `min-h-screen`, `100vh`). Use `dvh` (`h-dvh`, `min-h-dvh`) so mobile browser bars do not cut off the bottom of the page; `h-screen` has an exact fix. |
 | `WW_WRITE` | 1 | A file transaction failed. Retained backup paths are listed if rollback was incomplete. |
 | `WW_WRITE_PLAN` | 2 | `--overwrite` names a path this command does not manage, or an internal write plan is invalid. |
 

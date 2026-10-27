@@ -1489,6 +1489,15 @@ Joey asked for the group avatar to show its members as round avatars that overla
 - A gate every screen passes before it is listed: what the free core already enforces, eight new automatic checks (placeholder copy, dynamic viewport units, server render without a DOM, stable render output, nothing hidden until scroll, recipe matches code, one label per action, both modes and both pointers) and a review checklist. Checks 1, 2 and 4 are proposed as public lint rules; the rest run in `werewolf-pro` CI.
 - Open (Joey): the shell list, the recipe fields and where the schema lives, which checks become public lint rules, a dependency ceiling for screens, and whether the illustrative data and hero items also go into the free design skill.
 
+## 2026-10-27: Pro screen shells, recipes and gate (Joey decided; first build pending review)
+
+- Joey asked for a review of the 2026-10-26 proposal, then for the work, settling two items himself: the reviewer decides the recipe questions, and the illustrative data and hero rules stay in Pro ("free has the components, that is enough"). Full text: [proposals/pro-screen-gate.md](proposals/pro-screen-gate.md#decisions-joey-2026-10-27).
+- **Shells:** five page shells, `sidebar`, `topbar`, `focus`, `steps`, `marketing`. `split` and `state` were in the proposed list but are arrangements inside a shell, so they are the two `layout` values of a recipe. `topbar` has no screen yet. Both lists are closed; adding to them is Joey's call and a schema change.
+- **Layout tables:** DESIGN.md 9.5 Focus, 9.6 Marketing and 9.7 Steps, written from the Pro screens that already use them (sign-in, landing hero, onboarding). No new tokens.
+- **Recipe:** one JSON recipe per library screen, not per registry item, validated by the new [components/screen-recipe.schema.json](../components/screen-recipe.schema.json). It points to the existing Markdown guide for prose and the starter prompt instead of repeating them; dependency counts are computed, never written.
+- **Public lint:** two new rule codes, `WW_PLACEHOLDER` (filler text, a TODO or FIXME shown as page text, links and images that point nowhere) and `WW_VIEWPORT_HEIGHT` (`h-screen` and `vh` heights; `h-screen` gets an exact `h-dvh` fix). Lint now has eleven rule codes. Stable render output is checked in Pro CI instead: a static rule cannot tell render code from an event handler.
+- **Screen dependency ceiling:** the heaviest screen when the check lands, only moving down, like the component ceiling: 18 npm packages (`settings`) and 31 registry items (`records`), totals with everything they pull. Enforced in `werewolf-pro`.
+
 ## 2026-10-26: Logo (Joey asked; pending review)
 
 Joey asked for a Logo component for the places that show other products' marks: AI agents, Google, social networks, common tools and country flags. One new registry component with a draft spec, EN and VI docs pages and regression tests. No token, seed or dependency change.
