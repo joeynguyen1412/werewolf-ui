@@ -1428,13 +1428,17 @@ const TEMPLATES: Record<string, Template> = {
   },
   logo: {
     // mark picks a product or, for a two-letter code, a country; the spec's name and country props are hidden in the panel.
-    content: [choice("mark", ["github", "claude", "google", "figma", "discord", "vn", "us", "jp"], "claude")],
+    // The Variants section sets name or country itself (one copy per value), so those win over mark; reading only mark
+    // made every name and every country render the default mark.
+    content: [choice("mark", ["werewolf", "github", "claude", "google", "figma", "discord", "vn", "us", "jp"], "werewolf")],
     build: (spec, v) => {
-      const mark = String(v.mark || "claude")
-      const isFlag = mark.length === 2
+      const country = typeof v.country === "string" && v.country ? v.country : undefined
+      const name = typeof v.name === "string" && v.name ? v.name : undefined
+      const mark = String(country ?? name ?? (v.mark || "werewolf"))
+      const isFlag = country !== undefined || (name === undefined && mark.length === 2)
       return [el("Logo", {
-        ...(isFlag ? { country: mark } : { name: mark }),
-        ...propAttrs(spec, v, ["name", "country", isFlag ? "colored" : "shape"]),
+        ...(isFlag ? { country: mark } : mark === "werewolf" ? {} : { name: mark }),
+        ...propAttrs(spec, v, ["name", "country", ...(isFlag ? ["colored"] : [])]),
       })]
     },
   },

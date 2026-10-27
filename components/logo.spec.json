@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "logo",
   "title": "Logo",
-  "description": "The mark of another product or the flag of a country, at icon sizes: AI agents, Google services, social networks, developer tools and flags. A brand mark is one outline in the brand's own color, or in the icon color with colored={false}; a flag keeps its own colors. Use it for sign-in options, integration lists, connected accounts and language or region pickers; for your own product's mark, use an image.",
+  "description": "The Werewolf mark, the mark of another product or the flag of a country, at icon sizes: Werewolf (the default), AI agents, Google services, social networks, developer tools and flags. A brand mark is one outline in the brand's own color, or in the icon color with colored={false}. Gemini, Google, Google Drive, Google Cloud, Google Meet, Chrome, Instagram and Zalo use their official full-color icon instead, and the one-color outline with colored={false}; the Werewolf mark and a flag keep their own colors. Every flag is a 4:3 rectangle with the same 1px border and corner radius. Use it for sign-in options, integration lists, connected accounts and region pickers.",
   "status": "draft",
   "element": "span",
   "a11y": {
@@ -17,12 +17,13 @@
   },
   "anatomy": {
     "root": "The span that sets the size and carries the name for screen readers. On a flag it draws the 1px border and the corners.",
-    "mark": "A brand: the outline, drawn in the icon color or the brand color. A flag: the 4:3 flag, cropped to the middle for square and circle."
+    "mark": "A brand: the outline, drawn in the icon color or the brand color. Werewolf: the dot-matrix wolf head on its black tile. A flag: the whole 4:3 flag, never cropped."
   },
   "props": {
     "name": {
       "type": "enum",
       "values": [
+        "werewolf",
         "anthropic",
         "claude",
         "gemini",
@@ -103,7 +104,8 @@
         "vite",
         "firefox"
       ],
-      "description": "A product: github, claude, google and so on. Use name or country, not both."
+      "description": "A product: werewolf (the default), github, claude, google and so on. Use name or country, not both.",
+      "default": "werewolf"
     },
     "country": {
       "type": "enum",
@@ -195,16 +197,6 @@
       "default": true,
       "description": "For a brand: show its own color. Brands that are black stay in the icon color. Set colored={false} to draw it in the icon color."
     },
-    "shape": {
-      "type": "enum",
-      "values": [
-        "rectangle",
-        "square",
-        "circle"
-      ],
-      "default": "rectangle",
-      "description": "For a flag: rectangle keeps the 4:3 flag; square and circle crop it to the middle."
-    },
     "label": {
       "type": "string",
       "description": "Names the mark for screen readers, such as GitHub. Without it the mark is hidden from them."
@@ -223,15 +215,6 @@
       }
     },
     "variants": {
-      "shape": {
-        "rectangle": {},
-        "square": {},
-        "circle": {
-          "root": {
-            "border-radius": "radius-full"
-          }
-        }
-      },
       "size": {
         "sm": {},
         "md": {},
@@ -244,7 +227,7 @@
     "do": [
       "Write the product or country name next to the mark, or pass label.",
       "Use the same size and the same look (all in their own colors, or all in the icon color with colored={false}) for the marks in one list.",
-      "Use shape circle for a language or region picker that sits beside avatars."
+      "Show every flag as it is: a 4:3 rectangle with the same border and corner, never cropped to a square or circle."
     ],
     "dont": [
       "Do not recolor a flag, and do not tint a brand with a color that is not its own.",
@@ -253,6 +236,11 @@
     ]
   },
   "examples": [
+    {
+      "title": "Werewolf",
+      "description": "With no name, Logo shows the Werewolf mark in its own colors.",
+      "code": "<div className=\"flex items-center gap-lg\"><Logo label=\"Werewolf\" size=\"lg\" /><Logo name=\"werewolf\" label=\"Werewolf\" size=\"xl\" /></div>"
+    },
     {
       "title": "In brand colors",
       "description": "Each brand shows its own color. Black brands stay in the icon color.",
@@ -265,8 +253,8 @@
     },
     {
       "title": "Flags",
-      "description": "A flag keeps its own colors. Rectangle, square and circle.",
-      "code": "<div className=\"flex items-center gap-lg\"><Logo country=\"vn\" label=\"Vietnam\" size=\"lg\" /><Logo country=\"us\" label=\"United States\" size=\"lg\" shape=\"square\" /><Logo country=\"jp\" label=\"Japan\" size=\"lg\" shape=\"circle\" /><Logo country=\"fr\" label=\"France\" size=\"lg\" shape=\"circle\" /></div>"
+      "description": "A flag keeps its own colors. Every flag is the same 4:3 rectangle with the same border and corner.",
+      "code": "<div className=\"flex items-center gap-lg\"><Logo country=\"vn\" label=\"Vietnam\" size=\"lg\" /><Logo country=\"us\" label=\"United States\" size=\"lg\" /><Logo country=\"jp\" label=\"Japan\" size=\"lg\" /><Logo country=\"fr\" label=\"France\" size=\"lg\" /></div>"
     },
     {
       "title": "Sign-in options",

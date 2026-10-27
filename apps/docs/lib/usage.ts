@@ -437,7 +437,7 @@ export const usage: Record<string, Usage> = {
       "Show a country in a region or currency picker, or beside a phone number or an address.",
     ],
     whenNot: [
-      "Your own product's mark. Use an Image.",
+      "Your own product's mark, other than Werewolf. Use an Image.",
       "A person or a team. Use Avatar.",
       "A generic action icon. Use an icon from the icon set.",
       "A language. A flag names a country, not a language; write the language's name.",
