@@ -2,19 +2,24 @@
 
 import * as React from "react"
 
-import { PRO_EFFECTS_CSS, PRO_EFFECTS_JS } from "@/lib/site-zone"
+import { PRO_EFFECTS_CSS, PRO_EFFECTS_JS, PRO_MOTION_JS } from "@/lib/site-zone"
 
 type EffectsModule = { trackSpotlight?: (element: HTMLElement) => (() => void) | void }
+type MotionModule = { enhanceHome?: (root: ParentNode) => (() => void) | void }
 
-// The layout loads the stylesheet on every page (the site footer uses the aurora); the homepage adds the spotlight.
+// The layout loads the stylesheet on every page (the site footer uses the aurora); the homepage adds the spotlight
+// and, with `motion`, the Pro motion module, which moves the elements marked data-pro-motion. Motion is a Pro
+// privilege: without the zone those elements stay still and keep their free CSS reveal.
 export function ProEffects({
   enabled,
   stylesheet = true,
   spotlight = true,
+  motion = false,
 }: {
   enabled: boolean
   stylesheet?: boolean
   spotlight?: boolean
+  motion?: boolean
 }) {
   React.useEffect(() => {
     if (!enabled) return
@@ -42,11 +47,20 @@ export function ProEffects({
         })
         .catch(() => {})
     }
+    if (motion && !still) {
+      import(/* required by the bundler */ /* webpackIgnore: true */ /* turbopackIgnore: true */ PRO_MOTION_JS)
+        .then((mod: MotionModule) => {
+          if (!live || typeof mod.enhanceHome !== "function") return
+          const stop = mod.enhanceHome(document)
+          if (typeof stop === "function") stops.push(stop)
+        })
+        .catch(() => {})
+    }
     return () => {
       live = false
       stops.forEach((stop) => stop())
       link?.remove()
     }
-  }, [enabled, stylesheet, spotlight])
+  }, [enabled, stylesheet, spotlight, motion])
   return null
 }

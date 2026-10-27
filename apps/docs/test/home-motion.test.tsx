@@ -8,6 +8,9 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { ProEffects } from "@/components/home/zone-effects"
 import { ProEffectsPreload } from "@/components/home/zone-effects-preload"
 import { Reveal } from "@/components/home/reveal"
+import { Hero } from "@/components/home/hero"
+import { homeCopy } from "@/lib/docs/home"
+import { PRO_MOTION_JS } from "@/lib/site-zone"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -102,5 +105,14 @@ describe("home motion", () => {
     const markup = renderToStaticMarkup(<ProEffectsPreload enabled />)
     expect(preload).toHaveBeenCalledWith("/pro/effects.css", { as: "style" })
     expect(markup.replace(/<link [^>]*rel="preload"[^>]*\/>/g, "")).toBe("")
+  })
+
+  test("Pro motion is a zone feature: without the zone nothing loads, and the homepage marks what moves", async () => {
+    await act(async () => root.render(<ProEffects enabled={false} motion />))
+    expect(document.head.querySelector('[data-slot="pro-effects"]')).toBeNull()
+    expect(PRO_MOTION_JS).toBe("/pro/motion.js")
+    const hero = renderToStaticMarkup(<Hero lang="en" copy={homeCopy("en")} floor={false} />)
+    expect(hero.match(/data-pro-motion="magnetic"/g)).toHaveLength(2)
+    expect(hero).toContain('data-pro-motion="parallax"')
   })
 })

@@ -83,7 +83,7 @@ export function HomePage({
   const inline = (text: string) => <Inline text={text} lang={lang} tokenNames={tokenNames} />
   return (
     <main className="flex flex-col pl-safe-left pr-safe-right">
-      <ProEffects enabled={proZone} stylesheet={false} />
+      <ProEffects enabled={proZone} stylesheet={false} motion />
       <Hero lang={lang} copy={c} floor={proZone} />
 
       {worksWithEnabled() && <p className="px-md py-lg text-center text-sm text-text-secondary">{c.worksWith}</p>}
@@ -143,7 +143,7 @@ export function HomePage({
           </h2>
           <div {...revealItem(1)}>
             <Button asChild size="lg" variant="glossy">
-              <Link href={localePath(lang, "/docs/installation")} data-glow="">
+              <Link href={localePath(lang, "/docs/installation")} data-glow="" data-pro-motion="magnetic">
                 {c.banner.cta}
               </Link>
             </Button>
