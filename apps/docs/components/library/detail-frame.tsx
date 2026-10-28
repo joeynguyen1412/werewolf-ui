@@ -7,9 +7,17 @@ import { IconChevronLeft, IconChevronRight, IconX } from "@tabler/icons-react"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
 import { FavoriteButton } from "@/components/library/favorite-button"
+import { PanelFrame } from "@/components/panel-frame"
 import { GroupNav, type GroupNavItem } from "@/components/library/group-nav"
 import { playEntrance, settleGhostOnto, transit, visibleRect } from "@/lib/card-motion"
 import type { Favorite } from "@/lib/favorites"
+
+// The card keeps the room its page gives it above (pt-sm, md:pt-md) from the site header, and the same room from the
+// screen's bottom.
+const canvasGaps = (card: HTMLElement) => {
+  const gap = card.parentElement ? Number.parseFloat(getComputedStyle(card.parentElement).paddingTop) || 0 : 0
+  return { top: gap, bottom: gap }
+}
 
 type Neighbour = { href: string; title: string; label: string } | null
 
@@ -69,9 +77,10 @@ export function DetailFrame({
     const update = () => {
       frame = 0
       const header = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--site-header-height")) || 0
-      setStuck(card.getBoundingClientRect().top < header - 1)
+      const edge = header + canvasGaps(card).bottom
+      setStuck(card.getBoundingClientRect().top < edge - 1)
       // Inside the card the bar is part of the header: sticky parts (On this page) and anchor targets clear both.
-      if (bodyRef.current && barRef.current) bodyRef.current.style.setProperty("--site-header-height", `${header + barRef.current.offsetHeight}px`)
+      if (bodyRef.current && barRef.current) bodyRef.current.style.setProperty("--site-header-height", `${edge + barRef.current.offsetHeight}px`)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -149,8 +158,8 @@ export function DetailFrame({
             data-slot="page-card-bar"
             data-stuck={stuck ? "" : undefined}
             className={cn(
-              "group/bar sticky top-(--site-header-height) z-sticky -mx-lg -mt-lg flex items-center gap-sm rounded-t-page border-b border-transparent bg-background-page px-lg py-md",
-              "transition-[border-color] duration-fast ease-standard data-stuck:rounded-none data-stuck:border-border md:-mx-2xl md:-mt-2xl md:px-2xl",
+              "group/bar sticky top-[calc(var(--site-header-height,4rem)+var(--spacing-sm))] z-sticky -mx-lg -mt-lg flex items-center gap-sm rounded-t-page border-b border-transparent bg-background-page px-lg py-md",
+              "transition-[border-color] duration-fast ease-standard data-stuck:border-border md:top-[calc(var(--site-header-height,4rem)+var(--spacing-md))] md:-mx-2xl md:-mt-2xl md:px-2xl",
             )}
           >
             <p
@@ -170,6 +179,8 @@ export function DetailFrame({
           <div ref={bodyRef} className="flex flex-1 flex-col gap-xl">
             {children}
           </div>
+          {/* The card's edge and corners stay in the screen, the canvas showing around them, while the page scrolls. */}
+          <PanelFrame panelRef={cardRef} gaps={canvasGaps} />
         </div>
       </div>
       {previous && (

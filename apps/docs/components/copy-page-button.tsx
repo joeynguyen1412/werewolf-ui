@@ -14,10 +14,13 @@ import { markdownPath, parsePathname } from "@/lib/i18n"
 export function CopyPageButton({
   label,
   copiedLabel,
+  size = "sm",
   className,
 }: {
   label: string
   copiedLabel: string
+  /** md beside the md buttons of a detail card's bar. */
+  size?: "sm" | "md"
   className?: string
 }) {
   const { lang, path } = parsePathname(usePathname() ?? "/")
@@ -44,7 +47,7 @@ export function CopyPageButton({
     <Button
       type="button"
       variant="secondary"
-      size="sm"
+      size={size}
       onClick={() => void copy().catch(() => {})}
       className={className}
     >
