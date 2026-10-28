@@ -19,6 +19,8 @@ export type Favorite = {
   description: string
   /** Path without the language prefix: "/components/button" or "/pro/screens/activity". */
   path: string
+  /** A Pro item's category ("Dashboard"), shown on its card. */
+  category?: string
   savedAt: number
 }
 
@@ -35,6 +37,7 @@ function isFavorite(value: unknown): value is Favorite {
     typeof entry.description === "string" &&
     typeof entry.path === "string" &&
     entry.path.startsWith("/") &&
+    (entry.category === undefined || typeof entry.category === "string") &&
     typeof entry.savedAt === "number"
   )
 }

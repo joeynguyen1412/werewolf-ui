@@ -22,6 +22,9 @@ const wideClassName = [
   "md:block max-md:[&_[data-slot=bottom-nav-list]]:max-w-none",
   "md:[&_[data-slot=bottom-nav-list]]:w-fit md:[&_[data-slot=bottom-nav-list]]:max-w-full",
   "md:[&_[data-slot=bottom-nav-list]>li]:flex-none md:[&_[data-slot=bottom-nav-item]]:px-md",
+  // The component's sliding indicator assumes items of equal width, which these are not, so the selected item
+  // paints its own fill from md up.
+  "md:[&_[data-slot=bottom-nav-indicator]]:hidden md:[&_li[data-active]>[data-slot=bottom-nav-item]]:bg-accent-muted",
 ].join(" ")
 // A phone bar with more items than fit with their names shows icons only; the names stay for screen readers.
 const iconsOnlyClassName = "max-sm:[&_[data-slot=bottom-nav-label]]:sr-only"

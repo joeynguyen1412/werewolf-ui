@@ -131,6 +131,8 @@ export function LibraryRow({
   const onFocus = (event: React.FocusEvent) => {
     const track = trackRef.current
     if (!wide || !track) return
+    // Only a keyboard focus: a press already shows the card it lands on, and moving the row under it would jump.
+    if (!(event.target as HTMLElement).matches(":focus-visible")) return
     const card = (event.target as HTMLElement).closest<HTMLElement>("li, [data-group-card]")
     if (!card) return
     const x = Math.min(Math.max(window.scrollY - offsetOf(), 0), maxX)
@@ -179,13 +181,18 @@ export function LibraryRow({
         ref={outerRef}
         data-slot="library-row"
         data-canvas=""
-        className="relative bg-background-page [--ring-offset-color:var(--color-background-page)] md:mx-sm md:mb-sm md:rounded-page md:border md:border-border"
+        className="relative md:mx-sm"
         style={{ height }}
       >
+        {/* The panel is the sticky screen itself, so its whole edge stays in view while the row moves. It clips rather
+            than hides its overflow: a clipped box is no scroll container, so focusing a card can never scroll it. */}
         <div
           ref={stickyRef}
           onFocus={onFocus}
-          className="flex flex-col gap-xl md:sticky md:top-(--site-header-height) md:h-[calc(100dvh-var(--site-header-height,4rem))] md:gap-lg md:overflow-hidden"
+          className={cn(
+            "flex flex-col gap-xl bg-background-page [--ring-offset-color:var(--color-background-page)]",
+            "md:sticky md:top-(--site-header-height) md:h-[calc(100dvh-var(--site-header-height,4rem)-var(--spacing-sm))] md:gap-lg md:overflow-clip md:rounded-page md:border md:border-border",
+          )}
         >
           <div className="flex flex-col gap-md px-md pt-xl md:px-xl md:pt-lg">
             {header}
@@ -197,7 +204,7 @@ export function LibraryRow({
               />
             </span>
           </div>
-          <div className="md:flex md:min-h-0 md:flex-1 md:items-center md:pb-[calc(var(--size-element-xl)+var(--spacing-3xl))]">
+          <div className="md:flex md:min-h-0 md:flex-1 md:pb-[calc(var(--size-element-xl)+var(--spacing-2xl))]">
             <div
               ref={trackRef}
               className={cn(
