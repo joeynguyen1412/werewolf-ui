@@ -18,6 +18,9 @@ describe("what's in the box", () => {
     const titles = [...html.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map((m) => m[1])
     expect(titles).toEqual(["Tokens", "Components", "CLI", "Agent rules", "MCP", "Bilingual docs"])
     expect(html.match(/data-spotlight=""/g)).toHaveLength(6)
+    // Hidden until hover: every cell fades its spotlight layer in only on hover.
+    expect(html.match(/after:opacity-0/g)).toHaveLength(6)
+    expect(html.match(/hover:after:opacity-100/g)).toHaveLength(6)
     expect(html.match(/data-track-spotlight=""/g)).toHaveLength(6)
   })
 

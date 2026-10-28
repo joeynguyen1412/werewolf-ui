@@ -813,7 +813,7 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Still open (added to Open above): the Designer's sign-off on type scale, spacing, focus ring, blur and light shadows. Not part of this review and still pending: `docs/component-backlog.md` (which still names Phosphor), the shipped skill as a whole, and `components.json`.
 - Labels updated: AGENTS.md (intro, repo map, rules and status rows), DESIGN.md (only the focus ring keeps "pending review"), the skill's dark-shadow and gloss notes, `docs/foundations/color.md` and `packages/tokens/README.md`.
 
-## 2026-10-14: consumer matrix only at release (Joey; pending review)
+## 2026-10-14: consumer matrix only at release (Joey; merged)
 
 - CI for #143 does not start: GitHub refuses every job. The repository is private and the account is on GitHub Free, whose Actions allowance (2,000 Linux minutes a month, shown as $12.00 of included usage) is used up; with no payment method on file, further usage is blocked until the next billing cycle. 32 CI runs plus 3 Publish runs since 2026-10-13 used it. Billing itself is Joey's to decide.
 - Cost measured on CI run 38431737995, with billed minutes rounded up per job and GitHub's listed rates of $0.006 per Linux minute and $0.010 per Windows minute: `test` 5 + 9 and the five Linux consumer jobs 3 + 3 + 2 + 2 + 2 minutes (26, about $0.16), the two Windows consumer jobs 9 + 9 minutes (about $0.18). About $0.34 per run, more than half of it Windows, so the $12 allowance covers about 35 such runs.
@@ -823,54 +823,54 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - A first draft scoped the matrix by changed paths (docs none, content Linux, runtime Linux and Windows); Joey's later message asked for release-only, so it was dropped before commit.
 - `publish-workflow.test.mjs` now also asserts that `platforms` uses the reusable workflow with read-only access, that `consumers.yml` lists the seven layouts and holds no token, that every action in both release workflows is SHA-pinned, that `stage` needs `platforms`, and that `ci.yml` runs no consumer job while building docs once. The new assertions failed before the workflow change; removing `platforms` from `stage` fails the test.
 
-## 2026-10-14: CLI is the primary docs installation path (Joey; pending review)
+## 2026-10-14: CLI is the primary docs installation path (Joey; merged)
 
 - Joey approves updating all existing docs-site installation guidance after the CLI alpha publication. The primary flow is `npx werewolf-ui init`, then `npx werewolf-ui add <component>`. Initialization installs token CSS, its import and agent rules; manual CSS import instructions belong to the alternative registry flow.
 - The homepage, Installation, Design skill and every component page describe the available CLI and MCP features in English and Vietnamese. Component HTML, Markdown and Copy page use the same installation guidance. The Installation page includes theme, lint, platform token export, command help and the pinned MCP process entry.
 - Public registry endpoints stay available. Registry installation remains a secondary option on Installation, with manual theme and agent-rule setup. Existing section anchors are retained where possible. The CLI alpha supports Node 20+, React 19 and Tailwind CSS v4 in the documented Next.js and Vite app layouts; APIs remain draft.
 - No dependency, CLI runtime, public token, seed, color math, threshold or component API changes. The implementation plan is [CLI installation across the docs site](plans/2026-10-14-docs-cli-installation.md).
 
-## 2026-10-14: compact Kbd with UI type (Joey; pending review)
+## 2026-10-14: compact Kbd with UI type (Joey; merged)
 
 - Joey requests a smaller Kbd and the normal UI font. The old hint renders at 29.5px in medium and 28px in small, from its line height, block padding and border. Its mono type and wider medium padding make it compete with the action label.
 - Kbd uses Geist (`font-family-sans`) and 12px text in both sizes. Small is 16px tall, medium is 20px tall; each has the same minimum width, horizontal `spacing-xs` padding and no block padding. Longer labels grow horizontally. Static shortcut hints use the numeric size scale, like Badge, and do not need a touch target.
 - The fill is `color-background-surface`, with `color-text-secondary` and the existing neutral border. KbdGroup keeps its spacing. Native semantics, readable symbol names, refs, attributes and the `sm`/`md` API stay the same.
 - CommandShortcut inherits the compact appearance through Kbd. Both draft specs and DESIGN.md describe the new type and bindings. This supersedes the mono shortcut rule in the original component design. No dependency, public token, seed, color math or threshold changes.
 
-## 2026-10-14: Calendar today outline (Joey; pending review)
+## 2026-10-14: Calendar today outline (Joey; merged)
 
 - Joey requests a clearer today marker, with an outline instead of an underline below the number. The day button draws a rounded `border-width` outline in its current text color. Every day reserves a transparent border, so the marker does not change the grid size.
 - The same marker applies in single and range modes, including DatePicker. It follows the inherited on-accent or on-muted text color when today is selected or in a range, and disabled text when today cannot be picked. It adds no fill. Keyboard focus keeps its separate outer focus ring.
 - The draft Calendar spec documents the outline and binds its width to the existing token. The existing today regression check covers both modes and preserves selection and focus behavior. No dependency, public token, seed, color math, threshold or component API changes.
 
-## 2026-10-14: compact component previews and focused picker playgrounds (Joey; local implementation, pending review)
+## 2026-10-14: compact component previews and focused picker playgrounds (Joey; merged)
 
 - Joey requests compact popup previews, current Kbd hints in DropdownMenu, visible Toggle and ToggleGroup icon examples, and fewer technical picker controls. The shared demo sizes itself from its active panel; mounted inactive code no longer reserves height. Popups retain portals rather than requiring room inside a preview. A low-height viewport check also bounds Combobox's floating surface and list to the available space, keeping every option scrollable.
 - DropdownMenuShortcut renders the existing compact small Kbd. Toggle and ToggleGroup demonstrate named icon-only and icon-with-text content, single/multiple selection and disabled states. No Kbd redesign is repeated.
 - ColorPicker keeps seven useful controls and keeps hex entry enabled. DatePicker keeps four useful controls, derives locale/week start and range labels from the page language, and uses an automatic placeholder when the text control is blank. Hidden settings remain public APIs and in Props tables. The exact audit is [Component documentation preview review](reviews/2026-10-14-component-doc-previews.md).
 - Joey explicitly withholds PR creation until requested. The work remains local and unmerged. No public token, seed, threshold or external dependency changes.
 
-## 2026-10-14: no nested scrolling in documentation previews (Joey; local implementation, pending review)
+## 2026-10-14: no nested scrolling in documentation previews (Joey; merged)
 
 - Joey requests that mobile previews never introduce scrollbars inside the displayed components. The shared variant wrapper keeps overflow visible, preserving focus rings and touch hit areas. Demo padding follows layout width with existing spacing tokens.
 - Documentation examples and copied code use a shared responsive adapter: tab rows and toggle groups wrap, images and skeletons cap their widths, table content wraps with dense token padding. No rows, columns or values are removed, and no scrollbar-hiding rule is added. The public component APIs remain unchanged.
 - The 45 component pages are checked in English and Vietnamese at 320px and 375px. All 262 active preview panels in each run have zero nested scrolling and no page-width overflow. Code panels and portaled popup lists retain their existing behavior outside the displayed preview content.
 - This extends the local preview work above. No PR is created until Joey requests it. The verification record is [Component documentation preview review](reviews/2026-10-14-component-doc-previews.md#follow-up-no-nested-scrolling-in-mobile-previews).
 
-## 2026-10-14: Command renders supplied shortcut hints once (Joey; local implementation, pending review)
+## 2026-10-14: Command renders supplied shortcut hints once (Joey; merged)
 
 - Joey reports that Kbd in the Command preview looks wrong. The preview supplies a CommandShortcut node, while CommandOption also wraps it in CommandShortcut. This nests two keycaps and duplicates their padding and borders.
 - Command keeps the end-of-row alignment in a neutral wrapper. Text and number hints get one small CommandShortcut; supplied hint nodes or key groups render directly with their names, refs and formatting preserved. The shortcut remains excluded from search matching. No Kbd design or public API changes.
 - Regression tests cover text, a named supplied shortcut with a ref, and a composed key group. The two composed cases fail before the fix. After it, the targeted suite passes 39 tests and the full suite passes 3,637, with 45 skipped. Docs typecheck/build and CLI catalog build pass. Browser checks confirm a single 16px Geist keycap at desktop and 375px, with search and Enter selection working.
 - This remains local with the other documentation fixes; no PR, merge or publication is created.
 
-## 2026-10-14: prepare the component-preview draft PR (Joey; pending review)
+## 2026-10-14: prepare the component-preview draft PR (Joey; merged)
 
 - Joey requests a PR for the local component-preview fixes, superseding the earlier hold on PR creation. The PR remains draft for Chief of Staff review; agents do not merge it.
 - Pre-PR review identifies overlapping transparent touch targets on wrapped tab rows. Documentation Tabs and ToggleGroup examples use token-based row gaps so adjacent row centers are at least `size-target-min` apart. Control heights stay unchanged.
 - The Vietnamese DatePicker playground uses the calendar package's extended locale, including navigation and today/selected accessible labels. Rendered previews and copied JSX use the same import. No new package or public API is added.
 
-## 2026-10-14: component motion pass (Joey; pending review)
+## 2026-10-14: component motion pass (Joey; merged)
 
 - Joey asked for an audit of every registry component's motion (switching Tabs was instant) and approved the full list of fixes and the four calls below in one go.
 - Hover and pressed now fade. An overlay is a gradient layer (`background-image`), and no component listed it in its transition, so every hover and press changed in one step even where the class said `duration-fast`. The overlay color now rides on `--werewolf-overlay`, a registered `<color>` (not inherited, transparent until an `overlay-*` class sets it), which can transition. New utility `transition-control`: one class for an interactive element that transitions `color`, `background-color`, `border-color`, `box-shadow`, `scale` and `--werewolf-overlay`, never `outline-color`, and keeps the overlay layer painted at rest so it also fades out. `duration-*` and `ease-*` classes still apply; alone it is `duration-fast` with `ease-standard`. `gloss-on-*` paints the same overlay layer. Every registry element with an overlay uses it; inputs and links with no overlay keep their listed properties. Menu, select and command options keep their instant highlight: it follows the arrow keys.
@@ -885,46 +885,46 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Press feedback (`motion-safe:active:scale-pressed`) added to Tabs triggers, Checkbox, RadioGroup items, Switch, the Slider thumb, Calendar days and paging buttons, and the small close and remove buttons (Dialog, Sheet, Alert, Toast, Token, Label's info button). Sidebar items stay without it: whether a nav item should shrink is taste, and it was left open.
 - No new token, no dependency, no seed, color math or threshold change. The Tailwind output gains `transition-control`, the seven `animate-exit-*` utilities with their keyframes and the `--werewolf-overlay` property; `cn` knows them, and the golden hashes of `web/tailwind.css` are updated.
 
-## 2026-10-14: optional sidebar panel (Joey; local implementation, pending review)
+## 2026-10-14: optional sidebar panel (Joey; merged)
 
 - Joey requests a second sidebar appearance while preserving the current version, with a placeholder logo and the collapse/expand button together inside the sidebar header. Joey requests dev-server review and explicitly withholds PR creation.
 - Sidebar keeps the default variant and adds `panel`. SidebarBrand composes the logo, workspace name and internal toggle. The panel rail reserves two md control widths plus spacing so both logo and toggle remain visible. On small screens the compact rail opens the existing Sheet; the Sheet's header toggle closes it and returns focus to the original opener.
 - SidebarGroup adds nested destinations using the existing disclosure dependency. Its open state survives sidebar collapse. Rail activation expands the sidebar, or opens the mobile Sheet. Hidden nested destinations leave keyboard navigation; labels remain accessible through tooltips and button names. Existing approved disclosure motion and reduced-motion behavior apply.
 - The docs playground offers both variants and gives the panel a full-width preview with controls underneath. Existing examples remain, with a new brand-header example. The draft spec and registry installation dependency describe the added parts. No public token, seed, color math, threshold or new package is added.
 
-## 2026-10-14: default sidebar uses the internal brand toggle (Joey; local implementation, pending review)
+## 2026-10-14: default sidebar uses the internal brand toggle (Joey; merged)
 
 - Joey requests the same placeholder logo, internal header toggle and "Your content appears here." content area in the default variant. The default playground keeps its flat Workspace and Account navigation; both variants share the app-shell preview and full-width preview layout.
 - SidebarBrand now reserves room for its logo and toggle in either variant, including the mobile opener rail. A branded offcanvas sidebar hides navigation while retaining the brand header for recovery. Sidebars without a brand header keep the previous icon-rail and offcanvas behavior. Mobile sheets use the internal header control for dismissal and restore focus to the opener.
 - The default usage example and draft spec describe the new composition. This remains local for dev-server review, with no PR yet. No token, dependency or seed change.
 
-## 2026-10-14: collapsed sidebar toggle replaces the logo (Joey; local implementation, pending review)
+## 2026-10-14: collapsed sidebar toggle replaces the logo (Joey; merged)
 
 - Joey requests that the collapsed header show the sidebar toggle in place of the square logo. This supersedes the two-control branded rail above, for both default and panel variants.
 - The rail uses one md control width plus spacing-sm on either side. SidebarBrand removes the decorative logo while collapsed and restores it when expanded, including in the mobile Sheet. The toggle stays mounted and aligns with the navigation icons, preserving keyboard focus.
 - The draft spec, plan and regression checks describe the new collapsed state. No token, dependency or seed change. This remains local for dev-server review, with no PR yet.
 
-## 2026-10-14: clickable sidebar button destinations (Joey; local implementation, pending review)
+## 2026-10-14: clickable sidebar button destinations (Joey; merged)
 
 - Joey requests clicking an item to change its active state without any attached links. Default and panel previews, variants and usage examples use button destinations with item values. They never navigate or change the URL.
 - SidebarProvider gains optional value, defaultValue and onValueChange for controlled or uncontrolled selection. SidebarItem gains value and derives its active state from the provider when active is omitted. Explicit active props and existing links retain their behavior. Disabled destinations cannot select; activating the current destination emits no change. Selection survives collapse and mobile dismissal.
 - Every provider owns its selection, so separate examples stay independent. Nested destinations and footer destinations use the same selection. The playground marks active, href and controlled value settings inactive so clicking drives the live selection. The draft spec documents these optional APIs and uses copyable button examples.
 - No token, dependency or seed change. This remains local for dev-server review, with no PR yet.
 
-## 2026-10-14: submenu flyouts on collapsed panels (Joey; local implementation, pending review)
+## 2026-10-14: submenu flyouts on collapsed panels (Joey; merged)
 
 - Joey requests that hovering a collapsed panel item with a submenu opens its destinations beside the sidebar. Collapsed desktop panel groups reuse Popover for an anchored, portaled flyout toward the page. Positioning keeps the menu within the viewport, and existing Popover motion and reduced-motion behavior apply.
 - Hover does not move keyboard focus. A 150ms pointer-crossing grace period lets the pointer reach the flyout; entering it cancels dismissal. Click and keyboard activation provide access without hover. Escape dismisses the flyout. Choosing an enabled destination changes the shared selection and closes the flyout while retaining the collapsed rail.
 - Expanded groups, default rail groups and mobile sheets keep their existing behavior. The registry installation closure adds the existing Popover component. No new package, token or seed change. The draft spec describes the flyout; this remains local for dev-server review, with no PR yet.
 
-## 2026-10-14: prepare the sidebar panel draft PR (Joey; pending review)
+## 2026-10-14: prepare the sidebar panel draft PR (Joey; merged)
 
 - Joey requests a PR for the sidebar changes, superseding the earlier hold on PR creation. The PR remains draft for Chief of Staff review; agents do not merge it.
 - The review scope includes both preview variants, the internal header toggle, logo replacement on collapse, button selection and collapsed panel submenu flyouts. The component spec remains draft.
 - Pre-PR review adds mounted brand registration so extracted header components keep the mobile opener and offcanvas recovery toggle. Keyboard flyout activation explicitly focuses its first enabled destination after the portal mounts, including link destinations. Regression checks reproduce both issues before the fixes.
 - The draft spec marks the brand name required, distinguishes persistent inline disclosure state from transient rail flyouts, and qualifies full offcanvas hiding as applying without a brand header.
 
-## 2026-10-14: four radius levels and the Theme panel (Joey; pending review)
+## 2026-10-14: four radius levels and the Theme panel (Joey; merged)
 
 - Radius has four levels from square to round: `sharp` 2/4/6/8, `default` 4/8/12/16 (level 2, still the default seed), new `round` 6/12/16/20, and `pill` raised to 6/full/20/28 (container 16 to 20, page 24 to 28, item 11 to 15) so every step is at least as round as `round`. Names kept so `0.1.0-alpha.0` seeds still work. `round` equals a `"12px"` seed. The presets live in `packages/tokens/src/radius.mjs`, the one list the build, core, MCP and docs read.
 - `radius-inner` is capped at 6px for every seed: at 8px the 16px Checkbox becomes a circle and reads as a radio button. px seeds above 10px get a smaller `radius-inner` (for example `"12px"`: 8 to 6).
@@ -932,13 +932,13 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Not added: font choice (fonts are fixed), density (removed 2026-10-10), shadow strength (would be a new seed choice), curated combos, a seed.json download.
 - No new public token and no change to the default seed or color math. Consumers on `pill` get rounder cards and dialogs on their next token build.
 
-## 2026-10-15: submenu rail on the icon axis; docs components sidebar uses SidebarGroup (Joey; pending review)
+## 2026-10-15: submenu rail on the icon axis; docs components sidebar uses SidebarGroup (Joey; merged)
 
 - Joey requests the group submenu rail to line up with the trigger icon and reports the focused item losing its ring corners. The rail moves from the list edge (13px) to the icon's center axis (18px, px-sm plus half the 20px navigation icon) with a ::before on the list, and the list gains end padding so the clipping disclosure content keeps every focus ring whole.
 - The nested labels line up with the trigger label (md + lg + the item's own sm). No new token or dependency; the only off-scale value is half a md step, expressed as calc(var(--spacing-md)/2) in the rail position.
 - The docs components sidebar replaces its local collapsible markup with the registry SidebarGroup per category: the category icon at the navigation size, the current page's group held open, registry collapse motion, and keyboard handling shared with the component. Guides keep flat SidebarSections. Nav data carries the canonical category key so the docs map icons without crossing the server/client boundary.
 
-## 2026-10-15: foundation type, spacing, focus, glass and light elevation (Joey; pending review)
+## 2026-10-15: foundation type, spacing, focus, glass and light elevation (Joey; merged)
 
 - Joey approves the type size/line-height pairs: xs 12/16, sm 14/20, md 16/24, lg 18/28 and xl 20/28px. Heading 3 is 20/28, heading 2 is 24/32, heading 1 is 32/40, and body stays 14/20. The small text size is now 14px. The existing size names shift: existing body-size uses move to sm, existing 16px uses to md, and existing 18px uses to lg. Every affected registry and docs use is recorded in the [type migration audit](reviews/2026-10-15-foundation-type-audit.md). Historical entries remain unchanged.
 - New public tokens: `line-height-xs/sm/md/lg/xl` and `line-height-input`, paired with their font sizes in the text utilities and available as `leading-*`; `spacing-2xs` at 2px and `spacing-5xl` at 96px. Existing spacing steps stay 4/8/12/16/24/32/48/64px. The existing `body-leading` and `heading-*-leading` values become dimensions on the 4px grid. Native line heights export as points and sp. No public token is removed or renamed.
@@ -948,13 +948,13 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Only `SHADOW_DROP.light` changes: low is `0 1px 2px #0000000f, 0 1px 3px #0000001a`; med is `0 2px 4px #0000000f, 0 8px 16px #0000001a`; high is `0 4px 8px #00000014, 0 24px 48px #00000029`. Dark drop and edge values stay unchanged. Output snapshots are updated for these approved foundation changes. The source linter recognizes the new line-height namespace and validates both unknown names and property compatibility.
 - DESIGN.md, the composition skill, draft component specs, and the English and Vietnamese token pages describe these values. [Visual evidence](evidence/foundations-2026-10-15/README.md) compares type, focus, blur and light shadows with the base revision. No new dependency, seed choice or default seed change. Implementation remains pending Chief of Staff review in a draft PR.
 
-## 2026-10-15: finite corners for multiline fields in pill themes (Joey; pending review)
+## 2026-10-15: finite corners for multiline fields in pill themes (Joey; merged)
 
 - Joey reports that Textarea and Tokenizer become fully rounded in the pill preset. Both field boxes use `radius-element`, which is 9999px in that preset, so their multiline content crowds the curved edges.
 - Textarea and the wrapping Tokenizer box use the existing `radius-container` role: sharp 6px, default 12px, round 16px and pill 20px. Single-line Input keeps `radius-element`; Tokenizer's individual Tokens keep `radius-full`. No public token, preset value or component API changes.
 - Draft specs and DESIGN.md describe the different field-box radius. Regression checks cover every control size, preserve Input's radius contract and keep Tokenizer's inner pills round. Browser checks cover all four presets, typing, token addition and removal. The fix joins draft PR #156 with before/after screenshots.
 
-## 2026-10-15: build wave corrections (Joey; pending review)
+## 2026-10-15: build wave corrections (Joey; merged)
 
 - Wave 1 drops header `collapsible`: Sidebar `collapsible` and the Sidebar brand header already cover collapsing, and no other header was named.
 - Navbar has no Menubar mode. A menubar (`role="menubar"`) is an application menu; Navbar is site navigation with links.
@@ -965,13 +965,13 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - TypingIndicator is part of MessageList with `role="status"`, not a Spinner variant.
 - Docs only. No token, dependency or component change.
 
-## 2026-10-15: chart series 1 is not red; VI radius labels (Joey; pending review)
+## 2026-10-15: chart series 1 is not red; VI radius labels (Joey; merged)
 
 - Chart series 1 is never red: it is the color of every single-series chart, and red reads as danger there. The generator (`packages/tokens/src/theme.mjs`, `CHART_NOT_FIRST`) tries every other start hue for the greedy max-min order and keeps the one with the best floor over the first 4 series. Series 1 must also reach WCAG 3:1 on `color-background-page` and `color-background-surface` in both modes (Designer review, 15/10). Yellow is 2.90:1 on the light surface, so the generator moves the first passing hue of the same first-4 set to the front. The new order is blue, yellow, red, teal, green, orange, purple, pink. The first 4 are the same hues as before, so the floor stays dE00 11.42 (OKLCH) and series 5-8 are unchanged. Tests check that series 1 is not red and reads 3:1 on the surfaces for every sample accent. This supersedes the order in the 2026-10-04 chart entry; the earlier entry is kept as history.
 - Token change: `tokens/chart-palette.json` order only. No token added, renamed or removed; DESIGN.md and `packages/tokens/README.md` updated in the same PR. Consumers get the new order on their next token build.
 - Theme panel radius labels in Vietnamese become Vuông, Mặc định, Mạnh, Tròn (sharp, default, round, pill). English labels and the values are unchanged.
 
-## 2026-10-15: Wave 1 draft specs and spec schema extension (Joey; pending review)
+## 2026-10-15: Wave 1 draft specs and spec schema extension (Joey; merged)
 
 - Seven draft specs for Wave 1 live in `components/drafts/`: NumberInput, Stepper, Rating, ScrollArea, HoverCard, ContextMenu, BottomNav. The registry build and the docs pages read only `components/*.spec.json` and require a registry component for each, so a draft moves up when its component lands. `apps/docs/test/specs.test.ts` runs every spec check on the drafts too and checks they stay draft and outside the registry.
 - The spec schema gains a prop `type` `object` and an optional `tsType` string for the exact TypeScript type (an object, an array, a union or a signature), and the states `read-only` and `current` (`current` uses `data-current:`). `read-only` has no global class variant, because CSS `:read-only` matches any element that cannot be edited: NumberInput's `input` part (a native input) uses `read-only:`, every other part reads `data-read-only`, which the root sets (NumberInput and Rating `stateAttributes`). Docs show `tsType` in place of `type`. DatePicker `value` and `defaultValue` are now `Date | DateRange`.
@@ -984,7 +984,7 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Sheet spec gains `swipeToDismiss` (default true, side bottom only): close past 25 percent of the height or 80px, or at 0.5 px/ms; otherwise snap back. Spec only; the registry code does not implement it yet.
 - No token added. Safe area, z-index and panel width tokens are a later PR (Designer memo).
 
-## 2026-10-15: Wave 1 foundation tokens: z-index, safe area, panel widths (Joey; pending review)
+## 2026-10-15: Wave 1 foundation tokens: z-index, safe area, panel widths (Joey; merged)
 
 - Source: the approved Wave 1 token memo (`docs/proposals/token-memo-wave1.md`, decisions 2 to 6).
 - z-index, six steps 10 apart: `z-index-base` 0, `z-index-sticky` 10, `z-index-overlay` 20 (scrim and content of Dialog, AlertDialog, Sheet), `z-index-popover` 30 (Popover, DropdownMenu, Select, HoverCard, ContextMenu), `z-index-toast` 40, `z-index-tooltip` 50 (Tooltip and the focused skip link). No `raised`, `dropdown`, `modal` or `skip-link` step. Classes `z-sticky` ... `z-tooltip`. `z-index-` joins the property prefixes (DESIGN.md 12). Registry components and the docs header, sidebar bar and skip link use them; `apps/docs/test/registry-classes.test.ts` rejects numeric and arbitrary z-index in the registry. The Tabs indicator keeps `-z-1` as a local exception.
@@ -993,33 +993,33 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Native: safe area and z-index tokens are web only and are filtered out of Swift and Kotlin (`isWebOnly` in `packages/tokens/src/write.mjs`). Panel widths ship to native with the other sizes.
 - Chart aliases (`color-chart-N`, memo decision 1) are not in this PR.
 
-## 2026-10-15: light-mode lightness for teal, orange and green chart solids (Joey; pending review)
+## 2026-10-15: light-mode lightness for teal, orange and green chart solids (Joey; merged)
 
 - Teal, orange and green solids missed WCAG 3:1 on the light surface. `HUES_LIGHT_L` in `packages/tokens/src/theme.mjs` lowers their light-mode OKLCH L: teal 0.65 to 0.6275 (`#009d97`), orange 0.68 to 0.6575 (`#e26a00`), green 0.64 to 0.6225 (`#06a24b`). Dark mode is unchanged. Text, border and soft fill tokens of these hues do not change.
 - `color-success` in light follows green: `#06a24b`, with `#0a0a0a` text at 5.90:1.
 - Known chart hues under 3:1 on the light surface shrink to yellow only.
 - The generated chart order becomes teal, yellow, red, purple, green, orange, blue, pink. First-4 floor dE00 11.78 on OKLCH (purple vs red), 11.74 on the shipped hex. Series 5-8: 5.08 / 4.57 / 1.45 / 4.42 (pink 4.45 on hex). This supersedes the order in the earlier 2026-10-15 chart entry.
 
-## 2026-10-15: stable chart series role aliases (Joey; pending review)
+## 2026-10-15: stable chart series role aliases (Joey; merged)
 
 - Add public `color-chart-1` through `color-chart-8` aliases. Each follows the hue at its position in `tokens/chart-palette.json`; consumers use `chartPalette` to read that order. The aliases keep chart code named by series role when the hue order changes.
 - Keep chart values as aliases of the existing hue solids, as approved in the Wave 1 token memo. No separate chart color solver or new hue values are introduced.
 - JSON emits the role token names and their resolved values. Swift and Kotlin expose matching `colorChart1` through `colorChart8` constants and list the selected role values in `chartPalette`. Tailwind exposes each role as a solid background, fill and stroke color.
 - The portable writer binds the role aliases to the supplied chart order on a cloned alias object, so custom catalog builds keep their own order without mutating input data. Series 1 keeps the 3:1 page and surface checks established with the light chart correction in PR #159.
 
-## 2026-10-15: NumberInput Wave 1 implementation (pending review)
+## 2026-10-15: NumberInput Wave 1 implementation (merged)
 
 - NumberInput moves from its draft spec into `components/number-input.spec.json` with a handwritten registry component and docs page. The editable control remains `type="text"`; locale parsing and formatting use `Intl.NumberFormat`, while the submitted form value is an unformatted number.
 - Arrow keys and the step buttons use `step`; PageUp and PageDown use `largeStep`; Home and End go to configured bounds. Values clamp and round on commit. Invalid input keeps its text visible and does not call `onValueChange`; clearing reports `null`.
 - The component reuses the registry Button for named, non-tab-stop step controls. No token or native platform output changes.
 
-## 2026-10-15: Stepper Wave 1 implementation (pending review)
+## 2026-10-15: Stepper Wave 1 implementation (merged)
 
 - The Stepper spec moves from `components/drafts/` to `components/` with its registry component and docs page. The ordered list marks the current step with `aria-current="step"`; completed steps are named buttons that call `onStepSelect`, and upcoming steps stay out of the tab order.
 - Step state names are included in accessible text. Error status overrides a step's computed visual state while the current index remains identified with `aria-current`.
 - Completed state uses `data-completed` styling, not `aria-checked`, because a flow step is not a checkable control. The spec schema and token binding helper recognize this component state.
 
-## 2026-10-15: restore four Wave 1 component previews (Joey; pending review)
+## 2026-10-15: restore four Wave 1 component previews (Joey; merged)
 
 - Joey reports broken rendering for ContextMenu, HoverCard, BottomNav and ScrollArea on both the component index and detail pages, and requests one draft PR with practical examples and API coverage. All four registry components already exist on main; the missing preview templates leave their cards empty and remove the detail playground entirely.
 - The docs add templates for all four. ContextMenu demonstrates actions, checkbox and radio items, disabled entries, destructive styling and shortcut hints, with visible alternative actions. HoverCard keeps a real link and read-only profile preview, with side, alignment and delay controls. BottomNav demonstrates three to five destinations, counts and local selection. ScrollArea uses enough content to overflow vertical, horizontal and both axes.
@@ -1028,7 +1028,7 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Browser review also reproduces a ScrollArea layout bug: with only max-height, h-full on the viewport resolves to its full content height and the outer box clips it without a scroll range. A minmax(0,1fr) grid track and a min-height-zero viewport keep both fixed-height and max-height regions scrollable. Short content keeps its natural height.
 - No registry API, token, seed or dependency change. Specs remain draft, pending Chief of Staff review.
 
-## 2026-10-15: Stepper redesign: filled indicators, size, icons, vertical alignment (pending review)
+## 2026-10-15: Stepper redesign: filled indicators, size, icons, vertical alignment (merged)
 
 - Indicators lose their outline. They are filled circles in the same roles as Progress: upcoming `color-background-gray` with `color-text-gray`, current and completed `color-accent` with `color-text-on-accent` and `color-icon-on-accent`, error `color-background-danger` with `color-text-danger`. Completed steps keep the check and error steps the warning icon.
 - New `size` prop, `sm`, `md` (default) and `lg`: indicator 24, 32 and 40px, icons 12, 16 and 20px (the indicator sizes a step's own icon too), label `font-size-sm`, `-md` and `-lg`. The default indicator grows from 24 to 32px. Stepper is not a control, so it has no `xl` and does not follow the touch ladder.
@@ -1036,7 +1036,7 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Hover and press on a completed step put the accent overlay on the indicator only, through a new spec part `stepIndicator` (`*:data-[slot=stepper-indicator]:` on the button). The button extends its hit area to `size-target-min` on touch. The indicator is `aria-hidden`; the list gives the position and the label the state.
 - No token changes. The spec's `statusLabels.goBack` type is corrected to `string`, as the component already took.
 
-## 2026-10-16: DataTrend before charts (Joey; implementation pending review)
+## 2026-10-16: DataTrend before charts (Joey; merged)
 
 - Joey requests DataTrend before Chart and approves the full metric block: an optional leading icon, label, current value, upward or downward change and comparison text. The [approved design](specs/2026-10-16-data-trend-design.md) also covers flat changes and compact, default and large value sizes.
 - Joey's follow-up requires tone to follow direction automatically: `up` uses success text, `down` uses danger text and `flat` uses neutral text/icon tokens. The public API and playground have no tone override. This supersedes the initial design's separate tone choice.
@@ -1045,21 +1045,21 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Arrow shape and accessible direction text communicate the same information as the automatic color. There is no independent sentiment, so no extra sentiment label is needed. Tests verify arrow identity, default direction text and the absence of a tone prop or selector.
 - The registry item, draft component spec, docs playground, live index preview, Card and Table examples and behavioral tests are implemented together, pending Chief of Staff review. Grouped heading token bindings map to the existing heading utilities. No public token, default seed, dependency or color math changes.
 
-## 2026-10-16: BottomNav floating capsule and optional labels (Joey; pending review)
+## 2026-10-16: BottomNav floating capsule and optional labels (Joey; merged)
 
 - Joey requests a BottomNav redesign and chooses a floating glass capsule with a pill behind the selected destination. The positioning wrapper stays transparent and adds horizontal safe-area padding; the inner list owns material-thin, radius-full, shadow-med and a spacing-sm gap above the bottom safe area. Empty space around the floating surface lets pointer events reach the page.
 - Each destination has equal width, rounded-full corners and at least size-element-xl height. Navigation icons stay 20px, with an optional filled activeIcon. Existing hover, press, focus, current-route selection and count announcements remain.
 - BottomNav gains showLabels, true by default. False visually hides destination text with sr-only; label remains required and available to assistive technology. This supersedes the draft spec's previous prohibition on icon-only presentation. Count announcements continue through countLabel, including when a custom link uses asChild.
 - The component playground exposes showLabels, and the draft spec includes an icon-only example. No public token, seed, dependency or color math changes. Implementation remains pending Chief of Staff review.
 
-## 2026-10-16: BottomNav motion, filled icons and mobile examples (Joey; pending review)
+## 2026-10-16: BottomNav motion, filled icons and mobile examples (Joey; merged)
 
 - Joey requires a transition when switching destinations, a filled active icon, solid notification counters and independently clickable examples. BottomNav uses one persistent pill that translates between equal-width items over duration-medium with ease-standard. CSS arithmetic follows changes in bar width without measuring pixels. Logical anchoring and direction-aware translation follow right-to-left layouts. Reduced motion switches selection without movement. Native link navigation and route-owned value remain.
 - BottomNavItem now requires activeIcon so each destination supplies its filled appearance. The demos use matching outline and filled pairs at 20px. Inbox uses the mail pair because its previous symbol has no filled variant in the installed icon package.
 - The BottomNav counter is an explicit exception to the soft Badge rule: solid danger with text-on-danger and radius-full, scoped to this component. Standalone Badge variants stay unchanged.
 - The playground puts count after all other controls and disables it when badges are off, retaining its value. Playground and examples share a 393px mobile canvas. The Props panel sits below the canvas; smaller documentation cells scroll the canvas horizontally instead of compressing it. Each example owns its current destination, prevents fragment navigation and prints the same state and handlers in its copied code.
 
-## 2026-10-16: Chart design and dashboard scope (Joey; implementation pending review)
+## 2026-10-16: Chart design and dashboard scope (Joey; merged)
 
 - Joey approves the [Chart design](specs/2026-10-16-chart-design.md) and authorizes implementation: one typed Chart API covering line, area, bar, sparkline, composition, donut, funnel, timeline, cohort and uptime. Seven dashboard examples include their supporting tables; separate table templates remain outside scope.
 - Chart is handwritten with an independent API, native SVG geometry and semantic data views. It consumes color-chart-1 through color-chart-8 in chartPalette order. Area uses token-colored patterns and cohort uses increasing pattern density on neutral surfaces. No sequential lightness scale, arbitrary alpha fill, public token or chart dependency is added.
@@ -1068,7 +1068,7 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Registry, draft spec, docs/playground, original dashboard samples and regression checks are part of the same draft PR. The component spec stays draft and agents do not merge.
 
 
-## 2026-10-16: red is the final chart series (Joey; pending review)
+## 2026-10-16: red is the final chart series (Joey; merged)
 
 - Joey asks to keep red out of the first three chart colors, then explicitly places it last. Reserve red for series 8 and include pink in the greedy pool. The resulting order is orange, blue, green, pink, yellow, teal, purple, red. This supersedes the previous pink-last order.
 - The existing max-min selection produces a first-four CVD floor of dE00 10.13 on OKLCH and 10.18 on the shipped hex. The required threshold stays at 10, and series 1 retains the 3:1 page and surface contrast requirement in both modes. Red and green remain separated. More than four series still require labels or patterns.
@@ -1081,7 +1081,7 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Red remains the final series. Normal lines use quiet continuous strokes; comparison lines keep dashes. Area uses soft opaque fills. More than four series retain distinguishing patterns.
 - SVG marks follow the theme radius; stacked bar joints stay square and the group perimeter rounds. Tooltips stay compact near the inspected mark. Dashboard cards remove repeated titles and use the available width. No drawing or number animation.
 
-## 2026-10-16: White chart point rings and outline-free lines and bars (Joey; pending review)
+## 2026-10-16: White chart point rings and outline-free lines and bars (Joey; merged)
 
 - Joey requests white 2px borders and a light shadow on inspected line points, and removes outlines around data lines and bars. Line and area points retain the series fill; isolated observations use the same treatment. The plot focus frame and inspected values remain available to keyboard users.
 - Add color-border-chart-marker, referencing an internal white value in both themes, for 133 public color tokens per mode. This supersedes the previous backing-contour presentation. Palette order, hue math and contrast/CVD thresholds stay unchanged.
@@ -1109,20 +1109,20 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - No code split is needed for the pre-sale. The public PRs and the private repository start only if the 30-day target is met.
 - Open (Joey): approve or change the split; Pro namespace and key variable name; where free patterns end and Pro blocks begin, including whether wave demo screen code is free or Pro; whether MCP lists Pro items without a key; which free sample blocks ship; activation and seat limits per key.
 
-## 2026-10-18: Pro guard (Engineer, 2026-10-17; pending review)
+## 2026-10-18: Pro guard (Engineer, 2026-10-17; merged)
 
 - Goal: no Pro code reaches `main`, which publishes the CLI under MIT. Blocks every Pro item: this merges before any Pro work starts.
 - `packages/cli/scripts/pro-guard.mjs` scans every tracked file and fails on a path segment `pro`, `pro-*`, `werewolf-pro` or `werewolf-pro-*`, the SPDX identifier `LicenseRef-Werewolf-Pro` (every Pro source file must carry it), the Pro namespace `@werewolf-pro/` (placeholder, change both here and in the guard when Joey names it), a registry or manifest item with `meta.pro` or a `license` other than MIT, and a `components.json` registry named or hosted as Pro. Markdown under `docs/` and at the root is exempt, because proposals, decisions and landing copy describe Pro without shipping it.
 - `packages/cli/test/pro-guard.test.mjs` packs `werewolf-ui`, unpacks the tarball and scans every file with no exemption, then adds a Pro item to the unpacked manifest to prove the scan fails. It runs in `npm test` and the pre-push hook.
 - New workflow **Pro guard** runs automatically on every pull request and push to `main`. This is an exception to the 2026-10-14 rule that CI runs only by hand: it needs no install and runs in seconds. Making it a required check on `main` is a branch protection setting for Joey.
 
-## 2026-10-18: Chart ships chart forms only; dashboard screens move to Pro (Joey; pending review)
+## 2026-10-18: Chart ships chart forms only; dashboard screens move to Pro (Joey; merged)
 
 - Joey asks that the Chart PR (#173) keep only the ten chart forms, their variants and the playground. The seven dashboard screens (activity, audience, business, conversion, assets, delivery, operations) and their copied standalone source leave this repository.
 - The screens move unchanged, apart from consumer import paths, to the private Pro repository as one page block with its illustrative data. This supersedes the 2026-10-16 decision that seven dashboard examples ship with Chart. Chart examples keep original illustrative data.
 - Pro is not decided (it starts only if the pre-sale meets its target), so the screens wait there without a public release.
 
-## 2026-10-18: Chart UI audit fixes (Joey; pending review)
+## 2026-10-18: Chart UI audit fixes (Joey; merged)
 
 Joey asks to fix the high and medium findings of the Chart UI audit in #173 and to record the design changes. These supersede the matching parts of the 2026-10-16 Chart entries.
 
@@ -1137,7 +1137,7 @@ Joey asks to fix the high and medium findings of the Chart UI audit in #173 and 
 - Category labels: vertical bar labels center on their bars, horizontal bars label every row that fits a line of text, and the last label never crowds the previous kept one. Signed vertical bars draw the solid baseline at zero. Shares and conversions show at most one decimal; uptime availability keeps two, so 99.96% never reads as 100%.
 - Composition and donut: the inspected part (hover, touch or keyboard) grows above the others. A composition part stands 4px taller on each side of the track; a donut sector extends 4px outward and draws above its neighbors. The change is immediate, like the other inspection states; the plot keeps that margin so nothing shifts.
 
-## 2026-10-18: Modern chart presentation (Joey; pending review)
+## 2026-10-18: Modern chart presentation (Joey; merged)
 
 Joey finds the chart presentation dated and asks for a cleaner, modern look. Joey chose three changes that supersede earlier chart decisions; the rest follows from them. Palette order, hues, contrast thresholds and tokens are unchanged.
 
@@ -1180,12 +1180,12 @@ Joey finds the chart presentation dated and asks for a cleaner, modern look. Joe
 - OtpInput drops `size="sm"`: a 28px code cell is too small to read and tap. Sizes are `md`, `lg` and `xl`, and the default is `lg` (36px on mouse, 44px on touch).
 - The focus ring draws on the active slot only (the next slot to fill, or the last slot once the code is full), not on every slot. The slot carries `data-active` while the input is focused.
 
-## 2026-10-19: Square uptime cells and an activity calendar (pending review)
+## 2026-10-19: Square uptime cells and an activity calendar (merged)
 
 - Uptime cells are square, 11px, with the theme inner radius and a 3px gap. They no longer stretch across the plot. A cell stays at least 8px. Rows still share one horizontal scroller, and a 44px target picks the period under the pointer.
 - Activity is an eleventh chart form. Columns are weeks and rows are weekdays. Sunday starts the week unless `weekStartsOn` is 1. Zero is an empty neutral cell. Null is unobserved, an empty cell with a dashed edge. Positive values use four strength bands of color-green, and the top band is the solid because no text sits on a cell. The legend reads Less to More. The figure title prefixes the sum of known values. This does not replace uptime.
 
-## 2026-10-19: One source for a component item description (pending review)
+## 2026-10-19: One source for a component item description (merged)
 
 A `registry:ui` item has one English description: the `description` field of `components/<name>.spec.json`.
 
@@ -1207,7 +1207,7 @@ This entry unlocks the description rewrite. For each component it edits two fiel
 - Source: `DEPENDENCY_CEILING` in `packages/core/src/dependency-count.mjs`, checked by `packages/core/test/dependency-count.test.mjs`.
 
 
-## 2026-10-20: Inset app layout (Joey; implementation pending review)
+## 2026-10-20: Inset app layout (Joey; merged)
 
 - Every app screen with a Sidebar uses one layout: the Sidebar on the page canvas, the page content in one inset surface (DESIGN.md 9.4, composition rule 22). Joey asked for it on 2026-10-20.
 - The surface pads 32px (`spacing-2xl`) from md up and `spacing-lg` below md, sits `spacing-sm` from the canvas edges and uses `radius-page` with a border. No new tokens.
@@ -1215,7 +1215,7 @@ This entry unlocks the description rewrite. For each component it edits two fiel
 - The docs site keeps its layout. Pro screens adopt the layout in the Pro repository; the rule lives only in this DESIGN.md.
 - Spec: `docs/specs/2026-10-20-inset-app-layout-design.md`.
 
-## 2026-10-20: Raised form fields and quieter basic controls (Joey; implementation pending review)
+## 2026-10-20: Raised form fields and quieter basic controls (Joey; merged)
 
 - Joey approved the before/after proposal for the basic components on 2026-10-20 (screenshots in PR #205).
 - Vietnamese docs pages pass `requiredText="Bắt buộc"` and `optionalText="Không bắt buộc"` to the labels that show a note, in the preview and in the copied code; Checkbox and Switch take `requiredText` for it.
@@ -1241,7 +1241,7 @@ This entry unlocks the description rewrite. For each component it edits two fiel
 - CLI login (`npx werewolf-ui login`, device flow) keeps the 2026-10-19 schedule. `WEREWOLF_PRO_KEY` stays, for CI, as a token created on the account page; Polar license keys are not used.
 - Support address: support@werewolf-ui.dev.
 
-## 2026-10-21: Homepage redesign and shared site header (Joey; pending review)
+## 2026-10-21: Homepage redesign and shared site header (Joey; merged)
 
 - The homepage follows the 2026-10-16 copy with a hero copy-prompt box, a before and after slider, a bento of live demos, a theme playground, a Pro section, guides, a FAQ and a closing banner. Spec: [docs/specs/2026-10-21-homepage-redesign-design.md](specs/2026-10-21-homepage-redesign-design.md).
 - Principle 6 exception, homepage only: decorative effects are allowed when they come from the Pro zone (`/pro/effects.css`, `/pro/effects.js`) and follow the Pro effects rules. The docs only write the `data-*` attributes. Without `WEREWOLF_PRO_ORIGIN` no effect loads and the page stays complete. Registry components and docs pages keep principle 6.
@@ -1251,7 +1251,7 @@ This entry unlocks the description rewrite. For each component it edits two fiel
 - First visit to `/`: a saved language wins, then a request from Vietnam, then a browser that asks for Vietnamese first; everyone else gets English. Deeper paths keep their language.
 - Account state comes from `/pro/api/auth/get-session` and `/pro/api/access` on the same origin, behind `NEXT_PUBLIC_PRO_ACCOUNTS=1`.
 
-## 2026-10-21: Shared sign-in and aurora site footer (Joey; pending review)
+## 2026-10-21: Shared sign-in and aurora site footer (Joey; merged)
 
 - Docs and Pro share one origin, so they share one sign-in. The header shows Sign in, or the account menu, whenever the Pro zone is connected (`WEREWOLF_PRO_ORIGIN`). `NEXT_PUBLIC_PRO_ACCOUNTS` is no longer read; this replaces the last line of the homepage redesign entry above. Sign in still goes to `/pro/login?next=<current path>`, and a failed session request still hides the slot.
 - The site footer becomes one solid card (`bg-background-surface`, `radius-page`, `shadow-low`) on a tall aurora floor: the tagline large on the left, the Product, Resources and Legal columns, then the preferences row and the logo link. Content is unchanged.
@@ -1264,7 +1264,7 @@ This entry unlocks the description rewrite. For each component it edits two fiel
 - A `type="number"` Input keeps the browser arrows and clears the border WebKit paints around them.
 - A step button disabled at min or max does not put the field in the disabled look. That look follows the `disabled` prop (`data-disabled`). `:has(:disabled)` also matches a step button.
 
-## 2026-10-22: Wave 2 components (Joey asked; pending review)
+## 2026-10-22: Wave 2 components (Joey asked; merged)
 
 Joey asked to build the remaining wave 2 components. Each one has a draft spec, a registry item, EN and VI docs pages with a live preview, and regression tests. No token, seed or dependency change; every component uses existing registry items and Tabler icons.
 
@@ -1281,7 +1281,7 @@ Joey asked to build the remaining wave 2 components. Each one has a draft spec, 
 - `SITE_URL` (`apps/docs/lib/site-url.mjs`) is now `https://www.werewolf-ui.dev`, the one primary domain of the site (docs, registry and `/pro`). Every published `/r/*.json` dependency URL, the `@werewolf` entry in `components.json`, the sitemap, canonical URLs, `/llms.txt` and the CLI `docs` command follow it. This replaces `werewolf-ui.vercel.app` in the 2026-10-08 registry entry.
 - `werewolf-ui.vercel.app` still serves the same deployment, so links and installs that already use it keep working.
 
-## 2026-10-22: Homepage visual direction "Specimen" and a marketing display face (Joey; pending review)
+## 2026-10-22: Homepage visual direction "Specimen" and a marketing display face (Joey; merged)
 
 Joey picked the direction after a visual review of the homepage against other component library sites. Spec: [docs/specs/2026-10-22-homepage-specimen-design.md](specs/2026-10-22-homepage-specimen-design.md).
 
@@ -1292,7 +1292,7 @@ Joey picked the direction after a visual review of the homepage against other co
 - Pro effects stay on the homepage (2026-10-21 rules). The aurora floor is added only when the Pro zone draws it; without it the hero and the closing banner end with their content.
 - Display face: Zalando Sans Expanded (SIL OFL 1.1, Latin and Vietnamese subsets), loaded with `next/font/google`, for the homepage H1, the homepage section titles and the closing banner only. It is a docs site class (`font-display`, with `text-display-1` and `text-display-2`), not a token. Registry components, docs pages and the generated themes keep `font-family-sans` (Geist) and `font-family-mono` (JetBrains Mono). This amends the font rule in AGENTS.md and DESIGN.md 2 and 10.
 
-## 2026-10-23: Wave 4 chat components (Joey asked; pending review)
+## 2026-10-23: Wave 4 chat components (Joey asked; merged)
 
 Joey asked to start the chat components of wave 4. This first set is the conversation core: MessageList, MessageBubble, Composer, AttachmentPreview and ConversationList. Each one has a draft spec, a registry item, EN and VI docs pages with a live preview, and regression tests. No token, seed or dependency change; every component uses existing registry items, Tabler icons and `@radix-ui/react-slot`. CodeBlock, Timeline and the agent primitives follow in a later change; MessageList ships here with the others instead of in its own PR, and can be split out if review wants it.
 
@@ -1306,7 +1306,7 @@ Joey asked to start the chat components of wave 4. This first set is the convers
 - Docs: a new component group, Chat (VI `Trò chuyện`), after Feedback in the sidebar and the components index.
 - Open for review: the neutral bubble (surface with an edge, not sunken); the send icon (paper plane); MessageList without loading older messages at the top (P2) and without a FLIP for new messages; ConversationList without row actions such as mute or archive (P2); Reaction picker still a Popover pattern, not documented yet.
 
-## 2026-10-23: Message actions, delivery states and EmojiPicker (Joey asked; pending review)
+## 2026-10-23: Message actions, delivery states and EmojiPicker (Joey asked; merged)
 
 Joey asked for hover actions on a message (react, reply, pin, forward, select one, select many), every delivery state including seen and failed, and an emoji picker. Two new registry components, EmojiPicker and MessageActions, each with a draft spec, EN and VI docs pages and regression tests; MessageBubble, MessageList and Composer grow. No token, seed or dependency change.
 
@@ -1319,7 +1319,7 @@ Joey asked for hover actions on a message (react, reply, pin, forward, select on
 - Dependency counts stay under the ceiling: MessageActions 6 npm and 7 registry items, MessageList 6 and 7, MessageBubble 5 and 5, EmojiPicker 3 and 3.
 - Open for review: the seen color (accent icon, not a separate status token); toolbar above the bubble rather than beside it; tap to show the toolbar instead of a long press; built-in emoji names in English only; no skin tones; the quick reaction set.
 
-## 2026-10-23: Homepage audit pass (Joey asked; pending review)
+## 2026-10-23: Homepage audit pass (Joey asked; merged)
 
 Joey asked for an audit and redesign of the homepage, with anything that does not hold up removed, no separators between sections and the hero as one floating rounded panel 24px from the viewport edges on desktop. This amends the 2026-10-22 Specimen entry; spec: [docs/specs/2026-10-22-homepage-specimen-design.md](specs/2026-10-22-homepage-specimen-design.md), section "2026-10-23 audit pass".
 
@@ -1332,7 +1332,7 @@ Joey asked for an audit and redesign of the homepage, with anything that does no
 - FAQ: head on the left, questions on the right from `lg`.
 - Not changed, raised for review: the Input rest edge measures 1.42:1 against the surface (the raised field design approved 2026-10-20); the `animate-exit-collapse` keyframes animate height.
 
-## 2026-10-23: Typing in chat, both ways (Joey asked; pending review)
+## 2026-10-23: Typing in chat, both ways (Joey asked; merged)
 
 Joey asked for typing to be covered as fully as the message actions. No token, seed or dependency change; TypingIndicator stays part of MessageList (2026-10-15).
 
@@ -1341,7 +1341,7 @@ Joey asked for typing to be covered as fully as the message actions. No token, s
 - **In the list (ConversationList):** `typing` on a row replaces the last message with three 4px dots pulsing on `duration-loop` and `labels.typing` (`Typing`, VI `Đang soạn tin`), or the string passed (`Minh is typing`), in `color-text-accent`, which is solved for both the surface and the open row's `color-accent-muted`. The dots are hidden from screen readers; the words are part of the row's name. The unread count stays.
 - Open for review: only the first typing person's avatar shows (no stacked avatars); the accent color for the typing line in the list.
 
-## 2026-10-23: GroupAvatar, AvatarStack and secondary typing text (Joey asked; pending review)
+## 2026-10-23: GroupAvatar, AvatarStack and secondary typing text (Joey asked; merged)
 
 Joey asked for a group avatar that is not stacked, secondary text for typing, and stacked avatars when several people type. Two new registry components next to Avatar, each with a draft spec, EN and VI docs pages and regression tests. No token, seed or dependency change.
 
@@ -1350,7 +1350,7 @@ Joey asked for a group avatar that is not stacked, secondary text for typing, an
 - **Typing:** MessageList shows one typing person's avatar in the avatar column, and two or more in an AvatarStack (three at most and `+N`). The typing words beside the dots, and the typing line in ConversationList, use `color-text-secondary` instead of tertiary and accent. This supersedes those two colors in the typing entry above.
 - Open for review: the 2px gap color between GroupAvatar tiles is whatever is behind the circle; the ring of AvatarStack as an arbitrary box-shadow class on the focus gap variable.
 
-## 2026-10-24: CodeBlock (Joey asked; pending review)
+## 2026-10-24: CodeBlock (Joey asked; merged)
 
 Joey asked for a CodeBlock in the registry, separate from the docs site's own code view. One new registry component with a draft spec, EN and VI docs pages and regression tests. No token, seed or dependency change.
 
@@ -1359,7 +1359,7 @@ Joey asked for a CodeBlock in the registry, separate from the docs site's own co
 - Open for review: the scope and colors of the built-in highlighter; info as the highlighted-line color; three sizes with no xl; the variant names; the floating copy button always visible (no hover reveal, since opacity utilities are token-only).
 - **After the design audit (2026-10-24):** a blocked clipboard now says `Couldn't copy` (label `copyFailed`) on the button and in the status region for 2 seconds, with a danger icon, and skips `onCopy`. The `pre` is a `region` named by the header, or by the `region` label (default `Code`). A highlighted line also gets a 2px `color-border-info` bar at its start and sr-only words (label `highlighted`), so color is not the only cue. Line numbers use secondary text (8.15:1 dark, 5.98:1 light on sunken) instead of tertiary. The wrap toggle's on state reuses Toggle's (`bg-accent-muted`, `text-on-muted`, `icon-accent`). Without a header the `pre` takes `pe-3xl` (one button) or `pe-4xl` (two) as its end padding, so the code keeps clear of the floating buttons. Only the `pre` region is named by the header (the figure is not), so the name is read once. The arbitrary `[scrollbar-width:thin]` is gone; the scrollbar follows the page's own scrollbar styles. Open for review: the bar plus fill on highlighted lines, and dropping the thin scrollbar.
 
-## 2026-10-24: Timeline (Joey asked; pending review)
+## 2026-10-24: Timeline (Joey asked; merged)
 
 Joey asked for a Timeline for ordered events, such as the steps of an agent run. One new registry component with a draft spec, EN and VI docs pages and regression tests. No token, seed or dependency change.
 
@@ -1367,7 +1367,7 @@ Joey asked for a Timeline for ordered events, such as the steps of an agent run.
 - Open for review: the default status words; the dot sizes (8, 10, 12px); the connector in gray rather than following the status; time placed after the title in the same row.
 - **After the design audit (2026-10-24):** the header has one fixed layout per orientation. Vertical keeps the time on the title's row (`flex-nowrap`; the title is `min-w-0 flex-1` and wraps, the time is `shrink-0`). Horizontal always puts the time under the title (`flex-col`), so a 128px (sm) column never flips between the two. The connector is a 1px `color-border-strong` line instead of `color-background-gray` (1.11 to 1.23:1, nearly invisible); it is `aria-hidden`, so 3:1 is not required. Time uses secondary text instead of tertiary (tertiary was 3.48 to 4.25:1). A horizontal timeline scrolls inside a `region` (`scrollLabel`, default `Timeline`) with the focus ring. It takes a tab stop (`tabIndex=0`) only while its content overflows (a ResizeObserver watches it), so the keyboard can scroll it and a timeline that fits adds no empty stop. The "use client" directive is at the top, since the module creates React context and the docs server routes import it. Icons are 16px at every size (the 12px sm and 20px lg icons are gone). The marker box and header min heights stay fixed sizes (24, 32, 40px) on purpose, outside the density-driven `size-element-*` scale, since the marker is not a control. The status words are now read after the title and time in the body, so an item with only a time still has its status. Open for review: border-strong for the connector; the time under the title in horizontal.
 
-## 2026-10-24: P2 and P3 props for Input, Button and form invalid (Joey asked; pending review)
+## 2026-10-24: P2 and P3 props for Input, Button and form invalid (Joey asked; merged)
 
 Joey asked for the remaining P2 and P3 rows of the backlog on existing components. No token or seed change; Input now depends on Tabler icons; Input and Button use Tabler `IconLoader2` instead of depending on Spinner, so no component goes over the registry dependency ceiling.
 
@@ -1376,7 +1376,7 @@ Joey asked for the remaining P2 and P3 rows of the backlog on existing component
 - **invalid** on Textarea, Checkbox, Combobox and Tokenizer sets `aria-invalid`.
 - Open for review: all of the above choices; `type` `date`, `time`, `file` stay open (native pickers need a styling review).
 
-## 2026-10-24: FileUpload (Joey asked; pending review)
+## 2026-10-24: FileUpload (Joey asked; merged)
 
 Joey asked for a FileUpload with a dropzone. One new registry component with a draft spec, EN and VI docs pages and regression tests. AttachmentPreview now also exports its type icon picker (`attachmentPreviewIconFor`). No token, seed or dependency change.
 
@@ -1384,7 +1384,7 @@ Joey asked for a FileUpload with a dropzone. One new registry component with a d
 - **After the design audit:** the dropzone rests on `color-border-control` (hover adds the hover overlay instead of a darker edge), and the upload icon is 16px at every size inside a fixed 32, 40 or 48px circle. The dropzone is now a div holding the label and the hint, so the hint is read once as the description; a click on the padding or the hint still opens the picker. Enter on the input calls `click()`, since not every browser opens the picker on Enter. Each file turned down by `accept` or `maxSize` is announced in a hidden `role=status` (`{name}, {error}`). The prompt is one string with a `{browse}` slot (`Drop files here or {browse}`), so translations can move the button. The same rejection picked again is announced again (a trailing no-break space toggles, so the status text changes). The browse span is not a control, so it carries `data-disabled` instead of `aria-disabled` and takes Button's disabled classes. Thumbnail file icons stay 20px, to match AttachmentPreview. `invalid` without `error` is a type error. Progress already holds still under reduced motion (`motion-safe:` on the slide and the indeterminate pulse).
 - Open for review: the info colors while dragging; turned-down files listed as errors rather than only announced; the browse words drawn as a secondary Button inside the label; the default words.
 
-## 2026-10-24: P2 and P3 props for Select, Tabs, Badge and Token (Joey asked; pending review)
+## 2026-10-24: P2 and P3 props for Select, Tabs, Badge and Token (Joey asked; merged)
 
 - Select trigger `leadingIcon` (16px, 20px in xl, aria-hidden) and `invalid` (aria-invalid). Content `position`, `side`, `align` documented only.
 - Tabs `orientation="vertical"`: the list stacks at the start, the underline bar moves to the end edge. `activationMode` documented. A count example uses `Badge size="sm"`.
@@ -1394,7 +1394,7 @@ Joey asked for a FileUpload with a dropzone. One new registry component with a d
 - Badge dot contrast, logged after the design audit: the dot is decorative (aria-hidden, the label carries the meaning), so it is not held to 3:1. Against its soft fill in light mode it is under 3:1 for yellow and warning (2.61), orange (2.87), teal (2.92), green and success (2.93) and pink (2.94); in dark mode every hue is 3.40 or more. Kept as is; a stronger dot would need a token change.
 - Not done: Select item `leadingIcon`/`description` (open question 6) and overflow scroll on the underline tab row (clipping the focus ring needs a design call).
 
-## 2026-10-24: P2 and P3 props for Card, Dialog, AlertDialog and Avatar (Joey asked; pending review)
+## 2026-10-24: P2 and P3 props for Card, Dialog, AlertDialog and Avatar (Joey asked; merged)
 
 Joey asked for the remaining P2 and P3 rows of the backlog on existing components. No token, seed or dependency change.
 
@@ -1404,7 +1404,7 @@ Joey asked for the remaining P2 and P3 rows of the backlog on existing component
 - **Avatar:** `delayMs`, `name` (initials and a stable hue), `status` with `statusLabel`, `shape` `square` on `radius-element`, sizes `xs` (20px) and `xl` (48px, `text-lg`). The root no longer clips, so the status dot sits on the edge; the photo and fallback take its corners. The dot sits on a `background-surface` rim (ring colors only come from border tokens, so the rim is a background span 2px outside the dot on every side, `-inset-2xs`; the dot keeps its full `size-1/4`, 8px at least). Away adds a `border-warning` edge: the warning fill is 2.90:1 on the light surface, the edge is 3.17:1 light and 3.21:1 dark. With `alt=""` the status word is visually hidden text, not dropped. `AvatarGroup` is not built: AvatarStack already covers it.
 - Open for review: all of the above choices, except the Card `elevated` question, settled by removing it.
 
-## 2026-10-24: Slider value tooltip (Joey asked; pending review)
+## 2026-10-24: Slider value tooltip (Joey asked; merged)
 
 Joey asked for a tooltip with the value while a Slider is dragged. No token, seed or new npm dependency.
 
@@ -1413,7 +1413,7 @@ Joey asked for a tooltip with the value while a Slider is dragged. No token, see
 - The tooltip reuses Tooltip's surface (`tooltipContentClassName`: inverse fill and text, `radius-element`, `shadow-med`, `duration-fast` fade in), so Slider now depends on the `tooltip` registry item. It is drawn inside the thumb, not in a portal, so it follows the thumb with no measuring: `spacing-xs` above a horizontal thumb, to the right of a vertical one. A parent with overflow hidden clips it; the spec says so.
 - Open for review: the default (`true`), and showing it on keyboard focus.
 
-## 2026-10-24: ButtonGroup (Joey asked; pending review)
+## 2026-10-24: ButtonGroup (Joey asked; merged)
 
 Joey asked for a button group. One new registry component built on Button, with a draft spec, EN and VI docs pages and regression tests. No token, seed or dependency change, and Button itself is unchanged.
 
@@ -1423,7 +1423,7 @@ Joey asked for a button group. One new registry component built on Button, with 
 - **ButtonGroupSeparator:** a decorative 1px `color-border-strong` line for attached solid Buttons, which have a transparent border and would otherwise merge. It reads the group orientation through a named group selector (`border-s` in a row, `border-t` in a column).
 - Open for review: the `lg` and `secondary` defaults; `border-strong` for the separator on accent and danger fills; cloneElement reaching only direct Button children; no toolbar keyboard mode.
 
-## 2026-10-24: Docs section rewrite (Joey asked; pending review)
+## 2026-10-24: Docs section rewrite (Joey asked; merged)
 
 Joey asked to rewrite the Docs tab so it matches `main` and the published CLI, and to add what a complete docs section needs.
 
@@ -1439,7 +1439,7 @@ Joey asked to rewrite the Docs tab so it matches `main` and the published CLI, a
 - Publication follows the existing procedure (Publish workflow dry run, real run, Joey approves the stage with two-factor authentication). The docs keep `0.1.0-alpha.1` in `apps/docs/lib/docs/release.ts` until the new version is on npm, so the MCP pin never names an unpublished version.
 - The "Pending for the next alpha" radius list in release.md was stale: `0.1.0-alpha.1` already ships those presets.
 
-## 2026-10-24: ButtonGroup, one shadow per attached group (Joey asked; pending review)
+## 2026-10-24: ButtonGroup, one shadow per attached group (Joey asked; merged)
 
 Joey saw the shadows of attached secondary Buttons fall on each other and asked for one shadow for the whole group.
 
@@ -1453,7 +1453,7 @@ Joey saw the shadows of attached secondary Buttons fall on each other and asked 
 - The changelog keeps its dated site rows under "Site updates" and shows "Since 0.1.0-alpha.2" as empty until a component lands after the release.
 - Open for review: `latest` must point to `0.1.0-alpha.2` (`npm dist-tag add`, Joey) for `npx werewolf-ui` without a version to get it.
 
-## 2026-10-24: GroupAvatar as overlapping circles (Joey asked; pending review)
+## 2026-10-24: GroupAvatar as overlapping circles (Joey asked; merged)
 
 Joey asked for the group avatar to show its members as round avatars that overlap, from a reference image, instead of tiles splitting one circle. Supersedes the GroupAvatar layout in the 2026-10-23 entry; the API (`members`, `alt`, `size`) and the `+N` rules are unchanged. No token, seed or dependency change.
 
@@ -1461,7 +1461,7 @@ Joey asked for the group avatar to show its members as round avatars that overla
 - **Ring:** each circle is cut out of the one under it by AvatarStack's 2px box-shadow ring in `--ring-offset-color` (the page by default), so the color behind the group shows through. A lone member has no ring.
 - Letters are centered in each circle at `font-size-xs`; in the 24px square the small circles show their color only, as before.
 
-## 2026-10-25: Remote registries and CLI login (pending review)
+## 2026-10-25: Remote registries and CLI login (merged)
 
 - `npx werewolf-ui add @<namespace>/<item>` installs from a remote registry; `@werewolf/<item>` and bare names stay on the bundled catalog, so only namespaced names touch the network. This is item 2 of the Pro split proposal, built generically: the CLI holds no Pro name or URL, and the Pro guard stays green.
 - Registries are configured as `registries` in `werewolf.json` (or `components.json`), in the same shape other registry tools read: `url` with `{name}`, optional `headers` and `params`, `${VAR}` read from the environment. https only, http on localhost. `@werewolf` cannot be remapped.
@@ -1475,7 +1475,7 @@ Joey asked for the group avatar to show its members as round avatars that overla
 - Joey merged the remote registry and login change (#234) and asked for the next steps. Buyers need a published CLI with `login`, so the version is bumped to `0.1.0-alpha.3`; the changelog is in [release.md](release.md#release-010-alpha3-pending-publication).
 - Publication follows the existing procedure (Publish workflow dry run, real run, Joey approves the stage with two-factor authentication). The docs keep `0.1.0-alpha.2` in `apps/docs/lib/docs/release.ts` until the new version is on npm.
 
-## 2026-10-25: CLI runs in any React TypeScript project (Joey asked; pending review)
+## 2026-10-25: CLI runs in any React TypeScript project (Joey asked; merged)
 
 - Joey asked whether the CLI can run in every project. Before this change, project detection stopped with `WW_PROJECT_CONFIG` unless `package.json` declared `next` or `vite`, although the framework only chose the default stylesheet path.
 - A project without `next` or `vite` now resolves as framework `react` (React Router, Astro with React, Electron, Storybook, component packages). It keeps every other check: React 19, Tailwind CSS v4, a compiler path alias and one lockfile. Its stylesheet is the single match among `src/index.css`, `src/styles.css`, `src/app.css`, `app/globals.css`, `src/app/globals.css` and `app/app.css`, or the `--css` choice. Next.js and Vite behave as before.
@@ -1489,7 +1489,7 @@ Joey asked for the group avatar to show its members as round avatars that overla
 - A gate every screen passes before it is listed: what the free core already enforces, eight new automatic checks (placeholder copy, dynamic viewport units, server render without a DOM, stable render output, nothing hidden until scroll, recipe matches code, one label per action, both modes and both pointers) and a review checklist. Checks 1, 2 and 4 are proposed as public lint rules; the rest run in `werewolf-pro` CI.
 - Open (Joey): the shell list, the recipe fields and where the schema lives, which checks become public lint rules, a dependency ceiling for screens, and whether the illustrative data and hero items also go into the free design skill.
 
-## 2026-10-27: Pro screen shells, recipes and gate (Joey decided; first build pending review)
+## 2026-10-27: Pro screen shells, recipes and gate (Joey decided; first build merged)
 
 - Joey asked for a review of the 2026-10-26 proposal, then for the work, settling two items himself: the reviewer decides the recipe questions, and the illustrative data and hero rules stay in Pro ("free has the components, that is enough"). Full text: [proposals/pro-screen-gate.md](proposals/pro-screen-gate.md#decisions-joey-2026-10-27).
 - **Shells:** five page shells, `sidebar`, `topbar`, `focus`, `steps`, `marketing`. `split` and `state` were in the proposed list but are arrangements inside a shell, so they are the two `layout` values of a recipe. `topbar` has no screen yet. Both lists are closed; adding to them is Joey's call and a schema change.
@@ -1498,7 +1498,7 @@ Joey asked for the group avatar to show its members as round avatars that overla
 - **Public lint:** two new rule codes, `WW_PLACEHOLDER` (filler text, a TODO or FIXME shown as page text, links and images that point nowhere) and `WW_VIEWPORT_HEIGHT` (`h-screen` and `vh` heights; `h-screen` gets an exact `h-dvh` fix). Lint now has eleven rule codes. Stable render output is checked in Pro CI instead: a static rule cannot tell render code from an event handler.
 - **Screen dependency ceiling:** the heaviest screen when the check lands, only moving down, like the component ceiling: 18 npm packages (`settings`) and 31 registry items (`records`), totals with everything they pull. Enforced in `werewolf-pro`.
 
-## 2026-10-26: Logo (Joey asked; pending review)
+## 2026-10-26: Logo (Joey asked; merged)
 
 Joey asked for a Logo component for the places that show other products' marks: AI agents, Google, social networks, common tools and country flags. One new registry component with a draft spec, EN and VI docs pages and regression tests. No token, seed or dependency change.
 
@@ -1517,7 +1517,7 @@ Joey asked for a Logo component for the places that show other products' marks: 
 - **License:** none of the eight is openly licensed except as Commons tags Instagram (PD-Shape, PD-textlogo, Trademarked). They are trademarks used to name the product, per each owner's brand rules.
 - **Tests:** the downloaded files are kept as fixtures; `logo-sources.test.tsx` checks every shape and color stop against them, that colored={false} is the one-color outline, that there is no raster image, and that two copies get distinct ids.
 
-## 2026-10-27: Logo fixes, Werewolf default, one flag shape (Joey asked; pending review)
+## 2026-10-27: Logo fixes, Werewolf default, one flag shape (Joey asked; merged)
 
 - **Werewolf mark, the default:** `name="werewolf"` is the dot-matrix wolf head merged in [#238](https://github.com/joeynguyen1412/werewolf-ui/pull/238), copied exactly from `apps/docs/app/icon.svg` (100x100, black tile, white dots, fixed colors in both modes). `<Logo />` with no `name` or `country` shows it, and so do the docs preview and the component list card.
 - **Every brand rendered Claude, every flag rendered Claude too:** the docs preview template for Logo read only its own `mark` control (default `claude`) and ignored the `name` and `country` values the Variants section passes, one copy per value. So every copy in the name and country galleries drew the default mark. The data was right. The template now uses `name` or `country` when given and falls back to `mark`.
@@ -1525,20 +1525,20 @@ Joey asked for a Logo component for the places that show other products' marks: 
 - **Flag ids per copy:** with each country now drawn in its gallery, the same flag appears more than once on a page, and flag-icons ids (`vn-a` and so on) clashed, so a second copy could point at the first copy's clip path. Logo now prefixes a flag's ids and references with a `useId` scope.
 - **Source checks:** `simple-icons@16.36.0` and `flag-icons@7.6.0` are exact dev dependencies of the docs app, for tests only (the registry still has no new dependency). Tests check every brand path and hex against Simple Icons, every flag against its flag-icons 4x3 file, and that every brand and every flag renders its own, distinct SVG on the docs page.
 
-## 2026-10-26: Glass closer to liquid glass (Joey asked; pending review)
+## 2026-10-26: Glass closer to liquid glass (Joey asked; merged)
 
 - Joey asked for the Werewolf glass to look like liquid glass: clear, bright at the edge and bending what is behind it. The existing levels stay solved over pure black and white (spec 2026-10-09), which keeps them 85 to 90% opaque; that guarantee is kept.
 - New level `material-clear`: `color-background-raised` at the lowest alpha where `color-text-primary` keeps 4.5:1 over every page background, every hue (solid and soft) and every 50/50 mix of two of them. Default seed: 0.20 light, 0.50 dark. Primary text and icons only; never over photos, video or user content. Spec: [2026-10-26-material-clear.md](specs/2026-10-26-material-clear.md).
 - Every level drops its inner edge and top highlights for a real 1px border around the element, lighter on top (Joey: the inner edge did not look good); backdrop saturation rises to 1.6 / 1.8 / 2 (clear 2). Neither changes the contrast numbers.
 - `refractMaterial(element)` in the `material` registry item finally builds the displacement map that `material-refract` (and now `material-clear`) reads, so the edge refraction draws in Chromium-based browsers.
 
-## 2026-10-26: Homepage corners at full radius, no border beam, display face on every page H1 (Joey asked; pending review)
+## 2026-10-26: Homepage corners at full radius, no border beam, display face on every page H1 (Joey asked; merged)
 
 - With the theme radius at Pill, `radius-element` is 9999px, so homepage blocks that used it as a panel radius (the Tokens list, the CLI, Agent rules and MCP code blocks, the copy prompt block and the bottom of the Pro screens frame) turned into huge curves. They now use `radius-item` (container minus 5px), so they stay concentric inside their card at every radius level. `radius-element` stays for controls only.
 - The animated border beam (`data-beam`) is removed from the whole homepage: the copy prompt card and the Pro screens frame. Aurora, shimmer, glow and spotlight are unchanged.
 - The display face (2026-10-22) now also sets the single H1 of every docs page (written docs, components index and pages, tokens, colors, coming soon pages) and of every Pro library and account page. Every other heading keeps `font-family-sans`; the homepage keeps its display section titles.
 
-## 2026-10-27: Components and Pro library as a sideways row of cards (Joey asked; pending review)
+## 2026-10-27: Components and Pro library as a sideways row of cards (Joey asked; merged)
 
 - Joey asked for the components index and the Pro library to scroll as a sideways row of cards, with a card that grows into its full page, the registry BottomNav as the group navigation, favorites and a header without a border. The wireframe was approved on 2026-10-27 ("ok, lên UI đi").
 - From md up the page header stays under the site header while the vertical scroll moves the row sideways (`apps/docs/components/library/library-row.tsx`). The section is as tall as the row is wide, so the page keeps its own scroll bar, keyboard and position memory. Each group opens with its own card on the soft accent fill (`bg-accent-muted`). Below md the cards are an ordinary list that scrolls down; only the navigation changes (Joey, 2026-10-27).
