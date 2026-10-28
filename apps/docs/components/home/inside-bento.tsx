@@ -92,6 +92,8 @@ export function InsideBento({ lang, copy }: { lang: Lang; copy: HomeCopy["inside
           className={cn(
             // Each feature is its own framed cell. Inside it the demos are plain fills, never a second framed box.
             "group/cell relative flex min-w-0 flex-col gap-md overflow-clip rounded-container border border-border bg-background-surface p-lg",
+            // The spotlight shows only while the pointer is over the cell (Joey, 2026-10-29).
+            "after:opacity-0 after:transition-opacity after:duration-200 hover:after:opacity-100 motion-reduce:after:transition-none",
             WIDE_CELL[card.id],
             card.id === "components" && "min-h-72",
           )}
