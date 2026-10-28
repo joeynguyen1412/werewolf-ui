@@ -4,11 +4,20 @@ import * as React from "react"
 import Link from "next/link"
 import { IconChevronLeft, IconChevronRight, IconX } from "@tabler/icons-react"
 
+import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
 import { FavoriteButton } from "@/components/library/favorite-button"
+import { PanelFrame } from "@/components/panel-frame"
 import { GroupNav, type GroupNavItem } from "@/components/library/group-nav"
 import { playEntrance, settleGhostOnto, transit, visibleRect } from "@/lib/card-motion"
 import type { Favorite } from "@/lib/favorites"
+
+// The card keeps the room its page gives it above (pt-sm, md:pt-md) from the site header, and the same room from the
+// screen's bottom.
+const canvasGaps = (card: HTMLElement) => {
+  const gap = card.parentElement ? Number.parseFloat(getComputedStyle(card.parentElement).paddingTop) || 0 : 0
+  return { top: gap, bottom: gap }
+}
 
 type Neighbour = { href: string; title: string; label: string } | null
 
@@ -56,6 +65,35 @@ export function DetailFrame({
   const nextRef = React.useRef<HTMLAnchorElement>(null)
   const closeRef = React.useRef<HTMLAnchorElement>(null)
   const keyboard = React.useRef(false)
+  const barRef = React.useRef<HTMLDivElement>(null)
+  const bodyRef = React.useRef<HTMLDivElement>(null)
+  const [stuck, setStuck] = React.useState(false)
+
+  // The bar is stuck once the card's top has gone under the site header.
+  React.useEffect(() => {
+    const card = cardRef.current
+    if (!card) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const header = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--site-header-height")) || 0
+      const edge = header + canvasGaps(card).bottom
+      setStuck(card.getBoundingClientRect().top < edge - 1)
+      // Inside the card the bar is part of the header: sticky parts (On this page) and anchor targets clear both.
+      if (bodyRef.current && barRef.current) bodyRef.current.style.setProperty("--site-header-height", `${edge + barRef.current.offsetHeight}px`)
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
+  }, [])
 
   React.useLayoutEffect(() => {
     const card = cardRef.current
@@ -113,7 +151,23 @@ export function DetailFrame({
           data-canvas=""
           className="flex min-h-[calc(100dvh-var(--site-header-height,4rem)-var(--spacing-md))] flex-col gap-xl rounded-page border border-border bg-background-page p-lg [--ring-offset-color:var(--color-background-page)] md:p-2xl"
         >
-          <div className="flex items-center justify-end gap-sm">
+          {/* The bar with the favorite and Close stays under the site header while the page scrolls; once it sticks, the
+              item's name joins it and a rule sets it apart from the content. */}
+          <div
+            ref={barRef}
+            data-slot="page-card-bar"
+            data-stuck={stuck ? "" : undefined}
+            className={cn(
+              "group/bar sticky top-[calc(var(--site-header-height,4rem)+var(--spacing-sm))] z-sticky -mx-lg -mt-lg flex items-center gap-sm rounded-t-page border-b border-transparent bg-background-page px-lg py-md",
+              "transition-[border-color] duration-fast ease-standard data-stuck:border-border md:top-[calc(var(--site-header-height,4rem)+var(--spacing-md))] md:-mx-2xl md:-mt-2xl md:px-2xl",
+            )}
+          >
+            <p
+              aria-hidden
+              className="min-w-0 flex-1 truncate text-heading-3 text-text-primary opacity-0 transition-opacity duration-fast ease-standard group-data-stuck/bar:opacity-100"
+            >
+              {favorite.title}
+            </p>
             {actions}
             <FavoriteButton entry={favorite} saveLabel={saveLabel} removeLabel={removeLabel} />
             <Button asChild variant="secondary" size="md" iconOnly aria-label={closeLabel}>
@@ -122,7 +176,11 @@ export function DetailFrame({
               </Link>
             </Button>
           </div>
-          {children}
+          <div ref={bodyRef} className="flex flex-1 flex-col gap-xl">
+            {children}
+          </div>
+          {/* The card's edge and corners stay in the screen, the canvas showing around them, while the page scrolls. */}
+          <PanelFrame panelRef={cardRef} gaps={canvasGaps} />
         </div>
       </div>
       {previous && (

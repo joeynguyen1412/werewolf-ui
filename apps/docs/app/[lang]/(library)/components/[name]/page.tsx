@@ -68,7 +68,7 @@ export default async function ComponentPage({ params }: Props) {
       groups={groups}
       group={groupSlug(component.group)}
       navLabel={dict.library.groupsNav}
-      actions={<CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} />}
+      actions={<CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} size="md" />}
     >
       <ComponentDoc spec={localizeSpec(spec, lang)} lang={lang} usage={usageFor(name, lang)} />
     </DetailFrame>
