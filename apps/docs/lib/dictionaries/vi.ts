@@ -223,6 +223,8 @@ export const vi: Dictionary = {
     },
     installNote:
       'Chạy `npx werewolf-ui init` một lần trong app trước khi thêm component. Init cài token, thêm CSS import và luật cho agent. Add cài component này cùng các dependency và giữ nguyên theme của bạn. Xem [Cài đặt](/docs/installation) để biết yêu cầu và cách cài qua registry.',
+    installNoteNewer:
+      'Component này mới hơn `werewolf-ui@{version}`, nên `npx werewolf-ui add` chưa biết nó. Chạy `npx werewolf-ui init` một lần trong app, rồi cài qua registry bằng lệnh ở trên. Nếu lệnh hỏi ghi đè `styles/werewolf.css`, chọn không để giữ theme của bạn. Từ bản CLI tiếp theo, `npx werewolf-ui add {name}` cũng dùng được. Xem [Cài đặt](/docs/installation) để biết yêu cầu.',
   },
   titles: {
     suffix: "Tài liệu Werewolf",

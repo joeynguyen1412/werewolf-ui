@@ -207,6 +207,7 @@ import { SortableList, SortableListItem } from "@/registry/werewolf/ui/sortable-
 import { Spinner } from "@/registry/werewolf/ui/spinner"
 import { Logo } from "@/registry/werewolf/ui/logo"
 import { Timeline, TimelineItem } from "@/registry/werewolf/ui/timeline"
+import { RichTextEditor } from "@/registry/werewolf/ui/rich-text-editor"
 import { Stepper } from "@/registry/werewolf/ui/stepper"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import {
@@ -294,6 +295,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   Logo: { component: Logo, from: ui("logo") },
   Timeline: { component: Timeline, from: ui("timeline") },
   TimelineItem: { component: TimelineItem, from: ui("timeline") },
+  RichTextEditor: { component: RichTextEditor, from: ui("rich-text-editor") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
   Checklist: { component: Checklist, from: ui("checklist") },
   AttachmentPreview: { component: AttachmentPreview, from: ui("attachment-preview") },

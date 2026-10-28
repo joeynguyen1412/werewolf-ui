@@ -64,6 +64,7 @@ import sortableListSpec from "@/specs/sortable-list.spec.json"
 import spinnerSpec from "@/specs/spinner.spec.json"
 import logoSpec from "@/specs/logo.spec.json"
 import timelineSpec from "@/specs/timeline.spec.json"
+import richTextEditorSpec from "@/specs/rich-text-editor.spec.json"
 import stepperSpec from "@/specs/stepper.spec.json"
 import switchSpec from "@/specs/switch.spec.json"
 import tableSpec from "@/specs/table.spec.json"
@@ -142,6 +143,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   stepper: stepperSpec as ComponentSpec,
   logo: logoSpec as ComponentSpec,
   timeline: timelineSpec as ComponentSpec,
+  "rich-text-editor": richTextEditorSpec as ComponentSpec,
   switch: switchSpec as ComponentSpec,
   table: tableSpec as ComponentSpec,
   tabs: tabsSpec as ComponentSpec,

@@ -199,6 +199,28 @@ const VI_MESSAGE_LABELS = {
   select: "Chọn tin nhắn",
 }
 const VI_JUMP_LABELS = { jumpToLatest: "Tới tin mới nhất" }
+const VI_RICH_TEXT_LABELS = {
+  toolbar: "Định dạng",
+  bold: "In đậm",
+  italic: "In nghiêng",
+  underline: "Gạch chân",
+  strike: "Gạch ngang",
+  code: "Code trong dòng",
+  heading2: "Tiêu đề 2",
+  heading3: "Tiêu đề 3",
+  bulletList: "Danh sách dấu chấm",
+  orderedList: "Danh sách đánh số",
+  blockquote: "Trích dẫn",
+  codeBlock: "Khối code",
+  link: "Liên kết",
+  undo: "Hoàn tác",
+  redo: "Làm lại",
+  linkUrl: "Địa chỉ liên kết",
+  linkPlaceholder: "Dán hoặc gõ một liên kết",
+  applyLink: "Áp dụng liên kết",
+  removeLink: "Gỡ liên kết",
+  cancelLink: "Hủy",
+}
 const VI_COMPOSER_LABELS = { send: "Gửi", stop: "Dừng", replyingTo: "Đang trả lời", cancelReply: "Hủy trả lời" }
 const VI_EMOJI_LABELS = {
   picker: "Biểu tượng cảm xúc",
@@ -1660,6 +1682,42 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  "rich-text-editor": {
+    // Inside a Field, so the label names the text and the error describes it. tools picks a toolbar for the job.
+    content: [text("label", "Description"), choice("tools", ["document", "comment", "none"], "document"), toggle("error", false)],
+    propDefaults: { placeholder: "What is this project about?" },
+    build: (spec, v, lang) => {
+      const vi = lang === "vi"
+      const { rows, maxRows, maxLength, ...attrs } = propAttrs(spec, v)
+      const toolbar =
+        v.tools === "comment" ? ["bold", "italic", "code", "|", "link"] : v.tools === "none" ? false : undefined
+      return [
+        el(
+          "Field",
+          { className: "w-full max-w-lg" },
+          el("FieldLabel", {}, String(v.label) || "Label"),
+          el(
+            "FieldControl",
+            {},
+            el("RichTextEditor", {
+              ...attrs,
+              rows: toNumber(rows),
+              maxRows: toNumber(maxRows),
+              maxLength: toNumber(maxLength),
+              toolbar,
+              defaultValue: vi
+                ? "<p>Werewolf là design system cho <strong>vibe coder</strong>.</p>"
+                : "<p>Werewolf is a design system for <strong>vibe coders</strong>.</p>",
+              labels: vi ? { ...VI_RICH_TEXT_LABELS } : undefined,
+            })
+          ),
+          v.error === true
+            ? el("FieldError", {}, vi ? "Viết vài dòng mô tả trước khi đăng." : "Write a few lines before you publish.")
+            : el("FieldDescription", {}, vi ? "Hiện trên thẻ dự án." : "Shown on the project card.")
+        ),
+      ]
+    },
+  },
   textarea: {
     // Inside a Field, as the spec asks: the label and description link to the textarea on their own.
     content: [text("label", "Description"), text("placeholder", "What is this project about?"), toggle("error", false)],
@@ -1741,6 +1799,7 @@ export const hasPreview = (name: string) => name in TEMPLATES
 // - colSpan: the preview table has no cell to span.
 // required stays on Field and Label, which show it with a marker; input type stays (password and number look different).
 export const PANEL_HIDDEN: Record<string, Set<string>> = {
+  "rich-text-editor": new Set(["value", "defaultValue", "name", "autoFocus", "required", "contentClassName"]),
   logo: new Set(["name", "country"]),
   "file-upload": new Set(["value", "defaultValue", "onValueChange", "onFilesAdd", "onRemove", "onRetry", "accept", "maxSize", "maxFiles", "name", "inputId", "formatSize", "labels", "error", "hint"]),
   timeline: new Set(["status", "icon", "avatar", "title", "time", "dateTime", "description", "current", "statusLabels"]),
