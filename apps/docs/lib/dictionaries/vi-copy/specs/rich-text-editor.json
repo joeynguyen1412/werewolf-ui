@@ -1,0 +1,120 @@
+{
+  "name": "rich-text-editor",
+  "card": "Ô nhập văn bản có định dạng: thanh công cụ in đậm, nghiêng, tiêu đề, danh sách, trích dẫn, code và liên kết.",
+  "description": "Một ô nhập văn bản có định dạng, cho phần mô tả, bình luận, ghi chú hay bài viết: thanh công cụ in đậm, in nghiêng, tiêu đề, danh sách, trích dẫn, code và liên kết phía trên vùng soạn thảo. Nhận và trả về HTML, giữ khung ô nhập của Textarea, và gửi được bằng form thường qua một input ẩn. Chỉ các định dạng có trên thanh công cụ mới áp dụng, gõ hoặc dán được.",
+  "props": {
+    "value": "Tài liệu dạng HTML. \"\" là tài liệu rỗng. Dùng cùng onValueChange.",
+    "defaultValue": "Tài liệu ban đầu dạng HTML, khi editor tự giữ giá trị.",
+    "onValueChange": "Được gọi với HTML mới sau mỗi lần sửa; \"\" khi tài liệu rỗng.",
+    "placeholder": "Gợi ý hiện khi tài liệu rỗng. Không phải nhãn.",
+    "toolbar": "Các nút trên thanh công cụ theo thứ tự, \"|\" là đường kẻ giữa các nhóm. Công cụ: bold, italic, underline, strike, code, heading1, heading2, heading3, bulletList, orderedList, blockquote, codeBlock, link, undo, redo. Chỉ các định dạng có trong đó mới áp dụng, gõ hoặc dán được. false ẩn thanh công cụ và cho mọi định dạng qua phím tắt. Mặc định: các kiểu chữ | heading2, heading3 | danh sách, trích dẫn, khối code | liên kết | hoàn tác, làm lại.",
+    "rows": "Số dòng vùng soạn thảo hiện trước khi cao thêm.",
+    "maxRows": "Số dòng mà từ đó vùng soạn thảo cuộn thay vì cao thêm.",
+    "disabled": "Không focus hay sửa được, thanh công cụ tắt. Nên dùng readOnly cho văn bản người dùng vẫn cần đọc và sao chép.",
+    "readOnly": "Đọc, chọn và sao chép được nhưng không sửa được. Thanh công cụ bị ẩn.",
+    "invalid": "Đặt aria-invalid và vẽ viền danger. Kèm chữ báo lỗi liên kết qua aria-describedby. FieldError làm cả hai việc.",
+    "required": "Đặt aria-required cho vùng soạn thảo. Tự kiểm tra giá trị rỗng (\"\") trước khi gửi.",
+    "name": "Tên trong form: một input ẩn với tên này mang HTML, nên editor gửi được bằng form thường.",
+    "autoFocus": "Đặt con trỏ ở cuối tài liệu khi hiện ra.",
+    "maxLength": "Giới hạn số ký tự chữ, không tính định dạng. Các thao tác vượt giới hạn bị từ chối; giá trị đặt qua value không bao giờ bị cắt.",
+    "showCount": "Hiện số ký tự ở góc cuối, trên maxLength khi có (\"34 / 280\").",
+    "countLabel": "Câu trình đọc màn hình đọc khi gần giới hạn. Mặc định \"12 characters left\"; truyền hàm đã dịch cho trang ngôn ngữ khác.",
+    "labels": "Tên của thanh công cụ, từng công cụ và hàng liên kết, cho trang đã dịch: { toolbar, bold, italic, ..., linkUrl, linkPlaceholder, applyLink, removeLink, cancelLink }.",
+    "contentClassName": "Class của vùng soạn thảo. className nằm trên khung ô nhập."
+  },
+  "anatomy": {
+    "root": "Khung ô nhập: nền raised, viền nhạt, radius-container và chữ input như Textarea. Hiện quầng focus khi vùng chữ đang focus, viền danger khi không hợp lệ và viền nét đứt khi bị tắt. className nằm ở đây.",
+    "header": "Thanh công cụ phía trên vùng chữ, ngăn cách bằng đường 1px. Xuống nhiều hàng khi hẹp.",
+    "tool": "Một nút trên thanh công cụ: Toggle sm chỉ có icon (nút thường cho hoàn tác và làm lại) với tooltip nêu tên và phím tắt.",
+    "separator": "Đường 1px giữa các nhóm công cụ. Ẩn với trình đọc màn hình.",
+    "row": "Hàng liên kết dưới thanh công cụ, mở khi đang sửa liên kết: ô địa chỉ với nút áp dụng, gỡ và hủy.",
+    "content": "Vùng chữ soạn thảo được, có padding như Textarea. Chiều cao bắt đầu ở rows dòng, ngừng cao thêm ở maxRows dòng rồi cuộn. Tiêu đề dùng thang chữ thấp hơn một bậc, để tiêu đề trong form không lấn tiêu đề trang.",
+    "hint": "Chữ gợi ý trên tài liệu rỗng, màu chữ secondary.",
+    "count": "Số ký tự ở góc cuối, chữ mono xs text-tertiary với số tabular."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng ở nơi người dùng viết văn bản cần giữ định dạng: mô tả, ghi chú, bài viết, nội dung email.",
+      "Chọn thanh công cụ theo việc: hai ba kiểu chữ và liên kết cho bình luận, tiêu đề và danh sách cho tài liệu.",
+      "Lưu HTML và hiển thị lại bằng đúng các thẻ đó. Làm sạch HTML ở server trước khi cho người khác xem."
+    ],
+    "dont": [
+      "Đừng dùng cho chữ thường, như tên, tin nhắn hay đoạn code; dùng Input, Textarea hoặc Composer.",
+      "Đừng đặt trong hàng bảng dày đặc hay trên thanh công cụ; nó cần chỗ cho thanh công cụ của riêng nó.",
+      "Đừng dùng placeholder làm nhãn."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển focus vào thanh công cụ (một điểm dừng), rồi vào vùng chữ, rồi ra ngoài. Trong vùng chữ, Tab không bị giữ lại, trừ khi thụt lề một mục danh sách."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "action": "Trong thanh công cụ, di chuyển giữa các nút. Home và End tới nút đầu và cuối."
+      },
+      {
+        "keys": "Alt+F10",
+        "action": "Từ vùng chữ, chuyển focus lên thanh công cụ. Escape trong thanh công cụ quay lại vùng chữ."
+      },
+      {
+        "keys": "Mod+B / Mod+I / Mod+U",
+        "action": "In đậm, in nghiêng, gạch chân. Mod là Cmd trên macOS và iOS, Ctrl ở nơi khác; mỗi nút nêu phím tắt trong tooltip và aria-keyshortcuts."
+      },
+      {
+        "keys": "Mod+K",
+        "action": "Mở hàng liên kết cho đoạn đang chọn. Enter áp dụng địa chỉ, Escape đóng hàng và quay lại vùng chữ."
+      },
+      {
+        "keys": "Mod+Z / Mod+Shift+Z",
+        "action": "Hoàn tác và làm lại."
+      }
+    ],
+    "notes": [
+      "Phần tử soạn thảo có role textbox với aria-multiline, mang tên, mô tả, aria-invalid, aria-required và aria-readonly, nên được đọc như một ô nhập.",
+      "Đặt tên bằng aria-label, aria-labelledby hoặc một label có for trỏ tới id của nó. Label trỏ tới id sẽ đặt tên và focus ô khi bấm, nên FieldLabel và FieldControl dùng được trong Field.",
+      "Thanh công cụ là toolbar với một điểm dừng tab (roving tabindex). Các kiểu chữ và khối là nút bật tắt có aria-pressed; hoàn tác và làm lại là nút thường, bị tắt khi không có gì để hoàn tác hay làm lại.",
+      "Placeholder ẩn với trình đọc màn hình và được đưa cho textbox dưới dạng aria-placeholder.",
+      "Với showCount, textbox được mô tả bằng số đếm; gần maxLength, một vùng status nói còn bao nhiêu ký tự khi ngừng gõ.",
+      "Liên kết người dùng thêm có rel=\"noopener noreferrer nofollow\". Địa chỉ script bị từ chối và ô địa chỉ được đánh dấu không hợp lệ."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Mô tả",
+      "description": "Ô có nhãn trong form, với thanh công cụ mặc định."
+    },
+    {
+      "title": "Bình luận",
+      "description": "Thanh công cụ nhỏ gồm vài kiểu chữ và liên kết, cao hai dòng."
+    },
+    {
+      "title": "Giới hạn ký tự",
+      "description": "maxLength từ chối thao tác vượt giới hạn; showCount hiện số đếm ở góc cuối."
+    },
+    {
+      "title": "Tài liệu",
+      "description": "Đủ mọi cấp tiêu đề, vùng cao cuộn sau 12 dòng."
+    },
+    {
+      "title": "Không hợp lệ",
+      "description": "FieldError đánh dấu ô không hợp lệ và mô tả lỗi."
+    },
+    {
+      "title": "Chỉ đọc và bị tắt",
+      "description": "readOnly ẩn thanh công cụ và giữ chữ đọc được; disabled làm mờ tất cả."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Người dùng viết văn bản cần giữ định dạng: mô tả, ghi chú, bài viết, nội dung email.",
+      "Văn bản được hiển thị lại dưới dạng HTML có định dạng, với tiêu đề, danh sách, trích dẫn hay liên kết."
+    ],
+    "whenNot": [
+      "Chữ thường nhiều dòng, như bình luận không định dạng. Dùng Textarea.",
+      "Tin nhắn chat có nút gửi và tệp đính kèm. Dùng Composer.",
+      "Code để đọc hoặc sao chép. Dùng CodeBlock."
+    ]
+  }
+}

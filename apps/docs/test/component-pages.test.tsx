@@ -417,6 +417,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     "code-block": ["code", "wrap", "onWrapChange", "onCopy", "startLine", "maxHeight", "labels"],
     "conversation-list": ["dateTime", "active", "href", "asChild"],
     logo: ["name", "country"],
+    "rich-text-editor": ["value", "defaultValue", "name", "autoFocus", "required", "contentClassName"],
     timeline: ["status", "icon", "avatar", "title", "time", "dateTime", "description", "current", "statusLabels"],
     dialog: ["modal"],
     popover: ["modal"],

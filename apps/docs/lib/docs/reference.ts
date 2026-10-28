@@ -12,6 +12,7 @@ import { COMPONENT_GROUPS, components, componentsIn, firstSentence } from "@/lib
 import type { ComponentSpec } from "@/lib/spec"
 import { groupTokens, TOKEN_SECTIONS } from "@/lib/token-groups"
 import { parseJsx, printJsx } from "@/lib/jsx-lite"
+import { CLI_VERSION, inCliCatalog, installCommand } from "./release"
 import { responsiveExamples } from "@/lib/responsive-examples"
 import type { Block, Doc, DocSection } from "./types"
 
@@ -218,9 +219,9 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
     {
       type: "code",
       lang: "bash",
-      code: `npx werewolf-ui add ${view.name}`,
+      code: installCommand(view.name),
     },
-    { type: "p", text: t.installNote },
+    { type: "p", text: inCliCatalog(view.name) ? t.installNote : format(t.installNoteNewer, { version: CLI_VERSION, name: view.name }) },
   ])
   return {
     path: `/components/${view.name}`,

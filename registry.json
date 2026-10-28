@@ -1811,6 +1811,34 @@
           "type": "registry:lib"
         }
       ]
+    },
+    {
+      "name": "rich-text-editor",
+      "type": "registry:ui",
+      "title": "RichTextEditor",
+      "description": "A text field with formatting: a toolbar of marks, headings, lists, quotes, code and links over editable text, with HTML in and out, a placeholder, a character count and limit, and a hidden input for forms.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tiptap/react@3.32.0",
+        "@tiptap/pm@3.32.0",
+        "@tiptap/starter-kit@3.32.0",
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/toggle",
+        "@werewolf/tooltip",
+        "@werewolf/input"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/rich-text-editor.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

@@ -35,6 +35,7 @@ import { CodeBlock as SharedCodeBlock, CopyButton as SharedCopyButton } from "@/
 import { Inline } from "@/components/doc-view"
 import { FitStage } from "@/components/fit-stage"
 import { format, getDictionary } from "@/lib/dictionaries"
+import { CLI_VERSION, inCliCatalog, installCommand } from "@/lib/docs/release"
 import { previewLabels } from "@/lib/dictionaries/preview-labels"
 import type { Lang } from "@/lib/i18n"
 import { OnThisPage } from "@/components/on-this-page"
@@ -684,9 +685,13 @@ function InstallSection({ name }: { name: string }) {
   const lang = React.useContext(DocLang)
   return (
     <Section id="install" className="gap-sm">
-      <CodeBlock code={`npx werewolf-ui add ${name}`} />
+      <CodeBlock code={installCommand(name)} />
       <p className="text-sm text-text-secondary">
-        <Inline text={t.installNote} lang={lang} tokenNames={new Set()} />
+        <Inline
+          text={inCliCatalog(name) ? t.installNote : format(t.installNoteNewer, { version: CLI_VERSION, name })}
+          lang={lang}
+          tokenNames={new Set()}
+        />
       </p>
     </Section>
   )

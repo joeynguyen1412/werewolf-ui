@@ -443,6 +443,17 @@ export const usage: Record<string, Usage> = {
       "A language. A flag names a country, not a language; write the language's name.",
     ],
   },
+  "rich-text-editor": {
+    when: [
+      "People write text that keeps its formatting: a description, a note, a post, the body of an email.",
+      "The text is shown back as formatted HTML, with headings, lists, quotes or links.",
+    ],
+    whenNot: [
+      "Plain text over several lines, such as a comment without formatting. Use Textarea.",
+      "A chat message with send and attachments. Use Composer.",
+      "Code to read or copy. Use CodeBlock.",
+    ],
+  },
   timeline: {
     when: [
       "Show events in the order they happened, such as the steps of an agent run, a deploy or the history of an order.",

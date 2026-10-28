@@ -2,6 +2,7 @@
 // component that reached the registry after the last release is only installable through its registry URL until the
 // next one. Update these three values in the same PR that publishes a new version.
 import { components } from "@/lib/nav"
+import { registryItemUrl } from "@/lib/site-url.mjs"
 
 /** The version `latest` and `alpha` point to on npm. */
 export const CLI_VERSION = "0.1.0-alpha.2"
@@ -33,3 +34,13 @@ export const componentsNewerThanCli = () =>
   components
     .filter((c) => !CLI_CATALOG.includes(c.name))
     .sort((a, b) => a.title.localeCompare(b.title, "en"))
+
+/** True when the published CLI can `add` the component. */
+export const inCliCatalog = (name: string) => CLI_CATALOG.includes(name)
+
+/**
+ * The command a component page shows. A component newer than the published CLI installs from its registry URL, so the
+ * page never promises an `add` that answers WW_COMPONENT.
+ */
+export const installCommand = (name: string) =>
+  inCliCatalog(name) ? `npx werewolf-ui add ${name}` : `npx shadcn add ${registryItemUrl(name)}`

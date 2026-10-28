@@ -1,0 +1,269 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "rich-text-editor",
+  "title": "RichTextEditor",
+  "description": "A text field with formatting, for a description, a comment, a note or a post: a toolbar of bold, italic, headings, lists, quotes, code and links over editable text. It takes and gives HTML, keeps Textarea's field box, and posts with a plain form through a hidden input. Only the formats in its toolbar can be applied, typed or pasted.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "textbox",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves focus into the toolbar (one stop), then into the text, then out. Inside the text, Tab is not captured, except to indent a list item."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "action": "In the toolbar, moves between buttons. Home and End go to the first and last."
+      },
+      {
+        "keys": "Alt+F10",
+        "action": "From the text, moves focus to the toolbar. Escape in the toolbar returns to the text."
+      },
+      {
+        "keys": "Mod+B / Mod+I / Mod+U",
+        "action": "Bold, italic, underline. Mod is Cmd on macOS and iOS, Ctrl elsewhere; every button names its shortcut in its tooltip and aria-keyshortcuts."
+      },
+      {
+        "keys": "Mod+K",
+        "action": "Opens the link row for the selection. Enter applies the address, Escape closes the row and returns to the text."
+      },
+      {
+        "keys": "Mod+Z / Mod+Shift+Z",
+        "action": "Undo and redo."
+      }
+    ],
+    "notes": [
+      "The editable element has role textbox with aria-multiline, and carries the name, description, aria-invalid, aria-required and aria-readonly, so it reads as one field.",
+      "Name it with aria-label, aria-labelledby or a label whose for points at its id. A label for the id names the field and focuses it on press, so FieldLabel and FieldControl work inside a Field.",
+      "The toolbar is a toolbar with one tab stop (roving tabindex). Marks and blocks are toggle buttons with aria-pressed; undo and redo are plain buttons, disabled when there is nothing to undo or redo.",
+      "The placeholder is hidden from screen readers and given to the textbox as aria-placeholder instead.",
+      "With showCount, the textbox is described by the count; near maxLength a status region says how many characters are left once typing pauses.",
+      "A link the user adds gets rel=\"noopener noreferrer nofollow\". Script addresses are refused and the address field is marked invalid."
+    ]
+  },
+  "anatomy": {
+    "root": "The field box: Textarea's raised fill, light edge, radius-container and input text. It shows the focus halo while the text has focus, the danger border when invalid and a dashed border when disabled. className lands here.",
+    "header": "The toolbar above the text, split from it by a 1px line. It wraps onto more rows when narrow.",
+    "tool": "One toolbar button: a sm icon-only Toggle (a plain button for undo and redo) with a tooltip that names it and its shortcut.",
+    "separator": "A 1px line between groups of tools. Hidden from screen readers.",
+    "row": "The link row under the toolbar, open while a link is edited: an address field with apply, remove and cancel buttons.",
+    "content": "The editable text, padded like a Textarea. Its height starts at rows lines and stops growing at maxRows lines, then scrolls. Headings use the type scale one step down, so a heading inside a form never outranks the page title.",
+    "hint": "Hint text over the empty document, in secondary text.",
+    "count": "The character count at the bottom end, in mono xs text-tertiary with tabular figures."
+  },
+  "props": {
+    "value": {
+      "type": "string",
+      "description": "The document as HTML. \"\" is an empty document. Use with onValueChange."
+    },
+    "defaultValue": {
+      "type": "string",
+      "description": "The starting document as HTML, when the editor keeps its own value."
+    },
+    "onValueChange": {
+      "type": "function",
+      "tsType": "(html: string) => void",
+      "description": "Called with the new HTML on every edit; \"\" when the document is empty."
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "Hint shown while the document is empty. Not a label."
+    },
+    "toolbar": {
+      "type": "object",
+      "tsType": "RichTextToolbarItem[] | false",
+      "description": "The toolbar buttons in order, with \"|\" for a line between groups. Tools: bold, italic, underline, strike, code, heading1, heading2, heading3, bulletList, orderedList, blockquote, codeBlock, link, undo, redo. Only the formats in it can be applied, typed or pasted. false hides the toolbar and allows every format through shortcuts. Default: marks | heading2, heading3 | lists, quote, code block | link | undo, redo."
+    },
+    "rows": {
+      "type": "number",
+      "default": 4,
+      "description": "Lines of text the editable area shows before it grows."
+    },
+    "maxRows": {
+      "type": "number",
+      "description": "Lines after which the editable area scrolls instead of growing."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Can't be focused or edited, and the toolbar is off. Prefer readOnly for text the user should still read and copy."
+    },
+    "readOnly": {
+      "type": "boolean",
+      "default": false,
+      "description": "Can be read, selected and copied, but not edited. The toolbar is hidden."
+    },
+    "invalid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Sets aria-invalid and draws the danger border. Pair it with error text linked through aria-describedby. A FieldError does both."
+    },
+    "required": {
+      "type": "boolean",
+      "default": false,
+      "description": "Sets aria-required on the text. Check for an empty value (\"\") yourself before submit."
+    },
+    "name": {
+      "type": "string",
+      "description": "Form name: a hidden input with this name carries the HTML, so the editor posts with a plain form."
+    },
+    "autoFocus": {
+      "type": "boolean",
+      "default": false,
+      "description": "Puts the caret at the end of the document on mount."
+    },
+    "maxLength": {
+      "type": "number",
+      "description": "Limit on the characters of text, formatting not counted. Edits that would pass it are refused; a value set through value is never cut."
+    },
+    "showCount": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shows the number of characters at the bottom end, out of maxLength when it is set (\"34 / 280\")."
+    },
+    "countLabel": {
+      "type": "function",
+      "tsType": "(remaining: number) => string",
+      "description": "What a screen reader hears near the limit. Defaults to \"12 characters left\"; pass a translated function on a page in another language."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "RichTextEditorLabels",
+      "description": "Names of the toolbar, each tool and the link row, for a translated page: { toolbar, bold, italic, ..., linkUrl, linkPlaceholder, applyLink, removeLink, cancelLink }."
+    },
+    "contentClassName": {
+      "type": "string",
+      "description": "Class of the editable area. className lands on the field box."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "focus-visible",
+    "disabled",
+    "invalid"
+  ],
+  "stateAttributes": {
+    "focus-visible": "data-focused",
+    "disabled": "data-disabled",
+    "invalid": "data-invalid"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border-strong",
+        "border-radius": "radius-container",
+        "border-width": "border-width",
+        "color": "color-text-primary",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "line-height": "body-leading",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard",
+        "box-shadow": "shadow-low"
+      },
+      "header": {
+        "border-bottom-width": "border-width",
+        "border-color": "color-border",
+        "padding": "spacing-xs",
+        "gap": "spacing-2xs"
+      },
+      "separator": {
+        "border-inline-start-width": "border-width",
+        "border-color": "color-border"
+      },
+      "row": {
+        "border-bottom-width": "border-width",
+        "border-color": "color-border",
+        "padding": "spacing-xs",
+        "gap": "spacing-xs"
+      },
+      "content": {
+        "padding-inline": "spacing-md",
+        "padding-block": "spacing-sm",
+        "color": "color-text-primary",
+        "font-size": "font-size-input",
+        "line-height": "body-leading"
+      },
+      "hint": {
+        "color": "color-text-secondary"
+      },
+      "count": {
+        "font-family": "font-family-mono",
+        "font-size": "font-size-xs",
+        "color": "color-text-tertiary"
+      }
+    },
+    "variants": {},
+    "states": {
+      "hover": {
+        "root": {
+          "border-color": "color-border-control"
+        }
+      },
+      "focus-visible": {
+        "root": {
+          "border-color": "color-focus-ring",
+          "ring-color": "color-border"
+        }
+      },
+      "disabled": {
+        "root": {
+          "color": "color-text-disabled",
+          "border-color": "color-border-strong"
+        }
+      },
+      "invalid": {
+        "root": {
+          "border-color": "color-border-danger"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use it where people write text that keeps its formatting: a description, a note, a post, an email body.",
+      "Pick the toolbar for the job: two or three marks and a link for a comment, headings and lists for a document.",
+      "Store the HTML and render it back through the same tags. Sanitize it on the server before showing it to other people."
+    ],
+    "dont": [
+      "Do not use it for plain text, such as a name, a message or a code snippet; use Input, Textarea or Composer.",
+      "Do not put it in a dense table row or a toolbar; it needs room for its own toolbar.",
+      "Do not use the placeholder as the label."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Description",
+      "description": "A labeled field in a form, with the default toolbar.",
+      "code": "<Field>\n  <FieldLabel>Description</FieldLabel>\n  <FieldControl>\n    <RichTextEditor placeholder=\"What is this project about?\" defaultValue=\"<p>Werewolf is a design system for <strong>vibe coders</strong>.</p>\" />\n  </FieldControl>\n  <FieldDescription>Markdown shortcuts work too: # for a heading, - for a list.</FieldDescription>\n</Field>"
+    },
+    {
+      "title": "Comment",
+      "description": "A small toolbar of marks and a link, two rows tall.",
+      "code": "<RichTextEditor aria-label=\"Comment\" placeholder=\"Leave a comment\" rows={2} toolbar={[\"bold\", \"italic\", \"code\", \"|\", \"link\"]} />"
+    },
+    {
+      "title": "Character limit",
+      "description": "maxLength refuses edits past the limit; showCount shows the count at the bottom end.",
+      "code": "<RichTextEditor aria-label=\"Bio\" placeholder=\"A few words about you\" rows={3} maxLength={160} showCount toolbar={[\"bold\", \"italic\", \"|\", \"link\"]} />"
+    },
+    {
+      "title": "Document",
+      "description": "Every heading level, a tall area that scrolls after 12 lines.",
+      "code": "<RichTextEditor aria-label=\"Release notes\" rows={8} maxRows={12} toolbar={[\"bold\", \"italic\", \"underline\", \"strike\", \"code\", \"|\", \"heading1\", \"heading2\", \"heading3\", \"|\", \"bulletList\", \"orderedList\", \"blockquote\", \"codeBlock\", \"|\", \"link\", \"|\", \"undo\", \"redo\"]} defaultValue=\"<h1>Release 1.2</h1><p>Two fixes and one new component.</p><ul><li><p>Faster search</p></li><li><p>Smaller bundle</p></li></ul>\" />"
+    },
+    {
+      "title": "Invalid",
+      "description": "FieldError marks the field invalid and describes it.",
+      "code": "<Field>\n  <FieldLabel>Summary</FieldLabel>\n  <FieldControl>\n    <RichTextEditor rows={3} />\n  </FieldControl>\n  <FieldError>Write a summary before you publish.</FieldError>\n</Field>"
+    },
+    {
+      "title": "Read only and disabled",
+      "description": "readOnly hides the toolbar and keeps the text readable; disabled dims everything.",
+      "code": "<div className=\"flex flex-col gap-md\">\n  <RichTextEditor aria-label=\"Published note\" readOnly rows={2} defaultValue=\"<p>This note was <strong>published</strong> and can no longer change.</p>\" />\n  <RichTextEditor aria-label=\"Draft\" disabled rows={2} defaultValue=\"<p>Editing is off while the draft syncs.</p>\" />\n</div>"
+    }
+  ]
+}

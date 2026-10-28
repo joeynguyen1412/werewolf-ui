@@ -10,6 +10,7 @@ import { getDictionary } from "@/lib/dictionaries"
 import { DocView } from "@/components/doc-view"
 import { installationDoc } from "@/lib/docs/installation"
 import { registryItemUrl } from "@/lib/site-url.mjs"
+import { inCliCatalog } from "@/lib/docs/release"
 import ComponentPage, { dynamicParams, generateStaticParams } from "@/app/[lang]/(library)/components/[name]/page"
 import {
   getAccessFallbackHTTPStatus,
@@ -127,7 +128,9 @@ describe("/components/[name]", () => {
         expect(text).toContain(`npx werewolf-ui add ${name}`)
         expect(text).toContain("npx werewolf-ui init")
         expect(markup).toContain(`href="${lang === "vi" ? "/vi" : ""}/docs/installation"`)
-        expect(markup).not.toContain(registryItemUrl(name))
+        // A component newer than the published CLI shows its registry command until the next release.
+        if (inCliCatalog(name)) expect(markup).not.toContain(registryItemUrl(name))
+        else expect(text).toContain(`npx shadcn add ${registryItemUrl(name)}`)
       }
     })
   }

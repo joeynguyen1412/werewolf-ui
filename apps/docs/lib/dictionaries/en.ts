@@ -224,6 +224,8 @@ export const en = {
     },
     installNote:
       'Run `npx werewolf-ui init` once in your app before adding components. Init sets up tokens, their CSS import and agent rules. Add installs this component and its dependencies while preserving your theme. See [Installation](/docs/installation) for requirements and the alternative registry setup.',
+    installNoteNewer:
+      'This component is newer than `werewolf-ui@{version}`, so `npx werewolf-ui add` does not know it yet. Run `npx werewolf-ui init` once in your app, then install it from the registry with the command above. If it asks to overwrite `styles/werewolf.css`, answer no so your theme stays. From the next CLI release, `npx werewolf-ui add {name}` works too. See [Installation](/docs/installation) for requirements.',
   },
   titles: {
     suffix: "Werewolf docs",
