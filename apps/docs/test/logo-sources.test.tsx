@@ -73,10 +73,10 @@ describe("Logo data matches its source packages", () => {
   });
 });
 
-// The eight brands whose Simple Icons mark is only a one-color outline draw the brand's own full-color file instead.
+// The nine brands whose Simple Icons mark is only a one-color outline (or, for Cline, not its current mark) draw the brand's own full-color file instead.
 // The downloaded files sit in fixtures/logos unchanged; see SOURCES.md there for each URL and license.
 const fixturesDir = path.join(import.meta.dirname, "fixtures/logos");
-const colorBrands = ["gemini", "google", "google-drive", "google-cloud", "google-meet", "chrome", "instagram", "zalo"] as const;
+const colorBrands = ["gemini", "google", "google-drive", "google-cloud", "google-meet", "chrome", "instagram", "zalo", "cline"] as const;
 const fixture = (name: string) => fs.readFileSync(path.join(fixturesDir, `${name}.svg`), "utf8");
 // Every drawn element of an SVG as tag plus attributes, with editor metadata left out and the per-instance id prefix
 // taken off, so a rendered mark and its source file compare equal only if no shape, color or stop was changed.
@@ -92,7 +92,7 @@ const shapes = (svg: Element, prefix = "") =>
     ].join(" "));
 
 describe("full-color brand marks match the brand's own file", () => {
-  test("the fixtures are the eight brands, each with a source and license in SOURCES.md and the data header", () => {
+  test("the fixtures are the nine brands, each with a source and license in SOURCES.md and the data header", () => {
     const sources = fs.readFileSync(path.join(fixturesDir, "SOURCES.md"), "utf8");
     const header = fs.readFileSync(path.join(import.meta.dirname, "../../../registry/werewolf/lib/logo-data.ts"), "utf8");
     expect(fs.readdirSync(fixturesDir).filter((f) => f.endsWith(".svg")).sort()).toEqual(colorBrands.map((n) => `${n}.svg`).sort());

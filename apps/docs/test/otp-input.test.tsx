@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test, vi } from "vitest"
 
 import spec from "../../../components/otp-input.spec.json"
 import { bindingsFor, type Binding, type ComponentSpec } from "@/lib/spec"
-import { OtpInput } from "@/registry/werewolf/ui/otp-input"
+import { OtpInput, otpGroupClassName } from "@/registry/werewolf/ui/otp-input"
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
@@ -137,6 +137,78 @@ describe("OtpInput", () => {
     expect(active(container)).toEqual([false, false, false, false])
   })
 
+  test("renders six joined cells in one group by default: no gap, shared borders, outer corners round", () => {
+    const { container } = mount(<OtpInput />)
+    const groups = container.querySelectorAll<HTMLElement>('[data-slot="otp-input-group"]')
+    expect(groups).toHaveLength(1)
+    expect(groups[0].querySelectorAll('[data-slot="otp-input-slot"]')).toHaveLength(6)
+    expect(container.querySelector('[data-slot="otp-input-separator"]')).toBeNull()
+    expect(inputOf(container).maxLength).toBe(6)
+    const group = classesOn(groups[0])
+    expect([...group].some((cls) => cls.startsWith("gap-"))).toBe(false)
+    for (const cls of [
+      "rounded-element",
+      "shadow-low",
+      "[&>*:not(:first-child)]:rounded-s-none",
+      "[&>*:not(:last-child)]:rounded-e-none",
+      "[&>*:not(:last-child)]:border-e-0",
+    ])
+      expect(group.has(cls), cls).toBe(true)
+    // One shadow around the block: a shadow per cell would fall on its neighbour.
+    for (const slot of slotsOf(container)) expect(classesOn(slot).has("shadow-low")).toBe(false)
+    expect(groups[0].getAttribute("aria-hidden")).toBe("true")
+  })
+
+  test("the focused active cell rises over its neighbours and keeps its end border for the ring", () => {
+    const { container } = mount(<OtpInput />)
+    const root = classesOn(container.querySelector('[data-slot="otp-input"]'))
+    const active = "has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:"
+    for (const cls of ["border-focus-ring", "ring-4", "ring-border", "z-sticky", "border-e"]) expect(root.has(active + cls), cls).toBe(true)
+    expect(root.has("isolate")).toBe(true)
+    expect(classesOn(slotsOf(container)[0]).has("relative")).toBe(true)
+  })
+
+  test('variant="split" draws eight cells as two joined groups of four with a dash between them', () => {
+    const onValueChange = vi.fn()
+    const { container } = mount(<OtpInput variant="split" pattern="alphanumeric" onValueChange={onValueChange} />)
+    const root = container.querySelector('[data-slot="otp-input"]')!
+    expect(root.getAttribute("data-variant")).toBe("split")
+    const groups = [...container.querySelectorAll<HTMLElement>('[data-slot="otp-input-group"]')]
+    expect(groups.map((group) => group.querySelectorAll('[data-slot="otp-input-slot"]').length)).toEqual([4, 4])
+    const separators = root.querySelectorAll('[data-slot="otp-input-separator"]')
+    expect(separators).toHaveLength(1)
+    expect(separators[0].previousElementSibling).toBe(groups[0])
+    expect(separators[0].nextElementSibling).toBe(groups[1])
+    expect(separators[0].getAttribute("aria-hidden")).toBe("true")
+    for (const group of groups) expect(group.className).toBe(otpGroupClassName)
+    // Still one input carrying the whole code across both groups.
+    const input = inputOf(container)
+    expect(container.querySelectorAll("input")).toHaveLength(1)
+    expect(input.maxLength).toBe(8)
+    typeText(input, "ab12cd34")
+    expect(onValueChange).toHaveBeenLastCalledWith("ab12cd34")
+    expect(slotsOf(container).map((slot) => slot.textContent)).toEqual(["a", "b", "1", "2", "c", "d", "3", "4"])
+  })
+
+  test("split follows an explicit length, the first group taking the extra cell", () => {
+    const sizes = (node: React.ReactElement) => {
+      const { container } = mount(node)
+      return [...container.querySelectorAll('[data-slot="otp-input-group"]')].map((group) => group.children.length)
+    }
+    expect(sizes(<OtpInput variant="split" length={6} />)).toEqual([3, 3])
+    expect(sizes(<OtpInput variant="split" length={5} />)).toEqual([3, 2])
+    expect(sizes(<OtpInput variant="joined" length={8} />)).toEqual([8])
+  })
+
+  test("the active cell moves across the dash of a split field", () => {
+    const { container } = mount(<OtpInput variant="split" defaultValue="1234" />)
+    const input = inputOf(container)
+    act(() => input.focus())
+    const slots = slotsOf(container)
+    expect(slots.findIndex((slot) => slot.hasAttribute("data-active"))).toBe(4)
+    expect(slots[4].querySelector(".bg-accent")).not.toBeNull()
+  })
+
   test("defaults to size lg and has no sm", () => {
     const { container } = mount(<OtpInput />)
     const classes = classesOn(container.querySelector('[data-slot="otp-input-slot"]'))
@@ -174,6 +246,7 @@ describe("OtpInput matches components/otp-input.spec.json", () => {
     act(() => inputOf(focused.container).focus())
     const invalid = mount(<OtpInput size="md" invalid />)
     const disabled = mount(<OtpInput size="md" disabled />)
+    const split = mount(<OtpInput size="md" variant="split" />)
     // State bindings land on parts of their own mounts, so swap part() to the mount that shows the state.
     const stateMount = (state?: string) => (state === "invalid" ? invalid : state === "disabled" ? disabled : state === "focus-visible" ? focused : { container })
     const alias = (binding: Binding) => {
@@ -190,6 +263,8 @@ describe("OtpInput matches components/otp-input.spec.json", () => {
     const partOf = (binding: Binding) => {
       const { container: c } = stateMount(binding.state)
       if (binding.part === "root") return classesOn(c.querySelector('[data-slot="otp-input"]'))
+      if (binding.part === "group") return classesOn(c.querySelector('[data-slot="otp-input-group"]'))
+      if (binding.part === "separator") return classesOn(split.container.querySelector('[data-slot="otp-input-separator"]'))
       if (binding.part === "slot" && binding.state === "focus-visible")
         return classesOn(c.querySelector('[data-slot="otp-input"]'))
       if (binding.part === "slot") return classesOn(c.querySelector('[data-slot="otp-input-slot"]'))

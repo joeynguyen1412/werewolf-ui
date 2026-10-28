@@ -2,38 +2,64 @@
   "$schema": "./spec.schema.json",
   "name": "otp-input",
   "title": "OtpInput",
-  "description": "A one-time code field shown as equal slots, for email and SMS verification codes. It is one real input with autocomplete one-time-code, not one input per digit, so the platform can fill the code from a message (DECISIONS 2026-10-15). The slots are a visual layer; the input carries the value, the fill and every keyboard behavior. Use Input for free text.",
+  "description": "A one-time code field shown as joined cells, for email and SMS verification codes: six cells in one connected group by default, or two joined groups of four with a dash between them (variant split). It is one real input with autocomplete one-time-code, not one input per digit, so the platform can fill the code from a message (DECISIONS 2026-10-15). The cells are a visual layer; the input carries the value, the fill and every keyboard behavior. Use Input for free text.",
   "status": "draft",
   "element": "input",
   "a11y": {
     "role": "textbox",
     "keyboard": [
-      { "keys": "0-9 / A-Z", "action": "Fill the next empty slot. Characters outside the pattern are dropped." },
-      { "keys": "Backspace", "action": "Delete the last entered character." },
-      { "keys": "Left / Right", "action": "Move the text caret inside the code, native input behavior." },
-      { "keys": "Paste", "action": "Paste the code; characters outside the pattern are dropped, the rest fill from the start." }
+      {
+        "keys": "0-9 / A-Z",
+        "action": "Fill the next empty slot. Characters outside the pattern are dropped."
+      },
+      {
+        "keys": "Backspace",
+        "action": "Delete the last entered character."
+      },
+      {
+        "keys": "Left / Right",
+        "action": "Move the text caret inside the code, native input behavior."
+      },
+      {
+        "keys": "Paste",
+        "action": "Paste the code; characters outside the pattern are dropped, the rest fill from the start."
+      }
     ],
     "notes": [
-      "The slots are aria-hidden; screen readers announce one textbox with the whole code, not one region per digit.",
+      "The cells, groups and dash are aria-hidden; screen readers announce one textbox with the whole code, not one region per digit.",
       "The platform fill from a verification SMS works because the browser sees a single input with autocomplete one-time-code.",
       "Use inside Field so the label and error are linked. aria-invalid is set on the input when invalid is true."
     ]
   },
   "anatomy": {
-    "root": "The strip: a relative flex row that carries the size gap and draws the focus ring on the active slot (has-input-focus-visible).",
-    "slot": "One square code cell, sized by size-element so touch sizes apply. Shows the character, or an accent caret bar when it is the next slot to fill while focused. While focused, the active slot (the next to fill, or the last once the code is full) carries data-active and the focus ring. aria-hidden.",
-    "caret": "The accent bar in the next slot to fill while focused, in place of the transparent input's caret.",
-    "input": "The single text input covering the strip: transparent text and caret over the slots, autocomplete one-time-code, inputmode numeric or text. Carries the value, name, disabled, required and aria-invalid."
+    "root": "The field: a relative flex row that holds the groups, carries the size gap between the groups of a split field and draws the focus ring on the active cell (has-input-focus-visible).",
+    "group": "One connected block of cells: no gap between them, neighbouring borders collapse into one line, only the outer corners keep radius-element, and one shadow-low around the block. One group when joined, two when split. aria-hidden.",
+    "separator": "The short dash between the two groups of a split field, in the strong border color. aria-hidden.",
+    "slot": "One square code cell, sized by size-element so touch sizes apply. Shows the character, or an accent caret bar when it is the next cell to fill while focused. While focused, the active cell (the next to fill, or the last once the code is full) carries data-active, rises over its neighbours and shows the focus ring on all four sides.",
+    "caret": "The accent bar in the next cell to fill while focused, in place of the transparent input's caret.",
+    "input": "The single text input covering the field: transparent text and caret over the cells, autocomplete one-time-code, inputmode numeric or text. Carries the value, name, disabled, required and aria-invalid."
   },
   "props": {
     "length": {
       "type": "number",
       "default": 6,
-      "description": "Number of slots. The most common codes are 4 and 6 digits."
+      "description": "Number of cells. 6 by default (joined), 8 when variant is split. The most common codes are 4, 6 and 8 characters."
+    },
+    "variant": {
+      "type": "enum",
+      "values": [
+        "joined",
+        "split"
+      ],
+      "default": "joined",
+      "description": "joined draws every cell in one connected group. split draws two joined groups with a dash between them (4 - 4 for the default 8 cells; an odd length puts the extra cell in the first group)."
     },
     "pattern": {
       "type": "enum",
-      "values": ["numeric", "alphanumeric"],
+      "values": [
+        "numeric",
+        "alphanumeric"
+      ],
       "default": "numeric",
       "description": "numeric accepts digits only (inputmode numeric); alphanumeric also accepts letters."
     },
@@ -55,19 +81,23 @@
     },
     "size": {
       "type": "enum",
-      "values": ["md", "lg", "xl"],
+      "values": [
+        "md",
+        "lg",
+        "xl"
+      ],
       "default": "lg",
-      "description": "Slot size and gap. lg by default (44px on touch), md in a dense form, xl for a hero verification step. There is no sm: a 28px code cell is too small to read and tap."
+      "description": "Cell size, and the gap around the dash of a split field. lg by default (44px on touch), md in a dense form, xl for a hero verification step. There is no sm: a 28px code cell is too small to read and tap."
     },
     "disabled": {
       "type": "boolean",
       "default": false,
-      "description": "Disables the input; the slots take the disabled fill and text."
+      "description": "Disables the input; the cells take the disabled fill and text."
     },
     "invalid": {
       "type": "boolean",
       "default": false,
-      "description": "Every slot takes the danger border, the input sets aria-invalid."
+      "description": "Every cell takes the danger border, the input sets aria-invalid."
     },
     "required": {
       "type": "boolean",
@@ -80,13 +110,28 @@
     }
   },
   "slots": {
-    "value": { "description": "Controlled or uncontrolled code value, filtered to the pattern and length." }
+    "value": {
+      "description": "Controlled or uncontrolled code value, filtered to the pattern and length."
+    }
   },
-  "states": ["default", "focus-visible", "disabled", "invalid"],
+  "states": [
+    "default",
+    "focus-visible",
+    "disabled",
+    "invalid"
+  ],
   "tokens": {
     "base": {
       "root": {
         "gap": "spacing-sm"
+      },
+      "group": {
+        "border-radius": "radius-element",
+        "box-shadow": "shadow-low"
+      },
+      "separator": {
+        "border-color": "color-border-strong",
+        "border-top-width": "border-width"
       },
       "slot": {
         "background-color": "color-background-raised",
@@ -97,8 +142,7 @@
         "font-family": "font-family-sans",
         "font-size": "font-size-input",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-low"
+        "transition-timing-function": "ease-standard"
       },
       "caret": {
         "background-color": "color-accent",
@@ -112,16 +156,31 @@
     "variants": {
       "size": {
         "md": {
-          "slot": { "height": "size-element-md", "width": "size-element-md" },
-          "root": { "gap": "spacing-sm" }
+          "slot": {
+            "height": "size-element-md",
+            "width": "size-element-md"
+          },
+          "root": {
+            "gap": "spacing-sm"
+          }
         },
         "lg": {
-          "slot": { "height": "size-element-lg", "width": "size-element-lg" },
-          "root": { "gap": "spacing-sm" }
+          "slot": {
+            "height": "size-element-lg",
+            "width": "size-element-lg"
+          },
+          "root": {
+            "gap": "spacing-sm"
+          }
         },
         "xl": {
-          "slot": { "height": "size-element-xl", "width": "size-element-xl" },
-          "root": { "gap": "spacing-md" }
+          "slot": {
+            "height": "size-element-xl",
+            "width": "size-element-xl"
+          },
+          "root": {
+            "gap": "spacing-md"
+          }
         }
       }
     },
@@ -149,7 +208,8 @@
     "do": [
       "Use inside Field so the label and error are linked, and set invalid when the server rejects the code.",
       "Verify in onComplete, and keep the field enabled so the user can correct a rejected code.",
-      "Keep the default lg, so each slot is 44px or larger on touch; use xl for a hero verification step."
+      "Keep the default lg, so each slot is 44px or larger on touch; use xl for a hero verification step.",
+      "Use variant split for an eight-character code, so the user can read and compare it in two halves."
     ],
     "dont": [
       "Do not build one input per digit; the platform fill from a verification message needs the single input.",
@@ -162,6 +222,11 @@
       "title": "Verification code",
       "description": "A six-digit code, verified once complete.",
       "code": "<Field>\n  <FieldLabel>Verification code</FieldLabel>\n  <FieldControl>\n    <OtpInput length={6} onComplete={verifyCode} />\n  </FieldControl>\n</Field>"
+    },
+    {
+      "title": "Eight characters in two groups",
+      "description": "Two joined groups of four with a dash between them, for a longer code such as a backup code.",
+      "code": "<OtpInput variant=\"split\" pattern=\"alphanumeric\" />"
     },
     {
       "title": "Rejected code",
