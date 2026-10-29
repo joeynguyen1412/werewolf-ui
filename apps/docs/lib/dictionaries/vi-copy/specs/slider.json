@@ -1,7 +1,7 @@
 {
   "name": "slider",
-  "card": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo thumb. Mỗi giá trị một thumb. orientation: horizontal, vertical. Cần aria-label hoặc aria-labelledby; thumbLabels đặt tên mỗi thumb của một khoảng. Tooltip hiện giá trị khi kéo (showValue, formatValue).",
-  "description": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo thumb dọc track: âm lượng, một khoảng giá, một mức zoom. Track là nền xám nhạt với đoạn accent tới thumb; phím mũi tên dịch thumb một bước. Khi một thumb được kéo hoặc dịch bằng bàn phím, một tooltip phía trên hiện giá trị.",
+  "card": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo tay nắm dọc một track tách đôi. Mỗi giá trị một tay nắm. orientation: horizontal, vertical. Cần aria-label hoặc aria-labelledby; thumbLabels đặt tên mỗi tay nắm của một khoảng. Tooltip hiện giá trị khi kéo (showValue, formatValue).",
+  "description": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo tay nắm dọc track: âm lượng, một khoảng giá, một mức zoom. Track tách ra quanh mỗi tay nắm: phần range màu accent phía trước, phần nền xám nhạt phía sau, mỗi phần kết thúc bằng một chấm nhỏ. Phím mũi tên dịch tay nắm một bước. Khi tay nắm được kéo hoặc dịch bằng bàn phím, một tooltip phía trên hiện giá trị.",
   "props": {
     "defaultValue": "Mỗi thumb một số, trong một mảng: [40], hoặc [20, 80] cho một khoảng. Giá trị ở lần render đầu, khi bạn không kiểm soát nó.",
     "value": "Các giá trị dạng mảng, khi bạn kiểm soát chúng. Đi cùng onValueChange.",
@@ -11,7 +11,7 @@
     "max": "Giá trị cao nhất.",
     "step": "Một lần bấm phím mũi tên dịch thumb bao xa.",
     "orientation": "horizontal lấp chiều rộng của phần tử cha. vertical lấp chiều cao của phần tử cha, ít nhất 160px.",
-    "disabled": "Không focus được và không dịch được; đoạn range và các thumb chuyển sang màu disabled.",
+    "disabled": "Không focus được và không dịch được; range, các tay nắm và chấm kết thúc chuyển sang màu disabled.",
     "name": "Tên form. Trong form, mỗi giá trị được gửi dưới tên này.",
     "thumbLabels": "string[] tùy chọn, một tên accessible cho mỗi thumb, theo thứ tự, cho một khoảng (Giá tối thiểu, Giá tối đa). Mỗi tên thay aria-label trên thumb đó. (Schema của spec không có kiểu mảng, nên prop được khai báo là string.)",
     "showValue": "Hiện giá trị trong một tooltip trên thumb khi thumb được kéo hoặc dịch bằng bàn phím. false để ẩn.",
@@ -19,12 +19,14 @@
   },
   "slots": {},
   "anatomy": {
-    "root": "Slider: một hàng rộng bằng phần tử cha (một cột khi vertical), cao 20px, giữ track và các thumb.",
-    "track": "Track: 4px, radius-full, nền xám nhạt.",
-    "range": "Range: phần tô accent từ min tới thumb, hoặc giữa hai thumb của một khoảng.",
-    "thumb": "Một thumb: vòng tròn 16px trên nền raised, với viền control. Hover và pressed phủ overlay neutral; focus hiện ring.",
-    "hitArea": "::before trong suốt, căn giữa mỗi thumb, không nhỏ hơn size-target-min.",
-    "value": "Tooltip giá trị: bề mặt của Tooltip (nền inverse, chữ inverse 14px, radius-element, shadow-med), cách 4px phía trên thumb ngang hoặc bên phải thumb dọc. Nó được vẽ bên trong thumb, nên phần tử cha có overflow hidden sẽ cắt nó."
+    "root": "Slider: một hàng rộng bằng phần tử cha (một cột khi vertical), cao 32px, chứa các đoạn track và tay nắm. Nó giữ tâm hai tay nắm trong --slider-start và --slider-end, và khe hở cạnh tay nắm trong --slider-gap (cách tâm tay nắm 6px khi nghỉ, 8px khi nhấn).",
+    "track": "Phần còn lại của track: một đoạn 12px nền xám nhạt từ tay nắm cuối tới hết track (và, với một khoảng, từ đầu track tới tay nắm đầu). Bo tròn hẳn cả hai đầu, giống phần range, để phần xám và phần màu có cùng một dáng.",
+    "range": "Range: một đoạn 12px màu accent từ đầu track tới tay nắm, hoặc giữa hai tay nắm của một khoảng, dừng cách mỗi tay nắm cùng một khe hở. Bo tròn hẳn cả hai đầu.",
+    "indicator": "Chấm kết thúc: một chấm accent 4px cách cuối track spacing-xs, nằm trong đoạn xám chạm tới đó, nên bị cắt đi khi tay nắm tới gần. Một khoảng có thêm một chấm ở đầu track.",
+    "thumb": "Khung của tay nắm: 4px theo chiều track và 32px chiều ngang, căn giữa track. Vòng focus bao quanh nó.",
+    "mark": "Tay nắm: ::after của thumb, một thanh accent bo tròn hẳn. Nó dài ra 36px khi hover và mỏng còn 2px khi nhấn, trong khi khe hở hai bên mở ra 8px, nên track như tách ra quanh tay nắm.",
+    "hitArea": "::before trong suốt, căn giữa mỗi tay nắm, không nhỏ hơn size-target-min.",
+    "value": "Tooltip giá trị: bề mặt của Tooltip (nền inverse, chữ inverse 14px, radius-element, shadow-med), cách 4px phía trên tay nắm ngang hoặc bên phải tay nắm dọc. Nó được vẽ bên trong tay nắm, nên phần tử cha có overflow hidden sẽ cắt nó."
   },
   "guidelines": {
     "do": [
@@ -65,8 +67,8 @@
       "Mỗi thumb là một slider với aria-valuenow, aria-valuemin và aria-valuemax. Type bắt buộc aria-label hoặc aria-labelledby trên Slider, và mọi thumb nhận tên đó; đặt tên riêng cho mỗi thumb của một khoảng bằng thumbLabels (Giá tối thiểu, Giá tối đa).",
       "Tooltip giá trị hiện khi một thumb được kéo, và khi thumb có focus bàn phím; nó là aria-hidden, vì trình đọc màn hình đọc aria-valuenow, hoặc aria-valuetext khi có formatValue. Vẫn hiện giá trị bằng chữ cạnh slider khi người dùng cần thấy nó lúc không kéo.",
       "Với formatValue, mỗi thumb có aria-valuetext, nên trình đọc màn hình đọc \"$40\", không phải \"40\".",
-      "Thumb là 16px, nhưng vùng chạm là size-target-min (24px với chuột, 44px với cảm ứng).",
-      "Disabled thì không trượt, và đổi range cùng thumb sang màu disabled."
+      "Tay nắm rộng 4px, nhưng vùng chạm là size-target-min (24px với chuột, 44px với cảm ứng), và nhấn ở bất kỳ đâu trên slider sẽ đưa tay nắm gần nhất tới đó.",
+      "Disabled thì không trượt, và đổi range, các tay nắm cùng chấm kết thúc sang màu disabled."
     ]
   },
   "examples": [

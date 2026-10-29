@@ -1162,7 +1162,7 @@ const TEMPLATES: Record<string, Template> = {
       return [
         el(
           "div",
-          { className: vertical ? "flex h-40 flex-col items-center gap-sm" : "flex w-full max-w-xs flex-col gap-sm" },
+          { className: vertical ? "flex h-48 flex-col items-center gap-sm" : "flex w-64 max-w-full flex-col gap-sm" },
           el("span", { id: "preview-slider-label", className: "text-sm font-medium text-text-primary" }, range ? "Price" : "Volume"),
           el("Slider", {
             "aria-labelledby": "preview-slider-label",
@@ -1171,6 +1171,8 @@ const TEMPLATES: Record<string, Template> = {
             min: toNumber(min),
             max: toNumber(max),
             step: toNumber(step),
+            // A vertical slider fills the column under its label, not the column's whole height.
+            className: vertical ? "flex-1" : undefined,
             ...attrs,
           })
         ),

@@ -885,7 +885,7 @@
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
-      "description": "Picks a number, or a range of two, by dragging a thumb: one thumb per value. Orientations: horizontal, vertical. Needs aria-label or aria-labelledby; thumbLabels names each thumb of a range. A tooltip shows the value while dragging (showValue, formatValue).",
+      "description": "Picks a number, or a range of two, by dragging a handle along a split track: one handle per value. Orientations: horizontal, vertical. Needs aria-label or aria-labelledby; thumbLabels names each thumb of a range. A tooltip shows the value while dragging (showValue, formatValue).",
       "categories": [
         "Forms"
       ],

@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "slider",
   "title": "Slider",
-  "description": "Picks a number, or a range of two, by dragging a thumb along a track: a volume, a price range, a zoom level. The track is the soft gray fill with an accent range up to the thumb; the arrow keys move it one step. While a thumb is dragged or moved with the keyboard, a tooltip over it shows the value.",
+  "description": "Picks a number, or a range of two, by dragging a handle along a track: a volume, a price range, a zoom level. The track splits around each handle: the accent range before it, the soft gray rest after it, each ending in a small stop dot. The arrow keys move it one step. While a handle is dragged or moved with the keyboard, a tooltip over it shows the value.",
   "status": "draft",
   "element": "span",
   "a11y": {
@@ -33,17 +33,19 @@
       "Each thumb is a slider with aria-valuenow, aria-valuemin and aria-valuemax. The type requires aria-label or aria-labelledby on Slider, which every thumb takes; give each thumb of a range its own name with thumbLabels (Minimum price, Maximum price).",
       "The value tooltip shows while a thumb is dragged, and while it has keyboard focus; it is aria-hidden, since screen readers read aria-valuenow, or aria-valuetext when formatValue is set. Keep a value in text next to the slider when users need it at rest.",
       "With formatValue, every thumb gets aria-valuetext, so a screen reader says \"$40\", not \"40\".",
-      "The thumb is 16px, but its hit area is size-target-min (24px on mouse, 44px on touch).",
-      "Disabled slides nowhere and turns the range and the thumb to the disabled color."
+      "The handle is 4px wide, but its hit area is size-target-min (24px on mouse, 44px on touch), and a press anywhere on the slider moves the nearest handle there.",
+      "Disabled slides nowhere and turns the range, the handles and the stop dots to the disabled color."
     ]
   },
   "anatomy": {
-    "root": "Slider: a row as wide as its parent (a column when vertical), 20px tall, that holds the track and the thumbs.",
-    "track": "The track: 4px, radius-full, the soft gray fill.",
-    "range": "The range: the accent fill from min to the thumb, or between the two thumbs of a range.",
-    "thumb": "A thumb: a 16px circle on the raised fill with the control border. Hover and pressed layer the neutral overlays; focus shows the ring.",
-    "hitArea": "Transparent ::before centered on each thumb, never smaller than size-target-min.",
-    "value": "The value tooltip: Tooltip's surface (inverse fill, inverse 14px text, radius-element, shadow-med), 4px above a horizontal thumb or to the right of a vertical one. It is drawn inside the thumb, so a parent with overflow hidden clips it."
+    "root": "Slider: a row as wide as its parent (a column when vertical), 32px tall, that holds the track segments and the handles. It holds the two handle centers as --slider-start and --slider-end, and the gap beside a handle as --slider-gap (6px from the handle's center at rest, 8px while pressed).",
+    "track": "The rest of the track: a 12px segment in the soft gray fill from the last handle to the end (and, in a range, from the start to the first handle). Fully round at both ends, like the range, so the gray and the accent parts have the same shape.",
+    "range": "The range: a 12px segment in the accent fill from the start to the handle, or between the two handles of a range, stopping the same gap short of each handle. Fully round at both ends.",
+    "indicator": "The stop dot: a 4px accent dot spacing-xs from the track's end, inside the gray segment that reaches it, so it is clipped away as a handle gets close. A range also has one at the start.",
+    "thumb": "A handle's box: 4px along the track and 32px across, centered on the track. The focus ring goes around it.",
+    "mark": "The handle: the thumb's ::after, a fully round accent bar. It grows to 36px on hover and thins to 2px while pressed, while the gap beside it opens to 8px, so the track parts around it.",
+    "hitArea": "Transparent ::before centered on each handle, never smaller than size-target-min.",
+    "value": "The value tooltip: Tooltip's surface (inverse fill, inverse 14px text, radius-element, shadow-med), 4px above a horizontal handle or to the right of a vertical one. It is drawn inside the handle, so a parent with overflow hidden clips it."
   },
   "props": {
     "defaultValue": {
@@ -89,7 +91,7 @@
     "disabled": {
       "type": "boolean",
       "default": false,
-      "description": "Can't be focused or moved; the range and the thumbs turn to the disabled color."
+      "description": "Can't be focused or moved; the range, the handles and the stop dots turn to the disabled color."
     },
     "name": {
       "type": "string",
@@ -111,8 +113,6 @@
   },
   "states": [
     "default",
-    "hover",
-    "pressed",
     "focus-visible",
     "disabled"
   ],
@@ -123,17 +123,26 @@
     "base": {
       "track": {
         "border-radius": "radius-full",
-        "background-color": "color-background-gray"
+        "background-color": "color-background-gray",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-standard"
       },
       "range": {
+        "border-radius": "radius-full",
+        "background-color": "color-accent",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-standard"
+      },
+      "indicator": {
         "border-radius": "radius-full",
         "background-color": "color-accent"
       },
       "thumb": {
+        "border-radius": "radius-full"
+      },
+      "mark": {
         "border-radius": "radius-full",
-        "border-width": "border-width",
-        "border-color": "color-border-control",
-        "background-color": "color-background-raised",
+        "background-color": "color-accent",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
@@ -156,17 +165,6 @@
       }
     },
     "states": {
-      "hover": {
-        "thumb": {
-          "overlay": "color-overlay-hover"
-        }
-      },
-      "pressed": {
-        "thumb": {
-          "overlay": "color-overlay-pressed",
-          "scale": "scale-pressed"
-        }
-      },
       "focus-visible": {
         "thumb": {
           "outline-color": "color-focus-ring",
@@ -179,6 +177,9 @@
           "color": "color-icon-disabled"
         },
         "thumb": {
+          "color": "color-icon-disabled"
+        },
+        "indicator": {
           "color": "color-icon-disabled"
         }
       }

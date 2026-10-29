@@ -9,7 +9,15 @@ import spec from "../../../components/slider.spec.json"
 import { parseJsx, printJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { Slider, sliderRangeClassName, sliderThumbClassName, sliderTrackClassName, sliderValueClassName } from "@/registry/werewolf/ui/slider"
+import {
+  Slider,
+  sliderClassName,
+  sliderRangeClassName,
+  sliderStopClassName,
+  sliderThumbClassName,
+  sliderTrackClassName,
+  sliderValueClassName,
+} from "@/registry/werewolf/ui/slider"
 import { tooltipContentClassName } from "@/registry/werewolf/ui/tooltip"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -161,6 +169,48 @@ describe("Slider in the browser", () => {
     expect(tooltip()!.className.split(" ")).toEqual(expect.arrayContaining(["left-full", "ml-xs"]))
   })
 
+  const segments = () => ({
+    track: [...container.querySelectorAll('[data-slot="slider-track"]')],
+    range: container.querySelector('[data-slot="slider-range"]')!,
+    stops: container.querySelectorAll('[data-slot="slider-stop"]').length,
+  })
+
+  test("one value: the range from the start, the gray rest after the handle, one stop dot at the end", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} />))
+    const { track, range, stops } = segments()
+    expect(track).toHaveLength(1)
+    expect(range.className).toContain("start-0")
+    expect(stops).toBe(1)
+    expect(container.querySelector<HTMLElement>('[data-slot="slider"]')!.style.getPropertyValue("--slider-high")).toBe("0.6")
+  })
+
+  test("a range: gray before and after, the range between the handles, a stop dot at each end", async () => {
+    await act(async () => root.render(<Slider aria-label="Price" thumbLabels={["Minimum price", "Maximum price"]} defaultValue={[20, 80]} />))
+    const { track, range, stops } = segments()
+    expect(track).toHaveLength(2)
+    expect(range.className).toContain("rounded-full")
+    expect(stops).toBe(2)
+    const style = container.querySelector<HTMLElement>('[data-slot="slider"]')!.style
+    expect([style.getPropertyValue("--slider-low"), style.getPropertyValue("--slider-high")]).toEqual(["0.2", "0.8"])
+  })
+
+  test("the segments follow each step", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} step={5} />))
+    await key(thumbs()[0], "ArrowRight")
+    expect(container.querySelector<HTMLElement>('[data-slot="slider"]')!.style.getPropertyValue("--slider-high")).toBe("0.65")
+  })
+
+  test("a press marks the slider as pressing, a move as dragging, and letting go clears both", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} />))
+    const bar = container.querySelector('[data-slot="slider"]')!
+    await pointer(bar, "pointerdown")
+    expect([bar.hasAttribute("data-pressing"), bar.hasAttribute("data-dragging")]).toEqual([true, false])
+    await pointer(document, "pointermove")
+    expect(bar.hasAttribute("data-dragging")).toBe(true)
+    await pointer(document, "pointerup")
+    expect([bar.hasAttribute("data-pressing"), bar.hasAttribute("data-dragging")]).toEqual([false, false])
+  })
+
   test("disabled can't be moved and marks the slider for the disabled look", async () => {
     await act(async () => root.render(<Slider aria-label="Brightness" defaultValue={[30]} disabled />))
     await key(thumbs()[0], "ArrowRight")
@@ -170,14 +220,40 @@ describe("Slider in the browser", () => {
 })
 
 describe("Slider classes", () => {
-  test("the range and thumb take the disabled icon color through bg-current when the slider is disabled", () => {
-    for (const classes of [sliderRangeClassName, sliderThumbClassName]) {
+  test("the range, the handle and the stop dots take the disabled icon color through bg-current when the slider is disabled", () => {
+    for (const classes of [sliderRangeClassName, sliderStopClassName]) {
       expect(classes.split(" ")).toEqual(expect.arrayContaining(["in-data-disabled:bg-current", "in-data-disabled:text-icon-disabled"]))
     }
+    expect(sliderThumbClassName.split(" ")).toEqual(expect.arrayContaining(["in-data-disabled:after:bg-current", "in-data-disabled:text-icon-disabled"]))
   })
 
-  test("a 16px thumb still has a size-target-min hit area", () => {
-    expect(sliderThumbClassName.split(" ")).toEqual(expect.arrayContaining(["size-4", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"]))
+  test("a 4px handle still has a size-target-min hit area", () => {
+    expect(sliderThumbClassName.split(" ")).toEqual(
+      expect.arrayContaining(["data-[orientation=horizontal]:w-1", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"])
+    )
+  })
+
+  test("the handle box is as tall as the slider, so the handle sits centered on the track", () => {
+    expect(sliderClassName.split(" ")).toContain("data-[orientation=horizontal]:h-8")
+    expect(sliderThumbClassName.split(" ")).toEqual(expect.arrayContaining(["data-[orientation=horizontal]:h-8", "after:top-1/2", "after:-translate-1/2"]))
+    expect(sliderTrackClassName.split(" ")).toEqual(expect.arrayContaining(["group-data-[orientation=horizontal]/slider:top-1/2", "group-data-[orientation=horizontal]/slider:-translate-y-1/2"]))
+  })
+
+  test("the handle thins and the track opens around it while pressed", () => {
+    expect(sliderThumbClassName.split(" ")).toContain("group-data-pressing/slider:data-[orientation=horizontal]:after:w-0.5")
+    expect(sliderClassName.split(" ")).toContain("data-pressing:[--slider-gap:var(--spacing-sm)]")
+  })
+
+  test("a press or a key step glides, a drag follows the pointer with no transition", () => {
+    const classes = sliderClassName.split(" ")
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "[&>span:has(>[role=slider])]:motion-safe:transition-[left,right,bottom]",
+        "data-dragging:[&>span:has(>[role=slider])]:transition-none",
+        "data-dragging:[&>[data-slot=slider-track]]:transition-none",
+        "data-dragging:[&>[data-slot=slider-range]]:transition-none",
+      ])
+    )
   })
 
   test("the value tooltip is Tooltip's surface", () => {
@@ -195,7 +271,9 @@ describe("Slider matches components/slider.spec.json", () => {
     const byPart: Record<string, Set<string>> = {
       track: new Set(sliderTrackClassName.split(" ")),
       range: new Set(sliderRangeClassName.split(" ")),
+      indicator: new Set(sliderStopClassName.split(" ")),
       thumb,
+      mark: thumb,
       hitArea: thumb,
       value: new Set(sliderValueClassName.split(" ")),
     }
