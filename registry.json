@@ -885,7 +885,7 @@
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
-      "description": "Picks a number, or a range of two, by dragging along a bar: one thumb per value. Orientations: horizontal, vertical. The range is a raised accent bar inside the gray bar; label and the value (showValue, formatValue) sit in the bar. Needs aria-label, aria-labelledby or label; thumbLabels names each thumb of a range.",
+      "description": "Picks a number, or a range of two, by dragging along a bar: one thumb per value. Orientations: horizontal, vertical. The range is a raised accent bar inside the gray bar; label and the value (showValue, formatValue) sit in the bar, and a tooltip shows the value while dragging (showTooltip). Needs aria-label, aria-labelledby or label; thumbLabels names each thumb of a range.",
       "categories": [
         "Forms"
       ],
@@ -894,6 +894,7 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
+        "@werewolf/tooltip",
         "@werewolf/tokens"
       ],
       "files": [

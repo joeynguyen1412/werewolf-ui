@@ -17,10 +17,12 @@ import {
   sliderLabelLayerOnRangeClassName,
   sliderLabelOnRangeClassName,
   sliderRangeClassName,
+  sliderTooltipClassName,
   sliderTrackClassName,
   sliderValueClassName,
   sliderValueOnRangeClassName,
 } from "@/registry/werewolf/ui/slider"
+import { tooltipContentClassName } from "@/registry/werewolf/ui/tooltip"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -167,6 +169,57 @@ describe("Slider in the browser", () => {
     expect(thumbs()[0].getAttribute("aria-label")).toBe("Volume")
   })
 
+  const tooltip = () => container.querySelector('[data-slot="slider-tooltip"]')
+
+  test("no value tooltip at rest", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} />))
+    expect(tooltip()).toBeNull()
+  })
+
+  test("dragging shows the value over the thumb until the pointer is let go", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} formatValue={(v) => `${v}%`} />))
+    await pointer(bar(), "pointerdown")
+    expect(tooltip()?.textContent).toBe(`${thumbs()[0].getAttribute("aria-valuenow")}%`)
+    expect(tooltip()!.getAttribute("aria-hidden")).toBe("true")
+    expect(tooltip()!.parentElement).toBe(thumbs()[0])
+    await pointer(document, "pointerup")
+    expect(tooltip()).toBeNull()
+  })
+
+  test("the keyboard shows the value, follows each step and hides on blur", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} step={5} />))
+    await act(async () => thumbs()[0].focus())
+    await key(thumbs()[0], "ArrowRight")
+    expect(tooltip()?.textContent).toBe("65")
+    await act(async () => thumbs()[0].blur())
+    expect(tooltip()).toBeNull()
+  })
+
+  test("each thumb of a range shows its own value", async () => {
+    await act(async () => root.render(<Slider aria-label="Price" thumbLabels={["Minimum price", "Maximum price"]} defaultValue={[20, 80]} />))
+    await act(async () => thumbs()[1].focus())
+    await key(thumbs()[1], "ArrowLeft")
+    expect(tooltip()?.textContent).toBe("79")
+    expect(tooltip()!.parentElement).toBe(thumbs()[1])
+  })
+
+  test("showTooltip={false} never shows the tooltip, and the value stays in the bar", async () => {
+    await act(async () => root.render(<Slider aria-label="Zoom" defaultValue={[50]} showTooltip={false} />))
+    await act(async () => thumbs()[0].focus())
+    await key(thumbs()[0], "ArrowRight")
+    expect(tooltip()).toBeNull()
+    expect(values()).toEqual(["51"])
+    await pointer(bar(), "pointerdown")
+    expect(tooltip()).toBeNull()
+  })
+
+  test("a vertical slider's tooltip sits beside the thumb", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} orientation="vertical" />))
+    await act(async () => thumbs()[0].focus())
+    await key(thumbs()[0], "ArrowUp")
+    expect(tooltip()!.className.split(" ")).toEqual(expect.arrayContaining(["left-full", "ml-xs"]))
+  })
+
   test("a press marks the bar as pressed, a move as dragging, and letting go clears both", async () => {
     await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} />))
     await pointer(bar(), "pointerdown")
@@ -191,8 +244,20 @@ describe("Slider in the browser", () => {
 describe("Slider classes", () => {
   test("the range is a raised accent bar inside the gray bar", () => {
     expect(sliderClassName.split(" ")).toEqual(expect.arrayContaining(["bg-background-gray", "rounded-element", "h-element-lg"]))
-    expect(sliderRangeClassName.split(" ")).toEqual(expect.arrayContaining(["bg-accent", "rounded-inner", "shadow-low", "data-[orientation=horizontal]:-mx-sm"]))
+    expect(sliderRangeClassName.split(" ")).toEqual(expect.arrayContaining(["bg-accent", "shadow-low", "data-[orientation=horizontal]:-mx-sm"]))
     expect(sliderTrackClassName.split(" ")).toEqual(expect.arrayContaining(["data-[orientation=horizontal]:inset-x-md", "data-[orientation=horizontal]:inset-y-xs"]))
+  })
+
+  test("the range's corners are concentric with the bar's: radius-element minus the spacing-xs gap", () => {
+    expect(sliderRangeClassName.split(" ")).toContain("rounded-[max(calc(var(--radius-element)_-_var(--spacing-xs)),0px)]")
+  })
+
+  test("the grip is a rounded 4px line in the secondary icon color", () => {
+    expect(sliderGripClassName.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "text-icon-secondary", "in-data-[orientation=horizontal]:w-1"]))
+  })
+
+  test("the value tooltip is Tooltip's surface", () => {
+    expect(sliderTooltipClassName.split(" ")).toEqual(expect.arrayContaining(tooltipContentClassName.split(" ")))
   })
 
   test("text over the range uses text-on-accent only", () => {
@@ -202,9 +267,17 @@ describe("Slider classes", () => {
   test("the thumbs glide on a press or a key step, never while dragging, and not under reduced motion", () => {
     const classes = sliderClassName.split(" ")
     expect(classes).toContain("[&>span:has(>[role=slider])]:motion-safe:transition-[left,bottom]")
-    expect(classes).toContain("data-dragging:[&>span:has(>[role=slider])]:transition-none")
-    expect(sliderRangeClassName.split(" ")).toContain("in-data-dragging:transition-[box-shadow]")
-    expect(sliderLabelLayerOnRangeClassName.split(" ")).toContain("in-data-dragging:transition-none")
+    // The range and the text over it stop gliding from the root, so the rule outranks their own transition and they
+    // stay under the thumb while dragging.
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "data-dragging:[&>span:has(>[role=slider])]:transition-none",
+        "data-dragging:[&_[data-slot=slider-range]]:transition-[box-shadow]",
+        "data-dragging:[&_[data-slot=slider-label-layer]]:transition-none",
+      ])
+    )
+    expect(sliderRangeClassName.split(" ")).toContain("motion-safe:transition-[left,right,top,bottom,box-shadow]")
+    expect(sliderLabelLayerOnRangeClassName.split(" ")).toContain("motion-safe:transition-[clip-path]")
   })
 
   test("the grip grows on hover and press", () => {
@@ -222,6 +295,7 @@ describe("Slider matches components/slider.spec.json", () => {
       grip: new Set(sliderGripClassName.split(" ")),
       label: new Set(sliderLabelClassName.split(" ")),
       value: new Set(sliderValueClassName.split(" ")),
+      bubble: new Set(sliderTooltipClassName.split(" ")),
     }
     const missing = bindingsFor(sliderSpec, {})
       .filter((b) => !byPart[b.part]?.has(b.className))

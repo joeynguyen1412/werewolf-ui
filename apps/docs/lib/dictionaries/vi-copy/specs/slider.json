@@ -1,7 +1,7 @@
 {
   "name": "slider",
-  "card": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo dọc một thanh. Mỗi giá trị một thumb. orientation: horizontal, vertical. Range là một thanh accent nổi nằm trong thanh xám; label và giá trị (showValue, formatValue) nằm ngay trong thanh. Cần aria-label, aria-labelledby hoặc label; thumbLabels đặt tên mỗi thumb của một khoảng.",
-  "description": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo dọc một thanh: âm lượng, một khoảng giá, một mức zoom. Thanh là nền xám nhạt; range là một thanh accent nổi nằm bên trong, và label cùng giá trị có thể nằm ngay trong thanh. Phím mũi tên dịch một thumb một bước.",
+  "card": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo dọc một thanh. Mỗi giá trị một thumb. orientation: horizontal, vertical. Range là một thanh accent nổi nằm trong thanh xám; label và giá trị (showValue, formatValue) nằm ngay trong thanh, và tooltip hiện giá trị khi kéo (showTooltip). Cần aria-label, aria-labelledby hoặc label; thumbLabels đặt tên mỗi thumb của một khoảng.",
+  "description": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo dọc một thanh: âm lượng, một khoảng giá, một mức zoom. Thanh là nền xám nhạt; range là một thanh accent nổi nằm bên trong, và label cùng giá trị có thể nằm ngay trong thanh. Phím mũi tên dịch một thumb một bước; khi một thumb được kéo hoặc dịch bằng bàn phím, một tooltip phía trên hiện giá trị.",
   "props": {
     "defaultValue": "Mỗi thumb một số, trong một mảng: [40], hoặc [20, 80] cho một khoảng. Giá trị ở lần render đầu, khi bạn không kiểm soát nó.",
     "value": "Các giá trị dạng mảng, khi bạn kiểm soát chúng. Đi cùng onValueChange.",
@@ -16,18 +16,20 @@
     "label": "Chữ ở đầu thanh, như Âm lượng. Khi không có aria-label hay aria-labelledby, nó đặt tên cho các thumb. Chỉ với horizontal.",
     "thumbLabels": "string[] tùy chọn, một tên accessible cho mỗi thumb, theo thứ tự, cho một khoảng (Giá tối thiểu, Giá tối đa). Mỗi tên thay aria-label trên thumb đó. (Schema của spec không có kiểu mảng, nên prop được khai báo là string.)",
     "showValue": "Hiện giá trị ở cuối thanh. false để ẩn. Chỉ với horizontal.",
-    "formatValue": "(value, index) => string. Viết giá trị cho thanh và cho trình đọc màn hình (aria-valuetext): (value) => `$${value}`."
+    "showTooltip": "Hiện giá trị trong một tooltip trên thumb khi thumb được kéo hoặc dịch bằng bàn phím. false để ẩn.",
+    "formatValue": "(value, index) => string. Viết giá trị cho thanh, tooltip và trình đọc màn hình (aria-valuetext): (value) => `$${value}`."
   },
   "slots": {},
   "anatomy": {
     "root": "Slider: chính là thanh (xem group), nhận cú nhấn ở bất kỳ đâu dọc thanh.",
     "group": "Thanh: phần tử gốc của slider, một thanh rộng bằng phần tử cha và ít nhất 160px (một cột khi vertical), cao size-element-lg, nền xám nhạt với radius-element. Nó chứa lớp chữ, track và các thumb, và vẽ vòng focus khi một thumb bên trong có focus bàn phím.",
     "track": "Track: vùng tâm các thumb di chuyển, thụt vào spacing-md theo chiều thanh và spacing-xs theo chiều ngang thanh. Nó không có nền riêng.",
-    "range": "Range: một thanh accent đặc với radius-inner và shadow-low, từ đầu thanh tới thumb (hoặc giữa hai thumb của một khoảng), vươn quá tâm mỗi thumb spacing-sm nên hai đầu cách mép thanh spacing-xs ở min và max. Khi nhấn, shadow tăng lên shadow-med.",
+    "range": "Range: một thanh accent đặc với shadow-low, từ đầu thanh tới thumb (hoặc giữa hai thumb của một khoảng), vươn quá tâm mỗi thumb spacing-sm nên hai đầu cách mép thanh spacing-xs ở min và max. Góc bo đồng tâm với thanh: radius-element trừ spacing-xs (bằng radius-inner với seed mặc định). Khi nhấn, shadow tăng lên shadow-med.",
     "thumb": "Một thumb: một dải 24px ngang qua thanh, không có nền.",
-    "grip": "Vạch nắm: một vạch 2px ở giữa thumb, màu icon-on-accent, dài 12px, 16px khi hover và 20px khi đang nhấn.",
+    "grip": "Vạch nắm: một vạch rộng 4px, bo tròn hẳn, ở giữa thumb, màu icon-secondary, dài 12px, 16px khi hover và 20px khi đang nhấn.",
     "label": "Label: chữ tùy chọn ở đầu thanh, text-sm màu text-secondary.",
-    "value": "Giá trị: ở cuối thanh, font-mono text-xs màu text-primary; một khoảng hiện cả hai giá trị nối bằng gạch ngang. Label và giá trị được vẽ lần thứ hai trên range bằng text-on-accent, cắt theo khung của range, nên chúng đổi màu đúng tại mép range."
+    "value": "Giá trị: ở cuối thanh, font-mono text-xs màu text-primary; một khoảng hiện cả hai giá trị nối bằng gạch ngang. Label và giá trị được vẽ lần thứ hai trên range bằng text-on-accent, cắt theo khung của range, nên chúng đổi màu đúng tại mép range.",
+    "bubble": "Tooltip giá trị: bề mặt của Tooltip (nền inverse, chữ inverse 14px, radius-element, shadow-med), cách thanh spacing-xs phía trên thumb ngang hoặc bên phải thumb dọc. Nó hiện khi thumb được kéo hoặc dịch bằng bàn phím, và được vẽ bên trong thumb, nên phần tử cha có overflow hidden sẽ cắt nó."
   },
   "guidelines": {
     "do": [
@@ -66,10 +68,10 @@
     ],
     "notes": [
       "Mỗi thumb là một slider với aria-valuenow, aria-valuemin và aria-valuemax. Type bắt buộc có tên: aria-label hoặc aria-labelledby trên Slider, mà mọi thumb nhận, hoặc một label hiện trong thanh, đặt tên cho các thumb qua aria-labelledby. Đặt tên riêng cho mỗi thumb của một khoảng bằng thumbLabels (Giá tối thiểu, Giá tối đa).",
-      "Giá trị trong thanh là aria-hidden, vì trình đọc màn hình đọc aria-valuenow, hoặc aria-valuetext khi có formatValue. Bản sao của label và giá trị vẽ trên range cũng là aria-hidden.",
+      "Giá trị trong thanh và tooltip trên thumb đang kéo là aria-hidden, vì trình đọc màn hình đọc aria-valuenow, hoặc aria-valuetext khi có formatValue. Bản sao của label và giá trị vẽ trên range cũng là aria-hidden.",
       "Với formatValue, mỗi thumb có aria-valuetext, nên trình đọc màn hình đọc \"$40\", không phải \"40\".",
       "Cả thanh nhận cú nhấn, và cao size-element-lg (36px với chuột, 44px với cảm ứng). Vòng focus bao quanh thanh khi một thumb có focus bàn phím.",
-      "Thanh vertical không hiện label hay giá trị; đặt chúng cạnh thanh.",
+      "Thanh vertical không hiện label hay giá trị trong thanh; tooltip vẫn hiện giá trị khi kéo. Đặt tên cạnh thanh.",
       "Disabled thì không trượt; range chuyển sang nền disabled và chữ sang màu disabled."
     ]
   },

@@ -4,11 +4,14 @@ import * as React from "react"
 import * as SliderPrimitive from "@radix-ui/react-slider"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { tooltipContentClassName } from "@/registry/werewolf/ui/tooltip"
 
 // Token bindings mirror components/slider.spec.json. The slider is one bar, as tall as a large control
 // (size-element-lg), in the soft gray fill with radius-element. The range is a solid accent bar that sits inside it,
-// spacing-xs from every edge, with radius-inner and shadow-low, so it reads as a raised piece laid in the bar. A label
-// and the value can sit in the bar; where the range passes under them they turn to text-on-accent.
+// spacing-xs from every edge, with shadow-low, so it reads as a raised piece laid in the bar. Its corners are concentric
+// with the bar's: radius-element minus the spacing-xs gap (DESIGN.md 8), which is radius-inner with the default seed
+// and stays right with every other radius preset. A label and the value can sit in the bar; where the range passes
+// under them they turn to text-on-accent. While a thumb is dragged or moved with the keyboard, a tooltip shows its value.
 //
 // Geometry: the thumbs are 24px wide (w-6), so the primitive keeps their centers 12px (spacing-md) from each end. The
 // track is the box those centers move in, inset spacing-md across and spacing-xs along. The range draws spacing-sm
@@ -21,7 +24,11 @@ const sliderClassName = [
   "outline-hidden has-focus-visible:focus-ring",
   // A press or a key step glides the thumbs to the new value; a drag follows the pointer with no lag.
   "[&>span:has(>[role=slider])]:motion-safe:transition-[left,bottom] [&>span:has(>[role=slider])]:duration-medium [&>span:has(>[role=slider])]:ease-standard",
+  // While dragging nothing glides, so the range, the text over it and the thumbs move together under the pointer.
+  // These sit on the root so they outrank the parts' own transitions.
   "data-dragging:[&>span:has(>[role=slider])]:transition-none",
+  "data-dragging:[&_[data-slot=slider-range]]:transition-[box-shadow]",
+  "data-dragging:[&_[data-slot=slider-label-layer]]:transition-none",
 ].join(" ")
 
 const sliderTrackClassName = [
@@ -31,15 +38,16 @@ const sliderTrackClassName = [
 ].join(" ")
 
 const sliderRangeClassName = [
-  "absolute rounded-inner bg-accent shadow-low",
+  "absolute rounded-[max(calc(var(--radius-element)_-_var(--spacing-xs)),0px)] bg-accent shadow-low",
   "data-[orientation=horizontal]:h-full data-[orientation=horizontal]:-mx-sm",
   "data-[orientation=vertical]:w-full data-[orientation=vertical]:-my-sm",
   "motion-safe:transition-[left,right,top,bottom,box-shadow] duration-medium ease-standard",
-  "in-data-dragging:transition-[box-shadow] in-data-pressing:shadow-med",
+  "in-data-pressing:shadow-med",
   "in-data-disabled:bg-background-disabled in-data-disabled:shadow-none",
 ].join(" ")
 
-// The thumb is a 24px strip across the bar with a short grip line at its center. The whole bar takes presses, so the
+// The thumb is a 24px strip across the bar with a short, rounded grip at its center, in the secondary icon color so it
+// reads softer than the range. The whole bar takes presses, so the
 // strip needs no hit area of its own. Its focus ring is drawn on the bar.
 const sliderThumbClassName = [
   "relative flex shrink-0 items-center justify-center outline-hidden",
@@ -48,10 +56,10 @@ const sliderThumbClassName = [
 ].join(" ")
 
 const sliderGripClassName = [
-  "rounded-full bg-current text-icon-on-accent",
+  "rounded-full bg-current text-icon-secondary",
   "motion-safe:transition-[width,height] duration-fast ease-standard",
-  "in-data-[orientation=horizontal]:h-3 in-data-[orientation=horizontal]:w-0.5",
-  "in-data-[orientation=vertical]:h-0.5 in-data-[orientation=vertical]:w-3",
+  "in-data-[orientation=horizontal]:h-3 in-data-[orientation=horizontal]:w-1",
+  "in-data-[orientation=vertical]:h-1 in-data-[orientation=vertical]:w-3",
   "group-hover/slider:in-data-[orientation=horizontal]:h-4 group-hover/slider:in-data-[orientation=vertical]:w-4",
   "in-data-pressing:in-data-[orientation=horizontal]:h-5 in-data-pressing:in-data-[orientation=vertical]:w-5",
   "in-data-disabled:hidden",
@@ -70,7 +78,7 @@ const sliderValueClassName = "shrink-0 font-mono text-xs tabular-nums text-text-
 
 const sliderLabelLayerOnRangeClassName = [
   sliderLabelLayerClassName,
-  "motion-safe:transition-[clip-path] duration-medium ease-standard in-data-dragging:transition-none",
+  "motion-safe:transition-[clip-path] duration-medium ease-standard",
 ].join(" ")
 
 // The same label and value over the range: text-on-accent, the only text color on an accent fill.
@@ -104,9 +112,79 @@ type SliderProps = Omit<React.ComponentProps<typeof SliderPrimitive.Root>, keyof
     thumbLabels?: string[]
     /** Shows the value at the end of the bar. Horizontal only. */
     showValue?: boolean
-    /** Writes a value for the bar and for screen readers (aria-valuetext): (value) => `$${value}`. */
+    /** Shows the value in a tooltip over the thumb while it is dragged or moved with the keyboard. */
+    showTooltip?: boolean
+    /** Writes a value for the bar, the tooltip and screen readers (aria-valuetext): (value) => `$${value}`. */
     formatValue?: (value: number, index: number) => string
   }
+
+// The tooltip over a thumb: Tooltip's surface (inverse fill, 14px text, duration-fast fade in), drawn inside the thumb
+// so it follows it with no measuring. spacing-xs from the bar, like Tooltip's side offset: above a horizontal bar, to
+// the right of a vertical one. aria-hidden, since screen readers already read aria-valuenow or aria-valuetext.
+const sliderTooltipClassName = [
+  tooltipContentClassName,
+  "pointer-events-none absolute whitespace-nowrap tabular-nums",
+].join(" ")
+
+const sliderTooltipPlacement = {
+  horizontal: "bottom-full left-1/2 mb-xs -translate-x-1/2",
+  vertical: "top-1/2 left-full ml-xs -translate-y-1/2",
+} as const
+
+type SliderThumbProps = {
+  label?: string
+  labelledby?: string
+  valueText?: string
+  /** True with formatValue: screen readers read valueText instead of the bare number. */
+  announceValueText: boolean
+  orientation: "horizontal" | "vertical"
+  showTooltip: boolean
+  pressing: boolean
+  /** True from a press on the slider until it is let go, read during the focus the press causes. */
+  pressed: React.RefObject<boolean>
+}
+
+function SliderThumb({ label, labelledby, valueText, announceValueText, orientation, showTooltip, pressing, pressed }: SliderThumbProps) {
+  const [focused, setFocused] = React.useState(false)
+  // True after a keyboard move, or a keyboard focus (focus-visible); a pointer press turns it off.
+  const [keyboard, setKeyboard] = React.useState(false)
+  const open = showTooltip && focused && (pressing || keyboard)
+  return (
+    <SliderPrimitive.Thumb
+      data-slot="slider-thumb"
+      aria-label={label}
+      aria-labelledby={labelledby}
+      aria-valuetext={announceValueText ? valueText : undefined}
+      className={sliderThumbClassName}
+      onFocus={(event) => {
+        setFocused(true)
+        // A press moves focus to the nearest thumb; that focus is not a keyboard one.
+        setKeyboard(!pressed.current && matchesFocusVisible(event.currentTarget))
+      }}
+      onBlur={() => {
+        setFocused(false)
+        setKeyboard(false)
+      }}
+      onKeyDown={() => setKeyboard(true)}
+      onPointerDown={() => setKeyboard(false)}
+    >
+      <span data-slot="slider-grip" className={sliderGripClassName} />
+      {open && valueText !== undefined ? (
+        <span data-slot="slider-tooltip" aria-hidden="true" className={cn(sliderTooltipClassName, sliderTooltipPlacement[orientation])}>
+          {valueText}
+        </span>
+      ) : null}
+    </SliderPrimitive.Thumb>
+  )
+}
+
+function matchesFocusVisible(element: Element) {
+  try {
+    return element.matches(":focus-visible")
+  } catch {
+    return false
+  }
+}
 
 function Slider({
   className,
@@ -118,6 +196,7 @@ function Slider({
   label,
   thumbLabels,
   showValue = true,
+  showTooltip = true,
   formatValue,
   onValueChange,
   onPointerDown,
@@ -140,10 +219,12 @@ function Slider({
   // so the thumbs follow it with no transition.
   const [pressing, setPressing] = React.useState(false)
   const [dragging, setDragging] = React.useState(false)
+  const pressed = React.useRef(false)
   React.useEffect(() => {
     if (!pressing) return
     const move = () => setDragging(true)
     const stop = () => {
+      pressed.current = false
       setPressing(false)
       setDragging(false)
     }
@@ -175,7 +256,7 @@ function Slider({
       // p% of (width - 24px) from the start; the range reaches 8px past it, so its edges are 4px + p% of (width - 24px).
       style={{
         clipPath: onRange
-          ? `inset(var(--spacing-xs) calc(100% - var(--spacing-md) - var(--spacing-sm) - (100% - 2 * var(--spacing-md)) * ${end / 100}) var(--spacing-xs) calc(var(--spacing-md) - var(--spacing-sm) + (100% - 2 * var(--spacing-md)) * ${start / 100}) round var(--radius-inner))`
+          ? `inset(var(--spacing-xs) calc(100% - var(--spacing-md) - var(--spacing-sm) - (100% - 2 * var(--spacing-md)) * ${end / 100}) var(--spacing-xs) calc(var(--spacing-md) - var(--spacing-sm) + (100% - 2 * var(--spacing-md)) * ${start / 100}) round max(calc(var(--radius-element) - var(--spacing-xs)), 0px))`
           : undefined,
       }}
     >
@@ -215,6 +296,7 @@ function Slider({
       onPointerDown={(event) => {
         onPointerDown?.(event)
         if (rootProps.disabled) return
+        pressed.current = true
         setPressing(true)
       }}
       {...rootProps}
@@ -228,16 +310,17 @@ function Slider({
         const current = values[i]
         const name = thumbLabels?.[i]
         return (
-          <SliderPrimitive.Thumb
+          <SliderThumb
             key={i}
-            data-slot="slider-thumb"
-            aria-label={name ?? ariaLabel}
-            aria-labelledby={name ? undefined : labelledby}
-            aria-valuetext={formatValue && current !== undefined ? formatValue(current, i) : undefined}
-            className={sliderThumbClassName}
-          >
-            <span data-slot="slider-grip" className={sliderGripClassName} />
-          </SliderPrimitive.Thumb>
+            label={name ?? ariaLabel}
+            labelledby={name ? undefined : labelledby}
+            valueText={current === undefined ? undefined : text(current, i)}
+            announceValueText={formatValue !== undefined}
+            orientation={orientation}
+            showTooltip={showTooltip}
+            pressing={pressing}
+            pressed={pressed}
+          />
         )
       })}
     </SliderPrimitive.Root>
@@ -254,6 +337,7 @@ export {
   sliderLabelOnRangeClassName,
   sliderRangeClassName,
   sliderThumbClassName,
+  sliderTooltipClassName,
   sliderTrackClassName,
   sliderValueClassName,
   sliderValueOnRangeClassName,
