@@ -5,6 +5,7 @@ import { IconCheck, IconCopy } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
+import { toastCopied, toastCopyFailed } from "@/lib/action-toasts"
 
 /**
  * A code block with token-colored syntax highlighting and a copy button.
@@ -97,8 +98,10 @@ export function CopyButton({ code, labels, className }: { code: string; labels?:
     try {
       await navigator.clipboard.writeText(code)
     } catch {
+      toastCopyFailed()
       return
     }
+    toastCopied("codeCopied")
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }

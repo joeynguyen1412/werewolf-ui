@@ -23,6 +23,7 @@ import { useFavorites } from "@/lib/favorites"
 import { localePath, proPath, type Lang } from "@/lib/i18n"
 import { initials, loadProAccount, signOutOfPro, type ProAccount } from "@/lib/site-account"
 import { proHref, proLoginHref, publicPath } from "@/lib/site-zone"
+import { toastSignOutFailed } from "@/lib/action-toasts"
 
 function useProAccount(enabled: boolean): ProAccount {
   const [account, setAccount] = React.useState<ProAccount>(enabled ? { status: "loading" } : { status: "off" })
@@ -131,7 +132,7 @@ export function AccountSlot({ lang, enabled, dict }: { lang: Lang; enabled: bool
                     writeAccountHint({ status: "signed-out" })
                     window.location.reload()
                   })
-                  .catch(() => {})
+                  .catch(toastSignOutFailed)
               }}
             >
               {dict.signOut}

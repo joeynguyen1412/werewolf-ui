@@ -6,6 +6,7 @@ import { IconCheck, IconCopy } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { markdownPath, parsePathname } from "@/lib/i18n"
+import { toastCopied, toastCopyFailed } from "@/lib/action-toasts"
 
 /**
  * Copies the Markdown of the page being viewed, in its language, so the reader can paste it into their agent. The text
@@ -39,6 +40,7 @@ export function CopyPageButton({
     } else {
       await navigator.clipboard.writeText(await markdown)
     }
+    toastCopied("pageCopied")
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -48,7 +50,7 @@ export function CopyPageButton({
       type="button"
       variant="secondary"
       size={size}
-      onClick={() => void copy().catch(() => {})}
+      onClick={() => void copy().catch(toastCopyFailed)}
       className={className}
     >
       {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
