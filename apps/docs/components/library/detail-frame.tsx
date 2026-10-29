@@ -9,15 +9,11 @@ import { Button } from "@/registry/werewolf/ui/button"
 import { FavoriteButton } from "@/components/library/favorite-button"
 import { PanelFrame } from "@/components/panel-frame"
 import { GroupNav, type GroupNavItem } from "@/components/library/group-nav"
-import { playEntrance, settleGhostOnto, transit, visibleRect } from "@/lib/card-motion"
+import { pageCardGaps, pageCardView, playEntrance, settleGhostOnto, transit } from "@/lib/card-motion"
 import type { Favorite } from "@/lib/favorites"
 
-// The card keeps the room its page gives it above (pt-sm, md:pt-md) from the site header, and the same room from the
-// screen's bottom.
-const canvasGaps = (card: HTMLElement) => {
-  const gap = card.parentElement ? Number.parseFloat(getComputedStyle(card.parentElement).paddingTop) || 0 : 0
-  return { top: gap, bottom: gap }
-}
+// The card keeps the page's room under the site header (pt-sm, md:pt-md) and ends one sm gap above the BottomNav.
+const canvasGaps = () => pageCardGaps()
 
 type Neighbour = { href: string; title: string; label: string } | null
 
@@ -77,7 +73,7 @@ export function DetailFrame({
     const update = () => {
       frame = 0
       const header = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--site-header-height")) || 0
-      const edge = header + canvasGaps(card).bottom
+      const edge = header + canvasGaps().top
       setStuck(card.getBoundingClientRect().top < edge - 1)
       // Inside the card the bar is part of the header: sticky parts (On this page) and anchor targets clear both.
       if (bodyRef.current && barRef.current) bodyRef.current.style.setProperty("--site-header-height", `${edge + barRef.current.offsetHeight}px`)
@@ -128,7 +124,7 @@ export function DetailFrame({
   }
 
   const onClose = () => {
-    if (cardRef.current) transit.closingFrom = visibleRect(cardRef.current)
+    if (cardRef.current) transit.closingFrom = pageCardView(cardRef.current)
     // Opened from the list: back to where it was. Otherwise the list brings this item's card into view.
     if (transit.openedId !== id) {
       transit.openedId = id
@@ -140,7 +136,7 @@ export function DetailFrame({
     <>
       {/* A press on the canvas around the page card closes it, as the close button does. */}
       <div
-        className="px-sm pt-sm pb-[calc(var(--size-element-xl)+var(--spacing-4xl)+var(--spacing-safe-bottom))] md:px-[calc(var(--size-element-xl)+var(--spacing-2xl))] md:pt-md"
+        className="px-sm pt-sm pb-[calc(var(--size-element-xl)+var(--spacing-xs)*2+var(--spacing-sm)*2+var(--spacing-safe-bottom))] md:px-[calc(var(--size-element-xl)+var(--spacing-2xl))] md:pt-md"
         onClick={(event) => {
           if (event.target === event.currentTarget) closeRef.current?.click()
         }}

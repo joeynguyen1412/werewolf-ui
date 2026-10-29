@@ -52,14 +52,6 @@ const box = (rect: Rect) => ({
   height: `${rect.height}px`,
 })
 
-/** The part of an element's box that is on screen, so a tall page card is matched by its first screen only. */
-export function visibleRect(element: Element): Rect {
-  const rect = element.getBoundingClientRect()
-  const top = Math.max(rect.top, 0)
-  const bottom = Math.min(rect.bottom, window.innerHeight)
-  return { left: rect.left, top, width: rect.width, height: Math.max(bottom - top, 0) }
-}
-
 function removeGhost() {
   clearTimeout(ghostTimer)
   ghost?.remove()
@@ -81,12 +73,60 @@ function makeGhost(from: Rect, radiusFrom: Element) {
   return element
 }
 
-/** Where the page card of a component page will sit, before that page exists: the screen under the header. */
-function pageCardGuess(): Rect {
-  const header = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--site-header-height")) || 64
+const lengths = new Map<string, number>()
+let watchingLengths = false
+
+/** A CSS length (tokens and calc allowed) in pixels, measured on a hidden probe once per screen size. */
+function cssPx(length: string) {
+  if (!watchingLengths) {
+    watchingLengths = true
+    window.addEventListener("resize", () => lengths.clear())
+  }
+  const known = lengths.get(length)
+  if (known !== undefined) return known
+  const probe = document.createElement("div")
+  probe.style.cssText = `position:fixed;visibility:hidden;pointer-events:none;inset-block-start:0;width:${length}`
+  document.body.append(probe)
+  const width = probe.getBoundingClientRect().width
+  probe.remove()
+  lengths.set(length, width)
+  return width
+}
+
+/**
+ * The room between a page card and the screen's edges while it fills the screen: the page's gap under the site header
+ * (sm, md from md up), its side room (the round Previous and Next buttons from md up), and at the bottom the library
+ * BottomNav plus one sm gap above it (Joey, 2026-10-29).
+ */
+export function pageCardGaps() {
   const wide = window.matchMedia("(min-width: 768px)").matches
-  const side = wide ? 80 : 8
-  return { left: side, top: header + 8, width: window.innerWidth - side * 2, height: window.innerHeight - header - 8 }
+  const sm = cssPx("var(--spacing-sm)")
+  const nav = document.querySelector('[data-library-nav] [data-slot="bottom-nav-list"]')
+  const bottom = nav ? document.documentElement.clientHeight - nav.getBoundingClientRect().top + sm : sm
+  return {
+    top: wide ? cssPx("var(--spacing-md)") : sm,
+    side: wide ? cssPx("calc(var(--size-element-xl) + var(--spacing-2xl))") : sm,
+    bottom,
+  }
+}
+
+const headerHeight = () => Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--site-header-height")) || 64
+
+/** The part of a page card the screen shows, inside its gaps: where the ghost lands. */
+export function pageCardView(card: Element): Rect {
+  const { top: topGap, bottom: bottomGap } = pageCardGaps()
+  const rect = card.getBoundingClientRect()
+  const top = Math.max(rect.top, headerHeight() + topGap)
+  const bottom = Math.min(rect.bottom, document.documentElement.clientHeight - bottomGap)
+  return { left: rect.left, top, width: rect.width, height: Math.max(bottom - top, 0) }
+}
+
+/** Where the page card of a component page will sit, before that page exists: the same box pageCardView gives it. */
+function pageCardGuess(): Rect {
+  const { top: topGap, side, bottom: bottomGap } = pageCardGaps()
+  const top = headerHeight() + topGap
+  const width = document.documentElement.clientWidth
+  return { left: side, top, width: width - side * 2, height: document.documentElement.clientHeight - bottomGap - top }
 }
 
 /** Grows a ghost from the card toward the page card. Call right before the route changes. */
@@ -113,7 +153,7 @@ export function settleGhostOnto(target: HTMLElement): boolean {
   element.getAnimations().forEach((animation) => animation.cancel())
   Object.assign(element.style, box(current))
   const radius = getComputedStyle(target).borderRadius
-  const settle = element.animate([box(current), { ...box(visibleRect(target)), borderRadius: radius }], {
+  const settle = element.animate([box(current), { ...box(pageCardView(target)), borderRadius: radius }], {
     duration: t.medium,
     easing: t.standard,
     fill: "forwards",
