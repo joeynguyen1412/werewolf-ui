@@ -1,0 +1,29 @@
+name: Trigger Pro rebuild
+
+# The private Pro site pulls the free components from the werewolf-ui.dev registry at build time.
+# After a successful Vercel Production deployment of this repository, this calls the Pro project's
+# Vercel Deploy Hook so Pro rebuilds against the new registry. Vercel reports the environment as
+# "Production" (checked against this repository's deployments, 2026-10-29); previews are skipped.
+# Needs the repository secret PRO_DEPLOY_HOOK_URL; without it the job prints a notice and passes.
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  trigger:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the Pro deploy hook
+        env:
+          HOOK: ${{ secrets.PRO_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::notice::PRO_DEPLOY_HOOK_URL is not set; skipping the Pro rebuild."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Pro rebuild requested."

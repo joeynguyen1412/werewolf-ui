@@ -1575,3 +1575,9 @@ Joey asked for OtpInput to read as one connected row of cells, then for a split 
 - **Agent logos:** each tab of the homepage section "Set it up from your agent" shows the agent's Logo at 16px (`sm`) before its name, decorative because the name is written next to it; Other stays text only.
 - **Cline mark:** Logo gains `cline` (80 brand marks). Its full-color mark is Cline's own app icon from its repository (`cline/cline`, `assets/branding/cline-app-icon.svg` at commit `0905884`, Apache-2.0 repository, Cline trademark), recorded in `apps/docs/test/fixtures/logos/SOURCES.md` and the `logo-data.ts` header. `colored={false}` draws the Simple Icons 16.36.0 Cline outline as for every other brand; that outline is not Cline's current mark.
 - Open for review: the dash width (12px) and color; whether the split default should stay 4 + 4 for other lengths; the dark app-icon tile for Cline next to the one-color marks in the tabs.
+
+## 2026-10-29: Production deploys trigger a Pro rebuild (merged)
+
+- The private Pro site copies the free components from the werewolf-ui.dev registry when it builds, so it only picks up a registry change on its next build. `.github/workflows/trigger-pro-rebuild.yml` runs on `deployment_status` and, when a Vercel deployment with environment `Production` succeeds, POSTs to the Pro project's Vercel Deploy Hook. Preview deployments and failed deployments do nothing.
+- The hook URL is the repository secret `PRO_DEPLOY_HOOK_URL`, passed to `curl` through the environment and never printed. Without the secret the job prints a notice and passes. The hook is not created yet: someone with access to the Pro Vercel project creates it (Settings, Git, Deploy Hooks, branch `main`) and adds the secret.
+- Open for review: rebuilding Pro on every Production deploy, including deploys that do not change the registry.
