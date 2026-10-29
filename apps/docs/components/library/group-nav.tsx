@@ -79,7 +79,7 @@ export function GroupNav({
       {start && (
         <div
           data-slot="library-nav-start"
-          className="fixed start-[calc(var(--spacing-md)+var(--spacing-safe-left))] bottom-[calc(var(--spacing-sm)+var(--spacing-safe-bottom))] z-sticky hidden min-h-[calc(var(--size-element-xl)+var(--spacing-xs)*3)] items-center gap-sm rounded-full material-thin px-sm py-xs shadow-med xl:flex"
+          className="fixed start-[calc(var(--spacing-md)+var(--spacing-safe-left))] bottom-[calc(var(--spacing-sm)+var(--spacing-safe-bottom))] z-sticky hidden min-h-[calc(var(--size-element-xl)+var(--spacing-xs)*3)] items-center gap-sm xl:flex"
         >
           {start}
         </div>
