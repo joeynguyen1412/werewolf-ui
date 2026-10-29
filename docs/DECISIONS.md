@@ -1595,9 +1595,9 @@ Joey found the Slider basic and old and asked for a new look. Four directions we
 - **Docs preview:** a horizontal slider in the preview is 256px wide (`w-64`), so it no longer shrinks to a stub in the orientation grid, and a vertical one fills the column under its label.
 - Open for review: the 4px handle (thin, but its hit area is full size).
 
-## 2026-10-29: Release 0.1.0-alpha.4, docs on 0.1.0-alpha.3 (Joey asked; pending publication)
+## 2026-10-29: Release 0.1.0-alpha.4, docs on 0.1.0-alpha.3 (Joey asked; published)
 
 - `werewolf-ui@0.1.0-alpha.3` has been on npm since 2026-10-25 16:38 UTC (from `57c5f44`), but the docs still named `0.1.0-alpha.2`. They now name alpha.3: `CLI_VERSION`, `RELEASES` and its changelog note, `login` and `logout` on the CLI page, and the changes since the release on the Changelog page. The packed catalog is unchanged, so `CLI_CATALOG` stays.
-- Joey asked for the next release because main has moved on since alpha.3. The version is bumped to `0.1.0-alpha.4`; the changelog is in [release.md](release.md#release-010-alpha4-pending-publication). It ships #236 (any React TypeScript project), Logo and RichTextEditor, `material-clear`, the two page-level lint rules, the OtpInput and Slider changes and zod 4.6.7.
+- Joey asked for the next release because main has moved on since alpha.3. The version is bumped to `0.1.0-alpha.4`; the changelog is in [release.md](release.md#release-010-alpha4). It ships #236 (any React TypeScript project), Logo and RichTextEditor, `material-clear`, the two page-level lint rules, the OtpInput and Slider changes and zod 4.6.7.
 - The repository is `joeynguyen1412/werewolf-ui` (GitHub redirects `Werewolf-UI/werewolf-ui` there), the same as the npm trusted publisher, so publishing needs no settings change.
-- The docs move to alpha.4 in a follow-up once it is on npm.
+- Published on 2026-10-29 at 14:38 UTC (Joey approved the stage, `latest` moved to it). The docs name alpha.4 from #269, merged right after, and a docs test keeps `README.md` and `docs/mcp.md` on `CLI_VERSION` so the docs cannot lag the npm release again.
