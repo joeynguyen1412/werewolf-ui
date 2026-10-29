@@ -2,18 +2,22 @@
 
 import * as React from "react"
 import { usePathname, useRouter } from "next/navigation"
+import { IconWorld } from "@tabler/icons-react"
 
-import { Tabs, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
 import type { Dictionary } from "@/lib/dictionaries"
 import { localePath, parsePathname, writeLangCookie, type Lang } from "@/lib/i18n"
 
-/** EN / VI. The choice is saved in a cookie, which only the root `/` reads. Deeper paths keep the language in the URL. */
+/**
+ * The site language as a Select (Joey, 2026-10-29), each language named in itself. The choice is saved in a cookie,
+ * which only the root `/` reads. Deeper paths keep the language in the URL.
+ */
 export function LanguageSwitch({ lang, dict }: { lang: Lang; dict: Dictionary["header"] }) {
   const pathname = usePathname()
   const router = useRouter()
-  const options: { value: Lang; short: string; name: string }[] = [
-    { value: "en", short: "EN", name: dict.english },
-    { value: "vi", short: "VI", name: dict.vietnamese },
+  const options: { value: Lang; name: string }[] = [
+    { value: "en", name: dict.english },
+    { value: "vi", name: dict.vietnamese },
   ]
 
   React.useEffect(() => {
@@ -21,7 +25,7 @@ export function LanguageSwitch({ lang, dict }: { lang: Lang; dict: Dictionary["h
   }, [lang])
 
   return (
-    <Tabs
+    <Select
       value={lang}
       onValueChange={(value) => {
         const next = value as Lang
@@ -29,13 +33,16 @@ export function LanguageSwitch({ lang, dict }: { lang: Lang; dict: Dictionary["h
         router.push(localePath(next, parsePathname(pathname).path))
       }}
     >
-      <TabsList variant="segmented" size="md" aria-label={dict.language}>
-        {options.map(({ value, short, name }) => (
-          <TabsTrigger key={value} value={value} aria-label={name} title={name} lang={value} aria-controls={undefined}>
-            {short}
-          </TabsTrigger>
+      <SelectTrigger size="md" aria-label={dict.language} leadingIcon={<IconWorld size={16} />} className="w-auto">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map(({ value, name }) => (
+          <SelectItem key={value} value={value} lang={value}>
+            {name}
+          </SelectItem>
         ))}
-      </TabsList>
-    </Tabs>
+      </SelectContent>
+    </Select>
   )
 }

@@ -35,42 +35,55 @@ export function GroupNav({
   items,
   value,
   onSelect,
+  start,
 }: {
   label: string
   items: GroupNavItem[]
   /** The id of the selected group. */
   value: string
   onSelect?: (id: string) => void
+  /** Controls at the bottom start corner, level with the bar: the theme and the language, from xl up. */
+  start?: React.ReactNode
 }) {
   const hrefOf = (item: GroupNavItem) => item.href ?? `#group-${item.id}`
   const selected = items.find((item) => item.id === value)
   return (
-    <BottomNav
-      data-library-nav=""
-      label={label}
-      value={selected ? hrefOf(selected) : undefined}
-      className={cn(wideClassName, items.length >= ICONS_ONLY_FROM && iconsOnlyClassName)}
-    >
-      {items.map((item) =>
-        item.href ? (
-          <BottomNavItem key={item.id} href={item.href} icon={item.icon} activeIcon={item.icon} label={item.label} asChild>
-            <Link href={item.href} prefetch />
-          </BottomNavItem>
-        ) : (
-          <BottomNavItem
-            key={item.id}
-            href={hrefOf(item)}
-            icon={item.icon}
-            activeIcon={item.icon}
-            label={item.label}
-            onClick={(event) => {
-              if (!onSelect) return
-              event.preventDefault()
-              onSelect(item.id)
-            }}
-          />
-        ),
+    <>
+      <BottomNav
+        data-library-nav=""
+        label={label}
+        value={selected ? hrefOf(selected) : undefined}
+        className={cn(wideClassName, items.length >= ICONS_ONLY_FROM && iconsOnlyClassName)}
+      >
+        {items.map((item) =>
+          item.href ? (
+            <BottomNavItem key={item.id} href={item.href} icon={item.icon} activeIcon={item.icon} label={item.label} asChild>
+              <Link href={item.href} prefetch />
+            </BottomNavItem>
+          ) : (
+            <BottomNavItem
+              key={item.id}
+              href={hrefOf(item)}
+              icon={item.icon}
+              activeIcon={item.icon}
+              label={item.label}
+              onClick={(event) => {
+                if (!onSelect) return
+                event.preventDefault()
+                onSelect(item.id)
+              }}
+            />
+          ),
+        )}
+      </BottomNav>
+      {start && (
+        <div
+          data-slot="library-nav-start"
+          className="fixed start-[calc(var(--spacing-md)+var(--spacing-safe-left))] bottom-[calc(var(--spacing-sm)+var(--spacing-safe-bottom))] z-sticky hidden min-h-[calc(var(--size-element-xl)+var(--spacing-xs)*3)] items-center gap-sm rounded-full material-thin px-sm py-xs shadow-med xl:flex"
+        >
+          {start}
+        </div>
       )}
-    </BottomNav>
+    </>
   )
 }

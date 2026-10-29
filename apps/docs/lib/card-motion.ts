@@ -189,6 +189,13 @@ export function shrinkIntoCard(card: HTMLElement, from: Rect) {
     })
 }
 
+/** Fades an element in, as the scrim behind a page card does when the card grows from the list. */
+export function fadeIn(element: HTMLElement) {
+  if (prefersReducedMotion()) return
+  const t = motionTokens()
+  element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: t.slow, easing: t.enter, fill: "backwards" })
+}
+
 /** The parts of a page card rise in one after another; with a direction they slide in from that side instead. */
 export function playEntrance(parts: HTMLElement[], direction: -1 | 0 | 1) {
   if (prefersReducedMotion()) return

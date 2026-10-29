@@ -32,11 +32,14 @@ export function LibraryRow({
   header,
   groups,
   navLabel,
+  navStart,
   children,
 }: {
   header: React.ReactNode
   groups: GroupNavItem[]
   navLabel: string
+  /** Controls level with the BottomNav at its start side (GroupNav `start`). */
+  navStart?: React.ReactNode
   /** One <section data-group="id"> per group, in the order of `groups`. */
   children: React.ReactNode
 }) {
@@ -104,13 +107,27 @@ export function LibraryRow({
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
+    // A page card closing over the list asks for its card: the row brings it into view at once, so the card can be
+    // measured to shrink into.
+    const onReveal = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail
+      const card = track.querySelector<HTMLElement>(`[data-card-id="${CSS.escape(id)}"]`)
+      if (!card) return
+      if (wide) {
+        const item = card.closest("li") ?? card
+        window.scrollTo({ top: offsetOf() + Math.min(Math.max(leftIn(item, track) - (track.clientWidth - item.offsetWidth) / 2, 0), maxX) })
+      } else card.scrollIntoView({ block: "center" })
+      update()
+    }
     update()
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onScroll)
+    window.addEventListener("library:reveal", onReveal)
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onScroll)
+      window.removeEventListener("library:reveal", onReveal)
     }
   }, [wide, maxX, offsetOf])
 
@@ -217,7 +234,7 @@ export function LibraryRow({
           </div>
         </div>
       </div>
-      <GroupNav label={navLabel} items={groups} value={active} onSelect={goTo} />
+      <GroupNav label={navLabel} items={groups} value={active} onSelect={goTo} start={navStart} />
     </>
   )
 }

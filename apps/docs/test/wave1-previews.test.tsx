@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
-import { afterEach, beforeAll, beforeEach, expect, test } from "vitest"
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest"
+
+// The cards open their page with a Link, and the theme and language row beside the BottomNav uses the router.
+vi.mock("next/navigation", () => ({ usePathname: () => "/components", useRouter: () => ({ push() {} }) }))
+window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia
 
 import { ComponentCards } from "@/app/[lang]/(library)/components/component-cards"
 import { ComponentDoc } from "@/app/[lang]/(library)/components/component-doc"
