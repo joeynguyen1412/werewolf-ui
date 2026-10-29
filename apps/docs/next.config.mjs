@@ -6,11 +6,47 @@ const root = path.resolve(import.meta.dirname, '../..');
 // This site only forwards /pro to it; no Pro code is in this repository. Without the origin, /pro falls back to the
 // Pricing page, so local and preview builds keep a working link.
 const proOrigin = process.env.WEREWOLF_PRO_ORIGIN?.replace(/\/$/, '');
+const dev = process.env.NODE_ENV === 'development';
+
+// Same policy as the Pro zone (werewolf-pro apps/preview/next.config.mjs). script-src keeps 'unsafe-inline': the App
+// Router writes its own inline scripts into every page and the pages are prerendered, so a per-request nonce would force
+// every page to render on demand. A hash for the prefs script alone would not help either: once a hash is listed,
+// browsers ignore 'unsafe-inline' and block Next's scripts. The rest still blocks framing by other sites, plugins, base
+// tag changes, foreign scripts and posts elsewhere.
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  // The homepage and the library frame pages of this origin: /demo and the Pro zone under /pro.
+  "frame-src 'self'",
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  ...(dev ? [] : ['upgrade-insecure-requests']),
+].join('; ');
+
+const securityHeaders = [
+  { key: 'Content-Security-Policy', value: contentSecurityPolicy },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+  // preload only asks to be listed; the domain joins browser preload lists after a submission at hstspreload.org.
+  ...(dev ? [] : [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' }]),
+];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   turbopack: { root },
   outputFileTracingRoot: root,
+  // Every path except /pro, which the Pro zone answers with its own headers. Two CSP headers would both apply.
+  async headers() {
+    return [{ source: '/((?!pro$|pro/).*)', headers: securityHeaders }];
+  },
   // /docs/installation.md and /vi/docs/installation.md are the Markdown routes under app/md.
   async rewrites() {
     return [
