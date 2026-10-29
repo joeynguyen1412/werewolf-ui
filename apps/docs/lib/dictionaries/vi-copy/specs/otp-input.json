@@ -1,17 +1,18 @@
 {
   "name": "otp-input",
-  "card": "Field mã một lần, hiện thành các slot bằng nhau. Một input thật với autocomplete one-time-code nằm trên lớp slot trực quan. Prop: length, pattern, onComplete.",
-  "description": "Field mã một lần hiện thành các slot bằng nhau, cho mã xác minh email và SMS. Đây là một input thật với autocomplete one-time-code, không phải một input cho mỗi chữ số, nên nền tảng điền được mã từ một tin nhắn (DECISIONS 2026-10-15). Các slot là một lớp trực quan; input mang giá trị, việc điền và mọi hành vi bàn phím. Dùng Input cho văn bản tự do.",
+  "card": "Field mã một lần, hiện thành các ô nối liền nhau. Một input thật với autocomplete one-time-code nằm trên lớp ô trực quan. Prop: length, variant, pattern, onComplete.",
+  "description": "Field mã một lần hiện thành các ô nối liền, cho mã xác minh email và SMS: mặc định sáu ô trong một nhóm liền khối, hoặc hai nhóm bốn ô nối liền với một gạch ngang ở giữa (variant split). Đây là một input thật với autocomplete one-time-code, không phải một input cho mỗi chữ số, nên nền tảng điền được mã từ một tin nhắn (DECISIONS 2026-10-15). Các ô là một lớp trực quan; input mang giá trị, việc điền và mọi hành vi bàn phím. Dùng Input cho văn bản tự do.",
   "props": {
-    "length": "Số slot. Các mã phổ biến nhất là 4 và 6 chữ số.",
+    "length": "Số ô. Mặc định 6 (nối liền), 8 khi variant là split. Các mã phổ biến nhất là 4, 6 và 8 ký tự.",
+    "variant": "joined vẽ mọi ô trong một nhóm liền khối. split vẽ hai nhóm nối liền với một gạch ngang ở giữa (4 - 4 với 8 ô mặc định; độ dài lẻ thì ô dư nằm ở nhóm đầu).",
     "pattern": "numeric chỉ nhận chữ số (inputmode numeric); alphanumeric cũng nhận chữ cái.",
     "value": "Giá trị mã controlled. Ký tự ngoài pattern và phần vượt quá length bị lọc.",
     "defaultValue": "Mã ban đầu cho input uncontrolled.",
     "onValueChange": "Được gọi với mã đã lọc trên mỗi lần đổi.",
     "onComplete": "Được gọi một lần mỗi khi mã đạt đủ độ dài trong lúc người dùng gõ, để việc xác minh có thể bắt đầu.",
-    "size": "Kích thước slot và khoảng cách. lg theo mặc định (44px trên cảm ứng), md trong form đặc, xl cho bước xác minh hero. Không có sm: một ô mã 28px quá nhỏ để đọc và chạm.",
-    "disabled": "Làm input disabled; các slot nhận nền và chữ disabled.",
-    "invalid": "Mọi slot nhận viền danger, input đặt aria-invalid.",
+    "size": "Kích thước ô, và khoảng cách quanh gạch ngang của field split. lg theo mặc định (44px trên cảm ứng), md trong form đặc, xl cho bước xác minh hero. Không có sm: một ô mã 28px quá nhỏ để đọc và chạm.",
+    "disabled": "Làm input disabled; các ô nhận nền và chữ disabled.",
+    "invalid": "Mọi ô nhận viền danger, input đặt aria-invalid.",
     "required": "Thuộc tính required chuẩn trên input.",
     "name": "Tên field của form, được form bao ngoài gửi đi."
   },
@@ -19,16 +20,19 @@
     "value": "Giá trị mã controlled hoặc uncontrolled, đã lọc theo pattern và length."
   },
   "anatomy": {
-    "root": "Dải: một hàng flex relative, mang khoảng cách của size và vẽ vòng focus trên slot active (has-input-focus-visible).",
-    "slot": "Một ô mã vuông, kích thước theo size-element để các size cảm ứng được áp dụng. Hiện ký tự, hoặc một thanh caret accent khi đó là slot kế tiếp cần điền trong lúc focus. Khi đang focus, slot active (slot kế tiếp cần điền, hoặc slot cuối khi mã đã đầy) mang data-active và vòng focus. aria-hidden.",
-    "caret": "Thanh accent trong slot kế tiếp cần điền khi đang focus, thay cho caret của input trong suốt.",
-    "input": "Input văn bản duy nhất phủ lên dải: chữ và caret trong suốt trên các slot, autocomplete one-time-code, inputmode numeric hoặc text. Mang value, name, disabled, required và aria-invalid."
+    "root": "Field: một hàng flex relative chứa các nhóm, mang khoảng cách của size giữa các nhóm của field split và vẽ vòng focus trên ô active (has-input-focus-visible).",
+    "group": "Một khối ô liền nhau: không có khoảng cách, viền giữa hai ô kề nhau gộp thành một đường, chỉ các góc ngoài giữ radius-element, và một shadow-low quanh cả khối. Một nhóm khi joined, hai nhóm khi split. aria-hidden.",
+    "separator": "Gạch ngang ngắn giữa hai nhóm của field split, màu viền strong. aria-hidden.",
+    "slot": "Một ô mã vuông, kích thước theo size-element để các size cảm ứng được áp dụng. Hiện ký tự, hoặc một thanh caret accent khi đó là ô kế tiếp cần điền trong lúc focus. Khi đang focus, ô active (ô kế tiếp cần điền, hoặc ô cuối khi mã đã đầy) mang data-active, nổi lên trên các ô kề và hiện vòng focus đủ bốn cạnh.",
+    "caret": "Thanh accent trong ô kế tiếp cần điền khi đang focus, thay cho caret của input trong suốt.",
+    "input": "Input văn bản duy nhất phủ lên field: chữ và caret trong suốt trên các ô, autocomplete one-time-code, inputmode numeric hoặc text. Mang value, name, disabled, required và aria-invalid."
   },
   "guidelines": {
     "do": [
       "Dùng bên trong Field để label và lỗi được nối, và đặt invalid khi server từ chối mã.",
       "Xác minh trong onComplete, và giữ field enabled để người dùng sửa mã bị từ chối.",
-      "Giữ lg mặc định, để mỗi slot là 44px hoặc lớn hơn trên cảm ứng; dùng xl cho bước xác minh hero."
+      "Giữ lg mặc định, để mỗi slot là 44px hoặc lớn hơn trên cảm ứng; dùng xl cho bước xác minh hero.",
+      "Dùng variant split cho mã tám ký tự, để người dùng đọc và so mã theo hai nửa."
     ],
     "dont": [
       "Đừng dựng một input cho mỗi chữ số; việc nền tảng điền từ tin nhắn xác minh cần input duy nhất.",
@@ -56,7 +60,7 @@
       }
     ],
     "notes": [
-      "Các slot là aria-hidden; trình đọc màn hình thông báo một textbox với cả mã, không phải một vùng cho mỗi chữ số.",
+      "Các ô, nhóm và gạch ngang là aria-hidden; trình đọc màn hình thông báo một textbox với cả mã, không phải một vùng cho mỗi chữ số.",
       "Việc nền tảng điền từ SMS xác minh hoạt động vì trình duyệt thấy một input duy nhất với autocomplete one-time-code.",
       "Dùng bên trong Field để label và lỗi được nối. aria-invalid được đặt trên input khi invalid là true."
     ]
@@ -65,6 +69,10 @@
     {
       "title": "Mã xác minh",
       "description": "Mã sáu chữ số, được xác minh khi đủ."
+    },
+    {
+      "title": "Tám ký tự trong hai nhóm",
+      "description": "Hai nhóm bốn ô nối liền với một gạch ngang ở giữa, cho mã dài hơn như mã dự phòng."
     },
     {
       "title": "Mã bị từ chối"

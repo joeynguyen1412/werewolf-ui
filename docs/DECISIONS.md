@@ -1565,7 +1565,18 @@ Joey asked for a rich text editor component. One new registry component with a d
 - **Install command:** `werewolf-ui@0.1.0-alpha.2` does not pack RichTextEditor, so a component page whose component is not in `CLI_CATALOG` now shows the registry command (`registryItemUrl`) with a note that `add` works from the next CLI release, instead of an `add` that answers `WW_COMPONENT` (the option left open on 2026-10-24). This also changes the Logo page, which was already newer than the CLI. Pages of components in the CLI are unchanged.
 - Open for review: the dependency and sitting at the ceiling; the default toolbar (no heading1); HTML as the only value format (no Markdown or JSON output); the link row inline under the toolbar rather than a popover; no image, table or mention support.
 
-## 2026-10-29: Production deploys trigger a Pro rebuild (pending review)
+## 2026-10-29: OtpInput as six joined cells (Joey asked; merged)
+
+Joey asked for OtpInput to read as one connected row of cells, then for a split variant and for agent logos on the homepage setup tabs. One registry component and one brand mark changed; no token or seed change and no new dependency.
+
+- **Joined (default):** six cells in one group with shared borders and no gaps. Only the group's outer corners keep `radius-element`, the inner edges are square and each inner border is drawn once (the ButtonGroup pattern). The low shadow moved from each cell to the group, so it no longer falls on the neighbouring cell. The active cell lifts above its neighbours (`z-sticky`) and gets back its end border, so the focus ring shows on all four sides while the hidden input has keyboard focus.
+- **Split:** `variant="split"` draws two joined groups with a short `border-strong` dash between them, eight cells (4, dash, 4) by default; an explicit `length` is split with the larger half first. The groups and the dash are hidden from screen readers.
+- **API and accessibility:** `variant` is new and optional (`"joined"` default), every other prop is unchanged and `length` still defaults to 6 for the joined row. There is still one real input (one-time-code autocomplete, paste, `maxLength`, the same name and description), so assistive technology hears one field whatever the layout. The size steps now set only the gap between groups and the dash.
+- **Agent logos:** each tab of the homepage section "Set it up from your agent" shows the agent's Logo at 16px (`sm`) before its name, decorative because the name is written next to it; Other stays text only.
+- **Cline mark:** Logo gains `cline` (80 brand marks). Its full-color mark is Cline's own app icon from its repository (`cline/cline`, `assets/branding/cline-app-icon.svg` at commit `0905884`, Apache-2.0 repository, Cline trademark), recorded in `apps/docs/test/fixtures/logos/SOURCES.md` and the `logo-data.ts` header. `colored={false}` draws the Simple Icons 16.36.0 Cline outline as for every other brand; that outline is not Cline's current mark.
+- Open for review: the dash width (12px) and color; whether the split default should stay 4 + 4 for other lengths; the dark app-icon tile for Cline next to the one-color marks in the tabs.
+
+## 2026-10-29: Production deploys trigger a Pro rebuild (merged)
 
 - The private Pro site copies the free components from the werewolf-ui.dev registry when it builds, so it only picks up a registry change on its next build. `.github/workflows/trigger-pro-rebuild.yml` runs on `deployment_status` and, when a Vercel deployment with environment `Production` succeeds, POSTs to the Pro project's Vercel Deploy Hook. Preview deployments and failed deployments do nothing.
 - The hook URL is the repository secret `PRO_DEPLOY_HOOK_URL`, passed to `curl` through the environment and never printed. Without the secret the job prints a notice and passes. The hook is not created yet: someone with access to the Pro Vercel project creates it (Settings, Git, Deploy Hooks, branch `main`) and adds the secret.

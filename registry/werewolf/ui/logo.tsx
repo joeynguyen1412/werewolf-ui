@@ -7,7 +7,7 @@ import { BRAND_LOGOS, type BrandName } from "@/registry/werewolf/lib/logo-data";
 
 // Token bindings mirror components/logo.spec.json. The mark of another product (an AI agent, a social network, a
 // developer tool) or the flag of a country, at the same 16, 20, 24 and 32px as an icon. A brand mark is one outline in
-// the brand's own color, or in the icon color with colored={false}. Eight brands (the Google products, Instagram, Zalo)
+// the brand's own color, or in the icon color with colored={false}. Nine brands (the Google products, Instagram, Zalo, Cline)
 // have a full-color mark with its own gradients; colored={false} draws their one-color outline instead. The werewolf mark (the default) and a flag are always
 // in their own colors. Every flag has one format and one shape: a 4:3 rectangle with the same hairline border and corner.
 const logoCva = cva("shrink-0 select-none", {

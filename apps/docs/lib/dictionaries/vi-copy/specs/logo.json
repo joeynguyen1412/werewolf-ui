@@ -1,7 +1,7 @@
 {
   "name": "logo",
   "card": "Logo của sản phẩm khác (AI agent, Google, mạng xã hội, công cụ) hoặc cờ quốc gia, ở cỡ biểu tượng.",
-  "description": "Logo Werewolf, logo của một sản phẩm khác hoặc cờ của một quốc gia, ở cỡ biểu tượng: Werewolf (mặc định), AI agent, dịch vụ Google, mạng xã hội, công cụ cho dev và cờ. Logo thương hiệu là một đường viền theo màu riêng của thương hiệu, hoặc màu biểu tượng khi dùng colored={false}. Gemini, Google, Google Drive, Google Cloud, Google Meet, Chrome, Instagram và Zalo dùng biểu tượng nhiều màu chính thức, và đường viền một màu khi dùng colored={false}; logo Werewolf và cờ giữ nguyên màu của chúng. Mọi cờ là hình chữ nhật 4:3 với cùng viền 1px và cùng bo góc. Dùng cho tùy chọn đăng nhập, danh sách tích hợp, tài khoản đã kết nối và bộ chọn khu vực.",
+  "description": "Logo Werewolf, logo của một sản phẩm khác hoặc cờ của một quốc gia, ở cỡ biểu tượng: Werewolf (mặc định), AI agent, dịch vụ Google, mạng xã hội, công cụ cho dev và cờ. Logo thương hiệu là một đường viền theo màu riêng của thương hiệu, hoặc màu biểu tượng khi dùng colored={false}. Gemini, Google, Google Drive, Google Cloud, Google Meet, Chrome, Instagram, Zalo và Cline dùng biểu tượng nhiều màu chính thức, và đường viền một màu khi dùng colored={false}; logo Werewolf và cờ giữ nguyên màu của chúng. Mọi cờ là hình chữ nhật 4:3 với cùng viền 1px và cùng bo góc. Dùng cho tùy chọn đăng nhập, danh sách tích hợp, tài khoản đã kết nối và bộ chọn khu vực.",
   "props": {
     "name": "Một sản phẩm: werewolf (mặc định), github, claude, google... Dùng name hoặc country, không dùng cả hai.",
     "country": "Một quốc gia, bằng mã ISO 3166-1 chữ thường: vn, us, jp. Dùng name hoặc country, không dùng cả hai.",
