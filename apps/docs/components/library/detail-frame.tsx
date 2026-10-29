@@ -9,7 +9,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
 import { FavoriteButton } from "@/components/library/favorite-button"
 import { GroupNav, type GroupNavItem } from "@/components/library/group-nav"
-import { fadeIn, motionTokens, pageCardView, playEntrance, prefersReducedMotion, settleGhostOnto, shrinkIntoCard, transit } from "@/lib/card-motion"
+import { motionTokens, pageCardView, playEntrance, prefersReducedMotion, settleGhostOnto, shrinkIntoCard, transit } from "@/lib/card-motion"
 import type { Favorite } from "@/lib/favorites"
 
 type Neighbour = { href: string; title: string; label: string } | null
@@ -60,7 +60,6 @@ export function DetailFrame({
 }) {
   const router = useRouter()
   const rootRef = React.useRef<HTMLDivElement>(null)
-  const scrimRef = React.useRef<HTMLDivElement>(null)
   const cardRef = React.useRef<HTMLDivElement>(null)
   const previousRef = React.useRef<HTMLAnchorElement>(null)
   const nextRef = React.useRef<HTMLAnchorElement>(null)
@@ -125,10 +124,8 @@ export function DetailFrame({
     if (!card) return
     card.scrollTop = 0
     const parts = [...card.querySelectorAll<HTMLElement>("[data-enter]")].slice(0, 4)
-    if (settleGhostOnto(card)) {
-      if (scrimRef.current) fadeIn(scrimRef.current)
-      playEntrance(parts, 0)
-    } else if (transit.direction) playEntrance(parts, transit.direction)
+    if (settleGhostOnto(card)) playEntrance(parts, 0)
+    else if (transit.direction) playEntrance(parts, transit.direction)
     transit.direction = 0
   }, [id])
 
@@ -181,7 +178,7 @@ export function DetailFrame({
   return (
     <div ref={rootRef} data-slot="library-modal" className="fixed inset-0 z-overlay">
       {/* A press on the scrim around the card closes it, as the close button does. */}
-      <div ref={scrimRef} aria-hidden className="absolute inset-0 bg-overlay-scrim" onClick={() => closeRef.current?.click()} />
+      <div aria-hidden className="absolute inset-0 bg-overlay-scrim" onClick={() => closeRef.current?.click()} />
       <div
         ref={cardRef}
         role="dialog"

@@ -52,11 +52,22 @@ const box = (rect: Rect) => ({
   height: `${rect.height}px`,
 })
 
+let scrim: HTMLElement | null = null
+
 function removeGhost() {
   clearTimeout(ghostTimer)
   ghost?.remove()
   ghost = null
+  scrim?.remove()
+  scrim = null
 }
+
+/** The transform that draws a box laid out at `to` over the box `from` (origin at the top left). */
+const mapping = (from: Rect, to: Rect) =>
+  `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / Math.max(to.width, 1)}, ${from.height / Math.max(to.height, 1)})`
+
+const near = (a: Rect, b: Rect) =>
+  Math.abs(a.left - b.left) < 2 && Math.abs(a.top - b.top) < 2 && Math.abs(a.width - b.width) < 2 && Math.abs(a.height - b.height) < 2
 
 function makeGhost(from: Rect, radiusFrom: Element) {
   removeGhost()
@@ -129,42 +140,65 @@ function pageCardGuess(): Rect {
   return { left: side, top, width: width - side * 2, height: window.innerHeight - bottomGap - top }
 }
 
-/** Grows a ghost from the card toward the page card. Call right before the route changes. */
+/**
+ * Grows a ghost from the card toward the page card, with the scrim fading in under it. Call right before the route
+ * changes. The ghost is laid out at the page card's box and grows by transform and opacity only, which the compositor
+ * runs, so the motion stays smooth while the component page renders (Joey, 2026-10-29).
+ */
 export function growFromCard(card: HTMLElement) {
   if (prefersReducedMotion()) return
   const t = motionTokens()
-  const element = makeGhost(card.getBoundingClientRect(), card)
-  element.animate([box(card.getBoundingClientRect()), { ...box(pageCardGuess()), borderRadius: getComputedStyle(card).borderRadius }], {
-    duration: t.slow,
-    easing: t.enter,
-    fill: "forwards",
-  })
+  const from = card.getBoundingClientRect()
+  const to = pageCardGuess()
+  const element = makeGhost(to, card)
+  element.style.borderRadius = ""
+  element.classList.add("rounded-page")
+  element.style.transformOrigin = "0 0"
+  const shade = document.createElement("div")
+  shade.setAttribute("aria-hidden", "true")
+  shade.dataset.slot = "card-ghost-scrim"
+  shade.className = "pointer-events-none fixed inset-0 z-overlay bg-overlay-scrim"
+  element.before(shade)
+  scrim = shade
+  shade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: t.slow, easing: t.enter, fill: "forwards" })
+  element.animate([{ transform: mapping(from, to) }, { transform: "none" }], { duration: t.slow, easing: t.enter, fill: "forwards" })
 }
 
 /**
- * Called by the arriving page card. If a ghost is on its way, it settles onto the card and fades out, and the
- * function returns true so the card plays its entrance; false means the page was opened some other way.
+ * Called by the arriving page card. If a ghost is on its way, it lands on the card and fades out, and the function
+ * returns true so the card plays its entrance (its scrim is already in, from the ghost's); false means the page was
+ * opened some other way.
  */
 export function settleGhostOnto(target: HTMLElement): boolean {
   if (!ghost) return false
   const element = ghost
+  const shade = scrim
+  scrim = null
   const t = motionTokens()
+  const view = pageCardView(target)
+  const landing = element.getAnimations()
+  // The page's own scrim is drawn now: the ghost's hands over without a seam.
+  shade?.remove()
+  const fade = () =>
+    element
+      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: t.medium, easing: t.exit, fill: "forwards" })
+      .finished.catch(() => {})
+      .finally(() => {
+        if (ghost === element) removeGhost()
+        else element.remove()
+      })
+  if (near(view, element.getBoundingClientRect()) || near(view, pageCardGuess())) {
+    // Growing onto this very box already: let it finish, then fade.
+    Promise.all(landing.map((animation) => animation.finished)).catch(() => {}).finally(fade)
+    return true
+  }
+  // The card is elsewhere: carry on from wherever the ghost has reached.
   const current = element.getBoundingClientRect()
-  element.getAnimations().forEach((animation) => animation.cancel())
-  Object.assign(element.style, box(current))
-  const radius = getComputedStyle(target).borderRadius
-  const settle = element.animate([box(current), { ...box(pageCardView(target)), borderRadius: radius }], {
-    duration: t.medium,
-    easing: t.standard,
-    fill: "forwards",
-  })
-  settle.finished
-    .then(() => element.animate([{ opacity: 1 }, { opacity: 0 }], { duration: t.medium, easing: t.exit, fill: "forwards" }).finished)
-    .catch(() => {})
-    .finally(() => {
-      if (ghost === element) removeGhost()
-      else element.remove()
-    })
+  landing.forEach((animation) => animation.cancel())
+  Object.assign(element.style, box(view))
+  element.animate([{ transform: mapping(current, view) }, { transform: "none" }], { duration: t.medium, easing: t.standard, fill: "forwards" })
+    .finished.catch(() => {})
+    .finally(fade)
   return true
 }
 
@@ -172,12 +206,12 @@ export function settleGhostOnto(target: HTMLElement): boolean {
 export function shrinkIntoCard(card: HTMLElement, from: Rect) {
   if (prefersReducedMotion()) return
   const t = motionTokens()
-  const element = makeGhost(from, card)
-  element.style.borderRadius = getComputedStyle(card).borderRadius
-  card.style.opacity = "0"
   const to = card.getBoundingClientRect()
+  const element = makeGhost(to, card)
+  element.style.transformOrigin = "0 0"
+  card.style.opacity = "0"
   element
-    .animate([box(from), box(to)], { duration: t.slow, easing: t.enter, fill: "forwards" })
+    .animate([{ transform: mapping(from, to) }, { transform: "none" }], { duration: t.slow, easing: t.enter, fill: "forwards" })
     .finished.catch(() => {})
     .finally(() => {
       card.style.opacity = ""
@@ -187,13 +221,6 @@ export function shrinkIntoCard(card: HTMLElement, from: Rect) {
         else element.remove()
       })
     })
-}
-
-/** Fades an element in, as the scrim behind a page card does when the card grows from the list. */
-export function fadeIn(element: HTMLElement) {
-  if (prefersReducedMotion()) return
-  const t = motionTokens()
-  element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: t.slow, easing: t.enter, fill: "backwards" })
 }
 
 /** The parts of a page card rise in one after another; with a direction they slide in from that side instead. */
