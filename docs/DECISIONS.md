@@ -1601,3 +1601,19 @@ Joey found the Slider basic and old and asked for a new look. Four directions we
 - Joey asked for the next release because main has moved on since alpha.3. The version is bumped to `0.1.0-alpha.4`; the changelog is in [release.md](release.md#release-010-alpha4). It ships #236 (any React TypeScript project), Logo and RichTextEditor, `material-clear`, the two page-level lint rules, the OtpInput and Slider changes and zod 4.6.7.
 - The repository is `joeynguyen1412/werewolf-ui` (GitHub redirects `Werewolf-UI/werewolf-ui` there), the same as the npm trusted publisher, so publishing needs no settings change.
 - Published on 2026-10-29 at 14:38 UTC (Joey approved the stage, `latest` moved to it). The docs name alpha.4 from #269, merged right after, and a docs test keeps `README.md` and `docs/mcp.md` on `CLI_VERSION` so the docs cannot lag the npm release again.
+
+## 2026-10-29: Progress matches Slider's track, with a circle and a half circle (Joey asked; pending review)
+
+Joey asked for Progress as a bar, a circle and a half circle, then for the bars on the component page to stop filling the page, and for every shape to use Slider's track. The gray remainder is its own track, 4px from the accent, with no stop dot. One registry component changed. No new token, no seed change and no new dependency. `variant` defaults to `bar`, so Checklist, FileUpload and AttachmentPreview keep the same props.
+
+- **Bar:** 12px (`h-3`) at both sizes, `radius-full`. The accent track is the part that is done. The gray track is the rest, and the two do not touch: `spacing-xs` (4px) between them. At 0% only the gray track shows, at 100% only the accent. With no value, a third of the bar sits in the middle and pulses, and the gray track stays 4px away on both sides. `size` no longer changes the bar, so a `size="sm"` bar in Checklist, FileUpload and AttachmentPreview is 12px, where it was 4px.
+- **Circle and half circle:** the same 12px stroke. `sm` is 80px across, `md` is 112px. The accent arc and the gray arc are separate, with the same 4px gap between the round caps. At 0% there is no accent arc. At 100% there is no gray arc. With no value, a third of the arc sits away from the start and pulses, with gray on both sides. The half circle is the top half, open along the bottom. On a circle, `showValue` sits in the middle. On a half circle it sits along the bottom. A label sits above, in a wrapper only as wide as the ring.
+- **Page width:** a bar in the docs examples and the playground sits in `w-64 max-w-full` (256px), the same cap as Slider. The component itself stays `w-full`, so a bar in a checklist or a file row still fills its parent. A circle or half circle is not capped: it has its own size.
+- Open for review: the two ring diameters; the indeterminate arc sitting off the start; `sm` bars growing from 4px to 12px.
+
+## 2026-10-29: Slider steps, and showValue prints the number (Joey asked; pending review)
+
+Joey asked for a slider with fixed stops, and for `showValue` to print the value instead of turning the tooltip on. The tooltip stays the default: it still shows over a handle while it is dragged or moved with the keyboard. No new token and no new dependency.
+
+- **`variant="steps"`:** a 4px accent stop at each step, centered on the track where a thumb at that value would sit. The end dots are not drawn, because the stops already mark the ends. With no `step`, the stops split the range into four even parts (0, 25, 50, 75, 100 when min is 0 and max is 100), and the arrow keys move by that same distance. More than 21 stops are not drawn; the thumb still moves by `step`.
+- **`showValue`:** default `false`. It prints the value beside a horizontal track and under a vertical one, in 14px secondary text, `aria-hidden`. A range prints both values. `formatValue` writes the printed value, the tooltip and `aria-valuetext`.

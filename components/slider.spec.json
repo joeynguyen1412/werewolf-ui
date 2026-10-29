@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "slider",
   "title": "Slider",
-  "description": "Picks a number, or a range of two, by dragging a handle along a track: a volume, a price range, a zoom level. The track splits around each handle: the accent range before it, the soft gray rest after it, each ending in a small stop dot. The arrow keys move it one step. While a handle is dragged or moved with the keyboard, a tooltip over it shows the value.",
+  "description": "Picks a number, or a range of two, by dragging a handle along a track: a volume, a price range, a zoom level. The track splits around each handle: the accent range before it, the soft gray rest after it, each ending in a small stop dot. variant steps draws a stop at each step and the thumb lands on those stops. The arrow keys move it one step. A tooltip over the handle shows the value while it is dragged or moved with the keyboard. showValue prints the value beside the track.",
   "status": "draft",
   "element": "span",
   "a11y": {
@@ -31,7 +31,7 @@
     ],
     "notes": [
       "Each thumb is a slider with aria-valuenow, aria-valuemin and aria-valuemax. The type requires aria-label or aria-labelledby on Slider, which every thumb takes; give each thumb of a range its own name with thumbLabels (Minimum price, Maximum price).",
-      "The value tooltip shows while a thumb is dragged, and while it has keyboard focus; it is aria-hidden, since screen readers read aria-valuenow, or aria-valuetext when formatValue is set. Keep a value in text next to the slider when users need it at rest.",
+      "The value tooltip shows while a thumb is dragged, and while it has keyboard focus; it is aria-hidden, since screen readers read aria-valuenow, or aria-valuetext when formatValue is set. showValue prints the same value beside the track, also aria-hidden.",
       "With formatValue, every thumb gets aria-valuetext, so a screen reader says \"$40\", not \"40\".",
       "The handle is 4px wide, but its hit area is size-target-min (24px on mouse, 44px on touch), and a press anywhere on the slider moves the nearest handle there.",
       "Disabled slides nowhere and turns the range, the handles and the stop dots to the disabled color."
@@ -41,11 +41,11 @@
     "root": "Slider: a row as wide as its parent (a column when vertical), 32px tall, that holds the track segments and the handles. It holds the two handle centers as --slider-start and --slider-end, and the gap beside a handle as --slider-gap (6px from the handle's center at rest, 8px while pressed).",
     "track": "The rest of the track: a 12px segment in the soft gray fill from the last handle to the end (and, in a range, from the start to the first handle). Fully round at both ends, like the range, so the gray and the accent parts have the same shape.",
     "range": "The range: a 12px segment in the accent fill from the start to the handle, or between the two handles of a range, stopping the same gap short of each handle. Fully round at both ends.",
-    "indicator": "The stop dot: a 4px accent dot spacing-xs from the track's end, inside the gray segment that reaches it, so it is clipped away as a handle gets close. A range also has one at the start.",
+    "indicator": "The stop dot: a 4px accent dot spacing-xs from the track's end, inside the gray segment that reaches it, so it is clipped away as a handle gets close. A range also has one at the start. variant steps draws that dot at each step instead, centered on the track.",
     "thumb": "A handle's box: 4px along the track and 32px across, centered on the track. The focus ring goes around it.",
     "mark": "The handle: the thumb's ::after, a fully round accent bar. It grows to 36px on hover and thins to 2px while pressed, while the gap beside it opens to 8px, so the track parts around it.",
     "hitArea": "Transparent ::before centered on each handle, never smaller than size-target-min.",
-    "value": "The value tooltip: Tooltip's surface (inverse fill, inverse 14px text, radius-element, shadow-med), 4px above a horizontal handle or to the right of a vertical one. It is drawn inside the handle, so a parent with overflow hidden clips it."
+    "value": "The value tooltip: Tooltip's surface (inverse fill, inverse 14px text, radius-element, shadow-med), 4px above a horizontal handle or to the right of a vertical one. It is drawn inside the handle, so a parent with overflow hidden clips it. showValue prints the value beside the track in 14px secondary text, under the track when the slider is vertical."
   },
   "props": {
     "defaultValue": {
@@ -74,17 +74,20 @@
       "default": 100,
       "description": "The highest value."
     },
+    "variant": {
+      "type": "enum",
+      "values": ["default", "steps"],
+      "default": "default",
+      "description": "default is a smooth track with a stop dot at the far end. steps draws a stop at each step, and the thumb lands on those stops. With no step, the stops split the range into four even parts."
+    },
     "step": {
       "type": "number",
       "default": 1,
-      "description": "How far one arrow key press moves the thumb."
+      "description": "How far one arrow key press moves the thumb. On variant steps this is also the distance between stops. More than 21 stops are not drawn."
     },
     "orientation": {
       "type": "enum",
-      "values": [
-        "horizontal",
-        "vertical"
-      ],
+      "values": ["horizontal", "vertical"],
       "default": "horizontal",
       "description": "horizontal fills the width of its parent. vertical fills the height of its parent, at least 160px."
     },
@@ -103,19 +106,15 @@
     },
     "showValue": {
       "type": "boolean",
-      "default": true,
-      "description": "Shows the value in a tooltip over the thumb while it is dragged or moved with the keyboard. false hides it."
+      "default": false,
+      "description": "Prints the value beside the track, or under it when vertical. The tooltip still shows while dragging or using the keyboard."
     },
     "formatValue": {
       "type": "function",
-      "description": "(value, index) => string. Writes the value for the tooltip and for screen readers (aria-valuetext): (value) => `$${value}`."
+      "description": "(value, index) => string. Writes the value for the tooltip, the printed value and screen readers (aria-valuetext): (value) => `$${value}`."
     }
   },
-  "states": [
-    "default",
-    "focus-visible",
-    "disabled"
-  ],
+  "states": ["default", "focus-visible", "disabled"],
   "stateAttributes": {
     "disabled": "data-disabled"
   },
@@ -188,7 +187,7 @@
   "guidelines": {
     "do": [
       "Use it when the exact number matters less than the feel: volume, zoom, a rough price range.",
-      "Let the tooltip show the value while dragging; keep it in text next to the slider too when users need it at rest, and offer an Input when an exact number matters.",
+      "Use showValue when the number should stay on screen. The tooltip still shows it while dragging. Offer an Input when an exact number matters.",
       "Save in onValueCommit, not in onValueChange, so a drag doesn't send a request per step."
     ],
     "dont": [
@@ -208,9 +207,9 @@
       "code": "<Slider\n  aria-label=\"Price\"\n  thumbLabels={[\"Minimum price\", \"Maximum price\"]}\n  defaultValue={[20, 80]}\n  step={5}\n  className=\"max-w-xs\"\n/>"
     },
     {
-      "title": "Hidden value",
-      "description": "showValue={false} turns the tooltip off, for a slider whose value shows elsewhere.",
-      "code": "<Slider aria-label=\"Zoom\" defaultValue={[50]} showValue={false} className=\"max-w-xs\" />"
+      "title": "Fixed steps",
+      "description": "variant steps lands on even stops. showValue prints the value beside the track. The tooltip still shows while dragging.",
+      "code": "<Slider aria-label=\"Zoom\" defaultValue={[50]} variant=\"steps\" showValue className=\"max-w-xs\" />"
     },
     {
       "title": "Disabled",

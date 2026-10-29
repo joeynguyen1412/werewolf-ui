@@ -154,12 +154,40 @@ describe("Slider in the browser", () => {
     expect(thumbs()[0].hasAttribute("aria-valuetext")).toBe(false)
   })
 
-  test("showValue={false} never shows the tooltip", async () => {
-    await act(async () => root.render(<Slider aria-label="Zoom" defaultValue={[50]} showValue={false} />))
+  test("the tooltip still shows when the value is not printed", async () => {
+    await act(async () => root.render(<Slider aria-label="Zoom" defaultValue={[50]} />))
+    expect(container.querySelector('[data-slot="slider-readout"]')).toBeNull()
     await act(async () => thumbs()[0].focus())
     await key(thumbs()[0], "ArrowRight")
-    await pointer(container.querySelector('[data-slot="slider"]')!, "pointerdown")
-    expect(tooltip()).toBeNull()
+    expect(tooltip()?.textContent).toBe("51")
+  })
+
+  test("showValue prints the value beside the track and leaves the tooltip on", async () => {
+    await act(async () => root.render(<Slider aria-label="Zoom" defaultValue={[50]} showValue formatValue={(v) => `$${v}`} />))
+    const readout = container.querySelector('[data-slot="slider-readout"]')
+    expect(readout?.textContent).toBe("$50")
+    expect(readout?.getAttribute("aria-hidden")).toBe("true")
+    expect(readout?.parentElement?.getAttribute("data-slot")).toBe("slider-field")
+    await act(async () => thumbs()[0].focus())
+    await key(thumbs()[0], "ArrowRight")
+    expect(tooltip()?.textContent).toBe("$51")
+    expect(container.querySelector('[data-slot="slider-readout"]')?.textContent).toBe("$51")
+  })
+
+  test("variant steps draws a stop at each step and the arrow key lands on the next one", async () => {
+    await act(async () => root.render(<Slider aria-label="Zoom" defaultValue={[50]} variant="steps" />))
+    expect(container.querySelectorAll('[data-slot="slider-step"]')).toHaveLength(5)
+    expect(container.querySelector('[data-slot="slider-stop"]')).toBeNull()
+    await key(thumbs()[0], "ArrowRight")
+    expect(thumbs()[0].getAttribute("aria-valuenow")).toBe("75")
+  })
+
+  test("a fine step still moves, and does not draw a stop at every integer", async () => {
+    await act(async () => root.render(<Slider aria-label="Zoom" defaultValue={[50]} variant="steps" step={1} />))
+    expect(container.querySelectorAll('[data-slot="slider-step"]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-slot="slider-stop"]')).toHaveLength(1)
+    await key(thumbs()[0], "ArrowRight")
+    expect(thumbs()[0].getAttribute("aria-valuenow")).toBe("51")
   })
 
   test("the vertical tooltip sits beside the thumb", async () => {

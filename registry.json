@@ -762,7 +762,7 @@
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
-      "description": "A bar for how much of a task is done; no value makes it indeterminate. Sizes: sm, md. label names it, showValue adds the percentage; without label it needs aria-label or aria-labelledby.",
+      "description": "A bar, circle or half circle for how much of a task is done, drawn as Slider's 12px track. The gray remainder is its own track, 4px from the accent. variant: bar, circle, semicircle. No value makes it indeterminate. label names it, showValue adds the percentage; without label it needs aria-label or aria-labelledby.",
       "categories": [
         "Feedback"
       ],
@@ -885,7 +885,7 @@
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
-      "description": "Picks a number, or a range of two, by dragging a handle along a split track: one handle per value. Orientations: horizontal, vertical. Needs aria-label or aria-labelledby; thumbLabels names each thumb of a range. A tooltip shows the value while dragging (showValue, formatValue).",
+      "description": "Picks a number, or a range of two, by dragging a handle along a split track: one handle per value. Orientations: horizontal, vertical. Needs aria-label or aria-labelledby; thumbLabels names each thumb of a range. variant: default, steps. A tooltip always shows the value while dragging. showValue prints it beside the track (formatValue).",
       "categories": [
         "Forms"
       ],

@@ -38,26 +38,36 @@ const sliderSegmentClassName = [
   "motion-safe:transition-[inset-inline-start,width,bottom,height] duration-medium ease-standard",
 ].join(" ")
 
-const sliderTrackClassName = [sliderSegmentClassName, "bg-background-gray"].join(" ")
+const sliderTrackClassName = [
+  sliderSegmentClassName,
+  "bg-background-gray",
+].join(" ")
 
-const sliderRangeClassName = [sliderSegmentClassName, "bg-accent in-data-disabled:bg-current in-data-disabled:text-icon-disabled"].join(" ")
+const sliderRangeClassName = [
+  sliderSegmentClassName,
+  "bg-accent in-data-disabled:bg-current in-data-disabled:text-icon-disabled",
+].join(" ")
 
 // Each segment's place along the track. before: from the track's start to the first thumb of a range. range: from the
 // start (or the first thumb) to the last thumb. after: from the last thumb to the track's end.
 const segmentClassName = {
   horizontal: {
-    before: "start-0 w-[max(0px,calc(var(--slider-start)_-_var(--slider-gap)))]",
+    before:
+      "start-0 w-[max(0px,calc(var(--slider-start)_-_var(--slider-gap)))]",
     single: "start-0 w-[max(0px,calc(var(--slider-end)_-_var(--slider-gap)))]",
     range:
       "start-[calc(var(--slider-start)_+_var(--slider-gap))] w-[max(0px,calc(var(--slider-end)_-_var(--slider-start)_-_2_*_var(--slider-gap)))]",
-    after: "start-[calc(var(--slider-end)_+_var(--slider-gap))] w-[max(0px,calc(100%_-_var(--slider-end)_-_var(--slider-gap)))]",
+    after:
+      "start-[calc(var(--slider-end)_+_var(--slider-gap))] w-[max(0px,calc(100%_-_var(--slider-end)_-_var(--slider-gap)))]",
   },
   vertical: {
-    before: "bottom-0 h-[max(0px,calc(var(--slider-start)_-_var(--slider-gap)))]",
+    before:
+      "bottom-0 h-[max(0px,calc(var(--slider-start)_-_var(--slider-gap)))]",
     single: "bottom-0 h-[max(0px,calc(var(--slider-end)_-_var(--slider-gap)))]",
     range:
       "bottom-[calc(var(--slider-start)_+_var(--slider-gap))] h-[max(0px,calc(var(--slider-end)_-_var(--slider-start)_-_2_*_var(--slider-gap)))]",
-    after: "bottom-[calc(var(--slider-end)_+_var(--slider-gap))] h-[max(0px,calc(100%_-_var(--slider-end)_-_var(--slider-gap)))]",
+    after:
+      "bottom-[calc(var(--slider-end)_+_var(--slider-gap))] h-[max(0px,calc(100%_-_var(--slider-end)_-_var(--slider-gap)))]",
   },
 } as const
 
@@ -106,6 +116,16 @@ const sliderValuePlacement = {
   vertical: "top-1/2 left-full ml-xs -translate-y-1/2",
 } as const
 
+const sliderReadoutClassName =
+  "shrink-0 font-sans text-sm text-text-secondary tabular-nums"
+
+const sliderStepClassName = [
+  "pointer-events-none absolute size-1 rounded-full bg-accent",
+  "in-data-disabled:bg-current in-data-disabled:text-icon-disabled",
+  "group-data-[orientation=horizontal]/slider:top-1/2 group-data-[orientation=horizontal]/slider:-translate-y-1/2",
+  "group-data-[orientation=vertical]/slider:left-1/2 group-data-[orientation=vertical]/slider:-translate-x-1/2",
+].join(" ")
+
 // Every thumb is named: by aria-label or aria-labelledby on the slider, which each thumb takes, or one name per thumb
 // in a range (thumbLabels).
 type SliderName =
@@ -120,9 +140,10 @@ type SliderProps = React.ComponentProps<typeof SliderPrimitive.Root> &
   SliderName & {
     /** One name per thumb in a range, in order: ["Minimum price", "Maximum price"]. */
     thumbLabels?: string[]
-    /** Shows the value in a tooltip over the thumb while it is dragged or moved with the keyboard. */
+    /** default is a smooth track. steps draws a stop at each step, and the thumb lands on those stops. */
+    variant?: "default" | "steps"
     showValue?: boolean
-    /** Writes a value for the tooltip and for screen readers (aria-valuetext): (value) => `$${value}`. */
+    /** Writes a value for the tooltip, the printed value and screen readers (aria-valuetext): (value) => `$${value}`. */
     formatValue?: (value: number, index: number) => string
   }
 
@@ -133,17 +154,24 @@ type SliderThumbProps = {
   /** True with formatValue: screen readers read valueText instead of the bare number. */
   announceValueText: boolean
   orientation: "horizontal" | "vertical"
-  showValue: boolean
   pressing: boolean
   /** True from a press on the slider until it is let go, read during the focus the press causes. */
   pressed: React.RefObject<boolean>
 }
 
-function SliderThumb({ label, labelledby, valueText, announceValueText, orientation, showValue, pressing, pressed }: SliderThumbProps) {
+function SliderThumb({
+  label,
+  labelledby,
+  valueText,
+  announceValueText,
+  orientation,
+  pressing,
+  pressed,
+}: SliderThumbProps) {
   const [focused, setFocused] = React.useState(false)
   // True after a keyboard move, or a keyboard focus (focus-visible); a pointer press turns it off.
   const [keyboard, setKeyboard] = React.useState(false)
-  const open = showValue && focused && (pressing || keyboard)
+  const open = focused && (pressing || keyboard)
   return (
     <SliderPrimitive.Thumb
       data-slot="slider-thumb"
@@ -154,7 +182,9 @@ function SliderThumb({ label, labelledby, valueText, announceValueText, orientat
       onFocus={(event) => {
         setFocused(true)
         // A press moves focus to the nearest thumb; that focus is not a keyboard one.
-        setKeyboard(!pressed.current && matchesFocusVisible(event.currentTarget))
+        setKeyboard(
+          !pressed.current && matchesFocusVisible(event.currentTarget),
+        )
       }}
       onBlur={() => {
         setFocused(false)
@@ -164,7 +194,14 @@ function SliderThumb({ label, labelledby, valueText, announceValueText, orientat
       onPointerDown={() => setKeyboard(false)}
     >
       {open && valueText !== undefined ? (
-        <span data-slot="slider-value" aria-hidden="true" className={cn(sliderValueClassName, sliderValuePlacement[orientation])}>
+        <span
+          data-slot="slider-value"
+          aria-hidden="true"
+          className={cn(
+            sliderValueClassName,
+            sliderValuePlacement[orientation],
+          )}
+        >
           {valueText}
         </span>
       ) : null}
@@ -180,6 +217,15 @@ function matchesFocusVisible(element: Element) {
   }
 }
 
+function stepNotches(min: number, max: number, step: number) {
+  if (!(step > 0) || !(max > min)) return []
+  const count = Math.round((max - min) / step)
+  if (count < 1 || count > 20) return []
+  return Array.from({ length: count + 1 }, (_, i) =>
+    i === count ? max : min + i * step,
+  )
+}
+
 function Slider({
   className,
   value,
@@ -189,19 +235,27 @@ function Slider({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledby,
   thumbLabels,
-  showValue = true,
+  variant = "default",
+  showValue = false,
   formatValue,
+  step,
   onValueChange,
   onPointerDown,
   style,
   ...props
 }: SliderProps) {
   // The values on screen: the controlled ones, or our copy of the uncontrolled ones, for the track and the tooltip.
-  const [uncontrolled, setUncontrolled] = React.useState(() => defaultValue ?? [min])
+  const [uncontrolled, setUncontrolled] = React.useState(
+    () => defaultValue ?? [min],
+  )
   const values = value ?? uncontrolled
   // One thumb per value, so a range is two values. Without a value, one thumb at min.
   const count = values.length
   const orientation = props.orientation ?? "horizontal"
+  const resolvedStep =
+    step ?? (variant === "steps" && max > min ? (max - min) / 4 : undefined)
+  const notches =
+    variant === "steps" ? stepNotches(min, max, resolvedStep ?? 1) : []
 
   // pressing: from a press on the slider until the pointer is let go anywhere. dragging: the pointer has moved since,
   // so everything follows it with no transition.
@@ -226,13 +280,14 @@ function Slider({
     }
   }, [pressing])
 
-  const fraction = (v: number) => (max === min ? 0 : Math.min(1, Math.max(0, (v - min) / (max - min))))
+  const fraction = (v: number) =>
+    max === min ? 0 : Math.min(1, Math.max(0, (v - min) / (max - min)))
   const range = count > 1
   const low = range ? fraction(Math.min(...values)) : 0
   const high = count > 0 ? fraction(Math.max(...values)) : 0
   const segment = segmentClassName[orientation]
 
-  return (
+  const control = (
     <SliderPrimitive.Root
       data-slot="slider"
       data-pressing={pressing ? "" : undefined}
@@ -241,8 +296,13 @@ function Slider({
       defaultValue={defaultValue}
       min={min}
       max={max}
-      className={cn(sliderClassName, className)}
-      style={{ ...style, ["--slider-low" as string]: low, ["--slider-high" as string]: high }}
+      step={resolvedStep}
+      className={cn(sliderClassName, showValue ? "min-w-0 flex-1" : className)}
+      style={{
+        ...style,
+        ["--slider-low" as string]: low,
+        ["--slider-high" as string]: high,
+      }}
       onValueChange={(next) => {
         if (value === undefined) setUncontrolled(next)
         onValueChange?.(next)
@@ -261,21 +321,55 @@ function Slider({
           aria-hidden="true"
           className={cn(sliderTrackClassName, segment.before)}
         >
-          <span data-slot="slider-stop" className={cn(sliderStopClassName, stopPlacement[orientation].start)} />
+          {notches.length === 0 ? (
+            <span
+              data-slot="slider-stop"
+              className={cn(
+                sliderStopClassName,
+                stopPlacement[orientation].start,
+              )}
+            />
+          ) : null}
         </span>
       ) : null}
       <span
         data-slot="slider-range"
         aria-hidden="true"
-        className={cn(sliderRangeClassName, range ? segment.range : segment.single)}
+        className={cn(
+          sliderRangeClassName,
+          range ? segment.range : segment.single,
+        )}
       />
       <span
         data-slot="slider-track"
         aria-hidden="true"
         className={cn(sliderTrackClassName, segment.after)}
       >
-        <span data-slot="slider-stop" className={cn(sliderStopClassName, stopPlacement[orientation].end)} />
+        {notches.length === 0 ? (
+          <span
+            data-slot="slider-stop"
+            className={cn(sliderStopClassName, stopPlacement[orientation].end)}
+          />
+        ) : null}
       </span>
+      {notches.map((stop, index) => (
+        <span
+          key={index}
+          data-slot="slider-step"
+          aria-hidden="true"
+          className={sliderStepClassName}
+          style={{
+            insetInlineStart:
+              orientation === "horizontal"
+                ? `calc((100% - 2 * var(--spacing-2xs)) * ${fraction(stop)})`
+                : undefined,
+            bottom:
+              orientation === "vertical"
+                ? `calc((100% - 2 * var(--spacing-2xs)) * ${fraction(stop)})`
+                : undefined,
+          }}
+        />
+      ))}
       {Array.from({ length: count }, (_, i) => {
         const current = values[i]
         return (
@@ -283,16 +377,53 @@ function Slider({
             key={i}
             label={thumbLabels?.[i] ?? ariaLabel}
             labelledby={thumbLabels?.[i] ? undefined : ariaLabelledby}
-            valueText={current === undefined ? undefined : formatValue ? formatValue(current, i) : String(current)}
+            valueText={
+              current === undefined
+                ? undefined
+                : formatValue
+                  ? formatValue(current, i)
+                  : String(current)
+            }
             announceValueText={formatValue !== undefined}
             orientation={orientation}
-            showValue={showValue}
             pressing={pressing}
             pressed={pressed}
           />
         )
       })}
     </SliderPrimitive.Root>
+  )
+  if (!showValue) return control
+  const readout = values
+    .map((current, index) =>
+      current === undefined
+        ? undefined
+        : formatValue
+          ? formatValue(current, index)
+          : String(current),
+    )
+    .filter((text) => text !== undefined)
+    .join(", ")
+  return (
+    <div
+      data-slot="slider-field"
+      className={cn(
+        "flex w-full gap-sm",
+        orientation === "vertical"
+          ? "h-full min-h-0 flex-col items-center"
+          : "items-center",
+        className,
+      )}
+    >
+      {control}
+      <span
+        data-slot="slider-readout"
+        aria-hidden="true"
+        className={sliderReadoutClassName}
+      >
+        {readout}
+      </span>
+    </div>
   )
 }
 
