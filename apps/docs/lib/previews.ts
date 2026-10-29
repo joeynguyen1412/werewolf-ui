@@ -1146,8 +1146,9 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   slider: {
-    // A visible label names the thumb. defaultValue takes one number, or two separated by a comma for a range, which
-    // also names each thumb. value has no control here (see inactiveControls).
+    // The label in the bar names the thumb (a vertical bar shows no text, so it takes aria-label). defaultValue takes
+    // one number, or two separated by a comma for a range, which also names each thumb. value has no control here
+    // (see inactiveControls).
     content: [],
     propDefaults: { defaultValue: "60" },
     build: (spec, v) => {
@@ -1159,13 +1160,13 @@ const TEMPLATES: Record<string, Template> = {
         .map(Number)
       const range = values.length > 1
       const vertical = v.orientation === "vertical"
+      const name = range ? "Price" : "Volume"
       return [
         el(
           "div",
-          { className: vertical ? "flex h-40 flex-col items-center gap-sm" : "flex w-full max-w-xs flex-col gap-sm" },
-          el("span", { id: "preview-slider-label", className: "text-sm font-medium text-text-primary" }, range ? "Price" : "Volume"),
+          { className: vertical ? "flex h-40 flex-col items-center" : "flex w-full max-w-xs flex-col" },
           el("Slider", {
-            "aria-labelledby": "preview-slider-label",
+            ...(vertical ? { "aria-label": name } : { label: name }),
             thumbLabels: range ? ["Minimum price", "Maximum price"] : undefined,
             defaultValue: values.length ? values : undefined,
             min: toNumber(min),
