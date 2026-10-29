@@ -858,24 +858,24 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   progress: {
-    // value starts at 40, so the preview shows a fill; empty it for the indeterminate bar. label has a text control
-    // because it is a node prop; an empty label names the bar with aria-label instead.
+    // value starts at 40, so the preview shows a fill; empty it for the indeterminate meter. label has a text control
+    // because it is a node prop; an empty label names the meter with aria-label instead. A bar is held to the same
+    // 256px as Slider, so it does not run the width of the page. A circle or half circle has its own size.
     content: [text("label", "Uploading report.pdf")],
     propDefaults: { value: "40" },
     build: (spec, v) => {
       const { value, max, ...attrs } = propAttrs(spec, v)
       const num = (s: AttrValue | undefined) => (s === undefined || Number.isNaN(Number(s)) ? undefined : Number(s))
       const name = String(v.label)
-      return [
-        el("Progress", {
-          label: name || undefined,
-          "aria-label": name ? undefined : "Upload",
-          value: num(value),
-          max: num(max),
-          ...attrs,
-          className: "max-w-sm",
-        }),
-      ]
+      const meter = el("Progress", {
+        label: name || undefined,
+        "aria-label": name ? undefined : "Upload",
+        value: num(value),
+        max: num(max),
+        ...attrs,
+      })
+      if (v.variant === "circle" || v.variant === "semicircle") return [meter]
+      return [el("div", { className: "w-64 max-w-full" }, meter)]
     },
   },
   "radio-group": {

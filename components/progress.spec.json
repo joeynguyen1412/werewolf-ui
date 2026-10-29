@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "progress",
   "title": "Progress",
-  "description": "A bar that shows how much of a task is done when the amount is known: an upload, an import, steps of a setup. With no value it shows that work runs without saying how much is left. label names the task above the bar, and showValue adds the percentage.",
+  "description": "A bar, circle or half circle that shows how much of a task is done when the amount is known: an upload, an import, storage used. Each shape is Slider's 12px track. The accent is the part that is done. The gray remainder is its own track, 4px away, and there is no stop dot. With no value it shows that work runs without saying how much is left. label names the task, and showValue adds the percentage.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -10,24 +10,31 @@
     "keyboard": [],
     "notes": [
       "Always named: the label prop (linked with aria-labelledby), or aria-label or aria-labelledby when the name is shown elsewhere. The type requires one.",
-      "aria-valuenow, aria-valuemin and aria-valuemax follow value and max; aria-valuetext reads the percentage (40%). With no value, the bar is indeterminate and has neither.",
-      "The visible percentage (showValue) is hidden from screen readers, since they read aria-valuetext on the bar.",
+      "aria-valuenow, aria-valuemin and aria-valuemax follow value and max; aria-valuetext reads the percentage (40%). With no value, the meter is indeterminate and has neither. A circle and a half circle use the same role and values.",
+      "The visible percentage (showValue) is hidden from screen readers, since they read aria-valuetext on the meter.",
       "The fill grows only when the user allows motion, and the indeterminate pulse stops under prefers-reduced-motion.",
-      "A progress bar is not a live region. For a long task, also say in text when it is done."
+      "A progress meter is not a live region. For a long task, also say in text when it is done."
     ]
   },
   "anatomy": {
-    "root": "The track: the soft gray fill, radius-full, the full width of its parent. 4px (sm) or 8px (md) thick.",
-    "indicator": "The accent fill from the start, as long as the share of the work that is done. With no value, a third of the track in the middle (so it never reads as an amount) that pulses.",
-    "wrapper": "With label or showValue: the column that holds the label row above the track, gap-xs.",
-    "header": "The label row: the label, then the percentage at the end, gap-sm.",
+    "root": "The meter. A bar is 12px tall and as wide as its parent. A circle is a ring, 80px (sm) or 112px (md) across. A half circle is the top half of that ring. The stroke is 12px, the same as the bar.",
+    "indicator": "The accent track from the start, as long as the share of the work that is done, radius-full. On a circle or half circle it is the accent arc. It stops 4px short of the gray track. With no value, a third of the meter that pulses, with the gray track 4px away on both sides.",
+    "track": "The gray remainder as its own track, radius-full, 4px (spacing-xs) from the accent. At 0% it is the whole meter. At 100% it is absent. On a circle or half circle it is the gray arc.",
+    "wrapper": "With label, or with showValue on a bar: the column that holds the label row above the track, gap-xs.",
+    "header": "The label row: the label, then on a bar the percentage at the end, gap-sm.",
     "label": "14px medium primary text that names the task.",
-    "value": "With showValue: 14px secondary text with tabular figures, at the end of the label row."
+    "value": "With showValue: 14px secondary text with tabular figures. On a bar it sits at the end of the label row. On a circle it sits in the middle of the ring. On a half circle it sits along the bottom."
   },
   "props": {
+    "variant": {
+      "type": "enum",
+      "values": ["bar", "circle", "semicircle"],
+      "default": "bar",
+      "description": "bar is the track. circle is a full ring. semicircle is the top half, open along the bottom."
+    },
     "value": {
       "type": "number",
-      "description": "How much is done, from 0 to max. Leave it out, or pass null, when the amount is unknown: the bar is indeterminate."
+      "description": "How much is done, from 0 to max. Leave it out, or pass null, when the amount is unknown: the meter is indeterminate."
     },
     "max": {
       "type": "number",
@@ -36,38 +43,23 @@
     },
     "size": {
       "type": "enum",
-      "values": [
-        "sm",
-        "md"
-      ],
+      "values": ["sm", "md"],
       "default": "md",
-      "description": "Thickness of the track: md on its own, sm inside a dense row or a card."
+      "description": "On a circle or half circle, sm is 80px across and md is 112px. The stroke stays 12px at both, the same as the bar."
     },
     "label": {
       "type": "node",
-      "description": "The visible name above the bar: what is in progress, Uploading report.pdf. Without it, set aria-label or aria-labelledby."
+      "description": "The visible name above the meter: what is in progress, Uploading report.pdf. Without it, set aria-label or aria-labelledby."
     },
     "showValue": {
       "type": "boolean",
       "default": false,
-      "description": "Shows the percentage at the end of the label row. Screen readers get it either way."
+      "description": "Shows the percentage: at the end of the label row on a bar, in the middle of a circle, along the bottom of a half circle. Screen readers get it either way."
     }
   },
-  "states": [
-    "default"
-  ],
+  "states": ["default"],
   "tokens": {
     "base": {
-      "root": {
-        "border-radius": "radius-full",
-        "background-color": "color-background-gray"
-      },
-      "indicator": {
-        "border-radius": "radius-full",
-        "background-color": "color-accent",
-        "transition-duration": "duration-medium",
-        "transition-timing-function": "ease-standard"
-      },
       "wrapper": {
         "gap": "spacing-xs"
       },
@@ -85,39 +77,81 @@
         "font-size": "font-size-sm",
         "color": "color-text-secondary"
       }
+    },
+    "variants": {
+      "variant": {
+        "bar": {
+          "track": {
+            "border-radius": "radius-full",
+            "background-color": "color-background-gray"
+          },
+          "indicator": {
+            "border-radius": "radius-full",
+            "background-color": "color-accent",
+            "transition-duration": "duration-medium",
+            "transition-timing-function": "ease-standard"
+          }
+        },
+        "circle": {
+          "indicator": {
+            "stroke": "color-accent",
+            "transition-duration": "duration-medium",
+            "transition-timing-function": "ease-standard"
+          }
+        },
+        "semicircle": {
+          "indicator": {
+            "stroke": "color-accent",
+            "transition-duration": "duration-medium",
+            "transition-timing-function": "ease-standard"
+          }
+        }
+      }
     }
   },
   "guidelines": {
     "do": [
       "Name the task in the label, and use the real count as max (12 files) when there is one.",
       "Show the percentage when the task takes long enough for the user to wait on it.",
-      "Say in text when a long task is done or has failed; the bar alone is not announced."
+      "Say in text when a long task is done or has failed; the meter alone is not announced.",
+      "Use a circle or a half circle for one share in a small space, such as storage used. Use the bar for a task with its name above it."
     ],
     "dont": [
       "Don't use it when the amount is never known. Use Spinner.",
-      "Don't show one bar per step of a single task; one bar covers the whole task.",
-      "Don't use it for the steps of a flow the user moves through."
+      "Don't show one bar per step of a single task; one meter covers the whole task.",
+      "Don't use it for the steps of a flow the user moves through.",
+      "Don't let a bar run the full width of a page. Give it a length, about 256px, the same as Slider."
     ]
   },
   "examples": [
     {
       "title": "Upload",
-      "code": "<Progress label=\"Uploading report.pdf\" value={40} showValue />"
+      "code": "<div className=\"w-64 max-w-full\">\n  <Progress label=\"Uploading report.pdf\" value={40} showValue />\n</div>"
     },
     {
       "title": "A count of files",
       "description": "max is the real count, so the bar and its percentage follow the files done.",
-      "code": "<Progress label=\"Importing files\" value={3} max={12} showValue />"
+      "code": "<div className=\"w-64 max-w-full\">\n  <Progress label=\"Importing files\" value={3} max={12} showValue />\n</div>"
     },
     {
       "title": "Unknown amount",
       "description": "No value: the bar shows that work runs, not how much is left.",
-      "code": "<Progress label=\"Preparing your export\" />"
+      "code": "<div className=\"w-64 max-w-full\">\n  <Progress label=\"Preparing your export\" />\n</div>"
     },
     {
       "title": "Named elsewhere",
-      "description": "A small bar in a card row whose name is already on screen.",
-      "code": "<Progress size=\"sm\" aria-label=\"Storage sync\" value={75} />"
+      "description": "A bar in a card row whose name is already on screen.",
+      "code": "<div className=\"w-64 max-w-full\">\n  <Progress aria-label=\"Storage sync\" value={75} />\n</div>"
+    },
+    {
+      "title": "Circle",
+      "description": "One share, such as storage used. The percentage sits in the ring.",
+      "code": "<Progress variant=\"circle\" aria-label=\"Storage used\" value={72} showValue />"
+    },
+    {
+      "title": "Half circle",
+      "description": "The same ring, open along the bottom. The gray arc stays 4px from the accent.",
+      "code": "<Progress variant=\"semicircle\" label=\"Storage used\" value={72} showValue />"
     }
   ]
 }

@@ -1,43 +1,47 @@
 {
   "name": "progress",
-  "card": "Thanh cho biết một việc đã xong bao nhiêu. Không có value thì thanh indeterminate. Size: sm, md. label đặt tên, showValue thêm phần trăm; không có label thì cần aria-label hoặc aria-labelledby.",
-  "description": "Thanh cho biết một việc đã xong bao nhiêu khi biết được lượng: một lần tải lên, một lần nhập, các bước của một lần thiết lập. Không có value thì thanh cho thấy việc đang chạy mà không nói còn bao nhiêu. label đặt tên việc phía trên thanh, và showValue thêm phần trăm.",
+  "card": "Thanh, vòng tròn hoặc nửa vòng cho biết một việc đã xong bao nhiêu, vẽ như track 12px của Slider. Phần xám là track riêng, cách accent 4px. variant: bar, circle, semicircle. Không có value thì indeterminate. label đặt tên, showValue thêm phần trăm; không có label thì cần aria-label hoặc aria-labelledby.",
+  "description": "Thanh, vòng tròn hoặc nửa vòng cho biết một việc đã xong bao nhiêu khi biết được lượng: một lần tải lên, một lần nhập, dung lượng đã dùng. Mỗi dạng là track 12px giống Slider. Accent là phần đã xong. Phần xám là một track riêng, cách 4px, và không có chấm tròn ở cuối. Không có value thì cho thấy việc đang chạy mà không nói còn bao nhiêu. label đặt tên việc, và showValue thêm phần trăm.",
   "props": {
-    "value": "Phần đã xong, từ 0 đến max. Bỏ qua, hoặc truyền null, khi không biết lượng: thanh indeterminate.",
+    "variant": "bar là thanh. circle là vòng tròn đủ. semicircle là nửa trên, hở dọc đáy.",
+    "value": "Phần đã xong, từ 0 đến max. Bỏ qua, hoặc truyền null, khi không biết lượng: đồng hồ indeterminate.",
     "max": "Giá trị khi việc xong. Dùng số đếm thật (12 file) và truyền số đã xong vào value.",
-    "size": "Độ dày của rãnh: md khi đứng một mình, sm trong một hàng đặc hoặc một card.",
-    "label": "Tên nhìn thấy phía trên thanh: việc đang chạy, Đang tải report.pdf. Không có label thì đặt aria-label hoặc aria-labelledby.",
-    "showValue": "Hiện phần trăm ở cuối hàng label. Trình đọc màn hình vẫn nhận phần trăm dù có hiện hay không."
+    "size": "Với vòng tròn hoặc nửa vòng, sm rộng 80px và md rộng 112px. Nét vẫn 12px ở cả hai, giống thanh.",
+    "label": "Tên nhìn thấy phía trên đồng hồ: việc đang chạy, Đang tải report.pdf. Không có label thì đặt aria-label hoặc aria-labelledby.",
+    "showValue": "Hiện phần trăm: ở cuối hàng label trên thanh, ở giữa vòng tròn, sát đáy nửa vòng. Trình đọc màn hình vẫn nhận phần trăm dù có hiện hay không."
   },
   "slots": {},
   "anatomy": {
-    "root": "Rãnh: nền xám nhạt, radius-full, bằng chiều rộng của phần tử cha. Dày 4px (sm) hoặc 8px (md).",
-    "indicator": "Phần tô accent từ đầu, dài bằng tỷ lệ việc đã xong. Không có value thì một phần ba rãnh nằm giữa (để không bị đọc thành một lượng) và nhấp.",
-    "wrapper": "Khi có label hoặc showValue: cột giữ hàng label phía trên rãnh, gap-xs.",
-    "header": "Hàng label: label, rồi phần trăm ở cuối, gap-sm.",
+    "root": "Đồng hồ. Thanh cao 12px và bằng chiều rộng của phần tử cha. Vòng tròn là một vành, rộng 80px (sm) hoặc 112px (md). Nửa vòng là nửa trên của vành đó. Nét dày 12px, giống thanh.",
+    "indicator": "Track accent từ đầu, dài bằng tỷ lệ việc đã xong, radius-full. Trên vòng tròn hoặc nửa vòng thì đó là cung accent. Nó dừng cách track xám 4px. Không có value thì một phần ba đồng hồ nhấp, track xám cách 4px ở cả hai phía.",
+    "track": "Phần xám còn lại là một track riêng, radius-full, cách accent 4px (spacing-xs). Ở 0% thì nó là cả đồng hồ. Ở 100% thì không có. Trên vòng tròn hoặc nửa vòng thì đó là cung xám.",
+    "wrapper": "Khi có label, hoặc khi showValue trên thanh: cột giữ hàng label phía trên rãnh, gap-xs.",
+    "header": "Hàng label: label, rồi trên thanh là phần trăm ở cuối, gap-sm.",
     "label": "Chữ primary medium 14px đặt tên việc.",
-    "value": "Khi có showValue: chữ secondary 14px với số tabular, ở cuối hàng label."
+    "value": "Khi có showValue: chữ secondary 14px với số tabular. Trên thanh thì ở cuối hàng label. Trên vòng tròn thì ở giữa vành. Trên nửa vòng thì sát đáy."
   },
   "guidelines": {
     "do": [
       "Đặt tên việc trong label, và dùng số đếm thật làm max (12 file) khi có số đó.",
       "Hiện phần trăm khi việc đủ lâu để người dùng phải chờ.",
-      "Nói bằng chữ khi một việc dài đã xong hoặc thất bại; thanh một mình không được thông báo."
+      "Nói bằng chữ khi một việc dài đã xong hoặc thất bại; đồng hồ một mình không được thông báo.",
+      "Dùng vòng tròn hoặc nửa vòng cho một tỷ lệ trong chỗ nhỏ, như dung lượng đã dùng. Dùng thanh cho một việc có tên phía trên."
     ],
     "dont": [
       "Đừng dùng khi không bao giờ biết lượng. Dùng Spinner.",
-      "Đừng hiện một thanh cho mỗi bước của một việc; một thanh bao trọn việc.",
-      "Đừng dùng cho các bước của một luồng mà người dùng đi qua."
+      "Đừng hiện một thanh cho mỗi bước của một việc; một đồng hồ bao trọn việc.",
+      "Đừng dùng cho các bước của một luồng mà người dùng đi qua.",
+      "Đừng để thanh chạy hết chiều ngang của trang. Cho nó một độ dài, khoảng 256px, giống Slider."
     ]
   },
   "a11y": {
     "keyboard": [],
     "notes": [
       "Luôn có tên: prop label (liên kết bằng aria-labelledby), hoặc aria-label hay aria-labelledby khi tên hiện ở chỗ khác. Type bắt buộc một trong các cách đó.",
-      "aria-valuenow, aria-valuemin và aria-valuemax theo value và max; aria-valuetext đọc phần trăm (40%). Không có value thì thanh indeterminate và không có các thuộc tính đó.",
-      "Phần trăm nhìn thấy (showValue) bị ẩn khỏi trình đọc màn hình, vì chúng đọc aria-valuetext trên thanh.",
+      "aria-valuenow, aria-valuemin và aria-valuemax theo value và max; aria-valuetext đọc phần trăm (40%). Không có value thì đồng hồ indeterminate và không có các thuộc tính đó. Vòng tròn và nửa vòng dùng cùng role và cùng các giá trị.",
+      "Phần trăm nhìn thấy (showValue) bị ẩn khỏi trình đọc màn hình, vì chúng đọc aria-valuetext trên đồng hồ.",
       "Phần tô chỉ dài ra khi người dùng cho phép chuyển động, và nhịp indeterminate dừng khi có prefers-reduced-motion.",
-      "Thanh progress không phải live region. Với việc dài, cũng nói bằng chữ khi việc xong."
+      "Đồng hồ progress không phải live region. Với việc dài, cũng nói bằng chữ khi việc xong."
     ]
   },
   "examples": [
@@ -54,7 +58,15 @@
     },
     {
       "title": "Đặt tên ở chỗ khác",
-      "description": "Một thanh nhỏ trong hàng card mà tên đã có trên màn hình."
+      "description": "Một thanh trong hàng card mà tên đã có trên màn hình."
+    },
+    {
+      "title": "Vòng tròn",
+      "description": "Một tỷ lệ, như dung lượng đã dùng. Phần trăm nằm trong vành."
+    },
+    {
+      "title": "Nửa vòng",
+      "description": "Cùng vành đó, hở dọc đáy. Cung xám cách accent 4px."
     }
   ],
   "usage": {
