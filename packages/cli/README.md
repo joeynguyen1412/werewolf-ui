@@ -431,7 +431,7 @@ npm ci
 npm run build:cli
 npm pack --workspace werewolf-ui --pack-destination /absolute/path/to/output
 cd /absolute/path/to/consumer
-npm install /absolute/path/to/output/werewolf-ui-0.1.0-alpha.3.tgz --engine-strict
+npm install /absolute/path/to/output/werewolf-ui-0.1.0-alpha.4.tgz --engine-strict
 ```
 
 The supported alpha layouts are Next.js app-router (app or src/app) and Vite React

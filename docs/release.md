@@ -247,11 +247,78 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
-## Release 0.1.0-alpha.3 (pending publication)
+## Release 0.1.0-alpha.4 (pending publication)
+
+`0.1.0-alpha.4` is bumped in a reviewed change and is not published until Joey
+approves the stage. The docs keep `0.1.0-alpha.3` in
+`apps/docs/lib/docs/release.ts` until it is on npm.
+
+Changelog against `0.1.0-alpha.3` (commits to `packages/`, `registry/`,
+`components/` and `skills/` since `57c5f44`, the commit alpha.3 was published
+from):
+
+- The CLI runs in any React TypeScript project: a `package.json` without
+  `next` or `vite` resolves as framework `react` instead of failing with
+  `WW_PROJECT_CONFIG`. React 19, Tailwind v4, compiler aliases and the
+  lockfile checks are unchanged. Earlier versions reject `framework: "react"`
+  in `werewolf.json` (#236).
+- Two new components in the catalog: Logo, with brand marks and country flags
+  (#240, #253, #261), and RichTextEditor (#258). 78 items in all (75
+  components).
+- `material-clear`, a specular rim on every material level and working edge
+  refraction through `refractMaterial` (#243).
+- Two page-level lint rules: `WW_PLACEHOLDER` (filler text, links and images
+  that point nowhere) and `WW_VIEWPORT_HEIGHT` (`vh` page heights, with an
+  exact `h-dvh` fix), and the screen recipe schema and page shell layouts in
+  the design rules (#251).
+- OtpInput draws six joined cells by default, with `variant="split"` (#261).
+- Slider is a split track with a centered bar handle; the props are unchanged
+  (#266).
+- zod 4.6.7 in the MCP server (GHSA-mrhx-c7xc-m3w5) (#267).
+- Updated components on the same names are reported as conflicts in an app
+  that installed the earlier copy, so existing apps keep theirs until they
+  pass `--overwrite`.
+- `package.json` names the repository `Werewolf-UI/werewolf-ui`, where it
+  moved on 2026-10-26.
+
+The repository moved from `joeynguyen1412/werewolf-ui` to
+`Werewolf-UI/werewolf-ui` after alpha.3. npm matches the trusted publisher on
+the repository owner and name, so before step 2 below Joey replaces it on
+npmjs.com: in the `werewolf-ui` package settings, delete the trusted publisher
+for `joeynguyen1412/werewolf-ui` and add a GitHub Actions one with
+organization `Werewolf-UI`, repository `werewolf-ui`, workflow `publish.yml`,
+no environment, stage-only permission. A saved configuration cannot be edited.
+A new trusted publisher expires unless a publish succeeds within 2 days, so
+run step 2 right after.
+
+1. Merge the version bump. Actions, **Publish**, Run workflow on `main` with
+   version `0.1.0-alpha.4` and `dry_run` checked. Wait for green.
+2. Replace the trusted publisher as above, then run it again with `dry_run`
+   unchecked.
+3. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+4. Check `npm view werewolf-ui dist-tags`. If `latest` still points to
+   `0.1.0-alpha.3`, run `npm dist-tag add werewolf-ui@0.1.0-alpha.4 latest`
+   after a clean install check.
+5. Update `apps/docs/lib/docs/release.ts` (version, date, catalog with `logo`
+   and `rich-text-editor`) and the changelog notes so the docs pin and describe
+   the new version, and move the "Since" rows of the changelog page into its
+   note.
+
+## Release 0.1.0-alpha.3
+
+`werewolf-ui@0.1.0-alpha.3` is published on 2026-10-25 at 16:38:03 UTC from
+`main` at `57c5f44` (#235), stage approved by Joey, dist tags `latest` and
+`alpha`. Integrity
+`sha512-w3bnvxWXYKG4FAu1yhPF+WTPHBWKWZnpXBvA/vS5DHLlpaafYNoSzOfg5WGhtor6nnr6r5r3n0lU4Bz5iV28ZQ==`
+(shasum `3b46360c8f4f61c85544f46c7ff23ae2a9d3220f`). The packed catalog has
+the same 76 items as alpha.2. #236 merged after the publish and ships in
+alpha.4. The docs named alpha.2 until 2026-10-29.
 
 `werewolf-ui@0.1.0-alpha.2` has no `login` and installs only from the bundled
-catalog. `0.1.0-alpha.3` is bumped in a reviewed change and is not published
-until Joey approves the stage.
+catalog.
 
 Changelog against `0.1.0-alpha.2` (commits to `packages/`, `registry/` and
 `components/` since `1ffd1fc`):

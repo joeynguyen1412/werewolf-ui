@@ -35,6 +35,8 @@ const en = {
     rows: [
       ["`init`", "Seed, token stylesheet, CSS import and agent rules", "Yes"],
       ["`add <name...>`", "Component source and its dependencies", "Yes, and runs the package manager"],
+      ["`login [registry]`", "Signs in to a remote registry in the browser and saves its key", "The key file outside the app; adds the registry to `werewolf.json`"],
+      ["`logout [namespace]`", "Removes a saved key and revokes it at the registry", "The key file only"],
       ["`theme`", "Changes seed choices and regenerates the stylesheet", "Seed and stylesheet"],
       ["`lint [paths...]`", "Static styling checks, optional safe fixes", "Only with `--fix`"],
       ["`mcp`", "Local MCP server with five read-only tools", "Never"],
@@ -69,8 +71,20 @@ const en = {
     {
       id: "add",
       name: "add",
-      text: "Requires init. Resolves registry dependencies, installs missing npm packages first, maps imports to your aliases, then writes the files. Identical files are skipped; a differing file conflicts until you pass its path to `--overwrite`.",
-      code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx",
+      text: "Requires init. Resolves registry dependencies, installs missing npm packages first, maps imports to your aliases, then writes the files. Identical files are skipped; a differing file conflicts until you pass its path to `--overwrite`. A name `@<namespace>/<item>` installs from a remote registry listed under `registries` in `werewolf.json`, or saved by `login`; bare names and `@werewolf/<item>` use the catalog packed into the CLI.",
+      code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx\nnpx werewolf-ui add @acme/settings-page",
+    },
+    {
+      id: "login",
+      name: "login",
+      text: "Signs in to a remote registry with a code you confirm in the browser. The argument is the registry URL, a namespace you used before, or nothing when only one registry is known. The key is saved in your user config folder, readable only by you, and never written into the app. Inside an app without that registry, it also adds the registry to `werewolf.json`, reading the key from an environment variable so CI can install with its own key.",
+      code: "npx werewolf-ui login https://acme.example/acme\nnpx werewolf-ui login @acme",
+    },
+    {
+      id: "logout",
+      name: "logout",
+      text: "Removes the saved key for a namespace (the only one when you name none) and asks the registry to revoke it. The local key is removed even when the registry cannot be reached.",
+      code: "npx werewolf-ui logout @acme",
     },
     {
       id: "theme",
@@ -147,6 +161,8 @@ const vi: typeof en = {
     rows: [
       ["`init`", "Seed, stylesheet token, CSS import và luật cho agent", "Có"],
       ["`add <name...>`", "Mã nguồn component và dependency", "Có, và chạy package manager"],
+      ["`login [registry]`", "Đăng nhập registry riêng trên trình duyệt và lưu khóa", "File khóa ngoài app; thêm registry vào `werewolf.json`"],
+      ["`logout [namespace]`", "Xóa khóa đã lưu và thu hồi nó ở registry", "Chỉ file khóa"],
       ["`theme`", "Đổi lựa chọn trong seed và tạo lại stylesheet", "Seed và stylesheet"],
       ["`lint [paths...]`", "Kiểm tra style tĩnh, có thể tự sửa an toàn", "Chỉ khi có `--fix`"],
       ["`mcp`", "MCP server chạy local với năm công cụ chỉ đọc", "Không bao giờ"],
@@ -181,8 +197,20 @@ const vi: typeof en = {
     {
       id: "add",
       name: "add",
-      text: "Cần init trước. Giải quyết dependency trong registry, cài package npm còn thiếu trước, ánh xạ import theo alias, rồi mới ghi file. File giống hệt được bỏ qua; file khác nội dung báo xung đột cho tới khi bạn truyền đường dẫn của nó vào `--overwrite`.",
-      code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx",
+      text: "Cần init trước. Giải quyết dependency trong registry, cài package npm còn thiếu trước, ánh xạ import theo alias, rồi mới ghi file. File giống hệt được bỏ qua; file khác nội dung báo xung đột cho tới khi bạn truyền đường dẫn của nó vào `--overwrite`. Tên dạng `@<namespace>/<item>` cài từ registry riêng khai báo trong `registries` của `werewolf.json`, hoặc đã lưu qua `login`; tên không có namespace và `@werewolf/<item>` dùng catalog đóng gói trong CLI.",
+      code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx\nnpx werewolf-ui add @acme/settings-page",
+    },
+    {
+      id: "login",
+      name: "login",
+      text: "Đăng nhập registry riêng bằng một mã bạn xác nhận trên trình duyệt. Tham số là URL của registry, namespace bạn đã dùng trước đó, hoặc bỏ trống khi chỉ có một registry. Khóa được lưu trong thư mục cấu hình của người dùng, chỉ bạn đọc được, và không bao giờ ghi vào app. Khi chạy trong app chưa có registry đó, lệnh còn thêm registry vào `werewolf.json`, đọc khóa từ biến môi trường để CI cài bằng khóa riêng.",
+      code: "npx werewolf-ui login https://acme.example/acme\nnpx werewolf-ui login @acme",
+    },
+    {
+      id: "logout",
+      name: "logout",
+      text: "Xóa khóa đã lưu của một namespace (namespace duy nhất khi bạn không ghi tên) và yêu cầu registry thu hồi nó. Khóa trên máy vẫn được xóa kể cả khi không kết nối được registry.",
+      code: "npx werewolf-ui logout @acme",
     },
     {
       id: "theme",

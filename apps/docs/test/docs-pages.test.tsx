@@ -197,7 +197,7 @@ describe("CLI reference", () => {
     for (const lang of locales) {
       const md = docToMarkdown(loadDoc("cli", lang))
       for (const code of codes) expect(md, `${lang} ${code}`).toContain(`| \`${code}\` |`)
-      for (const cmd of ["init", "add", "theme", "lint", "mcp", "tokens build", "docs"]) expect(md).toContain(`### ${cmd}`)
+      for (const cmd of ["init", "add", "login", "logout", "theme", "lint", "mcp", "tokens build", "docs"]) expect(md).toContain(`### ${cmd}`)
       expect(md).not.toMatch(/npx wolf /)
     }
   })

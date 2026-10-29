@@ -5,7 +5,7 @@ import { components } from "@/lib/nav"
 import { registryItemUrl } from "@/lib/site-url.mjs"
 
 /** The version `latest` and `alpha` point to on npm. */
-export const CLI_VERSION = "0.1.0-alpha.2"
+export const CLI_VERSION = "0.1.0-alpha.3"
 
 /** Every registry item packed into CLI_VERSION (`data/manifest.json`), components and support items alike. */
 export const CLI_CATALOG: readonly string[] = [
@@ -24,6 +24,7 @@ export type Release = { version: string; date: string }
 
 /** Published versions, newest first. Dates are the npm publish dates (UTC). */
 export const RELEASES: readonly Release[] = [
+  { version: "0.1.0-alpha.3", date: "2026-10-25" },
   { version: "0.1.0-alpha.2", date: "2026-10-24" },
   { version: "0.1.0-alpha.1", date: "2026-10-16" },
   { version: "0.1.0-alpha.0", date: "2026-10-13" },
