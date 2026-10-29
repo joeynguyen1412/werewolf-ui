@@ -15,6 +15,7 @@ import {
   toastCloseClassName,
   toastDescriptionClassName,
   toastIconVariants,
+  toastStackClassName,
   toastTitleClassName,
   toastViewportClassName,
 } from "@/registry/werewolf/ui/toast"
@@ -131,6 +132,120 @@ describe("Toast markup", () => {
   test("it leaves to the right, the way a swipe dismisses it, and follows the finger while swiped", () => {
     const classes = toastClassName.split(" ")
     expect(classes).toEqual(expect.arrayContaining(["data-[state=closed]:animate-exit-slide-right", "data-[swipe=move]:transition-none"]))
+  })
+})
+
+describe("Stack mode", () => {
+  const viewport = () => document.querySelector('[data-slot="toast-viewport"]') as HTMLElement
+  const titles = () => toasts().map((t) => t.querySelector('[data-slot="toast-title"]')!.textContent)
+  const showFour = async () => {
+    await act(async () => {
+      for (const title of ["One", "Two", "Three", "Four"]) toast({ title })
+    })
+  }
+
+  test("by default toasts overlap, newest in front; older ones shrink and peek out above it", async () => {
+    await act(async () => root.render(<Toaster />))
+    await showFour()
+    expect(viewport().dataset.stack).toBe("true")
+    expect(viewport().className.split(" ")).toEqual(expect.arrayContaining(toastStackClassName.split(" ")))
+    expect(titles()).toEqual(["One", "Two", "Three", "Four"])
+    const [one, two, three, four] = toasts()
+    expect([four, three, two, one].map((t) => t.dataset.stackIndex)).toEqual(["0", "1", "2", "3"])
+    // The front toast keeps no inline position, so it rises in like any toast.
+    expect(four.style.translate).toBe("")
+    expect(four.style.scale).toBe("")
+    expect(three.style.scale).toBe("0.95")
+    expect(two.style.scale).toBe("0.9")
+    expect(three.style.overflow).toBe("hidden")
+  })
+
+  test("maxVisible defaults to 3; older toasts are hidden, also from assistive technology, until a newer one closes", async () => {
+    await act(async () => root.render(<Toaster />))
+    await showFour()
+    const hidden = () => toasts().filter((t) => t.style.visibility === "hidden").map((t) => t.textContent?.replace("Dismiss", ""))
+    expect(hidden()).toEqual(["One"])
+    await act(async () => (toasts()[3].querySelector('[data-slot="toast-close"]') as HTMLButtonElement).click())
+    expect(titles()).toEqual(["One", "Two", "Three"])
+    expect(hidden()).toEqual([])
+  })
+
+  test("maxVisible sets how many show at once", async () => {
+    await act(async () => root.render(<Toaster maxVisible={2} />))
+    await showFour()
+    expect(toasts().map((t) => t.dataset.stackHidden !== undefined)).toEqual([true, true, false, false])
+  })
+
+  test("it spreads out on hover and while focus is in it, and closes up again after", async () => {
+    await act(async () => root.render(<Toaster />))
+    await showFour()
+    const three = toasts()[2]
+    expect(viewport().dataset.expanded).toBeUndefined()
+    await act(async () => viewport().dispatchEvent(new MouseEvent("pointerenter")))
+    expect(viewport().dataset.expanded).toBe("true")
+    // Spread out, nothing is shrunk or clipped.
+    expect(three.style.scale).toBe("")
+    expect(three.style.overflow).toBe("")
+    await act(async () => viewport().dispatchEvent(new MouseEvent("pointerleave")))
+    expect(viewport().dataset.expanded).toBeUndefined()
+    // F8 and Tab move focus into the stack, which spreads it out for the keyboard too.
+    await act(async () => (three.querySelector('[data-slot="toast-close"]') as HTMLButtonElement).focus())
+    expect(viewport().dataset.expanded).toBe("true")
+    await act(async () => (document.activeElement as HTMLElement).blur())
+    expect(viewport().dataset.expanded).toBeUndefined()
+  })
+
+  test("stack={false} keeps the column: no overlap and nothing hidden", async () => {
+    await act(async () => root.render(<Toaster stack={false} />))
+    await showFour()
+    expect(viewport().dataset.stack).toBeUndefined()
+    expect(viewport().className.split(" ")).not.toContain("*:col-start-1")
+    expect(toasts().every((t) => t.dataset.stackIndex === undefined && t.style.visibility === "")).toBe(true)
+  })
+
+  test("the stack moves only when motion is allowed; under reduced motion it changes without sliding", () => {
+    const classes = toastClassName.split(" ")
+    expect(classes).toContain("motion-safe:transition-[translate,scale,opacity]")
+    expect(classes.filter((c) => c.startsWith("transition-"))).toEqual(["transition-[opacity]"])
+  })
+
+  test("toasts given as children stack the same way", async () => {
+    await act(async () =>
+      root.render(
+        <Toaster>
+          <Toast open title="Older" />
+          <Toast open title="Newer" />
+        </Toaster>
+      )
+    )
+    expect(toasts().map((t) => t.dataset.stackIndex)).toEqual(["1", "0"])
+  })
+
+  test("reusing an id replaces that toast instead of adding one", async () => {
+    await act(async () => root.render(<Toaster />))
+    await act(async () => {
+      toast({ id: "saved", title: "Theme saved" })
+      toast({ title: "Link copied" })
+      toast({ id: "saved", title: "Theme saved again" })
+    })
+    expect(titles()).toEqual(["Link copied", "Theme saved again"])
+  })
+
+  test("only the first mounted Toaster shows toast() toasts; a second one shows only its children", async () => {
+    await act(async () =>
+      root.render(
+        <>
+          <Toaster />
+          <Toaster>
+            <Toast open title="From state" />
+          </Toaster>
+        </>
+      )
+    )
+    await act(async () => {
+      toast({ title: "Changes saved" })
+    })
+    expect(titles().sort()).toEqual(["Changes saved", "From state"])
   })
 })
 
