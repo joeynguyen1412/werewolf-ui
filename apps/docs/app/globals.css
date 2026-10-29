@@ -24,6 +24,12 @@ body:has([data-canvas]) {
   --ring-offset-color: var(--color-background-sunken);
 }
 
+/* No rubber band at the top or end of a canvas page (Joey, 2026-10-29): the bounce dragged the header and the
+   panel's edge along with the content. The page still scrolls on to the footer. */
+html:has([data-canvas]) {
+  overscroll-behavior-y: none;
+}
+
 body:has([data-canvas]) [data-slot="site-frame"] {
   border-color: transparent;
 }

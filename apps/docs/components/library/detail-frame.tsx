@@ -164,7 +164,11 @@ export function DetailFrame({
             >
               {favorite.title}
             </p>
-            {actions}
+            {/* On a phone the actions (Copy page) show only at the card's top: once the bar sticks they would cover a long
+                name (Joey, 2026-10-29). */}
+            {actions ? (
+              <div className="flex shrink-0 items-center gap-sm max-md:group-data-stuck/bar:hidden">{actions}</div>
+            ) : null}
             <FavoriteButton entry={favorite} saveLabel={saveLabel} removeLabel={removeLabel} />
             <Button asChild variant="secondary" size="md" iconOnly aria-label={closeLabel}>
               <Link ref={closeRef} href={closeHref} scroll={false} onClick={onClose}>

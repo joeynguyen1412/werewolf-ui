@@ -41,7 +41,7 @@ export function PanelFrame({
       const header = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--site-header-height")) || 0
       const { top: topGap, bottom: bottomGap } = gaps(panel)
       const topLimit = header + (topGap ?? 0)
-      const bottomLimit = document.documentElement.clientHeight - bottomGap
+      const bottomLimit = window.innerHeight - bottomGap
       const topClamped = topGap !== undefined && rect.top < topLimit
       const bottomClamped = rect.bottom > bottomLimit
       const top = Math.max(rect.top, topLimit)
@@ -52,8 +52,10 @@ export function PanelFrame({
       frame.style.left = `${rect.left}px`
       frame.style.width = `${rect.width}px`
       frame.style.height = `${Math.max(height, 0)}px`
-      // The canvas paint reaches past an edge only while the panel runs on beyond it.
-      frame.style.clipPath = `inset(${topClamped ? -(topGap ?? 0) : 0}px 0 ${bottomClamped ? -bottomGap : 0}px 0)`
+      // The canvas paint reaches past an edge only while the panel runs on beyond it. Below the panel it runs on past
+      // the screen's end, so a phone's toolbar sliding away never shows the page under the BottomNav.
+      const paintBelow = bottomClamped ? bottomGap + window.innerHeight : 0
+      frame.style.clipPath = `inset(${topClamped ? -(topGap ?? 0) : 0}px 0 ${-paintBelow}px 0)`
     }
     const schedule = () => {
       if (!pending) pending = requestAnimationFrame(update)
@@ -64,11 +66,13 @@ export function PanelFrame({
     observer.observe(document.documentElement)
     window.addEventListener("scroll", schedule, { passive: true })
     window.addEventListener("resize", schedule)
+    window.visualViewport?.addEventListener("resize", schedule)
     return () => {
       cancelAnimationFrame(pending)
       observer.disconnect()
       window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", schedule)
+      window.visualViewport?.removeEventListener("resize", schedule)
     }
   }, [panelRef, gaps])
 
