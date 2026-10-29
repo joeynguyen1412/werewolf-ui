@@ -181,22 +181,22 @@ export function LibraryRow({
         ref={outerRef}
         data-slot="library-row"
         data-canvas=""
-        className="relative md:mx-sm"
+        className="relative"
         style={{ height }}
       >
-        {/* The panel is the sticky screen itself, so its whole edge stays in view while the row moves. It clips rather
-            than hides its overflow: a clipped box is no scroll container, so focusing a card can never scroll it. */}
+        {/* The row sits straight on the canvas, with no panel around it (Joey, 2026-10-29). The sticky screen clips
+            rather than hides its overflow: a clipped box is no scroll container, so focusing a card can never scroll it. */}
         <div
           ref={stickyRef}
           onFocus={onFocus}
           className={cn(
-            "flex flex-col gap-xl bg-background-page [--ring-offset-color:var(--color-background-page)]",
-            "md:sticky md:top-(--site-header-height) md:h-[calc(100dvh-var(--site-header-height,4rem)-var(--spacing-sm))] md:gap-lg md:overflow-clip md:rounded-page md:border md:border-border",
+            "flex flex-col gap-xl",
+            "md:sticky md:top-(--site-header-height) md:h-[calc(100dvh-var(--site-header-height,4rem))] md:gap-lg md:overflow-clip",
           )}
         >
           <div className="flex flex-col gap-md px-md pt-xl md:px-xl md:pt-lg">
             {header}
-            <span aria-hidden className="relative hidden h-0.5 overflow-hidden rounded-full bg-background-sunken md:block">
+            <span aria-hidden className="relative hidden h-0.5 overflow-hidden rounded-full bg-background-gray md:block">
               <span
                 ref={progressRef}
                 className="absolute inset-0 origin-left rounded-full bg-accent rtl:origin-right"

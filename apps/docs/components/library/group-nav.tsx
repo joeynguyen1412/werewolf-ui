@@ -46,6 +46,7 @@ export function GroupNav({
   const selected = items.find((item) => item.id === value)
   return (
     <BottomNav
+      data-library-nav=""
       label={label}
       value={selected ? hrefOf(selected) : undefined}
       className={cn(wideClassName, items.length >= ICONS_ONLY_FROM && iconsOnlyClassName)}
