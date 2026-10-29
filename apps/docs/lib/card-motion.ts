@@ -102,7 +102,7 @@ export function pageCardGaps() {
   const wide = window.matchMedia("(min-width: 768px)").matches
   const sm = cssPx("var(--spacing-sm)")
   const nav = document.querySelector('[data-library-nav] [data-slot="bottom-nav-list"]')
-  const bottom = nav ? document.documentElement.clientHeight - nav.getBoundingClientRect().top + sm : sm
+  const bottom = nav ? window.innerHeight - nav.getBoundingClientRect().top + sm : sm
   return {
     top: wide ? cssPx("var(--spacing-md)") : sm,
     side: wide ? cssPx("calc(var(--size-element-xl) + var(--spacing-2xl))") : sm,
@@ -117,7 +117,7 @@ export function pageCardView(card: Element): Rect {
   const { top: topGap, bottom: bottomGap } = pageCardGaps()
   const rect = card.getBoundingClientRect()
   const top = Math.max(rect.top, headerHeight() + topGap)
-  const bottom = Math.min(rect.bottom, document.documentElement.clientHeight - bottomGap)
+  const bottom = Math.min(rect.bottom, window.innerHeight - bottomGap)
   return { left: rect.left, top, width: rect.width, height: Math.max(bottom - top, 0) }
 }
 
@@ -126,7 +126,7 @@ function pageCardGuess(): Rect {
   const { top: topGap, side, bottom: bottomGap } = pageCardGaps()
   const top = headerHeight() + topGap
   const width = document.documentElement.clientWidth
-  return { left: side, top, width: width - side * 2, height: document.documentElement.clientHeight - bottomGap - top }
+  return { left: side, top, width: width - side * 2, height: window.innerHeight - bottomGap - top }
 }
 
 /** Grows a ghost from the card toward the page card. Call right before the route changes. */
