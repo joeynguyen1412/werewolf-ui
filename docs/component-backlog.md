@@ -350,14 +350,14 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | --- | --- | --- | --- | --- |
 | `value` | number \| `null` | | Done | `null` or no value is indeterminate |
 | `max` | number | `100` | Done | |
-| `size` | `sm` \| `md` | `md` | Done | Track thickness: 4 / 8px |
+| `variant` | `bar` \| `circle` \| `semicircle` | `bar` | Done | The bar is Slider's 12px track. A circle or half circle uses that stroke |
+| `size` | `sm` \| `md` | `md` | Done | Ring diameter only: 80 / 112px. The stroke stays 12px, on the bar too |
 | `label` | node? | | Done | The visible name above the bar, like Checkbox and Switch `label`. Without it the type requires `aria-label` or `aria-labelledby` |
-| `showValue` | boolean | `false` | Done | The percentage at the end of the label row; `aria-valuetext` is always set. Replaces the planned `label` enum (`none` \| `percent` \| `value`), so `label` means the name everywhere and matches Slider's `showValue` |
+| `showValue` | boolean | `false` | Done | The percentage at the end of the label row, in the middle of a circle, or along the bottom of a half circle; `aria-valuetext` is always set. Replaces the planned `label` enum (`none` \| `percent` \| `value`), so `label` means the name everywhere and matches Slider's `showValue` |
 | `formatValue` | fn | | P2 | "3 of 12 files" |
 | `color` | `accent` \| `success` \| `warning` \| `danger` | `accent` | P2 | Status only when the value means it (storage almost full) |
-| `shape` | `linear` \| `circular` | `linear` | P3 | |
 
-**Notes:** track `background-gray` (not sunken, which barely shows on the dark page), fill accent. Indeterminate is a third of the track in the middle that pulses; it holds still under `prefers-reduced-motion`.
+**Notes:** the accent and the gray remainder are separate tracks, 4px (`spacing-xs`) apart, `radius-full`, with no end dot. Track `background-gray` (not sunken, which barely shows on the dark page). Indeterminate is a third of the meter in the middle that pulses, with gray 4px away on both sides; it holds still under `prefers-reduced-motion`. A bar in the docs is 256px (`w-64`), the same as Slider. In an app the bar stays as wide as its parent.
 
 ### 16. Spinner (loading icon)
 
@@ -382,8 +382,9 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `aria-label` / `aria-labelledby`, `thumbLabels` | string, string[] | | Done | The type requires a name, which every thumb takes; `thumbLabels` names each thumb of a range |
 | `name` | string? | | Done | Form; the primitive already submits it, so it is documented with P1 |
 | `size` | `sm` \| `md` | `md` | P2 | Track and thumb |
-| `showValue` + `formatValue` | boolean, fn | `true` | Done | Value in a tooltip over the thumb while dragging or on keyboard focus; `formatValue` also sets `aria-valuetext` |
-| `marks` | `{ value, label? }[]` | | P2 | Ticks under the track |
+| `variant` | `default` \| `steps` | `default` | Done | `steps` draws a stop at each step and the thumb lands on those stops. With no `step`, the stops split the range into four even parts |
+| `showValue` + `formatValue` | boolean, fn | `false` | Done | `showValue` prints the value beside the track. The tooltip always shows while dragging or on keyboard focus; `formatValue` also sets `aria-valuetext` |
+| `marks` | `{ value, label? }[]` | | P2 | Named ticks. `variant="steps"` already draws an unnamed stop at each step |
 | `minStepsBetweenThumbs` | number | `0` | P3 | Range sliders |
 
 **Exports:** `Slider`, a single component that draws one thumb per value (Done).
