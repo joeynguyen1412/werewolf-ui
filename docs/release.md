@@ -278,23 +278,13 @@ from):
 - Updated components on the same names are reported as conflicts in an app
   that installed the earlier copy, so existing apps keep theirs until they
   pass `--overwrite`.
-- `package.json` names the repository `Werewolf-UI/werewolf-ui`, where it
-  moved on 2026-10-26.
 
-The repository moved from `joeynguyen1412/werewolf-ui` to
-`Werewolf-UI/werewolf-ui` after alpha.3. npm matches the trusted publisher on
-the repository owner and name, so before step 2 below Joey replaces it on
-npmjs.com: in the `werewolf-ui` package settings, delete the trusted publisher
-for `joeynguyen1412/werewolf-ui` and add a GitHub Actions one with
-organization `Werewolf-UI`, repository `werewolf-ui`, workflow `publish.yml`,
-no environment, stage-only permission. A saved configuration cannot be edited.
-A new trusted publisher expires unless a publish succeeds within 2 days, so
-run step 2 right after.
+The trusted publisher from the first release still matches the repository
+(`joeynguyen1412/werewolf-ui`), so no npm settings change is needed.
 
 1. Merge the version bump. Actions, **Publish**, Run workflow on `main` with
    version `0.1.0-alpha.4` and `dry_run` checked. Wait for green.
-2. Replace the trusted publisher as above, then run it again with `dry_run`
-   unchecked.
+2. Run it again with `dry_run` unchecked.
 3. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
