@@ -5,6 +5,7 @@ import { IconCheck, IconCopy } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
+import { Logo } from "@/registry/werewolf/ui/logo"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
 import { AGENTS, promptFor, type AgentId, type HomeCopy } from "@/lib/docs/home"
 
@@ -63,6 +64,7 @@ export function CopyPrompt({ copy }: { copy: HomeCopy["prompt"] }) {
       >
         {AGENTS.map((item) => (
           <ToggleGroupItem key={item.id} value={item.id}>
+            {item.id === "other" ? null : <Logo name={item.id} size="sm" />}
             {item.id === "other" ? copy.other : item.label}
           </ToggleGroupItem>
         ))}

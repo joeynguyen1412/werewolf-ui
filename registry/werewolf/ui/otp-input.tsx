@@ -6,16 +6,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/otp-input.spec.json. One real input (autocomplete one-time-code) carries the
-// value, so the platform can fill the code from a message (DECISIONS 2026-10-15); the slots are a visual layer only.
+// value, so the platform can fill the code from a message (DECISIONS 2026-10-15); the cells are a visual layer only.
+// The cells sit joined in one group (DECISIONS 2026-10-29): shared borders, no gap, only the outer corners round.
+// variant="split" draws two joined groups with a dash between them (8 cells by default, 4 - 4).
 const otpInputVariants = cva(
   [
-    "relative flex w-fit items-center",
-    // The input is transparent over the slots, so its focus ring would draw one big box over the gaps. Only the
-    // active slot (the next one to fill, or the last one once the code is full) takes the ring, where typing lands.
+    // isolate: the z-sticky that lifts the active cell over its neighbours stays inside the field.
+    "relative isolate flex w-fit items-center",
+    // The input is transparent over the cells, so its focus ring would draw one big box over the whole field. Only
+    // the active cell (the next one to fill, or the last one once the code is full) takes the ring, where typing
+    // lands. It is lifted over its neighbours and gets its end border back, so the ring shows on all four sides.
     "has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:border-focus-ring has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:ring-4 has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:ring-border",
+    "has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:z-sticky has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:border-e",
   ],
   {
     variants: {
+      // The gap only separates the two groups of a split field from the dash; joined cells never have a gap.
       size: {
         md: "gap-sm",
         lg: "gap-sm",
@@ -28,12 +34,23 @@ const otpInputVariants = cva(
   },
 )
 
-// Each slot is a square: size-element fixes width and height, so the touch sizes (36/44/48 on coarse pointers)
-// apply. No sm: a 28px code cell is too small to read and tap, so lg (44px on touch) is the default. The active slot (the next one to fill, while focused) shows an accent caret bar instead of a border color:
-// there is no border-accent token, and the bar reads as the text caret the transparent input hides.
+// A group of joined cells: one shadow and one outer radius around the block. Each cell drops its own shadow (a
+// shadow per cell would fall on its neighbour) and its inner corners, and neighbouring borders collapse into one line.
+const otpGroupClassName = cn(
+  "flex items-center rounded-element shadow-low",
+  "[&>*:not(:first-child)]:rounded-s-none [&>*:not(:last-child)]:rounded-e-none [&>*:not(:last-child)]:border-e-0",
+)
+
+// The dash between the two groups of a split field: a short line in the strong border color. Decorative.
+const otpSeparatorClassName = "w-3 shrink-0 border-t border-border-strong"
+
+// Each cell is a square: size-element fixes width and height, so the touch sizes (36/44/48 on coarse pointers)
+// apply. No sm: a 28px code cell is too small to read and tap, so lg (44px on touch) is the default. The active cell
+// (the next one to fill, while focused) shows an accent caret bar: the bar reads as the text caret the transparent
+// input hides.
 const otpSlotVariants = cva(
   [
-    "flex shrink-0 items-center justify-center rounded-element border border-border-strong bg-background-raised shadow-low",
+    "relative flex shrink-0 items-center justify-center rounded-element border border-border-strong bg-background-raised",
     "font-sans text-input text-text-primary tabular-nums",
     "transition-[border-color,background-color,color,box-shadow] duration-fast ease-standard",
   ],
@@ -54,7 +71,7 @@ const otpSlotVariants = cva(
 const slotCharClassName = "text-text-primary"
 const slotCaretClassName = "h-4 w-0.5 rounded-inner bg-accent"
 
-// The single input covers the whole strip: transparent text and caret, so only the slots show. It carries the
+// The single input covers the whole field: transparent text and caret, so only the cells show. It carries the
 // name, the platform fill and every keyboard and IME behavior.
 const inputClassName =
   "absolute inset-0 size-full cursor-text bg-transparent text-center font-sans text-input text-transparent caret-transparent outline-hidden"
@@ -74,10 +91,15 @@ type OtpInputProps = Omit<
   "type" | "inputMode" | "size" | "value" | "defaultValue" | "onChange" | "maxLength" | "pattern"
 > &
   VariantProps<typeof otpInputVariants> & {
-    /** Number of code slots.
+    /** Number of code cells. 6 when joined, 8 when split.
      * @default 6
      */
     length?: number
+    /** joined: one group of cells with shared borders. split: two joined groups with a dash between them
+     * (the first group takes the extra cell of an odd length).
+     * @default "joined"
+     */
+    variant?: "joined" | "split"
     /** Digits only, or letters and digits. Sets the input mode and what is filtered on typing and paste.
      * @default "numeric"
      */
@@ -88,14 +110,15 @@ type OtpInputProps = Omit<
     defaultValue?: string
     onValueChange?: (value: string) => void
     onComplete?: (value: string) => void
-    /** Marks the field invalid: every slot takes the danger border, the input sets aria-invalid. */
+    /** Marks the field invalid: every cell takes the danger border, the input sets aria-invalid. */
     invalid?: boolean
   }
 
 function OtpInput({
   className,
   size = "lg",
-  length = 6,
+  variant = "joined",
+  length: lengthProp,
   pattern = "numeric",
   value: valueProp,
   defaultValue,
@@ -108,6 +131,7 @@ function OtpInput({
   onBlur,
   ...inputProps
 }: OtpInputProps) {
+  const length = lengthProp ?? (variant === "split" ? 8 : 6)
   const [internalValue, setInternalValue] = React.useState(() =>
     filterValue(defaultValue ?? "", pattern, length),
   )
@@ -129,26 +153,37 @@ function OtpInput({
   const caretIndex = focused ? value.length : -1
   const activeIndex = focused ? Math.min(value.length, length - 1) : -1
 
+  // Cell indexes per group: one group when joined, two when split.
+  const cells = Array.from({ length }, (_, index) => index)
+  const splitAt = Math.ceil(length / 2)
+  const groups = variant === "split" && length > 1 ? [cells.slice(0, splitAt), cells.slice(splitAt)] : [cells]
+
   return (
-    <div data-slot="otp-input" className={cn(otpInputVariants({ size }), className)}>
-      {Array.from({ length }, (_, index) => (
-        <div
-          key={index}
-          aria-hidden="true"
-          data-slot="otp-input-slot"
-          data-active={index === activeIndex || undefined}
-          className={cn(
-            otpSlotVariants({ size }),
-            invalid && "border-border-danger",
-            disabled && "border-transparent bg-background-disabled text-text-disabled",
-          )}
-        >
-          {value[index] ? (
-            <span className={cn(slotCharClassName, disabled && "text-text-disabled")}>{value[index]}</span>
-          ) : index === caretIndex ? (
-            <span className={slotCaretClassName} />
-          ) : null}
-        </div>
+    <div data-slot="otp-input" data-variant={variant} className={cn(otpInputVariants({ size }), className)}>
+      {groups.map((group, groupIndex) => (
+        <React.Fragment key={group[0] ?? groupIndex}>
+          {groupIndex > 0 && <div aria-hidden="true" data-slot="otp-input-separator" className={otpSeparatorClassName} />}
+          <div aria-hidden="true" data-slot="otp-input-group" className={otpGroupClassName}>
+            {group.map((index) => (
+              <div
+                key={index}
+                data-slot="otp-input-slot"
+                data-active={index === activeIndex || undefined}
+                className={cn(
+                  otpSlotVariants({ size }),
+                  invalid && "border-border-danger",
+                  disabled && "border-transparent bg-background-disabled text-text-disabled",
+                )}
+              >
+                {value[index] ? (
+                  <span className={cn(slotCharClassName, disabled && "text-text-disabled")}>{value[index]}</span>
+                ) : index === caretIndex ? (
+                  <span className={slotCaretClassName} />
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </React.Fragment>
       ))}
       <input
         {...inputProps}
@@ -186,4 +221,4 @@ function OtpInput({
   )
 }
 
-export { OtpInput, otpInputVariants, otpSlotVariants, type OtpInputProps }
+export { OtpInput, otpInputVariants, otpSlotVariants, otpGroupClassName, otpSeparatorClassName, type OtpInputProps }

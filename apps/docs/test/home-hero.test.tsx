@@ -114,6 +114,22 @@ describe("copy prompt", () => {
     await act(async () => root.unmount())
   })
 
+  test("each agent tab shows its 16px logo next to the name, and Other is text only", async () => {
+    const { root } = await mount()
+    const tabs = [...document.querySelectorAll('[data-slot="copy-prompt"] [role="radio"], [data-slot="copy-prompt"] button[data-state]')]
+    const marks = tabs.map((tab) => {
+      const logo = tab.querySelector('[data-slot="logo"]')
+      return logo ? [logo.getAttribute("data-name"), logo.getAttribute("data-size"), logo.getAttribute("aria-hidden")] : null
+    })
+    expect(tabs.map((tab) => tab.textContent)).toEqual(["Cursor", "Claude Code", "Copilot", "Windsurf", "Gemini CLI", "Cline", "Other"])
+    expect(marks).toEqual([
+      ...["cursor", "claude", "copilot", "windsurf", "gemini", "cline"].map((name) => [name, "sm", "true"]),
+      null,
+    ])
+    for (const tab of tabs.slice(0, 6)) expect(tab.querySelector('[data-slot="logo"]')!.className).toContain("size-4")
+    await act(async () => root.unmount())
+  })
+
   test("a rejected clipboard write selects the prompt and announces the fallback", async () => {
     stubClipboard(vi.fn(async () => Promise.reject(new Error("denied"))))
     const { root, text, button, status } = await mount()

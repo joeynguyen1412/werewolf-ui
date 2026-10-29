@@ -744,7 +744,9 @@ const TEMPLATES: Record<string, Template> = {
     replaces: ["defaultValue", "value", "onValueChange"],
     propDefaults: { length: "6" },
     build: (spec, v, lang) => {
-      const length = toNumber(v.length) ?? 6
+      // The length control starts at the joined default (6); a split preview shows its own default, 8 cells as 4 - 4.
+      const split = v.variant === "split"
+      const length = split && (v.length === undefined || v.length === "6") ? 8 : (toNumber(v.length) ?? 6)
       return [
         el(
           "Field",
