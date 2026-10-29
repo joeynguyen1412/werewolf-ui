@@ -20,8 +20,8 @@
   "slots": {},
   "anatomy": {
     "root": "Slider: một hàng rộng bằng phần tử cha (một cột khi vertical), cao 32px, chứa các đoạn track và tay nắm. Nó giữ tâm hai tay nắm trong --slider-start và --slider-end, và khe hở cạnh tay nắm trong --slider-gap (cách tâm tay nắm 6px khi nghỉ, 8px khi nhấn).",
-    "track": "Phần còn lại của track: một đoạn 12px nền xám nhạt từ tay nắm cuối tới hết track (và, với một khoảng, từ đầu track tới tay nắm đầu). Hai đầu ngoài của track bo tròn hẳn; đầu cạnh tay nắm bo radius-inner.",
-    "range": "Range: một đoạn 12px màu accent từ đầu track tới tay nắm, hoặc giữa hai tay nắm của một khoảng, dừng cách mỗi tay nắm cùng một khe hở.",
+    "track": "Phần còn lại của track: một đoạn 12px nền xám nhạt từ tay nắm cuối tới hết track (và, với một khoảng, từ đầu track tới tay nắm đầu). Bo tròn hẳn cả hai đầu, giống phần range, để phần xám và phần màu có cùng một dáng.",
+    "range": "Range: một đoạn 12px màu accent từ đầu track tới tay nắm, hoặc giữa hai tay nắm của một khoảng, dừng cách mỗi tay nắm cùng một khe hở. Bo tròn hẳn cả hai đầu.",
     "indicator": "Chấm kết thúc: một chấm accent 4px cách cuối track spacing-xs, nằm trong đoạn xám chạm tới đó, nên bị cắt đi khi tay nắm tới gần. Một khoảng có thêm một chấm ở đầu track.",
     "thumb": "Khung của tay nắm: 4px theo chiều track và 32px chiều ngang, căn giữa track. Vòng focus bao quanh nó.",
     "mark": "Tay nắm: ::after của thumb, một thanh accent bo tròn hẳn. Nó dài ra 36px khi hover và mỏng còn 2px khi nhấn, trong khi khe hở hai bên mở ra 8px, nên track như tách ra quanh tay nắm.",

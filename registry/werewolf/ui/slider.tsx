@@ -30,9 +30,9 @@ const sliderClassName = [
   "data-dragging:[&>span:has(>[role=slider])]:transition-none data-dragging:[&>[data-slot=slider-track]]:transition-none data-dragging:[&>[data-slot=slider-range]]:transition-none",
 ].join(" ")
 
-// One segment of the track: the soft gray part after a thumb (and before the first thumb of a range).
+// One segment of the track, fully round at both ends.
 const sliderSegmentClassName = [
-  "pointer-events-none absolute overflow-hidden",
+  "pointer-events-none absolute overflow-hidden rounded-full",
   "group-data-[orientation=horizontal]/slider:top-1/2 group-data-[orientation=horizontal]/slider:h-3 group-data-[orientation=horizontal]/slider:-translate-y-1/2",
   "group-data-[orientation=vertical]/slider:left-1/2 group-data-[orientation=vertical]/slider:w-3 group-data-[orientation=vertical]/slider:-translate-x-1/2",
   "motion-safe:transition-[inset-inline-start,width,bottom,height] duration-medium ease-standard",
@@ -42,23 +42,22 @@ const sliderTrackClassName = [sliderSegmentClassName, "bg-background-gray"].join
 
 const sliderRangeClassName = [sliderSegmentClassName, "bg-accent in-data-disabled:bg-current in-data-disabled:text-icon-disabled"].join(" ")
 
-// Each segment's place along the track, and its rounded ends: the track's own ends are fully round, the ends beside a
-// handle take radius-inner. before: from the track's start to the first thumb of a range. range: from the start (or the
-// first thumb) to the last thumb. after: from the last thumb to the track's end.
+// Each segment's place along the track. before: from the track's start to the first thumb of a range. range: from the
+// start (or the first thumb) to the last thumb. after: from the last thumb to the track's end.
 const segmentClassName = {
   horizontal: {
-    before: "start-0 w-[max(0px,calc(var(--slider-start)_-_var(--slider-gap)))] rounded-s-full rounded-e-inner",
-    single: "start-0 w-[max(0px,calc(var(--slider-end)_-_var(--slider-gap)))] rounded-s-full rounded-e-inner",
+    before: "start-0 w-[max(0px,calc(var(--slider-start)_-_var(--slider-gap)))]",
+    single: "start-0 w-[max(0px,calc(var(--slider-end)_-_var(--slider-gap)))]",
     range:
-      "start-[calc(var(--slider-start)_+_var(--slider-gap))] w-[max(0px,calc(var(--slider-end)_-_var(--slider-start)_-_2_*_var(--slider-gap)))] rounded-inner",
-    after: "start-[calc(var(--slider-end)_+_var(--slider-gap))] w-[max(0px,calc(100%_-_var(--slider-end)_-_var(--slider-gap)))] rounded-s-inner rounded-e-full",
+      "start-[calc(var(--slider-start)_+_var(--slider-gap))] w-[max(0px,calc(var(--slider-end)_-_var(--slider-start)_-_2_*_var(--slider-gap)))]",
+    after: "start-[calc(var(--slider-end)_+_var(--slider-gap))] w-[max(0px,calc(100%_-_var(--slider-end)_-_var(--slider-gap)))]",
   },
   vertical: {
-    before: "bottom-0 h-[max(0px,calc(var(--slider-start)_-_var(--slider-gap)))] rounded-b-full rounded-t-inner",
-    single: "bottom-0 h-[max(0px,calc(var(--slider-end)_-_var(--slider-gap)))] rounded-b-full rounded-t-inner",
+    before: "bottom-0 h-[max(0px,calc(var(--slider-start)_-_var(--slider-gap)))]",
+    single: "bottom-0 h-[max(0px,calc(var(--slider-end)_-_var(--slider-gap)))]",
     range:
-      "bottom-[calc(var(--slider-start)_+_var(--slider-gap))] h-[max(0px,calc(var(--slider-end)_-_var(--slider-start)_-_2_*_var(--slider-gap)))] rounded-inner",
-    after: "bottom-[calc(var(--slider-end)_+_var(--slider-gap))] h-[max(0px,calc(100%_-_var(--slider-end)_-_var(--slider-gap)))] rounded-b-inner rounded-t-full",
+      "bottom-[calc(var(--slider-start)_+_var(--slider-gap))] h-[max(0px,calc(var(--slider-end)_-_var(--slider-start)_-_2_*_var(--slider-gap)))]",
+    after: "bottom-[calc(var(--slider-end)_+_var(--slider-gap))] h-[max(0px,calc(100%_-_var(--slider-end)_-_var(--slider-gap)))]",
   },
 } as const
 

@@ -39,8 +39,8 @@
   },
   "anatomy": {
     "root": "Slider: a row as wide as its parent (a column when vertical), 32px tall, that holds the track segments and the handles. It holds the two handle centers as --slider-start and --slider-end, and the gap beside a handle as --slider-gap (6px from the handle's center at rest, 8px while pressed).",
-    "track": "The rest of the track: a 12px segment in the soft gray fill from the last handle to the end (and, in a range, from the start to the first handle). The track's own ends are fully round; the ends beside a handle take radius-inner.",
-    "range": "The range: a 12px segment in the accent fill from the start to the handle, or between the two handles of a range, stopping the same gap short of each handle.",
+    "track": "The rest of the track: a 12px segment in the soft gray fill from the last handle to the end (and, in a range, from the start to the first handle). Fully round at both ends, like the range, so the gray and the accent parts have the same shape.",
+    "range": "The range: a 12px segment in the accent fill from the start to the handle, or between the two handles of a range, stopping the same gap short of each handle. Fully round at both ends.",
     "indicator": "The stop dot: a 4px accent dot spacing-xs from the track's end, inside the gray segment that reaches it, so it is clipped away as a handle gets close. A range also has one at the start.",
     "thumb": "A handle's box: 4px along the track and 32px across, centered on the track. The focus ring goes around it.",
     "mark": "The handle: the thumb's ::after, a fully round accent bar. It grows to 36px on hover and thins to 2px while pressed, while the gap beside it opens to 8px, so the track parts around it.",
@@ -122,11 +122,13 @@
   "tokens": {
     "base": {
       "track": {
+        "border-radius": "radius-full",
         "background-color": "color-background-gray",
         "transition-duration": "duration-medium",
         "transition-timing-function": "ease-standard"
       },
       "range": {
+        "border-radius": "radius-full",
         "background-color": "color-accent",
         "transition-duration": "duration-medium",
         "transition-timing-function": "ease-standard"

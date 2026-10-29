@@ -188,7 +188,7 @@ describe("Slider in the browser", () => {
     await act(async () => root.render(<Slider aria-label="Price" thumbLabels={["Minimum price", "Maximum price"]} defaultValue={[20, 80]} />))
     const { track, range, stops } = segments()
     expect(track).toHaveLength(2)
-    expect(range.className).toContain("rounded-inner")
+    expect(range.className).toContain("rounded-full")
     expect(stops).toBe(2)
     const style = container.querySelector<HTMLElement>('[data-slot="slider"]')!.style
     expect([style.getPropertyValue("--slider-low"), style.getPropertyValue("--slider-high")]).toEqual(["0.2", "0.8"])
