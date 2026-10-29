@@ -1565,7 +1565,7 @@ Joey asked for a rich text editor component. One new registry component with a d
 - **Install command:** `werewolf-ui@0.1.0-alpha.2` does not pack RichTextEditor, so a component page whose component is not in `CLI_CATALOG` now shows the registry command (`registryItemUrl`) with a note that `add` works from the next CLI release, instead of an `add` that answers `WW_COMPONENT` (the option left open on 2026-10-24). This also changes the Logo page, which was already newer than the CLI. Pages of components in the CLI are unchanged.
 - Open for review: the dependency and sitting at the ceiling; the default toolbar (no heading1); HTML as the only value format (no Markdown or JSON output); the link row inline under the toolbar rather than a popover; no image, table or mention support.
 
-## 2026-10-29: OtpInput as six joined cells (Joey asked; pending review)
+## 2026-10-29: OtpInput as six joined cells (Joey asked; merged)
 
 Joey asked for OtpInput to read as one connected row of cells, then for a split variant and for agent logos on the homepage setup tabs. One registry component and one brand mark changed; no token or seed change and no new dependency.
 
