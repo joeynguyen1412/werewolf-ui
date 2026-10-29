@@ -58,10 +58,12 @@ const sliderThumbClassName = [
 const sliderGripClassName = [
   "rounded-full bg-current text-icon-secondary",
   "motion-safe:transition-[width,height] duration-fast ease-standard",
-  "in-data-[orientation=horizontal]:h-3 in-data-[orientation=horizontal]:w-1",
-  "in-data-[orientation=vertical]:h-1 in-data-[orientation=vertical]:w-3",
-  "group-hover/slider:in-data-[orientation=horizontal]:h-4 group-hover/slider:in-data-[orientation=vertical]:w-4",
-  "in-data-pressing:in-data-[orientation=horizontal]:h-5 in-data-pressing:in-data-[orientation=vertical]:w-5",
+  // Orientation is read on this slider's own root (the named group), never on any ancestor: a page container can carry
+  // data-orientation too, and a vertical grip would then grow along the wrong axis.
+  "group-data-[orientation=horizontal]/slider:h-3 group-data-[orientation=horizontal]/slider:w-1",
+  "group-data-[orientation=vertical]/slider:h-1 group-data-[orientation=vertical]/slider:w-3",
+  "group-hover/slider:group-data-[orientation=horizontal]/slider:h-4 group-hover/slider:group-data-[orientation=vertical]/slider:w-4",
+  "group-data-pressing/slider:group-data-[orientation=horizontal]/slider:h-5 group-data-pressing/slider:group-data-[orientation=vertical]/slider:w-5",
   "in-data-disabled:hidden",
 ].join(" ")
 
@@ -69,7 +71,8 @@ const sliderGripClassName = [
 // text-on-accent, cut to the range's box with clip-path, so text the range passes under changes color exactly at its
 // edge. Horizontal only: a vertical bar has no room for text.
 const sliderLabelLayerClassName = [
-  "pointer-events-none absolute inset-0 flex items-center justify-between gap-sm px-md whitespace-nowrap",
+  // spacing-xl at each end keeps the text clear of a grip parked at min or max (its center sits spacing-md in).
+  "pointer-events-none absolute inset-0 flex items-center justify-between gap-sm px-xl whitespace-nowrap",
 ].join(" ")
 
 const sliderLabelClassName = "min-w-0 truncate text-sm text-text-secondary in-data-disabled:text-text-disabled"

@@ -14,6 +14,7 @@ import {
   sliderClassName,
   sliderGripClassName,
   sliderLabelClassName,
+  sliderLabelLayerClassName,
   sliderLabelLayerOnRangeClassName,
   sliderLabelOnRangeClassName,
   sliderRangeClassName,
@@ -253,7 +254,7 @@ describe("Slider classes", () => {
   })
 
   test("the grip is a rounded 4px line in the secondary icon color", () => {
-    expect(sliderGripClassName.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "text-icon-secondary", "in-data-[orientation=horizontal]:w-1"]))
+    expect(sliderGripClassName.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "text-icon-secondary", "group-data-[orientation=horizontal]/slider:w-1"]))
   })
 
   test("the value tooltip is Tooltip's surface", () => {
@@ -282,8 +283,18 @@ describe("Slider classes", () => {
 
   test("the grip grows on hover and press", () => {
     expect(sliderGripClassName.split(" ")).toEqual(
-      expect.arrayContaining(["group-hover/slider:in-data-[orientation=horizontal]:h-4", "in-data-pressing:in-data-[orientation=horizontal]:h-5"])
+      expect.arrayContaining([
+        "group-hover/slider:group-data-[orientation=horizontal]/slider:h-4",
+        "group-data-pressing/slider:group-data-[orientation=horizontal]/slider:h-5",
+        "group-data-pressing/slider:group-data-[orientation=vertical]/slider:w-5",
+      ])
     )
+    // Orientation comes from this slider's root only, so a horizontal container never changes a vertical grip.
+    expect(sliderGripClassName).not.toMatch(/(^| )in-data-\[orientation/)
+  })
+
+  test("the text in the bar keeps clear of a grip at min or max", () => {
+    expect(sliderLabelLayerClassName.split(" ")).toContain("px-xl")
   })
 })
 
