@@ -13,7 +13,11 @@ const en = {
     title: `Since ${CLI_VERSION}`,
     text: "On the site and registry, not yet in the published CLI. Install these components from the registry, as shown in [Troubleshooting](/docs/troubleshooting).",
     none: "Nothing yet: every component on the site is in the published CLI.",
-    rows: [] as string[][],
+    rows: [
+      ["2026-10-29", `${link("OtpInput", "otp-input")} draws six joined cells by default, and \`variant="split"\` draws two groups with a dash between them. ${link("Slider", "slider")} is a track split at each handle, with a thin bar handle centered on it.`],
+      ["2026-10-28", `New ${link("RichTextEditor", "rich-text-editor")}: a formatted text field with a toolbar, links, a character limit and HTML in and out.`],
+      ["2026-10-26", `New ${link("Logo", "logo")} with brand marks and country flags. The glass materials add \`material-clear\`, a specular rim on every level and edge refraction in Chromium.`],
+    ] as string[][],
   },
   history: {
     title: "Site updates",
@@ -31,6 +35,7 @@ const en = {
   releases: {
     title: "CLI releases",
     notes: {
+      "0.1.0-alpha.3": "New `login` and `logout`: sign in to a remote registry in the browser, and the key is saved on your computer, never in the app. `add @<namespace>/<item>` installs from a registry listed under `registries` in `werewolf.json` or saved by `login`, which is how Werewolf Pro items install. GroupAvatar shows members as overlapping round avatars. The catalog is the same 76 items as 0.1.0-alpha.2.",
       "0.1.0-alpha.2": "The catalog adds 20 components: AttachmentPreview, AvatarStack, ButtonGroup, Chart, Checklist, CodeBlock, Composer, ConversationList, EmojiPicker, FileUpload, FilterBar, GroupAvatar, MessageActions, MessageBubble, MessageList, Navbar, OtpInput, ResizablePanels, SortableList and Timeline (73 in all). Nine chart tokens, the updated components and design rules listed under Site updates, and dependency counts in the MCP catalog. Installed files that differ are reported as conflicts, so existing apps keep their copy until you pass `--overwrite`.",
       "0.1.0-alpha.1": "The license changes to MIT. The catalog adds BottomNav, ContextMenu, DataTrend, HoverCard, NumberInput, Rating, ScrollArea and Stepper.",
       "0.1.0-alpha.0": "First public alpha: `init`, `add`, `theme`, `lint` with `--fix`, `tokens build` for web, iOS and Android, `docs`, and `mcp` with five read-only tools.",
@@ -47,7 +52,11 @@ const vi: typeof en = {
     title: `Kể từ ${CLI_VERSION}`,
     text: "Đã có trên site và registry, chưa có trong bản CLI đã phát hành. Cài các component này qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting).",
     none: "Chưa có gì: mọi component trên site đều đã có trong bản CLI đã phát hành.",
-    rows: [],
+    rows: [
+      ["2026-10-29", `${link("OtpInput", "otp-input")} mặc định là sáu ô liền nhau, và \`variant="split"\` chia thành hai nhóm có gạch nối ở giữa. ${link("Slider", "slider")} thành rãnh chia đôi tại mỗi tay cầm, với tay cầm dạng thanh mảnh nằm giữa rãnh.`],
+      ["2026-10-28", `Thêm ${link("RichTextEditor", "rich-text-editor")}: ô nhập văn bản có định dạng, với thanh công cụ, liên kết, giới hạn ký tự và nhận, xuất HTML.`],
+      ["2026-10-26", `Thêm ${link("Logo", "logo")} với logo thương hiệu và cờ quốc gia. Các lớp kính có thêm \`material-clear\`, viền sáng ở mọi cấp và khúc xạ ở mép trên Chromium.`],
+    ],
   },
   history: {
     title: "Cập nhật site",
@@ -65,6 +74,7 @@ const vi: typeof en = {
   releases: {
     title: "Các bản CLI",
     notes: {
+      "0.1.0-alpha.3": "Thêm lệnh `login` và `logout`: đăng nhập registry riêng trên trình duyệt, khóa được lưu trên máy bạn, không bao giờ nằm trong app. `add @<namespace>/<item>` cài từ registry khai báo trong `registries` của `werewolf.json` hoặc đã lưu qua `login`, đây là cách cài các item Werewolf Pro. GroupAvatar hiện thành viên thành các avatar tròn chồng lên nhau. Catalog vẫn là 76 mục như 0.1.0-alpha.2.",
       "0.1.0-alpha.2": "Catalog thêm 20 component: AttachmentPreview, AvatarStack, ButtonGroup, Chart, Checklist, CodeBlock, Composer, ConversationList, EmojiPicker, FileUpload, FilterBar, GroupAvatar, MessageActions, MessageBubble, MessageList, Navbar, OtpInput, ResizablePanels, SortableList và Timeline (tổng 73). Thêm chín token biểu đồ, các component và quy tắc thiết kế đã cập nhật ở mục Cập nhật site, và số dependency trong catalog MCP. File đã cài mà khác bản mới sẽ được báo là xung đột, nên app hiện có giữ bản của mình cho đến khi bạn truyền `--overwrite`.",
       "0.1.0-alpha.1": "Giấy phép đổi sang MIT. Catalog thêm BottomNav, ContextMenu, DataTrend, HoverCard, NumberInput, Rating, ScrollArea và Stepper.",
       "0.1.0-alpha.0": "Bản alpha công khai đầu tiên: `init`, `add`, `theme`, `lint` với `--fix`, `tokens build` cho web, iOS và Android, `docs`, và `mcp` với năm công cụ chỉ đọc.",

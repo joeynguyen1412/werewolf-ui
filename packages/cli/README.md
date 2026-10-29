@@ -223,7 +223,10 @@ styles/werewolf.css and the compiler's mapped component, lib and hooks folders.
 The app CSS input, seed and generated output must be separate files.
 
 Detection recognizes the two app-router CSS locations and the Vite src CSS
-location in the plan. Competing CSS files and lockfiles require explicit choices.
+location in the plan. Any other React TypeScript project (no `next` or `vite`
+dependency) runs as framework `react`, with its CSS found from `src/index.css`,
+`src/styles.css`, `src/app.css`, `app/globals.css`, `src/app/globals.css` or
+`app/app.css`, or chosen with `--css`. Competing CSS files and lockfiles require explicit choices.
 Workspace roots require selecting the app directory. Existing compiler aliases
 are read from JSON with comments, local relative extends and direct project
 references; they are never rewritten. External compiler extends, multiple
@@ -431,13 +434,14 @@ npm ci
 npm run build:cli
 npm pack --workspace werewolf-ui --pack-destination /absolute/path/to/output
 cd /absolute/path/to/consumer
-npm install /absolute/path/to/output/werewolf-ui-0.1.0-alpha.3.tgz --engine-strict
+npm install /absolute/path/to/output/werewolf-ui-0.1.0-alpha.4.tgz --engine-strict
 ```
 
-The supported alpha layouts are Next.js app-router (app or src/app) and Vite React
-TypeScript, with Node 20+, React 19, Tailwind CSS v4 and existing compiler aliases.
-The E3 consumer gate builds and packs locally, installs that exact tarball in
-isolated temporary apps, runs all five MCP tools, exercises init/add/theme and
+The supported alpha layouts are Next.js app-router (app or src/app), Vite React
+TypeScript and any other React TypeScript project, with Node 20+, React 19,
+Tailwind CSS v4 and existing compiler aliases. Framework `react` is covered by
+project detection tests only. The E3 consumer gate builds and packs locally,
+installs that exact tarball in isolated temporary Next.js and Vite apps, runs all five MCP tools, exercises init/add/theme and
 lint/fix, builds each app and verifies rendered token classes, keyboard focus,
 dialog focus return and coarse-pointer sizes in a browser:
 

@@ -1472,7 +1472,7 @@ Joey asked for the group avatar to show its members as round avatars that overla
 
 ## 2026-10-25: Release 0.1.0-alpha.3 (Joey asked; pending publication)
 
-- Joey merged the remote registry and login change (#234) and asked for the next steps. Buyers need a published CLI with `login`, so the version is bumped to `0.1.0-alpha.3`; the changelog is in [release.md](release.md#release-010-alpha3-pending-publication).
+- Joey merged the remote registry and login change (#234) and asked for the next steps. Buyers need a published CLI with `login`, so the version is bumped to `0.1.0-alpha.3`; the changelog is in [release.md](release.md#release-010-alpha3).
 - Publication follows the existing procedure (Publish workflow dry run, real run, Joey approves the stage with two-factor authentication). The docs keep `0.1.0-alpha.2` in `apps/docs/lib/docs/release.ts` until the new version is on npm.
 
 ## 2026-10-25: CLI runs in any React TypeScript project (Joey asked; merged)
@@ -1594,3 +1594,10 @@ Joey found the Slider basic and old and asked for a new look. Four directions we
 - **Disabled:** the range, the dots and the handle take `color-icon-disabled`.
 - **Docs preview:** a horizontal slider in the preview is 256px wide (`w-64`), so it no longer shrinks to a stub in the orientation grid, and a vertical one fills the column under its label.
 - Open for review: the 4px handle (thin, but its hit area is full size).
+
+## 2026-10-29: Release 0.1.0-alpha.4, docs on 0.1.0-alpha.3 (Joey asked; pending publication)
+
+- `werewolf-ui@0.1.0-alpha.3` has been on npm since 2026-10-25 16:38 UTC (from `57c5f44`), but the docs still named `0.1.0-alpha.2`. They now name alpha.3: `CLI_VERSION`, `RELEASES` and its changelog note, `login` and `logout` on the CLI page, and the changes since the release on the Changelog page. The packed catalog is unchanged, so `CLI_CATALOG` stays.
+- Joey asked for the next release because main has moved on since alpha.3. The version is bumped to `0.1.0-alpha.4`; the changelog is in [release.md](release.md#release-010-alpha4-pending-publication). It ships #236 (any React TypeScript project), Logo and RichTextEditor, `material-clear`, the two page-level lint rules, the OtpInput and Slider changes and zod 4.6.7.
+- The repository is `joeynguyen1412/werewolf-ui` (GitHub redirects `Werewolf-UI/werewolf-ui` there), the same as the npm trusted publisher, so publishing needs no settings change.
+- The docs move to alpha.4 in a follow-up once it is on npm.
