@@ -1,6 +1,6 @@
 # Local MCP tools
 
-The CLI alpha includes a stdio server with five read-only tools. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-alpha.1` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
+The CLI alpha includes a stdio server with five read-only tools. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-alpha.4` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
 
 ## Connect the published package
 
@@ -9,11 +9,11 @@ Node 20 or newer and npx must be available to the client process. Configure this
 ```json
 {
   "command": "npx",
-  "args": ["--yes", "werewolf-ui@0.1.0-alpha.0", "mcp", "--cwd", "/absolute/path/to/app"]
+  "args": ["--yes", "werewolf-ui@0.1.0-alpha.4", "mcp", "--cwd", "/absolute/path/to/app"]
 }
 ```
 
-The exact version pin keeps the client from fetching a newer, unreviewed release. npx downloads the package on first launch and reuses its cache afterwards. On 2026-10-13 this entry, launched from an empty directory against the public registry, listed all five tools and returned a theme with `dataVersion` `0.1.0-alpha.0` and no stderr output.
+The exact version pin keeps the client from fetching a newer, unreviewed release. npx downloads the package on first launch and reuses its cache afterwards. On 2026-10-13 this entry, pinned to `0.1.0-alpha.0` and launched from an empty directory against the public registry, listed all five tools and returned a theme with `dataVersion` `0.1.0-alpha.0` and no stderr output.
 
 ## Connect an installed local package
 

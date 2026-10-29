@@ -183,6 +183,15 @@ describe("CLI version and catalog", () => {
     expect(docToMarkdown(troubleshootingDoc("en", []))).toContain("None right now")
   })
 
+  test("the repository README and MCP guide name the documented version", () => {
+    for (const file of ["README.md", "docs/mcp.md"]) {
+      const raw = fs.readFileSync(path.join(repoRoot, file), "utf8")
+      const pins = [...raw.matchAll(/werewolf-ui@(\d+\.\d+\.\d+[^\s`"]*)/g)].map((m) => m[1])
+      expect(pins.length, file).toBeGreaterThan(0)
+      for (const pin of pins) expect(pin, file).toBe(CLI_VERSION)
+    }
+  })
+
   test("MCP pins the documented version", () => {
     expect(docToMarkdown(loadDoc("agents", "en"))).toContain(`"werewolf-ui@${CLI_VERSION}"`)
   })

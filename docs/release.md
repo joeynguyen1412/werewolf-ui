@@ -292,10 +292,12 @@ The trusted publisher from the first release still matches the repository
 4. Check `npm view werewolf-ui dist-tags`. If `latest` still points to
    `0.1.0-alpha.3`, run `npm dist-tag add werewolf-ui@0.1.0-alpha.4 latest`
    after a clean install check.
-5. Update `apps/docs/lib/docs/release.ts` (version, date, catalog with `logo`
-   and `rich-text-editor`) and the changelog notes so the docs pin and describe
-   the new version, and move the "Since" rows of the changelog page into its
-   note.
+5. Merge the docs PR prepared with the bump, the same day: it moves
+   `apps/docs/lib/docs/release.ts` (version, date, catalog with `logo` and
+   `rich-text-editor`), the changelog note, `README.md` and `docs/mcp.md` to
+   the new version. Correct the date in `RELEASES` if npm shows another UTC
+   day. A docs test fails when `README.md` or `docs/mcp.md` name another
+   version than `CLI_VERSION`.
 
 ## Release 0.1.0-alpha.3
 
