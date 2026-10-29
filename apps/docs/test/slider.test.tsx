@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Markup and token bindings, then the keyboard and the pointer in jsdom. Checklist: WAI-ARIA APG slider and multi-thumb slider patterns.
+// Markup and token bindings, then the keyboard in jsdom. Checklist: WAI-ARIA APG slider and multi-thumb slider patterns.
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -12,16 +12,11 @@ import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import {
   Slider,
   sliderClassName,
-  sliderGripClassName,
-  sliderLabelClassName,
-  sliderLabelLayerClassName,
-  sliderLabelLayerOnRangeClassName,
-  sliderLabelOnRangeClassName,
   sliderRangeClassName,
-  sliderTooltipClassName,
+  sliderStopClassName,
+  sliderThumbClassName,
   sliderTrackClassName,
   sliderValueClassName,
-  sliderValueOnRangeClassName,
 } from "@/registry/werewolf/ui/slider"
 import { tooltipContentClassName } from "@/registry/werewolf/ui/tooltip"
 
@@ -98,79 +93,11 @@ describe("Slider in the browser", () => {
     expect(commits).toEqual([[65], [100]])
   })
 
+  const tooltip = () => container.querySelector('[data-slot="slider-value"]')
   const pointer = (target: EventTarget, type: string) =>
     act(async () => {
       target.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0 }))
     })
-  const bar = () => container.querySelector('[data-slot="slider"]')!
-  const values = () => [...container.querySelectorAll('[data-slot="slider-label-layer"]:not([data-on-range]) [data-slot="slider-value"]')].map((n) => n.textContent)
-
-  test("the value sits in the bar, aria-hidden, and follows each step", async () => {
-    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} step={5} />))
-    expect(values()).toEqual(["60"])
-    expect(container.querySelector('[data-slot="slider-value"]')!.getAttribute("aria-hidden")).toBe("true")
-    await key(thumbs()[0], "ArrowRight")
-    expect(values()).toEqual(["65"])
-  })
-
-  test("a range shows both values", async () => {
-    await act(async () => root.render(<Slider aria-label="Price" thumbLabels={["Minimum price", "Maximum price"]} defaultValue={[20, 80]} />))
-    expect(values()).toEqual(["20 – 80"])
-  })
-
-  test("a controlled slider shows the value it is given", async () => {
-    await act(async () => root.render(<Slider aria-label="Volume" value={[30]} />))
-    await key(thumbs()[0], "ArrowRight")
-    expect(values()).toEqual(["30"])
-  })
-
-  test("formatValue writes the value in the bar and aria-valuetext", async () => {
-    await act(async () => root.render(<Slider aria-label="Price" defaultValue={[40]} formatValue={(v) => `$${v}`} />))
-    expect(thumbs()[0].getAttribute("aria-valuetext")).toBe("$40")
-    await key(thumbs()[0], "ArrowRight")
-    expect(values()).toEqual(["$41"])
-    expect(thumbs()[0].getAttribute("aria-valuetext")).toBe("$41")
-  })
-
-  test("without formatValue there is no aria-valuetext, so the number is read once", async () => {
-    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[40]} />))
-    expect(thumbs()[0].hasAttribute("aria-valuetext")).toBe(false)
-  })
-
-  test("showValue={false} shows no value", async () => {
-    await act(async () => root.render(<Slider aria-label="Zoom" defaultValue={[50]} showValue={false} />))
-    expect(container.querySelector('[data-slot="slider-value"]')).toBeNull()
-  })
-
-  test("a label in the bar names the thumbs when nothing else does", async () => {
-    await act(async () => root.render(<Slider label="Volume" defaultValue={[60]} />))
-    const id = thumbs()[0].getAttribute("aria-labelledby")!
-    expect(document.getElementById(id)?.textContent).toBe("Volume")
-    expect(thumbs()[0].hasAttribute("aria-label")).toBe(false)
-  })
-
-  test("aria-label wins over the label in the bar", async () => {
-    await act(async () => root.render(<Slider label="Vol" aria-label="Volume" defaultValue={[60]} />))
-    expect(thumbs()[0].getAttribute("aria-label")).toBe("Volume")
-    expect(thumbs()[0].hasAttribute("aria-labelledby")).toBe(false)
-  })
-
-  test("the copy over the range is aria-hidden and cut to the range's box", async () => {
-    await act(async () => root.render(<Slider label="Price" defaultValue={[20, 80]} />))
-    const copy = container.querySelector<HTMLElement>('[data-slot="slider-label-layer"][data-on-range]')!
-    expect(copy.getAttribute("aria-hidden")).toBe("true")
-    expect(copy.querySelector('[data-slot="slider-label"]')!.hasAttribute("id")).toBe(false)
-    expect(copy.style.clipPath).toContain("0.2)")
-    expect(copy.style.clipPath).toContain("0.8)")
-  })
-
-  test("a vertical slider shows no text", async () => {
-    await act(async () => root.render(<Slider aria-label="Volume" label="Volume" defaultValue={[60]} orientation="vertical" />))
-    expect(container.querySelector('[data-slot="slider-label-layer"]')).toBeNull()
-    expect(thumbs()[0].getAttribute("aria-label")).toBe("Volume")
-  })
-
-  const tooltip = () => container.querySelector('[data-slot="slider-tooltip"]')
 
   test("no value tooltip at rest", async () => {
     await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} />))
@@ -178,9 +105,11 @@ describe("Slider in the browser", () => {
   })
 
   test("dragging shows the value over the thumb until the pointer is let go", async () => {
-    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} formatValue={(v) => `${v}%`} />))
-    await pointer(bar(), "pointerdown")
-    expect(tooltip()?.textContent).toBe(`${thumbs()[0].getAttribute("aria-valuenow")}%`)
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} />))
+    await pointer(container.querySelector('[data-slot="slider"]')!, "pointerdown")
+    // The primitive moves and focuses the thumb nearest the press.
+    expect(document.activeElement).toBe(thumbs()[0])
+    expect(tooltip()?.textContent).toBe(thumbs()[0].getAttribute("aria-valuenow"))
     expect(tooltip()!.getAttribute("aria-hidden")).toBe("true")
     expect(tooltip()!.parentElement).toBe(thumbs()[0])
     await pointer(document, "pointerup")
@@ -204,34 +133,82 @@ describe("Slider in the browser", () => {
     expect(tooltip()!.parentElement).toBe(thumbs()[1])
   })
 
-  test("showTooltip={false} never shows the tooltip, and the value stays in the bar", async () => {
-    await act(async () => root.render(<Slider aria-label="Zoom" defaultValue={[50]} showTooltip={false} />))
+  test("a controlled slider shows the value it is given", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" value={[30]} />))
     await act(async () => thumbs()[0].focus())
     await key(thumbs()[0], "ArrowRight")
-    expect(tooltip()).toBeNull()
-    expect(values()).toEqual(["51"])
-    await pointer(bar(), "pointerdown")
+    expect(tooltip()?.textContent).toBe("30")
+  })
+
+  test("formatValue writes the tooltip and aria-valuetext", async () => {
+    await act(async () => root.render(<Slider aria-label="Price" defaultValue={[40]} formatValue={(v) => `$${v}`} />))
+    expect(thumbs()[0].getAttribute("aria-valuetext")).toBe("$40")
+    await act(async () => thumbs()[0].focus())
+    await key(thumbs()[0], "ArrowRight")
+    expect(tooltip()?.textContent).toBe("$41")
+    expect(thumbs()[0].getAttribute("aria-valuetext")).toBe("$41")
+  })
+
+  test("without formatValue there is no aria-valuetext, so the number is read once", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[40]} />))
+    expect(thumbs()[0].hasAttribute("aria-valuetext")).toBe(false)
+  })
+
+  test("showValue={false} never shows the tooltip", async () => {
+    await act(async () => root.render(<Slider aria-label="Zoom" defaultValue={[50]} showValue={false} />))
+    await act(async () => thumbs()[0].focus())
+    await key(thumbs()[0], "ArrowRight")
+    await pointer(container.querySelector('[data-slot="slider"]')!, "pointerdown")
     expect(tooltip()).toBeNull()
   })
 
-  test("a vertical slider's tooltip sits beside the thumb", async () => {
+  test("the vertical tooltip sits beside the thumb", async () => {
     await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} orientation="vertical" />))
     await act(async () => thumbs()[0].focus())
     await key(thumbs()[0], "ArrowUp")
     expect(tooltip()!.className.split(" ")).toEqual(expect.arrayContaining(["left-full", "ml-xs"]))
   })
 
-  test("a press marks the bar as pressed, a move as dragging, and letting go clears both", async () => {
+  const segments = () => ({
+    track: [...container.querySelectorAll('[data-slot="slider-track"]')],
+    range: container.querySelector('[data-slot="slider-range"]')!,
+    stops: container.querySelectorAll('[data-slot="slider-stop"]').length,
+  })
+
+  test("one value: the range from the start, the gray rest after the handle, one stop dot at the end", async () => {
     await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} />))
-    await pointer(bar(), "pointerdown")
-    // The primitive moves and focuses the thumb nearest the press.
-    expect(document.activeElement).toBe(thumbs()[0])
-    expect(bar().hasAttribute("data-pressing")).toBe(true)
-    expect(bar().hasAttribute("data-dragging")).toBe(false)
+    const { track, range, stops } = segments()
+    expect(track).toHaveLength(1)
+    expect(range.className).toContain("start-0")
+    expect(stops).toBe(1)
+    expect(container.querySelector<HTMLElement>('[data-slot="slider"]')!.style.getPropertyValue("--slider-high")).toBe("0.6")
+  })
+
+  test("a range: gray before and after, the range between the handles, a stop dot at each end", async () => {
+    await act(async () => root.render(<Slider aria-label="Price" thumbLabels={["Minimum price", "Maximum price"]} defaultValue={[20, 80]} />))
+    const { track, range, stops } = segments()
+    expect(track).toHaveLength(2)
+    expect(range.className).toContain("rounded-inner")
+    expect(stops).toBe(2)
+    const style = container.querySelector<HTMLElement>('[data-slot="slider"]')!.style
+    expect([style.getPropertyValue("--slider-low"), style.getPropertyValue("--slider-high")]).toEqual(["0.2", "0.8"])
+  })
+
+  test("the segments follow each step", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} step={5} />))
+    await key(thumbs()[0], "ArrowRight")
+    expect(container.querySelector<HTMLElement>('[data-slot="slider"]')!.style.getPropertyValue("--slider-high")).toBe("0.65")
+  })
+
+  test("a press marks the slider as pressing, a move as dragging, and letting go clears both", async () => {
+    await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} />))
+    const bar = container.querySelector('[data-slot="slider"]')!
+    await pointer(bar, "pointerdown")
+    expect([bar.hasAttribute("data-pressing"), bar.hasAttribute("data-dragging")]).toEqual([true, false])
     await pointer(document, "pointermove")
-    expect(bar().hasAttribute("data-dragging")).toBe(true)
+    expect(bar.hasAttribute("data-dragging")).toBe(true)
     await pointer(document, "pointerup")
-    expect([bar().hasAttribute("data-pressing"), bar().hasAttribute("data-dragging")]).toEqual([false, false])
+    expect([bar.hasAttribute("data-pressing"), bar.hasAttribute("data-dragging")]).toEqual([false, false])
   })
 
   test("disabled can't be moved and marks the slider for the disabled look", async () => {
@@ -243,70 +220,62 @@ describe("Slider in the browser", () => {
 })
 
 describe("Slider classes", () => {
-  test("the range is a raised accent bar inside the gray bar", () => {
-    expect(sliderClassName.split(" ")).toEqual(expect.arrayContaining(["bg-background-gray", "rounded-element", "h-element-lg"]))
-    expect(sliderRangeClassName.split(" ")).toEqual(expect.arrayContaining(["bg-accent", "shadow-low", "data-[orientation=horizontal]:-mx-sm"]))
-    expect(sliderTrackClassName.split(" ")).toEqual(expect.arrayContaining(["data-[orientation=horizontal]:inset-x-md", "data-[orientation=horizontal]:inset-y-xs"]))
+  test("the range, the handle and the stop dots take the disabled icon color through bg-current when the slider is disabled", () => {
+    for (const classes of [sliderRangeClassName, sliderStopClassName]) {
+      expect(classes.split(" ")).toEqual(expect.arrayContaining(["in-data-disabled:bg-current", "in-data-disabled:text-icon-disabled"]))
+    }
+    expect(sliderThumbClassName.split(" ")).toEqual(expect.arrayContaining(["in-data-disabled:after:bg-current", "in-data-disabled:text-icon-disabled"]))
   })
 
-  test("the range's corners are concentric with the bar's: radius-element minus the spacing-xs gap", () => {
-    expect(sliderRangeClassName.split(" ")).toContain("rounded-[max(calc(var(--radius-element)_-_var(--spacing-xs)),0px)]")
+  test("a 4px handle still has a size-target-min hit area", () => {
+    expect(sliderThumbClassName.split(" ")).toEqual(
+      expect.arrayContaining(["data-[orientation=horizontal]:w-1", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"])
+    )
   })
 
-  test("the grip is a rounded 4px line in the secondary icon color", () => {
-    expect(sliderGripClassName.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "text-icon-secondary", "group-data-[orientation=horizontal]/slider:w-1"]))
+  test("the handle box is as tall as the slider, so the handle sits centered on the track", () => {
+    expect(sliderClassName.split(" ")).toContain("data-[orientation=horizontal]:h-8")
+    expect(sliderThumbClassName.split(" ")).toEqual(expect.arrayContaining(["data-[orientation=horizontal]:h-8", "after:top-1/2", "after:-translate-1/2"]))
+    expect(sliderTrackClassName.split(" ")).toEqual(expect.arrayContaining(["group-data-[orientation=horizontal]/slider:top-1/2", "group-data-[orientation=horizontal]/slider:-translate-y-1/2"]))
+  })
+
+  test("the handle thins and the track opens around it while pressed", () => {
+    expect(sliderThumbClassName.split(" ")).toContain("group-data-pressing/slider:data-[orientation=horizontal]:after:w-0.5")
+    expect(sliderClassName.split(" ")).toContain("data-pressing:[--slider-gap:var(--spacing-sm)]")
+  })
+
+  test("a press or a key step glides, a drag follows the pointer with no transition", () => {
+    const classes = sliderClassName.split(" ")
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "[&>span:has(>[role=slider])]:motion-safe:transition-[left,right,bottom]",
+        "data-dragging:[&>span:has(>[role=slider])]:transition-none",
+        "data-dragging:[&>[data-slot=slider-track]]:transition-none",
+        "data-dragging:[&>[data-slot=slider-range]]:transition-none",
+      ])
+    )
   })
 
   test("the value tooltip is Tooltip's surface", () => {
-    expect(sliderTooltipClassName.split(" ")).toEqual(expect.arrayContaining(tooltipContentClassName.split(" ")))
+    expect(sliderValueClassName.split(" ")).toEqual(expect.arrayContaining(tooltipContentClassName.split(" ")))
   })
 
-  test("text over the range uses text-on-accent only", () => {
-    for (const classes of [sliderLabelOnRangeClassName, sliderValueOnRangeClassName]) expect(classes.split(" ")).toContain("text-text-on-accent")
-  })
-
-  test("the thumbs glide on a press or a key step, never while dragging, and not under reduced motion", () => {
-    const classes = sliderClassName.split(" ")
-    expect(classes).toContain("[&>span:has(>[role=slider])]:motion-safe:transition-[left,bottom]")
-    // The range and the text over it stop gliding from the root, so the rule outranks their own transition and they
-    // stay under the thumb while dragging.
-    expect(classes).toEqual(
-      expect.arrayContaining([
-        "data-dragging:[&>span:has(>[role=slider])]:transition-none",
-        "data-dragging:[&_[data-slot=slider-range]]:transition-[box-shadow]",
-        "data-dragging:[&_[data-slot=slider-label-layer]]:transition-none",
-      ])
-    )
-    expect(sliderRangeClassName.split(" ")).toContain("motion-safe:transition-[left,right,top,bottom,box-shadow]")
-    expect(sliderLabelLayerOnRangeClassName.split(" ")).toContain("motion-safe:transition-[clip-path]")
-  })
-
-  test("the grip grows on hover and press", () => {
-    expect(sliderGripClassName.split(" ")).toEqual(
-      expect.arrayContaining([
-        "group-hover/slider:group-data-[orientation=horizontal]/slider:h-4",
-        "group-data-pressing/slider:group-data-[orientation=horizontal]/slider:h-5",
-        "group-data-pressing/slider:group-data-[orientation=vertical]/slider:w-5",
-      ])
-    )
-    // Orientation comes from this slider's root only, so a horizontal container never changes a vertical grip.
-    expect(sliderGripClassName).not.toMatch(/(^| )in-data-\[orientation/)
-  })
-
-  test("the text in the bar keeps clear of a grip at min or max", () => {
-    expect(sliderLabelLayerClassName.split(" ")).toContain("px-xl")
+  test("the track is the soft gray fill, like Progress", () => {
+    expect(sliderTrackClassName.split(" ")).toContain("bg-background-gray")
   })
 })
 
 describe("Slider matches components/slider.spec.json", () => {
   test("every bound token is a class on its part", () => {
+    const thumb = new Set(sliderThumbClassName.split(" "))
     const byPart: Record<string, Set<string>> = {
-      group: new Set(sliderClassName.split(" ")),
+      track: new Set(sliderTrackClassName.split(" ")),
       range: new Set(sliderRangeClassName.split(" ")),
-      grip: new Set(sliderGripClassName.split(" ")),
-      label: new Set(sliderLabelClassName.split(" ")),
+      indicator: new Set(sliderStopClassName.split(" ")),
+      thumb,
+      mark: thumb,
+      hitArea: thumb,
       value: new Set(sliderValueClassName.split(" ")),
-      bubble: new Set(sliderTooltipClassName.split(" ")),
     }
     const missing = bindingsFor(sliderSpec, {})
       .filter((b) => !byPart[b.part]?.has(b.className))
@@ -333,10 +302,9 @@ describe("Slider matches components/slider.spec.json", () => {
 export function SliderNeedsAName() {
   return (
     <>
-      {/* @ts-expect-error a name is required: aria-label, aria-labelledby or label */}
+      {/* @ts-expect-error a name is required: aria-label or aria-labelledby */}
       <Slider defaultValue={[40]} />
       <Slider aria-label="Volume" defaultValue={[40]} />
-      <Slider label="Volume" defaultValue={[40]} />
     </>
   )
 }
