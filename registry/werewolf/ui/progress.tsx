@@ -140,10 +140,10 @@ function ringSpans(
       gray: [
         clip(0, lead - inset, "round"),
         clip(lead * 2 + inset, 100, "round"),
-      ].filter((span) => span !== null),
+      ].filter((span): span is Span => span !== null),
     }
   }
-  const openCap = semicircle ? "round" : "butt"
+  const openCap: Span["cap"] = semicircle ? "round" : "butt"
   if (percent <= 0)
     return { accent: null, gray: [{ start: 0, length: 100, cap: openCap }] }
   if (percent >= 100)
