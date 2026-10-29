@@ -2,7 +2,7 @@
 
 Werewolf UI is a design system for people who build apps by prompting AI coding tools. It gives the agent a small set of role-based tokens, handwritten React components and written rules, so the screens it generates look designed and stay consistent.
 
-Status: alpha. The CLI and MCP server are published on npm as `werewolf-ui@0.1.0-alpha.1` (dist tags `latest` and `alpha`). Component specs are still drafts.
+Status: alpha. The CLI and MCP server are published on npm as `werewolf-ui@0.1.0-alpha.4` (dist tags `latest` and `alpha`). Component specs are still drafts.
 
 Docs: https://werewolf-ui.dev (English and Vietnamese).
 

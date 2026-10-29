@@ -247,11 +247,16 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
-## Release 0.1.0-alpha.4 (pending publication)
+## Release 0.1.0-alpha.4
 
-`0.1.0-alpha.4` is bumped in a reviewed change and is not published until Joey
-approves the stage. The docs keep `0.1.0-alpha.3` in
-`apps/docs/lib/docs/release.ts` until it is on npm.
+`werewolf-ui@0.1.0-alpha.4` is published on 2026-10-29 at 14:38:05 UTC from
+`main` at `c4af685` (#268): Publish run #9 was the dry run, run #10
+(40889035367) staged it, and Joey approved the stage with two-factor
+authentication. Dist tags `latest` and `alpha` point to it. Integrity
+`sha512-A0DA+G044PaPDyMszCLGztBu/INCDZvGDdv08RVkp/kFeZRGRlojt83OJcZfkaSxcrbNVbUhBXtmJDaL95WE7g==`
+(shasum `1e9f991469ef18ce7db02c4c8c6e1f2dedf2ca6c`). The packed catalog has 78
+items, equal to `CLI_CATALOG`. The docs name alpha.4 from #269, merged the same
+day.
 
 Changelog against `0.1.0-alpha.3` (commits to `packages/`, `registry/`,
 `components/` and `skills/` since `57c5f44`, the commit alpha.3 was published
@@ -292,10 +297,12 @@ The trusted publisher from the first release still matches the repository
 4. Check `npm view werewolf-ui dist-tags`. If `latest` still points to
    `0.1.0-alpha.3`, run `npm dist-tag add werewolf-ui@0.1.0-alpha.4 latest`
    after a clean install check.
-5. Update `apps/docs/lib/docs/release.ts` (version, date, catalog with `logo`
-   and `rich-text-editor`) and the changelog notes so the docs pin and describe
-   the new version, and move the "Since" rows of the changelog page into its
-   note.
+5. Merge the docs PR prepared with the bump, the same day: it moves
+   `apps/docs/lib/docs/release.ts` (version, date, catalog with `logo` and
+   `rich-text-editor`), the changelog note, `README.md` and `docs/mcp.md` to
+   the new version. Correct the date in `RELEASES` if npm shows another UTC
+   day. A docs test fails when `README.md` or `docs/mcp.md` name another
+   version than `CLI_VERSION`.
 
 ## Release 0.1.0-alpha.3
 
