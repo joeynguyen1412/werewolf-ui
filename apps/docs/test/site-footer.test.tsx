@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/site-footer"
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push() {} }) }))
 
 describe("site footer", () => {
-  test("three link columns and the preferences row", () => {
+  test("three link columns, and no preferences row (the library and the docs sidebar have it)", () => {
     const out = renderToStaticMarkup(<SiteFooter lang="en" />)
     expect(out).toContain('data-slot="site-footer"')
     for (const [id, name] of [
@@ -30,10 +30,10 @@ describe("site footer", () => {
       "/pro/pricing",
     ])
       expect(out, href).toContain(`href="${href}"`)
-    expect(out).toContain('data-slot="prefs-row"')
+    expect(out).not.toContain('data-slot="prefs-row"')
   })
 
-  test("a solid card with the tagline, the preferences and the home link", () => {
+  test("a solid card with the tagline and the home link", () => {
     const out = renderToStaticMarkup(<SiteFooter lang="en" />)
     const card = out.match(/<div data-slot="site-footer-card" class="([^"]*)"/)?.[1] ?? ""
     for (const name of ["rounded-page", "bg-background-surface", "border-border"]) expect(card, name).toContain(name)

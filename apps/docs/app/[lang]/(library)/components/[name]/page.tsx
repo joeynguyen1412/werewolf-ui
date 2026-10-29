@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { CopyPageButton } from "@/components/copy-page-button"
+import { PrefsRow } from "@/components/prefs-row"
 import { DetailFrame } from "@/components/library/detail-frame"
 import { format, getDictionary } from "@/lib/dictionaries"
 import { componentBlurb, localizeSpec, usageFor } from "@/lib/dictionaries/localize-spec"
@@ -68,6 +69,7 @@ export default async function ComponentPage({ params }: Props) {
       groups={groups}
       group={groupSlug(component.group)}
       navLabel={dict.library.groupsNav}
+      navStart={<PrefsRow lang={lang} dict={{ theme: dict.theme, accent: dict.accent, header: dict.header }} />}
       actions={<CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} size="md" />}
     >
       <ComponentDoc spec={localizeSpec(spec, lang)} lang={lang} usage={usageFor(name, lang)} />

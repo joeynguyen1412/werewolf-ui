@@ -22,6 +22,7 @@ import type { Lang } from "@/lib/i18n"
 
 import { FitStage } from "@/components/fit-stage"
 import { CopyPageButton } from "@/components/copy-page-button"
+import { PrefsRow } from "@/components/prefs-row"
 import { FavoriteButton } from "@/components/library/favorite-button"
 import { LibraryRow } from "@/components/library/library-row"
 import { growFromCard, transit } from "@/lib/card-motion"
@@ -122,7 +123,7 @@ export function ComponentCard({
       >
         <div className={cn("relative order-2 flex flex-1 flex-col gap-xs p-lg", fill && "md:flex-none", "transition-control duration-fast ease-standard hover:overlay-hover")}>
           <h3 id={id} className="flex items-center justify-between gap-sm text-sm font-medium text-text-primary">
-            <Link ref={linkRef} href={componentHref(name, lang)} onClick={onOpen} className="rounded-element outline-hidden focus-visible:focus-ring">
+            <Link ref={linkRef} href={componentHref(name, lang)} scroll={false} onClick={onOpen} className="rounded-element outline-hidden focus-visible:focus-ring">
               {title}
             </Link>
             <IconArrowRight size={16} className="shrink-0 text-icon-secondary" aria-hidden />
@@ -182,13 +183,13 @@ export function ComponentCards({
     <header className="flex flex-wrap items-end justify-between gap-x-2xl gap-y-sm">
       <h1 className="font-display text-heading-1">{dict.header.components}</h1>
       <div className="flex max-w-prose flex-col items-start gap-sm md:items-end md:text-end">
-        <p className="text-text-secondary">{intro}</p>
+        <p className="text-balance text-text-secondary">{intro}</p>
         <CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} />
       </div>
     </header>
   ) : null
   return (
-    <LibraryRow header={header} groups={groups} navLabel={dict.library.groupsNav}>
+    <LibraryRow header={header} groups={groups} navLabel={dict.library.groupsNav} navStart={<PrefsRow lang={lang} dict={dict} />}>
       {COMPONENT_GROUPS.map((group) => {
         const slug = groupSlug(group)
         const items = componentsIn(group)

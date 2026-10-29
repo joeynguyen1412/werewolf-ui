@@ -274,15 +274,32 @@ describe("header controls in the browser", () => {
     expect(container.querySelector('a[href="/vi/docs/installation"]')).not.toBeNull()
   })
 
+  // The language is a Select (Joey, 2026-10-29): picked with the keyboard, as jsdom has no pointer layout.
+  const pickLanguage = async (key: "ArrowDown" | "ArrowUp") => {
+    Element.prototype.scrollIntoView ??= () => {}
+    Element.prototype.hasPointerCapture ??= () => false
+    const trigger = container.querySelector<HTMLElement>('[data-slot="select-trigger"]')!
+    const keydown = (target: Element, k: string) =>
+      act(async () => {
+        target.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }))
+        await new Promise((resolve) => setTimeout(resolve, 0))
+      })
+    await act(async () => trigger.focus())
+    await keydown(trigger, "Enter")
+    const options = [...document.querySelectorAll('[role="option"]')].map((o) => [o.textContent, o.getAttribute("lang")])
+    await keydown(document.activeElement!, key)
+    await keydown(document.activeElement!, "Enter")
+    return { trigger, options }
+  }
+
   test("the language switch saves a cookie and goes to the same page in the other language", async () => {
     await act(async () => root.render(<LanguageSwitch lang="en" dict={en.header} />))
-    const tabs = [...container.querySelectorAll('[role="tab"]')]
-    expect(tabs.map((t) => [t.textContent, t.getAttribute("aria-label")])).toEqual([
-      ["EN", "English"],
-      ["VI", "Tiếng Việt"],
+    const { trigger, options } = await pickLanguage("ArrowDown")
+    expect(trigger.getAttribute("aria-label")).toBe("Language")
+    expect(options).toEqual([
+      ["English", "en"],
+      ["Tiếng Việt", "vi"],
     ])
-    expect(container.querySelector('[role="tablist"]')!.getAttribute("aria-label")).toBe("Language")
-    await press(tabs[1])
     expect(document.cookie).toContain("werewolf-lang=vi")
     expect(push).toHaveBeenCalledWith("/vi/docs/tokens")
   })
@@ -320,8 +337,8 @@ describe("header controls in the browser", () => {
   test("from Vietnamese it goes back to the unprefixed English page", async () => {
     pathname = "/vi/components/button"
     await act(async () => root.render(<LanguageSwitch lang="vi" dict={vi_.header} />))
-    expect(container.querySelector('[role="tablist"]')!.getAttribute("aria-label")).toBe("Ngôn ngữ")
-    await press(container.querySelectorAll('[role="tab"]')[0])
+    const { trigger } = await pickLanguage("ArrowUp")
+    expect(trigger.getAttribute("aria-label")).toBe("Ngôn ngữ")
     expect(push).toHaveBeenCalledWith("/components/button")
   })
 

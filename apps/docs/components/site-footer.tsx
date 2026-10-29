@@ -7,7 +7,6 @@ import { localePath, proPath, type Lang } from "@/lib/i18n"
 import { proHref } from "@/lib/site-zone"
 import { GITHUB_URL, LICENSE_URL, NPM_URL } from "@/lib/site-links"
 import { LogoMark } from "./logo-mark"
-import { PrefsRow } from "./prefs-row"
 import { ZoneLink } from "./zone-link"
 
 type FooterLink = {
@@ -120,8 +119,9 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
               ))}
             </div>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-lg">
-            <PrefsRow lang={lang} dict={dict} />
+          {/* Theme and language live in the header menus, the docs sidebar and the library pages, not here (Joey,
+              2026-10-29). */}
+          <div className="flex flex-wrap items-center justify-end gap-lg">
             <Link
               href={localePath(lang, "/")}
               className="flex items-center gap-sm rounded-element font-mono text-sm text-text-primary outline-hidden focus-visible:focus-ring"
