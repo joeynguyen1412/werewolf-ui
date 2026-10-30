@@ -1,0 +1,87 @@
+{
+  "name": "carousel",
+  "card": "Hiện một slide mỗi lần, với nút trước và sau, và một chấm cho mỗi slide trên viên kính.",
+  "description": "Hiện một slide mỗi lần. Nút trước và sau nằm trên khung, và mỗi slide có một chấm trên viên kính. `loop` quay từ slide cuối về slide đầu.",
+  "props": {
+    "label": "Đặt tên vùng carousel cho công nghệ hỗ trợ.",
+    "index": "Slide đang hiện, tính từ 0. Gán cùng onIndexChange để điều khiển slide nào hiện.",
+    "defaultIndex": "Slide hiện đầu tiên, tính từ 0, khi không gán index.",
+    "onIndexChange": "Được gọi với chỉ số tiếp theo khi slide đổi.",
+    "loop": "Quay từ slide cuối về slide đầu, và từ slide đầu sang slide cuối. Tắt thì Previous bị vô hiệu ở slide đầu và Next ở slide cuối.",
+    "labels": "Chữ cho các nút và tên slide. Mặc định: Previous slide, Next slide, Slides, 2 of 4, Show slide 2."
+  },
+  "slots": {
+    "slides": "Một node cho mỗi slide, theo thứ tự. Mỗi slide hiện một mình."
+  },
+  "anatomy": {
+    "root": "Vùng được đặt tên bởi label.",
+    "viewport": "Khung cắt các slide, bo góc container.",
+    "track": "Hàng slide. Nó dịch một bề rộng khung.",
+    "item": "Một slide.",
+    "step": "Previous và next: nút kính tròn nằm trên khung.",
+    "hitArea": "::before trong suốt trên Previous và Next, không nhỏ hơn size-target-min.",
+    "pill": "Viên kính dọc mép dưới, chứa các chấm, không có khoảng cách giữa chúng.",
+    "dot": "Nút cố định 16px, trên chuột và trên cảm ứng. Dấu 8px nằm giữa, khoảng trống xung quanh là vùng bấm.",
+    "icon": "Chấm vẽ bên trong nút đó."
+  },
+  "guidelines": {
+    "do": [
+      "Đặt tên vùng bằng label, theo ngôn ngữ của người đọc.",
+      "Giữ chuỗi ngắn, khoảng ba đến tám slide.",
+      "Cho mỗi slide cùng một khung, chẳng hạn một tỷ lệ, để trang không nhảy."
+    ],
+    "dont": [
+      "Đừng dùng cho các bước của một quy trình.",
+      "Đừng đặt một carousel khác bên trong một slide.",
+      "Đừng tự chạy. Người đọc tự chuyển slide."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Đi qua Previous, Next và chấm đang chọn."
+      },
+      {
+        "keys": "ArrowLeft, ArrowRight",
+        "action": "Hiện slide trước hoặc sau. Với chữ từ phải sang trái, hai mũi tên đổi chỗ."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Hiện slide đầu hoặc slide cuối."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "Kích hoạt nút đang được focus."
+      }
+    ],
+    "notes": [
+      "Vùng được đặt tên bởi label, với aria-roledescription carousel.",
+      "Mỗi slide là một nhóm, tên kiểu 2 of 4. Slide không đang hiện bị ẩn và inert, nên nội dung của nó không nằm trong thứ tự Tab.",
+      "Chấm đang chọn có aria-current. Các chấm còn lại ở trong nhóm và không nằm trong thứ tự Tab.",
+      "Khi loop tắt, Previous bị vô hiệu ở slide đầu và Next ở slide cuối.",
+      "Previous và Next giữ vùng bấm size-target-min. Mỗi chấm là nút cố định 16px với dấu 8px, trên chuột và trên cảm ứng, nên viên kính không nở khi dùng ngón tay."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Những nơi",
+      "description": "Nút trước, nút sau và một chấm cho mỗi ảnh, trên viên kính."
+    },
+    {
+      "title": "Dừng ở hai đầu",
+      "description": "Khi loop tắt, Previous bị vô hiệu ở ảnh đầu và Next ở ảnh cuối."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện vài ảnh hoặc vài khung, mỗi lần một cái, chẳng hạn ảnh của một nơi.",
+      "Cho người đọc đi qua một chuỗi ngắn bằng nút trước, nút sau và một chấm cho mỗi mục."
+    ],
+    "whenNot": [
+      "Một danh sách dài để người đọc lướt. Dùng một danh sách hoặc Table.",
+      "Các bước của một quy trình người đọc đi qua. Dùng Stepper.",
+      "Một ảnh. Dùng Image."
+    ]
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "carousel",
+  "title": "Carousel",
+  "description": "Shows one slide at a time. Previous and next sit over the frame, and a dot for each slide sits on a glass pill. `loop` wraps from the last slide to the first.",
+  "status": "draft",
+  "element": "section",
+  "a11y": {
+    "role": "region",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves through Previous, Next and the current dot."
+      },
+      {
+        "keys": "ArrowLeft, ArrowRight",
+        "action": "Shows the previous or next slide. In right to left, the arrows swap."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Shows the first or last slide."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "Activates the focused button."
+      }
+    ],
+    "notes": [
+      "The region is named by label, with aria-roledescription carousel.",
+      "Each slide is a group named like 2 of 4. A slide that is not showing is hidden and inert, so its contents are not in the tab order.",
+      "The current dot has aria-current. The other dots stay in the group and are left out of the tab order.",
+      "With loop off, Previous is disabled on the first slide and Next on the last.",
+      "Previous and Next keep a size-target-min hit area. Each dot is a fixed 16px button with an 8px mark, on mouse and on touch, so the pill does not grow on a coarse pointer."
+    ]
+  },
+  "anatomy": {
+    "root": "The region named by label.",
+    "viewport": "The frame that clips the slides, with container corners.",
+    "track": "The row of slides. It moves by one frame width.",
+    "item": "One slide.",
+    "step": "Previous and next: round glass buttons over the frame.",
+    "hitArea": "Transparent ::before on Previous and Next, never smaller than size-target-min.",
+    "pill": "The glass pill along the bottom that holds the dots, with no gap between them.",
+    "dot": "A fixed 16px button, on mouse and on touch. The 8px mark sits in the middle, so the space around it is the hit area.",
+    "icon": "The dot drawn inside that button."
+  },
+  "props": {
+    "label": {
+      "type": "string",
+      "description": "Names the carousel region for assistive technology.",
+      "required": true
+    },
+    "index": {
+      "type": "number",
+      "description": "The slide on screen, from 0. Set it, with onIndexChange, to control which slide shows."
+    },
+    "defaultIndex": {
+      "type": "number",
+      "default": 0,
+      "description": "The slide shown first, from 0, when index is not set."
+    },
+    "onIndexChange": {
+      "type": "function",
+      "tsType": "(index: number) => void",
+      "description": "Called with the next index when the slide changes."
+    },
+    "loop": {
+      "type": "boolean",
+      "default": true,
+      "description": "Wraps from the last slide to the first, and from the first to the last. Off, Previous is disabled on the first slide and Next on the last."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "{ previous?: string; next?: string; indicators?: string; slide?: (current: number, total: number) => string; indicator?: (current: number) => string }",
+      "description": "Words for the buttons and the slide names. Defaults: Previous slide, Next slide, Slides, 2 of 4, Show slide 2."
+    }
+  },
+  "slots": {
+    "slides": {
+      "description": "One node per slide, in order. Each is shown on its own.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "disabled",
+    "current"
+  ],
+  "tokens": {
+    "base": {
+      "viewport": {
+        "border-radius": "radius-container"
+      },
+      "track": {
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-enter"
+      },
+      "step": {
+        "height": "size-element-md",
+        "width": "size-element-md",
+        "border-radius": "radius-full",
+        "background-color": "color-background-material-thin",
+        "color": "color-icon-primary",
+        "box-shadow": "shadow-med",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      },
+      "pill": {
+        "background-color": "color-background-material-thin",
+        "border-radius": "radius-full",
+        "padding-inline": "spacing-sm",
+        "padding-block": "spacing-xs",
+        "box-shadow": "shadow-med"
+      },
+      "dot": {
+        "border-radius": "radius-full"
+      },
+      "icon": {
+        "color": "color-text-tertiary"
+      }
+    },
+    "states": {
+      "hover": {
+        "step": {
+          "overlay": "color-overlay-hover"
+        },
+        "icon": {
+          "color": "color-icon-primary"
+        }
+      },
+      "pressed": {
+        "step": {
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
+        }
+      },
+      "focus-visible": {
+        "step": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        },
+        "dot": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "step": {
+          "background-color": "color-background-disabled",
+          "color": "color-icon-disabled"
+        }
+      },
+      "current": {
+        "icon": {
+          "color": "color-icon-primary"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Name the region with label, in the reader's language.",
+      "Keep the sequence short, about three to eight slides.",
+      "Give each slide the same frame, such as one ratio, so the page does not jump."
+    ],
+    "dont": [
+      "Don't use it for the steps of a flow.",
+      "Don't put another carousel inside a slide.",
+      "Don't autoplay. The reader moves the slides."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Places",
+      "description": "Previous, next and a dot for each photo, on a glass pill.",
+      "code": "<Carousel label=\"Places\" className=\"w-full\">\n  <Image src={places.coast.src} alt={places.coast.alt} ratio=\"16 / 9\" className=\"w-full\" />\n  <Image src={places.ridge.src} alt={places.ridge.alt} ratio=\"16 / 9\" className=\"w-full\" />\n  <Image src={places.lake.src} alt={places.lake.alt} ratio=\"16 / 9\" className=\"w-full\" />\n  <Image src={places.cabin.src} alt={places.cabin.alt} ratio=\"16 / 9\" className=\"w-full\" />\n</Carousel>"
+    },
+    {
+      "title": "Stops at the ends",
+      "description": "With loop off, Previous is disabled on the first photo and Next on the last.",
+      "code": "<Carousel label=\"Places\" loop={false} className=\"w-full\">\n  <Image src={places.coast.src} alt={places.coast.alt} ratio=\"16 / 9\" className=\"w-full\" />\n  <Image src={places.ridge.src} alt={places.ridge.alt} ratio=\"16 / 9\" className=\"w-full\" />\n  <Image src={places.lake.src} alt={places.lake.alt} ratio=\"16 / 9\" className=\"w-full\" />\n</Carousel>"
+    }
+  ]
+}

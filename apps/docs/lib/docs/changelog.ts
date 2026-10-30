@@ -13,7 +13,9 @@ const en = {
     title: `Since ${CLI_VERSION}`,
     text: "On the site and registry, not yet in the published CLI. Install these components from the registry, as shown in [Troubleshooting](/docs/troubleshooting).",
     none: "Nothing yet: every component on the site is in the published CLI.",
-    rows: [] as string[][],
+    rows: [
+      ["2026-10-30", `New ${link("Carousel", "carousel")}: one slide at a time, with previous and next buttons and a dot for each slide on a glass pill.`],
+    ],
   },
   history: {
     title: "Site updates",
@@ -52,7 +54,9 @@ const vi: typeof en = {
     title: `Kể từ ${CLI_VERSION}`,
     text: "Đã có trên site và registry, chưa có trong bản CLI đã phát hành. Cài các component này qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting).",
     none: "Chưa có gì: mọi component trên site đều đã có trong bản CLI đã phát hành.",
-    rows: [],
+    rows: [
+      ["2026-10-30", `Thêm ${link("Carousel", "carousel")}: một slide mỗi lần, với nút trước và sau, và một chấm cho mỗi slide trên viên kính.`],
+    ],
   },
   history: {
     title: "Cập nhật site",

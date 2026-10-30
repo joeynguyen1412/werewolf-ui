@@ -15,6 +15,7 @@ import buttonSpec from "@/specs/button.spec.json"
 import buttonGroupSpec from "@/specs/button-group.spec.json"
 import calendarSpec from "@/specs/calendar.spec.json"
 import cardSpec from "@/specs/card.spec.json"
+import carouselSpec from "@/specs/carousel.spec.json"
 import chartSpec from "@/specs/chart.spec.json"
 import checklistSpec from "@/specs/checklist.spec.json"
 import checkboxSpec from "@/specs/checkbox.spec.json"
@@ -94,6 +95,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   "button-group": buttonGroupSpec as ComponentSpec,
   calendar: calendarSpec as ComponentSpec,
   card: cardSpec as ComponentSpec,
+  carousel: carouselSpec as ComponentSpec,
   checklist: checklistSpec as ComponentSpec,
   chart: chartSpec as ComponentSpec,
   checkbox: checkboxSpec as ComponentSpec,
