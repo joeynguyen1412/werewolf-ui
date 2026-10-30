@@ -229,3 +229,26 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: clip;
 }
+
+/* The homepage hero's backdrop (Joey, 2026-10-30). The light falls from above the middle of the panel and the panel
+   darkens toward its edges; the blueprint grid shows where the light is and fades out before the fan of blocks. */
+[data-slot="hero-spotlight"] {
+  background-image: radial-gradient(
+    ellipse 55% 85% at 50% -12%,
+    var(--color-background-raised) 0%,
+    var(--color-background-surface) 55%,
+    var(--color-background-sunken) 100%
+  );
+}
+
+[data-slot="hero-grid"] {
+  --grid-mask: radial-gradient(ellipse 60% 75% at 50% 0%, black 0%, 55%, transparent 100%);
+  -webkit-mask-image: var(--grid-mask);
+  mask-image: var(--grid-mask);
+}
+
+@media (forced-colors: active) {
+  [data-slot="hero-backdrop"] {
+    display: none;
+  }
+}

@@ -82,7 +82,7 @@ export function HomePage({
     <main className="flex flex-col pl-safe-left pr-safe-right">
       <ProEffects enabled={proZone} stylesheet={false} motion />
       <SmoothScroll />
-      <HomeScene lang={lang} copy={c} proZone={proZone} />
+      <HomeScene lang={lang} copy={c} />
 
       {worksWithEnabled() && <p className="px-md py-lg text-center text-sm text-text-secondary">{c.worksWith}</p>}
 

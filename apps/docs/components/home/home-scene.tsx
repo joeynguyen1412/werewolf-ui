@@ -56,7 +56,11 @@ const BENTO_AREA: Record<(typeof DASHBOARD_BLOCKS)[number], string> = {
   orders: "md:[grid-area:orders]",
   activity: "md:[grid-area:activity]",
 }
-const FAN_ANGLE = 9.6
+// A gentle arc (Joey, 2026-10-30): small turns on a wide circle, a short gap under the actions.
+const FAN_ANGLE = 4.8
+const FAN_GAP = 40
+/** How far a fan card rises under the pointer, in px (the 16px spacing-lg step). */
+const HOVER_LIFT = 16
 
 type Rect = { x: number; y: number; w: number; h: number }
 type Pose = Rect & { r: number; k: number }
@@ -102,7 +106,7 @@ function usePinned() {
   )
 }
 
-export function HomeScene({ lang, copy, proZone = false }: { lang: Lang; copy: HomeCopy; proZone?: boolean }) {
+export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const pinned = usePinned()
   const [ready, setReady] = React.useState(false)
   const [split, setSplit] = React.useState(50)
@@ -126,6 +130,21 @@ export function HomeScene({ lang, copy, proZone = false }: { lang: Lang; copy: H
   const geometry = React.useRef<Geometry | null>(null)
   const splitRef = React.useRef(50)
   const interactiveRef = React.useRef(false)
+  // The fan card under the pointer, and whether the blocks are still fanned out (hover only applies then).
+  const hoverRef = React.useRef(-1)
+  const fannedRef = React.useRef(true)
+
+  /** Raises one fan card above the others (Joey, 2026-10-30); -1 lets them all rest. */
+  const setHover = React.useCallback((index: number) => {
+    if (index === hoverRef.current) return
+    hoverRef.current = index
+    blocks.current.forEach((block, i) => {
+      if (!block) return
+      block.style.zIndex = i === index ? "2" : "1"
+      if (i === index) block.dataset.hover = ""
+      else delete block.dataset.hover
+    })
+  }, [])
 
   const render = React.useCallback(() => {
     const g = geometry.current
@@ -178,6 +197,8 @@ export function HomeScene({ lang, copy, proZone = false }: { lang: Lang; copy: H
         `translate3d(${p.x + hw}px, ${p.y + hh}px, 0) rotate(${p.r}deg) translate(${-hw}px, ${-hh}px) scale(${p.k})`
       block.dataset.phase = t2 > 0 ? "dash" : t1 === 0 ? "fan" : t1 < 1 ? "fly" : "rest"
     })
+    fannedRef.current = fly === 0
+    if (!fannedRef.current) setHover(-1)
 
     // 4. The comparison: the title arrives, then the default AI screen slides in from the left to the middle.
     const title = progress(v, [STEPS.compare[0] + 0.2, STEPS.compare[1]])
@@ -214,8 +235,8 @@ export function HomeScene({ lang, copy, proZone = false }: { lang: Lang; copy: H
     const zone = rel(fanZone.current)
     const w = clamp(zone.w * 0.2, 180, 300)
     const h = w * 0.7
-    const radius = zone.w * 0.9
-    const middle = zone.y + h / 2 + 8 + radius * Math.cos((FAN_ANGLE / 2) * (Math.PI / 180))
+    const radius = zone.w * 1.75
+    const middle = zone.y + h / 2 + FAN_GAP + radius * Math.cos((FAN_ANGLE / 2) * (Math.PI / 180))
     const fan = DASHBOARD_BLOCKS.map((_, index) => {
       const angle = (index - (DASHBOARD_BLOCKS.length - 1) / 2) * FAN_ANGLE
       const rad = (angle * Math.PI) / 180
@@ -303,6 +324,29 @@ export function HomeScene({ lang, copy, proZone = false }: { lang: Lang; copy: H
     }
   }, [pinned, measure, render])
 
+  // The bento is inert, so the cards never get the pointer themselves: find the card under it by turning the pointer
+  // into each card's own frame. The raised card is checked first, then the cards from the top of the stack down.
+  const onPointerMove = (event: React.PointerEvent) => {
+    const g = geometry.current
+    const box = stage.current?.getBoundingClientRect()
+    if (!g || !box || !fannedRef.current || event.pointerType === "touch") return
+    const px = event.clientX - box.left
+    const py = event.clientY - box.top
+    const order = g.fan.map((_, i) => g.fan.length - 1 - i)
+    if (hoverRef.current >= 0) order.unshift(hoverRef.current)
+    const hit = order.find((i) => {
+      const p = g.fan[i]
+      const lift = i === hoverRef.current ? HOVER_LIFT : 0
+      const dx = px - (p.x + p.w / 2)
+      const dy = py - (p.y + p.h / 2 - lift)
+      const rad = (-p.r * Math.PI) / 180
+      const lx = dx * Math.cos(rad) - dy * Math.sin(rad)
+      const ly = dx * Math.sin(rad) + dy * Math.cos(rad)
+      return Math.abs(lx) <= p.w / 2 && Math.abs(ly) <= p.h / 2
+    })
+    setHover(hit ?? -1)
+  }
+
   const moveTo = (clientX: number) => {
     const g = geometry.current
     const box = stage.current?.getBoundingClientRect()
@@ -335,13 +379,14 @@ export function HomeScene({ lang, copy, proZone = false }: { lang: Lang; copy: H
       >
         <div
           ref={stage}
+          onPointerMove={pinned ? onPointerMove : undefined}
+          onPointerLeave={pinned ? () => setHover(-1) : undefined}
           className="relative pin:sticky pin:top-(--site-header-height) pin:h-[calc(100dvh-var(--site-header-height,0px))] pin:overflow-clip"
         >
           <div ref={hero} className="pin:absolute pin:inset-0 pin:will-change-transform">
             <Hero
               lang={lang}
               copy={copy}
-              floor={proZone}
               fan={<div ref={fanZone} aria-hidden="true" className="hidden min-h-0 flex-1 pin:block" />}
             />
           </div>
@@ -399,8 +444,9 @@ export function HomeScene({ lang, copy, proZone = false }: { lang: Lang; copy: H
                       className={cn(
                         "size-full rounded-container",
                         "pin:invisible pin:absolute pin:top-0 pin:left-0 pin:origin-top-left pin:will-change-transform pin:group-data-ready/scene:visible",
-                        "pin:transition-shadow pin:duration-medium pin:ease-standard",
+                        "pin:transition-[box-shadow,translate] pin:duration-medium pin:ease-standard",
                         "pin:data-[phase=fan]:shadow-med pin:data-[phase=fly]:shadow-high pin:data-[phase=rest]:shadow-low",
+                        "pin:data-hover:-translate-y-(--spacing-lg) pin:data-hover:shadow-high",
                       )}
                     >
                       <div

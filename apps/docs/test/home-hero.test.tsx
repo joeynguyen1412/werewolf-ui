@@ -39,20 +39,24 @@ describe("hero", () => {
     expect(box[0]).not.toContain("italic")
   })
 
-  test("the hero is one inset, rounded panel carrying the aurora and grain, with the text centered", () => {
+  test("the hero is one inset, rounded panel with grain and no aurora, with the text centered", () => {
     expect(html).toMatch(/<section[^>]*class="p-sm md:p-lg lg:p-xl/)
-    expect(html).toMatch(/<div data-slot="hero-panel" data-aurora="" data-grain=""[^>]*class="[^"]*rounded-page/)
+    expect(html).toMatch(/<div data-slot="hero-panel" data-grain=""[^>]*class="[^"]*rounded-page/)
+    expect(html).not.toContain("aurora")
     expect(html).toMatch(/data-slot="hero-panel"[^>]*lg:min-h-\[calc\(100dvh-/)
     expect(html).toMatch(/data-slot="hero-content"[^>]*class="[^"]*items-center[^"]*text-center/)
     expect(html).toMatch(/<h1[^>]*class="[^"]*font-display[^"]*text-display-1/)
   })
 
-  test("the aurora floor is only added with the Pro zone", () => {
-    const inner = (h: string) => h.match(/data-slot="hero-content" class="([^"]*)"/)![1]
-    expect(inner(html)).toContain("pb-4xl")
-    expect(inner(renderToStaticMarkup(<Hero lang="en" copy={homeCopy("en")} floor />))).toContain(
-      "pb-[calc(var(--spacing-5xl)*2)]",
-    )
+  test("a light from above and a neutral blueprint grid sit behind the text, decorative only", () => {
+    const backdrop = html.match(/<div data-slot="hero-backdrop" aria-hidden="true"[\s\S]*?<\/svg><\/div>/)![0]
+    expect(backdrop).toContain('data-slot="hero-spotlight"')
+    expect(backdrop).toContain('fill="url(#hero-blueprint)"')
+    // Fine lines and a cross at each crossing, in border tokens only.
+    expect(backdrop).toContain('stroke="var(--color-border)"')
+    expect(backdrop).toContain('stroke="var(--color-border-strong)"')
+    expect(backdrop).not.toMatch(/#[0-9a-f]{3,8}"|rgb\(/i)
+    expect(html.indexOf("hero-backdrop")).toBeLessThan(html.indexOf("hero-content"))
   })
 
   test("Vietnamese hero keeps the comma after the phrase on the phrase's line", () => {

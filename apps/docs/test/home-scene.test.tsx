@@ -51,6 +51,18 @@ describe("home scene", () => {
     )
   })
 
+  test("a fan card rises above the others under the pointer", () => {
+    const html = scene()
+    expect(html).toContain("pin:data-hover:-translate-y-(--spacing-lg)")
+    expect(html).toContain("pin:data-hover:shadow-high")
+  })
+
+  test("the dashboard sits in the site's layout: content in one floating panel on the gray canvas", () => {
+    const html = scene()
+    expect(html).toMatch(/data-slot="dashboard-shell"[^>]*class="[^"]*bg-background-sunken/)
+    expect(html).toMatch(/data-slot="dashboard-panel" class="[^"]*rounded-page[^"]*bg-background-page[^"]*shadow-low/)
+  })
+
   test("the dashboard copy is complete in both languages and holds no prices", () => {
     for (const lang of locales) {
       const d = homeCopy(lang).dashboard

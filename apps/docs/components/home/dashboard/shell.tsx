@@ -28,8 +28,9 @@ export const DASHBOARD_GRID: React.CSSProperties = {
 export const gridArea = (id: DashboardBlockId): React.CSSProperties => ({ gridArea: id })
 
 /**
- * The app frame around the six blocks: a sidebar with the workspace and its pages, and a top bar with the page
- * title, search and the one primary action. Decorative: the homepage draws it as a picture of a screen.
+ * The app frame around the six blocks, in the site's own layout (Joey, 2026-10-30): the sidebar and the top bar sit
+ * on the gray canvas, and the page content floats on it as one rounded panel, inset from the right and bottom edges.
+ * Decorative: the homepage draws it as a picture of a screen.
  */
 export function DashboardShell({
   copy,
@@ -50,11 +51,11 @@ export function DashboardShell({
       data-slot="dashboard-shell"
       style={style}
       className={cn(
-        "flex overflow-clip rounded-page border border-border bg-background-page text-text-primary",
+        "flex overflow-clip rounded-page border border-border bg-background-sunken text-text-primary",
         className,
       )}
     >
-      <nav className="flex w-56 shrink-0 flex-col gap-2xs border-e border-border p-md">
+      <nav className="flex w-56 shrink-0 flex-col gap-2xs p-md">
         <div className="mb-md flex items-center gap-sm px-sm py-xs">
           <span className="flex size-6 items-center justify-center rounded-item bg-accent text-xs font-medium text-text-on-accent">
             {copy.workspace.charAt(0)}
@@ -78,7 +79,7 @@ export function DashboardShell({
         })}
       </nav>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex h-14 shrink-0 items-center gap-md border-b border-border px-xl">
+        <div className="flex h-14 shrink-0 items-center gap-md ps-sm pe-xl">
           <span className="flex-1 truncate text-md font-medium">{copy.nav[0]}</span>
           <span className="flex h-element-sm w-56 items-center gap-sm rounded-element border border-border bg-background-surface px-sm text-sm text-text-tertiary">
             <IconSearch size={16} aria-hidden="true" className="text-icon-secondary" />
@@ -90,7 +91,12 @@ export function DashboardShell({
           </Button>
           <Avatar size="sm" alt="" name="Sam Rivera" />
         </div>
-        {children}
+        <div
+          data-slot="dashboard-panel"
+          className="me-sm mb-sm flex min-h-0 flex-1 flex-col rounded-page border border-border bg-background-page shadow-low [--ring-offset-color:var(--color-background-page)]"
+        >
+          {children}
+        </div>
       </div>
     </div>
   )

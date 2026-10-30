@@ -32,19 +32,38 @@ function Selection({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * The hero is one raised panel inset from the viewport and filling the first screen under the header. The claim,
- * one sentence and the two actions sit centered at the top; below them the six dashboard blocks fan out (drawn by the
- * home scene, which gives this panel the `fan` slot to measure). With the Pro zone the aurora draws inside the panel.
+ * The hero's backdrop (Joey, 2026-10-30): a light from above on the panel and a blueprint grid under it, fine lines
+ * with a cross at every crossing, lit where the light falls and fading out below. Neutral token colors, no aurora.
+ */
+function Blueprint() {
+  return (
+    <div data-slot="hero-backdrop" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      <div data-slot="hero-spotlight" className="absolute inset-0" />
+      <svg data-slot="hero-grid" className="absolute inset-0 size-full">
+        <defs>
+          <pattern id="hero-blueprint" width="32" height="32" x="50%" patternUnits="userSpaceOnUse">
+            <path d="M16 0V32M0 16H32" fill="none" stroke="var(--color-border)" strokeWidth="1" />
+            <path d="M16 11V21M11 16H21" fill="none" stroke="var(--color-border-strong)" strokeWidth="1" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#hero-blueprint)" />
+      </svg>
+    </div>
+  )
+}
+
+/**
+ * The hero is one raised panel inset from the viewport and filling the first screen under the header, over the
+ * blueprint backdrop. The claim, one sentence and the two actions sit centered at the top; below them the six
+ * dashboard blocks fan out (drawn by the home scene, which gives this panel the `fan` slot to measure).
  */
 export function Hero({
   lang,
   copy,
-  floor = false,
   fan,
 }: {
   lang: Lang
   copy: HomeCopy
-  floor?: boolean
   /** The empty area under the actions where the scene lays out the fan of blocks. */
   fan?: React.ReactNode
 }) {
@@ -53,17 +72,15 @@ export function Hero({
     <section aria-labelledby="hero-title" className="p-sm md:p-lg lg:p-xl pin:h-full">
       <div
         data-slot="hero-panel"
-        data-aurora=""
         data-grain=""
-        data-effect-palette="aurora"
         className="relative isolate flex flex-col overflow-clip rounded-page border border-border bg-background-surface shadow-low lg:min-h-[calc(100dvh-var(--site-header-height,0px)-var(--spacing-xl)*2)] pin:h-full pin:min-h-0"
       >
+        <Blueprint />
         <div
           data-slot="hero-content"
           className={cn(
             "relative mx-auto flex w-full max-w-4xl flex-col items-center gap-xl px-lg pt-4xl text-center md:px-2xl",
-            floor ? "pb-[calc(var(--spacing-5xl)*2)]" : "pb-4xl",
-            "my-auto pin:my-0 pin:pb-xl",
+            "my-auto pb-4xl pin:my-0 pin:pb-xl",
           )}
         >
           <h1 id="hero-title" style={step(0)} className={cn("font-display text-display-1 text-balance", LOAD_REVEAL_ITEM)}>
