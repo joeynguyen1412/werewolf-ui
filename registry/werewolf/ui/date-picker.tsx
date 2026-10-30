@@ -17,7 +17,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // Token bindings mirror components/date-picker.spec.json. A field-looking trigger that opens a Calendar in a Popover.
 // The trigger has the same field look as Input md: raised fill, light edge, input font size.
 const datePickerTriggerClassName = [
-  "inline-flex w-full min-w-0 items-center justify-start gap-sm",
+  "inline-flex w-96 max-w-full min-w-0 items-center justify-start gap-sm",
   "h-element-md rounded-element border border-border-strong bg-background-raised shadow-low px-md",
   "font-sans text-input text-text-primary",
   "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",

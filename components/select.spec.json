@@ -326,12 +326,12 @@
     },
     {
       "title": "Leading icon",
-      "code": "<div className=\"w-full max-w-xs\">\n  <Select defaultValue=\"en\">\n    <SelectTrigger aria-label=\"Language\" leadingIcon={<IconWorld size={16} />}>\n      <SelectValue />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"en\">English</SelectItem>\n      <SelectItem value=\"vi\">Tiếng Việt</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
+      "code": "<div className=\"w-full max-w-sm\">\n  <Select defaultValue=\"en\">\n    <SelectTrigger aria-label=\"Language\" leadingIcon={<IconWorld size={16} />}>\n      <SelectValue />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"en\">English</SelectItem>\n      <SelectItem value=\"vi\">Tiếng Việt</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
     },
     {
       "title": "Popper position",
       "description": "The list opens below the trigger like a menu instead of over it.",
-      "code": "<div className=\"w-full max-w-xs\">\n  <Select>\n    <SelectTrigger aria-label=\"Sort\">\n      <SelectValue placeholder=\"Sort by\" />\n    </SelectTrigger>\n    <SelectContent position=\"popper\" side=\"bottom\" align=\"start\" sideOffset={4}>\n      <SelectItem value=\"newest\">Newest</SelectItem>\n      <SelectItem value=\"oldest\">Oldest</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
+      "code": "<div className=\"w-full max-w-sm\">\n  <Select>\n    <SelectTrigger aria-label=\"Sort\">\n      <SelectValue placeholder=\"Sort by\" />\n    </SelectTrigger>\n    <SelectContent position=\"popper\" side=\"bottom\" align=\"start\" sideOffset={4}>\n      <SelectItem value=\"newest\">Newest</SelectItem>\n      <SelectItem value=\"oldest\">Oldest</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
     }
   ]
 }

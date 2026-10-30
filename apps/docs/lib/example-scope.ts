@@ -98,6 +98,7 @@ import { EMOJI_CATEGORIES } from "@/registry/werewolf/lib/emoji-data"
 import { MessageList } from "@/registry/werewolf/ui/message-list"
 import { Calendar } from "@/registry/werewolf/ui/calendar"
 import { DatePicker } from "@/registry/werewolf/ui/date-picker"
+import { TimePicker } from "@/registry/werewolf/ui/time-picker"
 import { DataTrend } from "@/registry/werewolf/ui/data-trend"
 import { Chart } from "@/registry/werewolf/ui/chart"
 import { chartSamples } from "@/lib/chart-samples"
@@ -146,6 +147,7 @@ import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@
 import { FilterBar, FilterBarSearch } from "@/registry/werewolf/ui/filter-bar"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/registry/werewolf/ui/hover-card"
 import { Input, InputGroup, InputGroupAddon, InputGroupButton } from "@/registry/werewolf/ui/input"
+import { Counter } from "@/registry/werewolf/ui/counter"
 import { NumberInput } from "@/registry/werewolf/ui/number-input"
 import { OtpInput } from "@/registry/werewolf/ui/otp-input"
 import { Label } from "@/registry/werewolf/ui/label"
@@ -288,6 +290,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   BottomNavItem: { component: BottomNavItem, from: ui("bottom-nav") },
   Calendar: { component: Calendar, from: ui("calendar") },
   DatePicker: { component: DatePicker, from: ui("date-picker") },
+  TimePicker: { component: TimePicker, from: ui("time-picker") },
   Button: { component: Button, from: ui("button") },
   ButtonGroup: { component: ButtonGroup, from: ui("button-group") },
   ButtonGroupSeparator: { component: ButtonGroupSeparator, from: ui("button-group") },
@@ -364,6 +367,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   InputGroupButton: { component: InputGroupButton, from: ui("input") },
   FilterBar: { component: FilterBar, from: ui("filter-bar") },
   FilterBarSearch: { component: FilterBarSearch, from: ui("filter-bar") },
+  Counter: { component: Counter, from: ui("counter") },
   NumberInput: { component: NumberInput, from: ui("number-input") },
   OtpInput: { component: OtpInput, from: ui("otp-input") },
   Label: { component: Label, from: ui("label") },

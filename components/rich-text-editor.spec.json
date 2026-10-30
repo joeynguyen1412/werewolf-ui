@@ -238,32 +238,32 @@
     {
       "title": "Description",
       "description": "A labeled field in a form, with the default toolbar.",
-      "code": "<Field>\n  <FieldLabel>Description</FieldLabel>\n  <FieldControl>\n    <RichTextEditor placeholder=\"What is this project about?\" defaultValue=\"<p>Werewolf is a design system for <strong>vibe coders</strong>.</p>\" />\n  </FieldControl>\n  <FieldDescription>Markdown shortcuts work too: # for a heading, - for a list.</FieldDescription>\n</Field>"
+      "code": "<Field className=\"w-full max-w-lg\">\n  <FieldLabel>Description</FieldLabel>\n  <FieldControl>\n    <RichTextEditor placeholder=\"What is this project about?\" defaultValue=\"<p>Werewolf is a design system for <strong>vibe coders</strong>.</p>\" />\n  </FieldControl>\n  <FieldDescription>Markdown shortcuts work too: # for a heading, - for a list.</FieldDescription>\n</Field>"
     },
     {
       "title": "Comment",
       "description": "A small toolbar of marks and a link, two rows tall.",
-      "code": "<RichTextEditor aria-label=\"Comment\" placeholder=\"Leave a comment\" rows={2} toolbar={[\"bold\", \"italic\", \"code\", \"|\", \"link\"]} />"
+      "code": "<RichTextEditor className=\"max-w-lg\" aria-label=\"Comment\" placeholder=\"Leave a comment\" rows={2} toolbar={[\"bold\", \"italic\", \"code\", \"|\", \"link\"]} />"
     },
     {
       "title": "Character limit",
       "description": "maxLength refuses edits past the limit; showCount shows the count at the bottom end.",
-      "code": "<RichTextEditor aria-label=\"Bio\" placeholder=\"A few words about you\" rows={3} maxLength={160} showCount toolbar={[\"bold\", \"italic\", \"|\", \"link\"]} />"
+      "code": "<RichTextEditor className=\"max-w-lg\" aria-label=\"Bio\" placeholder=\"A few words about you\" rows={3} maxLength={160} showCount toolbar={[\"bold\", \"italic\", \"|\", \"link\"]} />"
     },
     {
       "title": "Document",
       "description": "Every heading level, a tall area that scrolls after 12 lines.",
-      "code": "<RichTextEditor aria-label=\"Release notes\" rows={8} maxRows={12} toolbar={[\"bold\", \"italic\", \"underline\", \"strike\", \"code\", \"|\", \"heading1\", \"heading2\", \"heading3\", \"|\", \"bulletList\", \"orderedList\", \"blockquote\", \"codeBlock\", \"|\", \"link\", \"|\", \"undo\", \"redo\"]} defaultValue=\"<h1>Release 1.2</h1><p>Two fixes and one new component.</p><ul><li><p>Faster search</p></li><li><p>Smaller bundle</p></li></ul>\" />"
+      "code": "<RichTextEditor className=\"max-w-lg\" aria-label=\"Release notes\" rows={8} maxRows={12} toolbar={[\"bold\", \"italic\", \"underline\", \"strike\", \"code\", \"|\", \"heading1\", \"heading2\", \"heading3\", \"|\", \"bulletList\", \"orderedList\", \"blockquote\", \"codeBlock\", \"|\", \"link\", \"|\", \"undo\", \"redo\"]} defaultValue=\"<h1>Release 1.2</h1><p>Two fixes and one new component.</p><ul><li><p>Faster search</p></li><li><p>Smaller bundle</p></li></ul>\" />"
     },
     {
       "title": "Invalid",
       "description": "FieldError marks the field invalid and describes it.",
-      "code": "<Field>\n  <FieldLabel>Summary</FieldLabel>\n  <FieldControl>\n    <RichTextEditor rows={3} />\n  </FieldControl>\n  <FieldError>Write a summary before you publish.</FieldError>\n</Field>"
+      "code": "<Field className=\"w-full max-w-lg\">\n  <FieldLabel>Summary</FieldLabel>\n  <FieldControl>\n    <RichTextEditor rows={3} />\n  </FieldControl>\n  <FieldError>Write a summary before you publish.</FieldError>\n</Field>"
     },
     {
       "title": "Read only and disabled",
       "description": "readOnly hides the toolbar and keeps the text readable; disabled dims everything.",
-      "code": "<div className=\"flex flex-col gap-md\">\n  <RichTextEditor aria-label=\"Published note\" readOnly rows={2} defaultValue=\"<p>This note was <strong>published</strong> and can no longer change.</p>\" />\n  <RichTextEditor aria-label=\"Draft\" disabled rows={2} defaultValue=\"<p>Editing is off while the draft syncs.</p>\" />\n</div>"
+      "code": "<div className=\"flex w-full max-w-lg flex-col gap-md\">\n  <RichTextEditor aria-label=\"Published note\" readOnly rows={2} defaultValue=\"<p>This note was <strong>published</strong> and can no longer change.</p>\" />\n  <RichTextEditor aria-label=\"Draft\" disabled rows={2} defaultValue=\"<p>Editing is off while the draft syncs.</p>\" />\n</div>"
     }
   ]
 }

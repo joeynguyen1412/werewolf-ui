@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest"
 import spec from "../../../components/field.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
+import { controlsFor, defaultValues, previewTree } from "@/lib/previews"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { contentsWithout } from "./helpers/dialog-title"
 import {
@@ -243,4 +244,18 @@ describe("Field matches components/field.spec.json", () => {
       }
     })
   }
+
+  test("date and time are field controls", () => {
+    const defaults = defaultValues(controlsFor(fieldSpec))
+    for (const control of ["date", "time"] as const) {
+      const out = renderToStaticMarkup(<>{renderJsx(previewTree(fieldSpec, { ...defaults, control }), { components: scopeComponents })}</>)
+      if (control === "date") {
+        expect(out).toContain('data-slot="date-picker-trigger"')
+        expect(out).toContain("Check-in")
+      } else {
+        expect(out).toContain('data-slot="time-picker-trigger"')
+        expect(out).toContain("Check-in time")
+      }
+    }
+  })
 })

@@ -19,7 +19,7 @@
   "anatomy": {
     "root": "The field: a column with the label above the control, or a grid with the label in the first third beside it.",
     "label": "FieldLabel: a Label that points at the control and follows the field's required and disabled.",
-    "control": "FieldControl: wraps the one control (Input, SelectTrigger) and gives it the id, name, state and descriptions. Adds no element.",
+    "control": "FieldControl: wraps the one control (Input, DatePicker, SelectTrigger) and gives it the id, name, state and descriptions. Adds no element.",
     "description": "FieldDescription: 14px secondary text under the control. Renders only with text.",
     "error": "FieldError: 14px danger text under the control. Renders only with text, and then marks the control invalid."
   },
@@ -63,7 +63,7 @@
       "required": true
     },
     "control": {
-      "description": "FieldControl around one control: Input, or the SelectTrigger of a Select.",
+      "description": "FieldControl around one control: Input, DatePicker, TimePicker, or the SelectTrigger of a Select.",
       "required": true
     },
     "description": {
@@ -111,7 +111,8 @@
       "Use Field for every form control that has a label, so the ids are always linked.",
       "Write the error as what to do: Enter an email like you@example.com.",
       "Stack fields in a column with gap-lg between them.",
-      "Set required, disabled and invalid on Field, not on the label and the control one by one."
+      "Set required, disabled and invalid on Field, not on the label and the control one by one.",
+      "Use DatePicker for a date and TimePicker for a time, each in its own Field."
     ],
     "dont": [
       "Don't put more than one control in a Field; give each its own.",
@@ -142,6 +143,21 @@
     {
       "title": "Disabled",
       "code": "<Field className=\"w-full max-w-sm\" disabled>\n  <FieldLabel>Region</FieldLabel>\n  <FieldControl>\n    <Input defaultValue=\"Europe\" />\n  </FieldControl>\n  <FieldDescription>Set when the workspace was created.</FieldDescription>\n</Field>"
+    },
+    {
+      "title": "Date",
+      "description": "FieldControl wraps DatePicker, so the label focuses the date button.",
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Check-in</FieldLabel>\n  <FieldControl>\n    <DatePicker placeholder=\"Pick a date\" />\n  </FieldControl>\n  <FieldDescription>The night you arrive.</FieldDescription>\n</Field>"
+    },
+    {
+      "title": "Time",
+      "description": "FieldControl wraps TimePicker, so the label focuses the time button.",
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Check-in time</FieldLabel>\n  <FieldControl>\n    <TimePicker placeholder=\"Pick a time\" />\n  </FieldControl>\n  <FieldDescription>Local time at the property.</FieldDescription>\n</Field>"
+    },
+    {
+      "title": "Date and time",
+      "description": "A date and a time are two fields beside each other. Each has its own label.",
+      "code": "<div className=\"flex w-full max-w-lg flex-col gap-lg sm:flex-row\">\n  <Field className=\"w-full\">\n    <FieldLabel>Check-in</FieldLabel>\n    <FieldControl>\n      <DatePicker placeholder=\"Pick a date\" />\n    </FieldControl>\n  </Field>\n  <Field className=\"w-full\">\n    <FieldLabel>Check-in time</FieldLabel>\n    <FieldControl>\n      <TimePicker placeholder=\"Pick a time\" />\n    </FieldControl>\n  </Field>\n</div>"
     }
   ]
 }

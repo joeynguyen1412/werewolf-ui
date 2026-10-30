@@ -39,6 +39,7 @@ const vi: PreviewLabels = {
     captionLayout: { label: "Chỉ tên", dropdown: "Tháng và năm", "dropdown-months": "Tháng", "dropdown-years": "Năm" },
   },
   "date-picker": { weekStartsOn: WEEK_START },
+  field: { control: { text: "Chữ", date: "Ngày", time: "Giờ" } },
   checkbox: {
     checked: { false: "Tắt", true: "Bật", indeterminate: "Hỗn hợp" },
   },

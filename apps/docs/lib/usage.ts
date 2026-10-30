@@ -208,6 +208,17 @@ export const usage: Record<string, Usage> = {
     whenNot: [
       "A whole month on the page when the date is the point of the screen. Use Calendar.",
       "Entering a date as text, such as a birth date the user knows by heart. Use Input.",
+      "Picking a time of day. Use TimePicker.",
+    ],
+  },
+  "time-picker": {
+    when: [
+      "Picking a time of day in a form, with the same field look as DatePicker.",
+      "Limiting the minutes to a step, such as every 15 minutes.",
+    ],
+    whenNot: [
+      "Picking a date or a range of dates. Use DatePicker.",
+      "Typing a time the user already knows. Use Input.",
     ],
   },
   dialog: {
@@ -255,12 +266,24 @@ export const usage: Record<string, Usage> = {
       "A disabled field for a value the user should still read or copy. Use readOnly instead, so the field stays focusable and the value can be copied.",
     ],
   },
+  counter: {
+    when: [
+      "Adjust a small whole-number count, such as guests, seats or items, with a minus and a plus.",
+      "Show the count in a row, only as wide as the count itself.",
+    ],
+    whenNot: [
+      "Enter a formatted amount, such as a price or a weight. Use NumberInput.",
+      "Enter an identifier such as a phone or card number. Use Input.",
+      "Pick a position where the range matters more than the number. Use Slider.",
+    ],
+  },
   "number-input": {
     when: [
-      "Enter or adjust a quantity whose valid steps are known, such as seats, guests or items in a cart.",
+      "Enter or adjust an amount that is typed and shown with locale formatting, such as a price or a weight.",
       "Show a number with locale-aware formatting, such as a currency amount, while keeping it editable.",
     ],
     whenNot: [
+      "A small whole-number count where minus and plus are the control, such as guests or items. Use Counter.",
       "Enter an identifier such as a phone or card number. Use Input with numeric input mode.",
       "Pick a position where the range matters more than the exact number. Use Slider.",
       "Enter free-form text. Use Input.",

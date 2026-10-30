@@ -1,7 +1,7 @@
 // The interactive preview on each component page: controls from the spec's props, a few content
 // controls per component, and a template that turns the current values into one JSX tree. The same
 // tree is rendered and printed, so the code under the preview is always what is on screen.
-import { localizeCode, localizeJsx } from "@/lib/dictionaries/samples"
+import { localizeCode, localizeJsx, sampleText } from "@/lib/dictionaries/samples"
 import type { Lang } from "@/lib/i18n"
 import { responsiveExamples } from "@/lib/responsive-examples"
 import { pickerCopy } from "@/lib/picker-copy"
@@ -80,6 +80,7 @@ export const PREVIEW_LABELS: Record<string, Record<string, Record<string, string
     captionLayout: { label: "Name only", dropdown: "Month and year", "dropdown-months": "Month", "dropdown-years": "Year" },
   },
   "date-picker": { weekStartsOn: WEEK_START },
+  field: { control: { text: "Text", date: "Date", time: "Time" } },
   checkbox: { checked: { false: "Off", true: "On", indeterminate: "Mixed" } },
   combobox: { defaultValue: { [NONE]: "None", ...byValue(FRUITS, fruitValue) } },
   "dropdown-menu": { sideOffset: SIDE_OFFSET },
@@ -291,6 +292,28 @@ const VI_FILE_UPLOAD_LABELS = {
   wrongType: "Loại tệp không được chấp nhận",
   tooMany: "Bạn có thể thêm tối đa {max} tệp",
   rejected: "{name}, {error}",
+}
+
+const FIELD_PRESETS = {
+  text: {
+    label: "Email",
+    description: "We send receipts to this address.",
+    error: "Enter an email like you@example.com.",
+  },
+  date: {
+    label: "Check-in",
+    description: "The night you arrive.",
+    error: "Pick a check-in date.",
+  },
+  time: {
+    label: "Check-in time",
+    description: "Local time at the property.",
+    error: "Enter a time.",
+  },
+} as const
+
+function fieldPresetText(text: string, key: "label" | "description" | "error") {
+  return Object.values(FIELD_PRESETS).some((preset) => preset[key] === text || sampleText(preset[key]) === text)
 }
 
 const TEMPLATES: Record<string, Template> = {
@@ -574,6 +597,20 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  "time-picker": {
+    content: [],
+    propDefaults: { placeholder: "" },
+    build: (spec, v, lang) => [
+      el("TimePicker", {
+        ...propAttrs(spec, v, ["value", "defaultValue", "minuteStep", "hourLabel", "minuteLabel"]),
+        minuteStep: toNumber(v.minuteStep),
+        placeholder: String(v.placeholder ?? "") || "Pick a time",
+        hourLabel: lang === "vi" ? "Giờ" : undefined,
+        minuteLabel: lang === "vi" ? "Phút" : undefined,
+        disabled: v.disabled === true || undefined,
+      }),
+    ],
+  },
   "date-picker": {
     content: [],
     propDefaults: { placeholder: "" },
@@ -588,7 +625,6 @@ const TEMPLATES: Record<string, Template> = {
         locale: lang === "vi" ? { ref: "viLocale" } : undefined,
         rangeStartLabel: v.mode === "range" ? copy.rangeStartLabel : undefined,
         rangeEndLabel: v.mode === "range" ? copy.rangeEndLabel : undefined,
-        className: "max-w-md",
       })]
     },
   },
@@ -652,27 +688,38 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   field: {
-    // Field owns the ids, so the preview sets none: the label, input, description and error link on their own. The
-    // error control adds a FieldError, which marks the input invalid by itself.
+    // Field owns the ids, so the preview sets none: the label, the control, the description and the error link on
+    // their own. control switches the sample between a text field, a date and a time.
     content: [
       text("label", "Email"),
       text("description", "We send receipts to this address."),
+      choice("control", ["text", "date", "time"], "text"),
       toggle("error", false),
       toggle("optional", false),
       toggle("tooltip", false),
     ],
     build: (spec, v) => {
+      const kind = v.control === "date" || v.control === "time" ? v.control : "text"
+      const preset = FIELD_PRESETS[kind]
+      const label = !String(v.label) || fieldPresetText(String(v.label), "label") ? preset.label : String(v.label)
+      const description = String(v.description) && (fieldPresetText(String(v.description), "description") ? preset.description : String(v.description))
       const optional = v.optional === true && v.required !== true
-      const tooltip =
-        v.tooltip === true ? { tooltip: "Receipts and invoices go here.", tooltipLabel: `About ${String(v.label) || "this field"}` } : {}
+      const hint = kind === "text" ? "Receipts and invoices go here." : preset.description
+      const tooltip = v.tooltip === true ? { tooltip: hint, tooltipLabel: `About ${label}` } : {}
+      const control =
+        kind === "date"
+          ? el("DatePicker", { placeholder: "Pick a date" })
+          : kind === "time"
+            ? el("TimePicker", { defaultValue: "15:00", placeholder: "Pick a time" })
+            : el("Input", { type: "email", placeholder: "you@example.com" })
       return [
         el(
           "Field",
-          { ...propAttrs(spec, v), className: "w-full max-w-sm" },
-          el("FieldLabel", { optional: optional || undefined, ...tooltip }, String(v.label) || "Label"),
-          el("FieldControl", {}, el("Input", { type: "email", placeholder: "you@example.com" })),
-          String(v.description) && el("FieldDescription", {}, String(v.description)),
-          v.error === true && el("FieldError", {}, "Enter an email like you@example.com.")
+          { ...propAttrs(spec, v), className: "w-96 max-w-full" },
+          el("FieldLabel", { optional: optional || undefined, ...tooltip }, label),
+          el("FieldControl", {}, control),
+          description && el("FieldDescription", {}, description),
+          v.error === true && el("FieldError", {}, preset.error)
         ),
       ]
     },
@@ -694,7 +741,7 @@ const TEMPLATES: Record<string, Template> = {
       return [
         el(
           "div",
-          { className: "flex w-full max-w-sm flex-col gap-xs" },
+          { className: "flex w-96 max-w-full flex-col gap-xs" },
           el("label", { htmlFor: "preview-input", className: "text-sm text-text-primary" }, String(v.label) || "Label"),
           el("Input", {
             id: "preview-input",
@@ -723,7 +770,7 @@ const TEMPLATES: Record<string, Template> = {
       return [
         el(
           "Field",
-          { className: "w-full max-w-sm", invalid: v.invalid === true },
+          { className: "w-96 max-w-full", invalid: v.invalid === true },
           el("FieldLabel", {}, String(v.label) || (lang === "vi" ? "Số lượng" : "Quantity")),
           el("FieldControl", {}, el("NumberInput", {
             ...propAttrs(spec, v, ["defaultValue", "value", "onValueChange", "invalid", "formatOptions", "name"]),
@@ -735,6 +782,36 @@ const TEMPLATES: Record<string, Template> = {
             "aria-describedby": v.invalid === true ? "preview-number-input-error" : undefined,
           })),
           v.invalid === true && el("FieldError", { id: "preview-number-input-error", dir: "auto" }, lang === "vi" ? "Nhập một số hợp lệ." : "Enter a valid number.")
+        ),
+      ]
+    },
+  },
+  counter: {
+    content: [text("label", "Guests"), text("defaultValue", "2")],
+    replaces: ["defaultValue", "value", "onValueChange"],
+    propDefaults: { max: "8" },
+    build: (spec, v, lang) => {
+      const count = (value: AttrValue | undefined) => {
+        if (value === undefined || value === "") return undefined
+        const number = Number(value)
+        return Number.isNaN(number) ? undefined : number
+      }
+      return [
+        el(
+          "Field",
+          { className: "w-full max-w-sm", disabled: v.disabled === true || undefined, invalid: v.invalid === true || undefined },
+          el("FieldLabel", {}, String(v.label) || (lang === "vi" ? "Khách" : "Guests")),
+          el("FieldControl", {}, el("Counter", {
+            ...propAttrs(spec, v, ["defaultValue", "value", "onValueChange", "invalid", "disabled", "name", "min", "max", "step"]),
+            min: count(v.min),
+            max: count(v.max),
+            step: count(v.step),
+            defaultValue: count(v.defaultValue) ?? 0,
+            invalid: v.invalid === true || undefined,
+            disabled: v.disabled === true || undefined,
+          })),
+          el("FieldDescription", {}, "How many people are staying."),
+          v.invalid === true && el("FieldError", {}, "Enter a number from 1 to 8.")
         ),
       ]
     },
@@ -780,7 +857,7 @@ const TEMPLATES: Record<string, Template> = {
       return [
         el(
           "div",
-          { className: "flex w-full max-w-sm flex-col gap-xs" },
+          { className: "flex w-96 max-w-full flex-col gap-xs" },
           el("Label", { htmlFor: htmlFor ?? "preview-label", ...attrs }, String(v.label) || "Label"),
           el("Input", { id: "preview-label", required: attrs.required, disabled: attrs.disabled })
         ),
@@ -946,7 +1023,7 @@ const TEMPLATES: Record<string, Template> = {
       return [
         el(
           "div",
-          { className: "flex w-full max-w-sm flex-col gap-xs" },
+          { className: "flex w-96 max-w-full flex-col gap-xs" },
           el("label", { htmlFor: "preview-select", className: "text-sm text-text-primary" }, String(v.label) || "Label"),
           el(
             "Select",
@@ -1022,7 +1099,7 @@ const TEMPLATES: Record<string, Template> = {
       return [
         el(
           "Field",
-          { className: "w-full max-w-sm" },
+          { className: "w-96 max-w-full" },
           el("FieldLabel", {}, String(v.label) || "Label"),
           el(
             "FieldControl",
@@ -1218,6 +1295,7 @@ const TEMPLATES: Record<string, Template> = {
       const vi = lang === "vi"
       return [el("FileUpload", {
         ...propAttrs(spec, v, ["labels", "error"]),
+        className: "w-[32rem] max-w-full",
         ...(vi ? { labels: { ...VI_FILE_UPLOAD_LABELS } } : {}),
         ...(v.invalid === true ? { error: vi ? "Thêm ít nhất một tệp" : "Add at least one file" } : {}),
         ...(v.limits === true ? { hint: vi ? "PNG, JPG hoặc PDF, tối đa 25 MB" : "PNG, JPG or PDF, up to 25 MB" } : {}),
@@ -1678,7 +1756,7 @@ const TEMPLATES: Record<string, Template> = {
       return [
         el(
           "Field",
-          { className: "w-full max-w-md" },
+          { className: "w-96 max-w-full" },
           el("FieldLabel", {}, String(v.label) || "Label"),
           el("FieldControl", {}, el("Tokenizer", { ...attrs, max: toNumber(max), defaultValue: values.length ? values : undefined })),
           el("FieldDescription", {}, "Press Enter or a comma after each address.")
@@ -1698,7 +1776,7 @@ const TEMPLATES: Record<string, Template> = {
       return [
         el(
           "Field",
-          { className: "w-full max-w-lg" },
+          { className: "w-[32rem] max-w-full" },
           el("FieldLabel", {}, String(v.label) || "Label"),
           el(
             "FieldControl",
@@ -1732,7 +1810,7 @@ const TEMPLATES: Record<string, Template> = {
       return [
         el(
           "Field",
-          { className: "w-full max-w-md" },
+          { className: "w-96 max-w-full" },
           el("FieldLabel", {}, String(v.label) || "Label"),
           el("FieldControl", {}, el("Textarea", { ...attrs, rows: lines, placeholder: String(v.placeholder) || undefined })),
           v.error === true
@@ -1834,8 +1912,10 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   checkbox: new Set(["name", "value", "required"]),
   "color-picker": new Set(["value", "open", "defaultOpen", "name", "align", "showHexField", "areaLabel", "hueLabel", "saturationLabel", "brightnessLabel", "hexLabel", "hexPlaceholder", "hexError", "title"]),
   "date-picker": new Set(["value", "defaultValue", "minDate", "maxDate", "locale", "weekStartsOn", "rangeStartLabel", "rangeEndLabel", "modal", "captionLayout"]),
+  "time-picker": new Set(["value", "defaultValue", "name", "modal", "hourLabel", "minuteLabel"]),
   dialog: new Set(["modal"]),
   "dropdown-menu": new Set(["modal", "loop", "asChild"]),
+  counter: new Set(["name", "required", "decrementLabel", "incrementLabel", "value", "onValueChange"]),
   field: new Set(["id", "name"]),
   input: new Set(["readOnly"]),
   popover: new Set(["modal"]),

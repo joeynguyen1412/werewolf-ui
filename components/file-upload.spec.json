@@ -310,31 +310,31 @@
     {
       "title": "Images",
       "description": "accept and maxSize turn down other files with a reason, and hint says the rules up front.",
-      "code": "<FileUpload multiple accept=\"image/*\" maxSize={5000000} hint=\"PNG, JPG or GIF, up to 5 MB\" onFilesAdd={uploadFiles} />"
+      "code": "<FileUpload className=\"max-w-lg\" multiple accept=\"image/*\" maxSize={5000000} hint=\"PNG, JPG or GIF, up to 5 MB\" onFilesAdd={uploadFiles} />"
     },
     {
       "title": "Upload progress",
       "description": "Each file shows its progress, an uploaded mark, or its error with a retry button.",
-      "code": "<FileUpload multiple defaultValue={sampleUploads} onRetry={retryUpload} hint=\"Up to 25 MB each\" />"
+      "code": "<FileUpload className=\"max-w-lg\" multiple defaultValue={sampleUploads} onRetry={retryUpload} hint=\"Up to 25 MB each\" />"
     },
     {
       "title": "With a label",
       "description": "Name the field with Label and inputId. maxFiles 1 keeps one file.",
-      "code": "<div className=\"flex w-full flex-col gap-xs\"><Label htmlFor=\"resume\">Resume</Label><FileUpload inputId=\"resume\" accept=\".pdf,.doc,.docx\" maxFiles={1} hint=\"PDF or Word, up to 10 MB\" maxSize={10000000} /></div>"
+      "code": "<div className=\"flex w-full max-w-lg flex-col gap-xs\"><Label htmlFor=\"resume\">Resume</Label><FileUpload inputId=\"resume\" accept=\".pdf,.doc,.docx\" maxFiles={1} hint=\"PDF or Word, up to 10 MB\" maxSize={10000000} /></div>"
     },
     {
       "title": "Invalid",
       "description": "invalid turns the edge to danger, and error says why under the dropzone.",
-      "code": "<FileUpload invalid error=\"Add at least one receipt\" hint=\"PDF or image\" accept=\"application/pdf,image/*\" />"
+      "code": "<FileUpload className=\"max-w-lg\" invalid error=\"Add at least one receipt\" hint=\"PDF or image\" accept=\"application/pdf,image/*\" />"
     },
     {
       "title": "Disabled",
-      "code": "<FileUpload disabled hint=\"Uploads open after the review\" />"
+      "code": "<FileUpload className=\"max-w-lg\" disabled hint=\"Uploads open after the review\" />"
     },
     {
       "title": "In a side panel",
       "description": "size sm keeps the dropzone short.",
-      "code": "<FileUpload size=\"sm\" multiple defaultValue={sampleUploadsDone} hint=\"Up to 25 MB each\" />"
+      "code": "<FileUpload className=\"max-w-lg\" size=\"sm\" multiple defaultValue={sampleUploadsDone} hint=\"Up to 25 MB each\" />"
     }
   ]
 }

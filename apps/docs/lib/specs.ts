@@ -24,7 +24,9 @@ import composerSpec from "@/specs/composer.spec.json"
 import conversationListSpec from "@/specs/conversation-list.spec.json"
 import commandSpec from "@/specs/command.spec.json"
 import contextMenuSpec from "@/specs/context-menu.spec.json"
+import counterSpec from "@/specs/counter.spec.json"
 import datePickerSpec from "@/specs/date-picker.spec.json"
+import timePickerSpec from "@/specs/time-picker.spec.json"
 import dataTrendSpec from "@/specs/data-trend.spec.json"
 import dialogSpec from "@/specs/dialog.spec.json"
 import dropdownMenuSpec from "@/specs/dropdown-menu.spec.json"
@@ -101,7 +103,9 @@ export const SPECS: Record<string, ComponentSpec> = {
   "conversation-list": conversationListSpec as ComponentSpec,
   command: commandSpec as ComponentSpec,
   "context-menu": contextMenuSpec as ComponentSpec,
+  counter: counterSpec as ComponentSpec,
   "date-picker": datePickerSpec as ComponentSpec,
+  "time-picker": timePickerSpec as ComponentSpec,
   "data-trend": dataTrendSpec as ComponentSpec,
   dialog: dialogSpec as ComponentSpec,
   "dropdown-menu": dropdownMenuSpec as ComponentSpec,

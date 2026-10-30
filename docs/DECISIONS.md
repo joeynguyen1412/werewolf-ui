@@ -1639,3 +1639,12 @@ Assigned task: several toasts at once should overlap in a stack and spread out o
 - The docs sidebar and On this page sit above the fade (`z-sticky`), so their first lines stay sharp.
 - Without backdrop blur, under reduced transparency and in forced colors the header stays solid, with no fade.
 - Revised 2026-10-30 (Joey): the fade is on the homepage only; every other page has the header it had before (the thin material with a hard edge, solid canvas on docs pages), and the sidebar and On this page lost their `z-sticky`. The fade was not smooth enough, so it was rebuilt: it reaches `spacing-4xl` past the header, six blur layers (1 to 24px from the blur tokens) overlap in bands so the blur grows evenly toward the top, the bottom band has no blur, and the full thin material tint eases out over the fade (`site-header-fade` in `globals.css`).
+
+## 2026-10-30: Counter and date and time fields (pending review)
+
+- **Counter** is a new registry component: a minus button, the value, and a plus button, only as wide as the count. It is for a small whole-number count such as guests, seats or items. The value is a text spinbutton (never `type="number"`), the buttons are skipped by Tab, and `name` submits the number on a hidden input. Sizes follow `size-element-sm/md/lg/xl`.
+- **NumberInput** stays the formatted numeric field (a price, a weight, locale text such as 1.000 ₫). A guest count is Counter. This replaces the backlog line that said a guest counter is NumberInput.
+- **Field** examples add a date (DatePicker) and a time (TimePicker). A date with a time is the two fields beside each other. The playground can switch the sample between text, date and time.
+- **TimePicker** is a field trigger that opens hours and minutes. The value is `HH:mm` on a 24-hour clock. `minuteStep` is 1, 5, 15 or 30. It depends on the popover registry item. Date and range stay on DatePicker.
+- No new token, seed or dependency. Counter depends on the utils and tokens registry items, Tabler icons and class-variance-authority.
+- **Docs field width.** DatePicker and TimePicker triggers are `w-96 max-w-full` (24rem, the same length as `max-w-sm`, and never wider than the parent). Input, NumberInput, Select, Textarea, Combobox, Tokenizer, RichTextEditor and FileUpload stay `w-full` so they fill a form column. On the docs pages their wrappers are one definite field width, so a variant row does not shrink to the text and a bare example does not stretch across the card.
