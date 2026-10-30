@@ -218,21 +218,21 @@
   "examples": [
     {
       "title": "Default",
-      "code": "<Field className=\"w-full max-w-md\">\n  <FieldLabel>Description</FieldLabel>\n  <FieldControl>\n    <Textarea placeholder=\"What is this project about?\" />\n  </FieldControl>\n  <FieldDescription>Shown on the project card.</FieldDescription>\n</Field>"
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Description</FieldLabel>\n  <FieldControl>\n    <Textarea placeholder=\"What is this project about?\" />\n  </FieldControl>\n  <FieldDescription>Shown on the project card.</FieldDescription>\n</Field>"
     },
     {
       "title": "With an error",
       "description": "The error text marks the textarea invalid and is read after its name.",
-      "code": "<Field className=\"w-full max-w-md\" required>\n  <FieldLabel>Reason for leaving</FieldLabel>\n  <FieldControl>\n    <Textarea rows={4} />\n  </FieldControl>\n  <FieldError>Tell us in a sentence or two.</FieldError>\n</Field>"
+      "code": "<Field className=\"w-full max-w-sm\" required>\n  <FieldLabel>Reason for leaving</FieldLabel>\n  <FieldControl>\n    <Textarea rows={4} />\n  </FieldControl>\n  <FieldError>Tell us in a sentence or two.</FieldError>\n</Field>"
     },
     {
       "title": "Read only",
       "description": "Focusable and copyable, but not editable.",
-      "code": "<Field className=\"w-full max-w-md\">\n  <FieldLabel>Webhook payload</FieldLabel>\n  <FieldControl>\n    <Textarea readOnly rows={4} defaultValue=\"event: project.created\" />\n  </FieldControl>\n</Field>"
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Webhook payload</FieldLabel>\n  <FieldControl>\n    <Textarea readOnly rows={4} defaultValue=\"event: project.created\" />\n  </FieldControl>\n</Field>"
     },
     {
       "title": "Disabled",
-      "code": "<Field className=\"w-full max-w-md\" disabled>\n  <FieldLabel>Notes</FieldLabel>\n  <FieldControl>\n    <Textarea defaultValue=\"Archived projects can't be edited.\" />\n  </FieldControl>\n</Field>"
+      "code": "<Field className=\"w-full max-w-sm\" disabled>\n  <FieldLabel>Notes</FieldLabel>\n  <FieldControl>\n    <Textarea defaultValue=\"Archived projects can't be edited.\" />\n  </FieldControl>\n</Field>"
     },
     {
       "title": "With a character count",

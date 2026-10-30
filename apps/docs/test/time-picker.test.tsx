@@ -1,0 +1,119 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
+import spec from "../../../components/time-picker.spec.json";
+import { bindingsFor, type ComponentSpec } from "@/lib/spec";
+import {
+  TimePicker,
+  timePickerTriggerClassName,
+} from "@/registry/werewolf/ui/time-picker";
+import { Field, FieldControl, FieldLabel } from "@/registry/werewolf/ui/field";
+
+(
+  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
+
+const timePickerSpec = spec as ComponentSpec;
+
+describe("TimePicker", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    container = document.createElement("div");
+    document.body.append(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+  });
+
+  const trigger = () =>
+    container.querySelector(
+      '[data-slot="time-picker-trigger"]',
+    ) as HTMLButtonElement;
+  const options = (slot: string) => [
+    ...document.querySelectorAll<HTMLButtonElement>(
+      `[data-slot="${slot}"] [role="option"]`,
+    ),
+  ];
+
+  test("shows the placeholder until a time is picked", () => {
+    const out = renderToStaticMarkup(<TimePicker />);
+    expect(out).toContain("Pick a time");
+    expect(out).toContain("tabler-icon-clock");
+  });
+
+  test("shows a default time and submits it", async () => {
+    await act(async () =>
+      root.render(<TimePicker name="arrival" defaultValue="15:00" />),
+    );
+    expect(trigger().textContent).toBe("15:00");
+    const hidden = container.querySelector(
+      'input[type="hidden"]',
+    ) as HTMLInputElement;
+    expect(hidden.name).toBe("arrival");
+    expect(hidden.value).toBe("15:00");
+  });
+
+  test("a label points at the trigger", async () => {
+    await act(async () =>
+      root.render(
+        <Field>
+          <FieldLabel>Check-in time</FieldLabel>
+          <FieldControl>
+            <TimePicker />
+          </FieldControl>
+        </Field>,
+      ),
+    );
+    const label = container.querySelector("label")!;
+    expect(label.getAttribute("for")).toBe(trigger().id);
+  });
+
+  test("picking an hour then a minute sends HH:mm and closes", async () => {
+    const onValueChange = vi.fn();
+    await act(async () =>
+      root.render(<TimePicker onValueChange={onValueChange} />),
+    );
+    await act(async () => trigger().click());
+    const hour = options("hour").find((button) => button.textContent === "15")!;
+    await act(async () => hour.click());
+    expect(onValueChange).not.toHaveBeenCalled();
+    const minute = options("minute").find(
+      (button) => button.textContent === "00",
+    )!;
+    await act(async () => minute.click());
+    expect(onValueChange).toHaveBeenCalledWith("15:00");
+    expect(trigger().textContent).toBe("15:00");
+    expect(document.querySelector('[data-slot="popover-content"]')).toBeNull();
+  });
+
+  test("rejects a minute step that is not 1, 5, 15 or 30", () => {
+    expect(() =>
+      renderToStaticMarkup(<TimePicker minuteStep={10 as 5} />),
+    ).toThrow(/minuteStep/);
+  });
+});
+
+describe("TimePicker matches components/time-picker.spec.json", () => {
+  test("every bound token is a class on its part", () => {
+    const trigger = new Set(timePickerTriggerClassName.split(" "));
+    const byPart: Record<string, Set<string>> = {
+      root: trigger,
+      icon: trigger,
+    };
+    const missing = bindingsFor(timePickerSpec, {})
+      .filter((binding) => !byPart[binding.part]?.has(binding.className))
+      .map(
+        (binding) =>
+          `${binding.scope} ${binding.part}.${binding.property} = ${binding.token} (expected class ${binding.className})`,
+      );
+    expect(missing).toEqual([]);
+  });
+});

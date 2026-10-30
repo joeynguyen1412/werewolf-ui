@@ -1,0 +1,160 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "time-picker",
+  "title": "TimePicker",
+  "description": "A field-looking trigger that opens a list of hours and minutes, for picking a time of day in a form. The value is a 24-hour HH:mm string. A date stays on DatePicker, and a date with a time is a DatePicker beside a TimePicker.",
+  "status": "draft",
+  "element": "button",
+  "a11y": {
+    "role": "button",
+    "keyboard": [
+      {
+        "keys": "Space, Enter",
+        "action": "On the trigger, opens the popover. On an hour or a minute, picks it."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "action": "Move through the hours or the minutes. Home and End jump to the first and last."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the popover and returns focus to the trigger. A time is sent only when both an hour and a minute are picked."
+      }
+    ],
+    "notes": [
+      "The trigger opens a dialog named by aria-label or the placeholder. Hours and minutes are two listboxes.",
+      "Picking a minute, once an hour is picked, sends the time and closes. Picking an hour first leaves the popover open.",
+      "The trigger accepts id, aria-label and aria-describedby, so a Label and a hint can name and describe it like any field.",
+      "name submits HH:mm on a hidden input. The trigger is a button, so it does not submit the draft."
+    ]
+  },
+  "anatomy": {
+    "root": "The trigger button: the same field look as DatePicker and Input md.",
+    "icon": "A decorative Tabler clock icon at the start, 16px, secondary.",
+    "label": "The picked time as HH:mm, or the placeholder in secondary text.",
+    "content": "The Popover: a column of hours and a column of minutes."
+  },
+  "props": {
+    "value": {
+      "type": "string",
+      "description": "The picked time as HH:mm when you control it. An explicit undefined clears it. Pair it with onValueChange."
+    },
+    "defaultValue": {
+      "type": "string",
+      "description": "The time on first render when you do not control it, as HH:mm."
+    },
+    "onValueChange": {
+      "type": "function",
+      "tsType": "(value: string) => void",
+      "description": "Called with HH:mm once both an hour and a minute are picked."
+    },
+    "minuteStep": {
+      "type": "enum",
+      "values": ["1", "5", "15", "30"],
+      "default": "5",
+      "description": "Minutes between choices. 5 is every five minutes. 1 lists every minute."
+    },
+    "placeholder": {
+      "type": "string",
+      "default": "Pick a time",
+      "description": "Text shown in the trigger while no time is picked. It also names the dialog when there is no aria-label."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Disables the trigger."
+    },
+    "modal": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the open popover blocks interaction with the rest of the page."
+    },
+    "hourLabel": {
+      "type": "string",
+      "default": "Hours",
+      "description": "Name of the hour list."
+    },
+    "minuteLabel": {
+      "type": "string",
+      "default": "Minutes",
+      "description": "Name of the minute list."
+    },
+    "name": {
+      "type": "string",
+      "description": "Form name. The submitted value is HH:mm, on a hidden input."
+    }
+  },
+  "states": ["default", "focus-visible", "disabled", "invalid", "hover"],
+  "tokens": {
+    "base": {
+      "root": {
+        "height": "size-element-md",
+        "padding-inline": "spacing-md",
+        "gap": "spacing-sm",
+        "border-radius": "radius-element",
+        "border-color": "color-border-strong",
+        "background-color": "color-background-raised",
+        "color": "color-text-primary",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard",
+        "box-shadow": "shadow-low",
+        "border-width": "border-width"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      }
+    },
+    "states": {
+      "focus-visible": {
+        "root": {
+          "border-color": "color-focus-ring",
+          "ring-color": "color-border"
+        }
+      },
+      "disabled": {
+        "root": {
+          "color": "color-text-disabled",
+          "border-color": "color-border-strong"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      },
+      "invalid": {
+        "root": {
+          "border-color": "color-border-danger"
+        }
+      },
+      "hover": {
+        "root": {
+          "border-color": "color-border-control"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use TimePicker for a time of day in a form, next to other fields.",
+      "Name it with a Label pointing at its id.",
+      "Put a date and a time in two Fields beside each other: DatePicker, then TimePicker."
+    ],
+    "dont": [
+      "Don't use TimePicker for a date or a range of dates. Use DatePicker.",
+      "Don't use a native time input when the rest of the form uses DatePicker. The trigger should match.",
+      "Don't put the hour and the minute in two Fields. One TimePicker is the time."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Check-in time",
+      "description": "The trigger has the field look, and the hours and minutes open in a popover.",
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Check-in time</FieldLabel>\n  <FieldControl>\n    <TimePicker />\n  </FieldControl>\n  <FieldDescription>Local time at the property.</FieldDescription>\n</Field>"
+    },
+    {
+      "title": "Quarter hours",
+      "code": "<TimePicker minuteStep={15} defaultValue=\"09:30\" />"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "name": "counter",
+  "card": "Số đếm nguyên gọn: nút trừ, giá trị, nút cộng. Cho số khách, số ghế và số món.",
+  "description": "Một số đếm nguyên gọn: nút trừ, giá trị và nút cộng. Nó chỉ rộng bằng số đếm, cho số khách, số ghế và số món. Giá trị là spinbutton dạng chữ, nên gõ được. Dùng NumberInput cho một khoản đã định dạng, chẳng hạn giá.",
+  "props": {
+    "value": "Giá trị khi bạn điều khiển nó.",
+    "defaultValue": "Giá trị ở lần render đầu khi bạn không điều khiển nó.",
+    "onValueChange": "Được gọi với số tiếp theo sau phím bước, nhấn button, Enter hoặc blur. Không được gọi cho chữ không parse được, hoặc trên mỗi lần gõ.",
+    "min": "Giá trị thấp nhất. Nút trừ và ArrowDown dừng tại đây.",
+    "max": "Giá trị cao nhất. Phải lớn hơn min. Nút cộng và ArrowUp dừng tại đây.",
+    "step": "Lượng của mỗi bước. Phải lớn hơn 0.",
+    "size": "Chiều cao control từ size-element-sm/md/lg/xl. Chọn theo vùng; md là mặc định.",
+    "disabled": "Không gõ, không có button, kiểu disabled.",
+    "readOnly": "Giá trị đọc và sao chép được nhưng không đổi được. Các button bước bị ẩn.",
+    "invalid": "Đặt aria-invalid và viền danger.",
+    "required": "required gốc trên spinbutton.",
+    "name": "Tên trong form. Giá trị gửi đi là số, trên một input ẩn.",
+    "decrementLabel": "Tên của nút trừ.",
+    "incrementLabel": "Tên của nút cộng."
+  },
+  "anatomy": {
+    "root": "Group vẽ hộp field, chỉ rộng bằng số đếm. Nút trừ, giá trị và nút cộng nằm trên một hàng.",
+    "decrement": "Nút trừ ở đầu (Tabler minus, 16px, 20px ở xl).",
+    "input": "Spinbutton chữ ở giữa, căn giữa, với số tabular.",
+    "increment": "Nút cộng ở cuối (Tabler plus, 16px, 20px ở xl)."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng Counter cho một số đếm nguyên nhỏ, chẳng hạn số khách, số ghế hoặc số món.",
+      "Đặt min và max khi miền giá trị có chúng.",
+      "Đặt nó trong Field để label và lỗi được nối.",
+      "Dùng lg hoặc xl trên màn hình ưu tiên chạm để các button dễ nhấn."
+    ],
+    "dont": [
+      "Đừng dùng Counter cho giá hoặc khoản đã định dạng. Dùng NumberInput.",
+      "Đừng dùng nó cho một mã định danh như số điện thoại hoặc số thẻ. Dùng Input.",
+      "Đừng dùng nó khi vị trí trên một khoảng quan trọng hơn con số. Dùng Slider."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "action": "Tăng hoặc giảm theo step, kẹp trong min và max."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Đặt min, hoặc max khi có max."
+      },
+      {
+        "keys": "Enter",
+        "action": "Chốt chữ đã gõ: parse, kẹp và làm tròn theo step. Chữ không parse được thì bị bỏ và giá trị trước đó giữ nguyên."
+      },
+      {
+        "keys": "Tab",
+        "action": "Chuyển tới field tiếp theo. Các button bước bị bỏ qua (tabIndex -1); các phím ở trên thay cho chúng."
+      }
+    ],
+    "notes": [
+      "Giá trị là input chữ với role spinbutton, inputmode numeric khi step là số nguyên và min ít nhất là 0, nếu không thì decimal. Nó có aria-valuenow, aria-valuemin, aria-valuemax và aria-valuetext.",
+      "Các button bước là button thật, được đặt tên bởi decrementLabel và incrementLabel. Chúng bị vô hiệu tại min và max, và bị bỏ qua bởi Tab.",
+      "Xóa field, hoặc gõ chữ không parse được, khôi phục giá trị trước đó khi blur. Giá trị luôn là một số.",
+      "name gửi số trên một input ẩn. Field nhìn thấy không có name, nên bản nháp gõ dở không bị gửi.",
+      "invalid đặt aria-invalid. Field truyền lỗi của nó qua aria-describedby."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Khách"
+    },
+    {
+      "title": "Button có tên",
+      "description": "Các button bị Tab bỏ qua. Tên của chúng là thứ trình đọc màn hình đọc khi chúng được nhấn."
+    },
+    {
+      "title": "Vô hiệu"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Chỉnh một số đếm nguyên nhỏ, chẳng hạn số khách, số ghế hoặc số món, bằng nút trừ và nút cộng.",
+      "Hiện số đếm trong một hàng, chỉ rộng bằng chính nó."
+    ],
+    "whenNot": [
+      "Nhập một khoản đã định dạng, chẳng hạn giá hoặc khối lượng. Dùng NumberInput.",
+      "Nhập một mã định danh như số điện thoại hoặc số thẻ. Dùng Input.",
+      "Chọn một vị trí mà khoảng quan trọng hơn con số. Dùng Slider."
+    ]
+  }
+}

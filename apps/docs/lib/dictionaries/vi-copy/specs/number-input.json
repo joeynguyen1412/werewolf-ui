@@ -1,7 +1,7 @@
 {
   "name": "number-input",
   "card": "Field số đã định dạng, với các button bước tùy chọn. Hỗ trợ giá trị theo locale và bước bằng bàn phím.",
-  "description": "Field số với các button bước xếp chồng ở cuối, cho số lượng, số đếm và các khoản có bước đã biết (số lượng giỏ, số khách, số ghế). Đây là input văn bản (type text, inputmode decimal), không bao giờ là type number, nên hiện được văn bản đã định dạng như 1.000 ₫. Dùng Input cho văn bản tự do, Slider khi giá trị chính xác ít quan trọng hơn khoảng.",
+  "description": "Field số với các button bước xếp chồng ở cuối, cho một khoản có bước đã biết và cần hiện chữ đã định dạng như 1.000 ₫. Đây là input văn bản (type text, inputmode decimal), không bao giờ là type number. Dùng Counter cho một số đếm nguyên nhỏ với nút trừ và nút cộng, Input cho văn bản tự do, và Slider khi giá trị chính xác ít quan trọng hơn khoảng.",
   "props": {
     "value": "Giá trị khi bạn điều khiển field. null là field trống.",
     "defaultValue": "Giá trị ở lần render đầu khi bạn không điều khiển field.",
@@ -96,10 +96,11 @@
   ],
   "usage": {
     "when": [
-      "Nhập hoặc chỉnh một số lượng có các bước hợp lệ đã biết, chẳng hạn số ghế, số khách hoặc món trong giỏ.",
+      "Nhập hoặc chỉnh một khoản được gõ và hiện với định dạng theo locale, chẳng hạn giá hoặc khối lượng.",
       "Hiện một số với định dạng theo locale, chẳng hạn một khoản tiền, trong khi vẫn sửa được."
     ],
     "whenNot": [
+      "Một số đếm nguyên nhỏ mà nút trừ và nút cộng là cách chỉnh, chẳng hạn số khách hoặc số món. Dùng Counter.",
       "Nhập một mã định danh như số điện thoại hoặc số thẻ. Dùng Input với chế độ nhập numeric.",
       "Chọn một vị trí mà khoảng quan trọng hơn con số chính xác. Dùng Slider.",
       "Nhập văn bản tự do. Dùng Input."

@@ -1,0 +1,236 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "counter",
+  "title": "Counter",
+  "description": "A compact whole-number count: a minus button, the value, and a plus button. It is only as wide as the count, for guests, seats and items. The value is a text spinbutton, so it can be typed. Use NumberInput for a formatted amount, such as a price.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "spinbutton",
+    "keyboard": [
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "action": "Increase or decrease by step, clamped to min and max."
+      },
+      {
+        "keys": "Home / End",
+        "action": "Set min, or max when max is set."
+      },
+      {
+        "keys": "Enter",
+        "action": "Commit the typed text: parse, clamp and round to step. Text that does not parse is dropped and the previous value stays."
+      },
+      {
+        "keys": "Tab",
+        "action": "Moves to the next field. The step buttons are skipped (tabIndex -1); the keys above cover them."
+      }
+    ],
+    "notes": [
+      "The value is a text input with role spinbutton, inputmode numeric when step is a whole number and min is at least 0, otherwise decimal. It exposes aria-valuenow, aria-valuemin, aria-valuemax and aria-valuetext.",
+      "The step buttons are real buttons named by decrementLabel and incrementLabel. They are disabled at min and max, and skipped by Tab.",
+      "Clearing the field, or typing text that does not parse, restores the previous value on blur. The value is always a number.",
+      "name submits the number on a hidden input. The visible field has no name, so a half-typed draft is not submitted.",
+      "invalid sets aria-invalid. Field passes its error with aria-describedby."
+    ]
+  },
+  "anatomy": {
+    "root": "The group that draws the field box, only as wide as the count. The minus button, the value and the plus button sit in one row.",
+    "decrement": "The minus button at the start (Tabler minus, 16px, 20px at xl).",
+    "input": "The text spinbutton in the middle, centered, with tabular numbers.",
+    "increment": "The plus button at the end (Tabler plus, 16px, 20px at xl)."
+  },
+  "props": {
+    "value": {
+      "type": "number",
+      "description": "The value when you control it."
+    },
+    "defaultValue": {
+      "type": "number",
+      "description": "The value on first render when you do not control it.",
+      "default": 0
+    },
+    "onValueChange": {
+      "type": "function",
+      "tsType": "(value: number) => void",
+      "description": "Called with the next number after a step key, a button press, Enter or blur. Not called for text that does not parse, or on every keystroke."
+    },
+    "min": {
+      "type": "number",
+      "description": "Lowest value. The minus button and ArrowDown stop here.",
+      "default": 0
+    },
+    "max": {
+      "type": "number",
+      "description": "Highest value. Must be greater than min. The plus button and ArrowUp stop here."
+    },
+    "step": {
+      "type": "number",
+      "description": "Amount per step. Must be greater than 0.",
+      "default": 1
+    },
+    "size": {
+      "type": "enum",
+      "values": ["sm", "md", "lg", "xl"],
+      "default": "md",
+      "description": "Control height from size-element-sm/md/lg/xl. Pick per region; md is the default."
+    },
+    "disabled": {
+      "type": "boolean",
+      "description": "No typing, no buttons, disabled look.",
+      "default": false
+    },
+    "readOnly": {
+      "type": "boolean",
+      "description": "The value can be read and copied but not changed. The step buttons are hidden.",
+      "default": false
+    },
+    "invalid": {
+      "type": "boolean",
+      "description": "Sets aria-invalid and the danger border.",
+      "default": false
+    },
+    "required": {
+      "type": "boolean",
+      "description": "Native required on the spinbutton.",
+      "default": false
+    },
+    "name": {
+      "type": "string",
+      "description": "Form name. The submitted value is the number, on a hidden input."
+    },
+    "decrementLabel": {
+      "type": "string",
+      "description": "Name of the minus button.",
+      "default": "Decrease"
+    },
+    "incrementLabel": {
+      "type": "string",
+      "description": "Name of the plus button.",
+      "default": "Increase"
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "disabled",
+    "invalid",
+    "read-only"
+  ],
+  "stateAttributes": {
+    "read-only": "data-read-only"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border-strong",
+        "border-width": "border-width",
+        "border-radius": "radius-element",
+        "box-shadow": "shadow-low",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "color": "color-text-primary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "input": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "color": "color-text-primary"
+      },
+      "decrement": {
+        "color": "color-icon-primary"
+      },
+      "increment": {
+        "color": "color-icon-primary"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": { "root": { "height": "size-element-sm" } },
+        "md": { "root": { "height": "size-element-md" } },
+        "lg": { "root": { "height": "size-element-lg" } },
+        "xl": { "root": { "height": "size-element-xl" } }
+      }
+    },
+    "states": {
+      "hover": {
+        "root": { "border-color": "color-border-control" },
+        "decrement": { "overlay": "color-overlay-hover" },
+        "increment": { "overlay": "color-overlay-hover" }
+      },
+      "pressed": {
+        "decrement": {
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
+        },
+        "increment": {
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
+        }
+      },
+      "focus-visible": {
+        "root": {
+          "border-color": "color-focus-ring",
+          "ring-color": "color-border"
+        },
+        "decrement": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        },
+        "increment": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "root": {
+          "color": "color-text-disabled",
+          "border-color": "color-border-strong"
+        },
+        "input": { "color": "color-text-disabled" },
+        "decrement": { "color": "color-icon-disabled" },
+        "increment": { "color": "color-icon-disabled" }
+      },
+      "invalid": {
+        "root": { "border-color": "color-border-danger" }
+      },
+      "read-only": {
+        "root": { "background-color": "color-background-surface" },
+        "input": { "color": "color-text-secondary" }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use Counter for a small whole-number count, such as guests, seats or items.",
+      "Set min and max whenever the domain has them.",
+      "Use it inside Field so the label and the error are linked.",
+      "Use lg or xl on a touch-first screen so the buttons are easy to hit."
+    ],
+    "dont": [
+      "Do not use Counter for a price or any formatted amount. Use NumberInput.",
+      "Do not use it for an identifier such as a phone or a card number. Use Input.",
+      "Do not use it where the position on a range matters more than the number. Use Slider."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Guests",
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Guests</FieldLabel>\n  <FieldControl>\n    <Counter defaultValue={2} min={1} max={8} />\n  </FieldControl>\n  <FieldDescription>How many people are staying.</FieldDescription>\n</Field>"
+    },
+    {
+      "title": "Named buttons",
+      "description": "The buttons are skipped by Tab. Their names are what a screen reader says when they are pressed.",
+      "code": "<Counter defaultValue={1} min={0} max={99} decrementLabel=\"Remove one\" incrementLabel=\"Add one\" />"
+    },
+    {
+      "title": "Disabled",
+      "code": "<Field className=\"w-full max-w-sm\" disabled>\n  <FieldLabel>Seats</FieldLabel>\n  <FieldControl>\n    <Counter defaultValue={4} />\n  </FieldControl>\n</Field>"
+    }
+  ]
+}

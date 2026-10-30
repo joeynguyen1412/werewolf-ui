@@ -160,12 +160,12 @@
   "examples": [
     {
       "title": "Invite by email",
-      "code": "<Field className=\"w-full max-w-md\">\n  <FieldLabel>Invite people</FieldLabel>\n  <FieldControl>\n    <Tokenizer defaultValue={[\"ada@example.com\", \"grace@example.com\"]} placeholder=\"Add an email\" />\n  </FieldControl>\n  <FieldDescription>Press Enter or a comma after each address.</FieldDescription>\n</Field>"
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Invite people</FieldLabel>\n  <FieldControl>\n    <Tokenizer defaultValue={[\"ada@example.com\", \"grace@example.com\"]} placeholder=\"Add an email\" />\n  </FieldControl>\n  <FieldDescription>Press Enter or a comma after each address.</FieldDescription>\n</Field>"
     },
     {
       "title": "With a cap",
       "description": "max stops adding at three tags.",
-      "code": "<Field className=\"w-full max-w-md\">\n  <FieldLabel>Tags</FieldLabel>\n  <FieldControl>\n    <Tokenizer size=\"sm\" max={3} defaultValue={[\"design\", \"tokens\"]} placeholder=\"Add a tag\" />\n  </FieldControl>\n</Field>"
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Tags</FieldLabel>\n  <FieldControl>\n    <Tokenizer size=\"sm\" max={3} defaultValue={[\"design\", \"tokens\"]} placeholder=\"Add a tag\" />\n  </FieldControl>\n</Field>"
     }
   ]
 }

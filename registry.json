@@ -139,6 +139,29 @@
       ]
     },
     {
+      "name": "counter",
+      "type": "registry:ui",
+      "title": "Counter",
+      "description": "A compact whole-number count: a minus button, the value, and a plus button. For guests, seats and items.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/counter.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "otp-input",
       "type": "registry:ui",
       "title": "OtpInput",
@@ -255,6 +278,16 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "title": "TimePicker",
+      "description": "A field-looking trigger that opens hours and minutes, for picking a time of day. The value is a 24-hour HH:mm string.",
+      "categories": ["Forms"],
+      "dependencies": ["@tabler/icons-react@^3.49.0"],
+      "registryDependencies": ["@werewolf/utils", "@werewolf/tokens", "@werewolf/popover"],
+      "files": [{ "path": "registry/werewolf/ui/time-picker.tsx", "type": "registry:ui" }]
     },
     {
       "name": "card",

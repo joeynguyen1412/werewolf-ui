@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "number-input",
   "title": "NumberInput",
-  "description": "A numeric field with stacked step buttons at its end, for quantities, counts and amounts with a known step (cart quantity, guest count, seats). It is a text input (type text, inputmode decimal), never type number, so it can show formatted text such as 1.000 ₫. Use Input for free text, Slider when the exact value matters less than the range.",
+  "description": "A numeric field with stacked step buttons at its end, for an amount with a known step that should show formatted text such as 1.000 ₫. It is a text input (type text, inputmode decimal), never type number. Use Counter for a small whole-number count with a minus and a plus, Input for free text, and Slider when the exact value matters less than the range.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -309,19 +309,19 @@
   "examples": [
     {
       "title": "Quantity",
-      "code": "<Field>\n  <FieldLabel>Quantity</FieldLabel>\n  <FieldControl>\n    <NumberInput defaultValue={1} min={1} max={10} />\n  </FieldControl>\n</Field>"
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Quantity</FieldLabel>\n  <FieldControl>\n    <NumberInput defaultValue={1} min={1} max={10} />\n  </FieldControl>\n</Field>"
     },
     {
       "title": "Guests",
-      "code": "<NumberInput defaultValue={2} min={1} max={16} size=\"lg\" />"
+      "code": "<NumberInput className=\"max-w-sm\" defaultValue={2} min={1} max={16} size=\"lg\" />"
     },
     {
       "title": "Currency",
-      "code": "<NumberInput\n  defaultValue={1000}\n  step={1000}\n  min={0}\n  locale=\"vi-VN\"\n  formatOptions={{ style: \"currency\", currency: \"VND\" }}\n/>"
+      "code": "<NumberInput\n  className=\"max-w-sm\"\n  defaultValue={1000}\n  step={1000}\n  min={0}\n  locale=\"vi-VN\"\n  formatOptions={{ style: \"currency\", currency: \"VND\" }}\n/>"
     },
     {
       "title": "Weight",
-      "code": "<Field>\n  <FieldLabel>Weight</FieldLabel>\n  <FieldControl>\n    <NumberInput defaultValue={12} min={0} trailingText=\"kg\" />\n  </FieldControl>\n</Field>"
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Weight</FieldLabel>\n  <FieldControl>\n    <NumberInput defaultValue={12} min={0} trailingText=\"kg\" />\n  </FieldControl>\n</Field>"
     }
   ],
   "stateAttributes": {

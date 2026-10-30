@@ -1,0 +1,76 @@
+{
+  "name": "time-picker",
+  "card": "Trigger trông như một field, mở danh sách giờ và phút, để chọn một giờ trong ngày. Giá trị là chuỗi HH:mm theo 24 giờ.",
+  "description": "Trigger trông như một field, mở danh sách giờ và phút, để chọn một giờ trong ngày trong form. Giá trị là chuỗi HH:mm theo 24 giờ. Ngày vẫn ở DatePicker, và một ngày kèm giờ là DatePicker cạnh TimePicker.",
+  "props": {
+    "value": "Giờ đã chọn dạng HH:mm khi bạn kiểm soát nó. undefined tường minh thì xóa. Ghép với onValueChange.",
+    "defaultValue": "Giờ ở lần render đầu khi bạn không kiểm soát nó, dạng HH:mm.",
+    "onValueChange": "Được gọi với HH:mm khi cả giờ và phút đã được chọn.",
+    "minuteStep": "Số phút giữa các lựa chọn. 5 là mỗi năm phút. 1 liệt kê từng phút.",
+    "placeholder": "Chữ hiện trong trigger khi chưa chọn giờ. Nó cũng đặt tên dialog khi không có aria-label.",
+    "disabled": "Vô hiệu trigger.",
+    "modal": "Popover đang mở có chặn tương tác với phần còn lại của trang hay không.",
+    "hourLabel": "Tên của danh sách giờ.",
+    "minuteLabel": "Tên của danh sách phút.",
+    "name": "Tên trong form. Giá trị gửi đi là HH:mm, trên một input ẩn."
+  },
+  "anatomy": {
+    "root": "Button trigger: cùng vẻ field như DatePicker và Input md.",
+    "icon": "Icon đồng hồ Tabler trang trí ở đầu, 16px, màu phụ.",
+    "label": "Giờ đã chọn dạng HH:mm, hoặc placeholder bằng chữ phụ.",
+    "content": "Popover: một cột giờ và một cột phút."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng TimePicker cho giờ trong ngày trong form, cạnh các field khác.",
+      "Đặt tên bằng một Label trỏ tới id của nó.",
+      "Đặt ngày và giờ thành hai Field cạnh nhau: DatePicker, rồi TimePicker."
+    ],
+    "dont": [
+      "Đừng dùng TimePicker cho một ngày hoặc một khoảng ngày. Dùng DatePicker.",
+      "Đừng dùng input giờ gốc khi phần còn lại của form dùng DatePicker. Trigger phải khớp.",
+      "Đừng tách giờ và phút thành hai Field. Một TimePicker là giờ."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Space, Enter",
+        "action": "Trên trigger thì mở popover. Trên một giờ hoặc một phút thì chọn nó."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "action": "Di chuyển trong các giờ hoặc các phút. Home và End nhảy tới đầu và cuối."
+      },
+      {
+        "keys": "Escape",
+        "action": "Đóng popover và trả focus về trigger. Giờ chỉ được gửi khi cả giờ và phút đã được chọn."
+      }
+    ],
+    "notes": [
+      "Trigger mở một dialog được đặt tên bởi aria-label hoặc placeholder. Giờ và phút là hai listbox.",
+      "Chọn một phút, khi đã có giờ, gửi giờ đó và đóng. Chọn giờ trước thì popover vẫn mở.",
+      "Trigger nhận id, aria-label và aria-describedby, nên Label và gợi ý có thể đặt tên và mô tả nó như mọi field.",
+      "name gửi HH:mm trên một input ẩn. Trigger là button, nên nó không gửi bản nháp."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Giờ nhận phòng",
+      "description": "Trigger có vẻ field, và giờ cùng phút mở trong một popover."
+    },
+    {
+      "title": "Mỗi mười lăm phút"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Chọn một giờ trong ngày trong form, cùng vẻ field với DatePicker.",
+      "Giới hạn phút theo bước, chẳng hạn mỗi 15 phút."
+    ],
+    "whenNot": [
+      "Chọn một ngày hoặc một khoảng ngày. Dùng DatePicker.",
+      "Gõ một giờ người dùng đã nhớ. Dùng Input."
+    ]
+  }
+}

@@ -73,7 +73,8 @@
     ],
     "whenNot": [
       "Cả một tháng trên trang khi ngày là mục đích của màn hình. Dùng Calendar.",
-      "Nhập ngày bằng chữ, chẳng hạn ngày sinh mà người dùng nhớ rõ. Dùng Input."
+      "Nhập ngày bằng chữ, chẳng hạn ngày sinh mà người dùng nhớ rõ. Dùng Input.",
+      "Chọn một giờ trong ngày. Dùng TimePicker."
     ]
   }
 }

@@ -12,14 +12,14 @@
   },
   "slots": {
     "label": "FieldLabel với tên của field.",
-    "control": "FieldControl bọc một control: Input, hoặc SelectTrigger của một Select.",
+    "control": "FieldControl bọc một control: Input, DatePicker, TimePicker, hoặc SelectTrigger của một Select.",
     "description": "FieldDescription tùy chọn: cần nhập gì, hoặc vì sao cần nó. Một câu ngắn.",
     "error": "FieldError tùy chọn: chỗ nào sai và cách sửa. Chỉ render khi value đang invalid."
   },
   "anatomy": {
     "root": "Field: một cột với label ở trên control, hoặc một lưới với label ở một phần ba đầu, cạnh control.",
     "label": "FieldLabel: một Label trỏ tới control và theo required cùng disabled của field.",
-    "control": "FieldControl: bọc đúng một control (Input, SelectTrigger) và đưa cho nó id, name, trạng thái và các mô tả. Không thêm phần tử.",
+    "control": "FieldControl: bọc đúng một control (Input, DatePicker, SelectTrigger) và đưa cho nó id, name, trạng thái và các mô tả. Không thêm phần tử.",
     "description": "FieldDescription: chữ phụ 14px dưới control. Chỉ render khi có chữ.",
     "error": "FieldError: chữ danger 14px dưới control. Chỉ render khi có chữ, và khi đó đánh dấu control là invalid."
   },
@@ -28,7 +28,8 @@
       "Dùng Field cho mọi control của form có label, để các id luôn được nối.",
       "Viết lỗi thành việc cần làm: Nhập một email như you@example.com.",
       "Xếp các field thành một cột với gap-lg giữa chúng.",
-      "Đặt required, disabled và invalid trên Field, không đặt trên label và control từng cái một."
+      "Đặt required, disabled và invalid trên Field, không đặt trên label và control từng cái một.",
+      "Dùng DatePicker cho ngày và TimePicker cho giờ, mỗi cái trong một Field riêng."
     ],
     "dont": [
       "Đừng đặt nhiều hơn một control trong một Field; cho mỗi control một Field riêng.",
@@ -64,6 +65,18 @@
     },
     {
       "title": "Vô hiệu"
+    },
+    {
+      "title": "Ngày",
+      "description": "FieldControl bọc DatePicker, nên label đưa focus vào button ngày."
+    },
+    {
+      "title": "Giờ",
+      "description": "FieldControl bọc TimePicker, nên label đưa focus vào button giờ."
+    },
+    {
+      "title": "Ngày và giờ",
+      "description": "Ngày và giờ là hai field cạnh nhau. Mỗi cái có label riêng."
     }
   ],
   "usage": {
