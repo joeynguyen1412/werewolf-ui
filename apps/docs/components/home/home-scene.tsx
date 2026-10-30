@@ -442,17 +442,19 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                       data-phase="fan"
                       style={pinned ? { zIndex: 1 } : undefined}
                       className={cn(
-                        "size-full rounded-container",
+                        "group/block size-full rounded-container",
                         "pin:invisible pin:absolute pin:top-0 pin:left-0 pin:origin-top-left pin:will-change-transform pin:group-data-ready/scene:visible",
-                        "pin:transition-[box-shadow,translate] pin:duration-medium pin:ease-standard",
-                        "pin:data-[phase=fan]:shadow-med pin:data-[phase=fly]:shadow-high pin:data-[phase=rest]:shadow-low",
-                        "pin:data-hover:-translate-y-(--spacing-lg) pin:data-hover:shadow-high",
+                        "pin:transition-[translate] pin:duration-medium pin:ease-standard",
+                        "pin:data-hover:-translate-y-(--spacing-lg)",
                       )}
                     >
+                      {/* The shadow sits on the card itself, so it arrives with the card and never before it. */}
                       <div
                         className={cn(
-                          "size-full",
-                          "pin:transition-[opacity,translate] pin:duration-slow pin:ease-enter",
+                          "size-full rounded-container",
+                          "pin:group-data-[phase=fan]/block:shadow-med pin:group-data-[phase=fly]/block:shadow-high pin:group-data-[phase=rest]/block:shadow-low",
+                          "pin:group-data-hover/block:shadow-high",
+                          "pin:transition-[opacity,translate,box-shadow] pin:duration-slow pin:ease-enter",
                           "pin:translate-y-(--spacing-2xl) pin:opacity-0",
                           "pin:group-data-ready/scene:translate-y-0 pin:group-data-ready/scene:opacity-100",
                         )}

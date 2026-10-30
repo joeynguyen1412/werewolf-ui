@@ -54,7 +54,7 @@ describe("home scene", () => {
   test("a fan card rises above the others under the pointer", () => {
     const html = scene()
     expect(html).toContain("pin:data-hover:-translate-y-(--spacing-lg)")
-    expect(html).toContain("pin:data-hover:shadow-high")
+    expect(html).toContain("pin:group-data-hover/block:shadow-high")
   })
 
   test("the dashboard sits in the site's layout: content in one floating panel on the gray canvas", () => {
