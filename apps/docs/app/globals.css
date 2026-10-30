@@ -16,6 +16,94 @@
   background-color: color-mix(in srgb, var(--color-background-material-thin), transparent 45%);
 }
 
+/* Homepage only (Joey, 2026-10-30): the header glass reaches --fade past the header and fades out. Six blur layers,
+   each one stronger and covering a band a little higher, overlap so the blur grows smoothly toward the top; the
+   bottom band has no blur at all. The tint eases out over the fade. */
+[data-slot="site-header-fade"] {
+  --fade: var(--spacing-4xl);
+  height: calc(100% + var(--fade));
+}
+
+[data-slot="site-header-fade-blur"] {
+  --band: calc(100% / 7);
+  --fade-mask: linear-gradient(
+    to top,
+    transparent calc(var(--band) * (var(--layer) - 1)),
+    black calc(var(--band) * var(--layer)),
+    black calc(var(--band) * (var(--layer) + 1)),
+    transparent calc(var(--band) * (var(--layer) + 2))
+  );
+  -webkit-mask-image: var(--fade-mask);
+  mask-image: var(--fade-mask);
+  -webkit-backdrop-filter: blur(var(--fade-blur));
+  backdrop-filter: blur(var(--fade-blur));
+}
+[data-slot="site-header-fade-blur"]:nth-child(1) { --layer: 1; --fade-blur: calc(var(--blur-sm) / 4); }
+[data-slot="site-header-fade-blur"]:nth-child(2) { --layer: 2; --fade-blur: calc(var(--blur-sm) / 2); }
+[data-slot="site-header-fade-blur"]:nth-child(3) { --layer: 3; --fade-blur: var(--blur-sm); }
+[data-slot="site-header-fade-blur"]:nth-child(4) { --layer: 4; --fade-blur: var(--blur-material-thin); }
+[data-slot="site-header-fade-blur"]:nth-child(5) { --layer: 5; --fade-blur: var(--blur-material-thick); }
+/* The strongest layer runs on to the top. */
+[data-slot="site-header-fade-blur"]:nth-child(6) {
+  --layer: 6;
+  --fade-blur: var(--blur-lg);
+  --fade-mask: linear-gradient(to top, transparent calc(var(--band) * 5), black calc(var(--band) * 6));
+}
+
+[data-slot="site-header-fade-tint"] {
+  --fade-mask: linear-gradient(
+    to bottom,
+    black calc(100% - var(--fade) * 1.5),
+    calc(100% - var(--fade) * 0.9),
+    transparent
+  );
+  -webkit-mask-image: var(--fade-mask);
+  mask-image: var(--fade-mask);
+  background-color: var(--color-background-material-thin);
+}
+
+/* Solid, with no fade, where backdrop blur is missing, under reduced transparency and in forced colors. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-slot="site-header-fade"] {
+    height: 100%;
+  }
+  [data-slot="site-header-fade-tint"] {
+    -webkit-mask-image: none;
+    mask-image: none;
+    background-color: var(--color-background-surface);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-slot="site-header-fade"] {
+    height: 100%;
+  }
+  [data-slot="site-header-fade-blur"] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  [data-slot="site-header-fade-tint"] {
+    -webkit-mask-image: none;
+    mask-image: none;
+    background-color: var(--color-background-surface);
+  }
+}
+
+@media (forced-colors: active) {
+  [data-slot="site-header-fade"] {
+    height: 100%;
+  }
+  [data-slot="site-header-fade-blur"] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  [data-slot="site-header-fade-tint"] {
+    -webkit-mask-image: none;
+    mask-image: none;
+    background-color: Canvas;
+  }
+}
+
 /* Docs and library pages sit on the canvas, as Pro app screens do: the gray page, the header and the sidebar on it,
    and the content in one panel (an element marked data-canvas). The header turns into the canvas, so the panel
    scrolls under it. The homepage and the marketing pages keep the plain page. */

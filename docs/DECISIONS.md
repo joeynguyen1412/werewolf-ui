@@ -1632,3 +1632,10 @@ Assigned task: several toasts at once should overlap in a stack and spread out o
 - **Toasts over the library card:** the detail card makes the page behind it inert. The site Toaster sits in a `data-slot="site-toaster"` wrapper (`display: contents`) that the card leaves live, so Undo (Hoàn tác) after a favorite saved from the card can be pressed and the stack spreads out on hover. On a page with the library BottomNav, the stack sits above the bar, level with the card's bottom edge.
 - **Stacked demo:** a stack publishes its spread-out height as `--toast-stack-expanded-height`; the docs demo cell keeps that room, so it does not grow when the stack spreads out.
 - Open for review: stack on by default; the 5% step and the `gap-sm` peek; toasts on every code copy next to the inline Copied label.
+
+## 2026-10-29: Site header glass fades out at its bottom edge (Joey asked; merged, revised 2026-10-30)
+
+- The site header's glass reaches `spacing-2xl` past the header and fades out there, on every page, the docs canvas pages included (they had a solid canvas header). Four stacked backdrop-blur layers (2, 4, 8 and 16px from the blur tokens), each stopping a little higher, so content blurs more the closer it gets to the top and there is no hard edge. The thin material tint fades out over the same band (`apps/docs/app/globals.css`, `components/site-header-frame.tsx`).
+- The docs sidebar and On this page sit above the fade (`z-sticky`), so their first lines stay sharp.
+- Without backdrop blur, under reduced transparency and in forced colors the header stays solid, with no fade.
+- Revised 2026-10-30 (Joey): the fade is on the homepage only; every other page has the header it had before (the thin material with a hard edge, solid canvas on docs pages), and the sidebar and On this page lost their `z-sticky`. The fade was not smooth enough, so it was rebuilt: it reaches `spacing-4xl` past the header, six blur layers (1 to 24px from the blur tokens) overlap in bands so the blur grows evenly toward the top, the bottom band has no blur, and the full thin material tint eases out over the fade (`site-header-fade` in `globals.css`).

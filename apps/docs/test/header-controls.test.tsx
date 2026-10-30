@@ -152,6 +152,8 @@ describe("SiteHeader markup", () => {
     for (const c of ["absolute", "inset-0", "material-thin", "border-0!", "inset-shadow-none!", "pointer-events-none"])
       expect(layer).toContain(c)
     expect(layer).toContain('aria-hidden="true"')
+    // Only the homepage fades the glass out below the header.
+    expect(out).not.toContain('data-slot="site-header-fade"')
   })
 
   test("search shows its label and GitHub shows only from lg, so the md row fits", () => {
@@ -210,7 +212,11 @@ describe("header controls in the browser", () => {
     pathname = "/"
     await act(async () => root.render(<SiteHeaderFrame><p>row</p></SiteHeaderFrame>))
     const el = container.querySelector("header")!
-    const layer = el.querySelector('[data-slot="site-header-material"]')!
+    // The homepage glass fades out below the header (Joey, 2026-10-30): blur layers and a tint, no hard-edged material.
+    const layer = el.querySelector('[data-slot="site-header-fade"]')!
+    expect(el.querySelector('[data-slot="site-header-material"]')).toBeNull()
+    expect(layer.querySelectorAll('[data-slot="site-header-fade-blur"]')).toHaveLength(6)
+    expect(layer.querySelectorAll('[data-slot="site-header-fade-tint"]')).toHaveLength(1)
     const before = el.className
     try {
       expect(el.hasAttribute("data-overlay")).toBe(true)

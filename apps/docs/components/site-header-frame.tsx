@@ -39,6 +39,8 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
 
   const clear = overlay && !scrolled
   // No rule under the header: the page runs on under it, and once content scrolls below it the glass sets it apart.
+  // On the homepage the glass reaches past the header and fades out, so what scrolls under it blurs more the higher
+  // it goes, with no edge (Joey, 2026-10-30; globals.css, site-header-fade).
   return (
     <header
       ref={header}
@@ -46,18 +48,34 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
       data-overlay={clear ? "" : undefined}
       className="sticky top-0 z-sticky pt-safe-top pl-safe-left pr-safe-right"
     >
-      <span
-        aria-hidden
-        data-slot="site-header-material"
-        className={cn(
-          "pointer-events-none absolute inset-0 material-thin border-0! inset-shadow-none!",
-          "transition-opacity duration-medium ease-standard",
-          clear ? "opacity-0" : "opacity-100",
-        )}
-      />
+      {overlay ? (
+        <span
+          aria-hidden
+          data-slot="site-header-fade"
+          className={cn(
+            "pointer-events-none absolute inset-x-0 top-0",
+            "transition-opacity duration-medium ease-standard",
+            clear ? "opacity-0" : "opacity-100",
+          )}
+        >
+          {FADE_LAYERS.map((layer) => (
+            <span key={layer} data-slot="site-header-fade-blur" className="absolute inset-0" />
+          ))}
+          <span data-slot="site-header-fade-tint" className="absolute inset-0" />
+        </span>
+      ) : (
+        <span
+          aria-hidden
+          data-slot="site-header-material"
+          className="pointer-events-none absolute inset-0 material-thin border-0! inset-shadow-none!"
+        />
+      )}
       <div data-slot="site-header-content" className="relative">
         {children}
       </div>
     </header>
   )
 }
+
+// One layer per blur step, weakest first; globals.css gives each its blur and the band it covers.
+const FADE_LAYERS = [1, 2, 3, 4, 5, 6]
