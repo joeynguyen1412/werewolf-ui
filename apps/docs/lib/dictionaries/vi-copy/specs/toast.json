@@ -8,9 +8,9 @@
     "description": "Thêm một câu khi title chưa đủ.",
     "duration": "Ở lại bao lâu, tính bằng ms. Đặt lâu hơn cho toast có action hoặc description dài.",
     "action": "Một ToastAction, chẳng hạn Hoàn tác. altText của nó nói còn làm việc đó ở đâu.",
-    "dismissible": "Button Dismiss. Giữ nó, để toast không bao giờ che nội dung người dùng cần.",
+    "dismissible": "Button Đóng thông báo. Giữ nó, để toast không bao giờ che nội dung người dùng cần.",
     "open": "Đặt trên Toast hiện bằng state. Có đang hiện hay không. Đi cùng onOpenChange.",
-    "onOpenChange": "Đặt trên Toast hiện bằng state. Được gọi với false khi hết giờ, hoặc khi Dismiss, Escape hoặc vuốt."
+    "onOpenChange": "Đặt trên Toast hiện bằng state. Được gọi với false khi hết giờ, hoặc khi bấm Đóng thông báo, Escape hoặc vuốt."
   },
   "slots": {
     "toaster": "Một Toaster, mount một lần ở root của app. stack (bật mặc định) cho các toast chồng lên nhau; maxVisible (mặc định 3) đặt số toast hiện cùng lúc. labels ({ region, dismiss }) đặt chữ trình đọc màn hình đọc theo ngôn ngữ của trang; mặc định là Notifications và Dismiss."
@@ -22,8 +22,8 @@
     "title": "Việc đã xảy ra: chữ primary medium 14px.",
     "description": "Dòng thứ hai tùy chọn: chữ secondary 14px.",
     "action": "ToastAction: một Button secondary nhỏ, chẳng hạn Hoàn tác.",
-    "close": "Button Dismiss: icon button 24px với Tabler X, 16px, secondary.",
-    "hitArea": "::before trong suốt trên button Dismiss, không bao giờ nhỏ hơn size-target-min."
+    "close": "Button Đóng thông báo: icon button 24px với Tabler X, 16px, secondary.",
+    "hitArea": "::before trong suốt trên button Đóng thông báo, không bao giờ nhỏ hơn size-target-min."
   },
   "guidelines": {
     "do": [
@@ -46,7 +46,7 @@
       },
       {
         "keys": "Tab",
-        "action": "Chuyển qua action và button Dismiss của mỗi toast."
+        "action": "Chuyển qua action và button Đóng thông báo của mỗi toast."
       },
       {
         "keys": "Escape",
@@ -56,7 +56,7 @@
     "notes": [
       "Mọi toast được thông báo polite, sau phần trình đọc màn hình đang đọc. Toast không bao giờ lấy focus.",
       "Bộ đếm tạm dừng khi con trỏ ở trên toast hoặc focus nằm trong toast, và khi cửa sổ đang ở nền.",
-      "Khi chồng, các toast xòe ra lúc con trỏ ở trên hoặc focus nằm trong, nên mọi action và button Dismiss đều đọc được và tới được. Các toast vượt maxVisible bị ẩn, cả với trình đọc màn hình và Tab, tới khi một toast mới hơn đóng; mỗi toast đã được thông báo khi xuất hiện.",
+      "Khi chồng, các toast xòe ra lúc con trỏ ở trên hoặc focus nằm trong, nên mọi action và button Đóng thông báo đều đọc được và tới được. Các toast vượt maxVisible bị ẩn, cả với trình đọc màn hình và Tab, tới khi một toast mới hơn đóng; mỗi toast đã được thông báo khi xuất hiện.",
       "ToastAction cần altText: cách làm việc đó khi không có toast (Hoàn tác từ panel Lịch sử). Toast có thể đóng trước khi ai tới được, nên action cũng phải tồn tại ở chỗ khác.",
       "Icon trạng thái chỉ để trang trí; title nói việc đã xảy ra, nên trạng thái không chỉ dựa vào màu.",
       "Nó chỉ trồi lên khi người dùng cho phép motion, còn không thì fade vào. Nó rời sang phải, cùng hướng vuốt để đóng, và fade ra khi reduced motion. Khi đang vuốt, nó theo ngón tay; thả quá sớm thì nó bật trở lại. Chồng toast chỉ trượt và thu nhỏ vào chỗ khi người dùng cho phép motion; khi reduced motion nó đổi mà không chuyển động."

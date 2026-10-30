@@ -90,8 +90,13 @@ const OPTIONAL_TEXT = "Không bắt buộc"
 const REQUIRED_TAGS = new Set(["Label", "Checkbox", "Switch"])
 const OPTIONAL_TAGS = new Set(["Label", "FieldLabel"])
 
+// A Toaster's region name and close buttons are words inside the component too (Notifications, Dismiss).
+const TOASTER_LABELS = { region: "Thông báo", dismiss: "Đóng thông báo" }
+const TOASTER_LABELS_CODE = `labels={{ ${Object.entries(TOASTER_LABELS).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join(", ")} }}`
+
 function noteProps(name: string, props: Record<string, AttrValue>, inRequiredField: boolean): Record<string, AttrValue> {
   const out = { ...props }
+  if (name === "Toaster" && out.labels === undefined) out.labels = { ...TOASTER_LABELS }
   if (((REQUIRED_TAGS.has(name) && props.required) || (name === "FieldLabel" && inRequiredField)) && out.requiredText === undefined) out.requiredText = REQUIRED_TEXT
   if (OPTIONAL_TAGS.has(name) && props.optional && out.optionalText === undefined) out.optionalText = OPTIONAL_TEXT
   return out
@@ -139,10 +144,17 @@ function localizeNotes(code: string): string {
   })
 }
 
+// Gives every Toaster without its own labels the Vietnamese ones.
+function localizeToasters(code: string): string {
+  return code.replace(/<Toaster\b([^>]*?)(\s*\/?>)/g, (tag, attrs: string, end: string) =>
+    /\slabels\b/.test(attrs) ? tag : `<Toaster${attrs} ${TOASTER_LABELS_CODE}${end}`
+  )
+}
+
 /** Replace quoted sample strings and text nodes in example code, leaving the rest of the source as it is. */
 export function localizeCode(code: string, lang: Lang): string {
   if (lang !== "vi") return code
-  const quoted = localizeNotes(code).replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, (literal) => {
+  const quoted = localizeToasters(localizeNotes(code)).replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, (literal) => {
     const quote = literal[0]
     const inner = literal.slice(1, -1)
     const next = sampleText(inner)
