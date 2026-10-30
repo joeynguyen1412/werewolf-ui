@@ -6,9 +6,21 @@ const SOLIDS = ['gray', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'pur
 // per-solid ones (color-overlay-hover-on-accent, ...). They get overlay-* utilities and no bg-* utility, so
 // `hover:bg-overlay-hover` (which would replace the fill) does not exist.
 const isLayer = (n) => /^overlay-(hover|pressed)(-on-[a-z]+)?$/.test(n);
-// Gloss layers (color-overlay-highlight-on-accent, color-overlay-shade-on-accent, ...) are never used alone: one
-// gloss-on-<solid> utility draws both as a sheen and as inner edges. The edges ride on --tw-inset-shadow, so they
-// show through any shadow-* class on the same element (glossy Button uses shadow-med).
+// Gloss layers (color-overlay-highlight-on-accent, color-overlay-shade-on-accent, ...) get no utility of their own:
+// each solid that has them gets one gloss-on-<solid> utility (see GLOSS_EDGE for what it draws on web). Its edges ride
+// on --tw-inset-shadow, so they show through any shadow-* class on the same element (glossy Button uses shadow-med).
+// The glass light on a gloss, measured from Joey's reference key (2026-10-30): white, fixed rather than solved per
+// theme. The face is flat from the top to past the middle, then turns lighter toward the bottom (lift: from 55% of the
+// height to 0.14 at the bottom, so the label's lowest line sits on about 0.05). A light 1px rim runs all the way round,
+// brightest along the top and the bottom, each with a soft 1px fade inward. The rim is at half the reference's
+// strength (Joey, 2026-10-30).
+export const GLOSS_EDGE = {
+  lift: 'linear-gradient(transparent 55%, rgb(255 255 255 / 0.14))',
+  rim: 'rgb(255 255 255 / 0.08)',
+  top: 'rgb(255 255 255 / 0.175)',
+  bottom: 'rgb(255 255 255 / 0.15)',
+  fade: 'rgb(255 255 255 / 0.075)',
+};
 const glossSolid = (n) => n !== 'color-overlay-highlight-on-material' && n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1];
 // The material (glass) colors are only drawn through the material-* utilities, which carry the blur, the highlights and
 // every fallback. A bare bg-background-material-thin would be see-through with no blur and no solid fallback.
@@ -217,13 +229,16 @@ export function tailwindCss({ dark, light, touch = {} }) {
   const exitKeyframe = ([name, body]) => `@keyframes werewolf-exit-${name} {\n  to {\n    ${body}\n  }\n}`;
   const hasMotion = ['duration-fast', 'duration-medium', 'ease-standard', 'ease-exit'].every((n) => names.includes(n));
   const glossy = names.map(glossSolid).filter(Boolean);
-  // background-origin border-box: the sheen spans a transparent border too. From the padding box it would repeat into
-  // the border, a dark line above the top edge and a light one under the bottom.
+  // A glass key, as in the reference: the GLOSS_EDGE lift over the fill, and inside the edge a light rim that is
+  // brightest along the top and the bottom. The solved highlight and shade layers are not drawn on web: the reference
+  // face has no sheen at the top and gets lighter, not darker, toward the bottom.
+  // background-origin border-box: the lift spans a transparent border too. From the padding box it would repeat into
+  // the border, a light line under the bottom edge.
   const gloss = (s) => {
-    const [hl, sh] = [`--color-overlay-highlight-on-${s}`, `--color-overlay-shade-on-${s}`];
+    const bw = 'var(--border-width)';
     return `@utility gloss-on-${s} {
-  --werewolf-gloss: linear-gradient(var(${hl}), var(${sh}));
-  --tw-inset-shadow: inset 0 var(--border-width) 0 var(${hl}), inset 0 calc(var(--border-width) * -1) 0 var(${sh});
+  --werewolf-gloss: ${GLOSS_EDGE.lift};
+  --tw-inset-shadow: inset 0 ${bw} 0 ${GLOSS_EDGE.top}, inset 0 calc(${bw} * 2) calc(${bw} * 2) calc(${bw} * -1) ${GLOSS_EDGE.fade}, inset 0 calc(${bw} * -1) 0 ${GLOSS_EDGE.bottom}, inset 0 calc(${bw} * -2) calc(${bw} * 2) calc(${bw} * -1) ${GLOSS_EDGE.fade}, inset 0 0 0 ${bw} ${GLOSS_EDGE.rim};
   --werewolf-shadow-edge: ${NO_SHADOW};
   background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss);
   background-origin: border-box;

@@ -50,9 +50,10 @@ const buttonVariants = cva(
         ghost: "bg-transparent text-text-secondary [&_svg]:text-icon-secondary hover:overlay-hover hover:text-text-primary hover:[&_svg]:text-icon-primary active:overlay-pressed",
         // Raised versions of solid and destructive: the same fill and on-colors under a sheen lit from above, with
         // inner edges and a med shadow that drops to low when pressed. The gloss layers are solved per theme so the
-        // label keeps 4.5:1 across the whole sheen, under hover and pressed too.
-        glossy: "bg-accent gloss-on-accent shadow-med text-text-on-accent [&_svg]:text-icon-on-accent hover:overlay-hover-on-accent active:overlay-pressed-on-accent active:shadow-low",
-        "destructive-glossy": "bg-danger gloss-on-danger shadow-med text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger active:overlay-pressed-on-danger active:shadow-low",
+        // label keeps 4.5:1 across the whole sheen, under hover and pressed too. border-0: the inner glows stop at the
+        // padding box, so a transparent border would leave an unlit 1px line round the edge.
+        glossy: "border-0 bg-accent gloss-on-accent shadow-med text-text-on-accent [&_svg]:text-icon-on-accent hover:overlay-hover-on-accent active:overlay-pressed-on-accent active:shadow-low",
+        "destructive-glossy": "border-0 bg-danger gloss-on-danger shadow-med text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger active:overlay-pressed-on-danger active:shadow-low",
       },
       // One step per element height: text 14px in sm, md and lg, 16px in xl; icons 16px up to lg, 20px in xl.
       // Icon sizes must match the size prop passed to the icon (DESIGN.md 9.1), because CSS width and
