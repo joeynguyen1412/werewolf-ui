@@ -1618,7 +1618,7 @@ Joey asked for a slider with fixed stops, and for `showValue` to print the value
 - **`variant="steps"`:** a 4px accent stop at each step, centered on the track where a thumb at that value would sit. The end dots are not drawn, because the stops already mark the ends. With no `step`, the stops split the range into four even parts (0, 25, 50, 75, 100 when min is 0 and max is 100), and the arrow keys move by that same distance. More than 21 stops are not drawn; the thumb still moves by `step`.
 - **`showValue`:** default `false`. It prints the value beside a horizontal track and under a vertical one, in 14px secondary text, `aria-hidden`. A range prints both values. `formatValue` writes the printed value, the tooltip and `aria-valuetext`.
 
-## 2026-10-29: Toast stack mode and action toasts (pending review)
+## 2026-10-29: Toast stack mode and action toasts (merged)
 
 Assigned task: several toasts at once should overlap in a stack and spread out on hover or focus, and the docs site should confirm its actions with a toast. One registry component changed (Toast). No new token, no seed change and no new dependency.
 
