@@ -3,18 +3,10 @@ import { IconCheck } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { INIT_COMMAND, type HomeCopy, type InsideId } from "@/lib/docs/home"
-import type { Lang } from "@/lib/i18n"
-import { ComponentsMarquee } from "./components-marquee"
-import { DocsLangDemo } from "./docs-lang-demo"
 import { Reveal } from "./reveal"
 import { TokensModeDemo } from "./tokens-mode-demo"
 
 const MCP_COMMAND = "npx werewolf-ui mcp"
-
-const WIDE_CELL: Partial<Record<InsideId, string>> = {
-  tokens: "md:col-span-2",
-  docs: "md:col-span-3",
-}
 
 const MONO_BLOCK = "rounded-item bg-background-page p-md font-mono text-sm text-text-primary"
 
@@ -71,17 +63,16 @@ function McpDemo({ copy }: { copy: HomeCopy["inside"] }) {
   )
 }
 
-export function InsideBento({ lang, copy }: { lang: Lang; copy: HomeCopy["inside"] }) {
+/** The four parts of the free core, two by two: tokens, the CLI, agent rules and the MCP server. */
+export function InsideBento({ copy }: { copy: HomeCopy["inside"] }) {
   const demos: Record<InsideId, React.ReactNode> = {
     tokens: <TokensModeDemo copy={copy} />,
-    components: <ComponentsMarquee copy={copy.demo} />,
     cli: <CliDemo copy={copy} />,
     rules: <RulesDemo copy={copy} />,
     mcp: <McpDemo copy={copy} />,
-    docs: <DocsLangDemo lang={lang} copy={copy} />,
   }
   return (
-    <ul className="grid gap-lg md:grid-cols-3">
+    <ul className="grid gap-lg md:grid-cols-2">
       {copy.cards.map((card) => (
         <li
           key={card.id}
@@ -94,16 +85,11 @@ export function InsideBento({ lang, copy }: { lang: Lang; copy: HomeCopy["inside
             "group/cell relative flex min-w-0 flex-col gap-md overflow-clip rounded-container border border-border bg-background-surface p-lg",
             // The spotlight shows only while the pointer is over the cell (Joey, 2026-10-29).
             "after:opacity-0 after:transition-opacity after:duration-200 hover:after:opacity-100 motion-reduce:after:transition-none",
-            WIDE_CELL[card.id],
-            card.id === "components" && "min-h-72",
           )}
         >
-          {/* Title and demo only: the demo shows what the line said. The line stays in the Markdown version. The
-              Components rows sit behind the title (rendered first), every other demo sits under it. */}
-          {card.id === "components" && demos.components}
-          {/* self-start: the title is only as wide as its text, so it never covers the Components pause button. */}
+          {/* Title and demo only: the demo shows what the line said. The line stays in the Markdown version. */}
           <h3 className="relative self-start text-md font-medium text-text-primary">{card.title}</h3>
-          {card.id !== "components" && <div className="relative">{demos[card.id]}</div>}
+          <div className="relative">{demos[card.id]}</div>
         </li>
       ))}
     </ul>

@@ -6,18 +6,15 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Button } from "@/registry/werewolf/ui/button"
 import { Inline } from "@/components/doc-view"
 import { getDictionary } from "@/lib/dictionaries"
-import { homeCopy, INIT_COMMAND, worksWithEnabled } from "@/lib/docs/home"
+import { homeCopy, worksWithEnabled } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
-import { ComparePair } from "./home/compare-pair"
-import { CrmAfterScreen } from "./home/crm-demo/after"
-import { CrmBeforeScreen } from "./home/crm-demo/before"
-import { CopyPrompt } from "./home/copy-prompt"
-import { Hero } from "./home/hero"
+import { HomeScene } from "./home/home-scene"
 import { InsideBento } from "./home/inside-bento"
 import { ProEffects } from "./home/zone-effects"
 import { ProScreens } from "./home/zone-screens"
 import { Reveal } from "./home/reveal"
 import { revealItem } from "./home/reveal-item"
+import { SmoothScroll } from "./home/smooth-scroll"
 import { ThemePlayground } from "./home/theme-playground"
 
 /**
@@ -84,33 +81,13 @@ export function HomePage({
   return (
     <main className="flex flex-col pl-safe-left pr-safe-right">
       <ProEffects enabled={proZone} stylesheet={false} motion />
-      <Hero lang={lang} copy={c} floor={proZone} />
+      <SmoothScroll />
+      <HomeScene lang={lang} copy={c} proZone={proZone} />
 
       {worksWithEnabled() && <p className="px-md py-lg text-center text-sm text-text-secondary">{c.worksWith}</p>}
 
-      <Section
-        id="setup"
-        title={c.setup.title}
-        split
-        first
-        text={
-          <div className="flex flex-col gap-md">
-            <p>{c.prompt.lead}</p>
-            <p className="text-sm">
-              {c.prompt.terminal} <code className="font-mono text-text-primary">{INIT_COMMAND}</code>
-            </p>
-          </div>
-        }
-      >
-        <CopyPrompt copy={c.prompt} />
-      </Section>
-
-      <Section id="compare" title={c.intro.title} text={c.intro.text}>
-        <ComparePair before={<CrmBeforeScreen />} after={<CrmAfterScreen lang={lang} />} labels={c.intro} />
-      </Section>
-
-      <Section id="inside" title={c.inside.title}>
-        <InsideBento lang={lang} copy={c.inside} />
+      <Section id="inside" title={c.inside.title} first>
+        <InsideBento copy={c.inside} />
       </Section>
 
       <Section id="theme" title={c.playground.title} text={c.playground.text}>

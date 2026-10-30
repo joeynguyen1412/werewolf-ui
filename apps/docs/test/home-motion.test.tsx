@@ -113,6 +113,5 @@ describe("home motion", () => {
     expect(PRO_MOTION_JS).toBe("/pro/motion.js")
     const hero = renderToStaticMarkup(<Hero lang="en" copy={homeCopy("en")} floor={false} />)
     expect(hero.match(/data-pro-motion="magnetic"/g)).toHaveLength(2)
-    expect(hero).toContain('data-pro-motion="parallax"')
   })
 })

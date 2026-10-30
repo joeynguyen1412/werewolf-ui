@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard overview (default AI sample)</title>
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --bg:#f5f3ff; --surface:#ffffff; --ink:#1e1b2e; --muted:#7c7891; --line:#ebe8f5;
+  --brand:#6d4aff; --brand-2:#b04aff; --brand-soft:#efeaff;
+  --green:#10b981; --green-soft:#d1fae5;
+  --amber:#f59e0b; --amber-soft:#fef3c7;
+  --rose:#f43f5e; --rose-soft:#ffe4e6;
+  --sky:#0ea5e9; --teal:#14b8a6; --orange:#f97316; --pink:#ec4899;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:13px;line-height:1.4}
+.app{display:flex;height:100%}
+.side{width:212px;flex:none;background:linear-gradient(180deg,#2a1f5c,#1b1440);color:#d9d3ff;padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:#fff;margin-bottom:18px}
+.logo i{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:grid;place-items:center;font-style:normal;box-shadow:0 6px 16px -6px var(--brand-2)}
+.side a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:inherit;text-decoration:none;font-weight:600}
+.side a b{width:9px;height:9px;border-radius:3px;display:block}
+.side a.on{background:linear-gradient(90deg,var(--brand),var(--brand-2));color:#fff}
+.side .pro{margin-top:auto;border-radius:16px;padding:14px;background:linear-gradient(135deg,#ff7a59,#ff3d8b);color:#fff;font-weight:700}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;padding:18px 22px;overflow:hidden}
+.top{display:flex;align-items:center;gap:8px}
+.top h1{font-size:22px;font-weight:800;flex:1;white-space:nowrap}
+.btn{height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.p{background:linear-gradient(90deg,var(--brand),var(--brand-2));color:#fff;border:0;box-shadow:0 6px 14px -6px var(--brand)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{border-radius:18px;padding:14px 16px;color:#fff;min-width:0}
+.stat small{display:block;opacity:.9;font-weight:600}
+.stat strong{display:block;font-size:24px;font-weight:800;margin:4px 0}
+.stat span{font-size:11.5px;font-weight:700;background:rgba(255,255,255,.25);border-radius:999px;padding:2px 8px}
+.s1{background:linear-gradient(135deg,#6d4aff,#9b6bff)}.s2{background:linear-gradient(135deg,#14b8a6,#0ea5e9)}
+.s3{background:linear-gradient(135deg,#f97316,#f59e0b)}.s4{background:linear-gradient(135deg,#ec4899,#f43f5e)}
+.filters{display:flex;gap:8px}
+.filters span{flex:1;height:34px;border:1.5px dashed #d8d2f0;border-radius:10px;background:var(--surface);display:flex;align-items:center;padding:0 12px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.card{background:var(--surface);border-radius:20px;padding:14px 16px;box-shadow:0 10px 24px -16px rgba(80,50,160,.35);min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:14px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+.card h2 em{font-style:normal;font-size:11px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:3px 9px;border-radius:999px}
+.bars{flex:1;min-height:0;display:flex;align-items:flex-end;gap:4px}
+.bars i{flex:1;border-radius:6px 6px 2px 2px;display:block}
+.goal{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.goal strong{font-size:34px;font-weight:800;background:linear-gradient(90deg,var(--brand),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.track{height:14px;border-radius:999px;background:var(--brand-soft);overflow:hidden}
+.track i{display:block;height:100%;width:72%;background:linear-gradient(90deg,var(--sky),var(--brand),var(--pink))}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td:last-child,th:last-child{text-align:right;font-weight:700}
+.av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:800;font-size:11px;margin-right:8px;vertical-align:middle}
+.pill{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px}
+.paid{background:var(--green-soft);color:#047857}.due{background:var(--amber-soft);color:#b45309}.refunded{background:var(--rose-soft);color:#be123c}
+.feed{display:flex;flex-direction:column;gap:9px}
+.feed div{display:flex;align-items:center;gap:8px;font-weight:600}
+.feed small{margin-left:auto;color:var(--muted);font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><i>A</i>Acme Inc.</div>
+    <a class="on" href="#"><b style="background:#fff"></b>Overview</a>
+    <a href="#"><b style="background:#38bdf8"></b>Orders</a>
+    <a href="#"><b style="background:#34d399"></b>Customers</a>
+    <a href="#"><b style="background:#fbbf24"></b>Reports</a>
+    <a href="#"><b style="background:#f472b6"></b>Calendar</a>
+    <a href="#"><b style="background:#a78bfa"></b>Settings</a>
+    <div class="pro">Upgrade to Pro 🚀</div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <h1>Dashboard Overview 👋</h1>
+      <button class="btn">Export</button><button class="btn">Share</button><button class="btn">Filters</button><button class="btn p">+ New Report</button>
+    </div>
+    <div class="stats">
+      <div class="stat s1"><small>💰 Revenue</small><strong>$48,210</strong><span>▲ 12.4%</span></div>
+      <div class="stat s2"><small>👥 Active Customers</small><strong>1,284</strong><span>▲ 3.1%</span></div>
+      <div class="stat s3"><small>🛒 Avg. Order</small><strong>$37.50</strong><span>▼ 0.8%</span></div>
+      <div class="stat s4"><small>🎯 Goal</small><strong>72%</strong><span>On track!</span></div>
+    </div>
+    <div class="filters"><span>📅 Oct 1 – Oct 30</span><span>All channels ▾</span><span>All regions ▾</span><span>🔍 Search anything...</span></div>
+    <div class="grid">
+      <section class="card"><h2>Revenue Trend <em>Last 30 days</em></h2><div class="bars" id="bars"></div></section>
+      <section class="card"><h2>Monthly Goal 🎯</h2><div class="goal"><strong>72%</strong><div class="track"><i></i></div><span style="color:var(--muted);font-weight:600">Keep going, you're almost there!</span></div></section>
+      <section class="card"><h2>Recent Orders <em>View all</em></h2>
+        <table><thead><tr><th>Customer</th><th>Status</th><th>Amount</th></tr></thead><tbody id="orders"></tbody></table></section>
+      <section class="card"><h2>Team Activity 🔥</h2><div class="feed" id="feed"></div></section>
+    </div>
+  </main>
+</div>
+<script>
+var revenue=[1210,1180,1320,1290,1250,1380,1460,1420,1390,1510,1480,1440,1560,1620,1580,1540,1650,1700,1660,1750,1820,1780,1740,1860,1930,1890,1960,2040,2010,2120];
+var hues=['#6d4aff','#0ea5e9','#14b8a6','#f97316','#ec4899','#f59e0b'];
+document.getElementById('bars').innerHTML=revenue.map(function(v,i){return '<i style="height:'+Math.round(v/21.2)+'%;background:'+hues[i%hues.length]+'"></i>'}).join('');
+var orders=[{n:'Linh Tran',s:'paid',a:'$129.00',c:'#f97316'},{n:'Marcus Lee',s:'due',a:'$64.50',c:'#0ea5e9'},{n:'Ana Ruiz',s:'paid',a:'$310.00',c:'#ec4899'},{n:'Kenji Mori',s:'refunded',a:'$22.00',c:'#14b8a6'},{n:'Hoa Pham',s:'paid',a:'$88.20',c:'#a855f7'}];
+document.getElementById('orders').innerHTML=orders.map(function(o){return '<tr><td><span class="av" style="background:'+o.c+'">'+o.n.split(' ').map(function(p){return p[0]}).join('')+'</span>'+o.n+'</td><td><span class="pill '+o.s+'">'+o.s.charAt(0).toUpperCase()+o.s.slice(1)+'</span></td><td>'+o.a+'</td></tr>'}).join('');
+var feed=[['🎉','Linh closed a deal','2m'],['✉️','Marcus invited 2 people','18m'],['📊','Ana exported a report','1h'],['↩️','Kenji issued a refund','3h']];
+document.getElementById('feed').innerHTML=feed.map(function(f){return '<div><span>'+f[0]+'</span>'+f[1]+'<small>'+f[2]+'</small></div>'}).join('');
+</script>
+</body>
+</html>

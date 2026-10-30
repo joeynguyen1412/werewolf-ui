@@ -1,0 +1,539 @@
+"use client"
+
+import * as React from "react"
+import { IconArrowsHorizontal } from "@tabler/icons-react"
+
+import { cn } from "@/registry/werewolf/lib/utils"
+import { Badge } from "@/registry/werewolf/ui/badge"
+import { INIT_COMMAND, type HomeCopy } from "@/lib/docs/home"
+import type { Lang } from "@/lib/i18n"
+import { ComparePair, CompareNotes } from "./compare-pair"
+import { CopyPrompt } from "./copy-prompt"
+import { DashboardBeforeScreen } from "./dashboard/before"
+import { DashboardBlock } from "./dashboard/blocks"
+import { DASHBOARD_BLOCKS } from "./dashboard/data"
+import { DashboardScreen } from "./dashboard/screen"
+import { DASHBOARD_GRID, DashboardShell, gridArea } from "./dashboard/shell"
+import { Hero } from "./hero"
+import { Reveal } from "./reveal"
+import { revealItem } from "./reveal-item"
+
+/*
+ * The first three screens of the homepage as one pinned scene (Joey, 2026-10-30). Six dashboard blocks start fanned
+ * out under the hero, fly down into a bento beside the setup prompt, grow into one whole dashboard, and that
+ * dashboard shrinks into the "Same prompt. Different result." comparison, where the default AI version slides in from
+ * the left. Scroll drives every step, so scrolling back plays it in reverse.
+ *
+ * Where it can't pin (narrow or short screens, reduced motion) the same markup is plain sections: the hero, the setup
+ * section with the blocks as a bento, and the comparison. The `pin:` variant (globals.css) styles the pinned version;
+ * this component only measures and moves things while that media query matches.
+ */
+
+const PIN_QUERY = "(width >= 64rem) and (height >= 40rem) and (prefers-reduced-motion: no-preference)"
+
+/** The scene's length after the first screen, in screen heights. Each step below is placed on this scale. */
+const LENGTH = 4.4
+const STEPS = {
+  /** The hero scrolls away and the blocks fly into the bento. */
+  fly: [0, 1],
+  /** The setup prompt steps aside and the blocks grow into the dashboard. */
+  merge: [1.45, 2.35],
+  /** The dashboard shrinks into the comparison frame. */
+  compare: [2.75, 3.4],
+  /** The default AI screen slides in to the middle. */
+  reveal: [3.4, 3.9],
+} as const
+
+/** Blocks leave one after another, this far apart on the scale above, so they don't move as one sheet. */
+const STAGGER = 0.045
+
+// The bento's areas exist from md; below it the cells stack in order, so they carry no area there.
+const BENTO_AREA: Record<(typeof DASHBOARD_BLOCKS)[number], string> = {
+  stats: "md:[grid-area:stats]",
+  revenue: "md:[grid-area:revenue]",
+  goal: "md:[grid-area:goal]",
+  calendar: "md:[grid-area:calendar]",
+  orders: "md:[grid-area:orders]",
+  activity: "md:[grid-area:activity]",
+}
+const FAN_ANGLE = 9.6
+
+type Rect = { x: number; y: number; w: number; h: number }
+type Pose = Rect & { r: number; k: number }
+
+const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value))
+const progress = (value: number, [start, end]: readonly [number, number]) => clamp((value - start) / (end - start))
+/** Slow in, slow out: a block eases off and settles, the way a hand moves a card. */
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+const mix = (a: number, b: number, t: number) => a + (b - a) * t
+const mixPose = (a: Pose, b: Pose, t: number): Pose => ({
+  x: mix(a.x, b.x, t),
+  y: mix(a.y, b.y, t),
+  w: mix(a.w, b.w, t),
+  h: mix(a.h, b.h, t),
+  r: mix(a.r, b.r, t),
+  k: mix(a.k, b.k, t),
+})
+const pose = (rect: Rect, r = 0, k = 1): Pose => ({ ...rect, r, k })
+
+type Geometry = {
+  /** The pinned stage: its height (one step on the scale), width and its top under the header. */
+  height: number
+  width: number
+  top: number
+  fan: Pose[]
+  bento: Rect[]
+  dash: Rect[]
+  shell: Rect
+  /** Where the dashboard lands in the comparison, and how much it shrinks to get there. */
+  frame: Rect
+  scale: number
+}
+
+function usePinned() {
+  return React.useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(PIN_QUERY)
+      query.addEventListener("change", onChange)
+      return () => query.removeEventListener("change", onChange)
+    },
+    () => window.matchMedia(PIN_QUERY).matches,
+    () => false,
+  )
+}
+
+export function HomeScene({ lang, copy, proZone = false }: { lang: Lang; copy: HomeCopy; proZone?: boolean }) {
+  const pinned = usePinned()
+  const [ready, setReady] = React.useState(false)
+  const [split, setSplit] = React.useState(50)
+  const [dragging, setDragging] = React.useState(false)
+  const [interactive, setInteractive] = React.useState(false)
+
+  const root = React.useRef<HTMLDivElement>(null)
+  const stage = React.useRef<HTMLDivElement>(null)
+  const hero = React.useRef<HTMLDivElement>(null)
+  const fanZone = React.useRef<HTMLDivElement>(null)
+  const setupText = React.useRef<HTMLDivElement>(null)
+  const shell = React.useRef<HTMLDivElement>(null)
+  const head = React.useRef<HTMLDivElement>(null)
+  const before = React.useRef<HTMLDivElement>(null)
+  const beforeCanvas = React.useRef<HTMLDivElement>(null)
+  const handle = React.useRef<HTMLDivElement>(null)
+  const labels = React.useRef<HTMLDivElement>(null)
+  const blocks = React.useRef<(HTMLDivElement | null)[]>([])
+  const bentoSlots = React.useRef<(HTMLDivElement | null)[]>([])
+  const dashSlots = React.useRef<(HTMLDivElement | null)[]>([])
+  const geometry = React.useRef<Geometry | null>(null)
+  const splitRef = React.useRef(50)
+  const interactiveRef = React.useRef(false)
+
+  const render = React.useCallback(() => {
+    const g = geometry.current
+    if (!g || !g.height || !root.current) return
+    const v = clamp((g.top - root.current.getBoundingClientRect().top) / g.height, 0, LENGTH)
+
+    // 1. The hero leaves at scroll speed and the setup text arrives from below, as if the page scrolled on.
+    const fly = progress(v, STEPS.fly)
+    hero.current!.style.transform = `translate3d(0, ${-g.height * fly}px, 0)`
+    const aside = ease(progress(v, [STEPS.merge[0], STEPS.merge[0] + 0.45]))
+    setupText.current!.style.transform = `translate3d(${-48 * aside}px, ${g.height * (1 - fly)}px, 0)`
+    setupText.current!.style.opacity = String(1 - aside)
+    setupText.current!.style.visibility = aside === 1 ? "hidden" : ""
+
+    // 2. The app frame fades in around the blocks while they grow into place.
+    const frameIn = ease(progress(v, [STEPS.merge[0] + 0.15, STEPS.merge[1] - 0.1]))
+    // 3. The whole dashboard, frame and blocks together, shrinks into the comparison frame.
+    const shrink = ease(progress(v, STEPS.compare))
+    const appear = 0.96 + 0.04 * frameIn
+    const k = mix(appear, g.scale, shrink)
+    const centered = (g.shell.w * (1 - appear)) / 2
+    const dx = mix(centered, g.frame.x - g.shell.x, shrink)
+    const dy = mix((g.shell.h * (1 - appear)) / 2, g.frame.y - g.shell.y, shrink)
+    shell.current!.style.opacity = String(frameIn)
+    shell.current!.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${k})`
+
+    blocks.current.forEach((block, index) => {
+      if (!block) return
+      const delay = index * STAGGER
+      const t1 = ease(progress(v, [STEPS.fly[0] + 0.08 + delay, STEPS.fly[1] - 0.12 + delay]))
+      const t2 = ease(progress(v, [STEPS.merge[0] + delay, STEPS.merge[1] - 0.2 + delay]))
+      let p = mixPose(g.fan[index], pose(g.bento[index]), t1)
+      // A small lift on the way, so a block travels on an arc rather than a ruler.
+      p.y -= Math.sin(Math.PI * t1) * 32
+      p = mixPose(p, pose(g.dash[index]), t2)
+      if (shrink > 0) {
+        const d = g.dash[index]
+        p = {
+          ...p,
+          x: g.shell.x + dx + k * (d.x - g.shell.x),
+          y: g.shell.y + dy + k * (d.y - g.shell.y),
+          k,
+        }
+      }
+      const hw = (p.k * p.w) / 2
+      const hh = (p.k * p.h) / 2
+      block.style.width = `${p.w}px`
+      block.style.height = `${p.h}px`
+      block.style.transform =
+        `translate3d(${p.x + hw}px, ${p.y + hh}px, 0) rotate(${p.r}deg) translate(${-hw}px, ${-hh}px) scale(${p.k})`
+      block.dataset.phase = t2 > 0 ? "dash" : t1 === 0 ? "fan" : t1 < 1 ? "fly" : "rest"
+    })
+
+    // 4. The comparison: the title arrives, then the default AI screen slides in from the left to the middle.
+    const title = progress(v, [STEPS.compare[0] + 0.2, STEPS.compare[1]])
+    head.current!.style.opacity = String(title)
+    head.current!.style.transform = `translate3d(0, ${24 * (1 - ease(title))}px, 0)`
+    const reveal = ease(progress(v, STEPS.reveal))
+    const done = reveal === 1
+    if (done !== interactiveRef.current) {
+      interactiveRef.current = done
+      setInteractive(done)
+      if (!done) {
+        splitRef.current = 50
+        setSplit(50)
+      }
+    }
+    const shown = done ? splitRef.current : 50 * reveal
+    before.current!.style.visibility = shrink === 1 ? "visible" : "hidden"
+    before.current!.style.clipPath = `inset(0 ${100 - shown}% 0 0)`
+    handle.current!.style.opacity = String(reveal)
+    handle.current!.style.left = `${g.frame.x + (g.frame.w * shown) / 100}px`
+    labels.current!.style.opacity = String(progress(v, [STEPS.reveal[1] - 0.2, STEPS.reveal[1]]))
+  }, [])
+
+  const measure = React.useCallback(() => {
+    const stageEl = stage.current
+    if (!stageEl || !fanZone.current || !shell.current) return
+    for (const el of [hero.current, setupText.current, shell.current, head.current]) if (el) el.style.transform = ""
+    const box = stageEl.getBoundingClientRect()
+    const rel = (el: Element | null): Rect => {
+      const r = el!.getBoundingClientRect()
+      return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }
+    }
+
+    const zone = rel(fanZone.current)
+    const w = clamp(zone.w * 0.2, 180, 300)
+    const h = w * 0.7
+    const radius = zone.w * 0.9
+    const middle = zone.y + h / 2 + 8 + radius * Math.cos((FAN_ANGLE / 2) * (Math.PI / 180))
+    const fan = DASHBOARD_BLOCKS.map((_, index) => {
+      const angle = (index - (DASHBOARD_BLOCKS.length - 1) / 2) * FAN_ANGLE
+      const rad = (angle * Math.PI) / 180
+      const cx = zone.x + zone.w / 2 + radius * Math.sin(rad)
+      const cy = middle - radius * Math.cos(rad)
+      return pose({ x: cx - w / 2, y: cy - h / 2, w, h }, angle)
+    })
+
+    const shellRect = rel(shell.current)
+    const headRect = rel(head.current)
+    const gutter = 32
+    // Room above the frame for the two labels, so neither covers a screen.
+    const labelRow = labels.current!.offsetHeight
+    const top = headRect.y + headRect.h + gutter / 2 + labelRow
+    const room = { w: box.width - gutter * 4, h: box.height - top - gutter }
+    const scale = Math.min(room.w / shellRect.w, room.h / shellRect.h)
+    const frame = { w: shellRect.w * scale, h: shellRect.h * scale, x: 0, y: top }
+    frame.x = (box.width - frame.w) / 2
+
+    geometry.current = {
+      height: box.height,
+      width: box.width,
+      top: parseFloat(getComputedStyle(stageEl).top) || 0,
+      fan,
+      bento: bentoSlots.current.map(rel),
+      dash: dashSlots.current.map(rel),
+      shell: shellRect,
+      frame,
+      scale,
+    }
+
+    // The default AI page is drawn at the size of the whole dashboard and shrunk with it, so the two match.
+    Object.assign(before.current!.style, {
+      left: `${frame.x}px`,
+      top: `${frame.y}px`,
+      width: `${frame.w}px`,
+      height: `${frame.h}px`,
+    })
+    Object.assign(beforeCanvas.current!.style, {
+      width: `${shellRect.w}px`,
+      height: `${shellRect.h}px`,
+      transform: `scale(${scale})`,
+    })
+    Object.assign(handle.current!.style, { top: `${frame.y}px`, height: `${frame.h}px` })
+    Object.assign(labels.current!.style, {
+      left: `${frame.x}px`,
+      top: `${frame.y - labelRow}px`,
+      width: `${frame.w}px`,
+    })
+    render()
+  }, [render])
+
+  React.useEffect(() => {
+    if (!pinned) {
+      geometry.current = null
+      // Hand the layout back to the plain sections.
+      for (const el of [hero.current, setupText.current, shell.current, head.current, ...blocks.current])
+        el?.removeAttribute("style")
+      setReady(false)
+      return
+    }
+    let frame = 0
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(render)
+    }
+    const remeasure = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(measure)
+    }
+    measure()
+    setReady(true)
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", remeasure)
+    const observer = new ResizeObserver(remeasure)
+    if (stage.current) observer.observe(stage.current)
+    // The header measures itself after mount, and the display face can change the hero's height once it loads.
+    observer.observe(document.documentElement)
+    void document.fonts?.ready.then(remeasure)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", remeasure)
+      observer.disconnect()
+    }
+  }, [pinned, measure, render])
+
+  const moveTo = (clientX: number) => {
+    const g = geometry.current
+    const box = stage.current?.getBoundingClientRect()
+    if (!g || !box) return
+    const next = clamp(((clientX - box.left - g.frame.x) / g.frame.w) * 100, 0, 100)
+    splitRef.current = next
+    setSplit(next)
+    render()
+  }
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    const keys: Record<string, number> = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }
+    const next =
+      event.key in keys ? split + keys[event.key] : event.key === "Home" ? 0 : event.key === "End" ? 100 : null
+    if (next === null) return
+    event.preventDefault()
+    splitRef.current = clamp(next, 0, 100)
+    setSplit(splitRef.current)
+    render()
+  }
+
+  const d = copy.dashboard
+  return (
+    <>
+      <div
+        ref={root}
+        data-slot="home-scene"
+        data-ready={ready ? "" : undefined}
+        className="group/scene relative pin:h-[calc((100dvh-var(--site-header-height,0px))*5.4)]"
+      >
+        <div
+          ref={stage}
+          className="relative pin:sticky pin:top-(--site-header-height) pin:h-[calc(100dvh-var(--site-header-height,0px))] pin:overflow-clip"
+        >
+          <div ref={hero} className="pin:absolute pin:inset-0 pin:will-change-transform">
+            <Hero
+              lang={lang}
+              copy={copy}
+              floor={proZone}
+              fan={<div ref={fanZone} aria-hidden="true" className="hidden min-h-0 flex-1 pin:block" />}
+            />
+          </div>
+
+          <section aria-labelledby="setup" className="pin:absolute pin:inset-0">
+            <div className="mx-auto grid w-full max-w-6xl gap-2xl px-md pt-5xl pb-4xl md:px-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3xl pin:h-full pin:py-xl">
+              <div ref={setupText} className="flex min-w-0 flex-col justify-center pin:will-change-transform">
+                <Reveal stagger className="flex flex-col gap-lg">
+                  <h2 id="setup" {...revealItem(0)} className="font-display text-display-2 text-pretty">
+                    {copy.setup.title}
+                  </h2>
+                  <div {...revealItem(1)} className="flex flex-col gap-md text-md text-text-secondary">
+                    <p>{copy.prompt.lead}</p>
+                    <p className="text-sm">
+                      {copy.prompt.terminal} <code className="font-mono text-text-primary">{INIT_COMMAND}</code>
+                    </p>
+                  </div>
+                  <div {...revealItem(2)}>
+                    <CopyPrompt copy={copy.prompt} />
+                  </div>
+                </Reveal>
+              </div>
+              {/* The bento. Pinned, its cells are only places to measure: the blocks fly over them. */}
+              <div
+                aria-hidden="true"
+                inert
+                data-slot="setup-bento"
+                className={cn(
+                  "grid min-w-0 grid-cols-1 gap-md md:grid-cols-2",
+                  "md:[grid-template-areas:'stats_stats''revenue_revenue''goal_calendar''orders_activity']",
+                  "md:[grid-template-rows:minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1.55fr)_minmax(0,1.2fr)] md:h-[46rem]",
+                  "pin:h-full pin:max-h-[52rem] pin:self-center",
+                )}
+              >
+                {DASHBOARD_BLOCKS.map((id, index) => (
+                  <div
+                    key={id}
+                    ref={(el) => {
+                      bentoSlots.current[index] = el
+                    }}
+                    className={cn(
+                      "relative min-h-0 min-w-0 pin:static",
+                      BENTO_AREA[id],
+                      id === "revenue" && "max-md:h-56",
+                      id === "goal" && "max-md:h-60",
+                    )}
+                  >
+                    <div
+                      ref={(el) => {
+                        blocks.current[index] = el
+                      }}
+                      data-slot="scene-block"
+                      data-phase="fan"
+                      style={pinned ? { zIndex: 1 } : undefined}
+                      className={cn(
+                        "size-full rounded-container",
+                        "pin:invisible pin:absolute pin:top-0 pin:left-0 pin:origin-top-left pin:will-change-transform pin:group-data-ready/scene:visible",
+                        "pin:transition-shadow pin:duration-medium pin:ease-standard",
+                        "pin:data-[phase=fan]:shadow-med pin:data-[phase=fly]:shadow-high pin:data-[phase=rest]:shadow-low",
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "size-full",
+                          "pin:transition-[opacity,translate] pin:duration-slow pin:ease-enter",
+                          "pin:translate-y-(--spacing-2xl) pin:opacity-0",
+                          "pin:group-data-ready/scene:translate-y-0 pin:group-data-ready/scene:opacity-100",
+                        )}
+                        style={{ transitionDelay: `calc(var(--duration-fast) * ${index + 3})` }}
+                      >
+                        <DashboardBlock id={id} lang={lang} copy={d} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Pinned only: the app frame the blocks grow into, and the comparison it shrinks into. */}
+          <div className="hidden pin:absolute pin:inset-0 pin:block">
+            <div ref={head} className="absolute inset-x-0 top-0 flex flex-col items-center gap-sm px-xl pt-lg text-center opacity-0">
+              <h2 id="compare-scene" className="max-w-4xl font-display text-display-2 text-pretty">
+                {copy.intro.title}
+              </h2>
+              <p className="max-w-2xl text-md text-text-secondary">{copy.intro.text}</p>
+            </div>
+            <DashboardShell
+              ref={shell}
+              copy={d}
+              className="absolute inset-x-xl top-md bottom-xl mx-auto max-w-[88rem] origin-top-left opacity-0 shadow-high will-change-transform"
+            >
+              <div aria-hidden="true" className="grid min-h-0 flex-1 gap-md p-lg" style={DASHBOARD_GRID}>
+                {DASHBOARD_BLOCKS.map((id, index) => (
+                  <div
+                    key={id}
+                    ref={(el) => {
+                      dashSlots.current[index] = el
+                    }}
+                    style={gridArea(id)}
+                    className="min-h-0 min-w-0"
+                  />
+                ))}
+              </div>
+            </DashboardShell>
+            <div
+              ref={before}
+              aria-hidden="true"
+              className="invisible absolute overflow-clip rounded-page border border-border"
+              style={{ zIndex: 2, clipPath: "inset(0 100% 0 0)" }}
+            >
+              <div ref={beforeCanvas} className="origin-top-left">
+                <DashboardBeforeScreen title={copy.intro.before} />
+              </div>
+            </div>
+            <div
+              ref={labels}
+              className="pointer-events-none absolute flex items-center justify-between gap-md pb-sm opacity-0"
+              style={{ zIndex: 3 }}
+            >
+              <Badge>{copy.intro.before}</Badge>
+              <Badge variant="info">{copy.intro.after}</Badge>
+            </div>
+            <div
+              ref={handle}
+              data-dragging={dragging || undefined}
+              className={cn(
+                "absolute w-0.5 -translate-x-1/2 bg-background-inverse opacity-0",
+                interactive ? "cursor-ew-resize touch-pan-y" : "pointer-events-none",
+              )}
+              style={{ zIndex: 3 }}
+              onPointerDown={(event) => {
+                if (event.button !== 0) return
+                event.currentTarget.setPointerCapture(event.pointerId)
+                setDragging(true)
+              }}
+              onPointerMove={(event) => {
+                if (dragging) moveTo(event.clientX)
+              }}
+              onPointerUp={() => setDragging(false)}
+              onPointerCancel={() => setDragging(false)}
+            >
+              {/* A wide invisible grip around the line, so it is easy to catch. */}
+              <span aria-hidden="true" className="absolute inset-y-0 -inset-x-4" />
+              <div
+                role="slider"
+                tabIndex={interactive ? 0 : -1}
+                aria-label={copy.intro.slider}
+                aria-orientation="horizontal"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(split)}
+                aria-valuetext={copy.intro.sliderValue.replace("{n}", String(Math.round(split)))}
+                onKeyDown={onKeyDown}
+                className={cn(
+                  "absolute top-1/2 left-1/2 flex size-element-lg -translate-1/2 items-center justify-center rounded-full",
+                  "border border-border bg-background-raised text-icon-primary shadow-med",
+                  "transition-control duration-fast ease-standard outline-hidden hover:overlay-hover focus-visible:focus-ring",
+                  "motion-safe:in-data-dragging:scale-pressed",
+                )}
+              >
+                <IconArrowsHorizontal size={16} aria-hidden="true" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Pinned, the comparison's notes follow the scene; unpinned, the comparison is its own section. */}
+      <div className="mx-auto hidden w-full max-w-6xl gap-lg px-md pt-2xl md:px-xl pin:grid pin:grid-cols-2">
+        <CompareNotes side="before" notes={copy.intro.beforeNotes} label={copy.intro.before} />
+        <CompareNotes side="after" notes={copy.intro.afterNotes} label={copy.intro.after} />
+      </div>
+      <section aria-labelledby="compare" className="pin:hidden">
+        <Reveal stagger className="mx-auto grid w-full max-w-6xl gap-2xl px-md py-4xl md:px-xl">
+          <div className="flex min-w-0 flex-col gap-md">
+            <h2 id="compare" {...revealItem(0)} className="max-w-3xl font-display text-display-2 text-pretty">
+              {copy.intro.title}
+            </h2>
+            <p {...revealItem(1)} className="max-w-2xl text-md text-text-secondary">
+              {copy.intro.text}
+            </p>
+          </div>
+          <div {...revealItem(2)} className="min-w-0">
+            <ComparePair
+              before={<DashboardBeforeScreen title={copy.intro.before} />}
+              after={<DashboardScreen lang={lang} copy={d} />}
+              labels={copy.intro}
+            />
+          </div>
+        </Reveal>
+      </section>
+    </>
+  )
+}

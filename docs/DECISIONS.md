@@ -1657,3 +1657,14 @@ Assigned task: several toasts at once should overlap in a stack and spread out o
 - The region is named by `label`. Arrow keys, Home and End move the slide. A swipe does the same. Slides that are not showing are inert.
 - No new token or npm package beyond Tabler icons. Registry dependencies are utils and tokens. The docs examples use four remote photos, and the docs image policy allows `https://images.unsplash.com`.
 - It is not in the published CLI catalog until the next release. Install it from the registry.
+
+## 2026-10-30: Homepage scroll scene with six dashboard blocks (Joey asked; pending review)
+
+- Joey approved a wireframe on 2026-10-30, then asked for the build. The hero, the setup section and the comparison are now one pinned scene on screens at least 1024px wide and 640px tall with motion allowed (`pin:` variant in `apps/docs/app/globals.css`). Elsewhere (phones, short screens, reduced motion) the same markup is plain sections.
+- The hero text and both buttons are centered; the measured Button specimen is gone. Six dashboard blocks fan out under the buttons: key numbers, revenue chart, recent orders, monthly goal, team activity and a calendar. Each is built from registry components (DataTrend, Table, Badge, Avatar, Progress, Calendar) and token colors.
+- Scrolling, the hero leaves at scroll speed and the blocks fly into a bento beside the setup prompt, a little apart from each other and on a small arc. Then the prompt steps aside, an app frame (sidebar and top bar) fades in, and the blocks grow into one dashboard. The dashboard then shrinks into "Same prompt. Different result." and the default AI page slides in from the left to a draggable handle in the middle. The comparison's notes follow the scene.
+- The comparison is now this dashboard, not the CRM screen. The default AI page is `public/demo/dashboard-before.html` with the same people, orders and revenue; the CRM demo and its page are removed.
+- "What's in the box" keeps four cells, two by two: Tokens, CLI, Agent rules, MCP. Components and Bilingual docs are off the homepage (still in the docs).
+- The H1 phrase ("designed", "có designer") sits in a selection box like a selected layer in a design tool: `border-border-blue`, `bg-background-blue`, a square handle on each corner. It keeps the shimmer and the headline's face (not italic).
+- Smooth scrolling on the homepage only, with the `lenis` package (1.3.27, MIT), off under reduced motion. Dialogs, menus, list boxes and scroll areas keep their own wheel and touch scrolling.
+- No new token. The header and fonts are unchanged.

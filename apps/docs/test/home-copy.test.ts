@@ -36,10 +36,10 @@ describe("home copy", () => {
     )
   })
 
-  test("six features, three guides and six questions in both languages", () => {
+  test("four features, three guides and six questions in both languages", () => {
     for (const lang of locales) {
       const c = homeCopy(lang)
-      expect(c.inside.cards.map((card) => card.id)).toEqual(["tokens", "components", "cli", "rules", "mcp", "docs"])
+      expect(c.inside.cards.map((card) => card.id)).toEqual(["tokens", "cli", "rules", "mcp"])
       expect(c.guides.cards.map((card) => card.href)).toEqual([
         "/docs/installation",
         "/docs/foundations/colors",

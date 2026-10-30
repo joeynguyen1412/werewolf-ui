@@ -32,7 +32,7 @@ export type ProScreen = (typeof PRO_SCREENS)[number]
 
 export const worksWithEnabled = (env: Env = process.env) => env.NEXT_PUBLIC_HOME_WORKS_WITH === "1"
 
-export type InsideId = "tokens" | "components" | "cli" | "rules" | "mcp" | "docs"
+export type InsideId = "tokens" | "cli" | "rules" | "mcp"
 
 type DemoUi = {
   card: {
@@ -75,7 +75,6 @@ export type HomeCopy = {
     copyFailed: string
     terminal: string
   }
-  specimen: { label: string; button: string; sample: string; note: string; dark: string; light: string }
   worksWith: string
   intro: {
     title: string
@@ -95,24 +94,27 @@ export type HomeCopy = {
     cli: { done: string[] }
     rules: string[]
     mcp: { call: string; reply: string }
-    docsSample: { en: string; vi: string }
-    demo: {
-      button: string
-      switch: string
-      checkbox: string
-      language: string
-      mode: string
-      dark: string
-      light: string
-      invite: string
-      done: string
-      fresh: string
-      due: string
-      search: string
-      progress: string
-      pause: string
-      play: string
+    demo: { mode: string; dark: string; light: string }
+  }
+  dashboard: {
+    /** Names the sample screen for screen readers; the screen itself is a picture. */
+    label: string
+    workspace: string
+    nav: string[]
+    search: string
+    action: string
+    stats: { title: string; labels: Record<"revenue" | "customers" | "order", string>; comparison: string }
+    revenue: { title: string; ranges: string[] }
+    orders: {
+      title: string
+      customer: string
+      status: string
+      amount: string
+      statuses: Record<"paid" | "due" | "refunded", string>
     }
+    goal: { title: string; label: string; caption: string }
+    activity: { title: string; items: Record<"deal" | "invite" | "export" | "refund", string>; minutes: string; hours: string }
+    calendar: { title: string; next: string; event: string }
   }
   playground: { title: string; text: string }
   pro: {
@@ -145,31 +147,23 @@ const copy: Translated<HomeCopy> = {
       copyFailed: "Copy failed. The prompt is selected, press Cmd+C or Ctrl+C.",
       terminal: "Prefer the terminal?",
     },
-    specimen: {
-      label: "Button, size lg",
-      button: "Save changes",
-      sample: "Secondary text on a surface.",
-      note: "Measured on this page",
-      dark: "dark",
-      light: "light",
-    },
     worksWith: "Works with Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI and Cline",
     intro: {
       title: "Same prompt. Different result.",
-      text: "One CRM screen from one prompt. Drag the handle: left is what your AI ships by default, right is the same prompt with Werewolf installed.",
+      text: "One dashboard from one prompt. Drag the handle: left is what your AI ships by default, right is the same prompt with Werewolf installed.",
       before: "Default AI",
       after: "With Werewolf",
       slider: "Compare the two screens",
       sliderValue: "{n}% default AI",
       beforeNotes: [
-        "Colors picked by hand: a purple brand, a hex per avatar, and no dark mode.",
-        "Every row repeats a green privacy pill, so nothing stands out.",
-        "Four header buttons, stat cards and filters push the table down.",
+        "Colors picked by hand: a purple gradient, a new hex for every card, and no dark mode.",
+        "Four stat cards in four colors, so nothing reads first.",
+        "Four header buttons and a filter row push the chart down.",
       ],
       afterNotes: [
         "Every color is a token, so the screen follows your theme and dark mode.",
-        "Privacy is quiet text; only lead type and status carry color.",
-        "One primary action, and the table starts right under the title.",
+        "One chart color; only trends and order status carry color.",
+        "One primary action, and the numbers start right under the title.",
       ],
     },
     inside: {
@@ -180,11 +174,6 @@ const copy: Translated<HomeCopy> = {
           title: "Tokens",
           text: "Color, radius and spacing by role, so a new theme breaks nothing.",
         },
-        {
-          id: "components",
-          title: "Components",
-          text: "React and Tailwind v4, copied into your project.",
-        },
         { id: "cli", title: "CLI", text: "One command sets up tokens and rules." },
         {
           id: "rules",
@@ -192,11 +181,6 @@ const copy: Translated<HomeCopy> = {
           text: "Rules your agent reads before it touches UI.",
         },
         { id: "mcp", title: "MCP", text: "Your agent looks components up instead of guessing." },
-        {
-          id: "docs",
-          title: "Bilingual docs",
-          text: "English and Vietnamese, for people and for AI.",
-        },
       ],
       cli: { done: ["Tokens ready", "Agent rules written", "Components can be added"] },
       rules: [
@@ -205,24 +189,44 @@ const copy: Translated<HomeCopy> = {
         "Hover and pressed are overlays.",
       ],
       mcp: { call: 'get_component("button")', reply: "props, variants, tokens, examples" },
-      docsSample: { en: "Every component with live examples.", vi: "Toàn bộ component kèm ví dụ chạy thật." },
       demo: {
-        button: "Save",
-        switch: "Email notifications",
-        checkbox: "Remember me",
-        language: "Sample language",
         mode: "Sample mode",
         dark: "Dark",
         light: "Light",
-        invite: "Invite",
-        done: "Done",
-        fresh: "New",
-        due: "Due",
-        search: "Search",
-        progress: "Upload",
-        pause: "Pause the moving components",
-        play: "Play the moving components",
       },
+    },
+    dashboard: {
+      label: "Sample dashboard built with Werewolf",
+      workspace: "Acme Inc.",
+      nav: ["Overview", "Orders", "Customers", "Reports", "Calendar", "Settings"],
+      search: "Search",
+      action: "New report",
+      stats: {
+        title: "Key numbers",
+        labels: { revenue: "Revenue", customers: "Active customers", order: "Average order" },
+        comparison: "vs last month",
+      },
+      revenue: { title: "Revenue", ranges: ["7d", "30d", "90d"] },
+      orders: {
+        title: "Recent orders",
+        customer: "Customer",
+        status: "Status",
+        amount: "Amount",
+        statuses: { paid: "Paid", due: "Due", refunded: "Refunded" },
+      },
+      goal: { title: "Monthly goal", label: "Monthly revenue goal", caption: "of the November target" },
+      activity: {
+        title: "Team activity",
+        items: {
+          deal: "{name} closed a deal",
+          invite: "{name} invited 2 people",
+          export: "{name} exported a report",
+          refund: "{name} issued a refund",
+        },
+        minutes: "{n} min",
+        hours: "{n} h",
+      },
+      calendar: { title: "Calendar", next: "Next", event: "Quarterly review" },
     },
     playground: {
       title: "Try a theme on this page",
@@ -321,64 +325,74 @@ const copy: Translated<HomeCopy> = {
       copyFailed: "Không copy được. Prompt đã được chọn sẵn, nhấn Cmd+C hoặc Ctrl+C.",
       terminal: "Thích dùng terminal?",
     },
-    specimen: {
-      label: "Button, size lg",
-      button: "Lưu thay đổi",
-      sample: "Chữ phụ trên nền surface.",
-      note: "Đo ngay trên trang này",
-      dark: "tối",
-      light: "sáng",
-    },
     worksWith: "Dùng được với Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI và Cline",
     intro: {
       title: "Cùng một prompt, khác hẳn kết quả.",
-      text: "Một màn CRM từ cùng một prompt. Kéo thanh ở giữa: bên trái là UI AI tự làm, bên phải là cùng prompt đó có cài Werewolf.",
+      text: "Một màn dashboard từ cùng một prompt. Kéo thanh ở giữa: bên trái là UI AI tự làm, bên phải là cùng prompt đó có cài Werewolf.",
       before: "AI tự làm",
       after: "Có Werewolf",
       slider: "So sánh hai màn hình",
       sliderValue: "{n}% bản AI tự làm",
       beforeNotes: [
-        "Màu chọn bằng mắt: tím thương hiệu, mỗi avatar một mã hex, không có dark mode.",
-        "Dòng nào cũng lặp lại một nhãn quyền xem màu xanh, nên không gì nổi bật.",
-        "Bốn nút ở đầu trang, thẻ số liệu và bộ lọc đẩy bảng xuống dưới.",
+        "Màu chọn bằng mắt: gradient tím, mỗi thẻ một mã hex, không có dark mode.",
+        "Bốn thẻ số liệu bốn màu, nên không biết đọc gì trước.",
+        "Bốn nút ở đầu trang và một hàng bộ lọc đẩy biểu đồ xuống dưới.",
       ],
       afterNotes: [
         "Mọi màu đều là token, nên màn hình theo theme và dark mode của bạn.",
-        "Quyền xem là chữ phụ; chỉ loại lead và trạng thái có màu.",
-        "Một hành động chính, và bảng bắt đầu ngay dưới tiêu đề.",
+        "Biểu đồ một màu; chỉ xu hướng và trạng thái đơn có màu.",
+        "Một hành động chính, và số liệu bắt đầu ngay dưới tiêu đề.",
       ],
     },
     inside: {
       title: "Có gì bên trong",
       cards: [
         { id: "tokens", title: "Tokens", text: "Màu, bo góc, khoảng cách theo vai trò, đổi theme không vỡ." },
-        { id: "components", title: "Components", text: "React và Tailwind v4, copy thẳng vào dự án." },
         { id: "cli", title: "CLI", text: "Một lệnh là có token và rule." },
         { id: "rules", title: "Agent rules", text: "Rule agent đọc trước khi động vào UI." },
         { id: "mcp", title: "MCP", text: "Agent tra đúng component thay vì đoán." },
-        { id: "docs", title: "Docs song ngữ", text: "Tiếng Anh và tiếng Việt, cho người và cho AI." },
       ],
       cli: { done: ["Token đã sẵn sàng", "Đã ghi rule cho agent", "Có thể thêm component"] },
       rules: ["Dùng alias token. Không hardcode màu.", "Mỗi vùng chọn một size.", "Hover và pressed là lớp phủ."],
       mcp: { call: 'get_component("button")', reply: "props, variants, tokens, examples" },
-      docsSample: { en: "Every component with live examples.", vi: "Toàn bộ component kèm ví dụ chạy thật." },
       demo: {
-        button: "Lưu",
-        switch: "Thông báo qua email",
-        checkbox: "Ghi nhớ đăng nhập",
-        language: "Ngôn ngữ mẫu",
         mode: "Chế độ mẫu",
         dark: "Tối",
         light: "Sáng",
-        invite: "Mời",
-        done: "Xong",
-        fresh: "Mới",
-        due: "Đến hạn",
-        search: "Tìm kiếm",
-        progress: "Tải lên",
-        pause: "Dừng dải component đang chạy",
-        play: "Chạy lại dải component",
       },
+    },
+    dashboard: {
+      label: "Dashboard mẫu làm bằng Werewolf",
+      workspace: "Acme Inc.",
+      nav: ["Tổng quan", "Đơn hàng", "Khách hàng", "Báo cáo", "Lịch", "Cài đặt"],
+      search: "Tìm kiếm",
+      action: "Tạo báo cáo",
+      stats: {
+        title: "Số liệu chính",
+        labels: { revenue: "Doanh thu", customers: "Khách đang dùng", order: "Giá trị đơn" },
+        comparison: "so với tháng trước",
+      },
+      revenue: { title: "Doanh thu", ranges: ["7 ngày", "30 ngày", "90 ngày"] },
+      orders: {
+        title: "Đơn hàng gần đây",
+        customer: "Khách hàng",
+        status: "Trạng thái",
+        amount: "Số tiền",
+        statuses: { paid: "Đã trả", due: "Chờ trả", refunded: "Hoàn tiền" },
+      },
+      goal: { title: "Mục tiêu tháng", label: "Mục tiêu doanh thu tháng", caption: "chỉ tiêu tháng 11" },
+      activity: {
+        title: "Hoạt động nhóm",
+        items: {
+          deal: "{name} chốt một đơn",
+          invite: "{name} mời 2 người",
+          export: "{name} xuất báo cáo",
+          refund: "{name} hoàn tiền một đơn",
+        },
+        minutes: "{n} phút",
+        hours: "{n} giờ",
+      },
+      calendar: { title: "Lịch", next: "Tiếp theo", event: "Họp tổng kết quý" },
     },
     playground: {
       title: "Thử theme ngay trên trang này",
