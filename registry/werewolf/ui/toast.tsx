@@ -154,11 +154,24 @@ function ToastAction({ altText, children, ...props }: ToastActionProps) {
   )
 }
 
+type ToasterLabels = {
+  /** What screen readers call the toasts: the region, and the word read before each toast. Default "Notifications". */
+  region?: string
+  /** The name of each toast's close button. Default "Dismiss". */
+  dismiss?: string
+}
+
+const DEFAULT_LABELS: Required<ToasterLabels> = { region: "Notifications", dismiss: "Dismiss" }
+
+// The Toaster's words, for the close buttons of the toasts inside it, toast() toasts and state toasts alike.
+const ToastLabelsContext = React.createContext<Required<ToasterLabels>>(DEFAULT_LABELS)
+
 function ToastClose({ className, ...props }: React.ComponentProps<typeof ToastPrimitive.Close>) {
+  const words = React.useContext(ToastLabelsContext)
   return (
     <ToastPrimitive.Close data-slot="toast-close" className={cn(toastCloseClassName, className)} {...props}>
       <IconX size={16} aria-hidden="true" />
-      <span className="sr-only">Dismiss</span>
+      <span className="sr-only">{words.dismiss}</span>
     </ToastPrimitive.Close>
   )
 }
@@ -270,6 +283,7 @@ function useToastStack(viewport: React.RefObject<HTMLOListElement | null>, enabl
       if (!enabled) {
         all.forEach(reset)
         list.style.minHeight = ""
+        list.style.removeProperty("--toast-stack-expanded-height")
         return
       }
       // A closing toast keeps its place while it leaves; the rest close up behind it.
@@ -295,11 +309,14 @@ function useToastStack(viewport: React.RefObject<HTMLOListElement | null>, enabl
       })
       // The viewport grows over the whole stack, so the pointer can move across the gaps without collapsing it.
       const shown = Math.min(open.length, maxVisible)
-      const height = expanded
-        ? heights.slice(0, shown).reduce((sum, h) => sum + h, 0) + gap * Math.max(0, shown - 1)
-        : front + gap * Math.max(0, shown - 1)
+      const spread = heights.slice(0, shown).reduce((sum, h) => sum + h, 0) + gap * Math.max(0, shown - 1)
+      const height = expanded ? spread : front + gap * Math.max(0, shown - 1)
       const padding = parseFloat(getComputedStyle(list).paddingTop) + parseFloat(getComputedStyle(list).paddingBottom) || 0
       list.style.minHeight = open.length > 1 ? `${height + padding}px` : ""
+      // The spread-out height, collapsed or not, so a Toaster laid out in the page (a docs demo) can keep that room
+      // and not grow when the stack spreads out.
+      if (open.length > 1) list.style.setProperty("--toast-stack-expanded-height", `${spread + padding}px`)
+      else list.style.removeProperty("--toast-stack-expanded-height")
     }
     layout()
     const sizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => layout())
@@ -321,6 +338,7 @@ function useToastStack(viewport: React.RefObject<HTMLOListElement | null>, enabl
       if (!enabled) return
       for (const item of items()) reset(item)
       list.style.minHeight = ""
+      list.style.removeProperty("--toast-stack-expanded-height")
     }
   }, [viewport, enabled, expanded, maxVisible])
 }
@@ -332,6 +350,8 @@ type ToasterProps = Omit<React.ComponentProps<typeof ToastPrimitive.Viewport>, "
   stack?: boolean
   /** How many toasts show at once. Older ones wait, hidden, until a newer one closes. */
   maxVisible?: number
+  /** The words screen readers hear, in the page's language. label, when set, still names the region. */
+  labels?: ToasterLabels
 }
 
 // Mount one Toaster at the root of the app. F8 moves focus to the toasts.
@@ -340,8 +360,13 @@ function Toaster({
   children,
   stack = true,
   maxVisible = 3,
+  labels,
+  label,
   ...props
 }: ToasterProps) {
+  const region = labels?.region ?? DEFAULT_LABELS.region
+  const dismiss = labels?.dismiss ?? DEFAULT_LABELS.dismiss
+  const words = React.useMemo(() => ({ region, dismiss }), [region, dismiss])
   const showsToasts = useShowsToasts()
   const all = React.useSyncExternalStore(subscribe, () => records, () => NO_TOASTS)
   const shown = showsToasts ? all : NO_TOASTS
@@ -373,27 +398,30 @@ function Toaster({
   }, [])
   useToastStack(viewport, stack, expanded, Math.max(1, maxVisible))
   return (
-    <ToastPrimitive.Provider label="Notifications" swipeDirection="right">
-      {shown.map(({ id, key, open, ...options }) => (
-        <Toast
-          key={key}
-          {...options}
-          open={open}
-          onOpenChange={(next) => (next ? undefined : close([key]))}
-          // Leaves the list once its exit has played.
-          onAnimationEnd={(event) => (open || event.target !== event.currentTarget ? undefined : forget(key))}
+    <ToastLabelsContext.Provider value={words}>
+      <ToastPrimitive.Provider label={words.region} swipeDirection="right">
+        {shown.map(({ id, key, open, ...options }) => (
+          <Toast
+            key={key}
+            {...options}
+            open={open}
+            onOpenChange={(next) => (next ? undefined : close([key]))}
+            // Leaves the list once its exit has played.
+            onAnimationEnd={(event) => (open || event.target !== event.currentTarget ? undefined : forget(key))}
+          />
+        ))}
+        {children}
+        <ToastPrimitive.Viewport
+          ref={viewport}
+          data-slot="toast-viewport"
+          data-stack={stack || undefined}
+          data-expanded={expanded || undefined}
+          className={cn(toastViewportClassName, stack && toastStackClassName, className)}
+          label={label ?? `${words.region} ({hotkey})`}
+          {...props}
         />
-      ))}
-      {children}
-      <ToastPrimitive.Viewport
-        ref={viewport}
-        data-slot="toast-viewport"
-        data-stack={stack || undefined}
-        data-expanded={expanded || undefined}
-        className={cn(toastViewportClassName, stack && toastStackClassName, className)}
-        {...props}
-      />
-    </ToastPrimitive.Provider>
+      </ToastPrimitive.Provider>
+    </ToastLabelsContext.Provider>
   )
 }
 
@@ -416,5 +444,6 @@ export {
   type ToastActionProps,
   type ToastOptions,
   type ToastProps,
+  type ToasterLabels,
   type ToasterProps,
 }

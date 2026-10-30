@@ -87,7 +87,7 @@
   },
   "slots": {
     "toaster": {
-      "description": "One Toaster, mounted once at the root of the app. stack (on by default) overlaps the toasts; maxVisible (3 by default) sets how many show at once.",
+      "description": "One Toaster, mounted once at the root of the app. stack (on by default) overlaps the toasts; maxVisible (3 by default) sets how many show at once. labels ({ region, dismiss }) gives the words screen readers hear in the page's language; they default to Notifications and Dismiss.",
       "required": true
     }
   },

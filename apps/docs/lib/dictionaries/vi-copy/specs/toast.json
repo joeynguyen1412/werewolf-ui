@@ -13,7 +13,7 @@
     "onOpenChange": "Đặt trên Toast hiện bằng state. Được gọi với false khi hết giờ, hoặc khi Dismiss, Escape hoặc vuốt."
   },
   "slots": {
-    "toaster": "Một Toaster, mount một lần ở root của app. stack (bật mặc định) cho các toast chồng lên nhau; maxVisible (mặc định 3) đặt số toast hiện cùng lúc."
+    "toaster": "Một Toaster, mount một lần ở root của app. stack (bật mặc định) cho các toast chồng lên nhau; maxVisible (mặc định 3) đặt số toast hiện cùng lúc. labels ({ region, dismiss }) đặt chữ trình đọc màn hình đọc theo ngôn ngữ của trang; mặc định là Notifications và Dismiss."
   },
   "anatomy": {
     "root": "Toast: surface nổi có viền, radius-container và shadow-med, px-lg py-md, gap-md giữa các phần.",

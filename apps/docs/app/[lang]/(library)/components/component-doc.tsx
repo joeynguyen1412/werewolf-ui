@@ -235,14 +235,16 @@ function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: st
           so it retains state without reserving space or accepting focus. */}
       <div className="relative grid grid-cols-[minmax(0,1fr)]">
         {/* A toast stack is fixed to the corner of the screen; in a demo it stays in the cell, next to its code. Its
-            unstyled wrapper is capped too, so on a phone the stack narrows to the cell instead of pushing past it. */}
+            unstyled wrapper is capped too, so on a phone the stack narrows to the cell instead of pushing past it. A
+            stack keeps the room it takes spread out, so the cell does not grow on hover or focus. */}
         <TabsContent
           value="preview"
           forceMount
           className={cn(
             demoPanelClassName,
             "[&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-panel-md [&_[data-slot=toast-viewport]]:max-w-full [&_[data-slot=toast-viewport]]:p-0",
-            "[&_:has(>[data-slot=toast-viewport])]:max-w-full"
+            "[&_:has(>[data-slot=toast-viewport])]:max-w-full",
+            "[&_[data-slot=toast-viewport][data-stack]]:min-h-(--toast-stack-expanded-height)!"
           )}
         >
           {children}

@@ -80,6 +80,30 @@ describe("Toaster and toast()", () => {
     expect(toasts()).toHaveLength(0)
   })
 
+  test("labels name the region and every close button in the page's language", async () => {
+    await act(async () =>
+      root.render(
+        <Toaster labels={{ region: "Thông báo", dismiss: "Đóng thông báo" }}>
+          <Toast open title="Từ state" />
+        </Toaster>
+      )
+    )
+    await act(async () => {
+      toast({ title: "Đã lưu thay đổi" })
+    })
+    expect(document.querySelector('[data-slot="toast-viewport"]')!.parentElement!.getAttribute("aria-label")).toBe("Thông báo (F8)")
+    expect([...document.querySelectorAll('[data-slot="toast-close"]')].map((b) => b.textContent)).toEqual(["Đóng thông báo", "Đóng thông báo"])
+  })
+
+  test("without labels the words stay English", async () => {
+    await act(async () => root.render(<Toaster />))
+    await act(async () => {
+      toast({ title: "Changes saved" })
+    })
+    expect(document.querySelector('[data-slot="toast-viewport"]')!.parentElement!.getAttribute("aria-label")).toBe("Notifications (F8)")
+    expect(document.querySelector('[data-slot="toast-close"]')!.textContent).toBe("Dismiss")
+  })
+
   test("the action runs and closes the toast; its alt text is set for screen readers", async () => {
     const undo = vi.fn()
     await act(async () => root.render(<Toaster />))
@@ -193,6 +217,18 @@ describe("Stack mode", () => {
     expect(viewport().dataset.expanded).toBe("true")
     await act(async () => (document.activeElement as HTMLElement).blur())
     expect(viewport().dataset.expanded).toBeUndefined()
+  })
+
+  test("a stack of two or more says how tall it is spread out, so a demo can keep that room", async () => {
+    await act(async () => root.render(<Toaster />))
+    await act(async () => {
+      toast({ title: "One" })
+    })
+    expect(viewport().style.getPropertyValue("--toast-stack-expanded-height")).toBe("")
+    await act(async () => {
+      toast({ title: "Two" })
+    })
+    expect(viewport().style.getPropertyValue("--toast-stack-expanded-height")).toMatch(/px$/)
   })
 
   test("stack={false} keeps the column: no overlap and nothing hidden", async () => {

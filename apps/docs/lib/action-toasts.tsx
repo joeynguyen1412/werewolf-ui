@@ -10,7 +10,8 @@ import type { Lang } from "@/lib/i18n"
  */
 const messages = {
   en: {
-    region: "Notifications ({hotkey})",
+    region: "Notifications",
+    dismiss: "Dismiss",
     copied: "Copied to clipboard",
     codeCopied: "Code copied",
     pageCopied: "Page copied as Markdown",
@@ -35,7 +36,8 @@ const messages = {
     signOutFailedHelp: "Check your connection and try again.",
   },
   vi: {
-    region: "Thông báo ({hotkey})",
+    region: "Thông báo",
+    dismiss: "Đóng thông báo",
     copied: "Đã sao chép",
     codeCopied: "Đã sao chép code",
     pageCopied: "Đã sao chép trang dạng Markdown",
