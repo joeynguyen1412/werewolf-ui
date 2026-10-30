@@ -176,7 +176,13 @@ test('failed file commit rolls back component files, retains installed dependenc
 
 test('all catalog components produce confined unique destinations with remapped source', async t => {
   const { project } = await initialized(t);
-  const names = core.listComponents({ limit: 50 }).items.map(item => item.name);
+  const names = [];
+  let cursor;
+  do {
+    const page = core.listComponents({ limit: 50, cursor });
+    names.push(...page.items.map(item => item.name));
+    cursor = page.nextCursor ?? undefined;
+  } while (cursor);
   const plan = await planAdd({ project, core, names });
   assert.equal(plan.componentNames.length, names.length);
   assert.equal(new Set(plan.writes.files.map(file => file.path)).size, plan.writes.files.length);

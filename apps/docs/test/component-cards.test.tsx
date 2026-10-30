@@ -63,9 +63,10 @@ describe("components index cards", () => {
     }
   })
 
-  test("previews are live: nothing is inert and a preview control takes focus", () => {
+  test("previews are live: only a hidden carousel slide is inert, and a preview control takes focus", () => {
     render()
-    expect(container.querySelector("[inert]")).toBeNull()
+    const inert = [...container.querySelectorAll("[inert]")]
+    expect(inert.every((element) => element.getAttribute("data-slot") === "carousel-item" && element.getAttribute("aria-hidden") === "true")).toBe(true)
     const button = cardFor("button").querySelector<HTMLButtonElement>("[data-preview] button")!
     act(() => button.focus())
     expect(document.activeElement).toBe(button)
