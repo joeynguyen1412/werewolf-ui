@@ -235,6 +235,7 @@ import { Tooltip } from "@/registry/werewolf/ui/tooltip"
 
 import { Alert } from "@/registry/werewolf/ui/alert"
 import { Kbd, KbdGroup } from "@/registry/werewolf/ui/kbd"
+import { Carousel } from "@/registry/werewolf/ui/carousel"
 import { Image } from "@/registry/werewolf/ui/image"
 import { Toggle } from "@/registry/werewolf/ui/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
@@ -257,6 +258,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   ToggleGroupItem: { component: ToggleGroupItem, from: ui("toggle-group") },
   ToggleGroup: { component: ToggleGroup, from: ui("toggle-group") },
   Toggle: { component: Toggle, from: ui("toggle") },
+  Carousel: { component: Carousel, from: ui("carousel") },
   Image: { component: Image, from: ui("image") },
   KbdGroup: { component: KbdGroup, from: ui("kbd") },
   Kbd: { component: Kbd, from: ui("kbd") },
@@ -525,6 +527,26 @@ export const samplePhoto = {
   alt: "Hills at dusk under a pink sky",
 }
 
+const placePhoto = (id: string, alt: string) => ({
+  src: `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1600&h=1000&q=80`,
+  alt,
+})
+
+export const samplePlaces = {
+  coast: placePhoto("photo-1507525428034-b723cf961d3e", "Waves on an empty beach"),
+  ridge: placePhoto("photo-1469474968028-56623f02e42e", "Sun through a stand of trees"),
+  lake: placePhoto("photo-1501785888041-af3ef285b470", "A lake between mountains"),
+  cabin: placePhoto("photo-1470770841072-f978cf4d019e", "A cabin beside a still lake"),
+}
+
+export const carouselLabelsVi = {
+  previous: "Ảnh trước",
+  next: "Ảnh sau",
+  indicators: "Các ảnh",
+  slide: (current: number, total: number) => `${current} / ${total}`,
+  indicator: (current: number) => `Hiện ảnh ${current}`,
+}
+
 // Sample flows for Stepper examples and its preview, each icon by name so the printed code can declare the same array.
 // checkoutSteps has labels only; iconSteps adds icons, detailedSteps descriptions, detailedIconSteps both.
 export type SampleStep = { id: string; label: string; description?: string; icon?: string }
@@ -725,6 +747,8 @@ export const exampleHandlers = {
   verifyCode: () => {},
   user: sampleUser,
   photo: samplePhoto,
+  places: samplePlaces,
+  carouselLabelsVi,
 }
 
 export const scopeComponents = Object.fromEntries(Object.entries(exampleScope).map(([n, s]) => [n, s.component]))

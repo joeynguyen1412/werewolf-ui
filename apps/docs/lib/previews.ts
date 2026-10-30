@@ -8,7 +8,7 @@ import { pickerCopy } from "@/lib/picker-copy"
 import { sidebarDefaultPreview, sidebarPanelPreview } from "@/lib/sidebar-preview"
 import type { ComponentSpec, PropSpec } from "@/lib/spec"
 import { el, namesIn, printJsx, refsIn, type AttrValue, type JsxNode } from "@/lib/jsx-lite"
-import { EMOJI_CATEGORY_LABELS_VI, importsFor, sampleGroups, samplePhoto, sampleSteps, sampleTasks, sampleTaskValues, sampleUser, type SampleStep, type SampleTask } from "@/lib/example-scope"
+import { EMOJI_CATEGORY_LABELS_VI, importsFor, sampleGroups, samplePhoto, samplePlaces, sampleSteps, sampleTasks, sampleTaskValues, sampleUser, type SampleStep, type SampleTask } from "@/lib/example-scope"
 import { chartSampleSetup } from "@/lib/chart-samples"
 import { codeSampleSetup } from "@/lib/code-samples"
 
@@ -408,6 +408,34 @@ const TEMPLATES: Record<string, Template> = {
       ratio: String(v.ratio),
       className: "w-80",
     })],
+  },
+  carousel: {
+    content: [],
+    build: (spec, v, lang) => {
+      const { loop } = propAttrs(spec, v, ["index", "defaultIndex", "label"])
+      const place = (key: string) =>
+        el("Image", {
+          src: { ref: `places.${key}.src` },
+          alt: { ref: `places.${key}.alt` },
+          ratio: "16 / 9",
+          className: "w-full",
+        })
+      return [
+        el(
+          "Carousel",
+          {
+            label: String(v.label) || "Places",
+            loop,
+            labels: lang === "vi" ? { ref: "carouselLabelsVi" } : undefined,
+            className: "w-full",
+          },
+          place("coast"),
+          place("ridge"),
+          place("lake"),
+          place("cabin")
+        ),
+      ]
+    },
   },
   kbd: {
     content: [text("key", "K")],
@@ -1921,6 +1949,7 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   popover: new Set(["modal"]),
   "radio-group": new Set(["name", "required"]),
   rating: new Set(["value", "defaultValue", "onValueChange", "name", "required", "itemLabel", "valueText", "locale", "readOnly"]),
+  carousel: new Set(["index", "defaultIndex"]),
   select: new Set(["name", "required"]),
   separator: new Set(["decorative"]),
   skeleton: new Set(["label"]),
@@ -2109,6 +2138,16 @@ export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
     ...(roots.has("menuSort") ? ['const [menuSort, setMenuSort] = useState("name")'] : []),
     ...(roots.has("user") ? [`const user = { name: ${JSON.stringify(sampleUser.name)} }`] : []),
     ...(roots.has("photo") ? [`const photo = ${JSON.stringify(samplePhoto, null, 2).replace(/"(\w+)":/g, "$1:")}`] : []),
+    ...(roots.has("places") ? [`const places = ${JSON.stringify(samplePlaces, null, 2).replace(/"(\w+)":/g, "$1:")}`] : []),
+    ...(roots.has("carouselLabelsVi") ? [
+      "const carouselLabelsVi = {",
+      '  previous: "Ảnh trước",',
+      '  next: "Ảnh sau",',
+      '  indicators: "Các ảnh",',
+      "  slide: (current: number, total: number) => `${current} / ${total}`,",
+      "  indicator: (current: number) => `Hiện ảnh ${current}`,",
+      "}",
+    ] : []),
     ...(roots.has("open") ? [`const [open, setOpen] = useState(true)`] : []),
     ...(roots.has("commandOpen") || roots.has("openCommand") ? [
       `const [commandOpen, setCommandOpen] = useState(false)`,

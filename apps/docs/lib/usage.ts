@@ -156,6 +156,17 @@ export const usage: Record<string, Usage> = {
       "Showing events on their dates. This is a picker, not a schedule.",
     ],
   },
+  carousel: {
+    when: [
+      "Show a few images or panels one at a time, such as photos of a place.",
+      "Let the reader move through a short sequence with previous, next and a dot for each item.",
+    ],
+    whenNot: [
+      "A long list the reader scans. Use a list or Table.",
+      "Steps of a flow the reader moves through. Use Stepper.",
+      "One image. Use Image.",
+    ],
+  },
   card: {
     when: [
       "Group related content about one subject, such as a project with its title, a short description and its actions.",

@@ -1648,3 +1648,12 @@ Assigned task: several toasts at once should overlap in a stack and spread out o
 - **TimePicker** is a field trigger that opens hours and minutes. The value is `HH:mm` on a 24-hour clock. `minuteStep` is 1, 5, 15 or 30. It depends on the popover registry item. Date and range stay on DatePicker.
 - No new token, seed or dependency. Counter depends on the utils and tokens registry items, Tabler icons and class-variance-authority.
 - **Docs field width.** DatePicker and TimePicker triggers are `w-96 max-w-full` (24rem, the same length as `max-w-sm`, and never wider than the parent). Input, NumberInput, Select, Textarea, Combobox, Tokenizer, RichTextEditor and FileUpload stay `w-full` so they fill a form column. On the docs pages their wrappers are one definite field width, so a variant row does not shrink to the text and a bare example does not stretch across the card.
+
+## 2026-10-30: Carousel (asked; pending review)
+
+- **Carousel** shows one slide at a time. Previous and next are round glass buttons over the frame. A dot for each slide sits on a glass pill (`material-thin`, `rounded-full`) along the bottom.
+- Each dot is a fixed 16px button with an 8px mark in the middle, and the row has no gap. The button does not grow on touch, so the pill stays the same height. Inactive marks use `color-text-tertiary`.
+- `loop` defaults to on, so the last slide wraps to the first. Off, Previous is disabled on the first slide and Next on the last.
+- The region is named by `label`. Arrow keys, Home and End move the slide. A swipe does the same. Slides that are not showing are inert.
+- No new token or npm package beyond Tabler icons. Registry dependencies are utils and tokens. The docs examples use four remote photos, and the docs image policy allows `https://images.unsplash.com`.
+- It is not in the published CLI catalog until the next release. Install it from the registry.

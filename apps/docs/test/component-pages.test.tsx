@@ -395,6 +395,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     switch: ["name", "value", "required"],
     "radio-group": ["name", "required"],
     rating: ["value", "defaultValue", "onValueChange", "name", "required", "itemLabel", "valueText", "locale", "readOnly"],
+    carousel: ["index", "defaultIndex"],
     select: ["name", "required"],
     slider: ["name"],
     counter: ["name", "required", "decrementLabel", "incrementLabel", "value", "onValueChange"],
