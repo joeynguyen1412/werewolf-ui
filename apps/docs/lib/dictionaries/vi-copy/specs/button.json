@@ -23,7 +23,7 @@
     "root": "Phần tử button, hoặc phần tử child khi asChild được đặt.",
     "icon": "Icon Tabler tùy chọn trước hoặc sau nhãn. 16px ở sm, md và lg, 20px ở xl (DESIGN.md 9.1). Lấy màu theo variant.",
     "hitArea": "::before trong suốt, căn giữa trên root, không bao giờ nhỏ hơn size-target-min (24px với chuột, 44px trên cảm ứng), nên sm vẫn là vùng chạm 44px.",
-    "gloss": "Chỉ glossy và destructive-glossy: một lớp sáng từ lớp highlight ở trên xuống lớp shade ở dưới, vẽ đè lên nền, cộng một cạnh highlight dọc mép trong phía trên và một cạnh shade dọc mép dưới. Do class gloss-on-<solid> của root vẽ, nằm dưới các overlay hover và pressed."
+    "gloss": "Chỉ glossy và destructive-glossy: một phím kính được chiếu sáng từ trên. Đè lên nền là một dải sáng trắng ở phía trên, tắt hẳn trước khi tới nhãn, lớp highlight mờ dần tới giữa và lớp shade đậm dần xuống đáy; bên trong mép là một viền sáng chạy quanh, một đường sáng hơn dọc mép trên và một vầng sáng mềm ngay dưới nó. Do class gloss-on-<solid> của root vẽ, nằm dưới các overlay hover và pressed."
   },
   "guidelines": {
     "do": [

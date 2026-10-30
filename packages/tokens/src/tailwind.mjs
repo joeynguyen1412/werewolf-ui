@@ -9,6 +9,10 @@ const isLayer = (n) => /^overlay-(hover|pressed)(-on-[a-z]+)?$/.test(n);
 // Gloss layers (color-overlay-highlight-on-accent, color-overlay-shade-on-accent, ...) are never used alone: one
 // gloss-on-<solid> utility draws both as a sheen and as inner edges. The edges ride on --tw-inset-shadow, so they
 // show through any shadow-* class on the same element (glossy Button uses shadow-med).
+// The glass light on a gloss: white, fixed rather than solved per theme like the gloss layers, because none of it
+// reaches under the label. sheen: a band at the top, gone by 30% of the height, above where a label starts. top: the
+// 1px line along the top edge. rim: the 1px line all the way round. glow: soft light just inside the top edge.
+export const GLOSS_EDGE = { sheen: 'rgb(255 255 255 / 0.2)', top: 'rgb(255 255 255 / 0.4)', rim: 'rgb(255 255 255 / 0.18)', glow: 'rgb(255 255 255 / 0.25)' };
 const glossSolid = (n) => n !== 'color-overlay-highlight-on-material' && n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1];
 // The material (glass) colors are only drawn through the material-* utilities, which carry the blur, the highlights and
 // every fallback. A bare bg-background-material-thin would be see-through with no blur and no solid fallback.
@@ -217,13 +221,18 @@ export function tailwindCss({ dark, light, touch = {} }) {
   const exitKeyframe = ([name, body]) => `@keyframes werewolf-exit-${name} {\n  to {\n    ${body}\n  }\n}`;
   const hasMotion = ['duration-fast', 'duration-medium', 'ease-standard', 'ease-exit'].every((n) => names.includes(n));
   const glossy = names.map(glossSolid).filter(Boolean);
+  // A glass key lit from above. Over the fill: the GLOSS_EDGE sheen at the very top, then the solved gloss layers (a
+  // highlight that fades out by the middle and a shade that deepens from a third of the way down). Neither solved layer
+  // is stronger anywhere than its token, so the label keeps the contrast the theme solved for. Inner edges: the
+  // GLOSS_EDGE rim all the way round, a brighter line along the top and a soft glow just inside it.
   // background-origin border-box: the sheen spans a transparent border too. From the padding box it would repeat into
-  // the border, a dark line above the top edge and a light one under the bottom.
+  // the border, a light line under the bottom edge.
   const gloss = (s) => {
     const [hl, sh] = [`--color-overlay-highlight-on-${s}`, `--color-overlay-shade-on-${s}`];
+    const bw = 'var(--border-width)';
     return `@utility gloss-on-${s} {
-  --werewolf-gloss: linear-gradient(var(${hl}), var(${sh}));
-  --tw-inset-shadow: inset 0 var(--border-width) 0 var(${hl}), inset 0 calc(var(--border-width) * -1) 0 var(${sh});
+  --werewolf-gloss: linear-gradient(${GLOSS_EDGE.sheen}, transparent 30%), linear-gradient(var(${hl}), transparent 50%), linear-gradient(transparent 35%, var(${sh}));
+  --tw-inset-shadow: inset 0 ${bw} 0 ${GLOSS_EDGE.top}, inset 0 0 0 ${bw} ${GLOSS_EDGE.rim}, inset 0 calc(${bw} * 2) calc(${bw} * 3) calc(${bw} * -1) ${GLOSS_EDGE.glow};
   --werewolf-shadow-edge: ${NO_SHADOW};
   background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss);
   background-origin: border-box;

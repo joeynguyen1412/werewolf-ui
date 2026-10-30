@@ -13,7 +13,7 @@ const read = async relative => JSON.parse(await fs.readFile(new URL(relative, im
 const alias = await read('../../../tokens/alias.json');
 const chart = (await read('../../../tokens/chart-palette.json')).order;
 const seed = readSeed(new URL('../../../tokens/seed.json', import.meta.url));
-// Approved output snapshots: 2026-10-15 foundations, 2026-10-16 chart order, soft backgrounds, white marker border and SVG shadow utilities, 2026-10-20 ring-accent, 2026-10-26 material-clear and higher glass saturation.
+// Approved output snapshots: 2026-10-15 foundations, 2026-10-16 chart order, soft backgrounds, white marker border and SVG shadow utilities, 2026-10-20 ring-accent, 2026-10-26 material-clear and higher glass saturation, 2026-10-30 glass gloss on glossy Button.
 const hashes = await read('./fixtures/build-sha256.json');
 const allPlatforms = ['web', 'ios', 'android'];
 async function output(t) {

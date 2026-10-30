@@ -56,8 +56,8 @@ test('every color token is reachable through a utility; hover and pressed overla
   for (const s of ['accent', 'danger']) {
     const [hl, sh] = [`--color-overlay-highlight-on-${s}`, `--color-overlay-shade-on-${s}`];
     assert.ok(css.includes(`@utility gloss-on-${s} {
-  --werewolf-gloss: linear-gradient(var(${hl}), var(${sh}));
-  --tw-inset-shadow: inset 0 var(--border-width) 0 var(${hl}), inset 0 calc(var(--border-width) * -1) 0 var(${sh});
+  --werewolf-gloss: linear-gradient(rgb(255 255 255 / 0.2), transparent 30%), linear-gradient(var(${hl}), transparent 50%), linear-gradient(transparent 35%, var(${sh}));
+  --tw-inset-shadow: inset 0 var(--border-width) 0 rgb(255 255 255 / 0.4), inset 0 0 0 var(--border-width) rgb(255 255 255 / 0.18), inset 0 calc(var(--border-width) * 2) calc(var(--border-width) * 3) calc(var(--border-width) * -1) rgb(255 255 255 / 0.25);
   --werewolf-shadow-edge: 0 0 #0000;
   background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss);
   background-origin: border-box;
