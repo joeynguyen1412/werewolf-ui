@@ -106,7 +106,7 @@ const REVENUE = revenuePaths()
 
 function RevenueBlock({ copy }: BlockProps) {
   const ranges = (
-    <div className="flex shrink-0 items-center gap-2xs rounded-element bg-background-sunken p-2xs">
+    <div className="hidden shrink-0 items-center gap-2xs rounded-element bg-background-sunken p-2xs @min-[18rem]:flex">
       {copy.revenue.ranges.map((range, index) => (
         <span
           key={range}

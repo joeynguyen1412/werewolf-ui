@@ -485,10 +485,11 @@ describe("home page", () => {
       expect(open, id).not.toMatch(/border-t/)
       expect(html, id).toMatch(new RegExp(`<h2 id="${id}"`))
     }
-    // The sample dashboard (its calendar has month chevrons) is drawn in the bento, the pinned frame and the compare
+    // The sample dashboard (its calendar has month chevrons) is drawn in the phone hero row, the bento, the pinned frame and the compare
     // frame; section heads have none.
     const outsideDemo = html
       .replace(/data-slot="setup-bento"[\s\S]*?id="compare-scene"/, "")
+      .replace(/<div data-slot="hero-cards"[\s\S]*?<\/section>/, "</section>")
       .replace(/<div data-slot="dashboard-shell"[\s\S]*?<\/section>/g, "</section>")
       .replace(/<div data-slot="compare"[\s\S]*?<\/section>/, "</section>")
     expect(outsideDemo).not.toContain("tabler-icon-chevron-right")

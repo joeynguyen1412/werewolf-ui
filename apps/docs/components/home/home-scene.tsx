@@ -94,6 +94,27 @@ type Geometry = {
   scale: number
 }
 
+/**
+ * Phones (Joey, 2026-10-30): the six blocks sit under the actions as one row to swipe through, each card snapping to
+ * the middle with the next one showing at the edge. They are a picture: the cards are inert, the row still scrolls.
+ */
+function HeroCards({ lang, copy }: { lang: Lang; copy: HomeCopy["dashboard"] }) {
+  return (
+    <div
+      data-slot="hero-cards"
+      aria-hidden="true"
+      tabIndex={-1}
+      className="flex snap-x snap-mandatory scroll-px-lg gap-md overflow-x-auto overscroll-x-contain px-lg pt-xs pb-xl [scrollbar-width:none] md:hidden"
+    >
+      {DASHBOARD_BLOCKS.map((id) => (
+        <div key={id} inert className="h-72 w-[78%] max-w-80 shrink-0 snap-center rounded-container shadow-low">
+          <DashboardBlock id={id} lang={lang} copy={copy} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function usePinned() {
   return React.useSyncExternalStore(
     (onChange) => {
@@ -387,7 +408,12 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
             <Hero
               lang={lang}
               copy={copy}
-              fan={<div ref={fanZone} aria-hidden="true" className="hidden min-h-0 flex-1 pin:block" />}
+              fan={
+                <>
+                  <div ref={fanZone} aria-hidden="true" className="hidden min-h-0 flex-1 pin:block" />
+                  <HeroCards lang={lang} copy={d} />
+                </>
+              }
             />
           </div>
 
@@ -415,7 +441,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                 inert
                 data-slot="setup-bento"
                 className={cn(
-                  "grid min-w-0 grid-cols-1 gap-md md:grid-cols-2",
+                  // Phones show the blocks as a row in the hero instead (HeroCards), so setup is only the prompt.
+                  "hidden min-w-0 gap-md md:grid md:grid-cols-2",
                   "md:[grid-template-areas:'stats_stats''revenue_revenue''goal_calendar''orders_activity']",
                   "md:[grid-template-rows:minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1.55fr)_minmax(0,1.2fr)] md:h-[46rem]",
                   "pin:h-full pin:max-h-[52rem] pin:self-center",
@@ -430,8 +457,6 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                     className={cn(
                       "relative min-h-0 min-w-0 pin:static",
                       BENTO_AREA[id],
-                      id === "revenue" && "max-md:h-56",
-                      id === "goal" && "max-md:h-60",
                     )}
                   >
                     <div

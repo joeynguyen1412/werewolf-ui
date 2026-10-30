@@ -51,6 +51,17 @@ describe("home scene", () => {
     )
   })
 
+  test("phones swipe the six blocks in the hero, and setup is only the prompt", () => {
+    const html = scene()
+    const row = html.match(/<div data-slot="hero-cards" aria-hidden="true" tabindex="-1" class="([^"]*)">/)!
+    for (const cls of ["snap-x", "overflow-x-auto", "md:hidden"]) expect(row[1]).toContain(cls)
+    const cards = html.slice(row.index!, html.indexOf('id="setup"'))
+    expect([...cards.matchAll(/data-block="([a-z]+)"/g)].map((m) => m[1])).toEqual([...DASHBOARD_BLOCKS])
+    expect(cards.match(/<div inert="" class="[^"]*snap-center/g)).toHaveLength(6)
+    expect(html).toMatch(/data-slot="setup-bento" class="hidden [^"]*md:grid/)
+    expect(html.indexOf('data-slot="hero-cards"')).toBeLessThan(html.indexOf('id="setup"'))
+  })
+
   test("a fan card rises above the others under the pointer", () => {
     const html = scene()
     expect(html).toContain("pin:data-hover:-translate-y-(--spacing-lg)")
