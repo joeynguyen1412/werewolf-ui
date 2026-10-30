@@ -54,10 +54,10 @@ test('every color token is reachable through a utility; hover and pressed overla
   // Transparent until an overlay-* class sets it, and never inherited from a hovered parent.
   assert.ok(css.includes('@property --werewolf-overlay {\n  syntax: "<color>";\n  inherits: false;\n  initial-value: transparent;\n}'), 'missing @property --werewolf-overlay');
   for (const s of ['accent', 'danger']) {
-    const [hl, sh] = [`--color-overlay-highlight-on-${s}`, `--color-overlay-shade-on-${s}`];
+    const hl = `--color-overlay-highlight-on-${s}`;
     assert.ok(css.includes(`@utility gloss-on-${s} {
-  --werewolf-gloss: ${GLOSS_EDGE.sheen}, linear-gradient(var(${hl}), transparent 50%), linear-gradient(transparent 35%, var(${sh}));
-  --tw-inset-shadow: inset 0 calc(var(--border-width) * 3) calc(var(--border-width) * 5) calc(var(--border-width) * -2) rgb(255 255 255 / 0.22), inset 0 calc(var(--border-width) * -3) calc(var(--border-width) * 6) calc(var(--border-width) * -2) rgb(255 255 255 / 0.32);
+  --werewolf-gloss: ${GLOSS_EDGE.sheen}, linear-gradient(var(${hl}), transparent 50%), linear-gradient(transparent 60%, rgb(255 255 255 / 0.16));
+  --tw-inset-shadow: inset 0 var(--border-width) 0 rgb(255 255 255 / 0.22), inset 0 calc(var(--border-width) * -1) 0 rgb(255 255 255 / 0.32), inset 0 0 0 var(--border-width) rgb(255 255 255 / 0.16);
   --werewolf-shadow-edge: 0 0 #0000;
   background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss);
   background-origin: border-box;

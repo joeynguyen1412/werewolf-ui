@@ -31,7 +31,7 @@
     "root": "The button element, or the child element when asChild is set.",
     "icon": "Optional Tabler icon before or after the label. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1). Colored by the variant.",
     "hitArea": "Transparent ::before centered on the root, never smaller than size-target-min (24px on mouse, 44px on touch), so sm stays a 44px touch target.",
-    "gloss": "glossy and destructive-glossy only: a glass key lit from above. Over the fill, a white sheen across the top that eases out before the label, the highlight layer fading out by the middle and the shade layer deepening toward the bottom; inside the edge, soft light under the top and brighter light gathered above the bottom. No border, so the light runs out to the edge. Drawn by the root's gloss-on-<solid> class, under the hover and pressed overlays."
+    "gloss": "glossy and destructive-glossy only: a glass key lit from above. Over the fill, a white sheen across the top that eases out before the label, the highlight layer fading out by the middle, and the lower part turning lighter; a light 1px rim all the way round, brighter along the top and brightest along the bottom. Drawn by the root's gloss-on-<solid> class, under the hover and pressed overlays."
   },
   "props": {
     "variant": {
