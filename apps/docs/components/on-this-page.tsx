@@ -65,7 +65,7 @@ export function OnThisPage({ sections, label = "On this page" }: { sections: Out
   )
 
   return (
-    <aside className="sticky top-[calc(var(--site-header-height,8rem)+var(--spacing-lg))] z-sticky hidden max-h-[calc(100dvh-var(--site-header-height,8rem)-var(--spacing-2xl))] w-56 shrink-0 self-start overflow-y-auto xl:block">
+    <aside className="sticky top-[calc(var(--site-header-height,8rem)+var(--spacing-lg))] hidden max-h-[calc(100dvh-var(--site-header-height,8rem)-var(--spacing-2xl))] w-56 shrink-0 self-start overflow-y-auto xl:block">
       <nav aria-label={label} className="flex flex-col gap-sm">
         <p className="text-xs font-medium text-text-secondary">{label}</p>
         <ul>
