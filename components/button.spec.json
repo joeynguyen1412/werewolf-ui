@@ -23,7 +23,7 @@
       "With asChild (for example a link), use aria-disabled instead of disabled. The disabled styles follow it.",
       "An icon-only button needs an aria-label. With iconOnly the type requires it, so the code does not compile without one.",
       "Pressed scales the button to scale-pressed. Under prefers-reduced-motion it does not move; the pressed overlay still shows.",
-      "The glossy variants keep the label at 4.5:1 or more over the whole sheen, at rest, hovered and pressed: the theme generator solves the gloss layers for it and fails the build otherwise.",
+      "The glossy variants keep the face under the label close to the solid: it only turns lighter below 55% of the height, about 0.05 white under the label's lowest line. With an accent near 4.5:1 for white text, check the label's lowest line on the glossy variant.",
       "loading sets aria-busy and aria-disabled. The spinner is decorative. Without loadingText the button keeps its label as the name; with loadingText the name is the visible text. The button is not disabled while loading, so focus does not jump away, and it does not look disabled: colors stay, with the spinner and a progress cursor."
     ]
   },
@@ -31,7 +31,7 @@
     "root": "The button element, or the child element when asChild is set.",
     "icon": "Optional Tabler icon before or after the label. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1). Colored by the variant.",
     "hitArea": "Transparent ::before centered on the root, never smaller than size-target-min (24px on mouse, 44px on touch), so sm stays a 44px touch target.",
-    "gloss": "glossy and destructive-glossy only: a glass key lit from above. Over the fill, a white sheen across the top that eases out before the label, the highlight layer fading out by the middle, and the lower part turning lighter; a light 1px rim all the way round, brighter along the top and brightest along the bottom. Drawn by the root's gloss-on-<solid> class, under the hover and pressed overlays."
+    "gloss": "glossy and destructive-glossy only: a glass key lit from above. Over the fill, a flat face that turns lighter toward the bottom, and a light 1px rim all the way round, brightest along the top and the bottom. Drawn by the root's gloss-on-<solid> class, under the hover and pressed overlays."
   },
   "props": {
     "variant": {

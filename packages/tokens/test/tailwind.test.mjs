@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { build, readSeed } from '../src/build.mjs';
 import { deriveTouchOverrides } from '../src/derive.mjs';
-import { colorNamespaces, bridges, tailwindCss, splitShadow, GLOSS_EDGE } from '../src/tailwind.mjs';
+import { colorNamespaces, bridges, tailwindCss, splitShadow } from '../src/tailwind.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ww-tw-'));
@@ -54,10 +54,9 @@ test('every color token is reachable through a utility; hover and pressed overla
   // Transparent until an overlay-* class sets it, and never inherited from a hovered parent.
   assert.ok(css.includes('@property --werewolf-overlay {\n  syntax: "<color>";\n  inherits: false;\n  initial-value: transparent;\n}'), 'missing @property --werewolf-overlay');
   for (const s of ['accent', 'danger']) {
-    const hl = `--color-overlay-highlight-on-${s}`;
     assert.ok(css.includes(`@utility gloss-on-${s} {
-  --werewolf-gloss: ${GLOSS_EDGE.sheen}, linear-gradient(var(${hl}), transparent 50%), linear-gradient(transparent 60%, rgb(255 255 255 / 0.16));
-  --tw-inset-shadow: inset 0 var(--border-width) 0 rgb(255 255 255 / 0.22), inset 0 calc(var(--border-width) * -1) 0 rgb(255 255 255 / 0.32), inset 0 0 0 var(--border-width) rgb(255 255 255 / 0.16);
+  --werewolf-gloss: linear-gradient(transparent 55%, rgb(255 255 255 / 0.14));
+  --tw-inset-shadow: inset 0 var(--border-width) 0 rgb(255 255 255 / 0.35), inset 0 calc(var(--border-width) * 2) calc(var(--border-width) * 2) calc(var(--border-width) * -1) rgb(255 255 255 / 0.15), inset 0 calc(var(--border-width) * -1) 0 rgb(255 255 255 / 0.3), inset 0 calc(var(--border-width) * -2) calc(var(--border-width) * 2) calc(var(--border-width) * -1) rgb(255 255 255 / 0.15), inset 0 0 0 var(--border-width) rgb(255 255 255 / 0.16);
   --werewolf-shadow-edge: 0 0 #0000;
   background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss);
   background-origin: border-box;
@@ -299,9 +298,3 @@ test('SVG shadow utilities reuse each mode low shadow drop layers without box-on
   assert.equal(dropShadowFilter('0px 1px 2px 0px rgba(0, 0, 0, 0.1), inset 0px 1px 0px 0px #ffffff1a'), 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.1))');
 });
 
-test('gloss sheen eases out from its peak to nothing by 32%, so it never reaches under a label', () => {
-  const stops = [...GLOSS_EDGE.sheen.matchAll(/rgb\(255 255 255 \/ ([\d.]+)\) ([\d.]+)%/g)].map(([, a, at]) => [Number(a), Number(at)]);
-  assert.ok(stops.length >= 5, 'enough stops for a smooth curve');
-  assert.deepEqual(stops.at(-1), [0, 32]);
-  for (let i = 1; i < stops.length; i++) assert.ok(stops[i][0] <= stops[i - 1][0] && stops[i][1] > stops[i - 1][1], `stop ${i} falls`);
-});
