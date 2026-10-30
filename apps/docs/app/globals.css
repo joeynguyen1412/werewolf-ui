@@ -12,7 +12,38 @@
   view-transition-name: site-header;
 }
 
+/* The header glass reaches past the header by --header-fade and fades out there (Joey, 2026-10-29): stacked layers,
+   each one blurring a little more and stopping a little higher, so the blur grows toward the top with no hard edge.
+   The tint fades out over the same band. */
 [data-slot="site-header-material"] {
+  --header-fade: var(--spacing-2xl);
+  height: calc(100% + var(--header-fade));
+}
+
+[data-slot="site-header-blur"] {
+  --header-mask: linear-gradient(
+    to bottom,
+    black calc(100% - var(--header-fade) * var(--step) / 4),
+    transparent calc(100% - var(--header-fade) * (var(--step) - 1) / 4)
+  );
+  -webkit-mask-image: var(--header-mask);
+  mask-image: var(--header-mask);
+  -webkit-backdrop-filter: blur(var(--header-blur)) saturate(var(--header-saturate, 1));
+  backdrop-filter: blur(var(--header-blur)) saturate(var(--header-saturate, 1));
+}
+[data-slot="site-header-blur"]:nth-child(1) { --step: 1; --header-blur: calc(var(--blur-sm) / 2); }
+[data-slot="site-header-blur"]:nth-child(2) { --step: 2; --header-blur: var(--blur-sm); }
+[data-slot="site-header-blur"]:nth-child(3) { --step: 3; --header-blur: var(--blur-material-thin); }
+[data-slot="site-header-blur"]:nth-child(4) {
+  --step: 4;
+  --header-blur: var(--blur-material-thick);
+  --header-saturate: var(--saturate-material-thin);
+}
+
+[data-slot="site-header-tint"] {
+  --header-mask: linear-gradient(to bottom, black calc(100% - var(--header-fade)), transparent);
+  -webkit-mask-image: var(--header-mask);
+  mask-image: var(--header-mask);
   background-color: color-mix(in srgb, var(--color-background-material-thin), transparent 45%);
 }
 
@@ -34,31 +65,55 @@ body:has([data-canvas]) [data-slot="site-frame"] {
   border-color: transparent;
 }
 
-body:has([data-canvas]) [data-slot="site-header-material"] {
-  background-color: var(--color-background-sunken);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
+/* Solid header with no fade where backdrop blur is missing, under reduced transparency and in forced colors. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   [data-slot="site-header-material"] {
+    height: 100%;
+  }
+  [data-slot="site-header-blur"] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  [data-slot="site-header-tint"] {
+    -webkit-mask-image: none;
+    mask-image: none;
     background-color: var(--color-background-surface);
+  }
+  body:has([data-canvas]) [data-slot="site-header-tint"] {
+    background-color: var(--color-background-sunken);
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   [data-slot="site-header-material"] {
-    background-color: var(--color-background-surface);
+    height: 100%;
+  }
+  [data-slot="site-header-blur"] {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  [data-slot="site-header-tint"] {
+    -webkit-mask-image: none;
+    mask-image: none;
+    background-color: var(--color-background-surface);
+  }
+  body:has([data-canvas]) [data-slot="site-header-tint"] {
+    background-color: var(--color-background-sunken);
   }
 }
 
 @media (forced-colors: active) {
   [data-slot="site-header-material"] {
-    background-color: Canvas;
+    height: 100%;
+  }
+  [data-slot="site-header-blur"] {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  [data-slot="site-header-tint"] {
+    -webkit-mask-image: none;
+    mask-image: none;
+    background-color: Canvas;
   }
 }
 

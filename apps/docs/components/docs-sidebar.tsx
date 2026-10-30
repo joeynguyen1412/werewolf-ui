@@ -47,7 +47,7 @@ export function DocsShell({
           <SidebarTrigger label={menuLabel} />
           <span className="text-sm font-medium text-text-secondary">{label}</span>
         </div>
-        <div className="hidden md:sticky md:top-[var(--site-header-height,8rem)] md:block md:pl-safe-left md:h-[calc(100dvh-var(--site-header-height,8rem))] md:shrink-0">
+        <div className="hidden md:sticky md:top-[var(--site-header-height,8rem)] md:z-sticky md:block md:pl-safe-left md:h-[calc(100dvh-var(--site-header-height,8rem))] md:shrink-0">
           <DocsSidebar
             nav={nav}
             label={label}

@@ -148,10 +148,14 @@ describe("SiteHeader markup", () => {
     expect(tag).not.toMatch(/\bborder-(b|border)\b/)
     expect(tag).not.toContain("material-thin")
     expect(tag).toContain('data-slot="site-header"')
+    // The glass reaches past the header and fades out (Joey, 2026-10-29): blur layers that grow toward the top and a
+    // tint, all drawn in globals.css. No material class with a hard edge and a border.
     const layer = out.match(/<span[^>]*data-slot="site-header-material"[^>]*>/)?.[0] ?? ""
-    for (const c of ["absolute", "inset-0", "material-thin", "border-0!", "inset-shadow-none!", "pointer-events-none"])
-      expect(layer).toContain(c)
+    for (const c of ["absolute", "inset-x-0", "top-0", "pointer-events-none"]) expect(layer).toContain(c)
+    expect(layer).not.toContain("material-thin")
     expect(layer).toContain('aria-hidden="true"')
+    expect(out.match(/data-slot="site-header-blur"/g)).toHaveLength(4)
+    expect(out.match(/data-slot="site-header-tint"/g)).toHaveLength(1)
   })
 
   test("search shows its label and GitHub shows only from lg, so the md row fits", () => {

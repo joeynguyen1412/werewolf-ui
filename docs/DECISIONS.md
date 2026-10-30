@@ -1617,3 +1617,9 @@ Joey asked for a slider with fixed stops, and for `showValue` to print the value
 
 - **`variant="steps"`:** a 4px accent stop at each step, centered on the track where a thumb at that value would sit. The end dots are not drawn, because the stops already mark the ends. With no `step`, the stops split the range into four even parts (0, 25, 50, 75, 100 when min is 0 and max is 100), and the arrow keys move by that same distance. More than 21 stops are not drawn; the thumb still moves by `step`.
 - **`showValue`:** default `false`. It prints the value beside a horizontal track and under a vertical one, in 14px secondary text, `aria-hidden`. A range prints both values. `formatValue` writes the printed value, the tooltip and `aria-valuetext`.
+
+## 2026-10-29: Site header glass fades out at its bottom edge (Joey asked; pending review)
+
+- The site header's glass reaches `spacing-2xl` past the header and fades out there, on every page, the docs canvas pages included (they had a solid canvas header). Four stacked backdrop-blur layers (2, 4, 8 and 16px from the blur tokens), each stopping a little higher, so content blurs more the closer it gets to the top and there is no hard edge. The thin material tint fades out over the same band (`apps/docs/app/globals.css`, `components/site-header-frame.tsx`).
+- The docs sidebar and On this page sit above the fade (`z-sticky`), so their first lines stay sharp.
+- Without backdrop blur, under reduced transparency and in forced colors the header stays solid, with no fade.
