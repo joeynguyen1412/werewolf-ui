@@ -136,6 +136,9 @@ const PART_VARIANT: Record<string, string> = {
   shortcut: "",
   destructive: "",
   destructiveIcon: "[&_svg]:",
+  // DropdownMenu: an item that opens a submenu, and the chevron at its end (classes land on the item).
+  subTrigger: "",
+  subIcon: "*:data-[slot=dropdown-menu-sub-icon]:",
   // Slider: the track and the accent range on it. Accordion: the padded block inside the part that opens.
   track: "",
   range: "",

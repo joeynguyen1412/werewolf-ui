@@ -23,6 +23,7 @@ import {
   dropdownMenuLabelClassName,
   dropdownMenuSeparatorClassName,
   dropdownMenuShortcutClassName,
+  dropdownMenuSubTriggerClassName,
 } from "@/registry/werewolf/ui/dropdown-menu"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -184,6 +185,8 @@ describe("ContextMenu matches components/context-menu.spec.json", () => {
       groupLabel: new Set(dropdownMenuLabelClassName.split(/\s+/)),
       separator: new Set(dropdownMenuSeparatorClassName.split(/\s+/)),
       shortcut: new Set(dropdownMenuShortcutClassName.split(/\s+/)),
+      subTrigger: new Set(dropdownMenuSubTriggerClassName.split(/\s+/)),
+      subIcon: new Set(dropdownMenuSubTriggerClassName.split(/\s+/)),
     }
     const missing = bindingsFor(contextMenuSpec, {})
       .filter((binding) => !byPart[binding.part]?.has(binding.className))

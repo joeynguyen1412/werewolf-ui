@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "dropdown-menu",
   "title": "DropdownMenu",
-  "description": "A list of actions behind a button: Rename, Duplicate, Delete. It opens on the raised surface with items the height and look of Select's options, and moves with the arrow keys. Items can carry a leading icon and a shortcut, turn options on and off, or pick one of several.",
+  "description": "A list of actions behind a button: Rename, Duplicate, Delete. It opens on the raised surface with items the height and look of Select's options, and moves with the arrow keys. Items can carry a leading icon and a shortcut, turn options on and off, pick one of several, or open a submenu.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -25,6 +25,14 @@
         "action": "Runs the item and closes the menu. On a checkbox or radio item, turns it on or picks it."
       },
       {
+        "keys": "ArrowRight",
+        "action": "On an item with a submenu: opens the submenu and focuses its first item. Enter and Space open it too. In right-to-left text, ArrowLeft."
+      },
+      {
+        "keys": "ArrowLeft",
+        "action": "In a submenu: closes it and returns focus to the item that opened it. In right-to-left text, ArrowRight."
+      },
+      {
         "keys": "Escape",
         "action": "Closes the menu and returns focus to the trigger."
       },
@@ -38,7 +46,9 @@
       "Name an icon-only trigger with aria-label: More actions.",
       "A destructive item says what it destroys (Delete project) and opens an AlertDialog; danger text is not the only warning.",
       "The shortcut text is read with the label. The app handles the shortcut itself; the menu only shows it.",
-      "A group heading (DropdownMenuLabel) is not focusable."
+      "A group heading (DropdownMenuLabel) is not focusable.",
+      "An item with a submenu (DropdownMenuSubTrigger) gets aria-haspopup and aria-expanded, and its submenu is a menu of its own.",
+      "Safe triangle: on the way from an item to its open submenu, while the pointer stays inside the triangle from where it left the item to the submenu's near top and bottom corners, the items it crosses don't highlight and the submenu stays open. When the pointer rests for 150ms, the item under it highlights as usual."
     ]
   },
   "anatomy": {
@@ -52,12 +62,15 @@
     "indicator": "The check of a DropdownMenuCheckboxItem (Tabler check, 16px) or the 6px dot of a DropdownMenuRadioItem, before the label.",
     "groupLabel": "DropdownMenuLabel: the heading of a group, one step smaller than an item, in secondary text.",
     "separator": "DropdownMenuSeparator: a line across the full menu between two groups.",
-    "shortcut": "DropdownMenuShortcut: a compact small Kbd at the end of the row, with UI type. It is a hint; the app handles the keys."
+    "shortcut": "DropdownMenuShortcut: a compact small Kbd at the end of the row, with UI type. It is a hint; the app handles the keys.",
+    "subTrigger": "DropdownMenuSubTrigger: an item that opens a submenu, inside DropdownMenuSub. Same row as an item, with a chevron at the end. It keeps the hover overlay while its submenu is open.",
+    "subIcon": "The chevron at the end of a DropdownMenuSubTrigger (Tabler chevron-right, 16px) in the secondary icon color. It points left in right-to-left text.",
+    "subContent": "DropdownMenuSubContent: the submenu, the same surface as DropdownMenuContent. It opens spacing-xs beside its item, with its first item lined up with it, and flips to the other side when there is no room."
   },
   "props": {
     "open": {
       "type": "boolean",
-      "description": "Set on DropdownMenu. Whether it is open, when you control it. Pair it with onOpenChange."
+      "description": "Set on DropdownMenu or DropdownMenuSub. Whether it is open, when you control it. Pair it with onOpenChange."
     },
     "defaultOpen": {
       "type": "boolean",
@@ -66,7 +79,7 @@
     },
     "onOpenChange": {
       "type": "function",
-      "description": "Set on DropdownMenu. Called with true or false when it opens or closes."
+      "description": "Set on DropdownMenu or DropdownMenuSub. Called with true or false when it opens or closes."
     },
     "modal": {
       "type": "boolean",
@@ -117,11 +130,11 @@
     "inset": {
       "type": "boolean",
       "default": false,
-      "description": "Set on DropdownMenuItem or DropdownMenuLabel. Lines the label up with items that have an icon or a check."
+      "description": "Set on DropdownMenuItem, DropdownMenuSubTrigger or DropdownMenuLabel. Lines the label up with items that have an icon or a check."
     },
     "leadingIcon": {
       "type": "node",
-      "description": "Set on DropdownMenuItem. A decorative 16px icon before the label: <IconPencil size={16} />."
+      "description": "Set on DropdownMenuItem or DropdownMenuSubTrigger. A decorative 16px icon before the label: <IconPencil size={16} />."
     },
     "shortcut": {
       "type": "string",
@@ -139,13 +152,14 @@
       "required": true
     },
     "content": {
-      "description": "DropdownMenuContent with one DropdownMenuItem per action, in the order users need them, destructive ones last. Group long menus with DropdownMenuLabel and DropdownMenuSeparator.",
+      "description": "DropdownMenuContent with one DropdownMenuItem per action, in the order users need them, destructive ones last. Group long menus with DropdownMenuLabel and DropdownMenuSeparator. Nest a DropdownMenuSub (a DropdownMenuSubTrigger and a DropdownMenuSubContent) for a group of related actions behind one item.",
       "required": true
     }
   },
   "states": [
     "default",
     "highlighted",
+    "open",
     "disabled"
   ],
   "stateAttributes": {
@@ -207,11 +221,19 @@
         "border-width": "border-width",
         "border-radius": "radius-inner",
         "padding-inline": "spacing-xs"
+      },
+      "subIcon": {
+        "color": "color-icon-secondary"
       }
     },
     "states": {
       "highlighted": {
         "root": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "open": {
+        "subTrigger": {
           "overlay": "color-overlay-hover"
         }
       },
@@ -229,7 +251,8 @@
     "do": [
       "Start each item with a verb: Rename, Duplicate, Delete.",
       "Put destructive actions last, after a separator, and confirm them with an AlertDialog.",
-      "Name an icon-only trigger with aria-label, such as More actions."
+      "Name an icon-only trigger with aria-label, such as More actions.",
+      "Use a submenu for a short list of related choices (Move to, Export as), one level deep."
     ],
     "dont": [
       "Don't use it to pick a value in a form; use Select.",
@@ -251,6 +274,11 @@
       "title": "Links",
       "description": "asChild makes a link the item, for actions that go to another page.",
       "code": "<DropdownMenu>\n  <DropdownMenuTrigger asChild>\n    <Button variant=\"secondary\">Account</Button>\n  </DropdownMenuTrigger>\n  <DropdownMenuContent>\n    <DropdownMenuItem asChild>\n      <a href=\"#profile\">Profile</a>\n    </DropdownMenuItem>\n    <DropdownMenuItem asChild>\n      <a href=\"#billing\">Billing</a>\n    </DropdownMenuItem>\n    <DropdownMenuItem disabled>Team settings</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>"
+    },
+    {
+      "title": "Submenus",
+      "description": "DropdownMenuSub nests a menu behind an item. Move the pointer diagonally from an item to its submenu: the items it crosses on the way stay quiet.",
+      "code": "<DropdownMenu>\n  <DropdownMenuTrigger asChild>\n    <Button variant=\"secondary\">File</Button>\n  </DropdownMenuTrigger>\n  <DropdownMenuContent>\n    <DropdownMenuItem leadingIcon={<IconFilePlus size={16} />}>New file</DropdownMenuItem>\n    <DropdownMenuSub>\n      <DropdownMenuSubTrigger leadingIcon={<IconClock size={16} />}>Open recent</DropdownMenuSubTrigger>\n      <DropdownMenuSubContent>\n        <DropdownMenuItem>brand-guide.fig</DropdownMenuItem>\n        <DropdownMenuItem>pricing-v3.fig</DropdownMenuItem>\n        <DropdownMenuItem>onboarding.fig</DropdownMenuItem>\n        <DropdownMenuItem>dashboard.fig</DropdownMenuItem>\n        <DropdownMenuItem>icons-2026.fig</DropdownMenuItem>\n        <DropdownMenuItem>archive.fig</DropdownMenuItem>\n      </DropdownMenuSubContent>\n    </DropdownMenuSub>\n    <DropdownMenuSub>\n      <DropdownMenuSubTrigger leadingIcon={<IconShare size={16} />}>Share</DropdownMenuSubTrigger>\n      <DropdownMenuSubContent>\n        <DropdownMenuItem leadingIcon={<IconLink size={16} />}>Copy link</DropdownMenuItem>\n        <DropdownMenuItem leadingIcon={<IconMail size={16} />}>Email</DropdownMenuItem>\n      </DropdownMenuSubContent>\n    </DropdownMenuSub>\n    <DropdownMenuSub>\n      <DropdownMenuSubTrigger leadingIcon={<IconDownload size={16} />}>Export</DropdownMenuSubTrigger>\n      <DropdownMenuSubContent>\n        <DropdownMenuItem>PNG</DropdownMenuItem>\n        <DropdownMenuItem>SVG</DropdownMenuItem>\n        <DropdownMenuItem>PDF</DropdownMenuItem>\n      </DropdownMenuSubContent>\n    </DropdownMenuSub>\n    <DropdownMenuSub>\n      <DropdownMenuSubTrigger leadingIcon={<IconFolder size={16} />}>Move to</DropdownMenuSubTrigger>\n      <DropdownMenuSubContent>\n        <DropdownMenuItem>Drafts</DropdownMenuItem>\n        <DropdownMenuItem>Team space</DropdownMenuItem>\n        <DropdownMenuItem>Archive</DropdownMenuItem>\n      </DropdownMenuSubContent>\n    </DropdownMenuSub>\n    <DropdownMenuSeparator />\n    <DropdownMenuItem leadingIcon={<IconCopy size={16} />}>Duplicate</DropdownMenuItem>\n    <DropdownMenuItem destructive leadingIcon={<IconTrash size={16} />}>Delete</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>"
     }
   ]
 }
