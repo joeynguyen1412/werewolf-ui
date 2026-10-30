@@ -21,6 +21,9 @@ type Neighbour = { href: string; title: string; label: string } | null
 // side. Close (the button, Escape or a press on the scrim) shrinks it back into its card on the list. The arrow keys go
 // to the previous and next item without motion, since they are pressed many times in a row.
 
+// What stays live while the card is open: the site's Toaster.
+const LIVE_OVER_MODAL = '[data-slot="site-toaster"]'
+
 const EDITABLE = 'input, textarea, select, [contenteditable="true"], [role="slider"], [role="tablist"], [role="radiogroup"], [role="listbox"], [role="menu"]'
 
 export function DetailFrame({
@@ -75,12 +78,20 @@ export function DetailFrame({
     const root = rootRef.current
     if (!root) return
     const muted: Element[] = []
-    for (let node: Element = root; node.parentElement && node !== document.body; node = node.parentElement) {
-      for (const sibling of node.parentElement.children) {
-        if (sibling === node || sibling.hasAttribute("inert") || sibling.tagName === "SCRIPT") continue
-        sibling.setAttribute("inert", "")
-        muted.push(sibling)
+    const mute = (element: Element) => {
+      if (element.hasAttribute("inert") || element.tagName === "SCRIPT") return
+      // The site's toasts stay live above the card (components/site-toaster.tsx): an Undo after a favorite saved here
+      // must be clickable, and the stack must spread out on hover. Around the toaster, the rest is muted.
+      if (element.matches(LIVE_OVER_MODAL)) return
+      if (element.querySelector(LIVE_OVER_MODAL)) {
+        for (const child of element.children) mute(child)
+        return
       }
+      element.setAttribute("inert", "")
+      muted.push(element)
+    }
+    for (let node: Element = root; node.parentElement && node !== document.body; node = node.parentElement) {
+      for (const sibling of node.parentElement.children) if (sibling !== node) mute(sibling)
     }
     const html = document.documentElement
     const overflow = html.style.overflow

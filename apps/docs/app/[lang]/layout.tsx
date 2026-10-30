@@ -9,6 +9,7 @@ import { NavPendingProvider } from "@/components/nav-pending"
 import { PrefsSync } from "@/components/prefs-sync"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
+import { SiteToaster } from "@/components/site-toaster"
 import { getDictionary } from "@/lib/dictionaries"
 import { githubStars } from "@/lib/github-stars"
 import { isLang, locales } from "@/lib/i18n"
@@ -62,6 +63,8 @@ export default async function RootLayout({
       </head>
       <body>
         <PrefsSync lang={lang} />
+        {/* Before the page, so it mounts first and shows the toasts of actions (copy, favorite, theme). */}
+        <SiteToaster lang={lang} />
         <ProEffectsPreload enabled={proZone} />
         <ProEffects enabled={proZone} spotlight={false} />
         <a

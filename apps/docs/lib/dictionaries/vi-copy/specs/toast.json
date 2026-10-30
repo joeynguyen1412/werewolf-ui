@@ -1,35 +1,36 @@
 {
   "name": "toast",
   "card": "Thông báo ngắn sau một hành động, ở góc màn hình. Mount một Toaster ở root và gọi toast({ title, description, variant, action, duration }). Variant: default, success, danger, warning, info. Cũng có Toast, ToastTitle, ToastDescription, ToastAction (bắt buộc altText), ToastClose cho toast hiện bằng state.",
-  "description": "Thông báo ngắn về việc người dùng vừa làm, ở góc màn hình: Đã lưu thay đổi, Đã sao chép liên kết, Tải lên thất bại. Nó tự đóng sau vài giây. Mount một Toaster ở root của app và gọi toast({ title }) từ một event handler; một phần tử Toast hiện bằng state cũng được.",
+  "description": "Thông báo ngắn về việc người dùng vừa làm, ở góc màn hình: Đã lưu thay đổi, Đã sao chép liên kết, Tải lên thất bại. Nó tự đóng sau vài giây. Nhiều toast cùng lúc chồng lên nhau, toast mới nhất ở trước, và xòe ra khi hover hoặc focus. Mount một Toaster ở root của app và gọi toast({ title }) từ một event handler; một phần tử Toast hiện bằng state cũng được.",
   "props": {
     "variant": "default không có icon. success, danger, warning và info thêm icon trạng thái của chúng; surface vẫn trung tính.",
     "title": "Việc đã xảy ra, trong vài từ, thì quá khứ: Đã lưu thay đổi.",
     "description": "Thêm một câu khi title chưa đủ.",
     "duration": "Ở lại bao lâu, tính bằng ms. Đặt lâu hơn cho toast có action hoặc description dài.",
     "action": "Một ToastAction, chẳng hạn Hoàn tác. altText của nó nói còn làm việc đó ở đâu.",
-    "dismissible": "Button Dismiss. Giữ nó, để toast không bao giờ che nội dung người dùng cần.",
+    "dismissible": "Button Đóng thông báo. Giữ nó, để toast không bao giờ che nội dung người dùng cần.",
     "open": "Đặt trên Toast hiện bằng state. Có đang hiện hay không. Đi cùng onOpenChange.",
-    "onOpenChange": "Đặt trên Toast hiện bằng state. Được gọi với false khi hết giờ, hoặc khi Dismiss, Escape hoặc vuốt."
+    "onOpenChange": "Đặt trên Toast hiện bằng state. Được gọi với false khi hết giờ, hoặc khi bấm Đóng thông báo, Escape hoặc vuốt."
   },
   "slots": {
-    "toaster": "Một Toaster, mount một lần ở root của app."
+    "toaster": "Một Toaster, mount một lần ở root của app. stack (bật mặc định) cho các toast chồng lên nhau; maxVisible (mặc định 3) đặt số toast hiện cùng lúc. labels ({ region, dismiss }) đặt chữ trình đọc màn hình đọc theo ngôn ngữ của trang; mặc định là Notifications và Dismiss."
   },
   "anatomy": {
     "root": "Toast: surface nổi có viền, radius-container và shadow-med, px-lg py-md, gap-md giữa các phần.",
-    "viewport": "Toaster: chồng ở góc end, đáy màn hình, rộng tối đa 384px, gap-sm giữa các toast, cách các mép p-lg.",
+    "viewport": "Toaster: chồng ở góc end, đáy màn hình, rộng tối đa 384px, cách các mép p-lg. Khi chồng, các toast đè lên nhau, toast mới nhất ở trước, mỗi toast cũ hơn nhỏ hơn 5% và ló ra gap-sm; khi xòe ra, giữa chúng là gap-sm. Với stack={false} chúng nằm thành cột, cách nhau gap-sm.",
     "icon": "Icon trạng thái cho success, danger, warning và info: icon Tabler, 16px, màu chữ của trạng thái, thẳng hàng với title.",
     "title": "Việc đã xảy ra: chữ primary medium 14px.",
     "description": "Dòng thứ hai tùy chọn: chữ secondary 14px.",
     "action": "ToastAction: một Button secondary nhỏ, chẳng hạn Hoàn tác.",
-    "close": "Button Dismiss: icon button 24px với Tabler X, 16px, secondary.",
-    "hitArea": "::before trong suốt trên button Dismiss, không bao giờ nhỏ hơn size-target-min."
+    "close": "Button Đóng thông báo: icon button 24px với Tabler X, 16px, secondary.",
+    "hitArea": "::before trong suốt trên button Đóng thông báo, không bao giờ nhỏ hơn size-target-min."
   },
   "guidelines": {
     "do": [
       "Xác nhận một hành động người dùng vừa làm: Đã lưu thay đổi, Đã sao chép liên kết.",
       "Viết title ở thì quá khứ, và giữ trong vài từ.",
-      "Mount một Toaster ở root của app, và gọi toast() sau khi hành động xong."
+      "Mount một Toaster ở root của app, và gọi toast() sau khi hành động xong.",
+      "Giữ stack bật và maxVisible thấp (3), để một loạt toast không che trang. Dùng lại id, toast({ id: \"saved\" }), cho hành động người dùng lặp lại, để một toast được cập nhật thay vì chồng thêm."
     ],
     "dont": [
       "Đừng đặt lỗi chặn công việc trong toast; hiện lỗi trên trang, cạnh chỗ thất bại.",
@@ -41,11 +42,11 @@
     "keyboard": [
       {
         "keys": "F8",
-        "action": "Chuyển focus tới các toast, để người dùng bàn phím tới được action hoặc đóng chúng."
+        "action": "Chuyển focus tới các toast và xòe chồng ra, để người dùng bàn phím tới được action hoặc đóng chúng."
       },
       {
         "keys": "Tab",
-        "action": "Chuyển qua action và button Dismiss của mỗi toast."
+        "action": "Chuyển qua action và button Đóng thông báo của mỗi toast."
       },
       {
         "keys": "Escape",
@@ -55,9 +56,10 @@
     "notes": [
       "Mọi toast được thông báo polite, sau phần trình đọc màn hình đang đọc. Toast không bao giờ lấy focus.",
       "Bộ đếm tạm dừng khi con trỏ ở trên toast hoặc focus nằm trong toast, và khi cửa sổ đang ở nền.",
+      "Khi chồng, các toast xòe ra lúc con trỏ ở trên hoặc focus nằm trong, nên mọi action và button Đóng thông báo đều đọc được và tới được. Các toast vượt maxVisible bị ẩn, cả với trình đọc màn hình và Tab, tới khi một toast mới hơn đóng; mỗi toast đã được thông báo khi xuất hiện.",
       "ToastAction cần altText: cách làm việc đó khi không có toast (Hoàn tác từ panel Lịch sử). Toast có thể đóng trước khi ai tới được, nên action cũng phải tồn tại ở chỗ khác.",
       "Icon trạng thái chỉ để trang trí; title nói việc đã xảy ra, nên trạng thái không chỉ dựa vào màu.",
-      "Nó chỉ trồi lên khi người dùng cho phép motion, còn không thì fade vào. Nó rời sang phải, cùng hướng vuốt để đóng, và fade ra khi reduced motion. Khi đang vuốt, nó theo ngón tay; thả quá sớm thì nó bật trở lại."
+      "Nó chỉ trồi lên khi người dùng cho phép motion, còn không thì fade vào. Nó rời sang phải, cùng hướng vuốt để đóng, và fade ra khi reduced motion. Khi đang vuốt, nó theo ngón tay; thả quá sớm thì nó bật trở lại. Chồng toast chỉ trượt và thu nhỏ vào chỗ khi người dùng cho phép motion; khi reduced motion nó đổi mà không chuyển động."
     ]
   },
   "examples": [
@@ -74,6 +76,10 @@
     },
     {
       "title": "Thông tin"
+    },
+    {
+      "title": "Xếp chồng",
+      "description": "Nhiều toast chồng lên nhau, toast mới nhất ở trước. Hover hoặc focus vào chồng để xòe ra; chỉ 3 toast mới nhất hiện cùng lúc."
     }
   ],
   "usage": {

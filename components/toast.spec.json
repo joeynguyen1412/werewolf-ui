@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "toast",
   "title": "Toast",
-  "description": "A short message about something the user just did, in the corner of the screen: Changes saved, Link copied, Upload failed. It closes on its own after a few seconds. Mount one Toaster at the root of the app and call toast({ title }) from an event handler; a Toast element shown with state works too.",
+  "description": "A short message about something the user just did, in the corner of the screen: Changes saved, Link copied, Upload failed. It closes on its own after a few seconds. Several at once overlap in a stack, the newest in front, and spread out on hover or focus. Mount one Toaster at the root of the app and call toast({ title }) from an event handler; a Toast element shown with state works too.",
   "status": "draft",
   "element": "li",
   "a11y": {
@@ -10,7 +10,7 @@
     "keyboard": [
       {
         "keys": "F8",
-        "action": "Moves focus to the toasts, so a keyboard user can reach an action or dismiss them."
+        "action": "Moves focus to the toasts and spreads the stack out, so a keyboard user can reach an action or dismiss them."
       },
       {
         "keys": "Tab",
@@ -24,14 +24,15 @@
     "notes": [
       "Every toast is announced politely, after what a screen reader is reading. It never takes focus.",
       "The timer pauses while the pointer is over a toast or focus is inside it, and while the window is in the background.",
+      "Stacked, the toasts spread out while the pointer is over them or focus is inside, so every action and Dismiss button can be read and reached. The toasts past maxVisible are hidden, from screen readers and Tab too, until a newer one closes; each was announced when it arrived.",
       "A ToastAction needs altText: how to do the same without the toast (Undo from the History panel). A toast can close before anyone reaches it, so the action must also exist elsewhere.",
       "The status icon is decorative; the title says what happened, so the state never relies on color alone.",
-      "It rises in only when the user allows motion, and fades in otherwise. It leaves to the right, the way a swipe dismisses it, and fades out under reduced motion. While swiped it follows the finger; let go too early, it springs back."
+      "It rises in only when the user allows motion, and fades in otherwise. It leaves to the right, the way a swipe dismisses it, and fades out under reduced motion. While swiped it follows the finger; let go too early, it springs back. A stack slides and shrinks into place only when the user allows motion; under reduced motion it changes without moving."
     ]
   },
   "anatomy": {
     "root": "Toast: the raised surface with a border, radius-container and shadow-med, px-lg py-md, gap-md between its parts.",
-    "viewport": "Toaster: the stack in the end corner at the bottom of the screen, 384px wide at most, gap-sm between toasts, p-lg from the edges.",
+    "viewport": "Toaster: the stack in the end corner at the bottom of the screen, 384px wide at most, p-lg from the edges. Stacked, the toasts overlap, newest in front, and each older one is 5% smaller and peeks out by gap-sm; spread out, gap-sm sits between them. With stack={false} they sit in a column, gap-sm apart.",
     "icon": "The status icon for success, danger, warning and info: Tabler icons, 16px, in the status text color, level with the title.",
     "title": "What happened: 14px medium primary text.",
     "description": "Optional second line: 14px secondary text.",
@@ -86,7 +87,7 @@
   },
   "slots": {
     "toaster": {
-      "description": "One Toaster, mounted once at the root of the app.",
+      "description": "One Toaster, mounted once at the root of the app. stack (on by default) overlaps the toasts; maxVisible (3 by default) sets how many show at once. labels ({ region, dismiss }) gives the words screen readers hear in the page's language; they default to Notifications and Dismiss.",
       "required": true
     }
   },
@@ -187,7 +188,8 @@
     "do": [
       "Confirm an action the user just took: Changes saved, Link copied.",
       "Write the title in the past tense, and keep it to a few words.",
-      "Mount one Toaster at the root of the app, and call toast() after the action is done."
+      "Mount one Toaster at the root of the app, and call toast() after the action is done.",
+      "Keep the stack on and maxVisible low (3), so a burst of toasts never covers the page. Reuse an id, toast({ id: \"saved\" }), for an action the user repeats, so one toast updates instead of piling up."
     ],
     "dont": [
       "Don't put an error that blocks work in a toast; show it in the page, next to what failed.",
@@ -213,6 +215,11 @@
     {
       "title": "Info",
       "code": "<Toaster>\n  <Toast open={open} onOpenChange={setOpen} variant=\"info\" title=\"Export started\" description=\"The file downloads when it is ready.\" />\n</Toaster>"
+    },
+    {
+      "title": "Stacked",
+      "description": "Several toasts overlap, the newest in front. Hover or focus the stack to spread it out; only the 3 newest show at once.",
+      "code": "<Toaster maxVisible={3}>\n  <Toast open={open} onOpenChange={setOpen} variant=\"info\" title=\"Upload finished\" />\n  <Toast open={open} onOpenChange={setOpen} title=\"Link copied\" />\n  <Toast open={open} onOpenChange={setOpen} variant=\"success\" title=\"Project archived\" />\n  <Toast open={open} onOpenChange={setOpen} variant=\"success\" title=\"Changes saved\" />\n</Toaster>"
     }
   ]
 }

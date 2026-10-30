@@ -8,6 +8,7 @@ import { Button } from "@/registry/werewolf/ui/button"
 import { Logo } from "@/registry/werewolf/ui/logo"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
 import { AGENTS, promptFor, type AgentId, type HomeCopy } from "@/lib/docs/home"
+import { toastCopied, toastCopyFailed } from "@/lib/action-toasts"
 
 type CopyStatus = "idle" | "copied" | "failed"
 
@@ -35,8 +36,10 @@ export function CopyPrompt({ copy }: { copy: HomeCopy["prompt"] }) {
     } catch {
       if (promptRef.current) window.getSelection()?.selectAllChildren(promptRef.current)
       setStatus("failed")
+      toastCopyFailed()
       return
     }
+    toastCopied("promptCopied")
     setStatus("idle")
     frame.current = requestAnimationFrame(() => {
       setStatus("copied")

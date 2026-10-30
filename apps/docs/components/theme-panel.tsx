@@ -15,6 +15,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/registry/werewo
 import { Separator } from "@/registry/werewolf/ui/separator"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
 import type { Dictionary } from "@/lib/dictionaries"
+import { toastCopied, toastCopyFailed, toastDownload, toastTheme } from "@/lib/action-toasts"
 import { PREFS_KEY, followSystemTheme, previewCss, readPrefs, savePrefs, setDragging } from "@/lib/site-prefs"
 import {
   DEFAULT_SEED,
@@ -132,7 +133,7 @@ export function ThemePanel({
     }
   }, [evaluate, loadStored])
 
-  const commit = async (next: Seed) => {
+  const commit = async (next: Seed, result: "saved" | "reset" = "saved") => {
     cancelAnimationFrame(frame.current)
     frame.current = 0
     setSeed(next)
@@ -141,7 +142,9 @@ export function ThemePanel({
       const css = await evaluate(next)
       savePrefs({ ...prefsFromSeed(next), css })
       saved.current = next
+      toastTheme(result)
     } catch {
+      toastTheme("refused")
       // The generator refused this seed: keep the last good theme on the page and in the controls.
       setSeed(saved.current)
       latest.current = saved.current
@@ -181,16 +184,20 @@ export function ThemePanel({
     try {
       await navigator.clipboard.writeText(themeCommand(latest.current))
       flash("command")
+      toastCopied("commandCopied")
     } catch {
-      // Clipboard refused: the label stays as it is.
+      // Clipboard refused: the label stays as it is, and a toast says why.
+      toastCopyFailed()
     }
   }
   const copyCss = async () => {
     try {
       await navigator.clipboard.writeText(await exportFile())
       flash("css")
+      toastCopied("cssCopied")
     } catch {
-      // Clipboard refused: the label stays as it is.
+      // Clipboard refused: the label stays as it is, and a toast says why.
+      toastCopyFailed()
     }
   }
   const download = async () => {
@@ -199,8 +206,10 @@ export function ThemePanel({
       const link = Object.assign(document.createElement("a"), { href: url, download: "werewolf.css" })
       link.click()
       URL.revokeObjectURL(url)
+      toastDownload(true)
     } catch {
-      // A refused seed has no file; the button stays as it is, like the copy buttons.
+      // A refused seed has no file; the button stays as it is and a toast says so.
+      toastDownload(false)
     }
   }
 
@@ -346,7 +355,7 @@ export function ThemePanel({
         </div>
 
         <div className="flex items-center justify-between gap-md text-sm text-text-secondary">
-          <Button variant="ghost" size="md" onClick={() => void commit(DEFAULT_SEED)}>
+          <Button variant="ghost" size="md" onClick={() => void commit(DEFAULT_SEED, "reset")}>
             {t.reset}
           </Button>
           <span>{t.saved}</span>

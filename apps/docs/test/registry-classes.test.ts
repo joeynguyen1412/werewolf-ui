@@ -32,6 +32,8 @@ function classCandidates(source: string): string[] {
     .replace(/autoComplete\s*=\s*\{?\s*"[^"]*"/g, "")
     // DOM selectors and attribute names are not utility classes.
     .replace(/\.(?:getAttribute|hasAttribute|matches)\("[^"]*"\)/g, "")
+    // Custom property names set from script (style.setProperty("--x", ...)) are not utility classes.
+    .replace(/\.(?:setProperty|removeProperty)\("--[^"]*"/g, "")
     // Inline styles hold token values, not utility classes.
     .replace(/\bstyle=\{\{[\s\S]*?\}\}/g, "")
   const strings = [...code.matchAll(/(^[ \t]*)?"([^"\n]*)"([ \t]*:)?/gm)].filter((m) => !(m[1] !== undefined && m[3])).map((m) => m[2])

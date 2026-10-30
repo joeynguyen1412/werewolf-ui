@@ -7,6 +7,7 @@ import { Button } from "@/registry/werewolf/ui/button"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { prefersReducedMotion, motionTokens } from "@/lib/card-motion"
 import { toggleFavorite, useIsFavorite, type Favorite } from "@/lib/favorites"
+import { toastFavorite } from "@/lib/action-toasts"
 
 /**
  * Saves a component or Pro item to the favorites, or removes it. A toggle button (aria-pressed) named for its item, so
@@ -33,6 +34,8 @@ export function FavoriteButton({
     event.preventDefault()
     event.stopPropagation()
     const nowSaved = toggleFavorite(entry)
+    // Undo presses the heart again for the user, so a save or remove made by mistake is one press away.
+    toastFavorite({ saved: nowSaved, title: entry.title, undo: () => void toggleFavorite(entry) })
     // A saved item answers with a small pop of the heart; a keyboard press on the same button does too, since saving
     // is not something done many times a minute.
     if (nowSaved && !prefersReducedMotion() && iconRef.current) {
