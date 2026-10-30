@@ -410,6 +410,7 @@ const TEMPLATES: Record<string, Template> = {
     })],
   },
   carousel: {
+    content: [],
     build: (spec, v, lang) => {
       const { loop } = propAttrs(spec, v, ["index", "defaultIndex", "label"])
       const place = (key: string) =>
