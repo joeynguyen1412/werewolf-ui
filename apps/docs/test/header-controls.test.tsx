@@ -148,14 +148,12 @@ describe("SiteHeader markup", () => {
     expect(tag).not.toMatch(/\bborder-(b|border)\b/)
     expect(tag).not.toContain("material-thin")
     expect(tag).toContain('data-slot="site-header"')
-    // The glass reaches past the header and fades out (Joey, 2026-10-29): blur layers that grow toward the top and a
-    // tint, all drawn in globals.css. No material class with a hard edge and a border.
     const layer = out.match(/<span[^>]*data-slot="site-header-material"[^>]*>/)?.[0] ?? ""
-    for (const c of ["absolute", "inset-x-0", "top-0", "pointer-events-none"]) expect(layer).toContain(c)
-    expect(layer).not.toContain("material-thin")
+    for (const c of ["absolute", "inset-0", "material-thin", "border-0!", "inset-shadow-none!", "pointer-events-none"])
+      expect(layer).toContain(c)
     expect(layer).toContain('aria-hidden="true"')
-    expect(out.match(/data-slot="site-header-blur"/g)).toHaveLength(4)
-    expect(out.match(/data-slot="site-header-tint"/g)).toHaveLength(1)
+    // Only the homepage fades the glass out below the header.
+    expect(out).not.toContain('data-slot="site-header-fade"')
   })
 
   test("search shows its label and GitHub shows only from lg, so the md row fits", () => {
@@ -214,7 +212,11 @@ describe("header controls in the browser", () => {
     pathname = "/"
     await act(async () => root.render(<SiteHeaderFrame><p>row</p></SiteHeaderFrame>))
     const el = container.querySelector("header")!
-    const layer = el.querySelector('[data-slot="site-header-material"]')!
+    // The homepage glass fades out below the header (Joey, 2026-10-30): blur layers and a tint, no hard-edged material.
+    const layer = el.querySelector('[data-slot="site-header-fade"]')!
+    expect(el.querySelector('[data-slot="site-header-material"]')).toBeNull()
+    expect(layer.querySelectorAll('[data-slot="site-header-fade-blur"]')).toHaveLength(6)
+    expect(layer.querySelectorAll('[data-slot="site-header-fade-tint"]')).toHaveLength(1)
     const before = el.className
     try {
       expect(el.hasAttribute("data-overlay")).toBe(true)
