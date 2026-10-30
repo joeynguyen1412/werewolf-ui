@@ -56,7 +56,7 @@ test('every color token is reachable through a utility; hover and pressed overla
   for (const s of ['accent', 'danger']) {
     assert.ok(css.includes(`@utility gloss-on-${s} {
   --werewolf-gloss: linear-gradient(transparent 55%, rgb(255 255 255 / 0.14));
-  --tw-inset-shadow: inset 0 var(--border-width) 0 rgb(255 255 255 / 0.35), inset 0 calc(var(--border-width) * 2) calc(var(--border-width) * 2) calc(var(--border-width) * -1) rgb(255 255 255 / 0.15), inset 0 calc(var(--border-width) * -1) 0 rgb(255 255 255 / 0.3), inset 0 calc(var(--border-width) * -2) calc(var(--border-width) * 2) calc(var(--border-width) * -1) rgb(255 255 255 / 0.15), inset 0 0 0 var(--border-width) rgb(255 255 255 / 0.16);
+  --tw-inset-shadow: inset 0 var(--border-width) 0 rgb(255 255 255 / 0.175), inset 0 calc(var(--border-width) * 2) calc(var(--border-width) * 2) calc(var(--border-width) * -1) rgb(255 255 255 / 0.075), inset 0 calc(var(--border-width) * -1) 0 rgb(255 255 255 / 0.15), inset 0 calc(var(--border-width) * -2) calc(var(--border-width) * 2) calc(var(--border-width) * -1) rgb(255 255 255 / 0.075), inset 0 0 0 var(--border-width) rgb(255 255 255 / 0.08);
   --werewolf-shadow-edge: 0 0 #0000;
   background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss);
   background-origin: border-box;

@@ -12,13 +12,14 @@ const isLayer = (n) => /^overlay-(hover|pressed)(-on-[a-z]+)?$/.test(n);
 // The glass light on a gloss, measured from Joey's reference key (2026-10-30): white, fixed rather than solved per
 // theme. The face is flat from the top to past the middle, then turns lighter toward the bottom (lift: from 55% of the
 // height to 0.14 at the bottom, so the label's lowest line sits on about 0.05). A light 1px rim runs all the way round,
-// brightest along the top and the bottom, each with a soft 1px fade inward.
+// brightest along the top and the bottom, each with a soft 1px fade inward. The rim is at half the reference's
+// strength (Joey, 2026-10-30).
 export const GLOSS_EDGE = {
   lift: 'linear-gradient(transparent 55%, rgb(255 255 255 / 0.14))',
-  rim: 'rgb(255 255 255 / 0.16)',
-  top: 'rgb(255 255 255 / 0.35)',
-  bottom: 'rgb(255 255 255 / 0.3)',
-  fade: 'rgb(255 255 255 / 0.15)',
+  rim: 'rgb(255 255 255 / 0.08)',
+  top: 'rgb(255 255 255 / 0.175)',
+  bottom: 'rgb(255 255 255 / 0.15)',
+  fade: 'rgb(255 255 255 / 0.075)',
 };
 const glossSolid = (n) => n !== 'color-overlay-highlight-on-material' && n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1];
 // The material (glass) colors are only drawn through the material-* utilities, which carry the blur, the highlights and
