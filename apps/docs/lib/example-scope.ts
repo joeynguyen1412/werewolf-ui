@@ -54,6 +54,10 @@ import {
   IconSparkles,
   IconMoodSmile,
   IconAlertTriangle,
+  IconClock,
+  IconFilePlus,
+  IconFolder,
+  IconShare,
 } from "@tabler/icons-react"
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"
@@ -116,6 +120,9 @@ import {
   ContextMenuRadioItem,
   ContextMenuSeparator,
   ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/registry/werewolf/ui/context-menu"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardMedia, CardTitle } from "@/registry/werewolf/ui/card"
@@ -141,6 +148,9 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/registry/werewolf/ui/dropdown-menu"
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
@@ -327,6 +337,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   ContextMenuSeparator: { component: ContextMenuSeparator, from: ui("context-menu") },
   ContextMenuShortcut: { component: ContextMenuShortcut, from: ui("context-menu") },
   ContextMenuGroup: { component: ContextMenuGroup, from: ui("context-menu") },
+  ContextMenuSub: { component: ContextMenuSub, from: ui("context-menu") },
+  ContextMenuSubTrigger: { component: ContextMenuSubTrigger, from: ui("context-menu") },
+  ContextMenuSubContent: { component: ContextMenuSubContent, from: ui("context-menu") },
   ComboboxGroup: { component: ComboboxGroup, from: ui("combobox") },
   CardHeader: { component: CardHeader, from: ui("card") },
   CardTitle: { component: CardTitle, from: ui("card") },
@@ -354,6 +367,9 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   DropdownMenuLabel: { component: DropdownMenuLabel, from: ui("dropdown-menu") },
   DropdownMenuSeparator: { component: DropdownMenuSeparator, from: ui("dropdown-menu") },
   DropdownMenuShortcut: { component: DropdownMenuShortcut, from: ui("dropdown-menu") },
+  DropdownMenuSub: { component: DropdownMenuSub, from: ui("dropdown-menu") },
+  DropdownMenuSubTrigger: { component: DropdownMenuSubTrigger, from: ui("dropdown-menu") },
+  DropdownMenuSubContent: { component: DropdownMenuSubContent, from: ui("dropdown-menu") },
   DropdownMenuGroup: { component: DropdownMenuGroup, from: ui("dropdown-menu") },
   Field: { component: Field, from: ui("field") },
   FieldLabel: { component: FieldLabel, from: ui("field") },
@@ -496,6 +512,10 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   IconDots: { component: IconDots, from: ICONS },
   IconPencil: { component: IconPencil, from: ICONS },
   IconCopy: { component: IconCopy, from: ICONS },
+  IconClock: { component: IconClock, from: ICONS },
+  IconFilePlus: { component: IconFilePlus, from: ICONS },
+  IconFolder: { component: IconFolder, from: ICONS },
+  IconShare: { component: IconShare, from: ICONS },
   IconCircleDashed: { component: IconCircleDashed, from: ICONS },
   IconCalendar: { component: IconCalendar, from: ICONS },
   IconTag: { component: IconTag, from: ICONS },

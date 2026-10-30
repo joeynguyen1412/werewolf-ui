@@ -15,8 +15,12 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   type DropdownMenuItemProps,
+  type DropdownMenuSubTriggerProps,
 } from "@/registry/werewolf/ui/dropdown-menu"
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -273,6 +277,19 @@ function ContextMenuPortal(props: React.ComponentProps<typeof DropdownMenuPortal
   return <DropdownMenuPortal data-slot="context-menu-portal" {...props} />
 }
 
+function ContextMenuSub(props: React.ComponentProps<typeof DropdownMenuSub>) {
+  return <DropdownMenuSub data-slot="context-menu-sub" {...props} />
+}
+
+// The same item, chevron and safe triangle as DropdownMenu's submenus.
+function ContextMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
+  return <DropdownMenuSubTrigger data-slot="context-menu-sub-trigger" {...props} />
+}
+
+function ContextMenuSubContent(props: React.ComponentProps<typeof DropdownMenuSubContent>) {
+  return <DropdownMenuSubContent data-slot="context-menu-sub-content" {...props} />
+}
+
 export {
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -285,6 +302,9 @@ export {
   ContextMenuRadioItem,
   ContextMenuSeparator,
   ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger,
   contextMenuContentClassName,
   contextMenuTriggerClassName,

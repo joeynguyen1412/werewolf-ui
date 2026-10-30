@@ -21,7 +21,11 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
+  SUBMENU_REST_DELAY,
   dropdownMenuContentClassName,
   dropdownMenuIndicatorClassName,
   dropdownMenuItemClassName,
@@ -29,6 +33,7 @@ import {
   dropdownMenuLabelClassName,
   dropdownMenuSeparatorClassName,
   dropdownMenuShortcutClassName,
+  dropdownMenuSubTriggerClassName,
 } from "@/registry/werewolf/ui/dropdown-menu"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -167,6 +172,144 @@ describe("DropdownMenu in the browser", () => {
   })
 })
 
+function Files() {
+  return (
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger>File</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>Open recent</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuItem>brand-guide.fig</DropdownMenuItem>
+            <DropdownMenuItem>archive.fig</DropdownMenuItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>Move to</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuItem>Drafts</DropdownMenuItem>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuItem>Duplicate</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+describe("DropdownMenu submenus", () => {
+  let container: HTMLDivElement
+  let root: Root
+  let underPointer: Element | null = null
+  const elementFromPoint = document.elementFromPoint
+
+  beforeAll(() => {
+    globalThis.ResizeObserver ??= class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+    Element.prototype.scrollIntoView ??= () => {}
+  })
+
+  beforeEach(() => {
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+    underPointer = null
+    document.elementFromPoint = () => underPointer
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    container.remove()
+    document.elementFromPoint = elementFromPoint
+  })
+
+  const byText = (role: string, text: string) =>
+    [...document.querySelectorAll(`[role="${role}"]`)].find((item) => item.textContent === text) as HTMLElement
+  const subContent = () => document.querySelector('[data-slot="dropdown-menu-sub-content"]') as HTMLElement | null
+  // jsdom has no PointerEvent: a plain event with the pointer fields the menu reads.
+  const pointer = async (target: Element, type: string, x: number, y: number, extra: Record<string, unknown> = {}) => {
+    await act(async () => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, ...extra })
+      Object.defineProperty(event, "pointerType", { value: "mouse" })
+      target.dispatchEvent(event)
+    })
+  }
+  const wait = (ms: number) => act(async () => new Promise((resolve) => setTimeout(resolve, ms)))
+
+  // Opens "Open recent", places its submenu at x 200 to 360, y 0 to 240, then leaves the item at (180, 16) toward
+  // "Duplicate" below it.
+  const openRecentAndLeave = async () => {
+    await act(async () => root.render(<Files />))
+    const openRecent = byText("menuitem", "Open recent")
+    await act(async () => openRecent.click())
+    expect(subContent()).not.toBeNull()
+    subContent()!.getBoundingClientRect = () => ({ left: 200, right: 360, top: 0, bottom: 240, x: 200, y: 0, width: 160, height: 240, toJSON() {} })
+    // React reads a leave from pointerout with the element the pointer went to.
+    await pointer(openRecent, "pointerout", 180, 16, { relatedTarget: byText("menuitem", "Duplicate") })
+    return openRecent
+  }
+
+  test("the item that opens a submenu has a chevron and says it opens a menu", async () => {
+    await act(async () => root.render(<Files />))
+    const openRecent = byText("menuitem", "Open recent")
+    expect(openRecent.getAttribute("aria-haspopup")).toBe("menu")
+    expect(openRecent.getAttribute("aria-expanded")).toBe("false")
+    expect(openRecent.lastElementChild!.getAttribute("data-slot")).toBe("dropdown-menu-sub-icon")
+    await act(async () => openRecent.click())
+    expect(openRecent.getAttribute("aria-expanded")).toBe("true")
+    expect(openRecent.getAttribute("data-state")).toBe("open")
+    expect(subContent()!.getAttribute("role")).toBe("menu")
+  })
+
+  test("ArrowRight opens a submenu and ArrowLeft closes it, back on its item", async () => {
+    await act(async () => root.render(<Files />))
+    const openRecent = byText("menuitem", "Open recent")
+    await act(async () => openRecent.focus())
+    await act(async () => {
+      openRecent.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }))
+    })
+    await wait(0)
+    expect(subContent()).not.toBeNull()
+    await act(async () => {
+      subContent()!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }))
+    })
+    await wait(0)
+    expect(subContent()).toBeNull()
+    expect(document.activeElement).toBe(openRecent)
+  })
+
+  test("inside the safe triangle, the items the pointer crosses don't take over", async () => {
+    const openRecent = await openRecentAndLeave()
+    // (190, 60) lies inside the triangle from (176, 16) to the submenu's corners (200, 0) and (200, 240).
+    await pointer(byText("menuitem", "Duplicate"), "pointermove", 190, 60)
+    await pointer(byText("menuitem", "Move to"), "pointermove", 192, 40)
+    expect(document.activeElement).toBe(openRecent)
+    expect(subContent()?.textContent).toBe("brand-guide.figarchive.fig")
+  })
+
+  test("a pointer that rests inside the triangle switches to the item under it", async () => {
+    const openRecent = await openRecentAndLeave()
+    const duplicate = byText("menuitem", "Duplicate")
+    await pointer(duplicate, "pointermove", 190, 60)
+    expect(document.activeElement).toBe(openRecent)
+    underPointer = duplicate
+    await wait(SUBMENU_REST_DELAY + 50)
+    expect(document.activeElement).toBe(duplicate)
+    expect(subContent()).toBeNull()
+  })
+
+  test("outside the triangle the menu follows the pointer at once", async () => {
+    await openRecentAndLeave()
+    const duplicate = byText("menuitem", "Duplicate")
+    // Straight down from the item, away from the submenu.
+    await pointer(duplicate, "pointermove", 100, 80)
+    expect(document.activeElement).toBe(duplicate)
+    expect(subContent()).toBeNull()
+  })
+})
+
 describe("DropdownMenu matches components/dropdown-menu.spec.json", () => {
   test("every bound token is a class on its part", () => {
     const item = new Set(dropdownMenuItemClassName.split(" "))
@@ -180,6 +323,8 @@ describe("DropdownMenu matches components/dropdown-menu.spec.json", () => {
       shortcut: new Set(dropdownMenuShortcutClassName.split(" ")),
       destructive: new Set(dropdownMenuItemDestructiveClassName.split(" ")),
       destructiveIcon: new Set(dropdownMenuItemDestructiveClassName.split(" ")),
+      subTrigger: new Set(dropdownMenuSubTriggerClassName.split(" ")),
+      subIcon: new Set(dropdownMenuSubTriggerClassName.split(" ")),
     }
     const missing = bindingsFor(menuSpec, {})
       .filter((b) => !byPart[b.part]?.has(b.className))

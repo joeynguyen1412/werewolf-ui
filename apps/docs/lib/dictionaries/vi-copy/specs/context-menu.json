@@ -1,7 +1,7 @@
 {
   "name": "context-menu",
-  "card": "Mở menu tại pointer khi nhấn chuột phải, khi nhấn phím context trên bàn phím, hoặc khi nhấn giữ trên cảm ứng, với cùng các mục như DropdownMenu.",
-  "description": "Menu mở tại pointer khi nhấn chuột phải, khi dùng các phím context menu của bàn phím, hoặc khi nhấn giữ trên cảm ứng trên một vùng, với cùng các mục, nhóm, mục checkbox và radio, shortcut và kiểu destructive như DropdownMenu. Mọi hành động trong đó cũng phải tới được bằng cách khác.",
+  "card": "Mở menu tại pointer khi nhấn chuột phải, khi nhấn phím context trên bàn phím, hoặc khi nhấn giữ trên cảm ứng, với cùng các mục và submenu như DropdownMenu.",
+  "description": "Menu mở tại pointer khi nhấn chuột phải, khi dùng các phím context menu của bàn phím, hoặc khi nhấn giữ trên cảm ứng trên một vùng, với cùng các mục, nhóm, mục checkbox và radio, submenu, shortcut và kiểu destructive như DropdownMenu. Mọi hành động trong đó cũng phải tới được bằng cách khác.",
   "props": {
     "onOpenChange": "Được gọi khi nó mở hoặc đóng.",
     "modal": "Chặn tương tác bên ngoài khi đang mở.",
@@ -35,7 +35,10 @@
     "indicator": "Dấu check hoặc chấm radio của mục checkbox hoặc radio, như trong DropdownMenu.",
     "groupLabel": "ContextMenuLabel: tiêu đề nhóm, như trong DropdownMenu.",
     "separator": "ContextMenuSeparator: một đường giữa các nhóm, như trong DropdownMenu.",
-    "shortcut": "ContextMenuShortcut: gợi ý shortcut, như trong DropdownMenu."
+    "shortcut": "ContextMenuShortcut: gợi ý shortcut, như trong DropdownMenu.",
+    "subTrigger": "ContextMenuSubTrigger: một mục mở submenu, như trong DropdownMenu.",
+    "subIcon": "Chevron ở cuối ContextMenuSubTrigger, bằng màu icon secondary.",
+    "subContent": "ContextMenuSubContent: submenu, cùng bề mặt như ContextMenuContent."
   },
   "guidelines": {
     "do": [
@@ -63,6 +66,10 @@
         "action": "Kích hoạt mục."
       },
       {
+        "keys": "ArrowRight / ArrowLeft",
+        "action": "Mở submenu của mục đang focus, hoặc đóng submenu và trở về mục của nó (đảo chiều với chữ từ phải sang trái)."
+      },
+      {
         "keys": "Escape",
         "action": "Đóng menu và trả focus về vùng trigger."
       },
@@ -78,12 +85,16 @@
       "Cảm ứng: nhấn giữ (khoảng 500ms, không di chuyển quá vài px) thì mở menu tại điểm chạm. Component tự làm việc này vì iOS Safari không phát contextmenu khi nhấn giữ. Nếu một sự kiện contextmenu native theo sau lần nhấn giữ, sự kiện đó bị bỏ qua để menu không mở hai lần.",
       "Chuột và bàn phím vẫn dùng được trên thiết bị có gắn chúng: nhấn chuột phải, Shift+F10 và phím Menu.",
       "Vùng trigger đặt -webkit-touch-callout: none và user-select: none để callout của trình duyệt và việc chọn chữ không tranh với nhấn giữ.",
-      "Các phần submenu không được xuất. Dùng nhóm và separator cho các phần bên trong menu này."
+      "ContextMenuSub, ContextMenuSubTrigger và ContextMenuSubContent lồng một submenu phía sau một mục, với cùng chevron và tam giác an toàn như DropdownMenu: trên đường tới submenu đang mở, các mục pointer đi qua không được highlight cho tới khi nó dừng 150ms."
     ]
   },
   "examples": [
     {
       "title": "Hàng file"
+    },
+    {
+      "title": "Submenu",
+      "description": "ContextMenuSub lồng một menu phía sau một mục."
     },
     {
       "title": "Lựa chọn checkbox"
