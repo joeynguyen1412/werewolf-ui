@@ -19,9 +19,9 @@ describe("hero", () => {
     expect(h1.replace(/<[^>]+>/g, "")).toBe("Ship apps that look designed from the first prompt.")
     expect(h1).toMatch(/<span data-slot="hero-selection"[^>]*><span data-shimmer="">designed<\/span>/)
     expect(html).toContain("Your AI writes the code. Werewolf makes it look right.")
-    expect(html).toMatch(
-      /<a[^>]*href="\/docs\/installation"[^>]*data-glow=""[^>]*>Get Started<\/a>|<a[^>]*data-glow=""[^>]*href="\/docs\/installation"[^>]*>Get Started<\/a>/,
-    )
+    expect(html).toMatch(/<a[^>]*href="\/docs\/installation"[^>]*>Get Started<\/a>/)
+    // No glow behind the calls to action (Joey, 2026-10-31); the glow lives only on the Pro effects board.
+    expect(html).not.toContain('data-glow=""')
     expect(html).toMatch(/<a[^>]*href="\/components"[^>]*>Browse components<\/a>/)
     // The copy-prompt and the terminal line live in the setup section; the measured specimen is gone.
     expect(html).not.toContain('data-slot="copy-prompt"')
