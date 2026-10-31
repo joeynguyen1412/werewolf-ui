@@ -16,10 +16,10 @@
   background-color: color-mix(in srgb, var(--color-background-material-thin), transparent 45%);
 }
 
-/* Homepage only (Joey, 2026-10-30): the header glass reaches --fade past the header and fades out. One blur layer
-   whose mask fades it out toward the bottom, so the blur grows toward the top with no edge. It was six stacked layers
-   of growing blur; each backdrop blur is redrawn on every scrolled frame, and six of them made the scroll stutter
-   (Joey, 2026-10-31). The tint eases out over the fade. */
+/* Homepage only (Joey, 2026-10-30): the header glass reaches --fade past the header. One even blur over all of it
+   (Joey, 2026-10-31): a blur faded out with a mask lets the sharp page show through the faded part, and it was six
+   stacked layers before, each redrawn on every scrolled frame, which made the scroll stutter. The tint eases out over
+   the fade. */
 [data-slot="site-header-fade"] {
   /* Short (Joey, 2026-10-31): a taller fade sat over the pinned scene's titles under the header. */
   --fade: var(--spacing-xl);
@@ -27,9 +27,6 @@
 }
 
 [data-slot="site-header-fade-blur"] {
-  --fade-mask: linear-gradient(to top, transparent, black 60%);
-  -webkit-mask-image: var(--fade-mask);
-  mask-image: var(--fade-mask);
   -webkit-backdrop-filter: blur(var(--blur-material-thick));
   backdrop-filter: blur(var(--blur-material-thick));
 }
