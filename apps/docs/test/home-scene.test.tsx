@@ -43,7 +43,7 @@ describe("home scene", () => {
     expect(html).toContain("pin:sticky")
     expect(html).toContain("pin:h-[calc((100dvh-var(--site-header-height,0px))*5.4)]")
     // The pinned frame and its comparison are hidden outside the pin; the plain comparison is hidden inside it.
-    expect(html).toMatch(/<div class="hidden pin:absolute pin:inset-0 pin:block">/)
+    expect(html).toMatch(/<div data-slot="compare-layer" class="pointer-events-none hidden pin:absolute pin:inset-0 pin:block">/)
     expect(html).toMatch(/<section aria-labelledby="compare" class="pin:hidden">/)
     const css = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8")
     expect(css).toContain(
@@ -60,6 +60,10 @@ describe("home scene", () => {
     expect(cards.match(/<div inert="" class="[^"]*snap-center/g)).toHaveLength(6)
     expect(html).toMatch(/data-slot="setup-bento" class="hidden [^"]*md:grid/)
     expect(html.indexOf('data-slot="hero-cards"')).toBeLessThan(html.indexOf('id="setup"'))
+  })
+
+  test("the pinned compare layer lets clicks through to the setup prompt under it", () => {
+    expect(scene()).toMatch(/data-slot="compare-layer" class="pointer-events-none [^"]*pin:absolute pin:inset-0/)
   })
 
   test("a fan card rises above the others under the pointer", () => {

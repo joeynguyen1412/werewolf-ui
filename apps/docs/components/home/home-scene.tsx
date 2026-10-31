@@ -560,8 +560,9 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
             </div>
           </section>
 
-          {/* Pinned only: the app frame the blocks grow into, and the comparison it shrinks into. */}
-          <div className="hidden pin:absolute pin:inset-0 pin:block">
+          {/* Pinned only: the app frame the blocks grow into, and the comparison it shrinks into. The layer covers the
+              setup step, so it lets the pointer through; only the handle takes it, once the comparison is in place. */}
+          <div data-slot="compare-layer" className="pointer-events-none hidden pin:absolute pin:inset-0 pin:block">
             <div
               ref={head}
               aria-hidden={titleShown ? undefined : "true"}
@@ -615,7 +616,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
               data-dragging={dragging || undefined}
               className={cn(
                 "absolute w-0.5 -translate-x-1/2 bg-background-inverse opacity-0",
-                interactive ? "cursor-ew-resize touch-pan-y" : "pointer-events-none",
+                interactive ? "pointer-events-auto cursor-ew-resize touch-pan-y" : "pointer-events-none",
               )}
               style={{ zIndex: 3 }}
               onPointerDown={(event) => {
