@@ -44,6 +44,17 @@ const STEPS = {
   reveal: [3.4, 3.9],
 } as const
 
+/**
+ * Where on the scale each focusable part stands still on screen, and where to scroll to show it. Tabbing into a part
+ * that is off screen scrolls the scene there first, so focus never lands on something hidden or on its way out, and
+ * the tab order matches the plain sections: the hero's actions, the setup prompt, then the comparison's slider.
+ */
+const FOCUS_STOPS = {
+  hero: { still: [0, 0.2], at: 0 },
+  setup: { still: [STEPS.fly[1], STEPS.merge[0]], at: (STEPS.fly[1] + STEPS.merge[0]) / 2 },
+  compare: { still: [STEPS.reveal[1], LENGTH], at: (STEPS.reveal[1] + LENGTH) / 2 },
+} as const
+
 /** Blocks leave one after another, this far apart on the scale above, so they don't move as one sheet. */
 const STAGGER = 0.045
 
@@ -133,6 +144,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const [split, setSplit] = React.useState(50)
   const [dragging, setDragging] = React.useState(false)
   const [interactive, setInteractive] = React.useState(false)
+  // The comparison's title is at opacity 0 until it arrives; until then screen readers skip it too.
+  const [titleShown, setTitleShown] = React.useState(false)
 
   const root = React.useRef<HTMLDivElement>(null)
   const stage = React.useRef<HTMLDivElement>(null)
@@ -151,6 +164,9 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const geometry = React.useRef<Geometry | null>(null)
   const splitRef = React.useRef(50)
   const interactiveRef = React.useRef(false)
+  const titleShownRef = React.useRef(false)
+  // The size each block is laid out at, so a frame only resizes a block when it has to.
+  const blockSizes = React.useRef<string[]>([])
   // The fan card under the pointer, and whether the blocks are still fanned out (hover only applies then).
   const hoverRef = React.useRef(-1)
   const fannedRef = React.useRef(true)
@@ -167,10 +183,17 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     })
   }, [])
 
+  /** How far into the scene the page is scrolled, on the scale above. */
+  const position = React.useCallback(() => {
+    const g = geometry.current
+    if (!g || !g.height || !root.current) return null
+    return clamp((g.top - root.current.getBoundingClientRect().top) / g.height, 0, LENGTH)
+  }, [])
+
   const render = React.useCallback(() => {
     const g = geometry.current
-    if (!g || !g.height || !root.current) return
-    const v = clamp((g.top - root.current.getBoundingClientRect().top) / g.height, 0, LENGTH)
+    const v = position()
+    if (!g || v === null) return
 
     // 1. The hero leaves at scroll speed and the setup text arrives from below, as if the page scrolled on.
     const fly = progress(v, STEPS.fly)
@@ -210,12 +233,23 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
           k,
         }
       }
+      // The block is laid out at the size of the pose it is nearest to (fan, bento or dashboard) and scaled the rest
+      // of the way, so moving costs no layout: it only resizes, once, halfway through each move. At rest it is laid
+      // out at exactly its pose's size, as before.
+      const layout =
+        t2 > 0 ? (t2 < 0.5 ? g.bento[index] : g.dash[index]) : t1 < 0.5 ? g.fan[index] : g.bento[index]
+      const size = `${layout.w}px ${layout.h}px`
+      if (blockSizes.current[index] !== size) {
+        blockSizes.current[index] = size
+        block.style.width = `${layout.w}px`
+        block.style.height = `${layout.h}px`
+      }
+      const sx = (p.k * p.w) / (layout.w || 1)
+      const sy = (p.k * p.h) / (layout.h || 1)
       const hw = (p.k * p.w) / 2
       const hh = (p.k * p.h) / 2
-      block.style.width = `${p.w}px`
-      block.style.height = `${p.h}px`
       block.style.transform =
-        `translate3d(${p.x + hw}px, ${p.y + hh}px, 0) rotate(${p.r}deg) translate(${-hw}px, ${-hh}px) scale(${p.k})`
+        `translate3d(${p.x + hw}px, ${p.y + hh}px, 0) rotate(${p.r}deg) translate(${-hw}px, ${-hh}px) scale(${sx}, ${sy})`
       block.dataset.phase = t2 > 0 ? "dash" : t1 === 0 ? "fan" : t1 < 1 ? "fly" : "rest"
     })
     fannedRef.current = fly === 0
@@ -225,6 +259,10 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     const title = progress(v, [STEPS.compare[0] + 0.2, STEPS.compare[1]])
     head.current!.style.opacity = String(title)
     head.current!.style.transform = `translate3d(0, ${24 * (1 - ease(title))}px, 0)`
+    if (title > 0 !== titleShownRef.current) {
+      titleShownRef.current = title > 0
+      setTitleShown(title > 0)
+    }
     const reveal = ease(progress(v, STEPS.reveal))
     const done = reveal === 1
     if (done !== interactiveRef.current) {
@@ -241,7 +279,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     handle.current!.style.opacity = String(reveal)
     handle.current!.style.left = `${g.frame.x + (g.frame.w * shown) / 100}px`
     labels.current!.style.opacity = String(progress(v, [STEPS.reveal[1] - 0.2, STEPS.reveal[1]]))
-  }, [])
+  }, [position])
 
   const measure = React.useCallback(() => {
     const stageEl = stage.current
@@ -316,6 +354,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       // Hand the layout back to the plain sections.
       for (const el of [hero.current, setupText.current, shell.current, head.current, ...blocks.current])
         el?.removeAttribute("style")
+      blockSizes.current = []
       setReady(false)
       return
     }
@@ -368,6 +407,30 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     setHover(hit ?? -1)
   }
 
+  // Tabbing into a part of the scene that is off screen scrolls the page to where that part stands still. It runs
+  // again a frame later, in case the browser scrolled the focused element into view itself after the focus event.
+  const onFocus = (event: React.FocusEvent) => {
+    const g = geometry.current
+    const target = event.target as Node
+    const stop = hero.current?.contains(target)
+      ? FOCUS_STOPS.hero
+      : setupText.current?.contains(target)
+        ? FOCUS_STOPS.setup
+        : handle.current?.contains(target)
+          ? FOCUS_STOPS.compare
+          : null
+    if (!g || !stop) return
+    const show = () => {
+      const v = position()
+      if (v === null || !root.current || (v >= stop.still[0] && v <= stop.still[1])) return
+      const top = window.scrollY + root.current.getBoundingClientRect().top - g.top + stop.at * g.height
+      window.scrollTo({ top, behavior: "instant" })
+      render()
+    }
+    show()
+    requestAnimationFrame(show)
+  }
+
   const moveTo = (clientX: number) => {
     const g = geometry.current
     const box = stage.current?.getBoundingClientRect()
@@ -402,6 +465,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
           ref={stage}
           onPointerMove={pinned ? onPointerMove : undefined}
           onPointerLeave={pinned ? () => setHover(-1) : undefined}
+          onFocus={pinned ? onFocus : undefined}
           className="relative pin:sticky pin:top-(--site-header-height) pin:h-[calc(100dvh-var(--site-header-height,0px))] pin:overflow-clip"
         >
           <div ref={hero} className="pin:absolute pin:inset-0 pin:will-change-transform">
@@ -496,15 +560,21 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
 
           {/* Pinned only: the app frame the blocks grow into, and the comparison it shrinks into. */}
           <div className="hidden pin:absolute pin:inset-0 pin:block">
-            <div ref={head} className="absolute inset-x-0 top-0 flex flex-col items-center gap-sm px-xl pt-lg text-center opacity-0">
+            <div
+              ref={head}
+              aria-hidden={titleShown ? undefined : "true"}
+              inert={!titleShown || undefined}
+              className="absolute inset-x-0 top-0 flex flex-col items-center gap-sm px-xl pt-lg text-center opacity-0">
               <h2 id="compare-scene" className="max-w-4xl font-display text-display-2 text-pretty">
                 {copy.intro.title}
               </h2>
               <p className="max-w-2xl text-md text-text-secondary">{copy.intro.text}</p>
             </div>
+            {/* A picture of the dashboard, as in the plain comparison: never read out, never in the tab order. */}
             <DashboardShell
               ref={shell}
               copy={d}
+              decorative
               className="absolute inset-x-xl top-md bottom-xl mx-auto max-w-[88rem] origin-top-left opacity-0 shadow-high will-change-transform"
             >
               <div aria-hidden="true" className="grid min-h-0 flex-1 gap-md p-lg" style={DASHBOARD_GRID}>
@@ -561,7 +631,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
               <span aria-hidden="true" className="absolute inset-y-0 -inset-x-4" />
               <div
                 role="slider"
-                tabIndex={interactive ? 0 : -1}
+                // Always in the tab order: focusing it scrolls the comparison into place (onFocus above).
+                tabIndex={0}
                 aria-label={copy.intro.slider}
                 aria-orientation="horizontal"
                 aria-valuemin={0}

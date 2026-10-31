@@ -36,11 +36,14 @@ export function DashboardShell({
   copy,
   className,
   style,
+  decorative,
   children,
   ref,
 }: {
   copy: HomeCopy["dashboard"]
   className?: string
+  /** Hide it from screen readers and the tab order, for a frame that is only ever a picture. */
+  decorative?: boolean
   style?: React.CSSProperties
   children: React.ReactNode
   ref?: React.Ref<HTMLDivElement>
@@ -49,6 +52,8 @@ export function DashboardShell({
     <div
       ref={ref}
       data-slot="dashboard-shell"
+      aria-hidden={decorative || undefined}
+      inert={decorative || undefined}
       style={style}
       className={cn(
         "flex overflow-clip rounded-page border border-border bg-background-sunken text-text-primary",

@@ -100,11 +100,31 @@ describe("home scene", () => {
   })
 })
 
+const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]"
+/**
+ * What Tab visits, in order: focusable, not inert, not under a part the current layout hides. A group that hands
+ * focus on to its current item (the agent toggle) counts as that item.
+ */
+const tabOrder = (root: HTMLElement, hidden: string) =>
+  [...root.querySelectorAll<HTMLElement>(FOCUSABLE)]
+    .filter((el) => el.tabIndex >= 0 && !el.closest("[inert]") && !el.closest(hidden))
+    .filter((el, _, all) => !all.some((other) => other !== el && el.contains(other)))
+    .map((el) => el.querySelector<HTMLElement>('[aria-checked="true"]') ?? el)
+    .map((el) => el.getAttribute("aria-label") ?? el.textContent!.trim())
+
 describe("pinned scene", () => {
   let container: HTMLDivElement
+  let pinned = true
+  let scrolled = 0
   beforeEach(() => {
+    pinned = true
+    scrolled = 0
+    Object.defineProperty(window, "scrollY", { configurable: true, get: () => scrolled })
+    window.scrollTo = vi.fn((options: ScrollToOptions) => {
+      scrolled = options.top ?? 0
+    }) as unknown as typeof window.scrollTo
     window.matchMedia = ((query: string) => ({
-      matches: query.includes("64rem"),
+      matches: pinned && query.includes("64rem"),
       media: query,
       addEventListener() {},
       removeEventListener() {},
@@ -142,6 +162,121 @@ describe("pinned scene", () => {
       expect(block.style.transform).toContain("translate3d(")
       expect(block.dataset.phase).toBe("fan")
     }
+    await act(async () => root.unmount())
+  })
+
+  /** One screen is 800px tall; the scene's root moves up as the page scrolls, everything else is a full screen. */
+  const mockLayout = () =>
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const top = this.dataset.slot === "home-scene" ? -scrolled : 0
+      return { top, left: 0, width: 1440, height: 800, right: 1440, bottom: top + 800 } as DOMRect
+    })
+
+  const mount = async () => {
+    const root = createRoot(container)
+    await act(async () => root.render(<HomeScene lang="en" copy={homeCopy("en")} />))
+    return root
+  }
+
+  test("Tab goes from the hero to the prompt to the slider, as in the plain sections", async () => {
+    mockLayout()
+    const copy = homeCopy("en")
+    const expected = ["Cursor", copy.prompt.copy, copy.intro.slider]
+    const next = (order: string[]) => order.slice(order.indexOf("Browse components") + 1, order.indexOf("Browse components") + 4)
+
+    const root = await mount()
+    // Pinned, the plain comparison is display: none.
+    const pinnedOrder = tabOrder(container, ".pin\\:hidden")
+    expect(pinnedOrder).toContain("Browse components")
+    expect(next(pinnedOrder)).toEqual(expected)
+    await act(async () => root.unmount())
+
+    pinned = false
+    const plain = await mount()
+    // Unpinned (reduced motion, small screens), everything marked `hidden` outside the pin is display: none.
+    expect(next(tabOrder(container, ".hidden"))).toEqual(expected)
+    await act(async () => plain.unmount())
+  })
+
+  test("focusing the prompt or the slider scrolls the scene to where it stands still and shows it", async () => {
+    mockLayout()
+    const root = await mount()
+    const copyButton = [...container.querySelectorAll("button")].find((b) => b.textContent!.trim() === "Copy prompt")!
+    const setupText = copyButton.closest<HTMLElement>(".pin\\:will-change-transform")!
+    const slider = container.querySelector<HTMLElement>('[role="slider"]')!
+
+    // At the top the setup text waits below the stage; focusing into it scrolls to the still part of the setup step.
+    await act(async () => copyButton.focus())
+    expect(window.scrollTo).toHaveBeenLastCalledWith({ top: expect.closeTo(980), behavior: "instant" })
+    expect(setupText.style.visibility).not.toBe("hidden")
+    expect(setupText.style.opacity).toBe("1")
+    expect(document.activeElement).toBe(copyButton)
+
+    // Already in place: Tab inside the prompt doesn't scroll again.
+    const calls = vi.mocked(window.scrollTo).mock.calls.length
+    await act(async () => container.querySelector<HTMLElement>('[data-slot="copy-prompt"] [tabindex="0"]')?.focus())
+    expect(vi.mocked(window.scrollTo).mock.calls.length).toBe(calls)
+
+    // The slider is in the tab order before the comparison arrives, and focusing it brings the comparison in.
+    expect(slider.tabIndex).toBe(0)
+    await act(async () => slider.focus())
+    expect(window.scrollTo).toHaveBeenLastCalledWith({ top: expect.closeTo(3320), behavior: "instant" })
+    expect(slider.closest("[data-dragging], .cursor-ew-resize")).not.toBeNull()
+    expect(document.activeElement).toBe(slider)
+    await act(async () => root.unmount())
+  })
+
+  test("the pinned frame is never read out, and the comparison title only once it has arrived", async () => {
+    mockLayout()
+    const root = await mount()
+    const shell = container.querySelector<HTMLElement>('[data-slot="dashboard-shell"]')!
+    const head = container.querySelector<HTMLElement>("#compare-scene")!.parentElement!
+    expect(shell.getAttribute("aria-hidden")).toBe("true")
+    expect(shell.hasAttribute("inert")).toBe(true)
+    expect(head.style.opacity).toBe("0")
+    expect(head.getAttribute("aria-hidden")).toBe("true")
+    expect(head.hasAttribute("inert")).toBe(true)
+
+    // Scroll to the end of the scene: the title is shown, so it is read out again.
+    scrolled = 4.3 * 800
+    await act(async () => {
+      window.dispatchEvent(new Event("scroll"))
+      await new Promise((done) => requestAnimationFrame(() => done(null)))
+    })
+    expect(head.style.opacity).toBe("1")
+    expect(head.hasAttribute("aria-hidden")).toBe(false)
+    expect(head.hasAttribute("inert")).toBe(false)
+    expect(shell.getAttribute("aria-hidden")).toBe("true")
+
+    // And back to the top: hidden again.
+    scrolled = 0
+    await act(async () => {
+      window.dispatchEvent(new Event("scroll"))
+      await new Promise((done) => requestAnimationFrame(() => done(null)))
+    })
+    expect(head.getAttribute("aria-hidden")).toBe("true")
+    await act(async () => root.unmount())
+  })
+
+  test("a moving block is scaled, not resized, every frame", async () => {
+    mockLayout()
+    const root = await mount()
+    const block = container.querySelector<HTMLElement>('[data-slot="scene-block"]')!
+    const sizes = new Set<string>()
+    const transforms = new Set<string>()
+    // The first block's fly runs from 0.08 to 0.88; through its first half it keeps the fan card's layout size.
+    for (const v of [0, 0.1, 0.2, 0.3, 0.4]) {
+      scrolled = v * 800
+      await act(async () => {
+        window.dispatchEvent(new Event("scroll"))
+        await new Promise((done) => requestAnimationFrame(() => done(null)))
+      })
+      sizes.add(`${block.style.width} ${block.style.height}`)
+      transforms.add(block.style.transform)
+    }
+    expect(sizes.size).toBe(1)
+    expect(transforms.size).toBe(5)
+    expect(block.style.transform).toMatch(/scale\([\d.]+, [\d.]+\)$/)
     await act(async () => root.unmount())
   })
 })
