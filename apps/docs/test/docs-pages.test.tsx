@@ -519,8 +519,9 @@ describe("home page", () => {
 
   test("effects are attributes only; nothing loads without the Pro zone", () => {
     const html = page("en")
-    expect(html.match(/data-aurora=""/g)).toHaveLength(1)
-    expect(html.match(/data-shimmer=""/g)).toHaveLength(2)
+    // The hero, plus one sample of each on the Pro effects board.
+    expect(html.match(/data-aurora=""/g)).toHaveLength(2)
+    expect(html.match(/data-shimmer=""/g)).toHaveLength(3)
     expect(html).not.toContain("data-beam")
     expect(html).toContain('data-glow=""')
     expect(html).not.toContain("<link")

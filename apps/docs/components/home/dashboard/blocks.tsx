@@ -220,6 +220,11 @@ function ActivityBlock({ copy }: BlockProps) {
   )
 }
 
+const captionText = (lang: Lang, date: Date) =>
+  lang === "vi"
+    ? `Tháng ${date.getMonth() + 1}, ${date.getFullYear()}`
+    : date.toLocaleDateString("en-US", { month: "long", year: "numeric" })
+
 function CalendarBlock({ lang, copy }: BlockProps) {
   return (
     <Block id="calendar" title={copy.calendar.title}>
@@ -229,6 +234,10 @@ function CalendarBlock({ lang, copy }: BlockProps) {
           defaultValue={DASHBOARD_TODAY}
           weekStartsOn={1}
           locale={lang === "vi" ? viLocale : undefined}
+          // A picture of a calendar: the month as a short line of text, so a long Vietnamese month name and the
+          // selects never wrap under the arrows in a small card (Joey, 2026-10-31).
+          captionLayout="label"
+          formatters={{ formatCaption: (date) => captionText(lang, date) }}
           className="p-0"
         />
         <div className="mt-auto hidden w-full rounded-element border border-border p-md text-sm @min-[14rem]:block">

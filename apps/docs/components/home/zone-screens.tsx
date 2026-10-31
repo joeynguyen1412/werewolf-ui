@@ -1,70 +1,63 @@
-"use client";
+"use client"
 
-import * as React from "react";
+import * as React from "react"
 
-import { cn } from "@/registry/werewolf/lib/utils";
-import { Badge } from "@/registry/werewolf/ui/badge";
-import { Button } from "@/registry/werewolf/ui/button";
-import { ZoneLink } from "@/components/zone-link";
-import { PRO_SCREENS, type HomeCopy, type ProScreen } from "@/lib/docs/home";
-import { proPath, type Lang } from "@/lib/i18n";
-import { proHref } from "@/lib/site-zone";
-import {
-  PREFS_STYLE_ID,
-  prefersLight,
-  resolveTheme,
-  storedTheme,
-  subscribePrefs,
-} from "@/lib/site-prefs";
+import { cn } from "@/registry/werewolf/lib/utils"
+import { Badge } from "@/registry/werewolf/ui/badge"
+import { Button } from "@/registry/werewolf/ui/button"
+import { ZoneLink } from "@/components/zone-link"
+import { PRO_EFFECTS, PRO_SCREENS, type HomeCopy, type ProEffect, type ProScreen } from "@/lib/docs/home"
+import { proPath, type Lang } from "@/lib/i18n"
+import { proHref } from "@/lib/site-zone"
+import { PREFS_STYLE_ID, prefersLight, resolveTheme, storedTheme, subscribePrefs } from "@/lib/site-prefs"
 
-import { CanvasFrame } from "./canvas-frame";
-import { DashboardBlock } from "./dashboard/blocks";
-import { DASHBOARD_CANVAS, type DashboardBlockId } from "./dashboard/data";
-import { DashboardShell, gridArea } from "./dashboard/shell";
+import { CanvasFrame } from "./canvas-frame"
+import { DashboardBlock } from "./dashboard/blocks"
+import { DASHBOARD_CANVAS, type DashboardBlockId } from "./dashboard/data"
+import { DashboardShell, gridArea } from "./dashboard/shell"
 
 /** How long each screen stays before the showcase moves on, in ms. */
-export const SHOWCASE_STEP = 6000;
+export const SHOWCASE_STEP = 6000
 
-const subscribeNothing = () => () => {};
+const subscribeNothing = () => () => {}
 
 function useMounted() {
   return React.useSyncExternalStore(
     subscribeNothing,
     () => true,
     () => false,
-  );
+  )
 }
 
 function currentMode(): "light" | "dark" {
-  const attr = document.documentElement.getAttribute("data-theme");
-  if (attr === "light" || attr === "dark") return attr;
+  const attr = document.documentElement.getAttribute("data-theme")
+  if (attr === "light" || attr === "dark") return attr
   try {
-    return resolveTheme(storedTheme(), prefersLight());
+    return resolveTheme(storedTheme(), prefersLight())
   } catch {
-    return "dark";
+    return "dark"
   }
 }
 
 function syncFrame(frame: HTMLIFrameElement | null) {
   try {
-    const doc = frame?.contentDocument;
-    if (!doc) return;
-    doc.documentElement.setAttribute("data-theme", currentMode());
-    let style = doc.getElementById(PREFS_STYLE_ID);
+    const doc = frame?.contentDocument
+    if (!doc) return
+    doc.documentElement.setAttribute("data-theme", currentMode())
+    let style = doc.getElementById(PREFS_STYLE_ID)
     if (!style) {
-      style = doc.createElement("style");
-      style.id = PREFS_STYLE_ID;
-      doc.head.append(style);
+      style = doc.createElement("style")
+      style.id = PREFS_STYLE_ID
+      doc.head.append(style)
     }
-    style.textContent =
-      document.getElementById(PREFS_STYLE_ID)?.textContent ?? "";
+    style.textContent = document.getElementById(PREFS_STYLE_ID)?.textContent ?? ""
   } catch {
-    return;
+    return
   }
 }
 
 function rendered(frame: HTMLIFrameElement) {
-  return Boolean(frame.contentDocument?.querySelector("[data-render]"));
+  return Boolean(frame.contentDocument?.querySelector("[data-render]"))
 }
 
 function ProFrame({
@@ -73,40 +66,37 @@ function ProFrame({
   title,
   onFail,
 }: {
-  lang: Lang;
-  screen: ProScreen;
-  title: string;
-  onFail: () => void;
+  lang: Lang
+  screen: ProScreen
+  title: string
+  onFail: () => void
 }) {
-  const ref = React.useRef<HTMLIFrameElement>(null);
-  const [src] = React.useState(
-    () =>
-      `${proHref(lang, `/render/screens/${screen}`)}?theme=${currentMode()}`,
-  );
-  const failRef = React.useRef(onFail);
+  const ref = React.useRef<HTMLIFrameElement>(null)
+  const [src] = React.useState(() => `${proHref(lang, `/render/screens/${screen}`)}?theme=${currentMode()}`)
+  const failRef = React.useRef(onFail)
   React.useEffect(() => {
-    failRef.current = onFail;
-  });
+    failRef.current = onFail
+  })
 
   React.useEffect(() => {
-    const frame = ref.current;
-    const doc = frame?.contentDocument;
+    const frame = ref.current
+    const doc = frame?.contentDocument
     if (frame && doc?.readyState === "complete" && doc.URL !== "about:blank") {
-      if (rendered(frame)) syncFrame(frame);
-      else failRef.current();
+      if (rendered(frame)) syncFrame(frame)
+      else failRef.current()
     }
-    const sync = () => syncFrame(ref.current);
-    const unsubscribe = subscribePrefs(sync);
-    const observer = new MutationObserver(sync);
+    const sync = () => syncFrame(ref.current)
+    const unsubscribe = subscribePrefs(sync)
+    const observer = new MutationObserver(sync)
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["data-theme"],
-    });
+    })
     return () => {
-      unsubscribe();
-      observer.disconnect();
-    };
-  }, []);
+      unsubscribe()
+      observer.disconnect()
+    }
+  }, [])
 
   return (
     <iframe
@@ -116,11 +106,11 @@ function ProFrame({
       loading="lazy"
       className="absolute inset-0 size-full"
       onLoad={(event) => {
-        if (rendered(event.currentTarget)) syncFrame(event.currentTarget);
-        else onFail();
+        if (rendered(event.currentTarget)) syncFrame(event.currentTarget)
+        else onFail()
       }}
     />
-  );
+  )
 }
 
 /**
@@ -128,56 +118,41 @@ function ProFrame({
  * data as the comparison above, with the page and its blocks laid out for that screen.
  */
 const PREVIEWS: Record<
-  ProScreen,
+  Exclude<ProScreen, "effects">,
   { nav: number; rows: string; areas: string; blocks: DashboardBlockId[] }
 > = {
   activity: {
     nav: 3,
     rows: "minmax(0,0.9fr) minmax(0,2fr) minmax(0,1.6fr)",
-    areas:
-      '"stats stats stats stats" "revenue revenue revenue activity" "revenue revenue revenue activity"',
+    areas: '"stats stats stats stats" "revenue revenue revenue activity" "revenue revenue revenue activity"',
     blocks: ["stats", "revenue", "activity"],
   },
   business: {
     nav: 0,
     rows: "minmax(0,0.9fr) minmax(0,1.8fr) minmax(0,1.8fr)",
-    areas:
-      '"stats stats stats goal" "revenue revenue revenue goal" "orders orders orders orders"',
+    areas: '"stats stats stats goal" "revenue revenue revenue goal" "orders orders orders orders"',
     blocks: ["stats", "revenue", "goal", "orders"],
   },
   conversion: {
     nav: 2,
     rows: "minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.8fr)",
-    areas:
-      '"goal revenue revenue revenue" "goal stats stats stats" "orders orders activity activity"',
+    areas: '"goal revenue revenue revenue" "goal stats stats stats" "orders orders activity activity"',
     blocks: ["goal", "revenue", "stats", "orders", "activity"],
   },
-  operations: {
-    nav: 4,
-    rows: "minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)",
-    areas:
-      '"calendar orders orders orders" "calendar orders orders orders" "calendar activity activity goal"',
-    blocks: ["calendar", "orders", "activity", "goal"],
-  },
-};
+}
 
 function ScreenPreview({
   lang,
   screen,
   copy,
 }: {
-  lang: Lang;
-  screen: ProScreen;
-  copy: HomeCopy["dashboard"];
+  lang: Lang
+  screen: Exclude<ProScreen, "effects">
+  copy: HomeCopy["dashboard"]
 }) {
-  const layout = PREVIEWS[screen];
+  const layout = PREVIEWS[screen]
   return (
-    <DashboardShell
-      copy={copy}
-      active={layout.nav}
-      decorative
-      className="size-full rounded-none border-0"
-    >
+    <DashboardShell copy={copy} active={layout.nav} decorative className="size-full rounded-none border-0">
       <div
         className="grid min-h-0 flex-1 gap-md p-lg"
         style={{
@@ -193,7 +168,69 @@ function ScreenPreview({
         ))}
       </div>
     </DashboardShell>
-  );
+  )
+}
+
+/** What each effect tile shows. The effects come from the Pro zone's stylesheet and scripts, by these attributes. */
+function EffectSample({ effect, label }: { effect: ProEffect; label: string }) {
+  switch (effect) {
+    case "aurora":
+      return <div data-aurora="" data-effect-palette="aurora" className="absolute inset-0" />
+    case "shimmer":
+      return (
+        <span data-shimmer="" className="font-display text-display-2">
+          Werewolf
+        </span>
+      )
+    case "glow":
+      return (
+        <Button variant="glossy" size="lg" tabIndex={-1} data-glow="">
+          {label}
+        </Button>
+      )
+    case "spotlight":
+      return <div data-spotlight="" data-track-spotlight="" className="absolute inset-0 rounded-container" />
+    case "magnetic":
+      return (
+        <Button variant="secondary" size="lg" tabIndex={-1} data-pro-motion="magnetic">
+          {label}
+        </Button>
+      )
+    case "grain":
+      return <div data-grain="" className="absolute inset-0 bg-background-raised" />
+  }
+}
+
+/**
+ * The last item of the showcase (Joey, 2026-10-31): the Pro effects side by side, each in its own tile with its name
+ * and one line. They play when the Pro zone has loaded its effects; without it the tiles stay still and say so.
+ */
+function EffectsBoard({ copy, enabled }: { copy: HomeCopy["pro"]; enabled: boolean }) {
+  return (
+    <div
+      data-slot="pro-effects"
+      className="@container absolute inset-0 flex flex-col gap-sm bg-background-sunken p-sm @min-[40rem]:gap-md @min-[40rem]:p-lg"
+    >
+      <ul className="grid min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-sm @min-[40rem]:grid-cols-3 @min-[40rem]:grid-rows-2 @min-[40rem]:gap-md">
+        {PRO_EFFECTS.map((effect) => (
+          <li
+            key={effect}
+            data-effect={effect}
+            className="relative isolate flex min-h-0 flex-col overflow-clip rounded-container border border-border bg-background-surface"
+          >
+            <div aria-hidden="true" className="relative flex min-h-0 flex-1 items-center justify-center">
+              <EffectSample effect={effect} label={copy.effects[effect].name} />
+            </div>
+            <div className="relative flex flex-col gap-2xs border-t border-border bg-background-surface px-md py-sm">
+              <span className="text-sm font-medium text-text-primary">{copy.effects[effect].name}</span>
+              <span className="hidden text-xs text-text-secondary @min-[40rem]:block">{copy.effects[effect].text}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {enabled ? null : <p className="text-center text-xs text-text-tertiary">{copy.effectsOff}</p>}
+    </div>
+  )
 }
 
 function ExplorePro({ lang, copy }: { lang: Lang; copy: HomeCopy["pro"] }) {
@@ -203,23 +240,23 @@ function ExplorePro({ lang, copy }: { lang: Lang; copy: HomeCopy["pro"] }) {
         {copy.cta}
       </ZoneLink>
     </Button>
-  );
+  )
 }
 
-const REDUCED = "(prefers-reduced-motion: reduce)";
-const hasMatchMedia = () => typeof window.matchMedia === "function";
+const REDUCED = "(prefers-reduced-motion: reduce)"
+const hasMatchMedia = () => typeof window.matchMedia === "function"
 
 function useReducedMotion() {
   return React.useSyncExternalStore(
     (onChange) => {
-      if (!hasMatchMedia()) return () => {};
-      const query = window.matchMedia(REDUCED);
-      query.addEventListener("change", onChange);
-      return () => query.removeEventListener("change", onChange);
+      if (!hasMatchMedia()) return () => {}
+      const query = window.matchMedia(REDUCED)
+      query.addEventListener("change", onChange)
+      return () => query.removeEventListener("change", onChange)
     },
     () => hasMatchMedia() && window.matchMedia(REDUCED).matches,
     () => true,
-  );
+  )
 }
 
 /**
@@ -235,43 +272,38 @@ export function ProScreens({
   dashboard,
   title,
 }: {
-  lang: Lang;
-  enabled: boolean;
-  copy: HomeCopy["pro"];
-  dashboard: HomeCopy["dashboard"];
+  lang: Lang
+  enabled: boolean
+  copy: HomeCopy["pro"]
+  dashboard: HomeCopy["dashboard"]
   /** The section heading, drawn inside the dark panel. */
-  title?: React.ReactNode;
+  title?: React.ReactNode
 }) {
-  const mounted = useMounted();
-  const still = useReducedMotion();
-  const [index, setIndex] = React.useState(0);
-  const [held, setHeld] = React.useState(false);
-  const [visible, setVisible] = React.useState(false);
-  const [failed, setFailed] = React.useState<ReadonlySet<ProScreen>>(
-    () => new Set(),
-  );
-  const root = React.useRef<HTMLDivElement>(null);
-  const tabs = React.useRef<(HTMLButtonElement | null)[]>([]);
-  const id = React.useId();
-  const screen = PRO_SCREENS[index];
-  const running = mounted && !still && !held && visible;
+  const mounted = useMounted()
+  const still = useReducedMotion()
+  const [index, setIndex] = React.useState(0)
+  const [held, setHeld] = React.useState(false)
+  const [visible, setVisible] = React.useState(false)
+  const [failed, setFailed] = React.useState<ReadonlySet<ProScreen>>(() => new Set())
+  const root = React.useRef<HTMLDivElement>(null)
+  const tabs = React.useRef<(HTMLButtonElement | null)[]>([])
+  const id = React.useId()
+  const screen = PRO_SCREENS[index]
+  const running = mounted && !still && !held && visible
 
   React.useEffect(() => {
-    const node = root.current;
-    if (!node || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
-      { threshold: 0.35 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+    const node = root.current
+    if (!node || typeof IntersectionObserver === "undefined") return
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.35 })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
 
   const select = (next: number, focus = false) => {
-    const wrapped = (next + PRO_SCREENS.length) % PRO_SCREENS.length;
-    setIndex(wrapped);
-    if (focus) tabs.current[wrapped]?.focus();
-  };
+    const wrapped = (next + PRO_SCREENS.length) % PRO_SCREENS.length
+    setIndex(wrapped)
+    if (focus) tabs.current[wrapped]?.focus()
+  }
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const step: Record<string, number> = {
@@ -279,17 +311,15 @@ export function ProScreens({
       ArrowRight: 1,
       ArrowUp: -1,
       ArrowLeft: -1,
-    };
-    if (event.key in step) select(index + step[event.key], true);
-    else if (event.key === "Home") select(0, true);
-    else if (event.key === "End") select(PRO_SCREENS.length - 1, true);
-    else return;
-    event.preventDefault();
-  };
+    }
+    if (event.key in step) select(index + step[event.key], true)
+    else if (event.key === "Home") select(0, true)
+    else if (event.key === "End") select(PRO_SCREENS.length - 1, true)
+    else return
+    event.preventDefault()
+  }
 
-  const counter = copy.counter
-    .replace("{n}", String(index + 1))
-    .replace("{total}", String(PRO_SCREENS.length));
+  const counter = copy.counter.replace("{n}", String(index + 1)).replace("{total}", String(PRO_SCREENS.length))
 
   return (
     <div
@@ -300,16 +330,11 @@ export function ProScreens({
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-          setHeld(false);
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeld(false)
       }}
       className="relative isolate overflow-clip rounded-page border border-border bg-background-page p-lg text-text-primary shadow-high [--ring-offset-color:var(--color-background-page)] md:p-2xl"
     >
-      <div
-        data-slot="pro-spotlight"
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10"
-      />
+      <div data-slot="pro-spotlight" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" />
       <div className="flex flex-col gap-2xl">
         <div className="flex flex-col gap-xl lg:flex-row lg:items-end lg:justify-between">
           <div className="flex max-w-3xl flex-col items-start gap-md">
@@ -332,12 +357,12 @@ export function ProScreens({
             className="flex gap-xs overflow-x-auto max-lg:-mx-lg max-lg:px-lg max-lg:[scrollbar-width:none] lg:flex-col"
           >
             {PRO_SCREENS.map((item, i) => {
-              const current = i === index;
+              const current = i === index
               return (
                 <button
                   key={item}
                   ref={(el) => {
-                    tabs.current[i] = el;
+                    tabs.current[i] = el
                   }}
                   type="button"
                   role="tab"
@@ -349,27 +374,15 @@ export function ProScreens({
                   className={cn(
                     "relative flex shrink-0 flex-col items-start gap-2xs overflow-clip rounded-element px-md py-sm text-start outline-hidden",
                     "transition-control duration-fast ease-standard focus-visible:focus-ring",
-                    current
-                      ? "bg-background-raised shadow-low"
-                      : "hover:overlay-hover",
+                    current ? "bg-background-raised shadow-low" : "hover:overlay-hover",
                   )}
                 >
-                  <span
-                    className={cn(
-                      "text-md font-medium",
-                      current ? "text-text-primary" : "text-text-secondary",
-                    )}
-                  >
+                  <span className={cn("text-md font-medium", current ? "text-text-primary" : "text-text-secondary")}>
                     {copy.screens[item]}
                   </span>
-                  <span className="hidden text-sm text-text-tertiary lg:block">
-                    {copy.details[item]}
-                  </span>
+                  <span className="hidden text-sm text-text-tertiary lg:block">{copy.details[item]}</span>
                   {current ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-0.5 bg-border"
-                    >
+                    <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-border">
                       <span
                         key={`${item}-${index}`}
                         data-slot="pro-progress"
@@ -386,7 +399,7 @@ export function ProScreens({
                     </span>
                   ) : null}
                 </button>
-              );
+              )
             })}
           </div>
 
@@ -402,8 +415,8 @@ export function ProScreens({
               }}
             >
               {PRO_SCREENS.map((item) => {
-                const shown = item === screen;
-                const live = enabled && mounted && !failed.has(item);
+                const shown = item === screen
+                const live = enabled && mounted && !failed.has(item)
                 return (
                   <div
                     key={item}
@@ -412,45 +425,33 @@ export function ProScreens({
                     inert={!shown || undefined}
                     className={cn(
                       "absolute inset-0 transition-[opacity,scale] duration-slow ease-standard",
-                      shown
-                        ? "opacity-100"
-                        : "pointer-events-none scale-[0.98] opacity-0",
+                      shown ? "opacity-100" : "pointer-events-none scale-[0.98] opacity-0",
                     )}
                   >
-                    {live ? (
+                    {item === "effects" ? (
+                      <EffectsBoard copy={copy} enabled={enabled} />
+                    ) : live ? (
                       <ProFrame
                         lang={lang}
                         screen={item}
                         title={copy.screens[item]}
-                        onFail={() =>
-                          setFailed((current) => new Set(current).add(item))
-                        }
+                        onFail={() => setFailed((current) => new Set(current).add(item))}
                       />
                     ) : (
-                      <CanvasFrame
-                        canvas={DASHBOARD_CANVAS}
-                        className="size-full rounded-none border-0"
-                      >
-                        <ScreenPreview
-                          lang={lang}
-                          screen={item}
-                          copy={dashboard}
-                        />
+                      <CanvasFrame canvas={DASHBOARD_CANVAS} className="size-full rounded-none border-0">
+                        <ScreenPreview lang={lang} screen={item as Exclude<ProScreen, "effects">} copy={dashboard} />
                       </CanvasFrame>
                     )}
                   </div>
-                );
+                )
               })}
             </div>
-            <p
-              className="self-end text-sm text-text-tertiary tabular-nums"
-              aria-hidden="true"
-            >
+            <p className="self-end text-sm text-text-tertiary tabular-nums" aria-hidden="true">
               {counter}
             </p>
           </div>
         </div>
       </div>
     </div>
-  );
+  )
 }

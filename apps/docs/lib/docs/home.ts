@@ -27,7 +27,10 @@ export const promptFor = (id: AgentId | "<id>") =>
     "Don't add --overwrite. If there's a conflict, stop and show me. Then tell me which files were created, updated or unchanged.",
   ].join(" ")
 
-export const PRO_SCREENS = ["activity", "business", "conversion", "operations"] as const
+export const PRO_SCREENS = ["activity", "business", "conversion", "effects"] as const
+/** The Pro screens drawn live from /pro; the last item is the effects board, drawn on this page. */
+export const PRO_EFFECTS = ["aurora", "shimmer", "glow", "spotlight", "magnetic", "grain"] as const
+export type ProEffect = (typeof PRO_EFFECTS)[number]
 export type ProScreen = (typeof PRO_SCREENS)[number]
 
 export const worksWithEnabled = (env: Env = process.env) => env.NEXT_PUBLIC_HOME_WORKS_WITH === "1"
@@ -128,6 +131,9 @@ export type HomeCopy = {
     badge: string
     /** "{n}" is the screen number, "{total}" the count, for the frame's label. */
     counter: string
+    effects: Record<ProEffect, { name: string; text: string }>
+    /** Under the board when the effects are not loaded (no Pro zone). */
+    effectsOff: string
   }
   guides: { title: string; cards: { title: string; text: string; href: string }[] }
   faq: { title: string; items: { q: string; a: string }[] }
@@ -245,16 +251,25 @@ const copy: Translated<HomeCopy> = {
         activity: "Product activity",
         business: "Business review",
         conversion: "Conversion and retention",
-        operations: "Service operations",
+        effects: "Effects",
       },
       details: {
         activity: "Active users, events and the people behind them.",
         business: "Revenue, goals and the orders that made them.",
         conversion: "Funnels, cohorts and who stays.",
-        operations: "Schedules, queues and the team on call.",
+        effects: "Aurora, shimmer, glow, spotlight and motion, ready to switch on.",
       },
       badge: "Pre-sale open",
       counter: "{n} of {total}",
+      effects: {
+        aurora: { name: "Aurora", text: "A slow wash of color behind a hero or a footer." },
+        shimmer: { name: "Shimmer", text: "Light that runs across one word." },
+        glow: { name: "Glow", text: "A soft halo around the main action." },
+        spotlight: { name: "Spotlight", text: "A light that follows the pointer." },
+        magnetic: { name: "Magnetic", text: "A button that leans toward the pointer." },
+        grain: { name: "Grain", text: "Fine film grain over a surface." },
+      },
+      effectsOff: "The effects play with Pro.",
     },
     guides: {
       title: "Start here",
@@ -418,16 +433,25 @@ const copy: Translated<HomeCopy> = {
         activity: "Hoạt động sản phẩm",
         business: "Báo cáo kinh doanh",
         conversion: "Chuyển đổi và giữ chân",
-        operations: "Vận hành dịch vụ",
+        effects: "Hiệu ứng",
       },
       details: {
         activity: "Người dùng hoạt động, sự kiện và ai đứng sau chúng.",
         business: "Doanh thu, mục tiêu và các đơn hàng tạo nên chúng.",
         conversion: "Phễu chuyển đổi, cohort và ai ở lại.",
-        operations: "Lịch, hàng chờ và đội đang trực.",
+        effects: "Aurora, shimmer, glow, spotlight và chuyển động, bật là có.",
       },
       badge: "Đang mở bán trước",
       counter: "{n} / {total}",
+      effects: {
+        aurora: { name: "Aurora", text: "Một lớp màu trôi chậm sau hero hay footer." },
+        shimmer: { name: "Shimmer", text: "Vệt sáng lướt qua một chữ." },
+        glow: { name: "Glow", text: "Quầng sáng nhẹ quanh nút chính." },
+        spotlight: { name: "Spotlight", text: "Vùng sáng chạy theo con trỏ." },
+        magnetic: { name: "Magnetic", text: "Nút hơi nghiêng về phía con trỏ." },
+        grain: { name: "Grain", text: "Lớp hạt phim mịn phủ lên bề mặt." },
+      },
+      effectsOff: "Hiệu ứng chạy khi có Pro.",
     },
     guides: {
       title: "Bắt đầu từ đây",
