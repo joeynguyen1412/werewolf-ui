@@ -201,7 +201,9 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     const aside = ease(progress(v, [STEPS.merge[0], STEPS.merge[0] + 0.45]))
     setupText.current!.style.transform = `translate3d(${-48 * aside}px, ${g.height * (1 - fly)}px, 0)`
     setupText.current!.style.opacity = String(1 - aside)
-    setupText.current!.style.visibility = aside === 1 ? "hidden" : ""
+    // Faded out, it lets clicks through to the comparison but stays in the tab order (not `visibility: hidden`), so
+    // Shift+Tab from the slider still reaches the prompt and the agent toggle; focusing them brings this step back.
+    setupText.current!.style.pointerEvents = aside === 1 ? "none" : ""
 
     // 2. The app frame fades in around the blocks while they grow into place.
     const frameIn = ease(progress(v, [STEPS.merge[0] + 0.15, STEPS.merge[1] - 0.1]))

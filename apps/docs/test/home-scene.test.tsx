@@ -105,9 +105,15 @@ const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]"
  * What Tab visits, in order: focusable, not inert, not under a part the current layout hides. A group that hands
  * focus on to its current item (the agent toggle) counts as that item.
  */
+/** Tab skips anything under `visibility: hidden`, which the scene sets inline as it plays. */
+const invisible = (el: HTMLElement, root: HTMLElement) => {
+  for (let node: HTMLElement | null = el; node && node !== root; node = node.parentElement)
+    if (node.style.visibility === "hidden") return true
+  return false
+}
 const tabOrder = (root: HTMLElement, hidden: string) =>
   [...root.querySelectorAll<HTMLElement>(FOCUSABLE)]
-    .filter((el) => el.tabIndex >= 0 && !el.closest("[inert]") && !el.closest(hidden))
+    .filter((el) => el.tabIndex >= 0 && !el.closest("[inert]") && !el.closest(hidden) && !invisible(el, root))
     .filter((el, _, all) => !all.some((other) => other !== el && el.contains(other)))
     .map((el) => el.querySelector<HTMLElement>('[aria-checked="true"]') ?? el)
     .map((el) => el.getAttribute("aria-label") ?? el.textContent!.trim())
@@ -195,6 +201,29 @@ describe("pinned scene", () => {
     const plain = await mount()
     // Unpinned (reduced motion, small screens), everything marked `hidden` outside the pin is display: none.
     expect(next(tabOrder(container, ".hidden"))).toEqual(expected)
+    await act(async () => plain.unmount())
+  })
+
+  test("Shift+Tab from the slider goes back through the prompt and the agent toggle to the hero", async () => {
+    mockLayout()
+    const copy = homeCopy("en")
+    const expected = [copy.prompt.copy, "Cursor", "Browse components"]
+    const back = (order: string[]) => {
+      const at = order.indexOf(copy.intro.slider)
+      return order.slice(Math.max(0, at - 3), at).reverse()
+    }
+
+    const root = await mount()
+    // Tab forward lands on the slider, which brings the comparison in; the order going back is read from there.
+    const slider = container.querySelector<HTMLElement>('[role="slider"]')!
+    await act(async () => slider.focus())
+    expect(document.activeElement).toBe(slider)
+    expect(back(tabOrder(container, ".pin\\:hidden"))).toEqual(expected)
+    await act(async () => root.unmount())
+
+    pinned = false
+    const plain = await mount()
+    expect(back(tabOrder(container, ".hidden"))).toEqual(expected)
     await act(async () => plain.unmount())
   })
 
