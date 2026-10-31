@@ -215,7 +215,7 @@ describe("header controls in the browser", () => {
     // The homepage glass fades out below the header (Joey, 2026-10-30): blur layers and a tint, no hard-edged material.
     const layer = el.querySelector('[data-slot="site-header-fade"]')!
     expect(el.querySelector('[data-slot="site-header-material"]')).toBeNull()
-    expect(layer.querySelectorAll('[data-slot="site-header-fade-blur"]')).toHaveLength(1)
+    expect(layer.querySelectorAll('[data-slot="site-header-fade-blur"]')).toHaveLength(2)
     expect(layer.querySelectorAll('[data-slot="site-header-fade-tint"]')).toHaveLength(1)
     const before = el.className
     try {

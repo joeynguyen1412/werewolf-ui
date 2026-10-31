@@ -58,7 +58,9 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
             clear ? "opacity-0" : "opacity-100",
           )}
         >
-          <span data-slot="site-header-fade-blur" className="absolute inset-0" />
+          {FADE_LAYERS.map((layer) => (
+            <span key={layer} data-slot="site-header-fade-blur" className="absolute inset-0" />
+          ))}
           <span data-slot="site-header-fade-tint" className="absolute inset-0" />
         </span>
       ) : (
@@ -74,3 +76,7 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
     </header>
   )
 }
+
+// The blur layers of the homepage header fade: a light one, then a strong one faded in higher up
+// (globals.css, site-header-fade-blur).
+const FADE_LAYERS = [1, 2]
