@@ -11,7 +11,6 @@ import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { SiteToaster } from "@/components/site-toaster"
 import { getDictionary } from "@/lib/dictionaries"
-import { githubStars } from "@/lib/github-stars"
 import { isLang, locales } from "@/lib/i18n"
 import { proZoneEnabled } from "@/lib/site-zone"
 import { searchGroups } from "@/lib/search-groups"
@@ -54,7 +53,6 @@ export default async function RootLayout({
   const { lang } = await params
   if (!isLang(lang)) notFound()
   const dict = getDictionary(lang)
-  const stars = await githubStars()
   const proZone = proZoneEnabled()
   return (
     <html lang={lang} suppressHydrationWarning className={`${geist.variable} ${mono.variable} ${display.variable}`}>
@@ -80,7 +78,6 @@ export default async function RootLayout({
               lang={lang}
               searchGroups={searchGroups(lang, dict)}
               proAccounts={proZone}
-              stars={stars}
             />
             {/* Pages render their own <main>; this wrapper is only the skip-link target. */}
             <div id="content" tabIndex={-1} className="flex-1 outline-hidden">

@@ -24,7 +24,6 @@ describe("site footer", () => {
       "/pro",
       "/features",
       "/llms.txt",
-      "https://github.com/joeynguyen1412/werewolf-ui",
       "https://www.npmjs.com/package/werewolf-ui",
       "https://github.com/joeynguyen1412/werewolf-ui/blob/main/LICENSE",
       "/pro/pricing",
@@ -39,6 +38,9 @@ describe("site footer", () => {
     for (const name of ["rounded-page", "bg-background-surface", "border-border"]) expect(card, name).toContain(name)
     expect(out).toContain("Design tokens, components and rules for AI coding agents.")
     expect(out).toMatch(/<a[^>]*href="\/"[^>]*>.*werewolf-ui<\/a>/s)
+    // The logo sits above the tagline, and the footer has no GitHub link (Joey, 2026-10-31).
+    expect(out.indexOf('href="/"')).toBeLessThan(out.indexOf("Design tokens, components and rules"))
+    expect(out).not.toContain('href="https://github.com/joeynguyen1412/werewolf-ui"')
   })
 
   test("the aurora floor only with the Pro zone, and no text on it", () => {

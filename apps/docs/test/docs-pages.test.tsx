@@ -519,7 +519,7 @@ describe("home page", () => {
 
   test("effects are attributes only; nothing loads without the Pro zone", () => {
     const html = page("en")
-    expect(html).not.toContain("data-aurora")
+    expect(html.match(/data-aurora=""/g)).toHaveLength(1)
     expect(html.match(/data-shimmer=""/g)).toHaveLength(2)
     expect(html).not.toContain("data-beam")
     expect(html).toContain('data-glow=""')

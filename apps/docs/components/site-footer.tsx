@@ -5,7 +5,7 @@ import { LinkPending } from "@/components/nav-pending"
 import { getDictionary } from "@/lib/dictionaries"
 import { localePath, proPath, type Lang } from "@/lib/i18n"
 import { proHref } from "@/lib/site-zone"
-import { GITHUB_URL, LICENSE_URL, NPM_URL } from "@/lib/site-links"
+import { LICENSE_URL, NPM_URL } from "@/lib/site-links"
 import { LogoMark } from "./logo-mark"
 import { ZoneLink } from "./zone-link"
 
@@ -57,7 +57,6 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
           internal: true,
         },
         { label: "llms.txt", href: "/llms.txt" },
-        { label: dict.header.github, href: GITHUB_URL },
         { label: "npm", href: NPM_URL },
       ],
     },
@@ -88,7 +87,18 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
           className="relative flex flex-col gap-3xl rounded-page border border-border bg-background-surface p-xl shadow-low md:p-2xl"
         >
           <div className="grid gap-2xl lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <p className="max-w-md text-heading-2 text-text-primary">{f.tagline}</p>
+            {/* The logo leads, the tagline under it (Joey, 2026-10-31). Theme and language live in the header menus, the
+                docs sidebar and the library pages, not here (Joey, 2026-10-29). */}
+            <div className="flex flex-col items-start gap-lg">
+              <Link
+                href={localePath(lang, "/")}
+                className="flex items-center gap-sm rounded-element font-mono text-sm text-text-primary outline-hidden focus-visible:focus-ring"
+              >
+                <LogoMark className="size-8" />
+                {dict.site.name}
+              </Link>
+              <p className="max-w-md text-heading-2 text-text-primary">{f.tagline}</p>
+            </div>
             <div className="grid grid-cols-2 gap-xl sm:grid-cols-3">
               {columns.map((column) => (
                 <nav key={column.id} aria-labelledby={column.id} className="flex flex-col gap-sm">
@@ -118,17 +128,6 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
                 </nav>
               ))}
             </div>
-          </div>
-          {/* Theme and language live in the header menus, the docs sidebar and the library pages, not here (Joey,
-              2026-10-29). */}
-          <div className="flex flex-wrap items-center justify-end gap-lg">
-            <Link
-              href={localePath(lang, "/")}
-              className="flex items-center gap-sm rounded-element font-mono text-sm text-text-primary outline-hidden focus-visible:focus-ring"
-            >
-              <LogoMark className="size-8" />
-              {dict.site.name}
-            </Link>
           </div>
         </div>
       </div>

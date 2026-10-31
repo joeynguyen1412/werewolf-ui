@@ -39,10 +39,9 @@ describe("hero", () => {
     expect(box[0]).not.toContain("italic")
   })
 
-  test("the hero is one inset, rounded panel with grain and no aurora, with the text centered", () => {
+  test("the hero is one inset, rounded panel carrying the aurora and grain, with the text centered", () => {
     expect(html).toMatch(/<section[^>]*class="p-sm md:p-lg lg:p-xl/)
-    expect(html).toMatch(/<div data-slot="hero-panel" data-grain=""[^>]*class="[^"]*rounded-page/)
-    expect(html).not.toContain("aurora")
+    expect(html).toMatch(/<div data-slot="hero-panel" data-aurora="" data-grain="" data-effect-palette="aurora"[^>]*class="[^"]*rounded-page/)
     expect(html).toMatch(/data-slot="hero-panel"[^>]*lg:min-h-\[calc\(100dvh-/)
     expect(html).toMatch(/data-slot="hero-content"[^>]*class="[^"]*items-center[^"]*text-center/)
     expect(html).toMatch(/<h1[^>]*class="[^"]*font-display[^"]*text-display-1/)

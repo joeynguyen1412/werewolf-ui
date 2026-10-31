@@ -496,7 +496,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
 
           {/* Pinned only: the app frame the blocks grow into, and the comparison it shrinks into. */}
           <div className="hidden pin:absolute pin:inset-0 pin:block">
-            <div ref={head} className="absolute inset-x-0 top-0 flex flex-col items-center gap-sm px-xl pt-lg text-center opacity-0">
+            <div ref={head} className="absolute inset-x-0 top-0 flex flex-col items-center gap-sm px-xl pt-2xl text-center opacity-0">
               <h2 id="compare-scene" className="max-w-4xl font-display text-display-2 text-pretty">
                 {copy.intro.title}
               </h2>

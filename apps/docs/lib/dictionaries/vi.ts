@@ -26,8 +26,6 @@ export const vi: Dictionary = {
     language: "Ngôn ngữ",
     english: "English",
     vietnamese: "Tiếng Việt",
-    github: "GitHub",
-    githubStars: "GitHub, {count} sao",
   },
   footer: {
     tagline: "Token, component và rule cho AI coding agent.",

@@ -20,7 +20,8 @@
    each one stronger and covering a band a little higher, overlap so the blur grows smoothly toward the top; the
    bottom band has no blur at all. The tint eases out over the fade. */
 [data-slot="site-header-fade"] {
-  --fade: var(--spacing-4xl);
+  /* Short (Joey, 2026-10-31): a taller fade sat over the pinned scene's titles under the header. */
+  --fade: var(--spacing-xl);
   height: calc(100% + var(--fade));
 }
 
