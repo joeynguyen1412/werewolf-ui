@@ -16,9 +16,10 @@
   background-color: color-mix(in srgb, var(--color-background-material-thin), transparent 45%);
 }
 
-/* Homepage only (Joey, 2026-10-30): the header glass reaches --fade past the header and fades out. Six blur layers,
-   each one stronger and covering a band a little higher, overlap so the blur grows smoothly toward the top; the
-   bottom band has no blur at all. The tint eases out over the fade. */
+/* Homepage only (Joey, 2026-10-30): the header glass reaches --fade past the header and fades out. One blur layer
+   whose mask fades it out toward the bottom, so the blur grows toward the top with no edge. It was six stacked layers
+   of growing blur; each backdrop blur is redrawn on every scrolled frame, and six of them made the scroll stutter
+   (Joey, 2026-10-31). The tint eases out over the fade. */
 [data-slot="site-header-fade"] {
   /* Short (Joey, 2026-10-31): a taller fade sat over the pinned scene's titles under the header. */
   --fade: var(--spacing-xl);
@@ -26,29 +27,11 @@
 }
 
 [data-slot="site-header-fade-blur"] {
-  --band: calc(100% / 7);
-  --fade-mask: linear-gradient(
-    to top,
-    transparent calc(var(--band) * (var(--layer) - 1)),
-    black calc(var(--band) * var(--layer)),
-    black calc(var(--band) * (var(--layer) + 1)),
-    transparent calc(var(--band) * (var(--layer) + 2))
-  );
+  --fade-mask: linear-gradient(to top, transparent, black 60%);
   -webkit-mask-image: var(--fade-mask);
   mask-image: var(--fade-mask);
-  -webkit-backdrop-filter: blur(var(--fade-blur));
-  backdrop-filter: blur(var(--fade-blur));
-}
-[data-slot="site-header-fade-blur"]:nth-child(1) { --layer: 1; --fade-blur: calc(var(--blur-sm) / 4); }
-[data-slot="site-header-fade-blur"]:nth-child(2) { --layer: 2; --fade-blur: calc(var(--blur-sm) / 2); }
-[data-slot="site-header-fade-blur"]:nth-child(3) { --layer: 3; --fade-blur: var(--blur-sm); }
-[data-slot="site-header-fade-blur"]:nth-child(4) { --layer: 4; --fade-blur: var(--blur-material-thin); }
-[data-slot="site-header-fade-blur"]:nth-child(5) { --layer: 5; --fade-blur: var(--blur-material-thick); }
-/* The strongest layer runs on to the top. */
-[data-slot="site-header-fade-blur"]:nth-child(6) {
-  --layer: 6;
-  --fade-blur: var(--blur-lg);
-  --fade-mask: linear-gradient(to top, transparent calc(var(--band) * 5), black calc(var(--band) * 6));
+  -webkit-backdrop-filter: blur(var(--blur-material-thick));
+  backdrop-filter: blur(var(--blur-material-thick));
 }
 
 [data-slot="site-header-fade-tint"] {

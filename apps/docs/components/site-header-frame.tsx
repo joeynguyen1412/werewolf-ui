@@ -58,9 +58,7 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
             clear ? "opacity-0" : "opacity-100",
           )}
         >
-          {FADE_LAYERS.map((layer) => (
-            <span key={layer} data-slot="site-header-fade-blur" className="absolute inset-0" />
-          ))}
+          <span data-slot="site-header-fade-blur" className="absolute inset-0" />
           <span data-slot="site-header-fade-tint" className="absolute inset-0" />
         </span>
       ) : (
@@ -76,6 +74,3 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
     </header>
   )
 }
-
-// One layer per blur step, weakest first; globals.css gives each its blur and the band it covers.
-const FADE_LAYERS = [1, 2, 3, 4, 5, 6]

@@ -17,6 +17,7 @@ import { DASHBOARD_GRID, DashboardShell, gridArea } from "./dashboard/shell"
 import { Hero } from "./hero"
 import { Reveal } from "./reveal"
 import { revealItem } from "./reveal-item"
+import { SMOOTH_SCROLL_EVENT } from "./smooth-scroll"
 
 /*
  * The first three screens of the homepage as one pinned scene (Joey, 2026-10-30). Six dashboard blocks start fanned
@@ -238,8 +239,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       // The block is laid out at the size of the pose it is nearest to (fan, bento or dashboard) and scaled the rest
       // of the way, so moving costs no layout: it only resizes, once, halfway through each move. At rest it is laid
       // out at exactly its pose's size, as before.
-      const layout =
-        t2 > 0 ? (t2 < 0.5 ? g.bento[index] : g.dash[index]) : t1 < 0.5 ? g.fan[index] : g.bento[index]
+      const layout = t2 > 0 ? (t2 < 0.5 ? g.bento[index] : g.dash[index]) : t1 < 0.5 ? g.fan[index] : g.bento[index]
       const size = `${layout.w}px ${layout.h}px`
       if (blockSizes.current[index] !== size) {
         blockSizes.current[index] = size
@@ -250,9 +250,10 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       const sy = (p.k * p.h) / (layout.h || 1)
       const hw = (p.k * p.w) / 2
       const hh = (p.k * p.h) / 2
-      block.style.transform =
-        `translate3d(${p.x + hw}px, ${p.y + hh}px, 0) rotate(${p.r}deg) translate(${-hw}px, ${-hh}px) scale(${sx}, ${sy})`
-      block.dataset.phase = t2 > 0 ? "dash" : t1 === 0 ? "fan" : t1 < 1 ? "fly" : "rest"
+      block.style.transform = `translate3d(${p.x + hw}px, ${p.y + hh}px, 0) rotate(${p.r}deg) translate(${-hw}px, ${-hh}px) scale(${sx}, ${sy})`
+      // Written only when it changes: every attribute write restyles the block and its contents.
+      const phase = t2 > 0 ? "dash" : t1 === 0 ? "fan" : t1 < 1 ? "fly" : "rest"
+      if (block.dataset.phase !== phase) block.dataset.phase = phase
     })
     fannedRef.current = fly === 0
     if (!fannedRef.current) setHover(-1)
@@ -279,7 +280,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     before.current!.style.visibility = shrink === 1 ? "visible" : "hidden"
     before.current!.style.clipPath = `inset(0 ${100 - shown}% 0 0)`
     handle.current!.style.opacity = String(reveal)
-    handle.current!.style.left = `${g.frame.x + (g.frame.w * shown) / 100}px`
+    // Moved with a transform, not left, so a scrolled frame never asks for layout.
+    handle.current!.style.transform = `translate3d(${g.frame.x + (g.frame.w * shown) / 100}px, 0, 0)`
     labels.current!.style.opacity = String(progress(v, [STEPS.reveal[1] - 0.2, STEPS.reveal[1]]))
   }, [position])
 
@@ -341,7 +343,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       height: `${shellRect.h}px`,
       transform: `scale(${scale})`,
     })
-    Object.assign(handle.current!.style, { top: `${frame.y}px`, height: `${frame.h}px` })
+    Object.assign(handle.current!.style, { left: "0px", top: `${frame.y}px`, height: `${frame.h}px` })
     Object.assign(labels.current!.style, {
       left: `${frame.x}px`,
       top: `${frame.y - labelRow}px`,
@@ -361,7 +363,10 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       return
     }
     let frame = 0
+    // Set once smooth scrolling reports a scroll: from then on it reports every one, the page's own included.
+    let smooth = false
     const schedule = () => {
+      if (smooth) return
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(render)
     }
@@ -371,6 +376,14 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     }
     measure()
     setReady(true)
+    // Smooth scrolling moves the page inside its own frame and says so at once: drawing the scene right then keeps it
+    // in step with the page, instead of a frame behind on the next scroll event.
+    const now = () => {
+      smooth = true
+      cancelAnimationFrame(frame)
+      render()
+    }
+    window.addEventListener(SMOOTH_SCROLL_EVENT, now)
     window.addEventListener("scroll", schedule, { passive: true })
     window.addEventListener("resize", remeasure)
     const observer = new ResizeObserver(remeasure)
@@ -380,6 +393,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     void document.fonts?.ready.then(remeasure)
     return () => {
       cancelAnimationFrame(frame)
+      window.removeEventListener(SMOOTH_SCROLL_EVENT, now)
       window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", remeasure)
       observer.disconnect()
@@ -520,10 +534,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                     ref={(el) => {
                       bentoSlots.current[index] = el
                     }}
-                    className={cn(
-                      "relative min-h-0 min-w-0 pin:static",
-                      BENTO_AREA[id],
-                    )}
+                    className={cn("relative min-h-0 min-w-0 pin:static", BENTO_AREA[id])}
                   >
                     <div
                       ref={(el) => {
@@ -567,7 +578,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
               ref={head}
               aria-hidden={titleShown ? undefined : "true"}
               inert={!titleShown || undefined}
-              className="absolute inset-x-0 top-0 flex flex-col items-center gap-sm px-xl pt-2xl text-center opacity-0">
+              className="absolute inset-x-0 top-0 flex flex-col items-center gap-sm px-xl pt-2xl text-center opacity-0"
+            >
               <h2 id="compare-scene" className="max-w-4xl font-display text-display-2 text-pretty">
                 {copy.intro.title}
               </h2>
