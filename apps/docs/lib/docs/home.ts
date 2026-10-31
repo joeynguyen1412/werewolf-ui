@@ -116,8 +116,13 @@ export type HomeCopy = {
       statuses: Record<"paid" | "due" | "refunded", string>
     }
     goal: { title: string; label: string; caption: string }
-    activity: { title: string; items: Record<"deal" | "invite" | "export" | "refund", string>; minutes: string; hours: string }
-    calendar: { title: string; next: string; event: string }
+    activity: {
+      title: string
+      items: Record<"deal" | "invite" | "export" | "refund", string>
+      minutes: string
+      hours: string
+    }
+    calendar: { title: string; next: string; events: Record<"review" | "call" | "design" | "release", string> }
   }
   playground: { title: string; text: string }
   pro: {
@@ -236,7 +241,11 @@ const copy: Translated<HomeCopy> = {
         minutes: "{n} min",
         hours: "{n} h",
       },
-      calendar: { title: "Calendar", next: "Next", event: "Quarterly review" },
+      calendar: {
+        title: "Calendar",
+        next: "Next",
+        events: { review: "Quarterly review", call: "Client call", design: "Design sync", release: "Release v2.4" },
+      },
     },
     playground: {
       title: "Try a theme on this page",
@@ -418,7 +427,16 @@ const copy: Translated<HomeCopy> = {
         minutes: "{n} phút",
         hours: "{n} giờ",
       },
-      calendar: { title: "Lịch", next: "Tiếp theo", event: "Họp tổng kết quý" },
+      calendar: {
+        title: "Lịch",
+        next: "Tiếp theo",
+        events: {
+          review: "Họp tổng kết quý",
+          call: "Gọi khách hàng",
+          design: "Họp thiết kế",
+          release: "Phát hành v2.4",
+        },
+      },
     },
     playground: {
       title: "Thử theme ngay trên trang này",

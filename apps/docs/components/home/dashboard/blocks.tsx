@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { vi as viLocale } from "date-fns/locale"
+import { IconPalette, IconPhone, IconPresentation, IconRocket } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Avatar } from "@/registry/werewolf/ui/avatar"
@@ -14,6 +15,7 @@ import type { HomeCopy } from "@/lib/docs/home"
 import type { Lang } from "@/lib/i18n"
 import {
   DASHBOARD_ACTIVITY,
+  DASHBOARD_EVENTS,
   DASHBOARD_GOAL,
   DASHBOARD_MONTH,
   DASHBOARD_ORDERS,
@@ -23,6 +25,7 @@ import {
   formatMoney,
   formatNumber,
   formatPercent,
+  type CalendarEventKind,
   type DashboardBlockId,
   type OrderStatus,
 } from "./data"
@@ -225,6 +228,13 @@ const captionText = (lang: Lang, date: Date) =>
     ? `Tháng ${date.getMonth() + 1}, ${date.getFullYear()}`
     : date.toLocaleDateString("en-US", { month: "long", year: "numeric" })
 
+const EVENT_ICONS: Record<CalendarEventKind, typeof IconPhone> = {
+  review: IconPresentation,
+  call: IconPhone,
+  design: IconPalette,
+  release: IconRocket,
+}
+
 function CalendarBlock({ lang, copy }: BlockProps) {
   return (
     <Block id="calendar" title={copy.calendar.title}>
@@ -241,12 +251,24 @@ function CalendarBlock({ lang, copy }: BlockProps) {
           // The arrows are placed for the calendar's own padding; without it they follow the caption row to the edge.
           className="p-0 [&_nav]:inset-x-0 [&_nav]:top-0"
         />
-        <div className="mt-auto hidden w-full rounded-element border border-border p-md text-sm @min-[14rem]:block">
-          <p className="flex justify-between gap-sm text-xs text-text-secondary">
-            {copy.calendar.next}
-            <span className="tabular-nums">14:00</span>
-          </p>
-          <p className="text-text-primary">{copy.calendar.event}</p>
+        {/* The day's events fill the rest of the column. The list wraps into a second column that is clipped away,
+            so an event that does not fit hides whole instead of being cut in half. */}
+        <div className="hidden min-h-0 w-full flex-1 flex-col gap-sm @min-[14rem]:flex">
+          <p className="text-xs text-text-secondary">{copy.calendar.next}</p>
+          <ul className="flex min-h-0 flex-1 flex-col flex-wrap content-start gap-sm overflow-hidden">
+            {DASHBOARD_EVENTS.map((event) => {
+              const Icon = EVENT_ICONS[event.kind]
+              return (
+                <li key={event.kind} className="flex w-full min-w-0 items-center gap-sm text-sm">
+                  <span className="flex size-element-sm shrink-0 items-center justify-center rounded-element bg-background-sunken">
+                    <Icon size={16} aria-hidden="true" className="text-icon-secondary" />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-text-primary">{copy.calendar.events[event.kind]}</span>
+                  <span className="shrink-0 text-xs text-text-tertiary tabular-nums">{event.time}</span>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       </div>
     </Block>

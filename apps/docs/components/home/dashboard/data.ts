@@ -54,6 +54,16 @@ export const DASHBOARD_ACTIVITY: { name: string; kind: ActivityKind; minutes: nu
   { name: "Kenji Mori", kind: "refund", minutes: 190 },
 ]
 
+export type CalendarEventKind = "review" | "call" | "design" | "release"
+
+/** The events under the calendar, in the order of the day. */
+export const DASHBOARD_EVENTS: { kind: CalendarEventKind; time: string }[] = [
+  { kind: "review", time: "14:00" },
+  { kind: "call", time: "15:30" },
+  { kind: "design", time: "16:30" },
+  { kind: "release", time: "18:00" },
+]
+
 /** The month on the calendar block and the picked day in it. */
 export const DASHBOARD_MONTH = new Date(2026, 10, 1)
 export const DASHBOARD_TODAY = new Date(2026, 10, 12)
