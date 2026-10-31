@@ -94,9 +94,22 @@ export function HomePage({
         <ThemePlayground dict={dict} copy={c.demoUi} />
       </Section>
 
-      <Section id="pro" title={c.pro.title} text={c.pro.text}>
-        <ProScreens lang={lang} enabled={proZone} copy={c.pro} />
-      </Section>
+      {/* Pro gets its own dark showcase, wider than the other sections, with the heading inside it (Joey, 2026-10-31). */}
+      <section aria-labelledby="pro" className="mx-auto w-full max-w-7xl px-md py-4xl md:px-xl">
+        <Reveal>
+          <ProScreens
+            lang={lang}
+            enabled={proZone}
+            copy={c.pro}
+            dashboard={c.dashboard}
+            title={
+              <h2 id="pro" className="font-display text-display-2 text-pretty">
+                {c.pro.title}
+              </h2>
+            }
+          />
+        </Reveal>
+      </section>
 
       <Section id="faq" title={c.faq.title} split>
         <Accordion headingLevel={3}>

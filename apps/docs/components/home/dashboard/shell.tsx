@@ -37,10 +37,15 @@ export function DashboardShell({
   className,
   style,
   decorative,
+  active = 0,
+  title,
   children,
   ref,
 }: {
   copy: HomeCopy["dashboard"]
+  /** Which sidebar page is current, and the top bar title (the page's name by default). */
+  active?: number
+  title?: string
   className?: string
   /** Hide it from screen readers and the tab order, for a frame that is only ever a picture. */
   decorative?: boolean
@@ -74,10 +79,10 @@ export function DashboardShell({
               key={item}
               className={cn(
                 "flex h-element-md items-center gap-sm rounded-element px-sm text-sm",
-                index === 0 ? "bg-background-raised text-text-primary shadow-low" : "text-text-secondary",
+                index === active ? "bg-background-raised text-text-primary shadow-low" : "text-text-secondary",
               )}
             >
-              <Icon size={16} aria-hidden="true" className={index === 0 ? "text-icon-primary" : "text-icon-secondary"} />
+              <Icon size={16} aria-hidden="true" className={index === active ? "text-icon-primary" : "text-icon-secondary"} />
               {item}
             </span>
           )
@@ -85,7 +90,7 @@ export function DashboardShell({
       </nav>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex h-14 shrink-0 items-center gap-md ps-sm pe-xl">
-          <span className="flex-1 truncate text-md font-medium">{copy.nav[0]}</span>
+          <span className="flex-1 truncate text-md font-medium">{title ?? copy.nav[active]}</span>
           <span className="flex h-element-sm w-56 items-center gap-sm rounded-element border border-border bg-background-surface px-sm text-sm text-text-tertiary">
             <IconSearch size={16} aria-hidden="true" className="text-icon-secondary" />
             {copy.search}

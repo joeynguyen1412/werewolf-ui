@@ -253,3 +253,22 @@ html.lenis body {
     display: none;
   }
 }
+
+/* The Pro showcase's progress bar fills over one screen's time (components/home/zone-screens.tsx). */
+@keyframes pro-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* A soft light from the top corner of the dark Pro panel. */
+[data-slot="pro-spotlight"] {
+  background-image: radial-gradient(
+    ellipse 70% 60% at 85% -10%,
+    var(--color-background-raised) 0%,
+    transparent 70%
+  );
+}

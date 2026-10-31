@@ -122,8 +122,12 @@ export type HomeCopy = {
     text: string
     cta: string
     screensLabel: string
-    fallback: string
     screens: Record<ProScreen, string>
+    /** One line under each screen name in the showcase list. */
+    details: Record<ProScreen, string>
+    badge: string
+    /** "{n}" is the screen number, "{total}" the count, for the frame's label. */
+    counter: string
   }
   guides: { title: string; cards: { title: string; text: string; href: string }[] }
   faq: { title: string; items: { q: string; a: string }[] }
@@ -233,17 +237,24 @@ const copy: Translated<HomeCopy> = {
       text: "Pick a mode, or open Customize for accent, gray tint and radius. The screen below, and the whole site, follow.",
     },
     pro: {
-      title: "Whole screens, built from the same parts",
-      text: "Dashboards made only from Werewolf components and tokens, part of the Pro pre-sale. Each one follows the theme you pick here.",
+      title: "Whole screens, ready to ship",
+      text: "Pro adds complete screens built only from Werewolf components and tokens. Each one follows your theme, in light and dark.",
       cta: "Explore Pro",
       screensLabel: "Pro screens",
-      fallback: "See every screen on the Pro page.",
       screens: {
         activity: "Product activity",
         business: "Business review",
         conversion: "Conversion and retention",
         operations: "Service operations",
       },
+      details: {
+        activity: "Active users, events and the people behind them.",
+        business: "Revenue, goals and the orders that made them.",
+        conversion: "Funnels, cohorts and who stays.",
+        operations: "Schedules, queues and the team on call.",
+      },
+      badge: "Pre-sale open",
+      counter: "{n} of {total}",
     },
     guides: {
       title: "Start here",
@@ -399,17 +410,24 @@ const copy: Translated<HomeCopy> = {
       text: "Chọn chế độ sáng tối, hoặc mở Tùy chỉnh để đổi accent, độ ám xám và bo góc. Màn hình bên dưới, và cả trang, đổi theo.",
     },
     pro: {
-      title: "Màn hình hoàn chỉnh, ghép từ cùng bộ component",
-      text: "Dashboard làm hoàn toàn từ component và token của Werewolf, thuộc đợt mở bán trước của Pro. Mỗi màn hình theo đúng theme bạn chọn ở đây.",
+      title: "Nguyên màn hình, sẵn sàng ship",
+      text: "Pro có sẵn các màn hình hoàn chỉnh, chỉ dùng component và token của Werewolf. Màn nào cũng theo theme của bạn, cả sáng lẫn tối.",
       cta: "Xem Pro",
       screensLabel: "Màn hình Pro",
-      fallback: "Xem toàn bộ màn hình trên trang Pro.",
       screens: {
         activity: "Hoạt động sản phẩm",
         business: "Báo cáo kinh doanh",
         conversion: "Chuyển đổi và giữ chân",
         operations: "Vận hành dịch vụ",
       },
+      details: {
+        activity: "Người dùng hoạt động, sự kiện và ai đứng sau chúng.",
+        business: "Doanh thu, mục tiêu và các đơn hàng tạo nên chúng.",
+        conversion: "Phễu chuyển đổi, cohort và ai ở lại.",
+        operations: "Lịch, hàng chờ và đội đang trực.",
+      },
+      badge: "Đang mở bán trước",
+      counter: "{n} / {total}",
     },
     guides: {
       title: "Bắt đầu từ đây",

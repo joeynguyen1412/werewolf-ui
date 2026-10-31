@@ -1,79 +1,70 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 
-import { Button } from "@/registry/werewolf/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
-import { ZoneLink } from "@/components/zone-link"
-import { PRO_SCREENS, type HomeCopy, type ProScreen } from "@/lib/docs/home"
-import { proPath, type Lang } from "@/lib/i18n"
-import { proHref } from "@/lib/site-zone"
-import { PREFS_STYLE_ID, prefersLight, resolveTheme, storedTheme, subscribePrefs } from "@/lib/site-prefs"
+import { cn } from "@/registry/werewolf/lib/utils";
+import { Badge } from "@/registry/werewolf/ui/badge";
+import { Button } from "@/registry/werewolf/ui/button";
+import { ZoneLink } from "@/components/zone-link";
+import { PRO_SCREENS, type HomeCopy, type ProScreen } from "@/lib/docs/home";
+import { proPath, type Lang } from "@/lib/i18n";
+import { proHref } from "@/lib/site-zone";
+import {
+  PREFS_STYLE_ID,
+  prefersLight,
+  resolveTheme,
+  storedTheme,
+  subscribePrefs,
+} from "@/lib/site-prefs";
 
-const FRAME_HEIGHT = "h-[min(75dvh,720px)]"
+import { CanvasFrame } from "./canvas-frame";
+import { DashboardBlock } from "./dashboard/blocks";
+import { DASHBOARD_CANVAS, type DashboardBlockId } from "./dashboard/data";
+import { DashboardShell, gridArea } from "./dashboard/shell";
 
-const subscribeNothing = () => () => {}
+/** How long each screen stays before the showcase moves on, in ms. */
+export const SHOWCASE_STEP = 6000;
+
+const subscribeNothing = () => () => {};
 
 function useMounted() {
   return React.useSyncExternalStore(
     subscribeNothing,
     () => true,
     () => false,
-  )
+  );
 }
 
 function currentMode(): "light" | "dark" {
-  const attr = document.documentElement.getAttribute("data-theme")
-  if (attr === "light" || attr === "dark") return attr
+  const attr = document.documentElement.getAttribute("data-theme");
+  if (attr === "light" || attr === "dark") return attr;
   try {
-    return resolveTheme(storedTheme(), prefersLight())
+    return resolveTheme(storedTheme(), prefersLight());
   } catch {
-    return "dark"
+    return "dark";
   }
 }
 
 function syncFrame(frame: HTMLIFrameElement | null) {
   try {
-    const doc = frame?.contentDocument
-    if (!doc) return
-    doc.documentElement.setAttribute("data-theme", currentMode())
-    let style = doc.getElementById(PREFS_STYLE_ID)
+    const doc = frame?.contentDocument;
+    if (!doc) return;
+    doc.documentElement.setAttribute("data-theme", currentMode());
+    let style = doc.getElementById(PREFS_STYLE_ID);
     if (!style) {
-      style = doc.createElement("style")
-      style.id = PREFS_STYLE_ID
-      doc.head.append(style)
+      style = doc.createElement("style");
+      style.id = PREFS_STYLE_ID;
+      doc.head.append(style);
     }
-    style.textContent = document.getElementById(PREFS_STYLE_ID)?.textContent ?? ""
+    style.textContent =
+      document.getElementById(PREFS_STYLE_ID)?.textContent ?? "";
   } catch {
-    return
+    return;
   }
 }
 
 function rendered(frame: HTMLIFrameElement) {
-  return Boolean(frame.contentDocument?.querySelector("[data-render]"))
-}
-
-function ExplorePro({ lang, copy }: { lang: Lang; copy: HomeCopy["pro"] }) {
-  return (
-    <Button asChild variant="secondary" size="md">
-      <ZoneLink lang={lang} href={proPath(lang)}>
-        {copy.cta}
-      </ZoneLink>
-    </Button>
-  )
-}
-
-// The tab row of the live frame. No drawn window controls: the frame holds real screens, it does not imitate a browser.
-function FrameBar({ children }: { children?: React.ReactNode }) {
-  return <div className="flex items-center gap-md overflow-x-auto border-b border-border px-md py-sm">{children}</div>
-}
-
-function FramePlaceholder({ title }: { title: string }) {
-  return (
-    <div className={`flex ${FRAME_HEIGHT} items-center justify-center p-lg text-center`}>
-      <p className="text-md font-medium text-text-secondary">{title}</p>
-    </div>
-  )
+  return Boolean(frame.contentDocument?.querySelector("[data-render]"));
 }
 
 function ProFrame({
@@ -82,34 +73,40 @@ function ProFrame({
   title,
   onFail,
 }: {
-  lang: Lang
-  screen: ProScreen
-  title: string
-  onFail: () => void
+  lang: Lang;
+  screen: ProScreen;
+  title: string;
+  onFail: () => void;
 }) {
-  const ref = React.useRef<HTMLIFrameElement>(null)
-  const [src] = React.useState(() => `${proHref(lang, `/render/screens/${screen}`)}?theme=${currentMode()}`)
-  const failRef = React.useRef(onFail)
+  const ref = React.useRef<HTMLIFrameElement>(null);
+  const [src] = React.useState(
+    () =>
+      `${proHref(lang, `/render/screens/${screen}`)}?theme=${currentMode()}`,
+  );
+  const failRef = React.useRef(onFail);
   React.useEffect(() => {
-    failRef.current = onFail
-  })
+    failRef.current = onFail;
+  });
 
   React.useEffect(() => {
-    const frame = ref.current
-    const doc = frame?.contentDocument
+    const frame = ref.current;
+    const doc = frame?.contentDocument;
     if (frame && doc?.readyState === "complete" && doc.URL !== "about:blank") {
-      if (rendered(frame)) syncFrame(frame)
-      else failRef.current()
+      if (rendered(frame)) syncFrame(frame);
+      else failRef.current();
     }
-    const sync = () => syncFrame(ref.current)
-    const unsubscribe = subscribePrefs(sync)
-    const observer = new MutationObserver(sync)
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] })
+    const sync = () => syncFrame(ref.current);
+    const unsubscribe = subscribePrefs(sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
     return () => {
-      unsubscribe()
-      observer.disconnect()
-    }
-  }, [])
+      unsubscribe();
+      observer.disconnect();
+    };
+  }, []);
 
   return (
     <iframe
@@ -117,78 +114,343 @@ function ProFrame({
       src={src}
       title={title}
       loading="lazy"
-      className={`block ${FRAME_HEIGHT} w-full rounded-b-item`}
+      className="absolute inset-0 size-full"
       onLoad={(event) => {
-        if (rendered(event.currentTarget)) syncFrame(event.currentTarget)
-        else onFail()
+        if (rendered(event.currentTarget)) syncFrame(event.currentTarget);
+        else onFail();
       }}
     />
-  )
+  );
 }
 
-export function ProScreens({ lang, enabled, copy }: { lang: Lang; enabled: boolean; copy: HomeCopy["pro"] }) {
-  const mounted = useMounted()
-  const [failed, setFailed] = React.useState<ReadonlySet<ProScreen>>(() => new Set())
+/**
+ * A picture of each screen for when the live Pro screens cannot load (no Pro zone): the same app frame and sample
+ * data as the comparison above, with the page and its blocks laid out for that screen.
+ */
+const PREVIEWS: Record<
+  ProScreen,
+  { nav: number; rows: string; areas: string; blocks: DashboardBlockId[] }
+> = {
+  activity: {
+    nav: 3,
+    rows: "minmax(0,0.9fr) minmax(0,2fr) minmax(0,1.6fr)",
+    areas:
+      '"stats stats stats stats" "revenue revenue revenue activity" "revenue revenue revenue activity"',
+    blocks: ["stats", "revenue", "activity"],
+  },
+  business: {
+    nav: 0,
+    rows: "minmax(0,0.9fr) minmax(0,1.8fr) minmax(0,1.8fr)",
+    areas:
+      '"stats stats stats goal" "revenue revenue revenue goal" "orders orders orders orders"',
+    blocks: ["stats", "revenue", "goal", "orders"],
+  },
+  conversion: {
+    nav: 2,
+    rows: "minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.8fr)",
+    areas:
+      '"goal revenue revenue revenue" "goal stats stats stats" "orders orders activity activity"',
+    blocks: ["goal", "revenue", "stats", "orders", "activity"],
+  },
+  operations: {
+    nav: 4,
+    rows: "minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)",
+    areas:
+      '"calendar orders orders orders" "calendar orders orders orders" "calendar activity activity goal"',
+    blocks: ["calendar", "orders", "activity", "goal"],
+  },
+};
 
-  // Without the Pro zone: the four screens as a set, then the fallback line and Explore Pro. No empty frame.
-  if (!enabled)
-    return (
-      <div data-slot="pro-screens" className="flex flex-col gap-xl">
-        <ul className="grid gap-md sm:grid-cols-2">
-          {PRO_SCREENS.map((screen) => (
-            <li
-              key={screen}
-              className="rounded-container border border-border bg-background-surface px-lg py-xl text-md font-medium text-text-primary"
-            >
-              {copy.screens[screen]}
-            </li>
-          ))}
-        </ul>
-        <div className="flex flex-wrap items-center justify-between gap-md">
-          <p className="text-sm text-text-secondary">{copy.fallback}</p>
-          <ExplorePro lang={lang} copy={copy} />
-        </div>
+function ScreenPreview({
+  lang,
+  screen,
+  copy,
+}: {
+  lang: Lang;
+  screen: ProScreen;
+  copy: HomeCopy["dashboard"];
+}) {
+  const layout = PREVIEWS[screen];
+  return (
+    <DashboardShell
+      copy={copy}
+      active={layout.nav}
+      decorative
+      className="size-full rounded-none border-0"
+    >
+      <div
+        className="grid min-h-0 flex-1 gap-md p-lg"
+        style={{
+          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+          gridTemplateRows: layout.rows,
+          gridTemplateAreas: layout.areas,
+        }}
+      >
+        {layout.blocks.map((id) => (
+          <div key={id} className="min-h-0 min-w-0" style={gridArea(id)}>
+            <DashboardBlock id={id} lang={lang} copy={copy} />
+          </div>
+        ))}
       </div>
-    )
+    </DashboardShell>
+  );
+}
+
+function ExplorePro({ lang, copy }: { lang: Lang; copy: HomeCopy["pro"] }) {
+  return (
+    <Button asChild variant="glossy" size="lg">
+      <ZoneLink lang={lang} href={proPath(lang)}>
+        {copy.cta}
+      </ZoneLink>
+    </Button>
+  );
+}
+
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const hasMatchMedia = () => typeof window.matchMedia === "function";
+
+function useReducedMotion() {
+  return React.useSyncExternalStore(
+    (onChange) => {
+      if (!hasMatchMedia()) return () => {};
+      const query = window.matchMedia(REDUCED);
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => hasMatchMedia() && window.matchMedia(REDUCED).matches,
+    () => true,
+  );
+}
+
+/**
+ * The Pro showcase (Joey, 2026-10-31): one large screen on a dark panel, the four screens listed beside it. The
+ * showcase moves on by itself, a bar filling under the current screen's name; it waits while the pointer or focus is
+ * on it or it is off screen, and stands still under reduced motion. With the Pro zone the screens are live; without
+ * it they are pictures made from the free components.
+ */
+export function ProScreens({
+  lang,
+  enabled,
+  copy,
+  dashboard,
+  title,
+}: {
+  lang: Lang;
+  enabled: boolean;
+  copy: HomeCopy["pro"];
+  dashboard: HomeCopy["dashboard"];
+  /** The section heading, drawn inside the dark panel. */
+  title?: React.ReactNode;
+}) {
+  const mounted = useMounted();
+  const still = useReducedMotion();
+  const [index, setIndex] = React.useState(0);
+  const [held, setHeld] = React.useState(false);
+  const [visible, setVisible] = React.useState(false);
+  const [failed, setFailed] = React.useState<ReadonlySet<ProScreen>>(
+    () => new Set(),
+  );
+  const root = React.useRef<HTMLDivElement>(null);
+  const tabs = React.useRef<(HTMLButtonElement | null)[]>([]);
+  const id = React.useId();
+  const screen = PRO_SCREENS[index];
+  const running = mounted && !still && !held && visible;
+
+  React.useEffect(() => {
+    const node = root.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.35 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const select = (next: number, focus = false) => {
+    const wrapped = (next + PRO_SCREENS.length) % PRO_SCREENS.length;
+    setIndex(wrapped);
+    if (focus) tabs.current[wrapped]?.focus();
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    const step: Record<string, number> = {
+      ArrowDown: 1,
+      ArrowRight: 1,
+      ArrowUp: -1,
+      ArrowLeft: -1,
+    };
+    if (event.key in step) select(index + step[event.key], true);
+    else if (event.key === "Home") select(0, true);
+    else if (event.key === "End") select(PRO_SCREENS.length - 1, true);
+    else return;
+    event.preventDefault();
+  };
+
+  const counter = copy.counter
+    .replace("{n}", String(index + 1))
+    .replace("{total}", String(PRO_SCREENS.length));
 
   return (
-    <div data-slot="pro-screens" className="flex flex-col items-start gap-md">
+    <div
+      ref={root}
+      data-slot="pro-screens"
+      data-theme="dark"
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+          setHeld(false);
+      }}
+      className="relative isolate overflow-clip rounded-page border border-border bg-background-page p-lg text-text-primary shadow-high [--ring-offset-color:var(--color-background-page)] md:p-2xl"
+    >
       <div
-        data-slot="pro-screens-frame"
-        className="relative w-full rounded-container border border-border bg-background-surface shadow-med"
-      >
-        <Tabs defaultValue={PRO_SCREENS[0]}>
-          <FrameBar>
-            <TabsList variant="segmented" size="sm" aria-label={copy.screensLabel}>
-              {PRO_SCREENS.map((screen) => (
-                <TabsTrigger key={screen} value={screen}>
-                  {copy.screens[screen]}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </FrameBar>
-          {PRO_SCREENS.map((screen) => (
-            <TabsContent key={screen} value={screen} className="px-2xs pb-2xs">
-              {failed.has(screen) ? (
-                <div className={`flex ${FRAME_HEIGHT} flex-col items-center justify-center gap-md p-lg text-center`}>
-                  <p className="text-md font-medium text-text-primary">{copy.screens[screen]}</p>
-                  <ExplorePro lang={lang} copy={copy} />
-                </div>
-              ) : mounted ? (
-                <ProFrame
-                  lang={lang}
-                  screen={screen}
-                  title={copy.screens[screen]}
-                  onFail={() => setFailed((current) => new Set(current).add(screen))}
-                />
-              ) : (
-                <FramePlaceholder title={copy.screens[screen]} />
-              )}
-            </TabsContent>
-          ))}
-        </Tabs>
+        data-slot="pro-spotlight"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+      />
+      <div className="flex flex-col gap-2xl">
+        <div className="flex flex-col gap-xl lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex max-w-3xl flex-col items-start gap-md">
+            <Badge variant="info" dot>
+              {copy.badge}
+            </Badge>
+            {title}
+            <p className="max-w-2xl text-md text-text-secondary">{copy.text}</p>
+          </div>
+          <div className="shrink-0">
+            <ExplorePro lang={lang} copy={copy} />
+          </div>
+        </div>
+        <div className="grid gap-xl lg:grid-cols-[minmax(0,1fr)_minmax(0,2.8fr)] lg:items-center">
+          <div
+            role="tablist"
+            aria-label={copy.screensLabel}
+            aria-orientation="vertical"
+            onKeyDown={onKeyDown}
+            className="flex gap-xs overflow-x-auto max-lg:-mx-lg max-lg:px-lg max-lg:[scrollbar-width:none] lg:flex-col"
+          >
+            {PRO_SCREENS.map((item, i) => {
+              const current = i === index;
+              return (
+                <button
+                  key={item}
+                  ref={(el) => {
+                    tabs.current[i] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`${id}-tab-${item}`}
+                  aria-selected={current}
+                  aria-controls={`${id}-panel`}
+                  tabIndex={current ? 0 : -1}
+                  onClick={() => select(i)}
+                  className={cn(
+                    "relative flex shrink-0 flex-col items-start gap-2xs overflow-clip rounded-element px-md py-sm text-start outline-hidden",
+                    "transition-control duration-fast ease-standard focus-visible:focus-ring",
+                    current
+                      ? "bg-background-raised shadow-low"
+                      : "hover:overlay-hover",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "text-md font-medium",
+                      current ? "text-text-primary" : "text-text-secondary",
+                    )}
+                  >
+                    {copy.screens[item]}
+                  </span>
+                  <span className="hidden text-sm text-text-tertiary lg:block">
+                    {copy.details[item]}
+                  </span>
+                  {current ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-0.5 bg-border"
+                    >
+                      <span
+                        key={`${item}-${index}`}
+                        data-slot="pro-progress"
+                        className={cn(
+                          "block h-full origin-left bg-accent",
+                          still ? "" : "animate-[pro-progress_linear_forwards]",
+                        )}
+                        style={{
+                          animationDuration: `${SHOWCASE_STEP}ms`,
+                          animationPlayState: running ? "running" : "paused",
+                        }}
+                        onAnimationEnd={() => select(index + 1)}
+                      />
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-sm">
+            <div
+              role="tabpanel"
+              id={`${id}-panel`}
+              aria-labelledby={`${id}-tab-${screen}`}
+              data-slot="pro-screens-frame"
+              className="relative w-full overflow-clip rounded-container border border-border bg-background-surface shadow-high"
+              style={{
+                aspectRatio: `${DASHBOARD_CANVAS.width} / ${DASHBOARD_CANVAS.height}`,
+              }}
+            >
+              {PRO_SCREENS.map((item) => {
+                const shown = item === screen;
+                const live = enabled && mounted && !failed.has(item);
+                return (
+                  <div
+                    key={item}
+                    data-screen={item}
+                    aria-hidden={shown ? undefined : "true"}
+                    inert={!shown || undefined}
+                    className={cn(
+                      "absolute inset-0 transition-[opacity,scale] duration-slow ease-standard",
+                      shown
+                        ? "opacity-100"
+                        : "pointer-events-none scale-[0.98] opacity-0",
+                    )}
+                  >
+                    {live ? (
+                      <ProFrame
+                        lang={lang}
+                        screen={item}
+                        title={copy.screens[item]}
+                        onFail={() =>
+                          setFailed((current) => new Set(current).add(item))
+                        }
+                      />
+                    ) : (
+                      <CanvasFrame
+                        canvas={DASHBOARD_CANVAS}
+                        className="size-full rounded-none border-0"
+                      >
+                        <ScreenPreview
+                          lang={lang}
+                          screen={item}
+                          copy={dashboard}
+                        />
+                      </CanvasFrame>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <p
+              className="self-end text-sm text-text-tertiary tabular-nums"
+              aria-hidden="true"
+            >
+              {counter}
+            </p>
+          </div>
+        </div>
       </div>
-      <ExplorePro lang={lang} copy={copy} />
     </div>
-  )
+  );
 }
