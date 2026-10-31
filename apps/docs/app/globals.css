@@ -39,16 +39,14 @@
   backdrop-filter: blur(var(--blur-material-thick));
 }
 
+/* The tint is a gradient of the page color, from none at the bottom edge to 75% at the top (Joey, 2026-10-31): a
+   solid band under the blur read as a separate layer. */
 [data-slot="site-header-fade-tint"] {
-  --fade-mask: linear-gradient(
-    to bottom,
-    black calc(100% - var(--fade) * 1.5),
-    calc(100% - var(--fade) * 0.9),
-    transparent
-  );
+  /* Running the ramp to 133% stops it at 75% at the top edge, with no opacity layer to composite. */
+  --fade-mask: linear-gradient(to top, transparent, black 133%);
   -webkit-mask-image: var(--fade-mask);
   mask-image: var(--fade-mask);
-  background-color: var(--color-background-material-thin);
+  background-color: var(--color-background-page);
 }
 
 /* Solid, with no fade, where backdrop blur is missing, under reduced transparency and in forced colors. */
