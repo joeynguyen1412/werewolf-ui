@@ -54,10 +54,9 @@ test('every color token is reachable through a utility; hover and pressed overla
   // Transparent until an overlay-* class sets it, and never inherited from a hovered parent.
   assert.ok(css.includes('@property --werewolf-overlay {\n  syntax: "<color>";\n  inherits: false;\n  initial-value: transparent;\n}'), 'missing @property --werewolf-overlay');
   for (const s of ['accent', 'danger']) {
-    const [hl, sh] = [`--color-overlay-highlight-on-${s}`, `--color-overlay-shade-on-${s}`];
     assert.ok(css.includes(`@utility gloss-on-${s} {
-  --werewolf-gloss: linear-gradient(var(${hl}), var(${sh}));
-  --tw-inset-shadow: inset 0 var(--border-width) 0 var(${hl}), inset 0 calc(var(--border-width) * -1) 0 var(${sh});
+  --werewolf-gloss: linear-gradient(transparent 55%, rgb(255 255 255 / 0.14));
+  --tw-inset-shadow: inset 0 var(--border-width) 0 rgb(255 255 255 / 0.175), inset 0 calc(var(--border-width) * 2) calc(var(--border-width) * 2) calc(var(--border-width) * -1) rgb(255 255 255 / 0.075), inset 0 calc(var(--border-width) * -1) 0 rgb(255 255 255 / 0.15), inset 0 calc(var(--border-width) * -2) calc(var(--border-width) * 2) calc(var(--border-width) * -1) rgb(255 255 255 / 0.075), inset 0 0 0 var(--border-width) rgb(255 255 255 / 0.08);
   --werewolf-shadow-edge: 0 0 #0000;
   background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss);
   background-origin: border-box;
@@ -298,3 +297,4 @@ test('SVG shadow utilities reuse each mode low shadow drop layers without box-on
   assert.match(css, /@utility drop-shadow-low \{\n  filter: var\(--werewolf-drop-shadow-low\);\n\}/);
   assert.equal(dropShadowFilter('0px 1px 2px 0px rgba(0, 0, 0, 0.1), inset 0px 1px 0px 0px #ffffff1a'), 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.1))');
 });
+
