@@ -26,8 +26,7 @@ import { SMOOTH_SCROLL_EVENT } from "./smooth-scroll"
  * the left. Scroll drives every step, so scrolling back plays it in reverse.
  *
  * Where it can't pin (narrow or short screens, reduced motion) the same markup is plain sections: the hero, the setup
- * section with the blocks as a bento, and the comparison. The `pin:` variant (globals.css) styles the pinned version;
- * this component only measures and moves things while that media query matches.
+ * section with the blocks as a bento, and the comparison. The `pin:` variant (globals.css) styles the pinned version.
  */
 
 const PIN_QUERY = "(width >= 64rem) and (height >= 40rem) and (prefers-reduced-motion: no-preference)"
@@ -172,7 +171,6 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const hoverRef = React.useRef(-1)
   const fannedRef = React.useRef(true)
 
-  /** Raises one fan card above the others (Joey, 2026-10-30); -1 lets them all rest. */
   const setHover = React.useCallback((index: number) => {
     if (index === hoverRef.current) return
     hoverRef.current = index
@@ -499,9 +497,11 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
             />
           </div>
 
-          <section aria-labelledby="setup" className="pin:absolute pin:inset-0">
-            <div className="mx-auto grid w-full max-w-6xl gap-2xl px-md pt-5xl pb-4xl md:px-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3xl pin:h-full pin:py-xl">
-              <div ref={setupText} className="flex min-w-0 flex-col justify-center pin:will-change-transform">
+          {/* Pinned, this layer sits on the hero. The section and the full-height grid let the pointer through
+              (a child keeps the default and would still cover the actions). Only the prompt takes clicks. */}
+          <section aria-labelledby="setup" className="pin:pointer-events-none pin:absolute pin:inset-0">
+            <div className="mx-auto grid w-full max-w-6xl gap-2xl px-md pt-5xl pb-4xl md:px-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3xl pin:pointer-events-none pin:h-full pin:py-xl">
+              <div ref={setupText} className="flex min-w-0 flex-col justify-center pin:pointer-events-auto pin:will-change-transform">
                 <Reveal stagger className="flex flex-col gap-lg">
                   <h2 id="setup" {...revealItem(0)} className="font-display text-display-2 text-pretty">
                     {copy.setup.title}
