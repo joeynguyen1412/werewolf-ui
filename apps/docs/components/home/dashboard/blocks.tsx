@@ -238,7 +238,8 @@ function CalendarBlock({ lang, copy }: BlockProps) {
           // selects never wrap under the arrows in a small card (Joey, 2026-10-31).
           captionLayout="label"
           formatters={{ formatCaption: (date) => captionText(lang, date) }}
-          className="p-0"
+          // The arrows are placed for the calendar's own padding; without it they follow the caption row to the edge.
+          className="p-0 [&_nav]:inset-x-0 [&_nav]:top-0"
         />
         <div className="mt-auto hidden w-full rounded-element border border-border p-md text-sm @min-[14rem]:block">
           <p className="flex justify-between gap-sm text-xs text-text-secondary">
