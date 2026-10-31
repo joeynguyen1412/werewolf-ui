@@ -482,7 +482,9 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
           onPointerMove={pinned ? onPointerMove : undefined}
           onPointerLeave={pinned ? () => setHover(-1) : undefined}
           onFocus={pinned ? onFocus : undefined}
-          className="relative pin:sticky pin:top-(--site-header-height) pin:h-[calc(100dvh-var(--site-header-height,0px))] pin:overflow-clip"
+          // Clipped below, but open upward by the header's height: what scrolls off the top passes under the header
+          // and blurs there, like the rest of the page, instead of being cut at the header's edge (Joey, 2026-10-31).
+          className="relative pin:sticky pin:top-(--site-header-height) pin:h-[calc(100dvh-var(--site-header-height,0px))] pin:[clip-path:inset(calc(var(--site-header-height,0px)*-1)_0_0_0)]"
         >
           <div ref={hero} className="pin:absolute pin:inset-0 pin:will-change-transform">
             <Hero

@@ -1678,3 +1678,7 @@ Assigned task: several toasts at once should overlap in a stack and spread out o
 - 2026-10-31 (Joey): the header fade's tint is a gradient of `color-background-page`, from none at the bottom edge to 75% at the top (the mask ramp runs to 133%, so no opacity layer is needed), instead of a solid band of thin material under the blur. Under a high-contrast block the nav text sits on less tint than before.
 - 2026-10-31 (Joey): no glow behind the homepage calls to action. `data-glow` is gone from Get Started in the hero and in the closing section; the only glow left is the sample on the Pro effects board.
 - No new token. The header and fonts are unchanged.
+
+## 2026-10-31: the pinned homepage scene passes under the header
+
+Joey saw the header look different over the hero than lower down. The pinned stage clipped its content at the header's bottom edge, so nothing in the hero ever went under the header glass and the fade showed only the empty page, ending in a hard line. The stage now clips with `clip-path` opened upward by the header's height, so the hero scrolls under the header and blurs like the rest of the page.
