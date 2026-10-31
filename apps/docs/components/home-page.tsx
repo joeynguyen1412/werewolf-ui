@@ -101,7 +101,6 @@ export function HomePage({
             lang={lang}
             enabled={proZone}
             copy={c.pro}
-            dashboard={c.dashboard}
             title={
               <h2 id="pro" className="font-display text-display-2 text-pretty">
                 {c.pro.title}

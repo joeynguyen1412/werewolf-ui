@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Image, { type StaticImageData } from "next/image"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Badge } from "@/registry/werewolf/ui/badge"
@@ -12,9 +13,10 @@ import { proHref } from "@/lib/site-zone"
 import { PREFS_STYLE_ID, prefersLight, resolveTheme, storedTheme, subscribePrefs } from "@/lib/site-prefs"
 
 import { CanvasFrame } from "./canvas-frame"
-import { DashboardBlock } from "./dashboard/blocks"
-import { DASHBOARD_CANVAS, type DashboardBlockId } from "./dashboard/data"
-import { DashboardShell, gridArea } from "./dashboard/shell"
+import { DASHBOARD_CANVAS } from "./dashboard/data"
+import activityShot from "./showcase-shots/activity.webp"
+import businessShot from "./showcase-shots/business.webp"
+import conversionShot from "./showcase-shots/conversion.webp"
 
 /** How long each screen stays before the showcase moves on, in ms. */
 export const SHOWCASE_STEP = 6000
@@ -114,61 +116,14 @@ function ProFrame({
 }
 
 /**
- * A picture of each screen for when the live Pro screens cannot load (no Pro zone): the same app frame and sample
- * data as the comparison above, with the page and its blocks laid out for that screen.
+ * A screenshot of each Pro screen, taken at 2x from the Pro zone's render page in dark (the showcase panel is always
+ * dark; the Pro library is English only, so one set serves both languages). It is the default everywhere; with the Pro
+ * zone the live frame takes its place.
  */
-const PREVIEWS: Record<
-  Exclude<ProScreen, "effects">,
-  { nav: number; rows: string; areas: string; blocks: DashboardBlockId[] }
-> = {
-  activity: {
-    nav: 3,
-    rows: "minmax(0,0.9fr) minmax(0,2fr) minmax(0,1.6fr)",
-    areas: '"stats stats stats stats" "revenue revenue revenue activity" "revenue revenue revenue activity"',
-    blocks: ["stats", "revenue", "activity"],
-  },
-  business: {
-    nav: 0,
-    rows: "minmax(0,0.9fr) minmax(0,1.8fr) minmax(0,1.8fr)",
-    areas: '"stats stats stats goal" "revenue revenue revenue goal" "orders orders orders orders"',
-    blocks: ["stats", "revenue", "goal", "orders"],
-  },
-  conversion: {
-    nav: 2,
-    rows: "minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.8fr)",
-    areas: '"goal revenue revenue revenue" "goal stats stats stats" "orders orders activity activity"',
-    blocks: ["goal", "revenue", "stats", "orders", "activity"],
-  },
-}
-
-function ScreenPreview({
-  lang,
-  screen,
-  copy,
-}: {
-  lang: Lang
-  screen: Exclude<ProScreen, "effects">
-  copy: HomeCopy["dashboard"]
-}) {
-  const layout = PREVIEWS[screen]
-  return (
-    <DashboardShell copy={copy} active={layout.nav} decorative className="size-full rounded-none border-0">
-      <div
-        className="grid min-h-0 flex-1 gap-md p-lg"
-        style={{
-          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-          gridTemplateRows: layout.rows,
-          gridTemplateAreas: layout.areas,
-        }}
-      >
-        {layout.blocks.map((id) => (
-          <div key={id} className="min-h-0 min-w-0" style={gridArea(id)}>
-            <DashboardBlock id={id} lang={lang} copy={copy} />
-          </div>
-        ))}
-      </div>
-    </DashboardShell>
-  )
+const PRO_SCREENSHOTS: Record<Exclude<ProScreen, "effects">, StaticImageData> = {
+  activity: activityShot,
+  business: businessShot,
+  conversion: conversionShot,
 }
 
 /** What each effect tile shows. The effects come from the Pro zone's stylesheet and scripts, by these attributes. */
@@ -269,13 +224,11 @@ export function ProScreens({
   lang,
   enabled,
   copy,
-  dashboard,
   title,
 }: {
   lang: Lang
   enabled: boolean
   copy: HomeCopy["pro"]
-  dashboard: HomeCopy["dashboard"]
   /** The section heading, drawn inside the dark panel. */
   title?: React.ReactNode
 }) {
@@ -430,17 +383,32 @@ export function ProScreens({
                   >
                     {item === "effects" ? (
                       <EffectsBoard copy={copy} enabled={enabled} />
-                    ) : live ? (
-                      <ProFrame
-                        lang={lang}
-                        screen={item}
-                        title={copy.screens[item]}
-                        onFail={() => setFailed((current) => new Set(current).add(item))}
-                      />
                     ) : (
-                      <CanvasFrame canvas={DASHBOARD_CANVAS} className="size-full rounded-none border-0">
-                        <ScreenPreview lang={lang} screen={item as Exclude<ProScreen, "effects">} copy={dashboard} />
-                      </CanvasFrame>
+                      <>
+                        <Image
+                          src={PRO_SCREENSHOTS[item]}
+                          alt=""
+                          placeholder="blur"
+                          fill
+                          sizes="(min-width: 80rem) 56rem, (min-width: 64rem) 70vw, 100vw"
+                          className="object-cover object-top-left"
+                        />
+                        {/* The live screen, drawn at desktop size and scaled down like the screenshot under it, which
+                            shows while it loads and stays if it fails. */}
+                        {live ? (
+                          <CanvasFrame
+                            canvas={DASHBOARD_CANVAS}
+                            className="absolute inset-0 size-full rounded-none border-0"
+                          >
+                            <ProFrame
+                              lang={lang}
+                              screen={item}
+                              title={copy.screens[item]}
+                              onFail={() => setFailed((current) => new Set(current).add(item))}
+                            />
+                          </CanvasFrame>
+                        ) : null}
+                      </>
                     )}
                   </div>
                 )

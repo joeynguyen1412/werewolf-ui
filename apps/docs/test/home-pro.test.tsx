@@ -13,7 +13,7 @@ import { PREFS_STYLE_ID } from "@/lib/site-prefs"
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const pro = (lang: "en" | "vi", enabled: boolean) => (
-  <ProScreens lang={lang} enabled={enabled} copy={homeCopy(lang).pro} dashboard={homeCopy(lang).dashboard} />
+  <ProScreens lang={lang} enabled={enabled} copy={homeCopy(lang).pro} />
 )
 
 describe("Pro showcase", () => {
@@ -33,13 +33,18 @@ describe("Pro showcase", () => {
     expect(html).toContain('aria-orientation="vertical"')
   })
 
-  test("without the zone: every screen is a picture made from the free blocks, only the first one shown", () => {
+  test("without the zone: every screen is a screenshot of the Pro screen, only the first one shown", () => {
     const html = renderToStaticMarkup(pro("en", false))
     expect(html).not.toContain("<iframe")
     const screens = [...html.matchAll(/<div data-screen="([a-z]+)"( aria-hidden="true" inert="")?/g)]
     expect(screens.map((m) => m[1])).toEqual(["activity", "business", "conversion", "effects"])
     expect(screens.map((m) => Boolean(m[2]))).toEqual([false, true, true, true])
-    expect(html.match(/data-slot="dashboard-shell"/g)).toHaveLength(3)
+    expect(
+      [...html.matchAll(/<img[^>]*src="([^"]+)"/g)].map(
+        (m) => decodeURIComponent(m[1]).match(/media\/([a-z]+)\.webp/)![1],
+      ),
+    ).toEqual(["activity", "business", "conversion"])
+    expect(renderToStaticMarkup(pro("vi", false))).toMatch(/media(\/|%2F)activity\.webp/)
   })
 
   test("the last item is the effects board: six effects by their Pro attributes, never a frame", () => {
@@ -110,7 +115,7 @@ describe("Pro showcase", () => {
     }
   })
 
-  test("a frame whose document has no rendered screen falls back to the picture", async () => {
+  test("a frame whose document has no rendered screen falls back to the screenshot", async () => {
     const container = document.createElement("div")
     document.body.append(container)
     const root = createRoot(container)
@@ -120,7 +125,7 @@ describe("Pro showcase", () => {
       await act(async () => frame.dispatchEvent(new Event("load")))
       const first = container.querySelector('[data-screen="activity"]')!
       expect(first.querySelector("iframe")).toBeNull()
-      expect(first.querySelector('[data-slot="dashboard-shell"]')).not.toBeNull()
+      expect(decodeURIComponent(first.querySelector("img")!.getAttribute("src")!)).toContain("media/activity.webp")
       await act(async () => root.unmount())
     } finally {
       container.remove()
