@@ -66,6 +66,13 @@ describe("home scene", () => {
     expect(scene()).toMatch(/data-slot="compare-layer" class="pointer-events-none [^"]*pin:absolute pin:inset-0/)
   })
 
+  test("the pinned setup layer lets clicks through to the hero actions under it", () => {
+    const html = scene()
+    expect(html).toMatch(/<section aria-labelledby="setup" class="pin:pointer-events-none pin:absolute pin:inset-0">/)
+    expect(html).toMatch(/pin:pointer-events-none pin:h-full pin:py-xl/)
+    expect(html).toMatch(/pin:pointer-events-auto pin:will-change-transform/)
+  })
+
   test("a fan card rises above the others under the pointer", () => {
     const html = scene()
     expect(html).toContain("pin:data-hover:-translate-y-(--spacing-lg)")
