@@ -83,7 +83,7 @@ const vi_ = getDictionary("vi")
 const hex = (digits: string) => `#${digits}`
 
 describe("SiteHeader markup", () => {
-  const header = (lang: "en" | "vi" = "en", extra: { proAccounts?: boolean; stars?: number | null } = {}) =>
+  const header = (lang: "en" | "vi" = "en", extra: { proAccounts?: boolean } = {}) =>
     renderToStaticMarkup(<SiteHeader lang={lang} searchGroups={searchGroups(lang, getDictionary(lang))} {...extra} />)
 
   test("wordmark, then Docs, Components and Pro; Features has left the header", () => {
@@ -99,9 +99,10 @@ describe("SiteHeader markup", () => {
     expect(out).not.toContain('href="/features"')
   })
 
-  test("search, GitHub and Get started follow; mode, theme and language are not in the header row", () => {
+  test("search and Get started follow, with no GitHub link; mode, theme and language are not in the header row", () => {
     const out = header()
-    const order = ['data-slot="header-search"', 'href="https://github.com/joeynguyen1412/werewolf-ui"', ">Get started<"].map((s) =>
+    expect(out).not.toContain('href="https://github.com')
+    const order = ['data-slot="header-search"', ">Get started<"].map((s) =>
       out.indexOf(s),
     )
     expect(order.every((i) => i > -1)).toBe(true)
@@ -156,13 +157,12 @@ describe("SiteHeader markup", () => {
     expect(out).not.toContain('data-slot="site-header-fade"')
   })
 
-  test("search shows its label and GitHub shows only from lg, so the md row fits", () => {
-    const out = header("en", { stars: 1234 })
+  test("search shows its label only from lg, so the md row fits", () => {
+    const out = header("en")
     const search = out.match(/<button[^>]*data-slot="header-search"[^>]*>/)?.[0] ?? ""
     expect(search).toContain("lg:w-56")
     expect(search).toContain('aria-label="Search')
     expect(out).toMatch(/<span class="hidden lg:inline">/)
-    expect(out.match(/<a[^>]*href="https:\/\/github.com[^"]*"[^>]*>/)?.[0]).toContain("hidden lg:inline-flex")
   })
 })
 

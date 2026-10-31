@@ -33,7 +33,8 @@ function Selection({ children }: { children: React.ReactNode }) {
 
 /**
  * The hero's backdrop (Joey, 2026-10-30): a light from above on the panel and a blueprint grid under it, fine lines
- * with a cross at every crossing, lit where the light falls and fading out below. Neutral token colors, no aurora.
+ * with a cross at every crossing, lit where the light falls and fading out below. Neutral token colors. With the Pro
+ * zone the aurora draws over it too (back on 2026-10-31).
  */
 function Blueprint() {
   return (
@@ -72,7 +73,9 @@ export function Hero({
     <section aria-labelledby="hero-title" className="p-sm md:p-lg lg:p-xl pin:h-full">
       <div
         data-slot="hero-panel"
+        data-aurora=""
         data-grain=""
+        data-effect-palette="aurora"
         className="relative isolate flex flex-col overflow-clip rounded-page border border-border bg-background-surface shadow-low lg:min-h-[calc(100dvh-var(--site-header-height,0px)-var(--spacing-xl)*2)] pin:h-full pin:min-h-0"
       >
         <Blueprint />
