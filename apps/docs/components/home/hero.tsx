@@ -100,7 +100,7 @@ export function Hero({
           </p>
           <div style={step(2)} className={cn("flex flex-wrap justify-center gap-md", LOAD_REVEAL_ITEM)}>
             <Button asChild size="lg" variant="glossy">
-              <Link href={localePath(lang, "/docs/installation")} data-glow="" data-pro-motion="magnetic">
+              <Link href={localePath(lang, "/docs/installation")} data-pro-motion="magnetic">
                 {copy.primary}
               </Link>
             </Button>

@@ -132,7 +132,7 @@ export function HomePage({
           </h2>
           <div {...revealItem(1)}>
             <Button asChild size="lg" variant="glossy">
-              <Link href={localePath(lang, "/docs/installation")} data-glow="" data-pro-motion="magnetic">
+              <Link href={localePath(lang, "/docs/installation")} data-pro-motion="magnetic">
                 {c.banner.cta}
               </Link>
             </Button>

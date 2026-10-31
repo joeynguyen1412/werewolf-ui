@@ -523,7 +523,8 @@ describe("home page", () => {
     expect(html.match(/data-aurora=""/g)).toHaveLength(2)
     expect(html.match(/data-shimmer=""/g)).toHaveLength(3)
     expect(html).not.toContain("data-beam")
-    expect(html).toContain('data-glow=""')
+    // Only the Pro effects board's sample glows; no call to action does (Joey, 2026-10-31).
+    expect(html.match(/data-glow=""/g)).toHaveLength(1)
     expect(html).not.toContain("<link")
     expect(html).not.toContain("<iframe")
   })

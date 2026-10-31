@@ -77,5 +77,6 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
   )
 }
 
-// One layer per blur step, weakest first; globals.css gives each its blur and the band it covers.
-const FADE_LAYERS = [1, 2, 3, 4, 5, 6]
+// The blur layers of the homepage header fade: a light one, then a strong one faded in higher up
+// (globals.css, site-header-fade-blur).
+const FADE_LAYERS = [1, 2]
