@@ -5,59 +5,113 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
 import type { HomeCopy } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
-import { HeroSpecimen } from "./hero-specimen"
 import { LOAD_REVEAL_ITEM } from "./reveal-item"
 
-/**
- * The hero is one raised panel inset from the viewport (spacing-xl, 24px, from lg; less on small screens) and
- * filling the first screen under the header: the claim on the left, a measured Button on the right. The copy-prompt
- * moves to the next section, so the hero holds the headline, one sentence and its actions. With the Pro zone the
- * aurora draws inside the panel and the content keeps an empty floor below it, so no text sits on vivid color.
- */
 const step = (n: number) => ({ "--reveal-step": n }) as React.CSSProperties
 
-export function Hero({ lang, copy, floor = false }: { lang: Lang; copy: HomeCopy; floor?: boolean }) {
+// The four handles of the selection box, one on each corner, centered on the box's edge.
+const HANDLES = ["-start-1 -top-1", "-end-1 -top-1", "-start-1 -bottom-1", "-end-1 -bottom-1"]
+
+/**
+ * The shimmer phrase drawn as a selected layer in a design tool: a box in the blue border with a soft blue fill and
+ * a square handle on each corner (Joey, 2026-10-30). The words keep the shimmer; the box and handles are decoration.
+ */
+function Selection({ children }: { children: React.ReactNode }) {
   return (
-    <section aria-labelledby="hero-title" className="p-sm md:p-lg lg:p-xl">
+    <span data-slot="hero-selection" className="relative inline-block border border-border-blue bg-background-blue px-xs">
+      <span data-shimmer="">{children}</span>
+      {HANDLES.map((place) => (
+        <span
+          key={place}
+          aria-hidden="true"
+          className={cn("absolute size-2 border border-border-blue bg-background-surface", place)}
+        />
+      ))}
+    </span>
+  )
+}
+
+/**
+ * The hero's backdrop (Joey, 2026-10-30): a light from above on the panel and a blueprint grid under it, fine lines
+ * with a cross at every crossing, lit where the light falls and fading out below. Neutral token colors. With the Pro
+ * zone the aurora draws over it too (back on 2026-10-31).
+ */
+function Blueprint() {
+  return (
+    <div data-slot="hero-backdrop" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      <div data-slot="hero-spotlight" className="absolute inset-0" />
+      <svg data-slot="hero-grid" className="absolute inset-0 size-full">
+        <defs>
+          <pattern id="hero-blueprint" width="32" height="32" x="50%" patternUnits="userSpaceOnUse">
+            <path d="M16 0V32M0 16H32" fill="none" stroke="var(--color-border)" strokeWidth="1" />
+            <path d="M16 11V21M11 16H21" fill="none" stroke="var(--color-border-strong)" strokeWidth="1" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#hero-blueprint)" />
+      </svg>
+    </div>
+  )
+}
+
+/**
+ * The hero is one raised panel inset from the viewport and filling the first screen under the header, over the
+ * blueprint backdrop. The claim, one sentence and the two actions sit centered at the top; below them the six
+ * dashboard blocks fan out (drawn by the home scene, which gives this panel the `fan` slot to measure).
+ */
+export function Hero({
+  lang,
+  copy,
+  fan,
+}: {
+  lang: Lang
+  copy: HomeCopy
+  /** The empty area under the actions where the scene lays out the fan of blocks. */
+  fan?: React.ReactNode
+}) {
+  const glued = copy.h1.after.match(/^[,.;:!?]+/)?.[0] ?? ""
+  return (
+    <section aria-labelledby="hero-title" className="p-sm md:p-lg lg:p-xl pin:h-full">
       <div
         data-slot="hero-panel"
         data-aurora=""
         data-grain=""
         data-effect-palette="aurora"
-        className="relative isolate flex items-center overflow-clip rounded-page border border-border bg-background-surface shadow-low lg:min-h-[calc(100dvh-var(--site-header-height,0px)-var(--spacing-xl)*2)]"
+        className="relative isolate flex flex-col overflow-clip rounded-page border border-border bg-background-surface shadow-low lg:min-h-[calc(100dvh-var(--site-header-height,0px)-var(--spacing-xl)*2)] pin:h-full pin:min-h-0"
       >
+        <Blueprint />
         <div
+          data-slot="hero-content"
           className={cn(
-            "relative mx-auto grid w-full max-w-6xl items-center gap-3xl px-lg pt-4xl md:px-2xl lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]",
-            floor ? "pb-[calc(var(--spacing-5xl)*2)]" : "pb-4xl",
+            "relative mx-auto flex w-full max-w-4xl flex-col items-center gap-xl px-lg pt-4xl text-center md:px-2xl",
+            "my-auto pb-2xl md:pb-4xl pin:my-0 pin:pb-xl",
           )}
         >
-          <div data-slot="hero-content" className="flex min-w-0 flex-col items-start gap-xl">
-            <h1
-              id="hero-title"
-              style={step(0)}
-              className={cn("font-display text-display-1 text-pretty", LOAD_REVEAL_ITEM)}
-            >
-              {copy.h1.before}
-              <span data-shimmer="">{copy.h1.shimmer}</span>
-              {copy.h1.after}
-            </h1>
-            <p style={step(1)} className={cn("max-w-xl text-lg text-text-secondary", LOAD_REVEAL_ITEM)}>
-              {copy.subhead}
-            </p>
-            <div style={step(2)} className={cn("flex flex-wrap gap-md", LOAD_REVEAL_ITEM)}>
-              <Button asChild size="lg" variant="glossy">
-                <Link href={localePath(lang, "/docs/installation")} data-glow="" data-pro-motion="magnetic">
-                  {copy.primary}
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="secondary">
-                <Link href={localePath(lang, "/components")} data-pro-motion="magnetic">{copy.secondary}</Link>
-              </Button>
-            </div>
+          <h1 id="hero-title" style={step(0)} className={cn("font-display text-display-1 text-balance", LOAD_REVEAL_ITEM)}>
+            {copy.h1.before}
+            {/* Punctuation right after the phrase stays on its line, never at the start of the next. */}
+            <span className="whitespace-nowrap">
+              <Selection>{copy.h1.shimmer}</Selection>
+              {glued}
+            </span>
+            {copy.h1.after.slice(glued.length)}
+          </h1>
+          <p style={step(1)} className={cn("max-w-xl text-lg text-text-secondary", LOAD_REVEAL_ITEM)}>
+            {copy.subhead}
+          </p>
+          <div style={step(2)} className={cn("flex flex-wrap justify-center gap-md", LOAD_REVEAL_ITEM)}>
+            <Button asChild size="lg" variant="glossy">
+              <Link href={localePath(lang, "/docs/installation")} data-glow="" data-pro-motion="magnetic">
+                {copy.primary}
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link href={localePath(lang, "/components")} data-pro-motion="magnetic">
+                {copy.secondary}
+              </Link>
+            </Button>
           </div>
-          <HeroSpecimen copy={copy.specimen} />
         </div>
+        {fan}
       </div>
     </section>
   )

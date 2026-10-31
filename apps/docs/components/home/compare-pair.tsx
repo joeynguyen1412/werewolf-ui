@@ -6,11 +6,12 @@ import { IconArrowsHorizontal, IconCheck, IconX } from "@tabler/icons-react"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import type { HomeCopy } from "@/lib/docs/home"
-import { CrmFrame } from "./crm-demo/frame"
+import { CanvasFrame } from "./canvas-frame"
+import { DASHBOARD_CANVAS } from "./dashboard/data"
 
 const STEP = 5
 
-function Notes({ side, notes, label }: { side: "before" | "after"; notes: string[]; label: string }) {
+export function CompareNotes({ side, notes, label }: { side: "before" | "after"; notes: string[]; label: string }) {
   const Icon = side === "before" ? IconX : IconCheck
   return (
     <ul data-side={side} aria-label={label} className="flex flex-col gap-xs">
@@ -91,7 +92,7 @@ export function ComparePair({
         onPointerUp={() => setDragging(false)}
         onPointerCancel={() => setDragging(false)}
       >
-        <CrmFrame>
+        <CanvasFrame canvas={DASHBOARD_CANVAS}>
           {/* Both screens are pictures here: no focus, no pointer, so the whole frame drags. */}
           <div aria-hidden="true" inert className="pointer-events-none relative size-full">
             <div data-side="before" className="absolute inset-0">
@@ -101,7 +102,7 @@ export function ComparePair({
               {after}
             </div>
           </div>
-        </CrmFrame>
+        </CanvasFrame>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-background-inverse"
@@ -129,8 +130,8 @@ export function ComparePair({
         </div>
       </div>
       <div className="mt-md grid gap-lg md:grid-cols-2">
-        <Notes side="before" notes={labels.beforeNotes} label={labels.before} />
-        <Notes side="after" notes={labels.afterNotes} label={labels.after} />
+        <CompareNotes side="before" notes={labels.beforeNotes} label={labels.before} />
+        <CompareNotes side="after" notes={labels.afterNotes} label={labels.after} />
       </div>
     </div>
   )

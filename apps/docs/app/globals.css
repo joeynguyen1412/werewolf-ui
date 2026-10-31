@@ -20,7 +20,8 @@
    each one stronger and covering a band a little higher, overlap so the blur grows smoothly toward the top; the
    bottom band has no blur at all. The tint eases out over the fade. */
 [data-slot="site-header-fade"] {
-  --fade: var(--spacing-4xl);
+  /* Short (Joey, 2026-10-31): a taller fade sat over the pinned scene's titles under the header. */
+  --fade: var(--spacing-xl);
   height: calc(100% + var(--fade));
 }
 
@@ -213,45 +214,61 @@ html[data-theme-dragging] *::after {
   min-width: 0;
 }
 
-/* The hero specimen sits on the 4px grid it measures: a dot at every 16px crossing, in the border token. */
-@utility bg-specimen-grid {
-  background-image: radial-gradient(circle at 1px 1px, var(--color-border-strong) 1px, transparent 1.5px);
-  background-size: 16px 16px;
+/* Homepage scene (Joey, 2026-10-30): on a wide, tall enough screen with motion allowed, the hero, the setup section
+   and the comparison are pinned and the six dashboard blocks fly between them as the page scrolls. Everywhere else
+   the same markup is plain sections, one after another. `pin:` styles only the pinned version. */
+@custom-variant pin (@media (width >= 64rem) and (height >= 40rem) and (prefers-reduced-motion: no-preference));
+
+/* Smooth scrolling on the homepage. The class names are the scroll library's own; it adds them to <html>. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
-/* Homepage Components cell: a row of components drifting sideways in a loop. One loop is 15 times the loop token
-   (30s at 2s), slow enough to read. Transform only; still under reduced motion. */
-@keyframes home-marquee {
-  to {
-    translate: -50% 0;
-  }
-}
-
-@utility animate-marquee {
-  animation: home-marquee calc(var(--duration-loop) * 15) linear infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-/* The cell's own surface at the top, clear by the bottom, so the title reads over the moving rows. */
-@utility fade-surface-down {
-  background-image: linear-gradient(
-    to bottom,
-    var(--color-background-surface) 0%,
-    var(--color-background-surface) 22%,
-    transparent 70%
+/* The homepage hero's backdrop (Joey, 2026-10-30). The light falls from above the middle of the panel and the panel
+   darkens toward its edges; the blueprint grid shows where the light is and fades out before the fan of blocks. */
+[data-slot="hero-spotlight"] {
+  background-image: radial-gradient(
+    ellipse 55% 85% at 50% -12%,
+    var(--color-background-raised) 0%,
+    var(--color-background-surface) 55%,
+    var(--color-background-sunken) 100%
   );
 }
 
-/* Soft left and right ends for the moving rows. A mask reads only alpha, so any opaque token works as the ink. */
-@utility mask-fade-x {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    var(--color-text-primary) 8%,
-    var(--color-text-primary) 92%,
-    transparent
+[data-slot="hero-grid"] {
+  --grid-mask: radial-gradient(ellipse 60% 75% at 50% 0%, black 0%, 55%, transparent 100%);
+  -webkit-mask-image: var(--grid-mask);
+  mask-image: var(--grid-mask);
+}
+
+@media (forced-colors: active) {
+  [data-slot="hero-backdrop"] {
+    display: none;
+  }
+}
+
+/* The Pro showcase's progress bar fills over one screen's time (components/home/zone-screens.tsx). */
+@keyframes pro-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* A soft light from the top corner of the dark Pro panel. */
+[data-slot="pro-spotlight"] {
+  background-image: radial-gradient(
+    ellipse 70% 60% at 85% -10%,
+    var(--color-background-raised) 0%,
+    transparent 70%
   );
 }

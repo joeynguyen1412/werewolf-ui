@@ -13,6 +13,7 @@ import { build } from "@werewolf-ui/tokens/build"
 
 import { DocView, Inline } from "@/components/doc-view"
 import { HomePage } from "@/components/home-page"
+import { DASHBOARD_ORDERS, DASHBOARD_STATS, formatMoney } from "@/components/home/dashboard/data"
 import { getDictionary } from "@/lib/dictionaries"
 import { DOC_SLUGS, loadDoc, tokenNames } from "@/lib/docs"
 import { promptFor } from "@/lib/docs/home"
@@ -484,8 +485,13 @@ describe("home page", () => {
       expect(open, id).not.toMatch(/border-t/)
       expect(html, id).toMatch(new RegExp(`<h2 id="${id}"`))
     }
-    // The sample app in the compare frame has its own breadcrumb and pager chevrons; section heads have none.
-    const outsideDemo = html.replace(/<div data-slot="compare"[\s\S]*?<\/section>/, "</section>")
+    // The sample dashboard (its calendar has month chevrons) is drawn in the phone hero row, the bento, the pinned frame and the compare
+    // frame; section heads have none.
+    const outsideDemo = html
+      .replace(/data-slot="setup-bento"[\s\S]*?id="compare-scene"/, "")
+      .replace(/<div data-slot="hero-cards"[\s\S]*?<\/section>/, "</section>")
+      .replace(/<div data-slot="dashboard-shell"[\s\S]*?<\/section>/g, "</section>")
+      .replace(/<div data-slot="compare"[\s\S]*?<\/section>/, "</section>")
     expect(outsideDemo).not.toContain("tabler-icon-chevron-right")
     expect(html).not.toMatch(/ · /)
   })
@@ -507,14 +513,15 @@ describe("home page", () => {
     expect(html.match(/data-reveal-item=""/g)!.length).toBeGreaterThanOrEqual(14)
     expect(html).toMatch(/<h2 id="setup" data-reveal-item="" style="--reveal-step:0"/)
     expect(html).toMatch(/<h2 id="final" data-reveal-item="" style="--reveal-step:0"/)
-    const hero = html.slice(html.indexOf('data-slot="hero-content"'), html.indexOf('data-slot="hero-specimen"'))
+    const hero = html.slice(html.indexOf('data-slot="hero-content"'), html.indexOf('data-slot="home-scene"') + html.slice(html.indexOf('data-slot="home-scene"')).indexOf("</h1>") + 2000)
     expect(hero.match(/motion-safe:starting:opacity-0/g)).toHaveLength(3)
   })
 
   test("effects are attributes only; nothing loads without the Pro zone", () => {
     const html = page("en")
-    expect(html.match(/data-aurora=""/g)).toHaveLength(1)
-    expect(html.match(/data-shimmer=""/g)).toHaveLength(2)
+    // The hero, plus one sample of each on the Pro effects board.
+    expect(html.match(/data-aurora=""/g)).toHaveLength(2)
+    expect(html.match(/data-shimmer=""/g)).toHaveLength(3)
     expect(html).not.toContain("data-beam")
     expect(html).toContain('data-glow=""')
     expect(html).not.toContain("<link")
@@ -531,8 +538,14 @@ describe("home page", () => {
 
   test("may name Pro, never a price or 'best'", () => {
     const sampleInvoices = /\$250\.00|\$1,200\.00/g
-    for (const lang of locales)
-      expect(text(page(lang)).replace(sampleInvoices, ""), lang).not.toMatch(/\$\d|\d+\s?(usd|đ)\b|\bbest\b/i)
+    for (const lang of locales) {
+      // The sample dashboard's revenue and orders are sample money, not prices.
+      const sampleMoney = [...DASHBOARD_STATS.filter((stat) => stat.currency), ...DASHBOARD_ORDERS].map((item) =>
+        formatMoney(lang, "value" in item ? item.value : item.amount),
+      )
+      const page_ = sampleMoney.reduce((t, money) => t.split(money).join(""), text(page(lang)).replace(sampleInvoices, ""))
+      expect(page_, lang).not.toMatch(/\$\d|\d+\s?(usd|đ)\b|\bbest\b/i)
+    }
   })
 
   test("the live demo is built from real components", () => {

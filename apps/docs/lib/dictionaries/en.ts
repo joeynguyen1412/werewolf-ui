@@ -27,8 +27,6 @@ export const en = {
     language: "Language",
     english: "English",
     vietnamese: "Tiếng Việt",
-    github: "GitHub",
-    githubStars: "GitHub, {count} stars",
   },
   footer: {
     tagline: "Design tokens, components and rules for AI coding agents.",

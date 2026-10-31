@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { CopyPrompt } from "@/components/home/copy-prompt"
 import { Hero } from "@/components/home/hero"
-import { contrastRatio } from "@/components/home/hero-specimen"
 import { homeCopy } from "@/lib/docs/home"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -14,59 +13,55 @@ import { homeCopy } from "@/lib/docs/home"
 describe("hero", () => {
   const html = renderToStaticMarkup(<Hero lang="en" copy={homeCopy("en")} />)
 
-  test("one h1 with the shimmer phrase, the subhead and both calls to action, nothing else in text", () => {
+  test("one h1 with the shimmer phrase in a selection box, the subhead and both calls to action", () => {
     expect(html.match(/<h1/g)).toHaveLength(1)
-    expect(html).toMatch(
-      /<h1[^>]*>Ship apps that look <span data-shimmer="">designed<\/span> from the first prompt\.<\/h1>/,
-    )
+    const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]
+    expect(h1.replace(/<[^>]+>/g, "")).toBe("Ship apps that look designed from the first prompt.")
+    expect(h1).toMatch(/<span data-slot="hero-selection"[^>]*><span data-shimmer="">designed<\/span>/)
     expect(html).toContain("Your AI writes the code. Werewolf makes it look right.")
     expect(html).toMatch(
       /<a[^>]*href="\/docs\/installation"[^>]*data-glow=""[^>]*>Get Started<\/a>|<a[^>]*data-glow=""[^>]*href="\/docs\/installation"[^>]*>Get Started<\/a>/,
     )
     expect(html).toMatch(/<a[^>]*href="\/components"[^>]*>Browse components<\/a>/)
-    // The copy-prompt and the terminal line moved to the setup section; the badge (a meta pill) is gone.
+    // The copy-prompt and the terminal line live in the setup section; the measured specimen is gone.
     expect(html).not.toContain('data-slot="copy-prompt"')
     expect(html).not.toContain("npx werewolf-ui@latest init")
-    expect(html).not.toContain('data-slot="badge"')
+    expect(html).not.toContain('data-slot="hero-specimen"')
   })
 
-  test("the hero is one inset, rounded panel carrying the aurora and grain; the specimen is decorative and inert", () => {
-    expect(html).toMatch(/<section[^>]*class="p-sm md:p-lg lg:p-xl"/)
-    expect(html).toMatch(/<div data-slot="hero-panel" data-aurora="" data-grain=""[^>]*class="[^"]*rounded-page/)
+  test("the selection box is a blue box with a square, decorative handle on each corner", () => {
+    const box = html.match(/<span data-slot="hero-selection" class="([^"]*)">([\s\S]*?)<\/span><\/span>/)!
+    for (const cls of ["border-border-blue", "bg-background-blue", "relative", "inline-block"]) expect(box[1]).toContain(cls)
+    const handles = [...box[0].matchAll(/<span aria-hidden="true" class="([^"]*)"><\/span>/g)].map((m) => m[1])
+    expect(handles).toHaveLength(4)
+    for (const handle of handles) expect(handle).toContain("size-2")
+    // Not italic: the phrase keeps the headline's face.
+    expect(box[0]).not.toContain("italic")
+  })
+
+  test("the hero is one inset, rounded panel carrying the aurora and grain, with the text centered", () => {
+    expect(html).toMatch(/<section[^>]*class="p-sm md:p-lg lg:p-xl/)
+    expect(html).toMatch(/<div data-slot="hero-panel" data-aurora="" data-grain="" data-effect-palette="aurora"[^>]*class="[^"]*rounded-page/)
     expect(html).toMatch(/data-slot="hero-panel"[^>]*lg:min-h-\[calc\(100dvh-/)
-    expect(html).toMatch(/<div[^>]*data-slot="hero-specimen"[^>]*aria-hidden="true"[^>]*inert=""/)
-    expect(html).not.toContain('data-slot="hero-tile"')
-  })
-
-  test("the H1 uses the display face; the specimen is a real lg Button labelled with its tokens", () => {
+    expect(html).toMatch(/data-slot="hero-content"[^>]*class="[^"]*items-center[^"]*text-center/)
     expect(html).toMatch(/<h1[^>]*class="[^"]*font-display[^"]*text-display-1/)
-    const specimen = html.slice(html.indexOf('data-slot="hero-specimen"'))
-    expect(specimen).toMatch(/<button[^>]*data-slot="button"[^>]*data-size="lg"[^>]*>Save changes<\/button>/)
-    for (const token of ["size-element-lg", "radius-element", "spacing-lg", "text-on-accent", "text-secondary"])
-      expect(specimen, token).toContain(token)
   })
 
-  test("the aurora floor is only added with the Pro zone", () => {
-    const inner = (h: string) => h.slice(h.indexOf('data-slot="hero-panel"')).match(/<div class="[^"]*"/g)![0]
-    expect(inner(html)).toContain("pb-4xl")
-    expect(inner(renderToStaticMarkup(<Hero lang="en" copy={homeCopy("en")} floor />))).toContain(
-      "pb-[calc(var(--spacing-5xl)*2)]",
-    )
+  test("a light from above and a neutral blueprint grid sit behind the text, decorative only", () => {
+    const backdrop = html.match(/<div data-slot="hero-backdrop" aria-hidden="true"[\s\S]*?<\/svg><\/div>/)![0]
+    expect(backdrop).toContain('data-slot="hero-spotlight"')
+    expect(backdrop).toContain('fill="url(#hero-blueprint)"')
+    // Fine lines and a cross at each crossing, in border tokens only.
+    expect(backdrop).toContain('stroke="var(--color-border)"')
+    expect(backdrop).toContain('stroke="var(--color-border-strong)"')
+    expect(backdrop).not.toMatch(/#[0-9a-f]{3,8}"|rgb\(/i)
+    expect(html.indexOf("hero-backdrop")).toBeLessThan(html.indexOf("hero-content"))
   })
 
-  test("Vietnamese hero", () => {
+  test("Vietnamese hero keeps the comma after the phrase on the phrase's line", () => {
     const vi_ = renderToStaticMarkup(<Hero lang="vi" copy={homeCopy("vi")} />)
     expect(vi_).toContain('href="/vi/docs/installation"')
-    expect(vi_).toContain("có designer")
-    expect(vi_).toContain("Lưu thay đổi")
-  })
-})
-
-describe("specimen contrast", () => {
-  test("matches the WCAG 2 ratios", () => {
-    expect(contrastRatio([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5)
-    expect(contrastRatio([255, 255, 255], [255, 255, 255])).toBe(1)
-    expect(contrastRatio([255, 255, 255], [17, 17, 17])).toBeCloseTo(18.88, 2)
+    expect(vi_).toMatch(/<span class="whitespace-nowrap"><span data-slot="hero-selection"[\s\S]*?có designer[\s\S]*?<\/span><\/span>,<\/span>/)
   })
 })
 

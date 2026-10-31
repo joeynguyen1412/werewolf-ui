@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, test } from "vitest"
 
-import { ProScreens } from "@/components/home/zone-screens"
+import { ProScreens, SHOWCASE_STEP } from "@/components/home/zone-screens"
 import { ThemePlayground } from "@/components/home/theme-playground"
 import { getDictionary } from "@/lib/dictionaries"
 import { homeCopy } from "@/lib/docs/home"
@@ -12,22 +12,73 @@ import { PREFS_STYLE_ID } from "@/lib/site-prefs"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-describe("Pro screens", () => {
-  test("without the zone: a list of the screens and a link to Pro, no frames", () => {
-    const html = renderToStaticMarkup(<ProScreens lang="en" enabled={false} copy={homeCopy("en").pro} />)
-    expect(html).not.toContain("<iframe")
+const pro = (lang: "en" | "vi", enabled: boolean) => (
+  <ProScreens lang={lang} enabled={enabled} copy={homeCopy(lang).pro} />
+)
+
+describe("Pro showcase", () => {
+  test("a dark panel with the pre-sale badge, Explore Pro, and the four screens as tabs", () => {
+    const html = renderToStaticMarkup(pro("en", false))
+    expect(html).toMatch(/<div data-slot="pro-screens" data-theme="dark"/)
+    expect(html).toContain("Pre-sale open")
     expect(html).toMatch(/<a[^>]*href="\/pro"[^>]*>Explore Pro<\/a>/)
-    for (const title of ["Product activity", "Business review", "Conversion and retention", "Service operations"])
-      expect(html).toContain(title)
+    const tabs = [
+      ...html.matchAll(/<button[^>]*role="tab"[^>]*aria-selected="(true|false)"[^>]*>([\s\S]*?)<\/button>/g),
+    ]
+    expect(tabs).toHaveLength(4)
+    expect(tabs.map((t) => t[1])).toEqual(["true", "false", "false", "false"])
+    for (const [i, title] of ["Product activity", "Business review", "Conversion and retention", "Effects"].entries())
+      expect(tabs[i][2]).toContain(title)
+    expect(html).toContain('role="tabpanel"')
+    expect(html).toContain('aria-orientation="vertical"')
   })
 
-  test("with the zone on the server: a placeholder with the screen title, no frame yet", () => {
-    const html = renderToStaticMarkup(<ProScreens lang="en" enabled copy={homeCopy("en").pro} />)
+  test("without the zone: every screen is a screenshot of the Pro screen, only the first one shown", () => {
+    const html = renderToStaticMarkup(pro("en", false))
     expect(html).not.toContain("<iframe")
-    expect(html).toContain("Product activity")
+    const screens = [...html.matchAll(/<div data-screen="([a-z]+)"( aria-hidden="true" inert="")?/g)]
+    expect(screens.map((m) => m[1])).toEqual(["activity", "business", "conversion", "effects"])
+    expect(screens.map((m) => Boolean(m[2]))).toEqual([false, true, true, true])
+    expect(
+      [...html.matchAll(/<img[^>]*src="([^"]+)"/g)].map(
+        (m) => decodeURIComponent(m[1]).match(/media\/([a-z]+)\.webp/)![1],
+      ),
+    ).toEqual(["activity", "business", "conversion"])
+    expect(renderToStaticMarkup(pro("vi", false))).toMatch(/media(\/|%2F)activity\.webp/)
   })
 
-  test("with the zone: tabs of live screens framed from /pro, lazy and titled, following the theme without reloading", async () => {
+  test("the last item is the effects board: six effects by their Pro attributes, never a frame", () => {
+    const html = renderToStaticMarkup(pro("en", true))
+    const board = html.slice(html.indexOf('data-slot="pro-effects"'))
+    expect([...board.matchAll(/data-effect="([a-z]+)"/g)].map((m) => m[1])).toEqual([
+      "aurora",
+      "shimmer",
+      "glow",
+      "spotlight",
+      "magnetic",
+      "grain",
+    ])
+    for (const attr of [
+      'data-aurora=""',
+      'data-shimmer=""',
+      'data-glow=""',
+      'data-track-spotlight=""',
+      'data-pro-motion="magnetic"',
+      'data-grain=""',
+    ])
+      expect(board, attr).toContain(attr)
+    expect(board).not.toContain("The effects play with Pro.")
+    expect(renderToStaticMarkup(pro("en", false))).toContain("The effects play with Pro.")
+  })
+
+  test("the progress bar times each screen and is drawn only under the current one", () => {
+    const html = renderToStaticMarkup(pro("vi", false))
+    expect(html.match(/data-slot="pro-progress"/g)).toHaveLength(1)
+    expect(html).toContain(`animation-duration:${SHOWCASE_STEP}ms`)
+    expect(html).toContain("1 / 4")
+  })
+
+  test("with the zone: each screen is a live frame from /pro, lazy and titled, following the theme without reloading", async () => {
     document.documentElement.setAttribute("data-theme", "light")
     const docsStyle = document.createElement("style")
     docsStyle.id = PREFS_STYLE_ID
@@ -37,19 +88,25 @@ describe("Pro screens", () => {
     document.body.append(container)
     const root = createRoot(container)
     try {
-      await act(async () => root.render(<ProScreens lang="vi" enabled copy={homeCopy("vi").pro} />))
-      const frame = container.querySelector("iframe")!
-      expect(frame.getAttribute("src")).toBe("/pro/vi/render/screens/activity?theme=light")
+      await act(async () => root.render(pro("vi", true)))
+      const frames = [...container.querySelectorAll("iframe")]
+      expect(frames.map((f) => f.getAttribute("src"))).toEqual([
+        "/pro/vi/render/screens/activity?theme=light",
+        "/pro/vi/render/screens/business?theme=light",
+        "/pro/vi/render/screens/conversion?theme=light",
+      ])
+      const frame = frames[0]
       expect(frame.getAttribute("loading")).toBe("lazy")
       expect(frame.getAttribute("title")).toBe("Hoạt động sản phẩm")
       const frameDoc = document.implementation.createHTMLDocument()
-      Object.defineProperty(frame, "contentDocument", { configurable: true, value: frameDoc })
+      Object.defineProperty(frame, "contentDocument", {
+        configurable: true,
+        value: frameDoc,
+      })
       await act(async () => document.documentElement.setAttribute("data-theme", "dark"))
       expect(container.querySelector("iframe")).toBe(frame)
-      expect(frame.getAttribute("src")).toBe("/pro/vi/render/screens/activity?theme=light")
       expect(frameDoc.documentElement.getAttribute("data-theme")).toBe("dark")
       expect(frameDoc.getElementById(PREFS_STYLE_ID)!.textContent).toBe(":root{--accent-test:1}")
-      expect(container.querySelector('[data-slot="pro-screens-frame"]')!.hasAttribute("data-beam")).toBe(false)
       await act(async () => root.unmount())
     } finally {
       container.remove()
@@ -58,19 +115,38 @@ describe("Pro screens", () => {
     }
   })
 
-  test("a frame whose document has no rendered screen shows the title and the Explore Pro link", async () => {
+  test("a frame whose document has no rendered screen falls back to the screenshot", async () => {
     const container = document.createElement("div")
     document.body.append(container)
     const root = createRoot(container)
     try {
-      await act(async () => root.render(<ProScreens lang="en" enabled copy={homeCopy("en").pro} />))
+      await act(async () => root.render(pro("en", true)))
       const frame = container.querySelector("iframe")!
-      expect(frame.contentDocument!.querySelector("[data-render]")).toBeNull()
       await act(async () => frame.dispatchEvent(new Event("load")))
-      const panel = container.querySelector('[role="tabpanel"]')!
-      expect(panel.querySelector("iframe")).toBeNull()
-      expect(panel.textContent).toContain("Product activity")
-      expect(panel.querySelector('a[href="/pro"]')!.textContent).toBe("Explore Pro")
+      const first = container.querySelector('[data-screen="activity"]')!
+      expect(first.querySelector("iframe")).toBeNull()
+      expect(decodeURIComponent(first.querySelector("img")!.getAttribute("src")!)).toContain("media/activity.webp")
+      await act(async () => root.unmount())
+    } finally {
+      container.remove()
+    }
+  })
+
+  test("clicking a tab or pressing the arrow keys changes the screen", async () => {
+    const container = document.createElement("div")
+    document.body.append(container)
+    const root = createRoot(container)
+    try {
+      await act(async () => root.render(pro("en", false)))
+      const tabs = () => [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+      await act(async () => tabs()[2].click())
+      expect(tabs()[2].getAttribute("aria-selected")).toBe("true")
+      expect(container.querySelector('[data-screen="conversion"]')!.hasAttribute("inert")).toBe(false)
+      await act(async () => tabs()[2].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })))
+      expect(tabs()[3].getAttribute("aria-selected")).toBe("true")
+      expect(document.activeElement).toBe(tabs()[3])
+      await act(async () => tabs()[3].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })))
+      expect(tabs()[0].getAttribute("aria-selected")).toBe("true")
       await act(async () => root.unmount())
     } finally {
       container.remove()
