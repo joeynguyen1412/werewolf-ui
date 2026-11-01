@@ -126,14 +126,24 @@ const PRO_SCREENSHOTS: Record<Exclude<ProScreen, "effects">, StaticImageData> = 
   conversion: conversionShot,
 }
 
-/** What each effect tile shows. The effects come from the Pro zone's stylesheet and scripts, by these attributes. */
+/**
+ * What each effect tile shows. The effects come from the Pro zone's stylesheet and scripts, by these attributes. The
+ * stylesheet makes every surface effect `position: relative` in a layer after the site's utilities, so a surface is
+ * sized with size-full inside an absolute box, never positioned itself (it drew at zero height in prod).
+ */
+const Surface = ({ className, ...props }: React.ComponentProps<"div">) => (
+  <div className="absolute inset-0">
+    <div className={cn("size-full", className)} {...props} />
+  </div>
+)
+
 function EffectSample({ effect, label }: { effect: ProEffect; label: string }) {
   switch (effect) {
     case "aurora":
-      return <div data-aurora="" data-effect-palette="aurora" className="absolute inset-0" />
+      return <Surface data-aurora="" data-effect-palette="aurora" />
     case "shimmer":
       return (
-        <span data-shimmer="" className="font-display text-display-2">
+        <span data-shimmer="" className="font-display text-heading-3 @min-[12rem]:text-heading-1 @min-[20rem]:text-display-2">
           Werewolf
         </span>
       )
@@ -144,7 +154,7 @@ function EffectSample({ effect, label }: { effect: ProEffect; label: string }) {
         </Button>
       )
     case "spotlight":
-      return <div data-spotlight="" data-track-spotlight="" className="absolute inset-0 rounded-container" />
+      return <Surface data-spotlight="" data-track-spotlight="" />
     case "magnetic":
       return (
         <Button variant="secondary" size="lg" tabIndex={-1} data-pro-motion="magnetic">
@@ -152,7 +162,7 @@ function EffectSample({ effect, label }: { effect: ProEffect; label: string }) {
         </Button>
       )
     case "grain":
-      return <div data-grain="" className="absolute inset-0 bg-background-raised" />
+      return <Surface data-grain="" className="bg-background-raised" />
   }
 }
 
@@ -173,7 +183,7 @@ function EffectsBoard({ copy, enabled }: { copy: HomeCopy["pro"]; enabled: boole
             data-effect={effect}
             className="relative isolate flex min-h-0 flex-col overflow-clip rounded-container border border-border bg-background-surface"
           >
-            <div aria-hidden="true" className="relative flex min-h-0 flex-1 items-center justify-center">
+            <div aria-hidden="true" className="@container relative flex min-h-0 flex-1 items-center justify-center">
               <EffectSample effect={effect} label={copy.effects[effect].name} />
             </div>
             <div className="relative flex flex-col gap-2xs border-t border-border bg-background-surface px-md py-sm">
@@ -307,7 +317,7 @@ export function ProScreens({
             aria-label={copy.screensLabel}
             aria-orientation="vertical"
             onKeyDown={onKeyDown}
-            className="flex gap-xs overflow-x-auto max-lg:-mx-lg max-lg:px-lg max-lg:[scrollbar-width:none] lg:flex-col"
+            className="flex gap-xs max-lg:-mx-lg max-lg:-my-xs max-lg:overflow-x-auto max-lg:px-lg max-lg:py-xs max-lg:[scrollbar-width:none] lg:flex-col"
           >
             {PRO_SCREENS.map((item, i) => {
               const current = i === index
@@ -325,7 +335,9 @@ export function ProScreens({
                   tabIndex={current ? 0 : -1}
                   onClick={() => select(i)}
                   className={cn(
-                    "relative flex shrink-0 flex-col items-start gap-2xs overflow-clip rounded-element px-md py-sm text-start outline-hidden",
+                    // A box of two lines: radius-container keeps finite corners when the pill preset makes radius-element round
+                    // (DESIGN.md 8).
+                    "relative flex shrink-0 flex-col items-start gap-2xs rounded-container px-md py-sm text-start outline-hidden",
                     "transition-control duration-fast ease-standard focus-visible:focus-ring",
                     current ? "bg-background-raised shadow-low" : "hover:overlay-hover",
                   )}
@@ -335,7 +347,10 @@ export function ProScreens({
                   </span>
                   <span className="hidden text-sm text-text-tertiary lg:block">{copy.details[item]}</span>
                   {current ? (
-                    <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-border">
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-md bottom-2xs h-0.5 overflow-clip rounded-full bg-border"
+                    >
                       <span
                         key={`${item}-${index}`}
                         data-slot="pro-progress"
@@ -362,7 +377,11 @@ export function ProScreens({
               id={`${id}-panel`}
               aria-labelledby={`${id}-tab-${screen}`}
               data-slot="pro-screens-frame"
-              className="relative w-full overflow-clip rounded-container border border-border bg-background-surface shadow-high"
+              className={cn(
+                "relative w-full overflow-clip rounded-container border border-border bg-background-surface shadow-high",
+                // Six effect tiles need more height than a desktop screen's ratio gives on a phone.
+                screen === "effects" && "max-sm:aspect-[4/5]!",
+              )}
               style={{
                 aspectRatio: `${DASHBOARD_CANVAS.width} / ${DASHBOARD_CANVAS.height}`,
               }}
