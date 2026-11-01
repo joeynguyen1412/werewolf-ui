@@ -189,7 +189,7 @@ const copy: Translated<HomeCopy> = {
       slider: "Compare the two screens",
       sliderValue: "{n}% default AI",
       beforeNotes: [
-        "Colors picked by hand: a purple brand, a hex per avatar, and no dark mode.",
+        "Gradients, glow and emoji everywhere, a new hex for every card, and no dark mode.",
         "Every card and every pill has its own color, so nothing stands out.",
         "Four header buttons and a filter row push the contacts down.",
       ],
@@ -410,7 +410,7 @@ const copy: Translated<HomeCopy> = {
       slider: "So sánh hai màn hình",
       sliderValue: "{n}% bản AI tự làm",
       beforeNotes: [
-        "Màu chọn bằng mắt: tím thương hiệu, mỗi avatar một mã hex, không có dark mode.",
+        "Gradient, glow và emoji khắp nơi, mỗi thẻ một mã hex, không có dark mode.",
         "Thẻ nào, nhãn nào cũng có màu riêng, nên không có gì nổi lên.",
         "Bốn nút ở đầu trang và một hàng bộ lọc đẩy danh bạ xuống dưới.",
       ],
