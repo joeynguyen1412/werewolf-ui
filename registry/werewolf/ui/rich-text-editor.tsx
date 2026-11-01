@@ -65,7 +65,7 @@ const contentClassName = [
   "[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:ps-xl [&_ol]:ps-xl [&_li+li]:mt-2xs",
   "[&_blockquote]:border-s-2 [&_blockquote]:border-border-strong [&_blockquote]:ps-md [&_blockquote]:text-text-secondary",
   "[&_code]:rounded-inner [&_code]:bg-background-sunken [&_code]:px-2xs [&_code]:font-mono [&_code]:text-sm",
-  "[&_pre]:overflow-x-auto [&_pre]:rounded-element [&_pre]:bg-background-sunken [&_pre]:p-md [&_pre]:font-mono [&_pre]:text-sm",
+  "[&_pre]:overflow-x-auto [&_pre]:rounded-container [&_pre]:bg-background-sunken [&_pre]:p-md [&_pre]:font-mono [&_pre]:text-sm",
   "[&_pre_code]:bg-transparent [&_pre_code]:p-0",
   "[&_hr]:border-border",
 ].join(" ")

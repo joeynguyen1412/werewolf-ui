@@ -113,7 +113,7 @@
         "transition-timing-function": "ease-standard"
       },
       "viewport": {
-        "border-radius": "radius-element"
+        "border-radius": "radius-container"
       },
       "section": {
         "gap": "spacing-xs",

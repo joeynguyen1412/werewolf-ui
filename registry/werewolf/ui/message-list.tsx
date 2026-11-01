@@ -42,7 +42,7 @@ const defaultTyping = (names: string[]) => {
 export const messageListRootClassName = "relative flex min-h-0 flex-col font-sans"
 // The jump scrolls smoothly with motion allowed (scroll-smooth); following new messages always jumps at once.
 export const messageListViewportClassName =
-  "min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-element outline-hidden focus-visible:focus-ring motion-safe:scroll-smooth"
+  "min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-container outline-hidden focus-visible:focus-ring motion-safe:scroll-smooth"
 export const messageListContentClassName = "flex flex-col gap-md p-md"
 // Three dots in a neutral bubble that pulse one after the other on the duration-loop cycle; they hold still under
 // reduced motion. The bubble fades in like a message.

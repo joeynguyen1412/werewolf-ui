@@ -8,7 +8,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // its size from ratio (or the width and height you give it), a small blurred copy of the picture (placeholderSrc,
 // inlined as a data URL so it needs no request) shows at once, and the full image fades in over it once it has loaded.
 // No fade under prefers-reduced-motion: the image just appears. Works in any React app; it needs no framework.
-const imageRootClassName = "relative block overflow-hidden rounded-element bg-background-gray"
+const imageRootClassName = "relative block overflow-hidden rounded-container bg-background-gray"
 // The blurred copy fills the frame. The blur smooths the few pixels of the data URL as it is scaled up.
 const imageBlurredClassName = "absolute inset-0 size-full object-cover blur-lg"
 // The full image starts transparent and fades in on load, with duration-medium, the same duration a skeleton uses to

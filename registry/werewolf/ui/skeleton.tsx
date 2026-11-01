@@ -21,7 +21,7 @@ const skeletonCva = cva("shrink-0 motion-safe:animate-pulse", {
       // An avatar: the sizes of Avatar (size sets 24, 32 or 40px).
       circular: "rounded-full bg-background-gray",
       // An image or a block of media: the full width, 16 by 9.
-      rectangular: "aspect-video w-full rounded-element bg-background-gray",
+      rectangular: "aspect-video w-full rounded-container bg-background-gray",
       // A control: a Button, Input or Select of the same size, element height and element corners.
       control: "w-full rounded-element bg-background-gray",
     },

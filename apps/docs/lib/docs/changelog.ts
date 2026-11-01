@@ -14,6 +14,7 @@ const en = {
     text: "On the site and registry, not yet in the published CLI. Install these components from the registry, as shown in [Troubleshooting](/docs/troubleshooting).",
     none: "Nothing yet: every component on the site is in the published CLI.",
     rows: [
+      ["2026-11-01", `With the pill radius, boxes taller than one line keep finite corners: ${link("MessageList", "message-list")}, ${link("Image", "image")} (and the slides of ${link("Carousel", "carousel")}), ${link("EmojiPicker", "emoji-picker")}, the card ${link("RadioGroup", "radio-group")} tile, the rectangular ${link("Skeleton", "skeleton")} and code blocks in ${link("RichTextEditor", "rich-text-editor")} use radius-container; ${link("ConversationList", "conversation-list")} rows use radius-item.`],
       ["2026-10-30", `New ${link("Carousel", "carousel")}: one slide at a time, with previous and next buttons and a dot for each slide on a glass pill.`],
     ],
   },
@@ -55,6 +56,7 @@ const vi: typeof en = {
     text: "Đã có trên site và registry, chưa có trong bản CLI đã phát hành. Cài các component này qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting).",
     none: "Chưa có gì: mọi component trên site đều đã có trong bản CLI đã phát hành.",
     rows: [
+      ["2026-11-01", `Với bo góc pill, các khung cao hơn một dòng giữ góc bo hữu hạn: ${link("MessageList", "message-list")}, ${link("Image", "image")} (và các slide của ${link("Carousel", "carousel")}), ${link("EmojiPicker", "emoji-picker")}, thẻ card của ${link("RadioGroup", "radio-group")}, ${link("Skeleton", "skeleton")} dạng chữ nhật và khối code trong ${link("RichTextEditor", "rich-text-editor")} dùng radius-container; hàng của ${link("ConversationList", "conversation-list")} dùng radius-item.`],
       ["2026-10-30", `Thêm ${link("Carousel", "carousel")}: một slide mỗi lần, với nút trước và sau, và một chấm cho mỗi slide trên viên kính.`],
     ],
   },
