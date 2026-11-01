@@ -8,7 +8,7 @@ import { DASHBOARD_GRID, DashboardShell, gridArea } from "./shell"
 export function DashboardScreen({ lang, copy }: { lang: Lang; copy: HomeCopy["dashboard"] }) {
   return (
     <DashboardShell copy={copy} className="size-full rounded-none border-0">
-      <div className="grid min-h-0 flex-1 gap-xl" style={DASHBOARD_GRID}>
+      <div className="grid min-h-0 flex-1 gap-x-md gap-y-xl" style={DASHBOARD_GRID}>
         {DASHBOARD_BLOCKS.map((id) => (
           <div key={id} className="min-h-0 min-w-0" style={gridArea(id)}>
             <DashboardBlock id={id} lang={lang} copy={copy} />

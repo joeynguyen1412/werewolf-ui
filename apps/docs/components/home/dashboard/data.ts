@@ -73,15 +73,18 @@ export type CrmContact = {
   important: boolean
 }
 
-/** The rows on screen, in order. */
+/** The rows on screen, in order: the first CRM screen's rows, with two of them handed to the team. */
 export const CRM_CONTACTS: CrmContact[] = [
   { name: "Kestrel", domain: "kestrel.app", type: "customer", status: "contacted", owner: CRM_USER, important: true },
   { name: "Herics and Co", domain: null, type: "customer", status: "qualified", owner: null, important: false },
+  { name: "Rnr Motorsports Inc", domain: null, type: "customer", status: "contacted", owner: null, important: false },
   { name: "Hiks Solutions", domain: null, type: "investor", status: "proposal", owner: "Lan Pham", important: true },
   { name: "Northwind Labs", domain: "northwind.io", type: "investor", status: "proposal", owner: CRM_USER, important: false },
   { name: "Brightline Studio", domain: null, type: "lead", status: "lead", owner: null, important: false },
+  { name: "Capitol Financial Services", domain: null, type: "investor", status: "proposal", owner: null, important: false },
   { name: "Sigma Digital", domain: null, type: "customer", status: "demo", owner: "Sam Rivera", important: false },
   { name: "Postweb Digital", domain: null, type: "analyst", status: "contacted", owner: null, important: false },
+  { name: "Wytech Ltd", domain: null, type: "analyst", status: "contacted", owner: null, important: false },
 ]
 
 export type FollowUpKind = "quote" | "demo" | "proposal" | "checkin"

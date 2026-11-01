@@ -594,7 +594,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
               decorative
               className="absolute inset-x-xl top-md bottom-xl mx-auto max-w-[88rem] origin-top-left opacity-0 shadow-high will-change-transform"
             >
-              <div aria-hidden="true" className="grid min-h-0 flex-1 gap-xl" style={DASHBOARD_GRID}>
+              <div aria-hidden="true" className="grid min-h-0 flex-1 gap-x-md gap-y-xl" style={DASHBOARD_GRID}>
                 {DASHBOARD_BLOCKS.map((id, index) => (
                   <div
                     key={id}

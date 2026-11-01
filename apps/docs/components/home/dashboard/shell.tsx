@@ -60,7 +60,8 @@ const LIST_ICONS: Record<ListKey, React.ReactNode> = {
 
 /**
  * Where each block sits on the page: the numbers on top, four small cards under them, and the contacts across the
- * bottom (Joey, 2026-11-01). Sections are `gap-xl` apart, as on the CRM page (DESIGN.md 9.4).
+ * bottom (Joey, 2026-11-01). Sections are `gap-xl` apart, as on the CRM page (DESIGN.md 9.4); the four small
+ * cards sit closer, `gap-md` (Joey, 2026-11-01).
  */
 export const DASHBOARD_GRID: React.CSSProperties = {
   gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
