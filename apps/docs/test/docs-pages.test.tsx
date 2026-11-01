@@ -13,7 +13,6 @@ import { build } from "@werewolf-ui/tokens/build"
 
 import { DocView, Inline } from "@/components/doc-view"
 import { HomePage } from "@/components/home-page"
-import { DASHBOARD_ORDERS, DASHBOARD_STATS, formatMoney } from "@/components/home/dashboard/data"
 import { getDictionary } from "@/lib/dictionaries"
 import { DOC_SLUGS, loadDoc, tokenNames } from "@/lib/docs"
 import { promptFor } from "@/lib/docs/home"
@@ -540,11 +539,7 @@ describe("home page", () => {
   test("may name Pro, never a price or 'best'", () => {
     const sampleInvoices = /\$250\.00|\$1,200\.00/g
     for (const lang of locales) {
-      // The sample dashboard's revenue and orders are sample money, not prices.
-      const sampleMoney = [...DASHBOARD_STATS.filter((stat) => stat.currency), ...DASHBOARD_ORDERS].map((item) =>
-        formatMoney(lang, "value" in item ? item.value : item.amount),
-      )
-      const page_ = sampleMoney.reduce((t, money) => t.split(money).join(""), text(page(lang)).replace(sampleInvoices, ""))
+      const page_ = text(page(lang)).replace(sampleInvoices, "")
       expect(page_, lang).not.toMatch(/\$\d|\d+\s?(usd|đ)\b|\bbest\b/i)
     }
   })

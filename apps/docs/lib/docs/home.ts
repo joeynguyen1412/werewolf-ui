@@ -1,6 +1,8 @@
 import type { Lang } from "@/lib/i18n"
 import type { Doc, Translated } from "./types"
 
+type CrmListKey = "all" | "people" | "companies" | "important" | "recentlyViewed" | "recentlyAdded" | "stayInTouch"
+
 type Env = Record<string, string | undefined>
 
 export const AGENTS = [
@@ -103,26 +105,26 @@ export type HomeCopy = {
     /** Names the sample screen for screen readers; the screen itself is a picture. */
     label: string
     workspace: string
-    nav: string[]
+    lists: { title: string; items: Record<CrmListKey, string> }
+    breadcrumb: string
     search: string
-    action: string
-    stats: { title: string; labels: Record<"revenue" | "customers" | "order", string>; comparison: string }
-    revenue: { title: string; ranges: string[] }
-    orders: {
+    actions: { import: string; addCompany: string; addPerson: string }
+    stats: { title: string; labels: Record<"total" | "customers" | "proposal" | "unassigned", string>; comparison: string }
+    pipeline: { title: string; statuses: Record<"lead" | "contacted" | "qualified" | "proposal" | "demo", string> }
+    types: { title: string; items: Record<"customer" | "investor" | "lead" | "analyst", string> }
+    owners: { title: string; unassigned: string }
+    followups: {
       title: string
-      customer: string
-      status: string
-      amount: string
-      statuses: Record<"paid" | "due" | "refunded", string>
+      items: Record<"quote" | "demo" | "proposal" | "checkin", string>
+      due: Record<"today" | "tomorrow" | "friday" | "monday", string>
     }
-    goal: { title: string; label: string; caption: string }
-    activity: {
+    contacts: {
       title: string
-      items: Record<"deal" | "invite" | "export" | "refund", string>
-      minutes: string
-      hours: string
+      columns: { name: string; type: string; status: string; owner: string }
+      noDomain: string
+      /** "{n}" rows shown of "{total}". */
+      showing: string
     }
-    calendar: { title: string; next: string; events: Record<"review" | "call" | "design" | "release", string> }
   }
   playground: { title: string; text: string }
   pro: {
@@ -165,19 +167,19 @@ const copy: Translated<HomeCopy> = {
     worksWith: "Works with Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI and Cline",
     intro: {
       title: "Same prompt. Different result.",
-      text: "One dashboard from one prompt. Drag the handle: left is what your AI ships by default, right is the same prompt with Werewolf installed.",
+      text: "One contacts screen from one prompt. Drag the handle: left is what your AI ships by default, right is the same prompt with Werewolf installed.",
       before: "Default AI",
       after: "With Werewolf",
       slider: "Compare the two screens",
       sliderValue: "{n}% default AI",
       beforeNotes: [
-        "Colors picked by hand: a purple gradient, a new hex for every card, and no dark mode.",
-        "Four stat cards in four colors, so nothing reads first.",
-        "Four header buttons and a filter row push the chart down.",
+        "Colors picked by hand: a purple brand, a hex per avatar, and no dark mode.",
+        "Every card and every pill has its own color, so nothing stands out.",
+        "Four header buttons and a filter row push the contacts down.",
       ],
       afterNotes: [
         "Every color is a token, so the screen follows your theme and dark mode.",
-        "One chart color; only trends and order status carry color.",
+        "Charts in token colors; in the table only lead type and status carry color.",
         "One primary action, and the numbers start right under the title.",
       ],
     },
@@ -211,40 +213,47 @@ const copy: Translated<HomeCopy> = {
       },
     },
     dashboard: {
-      label: "Sample dashboard built with Werewolf",
-      workspace: "Acme Inc.",
-      nav: ["Overview", "Orders", "Customers", "Reports", "Calendar", "Settings"],
-      search: "Search",
-      action: "New report",
+      label: "Sample CRM screen built with Werewolf",
+      workspace: "Kestrel CRM",
+      lists: {
+        title: "Contact list",
+        items: {
+          all: "All contacts",
+          people: "People",
+          companies: "Companies",
+          important: "Marked important",
+          recentlyViewed: "Recently viewed",
+          recentlyAdded: "Recently added",
+          stayInTouch: "Stay in touch",
+        },
+      },
+      breadcrumb: "Contacts",
+      search: "Search contacts",
+      actions: { import: "Import", addCompany: "Add company", addPerson: "Add person" },
       stats: {
         title: "Key numbers",
-        labels: { revenue: "Revenue", customers: "Active customers", order: "Average order" },
-        comparison: "vs last month",
+        labels: { total: "Total contacts", customers: "Customers", proposal: "In proposal", unassigned: "Unassigned" },
+        comparison: "vs last week",
       },
-      revenue: { title: "Revenue", ranges: ["7d", "30d", "90d"] },
-      orders: {
-        title: "Recent orders",
-        customer: "Customer",
-        status: "Status",
-        amount: "Amount",
-        statuses: { paid: "Paid", due: "Due", refunded: "Refunded" },
+      pipeline: {
+        title: "Pipeline",
+        statuses: { lead: "Lead", contacted: "Contacted", qualified: "Qualified", proposal: "Proposal", demo: "Demo" },
       },
-      goal: { title: "Monthly goal", label: "Monthly revenue goal", caption: "of the November target" },
-      activity: {
-        title: "Team activity",
-        items: {
-          deal: "{name} closed a deal",
-          invite: "{name} invited 2 people",
-          export: "{name} exported a report",
-          refund: "{name} issued a refund",
-        },
-        minutes: "{n} min",
-        hours: "{n} h",
+      types: {
+        title: "Contact types",
+        items: { customer: "Customer", investor: "Investor", lead: "Lead", analyst: "Analyst" },
       },
-      calendar: {
-        title: "Calendar",
-        next: "Next",
-        events: { review: "Quarterly review", call: "Client call", design: "Design sync", release: "Release v2.4" },
+      owners: { title: "Owners", unassigned: "Unassigned" },
+      followups: {
+        title: "Stay in touch",
+        items: { quote: "Send the renewal quote", demo: "Book a demo", proposal: "Follow up on the proposal", checkin: "Check in after the demo" },
+        due: { today: "Today", tomorrow: "Tomorrow", friday: "Fri", monday: "Mon" },
+      },
+      contacts: {
+        title: "Contacts",
+        columns: { name: "Name", type: "Lead type", status: "Lead status", owner: "Owner" },
+        noDomain: "No domain",
+        showing: "{n} of {total}",
       },
     },
     playground: {
@@ -363,19 +372,19 @@ const copy: Translated<HomeCopy> = {
     worksWith: "Dùng được với Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI và Cline",
     intro: {
       title: "Cùng một prompt, khác hẳn kết quả.",
-      text: "Một màn dashboard từ cùng một prompt. Kéo thanh ở giữa: bên trái là UI AI tự làm, bên phải là cùng prompt đó có cài Werewolf.",
+      text: "Một màn danh bạ từ cùng một prompt. Kéo thanh ở giữa: bên trái là UI AI tự làm, bên phải là cùng prompt đó có cài Werewolf.",
       before: "AI tự làm",
       after: "Có Werewolf",
       slider: "So sánh hai màn hình",
       sliderValue: "{n}% bản AI tự làm",
       beforeNotes: [
-        "Màu chọn bằng mắt: gradient tím, mỗi thẻ một mã hex, không có dark mode.",
-        "Bốn thẻ số liệu bốn màu, nên không biết đọc gì trước.",
-        "Bốn nút ở đầu trang và một hàng bộ lọc đẩy biểu đồ xuống dưới.",
+        "Màu chọn bằng mắt: tím thương hiệu, mỗi avatar một mã hex, không có dark mode.",
+        "Thẻ nào, nhãn nào cũng có màu riêng, nên không có gì nổi lên.",
+        "Bốn nút ở đầu trang và một hàng bộ lọc đẩy danh bạ xuống dưới.",
       ],
       afterNotes: [
         "Mọi màu đều là token, nên màn hình theo theme và dark mode của bạn.",
-        "Biểu đồ một màu; chỉ xu hướng và trạng thái đơn có màu.",
+        "Biểu đồ dùng màu token; trong bảng chỉ loại và trạng thái có màu.",
         "Một hành động chính, và số liệu bắt đầu ngay dưới tiêu đề.",
       ],
     },
@@ -397,45 +406,47 @@ const copy: Translated<HomeCopy> = {
       },
     },
     dashboard: {
-      label: "Dashboard mẫu làm bằng Werewolf",
-      workspace: "Acme Inc.",
-      nav: ["Tổng quan", "Đơn hàng", "Khách hàng", "Báo cáo", "Lịch", "Cài đặt"],
-      search: "Tìm kiếm",
-      action: "Tạo báo cáo",
+      label: "Màn CRM mẫu làm bằng Werewolf",
+      workspace: "Kestrel CRM",
+      lists: {
+        title: "Danh sách liên hệ",
+        items: {
+          all: "Tất cả liên hệ",
+          people: "Cá nhân",
+          companies: "Công ty",
+          important: "Quan trọng",
+          recentlyViewed: "Xem gần đây",
+          recentlyAdded: "Thêm gần đây",
+          stayInTouch: "Giữ liên lạc",
+        },
+      },
+      breadcrumb: "Liên hệ",
+      search: "Tìm liên hệ",
+      actions: { import: "Nhập", addCompany: "Thêm công ty", addPerson: "Thêm người" },
       stats: {
         title: "Số liệu chính",
-        labels: { revenue: "Doanh thu", customers: "Khách đang dùng", order: "Giá trị đơn" },
-        comparison: "so với tháng trước",
+        labels: { total: "Tổng liên hệ", customers: "Khách hàng", proposal: "Đang báo giá", unassigned: "Chưa giao" },
+        comparison: "so với tuần trước",
       },
-      revenue: { title: "Doanh thu", ranges: ["7 ngày", "30 ngày", "90 ngày"] },
-      orders: {
-        title: "Đơn hàng gần đây",
-        customer: "Khách hàng",
-        status: "Trạng thái",
-        amount: "Số tiền",
-        statuses: { paid: "Đã trả", due: "Chờ trả", refunded: "Hoàn tiền" },
+      pipeline: {
+        title: "Pipeline",
+        statuses: { lead: "Lead", contacted: "Đã liên hệ", qualified: "Đủ điều kiện", proposal: "Báo giá", demo: "Demo" },
       },
-      goal: { title: "Mục tiêu tháng", label: "Mục tiêu doanh thu tháng", caption: "chỉ tiêu tháng 11" },
-      activity: {
-        title: "Hoạt động nhóm",
-        items: {
-          deal: "{name} chốt một đơn",
-          invite: "{name} mời 2 người",
-          export: "{name} xuất báo cáo",
-          refund: "{name} hoàn tiền một đơn",
-        },
-        minutes: "{n} phút",
-        hours: "{n} giờ",
+      types: {
+        title: "Loại liên hệ",
+        items: { customer: "Khách hàng", investor: "Nhà đầu tư", lead: "Lead", analyst: "Phân tích" },
       },
-      calendar: {
-        title: "Lịch",
-        next: "Tiếp theo",
-        events: {
-          review: "Họp tổng kết quý",
-          call: "Gọi khách hàng",
-          design: "Họp thiết kế",
-          release: "Phát hành v2.4",
-        },
+      owners: { title: "Người phụ trách", unassigned: "Chưa giao" },
+      followups: {
+        title: "Cần liên hệ lại",
+        items: { quote: "Gửi báo giá gia hạn", demo: "Đặt lịch demo", proposal: "Hỏi lại về báo giá", checkin: "Hỏi thăm sau demo" },
+        due: { today: "Hôm nay", tomorrow: "Ngày mai", friday: "Th 6", monday: "Th 2" },
+      },
+      contacts: {
+        title: "Danh bạ",
+        columns: { name: "Tên", type: "Loại", status: "Trạng thái", owner: "Phụ trách" },
+        noDomain: "Chưa có tên miền",
+        showing: "{n} / {total}",
       },
     },
     playground: {
