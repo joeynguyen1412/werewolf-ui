@@ -69,7 +69,7 @@ export default async function ComponentPage({ params }: Props) {
       groups={groups}
       group={groupSlug(component.group)}
       navLabel={dict.library.groupsNav}
-      navStart={<PrefsRow lang={lang} dict={{ theme: dict.theme, accent: dict.accent, header: dict.header }} />}
+      navStart={<PrefsRow lang={lang} dict={{ theme: dict.theme, accent: dict.accent, header: dict.header, site: dict.site }} />}
       actions={<CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} size="md" />}
     >
       <ComponentDoc spec={localizeSpec(spec, lang)} lang={lang} usage={usageFor(name, lang)} />

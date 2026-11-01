@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { LanguageSwitch } from "@/components/language-switch"
+import { MobileMenu } from "@/components/mobile-menu"
 import { PrefsSync } from "@/components/prefs-sync"
 import { SiteHeader } from "@/components/site-header"
 import { SiteHeaderFrame } from "@/components/site-header-frame"
@@ -378,7 +379,26 @@ describe("header controls in the browser", () => {
     await act(async () => root.render(<ThemePanel dict={en} />))
     const panel = await openPanel()
     expect(panel.getAttribute("data-side")).toBe("bottom")
-    expect(panel.classList).toContain("max-h-3/4")
+    // As tall as the screen less a gap; the header with the close button stays put while the body scrolls.
+    expect(panel.classList).toContain("max-h-[calc(100dvh-var(--spacing-3xl))]")
+    expect(panel.querySelector('[data-slot="mobile-sheet-handle"]')).not.toBeNull()
+    expect(panel.querySelector('[data-slot="mobile-sheet-close"]')!.getAttribute("aria-label")).toBe("Close")
+    expect(panel.querySelector('[data-slot="mobile-sheet-body"]')!.classList).toContain("overflow-y-auto")
+  })
+
+  test("the mobile menu hands over to the theme sheet, so only one sheet is open", async () => {
+    window.innerWidth = 375
+    await act(async () => root.render(<MobileMenu lang="en" dict={en} />))
+    await press(container.querySelector('button[aria-label="Open navigation"]')!)
+    await settle()
+    const menu = document.querySelector('[data-slot="mobile-menu"]')!
+    expect(menu.getAttribute("data-side")).toBe("bottom")
+    for (const text of ["Docs", "Components", "Pro", "Theme", "Get started"]) expect(menu.textContent).toContain(text)
+    await press(menu.querySelector('[data-slot="mobile-menu-theme"]')!)
+    await settle()
+    expect(document.querySelector('[data-slot="mobile-menu"]')).toBeNull()
+    expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1)
+    expect(document.querySelector('[data-slot="theme-panel"]')!.getAttribute("data-side")).toBe("bottom")
   })
 
   test("the accent picker sits in the sheet, with no second layer to open", async () => {

@@ -91,7 +91,9 @@ function DocsSidebar({
           </SidebarSection>
         ))}
       </SidebarContent>
-      {footer && <SidebarFooter>{footer}</SidebarFooter>}
+      {/* Below md the site menu holds the mode, theme and language, so the docs sheet leaves them out: a theme sheet
+          opened from here would stack on it. */}
+      {footer && <SidebarFooter className="hidden md:flex">{footer}</SidebarFooter>}
     </Sidebar>
   )
 }
