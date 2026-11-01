@@ -98,7 +98,9 @@ function Block({
       data-slot="dashboard-block"
       data-block={id}
       className={cn(
-        "@container flex size-full min-h-0 min-w-0 flex-col gap-md overflow-clip rounded-container border border-border bg-background-surface p-lg",
+        // A card on the page surface: a border and no shadow, padded one step less above and below (DESIGN.md 9.4,
+        // rules 7 and 9).
+        "@container flex size-full min-h-0 min-w-0 flex-col gap-md overflow-clip rounded-container border border-border bg-background-page px-lg py-md",
         className,
       )}
     >
@@ -116,11 +118,16 @@ const Count = ({ lang, value }: { lang: Lang; value: number }) => (
   <span className="shrink-0 text-sm text-text-secondary tabular-nums">{formatNumber(lang, value)}</span>
 )
 
+// The four counts share one bordered frame divided by borders, not four Cards: the metric strip of the Pro screens
+// (DESIGN.md 9.4, rule 22). A smaller card keeps the first two, the smallest only the first.
 function StatsBlock({ lang, copy }: BlockProps) {
   return (
-    <Block id="stats" title={copy.stats.title}>
-      {/* Two numbers in a small card, all four once there is room for them in one row. */}
-      <div className="grid min-h-0 flex-1 grid-cols-2 content-center gap-lg @min-[40rem]:grid-cols-4">
+    <div
+      data-slot="dashboard-block"
+      data-block="stats"
+      className="@container size-full min-h-0 min-w-0 overflow-clip rounded-container border border-border bg-background-page"
+    >
+      <div className="grid h-full grid-cols-1 @min-[22rem]:grid-cols-2 @min-[40rem]:grid-cols-4">
         {CRM_STATS.map((stat, index) => {
           const Icon = STAT_ICONS[stat.id]
           return (
@@ -133,12 +140,17 @@ function StatsBlock({ lang, copy }: BlockProps) {
               trend={stat.trend}
               change={formatNumber(lang, stat.change)}
               comparison={copy.stats.comparison}
-              className={cn(index > 1 && "hidden @min-[40rem]:flex")}
+              className={cn(
+                "justify-center border-border px-xl py-lg",
+                index > 0 && "border-s",
+                index === 1 && "hidden @min-[22rem]:flex",
+              index > 1 && "hidden @min-[40rem]:flex",
+              )}
             />
           )
         })}
       </div>
-    </Block>
+    </div>
   )
 }
 
@@ -151,7 +163,10 @@ function PipelineBlock({ lang, copy }: BlockProps) {
           <li key={step.status} className="flex min-w-0 items-center gap-sm text-sm">
             <span className="w-24 shrink-0 truncate text-text-secondary">{copy.pipeline.statuses[step.status]}</span>
             <span className="h-2 min-w-0 flex-1 overflow-clip rounded-full bg-background-sunken">
-              <span className="block h-full rounded-full bg-chart-1" style={{ width: `${(step.count / max) * 100}%` }} />
+              <span
+                className="block h-full rounded-full bg-chart-1"
+                style={{ width: `${(step.count / max) * 100}%` }}
+              />
             </span>
             <Count lang={lang} value={step.count} />
           </li>
@@ -219,11 +234,12 @@ function OwnersBlock({ lang, copy }: BlockProps) {
 function FollowupsBlock({ copy }: BlockProps) {
   return (
     <Block id="followups" title={copy.followups.title}>
-      <ul className="flex min-h-0 flex-1 flex-col justify-between gap-xs">
+      {/* The list wraps into a second column that is clipped away, so a follow-up that does not fit hides whole. */}
+      <ul className="flex min-h-0 flex-1 flex-col flex-wrap content-start gap-sm overflow-hidden">
         {CRM_FOLLOWUPS.map((item) => {
           const Icon = FOLLOWUP_ICONS[item.kind]
           return (
-            <li key={item.contact} className="flex min-w-0 items-center gap-sm text-sm">
+            <li key={item.contact} className="flex w-full min-w-0 items-center gap-sm text-sm">
               <span className="hidden size-element-sm shrink-0 items-center justify-center rounded-element bg-background-sunken @min-[16rem]:flex">
                 <Icon size={16} aria-hidden="true" className="text-icon-secondary" />
               </span>
@@ -272,10 +288,16 @@ function ContactsBlock({ lang, copy }: BlockProps) {
                       <span className="flex items-center gap-xs font-medium">
                         <span className="truncate">{contact.name}</span>
                         {contact.important ? (
-                          <IconStarFilled size={12} aria-hidden="true" className="shrink-0 fill-warning stroke-warning" />
+                          <IconStarFilled
+                            size={12}
+                            aria-hidden="true"
+                            className="shrink-0 fill-warning stroke-warning"
+                          />
                         ) : null}
                       </span>
-                      <span className="truncate text-xs text-text-secondary">{contact.domain ?? copy.contacts.noDomain}</span>
+                      <span className="truncate text-xs text-text-secondary">
+                        {contact.domain ?? copy.contacts.noDomain}
+                      </span>
                     </span>
                   </span>
                 </TableCell>

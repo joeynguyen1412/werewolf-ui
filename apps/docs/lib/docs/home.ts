@@ -1,7 +1,17 @@
 import type { Lang } from "@/lib/i18n"
 import type { Doc, Translated } from "./types"
 
-type CrmListKey = "all" | "people" | "companies" | "important" | "recentlyViewed" | "recentlyAdded" | "stayInTouch"
+type CrmListKey =
+  | "all"
+  | "people"
+  | "companies"
+  | "important"
+  | "recentlyViewed"
+  | "recentlyAdded"
+  | "recentlyContacted"
+  | "stayInTouch"
+  | "removed"
+type CrmNavKey = "today" | "contacts" | "workflows" | "messages" | "activities" | "deals" | "reports" | "settings"
 
 type Env = Record<string, string | undefined>
 
@@ -105,9 +115,15 @@ export type HomeCopy = {
     /** Names the sample screen for screen readers; the screen itself is a picture. */
     label: string
     workspace: string
+    nav: Record<CrmNavKey, string>
     lists: { title: string; items: Record<CrmListKey, string> }
+    /** The sections under the lists in the contact list column. */
+    workflows: { title: string; items: string[] }
+    segments: { title: string; items: string[]; add: string }
+    tags: { title: string; items: string[] }
     breadcrumb: string
     search: string
+    notifications: string
     actions: { import: string; addCompany: string; addPerson: string }
     stats: { title: string; labels: Record<"total" | "customers" | "proposal" | "unassigned", string>; comparison: string }
     pipeline: { title: string; statuses: Record<"lead" | "contacted" | "qualified" | "proposal" | "demo", string> }
@@ -215,6 +231,16 @@ const copy: Translated<HomeCopy> = {
     dashboard: {
       label: "Sample CRM screen built with Werewolf",
       workspace: "Kestrel CRM",
+      nav: {
+        today: "Today",
+        contacts: "Contacts",
+        workflows: "Workflows",
+        messages: "Messages",
+        activities: "Activities",
+        deals: "Deals",
+        reports: "Reports",
+        settings: "Settings",
+      },
       lists: {
         title: "Contact list",
         items: {
@@ -224,11 +250,17 @@ const copy: Translated<HomeCopy> = {
           important: "Marked important",
           recentlyViewed: "Recently viewed",
           recentlyAdded: "Recently added",
+          recentlyContacted: "Recently contacted",
           stayInTouch: "Stay in touch",
+          removed: "Removed contacts",
         },
       },
+      workflows: { title: "In workflows", items: ["In any workflow", "New leads pipeline"] },
+      segments: { title: "My segments", items: ["CEOs"], add: "Add segment" },
+      tags: { title: "Tags", items: ["CEO", "Partner", "Q4"] },
       breadcrumb: "Contacts",
       search: "Search contacts",
+      notifications: "Notifications",
       actions: { import: "Import", addCompany: "Add company", addPerson: "Add person" },
       stats: {
         title: "Key numbers",
@@ -408,6 +440,16 @@ const copy: Translated<HomeCopy> = {
     dashboard: {
       label: "Màn CRM mẫu làm bằng Werewolf",
       workspace: "Kestrel CRM",
+      nav: {
+        today: "Hôm nay",
+        contacts: "Liên hệ",
+        workflows: "Quy trình",
+        messages: "Tin nhắn",
+        activities: "Hoạt động",
+        deals: "Giao dịch",
+        reports: "Báo cáo",
+        settings: "Cài đặt",
+      },
       lists: {
         title: "Danh sách liên hệ",
         items: {
@@ -417,11 +459,17 @@ const copy: Translated<HomeCopy> = {
           important: "Quan trọng",
           recentlyViewed: "Xem gần đây",
           recentlyAdded: "Thêm gần đây",
+          recentlyContacted: "Liên hệ gần đây",
           stayInTouch: "Giữ liên lạc",
+          removed: "Đã xoá",
         },
       },
+      workflows: { title: "Trong quy trình", items: ["Mọi quy trình", "Pipeline lead mới"] },
+      segments: { title: "Phân khúc của tôi", items: ["CEO"], add: "Thêm phân khúc" },
+      tags: { title: "Thẻ", items: ["CEO", "Đối tác", "Q4"] },
       breadcrumb: "Liên hệ",
       search: "Tìm liên hệ",
+      notifications: "Thông báo",
       actions: { import: "Nhập", addCompany: "Thêm công ty", addPerson: "Thêm người" },
       stats: {
         title: "Số liệu chính",

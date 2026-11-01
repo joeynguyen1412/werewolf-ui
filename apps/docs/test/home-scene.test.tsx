@@ -82,13 +82,14 @@ describe("home scene", () => {
   test("the dashboard sits in the site's layout: content in one floating panel on the gray canvas", () => {
     const html = scene()
     expect(html).toMatch(/data-slot="dashboard-shell"[^>]*class="[^"]*bg-background-sunken/)
-    expect(html).toMatch(/data-slot="dashboard-panel" class="[^"]*rounded-page[^"]*bg-background-page[^"]*shadow-low/)
+    expect(html).toMatch(/data-slot="dashboard-panel"[^>]*class="[^"]*rounded-page[^"]*bg-background-page/)
   })
 
   test("the CRM copy is complete in both languages and holds no prices", () => {
     for (const lang of locales) {
       const d = homeCopy(lang).dashboard
-      expect(Object.keys(d.lists.items)).toHaveLength(7)
+      expect(Object.keys(d.lists.items)).toHaveLength(9)
+      expect(Object.keys(d.nav)).toHaveLength(8)
       expect(Object.keys(d.pipeline.statuses)).toEqual(CRM_PIPELINE.map((step) => step.status))
       expect(Object.keys(d.types.items)).toEqual(CRM_TYPES.map((item) => item.type))
       expect(d.contacts.showing).toContain("{n}")

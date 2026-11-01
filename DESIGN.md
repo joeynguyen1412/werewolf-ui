@@ -584,6 +584,19 @@ Pending review (Joey asked for it 2026-10-20). Every app screen with a Sidebar u
 
 Layer order stays page, surface, raised (5.1): the canvas and the Sidebar are page, the inset is surface, cards on it are surface with a border. Related metrics share one bordered frame divided by `border-s` or `border-t` instead of a row of small Cards (rule 11). Marketing pages (9.6), auth screens without navigation (9.5) and the docs site are out of scope.
 
+#### App screens drawn on the site
+
+Joey's design language for screens the site draws as pictures (the homepage CRM scene, Pro showcase screens), confirmed 2026-11-01 against the first CRM comparison screen. Check new screens against it before showing them.
+
+| Part | How |
+| --- | --- |
+| Canvas | `bg-background-sunken`. The app rail and any second column (for example a contact list with its sections) are `<Sidebar inset>` on the canvas, forced visible (`flex`) because the picture is always desktop sized. Keep secondary columns whole: every list and section the real app would have |
+| Page | One `<SidebarInset>` floating on the canvas: `m-sm ms-0 rounded-page border border-border bg-background-page p-2xl`, no shadow. Sections inside are `gap-xl` |
+| Header | A top row (Breadcrumb, a `sm` search Input, a ghost icon Button), then the title row: `text-heading-2`, a count Badge, `md` actions with one solid primary |
+| Metrics | One bordered frame divided by `border-s`, cells `px-xl py-lg` (DataTrend). Never a row of small metric Cards |
+| Cards | `rounded-container border border-border bg-background-page`, no shadow, padded `px-lg py-md` (rules 7, 9). Title `text-sm font-medium` |
+| Color | Tokens only. Chart fills `bg-chart-*`; in tables only status and type carry color (Badge) |
+
 ### 9.5 Focus layout
 
 Pending review (Joey asked for the page shells, 2026-10-27). One task with no navigation: sign in, sign up, verify a code, accept an invite. The `focus` shell of a screen recipe (`components/screen-recipe.schema.json`). No new tokens.

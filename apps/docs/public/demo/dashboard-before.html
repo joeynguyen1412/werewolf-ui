@@ -114,6 +114,8 @@ td{padding:7px 14px;border-bottom:1px solid var(--line)}
   <div class="li"><span class="sw" style="background:#18b7c9"></span>[Sample] New Leads</div>
   <h3>My Segments</h3>
   <div class="li"><span class="sw" style="background:#f5a524"></span>Key Accounts Q4</div>
+  <h3>All Tags</h3>
+  <div class="li"># CEO</div>
 </aside>
 <main class="main">
   <header class="top">
@@ -152,7 +154,7 @@ td{padding:7px 14px;border-bottom:1px solid var(--line)}
 <script>
 var rail=['Today','Contacts','Workflows','Messages','Activities','Deals','Reports'];
 document.getElementById('rail').innerHTML='<div class="logo">K</div>'+rail.map(function(n){return '<a class="'+(n==='Contacts'?'on':'')+'"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>'+n+'</a>'}).join('');
-var views=['All Contacts','People','Companies','Marked Important','Recently Viewed','Recently Added','Stay in touch'];
+var views=['All Contacts','People','Companies','Marked Important','Recently Viewed','Recently Added','Recently Contacted','Stay in touch','Removed Contacts'];
 document.getElementById('views').innerHTML=views.map(function(v){return '<div class="li '+(v==='Recently Viewed'?'on':'')+'"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>'+v+'</div>'}).join('');
 
 var kpis=[['Total contacts',30,'#eeebff','#3a2fd1'],['Customers',12,'#dcf5ea','#12a36b'],['In proposal',5,'#fdf0d5','#c77d0a'],['Unassigned',9,'#fde4e8','#d6455d']];
