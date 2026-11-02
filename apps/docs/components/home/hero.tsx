@@ -83,7 +83,7 @@ export function Hero({
           data-slot="hero-content"
           className={cn(
             "relative mx-auto flex w-full max-w-4xl flex-col items-center gap-xl px-lg pt-4xl text-center md:px-2xl",
-            "my-auto pb-2xl md:pb-4xl pin:my-0 pin:pb-xl",
+            "my-auto pb-2xl md:pb-4xl pin:my-0 pin:pb-xl still:my-0 still:pb-xl",
           )}
         >
           <h1 id="hero-title" style={step(0)} className={cn("font-display text-display-1 text-balance", LOAD_REVEAL_ITEM)}>

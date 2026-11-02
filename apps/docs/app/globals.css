@@ -204,6 +204,9 @@ html[data-theme-dragging] *::after {
    and the comparison are pinned and the six dashboard blocks fly between them as the page scrolls. Everywhere else
    the same markup is plain sections, one after another. `pin:` styles only the pinned version. */
 @custom-variant pin (@media (width >= 64rem) and (height >= 40rem) and (prefers-reduced-motion: no-preference));
+/* The same screen with reduced motion (Joey, 2026-11-02): the six blocks stay in the hero as a still fan, and setup is
+   only the prompt, so nothing moves and nothing is shown twice. */
+@custom-variant still (@media (width >= 64rem) and (height >= 40rem) and (prefers-reduced-motion: reduce));
 
 /* Smooth scrolling on the homepage. The class names are the scroll library's own; it adds them to <html>. */
 html.lenis,

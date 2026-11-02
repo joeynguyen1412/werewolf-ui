@@ -126,6 +126,40 @@ function HeroCards({ lang, copy }: { lang: Lang; copy: HomeCopy["dashboard"] }) 
   )
 }
 
+/**
+ * The fan without motion, for wide and tall screens that ask for reduced motion: the same six cards on the same arc
+ * as the pinned scene's first frame, placed by CSS, so the hero shows the product with nothing moving.
+ */
+function HeroStillFan({ lang, copy }: { lang: Lang; copy: HomeCopy["dashboard"] }) {
+  const radius = 175 // in cqw: the pinned fan's radius is 1.75 times the zone's width
+  const top = Math.cos(((FAN_ANGLE / 2) * Math.PI) / 180)
+  return (
+    <div
+      data-slot="hero-fan-still"
+      aria-hidden="true"
+      inert
+      className="@container relative hidden min-h-80 flex-1 still:block"
+    >
+      {DASHBOARD_BLOCKS.map((id, index) => {
+        const angle = (index - (DASHBOARD_BLOCKS.length - 1) / 2) * FAN_ANGLE
+        const rad = (angle * Math.PI) / 180
+        return (
+          <div
+            key={id}
+            className="absolute top-(--spacing-2xl) left-1/2 aspect-10/7 w-[clamp(180px,20cqw,300px)] rounded-container shadow-med"
+            style={{
+              rotate: `${Number(angle.toFixed(3))}deg`,
+              translate: `calc(-50% + ${(radius * Math.sin(rad)).toFixed(3)}cqw) ${(radius * (top - Math.cos(rad))).toFixed(3)}cqw`,
+            }}
+          >
+            <DashboardBlock id={id} lang={lang} copy={copy} />
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 function usePinned() {
   return React.useSyncExternalStore(
     (onChange) => {
@@ -492,6 +526,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                 <>
                   <div ref={fanZone} aria-hidden="true" className="hidden min-h-0 flex-1 pin:block" />
                   <HeroCards lang={lang} copy={d} />
+                  <HeroStillFan lang={lang} copy={d} />
                 </>
               }
             />
@@ -500,8 +535,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
           {/* Pinned, this layer sits on the hero. The section and the full-height grid let the pointer through
               (a child keeps the default and would still cover the actions). Only the prompt takes clicks. */}
           <section aria-labelledby="setup" className="pin:pointer-events-none pin:absolute pin:inset-0">
-            <div className="mx-auto grid w-full max-w-6xl gap-2xl px-md pt-5xl pb-4xl md:px-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3xl pin:pointer-events-none pin:h-full pin:py-xl">
-              <div ref={setupText} className="flex min-w-0 flex-col justify-center pin:pointer-events-auto pin:will-change-transform">
+            <div className="mx-auto grid w-full max-w-6xl gap-2xl px-md pt-5xl pb-4xl md:px-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3xl pin:pointer-events-none pin:h-full pin:py-xl still:grid-cols-1">
+              <div ref={setupText} className="flex min-w-0 flex-col justify-center pin:pointer-events-auto pin:will-change-transform still:max-w-2xl">
                 <Reveal stagger className="flex flex-col gap-lg">
                   <h2 id="setup" {...revealItem(0)} className="font-display text-display-2 text-pretty">
                     {copy.setup.title}
@@ -528,6 +563,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                   "md:[grid-template-areas:'stats_stats''pipeline_types''contacts_contacts''owners_followups']",
                   "md:[grid-template-rows:minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1.9fr)_minmax(0,1.3fr)] md:h-[46rem]",
                   "pin:h-full pin:max-h-[52rem] pin:self-center",
+                  // With reduced motion the blocks stay in the hero (HeroStillFan), so setup is only the prompt.
+                  "still:hidden",
                 )}
               >
                 {DASHBOARD_BLOCKS.map((id, index) => (
