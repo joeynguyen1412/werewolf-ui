@@ -209,7 +209,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
    ```
    If your tool already put you in a worktree it manages (for example under `.claude/worktrees/`), stay there. Never copy untracked folders (`.claude/`, `node_modules/`, build output) from another checkout into yours; `npm ci` installs what you need.
    Do not touch other agents' worktrees.
-3. Branch names: `feat/...`, `docs/...`, `chore/...`, `fix/...` (as used so far: `feat/theme-generator`, `docs/color-rules`).
+3. Branch names are `<type>/<topic>`: the type is `feat`, `fix`, `docs` or `chore` (the commit type of the main change), the topic a few kebab-case words that say what changes, for example `feat/theme-generator`, `docs/color-rules`, `feat/button-loading-crossfade`. Never push a branch under a name a tool made up (an agent or session prefix, random words, an id or a hash). If your tool created the branch, rename it with `git branch -m <type>/<topic>` before the first push (Joey, 2026-11-02).
 4. Commit messages: Conventional Commits with a scope where it helps, for example `feat(tokens): ...`, `docs(color): ...`, `chore(tokens): ...`.
 5. Joey approves before every push (Joey, 2026-11-01: a push runs the pre-push hook and takes a long time). Work and commit locally, then show Joey the result (screenshots for UI) and wait. Push and open or update the PR only after he says it is final. This holds for follow-up commits on an open PR too.
    Open a draft PR. In the body say what changed, which tests ran with the pass count, what is still open, and "Do not merge before Chief of Staff review". Say if the PR is stacked on another branch.

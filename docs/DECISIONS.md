@@ -1711,3 +1711,7 @@ Joey asked to apply what a public agent skill for product illustration teaches t
 - The width moves on the same clock, with CSS only, so Button stays a Server Component. One shared grid cell is always as wide as the longer label, so the cell is instead the idle label's box plus an invisible measure of the loading label (a copy of the `loadingText` string; children are never copied), each running its width between 0 and its content with `interpolate-size: allow-keywords`. The button and its neighbours slide to the new width. Under reduced motion, and in browsers without `interpolate-size`, the width changes in one step and the labels still cross-fade.
 - The loading spinner stays mounted with its label and holds its angle (`animation-play-state: paused`) while idle, so it turns from its first visible frame and does not snap back while fading out.
 - Unchanged: loading without `loadingText` (spinner in place of the leading icon, or over the transparent label), icon-only buttons and `asChild`. No new token.
+
+## 2026-11-02: branch names say what changes (Joey)
+
+- Every pushed branch is named `<type>/<topic>` (`feat`, `fix`, `docs` or `chore`, then a few kebab-case words for the change). Names a tool makes up (agent or session prefixes, random words, ids, hashes) are renamed before the first push. Rule in AGENTS.md, Workflow step 3.
