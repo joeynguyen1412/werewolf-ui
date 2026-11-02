@@ -92,7 +92,8 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
             <div className="flex flex-col items-start gap-lg">
               <Link
                 href={localePath(lang, "/")}
-                className="flex items-center gap-sm rounded-element font-mono text-sm text-text-primary outline-hidden focus-visible:focus-ring"
+                // 32px tall: the ::before reaches size-target-min on touch (44px), like Button.
+                className="relative flex items-center gap-sm rounded-element font-mono text-sm text-text-primary outline-hidden focus-visible:focus-ring before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2"
               >
                 <LogoMark className="size-8" />
                 {dict.site.name}

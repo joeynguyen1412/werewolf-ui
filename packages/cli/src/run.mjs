@@ -9,6 +9,7 @@ import { tokensBuild } from './commands/tokens-build.mjs';
 import { lint } from './commands/lint.mjs';
 import { mcp } from './commands/mcp.mjs';
 import { docs } from './commands/docs.mjs';
+import { check } from './commands/check.mjs';
 import { login, logout } from './commands/login.mjs';
 import { checkCancellation } from '../../core/src/project-files.mjs';
 import { writeOutput } from './output.mjs';
@@ -55,6 +56,12 @@ const COMMAND_HELP = {
     'npx werewolf-ui tokens build [--platform web|ios|android] --out <relative-directory>',
     '  [--cwd <path>] [--overwrite <artifact-path>] [--yes] [--json]',
     'Tokens build exports selected artifacts and JSON without changing the seed. Default: web.',
+  ],
+  check: [
+    'npx werewolf-ui check <url...> [--cwd <path>] [--yes] [--json]',
+    'Check opens up to five pages of your running app at 1440px and 390px, dark and light, saves full-page',
+    'screenshots to a temporary folder and reports findings static lint cannot see. Exit 1 when any finding fires.',
+    'It needs playwright-core and a Chromium browser in the app, or CHROME_PATH. Nothing in the app is written.',
   ],
   docs: [
     'npx werewolf-ui docs [component] [--yes] [--json]',
@@ -107,6 +114,15 @@ function parseArguments(argv) {
       options.cwd = value;
       continue;
     }
+    if (command === 'check') {
+      if (!flag.startsWith('-')) { options.paths.push(flag); continue; }
+      if (flag !== '--cwd' || seen.has(flag)) throw argumentError(`Unknown or repeated check option: ${flag}. ${help}`);
+      seen.add(flag);
+      const value = args[++index];
+      if (!value || value.startsWith('-')) throw argumentError('--cwd requires one directory.');
+      options.cwd = value;
+      continue;
+    }
     if (command === 'docs') {
       if (flag.startsWith('-')) throw argumentError(`Unknown docs option: ${flag}. ${help}`);
       if (options.name !== undefined) throw argumentError(`Choose at most one component: npx werewolf-ui docs ${options.name}.`);
@@ -139,6 +155,7 @@ function parseArguments(argv) {
     else options.overrides[OPTIONS[flag]] = value;
   }
   if (options.agent) options.agent = parseAgentIds(options.agent);
+  if (command === 'check' && !options.paths.length) throw argumentError('Choose one or more pages: npx werewolf-ui check http://localhost:3000/.');
   if (command === 'add' && !options.names.length) throw argumentError('Choose one or more components: npx werewolf-ui add button input.');
   if (command === 'theme' && !Object.keys(options.choices).length) throw argumentError('Choose at least one theme option: npx werewolf-ui theme --accent "<hex>".');
   return options;
@@ -171,6 +188,8 @@ async function dispatch(options, io) {
   if (options.command === 'docs') return docs({ core: await loadCore(), name: options.name, json: options.json }, io);
   if (options.command === 'login') return login({ target: options.target, cwd: options.cwd, json: options.json }, io);
   if (options.command === 'logout') return logout({ target: options.target }, io);
+  // Check reads no project files and writes only to a temporary folder; the directory only locates the browser library.
+  if (options.command === 'check') return check({ urls: options.paths, projectRoot: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.') }, io);
   if (options.command === 'mcp') return mcp({ core: await loadCore(), projectRoot: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.') }, io);
   // Lint installs nothing, so it does not need a lockfile or package-manager choice.
   const project = await detectProject({ cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), overrides: options.overrides,
@@ -195,9 +214,13 @@ export async function runCli(argv, io = {}) {
     const data = await dispatch(options, io);
     if (command === 'mcp') return { exitCode: data.exitCode, streaming: true };
     result = { schemaVersion: 1, command, ok: true, data, diagnostics: [] };
-    if (command === 'lint' || command === 'docs') {
+    if (command === 'lint' || command === 'docs' || command === 'check') {
       result.diagnostics = result.data.diagnostics;
       delete result.data.diagnostics;
+    }
+    if (command === 'check') {
+      exitCode = result.diagnostics.length ? 1 : 0;
+      result.ok = exitCode === 0;
     }
     if (command === 'lint') {
       exitCode = result.diagnostics.some(item => item.severity === 'error' || item.code === 'WW_TRUNCATED') ? 1 : 0;

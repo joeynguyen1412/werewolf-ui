@@ -338,6 +338,8 @@ export function ProScreens({
                     // A box of two lines: radius-container keeps finite corners when the pill preset makes radius-element round
                     // (DESIGN.md 8).
                     "relative flex shrink-0 flex-col items-start gap-2xs rounded-container px-md py-sm text-start outline-hidden",
+                    // 40px tall on a phone: the ::before reaches size-target-min (44px on touch) without changing the look.
+                    "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
                     "transition-control duration-fast ease-standard focus-visible:focus-ring",
                     current ? "bg-background-raised shadow-low" : "hover:overlay-hover",
                   )}

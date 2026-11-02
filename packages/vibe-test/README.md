@@ -19,6 +19,7 @@ Round 2 added a Tailwind class mode (`src/classes.mjs`). The agent knows Tailwin
 | `class-current` | Current names: utility + token name (`text-text-primary`, `bg-background-surface`, `border-border-control`) |
 | `class-short` | Hypothetical short aliases with the doubled word dropped (`text-primary`, `bg-surface`, `border-control`, `border-default`), same values. A name keeps its long form where the short one would collide (`bg-background-red`, since `bg-red` is the solid) |
 | `class-current-rules` | `class-current` plus the two pairing rules in `prompts/pairing-rules.class.md` (danger fill uses its on-danger classes, controls use `border-border-control`), with a JSX example. Same classes |
+| `class-current-skill` | `class-current` plus the whole design skill as users install it (`skills/werewolf-design/SKILL.md`, front matter removed). Same classes, so a gap pins on the skill. The agents build static HTML, so the skill's React component rules count only through their classes. A test checks that every class in the skill's Do examples produces CSS |
 
 Each variant gets its own theme file (`<out>/classes/<id>.css`) and `score` asks the real Tailwind compiler whether each class produces CSS, the same check `apps/docs/test/registry-classes.test.ts` runs. `src/class-score.mjs` counts per answer (unique classes): invalid classes, numeric or arbitrary spacing (`p-4`, `gap-2`, `p-[13px]`, same rule as the registry test), other arbitrary values, arbitrary colors (`bg-[#111]`), default palette classes (`bg-red-500`), colors in style attributes, and text on a solid fill (`bg-<hue>`, `bg-accent`, `bg-danger`) whose nearest text color class is not that solid's own `on-*` class.
 
@@ -54,6 +55,12 @@ node packages/vibe-test/src/cli.mjs kits --out packages/vibe-test/runs/r1
 node packages/vibe-test/src/cli.mjs score --out packages/vibe-test/runs/r1
 node packages/vibe-test/src/cli.mjs judge --out packages/vibe-test/runs/r1   # writes judges/*.packet.md
 node packages/vibe-test/src/cli.mjs report --out packages/vibe-test/runs/r1
+```
+
+With and without the design skill, the same prompts and classes (not run yet; needs an API key):
+
+```bash
+node packages/vibe-test/src/cli.mjs all --out packages/vibe-test/runs/skill --kind class --variants class-current,class-current-skill --judges 3
 ```
 
 Options: `--seed <path>` (default `tokens/fixtures/seed.violet.json`), `--mode dark|light`, `--judges 3`, `--kind token|class|all` (default all), `--prompts p01-alerts,p03-button`, `--variants baseline,class-current`, `--concurrency 4`. Steps skip answers and judge calls that already exist, so a round can resume. Smoke test: `node src/cli.mjs all --out runs/smoke --prompts p03-button --variants baseline,bg-ordinal,class-current,class-short --judges 1`.

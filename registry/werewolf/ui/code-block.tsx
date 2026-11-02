@@ -329,13 +329,13 @@ function CodeBlock({
           onClick={copy}
           className="data-copied:[&_svg]:text-text-success data-copy-failed:[&_svg]:text-text-danger"
         >
-          {copied ? (
-            <IconCheck size={16} aria-hidden="true" />
-          ) : failed ? (
-            <IconAlertCircle size={16} aria-hidden="true" />
-          ) : (
-            <IconCopy size={16} aria-hidden="true" />
-          )}
+          {/* All three marks stay mounted in one cell and cross-fade, so the old one leaves as the new one arrives
+              instead of swapping in one frame (DESIGN.md 11, text and marks change in place). */}
+          <span aria-hidden="true" className="grid *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard">
+            <IconCopy size={16} className={cn(copyState !== "idle" && "opacity-0")} />
+            <IconCheck size={16} className={cn(!copied && "opacity-0")} />
+            <IconAlertCircle size={16} className={cn(!failed && "opacity-0")} />
+          </span>
         </Button>
       )}
     </>

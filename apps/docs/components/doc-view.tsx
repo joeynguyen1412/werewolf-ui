@@ -2,6 +2,7 @@ import * as React from "react"
 import Link from "next/link"
 import { IconSettings, IconHome, IconHomeFilled } from "@tabler/icons-react"
 import { CodeBlock } from "@/components/code-block"
+import { RulePair } from "@/components/rule-pairs"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Token } from "@/registry/werewolf/ui/token"
@@ -129,6 +130,11 @@ const panelClassName =
 
 function Demo({ id, text }: { id: DemoId; text: string }) {
   switch (id) {
+    case "rule-gaps":
+    case "rule-nesting":
+    case "rule-metrics":
+    case "rule-ring":
+      return <RulePair id={id} text={text} />
     case "typefaces":
       return (
         <div className={panelClassName}>

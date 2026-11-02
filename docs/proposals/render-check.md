@@ -1,0 +1,53 @@
+# Render check
+
+Status: Joey chose all three options on 2026-11-02. The docs script, `npx werewolf-ui check` and the MCP `check_page` tool share `packages/cli/src/render-check.mjs`; the command and the tool ship with the next release. Checked against `main` at `8900907` (2026-11-02).
+
+Question: static lint reads source. Some faults only show once a page is drawn: a control too small to hit on a phone, text that a reveal never shows, a heading inside a picture of a screen, two edges a hair apart. Should Werewolf check the rendered page too, and where should that check live?
+
+## What is true today
+
+- `npx werewolf-ui lint` and the MCP `lint` tool read source files only. They can't see layout, computed sizes or what is on screen.
+- The design skill now asks agents to review from screenshots (desktop and 390px, both themes, reduced motion) and to end with a hand-over note that says what was not checked. Nothing in the product takes those screenshots or reads them.
+- The docs site has two Playwright scripts for its own checks (`apps/docs/scripts/check-component-previews.mjs`, `foundation-evidence.mjs`). They are not shipped.
+- The MCP server has exactly five tools. A sixth is a decision for Joey.
+
+## The prototype
+
+`apps/docs/scripts/render-check.mjs` (`npm run check:render -w @werewolf-ui/docs -- <url> ...`) opens each URL in Chromium at 1440px with a mouse and at 390px with touch, in dark and light, scrolls through once so content that reveals on scroll gets its chance, and returns to the top. It writes a full-page screenshot per run and `report.json`, and prints named findings. Exit 1 when any finding fires. Start the docs first (`npm run dev`); `CHROME_PATH` points at another Chromium build when Playwright's own is missing.
+
+| Finding | What it means | Rule |
+| --- | --- | --- |
+| `overflow` | The page scrolls sideways | DESIGN.md 9 |
+| `small-target` | A control's hit area, its box or a `::before` that extends it, is under `size-target-min` (24px with a mouse, 44px on touch). Inputs and links inside text are skipped | DESIGN.md 9 |
+| `heading-in-picture` | A heading inside a region that is both inert and hidden from screen readers, a picture of a screen. Its title belongs in a paragraph, out of the page outline | Page outline |
+| `hidden-text` | A heading or paragraph that is laid out but fully transparent once the page has settled | Skill rule 18 |
+| `near-tangent` | Two framed boxes stacked in one column whose left or right edges are 1 to 3px apart | Skill rule 26 |
+| `page-error` | An uncaught error while loading | |
+
+A clean report means none of these checks fired, not that the page is right. The screenshots are the point: they are what the skill's fresh-eye review looks at.
+
+## First results (docs site, 2026-11-02)
+
+Run on the homepage, Installation, Design skill, Button and Table pages. Three real faults, all fixed in the same branch:
+
+- The header logo link was 20px tall: under the 24px mouse target and the 44px touch target.
+- The footer logo link was 32px tall on touch.
+- The four Pro screen tabs on the homepage were 40px tall on a phone.
+
+All three now extend their hit area with the same `::before` Button uses. One finding stands and is intentional: on a desktop the pinned homepage scene keeps the comparison heading inert until the scroll reaches it, so the check reads it as a picture.
+
+False positives removed while building it, so they don't come back: skip links (visually hidden on purpose), a modal's inert background (inert but not hidden from screen readers) and content caught before the page hydrated (the check waits 2.5s before scrolling).
+
+## Options
+
+1. **Keep it a docs script.** Run it by hand before a homepage or docs change. No cost to users; nothing ships.
+2. **`npx werewolf-ui check <url>` in the CLI.** Same checks against the user's running app. Playwright would be an optional peer dependency the command asks to install, so `init`, `add`, `theme` and `lint` keep their current install size. Needs `docs/cli.md`, a `WW_*` code for a missing browser, and Windows coverage in the consumer matrix.
+3. **A sixth MCP tool, `check_page`.** Agents could screenshot and check their own work without a person. Breaks the five-tool rule, so it is Joey's call; it would reuse option 2's code.
+
+Recommendation: option 1 now, option 2 after the alpha has users who ask for it, option 3 only if agents keep skipping the review step with option 2 available.
+
+## Limits
+
+- Heuristics, not proof. `near-tangent` looks only at framed siblings in one column; `small-target` trusts the `::before` size and ignores spacing that WCAG 2.5.8 also accepts.
+- One frame per view. Motion faults (a swap in one frame, a jump at the end) need several frames per transition; that is a later step.
+- Contrast is checked at build time by the theme generator, so the render check leaves it out.

@@ -13,6 +13,7 @@
     "build": "next build",
     "start": "next start --port 3100",
     "typecheck": "tsc --noEmit",
+    "check:render": "node scripts/render-check.mjs",
     "test": "vitest run"
   },
   "devDependencies": {

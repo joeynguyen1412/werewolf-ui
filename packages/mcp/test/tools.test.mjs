@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCore } from '../../core/src/index.mjs';
 import { toolHandlers } from '../src/server.mjs';
+import { fakeChromium } from '../../cli/test/helpers/fake-browser.mjs';
 
 const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
 
-test('handlers expose exactly five core tools and report missing components', async () => {
+test('handlers expose the five core tools and the page check, and report missing components', async () => {
   const handlers = toolHandlers({ core, projectRoot: process.cwd() });
-  assert.deepEqual(Object.keys(handlers).sort(), ['generate_theme', 'get_component', 'lint', 'list_components', 'search']);
+  assert.deepEqual(Object.keys(handlers).sort(), ['check_page', 'generate_theme', 'get_component', 'lint', 'list_components', 'search']);
   const found = await handlers.get_component({ name: 'button' });
   assert.equal(found.structuredContent.data.spec.name, 'button');
   const missing = await handlers.get_component({ name: 'not-a-component' });
@@ -38,6 +39,11 @@ const invalidCases = [
   ['lint', { files: [{ path: 'a.tsx', content: 'é'.repeat(524289) }] }, 'WW_LIMIT'],
   ['lint', { files: [{ path: 'a.tsx', content: '' }, { path: 'a.tsx', content: '' }] }, 'WW_ARGUMENT'],
   ['lint', { files: [], rules: ['WW_NOT_A_RULE'] }, 'WW_ARGUMENT'],
+  ['check_page', {}, 'WW_ARGUMENT'],
+  ['check_page', { url: 'http://localhost:3000/', width: 390 }, 'WW_ARGUMENT'],
+  ['check_page', { url: 'localhost:3000' }, 'WW_URL'],
+  ['check_page', { url: 'https://example.com/' }, 'WW_URL'],
+  ['check_page', { url: 'http://169.254.169.254/latest/meta-data' }, 'WW_URL'],
 ];
 for (const [index, [name, args, code]] of invalidCases.entries()) {
   test(`${name} invalid case ${index} returns ${code}`, async () => {
@@ -135,4 +141,26 @@ test('rule filtering preserves core data', async () => {
   const result = await handlers.lint({ files, rules: ['WW_SPACING'] });
   assert.deepEqual(result.structuredContent.data, await core.lint({ files, options: { rules: ['WW_SPACING'] } }));
   assert.ok(result.structuredContent.data.diagnostics.every(d => d.code === 'WW_SPACING'));
+});
+
+test('check_page returns screenshot paths and findings for a page on this computer', async () => {
+  const chromium = fakeChromium({ findings: [{ name: 'overflow', where: 'page', note: '420px wide in a 390px window' }] });
+  const check = toolHandlers({ core, projectRoot: process.cwd(), browser: { chromium, env: {} } }).check_page;
+  const result = await check({ url: 'http://localhost:3000/settings' });
+  assert.equal(result.structuredContent.ok, true, JSON.stringify(result));
+  const { screenshotsDir, pages } = result.structuredContent.data;
+  assert.equal(pages.length, 4);
+  assert.deepEqual(pages.map(p => [p.view, p.theme]), [['desktop', 'dark'], ['desktop', 'light'], ['phone', 'dark'], ['phone', 'light']]);
+  for (const page of pages) {
+    assert.ok(page.screenshot.startsWith(screenshotsDir));
+    assert.deepEqual(page.findings, [{ name: 'overflow', where: 'page', note: '420px wide in a 390px window' }]);
+  }
+  assert.deepEqual(chromium.calls.gotos, Array(4).fill('http://localhost:3000/settings'));
+
+  const down = await toolHandlers({ core, projectRoot: process.cwd(), browser: { chromium: fakeChromium({ failGoto: true }), env: {} } })
+    .check_page({ url: 'http://localhost:3999/' });
+  assert.equal(down.structuredContent.diagnostics[0].code, 'WW_PAGE');
+  const noBrowser = await toolHandlers({ core, projectRoot: process.cwd(), browser: { chromium: fakeChromium({ failLaunch: true }), env: {} } })
+    .check_page({ url: 'http://localhost:3000/' });
+  assert.equal(noBrowser.structuredContent.diagnostics[0].code, 'WW_BROWSER');
 });

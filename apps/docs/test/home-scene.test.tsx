@@ -38,6 +38,37 @@ describe("home scene", () => {
     expect(html).toMatch(/aria-hidden="true" inert="" data-slot="setup-bento"/)
   })
 
+  test("the dashboard blocks are pictures of an app: no heading inside them joins the page outline", () => {
+    for (const lang of locales) {
+      const c = homeCopy(lang).dashboard
+      for (const id of DASHBOARD_BLOCKS) {
+        expect(renderToStaticMarkup(<DashboardBlock id={id} lang={lang} copy={c} />), `${lang} ${id}`).not.toMatch(/<h[1-6][\s>]/)
+      }
+    }
+  })
+
+  test("reduced motion on a wide screen: the six blocks stay in the hero as a still fan and in the setup bento", () => {
+    const html = scene()
+    const fan = html.match(/<div data-slot="hero-fan-still" aria-hidden="true" inert="" class="([^"]*)">/)!
+    for (const cls of ["hidden", "still:block", "flex-1"]) expect(fan[1].split(" ")).toContain(cls)
+    const cards = html.slice(fan.index!, html.indexOf('id="setup"'))
+    expect([...cards.matchAll(/data-block="([a-z]+)"/g)].map((m) => m[1])).toEqual([...DASHBOARD_BLOCKS])
+    // Placed once by CSS, on the pinned fan's arc: the middle two lean by half a step, the outer ones by two and a half.
+    const angles = [...cards.matchAll(/rotate:(-?[\d.]+)deg/g)].map((m) => Number(m[1]))
+    expect(angles).toEqual([-12, -7.2, -2.4, 2.4, 7.2, 12])
+    // The cards themselves never move: no transition or animation on the placed wrappers.
+    const placed = [...cards.matchAll(/<div class="(absolute top-\(--spacing-2xl\)[^"]*)" style="rotate/g)].map((m) => m[1])
+    expect(placed).toHaveLength(6)
+    for (const cls of placed) expect(cls).not.toMatch(/transition|animate-|starting:/)
+    // Setup keeps its bento beside the prompt (Joey): nothing hides it under reduced motion.
+    expect(html).not.toContain("still:hidden")
+    expect(html).toMatch(/data-slot="setup-bento" class="[^"]*md:grid/)
+    const css = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8")
+    expect(css).toContain(
+      "@custom-variant still (@media (width >= 64rem) and (height >= 40rem) and (prefers-reduced-motion: reduce));",
+    )
+  })
+
   test("the pinned parts are styled only under the pin variant, so the plain sections need no script", () => {
     const html = scene()
     expect(html).toContain("pin:sticky")
@@ -55,7 +86,7 @@ describe("home scene", () => {
     const html = scene()
     const row = html.match(/<div data-slot="hero-cards" aria-hidden="true" tabindex="-1" class="([^"]*)">/)!
     for (const cls of ["snap-x", "overflow-x-auto", "md:hidden"]) expect(row[1]).toContain(cls)
-    const cards = html.slice(row.index!, html.indexOf('id="setup"'))
+    const cards = html.slice(row.index!, html.indexOf('data-slot="hero-fan-still"'))
     expect([...cards.matchAll(/data-block="([a-z]+)"/g)].map((m) => m[1])).toEqual([...DASHBOARD_BLOCKS])
     expect(cards.match(/<div inert="" class="[^"]*snap-center/g)).toHaveLength(6)
     expect(html).toMatch(/data-slot="setup-bento" class="hidden [^"]*md:grid/)

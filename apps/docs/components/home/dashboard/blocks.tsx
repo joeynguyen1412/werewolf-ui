@@ -105,7 +105,8 @@ function Block({
       )}
     >
       <div className="flex min-w-0 items-center justify-between gap-sm">
-        <h3 className="truncate text-sm font-medium text-text-primary">{title}</h3>
+        {/* A picture of an app, not part of the page: its title is no heading, so the page outline stays the page's. */}
+        <p className="truncate text-sm font-medium text-text-primary">{title}</p>
         {aside}
       </div>
       {children}

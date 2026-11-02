@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { scoreClassAnswer, summarizeClass, classWords, markup, NUMERIC_SPACING } from '../src/class-score.mjs';
-import { colorSuffixes, classList, themeCss, solidPairs, textColorClasses, writeClassVariants, CLASS_SKIP_PROMPTS, CLASS_VARIANTS } from '../src/classes.mjs';
+import { colorSuffixes, classList, themeCss, solidPairs, textColorClasses, writeClassVariants, skillText, CLASS_SKIP_PROMPTS, CLASS_VARIANTS } from '../src/classes.mjs';
 import { classAgentMessages, PROMPTS } from '../src/kits.mjs';
 import { classChecker } from '../src/tailwind-check.mjs';
 import { baseTokens } from '../src/kits.mjs';
@@ -137,6 +137,33 @@ test('class-current-rules: same classes as class-current, the rules text verbati
     ...[...text.matchAll(/className="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/))])];
   assert.ok(used.includes('aria-invalid:border-border-danger') && used.includes('[&_svg]:text-icon-on-danger'));
   assert.deepEqual(used.filter((c) => !valid(c)), []);
+});
+
+test('class-current-skill: same classes as class-current, the shipped skill verbatim without front matter', () => {
+  const cur = theme.variants['class-current']; const skill = theme.variants['class-current-skill'];
+  assert.deepEqual(skill.list, cur.list);
+  const text = CLASS_VARIANTS['class-current-skill'].rules;
+  assert.equal(text, skillText());
+  assert.ok(text.startsWith('# Werewolf design rules'));
+  assert.ok(text.includes('## The one idea') && text.includes('## Hand the work over'));
+});
+
+test('every class in the skill\'s Do examples produces CSS', async () => {
+  const valid = await classChecker(theme.variants['class-current'].cssPath);
+  const blocks = [...skillText().matchAll(/```tsx\n([\s\S]*?)```/g)].map((m) => m[1]);
+  const classes = new Set();
+  for (const block of blocks) {
+    // Only the lines under "// Do" until the next "// Avoid": the avoid lines are wrong on purpose.
+    let doing = !/\/\/ (Do|Avoid)/.test(block);
+    for (const line of block.split('\n')) {
+      if (/^\s*\/\/ Do/.test(line)) { doing = true; continue; }
+      if (/^\s*\/\/ Avoid/.test(line)) { doing = false; continue; }
+      if (!doing) continue;
+      for (const m of line.matchAll(/className="([^"]*)"/g)) for (const c of m[1].split(/\s+/)) if (c) classes.add(c);
+    }
+  }
+  assert.ok(classes.size > 40, `found ${classes.size} classes`);
+  assert.deepEqual([...classes].filter((c) => !valid(c)).sort(), []);
 });
 
 test('class pairing counts: danger fill with its on-danger classes, control borders, text colors as borders', () => {

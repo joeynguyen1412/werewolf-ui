@@ -12,6 +12,7 @@ export function managedInstructions() {
     '## Werewolf',
     '',
     'Follow .agents/skills/werewolf-design/SKILL.md for Werewolf composition rules.',
+    'End every UI change with the hand-over note from that file, and always say what you did not check.',
     'Component specs are draft. Check their props and accessibility contracts before use.',
     'Run npx werewolf-ui init to initialize tokens and agent rules.',
     'Run npx werewolf-ui --help to check the commands supported by this package.',
