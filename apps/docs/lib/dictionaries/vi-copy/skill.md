@@ -485,3 +485,46 @@ Hai cạnh cách nhau 1 đến 3px trông như lỗi: một card dừng hụt c�
 - Không viền ring hay quầng sáng để chỉ vào card nổi bật: ring nghĩa là focus hoặc ô được chọn (luật 24).
 - Không lấp lánh, đũa phép, màu tím hay gradient để nói "AI" (luật 25).
 - Không có cạnh cách nhau 1 đến 3px: chúng thẳng hàng hoặc cách ít nhất `gap-sm` (luật 26).
+
+## Thấy gì, sửa gì
+
+| Bạn thấy | Bạn làm |
+| --- | --- |
+| Một hàng Card nhỏ cho các con số liên quan | Một khung có viền, chia bằng `border-s` hoặc `border-t` (luật 22) |
+| Card nằm trong Card | Khoảng cách, một đường chia `border-t border-border` hoặc một khối sunken (luật 11) |
+| Mọi khoảng cách bằng nhau | Khoảng cách trong nhỏ hơn khoảng cách bao ngoài một bậc (luật 6) |
+| Spinner ở chỗ nội dung vừa có | Giữ nội dung trên màn hình, đánh dấu `pending` trong một transition (luật 18) |
+| Menu, sheet hay dialog hiện ra hoặc biến mất trong một khung hình | Vào bằng `ease-enter`, ra bằng `data-[state=closed]:animate-exit-*` (luật 14) |
+| Mã hex, `opacity-60`, alpha `/60` hoặc `tracking-*` | Class token. Nếu không token nào hợp, dừng lại và nêu tên token còn thiếu (luật 3 và 20) |
+| `font-bold` hoặc Title Case | `font-medium` hoặc vai trò heading, viết hoa chữ đầu câu (luật 2 và 4) |
+| `border` và `shadow-*` trên cùng một lớp | `ring-1 ring-border` cùng shadow (luật 9) |
+| Input `md` cạnh Button `lg` | Một bậc kích thước cho cả hàng (luật 17) |
+| Cạnh cách nhau 1 đến 3px, hoặc chữ chạm hộp chứa | Cho thẳng hàng tuyệt đối, hoặc tách ít nhất `gap-sm` (luật 26) |
+| Icon tự vẽ, hoặc chữ cái trong ô màu làm logo | Icon từ bộ icon, `Logo`, hoặc tên bằng chữ thường (luật 23) |
+| Lấp lánh, màu tím hay gradient trên một hành động AI | Nhãn nói rõ nó làm gì, và việc nó làm hiện ra tại chỗ (luật 25) |
+| Viền accent quanh gói nổi bật | Vị trí, một `Badge` hoặc Button chính của nó (luật 24) |
+| Một lỗi lint mà bạn nghĩ là cố ý | Nhìn lại trên màn hình. Nếu vẫn đúng, ghi lý do trong ghi chú bàn giao; không bao giờ ẩn phần tử để xoá lỗi |
+
+## Review bằng mắt mới
+
+Khi review UI, của bạn hay của agent khác, hãy đánh giá thứ trên màn hình, không phải kế hoạch hay comment trong code. Chụp màn hình trước: ở độ rộng desktop và rộng 390px, tối và sáng, và một lần với reduced motion.
+
+- Câu hỏi đầu tiên: màn hình này có đúng cho sản phẩm này không, hay có thể là bất kỳ app nào cùng loại?
+- Gọi tên kiểu hỏng bạn thấy trong phần Ý chính, rồi kiểm theo thứ tự: bố cục, phân cấp và mật độ, chuyển động, chi tiết. Xếp lỗi theo mức nó làm hỏng màn hình, không theo độ dễ sửa.
+- Mỗi lỗi gồm: bạn thấy gì, ảnh chụp nào cho thấy nó, cách sửa trong một dòng và số luật.
+- Chạy `npx werewolf-ui lint` trên các file đã đổi. Lint sạch là cần, chưa phải đủ.
+- Không sửa gì trong lúc review, và không làm nhẹ một lỗi chỉ vì màn hình gần xong. Nếu không có gì sai, ghi "không có gì" và liệt kê các ảnh đã xem.
+
+## Bàn giao công việc
+
+Kết thúc mỗi thay đổi UI bằng một ghi chú ngắn, để người sau biết nên tin vào đâu:
+
+```md
+Started from: <the documented example or screen you copied>
+Changed: <what is new or different from it>
+Checked: <widths, themes, reduced motion, lint result>
+Not checked: <what you did not look at, and why>
+Missing: <tokens or components you needed and stopped at>
+```
+
+Luôn điền "Not checked". Một ghi chú nói rằng mọi thứ đã được kiểm là ghi chú không ai tin.

@@ -237,7 +237,12 @@ describe("Design skill", () => {
     const skill = parseSkill()
     expect([...skill.lead, ...skill.groups, ...skill.closing].map((g) => g.title)).toEqual(groups)
     expect(skill.lead.map((s) => s.title)).toEqual(["The one idea"])
-    expect(skill.closing[0].title).toBe("Before you hand UI back")
+    expect(skill.closing.map((s) => s.title)).toEqual([
+      "Before you hand UI back",
+      "What you see, what you do",
+      "Review with fresh eyes",
+      "Hand the work over",
+    ])
     expect(skill.groups.flatMap((g) => g.rules.map((r) => [r.number, r.title]))).toEqual(rules)
     expect(rules.length).toBeGreaterThanOrEqual(15)
   })
