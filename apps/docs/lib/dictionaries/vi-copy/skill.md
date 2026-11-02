@@ -4,6 +4,20 @@ Token quyết định giá trị. Các luật này quyết định cách ghép c
 
 Nếu một luật và spec riêng của component mâu thuẫn, spec thắng cho component đó. Nếu bạn cần một giá trị mà không token nào cho, hãy dừng và nói ra thay vì viết cứng giá trị đó.
 
+## Ý chính
+
+**Một màn hình trông như một sản phẩm thật: chỉ dựng từ token và component đang có, mỗi vùng có một thứ được chú ý, và mọi lần đổi trạng thái đều có chuyển động.**
+
+Năm kiểu UI do agent dựng hay hỏng. Khi review một màn hình, gọi tên kiểu bạn thấy, rồi sửa bằng các luật nó chỉ tới.
+
+- **Chật (Crowded).** Hàng nào cũng có metadata, badge và một nút; số ở khắp nơi; khoảng cách bị ép cho vừa. Không bỏ gì nên không gì nổi bật. Bớt trước khi thêm, và mỗi vùng chỉ một hành động chính (luật 6 và 17).
+- **Đóng hộp (Boxed).** Nhóm nào cũng nằm trong Card có viền, Card trong Card, một hàng Card nhỏ cho các con số liên quan. Viền làm việc gom nhóm mà khoảng cách lẽ ra phải làm (luật 6, 11 và 22).
+- **Phẳng (Flat).** Mọi phần tử cùng cỡ, cùng độ đậm, cùng khoảng cách, nên mắt không biết dừng ở đâu; hoặc ngược lại, mọi thứ cùng to. Mỗi vùng chỉ một thứ được nhấn: tiêu đề, con số, hay hành động mà màn hình tồn tại để làm (luật 1, 4 và 6).
+- **Tự chế (Invented).** Thứ hệ thống không có, bịa ra cho đủ: một mã hex, một tên token, `tracking-wide`, một icon tự vẽ, một chữ cái trong ô màu làm logo, lấp lánh và màu tím để nói "AI" (luật 3, 23 và 25). Nếu hệ thống thiếu, hãy nói ra.
+- **Đứng hình (Frozen).** Trạng thái đổi trong một khung hình: menu bật ra, dialog biến mất, nội dung bị spinner xoá trắng khi trang sau đang tải (luật 14 và 18).
+
+Cách sửa thường là bớt đi: ít bề mặt hơn, ít chữ hơn, một điểm nhấn rõ, rồi chuyển động nối trạng thái này với trạng thái sau.
+
 ## Chữ
 
 ### 1. Chữ nội dung là 14px
@@ -397,6 +411,62 @@ Một màn app có Sidebar đặt Sidebar trên nền canvas của trang và đ�
 <main className="p-8"><Card className="p-6">...whole page...</Card></main>
 ```
 
+## Nhận diện và chi tiết
+
+### 23. Icon lấy từ một bộ, logo là logo thật hoặc chữ thường
+
+Dùng một bộ icon cho cả sản phẩm (docs và registry dùng `@tabler/icons-react`), giữ nét mặc định, có `size` trên mọi icon và màu lấy từ `text-icon-*`. Mặc định là outline; bản filled chỉ cho trạng thái đang chọn hoặc đang bật. Không bao giờ tự vẽ icon bằng SVG inline: độ đậm và cỡ của nó không bao giờ khớp với các icon bên cạnh, và một glyph tự vẽ là dấu hiệu đầu tiên của UI do máy sinh.
+
+Logo của một sản phẩm là logo thật của nó. Với sản phẩm khác (nhà cung cấp đăng nhập, tích hợp, tài khoản đã kết nối) dùng `Logo` với `name` của nó. Sản phẩm chưa có logo thì viết tên bằng chữ thường. Một chữ cái trong ô màu không phải logo; chữ viết tắt trong `Avatar` là cho người và tài khoản, không phải cho sản phẩm.
+
+```tsx
+// Do
+<Button variant="secondary"><Logo name="github" size={16} />Continue with GitHub</Button>
+<span className="text-sm font-medium text-text-primary">Northwind</span>
+// Avoid
+<svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8" /></svg>
+<span className="flex size-6 items-center justify-center rounded-inner bg-accent text-text-on-accent">N</span>
+```
+
+### 24. Đừng khoanh viền thứ bạn muốn người ta chú ý
+
+Một viền accent hay quầng sáng quanh card nổi bật trông như trạng thái focus hoặc đang chọn mà không ai bấm. Viền ring chỉ có nghĩa là focus (`focus-visible:focus-ring`) hoặc một ô được chọn (`ring-accent` trên card của RadioGroup), không gì khác. Làm nổi thứ quan trọng theo cách hệ thống đã có: vị trí (đầu tiên, to nhất), bề mặt riêng (`bg-background-raised` cạnh các khối sunken), một `Badge`, hoặc Button chính bên trong.
+
+```tsx
+// Do
+<Card>
+  <CardHeader>
+    <CardTitle>Team</CardTitle>
+    <Badge>Most popular</Badge>
+  </CardHeader>
+  ...
+</Card>
+// Avoid
+<Card className="ring-2 ring-accent">...</Card>
+```
+
+### 25. Tính năng AI cho thấy AI làm gì
+
+Không lấp lánh, đũa phép hay ngôi sao để trang trí, và không dùng màu tím hay gradient làm "màu AI". Accent vẫn là accent của sản phẩm. Thay vào đó cho thấy việc nó làm: câu hỏi đã gửi, chỉ báo đang gõ khi nó suy nghĩ, câu trả lời hiện ra tại chỗ cùng chiều cao của nó, rồi nguồn và hành động sau đó. Sản phẩm nào vốn dùng icon lấp lánh cho tính năng của mình thì giữ icon đó; lấp lánh thêm vào chỉ để nói "đây là AI" thì bỏ.
+
+```tsx
+// Do
+<Button variant="secondary"><IconFileText size={16} />Summarize thread</Button>
+// Avoid
+<Button className="bg-linear-to-r from-violet-500 to-fuchsia-500"><IconSparkles size={16} />Ask AI</Button>
+```
+
+### 26. Các cạnh thẳng hàng hoặc cách nhau một khoảng
+
+Hai cạnh cách nhau 1 đến 3px trông như lỗi: một card dừng hụt cột bên cạnh, một icon lệch chữ một pixel, một badge gần chạm viền. Cho chúng thẳng hàng tuyệt đối, hoặc tách ra ít nhất `gap-sm`. Chấm, badge và viền ring nằm trọn trong padding của phần tử cha, và chữ không bao giờ chạm cạnh hộp chứa nó.
+
+```tsx
+// Do: the Card and the Table share the column's edges
+<section className="flex flex-col gap-lg"><Card>...</Card><Table>...</Table></section>
+// Avoid: one block inset a hair from its neighbour
+<section className="flex flex-col gap-lg"><Card className="mx-0.5">...</Card><Table>...</Table></section>
+```
+
 ## Trước khi trả UI
 
 - Mọi giá trị là một class token; không hex, không px ngoài các giá trị arbitrary mà các luật trên chỉ.
@@ -411,3 +481,7 @@ Một màn app có Sidebar đặt Sidebar trên nền canvas của trang và đ�
 - Không class độ đục nào khác ngoài `opacity-pending`, `opacity-disabled`, `opacity-subtle` (và `opacity-0` / `opacity-100` cho một fade), không alpha màu như `/60`, và không làm chữ nhạt bằng độ đục (luật 20).
 - Tối đa hai lớp kính trên một màn hình, chỉ trên lớp nổi, `material-refract` chỉ trên phần tử có kích thước cố định (luật 21).
 - Một màn app có Sidebar đặt nội dung trong `SidebarInset` cạnh `<Sidebar inset>`, chỉ đệm một lần (luật 22).
+- Icon lấy từ một bộ, có `size` trên từng icon, không icon tự vẽ; logo là `Logo` hoặc chữ thường, không bao giờ là một chữ cái trong ô màu (luật 23).
+- Không viền ring hay quầng sáng để chỉ vào card nổi bật: ring nghĩa là focus hoặc ô được chọn (luật 24).
+- Không lấp lánh, đũa phép, màu tím hay gradient để nói "AI" (luật 25).
+- Không có cạnh cách nhau 1 đến 3px: chúng thẳng hàng hoặc cách ít nhất `gap-sm` (luật 26).

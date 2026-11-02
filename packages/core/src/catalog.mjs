@@ -47,7 +47,9 @@ function tokenDocuments(tree, prefix = []) {
 }
 
 function ruleDocuments(markdown) {
-  return markdown.split(/\n(?=### \d+\.)/).flatMap(description => {
+  return markdown.split(/\n(?=### \d+\.)/).flatMap(chunk => {
+    // A rule ends at the next group heading, so closing sections never join the last rule.
+    const description = chunk.split(/\n(?=## )/)[0];
     const heading = /^### (\d+)\. ([^\n]+)/.exec(description);
     return heading ? [{ kind: 'rule', name: `rule-${heading[1]}`, title: heading[2], description }] : [];
   });
