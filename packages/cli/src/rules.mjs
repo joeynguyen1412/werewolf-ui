@@ -16,7 +16,9 @@ export function managedInstructions() {
     'Run npx werewolf-ui init to initialize tokens and agent rules.',
     'Run npx werewolf-ui --help to check the commands supported by this package.',
     'Use public alias tokens. Dark is the default theme. Preserve the existing seed.',
-    'The add, theme, lint and MCP commands are planned for later tasks.',
+    'Install components with npx werewolf-ui add <name>. Change the seed only with npx werewolf-ui theme.',
+    'Run npx werewolf-ui lint after every UI change and fix what it reports.',
+    'When npx werewolf-ui mcp is configured as an MCP server, look up components with its list_components, search and get_component tools.',
   ].join('\n');
 }
 
