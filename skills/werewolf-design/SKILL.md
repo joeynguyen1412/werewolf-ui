@@ -554,7 +554,7 @@ Two edges 1 to 3px apart look like an accident: a card that ends just short of t
 
 ## Review with fresh eyes
 
-When you review UI, yours or another agent's, judge what is on screen, not the plan or the code comments. Take screenshots first: desktop width and 390px wide, dark and light, and once with reduced motion.
+When you review UI, yours or another agent's, judge what is on screen, not the plan or the code comments. Take screenshots first: desktop width and 390px wide, dark and light, and once with reduced motion. With the app running, `npx werewolf-ui check <url>` (or the MCP `check_page` tool) takes the first four and names faults it can see; open the screenshots either way.
 
 - First ask: does this screen answer this product, or could it be any app in its category?
 - Name the failure you see from The one idea, then check in this order: layout, hierarchy and density, motion, polish. Rank findings by how much of the screen they spoil, not by how easy they are to fix.

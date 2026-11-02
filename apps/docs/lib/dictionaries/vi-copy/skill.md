@@ -549,7 +549,7 @@ Hai cạnh cách nhau 1 đến 3px trông như lỗi: một card dừng hụt c�
 
 ## Review bằng mắt mới
 
-Khi review UI, của bạn hay của agent khác, hãy đánh giá thứ trên màn hình, không phải kế hoạch hay comment trong code. Chụp màn hình trước: ở độ rộng desktop và rộng 390px, tối và sáng, và một lần với reduced motion.
+Khi review UI, của bạn hay của agent khác, hãy đánh giá thứ trên màn hình, không phải kế hoạch hay comment trong code. Chụp màn hình trước: ở độ rộng desktop và rộng 390px, tối và sáng, và một lần với reduced motion. Khi app đang chạy, `npx werewolf-ui check <url>` (hoặc tool MCP `check_page`) chụp bốn ảnh đầu và gọi tên các lỗi nó thấy được; dù vậy vẫn mở ảnh ra xem.
 
 - Câu hỏi đầu tiên: màn hình này có đúng cho sản phẩm này không, hay có thể là bất kỳ app nào cùng loại?
 - Gọi tên kiểu hỏng bạn thấy trong phần Ý chính, rồi kiểm theo thứ tự: bố cục, phân cấp và mật độ, chuyển động, chi tiết. Xếp lỗi theo mức nó làm hỏng màn hình, không theo độ dễ sửa.

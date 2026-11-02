@@ -1,6 +1,6 @@
 # Render check
 
-Status: prototype in this repository, shipping it to users is pending Joey. Checked against `main` at `8900907` (2026-11-02).
+Status: Joey chose all three options on 2026-11-02. The docs script, `npx werewolf-ui check` and the MCP `check_page` tool share `packages/cli/src/render-check.mjs`; the command and the tool ship with the next release. Checked against `main` at `8900907` (2026-11-02).
 
 Question: static lint reads source. Some faults only show once a page is drawn: a control too small to hit on a phone, text that a reveal never shows, a heading inside a picture of a screen, two edges a hair apart. Should Werewolf check the rendered page too, and where should that check live?
 

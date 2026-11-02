@@ -2,7 +2,7 @@
 
 D1 handlers, schemas, result envelope and server factory shipped in PR #131. D2 stdio launch and scoped reads ship through PR #132. D3 packed equivalence and configured CLI-client documentation shipped in PR #133. The workspace is private and is not a published MCP executable.
 
-`toolHandlers({core, projectRoot})` returns five asynchronous handlers: `list_components`, `search`, `get_component`, `generate_theme` and `lint`. `createServer({core, projectRoot})` registers exactly those tools with read-only annotations. The caller supplies an already loaded core. `startStdio({core, projectRoot})` validates and canonicalizes the selected directory before connecting one SDK stdio transport. It returns `{close, closed, projectRoot}`; `closed` resolves to the exit code. Direct path handlers expect the canonical root supplied by startup.
+`toolHandlers({core, projectRoot, browser})` returns six asynchronous handlers: `list_components`, `search`, `get_component`, `generate_theme`, `lint` and `check_page`. `createServer({core, projectRoot, browser})` registers exactly those tools with read-only annotations. `browser` (`{chromium, env}`) is optional and replaces the browser `check_page` finds on its own; tests pass a fake one. The caller supplies an already loaded core. `startStdio({core, projectRoot})` validates and canonicalizes the selected directory before connecting one SDK stdio transport. It returns `{close, closed, projectRoot}`; `closed` resolves to the exit code. Direct path handlers expect the canonical root supplied by startup.
 
 | Tool | Input | Result data |
 | --- | --- | --- |
@@ -11,6 +11,7 @@ D1 handlers, schemas, result envelope and server factory shipped in PR #131. D2 
 | `get_component` | Name | Core spec, files, usage, dependencies and rules, plus installCommand and proposed destinations |
 | `generate_theme` | Seed object with optional accent, gray-tint and radius-base | Unchanged core modes, token maps, artifacts and checks |
 | `lint` | Exactly one of files or paths, optional rules | Unchanged source-only core diagnostics, checkedFiles and coverage |
+| `check_page` | One `url` on this computer (localhost, *.localhost, 127.0.0.1, ::1) | `screenshotsDir` and four pages (desktop and phone, dark and light), each with its screenshot path and named findings. Uses `packages/cli/src/render-check.mjs` |
 
 `get_component` retains examples in `spec.examples` and API status in both `status` and `spec.status`. File paths identify packaged source. `destinations` describes the default proposed consumer paths, not resolved paths from a consumer configuration. `installCommand` starts with `npx werewolf-ui add`. Unknown names return `WW_COMPONENT` and at most three catalog suggestions.
 
@@ -38,7 +39,7 @@ npm run build:cli
 npm test -w @werewolf-ui/mcp
 ```
 
-Tests exercise pure handlers, limits, errors, every packaged component, and five-tool registration/calls through an in-memory SDK client. They validate actual successful and failed protocol outputs against the listed JSON Schemas. D2 tests also exercise stdio through the bundled CLI and an installed local tarball, root confinement, EOF response flushing, cancellation, signals, broken input/output and bounded cleanup. D3 tests compare actual installed CLI lint reports and persisted theme CSS with stdio results, including every advertised schema. D3 also verifies a separately configured CLI client; persistent desktop/editor registration remains untested.
+Tests exercise pure handlers, limits, errors, every packaged component, and six-tool registration/calls through an in-memory SDK client (`check_page` with a fake browser). They validate actual successful and failed protocol outputs against the listed JSON Schemas. D2 tests also exercise stdio through the bundled CLI and an installed local tarball, root confinement, EOF response flushing, cancellation, signals, broken input/output and bounded cleanup. D3 tests compare actual installed CLI lint reports and persisted theme CSS with stdio results, including every advertised schema. D3 also verifies a separately configured CLI client; persistent desktop/editor registration remains untested.
 
 ## Local streaming command
 

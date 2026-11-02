@@ -39,7 +39,7 @@ for (const flags of [[], ['--json', '--yes']]) {
     assert.ok(messages.every(message => message.jsonrpc === '2.0'));
   });
 }
-test('bundled CLI initializes SDK client, lists five tools and executes them successfully', { timeout: 30000 }, async t => {
+test('bundled CLI initializes SDK client, lists six tools and executes them successfully', { timeout: 30000 }, async t => {
   const directory = await root(t);
   await fs.writeFile(path.join(directory, 'App.tsx'), 'const App = () => <div className="p-4" />;');
   const transport = new StdioClientTransport({ command: process.execPath, args: [entry, 'mcp', '--cwd', directory, '--json'], stderr: 'pipe' });
@@ -50,7 +50,7 @@ test('bundled CLI initializes SDK client, lists five tools and executes them suc
   await client.connect(transport, { timeout: 10000 });
   assert.ok(client.getServerVersion());
   const { tools } = await client.listTools({}, { timeout: 10000 });
-  assert.deepEqual(tools.map(tool => tool.name).sort(), ['generate_theme', 'get_component', 'lint', 'list_components', 'search']);
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['check_page', 'generate_theme', 'get_component', 'lint', 'list_components', 'search']);
   for (const [name, args] of [['list_components', {}], ['search', { query: 'button' }], ['get_component', { name: 'button' }],
     ['generate_theme', { seed: {} }], ['lint', { paths: ['App.tsx'] }], ['lint', { files: [{ path: '../display.tsx', content: '' }] }]]) {
     const result = await client.callTool({ name, arguments: args }, undefined, { timeout: 10000 });
@@ -60,6 +60,9 @@ test('bundled CLI initializes SDK client, lists five tools and executes them suc
   }
   const rejected = await client.callTool({ name: 'lint', arguments: { paths: ['../escape.tsx'] } }, undefined, { timeout: 10000 });
   assert.equal(rejected.structuredContent.diagnostics[0].code, 'WW_PATH');
+  // The page check never leaves this computer.
+  const remote = await client.callTool({ name: 'check_page', arguments: { url: 'https://example.com/' } }, undefined, { timeout: 10000 });
+  assert.equal(remote.structuredContent.diagnostics[0].code, 'WW_URL');
   assert.equal(errors, '');
 });
 for (const signal of ['SIGINT', 'SIGTERM']) {

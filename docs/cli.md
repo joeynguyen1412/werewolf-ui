@@ -10,7 +10,8 @@ Alpha. The CLI is published on npm as `werewolf-ui@0.1.0-alpha.1` (dist tags `la
 | `logout [namespace]` | Remove a saved key and revoke it at the registry | No | The key file only |
 | `theme` | Change seed choices and regenerate token CSS | Yes, initialized | Seed and generated CSS together |
 | `lint [paths...]` | Static styling checks, optional safe fixes | Yes (init optional) | Only with `--fix` |
-| `mcp` | Local stdio server with five read-only tools | Any existing directory | Never |
+| `mcp` | Local stdio server with six read-only tools | Any existing directory | Never |
+| `check <url...>` | Screenshots of running pages at desktop and phone width, both themes, with named render findings (next release) | No | Screenshots in a new temporary folder only |
 | `tokens build` | Export token artifacts for one platform | Yes, initialized | Artifacts under `--out`, staged with rollback |
 | `docs [component]` | Docs page URL, opened in an interactive terminal | No | Never |
 
@@ -183,7 +184,38 @@ Options: `--cwd`, `--fix`. Lint installs nothing and does not detect a package m
 npx werewolf-ui mcp --cwd ./my-app
 ```
 
-Option: `--cwd` (any existing directory; init is optional). Starts a local stdio server with exactly five read-only tools: `list_components`, `search`, `get_component`, `generate_theme` and `lint`. Client configuration, tool contracts and limits: [docs/mcp.md](mcp.md).
+Option: `--cwd` (any existing directory; init is optional). Starts a local stdio server with six read-only tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint` and `check_page` (next release; `check_page` opens only pages on this computer). Client configuration, tool contracts and limits: [docs/mcp.md](mcp.md).
+
+### check
+
+Next release: on `main`, not in the published package yet.
+
+```bash
+npx werewolf-ui check http://localhost:3000/
+npx werewolf-ui check http://localhost:3000/ http://localhost:3000/settings --json
+```
+
+Takes one to five `http` or `https` URLs of your running app, and `--cwd` to choose where the browser library is found. Each page opens at 1440px with a mouse and at 390px with touch, in dark and light (`data-theme`), waits for the page to settle, scrolls through it once and back, and saves a full-page screenshot to a new folder under the system temp directory. Nothing in the app is read or written.
+
+Findings, each a `WW_RENDER` warning with `details.name`:
+
+| Finding | What it means |
+| --- | --- |
+| `overflow` | The page scrolls sideways. |
+| `small-target` | A button, link or tab has a hit area (its box, or a `::before` that extends it) under `size-target-min`: 24px with a mouse, 44px on touch. Inputs and links inside text are skipped. |
+| `heading-in-picture` | A heading inside a region that is both inert and hidden from screen readers, a picture of a screen. |
+| `hidden-text` | A heading or paragraph that is laid out but fully transparent after the page settled, such as a reveal that never ran. |
+| `near-tangent` | Two framed boxes in one column whose left or right edges are 1 to 3px apart. |
+| `page-error` | An uncaught error while the page loaded. |
+
+Exit 1 when any finding fires, 0 when none does. A clean result means none of these checks fired, not that the page is right: look at the screenshots.
+
+The browser is not bundled. The command uses `playwright-core` (or `playwright`) from the app, or from wherever the CLI is installed, and its downloaded Chromium, then an installed Chrome. `CHROME_PATH` names a Chrome or Chromium executable instead. Without one it returns `WW_BROWSER`:
+
+```bash
+npm i -D playwright-core
+npm exec -- playwright-core install chromium
+```
 
 ### tokens build
 
@@ -236,6 +268,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 
 | Code | Exit | Meaning |
 | --- | --- | --- |
+| `WW_BROWSER` | 1 | `check` found no browser library or could not start a browser. Install `playwright-core` and its Chromium in the app, or set `CHROME_PATH`. |
 | `WW_ARGUMENT` | 2 | Unknown, missing, repeated or malformed option or value. |
 | `WW_ASSETS` | 1 | The packaged catalog is missing, unreadable or invalid. Reinstall the package. |
 | `WW_CANCELLED` | 130 | Lint or a file transaction was cancelled. No clean result is available. |
@@ -262,6 +295,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_LIMIT` | lint error, or 1 | A file, file count or traversal limit was exceeded. An ignore file over 1 MiB stops lint with exit 1. MCP returns it for oversized input. |
 | `WW_LOGIN` | 1 | Sign-in failed: the registry offers no CLI sign-in, its description is invalid or points at another site, or the code was declined or expired. |
 | `WW_NOT_INITIALIZED` | 1 | The app has no `werewolf.json`, seed or ownership record. Run `npx werewolf-ui init --yes`. |
+| `WW_PAGE` | 1 | `check` could not load a page: the app is not running at that address, or it did not finish loading in 30 seconds. |
 | `WW_OPACITY` | lint error | A color with alpha, or an opacity outside the role tokens. |
 | `WW_OPEN` | 0 (warning) | The docs URL could not be opened in a browser. Open it yourself. |
 | `WW_PARSE` | lint error | A source file cannot be parsed. Its styles were not checked. |
@@ -280,6 +314,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_REGISTRY_OFFLINE` | 1 | The registry could not be reached or timed out. Nothing was written. |
 | `WW_REGISTRY_RESPONSE` | 1 | The registry answered with an error status, invalid JSON, an invalid or unsupported item, or a file target outside what an item may write. |
 | `WW_REGISTRY_UNKNOWN` | 2 | No registry is configured or saved for the namespace. |
+| `WW_RENDER` | 1 (check) | A render finding from `check`, or from the MCP `check_page` tool: `details.name` says which. A warning; `check` exits 1 when any fires. |
 | `WW_SEED` | 2 | The seed is malformed or a choice is out of range. |
 | `WW_SIZE` | lint error | A control height outside the element size tokens, or a per-breakpoint size. |
 | `WW_SOLID_PAIR` | lint error | An on-solid text or icon token paired with a different fill. |
@@ -288,6 +323,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_TOKEN_PROPERTY` | lint error | A real token used for a property it does not supply. |
 | `WW_TOKEN_UNKNOWN` | lint error | A token name that does not exist. |
 | `WW_TRUNCATED` | 1 (lint) | The diagnostic limit was reached; rerun on fewer files. |
+| `WW_URL` | 2 | Not an `http` or `https` URL, or (MCP `check_page`) not a page on this computer. |
 | `WW_VIEWPORT_HEIGHT` | lint error | A page height in `vh` (`h-screen`, `min-h-screen`, `100vh`). Use `dvh` (`h-dvh`, `min-h-dvh`) so mobile browser bars do not cut off the bottom of the page; `h-screen` has an exact fix. |
 | `WW_WRITE` | 1 | A file transaction failed. Retained backup paths are listed if rollback was incomplete. |
 | `WW_WRITE_PLAN` | 2 | `--overwrite` names a path this command does not manage, or an internal write plan is invalid. |
