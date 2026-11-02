@@ -1,88 +1,105 @@
 import type { Lang } from "@/lib/i18n"
 
-// One sample dashboard, drawn twice on the homepage: as six blocks that fly through the first screens and settle
-// into the "after" screen, and as the "before" page (public/demo/dashboard-before.html), written without the system.
-// Both read these numbers, so the comparison is always the same app with the same data.
+// One sample CRM screen (Kestrel CRM, the "Recently viewed" contacts), drawn twice on the homepage: as six blocks
+// that fly through the first screens and settle into the "after" screen, and as the "before" page
+// (public/demo/dashboard-before.html), written without the system. Both read these numbers, so the comparison is
+// always the same app with the same data (Joey, 2026-11-01: the CRM follows the user's work more closely than a
+// revenue dashboard).
 
 /** The canvas the static "after" screen is drawn on when it can't fly (phones, reduced motion). */
 export const DASHBOARD_CANVAS = { width: 1280, height: 800 } as const
 
 /** The six blocks, in the order they sit in the fan (left to right). */
-export const DASHBOARD_BLOCKS = ["stats", "revenue", "orders", "goal", "activity", "calendar"] as const
+export const DASHBOARD_BLOCKS = ["stats", "pipeline", "contacts", "types", "owners", "followups"] as const
 export type DashboardBlockId = (typeof DASHBOARD_BLOCKS)[number]
 
-export type DashboardStat = {
-  id: "revenue" | "customers" | "order"
+export type LeadType = "customer" | "investor" | "lead" | "analyst"
+export type LeadStatus = "lead" | "contacted" | "qualified" | "proposal" | "demo"
+
+/** Every contact in the list; the table shows the first rows. */
+export const CRM_TOTAL = 30
+
+/** The signed-in user. */
+export const CRM_USER = "Miguel Torres"
+
+export type CrmStat = {
+  id: "total" | "customers" | "proposal" | "unassigned"
   value: number
-  currency: boolean
-  /** Change against last month, in percent. */
+  trend: "up" | "down" | "flat"
+  /** Change against last week, in contacts. */
   change: number
-  trend: "up" | "down"
 }
 
-export const DASHBOARD_STATS: DashboardStat[] = [
-  { id: "revenue", value: 48210, currency: true, change: 12.4, trend: "up" },
-  { id: "customers", value: 1284, currency: false, change: 3.1, trend: "up" },
-  { id: "order", value: 37.5, currency: true, change: 0.8, trend: "down" },
+export const CRM_STATS: CrmStat[] = [
+  { id: "total", value: CRM_TOTAL, trend: "up", change: 4 },
+  { id: "customers", value: 12, trend: "up", change: 1 },
+  { id: "proposal", value: 5, trend: "flat", change: 0 },
+  { id: "unassigned", value: 9, trend: "flat", change: 0 },
 ]
 
-/** Daily revenue for the last 30 days, in dollars. */
-export const DASHBOARD_REVENUE = [
-  1210, 1180, 1320, 1290, 1250, 1380, 1460, 1420, 1390, 1510, 1480, 1440, 1560, 1620, 1580, 1540, 1650, 1700, 1660,
-  1750, 1820, 1780, 1740, 1860, 1930, 1890, 1960, 2040, 2010, 2120,
+/** Contacts at each step of the pipeline, first step first. They add up to the total. */
+export const CRM_PIPELINE: { status: LeadStatus; count: number }[] = [
+  { status: "lead", count: 6 },
+  { status: "contacted", count: 9 },
+  { status: "qualified", count: 6 },
+  { status: "proposal", count: 5 },
+  { status: "demo", count: 4 },
 ]
 
-export type OrderStatus = "paid" | "due" | "refunded"
-
-export const DASHBOARD_ORDERS: { name: string; status: OrderStatus; amount: number }[] = [
-  { name: "Linh Tran", status: "paid", amount: 129 },
-  { name: "Marcus Lee", status: "due", amount: 64.5 },
-  { name: "Ana Ruiz", status: "paid", amount: 310 },
-  { name: "Kenji Mori", status: "refunded", amount: 22 },
-  { name: "Hoa Pham", status: "paid", amount: 88.2 },
+/** Contacts by type. They add up to the total; customers match the stat above. */
+export const CRM_TYPES: { type: LeadType; count: number }[] = [
+  { type: "customer", count: 12 },
+  { type: "investor", count: 8 },
+  { type: "lead", count: 6 },
+  { type: "analyst", count: 4 },
 ]
 
-/** Share of the monthly revenue target reached, in percent. */
-export const DASHBOARD_GOAL = 72
-
-export type ActivityKind = "deal" | "invite" | "export" | "refund"
-
-export const DASHBOARD_ACTIVITY: { name: string; kind: ActivityKind; minutes: number }[] = [
-  { name: "Linh Tran", kind: "deal", minutes: 2 },
-  { name: "Marcus Lee", kind: "invite", minutes: 18 },
-  { name: "Ana Ruiz", kind: "export", minutes: 64 },
-  { name: "Kenji Mori", kind: "refund", minutes: 190 },
+/** Who holds how many contacts; null is unassigned, which matches the stat above. */
+export const CRM_OWNERS: { name: string | null; count: number }[] = [
+  { name: CRM_USER, count: 10 },
+  { name: "Lan Pham", count: 7 },
+  { name: "Sam Rivera", count: 4 },
+  { name: null, count: 9 },
 ]
 
-export type CalendarEventKind = "review" | "call" | "design" | "release"
+export type CrmContact = {
+  name: string
+  /** null shows the "No domain" label. */
+  domain: string | null
+  type: LeadType
+  status: LeadStatus
+  /** null is unassigned. */
+  owner: string | null
+  important: boolean
+}
 
-/** The events under the calendar, in the order of the day. */
-export const DASHBOARD_EVENTS: { kind: CalendarEventKind; time: string }[] = [
-  { kind: "review", time: "14:00" },
-  { kind: "call", time: "15:30" },
-  { kind: "design", time: "16:30" },
-  { kind: "release", time: "18:00" },
+/** The rows on screen, in order: the first CRM screen's rows, with two of them handed to the team. */
+export const CRM_CONTACTS: CrmContact[] = [
+  { name: "Kestrel", domain: "kestrel.app", type: "customer", status: "contacted", owner: CRM_USER, important: true },
+  { name: "Herics and Co", domain: null, type: "customer", status: "qualified", owner: null, important: false },
+  { name: "Rnr Motorsports Inc", domain: null, type: "customer", status: "contacted", owner: null, important: false },
+  { name: "Hiks Solutions", domain: null, type: "investor", status: "proposal", owner: "Lan Pham", important: true },
+  { name: "Northwind Labs", domain: "northwind.io", type: "investor", status: "proposal", owner: CRM_USER, important: false },
+  { name: "Brightline Studio", domain: null, type: "lead", status: "lead", owner: null, important: false },
+  { name: "Capitol Financial Services", domain: null, type: "investor", status: "proposal", owner: null, important: false },
+  { name: "Sigma Digital", domain: null, type: "customer", status: "demo", owner: "Sam Rivera", important: false },
+  { name: "Postweb Digital", domain: null, type: "analyst", status: "contacted", owner: null, important: false },
+  { name: "Wytech Ltd", domain: null, type: "analyst", status: "contacted", owner: null, important: false },
 ]
 
-/** The month on the calendar block and the picked day in it. */
-export const DASHBOARD_MONTH = new Date(2026, 10, 1)
-export const DASHBOARD_TODAY = new Date(2026, 10, 12)
+export type FollowUpKind = "quote" | "demo" | "proposal" | "checkin"
+export type FollowUpDue = "today" | "tomorrow" | "friday" | "monday"
+
+/** The "Stay in touch" list: who to get back to, soonest first. */
+export const CRM_FOLLOWUPS: { contact: string; kind: FollowUpKind; due: FollowUpDue }[] = [
+  { contact: "Kestrel", kind: "quote", due: "today" },
+  { contact: "Northwind Labs", kind: "demo", due: "tomorrow" },
+  { contact: "Hiks Solutions", kind: "proposal", due: "friday" },
+  { contact: "Sigma Digital", kind: "checkin", due: "monday" },
+]
 
 const LOCALES: Record<Lang, string> = { en: "en-US", vi: "vi-VN" }
 
-export function formatMoney(lang: Lang, value: number) {
-  return new Intl.NumberFormat(LOCALES[lang], {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
-    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
-  }).format(value)
-}
-
 export function formatNumber(lang: Lang, value: number) {
   return new Intl.NumberFormat(LOCALES[lang]).format(value)
-}
-
-export function formatPercent(lang: Lang, value: number) {
-  return `${new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits: 1 }).format(value)}%`
 }

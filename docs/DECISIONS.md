@@ -1682,3 +1682,9 @@ Assigned task: several toasts at once should overlap in a stack and spread out o
 ## 2026-10-31: the pinned homepage scene passes under the header
 
 Joey saw the header look different over the hero than lower down. The pinned stage clipped its content at the header's bottom edge, so nothing in the hero ever went under the header glass and the fade showed only the empty page, ending in a hard line. The stage now clips with `clip-path` opened upward by the header's height, so the hero scrolls under the header and blurs like the rest of the page.
+
+## 2026-11-01: the homepage scene shows a CRM, not a revenue dashboard
+
+Joey preferred the earlier CRM comparison because it follows a user's real work more closely. The six blocks are now one Kestrel CRM contacts page: key numbers on top, then Pipeline, Contact types, Owners and Stay in touch, then the contacts table across the bottom. They fly through the fan and the bento and settle into the CRM frame (icon rail, contact lists, page header). The default AI page (public/demo/dashboard-before.html) shows the same six parts with the same numbers. Pipeline, types and owners each add up to the 30 contacts.
+
+2026-11-01, later: Joey asked to keep the original contact list column (lists, workflows, segments, tags) and to follow his design language as on the first CRM screen. The frame now reuses the first screen's rail, contact list and page header; the numbers are one divided strip, the cards have a border and no shadow on the page surface. The rules are written down in DESIGN.md 9.4 ("App screens drawn on the site"). Joey also asked to approve every push first; see AGENTS.md, Workflow.

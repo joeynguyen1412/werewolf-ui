@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { DashboardBlock } from "@/components/home/dashboard/blocks"
-import { DASHBOARD_BLOCKS, formatMoney } from "@/components/home/dashboard/data"
+import { CRM_OWNERS, CRM_PIPELINE, CRM_TOTAL, CRM_TYPES, DASHBOARD_BLOCKS, formatNumber } from "@/components/home/dashboard/data"
 import { HomeScene } from "@/components/home/home-scene"
 import { homeCopy } from "@/lib/docs/home"
 import { locales } from "@/lib/i18n"
@@ -82,32 +82,38 @@ describe("home scene", () => {
   test("the dashboard sits in the site's layout: content in one floating panel on the gray canvas", () => {
     const html = scene()
     expect(html).toMatch(/data-slot="dashboard-shell"[^>]*class="[^"]*bg-background-sunken/)
-    expect(html).toMatch(/data-slot="dashboard-panel" class="[^"]*rounded-page[^"]*bg-background-page[^"]*shadow-low/)
+    expect(html).toMatch(/data-slot="dashboard-panel"[^>]*class="[^"]*rounded-page[^"]*bg-background-page/)
   })
 
-  test("the dashboard copy is complete in both languages and holds no prices", () => {
+  test("the CRM copy is complete in both languages and holds no prices", () => {
     for (const lang of locales) {
       const d = homeCopy(lang).dashboard
-      expect(d.nav).toHaveLength(6)
-      expect(d.revenue.ranges).toHaveLength(3)
-      expect(Object.keys(d.orders.statuses)).toEqual(["paid", "due", "refunded"])
+      expect(Object.keys(d.lists.items)).toHaveLength(9)
+      expect(Object.keys(d.nav)).toHaveLength(8)
+      expect(Object.keys(d.pipeline.statuses)).toEqual(CRM_PIPELINE.map((step) => step.status))
+      expect(Object.keys(d.types.items)).toEqual(CRM_TYPES.map((item) => item.type))
+      expect(d.contacts.showing).toContain("{n}")
       expect(JSON.stringify(d)).not.toMatch(/\$\d/)
     }
   })
 
-  test("money follows the language", () => {
-    expect(formatMoney("en", 48210)).toBe("$48,210")
-    expect(formatMoney("en", 64.5)).toBe("$64.50")
-    expect(formatMoney("vi", 48210)).toMatch(/^48\.210\s?US\$$/)
+  test("the cards agree: pipeline, types and owners each add up to every contact", () => {
+    for (const list of [CRM_PIPELINE, CRM_TYPES, CRM_OWNERS])
+      expect(list.reduce((sum, item) => sum + item.count, 0)).toBe(CRM_TOTAL)
+  })
+
+  test("numbers follow the language", () => {
+    expect(formatNumber("en", 1284)).toBe("1,284")
+    expect(formatNumber("vi", 1284)).toBe("1.284")
   })
 
   test("blocks use real components and only token colors", () => {
     const c = homeCopy("en").dashboard
     const html = DASHBOARD_BLOCKS.map((id) => renderToStaticMarkup(<DashboardBlock id={id} lang="en" copy={c} />)).join("")
-    for (const slot of ["data-trend", "table", "badge", "avatar", "progress", "calendar"])
+    for (const slot of ["data-trend", "table", "badge", "avatar"])
       expect(html, slot).toContain(`data-slot="${slot}`)
     expect(html).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(|oklch\(/i)
-    expect(html).toContain("var(--color-chart-1)")
+    expect(html).toContain("bg-chart-1")
   })
 })
 

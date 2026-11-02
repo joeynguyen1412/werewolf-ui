@@ -209,7 +209,8 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
    Do not touch other agents' worktrees.
 3. Branch names: `feat/...`, `docs/...`, `chore/...`, `fix/...` (as used so far: `feat/theme-generator`, `docs/color-rules`).
 4. Commit messages: Conventional Commits with a scope where it helps, for example `feat(tokens): ...`, `docs(color): ...`, `chore(tokens): ...`.
-5. Open a draft PR. In the body say what changed, which tests ran with the pass count, what is still open, and "Do not merge before Chief of Staff review". Say if the PR is stacked on another branch.
+5. Joey approves before every push (Joey, 2026-11-01: a push runs the pre-push hook and takes a long time). Work and commit locally, then show Joey the result (screenshots for UI) and wait. Push and open or update the PR only after he says it is final. This holds for follow-up commits on an open PR too.
+   Open a draft PR. In the body say what changed, which tests ran with the pass count, what is still open, and "Do not merge before Chief of Staff review". Say if the PR is stacked on another branch.
 6. Chief of Staff reviews. Joey merges. Agents do not merge their own PRs.
 7. Once your PR is merged or closed (`gh pr view <number> --json state`), remove your worktree and branch from the main clone. Leave a worktree in place while it has uncommitted changes or commits that are not on `origin/main`.
    ```bash

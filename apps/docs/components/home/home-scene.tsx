@@ -20,7 +20,7 @@ import { revealItem } from "./reveal-item"
 import { SMOOTH_SCROLL_EVENT } from "./smooth-scroll"
 
 /*
- * The first three screens of the homepage as one pinned scene (Joey, 2026-10-30). Six dashboard blocks start fanned
+ * The first three screens of the homepage as one pinned scene (Joey, 2026-10-30). Six CRM blocks start fanned
  * out under the hero, fly down into a bento beside the setup prompt, grow into one whole dashboard, and that
  * dashboard shrinks into the "Same prompt. Different result." comparison, where the default AI version slides in from
  * the left. Scroll drives every step, so scrolling back plays it in reverse.
@@ -61,11 +61,11 @@ const STAGGER = 0.045
 // The bento's areas exist from md; below it the cells stack in order, so they carry no area there.
 const BENTO_AREA: Record<(typeof DASHBOARD_BLOCKS)[number], string> = {
   stats: "md:[grid-area:stats]",
-  revenue: "md:[grid-area:revenue]",
-  goal: "md:[grid-area:goal]",
-  calendar: "md:[grid-area:calendar]",
-  orders: "md:[grid-area:orders]",
-  activity: "md:[grid-area:activity]",
+  pipeline: "md:[grid-area:pipeline]",
+  contacts: "md:[grid-area:contacts]",
+  types: "md:[grid-area:types]",
+  owners: "md:[grid-area:owners]",
+  followups: "md:[grid-area:followups]",
 }
 // A gentle arc (Joey, 2026-10-30): small turns on a wide circle, a short gap under the actions.
 const FAN_ANGLE = 4.8
@@ -525,8 +525,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                 className={cn(
                   // Phones show the blocks as a row in the hero instead (HeroCards), so setup is only the prompt.
                   "hidden min-w-0 gap-md md:grid md:grid-cols-2",
-                  "md:[grid-template-areas:'stats_stats''revenue_revenue''goal_calendar''orders_activity']",
-                  "md:[grid-template-rows:minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1.55fr)_minmax(0,1.2fr)] md:h-[46rem]",
+                  "md:[grid-template-areas:'stats_stats''pipeline_types''contacts_contacts''owners_followups']",
+                  "md:[grid-template-rows:minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1.9fr)_minmax(0,1.3fr)] md:h-[46rem]",
                   "pin:h-full pin:max-h-[52rem] pin:self-center",
                 )}
               >
@@ -594,7 +594,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
               decorative
               className="absolute inset-x-xl top-md bottom-xl mx-auto max-w-[88rem] origin-top-left opacity-0 shadow-high will-change-transform"
             >
-              <div aria-hidden="true" className="grid min-h-0 flex-1 gap-md p-lg" style={DASHBOARD_GRID}>
+              <div aria-hidden="true" className="grid min-h-0 flex-1 gap-x-md gap-y-xl" style={DASHBOARD_GRID}>
                 {DASHBOARD_BLOCKS.map((id, index) => (
                   <div
                     key={id}
