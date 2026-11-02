@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, test, vi } from "vitest"
 import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -8,6 +9,17 @@ import { Button, buttonVariants } from "@/registry/werewolf/ui/button"
 
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 const classesOf = (markup: string) => new Set(markup.match(/class="([^"]*)"/)?.[1].split(" "))
+const dom = (node: React.ReactElement) => {
+  const host = document.createElement("div")
+  host.innerHTML = html(node)
+  return host.firstElementChild as HTMLElement
+}
+const slot = (root: Element, name: string) => root.querySelector<HTMLElement>(`[data-slot="${name}"]`)!
+// The accessible name from content: the text of everything not under aria-hidden.
+const nameOf = (el: Element): string =>
+  [...el.childNodes]
+    .map((n) => (n.nodeType === 3 ? n.textContent : n instanceof Element && n.getAttribute("aria-hidden") !== "true" ? nameOf(n) : ""))
+    .join("")
 const buttonSpec = spec as ComponentSpec
 const variants = buttonSpec.props.variant.values as ("solid" | "secondary" | "soft" | "ghost" | "link" | "destructive" | "destructive-soft" | "glossy" | "destructive-glossy")[]
 type Size = "sm" | "md" | "lg" | "xl"
@@ -208,16 +220,81 @@ describe("Button P2 props", () => {
   })
 
   test("loading swaps the leading icon for a spinner, and loadingText is the visible text and the name", () => {
-    const out = html(<Button loading loadingText="Saving" leadingIcon={<i data-x="lead" />}>Save</Button>)
-    expect(out).toContain('aria-busy="true"')
-    expect(out).toContain('aria-disabled="true"')
-    expect(out).toContain('data-slot="button-spinner"')
-    expect(out).not.toContain("lead")
-    expect(out).toContain("Saving")
-    expect(out).not.toContain("Save<")
-    expect(out).not.toContain("sr-only")
-    expect(out).not.toMatch(/ disabled=/)
-    expect(out).not.toContain('role="status"')
+    const root = dom(<Button loading loadingText="Saving" leadingIcon={<i data-x="lead" />}>Save</Button>)
+    expect(root.getAttribute("aria-busy")).toBe("true")
+    expect(root.getAttribute("aria-disabled")).toBe("true")
+    expect(root.hasAttribute("disabled")).toBe(false)
+    // The idle label (with its icon) stays mounted for the cross-fade, hidden from sight and from the name.
+    const idle = slot(root, "button-label")
+    expect(idle.getAttribute("aria-hidden")).toBe("true")
+    expect(idle.className.split(" ")).toEqual(expect.arrayContaining(["w-0", "opacity-0"]))
+    expect(idle.querySelector('[data-x="lead"]')).not.toBeNull()
+    const busy = slot(root, "button-loading-label")
+    expect(busy.hasAttribute("aria-hidden")).toBe(false)
+    expect(busy.className).not.toContain("opacity-0")
+    expect(busy.querySelector('[data-slot="button-spinner"]')).not.toBeNull()
+    expect(nameOf(root)).toBe("Saving")
+    expect(root.outerHTML).not.toContain("sr-only")
+    expect(root.outerHTML).not.toContain('role="status"')
+  })
+
+  test("loadingText cross-fades the two labels in place, and the width runs on the same clock", () => {
+    const props = { loadingText: "Saving", leadingIcon: <i data-x="lead" />, trailingIcon: <i data-x="trail" /> }
+    const idle = dom(<Button {...props}>Save</Button>)
+    const busy = dom(<Button {...props} loading>Save</Button>)
+    for (const root of [idle, busy]) {
+      // Both labels are mounted in every state, so either change can fade.
+      const cell = slot(root, "button-labels")
+      expect([...cell.children].map((c) => c.getAttribute("data-slot"))).toEqual(["button-label", "button-loading-measure", "button-loading-label"])
+      expect(cell.className.split(" ")).toEqual(expect.arrayContaining(["relative", "overflow-x-clip", "[interpolate-size:allow-keywords]"]))
+      const cls = (name: string) => slot(root, name).className.split(" ")
+      // The idle label fades and gives up its width together; under reduced motion only the fade runs.
+      expect(cls("button-label")).toEqual(expect.arrayContaining(["min-w-0", "transition-[width,opacity]", "duration-fast", "ease-standard", "motion-reduce:transition-opacity"]))
+      // The measure gives the loading label its width on the same clock, in one step under reduced motion.
+      expect(cls("button-loading-measure")).toEqual(expect.arrayContaining(["invisible", "min-w-0", "transition-[width]", "duration-fast", "ease-standard", "motion-reduce:transition-none"]))
+      expect(slot(root, "button-loading-measure").getAttribute("aria-hidden")).toBe("true")
+      expect(slot(root, "button-loading-measure").textContent).toBe("Saving")
+      // The loading label is drawn from the cell's start, on the same spot as the idle label, and fades.
+      expect(cls("button-loading-label")).toEqual(expect.arrayContaining(["absolute", "start-0", "transition-opacity", "duration-fast", "ease-standard"]))
+      for (const name of ["button-label", "button-loading-measure", "button-loading-label"]) expect(cls(name)).not.toContain("transition-all")
+      // Children are never copied: the idle label appears once.
+      expect(root.querySelectorAll('[data-x="lead"]')).toHaveLength(1)
+      // The trailing icon sits after the cell, so it rides on the width change.
+      expect(cell.nextElementSibling?.getAttribute("data-x")).toBe("trail")
+    }
+    // Idle: the label shows with its name, the loading label is hidden, takes no width and its spinner holds still.
+    expect(slot(idle, "button-label").hasAttribute("aria-hidden")).toBe(false)
+    expect(slot(idle, "button-label").className).not.toContain("opacity-0")
+    expect(slot(idle, "button-loading-label").getAttribute("aria-hidden")).toBe("true")
+    expect(slot(idle, "button-loading-label").className).toContain("opacity-0")
+    expect(slot(idle, "button-loading-measure").className.split(" ")).toContain("w-0")
+    expect(nameOf(idle)).toBe("Save")
+    expect(slot(idle, "button-spinner").getAttribute("class")).toContain("[animation-play-state:paused]")
+    // Loading: the measure takes its width and the spinner turns from the first frame its label shows.
+    expect(slot(busy, "button-loading-measure").className.split(" ")).not.toContain("w-0")
+    const spinning = slot(busy, "button-spinner").getAttribute("class")!
+    expect(spinning).toContain("motion-safe:animate-spin")
+    expect(spinning).not.toContain("paused")
+  })
+
+  test("the cross-fade's gap and spinner space follow the root for each size", () => {
+    const spinnerBox = { sm: "size-4", md: "size-4", lg: "size-4", xl: "size-5" } as const
+    for (const size of sizes) {
+      const root = dom(<Button size={size} loadingText="Saving" leadingIcon={<i />}>Save</Button>)
+      const gap = buttonVariants({ size }).split(/\s+/).find((c) => c.startsWith("gap-"))!
+      expect(slot(root, "button-label").firstElementChild!.className.split(" "), size).toContain(gap)
+      expect(slot(root, "button-loading-label").className.split(" "), size).toContain(gap)
+      const measure = slot(root, "button-loading-measure").firstElementChild!
+      expect(measure.className.split(" "), size).toContain(gap)
+      expect(measure.firstElementChild!.className.split(" "), size).toContain(spinnerBox[size])
+      expect(slot(root, "button-spinner").getAttribute("width"), size).toBe(size === "xl" ? "20" : "16")
+    }
+  })
+
+  test("icon-only and asChild buttons keep the single label path", () => {
+    expect(html(<Button iconOnly aria-label="Save" loadingText="Saving"><i /></Button>)).not.toContain("button-labels")
+    expect(html(<Button asChild loadingText="Saving"><a href="/x">Docs</a></Button>)).not.toContain("button-labels")
+    expect(html(<Button>Save</Button>)).not.toContain("button-labels")
   })
 
   test("loading does not look disabled: aria-disabled styles skip aria-busy, real disabled keeps them", () => {

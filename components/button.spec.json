@@ -30,6 +30,7 @@
   "anatomy": {
     "root": "The button element, or the child element when asChild is set.",
     "icon": "Optional Tabler icon before or after the label. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1). Colored by the variant.",
+    "labels": "With loadingText only: one cell holding the idle label (leadingIcon and children) and the loading label (spinner and loadingText). Both stay mounted, start at the cell's start (the icon turns into the spinner on the same spot) and cross-fade over duration-fast with ease-standard. The cell's width is the idle label's box plus an invisible measure of the loading label, each running between 0 and its content on the same clock (interpolate-size), so the button and its neighbours slide to the new width instead of jumping; the cell clips the longer label while it moves. Under reduced motion, or where interpolate-size is unsupported, the width changes in one step and the fade remains. The hidden label is aria-hidden, and children are never copied.",
     "hitArea": "Transparent ::before centered on the root, never smaller than size-target-min (24px on mouse, 44px on touch), so sm stays a 44px touch target.",
     "gloss": "glossy and destructive-glossy only: a glass key lit from above. Over the fill, a flat face that turns lighter toward the bottom, and a light 1px rim all the way round, brightest along the top and the bottom, with a soft glow just inside the bottom edge. Drawn by the root's gloss-on-<solid> class, under the hover and pressed overlays."
   },
@@ -99,7 +100,7 @@
     },
     "loadingText": {
       "type": "string",
-      "description": "Label while loading, such as Saving. It replaces the label and is the accessible name. Without it the label and name stay, under the spinner."
+      "description": "Label while loading, such as Saving. It cross-fades with the label in place, the spinner arriving with it, and the button's width follows on the same clock; while loading it is the accessible name. Without it the label and name stay, under the spinner."
     }
   },
   "slots": {
