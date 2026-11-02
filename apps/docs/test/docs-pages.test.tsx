@@ -286,6 +286,22 @@ describe("Design skill", () => {
     expect(vi).toContain("File cài vào dự án giữ nguyên tiếng Anh")
   })
 
+  test("four rules show a rendered pair, the right way first, with captions in both languages", () => {
+    for (const lang of locales) {
+      const html = view(loadDoc("design-skill", lang), lang)
+      const pairs = [...html.matchAll(/data-slot="rule-pair" data-pair="([a-z-]+)"/g)].map((m) => m[1])
+      expect(pairs).toEqual(["rule-gaps", "rule-nesting", "rule-metrics", "rule-ring"])
+      // Each picture is inert and hidden from screen readers; its caption is not.
+      expect(html.match(/<div inert="" aria-hidden="true"/g)!.length).toBeGreaterThanOrEqual(8)
+      // The pictures are not part of the page outline.
+      for (const pair of html.split('data-slot="rule-pair"').slice(1)) expect(pair.slice(0, pair.indexOf("</figure>"))).not.toMatch(/<h[1-6][\s>]/)
+    }
+    const md = docToMarkdown(loadDoc("design-skill", "en"))
+    expect(md).toContain("Do: the title and its description sit closer than the button below them.")
+    expect(md).toContain("Avoid: an accent ring that reads as focus nobody gave it.")
+    expect(docToMarkdown(loadDoc("design-skill", "vi"))).toContain("Tránh: Card trong Card, hai lớp viền và hai lớp padding.")
+  })
+
   test("rule code is the file's code, character for character", () => {
     const skill = parseSkill()
     const first = skill.groups[0].rules[0].blocks.find((b) => b.type === "code")

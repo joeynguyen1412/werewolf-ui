@@ -3,6 +3,7 @@ import path from "node:path"
 
 import type { Lang } from "@/lib/i18n"
 import { parseMarkdown } from "./markdown"
+import type { RulePairId } from "@/components/rule-pairs"
 import type { Block, Doc, DocSection, Translated } from "./types"
 
 export const SKILL_FILE = "skills/werewolf-design/SKILL.md"
@@ -125,6 +126,45 @@ const copy: Translated<Copy> = {
   },
 }
 
+/** Rules the page also shows as a rendered pair, placed after the rule's first paragraph. One caption line per side. */
+const pairs: Record<number, { id: RulePairId; text: Translated<string> }> = {
+  6: {
+    id: "rule-gaps",
+    text: {
+      en: "Do: the title and its description sit closer than the button below them.\nAvoid: one gap for everything, so nothing reads as a group.",
+      vi: "Nên: tiêu đề và mô tả đứng gần nhau hơn so với nút bên dưới.\nTránh: một khoảng cách cho mọi thứ, nên không gì đọc thành một nhóm.",
+    },
+  },
+  11: {
+    id: "rule-nesting",
+    text: {
+      en: "Do: a sunken block inside the Card.\nAvoid: a Card inside a Card, two borders and two paddings.",
+      vi: "Nên: một khối sunken bên trong Card.\nTránh: Card trong Card, hai lớp viền và hai lớp padding.",
+    },
+  },
+  22: {
+    id: "rule-metrics",
+    text: {
+      en: "Do: related numbers share one frame, divided by a border.\nAvoid: a row of small Cards, one per number.",
+      vi: "Nên: các con số liên quan chung một khung, chia bằng đường viền.\nTránh: một hàng Card nhỏ, mỗi số một Card.",
+    },
+  },
+  24: {
+    id: "rule-ring",
+    text: {
+      en: "Do: the featured plan has a Badge and the primary Button.\nAvoid: an accent ring that reads as focus nobody gave it.",
+      vi: "Nên: gói nổi bật có Badge và Button chính.\nTránh: viền accent trông như focus mà không ai bấm.",
+    },
+  },
+}
+
+function withPair(rule: SkillRule, lang: Lang): Block[] {
+  const pair = pairs[rule.number]
+  if (!pair) return rule.blocks
+  const [first, ...rest] = rule.blocks
+  return [first, { type: "demo", id: pair.id, text: pair.text[lang] }, ...rest]
+}
+
 export const ruleId = (n: number) => `rule-${n}`
 
 const groupId = (title: string) => `group-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
@@ -156,7 +196,7 @@ export function designSkillDoc(lang: Lang, skill?: Skill): Doc {
         return {
           id: ruleId(r.number),
           title: `${r.number}. ${r.title}`,
-          blocks: r.blocks,
+          blocks: withPair(r, lang),
         }
       }),
     }
