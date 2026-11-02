@@ -4,6 +4,8 @@ Token quyết định giá trị. Các luật này quyết định cách ghép c
 
 Nếu một luật và spec riêng của component mâu thuẫn, spec thắng cho component đó. Nếu bạn cần một giá trị mà không token nào cho, hãy dừng và nói ra thay vì viết cứng giá trị đó.
 
+Nếu dự án chưa có `.werewolf/managed.json`, Werewolf chưa được cài ở đó: chạy `npx werewolf-ui init` trước, để các token và class mà các luật này nhắc tới tồn tại.
+
 ## Ý chính
 
 **Một màn hình trông như một sản phẩm thật: chỉ dựng từ token và component đang có, mỗi vùng có một thứ được chú ý, và mọi lần đổi trạng thái đều có chuyển động.**

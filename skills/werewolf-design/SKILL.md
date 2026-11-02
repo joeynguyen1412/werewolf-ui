@@ -9,6 +9,8 @@ Tokens decide the values. These rules decide how to put them together. Each rule
 
 If a rule and a component's own spec disagree, the spec wins for that component. If you need a value no token gives you, stop and say so instead of hardcoding one.
 
+If the project has no `.werewolf/managed.json`, Werewolf is not set up there yet: run `npx werewolf-ui init` first, so the tokens and classes these rules name exist.
+
 ## The one idea
 
 **A screen reads as one real product: built only from the tokens and components that exist, with one thing in focus in each region, and every change of state in motion.**
