@@ -1703,7 +1703,20 @@ Joey asked to apply what a public agent skill for product illustration teaches t
 - **Optical centering, measured, no change.** Cap height centers within 0 to 1px of the box center (slightly high) in Badge, Avatar, Token, Kbd and Button with Geist, so no `text-box` trim is added.
 - **Render check prototype** (`npm run check:render -w @werewolf-ui/docs`, proposal in [docs/proposals/render-check.md](proposals/render-check.md)). Its first run found three hit areas under `size-target-min`, now extended with Button's `::before`: the header logo link, the footer logo link on touch and the homepage Pro screen tabs on phones. Shipping it as a CLI command or a sixth MCP tool is Joey's call.
 - **Vibe test.** New class-mode variant `class-current-skill` (the classes plus the whole skill). Not run: no API key in this environment. A test checks that every class in the skill's Do examples produces CSS.
-- **Open for Joey.** Without the pinned scene (reduced motion, short or narrow desktop screens) the hero is a full-height panel with text only and the blocks start one screen lower; dropping the full-viewport minimum height when not pinned would bring them into the first screen. Distribution and landing lines: [docs/proposals/skill-distribution.md](proposals/skill-distribution.md).
+- **Hero with reduced motion (Joey decided the same day).** On a screen wide and tall enough for the pinned scene but with reduced motion, the six blocks stay in the hero as a still fan on the same arc as the pinned scene's first frame, placed by CSS (`still:` variant in `apps/docs/app/globals.css`), with nothing moving. The setup section keeps its bento of the same six blocks beside the prompt (Joey: the blocks still belong there). Phones, tablets and short screens are unchanged.
+- **Open for Joey.** Distribution and landing lines: [docs/proposals/skill-distribution.md](proposals/skill-distribution.md).
+
+## 2026-11-02: render check in the CLI and as a sixth MCP tool (Joey decided; pending review)
+
+Joey chose all three ways to ship the render check prototype. One module, `packages/cli/src/render-check.mjs`, now runs behind each:
+
+- **`npx werewolf-ui check <url...>`** (one to five `http` or `https` URLs, `--cwd`). Each page at 1440px with a mouse and 390px with touch, dark and light; full-page screenshots in a new temporary folder; findings `overflow`, `small-target`, `heading-in-picture`, `hidden-text`, `near-tangent`, `page-error` as `WW_RENDER` warnings; exit 1 when any fires. Nothing in the app is read or written. New codes in docs/cli.md: `WW_BROWSER`, `WW_PAGE`, `WW_RENDER`, `WW_URL`.
+- **MCP `check_page`**, the sixth tool. This replaces the "exactly five tools" rule from the D1 to D3 plans. One URL, loopback only (`localhost`, `*.localhost`, `127.0.0.1`, `::1`), so a prompt can't steer it to another site, including cloud metadata addresses. Same read-only annotations as the other five: it writes only to the temporary folder.
+- **The docs script** (`npm run check:render -w @werewolf-ui/docs`) is now a thin wrapper around the module.
+- **No new dependency.** The browser is not bundled, so `init`, `add`, `theme` and `lint` stay as small as they are. The module loads `playwright-core` (Apache-2.0) or `playwright` from the app, then from wherever the CLI is installed, and launches its Chromium, then an installed Chrome; `CHROME_PATH` names another. Without one: `WW_BROWSER` with the two install lines.
+- **Release.** Both ship with the next npm release. The docs site pages (Introduction, CLI, AI agents and MCP) still describe the published five tools; update them in the PR that publishes, with `apps/docs/lib/docs/release.ts`. The consumer gate now expects six tools and checks that `check_page` refuses a remote URL; run the Consumers workflow by hand before publishing, since CLI process code changed.
+- The design skill's review section points agents at `npx werewolf-ui check` or `check_page` to take the screenshots.
+- Verified by hand against the docs dev server: the CLI checked the homepage and Installation in eight views (one known finding, the pinned scene's comparison heading); an MCP client listed six tools, got `WW_URL` for a remote page and four screenshots for /docs/design-skill.
 
 ## 2026-11-02: Button loadingText cross-fades in place (pending review)
 

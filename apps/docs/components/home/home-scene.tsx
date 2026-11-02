@@ -126,6 +126,40 @@ function HeroCards({ lang, copy }: { lang: Lang; copy: HomeCopy["dashboard"] }) 
   )
 }
 
+/**
+ * The fan without motion, for wide and tall screens that ask for reduced motion: the same six cards on the same arc
+ * as the pinned scene's first frame, placed by CSS, so the hero shows the product with nothing moving.
+ */
+function HeroStillFan({ lang, copy }: { lang: Lang; copy: HomeCopy["dashboard"] }) {
+  const radius = 175 // in cqw: the pinned fan's radius is 1.75 times the zone's width
+  const top = Math.cos(((FAN_ANGLE / 2) * Math.PI) / 180)
+  return (
+    <div
+      data-slot="hero-fan-still"
+      aria-hidden="true"
+      inert
+      className="@container relative hidden min-h-80 flex-1 still:block"
+    >
+      {DASHBOARD_BLOCKS.map((id, index) => {
+        const angle = (index - (DASHBOARD_BLOCKS.length - 1) / 2) * FAN_ANGLE
+        const rad = (angle * Math.PI) / 180
+        return (
+          <div
+            key={id}
+            className="absolute top-(--spacing-2xl) left-1/2 aspect-10/7 w-[clamp(180px,20cqw,300px)] rounded-container shadow-med"
+            style={{
+              rotate: `${Number(angle.toFixed(3))}deg`,
+              translate: `calc(-50% + ${(radius * Math.sin(rad)).toFixed(3)}cqw) ${(radius * (top - Math.cos(rad))).toFixed(3)}cqw`,
+            }}
+          >
+            <DashboardBlock id={id} lang={lang} copy={copy} />
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 function usePinned() {
   return React.useSyncExternalStore(
     (onChange) => {
@@ -492,6 +526,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                 <>
                   <div ref={fanZone} aria-hidden="true" className="hidden min-h-0 flex-1 pin:block" />
                   <HeroCards lang={lang} copy={d} />
+                  <HeroStillFan lang={lang} copy={d} />
                 </>
               }
             />

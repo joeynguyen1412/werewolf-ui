@@ -7,14 +7,16 @@ import { z } from 'zod';
 import { createCore } from '../../core/src/index.mjs';
 import { createServer, toolHandlers } from '../src/server.mjs';
 import { inputSchemas, outputSchemas } from '../src/schemas.mjs';
+import { fakeChromium } from '../../cli/test/helpers/fake-browser.mjs';
 
 const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
 const validInputs = { list_components: {}, search: { query: 'button' }, get_component: { name: 'button' },
-  generate_theme: { seed: {} }, lint: { files: [{ path: 'App.tsx', content: 'const App = () => <div className="p-4" />;' }] } };
+  generate_theme: { seed: {} }, lint: { files: [{ path: 'App.tsx', content: 'const App = () => <div className="p-4" />;' }] },
+  check_page: { url: 'http://localhost:3000/' } };
 const ajv = new Ajv({ strict: false });
 
 async function connection(t) {
-  const server = createServer({ core, projectRoot: '/never-read' });
+  const server = createServer({ core, projectRoot: '/never-read', browser: { chromium: fakeChromium(), env: {} } });
   const client = new Client({ name: 'werewolf-test', version: '1' });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   t.after(async () => { await client.close(); await server.close(); });
@@ -23,7 +25,7 @@ async function connection(t) {
   return client;
 }
 
-test('SDK advertises exactly five read-only tools with valid input and output schemas', { timeout: 10000 }, async t => {
+test('SDK advertises exactly six read-only tools with valid input and output schemas', { timeout: 10000 }, async t => {
   const client = await connection(t);
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(tool => tool.name).sort(), Object.keys(validInputs).sort());

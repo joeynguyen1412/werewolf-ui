@@ -6,6 +6,7 @@ import { search } from './tools/search.mjs';
 import { getComponent } from './tools/get-component.mjs';
 import { generateTheme } from './tools/generate-theme.mjs';
 import { lint } from './tools/lint.mjs';
+import { checkPage } from './tools/check-page.mjs';
 
 const descriptions = {
   list_components: 'List versioned component summaries from the packaged catalog. Component APIs retain their current draft status.',
@@ -13,15 +14,17 @@ const descriptions = {
   get_component: 'Get a component spec, packaged source paths, proposed destinations, usage, dependencies, examples and design rules.',
   generate_theme: 'Generate both theme modes, artifacts and checks from seed choices without writing files.',
   lint: 'Lint submitted source content or explicit source files inside the configured project root. Display labels are never read from disk.',
+  check_page: 'Open one page of the app running on this computer (localhost only) at 1440px and 390px, dark and light. Returns full-page screenshot paths in a temporary folder and named findings static lint cannot see: overflow, small-target, heading-in-picture, hidden-text, near-tangent, page-error. Needs playwright-core and Chromium in the project, or CHROME_PATH.',
 };
 
-export function toolHandlers({ core, projectRoot }) {
+/** `browser` ({ chromium, env }) replaces the browser the page check finds on its own; tests pass a fake one. */
+export function toolHandlers({ core, projectRoot, browser }) {
   return Object.freeze({ list_components: listComponents(core), search: search(core), get_component: getComponent(core),
-    generate_theme: generateTheme(core), lint: lint(core, projectRoot) });
+    generate_theme: generateTheme(core), lint: lint(core, projectRoot), check_page: checkPage(core, projectRoot, browser) });
 }
 
-export function createServer({ core, projectRoot }) {
-  const handlers = toolHandlers({ core, projectRoot });
+export function createServer({ core, projectRoot, browser }) {
+  const handlers = toolHandlers({ core, projectRoot, browser });
   const server = new McpServer({ name: 'werewolf-ui', version: core.dataVersion });
   const advertisedOutputs = Object.fromEntries(Object.entries(outputSchemas).map(([name, schema]) => [name, z.toJSONSchema(schema)]));
   for (const [name, handler] of Object.entries(handlers)) {

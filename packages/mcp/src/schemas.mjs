@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { RULE_CODES } from '../../core/src/lint/rules.mjs';
 import { RADIUS_PRESET_NAMES } from '../../core/src/theme.mjs';
+import { FINDINGS } from '../../cli/src/render-check.mjs';
 
 const nonempty = z.string().min(1).regex(/\S/, 'Must contain non-whitespace text.');
 const version = nonempty;
@@ -25,6 +26,7 @@ export const inputSchemas = Object.freeze({
     if ((value.files === undefined) === (value.paths === undefined)) ctx.addIssue({ code: 'custom', message: 'Supply exactly one of files or paths.' });
     if (value.files && new Set(value.files.map(file => file.path)).size !== value.files.length) ctx.addIssue({ code: 'custom', message: 'File display labels must be unique.' });
   }).meta({ oneOf: [{ required: ['files'], not: { required: ['paths'] } }, { required: ['paths'], not: { required: ['files'] } }] }),
+  check_page: z.strictObject({ url: nonempty.max(2048).describe('A page of the app running on this computer, such as http://localhost:3000/.') }),
 });
 
 const strings = z.array(z.string());
@@ -60,6 +62,12 @@ const dataSchemas = {
     diagnostics: z.array(diagnostic).max(1000), coverage: z.strictObject({ staticSites: z.number().int().min(0),
       dynamicSites: z.number().int().min(0), parseFailures: z.number().int().min(0), limitFailures: z.number().int().min(0) }) }),
 };
+
+const finding = z.strictObject({ name: z.enum(FINDINGS),
+  where: z.string(), note: z.string() });
+dataSchemas.check_page = z.strictObject({ screenshotsDir: nonempty,
+  pages: z.array(z.strictObject({ url: nonempty, view: z.enum(['desktop', 'phone']), theme: z.enum(['dark', 'light']),
+    screenshot: nonempty, findings: z.array(finding) })).max(4) });
 
 function envelope(data) {
   return z.strictObject({ schemaVersion: z.literal(1), dataVersion: version, ok: z.boolean(),

@@ -1,6 +1,6 @@
 # Local MCP tools
 
-The CLI alpha includes a stdio server with five read-only tools. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-alpha.4` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
+The CLI alpha includes a stdio server with five read-only tools; a sixth, `check_page`, is on `main` for the next release. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-alpha.4` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
 
 ## Connect the published package
 
@@ -31,7 +31,7 @@ Replace both paths with the existing directory where the local package is instal
 
 The configured root is canonicalized at launch and cannot be overridden by tool input. Omitting `--cwd` selects the process working directory, which may differ in a desktop client. Any existing directory works, including an empty one; framework detection and init are not required. Catalog, source, specs, tokens and design rules come from the installed package and work offline. This is a local process, with no hosted service or API key.
 
-## Five tools
+## Tools
 
 The following objects are tool arguments, rather than shell commands:
 
@@ -42,6 +42,7 @@ The following objects are tool arguments, rather than shell commands:
 | `get_component` | `{"name":"button"}` | Spec, source files, examples, usage, dependencies, rules, proposed destinations and install command |
 | `generate_theme` | `{"seed":{"accent":"#7c5cff","gray-tint":0.25,"radius-base":"8px"}}` | Dark/light token maps, touch overrides, artifact contents, contrast checks and data version |
 | `lint` | `{"paths":["src/App.tsx"]}` | Diagnostics, checked files and static/dynamic/parse/limit coverage |
+| `check_page` (next release) | `{"url":"http://localhost:3000/settings"}` | Screenshot paths at 1440px and 390px in dark and light, each with named render findings |
 
 Pass a returned `nextCursor` back with the same search or list filters. Search query length is at most 500 characters; page size defaults to 10 and is at most 50. Unknown fields fail validation. Theme seed choices are optional inside the required `seed` object; omitted choices use packaged defaults. Theme never reads the consumer seed or persists output. Use the CLI theme command separately to update an initialized consumer app.
 
@@ -57,6 +58,8 @@ Lint also accepts submitted source:
 Supply exactly one of `files` or `paths`. A submitted file's path is only a display label and never triggers a disk read. The core supplied-source linter remains disk-free. Optional `rules` selects semantic rule codes; parser, unresolved-expression and limit diagnostics still describe incomplete coverage.
 
 Disk selections must be explicit relative source files: .js, .jsx, .ts, .tsx, .mjs or .css. Absolute paths, traversal, symlinks (including ancestors), directories and globs fail. Percent-encoded names are literal file names. Reads honor ignore policies and never execute source, imports or consumer configuration. Supported input is bounded to 500 files and 1 MiB of UTF-8 per file; output is bounded to 1,000 diagnostics, with a truncation warning. Protocol messages have a 10-MiB limit. Split large requests and inspect coverage rather than treating an empty diagnostic list as full runtime validation.
+
+`check_page` opens one page of the app running on this computer: `localhost`, a `*.localhost` name, `127.0.0.1` or `::1`. Any other host returns `WW_URL`, so the tool never reaches another site. It loads the page at 1440px with a mouse and at 390px with touch, in dark and light, waits for it to settle, scrolls through it once and saves full-page screenshots to a new folder under the system temp directory; it writes nothing in the project. Each page has findings named `overflow`, `small-target`, `heading-in-picture`, `hidden-text`, `near-tangent` or `page-error` (the same checks as `npx werewolf-ui check`, see [docs/cli.md](cli.md)). Open the screenshots to review the page; a page without findings is not proof that it is right. It needs `playwright-core` and its Chromium in the project, or `CHROME_PATH`; otherwise `WW_BROWSER`. A page that does not load returns `WW_PAGE`. One call takes several seconds per view.
 
 ## Results and CLI comparison
 

@@ -20,7 +20,7 @@ the catalog and executable, packs locally and installs that exact tarball in
 temporary apps outside the repository. Product commands run through Node with
 the absolute installed binary path; no public package with the same name is
 resolved. Installation and builds require network access for app dependencies.
-Catalog discovery and the five MCP tools use the packaged offline data.
+Catalog discovery and the MCP tools use the packaged offline data; `check_page` (from the release after `0.1.0-alpha.4`) opens only pages on this computer.
 
 The default runs both app layouts with npm. Select a comma-separated subset
 using these environment variables (POSIX shell example):
@@ -56,8 +56,10 @@ direct dependency versions and the final lockfile are retained with each case.
 - Lint catches bad styling. Fix changes one proven token typo, preserves an
   ambiguous literal and unrelated BOM/CRLF/Unicode bytes, and writes nothing on
   a second fix. A repaired source passes lint.
-- The installed stdio server initializes, advertises exactly five tools and
-  answers all five calls with the package data version. It preserves seed,
+- The installed stdio server initializes, advertises its tools (six from the
+  release after `0.1.0-alpha.4`) and answers the five catalog, theme and lint
+  calls with the package data version; `check_page` refuses a remote URL with
+  `WW_URL`. It preserves seed,
   stylesheet and supplied source bytes.
 - Each app builds and renders in Chromium. Dark/light generated accent fill,
   text, radius, page background and primary text match independently exported
