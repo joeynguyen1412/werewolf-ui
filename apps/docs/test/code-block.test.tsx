@@ -129,7 +129,13 @@ describe("CodeBlock", () => {
     expect(button.getAttribute("aria-label")).toBe("Copied")
     expect(button.hasAttribute("data-copied")).toBe(true)
     expect(slot(out, "code-block-status")!.textContent).toBe("Copied")
+    // The three marks stay mounted and cross-fade: only the check is shown now.
+    const marks = [...button.querySelectorAll("svg")]
+    expect(marks).toHaveLength(3)
+    expect(marks.map((m) => m.classList.contains("opacity-0"))).toEqual([true, false, true])
+    expect(button.querySelector("span")!.className).toContain("*:transition-opacity")
     await act(async () => vi.advanceTimersByTime(2000))
+    expect([...button.querySelectorAll("svg")].map((m) => m.classList.contains("opacity-0"))).toEqual([false, true, true])
     expect(button.getAttribute("aria-label")).toBe("Copy code")
     expect(slot(out, "code-block-status")!.textContent).toBe("")
   })

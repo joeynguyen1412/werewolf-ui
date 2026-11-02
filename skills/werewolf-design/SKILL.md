@@ -287,6 +287,23 @@ A popover or menu grows from the side that faces its trigger: `data-[side=bottom
 
 Static containers (Card, Separator, Badge, Kbd, EmptyState, Metadata, Field) need no motion of their own, but any interactive child they render must carry it. A component whose interactive parts are other components (Pagination uses Button, ToggleGroup uses Toggle, TableSelection uses Checkbox) inherits their motion.
 
+Four more things the motion is judged on:
+
+- **Interrupted, it carries on.** Anything the user can reverse quickly uses a transition, which continues from where it is. Never remount or re-key an element to replay its entrance.
+- **Neighbours move with it.** A new row opens its space while it arrives; an icon added beside a label opens its width and gap together; a label that grows carries the button next to it. Nothing beside the change jumps at the end.
+- **Text and icons change in place.** Keep the old and the new in one grid cell and cross-fade them, instead of rendering one or the other.
+- **Feedback before the result.** The press shows first, then the result. A spinner is turning on its first visible frame.
+
+```tsx
+// Do: both marks mounted, one cell, cross-faded
+<span className="grid *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard">
+  <IconCopy size={16} className={cn(copied && "opacity-0")} />
+  <IconCheck size={16} className={cn(!copied && "opacity-0")} />
+</span>
+// Avoid: one swaps for the other in a single frame
+{copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+```
+
 ### 15. Collapsing content keeps its size
 
 When a section opens or closes, animate the height of a wrapper that clips (`overflow-hidden`), and let the content inside keep its full width and height the whole time. Don't animate the content's padding, font size or scale, and don't let it reflow while the wrapper shrinks; text that rewraps mid-animation looks broken. Use `duration-medium`, `ease-enter` to open and `ease-exit` to close.

@@ -282,6 +282,23 @@ Popover hoặc menu lớn lên từ cạnh quay về phía trigger: `data-[side=
 
 Khối chứa tĩnh (Card, Separator, Badge, Kbd, EmptyState, Metadata, Field) không cần chuyển động riêng, nhưng mọi phần tử tương tác mà chúng render phải mang chuyển động đó. Component mà các phần tương tác là component khác (Pagination dùng Button, ToggleGroup dùng Toggle, TableSelection dùng Checkbox) kế thừa chuyển động của chúng.
 
+Thêm bốn điều mà chuyển động được đánh giá:
+
+- **Bị ngắt thì đi tiếp.** Thứ gì người dùng có thể đảo nhanh đều dùng transition, vì nó tiếp tục từ chỗ đang đứng. Không bao giờ mount lại hay đổi key một phần tử để phát lại lúc nó xuất hiện.
+- **Hàng xóm đi cùng.** Hàng mới mở chỗ của nó trong lúc xuất hiện; icon thêm cạnh nhãn mở chiều rộng và khoảng cách cùng lúc; nhãn dài ra thì kéo nút bên cạnh theo. Không gì bên cạnh thay đổi nhảy vào lúc cuối.
+- **Chữ và icon đổi tại chỗ.** Giữ cái cũ và cái mới trong cùng một ô grid và cho chúng mờ chéo, thay vì render cái này hoặc cái kia.
+- **Phản hồi trước kết quả.** Lần nhấn hiện ra trước, rồi mới đến kết quả. Spinner đã quay ngay từ khung hình đầu tiên nó hiện.
+
+```tsx
+// Do: both marks mounted, one cell, cross-faded
+<span className="grid *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard">
+  <IconCopy size={16} className={cn(copied && "opacity-0")} />
+  <IconCheck size={16} className={cn(!copied && "opacity-0")} />
+</span>
+// Avoid: one swaps for the other in a single frame
+{copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+```
+
 ### 15. Nội dung thu gọn giữ nguyên kích thước
 
 Khi một mục mở hoặc đóng, hãy animate chiều cao của lớp bọc có cắt (`overflow-hidden`), và để nội dung bên trong giữ đủ chiều rộng và chiều cao suốt thời gian đó. Đừng animate padding, cỡ chữ hoặc scale của nội dung, và đừng để nó reflow khi lớp bọc co lại; chữ xuống dòng lại giữa animation trông như hỏng. Dùng `duration-medium`, `ease-enter` để mở và `ease-exit` để đóng.

@@ -210,7 +210,11 @@ function MessageActions({
         {onPinnedChange &&
           action(
             words.pin,
-            pinned ? <IconPinFilled size={16} aria-hidden="true" /> : <IconPin size={16} aria-hidden="true" />,
+            // Both pins stay mounted in one cell and cross-fade, so the mark changes in place (DESIGN.md 11).
+            <span aria-hidden="true" className="grid *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard">
+              <IconPin size={16} className={cn(pinned && "opacity-0")} />
+              <IconPinFilled size={16} className={cn(!pinned && "opacity-0")} />
+            </span>,
             () => onPinnedChange(!pinned),
             pinned
           )}
