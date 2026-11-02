@@ -47,7 +47,7 @@ describe("home scene", () => {
     }
   })
 
-  test("reduced motion on a wide screen: the six blocks stay in the hero as a still fan, and setup is only the prompt", () => {
+  test("reduced motion on a wide screen: the six blocks stay in the hero as a still fan and in the setup bento", () => {
     const html = scene()
     const fan = html.match(/<div data-slot="hero-fan-still" aria-hidden="true" inert="" class="([^"]*)">/)!
     for (const cls of ["hidden", "still:block", "flex-1"]) expect(fan[1].split(" ")).toContain(cls)
@@ -60,7 +60,9 @@ describe("home scene", () => {
     const placed = [...cards.matchAll(/<div class="(absolute top-\(--spacing-2xl\)[^"]*)" style="rotate/g)].map((m) => m[1])
     expect(placed).toHaveLength(6)
     for (const cls of placed) expect(cls).not.toMatch(/transition|animate-|starting:/)
-    expect(html).toMatch(/data-slot="setup-bento" class="[^"]*still:hidden/)
+    // Setup keeps its bento beside the prompt (Joey): nothing hides it under reduced motion.
+    expect(html).not.toContain("still:hidden")
+    expect(html).toMatch(/data-slot="setup-bento" class="[^"]*md:grid/)
     const css = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8")
     expect(css).toContain(
       "@custom-variant still (@media (width >= 64rem) and (height >= 40rem) and (prefers-reduced-motion: reduce));",

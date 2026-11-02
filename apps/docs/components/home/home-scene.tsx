@@ -535,8 +535,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
           {/* Pinned, this layer sits on the hero. The section and the full-height grid let the pointer through
               (a child keeps the default and would still cover the actions). Only the prompt takes clicks. */}
           <section aria-labelledby="setup" className="pin:pointer-events-none pin:absolute pin:inset-0">
-            <div className="mx-auto grid w-full max-w-6xl gap-2xl px-md pt-5xl pb-4xl md:px-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3xl pin:pointer-events-none pin:h-full pin:py-xl still:grid-cols-1">
-              <div ref={setupText} className="flex min-w-0 flex-col justify-center pin:pointer-events-auto pin:will-change-transform still:max-w-2xl">
+            <div className="mx-auto grid w-full max-w-6xl gap-2xl px-md pt-5xl pb-4xl md:px-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3xl pin:pointer-events-none pin:h-full pin:py-xl">
+              <div ref={setupText} className="flex min-w-0 flex-col justify-center pin:pointer-events-auto pin:will-change-transform">
                 <Reveal stagger className="flex flex-col gap-lg">
                   <h2 id="setup" {...revealItem(0)} className="font-display text-display-2 text-pretty">
                     {copy.setup.title}
@@ -563,8 +563,6 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                   "md:[grid-template-areas:'stats_stats''pipeline_types''contacts_contacts''owners_followups']",
                   "md:[grid-template-rows:minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1.9fr)_minmax(0,1.3fr)] md:h-[46rem]",
                   "pin:h-full pin:max-h-[52rem] pin:self-center",
-                  // With reduced motion the blocks stay in the hero (HeroStillFan), so setup is only the prompt.
-                  "still:hidden",
                 )}
               >
                 {DASHBOARD_BLOCKS.map((id, index) => (
