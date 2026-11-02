@@ -6,6 +6,12 @@ import path from 'node:path';
 import { colorNamespaces } from '../../tokens/src/tailwind.mjs';
 import { rulesText } from './variants.mjs';
 
+/** The design skill as users install it, without its front matter. */
+export function skillText() {
+  const file = path.join(import.meta.dirname, '../../../skills/werewolf-design/SKILL.md');
+  return fs.readFileSync(file, 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '').trim();
+}
+
 export const CLASS_VARIANTS = {
   'class-current': {
     question: 'Current class names: utility + token name (text-text-primary, bg-background-surface, border-border-control).',
@@ -15,6 +21,11 @@ export const CLASS_VARIANTS = {
     question: 'class-current plus two pairing rules with a JSX example (bg-danger with its on-danger classes, controls use border-border-control). Same classes; only the rules text differs.',
     short: false,
     rules: rulesText('pairing-rules.class.md'),
+  },
+  'class-current-skill': {
+    question: 'class-current plus the whole design skill (skills/werewolf-design/SKILL.md, front matter removed): does the shipped skill change the result? Same classes; only the rules text differs. Agents build static HTML, so rules about React components apply only through their classes.',
+    short: false,
+    rules: skillText(),
   },
   'class-short': {
     question: 'Hypothetical short aliases: the doubled word dropped (text-primary, bg-surface, border-control), same values. A name keeps its long form where the short one would collide (bg-background-red vs the solid bg-red).',
