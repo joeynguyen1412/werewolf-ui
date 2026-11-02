@@ -38,6 +38,15 @@ describe("home scene", () => {
     expect(html).toMatch(/aria-hidden="true" inert="" data-slot="setup-bento"/)
   })
 
+  test("the dashboard blocks are pictures of an app: no heading inside them joins the page outline", () => {
+    for (const lang of locales) {
+      const c = homeCopy(lang).dashboard
+      for (const id of DASHBOARD_BLOCKS) {
+        expect(renderToStaticMarkup(<DashboardBlock id={id} lang={lang} copy={c} />), `${lang} ${id}`).not.toMatch(/<h[1-6][\s>]/)
+      }
+    }
+  })
+
   test("the pinned parts are styled only under the pin variant, so the plain sections need no script", () => {
     const html = scene()
     expect(html).toContain("pin:sticky")
