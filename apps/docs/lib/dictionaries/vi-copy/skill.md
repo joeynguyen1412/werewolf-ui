@@ -18,6 +18,29 @@ Năm kiểu UI do agent dựng hay hỏng. Khi review một màn hình, gọi t�
 
 Cách sửa thường là bớt đi: ít bề mặt hơn, ít chữ hơn, một điểm nhấn rõ, rồi chuyển động nối trạng thái này với trạng thái sau.
 
+## Bắt đầu từ ví dụ gần nhất
+
+Phần lớn chất lượng của một màn hình được quyết định trước khi bạn viết nó. Tìm ví dụ có trong docs gần nhất với thứ bạn cần và chép cấu trúc của nó: các component, `size` của chúng, bố cục và khoảng cách xung quanh. Rồi đổi nội dung thành của sản phẩm. Một bản chép chỉ đổi chữ là khởi đầu tốt; một màn hình dựng lại sau khi liếc qua là chỗ bố cục bắt đầu lệch.
+
+Ví dụ của mỗi component nằm trong spec của nó (`spec.examples` từ tool MCP `get_component`) và trên trang docs của nó (`/components/<name>`, hoặc `/components/<name>.md` dạng chữ). Nếu dự án của bạn đã cài sẵn màn hình hay block, hãy bắt đầu từ cái gần nhất trong số đó trước.
+
+| Bạn cần | Bắt đầu từ |
+| --- | --- |
+| Một màn app có điều hướng | Sidebar "Inset layout" (luật 22) |
+| Cài đặt hoặc một form dài | Field "Default" và "With an error", Switch "With a description", RadioGroup "Cards" |
+| Một danh sách bản ghi | Table "Invoices", FilterBar "Small, above a table", Table "No results" và "Next page loading" |
+| Các con số chính | DataTrend "Inside a card", rồi dạng Chart gần nhất |
+| Chưa có gì | EmptyState "First use" và "Filtered results" |
+| Lần tải đầu | Skeleton "A card loading" và "A form loading" |
+| Một hành động phá huỷ | AlertDialog "Delete project" |
+| Hướng dẫn bắt đầu | Checklist "Getting started", Stepper "Checkout" |
+| Chat với người hoặc trợ lý | MessageList "Conversation" và "Assistant thinking", Composer "Message" |
+| Agent hay một job đã làm gì | Timeline "Agent run" |
+| Các cách đăng nhập | Logo "Sign-in options" |
+| Sửa trong panel bên | Sheet "Edit details", FileUpload "In a side panel" |
+| Phản hồi sau một hành động | Toast "Saved" và "With an action" |
+| Bảng lệnh | Command "In a dialog" |
+
 ## Chữ
 
 ### 1. Chữ nội dung là 14px

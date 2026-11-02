@@ -23,6 +23,29 @@ Five ways UI an agent builds goes wrong. Name the one you see when you review a 
 
 The fix is usually subtraction: fewer surfaces, fewer words, one clear focus, then the motion that connects one state to the next.
 
+## Start from the closest example
+
+Most of a screen's quality is decided before you write it. Find the documented example closest to what you need and copy its structure: the components, their `size`, the layout and the spacing around them. Then change the content to the product's. A copy that changes the words is a good start; a screen rebuilt from a glance is where layouts drift.
+
+Every component's examples are in its spec (`spec.examples` from the MCP `get_component` tool) and on its docs page (`/components/<name>`, or `/components/<name>.md` as plain text). If your project has installed screens or blocks, start from the closest of those first.
+
+| You need | Start from |
+| --- | --- |
+| An app screen with navigation | Sidebar "Inset layout" (rule 22) |
+| Settings or a long form | Field "Default" and "With an error", Switch "With a description", RadioGroup "Cards" |
+| A list of records | Table "Invoices", FilterBar "Small, above a table", Table "No results" and "Next page loading" |
+| Key numbers | DataTrend "Inside a card", then the closest Chart form |
+| Nothing there yet | EmptyState "First use" and "Filtered results" |
+| A first load | Skeleton "A card loading" and "A form loading" |
+| A destructive action | AlertDialog "Delete project" |
+| Onboarding | Checklist "Getting started", Stepper "Checkout" |
+| Chat with a person or an assistant | MessageList "Conversation" and "Assistant thinking", Composer "Message" |
+| What an agent or a job did | Timeline "Agent run" |
+| Sign-in options | Logo "Sign-in options" |
+| Edit in a side panel | Sheet "Edit details", FileUpload "In a side panel" |
+| Feedback after an action | Toast "Saved" and "With an action" |
+| A command palette | Command "In a dialog" |
+
 ## Type
 
 ### 1. Content text is 14px

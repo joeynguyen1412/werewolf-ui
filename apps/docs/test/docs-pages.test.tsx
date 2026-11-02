@@ -236,7 +236,7 @@ describe("Design skill", () => {
     const rules = [...raw.matchAll(/^### (\d+)\. (.+)$/gm)].map((m) => [Number(m[1]), m[2]])
     const skill = parseSkill()
     expect([...skill.lead, ...skill.groups, ...skill.closing].map((g) => g.title)).toEqual(groups)
-    expect(skill.lead.map((s) => s.title)).toEqual(["The one idea"])
+    expect(skill.lead.map((s) => s.title)).toEqual(["The one idea", "Start from the closest example"])
     expect(skill.closing.map((s) => s.title)).toEqual([
       "Before you hand UI back",
       "What you see, what you do",
@@ -245,6 +245,29 @@ describe("Design skill", () => {
     ])
     expect(skill.groups.flatMap((g) => g.rules.map((r) => [r.number, r.title]))).toEqual(rules)
     expect(rules.length).toBeGreaterThanOrEqual(15)
+  })
+
+  test("every example the skill tells agents to start from exists in that component's spec", () => {
+    const section = raw.slice(raw.indexOf("## Start from the closest example"), raw.indexOf("\n## ", raw.indexOf("## Start from the closest example") + 3))
+    const rows = section.split("\n").filter((line) => line.startsWith("| ") && !line.startsWith("| You need") && !line.startsWith("| ---"))
+    expect(rows.length).toBeGreaterThanOrEqual(10)
+    let checked = 0
+    for (const row of rows) {
+      const cell = row.split("|")[2]
+      // Each cell names a component, then one or more quoted example titles: Table "Invoices" and "No results".
+      for (const part of cell.split(/,\s*(?=[A-Z][A-Za-z]+ ")/)) {
+        const m = /^\s*([A-Z][A-Za-z]+) (.+)$/.exec(part)
+        if (!m) continue
+        const name = m[1].replace(/(?<!^)([A-Z])/g, "-$1").toLowerCase()
+        const spec = JSON.parse(fs.readFileSync(path.join(repoRoot, `components/${name}.spec.json`), "utf8"))
+        const titles = new Set(spec.examples.map((e: { title: string }) => e.title))
+        for (const [, title] of m[2].matchAll(/"([^"]+)"/g)) {
+          expect(titles.has(title), `${m[1]} "${title}"`).toBe(true)
+          checked++
+        }
+      }
+    }
+    expect(checked).toBeGreaterThanOrEqual(20)
   })
 
   test("the page lists each rule as a link and shows its full text, in both languages", () => {
