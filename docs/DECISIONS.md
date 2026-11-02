@@ -1717,3 +1717,14 @@ Joey chose all three ways to ship the render check prototype. One module, `packa
 - **Release.** Both ship with the next npm release. The docs site pages (Introduction, CLI, AI agents and MCP) still describe the published five tools; update them in the PR that publishes, with `apps/docs/lib/docs/release.ts`. The consumer gate now expects six tools and checks that `check_page` refuses a remote URL; run the Consumers workflow by hand before publishing, since CLI process code changed.
 - The design skill's review section points agents at `npx werewolf-ui check` or `check_page` to take the screenshots.
 - Verified by hand against the docs dev server: the CLI checked the homepage and Installation in eight views (one known finding, the pinned scene's comparison heading); an MCP client listed six tools, got `WW_URL` for a remote page and four screenshots for /docs/design-skill.
+
+## 2026-11-02: Button loadingText cross-fades in place (pending review)
+
+- Button with `loadingText` no longer swaps its label in one frame (DESIGN.md 11, text and marks change in place, neighbours move with the change). The idle label (leading icon and children) and the loading label (spinner and `loadingText`) both stay mounted, start at the same spot and cross-fade over `duration-fast` with `ease-standard`, so the icon turns into the spinner in place. The visible text is the accessible name; the hidden label is `aria-hidden`.
+- The width moves on the same clock, with CSS only, so Button stays a Server Component. One shared grid cell is always as wide as the longer label, so the cell is instead the idle label's box plus an invisible measure of the loading label (a copy of the `loadingText` string; children are never copied), each running its width between 0 and its content with `interpolate-size: allow-keywords`. The button and its neighbours slide to the new width. Under reduced motion, and in browsers without `interpolate-size`, the width changes in one step and the labels still cross-fade.
+- The loading spinner stays mounted with its label and holds its angle (`animation-play-state: paused`) while idle, so it turns from its first visible frame and does not snap back while fading out.
+- Unchanged: loading without `loadingText` (spinner in place of the leading icon, or over the transparent label), icon-only buttons and `asChild`. No new token.
+
+## 2026-11-02: branch names say what changes (Joey)
+
+- Every pushed branch is named `<type>/<topic>` (`feat`, `fix`, `docs` or `chore`, then a few kebab-case words for the change). Names a tool makes up (agent or session prefixes, random words, ids, hashes) are renamed before the first push. Rule in AGENTS.md, Workflow step 3.
