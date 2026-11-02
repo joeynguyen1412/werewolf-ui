@@ -25,7 +25,7 @@
     "row": "Khi có label: hàng giữ vòng tròn, rồi Label và description, gap-sm. Dùng chung với Checkbox và Switch.",
     "label": "Khi có label: một Label sau vòng tròn, thẳng hàng với vòng tròn ở dòng đầu.",
     "description": "Khi có description: chữ secondary 14px dưới label, gap-xs.",
-    "tile": "Với variant card: thẻ bao quanh hàng, radius-element, padding spacing-md và viền ring-border. Nhấn vào bất kỳ đâu trên thẻ để chọn. Khi được chọn: nền nổi, shadow-low và vòng 2px accent."
+    "tile": "Với variant card: thẻ bao quanh hàng, radius-container (vẫn bo hữu hạn với pill, như Textarea), padding spacing-md và viền ring-border. Nhấn vào bất kỳ đâu trên thẻ để chọn. Khi được chọn: nền nổi, shadow-low và vòng 2px accent."
   },
   "guidelines": {
     "do": [

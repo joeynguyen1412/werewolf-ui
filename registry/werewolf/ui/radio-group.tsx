@@ -69,7 +69,7 @@ type GroupName =
 // anywhere on it picks the option. The picked tile rises (raised fill, low shadow) and its edge becomes a 2px accent
 // ring, so it stands out by more than the filled circle.
 const radioGroupCardClassName = [
-  "relative min-w-0 rounded-element p-md ring-1 ring-border",
+  "relative min-w-0 rounded-container p-md ring-1 ring-border",
   "transition-control duration-fast ease-standard hover:overlay-hover",
   "[&_label]:cursor-pointer [&_label]:after:absolute [&_label]:after:inset-0",
   "has-aria-checked:bg-background-raised has-aria-checked:shadow-low has-aria-checked:ring-2 has-aria-checked:ring-accent",

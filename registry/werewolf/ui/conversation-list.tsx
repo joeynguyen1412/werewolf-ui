@@ -19,7 +19,7 @@ export type ConversationListLabels = {
 export const conversationListRootClassName = "flex min-w-0 flex-col font-sans"
 export const conversationListListClassName = "flex list-none flex-col gap-2xs p-0"
 export const conversationListItemClassName = cn(
-  "relative flex w-full min-w-0 items-start gap-md rounded-element px-md py-sm text-start",
+  "relative flex w-full min-w-0 items-start gap-md rounded-item px-md py-sm text-start",
   "transition-control duration-fast ease-standard hover:overlay-hover active:overlay-pressed",
   "outline-hidden focus-visible:focus-ring",
   "data-current:bg-accent-muted"
