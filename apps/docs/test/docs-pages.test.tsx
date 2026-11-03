@@ -152,7 +152,7 @@ describe("Installation", () => {
     expect(md).toContain("Node 20+, React 19 and Tailwind CSS v4")
     expect(md).toContain("npx shadcn add https://www.werewolf-ui.dev/r/button.json")
     expect(md).toContain('@import "../styles/werewolf.css";')
-    expect(md).toContain(`\`werewolf-ui@${CLI_VERSION}\` (alpha)`)
+    expect(md).toContain(`\`werewolf-ui@${CLI_VERSION}\` (beta)`)
     expect(md).toContain("npx werewolf-ui init")
     // One install command block: the flag advice is prose, never a second command.
     expect(md.match(/```bash\nnpx werewolf-ui init[^n]/g) ?? []).toHaveLength(1)

@@ -2,7 +2,7 @@
 
 Werewolf UI is a design system for people who build apps by prompting AI coding tools. It gives the agent a small set of role-based tokens, handwritten React components and written rules, so the screens it generates look designed and stay consistent.
 
-Status: alpha. The CLI and MCP server are published on npm as `werewolf-ui@0.1.0-alpha.4` (dist tags `latest` and `alpha`). Component specs are still drafts.
+Status: beta. The CLI and MCP server are published on npm as `werewolf-ui@0.1.0-beta.0` (dist tags `latest` and `beta`). Component specs are still drafts.
 
 Docs: https://werewolf-ui.dev (English and Vietnamese).
 
@@ -18,7 +18,7 @@ Docs: https://werewolf-ui.dev (English and Vietnamese).
 - **Agent rules.** `init` writes a design skill (`.agents/skills/werewolf-design/SKILL.md`) and a managed block in `AGENTS.md`, plus files for your coding agent: `--agent claude,copilot,windsurf,gemini,cline,cursor,codex,jules,amp,other` or `all`. Without the flag it keeps `.cursor/rules/werewolf.mdc` and adds the agents it detects. The agent reads the rules before it writes UI. Ask your agent: "Run `npx werewolf-ui@latest init --agent <id> --yes --json` and report the written files."
 - **llms.txt.** The docs site serves `llms.txt` and a Markdown version of every page.
 - **Remote registries.** `add @<namespace>/<item>` installs from a registry in `werewolf.json`; `login` signs in to one in the browser and keeps the key outside the app.
-- **MCP server.** Five read-only tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint`. A sixth, `check_page`, and the matching `npx werewolf-ui check` command are on `main` for the next release.
+- **MCP server.** Six read-only tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint` and `check_page`, which matches the `npx werewolf-ui check` command.
 
 ## Install and usage
 

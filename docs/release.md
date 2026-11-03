@@ -208,9 +208,20 @@ only stage, never publish, which is why step 4 checks the run's branch and
 commit rather than its summary. A protected GitHub environment
 limited to `main` would close this at the token level; on a private
 repository it needs a paid GitHub plan. The first real stage confirmed that
-a stage-only trusted publisher accepts `--tag alpha`. Whether it accepts
-`--tag beta` is first shown by the real stage of `0.1.0-beta.0`; a dry run
-cannot test it.
+a stage-only trusted publisher accepts `--tag alpha`, and the real stage of
+`0.1.0-beta.0` confirmed it accepts `--tag beta` as well.
+
+## Changelog with every CLI release
+
+Every CLI release updates the docs-site changelog, English and Vietnamese
+(`apps/docs/lib/docs/changelog.ts`), in the same batch as the version move
+in `apps/docs/lib/docs/release.ts`. The entry covers every change since the
+previous CLI release, read from `git log <previous publish commit>..<this
+publish commit>`, not only CLI code: component updates move from "Since"
+into "Site updates", and the release note names what the CLI itself
+gained. Work merged after the publish commit stays under "Since" the new
+version. Plain user-facing wording, no em dashes. A release is not done
+until that change is merged.
 
 ## Publication record
 
@@ -252,13 +263,23 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
-## Release 0.1.0-beta.0 (pending publication)
+## Release 0.1.0-beta.0
+
+`werewolf-ui@0.1.0-beta.0` is published on 2026-11-03 at 14:48:54 UTC from
+`main` at `5e74948` (#298): Publish run #11 (41650629351) was the dry run and
+run #12 (41653634466) staged it with `--tag beta`, which the stage-only
+trusted publisher accepted. Integrity
+`sha512-xm+Uh/fRzPX/HvnlZJd8kwjdtburtVotMuDzHQtRzp0/rPs7Di2ghZDBYlduwArHDRk49Zc4I2rueY5NlWSYfw==`
+(shasum `c2f8a5e32d98e5e395cc0e12a626d67754a53558`). Dist tags `latest` and
+`beta` point to it; `latest` was moved by hand and `alpha` stays on
+`0.1.0-alpha.4`. The packed catalog has 81 items, equal to `CLI_CATALOG`.
+The docs name beta.0 from the changelog follow-up of 2026-11-04.
 
 The version is bumped to `0.1.0-beta.0` and the Publish workflow now stages
 with dist tag `beta` instead of `alpha`. Nothing else in the workflow changes:
-it has no `latest` logic, so after this release `latest` and `alpha` both stay
-on `0.1.0-alpha.4` until someone moves them by hand. The docs keep naming
-`0.1.0-alpha.4` until the version is on npm (step 5).
+it has no `latest` logic, so `latest` moves only by hand. #299 (Sidebar
+`sheetTitle`) and #300 (`--color-mode`) merged after `5e74948` and are not in
+this version.
 
 Changelog against `0.1.0-alpha.4` (commits to `packages/`, `registry/`,
 `components/` and `skills/` since `c4af685`, the commit alpha.4 was published
@@ -290,9 +311,8 @@ from):
   pass `--overwrite`.
 
 The trusted publisher from the first release still matches the repository
-(`joeynguyen1412/werewolf-ui`). It has only been shown to accept
-`--tag alpha`; if the real stage fails on the tag, change nothing in the npm
-settings, report it and keep the run log.
+(`joeynguyen1412/werewolf-ui`). Before this release it had only been shown to
+accept `--tag alpha`; the real stage accepted `--tag beta`.
 
 1. Merge the version bump. Actions, **Publish**, Run workflow on `main` with
    version `0.1.0-beta.0` and `dry_run` checked. Wait for green.
@@ -311,7 +331,8 @@ settings, report it and keep the run log.
    `apps/docs/lib/docs/release.ts` (version, date, catalog with `carousel`,
    `counter` and `time-picker`), the changelog note, `README.md` and
    `docs/mcp.md` to the new version, and drops the "next release" notes on
-   `check` and `check_page`. A docs test fails when `README.md` or
+   `check` and `check_page`. It also writes the changelog entry in English
+   and Vietnamese (see "Changelog with every CLI release"). A docs test fails when `README.md` or
    `docs/mcp.md` name another version than `CLI_VERSION`.
 
 ## Release 0.1.0-alpha.4

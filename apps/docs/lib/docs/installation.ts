@@ -7,7 +7,7 @@ import type { Doc, Translated } from "./types"
 const en = {
   title: "Installation",
   description: "Set up tokens and agent rules with the CLI, then add React components.",
-  intro: `Werewolf installs with one CLI, published on npm as \`werewolf-ui@${CLI_VERSION}\` (alpha). \`init\` sets up your app once, \`add\` copies the components you need into it, and \`theme\` changes the look.`,
+  intro: `Werewolf installs with one CLI, published on npm as \`werewolf-ui@${CLI_VERSION}\` (beta). \`init\` sets up your app once, \`add\` copies the components you need into it, and \`theme\` changes the look.`,
   requirements: {
     title: "1. Requirements",
     text: "Node 20+, React 19 and Tailwind CSS v4, declared in `package.json` and installed, in a Next.js, Vite or other React TypeScript app (not Next.js and Vite in one `package.json`). One app CSS file with a single `@import \"tailwindcss\";` (`app/globals.css` or `src/app/globals.css` in Next.js, `src/index.css` in Vite), or pass `--css <file>`. Configure compiler aliases (for example `\"@/*\": [\"./src/*\"]` in `tsconfig.json`) for your component imports. One lockfile from npm, pnpm, yarn or bun, or pass `--package-manager`. Run the commands from the app directory, not a workspace root, or use `--cwd` to select it.",
@@ -60,7 +60,7 @@ const en = {
 const vi: typeof en = {
   title: "Cài đặt",
   description: "Dùng CLI để cài token và luật cho agent, rồi thêm component React.",
-  intro: `Werewolf cài bằng một CLI, đã có trên npm với tên \`werewolf-ui@${CLI_VERSION}\` (alpha). \`init\` thiết lập app một lần, \`add\` copy các component bạn cần vào app, còn \`theme\` đổi giao diện.`,
+  intro: `Werewolf cài bằng một CLI, đã có trên npm với tên \`werewolf-ui@${CLI_VERSION}\` (beta). \`init\` thiết lập app một lần, \`add\` copy các component bạn cần vào app, còn \`theme\` đổi giao diện.`,
   requirements: {
     title: "1. Yêu cầu",
     text: "Node 20+, React 19 và Tailwind CSS v4, khai báo trong `package.json` và đã cài, trong app Next.js, Vite hoặc React TypeScript khác (không có cả Next.js và Vite trong một `package.json`). Một file CSS của app có đúng một `@import \"tailwindcss\";` (`app/globals.css` hoặc `src/app/globals.css` với Next.js, `src/index.css` với Vite), hoặc truyền `--css <file>`. Thiết lập compiler alias (ví dụ `\"@/*\": [\"./src/*\"]` trong `tsconfig.json`) cho import component. Một lockfile của npm, pnpm, yarn hoặc bun, hoặc truyền `--package-manager`. Chạy lệnh trong thư mục app, không phải workspace root, hoặc dùng `--cwd` để chọn app.",

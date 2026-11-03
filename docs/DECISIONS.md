@@ -1470,7 +1470,7 @@ Joey asked for the group avatar to show its members as round avatars that overla
 - Remote files follow the registry `target` layout mapped to the app directories, are recorded in `.werewolf/managed.json` and conflict like components. They may not write hidden paths, `node_modules`, `package.json`, lockfiles or compiler and registry config. New codes: `WW_REGISTRY_*`, `WW_LOGIN`, `WW_CREDENTIALS` ([docs/cli.md](cli.md)).
 - Open: MCP reading remote indexes (proposal item 3) is not part of this change.
 
-## 2026-10-25: Release 0.1.0-alpha.3 (Joey asked; pending publication)
+## 2026-10-25: Release 0.1.0-alpha.3 (Joey asked; published)
 
 - Joey merged the remote registry and login change (#234) and asked for the next steps. Buyers need a published CLI with `login`, so the version is bumped to `0.1.0-alpha.3`; the changelog is in [release.md](release.md#release-010-alpha3).
 - Publication follows the existing procedure (Publish workflow dry run, real run, Joey approves the stage with two-factor authentication). The docs keep `0.1.0-alpha.2` in `apps/docs/lib/docs/release.ts` until the new version is on npm.
@@ -1640,7 +1640,7 @@ Assigned task: several toasts at once should overlap in a stack and spread out o
 - Without backdrop blur, under reduced transparency and in forced colors the header stays solid, with no fade.
 - Revised 2026-10-30 (Joey): the fade is on the homepage only; every other page has the header it had before (the thin material with a hard edge, solid canvas on docs pages), and the sidebar and On this page lost their `z-sticky`. The fade was not smooth enough, so it was rebuilt: it reaches `spacing-4xl` past the header, six blur layers (1 to 24px from the blur tokens) overlap in bands so the blur grows evenly toward the top, the bottom band has no blur, and the full thin material tint eases out over the fade (`site-header-fade` in `globals.css`).
 
-## 2026-10-30: Counter and date and time fields (pending review)
+## 2026-10-30: Counter and date and time fields (merged)
 
 - **Counter** is a new registry component: a minus button, the value, and a plus button, only as wide as the count. It is for a small whole-number count such as guests, seats or items. The value is a text spinbutton (never `type="number"`), the buttons are skipped by Tab, and `name` submits the number on a hidden input. Sizes follow `size-element-sm/md/lg/xl`.
 - **NumberInput** stays the formatted numeric field (a price, a weight, locale text such as 1.000 ₫). A guest count is Counter. This replaces the backlog line that said a guest counter is NumberInput.
@@ -1649,7 +1649,7 @@ Assigned task: several toasts at once should overlap in a stack and spread out o
 - No new token, seed or dependency. Counter depends on the utils and tokens registry items, Tabler icons and class-variance-authority.
 - **Docs field width.** DatePicker and TimePicker triggers are `w-96 max-w-full` (24rem, the same length as `max-w-sm`, and never wider than the parent). Input, NumberInput, Select, Textarea, Combobox, Tokenizer, RichTextEditor and FileUpload stay `w-full` so they fill a form column. On the docs pages their wrappers are one definite field width, so a variant row does not shrink to the text and a bare example does not stretch across the card.
 
-## 2026-10-30: Carousel (asked; pending review)
+## 2026-10-30: Carousel (asked; merged)
 
 - **Carousel** shows one slide at a time. Previous and next are round glass buttons over the frame. A dot for each slide sits on a glass pill (`material-thin`, `rounded-full`) along the bottom.
 - Each dot is a fixed 16px button with an 8px mark in the middle, and the row has no gap. The button does not grow on touch, so the pill stays the same height. Inactive marks use `color-text-tertiary`.
@@ -1658,7 +1658,7 @@ Assigned task: several toasts at once should overlap in a stack and spread out o
 - No new token or npm package beyond Tabler icons. Registry dependencies are utils and tokens. The docs examples use four remote photos, and the docs image policy allows `https://images.unsplash.com`.
 - It is not in the published CLI catalog until the next release. Install it from the registry.
 
-## 2026-10-30: Homepage scroll scene with six dashboard blocks (Joey asked; pending review)
+## 2026-10-30: Homepage scroll scene with six dashboard blocks (Joey asked; merged)
 
 - Joey approved a wireframe on 2026-10-30, then asked for the build. The hero, the setup section and the comparison are now one pinned scene on screens at least 1024px wide and 640px tall with motion allowed (`pin:` variant in `apps/docs/app/globals.css`). Elsewhere (phones, short screens, reduced motion) the same markup is plain sections.
 - The hero text and both buttons are centered; the measured Button specimen is gone. Six dashboard blocks fan out under the buttons: key numbers, revenue chart, recent orders, monthly goal, team activity and a calendar. Each is built from registry components (DataTrend, Table, Badge, Avatar, Progress, Calendar) and token colors.
@@ -1736,7 +1736,7 @@ Joey chose all three ways to ship the render check prototype. One module, `packa
 - Unchanged, still Joey's call (2026-10-19): the install command on Pro item pages stays under Coming, and installation still "opens in January 2027" in the pre-sale copy. The FAQ and thanks steps keep the date from the pre-sale settings.
 - Status labels: the entries of 2026-10-28, 2026-10-29 and 2026-11-02 that still said pending review are marked merged, checked with `gh pr view`: RichTextEditor #258, Slider split track #266, Progress shapes and Slider steps #271, design skill review pass and render check #291, Button loadingText #292.
 
-## 2026-11-03: the components and Pro library get the docs sidebar, and an item is its own page (Joey decided; pending review)
+## 2026-11-03: the components and Pro library get the docs sidebar, and an item is its own page (Joey decided; merged)
 
 - Joey decided the sideways row no longer reads well (2026-11-03): most cards sat past the screen edge, and once the Pro screens were grouped by domain many groups held one or two cards, so the row was mostly group cards. He chose a vertical sidebar that names every group and every item, the cards straight on the background, and, with the sidebar in place, an item page as a white panel like a docs page instead of the modal card. The docs and Pro change together, so the two libraries still match.
 - The components library uses the docs shell (`DocsShell` in `apps/docs/components/docs-sidebar.tsx`). Its sidebar starts with All components, then one collapsible group per component group with its icon (`GROUP_ICONS`) and every component inside. The group of the open page opens by itself and stays open as the reader moves on; the docs pages' sidebar keeps its plain sections. Mode, theme and language sit in the sidebar footer. Below md the sidebar opens as a sheet from the bar above the content.
@@ -1746,7 +1746,7 @@ Joey chose all three ways to ship the render check prototype. One module, `packa
 - Pro has the same sidebar with one more level: Overview, then a section per kind (Screens, Blocks, Effects) with its own page first and a collapsible group per category with its icon and every item. Its item page is the same panel.
 - Unchanged: favorites, the header without a border, the canvas. No new token.
 
-## 2026-11-03: init requirements on the homepage, a migration guide, and no dark-default rule in user projects (Joey asked; pending review)
+## 2026-11-03: init requirements on the homepage, a migration guide, and no dark-default rule in user projects (Joey asked; merged)
 
 Joey ran `npx werewolf-ui@latest init` (0.1.0-alpha.4) in an existing app and hit the requirements one error at a time.
 
@@ -1756,21 +1756,21 @@ Joey ran `npx werewolf-ui@latest init` (0.1.0-alpha.4) in an existing app and hi
 - "Dark is the default theme." is a rule for this repository. It no longer goes into the `AGENTS.md` block or the pointer rule files that init writes into user projects.
 - Not done (open): init still reports one missing requirement per run; a check that lists all of them at once, and a way to add Werewolf without clearing Tailwind's default theme, are follow-ups.
 
-## 2026-11-03: agent-ready docs, rules and registry descriptions (Joey asked; pending review)
+## 2026-11-03: agent-ready docs, rules and registry descriptions (Joey asked; merged)
 
 - The root of the docs site picks English for agents: a request that asks for `text/markdown` or whose User-Agent names a bot, crawler, AI fetcher or HTTP client skips the saved language, the region (`x-vercel-ip-country`) and the browser language. People keep the first-visit rule of 2026-10-21. The root response varies on `Accept` and `User-Agent` as well as `Cookie` and `Accept-Language` (`apps/docs/proxy.ts`). Editor names are not matched, since a person can open the site in an editor's built-in browser.
 - The AGENTS.md block that `npx werewolf-ui init` writes now names `https://www.werewolf-ui.dev/llms.txt`, the `.md` version of every docs page, `npx werewolf-ui check <url>` after a UI change, and the stdio MCP config for `npx werewolf-ui mcp`. The pointer rules for Copilot, Windsurf and Cline link llms.txt too. The planned-for-later line was already gone (#290).
 - Every `registry:ui` description lists the full variant and size enums from its spec (Button gained soft, link, glossy, destructive-soft, destructive-glossy and xl; xl on Input, Select, Tabs, Textarea, Switch and Tokenizer; Avatar xs and xl; MessageBubble status `read`). `apps/docs/test/registry-descriptions.test.ts` fails when a description drops or invents a value.
 - The CLI version stays `0.1.0-alpha.4`: versions move in their own release PR, and a beta also needs the npm dist-tag in `publish.yml` changed, which is Joey's call.
 
-## 2026-11-03: Release 0.1.0-beta.0 (Joey asked; pending merge, then publication)
+## 2026-11-03: Release 0.1.0-beta.0 (Joey asked; merged, published)
 
-- Joey asked for the next release as the first beta. The CLI version is bumped from `0.1.0-alpha.4` to `0.1.0-beta.0` in the same places as #268 (package, lockfile, `version` fallback in `run.mjs`, packed README tarball name, release and catalog tests). The changelog and publish steps are in [release.md](release.md#release-010-beta0-pending-publication): `check` and `check_page`, every unmet init requirement in one run, the agent-ready init rules, Carousel, Counter and TimePicker (81 items, 78 components) and the component changes since alpha.4.
+- Joey asked for the next release as the first beta. The CLI version is bumped from `0.1.0-alpha.4` to `0.1.0-beta.0` in the same places as #268 (package, lockfile, `version` fallback in `run.mjs`, packed README tarball name, release and catalog tests). The changelog and publish steps are in [release.md](release.md#release-010-beta0): `check` and `check_page`, every unmet init requirement in one run, the agent-ready init rules, Carousel, Counter and TimePicker (81 items, 78 components) and the component changes since alpha.4.
 - `publish.yml` stages with `--tag beta` instead of `--tag alpha`. The `latest` handling is unchanged: the workflow never sets `latest`, so after the stage is approved `latest` and `alpha` stay on `0.1.0-alpha.4` and only `beta` points to the new version. Moving `latest` (`npm dist-tag add werewolf-ui@0.1.0-beta.0 latest`) stays Joey's call. The stage-only trusted publisher has only been shown to accept `--tag alpha`; the first real stage shows whether it accepts `beta`.
 - The docs site, `README.md` and `docs/mcp.md` keep naming `0.1.0-alpha.4` until beta.0 is on npm, then move in a docs follow-up, as with alpha.4.
 - Joey asked for a ready PR, not a draft. The Chief of Staff reviews and Joey merges; after the merge and the publish, a later entry marks this one merged and published (checked with `gh pr view` and `npm view werewolf-ui dist-tags`), as with the status labels of 2026-11-03.
 
-## 2026-11-03: user projects choose their color mode; Werewolf stays dark-first only here (Joey decided; pending review)
+## 2026-11-03: user projects choose their color mode; Werewolf stays dark-first only here (Joey decided; merged)
 
 Joey: dark first is the niche choice, so user projects should not get it by default. Migrating an existing app is more common than starting a new one, so an existing app keeps its own theme.
 
@@ -1781,10 +1781,16 @@ Joey: dark first is the niche choice, so user projects should not get it by defa
 - This repository, its docs site and `npm run build:tokens` stay dark (`colorMode` dark), so the approved dark foundation bytes only change in the stylesheet header, which now names the mode instead of saying "Dark is the default".
 - A fresh Next.js scaffold has a `prefers-color-scheme` media query, so init reads it as `system`. Joey: keep that; the hint names the file and line, and the agent suggests light to the user when the app is new.
 
-## 2026-11-03: a site kit, so the Pro zone draws the docs theme panel (Joey decided; pending review)
+## 2026-11-03: a site kit, so the Pro zone draws the docs theme panel (Joey decided; merged)
 
 - Joey asked for the docs theme button in the Pro library sidebar, and chose to share the docs code through the Pro sync rather than copy it into Pro (2026-11-03).
 - The theme panel, the mobile bottom sheet it opens below md, the site preferences and the theme engine glue move to `apps/docs/site-kit/`. Kit files import only each other, react, Tabler icons and the registry (`@/registry/werewolf/...`). The panel takes its words (`labels`), toasts (`notify`) and mode switch (`modeSwitch`) as props; `components/theme-panel.tsx` passes the docs' own. The old paths (`components/mobile-sheet.tsx`, `lib/site-prefs.ts`, `lib/theme.ts`, `lib/theme-defaults.ts`) re-export the kit, so nothing else in the docs changes.
 - `scripts/build-site-kit.mjs` writes `public/site-kit.json` at prebuild, served at `/site-kit.json`: the kit files, the theme engine (`packages/tokens/src` from resolve and radius, with every file they import) and `tokens/alias.json` and `seed.json` under `tokens/`, with the kit's imports of them rewritten to those copies, and the engine's packages at the versions this repository installs (colorjs.io, culori). It refuses a kit file that imports anything else, and any relative import that does not land on a kit file. A test covers it.
 - The Pro zone syncs the kit with the free registry (werewolf-pro `apps/preview/scripts/sync-free.mjs`): from `/site-kit.json`, or from a checkout by running the script. The kit holds no Pro code; the Pro guard still passes.
 
+## 2026-11-04: every CLI release updates the changelog in the same batch (Joey asked; merged)
+
+- Joey asked for a release-process rule: every CLI release updates the docs-site changelog, English and Vietnamese, in the same batch as the docs version move, covering every change since the previous CLI release. The rule is in [release.md](release.md#changelog-with-every-cli-release).
+- "Every change" means the commits between the two publish commits, components and site included, not only `packages/`. For `0.1.0-beta.0` that is `c4af685..5e74948` (#269 to #298). #299 (Sidebar `sheetTitle`) and #300 (`--color-mode`) merged after the publish commit, so the changelog lists them under "Since 0.1.0-beta.0", not in the beta.0 note.
+- `0.1.0-beta.0` is published on 2026-11-03 at 14:48:54 UTC from `5e74948` (#298); `latest` and `beta` point to it, `alpha` stays on `0.1.0-alpha.4` (checked with `npm view werewolf-ui dist-tags` on 2026-11-04). The docs site (`CLI_VERSION`, `RELEASES`, `CLI_CATALOG` with `carousel`, `counter` and `time-picker`), `README.md`, `docs/mcp.md`, `docs/cli.md`, `AGENTS.md` and the docs pages that counted five MCP tools now name beta.0 and six tools, and the "next release" notes on `check` and `check_page` are gone.
+- Status labels, checked with `gh pr view` and `npm view werewolf-ui time` on 2026-11-04: Release 0.1.0-alpha.3 and 0.1.0-beta.0 (#298) published; Counter (#277), Carousel (#278), the homepage scroll scene (#281), the docs-shell library (#294), the agent-ready entry (#295), the migration guide (#297), color modes (#300) and the site kit (#301) merged. This entry says merged because the status change belongs inside its own PR; until Joey merges it, it is pending review.
