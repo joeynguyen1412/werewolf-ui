@@ -84,12 +84,12 @@ export function tokensJson(tokens, chart) {
  * @param {{ accent: string, 'gray-tint'?: number, 'radius-base'?: string }} seed plain seed values
  * @param {object} alias parsed tokens/alias.json
  */
-export function resolveTheme(seed, alias) {
+export function resolveTheme(seed, alias, { colorMode = 'dark' } = {}) {
   const dark = resolveTokens(alias, derivedTokens(seed, 'dark'));
   const light = resolveTokens(alias, derivedTokens(seed, 'light'));
   const touch = deriveTouchOverrides();
   const checks = themeFor(seed).checks.map(check => ({ ...check }));
-  return { dark, light, touch, tailwind: tailwindCss({ dark, light, touch }), checks };
+  return { dark, light, touch, tailwind: tailwindCss({ dark, light, touch, colorMode }), checks };
 }
 
-export const tokensCss = (seed, alias) => resolveTheme(seed, alias).tailwind;
+export const tokensCss = (seed, alias, colorMode = 'dark') => resolveTheme(seed, alias, { colorMode }).tailwind;

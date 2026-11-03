@@ -62,7 +62,7 @@ const en = {
   },
   modes: {
     title: "Dark and light mode",
-    text: "Dark is the default on `:root`. `data-theme=\"light\"` on any element switches it and everything inside it to light; `data-theme=\"dark\"` switches back. Remember the visitor's choice in your own app code.",
+    text: "`:root` takes the color mode set at init: light for a new app, the mode your app already shows when Werewolf joins it, or system (light, dark when the OS prefers dark). Change it with `npx werewolf-ui theme --color-mode light|dark|system`. `data-theme=\"light\"` or `data-theme=\"dark\"` on any element switches it and everything inside it. Remember the visitor's choice in your own app code.",
   },
   touch: {
     title: "Touch sizes",
@@ -113,7 +113,7 @@ const vi: typeof en = {
   },
   modes: {
     title: "Chế độ tối và sáng",
-    text: "Mặc định là tối trên `:root`. `data-theme=\"light\"` trên một phần tử chuyển nó và mọi thứ bên trong sang sáng; `data-theme=\"dark\"` chuyển lại. Việc nhớ lựa chọn của người xem do code app của bạn đảm nhận.",
+    text: "`:root` theo chế độ màu chọn lúc init: sáng cho app mới, chế độ app đang dùng khi Werewolf vào một app có sẵn, hoặc system (sáng, tối khi hệ điều hành chọn tối). Đổi bằng `npx werewolf-ui theme --color-mode light|dark|system`. `data-theme=\"light\"` hoặc `data-theme=\"dark\"` trên một phần tử chuyển nó và mọi thứ bên trong. Việc nhớ lựa chọn của người xem do code app của bạn đảm nhận.",
   },
   touch: {
     title: "Kích thước cảm ứng",

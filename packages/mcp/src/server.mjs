@@ -12,7 +12,7 @@ const descriptions = {
   list_components: 'List versioned component summaries from the packaged catalog. Component APIs retain their current draft status.',
   search: 'Search packaged components, public tokens and design rules with deterministic ranking.',
   get_component: 'Get a component spec, packaged source paths, proposed destinations, usage, dependencies, examples and design rules.',
-  generate_theme: 'Generate both theme modes, artifacts and checks from seed choices without writing files.',
+  generate_theme: 'Generate both theme modes, artifacts and checks from seed choices without writing files. colorMode (light, dark or system, default light) picks which mode sits on :root in the CSS.',
   lint: 'Lint submitted source content or explicit source files inside the configured project root. Display labels are never read from disk.',
   check_page: 'Open one page of the app running on this computer (localhost only) at 1440px and 390px, dark and light. Returns full-page screenshot paths in a temporary folder and named findings static lint cannot see: overflow, small-target, heading-in-picture, hidden-text, near-tangent, page-error. Needs playwright-core and Chromium in the project, or CHROME_PATH.',
 };

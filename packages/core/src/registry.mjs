@@ -8,7 +8,7 @@ function sourceContent(root, file) {
   if (file.path === 'dist/tokens/web/tailwind.css') {
     const seed = readSeed(path.join(root, 'tokens/seed.json'));
     const alias = JSON.parse(fs.readFileSync(path.join(root, 'tokens/alias.json'), 'utf8'));
-    return tokensCss(seed, alias);
+    return tokensCss(seed, alias, 'light');
   }
   const destination = path.resolve(root, file.path);
   const relative = path.relative(root, destination);

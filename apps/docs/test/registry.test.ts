@@ -104,7 +104,7 @@ describe("one-step install", () => {
     expect(tokens.type).toBe("registry:file")
     expect(tokens.files).toHaveLength(1)
     expect(tokens.files[0]).toMatchObject({ path: "dist/tokens/web/tailwind.css", type: "registry:file", target: "styles/werewolf.css" })
-    expect(tokens.files[0].content).toBe(tokensCss(readSeed(path.join(repoRoot, "tokens/seed.json")), alias))
+    expect(tokens.files[0].content).toBe(tokensCss(readSeed(path.join(repoRoot, "tokens/seed.json")), alias, "light"))
   })
 
   test("every registry:ui item depends on the tokens item", () => {
@@ -126,10 +126,10 @@ describe("one-step install", () => {
     expect(local.registryDependencies).toEqual(["http://localhost:3100/r/utils.json", "http://localhost:3100/r/tokens.json"])
   })
 
-  test("the tokens file is byte-identical to the token build output", async () => {
+  test("the tokens file is byte-identical to the token build output, light on :root like a new app", async () => {
     const { build } = await import("@werewolf-ui/tokens/build")
     const out = fs.mkdtempSync(path.join(os.tmpdir(), "ww-tokens-"))
-    await build({ out })
+    await build({ out, colorMode: "light" })
     expect(tokens.files[0].content).toBe(fs.readFileSync(path.join(out, "web/tailwind.css"), "utf8"))
   })
 })

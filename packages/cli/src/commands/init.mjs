@@ -6,9 +6,17 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { updateManagedBlock, agentBlockAfter, hasManagedMarkers, AGENT_IDS, AGENT_TARGETS, RESERVED_PATHS, SKILL_PATH, resolveAgents } from '../rules.mjs';
 import { readManagedFiles, managedConflict, managedLedger } from '../managed-files.mjs';
+import { colorModeHint } from '../color-mode.mjs';
 
 async function fileEntry(root, file, after, ownership) {
   return { path: file, before: await readPlanFile(root, file), after: Buffer.from(after), ownership };
+}
+
+export function withColorMode(before, colorMode) {
+  const text = before.toString('utf8');
+  const document = { ...JSON.parse(text.replace(/^\uFEFF/, '')), colorMode };
+  const newline = text.includes('\r\n') ? '\r\n' : '\n';
+  return Buffer.from((text.startsWith('\uFEFF') ? '\uFEFF' : '') + JSON.stringify(document, null, 2).replaceAll('\n', newline) + newline);
 }
 
 function configMatches(stored, config) {
@@ -35,14 +43,15 @@ export async function planInit({ project, core, agents = { selected: ['cursor'],
   }
   const seedBefore = await readPlanFile(root, config.seed);
   const seedAfter = seedBefore ?? Buffer.from(JSON.stringify(defaultSeed, null, 2) + '\n');
-  const theme = core.generateTheme({ seed: seedChoices(seedAfter) });
+  const theme = core.generateTheme({ seed: seedChoices(seedAfter), colorMode: config.colorMode });
   const artifact = theme.artifacts.find(file => file.path === 'web/tailwind.css');
   const configFile = await fileEntry(root, 'werewolf.json', JSON.stringify(config, null, 2) + '\n', 'user-managed-block');
   const conflicts = [];
   if (configFile.before !== null) {
     const stored = JSON.parse(configFile.before.toString('utf8').replace(/^\uFEFF/, ''));
     if (!configMatches(stored, config)) conflicts.push({ path: 'werewolf.json', message: 'Explicit options differ from stored config. Edit werewolf.json to select the desired paths and run init again.' });
-    configFile.after = Buffer.from(configFile.before);
+    configFile.after = !Object.hasOwn(stored, 'colorMode') && project.colorMode?.source === 'flag'
+      ? withColorMode(configFile.before, config.colorMode) : Buffer.from(configFile.before);
   }
   const generated = [
     await fileEntry(root, config.output, artifact.content, 'generated'),
@@ -70,6 +79,7 @@ export async function planInit({ project, core, agents = { selected: ['cursor'],
   }
   files.push(managedLedger(ledger, generated));
   const hints = targets.map(target => target.hint).filter(Boolean);
+  if (project.colorMode) hints.unshift(colorModeHint(project.colorMode));
   if (agents.source !== 'flag') hints.unshift(`Init wrote AGENTS.md and rules for ${agents.selected.join(', ')}. Choose agents explicitly with --agent <id> (comma list, all or other).`);
   return { files, conflicts, agents, hints };
 }
@@ -80,5 +90,6 @@ export async function init({ project, core, overwrite = [], agent, env = {} }) {
   const result = await applyWritePlan({ project, plan, overwrite });
   const files = plan.files.map(file => ({ path: file.path,
     action: file.before === null ? 'created' : file.before.equals(file.after) ? 'unchanged' : 'updated' }));
-  return { ...result, agents: { selected: agents.selected, source: agents.source, sources: agents.sources, detected: agents.detected }, files, conflicts: [], hints: plan.hints };
+  return { ...result, agents: { selected: agents.selected, source: agents.source, sources: agents.sources, detected: agents.detected },
+    ...(project.colorMode && { colorMode: project.colorMode }), files, conflicts: [], hints: plan.hints };
 }

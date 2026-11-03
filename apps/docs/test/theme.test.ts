@@ -24,6 +24,7 @@ async function buildWith(change: Partial<Seed>) {
   await build({
     seedPath: path.join(dir, "seed.json"),
     out: path.join(dir, "out"),
+    colorMode: "light",
   })
   return fs.readFileSync(path.join(dir, "out/web/tailwind.css"), "utf8")
 }

@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import { parse } from 'jsonc-parser';
 import { WerewolfError } from '../../core/src/errors.mjs';
 import { resolveProjectPath, validateRelativePath } from '../../core/src/path-policy.mjs';
+import { COLOR_MODES } from './color-mode.mjs';
 
 export function projectError(code, message, cause) {
   return new WerewolfError(code, message, { exitCode: 2, cause });
@@ -38,7 +39,7 @@ export async function readProjectJson(root, relativePath, { optional = false, co
   }
 }
 
-const CONFIG_KEYS = ['schemaVersion', 'framework', 'packageManager', 'css', 'seed', 'output', 'aliases', 'directories'];
+const CONFIG_KEYS = ['schemaVersion', 'framework', 'packageManager', 'css', 'seed', 'output', 'colorMode', 'aliases', 'directories'];
 export function validateConfig(config, { stored = false } = {}) {
   // Remote registries live only in the stored file; project.mjs validates them.
   knownFields(config, stored ? [...CONFIG_KEYS, 'registries'] : CONFIG_KEYS, stored ? 'werewolf.json' : 'overrides');
@@ -47,6 +48,7 @@ export function validateConfig(config, { stored = false } = {}) {
   }
   if (Object.hasOwn(config, 'framework') && !['next', 'vite', 'react'].includes(config.framework)) throw projectError('WW_PROJECT_CONFIG', 'framework must be next, vite or react.');
   if (Object.hasOwn(config, 'packageManager') && !['npm', 'pnpm', 'yarn', 'bun'].includes(config.packageManager)) throw projectError('WW_PROJECT_CONFIG', 'packageManager must be npm, pnpm, yarn or bun.');
+  if (Object.hasOwn(config, 'colorMode') && !COLOR_MODES.includes(config.colorMode)) throw projectError('WW_PROJECT_CONFIG', `colorMode must be ${COLOR_MODES.join(', ')}.`);
   for (const key of ['css', 'seed', 'output']) if (Object.hasOwn(config, key)) validateRelativePath(config[key]);
   for (const key of ['aliases', 'directories']) {
     if (!Object.hasOwn(config, key)) continue;

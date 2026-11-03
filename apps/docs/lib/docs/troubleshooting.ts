@@ -58,7 +58,7 @@ const en = {
     {
       id: "dark-variant",
       title: "Dark mode styles do not apply",
-      text: "Tokens switch with `data-theme`, so `dark:` variants are not used (lint reports `WW_DARK_VARIANT`). Dark is the default; set `data-theme=\"light\"` for light.",
+      text: "Tokens switch with `data-theme`, so `dark:` variants are not used (lint reports `WW_DARK_VARIANT`). `:root` follows `colorMode` in `werewolf.json`; set `data-theme=\"light\"` or `\"dark\"` to switch.",
     },
     {
       id: "npx-wolf",
@@ -168,7 +168,7 @@ const vi: typeof en = {
     {
       id: "dark-variant",
       title: "Style cho chế độ tối không có tác dụng",
-      text: "Token đổi theo `data-theme`, nên không dùng biến thể `dark:` (lint báo `WW_DARK_VARIANT`). Mặc định là tối; đặt `data-theme=\"light\"` để chuyển sáng.",
+      text: "Token đổi theo `data-theme`, nên không dùng biến thể `dark:` (lint báo `WW_DARK_VARIANT`). `:root` theo `colorMode` trong `werewolf.json`; đặt `data-theme=\"light\"` hoặc `\"dark\"` để đổi chế độ.",
     },
     {
       id: "npx-wolf",

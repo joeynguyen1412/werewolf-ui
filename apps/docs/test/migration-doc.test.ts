@@ -15,7 +15,7 @@ describe("migration guide", () => {
         "bridge-map",
         "bridge-copy",
         "base-styles",
-        "dark-mode",
+        "color-mode",
         "variables",
         "components",
         "packages",
@@ -47,6 +47,8 @@ describe("migration guide", () => {
     expect(md).toContain('"ui": "src/components/werewolf/ui"')
     expect(md).toContain("`WW_PROJECT_ALIAS`")
     expect(md).toContain('data-theme="light"')
+    expect(md).toContain("--color-mode")
+    expect(md).not.toMatch(/dark on `:root`/)
   })
 
   test("no em dash and no raw color in the guide", () => {

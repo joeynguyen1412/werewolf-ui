@@ -17,7 +17,7 @@ export async function planTokensBuild({ project, core, platform = 'web', out }) 
   if (configBefore === null || seedBefore === null || ledger.before === null) throw new WerewolfError('WW_NOT_INITIALIZED', 'Initialize the selected app first: npx werewolf-ui init --yes.');
   const storedSeed = JSON.parse(configBefore.toString('utf8').replace(/^\uFEFF/, '')).seed ?? 'tokens/seed.json';
   if (validateRelativePath(storedSeed) !== seedPath) throw new WerewolfError('WW_CONFLICT', 'Seed selection changed after project detection. Review werewolf.json and retry npx werewolf-ui tokens build.');
-  const artifacts = await core.renderTokens({ seed: seedChoices(seedBefore), platforms: [platform] });
+  const artifacts = await core.renderTokens({ seed: seedChoices(seedBefore), platforms: [platform], colorMode: project.config.colorMode });
   const generated = [];
   for (const file of artifacts) {
     const target = path.posix.join(directory, validateRelativePath(file.path));
