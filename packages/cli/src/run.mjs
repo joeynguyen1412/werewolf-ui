@@ -193,7 +193,7 @@ async function dispatch(options, io) {
   if (options.command === 'mcp') return mcp({ core: await loadCore(), projectRoot: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.') }, io);
   // Lint installs nothing, so it does not need a lockfile or package-manager choice.
   const project = await detectProject({ cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), overrides: options.overrides,
-    requirePackageManager: options.command !== 'lint' });
+    requirePackageManager: options.command !== 'lint', requireThemeImport: options.command === 'init' });
   const core = await loadCore();
   if (options.command === 'tokens build') return tokensBuild({ project, core, platform: options.platform, out: options.out, overwrite: options.overwrite }, io);
   if (options.command === 'lint') return lint({ project, core, paths: options.paths, fix: options.fix }, io);
