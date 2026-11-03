@@ -1554,7 +1554,7 @@ Joey asked for a Logo component for the places that show other products' marks: 
 - The detail card's top bar (favorite, Close) sticks under the site header while the page scrolls; once it sticks, the item's name joins it and a rule separates it from the content (Joey, 2026-10-28). Inside the card the bar counts as part of the header, so On this page and anchor targets clear it. The detail card keeps its rounded edge in view too: a gap under the header and above the screen's bottom (`components/panel-frame.tsx`, shared with the docs panel). Its three corner buttons share one size (md). Revised 2026-10-29 (Joey): the components and Pro list rows have no panel, the cards sit straight on the canvas; the detail card ends one sm gap above the BottomNav; the opening ghost grows straight to the card's real box (`pageCardGaps` in `lib/card-motion.ts`), so it no longer grows past the card and shrinks back. Revised again 2026-10-29 (Joey): the detail is a modal card over its list. The list stays on the page under a scrim (docs: the list is the `components/layout.tsx`, so it never remounts; Pro: an intercepting route keeps the list the card came from), the page behind is inert and does not scroll, and the card's content scrolls inside the card (`data-scroll-root`, which On this page follows). Escape and a press on the scrim close it. Close shrinks a ghost into the list card already on screen while the modal fades, then changes the route, so the list never redraws under the motion. The theme and language controls sit at the bottom start corner of the library pages, level with the BottomNav, from xl up; the site footer no longer has them, and the language control is a Select.
 - The favorites page draws each item as in its own list: a component with its live preview card, a Pro item with its screen thumbnail (the Pro zone's own render page in an inert frame) and badge.
 
-## 2026-10-28: RichTextEditor (Joey asked; pending review)
+## 2026-10-28: RichTextEditor (Joey asked; merged)
 
 Joey asked for a rich text editor component. One new registry component with a draft spec, EN and VI docs pages, a playground and regression tests. No token or seed change; one new dependency set.
 
@@ -1582,7 +1582,7 @@ Joey asked for OtpInput to read as one connected row of cells, then for a split 
 - The hook URL is the repository secret `PRO_DEPLOY_HOOK_URL`, passed to `curl` through the environment and never printed. Without the secret the job prints a notice and passes. The hook is not created yet: someone with access to the Pro Vercel project creates it (Settings, Git, Deploy Hooks, branch `main`) and adds the secret.
 - Open for review: rebuilding Pro on every Production deploy, including deploys that do not change the registry.
 
-## 2026-10-29: Slider as a split track with a bar handle (Joey asked; pending review)
+## 2026-10-29: Slider as a split track with a bar handle (Joey asked; merged)
 
 Joey found the Slider basic and old and asked for a new look. Four directions were shown side by side with the current one, each with its full motion. Joey first picked a single bar with a raised range inside it, reviewed a build of it, then went back to the split direction, with the handle centered on the track. One registry component changed; no token or seed change and no new dependency, and the props are the same as before.
 
@@ -1602,7 +1602,7 @@ Joey found the Slider basic and old and asked for a new look. Four directions we
 - The repository is `joeynguyen1412/werewolf-ui` (GitHub redirects `Werewolf-UI/werewolf-ui` there), the same as the npm trusted publisher, so publishing needs no settings change.
 - Published on 2026-10-29 at 14:38 UTC (Joey approved the stage, `latest` moved to it). The docs name alpha.4 from #269, merged right after, and a docs test keeps `README.md` and `docs/mcp.md` on `CLI_VERSION` so the docs cannot lag the npm release again.
 
-## 2026-10-29: Progress matches Slider's track, with a circle and a half circle (Joey asked; pending review)
+## 2026-10-29: Progress matches Slider's track, with a circle and a half circle (Joey asked; merged)
 
 Joey asked for Progress as a bar, a circle and a half circle, then for the bars on the component page to stop filling the page, and for every shape to use Slider's track. The gray remainder is its own track, 4px from the accent, with no stop dot. One registry component changed. No new token, no seed change and no new dependency. `variant` defaults to `bar`, so Checklist, FileUpload and AttachmentPreview keep the same props.
 
@@ -1611,7 +1611,7 @@ Joey asked for Progress as a bar, a circle and a half circle, then for the bars 
 - **Page width:** a bar in the docs examples and the playground sits in `w-64 max-w-full` (256px), the same cap as Slider. The component itself stays `w-full`, so a bar in a checklist or a file row still fills its parent. A circle or half circle is not capped: it has its own size.
 - Open for review: the two ring diameters; the indeterminate arc sitting off the start; `sm` bars growing from 4px to 12px.
 
-## 2026-10-29: Slider steps, and showValue prints the number (Joey asked; pending review)
+## 2026-10-29: Slider steps, and showValue prints the number (Joey asked; merged)
 
 Joey asked for a slider with fixed stops, and for `showValue` to print the value instead of turning the tooltip on. The tooltip stays the default: it still shows over a handle while it is dragged or moved with the keyboard. No new token and no new dependency.
 
@@ -1689,7 +1689,7 @@ Joey preferred the earlier CRM comparison because it follows a user's real work 
 
 2026-11-01, later: Joey asked to keep the original contact list column (lists, workflows, segments, tags) and to follow his design language as on the first CRM screen. The frame now reuses the first screen's rail, contact list and page header; the numbers are one divided strip, the cards have a border and no shadow on the page surface. The rules are written down in DESIGN.md 9.4 ("App screens drawn on the site"). Joey also asked to approve every push first; see AGENTS.md, Workflow.
 
-## 2026-11-02: design skill review pass, motion in place, render check (Joey asked; pending review)
+## 2026-11-02: design skill review pass, motion in place, render check (Joey asked; merged)
 
 Joey asked to apply what a public agent skill for product illustration teaches to the design skill and the docs. Structure only: no code, text or assets were copied, and no other product is named in the repository.
 
@@ -1706,7 +1706,7 @@ Joey asked to apply what a public agent skill for product illustration teaches t
 - **Hero with reduced motion (Joey decided the same day).** On a screen wide and tall enough for the pinned scene but with reduced motion, the six blocks stay in the hero as a still fan on the same arc as the pinned scene's first frame, placed by CSS (`still:` variant in `apps/docs/app/globals.css`), with nothing moving. The setup section keeps its bento of the same six blocks beside the prompt (Joey: the blocks still belong there). Phones, tablets and short screens are unchanged.
 - **Open for Joey.** Distribution and landing lines: [docs/proposals/skill-distribution.md](proposals/skill-distribution.md).
 
-## 2026-11-02: render check in the CLI and as a sixth MCP tool (Joey decided; pending review)
+## 2026-11-02: render check in the CLI and as a sixth MCP tool (Joey decided; merged)
 
 Joey chose all three ways to ship the render check prototype. One module, `packages/cli/src/render-check.mjs`, now runs behind each:
 
@@ -1718,7 +1718,7 @@ Joey chose all three ways to ship the render check prototype. One module, `packa
 - The design skill's review section points agents at `npx werewolf-ui check` or `check_page` to take the screenshots.
 - Verified by hand against the docs dev server: the CLI checked the homepage and Installation in eight views (one known finding, the pinned scene's comparison heading); an MCP client listed six tools, got `WW_URL` for a remote page and four screenshots for /docs/design-skill.
 
-## 2026-11-02: Button loadingText cross-fades in place (pending review)
+## 2026-11-02: Button loadingText cross-fades in place (merged)
 
 - Button with `loadingText` no longer swaps its label in one frame (DESIGN.md 11, text and marks change in place, neighbours move with the change). The idle label (leading icon and children) and the loading label (spinner and `loadingText`) both stay mounted, start at the same spot and cross-fade over `duration-fast` with `ease-standard`, so the icon turns into the spinner in place. The visible text is the accessible name; the hidden label is `aria-hidden`.
 - The width moves on the same clock, with CSS only, so Button stays a Server Component. One shared grid cell is always as wide as the longer label, so the cell is instead the idle label's box plus an invisible measure of the loading label (a copy of the `loadingText` string; children are never copied), each running its width between 0 and its content with `interpolate-size: allow-keywords`. The button and its neighbours slide to the new width. Under reduced motion, and in browsers without `interpolate-size`, the width changes in one step and the labels still cross-fade.
@@ -1728,3 +1728,10 @@ Joey chose all three ways to ship the render check prototype. One module, `packa
 ## 2026-11-02: branch names say what changes (Joey)
 
 - Every pushed branch is named `<type>/<topic>` (`feat`, `fix`, `docs` or `chore`, then a few kebab-case words for the change). Names a tool makes up (agent or session prefixes, random words, ids, hashes) are renamed before the first push. Rule in AGENTS.md, Workflow step 3.
+
+## 2026-11-03: Pro keys come from the account page, and the account page shows the CI setup (Joey asked; PRs open, pending review)
+
+- The Pro pricing FAQ, the checkout thanks steps and the sales copy said the license key was in the Polar receipt, under Access purchase. It is not: the license sits on the buyer's account (the checkout email, or the email a team owner invited). Keys come from `npx werewolf-ui login https://www.werewolf-ui.dev/pro`, which saves one on the computer after a device-code sign-in, or from CLI keys on the account page (`/pro/account`), where a key for CI is shown once. The copy now says so in English and Vietnamese (werewolf-pro, `apps/preview/lib/dictionaries`). Polar still emails the receipt.
+- The Pro install guide lives in werewolf-pro, not in this repository's Installation page. The Pro guard (`packages/cli/scripts/pro-guard.mjs`, 2026-10-19) fails any tracked code here that names the Pro namespace, and the docs link test only allows links to pages with Markdown, which Pro pages are not. So the account page (CLI keys) now carries the whole path, in English and Vietnamese: `login`, `add @werewolf-pro/<name>`, a CI key set as `WEREWOLF_PRO_KEY`, and the `werewolf.json` entry with `Bearer ${WEREWOLF_PRO_KEY}` and no real key, built from the same constants as the discovery file and covered by a test. The pricing FAQ and thanks steps say the same. The commands, URLs and variable name were checked against `packages/cli` and the live discovery file at `/pro/.well-known/werewolf-registry.json`.
+- Unchanged, still Joey's call (2026-10-19): the install command on Pro item pages stays under Coming, and installation still "opens in January 2027" in the pre-sale copy. The FAQ and thanks steps keep the date from the pre-sale settings.
+- Status labels: the entries of 2026-10-28, 2026-10-29 and 2026-11-02 that still said pending review are marked merged, checked with `gh pr view`: RichTextEditor #258, Slider split track #266, Progress shapes and Slider steps #271, design skill review pass and render check #291, Button loadingText #292.
