@@ -69,7 +69,7 @@ npx werewolf-ui init --agent claude,copilot --yes --json
 | `--seed` | Seed path. Default `tokens/seed.json`. |
 | `--output` | Generated token stylesheet. Default `styles/werewolf.css`. |
 | `--package-manager` | `npm`, `pnpm`, `yarn` or `bun`. Required when there is no lockfile and no `packageManager` field, or when they disagree. |
-| `--color-mode` | `light`, `dark` or `system`: which mode sits on `:root`. Both modes are always installed. Default: the mode the app shows today (a class or `data-theme` on `<html>`, a theme provider's `forcedTheme` or `defaultTheme`, `<meta name="color-scheme">`, `color-scheme` on `:root` or `html`, or a `prefers-color-scheme` media query), else `light`. A `werewolf.json` from before color modes keeps `dark`. Other values return `WW_ARGUMENT`, exit 2. Next CLI version after `0.1.0-beta.0` only, not in `0.1.0-beta.0`, which always puts dark on `:root`. |
+| `--color-mode` | `light`, `dark` or `system`: which mode sits on `:root`. Both modes are always installed. Default: the mode the app shows today (a class or `data-theme` on `<html>`, a theme provider's `forcedTheme` or `defaultTheme`, `<meta name="color-scheme">`, `color-scheme` on `:root` or `html`, or a `prefers-color-scheme` media query), else `light`. A `werewolf.json` from before color modes keeps `dark`. Other values return `WW_ARGUMENT`, exit 2. Next CLI version after `0.1.0-beta.0` only, not in `0.1.0-beta.0`, where dark is always the default mode. |
 | `--agent` | Coding agents to write rules for: `claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` (AGENTS.md only) or `all`. Comma list or repeated. Default: `cursor` plus every agent detected from the environment or project files. Unknown ids return `WW_PROJECT_CONFIG`, exit 2. |
 | `--overwrite` | Exact generated path to replace after review. Repeatable. |
 
@@ -168,7 +168,7 @@ npx werewolf-ui theme --accent "#7c5cff" --gray-tint 0.25 --radius-base 6px --ye
 | `--accent` | 3 or 6 digit hex color |
 | `--gray-tint` | Number from 0 to 1 |
 | `--radius-base` | `sharp`, `default`, `round`, `pill` (square to round), or a non-negative px value |
-| `--color-mode` | `light`, `dark` or `system`. Saved as `colorMode` in `werewolf.json`; the seed is unchanged. Next CLI version after `0.1.0-beta.0` only, not in `0.1.0-beta.0`, which always puts dark on `:root`. |
+| `--color-mode` | `light`, `dark` or `system`. Saved as `colorMode` in `werewolf.json`; the seed is unchanged. Next CLI version after `0.1.0-beta.0` only, not in `0.1.0-beta.0`, where dark is always the default mode. |
 | `--cwd` | Consumer app directory |
 | `--overwrite` | The generated stylesheet path, after review |
 

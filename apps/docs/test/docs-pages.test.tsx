@@ -202,7 +202,7 @@ describe("CLI version and catalog", () => {
     expect(docToMarkdown(loadDoc("agents", "en"))).toContain(`"werewolf-ui@${CLI_VERSION}"`)
   })
 
-  // Color modes (#300) merged after 0.1.0-beta.0 was staged. Every prose or table line that describes them says so,
+  // Color modes (PR 300) merged after 0.1.0-beta.0 was staged. Every prose or table line that describes them says so,
   // until the release that ships them deletes COLOR_MODE_NEXT_CLI and this test.
   test("every line about color modes says they are not in 0.1.0-beta.0", () => {
     expect(CLI_VERSION).toBe("0.1.0-beta.0")

@@ -8,12 +8,12 @@ import { registryItemUrl } from "@/lib/site-url.mjs"
 export const CLI_VERSION = "0.1.0-beta.0"
 
 /**
- * Said on every docs line that describes `--color-mode` or `colorMode`: #300 merged after 0.1.0-beta.0 was staged.
+ * Said on every docs line that describes `--color-mode` or `colorMode`: PR 300 merged after 0.1.0-beta.0 was staged.
  * The release that ships color modes deletes this and its uses.
  */
 export const COLOR_MODE_NEXT_CLI = {
-  en: "Color modes (`--color-mode`, `colorMode`) come with the next CLI version after 0.1.0-beta.0, not in 0.1.0-beta.0, which always puts dark on `:root`.",
-  vi: "Chế độ màu (`--color-mode`, `colorMode`) có từ phiên bản CLI tiếp theo sau 0.1.0-beta.0, chưa có trong 0.1.0-beta.0, bản này luôn đặt chế độ tối trên `:root`.",
+  en: "Color modes (`--color-mode`, `colorMode`) come with the next CLI version after 0.1.0-beta.0, not in 0.1.0-beta.0, where dark is always the default mode.",
+  vi: "Chế độ màu (`--color-mode`, `colorMode`) có từ phiên bản CLI tiếp theo sau 0.1.0-beta.0, chưa có trong 0.1.0-beta.0, bản này luôn mặc định chế độ tối.",
 } as const
 
 /** Every registry item packed into CLI_VERSION (`data/manifest.json`), components and support items alike. */
