@@ -17,7 +17,7 @@ import { ThemePanel } from "@/components/theme-panel"
 import { ThemeSwitch } from "@/components/theme-switch"
 import { getDictionary } from "@/lib/dictionaries"
 import { PREFS_KEY, PREFS_STYLE_ID, previewCss } from "@/lib/site-prefs"
-import { themeFor } from "@/lib/theme"
+import { themeFor } from "@/site-kit/theme"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -27,9 +27,9 @@ vi.mock("next/navigation", () => ({
   usePathname: () => pathname,
   useRouter: () => ({ push }),
 }))
-// The real theme module, with themeFor spied on so a test can make the generator refuse a seed.
-vi.mock("@/lib/theme", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/theme")>()
+// The real theme module (the site kit's, which the panel loads), with themeFor spied on so a test can make the generator refuse a seed.
+vi.mock("@/site-kit/theme", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/site-kit/theme")>()
   return { ...actual, themeFor: vi.fn(actual.themeFor) }
 })
 

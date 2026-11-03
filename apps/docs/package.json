@@ -7,9 +7,10 @@
   "scripts": {
     "tokens": "node ../../packages/tokens/src/build.mjs",
     "registry": "node scripts/build-registry.mjs",
+    "site-kit": "node scripts/build-site-kit.mjs",
     "predev": "npm run tokens && npm run registry",
     "dev": "next dev --port 3100",
-    "prebuild": "npm run tokens && npm run registry",
+    "prebuild": "npm run tokens && npm run registry && npm run site-kit",
     "build": "next build",
     "start": "next start --port 3100",
     "typecheck": "tsc --noEmit",
