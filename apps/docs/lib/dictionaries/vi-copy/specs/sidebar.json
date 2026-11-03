@@ -89,6 +89,7 @@
       "Item của trang hiện tại đặt aria-current=\"page\" và icon chuyển sang weight fill; trạng thái không bao giờ chỉ dựa vào màu.",
       "Trên rail, item có icon chuyển label vào một Tooltip và một span sr-only. Item không có icon giữ chữ nhìn thấy. Item disabled đứng ngoài thứ tự Tab, và Tooltip của nó vẫn mở khi hover. Sheet mobile luôn hiện đủ label.",
       "Sheet tự đặt tên bằng title sr-only; button trigger mang cùng tên đó trong aria-label.",
+      "Khi không có SidebarBrand, Sheet đặt nút Close sidebar trên một hàng riêng phía trên nội dung, nên item đầu tiên không bao giờ nằm dưới nút.",
       "Các phần của Sidebar phải nằm trong một SidebarProvider; không có thì chúng throw.",
       "SidebarBrand đặt tên trigger bên trong theo hành động: Thu gọn sidebar, Mở rộng sidebar hoặc Đóng sidebar. Rail mobile của panel mở Sheet; header của Sheet đóng Sheet và trả focus về nút mở ban đầu.",
       "SidebarGroup đưa ra aria-expanded và aria-controls. Nhóm đang đóng và nhóm trên rail gỡ các đích lồng nhau khỏi điều hướng bàn phím. Trạng thái mở của nhóm vẫn còn khi sidebar thu lại.",

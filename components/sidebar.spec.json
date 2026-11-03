@@ -27,6 +27,7 @@
       "The current page's item sets aria-current=\"page\" and its icon switches to the fill weight; the state never relies on color alone.",
       "On the rail an item with an icon moves its label into a Tooltip and an sr-only span. Items without icons keep visible text. A disabled item stays out of the tab order, and its Tooltip still opens on hover. Mobile sheets always show full labels.",
       "The Sheet names itself with an sr-only title; the trigger button carries the same name in aria-label.",
+      "Without a SidebarBrand the Sheet puts its Close sidebar button in a row of its own above the content, so the first item never sits under it.",
       "Sidebar parts must sit inside a SidebarProvider; without it they throw.",
       "SidebarBrand names the internal trigger by its action: Collapse sidebar, Expand sidebar or Close sidebar. The panel mobile rail opens the Sheet; the Sheet header closes it and returns focus to the original opener.",
       "SidebarGroup exposes aria-expanded and aria-controls. Closed groups and groups on the rail remove their nested destinations from keyboard navigation. Group open state survives sidebar collapse.",

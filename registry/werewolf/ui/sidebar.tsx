@@ -3,13 +3,13 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import * as AccordionPrimitive from "@radix-ui/react-accordion"
-import { IconChevronDown, IconLayoutSidebar } from "@tabler/icons-react"
+import { IconChevronDown, IconLayoutSidebar, IconX } from "@tabler/icons-react"
 
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Separator } from "@/registry/werewolf/ui/separator"
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/popover"
-import { Sheet, SheetContent, SheetTitle } from "@/registry/werewolf/ui/sheet"
+import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/registry/werewolf/ui/sheet"
 import { Tooltip, TooltipGroup } from "@/registry/werewolf/ui/tooltip"
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -253,12 +253,14 @@ function Sidebar({ variant = "default", inset = false, className, children, ...p
           <TooltipGroup>{children}</TooltipGroup>
         </SidebarContext.Provider>
       </aside>
-      {/* Below md the sidebar is a Sheet from the same edge, with the same content. The title names the dialog. */}
+      {/* Below md the sidebar is a Sheet from the same edge, with the same content. The title names the dialog. Without
+          a SidebarBrand, whose trigger closes the Sheet, the close button gets a row of its own above the content, so
+          the first item never sits under it. */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent
           side={side}
           size="sm"
-          showCloseButton={!brand}
+          showCloseButton={false}
           className="w-panel-popover gap-0 p-0"
           aria-describedby={undefined}
           onCloseAutoFocus={(event) => {
@@ -267,6 +269,15 @@ function Sidebar({ variant = "default", inset = false, className, children, ...p
           }}
         >
           <SheetTitle className="sr-only">Sidebar</SheetTitle>
+          {!brand && (
+            <div data-slot="sidebar-sheet-header" className="flex shrink-0 justify-end px-md pt-md">
+              <SheetClose asChild>
+                <Button variant="ghost" iconOnly aria-label="Close sidebar">
+                  <IconX size={16} aria-hidden="true" />
+                </Button>
+              </SheetClose>
+            </div>
+          )}
           <SidebarContext.Provider value={{ ...context, rail: false, mobileSurface: true, variant, registerBrand }}>
             {children}
           </SidebarContext.Provider>
