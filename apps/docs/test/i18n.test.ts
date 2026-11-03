@@ -157,7 +157,7 @@ describe("proxy", () => {
     const res = visit("/", { "x-vercel-ip-country": "VN", "accept-language": "en-US,en;q=0.9" })
     expect(res.status).toBe(307)
     expect(res.headers.get("location")).toBe("http://localhost:3100/vi")
-    expect(res.headers.get("vary")).toBe("Cookie, Accept-Language")
+    expect(res.headers.get("vary")).toBe("Cookie, Accept-Language, Accept, User-Agent")
   })
 
   test("a browser that asks for Vietnamese first opens Vietnamese from anywhere", () => {
@@ -176,13 +176,53 @@ describe("proxy", () => {
     for (const headers of visitors) {
       const res = visit("/", headers)
       expect(res.headers.get("x-middleware-rewrite")).toBe("http://localhost:3100/en")
-      expect(res.headers.get("vary")).toBe("Cookie, Accept-Language")
+      expect(res.headers.get("vary")).toBe("Cookie, Accept-Language, Accept, User-Agent")
     }
   })
 
   test("a saved choice beats the region and the browser", () => {
     const res = visit("/", { cookie: `${LANG_COOKIE}=en`, "x-vercel-ip-country": "VN", "accept-language": "vi" })
     expect(res.headers.get("x-middleware-rewrite")).toBe("http://localhost:3100/en")
+  })
+
+  test("an agent gets English at the root wherever it runs, and the response varies on Accept", () => {
+    const vietnam = { "x-vercel-ip-country": "VN", "accept-language": "vi-VN,vi;q=0.9", cookie: `${LANG_COOKIE}=vi` }
+    const agents: Record<string, string>[] = [
+      { accept: "text/markdown" },
+      { accept: "text/markdown, text/html;q=0.9" },
+      { "user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)" },
+      { "user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)" },
+      { "user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot" },
+      { "user-agent": "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)" },
+      { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" },
+      { "user-agent": "curl/8.7.1" },
+      { "user-agent": "python-requests/2.32.3" },
+      { "user-agent": "node-fetch" },
+    ]
+    for (const headers of agents) {
+      const res = visit("/", { ...vietnam, ...headers })
+      expect(res.headers.get("x-middleware-rewrite"), JSON.stringify(headers)).toBe("http://localhost:3100/en")
+      expect(res.headers.get("location"), JSON.stringify(headers)).toBeNull()
+      expect(res.headers.get("vary")).toContain("Accept")
+    }
+  })
+
+  test("people keep the region and browser language at the root", () => {
+    const browsers = [
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0",
+    ]
+    for (const ua of browsers) {
+      const res = visit("/", {
+        "user-agent": ua,
+        accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "x-vercel-ip-country": "VN",
+      })
+      expect(res.status, ua).toBe(307)
+      expect(res.headers.get("location"), ua).toBe("http://localhost:3100/vi")
+      expect(res.headers.get("vary")).toBe("Cookie, Accept-Language, Accept, User-Agent")
+    }
   })
 
   test("deeper paths never switch language by region", () => {

@@ -33,6 +33,18 @@ test('agent instructions name only shipped commands and nothing planned', async 
   for (const command of ['add', 'theme', 'lint', 'mcp']) assert.match(managedInstructions(), new RegExp(`npx werewolf-ui ${command}\\b`));
 });
 
+test('agent instructions point at the Markdown docs, the check command and the MCP config', () => {
+  const managed = managedInstructions();
+  for (const body of [managed, pointerInstructions()]) {
+    assert.match(body, /https:\/\/www\.werewolf-ui\.dev\/llms\.txt/);
+    assert.match(body, /add \.md to any docs page path/i);
+  }
+  assert.match(managed, /https:\/\/www\.werewolf-ui\.dev\/docs\/installation\.md/);
+  assert.match(managed, /npx werewolf-ui check <url>/);
+  const [config] = managed.match(/\{"command".*?\]\}/) ?? [];
+  assert.deepEqual(JSON.parse(config), { command: 'npx', args: ['--yes', 'werewolf-ui', 'mcp', '--cwd', '/absolute/path/to/app'] });
+});
+
 test('agent blocks keep BOM, CRLF and an existing standalone import', () => {
   const block = AGENT_TARGETS.claude.blocks[0];
   const before = Buffer.from('\uFEFFIntro\r\n');

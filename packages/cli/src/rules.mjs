@@ -3,6 +3,8 @@ import path from 'node:path';
 import { WerewolfError } from '../../core/src/errors.mjs';
 import { MANAGED_PATH } from './managed-files.mjs';
 
+const SITE_URL = 'https://www.werewolf-ui.dev';
+const LLMS_URL = `${SITE_URL}/llms.txt`;
 const START = '<!-- werewolf:start -->';
 const END = '<!-- werewolf:end -->';
 export const newlineFor = text => text.includes('\r\n') ? '\r\n' : text.includes('\r') ? '\r' : '\n';
@@ -19,7 +21,10 @@ export function managedInstructions() {
     'Use public alias tokens. Preserve the existing seed.',
     'Install components with npx werewolf-ui add <name>. Change the seed only with npx werewolf-ui theme.',
     'Run npx werewolf-ui lint after every UI change and fix what it reports.',
-    'When npx werewolf-ui mcp is configured as an MCP server, look up components with its list_components, search and get_component tools.',
+    'With the app running, run npx werewolf-ui check <url> on the pages you changed, fix its findings and look at the screenshots it saves.',
+    `Read the docs as Markdown: ${LLMS_URL} lists every docs and component page, and add .md to any docs page path for its Markdown version, for example ${SITE_URL}/docs/installation.md.`,
+    'Configure npx werewolf-ui mcp as a stdio MCP server in your agent\'s MCP settings: {"command": "npx", "args": ["--yes", "werewolf-ui", "mcp", "--cwd", "/absolute/path/to/app"]}. Pin werewolf-ui@<version> to the version this app installed.',
+    'When it is configured, look up components with its list_components, search and get_component tools.',
   ].join('\n');
 }
 
@@ -53,6 +58,7 @@ export function pointerInstructions() {
     'Follow the Werewolf block in AGENTS.md and .agents/skills/werewolf-design/SKILL.md before writing or reviewing UI.',
     'Use public alias tokens. Preserve the existing seed.',
     'Run npx werewolf-ui --help to check the commands supported by this package.',
+    `Docs for agents: ${LLMS_URL}, and add .md to any docs page path for its Markdown version.`,
   ].join('\n');
 }
 
