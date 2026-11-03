@@ -24,30 +24,24 @@ export function OnThisPage({ sections, label = "On this page" }: { sections: Out
   React.useEffect(() => {
     const headings = ids.map((id) => document.getElementById(id)).filter((h): h is HTMLElement => h !== null)
     if (!headings.length) return
-    // A page card that scrolls its own content (components/library/detail-frame.tsx) is the scroller; otherwise the
-    // window is. The headings' own scroll-margin is where an anchor click lands them, so it is also where one becomes
-    // current.
-    const root = headings[0].closest<HTMLElement>("[data-scroll-root]")
+    // The window scrolls the page. The headings' own scroll-margin is where an anchor click lands them, so it is also
+    // where one becomes current.
     const margin = parseFloat(getComputedStyle(headings[0]).scrollMarginTop) + 1
     let frame = 0
     const update = () => {
       frame = 0
-      const line = margin + (root ? root.getBoundingClientRect().top : 0)
-      const atBottom = root
-        ? root.scrollTop + root.clientHeight >= root.scrollHeight - 1
-        : window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1
-      const index = activeIndex(headings.map((h) => h.getBoundingClientRect().top), line, atBottom)
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1
+      const index = activeIndex(headings.map((h) => h.getBoundingClientRect().top), margin, atBottom)
       setActive(headings[index]?.id)
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
-    const scroller: HTMLElement | Window = root ?? window
     update()
-    scroller.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("scroll", schedule, { passive: true })
     window.addEventListener("resize", schedule)
     return () => {
-      scroller.removeEventListener("scroll", schedule)
+      window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", schedule)
       cancelAnimationFrame(frame)
     }

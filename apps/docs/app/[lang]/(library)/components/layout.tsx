@@ -1,25 +1,28 @@
-import { format, getDictionary } from "@/lib/dictionaries"
-import { componentBlurb } from "@/lib/dictionaries/localize-spec"
-import type { Lang } from "@/lib/i18n"
-import { components } from "@/lib/nav"
+import { IconLayoutGrid } from "@tabler/icons-react"
 
-import { ComponentCards } from "./component-cards"
+import { DocsShell } from "@/components/docs-sidebar"
+import { PrefsRow } from "@/components/prefs-row"
+import { getDictionary } from "@/lib/dictionaries"
+import { localePath, type Lang } from "@/lib/i18n"
+import { navFor } from "@/lib/nav"
 
-// The list lives in the layout, so it stays on the page while a component opens over it as a modal card and closes
-// back into it (Joey, 2026-10-29): the list keeps its place, and the card has its own card on screen to shrink into.
+// The components library in the docs shell (Joey, 2026-11-03): the sidebar names every group, with its icon, and every
+// component inside it. The index shows the cards straight on the canvas; a component page is one panel like a docs
+// page.
 export default async function ComponentsLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
   const lang = (await params).lang as Lang
   const dict = getDictionary(lang)
+  const index = localePath(lang, "/components")
   return (
-    <>
-      <main>
-        <ComponentCards
-          lang={lang}
-          descriptions={Object.fromEntries(components.map((c) => [c.name, componentBlurb(c.name, lang, c.description)]))}
-          intro={format(dict.index.intro, { count: components.length })}
-        />
-      </main>
+    <DocsShell
+      nav={navFor(lang, dict, "components")}
+      label={dict.library.groupsNav}
+      menuLabel={dict.library.menu}
+      footer={<PrefsRow lang={lang} dict={dict} />}
+      overview={{ title: dict.library.allComponents, href: index, icon: <IconLayoutGrid size={20} aria-hidden /> }}
+      barePaths={[index]}
+    >
       {children}
-    </>
+    </DocsShell>
   )
 }

@@ -7,18 +7,22 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
   SidebarItem,
   SidebarProvider,
   SidebarSection,
   SidebarTrigger,
 } from "@/registry/werewolf/ui/sidebar"
+import { GROUP_ICONS } from "@/lib/group-icons"
 import { isActive, type NavGroup } from "@/lib/nav"
 import { LinkPending, NavPendingContent } from "@/components/nav-pending"
 import { CanvasPanel } from "@/components/canvas-panel"
 
 // The docs pages' sidebar and content panel, laid out like a Pro app screen: the sidebar sits on the gray canvas
-// with the header, and the page is one panel on bg-background-page lifted off it (globals.css, data-canvas). The components library (/components) has no sidebar: its groups are the
-// BottomNav there.
+// with the header, and the page is one panel on bg-background-page lifted off it (globals.css, data-canvas). The
+// components library uses the same shell (Joey, 2026-11-03): each component group is a collapsible group with its icon
+// and its components inside, the index (`barePaths`) has its cards straight on the canvas, and a component page is
+// one panel like a docs page.
 // The measured header height keeps both the desktop rail and mobile menu below it.
 export function DocsShell({
   nav,
@@ -27,15 +31,21 @@ export function DocsShell({
   copyPage,
   loadingLabel = "Loading page",
   footer,
+  overview,
+  barePaths = [],
   children,
 }: {
   nav: NavGroup[]
   label: string
   menuLabel: string
   /** The Copy page button, shown top right above every docs and component page. */
-  copyPage: React.ReactNode
+  copyPage?: React.ReactNode
   loadingLabel?: string
   footer?: React.ReactNode
+  /** A first link above the groups, with its icon: the components index. */
+  overview?: { title: string; href: string; icon: React.ReactNode }
+  /** Pages whose content sits straight on the canvas, with no panel: the components index. */
+  barePaths?: string[]
   children: React.ReactNode
 }) {
   // Unprefixed English URLs are rewritten to /en on the server. Use the public path in both renders.
@@ -53,12 +63,19 @@ export function DocsShell({
             label={label}
             pathname={pathname}
             footer={footer}
+            overview={overview}
           />
         </div>
-        <CanvasPanel className="min-w-0 flex-1 pl-safe-left pr-safe-right md:me-sm md:pl-0">
-          <div className="flex justify-end px-md pt-md md:px-xl">{copyPage}</div>
-          <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
-        </CanvasPanel>
+        {barePaths.includes(pathname) ? (
+          <div data-canvas="" className="min-w-0 flex-1 pl-safe-left pr-safe-right md:pl-0">
+            <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
+          </div>
+        ) : (
+          <CanvasPanel className="min-w-0 flex-1 pl-safe-left pr-safe-right md:me-sm md:pl-0">
+            {copyPage && <div className="flex justify-end px-md pt-md md:px-xl">{copyPage}</div>}
+            <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
+          </CanvasPanel>
+        )}
       </div>
     </SidebarProvider>
   )
@@ -69,25 +86,56 @@ function DocsSidebar({
   label,
   pathname,
   footer,
+  overview,
 }: {
   nav: NavGroup[]
   label: string
   pathname: string
   footer?: React.ReactNode
+  overview?: { title: string; href: string; icon: React.ReactNode }
 }) {
+  // Component groups collapse, with their icon; the docs pages' groups are plain sections.
+  const groups = nav.filter((group) => group.group)
+  const sections = nav.filter((group) => !group.group)
+  // A component group opens when one of its pages is open, and stays as the reader leaves it.
+  const current = nav.find((group) => group.group && group.items.some((item) => isActive(item.href, pathname)))?.label
+  const [open, setOpen] = React.useState<string[]>(current ? [current] : [])
+  // Opening another group's page opens that group too (state adjusted while rendering, not in an effect).
+  const [opened, setOpened] = React.useState(current)
+  if (current !== opened) {
+    setOpened(current)
+    if (current && !open.includes(current)) setOpen([...open, current])
+  }
+  const link = (item: { title: string; href: string }, icon?: React.ReactNode) => (
+    <SidebarItem key={item.href} asChild active={isActive(item.href, pathname)} leadingIcon={icon}>
+      <Link href={item.href} prefetch>
+        {item.title}
+        <LinkPending href={item.href} />
+      </Link>
+    </SidebarItem>
+  )
   return (
     <Sidebar inset className="bg-background-sunken [--ring-offset-color:var(--color-background-sunken)]">
       <SidebarContent label={label}>
-        {nav.map((group) => (
-          <SidebarSection key={group.label} label={group.label}>
-            {group.items.map((item) => (
-              <SidebarItem key={item.href} asChild active={isActive(item.href, pathname)}>
-                <Link href={item.href} prefetch>
-                  {item.title}
-                  <LinkPending href={item.href} />
-                </Link>
-              </SidebarItem>
+        {(overview || groups.length > 0) && (
+          <SidebarSection>
+            {overview && link(overview, overview.icon)}
+            {groups.map((group) => (
+              <SidebarGroup
+                key={group.label}
+                label={group.label}
+                leadingIcon={React.createElement(GROUP_ICONS[group.group!], { size: 20, "aria-hidden": true })}
+                open={open.includes(group.label)}
+                onOpenChange={(next) => setOpen((labels) => (next ? [...labels, group.label] : labels.filter((label) => label !== group.label)))}
+              >
+                {group.items.map((item) => link(item))}
+              </SidebarGroup>
             ))}
+          </SidebarSection>
+        )}
+        {sections.map((group) => (
+          <SidebarSection key={group.label} label={group.label}>
+            {group.items.map((item) => link(item))}
           </SidebarSection>
         ))}
       </SidebarContent>
