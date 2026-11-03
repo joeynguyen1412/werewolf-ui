@@ -21,14 +21,14 @@ export function themeFor(seed: Seed): Theme {
   const key = seedKey(seed)
   let theme = cache.get(key)
   if (!theme) {
-    theme = resolveTheme(seed, alias) as Theme
+    theme = resolveTheme(seed, alias, { colorMode: "light" }) as Theme
     cache.set(key, theme)
     if (cache.size > 20) cache.delete(cache.keys().next().value!)
   }
   return theme
 }
 
-/** Contents of werewolf.css for this seed. With the default seed it is byte-identical to /tokens.css. */
+/** Contents of werewolf.css for this seed, light on :root like a new app. With the default seed it is byte-identical to /tokens.css. */
 export const exportCss = (seed: Seed) => themeFor(seed).tailwind
 
 const ROOT = "html:root"

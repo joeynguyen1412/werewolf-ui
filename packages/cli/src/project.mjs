@@ -9,6 +9,7 @@ import { readPlanFile } from './write-plan.mjs';
 import { resolveProjectPaths } from './paths.mjs';
 import { readProjectJson, validateConfig, registryConfig, projectError } from './project-config.mjs';
 import { compilerMappings, defaultAliases, resolveAlias } from './compiler-aliases.mjs';
+import { resolveColorMode } from './color-mode.mjs';
 import { detectPackageManager } from './package-manager.mjs';
 import { validateRegistries } from './registries.mjs';
 
@@ -155,7 +156,9 @@ export async function detectProject({ cwd = process.cwd(), overrides = {}, requi
   if (css && requireThemeImport) await attempt(() => themeImport(root, css, output));
   const aliases = merged ? await attempt(() => aliasConfig(root, merged)) : undefined;
   settle();
-  const config = { schemaVersion: 1, framework, packageManager, css, seed: merged.seed ?? 'tokens/seed.json', output, ...aliases,
+  const colorMode = await resolveColorMode({ root, css, override: overrides.colorMode, stored });
+  const config = { schemaVersion: 1, framework, packageManager, css, seed: merged.seed ?? 'tokens/seed.json', output, colorMode: colorMode.value, ...aliases,
     ...(stored?.registries !== undefined && { registries: stored.registries }) };
-  return { root, framework, packageManager, config, registries, reactVersion, tailwindVersion, paths: await resolveProjectPaths({ root, config }) };
+  return { root, framework, packageManager, config, colorMode, stored: stored ?? null, registries, reactVersion, tailwindVersion,
+    paths: await resolveProjectPaths({ root, config }) };
 }

@@ -14,7 +14,7 @@ Docs: https://werewolf-ui.dev (English and Vietnamese).
 ## How it works
 
 - **Role-based tokens.** Tokens are named for what they do (`color-text-secondary`), not how they look. There are no public numeric ramps.
-- **One seed, full theme.** Three choices in `tokens/seed.json` (accent, gray tint, radius) generate every value for dark and light mode. Dark is the default. The generator checks contrast and refuses to build a theme that fails.
+- **One seed, full theme.** Three choices in `tokens/seed.json` (accent, gray tint, radius) generate every value for dark and light mode. Both modes ship; each app picks the one on `:root` (light for a new app, the app's own mode when Werewolf joins an existing one). The generator checks contrast and refuses to build a theme that fails.
 - **Agent rules.** `init` writes a design skill (`.agents/skills/werewolf-design/SKILL.md`) and a managed block in `AGENTS.md`, plus files for your coding agent: `--agent claude,copilot,windsurf,gemini,cline,cursor,codex,jules,amp,other` or `all`. Without the flag it keeps `.cursor/rules/werewolf.mdc` and adds the agents it detects. The agent reads the rules before it writes UI. Ask your agent: "Run `npx werewolf-ui@latest init --agent <id> --yes --json` and report the written files."
 - **llms.txt.** The docs site serves `llms.txt` and a Markdown version of every page.
 - **Remote registries.** `add @<namespace>/<item>` installs from a registry in `werewolf.json`; `login` signs in to one in the browser and keeps the key outside the app.

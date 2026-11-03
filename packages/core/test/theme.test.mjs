@@ -21,7 +21,8 @@ test('theme generation returns versioned public tokens, touch overrides and actu
   const core = await createCore({ dataUrl });
   const seed = readSeed(violetPath);
   const result = core.generateTheme({ seed });
-  assert.deepEqual(Object.keys(result), ['schemaVersion', 'dataVersion', 'seed', 'modes', 'touch', 'artifacts', 'checks']);
+  assert.deepEqual(Object.keys(result), ['schemaVersion', 'dataVersion', 'seed', 'colorMode', 'modes', 'touch', 'artifacts', 'checks']);
+  assert.equal(result.colorMode, 'light');
   assert.equal(result.schemaVersion, 1);
   assert.equal(result.dataVersion, core.dataVersion);
   assert.deepEqual(result.seed, seed);
@@ -107,14 +108,16 @@ test('radius-base errors name the four presets, square to round', async () => {
 for (const [name, seedPath] of [['default', defaultPath], ['violet', violetPath]]) {
   test(`${name} stylesheet and mode JSON match the existing build byte for byte`, async t => {
     const core = await createCore({ dataUrl });
-    const out = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-theme-build-'));
-    t.after(() => fs.rm(out, { recursive: true, force: true }));
-    await build({ seedPath, out });
-    const result = core.generateTheme({ seed: readSeed(seedPath) });
-    assert.deepEqual(result.artifacts, [{ path: 'web/tailwind.css', content: await fs.readFile(path.join(out, 'web/tailwind.css'), 'utf8') }]);
-    for (const mode of ['dark', 'light']) {
-      const built = JSON.parse(await fs.readFile(path.join(out, `json/${mode}.json`), 'utf8'));
-      assert.deepEqual(result.modes[mode], built.tokens);
+    for (const colorMode of ['light', 'dark', 'system']) {
+      const out = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-theme-build-'));
+      t.after(() => fs.rm(out, { recursive: true, force: true }));
+      await build({ seedPath, out, colorMode });
+      const result = core.generateTheme({ seed: readSeed(seedPath), colorMode });
+      assert.deepEqual(result.artifacts, [{ path: 'web/tailwind.css', content: await fs.readFile(path.join(out, 'web/tailwind.css'), 'utf8') }], colorMode);
+      for (const mode of ['dark', 'light']) {
+        const built = JSON.parse(await fs.readFile(path.join(out, `json/${mode}.json`), 'utf8'));
+        assert.deepEqual(result.modes[mode], built.tokens);
+      }
     }
   });
 }

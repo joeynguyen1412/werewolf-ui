@@ -14,13 +14,15 @@ import { login, logout } from './commands/login.mjs';
 import { checkCancellation } from '../../core/src/project-files.mjs';
 import { writeOutput } from './output.mjs';
 import { AGENT_IDS, parseAgentIds } from './rules.mjs';
+import { COLOR_MODES } from './color-mode.mjs';
 
 // Entry format: usage line, indented usage continuations, description lines.
 const COMMAND_HELP = {
   init: [
     'npx werewolf-ui init [--cwd <path>] [--css <path>] [--seed <path>] [--output <path>]',
-    '  [--package-manager npm|pnpm|yarn|bun] [--agent <id,...|all>] [--overwrite <managed-path>] [--yes] [--json]',
+    '  [--package-manager npm|pnpm|yarn|bun] [--agent <id,...|all>] [--color-mode light|dark|system] [--overwrite <managed-path>] [--yes] [--json]',
     'Init creates tokens and agent rules. Edited files conflict; --yes does not overwrite them.',
+    'Both light and dark tokens are installed. Without --color-mode, an existing app keeps the mode it shows today and a new app starts light.',
     `Agents: ${AGENT_IDS.join(', ')}. Without --agent, init keeps cursor and adds agents detected from the environment and project files.`,
   ],
   add: [
@@ -39,7 +41,7 @@ const COMMAND_HELP = {
     'Logout removes the saved key and asks the registry to revoke it.',
   ],
   theme: [
-    'npx werewolf-ui theme [--accent <hex>] [--gray-tint <0..1>] [--radius-base <preset|px>]',
+    'npx werewolf-ui theme [--accent <hex>] [--gray-tint <0..1>] [--radius-base <preset|px>] [--color-mode light|dark|system]',
     '  [--cwd <path>] [--overwrite <generated-path>] [--yes] [--json]',
     'Theme preserves omitted choices and seed metadata. Edited CSS requires explicit overwrite.',
   ],
@@ -84,7 +86,7 @@ const HELP = [
   ...COMMON_HELP,
 ].join('\n');
 const commandHelp = command => [...formatHelp(COMMAND_HELP[command], 'Usage: '), ...COMMON_HELP].join('\n');
-const OPTIONS = { '--cwd': 'cwd', '--css': 'css', '--seed': 'seed', '--output': 'output', '--package-manager': 'packageManager', '--agent': 'agent' };
+const OPTIONS = { '--cwd': 'cwd', '--css': 'css', '--seed': 'seed', '--output': 'output', '--package-manager': 'packageManager', '--agent': 'agent', '--color-mode': 'colorMode' };
 
 const THEME_OPTIONS = { '--accent': 'accent', '--gray-tint': 'gray-tint', '--radius-base': 'radius-base' };
 const argumentError = message => new WerewolfError('WW_ARGUMENT', message, { exitCode: 2 });
@@ -142,7 +144,7 @@ function parseArguments(argv) {
     }
     if (command === 'add' && !flag.startsWith('-')) { options.names.push(flag); continue; }
     if (command === 'add' && !['--cwd', '--package-manager', '--overwrite'].includes(flag)) throw argumentError(`Unknown add option: ${flag}. ${help}`);
-    if (command === 'theme' && !['--cwd', '--overwrite', ...Object.keys(THEME_OPTIONS)].includes(flag)) throw argumentError(`Unknown theme option: ${flag}. ${help}`);
+    if (command === 'theme' && !['--cwd', '--overwrite', '--color-mode', ...Object.keys(THEME_OPTIONS)].includes(flag)) throw argumentError(`Unknown theme option: ${flag}. ${help}`);
     if (!Object.hasOwn(OPTIONS, flag) && !(command === 'theme' && Object.hasOwn(THEME_OPTIONS, flag)) && flag !== '--overwrite') throw argumentError(`Unknown ${command} option: ${flag}. ${help}`);
     const value = args[++index];
     if (flag === '--agent' && command !== 'init') throw argumentError(`Unknown ${command} option: ${flag}. ${help}`);
@@ -151,13 +153,18 @@ function parseArguments(argv) {
     if (flag === '--overwrite') options.overwrite.push(value);
     else if (flag === '--agent') (options.agent ??= []).push(value);
     else if (flag === '--cwd') options.cwd = value;
+    else if (flag === '--color-mode') {
+      if (!COLOR_MODES.includes(value)) throw argumentError(`--color-mode must be ${COLOR_MODES.join(', ')}.`);
+      if (command === 'theme') options.colorMode = value;
+      else options.overrides.colorMode = value;
+    }
     else if (command === 'theme') options.choices[THEME_OPTIONS[flag]] = flag === '--gray-tint' ? (value.trim() ? Number(value) : NaN) : value;
     else options.overrides[OPTIONS[flag]] = value;
   }
   if (options.agent) options.agent = parseAgentIds(options.agent);
   if (command === 'check' && !options.paths.length) throw argumentError('Choose one or more pages: npx werewolf-ui check http://localhost:3000/.');
   if (command === 'add' && !options.names.length) throw argumentError('Choose one or more components: npx werewolf-ui add button input.');
-  if (command === 'theme' && !Object.keys(options.choices).length) throw argumentError('Choose at least one theme option: npx werewolf-ui theme --accent "<hex>".');
+  if (command === 'theme' && !Object.keys(options.choices).length && options.colorMode === undefined) throw argumentError('Choose at least one theme option: npx werewolf-ui theme --accent "<hex>" or --color-mode light|dark|system.');
   return options;
 }
 
@@ -198,7 +205,7 @@ async function dispatch(options, io) {
   if (options.command === 'tokens build') return tokensBuild({ project, core, platform: options.platform, out: options.out, overwrite: options.overwrite }, io);
   if (options.command === 'lint') return lint({ project, core, paths: options.paths, fix: options.fix }, io);
   if (options.command === 'add') return add({ project, core, names: options.names, overwrite: options.overwrite }, io);
-  if (options.command === 'theme') return theme({ project, core, choices: options.choices, overwrite: options.overwrite }, io);
+  if (options.command === 'theme') return theme({ project, core, choices: options.choices, colorMode: options.colorMode, overwrite: options.overwrite }, io);
   return init({ project, core, overwrite: options.overwrite, agent: options.agent, env: io.env ?? process.env });
 }
 

@@ -23,7 +23,7 @@ How to read values in this file:
 
 Minimal and modern.
 
-- **Dark by default.** Dark page is near black (`#0a0a0a` at gray-tint 0; OKLCH L 0.145). Light page is white.
+- **Dark-first here, the app's choice elsewhere.** This site is dark first; each app picks light, dark or system for `:root` and gets both modes. Dark page is near black (`#0a0a0a` at gray-tint 0; OKLCH L 0.145). Light page is white.
 - **Monochrome base.** Greys carry the interface. `gray-tint` can add a little of the accent hue to the greys (0 = pure neutral).
 - **Single restrained accent.** For primary actions, selection, links and focus. Not for decoration or large fills.
 - **1px borders** (`border-width`) define structure. Prefer a border over a shadow.

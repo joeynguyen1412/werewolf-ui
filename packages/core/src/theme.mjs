@@ -1,8 +1,14 @@
 import { aliasForChart, resolveTheme } from '@werewolf-ui/tokens/resolve';
 import { RADIUS_PRESET_NAMES } from '@werewolf-ui/tokens/radius';
+import { COLOR_MODES } from '@werewolf-ui/tokens/color-mode';
 import { WerewolfError } from './errors.mjs';
 
-export { RADIUS_PRESET_NAMES };
+export { RADIUS_PRESET_NAMES, COLOR_MODES };
+
+export function validateColorMode(colorMode) {
+  if (COLOR_MODES.includes(colorMode)) return colorMode;
+  throw new WerewolfError('WW_ARGUMENT', `colorMode must be ${COLOR_MODES.join(', ')}.`, { exitCode: 2, details: { field: 'colorMode', shape: COLOR_MODES } });
+}
 
 const SHAPES = {
   seed: 'a plain object with only accent, gray-tint and radius-base choices',
@@ -48,13 +54,15 @@ export function validateSeed(seed, defaults) {
 
 export function createThemeGenerator({ dataVersion, tokens }) {
   const defaults = Object.fromEntries(Object.entries(tokens.seed.seed).map(([field, token]) => [field, token.$value]));
-  return function generateTheme({ seed }) {
+  return function generateTheme({ seed, colorMode = 'light' }) {
     const validated = validateSeed(seed, defaults);
-    const { dark, light, touch, tailwind, checks } = resolveTheme(validated, aliasForChart(tokens.alias, tokens.chart.order));
+    validateColorMode(colorMode);
+    const { dark, light, touch, tailwind, checks } = resolveTheme(validated, aliasForChart(tokens.alias, tokens.chart.order), { colorMode });
     return {
       schemaVersion: 1,
       dataVersion,
       seed: validated,
+      colorMode,
       modes: { dark, light },
       touch,
       artifacts: [{ path: 'web/tailwind.css', content: tailwind }],

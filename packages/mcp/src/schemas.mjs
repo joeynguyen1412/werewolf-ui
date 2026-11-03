@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { RULE_CODES } from '../../core/src/lint/rules.mjs';
-import { RADIUS_PRESET_NAMES } from '../../core/src/theme.mjs';
+import { COLOR_MODES, RADIUS_PRESET_NAMES } from '../../core/src/theme.mjs';
 import { FINDINGS } from '../../cli/src/render-check.mjs';
 
 const nonempty = z.string().min(1).regex(/\S/, 'Must contain non-whitespace text.');
@@ -20,7 +20,7 @@ export const inputSchemas = Object.freeze({
   list_components: z.strictObject({ category: nonempty.optional(), status: status.optional(), ...pagination }),
   search: z.strictObject({ query: nonempty.max(500), kind: z.enum(['all', 'component', 'token', 'rule']).optional(), ...pagination }),
   get_component: z.strictObject({ name: nonempty }),
-  generate_theme: z.strictObject({ seed }),
+  generate_theme: z.strictObject({ seed, colorMode: z.enum(COLOR_MODES).optional() }),
   lint: z.strictObject({ files: z.array(sourceFile).max(500).optional(), paths: z.array(nonempty).min(1).max(500).optional(),
     rules: z.array(z.enum(RULE_CODES)).optional() }).superRefine((value, ctx) => {
     if ((value.files === undefined) === (value.paths === undefined)) ctx.addIssue({ code: 'custom', message: 'Supply exactly one of files or paths.' });
@@ -53,7 +53,7 @@ const dataSchemas = {
   search: page(searchRecord),
   get_component: summary.extend({ files: z.array(file), rules: z.string(), dataVersion: version, installCommand: nonempty,
     destinations: z.array(z.strictObject({ sourcePath: nonempty, target: nonempty })) }),
-  generate_theme: z.strictObject({ schemaVersion: z.literal(1), dataVersion: version, seed,
+  generate_theme: z.strictObject({ schemaVersion: z.literal(1), dataVersion: version, seed, colorMode: z.enum(COLOR_MODES),
     modes: z.strictObject({ dark: tokenMap, light: tokenMap }), touch: tokenMap,
     artifacts: z.array(z.strictObject({ path: nonempty, content: z.string() })),
     checks: z.array(z.object({ mode: z.enum(['dark', 'light']), token: nonempty, on: nonempty,

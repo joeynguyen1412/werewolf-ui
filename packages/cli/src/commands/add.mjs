@@ -27,7 +27,7 @@ async function initializationFiles(project, core) {
   }
   const outputBefore = await readPlanFile(root, config.output);
   const output = outputBefore === null
-    ? { path: config.output, before: null, after: Buffer.from(core.generateTheme({ seed: seedChoices(seedBefore) }).artifacts.find(file => file.path === 'web/tailwind.css').content), ownership: 'generated' }
+    ? { path: config.output, before: null, after: Buffer.from(core.generateTheme({ seed: seedChoices(seedBefore), colorMode: config.colorMode }).artifacts.find(file => file.path === 'web/tailwind.css').content), ownership: 'generated' }
     : guard(config.output, outputBefore);
   return { ledger, output, guards: [guard('werewolf.json', configBefore), guard(config.seed, seedBefore), guard(config.css, cssBefore)] };
 }

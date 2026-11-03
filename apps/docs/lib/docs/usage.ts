@@ -90,7 +90,7 @@ const en = {
   },
   modes: {
     title: "Dark and light mode",
-    text: "Dark is the default. Set `data-theme=\"light\"` on `<html>` for a light page, or on any element for one region. Tokens switch on their own, so never write `dark:` variants.",
+    text: "Both modes are installed, and `:root` takes your app's color mode (`colorMode` in `werewolf.json`). Set `data-theme=\"light\"` or `data-theme=\"dark\"` on `<html>` for the whole page, or on any element for one region. Tokens switch on their own, so never write `dark:` variants.",
   },
   merge: {
     title: "Add classes to a component",
@@ -151,7 +151,7 @@ const vi: typeof en = {
   },
   modes: {
     title: "Chế độ tối và sáng",
-    text: "Mặc định là tối. Đặt `data-theme=\"light\"` trên `<html>` cho cả trang sáng, hoặc trên một phần tử cho một vùng. Token tự đổi theo, nên không bao giờ viết biến thể `dark:`.",
+    text: "Cả hai chế độ đều được cài, và `:root` theo chế độ màu của app (`colorMode` trong `werewolf.json`). Đặt `data-theme=\"light\"` hoặc `data-theme=\"dark\"` trên `<html>` cho cả trang, hoặc trên một phần tử cho một vùng. Token tự đổi theo, nên không bao giờ viết biến thể `dark:`.",
   },
   merge: {
     title: "Thêm class cho component",

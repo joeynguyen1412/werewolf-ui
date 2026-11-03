@@ -12,3 +12,11 @@ test('generate_theme accepts every radius preset and rejects unknown names', () 
     assert.equal(inputSchemas.generate_theme.safeParse({ seed: { 'radius-base': value } }).success, false, value);
   }
 });
+
+test('generate_theme takes an optional color mode: light, dark or system', () => {
+  for (const colorMode of ['light', 'dark', 'system']) {
+    assert.equal(inputSchemas.generate_theme.safeParse({ seed: {}, colorMode }).success, true, colorMode);
+  }
+  assert.equal(inputSchemas.generate_theme.safeParse({ seed: {} }).success, true);
+  assert.equal(inputSchemas.generate_theme.safeParse({ seed: {}, colorMode: 'auto' }).success, false);
+});

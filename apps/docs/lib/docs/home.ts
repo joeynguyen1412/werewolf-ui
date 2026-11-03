@@ -193,7 +193,7 @@ const copy: Translated<HomeCopy> = {
       text: "Werewolf can join an app that already ships, but it changes how the app looks. You choose how far to go. The guide lists every risk and how to fix it.",
       items: [
         "Tailwind's default colors, radius and shadows stop working until you bridge or replace them.",
-        "The page takes Werewolf's dark theme, font and base styles.",
+        "The page takes Werewolf's font and base styles; the color mode follows your app.",
         "Components with the same name are kept until you choose to replace them.",
       ],
       cta: "Read the migration guide",
@@ -439,7 +439,7 @@ const copy: Translated<HomeCopy> = {
       text: "Werewolf vào được app đang chạy, nhưng sẽ đổi giao diện của app. Chuyển tới đâu là do bạn chọn. Hướng dẫn liệt kê mọi rủi ro và cách sửa.",
       items: [
         "Màu, bo góc và bóng mặc định của Tailwind ngừng tác dụng cho tới khi bạn nối hoặc thay chúng.",
-        "Trang nhận theme tối, font và style nền của Werewolf.",
+        "Trang nhận font và style nền của Werewolf; chế độ màu theo app của bạn.",
         "Component trùng tên được giữ nguyên cho tới khi bạn chọn thay.",
       ],
       cta: "Đọc hướng dẫn chuyển app",

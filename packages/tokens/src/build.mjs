@@ -21,13 +21,14 @@ export function readSeed(seedPath) {
   return seed;
 }
 
-export async function build({ seedPath = path.join(ROOT, 'tokens/seed.json'), out = path.join(ROOT, 'dist/tokens') } = {}) {
+export async function build({ seedPath = path.join(ROOT, 'tokens/seed.json'), out = path.join(ROOT, 'dist/tokens'), colorMode = 'dark' } = {}) {
   await writeTokens({
     seed: readSeed(seedPath),
     alias: read(path.join(ROOT, 'tokens/alias.json')),
     chart: read(path.join(ROOT, 'tokens/chart-palette.json')).order,
     out,
     platforms: ['web', 'ios', 'android'],
+    colorMode,
   });
   return out;
 }

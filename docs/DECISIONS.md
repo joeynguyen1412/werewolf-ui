@@ -1769,3 +1769,14 @@ Joey ran `npx werewolf-ui@latest init` (0.1.0-alpha.4) in an existing app and hi
 - `publish.yml` stages with `--tag beta` instead of `--tag alpha`. The `latest` handling is unchanged: the workflow never sets `latest`, so after the stage is approved `latest` and `alpha` stay on `0.1.0-alpha.4` and only `beta` points to the new version. Moving `latest` (`npm dist-tag add werewolf-ui@0.1.0-beta.0 latest`) stays Joey's call. The stage-only trusted publisher has only been shown to accept `--tag alpha`; the first real stage shows whether it accepts `beta`.
 - The docs site, `README.md` and `docs/mcp.md` keep naming `0.1.0-alpha.4` until beta.0 is on npm, then move in a docs follow-up, as with alpha.4.
 - Joey asked for a ready PR, not a draft. The Chief of Staff reviews and Joey merges; after the merge and the publish, a later entry marks this one merged and published (checked with `gh pr view` and `npm view werewolf-ui dist-tags`), as with the status labels of 2026-11-03.
+
+## 2026-11-03: user projects choose their color mode; Werewolf stays dark-first only here (Joey decided; pending review)
+
+Joey: dark first is the niche choice, so user projects should not get it by default. Migrating an existing app is more common than starting a new one, so an existing app keeps its own theme.
+
+- Init always installs both light and dark tokens. `colorMode` in `werewolf.json` (`light`, `dark` or `system`) only decides which mode sits on `:root`. `system` puts light on `:root` and dark under `@media (prefers-color-scheme: dark)` unless the root sets `data-theme="light"`. `data-theme` switches any subtree in every mode.
+- Without `--color-mode`, init reads the mode the app shows today, strongest signal first: a class or `data-theme` on `<html>` or a theme provider's `forcedTheme`; then `defaultTheme`, `<meta name="color-scheme">` or `color-scheme` on `:root`/`html`; then a `prefers-color-scheme` media query or `enableSystem` (system). With no signal a new app starts light. `--json` and a hint name the file and line that decided.
+- A `werewolf.json` written before color modes has no `colorMode` and keeps dark, so nothing changes on a re-run. `theme --color-mode` (or `init --color-mode` once) records the choice.
+- The registry `tokens` item, `/tokens.css` and the Theme panel download put light on `:root`, like a new app. MCP `generate_theme` takes an optional `colorMode` (default light).
+- This repository, its docs site and `npm run build:tokens` stay dark (`colorMode` dark), so the approved dark foundation bytes only change in the stylesheet header, which now names the mode instead of saying "Dark is the default".
+- Open: a fresh Next.js scaffold has a `prefers-color-scheme` media query, so init reads it as `system`, not light.
