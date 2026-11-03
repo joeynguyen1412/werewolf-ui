@@ -378,6 +378,49 @@ describe("Sidebar in the browser", () => {
     expect(document.activeElement).toBe(mobile)
   })
 
+  test("without a brand the mobile Sheet puts its close button in a row above the content, and it closes the Sheet", async () => {
+    stubViewport(false)
+    await act(async () => root.render(<Nav />))
+    const mobile = container.querySelector('[aria-label="Toggle sidebar"]') as HTMLButtonElement
+    await act(async () => { mobile.focus(); mobile.click() })
+    const sheet = document.querySelector('[data-slot="sheet-content"]')!
+    expect(sheet.querySelector('[data-slot="sheet-close-button"]')).toBeNull()
+    const header = sheet.querySelector('[data-slot="sidebar-sheet-header"]')!
+    const content = sheet.querySelector('[data-slot="sidebar-content"]')!
+    // The header row comes before the content, so nothing in the content can sit under the button.
+    expect(header.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const close = header.querySelector<HTMLButtonElement>('[aria-label="Close sidebar"]')!
+    await act(async () => close.click())
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 10)))
+    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull()
+    expect(document.activeElement).toBe(mobile)
+  })
+
+  test("sheetTitle names the mobile Sheet and shows beside its close button", async () => {
+    stubViewport(false)
+    await act(async () =>
+      root.render(
+        <SidebarProvider>
+          <SidebarTrigger />
+          <Sidebar sheetTitle="Components">
+            <SidebarContent>
+              <SidebarSection label="Forms">
+                <SidebarItem href="/components/input">Input</SidebarItem>
+              </SidebarSection>
+            </SidebarContent>
+          </Sidebar>
+        </SidebarProvider>
+      )
+    )
+    const mobile = container.querySelector('[aria-label="Toggle sidebar"]') as HTMLButtonElement
+    await act(async () => mobile.click())
+    const sheet = document.querySelector('[data-slot="sheet-content"]')!
+    const header = sheet.querySelector('[data-slot="sidebar-sheet-header"]')!
+    expect(header.querySelector('[data-slot="sidebar-sheet-title"]')?.textContent).toBe("Components")
+    expect(header.querySelector('[aria-label="Close sidebar"]')).not.toBeNull()
+    expect(sheet.querySelector('[data-slot="sheet-title"]')?.textContent).toBe("Components")
+  })
+
   test("using an item in the mobile Sheet closes it, also for a router link that prevents the default", async () => {
     stubViewport(false)
     await act(async () =>
