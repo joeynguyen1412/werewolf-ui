@@ -1779,4 +1779,4 @@ Joey: dark first is the niche choice, so user projects should not get it by defa
 - A `werewolf.json` written before color modes has no `colorMode` and keeps dark, so nothing changes on a re-run. `theme --color-mode` (or `init --color-mode` once) records the choice.
 - The registry `tokens` item, `/tokens.css` and the Theme panel download put light on `:root`, like a new app. MCP `generate_theme` takes an optional `colorMode` (default light).
 - This repository, its docs site and `npm run build:tokens` stay dark (`colorMode` dark), so the approved dark foundation bytes only change in the stylesheet header, which now names the mode instead of saying "Dark is the default".
-- Open: a fresh Next.js scaffold has a `prefers-color-scheme` media query, so init reads it as `system`, not light.
+- A fresh Next.js scaffold has a `prefers-color-scheme` media query, so init reads it as `system`. Joey: keep that; the hint names the file and line, and the agent suggests light to the user when the app is new.
