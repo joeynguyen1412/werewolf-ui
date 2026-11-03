@@ -533,7 +533,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                   <h2 id="setup" {...revealItem(0)} className="font-display text-display-2 text-pretty">
                     {copy.setup.title}
                   </h2>
-                  <div {...revealItem(1)} className="flex flex-col gap-md text-md text-text-secondary">
+                  <div {...revealItem(1)} className="flex flex-col gap-sm text-md text-text-secondary">
                     <p>{copy.prompt.lead}</p>
                     <div className="flex flex-col gap-xs text-sm">
                       <p>
@@ -543,7 +543,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                     </div>
                   </div>
                   <div {...revealItem(2)}>
-                    <CopyPrompt copy={copy.prompt} />
+                    <CopyPrompt copy={copy.prompt} migrate={{ lang, copy: copy.migrate }} />
                   </div>
                 </Reveal>
               </div>

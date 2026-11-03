@@ -70,6 +70,7 @@ export function navFor(lang: Lang, dict: Dictionary, area: "docs" | "components"
       items: [
         item(dict.nav.introduction, docsPath("introduction")),
         item(dict.nav.installation, docsPath("installation")),
+        item(dict.nav.migration, docsPath("migration")),
         item(dict.nav.designSkill, docsPath("design-skill")),
       ],
     },

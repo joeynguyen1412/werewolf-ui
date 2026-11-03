@@ -1,18 +1,30 @@
 "use client"
 
 import * as React from "react"
-import { IconCheck, IconCopy } from "@tabler/icons-react"
+import Link from "next/link"
+import { IconArrowRight, IconCheck, IconCopy } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Logo } from "@/registry/werewolf/ui/logo"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
 import { AGENTS, promptFor, type AgentId, type HomeCopy } from "@/lib/docs/home"
 import { toastCopied, toastCopyFailed } from "@/lib/action-toasts"
+import { localePath, type Lang } from "@/lib/i18n"
 
 type CopyStatus = "idle" | "copied" | "failed"
 
-export function CopyPrompt({ copy }: { copy: HomeCopy["prompt"] }) {
+const CARD =
+  "relative flex w-full flex-col gap-md rounded-container border border-border bg-background-surface p-lg text-start shadow-med"
+
+export function CopyPrompt({
+  copy,
+  migrate,
+}: {
+  copy: HomeCopy["prompt"]
+  migrate?: { lang: Lang; copy: HomeCopy["migrate"] }
+}) {
   const [agent, setAgent] = React.useState<AgentId>("cursor")
   const [status, setStatus] = React.useState<CopyStatus>("idle")
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -49,12 +61,9 @@ export function CopyPrompt({ copy }: { copy: HomeCopy["prompt"] }) {
 
   const copied = status === "copied"
 
-  return (
-    <div
-      data-slot="copy-prompt"
-      className="relative flex w-full flex-col gap-md rounded-container border border-border bg-background-surface p-lg text-start shadow-med"
-    >
-      <p id={leadId} className="text-sm text-text-secondary">
+  const picker = (
+    <>
+      <p id={leadId} className={cn("text-sm text-text-secondary", migrate && "sr-only")}>
         {copy.agentsLabel}
       </p>
       <ToggleGroup
@@ -86,6 +95,41 @@ export function CopyPrompt({ copy }: { copy: HomeCopy["prompt"] }) {
       <span role="status" className={cn(status === "failed" ? "text-sm text-text-secondary" : "sr-only")}>
         {copied ? copy.copied : status === "failed" ? copy.copyFailed : ""}
       </span>
-    </div>
+    </>
+  )
+
+  if (!migrate)
+    return (
+      <div data-slot="copy-prompt" className={CARD}>
+        {picker}
+      </div>
+    )
+
+  return (
+    <Tabs data-slot="copy-prompt" defaultValue="new" className={cn(CARD, "gap-sm")}>
+      <TabsList variant="segmented" size="sm" aria-label={migrate.copy.label}>
+        <TabsTrigger value="new">{migrate.copy.newApp}</TabsTrigger>
+        <TabsTrigger value="existing">{migrate.copy.existingApp}</TabsTrigger>
+      </TabsList>
+      <TabsContent value="new" className="flex flex-col gap-md">
+        {picker}
+      </TabsContent>
+      <TabsContent value="existing" data-slot="migrate-panel" className="flex flex-col gap-md text-sm text-text-secondary">
+        <p>{migrate.copy.text}</p>
+        <ul className="flex list-disc flex-col gap-xs ps-lg">
+          {migrate.copy.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+        <div className="flex justify-end">
+          <Button asChild variant="secondary" size="md">
+            <Link href={localePath(migrate.lang, "/docs/migration")}>
+              {migrate.copy.cta}
+              <IconArrowRight size={16} aria-hidden />
+            </Link>
+          </Button>
+        </div>
+      </TabsContent>
+    </Tabs>
   )
 }

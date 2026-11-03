@@ -1682,3 +1682,13 @@ Assigned task: several toasts at once should overlap in a stack and spread out o
 ## 2026-10-31: the pinned homepage scene passes under the header
 
 Joey saw the header look different over the hero than lower down. The pinned stage clipped its content at the header's bottom edge, so nothing in the hero ever went under the header glass and the fade showed only the empty page, ending in a hard line. The stage now clips with `clip-path` opened upward by the header's height, so the hero scrolls under the header and blurs like the rest of the page.
+
+## 2026-11-03: init requirements on the homepage, a migration guide, and no dark-default rule in user projects (Joey asked; pending review)
+
+Joey ran `npx werewolf-ui@latest init` (0.1.0-alpha.4) in an existing app and hit the requirements one error at a time.
+
+- The homepage "Set it up" section states what init needs: Node.js 20+, React 19, Tailwind CSS v4, an import alias in `tsconfig.json` and a lockfile, with a link to the full list on Installation. The Installation requirements now match `detectProject` and the CSS import check.
+- The setup card has two tabs, New app and Existing app. Existing app names the three biggest risks and links to a new page, Migrate an existing app (`/docs/migration`, after Installation). Joey: how far and how fast to migrate is the user's decision, so the guide lists every risk with its symptom and fix, three paths (switch at once, screen by screen, try it first), a prompt that has the agent plan and wait for the user's choice, and how to undo.
+- The fixes in the guide were checked in a scratch app with the packed CLI: after init, Tailwind's default color, font, font-weight, text, radius, shadow, easing, blur and opacity values produce no CSS; an `@theme inline` block after the Werewolf import brings old names back as Werewolf tokens, or copied default values keep the old look; lint lists each affected class as `WW_CLASS_REMOVED` and `--fix` changes none of them; `aliases` and `directories` in `werewolf.json` can point `add` at separate folders (`@/components/werewolf/ui`, `@/lib/werewolf`) with no conflict against existing components.
+- "Dark is the default theme." is a rule for this repository. It no longer goes into the `AGENTS.md` block or the pointer rule files that init writes into user projects.
+- Not done (open): init still reports one missing requirement per run; a check that lists all of them at once, and a way to add Werewolf without clearing Tailwind's default theme, are follow-ups.

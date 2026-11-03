@@ -117,7 +117,7 @@ const invisible = (el: HTMLElement, root: HTMLElement) => {
 }
 const tabOrder = (root: HTMLElement, hidden: string) =>
   [...root.querySelectorAll<HTMLElement>(FOCUSABLE)]
-    .filter((el) => el.tabIndex >= 0 && !el.closest("[inert]") && !el.closest(hidden) && !invisible(el, root))
+    .filter((el) => el.tabIndex >= 0 && !el.closest("[inert], [hidden]") && !el.closest(hidden) && !invisible(el, root))
     .filter((el, _, all) => !all.some((other) => other !== el && el.contains(other)))
     .map((el) => el.querySelector<HTMLElement>('[aria-checked="true"]') ?? el)
     .map((el) => el.getAttribute("aria-label") ?? el.textContent!.trim())
@@ -188,11 +188,11 @@ describe("pinned scene", () => {
     return root
   }
 
-  test("Tab goes from the hero to the setup requirements, the prompt and the slider, as in the plain sections", async () => {
+  test("Tab goes from the hero to the setup requirements, the app tabs, the prompt and the slider, as in the plain sections", async () => {
     mockLayout()
     const copy = homeCopy("en")
-    const expected = [copy.requirements.link, "Cursor", copy.prompt.copy, copy.intro.slider]
-    const next = (order: string[]) => order.slice(order.indexOf("Browse components") + 1, order.indexOf("Browse components") + 5)
+    const expected = [copy.requirements.link, copy.migrate.label, "Cursor", copy.prompt.copy, copy.intro.slider]
+    const next = (order: string[]) => order.slice(order.indexOf("Browse components") + 1, order.indexOf("Browse components") + 6)
 
     const root = await mount()
     // Pinned, the plain comparison is display: none.
@@ -208,13 +208,13 @@ describe("pinned scene", () => {
     await act(async () => plain.unmount())
   })
 
-  test("Shift+Tab from the slider goes back through the prompt, the agent toggle and the setup requirements to the hero", async () => {
+  test("Shift+Tab from the slider goes back through the prompt, the agent toggle, the app tabs and the setup requirements to the hero", async () => {
     mockLayout()
     const copy = homeCopy("en")
-    const expected = [copy.prompt.copy, "Cursor", copy.requirements.link, "Browse components"]
+    const expected = [copy.prompt.copy, "Cursor", copy.migrate.label, copy.requirements.link, "Browse components"]
     const back = (order: string[]) => {
       const at = order.indexOf(copy.intro.slider)
-      return order.slice(Math.max(0, at - 4), at).reverse()
+      return order.slice(Math.max(0, at - 5), at).reverse()
     }
 
     const root = await mount()

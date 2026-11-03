@@ -71,6 +71,7 @@ export type HomeCopy = {
   setup: { title: string }
   /** Items may hold `code` spans. */
   requirements: { title: string; summary: string; items: string[]; link: string }
+  migrate: { label: string; newApp: string; existingApp: string; text: string; items: string[]; cta: string }
   prompt: {
     lead: string
     agentsLabel: string
@@ -167,6 +168,18 @@ const copy: Translated<HomeCopy> = {
         "Run it in the app folder, not a workspace root, or pass `--cwd <app>`",
       ],
       link: "All requirements",
+    },
+    migrate: {
+      label: "Your app",
+      newApp: "New app",
+      existingApp: "Existing app",
+      text: "Werewolf can join an app that already ships, but it changes how the app looks. You choose how far to go. The guide lists every risk and how to fix it.",
+      items: [
+        "Tailwind's default colors, radius and shadows stop working until you bridge or replace them.",
+        "The page takes Werewolf's dark theme, font and base styles.",
+        "Components with the same name are kept until you choose to replace them.",
+      ],
+      cta: "Read the migration guide",
     },
     prompt: {
       lead: "Paste this into your coding agent. It sets everything up.",
@@ -379,6 +392,18 @@ const copy: Translated<HomeCopy> = {
       ],
       link: "Xem đủ yêu cầu",
     },
+    migrate: {
+      label: "App của bạn",
+      newApp: "App mới",
+      existingApp: "App có sẵn",
+      text: "Werewolf vào được app đang chạy, nhưng sẽ đổi giao diện của app. Chuyển tới đâu là do bạn chọn. Hướng dẫn liệt kê mọi rủi ro và cách sửa.",
+      items: [
+        "Màu, bo góc và bóng mặc định của Tailwind ngừng tác dụng cho tới khi bạn nối hoặc thay chúng.",
+        "Trang nhận theme tối, font và style nền của Werewolf.",
+        "Component trùng tên được giữ nguyên cho tới khi bạn chọn thay.",
+      ],
+      cta: "Đọc hướng dẫn chuyển app",
+    },
     prompt: {
       lead: "Dán đoạn này vào AI agent bạn đang dùng. Nó tự cài phần còn lại.",
       agentsLabel: "AI agent của bạn",
@@ -586,6 +611,15 @@ export function homeDoc(lang: Lang, labels: { getStarted: string }): Doc {
           { type: "p", text: c.requirements.title },
           { type: "list", items: c.requirements.items },
           { type: "p", text: `[${c.requirements.link}](/docs/installation)` },
+        ],
+      },
+      {
+        id: "existing-app",
+        title: c.migrate.existingApp,
+        blocks: [
+          { type: "p", text: c.migrate.text },
+          { type: "list", items: c.migrate.items },
+          { type: "p", text: `[${c.migrate.cta}](/docs/migration)` },
         ],
       },
       {

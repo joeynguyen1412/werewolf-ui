@@ -5,6 +5,7 @@ import { agentsDoc } from "./agents"
 import { changelogDoc } from "./changelog"
 import { cliDoc } from "./cli"
 import { iconographyDoc } from "./iconography"
+import { migrationDoc } from "./migration"
 import { installationDoc } from "./installation"
 import { introductionDoc } from "./introduction"
 import { designSkillDoc, skillFor } from "./skill"
@@ -18,6 +19,7 @@ import type { Doc } from "./types"
 export const DOC_SLUGS = [
   "introduction",
   "installation",
+  "migration",
   "design-skill",
   "usage",
   "theming",
@@ -53,6 +55,8 @@ export function loadDoc(slug: DocSlug, lang: Lang): Doc {
       return changelogDoc(lang)
     case "installation":
       return installationDoc(lang)
+    case "migration":
+      return migrationDoc(lang)
     case "design-skill":
       return designSkillDoc(lang)
     case "typography":

@@ -120,13 +120,13 @@ describe("every written docs page exists in both languages", () => {
     const nav = (lang: "en" | "vi") => {
       const n = getDictionary(lang).nav
       return [
-        n.introduction, n.installation, n.designSkill, n.usage, n.theming, n.agents, n.accessibility,
+        n.introduction, n.installation, n.migration, n.designSkill, n.usage, n.theming, n.agents, n.accessibility,
         n.typography, n.iconography, n.cli, n.troubleshooting, n.changelog,
       ]
     }
     for (const lang of locales) expect(names(lang)).toEqual(nav(lang))
-    expect(names("en").slice(0, 3)).toEqual(["Introduction", "Installation", "Design skill"])
-    expect(names("vi").slice(0, 3)).toEqual(["Giới thiệu", "Cài đặt", "Design skill"])
+    expect(names("en").slice(0, 4)).toEqual(["Introduction", "Installation", "Migrate an existing app", "Design skill"])
+    expect(names("vi").slice(0, 4)).toEqual(["Giới thiệu", "Cài đặt", "Chuyển app có sẵn", "Design skill"])
   })
 
   test("every docs page in the sidebar has a route and a sitemap entry", () => {
