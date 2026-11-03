@@ -25,7 +25,8 @@
     "value": "Đặt trên SidebarProvider cho lựa chọn controlled, đi cùng onValueChange. Đặt trên SidebarItem để nhận diện đích đó. Kích hoạt item enabled thì cập nhật lựa chọn; href vẫn không bắt buộc.",
     "defaultValue": "Đặt trên SidebarProvider. Value của item được chọn lúc đầu khi lựa chọn uncontrolled.",
     "onValueChange": "Đặt trên SidebarProvider. Được gọi một lần khi item enabled yêu cầu một value selected khác.",
-    "inset": "Đặt trên Sidebar. Đặt cột lên nền page, không có cạnh nhìn thấy, cho bố cục app trong đó SidebarInset chứa nội dung trang. Độc lập với variant."
+    "inset": "Đặt trên Sidebar. Đặt cột lên nền page, không có cạnh nhìn thấy, cho bố cục app trong đó SidebarInset chứa nội dung trang. Độc lập với variant.",
+    "sheetTitle": "Đặt trên Sidebar. Tên của Sheet dưới md. Khi không có SidebarBrand, tên này còn hiện cạnh nút đóng của Sheet, để người đọc biết menu nào đang mở."
   },
   "slots": {
     "header": "SidebarHeader phía trên nội dung cuộn.",

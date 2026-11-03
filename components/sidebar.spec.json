@@ -169,6 +169,11 @@
       "type": "boolean",
       "default": false,
       "description": "Set on Sidebar. Puts the column on the page canvas with no visible edge, for an app layout where SidebarInset holds the page content. Independent of variant."
+    },
+    "sheetTitle": {
+      "type": "string",
+      "default": "Sidebar",
+      "description": "Set on Sidebar. Names the Sheet below md. Without a SidebarBrand it also shows beside the Sheet's close button, so the reader knows which menu is open."
     }
   },
   "slots": {

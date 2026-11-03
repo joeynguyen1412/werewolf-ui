@@ -18,6 +18,7 @@ export default async function ComponentsLayout({ children, params }: { children:
       nav={navFor(lang, dict, "components")}
       label={dict.library.groupsNav}
       menuLabel={dict.library.menu}
+      sheetTitle={dict.header.components}
       footer={<PrefsRow lang={lang} dict={dict} />}
       overview={{ title: dict.library.allComponents, href: index, icon: <IconLayoutGrid size={20} aria-hidden /> }}
       barePaths={[index]}

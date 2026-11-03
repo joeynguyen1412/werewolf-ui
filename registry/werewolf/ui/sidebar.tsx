@@ -200,6 +200,8 @@ type SidebarProps = React.ComponentProps<"aside"> & {
   variant?: "default" | "panel"
   /** Sits on the page canvas with no visible edge, beside a SidebarInset that holds the page content. */
   inset?: boolean
+  /** Names the Sheet below md. Without a SidebarBrand it also shows beside the Sheet's close button. */
+  sheetTitle?: string
 }
 
 // The sidebar itself: the desktop column, hidden below md, plus a Sheet that opens on the same edge on small screens.
@@ -211,7 +213,7 @@ function hasSidebarBrand(children: React.ReactNode): boolean {
   })
 }
 
-function Sidebar({ variant = "default", inset = false, className, children, ...props }: SidebarProps) {
+function Sidebar({ variant = "default", inset = false, sheetTitle, className, children, ...props }: SidebarProps) {
   const context = useSidebar()
   const { collapsed, collapsible, side, rail, mobileOpen, setMobileOpen, mobileTriggerRef } = context
   const desktop = useDesktop()
@@ -254,8 +256,8 @@ function Sidebar({ variant = "default", inset = false, className, children, ...p
         </SidebarContext.Provider>
       </aside>
       {/* Below md the sidebar is a Sheet from the same edge, with the same content. The title names the dialog. Without
-          a SidebarBrand, whose trigger closes the Sheet, the close button gets a row of its own above the content, so
-          the first item never sits under it. */}
+          a SidebarBrand, whose trigger closes the Sheet, the close button gets a row of its own above the content, with
+          sheetTitle beside it, so the first item never sits under it. */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent
           side={side}
@@ -268,11 +270,16 @@ function Sidebar({ variant = "default", inset = false, className, children, ...p
             mobileTriggerRef.current?.focus()
           }}
         >
-          <SheetTitle className="sr-only">Sidebar</SheetTitle>
+          <SheetTitle className="sr-only">{sheetTitle ?? "Sidebar"}</SheetTitle>
           {!brand && (
-            <div data-slot="sidebar-sheet-header" className="flex shrink-0 justify-end px-md pt-md">
+            <div data-slot="sidebar-sheet-header" className="flex shrink-0 items-center gap-sm px-md pt-md">
+              {sheetTitle && (
+                <span aria-hidden="true" data-slot="sidebar-sheet-title" className="min-w-0 flex-1 truncate px-sm font-sans text-sm font-medium text-text-primary">
+                  {sheetTitle}
+                </span>
+              )}
               <SheetClose asChild>
-                <Button variant="ghost" iconOnly aria-label="Close sidebar">
+                <Button variant="ghost" iconOnly aria-label="Close sidebar" className="ms-auto">
                   <IconX size={16} aria-hidden="true" />
                 </Button>
               </SheetClose>

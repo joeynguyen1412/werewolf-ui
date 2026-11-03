@@ -33,6 +33,7 @@ export function DocsShell({
   footer,
   overview,
   barePaths = [],
+  sheetTitle,
   children,
 }: {
   nav: NavGroup[]
@@ -46,6 +47,8 @@ export function DocsShell({
   overview?: { title: string; href: string; icon: React.ReactNode }
   /** Pages whose content sits straight on the canvas, with no panel: the components index. */
   barePaths?: string[]
+  /** The section's name beside the close button of the phone sheet: Docs or Components. */
+  sheetTitle?: string
   children: React.ReactNode
 }) {
   // Unprefixed English URLs are rewritten to /en on the server. Use the public path in both renders.
@@ -64,6 +67,7 @@ export function DocsShell({
             pathname={pathname}
             footer={footer}
             overview={overview}
+            sheetTitle={sheetTitle}
           />
         </div>
         {barePaths.includes(pathname) ? (
@@ -87,12 +91,14 @@ function DocsSidebar({
   pathname,
   footer,
   overview,
+  sheetTitle,
 }: {
   nav: NavGroup[]
   label: string
   pathname: string
   footer?: React.ReactNode
   overview?: { title: string; href: string; icon: React.ReactNode }
+  sheetTitle?: string
 }) {
   // Component groups collapse, with their icon; the docs pages' groups are plain sections.
   const groups = nav.filter((group) => group.group)
@@ -115,7 +121,7 @@ function DocsSidebar({
     </SidebarItem>
   )
   return (
-    <Sidebar inset className="bg-background-sunken [--ring-offset-color:var(--color-background-sunken)]">
+    <Sidebar inset sheetTitle={sheetTitle} className="bg-background-sunken [--ring-offset-color:var(--color-background-sunken)]">
       <SidebarContent label={label}>
         {(overview || groups.length > 0) && (
           <SidebarSection>

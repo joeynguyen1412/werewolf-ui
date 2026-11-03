@@ -19,6 +19,7 @@ export default async function DocsLayout({
       nav={navFor(lang, dict)}
       label={dict.site.docsNavigation}
       menuLabel={dict.site.docsMenu}
+      sheetTitle={dict.header.docs}
       loadingLabel={dict.site.loadingPage}
       copyPage={<CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} />}
       footer={<PrefsRow lang={lang} dict={dict} />}
