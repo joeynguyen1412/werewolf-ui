@@ -159,11 +159,11 @@ jobs:
           fi
       - name: Stage the tested tarball for owner approval
         run: |
-          flags=(--tag alpha)
+          flags=(--tag beta)
           if [ "$DRY_RUN" != false ]; then flags+=(--dry-run); fi
           npm stage publish "./candidate/werewolf-ui-$VERSION.tgz" "${flags[@]}" 2>&1 | tee stage.log
           {
-            if [ "$DRY_RUN" != false ]; then echo "Dry run: nothing was staged."; else echo "Staged werewolf-ui@$VERSION with tag alpha."; fi
+            if [ "$DRY_RUN" != false ]; then echo "Dry run: nothing was staged."; else echo "Staged werewolf-ui@$VERSION with tag beta."; fi
             echo
             echo "Commit: \`$GITHUB_SHA\` on \`$GITHUB_REF\`"
             echo
