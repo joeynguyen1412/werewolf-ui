@@ -74,6 +74,8 @@ npx werewolf-ui init --agent claude,copilot --yes --json
 
 Creates `werewolf.json` and the default seed only if absent; an existing valid seed is never rewritten. Writes the generated stylesheet, one theme import after the styling import, `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md`, the selected agents' rule files (default `.cursor/rules/werewolf.mdc`; see [packages/cli/README.md](../packages/cli/README.md) for the per-agent list) and the ownership record `.werewolf/managed.json`. `--json` adds `data.agents` with the selection source (`flag`, `env`, `marker` or `default`). A repeat run with no changes writes nothing.
 
+Before writing, init checks every project requirement in one run: Node.js 20 or newer, an app `package.json` that is not a workspace root, at most one of Next.js and Vite, a lockfile or `packageManager` field, React 19 and Tailwind CSS 4 declared and installed, one app stylesheet with exactly one unconditional `@import "tailwindcss";`, and a compiler `paths` alias in `tsconfig.json` or `jsconfig.json`. One unmet requirement returns its own code. Several return one `WW_PROJECT_REQUIREMENTS` diagnostic that lists them all, with each code and message in `details.failures`. A check that needs a failed input is skipped until that input is fixed: an invalid `werewolf.json` or `components.json` skips the lockfile, stylesheet and alias checks, and the stylesheet import is read only once one stylesheet is found.
+
 ### add
 
 ```bash
@@ -305,6 +307,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_PROJECT_ALIAS` | 2 | Compiler aliases are missing, ambiguous or disagree with `werewolf.json`. |
 | `WW_PROJECT_AMBIGUOUS` | 2 | A workspace root, several frameworks, stylesheets or lockfiles, or a lockfile that disagrees with `packageManager`. Select explicitly. |
 | `WW_PROJECT_CONFIG` | 2 | `werewolf.json` or a compatible registry config is invalid, a configured `framework` does not match `package.json`, no app stylesheet is found, or no lockfile is found. |
+| `WW_PROJECT_REQUIREMENTS` | 2 | More than one project requirement is unmet. The message lists each one; `details.failures` holds each `{ code, message }` with its own code from this table. |
 | `WW_PROJECT_ROOT` | 2 | No app `package.json` at the selected directory. |
 | `WW_PROJECT_VERSION` | 2 | Node, React or the styling framework version is unsupported or undeclared. |
 | `WW_PROTOCOL` | 1 | MCP input or output failed; the connection is closed. |

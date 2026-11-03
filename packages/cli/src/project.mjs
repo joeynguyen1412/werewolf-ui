@@ -2,7 +2,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import semver from 'semver';
+import { WerewolfError } from '../../core/src/errors.mjs';
 import { resolveProjectPath } from '../../core/src/path-policy.mjs';
+import { insertThemeImport } from './css-imports.mjs';
+import { readPlanFile } from './write-plan.mjs';
 import { resolveProjectPaths } from './paths.mjs';
 import { readProjectJson, validateConfig, registryConfig, projectError } from './project-config.mjs';
 import { compilerMappings, defaultAliases, resolveAlias } from './compiler-aliases.mjs';
@@ -22,8 +25,7 @@ async function projectRoot(cwd) {
   }
 }
 
-// next and vite keep their own CSS defaults. Any other React setup (React Router, Astro, Electron,
-// Storybook, a component package) is "react": the same React 19, Tailwind 4 and alias checks apply.
+// "react" covers any other React setup (React Router, Astro, Electron, Storybook, a component package).
 export const FRAMEWORKS = ['next', 'vite', 'react'];
 const CSS_CANDIDATES = {
   next: ['app/globals.css', 'src/app/globals.css'],
@@ -95,27 +97,65 @@ async function aliasConfig(root, config) {
   return { aliases, directories };
 }
 
-/** Read-only callers pass requirePackageManager: false; they keep an explicit or stored choice but never detect one. */
-export async function detectProject({ cwd = process.cwd(), overrides = {}, requirePackageManager = true } = {}, { nodeVersion = process.versions.node } = {}) {
-  if (!semver.valid(nodeVersion) || !semver.satisfies(nodeVersion, '>=20.0.0')) throw projectError('WW_PROJECT_VERSION', 'Werewolf requires Node.js 20 or newer. Upgrade Node.js before running npx werewolf-ui init.');
-  validateConfig(overrides);
-  const root = await projectRoot(cwd);
-  const manifest = await readProjectJson(root, 'package.json');
-  const stored = await readProjectJson(root, 'werewolf.json', { optional: true });
-  if (stored) validateConfig(stored, { stored: true });
-  const components = await readProjectJson(root, 'components.json', { optional: true });
-  const registry = registryConfig(components);
-  const registries = { ...validateRegistries(components?.registries ?? {}, 'components.json registries'),
-    ...validateRegistries(stored?.registries ?? {}, 'werewolf.json registries') };
-  const merged = { ...registry, ...stored, ...overrides, aliases: { ...registry.aliases, ...stored?.aliases, ...overrides.aliases }, directories: { ...stored?.directories, ...overrides.directories } };
-  const framework = frameworkFor(manifest, merged);
-  const packageManager = requirePackageManager
-    ? await detectPackageManager({ root, explicit: merged.packageManager, declared: manifest.packageManager })
-    : merged.packageManager ?? null;
-  const reactVersion = await compatibleVersion(root, manifest, 'react', 19);
-  const tailwindVersion = await compatibleVersion(root, manifest, 'tailwindcss', 4);
-  const config = { schemaVersion: 1, framework, packageManager, css: await cssPath(root, framework, merged.css),
-    seed: merged.seed ?? 'tokens/seed.json', output: merged.output ?? 'styles/werewolf.css', ...await aliasConfig(root, merged),
+async function themeImport(root, css, output) {
+  const before = await readPlanFile(root, css);
+  if (before === null) throw new WerewolfError('WW_CSS_IMPORT', 'Configured CSS is missing. Restore it before initializing.', { exitCode: 2 });
+  insertThemeImport({ before, css: css.replaceAll('\\', '/'), output: output.replaceAll('\\', '/') });
+}
+
+function requirementsError(failures) {
+  if (failures.length === 1) return failures[0];
+  const list = failures.map(({ code, message }) => `- ${code}: ${message}`).join('\n');
+  return new WerewolfError('WW_PROJECT_REQUIREMENTS', `${failures.length} project requirements are not met. Fix all of them, then run the command again:\n${list}`,
+    { exitCode: Math.max(...failures.map(failure => failure.exitCode)), details: { failures: failures.map(({ code, message }) => ({ code, message })) } });
+}
+
+/**
+ * Independent requirement failures are reported together; a check whose input failed is skipped.
+ * Read-only callers pass requirePackageManager: false; they keep an explicit or stored choice but never detect one.
+ */
+export async function detectProject({ cwd = process.cwd(), overrides = {}, requirePackageManager = true, requireThemeImport = false } = {}, { nodeVersion = process.versions.node } = {}) {
+  const failures = [];
+  const attempt = async check => {
+    try { return await check(); }
+    catch (error) {
+      if (!(error instanceof WerewolfError)) throw error;
+      failures.push(error);
+      return undefined;
+    }
+  };
+  const settle = () => { if (failures.length) throw requirementsError(failures); };
+
+  await attempt(() => {
+    if (!semver.valid(nodeVersion) || !semver.satisfies(nodeVersion, '>=20.0.0')) throw projectError('WW_PROJECT_VERSION', 'Werewolf requires Node.js 20 or newer. Upgrade Node.js before running npx werewolf-ui init.');
+  });
+  const validOverrides = await attempt(() => validateConfig(overrides));
+  const root = await attempt(() => projectRoot(cwd));
+  if (!root) settle();
+  const manifest = await attempt(() => readProjectJson(root, 'package.json'));
+  if (!manifest) settle();
+  const settings = await attempt(async () => {
+    const stored = await readProjectJson(root, 'werewolf.json', { optional: true });
+    if (stored) validateConfig(stored, { stored: true });
+    const components = await readProjectJson(root, 'components.json', { optional: true });
+    const registry = registryConfig(components);
+    const registries = { ...validateRegistries(components?.registries ?? {}, 'components.json registries'),
+      ...validateRegistries(stored?.registries ?? {}, 'werewolf.json registries') };
+    return { stored, registry, registries };
+  });
+  const { stored, registry, registries } = settings ?? {};
+  const merged = validOverrides && settings && { ...registry, ...stored, ...overrides, aliases: { ...registry.aliases, ...stored?.aliases, ...overrides.aliases }, directories: { ...stored?.directories, ...overrides.directories } };
+  const framework = await attempt(() => frameworkFor(manifest, merged || {}));
+  const packageManager = !requirePackageManager ? merged?.packageManager ?? null
+    : merged ? await attempt(() => detectPackageManager({ root, explicit: merged.packageManager, declared: manifest.packageManager })) : undefined;
+  const reactVersion = await attempt(() => compatibleVersion(root, manifest, 'react', 19));
+  const tailwindVersion = await attempt(() => compatibleVersion(root, manifest, 'tailwindcss', 4));
+  const output = merged?.output ?? 'styles/werewolf.css';
+  const css = merged && (framework || merged.css !== undefined) ? await attempt(() => cssPath(root, framework, merged.css)) : undefined;
+  if (css && requireThemeImport) await attempt(() => themeImport(root, css, output));
+  const aliases = merged ? await attempt(() => aliasConfig(root, merged)) : undefined;
+  settle();
+  const config = { schemaVersion: 1, framework, packageManager, css, seed: merged.seed ?? 'tokens/seed.json', output, ...aliases,
     ...(stored?.registries !== undefined && { registries: stored.registries }) };
   return { root, framework, packageManager, config, registries, reactVersion, tailwindVersion, paths: await resolveProjectPaths({ root, config }) };
 }
