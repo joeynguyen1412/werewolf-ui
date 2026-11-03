@@ -35,6 +35,12 @@ const en = {
     title: "6. Check the result",
     text: "Lint reports hardcoded colors, unknown tokens, arbitrary spacing and other styling the system does not allow. `--fix` applies only proven edits.",
   },
+  pro: {
+    title: "Install Werewolf Pro",
+    text: "Pro screens, blocks and effects install with the same `add`, from the private `@werewolf-pro` registry. Your license sits on the account you bought Pro with, or the email a team owner invited: the key is not in the Polar receipt. Pro is in pre-sale; [Pro pricing](https://www.werewolf-ui.dev/pro/pricing) says when installation opens.",
+    login: "Sign in once from your app directory. The CLI shows a code and opens the browser, where you confirm it while signed in to Pro. The key is saved on your computer, never in the app, and `werewolf.json` gains the `@werewolf-pro` registry. Then add items by name with the namespace; they are copied into your project like the free components, with their dependencies.",
+    ci: "CI has no browser. Under CLI keys on your [account page](https://www.werewolf-ui.dev/pro/account), create a key (it is shown once) and save it as the `WEREWOLF_PRO_KEY` secret. Commit the registry entry below: `${WEREWOLF_PRO_KEY}` is read from the environment, so never write the key itself into the file. Without the variable, the CLI uses the key saved by `login`. Deleting a key on the account page stops it at once.",
+  },
   prompt: {
     title: "Let your agent run the setup",
     text: "Prefer not to type commands? Paste this into your coding agent from the app directory. Replace `<id>` with your agent's id, or leave it: the prompt lists the ids, so the agent can pick its own.",
@@ -88,6 +94,12 @@ const vi: typeof en = {
     title: "6. Kiểm tra kết quả",
     text: "Lint báo màu viết cứng, token không tồn tại, khoảng cách tùy ý và các style khác mà hệ thống không cho phép. `--fix` chỉ áp dụng chỉnh sửa đã xác định chắc chắn.",
   },
+  pro: {
+    title: "Cài Werewolf Pro",
+    text: "Screen, block và effect Pro cài bằng cùng lệnh `add`, từ registry riêng `@werewolf-pro`. License gắn với tài khoản bạn dùng khi mua Pro, hoặc email được chủ team mời: key không nằm trong biên lai Polar. Pro đang trong đợt đặt trước; [bảng giá Pro](https://www.werewolf-ui.dev/pro/vi/pricing) ghi rõ khi nào mở cài đặt.",
+    login: "Đăng nhập một lần trong thư mục app. CLI hiện một mã và mở trình duyệt, bạn xác nhận mã khi đang đăng nhập Pro. Key được lưu trên máy bạn, không bao giờ nằm trong app, và `werewolf.json` có thêm registry `@werewolf-pro`. Sau đó thêm item theo tên kèm namespace; item được copy vào dự án giống component miễn phí, cùng các dependency của nó.",
+    ci: "CI không có trình duyệt. Ở mục CLI keys trên [trang tài khoản](https://www.werewolf-ui.dev/pro/vi/account), tạo một key (chỉ hiện một lần) rồi lưu thành secret `WEREWOLF_PRO_KEY`. Commit mục registry bên dưới: `${WEREWOLF_PRO_KEY}` được đọc từ biến môi trường, nên đừng bao giờ ghi key thật vào file. Nếu không có biến này, CLI dùng key đã lưu qua `login`. Xóa key trên trang tài khoản thì key ngừng hoạt động ngay.",
+  },
   prompt: {
     title: "Để agent tự cài",
     text: "Không muốn tự gõ lệnh? Dán đoạn này vào agent code khi đang ở thư mục app. Thay `<id>` bằng id của agent, hoặc để nguyên: prompt đã liệt kê các id nên agent tự chọn được.",
@@ -111,6 +123,15 @@ const vi: typeof en = {
 }
 
 const copy: Translated<typeof en> = { en, vi }
+
+export const PRO_REGISTRY_ENTRY = `{
+  "registries": {
+    "@werewolf-pro": {
+      "url": "https://www.werewolf-ui.dev/pro/r/{name}.json",
+      "headers": { "Authorization": "Bearer \${WEREWOLF_PRO_KEY}" }
+    }
+  }
+}`
 
 export const IMPORT_LINE = '@import "../styles/werewolf.css";'
 
@@ -142,6 +163,13 @@ export function installationDoc(lang: Lang): Doc {
       { id: "lint", title: c.lint.title, blocks: [
         { type: "code", lang: "bash", code: "npx werewolf-ui lint src\nnpx werewolf-ui lint src --fix" },
         { type: "p", text: c.lint.text },
+      ] },
+      { id: "werewolf-pro", title: c.pro.title, blocks: [
+        { type: "p", text: c.pro.text },
+        { type: "code", lang: "bash", code: "npx werewolf-ui login https://www.werewolf-ui.dev/pro\nnpx werewolf-ui add @werewolf-pro/<name>" },
+        { type: "p", text: c.pro.login },
+        { type: "p", text: c.pro.ci },
+        { type: "code", lang: "json", code: PRO_REGISTRY_ENTRY },
       ] },
       { id: "agent-prompt", title: c.prompt.title, blocks: [
         { type: "p", text: c.prompt.text },
