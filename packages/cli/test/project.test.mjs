@@ -12,6 +12,55 @@ test('ambiguous lockfiles require an explicit package-manager choice', async t =
   assert.equal((await detectProject({ cwd: app.root, overrides: { packageManager: 'npm' } })).packageManager, 'npm');
 });
 
+test('a project missing react, tailwindcss and the alias reports all three together', async t => {
+  const app = await consumer(t);
+  const manifest = JSON.parse(await app.read('package.json'));
+  delete manifest.dependencies.react;
+  delete manifest.dependencies.tailwindcss;
+  await app.write('package.json', manifest);
+  await fs.rm(path.join(app.root, 'tsconfig.json'));
+  await assert.rejects(detectProject({ cwd: app.root }), error => {
+    assert.equal(error.code, 'WW_PROJECT_REQUIREMENTS');
+    assert.equal(error.exitCode, 2);
+    assert.deepEqual(error.details.failures.map(failure => failure.code), ['WW_PROJECT_VERSION', 'WW_PROJECT_VERSION', 'WW_PROJECT_ALIAS']);
+    assert.match(error.message, /^3 project requirements are not met/);
+    assert.match(error.message, /Declare react version 19/);
+    assert.match(error.message, /Declare tailwindcss version 4/);
+    assert.match(error.message, /No compiler import aliases found/);
+    return true;
+  });
+});
+
+test('independent failures are collected while checks that need a failed input are skipped', async t => {
+  const app = await consumer(t);
+  await app.write('pnpm-lock.yaml', 'lockfileVersion: 9\n');
+  await app.write('werewolf.json', { schemaVersion: 2 });
+  const manifest = JSON.parse(await app.read('package.json'));
+  manifest.dependencies.react = '^18.0.0';
+  await app.write('package.json', manifest);
+  await assert.rejects(detectProject({ cwd: app.root }, { nodeVersion: '18.20.0' }), error => {
+    assert.equal(error.code, 'WW_PROJECT_REQUIREMENTS');
+    assert.deepEqual(error.details.failures.map(failure => failure.code), ['WW_PROJECT_VERSION', 'WW_PROJECT_CONFIG', 'WW_PROJECT_VERSION']);
+    assert.match(error.details.failures[0].message, /Node\.js 20/);
+    assert.match(error.details.failures[1].message, /schemaVersion/);
+    return true;
+  });
+  await app.write('werewolf.json', { schemaVersion: 1 });
+  await assert.rejects(detectProject({ cwd: app.root }), error => {
+    assert.deepEqual(error.details.failures.map(failure => failure.code), ['WW_PROJECT_AMBIGUOUS', 'WW_PROJECT_VERSION']);
+    return true;
+  });
+});
+
+test('a single unmet requirement keeps its own code', async t => {
+  const app = await consumer(t);
+  await assert.rejects(detectProject({ cwd: path.join(app.root, 'missing') }, { nodeVersion: '20.0.0' }), { code: 'WW_PROJECT_ROOT', exitCode: 2 });
+  await assert.rejects(detectProject({ cwd: path.join(app.root, 'missing') }, { nodeVersion: '18.0.0' }), error => {
+    assert.deepEqual(error.details.failures.map(failure => failure.code), ['WW_PROJECT_VERSION', 'WW_PROJECT_ROOT']);
+    return true;
+  });
+});
+
 for (const framework of ['vite', 'next']) {
   test(`${framework} resolves compatible declared versions and compiler aliases`, async t => {
     const app = await consumer(t, { framework });

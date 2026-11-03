@@ -27,7 +27,7 @@ test('release pack excludes stale build files and includes the complete offline 
     }
   }
   assert.equal(metadata.private, undefined, 'Joey approves publishing 0.1.0-alpha.0.');
-  assert.equal(metadata.version, '0.1.0-alpha.4');
+  assert.equal(metadata.version, '0.1.0-beta.0');
   // Trusted publishing rejects a package whose repository differs from the publishing workflow's repository.
   assert.deepEqual(metadata.repository, { type: 'git', url: 'git+https://github.com/joeynguyen1412/werewolf-ui.git', directory: 'packages/cli' });
 });

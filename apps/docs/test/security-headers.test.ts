@@ -1,14 +1,14 @@
 import { describe, expect, test } from "vitest"
 
-import nextConfig from "../next.config.mjs"
+import nextConfig, { ROOT_VARY } from "../next.config.mjs"
+import { VARY_LANG } from "../proxy"
 
 type Rule = { source: string; headers: { key: string; value: string }[] }
 
 describe("security headers", () => {
   test("every docs path gets the policy, /pro is left to the Pro zone", async () => {
     const rules = (await nextConfig.headers!()) as Rule[]
-    expect(rules).toHaveLength(1)
-    const [{ source, headers }] = rules
+    const { source, headers } = rules.find((rule) => rule.headers.some((h) => h.key === "Content-Security-Policy"))!
     // Next matches the source as a path-to-regexp pattern; the group here is a plain regular expression.
     const matches = (path: string) => new RegExp(`^${source}$`).test(path)
     for (const path of ["/", "/vi", "/docs/installation", "/components/button", "/r/button.json", "/pricing", "/promo", "/demo/dashboard-before.html"])
@@ -23,5 +23,14 @@ describe("security headers", () => {
     expect(byKey["Referrer-Policy"]).toBe("strict-origin-when-cross-origin")
     expect(byKey["Permissions-Policy"]).toContain("camera=()")
     expect(byKey["Strict-Transport-Security"]).toBe("max-age=63072000; includeSubDomains; preload")
+  })
+
+  test("the root varies on what proxy.ts reads to pick its language", async () => {
+    // proxy.ts rewrites agents to /en; the page response drops a Vary set on that rewrite, so next.config sets it.
+    const rules = (await nextConfig.headers!()) as Rule[]
+    const root = rules.filter((rule) => rule.source === "/").flatMap((rule) => rule.headers)
+    expect(root).toContainEqual({ key: "Vary", value: VARY_LANG })
+    expect(ROOT_VARY).toBe(VARY_LANG)
+    for (const key of ["Cookie", "Accept-Language", "Accept", "User-Agent"]) expect(ROOT_VARY.split(", ")).toContain(key)
   })
 })

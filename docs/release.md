@@ -20,7 +20,7 @@ the catalog and executable, packs locally and installs that exact tarball in
 temporary apps outside the repository. Product commands run through Node with
 the absolute installed binary path; no public package with the same name is
 resolved. Installation and builds require network access for app dependencies.
-Catalog discovery and the MCP tools use the packaged offline data; `check_page` (from the release after `0.1.0-alpha.4`) opens only pages on this computer.
+Catalog discovery and the MCP tools use the packaged offline data; `check_page` (from `0.1.0-beta.0`) opens only pages on this computer.
 
 The default runs both app layouts with npm. Select a comma-separated subset
 using these environment variables (POSIX shell example):
@@ -56,8 +56,8 @@ direct dependency versions and the final lockfile are retained with each case.
 - Lint catches bad styling. Fix changes one proven token typo, preserves an
   ambiguous literal and unrelated BOM/CRLF/Unicode bytes, and writes nothing on
   a second fix. A repaired source passes lint.
-- The installed stdio server initializes, advertises its tools (six from the
-  release after `0.1.0-alpha.4`) and answers the five catalog, theme and lint
+- The installed stdio server initializes, advertises its tools (six from
+  `0.1.0-beta.0`) and answers the five catalog, theme and lint
   calls with the package data version; `check_page` refuses a remote URL with
   `WW_URL`. It preserves seed,
   stylesheet and supplied source bytes.
@@ -152,7 +152,8 @@ fails on any branch other than `main`, and has four jobs:
   no code and installs no dependencies (npm 11.19.0 itself installs without
   scripts). It downloads the tested tarball, requires `platforms` to pass and
   its re-hash, the gate's integrity and the independent pack's integrity to be
-  identical, then runs `npm stage publish` with tag `alpha`. The build is
+  identical, then runs `npm stage publish` with tag `beta` (`alpha` up to
+  `0.1.0-alpha.4`). The build is
   reproducible, so a tarball altered while unlocked fixture dependencies
   install fails here.
 
@@ -207,7 +208,9 @@ only stage, never publish, which is why step 4 checks the run's branch and
 commit rather than its summary. A protected GitHub environment
 limited to `main` would close this at the token level; on a private
 repository it needs a paid GitHub plan. The first real stage confirmed that
-a stage-only trusted publisher accepts `--tag alpha`.
+a stage-only trusted publisher accepts `--tag alpha`. Whether it accepts
+`--tag beta` is first shown by the real stage of `0.1.0-beta.0`; a dry run
+cannot test it.
 
 ## Publication record
 
@@ -248,6 +251,68 @@ in the real fixture is MIT. They do not enter the CLI runtime bundles or
 tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
+
+## Release 0.1.0-beta.0 (pending publication)
+
+The version is bumped to `0.1.0-beta.0` and the Publish workflow now stages
+with dist tag `beta` instead of `alpha`. Nothing else in the workflow changes:
+it has no `latest` logic, so after this release `latest` and `alpha` both stay
+on `0.1.0-alpha.4` until someone moves them by hand. The docs keep naming
+`0.1.0-alpha.4` until the version is on npm (step 5).
+
+Changelog against `0.1.0-alpha.4` (commits to `packages/`, `registry/`,
+`components/` and `skills/` since `c4af685`, the commit alpha.4 was published
+from):
+
+- New command `check <url...>` and a sixth MCP tool, `check_page`: screenshots
+  of running pages at desktop and phone width in both themes, with named
+  render findings that static lint can't see. Pages on this computer only;
+  the browser is not bundled (`playwright-core` from the app, or
+  `CHROME_PATH`) (#291).
+- `init` reports every unmet requirement in one run instead of one per run
+  (#296).
+- The `AGENTS.md` block and pointer rules that `init` writes name `llms.txt`,
+  the `.md` version of every docs page, `npx werewolf-ui check <url>` after a
+  UI change and the stdio MCP config (#295). They no longer say dark is the
+  default theme, a rule for this repository only (#297), or list planned
+  commands (#290).
+- Every `registry:ui` description lists the full variant and size enums from
+  its spec (#295).
+- Three new components in the catalog: Carousel (#278), Counter and
+  TimePicker (#277). 81 items in all (78 components).
+- DropdownMenu submenus with a safe triangle (#279); Progress shapes and
+  Slider steps (#271); Toast stack mode (#273); Button glass gloss, a brighter
+  rim and a cross-fading `loadingText` (#280, #282, #292); finite corners on
+  tall boxes under the pill radius (#288).
+- The design skill review pass and motion in place (#291).
+- Updated components on the same names are reported as conflicts in an app
+  that installed the earlier copy, so existing apps keep theirs until they
+  pass `--overwrite`.
+
+The trusted publisher from the first release still matches the repository
+(`joeynguyen1412/werewolf-ui`). It has only been shown to accept
+`--tag alpha`; if the real stage fails on the tag, change nothing in the npm
+settings, report it and keep the run log.
+
+1. Merge the version bump. Actions, **Publish**, Run workflow on `main` with
+   version `0.1.0-beta.0` and `dry_run` checked. Wait for green.
+2. Run it again with `dry_run` unchecked. The stage step runs
+   `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.0.tgz --tag beta`.
+3. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+4. Check `npm view werewolf-ui dist-tags`: `beta` should point to
+   `0.1.0-beta.0`, `latest` and `alpha` to `0.1.0-alpha.4`. Moving `latest`
+   is Joey's call, after a clean install check:
+   `npm dist-tag add werewolf-ui@0.1.0-beta.0 latest`. Until then,
+   `npx werewolf-ui@latest` keeps installing alpha.4.
+5. Merge the docs follow-up the same day: it moves
+   `apps/docs/lib/docs/release.ts` (version, date, catalog with `carousel`,
+   `counter` and `time-picker`), the changelog note, `README.md` and
+   `docs/mcp.md` to the new version, and drops the "next release" notes on
+   `check` and `check_page`. A docs test fails when `README.md` or
+   `docs/mcp.md` name another version than `CLI_VERSION`.
 
 ## Release 0.1.0-alpha.4
 

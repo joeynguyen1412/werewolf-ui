@@ -7,9 +7,26 @@ import { LANG_COOKIE, defaultLang, type Lang } from "@/lib/i18n"
 // favicon and everything in public/), so none of them are rewritten to /en/... and 404.
 export const config = { matcher: ["/((?!_next|api|.*\\..*).*)"] }
 
-export const VARY_LANG = "Cookie, Accept-Language"
+// Accept and User-Agent tell an agent from a person (isAgentRequest), so a shared cache must key on them too.
+export const VARY_LANG = "Cookie, Accept-Language, Accept, User-Agent"
+
+// Crawlers, AI agents and HTTP clients name themselves in User-Agent. Generic words first (bot, crawler, spider,
+// agent), then AI fetchers whose user agents carry none of them, then command-line and library clients. Editor names
+// are left out on purpose: a person can open the site in an editor's built-in browser.
+const AGENT_UA =
+  /bot\b|bot\/|crawl|spider|scraper|agent\b|-user\b|anthropic|claude|openai|chatgpt|gptbot|perplexity|cohere|mistral|gemini|google-extended|bytespider|ccbot|diffbot|youbot|duckassist|meta-external|curl\/|wget\/|httpie|python-requests|python-urllib|aiohttp|httpx|axios|node-fetch|undici|got \(|go-http-client|okhttp|java\/|ruby|libwww|deno\//i
+
+/** A request from an agent rather than a person: it asks for Markdown, or its User-Agent names a bot or AI tool. */
+export function isAgentRequest(request: NextRequest): boolean {
+  if (/\btext\/markdown\b/i.test(request.headers.get("accept") ?? "")) return true
+  const ua = request.headers.get("user-agent") ?? ""
+  return AGENT_UA.test(ua)
+}
 
 export function firstVisitLang(request: NextRequest): Lang {
+  // Agents read English, the language of llms.txt and the Markdown docs, wherever their server runs. Region and
+  // browser language only describe a person.
+  if (isAgentRequest(request)) return defaultLang
   const saved = request.cookies.get(LANG_COOKIE)?.value
   if (saved === "vi" || saved === "en") return saved
   if (request.headers.get("x-vercel-ip-country")?.toUpperCase() === "VN") return "vi"

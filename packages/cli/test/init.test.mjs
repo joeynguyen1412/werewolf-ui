@@ -69,6 +69,29 @@ for (const invalid of ['{', '{"accent":"#111111"}', '{"seed":{"density":{"$value
   });
 }
 
+test('init lists every unmet requirement in one diagnostic and writes nothing', async t => {
+  const app = await consumer(t);
+  await app.write('package.json', { name: 'consumer-fixture', private: true, type: 'module', devDependencies: { vite: '^6.0.0' } });
+  await app.write('tsconfig.json', { compilerOptions: {} });
+  await app.write('src/index.css', 'body { margin: 0; }\n');
+  const before = await snapshot(app.root);
+  const response = await invoke(app);
+  assert.equal(response.exitCode, 2);
+  assert.equal(response.result.diagnostics.length, 1);
+  const [diagnostic] = response.result.diagnostics;
+  assert.equal(diagnostic.code, 'WW_PROJECT_REQUIREMENTS');
+  assert.deepEqual(diagnostic.details.failures.map(failure => failure.code), ['WW_PROJECT_VERSION', 'WW_PROJECT_VERSION', 'WW_CSS_IMPORT', 'WW_PROJECT_ALIAS']);
+  assert.match(diagnostic.details.failures[0].message, /react/);
+  assert.match(diagnostic.details.failures[1].message, /tailwindcss/);
+  for (const failure of diagnostic.details.failures) assert.ok(diagnostic.message.includes(`- ${failure.code}: ${failure.message}`));
+  let errors = '';
+  const text = await runCli(['init', '--yes'], { cwd: app.root, core, isTTY: false, env: {}, stdout: { write: () => {} }, stderr: { write: value => errors += value } });
+  assert.equal(text.exitCode, 2);
+  assert.match(errors, /^WW_PROJECT_REQUIREMENTS: 4 project requirements are not met/);
+  assert.equal(errors.match(/^- WW_/gm).length, 4);
+  assert.deepEqual(await snapshot(app.root), before);
+});
+
 test('missing styling import fails before file or dependency mutation', async t => {
   const app = await consumer(t);
   await app.write('src/index.css', '/* @import "tailwindcss"; */\n.example { content: "@import \\"tailwindcss\\";"; }\n');
