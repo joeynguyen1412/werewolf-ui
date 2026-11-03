@@ -145,7 +145,6 @@ describe("Installation", () => {
       "4. Customize your theme",
       "5. Give your agent the rules",
       "6. Check the result",
-      "Install Werewolf Pro",
       "Let your agent run the setup",
       "Next steps",
       "Alternative: registry and manual setup",
@@ -163,12 +162,6 @@ describe("Installation", () => {
     expect(md).toContain("--agent claude,copilot")
     expect(md).toContain(promptFor("<id>"))
     expect(md).toContain("npx werewolf-ui lint src --fix")
-    // Pro installs with login or a CI key from the account page, never a key from the receipt.
-    expect(md).toContain("npx werewolf-ui login https://www.werewolf-ui.dev/pro")
-    expect(md).toContain("npx werewolf-ui add @werewolf-pro/<name>")
-    expect(md).toContain('"Authorization": "Bearer ${WEREWOLF_PRO_KEY}"')
-    expect(md).toContain("https://www.werewolf-ui.dev/pro/account")
-    expect(md).not.toContain("wwp_")
     expect(md).not.toContain("not published")
     expect(md).not.toContain("components.json")
     expect(doc.outro).toBe("Need only the default token stylesheet? [Download tokens.css](/tokens.css).")
