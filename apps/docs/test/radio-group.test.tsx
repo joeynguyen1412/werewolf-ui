@@ -202,7 +202,7 @@ describe("RadioGroup variant card", () => {
     const all = rows(out)
     expect(all).toHaveLength(2)
     for (const row of all) {
-      for (const c of ["relative", "rounded-element", "p-md", "ring-1", "ring-border", "[&_label]:after:absolute", "[&_label]:after:inset-0"]) {
+      for (const c of ["relative", "rounded-container", "p-md", "ring-1", "ring-border", "[&_label]:after:absolute", "[&_label]:after:inset-0"]) {
         expect(row.has(c), c).toBe(true)
       }
     }

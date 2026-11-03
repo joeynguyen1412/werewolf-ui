@@ -90,10 +90,23 @@ const buttonVariants = cva(
 // One Tabler icon per side, sized by the button (16px up to lg, 20px in xl). Spinner sizes follow the icon.
 const SPINNER_SIZE = { sm: 16, md: 16, lg: 16, xl: 20 } as const
 
+// The gap between a mark and its label inside the label cell, the same step as the root's gap for each size, and the
+// space the spinner takes, so the loading label's measure matches what is drawn.
+const LABEL_GAP = { sm: "gap-xs", md: "gap-sm", lg: "gap-sm", xl: "gap-sm" } as const
+const SPINNER_BOX = { sm: "size-4", md: "size-4", lg: "size-4", xl: "size-5" } as const
+
 // The same Tabler IconLoader2 as Input's spinner. It takes the label color and holds still under reduced motion. It
-// is decorative: aria-busy on the button carries the wait, and the button keeps its own name.
-function ButtonSpinner({ size }: { size: number }) {
-  return <IconLoader2 data-slot="button-spinner" size={size} aria-hidden="true" className="shrink-0 motion-safe:animate-spin" />
+// is decorative: aria-busy on the button carries the wait, and the button keeps its own name. `paused` keeps a
+// spinner that stays mounted (fading out with its label) at its angle instead of snapping back to the start.
+function ButtonSpinner({ size, paused = false }: { size: number; paused?: boolean }) {
+  return (
+    <IconLoader2
+      data-slot="button-spinner"
+      size={size}
+      aria-hidden="true"
+      className={cn("shrink-0 motion-safe:animate-spin", paused && "[animation-play-state:paused]")}
+    />
+  )
 }
 
 // An icon-only button has no visible text, so it must carry its name in aria-label.
@@ -144,20 +157,73 @@ function Button({
   // Without a leading icon (or on an icon-only button) the spinner sits over the label drawn in transparent text, so
   // the width holds. Transparent text (not invisible) keeps the label in the accessibility tree, so the name stays.
   const overlaySpinner = loading && (iconOnly || !leadingIcon) && !loadingText
-  // loadingText replaces the label, so the accessible name is the visible text.
-  const label = loading && loadingText ? loadingText : children
-  const content = (
+  // With loadingText both labels stay mounted and cross-fade in place (DESIGN.md 11, text and marks change in place):
+  // the idle label carries the leading icon and the loading label the spinner, both start at the cell's start, so the
+  // icon turns into the spinner on the same spot. The cell's width is the idle label's box plus a measure of the
+  // loading label, each running between 0 and its content on the same clock as the fade, so the button and its
+  // neighbours slide to the new width instead of jumping (one shared grid cell would always be as wide as the longer
+  // label). The measure is an invisible copy of the loadingText string; children are never copied. interpolate-size
+  // lets width run to auto. Where it is unsupported, and under reduced motion, the width changes in one step and the
+  // labels still cross-fade. The visible text is the accessible name: the hidden label is aria-hidden.
+  const crossFade = Boolean(loadingText) && !asChild && !iconOnly
+  const gap = LABEL_GAP[s]
+  const content = crossFade ? (
+    <>
+      <span data-slot="button-labels" className="relative flex items-center overflow-x-clip [interpolate-size:allow-keywords]">
+        {/* min-w-0: a flex item would otherwise stop at its content while the width moves. */}
+        <span
+          data-slot="button-label"
+          aria-hidden={loading || undefined}
+          className={cn(
+            "flex min-w-0 items-center transition-[width,opacity] duration-fast ease-standard motion-reduce:transition-opacity",
+            loading && "w-0 opacity-0"
+          )}
+        >
+          <span className={cn("inline-flex shrink-0 items-center", gap)}>
+            {leadingIcon}
+            {children}
+          </span>
+        </span>
+        <span
+          data-slot="button-loading-measure"
+          aria-hidden="true"
+          className={cn(
+            "invisible flex min-w-0 transition-[width] duration-fast ease-standard motion-reduce:transition-none",
+            !loading && "w-0"
+          )}
+        >
+          <span className={cn("inline-flex shrink-0 items-center", gap)}>
+            <span className={cn("shrink-0", SPINNER_BOX[s])} />
+            {loadingText}
+          </span>
+        </span>
+        <span
+          data-slot="button-loading-label"
+          aria-hidden={!loading || undefined}
+          className={cn(
+            "absolute inset-y-0 start-0 flex items-center transition-opacity duration-fast ease-standard",
+            gap,
+            !loading && "opacity-0"
+          )}
+        >
+          <ButtonSpinner size={SPINNER_SIZE[s]} paused={!loading} />
+          {loadingText}
+        </span>
+      </span>
+      {trailingIcon}
+    </>
+  ) : (
     <>
       {loading && !overlaySpinner ? spinner : leadingIcon}
       {overlaySpinner ? (
         <>
-          <span className="contents text-transparent [&_svg]:opacity-0">{label}</span>
+          <span className="contents text-transparent [&_svg]:opacity-0">{children}</span>
           <span data-slot="button-loading" aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
             {spinner}
           </span>
         </>
       ) : null}
-      {!overlaySpinner && label}
+      {!overlaySpinner && (loading && loadingText ? loadingText : children)}
       {trailingIcon}
     </>
   )

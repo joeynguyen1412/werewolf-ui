@@ -37,7 +37,7 @@
     "row": "With label: the row that holds the circle, then the Label and the description, gap-sm. Shared with Checkbox and Switch.",
     "label": "With label: a Label after the circle, level with it on its first line.",
     "description": "With description: 14px secondary text under the label, gap-xs.",
-    "tile": "With variant card: the tile around the row, radius-element, spacing-md padding and a ring-border edge. A press anywhere on it picks the option. Picked: raised fill, shadow-low and a 2px accent ring."
+    "tile": "With variant card: the tile around the row, radius-container (finite under pill, like Textarea), spacing-md padding and a ring-border edge. A press anywhere on it picks the option. Picked: raised fill, shadow-low and a 2px accent ring."
   },
   "props": {
     "orientation": {
@@ -154,7 +154,7 @@
             "gap": "spacing-sm"
           },
           "tile": {
-            "border-radius": "radius-element",
+            "border-radius": "radius-container",
             "padding": "spacing-md",
             "ring-color": "color-border",
             "transition-duration": "duration-fast",

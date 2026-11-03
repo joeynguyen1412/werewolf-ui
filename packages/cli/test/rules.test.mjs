@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { updateManagedBlock, agentBlockAfter, parseAgentIds, detectAgentsFromEnv, detectAgents, resolveAgents,
+import { runCli } from '../src/run.mjs';
+import { managedInstructions, pointerInstructions, updateManagedBlock, agentBlockAfter, parseAgentIds, detectAgentsFromEnv, detectAgents, resolveAgents,
   AGENT_IDS, AGENT_TARGETS, RESERVED_PATHS, cursorInstructions, copilotInstructions, windsurfInstructions, clineInstructions } from '../src/rules.mjs';
 
 test('updateManagedBlock defaults to AGENTS.md and names the selected file in errors', () => {
@@ -19,6 +20,17 @@ test('rules written into user projects leave the theme choice to the app', () =>
     assert.match(bytes.toString(), /Use public alias tokens\. Preserve the existing seed\./);
     assert.doesNotMatch(bytes.toString(), /default theme/i);
   }
+});
+
+test('agent instructions name only shipped commands and nothing planned', async () => {
+  const { result } = await runCli(['--help']);
+  for (const body of [managedInstructions(), pointerInstructions()]) {
+    assert.doesNotMatch(body, /planned|later task/i);
+    for (const [, command] of body.matchAll(/npx werewolf-ui ([a-z]+)/g)) {
+      assert.match(result.data.help, new RegExp(`npx werewolf-ui ${command}\\b`), command);
+    }
+  }
+  for (const command of ['add', 'theme', 'lint', 'mcp']) assert.match(managedInstructions(), new RegExp(`npx werewolf-ui ${command}\\b`));
 });
 
 test('agent blocks keep BOM, CRLF and an existing standalone import', () => {

@@ -317,11 +317,11 @@ function Input({
           className={inputGroupButtonClassName}
           onClick={() => setPasswordShown((shown) => !shown)}
         >
-          {passwordShown ? (
-            <IconEyeOff size={fieldSize === "xl" ? 20 : 16} aria-hidden="true" />
-          ) : (
-            <IconEye size={fieldSize === "xl" ? 20 : 16} aria-hidden="true" />
-          )}
+          {/* Both eyes stay mounted in one cell and cross-fade, so the mark changes in place (DESIGN.md 11). */}
+          <span aria-hidden="true" className="grid *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard">
+            <IconEye size={fieldSize === "xl" ? 20 : 16} className={cn(passwordShown && "opacity-0")} />
+            <IconEyeOff size={fieldSize === "xl" ? 20 : 16} className={cn(!passwordShown && "opacity-0")} />
+          </span>
         </button>
       )}
       {trailingIcon && (

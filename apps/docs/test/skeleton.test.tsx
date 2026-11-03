@@ -52,7 +52,7 @@ describe("Skeleton markup", () => {
 
   test("each shape has a size of its own, so it shows with no className", () => {
     expect(skeletonVariants({ shape: "circular" }).split(" ")).toContain("size-8")
-    expect(skeletonVariants({ shape: "rectangular" }).split(" ")).toEqual(expect.arrayContaining(["aspect-video", "w-full"]))
+    expect(skeletonVariants({ shape: "rectangular" }).split(" ")).toEqual(expect.arrayContaining(["aspect-video", "w-full", "rounded-container"]))
     expect(skeletonVariants({ shape: "control" }).split(" ")).toEqual(expect.arrayContaining(["h-element-md", "w-full", "rounded-element"]))
   })
 

@@ -21,14 +21,13 @@ import { revealItem } from "./reveal-item"
 import { SMOOTH_SCROLL_EVENT } from "./smooth-scroll"
 
 /*
- * The first three screens of the homepage as one pinned scene (Joey, 2026-10-30). Six dashboard blocks start fanned
+ * The first three screens of the homepage as one pinned scene (Joey, 2026-10-30). Six CRM blocks start fanned
  * out under the hero, fly down into a bento beside the setup prompt, grow into one whole dashboard, and that
  * dashboard shrinks into the "Same prompt. Different result." comparison, where the default AI version slides in from
  * the left. Scroll drives every step, so scrolling back plays it in reverse.
  *
  * Where it can't pin (narrow or short screens, reduced motion) the same markup is plain sections: the hero, the setup
- * section with the blocks as a bento, and the comparison. The `pin:` variant (globals.css) styles the pinned version;
- * this component only measures and moves things while that media query matches.
+ * section with the blocks as a bento, and the comparison. The `pin:` variant (globals.css) styles the pinned version.
  */
 
 const PIN_QUERY = "(width >= 64rem) and (height >= 40rem) and (prefers-reduced-motion: no-preference)"
@@ -63,11 +62,11 @@ const STAGGER = 0.045
 // The bento's areas exist from md; below it the cells stack in order, so they carry no area there.
 const BENTO_AREA: Record<(typeof DASHBOARD_BLOCKS)[number], string> = {
   stats: "md:[grid-area:stats]",
-  revenue: "md:[grid-area:revenue]",
-  goal: "md:[grid-area:goal]",
-  calendar: "md:[grid-area:calendar]",
-  orders: "md:[grid-area:orders]",
-  activity: "md:[grid-area:activity]",
+  pipeline: "md:[grid-area:pipeline]",
+  contacts: "md:[grid-area:contacts]",
+  types: "md:[grid-area:types]",
+  owners: "md:[grid-area:owners]",
+  followups: "md:[grid-area:followups]",
 }
 // A gentle arc (Joey, 2026-10-30): small turns on a wide circle, a short gap under the actions.
 const FAN_ANGLE = 4.8
@@ -154,6 +153,40 @@ function SetupLead({ lang, lead, requirements }: { lang: Lang; lead: string; req
   )
 }
 
+/**
+ * The fan without motion, for wide and tall screens that ask for reduced motion: the same six cards on the same arc
+ * as the pinned scene's first frame, placed by CSS, so the hero shows the product with nothing moving.
+ */
+function HeroStillFan({ lang, copy }: { lang: Lang; copy: HomeCopy["dashboard"] }) {
+  const radius = 175 // in cqw: the pinned fan's radius is 1.75 times the zone's width
+  const top = Math.cos(((FAN_ANGLE / 2) * Math.PI) / 180)
+  return (
+    <div
+      data-slot="hero-fan-still"
+      aria-hidden="true"
+      inert
+      className="@container relative hidden min-h-80 flex-1 still:block"
+    >
+      {DASHBOARD_BLOCKS.map((id, index) => {
+        const angle = (index - (DASHBOARD_BLOCKS.length - 1) / 2) * FAN_ANGLE
+        const rad = (angle * Math.PI) / 180
+        return (
+          <div
+            key={id}
+            className="absolute top-(--spacing-2xl) left-1/2 aspect-10/7 w-[clamp(180px,20cqw,300px)] rounded-container shadow-med"
+            style={{
+              rotate: `${Number(angle.toFixed(3))}deg`,
+              translate: `calc(-50% + ${(radius * Math.sin(rad)).toFixed(3)}cqw) ${(radius * (top - Math.cos(rad))).toFixed(3)}cqw`,
+            }}
+          >
+            <DashboardBlock id={id} lang={lang} copy={copy} />
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 function usePinned() {
   return React.useSyncExternalStore(
     (onChange) => {
@@ -199,7 +232,6 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const hoverRef = React.useRef(-1)
   const fannedRef = React.useRef(true)
 
-  /** Raises one fan card above the others (Joey, 2026-10-30); -1 lets them all rest. */
   const setHover = React.useCallback((index: number) => {
     if (index === hoverRef.current) return
     hoverRef.current = index
@@ -521,14 +553,17 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                 <>
                   <div ref={fanZone} aria-hidden="true" className="hidden min-h-0 flex-1 pin:block" />
                   <HeroCards lang={lang} copy={d} />
+                  <HeroStillFan lang={lang} copy={d} />
                 </>
               }
             />
           </div>
 
-          <section aria-labelledby="setup" className="pin:absolute pin:inset-0">
-            <div className="mx-auto grid w-full max-w-6xl gap-2xl px-md pt-5xl pb-4xl md:px-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3xl pin:h-full pin:py-xl">
-              <div ref={setupText} className="flex min-w-0 flex-col justify-center pin:will-change-transform">
+          {/* Pinned, this layer sits on the hero. The section and the full-height grid let the pointer through
+              (a child keeps the default and would still cover the actions). Only the prompt takes clicks. */}
+          <section aria-labelledby="setup" className="pin:pointer-events-none pin:absolute pin:inset-0">
+            <div className="mx-auto grid w-full max-w-6xl gap-2xl px-md pt-5xl pb-4xl md:px-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3xl pin:pointer-events-none pin:h-full pin:py-xl">
+              <div ref={setupText} className="flex min-w-0 flex-col justify-center pin:pointer-events-auto pin:will-change-transform">
                 <Reveal stagger className="flex flex-col gap-lg">
                   <h2 id="setup" {...revealItem(0)} className="font-display text-display-2 text-pretty">
                     {copy.setup.title}
@@ -549,8 +584,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                 className={cn(
                   // Phones show the blocks as a row in the hero instead (HeroCards), so setup is only the prompt.
                   "hidden min-w-0 gap-md md:grid md:grid-cols-2",
-                  "md:[grid-template-areas:'stats_stats''revenue_revenue''goal_calendar''orders_activity']",
-                  "md:[grid-template-rows:minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1.55fr)_minmax(0,1.2fr)] md:h-[46rem]",
+                  "md:[grid-template-areas:'stats_stats''pipeline_types''contacts_contacts''owners_followups']",
+                  "md:[grid-template-rows:minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1.9fr)_minmax(0,1.3fr)] md:h-[46rem]",
                   "pin:h-full pin:max-h-[52rem] pin:self-center",
                 )}
               >
@@ -618,7 +653,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
               decorative
               className="absolute inset-x-xl top-md bottom-xl mx-auto max-w-[88rem] origin-top-left opacity-0 shadow-high will-change-transform"
             >
-              <div aria-hidden="true" className="grid min-h-0 flex-1 gap-md p-lg" style={DASHBOARD_GRID}>
+              <div aria-hidden="true" className="grid min-h-0 flex-1 gap-x-md gap-y-xl" style={DASHBOARD_GRID}>
                 {DASHBOARD_BLOCKS.map((id, index) => (
                   <div
                     key={id}

@@ -13,7 +13,6 @@ import { build } from "@werewolf-ui/tokens/build"
 
 import { DocView, Inline } from "@/components/doc-view"
 import { HomePage } from "@/components/home-page"
-import { DASHBOARD_ORDERS, DASHBOARD_STATS, formatMoney } from "@/components/home/dashboard/data"
 import { getDictionary } from "@/lib/dictionaries"
 import { DOC_SLUGS, loadDoc, tokenNames } from "@/lib/docs"
 import { promptFor } from "@/lib/docs/home"
@@ -236,9 +235,39 @@ describe("Design skill", () => {
     const groups = [...raw.matchAll(/^## (.+)$/gm)].map((m) => m[1])
     const rules = [...raw.matchAll(/^### (\d+)\. (.+)$/gm)].map((m) => [Number(m[1]), m[2]])
     const skill = parseSkill()
-    expect([...skill.groups.map((g) => g.title), skill.checklist!.title]).toEqual(groups)
+    expect([...skill.lead, ...skill.groups, ...skill.closing].map((g) => g.title)).toEqual(groups)
+    expect(skill.lead.map((s) => s.title)).toEqual(["The one idea", "Start from the closest example"])
+    expect(skill.closing.map((s) => s.title)).toEqual([
+      "Before you hand UI back",
+      "What you see, what you do",
+      "Review with fresh eyes",
+      "Hand the work over",
+    ])
     expect(skill.groups.flatMap((g) => g.rules.map((r) => [r.number, r.title]))).toEqual(rules)
     expect(rules.length).toBeGreaterThanOrEqual(15)
+  })
+
+  test("every example the skill tells agents to start from exists in that component's spec", () => {
+    const section = raw.slice(raw.indexOf("## Start from the closest example"), raw.indexOf("\n## ", raw.indexOf("## Start from the closest example") + 3))
+    const rows = section.split("\n").filter((line) => line.startsWith("| ") && !line.startsWith("| You need") && !line.startsWith("| ---"))
+    expect(rows.length).toBeGreaterThanOrEqual(10)
+    let checked = 0
+    for (const row of rows) {
+      const cell = row.split("|")[2]
+      // Each cell names a component, then one or more quoted example titles: Table "Invoices" and "No results".
+      for (const part of cell.split(/,\s*(?=[A-Z][A-Za-z]+ ")/)) {
+        const m = /^\s*([A-Z][A-Za-z]+) (.+)$/.exec(part)
+        if (!m) continue
+        const name = m[1].replace(/(?<!^)([A-Z])/g, "-$1").toLowerCase()
+        const spec = JSON.parse(fs.readFileSync(path.join(repoRoot, `components/${name}.spec.json`), "utf8"))
+        const titles = new Set(spec.examples.map((e: { title: string }) => e.title))
+        for (const [, title] of m[2].matchAll(/"([^"]+)"/g)) {
+          expect(titles.has(title), `${m[1]} "${title}"`).toBe(true)
+          checked++
+        }
+      }
+    }
+    expect(checked).toBeGreaterThanOrEqual(20)
   })
 
   test("the page lists each rule as a link and shows its full text, in both languages", () => {
@@ -255,6 +284,22 @@ describe("Design skill", () => {
     expect(vi).toContain("Chữ nội dung là 14px")
     expect(vi).not.toContain("Content text is 14px")
     expect(vi).toContain("File cài vào dự án giữ nguyên tiếng Anh")
+  })
+
+  test("four rules show a rendered pair, the right way first, with captions in both languages", () => {
+    for (const lang of locales) {
+      const html = view(loadDoc("design-skill", lang), lang)
+      const pairs = [...html.matchAll(/data-slot="rule-pair" data-pair="([a-z-]+)"/g)].map((m) => m[1])
+      expect(pairs).toEqual(["rule-gaps", "rule-nesting", "rule-metrics", "rule-ring"])
+      // Each picture is inert and hidden from screen readers; its caption is not.
+      expect(html.match(/<div inert="" aria-hidden="true"/g)!.length).toBeGreaterThanOrEqual(8)
+      // The pictures are not part of the page outline.
+      for (const pair of html.split('data-slot="rule-pair"').slice(1)) expect(pair.slice(0, pair.indexOf("</figure>"))).not.toMatch(/<h[1-6][\s>]/)
+    }
+    const md = docToMarkdown(loadDoc("design-skill", "en"))
+    expect(md).toContain("Do: the title and its description sit closer than the button below them.")
+    expect(md).toContain("Avoid: an accent ring that reads as focus nobody gave it.")
+    expect(docToMarkdown(loadDoc("design-skill", "vi"))).toContain("Tránh: Card trong Card, hai lớp viền và hai lớp padding.")
   })
 
   test("rule code is the file's code, character for character", () => {
@@ -540,11 +585,7 @@ describe("home page", () => {
   test("may name Pro, never a price or 'best'", () => {
     const sampleInvoices = /\$250\.00|\$1,200\.00/g
     for (const lang of locales) {
-      // The sample dashboard's revenue and orders are sample money, not prices.
-      const sampleMoney = [...DASHBOARD_STATS.filter((stat) => stat.currency), ...DASHBOARD_ORDERS].map((item) =>
-        formatMoney(lang, "value" in item ? item.value : item.amount),
-      )
-      const page_ = sampleMoney.reduce((t, money) => t.split(money).join(""), text(page(lang)).replace(sampleInvoices, ""))
+      const page_ = text(page(lang)).replace(sampleInvoices, "")
       expect(page_, lang).not.toMatch(/\$\d|\d+\s?(usd|đ)\b|\bbest\b/i)
     }
   })

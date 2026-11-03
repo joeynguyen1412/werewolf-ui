@@ -4,6 +4,45 @@ Token quyết định giá trị. Các luật này quyết định cách ghép c
 
 Nếu một luật và spec riêng của component mâu thuẫn, spec thắng cho component đó. Nếu bạn cần một giá trị mà không token nào cho, hãy dừng và nói ra thay vì viết cứng giá trị đó.
 
+Nếu dự án chưa có `.werewolf/managed.json`, Werewolf chưa được cài ở đó: chạy `npx werewolf-ui init` trước, để các token và class mà các luật này nhắc tới tồn tại.
+
+## Ý chính
+
+**Một màn hình trông như một sản phẩm thật: chỉ dựng từ token và component đang có, mỗi vùng có một thứ được chú ý, và mọi lần đổi trạng thái đều có chuyển động.**
+
+Năm kiểu UI do agent dựng hay hỏng. Khi review một màn hình, gọi tên kiểu bạn thấy, rồi sửa bằng các luật nó chỉ tới.
+
+- **Chật (Crowded).** Hàng nào cũng có metadata, badge và một nút; số ở khắp nơi; khoảng cách bị ép cho vừa. Không bỏ gì nên không gì nổi bật. Bớt trước khi thêm, và mỗi vùng chỉ một hành động chính (luật 6 và 17).
+- **Đóng hộp (Boxed).** Nhóm nào cũng nằm trong Card có viền, Card trong Card, một hàng Card nhỏ cho các con số liên quan. Viền làm việc gom nhóm mà khoảng cách lẽ ra phải làm (luật 6, 11 và 22).
+- **Phẳng (Flat).** Mọi phần tử cùng cỡ, cùng độ đậm, cùng khoảng cách, nên mắt không biết dừng ở đâu; hoặc ngược lại, mọi thứ cùng to. Mỗi vùng chỉ một thứ được nhấn: tiêu đề, con số, hay hành động mà màn hình tồn tại để làm (luật 1, 4 và 6).
+- **Tự chế (Invented).** Thứ hệ thống không có, bịa ra cho đủ: một mã hex, một tên token, `tracking-wide`, một icon tự vẽ, một chữ cái trong ô màu làm logo, lấp lánh và màu tím để nói "AI" (luật 3, 23 và 25). Nếu hệ thống thiếu, hãy nói ra.
+- **Đứng hình (Frozen).** Trạng thái đổi trong một khung hình: menu bật ra, dialog biến mất, nội dung bị spinner xoá trắng khi trang sau đang tải (luật 14 và 18).
+
+Cách sửa thường là bớt đi: ít bề mặt hơn, ít chữ hơn, một điểm nhấn rõ, rồi chuyển động nối trạng thái này với trạng thái sau.
+
+## Bắt đầu từ ví dụ gần nhất
+
+Phần lớn chất lượng của một màn hình được quyết định trước khi bạn viết nó. Tìm ví dụ có trong docs gần nhất với thứ bạn cần và chép cấu trúc của nó: các component, `size` của chúng, bố cục và khoảng cách xung quanh. Rồi đổi nội dung thành của sản phẩm. Một bản chép chỉ đổi chữ là khởi đầu tốt; một màn hình dựng lại sau khi liếc qua là chỗ bố cục bắt đầu lệch.
+
+Ví dụ của mỗi component nằm trong spec của nó (`spec.examples` từ tool MCP `get_component`) và trên trang docs của nó (`/components/<name>`, hoặc `/components/<name>.md` dạng chữ). Nếu dự án của bạn đã cài sẵn màn hình hay block, hãy bắt đầu từ cái gần nhất trong số đó trước.
+
+| Bạn cần | Bắt đầu từ |
+| --- | --- |
+| Một màn app có điều hướng | Sidebar "Inset layout" (luật 22) |
+| Cài đặt hoặc một form dài | Field "Default" và "With an error", Switch "With a description", RadioGroup "Cards" |
+| Một danh sách bản ghi | Table "Invoices", FilterBar "Small, above a table", Table "No results" và "Next page loading" |
+| Các con số chính | DataTrend "Inside a card", rồi dạng Chart gần nhất |
+| Chưa có gì | EmptyState "First use" và "Filtered results" |
+| Lần tải đầu | Skeleton "A card loading" và "A form loading" |
+| Một hành động phá huỷ | AlertDialog "Delete project" |
+| Hướng dẫn bắt đầu | Checklist "Getting started", Stepper "Checkout" |
+| Chat với người hoặc trợ lý | MessageList "Conversation" và "Assistant thinking", Composer "Message" |
+| Agent hay một job đã làm gì | Timeline "Agent run" |
+| Các cách đăng nhập | Logo "Sign-in options" |
+| Sửa trong panel bên | Sheet "Edit details", FileUpload "In a side panel" |
+| Phản hồi sau một hành động | Toast "Saved" và "With an action" |
+| Bảng lệnh | Command "In a dialog" |
+
 ## Chữ
 
 ### 1. Chữ nội dung là 14px
@@ -245,6 +284,23 @@ Popover hoặc menu lớn lên từ cạnh quay về phía trigger: `data-[side=
 
 Khối chứa tĩnh (Card, Separator, Badge, Kbd, EmptyState, Metadata, Field) không cần chuyển động riêng, nhưng mọi phần tử tương tác mà chúng render phải mang chuyển động đó. Component mà các phần tương tác là component khác (Pagination dùng Button, ToggleGroup dùng Toggle, TableSelection dùng Checkbox) kế thừa chuyển động của chúng.
 
+Thêm bốn điều mà chuyển động được đánh giá:
+
+- **Bị ngắt thì đi tiếp.** Thứ gì người dùng có thể đảo nhanh đều dùng transition, vì nó tiếp tục từ chỗ đang đứng. Không bao giờ mount lại hay đổi key một phần tử để phát lại lúc nó xuất hiện.
+- **Hàng xóm đi cùng.** Hàng mới mở chỗ của nó trong lúc xuất hiện; icon thêm cạnh nhãn mở chiều rộng và khoảng cách cùng lúc; nhãn dài ra thì kéo nút bên cạnh theo. Không gì bên cạnh thay đổi nhảy vào lúc cuối.
+- **Chữ và icon đổi tại chỗ.** Giữ cái cũ và cái mới trong cùng một ô grid và cho chúng mờ chéo, thay vì render cái này hoặc cái kia.
+- **Phản hồi trước kết quả.** Lần nhấn hiện ra trước, rồi mới đến kết quả. Spinner đã quay ngay từ khung hình đầu tiên nó hiện.
+
+```tsx
+// Do: both marks mounted, one cell, cross-faded
+<span className="grid *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard">
+  <IconCopy size={16} className={cn(copied && "opacity-0")} />
+  <IconCheck size={16} className={cn(!copied && "opacity-0")} />
+</span>
+// Avoid: one swaps for the other in a single frame
+{copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+```
+
 ### 15. Nội dung thu gọn giữ nguyên kích thước
 
 Khi một mục mở hoặc đóng, hãy animate chiều cao của lớp bọc có cắt (`overflow-hidden`), và để nội dung bên trong giữ đủ chiều rộng và chiều cao suốt thời gian đó. Đừng animate padding, cỡ chữ hoặc scale của nội dung, và đừng để nó reflow khi lớp bọc co lại; chữ xuống dòng lại giữa animation trông như hỏng. Dùng `duration-medium`, `ease-enter` để mở và `ease-exit` để đóng.
@@ -397,6 +453,62 @@ Một màn app có Sidebar đặt Sidebar trên nền canvas của trang và đ�
 <main className="p-8"><Card className="p-6">...whole page...</Card></main>
 ```
 
+## Nhận diện và chi tiết
+
+### 23. Icon lấy từ một bộ, logo là logo thật hoặc chữ thường
+
+Dùng một bộ icon cho cả sản phẩm (docs và registry dùng `@tabler/icons-react`), giữ nét mặc định, có `size` trên mọi icon và màu lấy từ `text-icon-*`. Mặc định là outline; bản filled chỉ cho trạng thái đang chọn hoặc đang bật. Không bao giờ tự vẽ icon bằng SVG inline: độ đậm và cỡ của nó không bao giờ khớp với các icon bên cạnh, và một glyph tự vẽ là dấu hiệu đầu tiên của UI do máy sinh.
+
+Logo của một sản phẩm là logo thật của nó. Với sản phẩm khác (nhà cung cấp đăng nhập, tích hợp, tài khoản đã kết nối) dùng `Logo` với `name` của nó. Sản phẩm chưa có logo thì viết tên bằng chữ thường. Một chữ cái trong ô màu không phải logo; chữ viết tắt trong `Avatar` là cho người và tài khoản, không phải cho sản phẩm.
+
+```tsx
+// Do
+<Button variant="secondary"><Logo name="github" size={16} />Continue with GitHub</Button>
+<span className="text-sm font-medium text-text-primary">Northwind</span>
+// Avoid
+<svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8" /></svg>
+<span className="flex size-6 items-center justify-center rounded-inner bg-accent text-text-on-accent">N</span>
+```
+
+### 24. Đừng khoanh viền thứ bạn muốn người ta chú ý
+
+Một viền accent hay quầng sáng quanh card nổi bật trông như trạng thái focus hoặc đang chọn mà không ai bấm. Viền ring chỉ có nghĩa là focus (`focus-visible:focus-ring`) hoặc một ô được chọn (`ring-accent` trên card của RadioGroup), không gì khác. Làm nổi thứ quan trọng theo cách hệ thống đã có: vị trí (đầu tiên, to nhất), bề mặt riêng (`bg-background-raised` cạnh các khối sunken), một `Badge`, hoặc Button chính bên trong.
+
+```tsx
+// Do
+<Card>
+  <CardHeader>
+    <CardTitle>Team</CardTitle>
+    <Badge>Most popular</Badge>
+  </CardHeader>
+  ...
+</Card>
+// Avoid
+<Card className="ring-2 ring-accent">...</Card>
+```
+
+### 25. Tính năng AI cho thấy AI làm gì
+
+Không lấp lánh, đũa phép hay ngôi sao để trang trí, và không dùng màu tím hay gradient làm "màu AI". Accent vẫn là accent của sản phẩm. Thay vào đó cho thấy việc nó làm: câu hỏi đã gửi, chỉ báo đang gõ khi nó suy nghĩ, câu trả lời hiện ra tại chỗ cùng chiều cao của nó, rồi nguồn và hành động sau đó. Sản phẩm nào vốn dùng icon lấp lánh cho tính năng của mình thì giữ icon đó; lấp lánh thêm vào chỉ để nói "đây là AI" thì bỏ.
+
+```tsx
+// Do
+<Button variant="secondary"><IconFileText size={16} />Summarize thread</Button>
+// Avoid
+<Button className="bg-linear-to-r from-violet-500 to-fuchsia-500"><IconSparkles size={16} />Ask AI</Button>
+```
+
+### 26. Các cạnh thẳng hàng hoặc cách nhau một khoảng
+
+Hai cạnh cách nhau 1 đến 3px trông như lỗi: một card dừng hụt cột bên cạnh, một icon lệch chữ một pixel, một badge gần chạm viền. Cho chúng thẳng hàng tuyệt đối, hoặc tách ra ít nhất `gap-sm`. Chấm, badge và viền ring nằm trọn trong padding của phần tử cha, và chữ không bao giờ chạm cạnh hộp chứa nó.
+
+```tsx
+// Do: the Card and the Table share the column's edges
+<section className="flex flex-col gap-lg"><Card>...</Card><Table>...</Table></section>
+// Avoid: one block inset a hair from its neighbour
+<section className="flex flex-col gap-lg"><Card className="mx-0.5">...</Card><Table>...</Table></section>
+```
+
 ## Trước khi trả UI
 
 - Mọi giá trị là một class token; không hex, không px ngoài các giá trị arbitrary mà các luật trên chỉ.
@@ -411,3 +523,50 @@ Một màn app có Sidebar đặt Sidebar trên nền canvas của trang và đ�
 - Không class độ đục nào khác ngoài `opacity-pending`, `opacity-disabled`, `opacity-subtle` (và `opacity-0` / `opacity-100` cho một fade), không alpha màu như `/60`, và không làm chữ nhạt bằng độ đục (luật 20).
 - Tối đa hai lớp kính trên một màn hình, chỉ trên lớp nổi, `material-refract` chỉ trên phần tử có kích thước cố định (luật 21).
 - Một màn app có Sidebar đặt nội dung trong `SidebarInset` cạnh `<Sidebar inset>`, chỉ đệm một lần (luật 22).
+- Icon lấy từ một bộ, có `size` trên từng icon, không icon tự vẽ; logo là `Logo` hoặc chữ thường, không bao giờ là một chữ cái trong ô màu (luật 23).
+- Không viền ring hay quầng sáng để chỉ vào card nổi bật: ring nghĩa là focus hoặc ô được chọn (luật 24).
+- Không lấp lánh, đũa phép, màu tím hay gradient để nói "AI" (luật 25).
+- Không có cạnh cách nhau 1 đến 3px: chúng thẳng hàng hoặc cách ít nhất `gap-sm` (luật 26).
+
+## Thấy gì, sửa gì
+
+| Bạn thấy | Bạn làm |
+| --- | --- |
+| Một hàng Card nhỏ cho các con số liên quan | Một khung có viền, chia bằng `border-s` hoặc `border-t` (luật 22) |
+| Card nằm trong Card | Khoảng cách, một đường chia `border-t border-border` hoặc một khối sunken (luật 11) |
+| Mọi khoảng cách bằng nhau | Khoảng cách trong nhỏ hơn khoảng cách bao ngoài một bậc (luật 6) |
+| Spinner ở chỗ nội dung vừa có | Giữ nội dung trên màn hình, đánh dấu `pending` trong một transition (luật 18) |
+| Menu, sheet hay dialog hiện ra hoặc biến mất trong một khung hình | Vào bằng `ease-enter`, ra bằng `data-[state=closed]:animate-exit-*` (luật 14) |
+| Mã hex, `opacity-60`, alpha `/60` hoặc `tracking-*` | Class token. Nếu không token nào hợp, dừng lại và nêu tên token còn thiếu (luật 3 và 20) |
+| `font-bold` hoặc Title Case | `font-medium` hoặc vai trò heading, viết hoa chữ đầu câu (luật 2 và 4) |
+| `border` và `shadow-*` trên cùng một lớp | `ring-1 ring-border` cùng shadow (luật 9) |
+| Input `md` cạnh Button `lg` | Một bậc kích thước cho cả hàng (luật 17) |
+| Cạnh cách nhau 1 đến 3px, hoặc chữ chạm hộp chứa | Cho thẳng hàng tuyệt đối, hoặc tách ít nhất `gap-sm` (luật 26) |
+| Icon tự vẽ, hoặc chữ cái trong ô màu làm logo | Icon từ bộ icon, `Logo`, hoặc tên bằng chữ thường (luật 23) |
+| Lấp lánh, màu tím hay gradient trên một hành động AI | Nhãn nói rõ nó làm gì, và việc nó làm hiện ra tại chỗ (luật 25) |
+| Viền accent quanh gói nổi bật | Vị trí, một `Badge` hoặc Button chính của nó (luật 24) |
+| Một lỗi lint mà bạn nghĩ là cố ý | Nhìn lại trên màn hình. Nếu vẫn đúng, ghi lý do trong ghi chú bàn giao; không bao giờ ẩn phần tử để xoá lỗi |
+
+## Review bằng mắt mới
+
+Khi review UI, của bạn hay của agent khác, hãy đánh giá thứ trên màn hình, không phải kế hoạch hay comment trong code. Chụp màn hình trước: ở độ rộng desktop và rộng 390px, tối và sáng, và một lần với reduced motion. Khi app đang chạy, `npx werewolf-ui check <url>` (hoặc tool MCP `check_page`) chụp bốn ảnh đầu và gọi tên các lỗi nó thấy được; dù vậy vẫn mở ảnh ra xem.
+
+- Câu hỏi đầu tiên: màn hình này có đúng cho sản phẩm này không, hay có thể là bất kỳ app nào cùng loại?
+- Gọi tên kiểu hỏng bạn thấy trong phần Ý chính, rồi kiểm theo thứ tự: bố cục, phân cấp và mật độ, chuyển động, chi tiết. Xếp lỗi theo mức nó làm hỏng màn hình, không theo độ dễ sửa.
+- Mỗi lỗi gồm: bạn thấy gì, ảnh chụp nào cho thấy nó, cách sửa trong một dòng và số luật.
+- Chạy `npx werewolf-ui lint` trên các file đã đổi. Lint sạch là cần, chưa phải đủ.
+- Không sửa gì trong lúc review, và không làm nhẹ một lỗi chỉ vì màn hình gần xong. Nếu không có gì sai, ghi "không có gì" và liệt kê các ảnh đã xem.
+
+## Bàn giao công việc
+
+Kết thúc mỗi thay đổi UI bằng một ghi chú ngắn, để người sau biết nên tin vào đâu:
+
+```md
+Started from: <the documented example or screen you copied>
+Changed: <what is new or different from it>
+Checked: <widths, themes, reduced motion, lint result>
+Not checked: <what you did not look at, and why>
+Missing: <tokens or components you needed and stopped at>
+```
+
+Luôn điền "Not checked". Một ghi chú nói rằng mọi thứ đã được kiểm là ghi chú không ai tin.

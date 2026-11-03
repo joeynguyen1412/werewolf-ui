@@ -29,6 +29,7 @@ import {
   type RadiusLevel,
   type Seed,
 } from "@/lib/theme-defaults"
+import { MobileSheetContent } from "./mobile-sheet"
 import { ThemeSwitch } from "./theme-switch"
 
 type ThemeModule = typeof import("@/lib/theme")
@@ -73,9 +74,14 @@ function useIsDesktop() {
 export function ThemePanel({
   dict,
   trigger = "button",
+  open,
+  onOpenChange,
 }: {
-  dict: Pick<Dictionary, "theme" | "accent" | "header">
-  trigger?: "button" | "icon" | "text"
+  dict: Pick<Dictionary, "theme" | "accent" | "header" | "site">
+  /** none renders no trigger: the panel opens from open, such as from the mobile menu. */
+  trigger?: "button" | "icon" | "text" | "none"
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
   const t = dict.theme
   const triggerProps =
@@ -225,142 +231,165 @@ export function ThemePanel({
 
   const isDesktop = useIsDesktop()
 
-  return (
-    <Sheet
-      onOpenChange={(open) => {
-        if (open) void evaluate(loadStored().next).catch(() => {})
-      }}
-    >
-      <SheetTrigger asChild>
-        <Button variant="secondary" size="md" {...triggerProps}>
-          <IconPalette size={16} aria-hidden />
-          {trigger === "button" && <span className="hidden sm:inline">{t.trigger}</span>}
-          {trigger === "text" && <span>{t.customize}</span>}
-        </Button>
-      </SheetTrigger>
-      <SheetContent
-        data-slot="theme-panel"
-        aria-label={t.trigger}
-        aria-describedby={undefined}
-        side={isDesktop ? "right" : "bottom"}
-        size={isDesktop ? "md" : "lg"}
-        className="gap-md"
-      >
-        <SheetTitle>{t.trigger}</SheetTitle>
-        <div className="flex flex-col gap-xs">
-          <span className={rowLabel}>{t.mode}</span>
-          <ThemeSwitch dict={dict.header} onChange={() => void evaluate(latest.current).catch(() => {})} />
-        </div>
+  // Opened from outside (the mobile menu), the stored choices load on open like a trigger press.
+  const wasOpen = React.useRef(false)
+  React.useEffect(() => {
+    if (open && !wasOpen.current) void evaluate(loadStored().next).catch(() => {})
+    wasOpen.current = !!open
+  }, [open, evaluate, loadStored])
 
-        <div className="flex flex-col gap-xs">
-          <span className={rowLabel}>{t.accent}</span>
-          {/* Inline: the picking area sits in the sheet, no second layer to open. */}
-          <ColorPicker
-            variant="inline"
-            aria-label={dict.accent.trigger}
-            className="w-full"
-            value={seed.accent}
-            onValueChange={previewAccent}
-            onValueCommit={(hex) => void commit({ ...latest.current, accent: hex })}
-            hexLabel={dict.accent.hex}
-            hexPlaceholder={dict.accent.placeholder}
-            hexError={dict.accent.invalid}
-            areaLabel={dict.accent.areaLabel}
-            hueLabel={dict.accent.hueLabel}
-            saturationLabel={dict.accent.saturationLabel}
-            brightnessLabel={dict.accent.brightnessLabel}
-          />
-          <p className="text-sm text-text-secondary">{dict.accent.help}</p>
-          {used?.notice && (
-            <div className="flex flex-col gap-xs" data-slot="accent-used">
-              <div className="flex items-center gap-md text-sm text-text-secondary">
-                <AccentSample label={dict.accent.picked} color={used.picked} />
-                <AccentSample label={dict.accent.used} color={used.used} />
-              </div>
-              <p className="text-sm text-text-secondary">
-                {used.notice === "flipped" ? dict.accent.flipped : dict.accent.adjusted}
-              </p>
+  const body = (
+    <>
+      <div className="flex flex-col gap-xs">
+        <span className={rowLabel}>{t.mode}</span>
+        <ThemeSwitch dict={dict.header} onChange={() => void evaluate(latest.current).catch(() => {})} />
+      </div>
+
+      <div className="flex flex-col gap-xs">
+        <span className={rowLabel}>{t.accent}</span>
+        {/* Inline: the picking area sits in the sheet, no second layer to open. */}
+        <ColorPicker
+          variant="inline"
+          aria-label={dict.accent.trigger}
+          className="w-full"
+          value={seed.accent}
+          onValueChange={previewAccent}
+          onValueCommit={(hex) => void commit({ ...latest.current, accent: hex })}
+          hexLabel={dict.accent.hex}
+          hexPlaceholder={dict.accent.placeholder}
+          hexError={dict.accent.invalid}
+          areaLabel={dict.accent.areaLabel}
+          hueLabel={dict.accent.hueLabel}
+          saturationLabel={dict.accent.saturationLabel}
+          brightnessLabel={dict.accent.brightnessLabel}
+        />
+        <p className="text-sm text-text-secondary">{dict.accent.help}</p>
+        {used?.notice && (
+          <div className="flex flex-col gap-xs" data-slot="accent-used">
+            <div className="flex items-center gap-md text-sm text-text-secondary">
+              <AccentSample label={dict.accent.picked} color={used.picked} />
+              <AccentSample label={dict.accent.used} color={used.used} />
             </div>
-          )}
-        </div>
+            <p className="text-sm text-text-secondary">
+              {used.notice === "flipped" ? dict.accent.flipped : dict.accent.adjusted}
+            </p>
+          </div>
+        )}
+      </div>
 
-        <div className="flex flex-col gap-xs" data-slot="theme-tint">
-          <span id={tintId} className={rowLabel}>
-            {t.tint}
-          </span>
+      <div className="flex flex-col gap-xs" data-slot="theme-tint">
+        <span id={tintId} className={rowLabel}>
+          {t.tint}
+        </span>
+        <ToggleGroup
+          type="single"
+          size="md"
+          aria-labelledby={tintId}
+          aria-describedby={tintOn ? undefined : tintHelpId}
+          disabled={!tintOn}
+          value={tintValue}
+          onValueChange={pickTint}
+        >
+          {TINT_STEPS.map((step, i) => (
+            <ToggleGroupItem key={step} value={String(step)}>
+              {tintLabels[i]}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        {!tintOn && (
+          <p id={tintHelpId} className="text-sm text-text-secondary">
+            {t.tintNoHue}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-xs" data-slot="theme-radius">
+        <span id={radiusId} className={rowLabel}>
+          {t.radius}
+        </span>
+        <div className="flex items-center gap-sm">
           <ToggleGroup
             type="single"
             size="md"
-            aria-labelledby={tintId}
-            aria-describedby={tintOn ? undefined : tintHelpId}
-            disabled={!tintOn}
-            value={tintValue}
-            onValueChange={pickTint}
+            aria-labelledby={radiusId}
+            value={seed["radius-base"]}
+            onValueChange={pickRadius}
           >
-            {TINT_STEPS.map((step, i) => (
-              <ToggleGroupItem key={step} value={String(step)}>
-                {tintLabels[i]}
-              </ToggleGroupItem>
-            ))}
+            {RADIUS_LEVELS.map((level) => {
+              const Icon = RADIUS_ICONS[level]
+              return (
+                <ToggleGroupItem key={level} value={level} iconOnly aria-label={radiusLabels[level]} title={radiusLabels[level]}>
+                  <Icon size={16} aria-hidden />
+                </ToggleGroupItem>
+              )
+            })}
           </ToggleGroup>
-          {!tintOn && (
-            <p id={tintHelpId} className="text-sm text-text-secondary">
-              {t.tintNoHue}
-            </p>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-xs" data-slot="theme-radius">
-          <span id={radiusId} className={rowLabel}>
-            {t.radius}
+          <span aria-hidden className="text-sm text-text-secondary">
+            {radiusLabels[seed["radius-base"] as RadiusLevel]}
           </span>
-          <div className="flex items-center gap-sm">
-            <ToggleGroup
-              type="single"
-              size="md"
-              aria-labelledby={radiusId}
-              value={seed["radius-base"]}
-              onValueChange={pickRadius}
-            >
-              {RADIUS_LEVELS.map((level) => {
-                const Icon = RADIUS_ICONS[level]
-                return (
-                  <ToggleGroupItem key={level} value={level} iconOnly aria-label={radiusLabels[level]} title={radiusLabels[level]}>
-                    <Icon size={16} aria-hidden />
-                  </ToggleGroupItem>
-                )
-              })}
-            </ToggleGroup>
-            <span aria-hidden className="text-sm text-text-secondary">
-              {radiusLabels[seed["radius-base"] as RadiusLevel]}
-            </span>
-          </div>
         </div>
+      </div>
 
-        <Separator />
+      <Separator />
 
-        <div className="flex flex-col gap-xs">
-          <div className="flex flex-wrap gap-sm">
-            <Button variant="solid" size="md" onClick={copyCommand}>
-              {copied === "command" ? t.copied : t.copyCommand}
-            </Button>
-            <Button variant="secondary" size="md" onClick={copyCss}>
-              {copied === "css" ? t.copied : t.copyCss}
-            </Button>
-            <Button variant="secondary" size="md" onClick={download}>
-              {t.downloadCss}
-            </Button>
-          </div>
-          <p className="text-sm text-text-secondary">{t.exportHelp}</p>
-        </div>
-
-        <div className="flex items-center justify-between gap-md text-sm text-text-secondary">
-          <Button variant="ghost" size="md" onClick={() => void commit(DEFAULT_SEED, "reset")}>
-            {t.reset}
+      <div className="flex flex-col gap-xs">
+        <div className="flex flex-wrap gap-sm">
+          <Button variant="solid" size="md" onClick={copyCommand}>
+            {copied === "command" ? t.copied : t.copyCommand}
           </Button>
-          <span>{t.saved}</span>
+          <Button variant="secondary" size="md" onClick={copyCss}>
+            {copied === "css" ? t.copied : t.copyCss}
+          </Button>
+          <Button variant="secondary" size="md" onClick={download}>
+            {t.downloadCss}
+          </Button>
         </div>
-      </SheetContent>
+        <p className="text-sm text-text-secondary">{t.exportHelp}</p>
+      </div>
+
+      <div className="flex items-center justify-between gap-md text-sm text-text-secondary">
+        <Button variant="ghost" size="md" onClick={() => void commit(DEFAULT_SEED, "reset")}>
+          {t.reset}
+        </Button>
+        <span>{t.saved}</span>
+      </div>
+    </>
+  )
+
+  return (
+    <Sheet
+      open={open}
+      onOpenChange={(next) => {
+        if (next && open === undefined) void evaluate(loadStored().next).catch(() => {})
+        onOpenChange?.(next)
+      }}
+    >
+      {trigger !== "none" && (
+        <SheetTrigger asChild>
+          <Button variant="secondary" size="md" {...triggerProps}>
+            <IconPalette size={16} aria-hidden />
+            {trigger === "button" && <span className="hidden sm:inline">{t.trigger}</span>}
+            {trigger === "text" && <span>{t.customize}</span>}
+          </Button>
+        </SheetTrigger>
+      )}
+      {isDesktop ? (
+        <SheetContent data-slot="theme-panel" aria-label={t.trigger} aria-describedby={undefined} side="right" size="md" className="gap-md">
+          <SheetTitle>{t.trigger}</SheetTitle>
+          {body}
+        </SheetContent>
+      ) : (
+        <MobileSheetContent
+          data-slot="theme-panel"
+          aria-label={t.trigger}
+          aria-describedby={undefined}
+          title={t.trigger}
+          closeLabel={dict.site.close}
+          bodyClassName="gap-md"
+        >
+          {body}
+        </MobileSheetContent>
+      )}
     </Sheet>
   )
 }

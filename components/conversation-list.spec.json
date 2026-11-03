@@ -117,7 +117,7 @@
       },
       "conversation": {
         "gap": "spacing-md",
-        "border-radius": "radius-element",
+        "border-radius": "radius-item",
         "padding-inline": "spacing-md",
         "padding-block": "spacing-sm",
         "transition-duration": "duration-fast",

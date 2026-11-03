@@ -345,9 +345,14 @@ describe("Input P2 props", () => {
     const toggle = host.querySelector<HTMLButtonElement>('[data-slot="input-password-toggle"]')!
     expect(toggle.getAttribute("aria-label")).toBe("Show password")
     expect(toggle.getAttribute("aria-pressed")).toBe("false")
+    const shownEye = () => [...toggle.querySelectorAll("svg")].filter((svg) => !svg.classList.contains("opacity-0")).map((svg) => svg.getAttribute("class"))
+    expect(shownEye()).toEqual([expect.stringMatching(/tabler-icon-eye( |$)/)])
     act(() => toggle.click())
     expect(host.querySelector("input")!.type).toBe("text")
     expect(toggle.getAttribute("aria-pressed")).toBe("true")
+    // Both eyes stay mounted and cross-fade: the mark changes in place.
+    expect(toggle.querySelectorAll("svg")).toHaveLength(2)
+    expect(shownEye()).toEqual([expect.stringContaining("tabler-icon-eye-off")])
     unmount()
     expect(html(<Input type="text" showPasswordToggle />)).not.toContain("input-password-toggle")
   })

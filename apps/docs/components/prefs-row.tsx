@@ -13,7 +13,7 @@ export function PrefsRow({
   className,
 }: {
   lang: Lang
-  dict: Pick<Dictionary, "theme" | "accent" | "header">
+  dict: Pick<Dictionary, "theme" | "accent" | "header" | "site">
   className?: string
 }) {
   return (

@@ -52,7 +52,10 @@ describe("MessageActions", () => {
     await act(async () => root.render(<MessageActions pinned onPinnedChange={(p) => changes.push(p)} />))
     const pin = buttons()[0]
     expect(pin.getAttribute("aria-pressed")).toBe("true")
-    expect(pin.querySelector("svg")?.getAttribute("class")).toContain("tabler-icon-pin-filled")
+    // Both pins are mounted and cross-fade; only the filled one shows while pinned.
+    const shown = [...pin.querySelectorAll("svg")].filter((svg) => !svg.classList.contains("opacity-0"))
+    expect(shown).toHaveLength(1)
+    expect(shown[0].getAttribute("class")).toContain("tabler-icon-pin-filled")
     await act(async () => pin.click())
     expect(changes).toEqual([false])
   })

@@ -3,16 +3,21 @@ import path from "node:path"
 
 import type { Lang } from "@/lib/i18n"
 import { parseMarkdown } from "./markdown"
+import type { RulePairId } from "@/components/rule-pairs"
 import type { Block, Doc, DocSection, Translated } from "./types"
 
 export const SKILL_FILE = "skills/werewolf-design/SKILL.md"
 
 export type SkillRule = { number: number; title: string; blocks: Block[] }
+/** A `## ` section with no numbered rules in it, such as "The one idea" or "Before you hand UI back". */
+export type SkillSection = { title: string; blocks: Block[] }
 export type Skill = {
   intro: Block[]
+  /** Sections before the first group of rules. */
+  lead: SkillSection[]
   groups: { title: string; rules: SkillRule[] }[]
-  /** The closing section, "Before you hand UI back": a title and a bullet list. */
-  checklist: { title: string; blocks: Block[] } | null
+  /** Sections after the last group of rules: the hand-back checklist and the review notes. */
+  closing: SkillSection[]
 }
 
 function readSkillFile(): string {
@@ -42,14 +47,16 @@ export function parseSkill(source: string = readSkillFile()): Skill {
   const [head, ...groupSources] = body.split(/^## /m)
   const intro = parseMarkdown(head.replace(/^# .*$/m, "")).filter((b) => b.type === "p")
   const groups: Skill["groups"] = []
-  let checklist: Skill["checklist"] = null
+  const lead: SkillSection[] = []
+  const closing: SkillSection[] = []
   for (const source of groupSources) {
     const [titleLine, ...rest] = source.split("\n")
     const text = rest.join("\n")
     if (!/^### /m.test(text)) {
-      checklist = { title: titleLine.trim(), blocks: parseMarkdown(text) }
+      ;(groups.length === 0 ? lead : closing).push({ title: titleLine.trim(), blocks: parseMarkdown(text) })
       continue
     }
+    if (closing.length > 0) throw new Error(`rule group "${titleLine.trim()}" in ${SKILL_FILE} comes after a closing section`)
     const rules = text
       .split(/^### /m)
       .slice(1)
@@ -65,7 +72,7 @@ export function parseSkill(source: string = readSkillFile()): Skill {
       })
     groups.push({ title: titleLine.trim(), rules })
   }
-  return { intro, groups, checklist }
+  return { intro, lead, groups, closing }
 }
 
 type Copy = {
@@ -119,6 +126,45 @@ const copy: Translated<Copy> = {
   },
 }
 
+/** Rules the page also shows as a rendered pair, placed after the rule's first paragraph. One caption line per side. */
+const pairs: Record<number, { id: RulePairId; text: Translated<string> }> = {
+  6: {
+    id: "rule-gaps",
+    text: {
+      en: "Do: the title and its description sit closer than the button below them.\nAvoid: one gap for everything, so nothing reads as a group.",
+      vi: "Nên: tiêu đề và mô tả đứng gần nhau hơn so với nút bên dưới.\nTránh: một khoảng cách cho mọi thứ, nên không gì đọc thành một nhóm.",
+    },
+  },
+  11: {
+    id: "rule-nesting",
+    text: {
+      en: "Do: a sunken block inside the Card.\nAvoid: a Card inside a Card, two borders and two paddings.",
+      vi: "Nên: một khối sunken bên trong Card.\nTránh: Card trong Card, hai lớp viền và hai lớp padding.",
+    },
+  },
+  22: {
+    id: "rule-metrics",
+    text: {
+      en: "Do: related numbers share one frame, divided by a border.\nAvoid: a row of small Cards, one per number.",
+      vi: "Nên: các con số liên quan chung một khung, chia bằng đường viền.\nTránh: một hàng Card nhỏ, mỗi số một Card.",
+    },
+  },
+  24: {
+    id: "rule-ring",
+    text: {
+      en: "Do: the featured plan has a Badge and the primary Button.\nAvoid: an accent ring that reads as focus nobody gave it.",
+      vi: "Nên: gói nổi bật có Badge và Button chính.\nTránh: viền accent trông như focus mà không ai bấm.",
+    },
+  },
+}
+
+function withPair(rule: SkillRule, lang: Lang): Block[] {
+  const pair = pairs[rule.number]
+  if (!pair) return rule.blocks
+  const [first, ...rest] = rule.blocks
+  return [first, { type: "demo", id: pair.id, text: pair.text[lang] }, ...rest]
+}
+
 export const ruleId = (n: number) => `rule-${n}`
 
 const groupId = (title: string) => `group-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`
@@ -129,6 +175,8 @@ export function designSkillDoc(lang: Lang, skill?: Skill): Doc {
   // Anchors stay on the English titles, so both languages share one link.
   const ids = lang === "vi" && skill == null ? skillFor("en") : shown
   if (ids.groups.length !== shown.groups.length) throw new Error("Vietnamese design skill has a different group count")
+  if (ids.lead.length !== shown.lead.length || ids.closing.length !== shown.closing.length)
+    throw new Error("Vietnamese design skill has a different section count")
   const index: Block[] = shown.groups.flatMap((group) => [
     { type: "p" as const, text: `**${group.title}**` },
     {
@@ -148,17 +196,15 @@ export function designSkillDoc(lang: Lang, skill?: Skill): Doc {
         return {
           id: ruleId(r.number),
           title: `${r.number}. ${r.title}`,
-          blocks: r.blocks,
+          blocks: withPair(r, lang),
         }
       }),
     }
   })
-  if (shown.checklist)
-    rules.push({
-      id: "checklist",
-      title: shown.checklist.title,
-      blocks: shown.checklist.blocks,
-    })
+  // Anchors come from the English titles; the hand-back checklist keeps its old anchor.
+  const sectionId = (title: string) => (title === "Before you hand UI back" ? "checklist" : groupId(title).replace(/^group-/, ""))
+  const lead: DocSection[] = shown.lead.map((s, i) => ({ id: sectionId(ids.lead[i].title), title: s.title, blocks: s.blocks }))
+  const closing: DocSection[] = shown.closing.map((s, i) => ({ id: sectionId(ids.closing[i].title), title: s.title, blocks: s.blocks }))
   return {
     path: "/docs/design-skill",
     title: c.title,
@@ -180,7 +226,7 @@ export function designSkillDoc(lang: Lang, skill?: Skill): Doc {
         title: c.manual.title,
         blocks: [{ type: "p", text: c.manual.text }],
       },
-      { id: "rules", title: c.rules, blocks: [], sections: rules },
+      { id: "rules", title: c.rules, blocks: [], sections: [...lead, ...rules, ...closing] },
     ],
   }
 }

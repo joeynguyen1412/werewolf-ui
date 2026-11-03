@@ -46,7 +46,7 @@
     "base": {
       "root": {
         "background-color": "color-background-gray",
-        "border-radius": "radius-element"
+        "border-radius": "radius-container"
       },
       "blurred": {
         "filter-blur": "blur-lg"

@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { DashboardBlock } from "@/components/home/dashboard/blocks"
-import { DASHBOARD_BLOCKS, formatMoney } from "@/components/home/dashboard/data"
+import { CRM_OWNERS, CRM_PIPELINE, CRM_TOTAL, CRM_TYPES, DASHBOARD_BLOCKS, formatNumber } from "@/components/home/dashboard/data"
 import { HomeScene } from "@/components/home/home-scene"
 import { homeCopy } from "@/lib/docs/home"
 import { locales } from "@/lib/i18n"
@@ -38,6 +38,37 @@ describe("home scene", () => {
     expect(html).toMatch(/aria-hidden="true" inert="" data-slot="setup-bento"/)
   })
 
+  test("the dashboard blocks are pictures of an app: no heading inside them joins the page outline", () => {
+    for (const lang of locales) {
+      const c = homeCopy(lang).dashboard
+      for (const id of DASHBOARD_BLOCKS) {
+        expect(renderToStaticMarkup(<DashboardBlock id={id} lang={lang} copy={c} />), `${lang} ${id}`).not.toMatch(/<h[1-6][\s>]/)
+      }
+    }
+  })
+
+  test("reduced motion on a wide screen: the six blocks stay in the hero as a still fan and in the setup bento", () => {
+    const html = scene()
+    const fan = html.match(/<div data-slot="hero-fan-still" aria-hidden="true" inert="" class="([^"]*)">/)!
+    for (const cls of ["hidden", "still:block", "flex-1"]) expect(fan[1].split(" ")).toContain(cls)
+    const cards = html.slice(fan.index!, html.indexOf('id="setup"'))
+    expect([...cards.matchAll(/data-block="([a-z]+)"/g)].map((m) => m[1])).toEqual([...DASHBOARD_BLOCKS])
+    // Placed once by CSS, on the pinned fan's arc: the middle two lean by half a step, the outer ones by two and a half.
+    const angles = [...cards.matchAll(/rotate:(-?[\d.]+)deg/g)].map((m) => Number(m[1]))
+    expect(angles).toEqual([-12, -7.2, -2.4, 2.4, 7.2, 12])
+    // The cards themselves never move: no transition or animation on the placed wrappers.
+    const placed = [...cards.matchAll(/<div class="(absolute top-\(--spacing-2xl\)[^"]*)" style="rotate/g)].map((m) => m[1])
+    expect(placed).toHaveLength(6)
+    for (const cls of placed) expect(cls).not.toMatch(/transition|animate-|starting:/)
+    // Setup keeps its bento beside the prompt (Joey): nothing hides it under reduced motion.
+    expect(html).not.toContain("still:hidden")
+    expect(html).toMatch(/data-slot="setup-bento" class="[^"]*md:grid/)
+    const css = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8")
+    expect(css).toContain(
+      "@custom-variant still (@media (width >= 64rem) and (height >= 40rem) and (prefers-reduced-motion: reduce));",
+    )
+  })
+
   test("the pinned parts are styled only under the pin variant, so the plain sections need no script", () => {
     const html = scene()
     expect(html).toContain("pin:sticky")
@@ -55,7 +86,7 @@ describe("home scene", () => {
     const html = scene()
     const row = html.match(/<div data-slot="hero-cards" aria-hidden="true" tabindex="-1" class="([^"]*)">/)!
     for (const cls of ["snap-x", "overflow-x-auto", "md:hidden"]) expect(row[1]).toContain(cls)
-    const cards = html.slice(row.index!, html.indexOf('id="setup"'))
+    const cards = html.slice(row.index!, html.indexOf('data-slot="hero-fan-still"'))
     expect([...cards.matchAll(/data-block="([a-z]+)"/g)].map((m) => m[1])).toEqual([...DASHBOARD_BLOCKS])
     expect(cards.match(/<div inert="" class="[^"]*snap-center/g)).toHaveLength(6)
     expect(html).toMatch(/data-slot="setup-bento" class="hidden [^"]*md:grid/)
@@ -64,6 +95,13 @@ describe("home scene", () => {
 
   test("the pinned compare layer lets clicks through to the setup prompt under it", () => {
     expect(scene()).toMatch(/data-slot="compare-layer" class="pointer-events-none [^"]*pin:absolute pin:inset-0/)
+  })
+
+  test("the pinned setup layer lets clicks through to the hero actions under it", () => {
+    const html = scene()
+    expect(html).toMatch(/<section aria-labelledby="setup" class="pin:pointer-events-none pin:absolute pin:inset-0">/)
+    expect(html).toMatch(/pin:pointer-events-none pin:h-full pin:py-xl/)
+    expect(html).toMatch(/pin:pointer-events-auto pin:will-change-transform/)
   })
 
   test("a fan card rises above the others under the pointer", () => {
@@ -75,32 +113,38 @@ describe("home scene", () => {
   test("the dashboard sits in the site's layout: content in one floating panel on the gray canvas", () => {
     const html = scene()
     expect(html).toMatch(/data-slot="dashboard-shell"[^>]*class="[^"]*bg-background-sunken/)
-    expect(html).toMatch(/data-slot="dashboard-panel" class="[^"]*rounded-page[^"]*bg-background-page[^"]*shadow-low/)
+    expect(html).toMatch(/data-slot="dashboard-panel"[^>]*class="[^"]*rounded-page[^"]*bg-background-page/)
   })
 
-  test("the dashboard copy is complete in both languages and holds no prices", () => {
+  test("the CRM copy is complete in both languages and holds no prices", () => {
     for (const lang of locales) {
       const d = homeCopy(lang).dashboard
-      expect(d.nav).toHaveLength(6)
-      expect(d.revenue.ranges).toHaveLength(3)
-      expect(Object.keys(d.orders.statuses)).toEqual(["paid", "due", "refunded"])
+      expect(Object.keys(d.lists.items)).toHaveLength(9)
+      expect(Object.keys(d.nav)).toHaveLength(8)
+      expect(Object.keys(d.pipeline.statuses)).toEqual(CRM_PIPELINE.map((step) => step.status))
+      expect(Object.keys(d.types.items)).toEqual(CRM_TYPES.map((item) => item.type))
+      expect(d.contacts.showing).toContain("{n}")
       expect(JSON.stringify(d)).not.toMatch(/\$\d/)
     }
   })
 
-  test("money follows the language", () => {
-    expect(formatMoney("en", 48210)).toBe("$48,210")
-    expect(formatMoney("en", 64.5)).toBe("$64.50")
-    expect(formatMoney("vi", 48210)).toMatch(/^48\.210\s?US\$$/)
+  test("the cards agree: pipeline, types and owners each add up to every contact", () => {
+    for (const list of [CRM_PIPELINE, CRM_TYPES, CRM_OWNERS])
+      expect(list.reduce((sum, item) => sum + item.count, 0)).toBe(CRM_TOTAL)
+  })
+
+  test("numbers follow the language", () => {
+    expect(formatNumber("en", 1284)).toBe("1,284")
+    expect(formatNumber("vi", 1284)).toBe("1.284")
   })
 
   test("blocks use real components and only token colors", () => {
     const c = homeCopy("en").dashboard
     const html = DASHBOARD_BLOCKS.map((id) => renderToStaticMarkup(<DashboardBlock id={id} lang="en" copy={c} />)).join("")
-    for (const slot of ["data-trend", "table", "badge", "avatar", "progress", "calendar"])
+    for (const slot of ["data-trend", "table", "badge", "avatar"])
       expect(html, slot).toContain(`data-slot="${slot}`)
     expect(html).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(|oklch\(/i)
-    expect(html).toContain("var(--color-chart-1)")
+    expect(html).toContain("bg-chart-1")
   })
 })
 

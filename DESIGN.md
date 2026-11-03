@@ -455,6 +455,8 @@ Four levels from square to round: `sharp`, `default` (the default seed), `round`
 
 Textarea and Tokenizer use `radius-container` for their multiline or wrapping boxes: 6/12/16/20px across sharp/default/round/pill. They keep finite corners when pill makes `radius-element` fully round. Single-line Input and the Token pills keep their existing radius roles.
 
+`radius-element` is for single-line controls only. Under `pill` it is 9999px, so any box taller than one line that uses it turns into a stadium and clips or crowds its content at the corners. Boxes that hold several lines or scroll take `radius-container` (MessageList and EmojiPicker viewports, Image, the card RadioGroup tile, the rectangular Skeleton, code blocks in RichTextEditor); rows of a list take `radius-item` (ConversationList). Small square icon tiles may stay on `radius-element` and become circles under `pill`.
+
 Values in px. `radius-inner` never passes 6px: at 8px the 16px checkbox becomes a circle and reads as a radio button. `round` and the new `pill` values (2026-10-14) wait for the same sign-off as the other presets (see 14). Nested corners must be concentric when the gap between the two edges is 8px or less: outer radius = inner radius + gap. With `default` the steps are 4px apart, so `radius-inner` inside `radius-element` and `radius-element` inside `radius-container` are concentric only with a 4px gap (`spacing-xs`). From `round` up, and for px values above 10px, the inner step stops at 6px, so `radius-inner` inside `radius-element` is not concentric there: a known exception, accepted. Where exact concentric corners matter, and for other gaps up to 8px, compute the inner radius (`max(outer - gap, 0)`); over 8px, use the next step down. Inside `radius-full`, use `radius-full`. See 15, rule 10.
 
 ## 9. Size
@@ -584,6 +586,19 @@ Pending review (Joey asked for it 2026-10-20). Every app screen with a Sidebar u
 
 Layer order stays page, surface, raised (5.1): the canvas and the Sidebar are page, the inset is surface, cards on it are surface with a border. Related metrics share one bordered frame divided by `border-s` or `border-t` instead of a row of small Cards (rule 11). Marketing pages (9.6), auth screens without navigation (9.5) and the docs site are out of scope.
 
+#### App screens drawn on the site
+
+Joey's design language for screens the site draws as pictures (the homepage CRM scene, Pro showcase screens), confirmed 2026-11-01 against the first CRM comparison screen. Check new screens against it before showing them.
+
+| Part | How |
+| --- | --- |
+| Canvas | `bg-background-sunken`. The app rail and any second column (for example a contact list with its sections) are `<Sidebar inset>` on the canvas, forced visible (`flex`) because the picture is always desktop sized. Keep secondary columns whole: every list and section the real app would have |
+| Page | One `<SidebarInset>` floating on the canvas: `m-sm ms-0 rounded-page border border-border bg-background-page p-2xl`, no shadow. Sections inside are `gap-xl` |
+| Header | A top row (Breadcrumb, a `sm` search Input, a ghost icon Button), then the title row: `text-heading-2`, a count Badge, `md` actions with one solid primary |
+| Metrics | One bordered frame divided by `border-s`, cells `px-xl py-lg` (DataTrend). Never a row of small metric Cards |
+| Cards | `rounded-container border border-border bg-background-page`, no shadow, padded `px-lg py-md` (rules 7, 9). Title `text-sm font-medium` |
+| Color | Tokens only. Chart fills `bg-chart-*`; in tables only status and type carry color (Badge) |
+
 ### 9.5 Focus layout
 
 Pending review (Joey asked for the page shells, 2026-10-27). One task with no navigation: sign in, sign up, verify a code, accept an invite. The `focus` shell of a screen recipe (`components/screen-recipe.schema.json`). No new tokens.
@@ -694,6 +709,10 @@ Every component that changes visible state has motion. A new component is not do
 - **A moving selection** slides one indicator between siblings instead of switching marks: the Tabs indicator moves over `duration-medium ease-standard`, behind `motion-safe:`. Until it has measured, the selected item draws the same mark itself, so the selection never blinks.
 - **Frequency.** The more often a thing happens, the less it moves. A command palette opened from the keyboard many times a day opens and closes at once. Nothing waits on motion when the keyboard drives it: Calendar slides a month in only from its paging buttons, and tokens added with Enter appear at once. Tooltips that sit together go in a `TooltipGroup`: once one has shown, the next opens at once, with no delay and no fade. Menu and listbox options highlight at once, since they follow the arrow keys.
 - **The compositor.** Animate `opacity`, `translate` and `scale`. A Progress fill slides by the empty share (`--progress-empty`) instead of growing its width. Width or height only where a box must give up its space (an accordion panel, the sidebar column), and then the content inside keeps its size and is clipped, never rewrapped every frame.
+- **Interruption.** A change the user can reverse quickly (hover, open and close, a moving selection) uses a transition, which carries on from wherever it is when the target changes. Never restart an arrival by remounting or re-keying the element: an indicator heading to one tab and sent to another turns from where it is.
+- **Neighbours move with the change.** When something appears, grows or leaves, whatever sits beside or below it moves on the same clock: a new row opens its space while it arrives (the collapse pattern), an icon added beside a label opens its width and gap together, a label that changes length carries the control next to it. Nothing beside the change jumps in one frame at the end.
+- **Text and marks change in place.** A label, value or icon that changes (Copy to a check, Save to Saved) keeps the old and the new mounted in one cell and cross-fades them, so the old leaves as the new arrives and the baseline never moves. Swapping one element for another in one frame is the most common motion bug in generated UI (CodeBlock's copy button is the reference).
+- **Feedback before the result.** A press shows first (`scale-pressed` and the pressed overlay), then the result. A spinner is turning on its first visible frame, never starting to turn after it appears.
 
 Purely static containers (Card, Separator, Badge, Kbd, EmptyState, Metadata, Field) need no motion of their own, but any interactive child they render must carry it. Overlay components that delegate to another animated component (Pagination to Button, ToggleGroup to Toggle, TableSelection to Checkbox) inherit its motion and need none extra. The Select list closes at once: its primitive removes it without waiting for an animation.
 
@@ -784,5 +803,9 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 20 | Glass only on floating layers, two at most | `material-thin` (bars), `material-thick` (sheets, popovers, dialogs, menus), `material-refract` (fixed-size elements only), `material-clear` (showcase glass over Werewolf colors, primary text only). At most 2 glass layers on a screen; never on the page, cards, list rows or inside long scrolling lists; reduced motion gets no animated highlight (7.2) |
 | 21 | Every state change a component makes is visible in motion | New components are not done without it. Hover, press and focus change color properties over `duration-fast ease-standard`; arrivals (dialogs, sheets, popovers, menus, tooltips, expanding rows) animate in with `ease-enter`, `duration-medium` (dialogs and sheets `duration-slow`), and leave with `data-[state=closed]:animate-exit-*` (`ease-exit`, one step faster); slides behind `motion-safe:` (11). Anchored layers grow from their trigger's side. Nothing animates on an action repeated from the keyboard many times a day. Static containers are exempt; delegated interactive children must carry motion |
 | 22 | App content sits in one inset surface | `<Sidebar inset>` beside `<SidebarInset>` (9.4). SidebarInset owns the page padding (`p-2xl`, `p-lg` below md): never pad the content again or wrap the page in a Card. Sections inside are `gap-2xl`; related metrics share one bordered frame divided by `border-s` / `border-t` |
+| 23 | Icons come from one set, logos are real or plain text | One icon set at its default stroke, `size` on every icon, color from `text-icon-*`, filled only for a selected or on state (9.1). No hand-drawn inline SVG icons. Other products' marks come from `Logo`; a product with no mark is its name in plain text, never a letter in a colored square |
+| 24 | Don't ring the thing you want noticed | A ring is focus (`focus-ring`) or a picked tile (`ring-accent`), never emphasis. Lift a featured card by position, its own surface, a `Badge` or its primary Button |
+| 25 | AI features show what the AI does | No sparkle, wand or star decoration, no purple or gradient as the AI color: the accent stays the product's. Show the request, a typing indicator, the answer arriving in place, then sources |
+| 26 | Edges line up or sit a gap apart | No edges 1 to 3px apart: align them exactly or part them by at least `spacing-sm`. Dots, badges and rings sit inside their parent's padding |
 
 Enforced by tests (planned, in the rules PR): no `font-bold`, no `tracking-*`, no `border` with `shadow-*` on the same element in `registry/`. Rule 19 is enforced now: `apps/docs/test/registry-classes.test.ts` fails on a raw opacity class or a color alpha in `registry/` and the docs site.

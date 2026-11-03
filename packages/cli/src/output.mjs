@@ -10,6 +10,11 @@ export function writeOutput(result, { json, stdout, stderr }) {
       stderr.write(`${diagnostic.file}:${line}:${column} ${diagnostic.severity} ${diagnostic.code}: ${diagnostic.message}\n`);
       if (diagnostic.suggestions.length) stderr.write(`Suggestions: ${diagnostic.suggestions.join(', ')}\n`);
     }
+  } else if (result.command === 'check' && result.data) {
+    const { screenshotsDir, pages } = result.data;
+    stdout.write(`Checked ${pages.length} view(s). Screenshots: ${screenshotsDir}\n`);
+    for (const page of pages) stdout.write(`${page.url} ${page.view} ${page.theme}: ${page.findings || 'no'} finding(s)\n`);
+    for (const diagnostic of result.diagnostics) stderr.write(`${diagnostic.severity} ${diagnostic.code}: ${diagnostic.message}\n`);
   } else if (result.command === 'docs' && result.ok) {
     stdout.write(result.data.url + '\n');
     for (const diagnostic of result.diagnostics) stderr.write(`${diagnostic.code}: ${diagnostic.message}\n`);

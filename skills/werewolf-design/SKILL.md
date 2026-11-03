@@ -9,6 +9,45 @@ Tokens decide the values. These rules decide how to put them together. Each rule
 
 If a rule and a component's own spec disagree, the spec wins for that component. If you need a value no token gives you, stop and say so instead of hardcoding one.
 
+If the project has no `.werewolf/managed.json`, Werewolf is not set up there yet: run `npx werewolf-ui init` first, so the tokens and classes these rules name exist.
+
+## The one idea
+
+**A screen reads as one real product: built only from the tokens and components that exist, with one thing in focus in each region, and every change of state in motion.**
+
+Five ways UI an agent builds goes wrong. Name the one you see when you review a screen, then fix it with the rules it points to.
+
+- **Crowded.** Every row carries metadata, a badge and an action; numbers everywhere; gaps shrunk until it fits. Nothing is left out, so nothing stands out. Cut before you add, and keep one primary action per region (rules 6 and 17).
+- **Boxed.** Every group in its own bordered Card, Cards inside Cards, a row of small Cards for related numbers. The borders do the grouping that spacing should do (rules 6, 11 and 22).
+- **Flat.** Every element at the same size, weight and gap, so the eye has nowhere to land; or the opposite, everything loud at once. One thing per region gets the weight: the title, the value, the action the screen exists for (rules 1, 4 and 6).
+- **Invented.** Something the system doesn't have, made up to fill a gap: a hex color, a token name, `tracking-wide`, a hand-drawn icon, a letter in a colored square as a logo, sparkles and purple to say "AI" (rules 3, 23 and 25). If the system lacks it, say so.
+- **Frozen.** State changes in one frame: a menu that pops, a dialog that vanishes, content blanked by a spinner while the next page loads (rules 14 and 18).
+
+The fix is usually subtraction: fewer surfaces, fewer words, one clear focus, then the motion that connects one state to the next.
+
+## Start from the closest example
+
+Most of a screen's quality is decided before you write it. Find the documented example closest to what you need and copy its structure: the components, their `size`, the layout and the spacing around them. Then change the content to the product's. A copy that changes the words is a good start; a screen rebuilt from a glance is where layouts drift.
+
+Every component's examples are in its spec (`spec.examples` from the MCP `get_component` tool) and on its docs page (`/components/<name>`, or `/components/<name>.md` as plain text). If your project has installed screens or blocks, start from the closest of those first.
+
+| You need | Start from |
+| --- | --- |
+| An app screen with navigation | Sidebar "Inset layout" (rule 22) |
+| Settings or a long form | Field "Default" and "With an error", Switch "With a description", RadioGroup "Cards" |
+| A list of records | Table "Invoices", FilterBar "Small, above a table", Table "No results" and "Next page loading" |
+| Key numbers | DataTrend "Inside a card", then the closest Chart form |
+| Nothing there yet | EmptyState "First use" and "Filtered results" |
+| A first load | Skeleton "A card loading" and "A form loading" |
+| A destructive action | AlertDialog "Delete project" |
+| Onboarding | Checklist "Getting started", Stepper "Checkout" |
+| Chat with a person or an assistant | MessageList "Conversation" and "Assistant thinking", Composer "Message" |
+| What an agent or a job did | Timeline "Agent run" |
+| Sign-in options | Logo "Sign-in options" |
+| Edit in a side panel | Sheet "Edit details", FileUpload "In a side panel" |
+| Feedback after an action | Toast "Saved" and "With an action" |
+| A command palette | Command "In a dialog" |
+
 ## Type
 
 ### 1. Content text is 14px
@@ -250,6 +289,23 @@ A popover or menu grows from the side that faces its trigger: `data-[side=bottom
 
 Static containers (Card, Separator, Badge, Kbd, EmptyState, Metadata, Field) need no motion of their own, but any interactive child they render must carry it. A component whose interactive parts are other components (Pagination uses Button, ToggleGroup uses Toggle, TableSelection uses Checkbox) inherits their motion.
 
+Four more things the motion is judged on:
+
+- **Interrupted, it carries on.** Anything the user can reverse quickly uses a transition, which continues from where it is. Never remount or re-key an element to replay its entrance.
+- **Neighbours move with it.** A new row opens its space while it arrives; an icon added beside a label opens its width and gap together; a label that grows carries the button next to it. Nothing beside the change jumps at the end.
+- **Text and icons change in place.** Keep the old and the new in one grid cell and cross-fade them, instead of rendering one or the other.
+- **Feedback before the result.** The press shows first, then the result. A spinner is turning on its first visible frame.
+
+```tsx
+// Do: both marks mounted, one cell, cross-faded
+<span className="grid *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard">
+  <IconCopy size={16} className={cn(copied && "opacity-0")} />
+  <IconCheck size={16} className={cn(!copied && "opacity-0")} />
+</span>
+// Avoid: one swaps for the other in a single frame
+{copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+```
+
 ### 15. Collapsing content keeps its size
 
 When a section opens or closes, animate the height of a wrapper that clips (`overflow-hidden`), and let the content inside keep its full width and height the whole time. Don't animate the content's padding, font size or scale, and don't let it reflow while the wrapper shrinks; text that rewraps mid-animation looks broken. Use `duration-medium`, `ease-enter` to open and `ease-exit` to close.
@@ -402,6 +458,62 @@ An app screen with a Sidebar puts the Sidebar on the page canvas and the page co
 <main className="p-8"><Card className="p-6">...whole page...</Card></main>
 ```
 
+## Identity and detail
+
+### 23. Icons come from one set, logos are real or plain text
+
+Use one icon set for the whole product (the docs and registry use `@tabler/icons-react`), at its default stroke, with `size` on every icon and color from `text-icon-*`. Outline by default; the filled variant only for a selected or on state. Never draw an icon as inline SVG by hand: its weight and size never match the icons beside it, and a hand-drawn glyph is the first sign of generated UI.
+
+A product's logo is its real mark. For another product (a sign-in provider, an integration, a connected account) use `Logo` with its `name`. For a product with no mark, write its name as plain text. A letter in a colored square is not a logo; initials in an `Avatar` are for people and accounts, not products.
+
+```tsx
+// Do
+<Button variant="secondary"><Logo name="github" size={16} />Continue with GitHub</Button>
+<span className="text-sm font-medium text-text-primary">Northwind</span>
+// Avoid
+<svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8" /></svg>
+<span className="flex size-6 items-center justify-center rounded-inner bg-accent text-text-on-accent">N</span>
+```
+
+### 24. Don't ring the thing you want noticed
+
+An accent ring or a glow around a featured card reads as a focus or selected state that nobody gave it. A ring means focus (`focus-visible:focus-ring`) or a picked tile (`ring-accent` on a RadioGroup card), nothing else. Lift what matters the way the system already does: its position (first, largest), its own surface (`bg-background-raised` beside sunken neighbours), a `Badge`, or the primary Button inside it.
+
+```tsx
+// Do
+<Card>
+  <CardHeader>
+    <CardTitle>Team</CardTitle>
+    <Badge>Most popular</Badge>
+  </CardHeader>
+  ...
+</Card>
+// Avoid
+<Card className="ring-2 ring-accent">...</Card>
+```
+
+### 25. AI features show what the AI does
+
+No sparkles, wands or stars as decoration, and no purple or gradient as the color of "AI". The accent stays the product's accent. Show the work instead: the question as sent, a typing indicator while it thinks, the answer arriving in place with its height, sources and actions after it. A product whose own icon for the feature is a sparkle keeps its icon; a sparkle added to say "this is AI" goes.
+
+```tsx
+// Do
+<Button variant="secondary"><IconFileText size={16} />Summarize thread</Button>
+// Avoid
+<Button className="bg-linear-to-r from-violet-500 to-fuchsia-500"><IconSparkles size={16} />Ask AI</Button>
+```
+
+### 26. Edges line up or sit a gap apart
+
+Two edges 1 to 3px apart look like an accident: a card that ends just short of the column beside it, an icon a pixel off its text, a badge almost touching a border. Line them up exactly, or move them apart by at least `gap-sm`. Dots, badges and rings sit fully inside their parent's padding, and words never touch the edge of the box they are in.
+
+```tsx
+// Do: the Card and the Table share the column's edges
+<section className="flex flex-col gap-lg"><Card>...</Card><Table>...</Table></section>
+// Avoid: one block inset a hair from its neighbour
+<section className="flex flex-col gap-lg"><Card className="mx-0.5">...</Card><Table>...</Table></section>
+```
+
 ## Before you hand UI back
 
 - Every value is a token class; no hex, no px outside arbitrary values the rules above show.
@@ -416,3 +528,50 @@ An app screen with a Sidebar puts the Sidebar on the page canvas and the page co
 - No opacity class but `opacity-pending`, `opacity-disabled`, `opacity-subtle` (and `opacity-0` / `opacity-100` for a fade), no color alpha like `/60`, and no text made lighter with opacity (rule 20).
 - At most two glass layers on a screen, only on floating layers, `material-refract` only on fixed-size elements (rule 21).
 - An app screen with a Sidebar has its content in `SidebarInset` beside `<Sidebar inset>`, padded once (rule 22).
+- Icons come from one set with `size` on each, none drawn by hand; logos are `Logo` or plain text, never a letter in a colored square (rule 23).
+- No ring or glow points at a featured card: a ring means focus or a picked tile (rule 24).
+- No sparkles, wands, purple or gradients to say "AI" (rule 25).
+- No edges 1 to 3px apart: they line up or sit at least `gap-sm` apart (rule 26).
+
+## What you see, what you do
+
+| You see | You do |
+| --- | --- |
+| A row of small Cards for related numbers | One bordered frame divided by `border-s` or `border-t` (rule 22) |
+| A Card inside a Card | Spacing, a `border-t border-border` divider or a sunken block (rule 11) |
+| Every gap the same size | Inner gaps one step smaller than the gap outside them (rule 6) |
+| A spinner where the content was | Keep the content on screen, mark it `pending` inside a transition (rule 18) |
+| A menu, sheet or dialog that appears or vanishes in one frame | An `ease-enter` arrival and a `data-[state=closed]:animate-exit-*` exit (rule 14) |
+| A hex value, `opacity-60`, a `/60` alpha or `tracking-*` | The token class. If no token fits, stop and name the missing token (rules 3 and 20) |
+| `font-bold` or Title Case | `font-medium` or the heading role, sentence case (rules 2 and 4) |
+| A `border` and a `shadow-*` on one layer | `ring-1 ring-border` with the shadow (rule 9) |
+| An `md` Input beside an `lg` Button | One size step for the whole row (rule 17) |
+| Edges 1 to 3px apart, or words touching their box | Line them up exactly, or part them by at least `gap-sm` (rule 26) |
+| A hand-drawn icon, or a letter in a colored square as a logo | An icon from the set, `Logo`, or the name in plain text (rule 23) |
+| Sparkles, purple or a gradient on an AI action | A label that says what it does, and its work shown in place (rule 25) |
+| An accent ring around the featured plan | Its position, a `Badge` or its primary Button (rule 24) |
+| A lint finding you think is intentional | Look again on screen. If it still stands, say why in the hand-over note; never hide the element to clear it |
+
+## Review with fresh eyes
+
+When you review UI, yours or another agent's, judge what is on screen, not the plan or the code comments. Take screenshots first: desktop width and 390px wide, dark and light, and once with reduced motion. With the app running, `npx werewolf-ui check <url>` (or the MCP `check_page` tool) takes the first four and names faults it can see; open the screenshots either way.
+
+- First ask: does this screen answer this product, or could it be any app in its category?
+- Name the failure you see from The one idea, then check in this order: layout, hierarchy and density, motion, polish. Rank findings by how much of the screen they spoil, not by how easy they are to fix.
+- Each finding: what you see, the screenshot that shows it, the fix in one line and the rule number.
+- Run `npx werewolf-ui lint` on the changed files. A clean lint is needed, not enough.
+- Don't fix anything during the review, and don't soften a finding because the screen is nearly done. If nothing is wrong, say "nothing" and list the screenshots you looked at.
+
+## Hand the work over
+
+End every UI change with a short note, so the next person knows what to trust:
+
+```md
+Started from: <the documented example or screen you copied>
+Changed: <what is new or different from it>
+Checked: <widths, themes, reduced motion, lint result>
+Not checked: <what you did not look at, and why>
+Missing: <tokens or components you needed and stopped at>
+```
+
+Always fill in "Not checked". A note that claims everything was checked is the one nobody believes.

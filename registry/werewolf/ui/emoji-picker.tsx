@@ -50,7 +50,7 @@ export const emojiPickerCategoryClassName = cn(
   "outline-hidden focus-visible:focus-ring",
   "data-current:bg-accent-muted data-current:text-icon-accent"
 )
-export const emojiPickerViewportClassName = "h-64 overflow-y-auto overscroll-contain rounded-element outline-hidden"
+export const emojiPickerViewportClassName = "h-64 overflow-y-auto overscroll-contain rounded-container outline-hidden"
 export const emojiPickerSectionClassName = "flex flex-col gap-xs pb-sm"
 export const emojiPickerHeadingClassName = "text-xs font-medium text-text-secondary"
 export const emojiPickerGridClassName = "grid"

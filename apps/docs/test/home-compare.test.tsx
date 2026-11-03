@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest"
 
 import { ComparePair } from "@/components/home/compare-pair"
 import { DashboardBeforeScreen } from "@/components/home/dashboard/before"
-import { DASHBOARD_ACTIVITY, DASHBOARD_ORDERS, DASHBOARD_REVENUE } from "@/components/home/dashboard/data"
+import { CRM_CONTACTS, CRM_FOLLOWUPS, CRM_OWNERS, CRM_PIPELINE } from "@/components/home/dashboard/data"
 import { DashboardScreen } from "@/components/home/dashboard/screen"
 import { homeCopy } from "@/lib/docs/home"
 import { locales } from "@/lib/i18n"
@@ -50,12 +50,13 @@ describe("compare pair", () => {
     }
   })
 
-  test("the before page shows the same dashboard: the same people, orders and revenue", () => {
+  test("the before page shows the same CRM: the same contacts, counts and follow-ups", () => {
     const page = readFileSync(path.resolve(__dirname, "../public/demo/dashboard-before.html"), "utf8")
-    for (const order of DASHBOARD_ORDERS) expect(page, order.name).toContain(`n:'${order.name}'`)
-    for (const item of DASHBOARD_ACTIVITY) expect(page, item.name).toContain(item.name.split(" ")[0])
-    expect(page).toContain(`var revenue=[${DASHBOARD_REVENUE.join(",")}]`)
-    expect(page).toContain("$48,210")
+    for (const contact of CRM_CONTACTS) expect(page, contact.name).toContain(`n:'${contact.name}'`)
+    for (const owner of CRM_OWNERS) if (owner.name) expect(page, owner.name).toContain(`n:'${owner.name}',c:${owner.count}`)
+    for (const step of CRM_PIPELINE) expect(page, step.status).toMatch(new RegExp(`s:'${step.status}',c:${step.count}`, "i"))
+    for (const item of CRM_FOLLOWUPS.slice(0, 3)) expect(page, item.contact).toContain(`n:'${item.contact}'`)
+    expect(page).toContain("Total contacts',30")
     expect(page).toContain('<meta name="robots" content="noindex">')
   })
 })

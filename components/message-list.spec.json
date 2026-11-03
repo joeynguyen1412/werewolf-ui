@@ -128,7 +128,7 @@
         "font-family": "font-family-sans"
       },
       "viewport": {
-        "border-radius": "radius-element"
+        "border-radius": "radius-container"
       },
       "content": {
         "gap": "spacing-md",
