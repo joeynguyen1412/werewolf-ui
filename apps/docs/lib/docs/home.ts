@@ -101,7 +101,6 @@ export type HomeCopy = {
     after: string
     /** Names the drag handle. */
     slider: string
-    /** Read as the handle moves; {n} is the share of the frame the default screen shows. */
     sliderValue: string
     beforeNotes: string[]
     afterNotes: string[]

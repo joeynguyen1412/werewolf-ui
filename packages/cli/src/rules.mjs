@@ -146,7 +146,6 @@ export const DEFAULT_AGENTS = ['cursor'];
 export const RESERVED_PATHS = ['werewolf.json', AGENTS_PATH, MANAGED_PATH, SKILL_PATH, CURSOR_PATH, CLAUDE_PATH, CLAUDE_SKILL_PATH,
   COPILOT_PATH, WINDSURF_PATH, DEVIN_PATH, GEMINI_PATH, CLINE_PATH];
 
-/** Parse --agent values: comma lists, repeats and `all`. Unknown ids fail before any file is read. */
 export function parseAgentIds(values) {
   const ids = values.flatMap(value => value.split(',')).map(value => value.trim()).filter(Boolean);
   const unknown = ids.filter(id => id !== 'all' && !AGENT_IDS.includes(id));
@@ -177,10 +176,6 @@ export async function detectAgents(root) {
   return found;
 }
 
-/**
- * Resolve agents. --agent selects exactly the listed ids. Without it, Cursor (the previous default)
- * is always kept and every agent detected from the environment or project markers is added.
- */
 export async function resolveAgents({ root, flag, env = {} }) {
   const signals = detectEnvSignals(env);
   const fromEnv = signals.map(signal => signal.agent);
@@ -198,7 +193,6 @@ export async function resolveAgents({ root, flag, env = {} }) {
 /** True when the bytes contain a Werewolf block start or end marker. */
 export const hasManagedMarkers = before => !!before && (before.includes(START) || before.includes(END));
 
-/** Next bytes for one agent block. A file that already imports AGENTS.md on its own line, with no Werewolf markers, stays unchanged. */
 export function agentBlockAfter(before, { file, body, skipLine }) {
   const text = before?.toString('utf8') ?? '';
   if (skipLine && before && Buffer.from(text).equals(before) && !text.includes(START) && !text.includes(END)
