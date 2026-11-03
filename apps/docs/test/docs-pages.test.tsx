@@ -3,8 +3,7 @@ import path from "node:path"
 import { renderToStaticMarkup } from "react-dom/server"
 import { beforeAll, describe, expect, test, vi } from "vitest"
 
-// A component page is a modal card that closes with the router, and its theme and language row uses it too; a static
-// render has no app router mounted.
+// A static render has no app router mounted.
 vi.mock("next/navigation", async (actual) => ({
   ...(await actual<typeof import("next/navigation")>()),
   useRouter: () => ({ push() {}, replace() {}, prefetch() {}, back() {}, forward() {}, refresh() {} }),
