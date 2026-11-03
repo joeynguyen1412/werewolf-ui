@@ -2,6 +2,7 @@ import { RADIUS_PRESET_NAMES, radiusScale } from "@werewolf-ui/tokens/radius"
 
 import type { Lang } from "@/lib/i18n"
 import { DEFAULT_SEED } from "@/lib/theme-defaults"
+import { COLOR_MODE_NEXT_CLI } from "./release"
 import type { Doc, Translated } from "./types"
 
 const SEED_EXAMPLE = `{
@@ -62,7 +63,7 @@ const en = {
   },
   modes: {
     title: "Dark and light mode",
-    text: "`:root` takes the color mode set at init: light for a new app, the mode your app already shows when Werewolf joins it, or system (light, dark when the OS prefers dark). Change it with `npx werewolf-ui theme --color-mode light|dark|system`. `data-theme=\"light\"` or `data-theme=\"dark\"` on any element switches it and everything inside it. Remember the visitor's choice in your own app code.",
+    text: "`:root` takes the color mode set at init: light for a new app, the mode your app already shows when Werewolf joins it, or system (light, dark when the OS prefers dark). Change it with `npx werewolf-ui theme --color-mode light|dark|system`. `data-theme=\"light\"` or `data-theme=\"dark\"` on any element switches it and everything inside it. Remember the visitor's choice in your own app code." + " " + COLOR_MODE_NEXT_CLI.en,
   },
   touch: {
     title: "Touch sizes",
@@ -113,7 +114,7 @@ const vi: typeof en = {
   },
   modes: {
     title: "Chế độ tối và sáng",
-    text: "`:root` theo chế độ màu chọn lúc init: sáng cho app mới, chế độ app đang dùng khi Werewolf vào một app có sẵn, hoặc system (sáng, tối khi hệ điều hành chọn tối). Đổi bằng `npx werewolf-ui theme --color-mode light|dark|system`. `data-theme=\"light\"` hoặc `data-theme=\"dark\"` trên một phần tử chuyển nó và mọi thứ bên trong. Việc nhớ lựa chọn của người xem do code app của bạn đảm nhận.",
+    text: "`:root` theo chế độ màu chọn lúc init: sáng cho app mới, chế độ app đang dùng khi Werewolf vào một app có sẵn, hoặc system (sáng, tối khi hệ điều hành chọn tối). Đổi bằng `npx werewolf-ui theme --color-mode light|dark|system`. `data-theme=\"light\"` hoặc `data-theme=\"dark\"` trên một phần tử chuyển nó và mọi thứ bên trong. Việc nhớ lựa chọn của người xem do code app của bạn đảm nhận." + " " + COLOR_MODE_NEXT_CLI.vi,
   },
   touch: {
     title: "Kích thước cảm ứng",

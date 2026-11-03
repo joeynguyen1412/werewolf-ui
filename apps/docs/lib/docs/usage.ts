@@ -1,4 +1,5 @@
 import type { Lang } from "@/lib/i18n"
+import { COLOR_MODE_NEXT_CLI } from "./release"
 import type { Doc, Translated } from "./types"
 
 const IMPORT_EXAMPLE = `import { Button } from "@/components/ui/button"
@@ -90,7 +91,7 @@ const en = {
   },
   modes: {
     title: "Dark and light mode",
-    text: "Both modes are installed, and `:root` takes your app's color mode (`colorMode` in `werewolf.json`). Set `data-theme=\"light\"` or `data-theme=\"dark\"` on `<html>` for the whole page, or on any element for one region. Tokens switch on their own, so never write `dark:` variants.",
+    text: "Both modes are installed, and `:root` takes your app's color mode (`colorMode` in `werewolf.json`). Set `data-theme=\"light\"` or `data-theme=\"dark\"` on `<html>` for the whole page, or on any element for one region. Tokens switch on their own, so never write `dark:` variants." + " " + COLOR_MODE_NEXT_CLI.en,
   },
   merge: {
     title: "Add classes to a component",
@@ -151,7 +152,7 @@ const vi: typeof en = {
   },
   modes: {
     title: "Chế độ tối và sáng",
-    text: "Cả hai chế độ đều được cài, và `:root` theo chế độ màu của app (`colorMode` trong `werewolf.json`). Đặt `data-theme=\"light\"` hoặc `data-theme=\"dark\"` trên `<html>` cho cả trang, hoặc trên một phần tử cho một vùng. Token tự đổi theo, nên không bao giờ viết biến thể `dark:`.",
+    text: "Cả hai chế độ đều được cài, và `:root` theo chế độ màu của app (`colorMode` trong `werewolf.json`). Đặt `data-theme=\"light\"` hoặc `data-theme=\"dark\"` trên `<html>` cho cả trang, hoặc trên một phần tử cho một vùng. Token tự đổi theo, nên không bao giờ viết biến thể `dark:`." + " " + COLOR_MODE_NEXT_CLI.vi,
   },
   merge: {
     title: "Thêm class cho component",

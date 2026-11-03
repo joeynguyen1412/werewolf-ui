@@ -1,7 +1,7 @@
 import { promptFor } from "@/lib/docs/home"
 import { registryItemUrl } from "@/lib/site-url.mjs"
 import type { Lang } from "@/lib/i18n"
-import { CLI_VERSION } from "./release"
+import { CLI_VERSION, COLOR_MODE_NEXT_CLI } from "./release"
 import type { Doc, Translated } from "./types"
 
 const en = {
@@ -14,7 +14,7 @@ const en = {
   },
   init: {
     title: "2. Initialize your app",
-    text: "Run init once. It creates `werewolf.json`, `tokens/seed.json` and `styles/werewolf.css`, adds the CSS import after your Tailwind import, and installs the agent rules. An existing valid seed is preserved. You do not need to add a CSS import by hand. Both light and dark tokens are installed; `:root` takes the mode your app already shows, or light for a new app. Choose it with `--color-mode light|dark|system`.",
+    text: "Run init once. It creates `werewolf.json`, `tokens/seed.json` and `styles/werewolf.css`, adds the CSS import after your Tailwind import, and installs the agent rules. An existing valid seed is preserved. You do not need to add a CSS import by hand. Both light and dark tokens are installed; `:root` takes the mode your app already shows, or light for a new app. Choose it with `--color-mode light|dark|system`." + " " + COLOR_MODE_NEXT_CLI.en,
     agents: "Init writes `AGENTS.md`, the [design skill](/docs/design-skill) and the rule file of each coding agent it finds (Cursor's rule is always included). Name your agents with `--agent`, for example `--agent claude,copilot`; [AI agents and MCP](/docs/agents) lists the files per agent.",
     manager: "The CLI detects your package manager from the lockfile or the `packageManager` field. If neither exists, choose one explicitly, for example with `--package-manager npm`. If several lockfiles exist or they disagree, select the app and package manager explicitly.",
   },
@@ -67,7 +67,7 @@ const vi: typeof en = {
   },
   init: {
     title: "2. Khởi tạo app",
-    text: "Chạy init một lần. Lệnh tạo `werewolf.json`, `tokens/seed.json` và `styles/werewolf.css`, thêm CSS import sau import Tailwind, và cài luật cho agent. Seed hợp lệ đã có được giữ nguyên. Bạn không cần tự thêm CSS import. Cả token sáng và tối đều được cài; `:root` theo chế độ app đang dùng, hoặc sáng nếu là app mới. Chọn bằng `--color-mode light|dark|system`.",
+    text: "Chạy init một lần. Lệnh tạo `werewolf.json`, `tokens/seed.json` và `styles/werewolf.css`, thêm CSS import sau import Tailwind, và cài luật cho agent. Seed hợp lệ đã có được giữ nguyên. Bạn không cần tự thêm CSS import. Cả token sáng và tối đều được cài; `:root` theo chế độ app đang dùng, hoặc sáng nếu là app mới. Chọn bằng `--color-mode light|dark|system`." + " " + COLOR_MODE_NEXT_CLI.vi,
     agents: "Init ghi `AGENTS.md`, [design skill](/docs/design-skill) và file luật của từng agent code mà nó tìm thấy (luôn có luật của Cursor). Chỉ định agent bằng `--agent`, ví dụ `--agent claude,copilot`; trang [AI agent và MCP](/docs/agents) liệt kê file của từng agent.",
     manager: "CLI nhận diện package manager từ lockfile hoặc trường `packageManager`. Nếu chưa có cả hai, chọn rõ bằng `--package-manager npm` chẳng hạn. Nếu có nhiều lockfile hoặc thông tin không khớp, hãy chọn rõ app và package manager.",
   },

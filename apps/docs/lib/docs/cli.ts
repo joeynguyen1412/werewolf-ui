@@ -3,7 +3,7 @@ import path from "node:path"
 
 import type { Lang } from "@/lib/i18n"
 import { parseMarkdown } from "./markdown"
-import { CLI_VERSION } from "./release"
+import { CLI_VERSION, COLOR_MODE_NEXT_CLI } from "./release"
 import type { Block, Doc, DocSection, Translated } from "./types"
 
 export const CLI_REFERENCE_FILE = "docs/cli.md"
@@ -67,7 +67,7 @@ const en = {
         ["`--output`", "Generated stylesheet. Default `styles/werewolf.css`"],
         ["`--package-manager`", "`npm`, `pnpm`, `yarn` or `bun`, when there is no lockfile or they disagree"],
         ["`--agent`", "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` or `all`, as a comma list"],
-        ["`--color-mode`", "`light`, `dark` or `system` on `:root`. Both modes are always installed. Default: the mode your app shows today, else `light`"],
+        ["`--color-mode`", "`light`, `dark` or `system` on `:root`. Both modes are always installed. Default: the mode your app shows today, else `light`." + " " + COLOR_MODE_NEXT_CLI.en],
       ],
     },
     {
@@ -97,7 +97,7 @@ const en = {
         ["`--accent`", "A 3 or 6 digit hex color"],
         ["`--gray-tint`", "A number from 0 to 1"],
         ["`--radius-base`", "`sharp`, `default`, `round`, `pill`, or a px value such as `6px`"],
-        ["`--color-mode`", "`light`, `dark` or `system`, saved in `werewolf.json`"],
+        ["`--color-mode`", "`light`, `dark` or `system`, saved in `werewolf.json`." + " " + COLOR_MODE_NEXT_CLI.en],
       ],
     },
     {
@@ -196,7 +196,7 @@ const vi: typeof en = {
         ["`--output`", "Stylesheet được tạo. Mặc định `styles/werewolf.css`"],
         ["`--package-manager`", "`npm`, `pnpm`, `yarn` hoặc `bun`, khi không có lockfile hoặc thông tin không khớp"],
         ["`--agent`", "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` hoặc `all`, phân cách bằng dấu phẩy"],
-        ["`--color-mode`", "`light`, `dark` hoặc `system` trên `:root`. Luôn cài cả hai chế độ. Mặc định: chế độ app đang hiển thị, nếu không có thì `light`"],
+        ["`--color-mode`", "`light`, `dark` hoặc `system` trên `:root`. Luôn cài cả hai chế độ. Mặc định: chế độ app đang hiển thị, nếu không có thì `light`." + " " + COLOR_MODE_NEXT_CLI.vi],
       ],
     },
     {
@@ -226,7 +226,7 @@ const vi: typeof en = {
         ["`--accent`", "Màu hex 3 hoặc 6 ký tự"],
         ["`--gray-tint`", "Số từ 0 đến 1"],
         ["`--radius-base`", "`sharp`, `default`, `round`, `pill`, hoặc giá trị px như `6px`"],
-        ["`--color-mode`", "`light`, `dark` hoặc `system`, lưu trong `werewolf.json`"],
+        ["`--color-mode`", "`light`, `dark` hoặc `system`, lưu trong `werewolf.json`." + " " + COLOR_MODE_NEXT_CLI.vi],
       ],
     },
     {

@@ -40,7 +40,7 @@ The following objects are tool arguments, rather than shell commands:
 | `list_components` | `{"status":"draft","limit":10}` | Versioned summaries, API status and `nextCursor` |
 | `search` | `{"query":"button","kind":"component","limit":10}` | Ranked component, token or rule records and `nextCursor` |
 | `get_component` | `{"name":"button"}` | Spec, source files, examples, usage, dependencies, rules, proposed destinations and install command |
-| `generate_theme` | `{"seed":{"accent":"#7c5cff","gray-tint":0.25,"radius-base":"8px"},"colorMode":"system"}` | Dark/light token maps, touch overrides, artifact contents, contrast checks, data version and the color mode on `:root` (`colorMode` optional: `light` default, `dark` or `system`) |
+| `generate_theme` | `{"seed":{"accent":"#7c5cff","gray-tint":0.25,"radius-base":"8px"},"colorMode":"system"}` | Dark/light token maps, touch overrides, artifact contents, contrast checks, data version and the color mode on `:root` (`colorMode` optional: `light` default, `dark` or `system`; next CLI version after `0.1.0-beta.0` only, not in `0.1.0-beta.0`, so leave it out with the pinned version) |
 | `lint` | `{"paths":["src/App.tsx"]}` | Diagnostics, checked files and static/dynamic/parse/limit coverage |
 | `check_page` | `{"url":"http://localhost:3000/settings"}` | Screenshot paths at 1440px and 390px in dark and light, each with named render findings |
 
