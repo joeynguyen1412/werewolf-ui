@@ -4,13 +4,21 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { updateManagedBlock, agentBlockAfter, parseAgentIds, detectAgentsFromEnv, detectAgents, resolveAgents,
-  AGENT_IDS, AGENT_TARGETS, RESERVED_PATHS } from '../src/rules.mjs';
+  AGENT_IDS, AGENT_TARGETS, RESERVED_PATHS, cursorInstructions, copilotInstructions, windsurfInstructions, clineInstructions } from '../src/rules.mjs';
 
 test('updateManagedBlock defaults to AGENTS.md and names the selected file in errors', () => {
   assert.match(updateManagedBlock(null).toString(), /^<!-- werewolf:start -->\n## Werewolf\n/);
   assert.throws(() => updateManagedBlock(Buffer.from('<!-- werewolf:start -->\n')), /AGENTS\.md has incomplete/);
   assert.throws(() => updateManagedBlock(Buffer.from('<!-- werewolf:end -->\n'), { file: 'CLAUDE.md', body: '@AGENTS.md' }), /CLAUDE\.md has incomplete/);
   assert.throws(() => updateManagedBlock(Buffer.from([0xff]), { file: 'GEMINI.md', body: '@./AGENTS.md' }), /GEMINI\.md must contain valid UTF-8/);
+});
+
+test('rules written into user projects leave the theme choice to the app', () => {
+  const written = [updateManagedBlock(null), cursorInstructions(), copilotInstructions(), windsurfInstructions(), clineInstructions()];
+  for (const bytes of written) {
+    assert.match(bytes.toString(), /Use public alias tokens\. Preserve the existing seed\./);
+    assert.doesNotMatch(bytes.toString(), /default theme/i);
+  }
 });
 
 test('agent blocks keep BOM, CRLF and an existing standalone import', () => {

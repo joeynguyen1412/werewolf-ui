@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { IconArrowsHorizontal } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { INIT_COMMAND, type HomeCopy } from "@/lib/docs/home"
-import type { Lang } from "@/lib/i18n"
+import { localePath, type Lang } from "@/lib/i18n"
 import { ComparePair, CompareNotes } from "./compare-pair"
 import { CopyPrompt } from "./copy-prompt"
 import { DashboardBeforeScreen } from "./dashboard/before"
@@ -124,6 +125,32 @@ function HeroCards({ lang, copy }: { lang: Lang; copy: HomeCopy["dashboard"] }) 
         </div>
       ))}
     </div>
+  )
+}
+
+function withCode(text: string) {
+  return text.split(/(`[^`]+`)/g).map((part, i) =>
+    part.startsWith("`") ? (
+      <code key={i} className="code-inline">
+        {part.slice(1, -1)}
+      </code>
+    ) : (
+      <React.Fragment key={i}>{part}</React.Fragment>
+    ),
+  )
+}
+
+function SetupRequirements({ lang, copy }: { lang: Lang; copy: HomeCopy["requirements"] }) {
+  return (
+    <p data-slot="setup-requirements">
+      {withCode(copy.summary)}{" "}
+      <Link
+        href={localePath(lang, "/docs/installation")}
+        className="rounded-inner text-text-primary underline underline-offset-2 outline-hidden focus-visible:focus-ring"
+      >
+        {copy.link}
+      </Link>
+    </p>
   )
 }
 
@@ -508,9 +535,12 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                   </h2>
                   <div {...revealItem(1)} className="flex flex-col gap-md text-md text-text-secondary">
                     <p>{copy.prompt.lead}</p>
-                    <p className="text-sm">
-                      {copy.prompt.terminal} <code className="font-mono text-text-primary">{INIT_COMMAND}</code>
-                    </p>
+                    <div className="flex flex-col gap-xs text-sm">
+                      <p>
+                        {copy.prompt.terminal} <code className="font-mono text-text-primary">{INIT_COMMAND}</code>
+                      </p>
+                      <SetupRequirements lang={lang} copy={copy.requirements} />
+                    </div>
                   </div>
                   <div {...revealItem(2)}>
                     <CopyPrompt copy={copy.prompt} />

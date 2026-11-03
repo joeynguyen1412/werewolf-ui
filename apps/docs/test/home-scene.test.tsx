@@ -188,11 +188,11 @@ describe("pinned scene", () => {
     return root
   }
 
-  test("Tab goes from the hero to the prompt to the slider, as in the plain sections", async () => {
+  test("Tab goes from the hero to the setup requirements, the prompt and the slider, as in the plain sections", async () => {
     mockLayout()
     const copy = homeCopy("en")
-    const expected = ["Cursor", copy.prompt.copy, copy.intro.slider]
-    const next = (order: string[]) => order.slice(order.indexOf("Browse components") + 1, order.indexOf("Browse components") + 4)
+    const expected = [copy.requirements.link, "Cursor", copy.prompt.copy, copy.intro.slider]
+    const next = (order: string[]) => order.slice(order.indexOf("Browse components") + 1, order.indexOf("Browse components") + 5)
 
     const root = await mount()
     // Pinned, the plain comparison is display: none.
@@ -208,13 +208,13 @@ describe("pinned scene", () => {
     await act(async () => plain.unmount())
   })
 
-  test("Shift+Tab from the slider goes back through the prompt and the agent toggle to the hero", async () => {
+  test("Shift+Tab from the slider goes back through the prompt, the agent toggle and the setup requirements to the hero", async () => {
     mockLayout()
     const copy = homeCopy("en")
-    const expected = [copy.prompt.copy, "Cursor", "Browse components"]
+    const expected = [copy.prompt.copy, "Cursor", copy.requirements.link, "Browse components"]
     const back = (order: string[]) => {
       const at = order.indexOf(copy.intro.slider)
-      return order.slice(Math.max(0, at - 3), at).reverse()
+      return order.slice(Math.max(0, at - 4), at).reverse()
     }
 
     const root = await mount()

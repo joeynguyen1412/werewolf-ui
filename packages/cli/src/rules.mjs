@@ -15,7 +15,7 @@ export function managedInstructions() {
     'Component specs are draft. Check their props and accessibility contracts before use.',
     'Run npx werewolf-ui init to initialize tokens and agent rules.',
     'Run npx werewolf-ui --help to check the commands supported by this package.',
-    'Use public alias tokens. Dark is the default theme. Preserve the existing seed.',
+    'Use public alias tokens. Preserve the existing seed.',
     'The add, theme, lint and MCP commands are planned for later tasks.',
   ].join('\n');
 }
@@ -48,7 +48,7 @@ export function pointerInstructions() {
     '## Werewolf',
     '',
     'Follow the Werewolf block in AGENTS.md and .agents/skills/werewolf-design/SKILL.md before writing or reviewing UI.',
-    'Use public alias tokens. Dark is the default theme. Preserve the existing seed.',
+    'Use public alias tokens. Preserve the existing seed.',
     'Run npx werewolf-ui --help to check the commands supported by this package.',
   ].join('\n');
 }
