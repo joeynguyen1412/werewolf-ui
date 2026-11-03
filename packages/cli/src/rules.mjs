@@ -18,7 +18,7 @@ export function managedInstructions() {
     'Component specs are draft. Check their props and accessibility contracts before use.',
     'Run npx werewolf-ui init to initialize tokens and agent rules.',
     'Run npx werewolf-ui --help to check the commands supported by this package.',
-    'Use public alias tokens. Dark is the default theme. Preserve the existing seed.',
+    'Use public alias tokens. Preserve the existing seed.',
     'Install components with npx werewolf-ui add <name>. Change the seed only with npx werewolf-ui theme.',
     'Run npx werewolf-ui lint after every UI change and fix what it reports.',
     'With the app running, run npx werewolf-ui check <url> on the pages you changed, fix its findings and look at the screenshots it saves.',
@@ -56,7 +56,7 @@ export function pointerInstructions() {
     '## Werewolf',
     '',
     'Follow the Werewolf block in AGENTS.md and .agents/skills/werewolf-design/SKILL.md before writing or reviewing UI.',
-    'Use public alias tokens. Dark is the default theme. Preserve the existing seed.',
+    'Use public alias tokens. Preserve the existing seed.',
     'Run npx werewolf-ui --help to check the commands supported by this package.',
     `Docs for agents: ${LLMS_URL}, and add .md to any docs page path for its Markdown version.`,
   ].join('\n');
@@ -152,7 +152,6 @@ export const DEFAULT_AGENTS = ['cursor'];
 export const RESERVED_PATHS = ['werewolf.json', AGENTS_PATH, MANAGED_PATH, SKILL_PATH, CURSOR_PATH, CLAUDE_PATH, CLAUDE_SKILL_PATH,
   COPILOT_PATH, WINDSURF_PATH, DEVIN_PATH, GEMINI_PATH, CLINE_PATH];
 
-/** Parse --agent values: comma lists, repeats and `all`. Unknown ids fail before any file is read. */
 export function parseAgentIds(values) {
   const ids = values.flatMap(value => value.split(',')).map(value => value.trim()).filter(Boolean);
   const unknown = ids.filter(id => id !== 'all' && !AGENT_IDS.includes(id));
@@ -183,10 +182,6 @@ export async function detectAgents(root) {
   return found;
 }
 
-/**
- * Resolve agents. --agent selects exactly the listed ids. Without it, Cursor (the previous default)
- * is always kept and every agent detected from the environment or project markers is added.
- */
 export async function resolveAgents({ root, flag, env = {} }) {
   const signals = detectEnvSignals(env);
   const fromEnv = signals.map(signal => signal.agent);
@@ -204,7 +199,6 @@ export async function resolveAgents({ root, flag, env = {} }) {
 /** True when the bytes contain a Werewolf block start or end marker. */
 export const hasManagedMarkers = before => !!before && (before.includes(START) || before.includes(END));
 
-/** Next bytes for one agent block. A file that already imports AGENTS.md on its own line, with no Werewolf markers, stays unchanged. */
 export function agentBlockAfter(before, { file, body, skipLine }) {
   const text = before?.toString('utf8') ?? '';
   if (skipLine && before && Buffer.from(text).equals(before) && !text.includes(START) && !text.includes(END)

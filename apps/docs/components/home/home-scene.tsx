@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { IconArrowsHorizontal } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Badge } from "@/registry/werewolf/ui/badge"
-import { INIT_COMMAND, type HomeCopy } from "@/lib/docs/home"
-import type { Lang } from "@/lib/i18n"
+import type { HomeCopy } from "@/lib/docs/home"
+import { localePath, type Lang } from "@/lib/i18n"
 import { ComparePair, CompareNotes } from "./compare-pair"
 import { CopyPrompt } from "./copy-prompt"
 import { DashboardBeforeScreen } from "./dashboard/before"
@@ -123,6 +124,32 @@ function HeroCards({ lang, copy }: { lang: Lang; copy: HomeCopy["dashboard"] }) 
         </div>
       ))}
     </div>
+  )
+}
+
+function withCode(text: string) {
+  return text.split(/(`[^`]+`)/g).map((part, i) =>
+    part.startsWith("`") ? (
+      <code key={i} className="code-inline">
+        {part.slice(1, -1)}
+      </code>
+    ) : (
+      <React.Fragment key={i}>{part}</React.Fragment>
+    ),
+  )
+}
+
+function SetupLead({ lang, lead, requirements }: { lang: Lang; lead: string; requirements: HomeCopy["requirements"] }) {
+  return (
+    <p data-slot="setup-requirements" className="text-md text-text-secondary">
+      {lead} {withCode(requirements.summary)}{" "}
+      <Link
+        href={localePath(lang, "/docs/installation")}
+        className="rounded-inner text-text-primary underline underline-offset-2 outline-hidden focus-visible:focus-ring"
+      >
+        {requirements.link}
+      </Link>
+    </p>
   )
 }
 
@@ -541,14 +568,11 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                   <h2 id="setup" {...revealItem(0)} className="font-display text-display-2 text-pretty">
                     {copy.setup.title}
                   </h2>
-                  <div {...revealItem(1)} className="flex flex-col gap-md text-md text-text-secondary">
-                    <p>{copy.prompt.lead}</p>
-                    <p className="text-sm">
-                      {copy.prompt.terminal} <code className="font-mono text-text-primary">{INIT_COMMAND}</code>
-                    </p>
+                  <div {...revealItem(1)}>
+                    <SetupLead lang={lang} lead={copy.prompt.lead} requirements={copy.requirements} />
                   </div>
                   <div {...revealItem(2)}>
-                    <CopyPrompt copy={copy.prompt} />
+                    <CopyPrompt copy={copy.prompt} migrate={{ lang, copy: copy.migrate }} />
                   </div>
                 </Reveal>
               </div>

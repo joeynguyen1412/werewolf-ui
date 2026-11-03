@@ -81,6 +81,9 @@ export type HomeCopy = {
   primary: string
   secondary: string
   setup: { title: string }
+  /** Items may hold `code` spans. */
+  requirements: { title: string; summary: string; items: string[]; link: string }
+  migrate: { label: string; newApp: string; existingApp: string; text: string; items: string[]; cta: string }
   prompt: {
     lead: string
     agentsLabel: string
@@ -98,7 +101,6 @@ export type HomeCopy = {
     after: string
     /** Names the drag handle. */
     slider: string
-    /** Read as the handle moves; {n} is the share of the frame the default screen shows. */
     sliderValue: string
     beforeNotes: string[]
     afterNotes: string[]
@@ -171,6 +173,31 @@ const copy: Translated<HomeCopy> = {
     primary: "Get Started",
     secondary: "Browse components",
     setup: { title: "Set it up from your agent" },
+    requirements: {
+      title: "Init checks that your app has:",
+      summary:
+        "Your app needs Node.js 20+, React 19, Tailwind CSS v4, an import alias in `tsconfig.json` and a lockfile.",
+      items: [
+        "Node.js 20 or newer, and one lockfile from npm, pnpm, yarn or bun",
+        "React 19 and Tailwind CSS v4 in `package.json`, installed",
+        'One CSS file with `@import "tailwindcss";` (`app/globals.css` in Next.js, `src/index.css` in Vite), or `--css <file>`',
+        'An import alias in `tsconfig.json` or `jsconfig.json`, such as `"@/*": ["./src/*"]`',
+        "Run it in the app folder, not a workspace root, or pass `--cwd <app>`",
+      ],
+      link: "All requirements",
+    },
+    migrate: {
+      label: "Your app",
+      newApp: "New app",
+      existingApp: "Existing app",
+      text: "Werewolf can join an app that already ships, but it changes how the app looks. You choose how far to go. The guide lists every risk and how to fix it.",
+      items: [
+        "Tailwind's default colors, radius and shadows stop working until you bridge or replace them.",
+        "The page takes Werewolf's dark theme, font and base styles.",
+        "Components with the same name are kept until you choose to replace them.",
+      ],
+      cta: "Read the migration guide",
+    },
     prompt: {
       lead: "Paste this into your coding agent. It sets everything up.",
       agentsLabel: "Your coding agent",
@@ -392,6 +419,31 @@ const copy: Translated<HomeCopy> = {
     primary: "Bắt đầu",
     secondary: "Xem components",
     setup: { title: "Cài đặt ngay trong agent của bạn" },
+    requirements: {
+      title: "Init kiểm tra app của bạn có:",
+      summary:
+        "App cần Node.js 20+, React 19, Tailwind CSS v4, import alias trong `tsconfig.json` và một lockfile.",
+      items: [
+        "Node.js 20 trở lên, và một lockfile của npm, pnpm, yarn hoặc bun",
+        "React 19 và Tailwind CSS v4 trong `package.json`, đã cài",
+        'Một file CSS có `@import "tailwindcss";` (`app/globals.css` với Next.js, `src/index.css` với Vite), hoặc truyền `--css <file>`',
+        'Import alias trong `tsconfig.json` hoặc `jsconfig.json`, ví dụ `"@/*": ["./src/*"]`',
+        "Chạy trong thư mục app, không phải workspace root, hoặc truyền `--cwd <app>`",
+      ],
+      link: "Xem đủ yêu cầu",
+    },
+    migrate: {
+      label: "App của bạn",
+      newApp: "App mới",
+      existingApp: "App có sẵn",
+      text: "Werewolf vào được app đang chạy, nhưng sẽ đổi giao diện của app. Chuyển tới đâu là do bạn chọn. Hướng dẫn liệt kê mọi rủi ro và cách sửa.",
+      items: [
+        "Màu, bo góc và bóng mặc định của Tailwind ngừng tác dụng cho tới khi bạn nối hoặc thay chúng.",
+        "Trang nhận theme tối, font và style nền của Werewolf.",
+        "Component trùng tên được giữ nguyên cho tới khi bạn chọn thay.",
+      ],
+      cta: "Đọc hướng dẫn chuyển app",
+    },
     prompt: {
       lead: "Dán đoạn này vào AI agent bạn đang dùng. Nó tự cài phần còn lại.",
       agentsLabel: "AI agent của bạn",
@@ -614,6 +666,18 @@ export function homeDoc(lang: Lang, labels: { getStarted: string }): Doc {
           { type: "p", text: `${c.prompt.terminal} \`${INIT_COMMAND}\`` },
           { type: "code", code: "npx werewolf-ui init", lang: "bash" },
           { type: "code", code: "npx werewolf-ui mcp", lang: "bash" },
+          { type: "p", text: c.requirements.title },
+          { type: "list", items: c.requirements.items },
+          { type: "p", text: `[${c.requirements.link}](/docs/installation)` },
+        ],
+      },
+      {
+        id: "existing-app",
+        title: c.migrate.existingApp,
+        blocks: [
+          { type: "p", text: c.migrate.text },
+          { type: "list", items: c.migrate.items },
+          { type: "p", text: `[${c.migrate.cta}](/docs/migration)` },
         ],
       },
       {

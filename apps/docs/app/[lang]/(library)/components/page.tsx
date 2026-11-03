@@ -1,9 +1,12 @@
 import type { Metadata } from "next"
 
 import { format, getDictionary } from "@/lib/dictionaries"
+import { componentBlurb } from "@/lib/dictionaries/localize-spec"
 import type { Lang } from "@/lib/i18n"
 import { components } from "@/lib/nav"
 import { pageMetadata } from "@/lib/seo"
+
+import { ComponentCards } from "./component-cards"
 
 type Props = { params: Promise<{ lang: string }> }
 
@@ -18,7 +21,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
-// The list itself is the layout's (layout.tsx): this page only names it.
-export default function ComponentsIndexPage() {
-  return null
+// The components index: every group's cards, straight on the canvas beside the sidebar (layout.tsx).
+export default async function ComponentsIndexPage({ params }: Props) {
+  const lang = (await params).lang as Lang
+  const dict = getDictionary(lang)
+  return (
+    <main>
+      <ComponentCards
+        lang={lang}
+        descriptions={Object.fromEntries(components.map((c) => [c.name, componentBlurb(c.name, lang, c.description)]))}
+        intro={format(dict.index.intro, { count: components.length })}
+      />
+    </main>
+  )
 }
