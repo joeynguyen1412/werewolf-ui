@@ -23,7 +23,7 @@ describe("hero", () => {
     // No glow behind the calls to action (Joey, 2026-10-31); the glow lives only on the Pro effects board.
     expect(html).not.toContain('data-glow=""')
     expect(html).toMatch(/<a[^>]*href="\/components"[^>]*>Browse components<\/a>/)
-    // The copy-prompt and the terminal line live in the setup section; the measured specimen is gone.
+    // The copy-prompt lives in the setup section; the measured specimen is gone.
     expect(html).not.toContain('data-slot="copy-prompt"')
     expect(html).not.toContain("npx werewolf-ui@latest init")
     expect(html).not.toContain('data-slot="hero-specimen"')

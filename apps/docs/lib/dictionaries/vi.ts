@@ -95,6 +95,7 @@ export const vi: Dictionary = {
     getStarted: "Bắt đầu",
     introduction: "Giới thiệu",
     installation: "Cài đặt",
+    migration: "Chuyển app có sẵn",
     designSkill: "Design skill",
     guides: "Hướng dẫn",
     usage: "Dùng component",

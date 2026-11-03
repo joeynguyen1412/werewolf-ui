@@ -8,6 +8,7 @@ export const sitePaths = (): string[] => [
   "/",
   "/docs/introduction",
   "/docs/installation",
+  "/docs/migration",
   "/docs/design-skill",
   "/docs/usage",
   "/docs/theming",

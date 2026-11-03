@@ -50,6 +50,33 @@ describe("home copy", () => {
     }
   })
 
+  test("the setup note lists every init requirement in both languages", () => {
+    for (const lang of locales) {
+      const { summary, items } = homeCopy(lang).requirements
+      for (const needle of ["Node.js 20", "React 19", "Tailwind CSS v4", "`tsconfig.json`", "lockfile"]) {
+        expect(summary).toContain(needle)
+      }
+      for (const needle of ["Node.js 20", "React 19", "Tailwind CSS v4", '`@import "tailwindcss";`', "`tsconfig.json`", "lockfile", "`--cwd <app>`"]) {
+        expect(items.join("\n")).toContain(needle)
+      }
+    }
+    const md = docToMarkdown(homeDoc("en", { getStarted: "Get started" }))
+    expect(md).toContain("Init checks that your app has:")
+    expect(md).toContain("[All requirements](/docs/installation)")
+  })
+
+  test("the Existing app tab names the main risks and links to the migration guide", () => {
+    for (const lang of locales) {
+      const { newApp, existingApp, items, cta } = homeCopy(lang).migrate
+      expect(newApp).not.toBe(existingApp)
+      expect(items).toHaveLength(3)
+      expect(cta).not.toBe("")
+    }
+    const md = docToMarkdown(homeDoc("en", { getStarted: "Get started" }))
+    expect(md).toContain("## Existing app")
+    expect(md).toContain("[Read the migration guide](/docs/migration)")
+  })
+
   test("Works with stays hidden until its flag is on", () => {
     expect(worksWithEnabled({})).toBe(false)
     expect(worksWithEnabled({ NEXT_PUBLIC_HOME_WORKS_WITH: "1" })).toBe(true)

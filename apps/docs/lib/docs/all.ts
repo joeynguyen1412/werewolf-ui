@@ -84,6 +84,7 @@ export const pathFromMarkdown = (segments: string[]): string => {
 export const LLMS_DOCS = [
   "/docs/introduction",
   "/docs/installation",
+  "/docs/migration",
   "/docs/design-skill",
   "/docs/usage",
   "/docs/theming",

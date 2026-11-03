@@ -96,6 +96,7 @@ export const en = {
     getStarted: "Get started",
     introduction: "Introduction",
     installation: "Installation",
+    migration: "Migrate an existing app",
     designSkill: "Design skill",
     guides: "Guides",
     usage: "Using components",
