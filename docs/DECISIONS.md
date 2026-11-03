@@ -1780,3 +1780,11 @@ Joey: dark first is the niche choice, so user projects should not get it by defa
 - The registry `tokens` item, `/tokens.css` and the Theme panel download put light on `:root`, like a new app. MCP `generate_theme` takes an optional `colorMode` (default light).
 - This repository, its docs site and `npm run build:tokens` stay dark (`colorMode` dark), so the approved dark foundation bytes only change in the stylesheet header, which now names the mode instead of saying "Dark is the default".
 - A fresh Next.js scaffold has a `prefers-color-scheme` media query, so init reads it as `system`. Joey: keep that; the hint names the file and line, and the agent suggests light to the user when the app is new.
+
+## 2026-11-03: a site kit, so the Pro zone draws the docs theme panel (Joey decided; pending review)
+
+- Joey asked for the docs theme button in the Pro library sidebar, and chose to share the docs code through the Pro sync rather than copy it into Pro (2026-11-03).
+- The theme panel, the mobile bottom sheet it opens below md, the site preferences and the theme engine glue move to `apps/docs/site-kit/`. Kit files import only each other, react, Tabler icons and the registry (`@/registry/werewolf/...`). The panel takes its words (`labels`), toasts (`notify`) and mode switch (`modeSwitch`) as props; `components/theme-panel.tsx` passes the docs' own. The old paths (`components/mobile-sheet.tsx`, `lib/site-prefs.ts`, `lib/theme.ts`, `lib/theme-defaults.ts`) re-export the kit, so nothing else in the docs changes.
+- `scripts/build-site-kit.mjs` writes `public/site-kit.json` at prebuild, served at `/site-kit.json`: the kit files, the theme engine (`packages/tokens/src` from resolve and radius, with every file they import) and `tokens/alias.json` and `seed.json` under `tokens/`, with the kit's imports of them rewritten to those copies, and the engine's packages at the versions this repository installs (colorjs.io, culori). It refuses a kit file that imports anything else, and any relative import that does not land on a kit file. A test covers it.
+- The Pro zone syncs the kit with the free registry (werewolf-pro `apps/preview/scripts/sync-free.mjs`): from `/site-kit.json`, or from a checkout by running the script. The kit holds no Pro code; the Pro guard still passes.
+
