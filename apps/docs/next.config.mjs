@@ -39,13 +39,21 @@ const securityHeaders = [
   ...(dev ? [] : [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' }]),
 ];
 
+// The root answers by language: proxy.ts rewrites agents and English readers to /en and redirects Vietnamese readers
+// to /vi. A Vary set on a rewrite in proxy.ts does not reach the client, because the page response replaces it with
+// Next's own Vary, so the root sets it here as well. Keep it equal to VARY_LANG in proxy.ts.
+export const ROOT_VARY = 'Cookie, Accept-Language, Accept, User-Agent';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   turbopack: { root },
   outputFileTracingRoot: root,
   // Every path except /pro, which the Pro zone answers with its own headers. Two CSP headers would both apply.
   async headers() {
-    return [{ source: '/((?!pro$|pro/).*)', headers: securityHeaders }];
+    return [
+      { source: '/((?!pro$|pro/).*)', headers: securityHeaders },
+      { source: '/', headers: [{ key: 'Vary', value: ROOT_VARY }] },
+    ];
   },
   // /docs/installation.md and /vi/docs/installation.md are the Markdown routes under app/md.
   async rewrites() {
