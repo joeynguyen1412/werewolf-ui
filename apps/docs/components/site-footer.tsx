@@ -19,7 +19,12 @@ type FooterLink = {
 const linkClassName =
   "inline-flex min-h-(--size-target-min) items-center rounded-inner text-sm text-text-secondary outline-hidden transition-control duration-fast ease-standard hover:text-text-primary focus-visible:focus-ring"
 
-// With the Pro zone the footer sits on the aurora floor from /pro/effects.css. The card is solid and the floor below
+const metaLinkClassName =
+  "inline-flex min-h-(--size-target-min) items-center rounded-inner text-sm text-text-tertiary outline-hidden transition-control duration-fast ease-standard hover:text-text-primary focus-visible:focus-ring"
+
+const COPYRIGHT_YEAR = 2026
+
+// With the Pro zone the footer sits on the mesh from /pro/effects.css. The card is solid and the floor below
 // it carries no text, so nothing is read over color.
 export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: boolean }) {
   const dict = getDictionary(lang)
@@ -69,11 +74,11 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
       ],
     },
   ]
-  const aurora = effects ? { "data-aurora": "", "data-effect-palette": "aurora" } : {}
+  const mesh = effects ? { "data-mesh": "", "data-effect-palette": "aurora" } : {}
   return (
     <footer
       data-slot="site-footer"
-      {...aurora}
+      {...mesh}
       className="relative isolate border-t border-border pl-safe-left pr-safe-right pb-safe-bottom"
     >
       <div
@@ -84,7 +89,7 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
       >
         <div
           data-slot="site-footer-card"
-          className="relative flex flex-col gap-3xl rounded-page border border-border bg-background-surface p-xl shadow-low md:p-2xl"
+          className="@container relative flex flex-col gap-3xl overflow-hidden rounded-page border border-border bg-background-surface p-xl shadow-low md:p-2xl"
         >
           <div className="grid gap-2xl lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             {/* The logo leads, the tagline under it (Joey, 2026-10-31). Theme and language live in the header menus, the
@@ -98,7 +103,20 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
                 <LogoMark className="size-8" />
                 {dict.site.name}
               </Link>
-              <p className="max-w-md text-heading-2 text-text-primary">{f.tagline}</p>
+              <p className="max-w-xs text-balance text-sm text-text-secondary">{f.tagline}</p>
+              <p className="flex flex-wrap items-center gap-x-lg text-sm text-text-tertiary">
+                <span>
+                  © {COPYRIGHT_YEAR} {dict.site.name}
+                </span>
+                <Link href={localePath(lang, "/terms")} className={metaLinkClassName}>
+                  {f.terms}
+                  <LinkPending href={localePath(lang, "/terms")} />
+                </Link>
+                <Link href={localePath(lang, "/privacy")} className={metaLinkClassName}>
+                  {f.privacy}
+                  <LinkPending href={localePath(lang, "/privacy")} />
+                </Link>
+              </p>
             </div>
             <div className="grid grid-cols-2 gap-xl sm:grid-cols-3">
               {columns.map((column) => (
@@ -130,6 +148,9 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
               ))}
             </div>
           </div>
+          <p aria-hidden="true" data-slot="site-footer-mark" className="text-footer-mark">
+            {dict.site.name}
+          </p>
         </div>
       </div>
     </footer>

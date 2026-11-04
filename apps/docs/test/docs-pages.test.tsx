@@ -90,7 +90,7 @@ describe("every written docs page exists in both languages", () => {
   })
 
   test("every page in the sitemap has a route: docs slugs, components, and the fixed pages", () => {
-    const fixed = ["/", "/docs/foundations/colors", "/docs/tokens", "/components", "/features", "/pricing"]
+    const fixed = ["/", "/docs/foundations/colors", "/docs/tokens", "/components", "/features", "/pricing", "/terms", "/privacy"]
     const expected = [
       ...fixed,
       ...DOC_SLUGS.map((s) => `/docs/${s}`),

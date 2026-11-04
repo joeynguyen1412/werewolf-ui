@@ -35,6 +35,21 @@ export const vi: Dictionary = {
     legal: "Pháp lý",
     license: "Giấy phép MIT",
     proTerms: "Điều khoản Pro",
+    terms: "Điều khoản",
+    privacy: "Quyền riêng tư",
+  },
+  legal: {
+    termsTitle: "Điều khoản",
+    privacyTitle: "Quyền riêng tư",
+    termsBody: [
+      "Token, component, CLI, MCP server và tài liệu này miễn phí theo giấy phép MIT. Bản quyền 2026 Nguyễn Duy Khánh.",
+      "Pro là giấy phép riêng. Giá, số ghế, cập nhật và hoàn tiền là điều khoản Pro.",
+    ],
+    privacyBody: [
+      "Site này lưu ngôn ngữ trong cookie, và lưu theme, mục yêu thích cùng gợi ý đăng nhập trên trình duyệt này. Chúng ở trên máy của bạn.",
+      "Lượt xem trang được đếm bằng Vercel Web Analytics.",
+      "Đăng nhập Pro gửi mã một lần tới email của bạn. App Pro giữ email đó cùng tài khoản.",
+    ],
   },
   presale: {
     text: "Pro đang mở bán trước. Cài đặt mở từ tháng 1/2027.",
@@ -234,6 +249,8 @@ export const vi: Dictionary = {
     suffix: "Tài liệu Werewolf",
     features: "Tính năng · Werewolf",
     pricing: "Bảng giá · Werewolf",
+    terms: "Điều khoản · Werewolf",
+    privacy: "Quyền riêng tư · Werewolf",
     home: "Werewolf: design token và component cho AI coding agent",
     homeDescription:
       "Design token, theme và component React mà AI coding agent đọc được, để sản phẩm bạn vibe code trông chuẩn ngay từ màn hình đầu.",

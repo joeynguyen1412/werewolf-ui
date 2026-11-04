@@ -36,6 +36,21 @@ export const en = {
     legal: "Legal",
     license: "MIT license",
     proTerms: "Pro terms",
+    terms: "Terms",
+    privacy: "Privacy",
+  },
+  legal: {
+    termsTitle: "Terms",
+    privacyTitle: "Privacy",
+    termsBody: [
+      "The tokens, components, CLI, MCP server and these docs are free under the MIT license. Copyright 2026 Nguyễn Duy Khánh.",
+      "Pro is a separate license. Its price, seats, updates and refunds are the Pro terms.",
+    ],
+    privacyBody: [
+      "This site stores your language in a cookie, and your theme, favorites and sign-in hint in this browser. They stay on your device.",
+      "Page views are counted with Vercel Web Analytics.",
+      "Signing in to Pro sends a one-time code to your email. The Pro app keeps that email with the account.",
+    ],
   },
   presale: {
     text: "Pro pre-sale is open. Installation opens January 2027.",
@@ -235,6 +250,8 @@ export const en = {
     suffix: "Werewolf docs",
     features: "Features · Werewolf",
     pricing: "Pricing · Werewolf",
+    terms: "Terms · Werewolf",
+    privacy: "Privacy · Werewolf",
     home: "Werewolf: design tokens and components for AI coding agents",
     homeDescription:
       "Design tokens, themes and React components your AI coding agent can read, so what you vibe code looks designed from the first screen.",

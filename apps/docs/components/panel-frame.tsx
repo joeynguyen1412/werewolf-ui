@@ -29,6 +29,7 @@ export function PanelFrame({
   className?: string
 }) {
   const frameRef = React.useRef<HTMLDivElement>(null)
+  const cropRef = React.useRef<HTMLDivElement>(null)
 
   React.useEffect(() => {
     const panel = panelRef.current
@@ -56,6 +57,18 @@ export function PanelFrame({
       // the screen's end, so a phone's toolbar sliding away never shows the page under the BottomNav.
       const paintBelow = bottomClamped ? bottomGap + window.innerHeight : 0
       frame.style.clipPath = `inset(${topClamped ? -(topGap ?? 0) : 0}px 0 ${-paintBelow}px 0)`
+      // The header is glass. Its blur samples past the panel edge, so the tops of letters show through
+      // unless this layer covers that strip too. It stays under the page bar.
+      const crop = cropRef.current
+      if (crop) {
+        const blur = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--blur-material-thick")) || 0
+        const escaped = rect.top < top - 0.5
+        crop.style.visibility = escaped && height > 0 ? "" : "hidden"
+        crop.style.top = "0px"
+        crop.style.left = `${rect.left}px`
+        crop.style.width = `${rect.width}px`
+        crop.style.height = `${Math.max(top, 0) + blur * 3}px`
+      }
     }
     const schedule = () => {
       if (!pending) pending = requestAnimationFrame(update)
@@ -77,12 +90,21 @@ export function PanelFrame({
   }, [panelRef, gaps])
 
   return (
-    <div
-      ref={frameRef}
-      aria-hidden
-      data-slot="panel-frame"
-      className={cn("pointer-events-none fixed z-sticky rounded-page border border-border", className)}
-      style={{ boxShadow: "0 0 0 100vmax var(--color-background-sunken)", visibility: "hidden" }}
-    />
+    <>
+      <div
+        ref={cropRef}
+        aria-hidden
+        data-slot="panel-frame-crop"
+        className={cn("pointer-events-none fixed bg-background-sunken", className)}
+        style={{ visibility: "hidden", zIndex: 1 }}
+      />
+      <div
+        ref={frameRef}
+        aria-hidden
+        data-slot="panel-frame"
+        className={cn("pointer-events-none fixed z-sticky rounded-page border border-border", className)}
+        style={{ boxShadow: "0 0 0 100vmax var(--color-background-sunken)", visibility: "hidden" }}
+      />
+    </>
   )
 }

@@ -1794,3 +1794,15 @@ Joey: dark first is the niche choice, so user projects should not get it by defa
 - "Every change" means the commits between the two publish commits, components and site included, not only `packages/`. For `0.1.0-beta.0` that is `c4af685..5e74948` (#269 to #298). #299 (Sidebar `sheetTitle`) and #300 (`--color-mode`) merged after the publish commit, so the changelog lists them under "Since 0.1.0-beta.0", not in the beta.0 note.
 - `0.1.0-beta.0` is published on 2026-11-03 at 14:48:54 UTC from `5e74948` (#298); `latest` and `beta` point to it, `alpha` stays on `0.1.0-alpha.4` (checked with `npm view werewolf-ui dist-tags` on 2026-11-04). The docs site (`CLI_VERSION`, `RELEASES`, `CLI_CATALOG` with `carousel`, `counter` and `time-picker`), `README.md`, `docs/mcp.md`, `docs/cli.md`, `AGENTS.md` and the docs pages that counted five MCP tools now name beta.0 and six tools, and the "next release" notes on `check` and `check_page` are gone.
 - Status labels, checked with `gh pr view` and `npm view werewolf-ui time` on 2026-11-04: Release 0.1.0-alpha.3 and 0.1.0-beta.0 (#298) published; Counter (#277), Carousel (#278), the homepage scroll scene (#281), the docs-shell library (#294), the agent-ready entry (#295), the migration guide (#297), color modes (#300) and the site kit (#301) merged. This entry says merged because the status change belongs inside its own PR; until Joey merges it, it is pending review.
+
+## 2026-11-04: site footer wordmark, legal row and mesh floor (Joey asked)
+
+- The docs footer and the Pro footer match. The tagline is `text-sm` with `text-balance`, so a short last line does not sit alone. Under it: `© 2026 werewolf-ui`, Terms (`/terms`) and Privacy (`/privacy`). A muted `werewolf-ui` wordmark in the display face fills the bottom of the card. Its color is `color-border`, the nearest token to the card, so it reads as a watermark.
+- With the Pro zone, the floor behind the card is `data-mesh` on the aurora palette. The card stays solid, and the floor still has no text.
+- Terms states the MIT license (copyright 2026 Nguyễn Duy Khánh) and points at the Pro terms. Privacy states the language cookie, the theme, favorites and sign-in hint stored in the browser, Vercel Web Analytics page views, and the Pro sign-in email.
+
+## 2026-11-04: the header fade follows the list, and a panel crops its page (Joey asked)
+
+- The homepage header fade (clear until the page scrolls, then glass that fades out below the bar) is on every page whose content scrolls under the header: the component index and each component page, features, pricing, terms and privacy, in English and Vietnamese. Pro uses the same fade on the library home, each kind list, each item page, and the account pages.
+- A docs page and favorites keep the solid bar. That panel paints the canvas over whatever scrolls past its edges.
+- A component page and a Pro item crop the page at the panel's top edge, so the page does not show through the header. On a canvas page the fade tint is `color-background-sunken`. The homepage tint stays `color-background-page`. Forced colors still paint `Canvas`.
