@@ -87,3 +87,25 @@ test('loopback only when asked: the MCP tool may open pages on this computer and
     error => error.code === 'WW_URL');
   assert.deepEqual([...FINDINGS], ['overflow', 'small-target', 'heading-in-picture', 'hidden-text', 'near-tangent', 'page-error']);
 });
+
+test('a loopback check stops when the loaded page or a subrequest leaves this computer', async () => {
+  const escaped = fakeChromium({ finalUrl: 'https://example.com/stolen' });
+  await assert.rejects(renderCheck({ urls: ['http://127.0.0.1:3000/'], projectRoot: '.', loopbackOnly: true, chromium: escaped }),
+    error => error.code === 'WW_URL' && /example\.com/.test(error.message));
+  assert.deepEqual(escaped.calls.screenshots, []);
+
+  const chromium = fakeChromium();
+  const result = await renderCheck({ urls: ['http://127.0.0.1:3000/'], projectRoot: '.', loopbackOnly: true, chromium });
+  assert.equal(result.pages.length, VIEWS.length * THEMES.length);
+  assert.equal(chromium.calls.routes.length, result.pages.length);
+  const handler = chromium.calls.routes[0].handler;
+  const aborted = [];
+  const continued = [];
+  const route = url => handler({ request: () => ({ url: () => url }), abort: () => aborted.push(url), continue: () => continued.push(url) });
+  await route('https://example.com/x');
+  await route('http://169.254.169.254/latest/meta-data');
+  await route('http://127.0.0.1:3000/app.js');
+  await route('data:text/plain,hi');
+  assert.deepEqual(aborted, ['https://example.com/x', 'http://169.254.169.254/latest/meta-data']);
+  assert.deepEqual(continued, ['http://127.0.0.1:3000/app.js', 'data:text/plain,hi']);
+});

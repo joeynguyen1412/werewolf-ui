@@ -7,26 +7,77 @@ import { spawn as spawnProcess } from 'node:child_process';
 import { consumer } from './helpers/consumer.mjs';
 import { installDependencies, resolveManagerCommand } from '../src/package-manager.mjs';
 
-function runner(calls, { code = 0, error, signal = null } = {}) {
+function runner(calls, { code = 0, error, signal = null, version = '1.22.22' } = {}) {
   return (...args) => {
     calls.push(args);
     const child = new EventEmitter();
-    queueMicrotask(() => error ? child.emit('error', error) : child.emit('close', code, signal));
+    child.stdout = Object.assign(new EventEmitter(), { resume() {} });
+    child.stderr = Object.assign(new EventEmitter(), { resume() {} });
+    queueMicrotask(() => {
+      if (error) { child.emit('error', error); return; }
+      if (args[1]?.includes('--version')) child.stdout.emit('data', Buffer.from(`${version}\n`));
+      child.emit('close', code, signal);
+    });
     return child;
   };
 }
 
+async function managerBin(t, manager) {
+  const app = await consumer(t);
+  const bin = path.join(app.root, 'bin');
+  const shadow = path.join(app.root, 'node_modules', '.bin');
+  await app.write(`bin/${manager}`, 'real');
+  await app.write(`node_modules/.bin/${manager}`, 'shadow');
+  await fs.chmod(path.join(bin, manager), 0o755);
+  await fs.chmod(path.join(shadow, manager), 0o755);
+  return { env: { PATH: `${shadow}${path.delimiter}${bin}` }, executable: path.join(bin, manager) };
+}
+
 for (const manager of ['npm', 'pnpm', 'yarn', 'bun']) {
-  test(`${manager} installs sorted unique exact pins without a shell`, async () => {
+  test(`${manager} installs sorted unique exact pins without a shell or lifecycle scripts`, async t => {
+    const { env, executable } = await managerBin(t, manager);
     const calls = [];
     const result = await installDependencies({ project: { root: '/consumer with spaces', packageManager: manager },
-      specs: ['zod@3.0.0', '@scope/pkg@1.2.3', 'zod@3.0.0'], spawn: runner(calls), platform: 'linux' });
+      specs: ['zod@3.0.0', '@scope/pkg@1.2.3', 'zod@3.0.0'], spawn: runner(calls), platform: 'linux', env });
     assert.deepEqual(result.installed, ['@scope/pkg@1.2.3', 'zod@3.0.0']);
     const quiet = manager === 'npm' ? ['--no-audit', '--no-fund'] : [];
-    assert.deepEqual(calls, [[manager, [manager === 'npm' ? 'install' : 'add', '-E', ...quiet, '@scope/pkg@1.2.3', 'zod@3.0.0'],
+    const install = calls.filter(call => !call[1].includes('--version'));
+    assert.deepEqual(install, [[executable, [manager === 'npm' ? 'install' : 'add', '--ignore-scripts', '-E', ...quiet, '@scope/pkg@1.2.3', 'zod@3.0.0'],
       { cwd: '/consumer with spaces', shell: false, stdio: ['ignore', 'pipe', 'pipe'] }]]);
+    assert.equal(install[0][0].includes(`${path.sep}node_modules${path.sep}`), false);
   });
 }
+
+test('yarn 2+ skips lifecycle scripts without the classic flag', async t => {
+  const { env, executable } = await managerBin(t, 'yarn');
+  const calls = [];
+  await installDependencies({ project: { root: '/app', packageManager: 'yarn' }, specs: ['left-pad@1.3.0'],
+    spawn: runner(calls, { version: '4.18.1' }), platform: 'linux', env });
+  const install = calls.find(call => !call[1].includes('--version'));
+  assert.equal(install[0], executable);
+  assert.deepEqual(install[1], ['add', '--mode=skip-build', '-E', 'left-pad@1.3.0']);
+  assert.equal(install[2].env.YARN_ENABLE_SCRIPTS, 'false');
+  assert.equal(calls.some(call => call[1].includes('--ignore-scripts')), false);
+});
+
+test('resolution skips a package-manager binary inside node_modules', async t => {
+  const app = await consumer(t);
+  const shadow = path.join(app.root, 'node_modules', '.bin');
+  const bin = path.join(app.root, 'bin');
+  await app.write('node_modules/.bin/npm', 'shadow');
+  await app.write('bin/npm', 'real');
+  await fs.chmod(path.join(shadow, 'npm'), 0o755);
+  await fs.chmod(path.join(bin, 'npm'), 0o755);
+  const env = { PATH: `${shadow}${path.delimiter}${bin}` };
+  assert.deepEqual(await resolveManagerCommand('npm', { platform: 'linux', env }), { executable: path.join(bin, 'npm'), prefix: [] });
+  await fs.rm(path.join(bin, 'npm'));
+  await assert.rejects(resolveManagerCommand('npm', { platform: 'linux', env }), { code: 'WW_INSTALL' });
+
+  await app.write('node_modules/.bin/bun.exe', 'shadow');
+  await app.write('bin/bun.exe', 'real');
+  const windows = { PATH: `${shadow}${path.delimiter}${bin}` };
+  assert.deepEqual(await resolveManagerCommand('bun', { platform: 'win32', env: windows }), { executable: path.join(bin, 'bun.exe'), prefix: [] });
+});
 
 test('conflicting requested versions fail before install', async () => {
   const calls = [];
@@ -64,7 +115,7 @@ test('empty install does not spawn', async () => {
 test('ranges and exact pins install in separate groups without widening pins', async () => {
   const calls = [];
   await installDependencies({ project: { root: '/app', packageManager: 'npm' }, specs: ['cn@0.4.0', 'example@^1.0.0', 'unversioned'], spawn: runner(calls), platform: 'linux' });
-  assert.deepEqual(calls.map(call => call[1]), [['install', '--no-audit', '--no-fund', 'example@^1.0.0', 'unversioned'], ['install', '-E', '--no-audit', '--no-fund', 'cn@0.4.0']]);
+  assert.deepEqual(calls.map(call => call[1]), [['install', '--ignore-scripts', '--no-audit', '--no-fund', 'example@^1.0.0', 'unversioned'], ['install', '--ignore-scripts', '-E', '--no-audit', '--no-fund', 'cn@0.4.0']]);
 });
 
 test('synchronous runner errors propagate as installation errors', async () => {
@@ -84,10 +135,12 @@ for (const [manager, script] of [['npm', 'node_modules/npm/bin/npm-cli.js'], ['p
     const calls = [];
     await installDependencies({ project: { root: app.root, packageManager: manager }, specs: ['react@19.0.0'],
       spawn: runner(calls), platform: 'win32', env });
-    assert.equal(calls[0][0], process.execPath);
+    const install = calls.filter(call => !call[1].includes('--version'));
+    assert.equal(install.length, 1);
+    assert.equal(install[0][0], process.execPath);
     const quiet = manager === 'npm' ? ['--no-audit', '--no-fund'] : [];
-    assert.deepEqual(calls[0][1], [path.join(app.root, 'bin', script), manager === 'npm' ? 'install' : 'add', '-E', ...quiet, 'react@19.0.0']);
-    assert.equal(calls[0][2].shell, false);
+    assert.deepEqual(install[0][1], [path.join(app.root, 'bin', script), manager === 'npm' ? 'install' : 'add', '--ignore-scripts', '-E', ...quiet, 'react@19.0.0']);
+    assert.equal(install[0][2].shell, false);
   });
 }
 
