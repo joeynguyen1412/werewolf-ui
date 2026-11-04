@@ -36,7 +36,7 @@ describe("migration guide", () => {
     const md = docToMarkdown(migrationDoc("en"))
     expect(md).toContain(`${SITE_URL}/docs/migration.md`)
     expect(md).toContain("Don't change UI code until I choose.")
-    expect(md).toContain("don't add --overwrite")
+    expect(md).toContain("Don't add --overwrite.")
   })
 
   test("the fixes match what the CLI checks", () => {

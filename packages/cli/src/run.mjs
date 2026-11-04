@@ -26,10 +26,11 @@ const COMMAND_HELP = {
     `Agents: ${AGENT_IDS.join(', ')}. Without --agent, init keeps cursor and adds agents detected from the environment and project files.`,
   ],
   add: [
-    'npx werewolf-ui add <name...> [--cwd <path>] [--package-manager npm|pnpm|yarn|bun]',
+    'npx werewolf-ui add <name|url...> [--cwd <path>] [--package-manager npm|pnpm|yarn|bun]',
     '  [--overwrite <component-path>] [--yes] [--json]',
     'Add preserves custom themes and refuses differing components without explicit overwrite.',
     'A name like @<namespace>/<item> installs from a remote registry in werewolf.json, or one saved by login.',
+    'An https URL to a registry item JSON installs that item. It is sent no keys, and redirects are refused.',
   ],
   login: [
     'npx werewolf-ui login [<registry-url>|<namespace>] [--cwd <path>] [--yes] [--json]',

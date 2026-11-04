@@ -25,7 +25,7 @@ describe("hero", () => {
     expect(html).toMatch(/<a[^>]*href="\/components"[^>]*>Browse components<\/a>/)
     // The copy-prompt lives in the setup section; the measured specimen is gone.
     expect(html).not.toContain('data-slot="copy-prompt"')
-    expect(html).not.toContain("npx werewolf-ui@latest init")
+    expect(html).not.toContain("npx werewolf-ui init")
     expect(html).not.toContain('data-slot="hero-specimen"')
   })
 

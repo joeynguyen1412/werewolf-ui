@@ -109,11 +109,24 @@ A name `@<namespace>/<item>` installs from a remote registry; `@werewolf/<item>`
 
 - `url` must contain `{name}` and use https (http only on localhost). A plain string is the same as `{ "url": ... }`. `params` adds query parameters. `@werewolf` cannot be remapped.
 - `${NAME}` in a header or parameter reads the environment. A header whose variables are unset is left out; then the key saved by `login` is sent, but only to the exact `url` it was saved for. Review `registries` in an app you did not write: header values go to that registry.
-- The CLI fetches the item, then its `registryDependencies`: other names in the same or another configured namespace are fetched too; `@werewolf/<name>` and bare names install from the bundled catalog. URL dependencies are refused.
+- The CLI fetches the item, then its `registryDependencies`: other names in the same or another configured namespace are fetched too; `@werewolf/<name>` and bare names install from the bundled catalog. URL dependencies of a namespaced item are refused.
 - Files land by `target`, moved to the app's directories: `components/ui/` to the ui directory, `components/` to its parent, `lib/` and `hooks/` to those directories, `~/` and anything else from the app root. Hidden paths, `node_modules`, `package.json`, lockfiles and compiler or registry config are refused. Imports of `@/components/ui/`, `@/components/`, `@/lib/` and `@/hooks/` are mapped to the app's aliases.
 - Remote files are recorded in `.werewolf/managed.json` and follow the same conflict and `--overwrite` rules as components. An npm dependency listed without a version takes the version another item requests.
 - Items using `devDependencies`, `css`, `cssVars`, `envVars` or `tailwind` are refused for now. The response is capped at 8 MiB and 64 items; each request times out after 30 seconds.
-- `--json` adds `data.registryItems`, the remote items installed.
+- `--json` adds `data.registryItems`, the remote items installed (a URL item is listed by its URL).
+
+#### Item URLs (unreleased)
+
+```bash
+npx werewolf-ui add https://www.werewolf-ui.dev/r/button.json
+npx werewolf-ui add https://acme.example/r/hero.json --yes --json
+```
+
+A full URL to a registry item JSON installs that item, with no `registries` entry. The URL must use https (http only on localhost) and carry no credentials; the item name is the file name without `.json` and must match the item's `name`.
+
+- The request sends no headers and no saved `login` key, and a redirect is refused (`WW_REGISTRY_RESPONSE`).
+- `registryDependencies` may be names (as above) or URLs, under the same https rule. A URL on the Werewolf site (`https://www.werewolf-ui.dev/r/<name>.json`) of an item the CLI bundles installs the bundled item, so `tokens` never replaces the theme init wrote. A site URL of an item the CLI does not bundle yet is fetched like any other URL.
+- Files, imports, conflicts, limits and npm dependencies follow the remote registry rules above: the same allowed directories, the same refused paths, and installs without package scripts.
 
 ### login
 

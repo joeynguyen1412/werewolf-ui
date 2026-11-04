@@ -91,7 +91,7 @@ const en = {
   },
   modes: {
     title: "Dark and light mode",
-    text: "Both modes are installed, and `:root` takes your app's color mode (`colorMode` in `werewolf.json`). Set `data-theme=\"light\"` or `data-theme=\"dark\"` on `<html>` for the whole page, or on any element for one region. Tokens switch on their own, so never write `dark:` variants." + " " + COLOR_MODE_NEXT_CLI.en,
+    text: "Both modes are installed. 0.1.0-beta.0 always puts dark on `:root`; from the next CLI version, `:root` takes your app's color mode (`colorMode` in `werewolf.json`). Set `data-theme=\"light\"` or `data-theme=\"dark\"` on `<html>` for the whole page, or on any element for one region. Tokens switch on their own, so never write `dark:` variants." + " " + COLOR_MODE_NEXT_CLI.en,
   },
   merge: {
     title: "Add classes to a component",
@@ -152,7 +152,7 @@ const vi: typeof en = {
   },
   modes: {
     title: "Chế độ tối và sáng",
-    text: "Cả hai chế độ đều được cài, và `:root` theo chế độ màu của app (`colorMode` trong `werewolf.json`). Đặt `data-theme=\"light\"` hoặc `data-theme=\"dark\"` trên `<html>` cho cả trang, hoặc trên một phần tử cho một vùng. Token tự đổi theo, nên không bao giờ viết biến thể `dark:`." + " " + COLOR_MODE_NEXT_CLI.vi,
+    text: "Cả hai chế độ đều được cài. Bản 0.1.0-beta.0 luôn đặt chế độ tối trên `:root`; từ phiên bản CLI tiếp theo, `:root` theo chế độ màu của app (`colorMode` trong `werewolf.json`). Đặt `data-theme=\"light\"` hoặc `data-theme=\"dark\"` trên `<html>` cho cả trang, hoặc trên một phần tử cho một vùng. Token tự đổi theo, nên không bao giờ viết biến thể `dark:`." + " " + COLOR_MODE_NEXT_CLI.vi,
   },
   merge: {
     title: "Thêm class cho component",
@@ -160,7 +160,7 @@ const vi: typeof en = {
   },
   loading: {
     title: "Trạng thái đang tải",
-    text: "Không bao giờ để trống nội dung khi đang tải nội dung kế tiếp. Giữ nó trên màn hình bằng prop `pending` (Table, TabsContent), prop này làm mờ nội dung và đánh dấu đang bận. Chỉ dùng Skeleton cho lần tải đầu, có hình giống nội dung, qua `useSkeletonDelay` để nó hiện sau khoảng 150ms và ở lại ít nhất 300ms.",
+    text: "Không bao giờ để trống nội dung khi đang tải nội dung kế tiếp. Giữ nó trên màn hình bằng prop `pending` (Table, TabsContent): prop này làm mờ nội dung và đánh dấu đang bận. Chỉ dùng Skeleton cho lần tải đầu, với hình giống nội dung. Bọc nó bằng `useSkeletonDelay` để nó hiện sau khoảng 150ms và ở lại ít nhất 300ms.",
   },
   icons: {
     title: "Icon",
@@ -168,7 +168,7 @@ const vi: typeof en = {
   },
   check: {
     title: "Kiểm tra code",
-    text: "Chạy lint sau khi bạn hoặc agent sửa UI. Lint báo màu viết cứng, class Tailwind đã bị xóa, biến thể `dark:`, token không tồn tại và khoảng cách tùy ý, còn `--fix` áp dụng các chỉnh sửa nó chứng minh được.",
+    text: "Chạy lint sau khi bạn hoặc agent sửa UI. Lint báo màu viết cứng, class Tailwind đã bị xóa, biến thể `dark:`, token không tồn tại và khoảng cách tùy ý, còn `--fix` chỉ tự sửa những chỗ nó chắc chắn sửa đúng.",
   },
 }
 

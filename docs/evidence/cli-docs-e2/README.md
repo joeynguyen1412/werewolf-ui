@@ -39,7 +39,7 @@ One reviewer subagent read the full diff. Verdict: WARNING, no P1. Each finding 
   - `add --help` prints only add usage.
   - An unknown command (`publish`, after E1 made `tokens` real) stays `WW_COMMAND` with exit 2.
 - Built binary, non-TTY:
-  - `docs` prints `https://werewolf-ui.vercel.app/docs/installation` with exit 0.
+  - `docs` prints the installation URL on the site origin of that build (then the Vercel address, now `https://www.werewolf-ui.dev/docs/installation`) with exit 0.
   - `docs nope` exits 2 (`WW_COMPONENT`).
   - `docs a b` exits 2 (`WW_ARGUMENT`).
 - Deployed site: `/docs/installation`, `/components/button` and `/components/date-picker` return HTTP 200.

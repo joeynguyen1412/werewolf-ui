@@ -71,6 +71,9 @@ export function createCatalog(manifest) {
 
   return {
     dataVersion: manifest.dataVersion,
+    siteUrl: manifest.siteUrl,
+    /** True when the bundled catalog has an item of any type with this name. */
+    hasItem: name => byName.has(name),
     /** `dependencies` are catalog items a remote registry item needs ({ name, requiredBy }); any item type may be named. */
     resolveComponents({ names, dependencies = [] }) {
       if (!Array.isArray(names) || (!names.length && !dependencies.length) || names.some(name => typeof name !== 'string' || !name)) {

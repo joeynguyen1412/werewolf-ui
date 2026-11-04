@@ -13,7 +13,7 @@ const en = {
   problemsTitle: "Common problems",
   newer: {
     title: "`add` says a component does not exist (`WW_COMPONENT`)",
-    text: `The CLI installs from the catalog it was published with. If the name is spelled right, the component is newer than \`werewolf-ui@${CLI_VERSION}\`. Install it from the registry with the command below instead. The registry item also carries the default token stylesheet: if the command asks to overwrite \`styles/werewolf.css\`, answer no so your theme stays.`,
+    text: `The CLI installs from the catalog it was published with. If the name is spelled right, the component is newer than \`werewolf-ui@${CLI_VERSION}\`. Install it by its registry URL with the command below instead. \`add\` takes a URL from the next CLI version after \`${CLI_VERSION}\`, and it keeps the theme \`init\` wrote.`,
     list: "Components on this site that are newer than the published CLI:",
     none: "None right now: the published CLI has every component on this site.",
   },
@@ -48,7 +48,7 @@ const en = {
     {
       id: "class-does-nothing",
       title: "A Tailwind class does nothing",
-      text: "The token stylesheet clears Tailwind's palette, radius, shadow and font weight scales, so a palette class (a hue with a number), `rounded-lg` or `font-bold` produce no CSS. Use the token classes instead (`bg-accent`, `rounded-element`, `font-medium`). Lint reports these as `WW_CLASS_REMOVED`.",
+      text: "The token stylesheet clears Tailwind's palette, radius, shadow and font weight scales, so a palette class (a hue with a number), `rounded-lg` or `font-bold` produces no CSS. Use the token classes instead (`bg-accent`, `rounded-element`, `font-medium`). Lint reports these as `WW_CLASS_REMOVED`.",
     },
     {
       id: "invisible-text",
@@ -123,7 +123,7 @@ const vi: typeof en = {
   problemsTitle: "Sự cố thường gặp",
   newer: {
     title: "`add` báo component không tồn tại (`WW_COMPONENT`)",
-    text: `CLI cài từ catalog có sẵn lúc nó được phát hành. Nếu tên đúng chính tả, component đó mới hơn \`werewolf-ui@${CLI_VERSION}\`. Hãy cài qua registry bằng lệnh bên dưới. Item trong registry có kèm stylesheet token mặc định: nếu lệnh hỏi ghi đè \`styles/werewolf.css\`, chọn không để giữ theme của bạn.`,
+    text: `CLI cài từ catalog có sẵn lúc nó được phát hành. Nếu tên đúng chính tả, component đó mới hơn \`werewolf-ui@${CLI_VERSION}\`. Hãy cài bằng URL registry của nó với lệnh bên dưới. \`add\` nhận URL từ phiên bản CLI tiếp theo sau \`${CLI_VERSION}\`, và giữ theme mà \`init\` đã ghi.`,
     list: "Các component trên site này mới hơn bản CLI đã phát hành:",
     none: "Hiện chưa có: bản CLI đã phát hành có đủ mọi component trên site.",
   },
@@ -245,7 +245,7 @@ export function troubleshootingDoc(lang: Lang, newer = componentsNewerThanCli())
     title: c.newer.title,
     blocks: [
       { type: "p", text: c.newer.text },
-      { type: "code", lang: "bash", code: `npx shadcn add ${registryItemUrl(example)}` },
+      { type: "code", lang: "bash", code: `npx werewolf-ui add ${registryItemUrl(example)}` },
       { type: "p", text: newer.length ? c.newer.list : c.newer.none },
       { type: "list", items: newer.map((n) => `[${n.title}](${componentPath(n.name)})`) },
     ],

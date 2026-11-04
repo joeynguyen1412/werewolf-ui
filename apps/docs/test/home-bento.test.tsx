@@ -27,7 +27,7 @@ describe("what's in the box", () => {
 
   test("the demos are real: token names, the init command, the MCP call", () => {
     expect(html).toContain("color-accent")
-    expect(html).toContain("npx werewolf-ui@latest init")
+    expect(html).toContain("npx werewolf-ui init")
     expect(html).toContain("get_component(&quot;button&quot;)")
     expect(html).toContain('aria-label="Sample mode"')
   })

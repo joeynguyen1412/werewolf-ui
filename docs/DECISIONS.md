@@ -248,7 +248,7 @@
 ## 2026-10-08: tokens install in one step (docs site rebuild, PR 1)
 
 - New registry item `tokens` (`registry:file`) installs `styles/werewolf.css`, the Tailwind build of the tokens. Every `registry:ui` item lists `@werewolf/tokens` in `registryDependencies`, so any install brings the tokens. The same file is served at `/tokens.css`.
-- The published `/r/*.json` files rewrite every `@werewolf/<name>` dependency to its full URL (`https://werewolf-ui.vercel.app/r/<name>.json`), so a user needs no `components.json` registry entry. `registry.json` keeps the short names. `node scripts/build-registry.mjs --base http://localhost:3100` points the URLs at a local server.
+- The published `/r/*.json` files rewrite every `@werewolf/<name>` dependency to its full URL (`https://www.werewolf-ui.dev/r/<name>.json`), so a user needs no `components.json` registry entry. `registry.json` keeps the short names. `node scripts/build-registry.mjs --base http://localhost:3100` points the URLs at a local server.
 - `packages/tokens/src/resolve.mjs` is the one place alias.json and the derived tokens become the flat token maps and `tailwind.css`. It imports nothing from Node, so the build and the browser (accent picker, planned) produce the same bytes. `json/<mode>.json` and `web/tailwind.css` now come from it; Style Dictionary still writes the CSS variable files, SwiftUI and Compose. A test checks `tokensCss(seed, alias)` is byte-identical to the build output for two seeds.
 
 ## 2026-10-08: ColorPicker (docs site rebuild, PR 2)
@@ -1278,8 +1278,8 @@ Joey asked to build the remaining wave 2 components. Each one has a draft spec, 
 
 ## 2026-10-22: Docs and registry origin moves to www.werewolf-ui.dev
 
-- `SITE_URL` (`apps/docs/lib/site-url.mjs`) is now `https://www.werewolf-ui.dev`, the one primary domain of the site (docs, registry and `/pro`). Every published `/r/*.json` dependency URL, the `@werewolf` entry in `components.json`, the sitemap, canonical URLs, `/llms.txt` and the CLI `docs` command follow it. This replaces `werewolf-ui.vercel.app` in the 2026-10-08 registry entry.
-- `werewolf-ui.vercel.app` still serves the same deployment, so links and installs that already use it keep working.
+- `SITE_URL` (`apps/docs/lib/site-url.mjs`) is now `https://www.werewolf-ui.dev`, the one primary domain of the site (docs, registry and `/pro`). Every published `/r/*.json` dependency URL, the `@werewolf` entry in `components.json`, the sitemap, canonical URLs, `/llms.txt` and the CLI `docs` command follow it. This replaces the old Vercel address in the 2026-10-08 registry entry.
+- The old Vercel address still serves the same deployment, so links and installs that already use it keep working.
 
 ## 2026-10-22: Homepage visual direction "Specimen" and a marketing display face (Joey; merged)
 
@@ -1806,3 +1806,11 @@ Joey: dark first is the niche choice, so user projects should not get it by defa
 - The homepage header fade (clear until the page scrolls, then glass that fades out below the bar) is on every page whose content scrolls under the header: the component index and each component page, features, pricing, terms and privacy, in English and Vietnamese. Pro uses the same fade on the library home, each kind list, each item page, and the account pages.
 - A docs page and favorites keep the solid bar. That panel paints the canvas over whatever scrolls past its edges.
 - A component page and a Pro item crop the page at the panel's top edge, so the page does not show through the header. On a canvas page the fade tint is `color-background-sunken`. The homepage tint stays `color-background-page`. Forced colors still paint `Canvas`.
+
+## 2026-11-04: `add` installs a registry item by URL, the docs use it, one domain, and the docs wording and spacing pass (Joey asked)
+
+- `npx werewolf-ui add <url...>` takes the full https URL of a registry item JSON (http only on localhost). The request sends no keys, even to a configured registry, and refuses redirects. Its files keep to the allowed install directories and its npm dependencies install without package scripts, like named remote items under PR 306. A URL on `SITE_URL` of an item the CLI bundles installs from the bundled catalog, so the theme and tokens `init` wrote stay.
+- Every `npx shadcn add <url>` in the docs, tests and plans is now `npx werewolf-ui add <url>`. The URL form arrives with the next CLI version; `0.1.0-beta.0` takes names only, so the docs and the changelog say so. No version bump and no publish in this batch.
+- Every `werewolf-ui.vercel.app` in the repo is gone. Current URLs use `https://www.werewolf-ui.dev`, not the apex: the apex answers 308 to `www`, and the CLI refuses redirects. Historical lines that said the Vercel address keeps working now say "the old Vercel address". It still serves the deployment (checked with curl on 2026-11-04: `werewolf-ui.vercel.app` 200, `werewolf-ui.dev` 308 to `www`).
+- The changelog lists `add <url>` and the PR 306 guards under "Since 0.1.0-beta.0", in English and Vietnamese, as the 2026-11-04 changelog rule asks.
+- The docs wording pass (Migration, homepage, Installation, Usage, Theming, Introduction, Troubleshooting, CLI) and the docs spacing pass apply with existing tokens only: subsections sit `gap-2xl` apart, h3 uses `text-body`, sections sit `gap-3xl` apart, and list items `gap-sm`. The Vietnamese migration prompt stays in Vietnamese.

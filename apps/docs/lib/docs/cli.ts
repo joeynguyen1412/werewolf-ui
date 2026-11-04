@@ -73,7 +73,7 @@ const en = {
     {
       id: "add",
       name: "add",
-      text: "Requires init. Resolves registry dependencies, installs missing npm packages first, maps imports to your aliases, then writes the files. Identical files are skipped; a differing file conflicts until you pass its path to `--overwrite`. A name `@<namespace>/<item>` installs from a remote registry listed under `registries` in `werewolf.json`, or saved by `login`; bare names and `@werewolf/<item>` use the catalog packed into the CLI.",
+      text: "Requires init. Resolves registry dependencies, installs missing npm packages first, maps imports to your aliases, then writes the files. Identical files are skipped; a differing file conflicts until you pass its path to `--overwrite`. A name `@<namespace>/<item>` installs from a remote registry listed under `registries` in `werewolf.json`, or saved by `login`; bare names and `@werewolf/<item>` use the catalog packed into the CLI. From the next CLI version after 0.1.0-beta.0, an https URL to a registry item JSON installs that item: it is sent no keys, and redirects are refused.",
       code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx\nnpx werewolf-ui add @acme/settings-page",
     },
     {
@@ -105,6 +105,12 @@ const en = {
       name: "lint",
       text: "Checks `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs` and `.css` files, up to 500 files and 1 MiB per file. Paths are project-relative files or folders, without globs. It installs nothing and works before init too. `--fix` applies only exact edits and reanalyzes before writing.",
       code: "npx werewolf-ui lint\nnpx werewolf-ui lint src --fix",
+    },
+    {
+      id: "check",
+      name: "check",
+      text: "Opens up to five pages of your running app at 1440px and 390px, in dark and light, saves full-page screenshots to a temp folder, and reports problems lint can't see. Exits with 1 if it finds any. Needs `playwright-core` and Chromium in the app, or `CHROME_PATH`. Writes nothing to your app.",
+      code: "npx werewolf-ui check http://localhost:3000",
     },
     {
       id: "mcp",
@@ -202,7 +208,7 @@ const vi: typeof en = {
     {
       id: "add",
       name: "add",
-      text: "Cần init trước. Giải quyết dependency trong registry, cài package npm còn thiếu trước, ánh xạ import theo alias, rồi mới ghi file. File giống hệt được bỏ qua; file khác nội dung báo xung đột cho tới khi bạn truyền đường dẫn của nó vào `--overwrite`. Tên dạng `@<namespace>/<item>` cài từ registry riêng khai báo trong `registries` của `werewolf.json`, hoặc đã lưu qua `login`; tên không có namespace và `@werewolf/<item>` dùng catalog đóng gói trong CLI.",
+      text: "Cần init trước. Giải quyết dependency trong registry, cài package npm còn thiếu trước, ánh xạ import theo alias, rồi mới ghi file. File giống hệt được bỏ qua; file khác nội dung báo xung đột cho tới khi bạn truyền đường dẫn của nó vào `--overwrite`. Tên dạng `@<namespace>/<item>` cài từ registry riêng khai báo trong `registries` của `werewolf.json`, hoặc đã lưu qua `login`; tên không có namespace và `@werewolf/<item>` dùng catalog đóng gói trong CLI. Từ phiên bản CLI tiếp theo sau 0.1.0-beta.0, một URL https tới file JSON của registry item sẽ cài item đó: CLI không gửi key nào, và từ chối chuyển hướng.",
       code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx\nnpx werewolf-ui add @acme/settings-page",
     },
     {
@@ -234,6 +240,12 @@ const vi: typeof en = {
       name: "lint",
       text: "Kiểm tra file `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs` và `.css`, tối đa 500 file và 1 MiB mỗi file. Đường dẫn là file hoặc thư mục tính từ dự án, không dùng glob. Lint không cài gì và chạy được cả trước init. `--fix` chỉ áp dụng chỉnh sửa chính xác và phân tích lại trước khi ghi.",
       code: "npx werewolf-ui lint\nnpx werewolf-ui lint src --fix",
+    },
+    {
+      id: "check",
+      name: "check",
+      text: "Mở tối đa năm trang của app đang chạy ở 1440px và 390px, cả tối và sáng, lưu ảnh chụp toàn trang vào một thư mục tạm, và báo những lỗi lint không thấy được. Thoát với mã 1 nếu tìm thấy lỗi. Cần `playwright-core` và Chromium trong app, hoặc `CHROME_PATH`. Không ghi gì vào app.",
+      code: "npx werewolf-ui check http://localhost:3000",
     },
     {
       id: "mcp",

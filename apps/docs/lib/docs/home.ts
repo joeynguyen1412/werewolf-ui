@@ -27,10 +27,10 @@ export const AGENTS = [
 
 export type AgentId = (typeof AGENTS)[number]["id"]
 
-export const INIT_COMMAND = "npx werewolf-ui@latest init"
+export const INIT_COMMAND = "npx werewolf-ui init"
 
 const AGENT_ID_HINT =
-  "Use your tool's id: cursor, claude, copilot, windsurf, gemini, cline, or other (Codex and anything else)."
+  "Use your tool's id: cursor, claude, copilot, windsurf, gemini, cline, codex, or other for anything else."
 
 export const promptFor = (id: AgentId | "<id>") =>
   [
@@ -193,7 +193,7 @@ const copy: Translated<HomeCopy> = {
       text: "Werewolf can join an app that already ships, but it changes how the app looks. You choose how far to go. The guide lists every risk and how to fix it.",
       items: [
         "Tailwind's default colors, radius and shadows stop working until you bridge or replace them.",
-        "The page takes Werewolf's font and base styles; the color mode follows your app.",
+        "The page takes Werewolf's font and base styles, and starts in dark mode until the next CLI version.",
         "Components with the same name are kept until you choose to replace them.",
       ],
       cta: "Read the migration guide",
@@ -378,7 +378,7 @@ const copy: Translated<HomeCopy> = {
         { q: "Do I need to know design?", a: "No. The design decisions are already in the tokens and rules." },
         {
           q: "How do I start, and what stack does it need?",
-          a: "Easiest way: copy the prompt above into your AI tool and let it run `init`. Components and the CLI need React 19 and Tailwind v4 (Next.js or Vite). Tokens also export to CSS, JSON, SwiftUI and Compose.",
+          a: "Easiest way: copy the prompt above into your AI tool and let it run `init`. Components need React 19 and Tailwind CSS v4 in a React TypeScript app, such as Next.js or Vite. Tokens also export to CSS, JSON, SwiftUI and Compose.",
         },
         {
           q: "What's free and what's Pro?",
@@ -417,7 +417,7 @@ const copy: Translated<HomeCopy> = {
     h1: { before: "Ship app nhìn như ", shimmer: "có designer", after: ", ngay từ prompt đầu tiên." },
     subhead: "AI viết code, Werewolf lo phần đẹp.",
     primary: "Bắt đầu",
-    secondary: "Xem components",
+    secondary: "Xem các component",
     setup: { title: "Cài đặt ngay trong agent của bạn" },
     requirements: {
       title: "Init kiểm tra app của bạn có:",
@@ -439,7 +439,7 @@ const copy: Translated<HomeCopy> = {
       text: "Werewolf có thể áp dụng vào app đang chạy, nhưng sẽ làm thay đổi giao diện của app. Chuyển đổi đến đâu là do bạn chọn. Phần hướng dẫn liệt kê đầy đủ các rủi ro kèm cách khắc phục.",
       items: [
         "Màu sắc, bo góc và đổ bóng mặc định của Tailwind sẽ không còn tác dụng cho đến khi bạn ánh xạ lại hoặc thay thế chúng.",
-        "Các trang sẽ dùng font và style nền của Werewolf, còn chế độ sáng/tối vẫn theo thiết lập của app bạn.",
+        "Trang dùng font và style nền của Werewolf, và tạm thời mặc định chế độ tối cho tới bản CLI tiếp theo.",
         "Các component trùng tên vẫn được giữ nguyên cho đến khi bạn chủ động chọn thay thế.",
       ],
       cta: "Đọc hướng dẫn chuyển app",
@@ -476,11 +476,11 @@ const copy: Translated<HomeCopy> = {
       title: "Có gì bên trong",
       cards: [
         { id: "tokens", title: "Tokens", text: "Màu, bo góc, khoảng cách theo vai trò, đổi theme không vỡ." },
-        { id: "cli", title: "CLI", text: "Một lệnh là có token và rule." },
-        { id: "rules", title: "Agent rules", text: "Rule agent đọc trước khi động vào UI." },
+        { id: "cli", title: "CLI", text: "Một lệnh là có token và luật." },
+        { id: "rules", title: "Luật cho agent", text: "Luật agent đọc trước khi động vào UI." },
         { id: "mcp", title: "MCP", text: "Agent tra đúng component thay vì đoán." },
       ],
-      cli: { done: ["Token đã sẵn sàng", "Đã ghi rule cho agent", "Có thể thêm component"] },
+      cli: { done: ["Token đã sẵn sàng", "Đã ghi luật cho agent", "Có thể thêm component"] },
       rules: ["Dùng alias token. Không hardcode màu.", "Mỗi vùng chọn một size.", "Hover và pressed là lớp phủ."],
       mcp: { call: 'get_component("button")', reply: "props, variants, tokens, examples" },
       demo: {
@@ -595,20 +595,20 @@ const copy: Translated<HomeCopy> = {
       items: [
         {
           q: "Werewolf là gì?",
-          a: "Một design system làm cho việc build bằng AI. Có token, component và rule để agent làm theo.",
+          a: "Một design system làm cho việc build bằng AI. Có token, component và luật để agent làm theo.",
         },
         {
           q: "Dùng với AI tool nào?",
-          a: "`init` tạo rule cho Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI và Cline.",
+          a: "`init` tạo luật cho Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI và Cline.",
         },
         {
           q: 'Sao không prompt "làm đẹp vào" là xong?',
-          a: "Prompt đó mỗi lần ra một kiểu. Werewolf đưa agent cùng một bộ rule, nên màn thứ 10 vẫn khớp màn đầu tiên.",
+          a: "Prompt đó mỗi lần ra một kiểu. Werewolf đưa agent cùng một bộ luật, nên màn thứ 10 vẫn khớp màn đầu tiên.",
         },
-        { q: "Có cần biết design không?", a: "Không. Phần quyết định design đã nằm sẵn trong token và rule." },
+        { q: "Có cần biết design không?", a: "Không. Phần quyết định design đã nằm sẵn trong token và luật." },
         {
           q: "Bắt đầu thế nào, cần stack gì?",
-          a: "Cách dễ nhất: copy prompt ở trên dán vào AI tool, để nó tự chạy `init`. Component và CLI cần React 19 và Tailwind v4 (Next.js hoặc Vite). Token còn xuất được ra CSS, JSON, SwiftUI và Compose.",
+          a: "Cách dễ nhất: copy prompt ở trên dán vào AI tool, để nó tự chạy `init`. Component cần React 19 và Tailwind CSS v4 trong một app React TypeScript, ví dụ Next.js hoặc Vite. Token còn xuất được ra CSS, JSON, SwiftUI và Compose.",
         },
         {
           q: "Cái gì miễn phí, cái gì là Pro?",
@@ -663,8 +663,8 @@ export function homeDoc(lang: Lang, labels: { getStarted: string }): Doc {
         blocks: [
           { type: "p", text: c.prompt.lead },
           { type: "code", code: promptFor("<id>"), lang: "text" },
-          { type: "p", text: `${c.prompt.terminal} \`${INIT_COMMAND}\`` },
-          { type: "code", code: "npx werewolf-ui init", lang: "bash" },
+          { type: "p", text: c.prompt.terminal },
+          { type: "code", code: INIT_COMMAND, lang: "bash" },
           { type: "code", code: "npx werewolf-ui mcp", lang: "bash" },
           { type: "p", text: c.requirements.title },
           { type: "list", items: c.requirements.items },

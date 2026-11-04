@@ -56,4 +56,4 @@ export const inCliCatalog = (name: string) => CLI_CATALOG.includes(name)
  * page never promises an `add` that answers WW_COMPONENT.
  */
 export const installCommand = (name: string) =>
-  inCliCatalog(name) ? `npx werewolf-ui add ${name}` : `npx shadcn add ${registryItemUrl(name)}`
+  inCliCatalog(name) ? `npx werewolf-ui add ${name}` : `npx werewolf-ui add ${registryItemUrl(name)}`

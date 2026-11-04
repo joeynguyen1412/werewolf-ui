@@ -38,7 +38,7 @@ const en = (count: number) => ({
   },
   platforms: {
     title: "Platforms",
-    text: "Components need React 19 and Tailwind CSS v4, in Next.js (app router) or Vite. Tokens also export to CSS, JSON, SwiftUI and Compose. Native components are planned for v2.",
+    text: "Components need React 19 and Tailwind CSS v4 in a React TypeScript app, such as Next.js or Vite. Tokens also export to CSS, JSON, SwiftUI and Compose. Native components are planned for v2.",
   },
   status: {
     title: "Beta status",
@@ -52,7 +52,7 @@ const en = (count: number) => ({
     title: "How these docs are organized",
     head: ["Section", "Pages"],
     rows: [
-      ["Get started", "[Introduction](/docs/introduction), [Installation](/docs/installation), [Design skill](/docs/design-skill)"],
+      ["Get started", "[Introduction](/docs/introduction), [Installation](/docs/installation), [Migrate an existing app](/docs/migration), [Design skill](/docs/design-skill)"],
       ["Guides", "[Using components](/docs/usage), [Theming](/docs/theming), [AI agents and MCP](/docs/agents), [Accessibility](/docs/accessibility)"],
       ["Foundations", "[Colors](/docs/foundations/colors), [Typography](/docs/typography), [Iconography](/docs/iconography), [Tokens](/docs/tokens)"],
       ["Reference", "[CLI](/docs/cli), [Troubleshooting and FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)"],
@@ -67,7 +67,7 @@ const vi = (count: number): ReturnType<typeof en> => ({
   intro:
     "Werewolf là design system để dựng UI cùng agent code AI. Nó đưa cho agent token, component và luật viết sẵn, nên màn hình thứ 10 vẫn theo đúng thiết kế của màn hình đầu tiên.",
   get: {
-    title: "Bạn có gì",
+    title: "Bạn nhận được gì",
     items: [
       "**Token**: màu, kích thước, bo góc, khoảng cách, chữ và chuyển động theo vai trò, tạo cho cả chế độ tối và sáng từ ba lựa chọn. Mọi theme phải qua kiểm tra tương phản mới được build.",
       `**Component**: ${count} component React trên Tailwind CSS v4, copy vào dự án dưới dạng mã nguồn của bạn. Xem tất cả ở [Component](/components).`,
@@ -96,7 +96,7 @@ const vi = (count: number): ReturnType<typeof en> => ({
   },
   platforms: {
     title: "Nền tảng",
-    text: "Component cần React 19 và Tailwind CSS v4, trong Next.js (app router) hoặc Vite. Token còn xuất được ra CSS, JSON, SwiftUI và Compose. Component native dự kiến có ở v2.",
+    text: "Component cần React 19 và Tailwind CSS v4 trong một app React TypeScript, ví dụ Next.js hoặc Vite. Token còn xuất được ra CSS, JSON, SwiftUI và Compose. Component native dự kiến có ở v2.",
   },
   status: {
     title: "Trạng thái beta",
@@ -110,7 +110,7 @@ const vi = (count: number): ReturnType<typeof en> => ({
     title: "Tài liệu được sắp xếp thế nào",
     head: ["Mục", "Trang"],
     rows: [
-      ["Bắt đầu", "[Giới thiệu](/docs/introduction), [Cài đặt](/docs/installation), [Design skill](/docs/design-skill)"],
+      ["Bắt đầu", "[Giới thiệu](/docs/introduction), [Cài đặt](/docs/installation), [Chuyển app có sẵn](/docs/migration), [Design skill](/docs/design-skill)"],
       ["Hướng dẫn", "[Dùng component](/docs/usage), [Theme](/docs/theming), [AI agent và MCP](/docs/agents), [Khả năng tiếp cận](/docs/accessibility)"],
       ["Nền tảng", "[Màu sắc](/docs/foundations/colors), [Kiểu chữ](/docs/typography), [Icon](/docs/iconography), [Token](/docs/tokens)"],
       ["Tra cứu", "[CLI](/docs/cli), [Xử lý sự cố và FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)"],

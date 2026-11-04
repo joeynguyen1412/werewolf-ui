@@ -27,7 +27,7 @@ export const codeSamples: Record<string, string> = {
     "}",
   ].join("\n"),
   codeSampleLong:
-    "npx shadcn@latest add https://ui.example.com/r/code-block.json https://ui.example.com/r/button.json --overwrite --yes",
+    "npx werewolf-ui add https://ui.example.com/r/code-block.json https://ui.example.com/r/button.json --overwrite --yes",
   codeSampleText: "Werewolf UI\nTokens first, components second.\nEvery color comes from a token.",
   codeSampleSql: "SELECT name, email\nFROM users\nWHERE active = true\nORDER BY name;",
 }

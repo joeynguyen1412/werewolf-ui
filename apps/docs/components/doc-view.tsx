@@ -74,7 +74,7 @@ function BlockView({ block, ctx }: { block: Block; ctx: Ctx }) {
       return <CodeBlock code={block.code} lang={block.lang} labels={{ copy: dict.copy, copied: dict.copied }} />
     case "list":
       return (
-        <ul className="flex list-disc flex-col gap-xs ps-lg text-body text-text-secondary">
+        <ul className="flex list-disc flex-col gap-sm ps-lg text-body text-text-secondary">
           {block.items.map((item) => (
             <li key={item}>{inline(item)}</li>
           ))}
@@ -192,7 +192,7 @@ function SectionView({ section, level, ctx }: { section: DocSection; level: 2 | 
     level === 2
       ? "text-heading-3"
       : level === 3
-        ? "text-sm font-medium text-text-primary"
+        ? "text-body font-medium text-text-primary"
         : "text-sm font-medium text-text-primary"
   return (
     <section aria-labelledby={section.id} className={cn("flex flex-col gap-md", level === 2 && "gap-lg")}>
@@ -202,9 +202,14 @@ function SectionView({ section, level, ctx }: { section: DocSection; level: 2 | 
       {section.blocks.map((block, i) => (
         <BlockView key={i} block={block} ctx={ctx} />
       ))}
-      {section.sections?.map((child) => (
-        <SectionView key={child.id} section={child} level={Math.min(level + 1, 4) as 3 | 4} ctx={ctx} />
-      ))}
+      {section.sections?.length ? (
+        // Subsections sit twice as far from each other as a heading from its own content.
+        <div className="flex flex-col gap-2xl">
+          {section.sections.map((child) => (
+            <SectionView key={child.id} section={child} level={Math.min(level + 1, 4) as 3 | 4} ctx={ctx} />
+          ))}
+        </div>
+      ) : null}
     </section>
   )
 }
@@ -219,7 +224,7 @@ export function DocView({ doc, lang, tokenNames }: { doc: Doc; lang: Lang; token
   }))
   return (
     <div className="mx-auto flex max-w-6xl gap-2xl px-md py-2xl md:px-xl">
-      <main className="flex min-w-0 max-w-[720px] flex-1 flex-col gap-2xl">
+      <main className="flex min-w-0 max-w-[720px] flex-1 flex-col gap-3xl">
         <header className="flex flex-col gap-md">
           <h1 className="font-display text-heading-1">{doc.title}</h1>
           <p className="text-body text-text-secondary">
