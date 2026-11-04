@@ -15,7 +15,7 @@ const en = (count: number) => ({
       `**Components**: ${count} React components on Tailwind CSS v4, copied into your project as source you own. Browse them on [Components](/components).`,
       "**CLI**: `npx werewolf-ui` sets up tokens and agent rules, adds components, changes the theme, checks styling and exports tokens.",
       "**Agent rules**: the [design skill](/docs/design-skill) plus rule files for Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI, Cline and any agent that reads `AGENTS.md`.",
-      "**MCP server**: five read-only tools that let your agent look up components, tokens and rules offline.",
+      "**MCP server**: six read-only tools that let your agent look up components, tokens and rules offline and check pages running on your computer.",
       "**Docs for agents**: a Markdown version of every page and [llms.txt](/llms.txt).",
     ],
   },
@@ -41,8 +41,8 @@ const en = (count: number) => ({
     text: "Components need React 19 and Tailwind CSS v4, in Next.js (app router) or Vite. Tokens also export to CSS, JSON, SwiftUI and Compose. Native components are planned for v2.",
   },
   status: {
-    title: "Alpha status",
-    text: `The CLI is published on npm as \`werewolf-ui@${CLI_VERSION}\`. Component APIs are drafts and can change between alpha releases; each component page shows its spec status. The [changelog](/docs/changelog) lists what changed.`,
+    title: "Beta status",
+    text: `The CLI is published on npm as \`werewolf-ui@${CLI_VERSION}\`. Component APIs are drafts and can change between beta releases; each component page shows its spec status. The [changelog](/docs/changelog) lists what changed.`,
   },
   pro: {
     title: "Free and Pro",
@@ -73,7 +73,7 @@ const vi = (count: number): ReturnType<typeof en> => ({
       `**Component**: ${count} component React trên Tailwind CSS v4, copy vào dự án dưới dạng mã nguồn của bạn. Xem tất cả ở [Component](/components).`,
       "**CLI**: `npx werewolf-ui` cài token và luật cho agent, thêm component, đổi theme, kiểm tra style và xuất token.",
       "**Luật cho agent**: [design skill](/docs/design-skill) cùng file luật cho Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI, Cline và mọi agent đọc `AGENTS.md`.",
-      "**MCP server**: năm công cụ chỉ đọc để agent tra component, token và luật, chạy offline.",
+      "**MCP server**: sáu công cụ chỉ đọc để agent tra component, token và luật offline, và kiểm tra các trang đang chạy trên máy bạn.",
       "**Tài liệu cho agent**: bản Markdown của mọi trang và [llms.txt](/llms.txt).",
     ],
   },
@@ -99,8 +99,8 @@ const vi = (count: number): ReturnType<typeof en> => ({
     text: "Component cần React 19 và Tailwind CSS v4, trong Next.js (app router) hoặc Vite. Token còn xuất được ra CSS, JSON, SwiftUI và Compose. Component native dự kiến có ở v2.",
   },
   status: {
-    title: "Trạng thái alpha",
-    text: `CLI đã có trên npm với tên \`werewolf-ui@${CLI_VERSION}\`. API của component vẫn là bản nháp và có thể đổi giữa các bản alpha; trang mỗi component ghi trạng thái spec của nó. [Changelog](/docs/changelog) liệt kê những gì đã thay đổi.`,
+    title: "Trạng thái beta",
+    text: `CLI đã có trên npm với tên \`werewolf-ui@${CLI_VERSION}\`. API của component vẫn là bản nháp và có thể đổi giữa các bản beta; trang mỗi component ghi trạng thái spec của nó. [Changelog](/docs/changelog) liệt kê những gì đã thay đổi.`,
   },
   pro: {
     title: "Miễn phí và Pro",

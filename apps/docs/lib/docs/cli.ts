@@ -3,7 +3,7 @@ import path from "node:path"
 
 import type { Lang } from "@/lib/i18n"
 import { parseMarkdown } from "./markdown"
-import { CLI_VERSION } from "./release"
+import { CLI_VERSION, COLOR_MODE_NEXT_CLI } from "./release"
 import type { Block, Doc, DocSection, Translated } from "./types"
 
 export const CLI_REFERENCE_FILE = "docs/cli.md"
@@ -39,7 +39,8 @@ const en = {
       ["`logout [namespace]`", "Removes a saved key and revokes it at the registry", "The key file only"],
       ["`theme`", "Changes seed choices and regenerates the stylesheet", "Seed and stylesheet"],
       ["`lint [paths...]`", "Static styling checks, optional safe fixes", "Only with `--fix`"],
-      ["`mcp`", "Local MCP server with five read-only tools", "Never"],
+      ["`mcp`", "Local MCP server with six read-only tools", "Never"],
+      ["`check <url...>`", "Screenshots running pages at desktop and phone width in both themes and names render problems", "Screenshots in a new temporary folder only"],
       ["`tokens build`", "Exports tokens for one platform", "Under `--out`"],
       ["`docs [component]`", "Prints the docs URL and opens it in a terminal", "Never"],
     ],
@@ -66,7 +67,7 @@ const en = {
         ["`--output`", "Generated stylesheet. Default `styles/werewolf.css`"],
         ["`--package-manager`", "`npm`, `pnpm`, `yarn` or `bun`, when there is no lockfile or they disagree"],
         ["`--agent`", "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` or `all`, as a comma list"],
-        ["`--color-mode`", "`light`, `dark` or `system` on `:root`. Both modes are always installed. Default: the mode your app shows today, else `light`"],
+        ["`--color-mode`", "`light`, `dark` or `system` on `:root`. Both modes are always installed. Default: the mode your app shows today, else `light`." + " " + COLOR_MODE_NEXT_CLI.en],
       ],
     },
     {
@@ -96,7 +97,7 @@ const en = {
         ["`--accent`", "A 3 or 6 digit hex color"],
         ["`--gray-tint`", "A number from 0 to 1"],
         ["`--radius-base`", "`sharp`, `default`, `round`, `pill`, or a px value such as `6px`"],
-        ["`--color-mode`", "`light`, `dark` or `system`, saved in `werewolf.json`"],
+        ["`--color-mode`", "`light`, `dark` or `system`, saved in `werewolf.json`." + " " + COLOR_MODE_NEXT_CLI.en],
       ],
     },
     {
@@ -167,7 +168,8 @@ const vi: typeof en = {
       ["`logout [namespace]`", "Xóa khóa đã lưu và thu hồi nó ở registry", "Chỉ file khóa"],
       ["`theme`", "Đổi lựa chọn trong seed và tạo lại stylesheet", "Seed và stylesheet"],
       ["`lint [paths...]`", "Kiểm tra style tĩnh, có thể tự sửa an toàn", "Chỉ khi có `--fix`"],
-      ["`mcp`", "MCP server chạy local với năm công cụ chỉ đọc", "Không bao giờ"],
+      ["`mcp`", "MCP server chạy local với sáu công cụ chỉ đọc", "Không bao giờ"],
+      ["`check <url...>`", "Chụp màn hình các trang đang chạy ở độ rộng desktop và điện thoại, cả hai theme, và gọi tên lỗi hiển thị", "Chỉ ảnh chụp trong một thư mục tạm mới"],
       ["`tokens build`", "Xuất token cho một nền tảng", "Trong `--out`"],
       ["`docs [component]`", "In URL tài liệu và mở nó trong terminal", "Không bao giờ"],
     ],
@@ -194,7 +196,7 @@ const vi: typeof en = {
         ["`--output`", "Stylesheet được tạo. Mặc định `styles/werewolf.css`"],
         ["`--package-manager`", "`npm`, `pnpm`, `yarn` hoặc `bun`, khi không có lockfile hoặc thông tin không khớp"],
         ["`--agent`", "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` hoặc `all`, phân cách bằng dấu phẩy"],
-        ["`--color-mode`", "`light`, `dark` hoặc `system` trên `:root`. Luôn cài cả hai chế độ. Mặc định: chế độ app đang hiển thị, nếu không có thì `light`"],
+        ["`--color-mode`", "`light`, `dark` hoặc `system` trên `:root`. Luôn cài cả hai chế độ. Mặc định: chế độ app đang hiển thị, nếu không có thì `light`." + " " + COLOR_MODE_NEXT_CLI.vi],
       ],
     },
     {
@@ -224,7 +226,7 @@ const vi: typeof en = {
         ["`--accent`", "Màu hex 3 hoặc 6 ký tự"],
         ["`--gray-tint`", "Số từ 0 đến 1"],
         ["`--radius-base`", "`sharp`, `default`, `round`, `pill`, hoặc giá trị px như `6px`"],
-        ["`--color-mode`", "`light`, `dark` hoặc `system`, lưu trong `werewolf.json`"],
+        ["`--color-mode`", "`light`, `dark` hoặc `system`, lưu trong `werewolf.json`." + " " + COLOR_MODE_NEXT_CLI.vi],
       ],
     },
     {

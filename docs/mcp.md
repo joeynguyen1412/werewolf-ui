@@ -1,6 +1,6 @@
 # Local MCP tools
 
-The CLI alpha includes a stdio server with five read-only tools; a sixth, `check_page`, is on `main` for the next release. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-alpha.4` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
+The CLI includes a stdio server with six read-only tools; the sixth, `check_page`, shipped in `0.1.0-beta.0`. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-beta.0` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
 
 ## Connect the published package
 
@@ -9,7 +9,7 @@ Node 20 or newer and npx must be available to the client process. Configure this
 ```json
 {
   "command": "npx",
-  "args": ["--yes", "werewolf-ui@0.1.0-alpha.4", "mcp", "--cwd", "/absolute/path/to/app"]
+  "args": ["--yes", "werewolf-ui@0.1.0-beta.0", "mcp", "--cwd", "/absolute/path/to/app"]
 }
 ```
 
@@ -40,9 +40,9 @@ The following objects are tool arguments, rather than shell commands:
 | `list_components` | `{"status":"draft","limit":10}` | Versioned summaries, API status and `nextCursor` |
 | `search` | `{"query":"button","kind":"component","limit":10}` | Ranked component, token or rule records and `nextCursor` |
 | `get_component` | `{"name":"button"}` | Spec, source files, examples, usage, dependencies, rules, proposed destinations and install command |
-| `generate_theme` | `{"seed":{"accent":"#7c5cff","gray-tint":0.25,"radius-base":"8px"},"colorMode":"system"}` | Dark/light token maps, touch overrides, artifact contents, contrast checks, data version and the color mode on `:root` (`colorMode` optional: `light` default, `dark` or `system`) |
+| `generate_theme` | `{"seed":{"accent":"#7c5cff","gray-tint":0.25,"radius-base":"8px"},"colorMode":"system"}` | Dark/light token maps, touch overrides, artifact contents, contrast checks, data version and the color mode on `:root` (`colorMode` optional: `light` default, `dark` or `system`; next CLI version after `0.1.0-beta.0` only, not in `0.1.0-beta.0`, so leave it out with the pinned version) |
 | `lint` | `{"paths":["src/App.tsx"]}` | Diagnostics, checked files and static/dynamic/parse/limit coverage |
-| `check_page` (next release) | `{"url":"http://localhost:3000/settings"}` | Screenshot paths at 1440px and 390px in dark and light, each with named render findings |
+| `check_page` | `{"url":"http://localhost:3000/settings"}` | Screenshot paths at 1440px and 390px in dark and light, each with named render findings |
 
 Pass a returned `nextCursor` back with the same search or list filters. Search query length is at most 500 characters; page size defaults to 10 and is at most 50. Unknown fields fail validation. Theme seed choices are optional inside the required `seed` object; omitted choices use packaged defaults. Theme never reads the consumer seed or persists output. Use the CLI theme command separately to update an initialized consumer app.
 

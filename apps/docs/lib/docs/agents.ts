@@ -15,6 +15,7 @@ const TOOL_ROWS = [
   ["`get_component`", '`{"name":"button"}`'],
   ["`generate_theme`", '`{"seed":{"radius-base":"round"}}`'],
   ["`lint`", '`{"paths":["src/App.tsx"]}`'],
+  ["`check_page`", '`{"url":"http://localhost:3000/settings"}`'],
 ]
 
 const AGENT_FILE_ROWS = [
@@ -48,7 +49,7 @@ const en = {
     note: "The first launch downloads the package; after that the bundled catalog works offline, with no hosted service or API key. Any existing directory works, init is optional. Stdout carries protocol messages only, so do not redirect stderr into it.",
   },
   tools: {
-    title: "The five tools",
+    title: "The six tools",
     text: "Every tool is read-only. MCP never installs components, edits files or writes a theme: your agent uses the CLI for that.",
     head: ["Tool", "Example arguments", "Returns"],
     returns: [
@@ -57,6 +58,7 @@ const en = {
       "Spec, source, examples, usage, dependencies and the install command",
       "Dark and light token maps and contrast checks for a seed",
       "Styling diagnostics and what was checked",
+      "Screenshots at desktop and phone width in dark and light, each with named render problems. Only pages on your computer",
     ],
   },
   markdown: {
@@ -90,7 +92,7 @@ const vi: typeof en = {
     note: "Lần chạy đầu tải package; sau đó catalog trong package dùng được offline, không cần dịch vụ online hay API key. Thư mục nào đã tồn tại cũng được, init không bắt buộc. Stdout chỉ dành cho giao thức, nên đừng chuyển stderr vào đó.",
   },
   tools: {
-    title: "Năm công cụ",
+    title: "Sáu công cụ",
     text: "Mọi công cụ đều chỉ đọc. MCP không cài component, sửa file hay ghi theme: agent dùng CLI cho những việc đó.",
     head: ["Công cụ", "Ví dụ tham số", "Trả về"],
     returns: [
@@ -99,6 +101,7 @@ const vi: typeof en = {
       "Spec, mã nguồn, ví dụ, cách dùng, dependency và lệnh cài",
       "Bảng token tối và sáng cùng kết quả kiểm tra tương phản cho một seed",
       "Lỗi style và phạm vi đã kiểm tra",
+      "Ảnh chụp ở độ rộng desktop và điện thoại, chế độ tối và sáng, mỗi ảnh kèm lỗi hiển thị đã gọi tên. Chỉ trang trên máy bạn",
     ],
   },
   markdown: {
