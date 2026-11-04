@@ -22,6 +22,21 @@ const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
 /** True for this computer: localhost, a *.localhost name, 127.0.0.1 or ::1. */
 export const isLoopback = url => LOOPBACK.has(url.hostname) || url.hostname.endsWith('.localhost');
 
+function requestLeavesMachine(value) {
+  let url;
+  try { url = new URL(value); } catch { return true; }
+  if (!['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol)) return false;
+  return !isLoopback(url);
+}
+
+async function pinToLoopback(context) {
+  await context.route('**/*', route => requestLeavesMachine(route.request().url()) ? route.abort() : route.continue());
+}
+
+function stayedOnLoopback(value) {
+  try { return isLoopback(new URL(value)); } catch { return false; }
+}
+
 /** An http or https URL; with loopbackOnly, one on this computer. Throws WW_URL otherwise. */
 export function checkUrl(value, { loopbackOnly = false } = {}) {
   let url;
@@ -35,7 +50,6 @@ export function checkUrl(value, { loopbackOnly = false } = {}) {
   return url;
 }
 
-/** Runs in the page. Every finding has a name, the element it is about and one line on what to look at. */
 export function inspect({ touch }) {
   const findings = [];
   const label = el => {
@@ -168,12 +182,16 @@ export async function renderCheck({ urls, projectRoot, env = process.env, signal
           const context = await browser.newContext({ viewport: view.viewport, hasTouch: view.touch, isMobile: view.touch, colorScheme: theme });
           try {
             const page = await context.newPage();
+            if (loopbackOnly) await pinToLoopback(context);
             const errors = [];
             page.on('pageerror', error => errors.push(String(error?.message ?? error).split('\n')[0]));
             try {
               await page.goto(url.href, { waitUntil: 'networkidle', timeout: LOAD_TIMEOUT_MS });
             } catch (error) {
               throw new WerewolfError('WW_PAGE', `Cannot load ${url.href} (${String(error?.message ?? error).split('\n')[0]}). Is the app running?`);
+            }
+            if (loopbackOnly && !stayedOnLoopback(page.url())) {
+              throw new WerewolfError('WW_URL', `The page left this computer and opened ${page.url()}.`, { exitCode: 2 });
             }
             await page.evaluate(mode => document.documentElement.setAttribute('data-theme', mode), theme);
             await page.evaluate(() => document.fonts.ready);

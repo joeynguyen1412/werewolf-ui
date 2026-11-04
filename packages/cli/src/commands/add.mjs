@@ -9,7 +9,7 @@ import { seedChoices } from '../seed.mjs';
 import { insertThemeImport } from '../css-imports.mjs';
 import { missingDependencies, dependencySnapshot, dependencyChanges } from '../dependencies.mjs';
 import { installDependencies } from '../package-manager.mjs';
-import { parseItemName, resolveRemoteItems, remoteDestination } from '../registries.mjs';
+import { parseItemName, resolveRemoteItems, remoteDestination, remoteWritable } from '../registries.mjs';
 import { credentialsPath, readCredentials } from '../credentials.mjs';
 
 const uninitialized = () => new WerewolfError('WW_NOT_INITIALIZED', 'Initialize the selected app first: npx werewolf-ui init --yes.');
@@ -78,7 +78,7 @@ export async function planAdd({ project, core, names }, io = {}) {
   ];
   for (const { file, target, remote: fromRegistry, item } of sources) {
     if (reserved.includes(target)) throw new WerewolfError('WW_PROJECT_CONFIG', `Component target ${target} overlaps project configuration. Select separate install directories.`, { exitCode: 2 });
-    if (fromRegistry && PROTECTED.test(target)) throw new WerewolfError('WW_REGISTRY_RESPONSE', `${item.namespace}/${item.name} may not write ${target}.`);
+    if (fromRegistry && (PROTECTED.test(target) || !remoteWritable(target, project.config.directories))) throw new WerewolfError('WW_REGISTRY_RESPONSE', `${item.namespace}/${item.name} may not write ${target}.`);
     const content = !fromRegistry || SCRIPT.test(target) ? remapImports({ source: file.content, aliases: project.config.aliases, fileName: fromRegistry ? target : file.path, remote: fromRegistry }) : file.content;
     const after = Buffer.from(content);
     if (files.has(target)) {

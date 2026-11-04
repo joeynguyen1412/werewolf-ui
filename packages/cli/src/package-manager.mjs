@@ -51,19 +51,36 @@ const WINDOWS_SCRIPTS = {
   yarn: ['node_modules/yarn/bin/yarn.js', 'node_modules/corepack/dist/yarn.js'],
 };
 
-export async function resolveManagerCommand(manager, { platform = process.platform, env = process.env, execPath = process.execPath } = {}) {
-  if (!MANAGERS.includes(manager)) throw new WerewolfError('WW_DEPENDENCY', `Unsupported package manager: ${manager}.`, { exitCode: 2 });
-  if (platform !== 'win32') return { executable: manager, prefix: [] };
+function pathDirectories(env) {
   const searchPath = Object.entries(env).find(([name]) => name.toLowerCase() === 'path')?.[1] ?? '';
-  for (const directory of searchPath.split(';').filter(Boolean)) {
+  return searchPath.split(path.delimiter).filter(directory => directory && path.isAbsolute(directory) && !directory.split(/[\\/]/).includes('node_modules'));
+}
+
+export async function resolveManagerCommand(manager, { platform = process.platform, env = process.env, execPath = process.execPath, access = fs.access } = {}) {
+  if (!MANAGERS.includes(manager)) throw new WerewolfError('WW_DEPENDENCY', `Unsupported package manager: ${manager}.`, { exitCode: 2 });
+  const directories = pathDirectories(env);
+  if (platform !== 'win32') {
+    for (const directory of directories) {
+      const executable = path.join(directory, manager);
+      try {
+        await access(executable, fs.constants.X_OK);
+        return { executable, prefix: [] };
+      } catch (error) {
+        if (error.code === 'ENOENT' || error.code === 'EACCES') continue;
+        throw error;
+      }
+    }
+    throw new WerewolfError('WW_INSTALL', `Cannot resolve ${manager} on PATH outside node_modules. Install it and retry.`, { exitCode: 1 });
+  }
+  for (const directory of directories) {
     for (const suffix of ['.exe', '.cmd']) {
       const executable = path.join(directory, manager + suffix);
-      try { await fs.access(executable); } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
+      try { await access(executable); } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
       if (suffix === '.exe') return { executable, prefix: [] };
       // Windows cannot launch a command shim without a shell. Invoke its known script directly instead.
       for (const relativePath of WINDOWS_SCRIPTS[manager] ?? []) {
         const script = path.join(directory, ...relativePath.split('/'));
-        try { await fs.access(script); return { executable: execPath, prefix: [script] }; }
+        try { await access(script); return { executable: execPath, prefix: [script] }; }
         catch (error) { if (error.code !== 'ENOENT') throw error; }
       }
     }
@@ -71,12 +88,13 @@ export async function resolveManagerCommand(manager, { platform = process.platfo
   throw new WerewolfError('WW_INSTALL', `Cannot resolve ${manager}.cmd to a supported script or locate ${manager}.exe on PATH. Install a standard package-manager launcher and retry.`, { exitCode: 1 });
 }
 
-function runInstall(spawn, command, args, root, manager) {
+function runInstall(spawn, command, args, root, manager, env) {
   return new Promise((resolve, reject) => {
     const fail = (message, cause, details) => reject(new WerewolfError('WW_INSTALL', `${manager} installation failed: ${message}`, { cause, details }));
     let child;
     let stderr = Buffer.alloc(0);
-    try { child = spawn(command.executable, [...command.prefix, ...args], { cwd: root, shell: false, stdio: ['ignore', 'pipe', 'pipe'] }); }
+    const options = { cwd: root, shell: false, stdio: ['ignore', 'pipe', 'pipe'], ...(env ? { env } : {}) };
+    try { child = spawn(command.executable, [...command.prefix, ...args], options); }
     catch (cause) { fail(cause.message, cause); return; }
     // Drain process output without forwarding anything to JSON stdout or retaining unbounded logs.
     child.stdout?.resume();
@@ -84,6 +102,27 @@ function runInstall(spawn, command, args, root, manager) {
     child.once('error', cause => fail(cause.message, cause));
     child.once('close', (code, signal) => code === 0 && !signal ? resolve() : fail(signal ? `terminated by ${signal}.` : `exit code ${code}.`, undefined, { code, signal, stderr: stderr.toString('utf8') }));
   });
+}
+
+function commandOutput(spawn, command, args, root) {
+  return new Promise(resolve => {
+    let child;
+    let out = '';
+    try { child = spawn(command.executable, [...command.prefix, ...args], { cwd: root, shell: false, stdio: ['ignore', 'pipe', 'pipe'] }); }
+    catch { resolve(''); return; }
+    child.stdout?.on('data', chunk => { out = (out + chunk.toString('utf8')).slice(-200); });
+    child.stderr?.resume?.();
+    child.once('error', () => resolve(''));
+    child.once('close', code => resolve(code === 0 ? out.trim() : ''));
+  });
+}
+
+// npm, pnpm and bun share --ignore-scripts. Yarn 1 does too. Yarn 2+ dropped that flag; skip-build (Yarn 4) and YARN_ENABLE_SCRIPTS stop lifecycle scripts there.
+async function scriptPolicy(manager, spawn, command, root, env) {
+  if (manager !== 'yarn') return { args: ['--ignore-scripts'], env: undefined };
+  const major = Number.parseInt(await commandOutput(spawn, command, ['--version'], root), 10);
+  if (major >= 2) return { args: major >= 4 ? ['--mode=skip-build'] : [], env: { ...(env ?? process.env), YARN_ENABLE_SCRIPTS: 'false' } };
+  return { args: ['--ignore-scripts'], env: undefined };
 }
 
 export async function installDependencies({ project, specs, spawn = spawnProcess, platform, env }) {
@@ -94,9 +133,10 @@ export async function installDependencies({ project, specs, spawn = spawnProcess
   const pinned = installed.filter(spec => semver.valid(spec.slice(spec.lastIndexOf('@') + 1)));
   const ranged = installed.filter(spec => !pinned.includes(spec));
   const operation = project.packageManager === 'npm' ? 'install' : 'add';
+  const { args: scripts, env: spawnEnv } = await scriptPolicy(project.packageManager, spawn, command, project.root, env);
   // The bulk advisory request can sit until npm's own timeout and block add.
   const quiet = project.packageManager === 'npm' ? ['--no-audit', '--no-fund'] : [];
-  if (ranged.length) await runInstall(spawn, command, [operation, ...quiet, ...ranged], project.root, project.packageManager);
-  if (pinned.length) await runInstall(spawn, command, [operation, '-E', ...quiet, ...pinned], project.root, project.packageManager);
+  if (ranged.length) await runInstall(spawn, command, [operation, ...scripts, ...quiet, ...ranged], project.root, project.packageManager, spawnEnv);
+  if (pinned.length) await runInstall(spawn, command, [operation, ...scripts, '-E', ...quiet, ...pinned], project.root, project.packageManager, spawnEnv);
   return { installed };
 }

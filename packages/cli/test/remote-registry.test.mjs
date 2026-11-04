@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { consumer } from './helpers/consumer.mjs';
 import { runCli } from '../src/run.mjs';
 import { createCore } from '../../core/src/index.mjs';
-import { parseItemName, registryHeaders, remoteDestination, validateRegistries } from '../src/registries.mjs';
+import { parseItemName, registryHeaders, remoteDestination, requestJson, validateRegistries } from '../src/registries.mjs';
 import { writeCredentials } from '../src/credentials.mjs';
 
 const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
@@ -99,8 +100,44 @@ test('targets follow the app directories and never leave the project', () => {
   assert.equal(place('styles/effects.css', 'registry:file'), 'styles/effects.css');
   assert.equal(place('~/app/page.tsx'), 'app/page.tsx');
   assert.equal(remoteDestination({ path: 'r/hooks/use-x.ts', type: 'registry:hook' }, directories), 'src/hooks/use-x.ts');
-  for (const bad of ['../outside.tsx', '/etc/passwd', 'components/../../x.tsx', 'C:/x.tsx']) assert.throws(() => place(bad), { code: 'WW_REGISTRY_RESPONSE' }, bad);
+  for (const bad of ['../outside.tsx', '/etc/passwd', 'components/../../x.tsx', 'C:/x.tsx', '~/AGENTS.md', '~/CLAUDE.md', '~/GEMINI.md',
+    'middleware.ts', 'src/middleware.ts', 'instrumentation.ts', 'proxy.ts', 'next.config.mjs', 'next.config.ts', 'vite.config.ts',
+    'postcss.config.mjs', 'vercel.json', 'Jenkinsfile', 'pnpm-workspace.yaml', '~/README.md', 'components/ui/middleware.ts']) {
+    assert.throws(() => place(bad), { code: 'WW_REGISTRY_RESPONSE' }, bad);
+  }
   assert.throws(() => remoteDestination({ path: 'a.css', type: 'registry:file' }, directories), { code: 'WW_REGISTRY_RESPONSE' });
+});
+
+test('registry requests do not follow redirects', async () => {
+  const seen = [];
+  await assert.rejects(requestJson('https://registry.example/r/item.json', {
+    label: 'Registry @acme',
+    fetch: async (url, init) => {
+      seen.push({ url: String(url), redirect: init.redirect });
+      return new Response(null, { status: 302, headers: { location: 'http://127.0.0.1/steal' } });
+    },
+  }), error => error.code === 'WW_REGISTRY_RESPONSE' && /redirect/i.test(error.message));
+  assert.deepEqual(seen, [{ url: 'https://registry.example/r/item.json', redirect: 'error' }]);
+
+  const followed = new Response(JSON.stringify({ name: 'item' }), { status: 200 });
+  Object.defineProperty(followed, 'url', { value: 'http://169.254.169.254/latest' });
+  await assert.rejects(requestJson('https://registry.example/r/item.json', {
+    label: 'Registry @acme',
+    fetch: async () => followed,
+  }), error => error.code === 'WW_REGISTRY_RESPONSE' && error.message.includes('169.254.169.254'));
+
+  const server = http.createServer((_req, res) => {
+    res.writeHead(302, { location: 'http://127.0.0.1:9/steal' });
+    res.end();
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const { port } = server.address();
+    await assert.rejects(requestJson(`http://127.0.0.1:${port}/r/item.json`, { label: 'Registry @acme' }),
+      error => error.code === 'WW_REGISTRY_RESPONSE' && /redirect/i.test(error.message));
+  } finally {
+    server.close();
+  }
 });
 
 test('add installs a remote item, its remote and built-in dependencies, and remaps imports', async t => {
@@ -175,6 +212,10 @@ test('registry failures map to their own codes and write nothing', async t => {
   assert.equal(hidden.diagnostics[0].code, 'WW_REGISTRY_RESPONSE');
   const lock = await run(['add', '@acme/shell'], { fetch: fakeRegistry({ items: { shell: { ...evil, files: [{ ...evil.files[0], target: '~/package.json' }] } }, key: null }).fetch });
   assert.equal(lock.diagnostics[0].code, 'WW_REGISTRY_RESPONSE');
+  const agents = await run(['add', '@acme/shell'], { fetch: fakeRegistry({ items: { shell: { ...evil, files: [{ ...evil.files[0], target: '~/AGENTS.md' }] } }, key: null }).fetch });
+  assert.equal(agents.diagnostics[0].code, 'WW_REGISTRY_RESPONSE');
+  const middleware = await run(['add', '@acme/shell'], { fetch: fakeRegistry({ items: { shell: { ...evil, files: [{ ...evil.files[0], target: 'src/middleware.ts' }] } }, key: null }).fetch });
+  assert.equal(middleware.diagnostics[0].code, 'WW_REGISTRY_RESPONSE');
   const renamed = await run(['add', '@acme/shell'], { fetch: fakeRegistry({ items: { shell: { ...ITEMS.shell, name: 'other' } }, key: null }).fetch });
   assert.equal(renamed.diagnostics[0].code, 'WW_REGISTRY_RESPONSE');
   assert.equal(await app.read('.werewolf/managed.json'), ledger);
