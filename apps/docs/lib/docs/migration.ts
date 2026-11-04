@@ -264,7 +264,7 @@ const vi: Copy = {
   description:
     "Những gì thay đổi khi đưa Werewolf vào một app đang chạy, những gì có thể hỏng, cách sửa, và ba cách chuyển.",
   intro:
-    "Werewolf hợp nhất khi dùng từ prompt đầu tiên, nhưng vẫn vào được app đã chạy thật. Chuyển tới đâu và nhanh hay chậm là do bạn quyết. Đọc trước phần init thay đổi gì và các rủi ro, rồi chọn cách đi. Không có gì tự chạy: mỗi bước là một lệnh do bạn hoặc agent chạy, và đều hoàn tác được.",
+    "Werewolf phát huy hiệu quả nhất khi được dùng ngay từ prompt đầu tiên, nhưng bạn vẫn có thể áp dụng nó cho một app đang chạy thật. Chuyển đổi đến đâu, nhanh hay chậm, hoàn toàn do bạn quyết định. Trước khi bắt đầu, hãy đọc qua những gì lệnh init sẽ thay đổi và các rủi ro đi kèm, rồi chọn hướng đi phù hợp. Không có bước nào tự động chạy: mỗi bước là một lệnh do bạn hoặc agent thực hiện, và bước nào cũng có thể hoàn tác.",
   before: {
     title: "Trước khi bắt đầu",
     items: [
@@ -472,6 +472,14 @@ export function migrationDoc(lang: Lang): Doc {
         ],
       },
       {
+        id: "agent-prompt",
+        title: c.agent.title,
+        blocks: [
+          { type: "p", text: c.agent.text },
+          { type: "code", code: agentPrompt(lang), lang: "text" },
+        ],
+      },
+      {
         id: "changes",
         title: c.changes.title,
         blocks: [
@@ -497,14 +505,6 @@ export function migrationDoc(lang: Lang): Doc {
             { type: "list", items: path.items },
           ],
         })),
-      },
-      {
-        id: "agent-prompt",
-        title: c.agent.title,
-        blocks: [
-          { type: "p", text: c.agent.text },
-          { type: "code", code: agentPrompt(lang), lang: "text" },
-        ],
       },
       {
         id: "undo",
