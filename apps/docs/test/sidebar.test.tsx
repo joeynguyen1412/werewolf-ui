@@ -125,12 +125,13 @@ describe("/components/[name]", () => {
         const markup = renderToStaticMarkup(await ComponentPage(params(name, lang)))
         const text = visibleText(markup)
         expect(markup).toContain(`>${component.title}</h1>`)
-        expect(text).toContain(`npx werewolf-ui add ${name}`)
         expect(text).toContain("npx werewolf-ui init")
         expect(markup).toContain(`href="${lang === "vi" ? "/vi" : ""}/docs/installation"`)
-        // A component newer than the published CLI shows its registry command until the next release.
-        if (inCliCatalog(name)) expect(markup).not.toContain(registryItemUrl(name))
-        else expect(text).toContain(`npx werewolf-ui add ${registryItemUrl(name)}`)
+        // A component newer than the published CLI shows its registry command instead of `add <name>`.
+        if (inCliCatalog(name)) {
+          expect(text).toContain(`npx werewolf-ui add ${name}`)
+          expect(markup).not.toContain(registryItemUrl(name))
+        } else expect(text).toContain(`npx werewolf-ui add ${registryItemUrl(name)}`)
       }
     })
   }

@@ -265,19 +265,26 @@ bundled license notice collector and license assertions remain in force.
 
 ## Release 0.1.0-beta.1
 
-Not published yet. The version is bumped to `0.1.0-beta.1` and the Publish
-workflow still stages with dist tag `beta`; it has no `latest` logic, so
-`latest` moves only by hand.
+`werewolf-ui@0.1.0-beta.1` is published on 2026-11-04 at 16:24:05 UTC from
+`main` at `698b167` (PR 308), through Publish runs #13 (41858388667) and #14
+(41861367527) and an approved stage with `--tag beta`. Integrity
+`sha512-JJ0jbaalVGsng4Arh5xFgZpZXP8u6cxDfeGs+cY/ZMiYnkXwtMqUb8cwLXkKIbCGH1fINSAcyL3FoDTrwZhXsw==`
+(shasum `fd02ccbd195f6ecaf993fc6f1aee3d07664cb920`). Dist tags `latest` and
+`beta` point to it; `latest` was moved by hand and `alpha` stays on
+`0.1.0-alpha.4`. The packed catalog has 81 items, equal to `CLI_CATALOG`, so
+every component page shows `npx werewolf-ui add <name>`.
+
+The version is bumped to `0.1.0-beta.1` and the Publish workflow still stages
+with dist tag `beta`; it has no `latest` logic, so `latest` moves only by hand.
 
 Unlike beta.0, the docs move in the same PR as the version bump:
 `apps/docs/lib/docs/release.ts` (`CLI_VERSION`, `RELEASES` dated
 2026-11-04), the changelog note in English and Vietnamese, `README.md`,
 `docs/mcp.md`, `docs/cli.md` and the docs pages now name beta.1, and
-`COLOR_MODE_NEXT_CLI` and its test are gone. Between the merge and the
-approved stage, the docs site names a version that is not on npm yet, so
-run the publish steps below right after the merge. If the publish date
-moves past 2026-11-04 (UTC), correct the date in `RELEASES` and the
-changelog.
+`COLOR_MODE_NEXT_CLI` and its test are gone. The publish date stayed
+2026-11-04 (UTC), so `RELEASES` and the changelog needed no correction. The
+post-release docs pass drops the "from the next CLI release" install note on
+component pages, which no page used once beta.1 packed every component.
 
 Changelog against `0.1.0-beta.0` (`git log 5e74948..` on `main`, PR 299 to
 PR 307):
@@ -311,12 +318,12 @@ PR 307):
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
    prompt).
 4. Check `npm view werewolf-ui dist-tags`: `beta` should point to
-   `0.1.0-beta.1`, `latest` stays on `0.1.0-beta.0` and `alpha` on
-   `0.1.0-alpha.4`. Moving `latest` is Joey's call, after a clean install
-   check: `npm dist-tag add werewolf-ui@0.1.0-beta.1 latest`. Until then,
-   `npx werewolf-ui@latest` keeps installing beta.0.
+   `0.1.0-beta.1` and `alpha` stay on `0.1.0-alpha.4`. Moving `latest` is
+   Joey's call, after a clean install check:
+   `npm dist-tag add werewolf-ui@0.1.0-beta.1 latest`. Done on 2026-11-04:
+   `latest` and `beta` both point to `0.1.0-beta.1`.
 5. Record the publish here (time, commit, runs, integrity, tags) and mark the
-   DECISIONS entry published.
+   DECISIONS entry published. Done on 2026-11-04.
 
 ## Release 0.1.0-beta.0
 
