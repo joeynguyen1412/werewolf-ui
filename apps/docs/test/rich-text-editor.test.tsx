@@ -303,7 +303,7 @@ describe("install command on component pages", () => {
     for (const name of ["button", "rich-text-editor"]) {
       const expected = CLI_CATALOG.includes(name)
         ? `npx werewolf-ui add ${name}`
-        : `npx shadcn add https://www.werewolf-ui.dev/r/${name}.json`
+        : `npx werewolf-ui add https://www.werewolf-ui.dev/r/${name}.json`
       expect(installCommand(name)).toBe(expected)
       const doc = componentDocFor(SPECS[name], "en")
       const install = doc.sections.find((section) => section.id === "install")!

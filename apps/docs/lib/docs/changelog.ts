@@ -14,6 +14,7 @@ const en = {
     text: "On the site and registry, not yet in the published CLI. Install updated components from the registry, as shown in [Troubleshooting](/docs/troubleshooting). CLI changes arrive with the next version.",
     none: "Nothing yet: every component on the site is in the published CLI.",
     rows: [
+      ["2026-11-04", "In the next CLI version, `add` also takes the full URL of a registry item JSON, as in `npx werewolf-ui add https://www.werewolf-ui.dev/r/button.json`. That request sends no keys and refuses redirects, and the docs now show this command for registry installs; 0.1.0-beta.0 takes component names only. The next version also guards installs (PR 306): package install scripts do not run, files from a remote registry land only in the configured ui, components, lib, hooks and styles folders, registry requests refuse redirects, `check` keeps local pages on this computer, and package managers resolve from outside `node_modules`."],
       ["2026-11-03", `Without a brand, the phone Sheet of ${link("Sidebar", "sidebar")} puts its close button in a row of its own, and the new \`sheetTitle\` prop names the menu beside it. In the next CLI version, \`init\` installs light and dark tokens and lets each app choose which mode sits on \`:root\` (\`--color-mode light\`, \`dark\` or \`system\`, else the mode your app shows today); 0.1.0-beta.0 still sets up dark.`],
     ],
   },
@@ -33,7 +34,7 @@ const en = {
       ["2026-10-26", `New ${link("Logo", "logo")} with brand marks and country flags. The glass materials add \`material-clear\`, a specular rim on every level and edge refraction in Chromium.`],
       ["2026-10-24", `New ${link("ButtonGroup", "button-group")}, ${link("CodeBlock", "code-block")}, ${link("FileUpload", "file-upload")} and ${link("Timeline", "timeline")}. Slider shows its value in a tooltip while dragging. More props for Input, Button, Select, Tabs, Badge, Token, Card, Dialog, AlertDialog and Avatar. These docs are rewritten with new guides and a CLI reference.`],
       ["2026-10-23", `Chat components: ${link("MessageList", "message-list")}, ${link("MessageBubble", "message-bubble")}, ${link("MessageActions", "message-actions")}, ${link("Composer", "composer")}, ${link("EmojiPicker", "emoji-picker")}, ${link("AttachmentPreview", "attachment-preview")} and ${link("ConversationList", "conversation-list")}, plus ${link("AvatarStack", "avatar-stack")} and ${link("GroupAvatar", "group-avatar")}.`],
-      ["2026-10-22", `New ${link("Checklist", "checklist")}, ${link("SortableList", "sortable-list")}, ${link("FilterBar", "filter-bar")}, ${link("Navbar", "navbar")} and ${link("ResizablePanels", "resizable-panels")}. The site and registry move to www.werewolf-ui.dev; werewolf-ui.vercel.app keeps working.`],
+      ["2026-10-22", `New ${link("Checklist", "checklist")}, ${link("SortableList", "sortable-list")}, ${link("FilterBar", "filter-bar")}, ${link("Navbar", "navbar")} and ${link("ResizablePanels", "resizable-panels")}. The site and registry move to www.werewolf-ui.dev; the old Vercel address keeps working.`],
       ["2026-10-21", "One header for every page, with search and Sign in. Docs and Pro share one sign-in."],
       ["2026-10-19", `New ${link("Chart", "chart")}: eleven chart forms with one API.`],
       ["2026-10-18", `New ${link("OtpInput", "otp-input")}.`],
@@ -62,6 +63,7 @@ const vi: typeof en = {
     text: "Đã có trên site và registry, chưa có trong bản CLI đã phát hành. Cài các component đã cập nhật qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting). Thay đổi của CLI có trong phiên bản tiếp theo.",
     none: "Chưa có gì: mọi component trên site đều đã có trong bản CLI đã phát hành.",
     rows: [
+      ["2026-11-04", "Ở phiên bản CLI tiếp theo, `add` nhận cả URL đầy đủ tới file JSON của một registry item, ví dụ `npx werewolf-ui add https://www.werewolf-ui.dev/r/button.json`. Yêu cầu này không gửi key nào và từ chối chuyển hướng, và docs giờ dùng lệnh này khi cài qua registry; 0.1.0-beta.0 chỉ nhận tên component. Phiên bản tiếp theo cũng chặn rủi ro khi cài (PR 306): script cài đặt của package không chạy, file từ registry riêng chỉ được ghi vào các thư mục ui, components, lib, hooks và styles đã cấu hình, yêu cầu tới registry từ chối chuyển hướng, `check` giữ trang local trên máy này, và package manager được tìm ngoài `node_modules`."],
       ["2026-11-03", `Khi không có brand, Sheet trên điện thoại của ${link("Sidebar", "sidebar")} đặt nút đóng trên một hàng riêng, và prop mới \`sheetTitle\` ghi tên menu bên cạnh nút đó. Ở phiên bản CLI tiếp theo, \`init\` cài cả token sáng và tối và để mỗi app chọn chế độ nằm trên \`:root\` (\`--color-mode light\`, \`dark\` hoặc \`system\`, nếu không có thì theo chế độ app đang hiển thị); 0.1.0-beta.0 vẫn thiết lập chế độ tối.`],
     ],
   },
@@ -81,7 +83,7 @@ const vi: typeof en = {
       ["2026-10-26", `Thêm ${link("Logo", "logo")} với logo thương hiệu và cờ quốc gia. Các lớp kính có thêm \`material-clear\`, viền sáng ở mọi cấp và khúc xạ ở mép trên Chromium.`],
       ["2026-10-24", `Thêm ${link("ButtonGroup", "button-group")}, ${link("CodeBlock", "code-block")}, ${link("FileUpload", "file-upload")} và ${link("Timeline", "timeline")}. Slider hiện giá trị trong tooltip khi kéo. Thêm prop cho Input, Button, Select, Tabs, Badge, Token, Card, Dialog, AlertDialog và Avatar. Tài liệu này được viết lại, có thêm hướng dẫn và tài liệu CLI.`],
       ["2026-10-23", `Component chat: ${link("MessageList", "message-list")}, ${link("MessageBubble", "message-bubble")}, ${link("MessageActions", "message-actions")}, ${link("Composer", "composer")}, ${link("EmojiPicker", "emoji-picker")}, ${link("AttachmentPreview", "attachment-preview")} và ${link("ConversationList", "conversation-list")}, cùng ${link("AvatarStack", "avatar-stack")} và ${link("GroupAvatar", "group-avatar")}.`],
-      ["2026-10-22", `Thêm ${link("Checklist", "checklist")}, ${link("SortableList", "sortable-list")}, ${link("FilterBar", "filter-bar")}, ${link("Navbar", "navbar")} và ${link("ResizablePanels", "resizable-panels")}. Site và registry chuyển sang www.werewolf-ui.dev; werewolf-ui.vercel.app vẫn hoạt động.`],
+      ["2026-10-22", `Thêm ${link("Checklist", "checklist")}, ${link("SortableList", "sortable-list")}, ${link("FilterBar", "filter-bar")}, ${link("Navbar", "navbar")} và ${link("ResizablePanels", "resizable-panels")}. Site và registry chuyển sang www.werewolf-ui.dev; địa chỉ Vercel cũ vẫn hoạt động.`],
       ["2026-10-21", "Một header chung cho mọi trang, có tìm kiếm và Đăng nhập. Docs và Pro dùng chung một lần đăng nhập."],
       ["2026-10-19", `Thêm ${link("Chart", "chart")}: mười một dạng biểu đồ với một API.`],
       ["2026-10-18", `Thêm ${link("OtpInput", "otp-input")}.`],

@@ -7,7 +7,7 @@ Owners:
 - Marketer: home page hero and value copy (section 3 marks where).
 - Researcher: checks the home and docs structure against common patterns. Findings go in as principles only, with no product or library names.
 
-Checked on `main` at `c43c7d2`: 36 registry components (37 once ColorPicker in 5.3 lands), the docs site at `werewolf-ui.vercel.app` builds from `main`, and the CLI in `packages/cli/` is still empty.
+Checked on `main` at `c43c7d2`: 36 registry components (37 once ColorPicker in 5.3 lands), the docs site at `www.werewolf-ui.dev` builds from `main`, and the CLI in `packages/cli/` is still empty.
 
 ## Rules for every page
 
@@ -127,7 +127,7 @@ Intro: `Werewolf is a set of tokens and React components. Your project needs bot
 
 Sections:
 1. **Requirements.** React 19 and Tailwind CSS v4.
-2. **Add a component.** `npx shadcn add https://werewolf-ui.vercel.app/r/button.json`. Copy: `This also adds styles/werewolf.css, the tokens every component uses, and any other component it needs.`
+2. **Add a component.** `npx werewolf-ui add https://www.werewolf-ui.dev/r/button.json`. Copy: `This also adds styles/werewolf.css, the tokens every component uses, and any other component it needs.`
 3. **Import the tokens once.** In your root CSS file, after `@import "tailwindcss"`, import `styles/werewolf.css` with a path relative to that CSS file. Copy: `In a Next.js app the root CSS file is usually app/globals.css, so the line is @import "../styles/werewolf.css";. Do this once. Every component after that just works.` (Matches the fix Chief made in #82.)
 4. **Give your agent the rules.** One line plus a link to Design skill.
 5. **Pick your own accent.** `Use the accent picker in the header, then copy or download the file and replace styles/werewolf.css.`

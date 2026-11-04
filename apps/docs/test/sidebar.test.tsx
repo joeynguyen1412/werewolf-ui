@@ -130,7 +130,7 @@ describe("/components/[name]", () => {
         expect(markup).toContain(`href="${lang === "vi" ? "/vi" : ""}/docs/installation"`)
         // A component newer than the published CLI shows its registry command until the next release.
         if (inCliCatalog(name)) expect(markup).not.toContain(registryItemUrl(name))
-        else expect(text).toContain(`npx shadcn add ${registryItemUrl(name)}`)
+        else expect(text).toContain(`npx werewolf-ui add ${registryItemUrl(name)}`)
       }
     })
   }
@@ -154,8 +154,8 @@ describe("Installation", () => {
     expect(text).toContain("npx werewolf-ui init")
     expect(text).toContain("npx werewolf-ui add button")
     expect(text.indexOf("npx werewolf-ui init")).toBeLessThan(text.indexOf("npx werewolf-ui add button"))
-    expect(text.indexOf("npx werewolf-ui add button")).toBeLessThan(text.indexOf(`npx shadcn add ${registryItemUrl("button")}`))
-    expect(text).toContain(`npx shadcn add ${registryItemUrl("button")}`)
+    expect(text.indexOf("npx werewolf-ui add button")).toBeLessThan(text.indexOf(`npx werewolf-ui add ${registryItemUrl("button")}`))
+    expect(text).toContain(`npx werewolf-ui add ${registryItemUrl("button")}`)
     expect(text).toContain('@import "../styles/werewolf.css";')
     expect(markup).toContain("app/globals.css")
     expect(markup).toContain('href="/tokens.css"')
@@ -168,7 +168,7 @@ describe("Installation", () => {
   test("Vietnamese keeps the commands and links to the Vietnamese design skill page", () => {
     const markup = page("vi")
     const text = visibleText(markup)
-    expect(text).toContain(`npx shadcn add ${registryItemUrl("button")}`)
+    expect(text).toContain(`npx werewolf-ui add ${registryItemUrl("button")}`)
     expect(markup).toContain('href="/vi/docs/design-skill"')
     expect(markup).toContain('href="/tokens.css"')
   })
