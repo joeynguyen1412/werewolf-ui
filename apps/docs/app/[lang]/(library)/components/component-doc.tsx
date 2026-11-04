@@ -76,11 +76,11 @@ export function ComponentDoc({
     <DocText.Provider value={dict.componentDoc}>
       <div data-slot="component-doc" className="flex gap-2xl">
         <main className="flex min-w-0 flex-1 flex-col gap-3xl">
-          {/* The name large on one side, what it is on the other, on one line from lg up. */}
-          <header className="grid gap-md lg:grid-cols-2 lg:items-end lg:gap-2xl">
+          {/* The name large, what it is below it, both at the full content width. */}
+          <header className="flex flex-col gap-md">
             <h1 className="min-w-0 font-display text-display-1 text-balance break-words">{spec.title}</h1>
             <div className="flex min-w-0 flex-col gap-md">
-              <p className="max-w-prose text-body text-text-secondary">{spec.description}</p>
+              <p className="text-body text-text-secondary">{spec.description}</p>
               <DependencyBadges name={spec.name} />
             </div>
           </header>
