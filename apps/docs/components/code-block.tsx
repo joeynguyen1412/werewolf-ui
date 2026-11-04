@@ -70,7 +70,7 @@ function SingleBlock({
         </figcaption>
       ) : null}
       <CopyRow code={code} labels={labels} floating={!title && copyVisible} />
-      <CodeText code={code} lang={lang} aria-label={ariaLabel} className={cn(title && "pt-md")} />
+      <CodeText code={code} lang={lang} wrap={lang === "text"} aria-label={ariaLabel} className={cn(title && "pt-md")} />
     </figure>
   )
 }
@@ -84,10 +84,31 @@ function CopyRow({ code, labels, floating }: { code: string; labels: { copy: str
   )
 }
 
-function CodeText({ code, lang, className, "aria-label": ariaLabel }: { code: string; lang?: string; className?: string; "aria-label"?: string }) {
+function CodeText({
+  code,
+  lang,
+  wrap = false,
+  className,
+  "aria-label": ariaLabel,
+}: {
+  code: string
+  lang?: string
+  wrap?: boolean
+  className?: string
+  "aria-label"?: string
+}) {
   return (
-    <pre aria-label={ariaLabel} className={cn("overflow-x-auto px-lg pb-lg pt-lg font-mono text-sm text-text-primary", className)}>
-      <code>{highlight(code, lang)}</code>
+    <pre
+      aria-label={ariaLabel}
+      className={cn(
+        "px-lg pb-lg font-mono text-sm text-text-primary",
+        wrap
+          ? "min-w-0 max-w-full overflow-x-hidden pt-(--size-element-sm) whitespace-pre-wrap break-words"
+          : "overflow-x-auto pt-lg",
+        className,
+      )}
+    >
+      <code className={wrap ? "break-words whitespace-pre-wrap" : undefined}>{highlight(code, lang)}</code>
     </pre>
   )
 }
