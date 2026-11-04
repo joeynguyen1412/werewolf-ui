@@ -1,6 +1,6 @@
 # Werewolf CLI reference
 
-Alpha. The CLI is published on npm as `werewolf-ui@0.1.0-alpha.1` (dist tags `latest` and `alpha`; `0.1.0-alpha.0` was the first release). The docs site's [CLI page](https://www.werewolf-ui.dev/docs/cli) renders the diagnostic code table below. Every command below runs from the consumer app as `npx werewolf-ui ...`. To try unreleased changes, install a locally packed tarball as described in [packages/cli/README.md](../packages/cli/README.md).
+Beta. The CLI is published on npm as `werewolf-ui@0.1.0-beta.1` (dist tags `latest` and `beta`; `0.1.0-alpha.0` was the first release). The docs site's [CLI page](https://www.werewolf-ui.dev/docs/cli) renders the diagnostic code table below. Every command below runs from the consumer app as `npx werewolf-ui ...`. To try unreleased changes, install a locally packed tarball as described in [packages/cli/README.md](../packages/cli/README.md).
 
 | Command | Purpose | Reads a consumer project | Writes files |
 | --- | --- | --- | --- |
@@ -69,13 +69,13 @@ npx werewolf-ui init --agent claude,copilot --yes --json
 | `--seed` | Seed path. Default `tokens/seed.json`. |
 | `--output` | Generated token stylesheet. Default `styles/werewolf.css`. |
 | `--package-manager` | `npm`, `pnpm`, `yarn` or `bun`. Required when there is no lockfile and no `packageManager` field, or when they disagree. |
-| `--color-mode` | `light`, `dark` or `system`: which mode sits on `:root`. Both modes are always installed. Default: the mode the app shows today (a class or `data-theme` on `<html>`, a theme provider's `forcedTheme` or `defaultTheme`, `<meta name="color-scheme">`, `color-scheme` on `:root` or `html`, or a `prefers-color-scheme` media query), else `light`. A `werewolf.json` from before color modes keeps `dark`. Other values return `WW_ARGUMENT`, exit 2. Next CLI version after `0.1.0-beta.0` only, not in `0.1.0-beta.0`, where dark is always the default mode. |
+| `--color-mode` | `light`, `dark` or `system`: which mode sits on `:root`. Both modes are always installed. Default: the mode the app shows today (a class or `data-theme` on `<html>`, a theme provider's `forcedTheme` or `defaultTheme`, `<meta name="color-scheme">`, `color-scheme` on `:root` or `html`, or a `prefers-color-scheme` media query), else `light`. A `werewolf.json` from before color modes keeps `dark`. Other values return `WW_ARGUMENT`, exit 2. From `0.1.0-beta.1`; `0.1.0-beta.0` always puts dark on `:root`. |
 | `--agent` | Coding agents to write rules for: `claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` (AGENTS.md only) or `all`. Comma list or repeated. Default: `cursor` plus every agent detected from the environment or project files. Unknown ids return `WW_PROJECT_CONFIG`, exit 2. |
 | `--overwrite` | Exact generated path to replace after review. Repeatable. |
 
 Creates `werewolf.json` and the default seed only if absent; an existing valid seed is never rewritten. Writes the generated stylesheet, one theme import after the styling import, `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md`, the selected agents' rule files (default `.cursor/rules/werewolf.mdc`; see [packages/cli/README.md](../packages/cli/README.md) for the per-agent list) and the ownership record `.werewolf/managed.json`. `--json` adds `data.agents` with the selection source (`flag`, `env`, `marker` or `default`). A repeat run with no changes writes nothing.
 
-`--json` adds `data.colorMode`: `value`, `source` (`flag`, `config`, `legacy`, `detected` or `default`) and, when detected, `decidedBy` and every `evidence` signal with its file and line. A hint repeats it in words. `system` puts light on `:root` and dark under `@media (prefers-color-scheme: dark)` unless the root sets `data-theme="light"`; `data-theme` switches any subtree in every mode. To change the mode later, run `theme --color-mode`: init reports a conflict when `--color-mode` differs from a stored `colorMode`. Also next CLI version only: `0.1.0-beta.0` returns no `data.colorMode`.
+`--json` adds `data.colorMode`: `value`, `source` (`flag`, `config`, `legacy`, `detected` or `default`) and, when detected, `decidedBy` and every `evidence` signal with its file and line. A hint repeats it in words. `system` puts light on `:root` and dark under `@media (prefers-color-scheme: dark)` unless the root sets `data-theme="light"`; `data-theme` switches any subtree in every mode. To change the mode later, run `theme --color-mode`: init reports a conflict when `--color-mode` differs from a stored `colorMode`. From `0.1.0-beta.1`; `0.1.0-beta.0` returns no `data.colorMode`.
 
 Before writing, init checks every project requirement in one run: Node.js 20 or newer, an app `package.json` that is not a workspace root, at most one of Next.js and Vite, a lockfile or `packageManager` field, React 19 and Tailwind CSS 4 declared and installed, one app stylesheet with exactly one unconditional `@import "tailwindcss";`, and a compiler `paths` alias in `tsconfig.json` or `jsconfig.json`. One unmet requirement returns its own code. Several return one `WW_PROJECT_REQUIREMENTS` diagnostic that lists them all, with each code and message in `details.failures`. A check that needs a failed input is skipped until that input is fixed: an invalid `werewolf.json` or `components.json` skips the lockfile, stylesheet and alias checks, and the stylesheet import is read only once one stylesheet is found.
 
@@ -115,7 +115,7 @@ A name `@<namespace>/<item>` installs from a remote registry; `@werewolf/<item>`
 - Items using `devDependencies`, `css`, `cssVars`, `envVars` or `tailwind` are refused for now. The response is capped at 8 MiB and 64 items; each request times out after 30 seconds.
 - `--json` adds `data.registryItems`, the remote items installed (a URL item is listed by its URL).
 
-#### Item URLs (unreleased)
+#### Item URLs (from 0.1.0-beta.1)
 
 ```bash
 npx werewolf-ui add https://www.werewolf-ui.dev/r/button.json
@@ -181,7 +181,7 @@ npx werewolf-ui theme --accent "#7c5cff" --gray-tint 0.25 --radius-base 6px --ye
 | `--accent` | 3 or 6 digit hex color |
 | `--gray-tint` | Number from 0 to 1 |
 | `--radius-base` | `sharp`, `default`, `round`, `pill` (square to round), or a non-negative px value |
-| `--color-mode` | `light`, `dark` or `system`. Saved as `colorMode` in `werewolf.json`; the seed is unchanged. Next CLI version after `0.1.0-beta.0` only, not in `0.1.0-beta.0`, where dark is always the default mode. |
+| `--color-mode` | `light`, `dark` or `system`. Saved as `colorMode` in `werewolf.json`; the seed is unchanged. From `0.1.0-beta.1`. |
 | `--cwd` | Consumer app directory |
 | `--overwrite` | The generated stylesheet path, after review |
 

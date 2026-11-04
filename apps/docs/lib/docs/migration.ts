@@ -1,6 +1,5 @@
 import type { Lang } from "@/lib/i18n"
 import { SITE_URL } from "@/lib/site-url.mjs"
-import { COLOR_MODE_NEXT_CLI } from "./release"
 import type { Block, Doc, DocSection, Translated } from "./types"
 
 type Risk = {
@@ -159,12 +158,12 @@ const en: Copy = {
     },
     {
       id: "color-mode",
-      title: "The app switches to dark mode",
+      title: "The color mode follows your app, if init reads it right",
       problem:
-        "In 0.1.0-beta.0, init always starts in dark mode, so a light app turns dark. Native controls and scrollbars turn dark too. Tailwind `dark:` variants don't follow Werewolf's theme, and lint reports them as `WW_DARK_VARIANT`.",
-      fix: 'Set `data-theme="light"` on `<html>` to keep the app light. Replace `dark:` variants as you go, since tokens switch on their own. ' + COLOR_MODE_NEXT_CLI.en,
-      code: '<html lang="en" data-theme="light">',
-      codeLang: "html",
+        "Both light and dark tokens are installed. Init puts on `:root` the mode your app shows today: a class or `data-theme` on `<html>`, a theme provider's `forcedTheme` or `defaultTheme`, `<meta name=\"color-scheme\">`, `color-scheme` on `:root`, or a `prefers-color-scheme` media query (system). With none of these it starts light. Its JSON result and hint name the file and line that decided. A wrong guess flips native controls and scrollbars too. Tailwind `dark:` variants don't follow Werewolf's theme, and lint reports them as `WW_DARK_VARIANT`. Before 0.1.0-beta.1, init always started in dark mode.",
+      fix: 'Pass `--color-mode light`, `dark` or `system` to init, or change it later with `theme --color-mode`. If your app has a theme switch, set `data-theme="light"` or `"dark"` on `<html>` from it, and replace `dark:` variants as you go, since tokens switch on their own. See [Theming](/docs/theming).',
+      code: "npx werewolf-ui theme --color-mode system",
+      codeLang: "bash",
     },
     {
       id: "variables",
@@ -346,12 +345,12 @@ const vi: Copy = {
     },
     {
       id: "color-mode",
-      title: "App chuyển sang chế độ tối",
+      title: "Chế độ màu theo app của bạn, nếu init đọc đúng",
       problem:
-        "Ở 0.1.0-beta.0, init luôn bật chế độ tối, nên app đang sáng sẽ thành tối. Control gốc của trình duyệt và thanh cuộn cũng tối theo. Các variant `dark:` của Tailwind không theo theme của Werewolf, và lint báo chúng là `WW_DARK_VARIANT`.",
-      fix: 'Đặt `data-theme="light"` trên `<html>` để giữ app sáng. Thay dần các variant `dark:`, vì token tự đổi theo chế độ. ' + COLOR_MODE_NEXT_CLI.vi,
-      code: '<html lang="vi" data-theme="light">',
-      codeLang: "html",
+        "Cả token sáng và tối đều được cài. Init đặt lên `:root` chế độ app đang hiển thị: class hoặc `data-theme` trên `<html>`, `forcedTheme` hay `defaultTheme` của theme provider, `<meta name=\"color-scheme\">`, `color-scheme` trên `:root`, hoặc media query `prefers-color-scheme` (system). Không có dấu hiệu nào thì bắt đầu bằng sáng. Kết quả JSON và gợi ý của init ghi file và dòng đã quyết định. Đoán sai thì control gốc của trình duyệt và thanh cuộn cũng đổi theo. Các variant `dark:` của Tailwind không theo theme của Werewolf, và lint báo chúng là `WW_DARK_VARIANT`. Trước 0.1.0-beta.1, init luôn bật chế độ tối.",
+      fix: 'Truyền `--color-mode light`, `dark` hoặc `system` cho init, hoặc đổi sau bằng `theme --color-mode`. Nếu app có nút đổi theme, cho nó đặt `data-theme="light"` hoặc `"dark"` trên `<html>`, và thay dần các variant `dark:`, vì token tự đổi theo chế độ. Xem [Theming](/docs/theming).',
+      code: "npx werewolf-ui theme --color-mode system",
+      codeLang: "bash",
     },
     {
       id: "variables",

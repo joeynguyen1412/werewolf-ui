@@ -3,7 +3,7 @@ import path from "node:path"
 
 import type { Lang } from "@/lib/i18n"
 import { parseMarkdown } from "./markdown"
-import { CLI_VERSION, COLOR_MODE_NEXT_CLI } from "./release"
+import { CLI_VERSION } from "./release"
 import type { Block, Doc, DocSection, Translated } from "./types"
 
 export const CLI_REFERENCE_FILE = "docs/cli.md"
@@ -67,13 +67,13 @@ const en = {
         ["`--output`", "Generated stylesheet. Default `styles/werewolf.css`"],
         ["`--package-manager`", "`npm`, `pnpm`, `yarn` or `bun`, when there is no lockfile or they disagree"],
         ["`--agent`", "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` or `all`, as a comma list"],
-        ["`--color-mode`", "`light`, `dark` or `system` on `:root`. Both modes are always installed. Default: the mode your app shows today, else `light`." + " " + COLOR_MODE_NEXT_CLI.en],
+        ["`--color-mode`", "`light`, `dark` or `system` on `:root`. Both modes are always installed. Default: the mode your app shows today, else `light`."],
       ],
     },
     {
       id: "add",
       name: "add",
-      text: "Requires init. Resolves registry dependencies, installs missing npm packages first, maps imports to your aliases, then writes the files. Identical files are skipped; a differing file conflicts until you pass its path to `--overwrite`. A name `@<namespace>/<item>` installs from a remote registry listed under `registries` in `werewolf.json`, or saved by `login`; bare names and `@werewolf/<item>` use the catalog packed into the CLI. From the next CLI version after 0.1.0-beta.0, an https URL to a registry item JSON installs that item: it is sent no keys, and redirects are refused.",
+      text: "Requires init. Resolves registry dependencies, installs missing npm packages first, maps imports to your aliases, then writes the files. Identical files are skipped; a differing file conflicts until you pass its path to `--overwrite`. A name `@<namespace>/<item>` installs from a remote registry listed under `registries` in `werewolf.json`, or saved by `login`; bare names and `@werewolf/<item>` use the catalog packed into the CLI. An https URL to a registry item JSON installs that item: it is sent no keys, and redirects are refused.",
       code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx\nnpx werewolf-ui add @acme/settings-page",
     },
     {
@@ -97,7 +97,7 @@ const en = {
         ["`--accent`", "A 3 or 6 digit hex color"],
         ["`--gray-tint`", "A number from 0 to 1"],
         ["`--radius-base`", "`sharp`, `default`, `round`, `pill`, or a px value such as `6px`"],
-        ["`--color-mode`", "`light`, `dark` or `system`, saved in `werewolf.json`." + " " + COLOR_MODE_NEXT_CLI.en],
+        ["`--color-mode`", "`light`, `dark` or `system`, saved in `werewolf.json`."],
       ],
     },
     {
@@ -202,13 +202,13 @@ const vi: typeof en = {
         ["`--output`", "Stylesheet được tạo. Mặc định `styles/werewolf.css`"],
         ["`--package-manager`", "`npm`, `pnpm`, `yarn` hoặc `bun`, khi không có lockfile hoặc thông tin không khớp"],
         ["`--agent`", "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` hoặc `all`, phân cách bằng dấu phẩy"],
-        ["`--color-mode`", "`light`, `dark` hoặc `system` trên `:root`. Luôn cài cả hai chế độ. Mặc định: chế độ app đang hiển thị, nếu không có thì `light`." + " " + COLOR_MODE_NEXT_CLI.vi],
+        ["`--color-mode`", "`light`, `dark` hoặc `system` trên `:root`. Luôn cài cả hai chế độ. Mặc định: chế độ app đang hiển thị, nếu không có thì `light`."],
       ],
     },
     {
       id: "add",
       name: "add",
-      text: "Cần init trước. Giải quyết dependency trong registry, cài package npm còn thiếu trước, ánh xạ import theo alias, rồi mới ghi file. File giống hệt được bỏ qua; file khác nội dung báo xung đột cho tới khi bạn truyền đường dẫn của nó vào `--overwrite`. Tên dạng `@<namespace>/<item>` cài từ registry riêng khai báo trong `registries` của `werewolf.json`, hoặc đã lưu qua `login`; tên không có namespace và `@werewolf/<item>` dùng catalog đóng gói trong CLI. Từ phiên bản CLI tiếp theo sau 0.1.0-beta.0, một URL https tới file JSON của registry item sẽ cài item đó: CLI không gửi key nào, và từ chối chuyển hướng.",
+      text: "Cần init trước. Giải quyết dependency trong registry, cài package npm còn thiếu trước, ánh xạ import theo alias, rồi mới ghi file. File giống hệt được bỏ qua; file khác nội dung báo xung đột cho tới khi bạn truyền đường dẫn của nó vào `--overwrite`. Tên dạng `@<namespace>/<item>` cài từ registry riêng khai báo trong `registries` của `werewolf.json`, hoặc đã lưu qua `login`; tên không có namespace và `@werewolf/<item>` dùng catalog đóng gói trong CLI. Một URL https tới file JSON của registry item sẽ cài item đó: CLI không gửi key nào, và từ chối chuyển hướng.",
       code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx\nnpx werewolf-ui add @acme/settings-page",
     },
     {
@@ -232,7 +232,7 @@ const vi: typeof en = {
         ["`--accent`", "Màu hex 3 hoặc 6 ký tự"],
         ["`--gray-tint`", "Số từ 0 đến 1"],
         ["`--radius-base`", "`sharp`, `default`, `round`, `pill`, hoặc giá trị px như `6px`"],
-        ["`--color-mode`", "`light`, `dark` hoặc `system`, lưu trong `werewolf.json`." + " " + COLOR_MODE_NEXT_CLI.vi],
+        ["`--color-mode`", "`light`, `dark` hoặc `system`, lưu trong `werewolf.json`."],
       ],
     },
     {

@@ -2,7 +2,6 @@ import { RADIUS_PRESET_NAMES, radiusScale } from "@werewolf-ui/tokens/radius"
 
 import type { Lang } from "@/lib/i18n"
 import { DEFAULT_SEED } from "@/lib/theme-defaults"
-import { COLOR_MODE_NEXT_CLI } from "./release"
 import type { Doc, Translated } from "./types"
 
 const SEED_EXAMPLE = `{
@@ -63,7 +62,7 @@ const en = {
   },
   modes: {
     title: "Dark and light mode",
-    text: "0.1.0-beta.0 always puts dark on `:root`. From the next CLI version, `:root` takes the color mode set at init: light for a new app, the mode your app already shows when Werewolf joins it, or system (light, dark when the OS prefers dark), and you change it with `npx werewolf-ui theme --color-mode light|dark|system`. `data-theme=\"light\"` or `data-theme=\"dark\"` on any element switches it and everything inside it. Remember the visitor's choice in your own app code." + " " + COLOR_MODE_NEXT_CLI.en,
+    text: "`:root` takes the color mode set at init: light for a new app, the mode your app already shows when Werewolf joins it, or system (light, dark when the OS prefers dark), and you change it with `npx werewolf-ui theme --color-mode light|dark|system`. `data-theme=\"light\"` or `data-theme=\"dark\"` on any element switches it and everything inside it. Remember the visitor's choice in your own app code.",
   },
   touch: {
     title: "Touch sizes",
@@ -114,7 +113,7 @@ const vi: typeof en = {
   },
   modes: {
     title: "Chế độ tối và sáng",
-    text: "Bản 0.1.0-beta.0 luôn đặt chế độ tối trên `:root`. Từ phiên bản CLI tiếp theo, `:root` theo chế độ màu chọn lúc init: sáng cho app mới, chế độ app đang dùng khi Werewolf vào một app có sẵn, hoặc system (sáng, tối khi hệ điều hành chọn tối), và bạn đổi bằng `npx werewolf-ui theme --color-mode light|dark|system`. `data-theme=\"light\"` hoặc `data-theme=\"dark\"` trên một phần tử chuyển nó và mọi thứ bên trong. App của bạn tự lưu lựa chọn sáng/tối của người dùng." + " " + COLOR_MODE_NEXT_CLI.vi,
+    text: "`:root` theo chế độ màu chọn lúc init: sáng cho app mới, chế độ app đang dùng khi Werewolf vào một app có sẵn, hoặc system (sáng, tối khi hệ điều hành chọn tối), và bạn đổi bằng `npx werewolf-ui theme --color-mode light|dark|system`. `data-theme=\"light\"` hoặc `data-theme=\"dark\"` trên một phần tử chuyển nó và mọi thứ bên trong. App của bạn tự lưu lựa chọn sáng/tối của người dùng.",
   },
   touch: {
     title: "Kích thước cảm ứng",

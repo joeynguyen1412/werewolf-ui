@@ -15,7 +15,7 @@ import { HomePage } from "@/components/home-page"
 import { getDictionary } from "@/lib/dictionaries"
 import { DOC_SLUGS, loadDoc, tokenNames } from "@/lib/docs"
 import { promptFor } from "@/lib/docs/home"
-import { CLI_CATALOG, CLI_VERSION, COLOR_MODE_NEXT_CLI, RELEASES, componentsNewerThanCli } from "@/lib/docs/release"
+import { CLI_CATALOG, CLI_VERSION, RELEASES, componentsNewerThanCli } from "@/lib/docs/release"
 import { troubleshootingDoc } from "@/lib/docs/troubleshooting"
 import { h1Text, homeCopy } from "@/lib/docs/home"
 import { iconographyDoc } from "@/lib/docs/iconography"
@@ -201,31 +201,6 @@ describe("CLI version and catalog", () => {
 
   test("MCP pins the documented version", () => {
     expect(docToMarkdown(loadDoc("agents", "en"))).toContain(`"werewolf-ui@${CLI_VERSION}"`)
-  })
-
-  // Color modes (PR 300) merged after 0.1.0-beta.0 was staged. Every prose or table line that describes them says so,
-  // until the release that ships them deletes COLOR_MODE_NEXT_CLI and this test.
-  test("every line about color modes says they are not in 0.1.0-beta.0", () => {
-    expect(CLI_VERSION).toBe("0.1.0-beta.0")
-    const outsideCode = (md: string) => md.split(/^```[^\n]*\n[\s\S]*?^```$/m).join("\n").split("\n")
-    const mentions = (line: string) => line.includes("--color-mode") || line.includes("colorMode")
-    let checked = 0
-    for (const lang of locales) {
-      for (const slug of DOC_SLUGS.filter((s) => s !== "changelog")) {
-        for (const line of outsideCode(docToMarkdown(loadDoc(slug, lang))).filter(mentions)) {
-          expect(line, `${slug} ${lang}`).toContain(COLOR_MODE_NEXT_CLI[lang])
-          checked++
-        }
-      }
-    }
-    for (const file of ["docs/cli.md", "docs/mcp.md"]) {
-      const raw = fs.readFileSync(path.join(repoRoot, file), "utf8")
-      for (const line of outsideCode(raw).filter(mentions)) {
-        expect(line, file).toMatch(/not in `0\.1\.0-beta\.0`|`0\.1\.0-beta\.0` returns no/)
-        checked++
-      }
-    }
-    expect(checked).toBeGreaterThanOrEqual(15)
   })
 })
 

@@ -263,6 +263,61 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
+## Release 0.1.0-beta.1
+
+Not published yet. The version is bumped to `0.1.0-beta.1` and the Publish
+workflow still stages with dist tag `beta`; it has no `latest` logic, so
+`latest` moves only by hand.
+
+Unlike beta.0, the docs move in the same PR as the version bump:
+`apps/docs/lib/docs/release.ts` (`CLI_VERSION`, `RELEASES` dated
+2026-11-04), the changelog note in English and Vietnamese, `README.md`,
+`docs/mcp.md`, `docs/cli.md` and the docs pages now name beta.1, and
+`COLOR_MODE_NEXT_CLI` and its test are gone. Between the merge and the
+approved stage, the docs site names a version that is not on npm yet, so
+run the publish steps below right after the merge. If the publish date
+moves past 2026-11-04 (UTC), correct the date in `RELEASES` and the
+changelog.
+
+Changelog against `0.1.0-beta.0` (`git log 5e74948..` on `main`, PR 299 to
+PR 307):
+
+- Color modes: `init` installs light and dark tokens and puts on `:root` the
+  mode the app shows today, else light; a `werewolf.json` from before color
+  modes keeps dark. `init --color-mode`, `theme --color-mode`, `colorMode` in
+  `werewolf.json`, `data.colorMode` in `--json`, and `colorMode` on the MCP
+  `generate_theme` tool (light by default) (PR 300).
+- `add <url>`: the full https URL of a registry item JSON (http only on
+  localhost), sent with no keys and no redirects; a site URL of a bundled item
+  installs from the packed catalog (PR 307).
+- Install guards: no package lifecycle scripts, remote registry files only in
+  the configured ui, components, lib, hooks and styles directories, registry
+  requests refuse redirects, loopback page checks stay on this computer, and
+  package managers resolve outside `node_modules` (PR 306).
+- Sidebar close row and `sheetTitle` in the packed catalog (PR 299). The
+  catalog stays at 81 items (78 components).
+- `--help` says beta instead of local alpha, and the package description no
+  longer says local alpha.
+- Site only, not in the tarball: the site kit (PR 301), the beta.0 changelog
+  (PR 302), the sticky heading (PR 303), the logo hover (PR 304), the footer and
+  header fade (PR 305), and the docs wording pass and one domain (PR 307).
+
+1. Merge this PR. Actions, **Publish**, Run workflow on `main` with version
+   `0.1.0-beta.1` and `dry_run` checked. Wait for green.
+2. Run it again with `dry_run` unchecked. The stage step runs
+   `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.1.tgz --tag beta`.
+3. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+4. Check `npm view werewolf-ui dist-tags`: `beta` should point to
+   `0.1.0-beta.1`, `latest` stays on `0.1.0-beta.0` and `alpha` on
+   `0.1.0-alpha.4`. Moving `latest` is Joey's call, after a clean install
+   check: `npm dist-tag add werewolf-ui@0.1.0-beta.1 latest`. Until then,
+   `npx werewolf-ui@latest` keeps installing beta.0.
+5. Record the publish here (time, commit, runs, integrity, tags) and mark the
+   DECISIONS entry published.
+
 ## Release 0.1.0-beta.0
 
 `werewolf-ui@0.1.0-beta.0` is published on 2026-11-03 at 14:48:54 UTC from

@@ -5,16 +5,7 @@ import { components } from "@/lib/nav"
 import { registryItemUrl } from "@/lib/site-url.mjs"
 
 /** The version `latest` and `beta` point to on npm. */
-export const CLI_VERSION = "0.1.0-beta.0"
-
-/**
- * Said on every docs line that describes `--color-mode` or `colorMode`: PR 300 merged after 0.1.0-beta.0 was staged.
- * The release that ships color modes deletes this and its uses.
- */
-export const COLOR_MODE_NEXT_CLI = {
-  en: "Color modes (`--color-mode`, `colorMode`) come with the next CLI version after 0.1.0-beta.0, not in 0.1.0-beta.0, where dark is always the default mode.",
-  vi: "Chế độ màu (`--color-mode`, `colorMode`) có từ phiên bản CLI tiếp theo sau 0.1.0-beta.0, chưa có trong 0.1.0-beta.0, bản này luôn mặc định chế độ tối.",
-} as const
+export const CLI_VERSION = "0.1.0-beta.1"
 
 /** Every registry item packed into CLI_VERSION (`data/manifest.json`), components and support items alike. */
 export const CLI_CATALOG: readonly string[] = [
@@ -34,6 +25,7 @@ export type Release = { version: string; date: string }
 
 /** Published versions, newest first. Dates are the npm publish dates (UTC). */
 export const RELEASES: readonly Release[] = [
+  { version: "0.1.0-beta.1", date: "2026-11-04" },
   { version: "0.1.0-beta.0", date: "2026-11-03" },
   { version: "0.1.0-alpha.4", date: "2026-10-29" },
   { version: "0.1.0-alpha.3", date: "2026-10-25" },

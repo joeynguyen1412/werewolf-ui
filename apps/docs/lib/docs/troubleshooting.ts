@@ -1,7 +1,7 @@
 import type { Lang } from "@/lib/i18n"
 import { componentPath } from "@/lib/nav"
 import { registryItemUrl } from "@/lib/site-url.mjs"
-import { CLI_VERSION, COLOR_MODE_NEXT_CLI, componentsNewerThanCli } from "./release"
+import { CLI_VERSION, componentsNewerThanCli } from "./release"
 import type { Doc, DocSection, Translated } from "./types"
 
 type Item = { id: string; title: string; text: string; code?: string }
@@ -13,7 +13,7 @@ const en = {
   problemsTitle: "Common problems",
   newer: {
     title: "`add` says a component does not exist (`WW_COMPONENT`)",
-    text: `The CLI installs from the catalog it was published with. If the name is spelled right, the component is newer than \`werewolf-ui@${CLI_VERSION}\`. Install it by its registry URL with the command below instead. \`add\` takes a URL from the next CLI version after \`${CLI_VERSION}\`, and it keeps the theme \`init\` wrote.`,
+    text: `The CLI installs from the catalog it was published with. If the name is spelled right, the component is newer than \`werewolf-ui@${CLI_VERSION}\`. Install it by its registry URL with the command below instead. \`add\` keeps the theme \`init\` wrote.`,
     list: "Components on this site that are newer than the published CLI:",
     none: "None right now: the published CLI has every component on this site.",
   },
@@ -58,7 +58,7 @@ const en = {
     {
       id: "dark-variant",
       title: "Dark mode styles do not apply",
-      text: "Tokens switch with `data-theme`, so `dark:` variants are not used (lint reports `WW_DARK_VARIANT`). `:root` follows `colorMode` in `werewolf.json`; set `data-theme=\"light\"` or `\"dark\"` to switch." + " " + COLOR_MODE_NEXT_CLI.en,
+      text: "Tokens switch with `data-theme`, so `dark:` variants are not used (lint reports `WW_DARK_VARIANT`). `:root` follows `colorMode` in `werewolf.json`; set `data-theme=\"light\"` or `\"dark\"` to switch.",
     },
     {
       id: "npx-wolf",
@@ -123,7 +123,7 @@ const vi: typeof en = {
   problemsTitle: "Sự cố thường gặp",
   newer: {
     title: "`add` báo component không tồn tại (`WW_COMPONENT`)",
-    text: `CLI cài từ catalog có sẵn lúc nó được phát hành. Nếu tên đúng chính tả, component đó mới hơn \`werewolf-ui@${CLI_VERSION}\`. Hãy cài bằng URL registry của nó với lệnh bên dưới. \`add\` nhận URL từ phiên bản CLI tiếp theo sau \`${CLI_VERSION}\`, và giữ theme mà \`init\` đã ghi.`,
+    text: `CLI cài từ catalog có sẵn lúc nó được phát hành. Nếu tên đúng chính tả, component đó mới hơn \`werewolf-ui@${CLI_VERSION}\`. Hãy cài bằng URL registry của nó với lệnh bên dưới. \`add\` giữ theme mà \`init\` đã ghi.`,
     list: "Các component trên site này mới hơn bản CLI đã phát hành:",
     none: "Hiện chưa có: bản CLI đã phát hành có đủ mọi component trên site.",
   },
@@ -168,7 +168,7 @@ const vi: typeof en = {
     {
       id: "dark-variant",
       title: "Style cho chế độ tối không có tác dụng",
-      text: "Token đổi theo `data-theme`, nên không dùng biến thể `dark:` (lint báo `WW_DARK_VARIANT`). `:root` theo `colorMode` trong `werewolf.json`; đặt `data-theme=\"light\"` hoặc `\"dark\"` để đổi chế độ." + " " + COLOR_MODE_NEXT_CLI.vi,
+      text: "Token đổi theo `data-theme`, nên không dùng biến thể `dark:` (lint báo `WW_DARK_VARIANT`). `:root` theo `colorMode` trong `werewolf.json`; đặt `data-theme=\"light\"` hoặc `\"dark\"` để đổi chế độ.",
     },
     {
       id: "npx-wolf",

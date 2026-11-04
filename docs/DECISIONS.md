@@ -1795,22 +1795,29 @@ Joey: dark first is the niche choice, so user projects should not get it by defa
 - `0.1.0-beta.0` is published on 2026-11-03 at 14:48:54 UTC from `5e74948` (#298); `latest` and `beta` point to it, `alpha` stays on `0.1.0-alpha.4` (checked with `npm view werewolf-ui dist-tags` on 2026-11-04). The docs site (`CLI_VERSION`, `RELEASES`, `CLI_CATALOG` with `carousel`, `counter` and `time-picker`), `README.md`, `docs/mcp.md`, `docs/cli.md`, `AGENTS.md` and the docs pages that counted five MCP tools now name beta.0 and six tools, and the "next release" notes on `check` and `check_page` are gone.
 - Status labels, checked with `gh pr view` and `npm view werewolf-ui time` on 2026-11-04: Release 0.1.0-alpha.3 and 0.1.0-beta.0 (#298) published; Counter (#277), Carousel (#278), the homepage scroll scene (#281), the docs-shell library (#294), the agent-ready entry (#295), the migration guide (#297), color modes (#300) and the site kit (#301) merged. This entry says merged because the status change belongs inside its own PR; until Joey merges it, it is pending review.
 
-## 2026-11-04: site footer wordmark, legal row and mesh floor (Joey asked)
+## 2026-11-04: site footer wordmark, legal row and mesh floor (Joey asked; merged)
 
 - The docs footer and the Pro footer match. The tagline is `text-sm` with `text-balance`, so a short last line does not sit alone. Under it: `© 2026 werewolf-ui`, Terms (`/terms`) and Privacy (`/privacy`). A muted `werewolf-ui` wordmark in the display face fills the bottom of the card. Its color is `color-border`, the nearest token to the card, so it reads as a watermark.
 - With the Pro zone, the floor behind the card is `data-mesh` on the aurora palette. The card stays solid, and the floor still has no text.
 - Terms states the MIT license (copyright 2026 Nguyễn Duy Khánh) and points at the Pro terms. Privacy states the language cookie, the theme, favorites and sign-in hint stored in the browser, Vercel Web Analytics page views, and the Pro sign-in email.
 
-## 2026-11-04: the header fade follows the list, and a panel crops its page (Joey asked)
+## 2026-11-04: the header fade follows the list, and a panel crops its page (Joey asked; merged)
 
 - The homepage header fade (clear until the page scrolls, then glass that fades out below the bar) is on every page whose content scrolls under the header: the component index and each component page, features, pricing, terms and privacy, in English and Vietnamese. Pro uses the same fade on the library home, each kind list, each item page, and the account pages.
 - A docs page and favorites keep the solid bar. That panel paints the canvas over whatever scrolls past its edges.
 - A component page and a Pro item crop the page at the panel's top edge, so the page does not show through the header. On a canvas page the fade tint is `color-background-sunken`. The homepage tint stays `color-background-page`. Forced colors still paint `Canvas`.
 
-## 2026-11-04: `add` installs a registry item by URL, the docs use it, one domain, and the docs wording and spacing pass (Joey asked)
+## 2026-11-04: `add` installs a registry item by URL, the docs use it, one domain, and the docs wording and spacing pass (Joey asked; merged)
 
 - `npx werewolf-ui add <url...>` takes the full https URL of a registry item JSON (http only on localhost). The request sends no keys, even to a configured registry, and refuses redirects. Its files keep to the allowed install directories and its npm dependencies install without package scripts, like named remote items under PR 306. A URL on `SITE_URL` of an item the CLI bundles installs from the bundled catalog, so the theme and tokens `init` wrote stay.
 - Every `npx shadcn add <url>` in the docs, tests and plans is now `npx werewolf-ui add <url>`. The URL form arrives with the next CLI version; `0.1.0-beta.0` takes names only, so the docs and the changelog say so. No version bump and no publish in this batch.
 - Every `werewolf-ui.vercel.app` in the repo is gone. Current URLs use `https://www.werewolf-ui.dev`, not the apex: the apex answers 308 to `www`, and the CLI refuses redirects. Historical lines that said the Vercel address keeps working now say "the old Vercel address". It still serves the deployment (checked with curl on 2026-11-04: `werewolf-ui.vercel.app` 200, `werewolf-ui.dev` 308 to `www`).
 - The changelog lists `add <url>` and the PR 306 guards under "Since 0.1.0-beta.0", in English and Vietnamese, as the 2026-11-04 changelog rule asks.
 - The docs wording pass (Migration, homepage, Installation, Usage, Theming, Introduction, Troubleshooting, CLI) and the docs spacing pass apply with existing tokens only: subsections sit `gap-2xl` apart, h3 uses `text-body`, sections sit `gap-3xl` apart, and list items `gap-sm`. The Vietnamese migration prompt stays in Vietnamese.
+
+## 2026-11-04: Release 0.1.0-beta.1 (Joey asked; pending review, not published)
+
+- Joey asked for the next beta. The CLI version is bumped from `0.1.0-beta.0` to `0.1.0-beta.1` in the same places as beta.0 (package, lockfile, `version` fallback in `run.mjs`, packed README tarball name, release and catalog tests). `--help` says "Werewolf CLI (beta)" instead of "local alpha", and the package description drops "local alpha". The changelog and publish steps are in [release.md](release.md#release-010-beta1): color modes (PR 300), `add <url>` (PR 307), the install guards (PR 306) and the Sidebar `sheetTitle` (PR 299), read from `git log 5e74948..` (PR 299 to PR 307).
+- `publish.yml` still stages with `--tag beta`. `latest` stays on `0.1.0-beta.0` until Joey moves it by hand.
+- Joey asked for the docs to move in the same PR as the bump, not in a follow-up after the publish as with alpha.4 and beta.0: `CLI_VERSION`, `RELEASES` (dated 2026-11-04), the changelog note in English and Vietnamese, `README.md`, `docs/mcp.md`, `docs/cli.md` and the docs pages name beta.1. The rows under "Since 0.1.0-beta.0" become the beta.1 note and Site updates rows, so "Since 0.1.0-beta.1" starts empty. `COLOR_MODE_NEXT_CLI` and its test are deleted, as that constant asked, and the color-mode and `add <url>` lines describe beta.1 behavior. Between the merge and the approved stage the docs site names a version that is not on npm yet, so the publish runs right after the merge.
+- Ready PR, not a draft. The Chief of Staff reviews and Joey merges and publishes; a later entry marks this one merged and published.
