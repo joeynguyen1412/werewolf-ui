@@ -33,10 +33,10 @@ export function SiteHeader({ lang, searchGroups, proAccounts = false, account, c
         <MobileMenu lang={lang} dict={dict} />
         <Link
           href={localePath(lang, "/")}
-          // The row is 20px tall: the ::before extends the hit area to size-target-min (24px, 44px on touch), like Button.
+          // 32px tall: the ::before reaches size-target-min on touch (44px), like Button.
           className="relative flex items-center gap-sm rounded-element font-mono text-sm text-text-primary outline-hidden focus-visible:focus-ring before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2"
         >
-          <LogoMark />
+          <LogoMark className="size-8" />
           {dict.site.name}
         </Link>
         <SiteNav lang={lang} dict={dict.header} label={dict.site.mainNavigation} className="hidden md:block" />
