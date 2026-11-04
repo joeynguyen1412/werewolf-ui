@@ -159,8 +159,16 @@ runs the same write plan, import mapping and rollback as any other add. `login`
 signs in with the OAuth device flow, saves the key in the user config folder
 (never in the app) and adds the registry to `werewolf.json`, with the key read
 from an environment variable for CI. Only names with a namespace other than
-`@werewolf` touch the network. Full protocol and limits:
+`@werewolf`, and item URLs, touch the network. Full protocol and limits:
 [docs/cli.md](../../docs/cli.md#remote-registries).
+
+`add <url>` installs one registry item JSON by its full URL, for example
+`npx werewolf-ui add https://www.werewolf-ui.dev/r/button.json`. The URL must
+use https (http only on localhost). It is sent no headers and no saved key, and
+a redirect is refused. Its dependencies may be names or URLs; a URL on the
+Werewolf site of an item this CLI bundles installs the bundled item, so the
+theme init wrote stays. Files keep to the same allowed directories as any
+remote item, and dependencies install without package scripts.
 
 From any directory:
 

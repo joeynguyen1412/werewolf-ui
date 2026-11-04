@@ -15,8 +15,30 @@ const TIMEOUT = 30_000;
 const argumentError = message => new WerewolfError('WW_ARGUMENT', message, { exitCode: 2 });
 const responseError = (message, details) => new WerewolfError('WW_REGISTRY_RESPONSE', message, { details });
 
-/** `@werewolf/button` and `button` install from the bundled catalog; any other `@namespace/item` from a remote registry. */
+const URL_NAME = /^[a-z][a-z0-9+.-]*:/i;
+
+/**
+ * A full registry item URL, such as https://acme.dev/r/page.json. The item name is the file name without .json.
+ * The URL gets no headers and no saved key, so a token never leaves for a host that the user did not configure.
+ */
+export function parseItemUrl(value, makeError = argumentError) {
+  let url;
+  try { url = checkRegistryUrl(value, `Item URL ${JSON.stringify(value)}`); }
+  catch (cause) { throw makeError(cause.message); }
+  url.hash = '';
+  let item;
+  try { item = decodeURIComponent(url.pathname.split('/').pop() ?? '').replace(/\.json$/i, ''); }
+  catch { item = ''; }
+  if (!ITEM.test(item)) throw makeError(`Item URL ${JSON.stringify(value)} must end in <name>.json.`);
+  return { namespace: url.origin, item, url: url.href };
+}
+
+/**
+ * `@werewolf/button` and `button` install from the bundled catalog; any other `@namespace/item` from a remote registry;
+ * an https URL (http only on localhost) from that URL.
+ */
 export function parseItemName(name) {
+  if (URL_NAME.test(name)) return parseItemUrl(name);
   if (!name.startsWith('@')) return { namespace: null, item: name };
   const split = name.indexOf('/');
   const namespace = name.slice(0, split);
@@ -177,17 +199,36 @@ const authHint = (namespace, missing) => `Run npx werewolf-ui login ${namespace}
  * Fetches the requested remote items and the remote items they need. Built-in names they need are returned for the
  * bundled catalog. Nothing is written here.
  */
-export async function resolveRemoteItems({ requested, registries, credentials, env = {}, fetch, signal }) {
-  const queue = requested.map(({ namespace, item }) => ({ namespace, item, requiredBy: null }));
+export async function resolveRemoteItems({ requested, registries, credentials, env = {}, fetch, signal, builtinName = () => null }) {
+  const queue = requested.map(({ namespace, item, url }) => ({ namespace, item, url, requiredBy: null }));
   const seen = new Set();
   const items = [];
   const builtin = [];
   while (queue.length) {
-    const { namespace, item, requiredBy } = queue.shift();
-    const key = `${namespace}/${item}`;
+    const { namespace, item, url: itemHref, requiredBy } = queue.shift();
+    const key = itemHref ?? `${namespace}/${item}`;
     if (seen.has(key)) continue;
     seen.add(key);
     if (seen.size > MAX_ITEMS) throw responseError(`More than ${MAX_ITEMS} remote items are required. Check the registry for a dependency loop.`);
+    if (itemHref) {
+      const response = await requestJson(new URL(itemHref), { fetch, signal, label: `Registry item ${itemHref}` });
+      if (response.status === 404) throw new WerewolfError('WW_REGISTRY_NOT_FOUND', `${key} does not exist${requiredBy ? ` (needed by ${requiredBy})` : ''}.`, { exitCode: 2 });
+      if (!response.ok) throw responseError(`${key} answered ${response.status}.`, { status: response.status });
+      if (response.data === null) throw responseError(`${key} answered with invalid JSON.`);
+      const resolved = { ...validateItem(response.data, { namespace, name: item }), url: itemHref };
+      items.push(resolved);
+      for (const dependency of resolved.registryDependencies) {
+        // A URL item may name its dependencies by URL. A URL of the bundled catalog installs the bundled item.
+        const parsed = URL_NAME.test(dependency)
+          ? parseItemUrl(dependency, message => responseError(`${key} has an unusable dependency: ${message}`))
+          : parseItemName(dependency);
+        const bundled = parsed.url ? builtinName(parsed) : null;
+        if (bundled) builtin.push({ name: bundled, requiredBy: key });
+        else if (parsed.namespace === null) builtin.push({ name: parsed.item, requiredBy: key });
+        else queue.push({ ...parsed, requiredBy: key });
+      }
+      continue;
+    }
     const registry = findRegistry(namespace, { registries, credentials });
     if (!registry) {
       throw new WerewolfError('WW_REGISTRY_UNKNOWN', `No registry is configured for ${namespace}${requiredBy ? ` (needed by ${requiredBy})` : ''}. Run npx werewolf-ui login <registry-url>, or add ${namespace} to registries in werewolf.json.`, { exitCode: 2 });

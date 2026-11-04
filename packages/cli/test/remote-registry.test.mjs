@@ -232,3 +232,92 @@ test('an edited remote file conflicts like a component and needs --overwrite', a
   assert.equal(await app.read('src/components/blocks/shell/shell.tsx'), '// mine\n');
   assert.equal((await runCli(['add', '@acme/shell', '--overwrite', 'src/components/blocks/shell/shell.tsx', '--yes'], io)).exitCode, 0);
 });
+
+const SITE = 'https://www.werewolf-ui.dev';
+const URL_ITEMS = {
+  'https://blocks.example/r/hero.json': {
+    name: 'hero', type: 'registry:block', dependencies: ['motion@^12.0.0'],
+    registryDependencies: [`${SITE}/r/button.json`, `${SITE}/r/tokens.json`, 'https://cdn.example/r/glow.json', 'input'],
+    files: [{ path: 'registry/blocks/hero/hero.tsx', type: 'registry:block', target: 'components/blocks/hero/hero.tsx',
+      content: 'import { Button } from "@/registry/werewolf/ui/button"\nimport { glow } from "@/lib/glow"\nexport const Hero = () => <Button className={glow} />\n' }],
+  },
+  'https://cdn.example/r/glow.json': {
+    name: 'glow', type: 'registry:lib',
+    files: [{ path: 'registry/lib/glow.ts', type: 'registry:lib', content: 'export const glow = "shadow-raised"\n' }],
+  },
+};
+
+function urlRegistry(items = URL_ITEMS) {
+  const requests = [];
+  const fetch = async (url, init = {}) => {
+    const href = String(url);
+    requests.push({ url: href, headers: init.headers ?? {}, redirect: init.redirect });
+    return items[href] ? Response.json(items[href]) : Response.json({ error: 'not-found' }, { status: 404 });
+  };
+  return { fetch, requests };
+}
+
+test('item URLs: https or loopback http, no credentials, and a <name>.json file name', () => {
+  assert.deepEqual(parseItemName('https://blocks.example/r/hero.json'), { namespace: 'https://blocks.example', item: 'hero', url: 'https://blocks.example/r/hero.json' });
+  assert.equal(parseItemName('http://localhost:3100/r/button.json#x').url, 'http://localhost:3100/r/button.json');
+  for (const bad of ['http://blocks.example/r/hero.json', 'https://u:p@blocks.example/r/hero.json', 'https://blocks.example/r/', 'https://blocks.example/r/Hero.json',
+    'https://blocks.example/r/%E0%A4%A.json', 'file:///etc/passwd', 'ftp://blocks.example/r/hero.json', 'https://']) {
+    assert.throws(() => parseItemName(bad), { code: 'WW_ARGUMENT' }, bad);
+  }
+});
+
+test('add <url> installs the item and its URL dependencies, and takes Werewolf site URLs from the bundled catalog', async t => {
+  const { app, io } = await initialized(t);
+  await writeCredentials(io.credentialsFile, { '@acme': { url: 'https://blocks.example/r/{name}.json', token: 'secret' } });
+  const registry = urlRegistry();
+  io.fetch = registry.fetch;
+  const css = await app.read('styles/werewolf.css');
+  const { exitCode, result } = await runCli(['add', 'https://blocks.example/r/hero.json', '--yes', '--json'], io);
+  assert.equal(exitCode, 0, JSON.stringify(result));
+  assert.deepEqual(result.data.registryItems, ['https://blocks.example/r/hero.json', 'https://cdn.example/r/glow.json']);
+  assert.ok(result.data.componentNames.includes('button') && result.data.componentNames.includes('input'));
+  assert.ok(result.data.installedDependencies.includes('motion@^12.0.0'));
+  // Only the two URL items are fetched: the site URLs resolve to the bundled button and tokens, and no key is sent.
+  assert.deepEqual(registry.requests.map(request => request.url), ['https://blocks.example/r/hero.json', 'https://cdn.example/r/glow.json']);
+  assert.ok(registry.requests.every(request => request.redirect === 'error' && request.headers.Authorization === undefined));
+  assert.match(await app.read('src/components/blocks/hero/hero.tsx'), /from "@\/components\/ui\/button"/);
+  assert.equal(await app.read('src/lib/glow.ts'), 'export const glow = "shadow-raised"\n');
+  assert.ok(await app.read('src/components/ui/button.tsx'));
+  assert.equal(await app.read('styles/werewolf.css'), css);
+  const again = await runCli(['add', 'https://blocks.example/r/hero.json', '--yes', '--json'], io);
+  assert.deepEqual(again.result.data.changedFiles, []);
+});
+
+test('add <site url> of a bundled component fetches nothing', async t => {
+  const { app, io } = await initialized(t);
+  io.fetch = async () => { throw new Error('no request expected'); };
+  const { exitCode, result } = await runCli(['add', `${SITE}/r/button.json`, '--yes', '--json'], io);
+  assert.equal(exitCode, 0, JSON.stringify(result));
+  assert.deepEqual(result.data.registryItems, []);
+  assert.ok(result.data.componentNames.includes('button'));
+  assert.ok(await app.read('src/components/ui/button.tsx'));
+});
+
+test('add <url> keeps the registry guards: no redirects, allowed directories only, and nothing is written on failure', async t => {
+  const { app, io } = await initialized(t);
+  const ledger = await app.read('.werewolf/managed.json');
+  const run = async (fetch, name = 'https://blocks.example/r/hero.json') => (await runCli(['add', name, '--yes', '--json'], { ...io, fetch })).result;
+  const redirected = await run(async () => new Response(null, { status: 302, headers: { location: 'http://127.0.0.1/steal' } }));
+  assert.equal(redirected.diagnostics[0].code, 'WW_REGISTRY_RESPONSE');
+  assert.match(redirected.diagnostics[0].message, /redirect/i);
+  const hero = URL_ITEMS['https://blocks.example/r/hero.json'];
+  for (const target of ['~/package.json', '~/.github/workflows/x.yml', '~/AGENTS.md', 'src/middleware.ts', '~/next.config.mjs', '../outside.tsx']) {
+    const evil = { ...hero, registryDependencies: [], files: [{ ...hero.files[0], target }] };
+    const refused = await run(urlRegistry({ 'https://blocks.example/r/hero.json': evil }).fetch);
+    assert.equal(refused.diagnostics[0].code, 'WW_REGISTRY_RESPONSE', target);
+  }
+  const looped = { ...hero, registryDependencies: ['file:///etc/passwd'] };
+  assert.equal((await run(urlRegistry({ 'https://blocks.example/r/hero.json': looped }).fetch)).diagnostics[0].code, 'WW_REGISTRY_RESPONSE');
+  const insecure = { ...hero, registryDependencies: ['http://cdn.example/r/glow.json'] };
+  assert.equal((await run(urlRegistry({ 'https://blocks.example/r/hero.json': insecure }).fetch)).diagnostics[0].code, 'WW_REGISTRY_RESPONSE');
+  const renamed = { ...hero, name: 'other' };
+  assert.equal((await run(urlRegistry({ 'https://blocks.example/r/hero.json': renamed }).fetch)).diagnostics[0].code, 'WW_REGISTRY_RESPONSE');
+  assert.equal((await run(urlRegistry({}).fetch)).diagnostics[0].code, 'WW_REGISTRY_NOT_FOUND');
+  assert.equal(await app.read('.werewolf/managed.json'), ledger);
+  await assert.rejects(app.read('src/components/blocks/hero/hero.tsx'), { code: 'ENOENT' });
+});
