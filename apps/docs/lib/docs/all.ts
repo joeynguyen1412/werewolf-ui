@@ -13,6 +13,26 @@ import { SITE_URL } from "@/lib/site-url.mjs"
 import { SPECS } from "@/lib/specs"
 import { readTokenValues } from "@/lib/token-values"
 
+
+function legalDoc(lang: Lang, page: "terms" | "privacy"): Doc {
+  const dict = getDictionary(lang)
+  const title = page === "terms" ? dict.legal.termsTitle : dict.legal.privacyTitle
+  const paragraphs = page === "terms" ? dict.legal.termsBody : dict.legal.privacyBody
+  return {
+    path: `/${page}`,
+    title,
+    description: paragraphs[0],
+    intro: paragraphs[0],
+    sections: [
+      {
+        id: page,
+        title,
+        blocks: paragraphs.map((text) => ({ type: "p" as const, text })),
+      },
+    ],
+  }
+}
+
 function comingSoon(lang: Lang, page: "features" | "pricing"): Doc {
   const dict = getDictionary(lang)
   const text = dict.comingSoon
@@ -52,6 +72,7 @@ export function docFor(path: string, lang: Lang): Doc | null {
       getStarted: getDictionary(lang).header.getStarted,
     })
   if (clean === "/features" || clean === "/pricing") return comingSoon(lang, clean.slice(1) as "features" | "pricing")
+  if (clean === "/terms" || clean === "/privacy") return legalDoc(lang, clean.slice(1) as "terms" | "privacy")
   if (clean === "/components") return componentsIndexDoc(lang)
   if (clean === "/docs/foundations/colors") return colorsDoc(lang, readTokenValues("dark"), readTokenValues("light"))
   if (clean === "/docs/tokens") return tokensDoc(lang, readTokenValues("dark"), readTokenValues("light"))

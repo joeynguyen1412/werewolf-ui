@@ -25,6 +25,8 @@ export const sitePaths = (): string[] => [
   ...components.map((c) => componentPath(c.name)),
   "/features",
   "/pricing",
+  "/terms",
+  "/privacy",
 ]
 
 /** Links to the same page in each language, and x-default pointing at English. */

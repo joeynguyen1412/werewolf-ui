@@ -7,9 +7,16 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { parsePathname } from "@/lib/i18n"
 import { publicPath } from "@/lib/site-zone"
 
+// A docs page and favorites keep the solid bar: their panel paints over content that scrolls past its edges.
+// Component pages scroll under the glass, the same as the component index.
+function scrollsUnderHeader(path: string) {
+  if (path === "/favorites" || path.startsWith("/docs")) return false
+  return true
+}
+
 export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
   const header = React.useRef<HTMLElement>(null)
-  const overlay = parsePathname(publicPath(usePathname() ?? "/")).path === "/"
+  const overlay = scrollsUnderHeader(parsePathname(publicPath(usePathname() ?? "/")).path)
   const [scrolled, setScrolled] = React.useState(false)
 
   React.useEffect(() => {
@@ -39,8 +46,8 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
 
   const clear = overlay && !scrolled
   // No rule under the header: the page runs on under it, and once content scrolls below it the glass sets it apart.
-  // On the homepage the glass reaches past the header and fades out, so what scrolls under it blurs more the higher
-  // it goes, with no edge (Joey, 2026-10-30; globals.css, site-header-fade).
+  // Where the page scrolls under the header, the glass reaches past it and fades out, so what scrolls under it blurs
+  // more the higher it goes, with no edge (Joey, 2026-10-30; globals.css, site-header-fade).
   return (
     <header
       ref={header}
@@ -77,6 +84,6 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
   )
 }
 
-// The blur layers of the homepage header fade: a light one, then a strong one faded in higher up
+// The blur layers of the header fade: a light one, then a strong one faded in higher up
 // (globals.css, site-header-fade-blur).
 const FADE_LAYERS = [1, 2]

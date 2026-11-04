@@ -154,7 +154,7 @@ describe("SiteHeader markup", () => {
     for (const c of ["absolute", "inset-0", "material-thin", "border-0!", "inset-shadow-none!", "pointer-events-none"])
       expect(layer).toContain(c)
     expect(layer).toContain('aria-hidden="true"')
-    // Only the homepage fades the glass out below the header.
+    // A cropped panel keeps the solid material. A list uses the fade.
     expect(out).not.toContain('data-slot="site-header-fade"')
   })
 
@@ -229,6 +229,33 @@ describe("header controls in the browser", () => {
       expect(el.className).toBe(before)
     } finally {
       Object.defineProperty(window, "scrollY", { value: 0, configurable: true })
+    }
+  })
+
+  test("a list scrolls under the header fade, and a cropped panel keeps the solid bar", async () => {
+    for (const path of ["/", "/components", "/components/button", "/vi/components", "/vi/components/button", "/features", "/pricing", "/terms", "/privacy"]) {
+      pathname = path
+      await act(async () => root.render(<SiteHeaderFrame><p>row</p></SiteHeaderFrame>))
+      expect(container.querySelector('[data-slot="site-header-fade"]'), path).not.toBeNull()
+      expect(container.querySelector('[data-slot="site-header-material"]'), path).toBeNull()
+    }
+    pathname = "/components"
+    await act(async () => root.render(<SiteHeaderFrame><p>row</p></SiteHeaderFrame>))
+    const list = container.querySelector("header")!
+    expect(list.hasAttribute("data-overlay")).toBe(true)
+    try {
+      Object.defineProperty(window, "scrollY", { value: 40, configurable: true })
+      await act(async () => window.dispatchEvent(new Event("scroll")))
+      expect(list.hasAttribute("data-overlay")).toBe(false)
+      expect(list.querySelector('[data-slot="site-header-fade"]')!.className).toContain("opacity-100")
+    } finally {
+      Object.defineProperty(window, "scrollY", { value: 0, configurable: true })
+    }
+    for (const path of ["/docs/tokens", "/favorites", "/docs/installation"]) {
+      pathname = path
+      await act(async () => root.render(<SiteHeaderFrame><p>row</p></SiteHeaderFrame>))
+      expect(container.querySelector('[data-slot="site-header-fade"]'), path).toBeNull()
+      expect(container.querySelector('[data-slot="site-header-material"]'), path).not.toBeNull()
     }
   })
 
