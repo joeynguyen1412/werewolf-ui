@@ -118,10 +118,19 @@ export async function requestJson(url, { method = 'GET', headers = {}, body, fet
   const combined = signal && AbortSignal.any ? AbortSignal.any([AbortSignal.timeout(timeout), signal]) : AbortSignal.timeout(timeout);
   let response;
   try {
-    response = await fetch(url, { method, headers: { Accept: 'application/json', ...headers }, body, redirect: 'follow', signal: combined });
+    response = await fetch(url, { method, headers: { Accept: 'application/json', ...headers }, body, redirect: 'error', signal: combined });
   } catch (cause) {
     if (signal?.aborted) throw new WerewolfError('WW_CANCELLED', 'The request was cancelled.', { exitCode: 130, cause });
-    throw new WerewolfError('WW_REGISTRY_OFFLINE', `Cannot reach ${label} at ${new URL(url).origin}: ${cleanMessage(cause?.cause?.message ?? cause?.message) || 'network error'}. Check the connection and retry.`, { cause });
+    const detail = cleanMessage(cause?.cause?.message ?? cause?.message);
+    if (/redirect/i.test(detail)) throw responseError(`${label} redirected. Registry requests do not follow redirects.`);
+    throw new WerewolfError('WW_REGISTRY_OFFLINE', `Cannot reach ${label} at ${new URL(url).origin}: ${detail || 'network error'}. Check the connection and retry.`, { cause });
+  }
+  const requested = new URL(url);
+  if (response.status >= 300 && response.status < 400) throw responseError(`${label} redirected. Registry requests do not follow redirects.`);
+  if (response.url) {
+    let landed;
+    try { landed = new URL(response.url); } catch { throw responseError(`${label} answered from an unreadable URL.`); }
+    if (landed.origin !== requested.origin) throw responseError(`${label} answered from ${landed.origin} instead of ${requested.origin}.`);
   }
   const text = await readLimited(response);
   let data = null;
@@ -201,6 +210,23 @@ export async function resolveRemoteItems({ requested, registries, credentials, e
   return { items, builtin };
 }
 
+const TOOLING = /(?:^|\/)(?:[^/]*config\.[^/]+|middleware\.ts|instrumentation\.ts|proxy\.ts|AGENTS\.md|CLAUDE\.md|GEMINI\.md|vercel\.json|Jenkinsfile|pnpm-workspace\.yaml)$/i;
+
+function remoteRoots(directories) {
+  const ui = directories.ui.replaceAll('\\', '/').replace(/\/+$/, '');
+  const components = ui.endsWith('/ui') ? ui.slice(0, -3).replace(/\/+$/, '') : ui === 'ui' ? null : ui;
+  return [ui, components, directories.lib, directories.hooks, 'styles']
+    .filter(root => typeof root === 'string' && root !== '')
+    .map(root => root.replaceAll('\\', '/').replace(/\/+$/, ''));
+}
+
+/** Remote files may land under the app's ui, components, lib, hooks or styles directories, or at app/page.tsx. */
+export function remoteWritable(target, directories) {
+  if (TOOLING.test(target)) return false;
+  if (target === 'app/page.tsx') return true;
+  return remoteRoots(directories).some(root => target === root || target.startsWith(`${root}/`));
+}
+
 /**
  * Where a remote file lands. Targets follow the usual registry layout and move with the app's directories:
  * components/ui/ → the ui directory, components/ → its parent, lib/ and hooks/ → those directories, ~/ → the app root.
@@ -218,7 +244,9 @@ export function remoteDestination(file, directories) {
     ['lib/', `${directories.lib.replaceAll('\\', '/')}/`], ['hooks/', `${directories.hooks.replaceAll('\\', '/')}/`]]
     .find(([prefix]) => target.startsWith(prefix));
   if (mapped && mapped[1] === null) throw responseError(`Cannot place ${target}: the ui directory has no parent components directory.`);
-  const result = mapped ? mapped[1] + target.slice(mapped[0].length) : target;
-  try { return validateRelativePath(result); }
+  let result = mapped ? mapped[1] + target.slice(mapped[0].length) : target;
+  try { result = validateRelativePath(result); }
   catch (cause) { throw responseError(`Unsafe target ${JSON.stringify(file.target ?? result)} in ${file.path}.`, { cause: cause.message }); }
+  if (!remoteWritable(result, directories)) throw responseError(`Registry items may not write ${result}.`);
+  return result;
 }
