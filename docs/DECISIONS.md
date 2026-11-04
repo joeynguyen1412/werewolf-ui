@@ -17,7 +17,7 @@
   - `color-<hue>` is a solid for chart series, status dots, avatars. Text on it only with `color-text-on-<hue>` (2026-10-05); status solids use their on-status tokens, see below. Badges and banners use `color-background-<hue>` + `color-text-<hue>` (4.5:1).
   - danger / success / warning are reference aliases to red / green / yellow.
 - Non-color tokens: `border-width`, `radius-none/inner/element/container/page/full`, `size-element-sm/md/lg`, `size-target-min`, `font-size-input`, `duration-fast`, `ease-standard`, `shadow-low/med/high`, `font-size-*`, `font-weight-*`, `font-family-*`, grouped type roles like `heading-1-size/weight/leading`.
-- Style: dark by default, monochrome base, sparing accent, 1px borders, `radius-element` 8px (pill is a `radius-base` preset), 4px grid, Geist + JetBrains Mono.
+- Style: dark first on this site and in this repository only; user projects get both modes and pick light, dark or system for `:root` (from `0.1.0-beta.1`, `init` keeps the mode the app shows today and starts a new app light; see 2026-11-03), monochrome base, sparing accent, 1px borders, `radius-element` 8px (pill is a `radius-base` preset), 4px grid, Geist + JetBrains Mono.
 - Accent generator: one seed in, 7 accent tokens out per mode. `color-accent` keeps the chosen color, lightness adjusted only to meet contrast. `color-text-accent` meets 4.5:1 on surface.
 - `wolf lint`: errors on hardcoded hex and unknown token names; suggests the nearest alias, `--fix` replaces.
 - Validation: run a token naming vibe test (5 naming variants, 10 prompts, blind judges; round 1 on 2026-10-04 used 2 judges) plus `wolf lint --json` metrics.
@@ -1815,9 +1815,15 @@ Joey: dark first is the niche choice, so user projects should not get it by defa
 - The changelog lists `add <url>` and the PR 306 guards under "Since 0.1.0-beta.0", in English and Vietnamese, as the 2026-11-04 changelog rule asks.
 - The docs wording pass (Migration, homepage, Installation, Usage, Theming, Introduction, Troubleshooting, CLI) and the docs spacing pass apply with existing tokens only: subsections sit `gap-2xl` apart, h3 uses `text-body`, sections sit `gap-3xl` apart, and list items `gap-sm`. The Vietnamese migration prompt stays in Vietnamese.
 
-## 2026-11-04: Release 0.1.0-beta.1 (Joey asked; pending review, not published)
+## 2026-11-04: Release 0.1.0-beta.1 (Joey asked; merged, published 2026-11-04)
 
 - Joey asked for the next beta. The CLI version is bumped from `0.1.0-beta.0` to `0.1.0-beta.1` in the same places as beta.0 (package, lockfile, `version` fallback in `run.mjs`, packed README tarball name, release and catalog tests). `--help` says "Werewolf CLI (beta)" instead of "local alpha", and the package description drops "local alpha". The changelog and publish steps are in [release.md](release.md#release-010-beta1): color modes (PR 300), `add <url>` (PR 307), the install guards (PR 306) and the Sidebar `sheetTitle` (PR 299), read from `git log 5e74948..` (PR 299 to PR 307).
-- `publish.yml` still stages with `--tag beta`. `latest` stays on `0.1.0-beta.0` until Joey moves it by hand.
+- `publish.yml` still stages with `--tag beta`. `latest` stays on `0.1.0-beta.0` until Joey moves it by hand. (He did: on 2026-11-04 `latest` and `beta` both point to `0.1.0-beta.1`.)
 - Joey asked for the docs to move in the same PR as the bump, not in a follow-up after the publish as with alpha.4 and beta.0: `CLI_VERSION`, `RELEASES` (dated 2026-11-04), the changelog note in English and Vietnamese, `README.md`, `docs/mcp.md`, `docs/cli.md` and the docs pages name beta.1. The rows under "Since 0.1.0-beta.0" become the beta.1 note and Site updates rows, so "Since 0.1.0-beta.1" starts empty. `COLOR_MODE_NEXT_CLI` and its test are deleted, as that constant asked, and the color-mode and `add <url>` lines describe beta.1 behavior. Between the merge and the approved stage the docs site names a version that is not on npm yet, so the publish runs right after the merge.
 - Ready PR, not a draft. The Chief of Staff reviews and Joey merges and publishes; a later entry marks this one merged and published.
+
+## 2026-11-04: docs after the 0.1.0-beta.1 publish (merged and published status)
+
+- Status labels, checked with `gh pr view` and `npm view werewolf-ui dist-tags` on 2026-11-04: Release 0.1.0-beta.1 (PR 308) merged on 2026-11-04 at 15:29 UTC and published on 2026-11-04 at 16:24:05 UTC from `698b167`; `latest` and `beta` point to `0.1.0-beta.1`, `alpha` stays on `0.1.0-alpha.4`. The publish record is in [release.md](release.md#release-010-beta1). The `add <url>` form from the 2026-11-04 entry ships in beta.1.
+- The packed catalog of beta.1 (`data/manifest.json` in the npm tarball) has 81 items, the same names as `CLI_CATALOG` and `registry.json`, so no component page is newer than the CLI. The install note that said `add <name>` works "from the next CLI release" (`installNoteNewer`, English and Vietnamese) had no page left and is removed; the registry command fallback (`installCommand`) and the Troubleshooting list of newer components stay for the next component that reaches the registry before a release.
+- The Style line at the top now says dark first applies to this site and repository only, matching the 2026-11-03 color mode decision and beta.1, where `init` follows the app's mode and starts a new app light.
