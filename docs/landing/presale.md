@@ -24,7 +24,7 @@ Free and Pro line (Joey, 2026-10-17, see `docs/DECISIONS.md`): primitives are fr
 
 Pricing (Joey, 2026-10-17, see `docs/DECISIONS.md`): $149 one time through Polar, no subscription. Team license from $299. If the pre-sale misses its demand target within 30 days, Pro stops; the target is still open.
 
-Checked on `main` at `bbceb86` (2026-10-18): `werewolf-ui@0.1.0-alpha.1` is the npm `latest` tag, under MIT. The CLI has `init`, `add`, `theme`, `tokens build`, `docs`, `lint` and `mcp`. The MCP server has five read-only tools. `registry.json` lists 54 components plus the `utils`, `material` and `tokens` items, and the registry is served from `werewolf-ui.vercel.app/r`. The token build writes CSS, Tailwind, JSON, SwiftUI and Compose files, with nine hues including pink. Nothing in Pro exists yet: no screens, no templates, no agent components, no private registry, no license key check in the CLI, no checkout. No agent components exist yet, free or Pro.
+Checked on `main` at `bbceb86` (2026-10-18): `werewolf-ui@0.1.0-alpha.1` is the npm `latest` tag, under MIT. The CLI has `init`, `add`, `theme`, `tokens build`, `docs`, `lint` and `mcp`. The MCP server has five read-only tools. `registry.json` lists 54 components plus the `utils`, `material` and `tokens` items, and the registry is served from `www.werewolf-ui.dev/r`. The token build writes CSS, Tailwind, JSON, SwiftUI and Compose files, with nine hues including pink. Nothing in Pro exists yet: no screens, no templates, no agent components, no private registry, no license key check in the CLI, no checkout. No agent components exist yet, free or Pro.
 
 ## Hero
 

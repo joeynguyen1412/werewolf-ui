@@ -472,7 +472,7 @@ both versions and the commits to `packages/` since):
 - `get_component` and the catalog carry dependency counts per component.
 - `add` passes `--no-audit` and `--no-fund` to npm.
 - `docs` prints URLs on `https://www.werewolf-ui.dev`; alpha.1 printed
-  `werewolf-ui.vercel.app`, which keeps working.
+  the old Vercel address, which keeps working.
 - The packed README no longer says the package is unpublished.
 
 Publish it with the [publication procedure](#publication-procedure): the
