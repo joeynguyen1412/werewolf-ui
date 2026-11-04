@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { FavoriteButton } from "@/components/library/favorite-button"
+import { useStickyPageBar } from "@/components/sticky-page-bar"
 import type { Favorite } from "@/lib/favorites"
 
 // A library item's page inside its panel (Joey, 2026-11-03). Its bar (the actions and the favorite) stays under the
@@ -27,32 +28,7 @@ export function LibraryPage({
 }) {
   const barRef = React.useRef<HTMLDivElement>(null)
   const bodyRef = React.useRef<HTMLDivElement>(null)
-  const [stuck, setStuck] = React.useState(false)
-
-  React.useEffect(() => {
-    const bar = barRef.current
-    const body = bodyRef.current
-    if (!bar || !body) return
-    let frame = 0
-    const update = () => {
-      frame = 0
-      const top = Number.parseFloat(getComputedStyle(bar).top) || 0
-      setStuck(window.scrollY > 0 && bar.getBoundingClientRect().top <= top + 1)
-      const header = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--site-header-height")) || 0
-      body.style.setProperty("--site-header-height", `${header + bar.offsetHeight}px`)
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    window.addEventListener("resize", onScroll)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener("scroll", onScroll)
-      window.removeEventListener("resize", onScroll)
-    }
-  }, [])
+  const stuck = useStickyPageBar(barRef, bodyRef)
 
   return (
     <div data-slot="library-page" className="flex flex-col gap-xl px-md pb-2xl md:px-xl">
