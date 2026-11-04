@@ -17,6 +17,7 @@ import { GROUP_ICONS } from "@/lib/group-icons"
 import { isActive, type NavGroup } from "@/lib/nav"
 import { LinkPending, NavPendingContent } from "@/components/nav-pending"
 import { CanvasPanel } from "@/components/canvas-panel"
+import { DocsPageBar } from "@/components/sticky-page-bar"
 
 // The docs pages' sidebar and content panel, laid out like a Pro app screen: the sidebar sits on the gray canvas
 // with the header, and the page is one panel on bg-background-page lifted off it (globals.css, data-canvas). The
@@ -39,7 +40,7 @@ export function DocsShell({
   nav: NavGroup[]
   label: string
   menuLabel: string
-  /** The Copy page button, shown top right above every docs and component page. */
+  /** The Copy page button. On docs pages it sits in the sticky bar with the page name. */
   copyPage?: React.ReactNode
   loadingLabel?: string
   footer?: React.ReactNode
@@ -76,8 +77,13 @@ export function DocsShell({
           </div>
         ) : (
           <CanvasPanel className="min-w-0 flex-1 pl-safe-left pr-safe-right md:me-sm md:pl-0">
-            {copyPage && <div className="flex justify-end px-md pt-md md:px-xl">{copyPage}</div>}
-            <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
+            {copyPage ? (
+              <DocsPageBar actions={copyPage}>
+                <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
+              </DocsPageBar>
+            ) : (
+              <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
+            )}
           </CanvasPanel>
         )}
       </div>
@@ -145,8 +151,7 @@ function DocsSidebar({
           </SidebarSection>
         ))}
       </SidebarContent>
-      {/* Below md the site menu holds the mode, theme and language, so the docs sheet leaves them out: a theme sheet
-          opened from here would stack on it. */}
+      {/* Hidden below md because a theme sheet opened here would stack on the site menu. */}
       {footer && <SidebarFooter className="hidden md:flex">{footer}</SidebarFooter>}
     </Sidebar>
   )

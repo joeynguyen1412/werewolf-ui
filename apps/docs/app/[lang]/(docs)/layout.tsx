@@ -21,7 +21,7 @@ export default async function DocsLayout({
       menuLabel={dict.site.docsMenu}
       sheetTitle={dict.header.docs}
       loadingLabel={dict.site.loadingPage}
-      copyPage={<CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} />}
+      copyPage={<CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} size="md" />}
       footer={<PrefsRow lang={lang} dict={dict} />}
     >
       {children}

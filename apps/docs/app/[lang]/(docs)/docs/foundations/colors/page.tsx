@@ -172,7 +172,7 @@ export default async function ColorsPage({ params }: { params: Promise<{ lang: s
       </header>
 
       {groups.map(({ group, tokens }) => (
-        <section key={group} id={slug(group)} aria-labelledby={`${slug(group)}-title`} className="flex scroll-mt-24 flex-col gap-lg">
+        <section key={group} id={slug(group)} aria-labelledby={`${slug(group)}-title`} className="flex scroll-mt-[calc(var(--site-header-height,8rem)+var(--size-element-lg)+var(--spacing-lg))] flex-col gap-lg md:scroll-mt-[calc(var(--site-header-height,8rem)+var(--spacing-lg))]">
           <div className="flex flex-col gap-xs">
             <h2 id={`${slug(group)}-title`} className="text-heading-2">{copy.groups[group]}</h2>
             <p className="max-w-prose text-sm leading-5 text-text-secondary">{copy.notes[group]}</p>
