@@ -243,6 +243,49 @@ html.lenis body {
   }
 }
 
+/* The logo mark (components/logo-mark.tsx) stands still; hovering or focusing its link pops its dots out and back in,
+   each on its own delay. Two nth-child rhythms (5 and 3) add up to 15 delays that read as random order.
+   werewolf-pro apps/preview/app/globals.css carries the same block for the Pro header. */
+[data-slot="logo-mark"] circle {
+  --logo-dot-a: 0;
+  --logo-dot-b: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+[data-slot="logo-mark"] circle:nth-child(5n + 2) { --logo-dot-a: 0.16; }
+[data-slot="logo-mark"] circle:nth-child(5n + 3) { --logo-dot-a: 0.32; }
+[data-slot="logo-mark"] circle:nth-child(5n + 4) { --logo-dot-a: 0.08; }
+[data-slot="logo-mark"] circle:nth-child(5n + 5) { --logo-dot-a: 0.24; }
+[data-slot="logo-mark"] circle:nth-child(3n + 2) { --logo-dot-b: 0.06; }
+[data-slot="logo-mark"] circle:nth-child(3n + 3) { --logo-dot-b: 0.03; }
+
+@keyframes logo-pixel {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  25% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  65% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(a:hover, a:focus-visible) [data-slot="logo-mark"] circle,
+  [data-slot="logo-mark"]:hover circle {
+    animation: logo-pixel calc(var(--duration-loop) * 0.6) var(--ease-standard) infinite both;
+    animation-delay: calc((var(--logo-dot-a) + var(--logo-dot-b)) * var(--duration-loop));
+  }
+}
+
 /* The Pro showcase's progress bar fills over one screen's time (components/home/zone-screens.tsx). */
 @keyframes pro-progress {
   from {
