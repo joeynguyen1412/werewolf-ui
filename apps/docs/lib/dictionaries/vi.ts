@@ -114,6 +114,7 @@ export const vi: Dictionary = {
     designSkill: "Design skill",
     guides: "Hướng dẫn",
     usage: "Dùng component",
+    screenPatterns: "Mẫu màn hình",
     theming: "Theme",
     agents: "AI agent và MCP",
     accessibility: "Khả năng tiếp cận",

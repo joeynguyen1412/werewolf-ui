@@ -2,6 +2,7 @@
 // source and can't drift. Text uses a small inline markup: `code`, **bold** and [label](/path) links. Site links are
 // written without a language prefix and get one when rendered.
 import type { RulePairId } from "@/components/rule-pairs"
+import type { ScreenPairId } from "@/components/screen-pairs"
 import type { Lang } from "@/lib/i18n"
 
 export type Block =
@@ -13,7 +14,7 @@ export type Block =
   // Something only the page can show (a live sample). The Markdown version prints `text` instead.
   | { type: "demo"; id: DemoId; text: string }
 
-export type DemoId = "typefaces" | "type-roles" | "icon-weights" | "icon-sizes" | RulePairId
+export type DemoId = "typefaces" | "type-roles" | "icon-weights" | "icon-sizes" | RulePairId | ScreenPairId
 
 export type DocSection = {
   id: string

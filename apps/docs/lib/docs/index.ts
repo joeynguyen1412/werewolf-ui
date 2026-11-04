@@ -6,6 +6,7 @@ import { changelogDoc } from "./changelog"
 import { cliDoc } from "./cli"
 import { iconographyDoc } from "./iconography"
 import { migrationDoc } from "./migration"
+import { screenPatternsDoc } from "./screen-patterns"
 import { installationDoc } from "./installation"
 import { introductionDoc } from "./introduction"
 import { designSkillDoc, skillFor } from "./skill"
@@ -22,6 +23,7 @@ export const DOC_SLUGS = [
   "migration",
   "design-skill",
   "usage",
+  "screen-patterns",
   "theming",
   "agents",
   "accessibility",
@@ -41,6 +43,8 @@ export function loadDoc(slug: DocSlug, lang: Lang): Doc {
       return introductionDoc(lang)
     case "usage":
       return usageDoc(lang)
+    case "screen-patterns":
+      return screenPatternsDoc(lang)
     case "theming":
       return themingDoc(lang)
     case "agents":

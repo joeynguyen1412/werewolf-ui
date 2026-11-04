@@ -53,7 +53,7 @@ const en = (count: number) => ({
     head: ["Section", "Pages"],
     rows: [
       ["Get started", "[Introduction](/docs/introduction), [Installation](/docs/installation), [Migrate an existing app](/docs/migration), [Design skill](/docs/design-skill)"],
-      ["Guides", "[Using components](/docs/usage), [Theming](/docs/theming), [AI agents and MCP](/docs/agents), [Accessibility](/docs/accessibility)"],
+      ["Guides", "[Using components](/docs/usage), [Screen patterns](/docs/screen-patterns), [Theming](/docs/theming), [AI agents and MCP](/docs/agents), [Accessibility](/docs/accessibility)"],
       ["Foundations", "[Colors](/docs/foundations/colors), [Typography](/docs/typography), [Iconography](/docs/iconography), [Tokens](/docs/tokens)"],
       ["Reference", "[CLI](/docs/cli), [Troubleshooting and FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)"],
     ],
@@ -111,7 +111,7 @@ const vi = (count: number): ReturnType<typeof en> => ({
     head: ["Mục", "Trang"],
     rows: [
       ["Bắt đầu", "[Giới thiệu](/docs/introduction), [Cài đặt](/docs/installation), [Chuyển app có sẵn](/docs/migration), [Design skill](/docs/design-skill)"],
-      ["Hướng dẫn", "[Dùng component](/docs/usage), [Theme](/docs/theming), [AI agent và MCP](/docs/agents), [Khả năng tiếp cận](/docs/accessibility)"],
+      ["Hướng dẫn", "[Dùng component](/docs/usage), [Mẫu màn hình](/docs/screen-patterns), [Theme](/docs/theming), [AI agent và MCP](/docs/agents), [Khả năng tiếp cận](/docs/accessibility)"],
       ["Nền tảng", "[Màu sắc](/docs/foundations/colors), [Kiểu chữ](/docs/typography), [Icon](/docs/iconography), [Token](/docs/tokens)"],
       ["Tra cứu", "[CLI](/docs/cli), [Xử lý sự cố và FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)"],
     ],

@@ -457,7 +457,7 @@ Textarea and Tokenizer use `radius-container` for their multiline or wrapping bo
 
 `radius-element` is for single-line controls only. Under `pill` it is 9999px, so any box taller than one line that uses it turns into a stadium and clips or crowds its content at the corners. Boxes that hold several lines or scroll take `radius-container` (MessageList and EmojiPicker viewports, Image, the card RadioGroup tile, the rectangular Skeleton, code blocks in RichTextEditor); rows of a list take `radius-item` (ConversationList). Small square icon tiles may stay on `radius-element` and become circles under `pill`.
 
-Values in px. `radius-inner` never passes 6px: at 8px the 16px checkbox becomes a circle and reads as a radio button. `round` and the new `pill` values (2026-10-14) wait for the same sign-off as the other presets (see 14). Nested corners must be concentric when the gap between the two edges is 8px or less: outer radius = inner radius + gap. With `default` the steps are 4px apart, so `radius-inner` inside `radius-element` and `radius-element` inside `radius-container` are concentric only with a 4px gap (`spacing-xs`). From `round` up, and for px values above 10px, the inner step stops at 6px, so `radius-inner` inside `radius-element` is not concentric there: a known exception, accepted. Where exact concentric corners matter, and for other gaps up to 8px, compute the inner radius (`max(outer - gap, 0)`); over 8px, use the next step down. Inside `radius-full`, use `radius-full`. See 15, rule 10.
+Values in px. `radius-inner` never passes 6px: at 8px the 16px checkbox becomes a circle and reads as a radio button. `round` and the new `pill` values (2026-10-14) wait for the same sign-off as the other presets (see 14). Nested corners must be concentric when the gap between the two edges is 8px or less: outer radius = inner radius + gap. With `default` the steps are 4px apart, so `radius-inner` inside `radius-element` and `radius-element` inside `radius-container` are concentric only with a 4px gap (`spacing-xs`). From `round` up, and for px values above 10px, the inner step stops at 6px, so `radius-inner` inside `radius-element` is not concentric there: a known exception, accepted. Where exact concentric corners matter, and for other gaps up to 8px, compute the inner radius (`max(outer - gap, 0)`); over 8px, use the next step down. Inside `radius-full`, use `radius-full`. See 15, rule 10. Wells inside a dialog (rule 27) sit 4px or 8px in from its edge and take `max(radius-page - gap, 0)`.
 
 ## 9. Size
 
@@ -562,19 +562,19 @@ Safe area (Joey, 2026-10-15): `spacing-safe-top`, `spacing-safe-right`, `spacing
 
 ### 9.4 App layout
 
-Pending review (Joey asked for it 2026-10-20). Every app screen with a Sidebar uses one layout: the Sidebar sits directly on the page canvas, and the page content sits in one inset surface. No new tokens.
+Pending review (Joey asked for it 2026-10-20; layer order decided by Joey 2026-11-04). Every app screen with a Sidebar uses one layout: the Sidebar sits directly on the sunken canvas, and the page content sits in one inset panel filled with the page color. No new tokens.
 
 | Region | Classes | Tokens |
 | --- | --- | --- |
-| Canvas | the row that holds both, `flex h-dvh bg-background-page` | `color-background-page` |
-| Sidebar | `<Sidebar inset>`: page fill, transparent edge | `color-background-page` |
-| Content | `<SidebarInset>`, a `main` that scrolls on its own. From md up: `m-sm rounded-page border border-border bg-background-surface p-2xl`. Below md (the Sidebar is a Sheet): full bleed, `p-lg` plus the bottom safe area | `color-background-surface`, `color-border`, `radius-page`, `spacing-sm`, `spacing-2xl`, `spacing-lg` |
+| Canvas | the row that holds both, `flex h-dvh bg-background-sunken` | `color-background-sunken` |
+| Sidebar | `<Sidebar inset>`: sunken fill, transparent edge | `color-background-sunken` |
+| Content | `<SidebarInset>`, a `main` that scrolls on its own. From md up: `m-sm rounded-page border border-border bg-background-page p-2xl`. Below md (the Sidebar is a Sheet): full bleed, `p-lg` plus the bottom safe area | `color-background-page`, `color-border`, `radius-page`, `spacing-sm`, `spacing-2xl`, `spacing-lg` |
 | Sections inside | `gap-2xl` between sections, so the gap matches the padding | `spacing-2xl` |
-| Cards inside | `border border-border`, no shadow (rule 9) | `color-border` |
+| Cards inside | Card as it ships: `bg-background-surface border border-border`, no shadow (rule 9) | `color-background-surface`, `color-border` |
 
 ```tsx
 <SidebarProvider>
-  <div className="flex h-dvh bg-background-page">
+  <div className="flex h-dvh bg-background-sunken">
     <Sidebar inset>...</Sidebar>
     <SidebarInset className="gap-2xl">
       <h1 className="text-heading-2">Overview</h1>
@@ -584,11 +584,13 @@ Pending review (Joey asked for it 2026-10-20). Every app screen with a Sidebar u
 </SidebarProvider>
 ```
 
-Layer order stays page, surface, raised (5.1): the canvas and the Sidebar are page, the inset is surface, cards on it are surface with a border. Related metrics share one bordered frame divided by `border-s` or `border-t` instead of a row of small Cards (rule 11). Marketing pages (9.6), auth screens without navigation (9.5) and the docs site are out of scope.
+Layer order (Joey, 2026-11-04): the canvas and the Sidebar are sunken, the inset panel is page, cards on it are surface with a border. Sunken under page under surface keeps the order of 5.1: the panel lifts off the canvas by its fill and its border, never a shadow. In light mode page is white and surface a step off white, so a card reads mostly by its border. Related metrics share one bordered frame divided by `border-s` or `border-t` instead of a row of small Cards (rule 11). Marketing pages (9.6), auth screens without navigation (9.5) and the docs site are out of scope.
+
+Opening a record (pending review, Joey 2026-11-04): a right Sheet when people check a row and go back to the list (a few fields, no Tabs, no link of its own; an `?id=` in the URL is enough to come back to it); its own page when it has Tabs or history, needs a link to share, or people stay on it for long. The records list and detail in Pro open a page.
 
 #### App screens drawn on the site
 
-Joey's design language for screens the site draws as pictures (the homepage CRM scene, Pro showcase screens), confirmed 2026-11-01 against the first CRM comparison screen. Check new screens against it before showing them.
+Joey's design language for screens the site draws as pictures (the homepage CRM scene, Pro showcase screens), confirmed 2026-11-01 against the first CRM comparison screen. Canvas and page follow the layer order above. Check new screens against it before showing them.
 
 | Part | How |
 | --- | --- |
@@ -596,7 +598,7 @@ Joey's design language for screens the site draws as pictures (the homepage CRM 
 | Page | One `<SidebarInset>` floating on the canvas: `m-sm ms-0 rounded-page border border-border bg-background-page p-2xl`, no shadow. Sections inside are `gap-xl` |
 | Header | A top row (Breadcrumb, a `sm` search Input, a ghost icon Button), then the title row: `text-heading-2`, a count Badge, `md` actions with one solid primary |
 | Metrics | One bordered frame divided by `border-s`, cells `px-xl py-lg` (DataTrend). Never a row of small metric Cards |
-| Cards | `rounded-container border border-border bg-background-page`, no shadow, padded `px-lg py-md` (rules 7, 9). Title `text-sm font-medium` |
+| Cards | `rounded-container border border-border bg-background-surface` (Card as it ships, Joey 2026-11-04; the homepage CRM scene drawn before that still uses `bg-background-page`), no shadow, padded `px-lg py-md` (rules 7, 9). Title `text-sm font-medium` |
 | Color | Tokens only. Chart fills `bg-chart-*`; in tables only status and type carry color (Badge) |
 
 ### 9.5 Focus layout
@@ -643,6 +645,41 @@ Pending review (Joey asked for the page shells, 2026-10-27). A linear flow of se
 | Actions | Back (secondary) on the left, Next (primary) on the right, in the panel's last row | |
 
 One step on screen at a time. Moving between steps keeps the panel in place and moves focus to the step heading.
+
+### 9.8 Topbar layout
+
+Pending review (Joey decided the shape 2026-11-04). The `topbar` shell of a screen recipe: an app whose navigation is one flat row, with no groups or nested items. There is no limit on the number of links on desktop; navigation that needs groups or levels uses the Sidebar (9.4). No new tokens.
+
+| Region | Classes | Tokens |
+| --- | --- | --- |
+| Canvas | `flex min-h-dvh flex-col bg-background-page` | `color-background-page` |
+| Header | sticky, `z-sticky h-14 border-b border-border bg-background-page` (rule 12), content in the page column: brand, the links, search, account, `gap-lg` | `color-border`, `spacing-lg` |
+| Links | the current link sets `aria-current="page"`, `text-text-primary` with a 2px `bg-accent` line under it, as on the underline Tabs; the others `text-text-secondary` | `color-text-primary`, `color-text-secondary`, `color-accent` |
+| Page column | a `main`, `mx-auto w-full max-w-6xl px-lg py-2xl`, `sm:px-2xl`; sections `gap-2xl` | `spacing-lg`, `spacing-2xl` |
+| Cards | Card as it ships, surface fill and border, no shadow; related metrics share one frame (rule 11) | `color-background-surface`, `color-border` |
+| Below md | the links move to a BottomNav (3 to 5 destinations; the rest go behind a More item); the header keeps the brand and the account | |
+
+The content sits straight on the page: there is no inset panel (rule 22 is the Sidebar layout).
+
+### 9.9 Small screens
+
+Pending review (Joey, 2026-11-04). What each part of a screen does below md. Breakpoints change the layout only (9); none of these changes a component's size.
+
+| Part | Below md |
+| --- | --- |
+| Table for comparing columns (prices, metrics, a permission matrix) | Keeps its columns and scrolls sideways inside its container; the first column is pinned with `sticky start-0` and `border-e border-border` (rule 28) |
+| List of records (customers, orders, tickets) | Each row becomes two lines: name and the main figure, then details and the status Badge; at least 44px tall; the other columns move to the record's page (rule 28) |
+| Filters | The search field plus a Filters button that opens a bottom Sheet. Pagination keeps Previous, Next and the range shown |
+| Metrics frame | Four metrics: a 2 by 2 grid in the same frame (`grid-cols-2 md:grid-cols-4`, dividers `border-s` and `border-t`), cells `px-lg py-md`. Three or five: one column divided by `border-t`. Never split into Cards |
+| Charts | Full width, a fixed height, the legend under the chart. Axis labels thin out instead of shrinking under `font-size-xs` |
+| Period and filters on a dashboard | The period toggle stays; the other filters go behind the Filters button |
+| AlertDialog | Stays a centered dialog |
+| Dialog that fits the screen | Stays a dialog, full width minus `spacing-lg` on each side. A dialog has no limit on what it holds (rule 29) |
+| Dialog that has to scroll (several regions, a table, a preview) | A bottom Sheet that grows with its content, `size="lg"` (up to three quarters of the screen) or `size="full"` (rule 29) |
+| Short choice (sort, pick one) | A bottom Sheet `size="sm"` |
+| Form in a right Sheet | A bottom Sheet with a full-width primary Button |
+| Form that needs its own link | A page with a sticky action bar: `border-t border-border`, padding plus the bottom safe area |
+| Navigation | Sidebar: a Sheet of `size-panel-popover` (9.4). Topbar: a BottomNav (9.8) |
 
 ## 10. Typography
 
@@ -752,6 +789,8 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 - Text on hue solids is not allowed (5.2).
 - Never make text lighter with opacity. Secondary text uses the text tokens, which keep their contrast; opacity is only the three role tokens (7.3).
 - Disabled controls use `color-text-disabled` and must also be non-interactive (`disabled` or `aria-disabled`), not just grey.
+- Partial permissions (pending review, 2026-11-04): hide what the person's role can never use, its navigation item too; keep visible and disabled what they could get, with the reason in helper text or in a Tooltip on a focusable wrapper. A value they can read but not change is text, not a disabled field (rule 30).
+- Long text (pending review, 2026-11-04): truncate only in fixed-width slots (table cells, list rows, Sidebar items, tabs) and keep a way to read it all; headings, body, errors and toasts wrap. Numbers and dates follow the page language (`Intl`) (rule 31).
 - Dialogs: scrim behind (`color-overlay-scrim`), focus moved into the dialog and returned on close.
 - Motion: respect `prefers-reduced-motion` (11).
 - Touch targets: 44px minimum on touch, handled by the `pointer: coarse` block and `size-target-min` (9). Controls shorter than 44px on touch (`sm`, `md`) keep their look and extend their hit area; inputs can't, so touch-first screens use Input `lg` or `xl` (9).
@@ -802,10 +841,15 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 19 | Opacity comes from three role tokens | `opacity-pending` (content while it loads), `opacity-disabled` (non-text content in a disabled control), `opacity-subtle` (decorative imagery). No other step, no color alpha (`/60`), never on text to make it lighter: use `text-text-secondary` (7.3) |
 | 20 | Glass only on floating layers, two at most | `material-thin` (bars), `material-thick` (sheets, popovers, dialogs, menus), `material-refract` (fixed-size elements only), `material-clear` (showcase glass over Werewolf colors, primary text only). At most 2 glass layers on a screen; never on the page, cards, list rows or inside long scrolling lists; reduced motion gets no animated highlight (7.2) |
 | 21 | Every state change a component makes is visible in motion | New components are not done without it. Hover, press and focus change color properties over `duration-fast ease-standard`; arrivals (dialogs, sheets, popovers, menus, tooltips, expanding rows) animate in with `ease-enter`, `duration-medium` (dialogs and sheets `duration-slow`), and leave with `data-[state=closed]:animate-exit-*` (`ease-exit`, one step faster); slides behind `motion-safe:` (11). Anchored layers grow from their trigger's side. Nothing animates on an action repeated from the keyboard many times a day. Static containers are exempt; delegated interactive children must carry motion |
-| 22 | App content sits in one inset surface | `<Sidebar inset>` beside `<SidebarInset>` (9.4). SidebarInset owns the page padding (`p-2xl`, `p-lg` below md): never pad the content again or wrap the page in a Card. Sections inside are `gap-2xl`; related metrics share one bordered frame divided by `border-s` / `border-t` |
+| 22 | App content sits in one inset panel | `<Sidebar inset>` on the sunken canvas beside `<SidebarInset>`, a page-filled panel (9.4). SidebarInset owns the page padding (`p-2xl`, `p-lg` below md): never pad the content again or wrap the page in a Card. Sections inside are `gap-2xl`; related metrics share one bordered frame divided by `border-s` / `border-t` |
 | 23 | Icons come from one set, logos are real or plain text | One icon set at its default stroke, `size` on every icon, color from `text-icon-*`, filled only for a selected or on state (9.1). No hand-drawn inline SVG icons. Other products' marks come from `Logo`; a product with no mark is its name in plain text, never a letter in a colored square |
 | 24 | Don't ring the thing you want noticed | A ring is focus (`focus-ring`) or a picked tile (`ring-accent`), never emphasis. Lift a featured card by position, its own surface, a `Badge` or its primary Button |
 | 25 | AI features show what the AI does | No sparkle, wand or star decoration, no purple or gradient as the AI color: the accent stays the product's. Show the request, a typing indicator, the answer arriving in place, then sources |
 | 26 | Edges line up or sit a gap apart | No edges 1 to 3px apart: align them exactly or part them by at least `spacing-sm`. Dots, badges and rings sit inside their parent's padding |
+| 27 | A dialog with several regions puts each in a sunken well | Pending review. Two or more regions: `bg-background-sunken border border-border`, no shadow, 4px or 8px in, radius `max(radius-page - gap, 0)`. No raised or surface card inside a dialog. One region and AlertDialog stay flat (8) |
+| 28 | A table on a phone either scrolls or becomes rows | Pending review. Compare columns: scroll sideways, first column `sticky start-0 border-e`. Records: two lines a row, 44px at least, other columns on the record's page. Never shrink the text (9.9) |
+| 29 | Below md, an overlay changes frame by what it holds | Pending review. AlertDialog and a dialog that fits stay dialogs; one that scrolls becomes a bottom Sheet `lg` or `full`; a form with its own link is a page with a sticky `border-t` bar (9.9) |
+| 30 | Hide what a role can never use, explain what it can't use yet | Pending review. Hidden: never allowed. Disabled with a reason (helper text, Tooltip on a focusable wrapper): could be allowed. Read-only values are text (13) |
+| 31 | Cut text only where the slot has a fixed width | Pending review. `truncate` in table cells, list rows, Sidebar items and tabs, with a way to read it all; headings, body, errors and toasts wrap; numbers and dates through `Intl` in mono `tabular-nums` (13) |
 
 Enforced by tests (planned, in the rules PR): no `font-bold`, no `tracking-*`, no `border` with `shadow-*` on the same element in `registry/`. Rule 19 is enforced now: `apps/docs/test/registry-classes.test.ts` fails on a raw opacity class or a color alpha in `registry/` and the docs site.

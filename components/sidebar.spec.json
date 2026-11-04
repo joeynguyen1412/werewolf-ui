@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "sidebar",
   "title": "Sidebar",
-  "description": "App shell navigation beside the page: a column of sections and items from the start edge, with a trigger that collapses it to a rail of icons (each named by a Tooltip) or hides it. Below the md breakpoint the same content opens in a Sheet. The optional panel variant adds a brand header with an internal toggle and nested navigation groups. With inset, the column sits on the page canvas and SidebarInset holds the page content in one surface.",
+  "description": "App shell navigation beside the page: a column of sections and items from the start edge, with a trigger that collapses it to a rail of icons (each named by a Tooltip) or hides it. Below the md breakpoint the same content opens in a Sheet. The optional panel variant adds a brand header with an internal toggle and nested navigation groups. With inset, the column sits on the sunken canvas and SidebarInset holds the page content in one page-filled panel.",
   "status": "draft",
   "element": "aside",
   "a11y": {
@@ -51,7 +51,7 @@
     "trigger": "SidebarTrigger: one ghost icon button that collapses the sidebar on md and up and opens the Sheet below it, named by its label. With collapsible none it shows only below md.",
     "brand": "SidebarBrand: a placeholder or supplied logo and the workspace name beside SidebarTrigger when expanded. On the rail the logo is removed and the toggle takes its place, aligned with the navigation icons. The logo returns when expanded, including in the mobile Sheet.",
     "group": "SidebarGroup: a named disclosure button with a leading icon and caret, followed by a list of nested destinations. Its children hide on the rail; activating it expands the sidebar, or opens the mobile sheet. On a collapsed desktop panel, hover or activate its icon to open the destinations in a side flyout toward the page, without expanding the sidebar. The flyout reuses Popover positioning, collision handling and motion.",
-    "inset": "SidebarInset: the page content beside an inset Sidebar, a main landmark that scrolls on its own. From md up it is one surface with the page radius and a border, spacing-sm from the canvas edges, padded spacing-2xl (32px). Below md the Sidebar is a Sheet, so it runs full bleed with spacing-lg padding plus the bottom safe area. An inset Sidebar takes the page fill and a transparent edge."
+    "inset": "SidebarInset: the page content beside an inset Sidebar, a main landmark that scrolls on its own. From md up it is one page-filled panel with the page radius and a border, spacing-sm from the canvas edges, padded spacing-2xl (32px). Below md the Sidebar is a Sheet, so it runs full bleed with spacing-lg padding plus the bottom safe area. An inset Sidebar takes the sunken fill and a transparent edge."
   },
   "props": {
     "collapsed": {
@@ -168,7 +168,7 @@
     "inset": {
       "type": "boolean",
       "default": false,
-      "description": "Set on Sidebar. Puts the column on the page canvas with no visible edge, for an app layout where SidebarInset holds the page content. Independent of variant."
+      "description": "Set on Sidebar. Puts the column on the sunken canvas with no visible edge, for an app layout where SidebarInset holds the page content. Independent of variant."
     },
     "sheetTitle": {
       "type": "string",
@@ -251,8 +251,8 @@
         "color": "color-icon-accent"
       },
       "inset": {
-        "background-color": "color-background-surface",
-        "ring-offset-color": "color-background-surface",
+        "background-color": "color-background-page",
+        "ring-offset-color": "color-background-page",
         "padding": "spacing-lg",
         "font-family": "font-family-sans",
         "color": "color-text-primary"
@@ -302,7 +302,7 @@
       "Don't put controls other than items inside the content; put them in the header or footer.",
       "Don't nest a sidebar inside a sidebar.",
       "Do not use offcanvas without SidebarBrand unless an external opener remains accessible.",
-      "Don't put a Card around the whole page inside SidebarInset; it already is the surface."
+      "Don't put a Card around the whole page inside SidebarInset; it already is the panel. Cards inside it keep their surface fill and border."
     ]
   },
   "examples": [
@@ -322,8 +322,8 @@
     },
     {
       "title": "Inset layout",
-      "description": "The app layout: the Sidebar on the page canvas and the page content in one inset surface with 32px padding.",
-      "code": "<SidebarProvider defaultValue=\"overview\">\n  <div className=\"flex h-[32rem] w-full overflow-hidden rounded-container border border-border bg-background-page\">\n    <Sidebar inset className=\"h-auto\">\n      <SidebarHeader>\n        <SidebarBrand name=\"Workspace\" />\n      </SidebarHeader>\n      <SidebarContent>\n        <SidebarSection label=\"Workspace\">\n          <SidebarItem value=\"overview\" leadingIcon={<IconHome size={20}/>} leadingIconOn={<IconHomeFilled size={20}/>}>Overview</SidebarItem>\n          <SidebarItem value=\"reports\" leadingIcon={<IconChartLine size={20}/>}>Reports</SidebarItem>\n          <SidebarItem value=\"settings\" leadingIcon={<IconSettings size={20}/>}>Settings</SidebarItem>\n        </SidebarSection>\n      </SidebarContent>\n    </Sidebar>\n    <SidebarInset className=\"gap-2xl\">\n      <h1 className=\"text-heading-2\">Overview</h1>\n      <Card>\n        <CardHeader>\n          <CardTitle>Revenue</CardTitle>\n          <CardDescription>Last 30 days</CardDescription>\n        </CardHeader>\n      </Card>\n    </SidebarInset>\n  </div>\n</SidebarProvider>"
+      "description": "The app layout: the Sidebar on the sunken canvas and the page content in one inset panel with 32px padding.",
+      "code": "<SidebarProvider defaultValue=\"overview\">\n  <div className=\"flex h-[32rem] w-full overflow-hidden rounded-container border border-border bg-background-sunken\">\n    <Sidebar inset className=\"h-auto\">\n      <SidebarHeader>\n        <SidebarBrand name=\"Workspace\" />\n      </SidebarHeader>\n      <SidebarContent>\n        <SidebarSection label=\"Workspace\">\n          <SidebarItem value=\"overview\" leadingIcon={<IconHome size={20}/>} leadingIconOn={<IconHomeFilled size={20}/>}>Overview</SidebarItem>\n          <SidebarItem value=\"reports\" leadingIcon={<IconChartLine size={20}/>}>Reports</SidebarItem>\n          <SidebarItem value=\"settings\" leadingIcon={<IconSettings size={20}/>}>Settings</SidebarItem>\n        </SidebarSection>\n      </SidebarContent>\n    </Sidebar>\n    <SidebarInset className=\"gap-2xl\">\n      <h1 className=\"text-heading-2\">Overview</h1>\n      <Card>\n        <CardHeader>\n          <CardTitle>Revenue</CardTitle>\n          <CardDescription>Last 30 days</CardDescription>\n        </CardHeader>\n      </Card>\n    </SidebarInset>\n  </div>\n</SidebarProvider>"
     }
   ]
 }
