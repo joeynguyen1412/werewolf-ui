@@ -10,11 +10,18 @@ const en = {
   intro: `Werewolf installs with one CLI, published on npm as \`werewolf-ui@${CLI_VERSION}\` (beta). \`init\` sets up your app once, \`add\` copies the components you need into it, and \`theme\` changes the look.`,
   requirements: {
     title: "1. Requirements",
-    text: "Node 20+, React 19 and Tailwind CSS v4, declared in `package.json` and installed, in a Next.js, Vite or other React TypeScript app (not Next.js and Vite in one `package.json`). One app CSS file with a single `@import \"tailwindcss\";` (`app/globals.css` or `src/app/globals.css` in Next.js, `src/index.css` in Vite), or pass `--css <file>`. Configure compiler aliases (for example `\"@/*\": [\"./src/*\"]` in `tsconfig.json`) for your component imports. One lockfile from npm, pnpm, yarn or bun, or pass `--package-manager`. Run the commands from the app directory, not a workspace root, or use `--cwd` to select it.",
+    text: "Init checks all of these and lists every one your app misses.",
+    items: [
+      "React 19, declared in `package.json` and installed, in a Next.js, Vite or other React TypeScript app (not Next.js and Vite in one `package.json`).",
+      "Tailwind CSS v4, declared and installed, and one app CSS file with a single `@import \"tailwindcss\";` (`app/globals.css` or `src/app/globals.css` in Next.js, `src/index.css` in Vite), or pass `--css <file>`.",
+      "TypeScript with an import alias for your components, for example `\"@/*\": [\"./src/*\"]` in `tsconfig.json`.",
+      "Run the commands in the app root, not a workspace root, or select the app with `--cwd`.",
+      "Node 20+, and one lockfile from npm, pnpm, yarn or bun, or pass `--package-manager`.",
+    ],
   },
   init: {
     title: "2. Initialize your app",
-    text: "Run init once. It creates `werewolf.json`, `tokens/seed.json` and `styles/werewolf.css`, adds the CSS import after your Tailwind import, and installs the agent rules. An existing valid seed is preserved. You do not need to add a CSS import by hand. Both light and dark tokens are installed; `:root` takes the mode your app already shows, or light for a new app. Choose it with `--color-mode light|dark|system`." + " " + COLOR_MODE_NEXT_CLI.en,
+    text: "Run init once. It creates `werewolf.json`, `tokens/seed.json` and `styles/werewolf.css`, adds the CSS import after your Tailwind import, and installs the agent rules. An existing valid seed is preserved. You do not need to add a CSS import by hand. Both light and dark tokens are installed. 0.1.0-beta.0 always puts dark on `:root`. From the next CLI version, `:root` takes the mode your app already shows, or light for a new app, and you choose it with `--color-mode light|dark|system`." + " " + COLOR_MODE_NEXT_CLI.en,
     agents: "Init writes `AGENTS.md`, the [design skill](/docs/design-skill) and the rule file of each coding agent it finds (Cursor's rule is always included). Name your agents with `--agent`, for example `--agent claude,copilot`; [AI agents and MCP](/docs/agents) lists the files per agent.",
     manager: "The CLI detects your package manager from the lockfile or the `packageManager` field. If neither exists, choose one explicitly, for example with `--package-manager npm`. If several lockfiles exist or they disagree, select the app and package manager explicitly.",
   },
@@ -50,8 +57,8 @@ const en = {
   },
   registry: {
     title: "Alternative: registry and manual setup",
-    text: "Use this alternative if you already install components through a component registry. It adds the component, its dependencies and `styles/werewolf.css`. This flow does not initialize the Werewolf CLI or install its agent rules.",
-    import: 'Import the stylesheet once in your root CSS, after `@import "tailwindcss"`, using a path relative to that file. From `app/globals.css`, the import is:',
+    text: `Every component also has a registry item URL. From the next CLI version after \`${CLI_VERSION}\`, \`add\` takes that URL in place of a name. Like any \`add\`, it needs \`init\` first. It sends no keys, refuses redirects and keeps the theme \`init\` wrote.`,
+    import: 'To set up the styles without the CLI, save the token stylesheet as `styles/werewolf.css` and import it once in your root CSS, after `@import "tailwindcss"`, using a path relative to that file. From `app/globals.css`, the import is:',
     rest: "For this manual setup, use the Theme panel in the header (Copy CSS or Download) and replace `styles/werewolf.css`. Copy the [design skill](/docs/design-skill) into the folder your agent reads rules from.",
   },
   byHand: "Need only the default token stylesheet? [Download tokens.css](/tokens.css).",
@@ -63,17 +70,24 @@ const vi: typeof en = {
   intro: `Werewolf cài bằng một CLI, đã có trên npm với tên \`werewolf-ui@${CLI_VERSION}\` (beta). \`init\` thiết lập app một lần, \`add\` copy các component bạn cần vào app, còn \`theme\` đổi giao diện.`,
   requirements: {
     title: "1. Yêu cầu",
-    text: "Node 20+, React 19 và Tailwind CSS v4, khai báo trong `package.json` và đã cài, trong app Next.js, Vite hoặc React TypeScript khác (không có cả Next.js và Vite trong một `package.json`). Một file CSS của app có đúng một `@import \"tailwindcss\";` (`app/globals.css` hoặc `src/app/globals.css` với Next.js, `src/index.css` với Vite), hoặc truyền `--css <file>`. Thiết lập compiler alias (ví dụ `\"@/*\": [\"./src/*\"]` trong `tsconfig.json`) cho import component. Một lockfile của npm, pnpm, yarn hoặc bun, hoặc truyền `--package-manager`. Chạy lệnh trong thư mục app, không phải workspace root, hoặc dùng `--cwd` để chọn app.",
+    text: "Init kiểm tra tất cả các mục này và liệt kê mọi mục app còn thiếu.",
+    items: [
+      "React 19, khai báo trong `package.json` và đã cài, trong app Next.js, Vite hoặc React TypeScript khác (không có cả Next.js và Vite trong một `package.json`).",
+      "Tailwind CSS v4, đã khai báo và đã cài, cùng một file CSS của app có đúng một `@import \"tailwindcss\";` (`app/globals.css` hoặc `src/app/globals.css` với Next.js, `src/index.css` với Vite), hoặc truyền `--css <file>`.",
+      "TypeScript với import alias cho component, ví dụ `\"@/*\": [\"./src/*\"]` trong `tsconfig.json`.",
+      "Chạy lệnh ở thư mục gốc của app, không phải workspace root, hoặc chọn app bằng `--cwd`.",
+      "Node 20+, và một lockfile của npm, pnpm, yarn hoặc bun, hoặc truyền `--package-manager`.",
+    ],
   },
   init: {
     title: "2. Khởi tạo app",
-    text: "Chạy init một lần. Lệnh tạo `werewolf.json`, `tokens/seed.json` và `styles/werewolf.css`, thêm CSS import sau import Tailwind, và cài luật cho agent. Seed hợp lệ đã có được giữ nguyên. Bạn không cần tự thêm CSS import. Cả token sáng và tối đều được cài; `:root` theo chế độ app đang dùng, hoặc sáng nếu là app mới. Chọn bằng `--color-mode light|dark|system`." + " " + COLOR_MODE_NEXT_CLI.vi,
+    text: "Chạy init một lần. Lệnh tạo `werewolf.json`, `tokens/seed.json` và `styles/werewolf.css`, thêm CSS import sau import Tailwind, và cài luật cho agent. Seed hợp lệ đã có được giữ nguyên. Bạn không cần tự thêm CSS import. Cả token sáng và tối đều được cài. Bản 0.1.0-beta.0 luôn đặt chế độ tối trên `:root`. Từ phiên bản CLI tiếp theo, `:root` theo chế độ app đang dùng, hoặc sáng nếu là app mới, và bạn chọn bằng `--color-mode light|dark|system`." + " " + COLOR_MODE_NEXT_CLI.vi,
     agents: "Init ghi `AGENTS.md`, [design skill](/docs/design-skill) và file luật của từng agent code mà nó tìm thấy (luôn có luật của Cursor). Chỉ định agent bằng `--agent`, ví dụ `--agent claude,copilot`; trang [AI agent và MCP](/docs/agents) liệt kê file của từng agent.",
     manager: "CLI nhận diện package manager từ lockfile hoặc trường `packageManager`. Nếu chưa có cả hai, chọn rõ bằng `--package-manager npm` chẳng hạn. Nếu có nhiều lockfile hoặc thông tin không khớp, hãy chọn rõ app và package manager.",
   },
   add: {
     title: "3. Thêm component",
-    text: "Sau init, thêm một hoặc nhiều component theo tên. Add cài các dependency component và package, ánh xạ import theo compiler alias của app (mặc định `@/components/ui/<name>`) và giữ nguyên seed cùng theme đã tạo. File có nội dung giống nhau được bỏ qua.",
+    text: "Sau init, thêm một hoặc nhiều component theo tên. `add` cài component cùng các package nó cần, ánh xạ import theo compiler alias của app (mặc định `@/components/ui/<name>`) và giữ nguyên seed cùng theme đã tạo. File có nội dung giống nhau được bỏ qua.",
     newer: "CLI mang theo bản catalog của riêng nó. Component mới hơn phiên bản CLI của bạn sẽ báo `WW_COMPONENT`; khi đó cài qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting).",
   },
   theme: {
@@ -103,8 +117,8 @@ const vi: typeof en = {
   },
   registry: {
     title: "Cách khác: registry và cài thủ công",
-    text: "Dùng cách này nếu bạn đang cài component qua registry component. Lệnh thêm component, các dependency và `styles/werewolf.css`. Luồng này không khởi tạo CLI Werewolf hay cài luật cho agent.",
-    import: 'Import stylesheet một lần trong CSS gốc, sau `@import "tailwindcss"`, bằng đường dẫn tính từ file đó. Từ `app/globals.css`, dòng import là:',
+    text: `Mỗi component còn có một URL registry item. Từ phiên bản CLI tiếp theo sau \`${CLI_VERSION}\`, \`add\` nhận URL đó thay cho tên. Như mọi lệnh \`add\`, cần chạy \`init\` trước. Lệnh không gửi key nào, từ chối chuyển hướng và giữ theme mà \`init\` đã ghi.`,
+    import: 'Để cài style mà không dùng CLI, lưu stylesheet token thành `styles/werewolf.css` và import một lần trong CSS gốc, sau `@import "tailwindcss"`, bằng đường dẫn tính từ file đó. Từ `app/globals.css`, dòng import là:',
     rest: "Với cách cài thủ công này, dùng panel Giao diện trên header (Copy CSS hoặc Tải werewolf.css) và thay `styles/werewolf.css`. Copy [design skill](/docs/design-skill) vào thư mục mà agent đọc luật.",
   },
   byHand: "Chỉ cần stylesheet token mặc định? [Tải tokens.css](/tokens.css).",
@@ -122,7 +136,14 @@ export function installationDoc(lang: Lang): Doc {
     description: c.description,
     intro: c.intro,
     sections: [
-      { id: "requirements", title: c.requirements.title, blocks: [{ type: "p", text: c.requirements.text }] },
+      {
+        id: "requirements",
+        title: c.requirements.title,
+        blocks: [
+          { type: "p", text: c.requirements.text },
+          { type: "list", items: c.requirements.items },
+        ],
+      },
       { id: "import-the-tokens", title: c.init.title, blocks: [
         { type: "code", lang: "bash", code: "npx werewolf-ui init" },
         { type: "p", text: c.init.text },
@@ -150,7 +171,7 @@ export function installationDoc(lang: Lang): Doc {
       { id: "next-steps", title: c.next.title, blocks: [{ type: "list", items: c.next.items }] },
       { id: "registry-manual", title: c.registry.title, blocks: [
         { type: "p", text: c.registry.text },
-        { type: "code", lang: "bash", code: `npx shadcn add ${registryItemUrl("button")}` },
+        { type: "code", lang: "bash", code: `npx werewolf-ui add ${registryItemUrl("button")}` },
         { type: "p", text: c.registry.import },
         { type: "code", lang: "css", code: IMPORT_LINE },
         { type: "p", text: c.registry.rest },

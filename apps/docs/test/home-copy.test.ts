@@ -23,16 +23,16 @@ describe("home copy", () => {
   test("the prompt names the picked agent and keeps the plan's instructions", () => {
     expect(AGENTS.map((a) => a.id)).toEqual(["cursor", "claude", "copilot", "windsurf", "gemini", "cline", "other"])
     const prompt = promptFor("claude")
-    expect(prompt).toContain("`npx werewolf-ui@latest init --agent claude --yes --json`")
+    expect(prompt).toContain("`npx werewolf-ui init --agent claude --yes --json`")
     expect(prompt).toContain("Don't add --overwrite.")
     expect(prompt).toContain("If there's a conflict, stop and show me.")
     expect(prompt).not.toContain("Use your tool's id")
-    expect(INIT_COMMAND).toBe("npx werewolf-ui@latest init")
+    expect(INIT_COMMAND).toBe("npx werewolf-ui init")
   })
 
   test("the placeholder prompt is the plan's, word for word", () => {
     expect(promptFor("<id>")).toBe(
-      "Run `npx werewolf-ui@latest init --agent <id> --yes --json`. Use your tool's id: cursor, claude, copilot, windsurf, gemini, cline, or other (Codex and anything else). Don't add --overwrite. If there's a conflict, stop and show me. Then tell me which files were created, updated or unchanged.",
+      "Run `npx werewolf-ui init --agent <id> --yes --json`. Use your tool's id: cursor, claude, copilot, windsurf, gemini, cline, codex, or other for anything else. Don't add --overwrite. If there's a conflict, stop and show me. Then tell me which files were created, updated or unchanged.",
     )
   })
 
@@ -92,9 +92,9 @@ describe("home copy", () => {
 
   test("the Markdown version keeps the prompt, the guides and the questions", () => {
     const md = docToMarkdown(homeDoc("en", { getStarted: "Get started" }))
-    expect(md).toContain("npx werewolf-ui@latest init --agent <id> --yes --json")
+    expect(md).toContain("npx werewolf-ui init --agent <id> --yes --json")
     expect(md).toContain(
-      "Use your tool's id: cursor, claude, copilot, windsurf, gemini, cline, or other (Codex and anything else).",
+      "Use your tool's id: cursor, claude, copilot, windsurf, gemini, cline, codex, or other for anything else.",
     )
     expect(md).toContain("## Your coding agent")
     expect(md).not.toContain("Copy prompt")

@@ -149,8 +149,9 @@ describe("Installation", () => {
       "Alternative: registry and manual setup",
     ])
     const md = docToMarkdown(doc)
-    expect(md).toContain("Node 20+, React 19 and Tailwind CSS v4")
-    expect(md).toContain("npx shadcn add https://www.werewolf-ui.dev/r/button.json")
+    expect(md).toContain("React 19, declared in `package.json` and installed")
+    expect(md).toContain("Node 20+, and one lockfile")
+    expect(md).toContain("npx werewolf-ui add https://www.werewolf-ui.dev/r/button.json")
     expect(md).toContain('@import "../styles/werewolf.css";')
     expect(md).toContain(`\`werewolf-ui@${CLI_VERSION}\` (beta)`)
     expect(md).toContain("npx werewolf-ui init")
@@ -164,7 +165,7 @@ describe("Installation", () => {
     expect(md).not.toContain("not published")
     expect(md).not.toContain("components.json")
     expect(doc.outro).toBe("Need only the default token stylesheet? [Download tokens.css](/tokens.css).")
-    const registry = md.indexOf("npx shadcn add https://www.werewolf-ui.dev/r/button.json")
+    const registry = md.indexOf("npx werewolf-ui add https://www.werewolf-ui.dev/r/button.json")
     expect(registry).toBeGreaterThan(md.indexOf("npx werewolf-ui add button"))
     expect(md.indexOf('@import "../styles/werewolf.css";')).toBeGreaterThan(registry)
   })
@@ -185,7 +186,7 @@ describe("CLI version and catalog", () => {
     const newer = componentsNewerThanCli()
     const md = docToMarkdown(loadDoc("troubleshooting", "en"))
     for (const c of newer) expect(md).toContain(`[${c.title}](/components/${c.name})`)
-    if (newer.length) expect(md).toContain(`npx shadcn add https://www.werewolf-ui.dev/r/${newer[0].name}.json`)
+    if (newer.length) expect(md).toContain(`npx werewolf-ui add https://www.werewolf-ui.dev/r/${newer[0].name}.json`)
     expect(docToMarkdown(troubleshootingDoc("en", []))).toContain("None right now")
   })
 
@@ -602,7 +603,7 @@ describe("home page", () => {
     const html = page("vi")
     expect(text(html)).toContain(h1Text(homeCopy("vi")))
     expect(html).toMatch(/<a[^>]*href="\/vi\/docs\/installation"[^>]*>Bắt đầu<\/a>/)
-    expect(html).toMatch(/<a[^>]*href="\/vi\/components"[^>]*>Xem components<\/a>/)
+    expect(html).toMatch(/<a[^>]*href="\/vi\/components"[^>]*>Xem các component<\/a>/)
     expect(html).toContain('href="/pro/vi"')
   })
 
