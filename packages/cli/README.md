@@ -1,6 +1,6 @@
 # Werewolf CLI (beta)
 
-Published on npm as `werewolf-ui` (dist tags `latest` and `alpha`; run `npx werewolf-ui --version` to see which version you have). Run it with `npx werewolf-ui` from a supported app. Component APIs remain draft.
+Published on npm as `werewolf-ui` (dist tags `latest` and `beta`; run `npx werewolf-ui --version` to see which version you have). Run it with `npx werewolf-ui` from a supported app. Component APIs remain draft.
 
 ## Platform token export (E1, shipped in PR #134)
 
@@ -360,7 +360,7 @@ B3 add requires an initialized app. Missing config, seed or ownership record ret
 WW_NOT_INITIALIZED with the npx werewolf-ui init action. It resolves one or more
 component names and their registry dependencies in topological order, once per
 item. Utility and token registry items are local files, never external packages.
-Component APIs remain draft. C3 lint and D2 MCP launch ship on main and in the published alpha.
+Component APIs remain draft. C3 lint and D2 MCP launch ship on main and in the published beta.
 
 Add maps UI, lib and hooks source into the configured compiler aliases and
 directories. It parses source and edits only module specifiers under the known
@@ -442,10 +442,10 @@ npm ci
 npm run build:cli
 npm pack --workspace werewolf-ui --pack-destination /absolute/path/to/output
 cd /absolute/path/to/consumer
-npm install /absolute/path/to/output/werewolf-ui-0.1.0-beta.0.tgz --engine-strict
+npm install /absolute/path/to/output/werewolf-ui-0.1.0-beta.1.tgz --engine-strict
 ```
 
-The supported alpha layouts are Next.js app-router (app or src/app), Vite React
+The supported layouts are Next.js app-router (app or src/app), Vite React
 TypeScript and any other React TypeScript project, with Node 20+, React 19,
 Tailwind CSS v4 and existing compiler aliases. Framework `react` is covered by
 project detection tests only. The E3 consumer gate builds and packs locally,
