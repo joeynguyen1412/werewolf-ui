@@ -181,7 +181,7 @@ function VariantGroup({
         <h3 data-doc-heading id={id} className={cn(anchorClassName, "font-mono text-sm font-medium text-text-primary")}>
           {prop}
         </h3>
-        <p className="max-w-prose text-sm text-text-secondary">{description}</p>
+        <p className="text-sm text-text-secondary">{description}</p>
       </div>
       {/* All values of the prop in one cell, so they compare side by side. */}
       <DemoCell code={code} labelledBy={id}>
