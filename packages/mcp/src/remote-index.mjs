@@ -1,0 +1,180 @@
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { createHash, randomUUID } from 'node:crypto';
+import { normalizeIndex } from '../../core/src/registry-index.mjs';
+import { BUILTIN_NAMESPACE, checkRegistryUrl, findRegistry, registryHeaders, requestJson, validateRegistries } from '../../cli/src/registries.mjs';
+import { credentialsPath, readCredentials } from '../../cli/src/credentials.mjs';
+import { readProjectJson } from '../../cli/src/project-config.mjs';
+import { DISCOVERY_PATH } from '../../cli/src/commands/login.mjs';
+
+// Remote registry indexes for list_components, search and get_component (docs/specs/2026-11-05-registry-index-discovery-design.md).
+// Registries come from the free site's description (its `related` list), the app's werewolf.json and the registries the
+// user signed in to. Requests carry no key. A remote failure is a warning, never a tool failure.
+
+const TTL = 60 * 60 * 1000;
+const TIMEOUT = 3000;
+const DESCRIPTION_BYTES = 64 * 1024;
+const INDEX_BYTES = 1024 * 1024;
+const MAX_RELATED = 10;
+const NAMESPACE = /^@[a-z0-9][a-z0-9._-]*$/;
+
+export function cacheDirectory({ env = process.env, platform = process.platform, home = os.homedir() } = {}) {
+  if (env.WEREWOLF_UI_CACHE_DIR) return env.WEREWOLF_UI_CACHE_DIR;
+  if (platform === 'win32') return path.join(env.LOCALAPPDATA ?? path.join(home, 'AppData', 'Local'), 'werewolf-ui');
+  return path.join(env.XDG_CACHE_HOME || path.join(home, '.cache'), 'werewolf-ui');
+}
+
+export const remoteIndexesOff = (env = process.env) => env.WEREWOLF_UI_OFFLINE === '1';
+
+const warning = (code, message) => ({ code, severity: 'warning', message, suggestions: [], fix: null });
+const baseOf = template => /^(.*)\/r\/\{name\}\.json$/.exec(template)?.[1] ?? null;
+
+/** A base URL the loader may read: https (http only on loopback, like add and login), no credentials, query or fragment. */
+function cleanBase(value) {
+  if (typeof value !== 'string' || value.length > 2048) return null;
+  try {
+    const url = checkRegistryUrl(value.replace(/\/+$/, ''), 'Registry');
+    if (url.search || url.hash) return null;
+    return url.href.replace(/\/+$/, '');
+  } catch { return null; }
+}
+
+/** Returns null when WEREWOLF_UI_OFFLINE=1. */
+export function createRemoteIndex({ siteUrl, projectRoot, env = process.env, fetch = globalThis.fetch, cacheDir = cacheDirectory({ env }),
+  credentialsFile = credentialsPath({ env }), now = Date.now }) {
+  if (remoteIndexesOff(env)) return null;
+  const freeBase = cleanBase(siteUrl);
+  let memo = null;
+
+  async function projectRegistries() {
+    try { return validateRegistries((await readProjectJson(projectRoot, 'werewolf.json', { optional: true }))?.registries ?? {}, 'werewolf.json registries'); }
+    catch { return {}; }
+  }
+  const savedCredentials = () => readCredentials(credentialsFile).catch(() => ({}));
+
+  const cacheFile = url => path.join(cacheDir, `${createHash('sha256').update(url).digest('hex')}.json`);
+  async function readCache(url) {
+    try {
+      const cached = JSON.parse(await fs.readFile(cacheFile(url), 'utf8'));
+      return cached?.url === url && Number.isFinite(cached.fetchedAt) ? cached : null;
+    } catch { return null; }
+  }
+  async function writeCache(url, entry) {
+    // Best effort: a read-only or full disk only costs a refetch next time.
+    try {
+      await fs.mkdir(cacheDir, { recursive: true });
+      const staged = path.join(cacheDir, `.${randomUUID()}.tmp`);
+      await fs.writeFile(staged, JSON.stringify({ url, ...entry }));
+      await fs.rename(staged, cacheFile(url));
+    } catch { /* ignored */ }
+  }
+
+  /** { data } on success, { data, stale: true } from an old copy, { missing: true } on 404; throws when nothing is usable. */
+  async function cachedJson(url, maxBytes, signal) {
+    const cached = await readCache(url);
+    if (cached && now() - cached.fetchedAt < TTL) return { data: cached.data };
+    try {
+      const response = await requestJson(url, { fetch, signal, timeout: TIMEOUT, maxBytes, label: url,
+        notModified: Boolean(cached?.etag), headers: cached?.etag ? { 'If-None-Match': cached.etag } : {} });
+      if (response.status === 304 && cached) {
+        await writeCache(url, { ...cached, fetchedAt: now() });
+        return { data: cached.data };
+      }
+      if (response.status === 404) return { missing: true };
+      if (!response.ok || response.data === null) throw new Error(`it answered ${response.status}${response.data === null && response.ok ? ' without JSON' : ''}`);
+      await writeCache(url, { etag: response.headers?.get?.('etag') ?? null, fetchedAt: now(), data: response.data });
+      return { data: response.data };
+    } catch (error) {
+      if (cached) return { data: cached.data, stale: true };
+      throw new Error(error?.message ?? 'network error');
+    }
+  }
+
+  async function description(base, signal) {
+    return cachedJson(`${base}/${DISCOVERY_PATH}`, DESCRIPTION_BYTES, signal);
+  }
+
+  /** Entries and warnings for one registry. `expected` is the namespace the user configured for it, if any. */
+  async function readRegistry(base, expected, signal) {
+    const warnings = [];
+    let stale = false;
+    const described = await description(base, signal).catch(error => { warnings.push(warning('WW_REMOTE_INDEX', `Could not read the registry description of ${base} (${error.message}). Its entries were skipped.`)); return null; });
+    if (!described || described.missing) return { entries: [], warnings };
+    stale ||= Boolean(described.stale);
+    const data = described.data;
+    if (!data || typeof data !== 'object' || data.schemaVersion !== 1 || typeof data.namespace !== 'string' || !NAMESPACE.test(data.namespace)) {
+      return { entries: [], warnings: [warning('WW_REMOTE_INDEX', `${base}/${DISCOVERY_PATH} is not a registry description. It was skipped.`)] };
+    }
+    // The built-in namespace is the bundled catalog; no remote index may add to it or stand in for it.
+    if (data.namespace === BUILTIN_NAMESPACE || data.index === undefined) return { entries: [], warnings };
+    if (expected && data.namespace !== expected) {
+      return { entries: [], warnings: [warning('WW_REMOTE_INDEX', `${base} describes itself as ${data.namespace}, but it is configured as ${expected}. It was skipped.`)] };
+    }
+    let index;
+    try {
+      const url = typeof data.index === 'string' ? checkRegistryUrl(new URL(data.index, `${base}/`).href, 'Index') : null;
+      if (!url || url.origin !== new URL(base).origin) throw new Error('other origin');
+      index = url.href;
+    } catch {
+      return { entries: [], warnings: [warning('WW_REMOTE_INDEX', `The index of ${base} is not on the same site as the registry. It was skipped.`)] };
+    }
+    try {
+      const loaded = await cachedJson(index, INDEX_BYTES, signal);
+      if (loaded.missing) throw new Error('it answered 404');
+      stale ||= Boolean(loaded.stale);
+      const { entries, dropped } = normalizeIndex(loaded.data, { namespace: data.namespace, registry: base, index });
+      if (dropped) warnings.push(warning('WW_REMOTE_INDEX', `${dropped} ${dropped === 1 ? 'entry' : 'entries'} in the index of ${base} could not be read and ${dropped === 1 ? 'was' : 'were'} skipped.`));
+      if (stale) warnings.push(warning('WW_REMOTE_INDEX_STALE', `Could not reach ${base}; its entries come from a copy older than an hour.`));
+      return { entries, warnings };
+    } catch (error) {
+      const reason = error?.code === 'WW_REMOTE_INDEX' ? error.message : `Could not read the index of ${base} (${error.message}). Its entries were skipped.`;
+      return { entries: [], warnings: [...warnings, warning('WW_REMOTE_INDEX', reason)] };
+    }
+  }
+
+  async function loadAll(signal) {
+    const warnings = [];
+    const bases = new Map();
+    const add = (base, expected = null) => { if (base && base !== freeBase && !bases.has(base)) bases.set(base, expected); };
+    let related = [];
+    let freeStale = false;
+    if (freeBase) {
+      try {
+        const described = await description(freeBase, signal);
+        freeStale = Boolean(described.stale);
+        // related is read from the free site only, and never followed from any other registry.
+        if (!described.missing && Array.isArray(described.data?.related)) related = described.data.related.map(cleanBase).filter(Boolean).slice(0, MAX_RELATED);
+      } catch (error) {
+        warnings.push(warning('WW_REMOTE_INDEX', `Could not read the registry description of ${freeBase} (${error.message}). Related registries were skipped.`));
+      }
+    }
+    for (const [namespace, registry] of Object.entries(await projectRegistries())) add(cleanBase(baseOf(registry.url) ?? ''), namespace);
+    for (const [namespace, saved] of Object.entries(await savedCredentials())) add(cleanBase(saved.base ?? baseOf(saved.url) ?? ''), namespace);
+    for (const base of related) add(base);
+    if (freeStale && related.length) warnings.push(warning('WW_REMOTE_INDEX_STALE', `Could not reach ${freeBase}; its list of related registries comes from a copy older than an hour.`));
+    const results = await Promise.all([...bases].map(([base, expected]) => readRegistry(base, expected, signal)));
+    return { entries: results.flatMap(result => result.entries), warnings: [...warnings, ...results.flatMap(result => result.warnings)] };
+  }
+
+  return {
+    /** Entries from every reachable registry index, plus warnings. Never throws. */
+    async load({ signal } = {}) {
+      if (memo && now() - memo.at < TTL) return memo.result;
+      let result;
+      try { result = await loadAll(signal); }
+      catch { result = { entries: [], warnings: [warning('WW_REMOTE_INDEX', 'Remote registry indexes could not be read. Only the bundled catalog is shown.')] }; }
+      // A cancelled call is not remembered, so the next call tries again.
+      if (!signal?.aborted) memo = { at: now(), result };
+      return result;
+    },
+    /** Whether a key for the namespace is available here, without ever returning the key. */
+    async keyStatus(namespace, base) {
+      const credentials = await savedCredentials();
+      const registry = findRegistry(namespace, { registries: await projectRegistries(), credentials });
+      const { headers } = registry ? registryHeaders(registry, { env, credential: credentials[namespace] }) : { headers: {} };
+      const keyAvailable = Object.keys(headers).some(name => name.toLowerCase() === 'authorization');
+      return { keyAvailable, signIn: keyAvailable ? null : `npx werewolf-ui login ${base}` };
+    },
+  };
+}
