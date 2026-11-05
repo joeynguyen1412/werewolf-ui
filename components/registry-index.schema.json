@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Werewolf-UI/werewolf-ui/components/registry-index.schema.json",
+  "title": "Werewolf registry index",
+  "description": "Public list of the screens, effects and motion pieces a registry offers, read by the local MCP server so an agent can find them by intent before the user signs in. One entry per piece, not per registry item: several entries can share the item that installs them. The index holds metadata and usage only, never source code. The registry description (<base>/.well-known/werewolf-registry.json) points to it with `index`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "namespace",
+    "updated",
+    "entries"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "namespace": {
+      "description": "The registry namespace, the same as in its registry description.",
+      "type": "string",
+      "pattern": "^@[a-z0-9][a-z0-9._-]*$"
+    },
+    "updated": {
+      "description": "When the index was last built (ISO 8601).",
+      "type": "string",
+      "minLength": 1
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "line": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "https": {
+      "type": "string",
+      "pattern": "^https://",
+      "maxLength": 2048
+    },
+    "shell": {
+      "enum": [
+        "sidebar",
+        "topbar",
+        "focus",
+        "steps",
+        "marketing"
+      ]
+    },
+    "recipe": {
+      "description": "Summary of the screen recipe (components/screen-recipe.schema.json): the shell a screen uses or the shells a block fits, the optional layout and the named regions with their free components.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "regions"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "shell"
+          ],
+          "properties": {
+            "shell": {
+              "$ref": "#/$defs/shell"
+            }
+          }
+        },
+        {
+          "required": [
+            "shells"
+          ],
+          "properties": {
+            "shells": {
+              "$ref": "#/$defs/recipe/properties/shells"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "shell": {
+          "$ref": "#/$defs/shell"
+        },
+        "shells": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/shell"
+          }
+        },
+        "layout": {
+          "enum": [
+            "split",
+            "state"
+          ]
+        },
+        "regions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "region",
+              "components"
+            ],
+            "properties": {
+              "region": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "components": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind",
+        "title",
+        "summary",
+        "useWhen",
+        "item",
+        "usage",
+        "needs",
+        "access"
+      ],
+      "properties": {
+        "name": {
+          "description": "Entry id, unique in the index.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$",
+          "maxLength": 64
+        },
+        "kind": {
+          "description": "screen: a page or a section of one. effect: a decorative layer. motion: a moving piece.",
+          "enum": [
+            "screen",
+            "effect",
+            "motion"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "useWhen": {
+          "description": "Intents written the way a user asks. MCP search matches on these.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "avoidWhen": {
+          "description": "Intents that look close but need something else.",
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "item": {
+          "description": "The registry item that installs this entry: npx werewolf-ui add <namespace>/<item>.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "preview": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "image": {
+              "$ref": "#/$defs/https"
+            },
+            "video": {
+              "$ref": "#/$defs/https"
+            }
+          }
+        },
+        "usage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "api",
+            "example"
+          ],
+          "properties": {
+            "api": {
+              "description": "One line that names how to apply it, such as an attribute, a component or a hook call.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "example": {
+              "description": "A short code example.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          }
+        },
+        "needs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "client",
+            "npm"
+          ],
+          "properties": {
+            "client": {
+              "description": "True when it needs a client component.",
+              "type": "boolean"
+            },
+            "npm": {
+              "description": "npm packages it pulls.",
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 214
+              }
+            }
+          }
+        },
+        "access": {
+          "description": "key: installing needs a key. open: installs without one.",
+          "enum": [
+            "key",
+            "open"
+          ]
+        },
+        "guide": {
+          "description": "The human guide.",
+          "$ref": "#/$defs/https"
+        },
+        "recipe": {
+          "$ref": "#/$defs/recipe"
+        },
+        "appliesTo": {
+          "description": "How an agent applies an effect or motion piece.",
+          "enum": [
+            "attribute",
+            "wrapper",
+            "hook",
+            "component"
+          ]
+        },
+        "reducedMotion": {
+          "description": "What shows instead under reduced motion.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "forcedColors": {
+          "description": "What happens in forced colors mode.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "screen"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "recipe"
+            ],
+            "properties": {
+              "recipe": {
+                "$ref": "#/$defs/recipe"
+              },
+              "appliesTo": false,
+              "reducedMotion": false,
+              "forcedColors": false
+            }
+          },
+          "else": {
+            "required": [
+              "appliesTo",
+              "reducedMotion"
+            ],
+            "properties": {
+              "appliesTo": {
+                "$ref": "#/$defs/entry/properties/appliesTo"
+              },
+              "reducedMotion": {
+                "$ref": "#/$defs/entry/properties/reducedMotion"
+              },
+              "recipe": false
+            }
+          }
+        }
+      ]
+    }
+  }
+}
