@@ -116,3 +116,29 @@ export function normalizeIndex(data, { namespace, registry, index }) {
   }
   return { namespace, entries, dropped };
 }
+
+/** A short fingerprint of the remote set, so a cursor goes stale when the remote entries change. */
+export function remoteFingerprint(entries) {
+  let hash = 0;
+  for (const char of entries.map(entry => entry.name).join('\n')) hash = (Math.imul(hash, 31) + char.codePointAt(0)) | 0;
+  return `${entries.length}:${(hash >>> 0).toString(36)}`;
+}
+
+/** The compact record list_components returns for a remote entry. */
+export function remoteListRecord({ name, namespace, kind, title, summary, item, access, useWhen, source }) {
+  return { name, namespace, kind, title, summary, item, access, useWhen, source };
+}
+
+/**
+ * Remote entries for one search: every query word must appear in the name, title, summary or a useWhen line.
+ * Scores follow the catalog: 3 for the exact entry name, 2 when the name contains the query, 1 otherwise.
+ */
+export function remoteSearchRecords(entries, { normalized, terms, kind }) {
+  return entries.filter(entry => (kind === 'all' || kind === entry.kind)
+    && terms.every(term => [entry.name, entry.title, entry.summary, ...entry.useWhen].join('\n').toLowerCase().includes(term)))
+    .map(({ name, namespace, kind: entryKind, title, summary, item, access, source }) => {
+      const short = name.slice(namespace.length + 1);
+      return { kind: entryKind, name, namespace, title, description: summary, item, access, source,
+        score: short === normalized || name === normalized ? 3 : name.includes(normalized) ? 2 : 1 };
+    });
+}

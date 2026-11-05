@@ -1,5 +1,6 @@
 import { WerewolfError } from './errors.mjs';
 import { dependencyCounts } from './dependency-count.mjs';
+import { REMOTE_KINDS, remoteFingerprint, remoteListRecord, remoteSearchRecords } from './registry-index.mjs';
 
 function page(records, { cursor, limit = 10, ...filters }, dataVersion) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
@@ -56,6 +57,10 @@ function ruleDocuments(markdown) {
 }
 
 const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
+const SEARCH_KINDS = ['all', 'component', 'token', 'rule', ...REMOTE_KINDS];
+// Remote entries (cleaned by registry-index.mjs) join a page only when there are some, so results without them
+// and their cursors stay exactly as before.
+const remoteFilter = remote => remote.length ? { remote: remoteFingerprint(remote) } : {};
 
 export function createCatalog(manifest) {
   const byName = new Map(manifest.items.map(item => [item.name, item]));
@@ -94,14 +99,16 @@ export function createCatalog(manifest) {
       const items = [...visited].map(name => byName.get(name));
       return structuredClone({ items, componentNames: items.filter(item => item.type === 'registry:ui').map(item => item.name) });
     },
-    listComponents({ category, status, cursor, limit } = {}) {
+    listComponents({ category, status, cursor, limit, remote = [] } = {}) {
       if ((category !== undefined && (typeof category !== 'string' || !category.trim())) ||
           (status !== undefined && !['draft', 'stable', 'deprecated'].includes(status))) {
         throw new WerewolfError('WW_ARGUMENT', 'category must be a non-empty string and status must be draft, stable or deprecated.', { exitCode: 2 });
       }
       const matches = components.filter(item =>
         (category === undefined || item.categories.includes(category)) && (status === undefined || item.status === status));
-      return page(matches.map(({ files, ...record }) => record), { operation: 'list', category, status, cursor, limit }, manifest.dataVersion);
+      const remoteRecords = status === undefined ? remote.filter(entry => category === undefined || entry.kind === category).map(remoteListRecord) : [];
+      return page([...matches.map(({ files, ...record }) => record), ...remoteRecords],
+        { operation: 'list', category, status, ...remoteFilter(remote), cursor, limit }, manifest.dataVersion);
     },
     getComponent({ name }) {
       const component = componentByName.get(name);
@@ -119,8 +126,8 @@ export function createCatalog(manifest) {
       if (byName.get(name)?.type !== 'registry:ui') throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name}.`, { exitCode: 2 });
       return `${manifest.siteUrl}/components/${name}`;
     },
-    search({ query, kind = 'all', cursor, limit } = {}) {
-      if (typeof query !== 'string' || !query.trim() || query.length > 500 || !['all', 'component', 'token', 'rule'].includes(kind)) {
+    search({ query, kind = 'all', cursor, limit, remote = [] } = {}) {
+      if (typeof query !== 'string' || !query.trim() || query.length > 500 || !SEARCH_KINDS.includes(kind)) {
         throw new WerewolfError('WW_ARGUMENT', 'Search needs a non-empty query of at most 500 characters and a valid kind.', { exitCode: 2 });
       }
       const normalized = query.trim().toLowerCase();
@@ -132,8 +139,9 @@ export function createCatalog(manifest) {
           ...(document.kind === 'component' && { dependencyCount: componentByName.get(document.name).dependencyCount }),
           score: document.name === normalized ? 3 : document.name.includes(normalized) ? 2 : 1,
         }))
+        .concat(remoteSearchRecords(remote, { normalized, terms, kind }))
         .sort((a, b) => b.score - a.score || compare(a.kind, b.kind) || compare(a.name, b.name));
-      return page(matches, { operation: 'search', query: normalized, kind, cursor, limit }, manifest.dataVersion);
+      return page(matches, { operation: 'search', query: normalized, kind, ...remoteFilter(remote), cursor, limit }, manifest.dataVersion);
     },
   };
 }
