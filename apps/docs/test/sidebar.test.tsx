@@ -74,6 +74,7 @@ describe("docs sidebar", () => {
     expect(nav[0].items.map((i) => i.href)).toEqual(["/docs/introduction", "/docs/installation", "/docs/migration", "/docs/design-skill"])
     expect(nav[1].items.map((i) => i.href)).toEqual([
       "/docs/usage",
+      "/docs/screen-patterns",
       "/docs/theming",
       "/docs/agents",
       "/docs/accessibility",

@@ -429,22 +429,24 @@ Kính là một class cho mỗi mức: `material-thin` cho các thanh (header, t
 
 ## Bố cục
 
-### 22. Nội dung app nằm trong một surface inset
+### 22. Nội dung app nằm trong một panel inset
 
-Một màn app có Sidebar đặt Sidebar trên nền canvas của trang và đặt nội dung trang trong một surface bên cạnh, để nội dung đọc như một tấm và điều hướng lùi lại phía sau. `<Sidebar inset>` bỏ nền và cạnh của Sidebar; `<SidebarInset>` là surface: một `main` có bán kính page, có viền, cách mép canvas 8px và đệm 32px (`p-2xl`), tràn viền với `p-lg` dưới md.
+Một màn app có Sidebar đặt Sidebar trên canvas sunken và đặt nội dung trang trong một panel bên cạnh, để nội dung đọc như một tấm và điều hướng lùi lại phía sau. `<Sidebar inset>` lấy nền sunken và bỏ cạnh của Sidebar; `<SidebarInset>` là panel: một `main` nền page, có bán kính page, có viền, cách mép canvas 8px và đệm 32px (`p-2xl`), tràn viền với `p-lg` dưới md.
 
-- SidebarInset giữ đệm của trang. Đừng đệm nội dung lần nữa và đừng bọc cả trang bằng một Card: nó đã là surface.
+- SidebarInset giữ đệm của trang. Đừng đệm nội dung lần nữa và đừng bọc cả trang bằng một Card: nó đã là panel.
 - Tách các section bên trong bằng `gap-2xl`, bằng đúng đệm của nó.
-- Card trên đó giữ `border border-border` và không có bóng. Các metric liên quan dùng chung một khung có viền, chia bằng `border-s` hoặc `border-t`, không phải một hàng Card nhỏ.
+- Card trên đó giữ nền surface, `border border-border` và không có bóng. Các metric liên quan dùng chung một khung có viền, chia bằng `border-s` hoặc `border-t`, không phải một hàng Card nhỏ. Dưới md, khung bốn metric thành lưới 2 x 2 trong cùng khung (`grid-cols-2 md:grid-cols-4`); ba hoặc năm metric xếp một cột, chia bằng `border-t`.
+- Mở một record trong Sheet bên phải khi người dùng xem nhanh rồi quay lại danh sách; cho nó một trang riêng khi có Tabs hoặc lịch sử, cần link để chia sẻ, hoặc người dùng ở lại lâu.
+- App có điều hướng là một hàng phẳng, không có nhóm hay mục con, dùng layout topbar thay thế (DESIGN.md 9.8): một header dính có `border-b` và nội dung nằm thẳng trên trang, không có panel inset.
 
 ```tsx
 // Do
 <SidebarProvider>
-  <div className="flex h-dvh bg-background-page">
+  <div className="flex h-dvh bg-background-sunken">
     <Sidebar inset>...</Sidebar>
     <SidebarInset className="gap-2xl">
       <h1 className="text-heading-2">Overview</h1>
-      <section className="grid grid-cols-3 rounded-container border border-border">...</section>
+      <section className="grid grid-cols-2 rounded-container border border-border md:grid-cols-4">...</section>
     </SidebarInset>
   </div>
 </SidebarProvider>
@@ -507,6 +509,80 @@ Hai cạnh cách nhau 1 đến 3px trông như lỗi: một card dừng hụt c�
 <section className="flex flex-col gap-lg"><Card>...</Card><Table>...</Table></section>
 // Avoid: one block inset a hair from its neighbour
 <section className="flex flex-col gap-lg"><Card className="mx-0.5">...</Card><Table>...</Table></section>
+```
+
+## Màn hình
+
+### 27. Dialog có nhiều vùng đặt mỗi vùng trong một giếng sunken
+
+Dialog chứa bao nhiêu cũng được, tuỳ việc nó phục vụ. Khi nó có từ hai vùng tách biệt trở lên (một vùng xem trước và một danh sách, một bản tóm tắt và một form), mỗi vùng nằm trong một giếng: `bg-background-sunken` với `border border-border` và không có bóng, cách mép dialog 4px hoặc 8px, bán kính bằng bán kính dialog trừ khoảng hở đó (luật 10). Đừng đặt card raised hay surface trong dialog: không có lớp nào sáng hơn raised, nên ở dark mode một card nổi lên khỏi dialog không có chỗ để đi. Chữ ở header và footer thẳng mép với chữ trong các giếng (luật 26). Dialog chỉ có một vùng và AlertDialog giữ phẳng.
+
+```tsx
+// Do
+<DialogContent className="gap-xs p-xs">
+  <DialogHeader className="px-lg pt-lg">...</DialogHeader>
+  <div className="rounded-[max(calc(var(--radius-page)-var(--spacing-xs)),0px)] border border-border bg-background-sunken p-lg">...</div>
+  <div className="rounded-[max(calc(var(--radius-page)-var(--spacing-xs)),0px)] border border-border bg-background-sunken p-xs">...</div>
+  <DialogFooter className="px-lg pb-lg">...</DialogFooter>
+</DialogContent>
+// Avoid: light cards lifted off a gray dialog
+<DialogContent className="bg-background-sunken">
+  <Card>...</Card>
+  <Card>...</Card>
+</DialogContent>
+```
+
+### 28. Bảng trên phone hoặc cuộn ngang, hoặc thành hàng
+
+Dưới md, một bảng chọn một trong hai dạng, và màn hình nói rõ dạng nào. Bảng để so sánh giữa các cột (giá, số liệu, ma trận quyền) giữ nguyên cột, cuộn ngang trong khung của nó và ghim cột đầu bằng `sticky start-0` và `border-e border-border`. Danh sách record người dùng mở ra (khách hàng, đơn hàng, ticket) biến mỗi hàng thành hai dòng: tên và con số chính ở dòng đầu, chi tiết và Badge trạng thái ở dòng sau; các cột còn lại chuyển sang trang của record. Mỗi hàng cao ít nhất 44px. Bộ lọc thu về ô tìm kiếm và một nút Lọc mở Sheet dưới, phân trang giữ Trước, Sau và khoảng đang xem. Đừng thu nhỏ chữ để nhét vừa các cột.
+
+```tsx
+// Do: records become rows below md
+<Table className="hidden md:table">...</Table>
+<ul className="flex flex-col md:hidden">
+  <li className="flex min-h-11 flex-col justify-center gap-2xs border-b border-border py-sm">...</li>
+</ul>
+// Avoid: every column squeezed onto a phone
+<Table className="text-xs">...</Table>
+```
+
+### 29. Dưới md, lớp nổi đổi khung theo thứ nó chứa
+
+Dialog không giới hạn thứ nó chứa; trên phone, khung của nó đi theo nội dung. AlertDialog giữ là dialog ở giữa. Dialog vừa màn phone giữ là dialog, rộng hết màn trừ `spacing-lg` mỗi bên. Dialog phải cuộn trên phone (nhiều vùng, một bảng, một vùng xem trước) thành Sheet dưới, cao theo nội dung, `size="lg"` (tối đa ba phần tư màn) hoặc `size="full"`. Một lựa chọn ngắn (sắp xếp, chọn một) là Sheet dưới `size="sm"`. Form trong Sheet bên phải mở thành Sheet dưới với Button chính rộng hết; form cần link riêng là một trang có thanh hành động dính (`border-t`, cộng safe area dưới). Đổi khung ở md là đổi layout, giống Sidebar thành Sheet, nên vẫn giữ luật 16: kích thước component không bao giờ đổi ở breakpoint.
+
+```tsx
+// Do: a dialog that would scroll on a phone
+<Sheet open={open} onOpenChange={setOpen}>
+  <SheetContent side="bottom" size="lg">...</SheetContent>
+</Sheet>
+// Avoid: a wide dialog squeezed onto a phone
+<DialogContent size="xl">...a table and a preview...</DialogContent>
+```
+
+### 30. Ẩn thứ một vai trò không bao giờ dùng được, giải thích thứ chưa dùng được
+
+Ẩn một control, cùng mục điều hướng của nó, khi vai trò của người dùng sẽ không bao giờ được dùng nó. Giữ nó hiện và disabled khi họ có thể có quyền (xin admin, đổi gói) hoặc khi vị trí của nó giúp hiểu màn hình, và nói lý do: bằng chữ phụ, hoặc bằng Tooltip trên một wrapper nhận được focus, vì button disabled không nhận focus nên Tooltip của chính nó không bao giờ mở được bằng bàn phím. Một giá trị người dùng đọc được nhưng không sửa được hiện như chữ (Metadata), không phải một Input disabled. Cả trang họ không mở được là một EmptyState nói ai có thể cấp quyền.
+
+```tsx
+// Do
+<Tooltip content="Only admins can export">
+  <span tabIndex={0} className="inline-flex"><Button disabled>Export</Button></span>
+</Tooltip>
+// Avoid: disabled with no reason, or a disabled field that is only there to be read
+<Button disabled>Export</Button>
+<Input disabled value="Northwind" />
+```
+
+### 31. Chỉ cắt chữ ở chỗ có bề ngang cố định
+
+Chỉ cắt chữ về một dòng ở chỗ có bề ngang cố định: ô bảng, hàng danh sách, item Sidebar, tab. Luôn để lại cách đọc đủ chữ (trang của record, một Tooltip, `title`). Heading, nội dung, lỗi và toast xuống dòng, không bao giờ bị cắt. Nhãn Button và Badge giữ một dòng: viết nhãn ngắn hơn thay vì cắt. Định dạng số và ngày theo ngôn ngữ của trang bằng `Intl` (12.480 ở tiếng Việt, 12,480 ở tiếng Anh) và đặt chúng ở mono với `tabular-nums`. Kiểm tra mọi màn với chuỗi tiếng Việt dài, có dấu, ở cỡ heading.
+
+```tsx
+// Do
+<TableCell className="max-w-60 truncate" title={name}>{name}</TableCell>
+<h2 className="text-heading-2">{title}</h2>
+// Avoid
+<h2 className="truncate text-heading-2">{title}</h2>
 ```
 
 ## Trước khi trả UI

@@ -3,6 +3,7 @@ import Link from "next/link"
 import { IconSettings, IconHome, IconHomeFilled } from "@tabler/icons-react"
 import { CodeBlock } from "@/components/code-block"
 import { RulePair } from "@/components/rule-pairs"
+import { ScreenPair } from "@/components/screen-pairs"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Token } from "@/registry/werewolf/ui/token"
@@ -135,6 +136,14 @@ function Demo({ id, text }: { id: DemoId; text: string }) {
     case "rule-metrics":
     case "rule-ring":
       return <RulePair id={id} text={text} />
+    case "screen-shell":
+    case "screen-topbar":
+    case "screen-table-phone":
+    case "screen-metrics-phone":
+    case "screen-overlay-phone":
+    case "screen-permissions":
+    case "screen-text":
+      return <ScreenPair id={id} text={text} />
     case "typefaces":
       return (
         <div className={panelClassName}>

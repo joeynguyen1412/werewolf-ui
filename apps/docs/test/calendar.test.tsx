@@ -241,6 +241,9 @@ describe("Calendar range mode", () => {
   let root: Root
 
   beforeEach(() => {
+    // The grid shows November 2026. Pin today outside it, so no day in the fixture gets the "Today" prefix.
+    vi.useFakeTimers({ toFake: ["Date"] })
+    vi.setSystemTime(new Date(2026, 0, 15))
     container = document.createElement("div")
     document.body.append(container)
     root = createRoot(container)
@@ -249,6 +252,7 @@ describe("Calendar range mode", () => {
   afterEach(async () => {
     await act(async () => root.unmount())
     container.remove()
+    vi.useRealTimers()
   })
 
   const cell = (iso: string) => container.querySelector(`td[data-day="${iso}"]`) as HTMLElement

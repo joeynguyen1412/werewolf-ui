@@ -108,6 +108,7 @@ export const LLMS_DOCS = [
   "/docs/migration",
   "/docs/design-skill",
   "/docs/usage",
+  "/docs/screen-patterns",
   "/docs/theming",
   "/docs/agents",
   "/docs/accessibility",

@@ -78,6 +78,7 @@ export function navFor(lang: Lang, dict: Dictionary, area: "docs" | "components"
       label: dict.nav.guides,
       items: [
         item(dict.nav.usage, docsPath("usage")),
+        item(dict.nav.screenPatterns, docsPath("screen-patterns")),
         item(dict.nav.theming, docsPath("theming")),
         item(dict.nav.agents, docsPath("agents")),
         item(dict.nav.accessibility, docsPath("accessibility")),

@@ -24,13 +24,14 @@ const sidebarClassName = [
   "motion-safe:transition-[width] duration-medium ease-standard md:flex",
 ].join(" ")
 
-// Inset chrome: the column sits on the page canvas and its edge border turns transparent, so the width math holds.
-const sidebarInsetClassName = "border-transparent bg-background-page [--ring-offset-color:var(--color-background-page)]"
+// Inset chrome: the column sits on the sunken canvas and its edge border turns transparent, so the width math holds.
+const sidebarInsetClassName = "border-transparent bg-background-sunken [--ring-offset-color:var(--color-background-sunken)]"
 
-// The page content beside an inset Sidebar: one surface with the page radius, 8px from the canvas edges, padded
-// spacing-2xl. Below md the Sidebar is a Sheet, so the surface runs full bleed and keeps the bottom safe area.
+// The page content beside an inset Sidebar: one page-filled panel with the page radius, 8px from the canvas edges,
+// padded spacing-2xl. Cards inside keep their surface fill and border. Below md the Sidebar is a Sheet, so the panel
+// runs full bleed and keeps the bottom safe area.
 const sidebarInsetContentClassName = [
-  "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-background-surface font-sans text-text-primary [--ring-offset-color:var(--color-background-surface)]",
+  "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-background-page font-sans text-text-primary [--ring-offset-color:var(--color-background-page)]",
   "p-lg pb-[calc(var(--spacing-lg)+var(--spacing-safe-bottom))]",
   "md:m-sm md:rounded-page md:border md:border-border md:p-2xl",
 ].join(" ")
@@ -198,7 +199,7 @@ function SidebarProvider({
 type SidebarProps = React.ComponentProps<"aside"> & {
   /** panel keeps a compact mobile rail with an internal toggle in SidebarBrand. */
   variant?: "default" | "panel"
-  /** Sits on the page canvas with no visible edge, beside a SidebarInset that holds the page content. */
+  /** Sits on the sunken canvas with no visible edge, beside a SidebarInset that holds the page content. */
   inset?: boolean
   /** Names the Sheet below md. Without a SidebarBrand it also shows beside the Sheet's close button. */
   sheetTitle?: string

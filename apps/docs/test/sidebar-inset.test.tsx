@@ -34,13 +34,13 @@ function asideClasses(html: string) {
 }
 
 describe("Sidebar inset", () => {
-  test("an inset Sidebar sits on the page fill with a transparent edge", () => {
+  test("an inset Sidebar sits on the sunken canvas with a transparent edge", () => {
     const html = App({ inset: true });
     const classes = asideClasses(html);
-    expect(classes).toContain("bg-background-page");
+    expect(classes).toContain("bg-background-sunken");
     expect(classes).toContain("border-transparent");
     expect(classes).toContain(
-      "[--ring-offset-color:var(--color-background-page)]",
+      "[--ring-offset-color:var(--color-background-sunken)]",
     );
     expect(classes).not.toContain("bg-background-surface");
     expect(classes).not.toContain("border-border");
@@ -90,9 +90,16 @@ describe("Sidebar inset", () => {
       expect(classes).toContain(c);
   });
 
-  test("the inset chrome adds no fill besides the page", () => {
+  test("the inset chrome adds no fill besides the sunken canvas", () => {
     expect(
       sidebarInsetClassName.split(" ").filter((c) => c.startsWith("bg-")),
-    ).toEqual(["bg-background-page"]);
+    ).toEqual(["bg-background-sunken"]);
+  });
+
+  test("SidebarInset is a page-filled panel, so cards inside keep their surface fill", () => {
+    const classes = sidebarInsetContentClassName.split(" ");
+    expect(classes).toContain("bg-background-page");
+    expect(classes).toContain("[--ring-offset-color:var(--color-background-page)]");
+    expect(classes).not.toContain("bg-background-surface");
   });
 });

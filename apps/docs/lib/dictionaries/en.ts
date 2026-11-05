@@ -115,6 +115,7 @@ export const en = {
     designSkill: "Design skill",
     guides: "Guides",
     usage: "Using components",
+    screenPatterns: "Screen patterns",
     theming: "Theming",
     agents: "AI agents and MCP",
     accessibility: "Accessibility",
