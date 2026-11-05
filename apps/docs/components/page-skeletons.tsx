@@ -7,7 +7,7 @@ import { Skeleton } from "@/registry/werewolf/ui/skeleton"
 function OnThisPageSkeleton() {
   // On this page: the label and a list of section links, from xl up, as in OnThisPage.
   return (
-    <div className="hidden w-56 shrink-0 self-start xl:block">
+    <div className="-ml-lg hidden w-[calc(14rem+var(--spacing-lg))] shrink-0 self-start pl-lg xl:block">
       <div className="flex flex-col gap-sm">
         <Skeleton className="w-24 text-xs" />
         <Skeleton lines={6} className="text-sm" />
