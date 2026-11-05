@@ -213,6 +213,7 @@ describe("routes", () => {
     const { default: config } = await import("../next.config.mjs")
     const rules = await config.rewrites!()
     expect(rules).toEqual([
+      { source: "/.well-known/werewolf-registry.json", destination: "/api/registry-description" },
       { source: "/vi/:path+.md", destination: "/md/vi/:path+" },
       { source: "/:path+.md", destination: "/md/en/:path+" },
     ])
