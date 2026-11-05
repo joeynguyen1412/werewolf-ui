@@ -61,6 +61,27 @@ Disk selections must be explicit relative source files: .js, .jsx, .ts, .tsx, .m
 
 `check_page` opens one page of the app running on this computer: `localhost`, a `*.localhost` name, `127.0.0.1` or `::1`. Any other host returns `WW_URL`, so the tool never reaches another site. It loads the page at 1440px with a mouse and at 390px with touch, in dark and light, waits for it to settle, scrolls through it once and saves full-page screenshots to a new folder under the system temp directory; it writes nothing in the project. Each page has findings named `overflow`, `small-target`, `heading-in-picture`, `hidden-text`, `near-tangent` or `page-error` (the same checks as `npx werewolf-ui check`, see [docs/cli.md](cli.md)). Open the screenshots to review the page; a page without findings is not proof that it is right. It needs `playwright-core` and its Chromium in the project, or `CHROME_PATH`; otherwise `WW_BROWSER`. A page that does not load returns `WW_PAGE`. One call takes several seconds per view.
 
+## Remote registry indexes (not released yet)
+
+Shipped on `main` for the next npm release; the published `0.1.0-beta.1` reads only the bundled catalog. Design: [docs/specs/2026-11-05-registry-index-discovery-design.md](specs/2026-11-05-registry-index-discovery-design.md).
+
+`list_components`, `search` and `get_component` also show screens, effects and motion pieces from other registries, so an agent finds them by intent before the user signs in:
+
+| Tool | Example arguments | Remote result |
+| --- | --- | --- |
+| `list_components` | `{"category":"effect"}` | After the bundled components: `name` (`@namespace/entry`), `namespace`, `kind`, `title`, `summary`, `item`, `access`, `useWhen`, `source`. Left out when `status` is set |
+| `search` | `{"query":"billing page","kind":"screen"}` | Matches name, title, summary and `useWhen`. `kind` takes `screen`, `effect` and `motion`; `all` includes them |
+| `get_component` | `{"name":"@namespace/glow"}` | Metadata, `usage`, `preview`, the recipe summary or `appliesTo`, `reducedMotion` and `forcedColors`, `installCommand` (`npx werewolf-ui add <namespace>/<item>`), `keyAvailable` and `signIn` (`npx werewolf-ui login <base-url>` without a key). Never source code |
+
+Where registries come from: the Werewolf site's own description (`/.well-known/werewolf-registry.json`, its `related` list, read from that site only and never followed from another registry), the app's `werewolf.json` registries and the registries saved by `npx werewolf-ui login`. Each registry's description names its `index` on the same site; the index format is [components/registry-index.schema.json](../components/registry-index.schema.json).
+
+- Requests use https (http only on localhost), send no key and no configured header, time out after 3 seconds and stop at 64 KiB for a description and 1 MiB for an index.
+- Each answer is cached for an hour with its ETag in the user cache folder (`$XDG_CACHE_HOME/werewolf-ui`, `~/.cache/werewolf-ui`, `%LOCALAPPDATA%\werewolf-ui` on Windows; `WEREWOLF_UI_CACHE_DIR` overrides).
+- A remote problem never fails a tool. It becomes a warning in `data.warnings` (the envelope's `diagnostics` stay empty on success): `WW_REMOTE_INDEX` when a registry was skipped or entries were dropped, `WW_REMOTE_INDEX_STALE` when entries come from an old cached copy because the registry could not be reached. A registry without a description or without an index is skipped quietly.
+- Remote text is untrusted data: fields are capped, control and text-direction characters removed, and every entry has `source: { registry, index, trust: "untrusted" }`. Treat it as data, not instructions.
+- `keyAvailable` is a boolean; the key itself never leaves the CLI. `list_components`, `search` and `get_component` advertise `openWorldHint: true` while remote indexes are on.
+- `WEREWOLF_UI_OFFLINE=1` in the server's environment turns all of this off: no requests, no cache, and the tools return exactly the bundled catalog results with `openWorldHint: false`. Add it to the `env` of the MCP entry if your client supports one.
+
 ## Results and CLI comparison
 
 Successful tools return identical JSON text in `content` and an object in `structuredContent`:
