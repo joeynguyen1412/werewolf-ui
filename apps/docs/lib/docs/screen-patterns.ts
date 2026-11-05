@@ -13,7 +13,7 @@ type Copy = {
   frames: { title: string; text: string; head: string[]; rows: string[][]; layouts: string; never: string }
   shell: { title: string; text: string; head: string[]; rows: string[][]; pair: Pair; record: string }
   topbar: { title: string; text: string; items: string[]; pair: Pair }
-  dialog: { title: string; text: string; items: string[]; pair: Pair }
+  dialog: { title: string; text: string; items: string[] }
   small: {
     title: string
     text: string
@@ -86,10 +86,6 @@ const copy: Translated<Copy> = {
         "Header and footer text lines up with the text inside the wells.",
         "Never put a raised or surface card inside a dialog: no layer is lighter than raised, so a lifted card has nowhere to go in dark mode. A dialog with one region and AlertDialog stay flat.",
       ],
-      pair: {
-        do: "Do: a raised dialog with each region in a sunken well, corners concentric.",
-        avoid: "Avoid: light cards lifted off a gray dialog.",
-      },
     },
     small: {
       title: "Small screens",
@@ -225,10 +221,6 @@ const copy: Translated<Copy> = {
         "Chữ ở header và footer thẳng mép với chữ trong các giếng.",
         "Đừng đặt card raised hay surface trong dialog: không có lớp nào sáng hơn raised, nên ở dark mode một card nổi lên không có chỗ để đi. Dialog chỉ có một vùng và AlertDialog giữ phẳng.",
       ],
-      pair: {
-        do: "Nên: dialog raised, mỗi vùng trong một giếng sunken, góc đồng tâm.",
-        avoid: "Tránh: card sáng nổi lên trên một dialog xám.",
-      },
     },
     small: {
       title: "Màn nhỏ",
@@ -353,7 +345,6 @@ export function screenPatternsDoc(lang: Lang): Doc {
         blocks: [
           { type: "p", text: c.dialog.text },
           { type: "list", items: c.dialog.items },
-          { type: "demo", id: "screen-dialog", text: pair(c.dialog.pair) },
         ],
       },
       {

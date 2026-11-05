@@ -11,7 +11,6 @@ import { Input } from "@/registry/werewolf/ui/input"
 export type ScreenPairId =
   | "screen-shell"
   | "screen-topbar"
-  | "screen-dialog"
   | "screen-table-phone"
   | "screen-metrics-phone"
   | "screen-overlay-phone"
@@ -24,7 +23,7 @@ const description = "text-sm text-text-secondary"
 const small = "text-xs text-text-secondary"
 const figure = "font-mono text-sm tabular-nums text-text-primary"
 
-// A well inside a dialog: 4px in from the dialog edge, so its radius is the dialog radius minus 4px (rule 27).
+// A sunken well inside a sheet or dialog: 4px in from its edge, so its radius is the page radius minus 4px (rule 27).
 const well = "rounded-[max(calc(var(--radius-page)-var(--spacing-xs)),0px)] border border-border bg-background-sunken"
 
 // A phone-sized frame for the small screen pictures.
@@ -124,62 +123,6 @@ function Topbar({ good }: { good: boolean }) {
         <p className={title}>Overview</p>
         <MetricFrame />
       </div>
-    </div>
-  )
-}
-
-function DialogPicture({ good }: { good: boolean }) {
-  const usage = (
-    <div className="flex flex-col gap-xs">
-      <p className="text-xs text-text-secondary">Used</p>
-      <p className={figure}>186 GB of 500 GB</p>
-    </div>
-  )
-  const rows = (
-    <div className="flex flex-col">
-      {["Uploads", "Backups", "Logs"].map((name, i) => (
-        <div key={name} className={cn("flex items-center justify-between gap-sm rounded-item px-md py-xs", i === 1 && "bg-background-raised")}>
-          <p className="text-sm text-text-primary">{name}</p>
-          <Badge size="sm" variant={i === 2 ? "warning" : "success"}>
-            {i === 2 ? "Almost full" : "Healthy"}
-          </Badge>
-        </div>
-      ))}
-    </div>
-  )
-  const header = (
-    <div className="flex flex-col gap-2xs">
-      <p className={title}>Project storage</p>
-      <p className={small}>Space used by each region</p>
-    </div>
-  )
-  const footer = (
-    <div className="flex justify-end gap-sm">
-      <Button size="sm" variant="secondary">
-        Close
-      </Button>
-      <Button size="sm">Add region</Button>
-    </div>
-  )
-  if (good)
-    return (
-      <div className="flex flex-col gap-xs rounded-page bg-background-raised p-xs shadow-med ring-1 ring-border">
-        <div className="px-md pt-md">{header}</div>
-        <div className={cn(well, "p-md")}>{usage}</div>
-        <div className={cn(well, "p-xs")}>{rows}</div>
-        <div className="px-md pb-md">{footer}</div>
-      </div>
-    )
-  return (
-    <div className="flex flex-col gap-sm rounded-page bg-background-sunken p-sm shadow-med ring-1 ring-border">
-      <div className="px-sm pt-sm">{header}</div>
-      <Card size="sm" className="shadow-low">
-        <CardContent>{usage}</CardContent>
-      </Card>
-      <Card size="sm" className="shadow-low">
-        <CardContent className="p-xs">{rows}</CardContent>
-      </Card>
-      <div className="px-sm pb-sm">{footer}</div>
     </div>
   )
 }
@@ -354,7 +297,6 @@ function LongText({ good }: { good: boolean }) {
 const PAIRS: Record<ScreenPairId, (props: { good: boolean }) => React.ReactNode> = {
   "screen-shell": Shell,
   "screen-topbar": Topbar,
-  "screen-dialog": DialogPicture,
   "screen-table-phone": TablePhone,
   "screen-metrics-phone": MetricsPhone,
   "screen-overlay-phone": OverlayPhone,

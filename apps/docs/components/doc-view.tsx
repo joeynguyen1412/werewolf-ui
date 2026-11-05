@@ -138,7 +138,6 @@ function Demo({ id, text }: { id: DemoId; text: string }) {
       return <RulePair id={id} text={text} />
     case "screen-shell":
     case "screen-topbar":
-    case "screen-dialog":
     case "screen-table-phone":
     case "screen-metrics-phone":
     case "screen-overlay-phone":
