@@ -1,4 +1,9 @@
 import { validatedHandler } from '../result.mjs';
+import { WerewolfError } from '../../../core/src/errors.mjs';
+import { loadRemote, withWarnings } from '../remote-entries.mjs';
+
+// @<namespace>/<entry> names a remote index entry; the built-in namespace stays with the bundled catalog.
+const REMOTE_NAME = /^(@[a-z0-9][a-z0-9._-]*)\/(.+)$/;
 
 function destinations(files) {
   return files.map(file => ({ sourcePath: file.path, target: file.target ?? file.path
@@ -6,8 +11,27 @@ function destinations(files) {
     .replace(/^registry\/werewolf\/(lib|hooks)\//, '$1/') }));
 }
 
-export function getComponent(core) {
-  return validatedHandler('get_component', core, async args => {
+/** Metadata, usage and how to install a remote entry. The source arrives only through npx werewolf-ui add, with a key. */
+async function remoteEntry(core, remote, name, signal) {
+  const unknown = suggestions => Object.assign(new WerewolfError('WW_COMPONENT', `Unknown component: ${name}.`, { exitCode: 2 }), { suggestions });
+  if (!remote) throw unknown([]);
+  const { entries, warnings } = await loadRemote(remote, signal);
+  const entry = entries.find(candidate => candidate.name === name);
+  if (!entry) {
+    const [, namespace, short] = REMOTE_NAME.exec(name);
+    const same = entries.filter(candidate => candidate.namespace === namespace);
+    const close = same.filter(candidate => { const other = candidate.name.slice(namespace.length + 1); return other.includes(short) || short.includes(other); });
+    throw unknown((close.length ? close : same).slice(0, 3).map(candidate => candidate.name));
+  }
+  const key = await remote.keyStatus(entry.namespace, entry.source.registry);
+  return withWarnings({ ...entry, installCommand: `npx werewolf-ui add ${entry.namespace}/${entry.item}`,
+    keyAvailable: key.keyAvailable, signIn: key.signIn, dataVersion: core.dataVersion }, warnings);
+}
+
+export function getComponent(core, remote) {
+  return validatedHandler('get_component', core, async (args, { signal } = {}) => {
+    const remoteName = REMOTE_NAME.exec(args.name);
+    if (remoteName && remoteName[1] !== '@werewolf') return remoteEntry(core, remote, args.name, signal);
     try {
       const component = await core.getComponent(args);
       return { ...component, installCommand: `npx werewolf-ui add ${args.name}`, destinations: destinations(component.files) };

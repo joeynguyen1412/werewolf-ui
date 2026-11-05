@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { Client } from '@modelcontextprotocol/client';
-import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotocol/client/stdio';
 
 const execute = promisify(execFile);
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -26,7 +26,7 @@ test('installed tarball serves six offline tools without consumer writes or exec
   await fs.writeFile(path.join(consumer, 'App.tsx'), source);
   await fs.writeFile(path.join(consumer, 'config.mjs'), 'throw new Error("config must never execute");');
   const before = await fs.readdir(consumer);
-  const transport = new StdioClientTransport({ command: process.execPath, args: [binary, 'mcp', '--json', '--yes'], cwd: consumer, stderr: 'pipe' });
+  const transport = new StdioClientTransport({ command: process.execPath, args: [binary, 'mcp', '--json', '--yes'], cwd: consumer, stderr: 'pipe', env: { ...getDefaultEnvironment(), WEREWOLF_UI_OFFLINE: '1' } });
   const client = new Client({ name: 'werewolf-packed-test', version: '1' });
   t.after(() => client.close());
   let stderr = '';

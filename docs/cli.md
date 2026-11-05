@@ -205,6 +205,8 @@ npx werewolf-ui mcp --cwd ./my-app
 
 Option: `--cwd` (any existing directory; init is optional). Starts a local stdio server with six read-only tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint` and `check_page` (`check_page` opens only pages on this computer). Client configuration, tool contracts and limits: [docs/mcp.md](mcp.md).
 
+Not released yet (next npm version): `list_components`, `search` and `get_component` also show screens, effects and motion pieces from remote registry indexes, without a key and without their source. The server reads the indexes of the registries in the app's `werewolf.json`, the ones you signed in to with `login`, and the related registries the Werewolf site lists. Requests send no key, time out after 3 seconds and are cached for an hour in the user cache folder (`$XDG_CACHE_HOME/werewolf-ui`, `~/.cache/werewolf-ui`, or `%LOCALAPPDATA%\werewolf-ui` on Windows; `WEREWOLF_UI_CACHE_DIR` overrides). Set `WEREWOLF_UI_OFFLINE=1` to turn remote indexes off. Problems are warnings (`WW_REMOTE_INDEX`, `WW_REMOTE_INDEX_STALE`), never a failed tool.
+
 ### check
 
 ```bash
@@ -332,6 +334,8 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_REGISTRY_OFFLINE` | 1 | The registry could not be reached or timed out. Nothing was written. |
 | `WW_REGISTRY_RESPONSE` | 1 | The registry answered with an error status, invalid JSON, an invalid or unsupported item, or a file target outside what an item may write. |
 | `WW_REGISTRY_UNKNOWN` | 2 | No registry is configured or saved for the namespace. |
+| `WW_REMOTE_INDEX` | MCP warning | MCP only, in `data.warnings` (not released yet): a remote registry description or index could not be read, had no usable copy in the cache, was on another site, or named another namespace, so its entries were skipped; or some of its entries were invalid and were dropped. The tool still succeeds with the bundled catalog. |
+| `WW_REMOTE_INDEX_STALE` | MCP warning | MCP only, in `data.warnings` (not released yet): a registry could not be reached, so its entries come from a cached copy older than an hour. |
 | `WW_RENDER` | 1 (check) | A render finding from `check`, or from the MCP `check_page` tool: `details.name` says which. A warning; `check` exits 1 when any fires. |
 | `WW_SEED` | 2 | The seed is malformed or a choice is out of range. |
 | `WW_SIZE` | lint error | A control height outside the element size tokens, or a per-breakpoint size. |
