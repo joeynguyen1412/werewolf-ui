@@ -88,3 +88,11 @@ test('reserved paths cover every agent file and never the Copilot repository-wid
   }
   assert.ok(!RESERVED_PATHS.includes('.github/copilot-instructions.md'));
 });
+
+test('agent rules and the design skill say to search MCP for an existing screen or effect before building one', async () => {
+  assert.match(managedInstructions(), /Before you build a page or an effect, call the MCP search tool with the intent/);
+  assert.match(managedInstructions(), /prefer an existing screen or effect/i);
+  const skill = await fs.readFile(new URL('../../../skills/werewolf-design/SKILL.md', import.meta.url), 'utf8');
+  const start = skill.slice(skill.indexOf('## Start from the closest example'), skill.indexOf('## Type'));
+  assert.match(start, /Before you build a page or an effect, call the MCP `search` tool with the intent/);
+});
