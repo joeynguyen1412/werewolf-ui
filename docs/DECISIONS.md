@@ -1098,7 +1098,7 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 
 - Domain: `werewolf-ui.dev`. It replaces the earlier candidate without the hyphen.
 - Free and Pro line: primitives are free under MIT (tokens, components, CLI, MCP server, lint, small agent primitives). Screens (whole pages and app templates) and large agent components are Pro, built in the private `werewolf-pro` repository and kept out of this one by the Pro guard. This decides the "What Pro v1 contains" item of 2026-10-16.
-- Price: Pro is a one-time purchase at $149 through Polar, with no subscription. It replaces the founder price band and the band after it from 2026-10-16. There is no founder price and no founder batch of 100 keys. The team license from $299 stays. The 30-day stop rule stays; its demand target is still open.
+- Price: Pro is a one-time purchase at $149 through Polar, with no subscription. It replaces the founder price band and the band after it from 2026-10-16. There is no founder price and no founder batch of 100 keys. The team license from $299 stays. The 30-day stop rule stays; its demand target is still open. The Solo price here is replaced by the 2026-11-05 entry.
 - Older price figures in the 2026-10-04 and 2026-10-16 entries are removed at Joey's request (2026-10-18), so this log shows only the current price. This is a deliberate exception to "do not rewrite past entries".
 - Waves ([component-backlog.md](component-backlog.md), Build waves): CodeBlock, Timeline and SortableList join the waves. Wave 4 becomes "Chat and agent" and takes the agent components: small agent primitives are free, large agent components are Pro; their names are not listed yet. CodeBlock and Timeline go to wave 4 (code output and the steps of an agent run), SortableList to wave 2 (dashboard lists, Checklist). Joey had no preference on which wave; this placement was chosen on 2026-10-18 and can move. The registry CodeBlock is a new item; the docs site's CodeBlock (`apps/docs/components/code-block.tsx`, #178) is docs only.
 - Still open: team seat count, update window, refund terms, Pro license terms, the 30-day demand target and the agent component list.
@@ -1844,3 +1844,9 @@ Joey: dark first is the niche choice, so user projects should not get it by defa
 - The glow is an SVG filter with a declared region, because a CSS drop-shadow on an SVG element only paints inside the element's box plus 10% and cropped the glow. The aside reserves a 16px gutter on its left (negative margin and equal padding) so its scroll box does not crop the glow either; the text keeps its position.
 - The rail is measured again whenever a link resizes (web font load, wrapped titles), not only on mount.
 - In light mode the default accent is near black, so the glow reads as a soft dark halo. Not changed here.
+
+## 2026-11-05: Pro Solo list price $99, early-bird $59 for 30 days (Joey)
+
+- Pro Solo list price is $99 one-time through Polar (was $149, decided 2026-10-17). Early-bird is $59 for the first 30 days from launch, then back to $99. The team license from $299 stays. This replaces the 2026-10-17 Solo $149 price and the 2026-11-01 early-bird 75% decision.
+- Joey changes prices in Polar himself. Docs and sales copy do not hardcode the live checkout price; Polar is the source of truth. This log records the decided figures; changing Polar needs no deploy.
+
