@@ -1859,4 +1859,4 @@ Design: [docs/specs/2026-11-05-registry-index-discovery-design.md](specs/2026-11
 - **Build now.** The discovery machinery is built now rather than after the pre-sale target is met, which changes the order in the split proposal ("only if the 30-day target is met").
 - The free site lists related registries from the `WEREWOLF_RELATED_REGISTRIES` environment variable; no registry URL is in code. MCP follows `related` only from the free site. `WEREWOLF_UI_OFFLINE=1` turns remote indexes off.
 - The Pro side (serving `index` in its description and building `/pro/r/index.json` from its recipes and an effect descriptor file) is separate work in `werewolf-pro`, described in the spec.
-
+- Answers to the open questions (Joey, same day): http on localhost stays allowed for index reads; a block is a `screen` entry with `shells`; the agent rule is a paragraph in the design skill, not rule 32; an offline warning on every catalog call and offline protocol tests are fine, because agents that build apps run online; the Pro side goes ahead.

@@ -178,12 +178,22 @@ sequenceDiagram
 
 This repository does not change `werewolf-pro`. To appear in discovery, the Pro library serves this contract:
 
-1. **Description.** `https://www.werewolf-ui.dev/pro/.well-known/werewolf-registry.json` (today a rewrite to `/pro/api/cli/registry`) adds `"index": "https://www.werewolf-ui.dev/pro/r/index.json"` (or any same-origin URL). Nothing else changes; `login` keeps working.
-2. **Index.** `/pro/r/index.json` is public: no key, no session, cacheable, with an `ETag`. It validates against `components/registry-index.schema.json` at the free version Pro pins, with `"namespace": "@werewolf-pro"` and `access: "key"` on every entry.
+1. **Description.** `https://www.werewolf-ui.dev/pro/.well-known/werewolf-registry.json` (today a rewrite to `/pro/api/cli/registry`) adds `"index": "<base>/registry-index.json"`. Not under `/pro/r/`: `app/r/[name]/route.ts` answers every `/pro/r/<file>.json` and asks for a key, so an index there would get 401. The description route returns 404 while accounts are off (`ACCOUNTS`); the index is only discoverable once it answers. Nothing else changes; `login` keeps working.
+2. **Index.** `/pro/registry-index.json` is public: no key, no session, cacheable, with an `ETag`. It validates against `components/registry-index.schema.json` at the free version Pro pins, with `"namespace": "@werewolf-pro"` and `access: "key"` on every entry.
 3. **Screens.** One `screen` entry per recipe in `blocks/recipes/*.recipe.json`, built from it: `name`, `title`, `useWhen`, `avoidWhen` (the intents only), `item` from the recipe's `registry`, `recipe` from `shell`/`shells`, `layout` and the region names with their components. `summary` and `usage.example` come from the Markdown guide. `guide` and `preview` point to the public library page and its screenshot. `needs` is computed from the registry.
 4. **Effects and motion.** One entry per piece, not per item: the `effects` item gives `effect` entries (aurora, mesh, dither, glass, beam, glow, shimmer, grain, spotlight, with `appliesTo: "attribute"` and `usage.api` such as `data-glow="strong"`); `motion` gives `motion` entries (count up, chart reveal, panel crossfade, thinking text, agent loader, streamed text, list reorder, content reveal, scroll reveal, marquee); `motion-spring` gives `motion` entries (presence list, swipe stack, glide highlight, swap text) with its npm package in `needs.npm`. Each states `reducedMotion` and `forcedColors` from its guide.
 5. **Build and CI.** A script writes the index from the recipes and a hand-kept effect descriptor file, so nothing is typed twice. Pro CI validates the index against the schema, checks that every `item` exists in `registry.json`, that every recipe has an entry, and that no entry has source code.
 6. **Free site.** The free docs project sets `WEREWOLF_RELATED_REGISTRIES=https://www.werewolf-ui.dev/pro` in its Vercel environment. That is the only place the free side names Pro.
+
+## Answers to the open questions (Joey, 2026-11-05)
+
+- Branch: `feat/registry-index-discovery`.
+- http on localhost stays allowed for index reads, the same rule as `add` and `login`.
+- A block is a `screen` entry whose recipe lists `shells`; there is no `block` kind.
+- The agent rule is a paragraph in "Start from the closest example", not a numbered rule.
+- A warning on every catalog call while offline with no cache is fine: agents that build apps run online.
+- The spawned protocol tests and the consumer gate run with `WEREWOLF_UI_OFFLINE=1`, for the same reason.
+- The Pro side goes ahead, described above.
 
 ## Not in scope
 
