@@ -2,16 +2,19 @@ import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { createServer } from './server.mjs';
 import { canonicalProjectRoot } from './project-files.mjs';
 import { protocolInput } from './protocol-input.mjs';
+import { createRemoteIndex } from './remote-index.mjs';
 
 const SHUTDOWN_MS = 2000;
 
+/** `remote` replaces the remote index loader (null turns it off); by default it is on unless WEREWOLF_UI_OFFLINE=1. */
 export async function startStdio({ core, projectRoot, stdin = process.stdin, stdout = process.stdout,
-  stderr = process.stderr, signals = process }) {
+  stderr = process.stderr, signals = process, env = process.env, remote }) {
   const root = await canonicalProjectRoot(projectRoot);
+  const loader = remote === undefined ? createRemoteIndex({ siteUrl: core.siteUrl, projectRoot: root, env }) : remote;
   // Keep SDK stdin open until EOF responses drain; its default EOF handler aborts them.
   const { input, complete } = protocolInput();
   const transport = new StdioServerTransport(input, stdout);
-  const server = createServer({ core, projectRoot: root });
+  const server = createServer({ core, projectRoot: root, remote: loader ?? undefined });
   const pending = new Set();
   let ended = false, closing = false, timer;
   let finish;

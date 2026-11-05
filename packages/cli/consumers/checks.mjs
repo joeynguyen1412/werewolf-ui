@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { Client } from '@modelcontextprotocol/client';
-import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotocol/client/stdio';
 import { repository } from './packed.mjs';
 
 async function success(app, args) {
@@ -77,7 +77,7 @@ export async function verifyMcp(app, version) {
   const seed = await app.read('tokens/seed.json');
   const css = await app.read('styles/werewolf.css');
   const source = await app.read('src/Bad.tsx');
-  const transport = new StdioClientTransport({ command: process.execPath, args: [app.binary, 'mcp', '--cwd', app.root], cwd: app.root, stderr: 'pipe' });
+  const transport = new StdioClientTransport({ command: process.execPath, args: [app.binary, 'mcp', '--cwd', app.root], cwd: app.root, stderr: 'pipe', env: { ...getDefaultEnvironment(), WEREWOLF_UI_OFFLINE: '1' } });
   const client = new Client({ name: 'werewolf-release-consumer', version: '1' });
   let stderr = '';
   transport.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-8192); });

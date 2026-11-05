@@ -107,3 +107,43 @@ test('list, search and get report the same dependency counts as the install clos
   assert.deepEqual(found.dependencyCount, listed.find(item => item.name === 'button').dependencyCount);
   assert.ok(core.search({ query: 'radius', kind: 'token' }).items.every(record => !('dependencyCount' in record)));
 });
+
+test('remote index entries follow the bundled components in list and search, and leave results unchanged when absent', async () => {
+  const { normalizeIndex } = await import('../src/registry-index.mjs');
+  const { remoteIndex, source } = await import('./fixtures/remote-index.mjs');
+  const core = await createCore({ dataUrl });
+  const remote = normalizeIndex(remoteIndex(), { namespace: '@acme', ...source }).entries;
+  const total = core.listComponents({ limit: 50 });
+  assert.deepEqual(core.listComponents({ limit: 50, remote: [] }), total);
+  assert.deepEqual(core.search({ query: 'button', remote: [] }), core.search({ query: 'button' }));
+
+  // Page through everything: bundled components first, then the remote records.
+  const all = [];
+  let cursor;
+  do {
+    const page = core.listComponents({ limit: 50, remote, ...(cursor && { cursor }) });
+    all.push(...page.items);
+    cursor = page.nextCursor;
+  } while (cursor);
+  const records = all.filter(item => item.namespace === '@acme');
+  assert.deepEqual(records.map(item => item.name), ['@acme/team-members', '@acme/glow', '@acme/count-up']);
+  assert.deepEqual(Object.keys(records[0]).sort(), ['access', 'item', 'kind', 'name', 'namespace', 'source', 'summary', 'title', 'useWhen']);
+  assert.equal(all.indexOf(records[0]), all.length - 3);
+
+  assert.deepEqual(core.listComponents({ category: 'effect', remote }).items.map(item => item.name), ['@acme/glow']);
+  assert.deepEqual(core.listComponents({ status: 'draft', limit: 50, remote }).items.filter(item => item.namespace), []);
+
+  const byIntent = core.search({ query: 'invite people', remote });
+  assert.deepEqual(byIntent.items.map(item => item.name), ['@acme/team-members']);
+  assert.deepEqual(byIntent.items[0], { kind: 'screen', name: '@acme/team-members', namespace: '@acme', title: 'Team members',
+    description: remote[0].summary, item: 'settings', access: 'key', source: remote[0].source, score: 1 });
+  assert.equal(core.search({ query: 'glow', remote }).items.find(item => item.name === '@acme/glow').score, 3);
+  assert.deepEqual(core.search({ query: 'soft pool', kind: 'effect', remote }).items.map(item => item.name), ['@acme/glow']);
+  assert.deepEqual(core.search({ query: 'dashboard', kind: 'motion', remote }).items.map(item => item.name), ['@acme/count-up']);
+  assert.deepEqual(core.search({ query: 'invite people', kind: 'component', remote }).items, []);
+  assert.throws(() => core.search({ query: 'x', kind: 'page' }), { code: 'WW_ARGUMENT' });
+
+  // A cursor goes stale when the remote set changes between pages.
+  const first = core.search({ query: 'a', limit: 1, remote });
+  assert.throws(() => core.search({ query: 'a', limit: 1, remote: remote.slice(1), cursor: first.nextCursor }), { code: 'WW_CURSOR' });
+});

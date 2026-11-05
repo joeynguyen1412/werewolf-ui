@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/client';
-import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotocol/client/stdio';
 
 const entry = fileURLToPath(new URL('../../cli/dist/cli.mjs', import.meta.url));
 const initialize = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'werewolf-test', version: '1' } } };
@@ -42,7 +42,7 @@ for (const flags of [[], ['--json', '--yes']]) {
 test('bundled CLI initializes SDK client, lists six tools and executes them successfully', { timeout: 30000 }, async t => {
   const directory = await root(t);
   await fs.writeFile(path.join(directory, 'App.tsx'), 'const App = () => <div className="p-4" />;');
-  const transport = new StdioClientTransport({ command: process.execPath, args: [entry, 'mcp', '--cwd', directory, '--json'], stderr: 'pipe' });
+  const transport = new StdioClientTransport({ command: process.execPath, args: [entry, 'mcp', '--cwd', directory, '--json'], stderr: 'pipe', env: { ...getDefaultEnvironment(), WEREWOLF_UI_OFFLINE: '1' } });
   const client = new Client({ name: 'werewolf-integration', version: '1' });
   t.after(() => client.close());
   let errors = '';
@@ -97,4 +97,19 @@ test('EOF rejects an incomplete protocol frame', { timeout: 15000 }, async t => 
   assert.equal(code, 1);
   assert.equal(p.output().stdout, '');
   assert.match(p.output().stderr, /WW_PROTOCOL/);
+});
+
+test('the bundled CLI reads remote indexes unless WEREWOLF_UI_OFFLINE=1, and says so in the tool annotations', { timeout: 30000 }, async t => {
+  const directory = await root(t);
+  const hints = async env => {
+    const transport = new StdioClientTransport({ command: process.execPath, args: [entry, 'mcp', '--cwd', directory], stderr: 'pipe', env: { ...getDefaultEnvironment(), ...env } });
+    const client = new Client({ name: 'werewolf-annotations', version: '1' });
+    t.after(() => client.close());
+    await client.connect(transport, { timeout: 10000 });
+    // Listing tools reads nothing remote.
+    const { tools } = await client.listTools({}, { timeout: 10000 });
+    return Object.fromEntries(tools.map(tool => [tool.name, tool.annotations.openWorldHint]).sort());
+  };
+  assert.deepEqual(await hints({}), { check_page: false, generate_theme: false, get_component: true, lint: false, list_components: true, search: true });
+  assert.deepEqual(await hints({ WEREWOLF_UI_OFFLINE: '1' }), { check_page: false, generate_theme: false, get_component: false, lint: false, list_components: false, search: false });
 });

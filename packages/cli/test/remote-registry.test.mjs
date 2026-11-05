@@ -321,3 +321,17 @@ test('add <url> keeps the registry guards: no redirects, allowed directories onl
   assert.equal(await app.read('.werewolf/managed.json'), ledger);
   await assert.rejects(app.read('src/components/blocks/hero/hero.tsx'), { code: 'ENOENT' });
 });
+
+test('requestJson can cap the body size, returns headers and can accept 304 for a revalidation', async () => {
+  const body = JSON.stringify({ entries: 'x'.repeat(2000) });
+  await assert.rejects(requestJson('https://registry.example/index.json', { label: 'Index', maxBytes: 1024, fetch: async () => new Response(body, { status: 200 }) }),
+    { code: 'WW_REGISTRY_RESPONSE' });
+  const tagged = await requestJson('https://registry.example/index.json', { label: 'Index', fetch: async () => new Response('{}', { status: 200, headers: { etag: '"v1"' } }) });
+  assert.equal(tagged.headers.get('etag'), '"v1"');
+  const fresh = await requestJson('https://registry.example/index.json', { label: 'Index', notModified: true, headers: { 'If-None-Match': '"v1"' },
+    fetch: async (_url, init) => { assert.equal(init.headers['If-None-Match'], '"v1"'); return new Response(null, { status: 304 }); } });
+  assert.equal(fresh.status, 304);
+  assert.equal(fresh.data, null);
+  await assert.rejects(requestJson('https://registry.example/index.json', { label: 'Index', fetch: async () => new Response(null, { status: 304 }) }),
+    { code: 'WW_REGISTRY_RESPONSE' });
+});

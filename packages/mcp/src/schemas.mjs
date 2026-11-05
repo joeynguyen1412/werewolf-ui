@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { RULE_CODES } from '../../core/src/lint/rules.mjs';
 import { COLOR_MODES, RADIUS_PRESET_NAMES } from '../../core/src/theme.mjs';
 import { FINDINGS } from '../../cli/src/render-check.mjs';
+import { REMOTE_KINDS } from '../../core/src/registry-index.mjs';
 
 const nonempty = z.string().min(1).regex(/\S/, 'Must contain non-whitespace text.');
 const version = nonempty;
@@ -18,7 +19,7 @@ const sourceFile = z.strictObject({ path: nonempty.describe('Display label only;
 
 export const inputSchemas = Object.freeze({
   list_components: z.strictObject({ category: nonempty.optional(), status: status.optional(), ...pagination }),
-  search: z.strictObject({ query: nonempty.max(500), kind: z.enum(['all', 'component', 'token', 'rule']).optional(), ...pagination }),
+  search: z.strictObject({ query: nonempty.max(500), kind: z.enum(['all', 'component', 'token', 'rule', ...REMOTE_KINDS]).optional(), ...pagination }),
   get_component: z.strictObject({ name: nonempty }),
   generate_theme: z.strictObject({ seed, colorMode: z.enum(COLOR_MODES).optional() }),
   lint: z.strictObject({ files: z.array(sourceFile).max(500).optional(), paths: z.array(nonempty).min(1).max(500).optional(),
@@ -44,15 +45,34 @@ const summary = z.object({ name: nonempty, type: z.literal('registry:ui'), title
   categories: strings, dependencies: strings, registryDependencies: strings, dependencyCount, status, spec,
   usage: z.strictObject({ when: strings, whenNot: strings }) }).passthrough();
 const file = z.strictObject({ path: nonempty, content: z.string(), type: nonempty, target: nonempty.optional() });
-const page = item => z.strictObject({ dataVersion: version, items: z.array(item).max(50), nextCursor: nonempty.nullable() });
-const searchRecord = z.strictObject({ kind: z.enum(['component', 'token', 'rule']), name: nonempty,
-  description: z.string(), title: z.string().optional(), categories: strings.optional(), dependencyCount: dependencyCount.optional(), score: z.number().int().min(1).max(3) });
+// Remote warnings sit in data, because a successful envelope has no diagnostics. Present only when there is one.
+const warnings = z.array(diagnostic).max(100).optional();
+const page = item => z.strictObject({ dataVersion: version, items: z.array(item).max(50), nextCursor: nonempty.nullable(), warnings });
+const score = z.number().int().min(1).max(3);
+const catalogSearchRecord = z.strictObject({ kind: z.enum(['component', 'token', 'rule']), name: nonempty,
+  description: z.string(), title: z.string().optional(), categories: strings.optional(), dependencyCount: dependencyCount.optional(), score });
+
+// Entries from remote registry indexes: untrusted text, labelled with where it came from. Never source code.
+const remoteKind = z.enum(REMOTE_KINDS);
+const access = z.enum(['key', 'open']);
+const remoteSource = z.strictObject({ registry: nonempty, index: nonempty, trust: z.literal('untrusted') });
+const remoteBase = { name: nonempty, namespace: nonempty, kind: remoteKind, title: nonempty, item: nonempty, access, source: remoteSource };
+const remoteListRecord = z.strictObject({ ...remoteBase, summary: nonempty, useWhen: strings });
+const remoteSearchRecord = z.strictObject({ ...remoteBase, description: nonempty, score });
+const shell = nonempty;
+const remoteDetail = z.strictObject({ ...remoteBase, summary: nonempty, useWhen: strings, avoidWhen: strings.optional(),
+  preview: z.strictObject({ image: nonempty.optional(), video: nonempty.optional() }).optional(),
+  usage: z.strictObject({ api: nonempty, example: nonempty }), needs: z.strictObject({ client: z.boolean(), npm: strings }), guide: nonempty.optional(),
+  recipe: z.strictObject({ shell: shell.optional(), shells: z.array(shell).optional(), layout: nonempty.optional(),
+    regions: z.array(z.strictObject({ region: nonempty, components: strings })) }).optional(),
+  appliesTo: z.enum(['attribute', 'wrapper', 'hook', 'component']).optional(), reducedMotion: nonempty.optional(), forcedColors: nonempty.optional(),
+  installCommand: nonempty, keyAvailable: z.boolean(), signIn: nonempty.nullable(), dataVersion: version, warnings });
 const tokenMap = z.record(z.string(), z.union([z.string(), z.number()]));
 const dataSchemas = {
-  list_components: page(summary),
-  search: page(searchRecord),
-  get_component: summary.extend({ files: z.array(file), rules: z.string(), dataVersion: version, installCommand: nonempty,
-    destinations: z.array(z.strictObject({ sourcePath: nonempty, target: nonempty })) }),
+  list_components: page(z.union([summary, remoteListRecord])),
+  search: page(z.union([catalogSearchRecord, remoteSearchRecord])),
+  get_component: z.union([summary.extend({ files: z.array(file), rules: z.string(), dataVersion: version, installCommand: nonempty,
+    destinations: z.array(z.strictObject({ sourcePath: nonempty, target: nonempty })) }), remoteDetail]),
   generate_theme: z.strictObject({ schemaVersion: z.literal(1), dataVersion: version, seed, colorMode: z.enum(COLOR_MODES),
     modes: z.strictObject({ dark: tokenMap, light: tokenMap }), touch: tokenMap,
     artifacts: z.array(z.strictObject({ path: nonempty, content: z.string() })),

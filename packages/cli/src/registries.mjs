@@ -126,16 +126,20 @@ export function itemUrl(registry, name, env = {}) {
 
 const cleanMessage = value => typeof value === 'string' ? value.replace(/[\0-\x1f\x7f]+/g, ' ').trim().slice(0, 300) : '';
 
-async function readLimited(response) {
+async function readLimited(response, maxBytes) {
   const declared = Number(response.headers.get('content-length'));
-  if (declared > MAX_BYTES) throw responseError(`Registry response is larger than ${MAX_BYTES} bytes.`);
+  if (declared > maxBytes) throw responseError(`Registry response is larger than ${maxBytes} bytes.`);
   const text = await response.text();
-  if (Buffer.byteLength(text) > MAX_BYTES) throw responseError(`Registry response is larger than ${MAX_BYTES} bytes.`);
+  if (Buffer.byteLength(text) > maxBytes) throw responseError(`Registry response is larger than ${maxBytes} bytes.`);
   return text;
 }
 
-/** One request with a timeout. Network failures and HTTP errors become registry diagnostics. */
-export async function requestJson(url, { method = 'GET', headers = {}, body, fetch = globalThis.fetch, signal, timeout = TIMEOUT, label, authHint = '' }) {
+/**
+ * One request with a timeout. Network failures and HTTP errors become registry diagnostics.
+ * `maxBytes` lowers the size limit; `notModified` accepts a 304 answer to a request sent with If-None-Match.
+ */
+export async function requestJson(url, { method = 'GET', headers = {}, body, fetch = globalThis.fetch, signal, timeout = TIMEOUT, label, authHint = '',
+  maxBytes = MAX_BYTES, notModified = false }) {
   // AbortSignal.any arrived in Node 20.3; older 20.x releases keep the timeout alone.
   const combined = signal && AbortSignal.any ? AbortSignal.any([AbortSignal.timeout(timeout), signal]) : AbortSignal.timeout(timeout);
   let response;
@@ -148,20 +152,21 @@ export async function requestJson(url, { method = 'GET', headers = {}, body, fet
     throw new WerewolfError('WW_REGISTRY_OFFLINE', `Cannot reach ${label} at ${new URL(url).origin}: ${detail || 'network error'}. Check the connection and retry.`, { cause });
   }
   const requested = new URL(url);
+  if (notModified && response.status === 304) return { status: 304, ok: false, data: null, text: '', headers: response.headers };
   if (response.status >= 300 && response.status < 400) throw responseError(`${label} redirected. Registry requests do not follow redirects.`);
   if (response.url) {
     let landed;
     try { landed = new URL(response.url); } catch { throw responseError(`${label} answered from an unreadable URL.`); }
     if (landed.origin !== requested.origin) throw responseError(`${label} answered from ${landed.origin} instead of ${requested.origin}.`);
   }
-  const text = await readLimited(response);
+  const text = await readLimited(response, maxBytes);
   let data = null;
   try { data = text ? JSON.parse(text) : null; } catch { /* Reported below for success responses. */ }
   const serverMessage = cleanMessage(data?.message);
   const suffix = serverMessage ? ` ${serverMessage}` : '';
   if (response.status === 401) throw new WerewolfError('WW_REGISTRY_AUTH', `${label} needs a valid key.${suffix} ${authHint}`.trim(), { details: { status: 401, error: cleanMessage(data?.error) } });
   if (response.status === 403) throw new WerewolfError('WW_REGISTRY_ACCESS', `${label} refused this key.${suffix || ' The account has no access to this item.'}`, { details: { status: 403, error: cleanMessage(data?.error) } });
-  return { status: response.status, ok: response.ok, data, text };
+  return { status: response.status, ok: response.ok, data, text, headers: response.headers };
 }
 
 const ITEM_TYPES = ['registry:ui', 'registry:lib', 'registry:hook', 'registry:block', 'registry:component', 'registry:file', 'registry:item'];

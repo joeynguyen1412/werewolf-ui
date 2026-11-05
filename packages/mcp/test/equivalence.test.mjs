@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { Client } from '@modelcontextprotocol/client';
-import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotocol/client/stdio';
 import Ajv from 'ajv/dist/2020.js';
 import { z } from 'zod';
 import postcss from 'postcss';
@@ -72,7 +72,7 @@ async function run(binary, cwd, args) {
 }
 
 async function protocol(t, binary, consumer) {
-  const transport = new StdioClientTransport({ command: process.execPath, args: [binary, 'mcp', '--cwd', consumer, '--json'], stderr: 'pipe' });
+  const transport = new StdioClientTransport({ command: process.execPath, args: [binary, 'mcp', '--cwd', consumer, '--json'], stderr: 'pipe', env: { ...getDefaultEnvironment(), WEREWOLF_UI_OFFLINE: '1' } });
   const client = new Client({ name: 'werewolf-equivalence', version: '1' });
   t.after(() => client.close());
   let stderr = '';

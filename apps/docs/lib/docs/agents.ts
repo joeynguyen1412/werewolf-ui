@@ -61,6 +61,10 @@ const en = {
       "Screenshots at desktop and phone width in dark and light, each with named render problems. Only pages on your computer",
     ],
   },
+  discovery: {
+    title: "Ready-made screens and effects",
+    text: "Coming in the next npm release (not in the version pinned above). `list_components` and `search` also return screens, effects and motion pieces from other registries, marked with their namespace, `kind` (`screen`, `effect` or `motion`) and `access`, even before you sign in. `get_component` on one, such as `@namespace/name`, gives its usage, preview, install command and whether a key is set here; without a key it names the `npx werewolf-ui login` command to run. MCP never returns their source: `npx werewolf-ui add` downloads it with your key. The server reads the indexes of the registries in `werewolf.json`, the ones you signed in to and the related registries this site lists. It sends no key, caches each index for an hour and keeps working offline. Set `WEREWOLF_UI_OFFLINE=1` in the MCP entry's environment to turn this off.",
+  },
   markdown: {
     title: "Docs as Markdown",
     text: "Every page of this site has a Markdown version: add `.md` to the path, for example `/docs/installation.md` or `/vi/docs/installation.md`. [llms.txt](/llms.txt) lists every docs page and component with a link to its Markdown. Copy page in the docs header copies the page you are reading.",
@@ -104,6 +108,10 @@ const vi: typeof en = {
       "Ảnh chụp ở độ rộng desktop và điện thoại, chế độ tối và sáng, mỗi ảnh kèm lỗi hiển thị đã gọi tên. Chỉ trang trên máy bạn",
     ],
   },
+  discovery: {
+    title: "Màn hình và hiệu ứng dựng sẵn",
+    text: "Có trong bản npm tiếp theo (chưa có trong phiên bản được ghim ở trên). `list_components` và `search` trả thêm màn hình, hiệu ứng và chuyển động từ registry khác, có ghi namespace, `kind` (`screen`, `effect` hoặc `motion`) và `access`, kể cả khi bạn chưa đăng nhập. `get_component` với một mục, ví dụ `@namespace/name`, cho cách dùng, ảnh xem trước, lệnh cài và máy này đã có key hay chưa; nếu chưa, nó ghi lệnh `npx werewolf-ui login` cần chạy. MCP không bao giờ trả mã nguồn của chúng: `npx werewolf-ui add` tải mã nguồn bằng key của bạn. Server đọc index của các registry trong `werewolf.json`, các registry bạn đã đăng nhập và các registry liên quan mà site này liệt kê. Nó không gửi key, lưu cache mỗi index trong một giờ và vẫn chạy khi offline. Đặt `WEREWOLF_UI_OFFLINE=1` trong biến môi trường của cấu hình MCP để tắt.",
+  },
   markdown: {
     title: "Tài liệu dạng Markdown",
     text: "Mọi trang của site đều có bản Markdown: thêm `.md` vào đường dẫn, ví dụ `/docs/installation.md` hoặc `/vi/docs/installation.md`. [llms.txt](/llms.txt) liệt kê mọi trang docs và component kèm link Markdown. Nút Copy trang trên header docs copy trang bạn đang đọc.",
@@ -143,6 +151,7 @@ export function agentsDoc(lang: Lang): Doc {
         { type: "p", text: c.tools.text },
         { type: "table", head: c.tools.head, rows: TOOL_ROWS.map((row, i) => [...row, c.tools.returns[i]]) },
       ] },
+      { id: "discovery", title: c.discovery.title, blocks: [{ type: "p", text: c.discovery.text }] },
       { id: "markdown", title: c.markdown.title, blocks: [{ type: "p", text: c.markdown.text }] },
       { id: "review", title: c.review.title, blocks: [
         { type: "p", text: c.review.text },
