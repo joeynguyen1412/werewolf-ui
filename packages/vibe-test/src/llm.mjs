@@ -7,7 +7,7 @@
 //   VIBE_TEMPERATURE / VIBE_JUDGE_TEMPERATURE
 //   VIBE_REASONING_EFFORT / VIBE_JUDGE_REASONING_EFFORT   e.g. none|low|medium|high
 //   VIBE_MAX_RETRIES   retries on a rate limit (429, not quota) or 5xx, default 6
-//   VIBE_STREAM=1      stream replies (SSE). Use behind proxies that cut idle requests, e.g. a 524 after 100 s.
+//   VIBE_STREAM        set to 1 to stream replies (SSE). Use behind proxies that cut idle requests, e.g. a 524 after 100 s.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -54,7 +54,6 @@ export function foldStream(text) {
   return { model, usage, choices: [{ message: { content } }] };
 }
 
-// Appends one JSON line per call: { ts, step, variant, promptId, judge, model, responseModel, usage }.
 export function logUsage(file, meta, model, json) {
   if (!file) return;
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -94,8 +93,6 @@ export function retryable(status, text) {
 
 const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 
-// opts: { role: 'agent'|'judge', model, temperature, reasoningEffort, usageFile, meta: { step, variant, promptId, judge }, sleep,
-//   tools, callTool, maxTurns }
 // Unset opts fall back to roleConfig(role), so judges never inherit the agent's temperature or effort.
 // Returns the reply text. On a 400 that mentions temperature, retries once without it. On a rate limit (429 that is
 // not a quota stop) or a 5xx, waits as the response asks (see retryDelay) and retries up to VIBE_MAX_RETRIES times.

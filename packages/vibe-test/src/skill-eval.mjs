@@ -150,7 +150,6 @@ function kitMarkdown(messages) {
   return messages.map((message) => `<!-- ${message.role} -->\n${message.content}\n`).join('\n');
 }
 
-/** class-current theme for the skill eval: the same list and checker class mode uses. */
 export async function prepareClassCurrent(out, { seed, mode = 'dark' } = {}) {
   const { baseTokens } = await import('./kits.mjs');
   const { classChecker } = await import('./tailwind-check.mjs');
