@@ -53,7 +53,7 @@ Every component's examples are in its spec (`spec.examples` from the MCP `get_co
 
 ## Which file to read
 
-The table is the minimum. Read each file before you write the code. Building a whole screen means reading every file in that row first.
+The table is the minimum. Read each file before you write the code. Building a whole screen means reading every file in that row first. Rows add up: when a task matches several rows, read every file they list.
 
 Paths are relative to this folder.
 
@@ -61,7 +61,8 @@ Paths are relative to this folder.
 | --- | --- |
 | Building a screen or a page | `references/layout.md`, `references/spacing.md`, `references/surfaces.md`, `references/type.md`, `references/size-loading.md`, `references/motion.md` |
 | Adding or changing one component | `references/size-loading.md`, `references/motion.md`, and the file of any rule a line in Before you hand UI back names |
-| Making something float (a menu, sheet, dialog, popover or toast) | `references/surfaces.md`, `references/motion.md`, `references/glass.md` |
+| Making something float (a menu, sheet, dialog, popover or toast), including a phone screen that moves filters or a form into a sheet | `references/surfaces.md`, `references/motion.md`, `references/glass.md` |
+| Showing images, covers, avatars or anything that loads | `references/size-loading.md` |
 | Adding icons, logos, AI features or a featured item | `references/identity.md` |
 | Reviewing UI | `references/review.md`, then the file of each rule a finding names |
 

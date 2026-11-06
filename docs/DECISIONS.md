@@ -1875,3 +1875,11 @@ Spec: [docs/specs/2026-11-06-design-skill-structure-design.md](specs/2026-11-06-
 - The split ships only if an agent that has to open the references itself scores no worse than one given the whole file, beyond run-to-run noise. Winning on narrow cases is not required. Otherwise `init` keeps installing one joined file.
 - One job per MCP tool: `get_component` stops sending the skill; a new read-only `get_skill_file` returns it.
 - Managed files a version no longer ships are not removed. Reference file paths stay stable once released instead.
+
+## 2026-11-07: the design skill stays split into a router and references (Joey)
+
+Results: [docs/vibe-test/2026-11-06-skill-baseline.md](vibe-test/2026-11-06-skill-baseline.md) and [docs/vibe-test/2026-11-07-skill-routed.md](vibe-test/2026-11-07-skill-routed.md).
+
+- Over three runs, an agent given only the router and a file-reading tool scored 89.68 judge yes % against 86.24 for the whole skill in the prompt, within the run-to-run noise of about 6 points, and opened every listed reference in 27 of 36 answers. That meets the bar set on 2026-11-06, so `npx werewolf-ui init` installs `SKILL.md` and `references/`.
+- The router alone scored 55.03, so an agent that can't read files needs the joined file. The build keeps the option to emit it.
+- The route table gains two rows found by the eval (a phone screen that moves filters or a form into a sheet reads `glass.md`; images and anything that loads read `size-loading.md`) and says that rows add up.

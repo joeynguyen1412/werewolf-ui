@@ -4,7 +4,7 @@ Step 1 of [docs/specs/2026-11-06-design-skill-structure-design.md](../specs/2026
 
 ## Setup
 
-- A third-party OpenAI-compatible model gateway. Agent `glm/glm-5.2` (responses report `glm-5.3`), the agent of round 2. Judge `xai/grok-4.7`, a different vendor from the agent. 3 judges per case.
+- A third-party OpenAI-compatible model gateway. Agent `glm/glm-5.2` (responses report `glm-5.3`), the agent of round 2. The judge is a model from a different vendor than the agent; its id stays in the git-ignored run script (`packages/vibe-test/runs/run-agi.sh`). 3 judges per case.
 - The round 2 judge model was not reachable through the gateway on this day (upstream authentication errors on that vendor's models), so the judge differs from round 2. Scores here compare with each other, not with round 2.
 - `WOLF_LINT` was the built CLI's `lint --json`. Render findings were not run: the harness has no running page.
 - `skill-full` is the joined skill from branch `docs/design-skill-structure`, not the single file on `main`. Its sections and rules are the same as the pre-split file, word for word; the only difference is the `Checked by:` line under each rule title.

@@ -1,6 +1,6 @@
 # Design skill eval: router and routed (2026-11-07)
 
-Step 3 of [docs/specs/2026-11-06-design-skill-structure-design.md](../specs/2026-11-06-design-skill-structure-design.md). Same cases, gateway, agent (`glm/glm-5.2`), judge (`xai/grok-4.7`, 3 judges) and lint as the [baseline](2026-11-06-skill-baseline.md). Variants `skill-router` (only `SKILL.md` in the prompt) and `skill-routed` (`SKILL.md` plus a `read_file` tool limited to the skill folder), three runs each.
+Step 3 of [docs/specs/2026-11-06-design-skill-structure-design.md](../specs/2026-11-06-design-skill-structure-design.md). Same cases, gateway, agent (`glm/glm-5.2`), judge (the same different-vendor model, 3 judges) and lint as the [baseline](2026-11-06-skill-baseline.md). Variants `skill-router` (only `SKILL.md` in the prompt) and `skill-routed` (`SKILL.md` plus a `read_file` tool limited to the skill folder), three runs each.
 
 Before these runs the harness dropped tool calls from streamed replies, so `skill-routed` could never open a file. Fixed with a test in `packages/vibe-test` (`foldStream` joins streamed tool call deltas by index). Every number below is from after the fix.
 

@@ -1,6 +1,6 @@
 # Design skill structure: router, references and evals
 
-Date: 2026-11-06. Status: Joey answered the open questions on 2026-11-06 (see Decisions); implementation not started. Checked against `origin/main` at `1d44dde`.
+Date: 2026-11-06. Status: Joey answered the open questions on 2026-11-06 (see Decisions). Steps 1 to 4 built on branch `docs/design-skill-structure`; Joey kept the split after step 3 on 2026-11-07 ([results](../vibe-test/2026-11-07-skill-routed.md)); pending review. Checked against `origin/main` at `1d44dde`.
 
 ## Goal
 
