@@ -57,6 +57,10 @@ node packages/vibe-test/src/cli.mjs judge --out packages/vibe-test/runs/r1   # w
 node packages/vibe-test/src/cli.mjs report --out packages/vibe-test/runs/r1
 ```
 
+## Design skill eval
+
+`skills/werewolf-design/evals/` holds the cases. `node src/cli.mjs skill` runs them. Variants are `skill-none` and `skill-full` (the whole skill in the prompt). After the skill is split, `skill-router` and `skill-routed` join them. `skill-routed` can open files under the skill folder with `read_file`, and the harness writes the paths it opened to `reads/<variant>/<case>.json`. Machine counts reuse class scoring and `WOLF_LINT`. Judges answer yes or no per rule. `compare` reads `skill-judged.json` and `skill-scores.json` with the same noise math as the other modes. The field list and the baseline commands are in `skills/werewolf-design/evals/README.md`.
+
 With and without the design skill, the same prompts and classes (not run yet; needs an API key):
 
 ```bash

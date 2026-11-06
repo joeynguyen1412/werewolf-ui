@@ -29,6 +29,7 @@ export function compareRuns(dirs) {
     name: path.basename(d),
     judged: readIf(path.join(d, 'judged.json')), scores: readIf(path.join(d, 'scores.json')),
     cjudged: readIf(path.join(d, 'class-judged.json')), cscores: readIf(path.join(d, 'class-scores.json')),
+    sjudged: readIf(path.join(d, 'skill-judged.json')), sscores: readIf(path.join(d, 'skill-scores.json')),
   }));
   const names = runs.map((r) => r.name);
   const out = [`# Vibe test runs compared: ${names.join(', ')}\n`];
@@ -51,15 +52,33 @@ export function compareRuns(dirs) {
       ...CLASS_METRICS.map((m) => [id, m, ...runs.map((r) => fmt(r.cscores[id]?.summary?.[m]))]),
     ])));
   }
+  const sids = [...new Set(runs.flatMap((r) => [...Object.keys(r.sjudged), ...Object.keys(r.sscores)]))];
+  if (sids.length) {
+    out.push('\n## Skill variants\n');
+    out.push(table(['Variant', 'Metric', ...names], sids.flatMap((id) => [
+      [id, 'judge yes % (spread)', ...runs.map((r) => (r.sjudged[id] ? `${r.sjudged[id].avg} (${r.sjudged[id].spread})` : '-'))],
+      [id, 'invalid', ...runs.map((r) => fmt(r.sscores[id]?.summary?.invalid))],
+      [id, 'numeric spacing', ...runs.map((r) => fmt(r.sscores[id]?.summary?.numericSpacing))],
+      [id, 'palette', ...runs.map((r) => fmt(r.sscores[id]?.summary?.palette))],
+      [id, 'lint hits', ...runs.map((r) => fmt(r.sscores[id]?.summary?.lintHits))],
+    ])));
+  }
+  const skill = runs.some((r) => Object.keys(r.sjudged).length);
   const pairs = [];
   for (let i = 0; i < runs.length; i++) for (let k = i + 1; k < runs.length; k++) {
     const t = judgeNoise(runs[i].judged, runs[k].judged);
     const c = judgeNoise(runs[i].cjudged, runs[k].cjudged);
-    if (t || c) pairs.push([`${runs[i].name} vs ${runs[k].name}`, t ? `${t.mean} / ${t.max} (${t.n})` : '-', c ? `${c.mean} / ${c.max} (${c.n})` : '-']);
+    const s = skill ? judgeNoise(runs[i].sjudged, runs[k].sjudged) : null;
+    if (t || c || s) pairs.push([
+      `${runs[i].name} vs ${runs[k].name}`,
+      t ? `${t.mean} / ${t.max} (${t.n})` : '-',
+      c ? `${c.mean} / ${c.max} (${c.n})` : '-',
+      ...(skill ? [s ? `${s.mean} / ${s.max} (${s.n})` : '-'] : []),
+    ]);
   }
   if (pairs.length) {
     out.push('\n## Noise: absolute gap in judge average between runs, mean / max (variants)\n');
-    out.push(table(['Runs', 'Token variants', 'Class variants'], pairs));
+    out.push(table(['Runs', 'Token variants', 'Class variants', ...(skill ? ['Skill variants'] : [])], pairs));
   }
   return out.join('\n');
 }

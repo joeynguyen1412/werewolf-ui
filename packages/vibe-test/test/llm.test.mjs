@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { chat, roleConfig, requestBody, retryDelay, retryable } from '../src/llm.mjs';
+import { chat, READ_FILE_TOOL, roleConfig, requestBody, retryDelay, retryable, skillFolderReader } from '../src/llm.mjs';
 import { priceFor, callCost, summarizeUsage, priceTable, DEFAULT_PRICES } from '../src/pricing.mjs';
 
 const KEYS = ['VIBE_API_BASE', 'VIBE_API_KEY', 'VIBE_MODEL', 'VIBE_JUDGE_MODEL', 'VIBE_TEMPERATURE',
@@ -38,6 +38,34 @@ afterEach(() => {
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ww-llm-'));
 const msgs = [{ role: 'user', content: 'hi' }];
+
+const toolReply = (id, args) => new Response(JSON.stringify({
+  model: 'resp-model',
+  choices: [{ message: { content: null, tool_calls: [{ id, type: 'function', function: { name: 'read_file', arguments: JSON.stringify(args) } }] } }],
+  usage: { prompt_tokens: 10, completion_tokens: 5 },
+}), { status: 200 });
+
+test('tool calls go out only when a tool is passed, then the tool result returns', async () => {
+  const root = tmp();
+  fs.writeFileSync(path.join(root, 'SKILL.md'), 'router text');
+  const opened = [];
+  mockFetch(toolReply('call_1', { path: 'SKILL.md' }), reply('done'));
+  const text = await chat(msgs, { tools: [READ_FILE_TOOL], callTool: skillFolderReader(root, opened) });
+  assert.equal(text, 'done');
+  assert.deepEqual(opened, ['SKILL.md']);
+  assert.equal(calls[0].body.tools[0].function.name, 'read_file');
+  assert.equal(calls[1].body.messages.at(-1).role, 'tool');
+  assert.equal(calls[1].body.messages.at(-1).content, 'router text');
+  assert.equal(calls[1].body.messages.at(-2).tool_calls[0].id, 'call_1');
+});
+
+test('a tool loop that never finishes throws', async () => {
+  mockFetch(toolReply('call_1', { path: 'SKILL.md' }));
+  await assert.rejects(
+    () => chat(msgs, { tools: [READ_FILE_TOOL], callTool: async () => 'x', maxTurns: 1 }),
+    /Tool loop ended before a final reply/,
+  );
+});
 
 test('no temperature or reasoning_effort unless configured', async () => {
   mockFetch(reply('ok'));

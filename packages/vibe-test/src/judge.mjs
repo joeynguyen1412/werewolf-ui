@@ -57,6 +57,21 @@ export function judgeMessages(map, variants, answers) {
   return [{ role: 'system', content: JUDGE_SYSTEM.replace('the same UI task', 'the same 10 UI tasks') }, { role: 'user', content: parts.join('\n\n---\n\n') }];
 }
 
+export const SKILL_JUDGE_SYSTEM = `You review whether a UI answer follows named design rules.
+You see several anonymous answers to the same task. You do not see who wrote them or which instructions they had.
+For each answer, answer each question yes or no. Yes means the answer follows that rule.
+Reply with ONLY JSON: {"<letter>": {"<rule number>": true or false}, ...}
+Use true for yes and false for no. Include every rule number you were asked about.`;
+
+export function skillJudgeMessages(map, answersById, evalCase) {
+  const questions = evalCase.judge.map((item) => `${item.rule}. ${item.question}`).join('\n');
+  const parts = Object.entries(map).map(([letter, id]) => `## Set ${letter}\n\n${answersById[id] ?? '(no answer)'}`);
+  return [
+    { role: 'system', content: SKILL_JUDGE_SYSTEM },
+    { role: 'user', content: `Task (${evalCase.id}): ${evalCase.prompt}\n\nQuestions:\n${questions}\n\n${parts.join('\n\n---\n\n')}` },
+  ];
+}
+
 export function parseVerdict(text) {
   const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
   return JSON.parse(json);
@@ -111,6 +126,40 @@ export function aggregatePrompts(rows) {
   const res = aggregate(verdicts);
   for (const [id, r] of Object.entries(res)) {
     r.byPrompt = Object.fromEntries(Object.entries(byPrompt[id] ?? {}).map(([p, t]) => [p, +(t.reduce((a, b) => a + b, 0) / t.length).toFixed(2)]));
+  }
+  return res;
+}
+
+const yesValue = (value) => value === true || value === 'yes' || value === 'Yes';
+
+/** rows: [{ judge, caseId, map, verdict }]. avg is the yes rate in percent, so judgeNoise can compare runs. */
+export function aggregateSkill(rows) {
+  const perJudge = {};
+  const byCase = {};
+  for (const { judge, caseId, map, verdict } of rows) {
+    for (const [letter, id] of Object.entries(map)) {
+      const answers = verdict?.[letter];
+      if (!answers || typeof answers !== 'object') continue;
+      const vals = Object.entries(answers).filter(([key]) => /^\d+$/.test(key)).map(([, value]) => yesValue(value));
+      if (!vals.length) continue;
+      const yes = vals.filter(Boolean).length;
+      const slot = ((perJudge[judge] ??= {})[id] ??= { yes: 0, n: 0 });
+      slot.yes += yes;
+      slot.n += vals.length;
+      ((byCase[id] ??= {})[caseId] ??= []).push(yes / vals.length);
+    }
+  }
+  const res = {};
+  const judges = Object.entries(perJudge);
+  for (const id of new Set(judges.flatMap(([, map]) => Object.keys(map)))) {
+    const totals = judges.map(([, map]) => map[id]).filter((slot) => slot?.n).map((slot) => (slot.yes / slot.n) * 100);
+    if (!totals.length) continue;
+    res[id] = {
+      avg: +(totals.reduce((a, b) => a + b, 0) / totals.length).toFixed(2),
+      spread: +(Math.max(...totals) - Math.min(...totals)).toFixed(2),
+      judges: totals.map((total) => +total.toFixed(2)),
+      byCase: Object.fromEntries(Object.entries(byCase[id] ?? {}).map(([caseId, rates]) => [caseId, +(rates.reduce((a, b) => a + b, 0) / rates.length * 100).toFixed(2)])),
+    };
   }
   return res;
 }
