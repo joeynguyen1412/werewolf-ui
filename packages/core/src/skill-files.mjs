@@ -16,6 +16,7 @@ export const REFERENCE_FILES = [
 const HAND_BACK = '## Before you hand UI back';
 const HAND_OVER = '## Hand the work over';
 const SCREENS = '## Screens';
+const WHICH_FILE = '## Which file to read';
 
 export function loadSkillFiles(root) {
   const dir = path.join(root, 'skills/werewolf-design');
@@ -40,6 +41,13 @@ function head(text, marker) {
   return text.slice(0, at).trim();
 }
 
+function dropSection(text, heading) {
+  const at = text.indexOf(heading);
+  if (at < 0) throw new Error(`Missing heading: ${heading}`);
+  const next = text.indexOf('\n## ', at + heading.length);
+  return `${text.slice(0, at)}${next < 0 ? '' : text.slice(next + 1)}`.trim();
+}
+
 /** One skill document: lead, rules in number order, then the closing sections. */
 export function joinSkill(files) {
   const router = files['SKILL.md'];
@@ -47,7 +55,7 @@ export function joinSkill(files) {
   const body = front ? router.slice(front.length) : router;
   const layout = files['references/layout.md'];
   const parts = [
-    front + head(body, HAND_BACK),
+    front + dropSection(head(body, HAND_BACK), WHICH_FILE),
     ...['references/type.md', 'references/spacing.md', 'references/surfaces.md', 'references/motion.md', 'references/size-loading.md', 'references/glass.md'].map(name => files[name].trim()),
     head(layout, SCREENS),
     files['references/identity.md'].trim(),
