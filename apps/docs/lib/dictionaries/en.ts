@@ -42,14 +42,126 @@ export const en = {
   legal: {
     termsTitle: "Terms",
     privacyTitle: "Privacy",
-    termsBody: [
-      "The tokens, components, CLI, MCP server and these docs are free under the MIT license. Copyright 2026 Nguyễn Duy Khánh.",
-      "Pro is a separate license. Its price, seats, updates and refunds are the Pro terms.",
+    updated: "Updated 6 November 2026",
+    pricing: "Pricing",
+    terms: [
+      {
+        id: "mit",
+        title: "MIT license",
+        body: "The tokens, components, CLI, MCP server and these docs are free under the MIT license. Copyright 2026 Nguyễn Duy Khánh.",
+      },
+      {
+        id: "warranty",
+        title: "Warranty and liability",
+        body: "Warranty and liability for those free parts are the limits written in the MIT license. This page does not restate them.",
+      },
+      {
+        id: "not-mit",
+        title: "What is not MIT",
+        body: "Pro is a separate license. Pro screens, blocks, effects, recipes and prompts are not covered by the MIT license.",
+      },
+      {
+        id: "price",
+        title: "Price",
+        body: "Solo is $99, paid once. During pre-sale, Solo is $59 for the first 30 days of pre-sale, then $99. Team starts from $299, paid once. You pay once, in USD, through Polar. This is not a subscription.",
+      },
+      {
+        id: "installation",
+        title: "Installation",
+        body: "Installation with a license key opens in January 2027.",
+      },
+      {
+        id: "license",
+        title: "What a license covers",
+        body: "Solo is one developer, unlimited projects, and client work is allowed. Reselling Pro as a kit or template is not. Team covers up to 5 people: the buyer, plus up to 4 people they invite by email. Both plans include the same Pro screens, blocks and effects, for the same update window.",
+      },
+      {
+        id: "seats",
+        title: "Seats",
+        body: "On the account page the buyer can invite or remove members at any time. Removing someone ends their access at once and frees the seat. There is no upgrade from Solo to Team. If more than one person will use Pro, pick Team at checkout.",
+      },
+      {
+        id: "updates",
+        title: "Updates",
+        body: "A license receives updates for 12 months from delivery. When that window ends, everything already installed stays in the project and keeps working. The code is copied in, the same way a free component is.",
+      },
+      {
+        id: "refund",
+        title: "Refunds",
+        body: "A full refund if the pre-sale misses its target, and for any reason within 14 days after installation opens. A refunded order revokes that license, so the buyer and any team members lose access to Pro source, recipes and prompts. The sales figure that counts as the target is not set on this page.",
+      },
+      {
+        id: "questions",
+        title: "Questions",
+        body: "Questions go to support@werewolf-ui.dev.",
+      },
     ],
-    privacyBody: [
-      "This site stores your language in a cookie, and your theme, favorites and sign-in hint in this browser. They stay on your device.",
-      "Page views are counted with Vercel Web Analytics.",
-      "Signing in to Pro sends a one-time code to your email. The Pro app keeps that email with the account.",
+    privacy: [
+      {
+        id: "language",
+        title: "Language cookie",
+        body: "Choosing a language stores werewolf-lang in a cookie. The cookie lasts one year, uses path /, and is sent with SameSite lax. Opening the home page with no cookie sends a person in Vietnam, or a browser that asks for Vietnamese, to the Vietnamese site. Everyone else gets English. A saved cookie wins over the region and the browser language. A link to a specific page keeps the language in its URL.",
+      },
+      {
+        id: "theme",
+        title: "Theme on this browser",
+        body: "Theme choices stay in localStorage under werewolf-docs-prefs: mode (system, light or dark), accent color, gray tint, radius, and the CSS those choices produce. The CSS is kept only up to 16,384 characters. Nothing in that entry is sent to a server.",
+      },
+      {
+        id: "presale",
+        title: "Pre-sale notice",
+        body: "Dismissing the pre-sale bar stores werewolf-presale-dismissed in localStorage on this browser, so the bar stays closed.",
+      },
+      {
+        id: "favorites",
+        title: "Favorites",
+        body: "Saved components and Pro items stay in localStorage under werewolf-favorites on this browser. Each entry keeps its id, kind, title, description, path, category when it has one, and the time it was saved. Docs and Pro share this list. It is not sent to a server.",
+      },
+      {
+        id: "hint",
+        title: "Sign-in hint",
+        body: "This browser stores the last known account in localStorage so the header can show it before the session check. werewolf-account holds the email, or an empty value when you are signed out. werewolf-pro-access is set to 1 when that account has Pro access, and removed otherwise.",
+      },
+      {
+        id: "analytics",
+        title: "Page views",
+        body: "Page views are counted with Vercel Web Analytics. This site does not add another analytics tracker.",
+      },
+      {
+        id: "sign-in",
+        title: "Pro sign-in",
+        body: "Signing in to Pro sends a 6-digit code to your email. The code expires in 10 minutes and is stored hashed. The account keeps that email. There is no password. The session lasts 30 days. Its cookie name starts with werewolf-pro, its path is /pro, and it is SameSite lax. Sign-in mail is sent through Resend from pro@werewolf-ui.dev.",
+      },
+      {
+        id: "checkout",
+        title: "Checkout",
+        body: "Checkout sends your email to Polar as the customer email and as order metadata under pro_email. The license is tied to that email even if the email is edited on Polar's page. Polar is the payment processor. A paid order stores the Polar order id, product id, owner email and plan. A team license also stores each invited email.",
+      },
+      {
+        id: "mail",
+        title: "License mail",
+        body: "License mail (a team invite, a removal, or a refund) is sent through Resend to the address on the license. Replies go to support@werewolf-ui.dev.",
+      },
+      {
+        id: "cli",
+        title: "CLI keys",
+        body: "A CLI key is shown once and stored only as a SHA-256 hash, with the account email, a name, whether it is a login key or a CI key, and when it was last used. An account can hold 20 keys. npx werewolf-ui logout removes the key from this computer and asks the Pro app to delete it. Keys can also be removed on the account page.",
+      },
+      {
+        id: "device",
+        title: "CLI sign-in",
+        body: "Starting npx werewolf-ui login stores a SHA-256 hash of the device code and the short user code you confirm. The row expires after 10 minutes. When you approve it, the row also stores your email. Your IP address is stored in a rate-limit row for that request. An idle rate-limit row is deleted after one hour.",
+      },
+      {
+        id: "server",
+        title: "What the Pro app keeps",
+        body: "Besides the license and the keys, the app keeps a record that a Polar event was received (its id and type, not the full payload), the email and time of a Polar lookup, and the checkout id and email when a checkout has already granted Pro. License checks also keep a short-lived counter for the account email. An idle counter row is deleted after one hour.",
+      },
+      {
+        id: "clear",
+        title: "Clearing data on this browser",
+        body: "Clearing site data for this site removes the language cookie and the localStorage entries above. Signing out of Pro ends the session. Removing a CLI key or a team member deletes that row. This site has no control that deletes the account email or the license record. Questions go to support@werewolf-ui.dev.",
+      },
     ],
   },
   presale: {

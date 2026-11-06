@@ -41,14 +41,126 @@ export const vi: Dictionary = {
   legal: {
     termsTitle: "Điều khoản",
     privacyTitle: "Quyền riêng tư",
-    termsBody: [
-      "Token, component, CLI, MCP server và tài liệu này miễn phí theo giấy phép MIT. Bản quyền 2026 Nguyễn Duy Khánh.",
-      "Pro là giấy phép riêng. Giá, số ghế, cập nhật và hoàn tiền là điều khoản Pro.",
+    updated: "Cập nhật 6 tháng 11 năm 2026",
+    pricing: "Giá",
+    terms: [
+      {
+        id: "mit",
+        title: "Giấy phép MIT",
+        body: "Token, component, CLI, MCP server và tài liệu này miễn phí theo giấy phép MIT. Bản quyền 2026 Nguyễn Duy Khánh.",
+      },
+      {
+        id: "warranty",
+        title: "Bảo hành và trách nhiệm",
+        body: "Bảo hành và giới hạn trách nhiệm của phần miễn phí là những giới hạn ghi trong giấy phép MIT. Trang này không viết lại chúng.",
+      },
+      {
+        id: "not-mit",
+        title: "Phần không thuộc MIT",
+        body: "Pro là giấy phép riêng. Màn hình, block, hiệu ứng, recipe và prompt của Pro không thuộc giấy phép MIT.",
+      },
+      {
+        id: "price",
+        title: "Giá",
+        body: "Solo là $99, trả một lần. Trong pre-sale, Solo là $59 trong 30 ngày đầu của pre-sale, sau đó $99. Team từ $299, trả một lần. Trả một lần bằng USD qua Polar. Đây không phải thuê bao.",
+      },
+      {
+        id: "installation",
+        title: "Cài đặt",
+        body: "Cài đặt bằng license key mở từ tháng 1/2027.",
+      },
+      {
+        id: "license",
+        title: "License gồm những gì",
+        body: "Solo dành cho một developer, không giới hạn số dự án, được dùng cho dự án của khách hàng. Không được bán lại Pro dưới dạng kit hay template. Team dùng được cho tối đa 5 người: người mua, cộng thêm tối đa 4 người được mời bằng email. Cả hai gói có cùng màn hình, block và hiệu ứng Pro, cùng thời hạn cập nhật.",
+      },
+      {
+        id: "seats",
+        title: "Ghế",
+        body: "Trên trang tài khoản, người mua mời hoặc gỡ thành viên bất cứ lúc nào. Gỡ một người thì quyền của họ hết ngay và ghế được trả lại. Hiện chưa nâng cấp từ Solo lên Team. Nếu có hơn một người dùng Pro, hãy chọn Team khi thanh toán.",
+      },
+      {
+        id: "updates",
+        title: "Cập nhật",
+        body: "License nhận cập nhật trong 12 tháng kể từ ngày giao. Hết thời hạn đó, mọi thứ đã cài vẫn nằm trong dự án và chạy bình thường. Code được copy vào, giống một component miễn phí.",
+      },
+      {
+        id: "refund",
+        title: "Hoàn tiền",
+        body: "Bạn được hoàn 100% nếu đợt đặt trước không đạt mục tiêu. Sau khi mở cài đặt, bạn vẫn được hoàn tiền trong 14 ngày, không cần lý do. Đơn đã hoàn tiền thì license bị thu hồi, nên người mua và thành viên trong nhóm mất quyền xem source, recipe và prompt của Pro. Con số doanh số được tính là đạt mục tiêu không ghi trên trang này.",
+      },
+      {
+        id: "questions",
+        title: "Câu hỏi",
+        body: "Câu hỏi gửi tới support@werewolf-ui.dev.",
+      },
     ],
-    privacyBody: [
-      "Site này lưu ngôn ngữ trong cookie, và lưu theme, mục yêu thích cùng gợi ý đăng nhập trên trình duyệt này. Chúng ở trên máy của bạn.",
-      "Lượt xem trang được đếm bằng Vercel Web Analytics.",
-      "Đăng nhập Pro gửi mã một lần tới email của bạn. App Pro giữ email đó cùng tài khoản.",
+    privacy: [
+      {
+        id: "language",
+        title: "Cookie ngôn ngữ",
+        body: "Chọn ngôn ngữ sẽ lưu cookie werewolf-lang. Cookie giữ một năm, path là /, và gửi với SameSite lax. Mở trang chủ khi chưa có cookie: người ở Việt Nam, hoặc trình duyệt xin tiếng Việt, được đưa tới bản tiếng Việt. Những người còn lại thấy tiếng Anh. Cookie đã lưu được ưu tiên hơn vùng và ngôn ngữ trình duyệt. Link tới một trang cụ thể giữ ngôn ngữ trong URL.",
+      },
+      {
+        id: "theme",
+        title: "Theme trên trình duyệt này",
+        body: "Lựa chọn theme nằm trong localStorage, khóa werewolf-docs-prefs: chế độ (theo máy, sáng hoặc tối), màu accent, gray tint, radius, và CSS do các lựa chọn đó tạo ra. CSS chỉ được giữ tối đa 16.384 ký tự. Mục này không gửi lên server.",
+      },
+      {
+        id: "presale",
+        title: "Thông báo pre-sale",
+        body: "Đóng thanh pre-sale sẽ lưu werewolf-presale-dismissed trong localStorage trên trình duyệt này, để thanh đó không hiện lại.",
+      },
+      {
+        id: "favorites",
+        title: "Mục yêu thích",
+        body: "Component và mục Pro đã lưu nằm trong localStorage, khóa werewolf-favorites, trên trình duyệt này. Mỗi mục giữ id, kind, title, description, path, category nếu có, và thời điểm lưu. Docs và Pro dùng chung danh sách này. Danh sách không gửi lên server.",
+      },
+      {
+        id: "hint",
+        title: "Gợi ý đăng nhập",
+        body: "Trình duyệt này lưu tài khoản gần nhất trong localStorage để header hiện được trước khi kiểm tra session. werewolf-account giữ email, hoặc giá trị rỗng khi đã đăng xuất. werewolf-pro-access được đặt là 1 khi tài khoản đó có quyền Pro, và bị xóa trong trường hợp còn lại.",
+      },
+      {
+        id: "analytics",
+        title: "Lượt xem trang",
+        body: "Lượt xem trang được đếm bằng Vercel Web Analytics. Site này không thêm tracker phân tích nào khác.",
+      },
+      {
+        id: "sign-in",
+        title: "Đăng nhập Pro",
+        body: "Đăng nhập Pro gửi mã 6 chữ số tới email của bạn. Mã hết hạn sau 10 phút và được lưu dưới dạng hash. Tài khoản giữ email đó. Không có mật khẩu. Session kéo dài 30 ngày. Tên cookie bắt đầu bằng werewolf-pro, path là /pro, và SameSite lax. Email đăng nhập được gửi qua Resend, từ pro@werewolf-ui.dev.",
+      },
+      {
+        id: "checkout",
+        title: "Thanh toán",
+        body: "Thanh toán gửi email của bạn cho Polar, vừa là email khách hàng vừa là metadata đơn hàng với khóa pro_email. License gắn với email đó ngay cả khi email bị sửa trên trang Polar. Polar là bên xử lý thanh toán. Đơn đã trả lưu mã đơn Polar, mã sản phẩm, email chủ và gói. License Team còn lưu email của từng người được mời.",
+      },
+      {
+        id: "mail",
+        title: "Email về license",
+        body: "Email về license (lời mời vào nhóm, gỡ khỏi nhóm, hoặc hoàn tiền) được gửi qua Resend tới địa chỉ trên license. Thư trả lời gửi tới support@werewolf-ui.dev.",
+      },
+      {
+        id: "cli",
+        title: "Khóa CLI",
+        body: "Khóa CLI chỉ hiện một lần và chỉ được lưu dưới dạng hash SHA-256, cùng email tài khoản, một tên, loại login hay CI, và lần dùng gần nhất. Một tài khoản giữ được 20 khóa. npx werewolf-ui logout gỡ khóa khỏi máy này và yêu cầu app Pro xóa khóa. Khóa cũng gỡ được trên trang tài khoản.",
+      },
+      {
+        id: "device",
+        title: "Đăng nhập CLI",
+        body: "Chạy npx werewolf-ui login sẽ lưu hash SHA-256 của device code và mã ngắn mà bạn xác nhận. Dòng này hết hạn sau 10 phút. Khi bạn duyệt, dòng còn lưu email của bạn. Địa chỉ IP của bạn được lưu trong một dòng giới hạn tần suất cho yêu cầu đó. Dòng giới hạn tần suất nằm im sẽ bị xóa sau một giờ.",
+      },
+      {
+        id: "server",
+        title: "Những gì app Pro giữ",
+        body: "Ngoài license và khóa, app còn giữ bản ghi đã nhận một sự kiện Polar (id và loại, không phải toàn bộ nội dung), email và thời điểm một lần tra Polar, cùng mã checkout và email khi checkout đã cấp Pro. Việc kiểm tra license cũng giữ một bộ đếm ngắn hạn theo email tài khoản. Dòng đếm nằm im bị xóa sau một giờ.",
+      },
+      {
+        id: "clear",
+        title: "Xóa dữ liệu trên trình duyệt này",
+        body: "Xóa dữ liệu site của trang này sẽ gỡ cookie ngôn ngữ và các mục localStorage ở trên. Đăng xuất Pro thì session kết thúc. Gỡ một khóa CLI hoặc một thành viên nhóm sẽ xóa dòng đó. Site này không có nút xóa email tài khoản hoặc bản ghi license. Câu hỏi gửi tới support@werewolf-ui.dev.",
+      },
     ],
   },
   presale: {
