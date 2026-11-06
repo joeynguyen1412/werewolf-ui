@@ -816,7 +816,7 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 
 ## 15. Composition rules
 
-Tokens set the values; these rules set how they combine. The full version, with a reason and a do/avoid example for each rule, is [skills/werewolf-design/SKILL.md](skills/werewolf-design/SKILL.md). That file ships to users' projects (`werewolf-ui init` will install it, see `docs/cli.md`), so agents building with Werewolf read the same rules. Keep both in sync: change a rule here and in the skill in the same PR.
+Tokens set the values; these rules set how they combine. The full version, with a reason and a do/avoid example for each rule, is the design skill: [skills/werewolf-design/SKILL.md](skills/werewolf-design/SKILL.md) routes the task and `skills/werewolf-design/references/` holds the rules. `npx werewolf-ui init` installs that folder (see `docs/cli.md`), so agents building with Werewolf read the same rules. Keep both in sync: change a rule here and in the skill in the same PR.
 
 | # | Rule | Werewolf binding |
 | --- | --- | --- |

@@ -122,11 +122,11 @@ const copy: Translated<Copy> = {
     },
     useIt: {
       title: "2. Install with the CLI",
-      text: "Run `npx werewolf-ui init` once in a [supported app](/docs/installation). It installs `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md` and the rule file of each selected agent (`.cursor/rules/werewolf.mdc` is always included; see [AI agents and MCP](/docs/agents)). Have your agent read the skill before writing UI.",
+      text: "Run `npx werewolf-ui init` once in a [supported app](/docs/installation). It installs `.agents/skills/werewolf-design/SKILL.md` and the other files in that folder, a managed block in `AGENTS.md` and the rule file of each selected agent (`.cursor/rules/werewolf.mdc` is always included; see [AI agents and MCP](/docs/agents)). Have your agent read the skill before writing UI.",
     },
     manual: {
       title: "3. Manual setup",
-      text: "For a manual or registry setup, copy `skills/werewolf-design/SKILL.md` into the folder your agent reads rules from. The rules below come from that file.",
+      text: "For a manual or registry setup, copy the folder `skills/werewolf-design/` into the folder your agent reads rules from. `SKILL.md` is the entry. The rules below come from that folder.",
     },
     rules: "The rules",
   },
@@ -142,11 +142,11 @@ const copy: Translated<Copy> = {
     },
     useIt: {
       title: "2. Cài bằng CLI",
-      text: "Chạy `npx werewolf-ui init` một lần trong [app được hỗ trợ](/docs/installation). Lệnh cài `.agents/skills/werewolf-design/SKILL.md`, một phần do CLI quản lý trong `AGENTS.md` và file luật của từng agent được chọn (luôn có `.cursor/rules/werewolf.mdc`; xem [AI agent và MCP](/docs/agents)). Cho agent đọc skill trước khi viết UI.",
+      text: "Chạy `npx werewolf-ui init` một lần trong [app được hỗ trợ](/docs/installation). Lệnh cài thư mục `.agents/skills/werewolf-design/` (bắt đầu từ `SKILL.md`), một phần do CLI quản lý trong `AGENTS.md` và file luật của từng agent được chọn (luôn có `.cursor/rules/werewolf.mdc`; xem [AI agent và MCP](/docs/agents)). Cho agent đọc skill trước khi viết UI.",
     },
     manual: {
       title: "3. Cài thủ công",
-      text: "Nếu cài thủ công hoặc qua registry, copy file `skills/werewolf-design/SKILL.md` vào thư mục mà agent của bạn đọc luật. File cài vào dự án giữ nguyên tiếng Anh, vì agent đọc bản gốc. Phần dưới là bản tiếng Việt của các luật đó.",
+      text: "Nếu cài thủ công hoặc qua registry, copy thư mục `skills/werewolf-design/` vào chỗ agent của bạn đọc luật. `SKILL.md` là file vào. File cài vào dự án giữ nguyên tiếng Anh, vì agent đọc bản gốc. Phần dưới là bản tiếng Việt của các luật đó.",
     },
     rules: "Các luật",
   },

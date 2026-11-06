@@ -1,32 +1,32 @@
-import type { Lang } from "@/lib/i18n"
-import { SITE_URL } from "@/lib/site-url.mjs"
-import type { Block, Doc, DocSection, Translated } from "./types"
+import type { Lang } from "@/lib/i18n";
+import { SITE_URL } from "@/lib/site-url.mjs";
+import type { Block, Doc, DocSection, Translated } from "./types";
 
 type Risk = {
-  id: string
-  title: string
-  problem: string | string[]
-  fix: string
-  code?: string
-  codeLang?: string
-  after?: string
-}
-type Path = { id: string; title: string; text: string; items: string[] }
+  id: string;
+  title: string;
+  problem: string | string[];
+  fix: string;
+  code?: string;
+  codeLang?: string;
+  after?: string;
+};
+type Path = { id: string; title: string; text: string; items: string[] };
 type Copy = {
-  title: string
-  description: string
-  intro: string
-  before: { title: string; items: string[]; code: string }
-  changes: { title: string; head: string[]; rows: string[][]; after: string }
-  risksTitle: string
-  risksIntro: string
-  risks: Risk[]
-  pathsTitle: string
-  pathsIntro: string
-  paths: Path[]
-  agent: { title: string; text: string }
-  undo: { title: string; text: string; items: string[] }
-}
+  title: string;
+  description: string;
+  intro: string;
+  before: { title: string; items: string[]; code: string };
+  changes: { title: string; head: string[]; rows: string[][]; after: string };
+  risksTitle: string;
+  risksIntro: string;
+  risks: Risk[];
+  pathsTitle: string;
+  pathsIntro: string;
+  paths: Path[];
+  agent: { title: string; text: string };
+  undo: { title: string; text: string; items: string[] };
+};
 
 const BRIDGE_MAP = `@import "tailwindcss";
 @import "../styles/werewolf.css";
@@ -39,7 +39,7 @@ const BRIDGE_MAP = `@import "tailwindcss";
   --font-weight-bold: var(--font-weight-semibold);
   --text-2xl: var(--font-size-xl);
   --ease-in-out: var(--ease-standard);
-}`
+}`;
 
 const BRIDGE_COPY = `@import "tailwindcss";
 @import "../styles/werewolf.css";
@@ -48,7 +48,7 @@ const BRIDGE_COPY = `@import "tailwindcss";
   --color-blue-500: …;
   --radius-lg: …;
   --shadow-md: …;
-}`
+}`;
 
 const SEPARATE_FOLDERS = `{
   "aliases": {
@@ -61,18 +61,18 @@ const SEPARATE_FOLDERS = `{
     "lib": "src/lib/werewolf",
     "hooks": "src/hooks/werewolf"
   }
-}`
+}`;
 
 const BODY_SIZE = `@layer base {
   body {
     font-size: var(--font-size-md);
   }
-}`
+}`;
 
 const agentPrompt = (lang: Lang) =>
   lang === "vi"
     ? `Đọc ${SITE_URL}/docs/migration.md trước. Tạo một branch mới. Chạy \`npx werewolf-ui init --agent <id> --yes --json\` và không thêm --overwrite. Sau đó chạy \`npx werewolf-ui lint --json\`, tóm tắt cho tôi những class bị báo \`WW_CLASS_REMOVED\`, những rủi ro trong trang hướng dẫn áp dụng cho app này, và cách bạn đề xuất (chuyển một lần, từng màn hình, hay chỉ thử). Chưa sửa code UI cho tới khi tôi chọn.`
-    : `Read ${SITE_URL}/docs/migration.md first. Create a new branch. Run \`npx werewolf-ui init --agent <id> --yes --json\`. Don't add --overwrite. If there's a conflict, stop and show me. Then run \`npx werewolf-ui lint --json\`. Tell me which classes it reports as \`WW_CLASS_REMOVED\`, which risks in the guide apply to this app, and which path you suggest: switch at once, screen by screen, or try it first. Don't change UI code until I choose.`
+    : `Read ${SITE_URL}/docs/migration.md first. Create a new branch. Run \`npx werewolf-ui init --agent <id> --yes --json\`. Don't add --overwrite. If there's a conflict, stop and show me. Then run \`npx werewolf-ui lint --json\`. Tell me which classes it reports as \`WW_CLASS_REMOVED\`, which risks in the guide apply to this app, and which path you suggest: switch at once, screen by screen, or try it first. Don't change UI code until I choose.`;
 
 const en: Copy = {
   title: "Migrate an existing app",
@@ -94,16 +94,25 @@ const en: Copy = {
     head: ["File", "What happens"],
     rows: [
       ["`werewolf.json`", "Records your paths and package manager."],
-      ["`tokens/seed.json`", "Created only if missing. Choose another path with `--seed`."],
-      ["`styles/werewolf.css`", "Created: every token and the Tailwind theme. Choose another path with `--output`."],
-      ["Your app CSS file", 'One line added after `@import "tailwindcss";`. Nothing else in the file changes.'],
+      [
+        "`tokens/seed.json`",
+        "Created only if missing. Choose another path with `--seed`.",
+      ],
+      [
+        "`styles/werewolf.css`",
+        "Created: every token and the Tailwind theme. Choose another path with `--output`.",
+      ],
+      [
+        "Your app CSS file",
+        'One line added after `@import "tailwindcss";`. Nothing else in the file changes.',
+      ],
       [
         "`AGENTS.md`, and `CLAUDE.md` or `GEMINI.md` if you use Claude Code or Gemini CLI",
         "A block between `<!-- werewolf:start -->` and `<!-- werewolf:end -->` is added or refreshed. The rest of the file stays.",
       ],
       [
         "Agent rule files",
-        "Created, for example `.agents/skills/werewolf-design/SKILL.md` and `.cursor/rules/werewolf.mdc`.",
+        "Created, for example `.agents/skills/werewolf-design/SKILL.md`, the rest of that skill folder, and `.cursor/rules/werewolf.mdc`.",
       ],
       [
         "`.werewolf/managed.json`",
@@ -210,7 +219,8 @@ const en: Copy = {
     },
   ],
   pathsTitle: "Choose a path",
-  pathsIntro: "There is no single right way. Pick by the size of the app and how much change you can ship at once.",
+  pathsIntro:
+    "There is no single right way. Pick by the size of the app and how much change you can ship at once.",
   paths: [
     {
       id: "switch-at-once",
@@ -259,7 +269,7 @@ const en: Copy = {
       "Components and packages that `add` installed, if you added any.",
     ],
   },
-}
+};
 
 const vi: Copy = {
   title: "Chuyển app có sẵn",
@@ -281,16 +291,25 @@ const vi: Copy = {
     head: ["File", "Chuyện gì xảy ra"],
     rows: [
       ["`werewolf.json`", "Ghi đường dẫn và package manager."],
-      ["`tokens/seed.json`", "Chỉ tạo khi chưa có. Chọn đường dẫn khác bằng `--seed`."],
-      ["`styles/werewolf.css`", "Tạo mới: toàn bộ token và theme Tailwind. Chọn đường dẫn khác bằng `--output`."],
-      ["File CSS của app", 'Thêm đúng một dòng sau `@import "tailwindcss";`. Phần còn lại giữ nguyên.'],
+      [
+        "`tokens/seed.json`",
+        "Chỉ tạo khi chưa có. Chọn đường dẫn khác bằng `--seed`.",
+      ],
+      [
+        "`styles/werewolf.css`",
+        "Tạo mới: toàn bộ token và theme Tailwind. Chọn đường dẫn khác bằng `--output`.",
+      ],
+      [
+        "File CSS của app",
+        'Thêm đúng một dòng sau `@import "tailwindcss";`. Phần còn lại giữ nguyên.',
+      ],
       [
         "`AGENTS.md`, và `CLAUDE.md` hoặc `GEMINI.md` nếu bạn dùng Claude Code hoặc Gemini CLI",
         "Thêm hoặc làm mới khối giữa `<!-- werewolf:start -->` và `<!-- werewolf:end -->`. Phần còn lại của file giữ nguyên.",
       ],
       [
         "File luật cho agent",
-        "Tạo mới, ví dụ `.agents/skills/werewolf-design/SKILL.md` và `.cursor/rules/werewolf.mdc`.",
+        "Tạo mới, ví dụ `.agents/skills/werewolf-design/SKILL.md`, các file còn lại trong thư mục skill đó, và `.cursor/rules/werewolf.mdc`.",
       ],
       [
         "`.werewolf/managed.json`",
@@ -347,7 +366,7 @@ const vi: Copy = {
       id: "color-mode",
       title: "Chế độ màu theo app của bạn, nếu init đọc đúng",
       problem:
-        "Cả token sáng và tối đều được cài. Init đặt lên `:root` chế độ app đang hiển thị: class hoặc `data-theme` trên `<html>`, `forcedTheme` hay `defaultTheme` của theme provider, `<meta name=\"color-scheme\">`, `color-scheme` trên `:root`, hoặc media query `prefers-color-scheme` (system). Không có dấu hiệu nào thì bắt đầu bằng sáng. Kết quả JSON và gợi ý của init ghi file và dòng đã quyết định. Đoán sai thì control gốc của trình duyệt và thanh cuộn cũng đổi theo. Các variant `dark:` của Tailwind không theo theme của Werewolf, và lint báo chúng là `WW_DARK_VARIANT`. Trước 0.1.0-beta.1, init luôn bật chế độ tối.",
+        'Cả token sáng và tối đều được cài. Init đặt lên `:root` chế độ app đang hiển thị: class hoặc `data-theme` trên `<html>`, `forcedTheme` hay `defaultTheme` của theme provider, `<meta name="color-scheme">`, `color-scheme` trên `:root`, hoặc media query `prefers-color-scheme` (system). Không có dấu hiệu nào thì bắt đầu bằng sáng. Kết quả JSON và gợi ý của init ghi file và dòng đã quyết định. Đoán sai thì control gốc của trình duyệt và thanh cuộn cũng đổi theo. Các variant `dark:` của Tailwind không theo theme của Werewolf, và lint báo chúng là `WW_DARK_VARIANT`. Trước 0.1.0-beta.1, init luôn bật chế độ tối.',
       fix: 'Truyền `--color-mode light`, `dark` hoặc `system` cho init, hoặc đổi sau bằng `theme --color-mode`. Nếu app có nút đổi theme, cho nó đặt `data-theme="light"` hoặc `"dark"` trên `<html>`, và thay dần các variant `dark:`, vì token tự đổi theo chế độ. Xem [Theming](/docs/theming).',
       code: "npx werewolf-ui theme --color-mode system",
       codeLang: "bash",
@@ -397,7 +416,8 @@ const vi: Copy = {
     },
   ],
   pathsTitle: "Chọn cách chuyển",
-  pathsIntro: "Không có một cách đúng duy nhất. Chọn theo cỡ app và bạn muốn đưa lên bao nhiêu thay đổi mỗi lần.",
+  pathsIntro:
+    "Không có một cách đúng duy nhất. Chọn theo cỡ app và bạn muốn đưa lên bao nhiêu thay đổi mỗi lần.",
   paths: [
     {
       id: "switch-at-once",
@@ -446,22 +466,23 @@ const vi: Copy = {
       "Component và package `add` đã cài, nếu có.",
     ],
   },
-}
+};
 
-const copy: Translated<Copy> = { en, vi }
+const copy: Translated<Copy> = { en, vi };
 
 function riskSection(risk: Risk): DocSection {
   const blocks: Block[] = [
     ...[risk.problem].flat().map((text): Block => ({ type: "p", text })),
     { type: "p", text: risk.fix },
-  ]
-  if (risk.code) blocks.push({ type: "code", code: risk.code, lang: risk.codeLang })
-  if (risk.after) blocks.push({ type: "p", text: risk.after })
-  return { id: risk.id, title: risk.title, blocks }
+  ];
+  if (risk.code)
+    blocks.push({ type: "code", code: risk.code, lang: risk.codeLang });
+  if (risk.after) blocks.push({ type: "p", text: risk.after });
+  return { id: risk.id, title: risk.title, blocks };
 }
 
 export function migrationDoc(lang: Lang): Doc {
-  const c = copy[lang]
+  const c = copy[lang];
   return {
     path: "/docs/migration",
     title: c.title,
@@ -520,5 +541,5 @@ export function migrationDoc(lang: Lang): Doc {
         ],
       },
     ],
-  }
+  };
 }

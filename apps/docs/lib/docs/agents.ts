@@ -1,41 +1,58 @@
-import { promptFor } from "@/lib/docs/home"
-import type { Lang } from "@/lib/i18n"
-import { CLI_VERSION } from "./release"
-import type { Doc, Translated } from "./types"
+import { promptFor } from "@/lib/docs/home";
+import type { Lang } from "@/lib/i18n";
+import { CLI_VERSION } from "./release";
+import type { Doc, Translated } from "./types";
 
 export const MCP_CONFIG = JSON.stringify(
-  { command: "npx", args: ["--yes", `werewolf-ui@${CLI_VERSION}`, "mcp", "--cwd", "/absolute/path/to/app"] },
+  {
+    command: "npx",
+    args: [
+      "--yes",
+      `werewolf-ui@${CLI_VERSION}`,
+      "mcp",
+      "--cwd",
+      "/absolute/path/to/app",
+    ],
+  },
   null,
   2,
-)
+);
 
 const TOOL_ROWS = [
   ["`list_components`", '`{"status":"draft","limit":10}`'],
   ["`search`", '`{"query":"button","kind":"component"}`'],
   ["`get_component`", '`{"name":"button"}`'],
+  ["`get_skill_file`", '`{"path":"references/type.md"}`'],
   ["`generate_theme`", '`{"seed":{"radius-base":"round"}}`'],
   ["`lint`", '`{"paths":["src/App.tsx"]}`'],
   ["`check_page`", '`{"url":"http://localhost:3000/settings"}`'],
-]
+];
 
 const AGENT_FILE_ROWS = [
-  ["`claude`", "A block with `@AGENTS.md` in `CLAUDE.md`, and `.claude/skills/werewolf-design/SKILL.md`"],
+  [
+    "`claude`",
+    "A block with `@AGENTS.md` in `CLAUDE.md`, and `.claude/skills/werewolf-design/SKILL.md`",
+  ],
   ["`cursor`", "`.cursor/rules/werewolf.mdc`"],
   ["`copilot`", "`.github/instructions/werewolf.instructions.md`"],
-  ["`windsurf`", "`.windsurf/rules/werewolf.md` (or `.devin/rules/werewolf.md` when `.devin/` exists)"],
+  [
+    "`windsurf`",
+    "`.windsurf/rules/werewolf.md` (or `.devin/rules/werewolf.md` when `.devin/` exists)",
+  ],
   ["`gemini`", "A block with `@./AGENTS.md` in `GEMINI.md`"],
   ["`cline`", "`.clinerules/werewolf.md`"],
   ["`codex`, `jules`, `amp`, `other`", "None: they read `AGENTS.md`"],
-]
+];
 
 const en = {
   title: "AI agents and MCP",
-  description: "Give your coding agent the rules, let it look things up through MCP, and review what it writes.",
+  description:
+    "Give your coding agent the rules, let it look things up through MCP, and review what it writes.",
   intro:
     "Werewolf is built to be used through a coding agent. Your agent gets three things: rules it reads before it writes UI, an MCP server to look up components and tokens, and a linter to check its own work.",
   rules: {
     title: "Rules your agent reads",
-    text: "`npx werewolf-ui init` always writes `AGENTS.md` (a managed block between `<!-- werewolf:start -->` and `<!-- werewolf:end -->`) and `.agents/skills/werewolf-design/SKILL.md`, the [design skill](/docs/design-skill). It adds each selected agent's own file. Without `--agent`, it keeps the Cursor rule and adds every agent it detects from the environment or project files.",
+    text: "`npx werewolf-ui init` always writes `AGENTS.md` (a managed block between `<!-- werewolf:start -->` and `<!-- werewolf:end -->`) and the [design skill](/docs/design-skill) folder `.agents/skills/werewolf-design/`, starting at `SKILL.md`. It adds each selected agent's own file. Without `--agent`, it keeps the Cursor rule and adds every agent it detects from the environment or project files.",
     head: ["`--agent`", "Files besides `AGENTS.md` and the skill"],
     note: "Your own text around the managed blocks stays untouched. Init never deletes files of agents you did not select.",
   },
@@ -49,13 +66,14 @@ const en = {
     note: "The first launch downloads the package; after that the bundled catalog works offline, with no hosted service or API key. Any existing directory works, init is optional. Stdout carries protocol messages only, so do not redirect stderr into it.",
   },
   tools: {
-    title: "The six tools",
+    title: "The seven tools",
     text: "Every tool is read-only. MCP never installs components, edits files or writes a theme: your agent uses the CLI for that.",
     head: ["Tool", "Example arguments", "Returns"],
     returns: [
       "Component summaries with their API status, paged",
       "Ranked components, tokens or rules",
       "Spec, source, examples, usage, dependencies and the install command",
+      "One design-skill file. With no path, SKILL.md and the reference list",
       "Dark and light token maps and contrast checks for a seed",
       "Styling diagnostics and what was checked",
       "Screenshots at desktop and phone width in dark and light, each with named render problems. Only pages on your computer",
@@ -73,16 +91,17 @@ const en = {
     title: "Review what your agent wrote",
     text: "Ask your agent to run lint after every UI change and to fix what it reports. With `--json` it reads one result document; `--fix --yes` applies only edits the linter can prove. Check `data.coverage`: dynamic styles that lint cannot read are warnings, not passes.",
   },
-}
+};
 
 const vi: typeof en = {
   title: "AI agent và MCP",
-  description: "Đưa luật cho agent code, cho agent tra cứu qua MCP, và kiểm tra những gì nó viết.",
+  description:
+    "Đưa luật cho agent code, cho agent tra cứu qua MCP, và kiểm tra những gì nó viết.",
   intro:
     "Werewolf được làm để dùng qua agent code. Agent của bạn có ba thứ: luật để đọc trước khi viết UI, MCP server để tra component và token, và linter để tự kiểm tra code.",
   rules: {
     title: "Luật agent đọc",
-    text: "`npx werewolf-ui init` luôn ghi `AGENTS.md` (một phần do CLI quản lý, giữa `<!-- werewolf:start -->` và `<!-- werewolf:end -->`) và `.agents/skills/werewolf-design/SKILL.md`, tức [design skill](/docs/design-skill). Lệnh thêm file riêng của từng agent được chọn. Không có `--agent`, init giữ luật của Cursor và thêm mọi agent nó nhận ra từ môi trường hoặc file trong dự án.",
+    text: "`npx werewolf-ui init` luôn ghi `AGENTS.md` (một phần do CLI quản lý, giữa `<!-- werewolf:start -->` và `<!-- werewolf:end -->`) và thư mục [design skill](/docs/design-skill) `.agents/skills/werewolf-design/`, bắt đầu từ `SKILL.md`. Lệnh thêm file riêng của từng agent được chọn. Không có `--agent`, init giữ luật của Cursor và thêm mọi agent nó nhận ra từ môi trường hoặc file trong dự án.",
     head: ["`--agent`", "File ngoài `AGENTS.md` và skill"],
     note: "Nội dung của bạn quanh phần do CLI quản lý được giữ nguyên. Init không bao giờ xóa file của agent bạn không chọn.",
   },
@@ -96,13 +115,14 @@ const vi: typeof en = {
     note: "Lần chạy đầu tải package; sau đó catalog trong package dùng được offline, không cần dịch vụ online hay API key. Thư mục nào đã tồn tại cũng được, init không bắt buộc. Stdout chỉ dành cho giao thức, nên đừng chuyển stderr vào đó.",
   },
   tools: {
-    title: "Sáu công cụ",
+    title: "Bảy công cụ",
     text: "Mọi công cụ đều chỉ đọc. MCP không cài component, sửa file hay ghi theme: agent dùng CLI cho những việc đó.",
     head: ["Công cụ", "Ví dụ tham số", "Trả về"],
     returns: [
       "Tóm tắt component kèm trạng thái API, có phân trang",
       "Component, token hoặc luật, xếp theo độ khớp",
       "Spec, mã nguồn, ví dụ, cách dùng, dependency và lệnh cài",
+      "Một file của design skill. Không có path thì trả SKILL.md và danh sách reference",
       "Bảng token tối và sáng cùng kết quả kiểm tra tương phản cho một seed",
       "Lỗi style và phạm vi đã kiểm tra",
       "Ảnh chụp ở độ rộng desktop và điện thoại, chế độ tối và sáng, mỗi ảnh kèm lỗi hiển thị đã gọi tên. Chỉ trang trên máy bạn",
@@ -120,43 +140,83 @@ const vi: typeof en = {
     title: "Kiểm tra code agent viết",
     text: "Bảo agent chạy lint sau mỗi lần sửa UI và sửa những gì lint báo. Với `--json`, agent đọc một bản kết quả duy nhất; `--fix --yes` chỉ áp dụng chỉnh sửa mà linter chứng minh được. Xem `data.coverage`: style động mà lint không đọc được là cảnh báo, không phải đã đạt.",
   },
-}
+};
 
-const copy: Translated<typeof en> = { en, vi }
+const copy: Translated<typeof en> = { en, vi };
 
 export function agentsDoc(lang: Lang): Doc {
-  const c = copy[lang]
+  const c = copy[lang];
   return {
     path: "/docs/agents",
     title: c.title,
     description: c.description,
     intro: c.intro,
     sections: [
-      { id: "rules", title: c.rules.title, blocks: [
-        { type: "p", text: c.rules.text },
-        { type: "code", lang: "bash", code: "npx werewolf-ui init --agent claude,copilot" },
-        { type: "table", head: c.rules.head, rows: AGENT_FILE_ROWS },
-        { type: "p", text: c.rules.note },
-      ] },
-      { id: "prompt", title: c.prompt.title, blocks: [
-        { type: "p", text: c.prompt.text },
-        { type: "code", lang: "text", code: promptFor("<id>") },
-      ] },
-      { id: "mcp", title: c.mcp.title, blocks: [
-        { type: "p", text: c.mcp.text },
-        { type: "code", lang: "json", code: MCP_CONFIG },
-        { type: "p", text: c.mcp.note },
-      ] },
-      { id: "tools", title: c.tools.title, blocks: [
-        { type: "p", text: c.tools.text },
-        { type: "table", head: c.tools.head, rows: TOOL_ROWS.map((row, i) => [...row, c.tools.returns[i]]) },
-      ] },
-      { id: "discovery", title: c.discovery.title, blocks: [{ type: "p", text: c.discovery.text }] },
-      { id: "markdown", title: c.markdown.title, blocks: [{ type: "p", text: c.markdown.text }] },
-      { id: "review", title: c.review.title, blocks: [
-        { type: "p", text: c.review.text },
-        { type: "code", lang: "bash", code: "npx werewolf-ui lint src --json\nnpx werewolf-ui lint src --fix --yes --json" },
-      ] },
+      {
+        id: "rules",
+        title: c.rules.title,
+        blocks: [
+          { type: "p", text: c.rules.text },
+          {
+            type: "code",
+            lang: "bash",
+            code: "npx werewolf-ui init --agent claude,copilot",
+          },
+          { type: "table", head: c.rules.head, rows: AGENT_FILE_ROWS },
+          { type: "p", text: c.rules.note },
+        ],
+      },
+      {
+        id: "prompt",
+        title: c.prompt.title,
+        blocks: [
+          { type: "p", text: c.prompt.text },
+          { type: "code", lang: "text", code: promptFor("<id>") },
+        ],
+      },
+      {
+        id: "mcp",
+        title: c.mcp.title,
+        blocks: [
+          { type: "p", text: c.mcp.text },
+          { type: "code", lang: "json", code: MCP_CONFIG },
+          { type: "p", text: c.mcp.note },
+        ],
+      },
+      {
+        id: "tools",
+        title: c.tools.title,
+        blocks: [
+          { type: "p", text: c.tools.text },
+          {
+            type: "table",
+            head: c.tools.head,
+            rows: TOOL_ROWS.map((row, i) => [...row, c.tools.returns[i]]),
+          },
+        ],
+      },
+      {
+        id: "discovery",
+        title: c.discovery.title,
+        blocks: [{ type: "p", text: c.discovery.text }],
+      },
+      {
+        id: "markdown",
+        title: c.markdown.title,
+        blocks: [{ type: "p", text: c.markdown.text }],
+      },
+      {
+        id: "review",
+        title: c.review.title,
+        blocks: [
+          { type: "p", text: c.review.text },
+          {
+            type: "code",
+            lang: "bash",
+            code: "npx werewolf-ui lint src --json\nnpx werewolf-ui lint src --fix --yes --json",
+          },
+        ],
+      },
     ],
-  }
+  };
 }

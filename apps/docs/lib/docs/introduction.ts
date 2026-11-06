@@ -1,11 +1,12 @@
-import type { Lang } from "@/lib/i18n"
-import { components } from "@/lib/nav"
-import { CLI_VERSION } from "./release"
-import type { Doc, Translated } from "./types"
+import type { Lang } from "@/lib/i18n";
+import { components } from "@/lib/nav";
+import { CLI_VERSION } from "./release";
+import type { Doc, Translated } from "./types";
 
 const en = (count: number) => ({
   title: "Introduction",
-  description: "What Werewolf is, what is in it, and how these docs are organized.",
+  description:
+    "What Werewolf is, what is in it, and how these docs are organized.",
   intro:
     "Werewolf is a design system for building UI with AI coding agents. It gives your agent tokens, components and written rules, so screen 10 follows the same design as screen 1.",
   get: {
@@ -15,7 +16,7 @@ const en = (count: number) => ({
       `**Components**: ${count} React components on Tailwind CSS v4, copied into your project as source you own. Browse them on [Components](/components).`,
       "**CLI**: `npx werewolf-ui` sets up tokens and agent rules, adds components, changes the theme, checks styling and exports tokens.",
       "**Agent rules**: the [design skill](/docs/design-skill) plus rule files for Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI, Cline and any agent that reads `AGENTS.md`.",
-      "**MCP server**: six read-only tools that let your agent look up components, tokens and rules offline and check pages running on your computer.",
+      "**MCP server**: seven read-only tools that let your agent look up components, tokens and the design skill offline and check pages running on your computer.",
       "**Docs for agents**: a Markdown version of every page and [llms.txt](/llms.txt).",
     ],
   },
@@ -52,18 +53,31 @@ const en = (count: number) => ({
     title: "How these docs are organized",
     head: ["Section", "Pages"],
     rows: [
-      ["Get started", "[Introduction](/docs/introduction), [Installation](/docs/installation), [Migrate an existing app](/docs/migration), [Design skill](/docs/design-skill)"],
-      ["Guides", "[Using components](/docs/usage), [Screen patterns](/docs/screen-patterns), [Theming](/docs/theming), [AI agents and MCP](/docs/agents), [Accessibility](/docs/accessibility)"],
-      ["Foundations", "[Colors](/docs/foundations/colors), [Typography](/docs/typography), [Iconography](/docs/iconography), [Tokens](/docs/tokens)"],
-      ["Reference", "[CLI](/docs/cli), [Troubleshooting and FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)"],
+      [
+        "Get started",
+        "[Introduction](/docs/introduction), [Installation](/docs/installation), [Migrate an existing app](/docs/migration), [Design skill](/docs/design-skill)",
+      ],
+      [
+        "Guides",
+        "[Using components](/docs/usage), [Screen patterns](/docs/screen-patterns), [Theming](/docs/theming), [AI agents and MCP](/docs/agents), [Accessibility](/docs/accessibility)",
+      ],
+      [
+        "Foundations",
+        "[Colors](/docs/foundations/colors), [Typography](/docs/typography), [Iconography](/docs/iconography), [Tokens](/docs/tokens)",
+      ],
+      [
+        "Reference",
+        "[CLI](/docs/cli), [Troubleshooting and FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)",
+      ],
     ],
     next: "New here? Start with [Installation](/docs/installation).",
   },
-})
+});
 
 const vi = (count: number): ReturnType<typeof en> => ({
   title: "Giới thiệu",
-  description: "Werewolf là gì, gồm những gì, và tài liệu này được sắp xếp ra sao.",
+  description:
+    "Werewolf là gì, gồm những gì, và tài liệu này được sắp xếp ra sao.",
   intro:
     "Werewolf là design system để dựng UI cùng agent code AI. Nó đưa cho agent token, component và luật viết sẵn, nên màn hình thứ 10 vẫn theo đúng thiết kế của màn hình đầu tiên.",
   get: {
@@ -73,7 +87,7 @@ const vi = (count: number): ReturnType<typeof en> => ({
       `**Component**: ${count} component React trên Tailwind CSS v4, copy vào dự án dưới dạng mã nguồn của bạn. Xem tất cả ở [Component](/components).`,
       "**CLI**: `npx werewolf-ui` cài token và luật cho agent, thêm component, đổi theme, kiểm tra style và xuất token.",
       "**Luật cho agent**: [design skill](/docs/design-skill) cùng file luật cho Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI, Cline và mọi agent đọc `AGENTS.md`.",
-      "**MCP server**: sáu công cụ chỉ đọc để agent tra component, token và luật offline, và kiểm tra các trang đang chạy trên máy bạn.",
+      "**MCP server**: bảy công cụ chỉ đọc để agent tra component, token và design skill offline, và kiểm tra các trang đang chạy trên máy bạn.",
       "**Tài liệu cho agent**: bản Markdown của mọi trang và [llms.txt](/llms.txt).",
     ],
   },
@@ -110,39 +124,70 @@ const vi = (count: number): ReturnType<typeof en> => ({
     title: "Tài liệu được sắp xếp thế nào",
     head: ["Mục", "Trang"],
     rows: [
-      ["Bắt đầu", "[Giới thiệu](/docs/introduction), [Cài đặt](/docs/installation), [Chuyển app có sẵn](/docs/migration), [Design skill](/docs/design-skill)"],
-      ["Hướng dẫn", "[Dùng component](/docs/usage), [Mẫu màn hình](/docs/screen-patterns), [Theme](/docs/theming), [AI agent và MCP](/docs/agents), [Khả năng tiếp cận](/docs/accessibility)"],
-      ["Nền tảng", "[Màu sắc](/docs/foundations/colors), [Kiểu chữ](/docs/typography), [Icon](/docs/iconography), [Token](/docs/tokens)"],
-      ["Tra cứu", "[CLI](/docs/cli), [Xử lý sự cố và FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)"],
+      [
+        "Bắt đầu",
+        "[Giới thiệu](/docs/introduction), [Cài đặt](/docs/installation), [Chuyển app có sẵn](/docs/migration), [Design skill](/docs/design-skill)",
+      ],
+      [
+        "Hướng dẫn",
+        "[Dùng component](/docs/usage), [Mẫu màn hình](/docs/screen-patterns), [Theme](/docs/theming), [AI agent và MCP](/docs/agents), [Khả năng tiếp cận](/docs/accessibility)",
+      ],
+      [
+        "Nền tảng",
+        "[Màu sắc](/docs/foundations/colors), [Kiểu chữ](/docs/typography), [Icon](/docs/iconography), [Token](/docs/tokens)",
+      ],
+      [
+        "Tra cứu",
+        "[CLI](/docs/cli), [Xử lý sự cố và FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)",
+      ],
     ],
     next: "Mới bắt đầu? Đọc [Cài đặt](/docs/installation) trước.",
   },
-})
+});
 
-const copy: Translated<typeof en> = { en, vi }
+const copy: Translated<typeof en> = { en, vi };
 
 export function introductionDoc(lang: Lang): Doc {
-  const c = copy[lang](components.length)
+  const c = copy[lang](components.length);
   return {
     path: "/docs/introduction",
     title: c.title,
     description: c.description,
     intro: c.intro,
     sections: [
-      { id: "what-you-get", title: c.get.title, blocks: [{ type: "list", items: c.get.items }] },
+      {
+        id: "what-you-get",
+        title: c.get.title,
+        blocks: [{ type: "list", items: c.get.items }],
+      },
       {
         id: "how-it-works",
         title: c.how.title,
         blocks: [
           {
             type: "steps",
-            items: c.how.steps.map((s) => ({ title: s.title, blocks: [{ type: "p" as const, text: s.text }] })),
+            items: c.how.steps.map((s) => ({
+              title: s.title,
+              blocks: [{ type: "p" as const, text: s.text }],
+            })),
           },
         ],
       },
-      { id: "platforms", title: c.platforms.title, blocks: [{ type: "p", text: c.platforms.text }] },
-      { id: "alpha", title: c.status.title, blocks: [{ type: "p", text: c.status.text }] },
-      { id: "free-and-pro", title: c.pro.title, blocks: [{ type: "p", text: c.pro.text }] },
+      {
+        id: "platforms",
+        title: c.platforms.title,
+        blocks: [{ type: "p", text: c.platforms.text }],
+      },
+      {
+        id: "alpha",
+        title: c.status.title,
+        blocks: [{ type: "p", text: c.status.text }],
+      },
+      {
+        id: "free-and-pro",
+        title: c.pro.title,
+        blocks: [{ type: "p", text: c.pro.text }],
+      },
       {
         id: "docs-map",
         title: c.map.title,
@@ -152,5 +197,5 @@ export function introductionDoc(lang: Lang): Doc {
         ],
       },
     ],
-  }
+  };
 }
