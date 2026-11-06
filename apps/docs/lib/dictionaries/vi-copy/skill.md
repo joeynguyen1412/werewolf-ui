@@ -45,31 +45,6 @@ Ví dụ của mỗi component nằm trong spec của nó (`spec.examples` từ 
 | Phản hồi sau một hành động | Toast "Saved" và "With an action" |
 | Bảng lệnh | Command "In a dialog" |
 
-## Đọc file nào
-
-Bảng này là mức tối thiểu. Đọc từng file trước khi viết code. Làm cả một màn hình nghĩa là đọc hết mọi file trong hàng đó trước.
-
-Đường dẫn tính từ thư mục skill này.
-
-| Bạn đang | Đọc |
-| --- | --- |
-| Làm một màn hình hoặc một trang | `references/layout.md`, `references/spacing.md`, `references/surfaces.md`, `references/type.md`, `references/size-loading.md`, `references/motion.md` |
-| Thêm hoặc sửa một component | `references/size-loading.md`, `references/motion.md`, và file của rule mà một dòng trong Before you hand UI back nêu |
-| Làm thứ nổi (menu, sheet, dialog, popover, toast) | `references/surfaces.md`, `references/motion.md`, `references/glass.md` |
-| Thêm icon, logo, tính năng AI hoặc một mục nổi bật | `references/identity.md` |
-| Review UI | `references/review.md`, rồi file của từng rule mà một finding nêu |
-
-| Rule | File |
-| --- | --- |
-| 1 đến 5 | `references/type.md` |
-| 6 đến 8 | `references/spacing.md` |
-| 9 đến 12 | `references/surfaces.md` |
-| 13 đến 16 | `references/motion.md` |
-| 17 đến 20 | `references/size-loading.md` |
-| 21 | `references/glass.md` |
-| 22, 27 đến 31 | `references/layout.md` |
-| 23 đến 26 | `references/identity.md` |
-
 ## Chữ
 
 ### 1. Chữ nội dung là 14px
