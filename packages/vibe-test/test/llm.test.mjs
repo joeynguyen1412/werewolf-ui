@@ -213,6 +213,24 @@ test('judge rejects a bad --judges value', () => {
     { encoding: 'utf8', env, stdio: 'pipe' }), /--judges must be a positive integer/);
 });
 
+test('foldStream joins streamed tool call deltas by index', async () => {
+  const { foldStream } = await import('../src/llm.mjs');
+  const sse = [
+    'data: {"model":"m1","choices":[{"delta":{"role":"assistant","tool_calls":[{"index":0,"id":"call_a","type":"function","function":{"name":"read_file","arguments":""}}]}}]}',
+    'data: {"model":"m1","choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{\\"path\\":"}}]}}]}',
+    'data: {"model":"m1","choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\\"SKILL.md\\"}"}}]}}]}',
+    'data: {"model":"m1","choices":[{"delta":{"tool_calls":[{"index":1,"id":"call_b","type":"function","function":{"name":"read_file","arguments":"{\\"path\\":\\"references/type.md\\"}"}}]}}]}',
+    'data: [DONE]',
+  ].join('\n');
+  const message = foldStream(sse).choices[0].message;
+  assert.equal(message.content, '');
+  assert.deepEqual(message.tool_calls, [
+    { id: 'call_a', type: 'function', function: { name: 'read_file', arguments: '{"path":"SKILL.md"}' } },
+    { id: 'call_b', type: 'function', function: { name: 'read_file', arguments: '{"path":"references/type.md"}' } },
+  ]);
+  assert.equal('tool_calls' in foldStream('data: {"choices":[{"delta":{"content":"hi"}}]}').choices[0].message, false);
+});
+
 test('foldStream joins SSE deltas and keeps model and usage', async () => {
   const { foldStream, requestBody } = await import('../src/llm.mjs');
   const sse = [

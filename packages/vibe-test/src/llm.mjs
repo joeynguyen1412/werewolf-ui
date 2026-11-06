@@ -41,6 +41,7 @@ export function requestBody(messages, { model, temperature, reasoningEffort, str
 // Folds an OpenAI-style SSE stream into the shape of a non-streamed reply: { model, usage, choices: [{ message: { content } }] }.
 export function foldStream(text) {
   let content = ''; let model = null; let usage = null;
+  const calls = [];
   for (const line of String(text).split(/\r?\n/)) {
     const m = /^data:\s*(.*)$/.exec(line);
     if (!m || m[1] === '[DONE]' || !m[1].trim()) continue;
@@ -49,9 +50,19 @@ export function foldStream(text) {
     if (chunk.error) throw new Error(`LLM stream error: ${JSON.stringify(chunk.error).slice(0, 300)}`);
     model ??= chunk.model ?? null;
     if (chunk.usage) usage = chunk.usage;
-    content += chunk.choices?.[0]?.delta?.content ?? '';
+    const delta = chunk.choices?.[0]?.delta ?? {};
+    content += delta.content ?? '';
+    for (const part of delta.tool_calls ?? []) {
+      const call = calls[part.index ?? calls.length] ??= { id: '', type: 'function', function: { name: '', arguments: '' } };
+      if (part.id) call.id = part.id;
+      if (part.type) call.type = part.type;
+      if (part.function?.name) call.function.name += part.function.name;
+      if (part.function?.arguments) call.function.arguments += part.function.arguments;
+    }
   }
-  return { model, usage, choices: [{ message: { content } }] };
+  const message = { content };
+  if (calls.length) message.tool_calls = calls.filter(Boolean);
+  return { model, usage, choices: [{ message }] };
 }
 
 export function logUsage(file, meta, model, json) {
