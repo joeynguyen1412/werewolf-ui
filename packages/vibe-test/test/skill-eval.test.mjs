@@ -62,6 +62,10 @@ test('skill-none is empty and skill-full is the shipped skill', () => {
   assert.equal(SKILL_VARIANTS['skill-none'].readFiles, false);
   assert.equal(SKILL_VARIANTS['skill-full'].skill(), skillText());
   assert.equal(SKILL_VARIANTS['skill-full'].readFiles, false);
+  assert.equal(SKILL_VARIANTS['skill-router'].readFiles, false);
+  assert.equal(SKILL_VARIANTS['skill-routed'].readFiles, true);
+  assert.doesNotMatch(SKILL_VARIANTS['skill-router'].skill(), /### 17\. Element sizes/);
+  assert.match(SKILL_VARIANTS['skill-routed'].skill(), /## Which file to read/);
   const evalCase = loadCases().find((item) => item.id === 'button-loading');
   const full = skillAgentMessages(classVariant.list, evalCase, SKILL_VARIANTS['skill-full'].skill()).map((message) => message.content).join('\n');
   const none = skillAgentMessages(classVariant.list, evalCase, SKILL_VARIANTS['skill-none'].skill()).map((message) => message.content).join('\n');

@@ -45,4 +45,14 @@ export const SKILL_VARIANTS = {
     skill: () => fullSkillText(),
     readFiles: false,
   },
+  'skill-router': {
+    question: 'Only the router SKILL.md. The agent cannot open files.',
+    skill: () => routerText(),
+    readFiles: false,
+  },
+  'skill-routed': {
+    question: 'The router plus read_file, limited to the skill folder. The harness logs which files the agent opened.',
+    skill: () => routerText(),
+    readFiles: true,
+  },
 };
