@@ -2,6 +2,8 @@
 
 ### 13. Hover and press fade over 160ms
 
+Checked by: judgment
+
 Hover, press and focus changes use `duration-fast` (160ms) with `ease-standard`. On anything with a hover or pressed overlay, use `transition-control`: it fades the colors, the shadow, the press scale and the overlay, which is a gradient layer that a listed `background-color` can't fade. On an element with no overlay, list its color properties. Never `transition-colors` or `transition-all`: they include `outline-color`, so the focus ring would fade in instead of appearing at once. The ring itself is never animated.
 
 ```tsx
@@ -17,6 +19,8 @@ Hover, press and focus changes use `duration-fast` (160ms) with `ease-standard`.
 Respect `prefers-reduced-motion`: color can still change, movement (press scale, slides) goes behind `motion-safe:`.
 
 ### 14. Every state change a component makes is visible in motion
+
+Checked by: judgment
 
 A component is not done until its visible state changes animate. Interactive elements (buttons, toggles, checkboxes, tabs, close buttons) use `transition-control duration-fast ease-standard` (rule 13), and pressable controls add `motion-safe:active:scale-pressed`. Things that arrive (dialogs, sheets, popovers, menus, tooltips, expanding rows, toasts) animate in with `ease-enter`, `duration-medium` (`duration-slow` for dialogs and sheets, `duration-fast` for tooltips), on the Sheet pattern:
 
@@ -53,6 +57,8 @@ Four more things the motion is judged on:
 
 ### 15. Collapsing content keeps its size
 
+Checked by: judgment
+
 When a section opens or closes, animate the height of a wrapper that clips (`overflow-hidden`), and let the content inside keep its full width and height the whole time. Don't animate the content's padding, font size or scale, and don't let it reflow while the wrapper shrinks; text that rewraps mid-animation looks broken. Use `duration-medium`, `ease-enter` to open and `ease-exit` to close.
 
 ```tsx
@@ -65,6 +71,8 @@ When a section opens or closes, animate the height of a wrapper that clips (`ove
 ```
 
 ### 16. Dialogs stay mounted and use `open`
+
+Checked by: judgment
 
 Render the Dialog all the time and show or hide it with `open` and `onOpenChange`. Mounting it only when it should show skips the exit animation and can lose track of where focus should go back when it closes.
 

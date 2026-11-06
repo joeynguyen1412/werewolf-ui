@@ -9,7 +9,7 @@ import { compareRuns, judgeNoise } from '../src/compare.mjs';
 import { chat as llmChat, skillFolderReader } from '../src/llm.mjs';
 import { SKILL_VARIANTS } from '../src/skill-variants.mjs';
 import {
-  FAILURES, RULES, executeSkillEval, lintAbsence, lintCodeList, loadCases, skillAgentMessages, validateCases,
+  FAILURES, RULES, executeSkillEval, judgeQuestions, lintAbsence, lintCodeList, loadCases, loadCheckedBy, skillAgentMessages, validateCases,
 } from '../src/skill-eval.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ww-skill-'));
@@ -99,6 +99,19 @@ test('aggregateSkill reports a yes rate in percent', () => {
   assert.equal(scored['skill-full'].avg, 25);
   assert.equal(scored['skill-full'].spread, 50);
   assert.equal(judgeNoise(scored, { 'skill-none': { avg: 90 }, 'skill-full': { avg: 25 } }).mean, 5);
+});
+
+test('Checked by lines keep a judge question only when the line includes judgment', () => {
+  const checks = loadCheckedBy();
+  assert.equal(checks.size, 31);
+  assert.equal(checks.get(3), 'judgment');
+  assert.equal(checks.get(4), 'lint WW_CLASS_REMOVED, judgment');
+  assert.equal(checks.get(17), 'lint WW_SIZE, judgment');
+  assert.equal(checks.get(20), 'lint WW_OPACITY, judgment');
+  for (const line of checks.values()) assert.equal(line.includes('render check'), false);
+  const evalCase = { judge: [{ rule: 17, question: 'size' }, { rule: 3, question: 'tracking' }] };
+  assert.deepEqual(judgeQuestions(evalCase, new Map([[17, 'lint WW_SIZE'], [3, 'judgment']])).map((item) => item.rule), [3]);
+  assert.deepEqual(judgeQuestions(evalCase, checks).map((item) => item.rule), [17, 3]);
 });
 
 test('lint codes come from either envelope, and expected codes that appear are hits', () => {

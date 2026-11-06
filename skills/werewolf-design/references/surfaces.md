@@ -2,6 +2,8 @@
 
 ### 9. A layer with a shadow gets a ring, not a border
 
+Checked by: judgment
+
 Floating layers (menus, popovers, dialogs, toasts) use `ring-1 ring-border` for their edge. A ring is drawn with the shadow, outside the layout, so the edge stays sharp and the layer's size doesn't change. Cards that sit on the page have no shadow and keep `border border-border`.
 
 ```tsx
@@ -18,6 +20,8 @@ In dark mode the `shadow-*` tokens already carry the layer's edge: a darker shad
 The glossy Button variants (`glossy`, `destructive-glossy`) are the one control with a shadow, and they draw their own edges. Use the variant; don't build a raised control out of `shadow-*` classes and gradients.
 
 ### 10. Nested corners are concentric
+
+Checked by: judgment
 
 When one rounded shape sits inside another and the gap between their edges is 8px or less, the outer radius equals the inner radius plus the gap. Otherwise the corners pinch at the inside and look wobbly.
 
@@ -49,6 +53,8 @@ For any other gap up to 8px, compute the inner radius from the outer one. For ga
 
 ### 11. Don't put a Card inside a Card
 
+Checked by: judgment
+
 Two borders and two paddings stacked inside each other waste space and blur what is grouped with what. Inside a Card, separate parts with spacing (rule 6), a divider (`border-t border-border`), or a sunken block (`bg-background-sunken rounded-element`). If the inner part really is its own object, the outer one probably shouldn't be a Card.
 
 ```tsx
@@ -68,6 +74,8 @@ Two borders and two paddings stacked inside each other waste space and blur what
 ```
 
 ### 12. Sticky bars are separated by a border
+
+Checked by: judgment
 
 A sticky header, toolbar or footer gets `border-b border-border` (or `border-t` for a footer) against the content scrolling under it. Shadows are reserved for floating layers (rule 9), and a sticky bar is not floating. If content should show through, use `material-thin`, which draws its own edge highlight and goes solid where blur is missing (rule 21).
 

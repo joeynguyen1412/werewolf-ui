@@ -58,6 +58,30 @@ export function validateCases(doc) {
   return errors;
 }
 
+const CHECKED_BY = /^Checked by:\s*(.+)$/m;
+
+/** Rule number to the Checked by line in the reference files. Missing lines are not recorded. */
+export function loadCheckedBy(root = SKILL_DIR) {
+  const checks = new Map();
+  for (const file of REFERENCE_FILES) {
+    const text = fs.readFileSync(path.join(root, file), 'utf8');
+    for (const part of text.split(/^### /m).slice(1)) {
+      const number = /^(\d+)\./.exec(part);
+      const line = CHECKED_BY.exec(part);
+      if (number && line) checks.set(Number(number[1]), line[1].trim());
+    }
+  }
+  return checks;
+}
+
+/** A judge question is asked when the rule's line includes judgment, or when the line is missing. */
+export function judgeQuestions(evalCase, checks) {
+  return evalCase.judge.filter((item) => {
+    const line = checks.get(item.rule);
+    return !line || line.includes('judgment');
+  });
+}
+
 export function loadCases(file = CASES_FILE) {
   const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
   const errors = validateCases(doc);
@@ -158,6 +182,7 @@ export async function executeSkillEval({
   usageFile = path.join(out, 'usage.jsonl'),
   wolfLint = runWolfLint,
   skillRoot = SKILL_DIR,
+  checks = loadCheckedBy(),
   env = process.env,
 } = {}) {
   const ids = variantIds.filter((id) => SKILL_VARIANTS[id]);
@@ -233,10 +258,12 @@ export async function executeSkillEval({
   const presentIds = ids.filter((id) => answers[id] && cases.every((evalCase) => answers[id][evalCase.id]));
   if (presentIds.length >= 2) {
     for (let j = 0; j < judges; j++) for (const evalCase of cases) {
+      const asked = { ...evalCase, judge: judgeQuestions(evalCase, checks) };
+      if (!asked.judge.length) continue;
       const map = blindMap(presentIds, j + cases.indexOf(evalCase));
       const file = path.join(out, 'judges', 'skill', `judge-${j + 1}`, `${evalCase.id}.json`);
       if (fs.existsSync(file)) { judgeRows.push(JSON.parse(fs.readFileSync(file, 'utf8'))); continue; }
-      const messages = skillJudgeMessages(map, Object.fromEntries(presentIds.map((id) => [id, answers[id][evalCase.id]])), evalCase);
+      const messages = skillJudgeMessages(map, Object.fromEntries(presentIds.map((id) => [id, answers[id][evalCase.id]])), asked);
       judgeTasks.push(async () => {
         let verdict;
         let text = '';

@@ -2,6 +2,8 @@
 
 ### 1. Content text is 14px
 
+Checked by: judgment
+
 Body copy, input values, table cells and `md` (default) and `lg` controls use 14px: `text-body` for paragraphs, `text-sm` inside controls. 14px is the size the whole scale is tuned around, and mixing 14 and 15 or 16 in the same block looks like a mistake, not a hierarchy.
 
 - 14px (`text-sm`) is for secondary text next to a primary line: descriptions, helper and error text, `sm` controls.
@@ -17,6 +19,8 @@ Body copy, input values, table cells and `md` (default) and `lg` controls use 14
 
 ### 2. Headings use sentence case
 
+Checked by: judgment
+
 Capitalize only the first word and proper nouns. Product and feature names keep the casing their owner uses. Title Case and `uppercase` make headings slower to read and louder than the content under them.
 
 ```tsx
@@ -29,6 +33,8 @@ Capitalize only the first word and proper nouns. Product and feature names keep 
 
 ### 3. Never change letter spacing
 
+Checked by: judgment
+
 No `tracking-*` classes and no `letter-spacing` in CSS. Geist and JetBrains Mono are already spaced for the sizes in the scale; tightening or loosening them is how generated UI starts to look generated.
 
 ```tsx
@@ -39,6 +45,8 @@ No `tracking-*` classes and no `letter-spacing` in CSS. Geist and JetBrains Mono
 ```
 
 ### 4. No bold
+
+Checked by: lint WW_CLASS_REMOVED, judgment
 
 The scale has regular (400), medium (500) and semibold (600). There is no 700, and `font-bold` does nothing in a Werewolf project.
 
@@ -54,6 +62,8 @@ The scale has regular (400), medium (500) and semibold (600). There is no 700, a
 ```
 
 ### 5. Inline code is 0.9em
+
+Checked by: judgment
 
 Mono text sitting inside a sans sentence looks bigger than the words around it at the same size. Use `code-inline`: it sets the mono family at `0.9em`, so it follows whatever size the sentence is.
 

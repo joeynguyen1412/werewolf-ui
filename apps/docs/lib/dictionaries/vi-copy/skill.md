@@ -74,6 +74,8 @@ Bảng này là mức tối thiểu. Đọc từng file trước khi viết code
 
 ### 1. Chữ nội dung là 14px
 
+Checked by: judgment
+
 Đoạn văn, giá trị trong input, ô bảng và control `md` (mặc định) cùng `lg` dùng 14px: `text-body` cho đoạn văn, `text-sm` bên trong control. 14px là cỡ mà cả thang chữ được chỉnh quanh, và trộn 14 với 15 hoặc 16 trong cùng một khối trông như một lỗi, không phải một phân cấp.
 
 - 14px (`text-sm`) dùng cho chữ phụ cạnh một dòng chính: mô tả, chữ gợi ý và chữ lỗi, control `sm`.
@@ -89,6 +91,8 @@ Bảng này là mức tối thiểu. Đọc từng file trước khi viết code
 
 ### 2. Tiêu đề viết hoa kiểu câu
 
+Checked by: judgment
+
 Chỉ viết hoa từ đầu tiên và danh từ riêng. Tên sản phẩm và tên tính năng giữ cách viết mà chủ của chúng dùng. Title Case và `uppercase` khiến tiêu đề đọc chậm hơn và to hơn nội dung bên dưới.
 
 ```tsx
@@ -101,6 +105,8 @@ Chỉ viết hoa từ đầu tiên và danh từ riêng. Tên sản phẩm và t
 
 ### 3. Không đổi khoảng cách chữ
 
+Checked by: judgment
+
 Không dùng class `tracking-*` và không dùng `letter-spacing` trong CSS. Geist và JetBrains Mono đã được giãn đúng cho các cỡ trong thang; siết hoặc nới chúng là cách UI được sinh ra bắt đầu trông như do máy sinh.
 
 ```tsx
@@ -111,6 +117,8 @@ Không dùng class `tracking-*` và không dùng `letter-spacing` trong CSS. Gei
 ```
 
 ### 4. Không dùng bold
+
+Checked by: lint WW_CLASS_REMOVED, judgment
 
 Thang có regular (400), medium (500) và semibold (600). Không có 700, và `font-bold` không có tác dụng trong một dự án Werewolf.
 
@@ -127,6 +135,8 @@ Thang có regular (400), medium (500) và semibold (600). Không có 700, và `f
 
 ### 5. Code trong dòng là 0.9em
 
+Checked by: judgment
+
 Chữ mono nằm trong một câu sans trông to hơn các từ xung quanh khi cùng một cỡ. Dùng `code-inline`: nó đặt font mono ở `0.9em`, nên nó theo đúng cỡ của câu.
 
 ```tsx
@@ -139,6 +149,8 @@ Chữ mono nằm trong một câu sans trông to hơn các từ xung quanh khi c
 ## Khoảng cách và căn chỉnh
 
 ### 6. Thứ liên quan nằm gần hơn thứ không liên quan
+
+Checked by: judgment
 
 Một tiêu đề và phần mô tả của nó là một đơn vị, nên khoảng cách giữa chúng nhỏ hơn khoảng cách tới đơn vị kế tiếp. Nếu mọi khoảng cách như nhau, người đọc không biết cái nào thuộc về cái nào.
 
@@ -167,6 +179,8 @@ Khoảng cách bên trong luôn phải nhỏ hơn khoảng cách bên ngoài ít
 
 ### 7. Padding dọc quanh chữ nhỏ hơn một bậc
 
+Checked by: judgment
+
 Chiều cao dòng đã thêm khoảng trống phía trên và dưới các chữ, nên padding đều mọi phía trông cao hơn bề ngang. Quanh chữ, dùng một bậc khoảng cách nhỏ hơn ở trên và dưới so với hai bên. Control có chiều cao cố định (`h-element-*`) đã xử lý việc này; luật này dành cho khối bạn tự đặt padding: banner, callout, dòng danh sách, ô bảng.
 
 ```tsx
@@ -177,6 +191,8 @@ Chiều cao dòng đã thêm khoảng trống phía trên và dưới các chữ
 ```
 
 ### 8. Icon thẳng hàng với dòng chữ đầu tiên
+
+Checked by: judgment
 
 Icon cạnh chữ có thể xuống dòng nằm trong một hộp cao đúng một dòng, để nó căn giữa dòng đầu và đứng yên khi chữ xuống dòng. Căn nó vào giữa cả khối khiến nó trôi xuống giữa đoạn văn. Dùng cỡ icon khớp với chữ (12px với `text-xs`, 16px với `text-sm`, 20px với `text-md` trở lên) và `color-icon-*` cho màu của nó.
 
@@ -199,6 +215,8 @@ Icon cạnh chữ có thể xuống dòng nằm trong một hộp cao đúng m�
 
 ### 9. Lớp có bóng đổ dùng ring, không dùng viền
 
+Checked by: judgment
+
 Lớp nổi (menu, popover, dialog, toast) dùng `ring-1 ring-border` cho cạnh. Ring được vẽ cùng bóng đổ, nằm ngoài layout, nên cạnh vẫn sắc và kích thước lớp không đổi. Card nằm trên trang không có bóng và giữ `border border-border`.
 
 ```tsx
@@ -215,6 +233,8 @@ Lớp kính theo cùng luật: `material-thick` với `ring-1 ring-border` và m
 Các biến thể Button glossy (`glossy`, `destructive-glossy`) là control duy nhất có bóng đổ, và chúng tự vẽ cạnh. Dùng biến thể đó; đừng dựng một control nổi từ các class `shadow-*` và gradient.
 
 ### 10. Góc lồng nhau đồng tâm
+
+Checked by: judgment
 
 Khi một hình bo góc nằm trong hình khác và khe giữa các cạnh từ 8px trở xuống, bán kính ngoài bằng bán kính trong cộng khe đó. Nếu không, các góc bị bóp ở phía trong và trông không đều.
 
@@ -246,6 +266,8 @@ Với mọi khe khác tới 8px, tính bán kính trong từ bán kính ngoài. 
 
 ### 11. Đừng đặt Card trong Card
 
+Checked by: judgment
+
 Hai viền và hai lớp padding chồng vào nhau tốn chỗ và làm mờ cái nào được nhóm với cái nào. Trong Card, tách các phần bằng khoảng cách (luật 6), một đường chia (`border-t border-border`), hoặc một khối lõm (`bg-background-sunken rounded-element`). Nếu phần trong thực sự là một đối tượng riêng, phần ngoài có lẽ không nên là Card.
 
 ```tsx
@@ -266,6 +288,8 @@ Hai viền và hai lớp padding chồng vào nhau tốn chỗ và làm mờ cá
 
 ### 12. Thanh sticky được tách bằng viền
 
+Checked by: judgment
+
 Header, toolbar hoặc footer sticky nhận `border-b border-border` (hoặc `border-t` cho footer) để tách khỏi nội dung đang cuộn bên dưới. Bóng đổ dành cho lớp nổi (luật 9), và thanh sticky không nổi. Nếu nội dung nên lộ xuyên qua, dùng `material-thin`, lớp này tự vẽ viền sáng cạnh và chuyển đặc ở chỗ thiếu độ mờ (luật 21).
 
 ```tsx
@@ -278,6 +302,8 @@ Header, toolbar hoặc footer sticky nhận `border-b border-border` (hoặc `bo
 ## Chuyển động và trạng thái
 
 ### 13. Hover và nhấn chuyển dần trong 160ms
+
+Checked by: judgment
 
 Các thay đổi hover, nhấn và focus dùng `duration-fast` (160ms) với `ease-standard`. Trên bất kỳ thứ gì có overlay hover hoặc pressed, dùng `transition-control`: nó fade màu, bóng, tỉ lệ nhấn và overlay, vốn là một lớp gradient mà một `background-color` được liệt kê không fade được. Trên phần tử không có overlay, hãy liệt kê các thuộc tính màu của nó. Không bao giờ dùng `transition-colors` hoặc `transition-all`: chúng gồm `outline-color`, nên vòng focus sẽ fade vào thay vì hiện ngay. Bản thân vòng không bao giờ được animate.
 
@@ -294,6 +320,8 @@ Các thay đổi hover, nhấn và focus dùng `duration-fast` (160ms) với `ea
 Tôn trọng `prefers-reduced-motion`: màu vẫn có thể đổi, chuyển động (tỉ lệ nhấn, trượt) đặt sau `motion-safe:`.
 
 ### 14. Mọi đổi trạng thái mà component tạo ra đều thấy trong chuyển động
+
+Checked by: judgment
 
 Một component chưa xong cho đến khi các đổi trạng thái nhìn thấy được của nó được animate. Phần tử tương tác (nút, toggle, checkbox, tab, nút đóng) dùng `transition-control duration-fast ease-standard` (luật 13), và control nhấn được thì thêm `motion-safe:active:scale-pressed`. Những thứ xuất hiện (dialog, sheet, popover, menu, tooltip, dòng mở rộng, toast) animate vào với `ease-enter`, `duration-medium` (`duration-slow` cho dialog và sheet, `duration-fast` cho tooltip), theo mẫu của Sheet:
 
@@ -330,6 +358,8 @@ Thêm bốn điều mà chuyển động được đánh giá:
 
 ### 15. Nội dung thu gọn giữ nguyên kích thước
 
+Checked by: judgment
+
 Khi một mục mở hoặc đóng, hãy animate chiều cao của lớp bọc có cắt (`overflow-hidden`), và để nội dung bên trong giữ đủ chiều rộng và chiều cao suốt thời gian đó. Đừng animate padding, cỡ chữ hoặc scale của nội dung, và đừng để nó reflow khi lớp bọc co lại; chữ xuống dòng lại giữa animation trông như hỏng. Dùng `duration-medium`, `ease-enter` để mở và `ease-exit` để đóng.
 
 ```tsx
@@ -342,6 +372,8 @@ Khi một mục mở hoặc đóng, hãy animate chiều cao của lớp bọc c
 ```
 
 ### 16. Dialog luôn được mount và dùng `open`
+
+Checked by: judgment
 
 Render Dialog mọi lúc và hiện hoặc ẩn nó bằng `open` và `onOpenChange`. Chỉ mount khi nó cần hiện thì bỏ animation thoát, và có thể mất dấu chỗ focus phải trở về khi nó đóng.
 
@@ -361,6 +393,8 @@ Render Dialog mọi lúc và hiện hoặc ẩn nó bằng `open` và `onOpenCha
 ## Kích thước
 
 ### 17. Kích thước phần tử lấy từ 12 class
+
+Checked by: lint WW_SIZE, judgment
 
 Chiều cao, chiều rộng của control và slot vuông như nút icon lấy đúng từ 12 class này, nên chúng thẳng hàng với Button và Input cùng cỡ. Component dùng cùng các bậc với prop `size`: `sm`, `md` (mặc định), `lg`, `xl`. Cảm ứng (`pointer: coarse`) đẩy `md`, `lg` và `xl` lên bậc trên; `sm` giữ nguyên vẻ ngoài.
 
@@ -394,6 +428,8 @@ Control thấp hơn 44px trên cảm ứng (`sm`, `md`, checkbox, nút icon) gi�
 
 ### 18. Không để trống nội dung khi nội dung tiếp theo đang tải
 
+Checked by: judgment
+
 Khi người dùng đổi trang, tab, bộ lọc hoặc trang của một bảng, hãy giữ những gì đang ở trên màn hình cho đến khi nội dung tiếp theo sẵn sàng. Thực hiện thay đổi trong một transition (`useTransition`) và đánh dấu vùng là pending: `pending` trên `TabsContent` và `Table` làm mờ nó tới `opacity-pending` và đặt `aria-busy`. Chỉ hiện Skeleton khi không có gì để giữ (lần tải đầu), chỉ sau khoảng 150ms, và ít nhất 300ms sau khi đã hiện (`useSkeletonDelay`), để nó không nháy. Dựng skeleton theo hình nội dung: dòng chữ cùng cỡ font (mỗi dòng cao `h-lh`), control cùng `size` (`shape="control"`), cùng các góc. Bọc nó trong `SkeletonGroup`, thứ đặt `aria-busy` và nói "Loading" trong một status polite. Nhịp pulse chạy theo `duration-loop` và dừng khi giảm chuyển động.
 
 ```tsx
@@ -408,6 +444,8 @@ const [isPending, startTransition] = useTransition()
 
 ### 19. Ảnh giữ chỗ và fade vào
 
+Checked by: judgment
+
 Giữ chỗ của ảnh trước khi nó tải (`ratio`, một class tỉ lệ hoặc một chiều cao), hiện ngay một bản mờ nhỏ của nó, và fade ảnh đầy đủ vào phía trên khi đã tải xong. Dùng `Image` với `placeholderSrc`: một data URL vài trăm byte được tạo lúc thêm ảnh, nên không cần request. Trong app Next.js, `next/image` với `placeholder="blur"` làm cùng việc cho ảnh tĩnh. Không fade khi giảm chuyển động.
 
 ```tsx
@@ -420,6 +458,8 @@ Giữ chỗ của ảnh trước khi nó tải (`ratio`, một class tỉ lệ h
 ## Độ đục
 
 ### 20. Độ đục lấy từ ba token vai trò
+
+Checked by: lint WW_OPACITY, judgment
 
 Không có thang độ đục. Dùng một trong ba token, theo việc làm mờ để làm gì: `opacity-pending` trên nội dung được giữ trên màn hình khi nội dung tiếp theo đang tải (`pending` trên `TabsContent` và `Table` đã áp dụng nó), `opacity-disabled` trên nội dung không phải chữ trong control bị tắt mà không token nào đặt màu (một ô màu, một ảnh, một avatar ảnh), `opacity-subtle` trên hình trang trí nên lùi lại. Không viết bậc khác (`opacity-50`, `opacity-[.7]`) hoặc alpha trên một class màu (`text-text-primary/60`, `bg-accent/50`). Fade một thứ vào hoặc ra thì đi giữa `opacity-0` và `opacity-100`; việc đó ẩn hoặc hiện nó, không làm mờ nó.
 
@@ -437,6 +477,8 @@ Không dùng độ đục để làm chữ nhạt hơn. Chữ phụ dùng `text-
 ## Kính
 
 ### 21. Kính chỉ trên lớp nổi, tối đa hai
+
+Checked by: judgment
 
 Kính là một class cho mỗi mức: `material-thin` cho các thanh (header, thanh nav, thanh tab), `material-thick` cho sheet, popover, dialog và menu, `material-refract` chỉ cho phần tử có kích thước cố định (thanh tab, nút hành động nổi, thanh nav), `material-clear` cho kính trong suốt kiểu trưng bày trên nền màu của Werewolf (thanh tab nổi hay card hero trên một effect hoặc các nền hue). Class vẽ phần nền, độ mờ, viền 1px bao quanh, cùng các nền đặc dự phòng; đừng tự dựng kính từ `bg-*`, `backdrop-blur-*` và một màu alpha. Nền của nó chỉ đủ đục để `text-text-primary` và `text-text-secondary` giữ 4.5:1 trên bất kỳ thứ gì phía sau, nên chỉ dùng hai token đó cho chữ trên kính. `material-clear` là ngoại lệ: nó chỉ được tính trên các màu của Werewolf, nên chỉ nhận `text-text-primary` và icon, và không bao giờ đặt trên ảnh, video hay nội dung người dùng.
 
@@ -457,6 +499,8 @@ Kính là một class cho mỗi mức: `material-thin` cho các thanh (header, t
 ## Bố cục
 
 ### 22. Nội dung app nằm trong một panel inset
+
+Checked by: judgment
 
 Một màn app có Sidebar đặt Sidebar trên canvas sunken và đặt nội dung trang trong một panel bên cạnh, để nội dung đọc như một tấm và điều hướng lùi lại phía sau. `<Sidebar inset>` lấy nền sunken và bỏ cạnh của Sidebar; `<SidebarInset>` là panel: một `main` nền page, có bán kính page, có viền, cách mép canvas 8px và đệm 32px (`p-2xl`), tràn viền với `p-lg` dưới md.
 
@@ -486,6 +530,8 @@ Một màn app có Sidebar đặt Sidebar trên canvas sunken và đặt nội d
 
 ### 23. Icon lấy từ một bộ, logo là logo thật hoặc chữ thường
 
+Checked by: judgment
+
 Dùng một bộ icon cho cả sản phẩm (docs và registry dùng `@tabler/icons-react`), giữ nét mặc định, có `size` trên mọi icon và màu lấy từ `text-icon-*`. Mặc định là outline; bản filled chỉ cho trạng thái đang chọn hoặc đang bật. Không bao giờ tự vẽ icon bằng SVG inline: độ đậm và cỡ của nó không bao giờ khớp với các icon bên cạnh, và một glyph tự vẽ là dấu hiệu đầu tiên của UI do máy sinh.
 
 Logo của một sản phẩm là logo thật của nó. Với sản phẩm khác (nhà cung cấp đăng nhập, tích hợp, tài khoản đã kết nối) dùng `Logo` với `name` của nó. Sản phẩm chưa có logo thì viết tên bằng chữ thường. Một chữ cái trong ô màu không phải logo; chữ viết tắt trong `Avatar` là cho người và tài khoản, không phải cho sản phẩm.
@@ -500,6 +546,8 @@ Logo của một sản phẩm là logo thật của nó. Với sản phẩm khá
 ```
 
 ### 24. Đừng khoanh viền thứ bạn muốn người ta chú ý
+
+Checked by: judgment
 
 Một viền accent hay quầng sáng quanh card nổi bật trông như trạng thái focus hoặc đang chọn mà không ai bấm. Viền ring chỉ có nghĩa là focus (`focus-visible:focus-ring`) hoặc một ô được chọn (`ring-accent` trên card của RadioGroup), không gì khác. Làm nổi thứ quan trọng theo cách hệ thống đã có: vị trí (đầu tiên, to nhất), bề mặt riêng (`bg-background-raised` cạnh các khối sunken), một `Badge`, hoặc Button chính bên trong.
 
@@ -518,6 +566,8 @@ Một viền accent hay quầng sáng quanh card nổi bật trông như trạng
 
 ### 25. Tính năng AI cho thấy AI làm gì
 
+Checked by: judgment
+
 Không lấp lánh, đũa phép hay ngôi sao để trang trí, và không dùng màu tím hay gradient làm "màu AI". Accent vẫn là accent của sản phẩm. Thay vào đó cho thấy việc nó làm: câu hỏi đã gửi, chỉ báo đang gõ khi nó suy nghĩ, câu trả lời hiện ra tại chỗ cùng chiều cao của nó, rồi nguồn và hành động sau đó. Sản phẩm nào vốn dùng icon lấp lánh cho tính năng của mình thì giữ icon đó; lấp lánh thêm vào chỉ để nói "đây là AI" thì bỏ.
 
 ```tsx
@@ -528,6 +578,8 @@ Không lấp lánh, đũa phép hay ngôi sao để trang trí, và không dùng
 ```
 
 ### 26. Các cạnh thẳng hàng hoặc cách nhau một khoảng
+
+Checked by: judgment
 
 Hai cạnh cách nhau 1 đến 3px trông như lỗi: một card dừng hụt cột bên cạnh, một icon lệch chữ một pixel, một badge gần chạm viền. Cho chúng thẳng hàng tuyệt đối, hoặc tách ra ít nhất `gap-sm`. Chấm, badge và viền ring nằm trọn trong padding của phần tử cha, và chữ không bao giờ chạm cạnh hộp chứa nó.
 
@@ -541,6 +593,8 @@ Hai cạnh cách nhau 1 đến 3px trông như lỗi: một card dừng hụt c�
 ## Màn hình
 
 ### 27. Dialog có nhiều vùng đặt mỗi vùng trong một giếng sunken
+
+Checked by: judgment
 
 Dialog chứa bao nhiêu cũng được, tuỳ việc nó phục vụ. Khi nó có từ hai vùng tách biệt trở lên (một vùng xem trước và một danh sách, một bản tóm tắt và một form), mỗi vùng nằm trong một giếng: `bg-background-sunken` với `border border-border` và không có bóng, cách mép dialog 4px hoặc 8px, bán kính bằng bán kính dialog trừ khoảng hở đó (luật 10). Đừng đặt card raised hay surface trong dialog: không có lớp nào sáng hơn raised, nên ở dark mode một card nổi lên khỏi dialog không có chỗ để đi. Chữ ở header và footer thẳng mép với chữ trong các giếng (luật 26). Dialog chỉ có một vùng và AlertDialog giữ phẳng.
 
@@ -561,6 +615,8 @@ Dialog chứa bao nhiêu cũng được, tuỳ việc nó phục vụ. Khi nó c
 
 ### 28. Bảng trên phone hoặc cuộn ngang, hoặc thành hàng
 
+Checked by: judgment
+
 Dưới md, một bảng chọn một trong hai dạng, và màn hình nói rõ dạng nào. Bảng để so sánh giữa các cột (giá, số liệu, ma trận quyền) giữ nguyên cột, cuộn ngang trong khung của nó và ghim cột đầu bằng `sticky start-0` và `border-e border-border`. Danh sách record người dùng mở ra (khách hàng, đơn hàng, ticket) biến mỗi hàng thành hai dòng: tên và con số chính ở dòng đầu, chi tiết và Badge trạng thái ở dòng sau; các cột còn lại chuyển sang trang của record. Mỗi hàng cao ít nhất 44px. Bộ lọc thu về ô tìm kiếm và một nút Lọc mở Sheet dưới, phân trang giữ Trước, Sau và khoảng đang xem. Đừng thu nhỏ chữ để nhét vừa các cột.
 
 ```tsx
@@ -575,6 +631,8 @@ Dưới md, một bảng chọn một trong hai dạng, và màn hình nói rõ 
 
 ### 29. Dưới md, lớp nổi đổi khung theo thứ nó chứa
 
+Checked by: judgment
+
 Dialog không giới hạn thứ nó chứa; trên phone, khung của nó đi theo nội dung. AlertDialog giữ là dialog ở giữa. Dialog vừa màn phone giữ là dialog, rộng hết màn trừ `spacing-lg` mỗi bên. Dialog phải cuộn trên phone (nhiều vùng, một bảng, một vùng xem trước) thành Sheet dưới, cao theo nội dung, `size="lg"` (tối đa ba phần tư màn) hoặc `size="full"`. Một lựa chọn ngắn (sắp xếp, chọn một) là Sheet dưới `size="sm"`. Form trong Sheet bên phải mở thành Sheet dưới với Button chính rộng hết; form cần link riêng là một trang có thanh hành động dính (`border-t`, cộng safe area dưới). Đổi khung ở md là đổi layout, giống Sidebar thành Sheet, nên vẫn giữ luật 16: kích thước component không bao giờ đổi ở breakpoint.
 
 ```tsx
@@ -587,6 +645,8 @@ Dialog không giới hạn thứ nó chứa; trên phone, khung của nó đi th
 ```
 
 ### 30. Ẩn thứ một vai trò không bao giờ dùng được, giải thích thứ chưa dùng được
+
+Checked by: judgment
 
 Ẩn một control, cùng mục điều hướng của nó, khi vai trò của người dùng sẽ không bao giờ được dùng nó. Giữ nó hiện và disabled khi họ có thể có quyền (xin admin, đổi gói) hoặc khi vị trí của nó giúp hiểu màn hình, và nói lý do: bằng chữ phụ, hoặc bằng Tooltip trên một wrapper nhận được focus, vì button disabled không nhận focus nên Tooltip của chính nó không bao giờ mở được bằng bàn phím. Một giá trị người dùng đọc được nhưng không sửa được hiện như chữ (Metadata), không phải một Input disabled. Cả trang họ không mở được là một EmptyState nói ai có thể cấp quyền.
 
@@ -601,6 +661,8 @@ Dialog không giới hạn thứ nó chứa; trên phone, khung của nó đi th
 ```
 
 ### 31. Chỉ cắt chữ ở chỗ có bề ngang cố định
+
+Checked by: judgment
 
 Chỉ cắt chữ về một dòng ở chỗ có bề ngang cố định: ô bảng, hàng danh sách, item Sidebar, tab. Luôn để lại cách đọc đủ chữ (trang của record, một Tooltip, `title`). Heading, nội dung, lỗi và toast xuống dòng, không bao giờ bị cắt. Nhãn Button và Badge giữ một dòng: viết nhãn ngắn hơn thay vì cắt. Định dạng số và ngày theo ngôn ngữ của trang bằng `Intl` (12.480 ở tiếng Việt, 12,480 ở tiếng Anh) và đặt chúng ở mono với `tabular-nums`. Kiểm tra mọi màn với chuỗi tiếng Việt dài, có dấu, ở cỡ heading.
 

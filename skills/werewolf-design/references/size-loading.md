@@ -2,6 +2,8 @@
 
 ### 17. Element sizes come from twelve classes
 
+Checked by: lint WW_SIZE, judgment
+
 Control heights, widths and square slots such as icon buttons come from exactly these 12 classes, so they line up with Button and Input of the same size. Components take the same steps as their `size` prop: `sm`, `md` (the default), `lg`, `xl`. Touch (`pointer: coarse`) moves `md`, `lg` and `xl` up the ladder; `sm` keeps its look.
 
 | Step | Height | Width | Width and height | Mouse | Touch (`pointer: coarse`) |
@@ -34,6 +36,8 @@ Controls shorter than 44px on touch (`sm`, `md`, checkboxes, icon buttons) keep 
 
 ### 18. Never blank content while the next content loads
 
+Checked by: judgment
+
 When the user changes page, tab, filter or page of a table, keep what is on screen until the next content is ready. Make the change in a transition (`useTransition`) and mark the region pending: `pending` on `TabsContent` and `Table` dims it to `opacity-pending` and sets `aria-busy`. Show a Skeleton only when there is nothing to keep (the first load), only after about 150ms, and for at least 300ms once shown (`useSkeletonDelay`), so it never flashes. Shape the skeleton like the content: text lines at the same font size (each line is `h-lh` tall), controls at the same `size` (`shape="control"`), the same corners. Wrap it in `SkeletonGroup`, which sets `aria-busy` and says "Loading" in a polite status. The pulse runs on `duration-loop` and stops under reduced motion.
 
 ```tsx
@@ -48,6 +52,8 @@ const [isPending, startTransition] = useTransition()
 
 ### 19. Images keep their space and fade in
 
+Checked by: judgment
+
 Reserve an image's space before it loads (`ratio`, an aspect class or a height), show a small blurred version of it at once, and fade the full image in over it when it has loaded. Use `Image` with `placeholderSrc`: a data URL of a few hundred bytes made when the image is added, so it needs no request. In a Next.js app, `next/image` with `placeholder="blur"` does the same for static images. No fade under reduced motion.
 
 ```tsx
@@ -60,6 +66,8 @@ Reserve an image's space before it loads (`ratio`, an aspect class or a height),
 ## Opacity
 
 ### 20. Opacity comes from three role tokens
+
+Checked by: lint WW_OPACITY, judgment
 
 There is no opacity scale. Use one of three tokens, by what the dim is for: `opacity-pending` on content kept on screen while the next content loads (`pending` on `TabsContent` and `Table` already applies it), `opacity-disabled` on non-text content in a disabled control whose color no token sets (a color swatch, an image, a photo avatar), `opacity-subtle` on decorative imagery that should recede. Never write another step (`opacity-50`, `opacity-[.7]`) or an alpha on a color class (`text-text-primary/60`, `bg-accent/50`). Fading something in or out goes between `opacity-0` and `opacity-100`; that hides or shows it, it doesn't dim it.
 
