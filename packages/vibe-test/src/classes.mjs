@@ -41,11 +41,6 @@ const PREFIX = { 'background-color': 'bg', 'text-color': 'text', 'border-color':
 // The word a short alias drops per namespace: bg-background-surface -> bg-surface, border-border-strong -> border-strong.
 const DOUBLED = { 'background-color': 'background', 'text-color': 'text', 'border-color': 'border', 'ring-color': 'border', 'placeholder-color': 'text', stroke: 'border' };
 
-/**
- * Per Tailwind namespace, the class suffix of every color token: { 'background-color': { 'background-surface': 'surface', ... } }.
- * Long names when short is false. Short: drop the doubled word; a bare doubled word (border-border) becomes `default`;
- * keep the long name when the short one would collide with another token in the same namespace (bg-red is the solid).
- */
 export function colorSuffixes(names, { short = false } = {}) {
   const out = {};
   for (const [ns, tokens] of Object.entries(colorNamespaces(names))) {

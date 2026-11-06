@@ -10,9 +10,6 @@ import { buildTokens, repoRoot } from "./helpers/tokens"
 // table in skills/werewolf-design/references/size-loading.md and DESIGN.md 9 lists them. No xs: sm is the smallest control.
 const VALID = new Set(["h", "w", "size"].flatMap((p) => ["sm", "md", "lg", "xl"].map((s) => `${p}-element-${s}`)))
 
-// Anything that looks like an element size: h-, w-, size-, min-/max-h- and min-/max-w-element-<step>, and bare
-// h-<t-shirt> or w-<t-shirt>. Not preceded by a word character or a hyphen, so max-w-md (a container width) and
-// var(--size-element-md) are not read as classes.
 const SIZE_LIKE = /(?<![\w-])(?:(?:min-|max-)?[hw]|size)-element-[\w-]+|(?<![\w-])[hw]-(?:xs|sm|md|lg|xl)(?![\w-])/g
 
 // Docs name the wrong guesses on purpose in one line that starts with "Not valid:".

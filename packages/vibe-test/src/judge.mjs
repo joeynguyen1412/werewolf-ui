@@ -36,7 +36,6 @@ set produces no CSS. Score each set 1-5 on:
 - consistency: do the names follow one pattern the developer could predict?
 ${REPLY}`;
 
-// kind: 'token' (docs are token maps) or 'class' (docs are class lists). One prompt, all variants behind letters.
 export function judgePromptMessages(map, docs, answers, prompt, kind = 'token') {
   const doc = kind === 'class' ? classDoc : tokenDoc;
   const label = kind === 'class' ? 'Classes' : 'Tokens';
@@ -77,7 +76,6 @@ export function parseVerdict(text) {
   return JSON.parse(json);
 }
 
-// verdicts: [{ map, verdict }] -> per-variant totals across judges
 export function aggregate(verdicts) {
   const by = {};
   for (const { map, verdict } of verdicts) {
@@ -100,9 +98,6 @@ export function aggregate(verdicts) {
   }]));
 }
 
-// rows: [{ judge, promptId, map, verdict }], one per judge x prompt. Each judge's dimension scores are averaged over
-// the prompts it scored, so a judge counts once per variant (total out of 25, as in round 1); then judges are
-// averaged and spread is max - min of the judge totals. byPrompt: per variant, the mean total per prompt.
 export function aggregatePrompts(rows) {
   const perJudge = {};
   const byPrompt = {};
@@ -132,7 +127,6 @@ export function aggregatePrompts(rows) {
 
 const yesValue = (value) => value === true || value === 'yes' || value === 'Yes';
 
-/** rows: [{ judge, caseId, map, verdict }]. avg is the yes rate in percent, so judgeNoise can compare runs. */
 export function aggregateSkill(rows) {
   const perJudge = {};
   const byCase = {};

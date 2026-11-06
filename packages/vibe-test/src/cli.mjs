@@ -68,7 +68,6 @@ function answers(k) {
   return a;
 }
 
-// Runs async tasks n at a time. Stops starting new ones after the first error and rethrows it.
 async function pool(tasks, n) {
   let i = 0; let err = null;
   await Promise.all(Array.from({ length: Math.min(n, tasks.length) }, async () => {
