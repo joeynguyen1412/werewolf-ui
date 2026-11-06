@@ -1,6 +1,5 @@
-// What the published CLI on npm contains. `npx werewolf-ui add` installs from the catalog packed into the CLI, so a
-// component that reached the registry after the last release is only installable through its registry URL until the
-// next one. Update these three values in the same PR that publishes a new version.
+// CLI_VERSION, CLI_CATALOG and RELEASES match the published npm package.
+// A registry item added after that publish is installed by its registry URL until the publish PR moves all three together.
 import { components } from "@/lib/nav"
 import { registryItemUrl } from "@/lib/site-url.mjs"
 
@@ -13,7 +12,7 @@ export const CLI_CATALOG: readonly string[] = [
   "breadcrumb", "button", "button-group", "calendar", "card", "carousel", "chart", "checkbox", "checklist", "code-block",
   "color-picker", "combobox", "command", "composer", "context-menu", "conversation-list", "counter", "data-trend",
   "date-picker",
-  "dialog", "dropdown-menu", "emoji-picker", "empty-state", "field", "file-upload", "filter-bar", "group-avatar",
+  "dialog", "dropdown-menu", "emoji-picker", "empty-state", "field", "file-upload", "group-avatar",
   "hover-card", "image", "input", "kbd", "label", "link", "logo", "material", "message-actions", "message-bubble",
   "message-list", "metadata", "navbar", "number-input", "otp-input", "pagination", "popover", "progress",
   "radio-group", "rating", "resizable-panels", "rich-text-editor", "scroll-area", "select", "separator", "sheet",

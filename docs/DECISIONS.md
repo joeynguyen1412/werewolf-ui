@@ -1860,3 +1860,9 @@ Design: [docs/specs/2026-11-05-registry-index-discovery-design.md](specs/2026-11
 - The free site lists related registries from the `WEREWOLF_RELATED_REGISTRIES` environment variable; no registry URL is in code. MCP follows `related` only from the free site. `WEREWOLF_UI_OFFLINE=1` turns remote indexes off.
 - The Pro side (serving `index` in its description and building `/pro/r/index.json` from its recipes and an effect descriptor file) is separate work in `werewolf-pro`, described in the spec.
 - Answers to the open questions (Joey, same day): http on localhost stays allowed for index reads; a block is a `screen` entry with `shells`; the agent rule is a paragraph in the design skill, not rule 32; an offline warning on every catalog call and offline protocol tests are fine, because agents that build apps run online; the Pro side goes ahead.
+
+## 2026-11-06: FilterBar is not a component (Joey asked)
+
+- Joey: FilterBar is redundant. An agent can build the same row from Input, Select and Button, so it does not need its own component.
+- Removed from the registry, the docs maps, the design skill's "list of records" row and `CLI_CATALOG`. The 2026-10-22 decision above stays as the record of what was built. Historical release notes that name FilterBar stay as history and do not link to a page.
+- `werewolf-ui@0.1.0-beta.1` on npm still packs FilterBar. The next CLI release is what drops it from the published catalog. This entry does not bump the version.

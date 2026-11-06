@@ -101,7 +101,7 @@
     ],
     "whenNot": [
       "Một field trong form được gửi cùng các field khác. Dùng Textarea trong Field.",
-      "Tìm trong danh sách hoặc ứng dụng. Dùng FilterBar hoặc Command.",
+      "Tìm trong danh sách hoặc ứng dụng. Dùng Input hoặc Command.",
       "Một giá trị một dòng. Dùng Input."
     ]
   }

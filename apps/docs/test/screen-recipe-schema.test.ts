@@ -21,7 +21,7 @@ const screen = {
   avoidWhen: [{ intent: "edit my own profile", use: "account-profile" }, { intent: "audit log of member changes", use: null }],
   regions: [
     { region: "header", components: ["breadcrumb", "button"], size: "md" },
-    { region: "list", components: ["filter-bar", "table", "avatar", "badge", "dropdown-menu"], size: "sm" },
+    { region: "list", components: ["input", "select", "table", "avatar", "badge", "dropdown-menu"], size: "sm" },
   ],
   fill: [
     { kind: "data", file: "registry/blocks/settings/settings-pages.tsx", symbol: "SAMPLE_MEMBERS", note: "Replace with the workspace members query." },

@@ -35,7 +35,6 @@ import emojiPickerSpec from "@/specs/emoji-picker.spec.json"
 import emptyStateSpec from "@/specs/empty-state.spec.json"
 import fieldSpec from "@/specs/field.spec.json"
 import groupAvatarSpec from "@/specs/group-avatar.spec.json"
-import filterBarSpec from "@/specs/filter-bar.spec.json"
 import hoverCardSpec from "@/specs/hover-card.spec.json"
 import inputSpec from "@/specs/input.spec.json"
 import kbdSpec from "@/specs/kbd.spec.json"
@@ -115,7 +114,6 @@ export const SPECS: Record<string, ComponentSpec> = {
   "empty-state": emptyStateSpec as ComponentSpec,
   field: fieldSpec as ComponentSpec,
   "group-avatar": groupAvatarSpec as ComponentSpec,
-  "filter-bar": filterBarSpec as ComponentSpec,
   "hover-card": hoverCardSpec as ComponentSpec,
   input: inputSpec as ComponentSpec,
   kbd: kbdSpec as ComponentSpec,

@@ -32,7 +32,7 @@ Ví dụ của mỗi component nằm trong spec của nó (`spec.examples` từ 
 | --- | --- |
 | Một màn app có điều hướng | Sidebar "Inset layout" (luật 22) |
 | Cài đặt hoặc một form dài | Field "Default" và "With an error", Switch "With a description", RadioGroup "Cards" |
-| Một danh sách bản ghi | Table "Invoices", FilterBar "Small, above a table", Table "No results" và "Next page loading" |
+| Một danh sách bản ghi | Table "Invoices", Input "Clearable search", Select "Default", Table "No results" và "Next page loading" |
 | Các con số chính | DataTrend "Inside a card", rồi dạng Chart gần nhất |
 | Chưa có gì | EmptyState "First use" và "Filtered results" |
 | Lần tải đầu | Skeleton "A card loading" và "A form loading" |

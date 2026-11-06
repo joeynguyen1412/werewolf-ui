@@ -322,17 +322,6 @@ export const usage: Record<string, Usage> = {
       "Pick several items from a list. Use Checkbox.",
     ],
   },
-  "filter-bar": {
-    when: [
-      "Narrow a table, list or chart with a search field and a few filters in one row.",
-      "Show how many results match and let someone clear every filter at once.",
-    ],
-    whenNot: [
-      "Search the whole app or run commands. Use Command.",
-      "Fill in a form that is submitted. Use Field.",
-      "Switch between views of the same content. Use Tabs.",
-    ],
-  },
   navbar: {
     when: [
       "Link the few top-level pages of a site or a small app from the top of every page.",
@@ -384,7 +373,7 @@ export const usage: Record<string, Usage> = {
     ],
     whenNot: [
       "A form field that is submitted with other fields. Use Textarea in a Field.",
-      "Search a list or the app. Use FilterBar or Command.",
+      "Search a list or the app. Use Input or Command.",
       "A one-line value. Use Input.",
     ],
   },

@@ -1572,30 +1572,6 @@
       ]
     },
     {
-      "name": "filter-bar",
-      "type": "registry:ui",
-      "title": "FilterBar",
-      "description": "A row of filters above a table, list or chart: a search field, your filter controls, a clear button and the result count, in a named search landmark. Sizes: sm, md, lg.",
-      "categories": [
-        "Forms"
-      ],
-      "dependencies": [
-        "@tabler/icons-react@^3.49.0"
-      ],
-      "registryDependencies": [
-        "@werewolf/utils",
-        "@werewolf/tokens",
-        "@werewolf/button",
-        "@werewolf/input"
-      ],
-      "files": [
-        {
-          "path": "registry/werewolf/ui/filter-bar.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "navbar",
       "type": "registry:ui",
       "title": "Navbar",
