@@ -1,6 +1,6 @@
 # Design skill structure: router, references and evals
 
-Date: 2026-11-06. Status: proposed, pending Joey. Checked against `origin/main` at `1d44dde`.
+Date: 2026-11-06. Status: Joey answered the open questions on 2026-11-06 (see Decisions); implementation not started. Checked against `origin/main` at `1d44dde`.
 
 ## Goal
 
@@ -106,7 +106,9 @@ Screen work still reads six of nine files, so it saves little. The saving is for
 
 **Install.** The catalog changes from `rules: string` to `skill: { files: { [path]: string } }` with paths relative to the skill folder (`SKILL.md`, `references/type.md`, ...). `build-data.mjs` reads the folder except `evals/`, which stays in this repository. `init` writes every file under `.agents/skills/werewolf-design/` and, for Claude Code, under `.claude/skills/werewolf-design/`, each one a `generated` ledger entry. The pointer and Cursor files don't change: they already name `SKILL.md`, which is now the entry point.
 
-`get_component` stops returning the whole skill with every component. It returns `skill: { entry: "SKILL.md", references: [...] }` and a new read-only MCP tool, `get_skill_file`, returns one file by path. `search` indexes each reference as its own rule document, so a search for "nested radius" returns `surfaces.md` instead of the whole skill.
+**One job per MCP tool.** `get_component` returns the component only (spec, usage, files, dependencies) and no longer carries the skill, not even a pointer list. The skill has its own read-only tool, `get_skill_file`: with no path it returns `SKILL.md` and the list of references, with a path it returns that one file. This lands in step 2, not after step 3 (Joey, 2026-11-06). `search` indexes each reference as its own rule document, so a search for "nested radius" returns `surfaces.md` instead of the whole skill.
+
+**Reference paths are stable.** The ledger only adds files and never removes one a later version stops shipping (Joey, 2026-11-06: no removal). So a reference file, once released, keeps its path: a rule may move between files, but renaming or dropping a file needs its own decision, because the old copy stays in users' projects.
 
 **Docs page.** `parseSkill` reads `SKILL.md`, then each reference in route-table order, and joins them into the same `Skill` shape: lead from `SKILL.md`, groups from the references in rule order, closing from `review.md` and the two closing sections of `SKILL.md`. The page looks the same. The Vietnamese copy stays one file, since nobody installs it; the existing test that compares titles and order of both languages keeps them aligned.
 
@@ -155,7 +157,7 @@ Taste, the part only judgment can check, already has a home: The one idea (alway
 | Docs | `apps/docs/lib/docs/skill.ts`; pages that name the file path (`skill.ts`, `agents.ts`, `migration.ts`, EN and VI) mention the folder |
 | Eval | `packages/vibe-test/src/variants.mjs`, a file-reading agent in `src/llm.mjs`, `cases.json` loader |
 | Tests | `docs-pages.test.tsx`, `element-sizes.test.ts` (size table moves to `size-loading.md`), `catalog.test.mjs`, `build-data.test.mjs`, `init.test.mjs`, `rules.test.mjs`, the packed tarball check |
-| Records | `docs/DECISIONS.md`, AGENTS.md repo map row, DESIGN.md 15 (which points at the skill) |
+| Records | `docs/DECISIONS.md`, AGENTS.md repo map row and MCP status row (six tools become seven), DESIGN.md 15 (which points at the skill), the docs page AI agents and MCP (tool list) |
 
 ## Order of work
 
@@ -170,8 +172,8 @@ Taste, the part only judgment can check, already has a home: The one idea (alway
 - **New rules or rewording.** Every rule moves word for word.
 - **The Pro skill.** Pro screens may ship their own references later; nothing here names them.
 
-## Open questions for Joey
+## Decisions (Joey, 2026-11-06)
 
-1. Is "no worse than `skill-full` beyond noise" the right bar, or should the split also have to win on narrow cases?
-2. Should `get_component` stop sending the whole skill (smaller answers, one more tool call), or keep sending it until step 3 decides?
-3. Moving from one file to the folder is safe: `SKILL.md` keeps its path and the references are new. But once references exist, renaming or dropping one later leaves the old file in users' projects, because the ledger never removes files. Add removal of managed files a version no longer ships, in step 2 or as its own PR?
+1. The bar for step 2 is enough as written: `skill-routed` no worse than `skill-full` beyond run-to-run noise. The split does not also have to win on narrow cases.
+2. `get_component` does not send the skill. One job per tool: components from `get_component`, the skill from `get_skill_file`.
+3. No removal of managed files a version no longer ships. Reference paths stay stable instead (see Install).
