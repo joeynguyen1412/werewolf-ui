@@ -32,6 +32,8 @@ test('data build derives the component inventory and public version from reposit
   assert.deepEqual(button.registryDependencies, ['utils', 'tokens']);
   assert.ok(manifest.tokens.defaults.dark['color-accent']);
   assert.ok(!JSON.stringify(manifest.tokens.defaults).includes('_derived'));
+  assert.match(manifest.rules, /### 17\. Element sizes/);
+  assert.match(manifest.rules, /## Which file to read/);
   assert.deepEqual(await buildData(), manifest);
 });
 

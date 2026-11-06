@@ -93,6 +93,6 @@ test('agent rules and the design skill say to search MCP for an existing screen 
   assert.match(managedInstructions(), /Before you build a page or an effect, call the MCP search tool with the intent/);
   assert.match(managedInstructions(), /prefer an existing screen or effect/i);
   const skill = await fs.readFile(new URL('../../../skills/werewolf-design/SKILL.md', import.meta.url), 'utf8');
-  const start = skill.slice(skill.indexOf('## Start from the closest example'), skill.indexOf('## Type'));
+  const start = skill.slice(skill.indexOf('## Start from the closest example'), skill.indexOf('## Which file to read'));
   assert.match(start, /Before you build a page or an effect, call the MCP `search` tool with the intent/);
 });

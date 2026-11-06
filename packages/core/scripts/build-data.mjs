@@ -8,6 +8,7 @@ import { validateSeed } from '../src/theme.mjs';
 import { buildRegistry } from '../src/registry.mjs';
 import { WerewolfError } from '../src/errors.mjs';
 import { validateAssets } from '../src/validate-assets.mjs';
+import { joinSkill, loadSkillFiles } from '../src/skill-files.mjs';
 import { SITE_URL } from '../../../apps/docs/lib/site-url.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -66,7 +67,7 @@ export async function buildData({ root = ROOT } = {}) {
     siteUrl: SITE_URL,
     items: records,
     tokens: { seed, alias, chart, utilityTheme: await fs.readFile(fileURLToPath(import.meta.resolve('tailwindcss/theme.css')), 'utf8'), defaults: { dark, light, touch } },
-    rules: await fs.readFile(path.join(root, 'skills/werewolf-design/SKILL.md'), 'utf8'),
+    rules: joinSkill(loadSkillFiles(root)),
   });
 }
 
