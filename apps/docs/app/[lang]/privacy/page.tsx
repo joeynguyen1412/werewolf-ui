@@ -15,5 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PrivacyPage({ params }: Props) {
   const lang = (await params).lang as Lang
   const dict = getDictionary(lang)
-  return <LegalPage lang={lang} title={dict.legal.privacyTitle} paragraphs={dict.legal.privacyBody} />
+  return (
+    <LegalPage title={dict.legal.privacyTitle} updated={dict.legal.updated} sections={dict.legal.privacy} />
+  )
 }
