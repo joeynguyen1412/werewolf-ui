@@ -1087,7 +1087,7 @@ const TEMPLATES: Record<string, Template> = {
             el("CardDescription", {}, "Last edited 2 hours ago."),
             v.action && el("CardAction", {}, el("Button", { variant: "secondary", size: "sm" }, "Share"))
           ),
-        el("CardContent", {}, "Design tokens and components for vibe coders."),
+        el("CardContent", {}, "Design tokens and components for teams building with AI."),
         v.footer && el("CardFooter", {}, el("Button", { variant: "secondary" }, "Cancel"), el("Button", {}, "Save"))
       ),
     ],
@@ -1790,8 +1790,8 @@ const TEMPLATES: Record<string, Template> = {
               maxLength: toNumber(maxLength),
               toolbar,
               defaultValue: vi
-                ? "<p>Werewolf là design system cho <strong>vibe coder</strong>.</p>"
-                : "<p>Werewolf is a design system for <strong>vibe coders</strong>.</p>",
+                ? "<p>Werewolf là design system cho <strong>team build cùng AI</strong>.</p>"
+                : "<p>Werewolf is a design system for <strong>teams building with AI</strong>.</p>",
               labels: vi ? { ...VI_RICH_TEXT_LABELS } : undefined,
             })
           ),

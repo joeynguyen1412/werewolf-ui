@@ -365,7 +365,7 @@ export const en = {
     privacy: "Privacy · Werewolf",
     home: "Werewolf: design tokens and components for AI coding agents",
     homeDescription:
-      "Design tokens, themes and React components your AI coding agent can read, so what you vibe code looks designed from the first screen.",
+      "Design tokens, themes and React components your AI coding agent can read, so what your agent builds looks designed from the first screen.",
   },
 }
 

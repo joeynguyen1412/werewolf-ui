@@ -8,7 +8,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 
 ## What Werewolf is
 
-- A commercial design system for vibe coders: people who build UI by prompting AI agents.
+- A commercial design system for anyone in tech who builds UI with AI coding agents: designers, design engineers and engineers.
 - npm package name: `werewolf-ui`. The plain name `werewolf` and the scope `@werewolf` are taken on npm.
 - Registry namespace: `@werewolf`, live and declared in `components.json` (`https://www.werewolf-ui.dev/r/{name}.json`; independent of npm).
 - Handwritten React components in v1. SwiftUI and Compose get tokens and theme only in v1. Native components generated from specs are v2.
