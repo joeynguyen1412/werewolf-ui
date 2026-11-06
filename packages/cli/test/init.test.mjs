@@ -224,12 +224,29 @@ test('selected package assets are isolated copies used by init', async t => {
   const app = await consumer(t);
   const assets = core.getInitAssets();
   assets.seed.seed.accent.$value = '#7c5cff';
-  assets.rules = 'Selected package rules';
-  assert.notEqual(core.getInitAssets().rules, assets.rules);
+  assets.skill.files['SKILL.md'] = 'Selected package rules';
+  assert.notEqual(core.getInitAssets().skill.files['SKILL.md'], assets.skill.files['SKILL.md']);
   const selectedCore = { ...core, getInitAssets: () => structuredClone(assets) };
   assert.equal((await invoke(app, [], { core: selectedCore })).exitCode, 0);
-  assert.equal(await app.read('.agents/skills/werewolf-design/SKILL.md'), assets.rules);
+  assert.equal(await app.read('.agents/skills/werewolf-design/SKILL.md'), 'Selected package rules');
+  assert.equal(await app.read('.agents/skills/werewolf-design/references/type.md'), assets.skill.files['references/type.md']);
   assert.equal(JSON.parse(await app.read('tokens/seed.json')).seed.accent.$value, '#7c5cff');
+});
+
+test('an old single skill file is replaced and the references are added', async t => {
+  const app = await consumer(t);
+  const old = 'Old single skill\n';
+  await app.write('.agents/skills/werewolf-design/SKILL.md', old);
+  await app.write('.werewolf/managed.json', JSON.stringify({ schemaVersion: 1, files: {
+    '.agents/skills/werewolf-design/SKILL.md': createHash('sha256').update(old).digest('hex'),
+  } }, null, 2) + '\n');
+  const response = await invoke(app);
+  assert.equal(response.exitCode, 0, JSON.stringify(response.result));
+  const skill = core.getInitAssets().skill.files;
+  assert.equal(await app.read('.agents/skills/werewolf-design/SKILL.md'), skill['SKILL.md']);
+  assert.equal(await app.read('.agents/skills/werewolf-design/references/surfaces.md'), skill['references/surfaces.md']);
+  const again = await invoke(app);
+  assert.deepEqual(again.result.data.changedFiles, []);
 });
 
 test('incompatible or unknown config and conflicting overrides never mutate files', async t => {
@@ -346,7 +363,17 @@ test('no flag and nothing detected writes exactly the previous default files and
   const response = await invoke(app);
   assert.equal(response.exitCode, 0, JSON.stringify(response.result));
   assert.deepEqual(response.result.data.changedFiles, ['werewolf.json', 'tokens/seed.json', 'styles/werewolf.css',
-    '.agents/skills/werewolf-design/SKILL.md', '.cursor/rules/werewolf.mdc', 'src/index.css', 'AGENTS.md', '.werewolf/managed.json']);
+    '.agents/skills/werewolf-design/SKILL.md',
+    '.agents/skills/werewolf-design/references/type.md',
+    '.agents/skills/werewolf-design/references/spacing.md',
+    '.agents/skills/werewolf-design/references/surfaces.md',
+    '.agents/skills/werewolf-design/references/motion.md',
+    '.agents/skills/werewolf-design/references/size-loading.md',
+    '.agents/skills/werewolf-design/references/glass.md',
+    '.agents/skills/werewolf-design/references/layout.md',
+    '.agents/skills/werewolf-design/references/identity.md',
+    '.agents/skills/werewolf-design/references/review.md',
+    '.cursor/rules/werewolf.mdc', 'src/index.css', 'AGENTS.md', '.werewolf/managed.json']);
   assert.deepEqual(response.result.data.agents, { selected: ['cursor'], source: 'default', sources: { cursor: 'default' }, detected: { env: [], marker: [], signals: [] } });
   assert.ok(response.result.data.files.every(file => file.action === (file.path === 'src/index.css' ? 'updated' : 'created')));
   assert.deepEqual(response.result.data.conflicts, []);
@@ -545,7 +572,9 @@ test('ledger-owned unmodified agent files update in place', async t => {
   const app = await consumer(t);
   assert.equal((await invoke(app, ['--agent', 'claude'])).exitCode, 0);
   const assets = core.getInitAssets();
-  const selectedCore = { ...core, getInitAssets: () => ({ ...structuredClone(assets), rules: assets.rules + '\nNew rule.\n' }) };
+  const next = structuredClone(assets);
+  next.skill.files['SKILL.md'] += '\nNew rule.\n';
+  const selectedCore = { ...core, getInitAssets: () => structuredClone(next) };
   const response = await invoke(app, ['--agent', 'claude'], { core: selectedCore });
   assert.equal(response.exitCode, 0, JSON.stringify(response.result));
   assert.ok(response.result.data.changedFiles.includes('.claude/skills/werewolf-design/SKILL.md'));

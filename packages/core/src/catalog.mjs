@@ -47,13 +47,8 @@ function tokenDocuments(tree, prefix = []) {
   });
 }
 
-function ruleDocuments(markdown) {
-  return markdown.split(/\n(?=### \d+\.)/).flatMap(chunk => {
-    // A rule ends at the next group heading, so closing sections never join the last rule.
-    const description = chunk.split(/\n(?=## )/)[0];
-    const heading = /^### (\d+)\. ([^\n]+)/.exec(description);
-    return heading ? [{ kind: 'rule', name: `rule-${heading[1]}`, title: heading[2], description }] : [];
-  });
+function skillDocuments(files) {
+  return Object.entries(files).map(([name, description]) => ({ kind: 'rule', name, title: name, description }));
 }
 
 const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
@@ -71,7 +66,7 @@ export function createCatalog(manifest) {
   const documents = [
     ...components.map(({ name, title, description, categories }) => ({ kind: 'component', name, title, description, categories })),
     ...tokenDocuments(manifest.tokens.alias),
-    ...ruleDocuments(manifest.rules),
+    ...skillDocuments(manifest.skill.files),
   ].map(document => ({ document, text: JSON.stringify(document).toLowerCase() }));
 
   return {
@@ -119,7 +114,17 @@ export function createCatalog(manifest) {
       const records = [...closure, name].map(key => byName.get(key));
       const files = [...new Map(records.flatMap(record => record.files).map(file => [file.path, file])).values()];
       const dependencies = [...new Set(records.flatMap(record => record.dependencies))];
-      return structuredClone({ ...component, dataVersion: manifest.dataVersion, registryDependencies: closure, dependencies, files, rules: manifest.rules });
+      return structuredClone({ ...component, dataVersion: manifest.dataVersion, registryDependencies: closure, dependencies, files });
+    },
+    getSkillFile({ path: file } = {}) {
+      const files = manifest.skill.files;
+      const references = Object.keys(files).filter(name => name.startsWith('references/')).sort();
+      if (file == null || file === '') return structuredClone({ path: 'SKILL.md', content: files['SKILL.md'], references });
+      if (typeof file !== 'string' || file.startsWith('/') || file.split(/[\\/]/).includes('..') || file === 'evals' || file.startsWith('evals/')) {
+        throw new WerewolfError('WW_ARGUMENT', 'path must stay inside the skill folder.', { exitCode: 2 });
+      }
+      if (!Object.hasOwn(files, file)) throw new WerewolfError('WW_ARGUMENT', `Unknown skill file: ${file}.`, { exitCode: 2 });
+      return { path: file, content: files[file] };
     },
     docsUrl({ name } = {}) {
       if (name === undefined) return `${manifest.siteUrl}/docs/installation`;

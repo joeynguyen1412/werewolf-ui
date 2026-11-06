@@ -2,13 +2,14 @@
 
 D1 handlers, schemas, result envelope and server factory shipped in PR #131. D2 stdio launch and scoped reads ship through PR #132. D3 packed equivalence and configured CLI-client documentation shipped in PR #133. The workspace is private and is not a published MCP executable.
 
-`toolHandlers({core, projectRoot, browser})` returns six asynchronous handlers: `list_components`, `search`, `get_component`, `generate_theme`, `lint` and `check_page`. `createServer({core, projectRoot, browser})` registers exactly those tools with read-only annotations. `browser` (`{chromium, env}`) is optional and replaces the browser `check_page` finds on its own; tests pass a fake one. The caller supplies an already loaded core. `startStdio({core, projectRoot})` validates and canonicalizes the selected directory before connecting one SDK stdio transport. It returns `{close, closed, projectRoot}`; `closed` resolves to the exit code. Direct path handlers expect the canonical root supplied by startup.
+`toolHandlers({core, projectRoot, browser})` returns seven asynchronous handlers: `list_components`, `search`, `get_component`, `get_skill_file`, `generate_theme`, `lint` and `check_page`. `createServer({core, projectRoot, browser})` registers exactly those tools with read-only annotations. `browser` (`{chromium, env}`) is optional and replaces the browser `check_page` finds on its own; tests pass a fake one. The caller supplies an already loaded core. `startStdio({core, projectRoot})` validates and canonicalizes the selected directory before connecting one SDK stdio transport. It returns `{close, closed, projectRoot}`; `closed` resolves to the exit code. Direct path handlers expect the canonical root supplied by startup.
 
 | Tool | Input | Result data |
 | --- | --- | --- |
 | `list_components` | Optional category, status, cursor and limit | Core summaries and next cursor |
 | `search` | Query, optional kind, cursor and limit | Ranked component, token or rule records and next cursor |
-| `get_component` | Name | Core spec, files, usage, dependencies and rules, plus installCommand and proposed destinations |
+| `get_component` | Name | Core spec, files, usage, dependencies, plus installCommand and proposed destinations |
+| `get_skill_file` | Optional path | `SKILL.md` and the reference list, or that one skill file |
 | `generate_theme` | Seed object with optional accent, gray-tint and radius-base | Unchanged core modes, token maps, artifacts and checks |
 | `lint` | Exactly one of files or paths, optional rules | Unchanged source-only core diagnostics, checkedFiles and coverage |
 | `check_page` | One `url` on this computer (localhost, *.localhost, 127.0.0.1, ::1) | `screenshotsDir` and four pages (desktop and phone, dark and light), each with its screenshot path and named findings. Uses `packages/cli/src/render-check.mjs` |

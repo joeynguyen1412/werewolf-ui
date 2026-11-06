@@ -83,7 +83,8 @@ test('--agent replaces detection; otherwise env and markers add to Cursor', asyn
 
 test('reserved paths cover every agent file and never the Copilot repository-wide file', () => {
   for (const file of ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', '.claude/skills/werewolf-design/SKILL.md', '.github/instructions/werewolf.instructions.md',
-    '.windsurf/rules/werewolf.md', '.devin/rules/werewolf.md', '.clinerules/werewolf.md', '.cursor/rules/werewolf.mdc', '.werewolf/managed.json']) {
+    '.windsurf/rules/werewolf.md', '.devin/rules/werewolf.md', '.clinerules/werewolf.md', '.cursor/rules/werewolf.mdc', '.werewolf/managed.json',
+    '.agents/skills/werewolf-design/references/type.md', '.claude/skills/werewolf-design/references/type.md']) {
     assert.ok(RESERVED_PATHS.includes(file), file);
   }
   assert.ok(!RESERVED_PATHS.includes('.github/copilot-instructions.md'));

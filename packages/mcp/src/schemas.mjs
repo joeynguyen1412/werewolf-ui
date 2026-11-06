@@ -21,6 +21,7 @@ export const inputSchemas = Object.freeze({
   list_components: z.strictObject({ category: nonempty.optional(), status: status.optional(), ...pagination }),
   search: z.strictObject({ query: nonempty.max(500), kind: z.enum(['all', 'component', 'token', 'rule', ...REMOTE_KINDS]).optional(), ...pagination }),
   get_component: z.strictObject({ name: nonempty }),
+  get_skill_file: z.strictObject({ path: nonempty.optional() }),
   generate_theme: z.strictObject({ seed, colorMode: z.enum(COLOR_MODES).optional() }),
   lint: z.strictObject({ files: z.array(sourceFile).max(500).optional(), paths: z.array(nonempty).min(1).max(500).optional(),
     rules: z.array(z.enum(RULE_CODES)).optional() }).superRefine((value, ctx) => {
@@ -71,8 +72,9 @@ const tokenMap = z.record(z.string(), z.union([z.string(), z.number()]));
 const dataSchemas = {
   list_components: page(z.union([summary, remoteListRecord])),
   search: page(z.union([catalogSearchRecord, remoteSearchRecord])),
-  get_component: z.union([summary.extend({ files: z.array(file), rules: z.string(), dataVersion: version, installCommand: nonempty,
+  get_component: z.union([summary.extend({ files: z.array(file), dataVersion: version, installCommand: nonempty,
     destinations: z.array(z.strictObject({ sourcePath: nonempty, target: nonempty })) }), remoteDetail]),
+  get_skill_file: z.strictObject({ path: nonempty, content: nonempty, references: z.array(nonempty).optional() }),
   generate_theme: z.strictObject({ schemaVersion: z.literal(1), dataVersion: version, seed, colorMode: z.enum(COLOR_MODES),
     modes: z.strictObject({ dark: tokenMap, light: tokenMap }), touch: tokenMap,
     artifacts: z.array(z.strictObject({ path: nonempty, content: z.string() })),

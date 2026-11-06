@@ -36,7 +36,7 @@ async function loadSpecs(root) {
   return specs;
 }
 
-export async function buildData({ root = ROOT } = {}) {
+export async function buildData({ root = ROOT, joinSkill: oneFile = false } = {}) {
   const { version } = await readJson(path.join(root, 'packages/cli/package.json'));
   const { items } = buildRegistry({ root });
   const specs = await loadSpecs(root);
@@ -61,13 +61,15 @@ export async function buildData({ root = ROOT } = {}) {
     };
   });
   if (specs.size > 0) throw new WerewolfError('WW_ASSETS', `Specs have no registry component: ${[...specs.keys()].join(', ')}`);
+  const files = loadSkillFiles(root);
+  const skill = { files: oneFile ? { 'SKILL.md': joinSkill(files) } : files };
   return validateAssets({
     schemaVersion: 1,
     dataVersion: version,
     siteUrl: SITE_URL,
     items: records,
     tokens: { seed, alias, chart, utilityTheme: await fs.readFile(fileURLToPath(import.meta.resolve('tailwindcss/theme.css')), 'utf8'), defaults: { dark, light, touch } },
-    rules: joinSkill(loadSkillFiles(root)),
+    skill,
   });
 }
 
