@@ -1,12 +1,11 @@
-import type { Lang } from "@/lib/i18n";
-import { components } from "@/lib/nav";
-import { CLI_VERSION } from "./release";
-import type { Doc, Translated } from "./types";
+import type { Lang } from "@/lib/i18n"
+import { components } from "@/lib/nav"
+import { CLI_VERSION } from "./release"
+import type { Doc, Translated } from "./types"
 
 const en = (count: number) => ({
   title: "Introduction",
-  description:
-    "What Werewolf is, what is in it, and how these docs are organized.",
+  description: "What Werewolf is, what is in it, and how these docs are organized.",
   intro:
     "Werewolf is a design system for building UI with AI coding agents. It gives your agent tokens, components and written rules, so screen 10 follows the same design as screen 1.",
   get: {
@@ -65,19 +64,15 @@ const en = (count: number) => ({
         "Foundations",
         "[Colors](/docs/foundations/colors), [Typography](/docs/typography), [Iconography](/docs/iconography), [Tokens](/docs/tokens)",
       ],
-      [
-        "Reference",
-        "[CLI](/docs/cli), [Troubleshooting and FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)",
-      ],
+      ["Reference", "[CLI](/docs/cli), [Troubleshooting and FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)"],
     ],
     next: "New here? Start with [Installation](/docs/installation).",
   },
-});
+})
 
 const vi = (count: number): ReturnType<typeof en> => ({
   title: "Giới thiệu",
-  description:
-    "Werewolf là gì, gồm những gì, và tài liệu này được sắp xếp ra sao.",
+  description: "Werewolf là gì, gồm những gì, và tài liệu này được sắp xếp ra sao.",
   intro:
     "Werewolf là design system để dựng UI cùng agent code AI. Nó đưa cho agent token, component và luật viết sẵn, nên màn hình thứ 10 vẫn theo đúng thiết kế của màn hình đầu tiên.",
   get: {
@@ -136,19 +131,16 @@ const vi = (count: number): ReturnType<typeof en> => ({
         "Nền tảng",
         "[Màu sắc](/docs/foundations/colors), [Kiểu chữ](/docs/typography), [Icon](/docs/iconography), [Token](/docs/tokens)",
       ],
-      [
-        "Tra cứu",
-        "[CLI](/docs/cli), [Xử lý sự cố và FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)",
-      ],
+      ["Tra cứu", "[CLI](/docs/cli), [Xử lý sự cố và FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)"],
     ],
     next: "Mới bắt đầu? Đọc [Cài đặt](/docs/installation) trước.",
   },
-});
+})
 
-const copy: Translated<typeof en> = { en, vi };
+const copy: Translated<typeof en> = { en, vi }
 
 export function introductionDoc(lang: Lang): Doc {
-  const c = copy[lang](components.length);
+  const c = copy[lang](components.length)
   return {
     path: "/docs/introduction",
     title: c.title,
@@ -197,5 +189,5 @@ export function introductionDoc(lang: Lang): Doc {
         ],
       },
     ],
-  };
+  }
 }

@@ -1,48 +1,38 @@
-import fs from "node:fs";
-import path from "node:path";
+import fs from "node:fs"
+import path from "node:path"
 
-import type { Lang } from "@/lib/i18n";
-import { parseMarkdown } from "./markdown";
-import { CLI_VERSION } from "./release";
-import type { Block, Doc, DocSection, Translated } from "./types";
+import type { Lang } from "@/lib/i18n"
+import { parseMarkdown } from "./markdown"
+import { CLI_VERSION } from "./release"
+import type { Block, Doc, DocSection, Translated } from "./types"
 
-export const CLI_REFERENCE_FILE = "docs/cli.md";
+export const CLI_REFERENCE_FILE = "docs/cli.md"
 
 function readReference(): string {
   const candidates = [
     path.join(process.cwd(), CLI_REFERENCE_FILE),
     path.join(process.cwd(), "../..", CLI_REFERENCE_FILE),
-  ];
-  const file = candidates.find((f) => fs.existsSync(f));
-  if (!file)
-    throw new Error(`${CLI_REFERENCE_FILE} not found (cwd ${process.cwd()})`);
-  return fs.readFileSync(file, "utf8");
+  ]
+  const file = candidates.find((f) => fs.existsSync(f))
+  if (!file) throw new Error(`${CLI_REFERENCE_FILE} not found (cwd ${process.cwd()})`)
+  return fs.readFileSync(file, "utf8")
 }
 
 /** The diagnostic code table of docs/cli.md, so the page lists exactly the codes the CLI test checks. */
-export function diagnosticTable(
-  source: string = readReference(),
-): Extract<Block, { type: "table" }> {
-  const section = source
-    .split(/^## /m)
-    .find((s) => s.startsWith("Diagnostic codes"));
-  const table =
-    section &&
-    parseMarkdown(section.split("\n").slice(1).join("\n")).find(
-      (b) => b.type === "table",
-    );
-  if (!table || table.type !== "table")
-    throw new Error(`no diagnostic table in ${CLI_REFERENCE_FILE}`);
-  return table;
+export function diagnosticTable(source: string = readReference()): Extract<Block, { type: "table" }> {
+  const section = source.split(/^## /m).find((s) => s.startsWith("Diagnostic codes"))
+  const table = section && parseMarkdown(section.split("\n").slice(1).join("\n")).find((b) => b.type === "table")
+  if (!table || table.type !== "table") throw new Error(`no diagnostic table in ${CLI_REFERENCE_FILE}`)
+  return table
 }
 
 type Command = {
-  id: string;
-  name: string;
-  text: string;
-  code: string;
-  options?: string[][];
-};
+  id: string
+  name: string
+  text: string
+  code: string
+  options?: string[][]
+}
 
 const en = {
   title: "CLI",
@@ -53,31 +43,15 @@ const en = {
     head: ["Command", "What it does", "Writes files"],
     rows: [
       ["`init`", "Seed, token stylesheet, CSS import and agent rules", "Yes"],
-      [
-        "`add <name...>`",
-        "Component source and its dependencies",
-        "Yes, and runs the package manager",
-      ],
+      ["`add <name...>`", "Component source and its dependencies", "Yes, and runs the package manager"],
       [
         "`login [registry]`",
         "Signs in to a remote registry in the browser and saves its key",
         "The key file outside the app; adds the registry to `werewolf.json`",
       ],
-      [
-        "`logout [namespace]`",
-        "Removes a saved key and revokes it at the registry",
-        "The key file only",
-      ],
-      [
-        "`theme`",
-        "Changes seed choices and regenerates the stylesheet",
-        "Seed and stylesheet",
-      ],
-      [
-        "`lint [paths...]`",
-        "Static styling checks, optional safe fixes",
-        "Only with `--fix`",
-      ],
+      ["`logout [namespace]`", "Removes a saved key and revokes it at the registry", "The key file only"],
+      ["`theme`", "Changes seed choices and regenerates the stylesheet", "Seed and stylesheet"],
+      ["`lint [paths...]`", "Static styling checks, optional safe fixes", "Only with `--fix`"],
       ["`mcp`", "Local MCP server with seven read-only tools", "Never"],
       [
         "`check <url...>`",
@@ -85,11 +59,7 @@ const en = {
         "Screenshots in a new temporary folder only",
       ],
       ["`tokens build`", "Exports tokens for one platform", "Under `--out`"],
-      [
-        "`docs [component]`",
-        "Prints the docs URL and opens it in a terminal",
-        "Never",
-      ],
+      ["`docs [component]`", "Prints the docs URL and opens it in a terminal", "Never"],
     ],
   },
   global: {
@@ -112,10 +82,7 @@ const en = {
         ["`--css`", "The app stylesheet that imports Tailwind"],
         ["`--seed`", "Seed path. Default `tokens/seed.json`"],
         ["`--output`", "Generated stylesheet. Default `styles/werewolf.css`"],
-        [
-          "`--package-manager`",
-          "`npm`, `pnpm`, `yarn` or `bun`, when there is no lockfile or they disagree",
-        ],
+        ["`--package-manager`", "`npm`, `pnpm`, `yarn` or `bun`, when there is no lockfile or they disagree"],
         [
           "`--agent`",
           "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` or `all`, as a comma list",
@@ -152,14 +119,8 @@ const en = {
       options: [
         ["`--accent`", "A 3 or 6 digit hex color"],
         ["`--gray-tint`", "A number from 0 to 1"],
-        [
-          "`--radius-base`",
-          "`sharp`, `default`, `round`, `pill`, or a px value such as `6px`",
-        ],
-        [
-          "`--color-mode`",
-          "`light`, `dark` or `system`, saved in `werewolf.json`.",
-        ],
+        ["`--radius-base`", "`sharp`, `default`, `round`, `pill`, or a px value such as `6px`"],
+        ["`--color-mode`", "`light`, `dark` or `system`, saved in `werewolf.json`."],
       ],
     },
     {
@@ -203,14 +164,8 @@ const en = {
     head: ["Code", "Meaning"],
     rows: [
       ["0", "Success. Lint found no errors, though warnings may remain."],
-      [
-        "1",
-        "Operational failure: a conflict, a write or install failure. Lint found errors.",
-      ],
-      [
-        "2",
-        "Invalid arguments, an unknown component, an invalid seed, or an unsupported or ambiguous project.",
-      ],
+      ["1", "Operational failure: a conflict, a write or install failure. Lint found errors."],
+      ["2", "Invalid arguments, an unknown component, an invalid seed, or an unsupported or ambiguous project."],
       ["130", "Cancelled."],
     ],
   },
@@ -226,7 +181,7 @@ const en = {
     title: "Diagnostic codes",
     text: "Messages are in English and may change; codes are stable. [Troubleshooting](/docs/troubleshooting) explains the common ones.",
   },
-};
+}
 
 const vi: typeof en = {
   title: "CLI",
@@ -237,47 +192,23 @@ const vi: typeof en = {
     head: ["Lệnh", "Làm gì", "Ghi file"],
     rows: [
       ["`init`", "Seed, stylesheet token, CSS import và luật cho agent", "Có"],
-      [
-        "`add <name...>`",
-        "Mã nguồn component và dependency",
-        "Có, và chạy package manager",
-      ],
+      ["`add <name...>`", "Mã nguồn component và dependency", "Có, và chạy package manager"],
       [
         "`login [registry]`",
         "Đăng nhập registry riêng trên trình duyệt và lưu khóa",
         "File khóa ngoài app; thêm registry vào `werewolf.json`",
       ],
-      [
-        "`logout [namespace]`",
-        "Xóa khóa đã lưu và thu hồi nó ở registry",
-        "Chỉ file khóa",
-      ],
-      [
-        "`theme`",
-        "Đổi lựa chọn trong seed và tạo lại stylesheet",
-        "Seed và stylesheet",
-      ],
-      [
-        "`lint [paths...]`",
-        "Kiểm tra style tĩnh, có thể tự sửa an toàn",
-        "Chỉ khi có `--fix`",
-      ],
-      [
-        "`mcp`",
-        "MCP server chạy local với bảy công cụ chỉ đọc",
-        "Không bao giờ",
-      ],
+      ["`logout [namespace]`", "Xóa khóa đã lưu và thu hồi nó ở registry", "Chỉ file khóa"],
+      ["`theme`", "Đổi lựa chọn trong seed và tạo lại stylesheet", "Seed và stylesheet"],
+      ["`lint [paths...]`", "Kiểm tra style tĩnh, có thể tự sửa an toàn", "Chỉ khi có `--fix`"],
+      ["`mcp`", "MCP server chạy local với bảy công cụ chỉ đọc", "Không bao giờ"],
       [
         "`check <url...>`",
         "Chụp màn hình các trang đang chạy ở độ rộng desktop và điện thoại, cả hai theme, và gọi tên lỗi hiển thị",
         "Chỉ ảnh chụp trong một thư mục tạm mới",
       ],
       ["`tokens build`", "Xuất token cho một nền tảng", "Trong `--out`"],
-      [
-        "`docs [component]`",
-        "In URL tài liệu và mở nó trong terminal",
-        "Không bao giờ",
-      ],
+      ["`docs [component]`", "In URL tài liệu và mở nó trong terminal", "Không bao giờ"],
     ],
   },
   global: {
@@ -300,10 +231,7 @@ const vi: typeof en = {
         ["`--css`", "Stylesheet của app có import Tailwind"],
         ["`--seed`", "Đường dẫn seed. Mặc định `tokens/seed.json`"],
         ["`--output`", "Stylesheet được tạo. Mặc định `styles/werewolf.css`"],
-        [
-          "`--package-manager`",
-          "`npm`, `pnpm`, `yarn` hoặc `bun`, khi không có lockfile hoặc thông tin không khớp",
-        ],
+        ["`--package-manager`", "`npm`, `pnpm`, `yarn` hoặc `bun`, khi không có lockfile hoặc thông tin không khớp"],
         [
           "`--agent`",
           "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` hoặc `all`, phân cách bằng dấu phẩy",
@@ -340,14 +268,8 @@ const vi: typeof en = {
       options: [
         ["`--accent`", "Màu hex 3 hoặc 6 ký tự"],
         ["`--gray-tint`", "Số từ 0 đến 1"],
-        [
-          "`--radius-base`",
-          "`sharp`, `default`, `round`, `pill`, hoặc giá trị px như `6px`",
-        ],
-        [
-          "`--color-mode`",
-          "`light`, `dark` hoặc `system`, lưu trong `werewolf.json`.",
-        ],
+        ["`--radius-base`", "`sharp`, `default`, `round`, `pill`, hoặc giá trị px như `6px`"],
+        ["`--color-mode`", "`light`, `dark` hoặc `system`, lưu trong `werewolf.json`."],
       ],
     },
     {
@@ -391,14 +313,8 @@ const vi: typeof en = {
     head: ["Mã", "Ý nghĩa"],
     rows: [
       ["0", "Thành công. Lint không thấy lỗi, có thể còn cảnh báo."],
-      [
-        "1",
-        "Lỗi khi chạy: xung đột, ghi file hoặc cài package thất bại. Lint tìm thấy lỗi.",
-      ],
-      [
-        "2",
-        "Tham số sai, component không tồn tại, seed không hợp lệ, hoặc dự án không được hỗ trợ hay chưa rõ ràng.",
-      ],
+      ["1", "Lỗi khi chạy: xung đột, ghi file hoặc cài package thất bại. Lint tìm thấy lỗi."],
+      ["2", "Tham số sai, component không tồn tại, seed không hợp lệ, hoặc dự án không được hỗ trợ hay chưa rõ ràng."],
       ["130", "Đã hủy."],
     ],
   },
@@ -414,23 +330,21 @@ const vi: typeof en = {
     title: "Mã chẩn đoán",
     text: "Thông báo bằng tiếng Anh và có thể đổi; mã thì cố định. Trang [Xử lý sự cố](/docs/troubleshooting) giải thích các mã hay gặp.",
   },
-};
+}
 
-const copy: Translated<typeof en> = { en, vi };
+const copy: Translated<typeof en> = { en, vi }
 
 export function cliDoc(lang: Lang, codes = diagnosticTable()): Doc {
-  const c = copy[lang];
+  const c = copy[lang]
   const commands: DocSection[] = c.commands.map((cmd) => ({
     id: cmd.id,
     title: cmd.name,
     blocks: [
       { type: "code", lang: "bash", code: cmd.code },
       { type: "p", text: cmd.text },
-      ...(cmd.options
-        ? [{ type: "table" as const, head: c.optionHead, rows: cmd.options }]
-        : []),
+      ...(cmd.options ? [{ type: "table" as const, head: c.optionHead, rows: cmd.options }] : []),
     ],
-  }));
+  }))
   return {
     path: "/docs/cli",
     title: c.title,
@@ -440,9 +354,7 @@ export function cliDoc(lang: Lang, codes = diagnosticTable()): Doc {
       {
         id: "commands",
         title: c.overview.title,
-        blocks: [
-          { type: "table", head: c.overview.head, rows: c.overview.rows },
-        ],
+        blocks: [{ type: "table", head: c.overview.head, rows: c.overview.rows }],
         sections: commands,
       },
       {
@@ -466,5 +378,5 @@ export function cliDoc(lang: Lang, codes = diagnosticTable()): Doc {
         blocks: [{ type: "p", text: c.codes.text }, codes],
       },
     ],
-  };
+  }
 }
