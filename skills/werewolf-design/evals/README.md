@@ -2,7 +2,7 @@
 
 Cases that measure whether an agent follows the design skill. The runner is `packages/vibe-test`. It reuses `class-score.mjs`, `WOLF_LINT`, `judge.mjs` and `compare.mjs`.
 
-The baseline is `skill-none` and `skill-full`, three runs each, before the skill file is split. That baseline is not in `docs/vibe-test/` yet. One case can be run first. The full baseline waits until Joey asks for it.
+The baseline is `skill-none` and `skill-full`, three runs each: [docs/vibe-test/2026-11-06-skill-baseline.md](../../../docs/vibe-test/2026-11-06-skill-baseline.md).
 
 ## A case
 
