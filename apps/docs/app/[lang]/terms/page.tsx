@@ -19,13 +19,13 @@ export default async function TermsPage({ params }: Props) {
   const dict = getDictionary(lang)
   return (
     <LegalPage
-      lang={lang}
       title={dict.legal.termsTitle}
-      paragraphs={dict.legal.termsBody}
-      links={[
-        { href: LICENSE_URL, label: dict.footer.license, external: true },
-        { href: proHref(lang, "/pricing"), label: dict.footer.proTerms, external: true },
-      ]}
+      updated={dict.legal.updated}
+      sections={dict.legal.terms}
+      links={{
+        mit: { href: LICENSE_URL, label: dict.footer.license },
+        price: { href: proHref(lang, "/pricing"), label: dict.legal.pricing },
+      }}
     />
   )
 }

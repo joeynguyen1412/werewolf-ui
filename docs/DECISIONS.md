@@ -1861,6 +1861,13 @@ Design: [docs/specs/2026-11-05-registry-index-discovery-design.md](specs/2026-11
 - The Pro side (serving `index` in its description and building `/pro/r/index.json` from its recipes and an effect descriptor file) is separate work in `werewolf-pro`, described in the spec.
 - Answers to the open questions (Joey, same day): http on localhost stays allowed for index reads; a block is a `screen` entry with `shells`; the agent rule is a paragraph in the design skill, not rule 32; an offline warning on every catalog call and offline protocol tests are fine, because agents that build apps run online; the Pro side goes ahead.
 
+## 2026-11-06: Terms and Privacy list every case (Joey asked)
+
+- The pages stay at `/terms` and `/privacy`, with Vietnamese at `/vi/terms` and `/vi/privacy`. No second pair under `/pro`.
+- Each case is a heading. Terms covers the MIT license and a pointer to its warranty text, what Pro keeps out of MIT, price, installation, what a license covers, seats, updates, refunds and where questions go. Privacy covers the language cookie, theme, the dismissed pre-sale bar, favorites, the sign-in hint, Vercel Web Analytics, Pro sign-in, Polar checkout, license mail, CLI keys, CLI sign-in, the other Pro records, and how to clear data on the browser.
+- The figures are the ones already decided: Solo $99 once, Solo $59 for the first 30 days of pre-sale then $99, Team from $299, installation in January 2027, updates for 12 months from delivery, the 2026-10-19 refund, and a team of the buyer plus up to 4 invited people. `werewolf-pro` `apps/preview/lib/sales.ts` still leaves `delivery` empty, so a pricing sentence that fills that field still says to be announced. This page states January 2027 from the 2026-10-19 decision and the pre-sale bar.
+- No postal address, no governing law, and no control that deletes the account email or the license. Questions go to support@werewolf-ui.dev.
+
 ## 2026-11-06: FilterBar is not a component (Joey asked)
 
 - Joey: FilterBar is redundant. An agent can build the same row from Input, Select and Button, so it does not need its own component.

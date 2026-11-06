@@ -115,6 +115,9 @@ describe("a .md for every page, in both languages", () => {
       for (const p of sitePaths()) {
         for (const [, url] of markdownFor(p, lang)!.matchAll(/\]\((https:\/\/www\.werewolf-ui\.dev[^)]*)\)/g)) {
           if (/\.(css|json|txt)$/.test(url)) continue
+          // /pro is the other app on this host. Those pages are HTML, not docs Markdown.
+          const pathname = new URL(url).pathname
+          if (pathname === "/pro" || pathname.startsWith("/pro/")) continue
           expect(pages.has(url), `${lang} ${p} -> ${url}`).toBe(true)
         }
       }

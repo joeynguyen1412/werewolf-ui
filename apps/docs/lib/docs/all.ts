@@ -10,26 +10,31 @@ import { markdownPath, type Lang } from "@/lib/i18n"
 import { dependencyCountFor, dependencySummary } from "@/lib/dependency-counts"
 import { components, firstSentence } from "@/lib/nav"
 import { SITE_URL } from "@/lib/site-url.mjs"
+import { LICENSE_URL } from "@/lib/site-links"
+import { proHref } from "@/lib/site-zone"
 import { SPECS } from "@/lib/specs"
 import { readTokenValues } from "@/lib/token-values"
 
+function legalLink(lang: Lang, dict: ReturnType<typeof getDictionary>, id: string): string {
+  if (id === "mit") return ` [${dict.footer.license}](${LICENSE_URL})`
+  if (id === "price") return ` [${dict.legal.pricing}](${SITE_URL}${proHref(lang, "/pricing")})`
+  return ""
+}
 
 function legalDoc(lang: Lang, page: "terms" | "privacy"): Doc {
   const dict = getDictionary(lang)
   const title = page === "terms" ? dict.legal.termsTitle : dict.legal.privacyTitle
-  const paragraphs = page === "terms" ? dict.legal.termsBody : dict.legal.privacyBody
+  const sections = page === "terms" ? dict.legal.terms : dict.legal.privacy
   return {
     path: `/${page}`,
     title,
-    description: paragraphs[0],
-    intro: paragraphs[0],
-    sections: [
-      {
-        id: page,
-        title,
-        blocks: paragraphs.map((text) => ({ type: "p" as const, text })),
-      },
-    ],
+    description: sections[0]?.body ?? title,
+    intro: dict.legal.updated,
+    sections: sections.map((section) => ({
+      id: section.id,
+      title: section.title,
+      blocks: [{ type: "p" as const, text: section.body + legalLink(lang, dict, section.id) }],
+    })),
   }
 }
 
