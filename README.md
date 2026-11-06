@@ -42,9 +42,9 @@ Components are also published as a registry under the `@werewolf` namespace (`ht
 
 ## Components
 
-72 components ship in the registry (`registry/werewolf/ui/`), each with a spec in `components/<name>.spec.json`:
+75 components ship in the registry (`registry/werewolf/ui/`), each with a spec in `components/<name>.spec.json`:
 
-`button`, `button-group`, `input`, `number-input`, `select`, `tabs`, `calendar`, `date-picker`, `card`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `rating`, `switch`, `separator`, `skeleton`, `spinner`, `stepper`, `progress`, `popover`, `dropdown-menu`, `sheet`, `sidebar`, `slider`, `color-picker`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata`, `alert`, `kbd`, `image`, `toggle`, `toggle-group`, `link`, `empty-state`, `command`, `scroll-area`, `hover-card`, `context-menu`, `bottom-nav`, `data-trend`, `otp-input`, `chart`, `checklist`, `sortable-list`, `filter-bar`, `navbar`, `resizable-panels`, `message-list`, `message-bubble`, `composer`, `attachment-preview`, `conversation-list`, `message-actions`, `emoji-picker`, `avatar-stack`, `group-avatar`, `code-block`, `timeline`, `file-upload`, `rich-text-editor`, `counter`, `time-picker`.
+`button`, `button-group`, `input`, `number-input`, `select`, `tabs`, `calendar`, `date-picker`, `card`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `rating`, `switch`, `separator`, `skeleton`, `spinner`, `stepper`, `progress`, `popover`, `dropdown-menu`, `sheet`, `sidebar`, `slider`, `color-picker`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata`, `alert`, `kbd`, `image`, `toggle`, `toggle-group`, `link`, `empty-state`, `command`, `scroll-area`, `hover-card`, `context-menu`, `bottom-nav`, `data-trend`, `otp-input`, `chart`, `checklist`, `sortable-list`, `navbar`, `resizable-panels`, `message-list`, `message-bubble`, `composer`, `attachment-preview`, `conversation-list`, `message-actions`, `emoji-picker`, `avatar-stack`, `group-avatar`, `code-block`, `timeline`, `file-upload`, `rich-text-editor`, `counter`, `time-picker`.
 
 The registry also ships `tokens` (the token stylesheet, installed to `styles/werewolf.css`) and a `utils` helper for class joining.
 
@@ -104,7 +104,7 @@ Build waves from [docs/component-backlog.md](docs/component-backlog.md), checked
 | Wave | Theme | Status |
 | --- | --- | --- |
 | 1 | Foundation and mobile | NumberInput, Stepper, Rating, ScrollArea, HoverCard, ContextMenu, BottomNav and DatePicker `mode="range"` are on `main`; Sheet `swipeToDismiss` and ActionSheet are planned |
-| 2 | SaaS dashboard | DataTrend and Chart are on `main` (pending review); FilterBar, Navbar, ResizablePanels, Checklist and SortableList are built, pending review |
+| 2 | SaaS dashboard | DataTrend and Chart are on `main` (pending review); Navbar, ResizablePanels, Checklist and SortableList are built, pending review. FilterBar was removed on 2026-11-06 |
 | 3 | Checkout | Planned |
 | 4 | Chat | MessageList, MessageBubble, MessageActions, EmojiPicker, Composer, AttachmentPreview and ConversationList are built, pending review; CodeBlock, Timeline and agent components are planned |
 | 5 | Travel and booking | Planned |

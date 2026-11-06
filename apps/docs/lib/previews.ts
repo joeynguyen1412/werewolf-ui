@@ -1367,32 +1367,6 @@ const TEMPLATES: Record<string, Template> = {
       })]
     },
   },
-  "filter-bar": {
-    content: [toggle("filters", true)],
-    replaces: ["onClear"],
-    propDefaults: { label: "Filter orders", activeCount: "1", resultText: "24 orders" },
-    build: (spec, v, lang) => {
-      const attrs = propAttrs(spec, v, ["label", "activeCount", "onClear", "clearLabel", "resultText"])
-      const size = String(v.size || "md")
-      const count = toNumber(v.activeCount) ?? 0
-      return [el("FilterBar", {
-        ...attrs,
-        label: String(v.label) || "Filter orders",
-        activeCount: count > 0 ? count : undefined,
-        onClear: count > 0 ? { ref: "clearFilters" } : undefined,
-        clearLabel: lang === "vi" ? "Xóa bộ lọc" : v.clearLabel && v.clearLabel !== "Clear filters" ? String(v.clearLabel) : undefined,
-        resultText: String(v.resultText) || undefined,
-        className: "w-full",
-      },
-      el("FilterBarSearch", { label: "Search orders", placeholder: "Search orders" }),
-      v.filters === true && el("Select", { defaultValue: "paid" },
-        el("SelectTrigger", { "aria-label": "Status", size: size === "md" ? undefined : size, className: "w-36" }, el("SelectValue")),
-        el("SelectContent", {},
-          el("SelectItem", { value: "all" }, "All statuses"),
-          el("SelectItem", { value: "paid" }, "Paid"),
-          el("SelectItem", { value: "refunded" }, "Refunded"))))]
-    },
-  },
   navbar: {
     content: [toggle("icons", false), toggle("actions", true)],
     propDefaults: { label: "Main" },

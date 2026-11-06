@@ -154,7 +154,6 @@ import {
   DropdownMenuTrigger,
 } from "@/registry/werewolf/ui/dropdown-menu"
 import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
-import { FilterBar, FilterBarSearch } from "@/registry/werewolf/ui/filter-bar"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/registry/werewolf/ui/hover-card"
 import { Input, InputGroup, InputGroupAddon, InputGroupButton } from "@/registry/werewolf/ui/input"
 import { Counter } from "@/registry/werewolf/ui/counter"
@@ -383,8 +382,6 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   InputGroup: { component: InputGroup, from: ui("input") },
   InputGroupAddon: { component: InputGroupAddon, from: ui("input") },
   InputGroupButton: { component: InputGroupButton, from: ui("input") },
-  FilterBar: { component: FilterBar, from: ui("filter-bar") },
-  FilterBarSearch: { component: FilterBarSearch, from: ui("filter-bar") },
   Counter: { component: Counter, from: ui("counter") },
   NumberInput: { component: NumberInput, from: ui("number-input") },
   OtpInput: { component: OtpInput, from: ui("otp-input") },

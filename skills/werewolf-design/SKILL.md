@@ -37,7 +37,7 @@ Every component's examples are in its spec (`spec.examples` from the MCP `get_co
 | --- | --- |
 | An app screen with navigation | Sidebar "Inset layout" (rule 22) |
 | Settings or a long form | Field "Default" and "With an error", Switch "With a description", RadioGroup "Cards" |
-| A list of records | Table "Invoices", FilterBar "Small, above a table", Table "No results" and "Next page loading" |
+| A list of records | Table "Invoices", Input "Clearable search", Select "Default", Table "No results" and "Next page loading" |
 | Key numbers | DataTrend "Inside a card", then the closest Chart form |
 | Nothing there yet | EmptyState "First use" and "Filtered results" |
 | A first load | Skeleton "A card loading" and "A form loading" |

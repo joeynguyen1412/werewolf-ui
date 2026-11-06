@@ -201,9 +201,6 @@ const PART_VARIANT: Record<string, string> = {
   // SortableList: one row that moves, and the grip button at its start.
   sortableItem: "",
   handle: "",
-  // FilterBar: the wrapper that fades the clear button in, and the result count.
-  clear: "",
-  result: "",
   // Navbar: the link to the home page at the start of the row.
   brand: "",
   // ResizablePanels: one panel, and the small grip on a handle.
