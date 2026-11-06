@@ -4,10 +4,7 @@ import { CLI_VERSION } from "./release"
 import type { Doc, Translated } from "./types"
 
 export const MCP_CONFIG = JSON.stringify(
-  {
-    command: "npx",
-    args: ["--yes", `werewolf-ui@${CLI_VERSION}`, "mcp", "--cwd", "/absolute/path/to/app"],
-  },
+  { command: "npx", args: ["--yes", `werewolf-ui@${CLI_VERSION}`, "mcp", "--cwd", "/absolute/path/to/app"] },
   null,
   2,
 )
@@ -138,71 +135,31 @@ export function agentsDoc(lang: Lang): Doc {
     description: c.description,
     intro: c.intro,
     sections: [
-      {
-        id: "rules",
-        title: c.rules.title,
-        blocks: [
-          { type: "p", text: c.rules.text },
-          {
-            type: "code",
-            lang: "bash",
-            code: "npx werewolf-ui init --agent claude,copilot",
-          },
-          { type: "table", head: c.rules.head, rows: AGENT_FILE_ROWS },
-          { type: "p", text: c.rules.note },
-        ],
-      },
-      {
-        id: "prompt",
-        title: c.prompt.title,
-        blocks: [
-          { type: "p", text: c.prompt.text },
-          { type: "code", lang: "text", code: promptFor("<id>") },
-        ],
-      },
-      {
-        id: "mcp",
-        title: c.mcp.title,
-        blocks: [
-          { type: "p", text: c.mcp.text },
-          { type: "code", lang: "json", code: MCP_CONFIG },
-          { type: "p", text: c.mcp.note },
-        ],
-      },
-      {
-        id: "tools",
-        title: c.tools.title,
-        blocks: [
-          { type: "p", text: c.tools.text },
-          {
-            type: "table",
-            head: c.tools.head,
-            rows: TOOL_ROWS.map((row, i) => [...row, c.tools.returns[i]]),
-          },
-        ],
-      },
-      {
-        id: "discovery",
-        title: c.discovery.title,
-        blocks: [{ type: "p", text: c.discovery.text }],
-      },
-      {
-        id: "markdown",
-        title: c.markdown.title,
-        blocks: [{ type: "p", text: c.markdown.text }],
-      },
-      {
-        id: "review",
-        title: c.review.title,
-        blocks: [
-          { type: "p", text: c.review.text },
-          {
-            type: "code",
-            lang: "bash",
-            code: "npx werewolf-ui lint src --json\nnpx werewolf-ui lint src --fix --yes --json",
-          },
-        ],
-      },
+      { id: "rules", title: c.rules.title, blocks: [
+        { type: "p", text: c.rules.text },
+        { type: "code", lang: "bash", code: "npx werewolf-ui init --agent claude,copilot" },
+        { type: "table", head: c.rules.head, rows: AGENT_FILE_ROWS },
+        { type: "p", text: c.rules.note },
+      ] },
+      { id: "prompt", title: c.prompt.title, blocks: [
+        { type: "p", text: c.prompt.text },
+        { type: "code", lang: "text", code: promptFor("<id>") },
+      ] },
+      { id: "mcp", title: c.mcp.title, blocks: [
+        { type: "p", text: c.mcp.text },
+        { type: "code", lang: "json", code: MCP_CONFIG },
+        { type: "p", text: c.mcp.note },
+      ] },
+      { id: "tools", title: c.tools.title, blocks: [
+        { type: "p", text: c.tools.text },
+        { type: "table", head: c.tools.head, rows: TOOL_ROWS.map((row, i) => [...row, c.tools.returns[i]]) },
+      ] },
+      { id: "discovery", title: c.discovery.title, blocks: [{ type: "p", text: c.discovery.text }] },
+      { id: "markdown", title: c.markdown.title, blocks: [{ type: "p", text: c.markdown.text }] },
+      { id: "review", title: c.review.title, blocks: [
+        { type: "p", text: c.review.text },
+        { type: "code", lang: "bash", code: "npx werewolf-ui lint src --json\nnpx werewolf-ui lint src --fix --yes --json" },
+      ] },
     ],
   }
 }

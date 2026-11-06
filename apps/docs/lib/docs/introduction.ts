@@ -52,18 +52,9 @@ const en = (count: number) => ({
     title: "How these docs are organized",
     head: ["Section", "Pages"],
     rows: [
-      [
-        "Get started",
-        "[Introduction](/docs/introduction), [Installation](/docs/installation), [Migrate an existing app](/docs/migration), [Design skill](/docs/design-skill)",
-      ],
-      [
-        "Guides",
-        "[Using components](/docs/usage), [Screen patterns](/docs/screen-patterns), [Theming](/docs/theming), [AI agents and MCP](/docs/agents), [Accessibility](/docs/accessibility)",
-      ],
-      [
-        "Foundations",
-        "[Colors](/docs/foundations/colors), [Typography](/docs/typography), [Iconography](/docs/iconography), [Tokens](/docs/tokens)",
-      ],
+      ["Get started", "[Introduction](/docs/introduction), [Installation](/docs/installation), [Migrate an existing app](/docs/migration), [Design skill](/docs/design-skill)"],
+      ["Guides", "[Using components](/docs/usage), [Screen patterns](/docs/screen-patterns), [Theming](/docs/theming), [AI agents and MCP](/docs/agents), [Accessibility](/docs/accessibility)"],
+      ["Foundations", "[Colors](/docs/foundations/colors), [Typography](/docs/typography), [Iconography](/docs/iconography), [Tokens](/docs/tokens)"],
       ["Reference", "[CLI](/docs/cli), [Troubleshooting and FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)"],
     ],
     next: "New here? Start with [Installation](/docs/installation).",
@@ -119,18 +110,9 @@ const vi = (count: number): ReturnType<typeof en> => ({
     title: "Tài liệu được sắp xếp thế nào",
     head: ["Mục", "Trang"],
     rows: [
-      [
-        "Bắt đầu",
-        "[Giới thiệu](/docs/introduction), [Cài đặt](/docs/installation), [Chuyển app có sẵn](/docs/migration), [Design skill](/docs/design-skill)",
-      ],
-      [
-        "Hướng dẫn",
-        "[Dùng component](/docs/usage), [Mẫu màn hình](/docs/screen-patterns), [Theme](/docs/theming), [AI agent và MCP](/docs/agents), [Khả năng tiếp cận](/docs/accessibility)",
-      ],
-      [
-        "Nền tảng",
-        "[Màu sắc](/docs/foundations/colors), [Kiểu chữ](/docs/typography), [Icon](/docs/iconography), [Token](/docs/tokens)",
-      ],
+      ["Bắt đầu", "[Giới thiệu](/docs/introduction), [Cài đặt](/docs/installation), [Chuyển app có sẵn](/docs/migration), [Design skill](/docs/design-skill)"],
+      ["Hướng dẫn", "[Dùng component](/docs/usage), [Mẫu màn hình](/docs/screen-patterns), [Theme](/docs/theming), [AI agent và MCP](/docs/agents), [Khả năng tiếp cận](/docs/accessibility)"],
+      ["Nền tảng", "[Màu sắc](/docs/foundations/colors), [Kiểu chữ](/docs/typography), [Icon](/docs/iconography), [Token](/docs/tokens)"],
       ["Tra cứu", "[CLI](/docs/cli), [Xử lý sự cố và FAQ](/docs/troubleshooting), [Changelog](/docs/changelog)"],
     ],
     next: "Mới bắt đầu? Đọc [Cài đặt](/docs/installation) trước.",
@@ -147,39 +129,20 @@ export function introductionDoc(lang: Lang): Doc {
     description: c.description,
     intro: c.intro,
     sections: [
-      {
-        id: "what-you-get",
-        title: c.get.title,
-        blocks: [{ type: "list", items: c.get.items }],
-      },
+      { id: "what-you-get", title: c.get.title, blocks: [{ type: "list", items: c.get.items }] },
       {
         id: "how-it-works",
         title: c.how.title,
         blocks: [
           {
             type: "steps",
-            items: c.how.steps.map((s) => ({
-              title: s.title,
-              blocks: [{ type: "p" as const, text: s.text }],
-            })),
+            items: c.how.steps.map((s) => ({ title: s.title, blocks: [{ type: "p" as const, text: s.text }] })),
           },
         ],
       },
-      {
-        id: "platforms",
-        title: c.platforms.title,
-        blocks: [{ type: "p", text: c.platforms.text }],
-      },
-      {
-        id: "alpha",
-        title: c.status.title,
-        blocks: [{ type: "p", text: c.status.text }],
-      },
-      {
-        id: "free-and-pro",
-        title: c.pro.title,
-        blocks: [{ type: "p", text: c.pro.text }],
-      },
+      { id: "platforms", title: c.platforms.title, blocks: [{ type: "p", text: c.platforms.text }] },
+      { id: "alpha", title: c.status.title, blocks: [{ type: "p", text: c.status.text }] },
+      { id: "free-and-pro", title: c.pro.title, blocks: [{ type: "p", text: c.pro.text }] },
       {
         id: "docs-map",
         title: c.map.title,

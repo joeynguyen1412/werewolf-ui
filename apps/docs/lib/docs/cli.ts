@@ -9,10 +9,7 @@ import type { Block, Doc, DocSection, Translated } from "./types"
 export const CLI_REFERENCE_FILE = "docs/cli.md"
 
 function readReference(): string {
-  const candidates = [
-    path.join(process.cwd(), CLI_REFERENCE_FILE),
-    path.join(process.cwd(), "../..", CLI_REFERENCE_FILE),
-  ]
+  const candidates = [path.join(process.cwd(), CLI_REFERENCE_FILE), path.join(process.cwd(), "../..", CLI_REFERENCE_FILE)]
   const file = candidates.find((f) => fs.existsSync(f))
   if (!file) throw new Error(`${CLI_REFERENCE_FILE} not found (cwd ${process.cwd()})`)
   return fs.readFileSync(file, "utf8")
@@ -26,13 +23,7 @@ export function diagnosticTable(source: string = readReference()): Extract<Block
   return table
 }
 
-type Command = {
-  id: string
-  name: string
-  text: string
-  code: string
-  options?: string[][]
-}
+type Command = { id: string; name: string; text: string; code: string; options?: string[][] }
 
 const en = {
   title: "CLI",
@@ -44,20 +35,12 @@ const en = {
     rows: [
       ["`init`", "Seed, token stylesheet, CSS import and agent rules", "Yes"],
       ["`add <name...>`", "Component source and its dependencies", "Yes, and runs the package manager"],
-      [
-        "`login [registry]`",
-        "Signs in to a remote registry in the browser and saves its key",
-        "The key file outside the app; adds the registry to `werewolf.json`",
-      ],
+      ["`login [registry]`", "Signs in to a remote registry in the browser and saves its key", "The key file outside the app; adds the registry to `werewolf.json`"],
       ["`logout [namespace]`", "Removes a saved key and revokes it at the registry", "The key file only"],
       ["`theme`", "Changes seed choices and regenerates the stylesheet", "Seed and stylesheet"],
       ["`lint [paths...]`", "Static styling checks, optional safe fixes", "Only with `--fix`"],
       ["`mcp`", "Local MCP server with seven read-only tools", "Never"],
-      [
-        "`check <url...>`",
-        "Screenshots running pages at desktop and phone width in both themes and names render problems",
-        "Screenshots in a new temporary folder only",
-      ],
+      ["`check <url...>`", "Screenshots running pages at desktop and phone width in both themes and names render problems", "Screenshots in a new temporary folder only"],
       ["`tokens build`", "Exports tokens for one platform", "Under `--out`"],
       ["`docs [component]`", "Prints the docs URL and opens it in a terminal", "Never"],
     ],
@@ -83,14 +66,8 @@ const en = {
         ["`--seed`", "Seed path. Default `tokens/seed.json`"],
         ["`--output`", "Generated stylesheet. Default `styles/werewolf.css`"],
         ["`--package-manager`", "`npm`, `pnpm`, `yarn` or `bun`, when there is no lockfile or they disagree"],
-        [
-          "`--agent`",
-          "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` or `all`, as a comma list",
-        ],
-        [
-          "`--color-mode`",
-          "`light`, `dark` or `system` on `:root`. Both modes are always installed. Default: the mode your app shows today, else `light`.",
-        ],
+        ["`--agent`", "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` or `all`, as a comma list"],
+        ["`--color-mode`", "`light`, `dark` or `system` on `:root`. Both modes are always installed. Default: the mode your app shows today, else `light`."],
       ],
     },
     {
@@ -193,20 +170,12 @@ const vi: typeof en = {
     rows: [
       ["`init`", "Seed, stylesheet token, CSS import và luật cho agent", "Có"],
       ["`add <name...>`", "Mã nguồn component và dependency", "Có, và chạy package manager"],
-      [
-        "`login [registry]`",
-        "Đăng nhập registry riêng trên trình duyệt và lưu khóa",
-        "File khóa ngoài app; thêm registry vào `werewolf.json`",
-      ],
+      ["`login [registry]`", "Đăng nhập registry riêng trên trình duyệt và lưu khóa", "File khóa ngoài app; thêm registry vào `werewolf.json`"],
       ["`logout [namespace]`", "Xóa khóa đã lưu và thu hồi nó ở registry", "Chỉ file khóa"],
       ["`theme`", "Đổi lựa chọn trong seed và tạo lại stylesheet", "Seed và stylesheet"],
       ["`lint [paths...]`", "Kiểm tra style tĩnh, có thể tự sửa an toàn", "Chỉ khi có `--fix`"],
       ["`mcp`", "MCP server chạy local với bảy công cụ chỉ đọc", "Không bao giờ"],
-      [
-        "`check <url...>`",
-        "Chụp màn hình các trang đang chạy ở độ rộng desktop và điện thoại, cả hai theme, và gọi tên lỗi hiển thị",
-        "Chỉ ảnh chụp trong một thư mục tạm mới",
-      ],
+      ["`check <url...>`", "Chụp màn hình các trang đang chạy ở độ rộng desktop và điện thoại, cả hai theme, và gọi tên lỗi hiển thị", "Chỉ ảnh chụp trong một thư mục tạm mới"],
       ["`tokens build`", "Xuất token cho một nền tảng", "Trong `--out`"],
       ["`docs [component]`", "In URL tài liệu và mở nó trong terminal", "Không bao giờ"],
     ],
@@ -232,14 +201,8 @@ const vi: typeof en = {
         ["`--seed`", "Đường dẫn seed. Mặc định `tokens/seed.json`"],
         ["`--output`", "Stylesheet được tạo. Mặc định `styles/werewolf.css`"],
         ["`--package-manager`", "`npm`, `pnpm`, `yarn` hoặc `bun`, khi không có lockfile hoặc thông tin không khớp"],
-        [
-          "`--agent`",
-          "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` hoặc `all`, phân cách bằng dấu phẩy",
-        ],
-        [
-          "`--color-mode`",
-          "`light`, `dark` hoặc `system` trên `:root`. Luôn cài cả hai chế độ. Mặc định: chế độ app đang hiển thị, nếu không có thì `light`.",
-        ],
+        ["`--agent`", "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` hoặc `all`, phân cách bằng dấu phẩy"],
+        ["`--color-mode`", "`light`, `dark` hoặc `system` trên `:root`. Luôn cài cả hai chế độ. Mặc định: chế độ app đang hiển thị, nếu không có thì `light`."],
       ],
     },
     {
@@ -351,32 +314,11 @@ export function cliDoc(lang: Lang, codes = diagnosticTable()): Doc {
     description: c.description,
     intro: c.intro,
     sections: [
-      {
-        id: "commands",
-        title: c.overview.title,
-        blocks: [{ type: "table", head: c.overview.head, rows: c.overview.rows }],
-        sections: commands,
-      },
-      {
-        id: "global-options",
-        title: c.global.title,
-        blocks: [{ type: "list", items: c.global.items }],
-      },
-      {
-        id: "exit-codes",
-        title: c.exit.title,
-        blocks: [{ type: "table", head: c.exit.head, rows: c.exit.rows }],
-      },
-      {
-        id: "conflicts",
-        title: c.conflicts.title,
-        blocks: [{ type: "list", items: c.conflicts.items }],
-      },
-      {
-        id: "diagnostic-codes",
-        title: c.codes.title,
-        blocks: [{ type: "p", text: c.codes.text }, codes],
-      },
+      { id: "commands", title: c.overview.title, blocks: [{ type: "table", head: c.overview.head, rows: c.overview.rows }], sections: commands },
+      { id: "global-options", title: c.global.title, blocks: [{ type: "list", items: c.global.items }] },
+      { id: "exit-codes", title: c.exit.title, blocks: [{ type: "table", head: c.exit.head, rows: c.exit.rows }] },
+      { id: "conflicts", title: c.conflicts.title, blocks: [{ type: "list", items: c.conflicts.items }] },
+      { id: "diagnostic-codes", title: c.codes.title, blocks: [{ type: "p", text: c.codes.text }, codes] },
     ],
   }
 }
