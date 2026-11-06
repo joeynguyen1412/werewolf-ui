@@ -7,7 +7,7 @@ import { createTokenBuilder, createTokenRenderer } from './build-tokens.mjs';
 export async function createCore({ dataUrl }) {
   const assets = await loadAssets(dataUrl);
   return { ...createCatalog(assets), lint: createLinter(assets), generateTheme: createThemeGenerator(assets), buildTokens: createTokenBuilder(assets), renderTokens: createTokenRenderer(assets),
-    getInitAssets: () => structuredClone({ seed: assets.tokens.seed, rules: assets.rules }) };
+    getInitAssets: () => structuredClone({ seed: assets.tokens.seed, skill: assets.skill }) };
 }
 
 export { resolveProjectPath } from './path-policy.mjs';

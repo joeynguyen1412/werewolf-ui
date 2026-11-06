@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// node src/cli.mjs <kits|run|score|judge|report|all|compare> [--out dir] [--seed path] [--mode dark|light] [--judges 3]
+// node src/cli.mjs <kits|run|score|judge|report|all|compare|skill> [--out dir] [--seed path] [--mode dark|light] [--judges 3]
 //   [--kind token|class|all] [--prompts p01-alerts,p03-button] [--variants baseline,class-current] [--concurrency 4]
 //   compare: --runs dirA,dirB,... writes <out>/combined.md
+//   skill: --cases button-loading --variants skill-none,skill-full
 // Every API call appends its token usage to <out>/usage.jsonl; `report` adds an estimated cost.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,6 +16,7 @@ import { CLASS_VARIANTS, CLASS_SKIP_PROMPTS, writeClassVariants } from './classe
 import { llmConfigured, chat } from './llm.mjs';
 import { summarizeUsage, priceTable } from './pricing.mjs';
 import { compareRuns } from './compare.mjs';
+import { executeSkillEval, loadCases, prepareClassCurrent } from './skill-eval.mjs';
 
 const argv = process.argv.slice(2);
 const cmd = argv[0];
@@ -66,7 +68,6 @@ function answers(k) {
   return a;
 }
 
-// Runs async tasks n at a time. Stops starting new ones after the first error and rethrows it.
 async function pool(tasks, n) {
   let i = 0; let err = null;
   await Promise.all(Array.from({ length: Math.min(n, tasks.length) }, async () => {
@@ -216,7 +217,25 @@ const steps = {
     write(path.join(out, 'combined.md'), compareRuns(runs.map((r) => path.resolve(r))));
     console.log(`Combined: ${path.join(out, 'combined.md')}`);
   },
+  async skill() {
+    const cases = loadCases();
+    const wanted = list('cases');
+    const selected = wanted ? cases.filter((item) => wanted.includes(item.id)) : cases;
+    if (wanted && selected.length !== wanted.length) {
+      const known = new Set(cases.map((item) => item.id));
+      throw new Error(`Unknown case: ${wanted.filter((id) => !known.has(id)).join(', ')}`);
+    }
+    const variantIds = list('variants') ?? ['skill-none', 'skill-full'];
+    const judges = Number(opt('judges', 3));
+    const classVariant = await prepareClassCurrent(out, {
+      seed: opt('seed') ? path.resolve(opt('seed')) : undefined,
+      mode: opt('mode', 'dark'),
+    });
+    const result = await executeSkillEval({ out, cases: selected, variantIds, classVariant, judges, concurrency, usageFile });
+    if (result.mode === 'kits') console.log(`No VIBE_API_* env set, wrote kits in ${out}/kits.`);
+    else console.log(`Skill eval: ${path.join(out, 'report.md')}`);
+  },
 };
 
-if (!steps[cmd]) { console.error('usage: cli.mjs <kits|run|score|judge|report|all|compare> [--out dir] [--seed path] [--mode dark|light] [--judges 3] [--kind token|class|all] [--prompts ids] [--variants ids] [--concurrency n] [--runs dirs]'); process.exit(1); }
+if (!steps[cmd]) { console.error('usage: cli.mjs <kits|run|score|judge|report|all|compare|skill> [--out dir] [--seed path] [--mode dark|light] [--judges 3] [--kind token|class|all] [--prompts ids] [--cases ids] [--variants ids] [--concurrency n] [--runs dirs]'); process.exit(1); }
 await steps[cmd]();

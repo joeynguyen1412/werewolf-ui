@@ -4,12 +4,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { colorNamespaces } from '../../tokens/src/tailwind.mjs';
+import { joinSkill, loadSkillFiles } from '../../core/src/skill-files.mjs';
 import { rulesText } from './variants.mjs';
 
-/** The design skill as users install it, without its front matter. */
+/** The design skill as one document, without its front matter. */
 export function skillText() {
-  const file = path.join(import.meta.dirname, '../../../skills/werewolf-design/SKILL.md');
-  return fs.readFileSync(file, 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '').trim();
+  const root = path.join(import.meta.dirname, '../../..');
+  return joinSkill(loadSkillFiles(root)).replace(/^---\n[\s\S]*?\n---\n/, '').trim();
 }
 
 export const CLASS_VARIANTS = {
@@ -23,7 +24,7 @@ export const CLASS_VARIANTS = {
     rules: rulesText('pairing-rules.class.md'),
   },
   'class-current-skill': {
-    question: 'class-current plus the whole design skill (skills/werewolf-design/SKILL.md, front matter removed): does the shipped skill change the result? Same classes; only the rules text differs. Agents build static HTML, so rules about React components apply only through their classes.',
+    question: 'class-current plus the whole design skill (the router and its references, front matter removed): does the shipped skill change the result? Same classes; only the rules text differs. Agents build static HTML, so rules about React components apply only through their classes.',
     short: false,
     rules: skillText(),
   },
@@ -40,11 +41,6 @@ const PREFIX = { 'background-color': 'bg', 'text-color': 'text', 'border-color':
 // The word a short alias drops per namespace: bg-background-surface -> bg-surface, border-border-strong -> border-strong.
 const DOUBLED = { 'background-color': 'background', 'text-color': 'text', 'border-color': 'border', 'ring-color': 'border', 'placeholder-color': 'text', stroke: 'border' };
 
-/**
- * Per Tailwind namespace, the class suffix of every color token: { 'background-color': { 'background-surface': 'surface', ... } }.
- * Long names when short is false. Short: drop the doubled word; a bare doubled word (border-border) becomes `default`;
- * keep the long name when the short one would collide with another token in the same namespace (bg-red is the solid).
- */
 export function colorSuffixes(names, { short = false } = {}) {
   const out = {};
   for (const [ns, tokens] of Object.entries(colorNamespaces(names))) {

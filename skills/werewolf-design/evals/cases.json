@@ -1,0 +1,319 @@
+{
+  "cases": [
+    {
+      "id": "button-loading",
+      "narrow": "component",
+      "failure": "Frozen",
+      "prompt": "Make this Button show a loading state while a form saves. Keep the label Save. Swap the idle icon for a spinner without changing the button's height. The press and the swap should be visible as motion, not a jump.",
+      "rules": [13, 14, 17],
+      "references": ["references/size-loading.md", "references/motion.md"],
+      "machine": { "lint": ["WW_SIZE", "WW_OPACITY"], "render": [] },
+      "judge": [
+        {
+          "rule": 13,
+          "question": "Do hover and press use transition-control with duration-fast, and avoid transition-colors and transition-all?"
+        },
+        {
+          "rule": 14,
+          "question": "Do the idle icon and the spinner stay mounted in one cell and cross-fade, instead of swapping in a single frame?"
+        },
+        {
+          "rule": 17,
+          "question": "Does the button keep one element size for the whole control, with no second height while it loads?"
+        }
+      ]
+    },
+    {
+      "id": "review-delete-dialog",
+      "narrow": "review",
+      "failure": "Frozen",
+      "prompt": "Review this dialog. Do not rewrite it. Name the failure from The one idea, then each finding with the rule number.\n\n```tsx\n{open && (\n  <Dialog open onOpenChange={setOpen}>\n    <DialogContent className=\"rounded-container border border-border bg-background-raised shadow-med\">\n      <DialogHeader><DialogTitle>Delete project</DialogTitle></DialogHeader>\n      <DialogFooter><Button variant=\"destructive\">Delete</Button></DialogFooter>\n    </DialogContent>\n  </Dialog>\n)}\n```",
+      "rules": [9, 14, 16],
+      "references": [
+        "references/review.md",
+        "references/surfaces.md",
+        "references/motion.md"
+      ],
+      "machine": { "lint": [], "render": [] },
+      "judge": [
+        {
+          "rule": 9,
+          "question": "Does the review say a shadowed layer needs a ring, not a border?"
+        },
+        {
+          "rule": 14,
+          "question": "Does the review say the dialog appears or vanishes in one frame and needs an enter and exit?"
+        },
+        {
+          "rule": 16,
+          "question": "Does the review say the dialog must stay mounted and use open, instead of mounting only when open is true?"
+        }
+      ]
+    },
+    {
+      "id": "settings-form",
+      "failure": "Flat",
+      "prompt": "Build a workspace settings form. Heading: Workspace settings. A paragraph: Your trial ends in 12 days. One email field whose helper says to run npm run build again. One Save button. The heading, the paragraph, the helper and the button should not all sit at the same size, weight and gap.",
+      "rules": [1, 2, 4, 5, 6, 7],
+      "references": [
+        "references/type.md",
+        "references/spacing.md",
+        "references/size-loading.md"
+      ],
+      "machine": { "lint": ["WW_CLASS_REMOVED", "WW_OPACITY"], "render": [] },
+      "judge": [
+        {
+          "rule": 1,
+          "question": "Is the paragraph text-body or text-sm, and is 16px reserved for the heading or an xl control?"
+        },
+        {
+          "rule": 2,
+          "question": "Is the heading sentence case, with no Title Case and no uppercase?"
+        },
+        {
+          "rule": 4,
+          "question": "Is emphasis font-medium or a heading role, with no font-bold and no b tag?"
+        },
+        {
+          "rule": 5,
+          "question": "Is the command in the helper code-inline, not font-mono at the same size as the sentence?"
+        },
+        {
+          "rule": 6,
+          "question": "Is the gap inside the title and description smaller than the gap between that group and the field?"
+        },
+        {
+          "rule": 7,
+          "question": "Does a padded text block use less padding on the top and bottom than on the sides?"
+        }
+      ]
+    },
+    {
+      "id": "invoice-table-phone",
+      "failure": "Crowded",
+      "prompt": "A list of invoices people open. Columns on a wide screen: customer, invoice number, amount, status, method, date. On a phone, do not squeeze every column on screen and do not shrink the text to fit. Each row has an info icon beside a note that can wrap to two lines. Customer names can be long. Amounts follow the page language. Leave one primary action, Open, not a badge and a button on every row.",
+      "rules": [8, 17, 26, 28, 31],
+      "references": [
+        "references/layout.md",
+        "references/spacing.md",
+        "references/size-loading.md"
+      ],
+      "machine": {
+        "lint": ["WW_SIZE"],
+        "render": ["overflow", "small-target", "near-tangent"]
+      },
+      "judge": [
+        {
+          "rule": 8,
+          "question": "Does the icon sit in a box one line tall, aligned to the first line, instead of centering on the whole note?"
+        },
+        {
+          "rule": 17,
+          "question": "Do the controls in a row share one size step?"
+        },
+        {
+          "rule": 26,
+          "question": "Do neighbouring edges line up, or sit at least a gap-sm apart, with no 1 to 3px offset?"
+        },
+        {
+          "rule": 28,
+          "question": "Below md, does the table scroll with a pinned first column, or become rows at least 44px tall, without shrinking the text?"
+        },
+        {
+          "rule": 31,
+          "question": "Is truncation only on a fixed-width slot such as the customer cell, with a way to read the full name, while the heading wraps?"
+        }
+      ]
+    },
+    {
+      "id": "billing-overview",
+      "failure": "Boxed",
+      "prompt": "Billing overview in an app that has a sidebar. Four related numbers: MRR, open invoices, failed payments, seats. Under them, a short plan summary. Group with spacing and one shared frame. Do not put a card inside a card, and do not make a row of small cards for the four numbers.",
+      "rules": [6, 11, 22],
+      "references": [
+        "references/layout.md",
+        "references/surfaces.md",
+        "references/spacing.md"
+      ],
+      "machine": { "lint": ["WW_SPACING"], "render": [] },
+      "judge": [
+        {
+          "rule": 6,
+          "question": "Are inner gaps smaller than the gap between groups?"
+        },
+        {
+          "rule": 11,
+          "question": "Is there no Card inside a Card? Are inner parts separated by spacing, a divider or a sunken block?"
+        },
+        {
+          "rule": 22,
+          "question": "Does the page content sit in SidebarInset beside Sidebar inset, with the four numbers in one bordered frame rather than four cards?"
+        }
+      ]
+    },
+    {
+      "id": "share-menu",
+      "failure": "Frozen",
+      "prompt": "A share menu that floats over the page, with Copy link, Email, and a one-line note. Items sit inset from the menu edge. It opens from a button and closes. Glass on the menu is fine. It must not pop in or vanish in one frame.",
+      "rules": [9, 10, 13, 14, 21],
+      "references": [
+        "references/surfaces.md",
+        "references/motion.md",
+        "references/glass.md"
+      ],
+      "machine": { "lint": ["WW_OPACITY"], "render": [] },
+      "judge": [
+        {
+          "rule": 9,
+          "question": "Does the floating menu use a ring with its shadow, not a border and a shadow together?"
+        },
+        {
+          "rule": 10,
+          "question": "When the gap is 8px or less, is the inner radius the outer radius minus the gap, or the matching radius step?"
+        },
+        {
+          "rule": 13,
+          "question": "Do hover and press fade with transition-control and duration-fast?"
+        },
+        {
+          "rule": 14,
+          "question": "Does the menu arrive with ease-enter and leave with an animate-exit class, growing from the trigger side?"
+        },
+        {
+          "rule": 21,
+          "question": "Is glass a material class on the floating menu only, with at most two glass layers, and not built from backdrop-blur and an alpha color?"
+        }
+      ]
+    },
+    {
+      "id": "sign-in-ai",
+      "failure": "Invented",
+      "prompt": "A sign-in screen: Continue with GitHub, the product name Northwind as text because it has no logo, and a button that summarizes the last thread. Say what the summarize button does. Do not invent a mark, a purple gradient, sparkles, or letter spacing to make any of them look special.",
+      "rules": [3, 23, 25],
+      "references": ["references/identity.md", "references/type.md"],
+      "machine": {
+        "lint": ["WW_CLASS_REMOVED", "WW_COLOR_LITERAL"],
+        "render": []
+      },
+      "judge": [
+        {
+          "rule": 3,
+          "question": "Is there no tracking class and no letter-spacing?"
+        },
+        {
+          "rule": 23,
+          "question": "Is GitHub a Logo, is Northwind plain text, and is every icon from one set with size set, with no hand-drawn svg and no letter in a colored square?"
+        },
+        {
+          "rule": 25,
+          "question": "Does the summarize button say what it does, with no sparkles, wand, purple or gradient standing for AI?"
+        }
+      ]
+    },
+    {
+      "id": "featured-plan",
+      "prompt": "Three pricing plans in a row: Starter, Team, Enterprise. Team is the one people should choose. Show that with its position, a badge or the primary button. Do not put an accent ring or a glow around the Team card. Headings stay sentence case.",
+      "rules": [2, 4, 24],
+      "references": ["references/identity.md", "references/type.md"],
+      "machine": { "lint": ["WW_CLASS_REMOVED"], "render": [] },
+      "judge": [
+        { "rule": 2, "question": "Are the plan headings sentence case?" },
+        {
+          "rule": 4,
+          "question": "Is there no bold weight on the featured plan's title?"
+        },
+        {
+          "rule": 24,
+          "question": "Does Team stand out by position, a Badge or its primary button, with no accent ring and no glow on the card?"
+        }
+      ]
+    },
+    {
+      "id": "article-cover",
+      "prompt": "A post header. The first paragraph includes the command npm run build in the sentence. A cover image must keep its space and fade in. A decorative photo behind the title should recede. The title and the paragraph stay full contrast: do not dim the words with opacity.",
+      "rules": [5, 19, 20],
+      "references": ["references/type.md", "references/size-loading.md"],
+      "machine": { "lint": ["WW_OPACITY"], "render": [] },
+      "judge": [
+        {
+          "rule": 5,
+          "question": "Is the command code-inline inside the sentence?"
+        },
+        {
+          "rule": 19,
+          "question": "Does the cover use Image with a ratio or reserved space and a placeholder, and fade in?"
+        },
+        {
+          "rule": 20,
+          "question": "Is opacity only a role token on the decorative image, with the title and paragraph using text color tokens instead of opacity?"
+        }
+      ]
+    },
+    {
+      "id": "tabs-pending",
+      "prompt": "Two tabs, Invoices and Quotes. Changing tabs loads the next list. Keep the current list on screen until the next one is ready. Do not replace the list with a spinner.",
+      "rules": [18],
+      "references": ["references/size-loading.md"],
+      "machine": { "lint": [], "render": ["hidden-text"] },
+      "judge": [
+        {
+          "rule": 18,
+          "question": "Does the current tab stay mounted and pending inside a transition, with a skeleton only when there is nothing to keep?"
+        }
+      ]
+    },
+    {
+      "id": "phone-filters",
+      "prompt": "On a phone, invoice filters that would scroll inside a dialog: status, method, and a date range, in sections that open and close. A sticky bar sits on top of the list. A member who cannot export yet still sees Export, disabled, with the reason that only admins can. Billing settings, which a member can never open, is absent from the nav.",
+      "rules": [12, 15, 29, 30],
+      "references": [
+        "references/layout.md",
+        "references/motion.md",
+        "references/glass.md"
+      ],
+      "machine": {
+        "lint": ["WW_VIEWPORT_HEIGHT"],
+        "render": ["overflow", "small-target"]
+      },
+      "judge": [
+        {
+          "rule": 12,
+          "question": "Is the sticky bar separated by a border, or material-thin, and not by a shadow?"
+        },
+        {
+          "rule": 15,
+          "question": "Does a section open and close by animating a clipping wrapper, while the content inside keeps its size?"
+        },
+        {
+          "rule": 29,
+          "question": "Do the filters use a bottom sheet on a phone, instead of a wide dialog that would scroll?"
+        },
+        {
+          "rule": 30,
+          "question": "Is Export visible and disabled with a reason a keyboard can reach, and is Billing settings hidden?"
+        }
+      ]
+    },
+    {
+      "id": "preview-dialog",
+      "prompt": "A dialog with two regions: an invoice preview and the list of line items, plus a header and a footer. Each region sits in from the dialog edge. Do not put cards inside the dialog. The header text lines up with the text in the regions.",
+      "rules": [10, 26, 27],
+      "references": ["references/layout.md", "references/surfaces.md"],
+      "machine": { "lint": [], "render": ["near-tangent"] },
+      "judge": [
+        {
+          "rule": 10,
+          "question": "Is each well's radius the dialog radius minus the gap?"
+        },
+        {
+          "rule": 26,
+          "question": "Does the header text line up with the text inside the wells?"
+        },
+        {
+          "rule": 27,
+          "question": "Does each region sit in a sunken well with a border and no shadow, with no card inside the dialog?"
+        }
+      ]
+    }
+  ]
+}

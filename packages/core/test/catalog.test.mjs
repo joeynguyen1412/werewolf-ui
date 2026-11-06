@@ -17,7 +17,9 @@ test('catalog returns source, draft spec, usage and transitive dependencies toge
   assert.ok(button.registryDependencies.includes('utils'));
   assert.ok(button.registryDependencies.includes('tokens'));
   assert.ok(button.usage.when.length > 0);
-  assert.equal(button.rules, await fs.readFile(new URL('../../../skills/werewolf-design/SKILL.md', import.meta.url), 'utf8'));
+  assert.equal(Object.hasOwn(button, 'rules'), false);
+  const surfaces = core.search({ query: 'concentric', kind: 'rule' }).items;
+  assert.deepEqual(surfaces.map(item => item.name), ['references/surfaces.md']);
   assert.equal(button.dataVersion, '0.1.0-beta.1');
   assert.throws(() => core.getComponent({ name: 'missing-component' }), { code: 'WW_COMPONENT' });
 });
@@ -65,8 +67,9 @@ test('search ranks exact names first and separates components, tokens and rules'
   assert.ok(core.search({ query: 'color-text-primary', kind: 'token' }).items.some(item => item.name === 'color-text-primary'));
   assert.ok(core.search({ query: 'spacing', kind: 'rule' }).items.length > 0);
   const rules = core.search({ query: 'use', kind: 'rule', limit: 50 }).items;
-  assert.ok(rules.length > 1, 'Rules must be individually searchable.');
-  assert.ok(rules.every(rule => /^### \d+\./.test(rule.description)));
+  assert.ok(rules.length > 1, 'Each skill file must be its own search document.');
+  assert.ok(rules.every(rule => rule.name === 'SKILL.md' || rule.name.startsWith('references/')));
+  assert.ok(core.search({ query: 'nested radius', kind: 'rule' }).items.some(item => item.name === 'references/surfaces.md'));
   assert.deepEqual(core.search({ query: 'missing-result-xyz' }).items, []);
   for (const query of ['', ' ', 'x'.repeat(501), 123]) {
     assert.throws(() => core.search({ query }), { code: 'WW_ARGUMENT' });

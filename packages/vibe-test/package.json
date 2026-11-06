@@ -11,7 +11,8 @@
     "judge": "node src/cli.mjs judge",
     "report": "node src/cli.mjs report",
     "test": "node --test test/*.test.mjs",
-    "compare": "node src/cli.mjs compare"
+    "compare": "node src/cli.mjs compare",
+    "skill": "node src/cli.mjs skill"
   },
   "dependencies": {
     "@tailwindcss/node": "4.3.3",

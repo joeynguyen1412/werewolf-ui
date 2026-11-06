@@ -32,6 +32,17 @@ test('data build derives the component inventory and public version from reposit
   assert.deepEqual(button.registryDependencies, ['utils', 'tokens']);
   assert.ok(manifest.tokens.defaults.dark['color-accent']);
   assert.ok(!JSON.stringify(manifest.tokens.defaults).includes('_derived'));
+  assert.match(manifest.skill.files['references/size-loading.md'], /### 17\. Element sizes/);
+  assert.equal(manifest.skill.files['evals/cases.json'], undefined);
+  assert.equal(manifest.rules, undefined);
+  const joined = await buildData({ joinSkill: true });
+  assert.deepEqual(Object.keys(joined.skill.files), ['SKILL.md']);
+  assert.match(joined.skill.files['SKILL.md'], /### 31\. /);
+  const sections = joined.skill.files['SKILL.md'].match(/^## .+$/gm).map(line => line.slice(3));
+  assert.deepEqual(sections, ['The one idea', 'Start from the closest example', 'Type', 'Spacing and alignment', 'Surfaces',
+    'Motion and state', 'Size', 'Loading', 'Opacity', 'Glass', 'Layout', 'Identity and detail', 'Screens',
+    'Before you hand UI back', 'What you see, what you do', 'Review with fresh eyes', 'Hand the work over']);
+  assert.doesNotMatch(joined.skill.files['SKILL.md'], /references\//);
   assert.deepEqual(await buildData(), manifest);
 });
 

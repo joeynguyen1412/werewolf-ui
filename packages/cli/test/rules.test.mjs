@@ -83,7 +83,8 @@ test('--agent replaces detection; otherwise env and markers add to Cursor', asyn
 
 test('reserved paths cover every agent file and never the Copilot repository-wide file', () => {
   for (const file of ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', '.claude/skills/werewolf-design/SKILL.md', '.github/instructions/werewolf.instructions.md',
-    '.windsurf/rules/werewolf.md', '.devin/rules/werewolf.md', '.clinerules/werewolf.md', '.cursor/rules/werewolf.mdc', '.werewolf/managed.json']) {
+    '.windsurf/rules/werewolf.md', '.devin/rules/werewolf.md', '.clinerules/werewolf.md', '.cursor/rules/werewolf.mdc', '.werewolf/managed.json',
+    '.agents/skills/werewolf-design/references/type.md', '.claude/skills/werewolf-design/references/type.md']) {
     assert.ok(RESERVED_PATHS.includes(file), file);
   }
   assert.ok(!RESERVED_PATHS.includes('.github/copilot-instructions.md'));
@@ -93,6 +94,6 @@ test('agent rules and the design skill say to search MCP for an existing screen 
   assert.match(managedInstructions(), /Before you build a page or an effect, call the MCP search tool with the intent/);
   assert.match(managedInstructions(), /prefer an existing screen or effect/i);
   const skill = await fs.readFile(new URL('../../../skills/werewolf-design/SKILL.md', import.meta.url), 'utf8');
-  const start = skill.slice(skill.indexOf('## Start from the closest example'), skill.indexOf('## Type'));
+  const start = skill.slice(skill.indexOf('## Start from the closest example'), skill.indexOf('## Which file to read'));
   assert.match(start, /Before you build a page or an effect, call the MCP `search` tool with the intent/);
 });

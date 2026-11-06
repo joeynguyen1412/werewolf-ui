@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { chat, roleConfig, requestBody, retryDelay, retryable } from '../src/llm.mjs';
+import { chat, READ_FILE_TOOL, roleConfig, requestBody, retryDelay, retryable, skillFolderReader } from '../src/llm.mjs';
 import { priceFor, callCost, summarizeUsage, priceTable, DEFAULT_PRICES } from '../src/pricing.mjs';
 
 const KEYS = ['VIBE_API_BASE', 'VIBE_API_KEY', 'VIBE_MODEL', 'VIBE_JUDGE_MODEL', 'VIBE_TEMPERATURE',
@@ -38,6 +38,34 @@ afterEach(() => {
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ww-llm-'));
 const msgs = [{ role: 'user', content: 'hi' }];
+
+const toolReply = (id, args) => new Response(JSON.stringify({
+  model: 'resp-model',
+  choices: [{ message: { content: null, tool_calls: [{ id, type: 'function', function: { name: 'read_file', arguments: JSON.stringify(args) } }] } }],
+  usage: { prompt_tokens: 10, completion_tokens: 5 },
+}), { status: 200 });
+
+test('tool calls go out only when a tool is passed, then the tool result returns', async () => {
+  const root = tmp();
+  fs.writeFileSync(path.join(root, 'SKILL.md'), 'router text');
+  const opened = [];
+  mockFetch(toolReply('call_1', { path: 'SKILL.md' }), reply('done'));
+  const text = await chat(msgs, { tools: [READ_FILE_TOOL], callTool: skillFolderReader(root, opened) });
+  assert.equal(text, 'done');
+  assert.deepEqual(opened, ['SKILL.md']);
+  assert.equal(calls[0].body.tools[0].function.name, 'read_file');
+  assert.equal(calls[1].body.messages.at(-1).role, 'tool');
+  assert.equal(calls[1].body.messages.at(-1).content, 'router text');
+  assert.equal(calls[1].body.messages.at(-2).tool_calls[0].id, 'call_1');
+});
+
+test('a tool loop that never finishes throws', async () => {
+  mockFetch(toolReply('call_1', { path: 'SKILL.md' }));
+  await assert.rejects(
+    () => chat(msgs, { tools: [READ_FILE_TOOL], callTool: async () => 'x', maxTurns: 1 }),
+    /Tool loop ended before a final reply/,
+  );
+});
 
 test('no temperature or reasoning_effort unless configured', async () => {
   mockFetch(reply('ok'));
@@ -183,6 +211,24 @@ test('judge rejects a bad --judges value', () => {
   const env = { ...process.env }; delete env.VIBE_API_KEY;
   assert.throws(() => execFileSync(process.execPath, [path.join(import.meta.dirname, '../src/cli.mjs'), 'judge', '--out', tmp(), '--judges', '0'],
     { encoding: 'utf8', env, stdio: 'pipe' }), /--judges must be a positive integer/);
+});
+
+test('foldStream joins streamed tool call deltas by index', async () => {
+  const { foldStream } = await import('../src/llm.mjs');
+  const sse = [
+    'data: {"model":"m1","choices":[{"delta":{"role":"assistant","tool_calls":[{"index":0,"id":"call_a","type":"function","function":{"name":"read_file","arguments":""}}]}}]}',
+    'data: {"model":"m1","choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{\\"path\\":"}}]}}]}',
+    'data: {"model":"m1","choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\\"SKILL.md\\"}"}}]}}]}',
+    'data: {"model":"m1","choices":[{"delta":{"tool_calls":[{"index":1,"id":"call_b","type":"function","function":{"name":"read_file","arguments":"{\\"path\\":\\"references/type.md\\"}"}}]}}]}',
+    'data: [DONE]',
+  ].join('\n');
+  const message = foldStream(sse).choices[0].message;
+  assert.equal(message.content, '');
+  assert.deepEqual(message.tool_calls, [
+    { id: 'call_a', type: 'function', function: { name: 'read_file', arguments: '{"path":"SKILL.md"}' } },
+    { id: 'call_b', type: 'function', function: { name: 'read_file', arguments: '{"path":"references/type.md"}' } },
+  ]);
+  assert.equal('tool_calls' in foldStream('data: {"choices":[{"delta":{"content":"hi"}}]}').choices[0].message, false);
 });
 
 test('foldStream joins SSE deltas and keeps model and usage', async () => {

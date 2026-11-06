@@ -103,7 +103,7 @@ const en: Copy = {
       ],
       [
         "Agent rule files",
-        "Created, for example `.agents/skills/werewolf-design/SKILL.md` and `.cursor/rules/werewolf.mdc`.",
+        "Created, for example `.agents/skills/werewolf-design/SKILL.md`, the rest of that skill folder, and `.cursor/rules/werewolf.mdc`.",
       ],
       [
         "`.werewolf/managed.json`",
@@ -290,7 +290,7 @@ const vi: Copy = {
       ],
       [
         "File luật cho agent",
-        "Tạo mới, ví dụ `.agents/skills/werewolf-design/SKILL.md` và `.cursor/rules/werewolf.mdc`.",
+        "Tạo mới, ví dụ `.agents/skills/werewolf-design/SKILL.md`, các file còn lại trong thư mục skill đó, và `.cursor/rules/werewolf.mdc`.",
       ],
       [
         "`.werewolf/managed.json`",
@@ -347,7 +347,7 @@ const vi: Copy = {
       id: "color-mode",
       title: "Chế độ màu theo app của bạn, nếu init đọc đúng",
       problem:
-        "Cả token sáng và tối đều được cài. Init đặt lên `:root` chế độ app đang hiển thị: class hoặc `data-theme` trên `<html>`, `forcedTheme` hay `defaultTheme` của theme provider, `<meta name=\"color-scheme\">`, `color-scheme` trên `:root`, hoặc media query `prefers-color-scheme` (system). Không có dấu hiệu nào thì bắt đầu bằng sáng. Kết quả JSON và gợi ý của init ghi file và dòng đã quyết định. Đoán sai thì control gốc của trình duyệt và thanh cuộn cũng đổi theo. Các variant `dark:` của Tailwind không theo theme của Werewolf, và lint báo chúng là `WW_DARK_VARIANT`. Trước 0.1.0-beta.1, init luôn bật chế độ tối.",
+        'Cả token sáng và tối đều được cài. Init đặt lên `:root` chế độ app đang hiển thị: class hoặc `data-theme` trên `<html>`, `forcedTheme` hay `defaultTheme` của theme provider, `<meta name="color-scheme">`, `color-scheme` trên `:root`, hoặc media query `prefers-color-scheme` (system). Không có dấu hiệu nào thì bắt đầu bằng sáng. Kết quả JSON và gợi ý của init ghi file và dòng đã quyết định. Đoán sai thì control gốc của trình duyệt và thanh cuộn cũng đổi theo. Các variant `dark:` của Tailwind không theo theme của Werewolf, và lint báo chúng là `WW_DARK_VARIANT`. Trước 0.1.0-beta.1, init luôn bật chế độ tối.',
       fix: 'Truyền `--color-mode light`, `dark` hoặc `system` cho init, hoặc đổi sau bằng `theme --color-mode`. Nếu app có nút đổi theme, cho nó đặt `data-theme="light"` hoặc `"dark"` trên `<html>`, và thay dần các variant `dark:`, vì token tự đổi theo chế độ. Xem [Theming](/docs/theming).',
       code: "npx werewolf-ui theme --color-mode system",
       codeLang: "bash",

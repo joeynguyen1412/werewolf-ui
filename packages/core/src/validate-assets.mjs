@@ -67,8 +67,12 @@ export function validateAssets(manifest) {
   requireAsset(object(manifest) && manifest.schemaVersion === 1 && typeof manifest.dataVersion === 'string' &&
     manifest.dataVersion.length > 0, 'Unsupported catalog manifest version.');
   requireAsset(Array.isArray(manifest.items) && manifest.items.length > 0, 'Missing catalog items.');
-  requireAsset(typeof manifest.rules === 'string' && manifest.rules.length > 0 &&
-    typeof manifest.siteUrl === 'string', 'Missing catalog rules or docs origin.');
+  requireAsset(typeof manifest.siteUrl === 'string' && manifest.siteUrl.length > 0, 'Missing docs origin.');
+  requireAsset(object(manifest.skill) && object(manifest.skill.files), 'Missing catalog skill files.');
+  const skillNames = Object.keys(manifest.skill.files);
+  requireAsset(skillNames.includes('SKILL.md') && skillNames.every(name => name === 'SKILL.md' || /^references\/[a-z0-9-]+\.md$/.test(name))
+    && skillNames.every(name => typeof manifest.skill.files[name] === 'string' && manifest.skill.files[name].length > 0),
+  'Skill files must be SKILL.md or references/*.md, and each must be non-empty text.');
   requireAsset(object(manifest.tokens) && object(manifest.tokens.seed) && object(manifest.tokens.alias) &&
     object(manifest.tokens.chart) && strings(manifest.tokens.chart.order), 'Missing packaged token data.');
   requireAsset(typeof manifest.tokens.utilityTheme === 'string' && manifest.tokens.utilityTheme.includes('@theme'), 'Missing packaged utility theme.');

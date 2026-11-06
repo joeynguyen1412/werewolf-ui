@@ -10,7 +10,7 @@ import { inputSchemas, outputSchemas } from '../src/schemas.mjs';
 import { fakeChromium } from '../../cli/test/helpers/fake-browser.mjs';
 
 const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
-const validInputs = { list_components: {}, search: { query: 'button' }, get_component: { name: 'button' },
+const validInputs = { list_components: {}, search: { query: 'button' }, get_component: { name: 'button' }, get_skill_file: {},
   generate_theme: { seed: {} }, lint: { files: [{ path: 'App.tsx', content: 'const App = () => <div className="p-4" />;' }] },
   check_page: { url: 'http://localhost:3000/' } };
 const ajv = new Ajv({ strict: false });
@@ -25,7 +25,7 @@ async function connection(t) {
   return client;
 }
 
-test('SDK advertises exactly six read-only tools with valid input and output schemas', { timeout: 10000 }, async t => {
+test('SDK advertises exactly seven read-only tools with valid input and output schemas', { timeout: 10000 }, async t => {
   const client = await connection(t);
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(tool => tool.name).sort(), Object.keys(validInputs).sort());

@@ -8,7 +8,7 @@ const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json'
 
 test('handlers expose the five core tools and the page check, and report missing components', async () => {
   const handlers = toolHandlers({ core, projectRoot: process.cwd() });
-  assert.deepEqual(Object.keys(handlers).sort(), ['check_page', 'generate_theme', 'get_component', 'lint', 'list_components', 'search']);
+  assert.deepEqual(Object.keys(handlers).sort(), ['check_page', 'generate_theme', 'get_component', 'get_skill_file', 'lint', 'list_components', 'search']);
   const found = await handlers.get_component({ name: 'button' });
   assert.equal(found.structuredContent.data.spec.name, 'button');
   const missing = await handlers.get_component({ name: 'not-a-component' });

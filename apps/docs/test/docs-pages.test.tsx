@@ -22,6 +22,7 @@ import { iconographyDoc } from "@/lib/docs/iconography"
 import { typographyDoc } from "@/lib/docs/typography"
 import { blocksToMarkdown, docToMarkdown, parseMarkdown } from "@/lib/docs/markdown"
 import { parseSkill, ruleId, skillFor } from "@/lib/docs/skill"
+import { joinSkill, loadSkillFiles } from "../../../packages/core/src/skill-files.mjs"
 import { visibleText } from "./helpers/visible-text"
 import type { Block, Doc, DocSection } from "@/lib/docs/types"
 import { locales } from "@/lib/i18n"
@@ -229,7 +230,7 @@ describe("Theming", () => {
 })
 
 describe("Design skill", () => {
-  const raw = fs.readFileSync(path.join(repoRoot, "skills/werewolf-design/SKILL.md"), "utf8")
+  const raw = joinSkill(loadSkillFiles(repoRoot))
 
   test("renders every group and rule title of the skill file, in order", () => {
     const groups = [...raw.matchAll(/^## (.+)$/gm)].map((m) => m[1])

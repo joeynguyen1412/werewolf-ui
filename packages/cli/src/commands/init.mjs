@@ -4,7 +4,7 @@ import { readPlanFile, applyWritePlan } from '../write-plan.mjs';
 import { insertThemeImport } from '../css-imports.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { updateManagedBlock, agentBlockAfter, hasManagedMarkers, AGENT_IDS, AGENT_TARGETS, RESERVED_PATHS, SKILL_PATH, resolveAgents } from '../rules.mjs';
+import { updateManagedBlock, agentBlockAfter, hasManagedMarkers, AGENT_IDS, AGENT_TARGETS, RESERVED_PATHS, SKILL_ROOT, resolveAgents } from '../rules.mjs';
 import { readManagedFiles, managedConflict, managedLedger } from '../managed-files.mjs';
 import { colorModeHint } from '../color-mode.mjs';
 
@@ -29,9 +29,9 @@ export async function planInit({ project, core, agents = { selected: ['cursor'],
   const { root } = project;
   const config = { ...project.config, ...Object.fromEntries(['css', 'seed', 'output'].map(key => [key, project.config[key].replaceAll('\\', '/')])) };
   if ([config.css, config.seed, config.output].some(file => RESERVED_PATHS.includes(file))) throw new WerewolfError('WW_PROJECT_CONFIG', 'CSS, seed and output must not replace Werewolf config, ownership records or agent instruction files. Select separate paths.', { exitCode: 2 });
-  const { seed: defaultSeed, rules } = core.getInitAssets();
+  const { seed: defaultSeed, skill } = core.getInitAssets();
   const isDirectory = file => fs.stat(path.join(root, file)).then(stat => stat.isDirectory(), () => false);
-  const context = { rules, devin: await isDirectory('.devin') };
+  const context = { skill, devin: await isDirectory('.devin') };
   const targets = agents.selected.map(id => AGENT_TARGETS[id]);
   const ledger = await readManagedFiles(root);
   // Files of unselected agents that init wrote before keep updating through the ledger; nothing is deleted.
@@ -53,10 +53,8 @@ export async function planInit({ project, core, agents = { selected: ['cursor'],
     configFile.after = !Object.hasOwn(stored, 'colorMode') && project.colorMode?.source === 'flag'
       ? withColorMode(configFile.before, config.colorMode) : Buffer.from(configFile.before);
   }
-  const generated = [
-    await fileEntry(root, config.output, artifact.content, 'generated'),
-    await fileEntry(root, SKILL_PATH, rules, 'generated'),
-  ];
+  const generated = [await fileEntry(root, config.output, artifact.content, 'generated')];
+  for (const [file, text] of Object.entries(skill.files)) generated.push(await fileEntry(root, `${SKILL_ROOT}/${file}`, text, 'generated'));
   for (const file of agentFiles) generated.push(await fileEntry(root, file.path, file.after, 'generated'));
   conflicts.push(...generated.flatMap(file => managedConflict(file, ledger.hashes)));
   const cssBefore = await readPlanFile(root, config.css);

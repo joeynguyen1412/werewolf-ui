@@ -5,6 +5,7 @@ import type { Lang } from "@/lib/i18n"
 import { parseMarkdown } from "./markdown"
 import type { RulePairId } from "@/components/rule-pairs"
 import type { Block, Doc, DocSection, Translated } from "./types"
+import { joinSkill, loadSkillFiles } from "../../../../packages/core/src/skill-files.mjs"
 
 export const SKILL_FILE = "skills/werewolf-design/SKILL.md"
 
@@ -20,11 +21,15 @@ export type Skill = {
   closing: SkillSection[]
 }
 
+function repoRoot(): string {
+  const candidates = [process.cwd(), path.join(process.cwd(), "../..")]
+  const root = candidates.find((dir) => fs.existsSync(path.join(dir, SKILL_FILE)))
+  if (!root) throw new Error(`${SKILL_FILE} not found (cwd ${process.cwd()})`)
+  return root
+}
+
 function readSkillFile(): string {
-  const candidates = [path.join(process.cwd(), SKILL_FILE), path.join(process.cwd(), "../..", SKILL_FILE)]
-  const file = candidates.find((f) => fs.existsSync(f))
-  if (!file) throw new Error(`${SKILL_FILE} not found (cwd ${process.cwd()})`)
-  return fs.readFileSync(file, "utf8")
+  return joinSkill(loadSkillFiles(repoRoot()))
 }
 
 const VI_SKILL = path.join("lib", "dictionaries", "vi-copy", "skill.md")
@@ -53,10 +58,14 @@ export function parseSkill(source: string = readSkillFile()): Skill {
     const [titleLine, ...rest] = source.split("\n")
     const text = rest.join("\n")
     if (!/^### /m.test(text)) {
-      ;(groups.length === 0 ? lead : closing).push({ title: titleLine.trim(), blocks: parseMarkdown(text) })
+      ;(groups.length === 0 ? lead : closing).push({
+        title: titleLine.trim(),
+        blocks: parseMarkdown(text),
+      })
       continue
     }
-    if (closing.length > 0) throw new Error(`rule group "${titleLine.trim()}" in ${SKILL_FILE} comes after a closing section`)
+    if (closing.length > 0)
+      throw new Error(`rule group "${titleLine.trim()}" in ${SKILL_FILE} comes after a closing section`)
     const rules = text
       .split(/^### /m)
       .slice(1)
@@ -97,11 +106,11 @@ const copy: Translated<Copy> = {
     },
     useIt: {
       title: "2. Install with the CLI",
-      text: "Run `npx werewolf-ui init` once in a [supported app](/docs/installation). It installs `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md` and the rule file of each selected agent (`.cursor/rules/werewolf.mdc` is always included; see [AI agents and MCP](/docs/agents)). Have your agent read the skill before writing UI.",
+      text: "Run `npx werewolf-ui init` once in a [supported app](/docs/installation). It installs `.agents/skills/werewolf-design/SKILL.md` and the other files in that folder, a managed block in `AGENTS.md` and the rule file of each selected agent (`.cursor/rules/werewolf.mdc` is always included; see [AI agents and MCP](/docs/agents)). Have your agent read the skill before writing UI.",
     },
     manual: {
       title: "3. Manual setup",
-      text: "For a manual or registry setup, copy `skills/werewolf-design/SKILL.md` into the folder your agent reads rules from. The rules below come from that file.",
+      text: "For a manual or registry setup, copy the folder `skills/werewolf-design/` into the folder your agent reads rules from. `SKILL.md` is the entry. The rules below come from that folder.",
     },
     rules: "The rules",
   },
@@ -116,11 +125,11 @@ const copy: Translated<Copy> = {
     },
     useIt: {
       title: "2. Cài bằng CLI",
-      text: "Chạy `npx werewolf-ui init` một lần trong [app được hỗ trợ](/docs/installation). Lệnh cài `.agents/skills/werewolf-design/SKILL.md`, một phần do CLI quản lý trong `AGENTS.md` và file luật của từng agent được chọn (luôn có `.cursor/rules/werewolf.mdc`; xem [AI agent và MCP](/docs/agents)). Cho agent đọc skill trước khi viết UI.",
+      text: "Chạy `npx werewolf-ui init` một lần trong [app được hỗ trợ](/docs/installation). Lệnh cài thư mục `.agents/skills/werewolf-design/` (bắt đầu từ `SKILL.md`), một phần do CLI quản lý trong `AGENTS.md` và file luật của từng agent được chọn (luôn có `.cursor/rules/werewolf.mdc`; xem [AI agent và MCP](/docs/agents)). Cho agent đọc skill trước khi viết UI.",
     },
     manual: {
       title: "3. Cài thủ công",
-      text: "Nếu cài thủ công hoặc qua registry, copy file `skills/werewolf-design/SKILL.md` vào thư mục mà agent của bạn đọc luật. File cài vào dự án giữ nguyên tiếng Anh, vì agent đọc bản gốc. Phần dưới là bản tiếng Việt của các luật đó.",
+      text: "Nếu cài thủ công hoặc qua registry, copy thư mục `skills/werewolf-design/` vào chỗ agent của bạn đọc luật. `SKILL.md` là file vào. File cài vào dự án giữ nguyên tiếng Anh, vì agent đọc bản gốc. Phần dưới là bản tiếng Việt của các luật đó.",
     },
     rules: "Các luật",
   },
@@ -186,7 +195,8 @@ export function designSkillDoc(lang: Lang, skill?: Skill): Doc {
   ])
   const rules: DocSection[] = shown.groups.map((group, index) => {
     const source = ids.groups[index]
-    if (!source || source.rules.length !== group.rules.length) throw new Error(`design skill group ${index} does not match`)
+    if (!source || source.rules.length !== group.rules.length)
+      throw new Error(`design skill group ${index} does not match`)
     return {
       id: groupId(source.title),
       title: group.title,
@@ -202,9 +212,18 @@ export function designSkillDoc(lang: Lang, skill?: Skill): Doc {
     }
   })
   // Anchors come from the English titles; the hand-back checklist keeps its old anchor.
-  const sectionId = (title: string) => (title === "Before you hand UI back" ? "checklist" : groupId(title).replace(/^group-/, ""))
-  const lead: DocSection[] = shown.lead.map((s, i) => ({ id: sectionId(ids.lead[i].title), title: s.title, blocks: s.blocks }))
-  const closing: DocSection[] = shown.closing.map((s, i) => ({ id: sectionId(ids.closing[i].title), title: s.title, blocks: s.blocks }))
+  const sectionId = (title: string) =>
+    title === "Before you hand UI back" ? "checklist" : groupId(title).replace(/^group-/, "")
+  const lead: DocSection[] = shown.lead.map((s, i) => ({
+    id: sectionId(ids.lead[i].title),
+    title: s.title,
+    blocks: s.blocks,
+  }))
+  const closing: DocSection[] = shown.closing.map((s, i) => ({
+    id: sectionId(ids.closing[i].title),
+    title: s.title,
+    blocks: s.blocks,
+  }))
   return {
     path: "/docs/design-skill",
     title: c.title,
@@ -226,7 +245,12 @@ export function designSkillDoc(lang: Lang, skill?: Skill): Doc {
         title: c.manual.title,
         blocks: [{ type: "p", text: c.manual.text }],
       },
-      { id: "rules", title: c.rules, blocks: [], sections: [...lead, ...rules, ...closing] },
+      {
+        id: "rules",
+        title: c.rules,
+        blocks: [],
+        sections: [...lead, ...rules, ...closing],
+      },
     ],
   }
 }
