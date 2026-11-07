@@ -1,0 +1,280 @@
+[
+  {
+    "export": "IconAlert",
+    "name": "alert"
+  },
+  {
+    "export": "IconAlertCircle",
+    "name": "alert-circle"
+  },
+  {
+    "export": "IconApple",
+    "name": "apple"
+  },
+  {
+    "export": "IconArrowDown",
+    "name": "arrow-down"
+  },
+  {
+    "export": "IconArrowUp",
+    "name": "arrow-up"
+  },
+  {
+    "export": "IconBold",
+    "name": "bold"
+  },
+  {
+    "export": "IconCalendar",
+    "name": "calendar"
+  },
+  {
+    "export": "IconCheck",
+    "name": "check"
+  },
+  {
+    "export": "IconCheckbox",
+    "name": "checkbox"
+  },
+  {
+    "export": "IconChevronDown",
+    "name": "chevron-down"
+  },
+  {
+    "export": "IconChevronLeft",
+    "name": "chevron-left"
+  },
+  {
+    "export": "IconChevronRight",
+    "name": "chevron-right"
+  },
+  {
+    "export": "IconChevronUp",
+    "name": "chevron-up"
+  },
+  {
+    "export": "IconChevronUpDown",
+    "name": "chevron-up-down"
+  },
+  {
+    "export": "IconCircleCheck",
+    "name": "circle-check"
+  },
+  {
+    "export": "IconCircleDashed",
+    "name": "circle-dashed"
+  },
+  {
+    "export": "IconClock",
+    "name": "clock"
+  },
+  {
+    "export": "IconClose",
+    "name": "close"
+  },
+  {
+    "export": "IconCode",
+    "name": "code"
+  },
+  {
+    "export": "IconCodeBlock",
+    "name": "code-block"
+  },
+  {
+    "export": "IconCopy",
+    "name": "copy"
+  },
+  {
+    "export": "IconExternalLink",
+    "name": "external-link"
+  },
+  {
+    "export": "IconEye",
+    "name": "eye"
+  },
+  {
+    "export": "IconFile",
+    "name": "file"
+  },
+  {
+    "export": "IconFilePdf",
+    "name": "file-pdf"
+  },
+  {
+    "export": "IconFileText",
+    "name": "file-text"
+  },
+  {
+    "export": "IconFileZip",
+    "name": "file-zip"
+  },
+  {
+    "export": "IconGripHorizontal",
+    "name": "grip-horizontal"
+  },
+  {
+    "export": "IconGripVertical",
+    "name": "grip-vertical"
+  },
+  {
+    "export": "IconHeading1",
+    "name": "heading-1"
+  },
+  {
+    "export": "IconHeading2",
+    "name": "heading-2"
+  },
+  {
+    "export": "IconHeading3",
+    "name": "heading-3"
+  },
+  {
+    "export": "IconHeart",
+    "name": "heart",
+    "fillable": true
+  },
+  {
+    "export": "IconImage",
+    "name": "image"
+  },
+  {
+    "export": "IconInfo",
+    "name": "info"
+  },
+  {
+    "export": "IconItalic",
+    "name": "italic"
+  },
+  {
+    "export": "IconLightbulb",
+    "name": "lightbulb"
+  },
+  {
+    "export": "IconLink",
+    "name": "link"
+  },
+  {
+    "export": "IconLinkOff",
+    "name": "link-off"
+  },
+  {
+    "export": "IconList",
+    "name": "list"
+  },
+  {
+    "export": "IconListOrdered",
+    "name": "list-ordered"
+  },
+  {
+    "export": "IconListSort",
+    "name": "list-sort"
+  },
+  {
+    "export": "IconLoadingSpinnerRing",
+    "name": "loading-spinner-ring"
+  },
+  {
+    "export": "IconMenu",
+    "name": "menu"
+  },
+  {
+    "export": "IconMessageRead",
+    "name": "message-read"
+  },
+  {
+    "export": "IconMinus",
+    "name": "minus"
+  },
+  {
+    "export": "IconMoreHorizontal",
+    "name": "more-horizontal"
+  },
+  {
+    "export": "IconMusic",
+    "name": "music"
+  },
+  {
+    "export": "IconPaw",
+    "name": "paw"
+  },
+  {
+    "export": "IconPin",
+    "name": "pin"
+  },
+  {
+    "export": "IconPlane",
+    "name": "plane"
+  },
+  {
+    "export": "IconPlus",
+    "name": "plus"
+  },
+  {
+    "export": "IconQuote",
+    "name": "quote"
+  },
+  {
+    "export": "IconRaisedHand",
+    "name": "raised-hand"
+  },
+  {
+    "export": "IconRedo",
+    "name": "redo"
+  },
+  {
+    "export": "IconRefresh",
+    "name": "refresh"
+  },
+  {
+    "export": "IconSearch",
+    "name": "search"
+  },
+  {
+    "export": "IconSend",
+    "name": "send"
+  },
+  {
+    "export": "IconSidebarLeft",
+    "name": "sidebar-left"
+  },
+  {
+    "export": "IconSmile",
+    "name": "smile"
+  },
+  {
+    "export": "IconSoccer",
+    "name": "soccer"
+  },
+  {
+    "export": "IconStar",
+    "name": "star",
+    "fillable": true
+  },
+  {
+    "export": "IconStop",
+    "name": "stop"
+  },
+  {
+    "export": "IconStrikethrough",
+    "name": "strikethrough"
+  },
+  {
+    "export": "IconUnderline",
+    "name": "underline"
+  },
+  {
+    "export": "IconUndo",
+    "name": "undo"
+  },
+  {
+    "export": "IconUpload",
+    "name": "upload"
+  },
+  {
+    "export": "IconVideo",
+    "name": "video"
+  },
+  {
+    "export": "IconWrapText",
+    "name": "wrap-text"
+  }
+]

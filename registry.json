@@ -31,6 +31,18 @@
       ]
     },
     {
+      "name": "icons",
+      "type": "registry:lib",
+      "title": "Icons",
+      "description": "Outline icons from IconMCP (MIT). size defaults to 16. The stroke is 1.25px at every size. star and heart take filled.",
+      "files": [
+        {
+          "path": "registry/werewolf/lib/icons.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "tokens",
       "type": "registry:file",
       "title": "Tokens",

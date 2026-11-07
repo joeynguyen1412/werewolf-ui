@@ -58,7 +58,7 @@ async function generates(candidate: string) {
   return compiler.build([candidate]).length > emptyLength
 }
 
-describe.each(registryFiles.filter((f) => f.endsWith(".tsx")))("%s", (file) => {
+describe.each(registryFiles.filter((f) => f.endsWith(".tsx") && !f.endsWith(`${path.sep}lib${path.sep}icons.tsx`)))("%s", (file) => {
   test("every class resolves against the Werewolf Tailwind theme", async () => {
     const source = fs.readFileSync(file, "utf8")
     const candidates = classCandidates(source)

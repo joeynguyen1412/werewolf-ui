@@ -1,0 +1,282 @@
+[
+  {
+    "export": "IconAlignCenter",
+    "name": "align-center"
+  },
+  {
+    "export": "IconAlignLeft",
+    "name": "align-left"
+  },
+  {
+    "export": "IconAlignRight",
+    "name": "align-right"
+  },
+  {
+    "export": "IconAnonymousUser",
+    "name": "anonymous-user"
+  },
+  {
+    "export": "IconArrowLeft",
+    "name": "arrow-left"
+  },
+  {
+    "export": "IconArrowRight",
+    "name": "arrow-right"
+  },
+  {
+    "export": "IconBan",
+    "name": "ban"
+  },
+  {
+    "export": "IconBarChart",
+    "name": "bar-chart"
+  },
+  {
+    "export": "IconBell",
+    "name": "bell"
+  },
+  {
+    "export": "IconBolt",
+    "name": "bolt"
+  },
+  {
+    "export": "IconBuilding",
+    "name": "building"
+  },
+  {
+    "export": "IconCalendarEvent",
+    "name": "calendar-event"
+  },
+  {
+    "export": "IconCart",
+    "name": "cart"
+  },
+  {
+    "export": "IconClick",
+    "name": "click"
+  },
+  {
+    "export": "IconCompass",
+    "name": "compass"
+  },
+  {
+    "export": "IconCornerRadius",
+    "name": "corner-radius"
+  },
+  {
+    "export": "IconCreditCard",
+    "name": "credit-card"
+  },
+  {
+    "export": "IconDesktopComputer",
+    "name": "desktop-computer"
+  },
+  {
+    "export": "IconDocChecklist",
+    "name": "doc-checklist"
+  },
+  {
+    "export": "IconDollar",
+    "name": "dollar"
+  },
+  {
+    "export": "IconDownload",
+    "name": "download"
+  },
+  {
+    "export": "IconFilePlus",
+    "name": "file-plus"
+  },
+  {
+    "export": "IconFilter",
+    "name": "filter"
+  },
+  {
+    "export": "IconFlag",
+    "name": "flag"
+  },
+  {
+    "export": "IconFolder",
+    "name": "folder"
+  },
+  {
+    "export": "IconGlobe",
+    "name": "globe"
+  },
+  {
+    "export": "IconGrid",
+    "name": "grid"
+  },
+  {
+    "export": "IconHash",
+    "name": "hash"
+  },
+  {
+    "export": "IconHome",
+    "name": "home"
+  },
+  {
+    "export": "IconHousePlus",
+    "name": "house-plus"
+  },
+  {
+    "export": "IconInbox",
+    "name": "inbox"
+  },
+  {
+    "export": "IconInvoice",
+    "name": "invoice"
+  },
+  {
+    "export": "IconLayers",
+    "name": "layers"
+  },
+  {
+    "export": "IconLayoutDashboard",
+    "name": "layout-dashboard"
+  },
+  {
+    "export": "IconLayoutTemplate",
+    "name": "layout-template"
+  },
+  {
+    "export": "IconLeadForm",
+    "name": "lead-form"
+  },
+  {
+    "export": "IconLineChart",
+    "name": "line-chart"
+  },
+  {
+    "export": "IconLock",
+    "name": "lock"
+  },
+  {
+    "export": "IconLogIn",
+    "name": "log-in"
+  },
+  {
+    "export": "IconLogOut",
+    "name": "log-out"
+  },
+  {
+    "export": "IconMail",
+    "name": "mail"
+  },
+  {
+    "export": "IconMessage",
+    "name": "message"
+  },
+  {
+    "export": "IconMessages",
+    "name": "messages"
+  },
+  {
+    "export": "IconMoon",
+    "name": "moon"
+  },
+  {
+    "export": "IconMoveHorizontal",
+    "name": "move-horizontal"
+  },
+  {
+    "export": "IconPalette",
+    "name": "palette"
+  },
+  {
+    "export": "IconPaperclip",
+    "name": "paperclip"
+  },
+  {
+    "export": "IconPencil",
+    "name": "pencil"
+  },
+  {
+    "export": "IconPill",
+    "name": "pill"
+  },
+  {
+    "export": "IconPlusCircle",
+    "name": "plus-circle"
+  },
+  {
+    "export": "IconPolicyDocument",
+    "name": "policy-document"
+  },
+  {
+    "export": "IconPresentation",
+    "name": "presentation"
+  },
+  {
+    "export": "IconReceipt",
+    "name": "receipt"
+  },
+  {
+    "export": "IconRoute",
+    "name": "route"
+  },
+  {
+    "export": "IconRuler",
+    "name": "ruler"
+  },
+  {
+    "export": "IconSave",
+    "name": "save"
+  },
+  {
+    "export": "IconSettings",
+    "name": "settings"
+  },
+  {
+    "export": "IconShare",
+    "name": "share"
+  },
+  {
+    "export": "IconSharp",
+    "name": "sharp"
+  },
+  {
+    "export": "IconSparkles",
+    "name": "sparkles"
+  },
+  {
+    "export": "IconSquareRounded",
+    "name": "square-rounded"
+  },
+  {
+    "export": "IconSun",
+    "name": "sun"
+  },
+  {
+    "export": "IconTag",
+    "name": "tag"
+  },
+  {
+    "export": "IconTrash",
+    "name": "trash"
+  },
+  {
+    "export": "IconUser",
+    "name": "user"
+  },
+  {
+    "export": "IconUserCircle",
+    "name": "user-circle"
+  },
+  {
+    "export": "IconUserGroup",
+    "name": "user-group"
+  },
+  {
+    "export": "IconUserPlus",
+    "name": "user-plus"
+  },
+  {
+    "export": "IconUsers",
+    "name": "users"
+  },
+  {
+    "export": "IconXCircle",
+    "name": "x-circle"
+  }
+]
