@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cva } from "class-variance-authority"
-import { IconAlertCircle, IconForward, IconCheck, IconMessageRead, IconClock, IconPushpin } from "@/registry/werewolf/lib/icons"
+import { IconAlertCircle, IconArrowForwardUp, IconCheck, IconChecks, IconClock, IconPin } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
@@ -166,7 +166,7 @@ const DEFAULT_LABELS: Required<MessageBubbleLabels> = {
   reaction: (emoji, count) => `${emoji} ${count}`,
 }
 
-const STATUS_ICONS = { sending: IconClock, sent: IconCheck, delivered: IconMessageRead, read: IconMessageRead, failed: IconAlertCircle } as const
+const STATUS_ICONS = { sending: IconClock, sent: IconCheck, delivered: IconChecks, read: IconChecks, failed: IconAlertCircle } as const
 
 // A press on these belongs to them, not to the row: a tap does not open the toolbar, a click does not toggle selection.
 const OWN_PRESS = "button, a, input, textarea, select, label, [role='button'], [role='checkbox']"
@@ -311,7 +311,7 @@ function MessageBubble({
           ))}
         {forwarded && (
           <div data-slot="message-bubble-forwarded" className={messageBubbleForwardedClassName}>
-            <IconForward size={12} aria-hidden="true" />
+            <IconArrowForwardUp size={12} aria-hidden="true" />
             {words.forwarded}
           </div>
         )}
@@ -378,7 +378,7 @@ function MessageBubble({
             {edited && <span data-slot="message-bubble-edited">{words.edited}</span>}
             {pinned && (
               <span data-slot="message-bubble-pinned" className={messageBubblePinnedClassName}>
-                <IconPushpin size={12} aria-hidden="true" />
+                <IconPin size={12} aria-hidden="true" />
                 <span className="sr-only">{words.pinned}</span>
               </span>
             )}

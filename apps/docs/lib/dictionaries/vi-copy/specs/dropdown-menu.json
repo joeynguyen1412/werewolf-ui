@@ -29,13 +29,13 @@
     "menu": "DropdownMenu. Giữ trạng thái mở; bản thân không render gì.",
     "trigger": "DropdownMenuTrigger: button mở menu, thường là một Button với asChild.",
     "content": "DropdownMenuContent: danh sách nổi trên bề mặt raised, rộng ít nhất 192px, cùng bề mặt như danh sách của Select. Nó cuộn khi cao hơn màn hình trừ spacing-sm ở trên và dưới.",
-    "icon": "Icon đầu của một mục (leadingIcon), icon outline, 16px.",
-    "indicator": "Dấu check của DropdownMenuCheckboxItem (check, 16px) hoặc chấm 6px của DropdownMenuRadioItem, trước label.",
+    "icon": "Icon đầu của một mục (leadingIcon), icon Tabler, 16px.",
+    "indicator": "Dấu check của DropdownMenuCheckboxItem (Tabler check, 16px) hoặc chấm 6px của DropdownMenuRadioItem, trước label.",
     "groupLabel": "DropdownMenuLabel: tiêu đề của một nhóm, nhỏ hơn mục một bậc, bằng chữ phụ.",
     "separator": "DropdownMenuSeparator: một đường xuyên suốt menu, giữa hai nhóm.",
     "shortcut": "DropdownMenuShortcut: một Kbd nhỏ gọn ở cuối hàng, với kiểu chữ UI. Nó là gợi ý; ứng dụng xử lý các phím.",
     "subTrigger": "DropdownMenuSubTrigger: một mục mở submenu, nằm trong DropdownMenuSub. Cùng hàng như một mục, với một chevron ở cuối. Nó giữ overlay hover khi submenu của nó đang mở.",
-    "subIcon": "Chevron ở cuối DropdownMenuSubTrigger (IconChevronRight, 16px) bằng màu icon secondary. Nó chỉ sang trái với chữ từ phải sang trái.",
+    "subIcon": "Chevron ở cuối DropdownMenuSubTrigger (Tabler chevron-right, 16px) bằng màu icon secondary. Nó chỉ sang trái với chữ từ phải sang trái.",
     "subContent": "DropdownMenuSubContent: submenu, cùng bề mặt như DropdownMenuContent. Nó mở cách mục của nó spacing-xs, mục đầu thẳng hàng với mục đó, và lật sang phía bên kia khi không đủ chỗ."
   },
   "guidelines": {

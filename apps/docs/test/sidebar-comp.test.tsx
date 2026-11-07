@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Markup and token bindings, then collapsing and the small-screen Sheet in jsdom. Checklist: the sidebar lands on
 // one navigation landmark with named groups and names every icon-only control.
-import { IconHome } from "@/lib/icons"
+import { IconHome, IconHomeFilled } from "@tabler/icons-react"
 import * as React from "react"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
@@ -56,7 +56,7 @@ function Nav(props: Partial<React.ComponentProps<typeof SidebarProvider>>) {
         </SidebarHeader>
         <SidebarContent>
           <SidebarSection label="Workspace">
-            <SidebarItem active leadingIcon={<IconHome size={20} />} href="/overview">
+            <SidebarItem active leadingIcon={<IconHome size={20} />} leadingIconOn={<IconHomeFilled size={20} />} href="/overview">
               Overview
             </SidebarItem>
             <SidebarItem leadingIcon={<IconHome size={20} />} href="/reports" count={3}>

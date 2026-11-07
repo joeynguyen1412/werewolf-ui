@@ -21,7 +21,7 @@
     "root": "The circle: radius-full, the hue fill, and the name of the avatar. 24, 32 or 40px.",
     "image": "The photo, cropped to fill the circle. Rendered only once it has loaded, then it fades in with duration-medium (no fade under reduced motion).",
     "fallback": "The children: one or two initials in medium weight, shown until the photo loads and when it fails or is missing.",
-    "icon": "Optional icon as the fallback on the soft variant, 12px in sm, 16px in md, 20px in lg.",
+    "icon": "Optional Tabler icon as the fallback on the soft variant, 12px in sm, 16px in md, 20px in lg.",
     "status": "Optional presence dot, data-slot avatar-status, aria-hidden, on a background-surface rim; the status is in the root's name, or in visually hidden text when alt is \"\"."
   },
   "props": {

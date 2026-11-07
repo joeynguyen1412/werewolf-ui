@@ -1915,3 +1915,10 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The raised segment (indicator and the first-paint mark) gains a 1px `color-border` edge, so it reads on the sunken track in dark, where raised and sunken are close.
 - Corners stay on `radius-inner` inside `radius-element`; with a 3px inset they are close but not exactly concentric. A concentric value would need a new token, not proposed.
 - Supersedes the `p-xs` track of the 2026-10-05 Tabs entry and the 18px `sm` square tab noted for the docs theme picker.
+
+## 2026-11-07: Tabler icons return, the IconMCP swap is rolled back (Joey)
+
+- Joey: IconMCP does not meet the system's needs yet, so the swap merged in #320 is reverted for now. The docs and registry use Tabler Icons again (`@tabler/icons-react`), with the rules in DESIGN.md 9.1 and AGENTS.md as they were before #320.
+- The entry "IconMCP outline icons replace the previous icon set" above, and the registry ceiling of 10 approved for the `icons` item, no longer apply. They stay in this log as history.
+- The Segmented Tabs change from #321 stays; only its icon examples go back to Tabler names.
+- A later return to IconMCP is a new decision here, after the gaps that blocked it are named.

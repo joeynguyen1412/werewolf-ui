@@ -1,6 +1,6 @@
 import * as React from "react"
 import Link from "next/link"
-import { IconSettings, IconHome, IconHeart } from "@/lib/icons"
+import { IconSettings, IconHome, IconHomeFilled } from "@tabler/icons-react"
 import { CodeBlock } from "@/components/code-block"
 import { RulePair } from "@/components/rule-pairs"
 import { ScreenPair } from "@/components/screen-pairs"
@@ -171,20 +171,12 @@ function Demo({ id, text }: { id: DemoId; text: string }) {
       return (
         <div className={cn(panelClassName, "max-w-xs")}>
           <div className={cn(item, "bg-accent-muted text-text-on-muted")}>
-            <IconHome size={20} aria-hidden className="text-icon-primary" />
-            Active
+            <IconHomeFilled size={20} aria-hidden className="text-icon-accent" />
+            filled
           </div>
           <div className={item}>
             <IconHome size={20} aria-hidden className="text-icon-secondary" />
-            Inactive
-          </div>
-          <div className={item}>
-            <IconHeart filled size={20} aria-hidden className="text-icon-accent" />
-            Liked
-          </div>
-          <div className={item}>
-            <IconHeart size={20} aria-hidden className="text-icon-secondary" />
-            Not liked
+            outline
           </div>
         </div>
       )

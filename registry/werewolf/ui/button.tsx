@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Slot, Slottable } from "@radix-ui/react-slot"
-import { IconLoadingSpinnerRing } from "@/registry/werewolf/lib/icons"
+import { IconLoader2 } from "@tabler/icons-react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -87,7 +87,7 @@ const buttonVariants = cva(
   }
 )
 
-// One outline icon per side, sized by the button (16px up to lg, 20px in xl). Spinner sizes follow the icon.
+// One Tabler icon per side, sized by the button (16px up to lg, 20px in xl). Spinner sizes follow the icon.
 const SPINNER_SIZE = { sm: 16, md: 16, lg: 16, xl: 20 } as const
 
 // The gap between a mark and its label inside the label cell, the same step as the root's gap for each size, and the
@@ -95,12 +95,12 @@ const SPINNER_SIZE = { sm: 16, md: 16, lg: 16, xl: 20 } as const
 const LABEL_GAP = { sm: "gap-xs", md: "gap-sm", lg: "gap-sm", xl: "gap-sm" } as const
 const SPINNER_BOX = { sm: "size-4", md: "size-4", lg: "size-4", xl: "size-5" } as const
 
-// The same IconLoadingSpinnerRing as Input's spinner. It takes the label color and holds still under reduced motion. It
+// The same Tabler IconLoader2 as Input's spinner. It takes the label color and holds still under reduced motion. It
 // is decorative: aria-busy on the button carries the wait, and the button keeps its own name. `paused` keeps a
 // spinner that stays mounted (fading out with its label) at its angle instead of snapping back to the start.
 function ButtonSpinner({ size, paused = false }: { size: number; paused?: boolean }) {
   return (
-    <IconLoadingSpinnerRing
+    <IconLoader2
       data-slot="button-spinner"
       size={size}
       aria-hidden="true"

@@ -2,12 +2,12 @@
 
 import * as React from "react"
 import {
-  IconCornerRadius,
-  IconPill,
-  IconSquareRounded,
-  IconSharp,
+  IconBorderCornerIos,
+  IconBorderCornerPill,
+  IconBorderCornerRounded,
+  IconBorderCornerSquare,
   IconPalette,
-} from "@/registry/werewolf/lib/icons"
+} from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { ColorPicker } from "@/registry/werewolf/ui/color-picker"
@@ -30,7 +30,7 @@ import {
 import { MobileSheetContent } from "./mobile-sheet"
 
 // Part of the site kit (apps/docs/site-kit): pieces of the werewolf-ui.dev chrome that the Pro zone at /pro syncs and
-// draws too, so both halves of the site share one theme panel. Kit files import only each other, react, the outline icons
+// draws too, so both halves of the site share one theme panel. Kit files import only each other, react, Tabler icons
 // and the registry (@/registry/werewolf/...); the site passes its own words, toasts and mode switch.
 
 /** The words the panel shows, in the reader's language. */
@@ -68,12 +68,13 @@ const currentMode = (): "dark" | "light" =>
 
 type Used = { picked: string; used: string; notice: "adjusted" | "flipped" | null }
 
-// Square to round, one corner icon per level. The toggle's own on state marks the selected one.
-const RADIUS_ICONS: Record<RadiusLevel, typeof IconSharp> = {
-  sharp: IconSharp,
-  default: IconSquareRounded,
-  round: IconCornerRadius,
-  pill: IconPill,
+// Square to round, one Tabler corner per level. These icons have no filled variant; the toggle's own on state marks
+// the selected one.
+const RADIUS_ICONS: Record<RadiusLevel, typeof IconBorderCornerSquare> = {
+  sharp: IconBorderCornerSquare,
+  default: IconBorderCornerRounded,
+  round: IconBorderCornerIos,
+  pill: IconBorderCornerPill,
 }
 
 const rowLabel = "text-sm font-medium text-text-primary"

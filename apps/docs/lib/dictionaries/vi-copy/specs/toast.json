@@ -18,11 +18,11 @@
   "anatomy": {
     "root": "Toast: surface nổi có viền, radius-container và shadow-med, px-lg py-md, gap-md giữa các phần.",
     "viewport": "Toaster: chồng ở góc end, đáy màn hình, rộng tối đa 384px, cách các mép p-lg. Khi chồng, các toast đè lên nhau, toast mới nhất ở trước, mỗi toast cũ hơn nhỏ hơn 5% và ló ra gap-sm; khi xòe ra, giữa chúng là gap-sm. Với stack={false} chúng nằm thành cột, cách nhau gap-sm.",
-    "icon": "Icon trạng thái cho success, danger, warning và info: icon outline, 16px, màu chữ của trạng thái, thẳng hàng với title.",
+    "icon": "Icon trạng thái cho success, danger, warning và info: icon Tabler, 16px, màu chữ của trạng thái, thẳng hàng với title.",
     "title": "Việc đã xảy ra: chữ primary medium 14px.",
     "description": "Dòng thứ hai tùy chọn: chữ secondary 14px.",
     "action": "ToastAction: một Button secondary nhỏ, chẳng hạn Hoàn tác.",
-    "close": "Button Đóng thông báo: icon button 24px với IconClose, 16px, secondary.",
+    "close": "Button Đóng thông báo: icon button 24px với Tabler X, 16px, secondary.",
     "hitArea": "::before trong suốt trên button Đóng thông báo, không bao giờ nhỏ hơn size-target-min."
   },
   "guidelines": {

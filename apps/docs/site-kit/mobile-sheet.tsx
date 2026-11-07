@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconClose } from "@/registry/werewolf/lib/icons"
+import { IconX } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
@@ -106,7 +106,7 @@ export function MobileSheetContent({
           <SheetTitle className="min-w-0 flex-1 truncate">{title}</SheetTitle>
           <SheetClose asChild>
             <Button ref={close} variant="ghost" size="md" iconOnly aria-label={closeLabel} data-slot="mobile-sheet-close">
-              <IconClose size={16} aria-hidden />
+              <IconX size={16} aria-hidden />
             </Button>
           </SheetClose>
         </div>

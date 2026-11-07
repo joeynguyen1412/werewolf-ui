@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { format, isSameDay, type Locale } from "date-fns"
-import { IconCalendar } from "@/registry/werewolf/lib/icons"
+import { IconCalendar } from "@tabler/icons-react"
 
 import {
   Calendar,

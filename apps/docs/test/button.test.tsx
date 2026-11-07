@@ -313,14 +313,14 @@ describe("Button P2 props", () => {
     expect(out).toContain("Refresh")
   })
 
-  test("loading is server safe: no click handler, never a submit, IconLoadingSpinnerRing spinner", () => {
+  test("loading is server safe: no click handler, never a submit, IconLoader2 spinner", () => {
     const calls: string[] = []
     const el = Button({ loading: true, type: "submit", onClick: () => calls.push("x"), children: "Pay" }) as React.ReactElement<Record<string, unknown>>
     expect(el.props.onClick).toBeUndefined()
     expect(el.props.type).toBe("button")
     const idle = Button({ onClick: () => calls.push("x"), children: "Pay" }) as React.ReactElement<Record<string, unknown>>
     expect(typeof idle.props.onClick).toBe("function")
-    expect(html(<Button loading>Pay</Button>)).toContain('data-icon="loading-spinner-ring"')
+    expect(html(<Button loading>Pay</Button>)).toContain("tabler-icon-loader-2")
   })
 
   test("asChild ignores loading and warns in development", () => {

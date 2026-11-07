@@ -33,10 +33,10 @@
   },
   "anatomy": {
     "root": "The label element: 14px medium primary text. A Required or Optional note sits at the end of the row. With a tooltip, the root is a row that holds the label and the info button.",
-    "icon": "Optional decorative icon before the text, 16px, in the secondary icon color, level with the first line. Hidden from screen readers.",
+    "icon": "Optional decorative Tabler icon before the text, 16px, in the secondary icon color, level with the first line. Hidden from screen readers.",
     "marker": "The Required note: 12px regular tertiary text at the end of the row (ms-auto), hidden from screen readers.",
     "optional": "The Optional note: the same quiet text as Required, read with the label.",
-    "info": "Optional info button after the label: a 20px circle around a 16px info icon in the secondary icon color, neutral hover and pressed overlays, focus ring. Opens the tooltip.",
+    "info": "Optional info button after the label: a 20px circle around a 16px Tabler info icon in the secondary icon color, neutral hover and pressed overlays, focus ring. Opens the tooltip.",
     "hitArea": "Transparent ::before centered on the info button, never smaller than size-target-min (24px on mouse, 44px on touch)."
   },
   "props": {
@@ -46,7 +46,7 @@
     },
     "leadingIcon": {
       "type": "node",
-      "description": "Decorative icon before the label, size={16}. Hidden from screen readers: the label text names the field."
+      "description": "Decorative Tabler icon before the label, size={16}. Hidden from screen readers: the label text names the field."
     },
     "required": {
       "type": "boolean",

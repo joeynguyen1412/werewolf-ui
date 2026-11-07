@@ -6,7 +6,7 @@ const FOCUS_EXAMPLE = `<a href="/settings" className="rounded-element transition
 </a>`
 
 const ICON_BUTTON_EXAMPLE = `<Button iconOnly aria-label="Close" variant="ghost">
-  <IconClose size={16} aria-hidden />
+  <IconX size={16} aria-hidden />
 </Button>`
 
 const MOTION_EXAMPLE = `<button className="transition-control duration-fast ease-standard motion-safe:active:scale-pressed">`

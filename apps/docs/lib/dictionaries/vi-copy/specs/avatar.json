@@ -21,7 +21,7 @@
     "root": "Hình tròn: radius-full, nền hue, và tên của avatar. 24, 32 hoặc 40px.",
     "image": "Ảnh, được cắt để phủ kín hình tròn. Chỉ render sau khi đã tải xong, rồi hiện dần với duration-medium (không hiện dần khi giảm chuyển động).",
     "fallback": "Children: một hoặc hai chữ cái đầu, weight medium, hiện cho đến khi ảnh tải xong và khi ảnh lỗi hoặc thiếu.",
-    "icon": "Icon tùy chọn làm fallback trên variant soft, 12px ở sm, 16px ở md, 20px ở lg.",
+    "icon": "Icon Tabler tùy chọn làm fallback trên variant soft, 12px ở sm, 16px ở md, 20px ở lg.",
     "status": "Chấm hiện diện tùy chọn, data-slot avatar-status, aria-hidden, trên một viền background-surface; status nằm trong tên của root, hoặc trong text ẩn khi alt là \"\"."
   },
   "guidelines": {

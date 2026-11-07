@@ -4,14 +4,15 @@ import * as React from "react"
 import {
   IconBell,
   IconBuilding,
-  IconHousePlus,
+  IconBuildingPlus,
   IconCalendarEvent,
-  IconLineChart,
-  IconDocChecklist,
-  IconPlusCircle,
+  IconChartLine,
+  IconChecklist,
+  IconCirclePlus,
   IconClock,
-  IconDollar,
+  IconCurrencyDollar,
   IconEye,
+  IconEyeFilled,
   IconFilter,
   IconFlag,
   IconHash,
@@ -26,8 +27,8 @@ import {
   IconUser,
   IconUserPlus,
   IconUsers,
-  IconUserGroup,
-} from "@/lib/icons"
+  IconUsersGroup,
+} from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Avatar } from "@/registry/werewolf/ui/avatar"
@@ -46,12 +47,12 @@ type ListKey = keyof Copy["lists"]["items"]
 const CURRENT: ListKey = "recentlyViewed"
 
 const LIST_ICONS: Record<ListKey, React.ReactNode> = {
-  all: <IconUserGroup size={16} />,
+  all: <IconUsersGroup size={16} />,
   people: <IconUser size={16} />,
   companies: <IconBuilding size={16} />,
   important: <IconFlag size={16} />,
   recentlyViewed: <IconEye size={16} />,
-  recentlyAdded: <IconPlusCircle size={16} />,
+  recentlyAdded: <IconCirclePlus size={16} />,
   recentlyContacted: <IconMessage size={16} />,
   stayInTouch: <IconClock size={16} />,
   removed: <IconTrash size={16} />,
@@ -78,9 +79,9 @@ function AppRail({ copy }: { copy: Copy }) {
     { key: "contacts", icon: <IconUsers size={20} /> },
     { key: "workflows", icon: <IconRoute size={20} /> },
     { key: "messages", icon: <IconMail size={20} /> },
-    { key: "activities", icon: <IconDocChecklist size={20} /> },
-    { key: "deals", icon: <IconDollar size={20} /> },
-    { key: "reports", icon: <IconLineChart size={20} /> },
+    { key: "activities", icon: <IconChecklist size={20} /> },
+    { key: "deals", icon: <IconCurrencyDollar size={20} /> },
+    { key: "reports", icon: <IconChartLine size={20} /> },
   ] as const
   return (
     <SidebarProvider collapsible="icon" defaultCollapsed>
@@ -126,6 +127,7 @@ function ListPanel({ copy }: { copy: Copy }) {
               <SidebarItem
                 key={key}
                 leadingIcon={LIST_ICONS[key]}
+                leadingIconOn={key === "recentlyViewed" ? <IconEyeFilled size={16} /> : undefined}
                 active={key === CURRENT}
                 count={key === CURRENT ? CRM_TOTAL : undefined}
               >
@@ -199,7 +201,7 @@ function PageHeader({ copy }: { copy: Copy }) {
             {copy.actions.import}
           </Button>
           <Button variant="secondary" size="md">
-            <IconHousePlus size={16} />
+            <IconBuildingPlus size={16} />
             {copy.actions.addCompany}
           </Button>
           <Button variant="solid" size="md">

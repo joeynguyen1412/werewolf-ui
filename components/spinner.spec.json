@@ -17,7 +17,7 @@
   },
   "anatomy": {
     "root": "An inline box the size of the icon, in an icon color.",
-    "icon": "IconLoadingSpinnerRing: 16px (sm), 20px (md) or 24px (lg). It turns under motion-safe.",
+    "icon": "Tabler Loader2: 16px (sm), 20px (md) or 24px (lg). It turns under motion-safe.",
     "label": "Visually hidden text that names what is loading."
   },
   "props": {

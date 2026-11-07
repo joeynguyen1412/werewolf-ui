@@ -4,7 +4,7 @@
 
 Checked by: judgment
 
-Use one icon set for the whole product (the docs and registry use IconMCP outline icons from `@/lib/icons`), at the 1.25px stroke the component sets, with `size` on every icon and color from `text-icon-*`. Outline only: a selected or on state comes from the element around the icon; only the fill list (star, heart) takes `filled`, for rated, favorited, liked or saved. Never draw an icon as inline SVG by hand: its weight and size never match the icons beside it, and a hand-drawn glyph is the first sign of generated UI.
+Use one icon set for the whole product (the docs and registry use `@tabler/icons-react`), at its default stroke, with `size` on every icon and color from `text-icon-*`. Outline by default; the filled variant only for a selected or on state. Never draw an icon as inline SVG by hand: its weight and size never match the icons beside it, and a hand-drawn glyph is the first sign of generated UI.
 
 A product's logo is its real mark. For another product (a sign-in provider, an integration, a connected account) use `Logo` with its `name`. For a product with no mark, write its name as plain text. A letter in a colored square is not a logo; initials in an `Avatar` are for people and accounts, not products.
 

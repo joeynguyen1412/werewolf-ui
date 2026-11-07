@@ -24,7 +24,7 @@
     "notes": [
       "The root is an aside (complementary). SidebarContent inside it is the one navigation landmark, named by its label (default \"Main\").",
       "Each SidebarSection is a group named by its visible label (aria-labelledby), or by aria-label on the icon rail where the label is hidden. Its items are a list.",
-      "The current page's item sets aria-current=\"page\" and keeps the same outline icon; the state never relies on color alone.",
+      "The current page's item sets aria-current=\"page\" and its icon switches to the fill weight; the state never relies on color alone.",
       "On the rail an item with an icon moves its label into a Tooltip and an sr-only span. Items without icons keep visible text. A disabled item stays out of the tab order, and its Tooltip still opens on hover. Mobile sheets always show full labels.",
       "The Sheet names itself with an sr-only title; the trigger button carries the same name in aria-label.",
       "Without a SidebarBrand the Sheet puts its Close sidebar button in a row of its own above the content, so the first item never sits under it.",
@@ -46,8 +46,8 @@
     "label": "The section heading: 12px medium secondary text, hidden on the icon rail.",
     "item": "SidebarItem: one destination, a link with href, a button without one, or any element with asChild. At least the md control height, 14px medium text, a Badge after the label with count. On the icon rail an item with an icon is a square of the md control height.",
     "current": "The active item, the page the user is on: the muted accent fill with its strong text.",
-    "currentIcon": "The active item's icon in the accent icon color. It is the same outline icon.",
-    "icon": "The item's leading outline icon at 20px. The active item keeps the same icon.",
+    "currentIcon": "The active item's icon in the accent icon color, at the fill weight.",
+    "icon": "The item's leading Tabler icon at 20px; leadingIconOn (the *Filled variant) replaces it on the active item.",
     "trigger": "SidebarTrigger: one ghost icon button that collapses the sidebar on md and up and opens the Sheet below it, named by its label. With collapsible none it shows only below md.",
     "brand": "SidebarBrand: a placeholder or supplied logo and the workspace name beside SidebarTrigger when expanded. On the rail the logo is removed and the toggle takes its place, aligned with the navigation icons. The logo returns when expanded, including in the mobile Sheet.",
     "group": "SidebarGroup: a named disclosure button with a leading icon and caret, followed by a list of nested destinations. Its children hide on the rail; activating it expands the sidebar, or opens the mobile sheet. On a collapsed desktop panel, hover or activate its icon to open the destinations in a side flyout toward the page, without expanding the sidebar. The flyout reuses Popover positioning, collision handling and motion.",
@@ -69,13 +69,20 @@
     },
     "collapsible": {
       "type": "enum",
-      "values": ["icon", "offcanvas", "none"],
+      "values": [
+        "icon",
+        "offcanvas",
+        "none"
+      ],
       "default": "icon",
       "description": "Set on SidebarProvider. icon keeps a rail of icons with Tooltips when collapsed; offcanvas hides the sidebar on desktop entirely without SidebarBrand, or keeps the internal recovery toggle with it; none fixes it open."
     },
     "side": {
       "type": "enum",
-      "values": ["left", "right"],
+      "values": [
+        "left",
+        "right"
+      ],
       "default": "left",
       "description": "Set on SidebarProvider. The edge the sidebar sits on; the Sheet opens from the same edge."
     },
@@ -104,11 +111,11 @@
     },
     "leadingIcon": {
       "type": "node",
-      "description": "Set on SidebarItem. The outline icon before the label, 20px."
+      "description": "Set on SidebarItem. The Tabler icon before the label, 20px."
     },
     "leadingIconOn": {
       "type": "node",
-      "description": "Deprecated. Not needed: the active item keeps leadingIcon. Removing this prop is a later breaking change."
+      "description": "Set on SidebarItem. The filled-variant icon (Tabler *Filled, e.g. IconHomeFilled) shown on the active item instead of leadingIcon."
     },
     "disabled": {
       "type": "boolean",
@@ -117,7 +124,10 @@
     },
     "variant": {
       "type": "enum",
-      "values": ["default", "panel"],
+      "values": [
+        "default",
+        "panel"
+      ],
       "default": "default",
       "description": "Set on Sidebar. default keeps the flat navigation example; panel adds nested groups. With SidebarBrand, both variants keep the toggle inside the header, replacing the logo on the collapsed or mobile rail."
     },
@@ -184,7 +194,13 @@
       "required": false
     }
   },
-  "states": ["default", "hover", "pressed", "focus-visible", "disabled"],
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "disabled"
+  ],
   "tokens": {
     "base": {
       "root": {
@@ -292,22 +308,22 @@
   "examples": [
     {
       "title": "App navigation",
-      "code": "<SidebarProvider defaultValue=\"overview\">\n  <div className=\"flex min-h-[32rem] w-full rounded-container border border-border\">\n    <Sidebar className=\"h-auto\">\n      <SidebarHeader>\n        <SidebarBrand name=\"Workspace\" />\n      </SidebarHeader>\n      <SidebarContent>\n        <SidebarSection label=\"Workspace\">\n          <SidebarItem value=\"overview\" leadingIcon={<IconHome size={20}/>}>Overview</SidebarItem>\n          <SidebarItem value=\"reports\" leadingIcon={<IconLineChart size={20}/>}>Reports</SidebarItem>\n        </SidebarSection>\n        <SidebarSection label=\"Account\">\n          <SidebarItem value=\"settings\" leadingIcon={<IconSettings size={20}/>} count={2}>Settings</SidebarItem>\n        </SidebarSection>\n      </SidebarContent>\n      <SidebarFooter>\n        <Button variant=\"secondary\" className=\"w-full\">Invite people</Button>\n      </SidebarFooter>\n    </Sidebar>\n    <div className=\"flex min-w-0 flex-1 items-center justify-center p-md text-center text-sm text-text-secondary\">Your content appears here.</div>\n  </div>\n</SidebarProvider>"
+      "code": "<SidebarProvider defaultValue=\"overview\">\n  <div className=\"flex min-h-[32rem] w-full rounded-container border border-border\">\n    <Sidebar className=\"h-auto\">\n      <SidebarHeader>\n        <SidebarBrand name=\"Workspace\" />\n      </SidebarHeader>\n      <SidebarContent>\n        <SidebarSection label=\"Workspace\">\n          <SidebarItem value=\"overview\" leadingIcon={<IconHome size={20}/>} leadingIconOn={<IconHomeFilled size={20}/>}>Overview</SidebarItem>\n          <SidebarItem value=\"reports\" leadingIcon={<IconChartLine size={20}/>}>Reports</SidebarItem>\n        </SidebarSection>\n        <SidebarSection label=\"Account\">\n          <SidebarItem value=\"settings\" leadingIcon={<IconSettings size={20}/>} count={2}>Settings</SidebarItem>\n        </SidebarSection>\n      </SidebarContent>\n      <SidebarFooter>\n        <Button variant=\"secondary\" className=\"w-full\">Invite people</Button>\n      </SidebarFooter>\n    </Sidebar>\n    <div className=\"flex min-w-0 flex-1 items-center justify-center p-md text-center text-sm text-text-secondary\">Your content appears here.</div>\n  </div>\n</SidebarProvider>"
     },
     {
       "title": "Offcanvas with a trigger",
       "description": "collapsible offcanvas hides the sidebar on desktop; the trigger toggles it and opens the Sheet on a small screen.",
-      "code": "<SidebarProvider defaultValue=\"projects\" collapsible=\"offcanvas\" defaultCollapsed>\n  <SidebarTrigger label=\"Toggle navigation\" />\n  <Sidebar>\n    <SidebarContent>\n      <SidebarSection label=\"Menu\">\n        <SidebarItem value=\"projects\" leadingIcon={<IconGrid size={20}/>} active>\n          Projects\n        </SidebarItem>\n      </SidebarSection>\n    </SidebarContent>\n  </Sidebar>\n</SidebarProvider>"
+      "code": "<SidebarProvider defaultValue=\"projects\" collapsible=\"offcanvas\" defaultCollapsed>\n  <SidebarTrigger label=\"Toggle navigation\" />\n  <Sidebar>\n    <SidebarContent>\n      <SidebarSection label=\"Menu\">\n        <SidebarItem value=\"projects\" leadingIcon={<IconLayoutGrid size={20}/>} leadingIconOn={<IconLayoutGridFilled size={20}/>} active>\n          Projects\n        </SidebarItem>\n      </SidebarSection>\n    </SidebarContent>\n  </Sidebar>\n</SidebarProvider>"
     },
     {
       "title": "Panel with brand header",
       "description": "The internal header toggle sits beside a placeholder logo. Nested groups expand in place; the compact rail and mobile sheet keep navigation accessible.",
-      "code": "<SidebarProvider defaultValue=\"overview\">\n  <Sidebar variant=\"panel\">\n    <SidebarHeader>\n      <SidebarBrand name=\"Workspace\" />\n    </SidebarHeader>\n    <SidebarContent>\n      <SidebarSection label=\"Workspace\">\n        <SidebarItem value=\"overview\" leadingIcon={<IconHome size={20}/>}>Overview</SidebarItem>\n        <SidebarGroup label=\"Projects\" leadingIcon={<IconGrid size={20}/>} defaultOpen>\n          <SidebarItem value=\"all-projects\">All projects</SidebarItem>\n          <SidebarItem value=\"recent-projects\">Recent projects</SidebarItem>\n        </SidebarGroup>\n      </SidebarSection>\n    </SidebarContent>\n    <SidebarFooter>\n      <SidebarItem value=\"settings\" leadingIcon={<IconSettings size={20}/>}>Settings</SidebarItem>\n    </SidebarFooter>\n  </Sidebar>\n</SidebarProvider>"
+      "code": "<SidebarProvider defaultValue=\"overview\">\n  <Sidebar variant=\"panel\">\n    <SidebarHeader>\n      <SidebarBrand name=\"Workspace\" />\n    </SidebarHeader>\n    <SidebarContent>\n      <SidebarSection label=\"Workspace\">\n        <SidebarItem value=\"overview\" leadingIcon={<IconHome size={20}/>} leadingIconOn={<IconHomeFilled size={20}/>}>Overview</SidebarItem>\n        <SidebarGroup label=\"Projects\" leadingIcon={<IconLayoutGrid size={20}/>} defaultOpen>\n          <SidebarItem value=\"all-projects\">All projects</SidebarItem>\n          <SidebarItem value=\"recent-projects\">Recent projects</SidebarItem>\n        </SidebarGroup>\n      </SidebarSection>\n    </SidebarContent>\n    <SidebarFooter>\n      <SidebarItem value=\"settings\" leadingIcon={<IconSettings size={20}/>}>Settings</SidebarItem>\n    </SidebarFooter>\n  </Sidebar>\n</SidebarProvider>"
     },
     {
       "title": "Inset layout",
       "description": "The app layout: the Sidebar on the sunken canvas and the page content in one inset panel with 32px padding.",
-      "code": "<SidebarProvider defaultValue=\"overview\">\n  <div className=\"flex h-[32rem] w-full overflow-hidden rounded-container border border-border bg-background-sunken\">\n    <Sidebar inset className=\"h-auto\">\n      <SidebarHeader>\n        <SidebarBrand name=\"Workspace\" />\n      </SidebarHeader>\n      <SidebarContent>\n        <SidebarSection label=\"Workspace\">\n          <SidebarItem value=\"overview\" leadingIcon={<IconHome size={20}/>}>Overview</SidebarItem>\n          <SidebarItem value=\"reports\" leadingIcon={<IconLineChart size={20}/>}>Reports</SidebarItem>\n          <SidebarItem value=\"settings\" leadingIcon={<IconSettings size={20}/>}>Settings</SidebarItem>\n        </SidebarSection>\n      </SidebarContent>\n    </Sidebar>\n    <SidebarInset className=\"gap-2xl\">\n      <h1 className=\"text-heading-2\">Overview</h1>\n      <Card>\n        <CardHeader>\n          <CardTitle>Revenue</CardTitle>\n          <CardDescription>Last 30 days</CardDescription>\n        </CardHeader>\n      </Card>\n    </SidebarInset>\n  </div>\n</SidebarProvider>"
+      "code": "<SidebarProvider defaultValue=\"overview\">\n  <div className=\"flex h-[32rem] w-full overflow-hidden rounded-container border border-border bg-background-sunken\">\n    <Sidebar inset className=\"h-auto\">\n      <SidebarHeader>\n        <SidebarBrand name=\"Workspace\" />\n      </SidebarHeader>\n      <SidebarContent>\n        <SidebarSection label=\"Workspace\">\n          <SidebarItem value=\"overview\" leadingIcon={<IconHome size={20}/>} leadingIconOn={<IconHomeFilled size={20}/>}>Overview</SidebarItem>\n          <SidebarItem value=\"reports\" leadingIcon={<IconChartLine size={20}/>}>Reports</SidebarItem>\n          <SidebarItem value=\"settings\" leadingIcon={<IconSettings size={20}/>}>Settings</SidebarItem>\n        </SidebarSection>\n      </SidebarContent>\n    </Sidebar>\n    <SidebarInset className=\"gap-2xl\">\n      <h1 className=\"text-heading-2\">Overview</h1>\n      <Card>\n        <CardHeader>\n          <CardTitle>Revenue</CardTitle>\n          <CardDescription>Last 30 days</CardDescription>\n        </CardHeader>\n      </Card>\n    </SidebarInset>\n  </div>\n</SidebarProvider>"
     }
   ]
 }

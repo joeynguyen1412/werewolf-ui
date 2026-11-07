@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconDesktopComputer, IconMoon, IconSun } from "@/lib/icons"
+import { IconDeviceDesktop, IconMoon, IconMoonFilled, IconSun, IconSunFilled } from "@tabler/icons-react"
 
 import { Tabs, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import type { Dictionary } from "@/lib/dictionaries"
@@ -11,10 +11,11 @@ import { savePrefs, storedTheme, subscribePrefs, type ThemePref } from "@/lib/si
 export function ThemeSwitch({ dict, onChange }: { dict: Dictionary["header"]; onChange?: (theme: ThemePref) => void }) {
   const theme = React.useSyncExternalStore<ThemePref>(subscribePrefs, storedTheme, () => "system")
 
-  const options: { value: ThemePref; label: string; Icon: typeof IconSun }[] = [
-    { value: "system", label: dict.system, Icon: IconDesktopComputer },
-    { value: "light", label: dict.light, Icon: IconSun },
-    { value: "dark", label: dict.dark, Icon: IconMoon },
+  // Tabler has no fill weight: the on state uses the *Filled variant of the same icon (DESIGN.md 9.1).
+  const options: { value: ThemePref; label: string; Icon: typeof IconSun; IconOn: typeof IconSunFilled }[] = [
+    { value: "system", label: dict.system, Icon: IconDeviceDesktop, IconOn: IconDeviceDesktop },
+    { value: "light", label: dict.light, Icon: IconSun, IconOn: IconSunFilled },
+    { value: "dark", label: dict.dark, Icon: IconMoon, IconOn: IconMoonFilled },
   ]
 
   return (
@@ -27,9 +28,9 @@ export function ThemeSwitch({ dict, onChange }: { dict: Dictionary["header"]; on
       }}
     >
       <TabsList variant="segmented" size="md" aria-label={dict.mode}>
-        {options.map(({ value, label, Icon }) => (
+        {options.map(({ value, label, Icon, IconOn }) => (
           <TabsTrigger key={value} value={value} iconOnly aria-label={label} title={label} aria-controls={undefined}>
-            <Icon size={16} aria-hidden />
+            {theme === value ? <IconOn size={16} aria-hidden /> : <Icon size={16} aria-hidden />}
           </TabsTrigger>
         ))}
       </TabsList>

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconCircleCheck, IconXCircle } from "@/lib/icons"
+import { IconCircleCheck, IconCircleX } from "@tabler/icons-react"
 
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
@@ -641,7 +641,7 @@ function GuidelinesSection({ spec }: { spec: ComponentSpec }) {
 function RuleCard({ kind, items }: { kind: "do" | "dont"; items: string[] }) {
   const t = useText()
   if (!items.length) return null
-  const Icon = kind === "do" ? IconCircleCheck : IconXCircle
+  const Icon = kind === "do" ? IconCircleCheck : IconCircleX
   return (
     <div
       className={cn(

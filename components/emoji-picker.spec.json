@@ -206,7 +206,7 @@
     {
       "title": "In a popover",
       "description": "The usual place: a button beside a field opens it.",
-      "code": "<Popover><PopoverTrigger asChild><Button variant=\"secondary\" iconOnly aria-label=\"Add emoji\"><IconSmile size={16} /></Button></PopoverTrigger><PopoverContent className=\"w-auto p-sm\"><EmojiPicker autoFocus onEmojiSelect={pickEmoji} /></PopoverContent></Popover>"
+      "code": "<Popover><PopoverTrigger asChild><Button variant=\"secondary\" iconOnly aria-label=\"Add emoji\"><IconMoodSmile size={16} /></Button></PopoverTrigger><PopoverContent className=\"w-auto p-sm\"><EmojiPicker autoFocus onEmojiSelect={pickEmoji} /></PopoverContent></Popover>"
     }
   ]
 }

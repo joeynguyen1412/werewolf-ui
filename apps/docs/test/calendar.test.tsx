@@ -92,7 +92,7 @@ describe("Calendar markup", () => {
     expect(out).toContain(">2026<")
   })
 
-  test("the decorative carets are icons, hidden from screen readers", () => {
+  test("the decorative carets are Tabler svgs, hidden from screen readers", () => {
     expect(renderToStaticMarkup(<CalendarChevron orientation="left" />)).toMatch(/<svg[^>]* aria-hidden="true"/)
   })
 

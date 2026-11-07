@@ -21,7 +21,7 @@
   "anatomy": {
     "root": "Radio group (hoặc img khi readOnly), một hàng sao.",
     "item": "Slot hình của một sao. Ở chế độ bước nửa, slot chứa hai phương án radio.",
-    "glyph": "Icon sao: outline khi tắt, `filled` khi bật, và với giá trị nửa thì một icon có nửa đầu được tô (fill bị cắt), từ bên phải trong RTL. Phần tô dùng cùng màu với outline (currentColor).",
+    "glyph": "Icon sao: outline khi tắt, Filled khi bật, và với giá trị nửa thì một icon có nửa đầu được tô (fill bị cắt), từ bên phải trong RTL. Phần tô dùng cùng màu với outline (currentColor).",
     "hitArea": "Mỗi sao chiếm một ô vuông size-target-min. Ở chế độ bước nửa, hai phương án radio của sao chia ô thành hai vùng con trỏ kề nhau, mỗi nửa một vùng."
   },
   "guidelines": {

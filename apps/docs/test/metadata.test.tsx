@@ -2,7 +2,7 @@
 // Markup and token bindings: a description list of label and value pairs, in two orientations.
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, test } from "vitest"
-import { IconCalendar } from "@/lib/icons"
+import { IconCalendar } from "@tabler/icons-react"
 
 import spec from "../../../components/metadata.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"

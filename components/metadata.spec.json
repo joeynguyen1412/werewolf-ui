@@ -39,7 +39,7 @@
     },
     "leadingIcon": {
       "type": "node",
-      "description": "Set on MetadataItem. Decorative icon before the label: size={16}. Leave it out for no icon. Give every item in a list an icon, or none."
+      "description": "Set on MetadataItem. Decorative Tabler icon before the label: size={16}. Leave it out for no icon. Give every item in a list an icon, or none."
     }
   },
   "slots": {

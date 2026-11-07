@@ -3,7 +3,7 @@ import * as React from "react"
 import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { IconSearch, IconInbox } from "@/lib/icons"
+import { IconSearch, IconInbox } from "@tabler/icons-react"
 import { describe, expect, test } from "vitest"
 
 import spec from "../../../components/empty-state.spec.json"

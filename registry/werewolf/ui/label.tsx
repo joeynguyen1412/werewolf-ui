@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconInfo } from "@/registry/werewolf/lib/icons"
+import { IconInfoCircle } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Tooltip } from "@/registry/werewolf/ui/tooltip"
@@ -40,7 +40,7 @@ const labelInfoClassName = [
 // A form marks either the few required fields or the few optional ones, never both on one label. A tooltip button
 // has only an icon, so it must be named.
 type LabelProps = React.ComponentProps<"label"> & {
-  /** Decorative icon before the text, size={16}. Hidden from screen readers. */
+  /** Decorative Tabler icon before the text, size={16}. Hidden from screen readers. */
   leadingIcon?: React.ReactNode
   /** Matches a disabled control next to it. */
   disabled?: boolean
@@ -92,7 +92,7 @@ function LabelInfo({ content, label }: { content: React.ReactNode; label: string
           setOpen((o) => !o)
         }}
       >
-        <IconInfo size={16} />
+        <IconInfoCircle size={16} />
       </button>
     </Tooltip>
   )

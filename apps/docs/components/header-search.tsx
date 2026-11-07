@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { IconSearch } from "@/lib/icons"
+import { IconSearch } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { Kbd } from "@/registry/werewolf/ui/kbd"

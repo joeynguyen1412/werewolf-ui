@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconClock } from "@/registry/werewolf/lib/icons"
+import { IconClock } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import {

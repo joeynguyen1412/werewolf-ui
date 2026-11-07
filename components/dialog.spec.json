@@ -20,7 +20,7 @@
     "notes": [
       "Traps focus and closes on Escape. Hides the rest of the page from assistive tech (aria-hidden on siblings); it does not set aria-modal.",
       "Always provide a DialogTitle (visible or sr-only) so the dialog has an accessible name.",
-      "The corner close is a DialogClose with an sr-only \"Close\" label and IconClose. If showCloseButton is false on DialogContent, the footer must have a Cancel or Close.",
+      "The corner close is a DialogClose with an sr-only \"Close\" label and a Tabler XIcon. If showCloseButton is false on DialogContent, the footer must have a Cancel or Close.",
       "Do not nest dialogs.",
       "A DialogBody that scrolls is reached with Tab through its controls. Give a body of plain text tabIndex={0} and an aria-label so keyboard users can scroll it."
     ]
@@ -34,7 +34,7 @@
     "description": "Optional supporting text.",
     "footer": "Actions row at the bottom.",
     "close": "Icon button that dismisses the dialog.",
-    "icon": "IconClose inside the close control, 16px.",
+    "icon": "Tabler XIcon inside the close control, 16px.",
     "hitArea": "Transparent ::before on the close control, never smaller than size-target-min.",
     "body": "Optional DialogBody between header and footer. It scrolls on its own, so the header and the footer stay put."
   },

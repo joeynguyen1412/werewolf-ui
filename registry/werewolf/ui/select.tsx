@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as SelectPrimitive from "@radix-ui/react-select"
-import { IconChevronDown, IconChevronUp, IconCheck, IconChevronsUpDown } from "@/registry/werewolf/lib/icons"
+import { IconChevronDown, IconChevronUp, IconCheck, IconSelector } from "@tabler/icons-react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -132,7 +132,7 @@ function SelectTrigger({
       )}
       <SelectPrimitive.Icon asChild>
         {/* DESIGN.md 9.1: 16px in sm, md and lg controls, 20px in xl. */}
-        <IconChevronsUpDown size={size === "xl" ? 20 : 16} />
+        <IconSelector size={size === "xl" ? 20 : 16} />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )

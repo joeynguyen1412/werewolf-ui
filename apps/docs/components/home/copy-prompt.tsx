@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { IconArrowRight, IconCheck, IconCopy } from "@/lib/icons"
+import { IconArrowRight, IconCheck, IconCopy } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"

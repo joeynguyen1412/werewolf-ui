@@ -313,8 +313,8 @@ describe("Stepper matches components/stepper.spec.json", () => {
         size: "lg",
       })
     )
-    expect(withIcons).toContain('import { IconCart, IconCreditCard, IconDeliveryVan, IconReceipt } from "@/lib/icons"')
-    expect(withIcons).toContain('{ id: "cart", label: "Cart", description: "2 items", icon: <IconCart size={16} /> },')
+    expect(withIcons).toContain('import { IconCreditCard, IconReceipt, IconShoppingCart, IconTruck } from "@tabler/icons-react"')
+    expect(withIcons).toContain('{ id: "cart", label: "Cart", description: "2 items", icon: <IconShoppingCart size={16} /> },')
     expect(withIcons).toContain('<Stepper size="lg" steps={detailedIconSteps}')
   })
 })

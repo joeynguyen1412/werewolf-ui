@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconChevronLeft, IconChevronRight } from "@/registry/werewolf/lib/icons"
+import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 

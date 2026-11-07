@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { IconCheck, IconPlus, IconBan } from "@/lib/icons"
+import { IconCheck, IconPlus, IconForbid } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Token } from "@/registry/werewolf/ui/token"
@@ -301,7 +301,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
                   <th scope="row" className="py-sm pr-md font-mono text-xs font-regular text-text-secondary">disabled</th>
                   <td className="py-sm pr-md" colSpan={3}>
                     <span className="inline-flex h-element-sm items-center gap-xs rounded-element bg-background-disabled px-md text-sm font-medium text-text-disabled">
-                      <IconBan size={16} className="text-icon-disabled" />
+                      <IconForbid size={16} className="text-icon-disabled" />
                       {t.stateDisabled}
                     </span>
                   </td>

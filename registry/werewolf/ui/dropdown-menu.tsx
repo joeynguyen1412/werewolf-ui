@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
-import { IconCheck, IconChevronRight } from "@/registry/werewolf/lib/icons"
+import { IconCheck, IconChevronRight } from "@tabler/icons-react"
 
 import { Kbd, kbdVariants } from "@/registry/werewolf/ui/kbd"
 

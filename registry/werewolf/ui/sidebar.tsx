@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import * as AccordionPrimitive from "@radix-ui/react-accordion"
-import { IconChevronDown, IconSidebarLeft, IconClose } from "@/registry/werewolf/lib/icons"
+import { IconChevronDown, IconLayoutSidebar, IconX } from "@tabler/icons-react"
 
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
@@ -72,7 +72,8 @@ const sidebarItemClassName = [
 ].join(" ")
 
 // The current page: the muted accent fill DESIGN.md 5.1 lists for the active nav item, its strong text, and the accent
-// icon (no icon-on-muted token exists; icon-accent is solved to 4.5:1 on accent-muted). The icon stays the outline icon.
+// icon (no icon-on-muted token exists; icon-accent is solved to 4.5:1 on accent-muted). The icon also switches to its
+// fill weight.
 const sidebarItemActiveClassName = "bg-accent-muted text-text-on-muted [&_svg]:text-icon-accent"
 
 // On the icon rail the item centers its icon; the label moves to the Tooltip and to screen readers.
@@ -280,7 +281,7 @@ function Sidebar({ variant = "default", inset = false, sheetTitle, className, ch
               )}
               <SheetClose asChild>
                 <Button variant="ghost" iconOnly aria-label="Close sidebar" className="ms-auto">
-                  <IconClose size={16} aria-hidden="true" />
+                  <IconX size={16} aria-hidden="true" />
                 </Button>
               </SheetClose>
             </div>
@@ -533,7 +534,7 @@ type SidebarItemProps = Omit<React.ComponentProps<"a">, "children" | "type"> & {
   children: React.ReactNode
   /** Identifies this item for selection managed by SidebarProvider. */
   value?: string
-  /** The page this item points to: aria-current="page" and the muted accent fill. The icon stays the outline icon. */
+  /** The page this item points to: aria-current="page", the muted accent fill, and the icon switches to its filled variant. */
   active?: boolean
   /** For router links: the item's classes, state and disabled handling move onto its only child. */
   asChild?: boolean
@@ -541,9 +542,9 @@ type SidebarItemProps = Omit<React.ComponentProps<"a">, "children" | "type"> & {
   href?: string
   /** A number after the label, shown in a Badge. On the rail it moves into the Tooltip. */
   count?: number
-  /** The icon before the label. */
+  /** The Tabler icon before the label. */
+  /** The filled-variant icon for the active item (Tabler: IconHomeFilled); falls back to leadingIcon. */
   leadingIcon?: React.ReactNode
-  /** Deprecated. Not needed: the active item keeps leadingIcon. Removing this prop is a later breaking change. */
   leadingIconOn?: React.ReactNode
   disabled?: boolean
 }
@@ -571,7 +572,7 @@ function SidebarItem({
   const child = asChild ? React.Children.only(children) as React.ReactElement<React.ComponentProps<"a">> : null
   const label = child ? child.props.children : children
 
-  // Deprecated. Callers that still pass leadingIconOn get that node on the active item.
+  // Only the current page gets the filled variant; DESIGN.md 9.1. Tabler fills via *Filled icons, not a prop.
   const icon = active && leadingIconOn ? leadingIconOn : leadingIcon
 
   const content = (
@@ -713,7 +714,7 @@ function SidebarTrigger({ label = "Toggle sidebar", className, onClick, ...props
         className={cn(collapsible === "none" && "md:hidden", className)}
         {...props}
       >
-        <IconSidebarLeft size={16} />
+        <IconLayoutSidebar size={16} />
       </Button>
     </Tooltip>
   )
