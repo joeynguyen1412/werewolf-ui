@@ -95,8 +95,8 @@ const en = {
     },
     {
       id: "faq-icons",
-      title: "Do I have to use Tabler Icons?",
-      text: "No. The docs and components use Tabler, but any icon set or icon font works. Follow the sizes on [Iconography](/docs/iconography).",
+      title: "Do I have to use the built-in icons?",
+      text: "No. The docs and components use IconMCP outline icons from the `icons` item, but any icon set or icon font works. Follow the sizes on [Iconography](/docs/iconography).",
     },
     {
       id: "faq-update",
@@ -205,8 +205,8 @@ const vi: typeof en = {
     },
     {
       id: "faq-icons",
-      title: "Có bắt buộc dùng Tabler Icons không?",
-      text: "Không. Docs và component dùng Tabler, nhưng bộ icon hay icon font nào cũng được. Theo đúng kích thước ở trang [Icon](/docs/iconography).",
+      title: "Có bắt buộc dùng icon có sẵn không?",
+      text: "Không. Docs và component dùng icon outline của IconMCP từ mục `icons`, nhưng bộ icon hay icon font nào cũng được. Theo đúng kích thước ở trang [Icon](/docs/iconography).",
     },
     {
       id: "faq-update",

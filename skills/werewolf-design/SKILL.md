@@ -91,7 +91,7 @@ Paths are relative to this folder.
 - No opacity class but `opacity-pending`, `opacity-disabled`, `opacity-subtle` (and `opacity-0` / `opacity-100` for a fade), no color alpha like `/60`, and no text made lighter with opacity (rule 20).
 - At most two glass layers on a screen, only on floating layers, `material-refract` only on fixed-size elements (rule 21).
 - An app screen with a Sidebar has its content in `SidebarInset` beside `<Sidebar inset>`, padded once (rule 22).
-- Icons come from one set with `size` on each, none drawn by hand; logos are `Logo` or plain text, never a letter in a colored square (rule 23).
+- Icons come from one set, IconMCP outline from `@/lib/icons`, with `size` on each; a selected state comes from the element around the icon, and only star and heart take `filled`; none drawn by hand; logos are `Logo` or plain text, never a letter in a colored square (rule 23).
 - No ring or glow points at a featured card: a ring means focus or a picked tile (rule 24).
 - No sparkles, wands, purple or gradients to say "AI" (rule 25).
 - No edges 1 to 3px apart: they line up or sit at least `gap-sm` apart (rule 26).

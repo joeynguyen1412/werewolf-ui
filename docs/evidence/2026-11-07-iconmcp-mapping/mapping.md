@@ -2,7 +2,7 @@
 
 Date: 2026-11-07. Step 1 review for Joey. No import has been swapped.
 
-A statement-at-a-time recount of `import { ... } from "@tabler/icons-react"` finds **153** icons. **73** of those names are used in `registry/`, **80** only in `apps/docs`. **42** registry files and **41** docs files have that import. `apps/docs/lib/code-samples.ts` names the package in a dependency string and imports no icon. `IconExternalLink` (`registry/werewolf/ui/link.tsx`), `IconMenu2` (`registry/werewolf/ui/navbar.tsx`) and `IconArrowLeft` (`apps/docs/lib/example-scope.ts`) are in this recount and in the manifests (`external-link`, `menu`, `arrow-left`).
+A statement-at-a-time recount of the previous icon import finds **153** icons. **73** of those names are used in `registry/`, **80** only in `apps/docs`. **42** registry files and **41** docs files have that import. `apps/docs/lib/code-samples.ts` names the package in a dependency string and imports no icon. `IconExternalLink` (`registry/werewolf/ui/link.tsx`), `IconMenu2` (`registry/werewolf/ui/navbar.tsx`) and `IconArrowLeft` (`apps/docs/lib/example-scope.ts`) are in this recount and in the manifests (`external-link`, `menu`, `arrow-left`).
 
 12 names end in `Filled`. They collapse onto 141 outline names: 70 generated into `registry/werewolf/lib/icons.json` and 71 into `apps/docs/lib/icons.json`. `star` and `heart` are the only `"fillable": true` entries.
 

@@ -1890,3 +1890,13 @@ Results: [docs/vibe-test/2026-11-06-skill-baseline.md](vibe-test/2026-11-06-skil
 - Over three runs, an agent given only the router and a file-reading tool scored 89.68 judge yes % against 86.24 for the whole skill in the prompt, within the run-to-run noise of about 6 points, and opened every listed reference in 27 of 36 answers. That meets the bar set on 2026-11-06, so `npx werewolf-ui init` installs `SKILL.md` and `references/`.
 - The router alone scored 55.03, so an agent that can't read files needs the joined file. The build keeps the option to emit it.
 - The route table gains two rows found by the eval (a phone screen that moves filters or a form into a sheet reads `glass.md`; images and anything that loads read `size-loading.md`) and says that rows add up.
+
+## 2026-11-07: IconMCP outline icons replace the previous icon set (Joey)
+
+The docs and the registry draw IconMCP outline icons, generated into the `icons` registry item from `registry/werewolf/lib/icons.json` by `npm run icons:sync`. Outline only: IconMCP's solid style has drawing errors, so it is never fetched and there are no `*Filled` names. A selected or on state is the element around the icon. The fill list is the exception, because the filled shape is the state: `star` (rated, favorited) and `heart` (liked, saved) take `filled`. An icon joins the list only by a decision here, and only when its drawing is one closed shape.
+
+- `leadingIconOn` stays on SidebarItem so existing code compiles, and is deprecated. Nothing in the registry or the docs passes it. The active item keeps the same outline icon. Removing the prop is a later breaking change.
+- Checklist completed is outline `circle-check` in the success color. MessageActions pinned is outline `pushpin` plus the label Pinned. Rating full stars use `IconStar filled`; a half star keeps its gradient.
+- `eye-off` and `truck` use a luminance mask, so they were reported and replaced with `eye-closed` and `delivery-van`. `IconPin` is `pushpin`. Four corner icons were requested; `sharp`, `square-rounded`, `corner-radius` and `pill` stay the closest matches until they are drawn. Those four, plus `palette`, ship in the registry `icons` item because the site kit imports them from there.
+- Dependency ceiling: npm moves down to 7. The registry ceiling moves to 10, because a component that draws an icon now pulls the `icons` item (sidebar, color-picker and message-list are the heaviest, at 10). From here the ceiling only moves down. Source: `DEPENDENCY_CEILING` in `packages/core/src/dependency-count.mjs`.
+- `components.json` no longer sets `iconLibrary`. The CLI still accepts the field so an existing app is not rejected, and nothing reads the value.
