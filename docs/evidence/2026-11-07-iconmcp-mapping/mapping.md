@@ -2,11 +2,56 @@
 
 Date: 2026-11-07. Step 1 review for Joey. No import has been swapped.
 
-153 Tabler icons are imported from `@tabler/icons-react` (84 files: 42 in `registry/`, 42 in `apps/docs`). 73 of those names are used in `registry/`. 12 names end in `Filled`. They collapse onto 141 outline names: 69 generated into `registry/werewolf/lib/icons.json` and 70 into `apps/docs/lib/icons.json`. `eye-off` and `truck` are the two names with no drawing yet. `star` and `heart` are the only `"fillable": true` entries.
+A statement-at-a-time recount of `import { ... } from "@tabler/icons-react"` finds **153** icons. **73** of those names are used in `registry/`, **80** only in `apps/docs`. **42** registry files and **41** docs files have that import. `apps/docs/lib/code-samples.ts` names the package in a dependency string and imports no icon. `IconExternalLink` (`registry/werewolf/ui/link.tsx`), `IconMenu2` (`registry/werewolf/ui/navbar.tsx`) and `IconArrowLeft` (`apps/docs/lib/example-scope.ts`) are in this recount and in the manifests (`external-link`, `menu`, `arrow-left`).
+
+12 names end in `Filled`. They collapse onto 141 outline names: 69 generated into `registry/werewolf/lib/icons.json` and 70 into `apps/docs/lib/icons.json`. `eye-off` and `truck` are the two names with no drawing yet. `star` and `heart` are the only `"fillable": true` entries.
 
 Search used IconMCP `search_icons` by meaning. The IconMCP name below is the one in the manifest. A note flags a poor or adjusted match.
 
 `eye-off` and `truck` are not in the generated files. Both drawings knock a stroke out of the body with a luminance mask (`defs` and `mask`) painted `#fff` and `#000`. The generator's allow list has no mask and no hex color, and a failed drawing with nothing committed is left out rather than redrawn. The comparison sheet still shows IconMCP's original SVG.
+
+## Step 2: example strings
+
+These files name icons inside example strings. Step 2 renames the strings in the same pass as the imports. `apps/docs/lib/example-scope.ts` is what renders them: 55 icon entries, all among the 153. The 51 names that appear as `<Icon... />` in the strings below are already in the manifests, so this pass adds no new drawing. `IconTruck` is one of the 55 scope entries and is the truck drawing the validator rejected.
+
+Specs (29):
+
+- `components/alert-dialog.spec.json`
+- `components/avatar.spec.json`
+- `components/badge.spec.json`
+- `components/bottom-nav.spec.json`
+- `components/button-group.spec.json`
+- `components/button.spec.json`
+- `components/composer.spec.json`
+- `components/context-menu.spec.json`
+- `components/data-trend.spec.json`
+- `components/dropdown-menu.spec.json`
+- `components/emoji-picker.spec.json`
+- `components/empty-state.spec.json`
+- `components/input.spec.json`
+- `components/label.spec.json`
+- `components/message-actions.spec.json`
+- `components/message-bubble.spec.json`
+- `components/message-list.spec.json`
+- `components/metadata.spec.json`
+- `components/navbar.spec.json`
+- `components/popover.spec.json`
+- `components/select.spec.json`
+- `components/sidebar.spec.json`
+- `components/table.spec.json`
+- `components/tabs.spec.json`
+- `components/timeline.spec.json`
+- `components/toggle-group.spec.json`
+- `components/toggle.spec.json`
+- `components/token.spec.json`
+- `components/tooltip.spec.json`
+
+Docs pages:
+
+- `apps/docs/lib/docs/accessibility.ts` (`<IconX size={16} aria-hidden />`)
+- `apps/docs/lib/docs/iconography.ts` (`import { IconHome }` and `<IconHome size={20} aria-hidden />`)
+- `apps/docs/lib/dictionaries/vi-copy/specs/dropdown-menu.json` (`<IconPencil size={16} />`)
+- `apps/docs/lib/example-scope.ts`
 
 ## Poor matches
 
