@@ -1907,3 +1907,11 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - `eye-off` and `truck` use a luminance mask, so they were reported and replaced with `eye-closed` and `delivery-van`. `IconPin` is `pushpin`. Four corner icons were requested; `sharp`, `square-rounded`, `corner-radius` and `pill` stay the closest matches until they are drawn. Those four, plus `palette`, ship in the registry `icons` item because the site kit imports them from there.
 - Dependency ceiling: npm moves down to 7. The registry ceiling moves up from 9 to 10, because a component that draws an icon now pulls the `icons` item (sidebar, color-picker and message-list are the heaviest, at 10). The ceiling only moves down (2026-10-19); Joey approved this one raise on 2026-11-07, because the `icons` item replaces an npm package in every component that draws an icon. From 10 it only moves down again. Source: `DEPENDENCY_CEILING` in `packages/core/src/dependency-count.mjs`.
 - `components.json` no longer sets `iconLibrary`. The CLI still accepts the field so an existing app is not rejected, and nothing reads the value.
+
+## 2026-11-07: Segmented Tabs, tight inset (Joey 2026-11-07; pending review)
+
+- Joey compared five segmented looks (tight inset, soft without border, pill, attached, solid accent) at every size in both themes and chose the tight inset.
+- The track padding drops from `spacing-xs` to `spacing-2xs` and the gap between tabs from `spacing-xs` to `spacing-2xs`. The selected segment is 22, 26, 30 and 38px tall at `sm`, `md`, `lg` and `xl` (was 18, 22, 26 and 34px), so 14px text no longer fills an `sm` segment.
+- The raised segment (indicator and the first-paint mark) gains a 1px `color-border` edge, so it reads on the sunken track in dark, where raised and sunken are close.
+- Corners stay on `radius-inner` inside `radius-element`; with a 3px inset they are close but not exactly concentric. A concentric value would need a new token, not proposed.
+- Supersedes the `p-xs` track of the 2026-10-05 Tabs entry and the 18px `sm` square tab noted for the docs theme picker.
