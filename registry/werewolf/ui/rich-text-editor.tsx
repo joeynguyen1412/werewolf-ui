@@ -262,7 +262,7 @@ type RichTextEditorProps = Omit<React.ComponentProps<"div">, "defaultValue" | "o
   value?: string
   /** The starting document as HTML, when the editor keeps its own value. */
   defaultValue?: string
-  /** Called with the new HTML on every edit; "" when the document is empty. */
+  /** Called with the new HTML on every edit. Note: an empty document gives "", not an empty paragraph. */
   onValueChange?: (html: string) => void
   /** Hint shown while the document is empty. Not a label. */
   placeholder?: string
@@ -354,7 +354,7 @@ function RichTextEditor({
 
   const editor = useEditor(
     {
-      // Rendered after mount, so server markup and the first client render agree.
+      // Rendered after mount, because server markup and the first client render must agree.
       immediatelyRender: false,
       shouldRerenderOnTransaction: false,
       editable,
@@ -618,7 +618,7 @@ function RichTextEditor({
                     disabled: !isEnabled,
                     tabIndex: tool === tabStop ? 0 : -1,
                     onFocus: () => setFocusTool(tool),
-                    // Keeps the caret and selection in the text while the pointer presses a button.
+                    // Prevented because a press on a toolbar button would otherwise move the caret and selection out of the text.
                     onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
                   }
                   const button = def.toggle ? (

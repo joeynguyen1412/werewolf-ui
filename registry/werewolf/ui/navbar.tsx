@@ -20,7 +20,6 @@ export type NavbarProps = React.ComponentPropsWithoutRef<"nav"> & {
 export type NavbarLinkProps = React.ComponentPropsWithoutRef<"a"> & {
   /** The current page: sets aria-current="page". */
   active?: boolean
-  /** Renders the link behavior on its only child, such as a router link. */
   asChild?: boolean
 }
 

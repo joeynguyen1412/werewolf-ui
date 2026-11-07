@@ -56,7 +56,7 @@ export function AccountSlot({ lang, enabled, dict }: { lang: Lang; enabled: bool
   const pathname = publicPath(usePathname() ?? "/")
   const favorites = useFavorites().length
 
-  // First visit, nothing known yet: an avatar-sized placeholder instead of an empty gap.
+  // Because nothing is known on a first visit, an avatar-sized placeholder holds the space and the header does not shift.
   if (account.status === "loading")
     return (
       <span data-slot="account-slot" aria-hidden="true" className="inline-flex size-element-md items-center justify-center">

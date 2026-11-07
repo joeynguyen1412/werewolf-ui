@@ -11,7 +11,6 @@ export type ComposerLabels = {
   send?: string
   /** The name of the button that stops a reply while pending. Default "Stop". */
   stop?: string
-  /** Read before the author in the reply bar. Default "Replying to". */
   replyingTo?: string
   /** The name of the button that closes the reply bar. Default "Cancel reply". */
   cancelReply?: string
@@ -54,7 +53,7 @@ export type ComposerProps = Omit<React.ComponentPropsWithoutRef<"form">, "onSubm
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
-  /** Called with the text when the message is sent. An uncontrolled composer then clears itself. */
+  /** Called with the text when the message is sent. Note: an uncontrolled composer then clears itself. */
   onSubmit?: (value: string) => void
   placeholder?: string
   /** Whether the message can be sent. Default: the text is not blank. Pass true to send attachments without text. */

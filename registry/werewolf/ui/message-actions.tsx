@@ -31,7 +31,6 @@ export type MessageActionsLabels = {
   pin?: string
   /** Starts selection mode with this message picked. Default "Select". */
   select?: string
-  /** Opens the full emoji picker. Default "More reactions". */
   moreReactions?: string
   /** Names the row of quick reactions. Default "Quick reactions". */
   quickReactions?: string

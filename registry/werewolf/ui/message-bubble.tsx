@@ -28,13 +28,9 @@ export type MessageReply = {
 }
 
 export type MessageBubbleLabels = {
-  /** Read after a message on its way. Default "Sending". */
   sending?: string
-  /** Read after a message the server has. Default "Sent". */
   sent?: string
-  /** Read after a message that reached the other person's device. Default "Delivered". */
   delivered?: string
-  /** Read after a message the other person has seen. Default "Seen". */
   read?: string
   /** Shown, in the danger color, under a message that did not go out. Default "Not sent". */
   failed?: string
@@ -42,11 +38,9 @@ export type MessageBubbleLabels = {
   retry?: string
   /** Shown in the footer of an edited message. Default "Edited". */
   edited?: string
-  /** Read with the pin in the footer. Default "Pinned". */
   pinned?: string
   /** Shown above a forwarded message. Default "Forwarded". */
   forwarded?: string
-  /** Read before the quote of the message answered. Default "Reply to". */
   replyTo?: string
   /** Names the checkbox of a message in selection mode. Default "Select message". */
   select?: string
@@ -120,7 +114,7 @@ export const messageBubbleContentVariants = (...args: Parameters<typeof messageB
 
 // The hover toolbar floats over the top edge of the bubble, at its outer corner, overlapping it a little so the pointer
 // can travel from one to the other. It shows on hover, while anything in the message has focus, while a menu of it is
-// open, and after a tap on a touch screen; otherwise it is see-through and lets the pointer pass.
+// open, and after a tap on a touch screen; otherwise it is see-through, because the pointer must pass to the message.
 export const messageBubbleToolbarClassName = cn(
   "absolute bottom-full end-0 -mb-sm group-data-[side=end]/message:end-auto group-data-[side=end]/message:start-0",
   "pointer-events-none opacity-0 transition-opacity duration-fast ease-standard",

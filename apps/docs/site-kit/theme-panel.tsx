@@ -262,7 +262,7 @@ export function ThemePanel({
 
   const isDesktop = useIsDesktop()
 
-  // Opened from outside (the mobile menu), the stored choices load on open like a trigger press.
+  // Because the mobile menu opens the panel from outside, the stored choices load on open as they do on a trigger press.
   const wasOpen = React.useRef(false)
   React.useEffect(() => {
     if (open && !wasOpen.current) void evaluate(loadStored().next).catch(() => {})

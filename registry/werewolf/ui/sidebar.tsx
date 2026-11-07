@@ -29,7 +29,7 @@ const sidebarInsetClassName = "border-transparent bg-background-sunken [--ring-o
 
 // The page content beside an inset Sidebar: one page-filled panel with the page radius, 8px from the canvas edges,
 // padded spacing-2xl. Cards inside keep their surface fill and border. Below md the Sidebar is a Sheet, so the panel
-// runs full bleed and keeps the bottom safe area.
+// runs full bleed and keeps the bottom safe area, because nothing sits beside it.
 const sidebarInsetContentClassName = [
   "flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-background-page font-sans text-text-primary [--ring-offset-color:var(--color-background-page)]",
   "p-lg pb-[calc(var(--spacing-lg)+var(--spacing-safe-bottom))]",

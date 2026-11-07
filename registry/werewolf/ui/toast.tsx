@@ -177,7 +177,7 @@ function ToastClose({ className, ...props }: React.ComponentProps<typeof ToastPr
 }
 
 // One list of open toasts, so a toast can be shown from any event handler. The first mounted Toaster shows them; a
-// second one, such as a preview in a docs page, shows only the toasts it is given as children.
+// second one, such as a preview in a docs page, shows only the toasts it is given as children, because two lists would show each toast twice.
 type ToastOptions = Pick<ToastProps, "variant" | "title" | "description" | "action" | "dismissible" | "duration"> & {
   /** Reuse an id to replace the toast that has it, such as one Saved toast however often the user saves. */
   id?: string

@@ -148,7 +148,7 @@ function Button({
   ...props
 }: ButtonProps) {
   const s = size ?? "md"
-  // Loading needs a real button: with asChild it is ignored, and development builds warn.
+  // Because loading needs a real button, the prop is ignored with asChild and development builds warn.
   if (asChild && loadingProp && process.env.NODE_ENV !== "production") {
     console.warn("The Button loading prop is not supported with asChild and is ignored.")
   }
@@ -162,8 +162,8 @@ function Button({
   // icon turns into the spinner on the same spot. The cell's width is the idle label's box plus a measure of the
   // loading label, each running between 0 and its content on the same clock as the fade, so the button and its
   // neighbours slide to the new width instead of jumping (one shared grid cell would always be as wide as the longer
-  // label). The measure is an invisible copy of the loadingText string; children are never copied. interpolate-size
-  // lets width run to auto. Where it is unsupported, and under reduced motion, the width changes in one step and the
+  // label). The measure is an invisible copy of the loadingText string; children are never copied. Width runs to auto
+  // because interpolate-size allows it. Without it, and under reduced motion, the width changes in one step and the
   // labels still cross-fade. The visible text is the accessible name: the hidden label is aria-hidden.
   const crossFade = Boolean(loadingText) && !asChild && !iconOnly
   const gap = LABEL_GAP[s]
@@ -235,8 +235,8 @@ function Button({
     "data-icon-only": iconOnly || undefined,
     "data-loading": loading || undefined,
     // Loading is aria-disabled, not disabled: focus stays and the button stays in the tab order, and it keeps its
-    // colors with a progress cursor. No click handler is attached while loading, and the button is forced to
-    // type="button", so a press, Enter or Space neither runs the action again nor submits the form.
+    // colors with a progress cursor. No click handler is attached while loading, and the button is forced to type button,
+    // because a press, Enter or Space must neither run the action again nor submit the form.
     // No JS guard, so Button needs no "use client" and still renders in Server Components.
     "aria-busy": loading || undefined,
     "aria-disabled": loading || undefined,

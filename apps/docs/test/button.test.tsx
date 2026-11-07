@@ -270,7 +270,6 @@ describe("Button P2 props", () => {
     expect(slot(idle, "button-loading-measure").className.split(" ")).toContain("w-0")
     expect(nameOf(idle)).toBe("Save")
     expect(slot(idle, "button-spinner").getAttribute("class")).toContain("[animation-play-state:paused]")
-    // Loading: the measure takes its width and the spinner turns from the first frame its label shows.
     expect(slot(busy, "button-loading-measure").className.split(" ")).not.toContain("w-0")
     const spinning = slot(busy, "button-spinner").getAttribute("class")!
     expect(spinning).toContain("motion-safe:animate-spin")

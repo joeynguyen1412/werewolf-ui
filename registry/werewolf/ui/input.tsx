@@ -136,7 +136,6 @@ type InputBaseProps = Omit<React.ComponentProps<"input">, "size" | "type"> &
     invalid?: boolean
     /** A clear button at the end while the field has a value. Escape clears a search field too. */
     clearable?: boolean
-    /** Called after the clear button (or Escape in a search field) empties the field. */
     onClear?: () => void
     /** Name of the clear button, such as "Clear search". Default "Clear". */
     clearLabel?: string

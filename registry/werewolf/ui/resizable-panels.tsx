@@ -10,7 +10,6 @@ type Orientation = "horizontal" | "vertical"
 export type ResizablePanelGroupProps = Omit<React.ComponentPropsWithoutRef<"div">, "dir"> & {
   /** horizontal: panels side by side. vertical: panels stacked. */
   orientation?: Orientation
-  /** Called with every panel's size, in percent, after a resize. */
   onLayout?: (sizes: number[]) => void
   /** Percent a handle moves for each arrow key press. Default 5. */
   keyboardStep?: number
