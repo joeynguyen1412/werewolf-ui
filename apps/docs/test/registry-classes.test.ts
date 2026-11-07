@@ -66,10 +66,11 @@ describe.each(registryFiles.filter((f) => f.endsWith(".tsx")))("%s", (file) => {
     const source = fs.readFileSync(file, "utf8")
     const candidates = classCandidates(source)
     // A component that reuses another one's class strings (AlertDialog imports Dialog's, Pagination Button's variants)
-    // only adds a few of its own. The icon module sets data-icon and the caller's className, so it has no utilities.
+    // only adds a few of its own. The icon module has no utilities of its own, so a class there fails the test.
     const reusesClasses = /^import \{[^}]*(?:ClassName|Variants)\b[^}]*\} from "@\/registry\/werewolf\/ui\//m.test(source)
     const iconModule = file.endsWith(`${path.sep}lib${path.sep}icons.tsx`)
-    if (!iconModule) expect(candidates.length).toBeGreaterThan(reusesClasses ? 0 : 10)
+    if (iconModule) expect(candidates).toEqual([])
+    else expect(candidates.length).toBeGreaterThan(reusesClasses ? 0 : 10)
     const unknown: string[] = []
     for (const c of candidates) if (!(await generates(c))) unknown.push(c)
     expect(unknown, `${rel(file)}: classes with no CSS (typo, removed Tailwind default, or wrong property for the token)`).toEqual([])
