@@ -1,6 +1,6 @@
 import * as React from "react"
 // The ssr entry needs no React context, so Pagination with getHref stays usable in Server Components (DESIGN.md 9.1).
-import { IconChevronLeft, IconChevronRight, IconDots } from "@tabler/icons-react"
+import { IconChevronLeft, IconChevronRight, IconMoreHorizontal } from "@/registry/werewolf/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { buttonVariants } from "@/registry/werewolf/ui/button"
@@ -107,7 +107,7 @@ function PaginationNext({ className, children = "Next", ...props }: StepProps) {
 function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span data-slot="pagination-ellipsis" aria-hidden="true" className={cn(paginationEllipsisClassName, className)} {...props}>
-      <IconDots size={16} />
+      <IconMoreHorizontal size={16} />
     </span>
   )
 }

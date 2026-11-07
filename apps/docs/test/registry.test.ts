@@ -90,6 +90,14 @@ describe.each(items)("@werewolf/$name", (item) => {
   }
 })
 
+test("every item that imports lib/icons lists icons", () => {
+  for (const item of items) {
+    const importsIcons = item.files.some((file) => file.content.includes('from "@/registry/werewolf/lib/icons"') || file.content.includes("from '@/registry/werewolf/lib/icons'"))
+    if (!importsIcons) continue
+    expect(item.registryDependencies, item.name).toContain(registryItemUrl("icons"))
+  }
+})
+
 test("writeRegistry writes one JSON per item plus the index", () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "ww-r-"))
   writeRegistry({ out })
@@ -123,7 +131,7 @@ describe("one-step install", () => {
 
   test("--base points the dependency URLs at another origin", () => {
     const local = (buildRegistry({ base: "http://localhost:3100" }).items as RegistryItem[]).find((i) => i.name === "button")!
-    expect(local.registryDependencies).toEqual(["http://localhost:3100/r/utils.json", "http://localhost:3100/r/tokens.json"])
+    expect(local.registryDependencies).toEqual(["http://localhost:3100/r/utils.json", "http://localhost:3100/r/icons.json", "http://localhost:3100/r/tokens.json"])
   })
 
   test("the tokens file is byte-identical to the token build output, light on :root like a new app", async () => {

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
-import { IconMenu2 } from "@tabler/icons-react"
+import { IconMenu } from "@/registry/werewolf/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
@@ -20,7 +20,6 @@ export type NavbarProps = React.ComponentPropsWithoutRef<"nav"> & {
 export type NavbarLinkProps = React.ComponentPropsWithoutRef<"a"> & {
   /** The current page: sets aria-current="page". */
   active?: boolean
-  /** Renders the link behavior on its only child, such as a router link. */
   asChild?: boolean
 }
 
@@ -88,7 +87,7 @@ function NavbarLinks({ className, children, ...props }: React.ComponentPropsWith
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" iconOnly aria-label={menuLabel}>
-              <IconMenu2 size={16} />
+              <IconMenu size={16} />
             </Button>
           </SheetTrigger>
           <SheetContent side="right" size="sm">

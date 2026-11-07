@@ -28,7 +28,7 @@
     "description": "Chữ hỗ trợ tùy chọn: 14px secondary.",
     "footer": "Các hành động ở cuối panel, dù nội dung có ngắn.",
     "close": "Icon button ở góc dùng để đóng sheet, giống của Dialog.",
-    "icon": "Tabler X trong button đóng, 16px.",
+    "icon": "IconClose trong button đóng, 16px.",
     "hitArea": "::before trong suốt trên button đóng, không nhỏ hơn size-target-min."
   },
   "guidelines": {
@@ -57,7 +57,7 @@
     "notes": [
       "Một dialog modal: nó bẫy focus, giấu phần còn lại của trang khỏi công nghệ hỗ trợ và đóng khi bấm Escape hoặc nhấn scrim.",
       "Luôn có SheetTitle (nhìn thấy hoặc sr-only), để sheet có tên.",
-      "Button đóng ở góc có nhãn Đóng giấu khỏi mắt và một Tabler X. Với showCloseButton={false}, footer phải có Hủy hoặc Đóng.",
+      "Button đóng ở góc có nhãn Đóng giấu khỏi mắt và một IconClose. Với showCloseButton={false}, footer phải có Hủy hoặc Đóng.",
       "Sheet chỉ trượt vào khi người dùng cho phép chuyển động; dưới prefers-reduced-motion thì fade vào. Khi đóng, sheet trượt ra lại đúng cạnh đó, nhanh hơn (duration-medium, ease-exit), hoặc fade ra.",
       "Đừng mở một sheet từ một sheet.",
       "Sheet bottom đệm cạnh dưới bằng env(safe-area-inset-bottom), cần viewport-fit=cover trong meta viewport và lùi về 0px. Vuốt để đóng là một lối thêm; người dùng bàn phím và trình đọc màn hình đóng bằng Escape hoặc button đóng."

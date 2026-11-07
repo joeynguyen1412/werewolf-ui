@@ -23,16 +23,16 @@ describe("AttachmentPreview", () => {
     expect(slot(out, "attachment-preview-meta")?.textContent).toBe("482 KB")
     const icon = slot(out, "attachment-preview-thumbnail")!.querySelector("svg")!
     expect(icon.getAttribute("aria-hidden")).toBe("true")
-    expect(icon.getAttribute("class")).toContain("tabler-icon-file-type-pdf")
+    expect(icon.getAttribute("data-icon")).toBe("file-pdf")
   })
 
   test("picks the icon from the type, or from the extension without one", () => {
-    const iconOf = (node: React.ReactElement) => slot(dom(node), "attachment-preview-thumbnail")!.querySelector("svg")!.getAttribute("class")
-    expect(iconOf(<AttachmentPreview name="a.png" type="image/png" />)).toContain("tabler-icon-photo")
-    expect(iconOf(<AttachmentPreview name="a.mov" type="video/quicktime" />)).toContain("tabler-icon-video")
-    expect(iconOf(<AttachmentPreview name="assets.zip" />)).toContain("tabler-icon-file-zip")
-    expect(iconOf(<AttachmentPreview name="notes.md" />)).toContain("tabler-icon-file-text")
-    expect(iconOf(<AttachmentPreview name="data.bin" />)).toContain("tabler-icon-file")
+    const iconOf = (node: React.ReactElement) => slot(dom(node), "attachment-preview-thumbnail")!.querySelector("svg")!.getAttribute("data-icon")
+    expect(iconOf(<AttachmentPreview name="a.png" type="image/png" />)).toBe("image")
+    expect(iconOf(<AttachmentPreview name="a.mov" type="video/quicktime" />)).toBe("video")
+    expect(iconOf(<AttachmentPreview name="assets.zip" />)).toBe("file-zip")
+    expect(iconOf(<AttachmentPreview name="notes.md" />)).toBe("file-text")
+    expect(iconOf(<AttachmentPreview name="data.bin" />)).toBe("file")
   })
 
   test("formats sizes in decimal units", () => {

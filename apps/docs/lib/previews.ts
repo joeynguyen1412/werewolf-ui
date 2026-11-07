@@ -361,7 +361,7 @@ const TEMPLATES: Record<string, Template> = {
     content: [choice("destinations", ["3", "4", "5"], "3"), toggle("badges", true), text("count", "3")],
     replaces: ["count"],
     build: (_spec, v) => {
-      const destinations = [["home", "Home", "IconHome", "IconHomeFilled"], ["search", "Search", "IconSearch", "IconSearchFilled"], ["inbox", "Inbox", "IconMail", "IconMailFilled"], ["projects", "Projects", "IconLayoutGrid", "IconLayoutGridFilled"], ["profile", "Profile", "IconUser", "IconUserFilled"]]
+      const destinations = [["home", "Home", "IconHome", "IconHome"], ["search", "Search", "IconSearch", "IconSearch"], ["inbox", "Inbox", "IconMail", "IconMail"], ["projects", "Projects", "IconGrid", "IconGrid"], ["profile", "Profile", "IconUser", "IconUser"]]
       return [el("BottomNav", { label: "Main", value: { ref: "destination" }, showLabels: v.showLabels === false ? false : undefined },
           ...destinations.slice(0, Number(v.destinations) || 3).map(([id, label, glyph, activeGlyph]) => el("BottomNavItem", {
             href: `#${id}`, label, icon: icon(glyph, 20), activeIcon: icon(activeGlyph, 20),
@@ -451,7 +451,7 @@ const TEMPLATES: Record<string, Template> = {
       return [el("Toggle", {
         ...propAttrs(spec, v, ["pressed", "aria-label", "asChild", "type"]),
         "aria-label": iconOnly ? String(v.label) || "Pin item" : undefined,
-      }, (iconOnly || v.icon === true) && icon("IconPin", v.size === "xl" ? 20 : 16), !iconOnly && (String(v.label) || "Pin item"))]
+      }, (iconOnly || v.icon === true) && icon("IconPushpin", v.size === "xl" ? 20 : 16), !iconOnly && (String(v.label) || "Pin item"))]
     },
   },
   "toggle-group": {
@@ -482,7 +482,7 @@ const TEMPLATES: Record<string, Template> = {
       ...propAttrs(spec, v, ["title", "description", "role"]),
       title: String(v.title) || "No projects yet",
       description: String(v.description) || undefined,
-      icon: v.icon === true ? icon("IconLayoutGrid", 20) : undefined,
+      icon: v.icon === true ? icon("IconGrid", 20) : undefined,
       action: v.action === true ? el("Button", { onClick: { ref: "createProject" } }, "Create project") : undefined,
     })],
   },
@@ -899,7 +899,7 @@ const TEMPLATES: Record<string, Template> = {
       ...propAttrs(spec, v),
       label: String(v.label), value: String(v.value), trend: String(v.trend),
       change: v.trend === "flat" ? "0%" : String(v.change),
-      leadingIcon: v.icon === true ? icon("IconChartLine", 16) : undefined,
+      leadingIcon: v.icon === true ? icon("IconLineChart", 16) : undefined,
     })],
   },
   metadata: {
@@ -1298,7 +1298,7 @@ const TEMPLATES: Record<string, Template> = {
       const events: [string, string, string, string, string, string][] = [
         ["success", "IconSearch", vi ? "Đã tìm trong tài liệu" : "Searched the docs", "10:42", vi ? "Tìm thấy 4 trang về token." : "Found 4 pages about tokens.", "LT"],
         ["success", "IconFileText", vi ? "Đã đọc tokens.css" : "Read tokens.css", "10:43", vi ? "312 dòng, 48 token màu." : "312 lines, 48 color tokens.", "AP"],
-        ["info", "IconLoader2", vi ? "Đang viết câu trả lời" : "Writing the answer", "10:43", vi ? "Bước hiện tại." : "The current step.", "M"],
+        ["info", "IconLoadingSpinnerRing", vi ? "Đang viết câu trả lời" : "Writing the answer", "10:43", vi ? "Bước hiện tại." : "The current step.", "M"],
       ]
       const colors = ["blue", "green", "purple"]
       return [el("Timeline", {
@@ -1371,7 +1371,7 @@ const TEMPLATES: Record<string, Template> = {
     content: [toggle("icons", false), toggle("actions", true)],
     propDefaults: { label: "Main" },
     build: (spec, v) => {
-      const links: [string, string, string][] = [["overview", "Overview", "IconHome"], ["customers", "Customers", "IconInbox"], ["reports", "Reports", "IconChartLine"]]
+      const links: [string, string, string][] = [["overview", "Overview", "IconHome"], ["customers", "Customers", "IconInbox"], ["reports", "Reports", "IconLineChart"]]
       return [el("Navbar", {
         ...propAttrs(spec, v, ["label", "active", "asChild", "href"]),
         label: String(v.label) || "Main",
@@ -1526,7 +1526,7 @@ const TEMPLATES: Record<string, Template> = {
       labels: lang === "vi" ? { ref: "messageActionsLabelsVi" } : undefined,
     }, v.more === true && el("DropdownMenu", {},
       el("DropdownMenuTrigger", { asChild: true },
-        el("Button", { size: "sm", variant: "ghost", iconOnly: true, "aria-label": "More actions" }, icon("IconDots", 16))),
+        el("Button", { size: "sm", variant: "ghost", iconOnly: true, "aria-label": "More actions" }, icon("IconMoreHorizontal", 16))),
       el("DropdownMenuContent", { align: "end" },
         el("DropdownMenuItem", { leadingIcon: icon("IconCopy", 16) }, "Copy text"),
         el("DropdownMenuItem", { leadingIcon: icon("IconPencil", 16) }, "Edit"),
@@ -1675,7 +1675,7 @@ const TEMPLATES: Record<string, Template> = {
                 el(
                   "TableCell",
                   { fit },
-                  el("Button", { variant: "ghost", size: "sm", iconOnly: true, "aria-label": `Actions for ${row.id}` }, icon("IconDots", 16))
+                  el("Button", { variant: "ghost", size: "sm", iconOnly: true, "aria-label": `Actions for ${row.id}` }, icon("IconMoreHorizontal", 16))
                 )
               )
             )
@@ -1692,7 +1692,7 @@ const TEMPLATES: Record<string, Template> = {
       const { variant, size, iconOnly, disabled, fullWidth } = propAttrs(spec, v, ["defaultValue", "value"])
       const sections = [
         { value: "overview", label: "Overview", icon: "IconHome", text: "Tokens, components and docs for this project." },
-        { value: "activity", label: "Activity", icon: "IconChartLine", text: "Changes from your team in the last 30 days." },
+        { value: "activity", label: "Activity", icon: "IconLineChart", text: "Changes from your team in the last 30 days." },
         { value: "settings", label: "Settings", icon: "IconSettings", text: "Name, members and access." },
       ]
       // An icon-only tab always shows its icon, and its label moves to aria-label.

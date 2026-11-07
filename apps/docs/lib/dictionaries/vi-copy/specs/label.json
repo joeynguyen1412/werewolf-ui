@@ -4,7 +4,7 @@
   "description": "Tên nhìn thấy của một control trong form: chữ medium 14px, giữ trên màn hình trong lúc người dùng gõ. Đánh dấu field bắt buộc bằng ghi chú Required nhẹ ở cuối hàng, hoặc field không bắt buộc bằng Optional, có thể bắt đầu bằng icon trang trí, và có thể thêm button info kèm tooltip để trợ giúp thêm. Bên trong Field, dùng FieldLabel, vì FieldLabel tự trỏ tới control.",
   "props": {
     "htmlFor": "id của control mà label này đặt tên. FieldLabel gán id đó cho bạn.",
-    "leadingIcon": "Icon Tabler trang trí trước label, size={16}. Ẩn khỏi trình đọc màn hình: văn bản label đặt tên cho field.",
+    "leadingIcon": "Icon trang trí trước label, size={16}. Ẩn khỏi trình đọc màn hình: văn bản label đặt tên cho field.",
     "required": "Hiện ghi chú Required ở cuối hàng. Cũng đặt required trên control. Không kết hợp được với optional.",
     "optional": "Hiện ghi chú Optional ở cuối hàng, cho form mà hầu hết field là bắt buộc. Đánh dấu vài field bắt buộc hoặc vài field không bắt buộc, không đánh dấu cả hai.",
     "requiredText": "Ghi chú Required, cho trang bằng ngôn ngữ khác.",
@@ -18,10 +18,10 @@
   },
   "anatomy": {
     "root": "Phần tử label: chữ primary medium 14px. Ghi chú Required hoặc Optional nằm ở cuối hàng. Khi có tooltip, root là một hàng chứa label và button info.",
-    "icon": "Icon Tabler trang trí tùy chọn trước văn bản, 16px, màu icon secondary, ngang với dòng đầu. Ẩn khỏi trình đọc màn hình.",
+    "icon": "Icon trang trí tùy chọn trước văn bản, 16px, màu icon secondary, ngang với dòng đầu. Ẩn khỏi trình đọc màn hình.",
     "marker": "Ghi chú Required: chữ tertiary regular 12px ở cuối hàng (ms-auto), ẩn khỏi trình đọc màn hình.",
     "optional": "Ghi chú Optional: cùng kiểu chữ nhẹ với Required, được đọc cùng label.",
-    "info": "Button info tùy chọn sau label: vòng tròn 20px quanh icon info Tabler 16px, màu icon secondary, overlay hover và pressed trung tính, vòng focus. Mở tooltip.",
+    "info": "Button info tùy chọn sau label: vòng tròn 20px quanh icon info 16px, màu icon secondary, overlay hover và pressed trung tính, vòng focus. Mở tooltip.",
     "hitArea": "::before trong suốt, căn giữa trên button info, không bao giờ nhỏ hơn size-target-min (24px với chuột, 44px trên cảm ứng)."
   },
   "guidelines": {

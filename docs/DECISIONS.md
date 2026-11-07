@@ -1898,6 +1898,16 @@ Results: [docs/vibe-test/2026-11-06-skill-baseline.md](vibe-test/2026-11-06-skil
 - Bumped `PRESALE_VERSION` to `2026-11-07` so a prior dismiss does not hide the corrected bar.
 - Older DECISIONS lines that published January 2027 for public copy are marked superseded above. Internal history may still name the old plan.
 
+## 2026-11-07: IconMCP outline icons replace the previous icon set (Joey)
+
+The docs and the registry draw IconMCP outline icons, generated into the `icons` registry item from `registry/werewolf/lib/icons.json` by `npm run icons:sync`. Outline only: IconMCP's solid style has drawing errors, so it is never fetched and there are no `*Filled` names. A selected or on state is the element around the icon. The fill list is the exception, because the filled shape is the state: `star` (rated, favorited) and `heart` (liked, saved) take `filled`. An icon joins the list only by a decision here, and only when its drawing is one closed shape.
+
+- `leadingIconOn` stays on SidebarItem so existing code compiles, and is deprecated. Nothing in the registry or the docs passes it. The active item keeps the same outline icon. Removing the prop is a later breaking change.
+- Checklist completed is outline `circle-check` in the success color. MessageActions Pin is a toggle with the fixed name Pin: while the message is pinned the button shows the selected fill (`bg-accent-muted`, icon in the accent color, as Toggle when on) and the icon stays the outline `pushpin`. Reply and forward (MessageActions, the MessageBubble forwarded mark, the Composer reply banner) use `reply` and `forward`; `undo` and `redo` stay for RichTextEditor, where the previous set had used one arrow for both meanings. Rating full stars use `IconStar filled`; a half star keeps its gradient.
+- `eye-off` and `truck` use a luminance mask, so they were reported and replaced with `eye-closed` and `delivery-van`. `IconPin` is `pushpin`. Four corner icons were requested; `sharp`, `square-rounded`, `corner-radius` and `pill` stay the closest matches until they are drawn. Those four, plus `palette`, ship in the registry `icons` item because the site kit imports them from there.
+- Dependency ceiling: npm moves down to 7. The registry ceiling moves up from 9 to 10, because a component that draws an icon now pulls the `icons` item (sidebar, color-picker and message-list are the heaviest, at 10). The ceiling only moves down (2026-10-19); Joey approved this one raise on 2026-11-07, because the `icons` item replaces an npm package in every component that draws an icon. From 10 it only moves down again. Source: `DEPENDENCY_CEILING` in `packages/core/src/dependency-count.mjs`.
+- `components.json` no longer sets `iconLibrary`. The CLI still accepts the field so an existing app is not rejected, and nothing reads the value.
+
 ## 2026-11-07: Segmented Tabs, tight inset (Joey 2026-11-07; pending review)
 
 - Joey compared five segmented looks (tight inset, soft without border, pill, attached, solid accent) at every size in both themes and chose the tight inset.

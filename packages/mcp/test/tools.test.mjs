@@ -64,6 +64,7 @@ test('five tools return unchanged core data inside one versioned envelope', asyn
     ['get_component', { name: 'button' }, { ...await core.getComponent({ name: 'button' }), installCommand: 'npx werewolf-ui add button',
       destinations: [
         { sourcePath: 'registry/werewolf/lib/utils.ts', target: 'lib/utils.ts' },
+        { sourcePath: 'registry/werewolf/lib/icons.tsx', target: 'lib/icons.tsx' },
         { sourcePath: 'dist/tokens/web/tailwind.css', target: 'styles/werewolf.css' },
         { sourcePath: 'registry/werewolf/ui/button.tsx', target: 'components/ui/button.tsx' },
       ] }],

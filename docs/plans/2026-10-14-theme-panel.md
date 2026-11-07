@@ -1026,7 +1026,7 @@ import {
   IconBorderCornerRounded,
   IconBorderCornerSquare,
   IconPalette,
-} from "@tabler/icons-react"
+} from "@/lib/icons"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { ColorPicker } from "@/registry/werewolf/ui/color-picker"

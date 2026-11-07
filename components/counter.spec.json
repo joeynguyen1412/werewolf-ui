@@ -35,9 +35,9 @@
   },
   "anatomy": {
     "root": "The group that draws the field box, only as wide as the count. The minus button, the value and the plus button sit in one row.",
-    "decrement": "The minus button at the start (Tabler minus, 16px, 20px at xl).",
+    "decrement": "The minus button at the start (IconMinus, 16px, 20px at xl).",
     "input": "The text spinbutton in the middle, centered, with tabular numbers.",
-    "increment": "The plus button at the end (Tabler plus, 16px, 20px at xl)."
+    "increment": "The plus button at the end (IconPlus, 16px, 20px at xl)."
   },
   "props": {
     "value": {

@@ -112,7 +112,7 @@ test("BottomNav puts count last and disables it when badges are off", async () =
   expect(count?.value).toBe("3")
 })
 
-test("every BottomNav example changes selection independently with a filled icon", async () => {
+test("every BottomNav example changes selection independently with the same outline icon", async () => {
   await act(async () => root.render(<ComponentDoc spec={SPECS["bottom-nav"]} />))
   const examples = [...(container.querySelector('#examples')?.closest("section")?.querySelectorAll('[data-slot="bottom-nav"]') ?? [])]
   expect(examples).toHaveLength(SPECS["bottom-nav"].examples.length)
@@ -123,7 +123,8 @@ test("every BottomNav example changes selection independently with a filled icon
       await act(async () => link.click())
       expect(link.getAttribute("aria-current")).toBe("page")
       expect(nav.querySelectorAll('a[aria-current="page"]')).toHaveLength(1)
-      expect(link.querySelector('svg[fill="currentColor"]')).toBeTruthy()
+      expect(link.querySelector('svg[data-icon]')).toBeTruthy()
+      expect(link.querySelector('svg[fill="currentColor"]')).toBeNull()
     }
   }
   expect(examples[0]?.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("#inbox")

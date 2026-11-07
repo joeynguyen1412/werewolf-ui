@@ -433,7 +433,7 @@ export function OnThisPage({ sections }: { sections: DocSection[] }) {
 "use client"
 
 import * as React from "react"
-import { IconCircleCheck, IconCheck, IconCopy, IconCircleX } from "@tabler/icons-react"
+import { IconCircleCheck, IconCheck, IconCopy, IconCircleX } from "@/lib/icons"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { Input } from "@/registry/werewolf/ui/input"

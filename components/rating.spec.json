@@ -39,7 +39,7 @@
   "anatomy": {
     "root": "The radio group (or img when readOnly), a row of stars.",
     "item": "One star's visual slot. In half-step mode it contains two radio options.",
-    "glyph": "The star icon: outline when off, Filled when on, and for a half value one icon whose first half is filled (clipped fill), from the right in RTL. The fill uses the same color as the outline (currentColor).",
+    "glyph": "The star icon: outline when off, filled when on (`filled`), and for a half value one icon whose first half is filled (clipped fill), from the right in RTL. The fill uses the same color as the outline (currentColor).",
     "hitArea": "Each star occupies one size-target-min square cell. In half-step mode, its two radio options split the cell into adjacent pointer regions, one for each half."
   },
   "props": {

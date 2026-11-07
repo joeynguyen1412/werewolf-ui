@@ -4,7 +4,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest"
-import { IconTrash } from "@tabler/icons-react"
+import { IconTrash } from "@/lib/icons"
 
 import spec from "../../../components/dropdown-menu.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"

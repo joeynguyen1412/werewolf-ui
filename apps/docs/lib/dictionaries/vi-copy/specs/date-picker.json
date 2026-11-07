@@ -22,7 +22,7 @@
   "slots": {},
   "anatomy": {
     "root": "Button trigger: cùng vẻ field như Input md.",
-    "icon": "Icon Tabler Calendar trang trí ở đầu, 16px, màu phụ.",
+    "icon": "Icon IconCalendar trang trí ở đầu, 16px, màu phụ.",
     "label": "Ngày đã chọn, định dạng long; ở mode range thì hai đầu ở định dạng medium, nối bằng en dash (một ngày nếu khoảng chỉ có một ngày); hoặc placeholder bằng chữ phụ.",
     "content": "Popover chứa một Calendar."
   },

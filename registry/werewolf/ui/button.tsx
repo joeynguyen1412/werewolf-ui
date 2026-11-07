@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Slot, Slottable } from "@radix-ui/react-slot"
-import { IconLoader2 } from "@tabler/icons-react"
+import { IconLoadingSpinnerRing } from "@/registry/werewolf/lib/icons"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -87,7 +87,7 @@ const buttonVariants = cva(
   }
 )
 
-// One Tabler icon per side, sized by the button (16px up to lg, 20px in xl). Spinner sizes follow the icon.
+// One outline icon per side, sized by the button (16px up to lg, 20px in xl). Spinner sizes follow the icon.
 const SPINNER_SIZE = { sm: 16, md: 16, lg: 16, xl: 20 } as const
 
 // The gap between a mark and its label inside the label cell, the same step as the root's gap for each size, and the
@@ -95,12 +95,12 @@ const SPINNER_SIZE = { sm: 16, md: 16, lg: 16, xl: 20 } as const
 const LABEL_GAP = { sm: "gap-xs", md: "gap-sm", lg: "gap-sm", xl: "gap-sm" } as const
 const SPINNER_BOX = { sm: "size-4", md: "size-4", lg: "size-4", xl: "size-5" } as const
 
-// The same Tabler IconLoader2 as Input's spinner. It takes the label color and holds still under reduced motion. It
+// The same IconLoadingSpinnerRing as Input's spinner. It takes the label color and holds still under reduced motion. It
 // is decorative: aria-busy on the button carries the wait, and the button keeps its own name. `paused` keeps a
 // spinner that stays mounted (fading out with its label) at its angle instead of snapping back to the start.
 function ButtonSpinner({ size, paused = false }: { size: number; paused?: boolean }) {
   return (
-    <IconLoader2
+    <IconLoadingSpinnerRing
       data-slot="button-spinner"
       size={size}
       aria-hidden="true"
@@ -148,7 +148,7 @@ function Button({
   ...props
 }: ButtonProps) {
   const s = size ?? "md"
-  // Loading needs a real button: with asChild it is ignored, and development builds warn.
+  // Because loading needs a real button, the prop is ignored with asChild and development builds warn.
   if (asChild && loadingProp && process.env.NODE_ENV !== "production") {
     console.warn("The Button loading prop is not supported with asChild and is ignored.")
   }
@@ -162,8 +162,8 @@ function Button({
   // icon turns into the spinner on the same spot. The cell's width is the idle label's box plus a measure of the
   // loading label, each running between 0 and its content on the same clock as the fade, so the button and its
   // neighbours slide to the new width instead of jumping (one shared grid cell would always be as wide as the longer
-  // label). The measure is an invisible copy of the loadingText string; children are never copied. interpolate-size
-  // lets width run to auto. Where it is unsupported, and under reduced motion, the width changes in one step and the
+  // label). The measure is an invisible copy of the loadingText string; children are never copied. Width runs to auto
+  // because interpolate-size allows it. Without it, and under reduced motion, the width changes in one step and the
   // labels still cross-fade. The visible text is the accessible name: the hidden label is aria-hidden.
   const crossFade = Boolean(loadingText) && !asChild && !iconOnly
   const gap = LABEL_GAP[s]
@@ -235,8 +235,8 @@ function Button({
     "data-icon-only": iconOnly || undefined,
     "data-loading": loading || undefined,
     // Loading is aria-disabled, not disabled: focus stays and the button stays in the tab order, and it keeps its
-    // colors with a progress cursor. No click handler is attached while loading, and the button is forced to
-    // type="button", so a press, Enter or Space neither runs the action again nor submits the form.
+    // colors with a progress cursor. No click handler is attached while loading, and the button is forced to type button,
+    // because a press, Enter or Space must neither run the action again nor submit the form.
     // No JS guard, so Button needs no "use client" and still renders in Server Components.
     "aria-busy": loading || undefined,
     "aria-disabled": loading || undefined,

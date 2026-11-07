@@ -21,7 +21,7 @@
   "anatomy": {
     "root": "Khung tháng, padding md. Khi numberOfMonths lớn hơn 1, các tháng nằm cạnh nhau từ sm và xếp chồng khi dưới sm.",
     "label": "Hàng caption, căn giữa giữa các button điều hướng. Mặc định là một select tháng và một select năm, chữ md medium. captionLayout label hiện tháng và năm dưới dạng chữ.",
-    "icon": "Tabler ChevronLeft và CaretRight, 16px, secondary, trong các button tháng trước và tháng sau.",
+    "icon": "IconChevronLeft và CaretRight, 16px, secondary, trong các button tháng trước và tháng sau.",
     "head": "Một header cột thứ, chữ xs medium secondary.",
     "item": "Một ngày: ô và button của nó. Button cao bằng control md, vuông; ô mang nền được chọn. Hôm nay có outline bo tròn theo màu chữ hiện tại của button, tách khỏi focus ring bàn phím bên ngoài. Ở mode range, hai đầu lấy accent solid, bo tròn ở phía ngoài và vuông về phía dải.",
     "range": "Một ngày nằm giữa hai đầu của khoảng; các ô tạo thành một dải."

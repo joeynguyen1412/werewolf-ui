@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconAlertCircle, IconCheck, IconCopy, IconTextWrap } from "@tabler/icons-react"
+import { IconAlertCircle, IconCheck, IconCopy, IconWrapText } from "@/registry/werewolf/lib/icons"
 import { cva } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -16,7 +16,6 @@ export type CodeBlockLabels = {
   copyFailed?: string
   /** The name of the wrap toggle. Default "Wrap lines". */
   wrap?: string
-  /** Read after a highlighted line. Default "(highlighted)". */
   highlighted?: string
   /** Names the scroll region when there is no file name or language. Default "Code". */
   region?: string
@@ -62,8 +61,8 @@ const headerCva = cva("flex min-w-0 items-center gap-sm border-b border-border f
 export const codeBlockFilenameClassName = "min-w-0 truncate font-mono text-xs font-medium text-text-primary"
 export const codeBlockLanguageClassName = "shrink-0 text-xs text-text-secondary"
 export const codeBlockActionsClassName = "ms-auto flex shrink-0 items-center gap-2xs"
-// Without a header the buttons float over the top end corner of the code. The scroller's end padding keeps the code
-// clear of them.
+// The scroller's end padding keeps the code clear of these buttons, because without a header they float over
+// the top end corner of the code.
 export const codeBlockFloatingActionsClassName = "absolute end-xs top-xs z-sticky flex items-center gap-2xs"
 const floatingClearCva = cva("", {
   variants: {
@@ -223,7 +222,6 @@ export type CodeBlockProps = Omit<React.ComponentPropsWithoutRef<"figure">, "chi
   showWrapButton?: boolean
   /** Shows the copy button. Default true. */
   showCopyButton?: boolean
-  /** Called after the code is copied. */
   onCopy?: (code: string) => void
   /**
    * Colors the code. true (default) uses the built-in highlighter, false shows plain text, a function plugs in another
@@ -314,7 +312,7 @@ function CodeBlock({
           // The on state of Toggle.
           className="aria-pressed:bg-accent-muted aria-pressed:text-text-on-muted aria-pressed:[&_svg]:text-icon-accent"
         >
-          <IconTextWrap size={16} aria-hidden="true" />
+          <IconWrapText size={16} aria-hidden="true" />
         </Button>
       )}
       {showCopyButton && (

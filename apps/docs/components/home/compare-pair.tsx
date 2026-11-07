@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconArrowsHorizontal, IconCheck, IconX } from "@tabler/icons-react"
+import { IconMoveHorizontal, IconCheck, IconClose } from "@/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Badge } from "@/registry/werewolf/ui/badge"
@@ -12,7 +12,7 @@ import { DASHBOARD_CANVAS } from "./dashboard/data"
 const STEP = 5
 
 export function CompareNotes({ side, notes, label }: { side: "before" | "after"; notes: string[]; label: string }) {
-  const Icon = side === "before" ? IconX : IconCheck
+  const Icon = side === "before" ? IconClose : IconCheck
   return (
     <ul data-side={side} aria-label={label} className="flex flex-col gap-xs">
       {notes.map((note) => (
@@ -126,7 +126,7 @@ export function ComparePair({
           )}
           style={{ left: `${split}%` }}
         >
-          <IconArrowsHorizontal size={16} aria-hidden="true" />
+          <IconMoveHorizontal size={16} aria-hidden="true" />
         </div>
       </div>
       <div className="mt-md grid gap-lg md:grid-cols-2">

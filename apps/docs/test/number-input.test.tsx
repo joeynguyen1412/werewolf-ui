@@ -76,8 +76,8 @@ describe("NumberInput", () => {
     expect(out).toMatch(/aria-label="Subtract"[^>]*tabindex="-1"/)
     expect(out).toMatch(/aria-label="Add"[^>]*tabindex="-1"/)
     expect(out.indexOf('aria-label="Subtract"')).toBeLessThan(out.indexOf('aria-label="Add"'))
-    expect(out).toContain("tabler-icon-chevron-down")
-    expect(out).toContain("tabler-icon-chevron-up")
+    expect(out).toContain('data-icon="chevron-down"')
+    expect(out).toContain('data-icon="chevron-up"')
   })
 
   test("disables the matching step button at min and max", () => {

@@ -13,7 +13,7 @@
   },
   "anatomy": {
     "root": "Bề mặt badge: cao 24px (h-6 trên thang size số, chưa có size token), nền soft, radius-element, chữ gọn.",
-    "icon": "Icon Tabler tùy chọn trước nhãn, 12px.",
+    "icon": "Icon tùy chọn trước nhãn, 12px.",
     "dot": "Chấm status 6px tùy chọn, data-slot badge-dot, aria-hidden."
   },
   "guidelines": {

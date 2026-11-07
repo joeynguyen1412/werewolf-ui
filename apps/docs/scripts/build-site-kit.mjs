@@ -3,7 +3,7 @@
 // registry and draws the same theme panel and mobile sheet. Written to public/site-kit.json next to r/, served at
 // https://www.werewolf-ui.dev/site-kit.json.
 //
-// Kit files import only each other, react, Tabler icons and the registry (@/registry/werewolf/...). The theme engine
+// Kit files import only each other, react, the outline icons and the registry (@/registry/werewolf/...). The theme engine
 // comes from packages/tokens and the token files, which a project outside this repository does not have, so they ship
 // in the kit under tokens/ and the kit's imports of them are rewritten to those copies.
 //
@@ -25,7 +25,7 @@ const REWRITES = [
   ['../../../tokens/alias.json', './tokens/alias.json'],
   ['../../../tokens/seed.json', './tokens/seed.json'],
 ];
-const ALLOWED = [/^\.\//, /^react$/, /^@tabler\/icons-react$/, /^@\/registry\/werewolf\//];
+const ALLOWED = [/^\.\//, /^react$/, /^@\/registry\/werewolf\//];
 
 const specifiers = (source) => [...source.matchAll(/(?:from\s+|import\s*\()\s*["']([^"']+)["']/g)].map((m) => m[1]);
 
@@ -37,7 +37,7 @@ export function buildSiteKit({ root = ROOT } = {}) {
     let content = fs.readFileSync(path.join(root, KIT, name), 'utf8');
     for (const [from, to] of REWRITES) content = content.split(`"${from}"`).join(`"${to}"`);
     for (const spec of specifiers(content)) {
-      if (!ALLOWED.some((rule) => rule.test(spec))) throw new Error(`${KIT}/${name} imports ${spec}: kit files import only each other, react, Tabler icons and @/registry/werewolf/`);
+      if (!ALLOWED.some((rule) => rule.test(spec))) throw new Error(`${KIT}/${name} imports ${spec}: kit files import only each other, react, the outline icons and @/registry/werewolf/`);
     }
     files.push({ path: name, content });
   }

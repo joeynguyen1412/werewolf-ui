@@ -3,7 +3,7 @@
 import * as React from "react"
 import { DayButton, DayPicker, NextMonthButton, PreviousMonthButton, type DateRange, type DayButtonProps } from "react-day-picker"
 import { addYears, endOfMonth, endOfYear, startOfMonth, startOfYear, type Locale } from "date-fns"
-import { IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp } from "@tabler/icons-react"
+import { IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp } from "@/registry/werewolf/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 

@@ -46,7 +46,7 @@ describe("TimePicker", () => {
   test("shows the placeholder until a time is picked", () => {
     const out = renderToStaticMarkup(<TimePicker />);
     expect(out).toContain("Pick a time");
-    expect(out).toContain("tabler-icon-clock");
+    expect(out).toContain('data-icon="clock"');
   });
 
   test("shows a default time and submits it", async () => {

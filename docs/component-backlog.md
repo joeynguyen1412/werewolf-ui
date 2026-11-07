@@ -22,7 +22,7 @@ Every prop row has a priority, so a long prop list still ships in small PRs.
 - Sizes `sm` | `md` | `lg` | `xl` map to `size-element-*` when the control has a height (28, 32, 36, 44px on mouse; 28, 36, 44, 48px on touch), with `md` as the default. Each size takes the text, icon, gap and padding of its row in the DESIGN.md 9 bundle table.
 - Disabled uses `background-disabled` + `text-disabled` / `icon-disabled` for every variant.
 - Hit area: if the visual size is under 44px on touch (`sm` and `md`), extend it with a transparent `::before` to `size-target-min` (except replaced elements like `<input>` / `<textarea>`, which use `lg` or `xl` on touch-first screens).
-- Icons: the docs and registry use Tabler Icons; consumers can use any icon set or icon font. Use outline by default and the `*Filled` variant only when selected or on. Import `Icon`-prefixed names from `@tabler/icons-react` and always pass `size`: 16px in inputs, selects and `sm`/`md`/`lg` controls, 20px in `xl` controls and navigation. Never change the `stroke` width (DESIGN.md 9.1).
+- Icons: the docs and registry use IconMCP outline icons from `@/lib/icons`. A selected state comes from the element around the icon, and only star and heart take `filled`. Always pass `size`: 16px in inputs, selects and `sm`/`md`/`lg` controls, 20px in `xl` controls and navigation, 12px next to badge text. Never pass `stroke` or `strokeWidth` (DESIGN.md 9.1).
 - No hardcoded colors or spacing. No copy taken from other libraries.
 - Compound parts use `data-slot` in kebab-case and named exports.
 - Prefer the MIT `@radix-ui/react-*` primitives when behavior needs a focus trap, a portal or roving tabindex.

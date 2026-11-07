@@ -1,5 +1,5 @@
 import * as React from "react"
-import { IconChartLine, IconHome, IconSettings, IconUsers } from "@tabler/icons-react"
+import { IconLineChart, IconHome, IconSettings, IconUsers } from "@/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Badge } from "@/registry/werewolf/ui/badge"
@@ -47,7 +47,7 @@ function Rail({ edge }: { edge?: boolean }) {
     <div className={cn("flex w-10 shrink-0 flex-col items-center gap-md py-md", edge && "border-e border-border")}>
       <IconHome size={16} className="text-icon-primary" />
       <IconUsers size={16} className="text-icon-secondary" />
-      <IconChartLine size={16} className="text-icon-secondary" />
+      <IconLineChart size={16} className="text-icon-secondary" />
       <IconSettings size={16} className="text-icon-secondary" />
     </div>
   )

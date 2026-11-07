@@ -39,7 +39,7 @@
     "root": "Tabs. Holds the selected value and stacks the list above the panels.",
     "list": "TabsList: the row of tabs. Sets variant and size for every tab in it, and takes the size-element-* height so it lines up with a Button or Input of the same size.",
     "trigger": "TabsTrigger: one tab. Stretches to the height of the list.",
-    "icon": "Optional Tabler icon before the label; fill is allowed on the selected tab only. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1).",
+    "icon": "Optional outline icon before the label. The selected tab keeps the same icon. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1).",
     "indicator": "TabsList's moving selection mark: one element that slides to the selected tab when the selection changes (translate, width and height over duration-medium with ease-standard, only when the user allows motion). Underline: a 2px accent bar over the list's baseline. Segmented: the raised segment behind the selected tab.",
     "mark": "The selection mark the selected tab draws on its own ::after until the list has measured its tabs (the first paint, or before scripts run): the accent bar (underline) or the raised segment (segmented). Hidden once the indicator is placed.",
     "content": "TabsContent: the panel of one tab. Only the selected one is rendered. A newly shown panel fades in over duration-fast (at once under reduced motion). With pending it stays on screen, dims to opacity-pending (duration-medium) and is marked aria-busy, with a polite status next to it.",
@@ -343,12 +343,12 @@
     {
       "title": "With icons",
       "description": "An icon before every label, never on only some tabs.",
-      "code": "<Tabs defaultValue=\"overview\" className=\"w-full max-w-md\">\n  <TabsList>\n    <TabsTrigger value=\"overview\">\n      <IconHome size={16} />\n      Overview\n    </TabsTrigger>\n    <TabsTrigger value=\"activity\">\n      <IconChartLine size={16} />\n      Activity\n    </TabsTrigger>\n    <TabsTrigger value=\"settings\">\n      <IconSettings size={16} />\n      Settings\n    </TabsTrigger>\n  </TabsList>\n  <TabsContent value=\"overview\" className=\"text-sm text-text-secondary\">Tokens, components and docs for this project.</TabsContent>\n  <TabsContent value=\"activity\" className=\"text-sm text-text-secondary\">Changes from your team in the last 30 days.</TabsContent>\n  <TabsContent value=\"settings\" className=\"text-sm text-text-secondary\">Name, members and access.</TabsContent>\n</Tabs>"
+      "code": "<Tabs defaultValue=\"overview\" className=\"w-full max-w-md\">\n  <TabsList>\n    <TabsTrigger value=\"overview\">\n      <IconHome size={16} />\n      Overview\n    </TabsTrigger>\n    <TabsTrigger value=\"activity\">\n      <IconLineChart size={16} />\n      Activity\n    </TabsTrigger>\n    <TabsTrigger value=\"settings\">\n      <IconSettings size={16} />\n      Settings\n    </TabsTrigger>\n  </TabsList>\n  <TabsContent value=\"overview\" className=\"text-sm text-text-secondary\">Tokens, components and docs for this project.</TabsContent>\n  <TabsContent value=\"activity\" className=\"text-sm text-text-secondary\">Changes from your team in the last 30 days.</TabsContent>\n  <TabsContent value=\"settings\" className=\"text-sm text-text-secondary\">Name, members and access.</TabsContent>\n</Tabs>"
     },
     {
       "title": "Icon only",
       "description": "A segmented view switcher. Each tab names its view in aria-label.",
-      "code": "<Tabs defaultValue=\"grid\">\n  <TabsList variant=\"segmented\">\n    <TabsTrigger value=\"grid\" iconOnly aria-label=\"Grid\">\n      <IconLayoutGrid size={16} />\n    </TabsTrigger>\n    <TabsTrigger value=\"list\" iconOnly aria-label=\"List\">\n      <IconList size={16} />\n    </TabsTrigger>\n  </TabsList>\n  <TabsContent value=\"grid\" className=\"text-sm text-text-secondary\">Files as a grid of thumbnails.</TabsContent>\n  <TabsContent value=\"list\" className=\"text-sm text-text-secondary\">Files as a list with size and date.</TabsContent>\n</Tabs>"
+      "code": "<Tabs defaultValue=\"grid\">\n  <TabsList variant=\"segmented\">\n    <TabsTrigger value=\"grid\" iconOnly aria-label=\"Grid\">\n      <IconGrid size={16} />\n    </TabsTrigger>\n    <TabsTrigger value=\"list\" iconOnly aria-label=\"List\">\n      <IconList size={16} />\n    </TabsTrigger>\n  </TabsList>\n  <TabsContent value=\"grid\" className=\"text-sm text-text-secondary\">Files as a grid of thumbnails.</TabsContent>\n  <TabsContent value=\"list\" className=\"text-sm text-text-secondary\">Files as a list with size and date.</TabsContent>\n</Tabs>"
     },
     {
       "title": "Full width",

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconArrowDown } from "@tabler/icons-react"
+import { IconArrowDown } from "@/registry/werewolf/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
@@ -90,13 +90,11 @@ export type MessageListProps = Omit<React.ComponentPropsWithoutRef<"div">, "role
   stickToBottom?: boolean
   /** Shows a checkbox on every MessageBubble with a value; a press on a message picks it, Shift picks a range. */
   selectionMode?: boolean
-  /** Called with false when Escape is pressed in selection mode, so you can leave it. */
   onSelectionModeChange?: (selectionMode: boolean) => void
   /** Values of the picked messages, for controlled selection. */
   selected?: readonly string[]
   /** Values picked at first render, for uncontrolled selection. */
   defaultSelected?: readonly string[]
-  /** Called with the picked values, in the order of the messages. */
   onSelectedChange?: (selected: string[]) => void
   labels?: MessageListLabels
 }
@@ -121,7 +119,7 @@ function MessageList({
 }: MessageListProps) {
   const viewportRef = React.useRef<HTMLDivElement>(null)
   const contentRef = React.useRef<HTMLDivElement>(null)
-  // Read on every change, so it holds the position from before the new content came in.
+  // Updated on every change, because it must hold the position from before the new content came in.
   const atEnd = React.useRef(true)
   // True while a jump scrolls smoothly down, so the scroll events on the way do not bring the button back.
   const jumping = React.useRef(false)

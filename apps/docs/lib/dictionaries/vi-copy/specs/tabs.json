@@ -26,7 +26,7 @@
     "root": "Tabs. Giữ value được chọn và xếp list phía trên các panel.",
     "list": "TabsList: hàng các tab. Đặt variant và size cho mọi tab trong đó, và lấy chiều cao size-element-* để thẳng hàng với Button hoặc Input cùng size.",
     "trigger": "TabsTrigger: một tab. Kéo cao bằng list.",
-    "icon": "Icon Tabler tùy chọn trước label; fill chỉ được phép trên tab được chọn. 16px ở sm, md và lg, 20px ở xl (DESIGN.md 9.1).",
+    "icon": "Icon outline tùy chọn trước label. Tab được chọn giữ cùng icon. 16px ở sm, md và lg, 20px ở xl (DESIGN.md 9.1).",
     "indicator": "Dấu chọn di chuyển của TabsList: một phần tử trượt tới tab được chọn khi lựa chọn đổi (translate, width và height trong duration-medium với ease-standard, chỉ khi người dùng cho phép motion). Underline: thanh accent 2px trên baseline của list. Segmented: đoạn nổi phía sau tab được chọn.",
     "mark": "Dấu chọn mà tab được chọn tự vẽ trên ::after của nó cho đến khi list đo xong các tab (lần vẽ đầu, hoặc trước khi script chạy): thanh accent (underline) hoặc đoạn nổi (segmented). Ẩn khi indicator đã được đặt.",
     "content": "TabsContent: panel của một tab. Chỉ tab được chọn được render. Panel mới hiện fade vào trong duration-fast (ngay lập tức khi reduced motion). Khi pending, panel ở lại trên màn hình, mờ xuống opacity-pending (duration-medium) và được đánh dấu aria-busy, với một status polite bên cạnh.",

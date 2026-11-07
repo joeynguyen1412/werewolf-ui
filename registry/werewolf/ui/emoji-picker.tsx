@@ -3,17 +3,17 @@
 import * as React from "react"
 import {
   IconApple,
-  IconBallFootball,
-  IconBulb,
+  IconSoccer,
+  IconLightbulb,
   IconClock,
-  IconHandStop,
+  IconRaisedHand,
   IconHeart,
-  IconMoodSmile,
+  IconSmile,
   IconPaw,
   IconPlane,
   IconSearch,
-  type TablerIcon,
-} from "@tabler/icons-react"
+  type IconComponent,
+} from "@/registry/werewolf/lib/icons"
 
 import { EMOJI_CATEGORIES, type Emoji, type EmojiCategory } from "@/registry/werewolf/lib/emoji-data"
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -73,15 +73,15 @@ const DEFAULT_LABELS: Required<EmojiPickerLabels> = {
   empty: "No emoji found",
 }
 
-const CATEGORY_ICONS: Record<string, TablerIcon> = {
+const CATEGORY_ICONS: Record<string, IconComponent> = {
   frequent: IconClock,
-  smileys: IconMoodSmile,
-  people: IconHandStop,
+  smileys: IconSmile,
+  people: IconRaisedHand,
   animals: IconPaw,
   food: IconApple,
-  activities: IconBallFootball,
+  activities: IconSoccer,
   travel: IconPlane,
-  objects: IconBulb,
+  objects: IconLightbulb,
   symbols: IconHeart,
 }
 
@@ -93,7 +93,6 @@ function matches(emoji: Emoji, query: string) {
 }
 
 export type EmojiPickerProps = Omit<React.ComponentPropsWithoutRef<"div">, "onSelect"> & {
-  /** Called with the emoji the user picks: "👍". */
   onEmojiSelect?: (emoji: string) => void
   /** Emoji the user picks most, shown first: ["👍", "❤️"]. Keep the list yourself, such as in local storage. */
   frequent?: readonly string[]
@@ -284,7 +283,7 @@ function EmojiPicker({
       {!query && (
         <div data-slot="emoji-picker-nav" role="group" aria-label={words.categories} className={emojiPickerNavClassName}>
           {sections.map((section) => {
-            const Icon = CATEGORY_ICONS[section.id] ?? IconMoodSmile
+            const Icon = CATEGORY_ICONS[section.id] ?? IconSmile
             const current = section.id === shownCategory
             return (
               <button

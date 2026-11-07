@@ -28,23 +28,23 @@ type Copy = {
 const copy: Translated<Copy> = {
   en: {
     title: "Iconography",
-    description: "One icon set, two variants, three sizes.",
+    description: "One icon set, one variant, three sizes.",
     intro:
-      "One icon set, two variants, three sizes. Mixing variants is the fastest way to make a screen look unfinished, so only outline and filled are allowed.",
+      "One icon set, one variant, three sizes. Every icon is an outline at the same 1.25px stroke, so a screen never mixes weights.",
     set: {
       title: "Icon set",
-      text: "The docs and registry use Tabler Icons (MIT), but you can use any icon set or font you like.",
+      text: "The docs and registry use IconMCP outline icons (MIT), installed with the components as the `icons` item. You can use any icon set or font you like.",
     },
     weights: {
-      title: "Variants",
-      text: "Outline everywhere. The `filled` prop only for a selected or on state, with the off state in outline of the same icon.",
+      title: "Variant",
+      text: "Outline everywhere. A selected or on state comes from the element around the icon: the active nav item's background, a pressed button's fill. Two icons can also fill, because their filled shape is the state: a star and a heart.",
       head: ["Variant", "Use for"],
       rows: [
-        ["outline", "The default for every icon."],
-        ["`filled`", "A selected or on state: the active nav item, a toggled icon button, a filled star."],
+        ["outline", "Every icon, in every state."],
+        ["`filled`", "Only `IconStar` and `IconHeart`: rated, favorited, liked, saved. The off state is the same icon without `filled`."],
       ],
-      never: "Never change the `stroke` width; pick a different icon instead.",
-      demo: "An active nav item uses the filled icon and an inactive one uses the outline icon of the same shape.",
+      never: "Never pass `stroke` or `strokeWidth`, never fill any other icon, and never draw an icon by hand; add it to the manifest instead.",
+      demo: "An active nav item and an inactive one use the same outline icon; only the item's background and the icon color change. A liked heart beside an unliked one.",
     },
     sizes: {
       title: "Sizes",
@@ -63,29 +63,29 @@ const copy: Translated<Copy> = {
     },
     code: {
       title: "In code",
-      text: "Always pass `size`. Import the `Icon`-prefixed names from `@tabler/icons-react`; it works in both Server and client components.",
-      note: "Don't rely on the 1.5em default width and height. This is the set the docs and registry use, but any icon set or icon font works: the components take any SVG-capable React node.",
+      text: "Always pass `size`. Import the `Icon`-prefixed names from `@/lib/icons`; they work in both Server and client components.",
+      note: "The stroke is 1.25px at every size; the component sets it from `size`. This is the set the docs and registry use, but any icon set or icon font works: the components take any SVG-capable React node.",
     }
   },
   vi: {
     title: "Icon",
-    description: "Một bộ icon, hai biến thể, ba cỡ.",
+    description: "Một bộ icon, một biến thể, ba cỡ.",
     intro:
-      "Một bộ icon, hai biến thể, ba cỡ. Trộn nhiều biến thể là cách nhanh nhất khiến màn hình trông như làm dở, nên chỉ dùng outline và filled.",
+      "Một bộ icon, một biến thể, ba cỡ. Mọi icon đều là outline với cùng nét 1.25px, nên một màn hình không trộn nhiều độ đậm.",
     set: {
       title: "Bộ icon",
-      text: "Docs và registry dùng Tabler Icons (MIT), nhưng bạn có thể dùng bất kỳ bộ icon hay font nào bạn muốn.",
+      text: "Docs và registry dùng icon outline của IconMCP (MIT), cài cùng component qua mục `icons`. Bạn có thể dùng bất kỳ bộ icon hay font nào bạn muốn.",
     },
     weights: {
       title: "Biến thể",
-      text: "Dùng outline ở mọi nơi. Chỉ dùng prop `filled` cho trạng thái đang chọn hoặc đang bật, còn trạng thái tắt dùng outline của cùng icon đó.",
+      text: "Dùng outline ở mọi nơi. Trạng thái đang chọn hoặc đang bật nằm ở phần tử bao quanh icon: nền của mục nav đang mở, nền của nút đang bấm. Hai icon còn có thể tô đặc, vì hình đã tô chính là trạng thái: ngôi sao và trái tim.",
       head: ["Biến thể", "Dùng cho"],
       rows: [
-        ["outline", "Mặc định cho mọi icon."],
-        ["`filled`", "Trạng thái đang chọn hoặc đang bật: mục nav đang mở, nút icon đang bật, ngôi sao đã tô."],
+        ["outline", "Mọi icon, ở mọi trạng thái."],
+        ["`filled`", "Chỉ `IconStar` và `IconHeart`: đã đánh giá, đã yêu thích, đã thích, đã lưu. Trạng thái tắt là cùng icon đó không có `filled`."],
       ],
-      never: "Không đổi độ rộng `stroke`; hãy chọn một icon khác.",
-      demo: "Mục nav đang mở dùng icon filled, mục chưa mở dùng icon outline cùng hình.",
+      never: "Không truyền `stroke` hay `strokeWidth`, không tô icon nào khác, và không tự vẽ icon; hãy thêm nó vào manifest.",
+      demo: "Mục nav đang mở và mục chưa mở dùng cùng icon outline; chỉ nền của mục và màu icon đổi. Một trái tim đã thích đứng cạnh một trái tim chưa thích.",
     },
     sizes: {
       title: "Kích thước",
@@ -104,8 +104,8 @@ const copy: Translated<Copy> = {
     },
     code: {
       title: "Trong code",
-      text: "Luôn truyền `size`. Import tên có tiền tố `Icon` từ `@tabler/icons-react`; gói này dùng được trong cả Server và client components.",
-      note: "Đừng dựa vào mặc định 1.5em cho width và height. Đây là bộ mà docs và registry dùng, nhưng bất kỳ bộ icon hay icon font nào cũng dùng được: component nhận bất kỳ node React nào vẽ được SVG.",
+      text: "Luôn truyền `size`. Import tên có tiền tố `Icon` từ `@/lib/icons`; chúng dùng được trong cả Server và client components.",
+      note: "Nét là 1.25px ở mọi cỡ; component tự đặt nét từ `size`. Đây là bộ mà docs và registry dùng, nhưng bất kỳ bộ icon hay icon font nào cũng dùng được: component nhận bất kỳ node React nào vẽ được SVG.",
     }
   },
 }
@@ -159,7 +159,7 @@ export function iconographyDoc(lang: Lang): Doc {
             type: "code",
             lang: "tsx",
             code: [
-              'import { IconHome } from "@tabler/icons-react"',
+              'import { IconHome } from "@/lib/icons"',
               "",
               '<IconHome size={20} aria-hidden />',
             ].join("\n"),

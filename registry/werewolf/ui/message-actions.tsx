@@ -2,14 +2,13 @@
 
 import * as React from "react"
 import {
-  IconArrowBackUp,
-  IconArrowForwardUp,
+  IconReply,
+  IconForward,
   IconCheckbox,
-  IconMoodSmile,
-  IconPin,
-  IconPinFilled,
+  IconSmile,
+  IconPushpin,
   IconPlus,
-} from "@tabler/icons-react"
+} from "@/registry/werewolf/lib/icons"
 
 import { EMOJI_CATEGORIES, QUICK_REACTIONS } from "@/registry/werewolf/lib/emoji-data"
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -31,7 +30,6 @@ export type MessageActionsLabels = {
   pin?: string
   /** Starts selection mode with this message picked. Default "Select". */
   select?: string
-  /** Opens the full emoji picker. Default "More reactions". */
   moreReactions?: string
   /** Names the row of quick reactions. Default "Quick reactions". */
   quickReactions?: string
@@ -50,6 +48,8 @@ export const messageActionsRootClassName = cn(
 )
 export const messageActionsPopoverClassName = "w-auto p-sm"
 export const messageActionsQuickClassName = "flex items-center gap-2xs"
+export const messageActionsToggleClassName =
+  "aria-pressed:bg-accent-muted aria-pressed:text-text-on-muted aria-pressed:[&_svg]:text-icon-accent"
 export const messageActionsReactionClassName = cn(
   "inline-flex size-element-md items-center justify-center rounded-element text-xl leading-none select-none",
   "transition-control duration-fast ease-standard hover:overlay-hover active:overlay-pressed motion-safe:active:scale-pressed",
@@ -133,7 +133,15 @@ function MessageActions({
 
   const action = (label: string, icon: React.ReactNode, onClick: () => void, pressed?: boolean) => (
     <Tooltip content={label}>
-      <Button size="sm" variant="ghost" iconOnly aria-label={label} aria-pressed={pressed} onClick={onClick}>
+      <Button
+        size="sm"
+        variant="ghost"
+        iconOnly
+        aria-label={label}
+        aria-pressed={pressed}
+        className={pressed === undefined ? undefined : messageActionsToggleClassName}
+        onClick={onClick}
+      >
         {icon}
       </Button>
     </Tooltip>
@@ -176,7 +184,7 @@ function MessageActions({
             <Tooltip content={words.react}>
               <PopoverTrigger asChild>
                 <Button size="sm" variant="ghost" iconOnly aria-label={words.react}>
-                  <IconMoodSmile size={16} aria-hidden="true" />
+                  <IconSmile size={16} aria-hidden="true" />
                 </Button>
               </PopoverTrigger>
             </Tooltip>
@@ -205,16 +213,12 @@ function MessageActions({
             </PopoverContent>
           </Popover>
         )}
-        {onReply && action(words.reply, <IconArrowBackUp size={16} aria-hidden="true" />, onReply)}
-        {onForward && action(words.forward, <IconArrowForwardUp size={16} aria-hidden="true" />, onForward)}
+        {onReply && action(words.reply, <IconReply size={16} aria-hidden="true" />, onReply)}
+        {onForward && action(words.forward, <IconForward size={16} aria-hidden="true" />, onForward)}
         {onPinnedChange &&
           action(
             words.pin,
-            // Both pins stay mounted in one cell and cross-fade, so the mark changes in place (DESIGN.md 11).
-            <span aria-hidden="true" className="grid *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard">
-              <IconPin size={16} className={cn(pinned && "opacity-0")} />
-              <IconPinFilled size={16} className={cn(!pinned && "opacity-0")} />
-            </span>,
+            <IconPushpin size={16} aria-hidden="true" />,
             () => onPinnedChange(!pinned),
             pinned
           )}

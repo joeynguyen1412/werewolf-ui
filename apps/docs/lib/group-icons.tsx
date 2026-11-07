@@ -1,26 +1,26 @@
 import {
-  IconChartBar,
+  IconBarChart,
   IconClick,
   IconCompass,
-  IconForms,
-  IconLayout,
+  IconSelectBox,
+  IconLayoutTemplate,
   IconMessage,
   IconMessages,
-  IconStack2,
-  type TablerIcon,
-} from "@tabler/icons-react"
+  IconLayers,
+  type IconComponent,
+} from "@/lib/icons"
 
 import type { ComponentGroup } from "@/lib/nav"
 
 // One icon per component category, 20px like every navigation icon on the site (the components BottomNav, the group
 // cards of the components library).
-export const GROUP_ICONS: Record<ComponentGroup, TablerIcon> = {
+export const GROUP_ICONS: Record<ComponentGroup, IconComponent> = {
   Actions: IconClick,
-  Forms: IconForms,
-  Overlays: IconStack2,
+  Forms: IconSelectBox,
+  Overlays: IconLayers,
   Navigation: IconCompass,
-  Layout: IconLayout,
-  "Data display": IconChartBar,
+  Layout: IconLayoutTemplate,
+  "Data display": IconBarChart,
   Feedback: IconMessage,
   Chat: IconMessages,
 }
