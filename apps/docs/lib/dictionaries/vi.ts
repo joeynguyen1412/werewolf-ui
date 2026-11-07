@@ -364,6 +364,6 @@ export const vi: Dictionary = {
     privacy: "Quyền riêng tư · Werewolf",
     home: "Werewolf: design token và component cho AI coding agent",
     homeDescription:
-      "Design token, theme và component React mà AI coding agent đọc được, để sản phẩm bạn vibe code trông chuẩn ngay từ màn hình đầu.",
+      "Design token, theme và component React mà AI coding agent đọc được, để sản phẩm agent dựng ra trông chuẩn ngay từ màn hình đầu.",
   },
 }

@@ -8,10 +8,10 @@ slug: /pro
 primary_keyword: "design system for AI coding agents"
 secondary_keywords:
   - "UI screens for AI coding agents"
-  - "app templates for vibe coding"
+  - "app templates for AI coding agents"
   - "design tokens for AI agents"
   - "MCP design system"
-  - "vibe coding UI"
+  - "design system for design engineers"
 ---
 
 # Pro pre-sale landing page (copy draft v0.5)

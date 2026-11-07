@@ -169,7 +169,7 @@ export type HomeCopy = {
 const copy: Translated<HomeCopy> = {
   en: {
     h1: { before: "Ship apps that look ", shimmer: "designed", after: " from the first prompt." },
-    subhead: "Your AI writes the code. Werewolf makes it look right.",
+    subhead: "Your AI agent writes the code. Werewolf keeps it on-system.",
     primary: "Get Started",
     secondary: "Browse components",
     setup: { title: "Set it up from your agent" },
@@ -415,7 +415,7 @@ const copy: Translated<HomeCopy> = {
   },
   vi: {
     h1: { before: "Ship app nhìn như ", shimmer: "có designer", after: ", ngay từ prompt đầu tiên." },
-    subhead: "AI viết code, Werewolf lo phần đẹp.",
+    subhead: "AI agent viết code, Werewolf giữ nó đúng design system.",
     primary: "Bắt đầu",
     secondary: "Xem các component",
     setup: { title: "Cài đặt ngay trong agent của bạn" },

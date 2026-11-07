@@ -18,7 +18,7 @@ describe("hero", () => {
     const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]
     expect(h1.replace(/<[^>]+>/g, "")).toBe("Ship apps that look designed from the first prompt.")
     expect(h1).toMatch(/<span data-slot="hero-selection"[^>]*><span data-shimmer="">designed<\/span>/)
-    expect(html).toContain("Your AI writes the code. Werewolf makes it look right.")
+    expect(html).toContain("Your AI agent writes the code. Werewolf keeps it on-system.")
     expect(html).toMatch(/<a[^>]*href="\/docs\/installation"[^>]*>Get Started<\/a>/)
     // No glow behind the calls to action (Joey, 2026-10-31); the glow lives only on the Pro effects board.
     expect(html).not.toContain('data-glow=""')

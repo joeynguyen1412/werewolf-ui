@@ -238,7 +238,7 @@
     {
       "title": "Description",
       "description": "A labeled field in a form, with the default toolbar.",
-      "code": "<Field className=\"w-full max-w-lg\">\n  <FieldLabel>Description</FieldLabel>\n  <FieldControl>\n    <RichTextEditor placeholder=\"What is this project about?\" defaultValue=\"<p>Werewolf is a design system for <strong>vibe coders</strong>.</p>\" />\n  </FieldControl>\n  <FieldDescription>Markdown shortcuts work too: # for a heading, - for a list.</FieldDescription>\n</Field>"
+      "code": "<Field className=\"w-full max-w-lg\">\n  <FieldLabel>Description</FieldLabel>\n  <FieldControl>\n    <RichTextEditor placeholder=\"What is this project about?\" defaultValue=\"<p>Werewolf is a design system for <strong>teams building with AI</strong>.</p>\" />\n  </FieldControl>\n  <FieldDescription>Markdown shortcuts work too: # for a heading, - for a list.</FieldDescription>\n</Field>"
     },
     {
       "title": "Comment",

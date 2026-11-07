@@ -109,11 +109,11 @@
   "examples": [
     {
       "title": "Default",
-      "code": "<Card>\n  <CardHeader>\n    <CardTitle>Project</CardTitle>\n    <CardDescription>Last edited 2 hours ago.</CardDescription>\n  </CardHeader>\n  <CardContent>Design tokens and components for vibe coders.</CardContent>\n  <CardFooter>\n    <Button variant=\"secondary\">Cancel</Button>\n    <Button>Save</Button>\n  </CardFooter>\n</Card>"
+      "code": "<Card>\n  <CardHeader>\n    <CardTitle>Project</CardTitle>\n    <CardDescription>Last edited 2 hours ago.</CardDescription>\n  </CardHeader>\n  <CardContent>Design tokens and components for teams building with AI.</CardContent>\n  <CardFooter>\n    <Button variant=\"secondary\">Cancel</Button>\n    <Button>Save</Button>\n  </CardFooter>\n</Card>"
     },
     {
       "title": "With action",
-      "code": "<Card>\n  <CardHeader>\n    <CardTitle>Project</CardTitle>\n    <CardDescription>Last edited 2 hours ago.</CardDescription>\n    <CardAction>\n      <Button variant=\"secondary\" size=\"sm\">Share</Button>\n    </CardAction>\n  </CardHeader>\n  <CardContent>Design tokens and components for vibe coders.</CardContent>\n</Card>"
+      "code": "<Card>\n  <CardHeader>\n    <CardTitle>Project</CardTitle>\n    <CardDescription>Last edited 2 hours ago.</CardDescription>\n    <CardAction>\n      <Button variant=\"secondary\" size=\"sm\">Share</Button>\n    </CardAction>\n  </CardHeader>\n  <CardContent>Design tokens and components for teams building with AI.</CardContent>\n</Card>"
     },
     {
       "title": "Sunken",
