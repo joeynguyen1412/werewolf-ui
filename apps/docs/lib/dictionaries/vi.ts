@@ -67,7 +67,7 @@ export const vi: Dictionary = {
       {
         id: "installation",
         title: "Cài đặt",
-        body: "Cài đặt bằng license key mở từ tháng 1/2027.",
+        body: "Cài đặt bằng license key chưa mở. Thời điểm sẽ được thông báo.",
       },
       {
         id: "license",
@@ -164,7 +164,7 @@ export const vi: Dictionary = {
     ],
   },
   presale: {
-    text: "Pro đang mở bán trước. Cài đặt mở từ tháng 1/2027.",
+    text: "Pro đang mở bán trước.",
     link: "Xem Pro",
     dismiss: "Đóng",
   },
