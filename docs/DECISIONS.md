@@ -1897,3 +1897,11 @@ Results: [docs/vibe-test/2026-11-06-skill-baseline.md](vibe-test/2026-11-06-skil
 - Live docs still stated January 2027 (pre-sale bar, Terms installation, home / introduction / troubleshooting). Removed those dates. Pre-sale bar copy is now "Pro pre-sale is open." (EN) / "Pro đang mở bán trước." (VI). Terms installation says not open yet, timing will be announced.
 - Bumped `PRESALE_VERSION` to `2026-11-07` so a prior dismiss does not hide the corrected bar.
 - Older DECISIONS lines that published January 2027 for public copy are marked superseded above. Internal history may still name the old plan.
+
+## 2026-11-07: Segmented Tabs, tight inset (Joey 2026-11-07; pending review)
+
+- Joey compared five segmented looks (tight inset, soft without border, pill, attached, solid accent) at every size in both themes and chose the tight inset.
+- The track padding drops from `spacing-xs` to `spacing-2xs` and the gap between tabs from `spacing-xs` to `spacing-2xs`. The selected segment is 22, 26, 30 and 38px tall at `sm`, `md`, `lg` and `xl` (was 18, 22, 26 and 34px), so 14px text no longer fills an `sm` segment.
+- The raised segment (indicator and the first-paint mark) gains a 1px `color-border` edge, so it reads on the sunken track in dark, where raised and sunken are close.
+- Corners stay on `radius-inner` inside `radius-element`; with a 3px inset they are close but not exactly concentric. A concentric value would need a new token, not proposed.
+- Supersedes the `p-xs` track of the 2026-10-05 Tabs entry and the 18px `sm` square tab noted for the docs theme picker.

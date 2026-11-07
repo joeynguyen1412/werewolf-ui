@@ -26,8 +26,9 @@ const tabsListVariants = cva(tabsListBaseClassName, {
         "flex border-b border-border pb-xs",
         "data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:border-e data-[orientation=vertical]:pb-0 data-[orientation=vertical]:pe-xs",
       ],
-      // A sunken track; the selected tab is a raised segment inside it. w-fit: the track hugs its tabs.
-      segmented: "inline-flex w-fit rounded-element border border-border bg-background-sunken p-xs",
+      // A sunken track; the selected tab is a raised segment inside it. w-fit: the track hugs its tabs. p-2xs and gap-2xs:
+      // the segment keeps 22px of a 28px sm track for 14px text.
+      segmented: "inline-flex w-fit gap-2xs rounded-element border border-border bg-background-sunken p-2xs",
     },
     size: {
       sm: "h-element-sm",
@@ -79,15 +80,16 @@ const tabsTriggerVariants = cva(
           "data-[orientation=vertical]:after:h-auto data-[orientation=vertical]:after:w-0.5 data-[orientation=vertical]:after:translate-y-0",
           "data-[orientation=vertical]:after:translate-x-px rtl:data-[orientation=vertical]:after:-translate-x-px",
         ],
-        // radius-inner inside the track's radius-element, 4px apart (concentric corners). At round and pill the inner
-        // step stops at 6px, so the corners are not concentric there (close at round; accepted). The raised segment
+        // radius-inner inside the track's radius-element. At round and pill the inner step stops at 6px, so the corners
+        // are not concentric there (close at round; accepted). The raised segment carries a 1px border so it reads on
+        // the sunken track in dark, where raised and sunken are close. The raised segment
         // is the ::after, behind the label (isolate keeps it above the track), until the indicator takes over.
         // Hover lights the label only: an overlay over the whole segment would flash under the raised mark as it
         // slides in on a click.
         segmented: [
           "isolate rounded-inner hover:text-text-primary hover:[&_svg]:text-icon-primary",
           "after:absolute after:inset-0 after:-z-1 after:rounded-inner",
-          "aria-selected:after:bg-background-raised aria-selected:after:shadow-low in-data-indicator:after:hidden",
+          "aria-selected:after:border aria-selected:after:border-border aria-selected:after:bg-background-raised aria-selected:after:shadow-low in-data-indicator:after:hidden",
         ],
       },
       // Text and icons step like Button (14px text in sm, md and lg, 16px in xl; 16px icons up to lg, 20px in
@@ -133,7 +135,7 @@ const tabsIndicatorVariants = cva(
       variant: {
         // Over the list's 1px baseline: -bottom-px puts the bar's lower pixel on the border.
         underline: "-bottom-px h-0.5 bg-accent",
-        segmented: "top-0 rounded-inner bg-background-raised shadow-low",
+        segmented: "top-0 rounded-inner border border-border bg-background-raised shadow-low",
       },
     },
     defaultVariants: {

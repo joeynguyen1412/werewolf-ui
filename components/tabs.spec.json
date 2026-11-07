@@ -177,13 +177,16 @@
             "border-width": "border-width",
             "border-color": "color-border",
             "border-radius": "radius-element",
-            "padding": "spacing-xs"
+            "padding": "spacing-2xs",
+            "gap": "spacing-2xs"
           },
           "trigger": {
             "border-radius": "radius-inner"
           },
           "indicator": {
             "background-color": "color-background-raised",
+            "border-width": "border-width",
+            "border-color": "color-border",
             "box-shadow": "shadow-low",
             "border-radius": "radius-inner"
           },
@@ -301,6 +304,8 @@
           "selected": {
             "mark": {
               "background-color": "color-background-raised",
+              "border-width": "border-width",
+              "border-color": "color-border",
               "box-shadow": "shadow-low"
             }
           }
