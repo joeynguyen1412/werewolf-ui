@@ -9,7 +9,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/tabs.spec.json. The list is the control: it takes the size-element-* height, so a
 // tab list lines up with a Button or Input of the same size, and the triggers stretch to fill it.
-// orientation="vertical": the list stands at the start, the panel beside it (a settings page with sections).
+// Vertical orientation: the list stands at the start, the panel beside it (a settings page with sections).
 const tabsRootClassName = "flex flex-col gap-lg data-[orientation=vertical]:flex-row"
 
 const tabsListBaseClassName =
@@ -82,8 +82,7 @@ const tabsTriggerVariants = cva(
         ],
         // radius-inner inside the track's radius-element. At round and pill the inner step stops at 6px, so the corners
         // are not concentric there (close at round; accepted). The raised segment carries a 1px border so it reads on
-        // the sunken track in dark, where raised and sunken are close. The raised segment
-        // is the ::after, behind the label (isolate keeps it above the track), until the indicator takes over.
+        // the sunken track in dark, where raised and sunken are close. It is the ::after, behind the label (isolate keeps it above the track), until the indicator takes over.
         // Hover lights the label only: an overlay over the whole segment would flash under the raised mark as it
         // slides in on a click.
         segmented: [
