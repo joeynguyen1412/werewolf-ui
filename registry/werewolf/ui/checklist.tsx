@@ -17,9 +17,7 @@ export type ChecklistItem = {
 }
 
 export type ChecklistLabels = {
-  /** Read by screen readers after a finished task in a read-only checklist. Default "done". */
   done?: string
-  /** Read by screen readers after an open task in a read-only checklist. Default "not done". */
   notDone?: string
 }
 
@@ -103,7 +101,7 @@ function Checklist({
   const Heading = `h${headingLevel}` as const
 
   const toggle = (id: string, checked: boolean) => {
-    // Keep the order of the items, so the value reads the same whatever order the tasks were ticked in.
+    // The value follows the item order, because it must read the same whatever order the tasks were ticked in.
     const next = items.map((item) => item.id).filter((itemId) => (itemId === id ? checked : doneSet.has(itemId)))
     setDone(next)
   }

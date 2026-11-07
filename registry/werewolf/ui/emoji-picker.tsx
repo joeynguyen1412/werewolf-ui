@@ -93,7 +93,6 @@ function matches(emoji: Emoji, query: string) {
 }
 
 export type EmojiPickerProps = Omit<React.ComponentPropsWithoutRef<"div">, "onSelect"> & {
-  /** Called with the emoji the user picks: "👍". */
   onEmojiSelect?: (emoji: string) => void
   /** Emoji the user picks most, shown first: ["👍", "❤️"]. Keep the list yourself, such as in local storage. */
   frequent?: readonly string[]

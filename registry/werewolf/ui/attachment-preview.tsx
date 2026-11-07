@@ -76,7 +76,6 @@ export function formatFileSize(bytes: number): string {
 const fill = (template: string, name: string) => template.replaceAll("{name}", name)
 
 export type AttachmentPreviewProps = Omit<React.ComponentPropsWithoutRef<"div">, "children"> & {
-  /** The file name, shown and used in the button and progress names. */
   name: string
   /** The MIME type, which picks the icon: "application/pdf". */
   type?: string
@@ -88,11 +87,9 @@ export type AttachmentPreviewProps = Omit<React.ComponentPropsWithoutRef<"div">,
   progress?: number | null
   /** Why the upload failed. Turns the edge to danger and shows under the name. */
   error?: string
-  /** Opens or downloads the file, such as an attachment in a sent message. */
   href?: string
   /** Shows a remove button. */
   onRemove?: () => void
-  /** Formats fileSize. Default decimal units: "482 KB". */
   formatSize?: (bytes: number) => string
   labels?: AttachmentPreviewLabels
 }

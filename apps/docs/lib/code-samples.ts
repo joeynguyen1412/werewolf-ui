@@ -53,7 +53,6 @@ export const highlightSqlSource = [
   "  )",
 ].join("\n")
 
-/** const declarations for the samples a printed example reads. */
 export function codeSampleSetup(roots: Set<string>): string[] {
   return [
     ...Object.keys(codeSamples)
