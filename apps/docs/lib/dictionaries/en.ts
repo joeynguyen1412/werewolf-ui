@@ -68,7 +68,7 @@ export const en = {
       {
         id: "installation",
         title: "Installation",
-        body: "Installation with a license key opens in January 2027.",
+        body: "Installation with a license key is not open yet. Timing will be announced.",
       },
       {
         id: "license",
@@ -165,7 +165,7 @@ export const en = {
     ],
   },
   presale: {
-    text: "Pro pre-sale is open. Installation opens January 2027.",
+    text: "Pro pre-sale is open.",
     link: "See Pro",
     dismiss: "Dismiss",
   },

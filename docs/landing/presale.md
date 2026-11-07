@@ -106,7 +106,7 @@ Updates included: 12 months from delivery.
 
 ## This is a pre-sale
 
-Pro isn't built yet. The free core is, and you can use it today. The pre-sale is how I find out if screens, templates and agent components are worth building. If fewer than [target] keys sell within 30 days, I won't build Pro and every buyer gets a full refund. After installation opens, you can still ask for a refund for any reason within 14 days. Expected delivery: January 2027.
+Pro isn't built yet. The free core is, and you can use it today. The pre-sale is how I find out if screens, templates and agent components are worth building. If fewer than [target] keys sell within 30 days, I won't build Pro and every buyer gets a full refund. After installation opens, you can still ask for a refund for any reason within 14 days.
 
 ## Who makes it
 
@@ -136,7 +136,7 @@ No. You pay once and get a license key.
 Not yet. A Figma kit synced with the tokens is planned after Pro v1, with ready-made theme packs. Neither is part of this pre-sale.
 
 **When does Pro ship?**
-Installation with your license key opens in January 2027.
+Installation with your license key is not open yet. Timing will be announced.
 
 **Can I get a refund?**
 Yes. If the pre-sale misses its target, every buyer gets a full refund. After installation opens, you can ask for a refund for any reason within 14 days.
