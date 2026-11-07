@@ -22,8 +22,7 @@ export const codeSamples: Record<string, string> = {
     '  "type": "registry:ui",',
     '  "private": false,',
     '  "version": 1,',
-    '  "dependencies": ["@tabler/icons-react"],',
-    '  "registryDependencies": ["@werewolf/utils", "@werewolf/button"]',
+    '  "registryDependencies": ["@werewolf/utils", "@werewolf/icons", "@werewolf/button"]',
     "}",
   ].join("\n"),
   codeSampleLong:

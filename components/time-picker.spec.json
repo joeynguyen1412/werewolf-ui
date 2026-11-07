@@ -30,7 +30,7 @@
   },
   "anatomy": {
     "root": "The trigger button: the same field look as DatePicker and Input md.",
-    "icon": "A decorative Tabler clock icon at the start, 16px, secondary.",
+    "icon": "A decorative clock icon at the start, 16px, secondary.",
     "label": "The picked time as HH:mm, or the placeholder in secondary text.",
     "content": "The Popover: a column of hours and a column of minutes."
   },

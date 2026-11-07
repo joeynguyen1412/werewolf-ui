@@ -32,7 +32,7 @@
     "notes": [
       "A toolbar named by labels.toolbar (EN `Message actions`, VI `Thao tác tin nhắn`).",
       "Every button is an icon button named by its action and shows the same words in a Tooltip.",
-      "Pin is a toggle button: aria-pressed is true while the message is pinned, and its icon turns filled.",
+      "Pin is a toggle button: aria-pressed is true while the message is pinned, and its label is Pinned. The icon stays the outline pushpin.",
       "The quick reactions are buttons named by the emoji's name, such as EN `thumbs up`. More reactions opens the EmojiPicker and focuses its search.",
       "Only actions with a handler show, so the toolbar never offers something that does nothing."
     ]
@@ -160,13 +160,13 @@
     },
     {
       "title": "Pinned message",
-      "description": "Pin stays pressed, with a filled icon, while the message is pinned.",
+      "description": "Pin stays pressed, named Pinned, while the message is pinned. The icon stays the outline pushpin.",
       "code": "<MessageActions pinned onReact={addReaction} onReply={replyToMessage} onPinnedChange={setPinned} />"
     },
     {
       "title": "With a More menu",
       "description": "Your own controls follow the built-in ones.",
-      "code": "<MessageActions onReact={addReaction} onReply={replyToMessage}><DropdownMenu><DropdownMenuTrigger asChild><Button size=\"sm\" variant=\"ghost\" iconOnly aria-label=\"More actions\"><IconDots size={16} /></Button></DropdownMenuTrigger><DropdownMenuContent align=\"end\"><DropdownMenuItem leadingIcon={<IconCopy size={16} />}>Copy text</DropdownMenuItem><DropdownMenuItem leadingIcon={<IconPencil size={16} />}>Edit</DropdownMenuItem><DropdownMenuItem destructive leadingIcon={<IconTrash size={16} />}>Delete</DropdownMenuItem></DropdownMenuContent></DropdownMenu></MessageActions>"
+      "code": "<MessageActions onReact={addReaction} onReply={replyToMessage}><DropdownMenu><DropdownMenuTrigger asChild><Button size=\"sm\" variant=\"ghost\" iconOnly aria-label=\"More actions\"><IconMoreHorizontal size={16} /></Button></DropdownMenuTrigger><DropdownMenuContent align=\"end\"><DropdownMenuItem leadingIcon={<IconCopy size={16} />}>Copy text</DropdownMenuItem><DropdownMenuItem leadingIcon={<IconPencil size={16} />}>Edit</DropdownMenuItem><DropdownMenuItem destructive leadingIcon={<IconTrash size={16} />}>Delete</DropdownMenuItem></DropdownMenuContent></DropdownMenu></MessageActions>"
     }
   ]
 }

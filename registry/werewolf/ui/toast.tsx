@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as ToastPrimitive from "@radix-ui/react-toast"
-import { IconCircleCheck, IconInfoCircle, IconAlertCircle, IconAlertTriangle, IconX } from "@tabler/icons-react"
+import { IconCircleCheck, IconInfo, IconAlertCircle, IconAlert, IconClose } from "@/registry/werewolf/lib/icons"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -63,8 +63,8 @@ const toastCloseClassName = [
 const STATUS_ICONS = {
   success: IconCircleCheck,
   danger: IconAlertCircle,
-  warning: IconAlertTriangle,
-  info: IconInfoCircle,
+  warning: IconAlert,
+  info: IconInfo,
 } as const
 
 type ToastVariant = NonNullable<VariantProps<typeof toastIconCva>["variant"]>
@@ -170,7 +170,7 @@ function ToastClose({ className, ...props }: React.ComponentProps<typeof ToastPr
   const words = React.useContext(ToastLabelsContext)
   return (
     <ToastPrimitive.Close data-slot="toast-close" className={cn(toastCloseClassName, className)} {...props}>
-      <IconX size={16} aria-hidden="true" />
+      <IconClose size={16} aria-hidden="true" />
       <span className="sr-only">{words.dismiss}</span>
     </ToastPrimitive.Close>
   )

@@ -10,7 +10,7 @@
   "slots": {},
   "anatomy": {
     "root": "Hộp inline cỡ icon, dùng màu icon.",
-    "icon": "Tabler Loader2: 16px (sm), 20px (md) hoặc 24px (lg). Nó quay khi có motion-safe.",
+    "icon": "IconLoadingSpinnerRing: 16px (sm), 20px (md) hoặc 24px (lg). Nó quay khi có motion-safe.",
     "label": "Chữ giấu khỏi mắt, đặt tên việc đang tải."
   },
   "guidelines": {

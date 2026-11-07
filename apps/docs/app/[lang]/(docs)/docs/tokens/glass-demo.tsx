@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconHome, IconMusic, IconSearch, IconUser } from "@tabler/icons-react"
+import { IconHome, IconMusic, IconSearch, IconUser } from "@/lib/icons"
 
 import { enableMaterialRefraction, refractMaterial } from "@/registry/werewolf/lib/material"
 

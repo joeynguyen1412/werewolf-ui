@@ -84,6 +84,10 @@
     "name": "copy"
   },
   {
+    "export": "IconCornerRadius",
+    "name": "corner-radius"
+  },
+  {
     "export": "IconExternalLink",
     "name": "external-link"
   },
@@ -197,8 +201,16 @@
     "name": "music"
   },
   {
+    "export": "IconPalette",
+    "name": "palette"
+  },
+  {
     "export": "IconPaw",
     "name": "paw"
+  },
+  {
+    "export": "IconPill",
+    "name": "pill"
   },
   {
     "export": "IconPlane",
@@ -237,6 +249,10 @@
     "name": "send"
   },
   {
+    "export": "IconSharp",
+    "name": "sharp"
+  },
+  {
     "export": "IconSidebarLeft",
     "name": "sidebar-left"
   },
@@ -247,6 +263,10 @@
   {
     "export": "IconSoccer",
     "name": "soccer"
+  },
+  {
+    "export": "IconSquareRounded",
+    "name": "square-rounded"
   },
   {
     "export": "IconStar",

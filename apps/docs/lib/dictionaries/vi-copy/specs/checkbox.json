@@ -18,7 +18,7 @@
   "slots": {},
   "anatomy": {
     "root": "Ô: 16px, radius-inner, viền control trên nền lõm. Khi bật và khi bật một phần, accent tô đến mép.",
-    "icon": "Dấu check (bật) hoặc dấu trừ (bật một phần): Tabler, 16px, màu icon on-accent.",
+    "icon": "Dấu check (bật) hoặc dấu trừ (bật một phần): outline, 16px, màu icon on-accent.",
     "hitArea": "::before trong suốt, căn giữa trên ô, không bao giờ nhỏ hơn size-target-min (24px với chuột, 44px với cảm ứng).",
     "label": "Khi có label: một Label sau ô, ngang hàng với ô ở dòng đầu. Nó theo required và disabled.",
     "description": "Khi có description: chữ phụ 14px dưới label, gap-xs.",

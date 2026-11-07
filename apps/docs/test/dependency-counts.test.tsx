@@ -55,10 +55,10 @@ describe("dependency counts", () => {
     },
   )
 
-  test("button pulls utils and tokens from the registry", () => {
+  test("button pulls utils, icons and tokens from the registry", () => {
     expect(dependencyCountFor("button").registry).toEqual({
-      direct: 2,
-      total: 2,
+      direct: 3,
+      total: 3,
     })
   })
 

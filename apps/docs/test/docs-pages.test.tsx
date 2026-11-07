@@ -385,16 +385,16 @@ describe("Typography", () => {
 })
 
 describe("Iconography", () => {
-  test("two variants, three sizes, and the code rule", () => {
+  test("one variant, three sizes, and the code rule", () => {
     const md = docToMarkdown(iconographyDoc("en"))
-    expect(md).toContain("Outline everywhere. The `filled` prop only for a selected or on state")
+    expect(md).toContain("Outline everywhere. A selected or on state comes from the element around the icon")
     for (const size of ["12px", "16px", "20px"]) expect(md).toContain(`| ${size} |`)
     // The four control sizes: 16px icons up to lg, 20px only in xl controls and navigation.
     expect(md).toContain("| 16px | Inputs, selects, menu items, and `sm`, `md` and `lg` controls. |")
     expect(md).toContain("| 20px | `xl` controls, and navigation")
     expect(docToMarkdown(iconographyDoc("vi"))).toContain("| 20px | Control `xl`, và điều hướng")
     expect(md).not.toMatch(/densit/i)
-    expect(md).toContain("Never change the `stroke` width; pick a different icon instead.")
+    expect(md).toContain("Never pass `stroke` or `strokeWidth`, never fill any other icon, and never draw an icon by hand; add it to the manifest instead.")
     expect(md).toContain("<IconHome size={20} aria-hidden />")
   })
 
@@ -408,10 +408,13 @@ describe("Iconography", () => {
     ])
   })
 
-  test("the live example shows a filled active item and an outline inactive one", () => {
+  test("the live example shows the same outline icon on an active and inactive item, and a liked heart", () => {
     const html = view(iconographyDoc("en"), "en")
-    expect(html).toMatch(/<svg[^>]*>.*?<\/svg>filled/)
-    expect(html.match(/<svg/g)!.length).toBeGreaterThanOrEqual(5)
+    expect(html).toContain(">Active<")
+    expect(html).toContain(">Inactive<")
+    expect(html).toContain(">Liked<")
+    expect(html).toContain('data-icon="heart"')
+    expect(html).toContain("data-filled")
   })
 })
 
@@ -538,7 +541,7 @@ describe("home page", () => {
       .replace(/<div data-slot="hero-cards"[\s\S]*?<\/section>/, "</section>")
       .replace(/<div data-slot="dashboard-shell"[\s\S]*?<\/section>/g, "</section>")
       .replace(/<div data-slot="compare"[\s\S]*?<\/section>/, "</section>")
-    expect(outsideDemo).not.toContain("tabler-icon-chevron-right")
+    expect(outsideDemo).not.toContain('data-icon="chevron-right"')
     expect(html).not.toMatch(/ · /)
   })
 

@@ -21,6 +21,7 @@ function renderIcon(icon: string, drawing: ReactNode, props: IconProps, filled =
   const { size = 16, className, children, ...rest } = props
   return (
     <svg
+      data-slot="icon"
       {...rest}
       width={size}
       height={size}
@@ -30,7 +31,6 @@ function renderIcon(icon: string, drawing: ReactNode, props: IconProps, filled =
       strokeWidth={1.25 * 16 / size}
       strokeLinecap="round"
       strokeLinejoin="round"
-      data-slot="icon"
       data-icon={icon}
       data-filled={filled ? "" : undefined}
       className={className}
@@ -234,6 +234,17 @@ export function IconCopy(props: IconProps) {
     <g>
       <rect x="5.25" y="5.25" width="8.5" height="8.5" rx="2" />
       <path d="M3.5 10.75 L2.875 10.75 C2.53 10.75 2.25 10.47 2.25 10.125 L2.25 4.25 C2.25 3.145 3.145 2.25 4.25 2.25 L10.125 2.25 C10.47 2.25 10.75 2.53 10.75 2.875 L10.75 3.5" />
+    </g>
+  ), props)
+}
+
+export function IconCornerRadius(props: IconProps) {
+  return renderIcon("corner-radius", (
+    <g>
+      <path d="M2.75 13.5 V9.25 A6.5 6.5 0 0 1 9.25 2.75 H13.5" />
+      <circle cx="2.75" cy="2.75" r="0.825" fill="currentColor" stroke="none" />
+      <circle cx="2.75" cy="5.5" r="0.825" fill="currentColor" stroke="none" />
+      <circle cx="5.5" cy="2.75" r="0.825" fill="currentColor" stroke="none" />
     </g>
   ), props)
 }
@@ -543,6 +554,18 @@ export function IconMusic(props: IconProps) {
   ), props)
 }
 
+export function IconPalette(props: IconProps) {
+  return renderIcon("palette", (
+    <g>
+      <path d="M8 2 A6 6 0 0 0 8 14 C8.83 14 9.25 13.4 9.25 12.75 C9.25 12.2 8.75 11.85 8.75 11.25 C8.75 10.55 9.3 10 10 10 H11.25 A2.75 2.75 0 0 0 14 7.25 C14 4.35 11.3 2 8 2 Z" />
+      <circle cx="4.5" cy="9" r="0.825" fill="currentColor" stroke="none" />
+      <circle cx="5.25" cy="6" r="0.825" fill="currentColor" stroke="none" />
+      <circle cx="7.75" cy="4.5" r="0.825" fill="currentColor" stroke="none" />
+      <circle cx="10.5" cy="5.5" r="0.825" fill="currentColor" stroke="none" />
+    </g>
+  ), props)
+}
+
 export function IconPaw(props: IconProps) {
   return renderIcon("paw", (
     <g>
@@ -551,6 +574,15 @@ export function IconPaw(props: IconProps) {
       <circle cx="9.75" cy="4.25" r="0.825" fill="currentColor" stroke="none" />
       <circle cx="12.5" cy="7.25" r="0.825" fill="currentColor" stroke="none" />
       <path d="M8 8.25 C10.25 8.25 12 10.5 12 12 C12 13.25 11 13.75 10 13.75 C9 13.75 8.75 13.25 8 13.25 C7.25 13.25 7 13.75 6 13.75 C5 13.75 4 13.25 4 12 C4 10.5 5.75 8.25 8 8.25 Z" />
+    </g>
+  ), props)
+}
+
+export function IconPill(props: IconProps) {
+  return renderIcon("pill", (
+    <g transform="rotate(45 8 8)">
+      <path d="M5 5 L5 11 A3 3 0 0 0 11 11 L11 5 A3 3 0 0 0 5 5 Z" />
+      <line x1="5" y1="8" x2="11" y2="8" />
     </g>
   ), props)
 }
@@ -638,6 +670,17 @@ export function IconSend(props: IconProps) {
   ), props)
 }
 
+export function IconSharp(props: IconProps) {
+  return renderIcon("sharp", (
+    <g>
+      <line x1="6.25" y1="2.5" x2="6.25" y2="14" />
+      <line x1="9.75" y1="2" x2="9.75" y2="13.5" />
+      <line x1="3.5" y1="6.5" x2="12.5" y2="4.75" />
+      <line x1="3.5" y1="11.25" x2="12.5" y2="9.5" />
+    </g>
+  ), props)
+}
+
 export function IconSidebarLeft(props: IconProps) {
   return renderIcon("sidebar-left", (
     <g>
@@ -668,6 +711,14 @@ export function IconSoccer(props: IconProps) {
       <line x1="9.32" y1="9.82" x2="11.53" y2="12.85" />
       <line x1="6.68" y1="9.82" x2="4.47" y2="12.85" />
       <line x1="5.86" y1="7.3" x2="2.29" y2="6.15" />
+    </g>
+  ), props)
+}
+
+export function IconSquareRounded(props: IconProps) {
+  return renderIcon("square-rounded", (
+    <g>
+      <rect x="2.5" y="2.5" width="11" height="11" rx="4" />
     </g>
   ), props)
 }

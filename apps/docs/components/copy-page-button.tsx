@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { usePathname } from "next/navigation"
-import { IconCheck, IconCopy } from "@tabler/icons-react"
+import { IconCheck, IconCopy } from "@/lib/icons"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { markdownPath, parsePathname } from "@/lib/i18n"

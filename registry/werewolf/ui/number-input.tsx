@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { IconChevronDown, IconChevronUp } from "@tabler/icons-react"
+import { IconChevronDown, IconChevronUp } from "@/registry/werewolf/lib/icons"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { inputTextDisabledClassName, inputTextVariants } from "@/registry/werewolf/ui/input"

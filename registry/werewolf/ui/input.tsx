@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { IconEye, IconEyeOff, IconLoader2, IconX } from "@tabler/icons-react"
+import { IconEye, IconEyeClosed, IconLoadingSpinnerRing, IconClose } from "@/registry/werewolf/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -292,7 +292,7 @@ function Input({
       {loading && (
         // The Spinner arc inline (16px, secondary icon color), so Input adds no registry dependency.
         <span role="status" data-slot="input-spinner" className="inline-flex shrink-0 items-center text-icon-secondary">
-          <IconLoader2 size={16} aria-hidden="true" className="motion-safe:animate-spin" />
+          <IconLoadingSpinnerRing size={16} aria-hidden="true" className="motion-safe:animate-spin" />
           <span className="sr-only">{loadingLabel}</span>
         </span>
       )}
@@ -304,7 +304,7 @@ function Input({
           className={inputGroupButtonClassName}
           onClick={clear}
         >
-          <IconX size={fieldSize === "xl" ? 20 : 16} aria-hidden="true" />
+          <IconClose size={fieldSize === "xl" ? 20 : 16} aria-hidden="true" />
         </button>
       )}
       {showPasswordToggle && (
@@ -320,7 +320,7 @@ function Input({
           {/* Both eyes stay mounted in one cell and cross-fade, so the mark changes in place (DESIGN.md 11). */}
           <span aria-hidden="true" className="grid *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard">
             <IconEye size={fieldSize === "xl" ? 20 : 16} className={cn(passwordShown && "opacity-0")} />
-            <IconEyeOff size={fieldSize === "xl" ? 20 : 16} className={cn(!passwordShown && "opacity-0")} />
+            <IconEyeClosed size={fieldSize === "xl" ? 20 : 16} className={cn(!passwordShown && "opacity-0")} />
           </span>
         </button>
       )}

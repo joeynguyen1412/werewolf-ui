@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconArrowDown } from "@tabler/icons-react"
+import { IconArrowDown } from "@/registry/werewolf/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"

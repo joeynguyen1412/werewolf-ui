@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconX } from "@tabler/icons-react"
+import { IconClose } from "@/lib/icons"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import type { Dictionary } from "@/lib/dictionaries"
@@ -44,7 +44,7 @@ export function PresaleBar({ lang, dict }: { lang: Lang; dict: Dictionary["presa
             } catch {}
           }}
         >
-          <IconX size={16} aria-hidden />
+          <IconClose size={16} aria-hidden />
         </Button>
       </div>
     </div>

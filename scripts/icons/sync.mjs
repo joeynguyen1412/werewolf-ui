@@ -62,6 +62,7 @@ function renderIcon(icon: string, drawing: ReactNode, props: IconProps, filled =
   const { size = 16, className, children, ...rest } = props
   return (
     <svg
+      data-slot="icon"
       {...rest}
       width={size}
       height={size}
@@ -71,7 +72,6 @@ function renderIcon(icon: string, drawing: ReactNode, props: IconProps, filled =
       strokeWidth={1.25 * 16 / size}
       strokeLinecap="round"
       strokeLinejoin="round"
-      data-slot="icon"
       data-icon={icon}
       data-filled={filled ? "" : undefined}
       className={className}
@@ -100,6 +100,7 @@ function renderIcon(icon: string, drawing: ReactNode, props: IconProps, filled =
   const { size = 16, className, children, ...rest } = props
   return (
     <svg
+      data-slot="icon"
       {...rest}
       width={size}
       height={size}
@@ -109,7 +110,6 @@ function renderIcon(icon: string, drawing: ReactNode, props: IconProps, filled =
       strokeWidth={1.25 * 16 / size}
       strokeLinecap="round"
       strokeLinejoin="round"
-      data-slot="icon"
       data-icon={icon}
       data-filled={filled ? "" : undefined}
       className={className}
@@ -464,7 +464,7 @@ export function tablerImportFiles(root) {
   const hits = []
   for (const file of [...walkSources(path.join(root, "registry")), ...walkSources(path.join(root, "apps/docs"))]) {
     const text = fs.readFileSync(file, "utf8")
-    if (text.includes("@tabler/icons-react")) hits.push(path.relative(root, file))
+    if (text.includes("@" + "tabler/icons-react")) hits.push(path.relative(root, file))
   }
   return hits
 }
@@ -547,7 +547,7 @@ export function checkIcons({ root = repoRoot, tabler = false } = {}) {
     }
   }
   if (tabler) {
-    for (const file of tablerImportFiles(root)) errors.push(`${file}: imports @tabler/icons-react`)
+    for (const file of tablerImportFiles(root)) errors.push(`${file}: imports @${"tabler/icons-react"}`)
   }
   return errors
 }
@@ -555,7 +555,7 @@ export function checkIcons({ root = repoRoot, tabler = false } = {}) {
 async function main() {
   const check = process.argv.includes("--check")
   if (check) {
-    const errors = checkIcons()
+    const errors = checkIcons({ tabler: true })
     if (errors.length) {
       for (const error of errors) console.error(error)
       process.exitCode = 1

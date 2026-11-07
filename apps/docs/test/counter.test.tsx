@@ -83,8 +83,8 @@ describe("Counter", () => {
     expect(out.indexOf('role="spinbutton"')).toBeLessThan(
       out.indexOf('aria-label="Increase"'),
     )
-    expect(out).toContain("tabler-icon-minus")
-    expect(out).toContain("tabler-icon-plus")
+    expect(out).toContain('data-icon="minus"')
+    expect(out).toContain('data-icon="plus"')
     expect(out).toMatch(/aria-label="Decrease"[^>]*tabindex="-1"/)
     expect(out).toMatch(/aria-label="Increase"[^>]*tabindex="-1"/)
   })

@@ -2,14 +2,13 @@
 
 import * as React from "react"
 import {
-  IconArrowBackUp,
-  IconArrowForwardUp,
+  IconUndo,
+  IconRedo,
   IconCheckbox,
-  IconMoodSmile,
-  IconPin,
-  IconPinFilled,
+  IconSmile,
+  IconPushpin,
   IconPlus,
-} from "@tabler/icons-react"
+} from "@/registry/werewolf/lib/icons"
 
 import { EMOJI_CATEGORIES, QUICK_REACTIONS } from "@/registry/werewolf/lib/emoji-data"
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -29,6 +28,8 @@ export type MessageActionsLabels = {
   forward?: string
   /** A toggle: aria-pressed says whether the message is pinned. Default "Pin". */
   pin?: string
+  /** The name while the message is pinned. Default "Pinned". */
+  pinned?: string
   /** Starts selection mode with this message picked. Default "Select". */
   select?: string
   /** Opens the full emoji picker. Default "More reactions". */
@@ -62,6 +63,7 @@ const DEFAULT_LABELS: Required<Omit<MessageActionsLabels, "emojiPicker">> = {
   reply: "Reply",
   forward: "Forward",
   pin: "Pin",
+  pinned: "Pinned",
   select: "Select",
   moreReactions: "More reactions",
   quickReactions: "Quick reactions",
@@ -176,7 +178,7 @@ function MessageActions({
             <Tooltip content={words.react}>
               <PopoverTrigger asChild>
                 <Button size="sm" variant="ghost" iconOnly aria-label={words.react}>
-                  <IconMoodSmile size={16} aria-hidden="true" />
+                  <IconSmile size={16} aria-hidden="true" />
                 </Button>
               </PopoverTrigger>
             </Tooltip>
@@ -205,16 +207,12 @@ function MessageActions({
             </PopoverContent>
           </Popover>
         )}
-        {onReply && action(words.reply, <IconArrowBackUp size={16} aria-hidden="true" />, onReply)}
-        {onForward && action(words.forward, <IconArrowForwardUp size={16} aria-hidden="true" />, onForward)}
+        {onReply && action(words.reply, <IconUndo size={16} aria-hidden="true" />, onReply)}
+        {onForward && action(words.forward, <IconRedo size={16} aria-hidden="true" />, onForward)}
         {onPinnedChange &&
           action(
-            words.pin,
-            // Both pins stay mounted in one cell and cross-fade, so the mark changes in place (DESIGN.md 11).
-            <span aria-hidden="true" className="grid *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard">
-              <IconPin size={16} className={cn(pinned && "opacity-0")} />
-              <IconPinFilled size={16} className={cn(!pinned && "opacity-0")} />
-            </span>,
+            pinned ? words.pinned : words.pin,
+            <IconPushpin size={16} aria-hidden="true" />,
             () => onPinnedChange(!pinned),
             pinned
           )}

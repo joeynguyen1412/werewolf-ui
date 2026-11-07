@@ -29,7 +29,7 @@
   },
   "anatomy": {
     "root": "The box: 16px, radius-inner, control border on the sunken fill. On and partly on, the accent fills it to the edge.",
-    "icon": "The check (on) or the minus (partly on): Tabler, 16px, in the on-accent icon color.",
+    "icon": "The check (on) or the minus (partly on): outline, 16px, in the on-accent icon color.",
     "hitArea": "Transparent ::before centered on the box, never smaller than size-target-min (24px on mouse, 44px on touch).",
     "label": "With label: a Label after the box, level with the box on its first line. It follows required and disabled.",
     "description": "With description: 14px secondary text under the label, gap-xs.",

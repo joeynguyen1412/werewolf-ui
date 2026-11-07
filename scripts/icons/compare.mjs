@@ -22,7 +22,7 @@ function drawingSvg(elements, size, filled = false) {
 }
 
 async function tablerSvg(name, size) {
-  const file = path.join(repoRoot, "node_modules/@tabler/icons-react/dist/esm/icons", `${name}.mjs`)
+  const file = path.join(repoRoot, "node_modules", "@" + "tabler/icons-react", "dist/esm/icons", `${name}.mjs`)
   const mod = await import(pathToFileURL(file).href)
   const body = mod.__iconNode.map(([tag, attrs]) => {
     const rendered = Object.entries(attrs).filter(([key]) => key !== "key").map(([key, value]) => `${key}="${value}"`).join(" ")

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconAlertCircle, IconCheck, IconCopy, IconTextWrap } from "@tabler/icons-react"
+import { IconAlertCircle, IconCheck, IconCopy, IconWrapText } from "@/registry/werewolf/lib/icons"
 import { cva } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -314,7 +314,7 @@ function CodeBlock({
           // The on state of Toggle.
           className="aria-pressed:bg-accent-muted aria-pressed:text-text-on-muted aria-pressed:[&_svg]:text-icon-accent"
         >
-          <IconTextWrap size={16} aria-hidden="true" />
+          <IconWrapText size={16} aria-hidden="true" />
         </Button>
       )}
       {showCopyButton && (

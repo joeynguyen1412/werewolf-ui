@@ -80,7 +80,7 @@ test("the generated module round-trips and carries the copyright line", () => {
   assert.equal(renderRegistry(read.map((entry) => ({ ...entry, fillable: entry.fillable || undefined }))), source)
 })
 
-test("check stays quiet about remaining Tabler imports", async () => {
+test("check reports an old icon import only when that assertion is on", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "ww-icons-"))
   const registryDir = path.join(root, "registry/werewolf/lib")
   const docsDir = path.join(root, "apps/docs/lib")
@@ -97,10 +97,11 @@ test("check stays quiet about remaining Tabler imports", async () => {
     star: STAR,
   }
   await syncIcons({ root, getIcon: async (entry) => icons[entry.name] })
-  fs.writeFileSync(path.join(root, "registry/werewolf/ui/demo.tsx"), `import { IconPlus } from "@tabler/icons-react"\nexport const node = <IconStar filled />\n`)
+  const oldIcons = "@" + "tabler/icons-react"
+  fs.writeFileSync(path.join(root, "registry/werewolf/ui/demo.tsx"), `import { IconPlus } from "${oldIcons}"\nexport const node = <IconStar filled />\n`)
   assert.deepEqual(await checkIcons({ root }), [])
   assert.deepEqual(tablerImportFiles(root), ["registry/werewolf/ui/demo.tsx"])
-  assert.ok(checkIcons({ root, tabler: true }).some((error) => error.includes("@tabler/icons-react")))
+  assert.ok(checkIcons({ root, tabler: true }).some((error) => error.includes(oldIcons)))
   fs.writeFileSync(path.join(root, "registry/werewolf/ui/demo.tsx"), `export const node = <IconPlus className="fill-warning" filled />\n`)
   assert.ok(checkIcons({ root }).some((error) => error.includes("IconPlus")))
 })

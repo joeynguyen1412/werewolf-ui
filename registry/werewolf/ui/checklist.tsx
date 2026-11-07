@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconCircleCheckFilled, IconCircleDashed } from "@tabler/icons-react"
+import { IconCircleCheck, IconCircleDashed } from "@/registry/werewolf/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
@@ -140,7 +140,7 @@ function Checklist({
                 >
                   {readOnly ? (
                     completed ? (
-                      <IconCircleCheckFilled size={16} aria-hidden="true" />
+                      <IconCircleCheck size={16} aria-hidden="true" />
                     ) : (
                       <IconCircleDashed size={16} aria-hidden="true" />
                     )

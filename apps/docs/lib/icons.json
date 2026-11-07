@@ -60,10 +60,6 @@
     "name": "compass"
   },
   {
-    "export": "IconCornerRadius",
-    "name": "corner-radius"
-  },
-  {
     "export": "IconCreditCard",
     "name": "credit-card"
   },
@@ -180,20 +176,12 @@
     "name": "move-horizontal"
   },
   {
-    "export": "IconPalette",
-    "name": "palette"
-  },
-  {
     "export": "IconPaperclip",
     "name": "paperclip"
   },
   {
     "export": "IconPencil",
     "name": "pencil"
-  },
-  {
-    "export": "IconPill",
-    "name": "pill"
   },
   {
     "export": "IconPlusCircle",
@@ -236,16 +224,8 @@
     "name": "share"
   },
   {
-    "export": "IconSharp",
-    "name": "sharp"
-  },
-  {
     "export": "IconSparkles",
     "name": "sparkles"
-  },
-  {
-    "export": "IconSquareRounded",
-    "name": "square-rounded"
   },
   {
     "export": "IconSun",

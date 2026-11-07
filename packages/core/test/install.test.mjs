@@ -9,7 +9,7 @@ const core = await createCore({ dataUrl });
 
 test('installation closure is topological, isolated and shared across requested components', () => {
   const resolved = core.resolveComponents({ names: ['sheet', 'button', 'input', 'sheet'] });
-  assert.deepEqual(resolved.items.map(item => item.name), ['utils', 'tokens', 'button', 'dialog', 'sheet', 'input']);
+  assert.deepEqual(resolved.items.map(item => item.name), ['utils', 'icons', 'tokens', 'button', 'dialog', 'sheet', 'input']);
   assert.deepEqual(resolved.componentNames, ['button', 'dialog', 'sheet', 'input']);
   resolved.items[0].files[0].content = 'consumer edit';
   assert.notEqual(core.resolveComponents({ names: ['button'] }).items[0].files[0].content, 'consumer edit');
@@ -31,7 +31,7 @@ for (const [label, dependency] of [['cycle', 'button'], ['missing dependency', '
 
 test('a remote item may name any catalog item it needs, including support items', () => {
   const resolved = core.resolveComponents({ names: [], dependencies: [{ name: 'utils', requiredBy: '@acme/page' }, { name: 'button', requiredBy: '@acme/page' }] });
-  assert.deepEqual(resolved.items.map(item => item.name), ['utils', 'tokens', 'button']);
+  assert.deepEqual(resolved.items.map(item => item.name), ['utils', 'icons', 'tokens', 'button']);
   assert.deepEqual(resolved.componentNames, ['button']);
   assert.throws(() => core.resolveComponents({ names: [], dependencies: [{ name: 'nope', requiredBy: '@acme/page' }] }), { code: 'WW_COMPONENT', message: /needed by @acme\/page/ });
 });

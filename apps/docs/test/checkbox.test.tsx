@@ -36,7 +36,7 @@ describe("Checkbox markup", () => {
     expect(mixed).toMatch(/<svg[^>]*class="[^"]*hidden in-data-\[state=indeterminate\]:block"/)
   })
 
-  test("both glyphs are Tabler outline at 16px", () => {
+  test("both glyphs are outline icons at 16px", () => {
     const out = html(<Checkbox defaultChecked />)
     expect(out.match(/<svg[^>]*width="16"[^>]*height="16"/g)).toHaveLength(2)
   })

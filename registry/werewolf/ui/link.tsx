@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Slot, Slottable } from "@radix-ui/react-slot"
-import { IconExternalLink } from "@tabler/icons-react"
+import { IconExternalLink } from "@/registry/werewolf/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 

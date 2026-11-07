@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconCircleCheck, IconRefresh, IconUpload, IconX } from "@tabler/icons-react"
+import { IconCircleCheck, IconRefresh, IconUpload, IconClose } from "@/registry/werewolf/lib/icons"
 import { cva } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -482,7 +482,7 @@ function FileUploadRow({
         onClick={onRemove}
         className="shrink-0"
       >
-        <IconX size={16} aria-hidden="true" />
+        <IconClose size={16} aria-hidden="true" />
       </Button>
     </li>
   )

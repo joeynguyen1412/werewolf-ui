@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 // The ssr entry needs no React context, so Table stays usable in Server Components (DESIGN.md 9.1).
-import { IconChevronDown, IconArrowsUpDown, IconChevronUp } from "@tabler/icons-react"
+import { IconChevronDown, IconListSort, IconChevronUp } from "@/registry/werewolf/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -144,7 +144,7 @@ type TableHeadProps = React.ComponentProps<"th"> &
     onSort?: () => void
   }
 
-const SORT_ICONS = { ascending: IconChevronUp, descending: IconChevronDown, none: IconArrowsUpDown } as const
+const SORT_ICONS = { ascending: IconChevronUp, descending: IconChevronDown, none: IconListSort } as const
 
 // Column headers default to scope="col", so screen readers read them with each cell. aria-sort only on the column
 // the table is sorted by.

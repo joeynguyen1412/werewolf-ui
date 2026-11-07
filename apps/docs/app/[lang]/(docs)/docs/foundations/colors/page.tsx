@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { IconCheck } from "@tabler/icons-react"
+import { IconCheck } from "@/lib/icons"
 
 import { Token } from "@/registry/werewolf/ui/token"
 import { readChartHues, readTokenValues } from "@/lib/token-values"
@@ -53,7 +53,7 @@ function Swatch({ token, mode }: { token: string; mode: Mode }) {
       {k.kind === "text" ? (
         <span className="text-xs leading-none font-medium" style={{ color: fg }}>Aa</span>
       ) : k.kind === "icon" ? (
-        <IconCheck size={12} stroke={2.5} style={{ color: fg }} aria-hidden />
+        <IconCheck size={12} style={{ color: fg }} aria-hidden />
       ) : k.kind === "layer" ? (
         // Right half only: bare fill on the left, the same fill with the layer on the right.
         <span className="ml-auto h-full w-1/2" style={{ backgroundColor: fg }} />
