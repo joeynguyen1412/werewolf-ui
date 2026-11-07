@@ -9,7 +9,7 @@ import { proPath, writeLangCookie, type Lang } from "@/lib/i18n"
 import { PRESALE_KEY } from "@/lib/site-prefs"
 
 export { PRESALE_KEY }
-export const PRESALE_VERSION = "2026-10-21"
+export const PRESALE_VERSION = "2026-11-07"
 
 export function PresaleBar({ lang, dict }: { lang: Lang; dict: Dictionary["presale"] }) {
   const [dismissed, setDismissed] = React.useState(false)
@@ -17,7 +17,7 @@ export function PresaleBar({ lang, dict }: { lang: Lang; dict: Dictionary["presa
   return (
     <div
       data-slot="presale-bar"
-      className="[[data-presale-dismissed='2026-10-21']_&]:hidden border-b border-border bg-background-surface"
+      className="[[data-presale-dismissed='2026-11-07']_&]:hidden border-b border-border bg-background-surface"
     >
       <div className="flex items-center justify-center gap-sm px-md py-xs text-sm text-text-secondary">
         <p>

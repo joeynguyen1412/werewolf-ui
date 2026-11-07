@@ -382,7 +382,7 @@ const copy: Translated<HomeCopy> = {
         },
         {
           q: "What's free and what's Pro?",
-          a: "Tokens, components, the CLI and the MCP server are free under MIT. Pro is in pre-sale: whole screens and large agent components, bought once on the Pro page, with installation opening in January 2027.",
+          a: "Tokens, components, the CLI and the MCP server are free under MIT. Pro is in pre-sale: whole screens and large agent components, bought once on the Pro page.",
         },
       ],
     },
@@ -612,7 +612,7 @@ const copy: Translated<HomeCopy> = {
         },
         {
           q: "Cái gì miễn phí, cái gì là Pro?",
-          a: "Token, component, CLI và MCP server miễn phí theo MIT. Pro đang mở bán trước: các màn hình hoàn chỉnh và component lớn cho agent, mua một lần trên trang Pro, cài đặt mở từ tháng 1/2027.",
+          a: "Token, component, CLI và MCP server miễn phí theo MIT. Pro đang mở bán trước: các màn hình hoàn chỉnh và component lớn cho agent, mua một lần trên trang Pro.",
         },
       ],
     },

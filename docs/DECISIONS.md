@@ -1168,7 +1168,7 @@ Joey finds the chart presentation dated and asks for a cleaner, modern look. Joe
 
 ## 2026-10-19: Pre-sale terms (Joey)
 
-- Delivery: installation with a license key opens in January 2027, about six weeks after the 30-day pre-sale closes.
+- Delivery (superseded for public copy by 2026-11-05 / 2026-11-07): installation with a license key was once planned for January 2027. Public marketing, pricing, legal and docs copy must not state that date or any other open-sale / delivery date until Joey decides one. `sales.ts` `TERMS.delivery` stays null and shows to-be-announced.
 - Refunds: a full refund for every buyer if the pre-sale misses its target, and for any reason within 14 days after installation opens.
 - Updates: 12 months of new Pro items and fixes from delivery.
 - License: one developer, unlimited projects, client work allowed; reselling Pro items as a kit or template is not. The team license (from $299) covers up to 5 people.
@@ -1733,7 +1733,7 @@ Joey chose all three ways to ship the render check prototype. One module, `packa
 
 - The Pro pricing FAQ, the checkout thanks steps and the sales copy said the license key was in the Polar receipt, under Access purchase. It is not: the license sits on the buyer's account (the checkout email, or the email a team owner invited). Keys come from `npx werewolf-ui login https://www.werewolf-ui.dev/pro`, which saves one on the computer after a device-code sign-in, or from CLI keys on the account page (`/pro/account`), where a key for CI is shown once. The copy now says so in English and Vietnamese (werewolf-pro, `apps/preview/lib/dictionaries`). Polar still emails the receipt.
 - The Pro install guide lives in werewolf-pro, not in this repository's Installation page. The Pro guard (`packages/cli/scripts/pro-guard.mjs`, 2026-10-19) fails any tracked code here that names the Pro namespace, and the docs link test only allows links to pages with Markdown, which Pro pages are not. So the account page (CLI keys) now carries the whole path, in English and Vietnamese: `login`, `add @werewolf-pro/<name>`, a CI key set as `WEREWOLF_PRO_KEY`, and the `werewolf.json` entry with `Bearer ${WEREWOLF_PRO_KEY}` and no real key, built from the same constants as the discovery file and covered by a test. The pricing FAQ and thanks steps say the same. The commands, URLs and variable name were checked against `packages/cli` and the live discovery file at `/pro/.well-known/werewolf-registry.json`.
-- Unchanged, still Joey's call (2026-10-19): the install command on Pro item pages stays under Coming, and installation still "opens in January 2027" in the pre-sale copy. The FAQ and thanks steps keep the date from the pre-sale settings.
+- Unchanged, still Joey's call: the install command on Pro item pages stays under Coming until Pro CLI install is live. Public copy must not name a delivery month (2026-11-05); FAQ/thanks keep present-tense install-available-now copy only once install is actually live.
 - Status labels: the entries of 2026-10-28, 2026-10-29 and 2026-11-02 that still said pending review are marked merged, checked with `gh pr view`: RichTextEditor #258, Slider split track #266, Progress shapes and Slider steps #271, design skill review pass and render check #291, Button loadingText #292.
 
 ## 2026-11-03: the components and Pro library get the docs sidebar, and an item is its own page (Joey decided; merged)
@@ -1865,7 +1865,7 @@ Design: [docs/specs/2026-11-05-registry-index-discovery-design.md](specs/2026-11
 
 - The pages stay at `/terms` and `/privacy`, with Vietnamese at `/vi/terms` and `/vi/privacy`. No second pair under `/pro`.
 - Each case is a heading. Terms covers the MIT license and a pointer to its warranty text, what Pro keeps out of MIT, price, installation, what a license covers, seats, updates, refunds and where questions go. Privacy covers the language cookie, theme, the dismissed pre-sale bar, favorites, the sign-in hint, Vercel Web Analytics, Pro sign-in, Polar checkout, license mail, CLI keys, CLI sign-in, the other Pro records, and how to clear data on the browser.
-- The figures are the ones already decided: Solo $99 once, Solo $59 for the first 30 days of pre-sale then $99, Team from $299, installation in January 2027, updates for 12 months from delivery, the 2026-10-19 refund, and a team of the buyer plus up to 4 invited people. `werewolf-pro` `apps/preview/lib/sales.ts` still leaves `delivery` empty, so a pricing sentence that fills that field still says to be announced. This page states January 2027 from the 2026-10-19 decision and the pre-sale bar.
+- The figures are the ones already decided: Solo $99 once, Solo $59 for the first 30 days of pre-sale then $99, Team from $299, updates for 12 months from delivery, the 2026-10-19 refund, and a team of the buyer plus up to 4 invited people. Installation timing is not published (2026-11-05): Terms say install is not open yet and will be announced; `werewolf-pro` `apps/preview/lib/sales.ts` keeps `delivery` null (to be announced).
 - No postal address, no governing law, and no control that deletes the account email or the license. Questions go to support@werewolf-ui.dev.
 
 ## 2026-11-06: FilterBar is not a component (Joey asked)
@@ -1890,6 +1890,13 @@ Results: [docs/vibe-test/2026-11-06-skill-baseline.md](vibe-test/2026-11-06-skil
 - Over three runs, an agent given only the router and a file-reading tool scored 89.68 judge yes % against 86.24 for the whole skill in the prompt, within the run-to-run noise of about 6 points, and opened every listed reference in 27 of 36 answers. That meets the bar set on 2026-11-06, so `npx werewolf-ui init` installs `SKILL.md` and `references/`.
 - The router alone scored 55.03, so an agent that can't read files needs the joined file. The build keeps the option to emit it.
 - The route table gains two rows found by the eval (a phone screen that moves filters or a form into a sheet reads `glass.md`; images and anything that loads read `size-loading.md`) and says that rows add up.
+
+## 2026-11-07: No public delivery / open-sale date (Joey 2026-11-05; applied to live copy)
+
+- Joey (2026-11-05): do not mention January 2027 or any other open-sale / delivery date on pricing or marketing copy. Sale-open timing is not decided yet.
+- Live docs still stated January 2027 (pre-sale bar, Terms installation, home / introduction / troubleshooting). Removed those dates. Pre-sale bar copy is now "Pro pre-sale is open." (EN) / "Pro đang mở bán trước." (VI). Terms installation says not open yet, timing will be announced.
+- Bumped `PRESALE_VERSION` to `2026-11-07` so a prior dismiss does not hide the corrected bar.
+- Older DECISIONS lines that published January 2027 for public copy are marked superseded above. Internal history may still name the old plan.
 
 ## 2026-11-07: IconMCP outline icons replace the previous icon set (Joey)
 
