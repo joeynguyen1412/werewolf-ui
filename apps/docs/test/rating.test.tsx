@@ -38,7 +38,7 @@ describe("Rating", () => {
     expect(out.match(/role="radio"/g)).toHaveLength(10)
     expect(out.match(/data-slot="rating-icon"/g)).toHaveLength(5)
     expect(out).toContain('aria-label="2.5 of 5 stars"')
-    expect(out).toContain('fill="url(#rf')
+    expect(out).toContain("url(#rf")
     expect(out).toContain('offset="50%"')
   })
 

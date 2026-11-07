@@ -270,7 +270,6 @@ describe("Button P2 props", () => {
     expect(slot(idle, "button-loading-measure").className.split(" ")).toContain("w-0")
     expect(nameOf(idle)).toBe("Save")
     expect(slot(idle, "button-spinner").getAttribute("class")).toContain("[animation-play-state:paused]")
-    // Loading: the measure takes its width and the spinner turns from the first frame its label shows.
     expect(slot(busy, "button-loading-measure").className.split(" ")).not.toContain("w-0")
     const spinning = slot(busy, "button-spinner").getAttribute("class")!
     expect(spinning).toContain("motion-safe:animate-spin")
@@ -314,14 +313,14 @@ describe("Button P2 props", () => {
     expect(out).toContain("Refresh")
   })
 
-  test("loading is server safe: no click handler, never a submit, IconLoader2 spinner", () => {
+  test("loading is server safe: no click handler, never a submit, IconLoadingSpinnerRing spinner", () => {
     const calls: string[] = []
     const el = Button({ loading: true, type: "submit", onClick: () => calls.push("x"), children: "Pay" }) as React.ReactElement<Record<string, unknown>>
     expect(el.props.onClick).toBeUndefined()
     expect(el.props.type).toBe("button")
     const idle = Button({ onClick: () => calls.push("x"), children: "Pay" }) as React.ReactElement<Record<string, unknown>>
     expect(typeof idle.props.onClick).toBe("function")
-    expect(html(<Button loading>Pay</Button>)).toContain("tabler-icon-loader-2")
+    expect(html(<Button loading>Pay</Button>)).toContain('data-icon="loading-spinner-ring"')
   })
 
   test("asChild ignores loading and warns in development", () => {

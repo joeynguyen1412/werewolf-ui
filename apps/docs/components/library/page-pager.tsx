@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
+import { IconChevronLeft, IconChevronRight } from "@/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as PopoverPrimitive from "@radix-ui/react-popover"
-import { IconChevronDown, IconCheck } from "@tabler/icons-react"
+import { IconChevronDown, IconCheck } from "@/registry/werewolf/lib/icons"
 import { type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"

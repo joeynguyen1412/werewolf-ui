@@ -16,7 +16,7 @@
   },
   "anatomy": {
     "root": "The badge surface: 24px tall (h-6 on the numeric size scale, no size token yet), soft fill, radius-element, compact type.",
-    "icon": "Optional Tabler icon before the label, 12px.",
+    "icon": "Optional icon before the label, 12px.",
     "dot": "Optional 6px status dot, data-slot badge-dot, aria-hidden."
   },
   "props": {

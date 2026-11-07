@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
-import { IconCheck, IconMinus } from "@tabler/icons-react"
+import { IconCheck, IconMinus } from "@/registry/werewolf/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { LabelRow } from "@/registry/werewolf/ui/label"

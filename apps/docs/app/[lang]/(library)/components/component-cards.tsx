@@ -7,7 +7,7 @@
 // templates pass handlers (onRemove, onClick) that cannot cross the server boundary.
 import * as React from "react"
 import Link from "next/link"
-import { IconArrowRight } from "@tabler/icons-react"
+import { IconArrowRight } from "@/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"

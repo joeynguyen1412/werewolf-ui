@@ -30,8 +30,8 @@
   "anatomy": {
     "root": "Group vẽ hộp field: border, nền, các góc, vòng focus thông qua :has(). Các button bước nằm bên trong, ở cuối.",
     "input": "Input văn bản với role spinbutton, font-size-input, chữ số tabular, căn về phía đầu (trái ở LTR, phải ở RTL), với các button bước ở cuối.",
-    "decrement": "Button icon ghost phía dưới của chồng ở cuối giá trị (Tabler chevron down, 16px), ngay trước trailing text nếu có.",
-    "increment": "Button icon ghost phía trên của chồng ở cuối giá trị (Tabler chevron up, 16px), ngay trước trailing text nếu có.",
+    "decrement": "Button icon ghost phía dưới của chồng ở cuối giá trị (IconChevronDown, 16px), ngay trước trailing text nếu có.",
+    "increment": "Button icon ghost phía trên của chồng ở cuối giá trị (IconChevronUp, 16px), ngay trước trailing text nếu có.",
     "placeholder": "Văn bản placeholder của input, bằng chữ secondary như Input."
   },
   "guidelines": {

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 // The ssr entry needs no React context, so Breadcrumb stays usable in Server Components (DESIGN.md 9.1).
-import { IconChevronRight, IconDots } from "@tabler/icons-react"
+import { IconChevronRight, IconMoreHorizontal } from "@/registry/werewolf/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -64,7 +64,7 @@ function BreadcrumbSeparator({ className, children, ...props }: React.ComponentP
 function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span data-slot="breadcrumb-ellipsis" aria-hidden="true" className={cn(breadcrumbEllipsisClassName, className)} {...props}>
-      <IconDots size={16} />
+      <IconMoreHorizontal size={16} />
     </span>
   )
 }

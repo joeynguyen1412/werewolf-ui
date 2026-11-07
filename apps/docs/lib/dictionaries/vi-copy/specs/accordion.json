@@ -18,7 +18,7 @@
     "root": "Accordion: một cột rộng bằng phần tử cha.",
     "item": "AccordionItem: một phần, có đường kẻ bên dưới.",
     "trigger": "AccordionTrigger: hàng tiêu đề, một button bên trong heading. Cao ít nhất bằng control md, chữ medium 14px, caret ở cuối.",
-    "icon": "Tabler ChevronDown, 16px, secondary, ở cuối tiêu đề; xoay nửa vòng khi mở.",
+    "icon": "IconChevronDown, 16px, secondary, ở cuối tiêu đề; xoay nửa vòng khi mở.",
     "content": "AccordionContent: phần mở ra, chữ secondary 14px.",
     "body": "Khối có padding bên trong content, pb-md, để không có gì hiện trong lúc nó lớn lên."
   },

@@ -2,16 +2,16 @@
 
 import * as React from "react"
 import {
-  IconFileDescription,
-  IconFileInvoice,
+  IconPolicyDocument,
+  IconInvoice,
   IconFileText,
   IconMessage,
   IconPresentation,
-  IconStarFilled,
+  IconStar,
   IconUser,
-  IconUserQuestion,
+  IconAnonymousUser,
   IconUsers,
-} from "@tabler/icons-react"
+} from "@/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Avatar } from "@/registry/werewolf/ui/avatar"
@@ -65,12 +65,12 @@ const STATUS_VARIANT: Record<LeadStatus, BadgeProps["variant"]> = {
 const STAT_ICONS: Record<CrmStat["id"], typeof IconUser> = {
   total: IconUsers,
   customers: IconUser,
-  proposal: IconFileDescription,
-  unassigned: IconUserQuestion,
+  proposal: IconPolicyDocument,
+  unassigned: IconAnonymousUser,
 }
 
 const FOLLOWUP_ICONS: Record<FollowUpKind, typeof IconUser> = {
-  quote: IconFileInvoice,
+  quote: IconInvoice,
   demo: IconPresentation,
   proposal: IconFileText,
   checkin: IconMessage,
@@ -289,7 +289,7 @@ function ContactsBlock({ lang, copy }: BlockProps) {
                       <span className="flex items-center gap-xs font-medium">
                         <span className="truncate">{contact.name}</span>
                         {contact.important ? (
-                          <IconStarFilled
+                          <IconStar filled
                             size={12}
                             aria-hidden="true"
                             className="shrink-0 fill-warning stroke-warning"

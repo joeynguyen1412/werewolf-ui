@@ -165,7 +165,7 @@
     },
     {
       "title": "With media",
-      "code": "<AlertDialog>\n  <AlertDialogTrigger asChild>\n    <Button variant=\"destructive-soft\">Delete project</Button>\n  </AlertDialogTrigger>\n  <AlertDialogContent size=\"sm\">\n    <AlertDialogHeader>\n      <AlertDialogMedia>\n        <IconAlertTriangle />\n      </AlertDialogMedia>\n      <AlertDialogTitle>Delete project?</AlertDialogTitle>\n      <AlertDialogDescription>You can't undo it.</AlertDialogDescription>\n    </AlertDialogHeader>\n    <AlertDialogFooter>\n      <AlertDialogCancel>Cancel</AlertDialogCancel>\n      <AlertDialogAction>Delete project</AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>"
+      "code": "<AlertDialog>\n  <AlertDialogTrigger asChild>\n    <Button variant=\"destructive-soft\">Delete project</Button>\n  </AlertDialogTrigger>\n  <AlertDialogContent size=\"sm\">\n    <AlertDialogHeader>\n      <AlertDialogMedia>\n        <IconAlert />\n      </AlertDialogMedia>\n      <AlertDialogTitle>Delete project?</AlertDialogTitle>\n      <AlertDialogDescription>You can't undo it.</AlertDialogDescription>\n    </AlertDialogHeader>\n    <AlertDialogFooter>\n      <AlertDialogCancel>Cancel</AlertDialogCancel>\n      <AlertDialogAction>Delete project</AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>"
     }
   ]
 }

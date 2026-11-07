@@ -16,7 +16,7 @@
   },
   "anatomy": {
     "root": "Button trigger: cùng vẻ field như DatePicker và Input md.",
-    "icon": "Icon đồng hồ Tabler trang trí ở đầu, 16px, màu phụ.",
+    "icon": "Icon đồng hồ trang trí ở đầu, 16px, màu phụ.",
     "label": "Giờ đã chọn dạng HH:mm, hoặc placeholder bằng chữ phụ.",
     "content": "Popover: một cột giờ và một cột phút."
   },

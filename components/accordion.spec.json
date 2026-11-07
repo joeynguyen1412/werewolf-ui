@@ -36,7 +36,7 @@
     "root": "Accordion: a column as wide as its parent.",
     "item": "AccordionItem: one section, with a divider under it.",
     "trigger": "AccordionTrigger: the title row, a button inside a heading. At least the md control height, 14px medium text, the caret at the end.",
-    "icon": "Tabler ChevronDown, 16px, secondary, at the end of the title; half a turn when open.",
+    "icon": "IconChevronDown, 16px, secondary, at the end of the title; half a turn when open.",
     "content": "AccordionContent: the part that opens, 14px secondary text.",
     "body": "The padded block inside the content, pb-md, so nothing shows while it grows."
   },

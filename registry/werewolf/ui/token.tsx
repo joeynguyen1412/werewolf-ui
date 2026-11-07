@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 // The ssr entry needs no React context, so Token stays usable in Server Components (DESIGN.md 9.1).
-import { IconX } from "@tabler/icons-react"
+import { IconClose } from "@/registry/werewolf/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -107,7 +107,7 @@ function Token({ className, color = "pink", swatch, avatar, disabled, onRemove, 
       {children}
       {onRemove && !disabled && (
         <button type="button" data-slot="token-remove" aria-label={removeLabel} onClick={onRemove} className={tokenRemoveClassName}>
-          <IconX size={12} />
+          <IconClose size={12} />
         </button>
       )}
     </span>

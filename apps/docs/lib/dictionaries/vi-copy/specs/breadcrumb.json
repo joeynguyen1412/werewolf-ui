@@ -14,8 +14,8 @@
     "item": "BreadcrumbItem: một bước.",
     "link": "BreadcrumbLink: một cấp cha, link chữ secondary, chuyển sang primary và gạch chân khi hover. asChild nhận component link riêng của app.",
     "current": "BreadcrumbPage: trang hiện tại bằng chữ primary, aria-current=\"page\".",
-    "separator": "BreadcrumbSeparator: Tabler ChevronRight, 16px, secondary; truyền children để dùng dấu khác.",
-    "ellipsis": "BreadcrumbEllipsis: Tabler Dots, 16px, cho các bước bị lược khỏi đường dẫn dài."
+    "separator": "BreadcrumbSeparator: IconChevronRight, 16px, secondary; truyền children để dùng dấu khác.",
+    "ellipsis": "BreadcrumbEllipsis: IconMoreHorizontal, 16px, cho các bước bị lược khỏi đường dẫn dài."
   },
   "guidelines": {
     "do": [

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { IconCheck } from "@tabler/icons-react"
+import { IconCheck } from "@/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { INIT_COMMAND, type HomeCopy, type InsideId } from "@/lib/docs/home"
