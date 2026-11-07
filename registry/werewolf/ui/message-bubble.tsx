@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cva } from "class-variance-authority"
-import { IconAlertCircle, IconRedo, IconCheck, IconMessageRead, IconClock, IconPushpin } from "@/registry/werewolf/lib/icons"
+import { IconAlertCircle, IconForward, IconCheck, IconMessageRead, IconClock, IconPushpin } from "@/registry/werewolf/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
@@ -317,7 +317,7 @@ function MessageBubble({
           ))}
         {forwarded && (
           <div data-slot="message-bubble-forwarded" className={messageBubbleForwardedClassName}>
-            <IconRedo size={12} aria-hidden="true" />
+            <IconForward size={12} aria-hidden="true" />
             {words.forwarded}
           </div>
         )}

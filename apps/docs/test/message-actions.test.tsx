@@ -47,12 +47,13 @@ describe("MessageActions", () => {
     expect([...some.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))).toEqual(["Reply", "Select"])
   })
 
-  test("Pin is a toggle: pressed and filled while pinned, and reports the new state", async () => {
+  test("Pin is a toggle: keeps its name, shows the selected fill while pinned, and reports the new state", async () => {
     const changes: boolean[] = []
     await act(async () => root.render(<MessageActions pinned onPinnedChange={(p) => changes.push(p)} />))
     const pin = buttons()[0]
     expect(pin.getAttribute("aria-pressed")).toBe("true")
-    expect(pin.getAttribute("aria-label")).toBe("Pinned")
+    expect(pin.getAttribute("aria-label")).toBe("Pin")
+    expect(pin.className).toContain("aria-pressed:bg-accent-muted")
     expect(pin.querySelectorAll("svg")).toHaveLength(1)
     expect(pin.querySelector("svg")?.getAttribute("data-icon")).toBe("pushpin")
     await act(async () => pin.click())

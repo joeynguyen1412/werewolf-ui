@@ -116,6 +116,10 @@
     "name": "file-zip"
   },
   {
+    "export": "IconForward",
+    "name": "forward"
+  },
+  {
     "export": "IconGripHorizontal",
     "name": "grip-horizontal"
   },
@@ -239,6 +243,10 @@
   {
     "export": "IconRefresh",
     "name": "refresh"
+  },
+  {
+    "export": "IconReply",
+    "name": "reply"
   },
   {
     "export": "IconSearch",

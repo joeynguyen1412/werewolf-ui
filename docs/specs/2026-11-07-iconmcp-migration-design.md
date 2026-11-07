@@ -76,7 +76,7 @@ Adding an icon to the list is a design decision for Joey, recorded in DECISIONS.
 | Toggled icon button (Toggle, ToggleGroup) | Outline icon | Same outline icon; the pressed fill of the button marks the state. A star or heart toggle may also pass `filled` |
 | Rating star | `IconStar`, `stroke-icon-secondary` | `IconStar filled` with `text-warning`, or the existing `fill-warning stroke-warning` classes; a half star keeps its gradient `<defs>` |
 | Checklist, completed | `IconCircleDashed` | `IconCircleCheck` (outline) in `text-success`, or the closest outline check-in-circle in the mapping |
-| MessageActions, pinned | Outline pin | Outline pin plus the pinned label, unless Joey adds `pin` to the fill list |
+| MessageActions, pinned | Outline pushpin, name Pin | Same outline pushpin and the same name Pin; `aria-pressed` and the selected fill (`bg-accent-muted`, as Toggle when on) mark the state, unless Joey adds `pin` to the fill list |
 
 Nothing outside the fill list is filled, whether with `filled`, a `fill-*` class or a `fill` attribute.
 

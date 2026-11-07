@@ -32,7 +32,7 @@
     "notes": [
       "A toolbar named by labels.toolbar (EN `Message actions`, VI `Thao tác tin nhắn`).",
       "Every button is an icon button named by its action and shows the same words in a Tooltip.",
-      "Pin is a toggle button: aria-pressed is true while the message is pinned, and its label is Pinned. The icon stays the outline pushpin.",
+      "Pin is a toggle button with the fixed name Pin: aria-pressed is true while the message is pinned, and the button shows the selected fill. The icon stays the outline pushpin.",
       "The quick reactions are buttons named by the emoji's name, such as EN `thumbs up`. More reactions opens the EmojiPicker and focuses its search.",
       "Only actions with a handler show, so the toolbar never offers something that does nothing."
     ]
@@ -160,7 +160,7 @@
     },
     {
       "title": "Pinned message",
-      "description": "Pin stays pressed, named Pinned, while the message is pinned. The icon stays the outline pushpin.",
+      "description": "Pin stays pressed, with the selected fill, while the message is pinned. The icon stays the outline pushpin.",
       "code": "<MessageActions pinned onReact={addReaction} onReply={replyToMessage} onPinnedChange={setPinned} />"
     },
     {

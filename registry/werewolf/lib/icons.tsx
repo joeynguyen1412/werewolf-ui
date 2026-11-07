@@ -323,6 +323,15 @@ export function IconFileZip(props: IconProps) {
   ), props)
 }
 
+export function IconForward(props: IconProps) {
+  return renderIcon("forward", (
+    <g>
+      <path d="M2.5 12.5 V11 A4 4 0 0 1 6.5 7 H13.25" />
+      <path d="M9.75 3.5 L13.25 7 L9.75 10.5" />
+    </g>
+  ), props)
+}
+
 export function IconGripHorizontal(props: IconProps) {
   return renderIcon("grip-horizontal", (
     <g transform="rotate(90 8 8)">
@@ -648,6 +657,15 @@ export function IconRefresh(props: IconProps) {
     <g>
       <path d="M13.75 8 A5.75 5.75 0 1 1 8 2.25 C9.6 2.25 11.1 2.9 12.25 4 L13.75 5.5" />
       <path d="M13.75 2.25 L13.75 5.5 L10.5 5.5" />
+    </g>
+  ), props)
+}
+
+export function IconReply(props: IconProps) {
+  return renderIcon("reply", (
+    <g>
+      <path d="M13.5 12.5 V11 A4 4 0 0 0 9.5 7 H2.75" />
+      <path d="M6.25 3.5 L2.75 7 L6.25 10.5" />
     </g>
   ), props)
 }

@@ -120,9 +120,9 @@ Docs pages:
 | `IconAlignLeft` | `align-left` | docs |  |
 | `IconAlignRight` | `align-right` | docs |  |
 | `IconApple` | `apple` | registry |  |
-| `IconArrowBackUp` | `undo` | registry |  |
+| `IconArrowBackUp` | `undo`, `reply` | registry | Split by meaning. RichTextEditor undo is `undo`; MessageActions reply and the Composer reply banner are `reply`. |
 | `IconArrowDown` | `arrow-down` | registry |  |
-| `IconArrowForwardUp` | `redo` | registry |  |
+| `IconArrowForwardUp` | `redo`, `forward` | registry | Split by meaning. RichTextEditor redo is `redo`; MessageActions forward and the MessageBubble forwarded mark are `forward`. |
 | `IconArrowLeft` | `arrow-left` | docs |  |
 | `IconArrowRight` | `arrow-right` | docs |  |
 | `IconArrowUp` | `arrow-up` | registry |  |

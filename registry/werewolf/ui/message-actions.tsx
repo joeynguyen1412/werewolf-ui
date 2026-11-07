@@ -2,8 +2,8 @@
 
 import * as React from "react"
 import {
-  IconUndo,
-  IconRedo,
+  IconReply,
+  IconForward,
   IconCheckbox,
   IconSmile,
   IconPushpin,
@@ -28,8 +28,6 @@ export type MessageActionsLabels = {
   forward?: string
   /** A toggle: aria-pressed says whether the message is pinned. Default "Pin". */
   pin?: string
-  /** The name while the message is pinned. Default "Pinned". */
-  pinned?: string
   /** Starts selection mode with this message picked. Default "Select". */
   select?: string
   /** Opens the full emoji picker. Default "More reactions". */
@@ -51,6 +49,8 @@ export const messageActionsRootClassName = cn(
 )
 export const messageActionsPopoverClassName = "w-auto p-sm"
 export const messageActionsQuickClassName = "flex items-center gap-2xs"
+export const messageActionsToggleClassName =
+  "aria-pressed:bg-accent-muted aria-pressed:text-text-on-muted aria-pressed:[&_svg]:text-icon-accent"
 export const messageActionsReactionClassName = cn(
   "inline-flex size-element-md items-center justify-center rounded-element text-xl leading-none select-none",
   "transition-control duration-fast ease-standard hover:overlay-hover active:overlay-pressed motion-safe:active:scale-pressed",
@@ -63,7 +63,6 @@ const DEFAULT_LABELS: Required<Omit<MessageActionsLabels, "emojiPicker">> = {
   reply: "Reply",
   forward: "Forward",
   pin: "Pin",
-  pinned: "Pinned",
   select: "Select",
   moreReactions: "More reactions",
   quickReactions: "Quick reactions",
@@ -135,7 +134,15 @@ function MessageActions({
 
   const action = (label: string, icon: React.ReactNode, onClick: () => void, pressed?: boolean) => (
     <Tooltip content={label}>
-      <Button size="sm" variant="ghost" iconOnly aria-label={label} aria-pressed={pressed} onClick={onClick}>
+      <Button
+        size="sm"
+        variant="ghost"
+        iconOnly
+        aria-label={label}
+        aria-pressed={pressed}
+        className={pressed === undefined ? undefined : messageActionsToggleClassName}
+        onClick={onClick}
+      >
         {icon}
       </Button>
     </Tooltip>
@@ -207,11 +214,11 @@ function MessageActions({
             </PopoverContent>
           </Popover>
         )}
-        {onReply && action(words.reply, <IconUndo size={16} aria-hidden="true" />, onReply)}
-        {onForward && action(words.forward, <IconRedo size={16} aria-hidden="true" />, onForward)}
+        {onReply && action(words.reply, <IconReply size={16} aria-hidden="true" />, onReply)}
+        {onForward && action(words.forward, <IconForward size={16} aria-hidden="true" />, onForward)}
         {onPinnedChange &&
           action(
-            pinned ? words.pinned : words.pin,
+            words.pin,
             <IconPushpin size={16} aria-hidden="true" />,
             () => onPinnedChange(!pinned),
             pinned

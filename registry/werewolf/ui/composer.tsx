@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconUndo, IconStop, IconSend, IconClose } from "@/registry/werewolf/lib/icons"
+import { IconReply, IconStop, IconSend, IconClose } from "@/registry/werewolf/lib/icons"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
@@ -215,7 +215,7 @@ function Composer({
     >
       {replyTo && (
         <div data-slot="composer-reply" className={composerReplyClassName}>
-          <IconUndo size={16} aria-hidden="true" className="shrink-0" />
+          <IconReply size={16} aria-hidden="true" className="shrink-0" />
           <span id={replyId} className="flex min-w-0 flex-1 flex-col">
             <span data-slot="composer-reply-author" className={composerReplyAuthorClassName}>
               <span className="sr-only">{words.replyingTo} </span>
