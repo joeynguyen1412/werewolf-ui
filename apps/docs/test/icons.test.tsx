@@ -21,10 +21,12 @@ describe("icons", () => {
     }
   });
 
-  test("className merges with the icon name", () => {
-    expect(html(<IconPlus className="text-icon-primary" />)).toContain(
-      "icon icon-plus text-icon-primary",
-    );
+  test("className is passed through and the name is data-icon", () => {
+    const out = html(<IconPlus className="text-icon-primary" />);
+    expect(out).toContain('class="text-icon-primary"');
+    expect(out).toContain('data-slot="icon"');
+    expect(out).toContain('data-icon="plus"');
+    expect(out).not.toContain("icon-plus");
   });
 
   test("children render inside the svg", () => {
@@ -43,11 +45,11 @@ describe("icons", () => {
     for (const node of [<IconStar filled />, <IconHeart filled />]) {
       const out = html(node);
       expect(out).toContain('fill="currentColor"');
-      expect(out).toContain("icon-filled");
+      expect(out).toContain("data-filled");
     }
     const open = html(<IconStar />);
     expect(open).toContain('fill="none"');
-    expect(open).not.toContain("icon-filled");
+    expect(open).not.toContain("data-filled");
   });
 
   test("the module renders without a client boundary", () => {

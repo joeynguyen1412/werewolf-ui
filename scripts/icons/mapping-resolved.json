@@ -217,7 +217,7 @@
       "registry": false,
       "docs": true,
       "filled": false,
-      "note": "Poor. No squircle corner. corner-radius is the only radius icon, and the search is weak.",
+      "note": "Closest until IconMCP draws a squircle corner. Requested.",
       "poor": true
     },
     {
@@ -228,7 +228,7 @@
       "registry": false,
       "docs": true,
       "filled": false,
-      "note": "Poor. pill is a capsule, not a corner.",
+      "note": "Closest until IconMCP draws a pill corner. Requested. pill is a capsule.",
       "poor": true
     },
     {
@@ -239,7 +239,7 @@
       "registry": false,
       "docs": true,
       "filled": false,
-      "note": "Poor. square-rounded is one rounded square, not a corner control.",
+      "note": "Closest until IconMCP draws a rounded corner. Requested.",
       "poor": true
     },
     {
@@ -250,7 +250,7 @@
       "registry": false,
       "docs": true,
       "filled": false,
-      "note": "Poor. sharp is a sharpness mark, not a square corner.",
+      "note": "Closest until IconMCP draws a square corner. Requested. sharp is a sharpness mark.",
       "poor": true
     },
     {
@@ -580,8 +580,8 @@
       "registry": true,
       "docs": true,
       "filled": false,
-      "note": "Poor. more-horizontal is three dots and reads faint at 1.25. Options: page-dots, ellipsis-circle.",
-      "poor": true
+      "note": "Joey kept more-horizontal. page-dots and ellipsis-circle were the other options.",
+      "poor": false
     },
     {
       "tabler": "IconDownload",
@@ -630,12 +630,12 @@
     {
       "tabler": "IconEyeOff",
       "kebab": "eye-off",
-      "name": "eye-off",
-      "export": "IconEyeOff",
+      "name": "eye-closed",
+      "export": "IconEyeClosed",
       "registry": true,
       "docs": false,
       "filled": false,
-      "note": "",
+      "note": "eye-off uses a luminance mask. eye-closed is the clean hide icon for the password toggle.",
       "poor": false
     },
     {
@@ -762,12 +762,12 @@
     {
       "tabler": "IconForms",
       "kebab": "forms",
-      "name": "lead-form",
-      "export": "IconLeadForm",
+      "name": "select-box",
+      "export": "IconSelectBox",
       "registry": false,
       "docs": true,
       "filled": false,
-      "note": "Weak. lead-form is the top hit for form. Options: text-input, select-box.",
+      "note": "Joey picked select-box. lead-form and text-input were the other options.",
       "poor": false
     },
     {
@@ -1235,23 +1235,23 @@
     {
       "tabler": "IconPin",
       "kebab": "pin",
-      "name": "pin",
-      "export": "IconPin",
+      "name": "pushpin",
+      "export": "IconPushpin",
       "registry": true,
       "docs": true,
       "filled": false,
-      "note": "",
+      "note": "Push pin. IconMCP pin is a map marker, and this repo has no IconMapPin.",
       "poor": false
     },
     {
       "tabler": "IconPinFilled",
       "kebab": "pin",
-      "name": "pin",
-      "export": "IconPin",
+      "name": "pushpin",
+      "export": "IconPushpin",
       "registry": true,
       "docs": false,
       "filled": true,
-      "note": "Outline pin, plus the pinned label. pin is two shapes, so it cannot join the fill list.",
+      "note": "Same outline as pushpin. IconMCP pin is a map marker. No IconMapPin in this repo, so pin is not generated.",
       "poor": false
     },
     {
@@ -1367,13 +1367,13 @@
     {
       "tabler": "IconSelector",
       "kebab": "selector",
-      "name": "chevron-up-down",
-      "export": "IconChevronUpDown",
+      "name": "chevrons-up-down",
+      "export": "IconChevronsUpDown",
       "registry": true,
       "docs": false,
       "filled": false,
-      "note": "Poor. chevron-up-down has a middle bar. Options: chevrons-up-down, caret-up-down.",
-      "poor": true
+      "note": "Joey picked chevrons-up-down. chevron-up-down has a middle bar. caret-up-down was the other option.",
+      "poor": false
     },
     {
       "tabler": "IconSend",
@@ -1543,12 +1543,12 @@
     {
       "tabler": "IconTruck",
       "kebab": "truck",
-      "name": "truck",
-      "export": "IconTruck",
+      "name": "delivery-van",
+      "export": "IconDeliveryVan",
       "registry": false,
       "docs": true,
       "filled": false,
-      "note": "",
+      "note": "truck uses a luminance mask. delivery-van is the clean delivery vehicle.",
       "poor": false
     },
     {

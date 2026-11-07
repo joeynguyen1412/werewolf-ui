@@ -11,11 +11,8 @@ import type { FillableIconProps, IconProps } from "@/registry/werewolf/lib/icons
 
 export * from "@/registry/werewolf/lib/icons"
 
-function renderIcon(name: string, drawing: ReactNode, props: IconProps, filled = false) {
+function renderIcon(icon: string, drawing: ReactNode, props: IconProps, filled = false) {
   const { size = 16, className, children, ...rest } = props
-  const classes = ["icon", `icon-${name}`]
-  if (filled) classes.push("icon-filled")
-  if (className) classes.push(className)
   return (
     <svg
       {...rest}
@@ -27,7 +24,10 @@ function renderIcon(name: string, drawing: ReactNode, props: IconProps, filled =
       strokeWidth={1.25 * 16 / size}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={classes.join(" ")}
+      data-slot="icon"
+      data-icon={icon}
+      data-filled={filled ? "" : undefined}
+      className={className}
     >
       {drawing}
       {children}
@@ -202,6 +202,19 @@ export function IconCreditCard(props: IconProps) {
       <rect x="1.75" y="3.25" width="12.5" height="9.5" rx="2" />
       <line x1="1.75" y1="6.5" x2="14.25" y2="6.5" />
       <line x1="4" y1="10" x2="6.5" y2="10" />
+    </g>
+  ), props)
+}
+
+export function IconDeliveryVan(props: IconProps) {
+  return renderIcon("delivery-van", (
+    <g>
+      <path d="M3.25 11.5 L2.5 11.5 C2.086 11.5 1.75 11.164 1.75 10.75 L1.75 4.5 C1.75 3.948 2.198 3.5 2.75 3.5 L9.42 3.5 C9.779 3.5 10.11 3.692 10.288 4.004 L11.81 6.668 C11.933 6.882 12.129 7.043 12.362 7.121 L13.566 7.522 C13.975 7.658 14.25 8.04 14.25 8.471 L14.25 10.75 C14.25 11.164 13.914 11.5 13.5 11.5 L12.75 11.5" />
+      <path d="M9.5 3.5 L9.5 6.2 C9.5 6.642 9.858 7 10.3 7 L12 7" />
+      <rect x="4" y="5.5" width="3" height="2.5" rx="0.6" />
+      <line x1="6.25" y1="11.5" x2="9.75" y2="11.5" />
+      <circle cx="4.75" cy="11.5" r="1.5" />
+      <circle cx="11.25" cy="11.5" r="1.5" />
     </g>
   ), props)
 }
@@ -387,17 +400,6 @@ export function IconLayoutTemplate(props: IconProps) {
       <line x1="2.25" y1="6.25" x2="13.75" y2="6.25" />
       <line x1="8.5" y1="6.25" x2="8.5" y2="13.25" />
       <line x1="8.5" y1="9.75" x2="13.75" y2="9.75" />
-    </g>
-  ), props)
-}
-
-export function IconLeadForm(props: IconProps) {
-  return renderIcon("lead-form", (
-    <g>
-      <rect x="2.25" y="2" width="11.5" height="4.5" rx="2" />
-      <line x1="4.5" y1="4.25" x2="8.5" y2="4.25" />
-      <rect x="2.25" y="9.5" width="11.5" height="4.5" rx="2" />
-      <line x1="4.5" y1="11.75" x2="10" y2="11.75" />
     </g>
   ), props)
 }
@@ -594,6 +596,16 @@ export function IconSave(props: IconProps) {
       <path d="M4.25 2.25 L10.75 2.25 L13.75 5.25 L13.75 11.75 C13.75 12.855 12.855 13.75 11.75 13.75 L4.25 13.75 C3.145 13.75 2.25 12.855 2.25 11.75 L2.25 4.25 C2.25 3.145 3.145 2.25 4.25 2.25 Z" />
       <path d="M4.75 13.75 L4.75 10.3 C4.75 9.858 5.108 9.5 5.55 9.5 L10.45 9.5 C10.892 9.5 11.25 9.858 11.25 10.3 L11.25 13.75" />
       <path d="M5 2.25 L5 4.45 C5 4.892 5.358 5.25 5.8 5.25 L8.95 5.25 C9.392 5.25 9.75 4.892 9.75 4.45 L9.75 2.25" />
+    </g>
+  ), props)
+}
+
+export function IconSelectBox(props: IconProps) {
+  return renderIcon("select-box", (
+    <g>
+      <rect x="1.75" y="3.75" width="12.5" height="8.5" rx="2" />
+      <line x1="4.5" y1="8" x2="6.5" y2="8" />
+      <path d="M8.75 7.25 L10.25 8.75 L11.75 7.25" />
     </g>
   ), props)
 }

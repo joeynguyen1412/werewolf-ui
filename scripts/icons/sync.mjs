@@ -58,11 +58,8 @@ export type FillableIconProps = IconProps & {
 
 export type IconComponent = (props: IconProps) => React.JSX.Element
 
-function renderIcon(name: string, drawing: ReactNode, props: IconProps, filled = false) {
+function renderIcon(icon: string, drawing: ReactNode, props: IconProps, filled = false) {
   const { size = 16, className, children, ...rest } = props
-  const classes = ["icon", \`icon-\${name}\`]
-  if (filled) classes.push("icon-filled")
-  if (className) classes.push(className)
   return (
     <svg
       {...rest}
@@ -74,7 +71,10 @@ function renderIcon(name: string, drawing: ReactNode, props: IconProps, filled =
       strokeWidth={1.25 * 16 / size}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={classes.join(" ")}
+      data-slot="icon"
+      data-icon={icon}
+      data-filled={filled ? "" : undefined}
+      className={className}
     >
       {drawing}
       {children}
@@ -96,11 +96,8 @@ import type { FillableIconProps, IconProps } from "@/registry/werewolf/lib/icons
 
 export * from "@/registry/werewolf/lib/icons"
 
-function renderIcon(name: string, drawing: ReactNode, props: IconProps, filled = false) {
+function renderIcon(icon: string, drawing: ReactNode, props: IconProps, filled = false) {
   const { size = 16, className, children, ...rest } = props
-  const classes = ["icon", \`icon-\${name}\`]
-  if (filled) classes.push("icon-filled")
-  if (className) classes.push(className)
   return (
     <svg
       {...rest}
@@ -112,7 +109,10 @@ function renderIcon(name: string, drawing: ReactNode, props: IconProps, filled =
       strokeWidth={1.25 * 16 / size}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={classes.join(" ")}
+      data-slot="icon"
+      data-icon={icon}
+      data-filled={filled ? "" : undefined}
+      className={className}
     >
       {drawing}
       {children}

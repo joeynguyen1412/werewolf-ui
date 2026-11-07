@@ -52,8 +52,8 @@
     "name": "chevron-up"
   },
   {
-    "export": "IconChevronUpDown",
-    "name": "chevron-up-down"
+    "export": "IconChevronsUpDown",
+    "name": "chevrons-up-down"
   },
   {
     "export": "IconCircleCheck",
@@ -90,6 +90,10 @@
   {
     "export": "IconEye",
     "name": "eye"
+  },
+  {
+    "export": "IconEyeClosed",
+    "name": "eye-closed"
   },
   {
     "export": "IconFile",
@@ -197,16 +201,16 @@
     "name": "paw"
   },
   {
-    "export": "IconPin",
-    "name": "pin"
-  },
-  {
     "export": "IconPlane",
     "name": "plane"
   },
   {
     "export": "IconPlus",
     "name": "plus"
+  },
+  {
+    "export": "IconPushpin",
+    "name": "pushpin"
   },
   {
     "export": "IconQuote",

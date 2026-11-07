@@ -68,6 +68,10 @@
     "name": "credit-card"
   },
   {
+    "export": "IconDeliveryVan",
+    "name": "delivery-van"
+  },
+  {
     "export": "IconDesktopComputer",
     "name": "desktop-computer"
   },
@@ -138,10 +142,6 @@
   {
     "export": "IconLayoutTemplate",
     "name": "layout-template"
-  },
-  {
-    "export": "IconLeadForm",
-    "name": "lead-form"
   },
   {
     "export": "IconLineChart",
@@ -222,6 +222,10 @@
   {
     "export": "IconSave",
     "name": "save"
+  },
+  {
+    "export": "IconSelectBox",
+    "name": "select-box"
   },
   {
     "export": "IconSettings",

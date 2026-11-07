@@ -46,12 +46,12 @@ type IconProps = Omit<SVGProps<SVGSVGElement>, "stroke" | "strokeWidth" | "fill"
 type FillableIconProps = IconProps & { filled?: boolean }
 ```
 
-- Fillable icons (manifest `"fillable": true`) use `FillableIconProps`; every other icon uses `IconProps`, so `filled` on a non-fillable icon is a type error. `filled` sets `fill="currentColor"` on the `<svg>`, so the closed shape fills with the same color as its line, and adds the class `icon-filled`. The stroke stays, so filled and outline have the same size and edge.
+- Fillable icons (manifest `"fillable": true`) use `FillableIconProps`; every other icon uses `IconProps`, so `filled` on a non-fillable icon is a type error. `filled` sets `fill="currentColor"` on the `<svg>`, so the closed shape fills with the same color as its line, and sets `data-filled`. The stroke stays, so filled and outline have the same size and edge.
 - `size` defaults to 16. Width and height are `size`. The viewBox stays `0 0 16 16`.
 - `fill="none"`, `stroke="currentColor"`. `strokeWidth` is `1.25 * 16 / size`, so the line is 1.25px on screen at 12, 16 and 20px. Callers cannot pass `stroke` or `strokeWidth` (the type omits them).
 - `children` render after the drawing, inside the `<svg>`, so Rating can keep passing its gradient `<defs>`.
 - Color comes only from the `text-icon-*` class on the icon or its parent, as today.
-- The `class` is `icon icon-<name>` plus the caller's `className`. Tests assert `icon-<name>` instead of `tabler-icon-<name>`.
+- The `<svg>` sets `data-slot="icon"` and `data-icon="<name>"`. `className` is the caller's class string, unchanged. Tests assert `data-icon` instead of `tabler-icon-*`.
 - No hooks and no `"use client"`, so icons work in Server Components, as the Tabler imports do today.
 - Export the type `IconComponent` for props that take an icon. It replaces `TablerIcon`.
 
@@ -200,9 +200,9 @@ IconMCP is MIT, so its copyright notice must ship with the drawings. Put the not
 
 - `icons:check` in `npm test`: no file imports `@tabler/icons-react`, no `Filled` export, every manifest entry exported, no fill on a non-fillable icon.
 - Unit tests for the generator: validation rejects a disallowed element, a hex color, a wrong viewBox, and a `fillable` entry that is not one closed shape; a network failure keeps the old drawing; JSX conversion of hyphenated attributes.
-- The icon component: `strokeWidth` at 12, 16 and 20; `className` merge; `children` render inside the svg; `filled` sets `fill="currentColor"` and `icon-filled` on star and heart; a type test that `filled` on `IconPlus` does not compile; renders in a Server Component test.
+- The icon component: `strokeWidth` at 12, 16 and 20; `className` passed through unchanged; `children` render inside the svg; `data-slot="icon"` and `data-icon` set the name; `filled` sets `fill="currentColor"` and `data-filled` on star and heart; a type test that `filled` on `IconPlus` does not compile; renders in a Server Component test.
 - Rating: full, half and empty stars still render with the right fill. Checklist and MessageActions: the completed and pinned states still differ visibly and in their accessible names.
-- Update the existing tests that assert `tabler-icon-*` classes or import Tabler icons.
+- Update the existing tests that assert `tabler-icon-*` classes or import Tabler icons. Step 2 asserts `data-icon` instead.
 - Every registry item that imports from `lib/icons` lists `icons` in `registryDependencies` (extend the registry test).
 - Before the PR: `npm run build:cli`, `npm test` with the pass count, `npm run typecheck -w @werewolf-ui/docs`, `node packages/cli/scripts/pro-guard.mjs`, render check on the component pages, and `rg -n "\x{2014}"` on changed docs.
 

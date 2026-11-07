@@ -68,17 +68,17 @@ async function optionCell(tablerName, iconName) {
 }
 
 const sections = [
-  ["circle-dot", [["IconCircleDot", "radio-button"], ["IconCircleDot", "radio-button-checked"], ["IconCircleDot", "arrow-right-circle-dot"]]],
-  ["timeline", [["IconTimeline", "timeline"], ["IconTimeline", "line-chart"], ["IconTimeline", "strategy-timeline"]]],
-  ["dots", [["IconDots", "more-horizontal"], ["IconDots", "page-dots"], ["IconDots", "ellipsis-circle"]]],
-  ["selector", [["IconSelector", "chevron-up-down"], ["IconSelector", "chevrons-up-down"], ["IconSelector", "caret-up-down"]]],
-  ["Checklist", [["IconCircleDashed", "circle-dashed"], ["IconCircleCheck", "circle-check"], ["IconCheck", "check"]]],
-  ["MessageActions pin", [["IconPin", "pin"], ["IconPin", "pushpin"], ["IconPin", "message-pin"]]],
-  ["corner square", [["IconBorderCornerSquare", "sharp"], ["IconBorderCornerSquare", "corner-up-right"]]],
-  ["corner rounded", [["IconBorderCornerRounded", "square-rounded"], ["IconBorderCornerRounded", "corner-radius"]]],
-  ["corner ios", [["IconBorderCornerIos", "corner-radius"], ["IconBorderCornerIos", "square-rounded"]]],
-  ["corner pill", [["IconBorderCornerPill", "pill"], ["IconBorderCornerPill", "corner-radius"]]],
-  ["forms", [["IconForms", "lead-form"], ["IconForms", "text-input"], ["IconForms", "select-box"]]],
+  ["circle-dot, picked radio-button-checked", [["IconCircleDot", "radio-button-checked"], ["IconCircleDot", "radio-button"], ["IconCircleDot", "arrow-right-circle-dot"]]],
+  ["timeline, picked line-chart", [["IconTimeline", "line-chart"], ["IconTimeline", "timeline"], ["IconTimeline", "strategy-timeline"]]],
+  ["dots, kept more-horizontal", [["IconDots", "more-horizontal"], ["IconDots", "page-dots"], ["IconDots", "ellipsis-circle"]]],
+  ["selector, picked chevrons-up-down", [["IconSelector", "chevrons-up-down"], ["IconSelector", "chevron-up-down"], ["IconSelector", "caret-up-down"]]],
+  ["Checklist, completed is circle-check", [["IconCircleDashed", "circle-dashed"], ["IconCircleCheck", "circle-check"], ["IconCheck", "check"]]],
+  ["MessageActions, picked pushpin", [["IconPin", "pushpin"], ["IconPin", "pin"], ["IconPin", "message-pin"]]],
+  ["corner square, closest until requested", [["IconBorderCornerSquare", "sharp"], ["IconBorderCornerSquare", "corner-up-right"]]],
+  ["corner rounded, closest until requested", [["IconBorderCornerRounded", "square-rounded"], ["IconBorderCornerRounded", "corner-radius"]]],
+  ["corner squircle, closest until requested", [["IconBorderCornerIos", "corner-radius"], ["IconBorderCornerIos", "square-rounded"]]],
+  ["corner pill, closest until requested", [["IconBorderCornerPill", "pill"], ["IconBorderCornerPill", "corner-radius"]]],
+  ["forms, picked select-box", [["IconForms", "select-box"], ["IconForms", "lead-form"], ["IconForms", "text-input"]]],
 ]
 
 const outline = resolved.mapped.filter((row) => !row.filled)

@@ -17,11 +17,8 @@ export type FillableIconProps = IconProps & {
 
 export type IconComponent = (props: IconProps) => React.JSX.Element
 
-function renderIcon(name: string, drawing: ReactNode, props: IconProps, filled = false) {
+function renderIcon(icon: string, drawing: ReactNode, props: IconProps, filled = false) {
   const { size = 16, className, children, ...rest } = props
-  const classes = ["icon", `icon-${name}`]
-  if (filled) classes.push("icon-filled")
-  if (className) classes.push(className)
   return (
     <svg
       {...rest}
@@ -33,7 +30,10 @@ function renderIcon(name: string, drawing: ReactNode, props: IconProps, filled =
       strokeWidth={1.25 * 16 / size}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={classes.join(" ")}
+      data-slot="icon"
+      data-icon={icon}
+      data-filled={filled ? "" : undefined}
+      className={className}
     >
       {drawing}
       {children}
@@ -156,12 +156,11 @@ export function IconChevronUp(props: IconProps) {
   ), props)
 }
 
-export function IconChevronUpDown(props: IconProps) {
-  return renderIcon("chevron-up-down", (
+export function IconChevronsUpDown(props: IconProps) {
+  return renderIcon("chevrons-up-down", (
     <g>
-      <path d="M5 5.5 L8 2.5 L11 5.5" />
-      <line x1="3.5" y1="8" x2="12.5" y2="8" />
-      <path d="M5 10.5 L8 13.5 L11 10.5" />
+      <path d="M4.75 6 L8 2.75 L11.25 6" />
+      <path d="M4.75 10 L8 13.25 L11.25 10" />
     </g>
   ), props)
 }
@@ -254,6 +253,18 @@ export function IconEye(props: IconProps) {
     <g>
       <path d="M2 8 C3.4 5.2 5.6 3.75 8 3.75 C10.4 3.75 12.6 5.2 14 8 C12.6 10.8 10.4 12.25 8 12.25 C5.6 12.25 3.4 10.8 2 8 Z" />
       <circle cx="8" cy="8" r="2.25" />
+    </g>
+  ), props)
+}
+
+export function IconEyeClosed(props: IconProps) {
+  return renderIcon("eye-closed", (
+    <g>
+      <path d="M2 6.5 C3.75 8.85 5.75 10 8 10 C10.25 10 12.25 8.85 14 6.5" />
+      <line x1="3.9" y1="8.6" x2="2.75" y2="10.25" />
+      <line x1="6.25" y1="9.7" x2="5.75" y2="11.75" />
+      <line x1="9.75" y1="9.7" x2="10.25" y2="11.75" />
+      <line x1="12.1" y1="8.6" x2="13.25" y2="10.25" />
     </g>
   ), props)
 }
@@ -544,15 +555,6 @@ export function IconPaw(props: IconProps) {
   ), props)
 }
 
-export function IconPin(props: IconProps) {
-  return renderIcon("pin", (
-    <g>
-      <path d="M8 14 C8 14 3.25 10 3.25 6.75 A4.75 4.75 0 0 1 12.75 6.75 C12.75 10 8 14 8 14 Z" />
-      <circle cx="8" cy="6.75" r="1.75" />
-    </g>
-  ), props)
-}
-
 export function IconPlane(props: IconProps) {
   return renderIcon("plane", (
     <g>
@@ -566,6 +568,15 @@ export function IconPlus(props: IconProps) {
     <g>
       <line x1="8" y1="2.75" x2="8" y2="13.25" />
       <line x1="2.75" y1="8" x2="13.25" y2="8" />
+    </g>
+  ), props)
+}
+
+export function IconPushpin(props: IconProps) {
+  return renderIcon("pushpin", (
+    <g>
+      <path d="M5.726 2.25 L10.274 2.25 C10.661 2.25 10.873 2.702 10.625 3 L10 3.75 L10 6.96 C10 7.148 10.066 7.329 10.185 7.473 L11.407 8.938 C11.841 9.459 11.47 10.25 10.792 10.25 L5.208 10.25 C4.53 10.25 4.159 9.459 4.593 8.938 L5.815 7.473 C5.934 7.329 6 7.148 6 6.96 L6 3.75 L5.375 3 C5.127 2.702 5.339 2.25 5.726 2.25 Z" />
+      <line x1="8" y1="10.25" x2="8" y2="14.25" />
     </g>
   ), props)
 }
