@@ -3,7 +3,7 @@ import * as React from "react"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
-import { IconHome } from "@/lib/icons"
+import { IconHome } from "@tabler/icons-react"
 import {
   Sidebar, SidebarBrand, SidebarContent, SidebarGroup, SidebarHeader,
   SidebarItem, SidebarProvider, SidebarSection,

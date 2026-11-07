@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { IconClose } from "@/registry/werewolf/lib/icons"
+import { IconX } from "@tabler/icons-react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -112,7 +112,7 @@ function SheetContent({ className, children, side = "right", size = "md", showCl
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="sheet-close-button" className={dialogCloseClassName}>
-            <IconClose size={16} />
+            <IconX size={16} />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}

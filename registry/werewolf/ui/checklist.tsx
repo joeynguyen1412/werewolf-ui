@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconCircleCheck, IconCircleDashed } from "@/registry/werewolf/lib/icons"
+import { IconCircleCheckFilled, IconCircleDashed } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
@@ -17,7 +17,9 @@ export type ChecklistItem = {
 }
 
 export type ChecklistLabels = {
+  /** Read by screen readers after a finished task in a read-only checklist. Default "done". */
   done?: string
+  /** Read by screen readers after an open task in a read-only checklist. Default "not done". */
   notDone?: string
 }
 
@@ -101,7 +103,7 @@ function Checklist({
   const Heading = `h${headingLevel}` as const
 
   const toggle = (id: string, checked: boolean) => {
-    // The value follows the item order, because it must read the same whatever order the tasks were ticked in.
+    // Keep the order of the items, so the value reads the same whatever order the tasks were ticked in.
     const next = items.map((item) => item.id).filter((itemId) => (itemId === id ? checked : doneSet.has(itemId)))
     setDone(next)
   }
@@ -138,7 +140,7 @@ function Checklist({
                 >
                   {readOnly ? (
                     completed ? (
-                      <IconCircleCheck size={16} aria-hidden="true" />
+                      <IconCircleCheckFilled size={16} aria-hidden="true" />
                     ) : (
                       <IconCircleDashed size={16} aria-hidden="true" />
                     )

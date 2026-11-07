@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { usePathname, useRouter } from "next/navigation"
-import { IconGlobe } from "@/lib/icons"
+import { IconWorld } from "@tabler/icons-react"
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
 import type { Dictionary } from "@/lib/dictionaries"
@@ -33,7 +33,7 @@ export function LanguageSwitch({ lang, dict }: { lang: Lang; dict: Dictionary["h
         router.push(localePath(next, parsePathname(pathname).path))
       }}
     >
-      <SelectTrigger size="md" aria-label={dict.language} leadingIcon={<IconGlobe size={16} />} className="w-auto">
+      <SelectTrigger size="md" aria-label={dict.language} leadingIcon={<IconWorld size={16} />} className="w-auto">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

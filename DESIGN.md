@@ -30,7 +30,7 @@ Minimal and modern.
 - **No or minimal shadows.** Shadows are only for floating layers (menus, popovers, dialogs). Cards on the page use a border.
 - **Small radius by default** (`radius-element` 8px). Pill is an opt-in preset, not the default look.
 - **Type:** Geist for UI text and Kbd shortcut hints, JetBrains Mono for code, technical labels and numbers in tables. The docs homepage titles alone use Zalando Sans Expanded as a display face (2026-10-22, docs site only, not a token; see 10). Both are SIL OFL 1.1. Kbd uses compact 12px UI text, 16px (`sm`) or 20px (`md`) height and minimum width, horizontal `spacing-xs` padding and no block padding. These static hints use the numeric size scale, like Badge, rather than control heights.
-- **Icons:** IconMCP outline icons (MIT) in the docs and registry, shipped as the `icons` registry item. The system does not depend on any one icon set: consumers can use any icon set or icon font.
+- **Icons:** Tabler Icons (MIT) in the docs and registry. The system does not depend on any one icon set: consumers can use any icon set or icon font.
 - **4px grid** for sizes and spacing.
 
 ## 3. Theming with the seed
@@ -506,15 +506,16 @@ In Tailwind, `h-element-*`, `w-element-*` and `size-element-*` read these tokens
 
 Not valid: no `-xs` element size (`sm` is the smallest control), no `h-sm`, `w-sm` or `h-md` shorthand. Use these classes.
 
-### 9.1 Icons
+### 9.1 Icon size and variant
 
-The docs and registry use IconMCP icons (MIT) in their outline style only, generated into the `icons` registry item (`@/lib/icons` in a project). The system has no icon dependency: any icon set or icon font works, because components take any SVG-capable React node.
+The docs and registry use Tabler Icons (MIT), but the system has no icon dependency: any icon set or icon font works, because components take any SVG-capable React node. Tabler ships outline and filled variants; mixing looks unfinished, so only two are allowed.
 
-One variant: outline. There are no solid icons and no `*Filled` names. A selected or on state is shown by the element around the icon (the active nav item's background, a pressed button's fill) on the same outline icon.
+| Variant | Use for |
+| --- | --- |
+| outline | Default for every icon |
+| `*Filled` (e.g. `IconHomeFilled`) | Selected or on state only: active nav item, toggled icon button, filled star or bookmark. The off state uses the outline icon of the same shape |
 
-The fill list is the one exception: icons whose filled shape is the state itself. Today it is `star` (rated, favorited) and `heart` (liked, saved). They take a `filled` prop that fills their own outline drawing with the icon color: `<IconStar filled />`. The off state is the same icon without `filled`. No other icon is filled, by prop, class or attribute. Adding an icon to the list is a design decision, and it must be one closed shape.
-
-Stroke is 1.25px at every size. The icon component sets it from `size`; never pass `stroke` or `strokeWidth`, and never scale an icon with CSS.
+Do not change the `stroke` width; pick a different icon instead.
 
 | Where | Icon size |
 | --- | --- |
@@ -522,7 +523,7 @@ Stroke is 1.25px at every size. The icon component sets it from `size`; never pa
 | Inputs, selects, `sm`, `md` and `lg` controls, menu items | 16px |
 | `xl` controls (inputs and selects too), navigation (sidebar, tab bar) | 20px |
 
-Always pass `size` on every icon. Import the `Icon`-prefixed names (`IconHome`) from `@/lib/icons`; they work in both Server and client components. An icon the file does not have is added to the manifest (`registry/werewolf/lib/icons.json`) and generated with `npm run icons:sync`, never drawn by hand. Color comes from `color-icon-*` (or `color-text-<hue>` for hue icons, `color-icon-on-*` on solids). Any other size (empty states, illustrations) needs a design decision and must be a multiple of 4px.
+Always pass `size` on every icon; do not rely on the default width and height, which follow the font size. Import the `Icon`-prefixed names (`IconHome`) from `@tabler/icons-react`, which works in both Server and client components. Color comes from `color-icon-*` (or `color-text-<hue>` for hue icons, `color-icon-on-*` on solids). Any other size (empty states, illustrations) needs a design decision and must be a multiple of 4px.
 
 ### 9.3 Panel widths
 
@@ -841,7 +842,7 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 20 | Glass only on floating layers, two at most | `material-thin` (bars), `material-thick` (sheets, popovers, dialogs, menus), `material-refract` (fixed-size elements only), `material-clear` (showcase glass over Werewolf colors, primary text only). At most 2 glass layers on a screen; never on the page, cards, list rows or inside long scrolling lists; reduced motion gets no animated highlight (7.2) |
 | 21 | Every state change a component makes is visible in motion | New components are not done without it. Hover, press and focus change color properties over `duration-fast ease-standard`; arrivals (dialogs, sheets, popovers, menus, tooltips, expanding rows) animate in with `ease-enter`, `duration-medium` (dialogs and sheets `duration-slow`), and leave with `data-[state=closed]:animate-exit-*` (`ease-exit`, one step faster); slides behind `motion-safe:` (11). Anchored layers grow from their trigger's side. Nothing animates on an action repeated from the keyboard many times a day. Static containers are exempt; delegated interactive children must carry motion |
 | 22 | App content sits in one inset panel | `<Sidebar inset>` on the sunken canvas beside `<SidebarInset>`, a page-filled panel (9.4). SidebarInset owns the page padding (`p-2xl`, `p-lg` below md): never pad the content again or wrap the page in a Card. Sections inside are `gap-2xl`; related metrics share one bordered frame divided by `border-s` / `border-t` |
-| 23 | Icons come from one set, logos are real or plain text | One icon set (IconMCP outline, from `@/lib/icons`), `size` on every icon, the stroke the component sets, color from `text-icon-*`; a selected state comes from the element around it, and only the fill list (star, heart) takes `filled` (9.1). No hand-drawn inline SVG icons. Other products' marks come from `Logo`; a product with no mark is its name in plain text, never a letter in a colored square |
+| 23 | Icons come from one set, logos are real or plain text | One icon set at its default stroke, `size` on every icon, color from `text-icon-*`, filled only for a selected or on state (9.1). No hand-drawn inline SVG icons. Other products' marks come from `Logo`; a product with no mark is its name in plain text, never a letter in a colored square |
 | 24 | Don't ring the thing you want noticed | A ring is focus (`focus-ring`) or a picked tile (`ring-accent`), never emphasis. Lift a featured card by position, its own surface, a `Badge` or its primary Button |
 | 25 | AI features show what the AI does | No sparkle, wand or star decoration, no purple or gradient as the AI color: the accent stays the product's. Show the request, a typing indicator, the answer arriving in place, then sources |
 | 26 | Edges line up or sit a gap apart | No edges 1 to 3px apart: align them exactly or part them by at least `spacing-sm`. Dots, badges and rings sit inside their parent's padding |

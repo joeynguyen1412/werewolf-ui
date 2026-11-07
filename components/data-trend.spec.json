@@ -178,7 +178,7 @@
     {
       "title": "Revenue",
       "description": "Sample data. An optional metric icon appears before the label.",
-      "code": "<DataTrend label=\"Revenue\" value=\"$24,800\" leadingIcon={<IconLineChart size={16} />} trend=\"up\" change=\"12.5%\" comparison=\"vs. previous month\" />"
+      "code": "<DataTrend label=\"Revenue\" value=\"$24,800\" leadingIcon={<IconChartLine size={16} />} trend=\"up\" change=\"12.5%\" comparison=\"vs. previous month\" />"
     },
     {
       "title": "Directions",
@@ -203,7 +203,7 @@
     {
       "title": "Inside a card",
       "description": "Sample data. Card owns padding, surface and border.",
-      "code": "<Card className=\"w-full max-w-sm\">\n  <CardContent>\n    <DataTrend label=\"Revenue\" value=\"$24,800\" leadingIcon={<IconLineChart size={16} />} trend=\"up\" change=\"12.5%\" comparison=\"vs. previous month\" />\n  </CardContent>\n</Card>"
+      "code": "<Card className=\"w-full max-w-sm\">\n  <CardContent>\n    <DataTrend label=\"Revenue\" value=\"$24,800\" leadingIcon={<IconChartLine size={16} />} trend=\"up\" change=\"12.5%\" comparison=\"vs. previous month\" />\n  </CardContent>\n</Card>"
     },
     {
       "title": "Inside a table",

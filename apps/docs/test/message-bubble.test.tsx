@@ -81,15 +81,15 @@ describe("MessageBubble", () => {
 
   test("every status has its icon and words: sending, sent, delivered, seen, not sent", () => {
     const words: Record<string, [string, string]> = {
-      sending: ["clock", "Sending"],
-      sent: ["check", "Sent"],
-      delivered: ["message-read", "Delivered"],
-      read: ["message-read", "Seen"],
-      failed: ["alert-circle", "Not sent"],
+      sending: ["tabler-icon-clock", "Sending"],
+      sent: ["tabler-icon-check", "Sent"],
+      delivered: ["tabler-icon-checks", "Delivered"],
+      read: ["tabler-icon-checks", "Seen"],
+      failed: ["tabler-icon-alert-circle", "Not sent"],
     }
     for (const [status, [icon, text]] of Object.entries(words)) {
       const out = slot(dom(<MessageBubble side="end" status={status as "sent"}>Hi</MessageBubble>), "message-bubble-status")!
-      expect(out.querySelector("svg")?.getAttribute("data-icon"), status).toBe(icon)
+      expect(out.querySelector("svg")?.getAttribute("class"), status).toContain(icon)
       expect(out.textContent, status).toBe(text)
     }
   })

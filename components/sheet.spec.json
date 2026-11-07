@@ -20,7 +20,7 @@
     "notes": [
       "A modal dialog: it traps focus, hides the rest of the page from assistive tech and closes on Escape or a scrim press.",
       "Always provide a SheetTitle (visible or sr-only), so the sheet has a name.",
-      "The corner close is a button with a visually hidden Close label and IconClose. With showCloseButton={false}, the footer must have a Cancel or Close.",
+      "The corner close is a button with a visually hidden Close label and a Tabler X. With showCloseButton={false}, the footer must have a Cancel or Close.",
       "It slides in only when the user allows motion; under prefers-reduced-motion it fades in. On close it slides back out to the same edge, faster (duration-medium, ease-exit), or fades out.",
       "Do not open a sheet from a sheet.",
       "Bottom sheets pad their bottom by env(safe-area-inset-bottom), which needs viewport-fit=cover in the viewport meta and falls back to 0px. Swipe to dismiss is an extra path; keyboard and screen reader users close with Escape or the close button."
@@ -35,7 +35,7 @@
     "description": "Optional supporting text: 14px secondary.",
     "footer": "Actions at the end of the panel, however short the content is.",
     "close": "Icon button in the corner that closes the sheet, the same as Dialog's.",
-    "icon": "IconClose in the close button, 16px.",
+    "icon": "Tabler X in the close button, 16px.",
     "hitArea": "Transparent ::before on the close button, never smaller than size-target-min."
   },
   "props": {

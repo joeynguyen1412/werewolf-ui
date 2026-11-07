@@ -68,11 +68,11 @@
     },
     "leadingIcon": {
       "type": "node",
-      "description": "Decorative icon before the text, such as a magnifying glass in a search field. Pass size and: 16 in sm, md and lg, 20 in xl."
+      "description": "Decorative Tabler icon before the text, such as a magnifying glass in a search field. Pass size and: 16 in sm, md and lg, 20 in xl."
     },
     "trailingIcon": {
       "type": "node",
-      "description": "Decorative icon after the text, such as a lock on a readonly value. Same size rule as leadingIcon. Not for buttons: use clearable, showPasswordToggle or an InputGroupButton."
+      "description": "Decorative Tabler icon after the text, such as a lock on a readonly value. Same size rule as leadingIcon. Not for buttons: use clearable, showPasswordToggle or an InputGroupButton."
     },
     "leadingText": {
       "type": "node",

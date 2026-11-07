@@ -44,7 +44,7 @@ describe("DataTrend", () => {
       expect(row?.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
       expect(row?.querySelector("svg")?.getAttribute("width")).toBe("16")
       const icon = { up: "arrow-up", down: "arrow-down", flat: "minus" }[trend]
-      expect(row?.querySelector("svg")?.getAttribute("data-icon")).toBe(icon)
+      expect(row?.querySelector("svg")?.classList.contains(`tabler-icon-${icon}`)).toBe(true)
       expect(row?.textContent).toContain({ up: "Increased by", down: "Decreased by", flat: "No change" }[trend])
     })
   }
@@ -133,7 +133,7 @@ describe("DataTrend documentation contract", () => {
       const code = previewCode(tree)
       const out = renderToStaticMarkup(<>{renderJsx(parseJsx(code.slice(code.indexOf("<"))), { components: scopeComponents })}</>)
       expect(code).toContain("import { DataTrend }")
-      expect(code).toContain("IconLineChart")
+      expect(code).toContain("IconChartLine")
       expect(code).not.toMatch(/\btone=/)
       expect(out).toContain(`data-tone="${expectedTones[trend]}"`)
       expect(out).toContain(`data-trend="${trend}"`)

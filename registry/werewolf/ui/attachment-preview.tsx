@@ -3,14 +3,14 @@ import * as React from "react"
 import {
   IconFile,
   IconFileText,
-  IconFilePdf,
+  IconFileTypePdf,
   IconFileZip,
   IconMusic,
-  IconImage,
+  IconPhoto,
   IconVideo,
-  IconClose,
-  type IconComponent,
-} from "@/registry/werewolf/lib/icons"
+  IconX,
+  type TablerIcon,
+} from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
@@ -47,13 +47,13 @@ export const attachmentPreviewLinkClassName =
 
 const DEFAULT_LABELS: Required<AttachmentPreviewLabels> = { remove: "Remove {name}", uploading: "Uploading {name}" }
 
-function iconFor(type: string | undefined, name: string): IconComponent {
+function iconFor(type: string | undefined, name: string): TablerIcon {
   const mime = (type ?? "").toLowerCase()
   const extension = name.toLowerCase().split(".").pop() ?? ""
-  if (mime.startsWith("image/")) return IconImage
+  if (mime.startsWith("image/")) return IconPhoto
   if (mime.startsWith("video/")) return IconVideo
   if (mime.startsWith("audio/")) return IconMusic
-  if (mime === "application/pdf" || extension === "pdf") return IconFilePdf
+  if (mime === "application/pdf" || extension === "pdf") return IconFileTypePdf
   if (/zip|compressed|tar|gzip/.test(mime) || ["zip", "gz", "tar", "rar", "7z"].includes(extension)) return IconFileZip
   if (mime.startsWith("text/") || ["txt", "md", "csv", "json", "doc", "docx"].includes(extension)) return IconFileText
   return IconFile
@@ -76,6 +76,7 @@ export function formatFileSize(bytes: number): string {
 const fill = (template: string, name: string) => template.replaceAll("{name}", name)
 
 export type AttachmentPreviewProps = Omit<React.ComponentPropsWithoutRef<"div">, "children"> & {
+  /** The file name, shown and used in the button and progress names. */
   name: string
   /** The MIME type, which picks the icon: "application/pdf". */
   type?: string
@@ -87,9 +88,11 @@ export type AttachmentPreviewProps = Omit<React.ComponentPropsWithoutRef<"div">,
   progress?: number | null
   /** Why the upload failed. Turns the edge to danger and shows under the name. */
   error?: string
+  /** Opens or downloads the file, such as an attachment in a sent message. */
   href?: string
   /** Shows a remove button. */
   onRemove?: () => void
+  /** Formats fileSize. Default decimal units: "482 KB". */
   formatSize?: (bytes: number) => string
   labels?: AttachmentPreviewLabels
 }
@@ -164,7 +167,7 @@ function AttachmentPreview({
           onClick={onRemove}
           className="shrink-0"
         >
-          <IconClose size={16} aria-hidden="true" />
+          <IconX size={16} aria-hidden="true" />
         </Button>
       )}
     </div>

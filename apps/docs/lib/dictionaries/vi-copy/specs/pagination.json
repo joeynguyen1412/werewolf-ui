@@ -17,7 +17,7 @@
     "item": "PaginationItem: một slot trong hàng.",
     "link": "PaginationLink: một trang, một Button ghost sm rộng ít nhất bằng chiều cao, với chữ số tabular. Trang hiện tại là secondary.",
     "step": "PaginationPrevious và PaginationNext: các Button ghost sm với caret 16px và chữ Previous và Next.",
-    "ellipsis": "PaginationEllipsis: IconMoreHorizontal, 16px, thay cho các trang bị bỏ.",
+    "ellipsis": "PaginationEllipsis: Tabler DotsThree, 16px, thay cho các trang bị bỏ.",
     "hitArea": "::before trong suốt trên mọi link, không bao giờ nhỏ hơn size-target-min."
   },
   "guidelines": {

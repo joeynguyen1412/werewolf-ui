@@ -22,11 +22,11 @@
   "anatomy": {
     "root": "Combobox: field và danh sách của nó.",
     "group": "Hộp field: nền lõm của Input, viền control, góc và kích thước, với ô chữ và caret. Nó hiện vòng focus của field, vẻ disabled và viền danger.",
-    "groupIcon": "IconChevronDown ở cuối, 16px (20px ở xl), màu phụ.",
+    "groupIcon": "Tabler CaretDown ở cuối, 16px (20px ở xl), màu phụ.",
     "placeholder": "Chữ placeholder khi chưa chọn hoặc chưa gõ gì.",
     "content": "Danh sách dưới field, rộng bằng field: bề mặt raised của Select. Nó cuộn khi dài hơn 288px.",
     "item": "Một lựa chọn, vẻ option của Select: chiều cao control md, góc trong, overlay hover trung tính khi được tô sáng.",
-    "indicator": "IconCheck, 16px, ở cuối lựa chọn đã chọn.",
+    "indicator": "Tabler Check, 16px, ở cuối lựa chọn đã chọn.",
     "groupLabel": "Tiêu đề của một ComboboxGroup, tiêu đề nhóm của Select.",
     "empty": "emptyText khi không có gì khớp: chữ phụ 14px."
   },

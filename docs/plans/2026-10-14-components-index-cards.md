@@ -312,7 +312,7 @@ export function useExampleValues(initialOpen: boolean) {
 // templates pass handlers (onRemove, onClick) that cannot cross the server boundary.
 import * as React from "react"
 import Link from "next/link"
-import { IconArrowRight, IconChevronDown } from "@/lib/icons"
+import { IconArrowRight, IconChevronDown } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { getDictionary } from "@/lib/dictionaries"

@@ -43,8 +43,8 @@
   "anatomy": {
     "root": "The group that draws the field box: border, fill, corners, focus ring through :has(). The step buttons sit inside it at the end.",
     "input": "The text input with role spinbutton, font-size-input, tabular numbers, aligned to the start (left in LTR, right in RTL), with the step buttons at the end.",
-    "decrement": "The lower ghost icon button of the stack at the end of the value (IconChevronDown, 16px), just before any trailing text.",
-    "increment": "The upper ghost icon button of the stack at the end of the value (IconChevronUp, 16px), just before any trailing text.",
+    "decrement": "The lower ghost icon button of the stack at the end of the value (Tabler chevron down, 16px), just before any trailing text.",
+    "increment": "The upper ghost icon button of the stack at the end of the value (Tabler chevron up, 16px), just before any trailing text.",
     "placeholder": "The placeholder text of the input, in secondary text like Input."
   },
   "props": {

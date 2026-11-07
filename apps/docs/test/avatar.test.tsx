@@ -4,7 +4,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { IconUser } from "@/lib/icons"
+import { IconUser } from "@tabler/icons-react"
 
 import spec from "../../../components/avatar.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"

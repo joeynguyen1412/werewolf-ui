@@ -60,7 +60,7 @@
     "notes": [
       "Một toolbar được đặt tên bằng labels.toolbar (EN `Message actions`, VI `Thao tác tin nhắn`).",
       "Mỗi nút là nút icon được đặt tên bằng thao tác của nó và hiện cùng chữ đó trong Tooltip.",
-      "Ghim là nút bật tắt, tên luôn là Ghim: aria-pressed là true khi tin đang được ghim, và nút hiện nền đang chọn. Icon vẫn là ghim dạng outline.",
+      "Ghim là nút bật tắt: aria-pressed là true khi tin đang được ghim, và icon của nó chuyển sang dạng đặc.",
       "Các cảm xúc nhanh là nút được đặt tên bằng tên emoji, như EN `thumbs up`. Thêm cảm xúc mở EmojiPicker và focus vào ô tìm kiếm.",
       "Chỉ các thao tác có handler mới hiện, nên thanh không bao giờ đưa ra thứ không làm gì."
     ]
@@ -71,7 +71,7 @@
     },
     {
       "title": "Tin đã ghim",
-      "description": "Nút Ghim giữ trạng thái nhấn, với nền đang chọn, khi tin đang được ghim. Icon vẫn là ghim dạng outline."
+      "description": "Nút Ghim giữ trạng thái nhấn, với icon đặc, khi tin đang được ghim."
     },
     {
       "title": "Có menu Thêm",

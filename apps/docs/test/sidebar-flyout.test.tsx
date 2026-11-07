@@ -3,7 +3,7 @@ import * as React from "react"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
-import { IconGrid } from "@/lib/icons"
+import { IconLayoutGrid } from "@tabler/icons-react"
 import { Sidebar, SidebarBrand, SidebarContent, SidebarGroup, SidebarHeader, SidebarItem, SidebarProvider } from "@/registry/werewolf/ui/sidebar"
 
 let container: HTMLDivElement
@@ -37,7 +37,7 @@ function Nav({ side = "left" }: { side?: "left" | "right" }) {
     <Sidebar variant="panel">
       <SidebarHeader><SidebarBrand name="Workspace" /></SidebarHeader>
       <SidebarContent>
-        <SidebarGroup label="Projects" leadingIcon={<IconGrid size={20} />}>
+        <SidebarGroup label="Projects" leadingIcon={<IconLayoutGrid size={20} />}>
           <SidebarItem value="all-projects">All projects</SidebarItem>
           <SidebarItem value="archived" disabled>Archived</SidebarItem>
         </SidebarGroup>
@@ -120,7 +120,7 @@ test("clicking a hovered group keeps the flyout open and focuses its destination
 
 test.each([false, true])("first activation focuses the first link destination, including mixed content (%s)", async (withButton) => {
   await act(async () => root.render(<SidebarProvider defaultCollapsed><Sidebar variant="panel"><SidebarContent>
-    <SidebarGroup label="Projects" leadingIcon={<IconGrid size={20} />}>
+    <SidebarGroup label="Projects" leadingIcon={<IconLayoutGrid size={20} />}>
       <SidebarItem href="/projects">All projects</SidebarItem>
       {withButton && <SidebarItem value="recent">Recent projects</SidebarItem>}
     </SidebarGroup>

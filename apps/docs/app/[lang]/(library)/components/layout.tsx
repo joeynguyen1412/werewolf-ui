@@ -1,4 +1,4 @@
-import { IconGrid } from "@/lib/icons"
+import { IconLayoutGrid } from "@tabler/icons-react"
 
 import { DocsShell } from "@/components/docs-sidebar"
 import { PrefsRow } from "@/components/prefs-row"
@@ -20,7 +20,7 @@ export default async function ComponentsLayout({ children, params }: { children:
       menuLabel={dict.library.menu}
       sheetTitle={dict.header.components}
       footer={<PrefsRow lang={lang} dict={dict} />}
-      overview={{ title: dict.library.allComponents, href: index, icon: <IconGrid size={20} aria-hidden /> }}
+      overview={{ title: dict.library.allComponents, href: index, icon: <IconLayoutGrid size={20} aria-hidden /> }}
       barePaths={[index]}
     >
       {children}

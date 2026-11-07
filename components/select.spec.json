@@ -51,14 +51,14 @@
     "root": "Select. Holds the value and the open state; renders nothing itself.",
     "trigger": "SelectTrigger: the button that shows the value and opens the list. Same fill, border and sizes as Input.",
     "value": "SelectValue: the current option's text, or the placeholder when nothing is picked.",
-    "icon": "IconChevronDown at the end of the trigger. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1).",
+    "icon": "Tabler ChevronDownIcon at the end of the trigger. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1).",
     "content": "SelectContent: the floating list on the raised surface, at least as wide as the trigger. Long lists scroll inside it.",
     "item": "SelectItem: one option. Highlighted on hover and with the arrow keys.",
-    "indicator": "IconCheck (16px) at the end of the selected option.",
+    "indicator": "Tabler CheckIcon (16px) at the end of the selected option.",
     "optionGroup": "SelectGroup: options under one heading. Renders no box of its own.",
     "groupLabel": "SelectLabel: the heading of a group, smaller than an option, in secondary text. Not selectable.",
     "separator": "SelectSeparator: a line across the full list between two groups.",
-    "scrollButton": "SelectContent shows a caret at the top or bottom while more options are out of view; pointing at it scrolls the list. IconChevronUp or CaretDownIcon, 16px.",
+    "scrollButton": "SelectContent shows a caret at the top or bottom while more options are out of view; pointing at it scrolls the list. Tabler ChevronUpIcon or CaretDownIcon, 16px.",
     "hitArea": "Transparent ::before centered on the trigger, never smaller than size-target-min (24px on mouse, 44px on touch), so sm stays a 44px touch target.",
     "leadingIcon": "Optional decorative icon before the value, data-slot select-leading-icon, aria-hidden."
   },
@@ -122,7 +122,7 @@
     },
     "leadingIcon": {
       "type": "node",
-      "description": "Set on SelectTrigger. A decorative icon before the value, such as a globe for language: 16px in sm, md and lg, 20px in xl. Hidden from screen readers."
+      "description": "Set on SelectTrigger. A decorative Tabler icon before the value, such as a globe for language: 16px in sm, md and lg, 20px in xl. Hidden from screen readers."
     },
     "invalid": {
       "type": "boolean",
@@ -326,7 +326,7 @@
     },
     {
       "title": "Leading icon",
-      "code": "<div className=\"w-full max-w-sm\">\n  <Select defaultValue=\"en\">\n    <SelectTrigger aria-label=\"Language\" leadingIcon={<IconGlobe size={16} />}>\n      <SelectValue />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"en\">English</SelectItem>\n      <SelectItem value=\"vi\">Tiếng Việt</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
+      "code": "<div className=\"w-full max-w-sm\">\n  <Select defaultValue=\"en\">\n    <SelectTrigger aria-label=\"Language\" leadingIcon={<IconWorld size={16} />}>\n      <SelectValue />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"en\">English</SelectItem>\n      <SelectItem value=\"vi\">Tiếng Việt</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
     },
     {
       "title": "Popper position",

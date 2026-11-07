@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react"
-import { IconArrowDown, IconArrowUp, IconMinus } from "@/registry/werewolf/lib/icons"
+import { IconArrowDown, IconArrowUp, IconMinus } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 

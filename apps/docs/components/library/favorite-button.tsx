@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconHeart } from "@/lib/icons"
+import { IconHeart, IconHeartFilled } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -58,7 +58,7 @@ export function FavoriteButton({
       className={cn("relative", saved && "[&_svg]:text-icon-accent", className)}
     >
       <span ref={iconRef} className="inline-flex">
-        {saved ? <IconHeart filled size={16} aria-hidden /> : <IconHeart size={16} aria-hidden />}
+        {saved ? <IconHeartFilled size={16} aria-hidden /> : <IconHeart size={16} aria-hidden />}
       </span>
     </Button>
   )

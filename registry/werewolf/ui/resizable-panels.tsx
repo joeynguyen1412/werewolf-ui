@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconGripHorizontal, IconGripVertical } from "@/registry/werewolf/lib/icons"
+import { IconGripHorizontal, IconGripVertical } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -10,6 +10,7 @@ type Orientation = "horizontal" | "vertical"
 export type ResizablePanelGroupProps = Omit<React.ComponentPropsWithoutRef<"div">, "dir"> & {
   /** horizontal: panels side by side. vertical: panels stacked. */
   orientation?: Orientation
+  /** Called with every panel's size, in percent, after a resize. */
   onLayout?: (sizes: number[]) => void
   /** Percent a handle moves for each arrow key press. Default 5. */
   keyboardStep?: number

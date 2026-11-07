@@ -459,7 +459,7 @@ describe("header search", () => {
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { IconSearch } from "@/lib/icons"
+import { IconSearch } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { Kbd } from "@/registry/werewolf/ui/kbd"
@@ -826,7 +826,7 @@ Create `apps/docs/components/account-slot.tsx`:
 
 import * as React from "react"
 import { usePathname } from "next/navigation"
-import { IconLayoutDashboard, IconLogout, IconUser, IconUserCircle } from "@/lib/icons"
+import { IconLayoutDashboard, IconLogout, IconUser, IconUserCircle } from "@tabler/icons-react"
 
 import { Avatar } from "@/registry/werewolf/ui/avatar"
 import { Button } from "@/registry/werewolf/ui/button"
@@ -1059,7 +1059,7 @@ export const formatStars = (lang: Lang, count: number) =>
 Create `apps/docs/components/github-link.tsx`:
 
 ```tsx
-import { IconBrandGithub } from "@/lib/icons"
+import { IconBrandGithub } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { format, type Dictionary } from "@/lib/dictionaries"
@@ -1086,7 +1086,7 @@ Create `apps/docs/components/presale-bar.tsx`:
 "use client"
 
 import * as React from "react"
-import { IconX } from "@/lib/icons"
+import { IconX } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import type { Dictionary } from "@/lib/dictionaries"
@@ -2244,7 +2244,7 @@ describe("copy prompt", () => {
 "use client"
 
 import * as React from "react"
-import { IconCheck, IconCopy } from "@/lib/icons"
+import { IconCheck, IconCopy } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
@@ -2488,7 +2488,7 @@ describe("compare slider", () => {
 "use client"
 
 import * as React from "react"
-import { IconArrowsHorizontal } from "@/lib/icons"
+import { IconArrowsHorizontal } from "@tabler/icons-react"
 
 import { Badge } from "@/registry/werewolf/ui/badge"
 import type { HomeCopy } from "@/lib/docs/home"
@@ -3091,7 +3091,7 @@ Delete any other test in this file that still reads `homeCopy(...).demo`, `.agen
 ```tsx
 import type * as React from "react"
 import Link from "next/link"
-import { IconChevronRight } from "@/lib/icons"
+import { IconChevronRight } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"

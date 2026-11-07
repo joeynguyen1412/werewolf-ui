@@ -22,7 +22,8 @@ export const codeSamples: Record<string, string> = {
     '  "type": "registry:ui",',
     '  "private": false,',
     '  "version": 1,',
-    '  "registryDependencies": ["@werewolf/utils", "@werewolf/icons", "@werewolf/button"]',
+    '  "dependencies": ["@tabler/icons-react"],',
+    '  "registryDependencies": ["@werewolf/utils", "@werewolf/button"]',
     "}",
   ].join("\n"),
   codeSampleLong:
@@ -53,6 +54,7 @@ export const highlightSqlSource = [
   "  )",
 ].join("\n")
 
+/** const declarations for the samples a printed example reads. */
 export function codeSampleSetup(roots: Set<string>): string[] {
   return [
     ...Object.keys(codeSamples)

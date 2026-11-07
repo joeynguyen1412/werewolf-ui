@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 // The ssr entry needs no React context, so Table stays usable in Server Components (DESIGN.md 9.1).
-import { IconChevronDown, IconListSort, IconChevronUp } from "@/registry/werewolf/lib/icons"
+import { IconChevronDown, IconArrowsUpDown, IconChevronUp } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -89,13 +89,14 @@ type TableProps = React.ComponentProps<"table"> & {
    * stay, and pass its isPending here: the rows dim and the table is marked busy instead of going blank.
    */
   pending?: boolean
+  /** Read by screen readers while pending. Default "Loading". */
   pendingLabel?: string
 }
 
 function Table({ className, pending = false, pendingLabel = "Loading", ...props }: TableProps) {
   return (
     <>
-      {/* Next to the table, not inside it, because some screen readers hold back what changes inside an aria-busy region. */}
+      {/* Next to the table, not inside it: some screen readers hold back what changes inside an aria-busy region. */}
       {/* Always there, empty until pending, so screen readers are already listening when the label arrives. */}
       <span data-slot="table-pending-status" role="status" aria-live="polite" className={tablePendingStatusClassName}>
         {pending ? pendingLabel : null}
@@ -143,7 +144,7 @@ type TableHeadProps = React.ComponentProps<"th"> &
     onSort?: () => void
   }
 
-const SORT_ICONS = { ascending: IconChevronUp, descending: IconChevronDown, none: IconListSort } as const
+const SORT_ICONS = { ascending: IconChevronUp, descending: IconChevronDown, none: IconArrowsUpDown } as const
 
 // Column headers default to scope="col", so screen readers read them with each cell. aria-sort only on the column
 // the table is sorted by.

@@ -15,7 +15,7 @@ const TEMPLATE = 'https://registry.example/r/{name}.json';
 
 const ITEMS = {
   shell: {
-    name: 'shell', type: 'registry:block', dependencies: ['example-icons@1.0.0'], registryDependencies: ['@werewolf/button'],
+    name: 'shell', type: 'registry:block', dependencies: ['@tabler/icons-react'], registryDependencies: ['@werewolf/button'],
     files: [{ path: 'registry/blocks/shell/shell.tsx', type: 'registry:block', target: 'components/blocks/shell/shell.tsx',
       content: 'import { Button } from "@/components/ui/button"\nimport { cn } from "@/lib/utils"\nexport const Shell = () => <Button className={cn("x")} />\n' }],
   },
@@ -148,7 +148,7 @@ test('add installs a remote item, its remote and built-in dependencies, and rema
   assert.equal(exitCode, 0, JSON.stringify(result));
   assert.deepEqual(result.data.registryItems, ['@acme/page', '@acme/shell']);
   assert.ok(result.data.componentNames.includes('button') && result.data.componentNames.includes('input'));
-  assert.ok(result.data.installedDependencies.includes('example-icons@1.0.0'));
+  assert.ok(result.data.installedDependencies.some(spec => spec.startsWith('@tabler/icons-react@')));
   const shell = await app.read('src/components/blocks/shell/shell.tsx');
   assert.match(shell, /from "@\/components\/ui\/button"/);
   assert.match(shell, /from "@\/lib\/utils"/);

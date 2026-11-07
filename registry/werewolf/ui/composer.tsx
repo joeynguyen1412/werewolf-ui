@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconReply, IconStop, IconSend, IconClose } from "@/registry/werewolf/lib/icons"
+import { IconArrowBackUp, IconPlayerStop, IconSend, IconX } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
@@ -11,6 +11,7 @@ export type ComposerLabels = {
   send?: string
   /** The name of the button that stops a reply while pending. Default "Stop". */
   stop?: string
+  /** Read before the author in the reply bar. Default "Replying to". */
   replyingTo?: string
   /** The name of the button that closes the reply bar. Default "Cancel reply". */
   cancelReply?: string
@@ -53,7 +54,7 @@ export type ComposerProps = Omit<React.ComponentPropsWithoutRef<"form">, "onSubm
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
-  /** Called with the text when the message is sent. Note: an uncontrolled composer then clears itself. */
+  /** Called with the text when the message is sent. An uncontrolled composer then clears itself. */
   onSubmit?: (value: string) => void
   placeholder?: string
   /** Whether the message can be sent. Default: the text is not blank. Pass true to send attachments without text. */
@@ -214,7 +215,7 @@ function Composer({
     >
       {replyTo && (
         <div data-slot="composer-reply" className={composerReplyClassName}>
-          <IconReply size={16} aria-hidden="true" className="shrink-0" />
+          <IconArrowBackUp size={16} aria-hidden="true" className="shrink-0" />
           <span id={replyId} className="flex min-w-0 flex-1 flex-col">
             <span data-slot="composer-reply-author" className={composerReplyAuthorClassName}>
               <span className="sr-only">{words.replyingTo} </span>
@@ -226,7 +227,7 @@ function Composer({
           </span>
           {onCancelReply && (
             <Button size="sm" variant="ghost" iconOnly aria-label={words.cancelReply} onClick={onCancelReply}>
-              <IconClose size={16} aria-hidden="true" />
+              <IconX size={16} aria-hidden="true" />
             </Button>
           )}
         </div>
@@ -263,7 +264,7 @@ function Composer({
         </div>
         {stoppable ? (
           <Button key="stop" size="sm" variant="secondary" iconOnly aria-label={words.stop} onClick={onStop}>
-            <IconStop size={16} aria-hidden="true" />
+            <IconPlayerStop size={16} aria-hidden="true" />
           </Button>
         ) : (
           // aria-disabled, not disabled: the button keeps its place in the tab order while there is nothing to send.

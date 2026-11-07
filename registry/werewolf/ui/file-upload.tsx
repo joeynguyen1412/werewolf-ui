@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconCircleCheck, IconRefresh, IconUpload, IconClose } from "@/registry/werewolf/lib/icons"
+import { IconCircleCheck, IconRefresh, IconUpload, IconX } from "@tabler/icons-react"
 import { cva } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -39,7 +39,7 @@ export type FileUploadItem = {
   progress?: number | null
   /** Why the upload failed or why the file was turned down. */
   error?: string
-  /** Set on files turned down by accept or maxSize. They can be removed but not retried, because the same file would be turned down again. */
+  /** Set on files turned down by accept or maxSize: they can be removed but not retried. */
   rejected?: boolean
 }
 
@@ -151,8 +151,11 @@ export type FileUploadProps = Omit<React.ComponentPropsWithoutRef<"div">, "defau
   value?: FileUploadItem[]
   /** The first files, uncontrolled. */
   defaultValue?: FileUploadItem[]
+  /** Called with the whole list after files are added or removed. */
   onValueChange?: (items: FileUploadItem[]) => void
+  /** Called with the accepted new files, to start their uploads. */
   onFilesAdd?: (items: FileUploadItem[]) => void
+  /** Called when a remove button is pressed, before the list changes. */
   onRemove?: (item: FileUploadItem) => void
   /** Shows a retry button on failed uploads. */
   onRetry?: (item: FileUploadItem) => void
@@ -339,7 +342,7 @@ function FileUpload({
           }}
           onChange={(event) => {
             addFiles(Array.from(event.currentTarget.files ?? []))
-            // Cleared because the input ignores a second pick of the same file, which must work again after a removal.
+            // Lets the same file be picked again after it is removed.
             event.currentTarget.value = ""
           }}
         />
@@ -479,7 +482,7 @@ function FileUploadRow({
         onClick={onRemove}
         className="shrink-0"
       >
-        <IconClose size={16} aria-hidden="true" />
+        <IconX size={16} aria-hidden="true" />
       </Button>
     </li>
   )

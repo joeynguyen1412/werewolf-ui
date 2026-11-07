@@ -55,7 +55,7 @@
     ],
     "notes": [
       "Một landmark nav được đặt tên bởi label. Item là link, không phải tab: không có role tab và không roving bằng phím mũi tên.",
-      "Item đang active có aria-current=\"page\" và giữ cùng icon outline (DESIGN 9.1).",
+      "Item đang active có aria-current=\"page\" và dùng icon Filled (DESIGN 9.1).",
       "Nhãn hiện theo mặc định. Với showLabels=false, nhãn vẫn có cho công nghệ hỗ trợ qua chữ ẩn khỏi mắt.",
       "Badge đếm thêm số của nó vào tên truy cập, qua countLabel."
     ]

@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { IconCheck, IconHeart, IconLayoutDashboard, IconLogIn, IconLogOut, IconUser, IconUserCircle } from "@/lib/icons"
+import { IconCheck, IconHeart, IconLayoutDashboard, IconLogin2, IconLogout, IconUser, IconUserCircle } from "@tabler/icons-react"
 
 import { Avatar } from "@/registry/werewolf/ui/avatar"
 import { Badge } from "@/registry/werewolf/ui/badge"
@@ -56,7 +56,7 @@ export function AccountSlot({ lang, enabled, dict }: { lang: Lang; enabled: bool
   const pathname = publicPath(usePathname() ?? "/")
   const favorites = useFavorites().length
 
-  // Because nothing is known on a first visit, an avatar-sized placeholder holds the space and the header does not shift.
+  // First visit, nothing known yet: an avatar-sized placeholder instead of an empty gap.
   if (account.status === "loading")
     return (
       <span data-slot="account-slot" aria-hidden="true" className="inline-flex size-element-md items-center justify-center">
@@ -125,7 +125,7 @@ export function AccountSlot({ lang, enabled, dict }: { lang: Lang; enabled: bool
               </DropdownMenuItem>
             )}
             <DropdownMenuItem
-              leadingIcon={<IconLogOut size={16} aria-hidden />}
+              leadingIcon={<IconLogout size={16} aria-hidden />}
               onSelect={() => {
                 void signOutOfPro()
                   .then(() => {
@@ -146,7 +146,7 @@ export function AccountSlot({ lang, enabled, dict }: { lang: Lang; enabled: bool
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <a href={proLoginHref(lang, pathname)}>
-                    <IconLogIn size={16} aria-hidden />
+                    <IconLogin2 size={16} aria-hidden />
                     {dict.signIn}
                   </a>
                 </DropdownMenuItem>

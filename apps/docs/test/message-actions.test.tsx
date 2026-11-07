@@ -47,15 +47,15 @@ describe("MessageActions", () => {
     expect([...some.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))).toEqual(["Reply", "Select"])
   })
 
-  test("Pin is a toggle: keeps its name, shows the selected fill while pinned, and reports the new state", async () => {
+  test("Pin is a toggle: pressed and filled while pinned, and reports the new state", async () => {
     const changes: boolean[] = []
     await act(async () => root.render(<MessageActions pinned onPinnedChange={(p) => changes.push(p)} />))
     const pin = buttons()[0]
     expect(pin.getAttribute("aria-pressed")).toBe("true")
-    expect(pin.getAttribute("aria-label")).toBe("Pin")
-    expect(pin.className).toContain("aria-pressed:bg-accent-muted")
-    expect(pin.querySelectorAll("svg")).toHaveLength(1)
-    expect(pin.querySelector("svg")?.getAttribute("data-icon")).toBe("pushpin")
+    // Both pins are mounted and cross-fade; only the filled one shows while pinned.
+    const shown = [...pin.querySelectorAll("svg")].filter((svg) => !svg.classList.contains("opacity-0"))
+    expect(shown).toHaveLength(1)
+    expect(shown[0].getAttribute("class")).toContain("tabler-icon-pin-filled")
     await act(async () => pin.click())
     expect(changes).toEqual([false])
   })

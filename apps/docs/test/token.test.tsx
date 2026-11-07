@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
-import { IconRuler } from "@/lib/icons"
+import { IconRuler } from "@tabler/icons-react"
 
 import spec from "../../../components/token.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
@@ -79,7 +79,7 @@ describe("Token", () => {
     expect(classes).not.toContain("px-sm")
   })
 
-  test("every spec example uses only Token, a leading Avatar and outline icons", () => {
+  test("every spec example uses only Token, a leading Avatar and Tabler icons", () => {
     for (const ex of tokenSpec.examples) {
       const tags = [...ex.code.matchAll(/<([A-Z]\w*)/g)].map((m) => m[1])
       for (const t of tags) expect(t === "Token" || t === "Avatar" || t.startsWith("Icon"), `${ex.title}: <${t}>`).toBe(true)

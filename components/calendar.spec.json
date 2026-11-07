@@ -41,7 +41,7 @@
   "anatomy": {
     "root": "The month view, padded md. With numberOfMonths above 1 the months sit side by side from sm and stack below it.",
     "label": "The caption row, centered between the navigation buttons. By default a month select and a year select, md medium text. captionLayout label shows the month and year as text.",
-    "icon": "IconChevronLeft and CaretRight, 16px, secondary, in the previous and next month buttons.",
+    "icon": "Tabler ChevronLeft and CaretRight, 16px, secondary, in the previous and next month buttons.",
     "head": "One weekday column header, xs medium secondary text.",
     "item": "One day: the cell and its button. The button is the md control height, square; the cell carries the selected fill. Today has a rounded outline in the button's current text color, separate from the outer keyboard focus ring. In range mode the two ends take the accent solid, rounded on the outer side and square toward the band.",
     "range": "A day between the two ends of a range; the cells form one band."

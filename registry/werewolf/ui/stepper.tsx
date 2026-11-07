@@ -1,5 +1,5 @@
 import * as React from "react"
-import { IconAlert, IconCheck } from "@/registry/werewolf/lib/icons"
+import { IconAlertTriangle, IconCheck } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -188,7 +188,7 @@ function StepperIndicator({ step, index, status, size }: { step: StepperStep; in
       {status === "completed" ? (
         <IconCheck size={ICON_SIZE[size]} />
       ) : status === "error" ? (
-        <IconAlert size={ICON_SIZE[size]} />
+        <IconAlertTriangle size={ICON_SIZE[size]} />
       ) : (
         step.icon ?? index + 1
       )}

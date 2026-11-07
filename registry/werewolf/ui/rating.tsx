@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group"
-import { IconStar } from "@/registry/werewolf/lib/icons"
+import { IconStar, IconStarFilled } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -99,6 +99,7 @@ function RatingStar({ index, fraction, size, rtl, disabled }: {
         <IconStar
           size={size}
           className={ratingGlyphClassName}
+          fill={`url(#${fillId})`}
           style={{ color: disabled ? "var(--color-icon-disabled)" : "var(--color-warning)", fill: `url(#${fillId})` }}
         >
           <defs>
@@ -109,7 +110,7 @@ function RatingStar({ index, fraction, size, rtl, disabled }: {
           </defs>
         </IconStar>
       ) : fraction >= 1 ? (
-        <IconStar filled size={size} className={ratingGlyphClassName} />
+        <IconStarFilled size={size} className={ratingGlyphClassName} />
       ) : (
         <IconStar size={size} className={ratingGlyphClassName} />
       )}

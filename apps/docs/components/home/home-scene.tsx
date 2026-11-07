@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { IconMoveHorizontal } from "@/lib/icons"
+import { IconArrowsHorizontal } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Badge } from "@/registry/werewolf/ui/badge"
@@ -723,7 +723,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                   "motion-safe:in-data-dragging:scale-pressed",
                 )}
               >
-                <IconMoveHorizontal size={16} aria-hidden="true" />
+                <IconArrowsHorizontal size={16} aria-hidden="true" />
               </div>
             </div>
           </div>

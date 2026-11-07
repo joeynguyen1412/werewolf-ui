@@ -5,25 +5,25 @@ import { EditorContent, Extension, useEditor, useEditorState, type Editor } from
 import { Plugin, PluginKey } from "@tiptap/pm/state"
 import StarterKit from "@tiptap/starter-kit"
 import {
-  IconUndo,
-  IconRedo,
-  IconQuote,
+  IconArrowBackUp,
+  IconArrowForwardUp,
+  IconBlockquote,
   IconBold,
   IconCheck,
   IconCode,
-  IconHeading1,
-  IconHeading2,
-  IconHeading3,
+  IconH1,
+  IconH2,
+  IconH3,
   IconItalic,
   IconLink,
   IconLinkOff,
   IconList,
-  IconListOrdered,
-  IconCodeBlock,
+  IconListNumbers,
+  IconSourceCode,
   IconStrikethrough,
   IconUnderline,
-  IconClose,
-} from "@/registry/werewolf/lib/icons"
+  IconX,
+} from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Input, InputGroup, InputGroupButton } from "@/registry/werewolf/ui/input"
@@ -159,16 +159,16 @@ const TOOLS: Record<RichTextTool, ToolDef> = {
   underline: { icon: IconUnderline, keys: ["Mod", "U"], toggle: true, active: (e) => e.isActive("underline"), run: (e) => e.chain().focus().toggleUnderline().run() },
   strike: { icon: IconStrikethrough, keys: ["Mod", "Shift", "S"], toggle: true, active: (e) => e.isActive("strike"), run: (e) => e.chain().focus().toggleStrike().run() },
   code: { icon: IconCode, keys: ["Mod", "E"], toggle: true, active: (e) => e.isActive("code"), run: (e) => e.chain().focus().toggleCode().run() },
-  heading1: { icon: IconHeading1, keys: ["Mod", "Alt", "1"], toggle: true, active: (e) => e.isActive("heading", { level: 1 }), run: (e) => e.chain().focus().toggleHeading({ level: 1 }).run() },
-  heading2: { icon: IconHeading2, keys: ["Mod", "Alt", "2"], toggle: true, active: (e) => e.isActive("heading", { level: 2 }), run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run() },
-  heading3: { icon: IconHeading3, keys: ["Mod", "Alt", "3"], toggle: true, active: (e) => e.isActive("heading", { level: 3 }), run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run() },
+  heading1: { icon: IconH1, keys: ["Mod", "Alt", "1"], toggle: true, active: (e) => e.isActive("heading", { level: 1 }), run: (e) => e.chain().focus().toggleHeading({ level: 1 }).run() },
+  heading2: { icon: IconH2, keys: ["Mod", "Alt", "2"], toggle: true, active: (e) => e.isActive("heading", { level: 2 }), run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run() },
+  heading3: { icon: IconH3, keys: ["Mod", "Alt", "3"], toggle: true, active: (e) => e.isActive("heading", { level: 3 }), run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run() },
   bulletList: { icon: IconList, keys: ["Mod", "Shift", "8"], toggle: true, active: (e) => e.isActive("bulletList"), run: (e) => e.chain().focus().toggleBulletList().run() },
-  orderedList: { icon: IconListOrdered, keys: ["Mod", "Shift", "7"], toggle: true, active: (e) => e.isActive("orderedList"), run: (e) => e.chain().focus().toggleOrderedList().run() },
-  blockquote: { icon: IconQuote, keys: ["Mod", "Shift", "B"], toggle: true, active: (e) => e.isActive("blockquote"), run: (e) => e.chain().focus().toggleBlockquote().run() },
-  codeBlock: { icon: IconCodeBlock, keys: ["Mod", "Alt", "C"], toggle: true, active: (e) => e.isActive("codeBlock"), run: (e) => e.chain().focus().toggleCodeBlock().run() },
+  orderedList: { icon: IconListNumbers, keys: ["Mod", "Shift", "7"], toggle: true, active: (e) => e.isActive("orderedList"), run: (e) => e.chain().focus().toggleOrderedList().run() },
+  blockquote: { icon: IconBlockquote, keys: ["Mod", "Shift", "B"], toggle: true, active: (e) => e.isActive("blockquote"), run: (e) => e.chain().focus().toggleBlockquote().run() },
+  codeBlock: { icon: IconSourceCode, keys: ["Mod", "Alt", "C"], toggle: true, active: (e) => e.isActive("codeBlock"), run: (e) => e.chain().focus().toggleCodeBlock().run() },
   link: { icon: IconLink, keys: ["Mod", "K"], toggle: true, active: (e) => e.isActive("link") },
-  undo: { icon: IconUndo, keys: ["Mod", "Z"], toggle: false, run: (e) => e.chain().focus().undo().run(), can: (e) => e.can().undo() },
-  redo: { icon: IconRedo, keys: ["Mod", "Shift", "Z"], toggle: false, run: (e) => e.chain().focus().redo().run(), can: (e) => e.can().redo() },
+  undo: { icon: IconArrowBackUp, keys: ["Mod", "Z"], toggle: false, run: (e) => e.chain().focus().undo().run(), can: (e) => e.can().undo() },
+  redo: { icon: IconArrowForwardUp, keys: ["Mod", "Shift", "Z"], toggle: false, run: (e) => e.chain().focus().redo().run(), can: (e) => e.can().redo() },
 }
 
 /** Splits the toolbar at each "|" into groups, dropping empty groups and repeated tools. */
@@ -262,7 +262,7 @@ type RichTextEditorProps = Omit<React.ComponentProps<"div">, "defaultValue" | "o
   value?: string
   /** The starting document as HTML, when the editor keeps its own value. */
   defaultValue?: string
-  /** Called with the new HTML on every edit. Note: an empty document gives "", not an empty paragraph. */
+  /** Called with the new HTML on every edit; "" when the document is empty. */
   onValueChange?: (html: string) => void
   /** Hint shown while the document is empty. Not a label. */
   placeholder?: string
@@ -354,7 +354,7 @@ function RichTextEditor({
 
   const editor = useEditor(
     {
-      // Rendered after mount, because server markup and the first client render must agree.
+      // Rendered after mount, so server markup and the first client render agree.
       immediatelyRender: false,
       shouldRerenderOnTransaction: false,
       editable,
@@ -618,7 +618,7 @@ function RichTextEditor({
                     disabled: !isEnabled,
                     tabIndex: tool === tabStop ? 0 : -1,
                     onFocus: () => setFocusTool(tool),
-                    // Prevented because a press on a toolbar button would otherwise move the caret and selection out of the text.
+                    // Keeps the caret and selection in the text while the pointer presses a button.
                     onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
                   }
                   const button = def.toggle ? (
@@ -692,7 +692,7 @@ function RichTextEditor({
               </InputGroupButton>
             )}
             <InputGroupButton iconOnly aria-label={labels.cancelLink} onClick={closeLink}>
-              <IconClose size={16} />
+              <IconX size={16} />
             </InputGroupButton>
           </InputGroup>
         </div>

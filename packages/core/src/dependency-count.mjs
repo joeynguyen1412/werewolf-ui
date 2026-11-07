@@ -1,4 +1,4 @@
-export const DEPENDENCY_CEILING = Object.freeze({ npm: 7, registry: 10 });
+export const DEPENDENCY_CEILING = Object.freeze({ npm: 8, registry: 9 });
 
 const localName = dependency => dependency.replace(/^@werewolf\//, '');
 

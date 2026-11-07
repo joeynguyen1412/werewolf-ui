@@ -197,7 +197,7 @@
     {
       "title": "Agent run",
       "description": "Icons in soft status circles for the steps of a run, with the current step marked.",
-      "code": "<Timeline>\n  <TimelineItem status=\"success\" icon={<IconSearch />} title=\"Searched the docs\" time=\"10:42\" dateTime=\"2026-10-24T10:42\" description=\"Found 4 pages about tokens.\" />\n  <TimelineItem status=\"success\" icon={<IconFileText />} title=\"Read tokens.css\" time=\"10:43\" />\n  <TimelineItem status=\"info\" icon={<IconLoadingSpinnerRing />} title=\"Writing the answer\" time=\"10:43\" current />\n</Timeline>"
+      "code": "<Timeline>\n  <TimelineItem status=\"success\" icon={<IconSearch />} title=\"Searched the docs\" time=\"10:42\" dateTime=\"2026-10-24T10:42\" description=\"Found 4 pages about tokens.\" />\n  <TimelineItem status=\"success\" icon={<IconFileText />} title=\"Read tokens.css\" time=\"10:43\" />\n  <TimelineItem status=\"info\" icon={<IconLoader2 />} title=\"Writing the answer\" time=\"10:43\" current />\n</Timeline>"
     },
     {
       "title": "Order history",
@@ -217,7 +217,7 @@
     {
       "title": "Failed step",
       "description": "danger marks a failed event; put the retry in the content.",
-      "code": "<Timeline>\n  <TimelineItem status=\"success\" icon={<IconCheck />} title=\"Build\" time=\"1m 12s\" />\n  <TimelineItem status=\"danger\" icon={<IconClose />} title=\"Deploy\" time=\"8s\" description=\"The health check timed out.\">\n    <Button size=\"sm\" variant=\"outline\">Retry</Button>\n  </TimelineItem>\n</Timeline>"
+      "code": "<Timeline>\n  <TimelineItem status=\"success\" icon={<IconCheck />} title=\"Build\" time=\"1m 12s\" />\n  <TimelineItem status=\"danger\" icon={<IconX />} title=\"Deploy\" time=\"8s\" description=\"The health check timed out.\">\n    <Button size=\"sm\" variant=\"outline\">Retry</Button>\n  </TimelineItem>\n</Timeline>"
     },
     {
       "title": "Horizontal",

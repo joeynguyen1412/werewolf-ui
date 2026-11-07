@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { IconGripVertical } from "@/registry/werewolf/lib/icons"
+import { IconGripVertical } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 

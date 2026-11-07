@@ -36,7 +36,7 @@
     "footer": "TableFooter: dòng tổng trên nền sunken, chữ medium, đường chia phía trên.",
     "caption": "TableCaption: tên của table, bên dưới table, chữ secondary 14px.",
     "sort": "Khi có onSort: một button trong cell header với chữ của header và một caret, chữ primary khi hover, vùng nhấn size-target-min.",
-    "icon": "Caret sắp xếp: IconChevronsUpDown, CaretUp hoặc CaretDown, 16px, secondary.",
+    "icon": "Caret sắp xếp: Tabler ChevronUpDown, CaretUp hoặc CaretDown, 16px, secondary.",
     "empty": "TableEmpty: một hàng trải colSpan cột, chữ secondary 14px, căn giữa, py-2xl.",
     "toolbar": "TableToolbar: một hàng phía trên hoặc phía dưới table, gap-sm, tự xuống dòng: một Input tìm kiếm, bộ lọc, số kết quả.",
     "actions": "TableActions: cuối một toolbar, gap-sm: các button tác động lên table, hoặc Pagination.",

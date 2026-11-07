@@ -10,8 +10,8 @@
     "asChild": "Render phần tử child (ví dụ một link) với style của button, thay vì một button.",
     "type": "Type native của button.",
     "fullWidth": "Lấp đầy chiều rộng của vùng chứa, chẳng hạn hành động chính ở cuối một form trên di động.",
-    "leadingIcon": "Icon trước label. Đây là cách đặt icon vào nút: loading đổi nó thành spinner. Truyền size 16 ở sm, md và lg, 20 ở xl, và aria-hidden.",
-    "trailingIcon": "Icon sau label, chẳng hạn mũi tên cho bước tiếp theo. Cùng quy tắc size với leadingIcon.",
+    "leadingIcon": "Icon Tabler trước label. Đây là cách đặt icon vào nút: loading đổi nó thành spinner. Truyền size 16 ở sm, md và lg, 20 ở xl, và aria-hidden.",
+    "trailingIcon": "Icon Tabler sau label, chẳng hạn mũi tên cho bước tiếp theo. Cùng quy tắc size với leadingIcon.",
     "loading": "Đang xử lý sau khi bấm. Spinner thế chỗ leadingIcon, hoặc nằm trên label đã ẩn để giữ chiều rộng. Đặt aria-busy và aria-disabled, bỏ click handler và ép type button, nên lượt bấm và Enter bị bỏ qua mà không cần code client; nút giữ focus, vẫn trong thứ tự tab và giữ màu, với con trỏ progress. Không hỗ trợ asChild: loading bị bỏ qua, có cảnh báo khi phát triển.",
     "loadingText": "Label khi đang tải, chẳng hạn Saving. Nó cross-fade với label ngay tại chỗ, spinner đến cùng nó, và chiều rộng của nút theo cùng một nhịp; khi đang tải nó là tên accessible. Không có nó, label và tên giữ nguyên, dưới spinner."
   },
@@ -21,7 +21,7 @@
   },
   "anatomy": {
     "root": "Phần tử button, hoặc phần tử child khi asChild được đặt.",
-    "icon": "Icon tùy chọn trước hoặc sau nhãn. 16px ở sm, md và lg, 20px ở xl (DESIGN.md 9.1). Lấy màu theo variant.",
+    "icon": "Icon Tabler tùy chọn trước hoặc sau nhãn. 16px ở sm, md và lg, 20px ở xl (DESIGN.md 9.1). Lấy màu theo variant.",
     "labels": "Chỉ khi có loadingText: một ô chứa label lúc nghỉ (leadingIcon và children) và label lúc tải (spinner và loadingText). Cả hai luôn được mount, bắt đầu ở đầu ô (icon biến thành spinner ngay tại chỗ) và cross-fade trong duration-fast với ease-standard. Chiều rộng của ô là hộp của label lúc nghỉ cộng với một thước đo vô hình của label lúc tải, mỗi phần chạy chiều rộng giữa 0 và nội dung của nó trên cùng một nhịp (interpolate-size), nên nút và các phần tử bên cạnh trượt tới chiều rộng mới thay vì nhảy; ô cắt label dài hơn trong lúc chuyển. Khi giảm chuyển động, hoặc ở trình duyệt không hỗ trợ interpolate-size, chiều rộng đổi trong một bước và hiệu ứng mờ dần vẫn giữ. Label đang ẩn có aria-hidden, và children không bao giờ bị sao chép.",
     "hitArea": "::before trong suốt, căn giữa trên root, không bao giờ nhỏ hơn size-target-min (24px với chuột, 44px trên cảm ứng), nên sm vẫn là vùng chạm 44px.",
     "gloss": "Chỉ glossy và destructive-glossy: một phím kính được chiếu sáng từ trên. Mặt nút phẳng, sáng dần lên về phía dưới, và một viền sáng 1px chạy quanh, sáng nhất dọc mép trên và mép dưới, với một vầng sáng mềm ngay trong mép dưới. Do class gloss-on-<solid> của root vẽ, nằm dưới các overlay hover và pressed."

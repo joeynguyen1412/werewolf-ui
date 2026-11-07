@@ -507,7 +507,7 @@ Một màn app có Sidebar đặt Sidebar trên canvas sunken và đặt nội d
 
 Checked by: judgment
 
-Dùng một bộ icon cho cả sản phẩm (docs và registry dùng icon outline IconMCP từ `@/lib/icons`), với nét 1.25px mà component đặt, có `size` trên mọi icon và màu lấy từ `text-icon-*`. Chỉ outline: trạng thái đang chọn hoặc đang bật nằm ở phần tử bao quanh icon; chỉ danh sách tô (star, heart) nhận `filled`, cho đã đánh giá, đã yêu thích, đã thích hoặc đã lưu. Không bao giờ tự vẽ icon bằng SVG inline: độ đậm và cỡ của nó không bao giờ khớp với các icon bên cạnh, và một glyph tự vẽ là dấu hiệu đầu tiên của UI do máy sinh.
+Dùng một bộ icon cho cả sản phẩm (docs và registry dùng `@tabler/icons-react`), giữ nét mặc định, có `size` trên mọi icon và màu lấy từ `text-icon-*`. Mặc định là outline; bản filled chỉ cho trạng thái đang chọn hoặc đang bật. Không bao giờ tự vẽ icon bằng SVG inline: độ đậm và cỡ của nó không bao giờ khớp với các icon bên cạnh, và một glyph tự vẽ là dấu hiệu đầu tiên của UI do máy sinh.
 
 Logo của một sản phẩm là logo thật của nó. Với sản phẩm khác (nhà cung cấp đăng nhập, tích hợp, tài khoản đã kết nối) dùng `Logo` với `name` của nó. Sản phẩm chưa có logo thì viết tên bằng chữ thường. Một chữ cái trong ô màu không phải logo; chữ viết tắt trong `Avatar` là cho người và tài khoản, không phải cho sản phẩm.
 
