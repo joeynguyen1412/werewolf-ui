@@ -239,7 +239,7 @@ fun WerewolfButton(
 )
 ```
 
-Naming rules (fixed table in `mapping/naming.mjs`, applied to all components): prop names stay camelCase; enum values become `PascalCase` cases on Kotlin and `camelCase` on Swift; `disabled` is the SwiftUI `.disabled(_:)` environment and `enabled` (inverted) on Compose; `onPress` is `action` on SwiftUI and `onClick` on Compose; the `Werewolf` prefix is on every public type. Token references keep the exact token name in camelCase (`color-accent` is `t.colorAccent`), so a token name and its generated reference stay greppable both ways.
+Naming rules (fixed table in `mapping/naming.mjs`, applied to all components): prop names stay camelCase; enum values become `PascalCase` cases on Kotlin and `camelCase` on Swift; `disabled` is the SwiftUI `.disabled(_:)` environment and `enabled` (inverted) on Compose; `onPress` is `action` on SwiftUI and `onClick` on Compose; the `Werewolf` prefix is on every public type. Token references keep the exact token name in camelCase (`color-accent` is `t.colorAccent`), so a token name and its generated reference stay greppable both ways. One platform exception, matching the generated token files: duration tokens carry an `Ms` suffix as `Int` on Kotlin (`t.durationFastMs`), while Swift keeps `t.durationFast` as `TimeInterval`. A test compares every reference with the rendered token files.
 
 ## Theme runtime (phase 0)
 
@@ -305,12 +305,14 @@ Audit of `registry/werewolf/ui/*.tsx` (numeric `h-*`, `min-h-*` and padded heigh
 | `foreground` | `.foregroundStyle(color)`, `Font` for the text | `LocalWerewolfContentColor` via `CompositionLocalProvider`, read by `BasicText` and icon slots, `TextStyle` |
 | `stroke`, `strokeWidth` | `.overlay(shape.strokeBorder(color, lineWidth: w))` | `Modifier.border(w, color, shape)` |
 | `corner` | `RoundedRectangle(cornerRadius:)`, `Capsule()` when `radius-full` | `RoundedCornerShape(r)`, `CircleShape` when `radius-full` |
-| `size`, `minSize` | `.frame(height:)`, `.frame(minHeight:)` | `Modifier.height()`, `heightIn(min =)` |
+| `size`, `minSize` | `.frame(height:)`, `.frame(minHeight:)`; `width`, `min-width` use the width arguments | `Modifier.height()`, `heightIn(min =)`; `width()`, `widthIn(min =)` |
 | `inset`, `gap` | `.padding(.horizontal, v)`, `HStack(spacing:)` | `Modifier.padding(horizontal =)`, `Arrangement.spacedBy` |
 | `type` | `.font(.custom(family, size:)).fontWeight()` | `TextStyle(fontFamily, fontSize, fontWeight)` |
 | `elevation` | one `.shadow` per layer; spread not supported, approximated | a `drawBehind` shadow layer per layer; approximated |
 | `overlay` | helper: composite the overlay over the clipped fill | helper: `drawWithContent` over the clipped fill |
 | `scale` | `.scaleEffect(pressed ? s : 1)` | `Modifier.graphicsLayer { scaleX = s; scaleY = s }` |
+| `opacity` | `.opacity(v)` | `Modifier.alpha(v)` |
+| `margin` | skipped (only BottomNav binds it, web layout offset) | skipped |
 | `focusRing` | helper: offset opaque gap plus colored stroke | helper: same, drawn outside the bounds |
 | `motion` | `.animation(.timingCurve(...), value:)` | `animateColorAsState(tween(ms, CubicBezierEasing(...)))` |
 
@@ -322,10 +324,11 @@ Fonts: generated code never names a font. It reads `t.fontFamilySans` and `t.fon
 | --- | --- | --- |
 | `default` | none | none |
 | `hover` | pointer hover (`onHover`) on iPad pointer, otherwise never fires | `hoverable` interaction source, otherwise never fires |
-| `pressed` | `ButtonStyle.Configuration.isPressed`, or a `DragGesture` for non-button parts | `collectIsPressedAsState` |
+| `pressed` | `ButtonStyle.Configuration.isPressed`; a `DragGesture` fallback for parts that are not buttons | `collectIsPressedAsState` |
 | `focus-visible` | `@FocusState` with keyboard or switch control; the ring only draws when focus came from that, not from touch | `collectIsFocusedAsState` with `focusable()` |
 | `disabled` | `@Environment(\.isEnabled)` | `enabled` parameter |
-| `checked`, `selected`, `open`, `loading`, `invalid`, `read-only`, `placeholder` | prop values | prop values |
+| `checked`, `indeterminate`, `selected`, `open`, `loading`, `invalid`, `read-only`, `placeholder` | prop values | prop values |
+| `a+b` compounds (`checked+hover`, `selected+disabled`, ...) | both parts hold; never fires on touch when one part never does | same |
 | `highlighted`, `current`, `completed`, `dragging`, `unread` | prop or component state | prop or component state |
 
 A state in the spec that the table maps to "never fires" on touch is still generated, because the same code runs on iPad with a pointer and on Android devices with a mouse. `stateAttributes` are ignored.
