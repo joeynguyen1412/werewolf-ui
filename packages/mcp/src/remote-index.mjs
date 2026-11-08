@@ -40,7 +40,7 @@ function cleanBase(value) {
   } catch { return null; }
 }
 
-/** Returns null when WEREWOLF_UI_OFFLINE=1. */
+/** Null when WEREWOLF_UI_OFFLINE=1. */
 export function createRemoteIndex({ siteUrl, projectRoot, env = process.env, fetch = globalThis.fetch, cacheDir = cacheDirectory({ env }),
   credentialsFile = credentialsPath({ env }), now = Date.now }) {
   if (remoteIndexesOff(env)) return null;

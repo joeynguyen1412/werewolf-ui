@@ -9,7 +9,7 @@ describe("security headers", () => {
   test("every docs path gets the policy, /pro is left to the Pro zone", async () => {
     const rules = (await nextConfig.headers!()) as Rule[]
     const { source, headers } = rules.find((rule) => rule.headers.some((h) => h.key === "Content-Security-Policy"))!
-    // Next matches the source as a path-to-regexp pattern; the group here is a plain regular expression.
+    // The framework matches the source as a path-to-regexp pattern; the group here is a plain regular expression.
     const matches = (path: string) => new RegExp(`^${source}$`).test(path)
     for (const path of ["/", "/vi", "/docs/installation", "/components/button", "/r/button.json", "/pricing", "/promo", "/demo/dashboard-before.html"])
       expect(matches(path), path).toBe(true)

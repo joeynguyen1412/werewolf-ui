@@ -203,7 +203,7 @@ export async function writeTokens({ seed, alias, chart, out, platforms, colorMod
 }
 
 const COARSE = '@media (pointer: coarse)';
-// Lines may end with a /** description */ comment after the semicolon, so do not anchor on `;$`.
+// Lines may end with a trailing doc comment after the semicolon, so do not anchor on `;$`.
 const decls = (css) => [...css.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)].map(([, n, v]) => [n, v.trim()]);
 const block = (selector, entries, indent = '') =>
   [`${indent}${selector} {`, ...entries.map(([n, v]) => `${indent}  ${n}: ${v};`), `${indent}}`].join('\n');

@@ -99,7 +99,7 @@ describe("ButtonGroup markup", () => {
   })
 
   test("styles match the spec token bindings, and no token class is left out of the spec", () => {
-    // attached={false} adds gap-sm, which the attached prop describes: the spec schema binds enum props only.
+    // With attached={false} the gap-sm class applies, which the attached prop describes: the spec schema binds enum props only.
     const separatorClasses = new Set(buttonGroupSeparatorClassName.split(/\s+/))
     for (const variant of groupSpec.props.variant.values ?? []) {
       const out = renderToStaticMarkup(<ButtonGroup aria-label="Actions" variant={variant as ButtonGroupProps["variant"]}><Button>One</Button><ButtonGroupSeparator /><Button>Two</Button></ButtonGroup>)

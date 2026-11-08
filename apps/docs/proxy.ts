@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { LANG_COOKIE, defaultLang, type Lang } from "@/lib/i18n"
 
 // English is served at the root through a rewrite to /en, Vietnamese lives under /vi. The matcher skips _next, /api
-// and every path with a file extension (/r/*.json, /tokens.css, /llms.txt, the .md files, /sitemap.xml, /robots.txt,
+// and every path with a file extension (/r/<name>.json, /tokens.css, /llms.txt, the .md files, /sitemap.xml, /robots.txt,
 // favicon and everything in public/), so none of them are rewritten to /en/... and 404.
 export const config = { matcher: ["/((?!_next|api|.*\\..*).*)"] }
 

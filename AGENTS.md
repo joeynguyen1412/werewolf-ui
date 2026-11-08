@@ -223,7 +223,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
    git worktree prune
    ```
 8. CI does not run automatically on pull requests or pushes (only **Pro guard** does). Before merge, every PR description must paste local results: tests passed count (`npm test`), docs typecheck (`npm run typecheck -w @werewolf-ui/docs`) and build (`npm run build:cli`, plus `npm run build:tokens` when tokens change).
-9. Install the pre-push hook once per clone or worktree: `git config core.hooksPath .githooks` (`npm ci` and `npm install` also set it through the `prepare` script). The hook first runs `python3 scripts/deslop_comments.py --check --diff origin/main` (fails on new comments that only restate the code; write why, not what), then `npm run build:cli`, `npm test` and the docs typecheck before every push.
+9. Install the pre-push hook once per clone or worktree: `git config core.hooksPath .githooks` (`npm ci` and `npm install` also set it through the `prepare` script). The hook first runs `node scripts/deslop-comments.mjs --diff origin/main --check` (fails on narrative comments in changed files; write why, not what; never `--strict`), then `npm run build:cli`, `npm test` and the docs typecheck before every push.
 10. Never use `--no-verify` (or any other way to skip the hook). If the hook fails, fix the failure.
 11. Record team decisions in `docs/DECISIONS.md` (append under a dated heading). Do not rewrite past entries.
 

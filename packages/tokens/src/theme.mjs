@@ -9,7 +9,6 @@ import Color from 'colorjs.io'; // MIT. APCA 0.0.98G; same values as apca-w3 (wh
 
 export const GENERATOR_VERSION = '0.2.0';
 
-// ---------------------------------------------------------------- color core
 const r4 = (n) => Math.round(n * 1e4) / 1e4;
 const f4 = (n) => Math.floor(n * 1e4) / 1e4;
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -251,7 +250,7 @@ export const HUES_LIGHT_L = { orange: 0.6575, green: 0.6225, teal: 0.6275 };
 // Pink participates in the greedy pool so the first four non-red series retain the required CVD floor.
 export const CHART_EXCLUDE = ['gray', 'red'];
 export const CHART_TAIL = ['red'];
-// Keep the first-series exclusion explicit as well as reserving red for the tail.
+// The first series stays excluded explicitly, and red is also reserved for the tail.
 export const CHART_NOT_FIRST = ['red'];
 // Series 1 also has to read as a graphic on the surfaces: WCAG 3:1 against background-page and background-surface
 // in both modes (Designer, 2026-10-15). A hue whose solid misses that in either mode is skipped as the start, the
@@ -268,7 +267,6 @@ export const STATUS = { danger: 'red', success: 'green', warning: 'yellow', info
 export const WHITE_ON_STATUS = ['danger', 'info'];
 export const HUE_COLOR_NAMES = Object.keys(HUES).flatMap((h) => [h, `background-${h}`, `border-${h}`, `text-${h}`]);
 
-// ---------------------------------------------------------------- generator
 /**
  * Accepts the repo seed shape ({ accent, 'gray-tint', 'radius-base' }) or the prototype
  * shape ({ accent, grayTint, radius }). Only accent and gray-tint affect color.
@@ -532,7 +530,6 @@ export function generateTheme(seedIn) {
   };
 }
 
-// ---------------------------------------------------------------- chart palette: CVD + CIEDE2000
 const VISION = {
   normal: (c) => c,
   protan: filterDeficiencyProt(1),
