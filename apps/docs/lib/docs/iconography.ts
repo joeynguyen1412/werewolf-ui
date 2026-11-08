@@ -23,6 +23,7 @@ type Copy = {
   }
   color: { title: string; text: string }
   code: { title: string; text: string; note: string }
+  own: { title: string; priority: string; props: string; inside: string; cleanup: string; rules: string }
 }
 
 const copy: Translated<Copy> = {
@@ -33,7 +34,7 @@ const copy: Translated<Copy> = {
       "One icon set, two variants, three sizes. Mixing variants is the fastest way to make a screen look unfinished, so only outline and filled are allowed.",
     set: {
       title: "Icon set",
-      text: "The docs and registry use Tabler Icons (MIT), but you can use any icon set or font you like.",
+      text: "The docs and registry use Tabler Icons (MIT). If your app already has an icon library, use it first; you can use any icon set or icon font you like.",
     },
     weights: {
       title: "Variants",
@@ -65,7 +66,20 @@ const copy: Translated<Copy> = {
       title: "In code",
       text: "Always pass `size`. Import the `Icon`-prefixed names from `@tabler/icons-react`; it works in both Server and client components.",
       note: "Don't rely on the 1.5em default width and height. This is the set the docs and registry use, but any icon set or icon font works: the components take any SVG-capable React node.",
-    }
+    },
+    own: {
+      title: "Use your own icons",
+      priority:
+        "If your app already has an icon library, use it. Tabler is only what the registry ships, and nothing else in Werewolf depends on it.",
+      props:
+        "Props that take an icon, such as `icon`, `leadingIcon` and `trailingIcon`, accept any React node, so pass your library's icon there.",
+      inside:
+        "A few glyphs are drawn inside the component, such as a close button or a chevron. `add` copies the component into your project, so the file is yours: change its `@tabler/icons-react` import to your library and keep the `size` prop.",
+      cleanup:
+        "`add` installs `@tabler/icons-react` for components that import it. After you switch every import you can remove the package. Adding another component later brings its Tabler imports back, so swap those too.",
+      rules:
+        "The variants, sizes and color rules above apply to any set. If your set has no filled variant, use a different icon for the on state.",
+    },
   },
   vi: {
     title: "Icon",
@@ -74,7 +88,7 @@ const copy: Translated<Copy> = {
       "Một bộ icon, hai biến thể, ba cỡ. Trộn nhiều biến thể là cách nhanh nhất khiến màn hình trông như làm dở, nên chỉ dùng outline và filled.",
     set: {
       title: "Bộ icon",
-      text: "Docs và registry dùng Tabler Icons (MIT), nhưng bạn có thể dùng bất kỳ bộ icon hay font nào bạn muốn.",
+      text: "Docs và registry dùng Tabler Icons (MIT). Nếu app của bạn đã có thư viện icon, hãy ưu tiên dùng nó; bạn có thể dùng bất kỳ bộ icon hay icon font nào.",
     },
     weights: {
       title: "Biến thể",
@@ -106,7 +120,20 @@ const copy: Translated<Copy> = {
       title: "Trong code",
       text: "Luôn truyền `size`. Import tên có tiền tố `Icon` từ `@tabler/icons-react`; gói này dùng được trong cả Server và client components.",
       note: "Đừng dựa vào mặc định 1.5em cho width và height. Đây là bộ mà docs và registry dùng, nhưng bất kỳ bộ icon hay icon font nào cũng dùng được: component nhận bất kỳ node React nào vẽ được SVG.",
-    }
+    },
+    own: {
+      title: "Dùng icon của bạn",
+      priority:
+        "Nếu app của bạn đã có thư viện icon, hãy dùng nó. Tabler chỉ là bộ mà registry mang theo, và không phần nào khác của Werewolf phụ thuộc vào nó.",
+      props:
+        "Các prop nhận icon, như `icon`, `leadingIcon` và `trailingIcon`, nhận bất kỳ node React nào, nên hãy truyền icon của thư viện bạn vào đó.",
+      inside:
+        "Một vài glyph được vẽ bên trong component, như nút đóng hay mũi tên. `add` chép component vào dự án của bạn nên file đó là của bạn: đổi import `@tabler/icons-react` sang thư viện của bạn và giữ prop `size`.",
+      cleanup:
+        "`add` cài `@tabler/icons-react` cho component có import nó. Sau khi đổi hết import, bạn có thể gỡ package. Thêm component khác về sau sẽ kéo import Tabler trở lại, nên cũng đổi chúng.",
+      rules:
+        "Biến thể, kích thước và quy tắc màu ở trên áp dụng cho mọi bộ icon. Nếu bộ của bạn không có biến thể filled, dùng một icon khác cho trạng thái bật.",
+    },
   },
 }
 
@@ -165,6 +192,27 @@ export function iconographyDoc(lang: Lang): Doc {
             ].join("\n"),
           },
           { type: "p", text: c.code.note },
+        ],
+      },
+      {
+        id: "own-icons",
+        title: c.own.title,
+        blocks: [
+          { type: "p", text: c.own.priority },
+          { type: "p", text: c.own.props },
+          {
+            type: "code",
+            lang: "tsx",
+            code: ['import { SearchIcon } from "your-icon-library"', "", "<Button leadingIcon={<SearchIcon size={16} aria-hidden />}>Search</Button>"].join("\n"),
+          },
+          { type: "p", text: c.own.inside },
+          {
+            type: "code",
+            lang: "diff",
+            code: ['- import { IconX } from "@tabler/icons-react"', '+ import { CloseIcon } from "your-icon-library"', "", '- <IconX size={16} aria-hidden="true" />', '+ <CloseIcon size={16} aria-hidden="true" />'].join("\n"),
+          },
+          { type: "p", text: c.own.cleanup },
+          { type: "p", text: c.own.rules },
         ],
       },
     ],

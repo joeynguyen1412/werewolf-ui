@@ -102,7 +102,7 @@ const en = {
   },
   icons: {
     title: "Icons",
-    text: "Components and docs use Tabler Icons, but any icon set works. Always pass a size: 16px in `sm`, `md` and `lg` controls, 20px in `xl` controls and navigation. See [Iconography](/docs/iconography).",
+    text: "Components and docs use Tabler Icons by default, but any icon set works, and the library your app already has comes first. Always pass a size: 16px in `sm`, `md` and `lg` controls, 20px in `xl` controls and navigation. See [Iconography](/docs/iconography).",
   },
   check: {
     title: "Check your code",
@@ -163,7 +163,7 @@ const vi: typeof en = {
   },
   icons: {
     title: "Icon",
-    text: "Component và docs dùng Tabler Icons, nhưng bộ icon nào cũng được. Luôn truyền size: 16px trong control `sm`, `md` và `lg`, 20px trong control `xl` và điều hướng. Xem [Icon](/docs/iconography).",
+    text: "Component và docs mặc định dùng Tabler Icons, nhưng bộ icon nào cũng được, và thư viện app của bạn đã có được ưu tiên. Luôn truyền size: 16px trong control `sm`, `md` và `lg`, 20px trong control `xl` và điều hướng. Xem [Icon](/docs/iconography).",
   },
   check: {
     title: "Kiểm tra code",

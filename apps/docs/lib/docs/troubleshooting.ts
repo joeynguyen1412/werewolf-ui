@@ -96,7 +96,12 @@ const en = {
     {
       id: "faq-icons",
       title: "Do I have to use Tabler Icons?",
-      text: "No. The docs and components use Tabler, but any icon set or icon font works. Follow the sizes on [Iconography](/docs/iconography).",
+      text: "No. The docs and components use Tabler, but any icon set or icon font works, and an icon library your app already has comes first. See [Use your own icons](/docs/iconography) and follow the sizes on [Iconography](/docs/iconography).",
+    },
+    {
+      id: "faq-font",
+      title: "Do I have to use Geist and JetBrains Mono?",
+      text: "No. Werewolf loads no font file, and each font token ends in system fonts, so a missing font falls back to the system font. A font your app already loads comes first: point `--font-family-sans` at it. See [Use your own font](/docs/typography).",
     },
     {
       id: "faq-update",
@@ -206,7 +211,12 @@ const vi: typeof en = {
     {
       id: "faq-icons",
       title: "Có bắt buộc dùng Tabler Icons không?",
-      text: "Không. Docs và component dùng Tabler, nhưng bộ icon hay icon font nào cũng được. Theo đúng kích thước ở trang [Icon](/docs/iconography).",
+      text: "Không. Docs và component dùng Tabler, nhưng bộ icon hay icon font nào cũng được, và thư viện icon app của bạn đã có được ưu tiên. Xem [Dùng icon của bạn](/docs/iconography) và theo đúng kích thước ở trang [Icon](/docs/iconography).",
+    },
+    {
+      id: "faq-font",
+      title: "Có bắt buộc dùng Geist và JetBrains Mono không?",
+      text: "Không. Werewolf không tải file font nào, và mỗi token font kết thúc bằng font hệ thống, nên thiếu font thì dùng font hệ thống. Font app của bạn đã tải được ưu tiên: trỏ `--font-family-sans` tới nó. Xem [Dùng font của bạn](/docs/typography).",
     },
     {
       id: "faq-update",
