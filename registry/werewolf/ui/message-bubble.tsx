@@ -126,7 +126,7 @@ export const messageBubbleToolbarClassName = cn(
 export const messageBubbleReactionsClassName = "flex flex-wrap gap-xs"
 // A reaction chip: 24px tall with a 44px touch target, pressed when the reader reacted, in the muted accent fill.
 export const messageBubbleReactionClassName = cn(
-  "relative inline-flex h-6 items-center gap-xs rounded-full border border-border bg-background-surface px-sm text-xs font-medium text-text-secondary tabular-nums",
+  "relative inline-flex h-inline-md items-center gap-xs rounded-full border border-border bg-background-surface px-sm text-xs font-medium text-text-secondary tabular-nums",
   "aria-pressed:border-transparent aria-pressed:bg-accent-muted aria-pressed:text-text-on-muted",
   "data-reacted:border-transparent data-reacted:bg-accent-muted data-reacted:text-text-on-muted"
 )

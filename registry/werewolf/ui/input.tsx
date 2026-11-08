@@ -105,7 +105,7 @@ const inputTextDisabledClassName = "bg-transparent text-text-disabled"
 // A small control inside the field box: a clear button, a show-password toggle, a copy button. 24px square at
 // most, ghost look, a transparent ::before that grows the hit area to size-target-min (24px mouse, 44px touch).
 const inputGroupButtonClassName = [
-  "relative inline-flex h-6 min-w-6 shrink-0 items-center justify-center gap-2xs rounded-inner px-2xs",
+  "relative inline-flex h-inline-md min-w-inline-md shrink-0 items-center justify-center gap-2xs rounded-inner px-2xs",
   "bg-transparent font-sans text-sm font-medium text-text-secondary [&_svg]:text-icon-secondary",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",

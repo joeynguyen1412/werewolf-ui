@@ -34,11 +34,11 @@ const badgeCva = cva(
         // Every hue Token and Avatar have, so a category keeps its color across components.
         pink: "bg-background-pink text-text-pink [&_svg]:text-text-pink",
       },
-      // Heights from the numeric size scale (no size token, like Avatar); the label centers in it, no block padding.
+      // Heights from the size-inline tokens; the label centers in it, no block padding.
       // md is 24px. sm is 20px, like Token, for dense tables and a count inside a tab.
       size: {
-        sm: "h-5 gap-xs px-xs",
-        md: "h-6 gap-xs px-sm",
+        sm: "h-inline-sm gap-xs px-xs",
+        md: "h-inline-md gap-xs px-sm",
       },
     },
     defaultVariants: {

@@ -9,7 +9,7 @@ import { IconLock, IconSearch } from "@tabler/icons-react"
 
 import spec from "../../../components/input.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { Input, InputGroup, InputGroupButton, inputGroupVariants, inputIconClassName, inputInGroupClassName, inputTextVariants, inputVariants } from "@/registry/werewolf/ui/input"
+import { Input, InputGroup, InputGroupButton, inputGroupButtonClassName, inputGroupVariants, inputIconClassName, inputInGroupClassName, inputTextVariants, inputVariants } from "@/registry/werewolf/ui/input"
 import { buildTokens, repoRoot } from "./helpers/tokens"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -209,6 +209,7 @@ const PART_CLASSES: Record<string, (size: Size) => string> = {
   placeholder: (size) => inputVariants({ size }),
   group: (size) => inputGroupVariants({ size }),
   groupIcon: (size) => inputGroupVariants({ size }),
+  groupButton: () => inputGroupButtonClassName,
   addon: (size) => `${inputTextVariants({ position: "leading", size })} ${inputTextVariants({ position: "trailing", size })}`,
 }
 
@@ -216,7 +217,7 @@ describe("Input matches components/input.spec.json", () => {
   for (const size of sizes) {
     test(`size=${size} has no token class the spec doesn't bind`, () => {
       const bound = new Set(bindingsFor(inputSpec, { size }).map((b) => b.className))
-      const all = new Set([...Object.values(PART_CLASSES).flatMap((f) => f(size).split(/\s+/)), ...inputInGroupClassName.split(/\s+/)])
+      const all = new Set([...Object.entries(PART_CLASSES).filter(([part]) => part !== "groupButton").flatMap(([, f]) => f(size).split(/\s+/)), ...inputInGroupClassName.split(/\s+/)])
       const extra = [...all].filter((c) => TOKEN_UTILITY.test(c) && !bound.has(c) && !(c in UNBOUND_ON_PURPOSE))
       expect(extra, "add a binding to input.spec.json or list it in UNBOUND_ON_PURPOSE with a reason").toEqual([])
     })
@@ -244,6 +245,16 @@ describe("Input matches components/input.spec.json", () => {
       expect(missing).toEqual([])
     })
   }
+})
+
+describe("InputGroupButton height", () => {
+  test("is size-inline-md, bound in the spec, with no numeric step", () => {
+    const classes = new Set(inputGroupButtonClassName.split(/\s+/))
+    const rows = bindingsFor(inputSpec, { size: "md" }).filter((b) => b.part === "groupButton")
+    expect(rows.map((b) => b.className).sort()).toEqual(["h-inline-md", "min-w-inline-md"])
+    for (const r of rows) expect(classes.has(r.className), r.className).toBe(true)
+    expect([...classes].filter((c) => /^(h|min-w)-\d/.test(c))).toEqual([])
+  })
 })
 
 describe("Input with fixed text", () => {

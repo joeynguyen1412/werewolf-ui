@@ -1,26 +1,26 @@
 {
   "default": {
-    "android/WerewolfDark.kt": "deaa0b2eea958d89d2b846377a1b7088b6bb3a5a56093f95a3c13c886f1e2ee6",
-    "android/WerewolfLight.kt": "29d5b9978854c8976222cf74d27fcf791a0c96cf7c28d10f79e6fdc81d63b295",
-    "ios/WerewolfDark.swift": "0b82a8e155a1c5691f2d634f9396274e9c110f330924d7dbdfc6f4421f56ff1e",
-    "ios/WerewolfLight.swift": "29c016209ae31766458c6e3df9504e91cc8666ec0a93c62e9644afa6ac87fe4f",
-    "json/dark.json": "f89f6a916233ed8cdf5fa17c23246dbef0a7b07b79aa7f98a53303fa1fdc712f",
-    "json/light.json": "f35c88518368b65b3610dbb05c65824e30a04293fedee9ea1d071a38673cee03",
-    "web/dark.css": "4059338b5ec87bc046758f106d3ce18f3773f15e7f3faf110d111f16eb4c7844",
-    "web/light.css": "19141e5bca2b9543368a5f8f75743027d6daff9927b79c0e4b325b1cd3a4057a",
-    "web/tailwind.css": "8b3435e1403fcdc2f6d358ac2d7bfd27b4956a699d9d97de6fcd36a661deec84",
-    "web/werewolf.css": "da98974783b4fbf2298ab287319dd1f054d7b7b20c58483ebfd16296d2f25aab"
+    "android/WerewolfDark.kt": "28d5236ef3b02e612034177b9c64d83afaca64edb634b97fc1a62e7de410a553",
+    "android/WerewolfLight.kt": "077eeb2630ab823fdd555e52afb7023bea58893e3ab816c1cc7ff4d6f2d53744",
+    "ios/WerewolfDark.swift": "c55390b355fe0b450a7ab61aa2c2af6ddad60cf33174c2eb43477d30434b7de9",
+    "ios/WerewolfLight.swift": "61d1c3173f178c2c43917e887eddd0b0ec9f0d12020491a62af8804daa2cc040",
+    "json/dark.json": "c737bdb508486ec88012bdcbecb6217a8c08fcbd7459bd5554832cfdd39df1af",
+    "json/light.json": "f49f679681bdc69f6b5923dbe5408faefba511ac35260db217054dfd11da1cfc",
+    "web/dark.css": "bb25c8c03534f70d2f8a7abfc016cf471258ecc369c52f99811be58267b0649f",
+    "web/light.css": "2ced893b3d77449c174ad1f832515a89914bfbdf25f445ef5f154d93a3ee4502",
+    "web/tailwind.css": "7f6404ae02a459dad40e6b2bef744732cc7f7051879f8f154d77574c0f5c7abe",
+    "web/werewolf.css": "7e7eddb1fc50e93b0612530dd8c18f85050ad9a737005a506cd3ff21ceb38156"
   },
   "violet": {
-    "android/WerewolfDark.kt": "0a4a7c9db48d7afca6b2f1e29990af19d06608bbaaa44fe0b0b7eb00a4d32e64",
-    "android/WerewolfLight.kt": "c9f20e1d171ad3b73c6bc262cb916eb63a0486e3de83d9e2d570b613284002d0",
-    "ios/WerewolfDark.swift": "db4468f418a3c295bbc17191073921a478845d2b893e21cbb7400a60d5998f50",
-    "ios/WerewolfLight.swift": "2eb5cd2d61a7b0e71955c03229fbaa2ce720b0573a243b0bd2abc2b5d2d62343",
-    "json/dark.json": "180ac7e29b72e47e937b46259dca75b16fd5cd416e599672402427459f0aaaba",
-    "json/light.json": "26a10d5a0730b70aba04f72d06e060ab59f2d3a487e22805212ed88eb591a0c5",
-    "web/dark.css": "792b27b04914ea137da018a21eb5e32e1d92f169b1b28ceb65b7bade80c08c87",
-    "web/light.css": "2cf7468728e5450e9a04f7700c2b5ad7f09c2bef7bddf41e9c30c1134bedbeaa",
-    "web/tailwind.css": "6b7969e7cb25914b38a2cf5ca9d5fe65d3decc3d332f506f8b5b4847f1586fc7",
-    "web/werewolf.css": "6350c08ad1447469b1e1bc14cb9f161404ab7accbb069582059ab8c9c6ac6e4e"
+    "android/WerewolfDark.kt": "7652d177bf26f99e9a207c4c40240cafc60c6d5f24199d389eabbc44d3beaba9",
+    "android/WerewolfLight.kt": "ceded8d2a8ff3d952e504f07811a574545607574151af375f45dca59e6d27627",
+    "ios/WerewolfDark.swift": "9a398334e1b461a568048bc458e7274b6d313f5735c7280fcc6e36eb36d691a1",
+    "ios/WerewolfLight.swift": "ca805aaf50c3da056e8956563fc2b76462dd957e5edce4d2a8f19da841397edb",
+    "json/dark.json": "45f1bcd64e35c239f797c6e6458912b1638504064ae955e3d060b9a4a761e6c5",
+    "json/light.json": "1b68c47a79964038eb550353010fc8d8abf32739733a5b31763ea6f11ef8caf3",
+    "web/dark.css": "834f0c5aed497a8df0dec41cd62e38f45cdb910fa59fc044c5587216a49a5257",
+    "web/light.css": "021ee0cde064c1dfd0bed72afe1a72fcf53f483b930a36b56b547dc3da20f8e0",
+    "web/tailwind.css": "9f546f4f79a5b88f7cb3a4ed721c8221d56c5c710177aa961862d67309ad13dd",
+    "web/werewolf.css": "f6a2ad497e2172eaf18e7acddee7a4e4c77f5b64622a5d19cd47f048d535f6c0"
   }
 }

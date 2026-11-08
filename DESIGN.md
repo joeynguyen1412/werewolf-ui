@@ -506,6 +506,18 @@ In Tailwind, `h-element-*`, `w-element-*` and `size-element-*` read these tokens
 
 Not valid: no `-xs` element size (`sm` is the smallest control), no `h-sm`, `w-sm` or `h-md` shorthand. Use these classes.
 
+### 9.9 Inline sizes
+
+Fixed heights for small, non-interactive marks that sit in a line of text or on a row: Badge, Kbd, Token, a count, a reaction chip, the small button inside an Input group (Joey, 2026-11-08; pending review). They are not control heights, so they do not follow touch and have no `sm`/`md`/`lg`/`xl` ladder. A control that takes a tap still extends its hit area to `size-target-min`.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `size-inline-xs` | 16px | Kbd `sm` |
+| `size-inline-sm` | 20px | Badge `sm`, Kbd `md`, Token, the ConversationList unread count |
+| `size-inline-md` | 24px | Badge `md`, the MessageBubble reaction chip, the Input group button |
+
+Classes: `h-inline-*`, `w-inline-*`, `size-inline-*`, `min-h-inline-*` and `min-w-inline-*` with `xs`, `sm` and `md`. Use them instead of `h-4`, `h-5`, `h-6` on these components. Inline sizes ship to Swift and Kotlin with the other sizes, with the same value on every platform and input.
+
 ### 9.1 Icon size and variant
 
 The docs and registry use Tabler Icons (MIT), but the system has no icon dependency: any icon set or icon font works, because components take any SVG-capable React node. Tabler ships outline and filled variants; mixing looks unfinished, so only two are allowed.

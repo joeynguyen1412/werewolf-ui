@@ -37,7 +37,7 @@ export const conversationListTypingDotClassName = "size-1 shrink-0 rounded-full 
 const TYPING_DOT_DELAYS = ["", "[animation-delay:calc(var(--duration-loop)*0.15)]", "[animation-delay:calc(var(--duration-loop)*0.3)]"]
 // The count is a solid accent pill, so its number takes the on-accent text (AGENTS.md, unread counts).
 export const conversationListUnreadClassName =
-  "inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-accent px-xs text-xs font-medium text-text-on-accent tabular-nums"
+  "inline-flex h-inline-sm min-w-inline-sm shrink-0 items-center justify-center rounded-full bg-accent px-xs text-xs font-medium text-text-on-accent tabular-nums"
 export const conversationListDotClassName = "size-2 shrink-0 rounded-full bg-accent"
 
 const defaultUnread = (count: number | undefined) =>

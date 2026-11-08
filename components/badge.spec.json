@@ -15,7 +15,7 @@
     ]
   },
   "anatomy": {
-    "root": "The badge surface: 24px tall (h-6 on the numeric size scale, no size token yet), soft fill, radius-element, compact type.",
+    "root": "The badge surface: size-inline-md (24px) tall, size-inline-sm (20px) for size sm, soft fill, radius-element, compact type.",
     "icon": "Optional Tabler icon before the label, 12px.",
     "dot": "Optional 6px status dot, data-slot badge-dot, aria-hidden."
   },
@@ -71,11 +71,24 @@
         "font-family": "font-family-sans",
         "font-size": "font-size-xs",
         "font-weight": "font-weight-medium",
-        "padding-inline": "spacing-sm",
         "gap": "spacing-xs"
       }
     },
     "variants": {
+      "size": {
+        "sm": {
+          "root": {
+            "height": "size-inline-sm",
+            "padding-inline": "spacing-xs"
+          }
+        },
+        "md": {
+          "root": {
+            "height": "size-inline-md",
+            "padding-inline": "spacing-sm"
+          }
+        }
+      },
       "variant": {
         "default": {
           "root": {

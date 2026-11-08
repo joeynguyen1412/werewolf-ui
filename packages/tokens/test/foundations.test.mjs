@@ -46,6 +46,12 @@ test('panel widths are named by role', () => {
   assert.deepEqual(panels, [['size-panel-sidebar', '256px'], ['size-panel-popover', '288px'], ['size-panel-sm', '320px'], ['size-panel-md', '384px'], ['size-panel-lg', '448px']]);
 });
 
+test('inline sizes are named by step and shared by both modes', () => {
+  const inline = Object.entries(theme.dark).filter(([name]) => name.startsWith('size-inline-'));
+  assert.deepEqual(inline, [['size-inline-xs', '16px'], ['size-inline-sm', '20px'], ['size-inline-md', '24px']]);
+  for (const [name, value] of inline) assert.equal(theme.light[name], value);
+});
+
 test('material levels use distinct blur and saturation values', () => {
   for (const [level, blur, saturation] of [['thin', 8, 1.6], ['thick', 16, 1.8], ['refract', 20, 2], ['clear', 6, 2]]) {
     assert.equal(theme.dark[`blur-material-${level}`], `${blur}px`);

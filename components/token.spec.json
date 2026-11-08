@@ -28,7 +28,7 @@
     ]
   },
   "anatomy": {
-    "root": "The pill: soft hue fill, radius-full, compact type, 20px tall. Text in a paragraph with a Token uses leading-5.",
+    "root": "The pill: soft hue fill, radius-full, compact type, size-inline-sm (20px) tall. Text in a paragraph with a Token uses leading-5.",
     "icon": "Optional Tabler icon before the label, 12px.",
     "swatch": "Optional 12px circle filled with the token color, with a border-strong edge.",
     "avatar": "Optional Avatar before the label, drawn at 16px with 12px initials and pulled into the pill's padding, so the token stays 20px tall. Solid, since the soft fill would not stand out on the pill.",
@@ -82,7 +82,7 @@
         "font-size": "font-size-xs",
         "font-weight": "font-weight-medium",
         "padding-inline": "spacing-sm",
-        "padding-block": "spacing-xs",
+        "height": "size-inline-sm",
         "gap": "spacing-xs"
       },
       "swatch": {

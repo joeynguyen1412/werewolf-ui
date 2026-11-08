@@ -689,6 +689,23 @@
         "$value": "{_derived.size.target-min}"
       }
     },
+    "inline": {
+      "xs": {
+        "$type": "dimension",
+        "$value": "{_derived.size.inline-xs}",
+        "$description": "16px. Kbd sm, the Token avatar and close button."
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": "{_derived.size.inline-sm}",
+        "$description": "20px. Badge sm, Kbd md, Token, the unread count."
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{_derived.size.inline-md}",
+        "$description": "24px. Badge md, the reaction pill, the Input group button."
+      }
+    },
     "panel": {
       "sidebar": {
         "$type": "dimension",

@@ -63,6 +63,16 @@ describe("the valid set matches the Tailwind output", () => {
     emptyLength = (await compile(css, { base: repoRoot, onDependency() {} })).build([]).length
   }, 60_000)
 
+  test("inline size classes generate CSS in every property, the guesses do not", async () => {
+    for (const p of ["h", "w", "size", "min-h", "min-w"]) {
+      for (const s of ["xs", "sm", "md"]) expect(await generates(`${p}-inline-${s}`), `${p}-inline-${s}`).toBe(true)
+    }
+    for (const c of ["h-inline-xl", "h-inline-lg", "size-inline-2xs", "max-w-inline-sm"]) expect(await generates(c), c).toBe(false)
+    const built = (await compile(css, { base: repoRoot, onDependency() {} })).build(["min-h-inline-sm", "min-w-inline-md", "h-inline-xs"])
+    expect(built).toMatch(/min-height:\s*var\(--[a-z-]*inline-sm\)/)
+    expect(built).toMatch(/min-width:\s*var\(--[a-z-]*inline-md\)/)
+  }, 60_000)
+
   test("every valid class generates CSS, the guesses do not", async () => {
     for (const c of VALID) expect(await generates(c), c).toBe(true)
     for (const c of ["h-sm", "h-md", "h-element-xs", "w-element-xs", "size-element-xs", "h-element-2xl"]) expect(await generates(c), c).toBe(false)

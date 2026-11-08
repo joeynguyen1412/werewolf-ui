@@ -64,6 +64,15 @@ describe("Token", () => {
     expect([...remove].some((c) => /overlay-(hover|pressed)-on-/.test(c))).toBe(false)
   })
 
+  test("the pill has an explicit size-inline-sm height and no block padding", () => {
+    const classes = tokenVariants({}).split(/\s+/)
+    const rows = bindingsFor(tokenSpec, {}).filter((b) => b.part === "root" && b.property === "height")
+    expect(rows.map((b) => b.className)).toEqual(["h-inline-sm"])
+    expect(classes).toContain("h-inline-sm")
+    expect(classes.filter((c) => /^(py|pt|pb)-/.test(c))).toEqual([])
+    expect(bindingsFor(tokenSpec, {}).some((b) => b.property === "padding-block")).toBe(false)
+  })
+
   test("no swatch element without the swatch prop", () => {
     expect(html(<Token>spacing-md</Token>)).not.toContain("token-swatch")
   })
@@ -99,7 +108,7 @@ describe("Token", () => {
     )
     expect(markup).toMatch(/<span data-slot="token-avatar" aria-hidden="true" class="[^"]*"><span[^>]*data-slot="avatar"/)
     const wrapper = new Set(tokenAvatarClassName.split(" "))
-    for (const c of ["-my-xs", "-ms-xs", "[&>[data-slot=avatar]]:size-4", "[&>[data-slot=avatar]]:text-xs"]) expect(wrapper).toContain(c)
+    for (const c of ["-ms-xs", "[&>[data-slot=avatar]]:size-4", "[&>[data-slot=avatar]]:text-xs"]) expect(wrapper).toContain(c)
     // The avatar comes first, before the label.
     expect(markup.indexOf("token-avatar")).toBeLessThan(markup.indexOf("ada@example.com"))
   })

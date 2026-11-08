@@ -139,6 +139,8 @@
       "unread": {
         "border-radius": "radius-full",
         "background-color": "color-accent",
+        "height": "size-inline-sm",
+        "min-width": "size-inline-sm",
         "padding-inline": "spacing-xs",
         "font-size": "font-size-xs",
         "font-weight": "font-weight-medium",

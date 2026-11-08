@@ -219,6 +219,7 @@
         "border-width": "border-width",
         "border-color": "color-border",
         "background-color": "color-background-surface",
+        "height": "size-inline-md",
         "padding-inline": "spacing-sm",
         "font-size": "font-size-xs",
         "font-weight": "font-weight-medium",

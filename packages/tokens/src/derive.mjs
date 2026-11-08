@@ -112,6 +112,8 @@ export function deriveScales(seed) {
     radius: { none: '0px', ...radiusScale(seed['radius-base']), full: '9999px' },
     // Control heights on mouse: one ladder for every seed (DESIGN.md 9). md is the default control. Touch: TOUCH above.
     size: { 'element-sm': '28px', 'element-md': '32px', 'element-lg': '36px', 'element-xl': '44px', 'target-min': '24px',
+      // Inline sizes (Joey, 2026-11-08): fixed heights for badges, keys, tokens and counts. They do not change on touch.
+      'inline-xs': '16px', 'inline-sm': '20px', 'inline-md': '24px',
       // Panel widths by role (Joey, 2026-10-15): fixed-width panels, not containers. Dialog keeps max-w-* containers.
       'panel-sidebar': '256px', 'panel-popover': '288px', 'panel-sm': '320px', 'panel-md': '384px', 'panel-lg': '448px' },
     // Padding, gaps and margins: a 2px compact step, then the 4px grid.

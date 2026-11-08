@@ -8,7 +8,7 @@ import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { controlsFor, defaultValues, previewCode, previewTree } from "@/lib/previews"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { Avatar } from "@/registry/werewolf/ui/avatar"
-import { ConversationList, ConversationListItem } from "@/registry/werewolf/ui/conversation-list"
+import { ConversationList, ConversationListItem, conversationListUnreadClassName } from "@/registry/werewolf/ui/conversation-list"
 
 const listSpec = spec as ComponentSpec
 const dom = (node: React.ReactElement) => {
@@ -38,6 +38,14 @@ describe("ConversationList", () => {
     expect(links[0].hasAttribute("data-current")).toBe(true)
     expect(links[1].hasAttribute("aria-current")).toBe(false)
     expect(links[0].querySelector("time")?.getAttribute("datetime")).toBe("2026-10-23T10:44")
+  })
+
+  test("the unread count is size-inline-sm tall, bound in the spec, with no numeric step", () => {
+    const classes = new Set(conversationListUnreadClassName.split(/\s+/))
+    const rows = bindingsFor(listSpec, {}).filter((b) => b.part === "unread" && /^(height|min-width)$/.test(b.property))
+    expect(rows.map((b) => b.className).sort()).toEqual(["h-inline-sm", "min-w-inline-sm"])
+    for (const r of rows) expect(classes.has(r.className), r.className).toBe(true)
+    expect([...classes].filter((c) => /^(h|min-w)-\d/.test(c))).toEqual([])
   })
 
   test("an unread count is a hidden pill with words for screen readers", () => {

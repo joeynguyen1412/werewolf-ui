@@ -39,7 +39,7 @@
     "group": "The field box when an icon or fixed text is set: a wrapper with the same fill, border, radius and height as the input alone. It shows the input's focus, disabled look and danger border through :has(). className lands here.",
     "groupIcon": "The leading or trailing icon inside the group. 16px in sm, md and lg, 20px in xl (DESIGN.md 9.1). Decorative.",
     "addon": "The leadingText or trailingText segment: sunken fill, text-secondary, a border-border line on the side that faces the value, edge to edge in the group.",
-    "groupButton": "A clear button, the show-password toggle or an InputGroupButton inside the group: a 24px ghost button on radius-inner with a ::before hit area of size-target-min. Icon 16px, 20px in xl.",
+    "groupButton": "A clear button, the show-password toggle or an InputGroupButton inside the group: a size-inline-md (24px) ghost button on radius-inner with a ::before hit area of size-target-min. Icon 16px, 20px in xl.",
     "groupAddon": "InputGroupAddon: a real control or a hint such as a Kbd next to the input inside an InputGroup. Not hidden from screen readers."
   },
   "props": {
@@ -159,6 +159,10 @@
       },
       "groupIcon": {
         "color": "color-icon-secondary"
+      },
+      "groupButton": {
+        "height": "size-inline-md",
+        "min-width": "size-inline-md"
       },
       "addon": {
         "background-color": "color-background-sunken",

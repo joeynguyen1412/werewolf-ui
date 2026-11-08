@@ -92,10 +92,11 @@ describe("Badge", () => {
     expect(icon).toEqual(["[&_svg:not([class*='size-'])]:size-3"])
   })
 
-  test("is 24px tall (h-6) with the label centered, not padded to height", () => {
+  test("is 24px tall (h-inline-md) with the label centered, not padded to height", () => {
     for (const variant of variants) {
       const classes = badgeVariants({ variant }).split(/\s+/)
-      expect(classes, variant).toContain("h-6")
+      expect(classes, variant).toContain("h-inline-md")
+      expect(classes.filter((c) => /^h-\d/.test(c)), variant).toEqual([])
       expect(classes.filter((c) => /^(py|pt|pb)-/.test(c)), variant).toEqual([])
     }
   })
@@ -111,6 +112,13 @@ describe("Badge matches components/badge.spec.json", () => {
       expect(missing).toEqual([])
     })
   }
+
+  test.each(["sm", "md"] as const)("size=%s applies every bound token", (size) => {
+    const classes = new Set(badgeVariants({ size }).split(/\s+/))
+    const rows = bindingsFor(badgeSpec, { size })
+    expect(rows.some((b) => b.property === "height")).toBe(true)
+    expect(rows.filter((b) => !classes.has(b.className)).map((b) => b.className)).toEqual([])
+  })
 
   test("no variant leaks another variant's fill", () => {
     for (const variant of variants) {
@@ -151,11 +159,11 @@ describe("Badge P2 and P3 props", () => {
 
   test("size sm is 20px with tighter padding; md stays 24px by default", () => {
     const sm = new Set(badgeVariants({ size: "sm" }).split(/\s+/))
-    expect(sm.has("h-5")).toBe(true)
+    expect(sm.has("h-inline-sm")).toBe(true)
     expect(sm.has("px-xs")).toBe(true)
-    expect(sm.has("h-6")).toBe(false)
+    expect(sm.has("h-inline-md")).toBe(false)
     const md = new Set(badgeVariants({}).split(/\s+/))
-    expect(md.has("h-6")).toBe(true)
+    expect(md.has("h-inline-md")).toBe(true)
     expect(html(<Badge size="sm">New</Badge>)).toContain('data-size="sm"')
   })
 })
