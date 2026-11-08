@@ -1,0 +1,197 @@
+{
+  "spec": {
+    "name": "sample",
+    "props": {
+      "variant": {
+        "type": "enum",
+        "values": ["solid", "soft"],
+        "default": "solid"
+      },
+      "tone": {
+        "type": "enum",
+        "values": ["neutral", "danger"],
+        "default": "neutral"
+      }
+    },
+    "tokens": {
+      "base": { "root": { "color": "color-text-primary" } },
+      "variants": {
+        "variant": {
+          "solid": { "root": { "background-color": "color-accent" } },
+          "soft": { "root": { "background-color": "color-accent-muted" } }
+        }
+      },
+      "states": { "disabled": { "icon": { "color": "color-icon-disabled" } } },
+      "variantStates": {
+        "variant": {
+          "solid": {
+            "hover": { "root": { "overlay": "color-overlay-hover-on-accent" } }
+          },
+          "soft": {}
+        }
+      },
+      "compoundVariants": [
+        {
+          "when": { "variant": "solid", "tone": "danger" },
+          "bindings": {
+            "root": {
+              "background-color": "color-danger",
+              "color": "color-text-on-danger"
+            }
+          }
+        },
+        {
+          "when": { "variant": "soft", "tone": "danger" },
+          "bindings": { "root": { "color": "color-text-danger" } }
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "selection": {},
+      "bindings": [
+        {
+          "scope": "base",
+          "part": "root",
+          "property": "color",
+          "token": "color-text-primary",
+          "className": "text-text-primary"
+        },
+        {
+          "scope": "variant=solid",
+          "part": "root",
+          "property": "background-color",
+          "token": "color-accent",
+          "className": "bg-accent"
+        },
+        {
+          "scope": "disabled",
+          "state": "disabled",
+          "part": "icon",
+          "property": "color",
+          "token": "color-icon-disabled",
+          "className": "disabled:[&_svg]:text-icon-disabled"
+        },
+        {
+          "scope": "hover (variant=solid)",
+          "state": "hover",
+          "part": "root",
+          "property": "overlay",
+          "token": "color-overlay-hover-on-accent",
+          "className": "hover:overlay-hover-on-accent"
+        }
+      ]
+    },
+    {
+      "selection": { "variant": "solid", "tone": "danger" },
+      "bindings": [
+        {
+          "scope": "base",
+          "part": "root",
+          "property": "color",
+          "token": "color-text-primary",
+          "className": "text-text-primary"
+        },
+        {
+          "scope": "variant=solid",
+          "part": "root",
+          "property": "background-color",
+          "token": "color-accent",
+          "className": "bg-accent"
+        },
+        {
+          "scope": "variant=solid, tone=danger",
+          "part": "root",
+          "property": "background-color",
+          "token": "color-danger",
+          "className": "bg-danger"
+        },
+        {
+          "scope": "variant=solid, tone=danger",
+          "part": "root",
+          "property": "color",
+          "token": "color-text-on-danger",
+          "className": "text-text-on-danger"
+        },
+        {
+          "scope": "disabled",
+          "state": "disabled",
+          "part": "icon",
+          "property": "color",
+          "token": "color-icon-disabled",
+          "className": "disabled:[&_svg]:text-icon-disabled"
+        },
+        {
+          "scope": "hover (variant=solid)",
+          "state": "hover",
+          "part": "root",
+          "property": "overlay",
+          "token": "color-overlay-hover-on-accent",
+          "className": "hover:overlay-hover-on-accent"
+        }
+      ]
+    },
+    {
+      "selection": { "variant": "soft", "tone": "danger" },
+      "bindings": [
+        {
+          "scope": "base",
+          "part": "root",
+          "property": "color",
+          "token": "color-text-primary",
+          "className": "text-text-primary"
+        },
+        {
+          "scope": "variant=soft",
+          "part": "root",
+          "property": "background-color",
+          "token": "color-accent-muted",
+          "className": "bg-accent-muted"
+        },
+        {
+          "scope": "variant=soft, tone=danger",
+          "part": "root",
+          "property": "color",
+          "token": "color-text-danger",
+          "className": "text-text-danger"
+        },
+        {
+          "scope": "disabled",
+          "state": "disabled",
+          "part": "icon",
+          "property": "color",
+          "token": "color-icon-disabled",
+          "className": "disabled:[&_svg]:text-icon-disabled"
+        }
+      ]
+    },
+    {
+      "selection": { "variant": "soft" },
+      "bindings": [
+        {
+          "scope": "base",
+          "part": "root",
+          "property": "color",
+          "token": "color-text-primary",
+          "className": "text-text-primary"
+        },
+        {
+          "scope": "variant=soft",
+          "part": "root",
+          "property": "background-color",
+          "token": "color-accent-muted",
+          "className": "bg-accent-muted"
+        },
+        {
+          "scope": "disabled",
+          "state": "disabled",
+          "part": "icon",
+          "property": "color",
+          "token": "color-icon-disabled",
+          "className": "disabled:[&_svg]:text-icon-disabled"
+        }
+      ]
+    }
+  ]
+}
